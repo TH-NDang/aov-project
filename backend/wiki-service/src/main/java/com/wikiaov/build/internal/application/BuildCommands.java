@@ -126,4 +126,11 @@ public final class BuildCommands {
             @Positive long expectedVersion
     ) {
     }
+
+    /** Points one build at another screenshot of the preparation screen, or at none when {@code image} is null. */
+    public record ChangeBuildImage(
+            @Positive long expectedVersion,
+            @Valid Image image
+    ) {
+    }
 }

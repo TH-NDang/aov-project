@@ -21,6 +21,7 @@ import { usePageHead } from "../../../lib/seo/use-page-head"
 import { SECTION_NAMES } from "../../../lib/wiki-sections"
 import { BuildArcana } from "./build-arcana"
 import { BuildEnchantments } from "./build-enchantments"
+import { BuildFit } from "./build-fit"
 import { BuildHead } from "./build-head"
 import { BuildItems } from "./build-items"
 import { isBuildPart, readBuildItems, type BuildPart } from "./build-model"
@@ -173,6 +174,7 @@ export default function BuildPage() {
           <div className="wiki-build-board">
             <BuildPlate query={query} items={items} part={part} onPart={openPart} catalog={catalog} />
             <BuildTotals query={query} items={items} catalog={catalog} />
+            <BuildFit hero={hero} query={query} items={items} catalog={catalog} />
           </div>
           <div
             ref={panel}

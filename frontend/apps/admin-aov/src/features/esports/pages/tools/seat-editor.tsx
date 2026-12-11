@@ -26,6 +26,7 @@ import { BuildEditor } from "../build-editor"
 import { LoadError } from "../esports-shell"
 import type { GameDesk } from "../game-desk"
 import { dropOnSeat } from "./picture-seat"
+import { SeatFit } from "./seat-fit"
 import { Seen, type UpdateSeat } from "./seat-seen"
 
 export const CATALOG_WAIT = "Đang tải danh mục của ván…"
@@ -166,6 +167,13 @@ export function SeatEditor({
               },
             )
           }
+        />
+        <SeatFit
+          participant={participant}
+          duration={content.durationSeconds}
+          index={items}
+          catalog={catalog}
+          scope={`game:${desk.entry.id}:${key}`}
         />
         <RunRow
           run={seatRun(content, part, key, items)}

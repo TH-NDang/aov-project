@@ -5,6 +5,7 @@ import type { HeroPosition, HeroRole } from "./hero-classifications"
 import { wikiCatalogParameters, wikiScopeKey, type WikiCatalogScope } from "./wiki-catalog"
 import { FocalPoint } from "@aov/ui/lib/focal-point"
 import type { HeroRankingReading } from "@aov/ui/lib/hero-ranking"
+import type { HeroKitIndex } from "@aov/ui/lib/build-fit"
 import { wikiGet, wikiGetPages } from "./wiki-api"
 import type { Release } from "./skin-release"
 
@@ -16,6 +17,7 @@ export const heroKeys = {
   rankings: (region: string) => ["wiki", "hero-rankings", region] as const,
   traits: (region: string) => ["wiki", "hero-traits", region] as const,
   stats: (region: string) => ["wiki", "hero-stats", region] as const,
+  kits: (region: string) => ["wiki", "hero-kits", region] as const,
   builds: (heroCode: string, region: string) => ["wiki", "hero-builds", heroCode, region] as const,
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
   prices: (region: string) => ["wiki", "hero-prices", region] as const,
@@ -333,6 +335,17 @@ export function heroTraitIndexQuery(region: string) {
     queryFn: ({ signal }) => wikiGet<HeroTraitIndex>(`/hero-traits?region=${encodeURIComponent(region)}`, signal),
     staleTime: 300_000,
     retry: false,
+  })
+}
+
+/** What every hero's kit deals, for the warnings of the Build page (ADR-054). */
+export function heroKitIndexQuery(region: string) {
+  return queryOptions({
+    queryKey: heroKeys.kits(region),
+    queryFn: ({ signal }) => wikiGet<HeroKitIndex>(`/hero-kits?${new URLSearchParams({ region })}`, signal),
+    staleTime: 300_000,
+    retry: false,
+    meta: { storedAnswer: "wiki-hero-kits@1" },
   })
 }
 

@@ -1,27 +1,23 @@
 import { useState, type ReactNode } from "react"
-import { BadgeCheck, ExternalLink, Flag, Pencil, X } from "lucide-react"
+import { BadgeCheck, Flag, Pencil, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Switch } from "@aov/ui/components/switch"
 import { Textarea } from "@aov/ui/components/textarea"
+import { BuildFitNotes } from "@aov/ui/components/build-fit-notes"
+import { useKeptFits } from "@aov/ui/hooks/use-kept-fits"
+import { buildFitWarnings } from "@aov/ui/lib/build-fit"
 import { itemFits } from "@aov/ui/lib/build-items"
 import { cn } from "@aov/ui/lib/utils"
 import { errorMessage } from "@/lib/api/errors"
-import { useSourceUrl } from "../files/source-links"
-import type { Build } from "./builds-api"
-import {
-  PANEL,
-  confirmBodyOf,
-  draftOf,
-  missingParts,
-  panelImageStyle,
-  reviewBodyOf,
-  type BuildDraft,
-} from "./builds-model"
+import type { BuildFitFacts } from "./use-build-fit"
+import type { Build, CaptureDetail } from "./builds-api"
+import { confirmBodyOf, draftOf, missingParts, reviewBodyOf, type BuildDraft } from "./builds-model"
 import { ReferencePicker, type BuildReferences } from "./build-references"
 import { BuildParts } from "./build-parts"
 import { useReviewBuild } from "./use-builds"
 import { BuildEnchantmentSet } from "./build-enchantment-set"
 import { BuildArcanaPage } from "./build-arcana-page"
+import { BuildEvidence } from "./build-evidence"
 
 /**
  * One part of the build. The label sits beside the icons when the card is wide and above them when it is not, so the
@@ -36,9 +32,51 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+/** What looks out of place for the hero in a build (ADR-054); each warning can be kept as it is, in this browser. */
+function FitNotes({
+  draft,
+  hero,
+  fit,
+  scope,
+}: {
+  draft: BuildDraft
+  hero: FitHero
+  fit: BuildFitFacts
+  scope: string
+}) {
+  const { kept, keep, showKept } = useKeptFits(scope)
+  if (!fit.ready) return null
+  const warnings = buildFitWarnings({
+    kit: fit.kit(hero.code),
+    items: draft.items.map(fit.code),
+    itemOf: fit.item,
+    arcana: draft.arcana.map((entry) => ({ code: fit.code(entry.arcanaId) })),
+    arcanaOf: fit.arcana,
+    spellCode: fit.code(draft.spellId) ?? null,
+  })
+  return (
+    <BuildFitNotes
+      className="type-body"
+      warnings={warnings}
+      names={fit.names(hero.name)}
+      kept={kept}
+      onKeep={keep}
+      onShowKept={showKept}
+    />
+  )
+}
+
+/** The hero a build is for, as the warnings name it. */
+export interface FitHero {
+  code: string | null
+  name: string
+}
+
 function Editor({
   build,
   references,
+  fit,
+  hero,
   saving,
   error,
   onCancel,
@@ -46,6 +84,8 @@ function Editor({
 }: {
   build: Build
   references: BuildReferences
+  fit: BuildFitFacts
+  hero: FitHero
   saving: boolean
   error: string | null
   onCancel: () => void
@@ -100,6 +140,7 @@ function Editor({
           onChange={(spellId) => set({ spellId })}
         />
       </Row>
+      <FitNotes draft={draft} hero={hero} fit={fit} scope={`build:${build.id}`} />
       <label className="grid gap-1.5">
         <span className="type-label text-muted-foreground">Ghi chú</span>
         <Textarea value={draft.note} rows={2} onChange={(event) => set({ note: event.target.value })} />
@@ -130,68 +171,29 @@ function Editor({
   )
 }
 
-/** The part of the screenshot with the build, cropped from the full image, which opens on its own when clicked. */
-function Evidence({ imageId, label }: { imageId: string | null; label: string }) {
-  const link = useSourceUrl(imageId)
-  const [broken, setBroken] = useState(false)
-  if (!imageId || !link.url || link.failed || broken)
-    return (
-      <div
-        className="grid place-items-center rounded-md bg-muted type-meta text-muted-foreground"
-        style={{ aspectRatio: `${PANEL.width} / ${PANEL.height}` }}
-      >
-        {!imageId ? "Không có ảnh" : link.failed || broken ? "Không mở được ảnh gốc" : ""}
-      </div>
-    )
-  const url = link.url
-  return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      className="group relative block overflow-hidden rounded-md bg-muted"
-      style={{ aspectRatio: `${PANEL.width} / ${PANEL.height}` }}
-      aria-label={`Mở ảnh gốc của ${label}`}
-    >
-      <img
-        src={url}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className="absolute max-w-none"
-        style={panelImageStyle()}
-        onError={() => {
-          // An expired link is renewed and the picture loads again; a fresh one that fails is a broken picture.
-          if (!link.retry()) setBroken(true)
-        }}
-      />
-      <span className="absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded bg-background/85 px-1.5 py-0.5 type-meta opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-        <ExternalLink className="size-3.5" /> Ảnh gốc
-      </span>
-    </a>
-  )
-}
-
 export function BuildCard({
-  captureId,
+  capture,
   build,
   sameAs,
   references,
+  fit,
+  hero,
   withArcana,
   canWrite,
 }: {
-  captureId: string
+  capture: CaptureDetail
   build: Build
   sameAs: number | undefined
   references: BuildReferences
+  fit: BuildFitFacts
+  hero: FitHero
   /** Whether the hero's builds have an arcana page at all, so the part is shown on every one of them. */
   withArcana: boolean
   canWrite: boolean
 }) {
-  const review = useReviewBuild(captureId)
+  const review = useReviewBuild(capture.id)
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const label = `bộ ${build.position}`
   const save = (body: Parameters<typeof review.mutate>[0]["body"], after?: () => void) => {
     setError(null)
     review.mutate(
@@ -257,6 +259,8 @@ export function BuildCard({
               key={build.version}
               build={build}
               references={references}
+              fit={fit}
+              hero={hero}
               saving={review.isPending}
               error={error}
               onCancel={() => setEditing(false)}
@@ -265,13 +269,19 @@ export function BuildCard({
           ) : (
             <>
               <BuildParts parts={draftOf(build)} references={references} withArcana={withArcana} />
+              <FitNotes draft={draftOf(build)} hero={hero} fit={fit} scope={`build:${build.id}`} />
               {build.note && <p className="type-body text-muted-foreground">{build.note}</p>}
               {error && <p className="type-body text-destructive">{error}</p>}
             </>
           )}
         </div>
         <div className="w-full max-w-xs justify-self-center @min-[28rem]/build:max-w-none">
-          <Evidence imageId={build.imageId} label={label} />
+          <BuildEvidence
+            capture={capture}
+            build={build}
+            heroCode={hero.code}
+            canChange={canWrite && !editing && !review.isPending}
+          />
         </div>
       </div>
     </article>

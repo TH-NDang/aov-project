@@ -1,6 +1,7 @@
 package com.wikiaov.build.internal.web;
 
 import com.wikiaov.build.internal.application.BuildCaptures;
+import com.wikiaov.build.internal.application.BuildCommands.ChangeBuildImage;
 import com.wikiaov.build.internal.application.BuildCommands.ConfirmCapture;
 import com.wikiaov.build.internal.application.BuildCommands.ImportCapture;
 import com.wikiaov.build.internal.application.BuildCommands.ReviewBuild;
@@ -60,6 +61,13 @@ public class BuildCaptureController implements BuildCaptureApi {
     public BuildViews.Reviewed review(@PathVariable UUID captureId, @PathVariable UUID buildId,
             @RequestBody ReviewBuild body) {
         return captures.review(captureId, buildId, body);
+    }
+
+    @Override
+    @PutMapping(path = "/{captureId}/builds/{buildId}/image", version = "1")
+    public BuildViews.Reviewed changeImage(@PathVariable UUID captureId, @PathVariable UUID buildId,
+            @RequestBody ChangeBuildImage body) {
+        return captures.changeImage(captureId, buildId, body);
     }
 
     @Override

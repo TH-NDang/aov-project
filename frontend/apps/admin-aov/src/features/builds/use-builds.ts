@@ -4,8 +4,10 @@ import {
   buildsApi,
   fetchCaptureSets,
   type CaptureDetail,
+  type CaptureImage,
   type CapturePage,
   type CaptureSummary,
+  type Reviewed,
   type ReviewBuild,
 } from "./builds-api"
 
@@ -35,25 +37,66 @@ function patchSummary(client: ReturnType<typeof useQueryClient>, summary: Captur
   )
 }
 
+/** Puts a saved build in its capture; a screenshot it now points at joins the capture's screenshots. */
+function applyReviewed(
+  client: ReturnType<typeof useQueryClient>,
+  captureId: string,
+  { build, capture }: Reviewed,
+  image?: CaptureImage | null,
+) {
+  client.setQueryData<CaptureDetail>(buildKeys.detail(captureId), (detail) =>
+    detail
+      ? {
+          ...detail,
+          images:
+            image && !detail.images.some((entry) => entry.imageId === image.imageId)
+              ? [...detail.images, image]
+              : detail.images,
+          heroes: detail.heroes.map((hero) => ({
+            ...hero,
+            builds: hero.builds.map((item) => (item.id === build.id ? build : item)),
+          })),
+        }
+      : detail,
+  )
+  patchSummary(client, capture)
+}
+
 export function useReviewBuild(captureId: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ buildId, body }: { buildId: string; body: ReviewBuild }) =>
       buildsApi.review(captureId, buildId, body),
-    onSuccess: ({ build, capture }) => {
-      client.setQueryData<CaptureDetail>(buildKeys.detail(captureId), (detail) =>
-        detail
-          ? {
-              ...detail,
-              heroes: detail.heroes.map((hero) => ({
-                ...hero,
-                builds: hero.builds.map((item) => (item.id === build.id ? build : item)),
-              })),
-            }
-          : detail,
-      )
-      patchSummary(client, capture)
+    onSuccess: (reviewed) => applyReviewed(client, captureId, reviewed),
+  })
+}
+
+/**
+ * Points a build at another screenshot, or at none. The upload step runs first and hands over the stored screenshot,
+ * so a failed upload never touches the build.
+ */
+export function useChangeBuildImage(captureId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      buildId,
+      expectedVersion,
+      image,
+    }: {
+      buildId: string
+      expectedVersion: number
+      image: (() => Promise<CaptureImage>) | null
+    }) => {
+      const stored = image ? await image() : null
+      const reviewed = await buildsApi.changeImage(captureId, buildId, {
+        expectedVersion,
+        image: stored && { ...stored, layout: "PREPARE" },
+      })
+      return { reviewed, stored }
     },
+    // The card shows a failure under the picture; the shared toast stays quiet.
+    meta: { silent: true },
+    onSuccess: ({ reviewed, stored }) => applyReviewed(client, captureId, reviewed, stored),
   })
 }
 

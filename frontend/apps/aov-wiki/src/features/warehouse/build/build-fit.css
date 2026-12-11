@@ -1,0 +1,6 @@
+/* The build's notes under the board (build-fit.tsx), in the Wiki's small reading size on a faint warning ground. */
+.wiki-build-fit {
+  --aov-fit-soft: color-mix(in srgb, var(--aov-warning) 12%, transparent);
+  font: var(--wiki-type-meta);
+  color: var(--aov-text);
+}
