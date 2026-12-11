@@ -213,8 +213,9 @@ lượng. Màu theo `patchChangeTone` trong `lib/change-kinds.ts`.
 
 Ảnh của trang bị, phù hiệu, ngọc và phụ trợ luôn nằm trong ổ của loại đó, `GearFrame`
 (`@aov/ui/components/gear-frame`, `GearReferenceIcon` cho một tham chiếu), ở cả Wiki, Stream và Admin: trang bị là ô
-vuông bo góc, phù hiệu và phụ trợ là ô tròn, cùng một viền kim loại vàng lấy từ `--aov-wiki-gold-bright`,
-`--aov-wiki-gold` và `--aov-wiki-bronze`; ngọc đã có viền vàng riêng trong ảnh nên không thêm viền. Ổ cắt ảnh theo hình
+vuông bo góc, phù hiệu và phụ trợ là ô tròn, cùng một viền kim loại vàng mỏng (1–3px) lấy từ `--aov-wiki-gold-bright`,
+`--aov-wiki-gold` và `--aov-wiki-bronze`. Phù hiệu lấy viền theo màu hệ của nó như trong game (`tone`, màu từ
+`enchantmentBranchColor`); ngọc đã có viền vàng riêng trong ảnh nên không thêm viền. Ổ cắt ảnh theo hình
 của loại, nên ảnh lưu kèm nền (phụ trợ trên nền trắng hay khung vuông tối) không lộ góc. Ô trống là ổ viền xám (`empty`),
 ô đang chọn sáng viền (`lit`). Nơi dùng chỉ đặt cỡ; đừng vẽ thêm viền, nền hay bo góc quanh ảnh.
 
