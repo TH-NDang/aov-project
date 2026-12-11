@@ -1,6 +1,8 @@
 // The battlefield map of a game mode as the Wiki and Admin read it: no React and no DOM, so it runs under
 // `node --test`.
 
+import type { HeroLane } from "../components/hero-marks"
+
 export type Side = "BLUE" | "RED"
 export type Category = "STRUCTURE" | "MINION" | "MONSTER" | "EPIC" | "MECHANIC"
 export type Glyph =
@@ -22,7 +24,11 @@ export type Glyph =
   | "HEAL"
   | "BUSH"
   | "PORTAL"
-export type LaneGlyph = "LANE" | "JUNGLE" | "MID" | "SUPPORT"
+/**
+ * The lane a map lane is drawn as, named like a hero's lane so both wear the same mark. `LANE` is the older name of
+ * either side lane; `heroLaneOf` tells which one from where it runs.
+ */
+export type LaneGlyph = HeroLane | "LANE"
 
 export interface MapPoint {
   x: number
@@ -127,11 +133,6 @@ export const TERRAIN_KINDS: readonly TerrainKind[] = ["JUNGLE", "RIVER", "BUSH",
 export const terrainOf = (content: Pick<MapContent, "terrain">, kind: TerrainKind) =>
   (content.terrain ?? []).filter((shape) => shape.kind === kind && shape.outline.length >= 3)
 
-/** The tabs of the page, as the address names them. */
-export type MapTab = "map" | "lanes" | "tempo"
-export const MAP_TABS: readonly MapTab[] = ["map", "lanes", "tempo"]
-export const readMapTab = (value: string | null | undefined): MapTab => MAP_TABS.find((tab) => tab === value) ?? "map"
-
 /** Objects that stand on the map themselves; forms of a family are shown with their head. */
 export const heads = (content: MapContent) => content.objects.filter((object) => !object.family)
 
@@ -201,6 +202,16 @@ export function resolveRef(content: MapContent, ref: string | null | undefined):
 }
 
 /** A time of the match as the game writes it: minutes and two-digit seconds. */
+/**
+ * The hero lane whose mark a map lane wears. A side lane saved under the older `LANE` name is the Dark Slayer lane when
+ * it stands above the middle diagonal (x + y = 100, blue base bottom left) and the Abyssal Dragon lane below it.
+ */
+export function heroLaneOf(lane: Pick<MapLane, "glyph" | "positions" | "path">): HeroLane {
+  if (lane.glyph && lane.glyph !== "LANE") return lane.glyph
+  const point = lane.positions[0] ?? lane.path[0]
+  return point && point.x + point.y > 100 ? "DRAGON" : "TOP"
+}
+
 export function clock(seconds: number) {
   const whole = Math.max(0, Math.floor(seconds))
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`
