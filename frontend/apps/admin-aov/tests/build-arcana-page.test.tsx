@@ -8,6 +8,7 @@ import { button, click, render, waitFor, withDom } from "./fixtures/dom"
 withDom()
 
 const { BuildArcanaPage } = await import("../src/features/builds/build-arcana-page")
+const { BuildParts } = await import("../src/features/builds/build-parts")
 
 const arcana = (id: string, name: string, color: string, stat: [key: string, value: number, unit: string | null]) => ({
   entity: {
@@ -15,6 +16,7 @@ const arcana = (id: string, name: string, color: string, stat: [key: string, val
     kind: "arcana",
     translations: [{ locale: "vi-VN", name, aliases: [], description: "" }],
   } as EntityReference,
+  tier: 3,
   color,
   statKeys: [stat[0]],
   stats: [{ key: stat[0], value: stat[1], unit: stat[2] }],
@@ -85,4 +87,35 @@ test("the page shows what its arcana give in all", async () => {
   assert.match(totals.textContent ?? "", /Công vật lý \+19\.2/)
   assert.match(totals.textContent ?? "", /Máu tối đa \+750/)
   assert.match(totals.textContent ?? "", /\+6\.4%/)
+})
+
+test("the page's ring shows its level, each piece counted at its tier", async () => {
+  const { view } = await pageOf([
+    { arcanaId: "r-ad", quantity: 6 },
+    { arcanaId: "p-hp", quantity: 4 },
+  ])
+  assert.ok(view.container.querySelector('[role="img"][aria-label="Bảng ngọc cấp 30"]'))
+})
+
+test("pressing a build's arcana ring shows what the page gives in all", async () => {
+  const view = await render(
+    <BuildParts
+      parts={{
+        items: [],
+        enchantments: [],
+        arcana: [
+          { arcanaId: "r-ad", quantity: 10 },
+          { arcanaId: "p-hp", quantity: 10 },
+        ],
+        spellId: null,
+      }}
+      references={references}
+      withArcana
+    />,
+  )
+  assert.equal(document.querySelector('[aria-label="Tổng chỉ số ngọc"]'), null)
+  await click(button("Bảng ngọc cấp 60", view.container), "arcana ring")
+  const totals = await waitFor(() => document.querySelector('[role="dialog"][aria-label="Tổng chỉ số ngọc"]'))
+  assert.match(totals.textContent ?? "", /Công vật lý \+32/)
+  assert.match(totals.textContent ?? "", /Máu tối đa \+750/)
 })

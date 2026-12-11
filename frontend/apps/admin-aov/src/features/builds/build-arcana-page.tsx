@@ -1,5 +1,6 @@
 import { Minus, Plus, X } from "lucide-react"
 import { ArcanaMark } from "@aov/ui/components/arcana-mark"
+import { ArcanaLevelRing } from "@aov/ui/components/arcana-level-ring"
 import { ArcanaTotals } from "@aov/ui/components/arcana-totals"
 import { Button } from "@aov/ui/components/button"
 import {
@@ -14,7 +15,7 @@ import {
   type ArcanaPiece,
 } from "@aov/ui/lib/arcana-page"
 import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
-import { arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
+import { arcanaPageLevel, arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
 import { ReferenceIcon, ReferencePicker, referenceName, type BuildReferences } from "./build-references"
 import type { BuildDraft } from "./builds-model"
 
@@ -129,6 +130,13 @@ export function BuildArcanaPage({
       {totals.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="type-label w-24 shrink-0">Tổng</span>
+          {/* The level as the game's ring shows it; the totals stand beside it, so the ring needs no popup here. */}
+          <ArcanaLevelRing
+            level={arcanaPageLevel(page, (id) => references.arcana(id)?.tier)}
+            totals={[]}
+            locale="vi-VN"
+            className="[--aov-arcana-ring-size:32px]"
+          />
           <ArcanaTotals totals={totals} locale="vi-VN" />
         </div>
       )}

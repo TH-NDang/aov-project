@@ -27,8 +27,10 @@ export interface BuildReferences {
   resolveIcon?: EntityIconResolver
   /** Whether an arcana may go on a build's page: only tier III does. Every arcana passes until the tiers have loaded. */
   onArcanaPage: (entity: EntityReference) => boolean
-  /** The color and stats of an arcana, once the arcana warehouse has loaded. */
-  arcana: (id: string | null | undefined) => { color: string; statKeys: string[]; stats: ArcanaStat[] } | undefined
+  /** The tier, color and stats of an arcana, once the arcana warehouse has loaded. */
+  arcana: (
+    id: string | null | undefined,
+  ) => { tier: number | null | undefined; color: string; statKeys: string[]; stats: ArcanaStat[] } | undefined
   /** Whether the arcana warehouse has loaded, so an arcana without a color is one the warehouse does not color. */
   arcanaLoaded: boolean
   /** The shop group of an item, the item category code the build rules read, once the item warehouse has loaded. */
