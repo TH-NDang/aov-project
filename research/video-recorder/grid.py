@@ -156,3 +156,11 @@ def w26_stats(width: int, height: int) -> list[Strip]:
     k = width / 1920
     return [Strip(x * k, y * k, 29.5 * k, 25.5 * k, seen=SLOTS, portrait=(px * k, (y - 1) * k, 27 * k))
             for x, px in ((784.2, 569.0), (961.3, 1322.0)) for y in (823.0, 856.0, 890.0, 924.0, 957.0)]
+
+
+def aic26(width: int, height: int) -> list[Strip]:
+    """The strips of the board along the bottom of the 2026 international championship's broadcast, items between the
+    emblem and the gold on each side, each row with its hero's head in the middle; measured on 1920x1080 frames."""
+    k = width / 1920
+    return [Strip(x * k, y * k, 33.0 * k, 31 * k, seen=SLOTS, portrait=(px * k, (y - 1) * k, 32 * k))
+            for x, px in ((322.5, 882.0), (1401.5, 1006.0)) for y in (879.0, 920.0, 961.0, 1002.0, 1043.0)]

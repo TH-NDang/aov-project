@@ -1,11 +1,13 @@
 import unittest
 
-from patches import builds_of, min_tier_of, panel_parts, seat_conflicts, seen_in_play, wrong_record
+from patches import (builds_of, loadout_parts, min_tier_of, panel_parts, seat_conflicts, seen_in_play,
+                     wrong_record)
 
 BY_ID = {"boots": {"name": "Boots", "tier": 2}, "blade": {"name": "Blade", "tier": 3},
          "cloak": {"name": "Cloak", "tier": 2}, "flicker": {"name": "Flicker"},
          "ember": {"name": "Ember", "tier": 3, "branch": "fire"}}
-PANEL = {"players": [{"side": "RED", "heroId": "h1", "playerId": "p1"}, {"side": "RED", "heroId": "h2", "playerId": "p2"}],
+PANEL = {"players": [{"side": "RED", "heroId": "h1", "playerId": "p1"},
+                     {"side": "RED", "heroId": "h2", "playerId": "p2"}],
          "spells": [{"side": "RED", "heroId": "h1", "id": "flicker"}],
          "emblems": [{"side": "RED", "heroId": "h1", "id": "ember"}]}
 
@@ -31,6 +33,12 @@ class BuildsOfTest(unittest.TestCase):
 
         self.assertEqual([s["item"]["id"] for s in builds[0]["steps"]], ["blade"])
 
+    def test_an_item_an_emblem_gave_is_no_step(self):
+        by_id = dict(BY_ID, frost={"name": "Frost orb", "tier": 3, "code": "qua-cau-bang-suong"})
+        builds = builds_of(result("boots", "frost", "blade"), by_id)
+
+        self.assertEqual([s["item"]["id"] for s in builds[0]["steps"]], ["boots", "blade"])
+
     def test_a_row_with_no_tier_3_item_has_no_build_before_2026(self):
         self.assertEqual(builds_of(result("boots", "cloak"), BY_ID, 3), [])
 
@@ -55,6 +63,31 @@ class PanelPartsTest(unittest.TestCase):
         self.assertEqual(parts["spells"][0]["spell"], {"id": "flicker", "name": "Flicker"})
         self.assertEqual((parts["enchantments"][0]["enchantment"], parts["enchantments"][0]["branchCode"]),
                          ({"id": "ember", "name": "Ember"}, "fire"))
+
+
+class LoadoutPartsTest(unittest.TestCase):
+    def test_ten_arcana_of_each_colour_are_a_whole_page(self):
+        pages = [{"id": i, "count": n, "color": c} for i, n, c in (("blade", 9, "RED"), ("boots", 1, "RED"),
+                                                                   ("cloak", 10, "GREEN"), ("ember", 10, "PURPLE"))]
+        parts = loadout_parts([{"side": "RED", "heroId": "h1", "emblems": None, "arcana": pages}], recorded, BY_ID)
+
+        self.assertEqual(list(parts), ["arcana"])
+        self.assertTrue(parts["arcana"][0]["complete"])
+        self.assertEqual(parts["arcana"][0]["entries"][0], {"selection": {"id": "blade", "name": "Blade"}, "count": 9,
+                                                            "color": "RED"})
+
+    def test_a_colour_not_read_leaves_the_arcana_incomplete(self):
+        pages = [{"id": "blade", "count": 10, "color": "RED"}]
+        parts = loadout_parts([{"side": "RED", "heroId": "h1", "emblems": None, "arcana": pages}], recorded, BY_ID)
+
+        self.assertFalse(parts["arcana"][0]["complete"])
+
+    def test_emblems_fewer_than_five_are_incomplete(self):
+        emblems = [{"id": "ember", "tier": 3, "branchCode": "fire", "primary": True}]
+        parts = loadout_parts([{"side": "RED", "heroId": "h1", "emblems": emblems, "arcana": None}], recorded, BY_ID)
+
+        self.assertFalse(parts["enchantments"][0]["complete"])
+        self.assertEqual(parts["enchantments"][0]["entries"][0]["selection"], {"id": "ember", "name": "Ember"})
 
 
 class SeatConflictsTest(unittest.TestCase):

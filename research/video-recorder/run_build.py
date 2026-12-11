@@ -136,11 +136,11 @@ def readable(kit, frames, strips, sample=12):
 
 def lattice(kit, frames, known=None):
     """The panel strips of a game. The cheap lattices first (the game before in the same video, the standard panel
-    of the Vietnamese broadcasts, the game's own observer panel), the one reading the most items when it reads well;
-    else the lattice found from item icons on frames; None when nothing reads."""
+    of the Vietnamese broadcasts, the board of AIC 2026, the game's own observer panel), the one reading the most items
+    when it reads well; else the lattice found from item icons on frames; None when nothing reads."""
     width, height = frames[0][1].shape[1], frames[0][1].shape[0]
     cheap = [("w26", grid.w26(width, height)), ("w26-stats", grid.w26_stats(width, height)),
-             ("native", grid.native(width, height))]
+             ("aic26", grid.aic26(width, height)), ("native", grid.native(width, height))]
     if known:
         cheap.insert(0, ("previous", known))
     scored = []

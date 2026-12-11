@@ -130,6 +130,10 @@ public class MediaIngestion {
     private Optional<Outcome> findDuplicate(UUID assetId, ImageInspection image, InSameTransaction inSameTransaction) {
         MediaAsset asset = assetAccess.requireActiveAsset(assetId);
         return versions.findByAssetIdAndSha256(assetId, image.sha256()).map(version -> {
+            if (version.isBlocked()) {
+                throw new InvalidMediaException(InvalidMediaReason.DELETED,
+                        "These bytes were deleted from this image and cannot be added to it again.");
+            }
             inSameTransaction.run(version, true);
             return new Outcome(asset, version, true);
         });
