@@ -30,6 +30,7 @@ const references: BuildReferences = {
   arcana: (id) => ARCANA.find((entry) => entry.entity.id === id),
   arcanaLoaded: true,
   itemGroup: () => null,
+  enchantmentTone: () => undefined,
 }
 
 /** The page drawn with the arcana given, and every page it was changed to since. */

@@ -32,6 +32,7 @@ function Piece({
         kind={kind}
         entity={entity}
         resolveIcon={references.resolveIcon}
+        tone={kind === "enchantment" ? references.enchantmentTone(id) : undefined}
         mark="?"
         className={kind === "item" ? "size-11" : "size-10"}
       />

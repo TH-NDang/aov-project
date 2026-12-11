@@ -7,13 +7,14 @@ import { Input } from "@aov/ui/components/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 import { foldEntitySearch, referenceTranslation, type EntityReference } from "@aov/ui/lib/entity-rich-text"
 import { ARCANA_PAGE_TIER } from "@aov/ui/lib/arcana-page"
+import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
 import { cn } from "@aov/ui/lib/utils"
 import { backendRequest } from "@/app/auth/session"
 import { defaultRulesetId } from "@/lib/default-ruleset"
 import { useContentLocale } from "@/features/publishing/api/publication-overview"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { useReferenceCatalog } from "@/features/terminology/catalog"
-import { useWarehouseCatalog } from "@/features/warehouse/api/warehouse-api"
+import { useWarehouseCatalog, useWarehouseMetadata } from "@/features/warehouse/api/warehouse-api"
 
 export type BuildKind = "item" | "enchantment" | "arcana" | "spell"
 
@@ -31,6 +32,8 @@ export interface BuildReferences {
   arcanaLoaded: boolean
   /** The shop group of an item, the item category code the build rules read, once the item warehouse has loaded. */
   itemGroup: (id: string | null | undefined) => string | null
+  /** The colour of an enchantment's branch, which rims its icon as in the game, once the warehouse has loaded. */
+  enchantmentTone: (id: string | null | undefined) => string | undefined
 }
 
 export const referenceName = (entity: EntityReference | undefined, fallback = "Chưa xác định") =>
@@ -39,8 +42,8 @@ export const referenceName = (entity: EntityReference | undefined, fallback = "C
 const publishing = createPublishingApi(backendRequest)
 
 /**
- * What the build rules read of the warehouse, by identifier: each arcana's tier, color and stat keys, and each item's
- * shop group. Each map is undefined until its warehouse has loaded.
+ * What the build rules and icons read of the warehouse, by identifier: each arcana's tier, color and stat keys, each
+ * item's shop group and each enchantment's branch colour. Each map is undefined until its warehouse has loaded.
  */
 function useBuildFacts() {
   const locale = useContentLocale()
@@ -48,6 +51,8 @@ function useBuildFacts() {
   const ruleset = defaultRulesetId(rulesets.data)
   const arcana = useWarehouseCatalog("arcana", ruleset, locale)
   const items = useWarehouseCatalog("items", ruleset, locale)
+  const enchantments = useWarehouseCatalog("enchantments", ruleset, locale)
+  const branches = useWarehouseMetadata("enchantments")
   return useMemo(
     () => ({
       arcana: arcana.data
@@ -65,8 +70,18 @@ function useBuildFacts() {
       items: items.data
         ? new Map(items.data.map((entry) => [entry.id, entry.content.categoryCode ?? null]))
         : undefined,
+      tones: enchantments.data
+        ? new Map(
+            enchantments.data.flatMap((entry) => {
+              const code = entry.content.branchCode
+              if (!code) return []
+              const color = branches.data?.find((branch) => branch.code === code)?.color ?? null
+              return [[entry.id, enchantmentBranchColor({ code, color })] as const]
+            }),
+          )
+        : undefined,
     }),
-    [arcana.data, items.data],
+    [arcana.data, items.data, enchantments.data, branches.data],
   )
 }
 
@@ -94,6 +109,7 @@ export function useBuildReferences(): BuildReferences {
       arcana: (id) => (id ? facts.arcana?.get(id) : undefined),
       arcanaLoaded: !!facts.arcana,
       itemGroup: (id) => (id ? (facts.items?.get(id) ?? null) : null),
+      enchantmentTone: (id) => (id ? facts.tones?.get(id) : undefined),
     }
   }, [entities, resolveIcon, facts])
 }
@@ -118,6 +134,7 @@ export function ReferenceIcon({
         kind={kind}
         entity={entity}
         resolveIcon={references.resolveIcon}
+        tone={kind === "enchantment" ? references.enchantmentTone(id) : undefined}
         mark="?"
         className={className}
       />
@@ -225,6 +242,7 @@ export function ReferencePicker({
                   kind={kind}
                   entity={entity}
                   resolveIcon={references.resolveIcon}
+                  tone={kind === "enchantment" ? references.enchantmentTone(entity.id) : undefined}
                   defer
                   lit={entity.id === value}
                   className="size-8"
