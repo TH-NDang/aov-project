@@ -8,6 +8,7 @@ import {
   heroFormPath,
   heroSearchTexts,
   heroWithForm,
+  formsTogether,
   libraryHeroes,
   resolveHeroRoute,
   selectedForm,
@@ -263,4 +264,17 @@ test("the library shows each form as a hero of its own, side by side, opening it
     ],
   )
   assert.equal(listed[1]?.forms, undefined)
+  assert.deepEqual(
+    listed.map((hero) => hero.formOrder),
+    [undefined, 0, 1],
+  )
+})
+
+test("a list keeps a hero's forms next to each other, in the game's order, where the first of them stands", () => {
+  const [airi, formAd, formMid] = libraryHeroes(items)
+  const zata = { ...airi!, id: "hero-zata", name: "Zata" }
+  assert.deepEqual(
+    formsTogether([formMid!, airi!, zata, formAd!]).map((hero) => hero.id),
+    ["form-ad", "form-mid", "hero-airi", "hero-zata"],
+  )
 })

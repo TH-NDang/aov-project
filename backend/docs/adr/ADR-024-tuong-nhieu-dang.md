@@ -271,3 +271,17 @@ như một tướng ra mắt riêng, và ghi ván đấu không được để m
   một thẻ riêng (tên đầy đủ, ảnh riêng, mở trang của dạng), đứng cạnh nhau trừ khi xếp theo bậc hoặc tỉ lệ thắng; số ở
   đầu trang đếm theo thẻ. `GET /heroes` vẫn trả một mục tướng chứa dạng với `forms[]`, và trang tướng vẫn có nút đổi
   dạng.
+### Mọi danh sách và ô chọn tướng (người dùng 11/12/2026 12:13Z)
+
+Người dùng yêu cầu rà các chỗ khác (Admin, ghi tướng trong giải). Quy tắc chung: mỗi dạng là một tướng riêng trong
+mọi danh sách và ô chọn, các dạng đứng cạnh nhau; tướng chứa dạng không bao giờ là một lựa chọn và không có ảnh.
+
+- Wiki: ô đổi tướng nhanh (trang tướng, trang Build), "Tướng cùng vị trí", tìm kiếm và gợi ý tìm kiếm, trang chủ, làn
+  bản đồ, mặt tướng trên thẻ video và bộ lọc Video đều dùng `libraryHeroes`. Trang Build mở từng dạng theo mã của dạng;
+  mã của tướng chứa dạng chuyển sang dạng đầu tiên.
+- Video: tiêu đề chỉ ghi “Flowborn” được gắn vào tướng chứa dạng. `GET /videos?heroId=<dạng>&holderId=<tướng chứa>`
+  trả cả các video đó, nên chúng hiện ở trang của mọi dạng và ở bộ lọc Video theo dạng; Admin gắn lại được từng dạng.
+- Admin: danh sách Tướng giữ dòng của tướng chứa dạng (sửa phần chung) nhưng không ảnh, ghi “phần chung của N dạng” và
+  đứng ngay sau các dạng; ô chuyển tướng nhanh bỏ dòng đó. Danh sách tướng công khai dùng chung (`usePublicHeroes`)
+  có từng dạng với ảnh riêng; ô chọn ở Kênh chính thức, Chế độ chơi, Bản đồ chỉ đưa ra các dạng, tướng chứa dạng chỉ
+  còn để gọi tên thẻ đã gắn.

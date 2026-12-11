@@ -11,7 +11,7 @@ import { Badge } from "@aov/ui/components/badge"
 import { cn } from "@aov/ui/lib/utils"
 import { errorMessage } from "@/lib/api/errors"
 import { type HeroCatalogQuery, publishingKeys } from "@/lib/api/publishing-api"
-import { heroFormNote } from "../../model/hero-forms-model"
+import { formsTogether, heroFormNote } from "../../model/hero-forms-model"
 import { type HeroGameplayChange } from "@/lib/hero-types"
 import { heroCatalogRows, appliedMarkets } from "../../model/catalog/catalog-data"
 import { type PublicationOverview } from "../../api/publication-overview"
@@ -133,21 +133,24 @@ export function HeroCatalog({
     queryFn: ({ pageParam, signal }) => api.heroes(pageParam, query, signal),
     getNextPageParam: nextPageOf,
   })
+  // A hero's forms stand next to each other, the part they share right after them (ADR-024).
   const data = useMemo(
     () =>
-      heroCatalogRows(
-        heroes.data?.pages.flatMap((page) =>
-          page.items.map((hero) =>
-            scoped && showAll ? { ...hero, gameplayChanges: scopeChanges.byHero[hero.id] ?? [] } : hero,
-          ),
-        ) ?? [],
-        overview,
-        {
-          seasonId: filter.seasonId,
-          variantId: filter.variantId,
-        },
-        ruleset,
-        showAll,
+      formsTogether(
+        heroCatalogRows(
+          heroes.data?.pages.flatMap((page) =>
+            page.items.map((hero) =>
+              scoped && showAll ? { ...hero, gameplayChanges: scopeChanges.byHero[hero.id] ?? [] } : hero,
+            ),
+          ) ?? [],
+          overview,
+          {
+            seasonId: filter.seasonId,
+            variantId: filter.variantId,
+          },
+          ruleset,
+          showAll,
+        ),
       ),
     [heroes.data, overview, filter.seasonId, filter.variantId, ruleset, showAll, scoped, scopeChanges.byHero],
   )

@@ -1,3 +1,4 @@
+import { keepFormsTogether } from "@aov/ui/lib/hero-form-changes"
 import type { HeroDetail, HeroFormDetail, HeroListForm, HeroListItem } from "./hero-api"
 import type { HeroRole } from "./hero-classifications"
 import type { WikiCatalogScope } from "./wiki-catalog"
@@ -108,7 +109,6 @@ export function formLabelRole(form: { roles: readonly HeroRole[] }, forms: reado
   return forms.filter((other) => other.roles[0] === role).length === 1 ? role : undefined
 }
 
-/** Searching the hero library also finds a hero by the names and codes of its forms. */
 /**
  * The heroes of the library: a hero that holds forms stands as each of its forms, side by side, each with its own
  * name, roles, lanes and pictures and opening its place on the hero's page (owner 11/12/2026). Its own pictures are one
@@ -118,7 +118,7 @@ export function libraryHeroes(heroes: readonly HeroListItem[]): HeroListItem[] {
   return heroes.flatMap((hero) => {
     const forms = hero.forms ?? []
     if (!forms.length) return [hero]
-    return forms.map((form): HeroListItem => ({
+    return forms.map((form, at): HeroListItem => ({
       unscopedBaseline: form.unscopedBaseline,
       laterObservation: form.laterObservation,
       id: form.id,
@@ -133,9 +133,24 @@ export function libraryHeroes(heroes: readonly HeroListItem[]): HeroListItem[] {
       difficulty: hero.difficulty,
       holderId: hero.id,
       path: heroFormPath(hero.code, form.formKey, forms),
+      formOrder: at,
     }))
   })
 }
+
+/**
+ * A list of heroes, some of them forms standing on their own, with each hero's forms next to each other in the game's
+ * order, where the first of them stands (owner 11/12/2026).
+ */
+export function formsTogether<T extends Pick<HeroListItem, "holderId" | "formOrder">>(heroes: readonly T[]): T[] {
+  return keepFormsTogether(
+    heroes,
+    (hero) => hero.holderId,
+    (hero) => hero.formOrder ?? 0,
+  )
+}
+
+/** Searching the hero library also finds a hero by the names and codes of its forms. */
 
 export function heroSearchTexts(hero: HeroListItem) {
   return [hero.name, hero.code, ...(hero.forms ?? []).flatMap((form) => [form.name, form.code])]

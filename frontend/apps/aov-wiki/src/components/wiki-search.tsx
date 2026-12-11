@@ -1,5 +1,7 @@
 import { useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react"
 import { Link, useNavigate } from "react-router"
+import { useQuery } from "@tanstack/react-query"
+import { heroCatalogQuery } from "../lib/hero-api"
 import { EntityReferenceArtwork } from "@aov/ui/components/entity-rich-text"
 import { referenceTranslation, type EntityReference } from "@aov/ui/lib/entity-rich-text"
 import { useWikiContext, wikiText, useWikiText } from "../context/wiki-context"
@@ -39,11 +41,15 @@ function useMatches(search: string) {
   const scope = useWikiContext()
   const needle = foldSearchText(search.trim())
   const references = useWikiReferences(scope, { enabled: needle.length > 0 })
+  // A hero that holds forms is found as each of its forms, never as itself: its picture is one form's (ADR-024).
+  const catalog = useQuery({ ...heroCatalogQuery(scope), enabled: needle.length > 0 })
   const matches = useMemo<Match[]>(() => {
     if (!needle || !references.data) return []
     const fallback = references.data.fallbackLocale ?? "vi-VN"
+    const holders = new Set((catalog.data?.items ?? []).flatMap((hero) => (hero.forms?.length ? [hero.id] : [])))
     return references.data.entities
       .filter((entity) => entity.destinations?.wiki && KIND_LABELS[entity.kind])
+      .filter((entity) => !(entity.kind === "hero" && holders.has(entity.id)))
       .flatMap((entity) => {
         const translation = referenceTranslation(entity, scope.locale, fallback)
         if (!translation) return []
@@ -65,7 +71,7 @@ function useMatches(search: string) {
       )
       .slice(0, LIMIT)
       .map(({ entity, name }) => ({ entity, name, to: entity.destinations!.wiki! }))
-  }, [needle, references.data, scope.locale])
+  }, [needle, references.data, catalog.data, scope.locale])
   return {
     matches,
     needle,

@@ -55,10 +55,12 @@ export function VideosPage() {
   useContentTop(bar, `${show}|${heroId ?? ""}`, "after")
 
   const overview = useQuery(libraryOverviewQuery())
-  const shorts = useInfiniteQuery(libraryListQuery({ form: "SHORT", heroId: heroId ?? undefined }))
+  // A form of a hero with forms also lists the videos that name its hero without the form (ADR-024).
+  const holderId = heroId ? faces.get(heroId)?.holderId : undefined
+  const shorts = useInfiniteQuery(libraryListQuery({ form: "SHORT", heroId: heroId ?? undefined, holderId }))
   const listed = show === "shorts" || show === "all" ? undefined : show
   const videos = useInfiniteQuery({
-    ...libraryListQuery({ form: "VIDEO", category: listed, heroId: heroId ?? undefined }),
+    ...libraryListQuery({ form: "VIDEO", category: listed, heroId: heroId ?? undefined, holderId }),
     enabled: show !== "shorts" && (show !== "all" || !!heroId),
   })
   const shortList = useMemo(() => shorts.data?.pages.flatMap((page) => page.items) ?? NO_VIDEOS, [shorts.data])

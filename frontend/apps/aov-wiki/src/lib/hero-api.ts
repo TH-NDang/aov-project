@@ -76,6 +76,8 @@ export interface HeroListItem {
    */
   holderId?: string
   path?: string
+  /** The form's place among its hero's forms, so lists keep them in the game's order. */
+  formOrder?: number
 }
 
 /** One form inside a hero's list entry: what the switcher and the library need without loading the form. */

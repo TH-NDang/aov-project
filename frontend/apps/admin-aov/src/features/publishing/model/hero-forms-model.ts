@@ -1,3 +1,4 @@
+import { keepFormsTogether } from "@aov/ui/lib/hero-form-changes"
 import type { components } from "../generated/hero-api"
 import { retainImageOptions } from "./assets/image-options"
 import type { Bindings, MediaRole, Profile, Revision, Role } from "@/lib/hero-types"
@@ -140,7 +141,26 @@ export function formCandidates<T extends { id: string; code: string; holderId?: 
 /** What a hero list row says about forms: which form a hero plays, or how many forms it holds. */
 export function heroFormNote(hero: { formKey?: string | null; formIds?: string[] }) {
   if (hero.formKey) return `dạng ${hero.formKey}`
-  return hero.formIds?.length ? `${hero.formIds.length} dạng` : null
+  return hero.formIds?.length ? `phần chung của ${hero.formIds.length} dạng` : null
+}
+
+/** Whether a row is a hero that holds forms: its own record is the part its forms share and has no picture of its own. */
+export const holdsForms = (hero: { formIds?: string[] | null }) => !!hero.formIds?.length
+
+/**
+ * Rows of heroes with each hero's forms next to each other, in the hero's order, and the part they share right after
+ * them, where the first of them stands (ADR-024, owner 11/12/2026).
+ */
+export function formsTogether<T extends { id: string; holderId?: string | null; formIds?: string[] | null }>(
+  rows: readonly T[],
+): T[] {
+  const order = new Map(rows.flatMap((row) => (row.formIds ?? []).map((id, at) => [id, at] as const)))
+  const forms = new Map(rows.map((row) => [row.id, row.formIds?.length ?? 0]))
+  return keepFormsTogether(
+    rows,
+    (row) => row.holderId ?? (holdsForms(row) ? row.id : undefined),
+    (row) => (holdsForms(row) ? (forms.get(row.id) ?? 0) : (order.get(row.id) ?? 0)),
+  )
 }
 
 /**

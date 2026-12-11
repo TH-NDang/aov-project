@@ -6,6 +6,8 @@ import {
   formCandidates,
   formKeyFor,
   formsOwnerOf,
+  formsTogether,
+  heroFormNote,
   heroFormChoices,
   replaceFormsBody,
   sharedPartRevision,
@@ -171,4 +173,20 @@ test("a patch change of a form names its hero, and the holder's own change reads
     changeFormNote(rows[2], rows, (id) => names.get(id)),
     null,
   )
+})
+
+test("a hero's forms stand together in its order, the shared part right after them, where the first stood", () => {
+  const rows = [
+    { id: "mid", holderId: "flowborn", formIds: [] },
+    { id: "airi", holderId: null, formIds: [] },
+    { id: "flowborn", holderId: null, formIds: ["ad", "mid"] },
+    { id: "ad", holderId: "flowborn", formIds: [] },
+    { id: "zata", holderId: null, formIds: [] },
+  ]
+  assert.deepEqual(
+    formsTogether(rows).map((row) => row.id),
+    ["ad", "mid", "flowborn", "airi", "zata"],
+  )
+  assert.equal(heroFormNote({ formIds: ["ad", "mid"] }), "phần chung của 2 dạng")
+  assert.equal(heroFormNote({ formKey: "ad", formIds: [] }), "dạng ad")
 })

@@ -15,7 +15,7 @@ import {
 import { Input } from "@aov/ui/components/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 import { commandFilter, normalize } from "@/lib/text"
-import { usePublicHeroes } from "@/lib/public-heroes"
+import { pickable, usePublicHeroes } from "@/lib/public-heroes"
 
 export interface MenuAction {
   label: string
@@ -246,6 +246,7 @@ interface HeroOption {
   code: string
   name: string
   head?: string
+  shared?: boolean
 }
 
 /** Every published hero by name, for linking a unit to its Wiki page. */
@@ -266,8 +267,10 @@ export function HeroCodePicker({
 }) {
   const [open, setOpen] = useState(false)
   const heroes = usePublicHeroes(sortedByName)
-  const list = heroes.data ?? []
-  const selected = list.find((hero) => hero.code === value)
+  const all = heroes.data ?? []
+  // A hero with forms is picked as one of its forms; one already linked to the hero holding them is still named.
+  const list = pickable(all)
+  const selected = all.find((hero) => hero.code === value)
   const match = !value ? list.find((hero) => normalize(hero.name) === normalize(unitName.trim())) : undefined
 
   return (

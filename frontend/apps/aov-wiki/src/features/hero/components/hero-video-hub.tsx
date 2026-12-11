@@ -18,8 +18,8 @@ import type { Handbook } from "./hero-handbook"
 import "./hero-video-hub.css"
 
 /** The hero's videos by shelf: the official channels' newest of each kind, and how many each shelf stands for. */
-function useHeroLibrary(heroId: string, wikiCount: number) {
-  const query = useQuery(libraryHeroQuery(heroId))
+function useHeroLibrary(heroId: string, wikiCount: number, holderId?: string) {
+  const query = useQuery(libraryHeroQuery(heroId, holderId))
   return heroShelves(query.data, wikiCount)
 }
 
@@ -74,13 +74,24 @@ function Rail({
  * other videos, then the videos the Wiki's editors picked, one tab each. Every player stays mounted, so a shortcut
  * elsewhere on the page or a shared link opens its video whichever tab is showing.
  */
-export function HeroVideoHub({ heroId, heroName, handbook }: { heroId: string; heroName: string; handbook: Handbook }) {
+export function HeroVideoHub({
+  heroId,
+  holderId,
+  heroName,
+  handbook,
+}: {
+  heroId: string
+  /** On a form's page, the hero holding it: videos naming that hero without the form are about every form (ADR-024). */
+  holderId?: string
+  heroName: string
+  handbook: Handbook
+}) {
   const { href } = useWikiContext()
   const text = useWikiText()
   const ids = useId()
   const faces = useHeroFaces()
   const wiki = handbook.videos.general
-  const library = useHeroLibrary(heroId, wiki.length)
+  const library = useHeroLibrary(heroId, wiki.length, holderId)
   const short = useOpenedVideo("short")
   const watch = useOpenedVideo("watch")
   const { counts } = library
@@ -222,11 +233,11 @@ function goToVideos() {
  * The channel's spotlight on the hero, on the hero's artwork (owner's choice, 06/12/2026): a framed still that plays it
  * where the reader is, under it its name and the count of every video, which leads to the video section.
  */
-export function HeroSpotlight({ heroId }: { heroId: string }) {
+export function HeroSpotlight({ heroId, holderId }: { heroId: string; holderId?: string }) {
   const text = useWikiText()
   const compact = usePageLayout() === "compact"
   const { general } = useHeroVideos(heroId)
-  const library = useHeroLibrary(heroId, general.length)
+  const library = useHeroLibrary(heroId, general.length, holderId)
   const watch = useOpenedVideo("watch")
   const spotlight = library.spotlight
   if (!spotlight) return null
