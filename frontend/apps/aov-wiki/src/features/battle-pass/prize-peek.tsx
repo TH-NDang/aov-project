@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import type { HeroFace } from "../../components/official-videos/use-hero-faces"
+import { SkinAcquisitionLabel, useSkinAcquisition } from "../../components/hero-shop"
 import { SkinTierLabel } from "../../components/skin-preview"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
@@ -71,8 +72,38 @@ export function HeroPeek({ peek, children }: { peek?: PeekHero; children: ReactN
 }
 
 /**
- * A skin prize on hover: its wide artwork, name, hero and tier label, a button that opens it large in the viewer (as a
- * press on the prize does) and the way to the skin on its hero's page.
+ * A skin's tier and how to get it today: its price in vouchers, its event, or that it is not available now. Rows the
+ * Wiki has no answer for stay out.
+ */
+function SkinFacts({ skin }: { skin: SkinEntry }) {
+  const text = useWikiText()
+  const acquisition = useSkinAcquisition(skin.heroId, skin.skinKey, skin.acquisition)
+  if (!skin.badge && !acquisition) return null
+  return (
+    <dl className="wiki-pass-peek-facts">
+      {skin.badge && (
+        <div>
+          <dt>{text("Bậc", "Tier")}</dt>
+          <dd>
+            <SkinTierLabel className="wiki-pass-peek-tier" badge={skin.badge} />
+          </dd>
+        </div>
+      )}
+      {acquisition && (
+        <div>
+          <dt>{text("Cách nhận", "How to get")}</dt>
+          <dd className="wiki-pass-peek-obtain" data-voucher={acquisition.voucher || undefined}>
+            <SkinAcquisitionLabel acquisition={acquisition} size={16} />
+          </dd>
+        </div>
+      )}
+    </dl>
+  )
+}
+
+/**
+ * A skin prize on hover: its wide artwork, name, hero, tier label and how to get it today, a button that opens it large
+ * in the viewer (as a press on the prize does) and the way to the skin on its hero's page.
  */
 export function SkinPeek({ skin, onOpen, children }: { skin: SkinEntry; onOpen: () => void; children: ReactNode }) {
   const text = useWikiText()
@@ -93,7 +124,7 @@ export function SkinPeek({ skin, onOpen, children }: { skin: SkinEntry; onOpen: 
             )}
             {skin.heroName}
           </p>
-          {skin.badge && <SkinTierLabel className="wiki-pass-peek-tier" badge={skin.badge} />}
+          <SkinFacts skin={skin} />
           <div className="wiki-pass-peek-actions">
             <button type="button" className="wiki-pass-peek-view" onClick={onOpen}>
               <WikiIcon name="expand" size={14} />

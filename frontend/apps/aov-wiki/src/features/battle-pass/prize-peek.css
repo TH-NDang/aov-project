@@ -90,6 +90,37 @@
 a.wiki-pass-peek-tier:hover {
   color: var(--aov-wiki-gold-bright);
 }
+/* Tier and the way to get the skin today, a muted word before each, as the hero library's preview lists facts. */
+.wiki-pass-peek-facts {
+  display: grid;
+  gap: 6px;
+  margin: 2px 0 0;
+}
+.wiki-pass-peek-facts > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.wiki-pass-peek-facts dt {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-pass-peek-facts dd {
+  min-width: 0;
+  margin: 0;
+}
+.wiki-pass-peek-obtain {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--aov-text);
+  font: 500 0.8125rem/1.25rem var(--wiki-font-reading);
+}
+.wiki-pass-peek-obtain[data-voucher] {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 .wiki-pass-peek-gap {
   color: var(--aov-muted);
   font: var(--wiki-type-meta);
