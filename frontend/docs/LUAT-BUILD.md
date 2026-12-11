@@ -17,7 +17,8 @@ Hàm chính: `arcanaChoices` (bộ chọn đưa ra gì), `arcanaPlaced`, `arcana
 Tổng chỉ số của bảng (như bảng "Đặc tính cơ bản" của ngọc trong game) cộng ở một chỗ: `arcanaPageTotals` trong
 `@aov/ui/lib/arcana-totals`; cấp của bảng (số trong vòng trước bảng ngọc của game, mỗi viên tính bằng bậc của nó, 30
 viên bậc III là 90) là `arcanaPageLevel` ở cùng chỗ. Nơi nào hiện một bảng ngọc thì hiện tổng của nó. `ArcanaTotals`
-(`@aov/ui/components/arcana-totals`) vẽ tổng, mỗi chỉ số một thẻ nhỏ có hình, tên và số. `ArcanaLevelRing`
+(`@aov/ui/components/arcana-totals`) vẽ tổng thành một cột, mỗi chỉ số một dòng: hình và tên bên trái, số căn
+thẳng bên phải. Số viên của mỗi loại ngọc ("×10") viết nhỏ dưới viên ngọc. `ArcanaLevelRing`
 (`@aov/ui/components/arcana-level-ring`) vẽ lại vòng của game bằng nét (đo theo ảnh màn Chuẩn bị, không dùng ảnh cắt),
 số giữa là cấp tính ra; rê chuột, chạm hoặc bấm phím vào vòng thì hiện tổng, như giữ vòng trong game. Build đề cử trên
 Wiki và thẻ bộ của "Bộ đề cử" trong Admin đặt vòng trước các viên ngọc; lúc sửa bảng, Admin hiện vòng cạnh dòng "Tổng"
