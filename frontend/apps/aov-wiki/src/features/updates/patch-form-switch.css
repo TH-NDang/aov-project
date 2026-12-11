@@ -1,0 +1,54 @@
+/* A hero's forms under a form's card: pills with each form's own face, the card's own form lit in the accent. */
+.wiki-patch-forms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.wiki-patch-forms-item {
+  --wiki-hero-glyph-size: 14px;
+  --wiki-hero-glyph-color: var(--aov-accent);
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--aov-surface) 80%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 30%, transparent);
+  padding: 2px 12px 2px 3px;
+  color: var(--aov-text-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 120ms,
+    box-shadow 120ms;
+}
+a.wiki-patch-forms-item:hover,
+a.wiki-patch-forms-item:focus-visible {
+  color: var(--aov-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-accent) 60%, transparent);
+}
+.wiki-patch-forms-item[aria-current] {
+  color: var(--aov-text);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--aov-accent);
+}
+.wiki-patch-forms-face {
+  display: grid;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--aov-raised);
+  object-fit: cover;
+}
+@media (max-width: 899.98px) {
+  /* A finger-sized target on a phone. */
+  .wiki-patch-forms-item {
+    min-height: 32px;
+  }
+}

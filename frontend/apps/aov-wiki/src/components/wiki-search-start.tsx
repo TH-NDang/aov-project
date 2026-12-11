@@ -5,13 +5,13 @@ import { referenceTranslation } from "@aov/ui/lib/entity-rich-text"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { heroCatalogQuery } from "../lib/hero-api"
 import { readRecentHeroes } from "../lib/recent-heroes"
-import { changedHeroPictures, useChangedHeroes } from "../lib/use-changed-heroes"
+import { useChangedHeroes } from "../lib/use-changed-heroes"
 import { warehouseCatalogQuery } from "../lib/warehouse-api"
 import { useWikiReferences } from "../lib/use-wiki-references"
 import { SECTION_NAMES, wikiSections } from "../lib/wiki-sections"
 import { ChangeKindMark } from "./change-tag"
 import { WikiIcon, type WikiIconName } from "./wiki-icon"
-import { FormFaces } from "./form-faces"
+import { WikiImage } from "./wiki-image"
 import "./wiki-search-start.css"
 
 /** One suggestion offered before any word is typed. */
@@ -20,8 +20,6 @@ export interface StartEntry {
   label: string
   to: string
   image?: string
-  /** For a hero standing for several of its forms (ADR-024), each form's own picture, side by side. */
-  images?: (string | undefined)[]
   /** The kind of change of a hero the version in force changed. */
   kind?: string
   icon?: WikiIconName
@@ -65,7 +63,7 @@ function useStartGroups(): StartGroup[] {
               id: hero.id,
               label: hero.name,
               to: hero.to,
-              images: changedHeroPictures(hero, "head"),
+              image: hero.shown?.head?.currentVersion?.url,
               kind: hero.kind,
             },
           ]
@@ -160,11 +158,9 @@ export function WikiSearchStart({
                     <WikiIcon name={entry.icon} size={20} />
                   ) : (
                     <span className="wiki-search-start-picture">
-                      <FormFaces
-                        className="wiki-search-start-image"
-                        images={entry.images ?? [entry.image]}
-                        frameWidth={64}
-                      />
+                      {entry.image && (
+                        <WikiImage className="wiki-search-start-image" src={entry.image} frameWidth={64} alt="" />
+                      )}
                       {entry.kind && (
                         <span className="wiki-search-start-pip">
                           <ChangeKindMark kind={entry.kind} size={16} />

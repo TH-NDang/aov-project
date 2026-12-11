@@ -1,5 +1,4 @@
 import { changeKindRank } from "@aov/ui/lib/change-kinds"
-import { groupKinds } from "@aov/ui/lib/hero-form-changes"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -61,7 +60,6 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
     name: entry.name,
     kind: entry.kind ?? "UPDATED",
     portrait: entry.portrait ?? entry.image,
-    portraits: entry.portraits,
     settled: entry.settled,
   }))
   const backdrop = byKind.find((entry) => entry.splash)?.splash
@@ -98,23 +96,17 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
   ) : null
 
   // The counts under the head, and the bar of sections: the same sections, each with how many entries it holds.
-  // A hero with forms stands under every kind its forms took, with the forms that took it (ADR-024).
-  const kinds: OverviewKind[] = groupKinds(heroes.flatMap((entry) => entry.kinds)).map((kind) => ({
-    kind,
-    heroes: heroes
-      .filter((entry) => entry.kinds.includes(kind))
-      .map((entry) => {
-        const took = entry.parts.filter((part) => part.kind === kind)
-        const labels = took.flatMap((part) => (part.form ? [part.form] : []))
-        // The forms that took the kind, each in its own picture; the shared part alone stands as every form.
-        const images = labels.length
-          ? labels.flatMap((label) => label.image ?? [])
-          : took.some((part) => part.shared)
-            ? entry.formImages
-            : undefined
-        return { id: entry.id, name: entry.name, image: entry.image, images, forms: labels }
-      }),
-  }))
+  const kindCounts = new Map<string, number>()
+  for (const entry of heroes)
+    kindCounts.set(entry.kind ?? "UPDATED", (kindCounts.get(entry.kind ?? "UPDATED") ?? 0) + 1)
+  const kinds: OverviewKind[] = [...kindCounts.keys()]
+    .sort((a, b) => changeKindRank(a) - changeKindRank(b))
+    .map((kind) => ({
+      kind,
+      heroes: heroes
+        .filter((entry) => (entry.kind ?? "UPDATED") === kind)
+        .map((entry) => ({ id: entry.id, name: entry.name, image: entry.image })),
+    }))
   const order = notes.shopGroups.map((group) => group.code)
   const tiles = (
     [
@@ -174,15 +166,7 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
       label: tile.key === "fixes" ? text("Sửa lỗi", "Fixes") : tile.label,
       count: tile.count,
     }))
-  // A video of a form names the form with its hero; a video of the hero, the hero.
-  const heroNames = new Map(
-    heroes.flatMap((entry) => [
-      [entry.heroId, entry.name] as const,
-      ...entry.parts.map(
-        (part) => [part.row.heroId ?? "", part.form ? `${entry.name} ${part.form.label}` : entry.name] as const,
-      ),
-    ]),
-  )
+  const heroNames = new Map(heroes.map((entry) => [entry.row.heroId ?? entry.hero?.id ?? "", entry.name]))
   const videoMarket =
     release.markets?.find((market) => market.region === "VN") ??
     (scope.region === "VN" && release.effectiveAt

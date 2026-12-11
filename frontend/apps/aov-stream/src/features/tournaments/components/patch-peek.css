@@ -160,12 +160,6 @@
   line-height: 18px;
   white-space: nowrap;
 }
-/* The faces of a hero's forms that took the same kind, close side by side before its name. */
-.tn-patch-faces {
-  display: inline-flex;
-  flex: none;
-  gap: 2px;
-}
 /* The name of a patch that opens its card: a press or a point, never a page of its own. */
 .tn-patch-name {
   padding: 0;

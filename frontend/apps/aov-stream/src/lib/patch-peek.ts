@@ -20,14 +20,14 @@ export type WikiPatch = {
   markets?: WikiPatchMarket[]
 }
 
-/** What a patch changed of one hero, as the Wiki's patch page reads it; a form names the hero holding it (ADR-024). */
+/** What a patch changed of one hero, as the Wiki's patch page reads it. */
 export type WikiPatchHeroChange = {
   heroId?: string | null
   heroCode?: string | null
-  holderId?: string | null
-  holderCode?: string | null
   overallKind?: string | null
   introducesHero?: boolean | null
+  /** The hero that holds this hero as a form (ADR-024); left out for a hero without a holder. */
+  holderId?: string | null
 }
 
 /** How a patch is known: by its Wiki id (a line of a competition's plan), or by its variant and code (a game's own). */
@@ -39,8 +39,8 @@ export type PatchTone = "new" | "up" | "down" | "rework" | "adjust"
 export type PatchHeroGroup = {
   kind: string
   tone: PatchTone
-  /** For a hero with forms, `forms` are the forms that took the kind, each shown in its own picture. */
-  heroes: { id: string; code: string | null; forms: string[] }[]
+  /** `shared` marks the part a hero's forms share, which has no face of its own: the hero's is one form's. */
+  heroes: { id: string; code: string | null; shared?: boolean }[]
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -87,32 +87,25 @@ export function vietnamDay(patch: Pick<WikiPatch, "code" | "effectiveAt" | "mark
 }
 
 /**
- * The heroes a patch changed, grouped by what happened to them, in the order of the Wiki's patch page; each once. A
- * hero with forms is one hero: a kind that touched one of its forms names that form, one that touched several forms
- * (or the part they share) names the hero.
+ * The heroes a patch changed, grouped by what happened to them, in the order of the Wiki's patch page; each once. Each
+ * form of a hero with forms stands on its own (ADR-024); the part the forms share, when the patch shows it next to a
+ * form, never brings the hero on its own.
  */
 export function patchHeroGroups(rows: readonly WikiPatchHeroChange[] | undefined): PatchHeroGroup[] {
   const seen = new Set<string>()
   const groups = new Map<string, PatchHeroGroup>()
-  // Where each hero with forms stands in each kind, so its next form joins it instead of adding a hero.
-  const placed = new Map<string, PatchHeroGroup["heroes"][number]>()
+  const holders = new Set((rows ?? []).flatMap((row) => (row.holderId ? [row.holderId] : [])))
   for (const row of rows ?? []) {
     if (!row.heroId || seen.has(row.heroId)) continue
     seen.add(row.heroId)
-    const kind = row.introducesHero ? "RELEASE" : row.overallKind || "UPDATED"
+    const shared = holders.has(row.heroId)
+    const own = row.overallKind && !(shared && row.overallKind === "RELEASE") ? row.overallKind : "UPDATED"
+    const kind = row.introducesHero && !shared ? "RELEASE" : own
     const group = groups.get(kind) ?? { kind, tone: TONES[kind] ?? "adjust", heroes: [] }
+    group.heroes.push(
+      shared ? { id: row.heroId, code: row.heroCode ?? null, shared } : { id: row.heroId, code: row.heroCode ?? null },
+    )
     groups.set(kind, group)
-    const holder = row.holderId ?? row.heroId
-    const already = placed.get(`${kind}:${holder}`)
-    if (already) {
-      already.id = holder
-      already.code = (row.holderId ? row.holderCode : row.heroCode) ?? already.code
-      if (row.holderId) already.forms.push(row.heroId)
-      continue
-    }
-    const hero = { id: row.heroId, code: row.heroCode ?? null, forms: row.holderId ? [row.heroId] : [] }
-    placed.set(`${kind}:${holder}`, hero)
-    group.heroes.push(hero)
   }
   const rank = (kind: string) => {
     const at = KIND_ORDER.indexOf(kind)

@@ -89,30 +89,19 @@ test("a patch opens on its Wiki page in the reader's language", () => {
   assert.equal(wikiPatchUrl("https://athahub.com", "2026-11-26", "en"), "https://athahub.com/en/updates/2026-11-26")
 })
 
-test("a hero with forms is one hero in each kind, named by its form when only one form took that kind", () => {
-  const flowborn = { holderId: "flowborn", holderCode: "flowborn" }
+test("each form of a hero stands on its own; the part the forms share never brings the hero", () => {
+  const flowborn = { holderId: "flowborn" }
   const groups = patchHeroGroups([
     { heroId: "flowborn-ad", heroCode: "flowborn-ad", introducesHero: true, ...flowborn },
-    { heroId: "flowborn", heroCode: "flowborn", introducesHero: true },
-    { heroId: "laville", heroCode: "laville", overallKind: "BUFF" },
+    { heroId: "flowborn", heroCode: "flowborn", introducesHero: true, overallKind: "RELEASE" },
     { heroId: "flowborn-mid", heroCode: "flowborn-mid", overallKind: "NERF", ...flowborn },
   ])
   assert.deepEqual(
-    groups.map(({ kind, heroes }) => [kind, heroes.map((hero) => hero.code)]),
+    groups.map(({ kind, heroes }) => [kind, heroes.map((hero) => [hero.code, !!hero.shared])]),
     [
-      ["RELEASE", ["flowborn"]],
-      ["BUFF", ["laville"]],
-      ["NERF", ["flowborn-mid"]],
+      ["RELEASE", [["flowborn-ad", false]]],
+      ["NERF", [["flowborn-mid", false]]],
+      ["UPDATED", [["flowborn", true]]],
     ],
   )
-  // Each keeps the forms that took its kind, so the card draws them in their own pictures.
-  assert.deepEqual(
-    groups.map(({ heroes }) => heroes.map((hero) => hero.forms)),
-    [[["flowborn-ad"]], [[]], [["flowborn-mid"]]],
-  )
-  const both = patchHeroGroups([
-    { heroId: "flowborn-ad", heroCode: "flowborn-ad", overallKind: "BUFF", ...flowborn },
-    { heroId: "flowborn-mid", heroCode: "flowborn-mid", overallKind: "BUFF", ...flowborn },
-  ])
-  assert.deepEqual(both[0]?.heroes, [{ id: "flowborn", code: "flowborn", forms: ["flowborn-ad", "flowborn-mid"] }])
 })

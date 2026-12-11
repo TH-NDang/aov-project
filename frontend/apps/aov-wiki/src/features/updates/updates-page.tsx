@@ -1,8 +1,8 @@
-import { groupRows } from "@aov/ui/lib/hero-form-changes"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useQueries, useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
+import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, wikiText, useWikiText, type WikiPatch, type WikiSeason } from "../../context/wiki-context"
 import { heroCatalogQuery } from "../../lib/hero-api"
 import { useKeptRows } from "../../lib/use-scroll-memory"
@@ -13,10 +13,7 @@ import {
   testServerQuery,
   type PatchRelease,
 } from "../../lib/updates-api"
-import { FormFaces } from "../../components/form-faces"
-import { FormTags } from "../../components/form-tags"
-import { useHeroForms, type HeroForms } from "../../lib/hero-form-index"
-import type { FormLabel } from "../../lib/hero-form-labels"
+import { useHeroForms } from "../../lib/hero-form-index"
 import { PatchRow } from "./patch-row"
 import { UpdatesShowcase, type HeroFace, type HeroRow } from "./updates-showcase"
 import "./updates.css"
@@ -29,67 +26,27 @@ const SEASON_PARAM = "season"
 
 const DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }
 
-/** A hero a season brought, or a hero a season gave a new form: its face and name, then the forms that came out. */
-interface SeasonArrival {
-  id: string
-  name: string
-  image?: string
-  forms: FormLabel[]
-}
-
-/**
- * What a season brought into the game, from its patches' hero notes: the heroes that came out, then the new forms of
- * heroes that were already out (ADR-024). A hero with forms is named once, with the forms that came out this season.
- */
-function seasonArrivals(rows: HeroRow[], forms: HeroForms, faces: ReadonlyMap<string, HeroFace>) {
-  const heroes: SeasonArrival[] = []
-  const newForms: SeasonArrival[] = []
-  for (const group of forms.group(rows)) {
-    const launched = groupRows(group)
-      .map((row) => ({ row, kind: forms.kindOf(row) }))
-      .filter(({ kind }) => kind === "RELEASE" || kind === "NEW_FORM")
-    if (!launched.length) continue
-    const face = faces.get(group.heroId)
-    const look = forms.lookOf(group)
-    const name = look?.name ?? face?.name
-    if (!name) continue
-    const labels = launched.flatMap(({ row }) => {
-      const label = row.heroId === group.heroId ? undefined : forms.labelOf(row)
-      return label ? [label] : []
-    })
-    const arrival = { id: group.heroId, name, image: face?.image ?? look?.image, forms: labels }
-    if (launched.some(({ kind }) => kind === "RELEASE")) heroes.push(arrival)
-    else newForms.push(arrival)
-  }
-  return { heroes, newForms }
-}
-
-function ArrivalList({ label, arrivals }: { label: string; arrivals: SeasonArrival[] }) {
-  if (!arrivals.length) return null
+/** The heroes or forms a season brought into the game, each with its own face. */
+function Arrivals({ label, heroes }: { label: string; heroes: (HeroFace & { id: string })[] }) {
+  if (!heroes.length) return null
   return (
     <span className="wiki-updates-plate-new">
       {label}
-      {arrivals.map((hero) => {
-        // A hero with forms is drawn as the forms that came out, each in its own picture, in the tags' order.
-        const own = hero.forms.flatMap((form) => form.image ?? [])
-        return (
-          <span key={hero.id}>
-            <span className="wiki-updates-plate-face" aria-hidden="true">
-              <FormFaces images={own.length ? own : [hero.image]} frameWidth={32} />
-            </span>
-            {hero.name}
-            <FormTags forms={hero.forms} pictures={!own.length} />
+      {heroes.map((hero) => (
+        <span key={hero.id}>
+          <span className="wiki-updates-plate-face" aria-hidden="true">
+            {hero.image && <WikiImage frameWidth={32} src={hero.image} alt="" />}
           </span>
-        )
-      })}
+          {hero.name}
+        </span>
+      ))}
     </span>
   )
 }
 
 /**
  * A season's plate on the timeline: its name, the days of its first and last patch, how many patches it had, the
- * heroes it brought into the game and the new forms it gave heroes already out. It reads the same notes as its
- * patches' rows.
+ * heroes it brought into the game and the new forms of heroes already out. It reads the same notes as its patches' rows.
  */
 function SeasonPlate({
   season,
@@ -112,9 +69,18 @@ function SeasonPlate({
     .map((day) => Date.parse(day.length === 10 ? `${day}T00:00:00Z` : day))
     .sort((a, b) => a - b)
   const format = new Intl.DateTimeFormat(scope.locale, DAY)
-  // Oldest patch first, so a hero's forms are listed in the order they came out.
-  const rows = [...notes].reverse().flatMap((note) => (note.data ?? []) as HeroRow[])
-  const { heroes, newForms } = seasonArrivals(rows, forms, faces)
+  // Oldest patch first. Each form that came out stands on its own: a hero's first form as a new hero, a later one as a
+  // new form (ADR-024). The part a hero's forms share never brings the hero.
+  const launched = [...notes]
+    .reverse()
+    .flatMap((note) => (note.data ?? []) as HeroRow[])
+    .flatMap((row) => {
+      const launch = forms.launchOf(row)
+      const face = faces.get(row.heroId ?? "")
+      return launch && face ? [{ id: row.heroId ?? face.name, launch, ...face }] : []
+    })
+  const brought = launched.filter((hero) => hero.launch === "RELEASE")
+  const newForms = launched.filter((hero) => hero.launch === "NEW_FORM")
   return (
     <header className="wiki-updates-plate">
       <h2>{season?.displayName ?? text("Ghi chú cập nhật", "Patch notes")}</h2>
@@ -129,8 +95,8 @@ function SeasonPlate({
           {text(`${releases.length} bản cập nhật`, releases.length === 1 ? "1 update" : `${releases.length} updates`)}
         </span>
       </span>
-      <ArrivalList label={text("Tướng mới", heroes.length === 1 ? "New hero" : "New heroes")} arrivals={heroes} />
-      <ArrivalList label={text("Dạng mới", newForms.length === 1 ? "New form" : "New forms")} arrivals={newForms} />
+      <Arrivals label={text("Tướng mới", brought.length === 1 ? "New hero" : "New heroes")} heroes={brought} />
+      <Arrivals label={text("Dạng mới", newForms.length === 1 ? "New form" : "New forms")} heroes={newForms} />
     </header>
   )
 }
@@ -154,12 +120,13 @@ export function UpdatesPage() {
   for (const hero of catalog.data?.items ?? []) {
     const portrait = hero.portrait?.currentVersion?.url
     const image = hero.head?.currentVersion?.url ?? portrait
-    faces.set(hero.id, { name: hero.name, image, portrait })
+    // A hero with forms has no face of its own in these lists: its pictures are one form's (ADR-024).
+    faces.set(hero.id, hero.forms?.length ? { name: hero.name } : { name: hero.name, image, portrait })
     for (const form of hero.forms ?? [])
       faces.set(form.id, {
         name: form.name,
-        image: form.head?.currentVersion?.url ?? form.portrait?.currentVersion?.url ?? image,
-        portrait: form.portrait?.currentVersion?.url ?? portrait,
+        image: form.head?.currentVersion?.url ?? form.portrait?.currentVersion?.url,
+        portrait: form.portrait?.currentVersion?.url,
       })
   }
 

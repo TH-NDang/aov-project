@@ -239,8 +239,8 @@ Triển khai: V060 (bảng và trigger), V061 (dữ liệu Flowborn).
 
 ## Bổ sung 11/12/2026: dạng trong trận và trong ghi chú cập nhật
 
-Người dùng yêu cầu (11/12/2026): Flowborn sẽ có thêm dạng; ghi chú cập nhật không được hiện Flowborn thành nhiều tướng,
-và ghi ván đấu không được để một đội có hai dạng.
+Người dùng yêu cầu (11/12/2026): Flowborn sẽ có thêm dạng; ghi chú cập nhật không được hiện tướng chứa dạng “Flowborn”
+như một tướng ra mắt riêng, và ghi ván đấu không được để một đội có hai dạng.
 
 ### Trong trận
 
@@ -258,6 +258,12 @@ và ghi ván đấu không được để một đội có hai dạng.
 - Ra mắt ghi trên **dạng**: dạng ra mắt đầu tiên là “Tướng mới”, dạng ra sau là “Dạng mới” (`NEW_FORM`, chỉ là nhãn
   hiển thị, không lưu); so thứ tự bằng ngày ra mắt theo thị trường (ADR-053). Tướng chứa dạng không đánh dấu ra mắt:
   Admin ẩn ô “Tướng mới ra mắt ở bản này” ở phần chung.
-- Wiki và Stream gộp thay đổi của các dạng và phần chung thành **một thẻ tướng**, mỗi dạng một phần có nhãn vai trò
-  (Xạ thủ, Pháp sư); số tướng thay đổi đếm theo tướng. Tên một dạng đứng riêng là tên tướng + nhãn dạng, không dùng tên
-  cũ của revision. Cấm/chọn trong thống kê giải đấu vẫn theo dạng.
+- Mỗi dạng là **một mục riêng** trong ghi chú cập nhật (Wiki và Stream): thẻ riêng, tên đầy đủ của dạng (“Flowborn Xạ
+  thủ”, tên tướng + nhãn dạng theo danh mục hiện tại, không dùng tên cũ của revision), ảnh riêng của dạng; số tướng thay
+  đổi đếm theo dạng. Thẻ của một dạng có hàng chuyển dạng: các dạng của tướng, mỗi dạng một ảnh và nhãn, dạng của thẻ
+  được đánh dấu; dạng cũng thay đổi trong bản này thì nhảy tới thẻ của nó, dạng khác thì mở trang của dạng.
+- Không có ảnh chung: ảnh của tướng chứa dạng (đang là ảnh của dạng Xạ thủ) không hiện ở danh sách, thẻ hay trang chủ.
+  Change set của phần chung (nếu có) là thẻ “Phần chung của các dạng” không ảnh, có hàng chuyển dạng.
+- Người dùng (11/12/2026 07:27Z) bỏ cách gộp các dạng vào một thẻ tướng đã làm trước đó trong ngày: “không nên có sự gộp
+  chung… dễ dàng qua lại giữa các dạng… ko nên có dạng ảnh chung flowborn”. Danh sách tướng (`GET /heroes`, thư viện
+  tướng) vẫn theo quyết định 10/11: một mục Flowborn với nút đổi dạng.

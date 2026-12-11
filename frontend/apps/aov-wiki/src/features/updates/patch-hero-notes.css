@@ -112,8 +112,7 @@
   gap: 10px;
   padding: 0 20px;
 }
-.wiki-patch-hero-body > p,
-.wiki-patch-hero-part > p {
+.wiki-patch-hero-body > p {
   font: var(--wiki-type-body);
   max-width: 72ch;
   color: var(--aov-text-soft);
@@ -213,36 +212,4 @@
       animation-range: entry 0% entry 26%;
     }
   }
-}
-
-/* A hero with forms (ADR-024): the form a one-part card is about stands after the name. */
-.wiki-patch-hero-forms {
-  margin-left: 10px;
-  vertical-align: 3px;
-  text-shadow: none;
-}
-
-/* The parts of a card of several: each form's notes under a line naming the form, its kind and its count. */
-.wiki-patch-hero-part {
-  display: grid;
-  gap: 10px;
-}
-.wiki-patch-hero-part + .wiki-patch-hero-part {
-  border-top: 1px solid color-mix(in srgb, var(--wiki-edge) 14%, transparent);
-  padding-top: 14px;
-}
-.wiki-patch-hero-part-head {
-  font: var(--wiki-type-meta);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  color: var(--aov-muted);
-}
-.wiki-patch-hero-part-shared {
-  font: var(--wiki-type-meta);
-  border-radius: var(--aov-radius-pill);
-  background: color-mix(in srgb, var(--aov-surface) 80%, transparent);
-  padding: 1px 8px;
-  color: var(--aov-text-soft);
 }

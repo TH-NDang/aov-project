@@ -99,18 +99,11 @@ function PatchHeroes({ patch }: { patch: WikiPatch }) {
             <small>{group.heroes.length}</small>
           </h4>
           <ul>
-            {group.heroes.map(({ id, code, forms }) => {
+            {group.heroes.map(({ id, code, shared }) => {
               const { name, icon } = hero(id, code)
-              // A hero standing for its forms shows each form's own face, as the game tells them apart; its own face
-              // is one form's.
-              const faces = forms.length && forms[0] !== id ? forms.map((form) => hero(form, null)) : [{ name, icon }]
               return (
                 <li key={id}>
-                  <span className="tn-patch-faces">
-                    {faces.map((face) => (
-                      <StreamImage key={face.name} src={face.icon} name={face.name} />
-                    ))}
-                  </span>
+                  <StreamImage src={shared ? null : icon} name={name} />
                   {name}
                 </li>
               )

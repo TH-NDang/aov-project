@@ -51,16 +51,6 @@
   object-position: 50% 16%;
   mask-image: linear-gradient(180deg, #000 52%, transparent 96%);
 }
-/* A hero with forms that changed together stands as each form's own picture, split down the card. */
-.wiki-updates-spot-card-forms {
-  display: flex;
-  height: 100%;
-  gap: 2px;
-}
-.wiki-updates-spot-card-forms img {
-  flex: 1 1 0;
-  min-width: 0;
-}
 /* A head picture stands in for a missing card picture: drawn whole near the top instead of cropped tall. */
 .wiki-updates-spot-card img[data-head] {
   height: auto;

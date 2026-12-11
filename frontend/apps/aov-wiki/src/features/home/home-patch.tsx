@@ -4,22 +4,22 @@ import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { ChangeTag, ChangeTally } from "../../components/change-tag"
 import { WikiIcon } from "../../components/wiki-icon"
-import { FormFaces } from "../../components/form-faces"
+import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { useDragScroll } from "../../lib/use-drag-scroll"
 import { seasonUpdatesQuery } from "../../lib/season-updates"
 import { SeasonUpdates } from "./season-updates"
-import { changedHeroPictures, kindTally, useChangedHeroes, type ChangedHero } from "../../lib/use-changed-heroes"
+import { kindTally, useChangedHeroes, type ChangedHero } from "../../lib/use-changed-heroes"
 import "./home-patch.css"
 
 /** A changed hero as a small portrait card: the picture, the word for the change in its colour and the name; what changed is its tooltip. */
 function HeroCard({ hero }: { hero: ChangedHero }) {
-  const portraits = changedHeroPictures(hero, "portrait")
+  const portrait = hero.shown?.portrait?.currentVersion?.url ?? hero.shown?.head?.currentVersion?.url
   const body = (
     <>
       <span className="wiki-home-patch-art">
-        <FormFaces className="wiki-home-patch-image" images={portraits} frameWidth={192} />
+        {portrait && <WikiImage className="wiki-home-patch-image" src={portrait} frameWidth={192} alt="" />}
         <span className="wiki-home-patch-tag">
           <ChangeTag kind={hero.kind} />
         </span>

@@ -107,7 +107,6 @@
   outline-offset: 2px;
 }
 .wiki-patch-banner-portrait {
-  --form-faces-focus: 50% 18%;
   position: absolute;
   inset: 0;
   object-fit: cover;

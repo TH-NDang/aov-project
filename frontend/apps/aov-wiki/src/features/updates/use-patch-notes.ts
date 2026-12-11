@@ -1,4 +1,3 @@
-import { groupKinds, groupRows } from "@aov/ui/lib/hero-form-changes"
 import { useQueries, useQuery } from "@tanstack/react-query"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { heroDetailQuery } from "../../lib/hero-api"
@@ -14,12 +13,11 @@ import {
 import { warehouseCatalogQuery, warehouseGroupsQuery } from "../../lib/warehouse-api"
 import { warehouseImage, type WarehouseKind } from "../../lib/warehouse-types"
 import { warehousePath } from "../../lib/wiki-catalog"
-import { parseChangeSummary } from "../../lib/wiki-change-format"
+import { changeSetKind, parseChangeSummary } from "../../lib/wiki-change-format"
 import type { ChangeDomain } from "../../lib/wiki-patch-changes"
 import type { ArmoryEntry } from "./patch-armory"
 import type { FixEntry } from "./patch-fixes"
 import type { HeroEntry } from "./patch-hero-notes"
-import type { HeroPart } from "./patch-hero-part"
 
 export const DOMAINS: { domain: ChangeDomain; title: [string, string]; tab?: WarehouseKind }[] = [
   { domain: "HERO", title: ["Tướng", "Heroes"] },
@@ -88,8 +86,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
   const heroRows = heroSection?.all ?? []
   // The hero as of this update gives its name and pictures, names its skills and tells how many levels each has.
   // Each is read straight from the row's hero, without waiting for the whole hero list.
-  // A hero with forms is read too, for the name, pictures and page its forms' notes stand under (ADR-024).
-  const heroIds = [...new Set(heroRows.flatMap((row) => [row.heroId, row.holderId].filter((id) => !!id) as string[]))]
+  const heroIds = [...new Set(heroRows.flatMap((row) => (row.heroId ? [row.heroId] : [])))]
   const details = useQueries({
     queries: heroIds.map((heroId) => ({
       ...heroDetailQuery(heroId, {
@@ -122,62 +119,32 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       splash: hero?.media.SPLASH?.currentVersion?.url,
     }
   }
-  // One card per hero: a hero with forms gathers its forms' change sets, and its shared part's, as parts of its card.
-  const heroes: (HeroEntry & { settled: boolean })[] = forms.group(heroSection?.rows ?? []).map((group, index) => {
-    const parts = groupRows(group).map((row, at): HeroPart => {
-      const look = heroLook(row)
-      const path = forms.pathOf(row)
-      return {
-        key: String(row.id ?? `${index}-${at}`),
-        row,
-        hero: look.hero,
-        kind: forms.kindOf(row),
-        summary: parseChangeSummary(row.summary).text,
-        form: group.hasForms && row.heroId !== group.heroId ? forms.labelOf(row) : undefined,
-        shared: group.hasForms && row.heroId === group.heroId,
-        page: path ? href(path) : null,
-      }
-    })
-    const first = groupRows(group)[0]
-    const own = group.hasForms
-      ? heroLook({ heroId: group.heroId, heroCode: group.heroCode ?? undefined })
-      : heroLook(first)
-    const listed = forms.lookOf(group)
-    const kinds = groupKinds(parts.map((part) => part.kind))
-    // A hero with forms shows the own pictures of the forms its card speaks of, as the game marks its forms; a card of
-    // the shared part alone shows every form's. The hero's own picture is one form's, so it never stands for the rest.
-    const looks = group.hasForms
-      ? forms.formLooks(
-          group.heroId,
-          parts.flatMap((part) => (part.shared ? [] : [part.row.heroId])),
-        )
-      : []
-    const images = looks.flatMap((look) => look.image ?? [])
-    const lead = looks.length === 1 ? looks[0] : undefined
-    const leadRow = lead && groupRows(group).find((row) => row.heroId === lead.id)
+  // A hero with forms (ADR-024): each form is a card of its own under its full name and with its own pictures, with a
+  // switch to the other forms. The part they share has no pictures of its own, since the hero's are one form's.
+  const heroes: (HeroEntry & { settled: boolean })[] = (heroSection?.rows ?? []).map((row, index) => {
+    const look = heroLook(row)
+    const shared = forms.isHolder(row.heroId)
+    const switchable = forms.formsOf(row)
+    const own = changeSetKind(row)
+    const path = switchable.length ? forms.pathOf(row) : null
     return {
-      key: group.heroId,
-      id: place(`patch-hero-${group.heroCode ?? index}`),
-      heroId: group.heroId,
-      // Today's name of a hero with forms: a form recorded under an older name reads as it does now.
-      name: (group.hasForms ? listed?.name : undefined) ?? own.name ?? listed?.name ?? "",
-      kind: kinds[0] ?? null,
-      kinds,
-      image: (images.length === 1 ? images[0] : undefined) ?? own.image ?? listed?.image ?? heroLook(first).image,
-      images: images.length > 1 ? images : undefined,
-      portraits: looks.length > 1 ? looks.flatMap((look) => look.portrait ?? look.image ?? []) : undefined,
-      formImages: group.hasForms ? forms.formLooks(group.heroId).flatMap((look) => look.image ?? []) : undefined,
-      portrait:
-        (looks[0]?.portrait ?? looks[0]?.image) || (own.portrait ?? listed?.portrait ?? heroLook(first).portrait),
-      splash: (leadRow ? heroLook(leadRow).splash : undefined) ?? own.splash ?? heroLook(first).splash,
-      page: group.hasForms && listed ? href(listed.path) : (parts[0]?.page ?? null),
-      parts,
-      settled: own.settled && parts.every((part) => heroLook(part.row).settled),
+      ...look,
+      ...(shared ? { image: undefined, portrait: undefined, splash: undefined } : {}),
+      name: switchable.length ? forms.nameOf(row) || look.name : look.name,
+      key: String(row.id ?? index),
+      id: place(`patch-hero-${row.heroCode ?? index}`),
+      row,
+      kind: own === "RELEASE" ? forms.kindOf(row) : own,
+      launch: forms.launchOf(row),
+      summary: parseChangeSummary(row.summary).text,
+      page: path ? href(path) : undefined,
+      forms: switchable.length ? switchable : undefined,
+      shared,
     }
   })
   // Imported notes can carry one sentence for every hero; said once, it does not have to be read eight times.
-  const summaries = heroes.flatMap((entry) => entry.parts.map((part) => part.summary))
-  const sharedSummary = summaries.length > 1 && summaries.every((line) => line === summaries[0]) ? summaries[0] : ""
+  const sharedSummary =
+    heroes.length > 1 && heroes.every((entry) => entry.summary === heroes[0].summary) ? heroes[0].summary : ""
 
   const armory = sections
     .filter((section) => section.domain !== "HERO" && section.rows.length)
@@ -202,14 +169,11 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
     section.fixes.map((row, index): FixEntry => {
       if (section.domain === "HERO") {
         const look = heroLook(row)
-        const path = forms.pathOf(row)
         return {
           ...look,
-          // A form is named with its hero, as it reads today (ADR-024).
-          name: forms.holderOf(row) ? forms.nameOf(row) : look.name,
           id: place(`patch-fix-${row.heroCode ?? index}`),
           kind: FIX_KIND,
-          page: path ? href(path) : null,
+          page: look.hero ? href(`/hero/${look.hero.code}`) : null,
           row,
         }
       }

@@ -18,11 +18,6 @@ export interface ChangedHero {
   count: number
   hero?: HeroListItem
   shown?: HeroListItem | HeroListForm
-  /**
-   * For a card that stands for several forms of a hero (ADR-024), those forms in the hero's order: each is drawn in its
-   * own picture, since the hero's own picture is one form's.
-   */
-  forms?: HeroListForm[]
   to?: string
 }
 
@@ -33,8 +28,8 @@ export interface ChangedHero {
 export function useChangedHeroes() {
   const scope = useWikiContext()
   const catalog = useQuery(heroCatalogQuery(scope))
-  const index = useHeroForms()
   const changes = usePublishedChanges("HERO")
+  const index = useHeroForms()
   const published = catalog.data?.items ?? []
   const heroes = new Map(published.map((hero) => [hero.id, hero]))
   const forms = new Map(
@@ -53,17 +48,20 @@ export function useChangedHeroes() {
   }
 
   const list: ChangedHero[] = []
-  // A hero with forms is one card for each way its forms changed; a way only one form took shows that form (ADR-024).
-  const byHero = new Map<string, ChangedHero>()
   for (const subject of changes.subjects.values()) {
     const owner = forms.get(subject.id)
     const hero = heroes.get(subject.id) ?? owner?.hero
-    const kind =
-      owner && subject.kind === "RELEASE" ? index.kindOf({ heroId: subject.id, introducesHero: true }) : subject.kind
-    const shown = owner?.form ?? hero
-    const name = owner ? index.nameOf({ heroId: subject.id }) : (shown?.name ?? subject.name ?? "")
+    // Each form is a hero of its own here, with its own picture; the part a hero's forms share has none, since the
+    // hero's pictures are one form's, and never brings the hero on its own (ADR-024).
+    const shared = !owner && !!hero?.forms?.length
+    const shown = shared ? undefined : (owner?.form ?? hero)
+    const name = (shown ?? hero)?.name ?? subject.name ?? ""
     if (!name) continue
-    const entry: ChangedHero = {
+    const kind =
+      subject.kind === "RELEASE"
+        ? (index.launchOf({ heroId: subject.id, introducesHero: true }) ?? "UPDATED")
+        : subject.kind
+    list.push({
       id: subject.id,
       name,
       kind,
@@ -71,26 +69,8 @@ export function useChangedHeroes() {
       count: notes.get(subject.id)?.count ?? 0,
       hero,
       shown,
-      forms: owner ? [owner.form] : undefined,
       to: hero && scope.href(owner ? heroFormPath(hero.code, owner.form.formKey, hero.forms) : `/hero/${hero.code}`),
-    }
-    const together = owner && byHero.get(`${owner.hero.id}:${kind}`)
-    if (together && owner) {
-      Object.assign(together, {
-        id: `${owner.hero.id}:${kind}`,
-        name: owner.hero.name,
-        summary: together.summary || entry.summary,
-        count: together.count + entry.count,
-        shown: owner.hero,
-        forms: (owner.hero.forms ?? []).filter(
-          (form) => form.id === owner.form.id || together.forms?.some((each) => each.id === form.id),
-        ),
-        to: scope.href(`/hero/${owner.hero.code}`),
-      })
-      continue
-    }
-    if (owner) byHero.set(`${owner.hero.id}:${kind}`, entry)
-    list.push(entry)
+    })
   }
   list.sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind) || a.name.localeCompare(b.name, scope.locale))
 
@@ -101,15 +81,6 @@ export function useChangedHeroes() {
     failed: changes.failed,
     retry: changes.retry,
   }
-}
-
-/** The pictures a changed hero's card draws: its own, or each of the forms it stands for, side by side. */
-export function changedHeroPictures(hero: ChangedHero, kind: "head" | "portrait") {
-  const own = (entry: HeroListItem | HeroListForm | undefined) =>
-    kind === "portrait"
-      ? (entry?.portrait?.currentVersion?.url ?? entry?.head?.currentVersion?.url)
-      : (entry?.head?.currentVersion?.url ?? entry?.portrait?.currentVersion?.url)
-  return hero.forms && hero.forms.length > 1 ? hero.forms.map(own) : [own(hero.shown)]
 }
 
 /** How many heroes each kind of change touched, in the readers' order. */
