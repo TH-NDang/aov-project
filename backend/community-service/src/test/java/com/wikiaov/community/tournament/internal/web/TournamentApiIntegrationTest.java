@@ -1390,6 +1390,29 @@ class TournamentApiIntegrationTest {
     }
 
     @Test
+    void recordingCountsWholePartsOfTheGamesOfEachTournament() throws Exception {
+        var fixture = fixture();
+        var sides = fixture.game().sides();
+        create("games", fixture.game());
+        create("series", new Series("told-" + UUID.randomUUID(), fixture.tournamentId(), "Told", null,
+                sides.get(0).teamId(), sides.get(1).teamId(), 3, null, null, null,
+                new SeriesResult(2, 1, "https://example.test/told", null, null)));
+        var row = "$[?(@.tournamentId == '%s')]".formatted(fixture.tournamentId());
+
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".games").value(1))
+                .andExpect(jsonPath(row + ".missing").value(3))
+                .andExpect(jsonPath(row + ".picks").value(1))
+                .andExpect(jsonPath(row + ".players").value(1))
+                .andExpect(jsonPath(row + ".spells").value(1))
+                .andExpect(jsonPath(row + ".items").value(0))
+                .andExpect(jsonPath(row + ".result").value(0))
+                .andExpect(jsonPath(row + ".published").value(0));
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording")).param("unexpected", "true"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void repeatedPicksAreOnlyAcceptedWhenTheMatchWasPlayedWithoutThatRule() throws Exception {
         var fixture = fixture();
         var sides = fixture.game().sides();

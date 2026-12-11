@@ -4,6 +4,7 @@ import com.wikiaov.community.platform.ApiException;
 import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.tournament.internal.application.TournamentErrorCode;
 import com.wikiaov.community.tournament.internal.application.TournamentErrors;
+import com.wikiaov.community.tournament.internal.application.TournamentViews.TournamentRecording;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.View;
 import com.wikiaov.community.tournament.internal.archive.application.RecordLifecycleViews.Action;
 import com.wikiaov.community.tournament.internal.archive.application.RecordLifecycleViews.Impact;
@@ -71,6 +72,15 @@ public class GameRecords {
                 Sort.by(Sort.Order.desc("updatedAt"), Sort.Order.asc("id")));
 
         return PageSlice.from(games.search(seriesId, tournamentId, state.name(), ordered).map(this::view));
+    }
+
+    /** How much of each tournament's games is recorded. */
+    public List<TournamentRecording> recording() {
+        return games.recording().stream()
+                .map(row -> new TournamentRecording(row.getTournamentId(), row.getGames(), row.getMissing(),
+                        row.getPublished(), row.getChanged(), row.getResult(), row.getPicks(), row.getPlayers(),
+                        row.getMvp(), row.getSpells(), row.getEnchantments(), row.getArcana(), row.getItems()))
+                .toList();
     }
 
     public View<Game> get(UUID id) {

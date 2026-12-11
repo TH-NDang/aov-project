@@ -5,6 +5,7 @@ import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.BuildRoles;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.Create;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.Ranked;
+import com.wikiaov.community.tournament.internal.application.TournamentViews.TournamentRecording;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.TournamentStats;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.Update;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.Version;
@@ -138,6 +139,9 @@ public interface TournamentAdminApi {
 
     @Operation(operationId = "tournamentAdminApi_tournamentStats", summary = "Count the teams and matches of each tournament")
     List<TournamentStats> tournamentStats(@Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(operationId = "tournamentAdminApi_tournamentRecording", summary = "Count how much of each tournament's games is recorded")
+    List<TournamentRecording> tournamentRecording(@Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(operationId = "tournamentAdminApi_series", summary = "List series")
     PageSlice<View<Series>> series(@Size(max = Parameters.MAX_SEARCH) String q, UUID tournamentId, RecordState state,
