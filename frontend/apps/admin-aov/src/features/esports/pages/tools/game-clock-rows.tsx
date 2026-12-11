@@ -2,7 +2,7 @@ import { useState, type KeyboardEvent } from "react"
 import { Check } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
-import { formatClock, parseClock } from "@/lib/clock"
+import { formatClock, lengthWords, parseClock } from "@/lib/clock"
 import { usePlayheadValue } from "../../components/game/use-playhead"
 import { readClock, stillChange } from "../../model/clock-sync"
 import { atVideo } from "../../model/game-times"
@@ -131,7 +131,7 @@ function Reading({
   )
   const still = stillFor !== null && (
     <Button key="still" type="button" size="xs" variant={pauseFirst ? "secondary" : "outline"} onClick={onStill}>
-      Tạm dừng {formatClock(stillFor)} ở {formatClock(shown)}
+      Tạm dừng {lengthWords(stillFor)} ở {formatClock(shown)}
     </Button>
   )
   return (

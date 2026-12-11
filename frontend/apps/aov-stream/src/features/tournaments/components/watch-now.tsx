@@ -3,9 +3,9 @@ import { GoLink } from "../../../components/go-link"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
-import { draftNow, scoreAt, spanGames } from "../../../lib/watch-place"
+import { draftNow, pausedBy, scoreAt, spanGames } from "../../../lib/watch-place"
 import type { Chapter, Place, WatchMatch } from "../../../lib/watch-types"
-import { gameWords, shortName, videoClock, type Say } from "../../../lib/watch-words"
+import { gameWords, pauseWords, shortName, videoClock, type Say } from "../../../lib/watch-words"
 import { currentGame } from "./story-bar"
 import { GameTabs } from "./story-games"
 import { RoomIcon, RoomPress } from "./watch-icon"
@@ -55,9 +55,10 @@ function NowName({
 
 /**
  * What of it, in words. The clock of a game is left to the video; under the tabs of the games, so are the draft, which
- * the bar under the video names, and a game without times, which the companion says is one.
+ * the bar under the video names, and a game without times, which the companion says is one. A pause names the team that
+ * called it, where the record does.
  */
-function useNowWords(place: Place | null, tabs: boolean, drafting: boolean) {
+function useNowWords(match: WatchMatch, place: Place | null, tabs: boolean, drafting: boolean) {
   const { text } = useStreamLocale()
   const count = useWatch((view) => view.count)
   // The bar under the video has no time for a game being drafted, so its draft is named here.
@@ -74,7 +75,10 @@ function useNowWords(place: Place | null, tabs: boolean, drafting: boolean) {
   if (place?.state === "GAME") return place.over ? null : text("đang chiếu", "on now")
   if (place?.state !== "WAIT" && place?.state !== "PAUSE") return null
   if (count) return text(`bỏ qua sau ${count.seconds} giây`, `skipping in ${count.seconds} s`)
-  if (place.state === "PAUSE") return text("tạm dừng", "paused")
+  if (place.state === "PAUSE") {
+    const team = pausedBy(place.chapter, place.clock)
+    return team ? pauseWords(match, team, text) : text("tạm dừng", "paused")
+  }
   // Short of room the time wraps with the words before it.
   return text(`vào trận sau\u00a0${videoClock(place.left)}`, `starts in\u00a0${videoClock(place.left)}`)
 }
@@ -149,7 +153,7 @@ export function WatchNow({ match, tabs }: { match: WatchMatch; tabs: boolean }) 
   const tap = useWatch((view) => view.tapNeeded)
   const place = now?.state === "UNKNOWN" ? null : now
   const chapter = place ? place.chapter : (match.story.chapters[chosen] ?? null)
-  const words = useNowWords(place, tabs, !!drafted)
+  const words = useNowWords(match, place, tabs, !!drafted)
   const asked = tap ? askedWords(text) : null
   const ahead = useAhead(place)
   const marked = useWatch(currentGame)

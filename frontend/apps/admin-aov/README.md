@@ -907,11 +907,13 @@ Sau khi xuất bản, trận vẫn nêu mục còn thiếu để bổ sung rồi
   - Diễn biến: sáu phím Trụ, Rồng, Tà thần của hai bên ghi ngay ở giây đang xem; "Diễn biến khác" mở biểu mẫu hạ gục, mục
     tiêu, trang bị, khoảnh khắc. Danh sách chạy theo video; bấm một dòng để tới, dời 1 giây, sửa, xóa, chép liên kết. Trang
     bị cấp 1–2 nằm sau "Lọc". Dưới nút giao tranh là "Tạm dừng" (phím P): bấm lúc đồng hồ game đứng, bấm lại lúc game
-    chạy tiếp là ghi đoạn tạm dừng; giữa hai lần bấm có dòng vàng "Đang dừng ở …" với Hủy và Chạy lại. "N lần dừng" mở
-    danh sách ở tab Ván đấu.
+    chạy tiếp là ghi đoạn tạm dừng; giữa hai lần bấm có dòng vàng "Đang dừng ở …" với Hủy, Chạy lại và "Đội xin dừng"
+    (hai nút đội, bấm lại để bỏ): đội chọn ở đó được ghi cùng đoạn. "N lần dừng" mở danh sách ở tab Ván đấu.
   - Ván đấu: đội thắng, MVP, bốn mốc (lấy giây đang xem hoặc gõ), đồng hồ game, tạm dừng, video của ván hoặc của cả trận,
-    phiên bản game, bản công khai, xóa ván. Mỗi đoạn tạm dừng một dòng: đồng hồ game lúc dừng (bấm để tới), thời lượng,
-    hai giây video, Sửa và Xóa; "Thêm" mở biểu mẫu hai giây video (gõ hoặc Lấy). Đoạn trùng đoạn khác, nằm ngoài ván hay
+    phiên bản game, bản công khai, xóa ván. Mỗi đoạn tạm dừng một dòng: đồng hồ game lúc dừng (bấm để tới), thời lượng (ghi "1 phút 30 giây", không ghi kiểu đồng hồ),
+    hai nút đội xin dừng (đội đã ghi tô màu bên của đội), hai giây video, Sửa và Xóa; "Thêm" mở biểu mẫu hai giây video
+    (gõ hoặc Lấy). Đội xin dừng ghi từ AIC 2026; ván trước đó để trống. Trên đường thời gian, thời lượng của đoạn có đội
+    mang màu bên của đội đó và đầu đoạn có dấu ⏸ trên làn của đội xin dừng, như phòng xem trên Stream. Đoạn trùng đoạn khác, nằm ngoài ván hay
     kéo qua lúc kết thúc thì bị từ chối kèm lý do. Đoạn tạm dừng thuộc về video: thêm, sửa hay xóa một đoạn thì diễn
     biến, giao tranh, trang bị, các đoạn tạm dừng khác và lúc kết thúc vẫn đứng yên trên video, chỉ giờ game của chúng
     được tính lại (thời lượng ván ngắn đi đúng bằng phần dừng thêm). Điều đã ghi nằm trong đoạn mới thì về lúc game

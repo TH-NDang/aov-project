@@ -399,8 +399,11 @@ export type Participant = {
 export type GameSide = { side: Side; teamId: string; bans: Selection[]; participants: Participant[] }
 /** A participant position inside one game, independent of the player who filled it. */
 export type Seat = { side: Side; lane: Lane }
-/** Broadcast stoppage: the game clock holds at `atSeconds` for `durationSeconds` of video. */
-export type VodPause = { atSeconds: number; durationSeconds: number }
+/**
+ * Broadcast stoppage: the game clock holds at `atSeconds` for `durationSeconds` of video. `side` is the team that called
+ * it; none where nobody recorded who did, as in games before AIC 2026.
+ */
+export type VodPause = { atSeconds: number; durationSeconds: number; side?: Side | null }
 export type TimelineKind = "KILL" | "OBJECTIVE" | "NOTE"
 export type ObjectiveKind = "DARK_SLAYER" | "ABYSSAL_DRAGON" | "TURRET" | "BASE" | "OTHER"
 /** Kills use killer/victim/assists, objectives side/objective/by, notes title and optional side. */

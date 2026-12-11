@@ -16,3 +16,11 @@ export function parseClock(value: string): number | null {
   if (parts.slice(1).some((part) => part >= 60)) return null
   return parts.reduce((total, part) => total * 60 + part, 0)
 }
+
+/** How long something lasted, in minutes and seconds, where a clock like `1:30` would read as a time of the game. */
+export function lengthWords(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds))
+  const [minutes, rest] = [Math.floor(total / 60), total % 60]
+  if (!minutes) return `${rest} giây`
+  return rest ? `${minutes} phút ${rest} giây` : `${minutes} phút`
+}

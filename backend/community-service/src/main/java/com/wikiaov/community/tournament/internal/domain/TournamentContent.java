@@ -698,10 +698,14 @@ public final class TournamentContent {
     ) {
     }
 
-    /** A broadcast stoppage: the game clock holds at {@code atSeconds} for {@code durationSeconds} of video. */
+    /**
+     * A broadcast stoppage: the game clock holds at {@code atSeconds} for {@code durationSeconds} of video.
+     * {@code side} is the team that called it, null where nobody recorded who did (games before AIC 2026).
+     */
     public record VodPause(
             Integer atSeconds,
-            Integer durationSeconds
+            Integer durationSeconds,
+            Side side
     ) {
     }
 

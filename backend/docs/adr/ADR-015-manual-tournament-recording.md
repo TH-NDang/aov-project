@@ -122,6 +122,10 @@ Giao dịch trang bị tiếp tục nằm trong `equipmentEvents` của tuyển 
 bằng chứng rõ (ví dụ chưa thấy người hạ gục) giữ trống thay vì suy đoán. Vì dữ liệu nằm trong cột `jsonb` hiện có,
 không cần migration; ván cũ đọc thành dòng thời gian rỗng.
 
+Bổ sung 2026-12-11: mỗi đoạn tạm dừng có thêm `side` (`BLUE` | `RED`), là đội xin tạm dừng. Ghi từ AIC 2026 trở đi;
+ván trước đó và đoạn không rõ ai xin để trống (`null`), không suy đoán. Trường nằm trong `jsonb` của ván nên không cần
+migration. Hai đoạn nối nhau thành một thì giữ đội của đoạn đầu có ghi đội; sửa hay kéo mép một đoạn vẫn giữ đội của nó.
+
 ## Giai đoạn cấm chọn và luật chọn tướng trong loạt
 
 Bổ sung 2026-10-28. Mỗi ván có `draft`: giây video bắt đầu cấm chọn, các lượt cấm/chọn theo thứ tự (đội, tướng, giây

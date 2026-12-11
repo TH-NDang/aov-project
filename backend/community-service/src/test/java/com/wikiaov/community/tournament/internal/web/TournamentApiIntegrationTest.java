@@ -236,7 +236,7 @@ class TournamentApiIntegrationTest {
         var fixture = fixture();
         var draft = create("games", fixture.game());
         String id = draft.get("id").toString();
-        var timeline = new GameTimeline(List.of(new VodPause(300, 90)),
+        var timeline = new GameTimeline(List.of(new VodPause(300, 90, Side.RED)),
                 List.of(new TimelineEvent("kill-1", 95, TimelineKind.KILL, new Seat(Side.BLUE, Lane.JUNGLE),
                         new Seat(Side.RED, Lane.MID), List.of(new Seat(Side.BLUE, Lane.MID)), null, null, null, null,
                         "first blood"),
@@ -252,6 +252,7 @@ class TournamentApiIntegrationTest {
         var saved = write(put(ADMIN + "/games/" + id), Map.of("version", version(draft), "content", withTimeline));
         mvc.perform(authorized(get(ADMIN + "/games/" + id))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.timeline.pauses[0].durationSeconds").value(90))
+                .andExpect(jsonPath("$.content.timeline.pauses[0].side").value("RED"))
                 .andExpect(jsonPath("$.content.timeline.events[0].assists[0].lane").value("MID"))
                 .andExpect(jsonPath("$.content.timeline.events[1].objective").value("DARK_SLAYER"))
                 .andExpect(jsonPath("$.content.timeline.fights[0].place").value("hang-caesar"))
@@ -277,6 +278,7 @@ class TournamentApiIntegrationTest {
         mvc.perform(get(PUBLIC + "/games/" + id)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.timeline.events.length()").value(2))
                 .andExpect(jsonPath("$.content.timeline.fights[0].favoured").value("RED"))
+                .andExpect(jsonPath("$.content.timeline.pauses[0].side").value("RED"))
                 .andExpect(jsonPath("$.content.sourceTimestampSeconds").value(95));
     }
 

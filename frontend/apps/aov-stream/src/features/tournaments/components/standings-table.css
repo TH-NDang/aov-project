@@ -130,9 +130,6 @@
   --team-crest: 44px;
   --team-size: 17px;
 }
-.tn-table tr[data-medal] > .tn-table-rank {
-  box-shadow: inset 3px 0 var(--medal);
-}
 .tn-table tr[data-medal="gold"] > * {
   padding-block: 14px;
 }
@@ -186,9 +183,6 @@
 }
 .tn-table[data-look="race"] tr[data-followed] {
   background: var(--hub-accent-soft);
-}
-.tn-table[data-look="race"] tr[data-followed] > .tn-table-rank {
-  box-shadow: inset 3px 0 var(--hub-accent);
 }
 .tn-table[data-look="race"] tr[data-followed] > :is(.tn-table-rank, .tn-table-team) {
   color: var(--hub-text);

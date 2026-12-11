@@ -81,7 +81,6 @@
 .tn-prize-place[data-medal] {
   --medal: var(--aov-medal-bronze);
   background: linear-gradient(90deg, color-mix(in srgb, var(--medal) 14%, transparent), transparent min(60%, 440px));
-  box-shadow: inset 3px 0 var(--medal);
 }
 .tn-prize-place[data-medal="silver"] {
   --medal: var(--aov-medal-silver);

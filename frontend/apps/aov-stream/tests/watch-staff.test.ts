@@ -124,3 +124,25 @@ test("a fight is the stretch of the play it took, drawn under what was taken in 
   assert.equal(pressAt(read)!.second, leadIn(long!.fight.second!))
   assert.equal(staffRead(one, marks, (long!.x + long!.end) / 2 + 20, 10)!.mark, long!.mark)
 })
+
+test("a pause a team called stands in its lane where the game stopped, and plays from just before it", () => {
+  const called = (side?: "BLUE" | "RED") =>
+    storyOf(watchGames([{ ...SGP_BME[0]!, pauses: [[300, 90, ...(side ? [side] : [])] as [number, number]] }], 7))
+  const one = (side?: "BLUE" | "RED") => staffBars(called(side), 0, 1000).shown.cells[0]!
+  assert.equal(
+    staffMarks(one()).filter(({ kind }) => kind === "PAUSE").length,
+    0,
+    "a pause nobody named is only the cut in the play",
+  )
+  const cell = one("RED")
+  const marks = staffMarks(cell)
+  const pause = marks.find((mark) => mark.kind === "PAUSE")!
+  assert.ok(pause.kind === "PAUSE")
+  const red = cell.chapter.sides.A === "RED" ? "A" : "B"
+  assert.equal(pause.team, red)
+  assert.deepEqual(pause.pause, { at: 300, seconds: 90, team: red })
+  assert.equal(pause.mark.second, cell.chapter.zero! + 300)
+  assert.equal(pressAt(staffRead(cell, marks, pause.x, 10))!.second, cell.chapter.zero! + 300 - 6)
+  const keys = markKeys(marks)
+  assert.equal(new Set(keys).size, keys.length)
+})
