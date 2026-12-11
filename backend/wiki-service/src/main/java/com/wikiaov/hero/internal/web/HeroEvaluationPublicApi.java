@@ -1,5 +1,6 @@
 package com.wikiaov.hero.internal.web;
 
+import com.wikiaov.hero.internal.application.response.HeroKitsView;
 import com.wikiaov.hero.internal.application.response.HeroRankingViews;
 import com.wikiaov.hero.internal.application.response.HeroStatsView;
 import com.wikiaov.hero.internal.application.response.HeroTraitsView;
@@ -36,5 +37,11 @@ public interface HeroEvaluationPublicApi {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     HeroStatsView stats(@Parameter(description = "Market code, default VN.") String region,
+            @Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(operationId = "heroEvaluationPublicApi_kits", summary = "List what every hero's kit deals", description = "For every hero and form readers see in a market today (ADR-054): its roles, the skills that grow with attack damage or ability power, read from the skill text, and the skills that deal physical, magic or true damage, read from the game's own damage tags or, for a skill the game tagged with no damage type, from its text. Each list holds skill keys. A hero that holds forms is listed with what any of its forms does, next to its forms. The places where builds are entered use it to warn about items that do not suit the hero. Not paged: one entry per hero of the game at most.", responses = {
+            @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
+    })
+    HeroKitsView kits(@Parameter(description = "Market code, default VN.") String region,
             @Parameter(hidden = true) HttpServletRequest request);
 }

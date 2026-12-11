@@ -392,6 +392,36 @@ class HeroEvaluationIntegrationTest {
         return value;
     }
 
+    @Test
+    void kitIndexListsWhatThePublishedSkillsOfEachHeroDeal() throws Exception {
+        var draft = draft("murad", "Murad");
+        UUID hero = uuid(draft, "heroId");
+        draft = send(put(path(hero, id(draft)) + "/skills"), Map.of("expectedDraftVersion", number(draft, "version"),
+                "skills", List.of(
+                        gameSkill("skill-1-1", 1, "Gây 280 (+90%Công vật lý) sát thương vật lý.", List.of("Vật lý")),
+                        gameSkill("skill-2-1", 2, "Gây 300 (+80%Công phép) sát thương.", List.of("ST hỗn hợp")))),
+                200);
+        publish(draft);
+        draft("violet", "Violet");
+
+        var heroes = (List<Map<String, Object>>) send(get(ROOT + "/hero-kits"), null, 200).get("heroes");
+        assertThat(heroes).singleElement().satisfies(entry -> {
+            assertThat(entry).containsEntry("code", "murad").containsEntry("roles", List.of("WARRIOR"));
+            assertThat(entry).containsEntry("attackScaling", List.of("skill-1-1"))
+                    .containsEntry("magicScaling", List.of("skill-2-1"))
+                    .containsEntry("physicalDamage", List.of("skill-1-1", "skill-2-1"))
+                    .containsEntry("magicDamage", List.of("skill-2-1")).containsEntry("trueDamage", List.of());
+        });
+        send(get(ROOT + "/hero-kits").param("unknown", "1"), null, 400);
+    }
+
+    private Map<String, Object> gameSkill(String key, int order, String description, List<String> tags) {
+        return Map.of("skillKey", key, "kind", "ACTIVE", "displayOrder", order, "iconAssetId",
+                assets.get(MediaSemanticType.HERO_SKILL_ICON), "translations",
+                List.of(Map.of("locale", "vi-VN", "name", "Chiêu " + order, "description", description)), "effects",
+                List.of(Map.of("effectType", "SOURCE_SNAPSHOT", "metadata", Map.of("tags", tags))));
+    }
+
     private static Map<String, Object> trait(String code, List<String> skills, String detail) {
         return Map.of("code", code, "skillKeys", skills, "translations",
                 List.of(Map.of("locale", "vi-VN", "detail", detail)));
