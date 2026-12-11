@@ -14,6 +14,11 @@ Nguyên tắc chung: **bộ chọn chỉ đưa ra thứ còn lắp được**. T
 
 Hàm chính: `arcanaChoices` (bộ chọn đưa ra gì), `arcanaPlaced`, `arcanaRoom`, `openArcanaColor` (màu tiếp theo còn chỗ).
 
+Tổng chỉ số của bảng (như bảng "Đặc tính cơ bản" của ngọc trong game) cộng ở một chỗ: `arcanaPageTotals` trong
+`@aov/ui/lib/arcana-totals`. Nơi nào hiện một bảng ngọc thì hiện tổng của nó. Build đề cử trên Wiki và "Bộ đề cử" của
+Admin (thẻ bộ và lúc sửa bảng) vẽ tổng bằng `ArcanaTotals` (`@aov/ui/components/arcana-totals`), mỗi chỉ số một thẻ nhỏ
+có hình, tên và số; trang Build của Wiki đặt tổng ngọc trong bảng tổng của cả build.
+
 ## Trang bị: `@aov/ui/lib/build-items`
 
 - Một tướng giữ **6 món**: `BUILD_ITEM_SLOTS`.
