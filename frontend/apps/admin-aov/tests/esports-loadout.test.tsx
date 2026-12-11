@@ -37,9 +37,13 @@ const stones = {
   attack: {
     ...stone("r-ad", "Đỏ III Công vật lý/Xuyên giáp", "RED"),
     statKeys: ["physical-attack", "armor-penetration"],
+    stats: [
+      { key: "physical-attack", value: 3.2 },
+      { key: "armor-penetration", value: 6.4 },
+    ],
   },
   crit: { ...stone("r-crit", "Đỏ III Tỉ lệ chí mạng", "RED"), statKeys: ["critical-chance"] },
-  health: stone("p-hp", "Tím III Máu tối đa", "PURPLE"),
+  health: { ...stone("p-hp", "Tím III Máu tối đa", "PURPLE"), stats: [{ key: "max-health", value: 75 }] },
   armor: stone("g-armor", "Xanh III Giáp", "GREEN"),
   magic: stone("r1-ap", "ĐỎ I CÔNG PHÉP/TỐC ĐÁNH", "RED", 1),
 }
@@ -322,6 +326,29 @@ const confirmButton = (document: Document, label: string) =>
   [...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')].find(
     (entry) => entry.textContent?.trim() === label,
   )
+
+test("a recorded page shows its level in the game's ring and what it gives in all", async () => {
+  await withDom(async ({ document, render }) => {
+    const { Host } = await loadoutOf(
+      participant("JUNGLE", {
+        arcana: {
+          status: "PARTIAL",
+          entries: [
+            { selection: { id: "r-ad", name: stones.attack.name }, color: "RED", count: 10 },
+            { selection: { id: "p-hp", name: stones.health.name }, color: "PURPLE", count: 10 },
+          ],
+        },
+      }),
+    )
+    await render(<Host />)
+
+    const part = document.querySelector('[data-part="arcana"]')!
+    assert.ok(part.querySelector('[role="img"][aria-label="Bảng ngọc cấp 60"]'))
+    const totals = part.querySelector('[aria-label="Tổng chỉ số ngọc"]')!
+    assert.match(totals.textContent ?? "", /Công vật lý\s*\+32/)
+    assert.match(totals.textContent ?? "", /Máu tối đa\s*\+750/)
+  })
+})
 
 test("arcana and emblems are picked on pictures and their status follows what is recorded", async () => {
   await withDom(async ({ document, render, click }) => {

@@ -1,4 +1,7 @@
+import { ArcanaLevelRing } from "@aov/ui/components/arcana-level-ring"
 import { ArcanaMark } from "@aov/ui/components/arcana-mark"
+import { ArcanaTotals } from "@aov/ui/components/arcana-totals"
+import { arcanaPageLevel, arcanaPageTotals, type ArcanaStat } from "@aov/ui/lib/arcana-totals"
 import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
 import { cn } from "@aov/ui/lib/utils"
 import type { GameSeat } from "../../model/game-view"
@@ -121,6 +124,32 @@ export function EnchantmentCard({ loadout }: { loadout: GameSeat["enchantments"]
   )
 }
 
+/** One kind of stone of a page with what the catalogue says of it, as far as it says. */
+type SummedStone = { id?: string | null; count: number; tier?: number | null; stats?: readonly ArcanaStat[] }
+
+/**
+ * What a recorded page adds up to, as the game's ring before a page shows it: the level (each stone at its tier) in
+ * the ring and, beside it, what the page gives in all, one stat a line. Stones the catalogue gives no figures for add
+ * nothing; with none known, the ring stands alone.
+ */
+export function ArcanaSum({ stones, className }: { stones: readonly SummedStone[]; className?: string }) {
+  const known = stones.filter((stone) => stone.id && stone.count > 0)
+  if (!known.length) return null
+  const page = known.map((stone) => ({ id: stone.id!, count: stone.count }))
+  const of = (id: string) => known.find((stone) => stone.id === id)
+  return (
+    <div className={cn("flex items-start gap-2", className)}>
+      <ArcanaLevelRing
+        level={arcanaPageLevel(page, (id) => of(id)?.tier)}
+        totals={[]}
+        locale="vi-VN"
+        className="[--aov-arcana-ring-size:30px]"
+      />
+      <ArcanaTotals totals={arcanaPageTotals(page, (id) => of(id)?.stats)} locale="vi-VN" className="min-w-0 flex-1" />
+    </div>
+  )
+}
+
 /** The arcana page colour by colour, with the stat each kind of stone gives and how many of it. */
 export function ArcanaCard({ loadout }: { loadout: GameSeat["arcana"] }) {
   if (loadout.status === "NOT_SHOWN") return <p>Video không hiện bảng ngọc của tuyển thủ này.</p>
@@ -172,6 +201,7 @@ export function ArcanaCard({ loadout }: { loadout: GameSeat["arcana"] }) {
           </li>
         ))}
       </ul>
+      <ArcanaSum stones={loadout.entries} className="border-t pt-2" />
     </div>
   )
 }
