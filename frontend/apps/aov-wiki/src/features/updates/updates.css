@@ -1,4 +1,4 @@
-/* Patch notes: the list of patches, one patch, and the changes of one hero. Everything sits straight on the page. */
+/* Patch notes: what the list of patches and one patch's page share, and the list's seasons. */
 /* ---------- States shared by the list and the patch page ---------- */
 .wiki-updates-state {
   font: var(--wiki-type-body);
@@ -61,70 +61,105 @@
   margin-top: 2px;
   color: var(--aov-muted);
 }
-/* ---------- The list of patches ---------- */
+/* ---------- The list of patches: a timeline by season ---------- */
+/* Season chips: one season at a time, or all of them. */
+.wiki-updates-seasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 18px;
+}
+.wiki-updates-seasons button {
+  font: var(--wiki-type-category);
+  min-height: 34px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 12px;
+  color: var(--aov-text-soft);
+  transition:
+    background 140ms ease-out,
+    color 140ms ease-out;
+}
+.wiki-updates-seasons button:hover {
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+  color: var(--aov-text);
+}
+.wiki-updates-seasons button[aria-pressed="true"] {
+  background: var(--aov-raised);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 50%, transparent);
+  color: var(--aov-text);
+}
+.wiki-updates-seasons button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-updates-test {
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
 .wiki-updates-season + .wiki-updates-season {
-  margin-top: 36px;
+  margin-top: 26px;
 }
 .wiki-updates-season ol {
   display: grid;
   gap: 10px;
-  margin-top: 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
 }
-/*
- * One patch: its day in a narrow column on the left, then its name, the patch's own summary and the count of changed
- * heroes by kind, and on the right the faces of those heroes, each with its kind's mark on the corner.
- */
-.wiki-updates-row {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto 20px;
+/* A season's plate: a title bar with angled ends, its name large, its days and count, and the heroes it brought. */
+.wiki-updates-plate {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 20px;
-  min-height: 76px;
-  padding: 14px 16px 14px 18px;
-  border-radius: var(--aov-radius-card);
-  background: var(--aov-surface);
+  gap: 4px 16px;
+  min-height: 48px;
+  padding: 8px 20px;
+  background: linear-gradient(
+    90deg,
+    var(--aov-wiki-panel-high),
+    color-mix(in srgb, var(--aov-wiki-panel-high) 60%, var(--aov-surface)) 70%,
+    var(--aov-surface)
+  );
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+.wiki-updates-plate h2 {
+  font: 700 1.375rem/1.75rem var(--wiki-font-display);
   color: var(--aov-text);
-  text-decoration: none;
-  transition: background 150ms;
 }
-/* Under the pointer the row steps up two shades and takes a light edge. */
-.wiki-updates-row:hover {
-  background: var(--aov-wiki-panel-high);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-text) 18%, transparent);
-}
-/* The day large and the year under it small, level with the name; the patch in force has its day in the text colour. */
-.wiki-updates-when {
-  display: grid;
-  align-self: start;
-  justify-items: start;
-}
-.wiki-updates-day {
-  font: 700 1.0625rem/1.375rem var(--wiki-font-reading);
-  color: var(--aov-text-soft);
-  font-variant-numeric: tabular-nums;
-}
-.wiki-updates-year {
+.wiki-updates-plate-facts {
   font: var(--wiki-type-meta);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
   color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
 }
-.wiki-updates-row[data-current] .wiki-updates-day {
-  color: var(--aov-text);
-}
-.wiki-updates-copy {
-  display: grid;
-  min-width: 0;
-  gap: 4px;
-}
-.wiki-updates-title {
+.wiki-updates-plate-new {
+  font: var(--wiki-type-meta);
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 12px;
+  align-items: center;
+  gap: 6px 10px;
+  margin-left: auto;
+  color: var(--aov-muted);
 }
-.wiki-updates-title strong {
-  font: var(--wiki-type-entry);
+.wiki-updates-plate-new > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--aov-text);
 }
+.wiki-updates-plate-face {
+  display: block;
+  width: 26px;
+  height: 26px;
+  overflow: hidden;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-raised);
+  object-fit: cover;
+}
+/* ---------- The patch in force ---------- */
 .wiki-updates-current {
   font: var(--wiki-type-meta);
   display: inline-flex;
@@ -140,95 +175,8 @@
   border-radius: 50%;
   background: currentColor;
 }
-/* What the patch brought, in its own words, at most two lines. */
-.wiki-updates-brief {
-  font: var(--wiki-type-body);
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: var(--aov-text-soft);
-}
-/* How many heroes it changed, then a mark and a number for each kind; the kind's name is its tooltip. */
-.wiki-updates-summary {
-  font: var(--wiki-type-meta);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 12px;
-  min-height: 1.125rem;
-  color: var(--aov-muted);
-}
-.wiki-updates-summary > b {
-  color: var(--aov-text-soft);
-  font-weight: 400;
-}
-.wiki-updates-kind {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--kind-color, var(--aov-info));
-  white-space: nowrap;
-}
-.wiki-updates-kind > :first-child {
-  flex: none;
-}
-.wiki-updates-kind > b {
-  color: var(--aov-text-soft);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-/* As wide as a full row of portraits with its count, so the first portrait starts on one line in every row. */
-.wiki-updates-faces {
-  display: flex;
-  width: calc(8 * 32px + 7 * 6px + 40px);
-  align-items: center;
-  gap: 6px;
-}
-/* A face with its kind's mark on the lower right corner, ringed in the row's ground so the mark stands apart. */
-.wiki-updates-face {
-  position: relative;
-  display: block;
-  width: 32px;
-  height: 32px;
-  flex: none;
-}
-.wiki-updates-face > :first-child {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border-radius: var(--aov-radius-control);
-  background: var(--aov-raised);
-}
-.wiki-updates-face img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.wiki-updates-face-pip {
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  display: grid;
-  border-radius: 50%;
-  background: var(--aov-surface);
-  box-shadow: 0 0 0 2px var(--aov-surface);
-}
-.wiki-updates-row:hover .wiki-updates-face-pip {
-  background: var(--aov-wiki-panel-high);
-  box-shadow: 0 0 0 2px var(--aov-wiki-panel-high);
-}
-.wiki-updates-more {
-  font: var(--wiki-type-meta);
-  margin-left: 4px;
-  color: var(--aov-muted);
-  font-variant-numeric: tabular-nums;
-}
-.wiki-updates-row > svg {
-  color: var(--aov-muted);
-}
-/* ---------- One patch: the head ---------- */
-/* Season and date as labelled values; the current mark sits on the line of the values. */
+/* ---------- One patch ---------- */
+/* Labelled values in the head. */
 .wiki-patch-meta {
   font: var(--wiki-type-meta);
   display: inline-flex;
@@ -237,447 +185,36 @@
   gap: 6px 16px;
   color: var(--aov-muted);
 }
-.wiki-patch-source {
-  font: var(--wiki-type-category);
-  display: inline-flex;
-  min-height: 24px;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  color: var(--aov-accent);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.wiki-patch-source:hover {
-  color: var(--aov-accent-strong);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-/* The compact header names the section and leads back to the list, so the page names the patch itself. */
-.wiki-patch-compact-head {
-  display: grid;
-  gap: 4px;
-  padding-bottom: 14px;
-}
-.wiki-patch-compact-links {
-  display: flex;
-  min-height: 36px;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-}
-.wiki-patch-title {
-  font: var(--wiki-type-page);
-  color: var(--aov-text);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
 .wiki-patch-summary {
   font: var(--wiki-type-body);
-  max-width: 72ch;
-  margin-bottom: 20px;
+  max-width: 80ch;
+  margin-bottom: 18px;
   color: var(--aov-text-soft);
   overflow-wrap: anywhere;
-}
-/* ---------- One patch: the notes beside an index of what changed ---------- */
-.wiki-patch-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-.wiki-patch-layout[data-rail] {
-  grid-template-columns: minmax(0, 1fr) 208px;
-  align-items: start;
-  column-gap: 32px;
-}
-@media (min-width: 1180px) {
-  .wiki-patch-layout[data-rail] {
-    grid-template-columns: minmax(0, 1fr) 240px;
-    column-gap: 48px;
-  }
 }
 .wiki-patch-main {
   min-width: 0;
 }
 .wiki-patch-section {
-  scroll-margin-top: calc(var(--wiki-header-height) + 16px);
+  scroll-margin-top: calc(var(--wiki-header-height) + 64px);
 }
 .wiki-patch-section + .wiki-patch-section {
   margin-top: 36px;
 }
-.wiki-patch-section:focus,
-.wiki-patch-subject:focus {
+.wiki-patch-section:focus {
   outline: none;
 }
-.wiki-patch-expand {
-  font: var(--wiki-type-category);
-  display: inline-flex;
-  min-height: 24px;
-  flex: none;
-  align-items: center;
-  color: var(--aov-accent);
-  white-space: nowrap;
-}
-.wiki-patch-expand:hover {
-  color: var(--aov-accent-strong);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-/* The index on wide screens: every hero the patch changed, with the kind of change, and the reader's place. */
-.wiki-patch-rail {
-  position: sticky;
-  top: calc(var(--wiki-header-height) + 16px);
-  max-height: calc(100dvh - var(--wiki-header-height) - 32px);
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.wiki-patch-rail h2 {
-  font: var(--wiki-type-meta);
-  margin-bottom: 8px;
-  padding-inline: 10px;
-  color: var(--aov-muted);
-}
-.wiki-patch-rail-group + .wiki-patch-rail-group {
-  margin-top: 16px;
-}
-.wiki-patch-rail-label {
-  font: var(--wiki-type-category);
-  display: flex;
-  min-height: 32px;
-  align-items: center;
-  gap: 8px;
-  border-radius: var(--aov-radius-control);
-  padding-inline: 10px;
-  color: var(--aov-text);
-  text-decoration: none;
-}
-.wiki-patch-rail-label > span {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-patch-rail-label:hover {
-  color: var(--aov-accent-strong);
-}
-.wiki-patch-rail ul {
-  display: grid;
-  gap: 2px;
-}
-.wiki-patch-rail li a {
-  font: 400 0.875rem/1.25rem var(--wiki-font-reading);
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  min-height: 36px;
-  border-radius: var(--aov-radius-control);
-  padding: 4px 10px 4px 6px;
-  color: var(--aov-text-soft);
-  text-decoration: none;
-  transition:
-    background 140ms ease-out,
-    color 140ms ease-out;
-}
-.wiki-patch-rail li a[data-plain] {
-  grid-template-columns: minmax(0, 1fr) auto;
-  padding-left: 10px;
-}
-.wiki-patch-rail li a:hover {
-  background: var(--aov-surface);
-  color: var(--aov-text);
-}
-.wiki-patch-rail li a[aria-current] {
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent);
-  font-weight: 600;
-}
-.wiki-patch-rail .wiki-patch-subject-art {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--aov-radius-control);
-}
-/* The kind of a change beside its subject: the shared mark, with its name for screen readers. */
-.wiki-patch-kind {
-  display: inline-flex;
-}
-.wiki-patch-rail li a > .wiki-patch-kind {
-  flex: none;
-}
-/* The same index on compact screens: the kinds of thing changed as chips, the heroes as a row that scrolls sideways. */
-.wiki-patch-jump,
-.wiki-patch-strip {
-  position: relative;
-  margin-inline: calc(-1 * var(--wiki-gutter));
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-.wiki-patch-jump::-webkit-scrollbar,
-.wiki-patch-strip::-webkit-scrollbar {
-  display: none;
-}
-.wiki-patch-jump {
-  display: flex;
-  gap: 8px;
-  padding: 0 var(--wiki-gutter) 12px;
-}
-.wiki-patch-jump a {
-  font: var(--wiki-type-category);
-  display: inline-flex;
-  min-height: 36px;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  border-radius: var(--aov-radius-pill);
-  padding-inline: 14px;
-  background: var(--aov-surface);
-  color: var(--aov-text);
-  text-decoration: none;
-}
-.wiki-patch-jump a > span {
-  color: var(--aov-muted);
-  font-weight: 400;
-}
-.wiki-patch-strip {
-  margin-bottom: 20px;
-}
-.wiki-patch-strip ul {
-  display: flex;
-  width: max-content;
-  gap: 4px;
-  padding-inline: calc(var(--wiki-gutter) - 6px);
-}
-.wiki-patch-strip a {
-  font: 400 0.75rem/1rem var(--wiki-font-reading);
-  display: grid;
-  width: 64px;
-  align-content: start;
-  justify-items: center;
-  gap: 6px;
-  border-radius: var(--aov-radius-card);
-  padding: 6px 2px;
-  color: var(--aov-text-soft);
-  text-align: center;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-.wiki-patch-strip-art {
-  position: relative;
-  display: block;
-  width: 48px;
-  height: 48px;
-}
-.wiki-patch-strip-art > .wiki-patch-kind {
-  position: absolute;
-  right: -5px;
-  bottom: -5px;
-  box-sizing: content-box;
-  border: 2px solid var(--aov-bg);
-  border-radius: 50%;
-  background: var(--aov-bg);
-}
-/* ---------- One thing a patch changed: a hero with its changes, an armory entry with its note ---------- */
-.wiki-patch-subjects {
-  display: grid;
-}
-.wiki-patch-subject {
-  display: grid;
-  min-width: 0;
-  gap: 10px;
-  padding-block: 20px;
-  scroll-margin-top: calc(var(--wiki-header-height) + 12px);
-}
-.wiki-patch-subject + .wiki-patch-subject {
-  border-top: 1px solid var(--aov-line);
-}
-.wiki-patch-subject:last-child {
-  padding-bottom: 0;
-}
-.wiki-patch-subject > header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 12px;
-}
-.wiki-patch-subject > header h3 {
-  font: var(--wiki-type-entry);
-  color: var(--aov-text);
-}
-.wiki-patch-subject > p {
-  font: var(--wiki-type-body);
-  max-width: 72ch;
-  color: var(--aov-text-soft);
-}
-/* The name leads to the hero or the entry: its target is taller than its line without moving anything. */
-.wiki-patch-subject h3 a {
-  display: inline-block;
-  margin-block: -8px;
-  padding-block: 8px;
-  color: inherit;
-  text-decoration: none;
-}
-.wiki-patch-subject h3 a:hover {
-  color: var(--aov-accent-strong);
-}
-.wiki-patch-subject-art {
-  font: var(--wiki-type-entry);
-  display: grid;
-  width: 48px;
-  height: 48px;
-  flex: none;
-  place-items: center;
-  overflow: hidden;
-  border-radius: var(--aov-radius-control);
-  background: var(--aov-raised);
-  color: var(--aov-muted);
-}
-.wiki-patch-subject-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-/* An armory entry: its picture beside its name and note, as it shows in the armory. */
-.wiki-patch-catalog {
-  grid-template-columns: 44px minmax(0, 1fr);
-  align-items: start;
-  gap: 14px;
-}
-.wiki-patch-catalog > .wiki-patch-subject-art {
-  width: 44px;
-  height: 44px;
-}
-.wiki-patch-catalog-body {
-  display: grid;
-  min-width: 0;
-  gap: 6px;
-  padding-top: 2px;
-}
-.wiki-patch-catalog-body > header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 12px;
-}
-.wiki-patch-catalog-body > header h3 {
-  font: var(--wiki-type-entry);
-  color: var(--aov-text);
-}
-.wiki-patch-catalog-body > p {
-  font: var(--wiki-type-body);
-  max-width: 72ch;
-  color: var(--aov-text-soft);
-}
-/* A hero: a card of its own; who it is on top, what changed across the whole width below. */
-.wiki-patch-hero {
-  --change-tone: var(--aov-info);
-  gap: 14px;
-  border-radius: var(--aov-radius-card);
-  padding: 16px 20px 18px;
-  background: var(--aov-surface);
-}
-.wiki-patch-hero[data-tone="up"] {
-  --change-tone: var(--aov-danger);
-}
-.wiki-patch-hero[data-tone="down"] {
-  --change-tone: var(--aov-success);
-}
-.wiki-patch-hero[data-tone="rework"] {
-  --change-tone: var(--aov-warning);
-}
-.wiki-patch-hero[data-tone="new"] {
-  --change-tone: var(--aov-accent);
-}
-.wiki-patch-subject.wiki-patch-hero + .wiki-patch-hero {
-  margin-top: 12px;
-  border-top: 0;
-}
-.wiki-patch-subject.wiki-patch-hero:last-child {
-  padding-bottom: 18px;
-}
-.wiki-patch-hero[hidden] {
-  display: none;
-}
-.wiki-patch-hero > .wiki-patch-hero-head {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-}
-.wiki-patch-hero-page {
-  font: var(--wiki-type-meta);
-  display: inline-flex;
-  min-height: 32px;
-  align-items: center;
-  gap: 4px;
-  color: var(--aov-accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-.wiki-patch-hero-page:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.wiki-patch-hero > .wiki-patch-hero-head h3 {
-  font: var(--wiki-type-section);
-}
-.wiki-patch-hero-body {
-  display: grid;
-  min-width: 0;
-  gap: 10px;
-}
-.wiki-patch-hero-body > p {
-  font: var(--wiki-type-body);
-  max-width: 72ch;
-  color: var(--aov-text-soft);
-}
-/* The kinds of change among the heroes, each a chip that shows only those heroes; "All" brings them back. */
-.wiki-patch-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 4px 0 14px;
-}
-.wiki-patch-filter > button {
-  font: var(--wiki-type-meta);
-  display: inline-flex;
-  min-height: 36px;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-pill);
-  padding: 4px 12px 4px 8px;
-  background: var(--aov-surface);
-  color: var(--aov-text-soft);
-  transition:
-    border-color 140ms ease-out,
-    background 140ms ease-out;
-}
-.wiki-patch-filter > button:first-child {
-  padding-left: 12px;
-}
-.wiki-patch-filter > button:hover {
-  border-color: var(--aov-line-strong);
-}
-.wiki-patch-filter > button[aria-pressed="true"] {
-  border-color: var(--wiki-edge);
-  background: color-mix(in srgb, var(--aov-accent) 12%, var(--aov-surface));
-  color: var(--aov-text);
-}
-.wiki-patch-filter > button > b {
-  color: var(--aov-muted);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.wiki-patch-hero-meta {
-  font: var(--wiki-type-meta);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 10px;
-  color: var(--aov-muted);
-}
-/* ---------- The kinds of an update: coloured like the kind of a change (change-list.css) ---------- */
+/* The count of heroes by kind: a mark and a number, coloured like the kind of a change (change-list.css). */
 .wiki-updates-kind {
   --kind-color: var(--aov-info);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--kind-color);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
+/* ---------- The kinds of an update: coloured like the kind of a change (change-list.css) ---------- */
 /* A buff reads red and a nerf green, as players here read rises and falls; a removal stays red. */
 .wiki-updates-kind:is([data-kind="BUFF"], [data-kind="REMOVED"]) {
   --kind-color: var(--aov-danger);
@@ -691,94 +228,36 @@
 .wiki-updates-kind:is([data-kind="ADDED"], [data-kind="RELEASE"]) {
   --kind-color: var(--aov-accent);
 }
-/* Wide screens have room to set the fields of an ability under its name, past its picture. */
 /* ---------- Compact screens ---------- */
 @media (max-width: 899.98px) {
   .wiki-updates-skeleton > span:not(.sr-only) {
     height: 140px;
   }
-  /* A phone keeps the day column; the faces move under the text, in the same column. */
-  .wiki-updates-row {
-    grid-template-columns: 48px minmax(0, 1fr);
-    gap: 6px 12px;
-    padding: 14px 16px 16px 14px;
-  }
-  .wiki-updates-row > svg {
-    display: none;
-  }
-  .wiki-updates-day {
-    font-size: 0.9375rem;
-    white-space: nowrap;
-  }
-  .wiki-updates-brief {
-    font: var(--wiki-type-meta);
-  }
-  /* Smaller faces, so six of them and the count fit a 360px phone; a narrower one takes the count to a second line. */
-  .wiki-updates-faces {
-    grid-column: 2;
-    flex-wrap: wrap;
-    width: auto;
-    margin-top: 4px;
-    gap: 8px 6px;
-  }
-  .wiki-updates-face {
-    width: 30px;
-    height: 30px;
-  }
-  .wiki-updates-more {
-    margin-left: 2px;
-  }
-  /* A little closer, so the counts of a busy patch still share one line on a 320px phone. */
-  .wiki-updates-summary {
-    column-gap: 10px;
-  }
-  .wiki-patch-source {
-    min-height: 36px;
-  }
-  .wiki-patch-section + .wiki-patch-section {
-    margin-top: 28px;
-  }
-  /* A touch target taller than the heading it shares a line with, without pushing the heading's rule down. */
-  .wiki-patch-expand {
-    min-height: 36px;
-    margin-block: -6px;
-  }
-  .wiki-patch-subject {
-    padding-block: 16px;
-  }
-  .wiki-patch-hero {
-    padding: 14px 14px 16px 17px;
-  }
-  /* One row of chips that scrolls sideways to the screen's edges, so the heroes start right under it. */
-  .wiki-patch-filter {
+  .wiki-updates-seasons {
     flex-wrap: nowrap;
     margin-inline: calc(var(--wiki-gutter) * -1);
     padding-inline: var(--wiki-gutter);
     overflow-x: auto;
+    /* Holds its screen-reader words (absolutely placed), or they widen the page past the row's clip. */
+    position: relative;
     scrollbar-width: none;
   }
-  .wiki-patch-filter > button {
+  .wiki-updates-seasons button {
     flex: none;
+    min-height: 38px;
   }
-  /* The portrait sits beside the name only; the changes take the whole width. */
-  .wiki-patch-hero > .wiki-patch-hero-head {
-    grid-template-columns: 40px minmax(0, 1fr) auto;
-    gap: 12px;
+  .wiki-updates-plate {
+    margin-inline: calc(var(--wiki-gutter) * -1);
+    padding: 8px var(--wiki-gutter);
+    clip-path: none;
   }
-  .wiki-patch-hero-head .wiki-patch-subject-art {
-    width: 40px;
-    height: 40px;
+  .wiki-updates-plate h2 {
+    font-size: 1.1875rem;
   }
-}
-
-/* Updates and their subjects come up as they scroll into view, in browsers that can drive an animation from scrolling. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .wiki-updates-season li,
-    .wiki-patch-subject {
-      animation: public-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 26%;
-    }
+  .wiki-updates-plate-new {
+    margin-left: 0;
+  }
+  .wiki-patch-section + .wiki-patch-section {
+    margin-top: 28px;
   }
 }

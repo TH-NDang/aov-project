@@ -30,7 +30,8 @@ public final class MapGuideContentRules {
     public static final Set<String> GLYPHS = Set.of("ALTAR", "BASE", "TOWER", "MINION", "RANGED", "SIEGE", "SUPER",
             "VANGUARD", "MONSTER", "GIANT", "DRAGON", "CAESAR", "BOSS", "KONG", "EYE", "HEAL", "BUSH", "PORTAL");
 
-    public static final Set<String> LANE_GLYPHS = Set.of("LANE", "JUNGLE", "MID", "SUPPORT");
+    /** A lane is drawn with the hero lane mark of the same name; {@code LANE} is the older name of either side lane. */
+    public static final Set<String> LANE_GLYPHS = Set.of("TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT", "LANE");
 
     public static final Set<String> SIDES = Set.of("BLUE", "RED");
 

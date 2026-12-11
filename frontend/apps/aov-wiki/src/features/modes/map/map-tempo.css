@@ -1,7 +1,7 @@
 /*
- * The match timeline (map-tempo.tsx): a clock plate, the phases above a rail lit gold as the clock runs, whose marks
- * are small gems with grey edges and their time, a range under the rail to drag the clock, and the card of the chosen
- * mark.
+ * The match timeline (map-tempo.tsx): a clock plate, the speeds, the phases above a rail lit gold as the clock runs,
+ * whose marks are small gems with grey edges and their time, a range under the rail to drag the clock, and the card of
+ * the chosen mark.
  */
 .wiki-map-tempo {
   display: grid;
@@ -31,29 +31,17 @@
   color: var(--aov-wiki-text);
   font-variant-numeric: tabular-nums;
 }
-.wiki-map-clock-speeds {
-  display: flex;
-  margin-left: auto;
-  padding: 2px;
-  border-radius: 4px;
-  background: var(--aov-wiki-bar);
+.wiki-map-clock-reading {
+  display: grid;
+  gap: 2px;
 }
-.wiki-map-clock-speeds button {
-  font: var(--wiki-type-category);
-  min-width: 40px;
-  min-height: 34px;
-  border: 0;
-  border-radius: 3px;
-  background: none;
+.wiki-map-clock-label {
+  font: var(--wiki-type-meta);
   color: var(--aov-wiki-text-muted);
-  cursor: pointer;
-}
-.wiki-map-clock-speeds button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--aov-wiki-gold) 22%, transparent);
-  color: var(--aov-wiki-gold-bright);
 }
 .wiki-map-clock-reset {
   display: grid;
+  margin-left: auto;
   width: 36px;
   height: 36px;
   place-items: center;
@@ -62,6 +50,59 @@
   background: none;
   color: var(--aov-wiki-text-soft);
   cursor: pointer;
+}
+
+/* The speeds, each named by its use with what one second covers; the one running is lit gold. */
+.wiki-map-speeds {
+  display: grid;
+  gap: 6px;
+}
+.wiki-map-speeds-label {
+  font: var(--wiki-type-meta);
+  color: var(--aov-wiki-text-muted);
+}
+.wiki-map-speeds-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 4px;
+  background: var(--aov-wiki-bar);
+}
+.wiki-map-speeds-row button {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--aov-wiki-text-soft);
+  text-align: center;
+  cursor: pointer;
+}
+.wiki-map-speeds-row strong {
+  font: var(--wiki-type-category);
+}
+.wiki-map-speeds-row span {
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
+  color: var(--aov-wiki-text-muted);
+}
+.wiki-map-speeds-row button:hover {
+  color: var(--aov-wiki-text);
+}
+.wiki-map-speeds-row button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--aov-wiki-gold) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 55%, transparent);
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-map-speeds-row button[aria-pressed="true"] span {
+  color: var(--aov-wiki-text-soft);
+}
+.wiki-map-speeds-row button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
 }
 
 .wiki-map-rail {

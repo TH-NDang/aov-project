@@ -3,19 +3,17 @@ import { WikiImage } from "../../../components/wiki-image"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
 import { ObjectIcon } from "./map-board"
+import { partId, PLACE_PARTS } from "./map-contents"
+import { PartTitle } from "./map-parts"
 import {
   CATEGORY_NAMES,
   familyOf,
   spawnClock,
   timingText,
-  type Category,
   type MapContent,
   type MapObject,
 } from "@aov/ui/lib/battle-map"
 import "./map-codex.css"
-
-/** The kinds in the order the codex shows them: the big monsters first, the small print last. */
-const CODEX_ORDER: readonly Category[] = ["EPIC", "MINION", "STRUCTURE", "MONSTER", "MECHANIC"]
 
 interface EntryProps {
   images: Record<string, ModeImage>
@@ -25,26 +23,21 @@ interface EntryProps {
 }
 
 /**
- * Every object of the map by kind, each kind in a look of its own: the big monsters as picture cards with their later
- * forms, the minions as the waves of the match, the structures as the chain from the base out, the jungle as picture
- * tiles and the mechanics as small plates. Wide screens show it in the panel beside the board, phones under it.
+ * Every object of the map by kind, each kind a part of the page in a look of its own: the big monsters as picture
+ * cards with their later forms, the minions as the waves of the match, the structures as the chain from the base out,
+ * the jungle as picture tiles and the mechanics as small plates.
  */
-export function MapCodex({
-  content,
-  shown,
-  ...entry
-}: EntryProps & { content: MapContent; shown: ReadonlySet<Category> }) {
+export function MapCodex({ content, ...entry }: EntryProps & { content: MapContent }) {
   const text = useWikiText()
-  const sections = CODEX_ORDER.filter((category) => shown.has(category))
-    .map((category) => ({ category, objects: content.objects.filter((object) => object.category === category) }))
-    .filter((section) => section.objects.length > 0)
+  const sections = PLACE_PARTS.map((category) => ({
+    category,
+    objects: content.objects.filter((object) => object.category === category),
+  })).filter((section) => section.objects.length > 0)
   return (
-    <nav className="wiki-map-codex" aria-label={text("Danh sách", "All places")}>
+    <div className="wiki-map-codex">
       {sections.map(({ category, objects }) => (
-        <section key={category} aria-labelledby={`wiki-map-codex-${category}`}>
-          <h2 id={`wiki-map-codex-${category}`} className="wiki-map-codex-title">
-            {text(...CATEGORY_NAMES[category])}
-          </h2>
+        <section key={category} id={partId(category)} aria-labelledby={`${partId(category)}-title`}>
+          <PartTitle id={`${partId(category)}-title`}>{text(...CATEGORY_NAMES[category])}</PartTitle>
           {category === "EPIC" ? (
             <EpicCards content={content} objects={objects} {...entry} />
           ) : category === "MINION" ? (
@@ -58,7 +51,7 @@ export function MapCodex({
           )}
         </section>
       ))}
-    </nav>
+    </div>
   )
 }
 

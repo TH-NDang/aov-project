@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImageCredit } from "../../components/wiki-image-credit"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
@@ -13,17 +14,20 @@ import "./mode-banner.css"
  * (length, players, whether it is open). On wide screens it is a banner under the breadcrumb, like the list pages' showcase; on phones it runs
  * edge to edge under the clear header, which frosts over it as the page scrolls. Without art the scene is the
  * section's emblem on the Wiki's dark gold. `short` keeps it low over a guide's tools, so they start near the top.
+ * `spotlight` is the mode's featured video, framed on the art at the right: high on a phone, clear of the name.
  */
 export function ModeBanner({
   content,
   art,
   wide,
   short = false,
+  spotlight,
 }: {
   content: ModeContent
   art?: ModeImage | null
   wide: boolean
   short?: boolean
+  spotlight?: ReactNode
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
@@ -65,6 +69,7 @@ export function ModeBanner({
           </p>
         )}
       </div>
+      {spotlight && <div className="wiki-mode-banner-spotlight">{spotlight}</div>}
       {art && art.credits.length > 0 && (
         <div className="wiki-mode-banner-credit">
           <WikiImageCredit

@@ -292,9 +292,13 @@ a.wiki-mode-row:active {
   }
 }
 
-/* The list of modes: the stage, the row of open modes, then the wall by the game's groups. */
+/* The list of modes: the stage, then the wall by the game's groups. */
 .wiki-mode-page.wiki-mode-index {
   gap: 36px;
+}
+/* The wall's heading sits closer under the stage than sections sit under each other. */
+.wiki-mode-index > .wiki-catalog-showcase + .wiki-mode-group {
+  margin-top: -16px;
 }
 /* A group of the wall: its name in grey small capitals over a rule that fades out, then its tiles. */
 .wiki-modes-wall-group {

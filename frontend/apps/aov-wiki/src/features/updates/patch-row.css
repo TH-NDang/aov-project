@@ -1,0 +1,331 @@
+/*
+ * One patch on the timeline of the list. Three columns: the day (large) with the year under it, a node on the line that
+ * runs down the list, and the card. The node is a small diamond: lit for the patch in force, dashed for the test server.
+ * A card is a regular card, a season opener with splash art behind its text, or a slim dashed line for a patch that
+ * changed little. A card says what it changed as words with icons, then its heroes grouped by kind.
+ */
+.wiki-updates-entry {
+  display: grid;
+  grid-template-columns: 52px 18px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 12px;
+}
+.wiki-updates-when {
+  display: grid;
+  justify-items: end;
+  padding-top: 15px;
+  text-align: right;
+}
+.wiki-updates-entry[data-shape="slim"] .wiki-updates-when {
+  padding-top: 9px;
+}
+.wiki-updates-day {
+  font: 700 1.0625rem/1.375rem var(--wiki-font-reading);
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wiki-updates-entry[data-current] .wiki-updates-day {
+  color: var(--aov-text);
+}
+.wiki-updates-year {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* The line runs through the gap to the next patch; the diamond sits level with the day. */
+.wiki-updates-node {
+  position: relative;
+  align-self: stretch;
+}
+.wiki-updates-node::before {
+  position: absolute;
+  top: -10px;
+  bottom: -10px;
+  left: 50%;
+  width: 1px;
+  background: color-mix(in srgb, var(--wiki-edge) 26%, transparent);
+  content: "";
+}
+.wiki-updates-node::after {
+  position: absolute;
+  top: 21px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  background: var(--aov-bg);
+  transform: translateX(-50%) rotate(45deg);
+  content: "";
+}
+.wiki-updates-entry[data-shape="slim"] .wiki-updates-node::after {
+  top: 15px;
+  width: 8px;
+  height: 8px;
+}
+.wiki-updates-entry[data-shape="opener"] .wiki-updates-node::after {
+  width: 14px;
+  height: 14px;
+  border-color: var(--wiki-edge-bright);
+  background: var(--aov-accent);
+}
+.wiki-updates-entry[data-current] .wiki-updates-node::after {
+  border-color: var(--wiki-edge-bright);
+  background: var(--aov-success);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--aov-success) 60%, transparent);
+}
+.wiki-updates-entry[data-test] .wiki-updates-node::after {
+  border: 1px dashed var(--aov-warning);
+  background: var(--aov-bg);
+}
+.wiki-updates-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  overflow: hidden;
+  border-radius: var(--aov-radius-card);
+  padding: 14px 18px;
+  background: var(--aov-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 10%, transparent);
+  color: var(--aov-text);
+  text-decoration: none;
+  transition:
+    background 150ms,
+    box-shadow 150ms;
+}
+.wiki-updates-card:hover {
+  background: var(--aov-wiki-panel-high);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 40%, transparent);
+}
+.wiki-updates-card:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-updates-card-text {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 4px;
+}
+.wiki-updates-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.wiki-updates-title strong {
+  font: var(--wiki-type-entry);
+}
+/* What the patch brought, in its own words, at most two lines. */
+.wiki-updates-brief {
+  font: var(--wiki-type-meta);
+  display: -webkit-box;
+  max-width: 90ch;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--aov-text-soft);
+}
+.wiki-updates-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.wiki-updates-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wiki-updates-word {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 10px 0 8px;
+  background: color-mix(in srgb, var(--aov-wiki-bar) 80%, transparent);
+  color: var(--aov-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wiki-updates-word > svg {
+  color: var(--aov-accent);
+}
+/* The heroes by kind: a cluster per kind on a faint wash of its colour, its mark first. */
+.wiki-updates-clusters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
+}
+.wiki-updates-cluster {
+  --kind-color: var(--aov-info);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--aov-radius-control);
+  padding: 3px 6px 3px 4px;
+  background: color-mix(in srgb, var(--kind-color) 10%, transparent);
+}
+.wiki-updates-cluster:is([data-kind="BUFF"], [data-kind="REMOVED"]) {
+  --kind-color: var(--aov-danger);
+}
+.wiki-updates-cluster[data-kind="NERF"] {
+  --kind-color: var(--aov-success);
+}
+.wiki-updates-cluster[data-kind="REWORK"] {
+  --kind-color: var(--aov-warning);
+}
+.wiki-updates-cluster:is([data-kind="ADDED"], [data-kind="RELEASE"]) {
+  --kind-color: var(--aov-accent);
+}
+.wiki-updates-cluster-mark {
+  display: inline-grid;
+  margin-right: 2px;
+}
+.wiki-updates-cluster-face {
+  font: var(--wiki-type-meta);
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--aov-raised);
+  color: var(--aov-muted);
+  object-fit: cover;
+}
+.wiki-updates-cluster-more {
+  font: var(--wiki-type-meta);
+  margin-left: 2px;
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+/* A season's first patch: its hero's splash art on the right, fading under the text on the left. */
+.wiki-updates-entry[data-shape="opener"] .wiki-updates-card {
+  min-height: 172px;
+  align-content: space-between;
+  padding: 16px 20px;
+  background:
+    radial-gradient(70% 90% at 0% 0%, color-mix(in srgb, var(--aov-accent) 10%, transparent), transparent 70%),
+    var(--aov-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 30%, transparent);
+}
+.wiki-updates-card-art {
+  position: absolute;
+  inset: 0 0 0 30%;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+.wiki-updates-card-splash {
+  object-fit: cover;
+  object-position: 60% 22%;
+  opacity: 0.7;
+}
+.wiki-updates-opener {
+  font: 700 0.75rem/1rem var(--wiki-font-reading);
+  padding: 4px 14px 4px 10px;
+  background: var(--aov-accent);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%);
+  color: var(--aov-on-accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.wiki-updates-entry[data-shape="opener"] .wiki-updates-title strong {
+  font: 700 1.375rem/1.75rem var(--wiki-font-display);
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.65);
+}
+.wiki-updates-entry[data-shape="opener"] .wiki-updates-brief {
+  max-width: 60ch;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.8);
+}
+.wiki-updates-entry[data-shape="opener"] .wiki-updates-clusters {
+  margin-left: 0;
+  justify-content: flex-start;
+}
+.wiki-updates-entry[data-shape="opener"] .wiki-updates-foot {
+  justify-content: flex-start;
+}
+/* A patch that changed little: one dashed line with its name and faces. */
+.wiki-updates-entry[data-shape="slim"] .wiki-updates-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  min-height: 46px;
+  padding: 6px 12px 6px 16px;
+  background: transparent;
+  box-shadow: none;
+  outline: 1px dashed color-mix(in srgb, var(--wiki-edge) 30%, transparent);
+  outline-offset: -1px;
+}
+.wiki-updates-entry[data-shape="slim"] .wiki-updates-card:hover {
+  background: var(--aov-surface);
+}
+.wiki-updates-entry[data-shape="slim"] .wiki-updates-foot {
+  margin-left: auto;
+}
+/* The test server's patch: a dashed card in the warning tone, on faint stripes. */
+.wiki-updates-entry[data-test] .wiki-updates-card {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--aov-warning) 6%, var(--aov-surface)) 0 10px,
+    var(--aov-surface) 10px 20px
+  );
+  box-shadow: none;
+  outline: 1px dashed color-mix(in srgb, var(--aov-warning) 60%, transparent);
+  outline-offset: -1px;
+}
+.wiki-updates-entry[data-test] .wiki-updates-card:hover {
+  outline-color: var(--aov-warning);
+}
+@media (max-width: 899.98px) {
+  .wiki-updates-entry {
+    grid-template-columns: 42px 14px minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .wiki-updates-day {
+    font-size: 0.9375rem;
+  }
+  .wiki-updates-card {
+    padding: 12px 14px;
+  }
+  .wiki-updates-clusters {
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+  .wiki-updates-cluster-face {
+    width: 26px;
+    height: 26px;
+  }
+  .wiki-updates-entry[data-shape="opener"] .wiki-updates-card {
+    min-height: 156px;
+    padding: 14px;
+  }
+  .wiki-updates-card-art {
+    inset: 0;
+    mask-image: linear-gradient(180deg, #000 10%, transparent 90%);
+  }
+  .wiki-updates-card-splash {
+    opacity: 0.35;
+  }
+  .wiki-updates-entry[data-shape="slim"] .wiki-updates-foot {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .wiki-updates-entry {
+      animation: public-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 26%;
+    }
+  }
+}

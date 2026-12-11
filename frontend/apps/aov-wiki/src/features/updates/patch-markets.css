@@ -1,138 +1,109 @@
 /*
- * When each market got the patch and where it published its notes. A ledger under the title: one ruled line per
- * market, the reader's own market tinted and named so, the day and hour in tabular figures so a market that came
- * earlier stands out by its shorter date.
+ * When each market got the patch and where it published its notes: one row of chips in the head of the patch page,
+ * each with the cut corners of the game's frames. The reader's own market is lit; a day reads in tabular figures, so a
+ * market that came earlier stands out by its date. Phones scroll the row sideways.
  */
 .wiki-patch-markets {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  margin: 4px 0 20px;
-}
-.wiki-patch-markets-title {
-  font: var(--wiki-type-category);
-  margin: 0;
-  color: var(--aov-muted);
-}
-.wiki-patch-market-rows {
-  display: grid;
   margin: 0;
   padding: 0;
-  border-block: 1px solid var(--aov-line);
   list-style: none;
 }
 .wiki-patch-market {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(8rem, 11rem) minmax(9rem, 13rem) minmax(0, 1fr);
-  align-items: center;
-  gap: 4px 16px;
-  min-height: 44px;
-  padding: 6px 4px 6px 10px;
-}
-.wiki-patch-market + .wiki-patch-market {
-  border-top: 1px dashed var(--aov-line);
-}
-.wiki-patch-market[data-own] {
-  background: color-mix(in srgb, var(--aov-accent) 8%, transparent);
-}
-.wiki-patch-market-own {
   font: var(--wiki-type-meta);
-  border-radius: var(--aov-radius-pill);
-  padding: 0 8px;
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent-strong);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.wiki-patch-market-name {
-  font: var(--wiki-type-entry);
   display: inline-flex;
+  min-height: 34px;
   align-items: center;
   gap: 8px;
+  padding: 4px 6px 4px 10px;
+  background: color-mix(in srgb, var(--aov-wiki-bar) 72%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 26%, transparent);
+  clip-path: var(--aov-facts-chip-clip);
+  color: var(--aov-text-soft);
+  white-space: nowrap;
+}
+.wiki-patch-market[data-own] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 60%, transparent);
   color: var(--aov-text);
 }
-.wiki-patch-market-name img {
+.wiki-patch-market[data-page] {
+  padding-left: 4px;
+}
+.wiki-patch-market > img {
   width: 20px;
   height: 14px;
+  flex: none;
   border-radius: 2px;
   object-fit: cover;
   box-shadow: 0 0 0 1px var(--aov-line);
 }
-.wiki-patch-market-name svg {
+.wiki-patch-market > svg {
+  flex: none;
   color: var(--aov-muted);
 }
-.wiki-patch-market-when {
-  font: var(--wiki-type-meta);
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
+.wiki-patch-market-name {
   color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-patch-market-when {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
   font-variant-numeric: tabular-nums;
+}
+.wiki-patch-market-when[data-unknown] {
+  color: var(--aov-muted);
 }
 .wiki-patch-market-when b {
   color: var(--aov-accent-strong);
+  font-weight: 600;
 }
 .wiki-patch-market-when small {
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-pill);
-  padding: 0 8px;
+  font: inherit;
   color: var(--aov-muted);
 }
-.wiki-patch-market-unknown {
-  color: var(--aov-muted);
-}
-.wiki-patch-market-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-patch-market-links a {
-  font: var(--wiki-type-meta);
+.wiki-patch-market a {
   display: inline-flex;
-  min-height: 30px;
+  min-width: 26px;
+  min-height: 26px;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-pill);
-  padding: 2px 10px 2px 12px;
-  background: var(--aov-surface);
+  border-radius: var(--aov-radius-control);
+  padding: 0 4px;
   color: var(--aov-text);
   text-decoration: none;
-  transition: border-color 140ms ease-out;
 }
-.wiki-patch-market-links a:hover {
-  border-color: var(--wiki-edge);
+.wiki-patch-market a:hover {
+  background: color-mix(in srgb, var(--aov-text) 8%, transparent);
   color: var(--aov-accent-strong);
 }
-.wiki-patch-market-links a:focus-visible {
+.wiki-patch-market a:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
-.wiki-patch-market-links a > svg {
+.wiki-patch-market a > svg {
   flex: none;
   color: var(--aov-accent);
 }
 @media (max-width: 899.98px) {
-  /* A phone reads each market as a short card: name and day on one line, its pages under them at full width. */
   .wiki-patch-markets {
-    margin: 8px 0 4px;
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--wiki-gutter) * -1);
+    padding-inline: var(--wiki-gutter);
+    overflow-x: auto;
+    /* Holds its screen-reader words (absolutely placed), or they widen the page past the row's clip. */
+    position: relative;
+    scrollbar-width: none;
   }
   .wiki-patch-market {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: 10px 2px 10px 14px;
+    flex: none;
+    min-height: 38px;
   }
-  .wiki-patch-market-when {
-    justify-content: flex-end;
-    text-align: right;
-  }
-  .wiki-patch-market-links {
-    grid-column: 1 / -1;
-  }
-  .wiki-patch-market-links a {
-    min-height: 36px;
+  .wiki-patch-market a {
+    min-width: 32px;
+    min-height: 32px;
   }
 }

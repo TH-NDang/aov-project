@@ -4,7 +4,6 @@ import {
   CATEGORY_NAMES,
   type Category,
   type Glyph,
-  type LaneGlyph,
   type MapArea,
   type MapContent,
   type MapLane,
@@ -43,14 +42,6 @@ export const GLYPH_LABEL: Record<Glyph, string> = {
   PORTAL: "Cổng",
 }
 export const GLYPHS = Object.keys(GLYPH_LABEL) as Glyph[]
-
-export const LANE_GLYPH_LABEL: Record<LaneGlyph, string> = {
-  LANE: "Đường",
-  JUNGLE: "Đi rừng",
-  MID: "Đường giữa",
-  SUPPORT: "Trợ thủ",
-}
-export const LANE_GLYPHS = Object.keys(LANE_GLYPH_LABEL) as LaneGlyph[]
 
 export const TERRAIN_LABEL: Record<TerrainKind, string> = {
   WALL: "Tường",
@@ -172,7 +163,7 @@ export const emptyArea = (): MapArea => ({ code: "", name: "", side: null, summa
 export const emptyLane = (): MapLane => ({
   code: "",
   name: "",
-  glyph: "LANE",
+  glyph: "TOP",
   body: null,
   heroCodes: [],
   positions: [],

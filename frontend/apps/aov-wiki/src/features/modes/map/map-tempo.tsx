@@ -15,6 +15,16 @@ export interface ClockControls {
 }
 
 /**
+ * What each speed of the clock is for, named by its use with what one second of the reader's time covers, since a bare
+ * "x10" says nothing to someone who has not met the clock before.
+ */
+const SPEED_NAMES: Record<ClockSpeed, { name: readonly [string, string]; hint: readonly [string, string] }> = {
+  1: { name: ["Giờ thật", "Real time"], hint: ["Chạy cùng trận", "With your match"] },
+  10: { name: ["Nhanh ×10", "Fast ×10"], hint: ["1 giây = 10 giây", "1 s = 10 s"] },
+  60: { name: ["Tua ×60", "Skim ×60"], hint: ["1 giây = 1 phút", "1 s = 1 min"] },
+}
+
+/**
  * The match timeline: a clock to run, the phases as a gold rail with a gem for each mark, and the switch that lets
  * the marks show themselves when the clock reaches them.
  */
@@ -39,7 +49,7 @@ export function TempoRail({
   const at = (seconds: number) => `${railAt(seconds, end) * 100}%`
 
   return (
-    <section className="wiki-map-tempo" aria-label={text("Nhịp điệu trận", "Match tempo")}>
+    <div className="wiki-map-tempo">
       <div className="wiki-map-clock">
         <button
           type="button"
@@ -51,26 +61,19 @@ export function TempoRail({
             {matchClock.running ? <path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" /> : <path d="m8 5 11 7-11 7Z" />}
           </svg>
         </button>
-        <output className="wiki-map-clock-time" aria-live="off">
-          {clock(matchClock.seconds)}
-        </output>
-        <div className="wiki-map-clock-speeds" role="group" aria-label={text("Tốc độ", "Speed")}>
-          {CLOCK_SPEEDS.map((speed) => (
-            <button
-              type="button"
-              key={speed}
-              aria-pressed={matchClock.speed === speed}
-              title={speed === 1 ? text("Theo giờ thật", "Real time") : undefined}
-              onClick={() => matchClock.setSpeed(speed)}
-            >
-              x{speed}
-            </button>
-          ))}
+        <div className="wiki-map-clock-reading">
+          <span id="wiki-map-clock-label" className="wiki-map-clock-label">
+            {text("Đồng hồ trận", "Match clock")}
+          </span>
+          <output className="wiki-map-clock-time" aria-labelledby="wiki-map-clock-label" aria-live="off">
+            {clock(matchClock.seconds)}
+          </output>
         </div>
         <button
           type="button"
           className="wiki-map-clock-reset"
           aria-label={text("Về 0:00", "Back to 0:00")}
+          title={text("Về 0:00", "Back to 0:00")}
           onClick={matchClock.reset}
         >
           <svg
@@ -86,6 +89,25 @@ export function TempoRail({
             <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />
           </svg>
         </button>
+      </div>
+
+      <div className="wiki-map-speeds" role="group" aria-labelledby="wiki-map-speeds-label">
+        <span id="wiki-map-speeds-label" className="wiki-map-speeds-label">
+          {text("Tốc độ chạy", "Clock speed")}
+        </span>
+        <div className="wiki-map-speeds-row">
+          {CLOCK_SPEEDS.map((speed) => (
+            <button
+              type="button"
+              key={speed}
+              aria-pressed={matchClock.speed === speed}
+              onClick={() => matchClock.setSpeed(speed)}
+            >
+              <strong>{text(...SPEED_NAMES[speed].name)}</strong>
+              <span>{text(...SPEED_NAMES[speed].hint)}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="wiki-map-rail">
@@ -137,7 +159,7 @@ export function TempoRail({
         <input type="checkbox" checked={autoShow} onChange={(event) => onAutoShow(event.target.checked)} />
         <span>{text("Tự hiện khi tới giờ", "Show each mark when its time comes")}</span>
       </label>
-    </section>
+    </div>
   )
 }
 

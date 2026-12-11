@@ -61,6 +61,8 @@ public class SubjectVideos {
     private static final int KEY_LIMIT = 160;
     private static final int LOCALE_LIMIT = 35;
     private static final Set<VideoSubjectKind> HERO_FAMILY = Set.of(VideoSubjectKind.HERO, VideoSubjectKind.SKIN);
+    private static final Set<VideoPurpose> GAME_MODE_PURPOSES = Set.of(VideoPurpose.INTRO, VideoPurpose.GUIDE_BASIC,
+            VideoPurpose.GUIDE_ADVANCED, VideoPurpose.OTHER);
     private static final Sort LIST_ORDER = Sort.by(Sort.Order.desc("updatedAt"), Sort.Order.asc("id"));
     private static final UUID IMPORT_AUDIT_ID = new UUID(0, 0);
 
@@ -429,6 +431,7 @@ public class SubjectVideos {
             case ARCANA -> Capabilities.ARCANA_WRITE;
             case SPELL -> Capabilities.SPELL_WRITE;
             case PATCH -> Capabilities.PATCH_WRITE;
+            case GAME_MODE -> Capabilities.GAMEMODE_WRITE;
         };
         if (!actor.has(write)) {
             throw new AccessDeniedException("Editing these videos requires " + write + ".");
@@ -477,6 +480,9 @@ public class SubjectVideos {
         }
         if (kind == VideoSubjectKind.PATCH && !purpose.patchOnly() && purpose != VideoPurpose.OTHER) {
             return "A patch video is a preview, an overview, a review or another video.";
+        }
+        if (kind == VideoSubjectKind.GAME_MODE && !GAME_MODE_PURPOSES.contains(purpose)) {
+            return "A game mode video is an introduction, a guide or another video.";
         }
         return null;
     }
