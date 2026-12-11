@@ -23,7 +23,7 @@
   tối nhỏ viền xám bên cạnh mục, tên mục đậm và một dòng ngắn: bản đang áp dụng kèm số mục theo loại có dấu màu
   ("Bản 17/11: 1 làm lại · 5 tăng · 1 giảm · 2 sửa lỗi"), hoặc "Đổi ở bản 17/11" khi dòng không ghi loại; với Ghi chú
   cập nhật là số bản của mùa. Sidebar rộng 200px, thẳng hàng với logo, dính dưới thanh đầu trang
-  và tự cuộn nếu cửa sổ thấp; dưới 1180px chỉ còn các ổ 36px, các nhóm ngăn nhau bằng một vạch xám ngắn, nhãn thu thành
+  và tự cuộn nếu cửa sổ thấp, không hiện thanh cuộn: mép trên hoặc dưới còn nội dung thì mờ dần (xem "Thanh cuộn" dưới); dưới 1180px chỉ còn các ổ 36px, các nhóm ngăn nhau bằng một vạch xám ngắn, nhãn thu thành
   chấm cùng màu ở góc, tên và chi tiết nằm trong chú thích. Trang chủ không có sidebar vì đã có các ô mục. Chi tiết tướng (`HeroDetailLayout`) cũng có sidebar trên
   wide: ảnh tướng nằm trong cột trang bên phải sidebar, vẫn bắt đầu dưới thanh đầu trang trong suốt. Phía trên tên tướng
   là breadcrumb Trang chủ › Tướng › tên tướng (`WikiBreadcrumb` trong `src/components/wiki-breadcrumb.tsx`) thay cho
@@ -35,6 +35,15 @@
 - Sau đầu trang là điều khiển: tìm trước, lọc sau. Trên compact bộ lọc gom vào `PublicFilterSheet` hoặc một hàng cuộn
   ngang. Rồi đến nội dung, dùng hết cột trang; đoạn văn dài hẹp hơn, tối đa 72ch.
 - Các route ngoài trang chủ được tải riêng khi truy cập (`lazy` trong `App.tsx`), không đưa vào lần tải trang chủ.
+- Thanh cuộn (chủ dự án, 11/12/2026): thanh cuộn của trang bắt đầu dưới thanh đầu trang, không chạy dọc cả cửa sổ sau
+  header. Cửa sổ vẫn cuộn như cũ (bánh xe, phím, chạm, giữ chỗ khi quay lại); thanh của trình duyệt được ẩn và
+  `WikiPageScrollbar` (`src/components/wiki-page-scrollbar.tsx`) vẽ một thanh xám mảnh ở mép phải, từ đáy header tới đáy
+  màn hình: rê chuột thì to và sáng hơn, kéo được, bấm vào rãnh thì cuộn một màn hình. Trên màn hình cảm ứng thanh mảnh
+  hơn, chỉ hiện khi trang đang cuộn rồi mờ đi, không nhận chạm. iPhone/iPad (Safari không cho ẩn thanh của cửa sổ) và
+  chế độ màu hệ thống giữ thanh của trình duyệt. Khi hộp thoại giữ trang thì thanh ẩn đi như thanh của trình duyệt.
+  Hộp cuộn riêng bên cạnh trang (sidebar, mục lục, cột "Trên trang này" của tướng, chi tiết kho, danh sách phát video,
+  chi tiết tộc hệ) không có thanh cuộn: lớp `wiki-scroll-fade` và `scrollFade` (`src/components/scroll-fade.ts`) làm mép
+  còn nội dung phía trên hoặc dưới mờ dần 40px.
 - Nền trang là màu nền Wiki với một quầng sáng rất nhạt ở đầu màn hình, đứng yên khi cuộn (`--aov-wiki-backdrop`, vẽ bằng
   `body::before` trong `wiki.css`).
 - Cả trang dùng phông Be Vietnam Pro; cỡ chữ theo các vai trò trong `src/styles/typography.css` (xem

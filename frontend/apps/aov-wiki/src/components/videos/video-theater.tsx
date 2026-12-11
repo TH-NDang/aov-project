@@ -4,6 +4,7 @@ import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@aov/ui/components/public-overlay"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { WikiIcon } from "../wiki-icon"
+import { scrollFade } from "../scroll-fade"
 import { VideoPlayer, VideoThumbnail } from "./video-player"
 import {
   formatDuration,
@@ -308,7 +309,7 @@ function TheaterPlaylist({
           {text("Tự phát tiếp", "Autoplay")}
         </label>
       </div>
-      <div className="wiki-video-theater-groups">
+      <div ref={scrollFade} className="wiki-video-theater-groups wiki-scroll-fade">
         {groups.map((group) => (
           <section key={group.kind} className="wiki-video-theater-group">
             {group.kind && <h3>{group.kind}</h3>}

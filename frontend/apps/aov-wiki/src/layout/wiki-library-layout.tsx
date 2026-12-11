@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode } from "react"
 import { Outlet, useLocation, useMatch } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { LibraryNavigation } from "../components/library-navigation"
+import { scrollFade } from "../components/scroll-fade"
 import { WikiHeader } from "../components/wiki-header"
 import { warehouseKind } from "../lib/warehouse-types"
 import { SECTION_NAMES } from "../lib/wiki-sections"
@@ -79,7 +80,7 @@ export function WikiLibraryLayout() {
         </main>
       ) : (
         <div className="wiki-library-body">
-          <aside className="wiki-library-sidebar">
+          <aside ref={scrollFade} className="wiki-library-sidebar wiki-scroll-fade">
             <LibraryNavigation layout="sidebar" active={active} />
           </aside>
           <main id="main" className="wiki-library-main" tabIndex={-1}>
@@ -120,7 +121,7 @@ export function HeroDetailLayout({
         main
       ) : (
         <div className="wiki-library-body" data-page="hero">
-          <aside className="wiki-library-sidebar">
+          <aside ref={scrollFade} className="wiki-library-sidebar wiki-scroll-fade">
             <LibraryNavigation layout="sidebar" active="heroes" />
           </aside>
           {main}

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { scrollFade } from "../../../components/scroll-fade"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import { activeSection } from "../../../lib/hero-section-position"
 import "./hero-section-nav.css"
@@ -96,6 +97,15 @@ export function HeroSectionNav({ lead }: { lead?: ReactNode }) {
   const layout = usePageLayout()
   const title = wikiText(locale, "Trên trang này", "On this page")
   const rail = useRef<HTMLElement>(null)
+  // The column scrolls on its own on short screens, with faded edges instead of a scrollbar.
+  const railRef = useCallback((node: HTMLElement | null) => {
+    rail.current = node
+    const stop = scrollFade(node)
+    return () => {
+      stop?.()
+      rail.current = null
+    }
+  }, [])
   const pendingJump = useRef<string | null>(null)
   const [present, setPresent] = useState<string[]>([])
   const [active, setActive] = useState<string>()
@@ -150,7 +160,7 @@ export function HeroSectionNav({ lead }: { lead?: ReactNode }) {
 
   return (
     <>
-      <nav ref={rail} className="wiki-hero-nav" aria-label={title} hidden={!worthShowing}>
+      <nav ref={railRef} className="wiki-hero-nav wiki-scroll-fade" aria-label={title} hidden={!worthShowing}>
         {/* The hero whose page this is, and the way to another, stay in view with the column. */}
         {lead && <div className="wiki-hero-nav-lead">{lead}</div>}
         <h2>{title}</h2>

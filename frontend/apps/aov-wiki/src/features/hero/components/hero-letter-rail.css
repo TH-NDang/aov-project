@@ -3,7 +3,8 @@
   position: fixed;
   z-index: 30;
   top: calc(50% + 56px);
-  right: 2px;
+  /* Beside the page's scrollbar, not under it (wiki-page-scrollbar.css). */
+  right: calc(2px + var(--wiki-scrollbar-room, 0px));
   display: flex;
   flex-direction: column;
   align-items: center;
