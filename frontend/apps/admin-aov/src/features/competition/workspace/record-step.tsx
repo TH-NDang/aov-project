@@ -8,7 +8,7 @@ import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { cn } from "@aov/ui/lib/utils"
 import { TeamLogo } from "@/features/esports/components/primitives"
 import { STATE_LABELS } from "@/features/esports/components/game/progress-badge"
-import { RecordingEraNote } from "@/features/esports/components/recording-guide"
+import { RecordingGuideButton } from "@/features/esports/components/recording-guide"
 import { roundName } from "@/features/esports/components/series/studio-head"
 import { formatDay } from "@/features/esports/model/labels"
 import {
@@ -34,7 +34,7 @@ import { recordingYear } from "@/features/esports/model/recording-eras"
 import type { RecordingState } from "@/features/esports/model/recording-progress"
 import { recordingPath } from "@/features/esports/pages/esports-shell"
 import { FilterChips, TeamFilter } from "../schedule/schedule-toolbar"
-import { Notice, Panel, Progress, type Workspace } from "./parts"
+import { Notice, type Workspace } from "./parts"
 import "./record-board.css"
 
 const FILTER_LABELS: Record<Exclude<BoardFilter, BoardPart>, string> = {
@@ -80,7 +80,7 @@ export function RecordStep({ ws }: { ws: Workspace }) {
       <Notice>
         Chưa có ván nào để ghi. Một trận hiện ở đây khi tới giờ đấu hoặc có tỷ số.{" "}
         <button type="button" className="underline" onClick={() => ws.go("schedule")}>
-          Mở bước Lịch & kết quả
+          Mở lịch đấu
         </button>
       </Notice>
     )
@@ -98,33 +98,13 @@ export function RecordStep({ ws }: { ws: Workspace }) {
 
   return (
     <div className="space-y-4">
-      <Panel label="Tiến độ ghi ván">
-        <div className="grid items-center gap-4 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-          <div className="space-y-1.5">
-            <div className="type-body flex justify-between gap-3">
-              <span>Ván đủ mục cần ghi</span>
-              <span className="font-semibold tabular-nums">
-                {totals.complete}/{totals.games + totals.absent}
-              </span>
-            </div>
-            <Progress
-              value={totals.complete}
-              total={totals.games + totals.absent}
-              tone={totals.filters.MISSING ? "gold" : "ok"}
-            />
-            <p className="type-meta">
-              {totals.filters.MISSING ? `Còn ${totals.filters.MISSING} ván thiếu mục cần ghi` : "Không ván nào thiếu"}
-              {totals.absent > 0 && `, trong đó ${totals.absent} ván chưa ghi gì`}
-            </p>
-          </div>
-          <RecordingEraNote year={year} />
-          {next ? <GoOn ws={ws} place={next} part={part} open={open} board={own} /> : <span />}
-        </div>
-      </Panel>
-
       <div className="flex flex-wrap items-center gap-2">
-        <div className="w-full md:w-48">
-          <TeamFilter ws={ws} teamIds={teamIds} teamId={teamId} onTeam={(id) => ws.keep({ team: id || undefined })} />
+        {compact && next && <GoOn ws={ws} place={next} part={part} open={open} board={own} />}
+        <div className="flex w-full items-center gap-1 md:w-48">
+          <div className="min-w-0 flex-1">
+            <TeamFilter ws={ws} teamIds={teamIds} teamId={teamId} onTeam={(id) => ws.keep({ team: id || undefined })} />
+          </div>
+          {compact && <RecordingGuideButton year={year} />}
         </div>
         <FilterChips
           label="Lọc ván"
@@ -133,9 +113,12 @@ export function RecordStep({ ws }: { ws: Workspace }) {
           options={filterOptions(totals, filter, compact ? parts : [])}
           onPick={setFilter}
         />
-        {!compact && <Legend />}
+        {!compact && next && (
+          <div className="ml-auto">
+            <GoOn ws={ws} place={next} part={part} open={open} board={own} />
+          </div>
+        )}
       </div>
-
       {filter === "READY" && shown.length > 0 && (
         <ToPublish ws={ws}>Các ván này đã đủ mục cần ghi và chưa lên trang công khai.</ToPublish>
       )}
@@ -158,6 +141,7 @@ export function RecordStep({ ws }: { ws: Workspace }) {
           filter={filter}
           onFilter={setFilter}
           open={open}
+          year={year}
         />
       )}
       <InfiniteScroll query={loader} label="Đang tải thêm trận" />
@@ -182,7 +166,7 @@ function filterOptions(totals: BoardTotals, filter: BoardFilter, parts: readonly
 /** What the three looks of a cell say. */
 function Legend() {
   return (
-    <ul className="type-meta ml-auto flex flex-wrap items-center gap-x-3 gap-y-1" aria-label="Chú thích bảng">
+    <ul className="type-meta flex flex-wrap items-center gap-x-3 gap-y-1" aria-label="Chú thích bảng">
       {(
         [
           ["done", "Đã có"],
@@ -206,7 +190,7 @@ function ToPublish({ ws, children }: { ws: Workspace; children: string }) {
     <Notice>
       {children}{" "}
       <button type="button" className="underline" onClick={() => ws.go("publish")}>
-        Xuất bản ở bước Công bố
+        Mở Kiểm tra và công bố
       </button>
     </Notice>
   )
@@ -231,7 +215,7 @@ function GoOn({
   const { teamAId, teamBId } = match.record.content
   const what = part ? boardPartWord(part) : (game?.need?.gap ?? game?.need?.label)?.toLocaleLowerCase("vi")
   return (
-    <Button asChild className="h-auto min-h-11 justify-start gap-3 py-2 whitespace-normal">
+    <Button asChild className="h-auto min-h-11 justify-start gap-3 py-2 whitespace-normal max-md:w-full">
       <Link {...open(match, game, place.step)}>
         <CirclePlay className="size-5" aria-hidden />
         <span className="text-left">
@@ -306,6 +290,7 @@ function BoardTable({
   filter,
   onFilter,
   open,
+  year,
 }: {
   ws: Workspace
   rows: readonly BoardMatch[]
@@ -314,6 +299,8 @@ function BoardTable({
   filter: BoardFilter
   onFilter: (filter: BoardFilter) => void
   open: OpenGame
+  /** The year of the tournament, whose rules the guide opens at. */
+  year: number | null
 }) {
   return (
     <table className="rec-board">
@@ -327,7 +314,13 @@ function BoardTable({
       </colgroup>
       <thead>
         <tr>
-          <th scope="col">Trận</th>
+          <th scope="col">
+            <span className="flex flex-col items-start gap-1">
+              <RecordingGuideButton year={year} />
+              <Legend />
+              Trận
+            </span>
+          </th>
           <th scope="col">Ván</th>
           {parts.map((part) => {
             const { done, total } = totals.parts[part]

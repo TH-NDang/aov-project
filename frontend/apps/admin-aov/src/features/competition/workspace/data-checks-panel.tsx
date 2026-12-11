@@ -1,28 +1,26 @@
-import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { Link } from "react-router"
 import {
   personRoleLabels,
   type DocumentView,
   type RosterMembershipContent,
-  type TeamContent,
   type TournamentContent,
 } from "@aov/community-contracts"
-import { ShieldCheck } from "lucide-react"
+import { Check, ChevronRight } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
-import { playerName } from "@aov/ui/lib/player-name"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { confirmAction } from "@/components/confirm-dialog"
-import { useGamePatches } from "@/features/esports/data/use-esports-data"
 import { STATUS_LABELS } from "@/features/esports/model/labels"
 import { seriesLabel } from "@/features/esports/model/series-label"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { LANE_LABELS } from "@/lib/lanes"
-import { dataIssues, staffMovedTo, type DataIssue } from "./data-checks"
+import { staffMovedTo, type DataIssue } from "./data-checks"
 import { plannedFromSeries } from "./outside-series"
-import { Panel, type Workspace, type WorkspaceFocus } from "./parts"
-import type { WorkspaceStep } from "./model"
-import { useRosterPlayers } from "./use-roster-players"
+import { Chip, type Workspace, type WorkspaceFocus } from "./parts"
+import { STEP_LABELS, type WorkspaceCheck, type WorkspaceStep } from "./model"
+import { SheetSection } from "./side-sheet"
+import type { DataIssues } from "./use-data-issues"
 
 type Fix = { label: string; run: () => void }
 type Jump = { label: string; step: WorkspaceStep; focus?: WorkspaceFocus } | { label: string; to: string }
@@ -32,45 +30,28 @@ type IssueView = { title: string; detail: string; fixes?: Fix[]; jumps?: Jump[] 
 const SHOWN = 6
 
 /**
- * Data faults Admin can see in this tournament, each with its fix or a way straight to it (spec 04, the data check
- * panel). Fixes of records are written straight away after a confirmation; those of the plan go into the draft.
+ * What still has to be done in this tournament, in one list: the data faults Admin sees, each with its fix or a way
+ * straight to it (spec 04, the data check panel), then what is not recorded yet. Fixes of records are written straight
+ * away after a confirmation; those of the plan go into the draft.
  */
-export function DataChecksPanel({ ws, record }: { ws: Workspace; record?: DocumentView<TournamentContent> }) {
+export function DataChecksPanel({
+  ws,
+  record,
+  found,
+  missing,
+}: {
+  ws: Workspace
+  record?: DocumentView<TournamentContent>
+  found: DataIssues
+  /** What the workspace's checks find missing, what publishing waits for first. */
+  missing: WorkspaceCheck[]
+}) {
   const client = useQueryClient()
   const [all, setAll] = useState(false)
   const staff = record?.content.staff ?? []
-  const players = useRosterPlayers(ws.entry.id, ws.access.actorKey, ws.rosters.length > 0)
-  const patchScopes = useGamePatches(ws.entry.id)
-  const unknownTeams = [...new Set(staff.map((line) => line.teamId))].filter((id) => !ws.teams[id])
-  const extraTeams = useQueries({
-    queries: unknownTeams.map((id) => ({
-      queryKey: tournamentKeys.one("teams", ws.access.actorKey, id),
-      queryFn: ({ signal }: { signal: AbortSignal }) => tournamentApi.read("teams", id, signal),
-      staleTime: 60_000,
-    })),
-  })
-  const teams: Record<string, TeamContent | undefined> = { ...ws.teams }
-  extraTeams.forEach((query, index) => (teams[unknownTeams[index]!] = query.data?.content))
-  const teamName = (id: string) => teams[id]?.name ?? "đội không rõ"
+  const { issues, checking, teamName, nickname } = found
   const personName = (id: string) => ws.entry.content.people?.[id]?.name ?? "Người chưa rõ tên"
-  const nickname = (id: string) => playerName(players.data?.get(id)?.nickname) ?? "Tuyển thủ chưa rõ tên"
   const rowPlayer = (row: DocumentView<RosterMembershipContent>) => nickname(row.content.playerId)
-
-  const found = dataIssues({
-    plan: ws.plan,
-    staff,
-    rosters: ws.rosters,
-    series: ws.series,
-    games: ws.games,
-    teams,
-    players: players.data,
-    patchScopes: patchScopes.data,
-    resolved: ws.resolved,
-    tournament: record?.content,
-  })
-  // An empty roster or schedule that is still on its way is no fault.
-  const issues = ws.loaded ? found : []
-  const checking = !ws.loaded || (players.isPending && ws.rosters.length > 0)
   const fix = useMutation({
     mutationFn: async (action: () => Promise<unknown>) => action(),
     meta: { silent: true, successMessage: "Đã sửa." },
@@ -318,26 +299,29 @@ export function DataChecksPanel({ ws, record }: { ws: Workspace; record?: Docume
     }
   }
   const shown = all ? issues : issues.slice(0, SHOWN)
+  const count = issues.length + missing.length
 
   return (
-    <Panel title="Kiểm tra dữ liệu" icon={ShieldCheck} meta={issues.length ? `${issues.length} lỗi` : undefined}>
+    <SheetSection title="Cần làm" meta={count || undefined}>
       {fix.error && (
-        <p className="type-body border-b px-4 py-3 text-destructive" role="alert">
+        <p className="type-body px-5 pb-3 text-destructive" role="alert">
           {tournamentError(fix.error)}
         </p>
       )}
-      {!issues.length ? (
-        <p className="type-body px-4 py-3 text-muted-foreground">
-          {checking ? "Đang kiểm tra…" : "Không thấy lỗi dữ liệu nào."}
+      {!count && (
+        <p className="type-body flex items-center gap-2 px-5 pb-3 text-muted-foreground">
+          {!checking && <Check className="size-4 text-(--aov-success)" aria-hidden />}
+          {checking ? "Đang kiểm tra…" : "Không còn việc nào đang chờ."}
         </p>
-      ) : (
+      )}
+      {issues.length > 0 && (
         <ul>
           {shown.map((issue) => {
             const { title, detail, fixes = [], jumps = [] } = view(issue)
             return (
-              <li key={issue.key} className="space-y-2 border-b px-4 py-3 last:border-b-0">
-                <span className="block min-w-0">
-                  <strong className="type-body block">{title}</strong>
+              <li key={issue.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-2">
+                <span className="min-w-60 flex-1">
+                  <span className="type-body block">{title}</span>
                   <span className="type-meta block">{detail}</span>
                 </span>
                 {((ws.canEdit && fixes.length > 0) || jumps.length > 0) && (
@@ -380,14 +364,32 @@ export function DataChecksPanel({ ws, record }: { ws: Workspace; record?: Docume
         </ul>
       )}
       {issues.length > SHOWN && (
-        <button
-          type="button"
-          className="type-body w-full border-t px-4 py-2.5 text-left hover:bg-muted/60"
-          onClick={() => setAll(!all)}
-        >
+        <button type="button" className="type-body w-full px-5 py-2 text-left underline" onClick={() => setAll(!all)}>
           {all ? "Thu gọn" : `Xem ${issues.length - SHOWN} lỗi khác`}
         </button>
       )}
-    </Panel>
+      {missing.length > 0 && (
+        <ul className="pb-2">
+          {missing.map((check) => (
+            <li key={check.id}>
+              <button
+                type="button"
+                onClick={() => ws.go(check.step, check.focus)}
+                className="flex w-full items-center gap-3 px-5 py-2 text-left hover:bg-muted/60"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="type-body block">{check.label}</span>
+                  <span className="type-meta block">
+                    {check.detail}, ở {STEP_LABELS[check.step]}
+                  </span>
+                </span>
+                {check.required && <Chip tone="warn">Cần để công bố</Chip>}
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </SheetSection>
   )
 }

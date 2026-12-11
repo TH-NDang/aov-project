@@ -9,11 +9,9 @@ import { dayKeyInZone, formatInZone } from "@aov/ui/lib/time-zone"
 import { cn } from "@aov/ui/lib/utils"
 import { TeamLogo } from "@/features/esports/components/primitives"
 import type { BoxPart, RoundBox } from "../model/round-boxes"
-import type { MatchPanelMode } from "../workspace/match-panel"
 import { hasScore, slotText } from "../workspace/model"
 import { Chip, type Workspace } from "../workspace/parts"
 import { resultHalf, resultLogo, resultName, resultScore, sideResult } from "../workspace/result-marks"
-import { MatchSheet } from "./match-groups"
 import { EditButtons, type StageEditing } from "./schedule-editor"
 import "./round-box-grid.css"
 
@@ -71,26 +69,25 @@ function openingBox(boxes: RoundBox[], asked?: string) {
  * under its name with how far its scores are, and in each its last round first. On a wide screen the boxes fill the
  * width in columns, each leg folded on its own to two rows with the rest under a fade until asked for; on a phone they
  * stand in one row a finger swipes, one in view with the edge of the next. Either opens on the round of the match asked
- * for, else the first one still waiting for a score. A line opens its match in a sheet, which holds every action the detailed
- * list has.
+ * for, else the first one still waiting for a score. A line opens its match's sheet.
  */
 export function RoundBoxGrid({
   ws,
   parts,
   focus,
-  focusMode,
   edit,
   editingRound,
+  onOpen,
 }: {
   ws: Workspace
   parts: BoxPart[]
   /** The open match, kept in the address. */
   focus?: string
-  focusMode?: MatchPanelMode
   /** The tables to enter a round's results or arrange its matches, for an editor. */
   edit?: StageEditing
   /** The round a table is open over, marked. */
   editingRound?: string
+  onOpen: (key: string) => void
 }) {
   const compact = usePageLayout() === "compact"
   const frame = useRef<HTMLDivElement>(null)
@@ -99,13 +96,11 @@ export function RoundBoxGrid({
   const [arrivedAt] = useState(() => (navigation === "POP" ? undefined : focus))
   const [now] = useState(() => Date.now())
   const boxes = parts.flatMap((part) => part.boxes)
-  const opened = focus ? boxes.flatMap((box) => box.matches).find((match) => match.key === focus) : undefined
   // Where the rounds open is picked again only when other rounds show: a score entered or a match opened leaves the
   // rounds where the reader has them.
   const layout = boxes.map((box) => box.key).join(",")
   const [opening, setOpening] = useState(() => ({ layout, key: openingBox(boxes, arrivedAt) }))
   if (opening.layout !== layout) setOpening({ layout, key: openingBox(boxes) })
-  const close = (key: string | null) => ws.keep({ key: key ?? undefined, match: undefined, open: undefined })
   useEffect(() => {
     const row = frame.current
     if (!row || !compact) return
@@ -131,7 +126,7 @@ export function RoundBoxGrid({
                 focus={focus}
                 arrivedAt={compact ? undefined : arrivedAt}
                 now={now}
-                onOpen={close}
+                onOpen={onOpen}
                 edit={edit}
                 editing={box.key === editingRound}
               />
@@ -139,8 +134,6 @@ export function RoundBoxGrid({
           </FoldedPart>
         ))}
       </div>
-      {compact && <p className="type-meta text-center">Vuốt ngang qua các vòng, chạm một trận để sửa.</p>}
-      {opened && <MatchSheet ws={ws} match={opened} mode={focusMode} onClose={() => close(null)} />}
     </div>
   )
 }

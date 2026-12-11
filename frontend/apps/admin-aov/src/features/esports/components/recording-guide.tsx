@@ -138,12 +138,33 @@ function RecordingGuide({ current }: { current: RecordingEra | null }) {
   )
 }
 
+/** Opens the whole guide: what each period records, the rules of every period and how far the video reader gets. */
+export function RecordingGuideButton({ year }: { year: number | null }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button type="button" variant="ghost" size="xs" className="-ml-2" onClick={() => setOpen(true)}>
+        <BookOpen aria-hidden />
+        Quy ước theo năm
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="block max-h-[85svh] overflow-y-auto sm:max-w-4xl">
+          <DialogTitle className="mb-1">Ghi ván theo năm của giải</DialogTitle>
+          <DialogDescription className="mb-5">
+            Mỗi giai đoạn cần ghi gì, giai đoạn sau thêm gì, và máy đọc video đã làm được đến đâu.
+          </DialogDescription>
+          <RecordingGuide current={year == null ? null : eraOf(year)} />
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}
+
 /**
- * The period of a tournament and what its games record, with the whole guide a click away: what each period records,
- * the rules of every period and how far the video reader gets. `year` is the tournament's (see `recordingYear`).
+ * The period of a tournament and what its games record, with the whole guide a click away. `year` is the tournament's
+ * (see `recordingYear`).
  */
 export function RecordingEraNote({ year, className }: { year: number | null; className?: string }) {
-  const [open, setOpen] = useState(false)
   const era = year == null ? null : eraOf(year)
   return (
     <div className={cn("space-y-0.5 rounded-lg bg-muted/50 px-3 py-2", className)} data-era={era?.id ?? "unknown"}>
@@ -151,23 +172,11 @@ export function RecordingEraNote({ year, className }: { year: number | null; cla
         <strong className="type-body min-w-0">
           {era ? `Giải năm ${year}: giai đoạn ${era.label.toLocaleLowerCase("vi")}` : "Chưa rõ năm của giải"}
         </strong>
-        <Button type="button" variant="ghost" size="xs" onClick={() => setOpen(true)}>
-          <BookOpen aria-hidden />
-          Quy ước theo năm
-        </Button>
+        <RecordingGuideButton year={year} />
       </div>
       <p className="type-meta">
         {era ? era.summary : "Ghi đủ các mục. Đặt năm cho giải để biết mục nào không cần ghi."}
       </p>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="block max-h-[85svh] overflow-y-auto sm:max-w-4xl">
-          <DialogTitle className="mb-1">Ghi ván theo năm của giải</DialogTitle>
-          <DialogDescription className="mb-5">
-            Mỗi giai đoạn cần ghi gì, giai đoạn sau thêm gì, và máy đọc video đã làm được đến đâu.
-          </DialogDescription>
-          <RecordingGuide current={era} />
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }

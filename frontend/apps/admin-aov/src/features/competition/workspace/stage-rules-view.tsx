@@ -15,7 +15,7 @@ export function StageRulesView({ stage, region }: { stage: CompetitionStage; reg
   })
   const lines = stage.patches ?? []
   return (
-    <div className="space-y-3 border-t p-4">
+    <div className="space-y-3 border-t px-5 py-4">
       <h3 className="type-label text-muted-foreground">Luật & phiên bản</h3>
       <div className="flex flex-wrap gap-2">
         <Chip tone={stage.draftRule ? "gold" : "neutral"}>

@@ -1,55 +1,34 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ComponentType } from "react"
-import { Link, useLocation, useParams, useSearchParams } from "react-router"
+import { useCallback, useEffect, useEffectEvent, useMemo, useState } from "react"
+import { useLocation, useParams, useSearchParams } from "react-router"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import {
-  ArrowLeft,
-  CalendarDays,
-  Check,
-  CircleAlert,
-  GitBranch,
-  LayoutDashboard,
-  Send,
-  Table2,
-  Trophy,
-  Users,
-} from "lucide-react"
 import type { CompetitionView, TeamContent } from "@aov/community-contracts"
-import { cn } from "@aov/ui/lib/utils"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { confirmAction, confirmDiscard } from "@/components/confirm-dialog"
 import { leavingPage, useLeaveGuard } from "@/hooks/use-leave-guard"
 import { pageApi, pageKeys } from "@/features/community/api/page-api"
 import { useRosters, useTournamentGames, useTournamentSeries } from "@/features/esports/data/use-esports-data"
-import {
-  AccessGate,
-  Crumbs,
-  EsportsPage,
-  LoadError,
-  tournamentPath,
-  type Access,
-} from "@/features/esports/pages/esports-shell"
+import { AccessGate, EsportsPage, LoadError, tournamentPath, type Access } from "@/features/esports/pages/esports-shell"
 import { boardTotals, recordingBoard } from "@/features/esports/model/recording-board"
 import { recordingYear } from "@/features/esports/model/recording-eras"
 import { RegistryEditor } from "@/features/tournaments/components/registry-editor"
 import { tournamentApi, tournamentKeys } from "@/features/tournaments/api/tournament-api"
-import { partDefaults, partLabel, type EventFamily } from "@/features/tournaments/model/tournament-parts"
+import { partDefaults, type EventFamily } from "@/features/tournaments/model/tournament-parts"
 import { competitionApi, competitionKeys } from "./competition-api"
 import { EventPartTabs } from "./workspace/event-parts"
-import { useStuck } from "@/lib/use-stuck"
 import { finalCheckState, finalOutcome, finalStateText } from "./workspace/final-state"
 import { FinalStep } from "./workspace/final-step"
-import { FormatStep } from "./workspace/format-step"
 import {
-  STEP_LABELS,
-  WORKSPACE_STEPS,
+  STEP_TABS,
+  WORKSPACE_TABS,
   hasScore,
+  landingStep,
   pendingChanges,
-  recordingTotals,
   resolvedIndex,
   stepFromParam,
   workspaceChecks,
   type WorkspaceStep,
+  type WorkspaceTab,
 } from "./workspace/model"
-import { OverviewStep } from "./workspace/overview-step"
 import { CopySetupSheet } from "./workspace/copy-setup-sheet"
 import { PlanHistorySheet } from "./workspace/plan-history-sheet"
 import {
@@ -60,33 +39,27 @@ import {
   type WorkspaceFocus,
 } from "./workspace/parts"
 import { berthsIssue } from "./workspace/qualification-model"
-import { PublishStep } from "./workspace/publish-step"
+import { PublishSheet } from "./workspace/publish-sheet"
 import { RecordStep } from "./workspace/record-step"
 import { ScheduleStep } from "./workspace/schedule-step"
+import { SetupStep } from "./workspace/setup-step"
+import { StageRail } from "./workspace/stage-rail"
 import { TeamsStep } from "./workspace/teams-step"
 import { useContentChecks } from "./workspace/use-content-checks"
+import { useDataIssues } from "./workspace/use-data-issues"
 import { usePlanDraft } from "./workspace/use-plan-draft"
 import { useRosterPlayers } from "./workspace/use-roster-players"
 import { ENTRY_STATUS_LABELS } from "./peek/peek-model"
 import { backFromState } from "./peek/peek-model"
 import { PeekWorldProvider, type PeekWorld } from "./peek/peek-world"
 import { useWorkspaceKeys } from "./workspace/use-workspace-keys"
-import { WorkspaceHeader } from "./workspace/workspace-header"
+import { WorkspaceHeader, WorkspaceToolbar } from "./workspace/workspace-header"
+import { WorkspaceTabs, type TabState } from "./workspace/workspace-tabs"
 import { draftChanges } from "./model/plan-draft"
 import type { CopyPart } from "./model/copy-setup"
 
-const STEP_ICONS: Record<WorkspaceStep, ComponentType<{ className?: string }>> = {
-  overview: LayoutDashboard,
-  teams: Users,
-  format: GitBranch,
-  schedule: CalendarDays,
-  record: Table2,
-  final: Trophy,
-  publish: Send,
-}
-
-/** How a check reads as the state of its step. */
-const CHECK_TONES = { ok: "ok", todo: "todo", waiting: "neutral" } as const
+/** The parameter that opens the check and publication over a tab. */
+const CHECK_PARAM = "check"
 
 export function CompetitionWorkspace() {
   return <AccessGate>{(access) => <Loader access={access} />}</AccessGate>
@@ -117,7 +90,11 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
   const client = useQueryClient()
   const [params, setParams] = useSearchParams()
   const location = useLocation()
-  const step = stepFromParam(params.get("step"))
+  const landing = landingStep(entry.content.plan)
+  const asked = stepFromParam(params.get("step"), landing)
+  // Publishing is a sheet over the tab that is open; a link to it alone opens it over the first one.
+  const step = asked === "publish" ? landing : asked
+  const checking = asked === "publish" || params.has(CHECK_PARAM)
   // A tournament opened from a profile keeps the way back to it while its steps change.
   const cameFrom = backFromState(location.state)
   const backTo = cameFrom?.to
@@ -125,11 +102,38 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
   const go = useCallback(
     (value: WorkspaceStep, focus: WorkspaceFocus = {}) =>
       setParams(
-        {
-          step: value,
-          ...Object.fromEntries(FOCUS_KEYS.flatMap((key) => (focus[key] ? [[key, focus[key]]] : []))),
+        (current) => {
+          if (value === "publish") {
+            const next = new URLSearchParams(current)
+            next.set(CHECK_PARAM, "1")
+            return next
+          }
+          return {
+            step: value,
+            ...Object.fromEntries(FOCUS_KEYS.flatMap((key) => (focus[key] ? [[key, focus[key]]] : []))),
+          } as Record<string, string>
         },
-        { state: backTo && backLabel ? { back: { label: backLabel, to: backTo } } : undefined },
+        {
+          preventScrollReset: value === "publish",
+          state: backTo && backLabel ? { back: { label: backLabel, to: backTo } } : undefined,
+        },
+      ),
+    [setParams, backTo, backLabel],
+  )
+  const closeCheck = useCallback(
+    () =>
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          next.delete(CHECK_PARAM)
+          if (next.get("step") && stepFromParam(next.get("step"), "overview") === "publish") next.delete("step")
+          return next
+        },
+        {
+          replace: true,
+          preventScrollReset: true,
+          state: backTo && backLabel ? { back: { label: backLabel, to: backTo } } : undefined,
+        },
       ),
     [setParams, backTo, backLabel],
   )
@@ -156,17 +160,6 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
     () => Object.fromEntries(FOCUS_KEYS.map((key) => [key, params.get(key) ?? undefined])) as WorkspaceFocus,
     [params],
   )
-  const stepNavigation = useRef<HTMLElement>(null)
-  const { edge: stepEdge, stuck: stepsStuck } = useStuck<HTMLDivElement>()
-  useEffect(() => {
-    const navigation = stepNavigation.current
-    const active = navigation?.querySelector<HTMLElement>("[aria-current='step']")
-    if (!navigation || !active) return
-    const left = active.getBoundingClientRect().left - navigation.getBoundingClientRect().left
-    if (left < 0 || left + active.offsetWidth > navigation.clientWidth)
-      navigation.scrollTo({ left: navigation.scrollLeft + left - 8, behavior: "smooth" })
-    // Stuck, the steps are narrower, so the open one has moved.
-  }, [step, stepsStuck])
 
   const draft = usePlanDraft(entry.content.plan)
   const { plan, change, changeAll, reset } = draft
@@ -319,7 +312,6 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
     () => (published.data ? pendingChanges(entry.content, published.data.content) : []),
     [entry.content, published.data],
   )
-  const totals = useMemo(() => (games.data ? recordingTotals(games.data) : undefined), [games.data])
   const recorded = useMemo(
     () =>
       games.data && series.data
@@ -336,7 +328,6 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
   )
   const check = (id: string) => checks.find((row) => row.id === id)
   const scored = plan.matches.filter((match) => hasScore(resolved.get(match.key))).length
-  const blocked = checks.some((row) => row.required && row.state !== "ok")
 
   const ws: WorkspaceApi = {
     entry,
@@ -364,6 +355,8 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
     run: (action) => mutate.mutate(action),
     verification,
   }
+  const found = useDataIssues(ws, tournament.data)
+  const waiting = found.checking ? undefined : found.issues.length + checks.filter((row) => row.state === "todo").length
   const rosterPlayers = useRosterPlayers(entry.id, access.actorKey, !!rosters.data?.length)
   const world: PeekWorld = {
     actorKey: access.actorKey,
@@ -428,168 +421,111 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
     if (confirmed) reset(baseline)
   }
 
-  const stepState: Record<WorkspaceStep, { detail: string; tone: "ok" | "todo" | "neutral" }> = {
-    overview: {
-      detail: plan.organizerPageId ? "Đã liên kết tổ chức" : "Chọn tổ chức",
-      tone: check("source")?.state === "ok" && check("organizer")?.state === "ok" ? "ok" : "todo",
-    },
-    teams: {
-      detail: rosters.data ? check("rosters")?.detail + " có đội hình" : `${plan.entrants.length} đội`,
-      tone: !rosters.data ? "neutral" : check("rosters")?.state === "ok" ? "ok" : "todo",
-    },
-    format: { detail: `${plan.stages.length} giai đoạn`, tone: plan.stages.length ? "ok" : "todo" },
-    schedule: {
-      detail: plan.matches.length ? `${scored}/${plan.matches.length} có tỷ số` : "Chưa có lịch",
-      tone: plan.matches.length ? CHECK_TONES[check("results")?.state ?? "todo"] : "todo",
-    },
-    record: {
-      detail: recorded ? `${recorded.complete}/${recorded.games + recorded.absent} ván đủ` : "Đang đếm ván…",
-      tone: !recorded || !recorded.games ? "neutral" : recorded.filters.MISSING ? "todo" : "ok",
-    },
-    final: {
-      detail: finalStateText(final.state),
-      tone: CHECK_TONES[finalCheckState(final)],
-    },
-    publish: {
-      detail: entry.publishedAt
-        ? pending.length
-          ? `Đã công bố, ${pending.length} thay đổi mới`
-          : "Đã công bố"
-        : "Chưa công bố",
-      tone: entry.publishedAt ? (pending.length ? "todo" : "ok") : "neutral",
-    },
+  const rostered = new Set(rosters.data?.map((row) => row.content.teamId))
+  const noRoster = rosters.isSuccess ? plan.entrants.filter((row) => !rostered.has(row.teamId)).length : 0
+  const states: Record<WorkspaceTab, TabState> = {
+    schedule: plan.matches.length
+      ? {
+          count: `${scored}/${plan.matches.length}`,
+          words: `${scored}/${plan.matches.length} trận có tỷ số`,
+          todo: check("results")?.state === "todo",
+        }
+      : {},
+    record: recorded?.games
+      ? {
+          count: `${recorded.complete}/${recorded.games + recorded.absent}`,
+          words: `${recorded.complete}/${recorded.games + recorded.absent} ván đủ mục cần ghi`,
+          todo: !!recorded.filters.MISSING,
+        }
+      : {},
+    teams: noRoster
+      ? {
+          count: `${plan.entrants.length - noRoster}/${plan.entrants.length}`,
+          words: `${plan.entrants.length - noRoster}/${plan.entrants.length} đội có đội hình`,
+          todo: check("rosters")?.state === "todo",
+        }
+      : { count: `${plan.entrants.length}`, words: `${plan.entrants.length} đội` },
+    overview: {},
   }
   const info = entry.content.tournament
+  const compact = usePageLayout() === "compact"
   useWorkspaceKeys({
     save: () => access.canWrite && dirty && !mutate.isPending && mutate.mutate("save"),
     undo: draft.undo,
     redo: draft.redo,
-    step: (index) => WORKSPACE_STEPS[index] && go(WORKSPACE_STEPS[index]),
+    tab: (index) => WORKSPACE_TABS[index] && go(WORKSPACE_TABS[index]),
   })
+
+  const toolbar = (
+    <WorkspaceToolbar
+      ws={ws}
+      notice={notice}
+      changes={changes}
+      pending={pending.length}
+      waiting={waiting}
+      canUndo={draft.canUndo}
+      canRedo={draft.canRedo}
+      actions={{
+        save: () => mutate.mutate("save"),
+        discard: () => void discard(),
+        check: () => go("publish"),
+        undo: draft.undo,
+        redo: draft.redo,
+        openHistory: () => setHistoryOpen(true),
+        openCopy: () => setCopying({}),
+      }}
+    />
+  )
+  // On a phone the actions stay on screen with the tabs only while a draft waits to be saved.
+  const inHeader = compact && !dirty
 
   return (
     <EsportsPage>
-      <Crumbs
-        items={
-          isPart
-            ? [
-                { label: "Giải đấu", to: "/tournaments" },
-                { label: family.mainName ?? "Giải chính", to: tournamentPath(mainEventId) },
-                { label: partLabel(info.name, family.mainName) },
-              ]
-            : [{ label: "Giải đấu", to: "/tournaments" }, { label: info.name }]
+      <WorkspaceHeader
+        entry={entry}
+        actions={inHeader && toolbar}
+        back={
+          cameFrom ??
+          (isPart
+            ? { label: family.mainName ?? "giải chính", to: tournamentPath(mainEventId) }
+            : { label: "danh sách giải", to: "/tournaments" })
         }
       />
-      {cameFrom && (
-        <Link
-          to={cameFrom.to}
-          className="type-body -mt-2 flex w-fit min-w-0 items-center gap-2 text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-4 shrink-0" aria-hidden />
-          <span className="truncate">Về hồ sơ {cameFrom.label}</span>
-        </Link>
-      )}
-      <WorkspaceHeader
-        ws={ws}
-        entry={entry}
-        notice={notice}
-        changes={changes}
-        pending={pending.length}
-        blocked={blocked}
-        canUndo={draft.canUndo}
-        canRedo={draft.canRedo}
-        actions={{
-          save: () => mutate.mutate("save"),
-          discard: () => void discard(),
-          publish: () => void publish(),
-          undo: draft.undo,
-          redo: draft.redo,
-          openHistory: () => setHistoryOpen(true),
-          openCopy: () => setCopying({}),
-        }}
-      />
       <EventPartTabs family={family} currentId={entry.id} />
-      <div ref={stepEdge} aria-hidden="true" className="h-0" />
-      <nav
-        ref={stepNavigation}
-        data-stuck={stepsStuck || undefined}
-        className="group/steps sticky top-0 z-20 flex overflow-x-auto overflow-y-hidden overscroll-x-contain border-b bg-background/95 backdrop-blur-sm [scrollbar-width:none] max-md:data-stuck:mb-4"
-        aria-label="Các bước của giải"
-      >
-        {WORKSPACE_STEPS.map((id, index) => {
-          const Icon = STEP_ICONS[id]
-          const state = stepState[id]
-          const active = step === id
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => go(id)}
-              aria-current={active ? "step" : undefined}
-              aria-label={`Bước ${index + 1}: ${STEP_LABELS[id]}. ${state.detail}`}
-              title={`Alt+${index + 1}`}
-              className={cn(
-                // On a phone a step is as wide as its words and the row scrolls; stuck, it keeps one line.
-                "-mb-px flex flex-none items-center gap-2 border-b-2 px-3 pt-2.5 pb-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:group-data-stuck/steps:py-1.5 md:flex-auto md:items-start md:px-2",
-                active ? "border-primary" : "border-transparent hover:bg-muted/50",
-              )}
-            >
-              <span
-                className={cn(
-                  "grid size-7 shrink-0 place-items-center rounded-full max-md:group-data-stuck/steps:size-6",
-                  active
-                    ? "bg-primary text-primary-foreground"
-                    : state.tone === "ok"
-                      ? "bg-[var(--aov-success-soft)] text-[var(--aov-success)]"
-                      : state.tone === "todo"
-                        ? "bg-[var(--aov-warning-soft)] text-[var(--aov-warning)]"
-                        : "bg-muted text-muted-foreground",
-                )}
-              >
-                <Icon className="size-4" />
-              </span>
-              <span className="min-w-0">
-                <span className={cn("type-body block whitespace-nowrap", !active && "text-muted-foreground")}>
-                  {STEP_LABELS[id]}
-                </span>
-                <span className="type-meta flex items-center gap-1 whitespace-nowrap max-md:group-data-stuck/steps:hidden">
-                  {state.tone === "ok" && <Check aria-hidden className="size-3 shrink-0 text-[var(--aov-success)]" />}
-                  {state.tone === "todo" && (
-                    <CircleAlert aria-hidden className="size-3 shrink-0 text-[var(--aov-warning)]" />
-                  )}
-                  {state.detail}
-                </span>
-              </span>
-            </button>
-          )
-        })}
-      </nav>
+      <WorkspaceTabs tab={STEP_TABS[step]} states={states} onTab={(id) => go(id)}>
+        {!inHeader && toolbar}
+      </WorkspaceTabs>
       {mutate.error && <LoadError error={mutate.error} onRetry={() => mutate.reset()} />}
       <PeekWorldProvider value={world}>
         <div className="min-w-0">
-          {step === "overview" && (
-            <OverviewStep
+          {(step === "overview" || step === "format") && (
+            <SetupStep
               ws={ws}
               record={tournament.data}
-              checks={checks}
-              totals={totals}
               family={family}
               onEditTournament={() => setEditing(true)}
               onAddPart={() => setAddingPart(true)}
             />
           )}
           {step === "teams" && <TeamsStep key={`${focus.team}-${focus.open}`} ws={ws} tournament={tournament.data} />}
-          {step === "format" && <FormatStep key={`${focus.stage}-${focus.open}`} ws={ws} />}
-          {step === "schedule" && <ScheduleStep ws={ws} />}
+          {step === "schedule" && <ScheduleStep ws={ws} final={finalCheckState(final)} />}
+          {step === "final" && (
+            <div className="space-y-4">
+              <StageRail ws={ws} final={finalCheckState(final)} current="final" />
+              <FinalStep ws={ws} tournament={tournament.data} outcome={final} />
+            </div>
+          )}
           {step === "record" && <RecordStep ws={ws} />}
-          {step === "final" && <FinalStep ws={ws} tournament={tournament.data} outcome={final} />}
-          {step === "publish" && (
-            <PublishStep
+          {checking && (
+            <PublishSheet
               ws={ws}
+              record={tournament.data}
+              found={found}
               checks={checks}
               pending={pending}
               onPublish={() => void publish()}
               onWithdraw={() => void withdraw()}
+              onClose={closeCheck}
             />
           )}
         </div>

@@ -143,7 +143,7 @@ function FinalTableEditor({
     placements.flatMap((line, at) => (line.teamId && at !== index ? [line.teamId] : []))
   return (
     <Sheet open onOpenChange={(open) => !open && void close()}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-3xl">
+      <SheetContent className="w-full gap-1 overflow-y-auto p-5 sm:max-w-3xl">
         <SheetTitle>Kết quả chung cuộc</SheetTitle>
         <SheetDescription>Bảng xếp hạng, giải thưởng và liên kết của {tournament.content.name}.</SheetDescription>
         <form className="mt-4 space-y-6" onSubmit={submit}>
@@ -312,10 +312,12 @@ function FinalTableEditor({
               {tournamentError(save.error)}
             </p>
           )}
-          <Button type="submit" disabled={save.isPending}>
-            <Save className="size-4" aria-hidden />
-            Lưu
-          </Button>
+          <div className="sticky -bottom-5 -mx-5 flex justify-end border-t bg-background px-5 py-3">
+            <Button type="submit" disabled={save.isPending}>
+              <Save className="size-4" aria-hidden />
+              Lưu
+            </Button>
+          </div>
         </form>
       </SheetContent>
     </Sheet>

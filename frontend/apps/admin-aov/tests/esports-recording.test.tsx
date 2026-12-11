@@ -253,9 +253,9 @@ test("the progress panel opens the step to fix and confirms only after a summary
   }, popoverGlobals)
 })
 
-test("the schedule strip shows each game's progress, games nobody recorded and opens the right game", async () => {
+test("the games of a match show each one's progress, those nobody recorded and open the right game", async () => {
   await inPage(async (document, render) => {
-    const { MatchRecordingStrip } = await import("../src/features/esports/components/match-recording-strip")
+    const { MatchGamesList } = await import("../src/features/esports/components/match-games-list")
     const progress = (state: "recording" | "confirmed", done: number) => ({
       steps: [],
       done,
@@ -266,7 +266,7 @@ test("the schedule strip shows each game's progress, games nobody recorded and o
     })
     const opened: (string | undefined)[] = []
     await render(
-      <MatchRecordingStrip
+      <MatchGamesList
         recording={{
           state: "missing",
           expected: 4,
@@ -285,21 +285,49 @@ test("the schedule strip shows each game's progress, games nobody recorded and o
     )
     const text = document.body.textContent ?? ""
     assert.match(text, /Cần bổ sung/)
-    assert.match(text, /V1Đã xuất bản/)
-    assert.match(text, /V34\/6/)
-    assert.match(text, /V2 chưa ghi/, "the first unrecorded number is game 2")
-    assert.match(text, /V4 chưa ghi/)
-    await act(async () => button(document, "Ván 3: thiếu kết quả").click())
+    assert.match(text, /Ván 1Đã xuất bản/)
+    assert.match(text, /Ván 3Thiếu kết quả4\/6/, "a game's line says what it lacks")
+    assert.match(text, /Ván 2 chưa ghi/, "the first unrecorded number is game 2")
+    assert.match(text, /Ván 4 chưa ghi/)
+    await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="Mở ván 3"]')!.click())
     await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="Mở ván 1"]')!.click())
     assert.deepEqual(opened, ["g3", "g1"])
   })
 })
 
+test("what every game of a match waits for is said once", async () => {
+  await inPage(async (document, render) => {
+    const { MatchGamesList } = await import("../src/features/esports/components/match-games-list")
+    const games = [1, 2].map((number) => ({
+      id: `g${number}`,
+      number,
+      progress: { steps: [], done: 6, total: 6, state: "confirmed" as const, publishable: true, missing: [] },
+    }))
+    await render(
+      <MatchGamesList
+        recording={{
+          state: "unconfirmed",
+          expected: 2,
+          confirmed: 2,
+          games,
+          gaps: games.map((game) => ({
+            text: `Ván ${game.number} đã sửa sau khi xuất bản`,
+            kind: "confirm" as const,
+            gameId: game.id,
+          })),
+        }}
+        onOpen={() => {}}
+      />,
+    )
+    assert.equal(document.body.textContent!.match(/Đã sửa sau khi xuất bản/g)?.length, 1)
+  })
+})
+
 test("games nobody recorded that follow each other read as one run", async () => {
   await inPage(async (document, render) => {
-    const { MatchRecordingStrip } = await import("../src/features/esports/components/match-recording-strip")
+    const { MatchGamesList } = await import("../src/features/esports/components/match-games-list")
     await render(
-      <MatchRecordingStrip
+      <MatchGamesList
         recording={{
           state: "missing",
           expected: 6,
@@ -319,6 +347,6 @@ test("games nobody recorded that follow each other read as one run", async () =>
     const absent = [...document.querySelectorAll("button")]
       .map((entry) => entry.textContent ?? "")
       .filter((text) => text.endsWith("chưa ghi"))
-    assert.deepEqual(absent, ["V1–V2 chưa ghi", "V4–V6 chưa ghi"])
+    assert.deepEqual(absent, ["Ván 1–2 chưa ghi", "Ván 4–6 chưa ghi"])
   })
 })

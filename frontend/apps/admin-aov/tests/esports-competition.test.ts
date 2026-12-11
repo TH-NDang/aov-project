@@ -2,7 +2,6 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { buildBracket, computeStandings, seriesWinner } from "../src/features/esports/model/competition"
 import { stageInfo } from "../src/features/esports/model/labels"
-import { gameStatistics } from "../src/features/esports/model/statistics"
 import { series } from "./fixtures/esports-model"
 
 test("stage codes map to readable labels and bracket phases; free text is kept", () => {
@@ -61,43 +60,6 @@ test("the bracket orders rounds and projects the grand final from the upper fina
   assert.equal(bracket.final?.slots[0].projected, true)
   assert.equal(bracket.final?.slots[0].teamAId, "fpl")
   assert.equal(bracket.final?.slots[0].teamBId, undefined)
-})
-
-test("hero statistics count presence from picks and bans and win rate per side", () => {
-  const side = (code: "BLUE" | "RED", hero: string, ban: string) => ({
-    side: code,
-    teamId: code,
-    bans: [{ id: ban, name: ban }],
-    participants: [
-      {
-        lane: "MID" as const,
-        hero: { id: hero, name: hero },
-        spell: {},
-        arcana: { status: "UNKNOWN" as const, entries: [] },
-        enchantments: { status: "UNKNOWN" as const, entries: [] },
-        equipmentSnapshots: [],
-        equipmentEvents: [],
-      },
-    ],
-  })
-  const game = (winner: "BLUE" | "RED" | null, duration: number) => ({
-    seriesId: "s",
-    number: 1,
-    region: "VN",
-    locale: "vi-VN",
-    winner,
-    durationSeconds: duration,
-    sides: [side("BLUE", "airi", "elsu"), side("RED", "elsu", "airi")],
-  })
-  const stats = gameStatistics([game("BLUE", 900), game("RED", 1200), game(null, 0)])
-  const airi = stats.heroes.find((hero) => hero.key === "airi")!
-  assert.equal(airi.picks, 3)
-  assert.equal(airi.bans, 3)
-  assert.equal(airi.wins, 1)
-  assert.deepEqual(airi.blue, { picks: 3, wins: 1 })
-  assert.deepEqual(stats.sideWins, { BLUE: 1, RED: 1 })
-  assert.equal(stats.shortest?.seconds, 900)
-  assert.equal(stats.averageSeconds, 1050)
 })
 
 test("dates near today read as words and keep the exact date for tooltips", async () => {

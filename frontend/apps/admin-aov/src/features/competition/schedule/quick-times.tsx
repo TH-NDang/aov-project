@@ -9,7 +9,7 @@ import { confirmAction } from "@/components/confirm-dialog"
 import { randomId } from "@/lib/random-id"
 import { atDateAndTime, dateAndTime, shiftedTimes } from "../model/schedule-model"
 import { extraMatch, matchLabel } from "../workspace/model"
-import { CloseButton, Panel, type Workspace } from "../workspace/parts"
+import type { Workspace } from "../workspace/parts"
 import { BestOfField, SlotSelect } from "../workspace/plan-fields"
 import { BulkTools } from "./bulk-tools"
 
@@ -17,20 +17,7 @@ import { BulkTools } from "./bulk-tools"
  * The schedule of one stage as a table: rounds, times, pairings and order of many matches at once. Every change is one
  * step of the draft, so it can be undone, and is written when the draft is saved.
  */
-export function QuickTimes({
-  ws,
-  stage,
-  shown,
-  title = "Xếp lịch",
-  onClose,
-}: {
-  ws: Workspace
-  stage: CompetitionStage
-  shown: PlannedMatch[]
-  title?: string
-  /** Closes the table, where it opens over the schedule. */
-  onClose?: () => void
-}) {
+export function QuickTimes({ ws, stage, shown }: { ws: Workspace; stage: CompetitionStage; shown: PlannedMatch[] }) {
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const keys = new Set(shown.map((match) => match.key))
   const chosen = shown.filter((match) => picked.has(match.key))
@@ -81,20 +68,7 @@ export function QuickTimes({
   }
 
   return (
-    <Panel
-      title={title}
-      meta={chosen.length ? `Đang chọn ${chosen.length}/${shown.length} trận` : `${shown.length} trận`}
-      action={
-        <div className="flex flex-wrap items-center gap-2">
-          {ws.canEdit && (
-            <Button type="button" variant="outline" onClick={add}>
-              <Plus aria-hidden /> Thêm trận
-            </Button>
-          )}
-          {onClose && <CloseButton onClose={onClose} />}
-        </div>
-      }
-    >
+    <>
       {ws.canEdit && shown.length > 0 && (
         <BulkTools
           ws={ws}
@@ -264,7 +238,14 @@ export function QuickTimes({
           </tbody>
         </table>
       </div>
-      {!shown.length && <p className="type-body px-4 py-6 text-muted-foreground">Chưa có trận nào ở đây.</p>}
-    </Panel>
+      {!shown.length && <p className="type-body px-5 py-6 text-muted-foreground">Chưa có trận nào ở đây.</p>}
+      {ws.canEdit && (
+        <div className="border-t px-5 py-3">
+          <Button type="button" variant="outline" onClick={add}>
+            <Plus aria-hidden /> Thêm trận
+          </Button>
+        </div>
+      )}
+    </>
   )
 }

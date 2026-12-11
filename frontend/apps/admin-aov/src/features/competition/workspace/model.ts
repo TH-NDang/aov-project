@@ -3,8 +3,6 @@ import {
   type CompetitionSlot,
   type CompetitionSnapshot,
   type CompetitionStage,
-  type DocumentView,
-  type GameContent,
   type PlannedMatch,
   type ResolvedMatch,
   type RosterMembershipContent,
@@ -20,25 +18,52 @@ import type { WorkspaceFocus } from "./parts"
 export const WORKSPACE_STEPS = ["overview", "teams", "format", "schedule", "record", "final", "publish"] as const
 export type WorkspaceStep = (typeof WORKSPACE_STEPS)[number]
 
+/** What a place of the workspace is called, in a list of changes or of things to do. */
 export const STEP_LABELS: Record<WorkspaceStep, string> = {
-  overview: "Tổng quan",
-  teams: "Đội & đội hình",
+  overview: "Thiết lập",
+  teams: "Đội",
   format: "Thể thức",
-  schedule: "Lịch & kết quả",
+  schedule: "Trận đấu",
   record: "Ghi ván",
   final: "Chung cuộc",
   publish: "Công bố",
 }
 
+/** The tabs of the workspace, each named by the step it opens on. */
+export const WORKSPACE_TABS = ["schedule", "record", "teams", "overview"] as const
+export type WorkspaceTab = (typeof WORKSPACE_TABS)[number]
+
+export const TAB_LABELS: Record<WorkspaceTab, string> = {
+  schedule: "Trận đấu",
+  record: "Ghi ván",
+  teams: "Đội",
+  overview: "Thiết lập",
+}
+
+/** The tab a step is drawn in: the final places close the matches, the stages are part of the set-up. */
+export const STEP_TABS: Record<Exclude<WorkspaceStep, "publish">, WorkspaceTab> = {
+  overview: "overview",
+  format: "overview",
+  teams: "teams",
+  schedule: "schedule",
+  final: "schedule",
+  record: "record",
+}
+
 /** Numbers of the six steps before entrants and rosters were merged; old links keep opening the same content. */
 const LEGACY_STEPS: WorkspaceStep[] = ["overview", "teams", "teams", "format", "schedule", "publish"]
 
-export function stepFromParam(value: string | null): WorkspaceStep {
-  if (!value) return "overview"
+/** The step an address names, else the one the tournament opens on. */
+export function stepFromParam(value: string | null, landing: WorkspaceStep): WorkspaceStep {
+  if (!value) return landing
   if ((WORKSPACE_STEPS as readonly string[]).includes(value)) return value as WorkspaceStep
   const index = Number(value)
-  return (Number.isInteger(index) && LEGACY_STEPS[index]) || "overview"
+  return (Number.isInteger(index) && LEGACY_STEPS[index]) || landing
 }
+
+/** A tournament opens on its matches; one that has none yet, on its set-up. */
+export const landingStep = (plan: Pick<CompetitionPlan, "matches">): "schedule" | "overview" =>
+  plan.matches.length ? "schedule" : "overview"
 
 export const FORMAT_NAMES: Record<string, string> = {
   ROUND_ROBIN: "Vòng tròn",
@@ -449,32 +474,6 @@ export function hostOf(url: string) {
   } catch {
     return url
   }
-}
-
-export type RecordingTotals = {
-  games: number
-  withWinner: number
-  withPlayers: number
-  withDraftOrder: number
-  published: number
-}
-
-export function recordingTotals(games: DocumentView<GameContent>[]): RecordingTotals {
-  const totals: RecordingTotals = {
-    games: games.length,
-    withWinner: 0,
-    withPlayers: 0,
-    withDraftOrder: 0,
-    published: 0,
-  }
-  for (const entry of games) {
-    const participants = entry.content.sides.flatMap((side) => side.participants)
-    if (entry.content.winner) totals.withWinner++
-    if (participants.length === 10 && participants.every((participant) => participant.playerId)) totals.withPlayers++
-    if (entry.content.draft?.turns?.length) totals.withDraftOrder++
-    if (entry.publishedAt) totals.published++
-  }
-  return totals
 }
 
 export type PendingChange = {

@@ -77,7 +77,7 @@ const labelled = (words: string) => {
 test("each group of games has its own action, and every word for it is xuất bản", async () => {
   await render(step("words"))
 
-  for (const words of ["Ván đã xuất bản0/4", "2 ván xuất bản được, còn thiếu", "1 ván chưa xuất bản được"])
+  for (const words of ["0/4 đã xuất bản", "2 ván còn thiếu", "1 ván chưa xuất bản được"])
     assert.ok(text().includes(words), words)
   assert.ok(labelled("Xuất bản 1 ván đủ dữ liệu") && labelled("Xuất bản 2 ván còn thiếu"))
   assert.doesNotMatch(text(), /công bố/i)

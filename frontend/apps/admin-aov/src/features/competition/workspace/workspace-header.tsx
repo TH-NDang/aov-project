@@ -1,5 +1,7 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
+import { Link } from "react-router"
 import {
+  ChevronLeft,
   ChevronRight,
   CopyPlus,
   Ellipsis,
@@ -13,7 +15,7 @@ import {
   Undo2,
 } from "lucide-react"
 import type { CompetitionView } from "@aov/community-contracts"
-import { Avatar, AvatarFallback, AvatarImage } from "@aov/ui/components/avatar"
+import { Avatar, AvatarFallback } from "@aov/ui/components/avatar"
 import { Button } from "@aov/ui/components/button"
 import {
   DropdownMenu,
@@ -22,160 +24,223 @@ import {
   DropdownMenuTrigger,
 } from "@aov/ui/components/dropdown-menu"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
+import { CircuitMarkTile } from "@/components/circuit-mark-tile"
+import { ThemedAvatarImage } from "@/components/themed-logo-img"
 import { publicSite } from "@/features/community/api/page-api"
 import { StatusPill, TierBadge } from "@/features/esports/components/primitives"
 import { tournamentDates } from "@/features/tournaments/components/tournament-metadata"
-import { useThemedLogo } from "@/lib/themed-logo"
-import { CircuitMarkTile } from "@/components/circuit-mark-tile"
-import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import type { DraftChange } from "../model/plan-draft"
 import { STEP_LABELS, type WorkspaceStep } from "./model"
 import { Chip, type Workspace } from "./parts"
-import { MetaCount } from "@aov/ui/components/meta-facts"
 
-export type HeaderActions = {
+/** Where the way back leads: the list, the main event of a part, or the profile the tournament was opened from. */
+export type WorkspaceBack = { label: string; to: string }
+
+/**
+ * The tournament's name and how it stands, on one line. A phone has no room for that: the name, then how it stands with
+ * `actions` beside it.
+ */
+export function WorkspaceHeader({
+  entry,
+  back,
+  actions,
+}: {
+  entry: CompetitionView
+  back: WorkspaceBack
+  /** What acts on the tournament, on a phone; on a wider screen it stands beside the tabs. */
+  actions?: ReactNode
+}) {
+  const info = entry.content.tournament
+  // A season of a circuit with a drawn mark shows that mark, as everywhere else its logo stood.
+  const mark = circuitMarkOf(entry.content.circuit?.code)
+  const dates = tournamentDates(info)
+  const compact = usePageLayout() === "compact"
+  const wayBack = (
+    <Button asChild variant="ghost" size="icon" className="-ml-2 shrink-0">
+      <Link to={back.to} aria-label={`Về ${back.label}`} title={`Về ${back.label}`}>
+        <ChevronLeft aria-hidden />
+      </Link>
+    </Button>
+  )
+  const standing = (
+    <>
+      <StatusPill status={info.status} />
+      <TierBadge tier={info.tier} compact />
+      {!entry.publishedAt && <Chip tone="warn">Chưa công bố</Chip>}
+    </>
+  )
+  if (compact)
+    return (
+      <header className="space-y-1">
+        <div className="flex min-w-0 items-center gap-1">
+          {wayBack}
+          <h1 className="type-section-title min-w-0">{info.name}</h1>
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            {standing}
+            {dates && <span className="type-meta w-full">{dates}</span>}
+          </span>
+          {actions}
+        </div>
+      </header>
+    )
+  return (
+    <header className="flex min-w-0 items-center gap-3">
+      {wayBack}
+      <Avatar className="size-11 rounded-lg border bg-background">
+        {mark ? (
+          <CircuitMarkTile mark={mark} className="size-full" />
+        ) : (
+          <>
+            <ThemedAvatarImage url={info.logoUrl} darkUrl={info.logoDarkUrl} />
+            <AvatarFallback className="rounded-lg">
+              <Trophy className="size-5" />
+            </AvatarFallback>
+          </>
+        )}
+      </Avatar>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <h1 className="type-page-title min-w-0">{info.name}</h1>
+        <span className="flex flex-wrap items-center gap-2">
+          {standing}
+          {dates && <span className="type-meta">{dates}</span>}
+        </span>
+      </div>
+    </header>
+  )
+}
+
+export type WorkspaceActions = {
   save: () => void
   discard: () => void
-  publish: () => void
+  /** Opens what is left to do and to publish. */
+  check: () => void
   undo: () => void
   redo: () => void
   openHistory: () => void
   openCopy: () => void
 }
 
-/** The tournament's name and state, and everything that acts on the whole draft. */
-export function WorkspaceHeader({
+/** Everything that acts on the whole draft, in sight on every tab: saving it, then checking and publishing it. */
+export function WorkspaceToolbar({
   ws,
-  entry,
   notice,
   changes,
   pending,
-  blocked,
+  waiting,
   canUndo,
   canRedo,
   actions,
 }: {
   ws: Workspace
-  entry: CompetitionView
   notice: string
   /** What saving would write. */
   changes: DraftChange[]
   /** How many changes readers do not see yet. */
   pending: number
-  blocked: boolean
+  /** How many faults and gaps wait, unknown until they were looked for. */
+  waiting?: number
   canUndo: boolean
   canRedo: boolean
-  actions: HeaderActions
+  actions: WorkspaceActions
 }) {
-  const info = entry.content.tournament
-  const logo = useThemedLogo(info.logoUrl, info.logoDarkUrl)
-  // A season of a circuit with a drawn mark shows that mark, as everywhere else its logo stood.
-  const mark = circuitMarkOf(entry.content.circuit?.code)
-  const { access, dirty, busy } = ws
+  const compact = usePageLayout() === "compact"
+  const { entry, access, dirty, busy } = ws
+  const unpublished = !entry.publishedAt || pending > 0
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <Avatar className="size-14 rounded-lg border bg-background">
-          {mark ? (
-            <CircuitMarkTile mark={mark} className="size-full" />
-          ) : (
-            <>
-              <AvatarImage src={logo.url} alt="" className="object-contain" data-logo-plate={logo.plate} />
-              <AvatarFallback className="rounded-lg">
-                <Trophy className="size-6" />
-              </AvatarFallback>
-            </>
-          )}
-        </Avatar>
-        <div className="min-w-0">
-          <h1 className="type-page-title">{info.name}</h1>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            <Chip tone={entry.publishedAt ? "ok" : "warn"}>{entry.publishedAt ? "Đã công bố" : "Bản nháp"}</Chip>
-            <StatusPill status={info.status} />
-            <TierBadge tier={info.tier} compact />
-            {tournamentDates(info) && <Chip>{tournamentDates(info)}</Chip>}
-            <Chip>{ws.plan.entrants.length} đội</Chip>
-          </div>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="type-meta" role="status">
-          {busy ? "Đang ghi…" : dirty ? "" : notice || "Bản nháp đã lưu"}
-        </span>
-        {access.canWrite && dirty && !busy && <DraftChanges changes={changes} go={ws.go} />}
-        {access.canWrite && (canUndo || canRedo) && (
-          <span className="flex items-center">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Hoàn tác thay đổi trong bản nháp"
-              title="Hoàn tác (Ctrl+Z)"
-              disabled={busy || !canUndo}
-              onClick={actions.undo}
-            >
-              <Undo2 aria-hidden />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Làm lại thay đổi trong bản nháp"
-              title="Làm lại (Ctrl+Shift+Z)"
-              disabled={busy || !canRedo}
-              onClick={actions.redo}
-            >
-              <Redo2 aria-hidden />
-            </Button>
-          </span>
-        )}
-        {access.canWrite && (
+    <div className="flex shrink-0 items-center gap-1.5">
+      <span className="type-meta" role="status">
+        {busy ? "Đang ghi…" : dirty ? "" : notice}
+      </span>
+      {access.canWrite && dirty && !busy && <DraftChanges changes={changes} go={ws.go} />}
+      {access.canWrite && (canUndo || canRedo) && (
+        <span className="flex items-center">
           <Button
             type="button"
-            variant={entry.publishedAt && !dirty ? "outline" : "default"}
-            disabled={busy || !dirty}
-            title="Lưu bản nháp (Ctrl+S)"
-            onClick={actions.save}
+            variant="ghost"
+            size="icon"
+            aria-label="Hoàn tác thay đổi trong bản nháp"
+            title="Hoàn tác (Ctrl+Z)"
+            disabled={busy || !canUndo}
+            onClick={actions.undo}
           >
-            <Save aria-hidden /> Lưu bản nháp
+            <Undo2 aria-hidden />
           </Button>
-        )}
-        {access.canPublish && entry.publishedAt && (pending > 0 || dirty) && (
-          <Button type="button" disabled={busy || blocked} onClick={actions.publish}>
-            <Send aria-hidden /> Cập nhật bản công bố{pending ? <MetaCount value={pending} /> : null}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Làm lại thay đổi trong bản nháp"
+            title="Làm lại (Ctrl+Shift+Z)"
+            disabled={busy || !canRedo}
+            onClick={actions.redo}
+          >
+            <Redo2 aria-hidden />
           </Button>
+        </span>
+      )}
+      {access.canWrite && dirty && (
+        <Button
+          type="button"
+          size={compact ? "icon" : "default"}
+          disabled={busy}
+          aria-label="Lưu bản nháp"
+          title="Lưu bản nháp (Ctrl+S)"
+          onClick={actions.save}
+        >
+          <Save aria-hidden /> {!compact && "Lưu bản nháp"}
+        </Button>
+      )}
+      <Button
+        type="button"
+        variant={unpublished && !dirty ? "default" : "outline"}
+        aria-haspopup="dialog"
+        title="Việc còn lại, thay đổi chưa công bố và các ván chờ xuất bản"
+        onClick={actions.check}
+      >
+        <Send aria-hidden /> {compact ? "Công bố" : "Kiểm tra và công bố"}
+        {!!waiting && (
+          <span
+            aria-label={`${waiting} việc cần làm`}
+            className="type-label -mr-1 grid h-5 min-w-5 place-items-center rounded-full bg-(--aov-warning-soft) px-1.5 text-(--aov-warning) tabular-nums"
+          >
+            {waiting}
+          </span>
         )}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button type="button" variant="ghost" size="icon" aria-label="Thao tác khác của giải" title="Thao tác khác">
-              <Ellipsis aria-hidden />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {entry.publishedAt && (
-              <DropdownMenuItem asChild>
-                <a href={`${publicSite}/competitions/${entry.id}`} target="_blank" rel="noreferrer">
-                  <ExternalLink aria-hidden /> Xem trang công khai
-                </a>
-              </DropdownMenuItem>
-            )}
-            {access.canWrite && (
-              <DropdownMenuItem onSelect={actions.openCopy}>
-                <CopyPlus aria-hidden /> Chép thiết lập từ giải khác
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuItem onSelect={actions.openHistory}>
-              <History aria-hidden /> Lịch sử bản nháp
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="ghost" size="icon" aria-label="Thao tác khác của giải" title="Thao tác khác">
+            <Ellipsis aria-hidden />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {entry.publishedAt && (
+            <DropdownMenuItem asChild>
+              <a href={`${publicSite}/competitions/${entry.id}`} target="_blank" rel="noreferrer">
+                <ExternalLink aria-hidden /> Xem trang công khai
+              </a>
             </DropdownMenuItem>
-            {access.canWrite && dirty && (
-              <DropdownMenuItem onSelect={actions.discard}>
-                <RotateCcw aria-hidden /> Bỏ thay đổi chưa lưu
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </header>
+          )}
+          {access.canWrite && (
+            <DropdownMenuItem onSelect={actions.openCopy}>
+              <CopyPlus aria-hidden /> Chép thiết lập từ giải khác
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem onSelect={actions.openHistory}>
+            <History aria-hidden /> Lịch sử bản nháp
+          </DropdownMenuItem>
+          {access.canWrite && dirty && (
+            <DropdownMenuItem onSelect={actions.discard}>
+              <RotateCcw aria-hidden /> Bỏ thay đổi chưa lưu
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   )
 }
 

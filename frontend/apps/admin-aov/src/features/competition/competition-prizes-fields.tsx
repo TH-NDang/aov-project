@@ -1,12 +1,11 @@
 import type { ReactNode } from "react"
-import { Award, Plus, Trash2 } from "lucide-react"
+import { Plus, Trash2 } from "lucide-react"
 import type { CompetitionPlan, PrizeLine, PrizeShare } from "@aov/community-contracts"
 import { placeSpan } from "@aov/community-contracts/prize-lines"
 import { prizeLedger } from "@aov/community-contracts/prize-money"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { NativeSelect } from "@/components/native-select"
-import { Section } from "@/features/community/components/profile-form-primitives"
 import { formatNumber } from "@/lib/text"
 import { AmountInput } from "./amount-input"
 import { PrizeScoreTable } from "./competition-prize-scores"
@@ -99,11 +98,7 @@ export function CompetitionPrizesFields({
   const { least, most } = ledger.total
   const total = least === most ? money(least) : `${money(least)}–${money(most)}`
   return (
-    <Section
-      title="Tiền thưởng"
-      icon={Award}
-      description={`Theo hạng, theo kết quả trận và giải cá nhân, tính bằng ${currency || "đơn vị tiền của giải"}.`}
-    >
+    <div className="space-y-5">
       {places.length > 0 && (
         <Group title="Theo hạng">
           {places.map(({ line, index }) => (
@@ -189,7 +184,7 @@ export function CompetitionPrizesFields({
           type="button"
           variant="outline"
           disabled={disabled || !fresh || lines.length + freshLines.length > MAX_PRIZES}
-          title={plan.stages.length ? undefined : "Thêm giai đoạn ở bước Thể thức trước"}
+          title={plan.stages.length ? undefined : "Thêm giai đoạn ở phần Thể thức trước"}
           onClick={() => onChange([...lines, ...freshLines])}
         >
           <Plus aria-hidden /> Thêm bảng theo kết quả trận
@@ -210,6 +205,6 @@ export function CompetitionPrizesFields({
           {!ledger.awards.whole && " (chưa tính giải trả cho mỗi tuyển thủ)"}
         </p>
       )}
-    </Section>
+    </div>
   )
 }
