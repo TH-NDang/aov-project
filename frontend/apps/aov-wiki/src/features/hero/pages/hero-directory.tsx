@@ -217,7 +217,7 @@ export function HeroDirectory() {
 
   return (
     <div className="wiki-hero-directory">
-      <HeroShowcase heroes={query.data?.items} version={picker} />
+      <HeroShowcase heroes={query.data ? heroes : undefined} version={picker} />
       {/*
        * What the version changed comes first and stays whole: it is the version's news, read before looking anything up.
        * The search and the filters follow, right above the list they narrow. The changed heroes wait for the list, which
