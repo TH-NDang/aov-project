@@ -6,7 +6,7 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { clock } from "../../../lib/tournament-model"
 import type { BarRead, Chapter, MomentKind, WatchFight, WatchMatch, WatchTeam } from "../../../lib/watch-types"
-import { fightOutcome, readWords, shortName, videoClock } from "../../../lib/watch-words"
+import { fightOutcome, pauseLength, readWords, shortName } from "../../../lib/watch-words"
 import "./watch-staff-card.css"
 
 const isObjective = (kind: MomentKind): kind is ObjectiveKind => kind !== "KILL" && kind !== "NOTE"
@@ -37,14 +37,14 @@ export function StaffCard({ read, match, x, room }: { read: BarRead; match: Watc
   let body: ReactNode
   if (fight) body = <FightBody chapter={chapter} match={match} fight={fight} />
   else if (pause) {
-    const long = videoClock(pause.seconds)
+    const long = pauseLength(pause.seconds, text)
     body = (
       <>
         <p className="tn-watch-staff-card-head">
           <b>{time}</b>
           <TeamName match={match} chapter={chapter} team={pause.team} />
         </p>
-        <p className="tn-watch-staff-card-note">{text(`Tạm dừng trong ${long}`, `Paused for ${long}`)}</p>
+        <p className="tn-watch-staff-card-note">{text(`Tạm dừng ${long}`, `Paused ${long}`)}</p>
       </>
     )
   } else if (moment) {

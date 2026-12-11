@@ -1,5 +1,5 @@
 import type { GameContent, Side, VodPause } from "@aov/community-contracts"
-import { formatClock } from "@/lib/clock"
+import { formatClock, lengthWords } from "@/lib/clock"
 import type { RecordedChange } from "./desk"
 import { atVideo } from "./game-times"
 import type { GameChapter } from "./series-vod"
@@ -177,7 +177,7 @@ export function pauseRefusal(
   return null
 }
 
-const words = (pause: VodPause) => `${formatClock(pause.atSeconds)}, dừng ${formatClock(pause.durationSeconds)}`
+const words = (pause: VodPause) => `${formatClock(pause.atSeconds)}, dừng ${lengthWords(pause.durationSeconds)}`
 
 /**
  * Writes the stretch of video from `from` to `to` as a pause, in place of `before` when it edits one. A pause that

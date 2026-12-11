@@ -66,7 +66,7 @@ test("P marks where the game stops on screen, and again where it runs, which wri
     ],
     "the later pause stays where the video shows it, ten seconds earlier on the clock",
   )
-  await waitFor(() => /Đã ghi tạm dừng lúc 3:25, dừng 0:10/.test(said()))
+  await waitFor(() => /Đã ghi tạm dừng lúc 3:25, dừng 10 giây/.test(said()))
   assert.doesNotMatch(document.querySelector(".esp-pause")?.textContent ?? "", /đang dừng/)
 })
 

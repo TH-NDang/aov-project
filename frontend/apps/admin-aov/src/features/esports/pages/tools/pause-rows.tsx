@@ -3,7 +3,7 @@ import type { Side, VodPause } from "@aov/community-contracts"
 import { CirclePause, Plus } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
-import { formatClock, parseClock } from "@/lib/clock"
+import { formatClock, lengthWords, parseClock } from "@/lib/clock"
 import { PauseCaller } from "../../components/game/pause-caller"
 import { usePlayheadValue } from "../../components/game/use-playhead"
 import { atVideo } from "../../model/game-times"
@@ -59,7 +59,7 @@ export function PauseRows({ desk }: { desk: GameDesk }) {
         value={
           stored.length ? (
             <span>
-              {stored.length} lần, tổng {formatClock(total)}
+              {stored.length} lần, tổng {lengthWords(total)}
             </span>
           ) : (
             <span className="esp-gt-none">{chapter.live ? "Không có" : "Đặt lúc vào trận trước"}</span>
@@ -165,7 +165,7 @@ function PauseRow({
           ) : (
             <b>{clock}</b>
           )}
-          <span>dừng {formatClock(pause.durationSeconds)}</span>
+          <span>dừng {lengthWords(pause.durationSeconds)}</span>
           <PauseCaller
             teams={teams}
             side={pause.side ?? null}

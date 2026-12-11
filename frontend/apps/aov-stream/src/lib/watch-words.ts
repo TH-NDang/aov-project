@@ -45,12 +45,24 @@ export function shortName(match: WatchMatch, team: WatchTeam): string {
   return match.teams[team].shortName || match.teams[team].name
 }
 
+/**
+ * How long the game stood still, in minutes and seconds, so it never reads as a time of the game the way a clock
+ * like 3:00 would.
+ */
+export function pauseLength(seconds: number, text: Say): string {
+  const whole = Math.max(0, Math.round(seconds))
+  const [minutes, rest] = [Math.floor(whole / 60), whole % 60]
+  if (!minutes) return text(`${rest} giây`, `${rest} s`)
+  if (!rest) return text(`${minutes} phút`, `${minutes} min`)
+  return text(`${minutes} phút ${rest} giây`, `${minutes} min ${rest} s`)
+}
+
 /** Who stopped the game, and for how long where that is told. */
 export function pauseWords(match: WatchMatch, team: WatchTeam, text: Say, seconds?: number): string {
   const name = shortName(match, team)
   if (seconds == null) return text(`${name} tạm dừng`, `${name} paused`)
-  const long = videoClock(seconds)
-  return text(`${name} tạm dừng trong ${long}`, `${name} paused for ${long}`)
+  const long = pauseLength(seconds, text)
+  return text(`${name} tạm dừng ${long}`, `${name} paused ${long}`)
 }
 
 export function gameWords(number: number, text: Say): string {

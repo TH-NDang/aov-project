@@ -363,6 +363,20 @@
       display: none;
     }
   }
+  /* Where the pause began, in the lane of the team that called it: the same sign the watch room on Stream shows. */
+  .esp-pause-zone-team {
+    position: absolute;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--aov-radius-pill);
+    color: var(--foreground);
+    background: var(--card);
+    box-shadow: 0 0 0 2px var(--side);
+    transform: translate(-50%, -50%);
+  }
   .esp-handle {
     position: absolute;
     top: 0;
@@ -523,6 +537,9 @@
     }
     .esp-pause-zone {
       border: 1px dashed CanvasText;
+    }
+    .esp-pause-zone-team {
+      outline: 2px solid CanvasText;
     }
     .esp-strip-bar,
     .esp-strip-game {

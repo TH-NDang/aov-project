@@ -13,6 +13,7 @@ import {
   gameWords,
   lengthRows,
   lengthWords,
+  pauseLength,
   placeWords,
   readWords,
   rowWords,
@@ -92,8 +93,15 @@ test("a pause a team called is told with the team, also when its card is read", 
       const { time, what } = readWords(read, called, text)
       return `${time} ${what}`
     }),
-    ["12:01 BME tạm dừng trong 3:00", "12:01 BME paused for 3:00"],
+    ["12:01 BME tạm dừng 3 phút", "12:01 BME paused 3 min"],
   )
+})
+
+test("a pause says how long it lasted in minutes and seconds, never as a clock of the game", () => {
+  const said = (seconds: number) => [pauseLength(seconds, vi), pauseLength(seconds, en)]
+  assert.deepEqual(said(180), ["3 phút", "3 min"])
+  assert.deepEqual(said(90), ["1 phút 30 giây", "1 min 30 s"])
+  assert.deepEqual(said(45), ["45 giây", "45 s"])
 })
 
 test("a draft whose turns nobody recorded is told without one", () => {
