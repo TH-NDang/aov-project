@@ -46,8 +46,9 @@ button.aov-arcana-ring:focus-visible {
   z-index: 100;
   display: grid;
   gap: 8px;
+  min-width: min(240px, calc(100vw - 24px));
   max-width: min(360px, calc(100vw - 24px));
-  padding: 10px 12px;
+  padding: 10px 14px 8px;
   border: 1px solid var(--aov-line-strong);
   border-radius: var(--aov-radius-card);
   background: var(--aov-popover);

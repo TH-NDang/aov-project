@@ -1,6 +1,47 @@
-/* Arcana page totals (arcana-totals.tsx): the figure of each plate stands out from the stat's name, as on the game's
-   arcana panel. */
-.aov-arcana-total-value {
+/* Arcana page totals (arcana-totals.tsx): one column, as on the game's arcana panel. Every line shares the same two
+   columns, so the names start on one line and the figures end on another, whatever their length. */
+.aov-arcana-totals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.aov-arcana-total {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 5px 0;
+}
+.aov-arcana-total + .aov-arcana-total {
+  border-top: 1px solid var(--aov-line);
+}
+.aov-arcana-total > dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--aov-text-soft);
+  font-weight: 400;
+}
+.aov-arcana-total-icon {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--aov-muted);
+}
+.aov-arcana-total-icon > svg {
+  width: 100%;
+  height: 100%;
+}
+.aov-arcana-total > dd {
+  margin: 0;
   color: var(--aov-text);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
