@@ -18,6 +18,7 @@ import { buildPath, legacyBuildTarget } from "./lib/build-address"
 import { usePageHead } from "./lib/seo/use-page-head"
 import { TooltipProvider } from "@aov/ui/components/tooltip"
 import { useScrollMemory } from "./lib/use-scroll-memory"
+import { useTrail } from "./lib/use-way-up"
 import { WikiPageFiles } from "./components/wiki-page-gone"
 import { OnDemandPage, pageFile, usePagesAhead, type PageFile } from "./components/page-files"
 
@@ -116,6 +117,8 @@ export default function App() {
   const { locale } = useWikiContext()
   const { pathname } = useLocation()
   useScrollMemory(wikiScrollKey(pathname))
+  // Each page is written down under its entry of the history, so a link up to it goes back to it (wiki-way-up.tsx).
+  useTrail()
   usePagesAhead(PAGES_AHEAD)
 
   return (

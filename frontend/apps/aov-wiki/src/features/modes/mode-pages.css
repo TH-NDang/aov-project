@@ -329,13 +329,14 @@ a.wiki-mode-row:active {
   color: var(--aov-muted);
 }
 
-/* One mode on wide screens: the trail, then the banner close under it. */
-.wiki-mode-detail > .wiki-mode-breadcrumb {
+/* One mode on wide screens: the way up, then the banner close under it. */
+.wiki-mode-detail > .wiki-mode-way-up {
+  justify-self: start;
   margin-bottom: -12px;
 }
-/* Stands where the trail will be while the mode loads. */
+/* Stands where the way up will be while the mode loads. */
 .wiki-mode-skeleton-trail {
-  width: 220px;
+  width: 120px;
   height: 20px;
   margin-bottom: -8px;
   border-radius: var(--aov-radius-control);

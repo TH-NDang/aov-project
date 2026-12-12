@@ -45,14 +45,7 @@ export function TestServerPage() {
   if (!picked)
     return (
       <>
-        <CatalogHeading
-          title={title}
-          trail={[
-            { label: t("Trang chủ", "Home"), to: href("/") },
-            { label: t("Ghi chú cập nhật", "Patch notes"), to: href("/updates") },
-            { label: title },
-          ]}
-        />
+        <CatalogHeading title={title} up={{ label: t("Ghi chú cập nhật", "Patch notes"), to: href("/updates") }} />
         <div role="status" className="wiki-updates-state wiki-mascot-state">
           <p>{text("Hiện chưa có bản thử nghiệm.", "Nothing on the test server right now.")}</p>
           <Link to={href("/updates")}>{text("Xem ghi chú cập nhật", "See the patch notes")}</Link>

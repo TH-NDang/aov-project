@@ -26,11 +26,15 @@
   và tự cuộn nếu cửa sổ thấp, không hiện thanh cuộn: mép trên hoặc dưới còn nội dung thì mờ dần (xem "Thanh cuộn" dưới); dưới 1180px chỉ còn các ổ 36px, các nhóm ngăn nhau bằng một vạch xám ngắn, nhãn thu thành
   chấm cùng màu ở góc, tên và chi tiết nằm trong chú thích. Trang chủ không có sidebar vì đã có các ô mục. Chi tiết tướng (`HeroDetailLayout`) cũng có sidebar trên
   wide: ảnh tướng nằm trong cột trang bên phải sidebar, vẫn bắt đầu dưới thanh đầu trang trong suốt. Phía trên tên tướng
-  là breadcrumb Trang chủ › Tướng › tên tướng (`WikiBreadcrumb` trong `src/components/wiki-breadcrumb.tsx`) thay cho
-  nút quay lại. Trên compact các mục nằm trong tấm mục lục mở từ header.
+  là liên kết lên “‹ Tướng” (`WikiWayUp` trong `src/components/wiki-way-up.tsx`), không phải breadcrumb: logo và
+  sidebar đã dẫn về trang chủ và các mục, tên trang đã ở tiêu đề. Người đọc đi xuống từ danh sách tướng trong lượt xem
+  này thì liên kết quay lại đúng bước đó của lịch sử, danh sách đứng như lúc rời (bộ lọc, vị trí cuộn); không thì mở
+  danh sách mới (`src/lib/use-way-up.ts`, bộ nhớ chung `@aov/ui/lib/page-trail` như Stream). Trên compact các mục nằm
+  trong tấm mục lục mở từ header.
 - Mỗi trang danh sách mở bằng `CatalogHeading` (`src/layout/catalog-heading.tsx`): tiêu đề (`title`), tối đa một dòng mờ
-  (`lead`), tối đa một nút hoặc phiên bản dữ liệu bên phải (`action`), và breadcrumb (`trail`) cho trang con, cùng kiểu
-  với trang tướng, chế độ và bản đồ. Trên compact phần này không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
+  (`lead`), tối đa một nút hoặc phiên bản dữ liệu bên phải (`action`), và liên kết lên mục cha (`up`) cho trang con, cùng
+  kiểu với trang tướng, chế độ và bản cập nhật. Trang Bản đồ là một mục của sidebar nên không có liên kết lên; dòng tên
+  chế độ dưới tiêu đề dẫn tới chế độ. Trên compact phần này không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
   truyền `compact` để giữ lại.
 - Sau đầu trang là điều khiển: tìm trước, lọc sau. Trên compact bộ lọc gom vào `PublicFilterSheet` hoặc một hàng cuộn
   ngang. Rồi đến nội dung, dùng hết cột trang; đoạn văn dài hẹp hơn, tối đa 72ch.
@@ -390,7 +394,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   đa hai thứ và không có tóm tắt thu thành một dòng nét đứt. Hàng hiện dần khi cuộn.
 - `/updates/:code` hiển thị thay đổi của một bản (`PatchContent`, dữ liệu gom trong `use-patch-notes.ts`). Nguồn lấy từ
   `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Đầu trang (`PatchBanner`) là khung game: ảnh
-  nền mờ của tướng đầu tiên, bên trái breadcrumb (chỉ wide), nhãn trạng thái, tên bản, mùa và ngày, hàng chip thị trường
+  nền mờ của tướng đầu tiên, bên trái liên kết lên “‹ Ghi chú cập nhật” (chỉ wide), nhãn trạng thái, tên bản, mùa và ngày, hàng chip thị trường
   (`PatchMarketChips`: cờ, tên, ngày, "sớm/muộn N ngày", liên kết nguồn trong chip; nguồn không thuộc thị trường thành
   chip riêng); bên phải các thẻ ảnh dọc của tướng (mạnh nhất trước, tướng chưa có ảnh thành thẻ "?"), thẻ cuối đếm tất
   cả tướng; khung hẹp giấu bớt thẻ. Trên compact các thẻ ở trên, cuộn ngang. Dưới đầu trang là tóm tắt, rồi
@@ -403,7 +407,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   bày có nút "Thử nghiệm" viền nét đứt màu cảnh báo ở góc (cạnh số bản cập nhật trên điện thoại), và dòng thời gian mở
   đầu bằng thẻ của bản đó (`PatchRow` với `testServer`): nền sọc, viền nét đứt, nhãn Máy chủ thử nghiệm, ngày mở thử
   nghiệm ở cột ngày, đếm cả tướng và kho. Cả hai mở `/updates/test-server` (`TestServerPage`), trang dùng lại thân của
-  trang một bản (`PatchContent` với `testServer`): breadcrumb kết thúc ở "Máy chủ thử nghiệm", nhãn ở trên tên bản, dưới
+  trang một bản (`PatchContent` với `testServer`): nhãn ở trên tên bản, dưới
   tên là ngày mở và ngày dự kiến, đầu nội dung có lời nhắc "Có thể thay đổi trước khi ra mắt." trên nền sọc, dải video
   tên "Video trải nghiệm" với cổng "Dự kiến" nét đứt ở ngày ra mắt; tướng và kho vẽ theo hiện tại vì bản chưa ra. Nhiều
   bản cùng thử nghiệm thì có hàng chọn bản (`?patch=`); không có bản nào thì trang nói vậy và dẫn về Ghi chú cập nhật.
@@ -462,7 +466,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   khóa hoặc chưa có ảnh là ô vuông nhỏ một cột với dấu tròn (ổ khóa khi chưa mở khóa), bóng ảnh nhạt màu nếu có. Lưới 6
   cột (4 dưới 1180px) tự lấp chỗ trống bằng ô nhỏ. Trên điện thoại tường là bộ sưu tập hai cột, mọi ô một cột, ảnh tối
   dần từ chân. Cuối trang ghi số chế độ chưa rõ lịch mở và lịch mở là lịch ghi nhận từ sảnh game.
-- `/modes/:code` trên wide mở bằng breadcrumb Trang chủ › Chế độ chơi › tên chế độ, rồi banner (`ModeBanner`,
+- `/modes/:code` trên wide mở bằng liên kết lên “‹ Chế độ chơi”, rồi banner (`ModeBanner`,
   `mode-banner.tsx`): cao 300px, viền mảnh bo góc như banner các trang danh sách, ảnh chế độ làm nền, góc dưới trái là tấm biển nhóm,
   tên lớn chữ sáng và thời lượng · số người · tình trạng; nút nguồn ảnh ở góc dưới phải. Trên điện thoại banner trải sát
   hai mép, ảnh chạy lên sau thanh đầu trang trong suốt (thanh mờ dần khi cuộn), kết thúc bằng đường kẻ xám có viên đá.

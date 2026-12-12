@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react"
-import { Link } from "react-router"
+import { WayBackLink } from "@/components/way-back-link"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowLeft } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
@@ -41,10 +41,10 @@ export function ImportHeroWorkspace() {
         title="Nhập tướng"
         actions={
           <Button asChild variant="outline">
-            <Link to="/hero">
+            <WayBackLink to="/hero">
               <ArrowLeft className="size-4" />
               Danh sách tướng
-            </Link>
+            </WayBackLink>
           </Button>
         }
       />

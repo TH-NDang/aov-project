@@ -58,6 +58,9 @@ An allow list in a lint rule holds only code that existed when the rule came, an
   Do not leave a re-export file behind after moving code.
 - When a screen or component is replaced, delete the old files, their tests, their CSS and the paragraphs of the docs
   that describe them in the same change.
+- A page under another one has a single way back to it, in its own head: no breadcrumb trail. It goes back through
+  the history when the reader came down from that page, so a list returns with its filters and scroll
+  (`@aov/ui/lib/page-trail`; `WikiWayUp` in the Wiki, `WayBackLink` in Admin, `PlaceTrail` in Stream).
 - Never branch on display text. Values are codes (`"OWN" | "CAPTURED"`); labels live in a lookup table.
 - Interface words of the Wiki, Stream and `packages/ui` keep their English beside the Vietnamese: `text("…", "…")`,
   a row `[vietnamese, english]` or an object `{ vi, en }` / `{ label, english }`, never in a second table elsewhere.

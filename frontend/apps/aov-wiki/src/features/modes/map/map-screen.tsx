@@ -14,7 +14,6 @@ import {
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
 import { GameFrame } from "../../../components/game-frame"
-import { WikiBreadcrumb } from "../../../components/wiki-breadcrumb"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { PublicMap } from "../mode-api"
 import { MapBoard } from "./map-board"
@@ -218,15 +217,6 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     const view: BoardView = read === "lanes" ? "lanes" : read === "tempo" ? "tempo" : "map"
     return (
       <div className="wiki-map-page" data-layout="wide">
-        <WikiBreadcrumb
-          className="wiki-map-breadcrumb"
-          steps={[
-            { label: text("Trang chủ", "Home"), to: href("/") },
-            { label: text("Chế độ chơi", "Game modes"), to: href("/modes") },
-            { label: map.modeName, to: href(`/modes/${encodeURIComponent(code)}`) },
-            { label: text("Bản đồ", "Map") },
-          ]}
-        />
         {heading}
         <MapContents parts={parts} read={read} end={view === "map" && areasToggle} />
         <div className="wiki-map-stage">

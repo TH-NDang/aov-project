@@ -3,6 +3,7 @@ import { useCatalogScopePreference } from "@/features/publishing/components/cata
 import { HeroTimeline } from "@/features/publishing/components/workspace/hero-timeline"
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react"
 import { Link, useBeforeUnload, useNavigate } from "react-router"
+import { WayBackLink } from "@/components/way-back-link"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   ArrowLeft,
@@ -1155,7 +1156,7 @@ export function PublishingWorkspace({
               <div className="flex min-w-0 flex-1 items-center gap-2">
                 {!onUnsavedChange && (
                   <Button variant="ghost" size="icon" asChild>
-                    <Link
+                    <WayBackLink
                       to="/hero"
                       aria-label="Danh sách tướng"
                       onClick={(event) => {
@@ -1163,7 +1164,7 @@ export function PublishingWorkspace({
                       }}
                     >
                       <ArrowLeft className="size-4" />
-                    </Link>
+                    </WayBackLink>
                   </Button>
                 )}
                 <HeroAsset

@@ -1,7 +1,7 @@
 import { changeKindLabel } from "@aov/ui/lib/change-kinds"
 import type { ReactNode } from "react"
 import { ChangeKindMark } from "../../components/change-tag"
-import { WikiBreadcrumb, type BreadcrumbStep } from "../../components/wiki-breadcrumb"
+import { WikiWayUp } from "../../components/wiki-way-up"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { useJump } from "./use-patch-place"
@@ -25,7 +25,7 @@ export interface BannerHero {
  */
 export function PatchBanner({
   title,
-  trail,
+  up,
   tag,
   facts,
   markets,
@@ -36,7 +36,8 @@ export function PatchBanner({
   testServer,
 }: {
   title: string
-  trail: BreadcrumbStep[]
+  /** The section above the patch, which the wide banner leads up to. */
+  up: { label: string; to: string }
   /** The patch's state, such as the test server mark or "Current". */
   tag?: ReactNode
   facts: ReactNode
@@ -63,7 +64,7 @@ export function PatchBanner({
         )}
       </div>
       <div className="wiki-patch-banner-text">
-        {wide && <WikiBreadcrumb className="wiki-patch-banner-trail" steps={trail} />}
+        {wide && <WikiWayUp className="wiki-patch-banner-way-up" {...up} />}
         {tag && <div className="wiki-patch-banner-tag">{tag}</div>}
         <h1>{title}</h1>
         <div className="wiki-patch-banner-facts">{facts}</div>

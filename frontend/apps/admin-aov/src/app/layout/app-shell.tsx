@@ -12,7 +12,7 @@ import { SiteHeader } from "./site-header"
 import { AdminNavProvider } from "./nav/admin-nav"
 import { CompactNavigation, SideNavigation } from "./nav/navigation"
 import "./nav/admin-nav.css"
-import { AdminBreadcrumb } from "./admin-breadcrumb"
+import { useTrail } from "@/hooks/use-way-up"
 import { CommandSearchProvider } from "./command-search"
 import { NavigationProgress } from "./navigation-progress"
 import { usePagesAhead } from "./pages-ahead"
@@ -38,6 +38,8 @@ export function AppShell() {
   const content = useRef<HTMLDivElement>(null)
   useContentScrollMemory(content)
   usePagesAhead()
+  // Each page is written down under its entry of the history, so a page's way back can return to it (use-way-up.ts).
+  useTrail()
   return (
     <BackgroundTasksProvider>
       <AccountPreferences />
@@ -53,7 +55,6 @@ export function AppShell() {
                 ref={content}
                 className={`${importing ? "hidden" : "flex"} min-h-0 min-w-0 flex-1 flex-col overflow-auto`}
               >
-                <AdminBreadcrumb />
                 <Outlet />
               </div>
               <ImportWorkspaceHost />

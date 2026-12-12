@@ -198,11 +198,7 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
     <>
       <PatchBanner
         title={title}
-        trail={[
-          { label: t("Trang chủ", "Home"), to: href("/") },
-          { label: t("Ghi chú cập nhật", "Patch notes"), to: href("/updates") },
-          { label: testServer ? t("Máy chủ thử nghiệm", "Test server") : title },
-        ]}
+        up={{ label: t("Ghi chú cập nhật", "Patch notes"), to: href("/updates") }}
         tag={tag}
         facts={facts}
         markets={markets}

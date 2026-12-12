@@ -372,19 +372,16 @@ const routes: RouteObject[] = [
           },
           {
             path: "tournaments/:tournamentId",
-            handle: {
-              ...handle((match) => (
-                <TournamentCrumb tournamentId={match.params.tournamentId} fallback="Chi tiết giải" />
-              )),
-              ownTrail: true,
-            },
+            handle: handle((match) => (
+              <TournamentCrumb tournamentId={match.params.tournamentId} fallback="Chi tiết giải" />
+            )),
             lazy: async () => ({
               Component: (await import("@/features/competition/competition-workspace")).CompetitionWorkspace,
             }),
           },
           {
             path: "tournaments/:tournamentId/matches/:seriesId",
-            handle: { ...title("Trận đấu"), ownTrail: true },
+            handle: title("Trận đấu"),
             lazy: async () => ({ Component: (await import("@/features/esports/pages/match-page")).MatchPage }),
           },
           {

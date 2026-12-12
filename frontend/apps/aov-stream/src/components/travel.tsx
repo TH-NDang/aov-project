@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { flushSync } from "react-dom"
 import { useLocation, useNavigationType, type Location } from "react-router"
-import { entryIndex } from "../lib/page-history"
+import { entryIndex } from "@aov/ui/lib/page-trail"
 import { entryKey, landsAtTop, opensPart, placeMemory, searchesAnew, wayOf, type Step, type Way } from "../lib/travel"
 import { EntryContext, keepChoices, type Entry } from "../lib/use-entry-state"
 import "./travel.css"

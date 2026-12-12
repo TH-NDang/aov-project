@@ -1,0 +1,28 @@
+/* A quiet link above a page title: a chevron and the section's name, muted until pointed at. */
+.wiki-way-up {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 2px;
+  margin-left: -6px;
+  padding: 2px 8px 2px 2px;
+  border-radius: var(--aov-radius-control);
+  color: var(--aov-muted);
+  text-decoration: none;
+  transition:
+    color 150ms,
+    background-color 150ms;
+}
+.wiki-way-up:is(:hover, :focus-visible) {
+  background: var(--aov-raised);
+  color: var(--aov-accent);
+}
+.wiki-way-up > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-way-up > svg {
+  flex: none;
+}

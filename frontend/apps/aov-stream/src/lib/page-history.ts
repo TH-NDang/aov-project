@@ -1,11 +1,9 @@
 import { NavigationType, UNSAFE_createBrowserHistory, parsePath, type HistoryRouterProps, type To } from "react-router"
+import { entryIndex } from "@aov/ui/lib/page-trail"
 import { addsEntry } from "./page-steps.ts"
 
 type History = HistoryRouterProps["history"]
 type Listener = Parameters<History["listen"]>[0]
-
-/** The place of the entry in view in this visit's history, the first page of the visit at 0. */
-export const entryIndex = () => (window.history.state as { idx?: number } | null)?.idx ?? 0
 
 /** Whether this visit has a page before the one in view, so Back stays on the site. */
 export const hasPageBefore = () => entryIndex() > 0

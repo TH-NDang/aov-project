@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Link, useParams } from "react-router"
+import { useParams } from "react-router"
+import { WayBackLink } from "@/components/way-back-link"
 import { ArrowLeft, Download } from "lucide-react"
 import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import { Badge } from "@aov/ui/components/badge"
@@ -282,9 +283,9 @@ export function AutoChessEditorPage() {
 
 function Back({ modeId }: { modeId: string }) {
   return (
-    <Link to={`/game-modes/${modeId}`} className="inline-flex items-center gap-1">
+    <WayBackLink to={`/game-modes/${modeId}`} className="inline-flex items-center gap-1">
       <ArrowLeft className="size-4" /> Chế độ
-    </Link>
+    </WayBackLink>
   )
 }
 

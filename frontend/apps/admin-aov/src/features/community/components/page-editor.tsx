@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentType } from "react"
 import { Link, useBeforeUnload, useLocation, useNavigate, useParams, useSearchParams } from "react-router"
+import { WayBackLink } from "@/components/way-back-link"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   ArrowLeft,
@@ -234,7 +235,7 @@ function Editor({
   return (
     <Page className="@container/profile-editor mx-auto w-full max-w-[1400px] gap-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link
+        <WayBackLink
           className="type-body flex w-fit min-w-0 items-center gap-2 text-muted-foreground hover:text-foreground"
           to={back?.to ?? profileDirectoryPath(entry.kind, content.personRoles)}
         >
@@ -246,7 +247,7 @@ function Editor({
                 ? content.personRoles?.map((role) => personRoleLabels[role]).join(", ") || "Nhân sự"
                 : profileKindLabels[entry.kind]}
           </span>
-        </Link>
+        </WayBackLink>
         <span className="type-meta">{community ? "Chỉnh sửa hồ sơ" : "Biên tập hệ thống giải"}</span>
       </div>
       <header className="overflow-hidden rounded-2xl border bg-card">

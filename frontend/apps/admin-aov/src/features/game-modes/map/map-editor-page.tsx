@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Link, useParams } from "react-router"
+import { useParams } from "react-router"
+import { WayBackLink } from "@/components/way-back-link"
 import { ArrowLeft, Download, FileUp, X } from "lucide-react"
 import type { MapContent } from "@aov/ui/lib/battle-map"
 import { useContentTop } from "@aov/ui/hooks/use-content-top"
@@ -227,9 +228,9 @@ export function MapEditorPage() {
 
 function Back({ modeId }: { modeId: string }) {
   return (
-    <Link to={`/game-modes/${modeId}`} className="inline-flex items-center gap-1">
+    <WayBackLink to={`/game-modes/${modeId}`} className="inline-flex items-center gap-1">
       <ArrowLeft className="size-4" /> Chế độ
-    </Link>
+    </WayBackLink>
   )
 }
 

@@ -70,10 +70,10 @@
   right: 16px;
   bottom: 16px;
 }
-/* The trail above the name: Home, Heroes, then the hero. */
-.wiki-hero-profile-breadcrumb {
+/* The way up above the name, back to the heroes. */
+.wiki-hero-profile-way-up {
   justify-self: start;
-  margin: 0 0 14px -4px;
+  margin-bottom: 14px;
 }
 .wiki-hero-profile-identity {
   display: flex;
