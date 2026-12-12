@@ -1,32 +1,15 @@
 import { useEffect } from "react"
 import { useLocation, useNavigate, useNavigationType } from "react-router"
-import { entryIndex } from "./page-history.ts"
-import { trailMemory } from "./page-steps.ts"
+import { storedTrail } from "@aov/ui/lib/page-trail"
 
-const STORED = "stream-trail"
-
-/** The pages of this tab's visit; a browser that keeps nothing starts each visit without them. */
-function stored() {
-  try {
-    return sessionStorage.getItem(STORED)
-  } catch {
-    return null
-  }
-}
-
-const memory = trailMemory(typeof window === "undefined" ? null : stored())
+const trail = storedTrail("stream-trail")
 
 /** Writes down the page of each entry of the history as the reader comes to it, for the way back up to it. */
 export function useTrail() {
   const location = useLocation()
   const action = useNavigationType()
   useEffect(() => {
-    memory.visit(entryIndex(), location.pathname, action === "PUSH")
-    try {
-      sessionStorage.setItem(STORED, memory.save())
-    } catch {
-      // A link up then opens its page anew, at its top.
-    }
+    trail.visit(location.pathname, action === "PUSH")
   }, [location, action])
 }
 
@@ -38,7 +21,7 @@ export function useTrail() {
 export function useWayUp() {
   const navigate = useNavigate()
   return (pathname: string) => {
-    const step = memory.back(entryIndex(), pathname)
+    const step = trail.stepBackTo(pathname)
     return step == null ? null : () => void navigate(step)
   }
 }
