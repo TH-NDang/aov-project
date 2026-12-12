@@ -16,9 +16,11 @@ export interface SearchIndexSkin {
   rarity?: string
   /** The group its badge is filed under. */
   group?: string
-  /** Its portrait, else its head or artwork; the sized copies come from the address (ADR-055). */
+  /**
+   * Its portrait, else its head or artwork; the sized copies come from the address (ADR-055). The large artwork is left
+   * out: only the best answer shows it, read then with the hero's skins.
+   */
   portrait?: { url: string; focalPoint?: FocalPoint }
-  art?: string
 }
 
 export interface SearchIndexSkill {

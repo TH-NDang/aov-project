@@ -33,8 +33,8 @@ public record HeroSearchIndexView(
      * @param key      the skin's key in its hero, as the skin library names it
      * @param rarity   the code of the skin's badge, from which the Wiki reads its tier
      * @param group    the group the badge is filed under
-     * @param portrait the skin's portrait, or its head or artwork when it has none
-     * @param art      the skin's large artwork
+     * @param portrait the skin's portrait, or its head or artwork when it has none; the large artwork is left out, as
+     *                 only the best answer shows it and the Wiki reads it with the hero's skins then
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Skin(
@@ -42,8 +42,7 @@ public record HeroSearchIndexView(
             String name,
             @Nullable String rarity,
             @Nullable String group,
-            @Nullable Picture portrait,
-            @Nullable String art
+            @Nullable Picture portrait
     ) {
     }
 

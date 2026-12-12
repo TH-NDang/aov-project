@@ -320,7 +320,7 @@ class PublicSkinCatalogTest {
     }
 
     @Test
-    void searchIndexListsEverySkinSlimByHeroWithItsFirstUsablePictureAndArtwork() {
+    void searchIndexListsEverySkinSlimByHeroWithItsFirstUsablePicture() {
         var hero = candidate("airi", UUID.randomUUID(), null, 1);
         when(repository.candidates(context.rulesetId(), now)).thenReturn(List.of(hero));
         UUID skinsId = hero.getSkinsId();
@@ -352,11 +352,9 @@ class PublicSkinCatalogTest {
         assertThat(result.byHero().get(hero.getHeroId())).containsExactly(
                 new HeroSearchIndexView.Skin("airi-quang-vinh-1", "Quang Vinh", "s17-thuong-hang-vn-1",
                         "theme-thuong-hang", new HeroSearchIndexView.Picture("https://img.athahub.com/assets/head.webp",
-                                new MediaAssetReference.FocalPoint(0.5, 0.3)),
-                        null),
+                                new MediaAssetReference.FocalPoint(0.5, 0.3))),
                 new HeroSearchIndexView.Skin("airi-ninja-1", "Ninja", "a-vn-2", "rank-a",
-                        new HeroSearchIndexView.Picture(asset(later.getPortraitId()).currentVersion().url(), null),
-                        asset(later.getArtId()).currentVersion().url()));
+                        new HeroSearchIndexView.Picture(asset(later.getPortraitId()).currentVersion().url(), null)));
         assertThat(result.groups()).extracting(PublicSkinCatalogView.Group::code)
                 .containsExactly("rank-a", "theme-thuong-hang");
         verifyNoInteractions(shop, releases);

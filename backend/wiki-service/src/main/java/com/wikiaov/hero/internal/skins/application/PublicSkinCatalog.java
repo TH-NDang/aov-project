@@ -118,7 +118,7 @@ public class PublicSkinCatalog {
 
     /**
      * Every skin of the library in the market today, slim, by hero, for the site search (03, hero search index): its
-     * name, its badge, one picture and the artwork. The heroes and their skins are those {@link #read} lists.
+     * name, its badge and one picture. The heroes and their skins are those {@link #read} lists.
      */
     public SearchSkins searchIndex(String region, String locale) {
         HeroValidation.locale(locale);
@@ -164,11 +164,9 @@ public class PublicSkinCatalog {
                 .map(asset -> new HeroSearchIndexView.Picture(asset.currentVersion().url(),
                         asset.currentVersion().focalPoint()))
                 .orElse(null);
-        var art = usable(assets, skin.getArtId());
 
         return new HeroSearchIndexView.Skin(skin.getSkinKey(), row.skinName(), skin.getRarityCode(),
-                row.badge() == null ? null : row.badge().getGroupCode(), picture,
-                art == null ? null : art.currentVersion().url());
+                row.badge() == null ? null : row.badge().getGroupCode(), picture);
     }
 
     /** Each hero's skins come from the revision the hero catalog shows at the same moment (ADR-016). */

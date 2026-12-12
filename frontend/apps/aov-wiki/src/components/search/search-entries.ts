@@ -115,6 +115,8 @@ export interface SearchEntry {
   text?: string
   /** Large artwork for the card of the best result. */
   art?: string
+  /** A skin's hero and key, by which the card of the best result reads its large artwork. */
+  skin?: { hero: string; key: string }
   /** The roles and lanes a hero's card names. */
   marks?: { glyph: HeroGlyphName; label: string }[]
   /** Pages next to it, such as a hero's skins and builds, offered on the card of the best result. */
@@ -232,7 +234,8 @@ function skinEntries({ index, href }: SearchSources): SearchEntry[] {
         order: rank ? SKIN_RANKS.indexOf(rank) : SKIN_RANKS.length,
         picture: { type: "portrait", src: skin.portrait?.url, focus: skin.portrait?.focalPoint },
         note: { type: "text", text: hero.name },
-        art: skin.art ?? skin.portrait?.url,
+        art: skin.portrait?.url,
+        skin: { hero: hero.code, key: skin.key },
       } satisfies SearchEntry
     }),
   )

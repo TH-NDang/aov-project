@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
-import { useWikiText } from "../../context/wiki-context"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { heroSkinsQuery } from "../../lib/skin-api"
 import { HeroGlyph } from "../hero-glyph"
 import { WikiIcon } from "../wiki-icon"
 import { WikiImage } from "../wiki-image"
@@ -35,7 +37,7 @@ export function SearchTopCard({
   onPick: (entry: SearchEntry, to?: string) => void
 }) {
   const text = useWikiText()
-  const art = entry.art
+  const art = useTopArt(entry)
   return (
     <div className="wiki-search-top" data-kind={entry.kind}>
       <Link
@@ -102,4 +104,17 @@ export function SearchTopCard({
       )}
     </div>
   )
+}
+
+/**
+ * The artwork of the best answer. The search index carries a skin's portrait only, so a skin reads its large artwork
+ * with its hero's skins (one small read, kept for the hero page too); its portrait stands in when it has none.
+ */
+function useTopArt(entry: SearchEntry) {
+  const { region, locale } = useWikiContext()
+  const skin = entry.skin
+  const skins = useQuery({ ...heroSkinsQuery({ region, locale }, skin?.hero ?? ""), enabled: !!skin })
+  if (!skin) return entry.art
+  const art = skins.data?.items.find((item) => item.skinKey === skin.key)?.art?.currentVersion?.url
+  return art ?? (skins.isPending ? undefined : entry.art)
 }

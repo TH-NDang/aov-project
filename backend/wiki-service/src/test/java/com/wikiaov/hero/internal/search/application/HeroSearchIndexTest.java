@@ -70,7 +70,7 @@ class HeroSearchIndexTest {
         when(profiles.contents(Set.of(airi.profileId(), zata.profileId()))).thenReturn(Map.of(
                 airi.profileId(), profile(new ProfileTranslation("vi-VN", "Airi", null, null, null)),
                 zata.profileId(), profile(new ProfileTranslation("en-US", "Zata", null, null, null))));
-        var skin = new HeroSearchIndexView.Skin("airi-ninja-1", "Ninja", "a-vn-2", "rank-a", null, null);
+        var skin = new HeroSearchIndexView.Skin("airi-ninja-1", "Ninja", "a-vn-2", "rank-a", null);
         var group = new PublicSkinCatalogView.Group("rank-a", SkinBadgeGroupKind.RANK, "A");
         when(skins.searchIndex("VN", "vi-VN")).thenReturn(new PublicSkinCatalog.SearchSkins(
                 Map.of(airi.identity().getId(), List.of(skin), zata.identity().getId(), List.of()), List.of(group)));

@@ -3390,10 +3390,10 @@ change set, sai trả 422 `HERO_INVALID_CONTENT`; change set không tồn tại 
   `INVALID_QUERY_PARAMETER`.
 - `GET /hero-search-index?region=VN&locale=vi-VN` công khai (12/12/2026): chỉ mục gọn cho ô tìm kiếm chung của Wiki,
   một lần tải thay cho cả danh mục `/skins` (19 trang). Trả `{heroes: [{id, code, name, skins: [Skin], skills: [Skill]}],
-  groups: [{code, kind, name}]}`, tướng xếp theo mã. `Skin = {key, name, rarity?, group?, portrait?: {url, focalPoint?},
-  art?}`: các trang phục của thư viện Trang phục ở thị trường hôm nay (cùng cách chọn revision, bỏ trang phục mặc định,
-  thứ tự như thư viện); `rarity` là mã nhãn, `group` là nhóm của nhãn, `portrait` là ảnh chân dung (không có thì ảnh đầu
-  rồi ảnh lớn), `art` là địa chỉ ảnh lớn. `Skill = {key, slot?, name, icon?}`: các chiêu của revision mà trang tướng
+  groups: [{code, kind, name}]}`, tướng xếp theo mã. `Skin = {key, name, rarity?, group?, portrait?: {url, focalPoint?}}`:
+  các trang phục của thư viện Trang phục ở thị trường hôm nay (cùng cách chọn revision, bỏ trang phục mặc định, thứ tự
+  như thư viện); `rarity` là mã nhãn, `group` là nhóm của nhãn, `portrait` là ảnh chân dung (không có thì ảnh đầu rồi
+  ảnh lớn). Không có ảnh lớn: chỉ thẻ kết quả đầu cần nó, Wiki đọc lúc đó từ `/skins?hero=`. `Skill = {key, slot?, name, icon?}`: các chiêu của revision mà trang tướng
   đang hiện, theo thứ tự bộ chiêu; `slot` là 0 cho nội tại, 1–3 cho chiêu theo vị trí nguồn nhập ghi rồi theo khóa, không
   rõ thì bỏ; `icon` là ảnh của chiêu, không có thì lấy từ thư viện ảnh chiêu của tướng theo đúng quy tắc trang tướng.
   `groups` như `/skins`. Không có mô tả, giá, nguồn ảnh hay các bản ảnh cỡ nhỏ (Wiki suy ra từ địa chỉ, ADR-055). Tướng
