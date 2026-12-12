@@ -108,13 +108,17 @@ function withinOneEdit(a: string, b: string) {
   return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1)
 }
 
-/** How well one name answers the search, or undefined when it does not. */
-export function nameRank(name: SearchName, query: SearchQuery): number | undefined {
+/**
+ * How well one name answers the search, or undefined when it does not. A slip of one letter is forgiven only with
+ * `typos`: the search asks for that only once nothing answers as typed.
+ */
+export function nameRank(name: SearchName, query: SearchQuery, typos = true): number | undefined {
   if (!name.joined) return undefined
   if (name.folded === query.folded || name.joined === query.joined) return MATCH_RANK.exact
   if (name.folded.startsWith(query.folded) || name.joined.startsWith(query.joined)) return MATCH_RANK.start
   if (query.words.every((typed) => name.words.some((word) => word.startsWith(typed)))) return MATCH_RANK.words
   if (name.folded.includes(query.folded) || name.joined.includes(query.joined)) return MATCH_RANK.inside
+  if (!typos) return undefined
   // A slip of one letter is only forgiven in a word long enough to tell it from another.
   if (
     query.joined.length >= 4 &&
@@ -129,15 +133,15 @@ export function nameRank(name: SearchName, query: SearchQuery): number | undefin
 }
 
 /** How well an entry answers the search, the lower the better, or undefined when it does not. */
-export function searchRank(entry: PreparedSearchable, query: SearchQuery): number | undefined {
+export function searchRank(entry: PreparedSearchable, query: SearchQuery, typos = true): number | undefined {
   let best: number | undefined
   for (const name of entry.names) {
-    const rank = nameRank(name, query)
+    const rank = nameRank(name, query, typos)
     if (rank !== undefined && (best === undefined || rank < best)) best = rank
     if (best === MATCH_RANK.exact) return best
   }
   for (const name of entry.related) {
-    const rank = nameRank(name, query)
+    const rank = nameRank(name, query, typos)
     if (rank !== undefined && (best === undefined || rank + MATCH_RANK.related < best)) best = rank + MATCH_RANK.related
   }
   if (best !== undefined) return best
@@ -278,19 +282,27 @@ export interface RankOptions {
   worstRank?: Partial<Record<string, number>>
 }
 
-/** Every entry the search finds, best first. */
+/**
+ * Every entry the search finds, best first. Slips of one letter are forgiven only when no name answers what was typed
+ * as it is: otherwise every short word one letter away ("song" for "rong") would bury the names that do.
+ */
 export function rankEntries<T extends RankableEntry>(
   entries: readonly T[],
   query: SearchQuery,
   locale: string,
   { worstRank = {} }: RankOptions = {},
 ): RankedEntry<T>[] {
-  const ranked: RankedEntry<T>[] = []
-  for (const entry of entries) {
-    const rank = searchRank(entry.search, query)
-    const worst = worstRank[entry.kind]
-    if (rank !== undefined && (worst === undefined || rank <= worst)) ranked.push({ entry, rank })
+  const find = (typos: boolean) => {
+    const found: RankedEntry<T>[] = []
+    for (const entry of entries) {
+      const rank = searchRank(entry.search, query, typos)
+      const worst = worstRank[entry.kind]
+      if (rank !== undefined && (worst === undefined || rank <= worst)) found.push({ entry, rank })
+    }
+    return found
   }
+  let ranked = find(false)
+  if (!ranked.some((result) => result.rank < MATCH_RANK.text)) ranked = find(true)
   const collator = new Intl.Collator(locale, { sensitivity: "base", numeric: true })
   return ranked.sort(
     (a, b) =>

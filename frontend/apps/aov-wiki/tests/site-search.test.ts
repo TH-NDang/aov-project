@@ -137,6 +137,18 @@ test("results come best first, retired ones after those still in the game, then 
   )
 })
 
+test("slips of one letter are forgiven only when nothing answers as typed", () => {
+  const entries = [entry("skin", "Rồng bé bự"), entry("item", "Song đao"), entry("hero", "Nakroth")]
+  assert.deepEqual(
+    rankEntries(entries, searchQuery("rong")!, "vi-VN").map(({ entry }) => entry.name),
+    ["Rồng bé bự"],
+  )
+  assert.deepEqual(
+    rankEntries(entries, searchQuery("nakrt")!, "vi-VN").map(({ entry }) => entry.name),
+    ["Nakroth"],
+  )
+})
+
 test("a kind with a worst rank is left out of looser matches", () => {
   const entries = [entry("filter", "Đi rừng"), entry("hero", "Arduin")]
   assert.deepEqual(
