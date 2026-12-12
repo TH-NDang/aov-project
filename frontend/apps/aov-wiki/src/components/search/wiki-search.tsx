@@ -15,7 +15,8 @@ import { rememberSearch } from "../../lib/recent-searches"
 import { SITE_NAME } from "../../lib/seo/page-meta"
 import { WikiIcon } from "../wiki-icon"
 import { SEARCH_KINDS, searchKindOfPage, type SearchEntry } from "./search-entries"
-import { SearchResults, type SearchFindings, type SearchOption, type SearchTab } from "./search-results"
+import { SearchResults, type SearchFindings, type SearchOption } from "./search-results"
+import type { SearchTab } from "./search-tabs"
 import { useAddressSearch, useSearchShortcut } from "./search-entry-points"
 import { useSearchEntries } from "./use-search-entries"
 import { WikiSearchStart, type StartEntry } from "./wiki-search-start"
@@ -133,7 +134,8 @@ export function WikiSearch({
     const target = option.to ?? option.entry?.to
     if (!target) return
     void navigate(target, { replace, state: option.to ? undefined : option.entry?.state })
-    finish(true)
+    // A section offered when nothing was found is no search worth remembering.
+    finish(!!option.entry)
   }
   function openStart(entry: StartEntry | undefined) {
     if (!entry) return
@@ -277,7 +279,7 @@ export function WikiSearch({
               pending={pending}
               failed={failed}
               onHover={(id) => setActive(optionAt(id))}
-              onPick={() => finish(true)}
+              onPick={(entry) => finish(!!entry)}
             />
           )}
           {size !== "sheet" && (

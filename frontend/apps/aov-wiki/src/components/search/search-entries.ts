@@ -113,6 +113,11 @@ export interface SearchEntry {
   note?: SearchNote
   /** A longer text: a piece of it shows when the search matched there, and the card of the best result shows it. */
   text?: string
+  /**
+   * Every word the search reads beyond the names, where that is more than `text` (an item's description, effects and
+   * stats besides its short line): the piece shown for a result found only there comes from it.
+   */
+  found?: string
   /** Large artwork for the card of the best result. */
   art?: string
   /** A skin's hero and key, by which the card of the best result reads its large artwork. */
@@ -309,6 +314,15 @@ function warehouseEntries({ warehouse, href, locale }: SearchSources, aliases: M
       const price = entry.kind === "items" ? entry.content.price : undefined
       const color = entry.kind === "arcana" ? ARCANA_COLORS[entry.content.color ?? ""] : undefined
       const summary = plainText(text?.summary || text?.description)
+      // The words a reader sees, without the tags of the rich text, which a search would otherwise find.
+      const found = [
+        plainText(text?.summary),
+        plainText(text?.description),
+        ...(text?.effects ?? []).map((effect) => effect.name),
+        ...statNames(entry),
+      ]
+        .filter(Boolean)
+        .join(" · ")
       return {
         key: `${kind}:${entry.id}`,
         kind,
@@ -316,15 +330,7 @@ function warehouseEntries({ warehouse, href, locale }: SearchSources, aliases: M
         to: href(warehousePath(tab, entry.code)),
         search: prepareSearchable({
           names: [warehouseName(entry, locale), entry.code, ...(aliases.get(`${kind}:${entry.id}`) ?? [])],
-          // The words a reader sees, without the tags of the rich text, which a search would otherwise find.
-          text: [
-            plainText(text?.summary),
-            plainText(text?.description),
-            ...(text?.effects ?? []).map((effect) => effect.name),
-            ...statNames(entry),
-          ]
-            .filter(Boolean)
-            .join(" \n "),
+          text: found,
         }),
         // Finished items before their parts, among items that match as well.
         order: entry.kind === "items" ? 3 - (entry.content.tier ?? 3) : 0,
@@ -336,6 +342,7 @@ function warehouseEntries({ warehouse, href, locale }: SearchSources, aliases: M
         },
         note: price ? { type: "gold", amount: price } : color ? { type: "text", text: t(...color) } : undefined,
         text: summary || undefined,
+        found: found || undefined,
         retired,
       } satisfies SearchEntry
     })

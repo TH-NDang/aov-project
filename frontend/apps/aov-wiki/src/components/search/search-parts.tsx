@@ -9,6 +9,7 @@ import { HeroGlyph } from "../hero-glyph"
 import { PatchName } from "../hero-patch-name"
 import { WikiIcon } from "../wiki-icon"
 import { WikiImage } from "../wiki-image"
+import { WikiTip } from "../wiki-tip"
 import type { SearchNote, SearchPicture } from "./search-entries"
 import "./search-parts.css"
 
@@ -121,19 +122,30 @@ export function SearchPictureView({
   }
 }
 
+/** What a note says in words, for the card that gives a cut-short result in full; a drawn note has none. */
+export function noteWords(note: SearchNote | undefined) {
+  return note?.type === "text" ? note.text : undefined
+}
+
 /** What a result shows beside its name. */
 export function SearchNoteView({ note }: { note: SearchNote }) {
   switch (note.type) {
     case "text":
-      return <span className="wiki-search-note">{note.text}</span>
+      return (
+        <span className="wiki-search-note" data-cut="">
+          {note.text}
+        </span>
+      )
     case "glyphs":
       return (
         <span className="wiki-search-note wiki-search-note-glyphs">
           {note.glyphs.map(({ glyph, label }) => (
-            <span key={glyph} title={label}>
-              <HeroGlyph name={glyph} />
-              <span className="sr-only">{label}</span>
-            </span>
+            <WikiTip key={glyph} title={label}>
+              <span>
+                <HeroGlyph name={glyph} />
+                <span className="sr-only">{label}</span>
+              </span>
+            </WikiTip>
           ))}
         </span>
       )
