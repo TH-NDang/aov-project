@@ -17,7 +17,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
-  margin: -8px calc(-1 * var(--wiki-gutter)) 12px;
+  margin: 4px calc(-1 * var(--wiki-gutter)) 12px;
   padding: 8px var(--wiki-gutter);
 }
 /* The filters on one row; a view in sections adds its letters or ranks as a second. */
@@ -26,6 +26,23 @@
   min-width: 0;
   align-items: center;
   gap: 8px;
+}
+/* The list's name at the start of the wide row; the filters follow it at the end of the row. */
+.wiki-skin-toolbar-title {
+  font: var(--wiki-type-section);
+  display: flex;
+  min-width: 0;
+  flex: none;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 auto 0 0;
+  color: var(--aov-text);
+  white-space: nowrap;
+}
+.wiki-skin-toolbar-title > small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
 }
 .wiki-skin-toolbar[data-stuck] {
   /* The same glass as the bar above it, so the two read as one frosted band over the list. */
@@ -236,6 +253,7 @@
 
 /* Compact layout: the hero list across the row and one button for the rest, whose choices show below as chips. */
 .wiki-skin-toolbar-compact {
+  margin-top: -8px;
   margin-bottom: 0;
 }
 .wiki-skin-toolbar-compact .wiki-skin-filter {

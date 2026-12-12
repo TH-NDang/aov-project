@@ -51,19 +51,25 @@ function RankRail({
   const name = rank
     ? text(`Bậc ${SKIN_RANK_LETTERS[rank]}`, `${SKIN_RANK_LETTERS[rank]} tier`)
     : text("Chưa rõ bậc", "No rank")
-  return (
+  const rail = (
     <span
       className="wiki-skin-rail"
       data-head={head || undefined}
       data-tail={tail || undefined}
       style={rank ? ({ "--skin-rank-tone": skinRankTone(rank) } as CSSProperties) : undefined}
-      title={
-        head ? `${name} · ${text(`${count} trang phục`, `${count} ${count === 1 ? "skin" : "skins"}`)}` : undefined
-      }
       aria-hidden="true"
     >
       {head && (rank ? <SkinRankPlate rank={rank} size={22} /> : <span className="wiki-skin-rail-none">{name}</span>)}
     </span>
+  )
+  return (
+    <WikiTip
+      disabled={!head}
+      title={name}
+      line={text(`${count} trang phục`, `${count} ${count === 1 ? "skin" : "skins"}`)}
+    >
+      {rail}
+    </WikiTip>
   )
 }
 
@@ -98,7 +104,9 @@ export function SkinCard({
       <SkinBadgeImage key={skin.badge?.icon?.currentVersion?.url} badge={skin.badge} />
       <span className="wiki-skin-card-caption">
         {showHero && <span className="wiki-skin-card-hero">{skin.heroName}</span>}
-        <span className="wiki-skin-card-name">{skin.name}</span>
+        <span className="wiki-skin-card-name" data-cut="">
+          {skin.name}
+        </span>
         {skin.unscopedBaseline && <small>{wikiText(locale, "Chưa rõ mốc", "Undated baseline")}</small>}
       </span>
       {estimate && (
@@ -108,12 +116,12 @@ export function SkinCard({
       )}
     </button>
   )
-  return estimate ? (
-    <WikiTip title={skin.name} line={estimate.line}>
+  // A card at its theme's estimated rank says so on the tip card; any other card gives its name there only when the
+  // name is cut short to fit.
+  return (
+    <WikiTip cut={!estimate} title={skin.name} line={estimate?.line}>
       {card}
     </WikiTip>
-  ) : (
-    card
   )
 }
 

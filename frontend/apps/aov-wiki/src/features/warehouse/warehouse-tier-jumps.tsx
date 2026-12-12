@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiText } from "../../context/wiki-context"
 import "./warehouse-tier-jumps.css"
+import { WikiTip } from "../../components/wiki-tip"
 
 export interface TierJump {
   key: string
@@ -85,15 +86,16 @@ export function TierJumps({
           <small>{tier.count}</small>
         </button>
       ))}
-      <button
-        type="button"
-        className="wiki-tier-jumps-top"
-        aria-label={text("Lên đầu trang", "Back to top")}
-        title={text("Lên đầu trang", "Back to top")}
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      >
-        <WikiIcon name="chevron" size={18} />
-      </button>
+      <WikiTip title={text("Lên đầu trang", "Back to top")}>
+        <button
+          type="button"
+          className="wiki-tier-jumps-top"
+          aria-label={text("Lên đầu trang", "Back to top")}
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
+          <WikiIcon name="chevron" size={18} />
+        </button>
+      </WikiTip>
     </nav>
   )
 }

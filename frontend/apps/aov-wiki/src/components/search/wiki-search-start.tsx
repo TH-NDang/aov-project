@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type RefObject } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
+import { GearFrame, type GearKind } from "@aov/ui/components/gear-frame"
 import { referenceTranslation } from "@aov/ui/lib/entity-rich-text"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { heroCatalogQuery } from "../../lib/hero-api"
@@ -14,6 +15,7 @@ import { SECTION_NAMES, wikiSections } from "../../lib/wiki-sections"
 import { ChangeKindMark } from "../change-tag"
 import { WikiIcon, type WikiIconName } from "../wiki-icon"
 import { WikiImage } from "../wiki-image"
+import { WikiTip } from "../wiki-tip"
 import "./wiki-search-start.css"
 
 /** One suggestion offered before any word is typed. */
@@ -24,6 +26,8 @@ export interface StartEntry {
   /** A search this reader made before: picking it types it into the field again. */
   query?: string
   image?: string
+  /** A piece of gear stands in its socket, as everywhere on the site. */
+  gear?: GearKind
   /** The kind of change of a hero the version in force changed. */
   kind?: string
   icon?: WikiIconName
@@ -88,7 +92,7 @@ function useStartGroups(searches: string[]): StartGroup[] {
     const itemEntries = (references.data?.entities ?? []).flatMap((entity) => {
       const name = referenceTranslation(entity, locale, fallback)?.name
       return entity.kind === "item" && finished.has(entity.id) && entity.icon && entity.destinations?.wiki && name
-        ? [{ id: entity.id, label: name, to: entity.destinations.wiki, image: entity.icon }]
+        ? [{ id: entity.id, label: name, to: entity.destinations.wiki, image: entity.icon, gear: "item" as const }]
         : []
     })
     const sections = wikiSections.map((section) => ({
@@ -197,34 +201,40 @@ export function WikiSearchStart({
                 )
               }
               return (
-                <Link
-                  key={entry.id}
-                  id={`${listId}-${position}`}
-                  role="option"
-                  aria-selected={position === marked}
-                  to={entry.to}
-                  replace={replace}
-                  tabIndex={-1}
-                  title={entry.label}
-                  onClick={onPick}
-                  onMouseEnter={() => onHover(position)}
-                >
-                  {entry.icon ? (
-                    <WikiIcon name={entry.icon} size={20} />
-                  ) : (
-                    <span className="wiki-search-start-picture">
-                      {entry.image && (
-                        <WikiImage className="wiki-search-start-image" src={entry.image} frameWidth={64} alt="" />
-                      )}
-                      {entry.kind && (
-                        <span className="wiki-search-start-pip">
-                          <ChangeKindMark kind={entry.kind} size={16} />
-                        </span>
-                      )}
+                <WikiTip key={entry.id} cut title={entry.label}>
+                  <Link
+                    id={`${listId}-${position}`}
+                    role="option"
+                    aria-selected={position === marked}
+                    to={entry.to}
+                    replace={replace}
+                    tabIndex={-1}
+                    onClick={onPick}
+                    onMouseEnter={() => onHover(position)}
+                  >
+                    {entry.icon ? (
+                      <WikiIcon name={entry.icon} size={20} />
+                    ) : entry.gear ? (
+                      <GearFrame kind={entry.gear} size={44} empty={!entry.image}>
+                        {entry.image && <WikiImage src={entry.image} frameWidth={96} alt="" />}
+                      </GearFrame>
+                    ) : (
+                      <span className="wiki-search-start-picture">
+                        {entry.image && (
+                          <WikiImage className="wiki-search-start-image" src={entry.image} frameWidth={64} alt="" />
+                        )}
+                        {entry.kind && (
+                          <span className="wiki-search-start-pip">
+                            <ChangeKindMark kind={entry.kind} size={16} />
+                          </span>
+                        )}
+                      </span>
+                    )}
+                    <span className="wiki-search-start-label" data-cut="">
+                      {entry.label}
                     </span>
-                  )}
-                  <span className="wiki-search-start-label">{entry.label}</span>
-                </Link>
+                  </Link>
+                </WikiTip>
               )
             })}
           </div>

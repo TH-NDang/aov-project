@@ -1,6 +1,6 @@
 /*
  * The search's suggestions before any word, in groups. Heroes stand as round faces with their name under them (a
- * changed hero carries the mark of its change), items as square icons, sections as chips with their mark, three to a
+ * changed hero carries the mark of its change), items in their sockets, sections as chips with their mark, three to a
  * row. The suggestion the arrow keys mark gets the accent ring.
  */
 .wiki-search-start {
@@ -36,9 +36,14 @@
   flex-wrap: wrap;
   gap: 2px;
 }
+/* Faces and gear share their row evenly, eight to a row, so a name has room for two short lines. */
+:is([data-look="face"], [data-look="icon"]) .wiki-search-start-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
 .wiki-search-start-row > a {
   display: grid;
-  width: 60px;
+  min-width: 0;
   justify-items: center;
   gap: 4px;
   padding: 6px 2px;
@@ -66,9 +71,6 @@
   border-radius: 50%;
   background: var(--aov-raised);
 }
-[data-look="icon"] .wiki-search-start-picture > :first-child {
-  border-radius: 8px;
-}
 .wiki-search-start-image {
   object-fit: cover;
 }
@@ -82,13 +84,17 @@
   background: var(--aov-popover);
   box-shadow: 0 0 0 2px var(--aov-popover);
 }
+/* A name under a face or a piece of gear takes two lines before it is cut short. */
 .wiki-search-start-label {
   font: 400 0.75rem/1rem var(--wiki-font-reading);
+  display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
   text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Earlier searches: small chips with a clock, in one row that wraps. */
@@ -119,7 +125,10 @@
 }
 [data-look="query"] .wiki-search-start-label {
   font: inherit;
+  display: block;
   text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Sections: chips with their mark and name, three to a row. */
@@ -145,7 +154,10 @@
 }
 [data-look="chip"] .wiki-search-start-label {
   font: inherit;
+  display: block;
   text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 @media (max-width: 899.98px) {
   .wiki-search-start {
@@ -154,8 +166,8 @@
   [data-look="query"] .wiki-search-start-row > button {
     min-height: 40px;
   }
-  .wiki-search-start-row > a {
-    width: calc((100% - 8px) / 5);
+  :is([data-look="face"], [data-look="icon"]) .wiki-search-start-row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .wiki-search-start-picture {
     width: 48px;

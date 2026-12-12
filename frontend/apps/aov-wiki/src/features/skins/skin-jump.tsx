@@ -5,6 +5,7 @@ import { releaseSectionName } from "../../components/release-names"
 import { firstSectionOf, NO_RELEASE, releaseYears, sectionYear } from "../../lib/skin-release"
 import { sectionKeys, type SkinView } from "../../lib/skin-sections"
 import "./skin-jump.css"
+import { WikiTip } from "../../components/wiki-tip"
 
 type Text = ReturnType<typeof useWikiText>
 
@@ -206,31 +207,31 @@ export function SkinJumpStrip({
             : text(`Năm ${key}`, `${key}`)
           : sectionName(key, tiers ? "tier" : "letter", text)
         return (
-          <button
-            key={key}
-            type="button"
-            className="wiki-skin-jump-key"
-            disabled={!has}
-            aria-current={has && key === lit ? "true" : undefined}
-            aria-label={name}
-            title={has ? `${name} · ${count}` : name}
-            onClick={() => onJump(target)}
-          >
-            {rank ? (
-              <SkinRankPlate rank={rank} size={20} />
-            ) : years && key === NO_RELEASE ? (
-              text("Chưa rõ", "Unknown")
-            ) : key === "none" ? (
-              "?"
-            ) : (
-              key
-            )}
-            {counted && (
-              <span className="wiki-skin-jump-count" aria-hidden="true">
-                {count}
-              </span>
-            )}
-          </button>
+          <WikiTip key={key} title={name} line={has ? text(`${count} trang phục`, `${count} skins`) : undefined}>
+            <button
+              type="button"
+              className="wiki-skin-jump-key"
+              disabled={!has}
+              aria-current={has && key === lit ? "true" : undefined}
+              aria-label={name}
+              onClick={() => onJump(target)}
+            >
+              {rank ? (
+                <SkinRankPlate rank={rank} size={20} />
+              ) : years && key === NO_RELEASE ? (
+                text("Chưa rõ", "Unknown")
+              ) : key === "none" ? (
+                "?"
+              ) : (
+                key
+              )}
+              {counted && (
+                <span className="wiki-skin-jump-count" aria-hidden="true">
+                  {count}
+                </span>
+              )}
+            </button>
+          </WikiTip>
         )
       })}
     </nav>

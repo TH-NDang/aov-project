@@ -1,5 +1,6 @@
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { ItemStatChips } from "@aov/ui/components/warehouse/item-facts"
 import { ItemPrice } from "@aov/ui/components/warehouse/item-price"
@@ -7,6 +8,7 @@ import { ItemShopGraph } from "@aov/ui/components/warehouse/item-shop-graph"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import type { ItemCatalogView, WarehouseItem } from "./use-item-catalog"
 import { ArcanaCatalog } from "./warehouse-arcana"
+import { ItemTools } from "./warehouse-controls"
 import { WarehouseArtwork } from "./warehouse-artwork"
 import { EnchantmentCatalog } from "./warehouse-enchantments"
 import { warehouseItemLayout } from "@aov/ui/lib/item-layout"
@@ -88,7 +90,8 @@ function ItemList({
   scope,
   selectedId,
   onSelect,
-}: Pick<CatalogProps, "selectedId" | "onSelect"> & { view: ItemCatalogView; scope: string }) {
+  tools,
+}: Pick<CatalogProps, "selectedId" | "onSelect"> & { view: ItemCatalogView; scope: string; tools?: ReactNode }) {
   const { locale } = useWikiContext()
   const opened = view.listed.findIndex((entry) => entry.id === selectedId)
   // Rows shown for an open item stay once it closes, so the row it was opened from is still there to take focus back.
@@ -126,16 +129,32 @@ function ItemList({
       ))}
     </div>
   )
-  if (!view.listed.length) return <EmptyGroup />
+  // On a wide screen the list starts with the line the board starts with: what to do on the left, the tools on the
+  // right, so switching between the two leaves the tools where they were.
+  const line = tools && (
+    <div className="wiki-item-list-line">
+      <p>{wikiText(locale, "Chọn một trang bị để xem chi tiết.", "Pick an item to read it.")}</p>
+      {tools}
+    </div>
+  )
+  if (!view.listed.length)
+    return (
+      <>
+        {line}
+        <EmptyGroup />
+      </>
+    )
   if (!sections)
     return (
       <div className="wiki-item-tiers">
+        {line}
         {rows(revealed.rows)}
         {more}
       </div>
     )
   return (
     <div className="wiki-item-tiers">
+      {line}
       {sections.map((section) => {
         const title = section.value
           ? `${wikiText(locale, "Cấp", "Tier")} ${romanTier(section.value)}`
@@ -175,11 +194,27 @@ function ItemBoard({
   onSelect,
   onClear,
   onGroupChange,
+  tools,
 }: Pick<CatalogProps, "groups" | "selectedId" | "onSelect" | "onClear" | "onGroupChange"> & {
   items: WarehouseItem[]
   view: ItemCatalogView
+  tools?: ReactNode
 }) {
   const { locale } = useWikiContext()
+  const root = useRef<HTMLDivElement>(null)
+  const hasTools = !!tools
+  // The tools and the branch choice sit at the end of the board's first line; the hint, or the legend once an item is
+  // chosen, keeps clear of however much room they take.
+  useEffect(() => {
+    const end = root.current?.querySelector(":scope > section > div:first-child")
+    if (!end) return
+    const room = () =>
+      root.current?.style.setProperty("--board-line-end", `${Math.ceil(end.getBoundingClientRect().width) + 16}px`)
+    room()
+    const observer = new ResizeObserver(room)
+    observer.observe(end)
+    return () => observer.disconnect()
+  }, [view.category, hasTools])
   const hint = wikiText(
     locale,
     "Chọn một trang bị để xem chi tiết và đường ghép.",
@@ -199,8 +234,10 @@ function ItemBoard({
   }
   return (
     <div
+      ref={root}
       className="wiki-item-board"
       data-warehouse-density="compact"
+      data-tools={hasTools || undefined}
       style={{ "--board-hint": JSON.stringify(hint) } as CSSProperties}
     >
       {/* The board's columns and branches carry headings of their own; this one names the board above them. */}
@@ -222,6 +259,7 @@ function ItemBoard({
         editable={false}
         showOpenButton={false}
         columnLabels={columns}
+        toolbar={tools}
       />
     </div>
   )
@@ -229,6 +267,9 @@ function ItemBoard({
 
 export function WarehouseCatalog(props: CatalogProps) {
   const { kind, entries, group, groups, params, selectedId, onSelect, onClear, onGroupChange } = props
+  const wide = usePageLayout() === "wide"
+  // On a phone the item tools stay in the page's controls, before the groups.
+  const tools = kind === "items" && wide && <ItemTools view={props.itemView} switchable={groups.length > 0} />
   if (kind === "spells")
     return <SpellCatalog entries={entries} params={params} selectedId={selectedId} onSelect={onSelect} />
   if (kind === "arcana")
@@ -249,7 +290,15 @@ export function WarehouseCatalog(props: CatalogProps) {
     )
   if (props.itemView.layout === "list")
     // A new filter or order starts the list again from its first rows.
-    return <ItemList view={props.itemView} scope={params.toString()} selectedId={selectedId} onSelect={onSelect} />
+    return (
+      <ItemList
+        view={props.itemView}
+        scope={params.toString()}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        tools={tools}
+      />
+    )
   return (
     <ItemBoard
       items={entries.filter((entry): entry is WarehouseItem => entry.kind === "items")}
@@ -259,6 +308,7 @@ export function WarehouseCatalog(props: CatalogProps) {
       onSelect={onSelect}
       onClear={onClear}
       onGroupChange={onGroupChange}
+      tools={tools}
     />
   )
 }

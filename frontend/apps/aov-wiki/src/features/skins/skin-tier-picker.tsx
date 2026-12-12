@@ -6,6 +6,7 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiText } from "../../context/wiki-context"
 import type { ObtainWay, TierOption } from "../../lib/skin-tiers"
 import "./skin-tier-picker.css"
+import { WikiTip } from "../../components/wiki-tip"
 
 type Text = ReturnType<typeof useWikiText>
 
@@ -63,17 +64,18 @@ function Choice({
   children: ReactNode
 }) {
   return (
-    <button
-      type="button"
-      className="wiki-tier-choice"
-      aria-pressed={pressed}
-      aria-label={showLabel ? undefined : label}
-      title={showLabel ? undefined : label}
-      onClick={onPress}
-    >
-      {children}
-      {showLabel && <span>{label}</span>}
-    </button>
+    <WikiTip disabled={showLabel} title={label}>
+      <button
+        type="button"
+        className="wiki-tier-choice"
+        aria-pressed={pressed}
+        aria-label={showLabel ? undefined : label}
+        onClick={onPress}
+      >
+        {children}
+        {showLabel && <span>{label}</span>}
+      </button>
+    </WikiTip>
   )
 }
 
@@ -212,19 +214,20 @@ export function PictureFilter({
         </PopoverContent>
       </Popover>
       {!!value && (
-        <button
-          type="button"
-          className="wiki-skin-filter-clear"
-          aria-label={`${text("Bỏ lọc theo", "Clear the filter by")} ${name}`}
-          title={`${text("Bỏ lọc theo", "Clear the filter by")} ${name}`}
-          onClick={() => {
-            // The button goes away with the choice, so the focus moves to the filter it belonged to.
-            root.current?.querySelector<HTMLElement>(".wiki-tier-trigger")?.focus()
-            onChange("")
-          }}
-        >
-          <WikiIcon name="close" size={14} />
-        </button>
+        <WikiTip title={text("Bỏ lọc", "Clear the filter")} line={name}>
+          <button
+            type="button"
+            className="wiki-skin-filter-clear"
+            aria-label={`${text("Bỏ lọc theo", "Clear the filter by")} ${name}`}
+            onClick={() => {
+              // The button goes away with the choice, so the focus moves to the filter it belonged to.
+              root.current?.querySelector<HTMLElement>(".wiki-tier-trigger")?.focus()
+              onChange("")
+            }}
+          >
+            <WikiIcon name="close" size={14} />
+          </button>
+        </WikiTip>
       )}
     </div>
   )

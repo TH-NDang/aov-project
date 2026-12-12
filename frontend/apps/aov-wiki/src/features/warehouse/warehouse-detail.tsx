@@ -43,6 +43,7 @@ import {
   type WarehouseGroup,
   type WarehouseKind,
 } from "../../lib/warehouse-types"
+import { WikiTip } from "../../components/wiki-tip"
 
 /** The panel shows the entry the address names, so its name is the page's h1; the section above is only context. */
 function PanelTitle(props: ComponentProps<"h1">) {
@@ -246,16 +247,17 @@ function DetailContent({
           />
         )}
         {!editing && (
-          <button
-            ref={pencil}
-            type="button"
-            className="wiki-warehouse-detail-tool"
-            title={ui("Đề xuất chỉnh sửa", "Suggest an edit")}
-            aria-label={ui(`Đề xuất chỉnh sửa · ${name}`, `Suggest an edit · ${name}`)}
-            onClick={() => setEditing(true)}
-          >
-            <WikiIcon name="feedback" size={18} />
-          </button>
+          <WikiTip title={ui("Đề xuất chỉnh sửa", "Suggest an edit")}>
+            <button
+              ref={pencil}
+              type="button"
+              className="wiki-warehouse-detail-tool"
+              aria-label={ui(`Đề xuất chỉnh sửa · ${name}`, `Suggest an edit · ${name}`)}
+              onClick={() => setEditing(true)}
+            >
+              <WikiIcon name="feedback" size={18} />
+            </button>
+          </WikiTip>
         )}
         {close}
       </div>
@@ -524,21 +526,22 @@ export function WarehouseDetail({
   if (inline) {
     if (!selectedId) return null
     const close = (
-      <button
-        type="button"
-        className="wiki-warehouse-detail-tool"
-        aria-label={closeLabel}
-        title={closeLabel}
-        onClick={() => {
-          onClose()
-          // The panel goes away with its close button, so the catalog entry it was opened from takes the focus back.
-          requestAnimationFrame(() => {
-            if (returnFocus.current?.isConnected) returnFocus.current.focus({ preventScroll: true })
-          })
-        }}
-      >
-        <WikiIcon name="close" size={18} />
-      </button>
+      <WikiTip title={closeLabel}>
+        <button
+          type="button"
+          className="wiki-warehouse-detail-tool"
+          aria-label={closeLabel}
+          onClick={() => {
+            onClose()
+            // The panel goes away with its close button, so the catalog entry it was opened from takes the focus back.
+            requestAnimationFrame(() => {
+              if (returnFocus.current?.isConnected) returnFocus.current.focus({ preventScroll: true })
+            })
+          }}
+        >
+          <WikiIcon name="close" size={18} />
+        </button>
+      </WikiTip>
     )
     return (
       <aside className="wiki-warehouse-detail wiki-warehouse-panel" aria-label={ui("Chi tiết", "Details")}>

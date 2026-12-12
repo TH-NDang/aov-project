@@ -82,9 +82,11 @@
 }
 /* Groups that switch what the catalog shows read as tabs on a rule: no fill, the chosen one lit and underlined in
    light grey. The rule runs the full width, so the tabs sit like a lid on the catalog below. */
+.wiki-warehouse-tabs {
+  border-bottom: 1px solid var(--aov-line);
+}
 .wiki-warehouse-chips[data-tabs] {
   gap: 2px;
-  border-bottom: 1px solid var(--aov-line);
 }
 .wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip {
   height: 46px;
@@ -301,6 +303,15 @@
 .wiki-warehouse-switch[data-labels] button > span {
   display: inline;
 }
+/* Where the catalog is narrow, as beside the open detail panel, the view switch keeps only its icons. */
+@container wiki-warehouse (max-width: 759.98px) {
+  .wiki-warehouse-switch[data-labels] button {
+    padding: 0 7px;
+  }
+  .wiki-warehouse-switch[data-labels] button > span {
+    display: none;
+  }
+}
 .wiki-warehouse-switch button[aria-pressed="true"] {
   background: var(--aov-raised);
   color: var(--aov-text);
@@ -483,11 +494,15 @@
   column-gap: 24px;
   padding-top: 28px;
 }
+.wiki-warehouse-skeleton[data-layout="shop"][data-tools] {
+  padding-top: 0;
+}
 .wiki-warehouse-skeleton[data-layout="list"] {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
-.wiki-warehouse-skeleton[data-layout="list"] > span:not(.wiki-warehouse-skeleton-heading) {
+.wiki-warehouse-skeleton[data-layout="list"]
+  > span:not(.wiki-warehouse-skeleton-heading, .wiki-warehouse-skeleton-tools) {
   height: 82px;
 }
 /* Below the tier heading the arcana take a title per color and a label per stat family before their first row. */
@@ -543,16 +558,23 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-.wiki-warehouse-loading-heading {
-  width: 180px;
-  height: 36px;
-  margin: 4px 0 16px;
-  border-radius: var(--aov-radius-control);
-}
 .wiki-warehouse-tool-skeleton {
   width: 96px;
   height: 40px;
   border-radius: var(--aov-radius-control);
+}
+/* The catalog's first line on a wide screen: the tools at its end, as the board and the list will have them. */
+.wiki-warehouse-skeleton > .wiki-warehouse-skeleton-tools {
+  grid-column: 1 / -1;
+  width: 296px;
+  height: 36px;
+  justify-self: end;
+  border-radius: var(--aov-radius-control);
+}
+/* The item tabs' place: as tall as the tabs, over the rule they stand on. */
+.wiki-warehouse-tabs-skeleton {
+  height: 47px;
+  border-bottom: 1px solid var(--aov-line);
 }
 
 /* ---------- Catalog and detail side by side ---------- */

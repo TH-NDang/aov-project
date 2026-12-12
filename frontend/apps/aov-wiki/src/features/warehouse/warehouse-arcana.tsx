@@ -32,6 +32,7 @@ import {
 } from "../../lib/warehouse-types"
 // The arcana rows are drawn by the catalog's sheet, also where the Build page shows them without the catalog.
 import "./warehouse-catalogs.css"
+import { WikiTip } from "../../components/wiki-tip"
 
 /** An arcana page holds ten of each color, so ten pieces is what one arcana gives when it fills its color. */
 const PIECES_PER_COLOR = 10
@@ -224,22 +225,26 @@ function ArcanaTier({
 function PiecesSwitch({ pieces, onChange }: { pieces: Pieces; onChange: (pieces: Pieces) => void }) {
   const { locale } = useWikiContext()
   return (
-    <div
-      className="wiki-arcana-pieces"
-      role="group"
-      aria-label={wikiText(locale, "Chỉ số tính cho", "Stats shown for")}
-      title={wikiText(
+    <WikiTip
+      title={wikiText(locale, "Chỉ số tính cho", "Stats shown for")}
+      line={wikiText(
         locale,
         `Mỗi màu có ${PIECES_PER_COLOR} ô trong bảng ngọc. ${PIECES_PER_COLOR} viên là khi lắp kín một màu bằng viên đó.`,
         `An arcana page has ${PIECES_PER_COLOR} slots of each color. ${PIECES_PER_COLOR} pieces fill one color with that arcana.`,
       )}
     >
-      {([1, PIECES_PER_COLOR] as const).map((count) => (
-        <button key={count} type="button" aria-pressed={pieces === count} onClick={() => onChange(count)}>
-          {wikiText(locale, `${count} viên`, count === 1 ? "1 piece" : `${count} pieces`)}
-        </button>
-      ))}
-    </div>
+      <div
+        className="wiki-arcana-pieces"
+        role="group"
+        aria-label={wikiText(locale, "Chỉ số tính cho", "Stats shown for")}
+      >
+        {([1, PIECES_PER_COLOR] as const).map((count) => (
+          <button key={count} type="button" aria-pressed={pieces === count} onClick={() => onChange(count)}>
+            {wikiText(locale, `${count} viên`, count === 1 ? "1 piece" : `${count} pieces`)}
+          </button>
+        ))}
+      </div>
+    </WikiTip>
   )
 }
 

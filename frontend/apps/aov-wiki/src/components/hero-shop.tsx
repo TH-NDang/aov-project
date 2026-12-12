@@ -3,6 +3,7 @@ import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { heroShopQuery } from "../lib/hero-api"
+import { WikiTip } from "./wiki-tip"
 
 /**
  * What the hero costs in the market being read, next to its roles. It stays out of the way when nothing is known.
@@ -37,18 +38,20 @@ export function HeroPriceTag({ heroId, fallbackHeroId }: { heroId: string; fallb
   ].filter((entry) => !!entry)
   if (!amounts.length) return null
   return (
-    <span
-      className="wiki-hero-price"
-      title={amounts.map((entry) => `${formatGameNumber(entry.amount)} ${entry.word}`).join(" · ")}
+    <WikiTip
+      title={text("Giá", "Price")}
+      line={amounts.map((entry) => `${formatGameNumber(entry.amount)} ${entry.word}`).join(", ")}
     >
-      {amounts.map((entry) => (
-        <span key={entry.currency} className="wiki-hero-price-amount">
-          <GameCurrencyIcon currency={entry.currency} size={17} />
-          {formatGameNumber(entry.amount)}
-          <span className="sr-only"> {entry.word}</span>
-        </span>
-      ))}
-    </span>
+      <span className="wiki-hero-price">
+        {amounts.map((entry) => (
+          <span key={entry.currency} className="wiki-hero-price-amount">
+            <GameCurrencyIcon currency={entry.currency} size={17} />
+            {formatGameNumber(entry.amount)}
+            <span className="sr-only"> {entry.word}</span>
+          </span>
+        ))}
+      </span>
+    </WikiTip>
   )
 }
 

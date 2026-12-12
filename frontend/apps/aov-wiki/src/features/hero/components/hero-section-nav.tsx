@@ -6,6 +6,7 @@ import { scrollFade } from "../../../components/scroll-fade"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import { activeSection } from "../../../lib/hero-section-position"
 import "./hero-section-nav.css"
+import { WikiTip } from "../../../components/wiki-tip"
 
 /** Every section a hero page can have, in the wide layout's order. Those missing from a given hero are left out. */
 const SECTIONS = [
@@ -168,17 +169,18 @@ export function HeroSectionNav({ lead }: { lead?: ReactNode }) {
       </nav>
       {worthShowing && (
         <>
-          <button
-            type="button"
-            className="wiki-hero-nav-fab"
-            data-tucked={(scrolling && !drawerOpen) || undefined}
-            aria-label={title}
-            title={title}
-            aria-expanded={drawerOpen}
-            onClick={() => setDrawerOpen(true)}
-          >
-            <WikiIcon name="contents" size={22} />
-          </button>
+          <WikiTip title={title}>
+            <button
+              type="button"
+              className="wiki-hero-nav-fab"
+              data-tucked={(scrolling && !drawerOpen) || undefined}
+              aria-label={title}
+              aria-expanded={drawerOpen}
+              onClick={() => setDrawerOpen(true)}
+            >
+              <WikiIcon name="contents" size={22} />
+            </button>
+          </WikiTip>
           <PublicDrawer open={drawerOpen} onOpenChange={setDrawerOpen}>
             <PublicDrawerContent
               title={title}

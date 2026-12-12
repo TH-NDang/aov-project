@@ -29,6 +29,21 @@ test("a search without accents or spaces still finds an accented name", () => {
   assert.equal(rank(["Điêu Thuyền"], "dieu"), MATCH_RANK.start)
 })
 
+test("a letter typed with accents must carry them in the name; a plain letter matches any", () => {
+  assert.equal(rank(["Sát thương chuẩn"], "chúa"), undefined)
+  assert.equal(rank(["Chúa tể"], "chúa"), MATCH_RANK.start)
+  assert.equal(rank(["Chúa tể"], "chua"), MATCH_RANK.start)
+  assert.equal(rank(["Chúa tể"], "chúa te"), MATCH_RANK.exact)
+  assert.equal(rank(["Chua"], "chúa"), undefined)
+  assert.equal(rank(["Da Vinci"], "đa"), undefined)
+  assert.equal(rank(["Đá tảng"], "da"), MATCH_RANK.start)
+  assert.equal(rank(["Quận chúa Tuyết"], "chúa"), MATCH_RANK.words)
+  // An accent written apart from its letter still counts as the same letter.
+  assert.equal(rank(["Chu\u0301a te\u0302\u0309"], "chúa tể"), MATCH_RANK.exact)
+  assert.equal(rank(["X"], "chúa", { text: "Gây sát thương chuẩn lên mục tiêu." }), undefined)
+  assert.equal(rank(["X"], "chúa", { text: "Hóa thân thành Chúa tể bóng tối." }), MATCH_RANK.text)
+})
+
 test("the words of a search may come in any order", () => {
   assert.equal(rank(["Kiếm Bão Tố"], "to bao"), MATCH_RANK.words)
 })
@@ -147,6 +162,23 @@ test("slips of one letter are forgiven only when nothing answers as typed", () =
     rankEntries(entries, searchQuery("nakrt")!, "vi-VN").map(({ entry }) => entry.name),
     ["Nakroth"],
   )
+})
+
+test("accents stop counting only when nothing answers with them, and then no slip is forgiven", () => {
+  const entries = [entry("term", "Sát thương chuẩn"), entry("skill", "Chúa tể"), entry("hero", "Chuaa")]
+  assert.deepEqual(
+    rankEntries(entries, searchQuery("chúa")!, "vi-VN").map(({ entry }) => entry.name),
+    ["Chúa tể"],
+  )
+  assert.deepEqual(
+    rankEntries([entry("term", "Sát thương chuẩn")], searchQuery("chúa")!, "vi-VN").map(({ entry }) => entry.name),
+    ["Sát thương chuẩn"],
+  )
+})
+
+test("a search with accents is lit where the name carries them", () => {
+  assert.deepEqual(matchRanges("Chuẩn chúa", "chúa"), [[6, 10]])
+  assert.deepEqual(matchRanges("Chuẩn chúa", "chua"), [[0, 4]])
 })
 
 test("the kind of the page comes first only while one of its names answers", () => {

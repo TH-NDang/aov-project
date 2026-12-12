@@ -78,8 +78,8 @@ function skinViews(text: ReturnType<typeof useWikiText>): { value: SkinView; lab
 }
 
 /**
- * The filters, pinned under the header: on wide screens the hero list, the tier and way-to-obtain pickers, the view
- * and a way to clear them all; on phones the hero list and one sheet holding the rest. A view in sections adds a row
+ * The filters, pinned under the header: on wide screens the list's name, then the hero list, the tier and
+ * way-to-obtain pickers, the view and a way to clear them all; on phones the hero list and one sheet holding the rest. A view in sections adds a row
  * of its letters or ranks under them. Finding a skin by name is the header search's job.
  */
 export function SkinToolbar({
@@ -107,7 +107,7 @@ export function SkinToolbar({
   const text = useWikiText()
   const { locale } = useWikiContext()
   const pinned = usePinnedBar(layout)
-  const { hero, tier, obtain, view, activeFilters, update, setView, clear } = filters
+  const { hero, tier, obtain, view, activeFilters, hasFilters, update, setView, clear } = filters
   const views = skinViews(text)
   const viewLabel = text("Xếp theo", "Arrange by")
   const current = views.find((option) => option.value === view) ?? views[0]
@@ -195,6 +195,11 @@ export function SkinToolbar({
       ) : (
         <section ref={pinned.bar} className="wiki-skin-toolbar" aria-label={text("Bộ lọc trang phục", "Skin filters")}>
           <div className="wiki-skin-toolbar-row">
+            {/* The list's name heads its filters, as the section above heads its row, and stays with them when pinned. */}
+            <h2 className="wiki-skin-toolbar-title">
+              {hasFilters ? text("Kết quả", "Results") : text("Tất cả trang phục", "All skins")}
+              {hasFilters && <small>{skinCount.toLocaleString(locale)}</small>}
+            </h2>
             {heroFilter(false)}
             {!!tiers.length && (
               <PictureFilter

@@ -4,6 +4,7 @@ import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { SkinFilterOption } from "../../lib/skin-api"
 import { SkinIcon } from "../../components/skin-icon"
+import { WikiTip } from "../../components/wiki-tip"
 
 export type FilterOption = SkinFilterOption & { image?: string }
 
@@ -94,19 +95,20 @@ export function FilterSelect({
         </SelectContent>
       </Select>
       {!!value && (
-        <button
-          type="button"
-          className="wiki-skin-filter-clear"
-          aria-label={`${text("Bỏ lọc theo", "Clear the filter by")} ${name}`}
-          title={`${text("Bỏ lọc theo", "Clear the filter by")} ${name}`}
-          onClick={() => {
-            // The button goes away with the choice, so the focus moves to the list it belonged to.
-            root.current?.querySelector<HTMLElement>('[data-slot="select-trigger"]')?.focus()
-            onChange("")
-          }}
-        >
-          <SkinIcon name="close" size={14} />
-        </button>
+        <WikiTip title={text("Bỏ lọc", "Clear the filter")} line={name}>
+          <button
+            type="button"
+            className="wiki-skin-filter-clear"
+            aria-label={`${text("Bỏ lọc theo", "Clear the filter by")} ${name}`}
+            onClick={() => {
+              // The button goes away with the choice, so the focus moves to the list it belonged to.
+              root.current?.querySelector<HTMLElement>('[data-slot="select-trigger"]')?.focus()
+              onChange("")
+            }}
+          >
+            <SkinIcon name="close" size={14} />
+          </button>
+        </WikiTip>
       )}
     </div>
   )

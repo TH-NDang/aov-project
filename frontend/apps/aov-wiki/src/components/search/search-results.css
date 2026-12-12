@@ -6,46 +6,6 @@
   flex-direction: column;
 }
 
-/* One row of tabs by kind, each with its count; it scrolls sideways when the kinds do not fit. */
-.wiki-search-tabs {
-  display: flex;
-  flex: none;
-  gap: 4px;
-  overflow-x: auto;
-  padding: 10px 12px 8px;
-  border-bottom: 1px solid var(--aov-line);
-  scrollbar-width: none;
-}
-.wiki-search-tabs::-webkit-scrollbar {
-  display: none;
-}
-.wiki-search-tabs > button {
-  font: var(--wiki-type-category);
-  display: inline-flex;
-  min-height: 32px;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  border-radius: var(--aov-radius-pill);
-  padding: 0 12px;
-  color: var(--aov-text-soft);
-  white-space: nowrap;
-}
-.wiki-search-tabs > button:hover {
-  background: color-mix(in srgb, var(--aov-text) 7%, transparent);
-  color: var(--aov-text);
-}
-.wiki-search-tabs > button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--aov-accent) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 55%, transparent);
-  color: var(--aov-text);
-}
-.wiki-search-tabs small {
-  font: 400 0.75rem/1rem var(--wiki-font-reading);
-  color: var(--aov-muted);
-  font-variant-numeric: tabular-nums;
-}
-
 .wiki-search-scroll {
   min-height: 0;
   flex: 1;
@@ -150,8 +110,17 @@
   color: var(--aov-text);
   text-decoration: none;
 }
+/* A skin's name takes two lines before it is cut short; every tile keeps room for two, so the heroes line up. */
 .wiki-search-tile .wiki-search-row-text > strong {
   font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
+  display: -webkit-box;
+  min-height: 2.25rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 /* Quick filters: chips that wrap. */
@@ -186,14 +155,29 @@
   color: var(--aov-muted);
 }
 
+/* Nothing found: the words typed, a short hint, then the sections to browse as chips. */
+.wiki-search-none {
+  display: grid;
+  gap: 4px;
+  padding: 10px 4px 4px;
+}
+.wiki-search-none-title {
+  font: var(--wiki-type-category);
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-search-none-title q {
+  color: var(--aov-accent);
+  quotes: "“" "”";
+}
+.wiki-search-none-hint {
+  font: var(--wiki-type-meta);
+  margin: 0 0 8px;
+  color: var(--aov-muted);
+}
+
 /* A phone: larger rows, skins three to a row. */
 @media (max-width: 899.98px) {
-  .wiki-search-tabs {
-    padding-inline: var(--wiki-gutter);
-  }
-  .wiki-search-tabs > button {
-    min-height: 36px;
-  }
   .wiki-search-scroll {
     padding-inline: var(--wiki-gutter);
     padding-bottom: calc(24px + env(safe-area-inset-bottom));

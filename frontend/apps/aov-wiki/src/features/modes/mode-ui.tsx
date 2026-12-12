@@ -7,6 +7,7 @@ import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-contex
 import { groupedRules, modeAvailability, ruleBlocks } from "@aov/ui/lib/game-mode"
 import type { ModeImage, RuleSection } from "./auto-chess-model"
 import type { ModeAvailability } from "./mode-api"
+import { WikiTip } from "../../components/wiki-tip"
 
 export { MODE_GROUP_NAMES as GROUP_NAMES } from "@aov/ui/lib/game-mode"
 export {
@@ -32,10 +33,13 @@ export function AvailabilityState({
   const known = modeAvailability(availability)
   if (quiet && known.tone === "unknown") return null
   const label = wikiText(locale, known.label, known.english)
+  // The game's own word for the state is shown as it is; the Wiki's plain word for it comes on the tip card.
   return (
-    <span className="wiki-mode-state" data-tone={known.tone} title={availability.gameLabel ? label : undefined}>
-      {availability.gameLabel || label}
-    </span>
+    <WikiTip disabled={!availability.gameLabel} title={label}>
+      <span className="wiki-mode-state" data-tone={known.tone}>
+        {availability.gameLabel || label}
+      </span>
+    </WikiTip>
   )
 }
 
@@ -301,20 +305,25 @@ export function ModeFab({ label, to, onClick }: { label: string; to?: string; on
       >
         <path d="M12 5v14M5 12h14" />
       </svg>
-      <span className="wiki-mode-fab-label">{label}</span>
+      <span className="wiki-mode-fab-label" data-cut="">
+        {label}
+      </span>
     </>
   )
   return (
     <div ref={wrap} className="wiki-mode-fab-wrap" data-scrolling="false">
-      {to ? (
-        <Link className="wiki-mode-fab" to={to} aria-label={label} title={label}>
-          {body}
-        </Link>
-      ) : (
-        <button type="button" className="wiki-mode-fab" aria-label={label} title={label} onClick={onClick}>
-          {body}
-        </button>
-      )}
+      {/* Where the button shows only its sign, its words come on the tip card. */}
+      <WikiTip cut title={label}>
+        {to ? (
+          <Link className="wiki-mode-fab" to={to} aria-label={label}>
+            {body}
+          </Link>
+        ) : (
+          <button type="button" className="wiki-mode-fab" aria-label={label} onClick={onClick}>
+            {body}
+          </button>
+        )}
+      </WikiTip>
     </div>
   )
 }
