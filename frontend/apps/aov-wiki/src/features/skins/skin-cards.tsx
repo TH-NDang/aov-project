@@ -51,19 +51,25 @@ function RankRail({
   const name = rank
     ? text(`Bậc ${SKIN_RANK_LETTERS[rank]}`, `${SKIN_RANK_LETTERS[rank]} tier`)
     : text("Chưa rõ bậc", "No rank")
-  return (
+  const rail = (
     <span
       className="wiki-skin-rail"
       data-head={head || undefined}
       data-tail={tail || undefined}
       style={rank ? ({ "--skin-rank-tone": skinRankTone(rank) } as CSSProperties) : undefined}
-      title={
-        head ? `${name} · ${text(`${count} trang phục`, `${count} ${count === 1 ? "skin" : "skins"}`)}` : undefined
-      }
       aria-hidden="true"
     >
       {head && (rank ? <SkinRankPlate rank={rank} size={22} /> : <span className="wiki-skin-rail-none">{name}</span>)}
     </span>
+  )
+  return (
+    <WikiTip
+      disabled={!head}
+      title={name}
+      line={text(`${count} trang phục`, `${count} ${count === 1 ? "skin" : "skins"}`)}
+    >
+      {rail}
+    </WikiTip>
   )
 }
 
