@@ -99,6 +99,10 @@
   background: none;
   cursor: pointer;
 }
+/* A stone of an arcana page is round, and so is the ring that marks it. */
+.wiki-build-trigger[data-round] {
+  border-radius: 50%;
+}
 .wiki-build-trigger:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;

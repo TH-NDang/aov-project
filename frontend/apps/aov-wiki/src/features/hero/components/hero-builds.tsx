@@ -71,7 +71,12 @@ function BuildArcanaRing({
       peek={(piece, face) =>
         piece.entity ? (
           <EntityReferencePopover entity={piece.entity} locale={locale} context="wiki" index={index} label={piece.name}>
-            <button type="button" className="wiki-build-trigger" aria-label={`${piece.name} ×${piece.count}`}>
+            <button
+              type="button"
+              className="wiki-build-trigger"
+              data-round
+              aria-label={`${piece.name} ×${piece.count}`}
+            >
               {face}
             </button>
           </EntityReferencePopover>

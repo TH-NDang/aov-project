@@ -152,7 +152,7 @@ export function BuildParts({
                       <button
                         type="button"
                         aria-label={`${piece.name} ×${piece.count}`}
-                        className="inline-flex cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        className="inline-flex cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       >
                         {face}
                       </button>
