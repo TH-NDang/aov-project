@@ -33,7 +33,7 @@ export function WarehouseSkeleton({ kind, layout }: { kind: WarehouseKind; layou
   )
 }
 
-/** Shown while the page's code arrives: the head, the search and the catalog each already in place. */
+/** Shown while the page's code arrives: the head, the filters and the catalog each already in place. */
 export function WarehouseRouteLoading() {
   const kind = warehouseKind(useParams().tab ?? null)
   const [params] = useSearchParams()
@@ -43,9 +43,11 @@ export function WarehouseRouteLoading() {
     <div className={`wiki-warehouse-page wiki-warehouse-${kind}`} aria-busy="true">
       {wide && <div className="wiki-warehouse-loading-heading wiki-skeleton" />}
       <div className="wiki-warehouse-controls">
-        <div className="wiki-warehouse-toolbar">
-          <span className="wiki-warehouse-search wiki-skeleton" />
-        </div>
+        {(kind === "items" || kind === "arcana") && (
+          <div className="wiki-warehouse-toolbar">
+            <span className="wiki-warehouse-tool-skeleton wiki-skeleton" />
+          </div>
+        )}
         {/* Holds the line the filters of this catalog will take. */}
         {kind !== "spells" && (kind === "items" || !wide) && <div className="wiki-warehouse-subbar" />}
       </div>

@@ -40,13 +40,6 @@
   text-underline-offset: 3px;
 }
 
-/* The list's search field, with its icon and a button that empties it. */
-/* The search (`PageSearch`) up to 300px beside the chips. */
-.wiki-mode-find {
-  min-width: 200px;
-  flex: 0 1 300px;
-}
-
 /* Whether a mode is open: a dot and the game's wording, green while it can be played, muted otherwise. */
 .wiki-mode-state,
 .wiki-mode-tag {
@@ -630,12 +623,9 @@ a.wiki-mode-row:active {
 }
 
 @media (max-width: 899.98px) {
-  /* The list's own search takes a row; its chips scroll on the next one, out to the screen's edges. */
+  /* The list's chips scroll out to the screen's edges. */
   .wiki-mode-page.wiki-mode-index {
     gap: 28px;
-  }
-  .wiki-mode-find {
-    flex: 1 1 100%;
   }
   .wiki-mode-index .wiki-mode-filter-bar > .wiki-mode-chip-row {
     max-width: none;

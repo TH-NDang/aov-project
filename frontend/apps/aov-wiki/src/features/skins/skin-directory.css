@@ -1,10 +1,10 @@
-/* The skin library: a search and filters pinned under the header, then every hero's skins as one row of cards. */
+/* The skin library: filters pinned under the header, then every hero's skins as one row of cards. */
 .wiki-skin-directory {
   --skin-gap: 12px;
   min-width: 0;
 }
 
-/* ---------- Search and filters ---------- */
+/* ---------- Filters ---------- */
 .wiki-skin-toolbar-marker {
   display: block;
   height: 0;
@@ -20,7 +20,7 @@
   margin: -8px calc(-1 * var(--wiki-gutter)) 12px;
   padding: 8px var(--wiki-gutter);
 }
-/* The search and the filters on one row; a view in sections adds its letters or ranks as a second. */
+/* The filters on one row; a view in sections adds its letters or ranks as a second. */
 .wiki-skin-toolbar-row {
   display: flex;
   min-width: 0;
@@ -41,12 +41,6 @@
   left: var(--wiki-gutter);
   height: 1px;
   background: var(--aov-line);
-}
-/* The search gives up width before a filter does, and a long choice is shortened before anything leaves the row. */
-/* The search (`PageSearch`) takes the room the filters leave, from 160px to 360px. */
-.wiki-skin-search {
-  min-width: 160px;
-  flex: 0 100 360px;
 }
 /* One filter: the list to choose from and, once something is chosen, a button that clears it. */
 .wiki-skin-filter {
@@ -240,13 +234,16 @@
   text-underline-offset: 3px;
 }
 
-/* Compact layout: the search and one filter button; the choices live in the sheet and show below as chips. */
+/* Compact layout: the hero list across the row and one button for the rest, whose choices show below as chips. */
 .wiki-skin-toolbar-compact {
   margin-bottom: 0;
 }
-.wiki-skin-toolbar-compact .wiki-skin-search {
+.wiki-skin-toolbar-compact .wiki-skin-filter {
   min-width: 0;
   flex: 1 1 0;
+}
+.wiki-skin-toolbar-compact .wiki-skin-select[data-slot="select-trigger"] {
+  max-width: none;
 }
 .wiki-skin-status {
   display: grid;
@@ -593,13 +590,14 @@
   width: 112px;
   border-color: transparent;
 }
-.wiki-skin-search.wiki-skeleton {
-  height: 40px;
-  border-radius: 10px;
-}
 .wiki-skin-toolbar-compact .wiki-skin-filter.wiki-skeleton {
+  width: auto;
+}
+.wiki-skin-sheet-skeleton {
   width: 84px;
   height: 40px;
+  flex: none;
+  border-radius: var(--aov-radius-control);
 }
 .wiki-skin-state {
   display: grid;

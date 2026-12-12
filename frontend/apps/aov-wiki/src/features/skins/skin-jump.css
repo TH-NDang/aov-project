@@ -85,7 +85,7 @@
 }
 
 /* ---------- Jump strip ---------- */
-/* The second row of the pinned toolbar, under the search and the filters, reaching both edges of the page. */
+/* The second row of the pinned toolbar, under the filters, reaching both edges of the page. */
 .wiki-skin-jump {
   display: flex;
   min-width: 0;

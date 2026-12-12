@@ -21,7 +21,6 @@ import { useItemCatalog, warehouseReadingOrder, type WarehouseItem } from "./use
 import {
   warehouseImage,
   warehouseName,
-  matchesWarehouseSearch,
   warehouseKind,
   type PublishedWarehouseRecord,
   type WarehouseEntry,
@@ -56,15 +55,13 @@ function VersionTally({ kind, variantId }: { kind: WarehouseKind; variantId: str
 export default function WarehousePage() {
   const scope = useWikiContext()
   const text = useWikiText()
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const navigate = useNavigate()
   const wide = usePageLayout() === "wide"
   const { tab, entryCode } = useParams()
   const kind = warehouseKind(tab ?? null)
   const changes = usePublishedChanges(warehouseChangeDomain[kind])
   const sectionName = wikiText(scope.locale, ...SECTION_NAMES[kind])
-  // Enchantments have no search field, so a search left in the address does not hide any of them.
-  const search = kind === "enchantments" ? "" : (params.get("q") ?? "")
   const group = params.get("group") ?? ""
   const selectedId = entryCode ?? null
   const trigger = useRef<HTMLElement | null>(null)
@@ -75,10 +72,6 @@ export default function WarehousePage() {
   const metadata = useQuery(warehouseGroupsQuery(kind, scope.locale))
   const entries = catalog.data ?? NO_ENTRIES
   const groups = metadata.data ?? []
-  const filtered = useMemo(
-    () => entries.filter((entry) => matchesWarehouseSearch(entry, search, scope.locale)),
-    [entries, search, scope.locale],
-  )
 
   const selectedEntry = entries.find((entry) => entry.id === selectedId || entry.code === selectedId)
   const selectedCode = selectedEntry?.code
@@ -97,20 +90,15 @@ export default function WarehousePage() {
         : null,
   )
   const items = useMemo(() => entries.filter((entry): entry is WarehouseItem => entry.kind === "items"), [entries])
-  const matchingItems = useMemo(
-    () => filtered.filter((entry): entry is WarehouseItem => entry.kind === "items"),
-    [filtered],
-  )
   const itemView = useItemCatalog({
     items,
-    matches: matchingItems,
     groups,
     group,
     selected: selectedEntry?.kind === "items" ? selectedEntry : undefined,
     locale: scope.locale,
   })
   const order: PublishedWarehouseRecord[] =
-    kind === "items" ? itemView.order : warehouseReadingOrder(kind, filtered, group, groups, params, scope.locale)
+    kind === "items" ? itemView.order : warehouseReadingOrder(kind, entries, group, groups, params, scope.locale)
 
   /** Remembers where an entry of the catalog stands, so it can be put back there once the layout has changed. */
   function hold(element: HTMLElement | null | undefined) {
@@ -178,18 +166,6 @@ export default function WarehousePage() {
     void navigate({ pathname: warehousePath(kind), search: `?${next}` }, { replace: true })
   }
 
-  function setSearch(value: string) {
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current)
-        if (value) next.set("q", value)
-        else next.delete("q")
-        return next
-      },
-      { replace: true },
-    )
-  }
-
   /** Changes filters kept in the address. A new filter closes the open entry, which lives in the path. */
   function changeFilters(filters: Record<string, string | null>) {
     const next = new URLSearchParams(params)
@@ -200,7 +176,7 @@ export default function WarehousePage() {
     void navigate({ pathname: warehousePath(kind), search: `?${next}` }, { replace: true })
   }
 
-  const changed = filtered.filter((entry) => changes.subjects.has(entry.id))
+  const changed = entries.filter((entry) => changes.subjects.has(entry.id))
   const subjects = new Map<string, ChangedSubject>(
     changed.map((entry) => [
       entry.id,
@@ -214,7 +190,7 @@ export default function WarehousePage() {
     ]),
   )
   for (const { id, name, kind } of changes.subjects.values()) {
-    if (name && !subjects.has(id) && !entries.some((e) => e.id === id) && !search) subjects.set(id, { id, name, kind })
+    if (name && !subjects.has(id) && !entries.some((e) => e.id === id)) subjects.set(id, { id, name, kind })
   }
 
   const version = (
@@ -249,10 +225,7 @@ export default function WarehousePage() {
         />
         <WarehouseControls
           kind={kind}
-          search={search}
-          onSearch={setSearch}
-          entries={filtered}
-          allEntries={entries}
+          entries={entries}
           groups={groups}
           group={group}
           params={params}
@@ -292,27 +265,21 @@ export default function WarehousePage() {
                   {wikiText(scope.locale, "Thử lại", "Retry")}
                 </button>
               </div>
-            ) : !filtered.length ? (
+            ) : !entries.length ? (
               <div className="wiki-warehouse-empty wiki-mascot-state" role="status">
-                <h2>
-                  {search
-                    ? text("Không có kết quả phù hợp", "No matching results")
-                    : text("Chưa có dữ liệu công khai tại mốc này", "No verified public data for this scope")}
-                </h2>
+                <h2>{text("Chưa có dữ liệu công khai tại mốc này", "No verified public data for this scope")}</h2>
                 <p>
-                  {search
-                    ? text("Thử tên khác hoặc xóa từ khóa.", "Try another name or clear the search.")
-                    : scoped
-                      ? text(
-                          "Có thể bật kèm dữ liệu nền chưa rõ mốc để tham khảo.",
-                          "You can include undated baselines for reference.",
-                        )
-                      : text(
-                          "Các mục sẽ xuất hiện sau khi được biên tập và xuất bản.",
-                          "Entries appear after editorial publication.",
-                        )}
+                  {scoped
+                    ? text(
+                        "Có thể bật kèm dữ liệu nền chưa rõ mốc để tham khảo.",
+                        "You can include undated baselines for reference.",
+                      )
+                    : text(
+                        "Các mục sẽ xuất hiện sau khi được biên tập và xuất bản.",
+                        "Entries appear after editorial publication.",
+                      )}
                 </p>
-                {!search && scoped && (
+                {scoped && (
                   <button
                     type="button"
                     onClick={() =>
@@ -326,18 +293,12 @@ export default function WarehousePage() {
                     {text("Xem thêm dữ liệu chưa rõ patch", "Include undated entries")}
                   </button>
                 )}
-                {search && (
-                  <button type="button" onClick={() => setSearch("")}>
-                    {text("Xóa từ khóa", "Clear search")}
-                  </button>
-                )}
               </div>
             ) : (
               <WarehouseCatalog
                 key={kind}
                 kind={kind}
-                entries={filtered}
-                allEntries={entries}
+                entries={entries}
                 groups={groups}
                 group={group}
                 params={params}

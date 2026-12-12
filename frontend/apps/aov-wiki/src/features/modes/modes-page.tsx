@@ -6,13 +6,11 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiText } from "../../context/wiki-context"
 import { modeCardsQuery, type ModeCard } from "./mode-api"
 import { GROUP_NAMES, hasSchedule, isOpen, ModeHeading } from "./mode-ui"
-import { foldSearchText } from "@aov/ui/lib/search-text"
 import { scheduleNote } from "./mode-lead"
 import { ModesShowcase } from "./modes-showcase"
 import { ModesWall } from "./modes-wall"
 import "./modes.css"
 import "./mode-pages.css"
-import { PageSearch } from "../../components/page-search"
 
 type Filter = "all" | "PVP" | "ENTERTAINMENT" | "open" | "guide"
 
@@ -40,7 +38,7 @@ function featuredMode(modes: ModeCard[]) {
 
 /**
  * Every published game mode: the catalog head every list page opens with (title, count, the featured mode's art), then
- * every mode on a wall of tiles by the game's groups, which the search and the chips narrow. Phones get the same order
+ * every mode on a wall of tiles by the game's groups, which the chips narrow. Phones get the same order
  * in their own shapes: the head under the clear header and a wall two tiles wide.
  */
 export function ModesPage() {
@@ -48,20 +46,17 @@ export function ModesPage() {
   const wide = usePageLayout() === "wide"
   const [params, setParams] = useSearchParams()
   const filter = (FILTERS.find((item) => item.key === readParam(params, MODE_PARAMS.filter))?.key ?? "all") as Filter
-  const search = readParam(params, MODE_PARAMS.search) ?? ""
   const modes = useQuery(modeCardsQuery())
   const all = modes.data?.items ?? NO_MODES
 
   const visible = useMemo(() => {
-    const needle = foldSearchText(search.trim())
     return all.filter((mode) => {
-      if (needle && !foldSearchText(`${mode.name} ${mode.summary ?? ""}`).includes(needle)) return false
       if (filter === "PVP" || filter === "ENTERTAINMENT") return mode.group === filter
       if (filter === "open") return isOpen(mode.availability)
       if (filter === "guide") return mode.hasGuide
       return true
     })
-  }, [all, filter, search])
+  }, [all, filter])
   const featured = featuredMode(all)
   // A mode without a recorded schedule shows no status, so the page counts those once, in words.
   const unknownShown = visible.filter((mode) => !hasSchedule(mode.availability)).length
@@ -76,12 +71,11 @@ export function ModesPage() {
     row.scrollLeft += chip.left - box.left - (box.width - chip.width) / 2
   }, [filter])
 
-  function update(changes: Partial<Record<"search" | "filter", string | null>>) {
+  function setFilter(value: string | null) {
     setParams(
       (current) => {
         const next = new URLSearchParams(current)
-        for (const [key, value] of Object.entries(changes))
-          writeParam(next, MODE_PARAMS[key as "search" | "filter"], value)
+        writeParam(next, MODE_PARAMS.filter, value)
         return next
       },
       { replace: true, preventScrollReset: true },
@@ -90,13 +84,6 @@ export function ModesPage() {
 
   const filters = (
     <div className="wiki-mode-filter-bar" role="group" aria-label={text("Lọc chế độ", "Filter modes")}>
-      <PageSearch
-        value={search}
-        onChange={(value) => update({ search: value || null })}
-        className="wiki-mode-find"
-        label={text("Tìm chế độ", "Search modes")}
-        placeholder={text("Tìm chế độ…", "Search modes…")}
-      />
       <div ref={chips} className="wiki-mode-chip-row">
         {FILTERS.map((item) => (
           <button
@@ -104,7 +91,7 @@ export function ModesPage() {
             type="button"
             className="wiki-mode-chip"
             aria-pressed={filter === item.key}
-            onClick={() => update({ filter: item.key === "all" ? null : item.key })}
+            onClick={() => setFilter(item.key === "all" ? null : item.key)}
           >
             {text(item.label, item.english)}
           </button>
@@ -145,8 +132,8 @@ export function ModesPage() {
         ) : visible.length === 0 ? (
           <div className="wiki-mode-notice wiki-mascot-state" role="status">
             <h2>{text("Không có chế độ nào khớp", "No mode matches")}</h2>
-            <p>{text("Thử từ khóa khác hoặc bỏ bộ lọc đang chọn.", "Try other words or clear the filters.")}</p>
-            <button type="button" className="wiki-mode-chip" onClick={() => update({ search: null, filter: null })}>
+            <p>{text("Thử bỏ bộ lọc đang chọn.", "Try clearing the filter.")}</p>
+            <button type="button" className="wiki-mode-chip" onClick={() => setFilter(null)}>
               {text("Xóa bộ lọc", "Clear filters")}
             </button>
           </div>

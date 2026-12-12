@@ -47,13 +47,6 @@
   align-items: flex-start;
   gap: 10px;
 }
-/* Where the line runs short the field gives up its width first; the filters scroll only after it is at its least. */
-/* The search: a roomy field lit from above, gold when it has the cursor, with what it found at its right end. */
-/* The search (`PageSearch`) takes the room the toolbar leaves, from 220px to 340px. */
-.wiki-warehouse-search {
-  min-width: 220px;
-  flex: 0 1000 340px;
-}
 /* Several filter groups on one line; where the line is too short they scroll sideways together. */
 .wiki-warehouse-filters {
   display: flex;
@@ -556,9 +549,10 @@
   margin: 4px 0 16px;
   border-radius: var(--aov-radius-control);
 }
-.wiki-warehouse-search.wiki-skeleton {
+.wiki-warehouse-tool-skeleton {
+  width: 96px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--aov-radius-control);
 }
 
 /* ---------- Catalog and detail side by side ---------- */
@@ -977,10 +971,6 @@
   }
   .wiki-warehouse-toolbar {
     gap: 8px;
-  }
-  .wiki-warehouse-search {
-    min-width: 0;
-    flex: 1 1 0;
   }
   /* Small controls grow to what a finger needs. */
   .wiki-warehouse-switch button {

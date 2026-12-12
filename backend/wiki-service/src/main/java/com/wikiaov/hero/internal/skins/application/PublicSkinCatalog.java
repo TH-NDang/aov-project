@@ -1,5 +1,6 @@
 package com.wikiaov.hero.internal.skins.application;
 
+import com.wikiaov.hero.internal.application.response.HeroSearchIndexView;
 import com.wikiaov.hero.internal.application.response.HeroShopView;
 import com.wikiaov.hero.internal.application.response.PublicSkinCatalogView;
 import com.wikiaov.hero.internal.application.response.PublicSkinCatalogView.Acquisition;
@@ -31,6 +32,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -39,6 +41,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -111,6 +114,59 @@ public class PublicSkinCatalog {
         var items = hydrate(slice, region);
         return new PublicSkinCatalogView(new PageSlice<>(items, page, size, matching.size()), heroes, rarities,
                 groups);
+    }
+
+    /**
+     * Every skin of the library in the market today, slim, by hero, for the site search (03, hero search index): its
+     * name, its badge and one picture. The heroes and their skins are those {@link #read} lists.
+     */
+    public SearchSkins searchIndex(String region, String locale) {
+        HeroValidation.locale(locale);
+        var at = clock.instant();
+        var moment = moments.resolve(region, at, null, null, false);
+        var selected = selectCurrent(repository.candidates(moment.context().rulesetId(), at), moment);
+        var catalog = localize(selected, locale);
+        if (catalog.isEmpty()) {
+            return new SearchSkins(Map.of(), List.of());
+        }
+
+        Set<UUID> assetIds = new HashSet<>();
+        for (var row : catalog) {
+            add(assetIds, row.skin().getPortraitId(), row.skin().getHeadId(), row.skin().getArtId());
+        }
+        var assets = media.findAll(assetIds);
+        Map<UUID, List<HeroSearchIndexView.Skin>> byHero = new LinkedHashMap<>();
+        catalog.stream()
+                .sorted(Comparator.comparing((Localized row) -> row.hero().getHeroCode())
+                        .thenComparingInt(row -> row.skin().getDisplayOrder())
+                        .thenComparing(row -> row.skin().getSkinKey()))
+                .forEach(row -> byHero.computeIfAbsent(row.hero().getHeroId(), hero -> new ArrayList<>())
+                        .add(searchSkin(row, assets)));
+        return new SearchSkins(byHero, groups(catalog, locale));
+    }
+
+    /**
+     * The skins of the library by hero id, in the library's order, and the groups their badges are filed under.
+     *
+     * @param byHero the skins of each hero that has any
+     * @param groups the badge groups in use
+     */
+    public record SearchSkins(
+            Map<UUID, List<HeroSearchIndexView.Skin>> byHero,
+            List<Group> groups
+    ) {
+    }
+
+    private static HeroSearchIndexView.Skin searchSkin(Localized row, Map<UUID, MediaAssetReference> assets) {
+        var skin = row.skin();
+        var picture = Stream.of(skin.getPortraitId(), skin.getHeadId(), skin.getArtId())
+                .map(id -> usable(assets, id)).filter(Objects::nonNull).findFirst()
+                .map(asset -> new HeroSearchIndexView.Picture(asset.currentVersion().url(),
+                        asset.currentVersion().focalPoint()))
+                .orElse(null);
+
+        return new HeroSearchIndexView.Skin(skin.getSkinKey(), row.skinName(), skin.getRarityCode(),
+                row.badge() == null ? null : row.badge().getGroupCode(), picture);
     }
 
     /** Each hero's skins come from the revision the hero catalog shows at the same moment (ADR-016). */

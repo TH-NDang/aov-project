@@ -3388,6 +3388,18 @@ change set, sai trả 422 `HERO_INVALID_CONTENT`; change set không tồn tại 
   chuẩn (nhãn của game trong `SOURCE_SNAPSHOT`, chiêu không có nhãn sát thương thì đọc mô tả). Mỗi tướng hay dạng một
   dòng, tướng có dạng có thêm một dòng gộp các dạng. Không phân trang. Chỉ nhận `region`; tham số lạ trả 400
   `INVALID_QUERY_PARAMETER`.
+- `GET /hero-search-index?region=VN&locale=vi-VN` công khai (12/12/2026): chỉ mục gọn cho ô tìm kiếm chung của Wiki,
+  một lần tải thay cho cả danh mục `/skins` (19 trang). Trả `{heroes: [{id, code, name, skins: [Skin], skills: [Skill]}],
+  groups: [{code, kind, name}]}`, tướng xếp theo mã. `Skin = {key, name, rarity?, group?, portrait?: {url, focalPoint?}}`:
+  các trang phục của thư viện Trang phục ở thị trường hôm nay (cùng cách chọn revision, bỏ trang phục mặc định, thứ tự
+  như thư viện); `rarity` là mã nhãn, `group` là nhóm của nhãn, `portrait` là ảnh chân dung (không có thì ảnh đầu rồi
+  ảnh lớn). Không có ảnh lớn: chỉ thẻ kết quả đầu cần nó, Wiki đọc lúc đó từ `/skins?hero=`. `Skill = {key, slot?, name, icon?}`: các chiêu của revision mà trang tướng
+  đang hiện, theo thứ tự bộ chiêu; `slot` là 0 cho nội tại, 1–3 cho chiêu theo vị trí nguồn nhập ghi rồi theo khóa, không
+  rõ thì bỏ; `icon` là ảnh của chiêu, không có thì lấy từ thư viện ảnh chiêu của tướng theo đúng quy tắc trang tướng.
+  `groups` như `/skins`. Không có mô tả, giá, nguồn ảnh hay các bản ảnh cỡ nhỏ (Wiki suy ra từ địa chỉ, ADR-055). Tướng
+  không có trang phục và không có chiêu không có dòng. Tên chọn theo `locale`, thiếu thì lấy ngôn ngữ gần nhất; tướng
+  không có tên dùng mã. Có ETag; cache theo patch đang có hiệu lực như danh mục tướng. Chỉ nhận `region`, `locale`; tham
+  số lạ hay `locale` không chuẩn BCP 47 trả 400.
 
 - `GET /admin/{heroes|items|enchantments|arcana|spells}` thêm `includeUnchanged=true` khi lọc `seasonId` / `patchVariantId`: kế thừa dữ liệu đã xuất bản đến mốc đích. Mặc định giữ chế độ chỉ thay đổi.
 - Với Trang bị và Phụ trợ, danh sách quản trị “Tất cả” có thể gửi thêm `includeUnscoped=true` cùng ruleset và mốc đang xem. Khi chưa có bản có ngày áp dụng phù hợp, danh sách trả bản đã xuất bản chưa rõ patch và giữ nguyên patch rỗng. Hồ sơ này không tạo thay đổi gameplay tại mốc đang xem.

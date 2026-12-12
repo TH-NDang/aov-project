@@ -1,7 +1,7 @@
 import { localeText } from "@aov/ui/lib/locale-text"
 import { useEffect, useMemo, useRef, type CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Link, useParams, useSearchParams } from "react-router"
+import { Link, useParams } from "react-router"
 import { EntityRichText } from "@aov/ui/components/entity-rich-text"
 import { termArt } from "@aov/ui/components/gameplay-icons"
 import { createEntityIndex, defaultEntityColor, referenceTranslation } from "@aov/ui/lib/entity-rich-text"
@@ -10,9 +10,7 @@ import { TermsShowcase } from "./terms-showcase"
 import { inWikiGlossary, wikiReferencesQuery } from "../../lib/wiki-references"
 import { notFoundMeta, termMeta } from "../../lib/seo/page-meta"
 import { usePageHead } from "../../lib/seo/use-page-head"
-import { foldSearchText } from "@aov/ui/lib/search-text"
 import "./terms.css"
-import { PageSearch } from "../../components/page-search"
 import { TERM_ITEM_FILTERS } from "@aov/ui/lib/hero-stat-terms"
 import { warehousePath } from "../../lib/wiki-catalog"
 import { lastRowShare, readsInParts, readsWide } from "@aov/ui/lib/term-layout"
@@ -26,8 +24,6 @@ export function TermsPage() {
   const t = localeText(locale)
   const text = useWikiText()
   const { termId } = useParams()
-  const [params, setParams] = useSearchParams()
-  const search = params.get("q") ?? ""
   const references = useQuery(wikiReferencesQuery(scope))
   const settings = references.data
   const fallback = settings?.fallbackLocale ?? "vi-VN"
@@ -49,12 +45,8 @@ export function TermsPage() {
         ),
     [settings, locale, fallback],
   )
-  const needle = foldSearchText(search.trim())
-  const visible = terms.filter(({ translation }) =>
-    foldSearchText([translation.name, ...translation.aliases, translation.description].join(" ")).includes(needle),
-  )
   // Short terms come first; the styles need their number to fill the last row of the grid instead of leaving one alone.
-  const short = visible.filter(({ wide }) => !wide).length
+  const short = terms.filter(({ wide }) => !wide).length
   const target = useRef<HTMLLIElement>(null)
   const known = !termId || terms.some(({ entity }) => entity.id === termId)
   const opened = terms.find(({ entity }) => entity.id === termId)
@@ -72,31 +64,9 @@ export function TermsPage() {
     return () => cancelAnimationFrame(frame)
   }, [termId, terms.length])
 
-  function updateSearch(value: string) {
-    const next = new URLSearchParams(params)
-    if (value) next.set("q", value)
-    else next.delete("q")
-    setParams(next, { replace: true })
-  }
-
   return (
     <>
       <TermsShowcase terms={references.isSuccess ? terms.map(({ entity }) => entity) : undefined} />
-      <div className="wiki-terms-tools">
-        <PageSearch
-          value={search}
-          onChange={updateSearch}
-          className="wiki-terms-search"
-          label={text("Tìm thuật ngữ", "Search terms")}
-          placeholder={text("Tìm thuật ngữ…", "Search terms…")}
-        />
-        {/* The head counts the whole glossary; here only what a search leaves is counted. */}
-        <p className="wiki-terms-count" role="status">
-          {search &&
-            references.isSuccess &&
-            text(`${visible.length} thuật ngữ`, visible.length === 1 ? "1 term" : `${visible.length} terms`)}
-        </p>
-      </div>
 
       {references.isPending ? (
         <>
@@ -126,9 +96,9 @@ export function TermsPage() {
               )}
             </p>
           )}
-          {visible.length ? (
+          {terms.length ? (
             <ul className="wiki-terms-list">
-              {visible.map(({ entity, translation, wide }, position) => {
+              {terms.map(({ entity, translation, wide }, position) => {
                 const current = entity.id === termId
                 const color = entity.display?.color ?? defaultEntityColor(entity)
                 const Art = termArt(entity)
@@ -203,13 +173,6 @@ export function TermsPage() {
                 )
               })}
             </ul>
-          ) : terms.length ? (
-            <div role="status" className="wiki-terms-state wiki-mascot-state">
-              <p>{text("Không có thuật ngữ phù hợp.", "No matching terms.")}</p>
-              <button type="button" onClick={() => updateSearch("")}>
-                {text("Xóa tìm kiếm", "Clear search")}
-              </button>
-            </div>
           ) : (
             <p role="status" className="wiki-terms-state wiki-mascot-state">
               {text("Chưa có thuật ngữ được công bố.", "No terms have been published yet.")}

@@ -139,7 +139,7 @@ function ArcanaTier({
   color: string
   pieces: Pieces
   chosen: ReadonlySet<string>
-  /** The arcana a search or stat filter matches; the others are dimmed. Null when nothing narrows the list. */
+  /** The arcana a stat filter matches; the others are dimmed. Null when nothing narrows the list. */
   matches: ReadonlySet<string> | null
   selectedId: string | null
   onOpen: (entry: WarehouseEntry, element: HTMLElement) => void
@@ -245,31 +245,26 @@ function PiecesSwitch({ pieces, onChange }: { pieces: Pieces; onChange: (pieces:
 
 export function ArcanaCatalog({
   entries,
-  allEntries,
   group,
   params,
-  searching,
   selectedId,
   onSelect,
   onFilters,
 }: {
-  /** Entries left by the page search. */
   entries: PublishedWarehouseRecord[]
-  allEntries: PublishedWarehouseRecord[]
   group: string
   params: URLSearchParams
-  searching: boolean
   selectedId: string | null
   onSelect: (entry: WarehouseEntry, button?: HTMLElement) => void
   onFilters: (filters: Record<string, string | null>) => void
 }) {
   const { locale } = useWikiContext()
   const filters = arcanaFilters(params, group)
-  // As on the item board, a search or a stat filter leaves every arcana in its place and dims the ones it does not
-  // match, so the columns never jump; only the color filter takes arcana off the page.
-  const rows = arcanaRows(allEntries, { ...filters, stats: [] }, locale)
-  const narrowed = searching || filters.stats.length > 0
-  const matches = narrowed ? new Set(arcanaRows(entries, filters, locale).map(({ entry }) => entry.id)) : null
+  // As on the item board, a stat filter leaves every arcana in its place and dims the ones it does not match, so the
+  // columns never jump; only the color filter takes arcana off the page.
+  const rows = arcanaRows(entries, { ...filters, stats: [] }, locale)
+  const matches =
+    filters.stats.length > 0 ? new Set(arcanaRows(entries, filters, locale).map(({ entry }) => entry.id)) : null
   const [top, ...lower] = [...new Set(rows.map(({ entry }) => entry.content.tier))]
   // Kept in the address, so it stays as the reader changes filters or shares the link.
   const pieces: Pieces = params.get("pieces") === String(PIECES_PER_COLOR) ? PIECES_PER_COLOR : 1
@@ -295,7 +290,7 @@ export function ArcanaCatalog({
       onOpen={onSelect}
     />
   )
-  // The lower tiers stay folded while searching, as they are rarely what the reader wants; their line says how many
+  // The lower tiers stay folded while filtering, as they are rarely what the reader wants; their line says how many
   // arcana in them match. They open by themselves only for the open entry.
   const lowerMatches = matches
     ? rows.filter(({ entry }) => lower.includes(entry.content.tier) && matches.has(entry.id)).length

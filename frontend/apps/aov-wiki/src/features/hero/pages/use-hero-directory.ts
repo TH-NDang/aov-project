@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
+import { useMemo } from "react"
 import { useSearchParams } from "react-router"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import {
@@ -15,11 +15,10 @@ import {
   HERO_DIFFICULTIES,
   HERO_POSITIONS,
   HERO_ROLES,
-  normalizedHeroSearch,
   selectedHeroFilters,
   type HeroDifficulty,
 } from "../../../lib/hero-classifications"
-import { formsTogether, heroSearchTexts, libraryHeroes } from "../../../lib/hero-forms"
+import { formsTogether, libraryHeroes } from "../../../lib/hero-forms"
 import { usePublishedChanges } from "../../../lib/wiki-patch-changes"
 import { DIFFICULTY_BAND_WORDS } from "@aov/ui/lib/hero-difficulty"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
@@ -32,12 +31,11 @@ import {
   type HeroSort,
   type HeroStanding,
 } from "../../../lib/hero-order"
-import { heroSearchRank } from "../model/hero-search-rank"
 
 /** The difficulty ratings of the hero profile are on the game's ten-point scale. */
 const DIFFICULTY_MAXIMUM = 10
 
-const FILTER_KEYS = ["q", "role", "position", "difficulty", "changed"] as const
+const FILTER_KEYS = ["role", "position", "difficulty", "changed"] as const
 
 function optionCounts<Value extends string>(
   values: readonly Value[],
@@ -58,8 +56,8 @@ function keptTogether(heroes: readonly HeroListItem[], sort: HeroSort, options: 
 }
 
 /**
- * Everything the hero library reads from the address and the data: the search (kept in the field at once and in the
- * address once typing pauses), the filters, the order, the runs the grid draws and how many heroes each choice would show.
+ * Everything the hero library reads from the address and the data: the filters, the order, the runs the grid draws and
+ * how many heroes each choice would show. Finding a hero by name is the header search's job.
  */
 export function useHeroDirectory() {
   const scope = useWikiContext()
@@ -72,45 +70,6 @@ export function useHeroDirectory() {
   const [searchParams, setSearchParams] = useSearchParams()
   // Each form of a hero that holds forms stands as a hero of its own, next to the other forms (owner 11/12/2026).
   const heroes = useMemo(() => libraryHeroes(query.data?.items ?? []), [query.data])
-
-  // ---- Search ----
-  const searchInAddress = (searchParams.get("q") || "").slice(0, 120)
-  const [typed, setTyped] = useState(searchInAddress)
-  const written = useRef(searchInAddress)
-  // A search that arrives from the address (the back button, a shared link) replaces what the field holds.
-  useEffect(() => {
-    if (searchInAddress !== written.current) {
-      written.current = searchInAddress
-      setTyped(searchInAddress)
-    }
-  }, [searchInAddress])
-  // The list follows the deferred search, so a key press redraws the field first and the list when there is time.
-  const search = useDeferredValue(typed)
-  const needle = normalizedHeroSearch(search)
-  // Every hero's names, folded once per list. The search reads names only: the lanes and the roles have filters of
-  // their own, and matching their words would bring in heroes the reader did not mean.
-  const searchIndex = useMemo(
-    () => new Map(heroes.map((hero) => [hero.id, heroSearchTexts(hero).map((text) => normalizedHeroSearch(text))])),
-    [heroes],
-  )
-
-  // The address follows the field once typing pauses, so a reader can share or come back to a search.
-  useEffect(() => {
-    if (typed === written.current) return
-    const timer = window.setTimeout(() => {
-      written.current = typed
-      setSearchParams(
-        (current) => {
-          const next = new URLSearchParams(current)
-          if (typed) next.set("q", typed)
-          else next.delete("q")
-          return next
-        },
-        { replace: true },
-      )
-    }, 250)
-    return () => window.clearTimeout(timer)
-  }, [typed, setSearchParams])
 
   // ---- Filters ----
   const roles = selectedHeroFilters(searchParams.get("role"), HERO_ROLES)
@@ -127,7 +86,6 @@ export function useHeroDirectory() {
     (hero.forms ?? []).some((form) => changedIds.has(form.id))
 
   const matches = {
-    search: (hero: HeroListItem) => !needle || heroSearchRank(searchIndex.get(hero.id) ?? [], needle) !== undefined,
     role: (hero: HeroListItem) => !roles.length || roles.some((role) => hero.roles.includes(role)),
     position: (hero: HeroListItem) =>
       !positions.length || positions.some((position) => hero.positions?.includes(position)),
@@ -137,7 +95,7 @@ export function useHeroDirectory() {
   type Matcher = keyof typeof matches
   const keptBy = (hero: HeroListItem, skip?: Matcher) =>
     (Object.keys(matches) as Matcher[]).every((key) => key === skip || matches[key](hero))
-  const hasFilters = !!search.trim() || roles.length + positions.length + difficulties.length + changedOnly.length > 0
+  const hasFilters = roles.length + positions.length + difficulties.length + changedOnly.length > 0
 
   // ---- Order ----
   const standings = useMemo(() => {
@@ -212,19 +170,14 @@ export function useHeroDirectory() {
   const positionKey = searchParams.get("position") ?? ""
   const difficultyKey = searchParams.get("difficulty") ?? ""
   const changedKey = searchParams.get("changed") ?? ""
-  // Kept as the same list while the search, the filters and the order stay the same, so the grid is not drawn again.
+  // Kept as the same list while the filters and the order stay the same, so the grid is not drawn again.
   const visibleHeroes = useMemo(
-    () => {
-      const kept = runs.flatMap((run) => run.heroes).filter((hero) => keptBy(hero))
-      const rank = (hero: HeroListItem) => heroSearchRank(searchIndex.get(hero.id) ?? [], needle) ?? 3
-      // A name that starts with the search comes first, then a word that does, then a name that only holds it.
-      return needle ? kept.sort((a, b) => rank(a) - rank(b)) : kept
-    },
+    () => runs.flatMap((run) => run.heroes).filter((hero) => keptBy(hero)),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the matchers read only these keys and the change set
-    [runs, needle, roleKey, positionKey, difficultyKey, changedKey, searchIndex, changedIds],
+    [runs, roleKey, positionKey, difficultyKey, changedKey, changedIds],
   )
 
-  // What each choice would show: the heroes that every other filter and the search keep.
+  // What each choice would show: the heroes that every other filter keeps.
   const counts = {
     position: optionCounts(
       HERO_POSITIONS.map((option) => option.value),
@@ -260,10 +213,6 @@ export function useHeroDirectory() {
   }
 
   function clearFilters(keys: readonly string[] = FILTER_KEYS) {
-    if (keys.includes("q")) {
-      written.current = ""
-      setTyped("")
-    }
     const next = new URLSearchParams(searchParams)
     for (const key of keys) next.delete(key)
     setSearchParams(next)
@@ -280,9 +229,6 @@ export function useHeroDirectory() {
     query,
     changes,
     heroes,
-    typed,
-    setTyped: (value: string) => setTyped(value.slice(0, 120)),
-    search,
     hasFilters,
     selected: { roles, positions, difficulties, changedOnly },
     counts,

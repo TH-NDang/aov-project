@@ -5,8 +5,8 @@
 }
 
 /*
- * Wide layout: one finder heads the list it narrows. Its first line holds the list's name and count and, at the end,
- * the search; under a hairline the lanes and the roles follow as two groups of chips.
+ * Wide layout: one finder heads the list it narrows. Its first line holds the list's name, count and order; under a
+ * hairline the lanes and the roles follow as two groups of chips.
  */
 .wiki-hero-finder {
   display: grid;
@@ -45,21 +45,41 @@
   gap: 8px 20px;
 }
 
-/* The heading of the list: its name, how many heroes it holds and, while filtered, the way back to all of them. */
+/*
+ * Compact layout: the heading of the list, pinned under the header: its name, how many heroes it holds, while filtered
+ * the way back to all of them, then the button for every filter and the order, so both stay in reach down the list.
+ */
 .wiki-hero-list-heading {
+  position: sticky;
+  z-index: 15;
+  top: var(--wiki-header-height);
   display: flex;
-  min-height: 32px;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 8px;
+  min-height: 56px;
+  align-items: center;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--wiki-gutter)) 4px;
+  padding: 8px var(--wiki-gutter);
+}
+.wiki-hero-list-marker {
+  display: block;
+  height: 0;
+}
+/* Once the list scrolls under it: the same glass as the bar above it, so the two read as one frosted band. */
+.wiki-hero-list-heading[data-stuck] {
+  background: color-mix(in srgb, var(--aov-wiki-bar) 58%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
 }
 .wiki-hero-list-heading h2 {
   min-width: 0;
+  flex: none;
   color: var(--aov-text);
   font: var(--wiki-type-section);
+  white-space: nowrap;
 }
 .wiki-hero-list-heading small {
   min-width: 0;
+  flex: 0 1 auto;
   overflow: hidden;
   color: var(--aov-muted);
   font: var(--wiki-type-meta);
@@ -133,39 +153,7 @@
   cursor: wait;
 }
 
-/* Compact layout: search and one filter button stay pinned, so the heroes start on the first screen. */
-.wiki-hero-toolbar-compact {
-  position: sticky;
-  z-index: 15;
-  top: var(--wiki-header-height);
-  display: flex;
-  gap: 8px;
-  margin: -4px calc(-1 * var(--wiki-gutter)) 0;
-  padding: 8px var(--wiki-gutter);
-  /* The same glass as the bar above it, so the two read as one frosted band over the list. */
-  background: color-mix(in srgb, var(--aov-wiki-bar) 58%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-}
-/* The filter button waits until the mark filters under the bar have scrolled away beneath it. */
-.wiki-hero-toolbar-compact:not([data-marks-covered]) .wiki-hero-filter-trigger {
-  display: none;
-}
-.wiki-hero-toolbar-compact[data-marks-covered] .wiki-hero-filter-trigger {
-  animation: wiki-hero-trigger-in 200ms ease-out;
-}
-@keyframes wiki-hero-trigger-in {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wiki-hero-toolbar-compact[data-marks-covered] .wiki-hero-filter-trigger {
-    animation: none;
-  }
-}
-/* The lanes, then the roles, each a line of marks under the search. */
+/* The lanes, then the roles, each a line of marks over the list. */
 .wiki-hero-mark-filters {
   display: grid;
   gap: 6px;
@@ -241,7 +229,6 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 10px;
   }
-  .wiki-hero-list-heading,
   .wiki-hero-clear {
     min-height: 36px;
   }

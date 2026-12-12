@@ -8,7 +8,6 @@ import { heroAppearance } from "../model/hero-appearance"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { HeroFilterChips } from "../../../components/hero-filter-chips"
 import { HeroShowcase } from "./hero-showcase"
-import { HeroSearch } from "./hero-search"
 import { HeroPatchBoard } from "./hero-patch-board"
 import "./hero-card.css"
 import "../pages/hero-directory.css"
@@ -55,11 +54,8 @@ export function HeroDirectoryLoading() {
   const { locale } = useWikiContext()
   const [searchParams] = useSearchParams()
   const compact = usePageLayout() === "compact"
-  const filtered = ["q", "role", "position"].some((key) => searchParams.has(key))
+  const filtered = ["role", "position", "difficulty", "changed"].some((key) => searchParams.has(key))
   const picker = <WikiVersionPicker appearance="pill" />
-  const searchBox = (
-    <HeroSearch value="" onChange={() => undefined} size={compact ? "large" : "regular"} atEnd={!compact} />
-  )
   const heading = (
     <h2>{filtered ? wikiText(locale, "Kết quả", "Results") : wikiText(locale, "Tất cả tướng", "All heroes")}</h2>
   )
@@ -87,24 +83,16 @@ export function HeroDirectoryLoading() {
       <HeroShowcase version={picker} />
       <HeroPatchBoard entries={[]} pending />
       {compact ? (
-        <>
-          <div className="wiki-hero-toolbar-compact" aria-hidden="true" inert>
-            {searchBox}
-          </div>
-          <div className="wiki-hero-mark-filters" aria-hidden="true" inert>
-            {filters("icons")}
-          </div>
-        </>
+        <div className="wiki-hero-mark-filters" aria-hidden="true" inert>
+          {filters("icons")}
+        </div>
       ) : null}
       <section className="wiki-hero-library">
         {compact ? (
           <header className="wiki-hero-list-heading">{heading}</header>
         ) : (
           <div className="wiki-hero-finder" aria-hidden="true" inert>
-            <header className="wiki-hero-finder-head">
-              {heading}
-              {searchBox}
-            </header>
+            <header className="wiki-hero-finder-head">{heading}</header>
             <div className="wiki-hero-filter-groups">{filters()}</div>
           </div>
         )}

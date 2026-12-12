@@ -3,38 +3,11 @@ import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { wikiAccessToken } from "../../lib/wiki-auth"
 import type { GuideContent, LineupUnit, ModeImage, RuleSection } from "./auto-chess-model"
+import { MODE_CARDS_KEY, type ModeAvailability, type ModeDuration } from "../../lib/mode-cards"
 import type { MapContent } from "@aov/ui/lib/battle-map"
 import { WikiApiError, wikiGet, wikiRequest, type WikiRequest } from "../../lib/wiki-api"
 
-export interface ModeAvailability {
-  status: "ALWAYS_OPEN" | "LIMITED" | "SPECIAL" | "CLOSED" | "LOCKED" | "UNKNOWN"
-  gameLabel?: string | null
-  startsOn?: string | null
-  endsOn?: string | null
-  observedOn?: string | null
-  note?: string | null
-}
-
-export interface ModeDuration {
-  minMinutes?: number | null
-  maxMinutes?: number | null
-}
-
-export interface ModeCard {
-  code: string
-  name: string
-  group: "PVP" | "ENTERTAINMENT"
-  order?: number | null
-  summary?: string | null
-  playersLabel?: string | null
-  duration?: ModeDuration | null
-  availability?: ModeAvailability | null
-  guideKind: "NONE" | "AUTO_CHESS"
-  hasGuide: boolean
-  hasMap?: boolean
-  art?: ModeImage | null
-  publishedAt: string
-}
+export { modeCardsQuery, type ModeAvailability, type ModeCard, type ModeDuration } from "../../lib/mode-cards"
 
 export interface ModeContent {
   name: string
@@ -139,7 +112,7 @@ const READER_BASE = "/users/me/game-modes"
  * invalidating it refreshes the guide, the lineups, the statistics and the reader's own state together.
  */
 export const modeKeys = {
-  cards: ["wiki", "game-modes"] as const,
+  cards: MODE_CARDS_KEY,
   mode: (code: string) => ["wiki", "game-mode", code] as const,
   guide: (code: string) => [...modeKeys.mode(code), "auto-chess"] as const,
   map: (code: string) => [...modeKeys.mode(code), "map"] as const,
@@ -157,13 +130,6 @@ async function readPersonal<T>(path: string, request: Pick<WikiRequest, "method"
   if (!token) throw new WikiApiError(401, undefined, "Sign in first.")
   return wikiRequest<T>(`${READER_BASE}${path}`, { ...request, token })
 }
-
-export const modeCardsQuery = () =>
-  queryOptions({
-    queryKey: modeKeys.cards,
-    queryFn: ({ signal }) => readPublic<{ items: ModeCard[] }>("", signal),
-    staleTime: 60_000,
-  })
 
 export const modeQuery = (code: string) =>
   queryOptions({

@@ -54,7 +54,6 @@ export function EnchantmentCatalog({
   selectedId,
   onSelect,
 }: {
-  /** Entries left by the page search. */
   entries: PublishedWarehouseRecord[]
   groups: WarehouseGroup[]
   group: string

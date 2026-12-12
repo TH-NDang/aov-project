@@ -6,7 +6,6 @@ import {
   formLabelRole,
   heroAtPatch,
   heroFormPath,
-  heroSearchTexts,
   heroWithForm,
   formsTogether,
   libraryHeroes,
@@ -88,17 +87,6 @@ test("the switcher names a form by its first role unless another form shares it"
   assert.equal(formLabelRole(ad, [ad, mid]), "MARKSMAN")
   assert.equal(formLabelRole(ad, [ad, { ...mid, roles: ["MARKSMAN"] }]), undefined)
   assert.equal(formLabelRole({ roles: [] }, [ad]), undefined)
-})
-
-test("the library search finds a hero by the names and codes of its forms", () => {
-  assert.deepEqual(heroSearchTexts(flowborn), [
-    "Flowborn",
-    "flowborn",
-    "Flowborn Xạ thủ",
-    "flowborn-marksman",
-    "Flowborn Pháp sư",
-    "flowborn-mage",
-  ])
 })
 
 test("a form is read under the shared name, title and lore with its own gameplay", () => {

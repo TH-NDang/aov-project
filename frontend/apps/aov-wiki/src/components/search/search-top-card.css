@@ -1,0 +1,160 @@
+/*
+ * The best answer: its artwork washed across the card and standing whole on the right, the text on the left over the
+ * dark side of the wash, a thin inner light edge. The links to the pages next to it sit under the card as small chips.
+ */
+.wiki-search-top {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.wiki-search-top-main {
+  position: relative;
+  display: flex;
+  min-height: 112px;
+  align-items: stretch;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-sunken);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 35%, transparent);
+  color: var(--aov-text);
+  text-decoration: none;
+}
+.wiki-search-top-main[aria-selected="true"],
+.wiki-search-top-main:hover {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge-bright) 55%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--aov-accent) 18%, transparent);
+}
+/* The artwork as a blurred colour wash behind the whole card. */
+.wiki-search-top-wash {
+  position: absolute;
+  z-index: -2;
+  inset: -24px;
+  background: var(--wiki-search-top-wash) center / cover;
+  filter: blur(28px) saturate(130%);
+  opacity: 0.45;
+}
+.wiki-search-top-wash + .wiki-search-top-body::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--aov-sunken) 92%, transparent) 30%,
+    color-mix(in srgb, var(--aov-sunken) 40%, transparent) 75%,
+    transparent
+  );
+  content: "";
+}
+.wiki-search-top-body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 16px;
+}
+.wiki-search-top-kind {
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  color: var(--aov-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.wiki-search-top-name {
+  font: 700 1.375rem/1.75rem var(--wiki-font-reading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-search-top-marks {
+  --wiki-hero-glyph-size: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.wiki-search-top-marks > span {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--aov-radius-pill);
+  padding: 0 8px 0 6px;
+  background: color-mix(in srgb, var(--aov-text) 8%, transparent);
+  color: var(--aov-text-soft);
+}
+.wiki-search-top-text {
+  font: var(--wiki-type-meta);
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--aov-text-soft);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* The artwork itself on the right, fading into the text. */
+.wiki-search-top-art {
+  width: 38%;
+  max-width: 220px;
+  flex: none;
+  object-fit: cover;
+  object-position: center 18%;
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+.wiki-search-top[data-kind="hero"] .wiki-search-top-art {
+  width: 30%;
+  max-width: 150px;
+}
+.wiki-search-top-picture {
+  display: grid;
+  flex: none;
+  align-self: center;
+  margin-right: 20px;
+}
+
+.wiki-search-top-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wiki-search-top-links > a {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--aov-radius-pill);
+  padding: 0 12px 0 10px;
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+  color: var(--aov-text);
+  text-decoration: none;
+}
+.wiki-search-top-links > a > svg {
+  color: var(--aov-accent);
+}
+.wiki-search-top-links > a:hover,
+.wiki-search-top-links > a[aria-selected="true"] {
+  background: color-mix(in srgb, var(--aov-accent) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 50%, transparent);
+}
+
+@media (max-width: 899.98px) {
+  .wiki-search-top-main {
+    min-height: 104px;
+  }
+  .wiki-search-top-name {
+    font-size: 1.25rem;
+  }
+  /* Large targets for a finger, as wide as the row allows. */
+  .wiki-search-top-links {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+  .wiki-search-top-links > a {
+    min-height: 40px;
+    justify-content: center;
+  }
+}

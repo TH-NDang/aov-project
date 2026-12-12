@@ -12,7 +12,7 @@
   gap: 4px;
   border: 1px dashed color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   border-radius: var(--aov-radius-card);
-  /* The letter rail scrolls a card here; the header and the pinned search bar would cover its top. */
+  /* The letter rail scrolls a card here; the header and the pinned list heading would cover its top. */
   scroll-margin-top: 128px;
   background:
     radial-gradient(color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent) 1px, transparent 1.5px) 0 0 / 8px 8px,

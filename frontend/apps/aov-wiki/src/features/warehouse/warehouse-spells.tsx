@@ -93,14 +93,11 @@ function SpellCard({
 export function SpellCatalog({
   entries,
   params,
-  searching,
   selectedId,
   onSelect,
 }: {
-  /** Entries left by the page search. */
   entries: PublishedWarehouseRecord[]
   params: URLSearchParams
-  searching: boolean
   selectedId: string | null
   onSelect: (entry: WarehouseEntry, button?: HTMLElement) => void
 }) {
@@ -108,14 +105,11 @@ export function SpellCatalog({
   const rows = spellRows(entries, locale)
   const current = rows.filter((entry) => !isRetiredSpell(entry))
   const retired = rows.filter(isRetiredSpell)
-  // What the reader chose by hand; untouched, the group opens for a search, an old link to it or an open entry.
+  // What the reader chose by hand; untouched, the group opens for an old link to it or an open entry.
   const [chosen, setChosen] = useState<boolean | null>(null)
   const open =
     chosen ??
-    (searching ||
-      !current.length ||
-      params.get("availability") === "REMOVED" ||
-      retired.some((entry) => entry.id === selectedId))
+    (!current.length || params.get("availability") === "REMOVED" || retired.some((entry) => entry.id === selectedId))
   const grid = (list: WarehouseSpell[]) => (
     <div className="wiki-spell-grid" style={fillStyle(list.length) as CSSProperties}>
       {list.map((entry) => (

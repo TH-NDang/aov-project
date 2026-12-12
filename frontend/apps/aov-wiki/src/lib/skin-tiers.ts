@@ -30,11 +30,21 @@ export type TierOption =
 /** A theme's value in the address: its group code without the prefix every theme shares. */
 const themeValue = (group: string) => group.replace(/^theme-/, "")
 
+/** What the tier of a skin is read from: its label's code and the group the label is filed under. */
+export interface SkinTierFacts {
+  rarityCode?: string
+  badge?: { code?: string; group?: string | null }
+}
+
 /**
  * The tier filter's choices for these skins: every rank that some label names, then every theme group that holds a
  * label in use. A label that names both (S+ AOV Day) is found under each.
  */
-export function tierOptions(skins: readonly SkinEntry[], groups: readonly SkinGroup[], locale: string): TierOption[] {
+export function tierOptions(
+  skins: readonly SkinTierFacts[],
+  groups: readonly SkinGroup[],
+  locale: string,
+): TierOption[] {
   const ranks = new Set<SkinRankKey>()
   const themes = new Set<string>()
   for (const skin of skins) {

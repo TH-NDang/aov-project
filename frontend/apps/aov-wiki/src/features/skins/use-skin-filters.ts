@@ -2,7 +2,7 @@ import { useSearchParams } from "react-router"
 import { isSkinView, type SkinView } from "../../lib/skin-sections"
 import { isObtainWay, type ObtainWay } from "../../lib/skin-tiers"
 
-export type FilterKey = "q" | "hero" | "tier" | "obtain"
+export type FilterKey = "hero" | "tier" | "obtain"
 
 /** The view of an address made before the views: heroes A–Z, or each hero's skins A–Z, now the whole list A–Z. */
 function legacyView(parameters: URLSearchParams): SkinView {
@@ -10,10 +10,9 @@ function legacyView(parameters: URLSearchParams): SkinView {
   return parameters.get("heroSort") === "name" ? "hero-name" : "hero"
 }
 
-/** The search, the filters and the view of the collection, kept in the address so a view can be shared. */
+/** The filters and the view of the collection, kept in the address so a view can be shared. */
 export function useSkinFilters() {
   const [parameters, setParameters] = useSearchParams()
-  const search = (parameters.get("q") || "").slice(0, 120)
   const hero = parameters.get("hero") || ""
   const tier = parameters.get("tier") || ""
   const way = parameters.get("obtain") || ""
@@ -28,7 +27,7 @@ export function useSkinFilters() {
     const next = new URLSearchParams(parameters)
     if (value) next.set(key, value)
     else next.delete(key)
-    setParameters(next, { replace: key === "q" })
+    setParameters(next)
   }
 
   /** Lays the collection out another way; the default view leaves the address without one. */
@@ -41,7 +40,7 @@ export function useSkinFilters() {
     setParameters(next)
   }
 
-  function clear(keys: FilterKey[] = ["q", "hero", "tier", "obtain"]) {
+  function clear(keys: FilterKey[] = ["hero", "tier", "obtain"]) {
     const next = new URLSearchParams(parameters)
     for (const key of keys) next.delete(key)
     setParameters(next)
@@ -56,15 +55,14 @@ export function useSkinFilters() {
   }
 
   return {
-    search,
     hero,
     tier,
     obtain,
     legacyLabel,
     view,
-    /** How many of the hero, tier and way filters are set; the search is counted apart. */
+    /** How many of the hero, tier and way filters are set. */
     activeFilters,
-    hasFilters: !!search || activeFilters > 0,
+    hasFilters: activeFilters > 0,
     update,
     setView,
     clear,

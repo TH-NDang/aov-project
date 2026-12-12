@@ -36,7 +36,8 @@
   kiểu với trang tướng, chế độ và bản cập nhật. Trang Bản đồ là một mục của sidebar nên không có liên kết lên; dòng tên
   chế độ dưới tiêu đề dẫn tới chế độ. Trên compact phần này không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
   truyền `compact` để giữ lại.
-- Sau đầu trang là điều khiển: tìm trước, lọc sau. Trên compact bộ lọc gom vào `PublicFilterSheet` hoặc một hàng cuộn
+- Sau đầu trang là bộ lọc; tìm theo tên là việc của ô tìm chung trên header (`docs/header.md`), trang danh sách không
+  có ô tìm riêng (chủ dự án, 12/12/2026). Trên compact bộ lọc gom vào `PublicFilterSheet` hoặc một hàng cuộn
   ngang. Rồi đến nội dung, dùng hết cột trang; đoạn văn dài hẹp hơn, tối đa 72ch.
 - Các route ngoài trang chủ được tải riêng khi truy cập (`lazy` trong `App.tsx`), không đưa vào lần tải trang chủ.
 - Thanh cuộn (chủ dự án, 11/12/2026): thanh cuộn của trang bắt đầu dưới thanh đầu trang, không chạy dọc cả cửa sổ sau
@@ -53,11 +54,7 @@
 - Cả trang dùng phông Be Vietnam Pro; cỡ chữ theo các vai trò trong `src/styles/typography.css` (xem
   `frontend/docs/DESIGN-TOKENS.md`). Ô nhập và nút thường dùng chung `src/styles/controls.css`: `.wiki-field`,
   `.wiki-input`, `.wiki-select`, `.wiki-button`, nút chính có `data-primary`.
-- Ô tìm trong trang của các mục (Tướng, Trang phục, bốn phần kho, Thuật ngữ, Chế độ chơi) là một component chung
-  `PageSearch` (`src/components/page-search.tsx`), theo kiểu ô tìm của Kho trang bị: cao 40px (44px ở thanh ghim của
-  Tướng trên điện thoại), bo 10px, nền nổi nhẹ, kính lúp bên trái, khi gõ viền chuyển xám sáng kèm vòng sáng, kính lúp chuyển vàng,
-  chip số kết quả (ở kho) và nút × tròn khi đã gõ; chữ 16px trên compact. Mỗi trang chỉ đặt bề rộng của ô; Tướng thêm
-  phím / để vào ô. Các bộ lọc bên cạnh cao 40px cho thẳng hàng.
+- Bộ lọc trên một hàng cao 40px cho thẳng hàng.
 - Trạng thái trống, lỗi và không tìm thấy dùng linh vật chuột chũi (`wiki-mascot-state`), một câu nói rõ chuyện gì xảy ra
   và bước tiếp theo.
 
@@ -142,31 +139,21 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   loại, có quầng sáng nhẹ, trên nền tối. Màu chỉ nằm ở các chi tiết này để khối không chói. Ở mọi chỗ trong Wiki (hàng thay đổi ở trang chủ, trang kho, trang tướng), tăng sức mạnh là màu đỏ và giảm sức mạnh là màu xanh lá. Các nhóm nằm cạnh nhau và
   cuộn ngang khi không đủ chỗ. Liên kết "Xem ghi chú đầy đủ" nằm bên phải tiêu đề. Tướng chưa có hồ sơ vẫn được liệt kê
   nhưng không có liên kết. Trên compact các nhóm xếp dọc, mỗi nhóm một hàng, để mọi loại thay đổi hiện ngay từ cái nhìn đầu; thẻ trong một hàng vuốt ngang riêng, có chặn theo từng thẻ, và mép phải mờ dần khi còn thẻ phía sau. Liên kết ghi chú chuyển xuống thành một hàng rộng ở cuối khung. Các trang kho vẫn dùng hàng chip `PatchChangesRow`.
-- Bảng thay đổi luôn hiện đủ mọi tướng đổi ở bản đó, không theo ô tìm và bộ lọc: đó là tin của bản, đọc trước khi tra
-  cứu. Ô tìm và bộ lọc nằm sau, ngay trên lưới tướng mà chúng thu hẹp. Trên wide chúng gom vào một khung tra cứu
+- Bảng thay đổi luôn hiện đủ mọi tướng đổi ở bản đó, không theo bộ lọc: đó là tin của bản, đọc trước khi tra cứu. Bộ
+  lọc nằm sau, ngay trên lưới tướng mà chúng thu hẹp. Thư viện không có ô tìm riêng: tìm một tướng theo tên là việc của
+  ô tìm chung trên header, nơi tướng đứng đầu khi đang ở trang này. Trên wide bộ lọc gom vào một khung tra cứu
   (`wiki-hero-finder`): dòng đầu là tên danh sách ("Tất cả tướng" hoặc "Kết quả"), số tướng, nút Xóa bộ lọc khi đang lọc
-  và ô tìm ở cuối dòng; dưới một đường mảnh là hai nhóm chip Vị trí, Vai trò, mỗi chip có icon, tên và số tướng nó sẽ cho
-  thấy khi giữ nguyên ô tìm và nhóm lọc còn lại; lựa chọn cho 0 tướng bị làm mờ nhưng vẫn bấm được. Trên compact, ô tìm
-  dính dưới đầu trang; ngay dưới là hai hàng nút tròn chỉ có icon (Vị trí rồi Vai trò). Nút đang chọn hiện thêm tên. Rê
-  chuột hoặc focus thì tooltip ghi tên và số tướng; trên màn cảm ứng tooltip hiện khoảng 1,6 giây sau khi chạm. Khi hai
-  hàng icon cuộn khuất dưới thanh dính, nút Lọc chỉ có icon hiện trong thanh, mở drawer có đủ tên và số tướng. Sau đó là
-  tiêu đề danh sách và lưới.
-- Ô tìm (`HeroSearch` trong `components/hero-search.tsx`) chỉ tìm theo tên: tên, mã và tên các dạng của tướng, không
-  cần dấu. Vai trò và vị trí không được tìm qua ô này vì đã có bộ lọc riêng; tìm cả chúng làm lẫn vào những tướng người
-  đọc không định tìm (gõ "tro" ra cả nhóm Trợ thủ). Kết quả xếp theo mức khớp (`heroSearchRank` trong
-  `model/hero-search-rank.ts`): tên bắt đầu bằng chữ đã gõ trước, rồi tên có một từ bắt đầu bằng chữ đó, cuối cùng là
-  tên chỉ chứa chữ đó ở giữa; cùng mức thì theo thứ tự thư viện. Bấm / ở bất kỳ đâu trên trang (khi không
-  đang gõ ở chỗ khác) để vào ô; lúc ô trống, phím / hiện như một nút nhỏ ở cuối ô trên máy có bàn phím. Đã gõ thì cuối ô
-  có nút × để xóa, Esc cũng xóa. Khi chỉ còn đúng một tướng, Enter mở trang tướng đó. Trên compact ô cao 44px, chữ 16px
-  để iOS không phóng to khi focus.
-- Gõ trong ô hiện chữ ngay; lưới đi theo sau một nhịp (giá trị tìm được hoãn bằng `useDeferredValue`), và địa chỉ trang
-  chỉ ghi `q` khi ngừng gõ khoảng 0,25 giây, để chia sẻ hoặc quay lại được. Danh sách đã lọc, bảng thay đổi và lưới được
-  giữ nguyên khi không đổi, nên một phím bấm không vẽ lại cả trang.
-- Khi đang tìm hoặc lọc, tướng không khớp không bị ẩn: tướng khớp lên đầu theo thứ tự xếp hạng trên, phần chữ khớp trong tên được tô vàng (so khớp
-  không dấu nhưng tô đúng chữ có dấu); sau một đường đứt là dòng "Không khớp · N" có nút Thu gọn/Hiện, rồi các tướng còn
-  lại mờ và xám, rê chuột thì rõ lại. Ô chữ cái chỉ hiện khi xem toàn bộ. Không có tướng nào khớp thì một dòng phía trên
-  lưới nói vậy, kèm nút Xóa bộ lọc. Mọi thẻ nằm trong một lưới duy nhất và chỉ đổi thứ tự bằng CSS `order`, nên gõ tìm
-  không dựng lại thẻ hay tải lại ảnh.
+  và ô "Xếp theo"; dưới một đường mảnh là hai nhóm chip Vị trí, Vai trò, mỗi chip có icon, tên và số tướng nó sẽ cho
+  thấy khi giữ nguyên nhóm lọc còn lại; lựa chọn cho 0 tướng bị làm mờ nhưng vẫn bấm được. Trên compact là hai hàng nút
+  tròn chỉ có icon (Vị trí rồi Vai trò). Nút đang chọn hiện thêm tên. Rê chuột hoặc focus thì tooltip ghi tên và số
+  tướng; trên màn cảm ứng tooltip hiện khoảng 1,6 giây sau khi chạm. Ngay dưới là tiêu đề danh sách, dính dưới đầu trang
+  với lớp kính của header: tên, số tướng, Xóa bộ lọc khi đang lọc, nút Lọc chỉ có icon (mở drawer có đủ bốn nhóm, tên
+  và số tướng) và "Xếp theo", nên lọc và xếp luôn trong tầm tay khi cuộn lưới.
+- Danh sách đã lọc, bảng thay đổi và lưới được giữ nguyên khi không đổi, nên một lần lọc không vẽ lại cả trang.
+- Khi đang lọc, tướng không khớp không bị ẩn: tướng khớp lên đầu theo thứ tự thư viện; sau một đường đứt là dòng
+  "Không khớp · N" có nút Thu gọn/Hiện, rồi các tướng còn lại mờ và xám, rê chuột thì rõ lại. Ô chữ cái chỉ hiện khi xem
+  toàn bộ. Không có tướng nào khớp thì một dòng phía trên lưới nói vậy, kèm nút Xóa bộ lọc. Mọi thẻ nằm trong một lưới
+  duy nhất và chỉ đổi thứ tự bằng CSS `order`, nên lọc không dựng lại thẻ hay tải lại ảnh.
 - Rồi đến lưới tướng, tiêu đề "Tất cả tướng" hoặc "Kết quả" kèm số tướng; khi đang lọc có nút Xóa bộ lọc. Thẻ tướng là
   ảnh chân dung phủ kín thẻ (3:4), tên, vai trò và dấu vị trí nằm trên lớp tối ở chân ảnh như thẻ trang phục; rê chuột thì
   viền chuyển xám sáng và tên chuyển vàng.
@@ -202,7 +189,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   trí lấy từ dữ liệu tướng đã xuất bản (`roles`, `positions`), không suy luận vị trí từ vai trò. Thêm **Độ khó**
   (Dễ, Trung bình, Khó; icon cột tăng dần) khi danh sách có độ khó, và **Phiên bản** với một lựa chọn "Đổi ở bản này"
   giữ các tướng (hoặc hình thái) được đổi ở phiên bản đang chọn. Trên compact, hai nhóm này chỉ nằm trong tấm lọc.
-- Trạng thái lọc lưu trên URL: `q` là tên hoặc mã tướng, `role`, `position`, `difficulty` (`EASY`, `MEDIUM`, `HARD`) và `changed` (`CHANGED`) là các giá trị phân cách bằng dấu phẩy, ví dụ `/hero?q=amily&role=WARRIOR&position=TOP,JUNGLE`. Trong cùng nhóm chỉ cần khớp một lựa chọn; giữa tìm kiếm, vai trò và vị trí phải đồng thời khớp. Tìm kiếm không phân biệt chữ hoa, chữ thường hoặc dấu tiếng Việt, gồm cả `đ`/`d`.
+- Trạng thái lọc lưu trên URL: `role`, `position`, `difficulty` (`EASY`, `MEDIUM`, `HARD`) và `changed` (`CHANGED`) là các giá trị phân cách bằng dấu phẩy, ví dụ `/hero?role=WARRIOR&position=TOP,JUNGLE`. Trong cùng nhóm chỉ cần khớp một lựa chọn; giữa các nhóm phải đồng thời khớp. Địa chỉ cũ có `q` mở ô tìm chung với từ khóa đó.
 - Thẻ tướng (`hero-card.tsx`) ưu tiên ảnh `PORTRAIT` thật, dùng `HEAD` nếu thiếu hoặc lỗi chân dung, rồi mới dùng chỗ giữ
   chỗ. Ảnh dọc tỉ lệ 4:5 trên nền thẻ, không viền; tên, vai trò và vị trí nằm dưới ảnh: vai trò ghi chữ khi thẻ đủ rộng,
   chỉ còn icon khi hẹp; vị trí luôn là icon. Lưới 7 cột, 6 cột dưới 1100px, 5 cột trên compact, 4 cột dưới 720px, 3 cột
@@ -253,27 +240,29 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   trang phục, tên tướng, ảnh và nhãn bậc đã bản địa hóa. Không gọi API admin hay tải detail riêng của từng tướng để dựng
   danh sách.
 - Ảnh gốc của tướng được lưu dưới trang phục “Mặc định” không xuất hiện trong danh mục này. Backend loại trước khi tính số kết quả, bộ lọc và phân trang; các ảnh đó vẫn dùng trong trang Tướng.
-- Wide: tìm, tướng, bậc và sắp xếp nằm trên một thanh công cụ dính dưới header, chỉ có nền khi nội dung cuộn dưới nó; ô
-  tìm co lại trước và lựa chọn dài được rút gọn, nên không có gì xuống dòng. Nút Tướng mang icon mũ của mục Tướng ở thanh
+- Trang không có ô tìm riêng: một trang phục tìm bằng ô tìm chung trên header, chọn kết quả thì trang này mở với tướng
+  của nó và mở luôn trình xem trang phục đó (trạng thái `openSkin` trong lịch sử).
+- Wide: tướng, bậc, cách sở hữu và sắp xếp nằm trên một thanh công cụ dính dưới header, chỉ có nền khi nội dung cuộn
+  dưới nó; lựa chọn dài được rút gọn, nên không có gì xuống dòng. Nút Tướng mang icon mũ của mục Tướng ở thanh
   bên (`hero`), nút Bậc mang icon cấp hiệu của mục "Bậc trang phục" trong Admin (`skinTier`, Game Icons `rank-3`), để cùng
   một nghĩa chỉ có một hình. Bộ lọc đang chọn hiện ảnh và tên với viền
   nhấn, kèm nút × để bỏ; từ hai điều kiện trở lên có thêm "Xóa lọc". Danh sách bậc xếp SSS+ xuống A trước, rồi các nhãn
   khác theo tên (`orderTierOptions` trong `skin-groups.ts`).
-- Compact: ô tìm và nút Lọc dính dưới header; tướng, bậc và hai nhóm sắp xếp nằm trong `PublicFilterSheet`. Bộ lọc đang
-  chọn hiện thành chip bỏ được dưới thanh công cụ, kèm số kết quả.
+- Compact: ô chọn tướng (cả hàng) và nút Lọc dính dưới header; bậc, cách sở hữu và cách xếp nằm trong
+  `PublicFilterSheet`. Bộ lọc đang chọn hiện thành chip bỏ được dưới thanh công cụ, kèm số kết quả.
 - Mỗi tướng là một hàng thẻ. Trên wide hàng chỉ gồm thẻ trọn vẹn (8, 7 hoặc 6 thẻ theo độ rộng, `skin-columns.ts`), cuối
   hàng là ô "+N trang phục khác" mở hết hàng tại chỗ; "Thu gọn" ở tiêu đề hàng gấp lại. Trên compact mỗi hàng vuốt ngang,
   kích thước chọn sao cho thẻ cuối bị mép màn hình cắt (khoảng 2,5 thẻ trên điện thoại) để báo còn nữa. Khi chỉ có một
-  tướng (lọc theo tướng, hoặc kết quả thuộc một tướng) trang thành một lưới kèm liên kết "Xem tướng"; tìm kiếm hoặc lọc
-  bậc ra nhiều tướng thì thành một lưới chung, tên tướng ghi trên từng thẻ.
+  tướng (lọc theo tướng, hoặc kết quả thuộc một tướng) trang thành một lưới kèm liên kết "Xem tướng"; lọc bậc hoặc cách
+  sở hữu ra nhiều tướng thì thành một lưới chung, tên tướng ghi trên từng thẻ.
 - Hàng hiện dần khi cuộn: mỗi lượt 8 tướng, hoặc 6 hàng thẻ khi là lưới chung (`useRevealedCount` và `InfiniteScroll`).
   Không có nút phân trang.
 - Thẻ: nền thẻ, bo 10px, không viền và bóng; nhãn bậc thật ở góc trên trái, tên trang phục trên lớp tối ở chân ảnh. Ảnh
   đang tải là một ô yên tĩnh có tên; trang phục không có ảnh hiện mặt tướng mờ (hoặc chữ cái đầu); thiếu portrait thì
   hiện một phần ảnh ngang thay vì phóng to ảnh head. Trang phục không có nhãn hoặc thiếu icon không được tự gán bậc minh
   họa. Skeleton dùng cùng lưới hoặc hàng, thanh công cụ và đầu trang như trang đã tải.
-- Tìm tên trang phục/tướng, lọc tướng và bậc, cách sắp xếp lưu trong query `q`, `hero`, `rarity`, `heroSort` (`most`,
-  `fewest`, `name`) và `skinSort` (`tier`, `name`). TanStack Query giữ cache mới 60 giây và hủy request không còn dùng.
+- Lọc tướng, bậc, cách sở hữu và cách xếp lưu trong query `hero`, `tier`, `obtain` và `sort`; địa chỉ cũ có `rarity`,
+  `heroSort`, `skinSort` được đổi sang cách mới, địa chỉ cũ có `q` mở ô tìm chung với từ khóa đó. TanStack Query giữ cache mới 60 giây và hủy request không còn dùng.
 - Trên danh sách có hàng **Mới ra mắt** (`skin-releases.tsx`, `recentSkins`): trang phục của các tháng gần nhất có
   trang phục mới, mới trước, ít nhất 6 và nhiều nhất 16; mỗi trang phục là ảnh với chip tháng ("11/2026") ở chân ảnh,
   tên và tướng, bấm mở trình xem. Nút "Xem theo tháng" ở đầu hàng chuyển danh sách sang cách xếp Ngày ra mắt. Hàng ẩn khi
@@ -305,20 +294,20 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 - `/warehouse/items|enchantments|arcana|spells` dùng chung bố cục thư viện. Thanh đầu trang có menu Kho trang bị gồm bốn
   phần; trang chủ có ô riêng cho từng phần. Tab và mục đang xem nằm trong đường dẫn (`/warehouse/<tab>/<code>`) để mỗi
-  mục có trang và xem trước riêng; bộ lọc nhóm (`group`) và tìm kiếm (`q`) lưu trong query. Tất cả đều chia sẻ hoặc mở
-  lại được; liên kết cũ dạng `?tab=&item=` tự chuyển sang địa chỉ mới. Mỗi phần có ô tìm riêng, tìm không dấu cả theo
-  tên, tóm tắt và mô tả nên gõ tên hiệu ứng cũng ra; tìm kiếm chung trên header dẫn tới `/warehouse/items?q=...`.
+  mục có trang và xem trước riêng; bộ lọc nhóm (`group`) lưu trong query. Tất cả đều chia sẻ hoặc mở lại được; liên
+  kết cũ dạng `?tab=&item=` tự chuyển sang địa chỉ mới. Các phần không có ô tìm riêng: ô tìm chung trên header tìm không
+  dấu cả theo tên, tóm tắt, mô tả, tên hiệu ứng và tên chỉ số, và đưa loại của phần đang xem lên đầu.
 - Mỗi phần mở bằng phần trưng bày gọn như thư viện tướng (`WarehouseHeading`): chỉ tên phần, số mục và viên kính mờ
   phiên bản (`appearance="pill"`) ở góc trên phải (trên compact cạnh số mục), không câu giới thiệu hay chú thích. Mỗi
   phần có cảnh riêng phủ cả banner: Trang bị chỉ có bức tường icon mọi món nằm nghiêng như sàn cửa hàng dưới ánh
   vàng, trôi chậm (không có khung sáu ô đổi liên tục); Phù hiệu là các hệ thành những dải cờ nghiêng cạnh nhau, mỗi dải màu của hệ với biểu tượng, tên và
   phù hiệu đầu tiên mỗi bậc, ánh sáng lần lượt lướt qua từng dải (trên compact là bốn cột ánh sáng không viền, mỗi cột một biểu tượng hệ và ba phù hiệu); Bảng ngọc là vòng ngọc
-  lớn hơn chiều cao banner ở bên phải, ba màu loang ra nền; Phụ trợ là thanh kỹ năng. Bên dưới là một hàng tìm kiếm và bộ lọc. Trên compact,
+  lớn hơn chiều cao banner ở bên phải, ba màu loang ra nền; Phụ trợ là thanh kỹ năng. Bên dưới là hàng bộ lọc (Phụ trợ không có bộ lọc). Trên compact,
   đầu trang ghi Kho trang bị và bốn phần Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ là dãy tab dính bên dưới; bộ lọc nằm
   trong nút Lọc.
 - Chỉ đọc dữ liệu công khai từ bốn API `/items`, `/enchantments`, `/arcana`, `/spells`; phụ trợ cũ đọc thêm `/spells/archived`. Không gọi API admin, không đưa bản nháp vào danh mục. Mục chưa xuất bản có trạng thái trống rõ ràng.
 - Trang bị/phụ trợ chưa biết patch gốc có thể được xuất bản như dữ liệu nền chưa rõ patch khi nội dung đã đủ. Chi tiết hiển thị rõ trạng thái này, không ghi nhận thành thay đổi mới của mùa hiện tại. Bản cập nhật gắn patch thật được ưu tiên hơn dữ liệu nền; mục còn thiếu nội dung vẫn giữ nháp.
-- TanStack Query giữ cache danh mục 60 giây, metadata nhóm 5 phút, hủy request khi không còn dùng. Danh mục hiện nhỏ nên tải tiếp các trang 100 mục rồi lọc không dấu ở client. Dữ liệu đã tải vẫn giữ nếu cập nhật nền lỗi; có nút thử lại. Metadata ảnh có ngay trong map `media` của từng mục; ảnh byte tiếp tục tải lười qua URL phiên bản CDN.
+- TanStack Query giữ cache danh mục 60 giây, metadata nhóm 5 phút, hủy request khi không còn dùng. Danh mục hiện nhỏ nên tải tiếp các trang 100 mục rồi lọc ở client. Dữ liệu đã tải vẫn giữ nếu cập nhật nền lỗi; có nút thử lại. Metadata ảnh có ngay trong map `media` của từng mục; ảnh byte tiếp tục tải lười qua URL phiên bản CDN.
 - Trang bị có hai kiểu xem, đổi bằng nút Sơ đồ / Danh sách trên thanh công cụ và lưu ở `layout`. Sơ đồ (`layout=shop`,
   mặc định khi đủ rộng) giữ bố cục cửa hàng trong game; Danh sách (`layout=list`, mặc định dưới 768px vì sơ đồ cần ba
   cột) xếp theo cấp, có thể sắp theo giá hoặc tên (`sort`). Danh sách hiện 36 hàng mỗi lượt và tải thêm khi cuộn; món
@@ -329,15 +318,14 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   có đủ các chỉ số đó, mỗi chip có số món sẽ còn lại và chip không còn kết quả được ẩn. Trên wide chip nằm thành một hàng
   riêng dưới thanh công cụ, trên compact nằm trong nút Lọc. Sơ đồ làm mờ món không khớp nhưng giữ bố cục, Danh sách ẩn
   hẳn.
-- Phù hiệu có màu/icon từng hệ, đường nối liên tục từ biểu tượng hệ qua I–III. Bảng ngọc tìm và lọc như Trang bị: ô tìm
-  kiếm tìm cả tên chỉ số (cả tiếng Việt lẫn tiếng Anh) và ghi số ngọc còn lại; nút "Chỉ số" (trên compact nằm trong nút
+- Phù hiệu có màu/icon từng hệ, đường nối liên tục từ biểu tượng hệ qua I–III. Bảng ngọc lọc như Trang bị: nút "Chỉ số" (trên compact nằm trong nút
   Lọc) dùng chung các nhóm chỉ số của Trang bị (`stats=`), chọn được nhiều nhóm, mỗi nhóm có số ngọc sẽ còn lại, và các
   nhóm đã chọn hiện thành chip dưới thanh công cụ; dưới nữa là các chip màu. Không có bộ lọc bậc. Mỗi bậc chia cột theo
   màu (hoặc theo nhóm chỉ số khi đã chọn một màu). Mỗi hàng ngọc là các chỉ số của nó, mỗi chỉ số một dòng, tên chỉ số
   lấy từ danh sách chỉ số chung, con số canh phải; tên ngọc chỉ hiện ở chi tiết. Đầu bậc cao nhất có nút "1 viên / 10
-  viên" (10 viên là lắp kín một màu). Như sơ đồ Trang bị, tìm kiếm và lọc chỉ số không ẩn ngọc mà làm mờ những viên không
+  viên" (10 viên là lắp kín một màu). Như sơ đồ Trang bị, lọc chỉ số không ẩn ngọc mà làm mờ những viên không
   khớp (độ đậm 35%, rê chuột vào thì rõ lại), nên các cột giữ nguyên chỗ; chỉ bộ lọc màu mới bỏ ngọc khỏi trang. Chỉ số
-  thuộc những nhóm đã chọn sáng hơn. Khi tìm, phần bậc thấp vẫn thu gọn và dòng của nó ghi số viên khớp. Bậc cao nhất
+  thuộc những nhóm đã chọn sáng hơn. Khi lọc, phần bậc thấp vẫn thu gọn và dòng của nó ghi số viên khớp. Bậc cao nhất
   mở sẵn; các bậc dưới gộp thành một dòng "Ngọc bậc I và II" thu gọn, mở ra có một câu giải thích. Cột hẹp (cạnh khung
   chi tiết) bỏ hình ngọc để giữ chỗ cho chỉ số. Phần trưng bày đầu trang Bảng ngọc vẽ một bảng ngọc như vòng tròn trong
   game: vành thép kép có vạch chia quay chậm, mỗi màu một phần ba (Đỏ trên, Tím dưới phải, Xanh dưới trái; 6 ô vòng
@@ -451,9 +439,9 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 - `/terms` mở bằng phần trưng bày (`TermsShowcase` trong `src/features/terms/terms-showcase.tsx`): tiêu đề và tổng
   số thuật ngữ ở chính giữa, quanh đó là một bầu trời ký hiệu: ký hiệu của chính các thuật ngữ, mỗi cái trên một con dấu
-  tròn nhuộm màu thuật ngữ, ở ba độ xa (gần thì to và rõ, xa thì nhỏ, mờ), nhấp nhô lệch nhịp (tắt khi giảm chuyển động). Bên dưới là ô tìm; số kết quả chỉ hiện khi đang
-  tìm. Danh sách lấy thuật
-  ngữ công khai từ `GET /reference-catalog`, sắp theo tên, tìm không dấu theo tên, tên khác và nội dung (`q`). Các mục
+  tròn nhuộm màu thuật ngữ, ở ba độ xa (gần thì to và rõ, xa thì nhỏ, mờ), nhấp nhô lệch nhịp (tắt khi giảm chuyển động). Bên dưới là danh sách, không có ô tìm riêng
+  (thuật ngữ tìm bằng ô tìm chung trên header, theo tên, tên khác và nội dung). Danh sách lấy thuật
+  ngữ công khai từ `GET /reference-catalog`, sắp theo tên. Các mục
   xếp lưới 1, 2 hoặc 3 cột theo độ rộng, mục dài trải hết một hàng ở cuối. Mô tả có thể liên kết sang thuật ngữ khác.
 - Mọi nhắc tới thuật ngữ trong wiki có đích `/terms/{id}`, trang cuộn tới và đánh dấu mục đó. Liên kết cũ dạng `/?term={id}` tự chuyển sang đây; mã không tồn tại báo rõ và vẫn hiện danh sách.
 
@@ -468,7 +456,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   thì chế độ đang mở có ảnh) phủ bên phải, bên trái tan vào trang. Trên wide chân phải có một dòng nhỏ trên nền mờ ghi
   "Có cẩm nang" và tên chế độ, bấm vào thì mở chế độ đó. Trên điện thoại banner trải sát hai mép dưới thanh đầu trang
   trong suốt, thanh đã ghi tên trang.
-- Rồi đến "Tất cả chế độ": ô tìm (`q`) và chip lọc (`loc`: Đang mở, PVP, Giải trí, Có cẩm nang) trên một hàng, rồi các
+- Rồi đến "Tất cả chế độ": chip lọc (`filter`, địa chỉ cũ `loc`: Đang mở, PVP, Giải trí, Có cẩm nang) trên một hàng (tìm
+  một chế độ bằng ô tìm chung trên header), rồi các
   nhóm PVP và Chế độ giải trí (tên nhóm chữ hoa nhỏ màu xám) dạng tường ghép (`ModesWall`, `modes-wall.tsx`). Chế độ có
   ảnh và không tạm đóng là ô rộng hai cột, ảnh tối dần từ bên trái, tên, thời lượng, tình trạng; chế độ tạm đóng, chưa mở
   khóa hoặc chưa có ảnh là ô vuông nhỏ một cột với dấu tròn (ổ khóa khi chưa mở khóa), bóng ảnh nhạt màu nếu có. Lưới 6
@@ -558,7 +547,7 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Cache TanStack Query tách theo thị trường, locale, mùa, patch và tùy chọn dữ liệu chưa rõ mốc; API tham chiếu cũng nhận cùng phạm vi. Điều hướng giữa các danh mục và mở liên kết tham chiếu giữ phạm vi hiện tại. Trang chủ vẫn hiển thị cập nhật mùa đang hiệu lực, không biến thành bảng tin lịch sử khi duyệt một mùa cũ.
 - Phiên bản dữ liệu (`WikiVersionPicker` trong `src/components/wiki-version-picker.tsx`) là một dòng "Dữ liệu bản
   <ngày>" kèm nhãn Đang áp dụng; bản chưa có ngày thì ghi tên bản, xem cả mùa thì ghi tên mùa. Dòng này nằm bên phải tiêu
-  đề trên wide và dưới ô tìm trên compact (thư viện Tướng, Trang phục, Kho trang bị), dưới màn đầu trên trang tướng. Khi
+  đề trên wide và trong phần trưng bày trên compact (thư viện Tướng, Trang phục, Kho trang bị), dưới màn đầu trên trang tướng. Khi
   có bản khác thay đổi trang đang xem, giá trị mở menu chỉ liệt kê các bản đó theo mùa, mới nhất trước, các bản thụt vào một chút so với tên mùa, cùng lựa chọn
   "Cả mùa …" ngang hàng tên mùa, không có câu giải thích ở đầu menu; không có thì chỉ là chữ. Trang có thể ghi thêm cạnh ngày của mỗi bản (`optionDetail`): trang tướng ghi một
   chữ cho việc bản đó làm với tướng (`ChangeTag`: Buff, Nerf, Tweak, Fix…), Kho trang bị đếm số mục đổi theo loại
