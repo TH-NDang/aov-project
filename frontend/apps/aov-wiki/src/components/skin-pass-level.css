@@ -1,0 +1,47 @@
+/* A pass level in a line of text: the word over a soft tone, the number in gold, on a plate cut like the game's frames. */
+.wiki-pass-level-chip {
+  display: inline-flex;
+  height: 22px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  clip-path: var(--aov-facts-chip-clip, none);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--aov-wiki-gold) 28%, transparent), transparent 75%),
+    var(--aov-wiki-night);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 45%, transparent);
+  color: var(--aov-wiki-gold-bright);
+  line-height: 1;
+  white-space: nowrap;
+}
+.wiki-pass-level-chip small {
+  color: var(--aov-text-soft);
+  font: 600 0.75rem/1 var(--wiki-font-reading);
+}
+.wiki-pass-level-chip strong {
+  font: 700 0.875rem/1 var(--wiki-font-display, var(--wiki-font-reading));
+  font-variant-numeric: tabular-nums;
+}
+
+/* The pass that gave a skin, named apart from its tier, then its level. */
+.wiki-skin-pass {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.wiki-skin-pass > span:first-child {
+  white-space: nowrap;
+}
+.wiki-skin-pass-link {
+  color: var(--aov-accent);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wiki-skin-pass-link:hover {
+  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

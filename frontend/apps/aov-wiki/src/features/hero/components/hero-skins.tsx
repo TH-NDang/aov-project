@@ -11,6 +11,7 @@ import { previewSource, SkinArtwork, SkinPreview, SkinTierLabel, skinId } from "
 import type { HeroDetail } from "../../../lib/hero-api"
 import { currentScope } from "../../../lib/hero-forms"
 import { SkinAcquisitionLabel, useSkinAcquisition } from "../../../components/hero-shop"
+import { SkinPassReward, useSkinPassReward } from "../../../components/skin-pass-level"
 import { SKIN_RANK_LETTERS, SkinRankPlate } from "@aov/ui/components/skin-tier-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useSkinVideos } from "../../../components/videos/subject-videos"
@@ -31,12 +32,13 @@ function HeroSkinsSkeleton({ label }: { label: string }) {
 }
 
 /**
- * The chosen skin in words: its name, then its tier and how it is obtained on one line. It stands under the picture,
- * so a long name never pushes the other skins away from under the pointer.
+ * The chosen skin in words: its name, then its tier, the battle pass level that gave it and how it is obtained on one
+ * line. It stands under the picture, so a long name never pushes the other skins away from under the pointer.
  */
 function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: number; total: number }) {
   const text = useWikiText()
   const acquisition = useSkinAcquisition(skin.heroId, skin.skinKey)
+  const reward = useSkinPassReward(skin)
   const place = skinPlace(skin)
   const guess = place.guessed && place.rank ? SKIN_RANK_LETTERS[place.rank] : null
   return (
@@ -47,7 +49,7 @@ function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: num
           {position}/{total}
         </span>
       )}
-      {(skin.badge || acquisition) && (
+      {(skin.badge || reward || acquisition) && (
         <p className="wiki-hero-skin-facts">
           {skin.badge && (
             <SkinTierLabel className="wiki-hero-skin-tier" badge={skin.badge}>
@@ -69,6 +71,7 @@ function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: num
               )}
             </SkinTierLabel>
           )}
+          {reward && <SkinPassReward reward={reward} />}
           {acquisition && (
             <span className="wiki-hero-skin-acquisition">
               <SkinAcquisitionLabel acquisition={acquisition} />

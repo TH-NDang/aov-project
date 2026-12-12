@@ -15,6 +15,7 @@ import { VideoPlayer } from "./videos/video-player"
 import type { SkinBadge, SkinEntry } from "../lib/skin-api"
 import { badgePass } from "../lib/battle-pass"
 import { SkinIcon } from "./skin-icon"
+import { SkinPassReward, useSkinPassReward } from "./skin-pass-level"
 import { releaseDateName } from "./release-names"
 import { WikiIcon } from "./wiki-icon"
 import "./skin-preview.css"
@@ -215,6 +216,7 @@ export function SkinPreview({
   const oneHero = list.every((entry) => entry.heroId === skin?.heroId)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   const skinVideos = useSkinVideos(skin)
+  const passReward = useSkinPassReward(skin)
   const [shown, setShown] = useState<{ skin: string; media?: HeroMedia }>()
   const reportShown = useCallback((media: HeroMedia | undefined) => setShown({ skin: current, media }), [current])
   const media = (shown?.skin === current ? shown.media : undefined) ?? (skin ? previewMedia(skin) : undefined)
@@ -463,6 +465,14 @@ export function SkinPreview({
                     <dt>{text("Bậc", "Tier")}</dt>
                     <dd>
                       <SkinTierLabel className="wiki-skin-preview-tier" badge={skin.badge} replace={inHistory} />
+                    </dd>
+                  </div>
+                )}
+                {passReward && (
+                  <div>
+                    <dt>{text("Phần thưởng", "Reward")}</dt>
+                    <dd>
+                      <SkinPassReward reward={passReward} replace={inHistory} />
                     </dd>
                   </div>
                 )}
