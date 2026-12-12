@@ -36,9 +36,14 @@
   flex-wrap: wrap;
   gap: 2px;
 }
+/* Faces and gear share their row evenly, eight to a row, so a name has room for two short lines. */
+:is([data-look="face"], [data-look="icon"]) .wiki-search-start-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
 .wiki-search-start-row > a {
   display: grid;
-  width: 60px;
+  min-width: 0;
   justify-items: center;
   gap: 4px;
   padding: 6px 2px;
@@ -161,8 +166,8 @@
   [data-look="query"] .wiki-search-start-row > button {
     min-height: 40px;
   }
-  .wiki-search-start-row > a {
-    width: calc((100% - 8px) / 5);
+  :is([data-look="face"], [data-look="icon"]) .wiki-search-start-row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .wiki-search-start-picture {
     width: 48px;

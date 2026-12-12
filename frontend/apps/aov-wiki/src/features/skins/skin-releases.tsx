@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { WikiImage } from "../../components/wiki-image"
+import { WikiTip } from "../../components/wiki-tip"
 import { SkinIcon } from "../../components/skin-icon"
 import { skinId } from "../../components/skin-preview"
 import { releaseShortName } from "../../components/release-names"
@@ -47,14 +48,17 @@ export function SkinReleases({
           const picture = skin.portrait?.currentVersion?.url ?? skin.head?.currentVersion?.url
           return (
             <li key={skinId(skin)}>
-              <button type="button" onClick={() => onOpen(skin)}>
-                <span className="wiki-skin-release-art">
-                  {picture && <WikiImage frameWidth={128} src={picture} alt="" loading="lazy" decoding="async" />}
-                  {skin.release && <span className="wiki-skin-release-month">{releaseShortName(skin.release)}</span>}
-                </span>
-                <strong>{skin.name}</strong>
-                <small>{skin.heroName}</small>
-              </button>
+              {/* A long name cut short to fit is given whole on the Wiki's card while the pointer rests on it. */}
+              <WikiTip cut title={skin.name} line={skin.heroName}>
+                <button type="button" onClick={() => onOpen(skin)}>
+                  <span className="wiki-skin-release-art">
+                    {picture && <WikiImage frameWidth={128} src={picture} alt="" loading="lazy" decoding="async" />}
+                    {skin.release && <span className="wiki-skin-release-month">{releaseShortName(skin.release)}</span>}
+                  </span>
+                  <strong data-cut="">{skin.name}</strong>
+                  <small>{skin.heroName}</small>
+                </button>
+              </WikiTip>
             </li>
           )
         })}
