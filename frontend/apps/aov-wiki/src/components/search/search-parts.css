@@ -1,4 +1,7 @@
-/* The picture at the start of a result: a round face, a square icon, a skin's portrait or a mark on a soft disc. */
+/*
+ * The picture at the start of a result: a round face, a square picture, a skin's portrait, a term's bare mark or an
+ * icon on a soft disc. Gear stands in its own socket (GearFrame), which this sheet only places.
+ */
 .wiki-search-picture {
   position: relative;
   display: grid;
@@ -23,6 +26,15 @@
   height: auto;
   aspect-ratio: 3 / 4;
   border-radius: 8px;
+}
+/* A drawn mark of its own (a term's): no tile, no ring, the mark itself a little inside the box. */
+.wiki-search-picture[data-shape="bare"] {
+  overflow: visible;
+  padding: 2px;
+  background: transparent;
+}
+.wiki-search-gear {
+  flex: none;
 }
 .wiki-search-picture[data-shape="mark"] {
   --wiki-hero-glyph-size: 20px;

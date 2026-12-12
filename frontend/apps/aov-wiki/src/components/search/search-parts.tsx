@@ -1,8 +1,10 @@
 import { EntityReferenceArtwork } from "@aov/ui/components/entity-rich-text"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
+import { GearFrame, type GearKind } from "@aov/ui/components/gear-frame"
 import { SkinRankPlate } from "@aov/ui/components/skin-tier-marks"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { highlightParts } from "../../lib/site-search"
+import { useBranchTone } from "../../lib/use-branch-tone"
 import { HeroGlyph } from "../hero-glyph"
 import { PatchName } from "../hero-patch-name"
 import { WikiIcon } from "../wiki-icon"
@@ -27,7 +29,32 @@ export function SearchName({ name, search }: { name: string; search: string }) {
   )
 }
 
-/** The picture at the start of a result: a face, an icon, a skin's portrait, a mark. */
+const PICTURE_SIZE = { row: 36, chip: 32, card: 64 } as const
+
+/**
+ * An item, enchantment, arcana or spell in the shared socket of its kind (`GearFrame`), an enchantment rimmed in its
+ * branch's colour: the socket cuts the picture to the game's shape, so no ground of the picture shows around it.
+ */
+function SearchGear({
+  gear,
+  src,
+  branch,
+  size,
+}: {
+  gear: GearKind
+  src?: string
+  branch?: string | null
+  size: keyof typeof PICTURE_SIZE
+}) {
+  const tone = useBranchTone(gear === "enchantment")(branch)
+  return (
+    <GearFrame kind={gear} size={PICTURE_SIZE[size]} empty={!src} tone={tone} className="wiki-search-gear">
+      {src && <WikiImage src={src} alt="" frameWidth={size === "card" ? 128 : 80} />}
+    </GearFrame>
+  )
+}
+
+/** The picture at the start of a result: a face, a piece of gear, an icon, a skin's portrait, a mark. */
 export function SearchPictureView({
   picture,
   size = "row",
@@ -62,9 +89,16 @@ export function SearchPictureView({
         </span>
       )
     }
+    case "gear":
+      return <SearchGear gear={picture.gear} src={picture.src} branch={picture.branch} size={size} />
     case "entity":
+      // A term's own drawn mark stands bare, as on the terms page; other references keep a tile.
       return (
-        <span className="wiki-search-picture" data-shape="square" data-size={size}>
+        <span
+          className="wiki-search-picture"
+          data-shape={picture.entity.kind === "term" ? "bare" : "square"}
+          data-size={size}
+        >
           <EntityReferenceArtwork entity={picture.entity} className="wiki-search-picture-entity" />
         </span>
       )

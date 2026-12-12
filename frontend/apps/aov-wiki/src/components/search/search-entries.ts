@@ -2,6 +2,7 @@ import { referenceTranslation, type EntityReference, type RichTextSettings } fro
 import { ITEM_STAT_FILTERS, itemStatDefinitionByCode } from "@aov/ui/lib/item-description"
 import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
 import { SKIN_RANK_LETTERS, type SkinRankKey } from "@aov/ui/components/skin-tier-marks"
+import type { GearKind } from "@aov/ui/components/gear-frame"
 import type { WikiPatch } from "../../context/wiki-context"
 import type { ModeCard } from "../../lib/mode-cards"
 import type { HeroGlyphName } from "../hero-glyph"
@@ -72,6 +73,8 @@ export const searchKindOfPage = (pathname: string) => SEARCH_KIND_PAGES.find(([,
 /** What stands at the start of a result. */
 export type SearchPicture =
   | { type: "image"; src?: string; shape: "round" | "square" }
+  /** An item, enchantment, arcana or spell in its socket, as everywhere on the site; `branch` tones an enchantment. */
+  | { type: "gear"; gear: GearKind; src?: string; branch?: string | null }
   | { type: "entity"; entity: EntityReference }
   | { type: "icon"; icon: WikiIconName }
   | { type: "glyph"; glyph: HeroGlyphName }
@@ -127,7 +130,7 @@ export interface SearchSources {
   patches?: readonly WikiPatch[]
 }
 
-const WAREHOUSE_KIND: Record<WarehouseKind, SearchKind> = {
+const WAREHOUSE_KIND: Record<WarehouseKind, SearchKind & GearKind> = {
   items: "item",
   enchantments: "enchantment",
   arcana: "arcana",
@@ -266,7 +269,12 @@ function warehouseEntries({ warehouse, href, locale }: SearchSources, aliases: M
         }),
         // Finished items before their parts, among items that match as well.
         order: entry.kind === "items" ? 3 - (entry.content.tier ?? 3) : 0,
-        picture: { type: "image", src: warehouseImage(entry), shape: "square" },
+        picture: {
+          type: "gear",
+          gear: kind,
+          src: warehouseImage(entry),
+          branch: entry.kind === "enchantments" ? entry.content.branchCode : undefined,
+        },
         note: price ? { type: "gold", amount: price } : color ? { type: "text", text: t(...color) } : undefined,
         text: summary || undefined,
         retired,
