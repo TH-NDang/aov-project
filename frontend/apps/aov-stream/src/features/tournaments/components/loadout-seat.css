@@ -255,7 +255,7 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
     align-self: start;
     margin: 6px 0 0;
   }
-  /* The spell, the emblems and the wheel of the arcana page keep to one line under the names. */
+  /* The spell, the emblems and the level ring of the arcana page keep to one line under the names. */
   .tn-loadout-seat:not([data-shown="ITEMS"]) {
     --emblem-mini: 15px;
   }

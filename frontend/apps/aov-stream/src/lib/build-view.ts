@@ -9,7 +9,7 @@ import type {
   PublishedGame,
   Selection,
 } from "@aov/community-contracts"
-import { ARCANA_PAGE_COLORS, ARCANA_PAGE_SLOTS, type ArcanaPageColor } from "@aov/ui/lib/arcana-page"
+import { ARCANA_PAGE_COLORS, type ArcanaPageColor } from "@aov/ui/lib/arcana-page"
 import { BUILD_ITEM_SLOTS } from "@aov/ui/lib/build-items"
 import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
 import { arcanaPageLevel, arcanaPageTotals, type ArcanaStat } from "@aov/ui/lib/arcana-totals"
@@ -235,26 +235,6 @@ export function arcanaPageSum(stones: ArcanaAllocation[], catalog: Catalog): { l
       stone(id)?.stats?.map(({ key, value, unit }) => ({ key, value, unit: unit ?? null })),
     ),
   }
-}
-
-/** One colour of an arcana page as its wheel holds it: the stone in each of its slots, none where nobody saw one. */
-export type WheelThird = { color: ArcanaPageColor; slots: (Selection | null)[] }
-
-/**
- * The stones of a page in the slots of the game's wheel, colour by colour: each stone in as many slots as the page
- * holds of it, in the order of `stones`. A colour has its ten slots whatever was seen of it; a stone of no known colour
- * has no slot.
- */
-export function arcanaWheel(stones: ArcanaAllocation[], catalog: Catalog): WheelThird[] {
-  return ARCANA_PAGE_COLORS.map((color) => {
-    const placed = stones
-      .filter((entry) => stoneColor(entry, catalog) === color)
-      .flatMap((entry) => Array.from({ length: entry.count }, () => entry.selection))
-    return {
-      color,
-      slots: Array.from({ length: ARCANA_PAGE_SLOTS }, (_, index) => placed[index] ?? null),
-    }
-  })
 }
 
 /** The items of a path a player no longer held at the end: gone into a later item or sold, in the order bought. */

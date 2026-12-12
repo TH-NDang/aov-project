@@ -7,7 +7,7 @@ import { arcanaStones, emblemSet, seatBuild, shownBuild, type OtherItem } from "
 import { loadoutWords } from "../../../lib/build-words"
 import { laneName } from "../../../lib/feed-words"
 import { present, referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
-import { ArcanaPeek } from "./arcana-wheel"
+import { ArcanaPeek } from "./arcana-peek"
 import { EmblemPeek } from "./emblem-set"
 import { LoadoutCard } from "./loadout-card"
 import { isMvp, nicknameOf } from "./loadout-names"
@@ -87,7 +87,7 @@ function OpenSeat({
           <span className="tn-seat-kit">
             <i />
             <i />
-            {parts.arcana && <i data-arcana="" />}
+            {parts.arcana && <i />}
           </span>
         )}
         {parts.items && (
@@ -196,7 +196,7 @@ export function WatchSeat({
                 ) : (
                   parts.arcana && (
                     <Tip label={text("Chưa rõ bảng ngọc", "Arcana not known")}>
-                      <i data-arcana="" />
+                      <i />
                     </Tip>
                   )
                 )}

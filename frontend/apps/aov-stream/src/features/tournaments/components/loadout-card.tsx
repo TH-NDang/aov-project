@@ -10,17 +10,10 @@ import type {
   Selection,
 } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { ArcanaLevelRing } from "@aov/ui/components/arcana-level-ring"
+import { ArcanaPageCard } from "@aov/ui/components/arcana-page-card"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import {
-  arcanaPageSum,
-  arcanaStones,
-  emblemSet,
-  isRecorded,
-  type BuildView,
-  type BuiltItem,
-} from "../../../lib/build-view"
+import { arcanaStones, emblemSet, isRecorded, type BuildView, type BuiltItem } from "../../../lib/build-view"
 import { laneName } from "../../../lib/feed-words"
 import {
   clock,
@@ -33,6 +26,7 @@ import {
 import { BuildItem } from "./build-item"
 import { BuildPath } from "./build-path"
 import { heroHref, nicknameOf, SeatNames } from "./loadout-names"
+import { arcanaPageOf } from "./arcana-peek"
 import { EmblemCluster } from "./emblem-set"
 import { ReferenceArt } from "./reference-art"
 import "./loadout-card.css"
@@ -258,18 +252,7 @@ export function LoadoutCard({
           <Enchantments catalog={catalog} seat={seat} />
           {stones.length > 0 && (
             <Part label={text("Bảng ngọc", "Arcana")} caveat={[caveatOf(seat.arcana, text)]}>
-              <ArcanaLevelRing {...arcanaPageSum(stones, catalog)} locale={locale} className="tn-loadout-ring" />
-              <ul className="tn-loadout-stones">
-                {stones.map((stone, index) => (
-                  <Line
-                    key={index}
-                    catalog={catalog}
-                    kind="arcana"
-                    selection={stone.selection}
-                    note={<span className="tn-loadout-count">×{stone.count}</span>}
-                  />
-                ))}
-              </ul>
+              <ArcanaPageCard {...arcanaPageOf(stones, catalog, text)} untitled locale={locale} />
             </Part>
           )}
           <Items game={game} build={build} wide={wide} />

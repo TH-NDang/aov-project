@@ -1,118 +1,29 @@
 /*
- * An arcana page as the game's wheel. The wheel sets only its own size (--wheel, as tall as the emblems beside it unless
- * told otherwise); every slot stands by its share of it.
+ * An arcana page at a glance (arcana-peek.tsx): the level ring, as wide as the spell beside it unless the host says
+ * otherwise (--arcana-ring).
  */
-.tn-wheel {
-  position: relative;
-  display: block;
-  width: var(--wheel, calc(var(--emblem-mini, 18px) * 2 + 4px));
-  flex: none;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--hub-text) 6%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hub-text) 12%, transparent);
-  aspect-ratio: 1;
-}
-/* The line between the two rings of slots. */
-.tn-wheel::before {
-  content: "";
-  position: absolute;
-  inset: 14.5%;
-  border: 1px solid color-mix(in srgb, var(--hub-text) 10%, transparent);
-  border-radius: 50%;
-}
-.tn-wheel-gem,
-.tn-wheel-slot {
-  position: absolute;
-  top: var(--slot-y);
-  left: var(--slot-x);
-  width: 12%;
-  border-radius: 50%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-}
-.tn-wheel-gem {
-  object-fit: cover;
-}
-/* A slot nobody saw. Drawn where the system replaces the colours of the page. */
-.tn-wheel-slot {
-  border: 1px solid transparent;
-  background: color-mix(in srgb, var(--hub-text) 16%, transparent);
-}
-/* A stone without a picture. */
-.tn-wheel-slot[data-filled] {
-  background: var(--hub-text-soft);
-}
 .tn-arcana-peek {
+  --aov-arcana-ring-size: var(--arcana-ring, var(--seat-kit, 30px));
   display: flex;
   flex: none;
   border-radius: 50%;
+  cursor: help;
+  transition: filter 150ms ease;
 }
-/* The wheel the card tells of, ringed while the card stands over it. */
+/* The ring the card tells of glows while the card stands over it. */
+.tn-arcana-peek:hover,
 .tn-arcana-peek[data-state="open"] {
-  outline: 2px solid var(--hub-accent);
-  outline-offset: 1px;
+  filter: brightness(1.18) drop-shadow(0 0 4px color-mix(in srgb, var(--hub-accent) 55%, transparent));
 }
-/* Pointed at, the page large, beside it each stone once with how many of it the page holds. */
+@media (prefers-reduced-motion: reduce) {
+  .tn-arcana-peek {
+    transition: none;
+  }
+}
+/* Pointed at, the page's card. */
 .tn-arcana-popup {
   --card-arrow-fill: var(--aov-popover);
-  display: grid;
-  width: 304px;
+  width: max-content;
   max-width: calc(100vw - 24px);
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
-  padding: 14px;
-}
-.tn-arcana-popup > .tn-wheel {
-  --wheel: 112px;
-}
-.tn-arcana-popup small {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--hub-muted);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-}
-.tn-arcana-popup ul {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  gap: 2px;
-  list-style: none;
-}
-.tn-arcana-popup li {
-  --reference-size: 22px;
-  --reference-radius: 50%;
-  display: flex;
-  min-height: 26px;
-  align-items: center;
-  gap: 8px;
-  color: var(--hub-text);
-  font-size: 13px;
-  line-height: 18px;
-}
-.tn-arcana-popup li > span + span {
-  min-width: 0;
-  flex: 1;
-}
-.tn-arcana-popup li > b {
-  color: var(--hub-text-soft);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-/* Under the page, its level ring and what it gives in all, one stat a line. */
-.tn-arcana-sum {
-  display: flex;
-  grid-column: 1 / -1;
-  align-items: flex-start;
-  gap: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--hub-border);
-}
-.tn-arcana-sum-ring {
-  --aov-arcana-ring-size: 36px;
-}
-.tn-arcana-sum-totals {
-  flex: 1;
+  padding: 12px 14px;
 }

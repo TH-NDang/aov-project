@@ -53,13 +53,14 @@
 .tn-loadout-card [data-whole] > dt > small {
   margin: 0;
 }
-.tn-loadout-card dt {
+/* The lines of the card; the arcana page card among them lays out its own (arcana-page-card.css). */
+.tn-loadout-card dt:not(.aov-arcana-card *) {
   color: var(--hub-text-soft);
   font-size: 13px;
   font-weight: 600;
   line-height: 32px;
 }
-.tn-loadout-card dt > small {
+.tn-loadout-card dt:not(.aov-arcana-card *) > small {
   display: block;
   margin-top: -6px;
   color: var(--hub-muted);
@@ -67,7 +68,7 @@
   font-weight: 400;
   line-height: 16px;
 }
-.tn-loadout-card dd {
+.tn-loadout-card dd:not(.aov-arcana-card *) {
   min-width: 0;
   margin: 0;
 }
@@ -92,7 +93,7 @@
   padding: 0;
   list-style: none;
 }
-.tn-loadout-card li {
+.tn-loadout-card li:not(.aov-arcana-card *) {
   --reference-size: 28px;
   --build-item: 28px;
   display: flex;
@@ -103,14 +104,14 @@
 .tn-loadout-card li:is([data-kind="spells"], [data-kind="enchantments"], [data-kind="arcana"]) {
   --reference-radius: 50%;
 }
-.tn-loadout-card li > span:nth-child(2) {
+.tn-loadout-card li:not(.aov-arcana-card *) > span:nth-child(2) {
   min-width: 0;
   flex: 1;
 }
-.tn-loadout-card li b {
+.tn-loadout-card li:not(.aov-arcana-card *) b {
   font-weight: 600;
 }
-.tn-loadout-card li small {
+.tn-loadout-card li:not(.aov-arcana-card *) small {
   margin-left: 6px;
   color: var(--hub-muted);
   font-size: 13px;
@@ -150,22 +151,6 @@
   font-size: 12px;
   font-weight: 600;
 }
-/* The stones of an arcana page, each once with its count, in columns where the card has room. */
-/* The page's level ring leads its stones; pointed at or pressed, it shows what the page gives in all. */
-.tn-loadout-ring {
-  --aov-arcana-ring-size: 36px;
-  margin-bottom: 6px;
-}
-.tn-loadout-stones {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
-  column-gap: 16px;
-}
-.tn-loadout-card li .tn-loadout-count {
-  color: var(--hub-text-soft);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
 .tn-loadout-card time {
   color: var(--hub-muted);
   font-size: 13px;
@@ -197,16 +182,16 @@
   .tn-loadout-card > dl {
     padding: 0;
   }
-  .tn-loadout-card li {
+  .tn-loadout-card li:not(.aov-arcana-card *) {
     --reference-size: 32px;
     --build-item: 32px;
     min-height: 40px;
   }
-  .tn-loadout-card dt,
+  .tn-loadout-card dt:not(.aov-arcana-card *),
   .tn-loadout-card dd > p:first-child {
     line-height: 40px;
   }
-  .tn-loadout-card dt > small {
+  .tn-loadout-card dt:not(.aov-arcana-card *) > small {
     margin-top: -9px;
   }
   .tn-loadout-card [data-continued] > dt > small {

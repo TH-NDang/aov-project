@@ -11,7 +11,6 @@ import type {
 import {
   arcanaPageSum,
   arcanaStones,
-  arcanaWheel,
   banPlaces,
   buildOf,
   emblemSet,
@@ -369,28 +368,6 @@ test("stones of a colour whose stats are known sit with those that look alike, i
     arcanaStones(player, stones).map((stone) => stone.selection.id),
     ["crown", "sigil", "sword", "unknown"],
   )
-})
-
-test("an arcana wheel holds each colour in ten slots, a stone in as many as the page holds of it", () => {
-  const stones = catalogOf({ arcana: [{ ...reference("blood", 3), color: "RED" }] })
-  const wheel = arcanaWheel(
-    [
-      { selection: { id: "edge" }, count: 6, color: "RED" },
-      { selection: { id: "blood" }, count: 3 },
-      { selection: { id: "haste" }, count: 10, color: "PURPLE" },
-      { selection: { id: "odd" }, count: 2 },
-    ],
-    stones,
-  )
-  const ids = (slots: ({ id?: string } | null)[]) => slots.map((slot) => slot?.id ?? null)
-
-  assert.deepEqual(
-    wheel.map((third) => third.color),
-    ["RED", "PURPLE", "GREEN"],
-  )
-  assert.deepEqual(ids(wheel[0].slots), [...Array(6).fill("edge"), ...Array(3).fill("blood"), null])
-  assert.deepEqual(ids(wheel[1].slots), Array(10).fill("haste"))
-  assert.deepEqual(ids(wheel[2].slots), Array(10).fill(null))
 })
 
 test("a page adds up to its level, each stone at its tier, and to what its stones give in all", () => {
