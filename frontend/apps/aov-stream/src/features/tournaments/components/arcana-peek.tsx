@@ -1,21 +1,27 @@
-import type { ArcanaAllocation, Catalog } from "@aov/community-contracts"
+import type { ArcanaAllocation, Catalog, Reference } from "@aov/community-contracts"
 import { ArcanaRingMark } from "@aov/ui/components/arcana-level-ring"
-import { ArcanaPageCard, type ArcanaPagePiece } from "@aov/ui/components/arcana-page-card"
+import { ArcanaPageCard, type ArcanaGemPeek, type ArcanaPagePiece } from "@aov/ui/components/arcana-page-card"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { arcanaPageSum } from "../../../lib/build-view"
 import { findReference, referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
 import { CardArrow } from "./card-arrow"
+import { EntryPeek } from "./entry-peek"
 import "./arcana-peek.css"
 
-/** An arcana page as the card every app shows for one reads it: its level and totals, each kind of stone once. */
+/**
+ * An arcana page as the card every app shows for one reads it: its level and totals, each kind of stone once, and each
+ * stone opening the card any piece of a build opens on Stream, with the way to its page on the Wiki.
+ */
 export function arcanaPageOf(
   stones: ArcanaAllocation[],
   catalog: Catalog,
   text: ReturnType<typeof useStreamLocale>["text"],
 ) {
+  const references = new Map<string, Reference>()
   const pieces: ArcanaPagePiece[] = stones.map((stone, index) => {
     const found = findReference(catalog, "arcana", stone.selection)
+    if (found) references.set(stone.selection.id ?? `${index}`, found)
     return {
       key: stone.selection.id ?? `${index}`,
       name: referenceName(catalog, "arcana", stone.selection, text(...UNKNOWN_REFERENCE)),
@@ -24,7 +30,15 @@ export function arcanaPageOf(
       stats: found?.stats?.map(({ key, value, unit }) => ({ key, value, unit: unit ?? null })),
     }
   })
-  return { ...arcanaPageSum(stones, catalog), pieces }
+  const peek: ArcanaGemPeek = (piece, face) => {
+    const reference = references.get(piece.key)
+    return reference ? (
+      <EntryPeek kind="arcana" reference={reference}>
+        {face}
+      </EntryPeek>
+    ) : null
+  }
+  return { ...arcanaPageSum(stones, catalog), pieces, peek }
 }
 
 /**
