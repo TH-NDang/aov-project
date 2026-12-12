@@ -118,6 +118,18 @@ export interface StorageSummary {
   }
 }
 
+/** How far the copies of every picture at the Wiki's widths are (ADR-055). */
+export interface SizedCopyProgress {
+  enabled: boolean
+  widths: number[]
+  versions: number
+  done: number
+  waiting: number
+  failed: number
+  files: number
+  bytes: number
+}
+
 export interface StorageEstimate {
   target: "MEDIA" | "SOURCES"
   files: number
@@ -135,6 +147,7 @@ export interface StorageEstimate {
 
 export const fileKeys = {
   summary: ["storage", "summary"] as const,
+  sizedCopies: ["storage", "sized-copies"] as const,
   collections: (category: SourceCategory | null, query: string) =>
     ["source-collections", category ?? "ALL", query] as const,
   allCollections: ["source-collections"] as const,
@@ -215,6 +228,14 @@ export function useStorageSummary() {
   return useQuery({
     queryKey: fileKeys.summary,
     queryFn: ({ signal }) => backendRequest<StorageSummary>("/admin/storage/summary", { signal }),
+    staleTime: 60_000,
+  })
+}
+
+export function useSizedCopyProgress() {
+  return useQuery({
+    queryKey: fileKeys.sizedCopies,
+    queryFn: ({ signal }) => backendRequest<SizedCopyProgress>("/admin/storage/sized-copies", { signal }),
     staleTime: 60_000,
   })
 }

@@ -219,11 +219,13 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 - Trong lúc tải mã trang hoặc dữ liệu, header, đầu trang, thanh công cụ và khung nội dung vẫn có bố cục tương ứng. Skeleton danh sách dùng cùng khung ảnh, thân thẻ và lưới responsive với thẻ thật; trang chi tiết giữ vùng ảnh lớn, ảnh đại diện và dòng tên trước khi dữ liệu sẵn sàng.
 - `WikiImage` dùng chung cho ảnh thẻ, bảng đổi tướng, ảnh đại diện và ảnh lớn. Kích thước được giữ bởi khung trước khi ảnh tải; chỉ hiện ảnh sau khi tải và giải mã xong, chuyển nhẹ trong 180ms. Các ảnh thẻ vẫn tải lười theo vùng nhìn thấy, không chờ toàn bộ danh sách mới hiện nội dung.
-- Ảnh Media lưu bản gốc (thẻ tướng khoảng 200KB). Khi build có `VITE_IMAGE_RESIZE=cloudflare`, `lib/sized-image.ts`
-  xin ảnh qua Cloudflare Image Transformations đúng cỡ khung vẽ: `WikiImage` nhận `frameWidth` (hoặc lấy `width`), tạo
-  `srcset` 1x/2x với các bề rộng cố định 64…2048 để số bản biến đổi ít; bản thu nhỏ lỗi thì tự quay về ảnh gốc một lần.
-  Ảnh nền mờ dùng 384–512px, ảnh đầu trang chủ 1536px, ảnh tải trước trong khung xem trang phục cùng cỡ với ảnh sẽ vẽ.
-  Để trống biến thì mọi ảnh giữ địa chỉ gốc.
+- Ảnh Media lưu bản gốc (thẻ tướng khoảng 200KB) và wiki-service làm sẵn bản thu nhỏ WebP rộng 128/256/384/768/1536
+  cạnh bản gốc (`/assets/{a}/{v}/w{width}.webp`, không bao giờ rộng hơn ảnh gốc, ADR-055). Khi build có
+  `VITE_IMAGE_RESIZE=copies`, `lib/sized-image.ts` chọn bản làm sẵn đúng cỡ khung vẽ: `WikiImage` nhận `frameWidth`
+  (hoặc lấy `width`), tạo `srcset` 1x/2x từ năm bề rộng đó; bản thu nhỏ lỗi thì tự quay về ảnh gốc một lần.
+  `VITE_IMAGE_RESIZE=cloudflare` là cách cũ (Cloudflare Image Transformations, bề rộng 64…1536, hạn mức 5.000 lượt mỗi
+  tháng), chỉ giữ tới khi mọi ảnh cũ đã có bản thu nhỏ. Ảnh nền mờ dùng 384–512px, ảnh đầu trang chủ 1536px, ảnh tải
+  trước trong khung xem trang phục cùng cỡ với ảnh sẽ vẽ. Để trống biến thì mọi ảnh giữ địa chỉ gốc.
 - Ảnh đã cache vẫn được nhận diện khi gắn vào trang. Đổi nguồn ảnh tạo trạng thái chờ riêng; kết quả tải/giải mã cũ không làm hiện nhầm ảnh mới. Lỗi chân dung thử ảnh head, lỗi ảnh lớn thử portrait; hết nguồn thì dùng chỗ giữ chỗ hoặc thông báo thiếu ảnh, không hiện biểu tượng ảnh hỏng của trình duyệt.
 - Dữ liệu đã có trong cache vẫn hiển thị nếu lần cập nhật nền bị lỗi. Hiệu ứng chờ và chuyển ảnh tắt khi thiết bị bật giảm chuyển động.
 

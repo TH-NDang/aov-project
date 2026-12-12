@@ -45,10 +45,11 @@ class S3ObjectStorage implements ObjectStorage {
     }
 
     @Override
-    public void put(String key, InputStream content, long contentLength, String contentType) {
+    public void put(String key, InputStream content, long contentLength, String contentType,
+            @Nullable String cacheControl) {
         call("put", key, () -> s3.putObject(
                 request -> request.bucket(properties.bucketFor(key)).key(key).contentType(contentType)
-                        .contentLength(contentLength),
+                        .contentLength(contentLength).cacheControl(cacheControl),
                 RequestBody.fromInputStream(content, contentLength)));
     }
 

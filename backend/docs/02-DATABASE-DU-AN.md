@@ -916,6 +916,13 @@ Source bytes version.
 | lock_version | BIGINT |
 | created_at | TIMESTAMPTZ |
 | created_by_* | TEXT |
+| copy_widths | VARCHAR(64) NULL — các bề rộng đã có bản thu nhỏ, tăng dần, cách nhau dấu phẩy (`128,256,384,768,1536`); NULL khi chưa làm (ADR-055, V113) |
+| copy_bytes | BIGINT, mặc định 0 — tổng bytes các bản thu nhỏ |
+| copy_tried_at | TIMESTAMPTZ NULL — lần làm hỏng gần nhất; worker chờ `retry-after` rồi thử lại |
+| copy_failures | INTEGER, mặc định 0 — số lần hỏng liên tiếp; tới `max-failures` thì worker thôi thử |
+
+Bốn cột `copy_*` chỉ do worker bản thu nhỏ ghi, bằng câu UPDATE riêng không tăng `lock_version`, nên không làm hỏng sửa
+đổi đang diễn ra trên cùng version.
 
 Constraints:
 

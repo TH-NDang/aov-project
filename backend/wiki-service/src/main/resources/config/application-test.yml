@@ -13,6 +13,9 @@ spring:
 wiki:
   media:
     usage-report-lifetime: 0s
+    # Tests make the copies themselves, so none appears behind a test's back.
+    copies:
+      enabled: false
   hero-import:
     worker-enabled: false
   patch-watch:

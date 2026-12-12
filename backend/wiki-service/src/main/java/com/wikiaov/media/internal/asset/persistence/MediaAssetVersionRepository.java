@@ -7,6 +7,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Limit;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -58,6 +60,79 @@ public interface MediaAssetVersionRepository extends Repository<MediaAssetVersio
               and v.state <> com.wikiaov.media.internal.domain.model.MediaVersionState.BLOCKED
             """)
     List<String> findStoredSha256In(@Param("sha256s") Collection<String> sha256s);
+
+    /**
+     * Versions whose copies are missing or were made at other widths than {@code widths} (ADR-055): pictures shown now
+     * first, then the newest. A version waits after a failure until {@code triedBefore}, and for good after
+     * {@code maxFailures} failures.
+     */
+    @Query("""
+            select v.id from MediaAssetVersion v join MediaAsset a on a.id = v.assetId
+            where a.deletedAt is null
+              and a.lifecycleState <> com.wikiaov.media.MediaAssetState.BLOCKED
+              and v.state <> com.wikiaov.media.internal.domain.model.MediaVersionState.BLOCKED
+              and (v.copyWidths is null or v.copyWidths <> :widths)
+              and v.copyFailures < :maxFailures
+              and (v.copyTriedAt is null or v.copyTriedAt < :triedBefore)
+            order by case when a.currentVersionId = v.id then 0 else 1 end, v.createdAt desc, v.id
+            """)
+    List<UUID> findNeedingCopies(@Param("widths") String widths, @Param("maxFailures") int maxFailures,
+            @Param("triedBefore") Instant triedBefore, Limit limit);
+
+    /** Whether the version still has its bytes: neither it nor its asset is deleted or being deleted. */
+    @Query("""
+            select case when count(v) > 0 then true else false end
+            from MediaAssetVersion v join MediaAsset a on a.id = v.assetId
+            where v.id = :id and a.deletedAt is null
+              and a.lifecycleState <> com.wikiaov.media.MediaAssetState.BLOCKED
+              and v.state <> com.wikiaov.media.internal.domain.model.MediaVersionState.BLOCKED
+            """)
+    boolean isStored(@Param("id") UUID id);
+
+    /** How far the copies at {@code widths} are, over the versions that still have their bytes (ADR-055). */
+    @Query("""
+            select count(v) as versions,
+                   coalesce(sum(case when v.copyWidths = :widths then 1 else 0 end), 0) as done,
+                   coalesce(sum(case when v.copyFailures >= :maxFailures
+                       and (v.copyWidths is null or v.copyWidths <> :widths) then 1 else 0 end), 0) as failed,
+                   coalesce(sum(case when v.copyWidths is null then 0 else 1 end), 0) as withCopies,
+                   coalesce(sum(v.copyBytes), 0) as bytes
+            from MediaAssetVersion v join MediaAsset a on a.id = v.assetId
+            where a.deletedAt is null
+              and a.lifecycleState <> com.wikiaov.media.MediaAssetState.BLOCKED
+              and v.state <> com.wikiaov.media.internal.domain.model.MediaVersionState.BLOCKED
+            """)
+    CopyTotals copyTotals(@Param("widths") String widths, @Param("maxFailures") int maxFailures);
+
+    /** Records the copies made; native so the row's lock version stays and no concurrent edit of the row fails. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = """
+            UPDATE media.media_asset_version
+            SET copy_widths = :widths, copy_bytes = :bytes, copy_tried_at = NULL, copy_failures = 0
+            WHERE id = :id
+            """, nativeQuery = true)
+    int recordCopies(@Param("id") UUID id, @Param("widths") String widths, @Param("bytes") long bytes);
+
+    /** Records a failed attempt to make the copies; native for the same reason as {@link #recordCopies}. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = """
+            UPDATE media.media_asset_version
+            SET copy_tried_at = :now, copy_failures = copy_failures + 1
+            WHERE id = :id
+            """, nativeQuery = true)
+    int recordCopyFailure(@Param("id") UUID id, @Param("now") Instant now);
+
+    interface CopyTotals {
+        long getVersions();
+
+        long getDone();
+
+        long getFailed();
+
+        long getWithCopies();
+
+        long getBytes();
+    }
 
     interface SemanticTotal {
         MediaSemanticType getSemanticType();

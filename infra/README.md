@@ -151,7 +151,8 @@ Mọi giá trị nằm trong `.env`; Git chỉ theo dõi `.env.example`. Secret 
 | `STORAGE_BUCKET`, `STORAGE_ASSETS_BUCKET`, `STORAGE_SOURCES_BUCKET` | `aov-media-private`, `aov-media-assets`, `aov-source-private`; xem [Cloudflare R2](#cloudflare-r2) |
 | `MEDIA_PUBLIC_BASE_URL` | `https://img.athahub.com/assets`; đuôi `/assets` là bắt buộc |
 | `MEDIA_CLOUDFLARE_PURGE_ENABLED`, `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_CACHE_PURGE_TOKEN` | Purge cache Cloudflare khi xóa ảnh |
-| `IMAGE_RESIZE` | `cloudflare` để Wiki xin ảnh Media đúng cỡ hiển thị qua Cloudflare Image Transformations (`/cdn-cgi/image/...` trên host ảnh); bật Transformations cho zone trước, rồi build lại. Để trống thì phát ảnh gốc. Image `web` do CI build (`images.yml`) lấy giá trị từ biến repo `STACK_IMAGE_RESIZE`, mặc định `cloudflare`; đặt `off` để tắt. Gói miễn phí có 5.000 lượt đổi cỡ mới mỗi tháng (tính lại đầu tháng); hết lượt thì `onerror=redirect` đưa người đọc tới ảnh gốc |
+| `IMAGE_RESIZE` | Cách Wiki xin ảnh Media đúng cỡ hiển thị, rồi build lại. `copies`: lấy bản thu nhỏ wiki-service đã làm sẵn cạnh ảnh gốc trên R2 (`/assets/<asset>/<version>/w<width>.webp`, ADR-055), không tốn lượt đổi cỡ nào của Cloudflare. `cloudflare`: qua Cloudflare Image Transformations (`/cdn-cgi/image/...`), gói miễn phí 5.000 lượt đổi cỡ mới mỗi tháng, hết lượt thì `onerror=redirect` đưa người đọc tới ảnh gốc. Để trống thì phát ảnh gốc. Image `web` do CI build (`images.yml`) lấy giá trị từ biến repo `STACK_IMAGE_RESIZE`; đặt `off` để tắt |
+| `MEDIA_COPIES_ENABLED` | `true` (mặc định): wiki-service làm bản thu nhỏ của mọi ảnh ở các bề rộng Wiki vẽ (128, 256, 384, 768, 1536; ảnh nhỏ hơn giữ cỡ gốc) và lưu cạnh ảnh gốc: ảnh mới làm ngay, ảnh cũ làm dần ở nền, ảnh đang hiển thị trước. Tiến độ ở Admin > Quản lý tệp > Dung lượng (`GET /admin/storage/sized-copies`). `false` dừng worker; xóa ảnh vẫn xóa kèm bản thu nhỏ |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ANALYTICS_TOKEN` | Tùy chọn: số liệu R2 thật trong Admin |
 | `REDIS_PASSWORD` | Mật khẩu cache |
 | `REQUIRE_STAFF_OTP`, `VERIFY_EMAIL` | Chỉ cho `keycloak-harden`, mặc định `false`; xem [Bảo mật realm](#bảo-mật-realm) |
@@ -267,6 +268,15 @@ Bỏ qua bước này nếu R2 không mất gì. Object được ghi lại với
 - `sources/`: Content-Type theo file `.types`, `Cache-Control: private, max-age=31536000, immutable`. Tệp chưa có dòng trong
   `.types` (backup bị ngắt giữa chừng) vẫn được đưa lên, với `application/octet-stream`.
 - `imports/`: như khi chép về.
+
+Bản thu nhỏ của ảnh (`assets/<asset>/<version>/w<width>.webp`, ADR-055) không có trong backup: wiki-service làm lại được từ
+ảnh gốc. Sau khi khôi phục mà R2 đã mất các bản này, xóa ghi nhận của chúng để worker làm lại dần (ảnh đang hiển thị trước):
+
+```bash
+docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d wiki -c "UPDATE media.media_asset_version SET copy_widths = NULL, copy_bytes = 0, copy_failures = 0, copy_tried_at = NULL"'
+```
+
+Trong lúc chờ, Wiki thử bản thu nhỏ trước rồi quay về ảnh gốc nếu chưa có.
 
 Ảnh công khai đã khôi phục có thể vẫn trả 404 từ cache của Cloudflare tới khi cache đó hết hạn hoặc được purge.
 

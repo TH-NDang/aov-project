@@ -12,6 +12,7 @@ import com.wikiaov.media.internal.capacity.application.port.R2Analytics;
 import com.wikiaov.media.internal.capacity.domain.CapacityLevel;
 import com.wikiaov.media.internal.capacity.domain.R2Operations;
 import com.wikiaov.media.internal.capacity.domain.StorageReading;
+import com.wikiaov.media.internal.copies.application.SizedCopyProgress;
 import com.wikiaov.media.internal.source.application.SourceOrphans;
 import com.wikiaov.media.internal.source.domain.SourceDigest;
 import com.wikiaov.media.internal.source.persistence.SourceObjectRepository;
@@ -34,6 +35,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
@@ -49,6 +51,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class StorageCapacity {
 
     public static final int MAX_ESTIMATED_FILES = 20_000;
+    /** Group of the public bucket that holds the fixed-width copies of every picture (ADR-055). */
+    public static final String SIZED_COPIES_GROUP = "SIZED_COPIES";
     private static final int MONTHS = 12;
     /** Keeps each IN list well below the PostgreSQL limit on bind parameters. */
     private static final int LOOKUP_CHUNK = 5_000;
@@ -58,6 +62,7 @@ public class StorageCapacity {
     private final SourceObjectRepository sourceObjects;
     private final SourceUploadSessionRepository sourceUploads;
     private final SourceOrphans orphans;
+    private final SizedCopyProgress sizedCopies;
     private final StorageLayout layout;
     private final R2Analytics analytics;
     private final CapacityProperties properties;
@@ -66,13 +71,15 @@ public class StorageCapacity {
 
     StorageCapacity(MediaAssetVersionRepository mediaVersions, MediaUploadSessionRepository mediaUploads,
             SourceObjectRepository sourceObjects, SourceUploadSessionRepository sourceUploads, SourceOrphans orphans,
-            StorageLayout layout, R2Analytics analytics, CapacityProperties properties, Clock clock,
+            SizedCopyProgress sizedCopies, StorageLayout layout, R2Analytics analytics, CapacityProperties properties,
+            Clock clock,
             PlatformTransactionManager transactions) {
         this.mediaVersions = mediaVersions;
         this.mediaUploads = mediaUploads;
         this.sourceObjects = sourceObjects;
         this.sourceUploads = sourceUploads;
         this.orphans = orphans;
+        this.sizedCopies = sizedCopies;
         this.layout = layout;
         this.analytics = analytics;
         this.properties = properties;
@@ -151,8 +158,12 @@ public class StorageCapacity {
     }
 
     private List<Bucket> buckets(Instant now) {
-        List<Group> mediaGroups = mediaVersions.totalsBySemanticType().stream()
-                .map(total -> new Group(total.getSemanticType().name(), total.getFiles(), total.getBytes()))
+        var copies = sizedCopies.read();
+        List<Group> mediaGroups = Stream.concat(mediaVersions.totalsBySemanticType().stream()
+                .map(total -> new Group(total.getSemanticType().name(), total.getFiles(), total.getBytes())),
+                copies.files() == 0
+                        ? Stream.<Group>empty()
+                        : Stream.of(new Group(SIZED_COPIES_GROUP, copies.files(), copies.bytes())))
                 .sorted(Comparator.comparingLong(Group::bytes).reversed())
                 .toList();
         long mediaFiles = mediaGroups.stream().mapToLong(Group::files).sum();

@@ -9,6 +9,7 @@ import com.wikiaov.media.internal.application.response.MediaAssetDetails;
 import com.wikiaov.media.internal.asset.application.MediaAssetAccess;
 import com.wikiaov.media.internal.asset.persistence.MediaAssetVersionRepository;
 import com.wikiaov.media.internal.asset.persistence.entity.MediaAssetVersion;
+import com.wikiaov.media.internal.copies.application.SizedCopyFiles;
 import com.wikiaov.media.internal.query.application.MediaAssetViews;
 import com.wikiaov.media.internal.query.application.MediaUrls;
 import com.wikiaov.media.internal.shared.application.MediaWritePolicy;
@@ -31,15 +32,18 @@ public class MediaVersionDeletionRecords {
     private final MediaAssetVersionRepository versions;
     private final MediaUploadSessionRepository uploads;
     private final MediaUrls urls;
+    private final SizedCopyFiles copyFiles;
     private final MediaAssetViews views;
     private final AuditLog audit;
 
     MediaVersionDeletionRecords(MediaAssetAccess assets, MediaAssetVersionRepository versions,
-            MediaUploadSessionRepository uploads, MediaUrls urls, MediaAssetViews views, AuditLog audit) {
+            MediaUploadSessionRepository uploads, MediaUrls urls, SizedCopyFiles copyFiles, MediaAssetViews views,
+            AuditLog audit) {
         this.assets = assets;
         this.versions = versions;
         this.uploads = uploads;
         this.urls = urls;
+        this.copyFiles = copyFiles;
         this.views = views;
         this.audit = audit;
     }
@@ -80,10 +84,14 @@ public class MediaVersionDeletionRecords {
 
         var keys = new ArrayList<String>();
         keys.add(version.getObjectKey());
+        keys.addAll(copyFiles.keys(version));
         uploads.findByAssetId(assetId).stream()
                 .filter(session -> versionId.equals(session.getVersionId()))
                 .forEach(session -> keys.add(session.getObjectKey()));
-        return new Work(keys.stream().distinct().toList(), List.of(urls.publicUrl(version)));
+        var publicUrls = new ArrayList<String>();
+        publicUrls.add(urls.publicUrl(version));
+        publicUrls.addAll(copyFiles.publicUrls(version));
+        return new Work(keys.stream().distinct().toList(), List.copyOf(publicUrls));
     }
 
     @Transactional

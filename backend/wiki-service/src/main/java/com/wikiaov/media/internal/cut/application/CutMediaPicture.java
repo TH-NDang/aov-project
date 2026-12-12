@@ -19,10 +19,8 @@ import com.wikiaov.media.internal.owner.application.MediaOwners;
 import com.wikiaov.media.internal.provenance.persistence.MediaProvenanceRepository;
 import com.wikiaov.media.internal.provenance.persistence.entity.MediaProvenance;
 import com.wikiaov.media.internal.query.application.MediaAssetViews;
-import com.wikiaov.media.internal.query.application.MediaUrls;
 import com.wikiaov.media.internal.shared.application.MediaWritePolicy;
 import com.wikiaov.media.internal.storage.application.port.ObjectStorage;
-import com.wikiaov.media.internal.upload.application.port.ResizedCopies;
 import com.wikiaov.platform.ApiException;
 import com.wikiaov.platform.ApiFieldError;
 import com.wikiaov.platform.PlatformErrorCode;
@@ -56,8 +54,6 @@ public class CutMediaPicture {
     private final MediaProvenanceRepository provenance;
     private final MediaOwners owners;
     private final MediaAssetViews views;
-    private final MediaUrls urls;
-    private final ResizedCopies copies;
     private final CurrentActor actors;
     private final AuditLog audit;
     private final TransactionTemplate transaction;
@@ -65,7 +61,7 @@ public class CutMediaPicture {
 
     CutMediaPicture(ObjectStorage storage, MediaIngestion ingestion, MediaAssetAccess assets,
             MediaAssetVersionRepository versions, MediaProvenanceRepository provenance, MediaOwners owners,
-            MediaAssetViews views, MediaUrls urls, ResizedCopies copies, CurrentActor actors, AuditLog audit,
+            MediaAssetViews views, CurrentActor actors, AuditLog audit,
             TransactionTemplate transaction, Clock clock) {
         this.storage = storage;
         this.ingestion = ingestion;
@@ -74,8 +70,6 @@ public class CutMediaPicture {
         this.provenance = provenance;
         this.owners = owners;
         this.views = views;
-        this.urls = urls;
-        this.copies = copies;
         this.actors = actors;
         this.audit = audit;
         this.transaction = transaction;
@@ -135,9 +129,6 @@ public class CutMediaPicture {
             deleteQuietly(key);
         }
 
-        if (!outcome.duplicate()) {
-            copies.warm(urls.publicUrl(outcome.version()));
-        }
         return transaction.execute(status -> views.details(assets.requireAsset(command.assetId())));
     }
 

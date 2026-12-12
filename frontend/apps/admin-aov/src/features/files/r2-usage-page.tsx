@@ -8,7 +8,13 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { Skeleton } from "@aov/ui/components/skeleton"
 import { Page, PageHeader } from "@/components/page-header"
 import { FileTabs } from "./file-tabs"
-import { useStorageSummary, type CapacityLevel, type StorageBucket, type StorageSummary } from "./files-api"
+import {
+  useSizedCopyProgress,
+  useStorageSummary,
+  type CapacityLevel,
+  type StorageBucket,
+  type StorageSummary,
+} from "./files-api"
 import {
   BUCKET_HINTS,
   BUCKET_LABELS,
@@ -293,6 +299,7 @@ function BucketRow({
           {measured.pendingUploads > 0 && `, ${formatCount(measured.pendingUploads)} lượt tải lên nhiều phần dở dang`}
         </p>
       )}
+      {bucket.role === "MEDIA_ASSETS" && <SizedCopyLine />}
       {bucket.role === "SOURCES" && (bucket.orphanFiles ?? 0) > 0 && (
         <p className="type-meta">
           Trong đó {formatCount(bucket.orphanFiles ?? 0)} tệp mồ côi, {formatStorage(bucket.orphanBytes ?? 0)}.{" "}
@@ -323,6 +330,20 @@ function BucketRow({
         </ul>
       )}
     </section>
+  )
+}
+
+/** How many pictures already have their copies at the Wiki's widths; older ones get them in the background. */
+function SizedCopyLine() {
+  const progress = useSizedCopyProgress()
+  const data = progress.data
+  if (!data || data.versions === 0) return null
+  return (
+    <p className="type-meta">
+      Bản thu nhỏ: {formatCount(data.done)} / {formatCount(data.versions)} ảnh đã có
+      {data.waiting > 0 && `, ${formatCount(data.waiting)} đang chờ${data.enabled ? "" : " (đang tắt)"}`}
+      {data.failed > 0 && `, ${formatCount(data.failed)} không làm được`}.
+    </p>
   )
 }
 

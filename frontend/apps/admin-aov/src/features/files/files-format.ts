@@ -37,8 +37,12 @@ export const BUCKET_HINTS: Record<BucketRole, string> = {
   STAGING: "Tệp đã cấp URL tải lên nhưng chưa kiểm tra xong",
 }
 
+/** Group of the public bucket that holds the copies of every picture at the Wiki's widths (ADR-055). */
+export const SIZED_COPIES_GROUP = "SIZED_COPIES"
+
 export function groupLabel(role: BucketRole, key: string) {
-  return role === "SOURCES" ? (CATEGORY_LABELS[key as SourceCategory] ?? key) : imageTypeLabel(key)
+  if (role === "SOURCES") return CATEGORY_LABELS[key as SourceCategory] ?? key
+  return key === SIZED_COPIES_GROUP ? "Bản thu nhỏ cho Wiki" : imageTypeLabel(key)
 }
 
 export const LEVEL_LABELS: Record<CapacityLevel, string> = {

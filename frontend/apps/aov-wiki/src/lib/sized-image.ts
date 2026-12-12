@@ -1,27 +1,39 @@
 /**
- * Pictures from Media are stored at full size. When the image service is on (`VITE_IMAGE_RESIZE=cloudflare`), each
- * picture is asked for at the width it is drawn, through Cloudflare's image transformations on the same host.
+ * Pictures from Media are stored at full size, and wiki-service keeps a copy of each one at every width of
+ * `COPY_WIDTHS` beside it in the bucket, made on upload (ADR-055): `/assets/{asset}/{version}.{ext}` has
+ * `/assets/{asset}/{version}/w{width}.webp`, never wider than the picture itself. With `VITE_IMAGE_RESIZE=copies`
+ * each picture is asked for at the width it is drawn, from those copies.
  *
- * When Cloudflare cannot make a copy (the month's free transformations are used up, error 9422, or the picture is one it
- * cannot read), `onerror=redirect` sends the reader to the full-size picture instead of an error, so a picture drawn
- * as a plain `<img>` or a CSS background still shows. Copies already made keep being served at their size.
+ * `VITE_IMAGE_RESIZE=cloudflare` asks Cloudflare's image transformations instead, as before the copies existed. Their
+ * free plan makes 5,000 new copies a month; past that `onerror=redirect` sends the reader to the full-size picture.
+ * Any other value leaves every address as it is.
+ *
+ * Either way a copy that cannot be had falls back to the full-size picture: `WikiImage` tries `original` once.
  */
+export type ImageResize = "copies" | "cloudflare" | "off"
 
 /**
- * The widths the service is asked for. Each width is a separate copy in the image cache, so a short list lets most
- * readers share one already made instead of waiting for a new one. Frames are sized to these widths (768 for the large
- * artwork, its sharp copy 1536).
+ * The widths of the copies kept beside every picture. They must stay those of `wiki.media.copies.widths` in
+ * wiki-service. Frames are sized to them (768 for the large artwork, its sharp copy 1536).
  */
-const WIDTHS = [64, 128, 256, 384, 768, 1536]
+const COPY_WIDTHS = [128, 256, 384, 768, 1536]
 
-const SERVICE_ON = import.meta.env?.VITE_IMAGE_RESIZE === "cloudflare"
+/** The widths asked of Cloudflare: each is a separate copy in its cache, so a short list lets readers share them. */
+const CLOUDFLARE_WIDTHS = [64, 128, 256, 384, 768, 1536]
 
-/** The same options as the copies the backend makes ahead of the first reader (`CloudflareResizedCopies`). */
-const OPTIONS = "fit=scale-down,format=auto,quality=82,onerror=redirect"
+/** The options of the Cloudflare copies. */
+const CLOUDFLARE_OPTIONS = "fit=scale-down,format=auto,quality=82,onerror=redirect"
+
+/** The resize mode a build was made with, from its `VITE_IMAGE_RESIZE`. */
+export function imageResizeMode(value: string | undefined): ImageResize {
+  return value === "copies" || value === "cloudflare" ? value : "off"
+}
+
+const MODE = imageResizeMode(import.meta.env?.VITE_IMAGE_RESIZE)
 
 /** The address of a Media picture resized to at least `width` pixels, or the address unchanged. */
-export function resizedImageUrl(url: string, width: number, enabled = SERVICE_ON): string {
-  if (!enabled) return url
+export function resizedImageUrl(url: string, width: number, mode: ImageResize = MODE): string {
+  if (mode === "off") return url
   let parsed: URL
   try {
     parsed = new URL(url)
@@ -29,8 +41,17 @@ export function resizedImageUrl(url: string, width: number, enabled = SERVICE_ON
     return url
   }
   if (!/^https?:$/.test(parsed.protocol) || !parsed.pathname.startsWith("/assets/")) return url
-  const size = WIDTHS.find((candidate) => candidate >= width) ?? WIDTHS[WIDTHS.length - 1]
-  return `${parsed.origin}/cdn-cgi/image/width=${size},${OPTIONS}${parsed.pathname}`
+  if (mode === "copies") {
+    const stem = parsed.pathname.match(/^(\/assets\/[^/]+\/[^/.]+)\.[a-z0-9]+$/i)?.[1]
+    if (!stem) return url
+    return `${parsed.origin}${stem}/w${widthFor(width, COPY_WIDTHS)}.webp`
+  }
+  return `${parsed.origin}/cdn-cgi/image/width=${widthFor(width, CLOUDFLARE_WIDTHS)},${CLOUDFLARE_OPTIONS}${parsed.pathname}`
+}
+
+/** The first listed width that covers `width`, or the largest. */
+function widthFor(width: number, widths: number[]) {
+  return widths.find((candidate) => candidate >= width) ?? widths[widths.length - 1]
 }
 
 export interface SizedImageSources {
@@ -41,10 +62,10 @@ export interface SizedImageSources {
 }
 
 /** The sources of a picture drawn `cssWidth` pixels wide: one copy for ordinary screens and one for sharp ones. */
-export function sizedImageSources(url: string, cssWidth: number, enabled = SERVICE_ON): SizedImageSources {
-  const single = resizedImageUrl(url, cssWidth, enabled)
+export function sizedImageSources(url: string, cssWidth: number, mode: ImageResize = MODE): SizedImageSources {
+  const single = resizedImageUrl(url, cssWidth, mode)
   if (single === url) return { src: url }
-  const double = resizedImageUrl(url, cssWidth * 2, enabled)
+  const double = resizedImageUrl(url, cssWidth * 2, mode)
   return { src: single, srcSet: single === double ? undefined : `${single} 1x, ${double} 2x`, original: url }
 }
 
