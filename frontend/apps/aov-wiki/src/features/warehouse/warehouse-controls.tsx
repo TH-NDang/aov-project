@@ -372,9 +372,11 @@ function ArcanaControls({ entries, group, params, onFilters }: ControlsProps) {
   if (compact) {
     const shown = arcanaRows(entries, filters, locale).length
     return (
+      // One row: the stat sheet as an icon, then the colors, which fit beside it on a phone.
       <div className="wiki-warehouse-controls">
         <div className="wiki-warehouse-toolbar">
           <PublicFilterSheet
+            iconOnly
             title={text("Lọc ngọc", "Filter arcana")}
             triggerLabel={text("Lọc", "Filter")}
             count={filters.stats.length}
@@ -398,8 +400,8 @@ function ArcanaControls({ entries, group, params, onFilters }: ControlsProps) {
               </SheetGroup>
             )}
           </PublicFilterSheet>
+          {colors}
         </div>
-        {colors}
       </div>
     )
   }
