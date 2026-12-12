@@ -104,7 +104,9 @@ export function SkinCard({
       <SkinBadgeImage key={skin.badge?.icon?.currentVersion?.url} badge={skin.badge} />
       <span className="wiki-skin-card-caption">
         {showHero && <span className="wiki-skin-card-hero">{skin.heroName}</span>}
-        <span className="wiki-skin-card-name">{skin.name}</span>
+        <span className="wiki-skin-card-name" data-cut="">
+          {skin.name}
+        </span>
         {skin.unscopedBaseline && <small>{wikiText(locale, "Chưa rõ mốc", "Undated baseline")}</small>}
       </span>
       {estimate && (
@@ -114,12 +116,12 @@ export function SkinCard({
       )}
     </button>
   )
-  return estimate ? (
-    <WikiTip title={skin.name} line={estimate.line}>
+  // A card at its theme's estimated rank says so on the tip card; any other card gives its name there only when the
+  // name is cut short to fit.
+  return (
+    <WikiTip cut={!estimate} title={skin.name} line={estimate?.line}>
       {card}
     </WikiTip>
-  ) : (
-    card
   )
 }
 
