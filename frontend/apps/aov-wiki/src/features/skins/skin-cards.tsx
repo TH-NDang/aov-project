@@ -111,7 +111,9 @@ export function SkinCard({
         {/* The badge in the corner names a pass of its own label; an older pass is named here, in the players' short form. */}
         {reward && (
           <span className="wiki-skin-card-pass">
-            {!reward.named && <span>{text(`SSM ${reward.pass}`, `Pass ${reward.pass}`)}</span>}
+            {!reward.named && (
+              <span className="wiki-skin-card-pass-name">{text(`SSM ${reward.pass}`, `Pass ${reward.pass}`)}</span>
+            )}
             <PassLevelChip level={reward.level} />
           </span>
         )}

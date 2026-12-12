@@ -527,15 +527,21 @@
   /* Lines filled from the start, so a name that fits in two lines is not cut by evening them out. */
   text-wrap: pretty;
 }
-/* The battle pass level that gave the skin, under its name; an older pass is named before it. */
+/*
+ * The battle pass level that gave the skin, under its name. An older pass is named before it, and on a card too narrow
+ * for both the level's plate moves under the name of the pass.
+ */
 .wiki-skin-card-pass {
   display: flex;
   min-width: 0;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 6px;
   margin-top: 4px;
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
+}
+.wiki-skin-card-pass-name {
   white-space: nowrap;
 }
 /* The medal of the theme whose estimate placed the skin at its rank, in the corner across from the game's label. */
