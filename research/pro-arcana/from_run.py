@@ -152,8 +152,12 @@ def main(argv=None):
     catalog = load()
     codes = wiki_codes(args.catalog)
     progress = json.loads((args.run / "pro-progress.json").read_text(encoding="utf-8"))
-    out, tally = [], {}
+    out, tally, elsewhere = [], {}, 0
     for key, hero in sorted(progress.get("heroes", {}).items()):
+        # A ZIP of some goings of the run holds the whole journal but only their hero folders.
+        if not (args.run / key).is_dir():
+            elsewhere += 1
+            continue
         for n, reading in sorted((hero.get("arcana") or {}).items(), key=lambda item: int(item[0])):
             photo = args.run / key / f"{key}-{n}-ngoc.png"
             entry = {"hero": key, "name": hero.get("hero"), "combo": int(n), "photo": str(photo.relative_to(args.run))}
@@ -174,6 +178,8 @@ def main(argv=None):
             print(f"{key} ({entry['name']}) #{n}: {entry['status']} {names}")
     target = args.out or args.run / "arcana-solved.json"
     target.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    if elsewhere:
+        print(f"{elsewhere} heroes of the journal have no folder here (saved in another part of the run)")
     print(f"{tally} → {target}")
     return 0
 

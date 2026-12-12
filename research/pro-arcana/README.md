@@ -27,6 +27,9 @@ python3 solve.py trang.json               # giải từng bộ đã gõ tay (đ�
 python3 from_run.py <thư-mục-lượt-chạy> --catalog arcana-wiki.json --tier3
 ```
 
+Thư mục lượt có thể là ZIP của chỉ một vài lần chạy (collector v0.13.67, "Lưu ZIP theo lần chạy"): `pro-progress.json`
+vẫn có mọi tướng của lượt, `from_run.py` bỏ qua tướng không có thư mục trong đó và báo số tướng đã bỏ qua.
+
 `--catalog` là danh sách ngọc của Wiki (`[{code, color, tier, stats: [{key, value}]}]`) để đổi đáp án sang mã ngọc
 của Wiki; không có thì đáp án ghi bằng id ảnh TW.
 
