@@ -3,7 +3,9 @@
 #   media.sh backup   downloads the objects missing from backups/media/; never deletes or rewrites a backup file
 #   media.sh restore  uploads the backup files missing from the buckets; never deletes or overwrites an object
 # Every key is written once (assets/<asset>/<version>.<ext>, sources/<sha256>), so a file that exists already is
-# skipped without being read again. incoming/ only holds uploads waiting for validation and is left out.
+# skipped without being read again. incoming/ only holds uploads waiting for validation and is left out, and so are the
+# copies of every picture at the Wiki's widths (assets/<asset>/<version>/w<width>.webp, ADR-055): wiki-service makes
+# them again from the pictures once their record is cleared after a restore (infra/README.md).
 set -eu
 
 : "${STORAGE_BUCKET:?is missing in .env}"
@@ -33,7 +35,7 @@ untyped_sources() {
 backup() {
     for bucket in $(printf '%s\n' "$STORAGE_BUCKET" "$STORAGE_ASSETS_BUCKET" "$STORAGE_SOURCES_BUCKET" | sort -u); do
         mkdir -p "$backups/$bucket"
-        copy "store:$bucket" "$backups/$bucket" --exclude 'incoming/**'
+        copy "store:$bucket" "$backups/$bucket" --exclude 'incoming/**' --exclude '/assets/*/*/**'
         echo "Media backup updated: backups/media/$bucket"
     done
 
