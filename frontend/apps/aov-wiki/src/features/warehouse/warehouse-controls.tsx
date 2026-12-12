@@ -8,6 +8,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { ITEM_STAT_FILTERS } from "@aov/ui/lib/item-description"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
+import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import {
   ARCANA_COLORS,
@@ -215,7 +216,10 @@ function toggled(values: readonly string[], value: string) {
   return values.includes(value) ? values.filter((current) => current !== value) : [...values, value]
 }
 
-/** Board or list; `listing` says which one the page shows or, while it loads, is about to show. */
+/**
+ * Board or list; `listing` says which one the page shows or, while it loads, is about to show. Where its words do not
+ * fit, the two buttons show their icons only and name themselves on the Wiki's tip card.
+ */
 function ItemViewSwitch({ view, listing, labels }: { view: ItemCatalogView; listing: boolean; labels: boolean }) {
   const { text } = useItemLabels()
   const board = text("Sơ đồ", "Board")
@@ -227,26 +231,48 @@ function ItemViewSwitch({ view, listing, labels }: { view: ItemCatalogView; list
       aria-label={text("Kiểu xem", "View")}
       data-labels={labels || undefined}
     >
-      <button
-        type="button"
-        aria-pressed={!listing}
-        aria-label={board}
-        title={board}
-        onClick={() => view.setLayout("shop")}
-      >
-        <WikiIcon name="board" size={18} />
-        <span>{board}</span>
-      </button>
-      <button
-        type="button"
-        aria-pressed={listing}
-        aria-label={list}
-        title={list}
-        onClick={() => view.setLayout("list")}
-      >
-        <WikiIcon name="rows" size={18} />
-        <span>{list}</span>
-      </button>
+      <WikiTip cut title={board}>
+        <button type="button" aria-pressed={!listing} aria-label={board} onClick={() => view.setLayout("shop")}>
+          <WikiIcon name="board" size={18} />
+          <span data-cut="">{board}</span>
+        </button>
+      </WikiTip>
+      <WikiTip cut title={list}>
+        <button type="button" aria-pressed={listing} aria-label={list} onClick={() => view.setLayout("list")}>
+          <WikiIcon name="rows" size={18} />
+          <span data-cut="">{list}</span>
+        </button>
+      </WikiTip>
+    </div>
+  )
+}
+
+/**
+ * The item catalog's tools on a wide screen, at the end of the catalog's first line, the same place on the board and
+ * on the list: the stat filter, the order of the list and the view.
+ */
+export function ItemTools({ view, switchable }: { view: ItemCatalogView; switchable: boolean }) {
+  const { text, sorts } = useItemLabels()
+  const stats = itemStatOptions(view)
+  const listing = view.layout === "list"
+  return (
+    <div className="wiki-warehouse-toolbar-end">
+      {stats.length > 0 && <StatFilterButton view={view} options={stats} />}
+      {listing && (
+        <Select value={view.sort} onValueChange={(value) => view.setSort(value as ItemSort)}>
+          <SelectTrigger className="wiki-warehouse-select" aria-label={text("Sắp xếp", "Sort")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent drawerTitle={text("Sắp xếp", "Sort")} position="popper" align="end">
+            {sorts.map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      {switchable && <ItemViewSwitch view={view} listing={listing} labels />}
     </div>
   )
 }
@@ -308,32 +334,11 @@ function ItemControls({ groups, group, onFilters, itemView: view, loading }: Con
       </div>
     )
 
-  const sort = listing && (
-    <Select value={view.sort} onValueChange={(value) => view.setSort(value as ItemSort)}>
-      <SelectTrigger className="wiki-warehouse-select" aria-label={text("Sắp xếp", "Sort")}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent drawerTitle={text("Sắp xếp", "Sort")} position="popper" align="end">
-        {sorts.map(([value, label]) => (
-          <SelectItem key={value} value={value}>
-            {label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
-  // One bar over the catalog: the groups as tabs, and at its end the tools (the stat filter, the order and the view),
-  // which move under the tabs when the two do not fit side by side. The stats being filtered on follow.
+  // The groups as tabs right above the catalog they switch, then the stats being filtered on; the tools sit on the
+  // catalog's own first line (ItemTools).
   return (
     <div className="wiki-warehouse-controls">
-      <div className="wiki-warehouse-tabbar">
-        {categories}
-        <div className="wiki-warehouse-toolbar-end">
-          {stats.length > 0 && <StatFilterButton view={view} options={stats} />}
-          {sort}
-          {switchable && <ItemViewSwitch view={view} listing={listing} labels />}
-        </div>
-      </div>
+      {categories}
       <ChosenStats view={view} options={stats} />
     </div>
   )

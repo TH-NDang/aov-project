@@ -2,11 +2,19 @@ import { useRef, useState, type ReactNode } from "react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
 import "./wiki-tip.css"
 
-/** Whether a part marked `data-cut` inside the element is cut short to fit: an ellipsis, or lines left out. */
+/**
+ * Whether a part marked `data-cut` inside the element is cut short to fit: an ellipsis, lines left out, or the whole
+ * part left out, as the words of a button that shows only its icon where room is short.
+ */
 export function isCutShort(element: Element | null) {
   if (!element) return false
   const parts = [element, ...element.querySelectorAll("[data-cut]")].filter((part) => part.hasAttribute("data-cut"))
-  return parts.some((part) => part.scrollWidth > part.clientWidth + 1 || part.scrollHeight > part.clientHeight + 1)
+  return parts.some(
+    (part) =>
+      part.getClientRects().length === 0 ||
+      part.scrollWidth > part.clientWidth + 1 ||
+      part.scrollHeight > part.clientHeight + 1,
+  )
 }
 
 /**
@@ -16,7 +24,7 @@ export function isCutShort(element: Element | null) {
  * (a dialog, a sheet, a popover) as long as that trigger takes `asChild`.
  *
  * With `cut`, the card is for a name that may be cut short to fit: it opens only while a part marked `data-cut` in the
- * element is cut short, and gives the whole name, so a name that shows whole needs no card. It stands in for the
+ * element is cut short or not shown, and gives the whole name, so a name that shows whole needs no card. It stands in for the
  * browser's own plain title box, which the Wiki does not use.
  */
 export function WikiTip({
