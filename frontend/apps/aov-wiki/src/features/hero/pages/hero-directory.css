@@ -72,8 +72,10 @@
 }
 .wiki-hero-list-heading h2 {
   min-width: 0;
+  flex: none;
   color: var(--aov-text);
   font: var(--wiki-type-section);
+  white-space: nowrap;
 }
 .wiki-hero-list-heading small {
   min-width: 0;

@@ -44,15 +44,18 @@ function SortName({ sort, locale, short = false }: { sort: HeroSort; locale: str
 /**
  * The order of the library: a quiet pill naming the order in force, which opens the Wiki's own menu (a bottom sheet on
  * phones). Only the orders the data can fill are offered, and the control is left out while the name is the only one.
+ * `short` keeps the words "sort by" for screen readers only, where the pill shares a phone-wide row.
  */
 export function HeroSortSelect({
   sorts,
   sort,
   onChange,
+  short = false,
 }: {
   sorts: readonly HeroSort[]
   sort: HeroSort
   onChange: (sort: HeroSort) => void
+  short?: boolean
 }) {
   const { locale } = useWikiContext()
   if (sorts.length < 2) return null
@@ -61,7 +64,7 @@ export function HeroSortSelect({
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger className="wiki-hero-sort">
-        <span className="wiki-hero-sort-label">{title}</span>
+        <span className={short ? "sr-only" : "wiki-hero-sort-label"}>{title}</span>
         <span className="wiki-hero-sort-value">
           <SortName sort={sort} locale={locale} short />
         </span>

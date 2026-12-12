@@ -238,7 +238,12 @@ export function HeroDirectory() {
           ))}
         </PublicFilterSheet>
       )}
-      <HeroSortSelect sorts={library.sorts} sort={library.sort} onChange={library.setSort} />
+      <HeroSortSelect
+        sorts={library.sorts}
+        sort={library.sort}
+        onChange={library.setSort}
+        short={layout === "compact"}
+      />
     </>
   )
 
