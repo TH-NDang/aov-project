@@ -207,6 +207,11 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   chỗ. Ảnh dọc tỉ lệ 4:5 trên nền thẻ, không viền; tên, vai trò và vị trí nằm dưới ảnh: vai trò ghi chữ khi thẻ đủ rộng,
   chỉ còn icon khi hẹp; vị trí luôn là icon. Lưới 7 cột, 6 cột dưới 1100px, 5 cột trên compact, 4 cột dưới 720px, 3 cột
   dưới 480px. Toàn bộ thẻ mở chi tiết và giữ đường dẫn bộ lọc để quay về; nguồn ảnh mở từ nút nhỏ trên thẻ.
+- Tướng có vẻ ngoài nhiều trạng thái (hai bản nam, nữ của mỗi dạng Flowborn) hiện lần lượt các trạng thái trên thẻ, cả thẻ
+  trang phục có trạng thái (`components/art-states.tsx`, ADR-056): giữ 4,3 giây với vạch đầy dần và tên trạng thái ở góc
+  trên bên trái, rồi lau chéo 1,4 giây sau một mép vàng. Dừng khi trỏ chuột hay focus, khi thẻ ra khỏi màn hình, khi tab
+  ẩn; giảm chuyển động thì mờ chồng. Ảnh trạng thái nên cùng khung 3:4 với thẻ, mặt nhân vật cùng chỗ. Trang tướng không
+  đổi ảnh.
 - 11 icon vị trí/vai trò và 4 icon lọc (`easy`, `medium`, `hard`: ba cột tăng dần tô 1, 2, 3 cột; `changed`: mũi tên lên cạnh mũi tên xuống) nằm trong `packages/ui/src/components/hero-marks.tsx`, dùng chung với Admin và Stream (`HeroMark`, `HeroLaneIcon`, `HeroRoleIcon`). `HeroGlyph` vẽ chúng bằng SVG `currentColor`, nên có thể đổi màu bằng CSS mà không tạo thêm bản ảnh. PNG nguồn không còn trong `resources/` (ADR-030); bản PNG vai trò nằm trong `apps/admin-aov/public/images/hero/vai-tro/`, chỉ để lưu, không trang nào dùng.
   Sáu icon vai trò dò viền từ icon trong game. Bốn icon đường Caesar, Rừng, Giữa, Rồng vẽ lại bằng đường thẳng và hình
   tròn theo huy hiệu trên sóng giải đấu: bản đồ cắt thành các khối riêng (chữ L trên, dải chéo giữa, chữ L dưới) cách

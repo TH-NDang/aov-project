@@ -2,6 +2,7 @@ import { createContext, memo, useContext, useState, type MouseEvent } from "reac
 import { Link } from "react-router"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
+import { ArtStates, useArtStates } from "../../../components/art-states"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiImage } from "../../../components/wiki-image"
 import { WikiImageCredit } from "../../../components/wiki-image-credit"
@@ -20,6 +21,7 @@ import "./hero-card.css"
  * drawn as marks where it does not; lanes are always marks, named by the filters above the list. While the library is
  * ordered by a price, the price takes the roles' line, that currency first, so a phone reads it without a preview; while
  * it is ordered by release, the date takes that line the same way.
+ * A hero whose look goes through states, such as a male and a female body, shows them in turn (ADR-056).
  * Inside a {@link HeroSearchHighlight} the part of the name a search matched is lit. A card draws again only when what
  * it shows changes; a new search redraws the names alone, so typing does not redraw every hero.
  */
@@ -53,9 +55,12 @@ export const HeroCard = memo(function HeroCard({
 }) {
   const { href, locale } = useWikiContext()
   const [failedUrls, setFailedUrls] = useState<string[]>([])
+  const [statesFailed, setStatesFailed] = useState(false)
+  const states = useArtStates(hero.id)
+  const look = statesFailed ? undefined : states
   const portraitUrl = hero.portrait?.currentVersion?.url
   const imageUrl = [portraitUrl, hero.head?.currentVersion?.url].find((url) => url && !failedUrls.includes(url))
-  const media = imageUrl === portraitUrl ? hero.portrait : hero.head
+  const media = look ? look.look.states[0].image : imageUrl === portraitUrl ? hero.portrait : hero.head
   const positions = localizedHeroOptions(HERO_POSITIONS, locale).filter((option) =>
     hero.positions?.includes(option.value),
   )
@@ -107,8 +112,20 @@ export const HeroCard = memo(function HeroCard({
         aria-current={current ? "page" : undefined}
         onClick={pick}
       >
-        <span className="wiki-hero-card-portrait" data-image-kind={imageUrl === portraitUrl ? "portrait" : "head"}>
-          {imageUrl ? (
+        <span
+          className="wiki-hero-card-portrait"
+          data-image-kind={look || imageUrl === portraitUrl ? "portrait" : "head"}
+        >
+          {look ? (
+            <ArtStates
+              look={look.look}
+              offset={look.offset}
+              frameWidth={192}
+              width="140"
+              height="175"
+              onFail={() => setStatesFailed(true)}
+            />
+          ) : imageUrl ? (
             <WikiImage
               frameWidth={192}
               src={imageUrl}
@@ -172,7 +189,7 @@ export const HeroCard = memo(function HeroCard({
         </span>
       </Link>
       {/* The list leaves the head's credits to the hero's page when a portrait carries them (spec 03, section 4). */}
-      {credit && imageUrl && media?.currentVersion && (media === hero.portrait || !hero.portrait) && (
+      {credit && (look || imageUrl) && media?.currentVersion && (look || media === hero.portrait || !hero.portrait) && (
         <WikiImageCredit
           className="wiki-hero-card-credit"
           sources={media.currentVersion.sources}

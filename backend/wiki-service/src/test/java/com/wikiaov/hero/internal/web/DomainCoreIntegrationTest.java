@@ -474,6 +474,61 @@ class DomainCoreIntegrationTest {
 
     @Test
     @SuppressWarnings("unchecked")
+    void artStatesListTheLooksOfPublishedHeroesThatHaveTwoStatesOrMore() throws Exception {
+        var draft = create();
+        UUID hero = uuid(draft, "heroId"), draftId = uuid(draft, "id");
+        UUID male = UUID.randomUUID(), female = UUID.randomUUID(), skinState = UUID.randomUUID(),
+                sticker = UUID.randomUUID();
+        for (var image : Map.of(male, MediaSemanticType.HERO_PORTRAIT, female, MediaSemanticType.HERO_PORTRAIT,
+                skinState, MediaSemanticType.HERO_SKIN_ART, sticker, MediaSemanticType.CHIBI_STICKER).entrySet()) {
+            when(media.find(image.getKey())).thenReturn(Optional.of(new MediaAssetReference(image.getKey(),
+                    image.getValue(), MediaAssetState.ACTIVE, new MediaAssetReference.CurrentVersion(UUID.randomUUID(),
+                            "image/webp", 512, 802, "/media/" + image.getKey() + "/v1.webp"))));
+        }
+        when(media.findAll(any())).thenAnswer(call -> {
+            Map<UUID, MediaAssetReference> found = new HashMap<>();
+            for (UUID asset : (Collection<UUID>) call.getArgument(0)) {
+                media.find(asset).ifPresent(reference -> found.put(asset, reference));
+            }
+            return found;
+        });
+        String gallery = ROOT + "/admin/heroes/" + hero + "/gallery";
+        String states = ROOT + "/hero-art-states";
+
+        // A state needs a short name and a picture of the hero.
+        send(post(gallery), Map.of("assetId", male, "kind", "STATE"), 422);
+        send(post(gallery), Map.of("assetId", male, "kind", "STATE", "caption", "x".repeat(41)), 422);
+        send(post(gallery), Map.of("assetId", sticker, "kind", "STATE", "caption", "Chibi"), 422);
+        send(post(gallery), Map.of("assetId", male, "kind", "STATE", "caption", " Nam "), 201);
+        send(post(gallery), Map.of("assetId", female, "kind", "STATE", "caption", "Nữ"), 201);
+        send(post(gallery), Map.of("assetId", skinState, "kind", "STATE", "caption", "Dạng 1", "partKey", "skin-1"),
+                201);
+
+        // Readers see nothing of a hero before it is published.
+        assertThat(looks(send(get(states), null, 200), hero)).isEmpty();
+
+        draft = complete(hero, draftId, draft);
+        send(post(path(hero, draftId) + "/publish"), Map.of("expectedVersion", number(draft, "version")), 200);
+
+        // The hero's own look lists its states in gallery order; a skin with one state has nothing to switch to.
+        assertThat(looks(send(get(states), null, 200), hero)).singleElement().satisfies(look -> {
+            assertThat(look).containsEntry("skinKey", null);
+            var list = (List<Map<String, Object>>) look.get("states");
+            assertThat(list).extracting(state -> state.get("label")).containsExactly("Nam", "Nữ");
+            assertThat((Map<String, Object>) list.get(1).get("image")).containsEntry("assetId", female.toString());
+        });
+        send(get(states).param("region", "VN"), null, 400);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> looks(Map<String, Object> body, UUID hero) {
+        return ((List<Map<String, Object>>) body.get("items")).stream()
+                .filter(look -> look.get("heroId").equals(hero.toString()))
+                .toList();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
     void historyKeepsEditorialMomentsAndServesThemInTheReadersLanguageOncePublished() throws Exception {
         var draft = create();
         UUID hero = uuid(draft, "heroId"), draftId = uuid(draft, "id");

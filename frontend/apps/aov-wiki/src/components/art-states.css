@@ -1,0 +1,198 @@
+/*
+ * A list card's picture that goes through its states (ADR-056). The root's sweep animates --wiki-art-states-edge, which both
+ * the mask of the incoming picture and the gold edge read, so the two always meet. Moving on wipes from the top right
+ * to the bottom left; coming back to the first state wipes the other way.
+ */
+@property --wiki-art-states-edge {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: -5%;
+}
+
+.wiki-art-states {
+  --wiki-art-states-way: to bottom left;
+  --wiki-art-states-ease: cubic-bezier(0.37, 0, 0.63, 1);
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.wiki-art-states[data-turn="back"] {
+  --wiki-art-states-way: to top right;
+}
+.wiki-art-states[data-turn] {
+  animation: wiki-art-states-sweep 1400ms var(--wiki-art-states-ease) both;
+}
+
+.wiki-art-states-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.wiki-art-states-layer > img {
+  object-fit: cover;
+}
+.wiki-art-states-layer.wiki-art-states-shown,
+.wiki-art-states-layer.wiki-art-states-leaving,
+.wiki-art-states-layer.wiki-art-states-entering {
+  opacity: 1;
+}
+.wiki-art-states-layer.wiki-art-states-entering {
+  z-index: 1;
+  mask-image: linear-gradient(
+    var(--wiki-art-states-way),
+    #000 calc(var(--wiki-art-states-edge) - 0.4%),
+    transparent calc(var(--wiki-art-states-edge) + 0.4%)
+  );
+}
+.wiki-art-states-layer.wiki-art-states-entering > img {
+  animation: wiki-art-states-arrive 1400ms var(--wiki-art-states-ease) both;
+}
+.wiki-art-states-layer.wiki-art-states-leaving > img {
+  animation: wiki-art-states-leave 1400ms var(--wiki-art-states-ease) both;
+}
+
+/* One crisp diagonal: a white core in gold, inside a soft blue halo, fading in and out at both ends of the wipe. */
+.wiki-art-states-edge {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    var(--wiki-art-states-way),
+    transparent calc(var(--wiki-art-states-edge) - 10px),
+    rgb(92 156 255 / 0.32) calc(var(--wiki-art-states-edge) - 5px),
+    rgb(255 214 150 / 0.55) calc(var(--wiki-art-states-edge) - 2.5px),
+    #e8c680 calc(var(--wiki-art-states-edge) - 1.3px),
+    #fffaf0 var(--wiki-art-states-edge),
+    #e8c680 calc(var(--wiki-art-states-edge) + 1.3px),
+    rgb(255 214 150 / 0.55) calc(var(--wiki-art-states-edge) + 2.5px),
+    rgb(92 156 255 / 0.32) calc(var(--wiki-art-states-edge) + 5px),
+    transparent calc(var(--wiki-art-states-edge) + 10px)
+  );
+  animation: wiki-art-states-edge 1400ms linear both;
+}
+
+/* The ticks count the states; the shown one fills while it holds. The name of the state stands beside them. */
+.wiki-art-states-marks {
+  position: absolute;
+  z-index: 3;
+  top: var(--wiki-art-states-marks-top, 8px);
+  left: var(--wiki-art-states-marks-left, 8px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.wiki-art-states-ticks {
+  display: flex;
+  gap: 3px;
+}
+.wiki-art-states-ticks > span {
+  position: relative;
+  width: 16px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.3);
+  box-shadow: 0 0 3px rgb(0 0 0 / 0.45);
+}
+.wiki-art-states-ticks > span[data-on] {
+  background: rgb(255 255 255 / 0.5);
+}
+.wiki-art-states-fill {
+  position: absolute;
+  inset: 0;
+  background: #e8c680;
+  transform-origin: left;
+  animation: wiki-art-states-hold 4300ms linear both;
+}
+:is(a, button):is(:hover, :focus-visible) .wiki-art-states-fill,
+.wiki-art-states[data-idle] .wiki-art-states-fill {
+  animation-play-state: paused;
+}
+.wiki-art-states-label {
+  color: #fffaf0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.85),
+    0 0 6px rgb(0 0 0 / 0.5);
+  transition: opacity 300ms ease-out;
+}
+.wiki-art-states[data-turn] .wiki-art-states-label {
+  opacity: 0;
+  transition-duration: 180ms;
+}
+
+@keyframes wiki-art-states-sweep {
+  from {
+    --wiki-art-states-edge: -5%;
+  }
+  to {
+    --wiki-art-states-edge: 105%;
+  }
+}
+@keyframes wiki-art-states-arrive {
+  from {
+    transform: scale(1.08);
+    filter: brightness(1.22);
+  }
+  to {
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes wiki-art-states-leave {
+  to {
+    transform: scale(1.03);
+    filter: brightness(0.7);
+  }
+}
+@keyframes wiki-art-states-edge {
+  from,
+  to {
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+}
+@keyframes wiki-art-states-hold {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes wiki-art-states-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* With reduced motion the states cross-fade: no wipe, no edge, no zoom. */
+@media (prefers-reduced-motion: reduce) {
+  .wiki-art-states[data-turn] {
+    animation-duration: 700ms;
+  }
+  .wiki-art-states-layer.wiki-art-states-entering {
+    mask-image: none;
+    animation: wiki-art-states-fade 700ms ease-out both;
+  }
+  .wiki-art-states-layer.wiki-art-states-entering > img,
+  .wiki-art-states-layer.wiki-art-states-leaving > img {
+    animation: none;
+  }
+  .wiki-art-states-edge {
+    display: none;
+  }
+}
