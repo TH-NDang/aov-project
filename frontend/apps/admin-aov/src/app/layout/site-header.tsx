@@ -4,17 +4,15 @@ import { Search } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { AovMark, AovWordmark } from "@aov/ui/components/aov-brand"
 import { cn } from "@aov/ui/lib/utils"
-import { breadcrumbTrail } from "./admin-breadcrumb"
+import { pageSteps } from "./page-steps"
 import { useCommandSearch } from "./command-search"
 import { BackgroundTaskStatus } from "./background-task-status"
 import { useAdminNav } from "./nav/admin-nav"
 
 export interface RouteHandle {
   crumb?: (match: UIMatch) => ReactNode
-  /** Redirect-only routes stay out of the breadcrumb. */
+  /** Redirect-only routes are no page of their own. */
   pageTab?: boolean
-  /** The page draws its own trail (the tournament workspace, a match), so the shell adds none above it. */
-  ownTrail?: boolean
 }
 
 /**
@@ -54,7 +52,7 @@ export function SiteHeader({ content }: { content: RefObject<HTMLElement | null>
   const compact = layout === "compact"
   const { open } = useCommandSearch()
   const { pathname } = useLocation()
-  const name = useMemo(() => breadcrumbTrail(pathname).at(-1)?.label ?? "AOV Admin", [pathname])
+  const name = useMemo(() => pageSteps(pathname).at(-1)?.label ?? "AOV Admin", [pathname])
   const away = useTitleScrolledAway(content, compact)
   if (!compact) return null
   return (

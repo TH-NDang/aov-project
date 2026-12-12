@@ -1,5 +1,6 @@
 import { useState } from "react"
-import { Link, useNavigate } from "react-router"
+import { useNavigate } from "react-router"
+import { WayBackLink } from "@/components/way-back-link"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArrowLeft, Plus } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
@@ -51,10 +52,10 @@ export function CreateHeroPage() {
         title="Tạo tướng"
         actions={
           <Button variant="ghost" asChild>
-            <Link to="/hero">
+            <WayBackLink to="/hero">
               <ArrowLeft className="size-4" />
               Danh sách tướng
-            </Link>
+            </WayBackLink>
           </Button>
         }
       />

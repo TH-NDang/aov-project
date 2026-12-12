@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowLeft, ChevronRight, FilePenLine, UserRound } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
+import { WayBackLink } from "@/components/way-back-link"
 import { Badge } from "@aov/ui/components/badge"
 import { Button } from "@aov/ui/components/button"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
@@ -108,9 +109,9 @@ export function PublishReadinessPage() {
         }
         actions={
           <Button asChild variant="outline" size="sm">
-            <Link to="/hero">
+            <WayBackLink to="/hero">
               <ArrowLeft className="size-4" /> Danh sách tướng
-            </Link>
+            </WayBackLink>
           </Button>
         }
       />

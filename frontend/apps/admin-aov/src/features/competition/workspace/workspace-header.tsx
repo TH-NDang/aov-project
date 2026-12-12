@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import { Link } from "react-router"
+import { WayBackLink } from "@/components/way-back-link"
 import {
   ChevronLeft,
   ChevronRight,
@@ -59,9 +59,9 @@ export function WorkspaceHeader({
   const compact = usePageLayout() === "compact"
   const wayBack = (
     <Button asChild variant="ghost" size="icon" className="-ml-2 shrink-0">
-      <Link to={back.to} aria-label={`Về ${back.label}`} title={`Về ${back.label}`}>
+      <WayBackLink to={back.to} aria-label={`Về ${back.label}`} title={`Về ${back.label}`}>
         <ChevronLeft aria-hidden />
-      </Link>
+      </WayBackLink>
     </Button>
   )
   const standing = (
