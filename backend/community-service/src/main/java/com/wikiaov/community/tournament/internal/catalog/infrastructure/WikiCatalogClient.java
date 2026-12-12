@@ -3,6 +3,7 @@ package com.wikiaov.community.tournament.internal.catalog.infrastructure;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ItemCategory;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Reference;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.ReferenceStat;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ShopPlace;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -242,7 +243,17 @@ public class WikiCatalogClient implements WikiCatalogSource {
                         ? maps(content.get("stats")).stream().map(stat -> string(stat.get("key")))
                                 .filter(Objects::nonNull).toList()
                         : null,
-                kind.equals("heroes") ? uuid(map(row.get("parent")).get("id")) : null);
+                kind.equals("heroes") ? uuid(map(row.get("parent")).get("id")) : null,
+                kind.equals("arcana") ? stats(content) : null);
+    }
+
+    /** What one arcana gives of each stat; a stat without a code or a figure is left out. */
+    private static List<ReferenceStat> stats(Map<String, Object> content) {
+        return maps(content.get("stats")).stream()
+                .filter(stat -> string(stat.get("key")) != null && stat.get("value") instanceof Number)
+                .map(stat -> new ReferenceStat(string(stat.get("key")), ((Number) stat.get("value")).doubleValue(),
+                        string(stat.get("unit"))))
+                .toList();
     }
 
     /** The shop cell of an item: the first one in the item's own group, else its first, else its group alone. */

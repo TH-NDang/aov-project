@@ -2,6 +2,7 @@ package com.wikiaov.media.internal.web;
 
 import com.wikiaov.media.internal.capacity.application.CapacityCommands;
 import com.wikiaov.media.internal.capacity.application.StorageCapacityViews;
+import com.wikiaov.media.internal.copies.application.SizedCopyProgress;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -22,4 +23,9 @@ public interface StorageAdminApi {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     StorageCapacityViews.Estimate estimate(@Valid CapacityCommands.EstimateCommand body);
+
+    @Operation(operationId = "storageAdminApi_sizedCopies", summary = "Progress of the sized copies", description = "How many stored pictures have their copies at every width the Wiki draws pictures at (ADR-055), how many still wait for the background worker, how many it gave up on, and the files and bytes the copies take. Requires catalog:read. No query parameter is accepted.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+            @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
+    })
+    SizedCopyProgress.View sizedCopies(@Parameter(hidden = true) HttpServletRequest http);
 }

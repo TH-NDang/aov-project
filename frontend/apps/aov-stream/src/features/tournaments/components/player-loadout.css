@@ -65,8 +65,9 @@
   text-align: var(--build-pack);
   text-wrap: balance;
 }
+/* The shape of an item's socket, so an unread place lines up with the items beside it. */
 .tn-build-place {
-  border-radius: var(--aov-radius-control);
+  border-radius: 22%;
   aspect-ratio: 1;
 }
 @media (max-width: 899.98px) {

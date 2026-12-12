@@ -17,7 +17,8 @@ import {
   type ArcanaColorOf,
   type ArcanaPiece,
 } from "@aov/ui/lib/arcana-page"
-import { byColor, colorsOf, pageTotals, readArcanaPage, writeArcanaPage, type PageArcana } from "./arcana-page-model"
+import { arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
+import { byColor, colorsOf, readArcanaPage, statsOf, writeArcanaPage, type PageArcana } from "./arcana-page-model"
 import { ARCANA_SYMBOLS, arcanaSymbolLabel } from "@aov/ui/lib/arcana-symbols"
 import { ARCANA_COLORS, arcanaRows, type ArcanaColor, type WarehouseArcana } from "../use-item-catalog"
 import { arcanaStatName, ArcanaStatLines } from "../warehouse-arcana"
@@ -355,7 +356,7 @@ function PageSummary({
   text: (vi: string, en: string) => string
 }) {
   const { locale } = useWikiContext()
-  const totals = pageTotals(page, arcana)
+  const totals = arcanaPageTotals(page, statsOf(arcana))
   const placed = page.reduce((total, piece) => total + piece.count, 0)
   return (
     <aside className="wiki-arcana-summary" aria-label={text("Tổng chỉ số", "Page totals")}>

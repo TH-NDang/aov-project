@@ -38,6 +38,7 @@ import {
   without,
   type Change,
 } from "./loadout-fields"
+import { ArcanaSum } from "./loadout-summary"
 import { SlotPicker } from "./slot-picker"
 import { SuggestionStrip, SuggestionTile } from "./suggestion-strip"
 
@@ -429,6 +430,18 @@ export function ArcanaEditor({
               />
             ))}
           </ul>
+          <ArcanaSum
+            stones={value.entries.map((entry) => {
+              const stone = entry.selection.id ? byId.get(entry.selection.id) : undefined
+              return {
+                id: entry.selection.id,
+                count: entry.count,
+                tier: stone?.tier,
+                stats: stone?.stats?.map(({ key, value, unit }) => ({ key, value, unit: unit ?? null })),
+              }
+            })}
+            className="border-t pt-2"
+          />
           {uncoloured.length > 0 && (
             <ul className="space-y-1 border-t pt-2" aria-label="Ngọc chưa rõ màu">
               {uncoloured.map((entry, index) => (

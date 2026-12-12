@@ -16,7 +16,12 @@ import org.jspecify.annotations.Nullable;
 public interface ObjectStorage {
 
     /** Uploads {@code contentLength} bytes from {@code content} to {@code key}. */
-    void put(String key, InputStream content, long contentLength, String contentType);
+    default void put(String key, InputStream content, long contentLength, String contentType) {
+        put(key, content, contentLength, contentType, null);
+    }
+
+    /** Uploads {@code contentLength} bytes to {@code key} with the given {@code cacheControl} (may be {@code null}). */
+    void put(String key, InputStream content, long contentLength, String contentType, @Nullable String cacheControl);
 
     /** Returns object metadata, or empty if no object exists at {@code key}. */
     Optional<StoredObject> stat(String key);

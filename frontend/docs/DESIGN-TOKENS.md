@@ -211,6 +211,14 @@ lại, vàng cho mới, xanh dương cho điều chỉnh, đỏ cho gỡ bỏ. I
 đặt dấu đó trước một chữ ngắn người chơi dùng (Buff, Nerf, Tweak, Fix, Rework, New), `ChangeTally` ghi nhiều loại kèm số
 lượng. Màu theo `patchChangeTone` trong `lib/change-kinds.ts`.
 
+Ảnh của trang bị, phù hiệu, ngọc và phụ trợ luôn nằm trong ổ của loại đó, `GearFrame`
+(`@aov/ui/components/gear-frame`, `GearReferenceIcon` cho một tham chiếu), ở cả Wiki, Stream và Admin: trang bị là ô
+vuông bo góc, phù hiệu và phụ trợ là ô tròn, cùng một viền kim loại vàng mỏng (1–3px) lấy từ `--aov-wiki-gold-bright`,
+`--aov-wiki-gold` và `--aov-wiki-bronze`. Phù hiệu lấy viền theo màu hệ của nó như trong game (`tone`, màu từ
+`enchantmentBranchColor`); ngọc đã có viền vàng riêng trong ảnh nên không thêm viền. Ổ cắt ảnh theo hình
+của loại, nên ảnh lưu kèm nền (phụ trợ trên nền trắng hay khung vuông tối) không lộ góc. Ô trống là ổ viền xám (`empty`),
+ô đang chọn sáng viền (`lit`). Nơi dùng chỉ đặt cỡ; đừng vẽ thêm viền, nền hay bo góc quanh ảnh.
+
 Nhóm trang bị trong cửa hàng, khi nhóm chưa có ảnh tải lên, dùng icon nét của Lucide tô theo màu riêng của nhóm (token trạng thái), qua `ItemCategoryArtwork`.
 
 Chỉ số của trang bị (bộ lọc, thẻ và hàng trang bị) dùng một bộ icon nét Lucide riêng, `ItemStatIcon` trong `components/warehouse/item-stat-icons.tsx`, theo nhóm chỉ số của `ITEM_STAT_FILTERS`; màu của mỗi nhóm do trang đặt qua `data-stat`.
@@ -223,9 +231,11 @@ Trạng thái trống và không tìm thấy dùng linh vật kèm một câu n�
 ## Admin
 
 Điều hướng nằm trong `src/app/layout/nav/`, khu vực và trang khai báo ở `NAV_AREAS` trong `src/app/nav.ts`. Thanh biểu
-tượng bên trái luôn dùng màu đêm và viền vàng của Wiki (`--aov-wiki-*`) ở cả hai theme, như cột menu trong game; khu vực
-của trang đang đọc có ổ biểu tượng viền vàng sáng. Danh sách trang và tấm trượt trên điện thoại theo theme
-(`--sidebar*`, `--aov-accent*`). Kiểu dáng ở `admin-nav.css`, class có tiền tố `adm-`.
+tượng bên trái và thanh dưới trên điện thoại theo theme qua các biến `--adm-rail-*`: ở giao diện tối là màu đêm và viền
+vàng của Wiki (`--aov-wiki-*`), như cột menu trong game; ở giao diện sáng là nền của danh sách trang bên cạnh
+(`--aov-surface`) và màu nhấn (`--aov-accent*`), dấu AOV nằm trên ô màu đêm như ở thanh trên của điện thoại. Khu vực
+của trang đang đọc có ổ biểu tượng viền vàng. Danh sách trang và tấm trượt trên điện thoại theo theme (`--sidebar*`,
+`--aov-accent*`). Kiểu dáng ở `admin-nav.css`, class có tiền tố `adm-`.
 
 ## Trang đăng nhập
 

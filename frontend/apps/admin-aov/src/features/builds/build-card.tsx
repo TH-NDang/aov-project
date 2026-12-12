@@ -136,7 +136,6 @@ function Editor({
           value={draft.spellId}
           references={references}
           label="Phụ trợ"
-          round
           onChange={(spellId) => set({ spellId })}
         />
       </Row>

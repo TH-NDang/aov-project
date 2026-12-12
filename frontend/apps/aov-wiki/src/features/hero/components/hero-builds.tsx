@@ -1,8 +1,12 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { EntityReferenceIcon, EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
+import { EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
+import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
+import { gearKindOf } from "@aov/ui/components/gear-frame"
 import { LocalTime } from "@aov/ui/components/local-time"
+import { ArcanaPagePeek } from "@aov/ui/components/arcana-page-card"
+import { arcanaPageLevel, arcanaPageTotals, type ArcanaStatsOf } from "@aov/ui/lib/arcana-totals"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import {
   createEntityIndex,
@@ -13,6 +17,8 @@ import {
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, wikiText, useWikiText } from "../../../context/wiki-context"
 import { wikiReferencesQuery } from "../../../lib/wiki-references"
+import { warehouseCatalogQuery } from "../../../lib/warehouse-api"
+import { useBranchTone } from "../../../lib/use-branch-tone"
 import { PatchName } from "../../../components/hero-patch-name"
 import { heroBuildsQuery, type BuildSource, type PublicBuild } from "../../../lib/hero-api"
 import { buildHref, buildQueryOf } from "../../../lib/build-address"
@@ -24,34 +30,97 @@ import { MetaFacts } from "@aov/ui/components/meta-facts"
 const CAPTURE_DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }
 
 type Entities = Map<string, EntityReference>
+/** The branch colour of each enchantment, by identifier, which rims its icon as in the game. */
+type Tones = Map<string, string>
 type EntityIndex = ReturnType<typeof createEntityIndex>
+/** What the armory knows of each arcana, by identifier: its stats for the page totals and its tier for the level. */
+type ArcanaFacts = { stats: ArcanaStatsOf; tier: (id: string) => number | null | undefined }
 
-/** One item, enchantment, arcana or spell: its icon opens the same card as a mention in Wiki text. */
+/**
+ * The ring before a build's arcana, as in the game: the page's level in it, and on hover the card every app shows for
+ * an arcana page, whose stones open the same card as a mention in Wiki text, with the way to their page.
+ */
+function BuildArcanaRing({
+  build,
+  facts,
+  entities,
+  index,
+  locale,
+}: {
+  build: PublicBuild
+  facts: ArcanaFacts
+  entities: Entities
+  index: EntityIndex
+  locale: string
+}) {
+  const page = build.arcana.map((entry) => ({ id: entry.arcanaId, count: entry.quantity }))
+  return (
+    <ArcanaPagePeek
+      level={arcanaPageLevel(page, facts.tier)}
+      totals={arcanaPageTotals(page, facts.stats)}
+      pieces={build.arcana.map((entry) => {
+        const entity = entities.get(`arcana:${entry.arcanaId}`)
+        return {
+          key: entry.arcanaId,
+          name: entity ? (referenceTranslation(entity, locale)?.name ?? "") : "",
+          entity,
+          count: entry.quantity,
+          stats: facts.stats(entry.arcanaId),
+        }
+      })}
+      peek={(piece, face) =>
+        piece.entity ? (
+          <EntityReferencePopover entity={piece.entity} locale={locale} context="wiki" index={index} label={piece.name}>
+            <button
+              type="button"
+              className="wiki-build-trigger"
+              data-round
+              aria-label={`${piece.name} ×${piece.count}`}
+            >
+              {face}
+            </button>
+          </EntityReferencePopover>
+        ) : null
+      }
+      locale={locale}
+      className="wiki-build-ring"
+    />
+  )
+}
+
+/** One item, enchantment, arcana or spell in its socket: its icon opens the same card as a mention in Wiki text. */
 function Piece({
   kind,
   id,
   entities,
   index,
+  tones,
   round,
+  count,
   children,
 }: {
   kind: EntityKind
   id: string
   entities: Entities
   index: EntityIndex
+  tones: Tones
   round?: boolean
+  /** How many of it the build holds, written small under its icon, as arcana pages count their pieces. */
+  count?: number
   children?: ReactNode
 }) {
   const { locale } = useWikiContext()
   const entity = entities.get(`${kind}:${id}`)
   const name = entity ? (referenceTranslation(entity, locale)?.name ?? "") : ""
   const icon = (
-    <span className="wiki-build-piece" data-round={round || undefined}>
-      {entity ? (
-        <EntityReferenceIcon entity={entity} className="wiki-build-icon" />
-      ) : (
-        <span className="wiki-build-icon wiki-build-unknown" aria-hidden="true" />
-      )}
+    <span className="wiki-build-piece" data-round={round || undefined} data-counted={count != null || undefined}>
+      <GearReferenceIcon
+        kind={gearKindOf(kind) ?? "item"}
+        entity={entity}
+        tone={tones.get(id)}
+        className="wiki-build-icon"
+      />
+      {count != null && <span className="wiki-build-count">×{count}</span>}
       {children}
     </span>
   )
@@ -83,6 +152,8 @@ function BuildRow({
   withArcana,
   entities,
   index,
+  tones,
+  arcanaFacts,
 }: {
   heroCode: string
   build: PublicBuild
@@ -92,14 +163,25 @@ function BuildRow({
   withArcana: boolean
   entities: Entities
   index: EntityIndex
+  tones: Tones
+  arcanaFacts: ArcanaFacts
 }) {
   const { locale, href } = useWikiContext()
   const text = useWikiText()
   const labels = useBuildLabels()
   const spell = build.spellId ? entities.get(`spell:${build.spellId}`) : undefined
   const enchantments = enchantmentBranches(build.enchantments)
-  const piece = (kind: EntityKind, id: string, round?: boolean, extra?: ReactNode) => (
-    <Piece key={`${kind}:${id}`} kind={kind} id={id} entities={entities} index={index} round={round}>
+  const piece = (kind: EntityKind, id: string, round?: boolean, extra?: ReactNode, count?: number) => (
+    <Piece
+      key={`${kind}:${id}`}
+      kind={kind}
+      id={id}
+      entities={entities}
+      index={index}
+      tones={tones}
+      round={round}
+      count={count}
+    >
       {extra}
     </Piece>
   )
@@ -136,9 +218,16 @@ function BuildRow({
             <dt>{labels.arcana}</dt>
             <dd>
               {build.arcana.length ? (
-                build.arcana.map((entry) =>
-                  piece("arcana", entry.arcanaId, true, <span className="wiki-build-count">×{entry.quantity}</span>),
-                )
+                <>
+                  <BuildArcanaRing
+                    build={build}
+                    facts={arcanaFacts}
+                    entities={entities}
+                    index={index}
+                    locale={locale}
+                  />
+                  {build.arcana.map((entry) => piece("arcana", entry.arcanaId, true, undefined, entry.quantity))}
+                </>
               ) : (
                 <span className="wiki-build-missing">{text("Chưa có bảng ngọc", "No arcana page yet")}</span>
               )}
@@ -164,12 +253,16 @@ function BuildSourceBlock({
   regionCode,
   entities,
   index,
+  tones,
+  arcanaFacts,
 }: {
   heroCode: string
   source: BuildSource
   regionCode: string
   entities: Entities
   index: EntityIndex
+  tones: Tones
+  arcanaFacts: ArcanaFacts
 }) {
   const { locale, options } = useWikiContext()
   const text = useWikiText()
@@ -230,6 +323,8 @@ function BuildSourceBlock({
             withArcana={withArcana}
             entities={entities}
             index={index}
+            tones={tones}
+            arcanaFacts={arcanaFacts}
           />
         ))}
       </ol>
@@ -257,6 +352,9 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
   const { locale, region } = scope
   const builds = useQuery(heroBuildsQuery(heroCode, region))
   const references = useQuery(wikiReferencesQuery(scope))
+  const enchantments = useQuery(warehouseCatalogQuery("enchantments", scope))
+  const arcana = useQuery(warehouseCatalogQuery("arcana", scope))
+  const branchTone = useBranchTone()
   const settings = references.data
   const entities = useMemo(
     () => new Map((settings?.entities ?? []).map((entity) => [`${entity.kind}:${entity.id}`, entity])),
@@ -266,6 +364,22 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
     () => createEntityIndex(settings?.entities ?? [], locale, settings?.fallbackLocale ?? "vi-VN"),
     [settings, locale],
   )
+  const tones = useMemo(
+    () =>
+      new Map(
+        (enchantments.data ?? []).flatMap((entry) => {
+          const tone = entry.kind === "enchantments" ? branchTone(entry.content.branchCode) : undefined
+          return tone ? [[entry.id, tone] as const] : []
+        }),
+      ),
+    [enchantments.data, branchTone],
+  )
+  const arcanaFacts = useMemo<ArcanaFacts>(() => {
+    const found = new Map(
+      (arcana.data ?? []).flatMap((entry) => (entry.kind === "arcana" ? [[entry.id, entry.content] as const] : [])),
+    )
+    return { stats: (id) => found.get(id)?.stats ?? undefined, tier: (id) => found.get(id)?.tier }
+  }, [arcana.data])
   const sources = (builds.data?.sources ?? []).filter((source) => source.builds.length > 0)
   if (!sources.length) return null
 
@@ -285,6 +399,8 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
           regionCode={builds.data!.regionCode}
           entities={entities}
           index={index}
+          tones={tones}
+          arcanaFacts={arcanaFacts}
         />
       ))}
     </section>

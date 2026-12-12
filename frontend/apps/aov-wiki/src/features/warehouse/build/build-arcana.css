@@ -60,8 +60,6 @@
  * a glow behind the name, and faint and tilted at the far end. The line the picker shows glows the most.
  */
 .wiki-arcana-board-backdrop {
-  --wiki-warehouse-art-radius: 50%;
-  --wiki-warehouse-art-ring: none;
   position: absolute;
   inset: 0;
   z-index: -1;

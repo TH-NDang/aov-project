@@ -11,6 +11,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { renderRobots } from "../src/lib/seo/head-tags.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
+import { imageResizeMode, type ImageResize } from "../src/lib/sized-image.ts"
 import {
   buildStaticPages,
   renderSitemap,
@@ -310,8 +311,8 @@ export interface PrerenderOptions {
   siteUrl: string
   apiBase: string
   retryDelayMs?: number
-  /** The build asks the image service for resized pictures, so the pages preload those copies. */
-  imageResize?: boolean
+  /** How the build asks for resized pictures, so the pages preload those copies. */
+  imageResize?: ImageResize
 }
 
 export async function prerender({ distDir, siteUrl, apiBase, retryDelayMs, imageResize }: PrerenderOptions) {
@@ -366,7 +367,7 @@ async function main() {
     distDir: path.join(appRoot, "dist"),
     siteUrl,
     apiBase,
-    imageResize: env.VITE_IMAGE_RESIZE === "cloudflare",
+    imageResize: imageResizeMode(env.VITE_IMAGE_RESIZE),
   })
 
   for (const repeated of repeatedMeta(pages)) console.warn(`Repeated ${repeated}`)

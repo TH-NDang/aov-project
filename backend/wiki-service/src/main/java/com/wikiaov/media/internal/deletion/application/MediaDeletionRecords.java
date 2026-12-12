@@ -8,6 +8,7 @@ import com.wikiaov.media.internal.application.MediaErrorCode;
 import com.wikiaov.media.internal.application.response.MediaDeletionView;
 import com.wikiaov.media.internal.asset.application.MediaAssetAccess;
 import com.wikiaov.media.internal.asset.persistence.MediaAssetVersionRepository;
+import com.wikiaov.media.internal.copies.application.SizedCopyFiles;
 import com.wikiaov.media.internal.deletion.domain.MediaDeletionState;
 import com.wikiaov.media.internal.deletion.persistence.MediaDeletionRepository;
 import com.wikiaov.media.internal.deletion.persistence.entity.MediaDeletion;
@@ -34,18 +35,20 @@ public class MediaDeletionRecords {
     private final MediaUploadSessionRepository uploads;
     private final FindMediaUsages usages;
     private final MediaUrls urls;
+    private final SizedCopyFiles copyFiles;
     private final AuditLog audit;
     private final Clock clock;
 
     MediaDeletionRecords(MediaDeletionRepository deletions, MediaAssetAccess assets,
             MediaAssetVersionRepository versions, MediaUploadSessionRepository uploads,
-            FindMediaUsages usages, MediaUrls urls, AuditLog audit, Clock clock) {
+            FindMediaUsages usages, MediaUrls urls, SizedCopyFiles copyFiles, AuditLog audit, Clock clock) {
         this.deletions = deletions;
         this.assets = assets;
         this.versions = versions;
         this.uploads = uploads;
         this.usages = usages;
         this.urls = urls;
+        this.copyFiles = copyFiles;
         this.audit = audit;
         this.clock = clock;
     }
@@ -106,10 +109,16 @@ public class MediaDeletionRecords {
 
             var storedVersions = versions.findByAssetIdOrderByVersionNoDesc(assetId);
             var keys = new ArrayList<String>();
-            storedVersions.forEach(version -> keys.add(version.getObjectKey()));
+            var publicUrls = new ArrayList<String>();
+            storedVersions.forEach(version -> {
+                keys.add(version.getObjectKey());
+                keys.addAll(copyFiles.keys(version));
+                publicUrls.add(urls.publicUrl(version));
+                publicUrls.addAll(copyFiles.publicUrls(version));
+            });
             sessions.forEach(session -> keys.add(session.getObjectKey()));
             deletion = MediaDeletion.create(assetId, expectedVersion, keys.stream().distinct().toList(),
-                    storedVersions.stream().map(urls::publicUrl).toList(), now);
+                    publicUrls, now);
             asset.blockForDeletion(now);
             assets.flush(asset);
             audit.record(new AuditEntry(actor, "MEDIA_DELETION_REQUESTED", MediaWritePolicy.AUDIT_AGGREGATE,

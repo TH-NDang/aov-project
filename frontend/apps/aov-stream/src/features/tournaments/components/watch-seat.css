@@ -1,6 +1,6 @@
 /*
  * One player beside the video, in the column of its side: the hero, the MVP's plate under its middle, beside it who
- * played it over the spell, the main emblem and the arcana wheel, and under them the items, with every other item
+ * played it over the spell, the main emblem and the arcana level ring, and under them the items, with every other item
  * recorded in a smaller, faded row below; a wide column has the items beside the name. The column on the right is
  * mirrored, its hero at the outer edge. The room says how large the parts are by the height of its video (--room-seat,
  * --room-seat-pad, --room-kit, --room-name); the items share the width of the column, within bounds. The whole row is
@@ -160,7 +160,6 @@
 .tn-seat-kit {
   --reference-size: var(--seat-kit);
   --reference-radius: 50%;
-  --wheel: calc(var(--seat-kit) + 4px);
   display: flex;
   align-self: start;
   align-items: center;
@@ -236,12 +235,10 @@
   width: var(--seat-kit);
   border-radius: 50%;
 }
-.tn-seat-kit > i[data-arcana] {
-  width: var(--wheel);
-}
+/* The shape of an item's socket, so an unread place lines up with the items beside it. */
 .tn-seat-held > i {
   width: var(--seat-item);
-  border-radius: 4px;
+  border-radius: 22%;
 }
 /* A wide column, as under the video of a tablet, has the items beside the name and the kit, as high as the hero. */
 @container tn-room-seat (min-width: 290px) {

@@ -12,7 +12,6 @@
 }
 .wiki-build-pick {
   --wiki-warehouse-art-size: 34px;
-  --wiki-warehouse-art-radius: 5px;
   display: grid;
   gap: 8px;
   width: 100%;
@@ -60,7 +59,6 @@
 }
 .wiki-build-pick-rest {
   --wiki-warehouse-art-size: 22px;
-  --wiki-warehouse-art-radius: 50%;
   display: flex;
   align-items: center;
   gap: 3px;
@@ -77,13 +75,6 @@
   font: var(--wiki-type-meta);
   color: var(--aov-text-soft);
   white-space: nowrap;
-}
-.wiki-build-pick-gap {
-  display: block;
-  width: var(--wiki-warehouse-art-size);
-  height: var(--wiki-warehouse-art-size);
-  border: 1px dashed var(--aov-line-strong);
-  border-radius: var(--wiki-warehouse-art-radius);
 }
 .wiki-build-pick-loading {
   height: 104px;

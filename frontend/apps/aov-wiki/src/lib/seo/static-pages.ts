@@ -38,7 +38,7 @@ import {
   type WikiLocale,
   type WikiSlugLookup,
 } from "@aov/ui/lib/wiki-routes"
-import { resizedImageUrl, sizedImageSources } from "../sized-image.ts"
+import { resizedImageUrl, sizedImageSources, type ImageResize } from "../sized-image.ts"
 import { HOME_BANNERS, HOME_BANNER_WIDTH } from "../home-banners.ts"
 
 /**
@@ -135,8 +135,8 @@ export interface StaticPage {
 
 /** What the static pages need to know about the build they are written into. */
 export interface StaticPageOptions {
-  /** The build asks the image service for resized pictures (`VITE_IMAGE_RESIZE=cloudflare`). */
-  imageResize?: boolean
+  /** How the build asks for resized pictures (`VITE_IMAGE_RESIZE`); without it, every picture at full size. */
+  imageResize?: ImageResize
   /** The public slug index, for the addresses of every page (ADR-039); without it, codes stand in for slugs. */
   lookup?: WikiSlugLookup
 }
@@ -198,7 +198,7 @@ const HERO_ARTWORK_WIDTH = 768
 function heroArtworkPreload(hero: PublishedHero, options: StaticPageOptions) {
   const url = hero.media?.SPLASH?.currentVersion?.url ?? hero.media?.PORTRAIT?.currentVersion?.url
   if (!url) return undefined
-  const sources = sizedImageSources(url, HERO_ARTWORK_WIDTH, options.imageResize ?? false)
+  const sources = sizedImageSources(url, HERO_ARTWORK_WIDTH, options.imageResize ?? "off")
   return preloadImage(sources.src, sources.srcSet)
 }
 
@@ -209,7 +209,7 @@ function heroArtworkPreload(hero: PublishedHero, options: StaticPageOptions) {
  */
 export function homeBannerPreload(options: StaticPageOptions) {
   const urls = HOME_BANNERS.map((banner) =>
-    resizedImageUrl(banner.image, HOME_BANNER_WIDTH, options.imageResize ?? false),
+    resizedImageUrl(banner.image, HOME_BANNER_WIDTH, options.imageResize ?? "off"),
   )
   return `<script src="/banner-preload.js" data-banners="${escapeHtml(JSON.stringify(urls))}" async></script>`
 }

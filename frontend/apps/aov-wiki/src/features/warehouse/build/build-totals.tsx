@@ -4,7 +4,8 @@ import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { BuildQuery } from "../../../lib/build-address"
 import { warehouseStatLabel, warehouseStatValue } from "../../../lib/warehouse-types"
-import { pageTotals, readArcanaPage } from "./arcana-page-model"
+import { arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
+import { readArcanaPage, statsOf } from "./arcana-page-model"
 import { buildGold, buildTotals } from "./build-model"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-totals.css"
@@ -29,7 +30,7 @@ export function BuildTotals({
     () =>
       buildTotals(
         items.map((code) => (code ? (catalog.item.get(code)?.content.stats ?? []) : [])),
-        pageTotals(readArcanaPage(query.slots, catalog.arcana.arcana), catalog.arcana.arcana),
+        arcanaPageTotals(readArcanaPage(query.slots, catalog.arcana.arcana), statsOf(catalog.arcana.arcana)),
       ),
     [items, query.slots, catalog],
   )

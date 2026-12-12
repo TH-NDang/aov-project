@@ -56,6 +56,11 @@
     0 0 0 1px var(--hub-border-strong),
     0 6px 16px rgb(0 0 0 / 22%);
 }
+/* An arcana, an enchantment or a spell is round in the game, and so is its picture here. */
+.tn-entry:is([data-kind="arcana"], [data-kind="enchantments"], [data-kind="spells"]) .tn-entry-art {
+  --stream-image-radius: 50%;
+  border-radius: 50%;
+}
 .tn-entry-words {
   display: grid;
   min-width: 0;

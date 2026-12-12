@@ -14,6 +14,28 @@ Nguyên tắc chung: **bộ chọn chỉ đưa ra thứ còn lắp được**. T
 
 Hàm chính: `arcanaChoices` (bộ chọn đưa ra gì), `arcanaPlaced`, `arcanaRoom`, `openArcanaColor` (màu tiếp theo còn chỗ).
 
+Tổng chỉ số của bảng (như bảng "Đặc tính cơ bản" của ngọc trong game) cộng ở một chỗ: `arcanaPageTotals` trong
+`@aov/ui/lib/arcana-totals`; cấp của bảng (số trong vòng trước bảng ngọc của game, mỗi viên tính bằng bậc của nó, 30
+viên bậc III là 90) là `arcanaPageLevel` ở cùng chỗ. Nơi nào hiện một bảng ngọc thì hiện tổng của nó. `ArcanaTotals`
+(`@aov/ui/components/arcana-totals`) vẽ tổng thành một cột, mỗi chỉ số một dòng: hình và tên bên trái, số căn
+thẳng bên phải. `ArcanaLevelRing` (`@aov/ui/components/arcana-level-ring`) vẽ lại vòng của game bằng nét (đo theo ảnh
+màn Chuẩn bị, không dùng ảnh cắt), số giữa là cấp tính ra.
+
+Một bảng ngọc hiện bằng **một thẻ chung**, `ArcanaPageCard` (`@aov/ui/components/arcana-page-card`), xếp như bảng Ngọc
+của game: vòng cấp bên trái, các viên ngọc bên phải (viên rộng khoảng 0,78 bề ngang vòng, số viên "×10" nhỏ dưới viên,
+chữ 12px vì giao diện không dùng chữ nhỏ hơn), tổng chỉ số ở dưới. Rê chuột, chạm hoặc bấm phím vào một viên thì mở
+thẻ nhanh mà app đó dùng cho mọi món của build, có lối tới trang của viên ngọc (prop `peek`): Stream dùng thẻ "Xem trên
+Wiki" như trang bị (chỉ số lấy từ danh mục giải đấu), Wiki và Admin dùng thẻ tham chiếu chung (`EntityReferencePopover`,
+nút "Mở trang"). App nào không đưa thẻ thì viên ngọc chỉ hiện tên và chỉ số. Chỗ hẹp (hàng tuyển thủ, đầu ô ghi trận) chỉ đặt vòng cấp (`ArcanaRingMark`); rê, chạm hoặc
+bấm phím vào vòng thì mở thẻ (`ArcanaPagePeek`). Bảng ngọc trong giải chỉ có hai trạng thái: **đã ghi hoặc chưa ghi**,
+không có bảng ghi nửa chừng; chưa ghi thì vòng hiện "?" mờ.
+
+Nơi dùng: Build đề cử trên Wiki và thẻ bộ của "Bộ đề cử" trong Admin đặt vòng trước các viên ngọc, rê vào vòng thì
+hiện thẻ; lúc sửa bảng, Admin hiện vòng cạnh dòng "Tổng" luôn mở; trang Build của Wiki đặt tổng ngọc trong bảng tổng
+của cả build. Phần ghi trận của Admin (ô tuyển thủ ở đội hình và đầu ô: vòng, rê vào hiện thẻ; ô sửa bảng ngọc có
+dòng tổng `ArcanaSum`) và Stream (đội hình của ván: vòng, `ArcanaPeek`; thẻ tuyển thủ của ván: thẻ đầy đủ) đọc `tier`
+và `stats` của mục ngọc trong danh mục giải đấu (`arcanaPageOf` ở Stream).
+
 ## Trang bị: `@aov/ui/lib/build-items`
 
 - Một tướng giữ **6 món**: `BUILD_ITEM_SLOTS`.

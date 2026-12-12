@@ -10,6 +10,7 @@ import com.wikiaov.media.internal.asset.persistence.MediaAssetVersionRepository;
 import com.wikiaov.media.internal.capacity.application.StorageCapacityViews.EstimateFile;
 import com.wikiaov.media.internal.capacity.application.StorageCapacityViews.Target;
 import com.wikiaov.media.internal.capacity.application.port.R2Analytics;
+import com.wikiaov.media.internal.copies.application.SizedCopyProgress;
 import com.wikiaov.media.internal.source.application.SourceOrphans;
 import com.wikiaov.media.internal.source.persistence.SourceObjectRepository;
 import com.wikiaov.media.internal.source.persistence.SourceUploadSessionRepository;
@@ -34,11 +35,12 @@ class StorageCapacityTest {
     private final SourceObjectRepository sourceObjects = mock(SourceObjectRepository.class);
     private final SourceUploadSessionRepository sourceUploads = mock(SourceUploadSessionRepository.class);
     private final SourceOrphans orphans = mock(SourceOrphans.class);
+    private final SizedCopyProgress sizedCopies = mock(SizedCopyProgress.class);
     private final StorageLayout layout = mock(StorageLayout.class);
     private final R2Analytics analytics = mock(R2Analytics.class);
     private final PlatformTransactionManager transactions = mock(PlatformTransactionManager.class);
     private final StorageCapacity capacity = new StorageCapacity(mediaVersions, mediaUploads, sourceObjects,
-            sourceUploads, orphans, layout, analytics,
+            sourceUploads, orphans, sizedCopies, layout, analytics,
             new CapacityProperties(10_000_000_000L, 1_000_000, 10_000_000, new BigDecimal("0.015"),
                     new BigDecimal("4.50"), new BigDecimal("0.36"), 0.8, 0.95),
             Clock.fixed(Instant.parse("2026-11-17T08:00:00Z"), ZoneOffset.UTC), transactions);
@@ -52,6 +54,7 @@ class StorageCapacityTest {
         when(sourceUploads.pending(any())).thenReturn(mock(SourceObjectRepository.Total.class));
         when(sourceObjects.total()).thenReturn(mock(SourceObjectRepository.Total.class));
         when(orphans.totals()).thenReturn(new SourceOrphans.Totals(0, 0));
+        when(sizedCopies.read()).thenReturn(new SizedCopyProgress.View(true, List.of(128), 0, 0, 0, 0, 0, 0));
         when(analytics.read(any())).thenReturn(R2Analytics.Usage.notConfigured());
         when(transactions.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
     }

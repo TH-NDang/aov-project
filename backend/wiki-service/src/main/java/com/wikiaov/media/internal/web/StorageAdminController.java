@@ -3,6 +3,7 @@ package com.wikiaov.media.internal.web;
 import com.wikiaov.media.internal.capacity.application.CapacityCommands;
 import com.wikiaov.media.internal.capacity.application.StorageCapacity;
 import com.wikiaov.media.internal.capacity.application.StorageCapacityViews;
+import com.wikiaov.media.internal.copies.application.SizedCopyProgress;
 import com.wikiaov.platform.ApiPaths;
 import com.wikiaov.platform.QueryParameters;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,9 +19,11 @@ import org.springframework.web.bind.annotation.RestController;
 class StorageAdminController implements StorageAdminApi {
 
     private final StorageCapacity capacity;
+    private final SizedCopyProgress sizedCopies;
 
-    StorageAdminController(StorageCapacity capacity) {
+    StorageAdminController(StorageCapacity capacity, SizedCopyProgress sizedCopies) {
         this.capacity = capacity;
+        this.sizedCopies = sizedCopies;
     }
 
     @Override
@@ -35,5 +38,12 @@ class StorageAdminController implements StorageAdminApi {
     public StorageCapacityViews.Estimate estimate(@RequestBody CapacityCommands.EstimateCommand body) {
         return capacity.estimate(body.target(),
                 body.files().stream().map(CapacityCommands.EstimateFileCommand::toFile).toList());
+    }
+
+    @Override
+    @GetMapping(path = "/sized-copies", version = "1")
+    public SizedCopyProgress.View sizedCopies(HttpServletRequest http) {
+        QueryParameters.requireOnly(http, Set.of());
+        return sizedCopies.read();
     }
 }

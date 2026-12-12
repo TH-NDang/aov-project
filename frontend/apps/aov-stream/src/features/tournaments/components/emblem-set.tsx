@@ -22,13 +22,7 @@ export function EmblemCluster({ catalog, set, peek = true }: { catalog: Catalog;
     <span className="tn-emblems" data-whole={set.whole || undefined}>
       <span className="tn-emblems-at" data-place="main">
         {main ? (
-          <ReferenceArt
-            className="tn-emblems-art"
-            catalog={catalog}
-            kind="enchantments"
-            selection={main.selection}
-            peek={peek}
-          />
+          <ReferenceArt catalog={catalog} kind="enchantments" selection={main.selection} peek={peek} />
         ) : (
           <span className="tn-emblems-none" />
         )}
@@ -39,13 +33,7 @@ export function EmblemCluster({ catalog, set, peek = true }: { catalog: Catalog;
           return (
             <span key={place} className="tn-emblems-at" data-place={place}>
               {entry ? (
-                <ReferenceArt
-                  className="tn-emblems-art"
-                  catalog={catalog}
-                  kind="enchantments"
-                  selection={entry.selection}
-                  peek={peek}
-                />
+                <ReferenceArt catalog={catalog} kind="enchantments" selection={entry.selection} peek={peek} />
               ) : (
                 <span className="tn-emblems-none" />
               )}

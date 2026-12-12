@@ -142,9 +142,10 @@ test("a lane seats blue before red, with what each took into the game", async ()
   const row = seat("BLUE:MID")
   assert.match(row.textContent ?? "", /AZU MID/)
   assert.doesNotMatch(row.textContent ?? "", /Tulen/, "the hero is the face, not a second line of text")
-  for (const label of ["Phụ trợ: Tốc biến", "Phù hiệu: 1 trên 5 ô", "Bảng ngọc: 10 trên 30 viên"])
+  for (const label of ["Phụ trợ: Tốc biến", "Phù hiệu: 1 trên 5 ô", "Bảng ngọc: đã ghi"])
     assert.ok(row.querySelector(`[aria-label="${label}"]`), label)
   assert.ok(seat("RED:MID").querySelector('[aria-label="Phù hiệu: 0 trên 5 ô"]'))
+  assert.ok(seat("RED:MID").querySelector('[aria-label="Bảng ngọc: chưa ghi"]'))
 })
 
 test("taking a teammate's hero swaps the two, and the undo swaps them back", async () => {

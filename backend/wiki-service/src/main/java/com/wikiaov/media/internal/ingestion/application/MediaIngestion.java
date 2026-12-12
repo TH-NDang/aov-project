@@ -9,6 +9,7 @@ import com.wikiaov.media.internal.asset.application.MediaAssetAccess;
 import com.wikiaov.media.internal.asset.persistence.MediaAssetVersionRepository;
 import com.wikiaov.media.internal.asset.persistence.entity.MediaAsset;
 import com.wikiaov.media.internal.asset.persistence.entity.MediaAssetVersion;
+import com.wikiaov.media.internal.copies.application.port.SizedCopyRequests;
 import com.wikiaov.media.internal.domain.model.MediaObjectKeys;
 import com.wikiaov.media.internal.ingestion.domain.image.ImageInspection;
 import com.wikiaov.media.internal.ingestion.domain.image.ImageInspector;
@@ -42,8 +43,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Component
 public class MediaIngestion {
 
-    /** Version keys never change content, so browsers and CDNs may cache them for a year. */
-    static final String IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable";
     private static final int MAX_ATTEMPTS = 3;
     private static final Logger log = LoggerFactory.getLogger(MediaIngestion.class);
 
@@ -54,9 +53,11 @@ public class MediaIngestion {
     private final TransactionTemplate transaction;
     private final ImageLimits limits;
     private final Clock clock;
+    private final SizedCopyRequests copies;
 
     MediaIngestion(ObjectStorage storage, MediaAssetVersionRepository versions, MediaAssetAccess assetAccess,
-            AuditLog auditLog, TransactionTemplate transaction, MediaProperties properties, Clock clock) {
+            AuditLog auditLog, TransactionTemplate transaction, MediaProperties properties, Clock clock,
+            SizedCopyRequests copies) {
         this.storage = storage;
         this.versions = versions;
         this.assetAccess = assetAccess;
@@ -64,6 +65,7 @@ public class MediaIngestion {
         this.transaction = transaction;
         this.limits = properties.imageLimits();
         this.clock = clock;
+        this.copies = copies;
     }
 
     /** Work that must commit together with the version, e.g. closing the upload session. */
@@ -104,9 +106,11 @@ public class MediaIngestion {
 
         UUID versionId = UUID.randomUUID();
         String targetKey = MediaObjectKeys.asset(assetId, versionId, image.format());
-        storage.copy(sourceKey, targetKey, image.format().mimeType(), IMMUTABLE_CACHE_CONTROL);
+        storage.copy(sourceKey, targetKey, image.format().mimeType(), MediaObjectKeys.IMMUTABLE_CACHE_CONTROL);
         try {
-            return store(assetId, versionId, targetKey, image, actor, origin, inSameTransaction);
+            Outcome stored = store(assetId, versionId, targetKey, image, actor, origin, inSameTransaction);
+            copies.requestSoon();
+            return stored;
         } catch (DataIntegrityViolationException ex) {
             // A concurrent request stored the same bytes first: return its version.
             deleteQuietly(targetKey);

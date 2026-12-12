@@ -99,10 +99,9 @@
   background: none;
   cursor: pointer;
 }
-/* A set of items that opens its details: a light ring and a lighter ground under the pointer. */
-.wiki-build-trigger:hover {
-  background: var(--aov-raised);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--aov-text) 28%, transparent);
+/* A stone of an arcana page is round, and so is the ring that marks it. */
+.wiki-build-trigger[data-round] {
+  border-radius: 50%;
 }
 .wiki-build-trigger:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
@@ -114,19 +113,14 @@
   align-items: center;
   gap: 4px;
 }
+/* The size of a piece's socket (GearFrame), which draws its rim and shape; its rim lights up under the pointer. */
 .wiki-build-icon {
   width: 44px;
   height: 44px;
-  border-radius: var(--aov-radius-control);
 }
 .wiki-build-piece[data-round] .wiki-build-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--aov-radius-pill);
-}
-.wiki-build-unknown {
-  display: inline-block;
-  background: var(--aov-surface);
+  width: 38px;
+  height: 38px;
 }
 /* The place of an item in the buying order, cut into the corner of its icon. */
 .wiki-build-order {
@@ -143,9 +137,18 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
+/* The ring and the pieces line up on their middles; the counts hang below. */
+.wiki-build [data-part="arcana"] > dd {
+  align-items: flex-start;
+}
+/* An arcana's count sits small under its icon, so a page reads as a row of pieces. */
+.wiki-build-piece[data-counted] {
+  flex-direction: column;
+  gap: 1px;
+}
 .wiki-build-count {
-  font: var(--wiki-type-meta);
-  color: var(--aov-text-soft);
+  font: 500 0.75rem/0.875rem var(--wiki-font-reading);
+  color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
 }
 /* Parts the main branch of the enchantments from the two side slots. */
@@ -158,6 +161,11 @@
 .wiki-build-missing {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
+}
+/* The page's level ring leads its arcana, a touch larger than their sockets as in the game. */
+.wiki-build-ring {
+  --aov-arcana-ring-size: 42px;
+  margin-right: 4px;
 }
 
 /* With room, the builds line up as rows under one line of column names, so two builds compare at a glance. */

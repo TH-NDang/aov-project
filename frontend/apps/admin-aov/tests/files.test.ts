@@ -21,6 +21,7 @@ test("storage figures use the decimal gigabyte R2 bills in, written in the reade
 
 test("groups read as kinds of pictures for media and as functions for source files", () => {
   assert.equal(groupLabel("MEDIA_ASSETS", "HERO_SKIN_ART"), "Ảnh trang phục")
+  assert.equal(groupLabel("MEDIA_ASSETS", "SIZED_COPIES"), "Bản thu nhỏ cho Wiki")
   assert.equal(groupLabel("SOURCES", "SHOP_CAPTURE"), "Ảnh cửa hàng")
   assert.equal(groupLabel("MEDIA_ASSETS", "SOMETHING_NEW"), "SOMETHING_NEW")
   assert.equal(fileKind("image/png"), "Ảnh PNG")

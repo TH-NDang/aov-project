@@ -256,8 +256,7 @@
 .wiki-warehouse-clear:focus-visible {
   outline-offset: -2px;
 }
-.wiki-warehouse-chip-art,
-.wiki-warehouse-art.wiki-warehouse-chip-art {
+.wiki-warehouse-chip-art {
   width: var(--wiki-warehouse-art-size, 20px);
   height: var(--wiki-warehouse-art-size, 20px);
   flex: none;
@@ -455,22 +454,14 @@
 }
 
 /* ---------- Artwork ---------- */
-/* A catalog's rows, nodes and cards size the picture with --wiki-warehouse-art-size and round it with --wiki-warehouse-art-radius. */
+/*
+ * An entry's picture sits in the socket of its kind (GearFrame), which draws its shape and rim. A catalog's rows, nodes
+ * and cards size it with --wiki-warehouse-art-size.
+ */
 .wiki-warehouse-art {
-  display: block;
   width: var(--wiki-warehouse-art-size, 44px);
   height: var(--wiki-warehouse-art-size, 44px);
   flex-shrink: 0;
-  border-radius: var(--wiki-warehouse-art-radius, var(--aov-radius-control));
-  /* A fine ring sets the picture off the card, the way the game frames its icons; a catalog may light it. */
-  box-shadow: var(--wiki-warehouse-art-ring, 0 0 0 1px color-mix(in srgb, var(--aov-text) 12%, transparent));
-  object-fit: contain;
-}
-.wiki-warehouse-art-fallback {
-  display: grid;
-  place-items: center;
-  background: var(--aov-raised);
-  color: var(--aov-muted);
 }
 
 /* ---------- Loading ---------- */
@@ -656,10 +647,9 @@
 .wiki-warehouse-detail-identity > .wiki-warehouse-art {
   width: 56px;
   height: 56px;
-  border-radius: var(--aov-radius-card);
 }
-/* An enchantment reads in its branch's colour: a lit band behind its picture, which sits in a round grey rim like the
-   branch emblem, and the branch name above in that colour. */
+/* An enchantment reads in its branch's colour: a lit band behind its picture, and the branch name above in that
+   colour. */
 .wiki-warehouse-detail-identity[data-branch] {
   border: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, var(--aov-line));
   border-radius: var(--aov-radius-card);
@@ -673,10 +663,6 @@
 .wiki-warehouse-detail-identity[data-branch] > .wiki-warehouse-art {
   width: 64px;
   height: 64px;
-  border: 2px solid var(--wiki-edge);
-  border-radius: 50%;
-  padding: 5px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--branch-color) 28%, transparent), transparent 72%);
 }
 .wiki-warehouse-detail-bar[data-branch] > span:first-child {
   color: color-mix(in srgb, var(--branch-color) 75%, var(--aov-text));
@@ -844,7 +830,6 @@
 .wiki-warehouse-state-switch .wiki-warehouse-art {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
 }
 .wiki-warehouse-siblings {
   display: grid;
@@ -872,7 +857,6 @@
 .wiki-warehouse-siblings .wiki-warehouse-art {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
 }
 .wiki-warehouse-update {
   display: grid;

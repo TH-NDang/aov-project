@@ -1,0 +1,29 @@
+/*
+ * An arcana page at a glance (arcana-peek.tsx): the level ring, as wide as the spell beside it unless the host says
+ * otherwise (--arcana-ring).
+ */
+.tn-arcana-peek {
+  --aov-arcana-ring-size: var(--arcana-ring, var(--seat-kit, 30px));
+  display: flex;
+  flex: none;
+  border-radius: 50%;
+  cursor: help;
+  transition: filter 150ms ease;
+}
+/* The ring the card tells of glows while the card stands over it. */
+.tn-arcana-peek:hover,
+.tn-arcana-peek[data-state="open"] {
+  filter: brightness(1.18) drop-shadow(0 0 4px color-mix(in srgb, var(--hub-accent) 55%, transparent));
+}
+@media (prefers-reduced-motion: reduce) {
+  .tn-arcana-peek {
+    transition: none;
+  }
+}
+/* Pointed at, the page's card. */
+.tn-arcana-popup {
+  --card-arrow-fill: var(--aov-popover);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 12px 14px;
+}

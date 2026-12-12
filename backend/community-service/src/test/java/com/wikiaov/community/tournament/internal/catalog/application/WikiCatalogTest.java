@@ -9,6 +9,7 @@ import com.wikiaov.community.tournament.internal.application.TournamentErrorCode
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource;
 import com.wikiaov.community.tournament.internal.catalog.infrastructure.WikiCatalogClient;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ItemCategory;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.ReferenceStat;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ShopPlace;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -260,6 +261,16 @@ class WikiCatalogTest {
         assertThat(result.items().getFirst().statKeys()).isEmpty();
     }
 
+    @Test
+    void anArcanaSaysHowMuchOfEachStatItGivesSoAPageCanBeAddedUp() {
+        var result = catalog.read("VN", "vi-VN", null, null, false);
+
+        assertThat(result.arcana()).singleElement().satisfies(arcana -> assertThat(arcana.stats())
+                .containsExactly(new ReferenceStat("physical-lifesteal", 1.6, "PERCENT"),
+                        new ReferenceStat("max-health", 30, null)));
+        assertThat(result.items().getFirst().stats()).isEmpty();
+    }
+
     /** A request for a reference list, which names the patch the game was played in. */
     private static boolean isList(String value) {
         return !value.contains("catalog-context") && !value.endsWith("/regions") && !value.contains("item-categories");
@@ -353,7 +364,7 @@ class WikiCatalogTest {
 
     private static String arcana() {
         return "{\"items\":[{\"id\":\"" + ARCANA + "\",\"code\":\"tim-3-hut-mau-mau\",\"content\":{\"tier\":3,"
-                + "\"color\":\"PURPLE\",\"stats\":[{\"key\":\"physical-lifesteal\",\"value\":1.6},"
+                + "\"color\":\"PURPLE\",\"stats\":[{\"key\":\"physical-lifesteal\",\"value\":1.6,\"unit\":\"PERCENT\"},"
                 + "{\"key\":\"max-health\",\"value\":30}]}}],\"totalElements\":1}";
     }
 

@@ -35,7 +35,7 @@ export function BuildSpell({
               aria-pressed={entry.code === value}
               onClick={() => onChange(entry.code)}
             >
-              <WarehouseArtwork entry={entry} kind="spells" />
+              <WarehouseArtwork entry={entry} kind="spells" lit={entry.code === value} />
               <span>{warehouseName(entry, locale)}</span>
             </button>
           </li>

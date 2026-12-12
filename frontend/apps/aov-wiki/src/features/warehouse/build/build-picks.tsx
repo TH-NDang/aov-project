@@ -5,17 +5,13 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroBuildsQuery, type PublicBuild } from "../../../lib/hero-api"
 import { buildQueryOf, type BuildQuery } from "../../../lib/build-address"
 import { warehouseName, type WarehouseEntry, type WarehouseKind } from "../../../lib/warehouse-types"
-import { WarehouseArtwork } from "../warehouse-artwork"
+import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
 import { sameBuild } from "./build-model"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-picks.css"
 
 function Art({ entry, kind }: { entry: WarehouseEntry | undefined; kind: WarehouseKind }) {
-  return entry ? (
-    <WarehouseArtwork entry={entry} kind={kind} />
-  ) : (
-    <span className="wiki-build-pick-gap" aria-hidden="true" />
-  )
+  return entry ? <WarehouseArtwork entry={entry} kind={kind} /> : <EmptyArtwork kind={kind} />
 }
 
 /** One recommended build as a card that puts it on the board: its six items, then its enchantments and talent. */

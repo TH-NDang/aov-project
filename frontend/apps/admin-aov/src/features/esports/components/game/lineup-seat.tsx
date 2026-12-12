@@ -9,15 +9,14 @@ import { LANE_LABELS } from "@/lib/lanes"
 import { initials, type GameSeat, type IconRef } from "../../model/game-view"
 import type { ItemLookups } from "../../model/item-lookups"
 import { rosterOptionLabel, type RosterOption } from "../../model/line-up"
-import { ARCANA_COLORS, type LoadoutPart } from "../../model/loadout"
+import type { LoadoutPart } from "../../model/loadout"
 import { heroKeys } from "../../model/series-rules"
 import type { SeatStats, SlotState } from "../../model/timeline"
 import { HeroIcon } from "../primitives"
 import { useMouseList } from "../series/mouse-list"
 import { EntityRef, type RefKind } from "./entity-ref"
 import type { DropZone } from "./picture-drop"
-import { ArcanaCard, ArcanaRing, EnchantmentCard, stoneCounts } from "./loadout-summary"
-import { ARCANA_PAGE_SLOTS } from "@aov/ui/lib/arcana-page"
+import { ArcanaPageRing, ArcanaSeatCard, EnchantmentCard } from "./loadout-summary"
 
 /**
  * Makes every press on a picture its own, before the Wiki card around it can take it. The card itself is drawn elsewhere
@@ -105,7 +104,7 @@ function Peek({
           </span>
         )}
       </HoverCardTrigger>
-      <HoverCardContent align="start" className="w-auto max-w-72 min-w-36 p-3 text-xs">
+      <HoverCardContent align="start" className="w-auto max-w-90 min-w-36 p-3 text-xs">
         {card}
       </HoverCardContent>
     </HoverCard>
@@ -236,7 +235,7 @@ function SeatPlayer({
 /** Spell, main emblem and arcana page. */
 function SeatLoadout({ seat, onPart }: { seat: GameSeat; onPart?: (part: LoadoutPart) => void }) {
   const emblem = seat.enchantments.entries.filter((entry) => entry.primary).at(-1) ?? seat.enchantments.entries[0]
-  const total = seat.arcana.entries.reduce((sum, entry) => sum + entry.count, 0)
+  const recorded = seat.arcana.entries.some((entry) => entry.id && entry.count > 0)
   const open = (part: LoadoutPart) => onPart && (() => onPart(part))
   return (
     <>
@@ -270,12 +269,18 @@ function SeatLoadout({ seat, onPart }: { seat: GameSeat; onPart?: (part: Loadout
         label={
           seat.arcana.status === "NOT_SHOWN"
             ? "Bảng ngọc: video không hiện"
-            : `Bảng ngọc: ${total} trên ${ARCANA_PAGE_SLOTS * ARCANA_COLORS.length} viên`
+            : recorded
+              ? "Bảng ngọc: đã ghi"
+              : "Bảng ngọc: chưa ghi"
         }
-        card={<ArcanaCard loadout={seat.arcana} />}
+        card={<ArcanaSeatCard loadout={seat.arcana} />}
         onOpen={open("arcana")}
       >
-        <ArcanaRing counts={stoneCounts(seat.arcana)} size={22} />
+        <ArcanaPageRing
+          stones={seat.arcana.entries}
+          tierOf={(id) => seat.arcana.entries.find((stone) => stone.id === id)?.tier}
+          size={22}
+        />
       </Peek>
     </>
   )
