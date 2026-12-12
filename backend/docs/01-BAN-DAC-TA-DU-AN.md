@@ -2341,7 +2341,8 @@ Tạo mới cho phép lưu nháp thiếu dữ liệu và trả `missingFields`. 
 trường bắt buộc và patch quan sát cùng ruleset đã xuất bản nếu đã biết mốc. Riêng Trang bị và
 Phụ trợ đang có, dữ liệu nền DATA_BASELINE đủ nội dung được xuất bản với patch chưa xác định;
 không buộc gán vào một mùa hoặc ngày giả định. Bảng ngọc/Phù hiệu vẫn cần mốc quan sát trước
-khi xuất bản. Bản đã xuất bản bất biến; sửa tiếp
+khi xuất bản. Ngoại lệ do người dùng quyết định ngày 12/12/2026: bản ghi ở mốc `s3-2026-observed` được chuyển về patch
+ra mắt của từng mục, hoặc patch đầu tiên Wiki có, rồi mốc này bị xóa (xem `04-QUAN-LY-THI-DAU-VA-PAGE.md`). Bản đã xuất bản bất biến; sửa tiếp
 phải fork bản nháp với nguyên nhân rõ ràng. Dữ liệu nền không tự tạo thay đổi gameplay quá khứ.
 
 Correction/bản dịch kế thừa mốc chưa rõ từ baseline đã xuất bản. GAME_PATCH luôn cần patch cụ

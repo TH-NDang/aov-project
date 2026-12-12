@@ -222,6 +222,31 @@ phù hiệu và ngọc của S1, S2 2026 trống, nên 848 ván bị từ chối
 - **Admin:** dòng ghi chú bỏ chữ "cùng mùa": "Danh sách theo mốc X (patch Y chưa có … trên Wiki)", và "Wiki chưa có …
   cho patch Y hay mốc nào sau nó".
 
+### Mỗi mục áp dụng từ patch nó ra, bỏ mốc `s3-2026-observed` (12/12/2026)
+
+Người dùng yêu cầu ngày 12/12/2026: xem các patch chưa có trang bị, phù hiệu, ngọc, phụ trợ, mỗi mục áp dụng từ patch
+nào, và bỏ `s3-2026-observed` vì nó chỉ là mốc ghi. Mốc này không có ngày ra, không có ghi chú cập nhật, xếp ngay sau
+2026-08-26, nhưng giữ bản ghi đầu tiên của gần hết trang bị, phù hiệu, ngọc, phụ trợ và bộ chiêu của 26 tướng trước
+2026-09-29. Vì vậy mọi patch trước đó không có phù hiệu và ngọc nào, trang bị chỉ có bản nền chưa rõ patch.
+
+- **Wiki (V113):** mỗi trang bị, phù hiệu, ngọc, phụ trợ đã ghi ở mốc này áp dụng từ patch nó ra mắt theo ghi chú cập
+  nhật; mục ghi chú không nói ngày ra thì áp dụng từ patch đầu tiên Wiki có (2021-01-19), vì đã có từ trước đó. Mục có
+  ngày ra: Cầu chiêm tinh 2022-12-02; Xạ Nhật cung, Thương khung kiếm 2023-07-19; sáu trang bị Trợ thủ Thần tốc, Hồi
+  huyết, Ma nhãn của hai dòng Đại địa và Liệt hỏa 2024-04-24; Ma pháp trường bào, Thệ ước Carano, Huyết ảnh đao, Chùy
+  băng sương 2025-06-19; phù hiệu Luyện kim 2021-07-06; phụ trợ Suy nhược 2022-01-24. Bản nền chưa rõ patch của các
+  trang bị, phụ trợ có ngày ra cũng chuyển về patch đó, để patch trước không còn mục này. Nội dung (chỉ số, nội tại)
+  vẫn là bản ghi năm 2026 cho đến bản sửa sau; ghi chú cập nhật chưa đủ để dựng lại chỉ số từng patch.
+- **Tướng:** bản ghi của tướng ở mốc này chuyển về 2026-08-26, patch đang áp dụng khi ghi. Đọc ngược kỹ năng không đổi,
+  vì change set của 2026-08-26 vẫn tính là trước bản ghi.
+- **Bỏ mốc:** sau khi chuyển, biến thể và patch `s3-2026-observed` bị xóa. Ván đã công bố còn tên mốc trong
+  `resolvedContext.borrowed` của bản công bố; Stream không đọc trường này nên để nguyên.
+- **Giải đấu:** thay cho quy tắc "Bản cũ lấy thêm mục của các bản sau" ở trên: danh sách trang bị, ngọc, phù hiệu và
+  phụ trợ của ván là danh sách của patch của ván. Chỉ khi patch đó không có mục nào của một loại thì mượn nguyên danh
+  sách của patch sau gần nhất cùng bộ luật có loại đó, ở mùa nào cũng được, và nêu trong `resolvedContext.borrowed`.
+  Tướng giữ quy tắc cũ (cùng mùa).
+- **Kiểm tra lại:** với dữ liệu ngày 12/12/2026, 132.518 mục đã ghi trong các ván chỉ có phụ trợ Dịch chuyển ở 33 ván
+  (tháng 2–7/2026) đứng trước patch nó ra (2026-09-29); có lẽ là đọc nhầm từ video, cần xem lại các ván đó.
+
 ### Phù hiệu lộ qua biểu tượng (29/11/2026)
 
 Người dùng yêu cầu ngày 29/11/2026: nhiều ván chỉ thấy phù hiệu chính, nhưng vài phù hiệu tự lộ trên màn hình. Ví
