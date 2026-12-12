@@ -23,8 +23,10 @@ màn Chuẩn bị, không dùng ảnh cắt), số giữa là cấp tính ra.
 
 Một bảng ngọc hiện bằng **một thẻ chung**, `ArcanaPageCard` (`@aov/ui/components/arcana-page-card`), xếp như bảng Ngọc
 của game: vòng cấp bên trái, các viên ngọc bên phải (viên rộng khoảng 0,78 bề ngang vòng, số viên "×10" nhỏ dưới viên,
-chữ 12px vì giao diện không dùng chữ nhỏ hơn), tổng chỉ số ở dưới. Rê chuột, chạm hoặc bấm phím vào một viên thì hiện
-tên và chỉ số của viên đó. Chỗ hẹp (hàng tuyển thủ, đầu ô ghi trận) chỉ đặt vòng cấp (`ArcanaRingMark`); rê, chạm hoặc
+chữ 12px vì giao diện không dùng chữ nhỏ hơn), tổng chỉ số ở dưới. Rê chuột, chạm hoặc bấm phím vào một viên thì mở
+thẻ nhanh mà app đó dùng cho mọi món của build, có lối tới trang của viên ngọc (prop `peek`): Stream dùng thẻ "Xem trên
+Wiki" như trang bị (chỉ số lấy từ danh mục giải đấu), Wiki và Admin dùng thẻ tham chiếu chung (`EntityReferencePopover`,
+nút "Mở trang"). App nào không đưa thẻ thì viên ngọc chỉ hiện tên và chỉ số. Chỗ hẹp (hàng tuyển thủ, đầu ô ghi trận) chỉ đặt vòng cấp (`ArcanaRingMark`); rê, chạm hoặc
 bấm phím vào vòng thì mở thẻ (`ArcanaPagePeek`). Bảng ngọc trong giải chỉ có hai trạng thái: **đã ghi hoặc chưa ghi**,
 không có bảng ghi nửa chừng; chưa ghi thì vòng hiện "?" mờ.
 
