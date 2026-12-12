@@ -113,7 +113,8 @@ image_reader=false
 changed '^(everything/|infra/compose\.yaml|infra/postgres/)' && stack=true
 changed '^(everything/|backend/wiki-service/(src/|pom\.xml|Dockerfile|\.mvn/|mvnw$))' && wiki=true
 changed '^(everything/|backend/community-service/)' && community=true
-changed '^(everything/|frontend/|infra/web/)' && web=true
+# The web image also follows the build arguments CI gives it in images.yml (VITE_IMAGE_RESIZE and the addresses).
+changed '^(everything/|frontend/|infra/web/|\.github/workflows/images\.yml$)' && web=true
 changed '^(everything/|infra/keycloak/|backend/wiki-service/infra/local/keycloak-themes/)' && keycloak=true
 changed '^(everything/|infra/proxy/Dockerfile$)' && proxy_image=true
 changed '^(everything/|infra/proxy/Caddyfile$)' && caddyfile=true
