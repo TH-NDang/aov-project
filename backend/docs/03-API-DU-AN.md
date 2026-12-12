@@ -1552,12 +1552,13 @@ Backend:
 5. cùng SHA-256 đã có trên asset → trả version cũ (`duplicate = true`);
 6. copy sang `assets/{assetId}/{versionId}.{ext}`, tạo `MediaAssetVersion` READY; version đầu tiên được activate tự động;
 7. ghi provenance/audit;
-8. khi `wiki.media.warm.widths` (`MEDIA_WARM_WIDTHS`) có giá trị và URL công khai là `http(s)://…/assets/…`: sau khi trả
-   lời, gọi nền `/cdn-cgi/image/width={w},fit=scale-down,format=auto,quality=82,onerror=redirect/assets/…` cho từng
-   chiều rộng, một lần với `Accept` AVIF và một lần WebP, để Cloudflare có sẵn bản đổi cỡ trước người đọc đầu tiên.
-   Tham số phải giống `resizedImageUrl` của Wiki. Lỗi chỉ ghi log, không ảnh hưởng upload; bản trùng (`duplicate`) không
-   gọi. `onerror=redirect`: khi Cloudflare không làm được bản đổi cỡ (gói miễn phí hết 5.000 lượt đổi cỡ mới của tháng,
-   lỗi 9422) thì người đọc được chuyển tới ảnh gốc thay vì ảnh vỡ; bản đã làm trong tháng vẫn được phát đúng cỡ.
+8. sau khi lưu version mới (không phải bản trùng), báo worker bản thu nhỏ làm bản của nó ngay ở nền (ADR-055): mỗi bề
+   rộng trong `wiki.media.copies.widths` (128, 256, 384, 768, 1536) một tệp WebP
+   `assets/{assetId}/{versionId}/w{width}.webp`, `Cache-Control` như ảnh gốc, công khai ở
+   `/media/{assetId}/{versionId}/w{width}.webp`. Bản không bao giờ rộng hơn ảnh gốc: bề rộng từ cỡ ảnh trở lên là ảnh ở cỡ
+   gốc (WebP gốc giữ nguyên bytes; PNG/JPEG chuyển WebP nếu nhẹ hơn, không thì giữ bytes gốc). Ảnh không giải mã được ở
+   máy chủ (JPEG CMYK, WebP động) thì mọi bề rộng là bytes gốc. Lỗi chỉ ghi log và ghi lên version, không ảnh hưởng
+   upload; worker thử lại sau. Wiki lấy ảnh đúng cỡ từ các bản này, không dùng Cloudflare Image Transformations.
 
 `200 OK`:
 
@@ -1808,7 +1809,8 @@ phần chứa ảnh này cho đến khi gỡ hoặc thay ảnh. Audit `MEDIA_DEL
 xóa ảnh khi ảnh chỉ còn ở bản cũ, với ô "Xóa cả khỏi các bản cũ." phải tích riêng; mặc định không gửi trường này. Upload chưa hết hạn hoặc đang xác minh trả
 `409 MEDIA_UPLOAD_IN_PROGRESS`; phiên bản cũ trả `409 MEDIA_ASSET_VERSION_CONFLICT`.
 
-Backend chốt các key/URL, chuyển asset BLOCKED, xóa mọi phiên bản và file upload tạm, rồi purge đúng URL CDN.
+Backend chốt các key/URL, chuyển asset BLOCKED, xóa mọi phiên bản, bản thu nhỏ của chúng (ADR-055) và file upload tạm,
+rồi purge đúng URL CDN của cả ảnh gốc lẫn bản thu nhỏ.
 Không nhận object key/URL hoặc credential từ client. Metadata/source/audit được giữ; asset hoàn tất được ẩn
 khỏi danh sách ảnh. Response `200` gồm `{assetId,state,expectedVersion,objects,publicUrls,lastError,requestedAt,completedAt}`;
 `expectedVersion` giữ phiên bản của yêu cầu ban đầu để giao diện tiếp tục đúng yêu cầu sau khi tải lại trang.
@@ -1850,7 +1852,7 @@ Community như mục 36.1). Response `200` là ảnh với mọi phiên bản (g
 Backend chuyển phiên bản sang `BLOCKED` (không bao giờ kích hoạt lại được; như khi đổi điểm lấy nét của một phiên
 bản, `version` của ảnh không đổi), ghi audit
 `MEDIA_VERSION_DELETION_REQUESTED` (metadata `versionId`, `versionNo`), rồi ngoài transaction xóa object của phiên
-bản (và file upload tạm của nó nếu còn), purge đúng URL CDN của phiên bản, ghi `MEDIA_VERSION_DELETION_COMPLETED`.
+bản, các bản thu nhỏ của nó (ADR-055) và file upload tạm của nó nếu còn, purge đúng URL CDN của chúng, ghi `MEDIA_VERSION_DELETION_COMPLETED`.
 Metadata, nguồn ảnh và audit được giữ. Lỗi kho ảnh hoặc CDN (`STORAGE_UNAVAILABLE`, `502 MEDIA_CACHE_PURGE_FAILED`):
 gọi lại cùng yêu cầu; phiên bản đã `BLOCKED` thì lượt gọi lại bỏ qua kiểm tra `expectedVersion` và làm lại việc
 xóa và purge. Thống kê dung lượng không tính phiên bản `BLOCKED`. Tải lên lại đúng bytes của phiên bản đã xóa vào
@@ -4221,7 +4223,8 @@ URL sống `wiki.sources.link-validity` (mặc định 10 phút) và chỉ dùng
 ```
 
 - `role`: `MEDIA_ASSETS` (Media công khai), `SOURCES` (tệp nguồn), `STAGING` (upload đang chờ trong bucket riêng tư).
-- `groups`: theo `semantic_type` với Media, theo loại chức năng với tệp nguồn. Bytes nằm trong bộ của hai loại được
+- `groups`: theo `semantic_type` với Media, cộng nhóm `SIZED_COPIES` (bản thu nhỏ, ADR-055) khi đã có; theo loại chức
+  năng với tệp nguồn. Bytes nằm trong bộ của hai loại được
   đếm ở cả hai nhóm, nhưng chỉ một lần trong tổng bucket.
 - `level`: `OK`, `WARNING` (từ ngưỡng `warning`), `CRITICAL` (từ ngưỡng `critical`), `OVER` (quá 100% mức miễn phí).
 - `months`: 12 tháng gần nhất theo lịch UTC, cộng Media và tệp nguồn tải lên trong tháng; thao tác là ước lượng.
@@ -4230,6 +4233,20 @@ URL sống `wiki.sources.link-validity` (mặc định 10 phút) và chỉ dùng
   lấy số của Cloudflare với `source: "CLOUDFLARE"`. `storage` lấy số lớn hơn giữa database và tổng Cloudflare, ghi
   `source` theo số được chọn: Cloudflare có cả bytes ngoài danh mục nhưng chỉ cập nhật dung lượng theo chu kỳ, nên lượt
   vừa tải vẫn được tính ngay. Số Cloudflare được cache 15 phút.
+
+`GET /admin/storage/sized-copies` — không có query parameter. Tiến độ bản thu nhỏ của các version còn bytes (ADR-055):
+
+```json
+{
+  "enabled": true, "widths": [128, 256, 384, 768, 1536],
+  "versions": 6886, "done": 4210, "waiting": 2673, "failed": 3,
+  "files": 21050, "bytes": 512300000
+}
+```
+
+- `done`: version đã có bản ở đúng các bề rộng này; `waiting`: worker còn phải làm hoặc thử lại; `failed`: worker đã thôi
+  thử sau `max-failures` lần hỏng (xem log `Could not make the sized copies of media version …`).
+- `files`: số bản đang lưu, tính theo các bề rộng hiện tại; `bytes`: tổng bytes của chúng.
 
 `POST /admin/storage/estimates` — body `{target: "MEDIA" | "SOURCES", files: [{sha256?, sizeBytes}]}`, 1–20.000 tệp.
 

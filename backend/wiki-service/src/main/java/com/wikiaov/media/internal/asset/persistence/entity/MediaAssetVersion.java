@@ -94,6 +94,23 @@ public class MediaAssetVersion extends AssignedIdEntity {
     @Column(name = "created_by_subject", nullable = false, updatable = false)
     private String createdBySubject;
 
+    /**
+     * Widths of the copies made from this version, ascending and comma separated (ADR-055), or {@code null} before
+     * any. The copy columns are written only by the repository's copy updates, never through the entity, so a save of
+     * an older copy of the row cannot undo them.
+     */
+    @Column(name = "copy_widths", insertable = false, updatable = false)
+    private @Nullable String copyWidths;
+
+    @Column(name = "copy_bytes", insertable = false, updatable = false)
+    private long copyBytes;
+
+    @Column(name = "copy_tried_at", insertable = false, updatable = false)
+    private @Nullable Instant copyTriedAt;
+
+    @Column(name = "copy_failures", insertable = false, updatable = false)
+    private int copyFailures;
+
     public static MediaAssetVersion ready(UUID id, UUID assetId, long versionNo, String storageAlias,
             String objectKey, ImageInspection image, ActorRef createdBy, Instant now) {
         MediaAssetVersion version = new MediaAssetVersion();

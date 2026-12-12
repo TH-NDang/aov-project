@@ -31,12 +31,15 @@ import com.wikiaov.media.MediaUsageProvider;
 import com.wikiaov.media.MediaUsageScope;
 import com.wikiaov.media.TestImages;
 import com.wikiaov.media.internal.application.MediaErrorCode;
+import com.wikiaov.media.internal.copies.application.MakeSizedCopies;
 import com.wikiaov.media.internal.deletion.application.port.CompetitionMediaGuard;
 import com.wikiaov.media.internal.deletion.application.port.MediaCachePurge;
 import com.wikiaov.media.internal.query.application.port.CompetitionMediaReferences;
 import com.wikiaov.media.internal.storage.application.port.ObjectStorage;
 import com.wikiaov.platform.ApiException;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -44,6 +47,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -53,6 +57,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
+import javax.imageio.ImageIO;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
@@ -89,6 +94,8 @@ import tools.jackson.databind.json.JsonMapper;
 class MediaAdminApiIntegrationTest {
 
     private static final String BASE = "/api/wiki/v1/admin/media";
+    /** The widths of application.yml (ADR-055). */
+    private static final List<Integer> COPY_WIDTHS = List.of(128, 256, 384, 768, 1536);
 
     @Autowired
     MockMvc mvc;
@@ -104,6 +111,9 @@ class MediaAdminApiIntegrationTest {
 
     @Autowired
     StubUsages usages;
+
+    @Autowired
+    MakeSizedCopies sizedCopies;
 
     @MockitoBean
     CompetitionMediaGuard competitionMedia;
@@ -187,13 +197,60 @@ class MediaAdminApiIntegrationTest {
 
         deleteAsset(assetId, expected).andExpect(status().isOk())
                 .andExpect(jsonPath("$.state").value("COMPLETE"))
-                .andExpect(jsonPath("$.publicUrls").value(2))
+                .andExpect(jsonPath("$.publicUrls").value(2 * (1 + COPY_WIDTHS.size())))
                 .andExpect(jsonPath("$.lastError").value(nullValue()));
         deleteAsset(assetId, expected).andExpect(status().isOk()).andExpect(jsonPath("$.state").value("COMPLETE"));
-        Mockito.verify(mediaCache, Mockito.times(2)).purge(List.of(
-                "/media/" + assetId + "/" + secondId + ".png", "/media/" + assetId + "/" + firstId + ".png"));
+        var purged = new ArrayList<>(withCopies("/media/" + assetId + "/" + secondId + ".png"));
+        purged.addAll(withCopies("/media/" + assetId + "/" + firstId + ".png"));
+        Mockito.verify(mediaCache, Mockito.times(2)).purge(purged);
         mvc.perform(get(BASE + "/assets?semanticType=OTHER&size=100").with(reader()))
                 .andExpect(jsonPath("$.items[*].id", Matchers.not(hasItem(assetId))));
+    }
+
+    @Test
+    void aStoredVersionGetsAWebpCopyAtEveryWidthNeverWiderThanItself() throws Exception {
+        String assetId = createAsset("OTHER");
+        String versionId = JsonPath.read(uploadVersion(assetId, TestImages.png(300, 200), "image/png"), "$.versionId");
+        String stem = "assets/" + assetId + "/" + versionId;
+
+        assertThat(sizedCopies.make(UUID.fromString(versionId))).isTrue();
+
+        assertThat(copySize(stem + "/w128.webp")).isEqualTo("128x85");
+        assertThat(copySize(stem + "/w256.webp")).isEqualTo("256x171");
+        assertThat(copySize(stem + "/w1536.webp")).isEqualTo("300x200");
+        assertThat(storage.stat(stem + "/w128.webp")).hasValueSatisfying(
+                copy -> assertThat(copy.contentType()).isEqualTo("image/webp"));
+    }
+
+    @Test
+    void theProgressCountsAVersionAsWaitingUntilItsCopiesAreMade() throws Exception {
+        String assetId = createAsset("OTHER");
+        String versionId = JsonPath.read(uploadVersion(assetId, TestImages.png(40, 40), "image/png"), "$.versionId");
+        long waiting = sizedCopyProgress("$.waiting");
+        long done = sizedCopyProgress("$.done");
+
+        sizedCopies.make(UUID.fromString(versionId));
+
+        assertThat(sizedCopyProgress("$.waiting")).isEqualTo(waiting - 1);
+        assertThat(sizedCopyProgress("$.done")).isEqualTo(done + 1);
+        assertThat(sizedCopies.waiting()).doesNotContain(UUID.fromString(versionId));
+    }
+
+    @Test
+    void deletingAVersionDeletesItsCopiesAndNoneIsMadeAgain() throws Exception {
+        String assetId = createAsset("OTHER");
+        String firstId = JsonPath.read(uploadVersion(assetId, TestImages.png(37, 37), "image/png"), "$.versionId");
+        String secondId = JsonPath.read(uploadVersion(assetId, TestImages.png(47, 47), "image/png"), "$.versionId");
+        activate(assetId, secondId, assetVersion(assetId)).andExpect(status().isOk());
+        sizedCopies.make(UUID.fromString(firstId));
+        String copy = "assets/" + assetId + "/" + firstId + "/w128.webp";
+        assertThat(storage.stat(copy)).isPresent();
+
+        deleteVersion(assetId, firstId, assetVersion(assetId)).andExpect(status().isOk());
+
+        assertThat(storage.stat(copy)).isEmpty();
+        assertThat(sizedCopies.make(UUID.fromString(firstId))).isFalse();
+        assertThat(storage.stat(copy)).isEmpty();
     }
 
     @Test
@@ -285,7 +342,7 @@ class MediaAdminApiIntegrationTest {
                 .andExpect(jsonPath("$.version").value(expected))
                 .andExpect(jsonPath("$.versions[?(@.id == '%s')].state".formatted(firstId), contains("BLOCKED")))
                 .andExpect(jsonPath("$.versions[?(@.id == '%s')].state".formatted(secondId), contains("READY")));
-        Mockito.verify(mediaCache, Mockito.times(2)).purge(List.of("/media/" + assetId + "/" + firstId + ".png"));
+        Mockito.verify(mediaCache, Mockito.times(2)).purge(withCopies("/media/" + assetId + "/" + firstId + ".png"));
         assertThat(storage.stat(secondKey)).isPresent();
         assertThat(mediaAssets.find(UUID.fromString(assetId)).orElseThrow().currentVersion().versionId())
                 .hasToString(secondId);
@@ -328,6 +385,28 @@ class MediaAdminApiIntegrationTest {
                 .andExpect(jsonPath("$.version").value(expected))
                 .andExpect(jsonPath("$.versions[*].state", everyItem(is("READY"))));
         Mockito.verify(mediaCache, Mockito.never()).purge(ArgumentMatchers.anyList());
+    }
+
+    /** The URL of a version, then those of its copies at every width (ADR-055). */
+    private static List<String> withCopies(String versionUrl) {
+        String stem = versionUrl.substring(0, versionUrl.lastIndexOf('.'));
+        var urls = new ArrayList<String>();
+        urls.add(versionUrl);
+        COPY_WIDTHS.forEach(width -> urls.add(stem + "/w" + width + ".webp"));
+        return urls;
+    }
+
+    private String copySize(String key) throws Exception {
+        try (InputStream content = storage.open(key)) {
+            BufferedImage image = ImageIO.read(content);
+            return image.getWidth() + "x" + image.getHeight();
+        }
+    }
+
+    private long sizedCopyProgress(String path) throws Exception {
+        String body = mvc.perform(get("/api/wiki/v1/admin/storage/sized-copies").with(reader()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(body, path)).longValue();
     }
 
     private ResultActions deleteVersion(String assetId, String versionId, long version) throws Exception {

@@ -9,6 +9,7 @@ import com.wikiaov.access.AuditLog;
 import com.wikiaov.media.internal.application.MediaErrorCode;
 import com.wikiaov.media.internal.asset.application.MediaAssetAccess;
 import com.wikiaov.media.internal.asset.persistence.MediaAssetVersionRepository;
+import com.wikiaov.media.internal.copies.application.SizedCopyFiles;
 import com.wikiaov.media.internal.deletion.persistence.MediaDeletionRepository;
 import com.wikiaov.media.internal.query.application.FindMediaUsages;
 import com.wikiaov.media.internal.query.application.MediaUrls;
@@ -23,7 +24,8 @@ class MediaDeletionRecordsTest {
     private final MediaDeletionRepository deletions = mock(MediaDeletionRepository.class);
     private final MediaDeletionRecords records = new MediaDeletionRecords(deletions, mock(MediaAssetAccess.class),
             mock(MediaAssetVersionRepository.class), mock(MediaUploadSessionRepository.class),
-            mock(FindMediaUsages.class), mock(MediaUrls.class), mock(AuditLog.class), Clock.systemUTC());
+            mock(FindMediaUsages.class), mock(MediaUrls.class), mock(SizedCopyFiles.class), mock(AuditLog.class),
+            Clock.systemUTC());
 
     @Test
     void aStepOfADeletionThatWasNeverRequestedIsNotFound() {

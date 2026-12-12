@@ -26,6 +26,9 @@
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
         <spotless.version>3.10.4</spotless.version>
         <jsoup.version>1.24.1</jsoup.version>
+        <webp-imageio.version>0.11.0</webp-imageio.version>
+        <!-- webp-imageio is built with Kotlin 2.4; the Spring Boot default would bring an older standard library. -->
+        <kotlin.version>2.4.0</kotlin.version>
     </properties>
     <dependencies>
         <!-- Web API and validation -->
@@ -93,6 +96,15 @@
                     <artifactId>netty-nio-client</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <!--
+            Reads and writes WebP through ImageIO, with libwebp bundled for Linux, Windows and macOS: the fixed-width
+            copies of every public picture are made on upload (ADR-055).
+        -->
+        <dependency>
+            <groupId>com.github.usefulness</groupId>
+            <artifactId>webp-imageio</artifactId>
+            <version>${webp-imageio.version}</version>
         </dependency>
         <!-- Code generation - Lombok and MapStruct -->
         <dependency>

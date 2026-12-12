@@ -151,10 +151,12 @@ wiki:
     validation-timeout: 5m
     # Prefix that serves the assets/ prefix of the bucket (reverse proxy or CDN).
     public-base-url: ${MEDIA_PUBLIC_BASE_URL:/media}
-    # Resized copies made through Cloudflare's image transformations right after an upload, so the first reader does
-    # not wait for them. Empty makes none; production lists the widths the Wiki asks for most (sized-image.ts).
-    warm:
-      widths: ${MEDIA_WARM_WIDTHS:}
+    # Copies of every stored picture at the widths the Wiki draws pictures at, made here and kept beside the picture
+    # in the bucket (ADR-055). The widths must stay those of sized-image.ts in the Wiki. A background worker makes them
+    # for new versions at once and for older versions little by little; false stops the worker.
+    copies:
+      enabled: ${MEDIA_COPIES_ENABLED:true}
+      widths: 128,256,384,768,1536
     deletion:
       community-base-url: ${COMMUNITY_API_BASE_URL:http://localhost:8082}
       cloudflare-enabled: ${MEDIA_CLOUDFLARE_PURGE_ENABLED:false}

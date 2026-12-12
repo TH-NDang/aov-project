@@ -20,6 +20,11 @@ public class MediaUrls {
     }
 
     public String publicUrl(MediaAssetVersion version) {
-        return baseUrl + "/" + version.getObjectKey().substring(MediaObjectKeys.ASSETS_PREFIX.length());
+        return publicUrl(version.getObjectKey());
+    }
+
+    /** Public URL of any key under {@code assets/}, e.g. a fixed-width copy of a version (ADR-055). */
+    public String publicUrl(String assetsKey) {
+        return baseUrl + "/" + assetsKey.substring(MediaObjectKeys.ASSETS_PREFIX.length());
     }
 }

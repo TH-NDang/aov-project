@@ -99,6 +99,11 @@ public final class PictureCut {
             }
             ImageReader reader = readers.next();
             try {
+                // The WebP reader on the class path for the sized copies (ADR-055) decodes whole pictures only.
+                if ("webp".equalsIgnoreCase(reader.getFormatName())) {
+                    throw new InvalidMediaException(InvalidMediaReason.UNSUPPORTED_FORMAT,
+                            "Only PNG and JPEG pictures can be cut on the server.");
+                }
                 reader.setInput(input, true, true);
                 if (!frame.fitsIn(reader.getWidth(0), reader.getHeight(0))) {
                     throw new InvalidMediaException(InvalidMediaReason.CORRUPT_IMAGE,
