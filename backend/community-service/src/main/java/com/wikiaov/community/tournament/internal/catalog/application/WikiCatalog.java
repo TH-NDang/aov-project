@@ -18,7 +18,6 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Resolv
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -27,11 +26,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 
 /**
- * The wiki references a game records, for one market, locale and patch. The wiki recorded most items, arcana, emblems
- * and spells after they came into the game, so those lists also hold what later patches hold and the game's patch does
- * not, in its season and the later ones. A hero list the patch holds nothing of is read from the next patch of the same
- * season that holds it. A list taken from later patches is named in the context. The groups of the game's shop come with
- * the items. Answers are cached for a minute; the source is reached through {@link WikiCatalogSource}.
+ * The wiki references a game records, for one market, locale and patch. Each item, arcana, emblem and spell applies on
+ * the wiki from the patch it came into the game, so the game takes the lists of its own patch. A list the patch holds
+ * nothing of is read from the nearest later patch that holds it: in the same season for heroes, in any season of the
+ * ruleset for the others. A list taken from a later patch is named in the context. The groups of the game's shop come
+ * with the items. Answers are cached for a minute; the source is reached through {@link WikiCatalogSource}.
  */
 @Service
 public class WikiCatalog {
@@ -145,10 +144,10 @@ public class WikiCatalog {
             var resolved = new Key(region, locale, context.seasonId(), context.patchVariantId(), includeUnscoped);
             var borrowed = new ArrayList<BorrowedList>();
             var heroes = references("heroes", resolved, resolution.laterInSeason(), borrowed);
-            var items = filled("items", resolved, resolution.later(), borrowed);
-            var arcana = filled("arcana", resolved, resolution.later(), borrowed);
-            var enchantments = filled("enchantments", resolved, resolution.later(), borrowed);
-            var spells = filled("spells", resolved, resolution.later(), borrowed);
+            var items = references("items", resolved, resolution.later(), borrowed);
+            var arcana = references("arcana", resolved, resolution.later(), borrowed);
+            var enchantments = references("enchantments", resolved, resolution.later(), borrowed);
+            var spells = references("spells", resolved, resolution.later(), borrowed);
             return remember(key, new Catalog(heroes, items, arcana, enchantments, spells,
                     context.withBorrowed(borrowed), items.isEmpty() ? List.of() : source.itemCategories(locale)));
         } catch (WikiCatalogSource.Unavailable unavailable) {
@@ -316,33 +315,6 @@ public class WikiCatalog {
             }
         }
         return own;
-    }
-
-    /**
-     * A reference list of the patch together with the entries that later patches hold and it does not, nearest first.
-     * The patch's own entry, else the nearest later one, stands for a reference. When the patch holds nothing of the
-     * list, the nearest later patch that gave entries is named in {@code borrowed}.
-     */
-    private List<Reference> filled(String kind, Key key, List<LaterPatch> later, List<BorrowedList> borrowed) {
-        var own = references(kind, key);
-        var result = new ArrayList<>(own);
-        var known = new HashSet<UUID>();
-        own.forEach(reference -> known.add(reference.id()));
-
-        boolean named = false;
-        for (var next : later) {
-            int before = result.size();
-            for (var reference : references(kind, at(key, next))) {
-                if (known.add(reference.id())) {
-                    result.add(reference);
-                }
-            }
-            if (own.isEmpty() && !named && result.size() > before) {
-                borrowed.add(borrowed(kind, next.patch()));
-                named = true;
-            }
-        }
-        return List.copyOf(result);
     }
 
     private static Key at(Key key, LaterPatch next) {

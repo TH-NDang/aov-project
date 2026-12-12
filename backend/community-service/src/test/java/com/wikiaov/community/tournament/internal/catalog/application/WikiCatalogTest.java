@@ -2,6 +2,7 @@ package com.wikiaov.community.tournament.internal.catalog.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.sun.net.httpserver.HttpServer;
 import com.wikiaov.community.platform.ApiException;
@@ -165,27 +166,30 @@ class WikiCatalogTest {
         });
         // A list that no patch of the season holds stays empty, and is not named.
         assertThat(result.arcana()).isEmpty();
-        // The patch's own items stand, and its own version of an item that a later patch also holds.
         assertThat(result.items()).extracting(reference -> reference.id()).containsExactly(ITEM, PART);
-        assertThat(result.items().getFirst().code()).isEqualTo("liet-hoa");
-        assertThat(requested).filteredOn(value -> value.contains("/items?")).first()
-                .satisfies(value -> assertThat(value).contains("patchVariantId=" + FIRST));
+        assertThat(requested).filteredOn(value -> value.contains("/items?"))
+                .allMatch(value -> value.contains("patchVariantId=" + FIRST));
     }
 
     @Test
-    void anOlderPatchTakesTheItemsThatLaterPatchesOfTheRulesetHoldInLaterSeasons() {
+    void aPatchKeepsItsOwnItemsAndBorrowsOnlyAListItHoldsNothingOfFromALaterSeason() {
         laterSeason = true;
 
         var result = catalog.read("VN", "vi-VN", SEASON, FIRST, true);
 
-        assertThat(result.items()).extracting(reference -> reference.id()).containsExactly(ITEM, PART, NEW_ITEM);
-        assertThat(result.items().getFirst().code()).isEqualTo("liet-hoa");
-        // A list the patch holds entries of is not named, and heroes are taken from no later patch.
-        assertThat(result.resolvedContext().borrowed()).extracting(list -> list.kind())
-                .containsExactly("enchantments");
-        assertThat(result.heroes()).extracting(reference -> reference.id()).containsExactly(HERO);
+        // Each item applies on the wiki from the patch it came into the game, so a later patch adds none.
+        assertThat(result.items()).extracting(reference -> reference.id()).containsExactly(ITEM, PART);
+        assertThat(requested).filteredOn(value -> value.contains("/items?"))
+                .allMatch(value -> value.contains("patchVariantId=" + FIRST));
+        // Arcana that no patch of the season holds come from the nearest later patch of the ruleset.
+        assertThat(result.arcana()).extracting(reference -> reference.id()).containsExactly(ARCANA);
+        assertThat(result.resolvedContext().borrowed())
+                .extracting(list -> list.kind(), list -> list.patchVariantId())
+                .containsExactly(tuple("arcana", NEXT), tuple("enchantments", LATEST));
         assertThat(requested).filteredOn(value -> value.contains("patchVariantId=" + NEXT))
                 .allMatch(value -> value.contains("seasonId=" + NEXT_SEASON));
+        // Heroes are taken from no later season.
+        assertThat(result.heroes()).extracting(reference -> reference.id()).containsExactly(HERO);
     }
 
     @Test
@@ -292,7 +296,7 @@ class WikiCatalogTest {
                 + "\"tier\":3,\"categoryCode\":\"cong\",\"shopPositions\":[]}}],\"totalElements\":2}";
     }
 
-    /** The items of a patch after the season: an item every patch holds, and one of its own. */
+    /** The items of a patch after the season: an item every patch holds, and one that came in with it. */
     private static String laterItems(UUID added) {
         return "{\"items\":[{\"id\":\"" + ITEM + "\",\"code\":\"later\",\"content\":{\"tier\":3}},{\"id\":\""
                 + added + "\",\"code\":\"added\",\"content\":{\"tier\":3}}],\"totalElements\":2}";
@@ -343,8 +347,9 @@ class WikiCatalogTest {
         if (path.endsWith("items")) {
             return query != null && query.contains("patchVariantId=" + FIRST) ? firstPatchItems() : items();
         }
-        // Arcana are only read without a patch here, so a patch that holds none borrows none.
-        if (path.endsWith("arcana") && (query == null || !query.contains("patchVariantId"))) {
+        // Arcana are read without a patch, or at the patch of the later season.
+        if (path.endsWith("arcana")
+                && (query == null || !query.contains("patchVariantId") || query.contains("patchVariantId=" + NEXT))) {
             return arcana();
         }
         // Emblems are recorded at the latest patch of the season alone.
