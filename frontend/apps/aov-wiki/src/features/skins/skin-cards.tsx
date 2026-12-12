@@ -16,6 +16,7 @@ import { SkinIcon } from "../../components/skin-icon"
 import { WikiTip } from "../../components/wiki-tip"
 import { ArtStates, useArtStates } from "../../components/art-states"
 import { HeroHead, SkinArtwork, SkinBadgeImage, skinId } from "../../components/skin-preview"
+import { PassLevelChip, passRewardWords, useSkinPassReward } from "../../components/skin-pass-level"
 
 type Text = ReturnType<typeof useWikiText>
 
@@ -84,12 +85,20 @@ export function SkinCard({
   onOpen: (skin: SkinEntry) => void
 }) {
   const { locale } = useWikiContext()
+  const text = useWikiText()
+  const reward = useSkinPassReward(skin)
   const card = (
     <button
       type="button"
       className="wiki-skin-card"
       data-skin-card={skinId(skin)}
-      aria-label={[`${wikiText(locale, "Xem", "View")} ${skin.name}`, skin.heroName, skin.badge?.name, estimate?.line]
+      aria-label={[
+        `${wikiText(locale, "Xem", "View")} ${skin.name}`,
+        skin.heroName,
+        skin.badge?.name,
+        reward && passRewardWords(reward, text),
+        estimate?.line,
+      ]
         .filter(Boolean)
         .join(" — ")}
       onClick={() => onOpen(skin)}
@@ -99,6 +108,15 @@ export function SkinCard({
       <span className="wiki-skin-card-caption">
         {showHero && <span className="wiki-skin-card-hero">{skin.heroName}</span>}
         <span className="wiki-skin-card-name">{skin.name}</span>
+        {/* The badge in the corner names a pass of its own label; an older pass is named here, in the players' short form. */}
+        {reward && (
+          <span className="wiki-skin-card-pass">
+            {!reward.named && (
+              <span className="wiki-skin-card-pass-name">{text(`SSM ${reward.pass}`, `Pass ${reward.pass}`)}</span>
+            )}
+            <PassLevelChip level={reward.level} />
+          </span>
+        )}
         {skin.unscopedBaseline && <small>{wikiText(locale, "Chưa rõ mốc", "Undated baseline")}</small>}
       </span>
       {estimate && (
