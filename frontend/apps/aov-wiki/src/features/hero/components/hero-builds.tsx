@@ -5,7 +5,7 @@ import { EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
 import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
 import { gearKindOf } from "@aov/ui/components/gear-frame"
 import { LocalTime } from "@aov/ui/components/local-time"
-import { ArcanaLevelRing } from "@aov/ui/components/arcana-level-ring"
+import { ArcanaPagePeek } from "@aov/ui/components/arcana-page-card"
 import { arcanaPageLevel, arcanaPageTotals, type ArcanaStatsOf } from "@aov/ui/lib/arcana-totals"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import {
@@ -36,13 +36,36 @@ type EntityIndex = ReturnType<typeof createEntityIndex>
 /** What the armory knows of each arcana, by identifier: its stats for the page totals and its tier for the level. */
 type ArcanaFacts = { stats: ArcanaStatsOf; tier: (id: string) => number | null | undefined }
 
-/** The ring before a build's arcana, as in the game: the page's level in it, what the page gives in all on hover. */
-function BuildArcanaRing({ build, facts, locale }: { build: PublicBuild; facts: ArcanaFacts; locale: string }) {
+/**
+ * The ring before a build's arcana, as in the game: the page's level in it, and on hover the card every app shows for
+ * an arcana page.
+ */
+function BuildArcanaRing({
+  build,
+  facts,
+  entities,
+  locale,
+}: {
+  build: PublicBuild
+  facts: ArcanaFacts
+  entities: Entities
+  locale: string
+}) {
   const page = build.arcana.map((entry) => ({ id: entry.arcanaId, count: entry.quantity }))
   return (
-    <ArcanaLevelRing
+    <ArcanaPagePeek
       level={arcanaPageLevel(page, facts.tier)}
       totals={arcanaPageTotals(page, facts.stats)}
+      pieces={build.arcana.map((entry) => {
+        const entity = entities.get(`arcana:${entry.arcanaId}`)
+        return {
+          key: entry.arcanaId,
+          name: entity ? (referenceTranslation(entity, locale)?.name ?? "") : "",
+          entity,
+          count: entry.quantity,
+          stats: facts.stats(entry.arcanaId),
+        }
+      })}
       locale={locale}
       className="wiki-build-ring"
     />
@@ -180,7 +203,7 @@ function BuildRow({
             <dd>
               {build.arcana.length ? (
                 <>
-                  <BuildArcanaRing build={build} facts={arcanaFacts} locale={locale} />
+                  <BuildArcanaRing build={build} facts={arcanaFacts} entities={entities} locale={locale} />
                   {build.arcana.map((entry) => piece("arcana", entry.arcanaId, true, undefined, entry.quantity))}
                 </>
               ) : (
