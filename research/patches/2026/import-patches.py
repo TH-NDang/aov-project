@@ -249,7 +249,8 @@ def prepare(api):
     roles = {item["code"]: item for item in read(HERE / "roles.json")["heroes"]}
     overview = api.call("/admin/publication-overview")
     ruleset = next(item for item in overview["rulesets"] if item["code"] == source["rulesetCode"])
-    baseline = next(item for item in overview["variants"] if item["patchCode"] == "s3-2026-observed"
+    # The S3 observations moved from the s3-2026-observed marker to 2026-08-26 when the marker was removed (V113).
+    baseline = next(item for item in overview["variants"] if item["patchCode"] == "2026-08-26"
                     and item["rulesetId"] == ruleset["id"])
     rows = {row["code"]: row for row in api.catalog()}
     plans = []
