@@ -8,11 +8,28 @@
   gap: 4px;
   padding: 6px 12px 12px;
 }
+.wiki-search-start-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
 .wiki-search-start-title {
   font: 600 0.75rem/1rem var(--wiki-font-reading);
   margin: 0;
   padding: 8px 4px 6px;
   color: var(--aov-muted);
+}
+.wiki-search-start-forget {
+  font: var(--wiki-type-meta);
+  min-height: 28px;
+  border-radius: var(--aov-radius-pill);
+  padding: 0 10px;
+  color: var(--aov-muted);
+}
+.wiki-search-start-forget:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
 }
 .wiki-search-start-row {
   display: flex;
@@ -74,6 +91,37 @@
   white-space: nowrap;
 }
 
+/* Earlier searches: small chips with a clock, in one row that wraps. */
+[data-look="query"] .wiki-search-start-row {
+  gap: 6px;
+}
+[data-look="query"] .wiki-search-start-row > button {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  min-height: 32px;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--aov-radius-pill);
+  padding: 0 12px 0 10px;
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+  color: var(--aov-text);
+  font-weight: 400;
+}
+[data-look="query"] .wiki-search-start-row > button > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+[data-look="query"] .wiki-search-start-row > button:hover,
+[data-look="query"] .wiki-search-start-row > button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--aov-accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 50%, transparent);
+}
+[data-look="query"] .wiki-search-start-label {
+  font: inherit;
+  text-align: left;
+}
+
 /* Sections: chips with their mark and name, three to a row. */
 [data-look="chip"] .wiki-search-start-row {
   display: grid;
@@ -101,7 +149,10 @@
 }
 @media (max-width: 899.98px) {
   .wiki-search-start {
-    padding: 8px 12px 24px;
+    padding: 8px var(--wiki-gutter) 24px;
+  }
+  [data-look="query"] .wiki-search-start-row > button {
+    min-height: 40px;
   }
   .wiki-search-start-row > a {
     width: calc((100% - 8px) / 5);

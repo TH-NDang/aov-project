@@ -7,7 +7,7 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { SkinView } from "../../lib/skin-sections"
 import type { ObtainWay, TierOption } from "../../lib/skin-tiers"
-import { FilterSelect, SkinSearch, type FilterOption } from "./skin-filters"
+import { FilterSelect, type FilterOption } from "./skin-filters"
 import {
   ObtainChoices,
   ObtainMark,
@@ -78,9 +78,9 @@ function skinViews(text: ReturnType<typeof useWikiText>): { value: SkinView; lab
 }
 
 /**
- * The filters, pinned under the header: on wide screens the search, the hero list, the tier and way-to-obtain
- * pickers, the view and a way to clear them all; on phones the search and one sheet holding the rest. A view in
- * sections adds a row of its letters or ranks under them.
+ * The filters, pinned under the header: on wide screens the hero list, the tier and way-to-obtain pickers, the view
+ * and a way to clear them all; on phones the hero list and one sheet holding the rest. A view in sections adds a row
+ * of its letters or ranks under them. Finding a skin by name is the header search's job.
  */
 export function SkinToolbar({
   layout,
@@ -107,12 +107,11 @@ export function SkinToolbar({
   const text = useWikiText()
   const { locale } = useWikiContext()
   const pinned = usePinnedBar(layout)
-  const { search, hero, tier, obtain, view, activeFilters, update, setView, clear } = filters
+  const { hero, tier, obtain, view, activeFilters, update, setView, clear } = filters
   const views = skinViews(text)
   const viewLabel = text("Xếp theo", "Arrange by")
   const current = views.find((option) => option.value === view) ?? views[0]
 
-  const searchField = <SkinSearch value={search} onChange={(value) => update("q", value)} />
   const heroLabel = text("Tướng", "Hero")
   const tierLabel = text("Bậc", "Tier")
   const obtainLabel = text("Cách sở hữu", "How to get")
@@ -138,23 +137,19 @@ export function SkinToolbar({
           aria-label={text("Bộ lọc trang phục", "Skin filters")}
         >
           <div className="wiki-skin-toolbar-row">
-            {searchField}
+            {heroFilter(true)}
             <PublicFilterSheet
               title={text("Lọc và sắp xếp", "Filter and sort")}
               triggerLabel={text("Lọc", "Filter")}
-              count={activeFilters}
+              count={(tier ? 1 : 0) + (obtain ? 1 : 0)}
               resetLabel={text("Xóa lọc", "Clear")}
-              onReset={() => clear(["hero", "tier", "obtain"])}
+              onReset={() => clear(["tier", "obtain"])}
               resultLabel={text(
                 `Xem ${skinCount.toLocaleString(locale)} trang phục`,
                 `Show ${skinCount.toLocaleString(locale)} ${skinCount === 1 ? "skin" : "skins"}`,
               )}
             >
               <div className="wiki-skin-sheet">
-                <div className="wiki-skin-sheet-field">
-                  <span>{heroLabel}</span>
-                  {heroFilter(true)}
-                </div>
                 {!!tiers.length && (
                   <div className="wiki-skin-sheet-field">
                     <span>{tierLabel}</span>
@@ -200,7 +195,6 @@ export function SkinToolbar({
       ) : (
         <section ref={pinned.bar} className="wiki-skin-toolbar" aria-label={text("Bộ lọc trang phục", "Skin filters")}>
           <div className="wiki-skin-toolbar-row">
-            {searchField}
             {heroFilter(false)}
             {!!tiers.length && (
               <PictureFilter
@@ -264,7 +258,7 @@ export function SkinToolbar({
                 </div>
               </PopoverContent>
             </Popover>
-            {activeFilters + (search ? 1 : 0) > 1 && (
+            {activeFilters > 1 && (
               <button
                 type="button"
                 className="wiki-skin-clear"

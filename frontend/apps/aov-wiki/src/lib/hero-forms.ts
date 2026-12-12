@@ -163,8 +163,3 @@ export function formsTogether<T extends Pick<HeroListItem, "holderId" | "formOrd
     (hero) => hero.formOrder ?? 0,
   )
 }
-
-/** Searching the hero library also finds a hero by the names and codes of its forms. */
-export function heroSearchTexts(hero: HeroListItem) {
-  return [hero.name, hero.code, ...(hero.forms ?? []).flatMap((form) => [form.name, form.code])]
-}

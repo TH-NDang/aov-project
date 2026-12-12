@@ -1,7 +1,7 @@
 # Header wiki
 
 - Phạm vi: thanh đầu trang dùng chung cho mọi trang của Wiki (`WikiHeader` trong `src/components/wiki-header.tsx`, style
-  trong `wiki-header.css`), ô tìm kiếm chung (`src/components/wiki-search.tsx`), chuyển ứng dụng, thị trường dữ liệu và
+  trong `wiki-header.css`), ô tìm kiếm chung (`src/components/search/wiki-search.tsx`), chuyển ứng dụng, thị trường dữ liệu và
   tài khoản. Wiki luôn dùng theme tối.
 - Hai bố cục chọn bằng `usePageLayout`: thanh rộng từ 900px, một hàng compact dưới 900px. Nguyên tắc chung nằm ở
   `frontend/docs/RESPONSIVE.md`.
@@ -46,25 +46,43 @@
 
 ## Tìm kiếm chung
 
-- `WikiSearch` là ô tìm duy nhất của Wiki: trên thanh đầu trang (`size="bar"`), ô lớn ở trang không tìm thấy
-  (`size="hero"`), và hàng tìm kiếm của header compact (`size="sheet"`).
-- Chữ mờ trong ô chỉ là "Tìm tướng, trang bị…" ("Search heroes, items…"); bảng gợi ý có ảnh đã cho thấy tìm được gì.
-- Bấm vào ô khi chưa gõ thì bảng gợi ý có ảnh mở ngay (`WikiSearchStart`, `src/components/wiki-search-start.tsx`),
-  theo nhóm: "Xem gần đây" (mặt các tướng người đọc mở gần nhất, lưu trong trình duyệt bởi `recent-heroes.ts`), "Thay
-  đổi ở bản này" (mặt các tướng đổi ở bản đang áp dụng, mỗi mặt có dấu loại thay đổi ở góc, từ `useChangedHeroes`),
-  "Trang bị cấp 3" (biểu tượng vài món đồ hoàn chỉnh, đổi theo ngày, mở khung trang bị) và "Các mục" (chín mục của Wiki,
-  mỗi mục có dấu). Nhóm chưa có dữ liệu thì không hiện. Dữ liệu là những câu trả lời Wiki đã giữ (danh sách tướng, thay
-  đổi đã công bố, danh mục tham chiếu, danh mục trang bị), chỉ tải khi bảng mở. Trên wide bảng rộng 520px; phím ↑ ↓ (và
-  ← → khi ô trống) đi qua mọi gợi ý theo thứ tự đọc, Enter mở gợi ý đang đánh dấu, Escape đóng.
-- Gõ chữ thì danh sách gợi ý mở dưới ô: tối đa 8 tên đã xuất bản thuộc tướng, trang bị, phù hiệu, bảng ngọc, phụ trợ và
-  thuật ngữ, mỗi tên có hình và loại. Tên trùng khớp đứng trước, rồi tên bắt đầu bằng từ khóa, rồi tên chứa từ khóa; tìm
-  không phân biệt dấu và tính cả tên khác. Tên lấy từ `GET /reference-catalog` theo thị trường, ngôn ngữ và mốc dữ liệu
-  đang xem, chỉ tải khi bắt đầu gõ.
-- Cuối danh sách là "Lọc danh sách": Tướng, Trang phục, Trang bị, Thuật ngữ, mỗi mục mở danh sách đó với từ khóa trong
-  `q`, cho trang phục và cho những tên ngoài 8 gợi ý.
-- Phím ↑ ↓ đi qua các tên rồi các danh sách, Enter mở mục đang đánh dấu, Escape xóa từ khóa rồi mới đóng. Chưa tải được
-  danh sách tên thì báo rõ và thử lại khi gõ tiếp.
-- Ô nhập trên điện thoại dùng chữ 16px để iPhone không tự phóng to trang.
+Chủ dự án (12/12/2026): các ô tìm riêng trong từng trang là thừa; Wiki chỉ còn một ô tìm chung, làm tốt hơn để thay chúng.
+
+- `WikiSearch` (`src/components/search/wiki-search.tsx`) là ô tìm duy nhất của Wiki: trên thanh đầu trang
+  (`size="bar"`), ô lớn ở trang không tìm thấy (`size="hero"`), và màn tìm kiếm của header compact (`size="sheet"`).
+  Các trang danh sách (Tướng, Trang phục, Trang bị, Bảng ngọc, Phụ trợ, Chế độ, Thuật ngữ) không còn ô tìm riêng, chỉ
+  còn bộ lọc. Ô chọn tướng trong Build, ô lọc tướng của Video và ô tìm trong cẩm nang Cờ Liên Quân vẫn giữ: đó là công
+  cụ chọn trong trang, không phải tìm trên Wiki.
+- Tìm được: tướng (mỗi dạng của tướng có nhiều dạng là một kết quả), trang phục, trang bị, phù hiệu, bảng ngọc, phụ
+  trợ, chế độ chơi, thuật ngữ, ghi chú cập nhật và các mục của Wiki; thêm "Lọc nhanh" cho vai trò, vị trí, bậc trang
+  phục và chỉ số trang bị/ngọc (gõ "trợ thủ" ra lối mở Tướng lọc sẵn Trợ thủ). Dữ liệu là những câu trả lời Wiki đã
+  giữ (danh sách tướng, trang phục, chế độ, danh mục tham chiếu, bốn phần kho), chỉ tải khi ô mở
+  (`use-search-entries.ts`); cách dựng từng loại nằm ở `search-entries.ts`.
+- Xếp hạng (`src/lib/site-search.ts`, có test): trùng hẳn tên, rồi tên bắt đầu bằng chữ đã gõ, rồi đủ các từ theo bất kỳ
+  thứ tự, rồi tên chứa chữ đó, rồi tên gần đúng (sai một chữ với từ từ 4 chữ trở lên); tên khác và tên tướng của trang
+  phục xếp sau một bậc; cuối cùng là khớp trong nội dung (tóm tắt, mô tả, tên hiệu ứng, tên chỉ số cả tiếng Việt lẫn
+  tiếng Anh). Không phân biệt dấu, chữ hoa, khoảng trắng ("lubo" ra Lữ Bố). Cùng bậc thì mục còn trong game trước,
+  trang phục bậc cao trước, trang bị cấp cao trước, bản cập nhật mới trước.
+- Bảng kết quả: kết quả khớp chắc nhất (trùng tên hoặc tên bắt đầu bằng chữ đã gõ) nằm trên một thẻ lớn: ảnh nền mờ,
+  tên to, vai trò và vị trí của tướng hoặc một dòng mô tả, và lối tắt (tướng: Trang phục, Build, Video). Dưới thẻ là các
+  nhóm theo loại, loại của trang đang xem lên đầu, mỗi nhóm vài kết quả và "Tất cả N" để mở tab của loại đó. Hàng tab
+  trên cùng (Tất cả, Tướng 3, Trang bị 5…) chỉ hiện khi có từ hai loại. Trong một tab, danh sách hiện dần khi cuộn.
+  Trang phục là ô ảnh dọc, lọc nhanh là chip, còn lại là hàng có ảnh, tên (phần khớp tô vàng) và một ghi chú ngắn (vị trí
+  của tướng, giá vàng, màu ngọc, ngày của bản cập nhật); khớp trong nội dung thì ghi chú là đoạn chứa chữ đã gõ. Phụ trợ đã
+  gỡ có nhãn "Đã gỡ".
+- Chọn một trang phục thì Trang phục mở với tướng của nó và mở luôn trang phục đó; chọn tướng, trang bị, chế độ… thì mở
+  trang của mục.
+- Chưa gõ thì bảng gợi ý có ảnh mở ngay (`WikiSearchStart`): "Tìm gần đây" (6 từ khóa đã chọn kết quả gần nhất, lưu trong
+  trình duyệt bởi `recent-searches.ts`, có nút Xóa), "Xem gần đây" (mặt các tướng mở gần nhất), "Thay đổi ở bản này",
+  "Trang bị cấp 3" và "Các mục". Nhóm chưa có dữ liệu thì không hiện.
+- Phím: / (ngoài ô nhập) hoặc Ctrl K / ⌘ K ở bất kỳ trang nào đưa vào ô tìm (trên compact mở màn tìm kiếm). ↑ ↓ đi qua
+  mọi thứ bảng đang hiện theo thứ tự đọc (cả tab "Tất cả N"), Enter mở mục đang đánh dấu hoặc kết quả đầu tiên, Escape
+  xóa từ khóa rồi mới đóng. Trên wide ô có nhãn phím / khi trống và chân bảng ghi các phím; màn cảm ứng không có.
+- Trên wide bảng rộng tối đa 680px, đặt giữa dưới ô, cao tối đa 640px và cuộn bên trong.
+- Địa chỉ cũ có `?q=` của các trang danh sách (liên kết đã chia sẻ trước đây) vẫn dùng được: ô tìm chung mở sẵn từ khóa
+  đó và `q` được bỏ khỏi địa chỉ (`useAddressSearch`). Trang khác dùng `q` cho việc riêng (cẩm nang Cờ Liên Quân) giữ
+  nguyên.
+- Chưa tải được dữ liệu thì báo rõ và có nút thử lại. Ô nhập trên điện thoại dùng chữ 16px để iPhone không tự phóng to.
 
 ## Compact (dưới 900px)
 
@@ -84,7 +102,7 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   "Chia sẻ" (khi trình duyệt hỗ trợ) và "Sao chép liên kết". Tài khoản và cài đặt ở lại "⋯" của các trang danh sách. Bấm tìm kiếm thì cả hàng thành ô nhập bo tròn (kính lúp bên trong, nút × khi đã gõ)
   và nút chữ "Hủy" ("Cancel") cao 40px ở bên phải, và bên dưới header mở một màn tìm kiếm phủ kín trang: chưa gõ thì là
   bảng gợi ý có ảnh như trên wide (năm mặt tướng một hàng, các mục thành ô vuông dấu trên tên, ba ô một hàng); gõ chữ
-  thì danh sách gợi ý chiếm cả màn, mỗi hàng cao 52px. Màn tìm kiếm là một mục riêng trong lịch sử trình duyệt: "Hủy",
+  thì bảng kết quả chiếm cả màn, trang phục ba ô một hàng. Màn tìm kiếm là một mục riêng trong lịch sử trình duyệt: "Hủy",
   Escape khi ô trống và cử chỉ quay lại của hệ thống đều đóng nó; chọn một gợi ý thì trang mới thay chỗ mục đó, nên
   quay lại từ trang mới về thẳng trang trước khi tìm.
 - Mục lục (`LibraryContents` trong `src/components/library-contents.tsx`, cùng danh sách `LibraryNavigation` với sidebar
@@ -95,7 +113,7 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   thì tấm đóng.
 - Nền: trên wide các trang danh sách có nền đặc. Trên điện thoại, mọi trang thư viện trừ trang một chế độ (`clear`) để
   thanh trong suốt, trên phần trưng bày hoặc trên chính trang, rồi phủ kính mờ dần (nền tối 58% và blur, vẫn thấy trang
-  bên dưới) trong 100px cuộn đầu tiên; thanh công cụ ghim ngay dưới (Tướng, Trang phục) dùng cùng lớp kính. Trang chủ, trang tướng, trang một chế độ và các trang không thuộc thư viện bắt
+  bên dưới) trong 100px cuộn đầu tiên; phần ghim ngay dưới (đầu danh sách Tướng, bộ lọc Trang phục) dùng cùng lớp kính. Trang chủ, trang tướng, trang một chế độ và các trang không thuộc thư viện bắt
   đầu trong suốt rồi đặc dần trong 100px cuộn đầu tiên; ảnh mở đầu của trang chủ và trang tướng nằm ngay dưới header.
   Ở biến thể `hero` (trang tướng, trang một chế độ) mỗi nút có đĩa nền mờ riêng.
 - Nút cao 40px, vòng nền hiện khi rê chuột hoặc khi tấm của nút đang mở.

@@ -44,6 +44,28 @@
   background: var(--aov-raised);
   color: var(--aov-text);
 }
+/* The / key that brings the reader here from anywhere: a small keycap, only where there is a keyboard to press it. */
+.wiki-search-key {
+  display: grid;
+  min-width: 22px;
+  height: 22px;
+  flex: none;
+  place-items: center;
+  margin-right: 4px;
+  border: 1px solid var(--aov-line-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  color: var(--aov-muted);
+  font: 600 0.75rem/1 var(--wiki-font-reading);
+}
+.wiki-search:focus-within .wiki-search-key {
+  display: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .wiki-search-key {
+    display: none;
+  }
+}
 
 /* The field in the wide header: no outline of its own, a soft round fill that firms up when pointed at. */
 .wiki-search[data-size="bar"] {
@@ -94,28 +116,39 @@
   background: var(--aov-sunken);
 }
 
+/*
+ * The panel under the field: the suggestions before any word, the results once something is typed, and a line of the
+ * keys at its foot. It scrolls inside itself and never past the bottom of the window.
+ */
 .wiki-search-panel {
   position: absolute;
   z-index: 60;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   right: 0;
   left: 0;
+  display: flex;
   min-width: min(360px, calc(100vw - 24px));
+  max-height: min(640px, calc(100dvh - var(--wiki-header-height) - 24px));
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   background: var(--aov-popover);
-  box-shadow: var(--aov-shadow-lg);
+  box-shadow:
+    var(--aov-shadow-lg),
+    inset 0 1px 0 color-mix(in srgb, var(--wiki-edge-bright) 10%, transparent);
   text-align: left;
 }
-.wiki-search[data-size="bar"] .wiki-search-panel {
-  right: 0;
-  left: auto;
-  width: max(100%, 380px);
+.wiki-search-panel > :first-child {
+  min-height: 0;
+  flex: 1;
 }
-/* Before any word the panel holds rows of pictures, so it is wider. */
-.wiki-search[data-size="bar"] .wiki-search-panel[data-start] {
-  width: max(100%, 520px);
+/* Under the header's field: wider than the field, centred under it. */
+.wiki-search[data-size="bar"] .wiki-search-panel {
+  right: auto;
+  left: 50%;
+  width: min(680px, calc(100vw - 32px));
+  translate: -50% 0;
 }
 /* On phones the open search is a screen of its own under the header, so the page behind it no longer shows. */
 .wiki-search[data-size="sheet"] .wiki-search-panel {
@@ -125,89 +158,52 @@
   bottom: 0;
   left: 0;
   min-width: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-bottom: env(safe-area-inset-bottom);
+  max-height: none;
   border: 0;
   border-top: 1px solid var(--aov-line);
   border-radius: 0;
   background: var(--aov-bg);
   box-shadow: none;
 }
-.wiki-search[data-size="sheet"] .wiki-search-panel ul a {
-  min-height: 52px;
+.wiki-search[data-size="sheet"] .wiki-search-panel[data-start] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
 }
-.wiki-search-panel ul {
-  margin: 0;
-  padding: 6px;
-  list-style: none;
+.wiki-search-panel[data-start] > :first-child {
+  overflow-y: auto;
 }
-.wiki-search-panel ul a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 6px 10px;
-  border-radius: var(--aov-radius-control);
-  color: var(--aov-text);
-  text-decoration: none;
-}
-.wiki-search-panel ul a[aria-selected="true"] {
-  background: color-mix(in srgb, var(--aov-accent) 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 50%, transparent);
-}
-.wiki-search-art {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--aov-radius-control);
-}
-.wiki-search-panel strong {
-  font: var(--wiki-type-category);
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wiki-search-panel ul a > span:last-child {
+
+/* The keys, at the foot of the panel where there is a keyboard. */
+.wiki-search-keys {
   font: var(--wiki-type-meta);
+  display: flex;
   flex: none;
-  color: var(--aov-muted);
-}
-.wiki-search-empty {
-  font: var(--wiki-type-meta);
+  gap: 16px;
   margin: 0;
-  padding: 14px 16px 10px;
-  color: var(--aov-muted);
-}
-/* The lists the keyword can filter: one row of chips under the names. */
-.wiki-search-more {
-  font: var(--wiki-type-meta);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 4px;
-  padding: 4px 8px 6px 16px;
-  color: var(--aov-muted);
-}
-.wiki-search-panel ul + .wiki-search-more {
+  padding: 8px 16px;
   border-top: 1px solid var(--aov-line);
+  color: var(--aov-muted);
 }
-.wiki-search-more > span {
-  margin-right: 4px;
-}
-.wiki-search-more a {
+.wiki-search-keys > span {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding-inline: 10px;
-  border-radius: var(--aov-radius-pill);
-  color: var(--aov-accent);
-  font-weight: 600;
-  text-decoration: none;
+  gap: 4px;
 }
-.wiki-search-more a:hover,
-.wiki-search-more a[aria-selected="true"] {
-  background: color-mix(in srgb, var(--aov-accent) 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 50%, transparent);
+.wiki-search-keys kbd {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 1px solid var(--aov-line-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding-inline: 4px;
+  color: var(--aov-text-soft);
+  font: 600 0.75rem/1 var(--wiki-font-reading);
+}
+@media (hover: none), (pointer: coarse) {
+  .wiki-search-keys {
+    display: none;
+  }
 }

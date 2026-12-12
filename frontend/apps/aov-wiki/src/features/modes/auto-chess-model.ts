@@ -36,24 +36,7 @@ export function readGuideTab(segment: string): { tab: GuideTab; moved: boolean }
   return moved ? { tab: moved, moved: true } : null
 }
 
-export interface ModeCredit {
-  type: string
-  label: string
-  url?: string | null
-  ownerName?: string | null
-  contactUrl?: string | null
-  observedAt?: string | null
-}
-
-export interface ModeImage {
-  assetId: string
-  versionId: string
-  url: string
-  width: number
-  height: number
-  credits: ModeCredit[]
-  focalPoint?: { x: number; y: number } | null
-}
+export type { ModeCredit, ModeImage } from "../../lib/mode-cards"
 
 export interface RuleSection {
   group?: string | null

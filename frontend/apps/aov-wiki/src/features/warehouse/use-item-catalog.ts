@@ -51,15 +51,12 @@ function compareItems(sort: ItemSort, locale: string) {
 /** The view of the item catalog: what is shown, how, and in which order the detail view steps through it. */
 export function useItemCatalog({
   items,
-  matches,
   groups,
   group,
   selected,
   locale,
 }: {
   items: WarehouseItem[]
-  /** Items left by the page search. */
-  matches: WarehouseItem[]
   groups: WarehouseGroup[]
   group: string
   selected: WarehouseItem | undefined
@@ -102,13 +99,13 @@ export function useItemCatalog({
   )
 
   const visible = useMemo(
-    () => matches.filter((item) => itemMatchesStatFilters(filterStatsOf(item), stats)),
-    [matches, filterStatsOf, stats],
+    () => items.filter((item) => itemMatchesStatFilters(filterStatsOf(item), stats)),
+    [items, filterStatsOf, stats],
   )
   const inCategory = useCallback((item: WarehouseItem) => !category || itemMatchesCategory(item, category), [category])
   const counts = useMemo(
-    () => itemStatFilterCounts(matches.filter(inCategory).map(filterStatsOf), stats),
-    [matches, inCategory, filterStatsOf, stats],
+    () => itemStatFilterCounts(items.filter(inCategory).map(filterStatsOf), stats),
+    [items, inCategory, filterStatsOf, stats],
   )
   const listed = useMemo(
     () => visible.filter(inCategory).sort(compareItems(sort, locale)),

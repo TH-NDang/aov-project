@@ -8,7 +8,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { ITEM_STAT_FILTERS } from "@aov/ui/lib/item-description"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
-import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import {
   ARCANA_COLORS,
   arcanaFilters,
@@ -20,7 +20,6 @@ import {
 import { ChosenStats, StatBadge, StatFilterButton, type StatFilterState } from "./warehouse-stat-filter"
 import { itemMatchesCategory } from "@aov/ui/lib/item-layout"
 import { ArcanaColorArt, arcanaColorName } from "./warehouse-parts"
-import { PageSearch } from "../../components/page-search"
 import {
   warehouseText,
   type PublishedWarehouseRecord,
@@ -30,11 +29,7 @@ import {
 
 interface ControlsProps {
   kind: WarehouseKind
-  search: string
-  onSearch: (value: string) => void
-  /** Entries left by the page search. */
   entries: PublishedWarehouseRecord[]
-  allEntries: PublishedWarehouseRecord[]
   groups: WarehouseGroup[]
   group: string
   params: URLSearchParams
@@ -43,17 +38,6 @@ interface ControlsProps {
   itemView: ItemCatalogView
   /** The catalog or its groups are still on their way: filters show without counts instead of counting nothing. */
   loading: boolean
-}
-
-/** The armory's search: the Wiki's page search at the armory's width. */
-function SearchField(props: {
-  value: string
-  onChange: (value: string) => void
-  label: string
-  placeholder: string
-  result?: string
-}) {
-  return <PageSearch {...props} className="wiki-warehouse-search" />
 }
 
 function Chip({
@@ -267,7 +251,7 @@ function ItemViewSwitch({ view, listing, labels }: { view: ItemCatalogView; list
   )
 }
 
-function ItemControls({ search, onSearch, entries, groups, group, onFilters, itemView: view, loading }: ControlsProps) {
+function ItemControls({ groups, group, onFilters, itemView: view, loading }: ControlsProps) {
   const compact = usePageLayout() === "compact"
   const { text, sorts, items } = useItemLabels()
   const stats = itemStatOptions(view)
@@ -283,13 +267,6 @@ function ItemControls({ search, onSearch, entries, groups, group, onFilters, ite
     return (
       <div className="wiki-warehouse-controls">
         <div className="wiki-warehouse-toolbar">
-          <SearchField
-            value={search}
-            onChange={onSearch}
-            label={text("Tìm trang bị", "Search equipment")}
-            placeholder={text("Tìm trang bị…", "Search items…")}
-            result={items(entries.length)}
-          />
           <PublicFilterSheet
             title={text("Lọc trang bị", "Filter equipment")}
             triggerLabel={text("Lọc", "Filter")}
@@ -345,18 +322,11 @@ function ItemControls({ search, onSearch, entries, groups, group, onFilters, ite
       </SelectContent>
     </Select>
   )
-  // One toolbar (search, the stat filter, the order and the view), the stats being filtered on, then the groups as
-  // tabs right above the catalog they switch.
+  // One toolbar (the stat filter, the order and the view), the stats being filtered on, then the groups as tabs right
+  // above the catalog they switch.
   return (
     <div className="wiki-warehouse-controls">
       <div className="wiki-warehouse-toolbar">
-        <SearchField
-          value={search}
-          onChange={onSearch}
-          label={text("Tìm trang bị", "Search equipment")}
-          placeholder={text("Tìm theo tên, chỉ số, hiệu ứng…", "Search names, stats, effects…")}
-          result={items(entries.length)}
-        />
         {stats.length > 0 && <StatFilterButton view={view} options={stats} />}
         <div className="wiki-warehouse-toolbar-end">
           {sort}
@@ -370,10 +340,10 @@ function ItemControls({ search, onSearch, entries, groups, group, onFilters, ite
 }
 
 /**
- * The arcana controls work as the item ones do: a search that also finds stats and says how many arcana it leaves, and
- * the same stat filter with how many arcana each stat would leave. The colors follow, as the item groups do.
+ * The arcana controls work as the item ones do: the same stat filter with how many arcana each stat would leave. The
+ * colors follow, as the item groups do.
  */
-function ArcanaControls({ search, onSearch, entries, group, params, onFilters }: ControlsProps) {
+function ArcanaControls({ entries, group, params, onFilters }: ControlsProps) {
   const { locale } = useWikiContext()
   const compact = usePageLayout() === "compact"
   const text = useWikiText()
@@ -385,18 +355,6 @@ function ArcanaControls({ search, onSearch, entries, group, params, onFilters }:
     setStats: (stats) => onFilters({ stats: stats.join(",") || null }),
   }
   const options = ITEM_STAT_FILTERS.filter((filter) => counts[filter.key] || filters.stats.includes(filter.key))
-  const found = entries.filter((entry) => entry.kind === "arcana").length
-  const searchField = (
-    <SearchField
-      value={search}
-      onChange={onSearch}
-      label={text("Tìm ngọc", "Search arcana")}
-      placeholder={
-        compact ? text("Tìm ngọc…", "Search arcana…") : text("Tìm theo tên, chỉ số…", "Search names, stats…")
-      }
-      result={text(`${found} ngọc`, `${found} arcana`)}
-    />
-  )
   const colors = (
     <ChipGroup label={text("Màu ngọc", "Arcana color")}>
       <Chip pressed={!filters.color} onClick={() => onFilters({ color: null, group: null })}>
@@ -416,7 +374,6 @@ function ArcanaControls({ search, onSearch, entries, group, params, onFilters }:
     return (
       <div className="wiki-warehouse-controls">
         <div className="wiki-warehouse-toolbar">
-          {searchField}
           <PublicFilterSheet
             title={text("Lọc ngọc", "Filter arcana")}
             triggerLabel={text("Lọc", "Filter")}
@@ -449,23 +406,22 @@ function ArcanaControls({ search, onSearch, entries, group, params, onFilters }:
 
   return (
     <div className="wiki-warehouse-controls">
-      <div className="wiki-warehouse-toolbar">
-        {searchField}
-        {options.length > 0 && (
+      {options.length > 0 && (
+        <div className="wiki-warehouse-toolbar">
           <StatFilterButton
             view={statView}
             options={options}
             hint={text("Chỉ giữ ngọc có đủ các chỉ số đã chọn.", "Keeps arcana that have every stat chosen.")}
           />
-        )}
-      </div>
+        </div>
+      )}
       <ChosenStats view={statView} options={options} />
       {colors}
     </div>
   )
 }
 
-/** The branches alone: a catalog of a few dozen, drawn branch by branch, needs no search. */
+/** The branches alone: a catalog of a few dozen, drawn branch by branch. */
 function EnchantmentControls({ entries, groups, group, onFilters, loading }: ControlsProps) {
   const { locale } = useWikiContext()
   const text = useWikiText()
@@ -504,22 +460,13 @@ function EnchantmentControls({ entries, groups, group, onFilters, loading }: Con
   return <div className="wiki-warehouse-controls">{branches}</div>
 }
 
-/** Search first, then the filters of the catalog on screen. */
+/**
+ * The filters of the catalog on screen. Finding an entry by name is the header search's job, so the talents, which
+ * have no filter, have no controls.
+ */
 export function WarehouseControls(props: ControlsProps) {
-  const { locale } = useWikiContext()
   if (props.kind === "items") return <ItemControls {...props} />
   if (props.kind === "arcana") return <ArcanaControls {...props} />
   if (props.kind === "enchantments") return <EnchantmentControls {...props} />
-  return (
-    <div className="wiki-warehouse-controls">
-      <div className="wiki-warehouse-toolbar">
-        <SearchField
-          value={props.search}
-          onChange={props.onSearch}
-          label={wikiText(locale, "Tìm phụ trợ", "Search talents")}
-          placeholder={wikiText(locale, "Tìm phụ trợ…", "Search talents…")}
-        />
-      </div>
-    </div>
-  )
+  return null
 }

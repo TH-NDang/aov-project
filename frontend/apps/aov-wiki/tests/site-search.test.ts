@@ -1,0 +1,165 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import {
+  MATCH_RANK,
+  groupResults,
+  rankEntries,
+  highlightParts,
+  matchRanges,
+  nearWord,
+  prepareSearchable,
+  searchQuery,
+  searchRank,
+  snippet,
+} from "../src/lib/site-search.ts"
+
+const rank = (names: string[], search: string, extra: { related?: string[]; text?: string } = {}) =>
+  searchRank(prepareSearchable({ names, ...extra }), searchQuery(search)!)
+
+test("a name that is the search comes first, then one that starts with it, then one that holds it", () => {
+  assert.equal(rank(["Raz"], "raz"), MATCH_RANK.exact)
+  assert.equal(rank(["Raz"], "ra"), MATCH_RANK.start)
+  assert.equal(rank(["Lữ Bố"], "bo"), MATCH_RANK.words)
+  assert.equal(rank(["Dextra"], "ra"), MATCH_RANK.inside)
+})
+
+test("a search without accents or spaces still finds an accented name", () => {
+  assert.equal(rank(["Lữ Bố"], "lu bo"), MATCH_RANK.exact)
+  assert.equal(rank(["Lữ Bố"], "lubo"), MATCH_RANK.exact)
+  assert.equal(rank(["Điêu Thuyền"], "dieu"), MATCH_RANK.start)
+})
+
+test("the words of a search may come in any order", () => {
+  assert.equal(rank(["Kiếm Bão Tố"], "to bao"), MATCH_RANK.words)
+})
+
+test("one wrong, missing or swapped letter in a long enough word is forgiven", () => {
+  assert.equal(rank(["Nakroth"], "nakorth"), MATCH_RANK.near)
+  assert.equal(rank(["Murad"], "murd"), MATCH_RANK.near)
+  assert.equal(rank(["Raz"], "rax"), undefined)
+  assert.ok(nearWord("tulen", "tulen"))
+  assert.ok(!nearWord("tulen", "tel"))
+})
+
+test("a hero is found by any of its names, at the best rank among them", () => {
+  assert.equal(rank(["Flowborn (Xạ thủ)", "flowborn-marksman"], "marksman"), MATCH_RANK.words)
+  assert.equal(rank(["Điêu Thuyền", "diaochan"], "diao"), MATCH_RANK.start)
+})
+
+test("a match on a related name ranks below a match on the entry's own name", () => {
+  const own = rank(["Lữ Bố Tư Mã Ý"], "lu bo")
+  const related = rank(["Chiến Thần Thiên Hà"], "lu bo", { related: ["Lữ Bố"] })
+  assert.equal(own, MATCH_RANK.start)
+  assert.equal(related, MATCH_RANK.exact + MATCH_RANK.related)
+})
+
+test("the longer text answers last, and only when it holds every word", () => {
+  assert.equal(rank(["Thương Xuyên Phá"], "hut mau", { text: "+10% Hút máu" }), MATCH_RANK.text)
+  assert.equal(rank(["Thương Xuyên Phá"], "hut giap", { text: "+10% Hút máu" }), undefined)
+  // Two letters find too much in a long text.
+  assert.equal(rank(["Thương Xuyên Phá"], "ut", { text: "+10% Hút máu" }), undefined)
+})
+
+test("a search with no letter in it finds nothing", () => {
+  assert.equal(searchQuery("  - "), undefined)
+})
+
+test("the part of a name a search matched is lit with the name's own accents", () => {
+  assert.deepEqual(matchRanges("Raz", "ra"), [[0, 2]])
+  const name = "Lữ Bố"
+  assert.deepEqual(
+    matchRanges(name, "lu bo").map(([start, end]) => name.slice(start, end)),
+    ["Lữ Bố"],
+  )
+  assert.deepEqual(highlightParts("Điêu Thuyền", "dieu"), [
+    { text: "Điêu", hit: true },
+    { text: " Thuyền", hit: false },
+  ])
+})
+
+test("each word of a search is lit where it starts a word, and a search typed without spaces across them", () => {
+  const name = "Kiếm Bão Tố"
+  assert.deepEqual(
+    matchRanges(name, "to bao").map(([start, end]) => name.slice(start, end)),
+    ["Bão", "Tố"],
+  )
+  assert.deepEqual(
+    matchRanges("Lữ Bố", "lubo").map(([start, end]) => "Lữ Bố".slice(start, end)),
+    ["Lữ Bố"],
+  )
+})
+
+test("a piece of a long text is cut around the first word found", () => {
+  const text =
+    "Sau khi tung chiêu, đòn đánh thường kế tiếp gây thêm sát thương phép và hồi máu cho bản thân theo phần trăm máu đã mất."
+  const piece = snippet(text, "hoi mau", 50)
+  assert.ok(piece.startsWith("…"))
+  assert.ok(piece.includes("hồi máu"))
+  assert.ok(piece.length <= 52)
+  assert.equal(snippet("Ngắn gọn.", "gon"), "Ngắn gọn.")
+})
+
+const entry = (
+  kind: string,
+  name: string,
+  extra: Partial<{ order: number; retired: boolean; related: string[] }> = {},
+) => ({
+  kind,
+  name,
+  order: extra.order ?? 0,
+  retired: extra.retired,
+  search: prepareSearchable({ names: [name], related: extra.related }),
+})
+
+test("results come best first, retired ones after those still in the game, then by order and name", () => {
+  const ranked = rankEntries(
+    [
+      entry("item", "Kiếm Bão Tố", { retired: true }),
+      entry("item", "Kiếm Muramasa", { order: 1 }),
+      entry("item", "Kiếm Fafnir"),
+      entry("hero", "Kiếm"),
+    ],
+    searchQuery("kiem")!,
+    "vi-VN",
+  )
+  assert.deepEqual(
+    ranked.map(({ entry }) => entry.name),
+    ["Kiếm", "Kiếm Fafnir", "Kiếm Muramasa", "Kiếm Bão Tố"],
+  )
+})
+
+test("a kind with a worst rank is left out of looser matches", () => {
+  const entries = [entry("filter", "Đi rừng"), entry("hero", "Arduin")]
+  assert.deepEqual(
+    rankEntries(entries, searchQuery("rung")!, "vi-VN", { worstRank: { filter: MATCH_RANK.words } }).map(
+      ({ entry }) => entry.name,
+    ),
+    ["Đi rừng"],
+  )
+  assert.deepEqual(
+    rankEntries(entries, searchQuery("ung")!, "vi-VN", { worstRank: { filter: MATCH_RANK.words } }).length,
+    0,
+  )
+})
+
+test("the kind of the page comes first, the quick filters last, the others by their best result", () => {
+  const ranked = rankEntries(
+    [
+      entry("hero", "Lữ Bố"),
+      entry("skin", "Chiến Thần", { related: ["Lữ Bố"] }),
+      entry("filter", "Lữ Bố lọc"),
+      entry("term", "Lũ bố trận"),
+    ],
+    searchQuery("lu bo")!,
+    "vi-VN",
+  )
+  const kinds = ["hero", "skin", "item", "term"]
+  assert.deepEqual(
+    groupResults(ranked, kinds, { last: "filter" }).map((group) => group.kind),
+    ["hero", "term", "skin", "filter"],
+  )
+  assert.deepEqual(
+    groupResults(ranked, kinds, { first: "skin", last: "filter" }).map((group) => group.kind),
+    ["skin", "hero", "term", "filter"],
+  )
+})

@@ -3,7 +3,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { SkinFilterOption } from "../../lib/skin-api"
-import { PageSearch } from "../../components/page-search"
 import { SkinIcon } from "../../components/skin-icon"
 
 export type FilterOption = SkinFilterOption & { image?: string }
@@ -110,23 +109,5 @@ export function FilterSelect({
         </button>
       )}
     </div>
-  )
-}
-
-/** The skins' search: the Wiki's page search at the toolbar's width. */
-export function SkinSearch({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  const text = useWikiText()
-  return (
-    <PageSearch
-      value={value}
-      onChange={onChange}
-      className="wiki-skin-search"
-      label={text("Tìm trang phục hoặc tướng", "Search skins or heroes")}
-      placeholder={text("Tìm trang phục, tướng…", "Search skins, heroes…")}
-      onKeyDown={(event) => {
-        // The list filters as the reader types, so on a touch screen the search key only puts the keyboard away.
-        if (event.key === "Enter" && window.matchMedia?.("(pointer: coarse)").matches) event.currentTarget.blur()
-      }}
-    />
   )
 }

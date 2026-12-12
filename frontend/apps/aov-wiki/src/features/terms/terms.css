@@ -1,21 +1,4 @@
-/* The glossary: a search, then every term as a card on the page. */
-.wiki-terms-tools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-/* The search (`PageSearch`) up to 340px, its count beside it. */
-.wiki-terms-search {
-  flex: 0 1 340px;
-}
-.wiki-terms-count {
-  font: var(--wiki-type-meta);
-  flex: none;
-  color: var(--aov-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
+/* The glossary: every term as a card on the page. */
 .wiki-terms-notice {
   font: var(--wiki-type-body);
   margin-top: 14px;
@@ -194,10 +177,5 @@
   }
   .wiki-terms-list > li:is([data-wide], [data-three="full"]) {
     grid-column: 1 / -1;
-  }
-}
-@media (max-width: 899.98px) {
-  .wiki-terms-search {
-    flex: 1 1 auto;
   }
 }

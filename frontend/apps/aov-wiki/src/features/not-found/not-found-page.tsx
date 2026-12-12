@@ -1,6 +1,6 @@
 import { useLocation } from "react-router"
 import { WikiHeader } from "../../components/wiki-header"
-import { WikiSearch } from "../../components/wiki-search"
+import { WikiSearch } from "../../components/search/wiki-search"
 import { WikiSectionTiles } from "../../components/wiki-section-tiles"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { notFoundMeta } from "../../lib/seo/page-meta"

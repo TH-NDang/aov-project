@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, useState, type MouseEvent } from "react"
+import { memo, useState, type MouseEvent } from "react"
 import { Link } from "react-router"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
@@ -13,7 +13,6 @@ import { HeroGlyph } from "../../../components/hero-glyph"
 import { heroPriceIn, type HeroPrice, type HeroPriceCurrency } from "../../../lib/hero-order"
 import type { Release } from "../../../lib/skin-release"
 import { releaseFigure } from "../../../components/release-names"
-import { searchMatchRange } from "../model/hero-search-highlight"
 import "./hero-card.css"
 
 /**
@@ -22,8 +21,7 @@ import "./hero-card.css"
  * ordered by a price, the price takes the roles' line, that currency first, so a phone reads it without a preview; while
  * it is ordered by release, the date takes that line the same way.
  * A hero whose look goes through states, such as a male and a female body, shows them in turn (ADR-056).
- * Inside a {@link HeroSearchHighlight} the part of the name a search matched is lit. A card draws again only when what
- * it shows changes; a new search redraws the names alone, so typing does not redraw every hero.
+ * A card draws again only when what it shows changes.
  */
 export const HeroCard = memo(function HeroCard({
   hero,
@@ -147,9 +145,7 @@ export const HeroCard = memo(function HeroCard({
           )}
         </span>
         <span className="wiki-hero-card-body" aria-hidden="true">
-          <span className="wiki-hero-card-name">
-            <HighlightedName name={hero.name} />
-          </span>
+          <span className="wiki-hero-card-name">{hero.name}</span>
           {amounts.length ? (
             <span className="wiki-hero-card-price" title={priceLabel}>
               {amounts.map(({ currency, amount }) => (
@@ -199,20 +195,3 @@ export const HeroCard = memo(function HeroCard({
     </div>
   )
 })
-
-/** The search whose match the hero cards inside light in their names; empty lights nothing. */
-export const HeroSearchHighlight = createContext("")
-
-/** The name with the part a search matched lit in gold. */
-function HighlightedName({ name }: { name: string }) {
-  const search = useContext(HeroSearchHighlight)
-  const range = search ? searchMatchRange(name, search) : undefined
-  if (!range) return name
-  return (
-    <>
-      {name.slice(0, range[0])}
-      <mark className="wiki-hero-card-match">{name.slice(...range)}</mark>
-      {name.slice(range[1])}
-    </>
-  )
-}

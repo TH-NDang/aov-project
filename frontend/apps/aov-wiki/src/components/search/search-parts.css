@@ -1,0 +1,85 @@
+/* The picture at the start of a result: a round face, a square icon, a skin's portrait or a mark on a soft disc. */
+.wiki-search-picture {
+  position: relative;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--aov-raised);
+  color: var(--aov-accent);
+}
+.wiki-search-picture[data-shape="round"] {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 45%, transparent);
+}
+.wiki-search-picture[data-shape="square"] {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 30%, transparent);
+}
+.wiki-search-picture[data-shape="portrait"] {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: 8px;
+}
+.wiki-search-picture[data-shape="mark"] {
+  --wiki-hero-glyph-size: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--aov-accent) 12%, transparent);
+}
+.wiki-search-picture[data-size="chip"] {
+  width: 32px;
+  height: 32px;
+}
+.wiki-search-picture[data-size="card"] {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+}
+.wiki-search-picture[data-size="card"][data-shape="round"],
+.wiki-search-picture[data-size="card"][data-shape="mark"] {
+  --wiki-hero-glyph-size: 32px;
+  border-radius: 50%;
+}
+.wiki-search-picture-image {
+  object-fit: cover;
+}
+.wiki-search-picture[data-shape="portrait"] .wiki-search-picture-image {
+  object-position: center 15%;
+}
+.wiki-search-picture-entity {
+  width: 100%;
+  height: 100%;
+}
+
+/* What the search matched in a name: the accent, a little brighter, no box around it. */
+.wiki-search-hit {
+  border-radius: 2px;
+  background: transparent;
+  color: var(--aov-accent);
+}
+
+.wiki-search-note {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  color: var(--aov-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-search-note-glyphs {
+  --wiki-hero-glyph-size: 16px;
+  gap: 6px;
+}
+.wiki-search-note-glyphs > span {
+  display: inline-flex;
+}
+.wiki-search-note-gold {
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
+}

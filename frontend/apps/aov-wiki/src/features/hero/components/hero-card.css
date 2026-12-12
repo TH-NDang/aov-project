@@ -278,10 +278,3 @@
     opacity: 1;
   }
 }
-
-/* The part of the name a search matched: gold, on a faint gold wash. */
-.wiki-hero-card-match {
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--aov-accent) 22%, transparent);
-  color: var(--aov-accent-strong);
-}

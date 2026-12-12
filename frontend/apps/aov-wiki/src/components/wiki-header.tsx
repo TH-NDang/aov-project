@@ -19,7 +19,8 @@ import { WikiPreferenceControls } from "../context/wiki-preferences"
 import type { WikiSectionKey } from "../lib/wiki-sections"
 import { LibraryContents } from "./library-contents"
 import { WikiIcon } from "./wiki-icon"
-import { WikiSearch } from "./wiki-search"
+import { WikiSearch } from "./search/wiki-search"
+import { useAddressSearch, useSearchShortcut } from "./search/search-entry-points"
 import { WikiAccountMenu } from "./wiki-account"
 import { WikiUserMenu } from "./wiki-user-menu"
 import { useWikiAccountPreferences } from "../lib/wiki-auth"
@@ -241,9 +242,14 @@ function WikiHeaderCompact({
   // The open search is an entry of its own in the history, so the system back gesture closes it.
   const location = useLocation()
   const navigate = useNavigate()
-  const searching = Boolean((location.state as { wikiSearch?: boolean } | null)?.wikiSearch)
+  const searchState = location.state as { wikiSearch?: boolean; wikiSearchText?: string } | null
+  const searching = Boolean(searchState?.wikiSearch)
   const here = location.pathname + location.search + location.hash
-  const openSearch = () => void navigate(here, { state: { wikiSearch: true } })
+  const openSearch = (text?: string, path = here) =>
+    void navigate(path, { state: { wikiSearch: true, wikiSearchText: text } })
+  useSearchShortcut(() => openSearch(), !searching && !backTo)
+  // A search an older address carries opens the search screen with it, over the page without it.
+  useAddressSearch((text, path) => openSearch(text, path), !searching)
   const closeSearch = () =>
     void (location.key === "default" ? navigate(here, { replace: true, state: null }) : navigate(-1))
   const Title = pageTitleIsHeading ? "h1" : "p"
@@ -256,7 +262,7 @@ function WikiHeaderCompact({
     return (
       <header ref={headerRef} className="wiki-compact-header" data-variant="library" data-searching>
         {/* A picked result replaces the search's history entry, so back from it returns to the page itself. */}
-        <WikiSearch size="sheet" autoFocus replace onCancel={closeSearch} />
+        <WikiSearch size="sheet" autoFocus replace initialText={searchState?.wikiSearchText} onCancel={closeSearch} />
         <button type="button" className="wiki-compact-cancel" onClick={closeSearch}>
           {wikiText(locale, "Hủy", "Cancel")}
         </button>
@@ -313,7 +319,7 @@ function WikiHeaderCompact({
             type="button"
             className="wiki-compact-button"
             aria-label={t("Tìm kiếm", "Search")}
-            onClick={openSearch}
+            onClick={() => openSearch()}
           >
             <WikiIcon name="search" weight="bold" />
           </button>
@@ -341,7 +347,7 @@ function WikiHeaderWide({ variant = "home" }: WikiHeaderProps) {
           </a>
           <SectionSelector />
         </div>
-        <WikiSearch />
+        <WikiSearch shortcut />
         <nav className="wiki-header-tools" aria-label={t("Tiện ích", "Utilities")}>
           <WikiUserMenu />
         </nav>

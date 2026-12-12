@@ -8,7 +8,7 @@ type Letter = { key: string; label: string; count: number }
 /** Where the pointer is along the column: its height in the column, and the letter it is on as a fractional place. */
 type Point = { y: number; at: number; touch: boolean }
 
-/** Where a run's index card comes to rest under the header and the pinned search (its scroll-margin-top), and a bit. */
+/** Where a run's index card comes to rest under the header and the pinned list heading (its scroll-margin-top), and a bit. */
 const READING_LINE = 140
 
 /**

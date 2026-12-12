@@ -2,17 +2,18 @@ import { useEffect, useMemo, useState, type RefObject } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { referenceTranslation } from "@aov/ui/lib/entity-rich-text"
-import { useWikiContext, useWikiText } from "../context/wiki-context"
-import { heroCatalogQuery } from "../lib/hero-api"
-import { libraryHeroes } from "../lib/hero-forms"
-import { readRecentHeroes } from "../lib/recent-heroes"
-import { useChangedHeroes } from "../lib/use-changed-heroes"
-import { warehouseCatalogQuery } from "../lib/warehouse-api"
-import { useWikiReferences } from "../lib/use-wiki-references"
-import { SECTION_NAMES, wikiSections } from "../lib/wiki-sections"
-import { ChangeKindMark } from "./change-tag"
-import { WikiIcon, type WikiIconName } from "./wiki-icon"
-import { WikiImage } from "./wiki-image"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { heroCatalogQuery } from "../../lib/hero-api"
+import { libraryHeroes } from "../../lib/hero-forms"
+import { readRecentHeroes } from "../../lib/recent-heroes"
+import { forgetSearches, readRecentSearches } from "../../lib/recent-searches"
+import { useChangedHeroes } from "../../lib/use-changed-heroes"
+import { warehouseCatalogQuery } from "../../lib/warehouse-api"
+import { useWikiReferences } from "../../lib/use-wiki-references"
+import { SECTION_NAMES, wikiSections } from "../../lib/wiki-sections"
+import { ChangeKindMark } from "../change-tag"
+import { WikiIcon, type WikiIconName } from "../wiki-icon"
+import { WikiImage } from "../wiki-image"
 import "./wiki-search-start.css"
 
 /** One suggestion offered before any word is typed. */
@@ -20,6 +21,8 @@ export interface StartEntry {
   id: string
   label: string
   to: string
+  /** A search this reader made before: picking it types it into the field again. */
+  query?: string
   image?: string
   /** The kind of change of a hero the version in force changed. */
   kind?: string
@@ -27,18 +30,18 @@ export interface StartEntry {
 }
 
 interface StartGroup {
-  key: "recent" | "changed" | "items" | "sections"
+  key: "searches" | "recent" | "changed" | "items" | "sections"
   title: string
-  look: "face" | "icon" | "chip"
+  look: "query" | "face" | "icon" | "chip"
   entries: StartEntry[]
 }
 
 /**
- * What the search offers before any word: the heroes this reader opened last, the heroes the version in force changed
+ * What the search offers before any word: what this reader searched for last, the heroes this reader opened last, the heroes the version in force changed
  * (with the mark of their change), a few finished items, then every section of the Wiki. All of it comes from answers
  * the Wiki already keeps (the hero list, the published changes, the reference catalog, the items catalog).
  */
-function useStartGroups(): StartGroup[] {
+function useStartGroups(searches: string[]): StartGroup[] {
   const scope = useWikiContext()
   const { href, locale } = scope
   const t = useWikiText()
@@ -96,6 +99,12 @@ function useStartGroups(): StartGroup[] {
     }))
 
     const groups: StartGroup[] = [
+      {
+        key: "searches",
+        title: t("Tìm gần đây", "Recent searches"),
+        look: "query",
+        entries: searches.map((query) => ({ id: `search:${query}`, label: query, to: "", query, icon: "clock" })),
+      },
       { key: "recent", title: t("Xem gần đây", "Recently viewed"), look: "face", entries: recent.slice(0, 8) },
       {
         key: "changed",
@@ -107,7 +116,7 @@ function useStartGroups(): StartGroup[] {
       { key: "sections", title: t("Các mục", "Sections"), look: "chip", entries: sections },
     ]
     return groups.filter((group) => group.entries.length > 0)
-  }, [heroes.data, references.data, items.data, changed.heroes, recentCodes, href, locale, t])
+  }, [heroes.data, references.data, items.data, changed.heroes, recentCodes, searches, href, locale, t])
 }
 
 /**
@@ -121,6 +130,7 @@ export function WikiSearchStart({
   replace,
   onHover,
   onPick,
+  onQuery,
 }: {
   listId: string
   marked: number
@@ -129,10 +139,14 @@ export function WikiSearchStart({
   /** Opens a suggestion in place of the current history entry. */
   replace: boolean
   onHover: (index: number) => void
+  /** Called once a suggestion's page opens. */
   onPick: () => void
+  /** Types an earlier search into the field again. */
+  onQuery: (query: string) => void
 }) {
   const t = useWikiText()
-  const groups = useStartGroups()
+  const [searches, setSearches] = useState(readRecentSearches)
+  const groups = useStartGroups(searches)
   const flat = groups.flatMap((group) => group.entries)
   useEffect(() => {
     entries.current = flat
@@ -143,13 +157,45 @@ export function WikiSearchStart({
     <div id={listId} role="listbox" className="wiki-search-start" aria-label={t("Gợi ý", "Suggestions")}>
       {groups.map((group) => (
         <div key={group.key} role="group" aria-labelledby={`${listId}-${group.key}`} data-look={group.look}>
-          <p id={`${listId}-${group.key}`} className="wiki-search-start-title">
-            {group.title}
-          </p>
+          <div className="wiki-search-start-head">
+            <p id={`${listId}-${group.key}`} className="wiki-search-start-title">
+              {group.title}
+            </p>
+            {group.key === "searches" && (
+              <button
+                type="button"
+                className="wiki-search-start-forget"
+                onClick={() => {
+                  forgetSearches()
+                  setSearches([])
+                }}
+              >
+                {t("Xóa", "Clear")}
+              </button>
+            )}
+          </div>
           <div className="wiki-search-start-row">
             {group.entries.map((entry) => {
               index += 1
               const position = index
+              if (entry.query !== undefined) {
+                const query = entry.query
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    id={`${listId}-${position}`}
+                    role="option"
+                    aria-selected={position === marked}
+                    tabIndex={-1}
+                    onClick={() => onQuery(query)}
+                    onMouseEnter={() => onHover(position)}
+                  >
+                    <WikiIcon name="clock" size={16} />
+                    <span className="wiki-search-start-label">{entry.label}</span>
+                  </button>
+                )
+              }
               return (
                 <Link
                   key={entry.id}

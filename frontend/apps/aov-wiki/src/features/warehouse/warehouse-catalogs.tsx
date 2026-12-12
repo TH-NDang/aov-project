@@ -26,9 +26,7 @@ import "./warehouse-catalogs.css"
 
 interface CatalogProps {
   kind: WarehouseKind
-  /** Entries left by the page search. */
   entries: PublishedWarehouseRecord[]
-  allEntries: PublishedWarehouseRecord[]
   groups: WarehouseGroup[]
   group: string
   params: URLSearchParams
@@ -230,28 +228,16 @@ function ItemBoard({
 }
 
 export function WarehouseCatalog(props: CatalogProps) {
-  const { kind, entries, allEntries, group, groups, params, selectedId, onSelect, onClear, onGroupChange } = props
-  const searching = !!params.get("q")
+  const { kind, entries, group, groups, params, selectedId, onSelect, onClear, onGroupChange } = props
   if (kind === "spells")
-    return (
-      <SpellCatalog
-        key={String(searching)}
-        entries={entries}
-        params={params}
-        searching={searching}
-        selectedId={selectedId}
-        onSelect={onSelect}
-      />
-    )
+    return <SpellCatalog entries={entries} params={params} selectedId={selectedId} onSelect={onSelect} />
   if (kind === "arcana")
     return (
       <ArcanaCatalog
-        key={JSON.stringify([searching, params.get("tier"), params.get("stats")])}
+        key={JSON.stringify([params.get("tier"), params.get("stats")])}
         entries={entries}
-        allEntries={allEntries}
         group={group}
         params={params}
-        searching={searching}
         selectedId={selectedId}
         onSelect={onSelect}
         onFilters={props.onFilters}
@@ -262,11 +248,11 @@ export function WarehouseCatalog(props: CatalogProps) {
       <EnchantmentCatalog entries={entries} groups={groups} group={group} selectedId={selectedId} onSelect={onSelect} />
     )
   if (props.itemView.layout === "list")
-    // A new search, filter or order starts the list again from its first rows.
+    // A new filter or order starts the list again from its first rows.
     return <ItemList view={props.itemView} scope={params.toString()} selectedId={selectedId} onSelect={onSelect} />
   return (
     <ItemBoard
-      items={allEntries.filter((entry): entry is WarehouseItem => entry.kind === "items")}
+      items={entries.filter((entry): entry is WarehouseItem => entry.kind === "items")}
       groups={groups}
       view={props.itemView}
       selectedId={selectedId}
