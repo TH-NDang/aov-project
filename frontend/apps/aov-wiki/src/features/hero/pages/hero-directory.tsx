@@ -66,7 +66,9 @@ function FilterSheetChoices<Value extends string>({
 
 /**
  * Marks a pinned heading once the page has scrolled under it, so it takes the header's glass only while it covers the
- * list. The marker is an empty element placed right before the heading.
+ * list. The marker is an empty element placed right before the heading: once it has passed the heading's pinned line,
+ * the heading is pinned. A scroll listener rather than an intersection observer, because a jump (a letter of the
+ * rail, a restored scroll) moves the marker from below the screen to above it without ever crossing it.
  */
 function usePinnedHeading(active: boolean) {
   const heading = useRef<HTMLElement>(null)
@@ -75,18 +77,28 @@ function usePinnedHeading(active: boolean) {
     const element = heading.current
     const start = marker.current
     if (!active || !element || !start) return
-    if (typeof IntersectionObserver === "undefined") {
-      element.setAttribute("data-stuck", "")
-      return
+    let line = 0
+    let frame = 0
+    const update = () => {
+      frame = 0
+      element.toggleAttribute("data-stuck", start.getBoundingClientRect().top < line)
     }
-    const top = parseFloat(getComputedStyle(element).top) || 0
-    const observer = new IntersectionObserver(
-      ([entry]) =>
-        element.toggleAttribute("data-stuck", !entry!.isIntersecting && entry!.boundingClientRect.top <= top + 1),
-      { rootMargin: `${-(top + 1)}px 0px 0px 0px` },
-    )
-    observer.observe(start)
-    return () => observer.disconnect()
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    const measure = () => {
+      line = parseFloat(getComputedStyle(element).top) || 0
+      update()
+    }
+    measure()
+    // Capture catches a scroll of any element, whichever box ends up scrolling the page.
+    document.addEventListener("scroll", schedule, { capture: true, passive: true })
+    window.addEventListener("resize", measure)
+    return () => {
+      document.removeEventListener("scroll", schedule, { capture: true })
+      window.removeEventListener("resize", measure)
+      cancelAnimationFrame(frame)
+    }
   }, [active])
   return { heading, marker }
 }
