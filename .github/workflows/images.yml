@@ -15,9 +15,9 @@ concurrency:
 env:
   # Frontend configuration is compiled in (infra/web/Dockerfile). Set the repository variable for another origin.
   PUBLIC_ORIGIN: ${{ vars.STACK_PUBLIC_ORIGIN || 'https://athahub.com' }}
-  # Pictures are asked for resized through Cloudflare image transformations; set the variable to "off" to serve them
-  # at full size.
-  IMAGE_RESIZE: ${{ vars.STACK_IMAGE_RESIZE || 'cloudflare' }}
+  # Pictures are asked for at the size they are drawn, from the copies wiki-service keeps beside them in R2 (ADR-055).
+  # Set the variable to "cloudflare" for Cloudflare image transformations instead, or "off" for full-size pictures.
+  IMAGE_RESIZE: ${{ vars.STACK_IMAGE_RESIZE || 'copies' }}
 jobs:
   build:
     runs-on: ubuntu-latest

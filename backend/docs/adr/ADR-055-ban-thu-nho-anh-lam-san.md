@@ -48,8 +48,8 @@ mức yêu cầu riêng); làm sẵn các bản lúc tải lên và lưu trên R
   chúng. Worker kiểm tra lại sau khi ghi; version bị xóa giữa chừng thì nó tự xóa các bản vừa ghi.
 - **Theo dõi**: `GET /admin/storage/sized-copies` (tiến độ), nhóm `SIZED_COPIES` trong `GET /admin/storage/summary`;
   Admin hiện cả hai ở Quản lý tệp > Dung lượng.
-- **Wiki**: `VITE_IMAGE_RESIZE=copies` lấy bản thu nhỏ (`lib/sized-image.ts`, cùng danh sách bề rộng). `cloudflare` giữ
-  cách cũ cho tới khi mọi ảnh cũ có bản thu nhỏ; sau đó mặc định của `images.yml` chuyển sang `copies`. Bản thu nhỏ chưa
+- **Wiki**: `VITE_IMAGE_RESIZE=copies` lấy bản thu nhỏ (`lib/sized-image.ts`, cùng danh sách bề rộng). Mặc định của
+  `images.yml` là `copies` từ khi mọi ảnh cũ đã có bản thu nhỏ; `cloudflare` chỉ còn để quay lại cách cũ nếu cần. Bản thu nhỏ chưa
   có thì `WikiImage` thử ảnh gốc một lần như trước.
 - **Backup**: `media-backup` bỏ qua bản thu nhỏ (`/assets/*/*/**`); sau khi khôi phục R2, xóa `copy_widths` để worker
   làm lại (infra/README.md).

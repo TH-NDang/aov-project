@@ -215,9 +215,10 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   cạnh bản gốc (`/assets/{a}/{v}/w{width}.webp`, không bao giờ rộng hơn ảnh gốc, ADR-055). Khi build có
   `VITE_IMAGE_RESIZE=copies`, `lib/sized-image.ts` chọn bản làm sẵn đúng cỡ khung vẽ: `WikiImage` nhận `frameWidth`
   (hoặc lấy `width`), tạo `srcset` 1x/2x từ năm bề rộng đó; bản thu nhỏ lỗi thì tự quay về ảnh gốc một lần.
-  `VITE_IMAGE_RESIZE=cloudflare` là cách cũ (Cloudflare Image Transformations, bề rộng 64…1536, hạn mức 5.000 lượt mỗi
-  tháng), chỉ giữ tới khi mọi ảnh cũ đã có bản thu nhỏ. Ảnh nền mờ dùng 384–512px, ảnh đầu trang chủ 1536px, ảnh tải
-  trước trong khung xem trang phục cùng cỡ với ảnh sẽ vẽ. Để trống biến thì mọi ảnh giữ địa chỉ gốc.
+  Bản build của CI dùng `copies` từ 12/12/2026. `VITE_IMAGE_RESIZE=cloudflare` là cách cũ (Cloudflare Image
+  Transformations, bề rộng 64…1536, hạn mức 5.000 lượt mỗi tháng), chỉ còn để quay lại nếu cần. Ảnh nền mờ dùng
+  384–512px, ảnh đầu trang chủ 1536px, ảnh tải trước trong khung xem trang phục cùng cỡ với ảnh sẽ vẽ. Để trống biến
+  thì mọi ảnh giữ địa chỉ gốc.
 - Ảnh đã cache vẫn được nhận diện khi gắn vào trang. Đổi nguồn ảnh tạo trạng thái chờ riêng; kết quả tải/giải mã cũ không làm hiện nhầm ảnh mới. Lỗi chân dung thử ảnh head, lỗi ảnh lớn thử portrait; hết nguồn thì dùng chỗ giữ chỗ hoặc thông báo thiếu ảnh, không hiện biểu tượng ảnh hỏng của trình duyệt.
 - Dữ liệu đã có trong cache vẫn hiển thị nếu lần cập nhật nền bị lỗi. Hiệu ứng chờ và chuyển ảnh tắt khi thiết bị bật giảm chuyển động.
 
