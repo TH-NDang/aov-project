@@ -125,12 +125,16 @@ class HeroSearchIndexTest {
         var sourced = new Skill("skill-1-2", SkillKind.ACTIVE, null, 1, null,
                 List.of(new SkillTranslation("vi-VN", "Chém", "")),
                 List.of(new Effect("SOURCE_SNAPSHOT", Map.of("sourceSlot", 2))));
+        var named = new Skill("skill-2-1", SkillKind.ACTIVE, null, 2, null,
+                List.of(new SkillTranslation("vi-VN", "Lướt", "")),
+                List.of(new Effect("SOURCE_SNAPSHOT", Map.of("sourceSlot", "skill_3"))));
         var captured = skill("capture-skill-3", SkillKind.ACTIVE, 2, null, "Cuối", "Ultimate");
         var unknown = skill("spin", SkillKind.OTHER, 3, null, "Xoay", "Spin");
         var zero = skill("skill-0-1", SkillKind.ACTIVE, 4, null, "Khác", "Other");
 
         assertThat(HeroSearchIndex.slot(passive)).isZero();
         assertThat(HeroSearchIndex.slot(sourced)).isEqualTo(2);
+        assertThat(HeroSearchIndex.slot(named)).isEqualTo(3);
         assertThat(HeroSearchIndex.slot(captured)).isEqualTo(3);
         assertThat(HeroSearchIndex.slot(unknown)).isNull();
         assertThat(HeroSearchIndex.slot(zero)).isNull();

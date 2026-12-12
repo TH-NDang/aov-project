@@ -38,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class HeroSearchIndex {
     private static final Pattern SLOT_KEY = Pattern.compile("(?:skill|capture-skill)-(\\d+)(?:-\\d+)?");
+    private static final Pattern SOURCE_SLOT = Pattern.compile("skill_(\\d+)");
 
     private final HeroQueries queries;
     private final HeroSkillSnapshots skills;
@@ -112,11 +113,10 @@ public class HeroSearchIndex {
         }
 
         var source = skill.effects().stream().filter(effect -> "SOURCE_SNAPSHOT".equals(effect.effectType()))
-                .map(effect -> effect.metadata().get("sourceSlot")).filter(Number.class::isInstance)
-                .map(Number.class::cast).findFirst();
-        if (source.isPresent()) {
-            double value = source.get().doubleValue();
-            return value > 0 && value == Math.rint(value) ? (int) value : null;
+                .map(effect -> effect.metadata().get("sourceSlot")).filter(Objects::nonNull).findFirst();
+        var sourced = source.map(HeroSearchIndex::sourceSlot);
+        if (sourced.isPresent()) {
+            return sourced.get();
         }
         var key = SLOT_KEY.matcher(skill.skillKey());
         if (!key.matches()) {
@@ -124,6 +124,20 @@ public class HeroSearchIndex {
         }
         int number = Integer.parseInt(key.group(1));
         return number > 0 ? number : null;
+    }
+
+    /** The slot an imported source names: a number, or {@code skill_2} as the source writes it. */
+    private static @Nullable Integer sourceSlot(Object value) {
+        if (value instanceof Number number) {
+            double slot = number.doubleValue();
+            return slot > 0 && slot == Math.rint(slot) ? (int) slot : null;
+        }
+        var named = SOURCE_SLOT.matcher(value.toString());
+        if (!named.matches()) {
+            return null;
+        }
+        int slot = Integer.parseInt(named.group(1));
+        return slot > 0 ? slot : null;
     }
 
     private static Set<UUID> iconIds(Map<UUID, List<Skill>> skillsByHero, Map<UUID, Map<String, UUID>> fromLibrary) {
