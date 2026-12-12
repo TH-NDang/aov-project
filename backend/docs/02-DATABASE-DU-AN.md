@@ -771,9 +771,9 @@ thẳng vào tướng, cho ảnh không bản nào dùng. Ảnh theo bản đư�
 | id | UUID PK |
 | hero_id | UUID NOT NULL, FK → `hero.hero(id)` |
 | asset_id | UUID NOT NULL — logical ref tới `media.media_asset` |
-| kind | VARCHAR(16): `HERO_ART`, `SKIN`, `SKILL`, `STICKER`, `OTHER` |
-| caption | TEXT NULL, tối đa 500 ký tự |
-| part_key | VARCHAR(64) NULL — mã chiêu hoặc trang phục ảnh nói tới |
+| kind | VARCHAR(16): `HERO_ART`, `SKIN`, `SKILL`, `STICKER`, `STATE` (từ `V114`, [ADR-056](adr/ADR-056-anh-nhieu-trang-thai.md)), `OTHER` |
+| caption | TEXT NULL, tối đa 500 ký tự; với `STATE` là tên trạng thái, bắt buộc, tối đa 40 ký tự (kiểm ở ứng dụng) |
+| part_key | VARCHAR(64) NULL — mã chiêu hoặc trang phục ảnh nói tới; với `STATE`, trống là vẻ ngoài của chính tướng |
 | until_patch_variant_id | UUID NULL — ảnh của giai đoạn trước patch này |
 | sort_order | INTEGER NOT NULL |
 | lock_version | BIGINT NOT NULL — client thấy là `version` / `expectedVersion` |

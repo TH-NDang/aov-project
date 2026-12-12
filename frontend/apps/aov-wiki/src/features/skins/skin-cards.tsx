@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import { useState, type CSSProperties } from "react"
 import { Link } from "react-router"
 import {
   SKIN_RANK_LETTERS,
@@ -14,6 +14,7 @@ import type { SkinEntry, SkinGroup } from "../../lib/skin-api"
 import { skinPlace } from "../../lib/skin-groups"
 import { SkinIcon } from "../../components/skin-icon"
 import { WikiTip } from "../../components/wiki-tip"
+import { ArtStates, useArtStates } from "../../components/art-states"
 import { HeroHead, SkinArtwork, SkinBadgeImage, skinId } from "../../components/skin-preview"
 
 type Text = ReturnType<typeof useWikiText>
@@ -93,7 +94,7 @@ export function SkinCard({
         .join(" — ")}
       onClick={() => onOpen(skin)}
     >
-      <SkinArtwork skin={skin} card />
+      <SkinCardArt skin={skin} />
       <SkinBadgeImage key={skin.badge?.icon?.currentVersion?.url} badge={skin.badge} />
       <span className="wiki-skin-card-caption">
         {showHero && <span className="wiki-skin-card-hero">{skin.heroName}</span>}
@@ -113,6 +114,27 @@ export function SkinCard({
     </WikiTip>
   ) : (
     card
+  )
+}
+
+/**
+ * The card's picture: a skin that goes through states shows them in turn (ADR-056), with the ticks under the badge;
+ * any other skin, or one whose state pictures cannot load, shows its usual picture.
+ */
+function SkinCardArt({ skin }: { skin: SkinEntry }) {
+  const states = useArtStates(skin.heroId, skin.skinKey)
+  const [failed, setFailed] = useState(false)
+  if (!states || failed) return <SkinArtwork skin={skin} card />
+  return (
+    <ArtStates
+      look={states.look}
+      offset={states.offset}
+      frameWidth={128}
+      width="278"
+      height="436"
+      marksTop={skin.badge ? 38 : undefined}
+      onFail={() => setFailed(true)}
+    />
   )
 }
 

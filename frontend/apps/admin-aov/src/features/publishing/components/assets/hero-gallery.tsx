@@ -19,7 +19,7 @@ import { publishingKeys } from "@/lib/api/publishing-api"
 import { NativeSelect } from "@/components/native-select"
 import { Input } from "@aov/ui/components/input"
 
-export type GalleryKind = "HERO_ART" | "SKIN" | "SKILL" | "STICKER" | "OTHER"
+export type GalleryKind = "HERO_ART" | "SKIN" | "SKILL" | "STICKER" | "STATE" | "OTHER"
 export interface GalleryImage {
   assetId: string
   kind: GalleryKind
@@ -43,6 +43,7 @@ const KINDS: { key: GalleryKind | "ALL"; label: string }[] = [
   { key: "SKIN", label: "Trang phục" },
   { key: "SKILL", label: "Kỹ năng" },
   { key: "STICKER", label: "Sticker" },
+  { key: "STATE", label: "Trạng thái" },
   { key: "OTHER", label: "Khác" },
 ]
 const KIND_NAMES = Object.fromEntries(KINDS.map(({ key, label }) => [key, label])) as Record<GalleryKind, string>
@@ -69,6 +70,10 @@ const UPLOAD_TYPES: Record<GalleryKind, { value: string; label: string }[]> = {
   SKIN: [{ value: "HERO_SKIN_ART", label: "Ảnh trang phục" }],
   SKILL: [{ value: "HERO_SKILL_ICON", label: "Biểu tượng kỹ năng" }],
   STICKER: [{ value: "CHIBI_STICKER", label: "Sticker chibi" }],
+  STATE: [
+    { value: "HERO_PORTRAIT", label: "Chân dung" },
+    { value: "HERO_SKIN_ART", label: "Ảnh trang phục" },
+  ],
   OTHER: [{ value: "OTHER", label: "Khác" }],
 }
 
@@ -89,7 +94,8 @@ const inPeriod = (image: GalleryImage, period: Period) =>
 function imageShape(image: GalleryImage): "wide" | "tall" | "square" {
   const place = role(image)
   if (place === "SPLASH" || place === "SKIN_ART" || (place === "GALLERY" && image.kind === "SKIN")) return "wide"
-  if (place === "PORTRAIT" || place === "SKIN_PORTRAIT") return "tall"
+  if (place === "PORTRAIT" || place === "SKIN_PORTRAIT" || (place === "GALLERY" && image.kind === "STATE"))
+    return "tall"
   return "square"
 }
 
@@ -585,7 +591,12 @@ function GalleryDetail({
 
 type AttachmentValue = { kind: GalleryKind; caption: string; partKey: string; untilPatchVariantId: string }
 
-/** What an attached image is: its kind, a caption, the skill or skin it shows, and the patch it belongs before. */
+/**
+ * What an attached image is: its kind, a caption, the skill or skin it shows, and the patch it belongs before. A state
+ * (ADR-056) is one picture of a look that goes through states, such as a male and a female body: its caption is the
+ * state's name, it belongs to the hero's own look or to one skin, and Wiki list cards show the states of a look in turn,
+ * in gallery order, once it has two.
+ */
 function AttachmentForm({
   content,
   locale,
@@ -622,12 +633,13 @@ function AttachmentForm({
           key: skill.skillKey,
           label: [skillLabel(skill), selectSkillTranslation(skill, locale)?.name].filter(Boolean).join(": "),
         }))
-      : value.kind === "SKIN"
+      : value.kind === "SKIN" || value.kind === "STATE"
         ? (content.SKINS?.skins ?? []).map((skin) => ({
             key: skin.skinKey,
             label: pickTranslation(skin.translations, locale)?.name ?? skin.skinKey,
           }))
         : []
+  const state = value.kind === "STATE"
 
   return (
     <form
@@ -641,7 +653,7 @@ function AttachmentForm({
             kind: value.kind,
             caption: value.caption.trim() || null,
             partKey: value.partKey || null,
-            untilPatchVariantId: value.untilPatchVariantId || null,
+            untilPatchVariantId: state ? null : value.untilPatchVariantId || null,
           })
         } catch (failure) {
           setError(errorMessage(failure))
@@ -667,15 +679,22 @@ function AttachmentForm({
       </label>
       {children?.(value.kind)}
       <label className="grid gap-1.5">
-        <span className="type-label">Mô tả ngắn</span>
+        <span className="type-label">{state ? "Tên trạng thái" : "Mô tả ngắn"}</span>
         <Input
-          maxLength={500}
-          placeholder="Ví dụ: Biểu tượng Chiêu 1 trước khi làm lại"
+          maxLength={state ? 40 : 500}
+          required={state}
+          placeholder={state ? "Ví dụ: Nam, Nữ" : "Ví dụ: Biểu tượng Chiêu 1 trước khi làm lại"}
           value={value.caption}
           disabled={busy}
           onChange={(event) => setValue({ ...value, caption: event.target.value })}
         />
       </label>
+      {state && (
+        <p className="type-meta text-muted-foreground">
+          Thẻ trong danh sách của Wiki hiện lần lượt các trạng thái theo thứ tự trong thư viện, khi có từ 2 ảnh trở lên.
+          Ảnh chân dung nên cùng khung với thẻ (3:4) và mặt nhân vật ở cùng chỗ.
+        </p>
+      )}
       {parts.length > 0 && (
         <label className="grid gap-1.5">
           <span className="type-label">{value.kind === "SKILL" ? "Kỹ năng" : "Trang phục"}</span>
@@ -685,7 +704,7 @@ function AttachmentForm({
             disabled={busy}
             onChange={(event) => setValue({ ...value, partKey: event.target.value })}
           >
-            <option value="">Không gắn</option>
+            <option value="">{state ? "Ảnh của tướng" : "Không gắn"}</option>
             {parts.map((part) => (
               <option key={part.key} value={part.key}>
                 {part.label}
@@ -694,7 +713,7 @@ function AttachmentForm({
           </NativeSelect>
         </label>
       )}
-      <label className="grid gap-1.5">
+      <label className="grid gap-1.5" hidden={state}>
         <span className="type-label">Dùng trước patch</span>
         <NativeSelect
           className="w-full"
@@ -750,6 +769,7 @@ function AddToGallery({
     SKIN: "HERO_SKIN_ART",
     SKILL: "HERO_SKILL_ICON",
     STICKER: "CHIBI_STICKER",
+    STATE: "HERO_PORTRAIT",
     OTHER: "OTHER",
   })
   const [missing, setMissing] = useState(false)

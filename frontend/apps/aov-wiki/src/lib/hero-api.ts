@@ -22,6 +22,7 @@ export const heroKeys = {
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
   prices: (region: string) => ["wiki", "hero-prices", region] as const,
   releases: (region: string) => ["wiki", "hero-releases", region] as const,
+  artStates: ["wiki", "hero-art-states"] as const,
   history: (heroId: string, locale: string, region: string) =>
     ["wiki", "hero-history", heroId, locale, region] as const,
   statRules: ["wiki", "hero-stat-rules"] as const,
@@ -441,6 +442,33 @@ export function heroReleasesQuery(region: string) {
   return queryOptions({
     queryKey: heroKeys.releases(region),
     queryFn: ({ signal }) => wikiGet<HeroReleaseIndex>(`/hero-releases?${new URLSearchParams({ region })}`, signal),
+    staleTime: 300_000,
+    retry: false,
+  })
+}
+
+/** One state of a look, such as the male or the female body of a hero (ADR-056). */
+export interface HeroArtState {
+  label: string
+  image: HeroMedia
+}
+
+/** A hero's own look, or one skin's, that goes through two states or more, in the order lists show them. */
+export interface HeroArtLook {
+  heroId: string
+  /** The skin whose states these are; null for the hero's own look. */
+  skinKey: string | null
+  states: HeroArtState[]
+}
+
+export interface HeroArtLookIndex {
+  items: HeroArtLook[]
+}
+
+export function heroArtStatesQuery() {
+  return queryOptions({
+    queryKey: heroKeys.artStates,
+    queryFn: ({ signal }) => wikiGet<HeroArtLookIndex>("/hero-art-states", signal),
     staleTime: 300_000,
     retry: false,
   })

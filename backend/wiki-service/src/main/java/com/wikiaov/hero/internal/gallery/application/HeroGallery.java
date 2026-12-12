@@ -48,12 +48,17 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class HeroGallery {
+    /** A state's name sits on a small chip over the picture. */
+    static final int STATE_LABEL_LIMIT = 40;
+
     private static final Map<HeroGalleryKind, Set<MediaSemanticType>> ACCEPTED = Map.of(
             HeroGalleryKind.HERO_ART, EnumSet.of(MediaSemanticType.HERO_HEAD, MediaSemanticType.HERO_PORTRAIT,
                     MediaSemanticType.HERO_SPLASH),
             HeroGalleryKind.SKIN, EnumSet.of(MediaSemanticType.HERO_SKIN_ART),
             HeroGalleryKind.SKILL, EnumSet.of(MediaSemanticType.HERO_SKILL_ICON),
             HeroGalleryKind.STICKER, EnumSet.of(MediaSemanticType.CHIBI_STICKER),
+            HeroGalleryKind.STATE, EnumSet.of(MediaSemanticType.HERO_PORTRAIT, MediaSemanticType.HERO_SKIN_ART,
+                    MediaSemanticType.HERO_SPLASH),
             HeroGalleryKind.OTHER, EnumSet.allOf(MediaSemanticType.class));
 
     private final HeroGalleryItemRepository items;
@@ -136,7 +141,7 @@ public class HeroGallery {
         }
         var kind = kind(input.kind());
         requireAsset(input.assetId(), kind);
-        String caption = caption(input.caption());
+        String caption = caption(kind, input.caption());
         String partKey = partKey(input.partKey());
         requirePatch(input.untilPatchVariantId());
         if (items.existsByHeroIdAndAssetId(heroId, input.assetId())) {
@@ -182,7 +187,7 @@ public class HeroGallery {
         }
         var kind = kind(input.kind());
         requireAsset(item.getAssetId(), kind);
-        String caption = caption(input.caption());
+        String caption = caption(kind, input.caption());
         String partKey = partKey(input.partKey());
         requirePatch(input.untilPatchVariantId());
 
@@ -226,7 +231,7 @@ public class HeroGallery {
     private static HeroGalleryKind kind(@Nullable String value) {
         var kind = EnumNames.find(HeroGalleryKind.class, value);
         if (kind == null) {
-            throw HeroValidation.invalid("The gallery kind must be HERO_ART, SKIN, SKILL, STICKER or OTHER.");
+            throw HeroValidation.invalid("The gallery kind must be HERO_ART, SKIN, SKILL, STICKER, STATE or OTHER.");
         }
         return kind;
     }
@@ -243,10 +248,13 @@ public class HeroGallery {
         }
     }
 
-    private static @Nullable String caption(@Nullable String value) {
+    private static @Nullable String caption(HeroGalleryKind kind, @Nullable String value) {
         String caption = value == null ? "" : value.strip();
         if (caption.length() > 500) {
             throw HeroValidation.invalid("A gallery caption has at most 500 characters.");
+        }
+        if (kind == HeroGalleryKind.STATE && (caption.isEmpty() || caption.length() > STATE_LABEL_LIMIT)) {
+            throw HeroValidation.invalid("A state needs a name of at most " + STATE_LABEL_LIMIT + " characters.");
         }
         return caption.isEmpty() ? null : caption;
     }

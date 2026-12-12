@@ -1,5 +1,6 @@
 package com.wikiaov.hero.internal.gallery.persistence;
 
+import com.wikiaov.hero.internal.gallery.domain.HeroGalleryKind;
 import com.wikiaov.hero.internal.gallery.persistence.entity.HeroGalleryItem;
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +16,10 @@ public interface HeroGalleryItemRepository extends JpaRepository<HeroGalleryItem
     boolean existsByHeroIdAndAssetId(UUID heroId, UUID assetId);
 
     List<HeroGalleryItem> findByAssetId(UUID assetId);
+
+    /** Images of one kind still in use (no "until patch"), by hero and then in gallery order. */
+    List<HeroGalleryItem> findByKindAndUntilPatchVariantIdIsNullOrderByHeroIdAscSortOrderAscCreatedAtAsc(
+            HeroGalleryKind kind);
 
     @Query("select coalesce(max(i.sortOrder), -1) from HeroGalleryItem i where i.heroId = :heroId")
     int lastSortOrder(UUID heroId);

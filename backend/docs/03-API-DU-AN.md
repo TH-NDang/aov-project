@@ -2055,7 +2055,7 @@ GET /api/wiki/v1/admin/heroes/{heroId}/gallery?locale=vi-VN
 
 Quyền `catalog:read`. Trả `{items}`, mỗi mục là một ảnh:
 
-- `assetId`, `kind` (`HERO_ART`, `SKIN`, `SKILL`, `STICKER`, `OTHER`), `roles` (nơi ảnh hiện, ví dụ `PORTRAIT`,
+- `assetId`, `kind` (`HERO_ART`, `SKIN`, `SKILL`, `STICKER`, `STATE`, `OTHER`), `roles` (nơi ảnh hiện, ví dụ `PORTRAIT`,
   `SKIN_ART:<skinKey>`, `SKILL_ICON:<skillKey>`, `SKILL_LIBRARY:<skillKey>`, `GALLERY`), `partKey`, `partName` (tên
   chiêu hoặc trang phục theo `locale`, rơi về `vi-VN`).
 - `current`: ảnh đang hiện ở bản đang hiệu lực, hoặc là ảnh thư viện kỹ năng.
@@ -2078,8 +2078,11 @@ Quyền `hero:write`, có hiệu lực ngay, không cần xuất bản lại tư
 ảnh vẫn ở media, trả 204.
 
 - Ảnh phải tồn tại, còn hiệu lực và có loại hợp với `kind`: `HERO_ART` nhận ảnh đại diện, chân dung, nền; `SKIN` nhận
-  ảnh trang phục; `SKILL` nhận icon kỹ năng; `STICKER` nhận sticker chibi; `OTHER` nhận mọi loại. Sai trả 422
-  `HERO_INVALID_MEDIA`.
+  ảnh trang phục; `SKILL` nhận icon kỹ năng; `STICKER` nhận sticker chibi; `STATE` nhận chân dung, ảnh trang phục, ảnh
+  nền; `OTHER` nhận mọi loại. Sai trả 422 `HERO_INVALID_MEDIA`.
+- `STATE` ([ADR-056](adr/ADR-056-anh-nhieu-trang-thai.md)) là một trạng thái của vẻ ngoài: `caption` là tên trạng thái,
+  bắt buộc, tối đa 40 ký tự (sai trả 422 `HERO_INVALID_CONTENT`); `partKey` trống là vẻ ngoài của chính tướng, có mã trang
+  phục là trạng thái của trang phục đó; thứ tự là `sortOrder`.
 - `caption` tối đa 500 ký tự, `partKey` tối đa 64 ký tự, `untilPatchVariantId` phải là patch của bộ quy tắc; sai trả
   422 `HERO_INVALID_CONTENT`.
 - Gắn trùng một ảnh hoặc `expectedVersion` cũ trả 409 `HERO_GALLERY_ITEM_CONFLICT`. Mục không thuộc tướng trả 404
@@ -3047,6 +3050,16 @@ viện tướng, `{region, releases: [{heroId, releasedOn, datePrecision, source
 trang. Tướng nhiều dạng có một dòng cho mỗi dạng, theo id của dạng; tướng chưa ghi ngày không có dòng. `sourceUrl` là
 nguồn đầu tiên mà ngày dựa vào, không bao giờ là nguồn đối chiếu, và bị bỏ khi không có. Chỉ nhận `region`; tham số lạ
 hay mã thị trường sai trả 400.
+
+```http
+GET /api/wiki/v1/hero-art-states
+```
+
+Công khai (12/12/2026, [ADR-056](adr/ADR-056-anh-nhieu-trang-thai.md)): mọi vẻ ngoài có từ hai trạng thái trở lên, cho
+thẻ danh sách hiện lần lượt, `{items: [{heroId, skinKey, states: [{label, image}]}]}`. `skinKey` là `null` với vẻ ngoài
+của chính tướng; tướng nhiều dạng theo id của dạng; `image` có dạng `MediaAssetReference` như ảnh của tướng. Chỉ tướng đã
+xuất bản, chỉ ảnh `STATE` không có `untilPatchVariantId` và dùng được, theo thứ tự trong thư viện; vẻ ngoài còn một trạng
+thái bị bỏ. Không phân trang, không nhận tham số; tham số lạ trả 400.
 
 `price` là `null` khi chưa có thông tin. PUT giá nhận `availability` (bắt buộc), `goldPrice`, `voucherPrice`, `capturedOn` (mặc định hôm nay), `needsReview`, `note`. PUT trang phục nhận `method` (bắt buộc), `voucherPrice` (chỉ giữ khi `VOUCHER`), `eventName` (chỉ giữ khi `EVENT`), `capturedOn`, `needsReview`, `note`. Giá trị lạ trả 422, tướng hoặc trang phục không tồn tại trả 404.
 
