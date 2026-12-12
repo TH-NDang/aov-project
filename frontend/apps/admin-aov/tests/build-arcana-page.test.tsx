@@ -97,7 +97,7 @@ test("the page's ring shows its level, each piece counted at its tier", async ()
   assert.ok(view.container.querySelector('[role="img"][aria-label="Bảng ngọc cấp 30"]'))
 })
 
-test("pressing a build's arcana ring shows what the page gives in all", async () => {
+test("pressing a build's arcana ring shows the page card: each arcana and what the page gives in all", async () => {
   const view = await render(
     <BuildParts
       parts={{
@@ -113,9 +113,15 @@ test("pressing a build's arcana ring shows what the page gives in all", async ()
       withArcana
     />,
   )
-  assert.equal(document.querySelector('[aria-label="Tổng chỉ số ngọc"]'), null)
+  assert.equal(document.querySelector('[role="dialog"]'), null)
   await click(button("Bảng ngọc cấp 60", view.container), "arcana ring")
-  const totals = await waitFor(() => document.querySelector('[role="dialog"][aria-label="Tổng chỉ số ngọc"]'))
+  const totals = await waitFor(() => document.querySelector('[role="dialog"][aria-label="Bảng ngọc"]'))
+  const gems = [...totals.querySelectorAll(".aov-arcana-card-gem")].map((gem) => gem.getAttribute("aria-label"))
+  assert.equal(gems.length, 2)
+  assert.ok(
+    gems.every((label) => /×10$/.test(label ?? "")),
+    gems.join(", "),
+  )
   assert.match(totals.textContent ?? "", /Công vật lý\s*\+32/)
   assert.match(totals.textContent ?? "", /Máu tối đa\s*\+750/)
 })

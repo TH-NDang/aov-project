@@ -60,7 +60,7 @@ export function CatalogSource({ catalog, kind, what }: { catalog: Catalog; kind:
 export function LoadoutStatus({ status, progress }: { status: ObservationStatus; progress: string }) {
   const text = {
     KNOWN: `Đủ ${progress}`,
-    PARTIAL: `Một phần, ${progress}`,
+    PARTIAL: `Đang ghi, ${progress}`,
     NOT_SHOWN: "Nguồn không hiển thị",
     UNKNOWN: "Chưa ghi",
   }[status]

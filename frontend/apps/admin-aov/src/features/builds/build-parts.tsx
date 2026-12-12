@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
-import { ArcanaLevelRing } from "@aov/ui/components/arcana-level-ring"
+import { ArcanaPagePeek } from "@aov/ui/components/arcana-page-card"
 import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
 import { arcanaPageLevel, arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
 import { BUILD_PART_NAMES, enchantmentBranches } from "@aov/ui/lib/hero-builds"
@@ -124,10 +124,21 @@ export function BuildParts({
         <Part name={BUILD_PART_NAMES.arcana[0]}>
           {parts.arcana.length ? (
             <>
-              {/* The page's level ring, as in the game; what the page gives in all shows on hover or a press. */}
-              <ArcanaLevelRing
+              {/* The page's level ring, as in the game; the page's card shows on hover or a press. */}
+              <ArcanaPagePeek
                 level={arcanaPageLevel(arcanaPage, (id) => references.arcana(id)?.tier)}
                 totals={arcanaPageTotals(arcanaPage, (id) => references.arcana(id)?.stats)}
+                pieces={arcanaPage.map(({ id, count }) => {
+                  const entity = references.lookup("arcana", id)
+                  return {
+                    key: id,
+                    name: entity ? referenceName(entity) : "Không còn trong danh mục",
+                    entity,
+                    count,
+                    stats: references.arcana(id)?.stats,
+                  }
+                })}
+                resolveIcon={references.resolveIcon}
                 locale="vi-VN"
                 className="self-start [--aov-arcana-ring-size:42px]"
               />

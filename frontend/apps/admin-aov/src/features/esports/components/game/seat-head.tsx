@@ -1,26 +1,18 @@
 import { Fragment, type ReactNode } from "react"
-import type {
-  ArcanaAllocation,
-  Catalog,
-  GameContent,
-  Participant,
-  Reference,
-  Selection,
-  Side,
-} from "@aov/community-contracts"
+import type { Catalog, GameContent, Participant, Reference, Selection, Side } from "@aov/community-contracts"
 import { EyeOff, Users } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { cn } from "@aov/ui/lib/utils"
 import { MAX_HELD, buildOf, fates, type ItemIndex } from "../../model/build"
 import type { GameSeat, GameView } from "../../model/game-view"
-import { ARCANA_COLORS, MAIN_EMBLEM_TIER, stonesOf, type ArcanaColor, type LoadoutPart } from "../../model/loadout"
+import { MAIN_EMBLEM_TIER, type LoadoutPart } from "../../model/loadout"
 import { participantAt } from "../../model/seat-changes"
 import { partCount, partState, seatState } from "../../model/seat-progress"
 import type { SeatKey } from "../../model/timeline"
 import { HeroIcon } from "../primitives"
 import { ItemIcon } from "./build-item"
 import { ReferenceIcon } from "./loadout-fields"
-import { ArcanaRing } from "./loadout-summary"
+import { ArcanaPageRing } from "./loadout-summary"
 import type { DropZone } from "./picture-drop"
 import "./seat-head.css"
 
@@ -53,7 +45,7 @@ function SeatPart({
     if (state === "hidden") return <EyeOff size={14} />
     if (state === "todo") return <Empty round={part !== "spell" && part !== "equipment"} size={20} />
     if (part === "spell") return picture(catalog?.spells, participant.spell)
-    if (part === "arcana") return <ArcanaRing counts={pageCounts(participant.arcana.entries)} size={20} />
+    if (part === "arcana") return <PageRing participant={participant} catalog={catalog} size={20} />
     if (part === "equipment") return <span className="esp-num">{partCount(participant, part, duration, index)}</span>
     const { entries } = participant.enchantments
     const main = entries.filter((entry) => entry.primary).at(-1) ?? entries[0]
@@ -150,9 +142,22 @@ const PART_WORDS: Record<LoadoutPart, string> = {
   equipment: "món",
 }
 
-/** How many stones of each colour a page records. */
-const pageCounts = (entries: ArcanaAllocation[]) =>
-  Object.fromEntries(ARCANA_COLORS.map(({ code }) => [code, stonesOf(entries, code)])) as Record<ArcanaColor, number>
+/** The level ring of the page a player records, each stone at the tier the catalogue gives it. */
+const PageRing = ({
+  participant,
+  catalog,
+  size,
+}: {
+  participant: Participant
+  catalog?: Catalog | null
+  size: number
+}) => (
+  <ArcanaPageRing
+    stones={participant.arcana.entries.map((stone) => ({ id: stone.selection.id, count: stone.count }))}
+    tierOf={(id) => catalog?.arcana.find((stone) => stone.id === id)?.tier}
+    size={size}
+  />
+)
 
 /** A place nothing is recorded in yet. */
 const Empty = ({ round, size }: { round?: boolean; size: number }) => (
@@ -227,7 +232,7 @@ export function BuildBoard({
     )
   }
 
-  const { enchantments, arcana } = participant
+  const { enchantments } = participant
   const primary = enchantments.entries.filter((entry) => entry.primary)
   const secondary = enchantments.entries.filter((entry) => !entry.primary)
   const main = primary.find((entry) => entry.tier === MAIN_EMBLEM_TIER) ?? primary.at(-1)
@@ -257,7 +262,7 @@ export function BuildBoard({
           </span>
         </span>,
       )}
-      {place("arcana", <ArcanaRing counts={pageCounts(arcana.entries)} size={36} />)}
+      {place("arcana", <PageRing participant={participant} catalog={catalog} size={36} />)}
       {place(
         "equipment",
         <span className="esp-board-items">
