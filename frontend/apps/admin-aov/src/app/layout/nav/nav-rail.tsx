@@ -85,8 +85,8 @@ function FloatingList({ areas, peek }: { areas: NavArea[]; peek: RailPeek }) {
 }
 
 /**
- * The rail along the left edge of wide screens: the brand, search, the five areas and the account. It stays on the
- * night colour in both themes, like the game's own menu column.
+ * The rail along the left edge of wide screens: the brand, search, the five areas and the account. It keeps the Wiki's
+ * night on the dark theme, like the game's own menu column, and the page list's surface on the light one.
  */
 export function NavRail({ peek }: { peek: RailPeek }) {
   const { areas, canDock, panelOpen, togglePanel } = useAdminNav()

@@ -231,9 +231,11 @@ Trạng thái trống và không tìm thấy dùng linh vật kèm một câu n�
 ## Admin
 
 Điều hướng nằm trong `src/app/layout/nav/`, khu vực và trang khai báo ở `NAV_AREAS` trong `src/app/nav.ts`. Thanh biểu
-tượng bên trái luôn dùng màu đêm và viền vàng của Wiki (`--aov-wiki-*`) ở cả hai theme, như cột menu trong game; khu vực
-của trang đang đọc có ổ biểu tượng viền vàng sáng. Danh sách trang và tấm trượt trên điện thoại theo theme
-(`--sidebar*`, `--aov-accent*`). Kiểu dáng ở `admin-nav.css`, class có tiền tố `adm-`.
+tượng bên trái và thanh dưới trên điện thoại theo theme qua các biến `--adm-rail-*`: ở giao diện tối là màu đêm và viền
+vàng của Wiki (`--aov-wiki-*`), như cột menu trong game; ở giao diện sáng là nền của danh sách trang bên cạnh
+(`--aov-surface`) và màu nhấn (`--aov-accent*`), dấu AOV nằm trên ô màu đêm như ở thanh trên của điện thoại. Khu vực
+của trang đang đọc có ổ biểu tượng viền vàng. Danh sách trang và tấm trượt trên điện thoại theo theme (`--sidebar*`,
+`--aov-accent*`). Kiểu dáng ở `admin-nav.css`, class có tiền tố `adm-`.
 
 ## Trang đăng nhập
 
