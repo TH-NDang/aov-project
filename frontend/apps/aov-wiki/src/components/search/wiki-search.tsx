@@ -31,9 +31,16 @@ function useFindings(entries: SearchEntry[], search: string, locale: string, pag
     if (!query) return { ranked: [], groups: [] }
     const ranked = rankEntries(entries, query, locale, { worstRank: WORST_RANK })
     const best = ranked.find((result) => result.entry.kind !== "filter")
+    const filter = ranked.find((result) => result.entry.kind === "filter")
+    // Quick filters come last, unless one answers better than anything else, as a role or a lane typed in full does.
+    const filtersFirst = !!filter && (!best || filter.rank < best.rank)
     return {
       ranked,
-      groups: groupResults(ranked, SEARCH_KINDS, { first: pageKind, last: "filter" }),
+      groups: groupResults(
+        ranked,
+        SEARCH_KINDS,
+        filtersFirst ? { first: "filter" } : { first: pageKind, last: "filter" },
+      ),
       top: best && best.rank <= CONFIDENT_RANK ? best.entry : undefined,
     }
   }, [entries, search, locale, pageKind])

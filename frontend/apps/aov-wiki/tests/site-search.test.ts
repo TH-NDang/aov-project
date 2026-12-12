@@ -53,9 +53,12 @@ test("a match on a related name ranks below a match on the entry's own name", ()
   assert.equal(related, MATCH_RANK.exact + MATCH_RANK.related)
 })
 
-test("the longer text answers last, and only when it holds every word", () => {
+test("the longer text answers last, and only when it holds the search as typed, starting a word", () => {
   assert.equal(rank(["Thương Xuyên Phá"], "hut mau", { text: "+10% Hút máu" }), MATCH_RANK.text)
   assert.equal(rank(["Thương Xuyên Phá"], "hut giap", { text: "+10% Hút máu" }), undefined)
+  // Words found apart in a long text are not what was meant.
+  assert.equal(rank(["Giáp Gaia"], "tro thu", { text: "Chịu sát thương trong 3 giây" }), undefined)
+  assert.equal(rank(["Giáp Gaia"], "uong", { text: "Chịu sát thương" }), undefined)
   // Two letters find too much in a long text.
   assert.equal(rank(["Thương Xuyên Phá"], "ut", { text: "+10% Hút máu" }), undefined)
 })
@@ -75,6 +78,12 @@ test("the part of a name a search matched is lit with the name's own accents", (
     { text: "Điêu", hit: true },
     { text: " Thuyền", hit: false },
   ])
+})
+
+test("a lit part keeps an accent written apart from its letter", () => {
+  const decomposed = "thương".normalize("NFD")
+  const [[start, end]] = matchRanges(decomposed, "thu")
+  assert.equal(decomposed.slice(start, end), "thư".normalize("NFD"))
 })
 
 test("each word of a search is lit where it starts a word, and a search typed without spaces across them", () => {

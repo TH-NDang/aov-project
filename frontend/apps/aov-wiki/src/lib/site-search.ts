@@ -26,7 +26,7 @@ export const MATCH_RANK = {
   near: 4,
   /** A related name (a skin's hero) answers it: its own rank plus this. */
   related: 2,
-  /** Only the longer text (a description, the stats) holds every word. */
+  /** Only the longer text (a description, the stats) holds what was typed, as one phrase starting a word. */
   text: 7,
 } as const
 
@@ -78,7 +78,7 @@ export function prepareSearchable(entry: Searchable): PreparedSearchable {
   return {
     names: names(entry.names),
     related: names(entry.related),
-    text: entry.text ? foldSearchText(entry.text) : "",
+    text: entry.text ? foldSearchText(entry.text).replace(/\s+/gu, " ") : "",
   }
 }
 
@@ -141,9 +141,8 @@ export function searchRank(entry: PreparedSearchable, query: SearchQuery): numbe
     if (rank !== undefined && (best === undefined || rank + MATCH_RANK.related < best)) best = rank + MATCH_RANK.related
   }
   if (best !== undefined) return best
-  // A word or two of three letters or more, every one of them in the text.
-  if (entry.text && query.joined.length >= 3 && query.words.every((word) => entry.text.includes(word)))
-    return MATCH_RANK.text
+  // Three letters or more, as typed and starting a word: words scattered over a long text find what was not meant.
+  if (entry.text && query.joined.length >= 3 && startsWordIn(entry.text, query.folded)) return MATCH_RANK.text
   return undefined
 }
 
@@ -160,12 +159,22 @@ function foldWithPlaces(text: string) {
       starts.push(offset)
       ends.push(offset + letter.length)
     }
+    // A mark written apart from its letter (a decomposed accent) belongs to the letter before it, so a lit part never
+    // ends between the two.
+    if (!plain.length && ends.length) ends[ends.length - 1] = offset + letter.length
     offset += letter.length
   }
   return { folded, starts, ends }
 }
 
 const isWordStart = (folded: string, at: number) => at === 0 || /[\s'’\-.:·,()/]/u.test(folded[at - 1]!)
+
+/** Whether `needle` shows in `folded` at the start of a word. */
+function startsWordIn(folded: string, needle: string) {
+  for (let at = folded.indexOf(needle); at >= 0; at = folded.indexOf(needle, at + 1))
+    if (isWordStart(folded, at)) return true
+  return false
+}
 
 /** Where `needle` first shows in `folded`, at the start of a word when it shows there at all. */
 function firstPlace(folded: string, needle: string) {
