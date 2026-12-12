@@ -229,7 +229,7 @@ nào, và bỏ `s3-2026-observed` vì nó chỉ là mốc ghi. Mốc này không
 2026-08-26, nhưng giữ bản ghi đầu tiên của gần hết trang bị, phù hiệu, ngọc, phụ trợ và bộ chiêu của 26 tướng trước
 2026-09-29. Vì vậy mọi patch trước đó không có phù hiệu và ngọc nào, trang bị chỉ có bản nền chưa rõ patch.
 
-- **Wiki (V113):** mỗi trang bị, phù hiệu, ngọc, phụ trợ đã ghi ở mốc này áp dụng từ patch nó ra mắt theo ghi chú cập
+- **Wiki (V115):** mỗi trang bị, phù hiệu, ngọc, phụ trợ đã ghi ở mốc này áp dụng từ patch nó ra mắt theo ghi chú cập
   nhật; mục ghi chú không nói ngày ra thì áp dụng từ patch đầu tiên Wiki có (2021-01-19), vì đã có từ trước đó. Mục có
   ngày ra: Cầu chiêm tinh 2022-12-02; Xạ Nhật cung, Thương khung kiếm 2023-07-19; sáu trang bị Trợ thủ Thần tốc, Hồi
   huyết, Ma nhãn của hai dòng Đại địa và Liệt hỏa 2024-04-24; Ma pháp trường bào, Thệ ước Carano, Huyết ảnh đao, Chùy
