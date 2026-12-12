@@ -56,7 +56,7 @@ Chủ dự án (12/12/2026): các ô tìm riêng trong từng trang là thừa; 
 - Tìm được: tướng (mỗi dạng của tướng có nhiều dạng là một kết quả), trang phục, chiêu, trang bị, phù hiệu, bảng ngọc,
   phụ trợ, chế độ chơi, thuật ngữ, ghi chú cập nhật và các mục của Wiki; thêm "Lọc nhanh" cho vai trò, vị trí, bậc trang
   phục và chỉ số trang bị/ngọc (gõ "trợ thủ" ra lối mở Tướng lọc sẵn Trợ thủ). Chiêu tìm được bằng tên của nó, hoặc bằng
-  tên tướng kèm vị trí ("airi chiêu 2", "airi nội tại", "airi chiêu cuối"); chọn chiêu thì mở trang tướng ở đúng chiêu đó.
+  tên tướng kèm vị trí ("airi chiêu 2", "airi nội tại", "airi chiêu cuối" hay "airi chiêu 3"); chọn chiêu thì mở trang tướng ở đúng chiêu đó.
   Dữ liệu chỉ tải khi ô mở (`use-search-entries.ts`): trang phục và chiêu đọc từ chỉ mục gọn `/hero-search-index` (một
   lượt tải nhỏ thay cho cả danh mục `/skins`, lưu trong trình duyệt), các loại khác dùng chung câu trả lời Wiki đã giữ cho
   các trang (danh sách tướng, chế độ, danh mục tham chiếu, bốn phần kho). Cách dựng từng loại nằm ở `search-entries.ts`.

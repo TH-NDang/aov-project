@@ -241,14 +241,17 @@ function skinEntries({ index, href }: SearchSources): SearchEntry[] {
   )
 }
 
-/** Where a skill sits in its hero's kit, as the hero page labels it, and the other words players use for it. */
+/**
+ * Where a skill sits in its hero's kit, in the words players use (the passive, ability 1 and 2, the ultimate), and the
+ * other words they type for it.
+ */
 function skillPlace(slot: number | undefined, locale: string) {
   const t = localeText(locale)
   if (slot === 0) return { label: t("Nội tại", "Passive"), aliases: ["noi tai", "passive"] }
   if (!slot) return undefined
-  // vi-only: the words players type for the ultimate.
-  const ultimate = slot === 3 ? ["chieu cuoi", "ultimate", "ult"] : []
-  return { label: t(`Chiêu ${slot}`, `Ability ${slot}`), aliases: [`chieu ${slot}`, `skill ${slot}`, ...ultimate] }
+  const numbered = [`chieu ${slot}`, `skill ${slot}`]
+  if (slot === 3) return { label: t("Chiêu cuối", "Ultimate"), aliases: ["ultimate", "ult", ...numbered] }
+  return { label: t(`Chiêu ${slot}`, `Ability ${slot}`), aliases: numbered }
 }
 
 /**
