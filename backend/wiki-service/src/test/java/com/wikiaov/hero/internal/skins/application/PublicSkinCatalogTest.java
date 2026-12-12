@@ -11,7 +11,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
+import com.wikiaov.hero.internal.application.response.HeroSearchIndexView;
 import com.wikiaov.hero.internal.application.response.HeroShopView;
+import com.wikiaov.hero.internal.application.response.PublicSkinCatalogView;
 import com.wikiaov.hero.internal.badges.domain.SkinBadgeGroupKind;
 import com.wikiaov.hero.internal.catalog.application.HeroReadMoments;
 import com.wikiaov.hero.internal.change.persistence.HeroPatchHistory;
@@ -315,6 +317,49 @@ class PublicSkinCatalogTest {
         verifyNoInteractions(media);
         verify(repository).candidates(context.rulesetId(), now);
         verifyNoMoreInteractions(repository);
+    }
+
+    @Test
+    void searchIndexListsEverySkinSlimByHeroWithItsFirstUsablePictureAndArtwork() {
+        var hero = candidate("airi", UUID.randomUUID(), null, 1);
+        when(repository.candidates(context.rulesetId(), now)).thenReturn(List.of(hero));
+        UUID skinsId = hero.getSkinsId();
+        var later = skin(skinsId, "airi-ninja-1", 2, "a-vn-2");
+        var first = skin(skinsId, "airi-quang-vinh-1", 1, "s17-thuong-hang-vn-1");
+        var base = skin(skinsId, "airi-mac-dinh-1", 0, null);
+        when(repository.skins(List.of(skinsId))).thenReturn(List.of(later, first, base));
+        when(repository.skinTexts(List.of(skinsId))).thenReturn(List.of(
+                text(skinsId, later.getSkinKey(), "vi-VN", "Ninja"),
+                text(skinsId, first.getSkinKey(), "vi-VN", "Quang Vinh")));
+        when(repository.badgeTexts(List.of("a-vn-2", "s17-thuong-hang-vn-1"))).thenReturn(List.of(
+                badge("a-vn-2", "rank-a", "vi-VN", "Bậc A"),
+                badge("s17-thuong-hang-vn-1", "theme-thuong-hang", "vi-VN", "S17 Thưởng hạng")));
+        when(repository.groupTexts(List.of("rank-a", "theme-thuong-hang"))).thenReturn(List.of(
+                new GroupValue("rank-a", SkinBadgeGroupKind.RANK, null, null),
+                new GroupValue("theme-thuong-hang", SkinBadgeGroupKind.THEME, "vi-VN", "Thưởng hạng")));
+        var focused = new MediaAssetReference(first.getHeadId(), MediaSemanticType.HERO_SKIN_ART,
+                MediaAssetState.ACTIVE, new MediaAssetReference.CurrentVersion(UUID.randomUUID(), "image/webp", 278,
+                        436, "https://img.athahub.com/assets/head.webp", List.of(),
+                        new MediaAssetReference.FocalPoint(0.5, 0.3)));
+        when(media.findAll(Set.of(later.getPortraitId(), later.getHeadId(), later.getArtId(), first.getPortraitId(),
+                first.getHeadId(), first.getArtId()))).thenReturn(Map.of(later.getPortraitId(),
+                        asset(later.getPortraitId()), later.getArtId(), asset(later.getArtId()), first.getHeadId(),
+                        focused));
+
+        var result = catalog.searchIndex("VN", "vi-VN");
+
+        assertThat(result.byHero()).containsOnlyKeys(hero.getHeroId());
+        assertThat(result.byHero().get(hero.getHeroId())).containsExactly(
+                new HeroSearchIndexView.Skin("airi-quang-vinh-1", "Quang Vinh", "s17-thuong-hang-vn-1",
+                        "theme-thuong-hang", new HeroSearchIndexView.Picture("https://img.athahub.com/assets/head.webp",
+                                new MediaAssetReference.FocalPoint(0.5, 0.3)),
+                        null),
+                new HeroSearchIndexView.Skin("airi-ninja-1", "Ninja", "a-vn-2", "rank-a",
+                        new HeroSearchIndexView.Picture(asset(later.getPortraitId()).currentVersion().url(), null),
+                        asset(later.getArtId()).currentVersion().url()));
+        assertThat(result.groups()).extracting(PublicSkinCatalogView.Group::code)
+                .containsExactly("rank-a", "theme-thuong-hang");
+        verifyNoInteractions(shop, releases);
     }
 
     private Candidate candidate(String code, UUID skinsId, UUID variantId, long sequence) {

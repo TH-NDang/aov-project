@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /**
@@ -37,6 +38,30 @@ public class SkillLibraryIcons {
         for (var skill : skills) {
             if (skill.iconAssetId() == null) {
                 match(skill, library).ifPresent(assetId -> result.put(skill.skillKey(), assetId));
+            }
+        }
+        return result;
+    }
+
+    /** Library assets of many heroes at once, by hero and skill key, with one read of their libraries. */
+    public Map<UUID, Map<String, UUID>> forHeroes(Map<UUID, List<Skill>> skillsByHero) {
+        var missing = skillsByHero.entrySet().stream()
+                .filter(entry -> entry.getValue().stream().anyMatch(skill -> skill.iconAssetId() == null))
+                .map(Map.Entry::getKey).toList();
+        if (missing.isEmpty()) {
+            return Map.of();
+        }
+
+        var libraries = images.findByHeroIdIn(missing).stream()
+                .collect(Collectors.groupingBy(HeroSkillImage::getHeroId));
+        Map<UUID, Map<String, UUID>> result = new HashMap<>();
+        for (var heroId : missing) {
+            var library = libraries.getOrDefault(heroId, List.of());
+            for (var skill : skillsByHero.get(heroId)) {
+                if (skill.iconAssetId() == null) {
+                    match(skill, library).ifPresent(assetId -> result.computeIfAbsent(heroId, id -> new HashMap<>())
+                            .put(skill.skillKey(), assetId));
+                }
             }
         }
         return result;

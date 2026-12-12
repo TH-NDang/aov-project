@@ -63,6 +63,21 @@ class SkillLibraryIconsTest {
         verify(images, times(1)).findByHeroIdOrderBySourceSlotAscVariantNoAsc(heroId);
     }
 
+    @Test
+    void manyHeroesAreLookedUpInOneReadOfOnlyTheLibrariesTheyNeed() {
+        var images = mock(HeroSkillImageRepository.class);
+        var library = image(null, 1, 1);
+        UUID complete = UUID.randomUUID();
+        when(images.findByHeroIdIn(List.of(heroId))).thenReturn(List.of(library));
+        var icons = new SkillLibraryIcons(images);
+
+        var result = icons.forHeroes(Map.of(heroId, List.of(skill("skill-1-1", null)), complete,
+                List.of(skill("skill-1-1", UUID.randomUUID()))));
+
+        assertThat(result).containsExactly(Map.entry(heroId, Map.of("skill-1-1", library.getAssetId())));
+        verify(images, times(1)).findByHeroIdIn(List.of(heroId));
+    }
+
     private static Skill skill(String key, UUID iconAssetId) {
         return new Skill(key, SkillKind.ACTIVE, null, 1, iconAssetId, List.of(), List.of(), List.of());
     }
