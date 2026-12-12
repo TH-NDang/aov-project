@@ -37,9 +37,13 @@ const stones = {
   attack: {
     ...stone("r-ad", "Đỏ III Công vật lý/Xuyên giáp", "RED"),
     statKeys: ["physical-attack", "armor-penetration"],
+    stats: [
+      { key: "physical-attack", value: 3.2 },
+      { key: "armor-penetration", value: 6.4 },
+    ],
   },
   crit: { ...stone("r-crit", "Đỏ III Tỉ lệ chí mạng", "RED"), statKeys: ["critical-chance"] },
-  health: stone("p-hp", "Tím III Máu tối đa", "PURPLE"),
+  health: { ...stone("p-hp", "Tím III Máu tối đa", "PURPLE"), stats: [{ key: "max-health", value: 75 }] },
   armor: stone("g-armor", "Xanh III Giáp", "GREEN"),
   magic: stone("r1-ap", "ĐỎ I CÔNG PHÉP/TỐC ĐÁNH", "RED", 1),
 }
@@ -322,6 +326,29 @@ const confirmButton = (document: Document, label: string) =>
   [...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')].find(
     (entry) => entry.textContent?.trim() === label,
   )
+
+test("a recorded page shows its level in the game's ring and what it gives in all", async () => {
+  await withDom(async ({ document, render }) => {
+    const { Host } = await loadoutOf(
+      participant("JUNGLE", {
+        arcana: {
+          status: "PARTIAL",
+          entries: [
+            { selection: { id: "r-ad", name: stones.attack.name }, color: "RED", count: 10 },
+            { selection: { id: "p-hp", name: stones.health.name }, color: "PURPLE", count: 10 },
+          ],
+        },
+      }),
+    )
+    await render(<Host />)
+
+    const part = document.querySelector('[data-part="arcana"]')!
+    assert.ok(part.querySelector('[role="img"][aria-label="Bảng ngọc cấp 60"]'))
+    const totals = part.querySelector('[aria-label="Tổng chỉ số ngọc"]')!
+    assert.match(totals.textContent ?? "", /Công vật lý\s*\+32/)
+    assert.match(totals.textContent ?? "", /Máu tối đa\s*\+750/)
+  })
+})
 
 test("arcana and emblems are picked on pictures and their status follows what is recorded", async () => {
   await withDom(async ({ document, render, click }) => {
@@ -844,9 +871,9 @@ test("an emblem a broadcast gives away by a button goes beside the main one, in 
   })
 })
 
-test("the cards of a player list every slot of the emblems and every colour of the arcana", async () => {
+test("the cards of a player list every slot of the emblems and lay out the arcana page as the game does", async () => {
   await withDom(async ({ document, render }) => {
-    const { ArcanaCard, EnchantmentCard } = await import("../src/features/esports/components/game/loadout-summary")
+    const { ArcanaSeatCard, EnchantmentCard } = await import("../src/features/esports/components/game/loadout-summary")
     await render(
       <>
         <div id="emblems">
@@ -855,15 +882,22 @@ test("the cards of a player list every slot of the emblems and every colour of t
           />
         </div>
         <div id="stones">
-          <ArcanaCard
+          <ArcanaSeatCard
             loadout={{
-              status: "PARTIAL",
-              entries: [{ id: "r-ad", name: stones.attack.name, count: 10, color: "RED" }],
+              status: "KNOWN",
+              entries: [
+                { id: "r-ad", name: stones.attack.name, tier: 3, count: 10, color: "RED" },
+                { id: "p-hp", name: stones.health.name, tier: 3, count: 10, color: "PURPLE" },
+                { id: "g-armor", name: stones.armor.name, tier: 3, count: 10, color: "GREEN" },
+              ],
             }}
           />
         </div>
         <div id="hidden">
-          <ArcanaCard loadout={{ status: "NOT_SHOWN", entries: [] }} />
+          <ArcanaSeatCard loadout={{ status: "NOT_SHOWN", entries: [] }} />
+        </div>
+        <div id="none">
+          <ArcanaSeatCard loadout={{ status: "UNKNOWN", entries: [] }} />
         </div>
       </>,
     )
@@ -871,12 +905,13 @@ test("the cards of a player list every slot of the emblems and every colour of t
     assert.equal(slots.length, 5, "three main slots and two secondary ones")
     assert.match(slots[2]!.textContent ?? "", /Chính III.*Thần quang/)
     assert.equal(slots.filter((slot) => /\?.*Chưa ghi/.test(slot.textContent ?? "")).length, 4)
-    assert.match(document.querySelector("#stones")!.textContent ?? "", /10\/30 viên/)
-    assert.match(
-      document.querySelector('#stones [data-arcana="RED"]')!.textContent ?? "",
-      /10\/10.*×10.*Công vật lý\/Xuyên giáp/,
+    assert.ok(document.querySelector('#stones [role="img"][aria-label="Bảng ngọc cấp 90"]'))
+    assert.deepEqual(
+      [...document.querySelectorAll("#stones .aov-arcana-card-gem")].map((gem) => gem.getAttribute("aria-label")),
+      [`${stones.attack.name} ×10`, `${stones.health.name} ×10`, `${stones.armor.name} ×10`],
+      "each kind once, red then purple then green, with how many of it",
     )
-    assert.match(document.querySelector('#stones [data-arcana="GREEN"]')!.textContent ?? "", /0\/10.*Chưa ghi/)
     assert.match(document.querySelector("#hidden")!.textContent ?? "", /Video không hiện bảng ngọc/)
+    assert.match(document.querySelector("#none")!.textContent ?? "", /Chưa ghi bảng ngọc/)
   })
 })

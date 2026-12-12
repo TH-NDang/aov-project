@@ -258,13 +258,13 @@ public class GameRecords {
     /**
      * The entries a snapshot needs; what an item is made of helps while recording and is no part of a game. Whether an
      * item has an active effect is kept, since a reader marks such an item, and so is how an emblem shows in a game and
-     * what stats an arcana gives, by which a reader sets arcana that look alike together.
+     * what stats an arcana gives, by which a reader sets arcana that look alike together and adds up an arcana page.
      */
     private static List<Reference> used(List<Reference> references, Set<UUID> ids) {
         return references.stream().filter(reference -> ids.contains(reference.id()))
                 .map(found -> new Reference(found.id(), found.code(), found.name(), found.iconUrl(), found.tier(),
                         found.color(), found.branchCode(), found.revisionId(), null, found.active(),
-                        found.activation(), null, found.statKeys(), found.formOf()))
+                        found.activation(), null, found.statKeys(), found.formOf(), found.stats()))
                 .toList();
     }
 

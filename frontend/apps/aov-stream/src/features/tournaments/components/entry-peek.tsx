@@ -2,14 +2,16 @@ import { Fragment, useRef, useState, type ReactElement } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { Reference } from "@aov/community-contracts"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
+import { formatArcanaTotal } from "@aov/ui/lib/arcana-totals"
 import { referenceTranslation } from "@aov/ui/lib/entity-rich-text"
+import { itemStatDefinitionByCode } from "@aov/ui/lib/item-description"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { WIKI_URL } from "../../../components/stream-shell"
 import { wikiCatalogQuery, wikiSlugsQuery } from "../../../lib/reference-api"
 import type { CatalogKind } from "../../../lib/tournament-model"
-import { describeEntry, wikiEntryUrl, wikiKind } from "../../../lib/wiki-links"
+import { describeEntry, wikiEntryUrl, wikiKind, type EntryStat } from "../../../lib/wiki-links"
 import { CardArrow } from "./card-arrow"
 import "./entry-peek.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
@@ -56,7 +58,21 @@ function EntryCard({ kind, reference }: { kind: CatalogKind; reference: Referenc
   const entity = wiki.data?.find((entry) => entry.kind === wikiKind(kind) && entry.id === reference.id)
   const translation = entity && referenceTranslation(entity, languageTag)
   const name = translation?.name || reference.name
-  const { stats, cooldown, text: paragraphs } = describeEntry(translation?.description)
+  const described = describeEntry(translation?.description)
+  // An arcana's description only repeats what it gives, which the catalogue holds as figures.
+  const arcanaStats: EntryStat[] | null =
+    kind === "arcana" && reference.stats?.length
+      ? reference.stats.map(({ key, value, unit }) => {
+          const known = itemStatDefinitionByCode(key)
+          return {
+            amount: formatArcanaTotal({ key, value, unit: unit ?? null }),
+            name: known ? text(known.vi, known.en) : key.replace(/[-_]/g, " "),
+          }
+        })
+      : null
+  const stats = arcanaStats ?? described.stats
+  const { cooldown } = described
+  const paragraphs = arcanaStats ? [] : described.text
   return (
     <div className="tn-entry" data-kind={kind}>
       <div className="tn-entry-head">
@@ -101,7 +117,7 @@ function EntryCard({ kind, reference }: { kind: CatalogKind; reference: Referenc
           ))}
         </div>
       ) : (
-        wiki.isPending && <i className="tn-entry-wait" aria-hidden="true" />
+        !arcanaStats && wiki.isPending && <i className="tn-entry-wait" aria-hidden="true" />
       )}
       <a
         className="tn-entry-wiki"
@@ -118,7 +134,7 @@ function EntryCard({ kind, reference }: { kind: CatalogKind; reference: Referenc
 }
 
 /**
- * A hero, an item, an enchantment or a spell that shows its card when pointed at, with the way to its page on the
+ * A hero, an item, an enchantment, an arcana or a spell that shows its card when pointed at, with the way to its page on the
  * Wiki. The card opens over the picture with its point towards it, and the picture is ringed while the card stands, so
  * a row of pictures says which one it tells of. Pressing the picture never leaves the page: a finger, which cannot
  * point, opens the card with a tap, unless the picture lies on a button or a link of its own, which keeps the tap.

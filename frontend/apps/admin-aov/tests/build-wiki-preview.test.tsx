@@ -26,6 +26,7 @@ const references: BuildReferences = {
   arcana: () => undefined,
   arcanaLoaded: true,
   itemGroup: () => null,
+  enchantmentTone: () => undefined,
 }
 
 const build = (id: string, position: number, extra: Partial<Build> = {}): Build => ({

@@ -1,5 +1,7 @@
 import { Minus, Plus, X } from "lucide-react"
 import { ArcanaMark } from "@aov/ui/components/arcana-mark"
+import { ArcanaLevelRing } from "@aov/ui/components/arcana-level-ring"
+import { ArcanaTotals } from "@aov/ui/components/arcana-totals"
 import { Button } from "@aov/ui/components/button"
 import {
   ARCANA_PAGE_COLORS,
@@ -13,6 +15,7 @@ import {
   type ArcanaPiece,
 } from "@aov/ui/lib/arcana-page"
 import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
+import { arcanaPageLevel, arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
 import { ReferenceIcon, ReferencePicker, referenceName, type BuildReferences } from "./build-references"
 import type { BuildDraft } from "./builds-model"
 
@@ -23,7 +26,8 @@ const COLOR_NAMES: Record<string, string> = { RED: "Đỏ", PURPLE: "Tím", GREE
 /**
  * A build's arcana page color by color, by the shared page rules: a color holds ten pieces, an arcana picked takes the
  * color's free slots, and a full color offers no other arcana until a piece is taken off. Arcana that look alike sit
- * together. What the capture read without a known color stays listed apart, to be removed.
+ * together. What the page gives in all follows the colors. What the capture read without a known color stays listed
+ * apart, to be removed.
  */
 export function BuildArcanaPage({
   value,
@@ -43,6 +47,7 @@ export function BuildArcanaPage({
     onChange([...next.map((piece) => ({ arcanaId: piece.id, quantity: piece.count })), ...apart])
   const look = (id: string) => arcanaSymbolRank(colorOf(id), references.arcana(id)?.statKeys)
   const pool = references.options.arcana.filter(references.onArcanaPage)
+  const totals = arcanaPageTotals(page, (id) => references.arcana(id)?.stats)
 
   if (!references.arcanaLoaded) return <p className="type-meta">Đang tải ngọc…</p>
   return (
@@ -66,7 +71,7 @@ export function BuildArcanaPage({
               const label = referenceName(references.lookup("arcana", piece.id))
               return (
                 <span key={piece.id} className="inline-flex items-center gap-0.5 rounded-md border pr-0.5">
-                  <ReferenceIcon kind="arcana" id={piece.id} references={references} round className="size-8" />
+                  <ReferenceIcon kind="arcana" id={piece.id} references={references} className="size-8" />
                   <Button
                     type="button"
                     size="icon-xs"
@@ -108,7 +113,6 @@ export function BuildArcanaPage({
                 value={null}
                 references={references}
                 label={`Thêm ngọc ${name}`}
-                round
                 filter={(entity) => offered.has(entity.id)}
                 order={(a, b) => look(a.id) - look(b.id)}
                 trigger={
@@ -123,6 +127,19 @@ export function BuildArcanaPage({
           </div>
         )
       })}
+      {totals.length > 0 && (
+        <div className="flex flex-wrap items-start gap-1.5">
+          <span className="type-label w-24 shrink-0 pt-1">Tổng</span>
+          {/* The level as the game's ring shows it; the totals stand beside it, so the ring needs no popup here. */}
+          <ArcanaLevelRing
+            level={arcanaPageLevel(page, (id) => references.arcana(id)?.tier)}
+            totals={[]}
+            locale="vi-VN"
+            className="[--aov-arcana-ring-size:32px]"
+          />
+          <ArcanaTotals totals={totals} locale="vi-VN" className="ml-2 w-full max-w-72" />
+        </div>
+      )}
       {apart.length > 0 && (
         <ul className="flex flex-wrap items-center gap-1.5" aria-label="Ngọc chưa rõ màu">
           {apart.map((entry, at) => (
@@ -130,7 +147,7 @@ export function BuildArcanaPage({
               key={`${entry.arcanaId ?? "unknown"}-${at}`}
               className="inline-flex items-center gap-1 rounded-md border pr-0.5"
             >
-              <ReferenceIcon kind="arcana" id={entry.arcanaId} references={references} round className="size-8" />
+              <ReferenceIcon kind="arcana" id={entry.arcanaId} references={references} className="size-8" />
               <span className="type-meta">×{entry.quantity}, chưa rõ màu</span>
               <Button
                 type="button"

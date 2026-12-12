@@ -20,3 +20,20 @@
   font-weight: 600;
   line-height: 1;
 }
+/*
+ * Gear sits in its socket (GearFrame), which cuts the picture to the kind's shape and draws the rim, so the picture
+ * loses its plate there and the tile takes the socket's shape, for a ring a place draws around it.
+ */
+.reference-art[data-gear] {
+  --stream-image-plate: transparent;
+  --stream-image-size: 100%;
+  --reference-radius: 50%;
+  overflow: visible;
+}
+.reference-art[data-gear="item"] {
+  --reference-radius: 22%;
+}
+.reference-art-gear {
+  width: 100%;
+  height: 100%;
+}

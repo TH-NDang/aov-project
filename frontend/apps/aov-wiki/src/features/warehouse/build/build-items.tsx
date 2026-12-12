@@ -13,7 +13,7 @@ import {
   warehouseText,
 } from "../../../lib/warehouse-types"
 import type { WarehouseItem } from "../use-item-catalog"
-import { WarehouseArtwork } from "../warehouse-artwork"
+import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
 import { nextSlot, placeItem } from "./build-model"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-items.css"
@@ -107,7 +107,11 @@ export function BuildItems({
                 <span className="wiki-build-slot-number" aria-hidden="true">
                   {at + 1}
                 </span>
-                {entry ? <WarehouseArtwork entry={entry} kind="items" /> : <WikiIcon name="plus" size={18} />}
+                {entry ? (
+                  <WarehouseArtwork entry={entry} kind="items" lit={slot === at} />
+                ) : (
+                  <EmptyArtwork kind="items" lit={slot === at} mark={<WikiIcon name="plus" size={18} />} />
+                )}
               </button>
             </li>
           )

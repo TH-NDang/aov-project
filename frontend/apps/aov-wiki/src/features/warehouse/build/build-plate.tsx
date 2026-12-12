@@ -4,7 +4,7 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { BuildQuery } from "../../../lib/build-address"
 import { warehouseName, type WarehouseEntry, type WarehouseKind } from "../../../lib/warehouse-types"
 import { ARCANA_COLORS } from "../use-item-catalog"
-import { WarehouseArtwork } from "../warehouse-artwork"
+import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
 import { ArcanaColorArt, arcanaColorName } from "../warehouse-parts"
 import { ARCANA_PAGE_SLOTS, arcanaPlaced } from "@aov/ui/lib/arcana-page"
 import { colorsOf, readArcanaPage } from "./arcana-page-model"
@@ -25,8 +25,8 @@ const PART_NAMES: Record<BuildPart, readonly [string, string]> = {
 
 function Slot({ entry, kind }: { entry: WarehouseEntry | undefined; kind: WarehouseKind }) {
   return (
-    <span className="wiki-build-plate-slot" data-empty={entry ? undefined : ""}>
-      {entry && <WarehouseArtwork entry={entry} kind={kind} />}
+    <span className="wiki-build-plate-slot">
+      {entry ? <WarehouseArtwork entry={entry} kind={kind} /> : <EmptyArtwork kind={kind} />}
     </span>
   )
 }

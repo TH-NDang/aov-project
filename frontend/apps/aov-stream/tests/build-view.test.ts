@@ -9,8 +9,8 @@ import type {
   PublishedGame,
 } from "@aov/community-contracts"
 import {
+  arcanaPageSum,
   arcanaStones,
-  arcanaWheel,
   banPlaces,
   buildOf,
   emblemSet,
@@ -370,26 +370,32 @@ test("stones of a colour whose stats are known sit with those that look alike, i
   )
 })
 
-test("an arcana wheel holds each colour in ten slots, a stone in as many as the page holds of it", () => {
-  const stones = catalogOf({ arcana: [{ ...reference("blood", 3), color: "RED" }] })
-  const wheel = arcanaWheel(
-    [
-      { selection: { id: "edge" }, count: 6, color: "RED" },
-      { selection: { id: "blood" }, count: 3 },
-      { selection: { id: "haste" }, count: 10, color: "PURPLE" },
-      { selection: { id: "odd" }, count: 2 },
+test("a page adds up to its level, each stone at its tier, and to what its stones give in all", () => {
+  const stones = catalogOf({
+    arcana: [
+      { ...reference("edge", 3), stats: [{ key: "physical-attack", value: 3.2 }] },
+      { ...reference("haste", 2), stats: [{ key: "movement-speed", value: 0.6, unit: "PERCENT" }] },
+      reference("kept-before", 3),
     ],
-    stones,
-  )
-  const ids = (slots: ({ id?: string } | null)[]) => slots.map((slot) => slot?.id ?? null)
+  })
 
   assert.deepEqual(
-    wheel.map((third) => third.color),
-    ["RED", "PURPLE", "GREEN"],
+    arcanaPageSum(
+      [
+        { selection: { id: "edge" }, count: 10, color: "RED" },
+        { selection: { id: "haste" }, count: 10, color: "PURPLE" },
+        { selection: { id: "kept-before" }, count: 10, color: "GREEN" },
+      ],
+      stones,
+    ),
+    {
+      level: 80,
+      totals: [
+        { key: "physical-attack", unit: null, value: 32 },
+        { key: "movement-speed", unit: "%", value: 6 },
+      ],
+    },
   )
-  assert.deepEqual(ids(wheel[0].slots), [...Array(6).fill("edge"), ...Array(3).fill("blood"), null])
-  assert.deepEqual(ids(wheel[1].slots), Array(10).fill("haste"))
-  assert.deepEqual(ids(wheel[2].slots), Array(10).fill(null))
 })
 
 test("an arcana page nobody saw has no stones", () => {

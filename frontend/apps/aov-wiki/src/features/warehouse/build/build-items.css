@@ -1,6 +1,6 @@
 /*
- * The item editor: six big numbered slots in a row, the open one ringed in gold; a line about the item in it; then the
- * shop by group, each item a tile with its picture, name and price.
+ * The item editor: six big numbered slots in a row, each an item's socket, the open one lit gold; a line about the item
+ * in it; then the shop by group, each item a tile with its picture, name and price.
  */
 .wiki-build-items {
   display: grid;
@@ -15,32 +15,21 @@
   padding: 0;
   list-style: none;
 }
+/* The slot is the socket it holds (GearFrame), which draws its rim, lights it when open and brightens it when pointed at. */
 .wiki-build-slot {
   --wiki-warehouse-art-size: 100%;
-  --wiki-warehouse-art-radius: 8px;
-  --wiki-warehouse-art-ring: none;
   position: relative;
   display: grid;
-  place-items: center;
   width: 100%;
   aspect-ratio: 1;
-  border: 2px solid color-mix(in srgb, var(--wiki-edge) 50%, transparent);
-  border-radius: 10px;
-  padding: 2px;
-  background: var(--aov-sunken);
+  border: 0;
+  border-radius: 22%;
+  padding: 0;
+  background: none;
   color: var(--aov-muted);
   cursor: pointer;
 }
-.wiki-build-slot[data-empty] {
-  border-style: dashed;
-  border-color: var(--aov-line-strong);
-}
-.wiki-build-slot:hover {
-  border-color: var(--wiki-edge);
-}
 .wiki-build-slot[aria-pressed="true"] {
-  border: 2px solid var(--aov-wiki-gold);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--aov-wiki-gold) 25%, transparent);
   color: var(--aov-wiki-gold);
 }
 .wiki-build-slot-number {
@@ -180,7 +169,6 @@
 }
 .wiki-build-ware {
   --wiki-warehouse-art-size: 52px;
-  --wiki-warehouse-art-radius: 8px;
   position: relative;
   display: grid;
   justify-items: center;

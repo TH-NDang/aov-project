@@ -2,7 +2,8 @@ import { useMemo, type CSSProperties } from "react"
 import { arcanaSectorCenter, arcanaSlotPlace } from "@aov/ui/lib/arcana-wheel"
 import { useWikiContext } from "../../context/wiki-context"
 import { ARCANA_PAGE_SLOTS, addArcana, fillArcana, type ArcanaPiece } from "@aov/ui/lib/arcana-page"
-import { byColor, colorsOf, pageTotals, type PageArcana, type PageTotal } from "./build/arcana-page-model"
+import { arcanaPageLevel, arcanaPageTotals, type ArcanaStat } from "@aov/ui/lib/arcana-totals"
+import { byColor, colorsOf, statsOf, type PageArcana } from "./build/arcana-page-model"
 import {
   ARCANA_COLORS,
   ARCANA_FAMILIES,
@@ -29,7 +30,7 @@ interface ArcanaScene {
   /** The family the sample page serves. */
   family: ArcanaFamily
   lines: SceneLine[]
-  totals: PageTotal[]
+  totals: ArcanaStat[]
   /** The page's level, as the core of the game's wheel shows it: the tiers of its pieces added up, 90 for a full tier III page. */
   level: number
 }
@@ -130,11 +131,8 @@ function sceneOf(
       slots: Array.from({ length: ARCANA_PAGE_SLOTS }, (_, index) => pictures[index] ?? null),
     }
   })
-  const level = page.reduce(
-    (total, piece) => total + piece.count * (pool.find((entry) => entry.code === piece.id)?.content.tier ?? 0),
-    0,
-  )
-  return { key, family, lines, totals: pageTotals(page, arcana), level }
+  const level = arcanaPageLevel(page, (id) => pool.find((entry) => entry.code === id)?.content.tier)
+  return { key, family, lines, totals: arcanaPageTotals(page, statsOf(arcana)), level }
 }
 
 /**

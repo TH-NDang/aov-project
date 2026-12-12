@@ -573,7 +573,14 @@ export type Reference = {
    * Absent for every other entry.
    */
   formOf?: string | null
+  /**
+   * What one arcana gives of each stat, so a screen can add up an arcana page as the game does; absent for everything
+   * else and in snapshots kept before 11/12/2026.
+   */
+  stats?: ReferenceStat[]
 }
+/** What one arcana gives of a stat: the wiki's stat code, the figure, and its unit where the wiki gives one. */
+export type ReferenceStat = { key: string; value: number; unit?: string | null }
 /**
  * An item's group in the game's shop (an item category code of the wiki, such as `cong`) and its cell there while the
  * wiki knows it. `variant` names the set of the group the item belongs to where the group has more than one.

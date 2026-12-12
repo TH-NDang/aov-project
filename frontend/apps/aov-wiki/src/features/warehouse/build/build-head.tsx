@@ -3,7 +3,7 @@ import { CatalogShowcase, type ShowcaseIntro } from "../../../components/catalog
 import { WikiImage } from "../../../components/wiki-image"
 import type { HeroListItem } from "../../../lib/hero-api"
 import { BUILD_ITEM_SLOTS } from "@aov/ui/lib/build-items"
-import { WarehouseArtwork } from "../warehouse-artwork"
+import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
 import type { WarehouseItem } from "../use-item-catalog"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-head.css"
@@ -50,13 +50,8 @@ export function BuildHead({
             {Array.from({ length: BUILD_ITEM_SLOTS }, (_, at) => {
               const entry = shown[at]
               return (
-                <span
-                  key={at}
-                  className="wiki-build-head-slot"
-                  data-empty={entry ? undefined : ""}
-                  style={{ "--i": at } as CSSProperties}
-                >
-                  {entry && <WarehouseArtwork entry={entry} kind="items" />}
+                <span key={at} className="wiki-build-head-slot" style={{ "--i": at } as CSSProperties}>
+                  {entry ? <WarehouseArtwork entry={entry} kind="items" /> : <EmptyArtwork kind="items" />}
                 </span>
               )
             })}

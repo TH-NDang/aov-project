@@ -1,18 +1,21 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Check, Search } from "lucide-react"
-import { EntityReferenceIcon, type EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import { type EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
 import { Input } from "@aov/ui/components/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 import { foldEntitySearch, referenceTranslation, type EntityReference } from "@aov/ui/lib/entity-rich-text"
 import { ARCANA_PAGE_TIER } from "@aov/ui/lib/arcana-page"
+import type { ArcanaStat } from "@aov/ui/lib/arcana-totals"
+import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
 import { cn } from "@aov/ui/lib/utils"
 import { backendRequest } from "@/app/auth/session"
 import { defaultRulesetId } from "@/lib/default-ruleset"
 import { useContentLocale } from "@/features/publishing/api/publication-overview"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { useReferenceCatalog } from "@/features/terminology/catalog"
-import { useWarehouseCatalog } from "@/features/warehouse/api/warehouse-api"
+import { useWarehouseCatalog, useWarehouseMetadata } from "@/features/warehouse/api/warehouse-api"
 
 export type BuildKind = "item" | "enchantment" | "arcana" | "spell"
 
@@ -24,12 +27,16 @@ export interface BuildReferences {
   resolveIcon?: EntityIconResolver
   /** Whether an arcana may go on a build's page: only tier III does. Every arcana passes until the tiers have loaded. */
   onArcanaPage: (entity: EntityReference) => boolean
-  /** The color and stat keys of an arcana, once the arcana warehouse has loaded. */
-  arcana: (id: string | null | undefined) => { color: string; statKeys: string[] } | undefined
+  /** The tier, color and stats of an arcana, once the arcana warehouse has loaded. */
+  arcana: (
+    id: string | null | undefined,
+  ) => { tier: number | null | undefined; color: string; statKeys: string[]; stats: ArcanaStat[] } | undefined
   /** Whether the arcana warehouse has loaded, so an arcana without a color is one the warehouse does not color. */
   arcanaLoaded: boolean
   /** The shop group of an item, the item category code the build rules read, once the item warehouse has loaded. */
   itemGroup: (id: string | null | undefined) => string | null
+  /** The colour of an enchantment's branch, which rims its icon as in the game, once the warehouse has loaded. */
+  enchantmentTone: (id: string | null | undefined) => string | undefined
 }
 
 export const referenceName = (entity: EntityReference | undefined, fallback = "Chưa xác định") =>
@@ -38,8 +45,8 @@ export const referenceName = (entity: EntityReference | undefined, fallback = "C
 const publishing = createPublishingApi(backendRequest)
 
 /**
- * What the build rules read of the warehouse, by identifier: each arcana's tier, color and stat keys, and each item's
- * shop group. Each map is undefined until its warehouse has loaded.
+ * What the build rules and icons read of the warehouse, by identifier: each arcana's tier, color and stat keys, each
+ * item's shop group and each enchantment's branch colour. Each map is undefined until its warehouse has loaded.
  */
 function useBuildFacts() {
   const locale = useContentLocale()
@@ -47,6 +54,8 @@ function useBuildFacts() {
   const ruleset = defaultRulesetId(rulesets.data)
   const arcana = useWarehouseCatalog("arcana", ruleset, locale)
   const items = useWarehouseCatalog("items", ruleset, locale)
+  const enchantments = useWarehouseCatalog("enchantments", ruleset, locale)
+  const branches = useWarehouseMetadata("enchantments")
   return useMemo(
     () => ({
       arcana: arcana.data
@@ -57,6 +66,7 @@ function useBuildFacts() {
                 tier: entry.content.tier,
                 color: entry.content.color,
                 statKeys: entry.content.stats.map((stat) => stat.key),
+                stats: entry.content.stats.map(({ key, value, unit }) => ({ key, value, unit: unit ?? null })),
               },
             ]),
           )
@@ -64,8 +74,18 @@ function useBuildFacts() {
       items: items.data
         ? new Map(items.data.map((entry) => [entry.id, entry.content.categoryCode ?? null]))
         : undefined,
+      tones: enchantments.data
+        ? new Map(
+            enchantments.data.flatMap((entry) => {
+              const code = entry.content.branchCode
+              if (!code) return []
+              const color = branches.data?.find((branch) => branch.code === code)?.color ?? null
+              return [[entry.id, enchantmentBranchColor({ code, color })] as const]
+            }),
+          )
+        : undefined,
     }),
-    [arcana.data, items.data],
+    [arcana.data, items.data, enchantments.data, branches.data],
   )
 }
 
@@ -93,47 +113,36 @@ export function useBuildReferences(): BuildReferences {
       arcana: (id) => (id ? facts.arcana?.get(id) : undefined),
       arcanaLoaded: !!facts.arcana,
       itemGroup: (id) => (id ? (facts.items?.get(id) ?? null) : null),
+      enchantmentTone: (id) => (id ? facts.tones?.get(id) : undefined),
     }
   }, [entities, resolveIcon, facts])
 }
 
-/** One reference icon with its name as the tooltip; an empty slot shows a dashed box. */
+/** One reference icon in its socket, with its name as the tooltip; an empty slot shows an empty socket with "?". */
 export function ReferenceIcon({
   kind,
   id,
   references,
   className = "size-10",
-  round = false,
 }: {
   kind: BuildKind
   id: string | null | undefined
   references: BuildReferences
   className?: string
-  round?: boolean
 }) {
   const entity = references.lookup(kind, id)
-  if (!entity)
-    return (
-      <span
-        className={cn(
-          "inline-flex shrink-0 items-center justify-center border border-dashed border-muted-foreground/40 text-muted-foreground type-meta",
-          round ? "rounded-full" : "rounded-md",
-          className,
-        )}
-        title={id ? "Không còn trong danh mục" : "Chưa xác định"}
-        aria-label={id ? "Không còn trong danh mục" : "Chưa xác định"}
-      >
-        ?
-      </span>
-    )
+  const name = entity ? referenceName(entity) : id ? "Không còn trong danh mục" : "Chưa xác định"
   return (
-    <span title={referenceName(entity)} className="inline-flex shrink-0">
-      <EntityReferenceIcon
+    <span title={name} className="inline-flex shrink-0">
+      <GearReferenceIcon
+        kind={kind}
         entity={entity}
         resolveIcon={references.resolveIcon}
-        className={cn(className, round ? "rounded-full" : "rounded-md")}
+        tone={kind === "enchantment" ? references.enchantmentTone(id) : undefined}
+        mark="?"
+        className={className}
       />
-      <span className="sr-only">{referenceName(entity)}</span>
+      <span className="sr-only">{name}</span>
     </span>
   )
 }
@@ -146,7 +155,6 @@ export function ReferencePicker({
   label,
   onChange,
   filter,
-  round = false,
   trigger,
   order,
 }: {
@@ -156,7 +164,6 @@ export function ReferencePicker({
   label: string
   onChange: (id: string | null) => void
   filter?: (entity: EntityReference) => boolean
-  round?: boolean
   /** What the button shows in place of the chosen reference's icon, such as an "add" sign. */
   trigger?: ReactNode
   /** The order of the list, where it is not by name, such as arcana that look alike side by side. */
@@ -184,15 +191,15 @@ export function ReferencePicker({
         <button
           type="button"
           className={cn(
-            // No padding: the hover and focus rings draw outside the icon, so a picker takes the same room as the icon
-            // it replaces and a row of six still fits on one line while editing.
-            "inline-flex outline-none ring-offset-1 ring-offset-background hover:ring-2 hover:ring-border focus-visible:ring-2 focus-visible:ring-ring",
-            round ? "rounded-full" : "rounded-md",
+            // No padding: the socket's rim lights up under the pointer and the focus ring draws outside it, so a picker
+            // takes the same room as the icon it replaces and a row of six still fits on one line while editing.
+            "inline-flex outline-none ring-offset-1 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring",
+            kind === "item" ? "rounded-md" : "rounded-full",
           )}
           aria-label={trigger ? label : `${label}: ${referenceName(selected)}`}
           title={trigger ? label : `${label}: ${referenceName(selected)}`}
         >
-          {trigger ?? <ReferenceIcon kind={kind} id={value} references={references} round={round} />}
+          {trigger ?? <ReferenceIcon kind={kind} id={value} references={references} />}
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-80 p-2" align="start">
@@ -235,11 +242,14 @@ export function ReferencePicker({
                   setSearch("")
                 }}
               >
-                <EntityReferenceIcon
+                <GearReferenceIcon
+                  kind={kind}
                   entity={entity}
                   resolveIcon={references.resolveIcon}
+                  tone={kind === "enchantment" ? references.enchantmentTone(entity.id) : undefined}
                   defer
-                  className={cn("size-7", round ? "rounded-full" : "rounded-md")}
+                  lit={entity.id === value}
+                  className="size-8"
                 />
                 <span className="min-w-0 flex-1 truncate">{referenceName(entity)}</span>
                 {entity.id === value && <Check className="size-4" aria-hidden="true" />}

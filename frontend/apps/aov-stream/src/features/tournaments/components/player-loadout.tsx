@@ -2,7 +2,7 @@ import type { Catalog, Participant } from "@aov/community-contracts"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { arcanaStones, emblemSet, goneSteps, type BuildView } from "../../../lib/build-view"
 import { present } from "../../../lib/tournament-model"
-import { ArcanaPeek } from "./arcana-wheel"
+import { ArcanaPeek } from "./arcana-peek"
 import { BuildItem } from "./build-item"
 import { EmblemCluster } from "./emblem-set"
 import { ReferenceArt } from "./reference-art"
@@ -10,8 +10,8 @@ import "./player-loadout.css"
 
 /**
  * The spell of a player and the emblems as the broadcast lays them out, the main one large in the middle; an empty
- * place stands for what nobody saw. Where the arcana page is known, its wheel follows and names its stones when pointed
- * at.
+ * place stands for what nobody saw. Where the arcana page is known, its level ring follows and shows the page when
+ * pointed at.
  */
 export function LoadoutKit({ catalog, seat }: { catalog: Catalog; seat: Participant }) {
   const { text } = useStreamLocale()

@@ -1,3 +1,4 @@
+import type { ArcanaStat } from "@aov/ui/lib/arcana-totals"
 import type {
   Catalog,
   ObservationStatus,
@@ -38,10 +39,13 @@ export type GameSeat = {
   spell: IconRef | null
   /** `UNKNOWN`/`NOT_SHOWN` keep their meaning: an empty list is never read as "used nothing". */
   enchantments: { status: ObservationStatus; entries: (IconRef & { primary: boolean; level: number })[] }
-  /** `statKeys` are what the catalogue says the stone gives, so stones that look alike can be shown together. */
+  /**
+   * `statKeys` are what the catalogue says the stone gives, so stones that look alike can be shown together; `stats`
+   * how much of each, so the page can be added up.
+   */
   arcana: {
     status: ObservationStatus
-    entries: (IconRef & { count: number; color?: string; statKeys?: string[] })[]
+    entries: (IconRef & { count: number; color?: string; statKeys?: string[]; stats?: ArcanaStat[] })[]
   }
 }
 export type GameSideView = { side: Side; team: TeamView; bans: (IconRef | null)[]; seats: GameSeat[] }
@@ -122,6 +126,13 @@ export function buildGameView(
   const arcanaStats = new Map(
     (catalog?.arcana ?? []).flatMap((stone) => (stone.statKeys ? [[stone.id, stone.statKeys]] : [])),
   )
+  const arcanaFigures = new Map(
+    (catalog?.arcana ?? []).flatMap((stone) =>
+      stone.stats?.length
+        ? [[stone.id, stone.stats.map(({ key, value, unit }) => ({ key, value, unit: unit ?? null }))]]
+        : [],
+    ),
+  )
   const item = referenceIndex(catalog?.items)
   const items = itemIndex(catalog?.items)
   const snapshots: GameView["snapshots"] = {}
@@ -163,7 +174,18 @@ export function buildGameView(
           entries: (participant?.arcana.entries ?? []).flatMap((entry) => {
             const ref = arcanum(entry.selection)
             const statKeys = arcanaStats.get(entry.selection.id ?? "")
-            return ref ? [{ ...ref, count: entry.count, color: entry.color, ...(statKeys ? { statKeys } : {}) }] : []
+            const stats = arcanaFigures.get(entry.selection.id ?? "")
+            return ref
+              ? [
+                  {
+                    ...ref,
+                    count: entry.count,
+                    color: entry.color,
+                    ...(statKeys ? { statKeys } : {}),
+                    ...(stats ? { stats } : {}),
+                  },
+                ]
+              : []
           }),
         },
       }
