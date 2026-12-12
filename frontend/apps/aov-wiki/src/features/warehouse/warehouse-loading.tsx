@@ -5,6 +5,8 @@ import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { useMediaQuery } from "../../lib/use-media-query"
 import { NARROW_ITEM_LAYOUT, preferredItemLayout, type ItemLayout } from "@aov/ui/lib/item-layout"
 import { warehouseKind, type WarehouseKind } from "../../lib/warehouse-types"
+import { SECTION_NAMES } from "../../lib/wiki-sections"
+import { WarehouseHeading } from "./warehouse-heading"
 
 /** How many placeholders stand in for each catalog, close to what its first screen holds. */
 const PLACEHOLDERS: Record<WarehouseKind, number> = { items: 15, enchantments: 4, arcana: 18, spells: 9 }
@@ -39,17 +41,26 @@ export function WarehouseRouteLoading() {
   const [params] = useSearchParams()
   const layout = preferredItemLayout(params.get("layout"), useMediaQuery(NARROW_ITEM_LAYOUT))
   const wide = usePageLayout() === "wide"
+  const { locale } = useWikiContext()
   return (
     <div className={`wiki-warehouse-page wiki-warehouse-${kind}`} aria-busy="true">
-      {wide && <div className="wiki-warehouse-loading-heading wiki-skeleton" />}
+      {/* The head's own scene without its pictures, the size the page's head will take. */}
+      <WarehouseHeading kind={kind} title={wikiText(locale, ...SECTION_NAMES[kind]!)} />
       <div className="wiki-warehouse-controls">
+        {/* The tools in the place they will take: at the end of the item tabs or the arcana colors on a wide screen,
+            first on a phone; the line of the groups or branches after them. */}
         {(kind === "items" || kind === "arcana") && (
-          <div className="wiki-warehouse-toolbar">
-            <span className="wiki-warehouse-tool-skeleton wiki-skeleton" />
+          <div className={wide && kind === "items" ? "wiki-warehouse-tabbar" : "wiki-warehouse-toolbar"}>
+            {wide ? (
+              <div className="wiki-warehouse-toolbar-end">
+                <span className="wiki-warehouse-tool-skeleton wiki-skeleton" />
+              </div>
+            ) : (
+              <span className="wiki-warehouse-tool-skeleton wiki-skeleton" />
+            )}
           </div>
         )}
-        {/* Holds the line the filters of this catalog will take. */}
-        {kind !== "spells" && (kind === "items" || !wide) && <div className="wiki-warehouse-subbar" />}
+        {(kind === "enchantments" || (kind === "items" && !wide)) && <div className="wiki-warehouse-subbar" />}
       </div>
       <div className="wiki-warehouse-main">
         <WarehouseSkeleton kind={kind} layout={layout} />

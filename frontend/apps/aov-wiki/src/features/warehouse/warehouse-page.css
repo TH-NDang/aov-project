@@ -39,6 +39,25 @@
   gap: 8px;
   margin-left: auto;
 }
+/*
+ * The item groups as tabs on one rule with the tools at its end. When both do not fit, the tools go to a line of
+ * their own under the tabs, still at the right; the tabs keep their own row and slide sideways when even they do not fit.
+ */
+.wiki-warehouse-tabbar {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  border-bottom: 1px solid var(--aov-line);
+}
+.wiki-warehouse-tabbar > .wiki-warehouse-chips[data-tabs] {
+  flex: 0 1 auto;
+  border-bottom: 0;
+}
+.wiki-warehouse-tabbar > .wiki-warehouse-toolbar-end {
+  padding-bottom: 4px;
+}
 /* Second line of the controls: its chips wrap as one group that starts at the same left edge on every line. */
 .wiki-warehouse-subbar {
   display: flex;
@@ -542,12 +561,6 @@
   .wiki-warehouse-skeleton[data-layout="list"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-}
-.wiki-warehouse-loading-heading {
-  width: 180px;
-  height: 36px;
-  margin: 4px 0 16px;
-  border-radius: var(--aov-radius-control);
 }
 .wiki-warehouse-tool-skeleton {
   width: 96px;

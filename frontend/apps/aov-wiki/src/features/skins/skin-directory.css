@@ -27,6 +27,23 @@
   align-items: center;
   gap: 8px;
 }
+/* The list's name at the start of the wide row; the filters follow it at the end of the row. */
+.wiki-skin-toolbar-title {
+  font: var(--wiki-type-section);
+  display: flex;
+  min-width: 0;
+  flex: none;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 auto 0 0;
+  color: var(--aov-text);
+  white-space: nowrap;
+}
+.wiki-skin-toolbar-title > small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
 .wiki-skin-toolbar[data-stuck] {
   /* The same glass as the bar above it, so the two read as one frosted band over the list. */
   background: color-mix(in srgb, var(--aov-wiki-bar) 58%, transparent);

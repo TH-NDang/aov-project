@@ -322,26 +322,26 @@ function ItemControls({ groups, group, onFilters, itemView: view, loading }: Con
       </SelectContent>
     </Select>
   )
-  // One toolbar (the stat filter, the order and the view), the stats being filtered on, then the groups as tabs right
-  // above the catalog they switch.
+  // One bar over the catalog: the groups as tabs, and at its end the tools (the stat filter, the order and the view),
+  // which move under the tabs when the two do not fit side by side. The stats being filtered on follow.
   return (
     <div className="wiki-warehouse-controls">
-      <div className="wiki-warehouse-toolbar">
-        {stats.length > 0 && <StatFilterButton view={view} options={stats} />}
+      <div className="wiki-warehouse-tabbar">
+        {categories}
         <div className="wiki-warehouse-toolbar-end">
+          {stats.length > 0 && <StatFilterButton view={view} options={stats} />}
           {sort}
           {switchable && <ItemViewSwitch view={view} listing={listing} labels />}
         </div>
       </div>
       <ChosenStats view={view} options={stats} />
-      {categories}
     </div>
   )
 }
 
 /**
- * The arcana controls work as the item ones do: the same stat filter with how many arcana each stat would leave. The
- * colors follow, as the item groups do.
+ * The arcana controls work as the item ones do: the same stat filter with how many arcana each stat would leave, at
+ * the end of the colors' row as it is at the end of the item groups' row.
  */
 function ArcanaControls({ entries, group, params, onFilters }: ControlsProps) {
   const { locale } = useWikiContext()
@@ -407,19 +407,22 @@ function ArcanaControls({ entries, group, params, onFilters }: ControlsProps) {
     )
   }
 
+  // The colors and, at the end of their row, the stat filter; the stats being filtered on follow.
   return (
     <div className="wiki-warehouse-controls">
-      {options.length > 0 && (
-        <div className="wiki-warehouse-toolbar">
-          <StatFilterButton
-            view={statView}
-            options={options}
-            hint={text("Chỉ giữ ngọc có đủ các chỉ số đã chọn.", "Keeps arcana that have every stat chosen.")}
-          />
-        </div>
-      )}
+      <div className="wiki-warehouse-toolbar">
+        {colors}
+        {options.length > 0 && (
+          <div className="wiki-warehouse-toolbar-end">
+            <StatFilterButton
+              view={statView}
+              options={options}
+              hint={text("Chỉ giữ ngọc có đủ các chỉ số đã chọn.", "Keeps arcana that have every stat chosen.")}
+            />
+          </div>
+        )}
+      </div>
       <ChosenStats view={statView} options={options} />
-      {colors}
     </div>
   )
 }
