@@ -304,12 +304,12 @@ test("a hero page starts its artwork in the head, at the copies the page asks fo
         },
       },
     ],
-    { imageResize: true },
+    { imageResize: "copies" },
   ).find((page) => page.path === "/vi/tuong/airi")!
   const html = renderStaticPage(TEMPLATE, resized, SITE)
   assert.match(
     html,
-    /<link rel="preload" as="image" href="https:\/\/img\.test\/cdn-cgi\/image\/width=768,[^"]*\/assets\/a\/airi\.jpg" imagesrcset="[^"]*width=768,[^"]* 1x, [^"]*width=1536,[^"]* 2x" fetchpriority="high" \/>/,
+    /<link rel="preload" as="image" href="https:\/\/img\.test\/assets\/a\/airi\/w768\.webp" imagesrcset="[^"]*\/w768\.webp 1x, [^"]*\/w1536\.webp 2x" fetchpriority="high" \/>/,
   )
   assert.ok(html.indexOf('rel="preload"') < html.indexOf("<!-- /seo:head -->"))
   // Without the image service the page asks for the stored picture, and so does the preload.
