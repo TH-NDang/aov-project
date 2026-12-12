@@ -358,7 +358,8 @@ function ArcanaControls({ entries, group, params, onFilters }: ControlsProps) {
   const colors = (
     <ChipGroup label={text("Màu ngọc", "Arcana color")}>
       <Chip pressed={!filters.color} onClick={() => onFilters({ color: null, group: null })}>
-        {text("Tất cả màu", "All colors")}
+        {/* Shorter on a phone, where the colors share their row with the filter. */}
+        {compact ? text("Tất cả", "All") : text("Tất cả màu", "All colors")}
       </Chip>
       {ARCANA_COLORS.map((color) => (
         <Chip key={color} pressed={filters.color === color} onClick={() => onFilters({ color, group: null })}>
