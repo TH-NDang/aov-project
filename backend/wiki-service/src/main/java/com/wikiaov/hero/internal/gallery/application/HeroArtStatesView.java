@@ -17,7 +17,7 @@ public record HeroArtStatesView(List<Look> items) {
     }
 
     /**
-     * @param label the state's name, such as "Nam" or "Nữ"
+     * @param label the state's name, such as the male or the female body
      * @param image the picture of the state
      */
     public record State(String label, MediaAssetReference image) {
