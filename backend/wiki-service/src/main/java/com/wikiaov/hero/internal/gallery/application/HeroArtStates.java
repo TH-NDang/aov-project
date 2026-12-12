@@ -68,7 +68,10 @@ public class HeroArtStates {
         return new HeroArtStatesView(result);
     }
 
-    private record Key(UUID heroId, @Nullable String skinKey) {
+    private record Key(
+            UUID heroId,
+            @Nullable String skinKey
+    ) {
         private Key {
             Objects.requireNonNull(heroId, "heroId");
         }
