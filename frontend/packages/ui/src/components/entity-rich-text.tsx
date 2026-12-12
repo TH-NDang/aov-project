@@ -249,6 +249,9 @@ export type EntityReferencePopoverProps = {
 
 const emptyIndex = createEntityIndex([], "vi-VN", "vi-VN")
 
+/** Kinds the game draws round (an arcana, an enchantment, a spell), whose picture on the card is cut round to match. */
+const ROUND_KINDS = new Set<string>(["arcana", "enchantment", "spell"])
+
 /**
  * The wiki reference card (artwork, kind, name, description and a link to the entry) around any trigger, so other
  * screens show heroes, items or terms exactly like rich-text mentions do.
@@ -365,7 +368,13 @@ export function EntityReferencePopover({
         }}
       >
         <div className="flex shrink-0 items-start gap-3 border-b bg-muted/30 p-4">
-          <EntityReferenceArtwork entity={entity} resolveIcon={resolveIcon} className="size-11 rounded-lg" />
+          {ROUND_KINDS.has(entity.kind) ? (
+            <span className="inline-flex size-11 shrink-0 overflow-hidden rounded-full">
+              <EntityReferenceArtwork entity={entity} resolveIcon={resolveIcon} className="size-full" />
+            </span>
+          ) : (
+            <EntityReferenceArtwork entity={entity} resolveIcon={resolveIcon} className="size-11 rounded-lg" />
+          )}
           <div className="min-w-0 flex-1">
             <div className="mb-1 text-xs font-medium text-muted-foreground">{skill ? skill.ownerName : kind}</div>
             <div id={titleId} className="font-semibold leading-snug">

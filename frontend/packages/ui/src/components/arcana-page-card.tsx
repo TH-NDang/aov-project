@@ -31,30 +31,26 @@ export interface ArcanaPagePiece {
  */
 export type ArcanaGemPeek = (piece: ArcanaPagePiece, face: ReactElement) => ReactElement | null
 
-/** The picture of one stone with its count small under it, as the game writes it. */
+/** The picture of one stone, cut round as the game draws it. */
 function GemArt({ piece, resolveIcon }: { piece: ArcanaPagePiece; resolveIcon?: EntityIconResolver }) {
-  return (
-    <>
-      {piece.entity ? (
-        <GearReferenceIcon
-          kind="arcana"
-          entity={piece.entity}
-          resolveIcon={resolveIcon}
-          className="aov-arcana-card-gem-art"
-        />
-      ) : (
-        <GearFrame kind="arcana" className="aov-arcana-card-gem-art">
-          {piece.iconUrl && <img src={piece.iconUrl} alt="" loading="lazy" decoding="async" />}
-        </GearFrame>
-      )}
-      <small aria-hidden="true">×{piece.count}</small>
-    </>
+  return piece.entity ? (
+    <GearReferenceIcon
+      kind="arcana"
+      entity={piece.entity}
+      resolveIcon={resolveIcon}
+      className="aov-arcana-card-gem-art"
+    />
+  ) : (
+    <GearFrame kind="arcana" className="aov-arcana-card-gem-art">
+      {piece.iconUrl && <img src={piece.iconUrl} alt="" loading="lazy" decoding="async" />}
+    </GearFrame>
   )
 }
 
 /**
- * One stone of the page. Pointed at, focused or pressed, it opens the app's card for it where the app gives one, and
- * otherwise names the stone and what one of it gives.
+ * One stone of the page, its count small under it as the game writes it. Pointed at, focused or pressed, the stone
+ * opens the app's card for it where the app gives one, and otherwise names the stone and what one of it gives; the
+ * light around it, like the card's point, follows the round stone and leaves the count out.
  */
 function Gem({
   piece,
@@ -76,40 +72,44 @@ function Gem({
       <GemArt piece={piece} resolveIcon={resolveIcon} />
     </span>,
   )
-  if (hosted) return <li>{hosted}</li>
   return (
-    <li>
-      <TooltipPrimitive.Root open={open} onOpenChange={setOpen}>
-        <TooltipPrimitive.Trigger asChild>
-          <button
-            type="button"
-            className="aov-arcana-card-gem"
-            aria-label={label}
-            onClick={(event) => {
-              // A press keeps the name up on a screen with no pointer to hover, where it would close it otherwise.
-              event.preventDefault()
-              event.stopPropagation()
-              setOpen((was) => !was)
-            }}
-          >
-            <GemArt piece={piece} resolveIcon={resolveIcon} />
-          </button>
-        </TooltipPrimitive.Trigger>
-        <TooltipPrimitive.Portal>
-          <TooltipPrimitive.Content className="aov-arcana-card-tip" side="top" sideOffset={6} collisionPadding={12}>
-            <b>{piece.name}</b>
-            {piece.stats?.map((stat) => {
-              const known = itemStatDefinitionByCode(stat.key)
-              return (
-                <span key={`${stat.key}|${stat.unit ?? ""}`}>
-                  {known ? text(known.vi, known.en) : stat.key.replace(/[-_]/g, " ")} {formatArcanaTotal(stat)}
-                </span>
-              )
-            })}
-            <TooltipPrimitive.Arrow className="aov-arcana-card-tip-arrow" width={10} height={5} />
-          </TooltipPrimitive.Content>
-        </TooltipPrimitive.Portal>
-      </TooltipPrimitive.Root>
+    <li className="aov-arcana-card-stone">
+      {hosted ?? (
+        <TooltipPrimitive.Root open={open} onOpenChange={setOpen}>
+          <TooltipPrimitive.Trigger asChild>
+            <button
+              type="button"
+              className="aov-arcana-card-gem"
+              aria-label={label}
+              onClick={(event) => {
+                // A press keeps the name up on a screen with no pointer to hover, where it would close it otherwise.
+                event.preventDefault()
+                event.stopPropagation()
+                setOpen((was) => !was)
+              }}
+            >
+              <GemArt piece={piece} resolveIcon={resolveIcon} />
+            </button>
+          </TooltipPrimitive.Trigger>
+          <TooltipPrimitive.Portal>
+            <TooltipPrimitive.Content className="aov-arcana-card-tip" side="top" sideOffset={6} collisionPadding={12}>
+              <b>{piece.name}</b>
+              {piece.stats?.map((stat) => {
+                const known = itemStatDefinitionByCode(stat.key)
+                return (
+                  <span key={`${stat.key}|${stat.unit ?? ""}`}>
+                    {known ? text(known.vi, known.en) : stat.key.replace(/[-_]/g, " ")} {formatArcanaTotal(stat)}
+                  </span>
+                )
+              })}
+              <TooltipPrimitive.Arrow className="aov-arcana-card-tip-arrow" width={10} height={5} />
+            </TooltipPrimitive.Content>
+          </TooltipPrimitive.Portal>
+        </TooltipPrimitive.Root>
+      )}
+      <small className="aov-arcana-card-count" aria-hidden="true">
+        ×{piece.count}
+      </small>
     </li>
   )
 }
