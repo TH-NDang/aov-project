@@ -3,6 +3,7 @@ import { ITEM_STAT_FILTERS, itemStatDefinitionByCode } from "@aov/ui/lib/item-de
 import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
 import { SKIN_RANK_LETTERS, type SkinRankKey } from "@aov/ui/components/skin-tier-marks"
 import type { GearKind } from "@aov/ui/components/gear-frame"
+import type { FocalPoint } from "@aov/ui/lib/focal-point"
 import type { WikiPatch } from "../../context/wiki-context"
 import type { ModeCard } from "../../lib/mode-cards"
 import type { HeroGlyphName } from "../hero-glyph"
@@ -15,7 +16,7 @@ import { inWikiGlossary } from "../../lib/wiki-references"
 import { plainText } from "../../lib/seo/page-meta"
 import { prepareSearchable, type PreparedSearchable } from "../../lib/site-search"
 import { SECTION_NAMES, wikiSections } from "../../lib/wiki-sections"
-import type { SkinEntry, SkinGroup } from "../../lib/skin-api"
+import type { HeroSearchIndex } from "../../lib/hero-search-index"
 import { SKIN_RANKS, skinRankOf, tierOptions } from "../../lib/skin-tiers"
 import { warehousePath } from "../../lib/wiki-catalog"
 import {
@@ -30,6 +31,7 @@ import {
 export const SEARCH_KINDS = [
   "hero",
   "skin",
+  "skill",
   "item",
   "enchantment",
   "arcana",
@@ -44,6 +46,7 @@ export type SearchKind = (typeof SEARCH_KINDS)[number] | "filter"
 export const SEARCH_KIND_NAMES: Record<SearchKind, readonly [string, string]> = {
   hero: ["Tướng", "Heroes"],
   skin: ["Trang phục", "Skins"],
+  skill: ["Chiêu", "Abilities"],
   item: ["Trang bị", "Equipment"],
   enchantment: ["Phù hiệu", "Enchantments"],
   arcana: ["Bảng ngọc", "Arcana"],
@@ -78,7 +81,8 @@ export type SearchPicture =
   | { type: "entity"; entity: EntityReference }
   | { type: "icon"; icon: WikiIconName }
   | { type: "glyph"; glyph: HeroGlyphName }
-  | { type: "skin"; skin: SkinEntry }
+  /** A skin's portrait, kept framed on its focal point. */
+  | { type: "portrait"; src?: string; focus?: FocalPoint | null }
   | { type: "rank"; rank: SkinRankKey }
 
 /** What a result shows beside its name: a short line, the marks of a hero's lanes, a price or a patch's date. */
@@ -124,7 +128,8 @@ export interface SearchSources {
   href: (path: string) => string
   heroes?: readonly HeroListItem[]
   references?: RichTextSettings
-  skins?: { items: readonly SkinEntry[]; groups: readonly SkinGroup[] }
+  /** Every skin and every skill, by hero (03, hero search index). */
+  index?: HeroSearchIndex
   modes?: readonly ModeCard[]
   warehouse: Partial<Record<WarehouseKind, readonly PublishedWarehouseRecord[]>>
   patches?: readonly WikiPatch[]
@@ -208,26 +213,74 @@ function heroEntries({ heroes = [], href, locale }: SearchSources, aliases: Map<
   })
 }
 
-function skinEntries({ skins, href }: SearchSources): SearchEntry[] {
-  return (skins?.items ?? []).map((skin) => {
-    const rank = skinRankOf(skin.rarityCode ?? skin.badge?.code)
-    return {
-      key: `skin:${skin.heroId}:${skin.skinKey}`,
-      kind: "skin",
-      name: skin.name,
-      // The skins page opens the skin at once, among the skins of its hero.
-      to: href(`/skins?hero=${encodeURIComponent(skin.heroCode)}`),
-      state: { openSkin: `${skin.heroId}:${skin.skinKey}` },
-      search: prepareSearchable({
-        names: [skin.name, skin.skinKey],
-        related: [skin.heroName, `${skin.heroName} ${skin.name}`, skin.heroCode],
-      }),
-      // The finest skins first among those that match as well.
-      order: rank ? SKIN_RANKS.indexOf(rank) : SKIN_RANKS.length,
-      picture: { type: "skin", skin },
-      note: { type: "text", text: skin.heroName },
-      art: skin.art?.currentVersion?.url ?? skin.portrait?.currentVersion?.url,
-    } satisfies SearchEntry
+function skinEntries({ index, href }: SearchSources): SearchEntry[] {
+  return (index?.heroes ?? []).flatMap((hero) =>
+    hero.skins.map((skin) => {
+      const rank = skinRankOf(skin.rarity)
+      return {
+        key: `skin:${hero.id}:${skin.key}`,
+        kind: "skin",
+        name: skin.name,
+        // The skins page opens the skin at once, among the skins of its hero.
+        to: href(`/skins?hero=${encodeURIComponent(hero.code)}`),
+        state: { openSkin: `${hero.id}:${skin.key}` },
+        search: prepareSearchable({
+          names: [skin.name, skin.key],
+          related: [hero.name, `${hero.name} ${skin.name}`, hero.code],
+        }),
+        // The finest skins first among those that match as well.
+        order: rank ? SKIN_RANKS.indexOf(rank) : SKIN_RANKS.length,
+        picture: { type: "portrait", src: skin.portrait?.url, focus: skin.portrait?.focalPoint },
+        note: { type: "text", text: hero.name },
+        art: skin.art ?? skin.portrait?.url,
+      } satisfies SearchEntry
+    }),
+  )
+}
+
+/** Where a skill sits in its hero's kit, as the hero page labels it, and the other words players use for it. */
+function skillPlace(slot: number | undefined, locale: string) {
+  const t = localeText(locale)
+  if (slot === 0) return { label: t("Nội tại", "Passive"), aliases: ["noi tai", "passive"] }
+  if (!slot) return undefined
+  // vi-only: the words players type for the ultimate.
+  const ultimate = slot === 3 ? ["chieu cuoi", "ultimate", "ult"] : []
+  return { label: t(`Chiêu ${slot}`, `Ability ${slot}`), aliases: [`chieu ${slot}`, `skill ${slot}`, ...ultimate] }
+}
+
+/**
+ * Every skill of every hero, found by its own name and by its hero with its place in the kit ("airi ability 2"). It
+ * opens the hero page at that skill, as the patch notes do.
+ */
+function skillEntries({ index, heroes = [], href, locale }: SearchSources): SearchEntry[] {
+  const t = localeText(locale)
+  const library = new Map(libraryHeroes(heroes).map((hero) => [hero.id, hero]))
+  return (index?.heroes ?? []).flatMap((owner) => {
+    const hero = library.get(owner.id)
+    const page = hero?.path ?? `/hero/${owner.code}`
+    return owner.skills.map((skill) => {
+      const place = skillPlace(skill.slot, locale)
+      const ways = place ? [place.label, ...place.aliases] : []
+      return {
+        key: `skill:${owner.id}:${skill.key}`,
+        kind: "skill",
+        name: skill.name,
+        to: href(`${page}?skill=${encodeURIComponent(skill.key)}#wiki-kit-title`),
+        search: prepareSearchable({
+          names: [skill.name],
+          related: [owner.name, owner.code, ...ways.map((way) => `${owner.name} ${way}`)],
+        }),
+        // The passive, then the abilities in their order, among skills that match as well.
+        order: skill.slot ?? 4,
+        picture: { type: "image", src: skill.icon ?? hero?.head?.currentVersion?.url, shape: "round" },
+        note: {
+          type: "text",
+          text: place
+            ? t(`${place.label} của ${owner.name}`, `${owner.name}'s ${place.label.toLowerCase()}`)
+            : owner.name,
+        },
+      } satisfies SearchEntry
+    })
   })
 }
 
@@ -378,7 +431,7 @@ function pageEntries({ href, locale }: SearchSources): SearchEntry[] {
  * Lists the reader can open already filtered: heroes of a role or a lane, skins of a tier, equipment and arcana with a
  * stat. Only a name that starts with the search offers one, so they never crowd the results.
  */
-function filterEntries({ href, locale, skins }: SearchSources): SearchEntry[] {
+function filterEntries({ href, locale, index }: SearchSources): SearchEntry[] {
   const t = localeText(locale)
   const english = isEnglishLocale(locale)
   const heroFilters = [
@@ -394,7 +447,10 @@ function filterEntries({ href, locale, skins }: SearchSources): SearchEntry[] {
     picture: { type: "glyph" as const, glyph: option.glyph },
     note: { type: "text" as const, text: t("Tướng", "Heroes") },
   }))
-  const tiers = tierOptions(skins?.items ?? [], skins?.groups ?? [], locale).map((option) => {
+  const skins = (index?.heroes ?? []).flatMap((hero) =>
+    hero.skins.map((skin) => ({ rarityCode: skin.rarity, badge: { group: skin.group } })),
+  )
+  const tiers = tierOptions(skins, index?.groups ?? [], locale).map((option) => {
     const name = option.kind === "rank" ? SKIN_RANK_LETTERS[option.rank] : option.name
     return {
       key: `filter:skin-tier-${option.value}`,
@@ -431,6 +487,7 @@ export function searchEntries(sources: SearchSources): SearchEntry[] {
   return [
     ...heroEntries(sources, aliases),
     ...skinEntries(sources),
+    ...skillEntries(sources),
     ...warehouseEntries(sources, aliases),
     ...modeEntries(sources),
     ...termEntries(sources),

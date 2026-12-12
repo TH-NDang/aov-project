@@ -53,11 +53,13 @@ Chủ dự án (12/12/2026): các ô tìm riêng trong từng trang là thừa; 
   Các trang danh sách (Tướng, Trang phục, Trang bị, Bảng ngọc, Phụ trợ, Chế độ, Thuật ngữ) không còn ô tìm riêng, chỉ
   còn bộ lọc. Ô chọn tướng trong Build, ô lọc tướng của Video và ô tìm trong cẩm nang Cờ Liên Quân vẫn giữ: đó là công
   cụ chọn trong trang, không phải tìm trên Wiki.
-- Tìm được: tướng (mỗi dạng của tướng có nhiều dạng là một kết quả), trang phục, trang bị, phù hiệu, bảng ngọc, phụ
-  trợ, chế độ chơi, thuật ngữ, ghi chú cập nhật và các mục của Wiki; thêm "Lọc nhanh" cho vai trò, vị trí, bậc trang
-  phục và chỉ số trang bị/ngọc (gõ "trợ thủ" ra lối mở Tướng lọc sẵn Trợ thủ). Dữ liệu là những câu trả lời Wiki đã
-  giữ (danh sách tướng, trang phục, chế độ, danh mục tham chiếu, bốn phần kho), chỉ tải khi ô mở
-  (`use-search-entries.ts`); cách dựng từng loại nằm ở `search-entries.ts`.
+- Tìm được: tướng (mỗi dạng của tướng có nhiều dạng là một kết quả), trang phục, chiêu, trang bị, phù hiệu, bảng ngọc,
+  phụ trợ, chế độ chơi, thuật ngữ, ghi chú cập nhật và các mục của Wiki; thêm "Lọc nhanh" cho vai trò, vị trí, bậc trang
+  phục và chỉ số trang bị/ngọc (gõ "trợ thủ" ra lối mở Tướng lọc sẵn Trợ thủ). Chiêu tìm được bằng tên của nó, hoặc bằng
+  tên tướng kèm vị trí ("airi chiêu 2", "airi nội tại", "airi chiêu cuối"); chọn chiêu thì mở trang tướng ở đúng chiêu đó.
+  Dữ liệu chỉ tải khi ô mở (`use-search-entries.ts`): trang phục và chiêu đọc từ chỉ mục gọn `/hero-search-index` (một
+  lượt tải nhỏ thay cho cả danh mục `/skins`, lưu trong trình duyệt), các loại khác dùng chung câu trả lời Wiki đã giữ cho
+  các trang (danh sách tướng, chế độ, danh mục tham chiếu, bốn phần kho). Cách dựng từng loại nằm ở `search-entries.ts`.
 - Xếp hạng (`src/lib/site-search.ts`, có test): trùng hẳn tên, rồi tên bắt đầu bằng chữ đã gõ, rồi đủ các từ theo bất kỳ
   thứ tự, rồi tên chứa chữ đó, rồi tên gần đúng (sai một chữ với từ từ 4 chữ trở lên); tên khác và tên tướng của trang
   phục xếp sau một bậc; cuối cùng là khớp trong nội dung (tóm tắt, mô tả, tên hiệu ứng, tên chỉ số cả tiếng Việt lẫn
@@ -68,7 +70,7 @@ Chủ dự án (12/12/2026): các ô tìm riêng trong từng trang là thừa; 
   nhóm theo loại, loại của trang đang xem lên đầu, mỗi nhóm vài kết quả và "Tất cả N" để mở tab của loại đó. Hàng tab
   trên cùng (Tất cả, Tướng 3, Trang bị 5…) chỉ hiện khi có từ hai loại. Trong một tab, danh sách hiện dần khi cuộn.
   Trang phục là ô ảnh dọc, lọc nhanh là chip, còn lại là hàng có ảnh, tên (phần khớp tô vàng) và một ghi chú ngắn (vị trí
-  của tướng, giá vàng, màu ngọc, ngày của bản cập nhật); khớp trong nội dung thì ghi chú là đoạn chứa chữ đã gõ. Phụ trợ đã
+  của tướng, chiêu nào của tướng nào, giá vàng, màu ngọc, ngày của bản cập nhật); khớp trong nội dung thì ghi chú là đoạn chứa chữ đã gõ. Phụ trợ đã
   gỡ có nhãn "Đã gỡ".
 - Chọn một trang phục thì Trang phục mở với tướng của nó và mở luôn trang phục đó; chọn tướng, trang bị, chế độ… thì mở
   trang của mục.

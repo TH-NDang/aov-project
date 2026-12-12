@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useWikiContext } from "../../context/wiki-context"
 import { modeCardsQuery } from "../../lib/mode-cards"
 import { heroCatalogQuery } from "../../lib/hero-api"
-import { skinCatalogQuery } from "../../lib/skin-api"
+import { heroSearchIndexQuery } from "../../lib/hero-search-index"
 import { warehouseCatalogQuery } from "../../lib/warehouse-api"
 import { wikiReferencesQuery } from "../../lib/wiki-references"
 import { searchEntries } from "./search-entries"
@@ -18,8 +18,8 @@ export function useSearchEntries(active: boolean) {
   const enabled = { enabled: active }
   const heroes = useQuery({ ...heroCatalogQuery(scope), ...enabled })
   const references = useQuery({ ...wikiReferencesQuery(scope), ...enabled })
-  // The skins are read as they are today, as the skins page reads them (ADR-053).
-  const skins = useQuery({ ...skinCatalogQuery({ region: scope.region, locale }), ...enabled })
+  // Every skin and skill in one small read, as the market is today, as the skins page reads skins (ADR-053).
+  const index = useQuery({ ...heroSearchIndexQuery({ region: scope.region, locale }), ...enabled })
   const modes = useQuery({ ...modeCardsQuery(), ...enabled })
   const items = useQuery({ ...warehouseCatalogQuery("items", scope), ...enabled })
   const enchantments = useQuery({ ...warehouseCatalogQuery("enchantments", scope), ...enabled })
@@ -33,7 +33,7 @@ export function useSearchEntries(active: boolean) {
         href,
         heroes: heroes.data?.items,
         references: references.data,
-        skins: skins.data,
+        index: index.data,
         modes: modes.data?.items,
         warehouse: { items: items.data, enchantments: enchantments.data, arcana: arcana.data, spells: spells.data },
         patches: options?.patches,
@@ -43,7 +43,7 @@ export function useSearchEntries(active: boolean) {
       href,
       heroes.data,
       references.data,
-      skins.data,
+      index.data,
       modes.data,
       items.data,
       enchantments.data,
@@ -52,7 +52,7 @@ export function useSearchEntries(active: boolean) {
       options?.patches,
     ],
   )
-  const parts = [heroes, references, skins, modes, items, enchantments, arcana, spells]
+  const parts = [heroes, references, index, modes, items, enchantments, arcana, spells]
   return {
     entries,
     /** Some part is still on its way. */

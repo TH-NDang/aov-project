@@ -73,22 +73,20 @@ export function SearchPictureView({
           )}
         </span>
       )
-    case "skin": {
-      const media = picture.skin.portrait ?? picture.skin.head ?? picture.skin.art
+    case "portrait":
       return (
         <span className="wiki-search-picture" data-shape="portrait" data-size={size}>
-          {media?.currentVersion?.url && (
+          {picture.src && (
             <WikiImage
               className="wiki-search-picture-image"
-              src={media.currentVersion.url}
-              focus={media.currentVersion.focalPoint}
+              src={picture.src}
+              focus={picture.focus}
               frameWidth={size === "card" ? 160 : 128}
               alt=""
             />
           )}
         </span>
       )
-    }
     case "gear":
       return <SearchGear gear={picture.gear} src={picture.src} branch={picture.branch} size={size} />
     case "entity":
