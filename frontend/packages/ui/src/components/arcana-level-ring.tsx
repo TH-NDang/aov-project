@@ -1,4 +1,14 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react"
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react"
 import { Popover as PopoverPrimitive } from "radix-ui"
 import { ArcanaTotals } from "./arcana-totals"
 import type { ArcanaStat } from "@aov/ui/lib/arcana-totals"
@@ -29,12 +39,13 @@ const DIGITS: Record<string, string> = {
   "6": "M13.1 7.25Q12.75 2.75 8 2.75 2.75 2.75 2.75 8V26Q2.75 31.25 8 31.25T13.25 26V20Q13.25 14.75 8 14.75T2.75 20",
   "7": "M2.75 2.75H13.25Q10.5 14.6 6.1 31.25",
   "8": "M7.75 2.75H8.25A4.5 4.5 0 0 1 12.75 7.25V11.5A4.5 4.5 0 0 1 8.25 16H7.75A4.5 4.5 0 0 1 3.25 11.5V7.25A4.5 4.5 0 0 1 7.75 2.75ZM7.5 16H8.5A4.75 4.75 0 0 1 13.25 20.75V26.5A4.75 4.75 0 0 1 8.5 31.25H7.5A4.75 4.75 0 0 1 2.75 26.5V20.75A4.75 4.75 0 0 1 7.5 16Z",
+  "?": "M2.75 8.5Q2.75 2.75 8 2.75T13.25 8V9.75Q13.25 12.9 10.6 15.1L8 17.25V21.5M8 29.6V30.1",
   "9": "M2.9 26.75Q3.25 31.25 8 31.25 13.25 31.25 13.25 26V8Q13.25 2.75 8 2.75T2.75 8V14Q2.75 19.25 8 19.25T13.25 14",
 }
 
 /** The level's figures side by side, centred where the game centres them, a little right of and below the middle. */
-function figures(level: number) {
-  const text = String(Math.max(0, Math.round(level)))
+function figures(level: number | null) {
+  const text = level === null ? "?" : String(Math.max(0, Math.round(level)))
   const width = text.length * 16 + (text.length - 1) * 3.2
   return [...text].map((digit, at) => ({
     d: DIGITS[digit] ?? "",
@@ -42,8 +53,8 @@ function figures(level: number) {
   }))
 }
 
-/** The ring itself, without anything to press; the page's level in its middle. */
-export function ArcanaLevelRingArt({ level, className }: { level: number; className?: string }) {
+/** The ring itself, without anything to press; the page's level in its middle, a question mark while nobody knows it. */
+export function ArcanaLevelRingArt({ level, className }: { level: number | null; className?: string }) {
   const id = useId().replace(/:/g, "")
   const at = (name: string) => `${id}-${name}`
   const digits = figures(level)
@@ -99,22 +110,57 @@ export function ArcanaLevelRingArt({ level, className }: { level: number; classN
   )
 }
 
+/**
+ * The ring as a mark of an arcana page, nothing to press; faded with a question mark while the page is not known. A host
+ * that shows something when the mark is pointed at wraps it.
+ */
+export function ArcanaRingMark({
+  level,
+  locale,
+  className,
+  style,
+}: {
+  level: number | null
+  locale: string
+  className?: string
+  style?: CSSProperties
+}) {
+  const text = localeText(locale)
+  return (
+    <span
+      className={className ? `aov-arcana-ring ${className}` : "aov-arcana-ring"}
+      role="img"
+      aria-label={
+        level === null
+          ? text("Bảng ngọc chưa rõ", "Arcana page not known")
+          : text(`Bảng ngọc cấp ${level}`, `Arcana page level ${level}`)
+      }
+      data-empty={level === null ? "" : undefined}
+      style={style}
+    >
+      <ArcanaLevelRingArt level={level} />
+    </span>
+  )
+}
+
 const OPEN_DELAY = 120
 const CLOSE_DELAY = 160
 
 /**
  * The ring before an arcana page, as on the game's Prepare screen, with the page's level in it. Hovering, focusing or
- * pressing it shows what the page gives in all, the way holding the ring does in the game. A page with no known stats
- * draws the ring alone.
+ * pressing it shows `card` (`ArcanaPagePeek` gives it the page's card), or else what the page gives in all, the way
+ * holding the ring does in the game. A page with neither draws the ring alone.
  */
 export function ArcanaLevelRing({
   level,
   totals,
+  card,
   locale,
   className,
 }: {
   level: number
   totals: readonly ArcanaStat[]
+  card?: ReactNode
   locale: string
   className?: string
 }) {
@@ -127,12 +173,7 @@ export function ArcanaLevelRing({
   const classes = className ? `aov-arcana-ring ${className}` : "aov-arcana-ring"
   const label = text(`Bảng ngọc cấp ${level}`, `Arcana page level ${level}`)
 
-  if (!totals.length)
-    return (
-      <span className={classes} role="img" aria-label={label}>
-        <ArcanaLevelRingArt level={level} />
-      </span>
-    )
+  if (!totals.length && !card) return <ArcanaRingMark level={level} locale={locale} className={className} />
 
   const later = (next: boolean, delay: number) => {
     clearTimeout(timer.current)
@@ -165,7 +206,11 @@ export function ArcanaLevelRing({
           ref={anchor}
           type="button"
           className={classes}
-          aria-label={text(`${label}, xem tổng chỉ số`, `${label}, see its totals`)}
+          aria-label={
+            card
+              ? text(`${label}, xem bảng ngọc`, `${label}, see the page`)
+              : text(`${label}, xem tổng chỉ số`, `${label}, see its totals`)
+          }
           aria-expanded={open}
           data-open={open || undefined}
           onPointerEnter={(event) => {
@@ -187,7 +232,7 @@ export function ArcanaLevelRing({
           side="top"
           sideOffset={6}
           collisionPadding={12}
-          aria-label={text("Tổng chỉ số ngọc", "Arcana page totals")}
+          aria-label={card ? text("Bảng ngọc", "Arcana page") : text("Tổng chỉ số ngọc", "Arcana page totals")}
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
           onInteractOutside={(event) => {
@@ -198,8 +243,12 @@ export function ArcanaLevelRing({
           // React events bubble through the portal, so a click here would still reach a surrounding link or button.
           onClick={(event) => event.stopPropagation()}
         >
-          <p className="aov-arcana-ring-title">{text("Tổng chỉ số ngọc", "Arcana page totals")}</p>
-          <ArcanaTotals totals={totals} locale={locale} />
+          {card ?? (
+            <>
+              <p className="aov-arcana-ring-title">{text("Tổng chỉ số ngọc", "Arcana page totals")}</p>
+              <ArcanaTotals totals={totals} locale={locale} />
+            </>
+          )}
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>

@@ -1,0 +1,105 @@
+/*
+ * An arcana page in one card (arcana-page-card.tsx), shown when its level ring is pointed at. The ring and the stones
+ * keep the proportions of the game's Prepare screen: a stone a little over three quarters of the ring's width, the
+ * stones a quarter of the ring's height apart, the count small under each, as tall together as the ring.
+ */
+.aov-arcana-card {
+  display: grid;
+  gap: 8px;
+  width: max-content;
+  min-width: min(236px, calc(100vw - 40px));
+  max-width: min(340px, calc(100vw - 40px));
+  color: var(--aov-text);
+  font-size: 14px;
+  line-height: 20px;
+}
+.aov-arcana-card-title {
+  margin: 0;
+  color: var(--aov-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.aov-arcana-card-page {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+.aov-arcana-card-ring {
+  --aov-arcana-ring-size: 52px;
+}
+.aov-arcana-card-gems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aov-arcana-card-gem {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  cursor: help;
+  transition: filter 150ms ease;
+}
+.aov-arcana-card-gem:hover,
+.aov-arcana-card-gem[data-state="delayed-open"],
+.aov-arcana-card-gem[data-state="instant-open"] {
+  filter: brightness(1.15);
+}
+.aov-arcana-card-gem:focus-visible {
+  outline: 2px solid var(--aov-accent);
+  outline-offset: 2px;
+}
+.aov-arcana-card-gem-art {
+  width: 40px;
+  height: 40px;
+}
+.aov-arcana-card-gem > small {
+  color: var(--aov-text-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aov-arcana-card-gem {
+    transition: none;
+  }
+}
+
+.aov-arcana-card-totals {
+  padding-top: 6px;
+  border-top: 1px solid var(--aov-line);
+}
+
+/* A stone named, over the card. */
+.aov-arcana-card-tip {
+  z-index: 110;
+  display: grid;
+  gap: 2px;
+  max-width: min(240px, calc(100vw - 24px));
+  padding: 6px 10px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 8px;
+  background: var(--aov-popover);
+  color: var(--aov-text-soft);
+  box-shadow: var(--aov-shadow-lg);
+  font-family: var(--aov-font-sans);
+  font-size: 12px;
+  line-height: 16px;
+}
+.aov-arcana-card-tip > b {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.aov-arcana-card-tip-arrow {
+  fill: var(--aov-popover);
+}

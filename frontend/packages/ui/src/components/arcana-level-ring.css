@@ -18,6 +18,11 @@
   height: 100%;
   overflow: visible;
 }
+/* A page nobody knows: the ring fades behind its question mark. */
+.aov-arcana-ring[data-empty] {
+  opacity: 0.5;
+  filter: saturate(0.2);
+}
 button.aov-arcana-ring {
   cursor: help;
   transition:
@@ -47,7 +52,7 @@ button.aov-arcana-ring:focus-visible {
   display: grid;
   gap: 8px;
   min-width: min(240px, calc(100vw - 24px));
-  max-width: min(360px, calc(100vw - 24px));
+  max-width: min(460px, calc(100vw - 24px));
   padding: 10px 14px 8px;
   border: 1px solid var(--aov-line-strong);
   border-radius: var(--aov-radius-card);
