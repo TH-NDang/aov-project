@@ -320,8 +320,9 @@ export interface RankedGroup<T> {
 }
 
 /**
- * The results gathered by kind. The kind of the page the reader is on comes first, the quick filters last, the others
- * by their best result, then in the order of `kinds`.
+ * The results gathered by kind. The kind of the page the reader is on comes first while one of its names answers the
+ * search (not only its longer text), the quick filters last, the others by their best result, then in the order of
+ * `kinds`.
  */
 export function groupResults<T extends RankableEntry>(
   ranked: readonly RankedEntry<T>[],
@@ -334,14 +335,12 @@ export function groupResults<T extends RankableEntry>(
     if (list) list.push(result)
     else groups.set(result.entry.kind, [result])
   }
-  const place = (kind: string) => (kind === first ? -1 : kind === last ? 1 : 0)
+  const place = ({ kind, results }: RankedGroup<T>) =>
+    kind === first && results[0]!.rank < MATCH_RANK.text ? -1 : kind === last ? 1 : 0
   const kindOrder = (kind: string) => (kinds.includes(kind) ? kinds.indexOf(kind) : kinds.length)
   return [...groups.entries()]
     .map(([kind, results]) => ({ kind, results }))
     .sort(
-      (a, b) =>
-        place(a.kind) - place(b.kind) ||
-        a.results[0]!.rank - b.results[0]!.rank ||
-        kindOrder(a.kind) - kindOrder(b.kind),
+      (a, b) => place(a) - place(b) || a.results[0]!.rank - b.results[0]!.rank || kindOrder(a.kind) - kindOrder(b.kind),
     )
 }

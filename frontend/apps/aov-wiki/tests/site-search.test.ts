@@ -149,6 +149,24 @@ test("slips of one letter are forgiven only when nothing answers as typed", () =
   )
 })
 
+test("the kind of the page comes first only while one of its names answers", () => {
+  const ranked = rankEntries(
+    [
+      entry("skin", "Rồng bé bự"),
+      {
+        ...entry("item", "Trượng bùng nổ"),
+        search: prepareSearchable({ names: ["Trượng bùng nổ"], text: "Diện rộng" }),
+      },
+    ],
+    searchQuery("rong")!,
+    "vi-VN",
+  )
+  assert.deepEqual(
+    groupResults(ranked, ["skin", "item"], { first: "item" }).map((group) => group.kind),
+    ["skin", "item"],
+  )
+})
+
 test("a kind with a worst rank is left out of looser matches", () => {
   const entries = [entry("filter", "Đi rừng"), entry("hero", "Arduin")]
   assert.deepEqual(
