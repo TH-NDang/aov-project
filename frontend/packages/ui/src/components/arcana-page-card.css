@@ -46,12 +46,15 @@
   border-radius: 6px;
   background: none;
   color: inherit;
-  cursor: help;
+  cursor: pointer;
   transition: filter 150ms ease;
 }
+/* Lit while its card stands: the stone's own tooltip, or the app's card around it. */
 .aov-arcana-card-gem:hover,
 .aov-arcana-card-gem[data-state="delayed-open"],
-.aov-arcana-card-gem[data-state="instant-open"] {
+.aov-arcana-card-gem[data-state="instant-open"],
+.aov-arcana-card-gem[data-state="open"],
+[data-state="open"] > .aov-arcana-card-gem {
   filter: brightness(1.15);
 }
 .aov-arcana-card-gem:focus-visible {

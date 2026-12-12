@@ -341,12 +341,13 @@ export function EntityReferencePopover({
           {children}
         </Slot.Root>
       </PopoverTrigger>
+      {/* Above other floating cards too, such as an arcana page's, whose stones open this card. */}
       <PopoverContent
         ref={content}
         align="start"
         collisionPadding={12}
         sideOffset={8}
-        className="flex max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-y-auto overscroll-contain rounded-xl p-0 break-words shadow-xl"
+        className="z-[110] flex max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-y-auto overscroll-contain rounded-xl p-0 break-words shadow-xl"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         onOpenAutoFocus={(event) => event.preventDefault()}
