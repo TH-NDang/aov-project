@@ -6,7 +6,6 @@ import { ArtStates, useArtStates } from "../../../components/art-states"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiImage } from "../../../components/wiki-image"
 import { WikiImageCredit } from "../../../components/wiki-image-credit"
-import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import type { HeroListItem } from "../../../lib/hero-api"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
@@ -22,7 +21,8 @@ import "./hero-card.css"
  * ordered by a price, the price takes the roles' line, that currency first, so a phone reads it without a preview; while
  * it is ordered by release, the date takes that line the same way.
  * A hero whose look goes through states, such as a male and a female body, shows them in turn (ADR-056).
- * A card draws again only when what it shows changes.
+ * A card draws again only when what it shows changes. Its marks carry no tip of their own: the preview beside the
+ * card names its roles, lanes and price.
  */
 export const HeroCard = memo(function HeroCard({
   hero,
@@ -64,12 +64,8 @@ export const HeroCard = memo(function HeroCard({
     hero.positions?.includes(option.value),
   )
   const roles = localizedHeroOptions(HERO_ROLES, locale).filter((option) => hero.roles.includes(option.value))
-  const positionWord = wikiText(locale, "Vị trí", "Lane")
-  const positionNames = positions.map((option) => option.label).join(", ")
-  const roleWord = wikiText(locale, "Vai trò", "Role")
-  const roleNames = roles.map((option) => option.label).join(", ")
-  const positionLabel = `${positionWord}: ${positionNames}`
-  const roleLabel = `${roleWord}: ${roleNames}`
+  const positionLabel = `${wikiText(locale, "Vị trí", "Lane")}: ${positions.map((option) => option.label).join(", ")}`
+  const roleLabel = `${wikiText(locale, "Vai trò", "Role")}: ${roles.map((option) => option.label).join(", ")}`
   const undated = hero.unscopedBaseline ? wikiText(locale, "Chưa rõ mốc", "Undated baseline") : ""
   const amounts =
     priceFirst && heroPriceIn(price, priceFirst) !== null
@@ -77,17 +73,16 @@ export const HeroCard = memo(function HeroCard({
           .map((currency) => ({ currency, amount: heroPriceIn(price, currency) }))
           .filter((entry): entry is { currency: HeroPriceCurrency; amount: number } => entry.amount !== null)
       : []
-  const priceWord = wikiText(locale, "Giá", "Price")
-  const priceNames = amounts
-    .map(
-      ({ currency, amount }) =>
-        `${formatGameNumber(amount)} ${currency === "gold" ? wikiText(locale, "vàng", "gold") : wikiText(locale, "quân huy", "vouchers")}`,
-    )
-    .join(", ")
-  const priceLabel = amounts.length ? `${priceWord}: ${priceNames}` : ""
+  const priceLabel = amounts.length
+    ? `${wikiText(locale, "Giá", "Price")}: ${amounts
+        .map(
+          ({ currency, amount }) =>
+            `${formatGameNumber(amount)} ${currency === "gold" ? wikiText(locale, "vàng", "gold") : wikiText(locale, "quân huy", "vouchers")}`,
+        )
+        .join(", ")}`
+    : ""
   const dated = releaseFirst && release ? releaseFigure(release, locale) : ""
-  const releaseWord = wikiText(locale, "Ra mắt", "Released")
-  const releaseLabel = dated ? `${releaseWord}: ${dated}` : ""
+  const releaseLabel = dated ? `${wikiText(locale, "Ra mắt", "Released")}: ${dated}` : ""
   const label = [
     current ? wikiText(locale, `Đang xem: ${hero.name}`, `Currently viewing: ${hero.name}`) : hero.name,
     roles.length ? roleLabel : "",
@@ -153,47 +148,39 @@ export const HeroCard = memo(function HeroCard({
         <span className="wiki-hero-card-body" aria-hidden="true">
           <span className="wiki-hero-card-name">{hero.name}</span>
           {amounts.length ? (
-            <WikiTip title={priceWord} line={priceNames}>
-              <span className="wiki-hero-card-price">
-                {amounts.map(({ currency, amount }) => (
-                  <span key={currency} data-currency={currency}>
-                    <GameCurrencyIcon currency={currency} size="1.15em" />
-                    {formatGameNumber(amount)}
-                  </span>
-                ))}
-              </span>
-            </WikiTip>
+            <span className="wiki-hero-card-price">
+              {amounts.map(({ currency, amount }) => (
+                <span key={currency} data-currency={currency}>
+                  <GameCurrencyIcon currency={currency} size="1.15em" />
+                  {formatGameNumber(amount)}
+                </span>
+              ))}
+            </span>
           ) : null}
           {dated && (
-            <WikiTip title={releaseWord} line={dated}>
-              <span className="wiki-hero-card-price" data-release>
-                <span>
-                  <WikiIcon name="season" size={13} />
-                  <time dateTime={release!.releasedOn}>{dated}</time>
-                </span>
+            <span className="wiki-hero-card-price" data-release>
+              <span>
+                <WikiIcon name="season" size={13} />
+                <time dateTime={release!.releasedOn}>{dated}</time>
               </span>
-            </WikiTip>
+            </span>
           )}
           {!amounts.length && !dated && !!roles.length && (
-            <WikiTip title={roleWord} line={roleNames}>
-              <span className="wiki-hero-card-roles">
-                {roles.map((role) => (
-                  <span key={role.value}>
-                    <HeroGlyph name={role.glyph} />
-                    <span className="wiki-hero-card-role-name">{role.label}</span>
-                  </span>
-                ))}
-              </span>
-            </WikiTip>
+            <span className="wiki-hero-card-roles">
+              {roles.map((role) => (
+                <span key={role.value}>
+                  <HeroGlyph name={role.glyph} />
+                  <span className="wiki-hero-card-role-name">{role.label}</span>
+                </span>
+              ))}
+            </span>
           )}
           {!!positions.length && (
-            <WikiTip title={positionWord} line={positionNames}>
-              <span className="wiki-hero-card-lanes">
-                {positions.map((position) => (
-                  <HeroGlyph key={position.value} name={position.glyph} />
-                ))}
-              </span>
-            </WikiTip>
+            <span className="wiki-hero-card-lanes">
+              {positions.map((position) => (
+                <HeroGlyph key={position.value} name={position.glyph} />
+              ))}
+            </span>
           )}
           {undated && <span className="wiki-hero-card-note">{undated}</span>}
         </span>
