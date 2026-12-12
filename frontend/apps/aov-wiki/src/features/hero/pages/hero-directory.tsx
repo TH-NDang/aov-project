@@ -1,5 +1,5 @@
 import { localeText } from "@aov/ui/lib/locale-text"
-import { useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { useSearchParams } from "react-router"
 import { PublicFilterSheet } from "@aov/ui/components/public-filter-sheet"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -64,6 +64,33 @@ function FilterSheetChoices<Value extends string>({
   )
 }
 
+/**
+ * Marks a pinned heading once the page has scrolled under it, so it takes the header's glass only while it covers the
+ * list. The marker is an empty element placed right before the heading.
+ */
+function usePinnedHeading(active: boolean) {
+  const heading = useRef<HTMLElement>(null)
+  const marker = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const element = heading.current
+    const start = marker.current
+    if (!active || !element || !start) return
+    if (typeof IntersectionObserver === "undefined") {
+      element.setAttribute("data-stuck", "")
+      return
+    }
+    const top = parseFloat(getComputedStyle(element).top) || 0
+    const observer = new IntersectionObserver(
+      ([entry]) =>
+        element.toggleAttribute("data-stuck", !entry!.isIntersecting && entry!.boundingClientRect.top <= top + 1),
+      { rootMargin: `${-(top + 1)}px 0px 0px 0px` },
+    )
+    observer.observe(start)
+    return () => observer.disconnect()
+  }, [active])
+  return { heading, marker }
+}
+
 const LIBRARY_ID = "wiki-hero-library"
 
 export function HeroDirectory() {
@@ -74,6 +101,7 @@ export function HeroDirectory() {
   const [searchParams] = useSearchParams()
   const library = useHeroDirectory()
   const { query, changes, heroes, selected, counts, visibleHeroes, hasFilters, toggleFilter, clearFilters } = library
+  const pinned = usePinnedHeading(layout === "compact")
   // A preview on resting the pointer only helps a mouse.
   const hovers = useMediaQuery("(hover: hover) and (pointer: fine)")
 
@@ -235,7 +263,12 @@ export function HeroDirectory() {
 
       <section id={LIBRARY_ID} className="wiki-hero-library" aria-labelledby="wiki-hero-list-title">
         {layout === "compact" ? (
-          <header className="wiki-hero-list-heading">{listHeading}</header>
+          <>
+            <span ref={pinned.marker} className="wiki-hero-list-marker" aria-hidden="true" />
+            <header ref={pinned.heading} className="wiki-hero-list-heading">
+              {listHeading}
+            </header>
+          </>
         ) : (
           // The finder heads the list it narrows: the list's name, count and order, then the filters.
           <div className="wiki-hero-finder" aria-label={filtersLabel} role="group">

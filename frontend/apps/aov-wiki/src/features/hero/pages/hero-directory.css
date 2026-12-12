@@ -59,7 +59,13 @@
   gap: 8px;
   margin: 0 calc(-1 * var(--wiki-gutter)) 4px;
   padding: 8px var(--wiki-gutter);
-  /* The same glass as the bar above it, so the two read as one frosted band over the list. */
+}
+.wiki-hero-list-marker {
+  display: block;
+  height: 0;
+}
+/* Once the list scrolls under it: the same glass as the bar above it, so the two read as one frosted band. */
+.wiki-hero-list-heading[data-stuck] {
   background: color-mix(in srgb, var(--aov-wiki-bar) 58%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
@@ -145,13 +151,6 @@
   cursor: wait;
 }
 
-/* The filter button goes to the end of the heading, next to the order, unless the way to clear the filters took it. */
-.wiki-hero-list-heading > .wiki-hero-filter-trigger {
-  margin-left: auto;
-}
-.wiki-hero-clear + .wiki-hero-filter-trigger {
-  margin-left: 0;
-}
 /* The lanes, then the roles, each a line of marks over the list. */
 .wiki-hero-mark-filters {
   display: grid;
