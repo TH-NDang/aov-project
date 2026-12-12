@@ -23,6 +23,7 @@ export function SearchTabs({
     <SlideRow
       className="wiki-search-tabs"
       chosen={tab}
+      wheel
       row={{
         className: "wiki-search-tabs-row",
         role: "group",

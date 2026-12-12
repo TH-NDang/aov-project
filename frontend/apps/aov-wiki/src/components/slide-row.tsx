@@ -11,12 +11,13 @@ function hiddenEnds(row: HTMLElement) {
 /**
  * A row of choices, such as tabs, that slides sideways when it does not fit instead of cutting its last choice off:
  * the end that hides more fades out and holds a small round arrow that slides the row (only where there is a mouse),
- * a mouse wheel turned over the row slides it too, and the chosen one (`aria-pressed` or `aria-current`) is brought
- * into view whenever `chosen` changes. A row that fits shows none of this.
+ * and the chosen one (`aria-pressed` or `aria-current`) is brought into view whenever `chosen` changes. A row that
+ * fits shows none of this.
  */
 export function SlideRow({
   className,
   chosen,
+  wheel = false,
   row: rowProps,
   children,
 }: {
@@ -24,6 +25,11 @@ export function SlideRow({
   className?: string
   /** What is chosen in the row; a new value brings the chosen one into view. */
   chosen: unknown
+  /**
+   * A mouse wheel turned over the row slides it while there is more to see that way, for a row inside a panel whose
+   * own scrolling the wheel should not reach. A row in the page leaves the wheel to the page.
+   */
+  wheel?: boolean
   /** The row's own attributes: its class, role and name. */
   row: HTMLAttributes<HTMLDivElement> & Record<`data-${string}`, string | undefined>
   children: ReactNode
@@ -40,7 +46,6 @@ export function SlideRow({
         return next.start === current.start && next.end === current.end ? current : next
       })
     measure()
-    // A wheel turned over the row slides it while there is more to see that way, rather than the page behind it.
     const slide = (event: WheelEvent) => {
       if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
       const { start, end } = hiddenEnds(element)
@@ -49,7 +54,7 @@ export function SlideRow({
       element.scrollLeft += event.deltaY
     }
     element.addEventListener("scroll", measure, { passive: true })
-    element.addEventListener("wheel", slide, { passive: false })
+    if (wheel) element.addEventListener("wheel", slide, { passive: false })
     // The row's own width and each choice's, so choices that come, go or grow (a count arriving) are measured too.
     const resize = new ResizeObserver(measure)
     const watch = () => {
@@ -66,7 +71,7 @@ export function SlideRow({
       resize.disconnect()
       choices.disconnect()
     }
-  }, [])
+  }, [wheel])
 
   // The chosen one is kept in view, clear of the faded ends.
   useEffect(() => {
