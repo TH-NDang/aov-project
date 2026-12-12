@@ -124,7 +124,8 @@ export function BuildParts({
         <Part name={BUILD_PART_NAMES.arcana[0]}>
           {parts.arcana.length ? (
             <>
-              {/* The page's level ring, as in the game; the page's card shows on hover or a press. */}
+              {/* The page's level ring, as in the game; the page's card shows on hover or a press, and each stone in it
+                  opens the same card as the pieces of the build. */}
               <ArcanaPagePeek
                 level={arcanaPageLevel(arcanaPage, (id) => references.arcana(id)?.tier)}
                 totals={arcanaPageTotals(arcanaPage, (id) => references.arcana(id)?.stats)}
@@ -139,6 +140,25 @@ export function BuildParts({
                   }
                 })}
                 resolveIcon={references.resolveIcon}
+                peek={(piece, face) =>
+                  piece.entity ? (
+                    <EntityReferencePopover
+                      entity={piece.entity}
+                      locale="vi-VN"
+                      context="admin"
+                      resolveIcon={references.resolveIcon}
+                      label={piece.name}
+                    >
+                      <button
+                        type="button"
+                        aria-label={`${piece.name} ×${piece.count}`}
+                        className="inline-flex cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        {face}
+                      </button>
+                    </EntityReferencePopover>
+                  ) : null
+                }
                 locale="vi-VN"
                 className="self-start [--aov-arcana-ring-size:42px]"
               />

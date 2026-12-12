@@ -125,3 +125,18 @@ test("pressing a build's arcana ring shows the page card: each arcana and what t
   assert.match(totals.textContent ?? "", /Công vật lý\s*\+32/)
   assert.match(totals.textContent ?? "", /Máu tối đa\s*\+750/)
 })
+
+test("a stone in a build's arcana card opens the card the build's pieces open, with the way to its page", async () => {
+  const view = await render(
+    <BuildParts
+      parts={{ items: [], enchantments: [], arcana: [{ arcanaId: "r-ad", quantity: 10 }], spellId: null }}
+      references={references}
+      withArcana
+    />,
+  )
+  await click(button("Bảng ngọc cấp 30", view.container), "arcana ring")
+  const card = await waitFor(() => document.querySelector('[role="dialog"][aria-label="Bảng ngọc"]'))
+  await click(button("Đỏ III Công vật lý ×10", card), "stone")
+  const link = await waitFor(() => document.querySelector<HTMLAnchorElement>('a[href="/arcana?item=r-ad"]'))
+  assert.match(link.textContent ?? "", /Đỏ III Công vật lý/)
+})

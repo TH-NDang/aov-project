@@ -8,6 +8,7 @@ import { cn } from "@aov/ui/lib/utils"
 import type { GameSeat } from "../../model/game-view"
 import { ARCANA_COLORS, TIER_NUMERALS } from "../../model/loadout"
 import { HeroIcon } from "../primitives"
+import { EntityRef } from "./entity-ref"
 
 /** A square with a question mark where nothing is recorded, so a missing loadout is seen rather than skipped. */
 function EmptySlot({ round, size = 20 }: { round?: boolean; size?: number }) {
@@ -122,7 +123,10 @@ export function ArcanaPageRing({
   )
 }
 
-/** A recorded page in the card every app shows for an arcana page; a word where there is no page to show. */
+/**
+ * A recorded page in the card every app shows for an arcana page, each stone opening the same card as the other pieces
+ * of a seat; a word where there is no page to show.
+ */
 export function ArcanaSeatCard({ loadout }: { loadout: GameSeat["arcana"] }) {
   if (loadout.status === "NOT_SHOWN") return <p>Video không hiện bảng ngọc của tuyển thủ này.</p>
   const known = loadout.entries.filter((stone) => stone.id && stone.count > 0)
@@ -144,6 +148,11 @@ export function ArcanaSeatCard({ loadout }: { loadout: GameSeat["arcana"] }) {
           count: stone.count,
           stats: stone.stats,
         }))}
+      peek={(piece, face) => (
+        <EntityRef kind="arcana" entity={of(piece.key)}>
+          {face}
+        </EntityRef>
+      )}
       locale="vi-VN"
     />
   )
