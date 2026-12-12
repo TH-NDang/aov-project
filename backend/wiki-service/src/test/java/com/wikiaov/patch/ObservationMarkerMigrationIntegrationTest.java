@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * V113 hands everything observed at the marker s3-2026-observed to a real patch and deletes the marker: the catalog to
+ * V115 hands everything observed at the marker s3-2026-observed to a real patch and deletes the marker: the catalog to
  * the patch each entry came into the game, the heroes to the patch before the marker.
  */
 @DockerBacked
