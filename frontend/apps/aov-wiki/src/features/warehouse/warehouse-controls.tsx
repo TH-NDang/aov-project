@@ -8,6 +8,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { ITEM_STAT_FILTERS } from "@aov/ui/lib/item-description"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
+import { SlideRow } from "../../components/slide-row"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import {
@@ -81,6 +82,7 @@ function ChipGroup({
   label,
   wrap = false,
   tabs = false,
+  chosen,
   caption,
   children,
 }: {
@@ -88,17 +90,29 @@ function ChipGroup({
   wrap?: boolean
   /** Drawn as tabs on a rule, for a choice that changes what the page shows rather than narrowing it. */
   tabs?: boolean
+  /** What is chosen; tabs that do not fit slide to bring it into view. */
+  chosen?: string
   /** A short visible name before the chips; such a group is a secondary one and is drawn lighter. */
   caption?: string
   children: ReactNode
 }) {
+  // Tabs that do not fit the row slide sideways with a fade and an arrow at the end that hides more.
+  if (tabs)
+    return (
+      <SlideRow
+        className="wiki-warehouse-tabs"
+        chosen={chosen}
+        row={{ className: "wiki-warehouse-chips", role: "group", "aria-label": label, "data-tabs": "" }}
+      >
+        {children}
+      </SlideRow>
+    )
   return (
     <div
       className="wiki-warehouse-chips"
       role="group"
       aria-label={label}
       data-wrap={wrap || undefined}
-      data-tabs={tabs || undefined}
       data-secondary={caption ? "" : undefined}
     >
       {caption && (
@@ -165,7 +179,7 @@ function ItemCategories({
   const board = view.layout === "shop"
   const active = board ? view.category : group
   return (
-    <ChipGroup label={text("Nhóm trang bị", "Equipment category")} tabs={tabs}>
+    <ChipGroup label={text("Nhóm trang bị", "Equipment category")} tabs={tabs} chosen={active}>
       {!board && (
         <Chip pressed={!group} onClick={() => onFilters({ group: null })}>
           {tabs && (

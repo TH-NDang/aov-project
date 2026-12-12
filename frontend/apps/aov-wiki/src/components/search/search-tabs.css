@@ -1,7 +1,4 @@
-/*
- * The tabs of a typed search: one row of kinds with their counts, pinned at the top of the panel. When they do not
- * fit, the row slides sideways and the end that hides more fades out under a small round arrow.
- */
+/* The tabs of a typed search: one row of kinds with their counts, pinned at the top of the panel (a SlideRow). */
 .wiki-search-tabs {
   position: relative;
   flex: none;
@@ -10,27 +7,7 @@
 .wiki-search-tabs-row {
   display: flex;
   gap: 4px;
-  overflow-x: auto;
   padding: 10px 12px 8px;
-  scrollbar-width: none;
-}
-.wiki-search-tabs-row::-webkit-scrollbar {
-  display: none;
-}
-.wiki-search-tabs[data-start] .wiki-search-tabs-row {
-  mask-image: linear-gradient(to right, transparent 8px, #000 56px);
-}
-.wiki-search-tabs[data-end] .wiki-search-tabs-row {
-  mask-image: linear-gradient(to left, transparent 8px, #000 56px);
-}
-.wiki-search-tabs[data-start][data-end] .wiki-search-tabs-row {
-  mask-image: linear-gradient(
-    to right,
-    transparent 8px,
-    #000 56px,
-    #000 calc(100% - 56px),
-    transparent calc(100% - 8px)
-  );
 }
 .wiki-search-tabs-row > button {
   font: var(--wiki-type-category);
@@ -57,40 +34,6 @@
   font: 400 0.75rem/1rem var(--wiki-font-reading);
   color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
-}
-
-/* The arrow at a faded end: a small round button over the fade, only where there is a mouse to press it. */
-.wiki-search-tabs-slide {
-  position: absolute;
-  top: 50%;
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border: 1px solid var(--aov-line-strong);
-  border-radius: 50%;
-  background: var(--aov-popover);
-  box-shadow: 0 4px 12px -4px rgb(0 0 0 / 60%);
-  color: var(--aov-text-soft);
-  translate: 0 -50%;
-}
-.wiki-search-tabs-slide[hidden] {
-  display: none;
-}
-.wiki-search-tabs-slide:hover {
-  border-color: var(--wiki-edge);
-  color: var(--aov-text);
-}
-.wiki-search-tabs-slide[data-end="start"] {
-  left: 6px;
-}
-.wiki-search-tabs-slide[data-end="end"] {
-  right: 6px;
-}
-@media (hover: none), (pointer: coarse) {
-  .wiki-search-tabs-slide {
-    display: none;
-  }
 }
 
 @media (max-width: 899.98px) {

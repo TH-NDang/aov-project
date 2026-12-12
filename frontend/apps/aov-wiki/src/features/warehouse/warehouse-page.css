@@ -82,9 +82,11 @@
 }
 /* Groups that switch what the catalog shows read as tabs on a rule: no fill, the chosen one lit and underlined in
    light grey. The rule runs the full width, so the tabs sit like a lid on the catalog below. */
+.wiki-warehouse-tabs {
+  border-bottom: 1px solid var(--aov-line);
+}
 .wiki-warehouse-chips[data-tabs] {
   gap: 2px;
-  border-bottom: 1px solid var(--aov-line);
 }
 .wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip {
   height: 46px;
