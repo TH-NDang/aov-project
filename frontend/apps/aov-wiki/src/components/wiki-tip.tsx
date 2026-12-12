@@ -50,7 +50,9 @@ export function WikiTip({
   if (disabled) return children
   const control = cut ? { open, onOpenChange: (next: boolean) => setOpen(next && isCutShort(trigger.current)) } : {}
   return (
-    <Tooltip {...control}>
+    // The card holds nothing to press, so it goes as soon as the pointer leaves the element instead of lingering
+    // over its neighbours while the pointer heads its way.
+    <Tooltip {...control} disableHoverableContent>
       <TooltipTrigger asChild ref={trigger}>
         {children}
       </TooltipTrigger>
