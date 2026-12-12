@@ -50,22 +50,23 @@ export function SlideRow({
     }
     element.addEventListener("scroll", measure, { passive: true })
     element.addEventListener("wheel", slide, { passive: false })
+    // The row's own width and each choice's, so choices that come, go or grow (a count arriving) are measured too.
     const resize = new ResizeObserver(measure)
-    resize.observe(element)
+    const watch = () => {
+      resize.disconnect()
+      resize.observe(element)
+      for (const child of element.children) resize.observe(child)
+    }
+    watch()
+    const choices = new MutationObserver(watch)
+    choices.observe(element, { childList: true })
     return () => {
       element.removeEventListener("scroll", measure)
       element.removeEventListener("wheel", slide)
       resize.disconnect()
+      choices.disconnect()
     }
   }, [])
-
-  // Choices that come or go change how much the row hides; the guard keeps an unchanged answer from rendering again.
-  useEffect(() => {
-    const element = row.current
-    if (!element) return
-    const next = hiddenEnds(element)
-    setEnds((current) => (next.start === current.start && next.end === current.end ? current : next))
-  })
 
   // The chosen one is kept in view, clear of the faded ends.
   useEffect(() => {
