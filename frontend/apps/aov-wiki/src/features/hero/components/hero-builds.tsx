@@ -38,17 +38,19 @@ type ArcanaFacts = { stats: ArcanaStatsOf; tier: (id: string) => number | null |
 
 /**
  * The ring before a build's arcana, as in the game: the page's level in it, and on hover the card every app shows for
- * an arcana page.
+ * an arcana page, whose stones open the same card as a mention in Wiki text, with the way to their page.
  */
 function BuildArcanaRing({
   build,
   facts,
   entities,
+  index,
   locale,
 }: {
   build: PublicBuild
   facts: ArcanaFacts
   entities: Entities
+  index: EntityIndex
   locale: string
 }) {
   const page = build.arcana.map((entry) => ({ id: entry.arcanaId, count: entry.quantity }))
@@ -66,6 +68,15 @@ function BuildArcanaRing({
           stats: facts.stats(entry.arcanaId),
         }
       })}
+      peek={(piece, face) =>
+        piece.entity ? (
+          <EntityReferencePopover entity={piece.entity} locale={locale} context="wiki" index={index} label={piece.name}>
+            <button type="button" className="wiki-build-trigger" aria-label={`${piece.name} ×${piece.count}`}>
+              {face}
+            </button>
+          </EntityReferencePopover>
+        ) : null
+      }
       locale={locale}
       className="wiki-build-ring"
     />
@@ -203,7 +214,13 @@ function BuildRow({
             <dd>
               {build.arcana.length ? (
                 <>
-                  <BuildArcanaRing build={build} facts={arcanaFacts} entities={entities} locale={locale} />
+                  <BuildArcanaRing
+                    build={build}
+                    facts={arcanaFacts}
+                    entities={entities}
+                    index={index}
+                    locale={locale}
+                  />
                   {build.arcana.map((entry) => piece("arcana", entry.arcanaId, true, undefined, entry.quantity))}
                 </>
               ) : (
