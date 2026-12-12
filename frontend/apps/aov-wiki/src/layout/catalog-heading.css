@@ -1,12 +1,13 @@
-/* The head of a library page: a breadcrumb for nested pages, the title with one action, one muted line. */
+/* The head of a library page: the way up for nested pages, the title with one action, one muted line. */
 .wiki-catalog-heading {
   display: grid;
   gap: 4px;
   padding: 4px 0 16px;
 }
-/* The trail's first word lines up with the title under it. */
-.wiki-catalog-trail {
-  margin: 0 0 4px -4px;
+/* The way up stands over the title, its chevron just left of the title's first letter. */
+.wiki-catalog-way-up {
+  justify-self: start;
+  margin-bottom: 4px;
 }
 .wiki-catalog-title {
   display: flex;

@@ -44,8 +44,8 @@
   justify-items: start;
   gap: 10px;
 }
-.wiki-patch-banner-trail {
-  margin: 0 0 2px -4px;
+.wiki-patch-banner-way-up {
+  margin-bottom: 2px;
 }
 .wiki-patch-banner-tag {
   display: flex;

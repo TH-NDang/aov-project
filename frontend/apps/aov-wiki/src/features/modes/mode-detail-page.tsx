@@ -5,7 +5,7 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
-import { WikiBreadcrumb } from "../../components/wiki-breadcrumb"
+import { WikiWayUp } from "../../components/wiki-way-up"
 import { modeMeta, notFoundMeta } from "../../lib/seo/page-meta"
 import { usePageHead } from "../../lib/seo/use-page-head"
 import { AutoChessGuide } from "./auto-chess-guide"
@@ -95,16 +95,9 @@ export function ModeDetailPage() {
 
   return (
     <div className="wiki-mode-page wiki-mode-detail">
-      {/* The compact header names the section and leads back to it, so only wide screens show the trail. */}
+      {/* The compact header names the section and leads back to it, so only wide screens show the way up. */}
       {layout === "wide" && (
-        <WikiBreadcrumb
-          className="wiki-mode-breadcrumb"
-          steps={[
-            { label: text("Trang chủ", "Home"), to: href("/") },
-            { label: text("Chế độ chơi", "Game modes"), to: listHref },
-            { label: content.name },
-          ]}
-        />
+        <WikiWayUp className="wiki-mode-way-up" label={text("Chế độ chơi", "Game modes")} to={listHref} />
       )}
       <ModeBanner
         content={content}

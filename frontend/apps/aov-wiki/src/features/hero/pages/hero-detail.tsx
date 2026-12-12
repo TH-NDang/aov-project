@@ -33,7 +33,7 @@ import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
 import { HeroDetailLoading } from "../components/hero-loading"
 import { HeroLaterObservationNote } from "../components/hero-later-observation"
 import { HeroSkillTextNote } from "../components/hero-skill-text-note"
-import { WikiBreadcrumb } from "../../../components/wiki-breadcrumb"
+import { WikiWayUp } from "../../../components/wiki-way-up"
 import { WikiImage } from "../../../components/wiki-image"
 import { WikiImageCredit as ImageCredit } from "../../../components/wiki-image-credit"
 import "./hero-detail.css"
@@ -127,15 +127,12 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
 
   const identity = (
     <>
-      {/* A wide page shows where the hero sits in the Wiki; a compact one has its way back in the header. */}
+      {/* A wide page leads up to the heroes above the name; a compact one has its way back in the header. */}
       {layout !== "compact" && (
-        <WikiBreadcrumb
-          className="wiki-hero-profile-breadcrumb"
-          steps={[
-            { label: wikiText(locale, "Trang chủ", "Home"), to: scope.href("/") },
-            { label: wikiText(locale, "Tướng", "Heroes"), to: scope.href(returnTo) },
-            { label: hero.name },
-          ]}
+        <WikiWayUp
+          className="wiki-hero-profile-way-up"
+          label={wikiText(locale, "Tướng", "Heroes")}
+          to={scope.href(returnTo)}
         />
       )}
       <div className="wiki-hero-profile-identity">
