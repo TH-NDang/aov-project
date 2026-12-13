@@ -19,7 +19,7 @@ function PostThumb({ item: { post } }: { item: FeedPost }) {
   const src = post.imageUrls?.[0] ?? (video && videoThumbnail(video, "mq"))
   const Mark = kindIcons[post.kind ?? "TEXT"]
   return (
-    <span className="grid aspect-video w-24 shrink-0 place-items-center overflow-hidden rounded-md bg-muted sm:w-28">
+    <span className="grid aspect-video w-20 shrink-0 place-items-center overflow-hidden rounded-md bg-muted sm:w-28">
       {src ? (
         <img src={src} alt="" loading="lazy" className="size-full object-cover" />
       ) : (
@@ -87,24 +87,25 @@ export function PostDeskRow({
     if (accepted) visibility.mutate(true)
   }
   return (
-    <li className="grid gap-3 px-3 py-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_auto] lg:items-center">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-3 py-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_auto] lg:items-center">
       <div className="flex min-w-0 items-start gap-3">
         <PostThumb item={item} />
         <div className="grid min-w-0 gap-1">
           <p className="line-clamp-2 text-sm leading-5 font-semibold">{title}</p>
-          <MetaFacts
-            oneLine
-            facts={[
-              { key: "author", icon: <User />, label: "Người đăng", value: post.authorName },
-              page && page.name !== post.authorName && { key: "page", label: "Trang", value: page.name },
-              {
-                key: "time",
-                icon: <Clock />,
-                label: "Đăng lúc",
-                value: <LocalTime value={post.createdAt} format={{ dateStyle: "short" }} />,
-              },
-            ]}
-          />
+          <div className="type-meta text-muted-foreground">
+            <MetaFacts
+              facts={[
+                { key: "author", icon: <User />, label: "Người đăng", value: post.authorName },
+                page && page.name !== post.authorName && { key: "page", label: "Trang", value: page.name },
+                {
+                  key: "time",
+                  icon: <Clock />,
+                  label: "Đăng lúc",
+                  value: <LocalTime value={post.createdAt} format={{ dateStyle: "short" }} />,
+                },
+              ]}
+            />
+          </div>
           {(hidden || !subjects.length) && (
             <MetaFacts
               look="chips"
@@ -116,15 +117,18 @@ export function PostDeskRow({
           )}
         </div>
       </div>
-      <PostTags
-        post={post}
-        value={subjects}
-        names={names}
-        canWrite={canWrite}
-        saving={tags.isPending}
-        onSave={(next) => tags.mutate(next)}
-      />
-      <div className="flex items-center gap-1 justify-self-end max-lg:row-start-1 max-lg:self-start">
+      {/* On a narrow screen the actions stand beside the title and the tags take the whole width under them. */}
+      <div className="min-w-0 max-lg:col-span-2">
+        <PostTags
+          post={post}
+          value={subjects}
+          names={names}
+          canWrite={canWrite}
+          saving={tags.isPending}
+          onSave={(next) => tags.mutate(next)}
+        />
+      </div>
+      <div className="flex items-center gap-1 justify-self-end max-lg:col-start-2 max-lg:row-start-1 max-lg:self-start">
         {canPublish && (
           <Button
             type="button"
@@ -153,7 +157,7 @@ export function PostDeskRow({
         )}
       </div>
       {error && (
-        <p role="alert" className="type-meta text-destructive lg:col-span-3">
+        <p role="alert" className="type-meta col-span-2 text-destructive lg:col-span-3">
           {postDeskError(error)}
         </p>
       )}

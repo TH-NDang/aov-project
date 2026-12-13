@@ -45,7 +45,7 @@ export function PostTags({
         {value.map((key) => (
           <SubjectTag key={key} entity={names.of(key)} names={names} />
         ))}
-        {!value.length && <span className="type-meta">Chưa gắn với mục nào.</span>}
+        {!value.length && !canWrite && <span className="type-meta">Chưa gắn với mục nào.</span>}
         {canWrite && (
           <TagSheet post={post} value={value} names={names} saving={saving} onSave={onSave}>
             {found.length ? `Sửa thẻ (${found.length} gợi ý)` : "Sửa thẻ"}
