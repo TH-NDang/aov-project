@@ -20,7 +20,7 @@ const SHELVES: { shelf: PostShelf; label: string; count: keyof PostCounts; empty
 ]
 
 /**
- * Admin's post desk (ADR-057): every post of pages and members, newest first. Staff tag what each post is about, so it
+ * Admin's post desk (ADR-058): every post of pages and members, newest first. Staff tag what each post is about, so it
  * shows on the pages of those heroes, teams, players and tournaments, and hide a post or put it back on show.
  */
 export function PostDesk() {

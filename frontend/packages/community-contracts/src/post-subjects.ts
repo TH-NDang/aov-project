@@ -1,5 +1,5 @@
 /**
- * What a post may be about besides the page it speaks for (spec 04, post subjects, ADR-057). The ids are those of
+ * What a post may be about besides the page it speaks for (spec 04, post subjects, ADR-058). The ids are those of
  * references: a Wiki entry's own id, the page of a circuit, an organization or a person, the competition, and the
  * registry's team or player.
  */

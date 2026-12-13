@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
 import { communityGet, type WikiPage } from "./wiki-api"
 
-/** A Stream post as the Wiki lists it: what it says, who speaks and its first picture (ADR-057). */
+/** A Stream post as the Wiki lists it: what it says, who speaks and its first picture (ADR-058). */
 export interface StreamPost {
   post: {
     id: string

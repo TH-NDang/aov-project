@@ -24,7 +24,7 @@ export const postDeskKeys = {
   counts: (actorKey: string, query: string) => ["post-desk", actorKey, "counts", query] as const,
 }
 
-/** Admin's post desk (ADR-057): every post of pages and members, what each is about, and whether it shows. */
+/** Admin's post desk (ADR-058): every post of pages and members, what each is about, and whether it shows. */
 export const postDeskApi = {
   /** Newest first, never a draft. */
   list: (shelf: PostShelf, query: string, page: number) =>

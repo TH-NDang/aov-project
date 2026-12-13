@@ -164,7 +164,7 @@ export type CommunityPost = {
   /** The key of the writer's profile card in wiki-service (ADR-042), null like `authorId`. */
   authorProfileKey?: string | null
   /**
-   * What the post is about besides its page, in the writer's order, each `kind:id` (ADR-057; read them with
+   * What the post is about besides its page, in the writer's order, each `kind:id` (ADR-058; read them with
    * `readPostSubjects`). Absent in responses from services older than post subjects.
    */
   subjects?: string[]
