@@ -8,6 +8,7 @@ import { ShortsPlayer } from "../../components/official-videos/shorts-player"
 import { facesOf, useHeroFaces } from "../../components/official-videos/use-hero-faces"
 import { useOpenedVideo } from "../../components/official-videos/use-opened-video"
 import { SkinPreview } from "../../components/skin-preview"
+import { SlideRow } from "../../components/slide-row"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { readBattlePasses } from "../../lib/battle-pass"
 import { PASS_SEASONS } from "../../lib/battle-pass-seasons"
@@ -122,7 +123,7 @@ export function BattlePassPage() {
               <h2 id="wiki-pass-about-title">
                 {text("Về Sổ sứ mệnh", "About the Battle Pass")} <small>{book.about.length}</small>
               </h2>
-              <ul>
+              <SlideRow as="ul" row={{ className: "wiki-pass-about-row" }}>
                 {book.about.map((video) => (
                   <li key={video.id}>
                     <OfficialVideoCard
@@ -132,7 +133,7 @@ export function BattlePassPage() {
                     />
                   </li>
                 ))}
-              </ul>
+              </SlideRow>
             </section>
           )}
         </>

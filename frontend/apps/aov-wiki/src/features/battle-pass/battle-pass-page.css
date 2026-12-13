@@ -75,17 +75,15 @@
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-.wiki-pass-about ul {
+.wiki-pass-about-row {
   display: grid;
   grid-auto-columns: 260px;
   grid-auto-flow: column;
   gap: 12px;
   margin: 0;
-  padding: 0 0 4px;
-  overflow-x: auto;
+  padding: 0;
   list-style: none;
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
 }
 .wiki-pass-about li {
   scroll-snap-align: start;
@@ -94,11 +92,10 @@
   .wiki-pass-page {
     gap: 22px;
   }
-  .wiki-pass-about ul {
+  .wiki-pass-about-row {
     grid-auto-columns: 72%;
     margin: 0 calc(var(--wiki-gutter) * -1);
-    padding: 0 var(--wiki-gutter) 4px;
+    padding: 0 var(--wiki-gutter);
     scroll-padding: 0 var(--wiki-gutter);
-    scrollbar-width: none;
   }
 }

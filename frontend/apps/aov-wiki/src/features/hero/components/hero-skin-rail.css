@@ -1,7 +1,7 @@
 /* The hero's skins as a rail of thumbnails beside or under the chosen picture. */
 /*
- * The other skins, finest first: one row that scrolls sideways, cut into shelves of one rank, each headed by its plate
- * and set off from the last by a thin rule. The chosen one carries the accent outline.
+ * The other skins, finest first: one row that slides sideways (`SlideRow`, no scrollbar), cut into shelves of one rank,
+ * each headed by its plate and set off from the last by a thin rule. The chosen one carries the accent outline.
  */
 .wiki-hero-skin-rail {
   display: flex;
@@ -9,7 +9,7 @@
   margin: -3px;
   padding: 3px;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
 .wiki-hero-skin-shelf {
   display: flex;

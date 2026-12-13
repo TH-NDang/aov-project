@@ -2,6 +2,7 @@ import { useMemo } from "react"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
+import { SlideRow } from "../../components/slide-row"
 import { SkinIcon } from "../../components/skin-icon"
 import { skinId } from "../../components/skin-preview"
 import { releaseShortName } from "../../components/release-names"
@@ -11,8 +12,9 @@ import "./skin-releases.css"
 
 /**
  * The skins of the latest months, newest first, as a row above the collection: each its picture with its month, name
- * and hero, opening the viewer on a tap, and a way to read the whole collection month by month. The row stays away
- * while no release date is recorded.
+ * and hero, opening the viewer on a tap, and a way to read the whole collection month by month. The row slides without
+ * a scrollbar: on a phone it runs to the screen's edges so the next portrait peeks in, and a mouse gets the row's
+ * arrows. The row stays away while no release date is recorded.
  */
 export function SkinReleases({
   skins,
@@ -43,7 +45,11 @@ export function SkinReleases({
           </button>
         )}
       </div>
-      <ul>
+      <SlideRow
+        className="wiki-skin-releases-slide"
+        as="ul"
+        row={{ className: "wiki-skin-releases-row", "aria-labelledby": "wiki-skin-releases-title" }}
+      >
         {recent.map((skin) => {
           const picture = skin.portrait?.currentVersion?.url ?? skin.head?.currentVersion?.url
           return (
@@ -62,7 +68,7 @@ export function SkinReleases({
             </li>
           )
         })}
-      </ul>
+      </SlideRow>
     </section>
   )
 }

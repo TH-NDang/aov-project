@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject } from "react"
 import { WikiIcon } from "./wiki-icon"
 import "./slide-row.css"
 
@@ -12,30 +12,43 @@ function hiddenEnds(row: HTMLElement) {
  * A row of choices, such as tabs, that slides sideways when it does not fit instead of cutting its last choice off:
  * the end that hides more fades out and holds a small round arrow that slides the row (only where there is a mouse),
  * and the chosen one (`aria-pressed` or `aria-current`) is brought into view whenever `chosen` changes. A row that
- * fits shows none of this.
+ * fits shows none of this. The row never draws a scrollbar: a finger swipes it, a mouse presses the arrows.
  */
 export function SlideRow({
   className,
   chosen,
   wheel = false,
+  as: Track = "div",
+  trackRef,
   row: rowProps,
   children,
 }: {
   /** The class of the frame around the row, which owns the rule under it, if any. */
   className?: string
   /** What is chosen in the row; a new value brings the chosen one into view. */
-  chosen: unknown
+  chosen?: unknown
+  /** The row's own element: a list of cards is a `ul` or an `ol`. */
+  as?: "div" | "ul" | "ol"
+  /** Also given the row's element, for a hook of the host's own that works on it, such as drag to slide. */
+  trackRef?: RefObject<HTMLElement | null>
   /**
    * A mouse wheel turned over the row slides it while there is more to see that way, for a row inside a panel whose
    * own scrolling the wheel should not reach. A row in the page leaves the wheel to the page.
    */
   wheel?: boolean
   /** The row's own attributes: its class, role and name. */
-  row: HTMLAttributes<HTMLDivElement> & Record<`data-${string}`, string | undefined>
+  row: HTMLAttributes<HTMLElement> & Record<`data-${string}`, string | undefined>
   children: ReactNode
 }) {
-  const row = useRef<HTMLDivElement>(null)
+  const row = useRef<HTMLElement>(null)
   const [ends, setEnds] = useState({ start: false, end: false })
+  const setRow = useCallback(
+    (element: HTMLElement | null) => {
+      row.current = element
+      if (trackRef) trackRef.current = element
+    },
+    [trackRef],
+  )
 
   useEffect(() => {
     const element = row.current
@@ -73,8 +86,9 @@ export function SlideRow({
     }
   }, [wheel])
 
-  // The chosen one is kept in view, clear of the faded ends.
+  // The chosen one is kept in view, clear of the faded ends; a row that names nothing chosen leaves that to its host.
   useEffect(() => {
+    if (chosen === undefined) return
     const element = row.current
     const current = element?.querySelector<HTMLElement>('[aria-pressed="true"], [aria-current]')
     if (!element || !current) return
@@ -96,9 +110,13 @@ export function SlideRow({
       data-start={ends.start || undefined}
       data-end={ends.end || undefined}
     >
-      <div ref={row} {...rowProps} className={["wiki-slide-row-track", rowProps.className].filter(Boolean).join(" ")}>
+      <Track
+        ref={setRow}
+        {...rowProps}
+        className={["wiki-slide-row-track", rowProps.className].filter(Boolean).join(" ")}
+      >
         {children}
-      </div>
+      </Track>
       {(["start", "end"] as const).map((end) => (
         <button
           key={end}

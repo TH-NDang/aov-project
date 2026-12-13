@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type CSSProperties } from "react"
 import { skinRailColumns } from "@aov/ui/lib/skin-rail"
 import { SKIN_RANK_LETTERS, SkinRankPlate, SkinThemeMedal } from "@aov/ui/components/skin-tier-marks"
 import { WikiTip } from "../../../components/wiki-tip"
+import { SlideRow } from "../../../components/slide-row"
 import { useWikiText } from "../../../context/wiki-context"
 import type { SkinEntry, SkinGroup } from "../../../lib/skin-api"
 import { skinPlace, skinShelves, type SkinShelf } from "../../../lib/skin-groups"
@@ -64,7 +65,7 @@ export function HeroSkinRail({
   onMove: (delta: number) => void
 }) {
   const text = useWikiText()
-  const scroll = useDragScroll<HTMLDivElement>("horizontal")
+  const scroll = useDragScroll<HTMLElement>("horizontal")
   const activeThumb = useRef<HTMLButtonElement>(null)
   const focusThumb = useRef(false)
   const shelves = useMemo(() => skinShelves(skins), [skins])
@@ -87,18 +88,21 @@ export function HeroSkinRail({
   }, [browsed, selectedKey, scroll.ref])
 
   return (
-    <div
-      className={`wiki-hero-skin-rail ${className ?? ""}`}
-      style={railStyle(skins.length, shelves)}
-      ref={scroll.ref}
-      role="group"
-      aria-label={text("Chọn trang phục", "Choose a skin")}
-      {...scroll.handlers}
-      onKeyDown={(event) => {
-        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
-        event.preventDefault()
-        focusThumb.current = true
-        onMove(event.key === "ArrowRight" ? 1 : -1)
+    // On a phone the rail slides without a scrollbar: its ends fade while more lies beyond them.
+    <SlideRow
+      trackRef={scroll.ref}
+      row={{
+        className: `wiki-hero-skin-rail ${className ?? ""}`,
+        style: railStyle(skins.length, shelves),
+        role: "group",
+        "aria-label": text("Chọn trang phục", "Choose a skin"),
+        ...scroll.handlers,
+        onKeyDown: (event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
+          event.preventDefault()
+          focusThumb.current = true
+          onMove(event.key === "ArrowRight" ? 1 : -1)
+        },
       }}
     >
       {shelves.map((shelf) => (
@@ -147,6 +151,6 @@ export function HeroSkinRail({
           </div>
         </div>
       ))}
-    </div>
+    </SlideRow>
   )
 }

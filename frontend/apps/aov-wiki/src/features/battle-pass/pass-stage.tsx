@@ -4,6 +4,7 @@ import type { LibraryVideo } from "@aov/ui/lib/video-library"
 import { OfficialShortCard, OfficialVideoCard } from "../../components/official-videos/official-video-card"
 import { facesOf, type HeroFace } from "../../components/official-videos/use-hero-faces"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { SlideRow } from "../../components/slide-row"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
@@ -135,11 +136,11 @@ function RewardCard({
 
 /** A row that scrolls sideways: drags with the mouse, snaps to its cards. */
 function Rail({ className, children }: { className: string; children: ReactNode }) {
-  const drag = useDragScroll<HTMLUListElement>("horizontal")
+  const drag = useDragScroll<HTMLElement>("horizontal")
   return (
-    <ul className={className} ref={drag.ref} {...drag.handlers}>
+    <SlideRow as="ul" trackRef={drag.ref} row={{ className, ...drag.handlers }}>
       {children}
-    </ul>
+    </SlideRow>
   )
 }
 

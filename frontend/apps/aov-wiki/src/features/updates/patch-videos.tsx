@@ -1,6 +1,7 @@
 import { Fragment, useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { WikiIcon } from "../../components/wiki-icon"
+import { SlideRow } from "../../components/slide-row"
 import { useVideoParam } from "../../components/videos/subject-videos"
 import { subjectVideosQuery } from "../../components/videos/video-api"
 import { purposeLabel, videoWatchUrl, type PublicVideo } from "../../components/videos/video-model"
@@ -75,7 +76,7 @@ export function PatchVideoTimeline({
         {heading}
         <small>{ordered.length}</small>
       </h2>
-      <ol className="wiki-patch-video-track">
+      <SlideRow as="ol" row={{ className: "wiki-patch-video-track" }}>
         {firstAfter === 0 && gate}
         {ordered.map((video, index) => {
           const moment = videoMoment(video)
@@ -120,7 +121,7 @@ export function PatchVideoTimeline({
           )
         })}
         {firstAfter === ordered.length && gate}
-      </ol>
+      </SlideRow>
       <VideoTheater
         video={playing}
         playlist={playable}
