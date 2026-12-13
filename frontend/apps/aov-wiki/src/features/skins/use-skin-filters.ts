@@ -30,6 +30,15 @@ export function useSkinFilters() {
     setParameters(next)
   }
 
+  /** The internal address of the collection with one filter set to a value, or cleared, and the rest kept. */
+  function pathWith(key: FilterKey, value: string) {
+    const next = new URLSearchParams(parameters)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    const query = next.toString()
+    return query ? `/skins?${query}` : "/skins"
+  }
+
   /** Lays the collection out another way; the default view leaves the address without one. */
   function setView(value: SkinView) {
     const next = new URLSearchParams(parameters)
@@ -64,6 +73,7 @@ export function useSkinFilters() {
     activeFilters,
     hasFilters: activeFilters > 0,
     update,
+    pathWith,
     setView,
     clear,
     replaceLegacyLabel,

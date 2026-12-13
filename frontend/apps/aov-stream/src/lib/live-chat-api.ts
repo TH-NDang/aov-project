@@ -10,9 +10,8 @@ const room = (videoId: string) => `/live-chats/${PLATFORM}/${encodeURIComponent(
 export const liveChatApi = {
   /** The room of a broadcast the site shows; 404 for any other video. */
   room: (videoId: string, signal?: AbortSignal) => communityRequest<LiveChatRoom>(room(videoId), { signal }),
-  /** The address of the room's event stream, read in `locale` or as written. Public, so it needs no token. */
-  eventsUrl: (videoId: string, locale: string | null) =>
-    `${COMMUNITY_API_ROOT}${room(videoId)}/events${locale ? `?${new URLSearchParams({ translate: locale })}` : ""}`,
+  /** The address of the room's event stream. Public, so it needs no token. */
+  eventsUrl: (videoId: string) => `${COMMUNITY_API_ROOT}${room(videoId)}/events`,
   write: (videoId: string, text: string) =>
     communityRequest<LiveChatMessage>(`/me${room(videoId)}/messages`, { body: { text } }),
   /** Takes down a message the reader wrote. */

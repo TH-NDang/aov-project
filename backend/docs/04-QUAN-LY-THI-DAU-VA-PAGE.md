@@ -916,8 +916,8 @@ thủ, danh bạ và tìm kiếm của Admin vẫn có đủ; cả hai chỉ dù
 
 `GET /competitions/participants` liệt kê đội, tuyển thủ hoặc nhân sự (ê-kíp phát sóng, ban huấn luyện) có trong các giải đã
 công bố, mỗi mục một lần, theo tên ở giải mới nhất, kèm số giải và giải đó. Tuyển thủ kèm đội trong danh sách đăng ký; nhân
-sự kèm vai trò và đội, `id` là trang PERSON hoặc PLAYER của họ. Không có ảnh và họ tên thật. Stream dùng nó cho Khám phá và
-tìm kiếm; `/teams/{id}`, `/players/{id}` và `/people/{id}` dựng trang từ `GET /competitions` lọc theo `teamId`,
+sự kèm vai trò và đội, `id` là trang PERSON hoặc PLAYER của họ. Không có ảnh và họ tên thật. Stream dùng nó cho danh sách
+Đội tuyển, Tuyển thủ, Nhân sự (`/teams`, `/players`, `/people`) và tìm kiếm; `/teams/{id}`, `/players/{id}` và `/people/{id}` dựng trang từ `GET /competitions` lọc theo `teamId`,
 `playerId`, `personPageId`, và chuyển sang hồ sơ khi hồ sơ được công bố.
 
 ## Tham chiếu trong văn bản (24/11/2026)
@@ -1175,8 +1175,9 @@ Chủ dự án yêu cầu ngày 11/12/2026: sửa trang danh sách giải của 
 tướng và 8 lượt cấm), tuyển thủ, phụ trợ, phù hiệu, bảng ngọc, trang bị (đủ 10 người), MVP, kết quả (đội thắng và thời
 lượng). `missing` là số ván mà tỷ số của các trận đếm nhưng chưa ai ghi; phần trăm tính trên cả các ván đó. "Tất cả" là
 trung bình các phần, trừ bảng ngọc vì ít nguồn chiếu. Giải trước 2021 không tính phụ trợ, phù hiệu, bảng ngọc và trang bị.
-`changed` là ván ghi lại sau khi xuất bản hơn 2 giây. Máy chủ mở mọi ván để đếm (khoảng 1 giây với 19.500 ván), nên Admin
-đọc riêng và không chờ nó mới hiện danh sách.
+`changed` là ván ghi lại sau khi xuất bản hơn 2 giây. Các phần đã đủ của mỗi ván được lưu sẵn trong cột sinh ra
+`recorded_parts` (V050), nên máy chủ đếm mà không mở nội dung ván nào (khoảng 0,2 giây với 19.500 ván, trước đó khoảng
+5 giây). Admin vẫn đọc riêng và không chờ nó mới hiện danh sách.
 
 ## Theo dõi và ghi ván (10/12/2026)
 
@@ -1843,7 +1844,7 @@ V039 tạo `community.entity_follow` (id, kind COMPETITION|TEAM|PLAYER|PERSON, e
 unique(kind, entity_id, actor), index (actor, created_at): theo dõi thứ chưa có page. Đăng page của đội, tuyển thủ (theo
 `entity_id`) hoặc nhân sự (theo id page) chép các dòng đó sang `community.follow` rồi xoá chúng.
 
-V050 phục vụ "Bài viết gắn với tướng, đội, tuyển thủ, giải" (ADR-058): `community.post_subject` (id, post_id FK post ON
+V051 phục vụ "Bài viết gắn với tướng, đội, tuyển thủ, giải" (ADR-058): `community.post_subject` (id, post_id FK post ON
 DELETE CASCADE, kind HERO|ITEM|ENCHANTMENT|ARCANA|SPELL|CIRCUIT|ORGANIZATION|COMPETITION|TEAM|PLAYER|PERSON,
 entity_id, origin AUTHOR|STAFF, position), unique(post_id, kind, entity_id), index (kind, entity_id) cho tìm ngược.
 
@@ -1858,6 +1859,12 @@ bật và tự hiện, nối với page Stream của kênh khi có.
 
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
+
+V050 phục vụ "Trang danh sách giải": cột sinh ra `tournament.game.recorded_parts` (text[]) liệt kê các phần đã đủ
+của ván theo cách tính ở đó (`result`, `picks`, `players`, `mvp`, `spells`, `enchantments`, `arcana`, `items`), do hàm
+`tournament.game_recorded_parts(content)` tính mỗi khi ván được ghi. `GET /admin/tournaments/recording` đếm theo cột này
+thay vì mở nội dung jsonb của mọi ván. Đổi cách tính một phần thì đổi hàm và tính lại cột bằng
+`ALTER TABLE ... ALTER COLUMN recorded_parts SET EXPRESSION` trong một migration mới.
 
 V049 phục vụ "Khu vực đội và suất dự giải quốc tế" (ADR-051): hai cột sinh ra của `tournament.competition_plan`,
 `source_ids` (bản nháp) và `published_source_ids` (bản công bố), kiểu uuid[], là các giải mà `berths` và
@@ -1900,8 +1907,8 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /admin/youtube/origins?ids=&channels= | Kênh đăng từng video và kênh mà từng link kênh trỏ tới, để Admin biết video chính có phải của kênh chính thức (xem "Video chính và video khác của trận"): {videos:[{id,title,channelId,channelTitle}],channels:[{url,id,title}]}. `ids` tối đa 50 mã video YouTube, `channels` tối đa 10 link kênh; video hay link YouTube không biết thì bị bỏ khỏi kết quả. Mỗi câu trả lời được giữ một ngày (video không thấy: một giờ). 400 khi mã hay link sai, 503 `CHANNEL_UNAVAILABLE` khi chưa đọc được YouTube |
 | GET /translation | {enabled,locales}: có dịch được không (có khóa và còn ngân sách tháng) và các ngôn ngữ dịch sang (ADR-037) |
 | GET /posts/{id}/translation?locale= | Bài đã công bố trên page công khai, dịch sang `locale`: {postId,locale,sourceLanguage,sameLanguage,title,body,images,model}; `images` mỗi ảnh {index,hasText,language,text}. `Cache-Control: no-store`. 400 `TRANSLATION_UNSUPPORTED_LOCALE`, 429 `TRANSLATION_RATE_LIMITED`, 502 `TRANSLATION_FAILED`, 503 `TRANSLATION_UNAVAILABLE` (`reason` disabled hoặc budget) |
-| GET /live-chats/{platform}/{videoId} | Phòng chat của một buổi phát (`platform` hiện chỉ `youtube`): {platform,videoId,open,youtube ON \| OFF \| PAUSED \| ENDED,translation,translationLocales,messages}; `messages` là tin mới nhất của cả hai nguồn, cũ trước, mỗi tin {id,source SITE \| YOUTUBE,authorName,authorAvatarUrl,authorId,authorProfileKey,badges,text,at,paid}. 404 `LIVE_CHAT_NOT_FOUND` khi site không chiếu video đó (xem "Chat trực tiếp", ADR-046) |
-| GET /live-chats/{platform}/{videoId}/events?translate= | Server-Sent Events của phòng: `state` {open,youtube,translation}, `messages` {messages,spreadMillis}, `hidden` {ids}, `translations` {locale,texts {id: bản dịch}}, chỉ có tin cần dịch, và ping. Sự kiện đầu là `state` rồi `messages` tin mới nhất. `translate` là ngôn ngữ muốn đọc (như `GET /translation`); 400 `TRANSLATION_UNSUPPORTED_LOCALE`, 503 `LIVE_CHAT_FULL` |
+| GET /live-chats/{platform}/{videoId} | Phòng chat của một buổi phát (`platform` hiện chỉ `youtube`): {platform,videoId,open,youtube ON \| OFF \| PAUSED \| ENDED,messages}; `messages` là tin mới nhất của cả hai nguồn, cũ trước, mỗi tin {id,source SITE \| YOUTUBE,authorName,authorAvatarUrl,authorId,authorProfileKey,badges,text,at,paid}. 404 `LIVE_CHAT_NOT_FOUND` khi site không chiếu video đó (xem "Chat trực tiếp", ADR-046) |
+| GET /live-chats/{platform}/{videoId}/events | Server-Sent Events của phòng: `state` {open,youtube}, `messages` {messages,spreadMillis}, `hidden` {ids}, và ping. Sự kiện đầu là `state` rồi `messages` tin mới nhất. Tin giữ nguyên như người viết gõ, không dịch (bỏ từ 13/12/2026); trang cũ còn gửi `translate` thì bị bỏ qua. 503 `LIVE_CHAT_FULL` |
 | POST /me/live-chats/{platform}/{videoId}/messages | {text}: gõ một tin, trả tin đã lưu. 400 `LIVE_CHAT_INVALID`, 403 `LIVE_CHAT_MUTED` (`until`), 409 `LIVE_CHAT_CLOSED` khi buổi phát không live, 429 `LIVE_CHAT_TOO_FAST` (`retryAfterSeconds`) |
 | POST /me/live-chat-messages/{id}/remove | Gỡ tin của chính mình, trả 204; tin của người khác trả 404 |
 | GET /admin/live-chats | Cần thêm tournament:publish. [{platform,videoId,viewers}]: phòng đang có người theo dõi trên tiến trình này |

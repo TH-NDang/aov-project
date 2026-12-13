@@ -1,4 +1,4 @@
-/* The skins of the latest months: a heading, a way to the month view, and a row of portraits that scrolls sideways. */
+/* The skins of the latest months: a heading, a way to the month view, and a row of portraits that slides sideways. */
 .wiki-skin-releases {
   display: grid;
   min-width: 0;
@@ -24,18 +24,36 @@
   color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
 }
-.wiki-skin-releases > ul {
+.wiki-skin-releases-row {
   display: flex;
   gap: 10px;
   margin: 0;
-  padding: 0 0 6px;
-  overflow-x: auto;
+  padding: 0;
   overscroll-behavior-x: contain;
-  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
   list-style: none;
 }
 .wiki-skin-releases li {
   flex: 0 0 120px;
+  scroll-snap-align: start;
+}
+@media (max-width: 899.98px) {
+  /* Room between the names under the portraits and the filters below. */
+  .wiki-skin-releases {
+    margin-bottom: 8px;
+  }
+  /* Runs to the screen's edges so the next portrait peeks in and says the row goes on; each swipe stops on a portrait. */
+  .wiki-skin-releases-slide {
+    margin-inline: calc(var(--wiki-gutter) * -1);
+  }
+  .wiki-skin-releases-row {
+    padding-inline: var(--wiki-gutter);
+    scroll-padding-inline: var(--wiki-gutter);
+    scroll-snap-type: x mandatory;
+  }
+  .wiki-skin-releases li {
+    flex-basis: 112px;
+  }
 }
 .wiki-skin-releases li > button {
   display: grid;

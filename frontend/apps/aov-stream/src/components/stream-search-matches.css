@@ -10,53 +10,89 @@
   color: var(--hub-accent-strong);
   font-weight: 700;
 }
-/* The words themselves, opening every result; marked from the start, so Enter searches. */
-.hub-matches-all {
+/* The kinds over the results, held at the top while the results scroll under them. */
+.hub-search-tabs {
+  position: sticky;
+  z-index: 1;
+  top: -6px;
   display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--hub-radius-sm);
-  color: var(--hub-text);
+  gap: 4px;
+  margin: -6px -6px 2px;
+  padding: 8px 8px 8px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--hub-border);
+  background: var(--aov-popover);
+  scrollbar-width: none;
+  /* The end fades while more tabs wait sideways; the padding under the fade keeps the last tab clear at the end. */
+  padding-right: 32px;
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
 }
-.hub-matches-all > svg {
+.hub-search-tabs::-webkit-scrollbar {
+  display: none;
+}
+.hub-search-tabs > button {
+  display: inline-flex;
   flex: none;
-  color: var(--hub-accent);
-}
-.hub-matches-all > strong {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 14px;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--aov-radius-pill);
+  color: var(--hub-text-soft);
+  font-size: 13px;
   font-weight: 600;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
-.hub-matches-all > span {
-  flex: none;
-  margin-left: auto;
+.hub-search-tabs > button > small {
   color: var(--hub-muted);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
-.hub-matches-all > kbd {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 22px;
-  height: 20px;
-  border: 1px solid var(--hub-border-strong);
-  border-radius: 5px;
-  color: var(--hub-muted);
-  font: 600 11px/1 var(--hub-font);
-  visibility: hidden;
+.hub-search-tabs > button:hover {
+  background: var(--hub-hover);
 }
-.hub-matches-all:is(:hover, [aria-selected="true"]) {
+.hub-search-tabs > button[aria-pressed="true"] {
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
+}
+.hub-search-tabs > button[aria-pressed="true"] > small {
+  color: inherit;
+}
+.hub-search-panel[data-sheet] .hub-search-tabs {
+  top: -4px;
+  margin: -4px calc(-1 * var(--hub-gutter)) 4px;
+  padding-inline: var(--hub-gutter) 32px;
+  background: var(--hub-bg);
+}
+/* The way to all of a kind, closing its group: quiet until it is pointed at or marked. */
+.hub-matches-more {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px 0 64px;
+  border-radius: var(--hub-radius-sm);
+  color: var(--hub-accent-strong);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+}
+.hub-matches-more > svg {
+  transition: translate 160ms;
+}
+.hub-matches-more:is(:hover, [aria-selected="true"]) {
   background: var(--hub-accent-soft);
 }
-.hub-matches-all[aria-selected="true"] > kbd {
-  visibility: visible;
+.hub-matches-more:is(:hover, [aria-selected="true"]) > svg {
+  translate: 3px 0;
+}
+/* A post's own picture, cut to the row: a video's still or its first image. */
+.hub-match-still {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--hub-radius-sm);
+  object-fit: cover;
 }
 /* The closest name, as a card washed with its own logo or the colour of its name. */
 .hub-top-match {
@@ -161,6 +197,19 @@
 .hub-match[aria-selected="true"] {
   box-shadow: inset 0 0 0 1px var(--hub-accent-border);
 }
+/* On the phone sheet nothing is typed with arrows, so the Enter target needs no mark. */
+.hub-search-panel[data-sheet] .hub-match[aria-selected="true"] {
+  box-shadow: none;
+}
+.hub-search-panel[data-sheet] .hub-match[aria-selected="true"]:not(:hover) {
+  background: none;
+}
+/* A finger leaves the row it lifted from "pointed at": only a press shows. */
+@media (hover: none) {
+  .hub-search-panel[data-sheet] :is(.hub-match, .hub-matches-more):not(:active) {
+    background: none;
+  }
+}
 .hub-match-mark {
   display: grid;
   width: 40px;
@@ -213,12 +262,10 @@
   .hub-matches {
     padding-top: 6px;
   }
-  .hub-matches-all > kbd {
-    display: none;
-  }
-  .hub-matches-all {
-    min-height: 48px;
+  .hub-matches-more {
+    min-height: 44px;
     margin-inline: -4px;
+    padding-left: 60px;
   }
   .hub-match {
     min-height: 56px;

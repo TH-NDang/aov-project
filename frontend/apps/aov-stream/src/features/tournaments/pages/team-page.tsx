@@ -89,7 +89,7 @@ export function TeamPage() {
             <ParticipantMissing
               title={text("Đội tuyển chưa có giải được công bố", "The team has no published tournament yet")}
               back={text("Xem các đội tuyển", "See teams")}
-              to="/explore?kind=TEAM"
+              to="/teams"
             />
           )}
         </div>
@@ -100,7 +100,7 @@ export function TeamPage() {
 
 function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
   const { text, languageTag } = useStreamLocale()
-  const { explore } = useSections()
+  const { tournaments } = useSections()
   const now = useNow()
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
@@ -133,7 +133,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
       <PageHead
         tint={team.name}
         lights={[{ src: team.logoUrl, darkSrc: team.logoDarkUrl, at: "left" }]}
-        places={[explore, { to: "/explore?kind=TEAM", name: text("Đội tuyển", "Teams") }]}
+        places={[tournaments, { to: "/teams", name: text("Đội tuyển", "Teams") }]}
         mark={
           <span className="pt-mark">
             <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />

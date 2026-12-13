@@ -11,6 +11,7 @@ import { useWikiContext, type WikiPatch, useWikiText } from "../context/wiki-con
 import { useMediaQuery } from "../lib/use-media-query"
 import { WikiIcon } from "./wiki-icon"
 import "./wiki-version-picker.css"
+import { WikiTip } from "./wiki-tip"
 
 /** A version as readers name it: the day it took effect, or its title while that day is not known. */
 function VersionName({ patch, locale }: { patch: WikiPatch; locale: string }) {
@@ -109,9 +110,13 @@ export function WikiVersionPicker({
       </span>
       {/* A pill keeps only the live dot; the word stays for screen readers and on hover. */}
       {selectedPatch?.isCurrent && (
-        <span className="wiki-version-live" title={current}>
-          <span className="wiki-version-live-word">{current}</span>
-        </span>
+        <WikiTip cut title={current}>
+          <span className="wiki-version-live">
+            <span className="wiki-version-live-word" data-cut="">
+              {current}
+            </span>
+          </span>
+        </WikiTip>
       )}
     </>
   )

@@ -43,6 +43,7 @@ import { PublicEmbers } from "@aov/ui/components/public-embers"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useScrolledPast } from "../../../lib/use-scrolled-past"
 import { rememberHero } from "../../../lib/recent-heroes"
+import { WikiTip } from "../../../components/wiki-tip"
 
 function heroMetaForm(form: HeroListForm, forms: readonly HeroListForm[], locale: string) {
   const role = formLabelRole(form, forms)
@@ -160,20 +161,24 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
         {roles.length > 0 && (
           <span className="wiki-hero-class" role="group" aria-label={wikiText(locale, "Vai trò", "Roles")}>
             {roles.map((role) => (
-              <span key={role.value} title={wikiText(locale, "Vai trò", "Role")}>
-                <HeroGlyph name={role.glyph} />
-                {role.label}
-              </span>
+              <WikiTip key={role.value} title={wikiText(locale, "Vai trò", "Role")} line={role.label}>
+                <span>
+                  <HeroGlyph name={role.glyph} />
+                  {role.label}
+                </span>
+              </WikiTip>
             ))}
           </span>
         )}
         {lanes.length > 0 && (
           <span className="wiki-hero-class" role="group" aria-label={wikiText(locale, "Vị trí", "Lanes")}>
             {lanes.map((position) => (
-              <span key={position.value} title={wikiText(locale, "Vị trí", "Lane")}>
-                <HeroGlyph name={position.glyph} />
-                {position.label}
-              </span>
+              <WikiTip key={position.value} title={wikiText(locale, "Vị trí", "Lane")} line={position.label}>
+                <span>
+                  <HeroGlyph name={position.glyph} />
+                  {position.label}
+                </span>
+              </WikiTip>
             ))}
           </span>
         )}

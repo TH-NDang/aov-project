@@ -11,18 +11,17 @@ function cacheWith(...keys: readonly (readonly unknown[])[]) {
 
 const stale = (client: QueryClient, key: readonly unknown[]) => client.getQueryState(key)?.isInvalidated
 
-test("changing a post refreshes the page's post counts, post search and video highlights", async () => {
+test("changing a post refreshes the page's post counts and post search", async () => {
   const counts = communityKeys.pagePostCount("p1")
   const videos = communityKeys.pagePostCount("p1", "VIDEO")
   const search = communityKeys.postSearch("airi")
-  const client = cacheWith(counts, videos, search, communityKeys.videoHighlights)
+  const client = cacheWith(counts, videos, search)
 
   await refreshPostLists(client)
 
   assert.equal(stale(client, counts), true)
   assert.equal(stale(client, videos), true)
   assert.equal(stale(client, search), true)
-  assert.equal(stale(client, communityKeys.videoHighlights), true)
 })
 
 test("changing a post refreshes the page's posts and the home feed", async () => {

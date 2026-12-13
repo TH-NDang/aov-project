@@ -85,9 +85,6 @@ community:
     min-gap: PT2S
     per-minute: 12
     repeat-window: PT1M
-    translation-batch: 40
-    translation-every: PT3S
-    translations-per-hour: 2000
   image-reader:
     # The image reader of the match recorder (ADR-045) on the stack's own network; empty turns reading pictures off.
     url: ${IMAGE_READER_URL:}

@@ -21,7 +21,7 @@ không có bài liên quan; Admin không có trang bài viết.
 
 ## Quyết định
 
-- Bảng `community.post_subject` (V050): mỗi dòng một thẻ của một bài, `kind` trong 11 loại, `entity_id`, `origin`
+- Bảng `community.post_subject` (V051): mỗi dòng một thẻ của một bài, `kind` trong 11 loại, `entity_id`, `origin`
   (AUTHOR hoặc STAFF), `position` theo thứ tự người viết; unique(post_id, kind, entity_id), xoá theo bài.
 - Thẻ viết `kind:id` như tham chiếu trong văn bản (`<ref=team:…>`). Id là id của tham chiếu: id Wiki cho tướng, trang bị,
   phù hiệu, ngọc, phép bổ trợ; id page cho hệ thống giải, tổ chức, nhân sự; id giải; id danh mục cho đội và tuyển

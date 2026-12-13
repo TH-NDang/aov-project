@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -51,8 +50,8 @@ class LiveChatController implements LiveChatApi {
 
     @Override
     @GetMapping(path = ApiPaths.ROOT + ROOM + "/events", version = "1")
-    public SseEmitter events(@PathVariable String platform, @PathVariable String videoId,
-            @RequestParam(required = false) @Nullable String translate) {
+    public SseEmitter events(@PathVariable String platform, @PathVariable String videoId) {
+        // Pages opened before chat translation was dropped still ask for it; the chat comes as written.
         QueryParameters.requireOnly(request, Set.of("translate"));
         if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes
                 && attributes.getResponse() != null) {
@@ -62,8 +61,7 @@ class LiveChatController implements LiveChatApi {
         }
         var emitter = new SseEmitter(settings.streamTimeout().toMillis());
         var outbox = new SseOutbox(emitter);
-        ChatHub.Subscription subscription = chats.follow(platform, videoId,
-                translate == null || translate.isBlank() ? null : translate, outbox);
+        ChatHub.Subscription subscription = chats.follow(platform, videoId, outbox);
         outbox.onClose(subscription::close);
         emitter.onCompletion(subscription::close);
         emitter.onTimeout(subscription::close);

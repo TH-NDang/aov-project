@@ -80,11 +80,9 @@
   grid-auto-flow: column;
   gap: 12px;
   margin: 0;
-  padding: 0 0 6px;
-  overflow-x: auto;
+  padding: 0;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
   list-style: none;
 }
 .wiki-hero-vh-rail > li {

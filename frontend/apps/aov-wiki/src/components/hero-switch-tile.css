@@ -99,6 +99,20 @@
   background: var(--aov-accent);
   color: var(--aov-on-accent);
 }
+/* A count of the hero's own at the picture's foot, such as its skins: gold figures on a dark chip, as a skin's month. */
+.wiki-hero-tile-note {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  min-width: 20px;
+  border-radius: var(--aov-radius-pill);
+  padding: 1px 6px;
+  background: rgb(8 10 16 / 76%);
+  color: var(--aov-wiki-gold);
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
 /*
  * What the update did to the hero, as the hero library's change board tags it: one short word set bold and slanted in
  * the kind's colour with a faint glow, on a dark pill so it reads on any portrait.

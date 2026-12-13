@@ -64,7 +64,7 @@ export function useTournamentStats() {
   })
 }
 
-/** How much of each tournament's games is recorded. The service opens every game for it, so it is asked for rarely. */
+/** How much of each tournament's games is recorded, counted from the parts each game keeps beside its content. */
 export function useTournamentRecording() {
   const actorKey = useActorKey()
   return useQuery({

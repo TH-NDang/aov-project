@@ -12,12 +12,9 @@ export type Waiting = { message: LiveChatMessage; due: number }
 export type ChatView = {
   open: boolean
   youtube: LiveChatYouTube
-  translation: boolean
   /** On screen, oldest first. */
   lines: LiveChatMessage[]
   waiting: Waiting[]
-  /** Translations into the reader's language by message id; an empty text where none is needed. */
-  translated: Record<string, string>
   gone: string[]
 }
 
@@ -27,16 +24,12 @@ export type ChatAction =
   | { kind: "tick"; now: number }
   | { kind: "written"; message: LiveChatMessage }
   | { kind: "removed"; id: string }
-  /** The reader chose another language: what was translated before is of no use. */
-  | { kind: "language" }
 
 export const emptyChat: ChatView = {
   open: false,
   youtube: "OFF",
-  translation: false,
   lines: [],
   waiting: [],
-  translated: {},
   gone: [],
 }
 
@@ -98,8 +91,8 @@ function due(view: ChatView, now: number): ChatView {
 export function chatReducer(view: ChatView, action: ChatAction): ChatView {
   switch (action.kind) {
     case "room": {
-      const { open, youtube, translation, messages } = action.room
-      return { ...arrived(view, messages, 0, 0), open, youtube, translation }
+      const { open, youtube, messages } = action.room
+      return { ...arrived(view, messages, 0, 0), open, youtube }
     }
     case "tick":
       return due(view, action.now)
@@ -107,19 +100,15 @@ export function chatReducer(view: ChatView, action: ChatAction): ChatView {
       return arrived(view, [action.message], 0, 0)
     case "removed":
       return hidden(view, [action.id])
-    case "language":
-      return { ...view, translated: {} }
     case "event": {
       const { event, now } = action
       switch (event.type) {
         case "state":
-          return { ...view, open: event.open, youtube: event.youtube, translation: event.translation }
+          return { ...view, open: event.open, youtube: event.youtube }
         case "messages":
           return due(arrived(view, event.messages, event.spreadMillis, now), now)
         case "hidden":
           return hidden(view, event.ids)
-        case "translations":
-          return { ...view, translated: { ...view.translated, ...event.texts } }
       }
     }
   }
@@ -129,14 +118,8 @@ export function chatReducer(view: ChatView, action: ChatAction): ChatView {
 export const nextDue = ({ waiting }: ChatView) =>
   waiting.length ? Math.min(...waiting.map(({ due: at }) => at)) : null
 
-/** The text to show of a message: its translation where there is one, else as written. */
-export function shownText(view: ChatView, message: LiveChatMessage, original: boolean) {
-  const translation = view.translated[message.id]
-  return !original && translation ? { text: translation, translated: true } : { text: message.text, translated: false }
-}
-
 /** The event names of a room's stream, as the service sends them. */
-export const CHAT_EVENTS = ["state", "messages", "hidden", "translations"] as const
+export const CHAT_EVENTS = ["state", "messages", "hidden"] as const
 
 /** An event of the stream as the model reads it, or null for one it does not know. */
 export function readChatEvent(name: string, data: string): LiveChatEvent | null {

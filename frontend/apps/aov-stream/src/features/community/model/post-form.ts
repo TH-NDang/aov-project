@@ -1,6 +1,6 @@
 import type { CommunityPost } from "@aov/community-contracts"
 import { firstLine } from "../../../lib/reference-model.ts"
-import { videoEmbed, videoPoster } from "./post-media-model.ts"
+import { videoEmbed, videoPoster } from "../../../lib/post-media-model.ts"
 
 /**
  * How a post is laid out. What it carries decides: news stands on the page's own stage, a video and pictures come

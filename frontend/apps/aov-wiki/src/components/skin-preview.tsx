@@ -18,6 +18,7 @@ import { SkinIcon } from "./skin-icon"
 import { releaseDateName } from "./release-names"
 import { WikiIcon } from "./wiki-icon"
 import "./skin-preview.css"
+import { WikiTip } from "./wiki-tip"
 
 export const skinId = (skin: SkinEntry) => `${skin.heroId}:${skin.skinKey}`
 
@@ -350,30 +351,32 @@ export function SkinPreview({
               )}
               {canStep && !skinVideos.playing && (
                 <>
-                  <button
-                    type="button"
-                    className="wiki-skin-preview-step"
-                    data-side="previous"
-                    aria-label={text("Trang phục trước", "Previous skin")}
-                    title={text("Trang phục trước (←)", "Previous skin (←)")}
-                    onClick={() => step(-1)}
-                  >
-                    <span className="wiki-frame-socket wiki-skin-preview-step-socket">
-                      <SkinIcon name="chevronLeft" size={22} />
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="wiki-skin-preview-step"
-                    data-side="next"
-                    aria-label={text("Trang phục sau", "Next skin")}
-                    title={text("Trang phục sau (→)", "Next skin (→)")}
-                    onClick={() => step(1)}
-                  >
-                    <span className="wiki-frame-socket wiki-skin-preview-step-socket">
-                      <SkinIcon name="chevronRight" size={22} />
-                    </span>
-                  </button>
+                  <WikiTip title={text("Trang phục trước", "Previous skin")} line={text("Phím ←", "Key ←")}>
+                    <button
+                      type="button"
+                      className="wiki-skin-preview-step"
+                      data-side="previous"
+                      aria-label={text("Trang phục trước", "Previous skin")}
+                      onClick={() => step(-1)}
+                    >
+                      <span className="wiki-frame-socket wiki-skin-preview-step-socket">
+                        <SkinIcon name="chevronLeft" size={22} />
+                      </span>
+                    </button>
+                  </WikiTip>
+                  <WikiTip title={text("Trang phục sau", "Next skin")} line={text("Phím →", "Key →")}>
+                    <button
+                      type="button"
+                      className="wiki-skin-preview-step"
+                      data-side="next"
+                      aria-label={text("Trang phục sau", "Next skin")}
+                      onClick={() => step(1)}
+                    >
+                      <span className="wiki-frame-socket wiki-skin-preview-step-socket">
+                        <SkinIcon name="chevronRight" size={22} />
+                      </span>
+                    </button>
+                  </WikiTip>
                 </>
               )}
             </div>
@@ -395,19 +398,19 @@ export function SkinPreview({
                   const active = skinId(entry) === current
                   const name = oneHero ? entry.name : `${entry.name} — ${entry.heroName}`
                   return (
-                    <button
-                      key={skinId(entry)}
-                      ref={active ? followThumb : undefined}
-                      type="button"
-                      className="wiki-skin-thumb"
-                      aria-current={active || undefined}
-                      aria-label={`${text("Xem", "View")} ${name}`}
-                      title={name}
-                      tabIndex={active ? 0 : -1}
-                      onClick={() => onMove(entry)}
-                    >
-                      <SkinArtwork skin={entry} />
-                    </button>
+                    <WikiTip key={skinId(entry)} title={entry.name} line={oneHero ? undefined : entry.heroName}>
+                      <button
+                        ref={active ? followThumb : undefined}
+                        type="button"
+                        className="wiki-skin-thumb"
+                        aria-current={active || undefined}
+                        aria-label={`${text("Xem", "View")} ${name}`}
+                        tabIndex={active ? 0 : -1}
+                        onClick={() => onMove(entry)}
+                      >
+                        <SkinArtwork skin={entry} />
+                      </button>
+                    </WikiTip>
                   )
                 })}
               </div>
