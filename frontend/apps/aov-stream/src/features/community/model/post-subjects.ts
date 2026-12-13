@@ -1,5 +1,6 @@
 import { MAX_POST_SUBJECTS, postSubjectKinds } from "@aov/community-contracts/post-subjects"
-import type { EntityReference, RichTextNode } from "@aov/ui/lib/entity-rich-text"
+import type { RichTextNode } from "@aov/ui/lib/entity-rich-text"
+import { namedReferences } from "@aov/ui/lib/named-references"
 
 /** The feed of the posts about one subject (`kind:id`), where "More posts about" leads. */
 export const postsAboutPath = (key: string) => `/?${new URLSearchParams({ about: key })}`
@@ -15,23 +16,7 @@ export const subjectKeyOf = (entity: { kind: string; id: string }) => `${entity.
  * What a text names that a post can be about, each once, in the order of the text: `chosen` were picked with "@" and
  * become subjects by themselves; `found` are names the text has, which the writer may add with one tap.
  */
-export function namedInText(nodes: readonly RichTextNode[]) {
-  const chosen: EntityReference[] = []
-  const found: EntityReference[] = []
-  const seen = new Set<string>()
-  const walk = (list: readonly RichTextNode[]) => {
-    for (const node of list) {
-      if (node.type === "reference") {
-        const key = subjectKeyOf(node.entity)
-        if (!canBeSubject(node.entity) || seen.has(key)) continue
-        seen.add(key)
-        ;(node.manual ? chosen : found).push(node.entity)
-      } else if ("children" in node) walk(node.children)
-    }
-  }
-  walk(nodes)
-  return { chosen, found }
-}
+export const namedInText = (nodes: readonly RichTextNode[]) => namedReferences(nodes, canBeSubject)
 
 /** The subjects named on purpose in a text, with "@", as `kind:id`, each once in the order of the text. */
 export const markedSubjects = (text: string) => [
