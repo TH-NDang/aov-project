@@ -1,0 +1,181 @@
+/*
+ * A part of a tab that is not a setting: its name and what it holds. Quick chat is drawn like the game's two columns,
+ * the lines to choose from and the six chosen; the network check like the game's four measures.
+ */
+.wiki-settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: var(--aov-radius-card);
+  padding: 16px;
+  background: color-mix(in srgb, var(--aov-surface) 88%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 14%, transparent);
+  scroll-margin-top: calc(var(--wiki-header-height) + 72px);
+}
+.wiki-settings-panel[data-current] {
+  animation: wiki-exhibit-found 1.8s ease-out;
+}
+.wiki-settings-panel-line {
+  font: var(--wiki-type-body);
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+
+/* ---------- Quick chat ---------- */
+.wiki-quick-chat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.wiki-quick-chat-source,
+.wiki-quick-chat-picked {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  border-radius: var(--aov-radius-media);
+  padding: 10px;
+  background: color-mix(in srgb, var(--aov-wiki-panel-deep) 80%, transparent);
+}
+.wiki-quick-chat p {
+  margin: 0;
+}
+.wiki-quick-chat-tabs,
+.wiki-quick-chat-groups {
+  display: flex;
+  gap: 4px;
+}
+.wiki-quick-chat-tabs span,
+.wiki-quick-chat-groups span {
+  font: 500 0.8125rem/1.125rem var(--wiki-font-reading);
+  flex: 1;
+  border-radius: var(--aov-radius-control);
+  padding: 6px 8px;
+  color: var(--aov-muted);
+  text-align: center;
+}
+.wiki-quick-chat-tabs span[data-on] {
+  background: var(--aov-raised);
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-quick-chat-groups span[data-on] {
+  background: color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent);
+  color: var(--aov-text);
+}
+.wiki-quick-chat ul,
+.wiki-quick-chat ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-quick-chat li {
+  font: var(--wiki-type-body);
+  border-radius: var(--aov-radius-control);
+  padding: 7px 10px;
+  color: var(--aov-text-soft);
+}
+.wiki-quick-chat li:nth-child(odd) {
+  background: color-mix(in srgb, var(--aov-text) 4%, transparent);
+}
+.wiki-quick-chat ol {
+  counter-reset: picked;
+}
+.wiki-quick-chat ol li {
+  counter-increment: picked;
+  color: var(--aov-text);
+}
+.wiki-quick-chat ol li::before {
+  content: counter(picked);
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--aov-wiki-gold) 18%, transparent);
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-quick-chat-head {
+  font: var(--wiki-type-category);
+  border-radius: var(--aov-radius-control);
+  padding: 6px 10px;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-quick-chat-note {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  text-align: center;
+}
+
+/* ---------- Network check ---------- */
+.wiki-network-check {
+  display: grid;
+  gap: 12px;
+}
+.wiki-network-check-type {
+  font: var(--wiki-type-meta);
+  margin: 0;
+  color: var(--aov-muted);
+}
+.wiki-network-check-type strong {
+  margin-left: 8px;
+  color: var(--aov-text);
+}
+.wiki-network-check ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-network-check li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  border-radius: var(--aov-radius-media);
+  padding: 14px 8px;
+  background: color-mix(in srgb, var(--aov-wiki-panel-deep) 80%, transparent);
+  text-align: center;
+}
+.wiki-network-check svg {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 10px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--wiki-edge) 45%, transparent);
+  fill: none;
+  stroke: var(--aov-text-soft);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+.wiki-network-check li strong {
+  font: 600 1rem/1.25rem var(--wiki-font-reading);
+  color: var(--aov-text);
+}
+.wiki-network-check li span {
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+}
+.wiki-network-check-note {
+  font: var(--wiki-type-meta);
+  margin: 0;
+  color: var(--aov-muted);
+}
+
+@media (max-width: 899.98px) {
+  .wiki-settings-panel {
+    padding: 12px;
+  }
+  .wiki-quick-chat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wiki-network-check ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

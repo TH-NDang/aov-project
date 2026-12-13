@@ -1,0 +1,60 @@
+/*
+ * The game's words and the Wiki's tip on a piece. The game's "?" card is a soft quote panel with even corners and a
+ * round "?" by its title; the tip opens with a small gold bulb label.
+ */
+.wiki-setting-notes {
+  display: grid;
+  gap: 10px;
+}
+.wiki-game-quote {
+  margin: 0;
+  border-radius: var(--aov-radius-media);
+  padding: 10px 14px 12px;
+  background: color-mix(in srgb, var(--aov-wiki-panel-deep) 72%, transparent);
+}
+.wiki-game-quote figcaption {
+  font: 600 0.8125rem/1.25rem var(--wiki-font-reading);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--aov-muted);
+}
+.wiki-game-quote-mark {
+  font: 700 0.75rem/1 var(--wiki-font-reading);
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  color: var(--aov-text-soft);
+}
+.wiki-game-quote blockquote {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.wiki-game-quote p {
+  font: 400 0.875rem/1.375rem var(--wiki-font-reading);
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-setting-tip {
+  font: var(--wiki-type-body);
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-setting-tip-mark {
+  font: 600 0.75rem/1.25rem var(--wiki-font-reading);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+  border-radius: var(--aov-radius-pill);
+  padding: 0 8px 0 6px;
+  background: color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent);
+  color: var(--aov-wiki-gold-bright);
+  vertical-align: 1px;
+}

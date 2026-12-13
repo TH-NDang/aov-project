@@ -1,0 +1,45 @@
+/*
+ * A piece's name, a small grey chip naming its kind of control, and its two buttons, on one line; the name of a stage
+ * piece is larger and gold.
+ */
+.wiki-exhibit-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.wiki-exhibit-head h3 {
+  font: var(--wiki-type-entry);
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-exhibit-head[data-size="stage"] h3 {
+  font: 700 1.25rem/1.75rem var(--wiki-font-reading);
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-exhibit-kind {
+  font: 500 0.75rem/1.125rem var(--wiki-font-reading);
+  flex: none;
+  border-radius: var(--aov-radius-pill);
+  padding: 1px 8px;
+  background: color-mix(in srgb, var(--aov-raised) 70%, transparent);
+  color: var(--aov-muted);
+  white-space: nowrap;
+}
+.wiki-exhibit-unread {
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
+  flex: none;
+  border: 1px dashed color-mix(in srgb, var(--wiki-edge) 45%, transparent);
+  border-radius: var(--aov-radius-pill);
+  padding: 0 6px;
+  color: var(--aov-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-exhibit-head[data-size="stage"] h3 {
+    font: 700 1.125rem/1.5rem var(--wiki-font-reading);
+  }
+}

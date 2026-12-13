@@ -29,30 +29,33 @@ export function WikiLibraryLayout() {
   const isMap = useMatch("/map/*")
   const isVideos = useMatch("/videos")
   const isBattlePass = useMatch("/battle-pass/*")
+  const isSettings = useMatch("/settings/*")
   const isModeDetail = useMatch("/modes/:code/*")
   const isPatchDetail = useMatch("/updates/:patchCode")
   const isBuild = useMatch(`${buildPath()}/*`)
   // The Build page names its hero in the path, but the page is still the Build page.
   const isWarehouseEntry = useMatch("/warehouse/:tab/:entryCode") && !isBuild
-  const active = isVideos
-    ? "videos"
-    : isBattlePass
-      ? "battlePass"
-      : isMap
-        ? "map"
-        : isModes
-          ? "modes"
-          : isTerms
-            ? "terms"
-            : isUpdates
-              ? "updates"
-              : isBuild
-                ? "builds"
-                : isWarehouse
-                  ? warehouseKind(pathname.split("/")[2] ?? null)
-                  : isSkins
-                    ? "skins"
-                    : "heroes"
+  const active = isSettings
+    ? "settings"
+    : isVideos
+      ? "videos"
+      : isBattlePass
+        ? "battlePass"
+        : isMap
+          ? "map"
+          : isModes
+            ? "modes"
+            : isTerms
+              ? "terms"
+              : isUpdates
+                ? "updates"
+                : isBuild
+                  ? "builds"
+                  : isWarehouse
+                    ? warehouseKind(pathname.split("/")[2] ?? null)
+                    : isSkins
+                      ? "skins"
+                      : "heroes"
   const pageTitle = t(...SECTION_NAMES[active])
   usePageHead(libraryPageMeta(pathname, locale))
   // On phones one mode or one update is a page of its own, with a way back to its section. An armory entry keeps the

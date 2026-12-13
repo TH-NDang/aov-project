@@ -16,6 +16,7 @@ import {
   plainText,
   sectionMeta,
   SECTIONS,
+  settingsTabMeta,
   SITE_NAME,
   termMeta,
   warehouseEntryMeta,
@@ -40,6 +41,7 @@ import {
 } from "@aov/ui/lib/wiki-routes"
 import { resizedImageUrl, sizedImageSources, type ImageResize } from "../sized-image.ts"
 import { HOME_BANNERS, HOME_BANNER_WIDTH } from "../home-banners.ts"
+import { SETTINGS_TABS, settingsPath } from "../game-settings/settings-catalog.ts"
 
 /**
  * Static pages describe the default market, once per language of the Wiki, each at its own address (ADR-039). The
@@ -477,6 +479,34 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       body: page(
         term.name,
         paragraph(plainText(term.description)) + `<p>${link("/terms", every("terms"))}</p>`,
+        meta.path,
+      ),
+      listed: true,
+    })
+  }
+
+  // The game's Settings menu is the Wiki's own text, so its pages need no published data.
+  pages.push(
+    sectionPage(
+      "settings",
+      list(SETTINGS_TABS.map((tab) => described(link(settingsPath(tab.key), t(...tab.name)), t(...tab.blurb)))),
+    ),
+  )
+  for (const tab of SETTINGS_TABS) {
+    const meta = settingsTabMeta(tab, locale)
+    const rows = tab.entries.map((entry) => {
+      const about = entry.kind === "panel" ? entry.lines[0] : (entry.explain ?? entry.hint?.lines[0])
+      return described(
+        `<a href="${escapeHtml(`${meta.path}#${entry.key}`)}">${escapeHtml(t(...entry.name))}</a>`,
+        about && t(...about),
+      )
+    })
+    pages.push({
+      path: meta.path,
+      meta,
+      body: page(
+        meta.heading,
+        paragraph(meta.description) + list(rows) + `<p>${link("/settings", every("settings"))}</p>`,
         meta.path,
       ),
       listed: true,

@@ -1,0 +1,86 @@
+/*
+ * A setting with pictures, in the steel game frame. In the gallery layout the name and what it does come first, the
+ * pictures under them, then the rest of the words. In the spread layout (wide screens, one picture) the picture
+ * takes the larger column and the words the other, the sides swapping on every other spread piece. The piece an
+ * address points at lights its rim for a moment.
+ */
+.wiki-setting-stage {
+  display: grid;
+  grid-template-areas:
+    "head"
+    "media"
+    "words";
+  gap: 16px;
+  padding: 20px 22px 22px;
+  scroll-margin-top: calc(var(--wiki-header-height) + 72px);
+}
+.wiki-setting-stage[data-current] {
+  animation: wiki-stage-found 1.8s ease-out;
+}
+@keyframes wiki-stage-found {
+  0%,
+  45% {
+    background: var(--wiki-frame-rim-lit);
+  }
+}
+.wiki-setting-stage-head {
+  display: grid;
+  grid-area: head;
+  gap: 6px;
+  min-width: 0;
+}
+.wiki-setting-stage-head p {
+  font: var(--wiki-type-body);
+  max-width: 72ch;
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-setting-stage-media {
+  display: grid;
+  grid-area: media;
+  gap: 12px;
+  min-width: 0;
+}
+.wiki-setting-stage-words {
+  display: grid;
+  grid-area: words;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+.wiki-setting-stage-words:empty {
+  display: none;
+}
+.wiki-setting-stage-compares {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (min-width: 900px) {
+  .wiki-setting-stage[data-layout="spread"] {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "media head"
+      "media words";
+    align-items: start;
+    column-gap: 26px;
+  }
+  .wiki-setting-stage[data-layout="spread"][data-flip] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    grid-template-areas:
+      "head media"
+      "words media";
+  }
+}
+
+@media (max-width: 899.98px) {
+  .wiki-setting-stage {
+    gap: 14px;
+    padding: 16px 14px 18px;
+  }
+  .wiki-setting-stage-compares {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
