@@ -160,6 +160,12 @@ class FitDraftTest(unittest.TestCase):
 
         self.assertEqual([t["atSecond"] for t in fitted["turns"]], [110, 140, None])
 
+    def test_a_lock_without_a_start_stays_and_clears_the_seconds(self):
+        fitted = fit_draft(draft(110, 120, 130, start=None, locked=400), 1200, game()["sides"])
+
+        self.assertEqual((fitted["startSecond"], fitted["lockedSecond"]), (None, 400))
+        self.assertEqual([t["atSecond"] for t in fitted["turns"]], [None, None, None])
+
     def test_marks_after_the_game_start_clear_the_seconds(self):
         fitted = fit_draft(draft(110, 120, 130, start=1300, locked=1400), 1200, game()["sides"])
 
@@ -201,6 +207,14 @@ class DraftReadAtItsEndTest(unittest.TestCase):
         content, done = merged(game(sourceTimestampSeconds=250), {"draft": SPAN})
 
         self.assertEqual(done, [])
+
+    def test_a_lock_without_its_start_fills_a_draft_without_marks(self):
+        lock = {"startSecond": None, "lockedSecond": 300, "turns": []}
+
+        content, done = merged(game(sourceTimestampSeconds=1200), {"draft": lock})
+
+        self.assertEqual(done, ["draftSpan"])
+        self.assertEqual(content["draft"], lock)
 
     def test_its_bans_fill_a_side_without_bans_but_no_hero_of_the_game(self):
         bans = [{"side": "RED", "heroes": [{"id": "h1"}, {"id": "b1"}, {"id": "b2"}]}]

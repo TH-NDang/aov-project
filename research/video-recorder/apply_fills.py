@@ -68,7 +68,7 @@ def fit_draft(draft: dict, live: int | None, sides: list[dict]) -> dict | None:
     start, locked = d.get("startSecond"), d.get("lockedSecond")
     if start is not None and not (0 <= start <= MAX_VIDEO_SECOND and (live is None or start <= live)):
         start = None
-    if locked is not None and (start is None or not start <= locked <= MAX_VIDEO_SECOND
+    if locked is not None and (not 0 <= locked <= MAX_VIDEO_SECOND or start is not None and locked < start
                                or live is not None and locked > live):
         locked = None
     d["startSecond"], d["lockedSecond"] = start, locked
@@ -101,9 +101,10 @@ def fit_draft(draft: dict, live: int | None, sides: list[dict]) -> dict | None:
 
 def fit_span(span: dict, live: int | None) -> dict | None:
     """The span of a draft read at its end only, as the API takes a draft without turns: it starts, then locks, both
-    on the video and before the game starts. None when it does not fit."""
+    on the video and before the game starts. Games before 2026 keep the lock alone (ADR-059). None when it does not
+    fit."""
     start, locked = span.get("startSecond"), span.get("lockedSecond")
-    if start is None or locked is None or not 0 <= start <= locked <= MAX_VIDEO_SECOND:
+    if locked is None or not 0 <= locked <= MAX_VIDEO_SECOND or start is not None and not 0 <= start <= locked:
         return None
     if live is not None and locked > live:
         return None

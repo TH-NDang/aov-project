@@ -69,6 +69,9 @@ END_LOOKS = 4
 END_BACK = 60
 # Without the turns, the coarse look goes back from the game this many frames at a time, and stops past the draft.
 COARSE_BATCH = 6
+# Games before START_FROM_YEAR keep only the lock of their draft, not its start (ADR-059): the coarse look stops at the
+# end of the draft instead of crossing it.
+START_FROM_YEAR = 2026
 # The item board every BUILD_STEP seconds. Games before FULL_BUILD_FROM_YEAR keep only their tier 3 items, which take
 # minutes to build, so their board is read half as often; games before BUILDS_FROM_YEAR get no build at all, only their
 # draft and player names.
@@ -178,6 +181,7 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
     matcher = dk.matcher(known_heroes(content))
     year = year_of(game)
     columns = year is not None and year <= COLUMNS_UNTIL_YEAR
+    with_start = TURNS_READ or year is None or year >= START_FROM_YEAR
     people = games.roster(game["id"])
     column_hits: list[float] = []
     aic_hits: list[float] = []
@@ -223,7 +227,7 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
             turn["atSecond"] = None
         result["turnOrder"] = "cards"
         start, locked = draft.began(coarse, shown), result.get("lockedSecond")
-        result["startSecond"] = min(start, locked) if locked is not None else start
+        result["startSecond"] = None if not with_start else min(start, locked) if locked is not None else start
         # What the coarse look saw, to place the start of the draft again without reading the video.
         result["coarse"] = [[round(t), n] for t, n in coarse]
         return result
@@ -236,12 +240,19 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
         if (not any(n >= 6 for _, n in coarse) or [t for t, n in coarse if n >= 6][0] - near < LEAD) and lo < near:
             coarse = heroes_on(np.arange(lo, near, COARSE)) + coarse
     else:
-        # The same frames, from the game backwards, until the draft is behind; past the usual window only if it is not.
+        # The same frames, from the game backwards, until the draft is behind, or only until its end where its start is
+        # not wanted; past the usual window only if it is not reached.
         grid = list(np.arange(near, end, COARSE))
         if lo < near:
             grid = list(np.arange(lo, near, COARSE)) + grid
         coarse = []
-        while grid and not draft.passed(coarse, COARSE):
+
+        def far_enough():
+            if with_start:
+                return draft.passed(coarse, COARSE)
+            return draft.reached([t for t, n in coarse if n >= 6]) or columns and draft.reached(column_hits)
+
+        while grid and not far_enough():
             batch, grid = grid[-COARSE_BATCH:], grid[:-COARSE_BATCH]
             coarse = heroes_on(batch) + coarse
     hits = [t for t, n in coarse if n >= 6]
@@ -310,7 +321,11 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
         return d, layout, tie if layout is None else (rows, None)
 
     d, layout, other = reading(seen)
-    floor = max(lo, run[0] - LEAD) if hits else span[0]
+    # Where only the lock is wanted, the coarse look stopped at the end of the draft: its start is not known.
+    if not hits:
+        floor = span[0]
+    else:
+        floor = max(lo, run[0] - LEAD) if with_start else max(lo, span[0] - END_LOOKS * END_BACK)
     first = span[0]
     for _ in range(0 if TURNS_READ or not hits else END_LOOKS):
         if draft.agreeing(d.turns, content) >= END_AGREEING or first - floor < step:

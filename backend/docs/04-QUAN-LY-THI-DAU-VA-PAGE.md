@@ -1262,6 +1262,16 @@ Người xem muốn thấy từng lượt cấm chọn ngay khi Admin ghi, khôn
 - **Stream:** trang trận hiện các lượt đã ghi; lượt cấm chưa tới là ô trống "Chưa tới lượt cấm". Admin tự công bố lần lưu
   sau 3 giây khi trận đang đấu, Stream đọc lại mỗi 5 giây.
 
+## Mốc chốt không có mốc bắt đầu (13/12/2026, ADR-059)
+
+Ván đọc từ video trước 2026 chỉ có mốc chốt đội hình (`draft.lockedSecond`), không có mốc bắt đầu cấm chọn
+(`draft.startSecond`). Từ nay mốc chốt đứng một mình được:
+
+- Backend chỉ bắt mốc chốt sau mốc bắt đầu khi có cả hai (`draft.lockedSecond.range`); mỗi mốc vẫn phải trước lúc vào
+  trận (`draft.startSecond.afterGameStart`, `draft.lockedSecond.afterGameStart`).
+- Admin cho đặt mốc chốt khi chưa có mốc bắt đầu và cho bỏ mốc bắt đầu khi đã có mốc chốt.
+- Stream chỉ dựng đoạn cấm chọn khi ván có mốc bắt đầu.
+
 ## Tuyển thủ trùng tên và gộp hồ sơ (20/11/2026)
 
 Lần nhập Liquipedia ngày 05/11 tạo một hồ sơ cho mỗi cách viết tên mà trang giải dùng: "Kiral" và "KiraL", "Anh Duy"

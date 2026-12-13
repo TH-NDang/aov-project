@@ -651,8 +651,16 @@ class GameRulesTest {
         assertThat(GameRules.violations(withDraft(game(), 300, new GameDraft(100, 320, turns)), false, CATALOG))
                 .contains("draft.lockedSecond.afterGameStart", "draft.turns[0].atSecond.range", "draft.turns[1].order",
                         "draft.turns[1].hero", "draft.turns[2].hero.duplicate", "sides[0].bans[1].notDrafted");
-        assertThat(GameRules.violations(withDraft(game(), null, new GameDraft(null, 50, List.of())), false, CATALOG))
+        assertThat(GameRules.violations(withDraft(game(), null, new GameDraft(80, 50, List.of())), false, CATALOG))
                 .containsExactly("draft.lockedSecond.range");
+    }
+
+    @Test
+    void aLockWithoutTheStartOfTheDraftIsAccepted() {
+        assertThat(GameRules.violations(withDraft(game(), 300, new GameDraft(null, 250, List.of())), false, CATALOG))
+                .isEmpty();
+        assertThat(GameRules.violations(withDraft(game(), 300, new GameDraft(null, 320, List.of())), false, CATALOG))
+                .containsExactly("draft.lockedSecond.afterGameStart");
     }
 
     @Test

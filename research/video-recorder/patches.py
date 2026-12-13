@@ -193,12 +193,13 @@ def as_recorded(names: hero_names.Names, record: dict | None, side: str, hero_id
 def draft_fills(d: dict, turns: list[dict]) -> dict:
     """The fills of a draft reading, whose turns are held to the record. A draft read in full fills its turns when
     each has a hero. One read at its end only ("turnOrder": "cards") holds the heroes of the lock in its turns, not in
-    the order they were chosen: it fills the span of the draft, and each side's bans by their places."""
+    the order they were chosen: it fills the span of the draft, or its lock alone (games before 2026, ADR-059), and
+    each side's bans by their places."""
     marks = {key: round(d[key]) if d.get(key) is not None else None for key in ("startSecond", "lockedSecond")}
     if d.get("turnOrder") != "cards":
         return {"draft": dict(marks, turns=turns)} if turns and all(t["hero"] for t in turns) else {}
     out = {}
-    if None not in marks.values():
+    if marks["lockedSecond"] is not None:
         out["draft"] = dict(marks, turns=[])
     bans = [{"side": side, "heroes": [t["hero"] for t in turns if t["kind"] == "BAN" and t["side"] == side
                                       and t.get("hero")]} for side in ("BLUE", "RED")]
