@@ -1,12 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { EntityReference, RichTextNode } from "@aov/ui/lib/entity-rich-text"
-import {
-  markedSubjects,
-  namedInText,
-  postsAboutPath,
-  withMarked,
-} from "../src/features/community/model/post-subjects.ts"
+import { markedSubjects, namedInText, withMarked } from "../src/features/community/model/post-subjects.ts"
+import { postsAboutPath } from "../src/lib/posts-about.ts"
 
 const hero = "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0"
 const team = "1f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0"

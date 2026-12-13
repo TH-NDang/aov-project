@@ -35,6 +35,8 @@ export const communityKeys = {
   feedAll: ["community-feed"] as const,
   feed: (following: boolean, kind: string | undefined, revision: number, about?: string) =>
     ["community-feed", following, kind, revision, about ?? null] as const,
+  /** The newest posts about one subject (`kind:id`), as a subject's page shows them. */
+  postsAbout: (about: string, size: number) => ["community-feed", "about", about, size] as const,
   commentAll: ["post-comments"] as const,
   comments: (postId: string) => ["post-comments", postId] as const,
   communityMemberAll: ["community-member"] as const,

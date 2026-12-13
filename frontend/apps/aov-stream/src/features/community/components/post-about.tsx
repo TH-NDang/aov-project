@@ -8,7 +8,7 @@ import { ReferenceCard } from "../../../components/reference-card"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useSubjectReferences } from "../../../lib/use-references"
-import { postsAboutPath } from "../model/post-subjects"
+import { postsAboutPath } from "../../../lib/posts-about"
 import { SubjectChip, subjectName } from "./subject-chip"
 import "./post-about.css"
 

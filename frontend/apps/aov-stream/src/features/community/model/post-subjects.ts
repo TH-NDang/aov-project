@@ -2,9 +2,6 @@ import { MAX_POST_SUBJECTS, postSubjectKinds } from "@aov/community-contracts/po
 import type { RichTextNode } from "@aov/ui/lib/entity-rich-text"
 import { namedReferences } from "@aov/ui/lib/named-references"
 
-/** The feed of the posts about one subject (`kind:id`), where "More posts about" leads. */
-export const postsAboutPath = (key: string) => `/?${new URLSearchParams({ about: key })}`
-
 const subjectKinds: ReadonlySet<string> = new Set(postSubjectKinds)
 
 /** Whether a post can be about what a name stands for: a skill, a country or a word of the glossary cannot. */
