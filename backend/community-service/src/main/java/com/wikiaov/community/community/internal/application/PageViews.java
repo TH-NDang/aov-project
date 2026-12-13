@@ -93,7 +93,8 @@ public final class PageViews {
      * writer's member page: null when the post speaks for the page or the writer
      * hides their page, and {@code authorRegion} the country that page shows. {@code likes} counts every reaction, {@code reactions} counts them by kind, and
      * {@code reaction} is the reader's own, null for anonymous lists. {@code authorProfileKey} names the writer's profile
-     * card in wiki-service (ADR-042), null exactly when {@code authorId} is.
+     * card in wiki-service (ADR-042), null exactly when {@code authorId} is. {@code subjects} are what the post is about
+     * besides its page, in its order, each written {@code kind:id} as a reference names it (ADR-057).
      */
     public record Post(
             UUID id,
@@ -117,7 +118,16 @@ public final class PageViews {
             @Nullable Reaction reaction,
             Map<Reaction, Long> reactions,
             @Nullable String authorRegion,
-            @Nullable UUID authorProfileKey
+            @Nullable UUID authorProfileKey,
+            List<String> subjects
+    ) {
+    }
+
+    /** How many posts each shelf of Admin's post desk holds: every post, those that name no subject, hidden ones. */
+    public record PostCounts(
+            long all,
+            long untagged,
+            long hidden
     ) {
     }
 

@@ -291,13 +291,14 @@ public class PageController implements PageApi {
     @Override
     @PostMapping(path = ApiPaths.ROOT + "/me/pages/{id}/posts", version = "1")
     public Post writePost(@PathVariable UUID id, @RequestBody PostWrite body) {
-        return social.write(id, null, null, content(body), body.asPage(), body.publish());
+        return social.write(id, null, null, content(body), body.subjects(), body.asPage(), body.publish());
     }
 
     @Override
     @PutMapping(path = ApiPaths.ROOT + "/me/pages/{id}/posts/{postId}", version = "1")
     public Post updatePost(@PathVariable UUID id, @PathVariable UUID postId, @RequestBody PostWrite body) {
-        return social.write(id, postId, body.version(), content(body), body.asPage(), body.publish());
+        return social.write(id, postId, body.version(), content(body), body.subjects(), body.asPage(),
+                body.publish());
     }
 
     @Override
@@ -309,10 +310,10 @@ public class PageController implements PageApi {
     @Override
     @GetMapping(path = ApiPaths.ROOT + "/posts", version = "1")
     public PageSlice<FeedPost> latestPosts(@RequestParam(required = false) String kind,
-            @RequestParam(required = false) String q, @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        QueryParameters.requireOnly(request, Set.of("kind", "q", "page", "size"));
-        return social.latest(kind, q, page, size);
+            @RequestParam(required = false) String q, @RequestParam(required = false) String about,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        QueryParameters.requireOnly(request, Set.of("kind", "q", "about", "page", "size"));
+        return social.latest(kind, q, about, page, size);
     }
 
     @Override

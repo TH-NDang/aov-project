@@ -78,6 +78,10 @@ public interface PageApi {
     ) {
     }
 
+    /**
+     * A post of the page. {@code subjects} are what it is about besides the page, at most eight, each written
+     * {@code kind:id}; null keeps those it names.
+     */
     record PostWrite(
             Long version,
             String kind,
@@ -86,7 +90,8 @@ public interface PageApi {
             String videoUrl,
             List<String> imageUrls,
             boolean asPage,
-            boolean publish
+            boolean publish,
+            @Nullable List<String> subjects
     ) {
     }
 
@@ -245,17 +250,17 @@ public interface PageApi {
     @Operation(operationId = "pageApi_managePosts", summary = "List the posts of a managed page")
     PageSlice<Post> managePosts(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
-    @Operation(operationId = "pageApi_writePost", summary = "Write a post")
+    @Operation(operationId = "pageApi_writePost", summary = "Write a post", description = "`subjects` name what the post is about besides the page (ADR-057): `hero`, `item`, `enchantment`, `arcana`, `spell` or `mode` with the Wiki's id, `circuit`, `organization` or `person` with the page id, `competition` with its id, `team` or `player` with the registry id. A subject of the registry or a page must be on show when first named; otherwise `PAGE_INVALID_CONTENT`.")
     Post writePost(UUID id, PostWrite body);
 
-    @Operation(operationId = "pageApi_updatePost", summary = "Change a post")
+    @Operation(operationId = "pageApi_updatePost", summary = "Change a post", description = "`subjects` null keeps what the post names; a list replaces it.")
     Post updatePost(UUID id, UUID postId, PostWrite body);
 
     @Operation(operationId = "pageApi_pinPost", summary = "Pin or unpin a post")
     Post pinPost(UUID id, UUID postId, Pin body);
 
-    @Operation(operationId = "pageApi_latestPosts", summary = "List the latest posts")
-    PageSlice<FeedPost> latestPosts(String kind, String q, @Min(0) int page,
+    @Operation(operationId = "pageApi_latestPosts", summary = "List the latest posts", description = "`about` (`kind:id`, as a post's `subjects` write it) keeps the posts about one subject: those that name it, and the posts of the page standing for it (a team's or a player's page, or the circuit, organization or person page itself). A malformed `about` is `INVALID_QUERY_PARAMETER`.")
+    PageSlice<FeedPost> latestPosts(String kind, String q, String about, @Min(0) int page,
             @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
     @Operation(operationId = "pageApi_timeline", summary = "Read the account's feed")
