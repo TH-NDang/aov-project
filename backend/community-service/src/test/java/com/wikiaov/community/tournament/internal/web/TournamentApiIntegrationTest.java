@@ -1415,6 +1415,25 @@ class TournamentApiIntegrationTest {
     }
 
     @Test
+    void recordingCountsAnEditedGameByWhatItHoldsNow() throws Exception {
+        var fixture = fixture();
+        var base = fixture.game();
+        var draft = create("games", base);
+        var row = "$[?(@.tournamentId == '%s')]".formatted(fixture.tournamentId());
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".result").value(0));
+
+        var finished = new Game(base.seriesId(), base.number(), base.region(), base.locale(), null, null, null, 1122,
+                Side.BLUE, null, null, base.note(), base.sides(), false, GameTimeline.EMPTY);
+        write(put(ADMIN + "/games/" + id(draft)), Map.of("version", version(draft), "content", finished));
+
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
+                .andExpect(jsonPath(row + ".games").value(1))
+                .andExpect(jsonPath(row + ".result").value(1))
+                .andExpect(jsonPath(row + ".picks").value(1));
+    }
+
+    @Test
     void repeatedPicksAreOnlyAcceptedWhenTheMatchWasPlayedWithoutThatRule() throws Exception {
         var fixture = fixture();
         var sides = fixture.game().sides();

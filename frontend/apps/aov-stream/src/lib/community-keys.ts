@@ -10,8 +10,6 @@ export type Query = Record<string, string>
 export const communityKeys = {
   publicPageAll: ["public-page"] as const,
   publicPage: (idOrCode: string) => ["public-page", idOrCode] as const,
-  pageDirectory: (kind: string | null | undefined) => ["public-pages", kind] as const,
-  pageWall: (kind: string) => ["page-wall", kind] as const,
   pageTeams: (pageId: string) => ["public-page-teams", pageId] as const,
   organizationTeams: (organizationId: string, size: number) => ["organization-teams", organizationId, size] as const,
   entityPage: (kind: string, entityId: string) => ["entity-page", kind, entityId] as const,
@@ -21,7 +19,6 @@ export const communityKeys = {
   youtubeVideos: (pageId: string, url: string) => ["youtube-videos", pageId, url] as const,
   livePageAll: ["live-pages"] as const,
   livePages: (size: number) => ["live-pages", size] as const,
-  videoHighlights: ["video-highlights"] as const,
   pageSearch: (kind: string, query: string) => ["page-search", kind, query] as const,
   pageSearchList: (kind: string, query: string) => ["page-search-list", kind, query] as const,
   postSearchAll: ["post-search"] as const,
@@ -81,8 +78,8 @@ export const communityKeys = {
 }
 
 /**
- * Refreshes every list a post appears in or is counted in: the page's posts and its post counts, the home feed, post
- * search and the video highlights. Writing, editing, pinning, hiding or deleting a post changes all of them.
+ * Refreshes every list a post appears in or is counted in: the page's posts and its post counts, the home feed and
+ * post search. Writing, editing, pinning, hiding or deleting a post changes all of them.
  */
 export const refreshPostLists = (client: QueryClient) =>
   Promise.all(
@@ -91,7 +88,6 @@ export const refreshPostLists = (client: QueryClient) =>
       communityKeys.pagePostCountAll,
       communityKeys.feedAll,
       communityKeys.postSearchAll,
-      communityKeys.videoHighlights,
       communityKeys.memberPostAll,
       communityKeys.memberLikeAll,
       communityKeys.postAll,

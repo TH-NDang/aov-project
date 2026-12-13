@@ -34,22 +34,16 @@ const destinations: Destination[] = [
     label: "Bảng tin",
     english: "Feed",
     icon: "newspaper",
-    active: (path) => path === "/",
+    // The pages the feed comes from, their posts and members belong to it.
+    active: (path) => path === "/" || /^\/(pages|posts|members)\//.test(path),
   },
   {
     to: "/competitions",
     label: "Giải đấu",
     english: "Tournaments",
     icon: "trophy-cup",
-    active: (path) => path.startsWith("/competitions") || path.startsWith("/matches") || path.startsWith("/games"),
-  },
-  {
-    to: "/explore",
-    label: "Khám phá",
-    english: "Explore",
-    icon: "compass",
-    // Profile pages are found from Explore, so they belong to it.
-    active: (path) => /^\/(explore|pages|teams|players|people)/.test(path),
+    // Who plays belongs to the competitions: their lists and pages are found from Tournaments.
+    active: (path) => /^\/(competitions|matches|games|teams|players|people)(\/|$)/.test(path),
   },
 ]
 
@@ -74,10 +68,10 @@ export function StreamShell({
   bar?: ReactNode
 }) {
   const { text } = useStreamLocale()
-  const { pathname, search } = useLocation()
-  const [searchOpen, setSearchOpen] = useState(
-    pageSearch ? !!pageSearch.value : pathname === "/explore" && !!new URLSearchParams(search).get("q"),
-  )
+  const { pathname, search, state } = useLocation()
+  // An old link to the results of a search opens the search with its words (App.tsx).
+  const asked = pageSearch ? "" : ((state as { search?: string } | null)?.search ?? "")
+  const [searchOpen, setSearchOpen] = useState(pageSearch ? !!pageSearch.value : !!asked)
   const searchInput = useRef<HTMLInputElement>(null)
   const searchTrigger = useRef<HTMLButtonElement>(null)
   const compact = usePageLayout() === "compact"
@@ -90,7 +84,10 @@ export function StreamShell({
     if (row && open) row.scrollLeft = open.offsetLeft - (row.clientWidth - open.offsetWidth) / 2
   }, [pathname, compact])
   // On a compact layout the search, opened from the bar's button, is a screen of its own over the page.
-  const [sheetOpen, setSheetOpen] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(!!asked && compact)
+  useEffect(() => {
+    if (asked) searchInput.current?.focus()
+  }, [asked])
   const openSearch = () => {
     flushSync(() => {
       setSearchOpen(true)
@@ -158,6 +155,7 @@ export function StreamShell({
               <StreamSearch
                 key={`${pathname}:${search}`}
                 inputRef={searchInput}
+                initial={asked}
                 sheet={compact}
                 sheetOpen={searchOpen && sheetOpen}
                 onSheetOpen={(open) => {
@@ -165,7 +163,7 @@ export function StreamShell({
                   setSheetOpen(open)
                 }}
                 onDismiss={closeSearch}
-                onDone={(opened) => (opened === "page" ? closeSearch() : setSheetOpen(false))}
+                onDone={closeSearch}
               />
             )}
             <button

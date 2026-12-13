@@ -58,3 +58,9 @@ export function playerSource(embed: Extract<VideoEmbed, { kind: "youtube" }>, mu
   const query = new URLSearchParams({ autoplay: "1", playsinline: "1", ...(muted ? { mute: "1" } : {}) })
   return `${embed.src}?${query}`
 }
+
+/** The 16:9 picture YouTube keeps for a video link. Other platforms offer none without asking them. */
+export function videoThumbnail(url?: string | null) {
+  const embed = url ? videoEmbed(url) : null
+  return embed ? videoPoster(embed, "mqdefault") : null
+}

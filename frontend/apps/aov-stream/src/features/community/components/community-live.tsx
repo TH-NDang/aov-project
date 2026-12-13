@@ -7,7 +7,7 @@ import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { TimeAgo } from "../../../components/community-ui"
 import { ProfileMark } from "../../../components/page-mark"
-import { videoEmbed, videoPoster } from "../model/post-media-model"
+import { videoThumbnail } from "../../../lib/post-media-model"
 import "./community-live.css"
 
 /** Pages broadcasting now; refreshed every minute so ended broadcasts drop out. */
@@ -18,12 +18,6 @@ export function useLivePages(size = 6) {
     staleTime: 30_000,
     refetchInterval: 60_000,
   })
-}
-
-/** The 16:9 picture YouTube keeps for a video link. Other platforms offer none without asking them. */
-export function videoThumbnail(url?: string | null) {
-  const embed = url ? videoEmbed(url) : null
-  return embed ? videoPoster(embed, "mqdefault") : null
 }
 
 /** Each broadcast: its picture under the live mark, the title and the page it is on. */
