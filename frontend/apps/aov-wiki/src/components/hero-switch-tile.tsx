@@ -11,7 +11,7 @@ import "./hero-switch-tile.css"
 /**
  * A hero in the quick switch: a square picture and the name under it, so a screen holds many and the eye goes from face
  * to face. A hero the update being read changed carries its short tag (Buff, Nerf…) in a corner; the hero being read wears a gold
- * ring.
+ * ring. A page that lists something of each hero, such as skins, can put how many at the picture's foot.
  */
 export const HeroSwitchTile = memo(function HeroSwitchTile({
   hero,
@@ -19,6 +19,7 @@ export const HeroSwitchTile = memo(function HeroSwitchTile({
   from,
   current,
   kind,
+  note,
   onPick,
 }: {
   hero: HeroListItem
@@ -29,6 +30,8 @@ export const HeroSwitchTile = memo(function HeroSwitchTile({
   current: boolean
   /** What the update being read did to the hero, marked in the picture's corner. */
   kind?: string
+  /** A count at the picture's foot, such as the hero's skins, with the words a screen reader hears for it. */
+  note?: { value: string; label: string }
   /** Told when the tile is picked, such as to close the list it sits in. */
   onPick?: () => void
 }) {
@@ -38,7 +41,7 @@ export const HeroSwitchTile = memo(function HeroSwitchTile({
   const url = [portrait, hero.head?.currentVersion?.url].find((value) => value && !failed.includes(value))
   const media = url === portrait ? hero.portrait : hero.head
   const tone = kind ? changeKindTone(kind) : undefined
-  const name = kind ? `${hero.name}, ${changeKindLabel(kind, locale).toLowerCase()}` : hero.name
+  const name = [hero.name, kind && changeKindLabel(kind, locale).toLowerCase(), note?.label].filter(Boolean).join(", ")
 
   function pick(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -76,6 +79,11 @@ export const HeroSwitchTile = memo(function HeroSwitchTile({
         {tone && (
           <span className="wiki-hero-tile-mark" data-tone={tone} aria-hidden="true">
             {changeShortWord(kind!, tone)}
+          </span>
+        )}
+        {note && (
+          <span className="wiki-hero-tile-note" aria-hidden="true">
+            {note.value}
           </span>
         )}
         {current && (

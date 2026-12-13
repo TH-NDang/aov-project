@@ -8,6 +8,7 @@ import {
   sectionKeys,
   sectionStarts,
   skinsByName,
+  skinsByPassLevel,
   skinsByTier,
 } from "../src/lib/skin-sections.ts"
 
@@ -127,4 +128,31 @@ test("the strip offers every letter in the name views and every rank then no ran
   assert.equal(sectionKeys("name").length, 28)
   assert.deepEqual(sectionKeys("name").slice(3, 6), ["D", "Đ", "E"])
   assert.deepEqual(sectionKeys("tier"), ["sss-plus", "sss", "ss-plus", "ss", "s-plus", "s", "a", "none"])
+})
+
+test("battle pass skins stand by level, the highest first, the newest pass first within a level", () => {
+  const skins = [
+    skin("Aoi", "Sát thủ"),
+    skin("Astrid", "Nữ hoàng"),
+    skin("Xeniel", "Cấm vệ"),
+    skin("Mina", "Kim Ô"),
+    skin("Zuka", "Ngư ông"),
+    skin("Lindis", "Chưa rõ"),
+  ]
+  const rewards = new Map([
+    ["Aoi-Sát thủ", { pass: 65, level: 20 }],
+    ["Astrid-Nữ hoàng", { pass: 95, level: 60 }],
+    ["Xeniel-Cấm vệ", { pass: 81, level: 1 }],
+    ["Mina-Kim Ô", { pass: 81, level: 20 }],
+    ["Zuka-Ngư ông", { pass: 64, level: 60 }],
+  ])
+  assert.deepEqual(
+    sectionsOf(skinsByPassLevel(skins, rewards, "vi-VN"), (item) => item.heroName),
+    [
+      ["60", ["Astrid", "Zuka"]],
+      ["20", ["Mina", "Aoi"]],
+      ["1", ["Xeniel"]],
+      ["none", ["Lindis"]],
+    ],
+  )
 })

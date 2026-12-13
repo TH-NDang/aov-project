@@ -15,6 +15,14 @@ export interface SkinPassReward extends PassReward {
   named: boolean
 }
 
+/** Every skin's battle pass level by skin key, when wanted and in the market the season lists are of; else undefined. */
+export function usePassRewardIndex(wanted: boolean): ReadonlyMap<string, PassReward> | undefined {
+  const { region } = useWikiContext()
+  const shown = wanted && region === PASS_MARKET
+  const { data } = useQuery({ ...passRewardsQuery(), enabled: shown })
+  return shown ? data : undefined
+}
+
 /**
  * The battle pass level that gave a skin in the market being read; null for a skin no pass level gave, in another
  * market, or while the season lists load.
@@ -22,10 +30,7 @@ export interface SkinPassReward extends PassReward {
 export function useSkinPassReward(
   skin: { skinKey: string; badge?: Pick<SkinBadge, "code"> | null } | null | undefined,
 ): SkinPassReward | null {
-  const { region } = useWikiContext()
-  const shown = !!skin && region === PASS_MARKET
-  const { data } = useQuery({ ...passRewardsQuery(), enabled: shown })
-  const reward = shown ? data?.get(skin.skinKey) : undefined
+  const reward = usePassRewardIndex(!!skin)?.get(skin?.skinKey ?? "")
   if (!skin || !reward) return null
   return { ...reward, named: badgePass(skin.badge?.code) === reward.pass }
 }

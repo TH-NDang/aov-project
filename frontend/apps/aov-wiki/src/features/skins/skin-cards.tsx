@@ -16,7 +16,7 @@ import { SkinIcon } from "../../components/skin-icon"
 import { WikiTip } from "../../components/wiki-tip"
 import { ArtStates, useArtStates } from "../../components/art-states"
 import { HeroHead, SkinArtwork, SkinBadgeImage, skinId } from "../../components/skin-preview"
-import { PassLevelChip, passRewardWords, useSkinPassReward } from "../../components/skin-pass-level"
+import { passRewardWords, useSkinPassReward } from "../../components/skin-pass-level"
 
 type Text = ReturnType<typeof useWikiText>
 
@@ -52,19 +52,25 @@ function RankRail({
   const name = rank
     ? text(`Bậc ${SKIN_RANK_LETTERS[rank]}`, `${SKIN_RANK_LETTERS[rank]} tier`)
     : text("Chưa rõ bậc", "No rank")
-  return (
+  const rail = (
     <span
       className="wiki-skin-rail"
       data-head={head || undefined}
       data-tail={tail || undefined}
       style={rank ? ({ "--skin-rank-tone": skinRankTone(rank) } as CSSProperties) : undefined}
-      title={
-        head ? `${name} · ${text(`${count} trang phục`, `${count} ${count === 1 ? "skin" : "skins"}`)}` : undefined
-      }
       aria-hidden="true"
     >
       {head && (rank ? <SkinRankPlate rank={rank} size={22} /> : <span className="wiki-skin-rail-none">{name}</span>)}
     </span>
+  )
+  return (
+    <WikiTip
+      disabled={!head}
+      title={name}
+      line={text(`${count} trang phục`, `${count} ${count === 1 ? "skin" : "skins"}`)}
+    >
+      {rail}
+    </WikiTip>
   )
 }
 
@@ -87,6 +93,8 @@ export function SkinCard({
   const { locale } = useWikiContext()
   const text = useWikiText()
   const reward = useSkinPassReward(skin)
+  // What the card does not write over its picture: the battle pass level that gave the skin, its estimated rank.
+  const more = [reward && passRewardWords(reward, text), estimate?.line].filter((line) => !!line)
   const card = (
     <button
       type="button"
@@ -107,16 +115,9 @@ export function SkinCard({
       <SkinBadgeImage key={skin.badge?.icon?.currentVersion?.url} badge={skin.badge} />
       <span className="wiki-skin-card-caption">
         {showHero && <span className="wiki-skin-card-hero">{skin.heroName}</span>}
-        <span className="wiki-skin-card-name">{skin.name}</span>
-        {/* The badge in the corner names a pass of its own label; an older pass is named here, in the players' short form. */}
-        {reward && (
-          <span className="wiki-skin-card-pass">
-            {!reward.named && (
-              <span className="wiki-skin-card-pass-name">{text(`SSM ${reward.pass}`, `Pass ${reward.pass}`)}</span>
-            )}
-            <PassLevelChip level={reward.level} />
-          </span>
-        )}
+        <span className="wiki-skin-card-name" data-cut="">
+          {skin.name}
+        </span>
         {skin.unscopedBaseline && <small>{wikiText(locale, "Chưa rõ mốc", "Undated baseline")}</small>}
       </span>
       {estimate && (
@@ -126,12 +127,24 @@ export function SkinCard({
       )}
     </button>
   )
-  return estimate ? (
-    <WikiTip title={skin.name} line={estimate.line}>
+  // A card with more to say (the pass level that gave it, its estimated rank) says it on the tip card; any other card
+  // gives its name there only when the name is cut short to fit.
+  return (
+    <WikiTip
+      cut={!more.length}
+      title={skin.name}
+      line={
+        more.length
+          ? more.map((line) => (
+              <span key={line} className="wiki-skin-card-tip-line">
+                {line}
+              </span>
+            ))
+          : undefined
+      }
+    >
       {card}
     </WikiTip>
-  ) : (
-    card
   )
 }
 

@@ -307,11 +307,9 @@ a.wiki-pass-reward {
   grid-auto-flow: column;
   gap: 12px;
   margin: 0;
-  padding: 0 0 4px;
-  overflow-x: auto;
+  padding: 0;
   list-style: none;
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
 }
 .wiki-pass-short-row {
   grid-auto-columns: 148px;

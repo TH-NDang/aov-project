@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from "react"
-import { SKIN_RANK_LETTERS, SkinRankPlate, type SkinRankKey } from "@aov/ui/components/skin-tier-marks"
+import { SKIN_RANK_LETTERS, SkinRankPlate, SkinThemeMedal, type SkinRankKey } from "@aov/ui/components/skin-tier-marks"
 import { useWikiText } from "../../context/wiki-context"
 import { releaseSectionName } from "../../components/release-names"
 import { firstSectionOf, NO_RELEASE, releaseYears, sectionYear } from "../../lib/skin-release"
-import { sectionKeys, type SkinView } from "../../lib/skin-sections"
+import { NO_PASS_LEVEL, sectionKeys, type SkinView } from "../../lib/skin-sections"
 import "./skin-jump.css"
+import { WikiTip } from "../../components/wiki-tip"
 
 type Text = ReturnType<typeof useWikiText>
 
-/** What a section is laid out by: a letter, a rank, or a month of release. */
-export type SectionMode = "letter" | "tier" | "release"
+/** What a section is laid out by: a letter, a rank, a month of release, or the battle pass level that gave its skins. */
+export type SectionMode = "letter" | "tier" | "release" | "pass-level"
 
-/** What a section is called: its rank, "no rank", its month, or its letter. */
+/** What a section is called: its rank, "no rank", its month, its pass level, or its letter. */
 function sectionName(key: string, mode: SectionMode, text: Text) {
   if (mode === "release") return releaseSectionName(key, text)
+  if (mode === "pass-level")
+    return key === NO_PASS_LEVEL ? text("Chưa rõ cấp", "Level unknown") : text(`Cấp ${key}`, `Level ${key}`)
   if (mode === "tier" && key !== "none") {
     const letters = SKIN_RANK_LETTERS[key as SkinRankKey]
     return text(`Bậc ${letters}`, `${letters} tier`)
@@ -56,8 +59,8 @@ export function scrollToSection(key: string) {
 }
 
 /**
- * The heading of one section of the list: a rank's plate, a letter in a socket or a month's calendar leaf, the
- * section's name and how much it holds, then a rule to the edge.
+ * The heading of one section of the list: a rank's plate, a letter in a socket, a month's calendar leaf or the battle
+ * pass medal, the section's name and how much it holds, then a rule to the edge.
  */
 export function SkinSectionHead({
   id,
@@ -84,6 +87,8 @@ export function SkinSectionHead({
     <h2 id={id} className="wiki-skin-section-head" data-skin-section={sectionKey}>
       {rank ? (
         <SkinRankPlate rank={rank} size={30} />
+      ) : mode === "pass-level" ? (
+        <SkinThemeMedal theme="theme-so-su-menh" size={30} />
       ) : mode === "release" && sectionKey !== NO_RELEASE ? (
         <MonthLeaf sectionKey={sectionKey} />
       ) : (
@@ -206,31 +211,31 @@ export function SkinJumpStrip({
             : text(`Năm ${key}`, `${key}`)
           : sectionName(key, tiers ? "tier" : "letter", text)
         return (
-          <button
-            key={key}
-            type="button"
-            className="wiki-skin-jump-key"
-            disabled={!has}
-            aria-current={has && key === lit ? "true" : undefined}
-            aria-label={name}
-            title={has ? `${name} · ${count}` : name}
-            onClick={() => onJump(target)}
-          >
-            {rank ? (
-              <SkinRankPlate rank={rank} size={20} />
-            ) : years && key === NO_RELEASE ? (
-              text("Chưa rõ", "Unknown")
-            ) : key === "none" ? (
-              "?"
-            ) : (
-              key
-            )}
-            {counted && (
-              <span className="wiki-skin-jump-count" aria-hidden="true">
-                {count}
-              </span>
-            )}
-          </button>
+          <WikiTip key={key} title={name} line={has ? text(`${count} trang phục`, `${count} skins`) : undefined}>
+            <button
+              type="button"
+              className="wiki-skin-jump-key"
+              disabled={!has}
+              aria-current={has && key === lit ? "true" : undefined}
+              aria-label={name}
+              onClick={() => onJump(target)}
+            >
+              {rank ? (
+                <SkinRankPlate rank={rank} size={20} />
+              ) : years && key === NO_RELEASE ? (
+                text("Chưa rõ", "Unknown")
+              ) : key === "none" ? (
+                "?"
+              ) : (
+                key
+              )}
+              {counted && (
+                <span className="wiki-skin-jump-count" aria-hidden="true">
+                  {count}
+                </span>
+              )}
+            </button>
+          </WikiTip>
         )
       })}
     </nav>

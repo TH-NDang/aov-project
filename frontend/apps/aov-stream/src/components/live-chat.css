@@ -44,25 +44,6 @@
 .hub-chat-youtube[data-state="PAUSED"] {
   color: var(--aov-warning);
 }
-.hub-chat-translate {
-  display: inline-flex;
-  min-height: 32px;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  padding: 0 12px;
-  border: 1px solid var(--hub-border);
-  border-radius: var(--aov-radius-pill);
-  color: var(--hub-text-soft);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-}
-.hub-chat-translate[aria-pressed="true"] {
-  border-color: var(--hub-accent-border);
-  background: var(--hub-accent-soft);
-  color: var(--hub-accent);
-}
 .hub-chat-lines {
   min-height: 0;
   flex: 1;

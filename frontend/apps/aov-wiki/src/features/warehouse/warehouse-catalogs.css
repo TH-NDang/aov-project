@@ -145,6 +145,22 @@
   transition: var(--wiki-entry-transition);
 }
 /* A jump to a tier lands its heading just under the page header. */
+/* On a wide screen the list's first line is the board's: what to do, then the tools at its end. */
+.wiki-item-list-line {
+  display: flex;
+  min-width: 0;
+  min-height: 36px;
+  align-items: center;
+  gap: 16px;
+}
+.wiki-item-list-line > p {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .wiki-item-tiers > .wiki-warehouse-section {
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
 }
@@ -240,8 +256,8 @@
   --recipe-wire-indirect: var(--aov-wiki-text-soft);
   min-width: 0;
 }
-/* The groups are chosen in the page's own controls. A group with branches keeps its branch choice, at the right end
-   of the line above the board. */
+/* The groups are chosen in the page's own controls. The board's first line ends with the tools on a wide screen and,
+   in a group with branches, the branch choice before them; the board measures how much room they take. */
 .wiki-item-board > section {
   position: relative;
 }
@@ -254,6 +270,10 @@
   z-index: 1;
   top: 0;
   right: 0;
+  flex-wrap: nowrap;
+}
+.wiki-item-board > section > div:first-child > select {
+  order: -1;
 }
 .wiki-item-board select {
   font: var(--wiki-type-meta);
@@ -271,9 +291,9 @@
   position: relative;
   padding-top: calc(var(--board-line) + 8px);
 }
+.wiki-item-board[data-tools] div:has(> .shop-viewport),
 .wiki-item-board > section:has(> div:first-child select) div:has(> .shop-viewport) {
   --board-line: 36px;
-  --board-line-end: 140px;
 }
 .wiki-item-board div:has(> .shop-viewport)::before {
   content: var(--board-hint);
