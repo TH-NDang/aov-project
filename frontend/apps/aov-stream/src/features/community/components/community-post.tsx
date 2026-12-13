@@ -22,6 +22,7 @@ import { ReactionLabel, ReactionPicker, ReactionSummary } from "./reaction-picke
 import { PostImages, PostVideo } from "./post-media"
 import { PostCommentsSheet } from "./post-comments-sheet"
 import { CommentBox, PostComments, type ReplyTarget, type SentComment } from "./post-comments"
+import { PostAbout } from "./post-about"
 import { PostHead } from "./post-head"
 import { PostDetail } from "./post-detail"
 import { PostDraftActions, PostEditForm, PostReportForm } from "./post-forms"
@@ -34,7 +35,8 @@ import "./community-post.css"
  * missing while the list still reads it; `onPage` says the list is that page's own. `following` is null for
  * signed-out viewers, who see no follow buttons; their likes, comments and reports open the sign-in prompt instead.
  * On a phone a list passes `opens`: a tap on the words, the pictures or the comments opens the post on its own page,
- * where it is drawn with `detail`, the way back, and its menu moves from the head to the page's bar.
+ * where it is drawn with `detail`, the way back, and its menu moves from the head to the page's bar. `besides` is the
+ * subject a list of posts about one thing stands on (`kind:id`): its chip would repeat on every post.
  */
 /** What in a post does something of its own when tapped, so a tap there does not open the post. */
 const INTERACTIVE = "a, button, input, textarea, select, label, iframe, [role='button'], [role='menuitem']"
@@ -47,6 +49,7 @@ export function PostCard({
   following = null,
   opens,
   detail,
+  besides,
 }: {
   post: CommunityPost
   role: PageRole | ""
@@ -55,6 +58,7 @@ export function PostCard({
   following?: Set<string> | null
   opens?: () => void
   detail?: () => void
+  besides?: string
 }) {
   const signedIn = useSignedInAction()
   const client = useQueryClient()
@@ -192,6 +196,7 @@ export function PostCard({
           opens={opens}
           whole={!!detail}
         />
+        {!editing && <PostAbout subjects={post.subjects} besides={besides} />}
         {editing && <PostEditForm post={post} onClose={() => setEditing(false)} />}
         {!editing && post.status === "DRAFT" && canEdit && (
           <PostDraftActions post={post} onEdit={() => setEditing(true)} />

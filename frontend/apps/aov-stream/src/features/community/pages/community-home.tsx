@@ -1,6 +1,6 @@
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
-import { isCommunityProfile, type PostKind } from "@aov/community-contracts"
+import { isCommunityProfile, readPostSubject, type PostKind } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { MoreRows } from "../../../components/more-rows"
@@ -13,6 +13,7 @@ import { CommunityAside } from "../components/community-aside"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { ProfileCard } from "../components/community-directory"
 import { PostCard } from "../components/community-post"
+import { AboutHead } from "../components/about-head"
 import { usePostDetail } from "../components/post-detail"
 import { LiveRow } from "../components/community-live"
 import { HomeCompetitions } from "../components/home-matches"
@@ -52,6 +53,9 @@ export function CommunityHome() {
         : "latest"
       : filters.find((filter) => filter.value === requested)?.value || "latest"
   const open = (next: Tab) => setParams(next === "latest" ? {} : { tab: next })
+  // "More posts about" leads here: the whole feed narrowed to one subject, with the way back to all of it.
+  const subject = readPostSubject(params.get("about") ?? "")
+  const about = subject ? `${subject.kind}:${subject.id}` : undefined
   return (
     <StreamShell
       lead={<h1 className="sr-only">{text("Bảng tin cộng đồng", "Community feed")}</h1>}
@@ -72,33 +76,46 @@ export function CommunityHome() {
       <div className="cp-container">
         <section className="cp-home-feed">
           <div className="cp-feed-header">
-            <div className="hub-pills" data-padded="" role="group" aria-label={text("Lọc bảng tin", "Filter the feed")}>
-              {filters.map((filter) => (
-                <button
-                  key={filter.value}
-                  type="button"
-                  aria-pressed={tab === filter.value}
-                  onClick={() =>
-                    filter.value === "following"
-                      ? signedIn(
-                          text(
-                            "Đăng nhập để xem bài mới từ các trang bạn theo dõi.",
-                            "Sign in to see new posts from the pages you follow.",
-                          ),
-                          () => open("following"),
-                        )
-                      : open(filter.value)
-                  }
-                >
-                  <StreamIcon name={filter.icon} size={15} />
-                  {text(filter.label, filter.english)}
-                </button>
-              ))}
-            </div>
+            {about ? (
+              <AboutHead about={about} onClear={() => setParams({})} />
+            ) : (
+              <div
+                className="hub-pills"
+                data-padded=""
+                role="group"
+                aria-label={text("Lọc bảng tin", "Filter the feed")}
+              >
+                {filters.map((filter) => (
+                  <button
+                    key={filter.value}
+                    type="button"
+                    aria-pressed={tab === filter.value}
+                    onClick={() =>
+                      filter.value === "following"
+                        ? signedIn(
+                            text(
+                              "Đăng nhập để xem bài mới từ các trang bạn theo dõi.",
+                              "Sign in to see new posts from the pages you follow.",
+                            ),
+                            () => open("following"),
+                          )
+                        : open(filter.value)
+                    }
+                  >
+                    <StreamIcon name={filter.icon} size={15} />
+                    {text(filter.label, filter.english)}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="cp-feed-body">
-            {tab === "latest" && <LiveRow />}
-            <CrossFeed key={tab} following={tab === "following"} kind={tabKinds[tab]} />
+            {tab === "latest" && !about && <LiveRow />}
+            {about ? (
+              <CrossFeed key={about} following={false} about={about} />
+            ) : (
+              <CrossFeed key={tab} following={tab === "following"} kind={tabKinds[tab]} />
+            )}
           </div>
         </section>
       </div>
@@ -106,19 +123,20 @@ export function CommunityHome() {
   )
 }
 
-function CrossFeed({ following, kind }: { following: boolean; kind?: PostKind }) {
+function CrossFeed({ following, kind, about }: { following: boolean; kind?: PostKind; about?: string }) {
   const { text } = useStreamLocale()
   const navigate = useNavigate()
   const session = useCommunitySession()
   const followedIds = useFollowedIds()
   const signedIn = session.status === "authenticated"
   const feed = useInfiniteQuery({
-    queryKey: communityKeys.feed(following, kind, signedIn ? session.revision : 0),
+    queryKey: communityKeys.feed(following, kind, signedIn ? session.revision : 0, about),
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
       (signedIn ? communityApi.feed : communityApi.posts)({
         ...(signedIn ? { following: String(following) } : {}),
         ...(kind ? { kind } : {}),
+        ...(about ? { about } : {}),
         page: String(pageParam),
         size: "10",
       }),
@@ -145,7 +163,17 @@ function CrossFeed({ following, kind }: { following: boolean; kind?: PostKind })
       </div>
     )
   if (!items.length)
-    return following ? (
+    return about ? (
+      <div className="hub-state">
+        <h3>{text("Chưa có bài viết nào về mục này", "No posts about this yet")}</h3>
+        <p>
+          {text(
+            "Bài viết gắn với mục này sẽ xuất hiện tại đây ngay khi được đăng.",
+            "Posts tagged with it will appear here as soon as they are posted.",
+          )}
+        </p>
+      </div>
+    ) : following ? (
       <div className="hub-state">
         <h3>{text("Chưa có bài mới từ trang bạn theo dõi", "No new posts from the pages you follow yet")}</h3>
         <p>
@@ -181,10 +209,18 @@ function CrossFeed({ following, kind }: { following: boolean; kind?: PostKind })
           role=""
           following={followedIds}
           opens={detail.open && (() => detail.open!(post.id))}
+          besides={about}
         />
       ))}
       {opened && (
-        <PostCard post={opened.post} page={opened.page} role="" following={followedIds} detail={detail.back} />
+        <PostCard
+          post={opened.post}
+          page={opened.page}
+          role=""
+          following={followedIds}
+          detail={detail.back}
+          besides={about}
+        />
       )}
       <InfiniteScroll
         query={feed}

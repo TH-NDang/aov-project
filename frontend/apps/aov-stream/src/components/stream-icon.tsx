@@ -19,6 +19,8 @@ const paths = {
   info: "M12 10v7m0-11v.1m9 6a9 9 0 1 1-18 0 9 9 0 0 1 18 0",
   ban: "m5 5 14 14m2-7a9 9 0 1 1-18 0 9 9 0 0 1 18 0",
   plus: "M12 5v14M5 12h14",
+  /** What a post is about: a luggage tag. */
+  tag: "M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.4 1.4 0 0 1 0 2l-7.1 7.1a1.4 1.4 0 0 1-2 0l-8-8ZM8 8h.01",
   reset: "M4 10a8 8 0 1 1 1 8M4 4v6h6",
   list: "M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1",
   logout: "M10 4H5v16h5m4-12 4 4-4 4m4-4H9",

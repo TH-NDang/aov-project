@@ -33,8 +33,8 @@ export const communityKeys = {
   pagePostCount: (pageId: string, kind?: "VIDEO") =>
     (kind ? ["page-post-count", pageId, kind] : ["page-post-count", pageId]) as readonly unknown[],
   feedAll: ["community-feed"] as const,
-  feed: (following: boolean, kind: string | undefined, revision: number) =>
-    ["community-feed", following, kind, revision] as const,
+  feed: (following: boolean, kind: string | undefined, revision: number, about?: string) =>
+    ["community-feed", following, kind, revision, about ?? null] as const,
   commentAll: ["post-comments"] as const,
   comments: (postId: string) => ["post-comments", postId] as const,
   communityMemberAll: ["community-member"] as const,

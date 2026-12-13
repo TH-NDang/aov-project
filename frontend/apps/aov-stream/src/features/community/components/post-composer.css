@@ -92,6 +92,15 @@
   line-height: 24px;
   resize: none;
 }
+/* The words are written where "@" can pick a name; its hint sits where the first line starts. */
+.pw-body-field > span[aria-hidden="true"] {
+  top: 4px;
+  left: 0;
+  color: var(--hub-muted);
+  font-size: 15px;
+  line-height: 24px;
+  opacity: 1;
+}
 .pw-images {
   display: flex;
   gap: 6px;
@@ -180,9 +189,12 @@
 .pw-form[data-sheet] .pw-kinds {
   margin-inline: 0;
 }
+.pw-form[data-sheet] .pw-body,
+.pw-form[data-sheet] .pw-body-field > span[aria-hidden="true"] {
+  font-size: 16px;
+}
 .pw-form[data-sheet] .pw-body {
   min-height: 28dvh;
-  font-size: 16px;
 }
 .pw-form[data-sheet] .pw-actions {
   position: sticky;
