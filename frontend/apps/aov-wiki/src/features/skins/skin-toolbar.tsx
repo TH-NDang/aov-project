@@ -7,7 +7,7 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { SkinView } from "../../lib/skin-sections"
 import type { ObtainWay, TierOption } from "../../lib/skin-tiers"
-import { FilterSelect, type FilterOption } from "./skin-filters"
+import { HeroFilter, type FilterOption } from "./skin-filters"
 import {
   ObtainChoices,
   ObtainMark,
@@ -86,6 +86,8 @@ export function SkinToolbar({
   layout,
   filters,
   heroes,
+  heroCounts,
+  freshHeroes,
   tiers,
   ways,
   skinCount,
@@ -95,6 +97,10 @@ export function SkinToolbar({
   layout: PageLayout
   filters: SkinFilters
   heroes: FilterOption[]
+  /** How many skins each hero has, by code. */
+  heroCounts: ReadonlyMap<string, number>
+  /** The heroes of the newest skins, newest first. */
+  freshHeroes: readonly string[]
   tiers: TierOption[]
   ways: ObtainWay[]
   /** How many skins the filters leave. */
@@ -107,22 +113,23 @@ export function SkinToolbar({
   const text = useWikiText()
   const { locale } = useWikiContext()
   const pinned = usePinnedBar(layout)
-  const { hero, tier, obtain, view, activeFilters, hasFilters, update, setView, clear } = filters
+  const { hero, tier, obtain, view, activeFilters, hasFilters, update, pathWith, setView, clear } = filters
   const views = skinViews(text)
   const viewLabel = text("Xếp theo", "Arrange by")
   const current = views.find((option) => option.value === view) ?? views[0]
 
-  const heroLabel = text("Tướng", "Hero")
   const tierLabel = text("Bậc", "Tier")
   const obtainLabel = text("Cách sở hữu", "How to get")
   const heroFilter = (named: boolean) => (
-    <FilterSelect
-      label={heroLabel}
-      allLabel={text("Tất cả tướng", "All heroes")}
+    <HeroFilter
       named={named}
       value={hero}
       options={heroes}
-      onChange={(value) => update("hero", value)}
+      counts={heroCounts}
+      fresh={freshHeroes}
+      pathOf={(code) => pathWith("hero", code)}
+      clearPath={pathWith("hero", "")}
+      onClear={() => update("hero", "")}
     />
   )
   const chosenTier = tiers.find((option) => option.value === tier)

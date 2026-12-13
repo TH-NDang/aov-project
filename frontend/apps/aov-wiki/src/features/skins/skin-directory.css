@@ -79,34 +79,6 @@
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
-.wiki-skin-select[data-slot="select-trigger"] {
-  width: auto;
-  min-width: 0;
-  max-width: 300px;
-  height: 100%;
-  flex: 1;
-  gap: 8px;
-  border: 0;
-  border-radius: inherit;
-  padding: 0 10px;
-  background: transparent;
-  box-shadow: none;
-  color: inherit;
-  font: 400 0.875rem/1.25rem var(--wiki-font-reading);
-}
-.wiki-skin-select[data-slot="select-trigger"]:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: 2px;
-}
-.wiki-skin-select[data-slot="select-trigger"] > svg {
-  flex: none;
-  color: inherit;
-}
-.wiki-skin-select[data-slot="select-trigger"] > [data-slot="select-value"] {
-  min-width: 0;
-  flex: 1;
-  text-align: left;
-}
 .wiki-skin-filter-clear {
   display: grid;
   width: 32px;
@@ -117,13 +89,6 @@
 }
 .wiki-skin-filter-clear:hover {
   background: color-mix(in srgb, var(--aov-accent) 16%, transparent);
-}
-.wiki-skin-filter-choice {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-  text-align: left;
 }
 /* A hero's face, round. */
 .wiki-skin-filter-art {
@@ -140,31 +105,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.wiki-skin-filter-name {
-  min-width: 0;
-}
-.wiki-skin-select .wiki-skin-filter-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wiki-skin-select-menu[data-slot="select-content"] {
-  max-height: min(360px, var(--radix-select-content-available-height));
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-card);
-  background: var(--aov-popover);
-  box-shadow: var(--aov-shadow-lg);
-  color: var(--aov-text);
-}
-.wiki-skin-select-menu [data-slot="select-item"] {
-  min-height: 36px;
-  border-radius: var(--aov-radius-control);
-  font: 400 0.875rem/1.25rem var(--wiki-font-reading);
-}
-.wiki-skin-select-menu [data-slot="select-item"]:is(:focus, [data-highlighted]) {
-  background: var(--aov-raised);
-  color: var(--aov-text);
 }
 .wiki-skin-sort {
   display: inline-flex;
@@ -260,9 +200,10 @@
   min-width: 0;
   flex: 1 1 0;
 }
-.wiki-skin-toolbar-compact .wiki-skin-select[data-slot="select-trigger"] {
+.wiki-skin-toolbar-compact .wiki-skin-hero-trigger {
   max-width: none;
 }
+
 .wiki-skin-status {
   display: grid;
   min-width: 0;
@@ -331,9 +272,6 @@
 }
 .wiki-skin-sheet .wiki-skin-filter {
   height: 44px;
-}
-.wiki-skin-sheet .wiki-skin-select[data-slot="select-trigger"] {
-  max-width: none;
 }
 .wiki-skin-sheet-choices {
   display: grid;

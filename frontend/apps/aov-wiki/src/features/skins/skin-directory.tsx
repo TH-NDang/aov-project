@@ -7,11 +7,12 @@ import { useRevealedCount } from "@aov/ui/hooks/use-revealed-rows"
 import { SkinReleases } from "./skin-releases"
 import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
 import { skinCatalogQuery, type SkinEntry } from "../../lib/skin-api"
+import { heroCatalogQuery } from "../../lib/hero-api"
 import { SkinShowcase } from "./skin-showcase"
 import { useSkinColumns } from "./skin-columns"
 import { groupSkins } from "../../lib/skin-groups"
 import { heroesByName, sectionStarts, skinsByName, skinsByTier } from "../../lib/skin-sections"
-import { skinsByRelease } from "../../lib/skin-release"
+import { recentSkins, skinsByRelease } from "../../lib/skin-release"
 import { matchesTier, obtainOptions, obtainWays, tierForLabel, tierOptions } from "../../lib/skin-tiers"
 import { SkinPreview, skinId } from "../../components/skin-preview"
 import { SkinResults, type SkinListing } from "./skin-results"
@@ -19,6 +20,7 @@ import { SkinMorePlaceholder } from "./skin-loading"
 import { scrollToSection, SkinJumpStrip, useActiveSection } from "./skin-jump"
 import { SkinFilterStatus } from "./skin-filter-status"
 import { SkinToolbar } from "./skin-toolbar"
+import type { FilterOption } from "./skin-filters"
 import { useSkinFilters } from "./use-skin-filters"
 import "./skin-directory.css"
 
@@ -153,7 +155,7 @@ export function SkinDirectory() {
    * A control that removes itself by being pressed hands the focus to the filters, which stay.
    */
   function focusFilters() {
-    const stop = layout === "compact" ? ".public-filter-button" : ".wiki-skin-select"
+    const stop = layout === "compact" ? ".public-filter-button" : ".wiki-tier-trigger"
     document.querySelector<HTMLElement>(`.wiki-skin-toolbar ${stop}`)?.focus({ preventScroll: true })
   }
 
@@ -204,7 +206,24 @@ export function SkinDirectory() {
     }
   }
 
-  const heroes = query.data?.heroes ?? []
+  // The heroes of the collection with their faces and ids from the hero list, which the hero filter's list reads too.
+  const heroCatalog = useQuery(heroCatalogQuery(scope))
+  const heroes = useMemo<FilterOption[]>(() => {
+    const listed = new Map((heroCatalog.data?.items ?? []).map((item) => [item.code, item]))
+    return (query.data?.heroes ?? []).map((option) => {
+      const listedHero = listed.get(option.code)
+      return { ...option, id: listedHero?.id, image: listedHero?.head?.currentVersion?.url }
+    })
+  }, [heroCatalog.data, query.data])
+  const heroCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const skin of query.data?.items ?? []) counts.set(skin.heroCode, (counts.get(skin.heroCode) ?? 0) + 1)
+    return counts
+  }, [query.data])
+  const freshHeroes = useMemo(
+    () => [...new Set(recentSkins(query.data?.items ?? [], scope.locale).map((skin) => skin.heroCode))],
+    [query.data, scope.locale],
+  )
   return (
     <div
       className="wiki-skin-directory"
@@ -220,6 +239,8 @@ export function SkinDirectory() {
         layout={layout}
         filters={filters}
         heroes={heroes}
+        heroCounts={heroCounts}
+        freshHeroes={freshHeroes}
         tiers={tiers}
         ways={ways}
         skinCount={skins.length}
