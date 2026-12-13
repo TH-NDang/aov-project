@@ -4,6 +4,7 @@ import { Link } from "react-router"
 import { libraryThumbnail, type LibraryVideo } from "@aov/ui/lib/video-library"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { SlideRow } from "../../../components/slide-row"
 import { libraryHeroQuery } from "../../../lib/library-api"
 import { useHeroVideos, useVideoParam, VideoGallery } from "../../../components/videos/subject-videos"
 import { canPlayHere } from "../../../components/videos/video-player"
@@ -81,7 +82,7 @@ function Rail({
   const text = useWikiText()
   const left = count - videos.length
   return (
-    <ul className="wiki-hero-vh-rail" data-shape={shape} aria-label={label}>
+    <SlideRow as="ul" row={{ className: "wiki-hero-vh-rail", "data-shape": shape, "aria-label": label }}>
       {videos.map((video) => (
         <li key={video.id}>
           {shape === "tall" ? (
@@ -112,7 +113,7 @@ function Rail({
           </Link>
         </li>
       )}
-    </ul>
+    </SlideRow>
   )
 }
 

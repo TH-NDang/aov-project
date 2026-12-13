@@ -13,7 +13,7 @@ import { shortCompetitionName } from "../lib/season-name"
 import { competitionCatalogQuery, participantsQuery } from "../lib/tournament-api"
 import "./stream-search-start.css"
 
-/** One entry offered before any word is typed. `search` marks a past search, which opens its results again. */
+/** One entry offered before any word is typed. `search` marks a past search, which types its words again. */
 export interface StartEntry {
   id: string
   to: string
@@ -36,12 +36,15 @@ export function StreamSearchStart({
   entries,
   onHover,
   onPick,
+  onSearch,
 }: {
   listId: string
   marked: number
   entries: RefObject<StartEntry[]>
   onHover: (index: number) => void
-  onPick: (results: boolean, search?: string) => void
+  onPick: () => void
+  /** Types a past search into the field again. */
+  onSearch: (words: string) => void
 }) {
   const { text } = useStreamLocale()
   const [recent, setRecent] = useState(readRecentSearches)
@@ -49,12 +52,7 @@ export function StreamSearchStart({
   const teams = useInfiniteQuery(participantsQuery("TEAM", "", CRESTS))
   const competitions = useMemo(() => leadingCompetitions(catalog.data ?? [], TILES), [catalog.data])
   const teamItems = teams.data?.pages[0]?.items.slice(0, CRESTS) ?? []
-  const words = recent.map((search) => ({
-    id: `q:${search}`,
-    to: `/explore?${new URLSearchParams({ q: search })}`,
-    label: search,
-    search,
-  }))
+  const words = recent.map((search) => ({ id: `q:${search}`, to: "", label: search, search }))
   const tiles = competitions.map((entry) => ({
     id: entry.id,
     to: `/competitions/${entry.id}`,
@@ -80,7 +78,7 @@ export function StreamSearchStart({
       "aria-selected": position === marked,
       tabIndex: -1,
       to: entry.to,
-      onClick: () => onPick(!!entry.search, entry.search),
+      onClick: () => (entry.search ? onSearch(entry.search) : onPick()),
       onMouseEnter: () => onHover(position),
     }
   }
@@ -104,12 +102,15 @@ export function StreamSearchStart({
             </button>
           </div>
           <div className="hub-start-words">
-            {words.map((entry) => (
-              <Link key={entry.id} {...option(entry)}>
-                <StreamIcon name="clock" size={14} />
-                {entry.label}
-              </Link>
-            ))}
+            {words.map((entry) => {
+              const { to: _to, ...props } = option(entry)
+              return (
+                <button key={entry.id} type="button" {...props}>
+                  <StreamIcon name="clock" size={14} />
+                  {entry.label}
+                </button>
+              )
+            })}
           </div>
         </div>
       )}

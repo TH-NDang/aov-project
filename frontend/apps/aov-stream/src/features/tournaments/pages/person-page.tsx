@@ -75,7 +75,7 @@ export function PersonPage() {
           <ParticipantMissing
             title={text("Nhân sự chưa có giải được công bố", "The person has no published tournament yet")}
             back={text("Xem nhân sự", "See staff")}
-            to="/explore?kind=PERSON"
+            to="/people"
           />
         )}
       </div>
@@ -85,7 +85,7 @@ export function PersonPage() {
 
 function PersonBody({ profile }: { profile: PersonProfile }) {
   const { text, languageTag } = useStreamLocale()
-  const { explore } = useSections()
+  const { tournaments } = useSections()
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
   const { name, roles, seasons } = profile
@@ -101,7 +101,7 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
       <PageHead
         tint={name}
         lights={team?.team ? [{ src: team.team.logoUrl, darkSrc: team.team.logoDarkUrl, at: "left" }] : []}
-        places={[explore, { to: "/explore?kind=PERSON", name: text("Nhân sự", "Staff") }]}
+        places={[tournaments, { to: "/people", name: text("Nhân sự", "Staff") }]}
         mark={<PlayerMark name={name} size={layout === "compact" ? 76 : 104} round />}
         kicker={roles.map(roleName).join(", ")}
         name={name}

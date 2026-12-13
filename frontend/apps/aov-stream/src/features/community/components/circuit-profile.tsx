@@ -85,7 +85,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
       <ProfileHead
         profile={profile}
         places={[tournaments]}
-        kicker={<Link to="/explore?kind=CIRCUIT">{text("Hệ thống giải", "Tournament circuit")}</Link>}
+        kicker={text("Hệ thống giải", "Tournament circuit")}
         region={region ? { code: regionKey(content.country)!, name: region } : null}
         figures={[
           ...(seasonCount

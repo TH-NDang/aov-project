@@ -13,10 +13,11 @@ import { ProfileMark } from "../../../components/page-mark"
 import { useSections, type Place } from "../../../components/place-trail"
 import type { StageLight } from "../../../components/stage"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { FEED_PAGES_PATH, profileListPath } from "../../../lib/people-lists"
 import "./community.css"
 
 /**
- * The head of a community page, under its kind in Explore, lit by its cover or its picture. `mark` replaces the picture,
+ * The head of a community page, under the list of its kind, lit by its cover or its picture. `mark` replaces the picture,
  * for a player's jersey; `lights` names the logos that light a page whose own picture cannot.
  */
 export function ProfileHead({
@@ -35,7 +36,9 @@ export function ProfileHead({
   "tint" | "lights" | "coverUrl" | "mark" | "smallMark" | "live" | "name" | "title" | "places"
 >) {
   const { text } = useStreamLocale()
-  const { explore } = useSections()
+  const { tournaments, feed } = useSections()
+  const listed = profileListPath(profile)
+  const underFeed = listed === FEED_PAGES_PATH
   const compact = usePageLayout() === "compact"
   const { name, avatarUrl, coverUrl } = profile.content!
   const own: StageLight[] = coverUrl
@@ -47,13 +50,13 @@ export function ProfileHead({
     <PageHead
       {...head}
       places={
-        places ?? [
-          explore,
-          {
-            to: `/explore?kind=${profile.kind}`,
-            name: text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind]),
-          },
-        ]
+        places ??
+        (underFeed
+          ? [feed, { to: listed, name: text("Trang", "Pages") }]
+          : [
+              tournaments,
+              { to: listed, name: text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind]) },
+            ])
       }
       title={name}
       smallMark={<ProfileMark profile={profile} size={28} />}

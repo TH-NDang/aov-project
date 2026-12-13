@@ -6,6 +6,8 @@ import { newUntranslated, UNTRANSLATED_HINT } from "../../../packages/ui/lint/ui
 import { vietnameseInMarkup } from "../../../packages/ui/lint/vietnamese-in-markup.ts"
 import { knownRestyles } from "./known-restyles.ts"
 import { knownUntranslated } from "./known-untranslated.ts"
+import { knownNativeTitles } from "./known-native-titles.ts"
+import { NATIVE_TITLE_HINT, nativeTitleCount } from "./native-titles.ts"
 import { BUILD_LIMIT_HINT, buildLimitOffenders } from "../../../packages/ui/lint/build-limits.ts"
 import { SIDE_STRIPE_HINT, sideStripeOffenders } from "../../../packages/ui/lint/side-stripes.ts"
 
@@ -13,6 +15,15 @@ const app = join(import.meta.dirname, "..")
 const source = join(app, "src")
 const untranslated = newUntranslated(source, files(source, /\.tsx?$/), knownUntranslated)
 const restyles = newRestyles(source, join(app, "../../packages/ui/src"), knownRestyles)
+const nativeTitles = new Map(
+  files(source, /\.tsx$/).map((path) => [
+    relative(source, path).split(sep).join("/"),
+    nativeTitleCount(readFileSync(path, "utf8")),
+  ]),
+)
+const staleNativeTitles = Object.entries(knownNativeTitles)
+  .filter(([path, known]) => (nativeTitles.get(path) ?? 0) < known)
+  .map(([path, known]) => `${path} has ${nativeTitles.get(path) ?? 0}, listed ${known}`)
 
 type Rule = { name: string; hint: string; files: string[]; offenders: (text: string, path: string) => string[] }
 
@@ -101,6 +112,23 @@ const rules: Rule[] = [
           ? [` imports ${relative(source, imported)}`]
           : []
       }),
+  },
+  {
+    name: "no element of the page uses the browser's own title box",
+    hint: NATIVE_TITLE_HINT,
+    files: files(source, /\.tsx$/),
+    offenders: (_, path) => {
+      const name = relative(source, path).split(sep).join("/")
+      const count = nativeTitles.get(name) ?? 0
+      const known = knownNativeTitles[name] ?? 0
+      return count > known ? [` gives ${count - known} more element${count - known === 1 ? "" : "s"} a title`] : []
+    },
+  },
+  {
+    name: "every known title box count is still right",
+    hint: "Lower the count in lint/known-native-titles.ts (remove the entry at 0): the file has fewer title boxes now.",
+    files: staleNativeTitles.length > 0 ? [join(import.meta.dirname, "known-native-titles.ts")] : [],
+    offenders: () => staleNativeTitles.map((entry) => ` ${entry}`),
   },
   {
     name: "a stylesheet styles only the classes it owns",

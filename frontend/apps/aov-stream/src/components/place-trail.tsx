@@ -16,14 +16,14 @@ export type Step = { to: string; name: string }
 /** The sections of the bar, which every trail starts from. */
 export function useSections() {
   const { text } = useStreamLocale()
-  const section = (to: string, name: string, icon: "trophy-cup" | "compass"): Place => ({
+  const section = (to: string, name: string, icon: "trophy-cup" | "newspaper"): Place => ({
     to,
     name,
     mark: <GameIcon name={icon} size={16} />,
   })
   return {
     tournaments: section("/competitions", text("Giải đấu", "Tournaments"), "trophy-cup"),
-    explore: section("/explore", text("Khám phá", "Explore"), "compass"),
+    feed: section("/", text("Bảng tin", "Feed"), "newspaper"),
   }
 }
 
