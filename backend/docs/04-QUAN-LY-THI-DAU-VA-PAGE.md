@@ -1657,6 +1657,9 @@ Chủ dự án muốn trang tướng có video mẹo của các kênh dạy chơ
 - `GET /videos` không có `kind` và `channel` chỉ trả video của kênh chính thức; `kind=CREATOR` trả mẹo đã duyệt. Trang đầu
   thư viện (`/videos/overview`) và số đếm của nó chỉ tính kênh chính thức. `GET /admin/videos` lọc được theo `kind`.
 - Wiki: tab "Mẹo hay" trong mục Video của trang tướng, ghi tên kênh trên từng video.
+- TikTok không đọc tự động: Admin "Kênh video" › "Thêm video TikTok" dán link, chọn tướng; tiêu đề và tên kênh tự điền
+  từ oEmbed của TikTok. Video TikTok của tướng loại Cách chơi cơ bản hoặc Combo & nâng cao hiện trong "Mẹo hay", phát
+  bằng khung nhúng của TikTok.
 
 ## Tự cập nhật giải đang diễn ra (04/12/2026, ADR-049)
 

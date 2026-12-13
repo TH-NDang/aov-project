@@ -35,8 +35,11 @@ phi lợi nhuận); Wiki đã phát được video TikTok bằng khung nhúng `t
   thái, tướng, kênh; chọn nhiều rồi Hiện.
 - **Wiki**: tab "Mẹo hay" trong mục Video của trang tướng, sau "Tâm điểm & hướng dẫn": video dài và Shorts mẹo của kênh nhà
   sáng tạo, ghi tên kênh trên từng video, phát trong trình xem của Wiki.
-- **TikTok** không có đọc nền. Cách lấy video TikTok do chủ dự án chọn; khung nhúng chính thức của TikTok là cách duy nhất
-  để phát.
+- **TikTok** không có đọc nền và không tìm tự động (chủ dự án chọn ngày 13/12/2026). Người biên tập dán link video mẹo
+  ở Admin, "Kênh video" › "Thêm video TikTok": đó là video của tướng ở `wiki-service` (cùng form Video), tiêu đề và tên
+  kênh lấy từ oEmbed công khai của TikTok. Video TikTok của tướng có loại Cách chơi cơ bản hoặc Combo & nâng cao hiện ở
+  tab "Mẹo hay", cùng hàng với Shorts mẹo, thay vì "Wiki chọn lọc"; Wiki phát bằng khung nhúng chính thức
+  `tiktok.com/player/v1`. TikTok không cho ảnh bìa lâu dài nên thẻ dùng nền tối có dấu TikTok.
 
 ## Đánh đổi
 
@@ -49,5 +52,7 @@ phi lợi nhuận); Wiki đã phát được video TikTok bằng khung nhúng `t
 
 - Test `TitleReading`: mẹo và không phải mẹo với tiêu đề thật của các kênh; loại Hướng dẫn chỉ cho kênh nhà sáng tạo.
 - Test `CreatorPick`: số tướng, độ dài, tuổi video, live.
+- Test Wiki `heroShelves`/`isTikTokTip`: video TikTok hướng dẫn được đếm vào "Mẹo hay", không vào "Wiki chọn lọc".
+- Test Admin `lookupTikTokVideo`: đọc tiêu đề, tên kênh từ oEmbed, không gửi cookie, câu trả lời thiếu thì không điền.
 - Test tích hợp: kênh nhà sáng tạo thêm với "Tự hiện" tắt, mẹo thành nháp, video khác ẩn, lọc `kind` ở Admin, Wiki chỉ
   thấy mẹo khi hỏi `kind=CREATOR`, trang đầu thư viện không có kênh nhà sáng tạo.
