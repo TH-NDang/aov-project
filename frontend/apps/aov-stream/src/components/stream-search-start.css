@@ -1,6 +1,8 @@
 /* What the search offers before any word: chips of past searches, tiles of competitions, a row of team crests. */
 .hub-start {
   display: grid;
+  /* One column as wide as the panel: the rows of fractions inside would otherwise widen it to their longest names. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   padding: 6px 4px 8px;
 }
@@ -33,7 +35,7 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-.hub-start-words > a {
+.hub-start-words > :is(a, button) {
   display: inline-flex;
   max-width: 100%;
   align-items: center;
@@ -48,11 +50,11 @@
   font-weight: 500;
   white-space: nowrap;
 }
-.hub-start-words > a > svg {
+.hub-start-words > :is(a, button) > svg {
   flex: none;
   color: var(--hub-muted);
 }
-.hub-start-words > a:is(:hover, [aria-selected="true"]) {
+.hub-start-words > :is(a, button):is(:hover, [aria-selected="true"]) {
   background: var(--hub-accent-soft);
   color: var(--hub-accent-strong);
 }
@@ -139,7 +141,7 @@
   .hub-start-head {
     margin-inline: 0;
   }
-  .hub-start-words > a {
+  .hub-start-words > :is(a, button) {
     height: 36px;
   }
   .hub-start-tiles,

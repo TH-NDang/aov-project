@@ -299,6 +299,12 @@
   height: 36px;
   padding: 0;
 }
+/* Over a cover picture: a frosted chip that keeps the picture showing through. */
+.cp-follow-chip[data-over-picture] {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--hub-surface) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
 
 /* ---------- Tabs: one underlined row that scrolls sideways ---------- */
 .cp-tabs {

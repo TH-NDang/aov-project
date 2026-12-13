@@ -19,6 +19,7 @@ import { MapRegions, ScheduleBar, useDirectoryFilters, useDirectorySchedule } fr
 import { ComingEvent, EventStage } from "../components/event-stage"
 import { DirectorySkeleton } from "../components/directory-skeleton"
 import { DayStrip } from "../components/day-strip"
+import { PeopleShelf } from "../components/people-shelf"
 import { ScoreRibbon } from "../components/score-ribbon"
 import { SeasonMap } from "../components/season-map"
 import { YearPills } from "../components/year-pills"
@@ -112,7 +113,7 @@ export function CompetitionDirectory() {
             )}
             {whole ? <ScheduleBar filters={filters} schedule={schedule} /> : <MapRegions filters={filters} />}
             {filters.search.trim() && (
-              <Link className="tn-search-all" to={`/explore?${new URLSearchParams({ q: filters.search.trim() })}`}>
+              <Link className="tn-search-all" to="/" state={{ search: filters.search.trim() }}>
                 {text(
                   `Tìm “${filters.search.trim()}” trên toàn AOV Stream`,
                   `Search all of AOV Stream for “${filters.search.trim()}”`,
@@ -139,13 +140,16 @@ export function CompetitionDirectory() {
                 />
               </div>
             ) : (
-              <Seasons
-                visible={filters.visible}
-                year={filters.searching ? null : Number(filters.year)}
-                published={items.length}
-                listKey={filters.listKey}
-                onClear={clearFilters}
-              />
+              <>
+                <Seasons
+                  visible={filters.visible}
+                  year={filters.searching ? null : Number(filters.year)}
+                  published={items.length}
+                  listKey={filters.listKey}
+                  onClear={clearFilters}
+                />
+                {!filters.searching && <PeopleShelf />}
+              </>
             )}
           </>
         )}
@@ -233,8 +237,8 @@ function Seasons({
             {text("Xóa bộ lọc", "Clear filters")}
           </button>
         ) : (
-          <Link className="cp-button" to="/explore">
-            {text("Khám phá đội và tuyển thủ", "Explore teams and players")}
+          <Link className="cp-button" to="/teams">
+            {text("Xem đội và tuyển thủ", "See teams and players")}
           </Link>
         )}
       </div>

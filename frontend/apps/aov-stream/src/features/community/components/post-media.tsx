@@ -3,7 +3,7 @@ import { music } from "../../../components/music-session"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { watch } from "../../../components/watch-session"
-import { imageGrid, playerSource, videoEmbed, videoPoster, type VideoEmbed } from "../model/post-media-model"
+import { imageGrid, playerSource, videoEmbed, videoPoster, type VideoEmbed } from "../../../lib/post-media-model"
 import { PostViewer } from "./post-viewer"
 import "./post-media.css"
 

@@ -1,0 +1,65 @@
+/* The lists of who plays: the three kinds as the title, then the regions (and roles) that narrow the list. */
+.cp-container.pp-page {
+  gap: 20px;
+}
+.pp-head {
+  display: grid;
+  gap: 12px;
+}
+.pp-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 22px;
+}
+.pp-kinds > a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--hub-muted);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.015em;
+}
+.pp-kinds > a:hover {
+  color: var(--hub-text-soft);
+}
+.pp-kinds > a[aria-current] {
+  color: var(--hub-text);
+}
+.pp-kinds h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+.pp-kinds small {
+  color: var(--hub-muted);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@media (max-width: 899.98px) {
+  .pp-kinds {
+    flex-wrap: nowrap;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pp-kinds > a {
+    flex: none;
+    font-size: 17px;
+  }
+  .pp-kinds h1 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  .pp-chips {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

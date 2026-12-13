@@ -9,7 +9,7 @@ import { ApiError } from "../../../lib/api-client"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { useFollowedIds } from "../../../lib/community-queries"
-import { ProfileCard } from "./community-directory"
+import { ProfileCard } from "./profile-card"
 
 /** Teams an organization owns, read a page at a time. */
 const TEAM_PAGE = 12
