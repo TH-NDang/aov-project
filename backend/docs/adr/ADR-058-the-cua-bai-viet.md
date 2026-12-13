@@ -24,7 +24,7 @@ không có bài liên quan; Admin không có trang bài viết.
 - Bảng `community.post_subject` (V050): mỗi dòng một thẻ của một bài, `kind` trong 12 loại, `entity_id`, `origin`
   (AUTHOR hoặc STAFF), `position` theo thứ tự người viết; unique(post_id, kind, entity_id), xoá theo bài.
 - Thẻ viết `kind:id` như tham chiếu trong văn bản (`<ref=team:…>`). Id là id của tham chiếu: id Wiki cho tướng, trang bị,
-  phù hiệu, ngọc, phép bổ trợ, chế độ; id page cho hệ thống giải, tổ chức, nhân sự; id giải; id danh mục cho đội và tuyển
+  phù hiệu, ngọc, phép bổ trợ; id page cho hệ thống giải, tổ chức, nhân sự; id giải; id danh mục cho đội và tuyển
   thủ. Tối đa 8 thẻ (`PostSubject.MAX`).
 - Viết và sửa bài nhận `subjects`: null giữ nguyên, danh sách thay tất cả. Thẻ mới của danh mục hoặc page phải đang hiển
   thị (`CompetitionFollowTargets`, thẻ page đã đăng đúng loại); thẻ đã có thì không xét lại. Thẻ Wiki nhận như gửi: Wiki
@@ -47,6 +47,7 @@ không có bài liên quan; Admin không có trang bài viết.
   qua báo cáo trước đây.
 - Thẻ trận đấu và patch có trong bản thiết kế nhưng chưa làm: trận dùng thẻ giải và hai đội; thêm loại mới chỉ cần mở
   CHECK của bảng và enum.
+- Chế độ chơi không làm thẻ: tham chiếu chế độ trong văn bản dùng mã (`5v5`), không phải UUID như cột `entity_id`.
 
 ## Kiểm chứng
 

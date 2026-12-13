@@ -1393,11 +1393,11 @@ cách page; gửi `asPage` false vào đường dẫn bài của page trả 422.
 
 ## Bài viết gắn với tướng, đội, tuyển thủ, giải (13/12/2026, ADR-058)
 
-Một bài trên Stream nói về một hoặc vài thứ: tướng, trang bị, chế độ, hệ thống giải, tổ chức, giải đấu, đội, tuyển thủ,
+Một bài trên Stream nói về một hoặc vài thứ: tướng, trang bị, hệ thống giải, tổ chức, giải đấu, đội, tuyển thủ,
 nhân sự. Bài lưu những thứ đó thành **thẻ** để từ chính thứ đó tìm ngược ra bài.
 
 - Mỗi bài có tối đa 8 thẻ, theo thứ tự người viết chọn, mỗi thẻ một lần. Thẻ viết `kind:id` như tham chiếu trong văn bản
-  (`hero`, `item`, `enchantment`, `arcana`, `spell`, `mode` với id của Wiki; `circuit`, `organization`, `person` với id
+  (`hero`, `item`, `enchantment`, `arcana`, `spell` với id của Wiki; `circuit`, `organization`, `person` với id
   page; `competition` với id giải; `team`, `player` với id trong danh mục).
 - Bài của page vốn nói về page đó: bài của page đội hoặc tuyển thủ thuộc về đội, tuyển thủ mà page đứng tên; bài của page
   hệ thống giải, tổ chức, nhân sự thuộc về chính page. Không cần thẻ cho điều này.
@@ -1843,7 +1843,7 @@ unique(kind, entity_id, actor), index (actor, created_at): theo dõi thứ chưa
 `entity_id`) hoặc nhân sự (theo id page) chép các dòng đó sang `community.follow` rồi xoá chúng.
 
 V050 phục vụ "Bài viết gắn với tướng, đội, tuyển thủ, giải" (ADR-058): `community.post_subject` (id, post_id FK post ON
-DELETE CASCADE, kind HERO|ITEM|ENCHANTMENT|ARCANA|SPELL|MODE|CIRCUIT|ORGANIZATION|COMPETITION|TEAM|PLAYER|PERSON,
+DELETE CASCADE, kind HERO|ITEM|ENCHANTMENT|ARCANA|SPELL|CIRCUIT|ORGANIZATION|COMPETITION|TEAM|PLAYER|PERSON,
 entity_id, origin AUTHOR|STAFF, position), unique(post_id, kind, entity_id), index (kind, entity_id) cho tìm ngược.
 
 V047 phục vụ "Thư viện video kênh chính thức" (ADR-047). `community.video_channel` (id, version, channel_id unique dạng
