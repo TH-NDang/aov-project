@@ -3,7 +3,6 @@ import { test } from "node:test"
 import type { GameContent } from "@aov/community-contracts"
 import {
   clearChange,
-  clearRefusal,
   endChange,
   lastRecorded,
   lengthRefusal,
@@ -40,8 +39,9 @@ test("the draft starts before the lock and the game; an older second on a turn d
   assert.match(refusal(unlocked, "draftStart", 3719)!, /trước lúc vào trận \(▸1:01:58\)/)
 })
 
-test("the lock needs a draft start and lies between it and the game", () => {
-  assert.equal(refusal(emptyGame(), "lock", 10), "Đặt lúc bắt đầu cấm chọn trước.")
+test("the lock may stand without a draft start and lies between it and the game", () => {
+  assert.equal(refusal(emptyGame(), "lock", 10), null)
+  assert.match(refusal(drafted, "lock", 3100)!, /sau lúc bắt đầu cấm chọn/)
   assert.equal(refusal(drafted, "lock", 3192), null)
   assert.match(refusal(drafted, "lock", 3719)!, /trước lúc vào trận/)
 })
@@ -169,14 +169,11 @@ test("a winner can be set, taken off and put back", () => {
   assert.equal(off.apply(content).winner, null)
 })
 
-test("the draft start stays while the lock hangs on it", () => {
-  assert.equal(clearRefusal(drafted, "draftStart"), "Bỏ mốc chốt đội hình trước.")
-  const unlocked = { ...drafted, draft: { ...drafted.draft!, lockedSecond: null } }
-  assert.equal(clearRefusal(unlocked, "draftStart"), null)
-  assert.equal(
-    clearRefusal(recordedGame({ draft: { startSecond: 5, lockedSecond: null, turns: [] } }), "draftStart"),
-    null,
-  )
+test("taking the draft start away keeps the lock", () => {
+  const cleared = clearChange(drafted, "draftStart").apply(drafted)
+
+  assert.equal(cleared.draft!.startSecond, null)
+  assert.equal(cleared.draft!.lockedSecond, drafted.draft!.lockedSecond)
 })
 
 test("a mark taken away can be put back", () => {
