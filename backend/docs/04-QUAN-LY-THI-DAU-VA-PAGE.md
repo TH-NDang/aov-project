@@ -1175,8 +1175,9 @@ Chủ dự án yêu cầu ngày 11/12/2026: sửa trang danh sách giải của 
 tướng và 8 lượt cấm), tuyển thủ, phụ trợ, phù hiệu, bảng ngọc, trang bị (đủ 10 người), MVP, kết quả (đội thắng và thời
 lượng). `missing` là số ván mà tỷ số của các trận đếm nhưng chưa ai ghi; phần trăm tính trên cả các ván đó. "Tất cả" là
 trung bình các phần, trừ bảng ngọc vì ít nguồn chiếu. Giải trước 2021 không tính phụ trợ, phù hiệu, bảng ngọc và trang bị.
-`changed` là ván ghi lại sau khi xuất bản hơn 2 giây. Máy chủ mở mọi ván để đếm (khoảng 1 giây với 19.500 ván), nên Admin
-đọc riêng và không chờ nó mới hiện danh sách.
+`changed` là ván ghi lại sau khi xuất bản hơn 2 giây. Các phần đã đủ của mỗi ván được lưu sẵn trong cột sinh ra
+`recorded_parts` (V050), nên máy chủ đếm mà không mở nội dung ván nào (khoảng 0,2 giây với 19.500 ván, trước đó khoảng
+5 giây). Admin vẫn đọc riêng và không chờ nó mới hiện danh sách.
 
 ## Theo dõi và ghi ván (10/12/2026)
 
@@ -1831,6 +1832,12 @@ bật và tự hiện, nối với page Stream của kênh khi có.
 
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
+
+V050 phục vụ "Trang danh sách giải": cột sinh ra `tournament.game.recorded_parts` (text[]) liệt kê các phần đã đủ
+của ván theo cách tính ở đó (`result`, `picks`, `players`, `mvp`, `spells`, `enchantments`, `arcana`, `items`), do hàm
+`tournament.game_recorded_parts(content)` tính mỗi khi ván được ghi. `GET /admin/tournaments/recording` đếm theo cột này
+thay vì mở nội dung jsonb của mọi ván. Đổi cách tính một phần thì đổi hàm và tính lại cột bằng
+`ALTER TABLE ... ALTER COLUMN recorded_parts SET EXPRESSION` trong một migration mới.
 
 V049 phục vụ "Khu vực đội và suất dự giải quốc tế" (ADR-051): hai cột sinh ra của `tournament.competition_plan`,
 `source_ids` (bản nháp) và `published_source_ids` (bản công bố), kiểu uuid[], là các giải mà `berths` và
