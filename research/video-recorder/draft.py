@@ -399,8 +399,8 @@ def _likeness(crop, template) -> float:
 def cam_picks(frames: list[tuple[float, list[Seen], list]], content: dict, layout: CamLayout = CAM_LAYOUTS[0],
               from_start: bool = True) -> tuple[dict[float, list[Seen]], list[str]]:
     """Picks of the draft drawn over the player cameras. frames: (second, the reader's finds, the crops of this layout
-    from cam_crops) in time order, from the start of the draft, or from its end only (from_start False: the cards are
-    filled on every frame).
+    from cam_crops) in time order, from the start of the draft every few seconds, or (from_start False) a few frames
+    of its start and then its end only: the cards at the first of those may already show some of the picks.
 
     After the lock the broadcast puts each team's cards in lane order from its outer edge (top, jungle, mid, dragon,
     support), so the cards of the last frames showing the draft are the heroes of the game's record, by lane. Every
@@ -434,7 +434,8 @@ def cam_picks(frames: list[tuple[float, list[Seen], list]], content: dict, layou
         # The bans come first: no card shows a hero yet when the ban row starts to fill. Cards that do are not this
         # draft's cards.
         first = frames[shown[0]][2][side_index * 5:side_index * 5 + 5]
-        if from_start and any(_likeness(c, tpl) >= CAM_SCORE for c in first for tpl in mine):
+        filled = sum(1 for c in first if any(_likeness(c, tpl) >= CAM_SCORE for tpl in mine))
+        if filled == 5 or from_start and filled:
             notes.append(f"cam draft: cards of {side} already filled when the bans start, its picks not read")
             continue
         seen_here: list[tuple[float, Seen]] = []

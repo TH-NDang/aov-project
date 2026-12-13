@@ -81,8 +81,12 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   khoá (tướng cấm theo chỗ, tướng chọn theo thẻ), không đúng thứ tự chọn và không có giây; thẻ và tên tuyển thủ như
   trước; giờ bắt đầu cấm chọn là khung thô đầu tiên thấy từ 2 tướng, và lượt nhìn thô được giữ (`coarse`) để tính
   lại. Khi ghi, ván chỉ nhận vùng cấm chọn (bắt đầu, khoá, không lượt) nếu chưa có gì, và
-  đội chưa có danh sách cấm thì lấy tướng cấm đọc được (bỏ tướng đã có trong ván, tối đa 4). Cấm chọn đè camera không
-  còn kiểm tra thẻ trống lúc bắt đầu cấm, vì không đọc khung đó.
+  đội chưa có danh sách cấm thì lấy tướng cấm đọc được (bỏ tướng đã có trong ván, tối đa 4). Cấm chọn đè camera vẫn kiểm
+  tra thẻ lúc bắt đầu cấm, trên các khung thô từ giờ bắt đầu tới khung mịn đầu: thẻ đã đủ năm tướng từ khung đầu là
+  hình đứng yên, không phải cấm chọn. Có phát sóng mà hình thẻ khớp kiểu camera nhưng lệch một ô (thẻ nằm theo hàng
+  tướng): cách đọc camera thấy nhiều tướng hơn mà ghép tướng và tên sai người. Vì vậy khi cách đọc camera thắng, bộ đọc
+  đọc tên ở khung khoá theo cả hai cách (camera, hàng tướng) và giữ cách nêu được nhiều tuyển thủ hơn; ghi chú
+  `players named: …` cho biết hai con số.
 - **Cấm chọn hai cột (2020–2021)**: phát sóng ĐTDV 2020 và RPL 2021 vẽ cấm chọn thành hai cột dọc hai mép hình, đội
   xanh bên trái. Mỗi cột có năm hàng chọn, lấp từ trên xuống theo thứ tự chọn: trước lượt là tên tuyển thủ, sau lượt là
   ảnh tướng ở mép ngoài và tên tướng viết trên tên tuyển thủ. Tướng cấm là ảnh tròn cạnh nhãn "BAN" (giai đoạn 1 ở

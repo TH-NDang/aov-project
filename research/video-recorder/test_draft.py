@@ -209,15 +209,27 @@ class CamPicksTest(unittest.TestCase):
         self.assertEqual(found, {})
 
 
-    def test_cards_filled_on_every_frame_of_the_end_of_the_draft_are_read(self):
+    def test_the_end_of_the_draft_after_a_frame_of_its_start_is_read(self):
         from draft import cam_picks
-        frames = [f for f in cam_frames() if f[0] >= len(TURNS) * 10 - 24]
+        end = len(TURNS) * 10
+        frames = [f for f in cam_frames() if f[0] in (40.0, 60.0) or f[0] >= end - 24]
 
         found, _ = cam_picks(frames, cam_record(), from_start=False)
         d = read([(t, s + found.get(t, [])) for t, s, _ in frames], 1920)
 
         blue = {HEROES[n] for n, turn in enumerate(TURNS) if turn == ("PICK", "BLUE")}
         self.assertEqual({t["hero"] for t in d.turns if (t["kind"], t["side"]) == ("PICK", "BLUE")}, blue)
+
+    def test_cards_that_never_change_are_not_read_from_the_end_of_the_draft(self):
+        from draft import cam_picks
+        frames = cam_frames()
+        last = frames[-1][2]
+        frames = [(t, s, last) for t, s, _ in frames if t in (40.0, 60.0) or t >= len(TURNS) * 10 - 24]
+
+        found, notes = cam_picks(frames, cam_record(), from_start=False)
+
+        self.assertEqual(found, {})
+
 
 class DropOutOfOrderTest(unittest.TestCase):
     def test_a_second_earlier_than_the_turns_before_it_is_cleared(self):
