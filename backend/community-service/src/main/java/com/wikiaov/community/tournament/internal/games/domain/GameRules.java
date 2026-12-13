@@ -293,14 +293,17 @@ public final class GameRules {
         }
     }
 
-    /** The marks of the draft phase on the video: it starts, then locks, both before the game starts. */
+    /**
+     * The marks of the draft phase on the video: it starts, then locks, both before the game starts. The lock may stand
+     * alone: games read from videos before 2026 carry only the end of their draft (ADR-059).
+     */
     private static void draftMarks(GameDraft draft, Integer live, List<String> errors) {
         Integer start = draft.startSecond();
         Integer locked = draft.lockedSecond();
         if (start != null && (start < 0 || start > MAX_VIDEO_SECOND)) {
             errors.add("draft.startSecond.range");
         }
-        if (locked != null && (start == null || locked < start || locked > MAX_VIDEO_SECOND)) {
+        if (locked != null && (locked < 0 || locked > MAX_VIDEO_SECOND || start != null && locked < start)) {
             errors.add("draft.lockedSecond.range");
         }
         if (live != null && start != null && start > live) {
