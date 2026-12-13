@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from "react"
 import { useWikiText } from "../../context/wiki-context"
 import { WikiIcon } from "../wiki-icon"
+import { SlideRow } from "../slide-row"
 import { useVideoParam } from "./subject-videos"
 import { videoWatchUrl, type PublicVideo } from "./video-model"
 import { canPlayHere, VideoThumbnail } from "./video-player"
@@ -35,7 +36,7 @@ export function SkillVideoStrip({
         {heading}
         <small>{videos.length}</small>
       </h3>
-      <ul className="wiki-skill-video-strip">
+      <SlideRow as="ul" row={{ className: "wiki-skill-video-strip" }}>
         {videos.map((video) => {
           const patch = patchName?.(video)
           const content = (
@@ -80,7 +81,7 @@ export function SkillVideoStrip({
             </li>
           )
         })}
-      </ul>
+      </SlideRow>
       <VideoTheater
         video={playing}
         playlist={playable}

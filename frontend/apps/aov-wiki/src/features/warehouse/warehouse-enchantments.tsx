@@ -14,6 +14,7 @@ import {
   type WarehouseEntry,
   type WarehouseGroup,
 } from "../../lib/warehouse-types"
+import { WikiTip } from "../../components/wiki-tip"
 
 function EnchantmentNode({
   entry,
@@ -27,22 +28,25 @@ function EnchantmentNode({
   const { locale } = useWikiContext()
   const name = warehouseName(entry, locale)
   const summary = warehouseText(entry.content.translations, locale)?.summary
+  // A name or a note cut short to fit the card is given whole on the Wiki's tip card.
   return (
-    <WarehouseEntryLink
-      kind="enchantments"
-      entry={entry}
-      selected={selected}
-      onOpen={onOpen}
-      className="wiki-enchantment-node"
-      style={{ gridColumn: enchantmentColumn(entry.content.position) ?? undefined }}
-      aria-label={wikiText(locale, `Xem ${name}`, `View ${name}`)}
-    >
-      <WarehouseArtwork entry={entry} kind="enchantments" />
-      <span title={summary ? `${name} · ${summary}` : name}>
-        <strong>{name}</strong>
-        {summary && <small>{summary}</small>}
-      </span>
-    </WarehouseEntryLink>
+    <WikiTip cut title={name} line={summary || undefined}>
+      <WarehouseEntryLink
+        kind="enchantments"
+        entry={entry}
+        selected={selected}
+        onOpen={onOpen}
+        className="wiki-enchantment-node"
+        style={{ gridColumn: enchantmentColumn(entry.content.position) ?? undefined }}
+        aria-label={wikiText(locale, `Xem ${name}`, `View ${name}`)}
+      >
+        <WarehouseArtwork entry={entry} kind="enchantments" />
+        <span>
+          <strong data-cut="">{name}</strong>
+          {summary && <small data-cut="">{summary}</small>}
+        </span>
+      </WarehouseEntryLink>
+    </WikiTip>
   )
 }
 
@@ -97,9 +101,9 @@ export function EnchantmentCatalog({
               const label = `${wikiText(locale, "Cấp", "Tier")} ${romanTier(tier)}`
               return (
                 <div key={tier} className="wiki-enchantment-tier" role="group" aria-label={label}>
-                  <span title={label} aria-hidden="true">
-                    {romanTier(tier)}
-                  </span>
+                  <WikiTip title={label}>
+                    <span aria-hidden="true">{romanTier(tier)}</span>
+                  </WikiTip>
                   {/* Three places in every tier, each enchantment in its own, so the columns line up down the branch. */}
                   <div>
                     {nodes.map((entry) => (

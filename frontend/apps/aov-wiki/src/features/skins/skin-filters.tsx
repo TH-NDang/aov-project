@@ -1,16 +1,17 @@
-import { useRef, useState } from "react"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@aov/ui/components/public-select"
+import { useMemo, useRef, useState } from "react"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { SkinFilterOption } from "../../lib/skin-api"
 import { SkinIcon } from "../../components/skin-icon"
+import { WikiIcon } from "../../components/wiki-icon"
+import { WikiTip } from "../../components/wiki-tip"
+import { HeroQuickSwitch, type HeroListShape } from "../../components/hero-quick-switch"
 
-export type FilterOption = SkinFilterOption & { image?: string }
-
-const ALL = "__all"
+/** A hero of the collection: its code and name, with its id and face where the hero list has them. */
+export type FilterOption = SkinFilterOption & { id?: string; image?: string }
 
 /** A hero's face as the picture of a choice, with the Heroes section's helmet while there is none. */
-export function FilterArt({ image }: { image?: string }) {
+function FilterArt({ image }: { image?: string }) {
   const [failed, setFailed] = useState<string>()
   return (
     <span className="wiki-skin-filter-art" aria-hidden="true">
@@ -30,83 +31,92 @@ export function FilterArt({ image }: { image?: string }) {
 }
 
 /**
- * A list opened from the filter sheet shrinks the sheet behind it, and the sheet grows back only when the list is
- * dismissed, not when a choice closes it. This puts the sheet back to its size.
+ * The hero filter: a button saying which hero the collection is narrowed to, opening the Wiki's own hero list (the one
+ * the hero page and the build page switch heroes with) with a search field, lane and role filters and large faces, each
+ * counting its skins, the heroes with new skins first. Once set, a way to clear it without opening the list.
  */
-function restoreSheet(from: HTMLElement | null) {
-  const sheet = from?.closest<HTMLElement>("[data-vaul-drawer]")
-  if (sheet) sheet.style.transform = "translate3d(0, 0, 0)"
-}
-
-/**
- * The hero filter: what it is set to, the list to choose from and, once set, a way to clear it without opening the
- * list.
- */
-export function FilterSelect({
-  label,
-  allLabel,
+export function HeroFilter({
   named = false,
   value,
   options,
-  onChange,
+  counts,
+  fresh,
+  pathOf,
+  clearPath,
+  onClear,
 }: {
-  label: string
-  allLabel: string
-  /** Under a label of its own the control says "all" while unset; alone in a row it carries its own name. */
+  /** Under a label of its own the button says "all heroes" while unset; alone in a row it carries its own name. */
   named?: boolean
   value: string
-  options: FilterOption[]
-  onChange: (value: string) => void
+  options: readonly FilterOption[]
+  /** How many skins each hero has, by code: the heroes listed. */
+  counts: ReadonlyMap<string, number>
+  /** The heroes of the newest skins, newest first. */
+  fresh: readonly string[]
+  /** The internal address of the collection narrowed to a hero, the other filters kept. */
+  pathOf: (code: string) => string
+  /** The internal address of the collection without the hero filter. */
+  clearPath: string
+  onClear: () => void
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
   const root = useRef<HTMLDivElement>(null)
   const chosen = options.find((option) => option.code === value)
+  const label = text("Tướng", "Hero")
+  const allLabel = text("Tất cả tướng", "All heroes")
   const name = label.toLocaleLowerCase(locale)
+  const shape = useMemo<HeroListShape>(
+    () => ({
+      among: new Set(counts.keys()),
+      whole: true,
+      lead: fresh.length ? { title: text("Có trang phục mới", "New skins"), codes: fresh } : undefined,
+      note: (hero) => {
+        const count = counts.get(hero.code)
+        return count
+          ? { value: String(count), label: text(`${count} trang phục`, `${count} ${count === 1 ? "skin" : "skins"}`) }
+          : undefined
+      },
+      title: text("Lọc theo tướng", "Filter by hero"),
+      clearLabel: allLabel,
+    }),
+    [counts, fresh, text, allLabel],
+  )
+
   return (
     <div ref={root} className="wiki-skin-filter" data-active={!!value || undefined}>
-      <Select
-        value={value || ALL}
-        onValueChange={(next) => onChange(next === ALL ? "" : next)}
-        onOpenChange={(open) => {
-          if (!open) restoreSheet(root.current)
-        }}
-      >
-        <SelectTrigger
-          className="wiki-skin-select"
-          aria-label={`${text("Lọc theo", "Filter by")} ${name}${value ? `: ${chosen?.name ?? value}` : ""}`}
-          size="sm"
-        >
-          {!chosen && <SkinIcon name="hero" size={16} />}
-          <SelectValue placeholder={label}>{value ? undefined : named ? allLabel : label}</SelectValue>
-        </SelectTrigger>
-        <SelectContent drawerTitle={label} className="wiki-skin-select-menu" position="popper" align="start">
-          <SelectItem value={ALL}>{allLabel}</SelectItem>
-          {!!value && !chosen && <SelectItem value={value}>{value}</SelectItem>}
-          {options.map((option) => (
-            <SelectItem value={option.code} key={option.code} textValue={option.name}>
-              <span className="wiki-skin-filter-choice">
-                <FilterArt image={option.image} />
-                <span className="wiki-skin-filter-name">{option.name}</span>
-              </span>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <HeroQuickSwitch
+        currentHeroId={chosen?.id}
+        heroPath={pathOf}
+        clearPath={clearPath}
+        shape={shape}
+        trigger={
+          <button
+            type="button"
+            className="wiki-tier-trigger wiki-skin-hero-trigger"
+            aria-label={`${text("Lọc theo", "Filter by")} ${name}${value ? `: ${chosen?.name ?? value}` : ""}`}
+          >
+            {value ? <FilterArt image={chosen?.image} /> : <SkinIcon name="hero" size={16} />}
+            <span>{value ? (chosen?.name ?? value) : named ? allLabel : label}</span>
+            <WikiIcon name="chevron" size={16} className="wiki-tier-trigger-chevron" />
+          </button>
+        }
+      />
       {!!value && (
-        <button
-          type="button"
-          className="wiki-skin-filter-clear"
-          aria-label={`${text("Bỏ lọc theo", "Clear the filter by")} ${name}`}
-          title={`${text("Bỏ lọc theo", "Clear the filter by")} ${name}`}
-          onClick={() => {
-            // The button goes away with the choice, so the focus moves to the list it belonged to.
-            root.current?.querySelector<HTMLElement>('[data-slot="select-trigger"]')?.focus()
-            onChange("")
-          }}
-        >
-          <SkinIcon name="close" size={14} />
-        </button>
+        <WikiTip title={text("Bỏ lọc", "Clear the filter")} line={name}>
+          <button
+            type="button"
+            className="wiki-skin-filter-clear"
+            aria-label={`${text("Bỏ lọc theo", "Clear the filter by")} ${name}`}
+            onClick={() => {
+              // The button goes away with the choice, so the focus moves to the button it belonged to.
+              root.current?.querySelector<HTMLElement>(".wiki-tier-trigger")?.focus()
+              onClear()
+            }}
+          >
+            <SkinIcon name="close" size={14} />
+          </button>
+        </WikiTip>
       )}
     </div>
   )
