@@ -1399,14 +1399,15 @@ nhân sự. Bài lưu những thứ đó thành **thẻ** để từ chính th�
 - Mỗi bài có tối đa 8 thẻ, theo thứ tự người viết chọn, mỗi thẻ một lần. Thẻ viết `kind:id` như tham chiếu trong văn bản
   (`hero`, `item`, `enchantment`, `arcana`, `spell` với id của Wiki; `circuit`, `organization`, `person` với id
   page; `competition` với id giải; `team`, `player` với id trong danh mục).
-- Bài của page vốn nói về page đó: bài của page đội hoặc tuyển thủ thuộc về đội, tuyển thủ mà page đứng tên; bài của page
-  hệ thống giải, tổ chức, nhân sự thuộc về chính page. Không cần thẻ cho điều này.
+- Bài của page vốn nói về page đó và nằm ở tab "Bài viết" của page: bài của page đội hoặc tuyển thủ thuộc về đội, tuyển
+  thủ mà page đứng tên; bài của page hệ thống giải, tổ chức, nhân sự thuộc về chính page. Không cần thẻ cho điều này.
 - Khi viết hoặc sửa, gửi `subjects` để đặt lại cả danh sách; không gửi thì giữ nguyên, gửi mảng rỗng thì xoá hết. Thẻ mới
   của danh mục hoặc page phải đang hiển thị (giải đã công bố, đội và tuyển thủ không ở thùng rác, page đã đăng đúng loại);
   thẻ đã có từ trước thì giữ dù sau đó thứ được gắn bị rút. Thẻ Wiki được nhận như gửi vì Wiki có cơ sở dữ liệu riêng.
 - Thẻ trỏ tới thứ không còn hiển thị vẫn nằm trong bài; Stream chỉ hiện thẻ nó đọc được tên.
-- Tìm ngược: `GET /posts?about=kind:id` trả bài đã đăng nhắc thứ đó bằng thẻ, cùng bài của page đứng cho nó, mới nhất
-  trước, như bảng tin chung (lọc thêm được `kind`, `q`). `GET /me/feed?about=` cho cùng danh sách kèm biểu cảm của người
+- Tìm ngược: `GET /posts?about=kind:id` trả bài người khác viết về thứ đó: bài đã đăng có thẻ đó, trừ bài của page đứng
+  cho nó (bài đó ở tab của page), mới nhất trước, như bảng tin chung (lọc thêm được `kind`, `q`). Chủ sở hữu yêu cầu
+  13/12/2026: bài page tự viết và bài người khác viết về họ hiện tách riêng, mỗi phần một cách trình bày. `GET /me/feed?about=` cho cùng danh sách kèm biểu cảm của người
   đọc; không đi cùng `following=true`.
 - Admin có bàn bài viết: xem bài của page và của thành viên (không có nháp), lọc Tất cả / Chưa gắn (đang hiện, chưa có
   thẻ) / Đã ẩn, tìm theo tiêu đề, nội dung, tên người viết; đặt lại thẻ (cần quyền ghi) và ẩn hoặc hiện lại bài (cần quyền

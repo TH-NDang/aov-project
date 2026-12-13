@@ -76,8 +76,9 @@ public class PostSubjects {
     }
 
     /**
-     * The published page whose own posts are about the subject too: a circuit's, an organization's or a person's page
-     * is the subject itself, a team or a player has the page standing for it. Null for the other kinds.
+     * The published page that speaks for the subject, whose own posts are not among what others write about it: a
+     * circuit's, an organization's or a person's page is the subject itself, a team or a player has the page standing
+     * for it. Null for the other kinds.
      */
     public @Nullable UUID page(PostSubject subject) {
         return switch (subject.kind()) {

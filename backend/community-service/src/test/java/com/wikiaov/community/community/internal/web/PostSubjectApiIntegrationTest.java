@@ -63,15 +63,18 @@ class PostSubjectApiIntegrationTest {
     }
 
     @Test
-    void theOwnPostsOfATeamsPageAreAboutTheTeam() throws Exception {
+    void whatOthersWroteAboutATeamLeavesOutThePostsOfItsOwnPage() throws Exception {
         String owner = "team-owner-" + UUID.randomUUID();
         var page = publishedPage("TEAM");
         handOver(page.path("id").asString(), owner);
+        String team = "team:" + page.path("entityId").asString();
 
-        var written = api.send(as(post(ROOT + "/me/pages/" + page.path("id").asString() + "/posts"), owner),
-                Map.of("body", "Roster news", "asPage", true, "publish", true), 200);
+        api.send(as(post(ROOT + "/me/pages/" + page.path("id").asString() + "/posts"), owner),
+                Map.of("body", "Roster news", "asPage", true, "publish", true, "subjects", List.of(team)), 200);
+        var fan = write("fan-" + UUID.randomUUID(), Map.of("body", "What a roster", "publish", true, "subjects",
+                List.of(team)));
 
-        assertThat(found("team:" + page.path("entityId").asString())).containsExactly(written.path("id").asString());
+        assertThat(found(team)).containsExactly(fan.path("id").asString());
     }
 
     @Test

@@ -21,7 +21,7 @@ không có bài liên quan; Admin không có trang bài viết.
 
 ## Quyết định
 
-- Bảng `community.post_subject` (V050): mỗi dòng một thẻ của một bài, `kind` trong 12 loại, `entity_id`, `origin`
+- Bảng `community.post_subject` (V050): mỗi dòng một thẻ của một bài, `kind` trong 11 loại, `entity_id`, `origin`
   (AUTHOR hoặc STAFF), `position` theo thứ tự người viết; unique(post_id, kind, entity_id), xoá theo bài.
 - Thẻ viết `kind:id` như tham chiếu trong văn bản (`<ref=team:…>`). Id là id của tham chiếu: id Wiki cho tướng, trang bị,
   phù hiệu, ngọc, phép bổ trợ; id page cho hệ thống giải, tổ chức, nhân sự; id giải; id danh mục cho đội và tuyển
@@ -30,8 +30,10 @@ không có bài liên quan; Admin không có trang bài viết.
   thị (`CompetitionFollowTargets`, thẻ page đã đăng đúng loại); thẻ đã có thì không xét lại. Thẻ Wiki nhận như gửi: Wiki
   có cơ sở dữ liệu riêng, Stream chỉ hiện thẻ nó đọc được tên từ danh mục Wiki.
 - Bài trả `subjects` theo thứ tự. Đọc theo lô cùng lượt thích và bình luận, một câu cho cả trang danh sách.
-- `GET /posts?about=kind:id` tìm ngược: bài có thẻ đó, cộng bài của page đứng cho nó (page đội, tuyển thủ theo
-  `entity_id`; page hệ thống giải, tổ chức, nhân sự là chính nó). Cùng luật hiển thị với bảng tin chung.
+- `GET /posts?about=kind:id` tìm ngược bài người khác viết về thứ đó: bài có thẻ đó, trừ bài của page đứng cho nó (page
+  đội, tuyển thủ theo `entity_id`; page hệ thống giải, tổ chức, nhân sự là chính nó). Bài page tự viết ở tab "Bài viết"
+  của page; chủ dự án muốn hai phần tách riêng, mỗi phần một cách trình bày (13/12/2026). Cùng luật hiển thị với bảng
+  tin chung.
 - Admin: `GET /admin/posts` (ALL / UNTAGGED / HIDDEN, tìm theo tiêu đề, nội dung, tên người viết), `GET /admin/posts/counts`,
   `PUT /admin/posts/{id}/subjects` (tournament:write, `origin` STAFF cho thẻ mới, thẻ giữ lại giữ người chọn),
   `POST /admin/posts/{id}/visibility` (tournament:publish; bài của page qua phần duyệt của page). Khoá page rồi mới khoá
@@ -52,7 +54,7 @@ không có bài liên quan; Admin không có trang bài viết.
 ## Kiểm chứng
 
 - `PostSubjectTest`: đọc `kind:id`, thứ tự, trùng, tối đa 8, loại lạ.
-- `PostSubjectApiIntegrationTest`: tìm bài theo mọi thẻ, bài của page đội thuộc về đội, thẻ phải đang hiển thị, giữ và
+- `PostSubjectApiIntegrationTest`: tìm bài theo mọi thẻ, bài của page đội không nằm trong bài người khác viết về đội, thẻ phải đang hiển thị, giữ và
   xoá thẻ khi sửa, `about` sai dạng là 400, bàn bài viết của Admin (Chưa gắn, đếm, đặt thẻ giữ người chọn, ẩn và hiện lại,
   quyền).
 - `packages/community-contracts/tests/post-subjects.test.ts`.

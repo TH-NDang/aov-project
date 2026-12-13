@@ -99,8 +99,8 @@ public class PageCommunity {
     }
 
     /**
-     * The public feed across published pages; anonymous readers never see their own likes. {@code about} keeps the
-     * posts about one subject: those that name it and those of the page standing for it.
+     * The public feed across published pages; anonymous readers never see their own likes. {@code about} keeps what
+     * others wrote about one subject: the posts that name it, except those of the page speaking for it.
      */
     @Transactional(readOnly = true)
     public PageSlice<FeedPost> latest(String kind, String query, @Nullable String about, int page, int size) {

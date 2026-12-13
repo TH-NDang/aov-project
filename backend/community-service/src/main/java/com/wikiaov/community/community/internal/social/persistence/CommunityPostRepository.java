@@ -67,14 +67,16 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
             Pageable pageable);
 
     /**
-     * Published posts about one subject, newest first, seen as {@link #published} shows them: those that name it, and
-     * those of {@code pageId}, the page standing for it (null when none does).
+     * Published posts others wrote about one subject, newest first, seen as {@link #published} shows them: those that
+     * name it, except the posts of {@code pageId}, the page standing for it (null when none does), which its own tab
+     * lists.
      */
     @Query("""
             select p from CommunityPost p left join PageRecord g on g.id = p.pageId
             where p.status = PUBLISHED and (p.pageId is null or (g.publishedContent is not null and g.kind <> CIRCUIT))
-              and ((:pageId is not null and p.pageId = :pageId) or exists (
-                select 1 from PostSubjectRecord s where s.postId = p.id and s.kind = :kind and s.entityId = :entityId))
+              and exists (
+                select 1 from PostSubjectRecord s where s.postId = p.id and s.kind = :kind and s.entityId = :entityId)
+              and (:pageId is null or p.pageId is null or p.pageId <> :pageId)
               and (:postKind is null or p.kind = :postKind)
               and (:pattern is null or p.body ilike :pattern escape '\\' or p.title ilike :pattern escape '\\')
             order by p.createdAt desc, p.id

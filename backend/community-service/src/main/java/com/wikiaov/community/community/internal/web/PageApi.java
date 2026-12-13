@@ -259,7 +259,7 @@ public interface PageApi {
     @Operation(operationId = "pageApi_pinPost", summary = "Pin or unpin a post")
     Post pinPost(UUID id, UUID postId, Pin body);
 
-    @Operation(operationId = "pageApi_latestPosts", summary = "List the latest posts", description = "`about` (`kind:id`, as a post's `subjects` write it) keeps the posts about one subject: those that name it, and the posts of the page standing for it (a team's or a player's page, or the circuit, organization or person page itself). A malformed `about` is `INVALID_QUERY_PARAMETER`.")
+    @Operation(operationId = "pageApi_latestPosts", summary = "List the latest posts", description = "`about` (`kind:id`, as a post's `subjects` write it) keeps what others wrote about one subject: the posts that name it, except those of the page speaking for it (a team's or a player's page, or the circuit, organization or person page itself), which that page lists itself. A malformed `about` is `INVALID_QUERY_PARAMETER`.")
     PageSlice<FeedPost> latestPosts(String kind, String q, String about, @Min(0) int page,
             @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
