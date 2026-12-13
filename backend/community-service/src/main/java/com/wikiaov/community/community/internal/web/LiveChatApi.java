@@ -27,13 +27,12 @@ public interface LiveChatApi {
     RoomView room(@Parameter(description = "The platform that broadcasts: youtube.") String platform,
             @Parameter(description = "The broadcast's video id.") String videoId);
 
-    @Operation(operationId = "liveChatApi_events", summary = "Follow a chat room", description = "Public server-sent events. First `state` and `messages` (the latest), then `messages` as they come (`spreadMillis` > 0 for a batch of the YouTube chat that may be shown across that time), `hidden` {ids} for messages taken down, `state` {open,youtube,translation} when it changes, and with `translate` also `translations` {locale,texts} for messages in that language. A comment line keeps a quiet stream open. The stream ends after a while; browsers reconnect by themselves.", responses = {
+    @Operation(operationId = "liveChatApi_events", summary = "Follow a chat room", description = "Public server-sent events. First `state` and `messages` (the latest), then `messages` as they come (`spreadMillis` > 0 for a batch of the YouTube chat that may be shown across that time), `hidden` {ids} for messages taken down, and `state` {open,youtube} when it changes. Messages come as written. A comment line keeps a quiet stream open. The stream ends after a while; browsers reconnect by themselves.", responses = {
             @ApiResponse(responseCode = "200", description = "The stream of events.", content = @Content(mediaType = "text/event-stream")),
             @ApiResponse(responseCode = "404", description = "`LIVE_CHAT_NOT_FOUND`: the site shows no such broadcast."),
             @ApiResponse(responseCode = "503", description = "`LIVE_CHAT_FULL`: too many viewers follow rooms now.")
     })
-    SseEmitter events(String platform, String videoId,
-            @Parameter(description = "A language to read the chat in, such as vi-VN; messages in another language are translated with the Claude API once for every viewer of that language.") @Nullable String translate);
+    SseEmitter events(String platform, String videoId);
 
     @Operation(operationId = "liveChatApi_write", summary = "Write in a chat room", description = "As the account signed in, while the broadcast is live. One line of at most 200 characters; spaces and line breaks become one space. One message every 2 seconds, 12 a minute, and the same message not twice within a minute.", responses = {
             @ApiResponse(responseCode = "200", description = "The message as viewers read it.", useReturnTypeSchema = true),
