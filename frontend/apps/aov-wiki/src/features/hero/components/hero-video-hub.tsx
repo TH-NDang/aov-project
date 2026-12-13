@@ -232,10 +232,13 @@ export function HeroVideoHub({
           )}
           {/* Shorts and TikTok videos share one row of tall cards; each plays in its own player. */}
           {library.tipShorts.length + tikToks.length > 0 && (
-            <ul
-              className="wiki-hero-vh-rail"
-              data-shape="tall"
-              aria-label={`${text("Shorts và TikTok mẹo", "Tip Shorts and TikToks")}: ${heroName}`}
+            <SlideRow
+              as="ul"
+              row={{
+                className: "wiki-hero-vh-rail",
+                "data-shape": "tall",
+                "aria-label": `${text("Shorts và TikTok mẹo", "Tip Shorts and TikToks")}: ${heroName}`,
+              }}
             >
               {library.tipShorts.map((video) => (
                 <li key={video.id}>
@@ -252,7 +255,7 @@ export function HeroVideoHub({
                   <TikTokTipCard video={video} faces={facesOf(faces, [heroId])} onOpen={() => videoParam.open(video)} />
                 </li>
               ))}
-            </ul>
+            </SlideRow>
           )}
         </div>
       )}
