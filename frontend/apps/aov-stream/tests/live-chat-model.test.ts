@@ -31,7 +31,7 @@ test("the room's latest messages come first and a message is never shown twice",
   const room = { platform: "youtube", videoId: "zrmBrMzQbJ0", open: true, youtube: "ON" as const }
   let view = chatReducer(emptyChat, {
     kind: "room",
-    room: { ...room, translation: false, translationLocales: [], messages: [message("a"), message("b")] },
+    room: { ...room, messages: [message("a"), message("b")] },
   })
   view = batch(view, [message("b"), message("c")], 0, 0)
 
@@ -78,18 +78,6 @@ test("a hidden message leaves the screen and never comes back", () => {
   view = batch(view, [message("a")], 0, 0)
 
   assert.deepEqual(ids(view), ["b"])
-})
-
-test("translations gather by message and start over with another language", () => {
-  let view = chatReducer(emptyChat, {
-    kind: "event",
-    event: { type: "translations", locale: "en-US", texts: { a: "Carry the team" } },
-    now: 0,
-  })
-  assert.equal(view.translated.a, "Carry the team")
-
-  view = chatReducer(view, { kind: "language" })
-  assert.deepEqual(view.translated, {})
 })
 
 test("the screen keeps the newest messages only", () => {

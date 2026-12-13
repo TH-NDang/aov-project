@@ -47,12 +47,12 @@ trong 1 phút (429 `LIVE_CHAT_TOO_FAST` kèm `retryAfterSeconds`). Người vi�
 
 **Gửi tới người xem.** Server-Sent Events (`GET .../events`). Mỗi phòng đang được theo dõi nằm trong bộ nhớ: một nhịp mỗi
 giây đọc tin mới của site trong DB (lùi 15 giây và bỏ tin đã gửi, nên tin ghi qua tiến trình khác lúc deploy vẫn tới), hỏi
-lại YouTube mỗi phút xem còn live, đọc chat YouTube khi tới lượt, dịch, và gửi ping 20 giây một lần. Phòng không ai theo
+lại YouTube mỗi phút xem còn live, đọc chat YouTube khi tới lượt, và gửi ping 20 giây một lần. Phòng không ai theo
 dõi 2 phút thì bị bỏ. Tối đa 3000 người theo dõi cùng lúc trên một tiến trình (503 `LIVE_CHAT_FULL`). Một lô tin YouTube
 kèm `spreadMillis` để Stream nhả dần trong khoảng chờ thay vì hiện cả lô một lúc. Người xem chậm quá 500 sự kiện thì bị
 ngắt và tự nối lại. Caddy không nén đường SSE.
 
-**Dịch.** Dùng đường dịch của ADR-037 (Claude Haiku 5.5, bảng thuật ngữ, ngân sách tháng chung), chỉ khi người xem bật.
+**Dịch** (đã bỏ ngày 13/12/2026, xem phần bổ sung cuối bài). Dùng đường dịch của ADR-037 (Claude Haiku 5.5, bảng thuật ngữ, ngân sách tháng chung), chỉ khi người xem bật.
 Mỗi phòng dịch theo lô cho mỗi ngôn ngữ đang có người xem, không theo từng người: tối đa 40 tin một lần, cách nhau ít nhất
 3 giây, tối đa 2000 tin mỗi giờ cho một phòng một ngôn ngữ, effort `low`. Tin đã đúng ngôn ngữ hoặc không có chữ thì không
 gửi model. Người vào sau nhận ngay các bản dịch đã có.
@@ -66,13 +66,23 @@ gửi model. Người vào sau nhận ngay các bản dịch đã có.
   mẫu kiểm tra tuân thủ (miễn phí; quota YouTube không tính tiền và không mua thêm được).
 - Phòng nằm trong bộ nhớ của một tiến trình. Hai tiến trình cùng chạy vẫn đúng tin của site (đọc lại DB), nhưng mỗi tiến
   trình đọc YouTube riêng.
-- Dịch tốn theo lượng tin chứ không theo số người xem; phòng rất đông có thể chạm giới hạn giờ, khi đó tin mới hiện bản
-  gốc.
 
 ## Kiểm chứng
 
 - Test đơn vị: làm sạch chữ, mã phòng, đọc JSON của YouTube (tin, tin bị xóa, kết thúc, Super Chat), hub (người mới nhận
   phòng và tin mới nhất, tin ghi qua tiến trình khác tới đúng một lần, YouTube đọc một lần cho mọi người và nhả dần, hết
-  quota thì dừng YouTube, dịch một lần cho mọi người cùng ngôn ngữ, người vào sau nhận bản dịch, tin bị ẩn, bỏ phòng không
-  ai theo dõi, buổi phát kết thúc).
+  quota thì dừng YouTube, tin bị ẩn, bỏ phòng không ai theo dõi, buổi phát kết thúc).
 - Test tích hợp API: phòng có hoặc không, gõ, quá nhanh, buổi phát không live, gỡ tin của mình, ẩn và cấm, quyền, luồng SSE.
+
+## Bổ sung 13/12/2026: bỏ dịch chat
+
+Chủ dự án xem lại và quyết định bỏ dịch tin chat; chat vẫn hiện như cũ. Stream không còn nút Dịch, tin hiện đúng như người
+viết gõ. `community-service` bỏ `ChatTranslations`, `ClaudeChatTranslator` và ba cấu hình `translation-*` của chat, nên
+chat không còn gọi Claude API và không tiêu ngân sách dịch của ADR-037 (dịch bài đăng vẫn giữ). Phòng và sự kiện `state`
+không còn `translation`, `translationLocales`; sự kiện `translations` không còn. `GET .../events` vẫn nhận tham số
+`translate` của trang mở từ bản cũ và bỏ qua nó, để luồng của các trang đó không bị từ chối.
+
+Tên người viết của tin YouTube là `authorDetails.displayName` mà YouTube trả về. Từ cuối 2025 chat trực tiếp của YouTube
+hiện handle (`@ten`) thay cho tên kênh, và API trả đúng handle đó; người chưa tự đặt handle có handle YouTube tự tạo, trông
+như một mã. Chủ dự án giữ handle vì không trùng và chủ kênh tìm được người viết.
+
