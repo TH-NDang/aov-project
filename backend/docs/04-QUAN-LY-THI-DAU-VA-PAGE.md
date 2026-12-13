@@ -1406,7 +1406,8 @@ nhân sự. Bài lưu những thứ đó thành **thẻ** để từ chính th�
   thẻ đã có từ trước thì giữ dù sau đó thứ được gắn bị rút. Thẻ Wiki được nhận như gửi vì Wiki có cơ sở dữ liệu riêng.
 - Thẻ trỏ tới thứ không còn hiển thị vẫn nằm trong bài; Stream chỉ hiện thẻ nó đọc được tên.
 - Tìm ngược: `GET /posts?about=kind:id` trả bài đã đăng nhắc thứ đó bằng thẻ, cùng bài của page đứng cho nó, mới nhất
-  trước, như bảng tin chung (lọc thêm được `kind`, `q`).
+  trước, như bảng tin chung (lọc thêm được `kind`, `q`). `GET /me/feed?about=` cho cùng danh sách kèm biểu cảm của người
+  đọc; không đi cùng `following=true`.
 - Admin có bàn bài viết: xem bài của page và của thành viên (không có nháp), lọc Tất cả / Chưa gắn (đang hiện, chưa có
   thẻ) / Đã ẩn, tìm theo tiêu đề, nội dung, tên người viết; đặt lại thẻ (cần quyền ghi) và ẩn hoặc hiện lại bài (cần quyền
   duyệt). Thẻ người viết chọn mà Admin giữ lại vẫn ghi là của người viết; thẻ Admin thêm ghi là của Admin. Đặt thẻ không
