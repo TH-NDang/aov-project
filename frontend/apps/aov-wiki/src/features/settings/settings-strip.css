@@ -1,0 +1,82 @@
+/*
+ * The bar of the settings tabs, in the game's order: it stays under the header while a tab scrolls. The tab being read
+ * is lit like a chosen frame; a tab with settings picked shows how many in gold. Phones scroll it sideways.
+ */
+.wiki-settings-strip {
+  position: sticky;
+  top: var(--wiki-header-height);
+  z-index: 5;
+  margin: 0 0 18px;
+  border-radius: var(--aov-radius-card);
+  padding: 6px;
+  background: color-mix(in srgb, var(--aov-wiki-bar) 92%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 20%, transparent),
+    0 8px 18px -12px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(10px);
+}
+.wiki-settings-strip ul {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.wiki-settings-strip a {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 10px;
+  color: var(--aov-text-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 140ms ease-out,
+    color 140ms ease-out;
+}
+.wiki-settings-strip a:hover {
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+  color: var(--aov-text);
+}
+.wiki-settings-strip a[aria-current] {
+  background:
+    radial-gradient(100% 100% at 50% 0%, color-mix(in srgb, var(--aov-accent) 18%, transparent), transparent 75%),
+    var(--aov-raised);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 55%, transparent);
+  color: var(--aov-text);
+}
+.wiki-settings-strip a:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-settings-strip small {
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  min-width: 18px;
+  border-radius: var(--aov-radius-pill);
+  padding: 1px 5px;
+  text-align: center;
+  background: color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent);
+  color: var(--aov-wiki-gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phones: edge to edge under the header, a fade at the right edge hinting that it scrolls. */
+@media (max-width: 899.98px) {
+  .wiki-settings-strip {
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    border-radius: 0;
+    padding: 6px var(--wiki-gutter);
+  }
+  .wiki-settings-strip ul {
+    mask: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  .wiki-settings-strip a {
+    min-height: 34px;
+    padding: 0 10px;
+  }
+}

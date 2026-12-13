@@ -17,6 +17,7 @@ const SECTION_ICONS = {
   builds: "anvil-impact",
   mode: "gamepad",
   map: "compass",
+  gameSettings: "cog",
   updates: "tied-scroll",
   terms: "spell-book",
   video: "clapperboard",

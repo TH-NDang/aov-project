@@ -3,6 +3,8 @@ import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../hero-classi
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { BUILD_TAB, buildPath } from "../build-address.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
+import { settingsPath, tabBySegment } from "../game-settings/settings-catalog.ts"
+import { isSetting, type SettingsTab } from "../game-settings/settings-types.ts"
 
 export const SITE_NAME = "AOV WiKi"
 const DESCRIPTION_LENGTH = 160
@@ -98,7 +100,17 @@ export interface PatchLike {
 
 export type WarehouseTab = (typeof WAREHOUSE_TABS)[number]
 export type SectionKey =
-  "heroes" | "skins" | WarehouseTab | "builds" | "updates" | "terms" | "modes" | "map" | "videos" | "battlePass"
+  | "heroes"
+  | "skins"
+  | WarehouseTab
+  | "builds"
+  | "updates"
+  | "terms"
+  | "modes"
+  | "map"
+  | "videos"
+  | "battlePass"
+  | "settings"
 
 const pick = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
@@ -244,6 +256,14 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
       "Every Arena of Valor battle pass: its skins, cinematics and trailers from the official channels.",
     ],
   },
+  settings: {
+    path: "/settings",
+    name: ["Cài đặt game", "Game settings"],
+    description: [
+      "Từng mục trong Cài đặt của Liên Quân Mobile: đồ họa, điều khiển, giao diện, âm thanh, mạng; chép và chia sẻ bộ cài đặt của bạn.",
+      "Every part of the Arena of Valor settings menu: graphics, controls, interface, sound and network; copy and share your own setup.",
+    ],
+  },
 }
 
 /** Game text carries display markup such as <color=#fff>; worked examples only make sense as tables on the page. */
@@ -351,6 +371,10 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "modes" && !tab) return sectionMeta("modes", locale)
   if (root === "videos") return sectionMeta("videos", locale)
   if (root === "battle-pass") return sectionMeta("battlePass", locale)
+  if (root === "settings") {
+    const opened = tabBySegment(tab)
+    return opened ? settingsTabMeta(opened, locale) : tab ? null : sectionMeta("settings", locale)
+  }
   if (root === "warehouse" && tab === BUILD_TAB) return entry ? null : sectionMeta("builds", locale)
   if (root === "warehouse" && !entry) {
     const section = WAREHOUSE_TABS.find((candidate) => candidate === tab) ?? "items"
@@ -557,6 +581,29 @@ export function mapMeta(map: MapMetaSource, locale: string): PageMeta {
 }
 
 /** The page of the patches on the game's test server, under the patch notes (ADR-052). */
+/** One tab of the game's Settings menu: its name with the game's, and the settings it holds. */
+export function settingsTabMeta(tab: SettingsTab, locale: string): PageMeta {
+  const heading = pick(locale, ...tab.name)
+  const path = settingsPath(tab.key)
+  const names = tab.entries.filter(isSetting).map((setting) => pick(locale, ...setting.name))
+  const holds = names.length ? names.join(", ") : pick(locale, ...tab.blurb)
+  return {
+    title: titled(pick(locale, `${heading} — Cài đặt ${GAME.full[0]}`, `${heading} — ${GAME.full[1]} settings`)),
+    heading,
+    description: clampDescription(
+      pick(
+        locale,
+        `Mục ${heading} trong Cài đặt Liên Quân Mobile: ${holds}.`,
+        `${heading} in the Arena of Valor settings: ${holds}.`,
+      ),
+    ),
+    path,
+    locale,
+    image: defaultImage(locale),
+    breadcrumbs: crumbs(locale, sectionCrumb("settings", locale), { name: heading, path }),
+  }
+}
+
 export const TEST_SERVER_PAGE = "test-server"
 
 export function testServerMeta(locale: string): PageMeta {

@@ -1,0 +1,125 @@
+/*
+ * The overview: a framed tile per tab of the game's menu, numbered in its order, with a diamond for each setting that
+ * lights once picked; under them the setup on the page, or three steps on keeping and sharing one.
+ */
+.wiki-settings-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.wiki-settings-tile a {
+  display: grid;
+  min-height: 100%;
+  align-content: start;
+  gap: 6px;
+  padding: 16px 18px 18px;
+  color: inherit;
+  text-decoration: none;
+}
+.wiki-settings-tile a:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -6px;
+}
+.wiki-settings-tile-number {
+  font: 700 1.5rem/1 var(--wiki-font-display);
+  color: color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-settings-tile strong {
+  font: var(--wiki-type-section);
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-settings-tile-blurb {
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+}
+.wiki-settings-tile-marks {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+.wiki-settings-tile-marks > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.wiki-settings-tile-marks i {
+  width: 7px;
+  height: 7px;
+  background: color-mix(in srgb, var(--wiki-edge) 35%, transparent);
+  rotate: 45deg;
+}
+.wiki-settings-tile-marks i[data-on] {
+  background: var(--aov-wiki-gold-bright);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent);
+}
+.wiki-settings-tile-marks small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-settings-tile[data-picked] .wiki-settings-tile-marks small {
+  color: var(--aov-wiki-gold);
+}
+
+.wiki-settings-setup,
+.wiki-settings-how {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.wiki-settings-setup h2,
+.wiki-settings-how h2 {
+  font: var(--wiki-type-section);
+  margin: 0;
+  padding-bottom: 8px;
+  background: var(--wiki-section-rule);
+  color: var(--aov-text);
+}
+.wiki-settings-how ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-settings-how li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+  border-radius: var(--aov-radius-card);
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--aov-surface) 88%, transparent);
+}
+.wiki-settings-how li > :first-child {
+  grid-row: span 2;
+}
+.wiki-settings-how strong {
+  font: var(--wiki-type-category);
+  color: var(--aov-text);
+}
+.wiki-settings-how li > span:last-child {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+
+@media (max-width: 899.98px) {
+  .wiki-settings-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .wiki-settings-tile a {
+    padding: 12px 12px 14px;
+  }
+  .wiki-settings-tile-number {
+    font-size: 1.125rem;
+  }
+  .wiki-settings-how ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}

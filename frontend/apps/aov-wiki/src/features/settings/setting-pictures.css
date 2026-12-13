@@ -1,0 +1,41 @@
+/* The pictures of a setting: the game's screens, set in a dark well, with the game's words under them. */
+.wiki-setting-art {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--aov-radius-media);
+  background: var(--aov-wiki-panel-deep);
+}
+.wiki-setting-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.wiki-setting-art-missing {
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
+  display: grid;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  border: 1px dashed color-mix(in srgb, var(--wiki-edge) 40%, transparent);
+  border-radius: inherit;
+  padding: 8px;
+  color: var(--aov-muted);
+  text-align: center;
+}
+.wiki-setting-art[data-shape="tall"] .wiki-setting-art-missing {
+  aspect-ratio: 379 / 404;
+}
+.wiki-setting-pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
+.wiki-setting-pictures figure {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.wiki-setting-pictures figcaption {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  text-align: center;
+}
