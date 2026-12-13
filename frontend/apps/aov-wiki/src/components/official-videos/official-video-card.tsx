@@ -99,10 +99,13 @@ export function OfficialVideoCard({
 export function OfficialShortCard({
   video,
   faces,
+  showChannel,
   onOpen,
 }: {
   video: LibraryVideo
   faces: HeroFace[]
+  /** Names the channel above the views, where the Shorts come from many creators (ADR-057). */
+  showChannel?: boolean
   onOpen: (video: LibraryVideo) => void
 }) {
   const { locale } = useWikiContext()
@@ -127,6 +130,7 @@ export function OfficialShortCard({
       <Faces faces={faces} />
       <span className="wiki-ov-short-text">
         <span className="wiki-ov-short-title">{libraryTitle(video)}</span>
+        {showChannel && <span className="wiki-ov-short-channel">{video.channel.title}</span>}
         {views && <span className="wiki-ov-short-views">{views}</span>}
       </span>
     </button>

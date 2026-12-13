@@ -75,7 +75,7 @@ export function ChannelCard({
         />
         <div className="min-w-0 flex-1">
           <p className="type-label truncate">{channel.title}</p>
-          <p className="type-meta flex min-w-0 items-center gap-1.5">
+          <p className="type-meta flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
             <span className="cv-channel-state" data-health={health}>
               <HealthIcon aria-hidden className="size-3" />
               {healthLabel}
@@ -83,7 +83,7 @@ export function ChannelCard({
             <span className="cv-channel-kind" data-kind={channel.kind.toLowerCase()}>
               {KIND_NAMES[channel.kind]}
             </span>
-            <span className="truncate">{channel.handle ?? channel.channelId}</span>
+            <span className="min-w-0 truncate">{channel.handle ?? channel.channelId}</span>
           </p>
         </div>
         <Button

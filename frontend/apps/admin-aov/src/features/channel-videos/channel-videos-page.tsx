@@ -104,10 +104,10 @@ export function ChannelVideosPage() {
   const selected = selection.key === filterKey ? selection.ids : NO_IDS
   const videos = list.data?.pages.flatMap((page) => page.items) ?? []
   const total = list.data?.pages[0]?.totalElements
-  const lives = channels.data?.reduce((sum, item) => sum + item.counts.lives, 0)
   const chosenHero = heroId ? heroesById.get(heroId) : undefined
   const chosenChannel = channels.data?.find((item) => item.channelId === channel)
   const shownChannels = channels.data?.filter((item) => !kind || item.kind === kind)
+  const lives = (chosenChannel ? [chosenChannel] : shownChannels)?.reduce((sum, item) => sum + item.counts.lives, 0)
   const kindCount = (option: LibraryChannelKind) => channels.data?.filter((item) => item.kind === option).length
   const chooseKind = (option: LibraryChannelKind | undefined) => {
     setKind(option ?? ALL)

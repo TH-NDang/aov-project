@@ -40,7 +40,7 @@ function Rail({
   shape: "wide" | "tall"
   label: string
   faces: Map<string, HeroFace>
-  /** Off where every card is of one category, such as the creators' tips. */
+  /** Off where every card is of one category, such as the creators' tips; their Shorts then name the channel. */
   showCategory?: boolean
   onOpen: (video: LibraryVideo) => void
 }) {
@@ -51,7 +51,12 @@ function Rail({
       {videos.map((video) => (
         <li key={video.id}>
           {shape === "tall" ? (
-            <OfficialShortCard video={video} faces={facesOf(faces, video.heroIds)} onOpen={onOpen} />
+            <OfficialShortCard
+              video={video}
+              faces={facesOf(faces, video.heroIds)}
+              showChannel={!showCategory}
+              onOpen={onOpen}
+            />
           ) : (
             <OfficialVideoCard
               video={video}
@@ -194,6 +199,7 @@ export function HeroVideoHub({
               shape="tall"
               label={`${text("Shorts mẹo", "Tip Shorts")}: ${heroName}`}
               faces={faces}
+              showCategory={false}
               onOpen={(video) => short.open(video.id)}
             />
           )}
