@@ -24,8 +24,11 @@ import com.wikiaov.community.community.internal.social.persistence.CommunityRepo
 import com.wikiaov.community.community.internal.social.persistence.PageFollow;
 import com.wikiaov.community.community.internal.social.persistence.PageFollowRepository;
 import com.wikiaov.community.community.internal.social.persistence.PostLikeRepository;
+import com.wikiaov.community.platform.ApiException;
+import com.wikiaov.community.platform.ApiFieldError;
 import com.wikiaov.community.platform.CommunityActor;
 import com.wikiaov.community.platform.PageSlice;
+import com.wikiaov.community.platform.PlatformErrorCode;
 import com.wikiaov.community.tournament.CompetitionAssets;
 import java.time.Instant;
 import java.util.HashMap;
@@ -112,14 +115,26 @@ public class PageCommunity {
         return feedView(rows, null);
     }
 
+    /**
+     * The feed as the account reads it, with its own reactions. {@code about} keeps the posts about one subject, as in
+     * {@link #latest}; it does not go with {@code following}.
+     */
     @Transactional(readOnly = true)
-    public PageSlice<FeedPost> timeline(boolean following, String kind, int page, int size) {
+    public PageSlice<FeedPost> timeline(boolean following, String kind, @Nullable String about, int page, int size) {
         var actor = CommunityActor.require();
         var filter = PageChecks.postKindFilter(kind);
-        return feedView(
-                posts.published(following ? actor.key() : null, filter, null,
-                        PageProfiles.paging(page, size)),
-                actor);
+        var subject = PageChecks.about(about);
+        if (subject != null && following) {
+            throw new ApiException(PlatformErrorCode.INVALID_QUERY_PARAMETER,
+                    "Read the posts about a subject from every page, not only those followed.",
+                    List.of(new ApiFieldError("about", "INVALID_VALUE", "Invalid value.")));
+        }
+
+        var paging = PageProfiles.paging(page, size);
+        var rows = subject == null
+                ? posts.published(following ? actor.key() : null, filter, null, paging)
+                : posts.about(subject.kind(), subject.id(), subjects.page(subject), filter, null, paging);
+        return feedView(rows, actor);
     }
 
     /** One published post with its page, if any; {@code personal} reads it as the account, with its reaction. */

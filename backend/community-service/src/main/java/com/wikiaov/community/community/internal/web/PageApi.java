@@ -263,8 +263,8 @@ public interface PageApi {
     PageSlice<FeedPost> latestPosts(String kind, String q, String about, @Min(0) int page,
             @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
-    @Operation(operationId = "pageApi_timeline", summary = "Read the account's feed")
-    PageSlice<FeedPost> timeline(boolean following, String kind, @Min(0) int page,
+    @Operation(operationId = "pageApi_timeline", summary = "Read the account's feed", description = "`about` keeps the posts about one subject, as in the public list, with the reader's reactions; it does not go with `following` (`INVALID_QUERY_PARAMETER`).")
+    PageSlice<FeedPost> timeline(boolean following, String kind, String about, @Min(0) int page,
             @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
     /** Pages broadcasting now; see spec 04, live status. */

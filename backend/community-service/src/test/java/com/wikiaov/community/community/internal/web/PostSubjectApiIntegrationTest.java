@@ -118,6 +118,22 @@ class PostSubjectApiIntegrationTest {
     }
 
     @Test
+    void aSignedInReaderFindsThePostsAboutASubjectWithTheirOwnReactions() throws Exception {
+        String reader = "reader-" + UUID.randomUUID();
+        String hero = "hero:" + UUID.randomUUID();
+        var written = write("about-" + UUID.randomUUID(), Map.of("body", "Build", "publish", true, "subjects",
+                List.of(hero)));
+        api.send(as(post(ROOT + "/me/posts/" + written.path("id").asString() + "/like"), reader),
+                Map.of("liked", true), 200);
+
+        var feed = api.send(as(get(ROOT + "/me/feed").param("about", hero), reader), null, 200);
+
+        assertThat(feed.path("totalElements").asInt()).isEqualTo(1);
+        assertThat(feed.path("items").get(0).path("post").path("liked").asBoolean()).isTrue();
+        api.send(as(get(ROOT + "/me/feed").param("about", hero).param("following", "true"), reader), null, 400);
+    }
+
+    @Test
     void aMalformedSubjectToLookForIsABadQueryParameter() throws Exception {
         api.send(get(ROOT + "/posts").param("about", "nobody"), null, 400);
     }

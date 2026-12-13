@@ -319,10 +319,10 @@ public class PageController implements PageApi {
     @Override
     @GetMapping(path = ApiPaths.ROOT + "/me/feed", version = "1")
     public PageSlice<FeedPost> timeline(@RequestParam(defaultValue = "false") boolean following,
-            @RequestParam(required = false) String kind, @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        QueryParameters.requireOnly(request, Set.of("following", "kind", "page", "size"));
-        return social.timeline(following, kind, page, size);
+            @RequestParam(required = false) String kind, @RequestParam(required = false) String about,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        QueryParameters.requireOnly(request, Set.of("following", "kind", "about", "page", "size"));
+        return social.timeline(following, kind, about, page, size);
     }
 
     @Override
