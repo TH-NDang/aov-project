@@ -2,11 +2,9 @@ package com.wikiaov.community.community.internal.livechat.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -14,13 +12,11 @@ import com.wikiaov.community.community.internal.livechat.application.ChatHub.Cha
 import com.wikiaov.community.community.internal.livechat.application.ChatHub.Hidden;
 import com.wikiaov.community.community.internal.livechat.application.ChatHub.Messages;
 import com.wikiaov.community.community.internal.livechat.application.ChatHub.State;
-import com.wikiaov.community.community.internal.livechat.application.ChatHub.Translations;
 import com.wikiaov.community.community.internal.livechat.application.ChatHub.YouTubeState;
 import com.wikiaov.community.community.internal.livechat.application.port.YouTubeChatSource;
 import com.wikiaov.community.community.internal.livechat.domain.ChatMessage;
 import com.wikiaov.community.community.internal.livechat.domain.ChatRoomKey;
 import com.wikiaov.community.community.internal.livechat.domain.ChatSource;
-import com.wikiaov.community.community.internal.translation.application.ChatTranslations;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -28,7 +24,6 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -41,15 +36,12 @@ class ChatHubTest {
     final MovingClock clock = new MovingClock();
     final ChatStore store = mock(ChatStore.class);
     final ChatRooms rooms = mock(ChatRooms.class);
-    final ChatTranslations translations = mock(ChatTranslations.class);
     final FakeYouTube youtube = new FakeYouTube();
 
     ChatHub hub(int units) {
         var settings = new LiveChatSettings("key", "https://api", units, Duration.ofSeconds(12), 60, 100, 3,
-                Duration.ofSeconds(20), Duration.ofMinutes(30), Duration.ofSeconds(2), 12, Duration.ofMinutes(1), 40,
-                Duration.ofSeconds(3), 2000);
-        return new ChatHub(settings, store, rooms, youtube, new ChatQuota(units, clock), translations, Runnable::run,
-                clock);
+                Duration.ofSeconds(20), Duration.ofMinutes(30), Duration.ofSeconds(2), 12, Duration.ofMinutes(1));
+        return new ChatHub(settings, store, rooms, youtube, new ChatQuota(units, clock), Runnable::run, clock);
     }
 
     @Test
@@ -58,9 +50,9 @@ class ChatHubTest {
         when(store.newest(ROOM, 60)).thenReturn(List.of(first));
         var viewer = new Viewer();
 
-        hub(100).subscribe(new ChatRooms.Room(ROOM, true, null), viewer, null);
+        hub(100).subscribe(new ChatRooms.Room(ROOM, true, null), viewer);
 
-        assertThat(viewer.events).containsExactly(new State(true, YouTubeState.OFF, false),
+        assertThat(viewer.events).containsExactly(new State(true, YouTubeState.OFF),
                 new Messages(List.of(first), 0));
     }
 
@@ -68,7 +60,7 @@ class ChatHubTest {
     void aMessageWrittenThroughAnotherProcessArrivesOnceOnTheNextBeat() {
         var hub = hub(100);
         var viewer = new Viewer();
-        hub.subscribe(new ChatRooms.Room(ROOM, true, null), viewer, null);
+        hub.subscribe(new ChatRooms.Room(ROOM, true, null), viewer);
         var written = site("Đánh hay quá");
         when(store.since(eq(ROOM), any())).thenReturn(List.of(new ChatStore.Stored(written, false)));
 
@@ -86,8 +78,8 @@ class ChatHubTest {
         var one = new Viewer();
         var two = new Viewer();
         var state = new ChatRooms.Room(ROOM, true, "chat");
-        hub.subscribe(state, one, null);
-        hub.subscribe(state, two, null);
+        hub.subscribe(state, one);
+        hub.subscribe(state, two);
         var earlier = youtube("Trước khi vào");
         var later = youtube("Vừa xong");
         youtube.pages
@@ -109,55 +101,12 @@ class ChatHubTest {
     void aSpentQuotaPausesTheYouTubeChatWhileTheSiteChatGoesOn() {
         var hub = hub(0);
         var viewer = new Viewer();
-        hub.subscribe(new ChatRooms.Room(ROOM, true, "chat"), viewer, null);
+        hub.subscribe(new ChatRooms.Room(ROOM, true, "chat"), viewer);
 
         hub.tick();
 
         assertThat(youtube.tokens).isEmpty();
-        assertThat(viewer.events).contains(new State(true, YouTubeState.PAUSED, false));
-    }
-
-    @Test
-    void newMessagesAreTranslatedOnceForEveryViewerOfALanguage() {
-        var message = site("Gánh team đi anh");
-        when(store.newest(ROOM, 60)).thenReturn(List.of(message));
-        when(translations.enabled()).thenReturn(true);
-        when(translations.translate(eq("en-US"), anyList())).thenReturn(Map.of(message.id(), "Carry the team, bro"));
-        var hub = hub(100);
-        var english = new Viewer();
-        var alsoEnglish = new Viewer();
-        var asWritten = new Viewer();
-        var state = new ChatRooms.Room(ROOM, true, null);
-        hub.subscribe(state, english, "en-US");
-        hub.subscribe(state, alsoEnglish, "en-US");
-        hub.subscribe(state, asWritten, null);
-
-        hub.tick();
-        clock.move(Duration.ofSeconds(4));
-        hub.tick();
-
-        var translated = new Translations("en-US", Map.of(message.id(), "Carry the team, bro"));
-        assertThat(english.events).contains(translated);
-        assertThat(alsoEnglish.events).contains(translated);
-        assertThat(asWritten.events).noneMatch(Translations.class::isInstance);
-        verify(translations, times(1)).translate(eq("en-US"), anyList());
-    }
-
-    @Test
-    void aViewerArrivingLaterGetsTheTranslationsAlreadyMade() {
-        var message = site("Gánh team đi anh");
-        when(store.newest(ROOM, 60)).thenReturn(List.of(message));
-        when(translations.enabled()).thenReturn(true);
-        when(translations.translate(eq("en-US"), anyList())).thenReturn(Map.of(message.id(), "Carry the team, bro"));
-        var hub = hub(100);
-        var state = new ChatRooms.Room(ROOM, true, null);
-        hub.subscribe(state, new Viewer(), "en-US");
-        hub.tick();
-        var late = new Viewer();
-
-        hub.subscribe(state, late, "en-US");
-
-        assertThat(late.events).contains(new Translations("en-US", Map.of(message.id(), "Carry the team, bro")));
+        assertThat(viewer.events).contains(new State(true, YouTubeState.PAUSED));
     }
 
     @Test
@@ -167,7 +116,7 @@ class ChatHubTest {
         var hub = hub(100);
         var viewer = new Viewer();
         var state = new ChatRooms.Room(ROOM, true, null);
-        hub.subscribe(state, viewer, null);
+        hub.subscribe(state, viewer);
 
         hub.hidden(ROOM, message.id());
 
@@ -178,7 +127,7 @@ class ChatHubTest {
     @Test
     void aRoomNobodyFollowsIsLetGoAfterAWhile() {
         var hub = hub(100);
-        var subscription = hub.subscribe(new ChatRooms.Room(ROOM, true, null), new Viewer(), null);
+        var subscription = hub.subscribe(new ChatRooms.Room(ROOM, true, null), new Viewer());
 
         subscription.close();
         hub.tick();
@@ -194,13 +143,13 @@ class ChatHubTest {
     void aBroadcastThatEndsClosesTheRoomOnTheNextCheck() {
         var hub = hub(100);
         var viewer = new Viewer();
-        hub.subscribe(new ChatRooms.Room(ROOM, true, null), viewer, null);
+        hub.subscribe(new ChatRooms.Room(ROOM, true, null), viewer);
         when(rooms.room(ROOM)).thenReturn(new ChatRooms.Room(ROOM, false, null));
 
         clock.move(ChatHub.RECHECK);
         hub.tick();
 
-        assertThat(viewer.events).contains(new State(false, YouTubeState.OFF, false));
+        assertThat(viewer.events).contains(new State(false, YouTubeState.OFF));
     }
 
     static ChatMessage site(String text) {

@@ -31,20 +31,17 @@ export type LiveChatRoom = {
   videoId: string
   open: boolean
   youtube: LiveChatYouTube
-  translation: boolean
-  translationLocales: string[]
   messages: LiveChatMessage[]
 }
 
 /**
  * What the stream of a room sends, by event name. `spreadMillis` is how long the next batch of the same source is
- * away, so a viewer can let a batch in bit by bit; `texts` holds only the messages that needed a translation.
+ * away, so a viewer can let a batch in bit by bit.
  */
 export type LiveChatEvent =
-  | { type: "state"; open: boolean; youtube: LiveChatYouTube; translation: boolean }
+  | { type: "state"; open: boolean; youtube: LiveChatYouTube }
   | { type: "messages"; messages: LiveChatMessage[]; spreadMillis: number }
   | { type: "hidden"; ids: string[] }
-  | { type: "translations"; locale: string; texts: Record<string, string> }
 
 /** A room followed now on one process of the service, with how many follow it. */
 export type LiveChatFollowedRoom = { platform: string; videoId: string; viewers: number }

@@ -33,12 +33,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *            messages one account may write in a minute, in all rooms
  * @param repeatWindow
  *            how long the same message may not be written again by the same account
- * @param translationBatch
- *            messages translated in one call
- * @param translationEvery
- *            how often new messages of a room are translated for the viewers who asked
- * @param translationsPerHour
- *            messages of one room translated into one language per hour at most
  */
 @ConfigurationProperties("community.live-chat")
 public record LiveChatSettings(
@@ -53,10 +47,7 @@ public record LiveChatSettings(
         Duration streamTimeout,
         Duration minGap,
         int perMinute,
-        Duration repeatWindow,
-        int translationBatch,
-        Duration translationEvery,
-        int translationsPerHour
+        Duration repeatWindow
 ) {
     public LiveChatSettings {
         youtubeApiKey = youtubeApiKey == null || youtubeApiKey.isBlank() ? null : youtubeApiKey.strip();
@@ -64,11 +55,10 @@ public record LiveChatSettings(
             throw new IllegalArgumentException("The live chat needs the URL of the YouTube Data API.");
         }
         if (youtubeDailyUnits < 0 || recent < 1 || recent > 200 || maxListeners < 1 || maxRelays < 0
-                || perMinute < 1 || translationBatch < 1 || translationBatch > 100 || translationsPerHour < 0) {
+                || perMinute < 1) {
             throw new IllegalArgumentException("Live chat limits must be positive and fit their ranges.");
         }
-        for (var duration : new Duration[] {youtubeInterval, heartbeat, streamTimeout, minGap, repeatWindow,
-                translationEvery}) {
+        for (var duration : new Duration[] {youtubeInterval, heartbeat, streamTimeout, minGap, repeatWindow}) {
             if (duration == null || duration.isNegative()) {
                 throw new IllegalArgumentException("Live chat durations must not be negative.");
             }

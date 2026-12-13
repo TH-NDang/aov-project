@@ -4,18 +4,15 @@ import com.wikiaov.community.community.internal.livechat.application.port.YouTub
 import com.wikiaov.community.community.internal.livechat.domain.ChatMessage;
 import com.wikiaov.community.community.internal.livechat.domain.ChatRoomKey;
 import com.wikiaov.community.community.internal.livechat.domain.ChatSource;
-import com.wikiaov.community.community.internal.translation.application.ChatTranslations;
 import com.wikiaov.community.platform.ApiException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -31,8 +28,7 @@ import org.slf4j.LoggerFactory;
 /**
  * The rooms viewers follow now, in memory (ADR-046). Each second the hub reads what was written in its rooms, so every
  * process of the service passes on messages written through another; while a room has viewers it reads the YouTube chat
- * of its broadcast once for all of them, and translates new messages once for each language its viewers asked for. A
- * room nobody follows for {@link #IDLE} is let go.
+ * of its broadcast once for all of them. A room nobody follows for {@link #IDLE} is let go.
  */
 public class ChatHub implements AutoCloseable {
     /** How long a room nobody follows is kept. */
@@ -43,9 +39,6 @@ public class ChatHub implements AutoCloseable {
     static final Duration RECHECK = Duration.ofMinutes(1);
     /** The wait after a reading of the YouTube chat failed for a reason that may pass. */
     static final Duration YOUTUBE_RETRY = Duration.ofMinutes(1);
-    /** The wait after a translation failed, and after translation turned out to be off. */
-    static final Duration TRANSLATION_RETRY = Duration.ofSeconds(30);
-    static final Duration TRANSLATION_OFF_RETRY = Duration.ofMinutes(10);
     private static final int SEEN = 4_000;
     private static final Logger LOG = LoggerFactory.getLogger(ChatHub.class);
 
@@ -54,7 +47,6 @@ public class ChatHub implements AutoCloseable {
     private final ChatRooms rooms;
     private final YouTubeChatSource youtube;
     private final ChatQuota quota;
-    private final ChatTranslations translations;
     private final Executor executor;
     private final Clock clock;
     private final Map<ChatRoomKey, LiveRoom> live = new ConcurrentHashMap<>();
@@ -63,13 +55,12 @@ public class ChatHub implements AutoCloseable {
     private final AtomicInteger listeners = new AtomicInteger();
 
     public ChatHub(LiveChatSettings settings, ChatStore store, ChatRooms rooms, YouTubeChatSource youtube,
-            ChatQuota quota, ChatTranslations translations, Executor executor, Clock clock) {
+            ChatQuota quota, Executor executor, Clock clock) {
         this.settings = settings;
         this.store = store;
         this.rooms = rooms;
         this.youtube = youtube;
         this.quota = quota;
-        this.translations = translations;
         this.executor = executor;
         this.clock = clock;
     }
@@ -92,16 +83,10 @@ public class ChatHub implements AutoCloseable {
     public sealed interface ChatEvent {
     }
 
-    /**
-     * How the room stands.
-     *
-     * @param translation
-     *            whether translation can run now; a viewer who asked for it sees it pause when it cannot
-     */
+    /** How the room stands. */
     public record State(
             boolean open,
-            YouTubeState youtube,
-            boolean translation
+            YouTubeState youtube
     ) implements ChatEvent {
     }
 
@@ -118,13 +103,6 @@ public class ChatHub implements AutoCloseable {
     /** Messages taken down, by id. */
     public record Hidden(
             List<String> ids
-    ) implements ChatEvent {
-    }
-
-    /** Messages in the viewer's language, by id. */
-    public record Translations(
-            String locale,
-            Map<String, String> texts
     ) implements ChatEvent {
     }
 
@@ -169,33 +147,23 @@ public class ChatHub implements AutoCloseable {
         }
     }
 
-    /**
-     * Follows a room: the viewer first gets how it stands and its latest messages, then everything new.
-     *
-     * @param locale
-     *            the language the viewer reads the chat in, or null to read it as written
-     */
-    public Subscription subscribe(ChatRooms.Room state, Listener listener, @Nullable String locale) {
+    /** Follows a room: the viewer first gets how it stands and its latest messages, then everything new. */
+    public Subscription subscribe(ChatRooms.Room state, Listener listener) {
         if (listeners.incrementAndGet() > settings.maxListeners()) {
             listeners.decrementAndGet();
             throw new ApiException(LiveChatErrorCode.LIVE_CHAT_FULL, "Too many viewers follow the chat now.");
         }
         var room = room(state);
         List<ChatMessage> recent;
-        Map<String, String> translated;
         State now;
         synchronized (room) {
-            room.listeners.put(listener, locale == null ? "" : locale);
+            room.listeners.add(listener);
             room.emptySince = null;
             recent = room.recent();
-            translated = locale == null ? Map.of() : room.translated(locale, recent);
-            now = room.state(translations.enabled());
+            now = room.state();
         }
         listener.deliver(now);
         listener.deliver(new Messages(recent, 0));
-        if (!translated.isEmpty()) {
-            listener.deliver(new Translations(locale, translated));
-        }
         return new Subscription(room, listener);
     }
 
@@ -278,11 +246,6 @@ public class ChatHub implements AutoCloseable {
         if (room.youtubeDue(now)) {
             run(() -> readYouTube(room));
         }
-        for (var locale : room.locales()) {
-            if (room.translationDue(locale, now)) {
-                run(() -> translate(room, locale));
-            }
-        }
         if (!now.isBefore(room.lastPing.plus(settings.heartbeat()))) {
             room.lastPing = now;
             room.broadcast(new Ping());
@@ -342,7 +305,7 @@ public class ChatHub implements AutoCloseable {
                 room.chatId = null;
             }
             if (wasOpen != room.open || wasYouTube != room.youtube) {
-                changed = room.state(translations.enabled());
+                changed = room.state();
             }
         }
         if (changed != null) {
@@ -402,7 +365,7 @@ public class ChatHub implements AutoCloseable {
                     if (page.ended()) {
                         room.chatId = null;
                     }
-                    changed = room.state(translations.enabled());
+                    changed = room.state();
                 }
             }
             // The first reading brings what was said before anyone here followed: shown at once, not spread out.
@@ -429,51 +392,11 @@ public class ChatHub implements AutoCloseable {
                 if (state == YouTubeState.ENDED) {
                     room.chatId = null;
                 }
-                changed = room.state(translations.enabled());
+                changed = room.state();
             }
         }
         if (changed != null) {
             room.broadcast(changed);
-        }
-    }
-
-    private void translate(LiveRoom room, String locale) {
-        List<ChatTranslations.Line> lines;
-        synchronized (room) {
-            lines = room.untranslated(locale, settings.translationBatch()).stream()
-                    .map(message -> new ChatTranslations.Line(message.id(), message.text())).toList();
-        }
-        Map<String, String> texts = Map.of();
-        Instant retry = null;
-        try {
-            if (!lines.isEmpty()) {
-                texts = translations.translate(locale, lines);
-            }
-        } catch (ApiException failure) {
-            boolean off = !translations.enabled();
-            retry = clock.instant().plus(off ? TRANSLATION_OFF_RETRY : TRANSLATION_RETRY);
-            if (off) {
-                room.broadcast(locale, room.stateNow(false));
-            }
-        } finally {
-            synchronized (room) {
-                var work = room.work(locale);
-                work.running = false;
-                work.next = retry != null ? retry : clock.instant().plus(settings.translationEvery());
-                if (!texts.isEmpty()) {
-                    work.count(texts.size(), clock.instant());
-                }
-                texts.forEach(work.done::put);
-            }
-        }
-        var shown = new LinkedHashMap<String, String>();
-        texts.forEach((id, text) -> {
-            if (!text.isEmpty()) {
-                shown.put(id, text);
-            }
-        });
-        if (!shown.isEmpty()) {
-            room.broadcast(locale, new Translations(locale, shown));
         }
     }
 
@@ -519,12 +442,11 @@ public class ChatHub implements AutoCloseable {
     /** A followed room: its viewers, its latest messages and the work it has under way. */
     private final class LiveRoom {
         final ChatRoomKey key;
-        final Map<Listener, String> listeners = new ConcurrentHashMap<>();
+        final Set<Listener> listeners = ConcurrentHashMap.newKeySet();
         final Deque<ChatMessage> site = new ArrayDeque<>();
         final Deque<ChatMessage> platform = new ArrayDeque<>();
         final Map<String, Boolean> seen = bounded(SEEN);
         final Map<String, Boolean> gone = bounded(SEEN);
-        final Map<String, Work> work = new LinkedHashMap<>();
         @Nullable
         Instant emptySince;
         @Nullable
@@ -568,24 +490,8 @@ public class ChatHub implements AutoCloseable {
                     .sorted(Comparator.comparing(ChatMessage::at).thenComparing(ChatMessage::id)).toList();
         }
 
-        State state(boolean translation) {
-            return new State(open, youtube, translation);
-        }
-
-        State stateNow(boolean translation) {
-            synchronized (this) {
-                return state(translation);
-            }
-        }
-
-        Set<String> locales() {
-            var wanted = new LinkedHashSet<String>();
-            listeners.values().forEach(locale -> {
-                if (!locale.isEmpty()) {
-                    wanted.add(locale);
-                }
-            });
-            return wanted;
+        State state() {
+            return new State(open, youtube);
         }
 
         boolean youtubeDue(Instant now) {
@@ -603,7 +509,7 @@ public class ChatHub implements AutoCloseable {
                             nextYouTube = now.plus(YOUTUBE_RETRY);
                             if (youtube != YouTubeState.PAUSED) {
                                 youtube = YouTubeState.PAUSED;
-                                broadcast(state(translations.enabled()));
+                                broadcast(state());
                             }
                             return false;
                         }
@@ -615,79 +521,8 @@ public class ChatHub implements AutoCloseable {
             }
         }
 
-        boolean translationDue(String locale, Instant now) {
-            synchronized (this) {
-                var job = work(locale);
-                if (job.running || now.isBefore(job.next) || job.spent(now) >= settings.translationsPerHour()
-                        || untranslated(locale, 1).isEmpty()) {
-                    return false;
-                }
-                job.running = true;
-                return true;
-            }
-        }
-
-        Work work(String locale) {
-            return work.computeIfAbsent(locale, ignored -> new Work());
-        }
-
-        /** Messages not yet translated into the language, newest first. */
-        List<ChatMessage> untranslated(String locale, int size) {
-            var done = work(locale).done;
-            var all = recent();
-            var waiting = new ArrayList<ChatMessage>();
-            for (int index = all.size() - 1; index >= 0 && waiting.size() < size; index--) {
-                if (!done.containsKey(all.get(index).id())) {
-                    waiting.add(all.get(index));
-                }
-            }
-            return waiting;
-        }
-
-        /** What is known of the messages in the language, leaving out those that needed none. */
-        Map<String, String> translated(String locale, Collection<ChatMessage> messages) {
-            var done = work(locale).done;
-            var found = new LinkedHashMap<String, String>();
-            for (var message : messages) {
-                var text = done.get(message.id());
-                if (text != null && !text.isEmpty()) {
-                    found.put(message.id(), text);
-                }
-            }
-            return found;
-        }
-
         void broadcast(ChatEvent event) {
-            listeners.keySet().forEach(listener -> listener.deliver(event));
-        }
-
-        void broadcast(String locale, ChatEvent event) {
-            listeners.forEach((listener, wanted) -> {
-                if (wanted.equals(locale)) {
-                    listener.deliver(event);
-                }
-            });
-        }
-    }
-
-    /** The translation of a room into one language. */
-    private static final class Work {
-        final Map<String, String> done = bounded(SEEN);
-        final Deque<Instant> hour = new ArrayDeque<>();
-        boolean running;
-        Instant next = Instant.EPOCH;
-
-        void count(int messages, Instant now) {
-            for (int index = 0; index < messages; index++) {
-                hour.addLast(now);
-            }
-        }
-
-        int spent(Instant now) {
-            while (!hour.isEmpty() && !hour.peekFirst().isAfter(now.minus(Duration.ofHours(1)))) {
-                hour.pollFirst();
-            }
-            return hour.size();
+            listeners.forEach(listener -> listener.deliver(event));
         }
     }
 

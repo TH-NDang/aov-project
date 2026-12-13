@@ -6,8 +6,6 @@ import com.wikiaov.community.community.internal.livechat.application.ChatHub.You
 import com.wikiaov.community.community.internal.livechat.domain.ChatMessage;
 import com.wikiaov.community.community.internal.livechat.domain.ChatRoomKey;
 import com.wikiaov.community.community.internal.livechat.domain.ChatText;
-import com.wikiaov.community.community.internal.translation.application.ChatTranslations;
-import com.wikiaov.community.community.internal.translation.application.TranslationErrorCode;
 import com.wikiaov.community.platform.ApiException;
 import com.wikiaov.community.platform.CommunityActor;
 import java.time.Clock;
@@ -35,16 +33,13 @@ public class LiveChats {
     private final ChatHub hub;
     private final ChatStore store;
     private final LiveChatSettings settings;
-    private final ChatTranslations translations;
     private final Clock clock = Clock.systemUTC();
 
-    LiveChats(ChatRooms rooms, ChatHub hub, ChatStore store, LiveChatSettings settings,
-            ChatTranslations translations) {
+    LiveChats(ChatRooms rooms, ChatHub hub, ChatStore store, LiveChatSettings settings) {
         this.rooms = rooms;
         this.hub = hub;
         this.store = store;
         this.settings = settings;
-        this.translations = translations;
     }
 
     /**
@@ -56,8 +51,6 @@ public class LiveChats {
             String videoId,
             boolean open,
             YouTubeState youtube,
-            boolean translation,
-            List<String> translationLocales,
             List<ChatMessage> messages
     ) {
     }
@@ -65,24 +58,13 @@ public class LiveChats {
     public RoomView room(String platform, String videoId) {
         var state = rooms.room(key(platform, videoId));
         var snapshot = hub.snapshot(state);
-        boolean translation = translations.enabled();
         return new RoomView(state.key().platform(), state.key().videoId(), state.open(), snapshot.youtube(),
-                translation, translation ? translations.locales() : List.of(), snapshot.messages());
+                snapshot.messages());
     }
 
-    /**
-     * Follows a room for as long as the subscription is open.
-     *
-     * @param locale
-     *            the language to read the chat in, or null to read it as written
-     */
-    public Subscription follow(String platform, String videoId, @Nullable String locale, Listener listener) {
-        if (locale != null && !translations.supports(locale)) {
-            throw new ApiException(TranslationErrorCode.TRANSLATION_UNSUPPORTED_LOCALE,
-                    "Chat is translated into " + String.join(", ", translations.locales()) + ".",
-                    Map.of("locales", translations.locales()));
-        }
-        return hub.subscribe(rooms.room(key(platform, videoId)), listener, locale);
+    /** Follows a room for as long as the subscription is open. */
+    public Subscription follow(String platform, String videoId, Listener listener) {
+        return hub.subscribe(rooms.room(key(platform, videoId)), listener);
     }
 
     /** Writes in a room as the account signed in. */

@@ -97,13 +97,6 @@
 .hub-chat-text {
   color: var(--hub-text);
 }
-.hub-chat-text[data-toggle] {
-  cursor: pointer;
-}
-.hub-chat-text[data-translated] {
-  text-decoration: underline dotted color-mix(in srgb, var(--hub-text) 35%, transparent);
-  text-underline-offset: 4px;
-}
 .hub-chat-remove {
   display: grid;
   width: 28px;
