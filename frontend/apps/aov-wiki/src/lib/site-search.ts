@@ -3,7 +3,9 @@ import { foldSearchText } from "@aov/ui/lib/search-text"
 /**
  * The matching of the Wiki's one search, without React: how well a name answers what was typed, the parts of a name to
  * light, and a short piece of a long text around the words found. Text is compared folded (no accents, the crossed d
- * as d, lower case), so a search typed without accents finds an accented name.
+ * as d, lower case), so a search typed without accents finds an accented name. A letter typed with its marks must
+ * carry the same marks in the name (a "u" typed with an acute accent finds neither a plain "u" nor one with a hook);
+ * only when nothing answers that way do the marks stop counting, so a slip of an accent still finds something.
  */
 
 /**
@@ -33,17 +35,27 @@ export const MATCH_RANK = {
 /** The best rank that still counts as the answer the reader meant, worth a card of its own. */
 export const CONFIDENT_RANK = MATCH_RANK.start
 
-export interface SearchQuery {
+/** A text folded three ways: whole, cut into words, and with the separators left out. */
+interface FoldedForms {
   folded: string
   words: string[]
   joined: string
 }
 
-/** A name folded once, for comparing against every search. */
-export interface SearchName {
-  folded: string
-  words: string[]
-  joined: string
+/**
+ * The search as typed, folded. `marked` holds the same three forms in lower case with the accents kept, letter for
+ * letter; it is there only while the search carries an accent, so that letter must carry it in a name too.
+ */
+export interface SearchQuery extends FoldedForms {
+  marked?: FoldedForms
+}
+
+/**
+ * A name folded once, for comparing against every search, with the same forms in lower case keeping their accents
+ * (`marked`), letter for letter; left out for a name where some letter does not fold to exactly one letter.
+ */
+export interface SearchName extends FoldedForms {
+  marked?: FoldedForms
 }
 
 /** What a search reads of an entry. */
@@ -60,27 +72,74 @@ export interface PreparedSearchable {
   names: SearchName[]
   related: SearchName[]
   text: string
+  /** The text in lower case with its accents kept, letter for letter with `text`; absent where they do not line up. */
+  markedText?: string
+}
+
+function forms(text: string): FoldedForms {
+  return { folded: text, words: text.split(SEPARATORS).filter(Boolean), joined: text.replace(SEPARATORS, "") }
+}
+
+/** The text in lower case with its accents kept, when it lines up letter for letter with its folded form. */
+function marked(text: string, folded: string) {
+  const kept = text.normalize("NFC").toLowerCase()
+  return kept.length === folded.length ? kept : undefined
 }
 
 function prepareName(text: string): SearchName {
-  const folded = foldSearchText(text).replace(/\s+/gu, " ").trim()
-  return { folded, words: folded.split(SEPARATORS).filter(Boolean), joined: folded.replace(SEPARATORS, "") }
+  const spaced = text.replace(/\s+/gu, " ").trim()
+  const folded = foldSearchText(spaced)
+  const kept = marked(spaced, folded)
+  return { ...forms(folded), marked: kept === undefined ? undefined : forms(kept) }
 }
 
 /** The search as typed, folded; undefined while it holds no letter or digit. */
 export function searchQuery(text: string): SearchQuery | undefined {
   const name = prepareName(text)
-  return name.joined ? name : undefined
+  if (!name.joined) return undefined
+  // Marks count only where the search carries one.
+  return name.marked && name.marked.folded !== name.folded ? name : { ...name, marked: undefined }
+}
+
+/** The same search with its accents no longer counting. */
+export function withoutMarks(query: SearchQuery): SearchQuery {
+  return query.marked ? { ...query, marked: undefined } : query
 }
 
 export function prepareSearchable(entry: Searchable): PreparedSearchable {
   const names = (list: readonly string[] = []) => list.filter((name) => name.trim()).map(prepareName)
-  return {
-    names: names(entry.names),
-    related: names(entry.related),
-    text: entry.text ? foldSearchText(entry.text).replace(/\s+/gu, " ") : "",
-  }
+  const spaced = entry.text ? entry.text.replace(/\s+/gu, " ") : ""
+  const text = spaced ? foldSearchText(spaced) : ""
+  return { names: names(entry.names), related: names(entry.related), text, markedText: marked(spaced, text) }
 }
+
+/**
+ * Whether `typed` shows in `text` at `at`. Both are folded; where the typed letter carries marks (`typedMarks`
+ * differs from `typed` there) the text must carry the same ones (`textMarks`). Without the marks of either side only
+ * the folded letters are compared.
+ */
+function fitsAt(
+  text: string,
+  textMarks: string | undefined,
+  typed: string,
+  typedMarks: string | undefined,
+  at: number,
+) {
+  if (!text.startsWith(typed, at)) return false
+  if (!typedMarks || !textMarks) return true
+  for (let index = 0; index < typed.length; index++)
+    if (typedMarks[index] !== typed[index] && textMarks[at + index] !== typedMarks[index]) return false
+  return true
+}
+
+/** Every place `typed` shows in `text` with its marks, first to last. */
+function* placesOf(text: string, textMarks: string | undefined, typed: string, typedMarks: string | undefined) {
+  for (let at = text.indexOf(typed); at >= 0; at = text.indexOf(typed, at + 1))
+    if (fitsAt(text, textMarks, typed, typedMarks, at)) yield at
+}
+
+const holds = (text: string, textMarks: string | undefined, typed: string, typedMarks: string | undefined) =>
+  !placesOf(text, textMarks, typed, typedMarks).next().done
 
 /**
  * Whether two words differ by at most one letter: one changed, missing, extra, or two neighbours swapped. Only the
@@ -114,11 +173,33 @@ function withinOneEdit(a: string, b: string) {
  */
 export function nameRank(name: SearchName, query: SearchQuery, typos = true): number | undefined {
   if (!name.joined) return undefined
-  if (name.folded === query.folded || name.joined === query.joined) return MATCH_RANK.exact
-  if (name.folded.startsWith(query.folded) || name.joined.startsWith(query.joined)) return MATCH_RANK.start
-  if (query.words.every((typed) => name.words.some((word) => word.startsWith(typed)))) return MATCH_RANK.words
-  if (name.folded.includes(query.folded) || name.joined.includes(query.joined)) return MATCH_RANK.inside
-  if (!typos) return undefined
+  const marks = query.marked
+  const own = marks && name.marked
+  const is = (text: string, textMarks: string | undefined, typed: string, typedMarks: string | undefined) =>
+    text.length === typed.length && fitsAt(text, textMarks, typed, typedMarks, 0)
+  if (
+    is(name.folded, own?.folded, query.folded, marks?.folded) ||
+    is(name.joined, own?.joined, query.joined, marks?.joined)
+  )
+    return MATCH_RANK.exact
+  if (
+    fitsAt(name.folded, own?.folded, query.folded, marks?.folded, 0) ||
+    fitsAt(name.joined, own?.joined, query.joined, marks?.joined, 0)
+  )
+    return MATCH_RANK.start
+  if (
+    query.words.every((typed, at) =>
+      name.words.some((word, index) => fitsAt(word, own?.words[index], typed, marks?.words[at], 0)),
+    )
+  )
+    return MATCH_RANK.words
+  if (
+    holds(name.folded, own?.folded, query.folded, marks?.folded) ||
+    holds(name.joined, own?.joined, query.joined, marks?.joined)
+  )
+    return MATCH_RANK.inside
+  // A slip of one letter is forgiven only in a search whose accents no longer count.
+  if (!typos || marks) return undefined
   // A slip of one letter is only forgiven in a word long enough to tell it from another.
   if (
     query.joined.length >= 4 &&
@@ -146,13 +227,17 @@ export function searchRank(entry: PreparedSearchable, query: SearchQuery, typos 
   }
   if (best !== undefined) return best
   // Three letters or more, as typed and starting a word: words scattered over a long text find what was not meant.
-  if (entry.text && query.joined.length >= 3 && startsWordIn(entry.text, query.folded)) return MATCH_RANK.text
+  if (entry.text && query.joined.length >= 3 && startsWordIn(entry, query)) return MATCH_RANK.text
   return undefined
 }
 
-/** Each character of the folded text with the place in the original text it came from. */
+/**
+ * Each character of the folded text with the place in the original text it came from, and the same letters in lower
+ * case keeping their accents (`marks`), one for each folded letter.
+ */
 function foldWithPlaces(text: string) {
   let folded = ""
+  const marks: string[] = []
   const starts: number[] = []
   const ends: number[] = []
   let offset = 0
@@ -162,30 +247,43 @@ function foldWithPlaces(text: string) {
     for (let index = 0; index < plain.length; index++) {
       starts.push(offset)
       ends.push(offset + letter.length)
+      marks.push(plain.length === 1 ? letter.toLowerCase() : plain[index]!)
     }
     // A mark written apart from its letter (a decomposed accent) belongs to the letter before it, so a lit part never
-    // ends between the two.
-    if (!plain.length && ends.length) ends[ends.length - 1] = offset + letter.length
+    // ends between the two, and the letter keeps the mark.
+    if (!plain.length && ends.length) {
+      ends[ends.length - 1] = offset + letter.length
+      marks[marks.length - 1] = (marks[marks.length - 1]! + letter).normalize("NFC")
+    }
     offset += letter.length
   }
-  return { folded, starts, ends }
+  const kept = marks.map((mark) => (mark.length === 1 ? mark : "\u0000")).join("")
+  return { folded, marks: kept, starts, ends }
 }
 
 const isWordStart = (folded: string, at: number) => at === 0 || /[\s'’\-.:·,()/]/u.test(folded[at - 1]!)
 
-/** Whether `needle` shows in `folded` at the start of a word. */
-function startsWordIn(folded: string, needle: string) {
-  for (let at = folded.indexOf(needle); at >= 0; at = folded.indexOf(needle, at + 1))
-    if (isWordStart(folded, at)) return true
+/** Whether the search shows in the entry's longer text, as typed (marks too) and at the start of a word. */
+function startsWordIn(entry: PreparedSearchable, query: SearchQuery) {
+  for (const at of placesOf(entry.text, entry.markedText, query.folded, query.marked?.folded))
+    if (isWordStart(entry.text, at)) return true
   return false
 }
 
-/** Where `needle` first shows in `folded`, at the start of a word when it shows there at all. */
-function firstPlace(folded: string, needle: string) {
-  let at = folded.indexOf(needle)
-  const first = at
-  while (at >= 0 && !isWordStart(folded, at)) at = folded.indexOf(needle, at + 1)
-  return at >= 0 ? at : first
+/**
+ * Where `needle` first shows in `folded`: with its marks at the start of a word, else with its marks anywhere, else
+ * at the start of a word, else anywhere.
+ */
+function firstPlace(folded: string, marks: string, needle: string, needleMarks: string | undefined) {
+  let best = -1
+  let bestScore = -1
+  for (let at = folded.indexOf(needle); at >= 0; at = folded.indexOf(needle, at + 1)) {
+    const score =
+      (needleMarks && fitsAt(folded, marks, needle, needleMarks, at) ? 2 : 0) + (isWordStart(folded, at) ? 1 : 0)
+    if (score > bestScore) [best, bestScore] = [at, score]
+    if (score === 3 || (!needleMarks && score === 1)) break
+  }
+  return best
 }
 
 /**
@@ -195,14 +293,14 @@ function firstPlace(folded: string, needle: string) {
 export function matchRanges(text: string, search: string): [number, number][] {
   const query = searchQuery(search)
   if (!query) return []
-  const { folded, starts, ends } = foldWithPlaces(text)
+  const { folded, marks, starts, ends } = foldWithPlaces(text)
   const range = (at: number, length: number): [number, number] => [starts[at]!, ends[at + length - 1]!]
 
-  const whole = firstPlace(folded, query.folded)
+  const whole = firstPlace(folded, marks, query.folded, query.marked?.folded)
   if (whole >= 0) return [range(whole, query.folded.length)]
 
-  const found = query.words.flatMap((word) => {
-    const at = firstPlace(folded, word)
+  const found = query.words.flatMap((word, index) => {
+    const at = firstPlace(folded, marks, word, query.marked?.words[index])
     return at >= 0 ? [range(at, word.length)] : []
   })
   if (found.length) return merged(found)
@@ -283,8 +381,10 @@ export interface RankOptions {
 }
 
 /**
- * Every entry the search finds, best first. Slips of one letter are forgiven only when no name answers what was typed
- * as it is: otherwise every short word one letter away ("song" for "rong") would bury the names that do.
+ * Every entry the search finds, best first. A search typed with accents first finds only what carries them; when
+ * nothing does, the accents stop counting. Slips of one letter are forgiven only when no name answers what was typed
+ * as it is: otherwise every short word one letter away ("song" for "rong") would bury the names that do. A search
+ * with accents that found something without them is not stretched further.
  */
 export function rankEntries<T extends RankableEntry>(
   entries: readonly T[],
@@ -292,17 +392,20 @@ export function rankEntries<T extends RankableEntry>(
   locale: string,
   { worstRank = {} }: RankOptions = {},
 ): RankedEntry<T>[] {
-  const find = (typos: boolean) => {
+  const find = (search: SearchQuery, typos: boolean) => {
     const found: RankedEntry<T>[] = []
     for (const entry of entries) {
-      const rank = searchRank(entry.search, query, typos)
+      const rank = searchRank(entry.search, search, typos)
       const worst = worstRank[entry.kind]
       if (rank !== undefined && (worst === undefined || rank <= worst)) found.push({ entry, rank })
     }
     return found
   }
-  let ranked = find(false)
-  if (!ranked.some((result) => result.rank < MATCH_RANK.text)) ranked = find(true)
+  const plain = withoutMarks(query)
+  let ranked = find(query, false)
+  if (!ranked.length && query.marked) ranked = find(plain, false)
+  if (!ranked.some((result) => result.rank < MATCH_RANK.text) && !(query.marked && ranked.length))
+    ranked = find(plain, true)
   const collator = new Intl.Collator(locale, { sensitivity: "base", numeric: true })
   return ranked.sort(
     (a, b) =>

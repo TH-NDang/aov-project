@@ -1,6 +1,6 @@
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { localeText } from "@aov/ui/lib/locale-text"
-import { Fragment, useMemo, useRef, useState, type ReactNode, type RefObject } from "react"
+import { Fragment, useMemo, useRef, useState, type ReactElement, type ReactNode, type RefObject } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@aov/ui/components/sheet"
 import { WikiIcon } from "./wiki-icon"
@@ -33,6 +33,22 @@ const RECENT_SHOWN = 8
 /** The hero's own page, where a picked hero goes unless the switch is told otherwise. */
 const heroPage = (code: string) => `/hero/${code}`
 
+/** What a page that narrows itself to one hero, such as the skins, asks of the list instead of the usual one. */
+export interface HeroListShape {
+  /** The heroes to list, by code: those the page has something of. */
+  among?: ReadonlySet<string>
+  /** Each hero once, not each of its forms, for what belongs to the hero as a whole (skins). */
+  whole?: boolean
+  /** A group first, in place of the heroes the update changed (whose marks go too): its heading, its heroes in order. */
+  lead?: { title: string; codes: readonly string[] }
+  /** A count at the foot of each hero's picture. */
+  note?: (hero: HeroListItem) => { value: string; label: string } | undefined
+  /** The list's own title. */
+  title?: string
+  /** The words of the way to leave the hero out. */
+  clearLabel?: string
+}
+
 function HeroPicker({
   currentHeroId,
   returnTo,
@@ -40,9 +56,11 @@ function HeroPicker({
   clearPath,
   onPick,
   searchRef,
+  shape,
 }: {
   currentHeroId?: string
   returnTo?: string
+  shape?: HeroListShape
   /** Where a picked hero goes; without it, the hero's own page (a form's place on its hero's page). */
   heroPath?: (code: string) => string
   clearPath?: string
@@ -65,8 +83,18 @@ function HeroPicker({
   // Read once as the list opens: the heroes this reader opened last, without the one being read.
   const [recentCodes] = useState(readRecentHeroes)
   const needle = normalizedHeroSearch(search)
-  // A hero with forms is listed as each of its forms, side by side, as the hero library lists them (ADR-024).
-  const all = useMemo(() => libraryHeroes(query.data?.items ?? []), [query.data])
+  // A hero with forms is listed as each of its forms, side by side, as the hero library lists them (ADR-024), unless the
+  // page reads the hero as a whole.
+  const whole = !!shape?.whole
+  const among = shape?.among
+  const all = useMemo(() => {
+    const items = query.data?.items ?? []
+    const listed = whole ? [...items] : libraryHeroes(items)
+    return among ? listed.filter((hero) => among.has(hero.code)) : listed
+  }, [query.data, whole, among])
+  const lead = shape?.lead
+  const leading = lead ? lead.codes.flatMap((code) => all.filter((hero) => hero.code === code)) : []
+  const noteOf = (hero: HeroListItem) => shape?.note?.(hero)
   const pathOf = (hero: HeroListItem) => (heroPath ? heroPath(hero.code) : (hero.path ?? heroPage(hero.code)))
   const recent = recentCodes
     .flatMap((code) => all.filter((hero) => hero.code === code && hero.id !== currentHeroId))
@@ -75,7 +103,7 @@ function HeroPicker({
   const changes = usePublishedChanges("HERO")
   const update = changes.patches.length === 1 ? changes.patches[0]?.variant : undefined
   const kindById = new Map([...changes.subjects.values()].map((subject) => [subject.id, subject.kind]))
-  const kindOf = (hero: HeroListItem) => kindById.get(hero.id)
+  const kindOf = (hero: HeroListItem) => (lead ? undefined : kindById.get(hero.id))
   const changed = all.filter((hero) => kindOf(hero))
   // Unfiltered, every hero is listed by the name the reader sees, each letter opened by its index tile as in the library.
   const runs = heroRuns(all, "name", {
@@ -123,6 +151,7 @@ function HeroPicker({
       from={returnTo}
       current={hero.id === currentHeroId}
       kind={kindOf(hero)}
+      note={noteOf(hero)}
       onPick={onPick}
     />
   )
@@ -139,7 +168,7 @@ function HeroPicker({
       <div className="wiki-hero-switch-controls">
         <div className="wiki-hero-switch-heading">
           <div className="wiki-hero-switch-title">
-            <SheetTitle>{wikiText(locale, "Chọn tướng", "Choose a hero")}</SheetTitle>
+            <SheetTitle>{shape?.title ?? wikiText(locale, "Chọn tướng", "Choose a hero")}</SheetTitle>
             {query.isSuccess && (
               <small
                 role="status"
@@ -160,7 +189,7 @@ function HeroPicker({
           {clearPath && currentHeroId && (
             <Link className="wiki-hero-switch-clear" to={scope.href(clearPath)} onClick={onPick}>
               <WikiIcon name="close" size={14} />
-              {wikiText(locale, "Bỏ chọn tướng", "No hero")}
+              {shape?.clearLabel ?? wikiText(locale, "Bỏ chọn tướng", "No hero")}
             </Link>
           )}
           {/* On a phone the sheet rises from the bottom and closes by a tap above it or a pull down: no X. */}
@@ -238,6 +267,15 @@ function HeroPicker({
           </div>
         ) : (
           <>
+            {!hasFilters && lead && leading.length > 0 && (
+              <section className="wiki-hero-switch-group" aria-labelledby="wiki-hero-switch-lead">
+                <h3 id="wiki-hero-switch-lead">
+                  {lead.title}
+                  <small>{leading.length}</small>
+                </h3>
+                <div className="wiki-hero-switch-grid">{leading.map(tile)}</div>
+              </section>
+            )}
             {!hasFilters && recent.length > 0 && (
               <section className="wiki-hero-switch-group" aria-labelledby="wiki-hero-switch-recent">
                 <h3 id="wiki-hero-switch-recent">{wikiText(locale, "Xem gần đây", "Recently viewed")}</h3>
@@ -250,6 +288,7 @@ function HeroPicker({
                       from={returnTo}
                       current={false}
                       kind={kindOf(hero)}
+                      note={noteOf(hero)}
                       onPick={onPick}
                     />
                   ))}
@@ -278,6 +317,7 @@ function HeroPicker({
                       from={returnTo}
                       current={hero.id === currentHeroId}
                       kind={kindOf(hero)}
+                      note={noteOf(hero)}
                       onPick={onPick}
                     />
                   ))}
@@ -319,6 +359,8 @@ export function HeroQuickSwitch({
   heroPath,
   clearPath,
   label: ownLabel,
+  shape,
+  trigger,
   children,
 }: {
   /** The hero on screen; none on a page that can stand without one. */
@@ -331,6 +373,10 @@ export function HeroQuickSwitch({
   /** Where leaving the hero out goes, on a page that stands without one. */
   clearPath?: string
   label?: string
+  /** The list a page that narrows itself to one hero asks for. */
+  shape?: HeroListShape
+  /** A button of the page's own that opens the list, in place of the face or the named button. */
+  trigger?: ReactElement
   /** The hero's face, which is the button when it is not named. */
   children?: ReactNode
 }) {
@@ -341,36 +387,40 @@ export function HeroQuickSwitch({
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <WikiTip title={label}>
-        <SheetTrigger asChild>
-          {named ? (
-            <button
-              type="button"
-              className="wiki-hero-switch-named"
-              aria-label={named.blank ? label : `${named.name}. ${label}`}
-            >
-              <span className="wiki-hero-switch-named-head" aria-hidden="true">
-                {named.head ? (
-                  <WikiImage src={named.head} frameWidth={64} alt="" width="28" height="28" decoding="async" />
-                ) : named.blank ? (
-                  <WikiIcon name="hero" size={16} />
-                ) : (
-                  named.name.charAt(0)
-                )}
-              </span>
-              <span className="wiki-hero-switch-named-name">{named.name}</span>
-              <WikiIcon name="chevron" size={16} />
-            </button>
-          ) : (
-            <button type="button" className="wiki-hero-switch-face" aria-label={label}>
-              {children}
-              <span className="wiki-hero-switch-face-badge" aria-hidden="true">
-                <WikiIcon name="swap" size={13} weight="bold" />
-              </span>
-            </button>
-          )}
-        </SheetTrigger>
-      </WikiTip>
+      {trigger ? (
+        <SheetTrigger asChild>{trigger}</SheetTrigger>
+      ) : (
+        <WikiTip title={label}>
+          <SheetTrigger asChild>
+            {named ? (
+              <button
+                type="button"
+                className="wiki-hero-switch-named"
+                aria-label={named.blank ? label : `${named.name}. ${label}`}
+              >
+                <span className="wiki-hero-switch-named-head" aria-hidden="true">
+                  {named.head ? (
+                    <WikiImage src={named.head} frameWidth={64} alt="" width="28" height="28" decoding="async" />
+                  ) : named.blank ? (
+                    <WikiIcon name="hero" size={16} />
+                  ) : (
+                    named.name.charAt(0)
+                  )}
+                </span>
+                <span className="wiki-hero-switch-named-name">{named.name}</span>
+                <WikiIcon name="chevron" size={16} />
+              </button>
+            ) : (
+              <button type="button" className="wiki-hero-switch-face" aria-label={label}>
+                {children}
+                <span className="wiki-hero-switch-face-badge" aria-hidden="true">
+                  <WikiIcon name="swap" size={13} weight="bold" />
+                </span>
+              </button>
+            )}
+          </SheetTrigger>
+        </WikiTip>
+      )}
       <SheetContent
         side="left"
         className="wiki-hero-switch-panel ease-out data-[state=open]:duration-200 data-[state=closed]:duration-150 motion-reduce:animate-none"
@@ -388,6 +438,7 @@ export function HeroQuickSwitch({
           heroPath={heroPath}
           clearPath={clearPath}
           searchRef={searchRef}
+          shape={shape}
           onPick={() => setOpen(false)}
         />
       </SheetContent>

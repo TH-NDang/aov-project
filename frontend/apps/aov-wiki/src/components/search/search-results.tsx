@@ -2,11 +2,14 @@ import { useEffect, useRef, type RefObject } from "react"
 import { Link } from "react-router"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
-import { useWikiText } from "../../context/wiki-context"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { MATCH_RANK, snippet, type RankedEntry, type RankedGroup } from "../../lib/site-search"
-import { WikiIcon } from "../wiki-icon"
+import { SECTION_NAMES, wikiSections } from "../../lib/wiki-sections"
+import { WikiIcon, type WikiIconName } from "../wiki-icon"
+import { WikiTip } from "../wiki-tip"
 import { SEARCH_KIND_NAMES, type SearchEntry, type SearchKind } from "./search-entries"
-import { SearchName, SearchNoteView, SearchPictureView } from "./search-parts"
+import { SearchName, SearchNoteView, SearchPictureView, noteWords } from "./search-parts"
+import { SearchTabs, type SearchTab } from "./search-tabs"
 import { SearchTopCard } from "./search-top-card"
 import "./search-results.css"
 
@@ -26,8 +29,6 @@ export interface SearchOption {
   to?: string
   tab?: SearchKind | "all"
 }
-
-export type SearchTab = SearchKind | "all"
 
 /** How many results of a kind "All" shows before its "All N" link. */
 const SHOWN: Partial<Record<SearchKind, number>> = { hero: 4, skin: 6, item: 4, filter: 6 }
@@ -58,37 +59,105 @@ function ResultRow({
   const text = useWikiText()
   const { entry, rank } = result
   // A result found in its text shows the piece of the text that answered.
-  const piece = rank >= MATCH_RANK.text && entry.text ? snippet(entry.text, search, 72) : undefined
+  const read = entry.found ?? entry.text
+  const piece = rank >= MATCH_RANK.text && read ? snippet(read, search, 72) : undefined
   const look = TILES.has(entry.kind) ? "tile" : CHIPS.has(entry.kind) ? "chip" : "row"
   return (
-    <Link
-      id={option}
-      role="option"
-      aria-selected={marked === option}
-      className={`wiki-search-${look}`}
-      data-retired={entry.retired || undefined}
-      to={entry.to}
-      state={entry.state}
-      replace={replace}
-      tabIndex={-1}
-      onClick={() => onPick(entry)}
-      onMouseEnter={() => onHover(option)}
-    >
-      <SearchPictureView picture={entry.picture} size={look === "chip" ? "chip" : "row"} />
-      <span className="wiki-search-row-text">
-        <strong>
-          <SearchName name={entry.name} search={search} />
-        </strong>
-        {piece ? (
-          <span className="wiki-search-note">
-            <SearchName name={piece} search={search} />
-          </span>
-        ) : (
-          entry.note && <SearchNoteView note={entry.note} />
-        )}
-      </span>
-      {entry.retired && look === "row" && <span className="wiki-search-row-tag">{text("Đã gỡ", "Removed")}</span>}
-    </Link>
+    // A name or a note cut short to fit is given whole on the Wiki's card while the pointer rests on the result.
+    <WikiTip cut title={entry.name} line={piece ?? noteWords(entry.note)}>
+      <Link
+        id={option}
+        role="option"
+        aria-selected={marked === option}
+        className={`wiki-search-${look}`}
+        data-retired={entry.retired || undefined}
+        to={entry.to}
+        state={entry.state}
+        replace={replace}
+        tabIndex={-1}
+        onClick={() => onPick(entry)}
+        onMouseEnter={() => onHover(option)}
+      >
+        <SearchPictureView picture={entry.picture} size={look === "chip" ? "chip" : "row"} />
+        <span className="wiki-search-row-text">
+          <strong data-cut="">
+            <SearchName name={entry.name} search={search} />
+          </strong>
+          {piece ? (
+            <span className="wiki-search-note" data-cut="">
+              <SearchName name={piece} search={search} />
+            </span>
+          ) : (
+            entry.note && <SearchNoteView note={entry.note} />
+          )}
+        </span>
+        {entry.retired && look === "row" && <span className="wiki-search-row-tag">{text("Đã gỡ", "Removed")}</span>}
+      </Link>
+    </WikiTip>
+  )
+}
+
+/**
+ * Nothing found: says so with the words typed, then offers the sections of the Wiki to browse, as chips the arrow keys
+ * reach like results.
+ */
+function NoResults({
+  search,
+  add,
+  marked,
+  replace,
+  onHover,
+  onPick,
+}: {
+  search: string
+  add: (option: Omit<SearchOption, "id">) => string
+  marked: string | undefined
+  replace: boolean
+  onHover: (id: string) => void
+  onPick: (entry: SearchEntry | undefined, to?: string) => void
+}) {
+  const text = useWikiText()
+  const { href } = useWikiContext()
+  return (
+    <div className="wiki-search-none" role="status">
+      <p className="wiki-search-none-title">
+        {text("Không thấy", "Nothing for")} <q>{search.trim()}</q>
+      </p>
+      <p className="wiki-search-none-hint">
+        {text("Thử ít chữ hơn, hoặc mở một mục:", "Try fewer letters, or open a section:")}
+      </p>
+      <div className="wiki-search-chips" role="group" aria-label={text("Các mục", "Sections")}>
+        {wikiSections.map((section) => {
+          const to = href(section.path)
+          const option = add({ to })
+          return (
+            <Link
+              key={section.key}
+              id={option}
+              role="option"
+              aria-selected={marked === option}
+              className="wiki-search-chip"
+              to={to}
+              replace={replace}
+              tabIndex={-1}
+              onClick={() => onPick(undefined, to)}
+              onMouseEnter={() => onHover(option)}
+            >
+              <span className="wiki-search-picture" data-shape="mark" data-size="chip">
+                <WikiIcon name={section.icon as WikiIconName} size={18} />
+              </span>
+              <span className="wiki-search-row-text">
+                <strong>
+                  {section.key === "updates"
+                    ? text(...SECTION_NAMES.updatesShort!)
+                    : text(...SECTION_NAMES[section.key]!)}
+                </strong>
+              </span>
+            </Link>
+          )
+        })}
+      </div>
+    </div>
   )
 }
 
@@ -124,7 +193,8 @@ export function SearchResults({
   pending: boolean
   failed: boolean
   onHover: (id: string) => void
-  onPick: (entry: SearchEntry, to?: string) => void
+  /** A result was opened; a section offered when nothing was found opens without one. */
+  onPick: (entry: SearchEntry | undefined, to?: string) => void
 }) {
   const text = useWikiText()
   const scroller = useRef<HTMLDivElement>(null)
@@ -168,17 +238,14 @@ export function SearchResults({
     TILES.has(kind as SearchKind) ? "tiles" : CHIPS.has(kind as SearchKind) ? "chips" : "rows"
 
   let body
-  if (!ranked.length) {
+  if (!ranked.length && !pending && !failed) {
+    body = <NoResults search={search} add={add} marked={marked} replace={replace} onHover={onHover} onPick={onPick} />
+  } else if (!ranked.length) {
     body = (
       <p className="wiki-search-empty" role="status">
         {pending
           ? text("Đang tải…", "Loading…")
-          : failed
-            ? text(
-                "Chưa tải được dữ liệu. Gõ tiếp để thử lại.",
-                "The Wiki could not be read. Keep typing to try again.",
-              )
-            : text("Không có kết quả.", "No results.")}
+          : text("Chưa tải được dữ liệu. Gõ tiếp để thử lại.", "The Wiki could not be read. Keep typing to try again.")}
       </p>
     )
   } else if (shownTab === "all") {
@@ -240,28 +307,11 @@ export function SearchResults({
   return (
     <div className="wiki-search-results">
       {counted.length > 1 && (
-        // Keeps the focus in the field while a tab is pressed, so the panel stays open.
-        <div
-          className="wiki-search-tabs"
-          role="group"
-          aria-label={text("Loại kết quả", "Kind of result")}
-          onMouseDown={(event) => event.preventDefault()}
-        >
-          <button type="button" aria-pressed={shownTab === "all"} onClick={() => onTab("all")}>
-            {text("Tất cả", "All")}
-          </button>
-          {counted.map((group) => (
-            <button
-              key={group.kind}
-              type="button"
-              aria-pressed={shownTab === group.kind}
-              onClick={() => onTab(group.kind as SearchKind)}
-            >
-              {text(...SEARCH_KIND_NAMES[group.kind as SearchKind])}
-              <small>{group.results.length}</small>
-            </button>
-          ))}
-        </div>
+        <SearchTabs
+          kinds={counted.map((group) => ({ kind: group.kind as SearchKind, count: group.results.length }))}
+          tab={shownTab}
+          onTab={onTab}
+        />
       )}
       <div
         ref={scroller}

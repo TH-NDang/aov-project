@@ -8,6 +8,8 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { ITEM_STAT_FILTERS } from "@aov/ui/lib/item-description"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
+import { SlideRow } from "../../components/slide-row"
+import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import {
   ARCANA_COLORS,
@@ -80,6 +82,7 @@ function ChipGroup({
   label,
   wrap = false,
   tabs = false,
+  chosen,
   caption,
   children,
 }: {
@@ -87,17 +90,29 @@ function ChipGroup({
   wrap?: boolean
   /** Drawn as tabs on a rule, for a choice that changes what the page shows rather than narrowing it. */
   tabs?: boolean
+  /** What is chosen; tabs that do not fit slide to bring it into view. */
+  chosen?: string
   /** A short visible name before the chips; such a group is a secondary one and is drawn lighter. */
   caption?: string
   children: ReactNode
 }) {
+  // Tabs that do not fit the row slide sideways with a fade and an arrow at the end that hides more.
+  if (tabs)
+    return (
+      <SlideRow
+        className="wiki-warehouse-tabs"
+        chosen={chosen}
+        row={{ className: "wiki-warehouse-chips", role: "group", "aria-label": label, "data-tabs": "" }}
+      >
+        {children}
+      </SlideRow>
+    )
   return (
     <div
       className="wiki-warehouse-chips"
       role="group"
       aria-label={label}
       data-wrap={wrap || undefined}
-      data-tabs={tabs || undefined}
       data-secondary={caption ? "" : undefined}
     >
       {caption && (
@@ -164,7 +179,7 @@ function ItemCategories({
   const board = view.layout === "shop"
   const active = board ? view.category : group
   return (
-    <ChipGroup label={text("Nhóm trang bị", "Equipment category")} tabs={tabs}>
+    <ChipGroup label={text("Nhóm trang bị", "Equipment category")} tabs={tabs} chosen={active}>
       {!board && (
         <Chip pressed={!group} onClick={() => onFilters({ group: null })}>
           {tabs && (
@@ -215,7 +230,10 @@ function toggled(values: readonly string[], value: string) {
   return values.includes(value) ? values.filter((current) => current !== value) : [...values, value]
 }
 
-/** Board or list; `listing` says which one the page shows or, while it loads, is about to show. */
+/**
+ * Board or list; `listing` says which one the page shows or, while it loads, is about to show. Where its words do not
+ * fit, the two buttons show their icons only and name themselves on the Wiki's tip card.
+ */
 function ItemViewSwitch({ view, listing, labels }: { view: ItemCatalogView; listing: boolean; labels: boolean }) {
   const { text } = useItemLabels()
   const board = text("Sơ đồ", "Board")
@@ -227,26 +245,48 @@ function ItemViewSwitch({ view, listing, labels }: { view: ItemCatalogView; list
       aria-label={text("Kiểu xem", "View")}
       data-labels={labels || undefined}
     >
-      <button
-        type="button"
-        aria-pressed={!listing}
-        aria-label={board}
-        title={board}
-        onClick={() => view.setLayout("shop")}
-      >
-        <WikiIcon name="board" size={18} />
-        <span>{board}</span>
-      </button>
-      <button
-        type="button"
-        aria-pressed={listing}
-        aria-label={list}
-        title={list}
-        onClick={() => view.setLayout("list")}
-      >
-        <WikiIcon name="rows" size={18} />
-        <span>{list}</span>
-      </button>
+      <WikiTip cut title={board}>
+        <button type="button" aria-pressed={!listing} aria-label={board} onClick={() => view.setLayout("shop")}>
+          <WikiIcon name="board" size={18} />
+          <span data-cut="">{board}</span>
+        </button>
+      </WikiTip>
+      <WikiTip cut title={list}>
+        <button type="button" aria-pressed={listing} aria-label={list} onClick={() => view.setLayout("list")}>
+          <WikiIcon name="rows" size={18} />
+          <span data-cut="">{list}</span>
+        </button>
+      </WikiTip>
+    </div>
+  )
+}
+
+/**
+ * The item catalog's tools on a wide screen, at the end of the catalog's first line, the same place on the board and
+ * on the list: the stat filter, the order of the list and the view.
+ */
+export function ItemTools({ view, switchable }: { view: ItemCatalogView; switchable: boolean }) {
+  const { text, sorts } = useItemLabels()
+  const stats = itemStatOptions(view)
+  const listing = view.layout === "list"
+  return (
+    <div className="wiki-warehouse-toolbar-end">
+      {stats.length > 0 && <StatFilterButton view={view} options={stats} />}
+      {listing && (
+        <Select value={view.sort} onValueChange={(value) => view.setSort(value as ItemSort)}>
+          <SelectTrigger className="wiki-warehouse-select" aria-label={text("Sắp xếp", "Sort")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent drawerTitle={text("Sắp xếp", "Sort")} position="popper" align="end">
+            {sorts.map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      {switchable && <ItemViewSwitch view={view} listing={listing} labels />}
     </div>
   )
 }
@@ -308,40 +348,19 @@ function ItemControls({ groups, group, onFilters, itemView: view, loading }: Con
       </div>
     )
 
-  const sort = listing && (
-    <Select value={view.sort} onValueChange={(value) => view.setSort(value as ItemSort)}>
-      <SelectTrigger className="wiki-warehouse-select" aria-label={text("Sắp xếp", "Sort")}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent drawerTitle={text("Sắp xếp", "Sort")} position="popper" align="end">
-        {sorts.map(([value, label]) => (
-          <SelectItem key={value} value={value}>
-            {label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
-  // One toolbar (the stat filter, the order and the view), the stats being filtered on, then the groups as tabs right
-  // above the catalog they switch.
+  // The groups as tabs right above the catalog they switch, then the stats being filtered on; the tools sit on the
+  // catalog's own first line (ItemTools).
   return (
     <div className="wiki-warehouse-controls">
-      <div className="wiki-warehouse-toolbar">
-        {stats.length > 0 && <StatFilterButton view={view} options={stats} />}
-        <div className="wiki-warehouse-toolbar-end">
-          {sort}
-          {switchable && <ItemViewSwitch view={view} listing={listing} labels />}
-        </div>
-      </div>
-      <ChosenStats view={view} options={stats} />
       {categories}
+      <ChosenStats view={view} options={stats} />
     </div>
   )
 }
 
 /**
- * The arcana controls work as the item ones do: the same stat filter with how many arcana each stat would leave. The
- * colors follow, as the item groups do.
+ * The arcana controls work as the item ones do: the same stat filter with how many arcana each stat would leave, at
+ * the end of the colors' row as it is at the end of the item groups' row.
  */
 function ArcanaControls({ entries, group, params, onFilters }: ControlsProps) {
   const { locale } = useWikiContext()
@@ -407,19 +426,22 @@ function ArcanaControls({ entries, group, params, onFilters }: ControlsProps) {
     )
   }
 
+  // The colors and, at the end of their row, the stat filter; the stats being filtered on follow.
   return (
     <div className="wiki-warehouse-controls">
-      {options.length > 0 && (
-        <div className="wiki-warehouse-toolbar">
-          <StatFilterButton
-            view={statView}
-            options={options}
-            hint={text("Chỉ giữ ngọc có đủ các chỉ số đã chọn.", "Keeps arcana that have every stat chosen.")}
-          />
-        </div>
-      )}
+      <div className="wiki-warehouse-toolbar">
+        {colors}
+        {options.length > 0 && (
+          <div className="wiki-warehouse-toolbar-end">
+            <StatFilterButton
+              view={statView}
+              options={options}
+              hint={text("Chỉ giữ ngọc có đủ các chỉ số đã chọn.", "Keeps arcana that have every stat chosen.")}
+            />
+          </div>
+        )}
+      </div>
       <ChosenStats view={statView} options={options} />
-      {colors}
     </div>
   )
 }

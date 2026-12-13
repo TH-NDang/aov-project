@@ -1,0 +1,64 @@
+/*
+ * A row that slides sideways when its choices do not fit: the end that hides more fades out under a small round
+ * arrow. The row keeps its own look; the frame only adds the fades and the arrows.
+ */
+.wiki-slide-row {
+  position: relative;
+  min-width: 0;
+}
+.wiki-slide-row-track {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wiki-slide-row-track::-webkit-scrollbar {
+  display: none;
+}
+.wiki-slide-row[data-start] > .wiki-slide-row-track {
+  mask-image: linear-gradient(to right, transparent 8px, #000 56px);
+}
+.wiki-slide-row[data-end] > .wiki-slide-row-track {
+  mask-image: linear-gradient(to left, transparent 8px, #000 56px);
+}
+.wiki-slide-row[data-start][data-end] > .wiki-slide-row-track {
+  mask-image: linear-gradient(
+    to right,
+    transparent 8px,
+    #000 56px,
+    #000 calc(100% - 56px),
+    transparent calc(100% - 8px)
+  );
+}
+
+/* The arrow at a faded end: a small round button over the fade, only where there is a mouse to press it. */
+.wiki-slide-row-arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 50%;
+  background: var(--aov-popover);
+  box-shadow: 0 4px 12px -4px rgb(0 0 0 / 60%);
+  color: var(--aov-text-soft);
+  translate: 0 -50%;
+}
+.wiki-slide-row-arrow[hidden] {
+  display: none;
+}
+.wiki-slide-row-arrow:hover {
+  border-color: var(--wiki-edge);
+  color: var(--aov-text);
+}
+.wiki-slide-row-arrow[data-end="start"] {
+  left: 6px;
+}
+.wiki-slide-row-arrow[data-end="end"] {
+  right: 6px;
+}
+@media (hover: none), (pointer: coarse) {
+  .wiki-slide-row-arrow {
+    display: none;
+  }
+}
