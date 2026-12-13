@@ -11,7 +11,7 @@ import { HeroQuickSwitch, type HeroListShape } from "../../components/hero-quick
 export type FilterOption = SkinFilterOption & { id?: string; image?: string }
 
 /** A hero's face as the picture of a choice, with the Heroes section's helmet while there is none. */
-export function FilterArt({ image }: { image?: string }) {
+function FilterArt({ image }: { image?: string }) {
   const [failed, setFailed] = useState<string>()
   return (
     <span className="wiki-skin-filter-art" aria-hidden="true">

@@ -212,7 +212,7 @@ export function SkinDirectory() {
     const listed = new Map((heroCatalog.data?.items ?? []).map((item) => [item.code, item]))
     return (query.data?.heroes ?? []).map((option) => {
       const listedHero = listed.get(option.code)
-      return { ...option, id: listedHero?.id, image: listedHero?.head?.currentVersion?.url }
+      return { ...option, id: listedHero?.id, image: listedHero?.head?.currentVersion?.url ?? option.image }
     })
   }, [heroCatalog.data, query.data])
   const heroCounts = useMemo(() => {
@@ -259,7 +259,6 @@ export function SkinDirectory() {
       {layout === "compact" && (
         <SkinFilterStatus
           filters={filters}
-          heroes={heroes}
           tiers={tiers}
           summary={summary}
           ready={!!query.data}

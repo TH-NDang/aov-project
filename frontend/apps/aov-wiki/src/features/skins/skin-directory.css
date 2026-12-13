@@ -203,6 +203,10 @@
 .wiki-skin-toolbar-compact .wiki-skin-hero-trigger {
   max-width: none;
 }
+/* The chosen hero's face keeps its round size beside the name. */
+.wiki-skin-hero-trigger > .wiki-skin-filter-art {
+  flex: none;
+}
 
 .wiki-skin-status {
   display: grid;
@@ -250,9 +254,6 @@
   content: "";
   position: absolute;
   inset: -4px 0;
-}
-.wiki-skin-chip .wiki-skin-filter-art {
-  color: inherit;
 }
 .wiki-skin-chip > svg {
   flex: none;
