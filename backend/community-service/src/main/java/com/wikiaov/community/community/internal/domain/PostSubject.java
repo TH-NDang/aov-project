@@ -8,7 +8,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What a post is about besides the page it speaks for (spec 04, post subjects, ADR-057): an entry of the Wiki, a
+ * What a post is about besides the page it speaks for (spec 04, post subjects, ADR-058): an entry of the Wiki, a
  * circuit, an organization, a competition, a team, a player or a person. It is written {@code kind:id} with the kind in
  * lower case, as a reference in running text names it ({@code <ref=team:...>}).
  */

@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Admin's desk for posts (spec 04, post subjects, ADR-057): staff go through the posts of pages and members, set what a
+ * Admin's desk for posts (spec 04, post subjects, ADR-058): staff go through the posts of pages and members, set what a
  * post is about and hide or restore it. Drafts stay with their writers.
  */
 @Service

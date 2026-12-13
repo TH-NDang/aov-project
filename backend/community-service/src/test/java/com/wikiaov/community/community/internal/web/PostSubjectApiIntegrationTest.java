@@ -25,7 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** What posts are about, read back by subject, and Admin's desk for posts (ADR-057). */
+/** What posts are about, read back by subject, and Admin's desk for posts (ADR-058). */
 @CommunityApplicationTest
 class PostSubjectApiIntegrationTest {
     private static final String[] STAFF = {"tournament:read", "tournament:write", "tournament:publish"};

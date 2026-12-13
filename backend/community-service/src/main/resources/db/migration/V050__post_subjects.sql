@@ -1,4 +1,4 @@
--- What a post is about (ADR-057): heroes and game entries of the Wiki, circuits, organizations, competitions, teams,
+-- What a post is about (ADR-058): heroes and game entries of the Wiki, circuits, organizations, competitions, teams,
 -- players and people. A page's own posts are about the page without a row here. The ids of Wiki entries are kept as
 -- given, since the Wiki keeps its own database; `origin` says whether the writer or Admin staff chose the subject.
 CREATE TABLE community.post_subject (

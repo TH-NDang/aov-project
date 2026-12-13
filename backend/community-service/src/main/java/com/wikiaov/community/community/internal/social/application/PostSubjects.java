@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 /**
- * What posts are about (spec 04, post subjects, ADR-057). A subject of the registry or a page must be on show when a
+ * What posts are about (spec 04, post subjects, ADR-058). A subject of the registry or a page must be on show when a
  * post first names it; one that later leaves the show keeps its row, and readers no longer find it. Wiki entries are
  * taken as given, since the Wiki keeps its own database. Runs within the caller's transaction.
  */

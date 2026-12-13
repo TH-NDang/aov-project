@@ -250,7 +250,7 @@ public interface PageApi {
     @Operation(operationId = "pageApi_managePosts", summary = "List the posts of a managed page")
     PageSlice<Post> managePosts(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
-    @Operation(operationId = "pageApi_writePost", summary = "Write a post", description = "`subjects` name what the post is about besides the page (ADR-057): `hero`, `item`, `enchantment`, `arcana`, `spell` or `mode` with the Wiki's id, `circuit`, `organization` or `person` with the page id, `competition` with its id, `team` or `player` with the registry id. A subject of the registry or a page must be on show when first named; otherwise `PAGE_INVALID_CONTENT`.")
+    @Operation(operationId = "pageApi_writePost", summary = "Write a post", description = "`subjects` name what the post is about besides the page (ADR-058): `hero`, `item`, `enchantment`, `arcana`, `spell` or `mode` with the Wiki's id, `circuit`, `organization` or `person` with the page id, `competition` with its id, `team` or `player` with the registry id. A subject of the registry or a page must be on show when first named; otherwise `PAGE_INVALID_CONTENT`.")
     Post writePost(UUID id, PostWrite body);
 
     @Operation(operationId = "pageApi_updatePost", summary = "Change a post", description = "`subjects` null keeps what the post names; a list replaces it.")
