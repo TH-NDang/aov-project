@@ -1391,6 +1391,27 @@ cách page; gửi `asPage` false vào đường dẫn bài của page trả 422.
   viết, sau tên là dấu xác minh, logo đội (với tuyển thủ) và cuối cùng là cờ khu vực (của page, hoặc khu vực thành viên
   chọn); dòng dưới là thời gian đăng. Không ghi vai trò như "Tuyển thủ" hay "Thành viên cộng đồng".
 
+## Bài viết gắn với tướng, đội, tuyển thủ, giải (13/12/2026, ADR-057)
+
+Một bài trên Stream nói về một hoặc vài thứ: tướng, trang bị, chế độ, hệ thống giải, tổ chức, giải đấu, đội, tuyển thủ,
+nhân sự. Bài lưu những thứ đó thành **thẻ** để từ chính thứ đó tìm ngược ra bài.
+
+- Mỗi bài có tối đa 8 thẻ, theo thứ tự người viết chọn, mỗi thẻ một lần. Thẻ viết `kind:id` như tham chiếu trong văn bản
+  (`hero`, `item`, `enchantment`, `arcana`, `spell`, `mode` với id của Wiki; `circuit`, `organization`, `person` với id
+  page; `competition` với id giải; `team`, `player` với id trong danh mục).
+- Bài của page vốn nói về page đó: bài của page đội hoặc tuyển thủ thuộc về đội, tuyển thủ mà page đứng tên; bài của page
+  hệ thống giải, tổ chức, nhân sự thuộc về chính page. Không cần thẻ cho điều này.
+- Khi viết hoặc sửa, gửi `subjects` để đặt lại cả danh sách; không gửi thì giữ nguyên, gửi mảng rỗng thì xoá hết. Thẻ mới
+  của danh mục hoặc page phải đang hiển thị (giải đã công bố, đội và tuyển thủ không ở thùng rác, page đã đăng đúng loại);
+  thẻ đã có từ trước thì giữ dù sau đó thứ được gắn bị rút. Thẻ Wiki được nhận như gửi vì Wiki có cơ sở dữ liệu riêng.
+- Thẻ trỏ tới thứ không còn hiển thị vẫn nằm trong bài; Stream chỉ hiện thẻ nó đọc được tên.
+- Tìm ngược: `GET /posts?about=kind:id` trả bài đã đăng nhắc thứ đó bằng thẻ, cùng bài của page đứng cho nó, mới nhất
+  trước, như bảng tin chung (lọc thêm được `kind`, `q`).
+- Admin có bàn bài viết: xem bài của page và của thành viên (không có nháp), lọc Tất cả / Chưa gắn (đang hiện, chưa có
+  thẻ) / Đã ẩn, tìm theo tiêu đề, nội dung, tên người viết; đặt lại thẻ (cần quyền ghi) và ẩn hoặc hiện lại bài (cần quyền
+  duyệt). Thẻ người viết chọn mà Admin giữ lại vẫn ghi là của người viết; thẻ Admin thêm ghi là của Admin. Đặt thẻ không
+  đổi `version` của bài nên người viết vẫn lưu được; khi người viết gửi lại danh sách của mình thì danh sách đó thay tất cả.
+
 ## Trang thành viên (28/11/2026)
 
 Tên và ảnh người viết bài hoặc bình luận trên Stream bấm được: bài và bình luận đăng thay mặt page mở page đó, của
@@ -1820,6 +1841,10 @@ V039 tạo `community.entity_follow` (id, kind COMPETITION|TEAM|PLAYER|PERSON, e
 unique(kind, entity_id, actor), index (actor, created_at): theo dõi thứ chưa có page. Đăng page của đội, tuyển thủ (theo
 `entity_id`) hoặc nhân sự (theo id page) chép các dòng đó sang `community.follow` rồi xoá chúng.
 
+V050 phục vụ "Bài viết gắn với tướng, đội, tuyển thủ, giải" (ADR-057): `community.post_subject` (id, post_id FK post ON
+DELETE CASCADE, kind HERO|ITEM|ENCHANTMENT|ARCANA|SPELL|MODE|CIRCUIT|ORGANIZATION|COMPETITION|TEAM|PLAYER|PERSON,
+entity_id, origin AUTHOR|STAFF, position), unique(post_id, kind, entity_id), index (kind, entity_id) cho tìm ngược.
+
 V047 phục vụ "Thư viện video kênh chính thức" (ADR-047). `community.video_channel` (id, version, channel_id unique dạng
 `UC…`, page_id FK page null khi không có, title, handle, avatar_url, locale, enabled, auto_publish, display_order,
 videos_page_token/videos_done và shorts_page_token/shorts_done là chỗ dừng của danh sách cũ, facts_checked_at, checked_at,
@@ -1917,15 +1942,17 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /me/pages/{id}/invitations; /me/invitations/accept | {role} trả token; {token} nhận lời mời hoặc mã bàn giao |
 | POST /me/pages/{id}/members/{memberId}/revoke hoặc /transfer | Thu hồi / chuyển owner |
 | GET /pages/{id}/posts?kind=, /me/pages/{id}/posts, /me/pages/{id}/feed | Công khai (bài ghim đứng đầu) / quản lý / công khai cùng nháp của chính mình |
-| GET /posts?kind=&q=&page=&size= | Bảng tin công khai: bài đã đăng của mọi page công khai và của thành viên, mỗi mục {post,page} (`page` null với bài thành viên); `liked` luôn false |
+| GET /posts?kind=&q=&about=&page=&size= | Bảng tin công khai: bài đã đăng của mọi page công khai và của thành viên, mỗi mục {post,page} (`page` null với bài thành viên); `liked` luôn false. `about` (`kind:id`) chỉ giữ bài nói về thứ đó: bài có thẻ đó và bài của page đứng cho nó; `about` sai dạng trả 400 `INVALID_QUERY_PARAMETER` |
 | GET /me/feed?following=&kind=&page=&size= | Bảng tin của người xem, cùng dạng {post,page}; `following=true` chỉ lấy bài của page và thành viên đang theo dõi |
 | POST /me/pages/{id}/posts/{postId}/pin | {pinned}; ghim/bỏ ghim bài đã đăng với tư cách page |
 | PUT /me/pages/{id}/live; POST /me/pages/{id}/live/end | {url,title} bật hoặc cập nhật trực tiếp / tắt |
 | PUT /admin/pages/{id}/live; POST /admin/pages/{id}/live/end | Như trên cho người có tournament:write |
 | GET /live?page=&size= | Page công khai đang phát trực tiếp, mỗi mục là hồ sơ công khai có `live` |
 | GET /me/follows?page=&size=; GET /me/suggestions?page=&size= | Page đang theo dõi (theo tên) / gợi ý page để theo dõi |
-| POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId} | Bài của page: {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish}; `asPage` phải là true |
-| POST /me/posts; PUT /me/posts/{id} | Bài của chính mình: {version?,kind?,title?,body,videoUrl?,imageUrls?,publish}; bài không có `pageId`. Chỉ người viết sửa |
+| POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId} | Bài của page: {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish,subjects?}; `asPage` phải là true. `subjects` là thẻ `kind:id` (tối đa 8); không gửi thì giữ, mảng rỗng thì xoá; thẻ mới không hiển thị hoặc sai dạng trả 422. Mọi bài trả kèm `subjects` |
+| POST /me/posts; PUT /me/posts/{id} | Bài của chính mình: {version?,kind?,title?,body,videoUrl?,imageUrls?,publish,subjects?}; bài không có `pageId`. Chỉ người viết sửa; `subjects` như bài của page |
+| GET /admin/posts?state=&q=&page=&size=; GET /admin/posts/counts?q= | Bàn bài viết (tournament:read): bài của page đã đăng và của thành viên, không có nháp, mới nhất trước, mỗi mục {post,page}. `state` ALL (mặc định) / UNTAGGED / HIDDEN; `q` tìm tiêu đề, nội dung, tên người viết. `counts` trả {all,untagged,hidden} |
+| PUT /admin/posts/{id}/subjects; POST /admin/posts/{id}/visibility | {subjects} đặt lại thẻ (tournament:write), không đổi `version` của bài; {hidden} ẩn hoặc hiện lại (tournament:publish), bài của page qua phần duyệt của page. Trả {post,page}; bài nháp là 404 |
 | POST /me/posts/{id}/reports | {commentId?,reason}; báo cáo bài thành viên hoặc bình luận dưới bài, vào hàng chờ quản trị |
 | GET /posts/{id}/comments; GET /me/posts/{id}/comments; POST /me/posts/{id}/comments | Bình luận công khai / cùng `liked` của người xem; {body,asPage,parentId?}. Mỗi bình luận có `parentId` (null với bình luận gốc), `likes` và `liked` (luôn false ở danh sách công khai). Trả lời chỉ một tầng: `parentId` là một bình luận gốc của cùng bài; trả lời vào một câu trả lời thì gửi `parentId` của bình luận gốc. Bình luận gốc bị ẩn thì các câu trả lời của nó cũng không hiện |
 | POST /me/comments/{id}/like | {liked,reaction?}; trả {liked,likes,reaction,reactions}. Mỗi người giữ một biểu cảm cho một bình luận; mỗi bình luận có `reaction` của người xem (null khi chưa thả hoặc ở danh sách công khai) và `reactions` (số theo từng biểu cảm, chỉ loại có lượt) |
