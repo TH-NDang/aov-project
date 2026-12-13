@@ -87,6 +87,11 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   tướng): cách đọc camera thấy nhiều tướng hơn mà ghép tướng và tên sai người. Vì vậy khi cách đọc camera thắng, bộ đọc
   đọc tên ở khung khoá theo cả hai cách (camera, hàng tướng) và giữ cách nêu được nhiều tuyển thủ hơn; ghi chú
   `players named: …` cho biết hai con số.
+- **Ván trước 2026 chỉ có mốc khoá (ADR-059, từ 13/12/2026)**: với ván trước 2026, lượt nhìn thô dừng ngay khi gặp
+  cuối cấm chọn (hai khung từ 6 tướng cách nhau không quá 80 giây, hay hai khung của cấm chọn hai cột), không đi tiếp qua
+  cả cấm chọn để tìm giờ bắt đầu; bớt khoảng 20 khung mỗi ván. Kết quả không có `startSecond`, chỉ có `lockedSecond`, và
+  khi ghi ván chỉ nhận mốc khoá. Việc đọc thêm từng 60 giây trước khung mịn đầu vẫn như trên. Ván từ 2026 vẫn đọc cả
+  hai mốc.
 - **Cấm chọn hai cột (2020–2021)**: phát sóng ĐTDV 2020 và RPL 2021 vẽ cấm chọn thành hai cột dọc hai mép hình, đội
   xanh bên trái. Mỗi cột có năm hàng chọn, lấp từ trên xuống theo thứ tự chọn: trước lượt là tên tuyển thủ, sau lượt là
   ảnh tướng ở mép ngoài và tên tướng viết trên tên tuyển thủ. Tướng cấm là ảnh tròn cạnh nhãn "BAN" (giai đoạn 1 ở

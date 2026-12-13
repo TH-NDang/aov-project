@@ -1,6 +1,6 @@
 import unittest
 
-from draft import TURNS, Seen, agree, began, drop_out_of_order, match_name, passed, read
+from draft import TURNS, Seen, agree, began, drop_out_of_order, match_name, passed, reached, read
 
 BAN_Y, PICK_Y = 740, 860
 BAN_SIDE, PICK_SIDE = 80, 160
@@ -121,6 +121,21 @@ class PassedTest(unittest.TestCase):
 
     def test_no_frame_with_six_heroes_keeps_the_look_going(self):
         self.assertFalse(passed([(0.0, 0), (20.0, 2)], 20))
+
+
+class ReachedTest(unittest.TestCase):
+    def test_two_frames_of_the_draft_close_together_are_its_end(self):
+        self.assertTrue(reached([100.0, 120.0]))
+
+    def test_one_frame_alone_may_be_heroes_on_another_screen(self):
+        self.assertFalse(reached([120.0]))
+
+    def test_frames_far_apart_are_not_one_draft(self):
+        self.assertFalse(reached([0.0, 300.0]))
+
+    def test_no_frame_is_no_draft(self):
+        self.assertFalse(reached([]))
+
 
 def texture(seed):
     """A picture of its own for each seed, smooth enough to be found again by template matching."""

@@ -322,6 +322,13 @@ def passed(coarse: list[tuple[float, int]], step: float, gap: float = 80) -> boo
     return looked < run[0] - gap and looked <= began(coarse, run[0]) - 1.5 * step
 
 
+def reached(hits: list[float], gap: float = 80, least: int = 2) -> bool:
+    """Whether a coarse look made from the game backwards has met the end of the draft: `least` frames showing it
+    (`hits`, their seconds) close together, as a single one may be heroes on another screen. Enough where only the lock
+    of the draft is wanted, not its start (games before 2026, ADR-059)."""
+    return len(last_run(sorted(hits), gap)) >= least if hits else False
+
+
 def drop_out_of_order(turns: list[dict], slack: float = 4) -> int:
     """Turns follow each other, so their seconds cannot go back. Keeps the longest run of seconds in turn order (two
     picks of one turn may show a frame apart either way, hence the slack) and clears the others; returns how many."""

@@ -197,6 +197,18 @@ class DraftFillsTest(unittest.TestCase):
         self.assertEqual(fills, {"draft": {"startSecond": 100, "lockedSecond": 300, "turns": []},
                                  "bans": [{"side": "BLUE", "heroes": [{"id": "b1"}]}]})
 
+    def test_a_draft_read_at_its_lock_only_fills_the_lock(self):
+        d = {"startSecond": None, "lockedSecond": 300.4, "turnOrder": "cards"}
+
+        fills = draft_fills(d, turns("b1", None, "p1", "p2"))
+
+        self.assertEqual(fills["draft"], {"startSecond": None, "lockedSecond": 300, "turns": []})
+
+    def test_a_draft_without_its_lock_fills_no_span(self):
+        d = {"startSecond": 100, "lockedSecond": None, "turnOrder": "cards"}
+
+        self.assertNotIn("draft", draft_fills(d, turns("b1", None, "p1", "p2")))
+
 
 if __name__ == "__main__":
     unittest.main()
