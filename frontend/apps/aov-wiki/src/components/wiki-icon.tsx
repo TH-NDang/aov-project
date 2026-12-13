@@ -154,6 +154,10 @@ const PATHS = {
   chevronLeft: <path d="m14.5 7-5 5 5 5" />,
   rows: <path d="M4 7h16M4 12h16M4 17h16" />,
   copy: <path d="M9 9h10v11H9zM6 15H5V4h10v1" />,
+  /** Two links of a chain: the address of a place. */
+  link: (
+    <path d="M10.5 13.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1M13.5 10.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1" />
+  ),
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
   share: <path d="M4 13v6h16v-6M12 3v12M7.5 7.5 12 3l4.5 4.5" />,

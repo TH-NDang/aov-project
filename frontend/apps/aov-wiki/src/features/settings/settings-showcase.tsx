@@ -15,7 +15,7 @@ export function SettingsShowcase({ count }: { count: number }) {
   return (
     <CatalogShowcase
       title={text("Cài đặt game", "Game settings")}
-      count={text(`${count} thiết lập`, `${count} settings`)}
+      count={text(`${count} mục`, `${count} settings`)}
       wide={wide}
       short
       scene={
@@ -40,8 +40,8 @@ export function SettingsShowcase({ count }: { count: number }) {
     >
       <p className="wiki-settings-lead">
         {text(
-          "Từng mục trong Cài đặt Liên Quân, kèm lời game và giải thích ngắn. Chọn như trong game để chép hay chia sẻ bộ của bạn.",
-          "Every part of the game's Settings, with the game's own words and short notes. Pick as in the game to copy or share your setup.",
+          "Từng mục trong Cài đặt Liên Quân: làm gì, trông ra sao, game nói gì về nó.",
+          "Every part of the game's Settings: what it does, how it looks and what the game says of it.",
         )}
       </p>
     </CatalogShowcase>

@@ -1,0 +1,100 @@
+/*
+ * The closing list of plain settings: a small heading, the game's headings over their groups, then one soft panel per
+ * group whose lines stand in two columns on wide screens. A line holds the name and a link button, then the options
+ * as chips; a setting inside another is indented after the game's diamond.
+ */
+.wiki-setting-index {
+  display: grid;
+  gap: 14px;
+}
+.wiki-setting-index h3 {
+  font: var(--wiki-type-section);
+  margin: 8px 0 0;
+  color: var(--aov-text);
+}
+.wiki-setting-index-group {
+  display: grid;
+  gap: 8px;
+}
+.wiki-setting-index h4 {
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  margin: 4px 0 0;
+  color: var(--aov-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.wiki-setting-index-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 0;
+  border-radius: var(--aov-radius-card);
+  padding: 4px 16px;
+  background: color-mix(in srgb, var(--aov-surface) 88%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 14%, transparent);
+  list-style: none;
+}
+.wiki-setting-index-item {
+  min-width: 0;
+  border-top: 1px solid color-mix(in srgb, var(--wiki-edge) 12%, transparent);
+}
+.wiki-setting-index-item:nth-child(-n + 2) {
+  border-top: 0;
+}
+.wiki-setting-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 48px;
+  padding: 7px 0;
+  scroll-margin-top: calc(var(--wiki-header-height) + 72px);
+}
+.wiki-setting-line[data-current] {
+  animation: wiki-exhibit-found 1.8s ease-out;
+}
+.wiki-setting-line-name {
+  font: var(--wiki-type-entry);
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--aov-text);
+}
+.wiki-setting-line-name i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-left: 6px;
+  background: var(--aov-wiki-gold);
+  rotate: 45deg;
+}
+.wiki-setting-line-options {
+  grid-column: 1 / -1;
+  padding-bottom: 4px;
+}
+.wiki-setting-line + .wiki-setting-line .wiki-setting-line-options {
+  padding-left: 21px;
+}
+.wiki-setting-line + .wiki-setting-line .wiki-setting-line-name {
+  font: 500 0.875rem/1.25rem var(--wiki-font-reading);
+  color: var(--aov-text-soft);
+}
+.wiki-setting-line-unread {
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
+  border: 1px dashed color-mix(in srgb, var(--wiki-edge) 45%, transparent);
+  border-radius: var(--aov-radius-pill);
+  padding: 0 6px;
+  color: var(--aov-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-setting-index-list {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2px 12px;
+  }
+  .wiki-setting-index-item:nth-child(2) {
+    border-top: 1px solid color-mix(in srgb, var(--wiki-edge) 12%, transparent);
+  }
+}

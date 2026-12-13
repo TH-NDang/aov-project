@@ -1,34 +1,27 @@
-import type {
-  GameHint,
-  Setting,
-  SettingOption,
-  SettingPicture,
-  SettingsTab,
-  SettingsTabKey,
-  ToggleSetting,
-  Words,
+import {
+  isSetting,
+  type GameHint,
+  type Setting,
+  type SettingPicture,
+  type SettingsTab,
+  type SettingsTabKey,
+  type ToggleSetting,
+  type Words,
 } from "./settings-types.ts"
 
 /*
  * The Settings menu of the VN game, read from the owner's screenshots of 13/12/2026, tab by tab in the game's order.
  * Names, options and the "?" cards are as the game writes them; `explain` and `tip` are the Wiki's own words, written
  * only where what the setting does is certain.
- *
- * Every setting has a number `n` for shared setup codes: never change or reuse one, and add options only at the end of
- * a list, since a code stores the place of the option picked. The next free number is 97.
  */
 
-/** The two values of a toggle, in the order a setup code stores them. */
-export const TOGGLE_OPTIONS: readonly SettingOption[] = [{ label: ["Tắt", "Off"] }, { label: ["Bật", "On"] }]
-
-/** A plain on/off setting, which the game writes Off/On. */
+/** A plain on/off setting. */
 function toggle(
-  n: number,
   key: string,
   name: Words,
-  more: Partial<Omit<ToggleSetting, "n" | "key" | "name" | "kind">> = {},
+  more: Partial<Omit<ToggleSetting, "key" | "name" | "kind">> = {},
 ): ToggleSetting {
-  return { n, key, name, kind: "toggle", ...more }
+  return { key, name, kind: "toggle", ...more }
 }
 
 const picture = (art: string, alt: Words, more: Partial<SettingPicture> = {}): SettingPicture => ({ art, alt, ...more })
@@ -41,10 +34,10 @@ const graphics: SettingsTab = {
   blurb: ["Độ nét, hiệu ứng và FPS", "Sharpness, effects and frame rate"],
   entries: [
     {
-      n: 1,
       key: "graphics-mode",
       name: ["Chế độ hình ảnh", "Graphics mode"],
       kind: "choice",
+      compare: true,
       options: [
         {
           label: ["Ưu tiên độ mượt", "Smoothness first"],
@@ -83,7 +76,6 @@ const graphics: SettingsTab = {
       ],
     },
     {
-      n: 2,
       key: "picture-quality",
       name: ["Chất lượng hình ảnh", "Picture quality"],
       under: "graphics-mode",
@@ -98,7 +90,6 @@ const graphics: SettingsTab = {
       explain: ["Độ nét của cả màn hình trận đấu.", "How sharp the whole battle screen is drawn."],
     },
     {
-      n: 3,
       key: "detail-quality",
       name: ["Chất lượng chi tiết", "Detail quality"],
       under: "graphics-mode",
@@ -106,7 +97,6 @@ const graphics: SettingsTab = {
       options: [{ label: ["Mượt", "Smooth"] }, { label: ["Cao", "High"] }, { label: ["Tối cao", "Ultra"] }],
     },
     {
-      n: 4,
       key: "frame-rate",
       name: ["FPS", "Frame rate (FPS)"],
       under: "graphics-mode",
@@ -122,7 +112,6 @@ const graphics: SettingsTab = {
       ],
     },
     {
-      n: 5,
       key: "hd-resolution",
       name: ["Độ phân giải HD", "HD resolution"],
       under: "graphics-mode",
@@ -139,7 +128,6 @@ const controls: SettingsTab = {
   blurb: ["Nhắm chiêu, chọn mục tiêu, camera", "Aiming, targeting and camera"],
   entries: [
     {
-      n: 6,
       key: "precise-attack",
       name: ["Đánh thường chính xác", "Precise basic attack"],
       kind: "choice",
@@ -156,7 +144,6 @@ const controls: SettingsTab = {
       ],
     },
     {
-      n: 7,
       key: "aim-sensitivity",
       name: ["Độ nhạy xoay chiêu", "Aiming sensitivity"],
       kind: "level",
@@ -168,14 +155,12 @@ const controls: SettingsTab = {
       ],
     },
     {
-      n: 8,
       key: "camera",
       name: ["Camera", "Camera"],
       kind: "scale",
       options: [{ label: ["Tắt", "Off"] }, { label: ["Giữ", "Hold"] }, { label: ["Trượt", "Slide"] }],
     },
     {
-      n: 9,
       key: "camera-speed",
       name: ["Tốc độ camera", "Camera speed"],
       under: "camera",
@@ -184,7 +169,6 @@ const controls: SettingsTab = {
       high: ["Cao", "High"],
     },
     {
-      n: 10,
       key: "attack-mode",
       name: ["Chế độ công chỉ định", "Attack buttons"],
       kind: "choice",
@@ -221,7 +205,6 @@ const controls: SettingsTab = {
       ],
     },
     {
-      n: 11,
       key: "cancel-skill",
       name: ["Hủy chiêu", "Cancel a skill"],
       kind: "choice",
@@ -249,7 +232,6 @@ const controls: SettingsTab = {
       ],
     },
     {
-      n: 12,
       key: "target-marker",
       name: ["Hiển thị mục tiêu chỉ định", "Target marker"],
       kind: "choice",
@@ -260,7 +242,6 @@ const controls: SettingsTab = {
       hintUnread: true,
     },
     {
-      n: 13,
       key: "target-select",
       name: ["Cách chọn mục tiêu", "Choosing a target"],
       kind: "choice",
@@ -288,7 +269,6 @@ const controls: SettingsTab = {
       ],
     },
     {
-      n: 14,
       key: "flicker-direction",
       name: ["Hướng tốc biến mặc định", "Flicker direction"],
       kind: "choice",
@@ -311,7 +291,6 @@ const controls: SettingsTab = {
       ],
     },
     {
-      n: 15,
       key: "auto-target",
       name: ["Phương pháp lựa chọn mục tiêu", "Auto targeting"],
       kind: "choice",
@@ -330,7 +309,6 @@ const controls: SettingsTab = {
       ],
     },
     {
-      n: 16,
       key: "cast-mode",
       name: ["Phương pháp tung chiêu", "Casting"],
       kind: "choice",
@@ -340,7 +318,6 @@ const controls: SettingsTab = {
       ],
     },
     {
-      n: 17,
       key: "aim-anchor",
       name: ["Vị trí xoay chiêu", "Aim anchor"],
       under: "cast-mode",
@@ -351,14 +328,12 @@ const controls: SettingsTab = {
       ],
     },
     {
-      n: 18,
       key: "minimap-ping",
       name: ["Cách ping nhanh trên bản đồ", "Quick ping on the minimap"],
       kind: "choice",
       options: [{ label: ["Ấn gửi", "Tap to send"] }, { label: ["Ấn lâu gửi", "Hold to send"] }],
     },
     {
-      n: 19,
       key: "chase-while-moving",
       name: ["Ưu tiên công kích địch khi di chuyển", "Chase while moving"],
       kind: "choice",
@@ -379,7 +354,6 @@ const controls: SettingsTab = {
       ],
     },
     {
-      n: 20,
       key: "joystick",
       name: ["Lệnh di chuyển", "Move stick"],
       kind: "choice",
@@ -389,7 +363,6 @@ const controls: SettingsTab = {
       ],
     },
     {
-      n: 21,
       key: "camera-follow-aim",
       name: ["Góc quay theo định vị", "Camera follows aim"],
       kind: "choice",
@@ -398,8 +371,8 @@ const controls: SettingsTab = {
         { label: ["Đi theo chỉ dẫn", "Follows the aim"] },
       ],
     },
-    toggle(22, "auto-decline-surrender", ["Tự động từ chối đầu hàng", "Decline surrender votes"], { hintUnread: true }),
-    toggle(23, "collision-hint", ["Chú ý va chạm", "Collision hint"], {
+    toggle("auto-decline-surrender", ["Tự động từ chối đầu hàng", "Decline surrender votes"], { hintUnread: true }),
+    toggle("collision-hint", ["Chú ý va chạm", "Collision hint"], {
       hint: hint(
         [["Bật tính năng chú ý va chạm để hiển thị điểm rơi thực tế", "Turn it on to see where a dash really lands"]],
         ["Chú ý di chuyển va chạm", "Collision when moving"],
@@ -430,7 +403,6 @@ const interfaceTab: SettingsTab = {
       pictures: [picture("button-layout", ["Màn hình tự thiết lập nút", "The button layout screen"])],
     },
     {
-      n: 24,
       key: "item-panel-side",
       name: ["Hiển thị trang bị", "Item panel"],
       kind: "choice",
@@ -440,7 +412,6 @@ const interfaceTab: SettingsTab = {
       ],
     },
     {
-      n: 25,
       key: "minimap-zoom-side",
       name: ["Phóng to vị trí bản đồ nhỏ", "Enlarged minimap"],
       kind: "choice",
@@ -450,14 +421,12 @@ const interfaceTab: SettingsTab = {
       ],
     },
     {
-      n: 26,
       key: "shop-side",
       name: ["Vị trí shop", "Shop button"],
       kind: "choice",
       options: [{ label: ["Trái", "Left"] }, { label: ["Phải", "Right"] }],
     },
     {
-      n: 27,
       key: "minimap-colors",
       name: ["Màu", "Minimap colours"],
       kind: "choice",
@@ -466,22 +435,22 @@ const interfaceTab: SettingsTab = {
         { label: ["Bãi quái", "Jungle camps"] },
       ],
     },
-    toggle(28, "item-descriptions", ["Ẩn/Hiện mô tả trang bị", "Item descriptions"]),
-    toggle(29, "target-stats", ["Thông số mục tiêu", "Target stats"], {
+    toggle("item-descriptions", ["Ẩn/Hiện mô tả trang bị", "Item descriptions"]),
+    toggle("target-stats", ["Thông số mục tiêu", "Target stats"], {
       hint: hint([["Có thể thiết lập hiện/tắt thông tin mục tiêu", "Shows or hides the target's information"]]),
       pictures: [picture("target-stats", ["Bảng thông số của mục tiêu", "The target's stats panel"])],
     }),
-    toggle(30, "camera-frame", ["Khung camera", "Camera frame"]),
-    toggle(31, "chat", ["Trò chuyện", "Chat"]),
-    toggle(32, "chat-ban-button", ["Đóng mở cấm chat", "Mute chat button"]),
-    toggle(33, "minimap-avatar", ["Avatar mẫu", "Your face on the minimap"], {
+    toggle("camera-frame", ["Khung camera", "Camera frame"]),
+    toggle("chat", ["Trò chuyện", "Chat"]),
+    toggle("chat-ban-button", ["Đóng mở cấm chat", "Mute chat button"]),
+    toggle("minimap-avatar", ["Avatar mẫu", "Your face on the minimap"], {
       hint: hint([["Vị trí của bạn, nhìn bản đồ nhỏ là thấy ngay", "Your position, seen at a glance on the minimap"]]),
       pictures: [picture("minimap-avatar", ["Ảnh tướng của bạn trên bản đồ nhỏ", "Your hero's face on the minimap"])],
     }),
-    toggle(34, "cooldown-decimals", ["Thời gian hồi số thập phân", "Cooldown decimals"], {
+    toggle("cooldown-decimals", ["Thời gian hồi số thập phân", "Cooldown decimals"], {
       explain: ["Hồi chiêu dưới vài giây hiện thêm số lẻ, như 1.5.", "Short cooldowns show a decimal, such as 1.5."],
     }),
-    toggle(35, "skill-portraits", ["Hiển thị ảnh tướng tung chiêu", "Portraits for skills"], {
+    toggle("skill-portraits", ["Hiển thị ảnh tướng tung chiêu", "Portraits for skills"], {
       hint: hint(
         [
           [
@@ -495,21 +464,21 @@ const interfaceTab: SettingsTab = {
         picture("skill-portraits", ["Ảnh tướng địch hiện quanh nút chiêu", "Enemy faces around a skill button"]),
       ],
     }),
-    toggle(36, "hero-info", ["Xem thông tin Tướng", "Hero info"]),
-    toggle(37, "power-rating", ["Chiến lực", "Power rating"]),
-    toggle(38, "like", ["Like trong trận", "Likes in battle"]),
-    toggle(39, "apologize", ["Nhận lỗi trong trận", "Apologise in battle"]),
-    toggle(40, "answer-apology", ["Đáp lỗi trong trận", "Answer an apology"]),
-    toggle(41, "quick-reply", ["Trả lời nhanh", "Quick replies"]),
-    toggle(42, "enemy-edge", ["Vị trí tướng địch rìa màn hình", "Enemies at the screen edge"]),
-    toggle(43, "fps-counter", ["FPS", "FPS counter"], {
+    toggle("hero-info", ["Xem thông tin Tướng", "Hero info"]),
+    toggle("power-rating", ["Chiến lực", "Power rating"]),
+    toggle("like", ["Like trong trận", "Likes in battle"]),
+    toggle("apologize", ["Nhận lỗi trong trận", "Apologise in battle"]),
+    toggle("answer-apology", ["Đáp lỗi trong trận", "Answer an apology"]),
+    toggle("quick-reply", ["Trả lời nhanh", "Quick replies"]),
+    toggle("enemy-edge", ["Vị trí tướng địch rìa màn hình", "Enemies at the screen edge"]),
+    toggle("fps-counter", ["FPS", "FPS counter"], {
       explain: ["Hiện số khung hình mỗi giây ở góc màn hình.", "Shows the frames per second in a corner."],
     }),
-    toggle(44, "close-guide", ["Đóng hướng dẫn", "Hide guides"]),
-    toggle(45, "skill-text-in-battle", ["Miêu tả chiêu trong trận", "Skill text in battle"]),
-    toggle(46, "highlight", ["HighLight", "Highlight"]),
-    toggle(47, "skill-button-text", ["Miêu tả nút chiêu", "Skill button labels"]),
-    toggle(48, "button-effects", ["Hiệu ứng nút bấm", "Button effects"]),
+    toggle("close-guide", ["Đóng hướng dẫn", "Hide guides"]),
+    toggle("skill-text-in-battle", ["Miêu tả chiêu trong trận", "Skill text in battle"]),
+    toggle("highlight", ["HighLight", "Highlight"]),
+    toggle("skill-button-text", ["Miêu tả nút chiêu", "Skill button labels"]),
+    toggle("button-effects", ["Hiệu ứng nút bấm", "Button effects"]),
   ],
 }
 
@@ -519,7 +488,6 @@ const display: SettingsTab = {
   blurb: ["Góc camera, độ sáng, viền và ping", "Camera angle, brightness, outlines and pings"],
   entries: [
     {
-      n: 49,
       key: "camera-angle",
       name: ["Góc Camera", "Camera angle"],
       kind: "choice",
@@ -530,7 +498,6 @@ const display: SettingsTab = {
       explain: ["Xa thấy được nhiều bản đồ hơn quanh tướng.", "Far shows more of the map around your hero."],
     },
     {
-      n: 50,
       key: "brightness",
       name: ["Độ sáng", "Brightness"],
       kind: "scale",
@@ -543,13 +510,13 @@ const display: SettingsTab = {
       ],
       hintUnread: true,
     },
-    toggle(51, "outline", ["Viền", "Outline"]),
-    toggle(52, "chase-indicator", ["Bật/tắt chỉ báo truy kích", "Chase indicator"]),
-    toggle(53, "guardian-effect", ["Hiện hiệu ứng Vệ thần không?", "Guardian effect"]),
-    toggle(54, "notice-effects", ["Dùng hiệu ứng thông báo", "Notice effects"], { hintUnread: true }),
-    toggle(55, "limit-pings", ["Hạn chế ping nhanh", "Limit quick pings"], { hintUnread: true }),
-    toggle(56, "fog", ["Hiệu ứng sương mù", "Fog effect"]),
-    toggle(57, "tap-to-ping", ["Ấn để gửi ping nhanh", "Tap to ping"], { hintUnread: true }),
+    toggle("outline", ["Viền", "Outline"]),
+    toggle("chase-indicator", ["Bật/tắt chỉ báo truy kích", "Chase indicator"]),
+    toggle("guardian-effect", ["Hiện hiệu ứng Vệ thần không?", "Guardian effect"]),
+    toggle("notice-effects", ["Dùng hiệu ứng thông báo", "Notice effects"], { hintUnread: true }),
+    toggle("limit-pings", ["Hạn chế ping nhanh", "Limit quick pings"], { hintUnread: true }),
+    toggle("fog", ["Hiệu ứng sương mù", "Fog effect"]),
+    toggle("tap-to-ping", ["Ấn để gửi ping nhanh", "Tap to ping"], { hintUnread: true }),
   ],
 }
 
@@ -565,43 +532,43 @@ const privacy: SettingsTab = {
   name: ["Ẩn", "Privacy"],
   blurb: ["Ai được mời, xem và tìm thấy bạn", "Who can invite, see and find you"],
   entries: [
-    toggle(58, "team-invites", ["Mở mời đội", "Team invites"], { group: TEAM }),
-    toggle(59, "invite-to-team", ["Mời nhập đội", "Invite to team"], { under: "team-invites", hintUnread: true }),
-    toggle(60, "recent-teammates", ["Đánh cùng gần đây", "Played with recently"], {
+    toggle("team-invites", ["Mở mời đội", "Team invites"], { group: TEAM }),
+    toggle("invite-to-team", ["Mời nhập đội", "Invite to team"], { under: "team-invites", hintUnread: true }),
+    toggle("recent-teammates", ["Đánh cùng gần đây", "Played with recently"], {
       under: "team-invites",
       hintUnread: true,
     }),
-    toggle(61, "match-requests", ["Hẹn đấu", "Match requests"]),
-    toggle(62, "join", ["Gia nhập", "Join"], { hintUnread: true }),
-    toggle(63, "outside-invite-popup", ["Hiện cửa sổ khi nhận lời mời ngoài phòng", "Invite pop-up outside a room"]),
-    toggle(64, "team-suggestions", ["Đề cử người để lập đội", "Teammate suggestions"]),
-    toggle(65, "recent-heroes", ["Tướng dùng gần đây", "Recently played heroes"], { hintUnread: true }),
-    toggle(66, "private-chat", ["Đóng mở chat riêng", "Private chat"]),
-    toggle(67, "offline-invites", ["Nhận thông báo mời khi offline", "Invites while offline"], { hintUnread: true }),
-    toggle(68, "match-history", ["Lịch sử chiến tích", "Match history"], { group: RECORDS, hintUnread: true }),
-    toggle(69, "favourite-heroes", ["Tướng hay dùng", "Most played heroes"]),
-    toggle(70, "match-data", ["Hiện dữ liệu trận", "Match data"]),
-    toggle(71, "power-board", ["Vào sẽ hiện BXH lực chiến cá nhân", "Power ranking on entry"]),
-    toggle(72, "intimacy", ["Độ thân mật", "Intimacy"], { group: SOCIAL }),
-    toggle(73, "close-friends-online", ["Bạn thân online", "Close friends online"]),
-    toggle(74, "tell-friends-online", ["Gửi đến bạn bè online", "Tell friends I am online"]),
-    toggle(75, "soulmate-online", ["Nhắc bạn tri kỷ online (offline)", "Soulmate online alerts (offline)"], {
+    toggle("match-requests", ["Hẹn đấu", "Match requests"]),
+    toggle("join", ["Gia nhập", "Join"], { hintUnread: true }),
+    toggle("outside-invite-popup", ["Hiện cửa sổ khi nhận lời mời ngoài phòng", "Invite pop-up outside a room"]),
+    toggle("team-suggestions", ["Đề cử người để lập đội", "Teammate suggestions"]),
+    toggle("recent-heroes", ["Tướng dùng gần đây", "Recently played heroes"], { hintUnread: true }),
+    toggle("private-chat", ["Đóng mở chat riêng", "Private chat"]),
+    toggle("offline-invites", ["Nhận thông báo mời khi offline", "Invites while offline"], { hintUnread: true }),
+    toggle("match-history", ["Lịch sử chiến tích", "Match history"], { group: RECORDS, hintUnread: true }),
+    toggle("favourite-heroes", ["Tướng hay dùng", "Most played heroes"]),
+    toggle("match-data", ["Hiện dữ liệu trận", "Match data"]),
+    toggle("power-board", ["Vào sẽ hiện BXH lực chiến cá nhân", "Power ranking on entry"]),
+    toggle("intimacy", ["Độ thân mật", "Intimacy"], { group: SOCIAL }),
+    toggle("close-friends-online", ["Bạn thân online", "Close friends online"]),
+    toggle("tell-friends-online", ["Gửi đến bạn bè online", "Tell friends I am online"]),
+    toggle("soulmate-online", ["Nhắc bạn tri kỷ online (offline)", "Soulmate online alerts (offline)"], {
       hintUnread: true,
     }),
-    toggle(76, "friends-back-online", ["Thông báo bạn bè trở lại online (offline)", "Friends back online (offline)"], {
+    toggle("friends-back-online", ["Thông báo bạn bè trở lại online (offline)", "Friends back online (offline)"], {
       hintUnread: true,
     }),
-    toggle(77, "auto-share", ["Tự chia sẻ", "Auto share"], { group: OTHER, hintUnread: true }),
-    toggle(78, "allow-forwarding", ["Cho phép chuyển tiếp", "Allow forwarding"], { hintUnread: true }),
-    toggle(79, "visitors", ["Hiện khách", "Show visitors"]),
-    toggle(80, "suggest-friends", ["Đề cử bạn bè", "Friend suggestions"], { group: SUGGEST_FRIENDS }),
-    toggle(81, "suggest-school", ["Đề cử trường", "Same school"], { under: "suggest-friends", hintUnread: true }),
-    toggle(82, "suggest-city", ["Đề cử cùng thành phố", "Same city"], { under: "suggest-friends", hintUnread: true }),
-    toggle(83, "suggest-best", ["Đề cử tốt nhất", "Best matches"], { under: "suggest-friends", hintUnread: true }),
-    toggle(84, "suggested-to", ["Bạn đề cử", "Suggest me"], { group: SUGGESTED_TO }),
-    toggle(85, "suggested-school", ["Đề cử trường", "Same school"], { under: "suggested-to", hintUnread: true }),
-    toggle(86, "suggested-city", ["Đề cử cùng thành phố", "Same city"], { under: "suggested-to", hintUnread: true }),
-    toggle(87, "suggested-best", ["Đề cử tốt nhất", "Best matches"], { under: "suggested-to", hintUnread: true }),
+    toggle("auto-share", ["Tự chia sẻ", "Auto share"], { group: OTHER, hintUnread: true }),
+    toggle("allow-forwarding", ["Cho phép chuyển tiếp", "Allow forwarding"], { hintUnread: true }),
+    toggle("visitors", ["Hiện khách", "Show visitors"]),
+    toggle("suggest-friends", ["Đề cử bạn bè", "Friend suggestions"], { group: SUGGEST_FRIENDS }),
+    toggle("suggest-school", ["Đề cử trường", "Same school"], { under: "suggest-friends", hintUnread: true }),
+    toggle("suggest-city", ["Đề cử cùng thành phố", "Same city"], { under: "suggest-friends", hintUnread: true }),
+    toggle("suggest-best", ["Đề cử tốt nhất", "Best matches"], { under: "suggest-friends", hintUnread: true }),
+    toggle("suggested-to", ["Bạn đề cử", "Suggest me"], { group: SUGGESTED_TO }),
+    toggle("suggested-school", ["Đề cử trường", "Same school"], { under: "suggested-to", hintUnread: true }),
+    toggle("suggested-city", ["Đề cử cùng thành phố", "Same city"], { under: "suggested-to", hintUnread: true }),
+    toggle("suggested-best", ["Đề cử tốt nhất", "Best matches"], { under: "suggested-to", hintUnread: true }),
   ],
 }
 
@@ -610,10 +577,9 @@ const sound: SettingsTab = {
   name: ["SFX", "Sound"],
   blurb: ["Rung, nhạc, hiệu ứng âm thanh, mic", "Vibration, music, sound effects, mic"],
   entries: [
-    toggle(88, "vibration", ["Rung", "Vibration"]),
-    toggle(89, "music", ["Âm thanh", "Music"]),
+    toggle("vibration", ["Rung", "Vibration"]),
+    toggle("music", ["Âm thanh", "Music"]),
     {
-      n: 90,
       key: "music-volume",
       name: ["Âm lượng", "Volume"],
       under: "music",
@@ -621,9 +587,8 @@ const sound: SettingsTab = {
       low: ["0", "0"],
       high: ["Tối đa", "Max"],
     },
-    toggle(91, "sound-effects", ["Hiệu ứng âm thanh", "Sound effects"]),
+    toggle("sound-effects", ["Hiệu ứng âm thanh", "Sound effects"]),
     {
-      n: 92,
       key: "effects-volume",
       name: ["Âm lượng", "Volume"],
       under: "sound-effects",
@@ -631,7 +596,7 @@ const sound: SettingsTab = {
       low: ["0", "0"],
       high: ["Tối đa", "Max"],
     },
-    toggle(93, "microphone", ["Bật/Tắt mic", "Microphone"]),
+    toggle("microphone", ["Bật/Tắt mic", "Microphone"]),
   ],
 }
 
@@ -661,7 +626,7 @@ const network: SettingsTab = {
   name: ["Mạng", "Network"],
   blurb: ["Tối ưu mạng và dùng cùng lúc WIFI với 4G", "Network boosts and Wi-Fi with 4G together"],
   entries: [
-    toggle(94, "data-saver", ["Tối ưu dữ liệu", "Data optimisation"], {
+    toggle("data-saver", ["Tối ưu dữ liệu", "Data optimisation"], {
       hint: hint([
         [
           "Bật tối ưu mạng sẽ giúp giảm độ trễ và tránh bị mất kết nối",
@@ -669,7 +634,7 @@ const network: SettingsTab = {
         ],
       ]),
     }),
-    toggle(95, "network-boost", ["Tối ưu mạng", "Network optimisation"], {
+    toggle("network-boost", ["Tối ưu mạng", "Network optimisation"], {
       hint: hint([
         [
           "Bật tối ưu hóa lưu lượng có thể giảm hao lượng dữ liệu trong trận đấu",
@@ -681,7 +646,7 @@ const network: SettingsTab = {
         "The game's lines for these two settings look swapped.",
       ],
     }),
-    toggle(96, "wifi-and-4g", ["Chế độ WIFI + 3G/4G", "Wi-Fi + 3G/4G"], {
+    toggle("wifi-and-4g", ["Chế độ WIFI + 3G/4G", "Wi-Fi + 3G/4G"], {
       pictures: [
         picture("wifi-4g", ["Wifi và 4G cùng mở", "Wi-Fi and 4G on together"], {
           caption: [
@@ -726,10 +691,8 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
   networkCheck,
 ]
 
-/** Every setting a setup can hold, by number. */
-export const SETTINGS_BY_NUMBER: ReadonlyMap<number, Setting> = new Map(
-  SETTINGS_TABS.flatMap((tab) => tab.entries.flatMap((entry) => (entry.kind === "panel" ? [] : [[entry.n, entry]]))),
-)
+/** Every setting of every tab, in the game's order. */
+export const ALL_SETTINGS: readonly Setting[] = SETTINGS_TABS.flatMap((tab) => tab.entries.filter(isSetting))
 
 /** The tab a setting is on. */
 export const tabOfSetting = (setting: Setting) =>

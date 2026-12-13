@@ -1,0 +1,35 @@
+/*
+ * Two round buttons at the end of a piece's head: copy its link, share it (or copy it as text). Muted until the
+ * pointer is on one; a pressed one turns gold with a tick for a moment.
+ */
+.wiki-exhibit-actions {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  margin-left: auto;
+}
+.wiki-exhibit-actions button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--aov-muted);
+  cursor: pointer;
+  transition:
+    background 140ms ease-out,
+    color 140ms ease-out;
+}
+.wiki-exhibit-actions button:hover {
+  background: color-mix(in srgb, var(--aov-raised) 80%, transparent);
+  color: var(--aov-text);
+}
+.wiki-exhibit-actions button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}
+.wiki-exhibit-actions button[data-done] {
+  color: var(--aov-wiki-gold-bright);
+}

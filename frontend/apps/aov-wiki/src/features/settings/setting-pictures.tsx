@@ -1,12 +1,16 @@
 import { useWikiText } from "../../context/wiki-context"
 import { settingArt } from "../../lib/game-settings/settings-art"
-import type { SettingPicture } from "../../lib/game-settings/settings-types"
+import type { SettingOption, SettingPicture } from "../../lib/game-settings/settings-types"
+import { OptionMarks } from "./setting-glance"
 import "./setting-pictures.css"
 
 /**
- * One picture of a setting, from Media. A picture still to be taken is left out, except while developing, where its
- * place is marked so the empty ones are easy to find.
+ * Whether the page shows a picture: once it is in Media, and while developing also before, as a marked empty place so
+ * the pictures still to take are easy to find.
  */
+export const isPictureShown = (picture: SettingPicture) => settingArt(picture.art) !== undefined || import.meta.env.DEV
+
+/** One picture of a setting, from Media, or its marked empty place while developing. */
 export function SettingArt({ picture }: { picture: SettingPicture }) {
   const text = useWikiText()
   const src = settingArt(picture.art)
@@ -27,7 +31,7 @@ export function SettingArt({ picture }: { picture: SettingPicture }) {
 /** The pictures of a setting itself, with the game's words under each where it has some. */
 export function SettingPictures({ pictures }: { pictures: readonly SettingPicture[] }) {
   const text = useWikiText()
-  const shown = pictures.filter((picture) => settingArt(picture.art) || import.meta.env.DEV)
+  const shown = pictures.filter(isPictureShown)
   if (!shown.length) return null
   return (
     <div className="wiki-setting-pictures" data-count={shown.length}>
@@ -38,5 +42,28 @@ export function SettingPictures({ pictures }: { pictures: readonly SettingPictur
         </figure>
       ))}
     </div>
+  )
+}
+
+/**
+ * Options that have a picture, each as a picture over a label plate with the option's name, the game's small line
+ * and marks, then what the game says of it.
+ */
+export function PicturePlates({ options }: { options: readonly (SettingOption & { picture: SettingPicture })[] }) {
+  const text = useWikiText()
+  return (
+    <ul className="wiki-picture-plates" data-shape={options[0]?.picture.shape ?? "wide"}>
+      {options.map((option) => (
+        <li key={option.label[1]} data-default={option.isDefault || undefined}>
+          <SettingArt picture={option.picture} />
+          <div className="wiki-picture-plate">
+            <strong>{text(...option.label)}</strong>
+            {option.note && <span className="wiki-picture-plate-note">{text(...option.note)}</span>}
+            <OptionMarks option={option} />
+          </div>
+          {option.hint && <p>{text(...option.hint)}</p>}
+        </li>
+      ))}
+    </ul>
   )
 }

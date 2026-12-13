@@ -38,10 +38,6 @@ export interface SettingOption {
 }
 
 interface SettingBase {
-  /**
-   * The setting's number in a shared setup code. Never change or reuse one; a new setting takes the next free number.
-   */
-  n: number
   /** The setting's anchor on the page, in English. */
   key: string
   name: Words
@@ -58,21 +54,26 @@ interface SettingBase {
   /** A short piece of advice on choosing. */
   tip?: Words
   pictures?: readonly SettingPicture[]
+  /**
+   * The pictures of the first two options show the same scene, and so do the setting's own two: the page lays each
+   * pair one over the other with a line to drag between them.
+   */
+  compare?: boolean
 }
 
-/** Pick one of several named options, as the game's row of option boxes. */
+/** One of several named options, as the game's row of option boxes. */
 export interface ChoiceSetting extends SettingBase {
   kind: "choice"
   options: readonly SettingOption[]
 }
 
-/** Pick one step on a slider whose steps the game names, from the lowest to the highest. */
+/** A slider whose steps the game names, from the lowest to the highest. */
 export interface ScaleSetting extends SettingBase {
   kind: "scale"
   options: readonly SettingOption[]
 }
 
-/** A slider without named steps; the Wiki counts it in ten steps between its two ends. */
+/** A slider without named steps, from one named end to the other. */
 export interface LevelSetting extends SettingBase {
   kind: "level"
   low: Words
@@ -86,7 +87,7 @@ export interface ToggleSetting extends SettingBase {
 
 export type Setting = ChoiceSetting | ScaleSetting | LevelSetting | ToggleSetting
 
-/** A part of a tab that is not a setting to pick, such as the button editor; it has no place in a setup code. */
+/** A part of a tab that is not a setting with options, such as the button editor. */
 export interface SettingsPanel {
   kind: "panel"
   key: string
@@ -110,14 +111,4 @@ export interface SettingsTab {
   entries: readonly SettingsEntry[]
 }
 
-/** The steps of a level slider: 0 at its low end to 10 at its high end. */
-export const LEVEL_STEPS = 10
-
 export const isSetting = (entry: SettingsEntry): entry is Setting => entry.kind !== "panel"
-
-/** How many values a setting takes: its options, two for a toggle, eleven steps for a level. */
-export function valueCount(setting: Setting) {
-  if (setting.kind === "toggle") return 2
-  if (setting.kind === "level") return LEVEL_STEPS + 1
-  return setting.options.length
-}

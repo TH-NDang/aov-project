@@ -1,111 +1,81 @@
 import { Link } from "react-router"
-import { GameFrame } from "../../components/game-frame"
-import { WikiIcon, type WikiIconName } from "../../components/wiki-icon"
-import { useWikiText } from "../../context/wiki-context"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { picturesOf } from "../../lib/game-settings/settings-arrange"
+import { settingArt } from "../../lib/game-settings/settings-art"
 import { SETTINGS_TABS, settingsPath } from "../../lib/game-settings/settings-catalog"
-import type { Setup } from "../../lib/game-settings/settings-setup"
-import { isSetting, type Words } from "../../lib/game-settings/settings-types"
-import { SetupSummary } from "./setup-summary"
+import { isSetting, type SettingPicture, type SettingsTab } from "../../lib/game-settings/settings-types"
+import { ChapterMark } from "./chapter-mark"
 import "./settings-overview.css"
 
-const STEPS: readonly { icon: WikiIconName; title: Words; line: Words }[] = [
-  {
-    icon: "check",
-    title: ["Chọn như trong game", "Pick as in the game"],
-    line: ["Lựa chọn được lưu trên trình duyệt này.", "Your picks stay in this browser."],
-  },
-  {
-    icon: "share",
-    title: ["Chia sẻ hoặc chép chữ", "Share or copy as text"],
-    line: ["Gửi link cho bạn bè, dán vào nhóm chat.", "Send the link to friends or paste it in a chat."],
-  },
-  {
-    icon: "paste",
-    title: ["Dán bộ của người khác", "Paste someone's setup"],
-    line: ["Xem trước, rồi bấm Dùng bộ này.", "Look it over, then press Use this setup."],
-  },
-]
+/** The first picture of a tab that is in Media, for its cover. */
+function coverOf(tab: SettingsTab): SettingPicture | undefined {
+  const pictures = tab.entries.flatMap((entry) => (isSetting(entry) ? picturesOf(entry) : (entry.pictures ?? [])))
+  return pictures.find((picture) => settingArt(picture.art))
+}
+
+/** The settings with a picture in Media, each with the first such picture, in the game's order. */
+const pictured = () =>
+  SETTINGS_TABS.flatMap((tab) =>
+    tab.entries.filter(isSetting).flatMap((setting) => {
+      const picture = picturesOf(setting).find((each) => settingArt(each.art))
+      return picture ? [{ tab, setting, picture }] : []
+    }),
+  )
 
 /**
- * The settings page without a tab: a tile for each tab of the game's menu, with a mark for each of its settings that
- * lights once picked, then the setup on the page, or how to keep and share one while it is empty.
+ * The settings page without a tab: a card for each tab of the game's menu, its cover the tab's first picture (or its
+ * drawing while it has none) under a plate with its name and line; then the settings that have pictures, to jump
+ * straight to.
  */
-export function SettingsOverview({
-  setup,
-  shared,
-  to,
-}: {
-  setup: Setup
-  shared: boolean
-  to: (path: string) => string
-}) {
+export function SettingsOverview() {
   const text = useWikiText()
+  const { href } = useWikiContext()
+  const worth = pictured()
   return (
     <>
-      <ol className="wiki-settings-tiles">
+      <ol className="wiki-settings-chapters">
         {SETTINGS_TABS.map((tab, index) => {
-          const settings = tab.entries.filter(isSetting)
-          const picked = settings.filter((setting) => setup.has(setting.n)).length
+          const cover = coverOf(tab)
           return (
-            <GameFrame
-              as="li"
-              key={tab.key}
-              hover
-              plain
-              className="wiki-settings-tile"
-              data-picked={picked > 0 || undefined}
-            >
-              <Link to={to(settingsPath(tab.key))}>
-                <span className="wiki-settings-tile-number" aria-hidden="true">
+            <li key={tab.key}>
+              <Link className="wiki-settings-chapter" to={href(settingsPath(tab.key))}>
+                {cover ? (
+                  <img className="wiki-settings-chapter-art" src={settingArt(cover.art)} alt="" loading="lazy" />
+                ) : (
+                  <ChapterMark tab={tab.key} className="wiki-settings-chapter-glyph" />
+                )}
+                <span className="wiki-settings-chapter-number" aria-hidden="true">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <strong>{text(...tab.name)}</strong>
-                <span className="wiki-settings-tile-blurb">{text(...tab.blurb)}</span>
-                {settings.length > 0 ? (
-                  <span className="wiki-settings-tile-marks">
-                    <span aria-hidden="true">
-                      {settings.map((setting) => (
-                        <i key={setting.n} data-on={setup.has(setting.n) || undefined} />
-                      ))}
-                    </span>
-                    <small>
-                      {picked > 0
-                        ? text(`${picked}/${settings.length} đã chọn`, `${picked}/${settings.length} picked`)
-                        : text(`${settings.length} thiết lập`, `${settings.length} settings`)}
-                    </small>
+                <span className="wiki-settings-chapter-plate">
+                  <span className="wiki-frame-socket" aria-hidden="true">
+                    <ChapterMark tab={tab.key} className="wiki-settings-chapter-mark" />
                   </span>
-                ) : (
-                  <span className="wiki-settings-tile-marks">
-                    <small>{text("Xem cách dùng", "How it works")}</small>
+                  <span className="wiki-settings-chapter-words">
+                    <strong>{text(...tab.name)}</strong>
+                    <small>{text(...tab.blurb)}</small>
                   </span>
-                )}
+                </span>
               </Link>
-            </GameFrame>
+            </li>
           )
         })}
       </ol>
 
-      {setup.size > 0 ? (
-        <section className="wiki-settings-setup" aria-labelledby="wiki-settings-setup-title">
-          <h2 id="wiki-settings-setup-title">
-            {shared ? text("Bộ được chia sẻ", "Shared setup") : text("Bộ của bạn", "Your setup")}
-          </h2>
-          <SetupSummary setup={setup} to={to} />
-        </section>
-      ) : (
-        <section className="wiki-settings-how" aria-labelledby="wiki-settings-how-title">
-          <h2 id="wiki-settings-how-title">{text("Lưu và chia sẻ bộ cài đặt", "Keep and share a setup")}</h2>
-          <ol>
-            {STEPS.map((step) => (
-              <li key={step.icon}>
-                <span className="wiki-frame-socket" aria-hidden="true">
-                  <WikiIcon name={step.icon} size={18} />
-                </span>
-                <strong>{text(...step.title)}</strong>
-                <span>{text(...step.line)}</span>
+      {worth.length > 0 && (
+        <section className="wiki-settings-worth" aria-labelledby="wiki-settings-worth-title">
+          <h2 id="wiki-settings-worth-title">{text("Xem bằng ảnh", "In pictures")}</h2>
+          <ul>
+            {worth.map(({ tab, setting, picture }) => (
+              <li key={setting.key}>
+                <Link to={href(`${settingsPath(tab.key)}#${setting.key}`)}>
+                  <img src={settingArt(picture.art)} alt="" loading="lazy" data-shape={picture.shape ?? "wide"} />
+                  <strong>{text(...setting.name)}</strong>
+                  <small>{text(...tab.name)}</small>
+                </Link>
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
       )}
     </>

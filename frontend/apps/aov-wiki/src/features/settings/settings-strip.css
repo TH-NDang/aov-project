@@ -1,6 +1,6 @@
 /*
  * The bar of the settings tabs, in the game's order: it stays under the header while a tab scrolls. The tab being read
- * is lit like a chosen frame; a tab with settings picked shows how many in gold. Phones scroll it sideways.
+ * is lit like a chosen frame. Phones scroll it sideways.
  */
 .wiki-settings-strip {
   position: sticky;
@@ -54,17 +54,6 @@
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
 }
-.wiki-settings-strip small {
-  font: 600 0.75rem/1rem var(--wiki-font-reading);
-  min-width: 18px;
-  border-radius: var(--aov-radius-pill);
-  padding: 1px 5px;
-  text-align: center;
-  background: color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent);
-  color: var(--aov-wiki-gold-bright);
-  font-variant-numeric: tabular-nums;
-}
-
 /* Phones: edge to edge under the header, a fade at the right edge hinting that it scrolls. */
 @media (max-width: 899.98px) {
   .wiki-settings-strip {
