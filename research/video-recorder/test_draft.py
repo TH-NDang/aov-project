@@ -1,6 +1,6 @@
 import unittest
 
-from draft import TURNS, Seen, agree, drop_out_of_order, match_name, read
+from draft import TURNS, Seen, agree, began, drop_out_of_order, match_name, passed, read
 
 BAN_Y, PICK_Y = 740, 860
 BAN_SIDE, PICK_SIDE = 80, 160
@@ -70,6 +70,57 @@ class DraftReadTest(unittest.TestCase):
         picks = [HEROES[n] for n, (kind, side) in enumerate(TURNS) if (kind, side) == ("PICK", "BLUE")]
         self.assertEqual(blue, [picks[LANE_PLACE.index(place)] for place in range(5)])
 
+
+class DraftEndTest(unittest.TestCase):
+    """The draft read on its last frames only, from a little before its last turn to after the lock."""
+
+    def end_of_draft(self):
+        frames = draft_frames(HEROES)
+        return read([(t, seen) for t, seen in frames if t >= len(TURNS) * 10 - 24], 1920)
+
+    def test_each_team_gets_its_bans_and_picks(self):
+        d = self.end_of_draft()
+
+        for kind, side in set(TURNS):
+            expected = {HEROES[n] for n, turn in enumerate(TURNS) if turn == (kind, side)}
+            self.assertEqual({t["hero"] for t in d.turns if (t["kind"], t["side"]) == (kind, side)}, expected)
+
+    def test_the_cards_at_the_lock_are_in_lane_order(self):
+        d = self.end_of_draft()
+
+        red = [c["hero"] for c in sorted((c for c in d.cards if c["side"] == "RED"), key=lambda c: c["place"])]
+        picks = [HEROES[n] for n, (kind, side) in enumerate(TURNS) if (kind, side) == ("PICK", "RED")]
+        self.assertEqual(red, [picks[LANE_PLACE.index(place)] for place in range(5)])
+
+
+class BeganTest(unittest.TestCase):
+    def test_the_draft_began_at_the_first_frame_with_heroes_before_two_without(self):
+        coarse = [(0.0, 0), (20.0, 0), (40.0, 3), (60.0, 0), (80.0, 7), (100.0, 8)]
+
+        self.assertEqual(began(coarse, 80.0), 40.0)
+
+    def test_a_single_hero_found_before_the_draft_is_not_its_start(self):
+        coarse = [(0.0, 0), (20.0, 1), (40.0, 0), (60.0, 3), (80.0, 7)]
+
+        self.assertEqual(began(coarse, 80.0), 60.0)
+
+
+class PassedTest(unittest.TestCase):
+    def test_a_look_back_that_has_seen_only_the_draft_goes_on(self):
+        self.assertFalse(passed([(100.0, 7), (120.0, 8)], 20))
+
+    def test_a_look_back_past_the_draft_and_two_frames_without_heroes_stops(self):
+        coarse = [(0.0, 0), (20.0, 0), (40.0, 0), (60.0, 0), (80.0, 0), (100.0, 7), (120.0, 8)]
+
+        self.assertTrue(passed(coarse, 20))
+
+    def test_heroes_up_to_the_earliest_frame_looked_at_keep_the_look_going(self):
+        coarse = [(0.0, 3), (20.0, 3), (40.0, 4), (60.0, 5), (80.0, 2), (100.0, 7), (120.0, 8)]
+
+        self.assertFalse(passed(coarse, 20))
+
+    def test_no_frame_with_six_heroes_keeps_the_look_going(self):
+        self.assertFalse(passed([(0.0, 0), (20.0, 2)], 20))
 
 def texture(seed):
     """A picture of its own for each seed, smooth enough to be found again by template matching."""
@@ -154,6 +205,28 @@ class CamPicksTest(unittest.TestCase):
         frames = [(t, s, last) for t, s, _ in frames]
 
         found, notes = cam_picks(frames, cam_record())
+
+        self.assertEqual(found, {})
+
+
+    def test_the_end_of_the_draft_after_a_frame_of_its_start_is_read(self):
+        from draft import cam_picks
+        end = len(TURNS) * 10
+        frames = [f for f in cam_frames() if f[0] in (40.0, 60.0) or f[0] >= end - 24]
+
+        found, _ = cam_picks(frames, cam_record(), from_start=False)
+        d = read([(t, s + found.get(t, [])) for t, s, _ in frames], 1920)
+
+        blue = {HEROES[n] for n, turn in enumerate(TURNS) if turn == ("PICK", "BLUE")}
+        self.assertEqual({t["hero"] for t in d.turns if (t["kind"], t["side"]) == ("PICK", "BLUE")}, blue)
+
+    def test_cards_that_never_change_are_not_read_from_the_end_of_the_draft(self):
+        from draft import cam_picks
+        frames = cam_frames()
+        last = frames[-1][2]
+        frames = [(t, s, last) for t, s, _ in frames if t in (40.0, 60.0) or t >= len(TURNS) * 10 - 24]
+
+        found, notes = cam_picks(frames, cam_record(), from_start=False)
 
         self.assertEqual(found, {})
 

@@ -1,7 +1,7 @@
 import unittest
 
-from patches import (builds_of, loadout_parts, min_tier_of, panel_parts, seat_conflicts, seen_in_play,
-                     wrong_record)
+from patches import (builds_of, checked_by_panel, draft_fills, loadout_parts, min_tier_of, panel_parts,
+                     seat_conflicts, seen_in_play, wrong_record)
 
 BY_ID = {"boots": {"name": "Boots", "tier": 2}, "blade": {"name": "Blade", "tier": 3},
          "cloak": {"name": "Cloak", "tier": 2}, "flicker": {"name": "Flicker"},
@@ -142,6 +142,60 @@ class WrongRecordTest(unittest.TestCase):
         players = [{"side": "BLUE", "heroId": hero, "playerId": f"player-{hero}"} for hero in "abcdee"]
 
         self.assertFalse(seen_in_play({"players": players}))
+
+
+
+def seated(*pairs):
+    return [{"side": "BLUE", "heroId": hero, "playerId": player} for hero, player in pairs]
+
+
+class CheckedByPanelTest(unittest.TestCase):
+    def test_cards_the_panel_agrees_with_are_kept(self):
+        cards = seated(("a", "p1"), ("b", "p2"), ("c", "p3"))
+
+        self.assertEqual(checked_by_panel(cards, {"players": seated(("a", "p1"), ("b", "p2"))}), cards)
+
+    def test_a_card_the_panel_gives_another_player_is_left_out(self):
+        cards = seated(("a", "p1"), ("b", "p2"), ("c", "p3"))
+        panel = {"players": seated(("a", "p1"), ("b", "p2"), ("c", "p9"))}
+
+        self.assertEqual(checked_by_panel(cards, panel), seated(("a", "p1"), ("b", "p2")))
+
+    def test_cards_a_card_off_are_all_left_out(self):
+        cards = seated(("a", "p2"), ("b", "p3"), ("c", "p4"), ("d", "p4"))
+        panel = {"players": seated(("a", "p1"), ("b", "p2"), ("c", "p3"), ("d", "p4"))}
+
+        self.assertEqual(checked_by_panel(cards, panel), [])
+
+    def test_cards_stand_without_a_panel(self):
+        cards = seated(("a", "p1"))
+
+        self.assertEqual(checked_by_panel(cards, {}), cards)
+
+
+def turns(*heroes):
+    kinds = [("BAN", "BLUE"), ("BAN", "RED"), ("PICK", "BLUE"), ("PICK", "RED")]
+    return [{"order": n + 1, "kind": kind, "side": side, "hero": {"id": hero} if hero else None, "atSecond": None}
+            for n, ((kind, side), hero) in enumerate(zip(kinds, heroes))]
+
+
+class DraftFillsTest(unittest.TestCase):
+    def test_a_draft_read_in_full_fills_its_turns(self):
+        fills = draft_fills({"startSecond": 100.4, "lockedSecond": 300}, turns("b1", "b2", "p1", "p2"))
+
+        self.assertEqual(fills["draft"]["startSecond"], 100)
+        self.assertEqual(len(fills["draft"]["turns"]), 4)
+
+    def test_a_draft_read_in_full_with_a_turn_unread_fills_nothing(self):
+        self.assertEqual(draft_fills({"startSecond": 100, "lockedSecond": 300}, turns("b1", None, "p1", "p2")), {})
+
+    def test_a_draft_read_at_its_end_fills_its_span_and_bans_but_no_turn(self):
+        d = {"startSecond": 100, "lockedSecond": 300, "turnOrder": "cards"}
+
+        fills = draft_fills(d, turns("b1", None, "p1", "p2"))
+
+        self.assertEqual(fills, {"draft": {"startSecond": 100, "lockedSecond": 300, "turns": []},
+                                 "bans": [{"side": "BLUE", "heroes": [{"id": "b1"}]}]})
 
 
 if __name__ == "__main__":
