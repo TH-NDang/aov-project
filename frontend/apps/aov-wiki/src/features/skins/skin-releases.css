@@ -38,6 +38,10 @@
   scroll-snap-align: start;
 }
 @media (max-width: 899.98px) {
+  /* Room between the names under the portraits and the filters below. */
+  .wiki-skin-releases {
+    margin-bottom: 8px;
+  }
   /* Runs to the screen's edges so the next portrait peeks in and says the row goes on; each swipe stops on a portrait. */
   .wiki-skin-releases-slide {
     margin-inline: calc(var(--wiki-gutter) * -1);
