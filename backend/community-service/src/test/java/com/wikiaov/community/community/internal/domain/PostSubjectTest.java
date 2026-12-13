@@ -52,7 +52,7 @@ class PostSubjectTest {
     @Test
     void onlyEntriesOfTheWikiAreTakenAsGiven() {
         assertThat(PostSubject.Kind.HERO.wiki()).isTrue();
-        assertThat(PostSubject.Kind.MODE.wiki()).isTrue();
+        assertThat(PostSubject.Kind.SPELL.wiki()).isTrue();
         assertThat(PostSubject.Kind.TEAM.wiki()).isFalse();
         assertThat(PostSubject.Kind.PERSON.wiki()).isFalse();
     }

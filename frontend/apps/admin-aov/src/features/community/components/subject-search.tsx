@@ -12,7 +12,7 @@ import { subjectName, type PostNames } from "./use-post-names"
 const CHOICES = 20
 
 /**
- * A search over everything a post can be about: heroes, items, modes, circuits, organizations, competitions, teams,
+ * A search over everything a post can be about: heroes, items, enchantments, arcana, spells, circuits, organizations, competitions, teams,
  * players and people. Arrow keys move through the choices, Enter takes one and Escape asks to close.
  */
 export function SubjectSearch({

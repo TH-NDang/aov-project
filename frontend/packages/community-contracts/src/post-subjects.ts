@@ -9,7 +9,6 @@ export const postSubjectKinds = [
   "enchantment",
   "arcana",
   "spell",
-  "mode",
   "circuit",
   "organization",
   "competition",

@@ -14,8 +14,8 @@ test("a key of an unknown kind or without an id is no subject", () => {
 })
 
 test("a post's subjects keep their order and drop what the app cannot tell", () => {
-  assert.deepEqual(readPostSubjects([`mode:${id}`, "term:x", `person:${id}`]), [
-    { kind: "mode", id },
+  assert.deepEqual(readPostSubjects([`item:${id}`, `mode:${id}`, "term:x", `person:${id}`]), [
+    { kind: "item", id },
     { kind: "person", id },
   ])
   assert.deepEqual(readPostSubjects(undefined), [])

@@ -142,7 +142,7 @@ class PostSubjectApiIntegrationTest {
     void staffFindPostsThatNameNothingAndSetWhatTheyAreAbout() throws Exception {
         String word = "untagged" + UUID.randomUUID().toString().substring(0, 8);
         String hero = "hero:" + UUID.randomUUID();
-        String added = "mode:" + UUID.randomUUID();
+        String added = "item:" + UUID.randomUUID();
         var tagged = write("tagger-" + UUID.randomUUID(),
                 Map.of("body", word + " with a hero", "publish", true, "subjects", List.of(hero)));
         var bare = write("bare-" + UUID.randomUUID(), Map.of("body", word + " alone", "publish", true));

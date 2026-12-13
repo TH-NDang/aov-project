@@ -29,7 +29,6 @@ public record PostSubject(
         ENCHANTMENT(true),
         ARCANA(true),
         SPELL(true),
-        MODE(true),
         CIRCUIT(false),
         ORGANIZATION(false),
         COMPETITION(false),

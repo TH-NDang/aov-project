@@ -21,7 +21,7 @@ const FOUND = 4
 
 /**
  * The "Tagged with" row: what the post being written is about. The chosen subjects stand as chips that come off with
- * their ×; "Tag" opens a search over heroes, items, modes, circuits, organizations, competitions, teams, players and
+ * their ×; "Tag" opens a search over heroes, game items, circuits, organizations, competitions, teams, players and
  * people; names the text already has wait under "In the post" for one tap. A post has at most eight.
  */
 export function SubjectPicker({
