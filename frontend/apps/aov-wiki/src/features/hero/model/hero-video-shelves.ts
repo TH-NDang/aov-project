@@ -1,12 +1,13 @@
 import type { LibraryVideo } from "@aov/ui/lib/video-library"
 
 /** The parts of the hero's video section, in the order its tabs show them. */
-export type VideoShelf = "GUIDES" | "SHORTS" | "MORE" | "WIKI"
+export type VideoShelf = "GUIDES" | "TIPS" | "SHORTS" | "MORE" | "WIKI"
 
-export const VIDEO_SHELVES: readonly VideoShelf[] = ["GUIDES", "SHORTS", "MORE", "WIKI"]
+export const VIDEO_SHELVES: readonly VideoShelf[] = ["GUIDES", "TIPS", "SHORTS", "MORE", "WIKI"]
 
 export const SHELF_NAMES: Record<VideoShelf, readonly [string, string]> = {
   GUIDES: ["Tâm điểm & hướng dẫn", "Spotlights & guides"],
+  TIPS: ["Mẹo hay", "Tips"],
   SHORTS: ["Shorts", "Shorts"],
   MORE: ["Video khác", "More videos"],
   WIKI: ["Wiki chọn lọc", "Wiki picks"],
@@ -18,12 +19,14 @@ export interface LibraryList {
   totalElements: number
 }
 
-/** What the hero's page read of the official channels' library for the hero. */
+/** What the hero's page read of the library for the hero: the official channels' lists and the creators' tips. */
 export interface HeroLibrary {
   shorts: LibraryList
   videos: LibraryList
   spotlights: LibraryList
   guides: LibraryList
+  /** Optional so that a page read before creators' tips existed still reads. */
+  tips?: LibraryList
 }
 
 const NO_LIST: LibraryList = { items: [], totalElements: 0 }
@@ -32,7 +35,8 @@ const SHELVED = new Set<LibraryVideo["category"]>(["HERO", "GUIDE"])
 /**
  * The hero's videos by shelf, with how many each shelf stands for. A shelf shows the newest few; its count is every
  * video of its kind the channels hold, so the tabs add up to the section's total. The spotlights on the hero lead the
- * guides; other videos are the long ones of any other category. The Wiki's own picks are counted as they are.
+ * guides; other videos are the long ones of any other category. The creators' tips are split into long videos and
+ * Shorts, which play in different players. The Wiki's own picks are counted as they are.
  */
 export function heroShelves(library: HeroLibrary | undefined, wikiCount: number) {
   const { shorts, videos, spotlights, guides } = library ?? {
@@ -41,6 +45,7 @@ export function heroShelves(library: HeroLibrary | undefined, wikiCount: number)
     spotlights: NO_LIST,
     guides: NO_LIST,
   }
+  const tips = library?.tips ?? NO_LIST
   const seen = new Set<string>()
   const guideItems = [...spotlights.items, ...guides.items].filter(
     (video) => !seen.has(video.id) && !!seen.add(video.id),
@@ -48,16 +53,20 @@ export function heroShelves(library: HeroLibrary | undefined, wikiCount: number)
   const more = videos.items.filter((video) => !SHELVED.has(video.category))
   const counts: Record<VideoShelf, number> = {
     GUIDES: Math.max(guideItems.length, spotlights.totalElements + guides.totalElements),
+    // The library page lists official channels only, so the tips shelf counts the tips it can show.
+    TIPS: tips.items.length,
     SHORTS: Math.max(shorts.items.length, shorts.totalElements),
     MORE: Math.max(more.length, videos.totalElements - spotlights.totalElements - guides.totalElements),
     WIKI: wikiCount,
   }
   return {
     guides: guideItems,
+    tips: tips.items.filter((video) => video.form !== "SHORT"),
+    tipShorts: tips.items.filter((video) => video.form === "SHORT"),
     shorts: shorts.items,
     more,
     counts,
-    total: counts.GUIDES + counts.SHORTS + counts.MORE + counts.WIKI,
+    total: counts.GUIDES + counts.TIPS + counts.SHORTS + counts.MORE + counts.WIKI,
     spotlight: spotlights.items[0] ?? null,
   }
 }

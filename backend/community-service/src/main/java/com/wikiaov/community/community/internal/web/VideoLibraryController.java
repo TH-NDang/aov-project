@@ -14,6 +14,7 @@ import com.wikiaov.community.community.internal.library.application.LibraryViews
 import com.wikiaov.community.community.internal.library.application.LibraryViews.RetagResult;
 import com.wikiaov.community.community.internal.library.application.LibraryViews.SyncReport;
 import com.wikiaov.community.community.internal.library.application.VideoLibrary;
+import com.wikiaov.community.community.internal.library.domain.ChannelKind;
 import com.wikiaov.community.community.internal.library.domain.LibraryCategory;
 import com.wikiaov.community.community.internal.library.domain.LibraryStatus;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
@@ -52,13 +53,13 @@ class VideoLibraryController implements VideoLibraryApi {
     public ResponseEntity<PageSlice<LibraryVideo>> videos(@RequestParam(required = false) VideoForm form,
             @RequestParam(required = false) LibraryCategory category, @RequestParam(required = false) UUID heroId,
             @RequestParam(required = false) UUID holderId, @RequestParam(required = false) String channel,
-            @RequestParam(required = false) String q, @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "24") int size) {
+            @RequestParam(required = false) ChannelKind kind, @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "24") int size) {
         QueryParameters.requireOnly(request,
-                Set.of("form", "category", "heroId", "holderId", "channel", "q", "page", "size"));
+                Set.of("form", "category", "heroId", "holderId", "channel", "kind", "q", "page", "size"));
         var shown = form == VideoForm.LIVE ? null : form;
-        return ResponseEntity.ok().cacheControl(KEPT)
-                .body(library.shown(new PublicFilter(shown, category, heroId, holderId, channel, q), page, size));
+        return ResponseEntity.ok().cacheControl(KEPT).body(
+                library.shown(new PublicFilter(shown, category, heroId, holderId, channel, kind, q), page, size));
     }
 
     @Override
@@ -80,11 +81,12 @@ class VideoLibraryController implements VideoLibraryApi {
     public PageSlice<AdminVideo> adminVideos(@RequestParam(required = false) LibraryStatus status,
             @RequestParam(required = false) VideoForm form, @RequestParam(required = false) LibraryCategory category,
             @RequestParam(required = false) UUID heroId, @RequestParam(defaultValue = "false") boolean untagged,
-            @RequestParam(required = false) String channel, @RequestParam(required = false) String q,
-            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "30") int size) {
+            @RequestParam(required = false) String channel, @RequestParam(required = false) ChannelKind kind,
+            @RequestParam(required = false) String q, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "30") int size) {
         QueryParameters.requireOnly(request,
-                Set.of("status", "form", "category", "heroId", "untagged", "channel", "q", "page", "size"));
-        return library.list(new AdminFilter(status, form, category, heroId, untagged, channel, q), page, size);
+                Set.of("status", "form", "category", "heroId", "untagged", "channel", "kind", "q", "page", "size"));
+        return library.list(new AdminFilter(status, form, category, heroId, untagged, channel, kind, q), page, size);
     }
 
     @Override

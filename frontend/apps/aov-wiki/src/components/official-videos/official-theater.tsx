@@ -26,17 +26,20 @@ function asPublicVideo(video: LibraryVideo): PublicVideo {
   }
 }
 
-/** Long videos of official channels in the Wiki's theater, the list they were opened from beside the player. */
+/** Long videos of the library in the Wiki's theater, the list they were opened from beside the player. */
 export function OfficialVideoTheater({
   videos,
   openId,
   heading,
+  byChannel,
   onSelect,
   onClose,
 }: {
   videos: readonly LibraryVideo[]
   openId: string | null
   heading: string
+  /** Gathers the list by channel instead of by category, for creators' tips that are all guides. */
+  byChannel?: boolean
   onSelect: (id: string) => void
   onClose: () => void
 }) {
@@ -44,9 +47,14 @@ export function OfficialVideoTheater({
   const { playlist, categories } = useMemo(
     () => ({
       playlist: videos.map(asPublicVideo),
-      categories: new Map(videos.map((video) => [video.id, libraryCategoryName(video.category, locale)])),
+      categories: new Map(
+        videos.map((video) => [
+          video.id,
+          byChannel ? video.channel.title : libraryCategoryName(video.category, locale),
+        ]),
+      ),
     }),
-    [videos, locale],
+    [videos, locale, byChannel],
   )
   const video = playlist.find((row) => row.id === openId) ?? null
   return (

@@ -1,6 +1,10 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { createChannelVideoApi, type ChannelVideo } from "../src/features/channel-videos/channel-videos-api"
+import {
+  createChannelVideoApi,
+  type ChannelVideo,
+  type LibraryChannelState,
+} from "../src/features/channel-videos/channel-videos-api"
 import { readingError } from "../src/features/channel-videos/channel-videos-model"
 
 function recorder() {
@@ -26,6 +30,20 @@ test("the list sends only the filters that are set", async () => {
     calls[1]?.path,
     "/admin/videos?page=2&size=30&status=HIDDEN&form=SHORT&untagged=true&channel=UCIzzawIg4eCPgZggwFzEQbQ&q=nakroth",
   )
+})
+
+test("creators' channels are asked for by their kind and added as one", async () => {
+  const { calls, api } = recorder()
+  await api.list({ kind: "CREATOR", status: "DRAFT" }, 0)
+  await api.addChannel("https://www.youtube.com/@strongztv", "CREATOR")
+  await api.updateChannel({ id: "c1" } as LibraryChannelState, { enabled: true, autoPublish: false, kind: "OFFICIAL" })
+  assert.equal(calls[0]?.path, "/admin/videos?page=0&size=30&status=DRAFT&kind=CREATOR")
+  assert.deepEqual(JSON.parse(String(calls[1]?.init?.body)), {
+    url: "https://www.youtube.com/@strongztv",
+    kind: "CREATOR",
+  })
+  assert.equal(calls[2]?.path, "/admin/video-channels/c1")
+  assert.deepEqual(JSON.parse(String(calls[2]?.init?.body)), { enabled: true, autoPublish: false, kind: "OFFICIAL" })
 })
 
 test("an edit carries the version it was made on and leaves the title reading alone", async () => {

@@ -13,8 +13,9 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Reads what a title of an official channel is about: its category from the words those channels use, and the heroes it
- * names. Both are guesses an editor can correct; a correction is kept when the titles are read again.
+ * Reads what a title of a channel is about: its category from the words the official channels use, whether a creator's
+ * title is a tip (ADR-057), and the heroes it names. All are guesses an editor can correct; a correction is kept when
+ * the titles are read again.
  */
 public final class TitleReading {
     private static final Pattern MARKS = Pattern.compile("\\p{M}+");
@@ -65,6 +66,20 @@ public final class TitleReading {
             Map.entry(LibraryCategory.EVENT, List.of("su kien", "concert", "live at", "mo ban",
                     "the bai", "qua tang", "giftcode", "ngay hoi", "sinh nhat", "recap", "vlog", "phim tai lieu",
                     "teaser", "trailer")));
+
+    /**
+     * Words of a creator's title that teach how to play: tips, combos, builds, mistakes, "why" analyses. A creator's
+     * channel writes them freely, so the list is wider than {@link #RULES} for the official channels.
+     */
+    private static final List<String> TIP_WORDS = List.of("meo", "cach", "huong dan", "combo", "bi kip", "bi quyet",
+            "len do", "build", "bang ngoc", "phu hieu", "sai lam", "giao an", "setting", "cai dat", "khac che", "tip",
+            "tips", "ky thuat", "ki thuat", "loi choi", "loi danh", "cam nang", "tan thu", "nguoi moi", "co ban",
+            "nang cao", "kinh nghiem", "nang max", "tai sao", "vi sao", "co nen", "tutorial", "guide", "khoa hoc",
+            "a den z");
+
+    /** Words of a creator's title that is not a tip whatever else it says: a broadcast, a show match, a mod. */
+    private static final List<String> NOT_TIP_WORDS = List.of("live", "livestream", "truc tiep", "giao luu",
+            "highlight", "highlights", "sieu sao dai chien", "mod skin", "hack");
 
     private final List<Candidate> candidates;
 
@@ -124,6 +139,27 @@ public final class TitleReading {
         }
         var late = firstMatch(RULES, lowered, folded);
         return late == null ? LibraryCategory.OTHER : late;
+    }
+
+    /** The category of a title of this kind of channel: a creator's tip is a guide whatever its other words. */
+    public static LibraryCategory category(String title, ChannelKind kind) {
+        return kind == ChannelKind.CREATOR && tip(title) ? LibraryCategory.GUIDE : category(title);
+    }
+
+    /**
+     * Whether a creator's title teaches how to play: it holds a tip's word and is neither a skin, a story, an event, a
+     * match nor a broadcast.
+     */
+    public static boolean tip(String title) {
+        var lowered = lower(title);
+        var folded = fold(title);
+        if (firstMatch(BEFORE_MATCHES, lowered, folded) != null || isMatch(folded)) {
+            return false;
+        }
+        if (NOT_TIP_WORDS.stream().anyMatch(word -> contains(folded, word))) {
+            return false;
+        }
+        return TIP_WORDS.stream().anyMatch(word -> contains(folded, word));
     }
 
     /**

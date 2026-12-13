@@ -31,6 +31,7 @@ function Rail({
   shape,
   label,
   faces,
+  showCategory = true,
   onOpen,
 }: {
   videos: readonly LibraryVideo[]
@@ -39,6 +40,8 @@ function Rail({
   shape: "wide" | "tall"
   label: string
   faces: Map<string, HeroFace>
+  /** Off where every card is of one category, such as the creators' tips. */
+  showCategory?: boolean
   onOpen: (video: LibraryVideo) => void
 }) {
   const text = useWikiText()
@@ -50,7 +53,12 @@ function Rail({
           {shape === "tall" ? (
             <OfficialShortCard video={video} faces={facesOf(faces, video.heroIds)} onOpen={onOpen} />
           ) : (
-            <OfficialVideoCard video={video} faces={facesOf(faces, video.heroIds)} showCategory onOpen={onOpen} />
+            <OfficialVideoCard
+              video={video}
+              faces={facesOf(faces, video.heroIds)}
+              showCategory={showCategory}
+              onOpen={onOpen}
+            />
           )}
         </li>
       ))}
@@ -70,9 +78,9 @@ function Rail({
 }
 
 /**
- * Every video of the hero in one section: the official channels' spotlights and guides first, then their Shorts and
- * other videos, then the videos the Wiki's editors picked, one tab each. Every player stays mounted, so a shortcut
- * elsewhere on the page or a shared link opens its video whichever tab is showing.
+ * Every video of the hero in one section: the official channels' spotlights and guides first, then the creators' tips
+ * (ADR-057), then the official Shorts and other videos, then the videos the Wiki's editors picked, one tab each. Every
+ * player stays mounted, so a shortcut elsewhere on the page or a shared link opens its video whichever tab is showing.
  */
 export function HeroVideoHub({
   heroId,
@@ -118,7 +126,7 @@ export function HeroVideoHub({
         <h2 id="hero-videos-title">
           {text("Video", "Videos")} <small>{library.total}</small>
         </h2>
-        {library.total > counts.WIKI && (
+        {library.total - counts.TIPS > counts.WIKI && (
           <Link className="wiki-hero-vh-all" to={libraryPath()}>
             {text("Thư viện video", "Video library")}
             <WikiIcon name="chevronRight" size={14} />
@@ -162,6 +170,33 @@ export function HeroVideoHub({
             faces={faces}
             onOpen={(video) => watch.open(video.id)}
           />
+        </div>
+      )}
+      {counts.TIPS > 0 && (
+        <div {...panel("TIPS")}>
+          {library.tips.length > 0 && (
+            <Rail
+              videos={library.tips}
+              count={library.tips.length}
+              rest={libraryPath()}
+              shape="wide"
+              label={`${text(...SHELF_NAMES.TIPS)}: ${heroName}`}
+              faces={faces}
+              showCategory={false}
+              onOpen={(video) => watch.open(video.id)}
+            />
+          )}
+          {library.tipShorts.length > 0 && (
+            <Rail
+              videos={library.tipShorts}
+              count={library.tipShorts.length}
+              rest={libraryPath("shorts")}
+              shape="tall"
+              label={`${text("Shorts mẹo", "Tip Shorts")}: ${heroName}`}
+              faces={faces}
+              onOpen={(video) => short.open(video.id)}
+            />
+          )}
         </div>
       )}
       {counts.SHORTS > 0 && (
@@ -215,6 +250,24 @@ export function HeroVideoHub({
         videos={official}
         openId={watch.id}
         heading={heroName}
+        onSelect={watch.select}
+        onClose={watch.close}
+      />
+      {/* The tips play apart from the official videos: each player opens only the videos of its own list. */}
+      <ShortsPlayer
+        shorts={library.tipShorts}
+        openId={short.id}
+        faces={faces}
+        hasMore={false}
+        onMore={() => undefined}
+        onSelect={short.select}
+        onClose={short.close}
+      />
+      <OfficialVideoTheater
+        videos={library.tips}
+        openId={watch.id}
+        heading={heroName}
+        byChannel
         onSelect={watch.select}
         onClose={watch.close}
       />

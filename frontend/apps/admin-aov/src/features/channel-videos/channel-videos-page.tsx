@@ -11,6 +11,7 @@ import {
   libraryCategoryName,
   libraryWatchUrl,
   type LibraryCategory,
+  type LibraryChannelKind,
   type LibraryForm,
   type LibraryStatus,
 } from "@aov/ui/lib/video-library"
@@ -27,7 +28,7 @@ import { AddChannelDialog } from "./add-channel-dialog"
 import { ChannelCard } from "./channel-card"
 import { ChannelVideoRow } from "./channel-video-row"
 import type { ChannelVideo, ChannelVideoFilter } from "./channel-videos-api"
-import { FORM_NAMES, STATUS_NAMES } from "./channel-videos-model"
+import { CHANNEL_KINDS, FORM_NAMES, KIND_NAMES, STATUS_NAMES } from "./channel-videos-model"
 import { HeroFace, HeroPicker } from "./hero-picker"
 import {
   useChannelVideoAccess,
@@ -46,8 +47,9 @@ const NO_HEROES: PublicHero[] = []
 const byName = (heroes: PublicHero[]) => [...heroes].sort((a, b) => a.name.localeCompare(b.name, "vi"))
 
 /**
- * The videos and Shorts of the official channels the Wiki shows by itself (ADR-047). Editors fix what the titles were
- * read as, hide what does not belong, and decide which channels are read.
+ * The videos and Shorts of the channels the Wiki reads by itself: the official ones (ADR-047) and creators whose tips
+ * on heroes wait here as drafts (ADR-057). Editors fix what the titles were read as, show or hide what belongs, and
+ * decide which channels are read.
  */
 export function ChannelVideosPage() {
   // Filters live in the URL, so a reload or a shared link keeps them.
@@ -57,12 +59,14 @@ export function ChannelVideosPage() {
   const [heroId, setHeroId] = useSearchParam("hero")
   const [untaggedParam, setUntagged] = useSearchParam("untagged")
   const [channel, setChannel] = useSearchParam("channel")
+  const [kindParam, setKind] = useSearchParam("kind", ALL)
   const [query, setQuery] = useSearchParam("q")
   const [search, setSearch] = useState(query)
   const form = (FORMS as string[]).includes(formParam) ? (formParam as LibraryForm) : undefined
   const status = (STATUSES as string[]).includes(statusParam) ? (statusParam as LibraryStatus) : undefined
   const category = isLibraryCategory(categoryParam) ? categoryParam : undefined
   const untagged = untaggedParam === "1"
+  const kind = (CHANNEL_KINDS as string[]).includes(kindParam) ? (kindParam as LibraryChannelKind) : undefined
 
   useEffect(() => {
     if (search.trim() === query) return
@@ -77,6 +81,7 @@ export function ChannelVideosPage() {
     heroId: untagged ? undefined : heroId || undefined,
     untagged,
     channel: channel || undefined,
+    kind,
     q: query || undefined,
   }
   const filterKey = JSON.stringify(filter)
@@ -102,6 +107,13 @@ export function ChannelVideosPage() {
   const lives = channels.data?.reduce((sum, item) => sum + item.counts.lives, 0)
   const chosenHero = heroId ? heroesById.get(heroId) : undefined
   const chosenChannel = channels.data?.find((item) => item.channelId === channel)
+  const shownChannels = channels.data?.filter((item) => !kind || item.kind === kind)
+  const kindCount = (option: LibraryChannelKind) => channels.data?.filter((item) => item.kind === option).length
+  const chooseKind = (option: LibraryChannelKind | undefined) => {
+    setKind(option ?? ALL)
+    // A channel of the other kind would leave the list empty.
+    if (option && chosenChannel && chosenChannel.kind !== option) setChannel(null)
+  }
   const editing = actions.update.isPending ? actions.update.variables?.video.id : undefined
 
   const select = (ids: Iterable<string>, on: boolean) => {
@@ -130,8 +142,8 @@ export function ChannelVideosPage() {
   return (
     <Page>
       <PageHeader
-        title="Kênh chính thức"
-        description="Video, Shorts tự lấy từ YouTube và lên Wiki ngay."
+        title="Kênh video"
+        description="Kênh chính thức lên Wiki ngay, mẹo của nhà sáng tạo chờ duyệt."
         search={
           <SearchField
             placement="header"
@@ -168,12 +180,32 @@ export function ChannelVideosPage() {
 
       <div className="cv-layout">
         <section className="cv-layout-channels" aria-labelledby="cv-channels-title">
-          <h2 id="cv-channels-title" className="type-section-title">
-            Kênh
-          </h2>
+          <div className="cv-channels-head">
+            <h2 id="cv-channels-title" className="type-section-title">
+              Kênh
+            </h2>
+            <FilterTabs label="Nguồn">
+              <FilterTab active={!kind} onClick={() => chooseKind(undefined)}>
+                Tất cả
+              </FilterTab>
+              {CHANNEL_KINDS.map((option) => (
+                <FilterTab
+                  key={option}
+                  active={kind === option}
+                  count={kindCount(option)}
+                  onClick={() => chooseKind(option)}
+                >
+                  {KIND_NAMES[option]}
+                </FilterTab>
+              ))}
+            </FilterTabs>
+          </div>
           {channels.isPending && <p className="type-meta">Đang tải kênh…</p>}
+          {kind === "CREATOR" && channels.isSuccess && !shownChannels?.length && (
+            <p className="type-meta">Chưa có kênh nhà sáng tạo. Thêm ở nút thao tác trên cùng.</p>
+          )}
           <ul className="cv-channels">
-            {channels.data?.map((item) => (
+            {shownChannels?.map((item) => (
               <ChannelCard
                 key={item.id}
                 channel={item}
@@ -272,7 +304,7 @@ export function ChannelVideosPage() {
           {list.isPending && <p className="type-meta">Đang tải video…</p>}
           {list.isSuccess && !videos.length && (
             <p className="rounded-lg border border-dashed p-8 text-center type-body">
-              {query || status || category || heroId || untagged || channel
+              {query || status || category || heroId || untagged || channel || kind
                 ? "Không có video khớp bộ lọc."
                 : "Chưa có video. Lần đọc đầu chạy vài phút sau khi máy chủ khởi động."}
             </p>

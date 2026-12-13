@@ -10,6 +10,8 @@ import com.wikiaov.community.community.internal.channels.application.port.YouTub
 import com.wikiaov.community.community.internal.channels.domain.ChannelAddress;
 import com.wikiaov.community.community.internal.library.application.LibraryViews.SyncReport;
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
+import com.wikiaov.community.community.internal.library.domain.ChannelKind;
+import com.wikiaov.community.community.internal.library.domain.CreatorPick;
 import com.wikiaov.community.community.internal.library.domain.LibraryStatus;
 import com.wikiaov.community.community.internal.library.domain.TitleReading;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
@@ -256,15 +258,29 @@ public class LibrarySync {
         row.setPublishedAt(fact.publishedAt().equals(Instant.EPOCH) ? upload.publishedAt() : fact.publishedAt());
         row.setDurationSeconds(fact.durationSeconds());
         row.setViewCount(fact.viewCount() != null ? fact.viewCount() : upload.viewCount());
-        row.setCategory(TitleReading.category(title));
+        row.setCategory(TitleReading.category(title, run.channel.getKind()));
         row.setHeroIds(new ArrayList<>(run.reading.heroes(title)));
-        row.setStatus(form == VideoForm.LIVE
-                ? LibraryStatus.HIDDEN
-                : run.channel.isAutoPublish() ? LibraryStatus.PUBLISHED : LibraryStatus.DRAFT);
+        row.setStatus(status(run.channel, row, now));
         row.setFactsCheckedAt(now);
         row.setCreatedAt(now);
         row.setUpdatedAt(now);
         return row;
+    }
+
+    /**
+     * Where a new upload starts: a recording of a broadcast hidden; of an official channel on the Wiki or waiting for an
+     * editor; of a creator's, a tip on a hero likewise and anything else hidden (ADR-057).
+     */
+    static LibraryStatus status(VideoChannelRecord channel, LibraryVideoRecord row, Instant now) {
+        var shown = channel.isAutoPublish() ? LibraryStatus.PUBLISHED : LibraryStatus.DRAFT;
+        if (row.getForm() == VideoForm.LIVE) {
+            return LibraryStatus.HIDDEN;
+        }
+        if (channel.getKind() != ChannelKind.CREATOR) {
+            return shown;
+        }
+        return CreatorPick.picked(row.getTitle(), row.getHeroIds().size(), row.getForm(), row.getDurationSeconds(),
+                row.getPublishedAt(), now) ? shown : LibraryStatus.HIDDEN;
     }
 
     /**
@@ -346,6 +362,8 @@ public class LibrarySync {
             return;
         }
         var reading = heroNames.heroes().map(TitleReading::of);
+        var kinds = channels.findAll().stream()
+                .collect(Collectors.toMap(VideoChannelRecord::getId, VideoChannelRecord::getKind));
 
         transactions.executeWithoutResult(status -> {
             for (var row : videos.findAllById(stale.stream().map(LibraryVideoRecord::getId).toList())) {
@@ -357,7 +375,7 @@ public class LibrarySync {
                     if (fact.durationSeconds() != null) {
                         row.setDurationSeconds(fact.durationSeconds());
                     }
-                    retitle(row, fact.title(), reading);
+                    retitle(row, fact.title(), kinds.getOrDefault(row.getChannelId(), ChannelKind.OFFICIAL), reading);
                 }
                 row.setFactsCheckedAt(now);
                 row.setUpdatedAt(now);
@@ -366,13 +384,14 @@ public class LibrarySync {
         cache.changed();
     }
 
-    private static void retitle(LibraryVideoRecord row, String title, Optional<TitleReading> reading) {
+    private static void retitle(LibraryVideoRecord row, String title, ChannelKind kind,
+            Optional<TitleReading> reading) {
         if (title.isBlank() || title.equals(row.getTitle())) {
             return;
         }
         row.setTitle(truncate(title, 500));
         if (!row.isCategoryByEditor()) {
-            row.setCategory(TitleReading.category(row.getTitle()));
+            row.setCategory(TitleReading.category(row.getTitle(), kind));
         }
         if (!row.isHeroesByEditor() && reading.isPresent()) {
             row.setHeroIds(new ArrayList<>(reading.get().heroes(row.getTitle())));

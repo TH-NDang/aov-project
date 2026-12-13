@@ -259,9 +259,51 @@ class VideoLibraryApiIntegrationTest {
     }
 
     @Test
+    void aCreatorsTipsOnHeroesWaitForAnEditorAndStayOutOfTheOfficialRows() throws Exception {
+        var tip = video("5 Mẹo Giúp Bạn Múa Nakroth Giỏi Hơn", 640, false);
+        var tipShort = video("Combo Murad chuẩn #shorts", 40, false);
+        var match = video("Bá Khí Vs Milkyway | Siêu Sao Đại Chiến", 900, false);
+        var wholeGame = video("Cách chơi Nakroth cả trận rank Thách Đấu", 40 * 60, false);
+        var noHero = video("8 Mẹo Đi Mid Cơ Bản Và Nâng Cao", 600, false);
+        lists(List.of(tip, match, wholeGame, noHero), List.of(tipShort));
+        var id = api.send(as(post(ADMIN + "/video-channels"), EDITOR, PUBLISHER), Map.of("url",
+                "https://www.youtube.com/channel/" + channel, "kind", "CREATOR"), 200);
+        assertThat(id.path("kind").asString()).isEqualTo("CREATOR");
+        assertThat(id.path("autoPublish").asBoolean()).isFalse();
+
+        api.send(as(post(ADMIN + "/video-channels/" + id.path("id").asString() + "/sync"), EDITOR, PUBLISHER), null,
+                200);
+
+        var drafts = api.send(as(get(ADMIN + "/videos").param("kind", "CREATOR").param("status", "DRAFT"), EDITOR,
+                WRITER), null, 200);
+        assertThat(ids(drafts, "youtubeId")).containsExactlyInAnyOrder(tip, tipShort);
+        assertThat(adminRow(tip).path("category").asString()).isEqualTo("GUIDE");
+        assertThat(adminRow(match).path("status").asString()).isEqualTo("HIDDEN");
+        assertThat(adminRow(wholeGame).path("status").asString()).isEqualTo("HIDDEN");
+        assertThat(adminRow(noHero).path("status").asString()).isEqualTo("HIDDEN");
+
+        api.send(as(post(ADMIN + "/videos/bulk"), EDITOR, PUBLISHER), Map.of("ids",
+                List.of(adminRow(tip).path("id").asString(), adminRow(tipShort).path("id").asString()), "status",
+                "PUBLISHED"), 200);
+
+        var tips = api.send(get(ROOT + "/videos").param("kind", "CREATOR").param("heroId", NAKROTH.toString()), null,
+                200);
+        assertThat(ids(tips)).containsExactly(tip);
+        assertThat(tips.path("items").get(0).path("channel").path("kind").asString()).isEqualTo("CREATOR");
+        assertThat(ids(api.send(get(ROOT + "/videos").param("heroId", NAKROTH.toString()), null, 200)))
+                .doesNotContain(tip);
+        assertThat(ids(shown("form", "SHORT"))).containsExactly(tipShort);
+        var overview = api.send(get(ROOT + "/videos/overview"), null, 200);
+        overview.path("channels").forEach(row -> assertThat(row.path("id").asString()).isNotEqualTo(channel));
+        overview.path("shorts").forEach(row -> assertThat(row.path("id").asString()).isNotEqualTo(tipShort));
+        api.send(get(ROOT + "/videos/" + tip), null, 200);
+    }
+
+    @Test
     void readersCannotAskForUnknownFiltersOrEditorsLists() throws Exception {
         api.send(get(ROOT + "/videos").param("status", "HIDDEN"), null, 400);
         api.send(get(ROOT + "/videos").param("size", "100"), null, 400);
+        api.send(get(ROOT + "/videos").param("kind", "FAN"), null, 400);
         api.send(get(ROOT + "/videos/not-an-id"), null, 404);
         api.send(get(ADMIN + "/videos"), null, 401);
         api.send(as(get(ADMIN + "/video-channels"), "reader"), null, 403);

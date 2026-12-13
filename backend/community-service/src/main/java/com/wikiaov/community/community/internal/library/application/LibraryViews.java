@@ -1,6 +1,7 @@
 package com.wikiaov.community.community.internal.library.application;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.wikiaov.community.community.internal.library.domain.ChannelKind;
 import com.wikiaov.community.community.internal.library.domain.LibraryCategory;
 import com.wikiaov.community.community.internal.library.domain.LibraryStatus;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
@@ -32,7 +33,10 @@ public final class LibraryViews {
         }
     }
 
-    /** A channel the library reads; {@code pageCode} names its published Stream page, when it has one. */
+    /**
+     * A channel the library reads, official or a creator's; {@code pageCode} names its published Stream page, when it
+     * has one.
+     */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record LibraryChannel(
             String id,
@@ -40,7 +44,8 @@ public final class LibraryViews {
             @Nullable String handle,
             @Nullable String avatarUrl,
             @Nullable String pageCode,
-            String url
+            String url,
+            ChannelKind kind
     ) {
     }
 
@@ -107,6 +112,7 @@ public final class LibraryViews {
             @Nullable String avatarUrl,
             @Nullable UUID pageId,
             String locale,
+            ChannelKind kind,
             boolean enabled,
             boolean autoPublish,
             boolean videosDone,

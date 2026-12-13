@@ -21,6 +21,7 @@ import com.wikiaov.community.community.internal.library.application.LibraryViews
 import com.wikiaov.community.community.internal.library.application.LibraryViews.RetagResult;
 import com.wikiaov.community.community.internal.library.application.LibraryViews.SyncReport;
 import com.wikiaov.community.community.internal.library.application.port.HeroNames;
+import com.wikiaov.community.community.internal.library.domain.ChannelKind;
 import com.wikiaov.community.community.internal.library.domain.LibraryCategory;
 import com.wikiaov.community.community.internal.library.domain.LibraryStatus;
 import com.wikiaov.community.community.internal.library.domain.TitleReading;
@@ -55,8 +56,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The library of videos of official channels (ADR-047): what the Wiki shows, and what editors change. Videos come in
- * through {@link LibrarySync}; nothing here calls YouTube except adding a channel and reading one now.
+ * The library of videos of official channels (ADR-047) and of creators' tips (ADR-057): what the Wiki shows, and what
+ * editors change. Videos come in through {@link LibrarySync}; nothing here calls YouTube except adding a channel and
+ * reading one now.
  */
 public class VideoLibrary {
     static final int OVERVIEW_SHORTS = 12;
@@ -93,12 +95,17 @@ public class VideoLibrary {
         this.clock = clock;
     }
 
-    /** Published long videos and Shorts, newest first. */
+    /**
+     * Published long videos and Shorts, newest first. Without a kind or a channel only the official channels' videos
+     * are listed: a creator's tips are shown where the Wiki asks for them (ADR-057).
+     */
     @Transactional(readOnly = true)
     public PageSlice<LibraryVideo> shown(PublicFilter filter, int page, int size) {
         var hero = text(filter.heroId());
+        var channel = channelFilter(filter.channel());
+        var kind = filter.kind() != null ? filter.kind().name() : channel.isEmpty() ? ChannelKind.OFFICIAL.name() : "";
         var found = videos.shown(name(filter.form()), name(filter.category()), hero,
-                hero.isEmpty() ? "" : text(filter.holderId()), channelFilter(filter.channel()), query(filter.query()),
+                hero.isEmpty() ? "" : text(filter.holderId()), channel, kind, query(filter.query()),
                 PageRequest.of(page, size));
         var named = publicChannels();
         return PageSlice.from(found).map(row -> view(row, named));
@@ -109,8 +116,9 @@ public class VideoLibrary {
     public Overview overview() {
         return cache.overview(() -> {
             var named = publicChannels();
-            var shorts = videos.shown(VideoForm.SHORT.name(), "", "", "", "", "", PageRequest.of(0, OVERVIEW_SHORTS))
-                    .map(row -> view(row, named)).getContent();
+            var official = ChannelKind.OFFICIAL.name();
+            var shorts = videos.shown(VideoForm.SHORT.name(), "", "", "", "", official, "",
+                    PageRequest.of(0, OVERVIEW_SHORTS)).map(row -> view(row, named)).getContent();
             var totals = videos.shownCategories().stream().collect(Collectors.toMap(
                     LibraryVideoRepository.CategoryCount::getCategory,
                     LibraryVideoRepository.CategoryCount::getTotal));
@@ -120,11 +128,12 @@ public class VideoLibrary {
                 if (total == 0) {
                     continue;
                 }
-                var newest = videos.shown(VideoForm.VIDEO.name(), category.name(), "", "", "", "",
+                var newest = videos.shown(VideoForm.VIDEO.name(), category.name(), "", "", "", official, "",
                         PageRequest.of(0, OVERVIEW_VIDEOS)).map(row -> view(row, named)).getContent();
                 rows.add(new CategoryRow(category, total, newest));
             }
-            return new Overview(List.copyOf(named.values()), videos.shownShorts(), shorts, rows);
+            var officialChannels = named.values().stream().filter(row -> row.kind() == ChannelKind.OFFICIAL).toList();
+            return new Overview(officialChannels, videos.shownShorts(), shorts, rows);
         });
     }
 
@@ -143,8 +152,8 @@ public class VideoLibrary {
     @Transactional(readOnly = true)
     public PageSlice<AdminVideo> list(AdminFilter filter, int page, int size) {
         var found = videos.edited(name(filter.status()), name(filter.form()), name(filter.category()),
-                text(filter.heroId()), filter.untagged(), channelFilter(filter.channel()), query(filter.query()),
-                PageRequest.of(page, size));
+                text(filter.heroId()), filter.untagged(), channelFilter(filter.channel()), name(filter.kind()),
+                query(filter.query()), PageRequest.of(page, size));
         var titles = channelTitles();
         return PageSlice.from(found).map(row -> admin(row, titles));
     }
@@ -164,7 +173,9 @@ public class VideoLibrary {
 
         if (edit.automatic()) {
             var reading = reading();
-            row.setCategory(TitleReading.category(row.getTitle()));
+            var kind = channels.findById(row.getChannelId()).map(VideoChannelRecord::getKind)
+                    .orElse(ChannelKind.OFFICIAL);
+            row.setCategory(TitleReading.category(row.getTitle(), kind));
             row.setCategoryByEditor(false);
             row.setHeroIds(new ArrayList<>(reading.heroes(row.getTitle())));
             row.setHeroesByEditor(false);
@@ -232,13 +243,19 @@ public class VideoLibrary {
         var row = channels.findById(id).orElseThrow(VideoLibrary::missingChannel);
         row.setEnabled(edit.enabled());
         row.setAutoPublish(edit.autoPublish());
+        if (edit.kind() != null && edit.kind() != row.getKind()) {
+            // The Wiki's start and its channel names tell official channels apart from creators.
+            row.setKind(edit.kind());
+            cache.changed();
+        }
         row.setUpdatedAt(clock.instant());
         return admin(channels.saveAndFlush(row), videos.channelCounts());
     }
 
     /**
      * Starts reading another channel, named by any link YouTube gives it. A link by handle costs one Data API unit. The
-     * channel's videos come in with the next run.
+     * channel's videos come in with the next run. An official channel publishes on its own; a creator's tips wait for an
+     * editor until the channel is switched to publish them (ADR-057). A channel read already stays as it is.
      */
     @PreAuthorize("hasAuthority('tournament:publish') and hasAuthority('tournament:read')")
     public AdminChannel addChannel(NewChannel input) {
@@ -274,9 +291,11 @@ public class VideoLibrary {
             row.setTitle(title.length() > 200 ? title.substring(0, 200) : title);
             row.setHandle(handle);
             row.setAvatarUrl(avatar);
+            var kind = input.kind() == null ? ChannelKind.OFFICIAL : input.kind();
             row.setLocale("vi-VN");
+            row.setKind(kind);
             row.setEnabled(true);
-            row.setAutoPublish(true);
+            row.setAutoPublish(kind == ChannelKind.OFFICIAL);
             row.setDisplayOrder(channels.findAllByOrderByDisplayOrderAscTitleAsc().size());
             row.setFactsCheckedAt(now);
             row.setCreatedAt(now);
@@ -336,7 +355,7 @@ public class VideoLibrary {
             for (var row : rows) {
                 named.put(row.getId(), new LibraryChannel(row.getChannelId(), row.getTitle(), row.getHandle(),
                         row.getAvatarUrl(), row.getPageId() == null ? null : codes.get(row.getPageId()),
-                        "https://www.youtube.com/channel/" + row.getChannelId()));
+                        "https://www.youtube.com/channel/" + row.getChannelId(), row.getKind()));
             }
             return named;
         });
@@ -353,7 +372,7 @@ public class VideoLibrary {
         var form = row.getForm() == VideoForm.SHORT ? VideoForm.SHORT : VideoForm.VIDEO;
         return new LibraryVideo(row.getYoutubeId(), form, row.getCategory(), row.getTitle(),
                 row.getPublishedAt(), row.getDurationSeconds(), row.getViewCount(), row.getHeroIds(),
-                channel == null ? new LibraryChannel("", "", null, null, null, "") : channel);
+                channel == null ? new LibraryChannel("", "", null, null, null, "", ChannelKind.OFFICIAL) : channel);
     }
 
     private static AdminVideo admin(LibraryVideoRecord row, Map<UUID, String> titles) {
@@ -380,7 +399,8 @@ public class VideoLibrary {
         long drafts = mine.getOrDefault("VIDEO:DRAFT", 0L) + mine.getOrDefault("SHORT:DRAFT", 0L);
 
         return new AdminChannel(row.getId(), row.getVersion(), row.getChannelId(), row.getTitle(), row.getHandle(),
-                row.getAvatarUrl(), row.getPageId(), row.getLocale(), row.isEnabled(), row.isAutoPublish(),
+                row.getAvatarUrl(), row.getPageId(), row.getLocale(), row.getKind(), row.isEnabled(),
+                row.isAutoPublish(),
                 row.isVideosDone(), row.isShortsDone(), row.getCheckedAt(), row.getLastError(),
                 new ChannelCounts(shownVideos, shownShorts, lives, hidden, drafts));
     }

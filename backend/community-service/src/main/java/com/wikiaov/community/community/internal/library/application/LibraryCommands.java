@@ -1,5 +1,6 @@
 package com.wikiaov.community.community.internal.library.application;
 
+import com.wikiaov.community.community.internal.library.domain.ChannelKind;
 import com.wikiaov.community.community.internal.library.domain.LibraryCategory;
 import com.wikiaov.community.community.internal.library.domain.LibraryStatus;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
@@ -33,16 +34,24 @@ public final class LibraryCommands {
     ) {
     }
 
-    /** Whether a channel is read, and whether its new uploads go on the Wiki at once. */
+    /**
+     * Whether a channel is read, whether its new uploads go on the Wiki at once, and, when given, whether it is an
+     * official channel or a creator's (ADR-057).
+     */
     public record ChannelEdit(
             boolean enabled,
-            boolean autoPublish
+            boolean autoPublish,
+            @Nullable ChannelKind kind
     ) {
     }
 
-    /** A channel to read, by any link YouTube gives it. */
+    /**
+     * A channel to read, by any link YouTube gives it; official unless named a creator's. A creator's channel starts
+     * with its tips waiting for an editor.
+     */
     public record NewChannel(
-            String url
+            String url,
+            @Nullable ChannelKind kind
     ) {
     }
 
@@ -54,11 +63,15 @@ public final class LibraryCommands {
             @Nullable UUID heroId,
             boolean untagged,
             @Nullable String channel,
+            @Nullable ChannelKind kind,
             @Nullable String query
     ) {
     }
 
-    /** The filters of the Wiki's list; an absent one keeps every video. */
+    /**
+     * The filters of the Wiki's list; an absent one keeps every video, except the kind of channel: without a kind or a
+     * channel the list holds the official channels only (ADR-057).
+     */
     public record PublicFilter(
             @Nullable VideoForm form,
             @Nullable LibraryCategory category,
@@ -66,6 +79,7 @@ public final class LibraryCommands {
             /* With a form as the hero, the hero holding it, whose videos are about every form (ADR-024). */
             @Nullable UUID holderId,
             @Nullable String channel,
+            @Nullable ChannelKind kind,
             @Nullable String query
     ) {
     }
