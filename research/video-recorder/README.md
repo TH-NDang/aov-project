@@ -41,7 +41,7 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python scan.py <videoId>` | Đọc đồng hồ trận mỗi 60 giây video, tìm các ván, giờ bắt đầu (đồng hồ 0:00) và tạm dừng, ghép với ván trong cơ sở dữ liệu theo thời lượng |
 | `python run_build.py <videoId> [--games=id,...]` | Đọc lối đi trang bị của các ván đã có giờ bắt đầu |
 | `python run_many.py "<tên giải>" ... [--rest=20]` | Như trên cho mọi ván có giờ bắt đầu của các giải; chạy lại thì bỏ qua ván đã đọc |
-| `python run_unread.py <videoId> [--games=id,...] [--parts=draft,build,panel]` | Ván chưa ghi: tìm giờ bắt đầu, đọc cấm chọn có thứ tự, tên tuyển thủ trên thẻ, lối đi trang bị và bảng người chơi trong trận; `--parts` chỉ đọc lại các phần đó, giữ các phần khác của lần trước. Chạy lại một video dừng giữa chừng (hết bộ nhớ, YouTube từ chối) thì bỏ qua các ván đã đọc xong |
+| `python run_unread.py <videoId> [--games=id,...] [--parts=draft,build,panel]` | Ván chưa ghi: tìm giờ bắt đầu, đọc cuối lượt cấm chọn (`RECORDER_DRAFT=turns` để đọc cả thứ tự), tên tuyển thủ trên thẻ, lối đi trang bị và bảng người chơi trong trận; `--parts` chỉ đọc lại các phần đó, giữ các phần khác của lần trước. Chạy lại một video dừng giữa chừng (hết bộ nhớ, YouTube từ chối) thì bỏ qua các ván đã đọc xong |
 | `python run_panel.py "<tên giải>" ... [--rest=20] [--limit=N]` | Ván đã có giờ bắt đầu và thời lượng (ghi tay hay lần đọc trước): chỉ đọc bảng người chơi trong trận, ra `out/panel/<ván>.json`; chạy lại thì bỏ qua ván đã đọc |
 | `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội, cho `RECORDER_GAMES` |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
@@ -71,6 +71,18 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   thẻ; cách đọc giống hệt, chỉ khác chỗ đặt thẻ (`CAM_LAYOUTS` trong `draft.py`), và tên dọc được đọc để ghi tuyển thủ.
   Vì thẻ không có biểu tượng tướng, cấm chọn kiểu này chỉ được nhận ra nhờ hàng cấm: nếu khung đầu tiên đã có tướng bị
   cấm, bộ đọc lùi thêm từng 2 phút (tối đa ba lần) để không mất các lượt đầu.
+- **Chỉ đọc cuối cấm chọn (mặc định của `run_unread.py` từ 13/12/2026)**: đọc từng lượt tốn khoảng 100 khung mỗi ván,
+  gần 80% thời gian đọc một ván, chỉ để biết thứ tự và giây của từng lượt; người quản trị tự kéo thứ tự. Nay lượt nhìn
+  thô đi ngược từ giờ bắt đầu, mỗi lần 6 khung, và dừng khi đã qua cấm chọn (đã qua 80 giây không có 6 tướng trước
+  khung đầu của nó, và hai khung không thấy từ 2 tướng). Khung mịn, mỗi 6 giây, chỉ đọc từ 96 giây trước khung thô cuối
+  có cấm chọn tới khi khoá (khoảng 25 khung): đủ để thấy lượt chọn cuối và lúc thẻ được xếp theo đường, điều cấm chọn
+  đè camera cần để biết đường. Nếu các khung đó thấy dưới 12 tướng của ván, cấm chọn đã xong sớm hơn lượt nhìn thô
+  cho biết: đọc thêm từng 60 giây trước đó, tối đa bốn lần. Kết quả có `"turnOrder": "cards"`: các lượt giữ tướng lúc
+  khoá (tướng cấm theo chỗ, tướng chọn theo thẻ), không đúng thứ tự chọn và không có giây; thẻ và tên tuyển thủ như
+  trước; giờ bắt đầu cấm chọn là khung thô đầu tiên thấy từ 2 tướng, và lượt nhìn thô được giữ (`coarse`) để tính
+  lại. Khi ghi, ván chỉ nhận vùng cấm chọn (bắt đầu, khoá, không lượt) nếu chưa có gì, và
+  đội chưa có danh sách cấm thì lấy tướng cấm đọc được (bỏ tướng đã có trong ván, tối đa 4). Cấm chọn đè camera không
+  còn kiểm tra thẻ trống lúc bắt đầu cấm, vì không đọc khung đó.
 - **Cấm chọn hai cột (2020–2021)**: phát sóng ĐTDV 2020 và RPL 2021 vẽ cấm chọn thành hai cột dọc hai mép hình, đội
   xanh bên trái. Mỗi cột có năm hàng chọn, lấp từ trên xuống theo thứ tự chọn: trước lượt là tên tuyển thủ, sau lượt là
   ảnh tướng ở mép ngoài và tên tướng viết trên tên tuyển thủ. Tướng cấm là ảnh tròn cạnh nhãn "BAN" (giai đoạn 1 ở

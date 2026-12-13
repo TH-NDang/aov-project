@@ -1,9 +1,11 @@
-"""Reads games of a video that were never recorded from it: where they start and pause (from the game clock), their
-draft in turn order with the names on the pick cards, the build path of every player, and from the game's observer
+"""Reads games of a video that were never recorded from it: where they start and pause (from the game clock), the
+end of their draft with the names on the pick cards, the build path of every player, and from the game's observer
 panel who played which hero, with each hero's spell and main emblem.
 
 The heroes and bans of these games are known (Liquipedia), so the draft is read with those 18 heroes only, which is
-fast and leaves little to mistake; the reading gives their order, seconds and the players on the cards.
+fast and leaves little to mistake. Only the end of the draft is read: the heroes on the cards and in the ban rows at
+the lock, the players on the cards, and the span the draft took on the video. The order of the turns and their seconds
+are not read (the owner puts the turns in order by hand); RECORDER_DRAFT=turns reads the whole draft for them.
 
 Writes out/unread/<gameId>.json per game. Usage: python run_unread.py <videoId> [--games=id,id] [--keep]
 [--parts=draft,build,panel] (those parts again, keeping the others from the earlier result)
@@ -53,6 +55,20 @@ COARSE = 20
 FINE = 4
 LEAD = 120
 TAIL = 30
+# Reading every turn takes a frame every FINE seconds over the whole draft, about a hundred frames: most of a game's
+# reading. Without the turns, a frame every END_FINE seconds is read from END_LEAD seconds before the last coarse frame
+# showing the draft: the last pick and the cards put in lane order after it (a minute or more before the draft
+# leaves), which tells the lanes of a draft over the player cameras. When those frames show fewer than END_AGREEING
+# heroes of the record, the draft ended earlier than the coarse look says: up to END_LOOKS times, END_BACK seconds
+# before are read too.
+TURNS_READ = os.environ.get("RECORDER_DRAFT") == "turns"
+END_LEAD = 96
+END_FINE = 6
+END_AGREEING = 12
+END_LOOKS = 4
+END_BACK = 60
+# Without the turns, the coarse look goes back from the game this many frames at a time, and stops past the draft.
+COARSE_BATCH = 6
 # The item board every BUILD_STEP seconds. Games before FULL_BUILD_FROM_YEAR keep only their tier 3 items, which take
 # minutes to build, so their board is read half as often; games before BUILDS_FROM_YEAR get no build at all, only their
 # draft and player names.
@@ -134,16 +150,6 @@ def known_heroes(content: dict) -> set[str]:
     return {i for i in ids if i}
 
 
-def last_run(hits: list[float], gap: float = 80) -> list[float]:
-    """The hits that belong to the run nearest the game: walking back from the last hit while they stay close."""
-    run = hits[-1:]
-    for t in reversed(hits[:-1]):
-        if run[0] - t > gap:
-            break
-        run.insert(0, t)
-    return run
-
-
 def unseen_faces(game_id: str, frame, cards: list[dict], content: dict) -> None:
     """Keeps the picture of each pick card the reader found no hero on, for the owner to name, and marks the card with
     it ("face", under the data folder) and, when the team has one card left empty and one hero of its record left
@@ -201,31 +207,62 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
                 column_hits.append(t)
         return out
 
+    def at_end(result: dict, shown: float | None) -> dict:
+        """A draft read at its end only: its turns hold the heroes of the lock (bans by their places, picks by their
+        cards), not in the order they were chosen, and no second; it began where the coarse look first showed heroes
+        on the way back from `shown`, a second of the draft."""
+        if TURNS_READ or shown is None:
+            return result
+        for turn in result["turns"]:
+            turn["atSecond"] = None
+        result["turnOrder"] = "cards"
+        start, locked = draft.began(coarse, shown), result.get("lockedSecond")
+        result["startSecond"] = min(start, locked) if locked is not None else start
+        # What the coarse look saw, to place the start of the draft again without reading the video.
+        result["coarse"] = [[round(t), n] for t, n in coarse]
+        return result
+
     # Where the draft is: a coarse look over the usual window, and further back when the heroes reach its edge or do
     # not show at all (some broadcasts show the players for minutes between the draft and the game). The last run of
     # frames showing heroes is the draft: an earlier one is more often a replay of the game before.
-    hits = [t for t, n in heroes_on(np.arange(near, end, COARSE)) if n >= 6]
-    if (not hits or hits[0] - near < LEAD) and lo < near:
-        hits = [t for t, n in heroes_on(np.arange(lo, near, COARSE)) if n >= 6] + hits
+    if TURNS_READ:
+        coarse = heroes_on(np.arange(near, end, COARSE))
+        if (not any(n >= 6 for _, n in coarse) or [t for t, n in coarse if n >= 6][0] - near < LEAD) and lo < near:
+            coarse = heroes_on(np.arange(lo, near, COARSE)) + coarse
+    else:
+        # The same frames, from the game backwards, until the draft is behind; past the usual window only if it is not.
+        grid = list(np.arange(near, end, COARSE))
+        if lo < near:
+            grid = list(np.arange(lo, near, COARSE)) + grid
+        coarse = []
+        while grid and not draft.passed(coarse, COARSE):
+            batch, grid = grid[-COARSE_BATCH:], grid[:-COARSE_BATCH]
+            coarse = heroes_on(batch) + coarse
+    hits = [t for t, n in coarse if n >= 6]
     notes = []
     if len(aic_hits) >= AIC_FRAMES:
-        return read_aic(dk, frames_of, game, content, people, last_run(sorted(aic_hits)), lo, start, t0)
+        return read_aic(dk, frames_of, game, content, people, draft.last_run(sorted(aic_hits)), lo, start, t0)
     if hits:
-        run = last_run(hits)
-        span = (max(lo, run[0] - LEAD), min(end, run[-1] + COARSE + TAIL))
+        run = draft.last_run(hits)
+        span = (max(lo, run[0] - LEAD if TURNS_READ else run[-1] - END_LEAD), min(end, run[-1] + COARSE + TAIL))
         if span[0] < near:
             notes.append(f"draft found before the usual window, from {round(span[0])}")
+    elif columns and column_hits and not TURNS_READ:
+        # A draft in two columns shows no row of heroes: the reader of the columns reads it alone.
+        span = (end, end)
+        notes.append("no frame with six heroes on the coarse look, only the draft in two columns")
     else:
         span = (near, end)
         notes.append("no frame with six heroes on the coarse look")
     # The finds and the card art of every frame; the full pictures of the last ones only, for the names at the lock.
+    step = FINE if TURNS_READ or not hits else END_FINE
     seen, recent = [], []
-    for t, f in frames_of(np.arange(span[0], span[1], FINE)):
+    for t, f in frames_of(np.arange(span[0], span[1], step)):
         seen.append((t, draft.finds(matcher, f), draft.cam_crops(f)))
         recent = (recent + [(t, f.copy())])[-8:]
     # A draft over the player cameras shows no pick the reader knows, so the coarse look finds it by its bans only, late:
     # while the first frame already shows bans in the camera ban row, the draft began earlier.
-    for _ in range(3):
+    for _ in range(3 if TURNS_READ else 0):
         if not seen or seen[0][0] - lo < FINE or draft.in_cam_ban_row(seen[0][1]) == 0:
             break
         first = seen[0][0]
@@ -235,33 +272,52 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
             break
         seen = earlier + seen
         notes.append(f"bans already shown at {round(first)}, looked back to {round(seen[0][0])}")
-    d = draft.read([(t, s) for t, s, _ in seen], 1920)
-    layout = None
 
     def worth(r):
         return draft.agreeing(r.turns, content), sum(1 for c in r.cards if c.get("hero"))
 
-    if worth(d) < (len(draft.TURNS), 10):
-        # The draft over the player cameras shows picks as hero art only. The reader may still find some of that art,
-        # even every pick, but not the cards at the lock, where the layout gives the lanes and the names.
-        for k, lay in enumerate(draft.CAM_LAYOUTS):
-            mine = [(t, s, crops[k]) for t, s, crops in seen]
-            extra, cam_notes = draft.cam_picks(mine, content, lay)
-            if not extra:
-                continue
-            cam = draft.read(draft.with_cam_picks(mine, extra, lay), 1920)
-            if worth(cam) > worth(d):
-                d, layout = cam, lay
-                d.notes.insert(0, f"picks read from the card art of the draft over the player cameras ({lay.name})")
-                d.notes += cam_notes
+    def reading(seen):
+        """The draft the frames show, and the layout of the player cameras it was drawn over, if any."""
+        d, layout = draft.read([(t, s) for t, s, _ in seen], 1920), None
+        if worth(d) < (len(draft.TURNS), 10):
+            # The draft over the player cameras shows picks as hero art only. The reader may still find some of that
+            # art, even every pick, but not the cards at the lock, where the layout gives the lanes and the names.
+            for k, lay in enumerate(draft.CAM_LAYOUTS):
+                mine = [(t, s, crops[k]) for t, s, crops in seen]
+                extra, cam_notes = draft.cam_picks(mine, content, lay, from_start=TURNS_READ)
+                if not extra:
+                    continue
+                cam = draft.read(draft.with_cam_picks(mine, extra, lay), 1920)
+                # As good as the reading of the hero rows, the cards over the cameras win: their layout places the
+                # names, which the rows do not.
+                if worth(cam) > worth(d) or layout is None and worth(cam) == worth(d):
+                    d, layout = cam, lay
+                    d.notes.insert(0, f"picks read from the card art of the draft over the player cameras ({lay.name})")
+                    d.notes += cam_notes
+        return d, layout
+
+    d, layout = reading(seen)
+    floor = max(lo, run[0] - LEAD) if hits else span[0]
+    for _ in range(0 if TURNS_READ or not hits else END_LOOKS):
+        if draft.agreeing(d.turns, content) >= END_AGREEING or not seen or seen[0][0] - floor < step:
+            break
+        first = seen[0][0]
+        earlier = [(t, draft.finds(matcher, f), draft.cam_crops(f))
+                   for t, f in frames_of(np.arange(max(floor, first - END_BACK), first - step / 2, step)) if t < first]
+        if not earlier:
+            break
+        seen = earlier + seen
+        notes.append(f"the end of the draft showed {draft.agreeing(d.turns, content)} heroes of the record, looked"
+                     f" back to {round(seen[0][0])}")
+        d, layout = reading(seen)
     if columns and column_hits and worth(d) < (len(draft.TURNS), 10):
         col, faces, looked = read_columns(dk, frames_of, game, content, people, sorted(column_hits), lo, end)
         if read_count(col.turns, content) > read_count(d.turns, content):
             notes.append("draft read from the names in two columns")
-            return {"startSecond": col.startSecond, "lockedSecond": col.lockedSecond, "turns": col.turns,
-                    "cards": col.cards, "notes": notes + col.notes + draft.agree(col.turns, content),
-                    "frames": len(seen) + looked, "fetchSeconds": round(time.perf_counter() - t0, 1),
-                    "layout": "columns", "banFaces": faces}
+            return at_end({"startSecond": col.startSecond, "lockedSecond": col.lockedSecond, "turns": col.turns,
+                           "cards": col.cards, "notes": notes + col.notes + draft.agree(col.turns, content),
+                           "frames": len(seen) + looked, "fetchSeconds": round(time.perf_counter() - t0, 1),
+                           "layout": "columns", "banFaces": faces}, draft.last_run(sorted(column_hits))[0])
         notes.append(f"the draft in two columns read {read_count(col.turns, content)} turns, fewer")
     d.notes = notes + d.notes
     fetched = time.perf_counter() - t0
@@ -278,8 +334,8 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
     notes = list(d.notes) + draft.agree(d.turns, content)
     if lock is not None:
         unseen_faces(game["id"], lock[1], cards, content)
-    return {"startSecond": d.startSecond, "lockedSecond": d.lockedSecond, "turns": d.turns, "cards": cards,
-            "notes": notes, "frames": len(seen), "fetchSeconds": round(fetched, 1)}
+    return at_end({"startSecond": d.startSecond, "lockedSecond": d.lockedSecond, "turns": d.turns, "cards": cards,
+                   "notes": notes, "frames": len(seen), "fetchSeconds": round(fetched, 1)}, run[0] if hits else None)
 
 
 def lanes_of(content: dict) -> dict[str, list[str]]:
@@ -339,8 +395,8 @@ def read_columns(dk: DraftKit, frames_of, game: dict, content: dict, roster: lis
     the coarse look that showed it. The ban circles no hero was sure for are kept as pictures for the owner to name.
     Returns the reading, those pictures and how many frames were looked at."""
     heroes, heads, every_hero = dk.columns
-    run = last_run(hits)
-    span = (max(lo, run[0] - LEAD), min(end, run[-1] + COARSE + TAIL))
+    run = draft.last_run(hits)
+    span = (max(lo, run[0] - LEAD if TURNS_READ else run[-1] - END_LEAD), min(end, run[-1] + COARSE + TAIL))
     kept, looked = [], 0
     for t, f in frames_of(np.arange(span[0], span[1], COLUMN_FINE)):
         looked += 1

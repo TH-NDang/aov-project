@@ -285,6 +285,43 @@ def read(frames: list[tuple[float, list[Seen]]], width: int) -> Draft:
     return d
 
 
+def last_run(hits: list[float], gap: float = 80) -> list[float]:
+    """The hits that belong to the run nearest the game: walking back from the last hit while they stay close."""
+    run = hits[-1:]
+    for t in reversed(hits[:-1]):
+        if run[0] - t > gap:
+            break
+        run.insert(0, t)
+    return run
+
+
+def began(coarse: list[tuple[float, int]], shown: float, least: int = 2) -> float:
+    """The first second of a coarse look (second, heroes found) that shows heroes on the way back from `shown` (a frame
+    of the draft), one frame without them in between being a cut to the players. A frame shows heroes when the reader
+    finds `least` of them: a single find before the draft is more often a hero on another screen."""
+    first, missed = shown, 0
+    for t, n in sorted((t, n) for t, n in coarse if t < shown)[::-1]:
+        if n >= least:
+            first, missed = t, 0
+        else:
+            missed += 1
+            if missed > 1:
+                break
+    return first
+
+
+def passed(coarse: list[tuple[float, int]], step: float, gap: float = 80) -> bool:
+    """Whether a coarse look made from the end backwards has passed the draft: it holds the last run of frames with six
+    heroes whole (no frame of it closer than `gap` to the earliest frame looked at), and the two frames without heroes
+    before it, where the draft began (see began)."""
+    hits = sorted(t for t, n in coarse if n >= 6)
+    if not hits:
+        return False
+    looked = min(t for t, _ in coarse)
+    run = last_run(hits, gap)
+    return looked < run[0] - gap and looked <= began(coarse, run[0]) - 1.5 * step
+
+
 def drop_out_of_order(turns: list[dict], slack: float = 4) -> int:
     """Turns follow each other, so their seconds cannot go back. Keeps the longest run of seconds in turn order (two
     picks of one turn may show a frame apart either way, hence the slack) and clears the others; returns how many."""
@@ -359,10 +396,11 @@ def _likeness(crop, template) -> float:
     return float(cv2.matchTemplate(crop, template[e:-e, e:-e], cv2.TM_CCOEFF_NORMED).max())
 
 
-def cam_picks(frames: list[tuple[float, list[Seen], list]], content: dict,
-              layout: CamLayout = CAM_LAYOUTS[0]) -> tuple[dict[float, list[Seen]], list[str]]:
+def cam_picks(frames: list[tuple[float, list[Seen], list]], content: dict, layout: CamLayout = CAM_LAYOUTS[0],
+              from_start: bool = True) -> tuple[dict[float, list[Seen]], list[str]]:
     """Picks of the draft drawn over the player cameras. frames: (second, the reader's finds, the crops of this layout
-    from cam_crops) in time order.
+    from cam_crops) in time order, from the start of the draft, or from its end only (from_start False: the cards are
+    filled on every frame).
 
     After the lock the broadcast puts each team's cards in lane order from its outer edge (top, jungle, mid, dragon,
     support), so the cards of the last frames showing the draft are the heroes of the game's record, by lane. Every
@@ -396,7 +434,7 @@ def cam_picks(frames: list[tuple[float, list[Seen], list]], content: dict,
         # The bans come first: no card shows a hero yet when the ban row starts to fill. Cards that do are not this
         # draft's cards.
         first = frames[shown[0]][2][side_index * 5:side_index * 5 + 5]
-        if any(_likeness(c, tpl) >= CAM_SCORE for c in first for tpl in mine):
+        if from_start and any(_likeness(c, tpl) >= CAM_SCORE for c in first for tpl in mine):
             notes.append(f"cam draft: cards of {side} already filled when the bans start, its picks not read")
             continue
         seen_here: list[tuple[float, Seen]] = []

@@ -1,7 +1,7 @@
 import unittest
 
-from patches import (builds_of, loadout_parts, min_tier_of, panel_parts, seat_conflicts, seen_in_play,
-                     wrong_record)
+from patches import (builds_of, draft_fills, loadout_parts, min_tier_of, panel_parts, seat_conflicts,
+                     seen_in_play, wrong_record)
 
 BY_ID = {"boots": {"name": "Boots", "tier": 2}, "blade": {"name": "Blade", "tier": 3},
          "cloak": {"name": "Cloak", "tier": 2}, "flicker": {"name": "Flicker"},
@@ -142,6 +142,32 @@ class WrongRecordTest(unittest.TestCase):
         players = [{"side": "BLUE", "heroId": hero, "playerId": f"player-{hero}"} for hero in "abcdee"]
 
         self.assertFalse(seen_in_play({"players": players}))
+
+
+
+def turns(*heroes):
+    kinds = [("BAN", "BLUE"), ("BAN", "RED"), ("PICK", "BLUE"), ("PICK", "RED")]
+    return [{"order": n + 1, "kind": kind, "side": side, "hero": {"id": hero} if hero else None, "atSecond": None}
+            for n, ((kind, side), hero) in enumerate(zip(kinds, heroes))]
+
+
+class DraftFillsTest(unittest.TestCase):
+    def test_a_draft_read_in_full_fills_its_turns(self):
+        fills = draft_fills({"startSecond": 100.4, "lockedSecond": 300}, turns("b1", "b2", "p1", "p2"))
+
+        self.assertEqual(fills["draft"]["startSecond"], 100)
+        self.assertEqual(len(fills["draft"]["turns"]), 4)
+
+    def test_a_draft_read_in_full_with_a_turn_unread_fills_nothing(self):
+        self.assertEqual(draft_fills({"startSecond": 100, "lockedSecond": 300}, turns("b1", None, "p1", "p2")), {})
+
+    def test_a_draft_read_at_its_end_fills_its_span_and_bans_but_no_turn(self):
+        d = {"startSecond": 100, "lockedSecond": 300, "turnOrder": "cards"}
+
+        fills = draft_fills(d, turns("b1", None, "p1", "p2"))
+
+        self.assertEqual(fills, {"draft": {"startSecond": 100, "lockedSecond": 300, "turns": []},
+                                 "bans": [{"side": "BLUE", "heroes": [{"id": "b1"}]}]})
 
 
 if __name__ == "__main__":

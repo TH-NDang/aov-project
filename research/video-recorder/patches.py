@@ -3,7 +3,10 @@
 One line per game in out/patches.jsonl: {"id", "tournament", "fills": {...}} where fills may hold
   "builds":  [{"side", "heroId", "hero", "steps": [...]}]     for participants whose build is empty
   "fights":  [Fight JSON]                                     when the timeline has no fight
-  "draft":   {startSecond, lockedSecond, turns}               when the draft has no turn
+  "draft":   {startSecond, lockedSecond, turns}               when the draft has no turn; a draft read at its end
+                                                              only has no turns: its span fills a draft without marks
+  "bans":    [{"side", "heroes"}]                             a side's bans read at the end of the draft, for a side
+                                                              that has none
   "start":   {"sourceTimestampSeconds", "pauses"}             when the game has no start in its video
   "players": [{"side", "heroId", "hero", "playerId"}]         for participants without a player
   "spells":  [{"side", "heroId", "hero", "spell"}]            for participants without a spell (2021 on)
@@ -185,6 +188,22 @@ def as_recorded(names: hero_names.Names, record: dict | None, side: str, hero_id
                                                                                  "name": by_id[hero_id]["name"]}
 
 
+def draft_fills(d: dict, turns: list[dict]) -> dict:
+    """The fills of a draft reading, whose turns are held to the record. A draft read in full fills its turns when
+    each has a hero. One read at its end only ("turnOrder": "cards") holds the heroes of the lock in its turns, not in
+    the order they were chosen: it fills the span of the draft, and each side's bans by their places."""
+    marks = {key: round(d[key]) if d.get(key) is not None else None for key in ("startSecond", "lockedSecond")}
+    if d.get("turnOrder") != "cards":
+        return {"draft": dict(marks, turns=turns)} if turns and all(t["hero"] for t in turns) else {}
+    out = {}
+    if None not in marks.values():
+        out["draft"] = dict(marks, turns=[])
+    bans = [{"side": side, "heroes": [t["hero"] for t in turns if t["kind"] == "BAN" and t["side"] == side
+                                      and t.get("hero")]} for side in ("BLUE", "RED")]
+    if any(b["heroes"] for b in bans):
+        out["bans"] = [b for b in bans if b["heroes"]]
+    return out
+
 def wrong_record(cards: list[dict], resolved: dict, least: int = 6) -> tuple[bool, int, int]:
     """Whether a found game was paired with another game's record: at least `least` heroes on its draft cards and
     fewer than half of them among the record's picks (either side: some records do not know the sides). Returns that,
@@ -274,10 +293,7 @@ def main():
         turns = [{"order": t["order"], "kind": t["kind"], "side": t["side"],
                   "hero": as_recorded(names, record, t["side"], t["hero"], by_id) if t.get("hero") else None,
                   "atSecond": t.get("atSecond")} for t in raw]
-        if turns and all(t["hero"] for t in turns):
-            g["draft"] = {"startSecond": round(d["startSecond"]) if d.get("startSecond") is not None else None,
-                          "lockedSecond": round(d["lockedSecond"]) if d.get("lockedSecond") is not None else None,
-                          "turns": turns}
+        g.update(draft_fills(d, turns))
         players = [{"side": c["side"], "heroId": c["hero"], "playerId": c["playerId"],
                     "hero": as_recorded(names, record, c["side"], c["hero"], by_id)}
                    for c in d.get("cards") or [] if c.get("hero") and c.get("playerId")]

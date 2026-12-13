@@ -23,6 +23,7 @@ LEDGER = os.environ.get("FILLS_LEDGER") or os.path.join(HERE, "ledger.jsonl")
 # again, so a part the owner cleared since stays clear.
 EARLIER = [path for path in os.environ.get("FILLS_EARLIER", "").split(os.pathsep) if path]
 PART_OF_FILLED = {"start": "start", "pauses": "start", "fights": "fights", "draft": "draft", "bans": "draft",
+                  "draftSpan": "draft", "readBans": "bans",
                   "player": "players", "build": "builds", "spell": "spells", "enchantment": "enchantments",
                   "arcana": "arcana"}
 # Broadcasts show the main tier-3 emblem only: the emblems read are a part of the loadout, with this note (the one the
@@ -37,6 +38,7 @@ REFUSED = os.path.splitext(LEDGER)[0] + ".refused.jsonl"
 MAX_BUILD_STEPS = 24
 INVENTORY_SLOTS = 6
 MAX_DRAFT_TURNS = 40
+MAX_BANS = 4
 MAX_VIDEO_SECOND = 172_800
 
 
@@ -95,6 +97,17 @@ def fit_draft(draft: dict, live: int | None, sides: list[dict]) -> dict | None:
                for p in side.get("participants") or []):
             return None
     return d
+
+
+def fit_span(span: dict, live: int | None) -> dict | None:
+    """The span of a draft read at its end only, as the API takes a draft without turns: it starts, then locks, both
+    on the video and before the game starts. None when it does not fit."""
+    start, locked = span.get("startSecond"), span.get("lockedSecond")
+    if start is None or locked is None or not 0 <= start <= locked <= MAX_VIDEO_SECOND:
+        return None
+    if live is not None and locked > live:
+        return None
+    return {"startSecond": start, "lockedSecond": locked, "turns": []}
 
 
 def fit_build(steps: list[dict], duration: int | None) -> list[dict] | None:
@@ -188,7 +201,14 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
         timeline.setdefault("events", [])
         timeline.setdefault("fights", [])
         c["timeline"] = timeline
-    if fills.get("draft") and not ((c.get("draft") or {}).get("turns")):
+    now = c.get("draft") or {}
+    if fills.get("draft") and not fills["draft"].get("turns") and not now.get("turns") \
+            and now.get("startSecond") is None and now.get("lockedSecond") is None:
+        fitted = fit_span(fills["draft"], c.get("sourceTimestampSeconds"))
+        if fitted:
+            c["draft"] = fitted
+            done.append("draftSpan")
+    elif fills.get("draft") and not now.get("turns"):
         fitted = fit_draft(fills["draft"], c.get("sourceTimestampSeconds"), c.get("sides") or [])
         if fitted:
             c["draft"] = fitted
@@ -201,6 +221,22 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
                 if banned and not any(_identity(b) for b in side.get("bans") or []):
                     side["bans"] = banned
                     done.append("bans")
+    # A side the record keeps no ban for takes the bans read at the end of the draft: each hero once in the game, none
+    # that a team plays, four at most.
+    taken_heroes = {_identity(b) for side in c.get("sides") or [] for b in side.get("bans") or []}
+    taken_heroes |= {_identity(p.get("hero")) for side in c.get("sides") or [] for p in side.get("participants") or []}
+    for read in fills.get("bans") or []:
+        side = next((s for s in c.get("sides") or [] if s.get("side") == read["side"]), None)
+        if side is None or any(_identity(b) for b in side.get("bans") or []):
+            continue
+        heroes = []
+        for hero in read["heroes"]:
+            if _identity(hero) and _identity(hero) not in taken_heroes and len(heroes) < MAX_BANS:
+                heroes.append(hero)
+                taken_heroes.add(_identity(hero))
+        if heroes:
+            side["bans"] = heroes
+            done.append("readBans")
     # A seat by its hero as the record tells heroes apart: by id, else by name (imported games). A fill names the hero
     # as the record does ("hero"); fills of earlier rounds give its id only.
     seats = {}

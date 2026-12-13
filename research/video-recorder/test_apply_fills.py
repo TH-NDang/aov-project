@@ -177,3 +177,44 @@ class FitDraftTest(unittest.TestCase):
         d["turns"][1]["hero"] = None
 
         self.assertIsNone(fit_draft(d, 1200, game()["sides"]))
+
+
+SPAN = {"startSecond": 100, "lockedSecond": 300, "turns": []}
+
+
+class DraftReadAtItsEndTest(unittest.TestCase):
+    def test_its_span_fills_a_draft_without_marks(self):
+        content, done = merged(game(sourceTimestampSeconds=1200), {"draft": SPAN})
+
+        self.assertEqual(done, ["draftSpan"])
+        self.assertEqual(content["draft"], SPAN)
+
+    def test_its_span_leaves_marks_already_recorded(self):
+        recorded = game(draft={"startSecond": 50, "lockedSecond": 90, "turns": []})
+
+        content, done = merged(recorded, {"draft": SPAN})
+
+        self.assertEqual(done, [])
+        self.assertEqual(content, recorded)
+
+    def test_a_span_locked_after_the_game_starts_is_not_filled(self):
+        content, done = merged(game(sourceTimestampSeconds=250), {"draft": SPAN})
+
+        self.assertEqual(done, [])
+
+    def test_its_bans_fill_a_side_without_bans_but_no_hero_of_the_game(self):
+        bans = [{"side": "RED", "heroes": [{"id": "h1"}, {"id": "b1"}, {"id": "b2"}]}]
+
+        content, done = merged(game(), {"bans": bans})
+
+        self.assertEqual(done, ["readBans"])
+        self.assertEqual(content["sides"][1]["bans"], [{"id": "b1"}, {"id": "b2"}])
+
+    def test_its_bans_leave_a_side_with_bans(self):
+        recorded = game()
+        recorded["sides"][1]["bans"] = [{"id": "b9"}]
+
+        content, done = merged(recorded, {"bans": [{"side": "RED", "heroes": [{"id": "b1"}]}]})
+
+        self.assertEqual(done, [])
+        self.assertEqual(content["sides"][1]["bans"], [{"id": "b9"}])
