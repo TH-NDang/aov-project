@@ -1,7 +1,7 @@
 import unittest
 
-from patches import (builds_of, draft_fills, loadout_parts, min_tier_of, panel_parts, seat_conflicts,
-                     seen_in_play, wrong_record)
+from patches import (builds_of, checked_by_panel, draft_fills, loadout_parts, min_tier_of, panel_parts,
+                     seat_conflicts, seen_in_play, wrong_record)
 
 BY_ID = {"boots": {"name": "Boots", "tier": 2}, "blade": {"name": "Blade", "tier": 3},
          "cloak": {"name": "Cloak", "tier": 2}, "flicker": {"name": "Flicker"},
@@ -143,6 +143,34 @@ class WrongRecordTest(unittest.TestCase):
 
         self.assertFalse(seen_in_play({"players": players}))
 
+
+
+def seated(*pairs):
+    return [{"side": "BLUE", "heroId": hero, "playerId": player} for hero, player in pairs]
+
+
+class CheckedByPanelTest(unittest.TestCase):
+    def test_cards_the_panel_agrees_with_are_kept(self):
+        cards = seated(("a", "p1"), ("b", "p2"), ("c", "p3"))
+
+        self.assertEqual(checked_by_panel(cards, {"players": seated(("a", "p1"), ("b", "p2"))}), cards)
+
+    def test_a_card_the_panel_gives_another_player_is_left_out(self):
+        cards = seated(("a", "p1"), ("b", "p2"), ("c", "p3"))
+        panel = {"players": seated(("a", "p1"), ("b", "p2"), ("c", "p9"))}
+
+        self.assertEqual(checked_by_panel(cards, panel), seated(("a", "p1"), ("b", "p2")))
+
+    def test_cards_a_card_off_are_all_left_out(self):
+        cards = seated(("a", "p2"), ("b", "p3"), ("c", "p4"), ("d", "p4"))
+        panel = {"players": seated(("a", "p1"), ("b", "p2"), ("c", "p3"), ("d", "p4"))}
+
+        self.assertEqual(checked_by_panel(cards, panel), [])
+
+    def test_cards_stand_without_a_panel(self):
+        cards = seated(("a", "p1"))
+
+        self.assertEqual(checked_by_panel(cards, {}), cards)
 
 
 def turns(*heroes):

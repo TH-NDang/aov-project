@@ -16,7 +16,9 @@ One line per game in out/patches.jsonl: {"id", "tournament", "fills": {...}} whe
   "arcana":  [{"side", "heroId", "hero", "entries", "complete"}]
                                                               arcana with counts, where none is recorded (2021 on)
 Players come from the pick cards, else from the observer panel during play (read with the draft by run_unread.py,
-or alone for timed games by run_panel.py); spells and emblems from the panel. A seat
+or alone for timed games by run_panel.py); spells and emblems from the panel. The panel reads a player beside the hero
+in play, so where it names another player for a card's hero, the panel's is kept; where most cards it can check name
+other players, the cards were put a card off and none of their players is kept. A seat
 the record gives to another player than the video shows is not changed: it is listed in out/seat_conflicts.jsonl
 for the owner to look at. A game found in the video can be paired with the wrong record (games are paired by how long
 they last): when most heroes its draft cards show are none of the record's picks, nothing of it is filled and it is
@@ -214,6 +216,17 @@ def wrong_record(cards: list[dict], resolved: dict, least: int = 6) -> tuple[boo
     return len(shown) >= least and 2 * inside < len(shown), len(shown), inside
 
 
+def checked_by_panel(cards: list[dict], panel: dict) -> list[dict]:
+    """The card players the observer panel does not contradict. The panel reads each player beside the hero in play;
+    when most cards it reads name another player, the cards were put a card off and none is kept."""
+    seen = {(p["side"], p["heroId"]): p["playerId"] for p in panel.get("players") or []}
+    checked = [c for c in cards if (c["side"], c["heroId"]) in seen]
+    differ = [c for c in checked if seen[(c["side"], c["heroId"])] != c["playerId"]]
+    if len(differ) * 2 > len(checked):
+        return []
+    return [c for c in cards if c not in differ]
+
+
 def seen_in_play(panel: dict, least: int = 6) -> bool:
     """Whether the observer panel found at least `least` of the record's heroes in play, each with a player of the two
     teams: the game is the record's, whatever its draft cards seem to show."""
@@ -297,7 +310,7 @@ def main():
         players = [{"side": c["side"], "heroId": c["hero"], "playerId": c["playerId"],
                     "hero": as_recorded(names, record, c["side"], c["hero"], by_id)}
                    for c in d.get("cards") or [] if c.get("hero") and c.get("playerId")]
-        add_panel(r, players, True)
+        add_panel(r, checked_by_panel(players, r.get("panel") or {}), True)
         if min_tier_of(r.get("tournament"), years) is not None:
             full = loadout_parts(d.get("loadouts") or [],
                                  lambda side, hero: as_recorded(names, record, side, hero, by_id), by_id)
