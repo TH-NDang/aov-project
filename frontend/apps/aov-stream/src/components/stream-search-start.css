@@ -58,6 +58,43 @@
   background: var(--hub-accent-soft);
   color: var(--hub-accent-strong);
 }
+/* Kinds to browse: five quiet tiles, the icon over the name and how many. */
+.hub-start-kinds {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.hub-start-kinds > button {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 4px 8px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-bar-fill);
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hub-start-kinds > button > svg {
+  margin-bottom: 4px;
+  color: var(--hub-accent-strong);
+}
+.hub-start-kinds > button > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hub-start-kinds > button > small {
+  color: var(--hub-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.hub-start-kinds > button:is(:hover, [aria-selected="true"]) {
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
+}
 /* Competitions: upright tiles, the logo on its plate over the short name and the state. */
 .hub-start-tiles {
   display: grid;
@@ -143,6 +180,13 @@
   }
   .hub-start-words > :is(a, button) {
     height: 36px;
+  }
+  .hub-start-kinds {
+    gap: 4px;
+  }
+  .hub-start-kinds > button {
+    padding-inline: 2px;
+    font-size: 12px;
   }
   .hub-start-tiles,
   .hub-start-crests {

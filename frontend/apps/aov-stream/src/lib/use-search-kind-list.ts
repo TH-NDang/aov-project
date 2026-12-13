@@ -105,3 +105,29 @@ export function useSearchKindList(tab: SearchTab, term: string): KindSection[] {
     ]
   return []
 }
+
+/** The kinds the search can browse without a word, in the order they are offered. */
+export const BROWSE_KINDS = ["TEAM", "PLAYER", "PERSON", "PAGE", "COMPETITION"] as const
+
+/**
+ * How many of each kind there are, from the first page of the very lists a browsed kind opens, so a chip's count and
+ * the list it opens are read once.
+ */
+export function useBrowseTotals(enabled: boolean): { key: SuggestionKey; total: number }[] {
+  const teams = useInfiniteQuery({ ...participantsQuery("TEAM", "", 24), enabled })
+  const players = useInfiniteQuery({ ...participantsQuery("PLAYER", "", 24), enabled })
+  const staff = useInfiniteQuery({ ...participantsQuery("PERSON", "", 24), enabled })
+  const organizations = useInfiniteQuery({ ...pageListQuery(PAGE_SCOPES[0]!, ""), enabled })
+  const circuits = useInfiniteQuery({ ...pageListQuery(PAGE_SCOPES[1]!, ""), enabled })
+  const creators = useInfiniteQuery({ ...pageListQuery(PAGE_SCOPES[2]!, ""), enabled })
+  const catalog = useQuery({ ...competitionCatalogQuery, enabled })
+  const first = (query: { data?: { pages: { totalElements: number }[] } }) => query.data?.pages[0]?.totalElements ?? 0
+  const totals: Record<(typeof BROWSE_KINDS)[number], number> = {
+    TEAM: first(teams),
+    PLAYER: first(players),
+    PERSON: first(staff),
+    PAGE: first(organizations) + first(circuits) + first(creators),
+    COMPETITION: catalog.data?.length ?? 0,
+  }
+  return BROWSE_KINDS.map((key) => ({ key, total: totals[key] })).filter((entry) => entry.total > 0)
+}

@@ -5,7 +5,7 @@ import { useStreamLocale } from "./stream-locale"
 import { SearchTabs, searchOptions, StreamSearchMatches } from "./stream-search-matches"
 import { StreamSearchStart, type StartEntry } from "./stream-search-start"
 import { rememberSearch } from "../lib/recent-searches"
-import { useSearchKindList, type SearchTab } from "../lib/use-search-kind-list"
+import { useBrowseTotals, useSearchKindList, type SearchTab } from "../lib/use-search-kind-list"
 import { useSearchSuggestions } from "../lib/use-search-suggestions"
 import "./stream-search.css"
 
@@ -53,6 +53,8 @@ export function StreamSearch({
   const suggestions = useSearchSuggestions(value, sheet ? 4 : 3, shown)
   const sections = useSearchKindList(shown ? tab : "all", typed ? suggestions.term : "")
   const listed = !!typed || tab !== "all"
+  // Browsing a kind without a word: the tabs count all there is of each kind.
+  const browse = useBrowseTotals(shown && !typed)
   const options = listed ? searchOptions(suggestions.groups, tab, sections) : []
   const marked = listed && options.length ? Math.min(Math.max(active, 0), options.length - 1) : active
   const panel = useRef<HTMLDivElement>(null)
@@ -88,6 +90,7 @@ export function StreamSearch({
     const entry = startEntries.current[active]
     if (!entry) return
     if (entry.search) return type(entry.search)
+    if (entry.tab) return openTab(entry.tab)
     void navigate(entry.to)
     finish()
   }
@@ -175,7 +178,7 @@ export function StreamSearch({
           onMouseDown={(event) => event.preventDefault()}
         >
           {listed && (found.length > 1 || tab !== "all") && (
-            <SearchTabs groups={found} value={tab} onChange={openTab} />
+            <SearchTabs groups={typed ? found : browse} value={tab} onChange={openTab} />
           )}
           {listed ? (
             <StreamSearchMatches
@@ -197,6 +200,7 @@ export function StreamSearch({
               onHover={setActive}
               onPick={finish}
               onSearch={type}
+              onTab={openTab}
             />
           )}
         </div>
