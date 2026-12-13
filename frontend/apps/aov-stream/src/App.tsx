@@ -1,5 +1,5 @@
 import { Suspense } from "react"
-import { matchPath, Navigate, Route, Routes, useLocation, useSearchParams, type Location } from "react-router"
+import { matchPath, Navigate, Route, Routes, useSearchParams, type Location } from "react-router"
 import { CommunityHome } from "./features/community/pages/community-home"
 import { CommunityLoginCallback } from "./components/community-session"
 import { StreamShell } from "./components/stream-shell"
@@ -9,6 +9,7 @@ import { Travel } from "./components/travel"
 import { MusicDeck } from "./components/music-deck"
 import { MUSIC_SHOWN } from "./lib/music-switch"
 import { useTrail } from "./lib/use-way-up"
+import { exploreTarget } from "./lib/people-lists"
 import { VideoFrame } from "./components/video-frame"
 import { OnDemandPage, pageFile, usePagesAhead, type PageFile } from "./components/page-files"
 import { PageSkeleton, type PageShape } from "./components/page-skeleton"
@@ -25,7 +26,6 @@ import "./features/tournaments/components/schedule.css"
  */
 const pages = {
   game: pageFile(() => import("./features/tournaments/pages/game-page"), "GamePage"),
-  explore: pageFile(() => import("./features/community/pages/community-explore"), "CommunityExplore"),
   profile: pageFile(() => import("./features/community/pages/community-profile"), "CommunityProfilePage"),
   post: pageFile(() => import("./features/community/pages/community-post-page"), "CommunityPostPage"),
   member: pageFile(() => import("./features/community/pages/community-member"), "CommunityMemberPage"),
@@ -38,6 +38,7 @@ const pages = {
   team: pageFile(() => import("./features/tournaments/pages/team-page"), "TeamPage"),
   player: pageFile(() => import("./features/tournaments/pages/player-page"), "PlayerPage"),
   person: pageFile(() => import("./features/tournaments/pages/person-page"), "PersonPage"),
+  people: pageFile(() => import("./features/tournaments/pages/people-page"), "PeoplePage"),
   credits: pageFile(() => import("./features/tournaments/pages/credits-page"), "CreditsPage"),
 }
 
@@ -47,12 +48,14 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
   ["/competitions/:id", pages.competition],
   ["/competitions/:id/matches/:matchKey", pages.match],
   ["/matches/:seriesId", pages.match],
+  ["/teams", pages.people],
+  ["/players", pages.people],
+  ["/people", pages.people],
   ["/teams/:id", pages.team],
   ["/players/:id", pages.player],
   ["/people/:id", pages.person],
   ["/credits", pages.credits],
   ["/games/:id", pages.game],
-  ["/explore", pages.explore],
   ["/pages/:code", pages.profile],
   ["/members/:id", pages.member],
   ["/posts/:id", pages.post],
@@ -62,7 +65,7 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
 ]
 
 /** The pages most opened from the feed and from each other: tournaments, matches and profiles. */
-const WARM = [pages.directory, pages.competition, pages.match, pages.profile, pages.team, pages.explore]
+const WARM = [pages.directory, pages.competition, pages.match, pages.profile, pages.team, pages.people]
 
 /** The skeleton of each kind of page, and the bar a phone shows over the ones that stand on their own. */
 const SHAPES: readonly (readonly [string, PageShape, [string, string]?])[] = [
@@ -119,6 +122,7 @@ function PageRoutes({ location }: { location: Location }) {
         <Route key={path} path={path} element={<OnDemandPage file={file} />} />
       ))}
       <Route path="/games" element={<GamesRedirect />} />
+      <Route path="/explore" element={<ExploreRedirect />} />
       <Route path="/pages" element={<ExploreRedirect />} />
       <Route path="/auth/callback" element={<CommunityLoginCallback />} />
       <Route path="*" element={<StreamNotFound />} />
@@ -139,8 +143,9 @@ function GamesRedirect() {
   return <Navigate to={to} replace />
 }
 
-/** The page directory now lives on the explore page. */
+/** The Explore page is gone: its search opens in the bar, its lists live under Tournaments and on the feed. */
 function ExploreRedirect() {
-  const { search, hash, state } = useLocation()
-  return <Navigate to={{ pathname: "/explore", search, hash }} state={state} replace />
+  const [params] = useSearchParams()
+  const { to, search } = exploreTarget(params)
+  return <Navigate to={to} state={search ? { search } : undefined} replace />
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { imageGrid, playerSource, videoEmbed, videoPoster } from "../src/features/community/model/post-media-model.ts"
+import { imageGrid, playerSource, videoEmbed, videoPoster } from "../src/lib/post-media-model.ts"
 
 test("YouTube watch, short, live and youtu.be links play in the privacy-enhanced player", () => {
   const src = "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"

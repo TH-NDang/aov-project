@@ -11,23 +11,27 @@ import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { CommunityAside } from "../components/community-aside"
 import { useCommunitySession } from "../../../lib/stream-auth"
-import { ProfileCard } from "../components/community-directory"
+import { exploreTarget } from "../../../lib/people-lists"
+import { useChosenChipInView } from "../../../lib/use-chosen-chip"
+import { ProfileCard } from "../components/profile-card"
 import { PostCard } from "../components/community-post"
 import { usePostDetail } from "../components/post-detail"
 import { LiveRow } from "../components/community-live"
+import { FeedPages } from "../components/feed-pages"
 import { HomeCompetitions } from "../components/home-matches"
 import { useFollowedIds } from "../../../lib/community-queries"
 import { useSignedInAction } from "../../../components/community-signin"
 import { StreamHead } from "../../../components/stream-head"
 import "../components/community.css"
 
-type Tab = "latest" | "following" | "video" | "news"
+type Tab = "latest" | "following" | "video" | "news" | "pages"
 
-const filters: { value: Tab; label: string; english: string; icon: "feed" | "heart" | "play" | "news" }[] = [
+const filters: { value: Tab; label: string; english: string; icon: "feed" | "heart" | "play" | "news" | "users" }[] = [
   { value: "latest", label: "Tất cả", english: "All", icon: "feed" },
   { value: "following", label: "Đang theo dõi", english: "Following", icon: "heart" },
   { value: "video", label: "Video", english: "Videos", icon: "play" },
   { value: "news", label: "Tin tức", english: "News", icon: "news" },
+  { value: "pages", label: "Trang", english: "Pages", icon: "users" },
 ]
 const tabKinds: Partial<Record<Tab, PostKind>> = { video: "VIDEO", news: "NEWS" }
 
@@ -36,12 +40,11 @@ export function CommunityHome() {
   const session = useCommunitySession()
   const signedIn = useSignedInAction()
   const [params, setParams] = useSearchParams()
-  // The page directory moved to the explore page; old links keep their search and kind.
+  const pills = useChosenChipInView(params.get("tab") ?? "latest")
+  // The page directory once lived here; old links keep their search and kind (explore-redirect.ts).
   if (params.has("q") || params.has("kind") || params.get("tab") === "directory") {
-    const moved = new URLSearchParams(params)
-    moved.delete("tab")
-    const search = moved.toString()
-    return <Navigate to={search ? `/explore?${search}` : "/explore"} replace />
+    const { to, search } = exploreTarget(params)
+    return <Navigate to={to} state={search ? { search } : undefined} replace />
   }
   const requested = params.get("tab")
   if (requested === "results") return <Navigate to="/competitions?tab=schedule&scope=results" replace />
@@ -72,7 +75,13 @@ export function CommunityHome() {
       <div className="cp-container">
         <section className="cp-home-feed">
           <div className="cp-feed-header">
-            <div className="hub-pills" data-padded="" role="group" aria-label={text("Lọc bảng tin", "Filter the feed")}>
+            <div
+              ref={pills}
+              className="hub-pills"
+              data-padded=""
+              role="group"
+              aria-label={text("Lọc bảng tin", "Filter the feed")}
+            >
               {filters.map((filter) => (
                 <button
                   key={filter.value}
@@ -98,7 +107,11 @@ export function CommunityHome() {
           </div>
           <div className="cp-feed-body">
             {tab === "latest" && <LiveRow />}
-            <CrossFeed key={tab} following={tab === "following"} kind={tabKinds[tab]} />
+            {tab === "pages" ? (
+              <FeedPages />
+            ) : (
+              <CrossFeed key={tab} following={tab === "following"} kind={tabKinds[tab]} />
+            )}
           </div>
         </section>
       </div>
@@ -154,8 +167,8 @@ function CrossFeed({ following, kind }: { following: boolean; kind?: PostKind })
             "Follow organizations, teams or players to see their posts here.",
           )}
         </p>
-        <button className="cp-button cp-primary" onClick={() => navigate("/explore")}>
-          {text("Khám phá trang", "Explore pages")}
+        <button className="cp-button cp-primary" onClick={() => navigate("/?tab=pages")}>
+          {text("Tìm trang để theo dõi", "Find pages to follow")}
         </button>
       </div>
     ) : kind ? (
@@ -233,8 +246,8 @@ function FeaturedPages() {
           ))}
         </div>
       ) : null}
-      <Link className="cp-button" to="/explore">
-        {text("Xem tất cả trong Khám phá", "See all in Explore")}
+      <Link className="cp-button" to="/?tab=pages">
+        {text("Xem tất cả trang", "See all pages")}
         <StreamIcon name="arrow" size={15} />
       </Link>
     </div>

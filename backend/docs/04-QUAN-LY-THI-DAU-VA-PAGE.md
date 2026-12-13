@@ -916,8 +916,8 @@ thủ, danh bạ và tìm kiếm của Admin vẫn có đủ; cả hai chỉ dù
 
 `GET /competitions/participants` liệt kê đội, tuyển thủ hoặc nhân sự (ê-kíp phát sóng, ban huấn luyện) có trong các giải đã
 công bố, mỗi mục một lần, theo tên ở giải mới nhất, kèm số giải và giải đó. Tuyển thủ kèm đội trong danh sách đăng ký; nhân
-sự kèm vai trò và đội, `id` là trang PERSON hoặc PLAYER của họ. Không có ảnh và họ tên thật. Stream dùng nó cho Khám phá và
-tìm kiếm; `/teams/{id}`, `/players/{id}` và `/people/{id}` dựng trang từ `GET /competitions` lọc theo `teamId`,
+sự kèm vai trò và đội, `id` là trang PERSON hoặc PLAYER của họ. Không có ảnh và họ tên thật. Stream dùng nó cho danh sách
+Đội tuyển, Tuyển thủ, Nhân sự (`/teams`, `/players`, `/people`) và tìm kiếm; `/teams/{id}`, `/players/{id}` và `/people/{id}` dựng trang từ `GET /competitions` lọc theo `teamId`,
 `playerId`, `personPageId`, và chuyển sang hồ sơ khi hồ sơ được công bố.
 
 ## Tham chiếu trong văn bản (24/11/2026)

@@ -9,6 +9,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { signIn, useCommunitySession } from "../../../lib/stream-auth"
 import { useFollowedPages, useFollowPage, useSuggestions } from "../../../lib/community-queries"
 import { ProfileFacts, profileKindEnglish } from "../../../components/community-ui"
+import { FEED_PAGES_PATH } from "../../../lib/people-lists"
 
 /**
  * The right column of the feed. Visitors get the invitation to sign in; signed-in readers get the pages they follow
@@ -99,7 +100,7 @@ function FollowSuggestions() {
         <h2 id="side-suggestions" className="hub-card-title">
           {text("Gợi ý theo dõi", "Who to follow")}
         </h2>
-        <Link to="/explore" className="hub-card-more">
+        <Link to={FEED_PAGES_PATH} className="hub-card-more">
           {text("Xem tất cả", "See all")}
         </Link>
       </div>
