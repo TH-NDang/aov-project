@@ -5,6 +5,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/component
 import type { HeroFace } from "../../components/official-videos/use-hero-faces"
 import { SkinAcquisitionLabel, useSkinAcquisition } from "../../components/hero-shop"
 import { SkinTierLabel } from "../../components/skin-preview"
+import { SkinPassReward, useSkinPassReward } from "../../components/skin-pass-level"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
@@ -72,13 +73,14 @@ export function HeroPeek({ peek, children }: { peek?: PeekHero; children: ReactN
 }
 
 /**
- * A skin's tier and how to get it today: its price in vouchers, its event, or that it is not available now. Rows the
- * Wiki has no answer for stay out.
+ * A skin's tier, the battle pass level that gave it, and how to get it today: its price in vouchers, its event, or
+ * that it is not available now. Rows the Wiki has no answer for stay out.
  */
 function SkinFacts({ skin }: { skin: SkinEntry }) {
   const text = useWikiText()
   const acquisition = useSkinAcquisition(skin.heroId, skin.skinKey, skin.acquisition)
-  if (!skin.badge && !acquisition) return null
+  const reward = useSkinPassReward(skin)
+  if (!skin.badge && !reward && !acquisition) return null
   return (
     <dl className="wiki-pass-peek-facts">
       {skin.badge && (
@@ -86,6 +88,14 @@ function SkinFacts({ skin }: { skin: SkinEntry }) {
           <dt>{text("Bậc", "Tier")}</dt>
           <dd>
             <SkinTierLabel className="wiki-pass-peek-tier" badge={skin.badge} inline />
+          </dd>
+        </div>
+      )}
+      {reward && (
+        <div>
+          <dt>{text("Phần thưởng", "Reward")}</dt>
+          <dd>
+            <SkinPassReward reward={reward} />
           </dd>
         </div>
       )}

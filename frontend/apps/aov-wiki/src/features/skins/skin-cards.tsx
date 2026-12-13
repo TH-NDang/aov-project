@@ -16,6 +16,7 @@ import { SkinIcon } from "../../components/skin-icon"
 import { WikiTip } from "../../components/wiki-tip"
 import { ArtStates, useArtStates } from "../../components/art-states"
 import { HeroHead, SkinArtwork, SkinBadgeImage, skinId } from "../../components/skin-preview"
+import { passRewardWords, useSkinPassReward } from "../../components/skin-pass-level"
 
 type Text = ReturnType<typeof useWikiText>
 
@@ -90,12 +91,22 @@ export function SkinCard({
   onOpen: (skin: SkinEntry) => void
 }) {
   const { locale } = useWikiContext()
+  const text = useWikiText()
+  const reward = useSkinPassReward(skin)
+  // What the card does not write over its picture: the battle pass level that gave the skin, its estimated rank.
+  const more = [reward && passRewardWords(reward, text), estimate?.line].filter((line) => !!line)
   const card = (
     <button
       type="button"
       className="wiki-skin-card"
       data-skin-card={skinId(skin)}
-      aria-label={[`${wikiText(locale, "Xem", "View")} ${skin.name}`, skin.heroName, skin.badge?.name, estimate?.line]
+      aria-label={[
+        `${wikiText(locale, "Xem", "View")} ${skin.name}`,
+        skin.heroName,
+        skin.badge?.name,
+        reward && passRewardWords(reward, text),
+        estimate?.line,
+      ]
         .filter(Boolean)
         .join(" — ")}
       onClick={() => onOpen(skin)}
@@ -116,10 +127,22 @@ export function SkinCard({
       )}
     </button>
   )
-  // A card at its theme's estimated rank says so on the tip card; any other card gives its name there only when the
-  // name is cut short to fit.
+  // A card with more to say (the pass level that gave it, its estimated rank) says it on the tip card; any other card
+  // gives its name there only when the name is cut short to fit.
   return (
-    <WikiTip cut={!estimate} title={skin.name} line={estimate?.line}>
+    <WikiTip
+      cut={!more.length}
+      title={skin.name}
+      line={
+        more.length
+          ? more.map((line) => (
+              <span key={line} className="wiki-skin-card-tip-line">
+                {line}
+              </span>
+            ))
+          : undefined
+      }
+    >
       {card}
     </WikiTip>
   )

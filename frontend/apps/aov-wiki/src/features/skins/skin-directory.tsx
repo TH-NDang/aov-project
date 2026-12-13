@@ -11,10 +11,11 @@ import { heroCatalogQuery } from "../../lib/hero-api"
 import { SkinShowcase } from "./skin-showcase"
 import { useSkinColumns } from "./skin-columns"
 import { groupSkins } from "../../lib/skin-groups"
-import { heroesByName, sectionStarts, skinsByName, skinsByTier } from "../../lib/skin-sections"
+import { heroesByName, sectionStarts, skinsByName, skinsByPassLevel, skinsByTier } from "../../lib/skin-sections"
 import { recentSkins, skinsByRelease } from "../../lib/skin-release"
 import { matchesTier, obtainOptions, obtainWays, tierForLabel, tierOptions } from "../../lib/skin-tiers"
 import { SkinPreview, skinId } from "../../components/skin-preview"
+import { usePassRewardIndex } from "../../components/skin-pass-level"
 import { SkinResults, type SkinListing } from "./skin-results"
 import { SkinMorePlaceholder } from "./skin-loading"
 import { scrollToSection, SkinJumpStrip, useActiveSection } from "./skin-jump"
@@ -23,6 +24,9 @@ import { SkinToolbar } from "./skin-toolbar"
 import type { FilterOption } from "./skin-filters"
 import { useSkinFilters } from "./use-skin-filters"
 import "./skin-directory.css"
+
+/** The tier filter's value for the battle pass theme (`?tier=so-su-menh`). */
+const BATTLE_PASS_TIER = "so-su-menh"
 
 /** How many heroes join the page each time the reader nears its end. */
 const GROUP_STEP = 8
@@ -61,6 +65,8 @@ export function SkinDirectory() {
   const ways = useMemo(() => obtainOptions(query.data?.items ?? []), [query.data])
   // A tier or a way picks a few skins from many heroes: one grid of them reads better than a row per hero.
   const mixed = (!!tier || !!obtain) && groups.length > 1
+  // Battle pass skins from many heroes stand by the level that gave them instead, once the levels have come.
+  const passRewards = usePassRewardIndex(mixed && (tier === BATTLE_PASS_TIER || obtain === "battle-pass"))
 
   /**
    * The views by release, by tier and by skin name lay every skin out in sections of one month, one rank or one
@@ -71,11 +77,17 @@ export function SkinDirectory() {
       return { kind: "skin-sections", mode: "release", sections: skinsByRelease(matches, scope.locale) }
     if (view === "tier") return { kind: "skin-sections", mode: "tier", sections: skinsByTier(matches, scope.locale) }
     if (view === "name") return { kind: "skin-sections", mode: "letter", sections: skinsByName(matches, scope.locale) }
+    if (passRewards)
+      return {
+        kind: "skin-sections",
+        mode: "pass-level",
+        sections: skinsByPassLevel(matches, passRewards, scope.locale),
+      }
     if (mixed) return { kind: "grid", skins: groups.flat() }
     if (view === "hero-name" && groups.length > 1)
       return { kind: "hero-sections", sections: heroesByName(groups, scope.locale) }
     return { kind: "rows", groups }
-  }, [view, matches, mixed, groups, scope.locale])
+  }, [view, matches, mixed, passRewards, groups, scope.locale])
   const sections = listing.kind === "skin-sections" || listing.kind === "hero-sections" ? listing.sections : null
   /** The heroes in the order drawn, each with its skins; one list of every skin where the page mixes heroes. */
   const heroRows = useMemo(
@@ -245,7 +257,10 @@ export function SkinDirectory() {
         ways={ways}
         skinCount={skins.length}
         strip={
-          sections && sections.length > 1 && <SkinJumpStrip view={view} counts={counts} active={active} onJump={jump} />
+          // A few pass levels need no strip to jump between them.
+          sections &&
+          sections.length > 1 &&
+          !passRewards && <SkinJumpStrip view={view} counts={counts} active={active} onJump={jump} />
         }
         onFiltersCleared={focusFilters}
       />
