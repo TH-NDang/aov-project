@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import type { LiveChatYouTube } from "@aov/community-contracts"
-import { useAutoTranslate } from "@aov/ui/lib/auto-translate"
 import { useChatRoom, useLiveChat } from "../lib/use-live-chat"
 import { LiveChatComposer } from "./live-chat-composer"
 import { LiveChatLine } from "./live-chat-line"
@@ -30,17 +29,12 @@ const YOUTUBE: Record<Exclude<LiveChatYouTube, "OFF">, [string, string, string, 
 
 /**
  * The chat beside a live broadcast (ADR-046): what viewers write on Stream and in the broadcast's YouTube chat in one
- * list, the newest at the bottom, and a line to write in. The reader can have it translated into their language; it
- * starts that way when they turned on auto-translate.
+ * list, as written, the newest at the bottom, and a line to write in.
  */
 export function LiveChat({ video }: { video: string }) {
-  const { text, languageTag } = useStreamLocale()
-  const auto = useAutoTranslate()
-  const [wanted, setWanted] = useState<boolean | null>(null)
+  const { text } = useStreamLocale()
   const room = useChatRoom(video)
-  const offered = !!room.data?.translation && room.data.translationLocales.includes(languageTag)
-  const translating = offered && (wanted ?? auto)
-  const chat = useLiveChat(video, translating ? languageTag : null)
+  const chat = useLiveChat(video)
   const { view } = chat
   const list = useRef<HTMLOListElement>(null)
   const atEnd = useRef(true)
@@ -51,11 +45,11 @@ export function LiveChat({ video }: { video: string }) {
   useLayoutEffect(() => {
     if (last && !atEnd.current) setBehind(true)
   }, [last])
-  // Translations and taken-down messages change the height too: a reader at the end stays there.
+  // Taken-down messages change the height too: a reader at the end stays there.
   useLayoutEffect(() => {
     const element = list.current
     if (element && atEnd.current) element.scrollTop = element.scrollHeight
-  }, [view, translating])
+  }, [view])
 
   const toEnd = () => {
     const element = list.current
@@ -74,18 +68,6 @@ export function LiveChat({ video }: { video: string }) {
             {text(youtube[0], youtube[1])}
           </span>
         )}
-        {offered && view.translation && (
-          <button
-            type="button"
-            className="hub-chat-translate"
-            aria-pressed={translating}
-            onClick={() => setWanted(!translating)}
-            title={text("Dịch tin sang ngôn ngữ của bạn", "Translate messages into your language")}
-          >
-            <StreamIcon name="globe" size={16} />
-            {text("Dịch", "Translate")}
-          </button>
-        )}
       </header>
       <ol
         ref={list}
@@ -101,7 +83,6 @@ export function LiveChat({ video }: { video: string }) {
           <LiveChatLine
             key={message.id}
             message={message}
-            translation={translating ? view.translated[message.id] || null : null}
             mine={chat.mine(message.id)}
             onRemove={() => chat.remove.mutate(message.id)}
           />

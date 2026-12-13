@@ -25,9 +25,9 @@ export const chatMissing = (room: ReturnType<typeof useChatRoom>) =>
 
 /**
  * Follows the chat of a broadcast (ADR-046): its latest messages first, then what comes over its event stream, which is
- * opened again whenever it closes. `locale` asks for the messages in that language; null reads them as written.
+ * opened again whenever it closes.
  */
-export function useLiveChat(video: string, locale: string | null) {
+export function useLiveChat(video: string) {
   const room = useChatRoom(video)
   const [view, dispatch] = useReducer(chatReducer, emptyChat)
   const [connected, setConnected] = useState(false)
@@ -40,12 +40,11 @@ export function useLiveChat(video: string, locale: string | null) {
   const ready = !!room.data
   useEffect(() => {
     if (!ready || typeof EventSource === "undefined") return
-    dispatch({ kind: "language" })
     let source: EventSource | null = null
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
     const open = () => {
-      source = new EventSource(liveChatApi.eventsUrl(video, locale))
+      source = new EventSource(liveChatApi.eventsUrl(video))
       source.onopen = () => {
         failures = 0
         setConnected(true)
@@ -71,7 +70,7 @@ export function useLiveChat(video: string, locale: string | null) {
       source?.close()
       setConnected(false)
     }
-  }, [ready, video, locale])
+  }, [ready, video])
 
   const due = nextDue(view)
   useEffect(() => {
@@ -102,6 +101,5 @@ export function useLiveChat(video: string, locale: string | null) {
     remove,
     /** Whether the reader wrote the message during this visit, and can take it down. */
     mine: (id: string) => own.has(id),
-    translatable: (language: string) => !!room.data?.translationLocales.includes(language) && view.translation,
   }
 }
