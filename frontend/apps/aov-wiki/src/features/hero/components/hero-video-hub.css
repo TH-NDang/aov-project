@@ -151,6 +151,27 @@
   }
 }
 
+/* A TikTok tip has no still to keep: its card is TikTok's own dark tile with the mark in two colours. */
+.wiki-hero-vh-tiktok {
+  display: block;
+  background:
+    radial-gradient(circle at 22% 18%, rgb(37 244 238 / 0.22), transparent 46%),
+    radial-gradient(circle at 80% 70%, rgb(254 44 85 / 0.22), transparent 50%), #0b0b0f;
+  color: #fff;
+  text-decoration: none;
+}
+.wiki-hero-vh-tiktok-mark {
+  position: absolute;
+  inset: 0 0 34%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  transition: transform 0.25s ease;
+}
+.wiki-hero-vh-tiktok:hover .wiki-hero-vh-tiktok-mark {
+  transform: scale(1.06);
+}
+
 @media (max-width: 899.98px) {
   .wiki-hero-vh-tabs {
     margin: 0 calc(var(--wiki-gutter) * -1);

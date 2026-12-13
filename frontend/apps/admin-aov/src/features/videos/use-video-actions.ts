@@ -3,11 +3,12 @@ import { usePublicationOverview } from "../publishing/api/publication-overview"
 import { videoApi, videoKeys } from "./video-api"
 import { reorder, saveBody, type AdminVideo } from "./video-model"
 
-export function useVideoSubjects() {
+export function useVideoSubjects(enabled = true) {
   return useQuery({
     queryKey: videoKeys.subjects,
     queryFn: ({ signal }) => videoApi.subjects(signal),
     staleTime: 5 * 60_000,
+    enabled,
   })
 }
 

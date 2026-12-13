@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Eye, EyeOff, Loader2, Plus, ScanText, UserRound, X } from "lucide-react"
+import { Eye, EyeOff, Loader2, Music2, Plus, ScanText, UserRound, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { DropdownMenuItem } from "@aov/ui/components/dropdown-menu"
 import { FilterTab, FilterTabs } from "@aov/ui/components/filter-tabs"
@@ -24,6 +24,10 @@ import { useSearchParam } from "@/hooks/use-search-param"
 import { pickable, usePublicHeroes, type PublicHero } from "@/lib/public-heroes"
 import { formatNumber } from "@/lib/text"
 import { VideoPlayerDialog } from "@/features/videos/video-player-dialog"
+import { VideoFormDialog } from "@/features/videos/video-form-dialog"
+import { useVideoSubjects } from "@/features/videos/use-video-actions"
+import { capabilityFor } from "@/features/videos/video-model"
+import { useSession } from "@/app/auth/auth-gate"
 import { AddChannelDialog } from "./add-channel-dialog"
 import { ChannelCard } from "./channel-card"
 import { ChannelVideoRow } from "./channel-video-row"
@@ -98,6 +102,14 @@ export function ChannelVideosPage() {
   const heroesById = useMemo(() => new Map(all.map((hero) => [hero.id, hero])), [all])
   const actions = useChannelVideoActions()
   const [adding, setAdding] = useState(false)
+  // TikTok has no reading of its own: an editor pastes a tip's link as a hero video of the Wiki (ADR-057).
+  const [addingTikTok, setAddingTikTok] = useState(false)
+  const canAddTikTok = !!useSession().actor?.capabilities.includes(capabilityFor("HERO", "write"))
+  const subjects = useVideoSubjects(canAddTikTok)
+  const heroSubjects = useMemo(
+    () => (subjects.data ?? []).filter((subject) => subject.kind === "HERO"),
+    [subjects.data],
+  )
   const [preview, setPreview] = useState<ChannelVideo | null>(null)
   // A selection belongs to the list it was made in; another filter starts with none.
   const [selection, setSelection] = useState<{ key: string; ids: ReadonlySet<string> }>({ key: "", ids: NO_IDS })
@@ -154,19 +166,28 @@ export function ChannelVideosPage() {
           />
         }
         actions={
-          canPublish && (
+          (canPublish || canAddTikTok) && (
             <PageActionsMenu label="Thao tác với kênh">
-              <DropdownMenuItem onSelect={() => setAdding(true)}>
-                <Plus className="size-4" /> Thêm kênh
-              </DropdownMenuItem>
-              <DropdownMenuItem disabled={actions.retag.isPending} onSelect={() => actions.retag.mutate()}>
-                {actions.retag.isPending ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <ScanText className="size-4" />
-                )}
-                Đọc lại tiêu đề
-              </DropdownMenuItem>
+              {canPublish && (
+                <DropdownMenuItem onSelect={() => setAdding(true)}>
+                  <Plus className="size-4" /> Thêm kênh
+                </DropdownMenuItem>
+              )}
+              {canAddTikTok && (
+                <DropdownMenuItem disabled={!heroSubjects.length} onSelect={() => setAddingTikTok(true)}>
+                  <Music2 className="size-4" /> Thêm video TikTok
+                </DropdownMenuItem>
+              )}
+              {canPublish && (
+                <DropdownMenuItem disabled={actions.retag.isPending} onSelect={() => actions.retag.mutate()}>
+                  {actions.retag.isPending ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <ScanText className="size-4" />
+                  )}
+                  Đọc lại tiêu đề
+                </DropdownMenuItem>
+              )}
             </PageActionsMenu>
           )
         }
@@ -407,6 +428,15 @@ export function ChannelVideosPage() {
         onClose={() => setPreview(null)}
       />
       <AddChannelDialog open={adding} onClose={() => setAdding(false)} />
+      <VideoFormDialog
+        open={addingTikTok}
+        video={null}
+        subjects={heroSubjects}
+        initialSubject={null}
+        onClose={() => setAddingTikTok(false)}
+        showHero
+        tikTok
+      />
     </Page>
   )
 }

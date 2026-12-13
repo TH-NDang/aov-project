@@ -17,7 +17,7 @@ import "./official-video-card.css"
 /** At most this many hero faces sit on a picture; more would cover it. */
 const FACES = 3
 
-function Faces({ faces }: { faces: HeroFace[] }) {
+export function Faces({ faces }: { faces: HeroFace[] }) {
   if (!faces.length) return null
   return (
     <span className="wiki-ov-faces" aria-hidden="true">
