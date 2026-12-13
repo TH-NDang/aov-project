@@ -1391,7 +1391,7 @@ cách page; gửi `asPage` false vào đường dẫn bài của page trả 422.
   viết, sau tên là dấu xác minh, logo đội (với tuyển thủ) và cuối cùng là cờ khu vực (của page, hoặc khu vực thành viên
   chọn); dòng dưới là thời gian đăng. Không ghi vai trò như "Tuyển thủ" hay "Thành viên cộng đồng".
 
-## Bài viết gắn với tướng, đội, tuyển thủ, giải (13/12/2026, ADR-057)
+## Bài viết gắn với tướng, đội, tuyển thủ, giải (13/12/2026, ADR-058)
 
 Một bài trên Stream nói về một hoặc vài thứ: tướng, trang bị, chế độ, hệ thống giải, tổ chức, giải đấu, đội, tuyển thủ,
 nhân sự. Bài lưu những thứ đó thành **thẻ** để từ chính thứ đó tìm ngược ra bài.
@@ -1842,7 +1842,7 @@ V039 tạo `community.entity_follow` (id, kind COMPETITION|TEAM|PLAYER|PERSON, e
 unique(kind, entity_id, actor), index (actor, created_at): theo dõi thứ chưa có page. Đăng page của đội, tuyển thủ (theo
 `entity_id`) hoặc nhân sự (theo id page) chép các dòng đó sang `community.follow` rồi xoá chúng.
 
-V050 phục vụ "Bài viết gắn với tướng, đội, tuyển thủ, giải" (ADR-057): `community.post_subject` (id, post_id FK post ON
+V050 phục vụ "Bài viết gắn với tướng, đội, tuyển thủ, giải" (ADR-058): `community.post_subject` (id, post_id FK post ON
 DELETE CASCADE, kind HERO|ITEM|ENCHANTMENT|ARCANA|SPELL|MODE|CIRCUIT|ORGANIZATION|COMPETITION|TEAM|PLAYER|PERSON,
 entity_id, origin AUTHOR|STAFF, position), unique(post_id, kind, entity_id), index (kind, entity_id) cho tìm ngược.
 

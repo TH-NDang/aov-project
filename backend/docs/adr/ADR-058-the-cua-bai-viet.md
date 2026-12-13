@@ -1,4 +1,4 @@
-# ADR-057 — Thẻ của bài viết: bài nói về tướng, đội, tuyển thủ, giải
+# ADR-058 — Thẻ của bài viết: bài nói về tướng, đội, tuyển thủ, giải
 
 **Trạng thái:** Chấp nhận  
 **Ngày:** 2026-12-13
