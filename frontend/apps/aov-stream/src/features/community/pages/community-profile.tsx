@@ -493,7 +493,7 @@ function ProfileHome({
     <>
       {profile.live && <LiveBlock live={profile.live} name={content.name} />}
       <ProfileMatches profile={profile} views={views} pending={competitionsPending} more={() => open("competitions")} />
-      <PostSpotlight about={pageReferenceKey(profile)} />
+      <PostSpotlight about={pageReferenceKey(profile)} name={content.shortName || content.name} />
       {profile.kind === "TEAM" && <TeamSquad profile={profile} views={views} />}
       {organization && (
         <OrganizationTeamsPreview query={ownedTeams} count={teamPreview(layout)} more={() => open("teams")} />
@@ -591,6 +591,7 @@ function ProfilePosts({ profile, role }: { profile: CommunityProfile; role: Page
         role={role}
         kind={onlyVideo ? "VIDEO" : undefined}
         composer={!onlyVideo}
+        about={pageReferenceKey(profile)}
       />
     </section>
   )

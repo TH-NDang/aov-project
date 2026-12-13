@@ -139,7 +139,7 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
         ]}
         actions={<EntityFollowButton kind="people" id={id} name={name} />}
       />
-      <PostSpotlight about={`person:${id}`} />
+      <PostSpotlight about={`person:${id}`} name={name} />
       <Part title={text("Giải đã tham gia", "Tournaments")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>

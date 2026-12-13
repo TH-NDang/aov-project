@@ -46,7 +46,8 @@ function usePageCard(pageId: string): PageCard | undefined {
 
 /**
  * The posts of one page as its journal, with a composer for signed-in viewers. `kind` limits the list to one post
- * kind; signed-in readers get their personal feed filtered here so their likes and drafts stay correct.
+ * kind; signed-in readers get their personal feed filtered here so their likes and drafts stay correct. `about` is the
+ * subject the page speaks for (`kind:id`): its own posts are about it anyway, so they leave that chip out.
  */
 export function CommunityFeed({
   pageId,
@@ -55,6 +56,7 @@ export function CommunityFeed({
   manage = false,
   kind,
   composer = true,
+  about,
 }: {
   pageId: string
   pageName: string
@@ -62,6 +64,7 @@ export function CommunityFeed({
   manage?: boolean
   kind?: PostKind
   composer?: boolean
+  about?: string
 }) {
   const { text } = useStreamLocale()
   const session = useCommunitySession()
@@ -117,6 +120,7 @@ export function CommunityFeed({
                 role={role}
                 page={page}
                 opens={detail.open && (() => detail.open!(post.id))}
+                besides={about}
               />
             ) : (
               <PostCard
@@ -126,10 +130,11 @@ export function CommunityFeed({
                 page={page}
                 onPage
                 opens={detail.open && (() => detail.open!(post.id))}
+                besides={about}
               />
             ),
           )}
-          {opened && <PostCard post={opened} role={role} page={page} onPage detail={detail.back} />}
+          {opened && <PostCard post={opened} role={role} page={page} onPage detail={detail.back} besides={about} />}
         </div>
       )}
       <InfiniteScroll

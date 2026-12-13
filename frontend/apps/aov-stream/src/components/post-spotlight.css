@@ -111,13 +111,18 @@
 .ps-spot-by {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 2px 10px;
   font-size: 13px;
   line-height: 18px;
 }
 
+/* The writer leads the line with their picture: none of these posts is the page's own. */
 .ps-spot-voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
   font-weight: 600;
 }
 

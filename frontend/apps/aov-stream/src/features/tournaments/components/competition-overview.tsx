@@ -192,7 +192,7 @@ export function CompetitionOverview({
         {plan.entrants.length > 0 && <TeamWall view={view} open={() => openTab("teams")} />}
         {parts}
         <QualificationSection view={view} />
-        <PostSpotlight about={`competition:${view.id}`} />
+        <PostSpotlight about={`competition:${view.id}`} name={view.content.tournament.name} />
         <CompetitionDossier view={view} />
       </div>
     )
@@ -208,7 +208,7 @@ export function CompetitionOverview({
         <OnNow view={view} matches={matches} open={openTab} parts={parts} />
       )}
       <QualificationSection view={view} />
-      <PostSpotlight about={`competition:${view.id}`} />
+      <PostSpotlight about={`competition:${view.id}`} name={view.content.tournament.name} />
       {statistics && <TopHeroes view={view} statistics={statistics} open={() => openTab("stats")} />}
       {finished && <CompetitionAwards view={view} preview={3} wide />}
       {finished && <CompetitionDossier view={view} />}

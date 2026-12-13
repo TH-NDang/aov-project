@@ -209,7 +209,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
           </ul>
         </Part>
       )}
-      <PostSpotlight about={`player:${id}`} />
+      <PostSpotlight about={`player:${id}`} name={player.nickname} />
       <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>

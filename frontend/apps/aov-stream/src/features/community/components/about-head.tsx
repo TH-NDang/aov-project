@@ -7,8 +7,9 @@ import { SubjectChip, subjectName } from "./subject-chip"
 import "./about-head.css"
 
 /**
- * The head of the feed narrowed to one subject: what the posts are about, which opens its own page, and the button back
- * to the whole feed. Until the subject's name is read it says only that the feed is narrowed.
+ * The head of the feed narrowed to one subject: what others wrote about it, the subject itself, which opens its own page
+ * where its own posts are, and the button back to the whole feed. Until the subject's name is read it says only that the
+ * feed is narrowed.
  */
 export function AboutHead({ about, onClear }: { about: string; onClear: () => void }) {
   const { text, languageTag } = useStreamLocale()
@@ -19,7 +20,9 @@ export function AboutHead({ about, onClear }: { about: string; onClear: () => vo
   return (
     <div className="ps-about-head">
       <span className="ps-about-head-words">
-        {entity ? text("Bài viết về", "Posts about") : text("Bài viết về một mục", "Posts about one subject")}
+        {entity
+          ? text("Mọi người nói về", "What people say about")
+          : text("Bài viết về một mục", "Posts about one subject")}
       </span>
       {chip &&
         (to ? (
