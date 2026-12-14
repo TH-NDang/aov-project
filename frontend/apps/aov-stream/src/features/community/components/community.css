@@ -903,23 +903,53 @@
 }
 
 /* ---------- Featured pages on an empty feed ---------- */
+/* An empty feed: a short note, the creators' newest videos, then the official pages. */
 .cp-featured {
   display: grid;
-  gap: 16px;
+  gap: 24px;
 }
-.cp-featured > .cp-button {
-  justify-self: start;
+.cp-featured-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-raised);
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
 }
-.cp-featured-intro h2 {
-  margin: 0 0 4px;
+.cp-featured-part {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.cp-featured-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cp-featured-head > h2 {
+  margin: 0;
   color: var(--hub-text);
   font-size: 16px;
   font-weight: 700;
+  line-height: 22px;
 }
-.cp-featured-intro p {
-  margin: 0;
-  color: var(--hub-muted);
+.cp-featured-head > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--hub-accent-strong);
   font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cp-featured-head > a:hover {
+  color: var(--hub-text);
+}
+.cp-featured-ghost {
+  display: block;
+  aspect-ratio: 16 / 9;
 }
 
 /* ---------- Home feed: the filters, then the posts, straight on the page ---------- */

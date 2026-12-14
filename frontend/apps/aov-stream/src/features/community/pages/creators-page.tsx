@@ -1,13 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router"
-import { useInfiniteQuery, useQueries } from "@tanstack/react-query"
-import {
-  personRoleLabels,
-  type CommunityProfile,
-  type ProfileLink,
-  type YouTubeChannel,
-  type YouTubeVideo,
-} from "@aov/community-contracts"
+import { useInfiniteQuery } from "@tanstack/react-query"
+import { personRoleLabels, type YouTubeVideo } from "@aov/community-contracts"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { foldSearchText } from "@aov/ui/lib/search-text"
@@ -19,41 +13,27 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { communityApi } from "../../../lib/community-api"
-import { communityKeys } from "../../../lib/community-keys"
 import { CREATORS_PATH } from "../../../lib/people-lists"
 import { PAGE_SCOPES, pageListQuery } from "../../../lib/search-queries"
-import { ChannelVideoCard, VideoCorner, VideoPicture } from "../components/channel-video-card"
-import { ChannelViewer } from "../components/channel-viewer"
+import { VideoCorner, VideoPicture } from "../components/channel-video-card"
+import {
+  CreatorShelf,
+  creatorName as nameOf,
+  newestVideos,
+  useChannelPlayer,
+  useCreators,
+  type Creator,
+} from "../components/creator-shelf"
 import { FollowChip } from "../components/feed-pages"
-import { compactCount, isYouTubeChannel } from "../model/channel-model"
+import { compactCount } from "../model/channel-model"
 import "../components/community.css"
 import "./creators-page.css"
 
-/** Channels read from YouTube at a time, so a first visit does not ask the service for all of them at once. */
-const AT_ONCE = 6
 /** How long the list waits for every channel before it is ordered with the ones that answered. */
 const WAIT_MS = 6000
 /** Videos on the shelf of new ones, and at most this many of one channel. */
 const SHELF = 12
 const SHELF_PER_CHANNEL = 2
-
-let running = 0
-const waiting: (() => void)[] = []
-/** Runs a request when one of the few places is free; a finished request hands its place to the next. */
-function inTurn<T>(request: () => Promise<T>): Promise<T> {
-  const start =
-    running < AT_ONCE ? (running++, Promise.resolve()) : new Promise<void>((resolve) => waiting.push(resolve))
-  return start.then(request).finally(() => {
-    const next = waiting.shift()
-    if (next) next()
-    else running--
-  })
-}
-
-type Creator = { page: CommunityProfile; link: ProfileLink | null; channel?: YouTubeChannel; failed: boolean }
-
-const nameOf = (page: CommunityProfile) => page.content?.name || page.code
 
 /**
  * The creators' YouTube channels, the fourth list of the scene's people. Every channel is read from YouTube through
@@ -72,35 +52,14 @@ export function CreatorsPage() {
   useEffect(() => {
     if (hasNextPage && !isFetching && !isFetchNextPageError) void fetchNextPage({ cancelRefetch: false })
   }, [hasNextPage, isFetching, isFetchNextPageError, fetchNextPage])
-  const listed = useMemo(
-    () =>
-      (pages.data?.pages.flatMap((page) => page.items) ?? []).map((page) => ({
-        page,
-        link: page.content?.links.find((link) => isYouTubeChannel(link.url)) ?? null,
-      })),
-    [pages.data],
-  )
-  const channels = useQueries({
-    queries: listed.map(({ page, link }) => ({
-      queryKey: communityKeys.youtubeChannel(page.id, link?.url ?? ""),
-      queryFn: () => inTurn(() => communityApi.youtubeChannel(page.id, link!.url)),
-      enabled: !!link,
-      staleTime: 5 * 60_000,
-      retry: false,
-    })),
-  })
-  const creators: Creator[] = listed.map((entry, at) => ({
-    ...entry,
-    channel: channels[at]?.data,
-    failed: !!channels[at]?.isError,
-  }))
+  const pageItems = useMemo(() => pages.data?.pages.flatMap((page) => page.items) ?? [], [pages.data])
+  const { listed, creators, answered } = useCreators(pageItems)
   const [waited, setWaited] = useState(false)
   useEffect(() => {
     const timer = window.setTimeout(() => setWaited(true), WAIT_MS)
     return () => window.clearTimeout(timer)
   }, [])
   const complete = !!pages.data && !hasNextPage
-  const answered = creators.every((creator) => !creator.link || creator.channel || creator.failed)
   const ready = complete && (answered || waited)
 
   const regions = useMemo(() => {
@@ -123,14 +82,9 @@ export function CreatorsPage() {
         (b.channel?.subscriberCount ?? -1) - (a.channel?.subscriberCount ?? -1) ||
         nameOf(a.page).localeCompare(nameOf(b.page), languageTag),
     )
-  const fresh = newestVideos(shown)
+  const fresh = newestVideos(shown, SHELF, SHELF_PER_CHANNEL)
 
-  const [viewer, setViewer] = useState<{ creator: Creator; video: YouTubeVideo | null } | null>(null)
-  const [viewing, setViewing] = useState(false)
-  const play = (creator: Creator, video: YouTubeVideo | null) => {
-    setViewer({ creator, video })
-    setViewing(true)
-  }
+  const { play, player } = useChannelPlayer()
   const set = (key: string, value: string) =>
     setParams(
       (current) => {
@@ -207,21 +161,7 @@ export function CreatorsPage() {
                 <h2 id="nc-fresh" className="nc-title">
                   {text("Video mới", "New videos")}
                 </h2>
-                <ul className="nc-shelf">
-                  {fresh.map(({ creator, video }) => (
-                    <li key={video.id} className="nc-shelf-item">
-                      <ChannelVideoCard video={video} playing={false} onPlay={() => play(creator, video)} />
-                      <Link className="nc-by" to={`/pages/${creator.page.code}`}>
-                        <StreamImage
-                          src={creator.channel?.avatarUrl ?? creator.page.content?.avatarUrl}
-                          name={nameOf(creator.page)}
-                          className="nc-by-avatar"
-                        />
-                        <span>{nameOf(creator.page)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <CreatorShelf videos={fresh} onPlay={play} />
               </section>
             )}
             <section aria-labelledby="nc-channels">
@@ -238,15 +178,7 @@ export function CreatorsPage() {
           </>
         )}
       </div>
-      {viewer?.creator.link && (
-        <ChannelViewer
-          pageId={viewer.creator.page.id}
-          link={viewer.creator.link}
-          open={viewing}
-          onOpenChange={setViewing}
-          startWith={viewer.video}
-        />
-      )}
+      {player}
     </StreamShell>
   )
 }
@@ -335,24 +267,4 @@ function CreatorCard({
       )}
     </li>
   )
-}
-
-/**
- * The newest videos of the channels shown, a stream that is on first: shorts and announced streams left out, and at
- * most a couple of one channel, so that one busy channel does not fill the shelf.
- */
-function newestVideos(creators: Creator[]) {
-  const all = creators.flatMap((creator) =>
-    (creator.channel?.videos ?? [])
-      .filter((video) => !video.shortForm && video.broadcast !== "UPCOMING")
-      .slice(0, SHELF_PER_CHANNEL)
-      .map((video) => ({ creator, video })),
-  )
-  return all
-    .sort(
-      (a, b) =>
-        Number(b.video.broadcast === "LIVE") - Number(a.video.broadcast === "LIVE") ||
-        Date.parse(b.video.publishedAt) - Date.parse(a.video.publishedAt),
-    )
-    .slice(0, SHELF)
 }

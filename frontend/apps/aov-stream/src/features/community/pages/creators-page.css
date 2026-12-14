@@ -35,51 +35,6 @@
   line-height: 16px;
 }
 
-/* The newest videos of every channel, side by side, each with its channel under it. */
-.nc-shelf {
-  display: grid;
-  grid-auto-columns: 248px;
-  grid-auto-flow: column;
-  gap: 14px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.nc-shelf::-webkit-scrollbar {
-  display: none;
-}
-.nc-shelf-item {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  min-width: 0;
-  scroll-snap-align: start;
-}
-.nc-by {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  color: var(--hub-text-soft);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-}
-.nc-by > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.nc-by:hover {
-  color: var(--hub-accent-strong);
-}
-.nc-by-avatar {
-  width: 20px;
-  height: 20px;
-  flex: none;
-  border-radius: 999px;
-}
-
 /* A channel: picture, name and subscribers on one line, the newest video under them. */
 .nc-cards {
   display: grid;
@@ -220,14 +175,6 @@
   .nc-title {
     font-size: 16px;
     line-height: 22px;
-  }
-  /* On a phone the shelf runs to the screen's edges, the next video cut at the edge. */
-  .nc-shelf {
-    grid-auto-columns: 216px;
-    gap: 10px;
-    margin-inline: calc(-1 * var(--hub-gutter));
-    padding-inline: var(--hub-gutter);
-    scroll-padding-inline: var(--hub-gutter);
   }
   .nc-cards {
     gap: 8px;

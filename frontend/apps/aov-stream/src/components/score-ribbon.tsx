@@ -2,19 +2,20 @@ import { useMemo } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { formatInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
-import { MatchStatus } from "../../../components/match-card"
-import { RoundLabel } from "../../../components/round-label"
-import { StreamIcon } from "../../../components/stream-icon"
-import { StreamImage } from "../../../components/stream-image"
-import { useStreamLocale } from "../../../components/stream-locale"
-import { CompetitionArt } from "../../../components/competition-art"
-import { eventMatches, matchUnderway } from "../../../lib/competition-model"
-import { competitionMatches, competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
-import { dayHeading, matchRound, matchSides, scheduleGroups, scheduleParts } from "../../../lib/match-schedule"
-import type { ScheduleGroup } from "../../../lib/match-schedule"
-import { dayMonthInZone } from "../../../lib/match-time"
-import { shortCompetitionName } from "../../../lib/season-name"
-import { useNow } from "../../../lib/use-now"
+import { MatchStatus } from "./match-card"
+import { MatchTime } from "./match-time"
+import { RoundLabel } from "./round-label"
+import { StreamIcon } from "./stream-icon"
+import { StreamImage } from "./stream-image"
+import { useStreamLocale } from "./stream-locale"
+import { CompetitionArt } from "./competition-art"
+import { eventMatches, matchUnderway } from "../lib/competition-model"
+import { competitionMatches, competitionMatchHref, type CompetitionMatch } from "../lib/match-model"
+import { dayHeading, matchRound, matchSides, scheduleGroups, scheduleParts } from "../lib/match-schedule"
+import type { ScheduleGroup } from "../lib/match-schedule"
+import { dayMonthInZone } from "../lib/match-time"
+import { shortCompetitionName } from "../lib/season-name"
+import { useNow } from "../lib/use-now"
 import "./score-ribbon.css"
 
 /** Matches the ribbon holds: those ahead, then the latest results. The whole schedule is one press away. */
@@ -26,9 +27,17 @@ const keyOf = ({ competition, match }: CompetitionMatch) => `${competition.id}:$
 /**
  * Every tournament's matches in one line, the way the board around an arena runs: what is on, what comes next, then
  * the latest results, day by day. `staged` are the events whose own stage already shows their nearest matches, which
- * the line then leaves out.
+ * the line then leaves out. A line under a heading that already leads to the whole schedule is `bare` of its own link.
  */
-export function ScoreRibbon({ items, staged = [] }: { items: CompetitionView[]; staged?: CompetitionView[] }) {
+export function ScoreRibbon({
+  items,
+  staged = [],
+  bare = false,
+}: {
+  items: CompetitionView[]
+  staged?: CompetitionView[]
+  bare?: boolean
+}) {
   const { text } = useStreamLocale()
   const timeZone = useUserTimeZone()
   const now = useNow()
@@ -56,10 +65,12 @@ export function ScoreRibbon({ items, staged = [] }: { items: CompetitionView[]; 
           <Day key={`${at}:${group.key}`} group={group} />
         ))}
       </div>
-      <Link className="tn-ribbon-all" to="/competitions?tab=schedule">
-        {text("Lịch & kết quả", "Schedule & results")}
-        <StreamIcon name="arrow" size={16} />
-      </Link>
+      {!bare && (
+        <Link className="tn-ribbon-all" to="/competitions?tab=schedule">
+          {text("Lịch & kết quả", "Schedule & results")}
+          <StreamIcon name="arrow" size={16} />
+        </Link>
+      )}
     </div>
   )
 }
@@ -83,13 +94,14 @@ function Day({ group }: { group: ScheduleGroup }) {
         )}
       </h3>
       {group.items.map((entry) => (
-        <Score key={keyOf(entry)} entry={entry} />
+        <Score key={keyOf(entry)} entry={entry} live={group.key === "live"} />
       ))}
     </section>
   )
 }
 
-function Score({ entry }: { entry: CompetitionMatch }) {
+/** A match: its state (the hour it started, under a day that already says it is on), its event, sides and round. */
+function Score({ entry, live }: { entry: CompetitionMatch; live: boolean }) {
   const { languageTag } = useStreamLocale()
   const now = useNow()
   const { competition, match } = entry
@@ -101,7 +113,7 @@ function Score({ entry }: { entry: CompetitionMatch }) {
       data-live={matchUnderway(entry, now) || undefined}
     >
       <span className="tn-score-head">
-        <MatchStatus entry={entry} dayNamed />
+        {live ? <MatchTime entry={entry} dayNamed /> : <MatchStatus entry={entry} dayNamed />}
         <span className="tn-score-event" title={tournament.name}>
           <CompetitionArt content={competition.content} />
           <span className="sr-only">{shortCompetitionName(competition)}</span>
