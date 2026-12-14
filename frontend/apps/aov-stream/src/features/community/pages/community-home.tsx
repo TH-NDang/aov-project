@@ -25,6 +25,8 @@ import { FeedPages } from "../components/feed-pages"
 import { HomeCompetitions } from "../components/home-matches"
 import { useFollowedIds } from "../../../lib/community-queries"
 import { StreamHead } from "../../../components/stream-head"
+import { useScrollTuck } from "@aov/ui/hooks/use-scroll-tuck"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import "../components/community.css"
 
 type Tab = "latest" | "following" | "video" | "news" | "pages"
@@ -43,6 +45,8 @@ export function CommunityHome() {
   const session = useCommunitySession()
   const [params, setParams] = useSearchParams()
   const pills = useChosenChipInView(params.get("tab") ?? "latest")
+  // On a phone the feed's kinds stay at the top of the screen: scrolling on tucks them away, any scroll back shows them.
+  const tucked = useScrollTuck(usePageLayout() === "compact")
   // The page directory once lived here; old links keep their search and kind (explore-redirect.ts).
   if (params.has("q") || params.has("kind") || params.get("tab") === "directory") {
     const { to, search } = exploreTarget(params)
@@ -76,7 +80,7 @@ export function CommunityHome() {
       />
       <div className="cp-container">
         <section className="cp-home-feed">
-          <div className="cp-feed-header">
+          <div className="cp-feed-header" data-tucked={tucked || undefined}>
             <div
               ref={pills}
               className="hub-pills"

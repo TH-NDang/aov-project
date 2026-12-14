@@ -992,6 +992,22 @@
     :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select) {
     font-size: 16px;
   }
+  /*
+   * The feed's kinds pin at the top of the screen across its width. Scrolling down tucks them away with the bar at
+   * the bottom; any scroll back up brings both back.
+   */
+  .cp-feed-header {
+    position: sticky;
+    z-index: 20;
+    top: var(--hub-pinned);
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    background: var(--hub-bg);
+    transition: transform 200ms ease;
+  }
+  .cp-feed-header[data-tucked] {
+    transform: translateY(calc(-100% - var(--hub-pinned)));
+  }
   /* Pinned under the app's row, and thinner with it; the height given up stays as a margin. */
   .cp-tabs {
     position: sticky;
