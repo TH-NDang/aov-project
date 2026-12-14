@@ -43,6 +43,7 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python run_many.py "<tên giải>" ... [--rest=20]` | Như trên cho mọi ván có giờ bắt đầu của các giải; chạy lại thì bỏ qua ván đã đọc |
 | `python run_unread.py <videoId> [--games=id,...] [--parts=draft,build,panel]` | Ván chưa ghi: tìm giờ bắt đầu, đọc cuối lượt cấm chọn (`RECORDER_DRAFT=turns` để đọc cả thứ tự), tên tuyển thủ trên thẻ, lối đi trang bị và bảng người chơi trong trận; `--parts` chỉ đọc lại các phần đó, giữ các phần khác của lần trước. Chạy lại một video dừng giữa chừng (hết bộ nhớ, YouTube từ chối) thì bỏ qua các ván đã đọc xong |
 | `python run_panel.py "<tên giải>" ... [--rest=20] [--limit=N]` | Ván đã có giờ bắt đầu và thời lượng (ghi tay hay lần đọc trước): chỉ đọc bảng người chơi trong trận, ra `out/panel/<ván>.json`; chạy lại thì bỏ qua ván đã đọc |
+| `python run_band.py <videoId> [--games=id,...] [--again]` | Đấu Trường Danh Vọng từ nửa sau mùa Đông 2026: đọc bảng ngọc chiếu ở đáy hình đầu ván (`arcana_band.py`), giữ các khung có bảng trong `out/band/frames/<ván>/` và ra `out/band/<ván>.json`; chạy lại thì bỏ qua ván đã đọc. `--kept` đọc lại các khung đã giữ, không tải video |
 | `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội, cho `RECORDER_GAMES` |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
@@ -141,6 +142,17 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   cộng lại đủ 10 và khớp rõ nhất với mẫu số trong `aic_digits.png`. Đủ năm phù hiệu hoặc đủ ba màu 10 viên thì ghi là
   `KNOWN`, thiếu thì `PARTIAL`. Trong ván, bảng tuyển thủ nằm sát đáy hình, mỗi đội năm hàng theo đường: phép bổ trợ,
   phù hiệu chính, trang bị, tên và ảnh tướng ở giữa.
+
+- **Bảng ngọc Đấu Trường Danh Vọng** (`arcana_band.py`): từ nửa sau mùa Đông 2026, khoảng 20 đến 45 giây sau khi ván
+  bắt đầu, một dải ở đáy hình hiện bảng ngọc của một đội rồi của đội kia, mỗi người một cột theo đường: ảnh tướng,
+  đường, tên, rồi ba hàng đỏ, tím, xanh. Khung có dải được nhận ra nhờ phần nền giống nhau ở mọi dải
+  (`arcana_band.png`, kênh alpha đánh dấu các điểm đó). Mỗi hàng có một hoặc hai loại ngọc, mỗi loại ghi tên các chỉ
+  số bằng tiếng Việt: chữ đọc được (bỏ dấu) được so với tên các ngọc cấp 3 cùng màu trong kho, kể cả cách viết tắt của
+  dải ("Tỉ lệ chí mạng", "ST chí mạng", "Máu"), và số dòng phải đúng số chỉ số của loại đó, đứng giữa hàng. Số viên
+  trên chấm xanh quá nhỏ cho bộ đọc chữ, nên hàng có hai loại được chia sao cho cộng lại đủ 10 và khớp rõ nhất với mẫu
+  số trong `arcana_band_digits.png`. Đội là đội có ít nhất ba tên tuyển thủ trên dải; tướng theo ảnh, còn lại theo
+  đường của dữ liệu ván. Danh sách ngọc được tải lại mỗi ngày (`catalog.arcana`), vì bản lưu của danh mục không cập
+  nhật ngọc mới. `patches.py` lấy các ngọc này làm phần điền `arcana`, chỉ vào ô còn trống.
 
 ## Kiểm thử
 

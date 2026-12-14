@@ -237,6 +237,9 @@ def seen_in_play(panel: dict, least: int = 6) -> bool:
 def main():
     things = catalog.things(WIKI, "VN", "vi-VN")
     by_id = {t["id"]: t for t in things}
+    # The catalogue kept on disk may predate arcana the band reads (run_band.py).
+    for a in catalog.arcana(WIKI, "VN", "vi-VN"):
+        by_id.setdefault(a["id"], dict(a, kind="arcana"))
     names = hero_names.Names([t for t in things if t["kind"] == "hero"])
     fills: dict[str, dict] = {}
     tournaments: dict[str, str] = {}
@@ -253,7 +256,9 @@ def main():
             fills.setdefault(r["gameId"], {})["fights"] = r["fights"]
     unread = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "unread", "*.json"))]
     panels = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "panel", "*.json"))]
-    read = sorted({r["gameId"] for r in unread + panels if r.get("status") == "OK"})
+    bands = [r for r in (json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "band", "*.json")))
+             if r.get("loadouts")]
+    read = sorted({r["gameId"] for r in unread + panels if r.get("status") == "OK"} | {r["gameId"] for r in bands})
     by_game = records(read)
     if read and not by_game:
         # Without the records nothing holds a reading to its game: no wrong pairing is found, no turn is checked.
@@ -325,6 +330,13 @@ def main():
             row["hero"] = as_recorded(names, record, row["side"], row["heroId"], by_id)
         if b:
             g["builds"] = b
+    # Arcana read from the band of the Vietnamese broadcast (run_band.py), where no loadout screen gave them.
+    for r in bands:
+        record = by_game.get(r["gameId"])
+        full = loadout_parts(r["loadouts"], lambda side, hero: as_recorded(names, record, side, hero, by_id), by_id)
+        if full.get("arcana"):
+            tournaments[r["gameId"]] = r.get("tournament") or ""
+            fills.setdefault(r["gameId"], {}).setdefault("arcana", full["arcana"])
     # Timed games whose panel was read alone (run_panel.py).
     for r in panels:
         if r.get("status") == "OK":
