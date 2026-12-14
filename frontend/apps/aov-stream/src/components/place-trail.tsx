@@ -42,7 +42,7 @@ export function UpLink({ to, ...props }: Omit<LinkProps, "to" | "onClick"> & { t
       to={to}
       onClick={(event) => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-        const back = wayUp(to.split(/[?#]/)[0]!)
+        const back = wayUp(to)
         if (!back) return
         event.preventDefault()
         back()

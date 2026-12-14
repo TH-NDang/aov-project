@@ -10,12 +10,40 @@ export type Address = { pathname?: string; search?: string }
 const OPENS = ["post"]
 
 /**
- * Whether a step from `from` to `to` adds an entry to the history: it does for another page, and for a view of its own
- * opened over the same one. Another tab, filter, order or game of the page in view takes the place of its entry, so
- * Back leaves the page in one step however much was done on it.
+ * The kind of page of its own that the statistics of a competition stand on, or null on their overview and on the
+ * other tabs: one hero, one team, the list of every hero or the search of the games.
+ */
+function statsPage(params: URLSearchParams): string | null {
+  if (params.get("tab") !== "stats") return null
+  if (params.get("hero")) return "hero"
+  const view = params.get("view")
+  if (view === "teams") return params.get("club") ? "team" : null
+  return view === "heroes" || view === "games" ? view : null
+}
+
+/**
+ * Whether a step from `from` to `to` adds an entry to the history: it does for another page, for a view of its own
+ * opened over the same one, and for a page of the statistics of another kind than the one in view, so that Back from
+ * a hero comes back to the statistics it was opened from. Another tab, filter, order or game of the page in view, and
+ * another hero or team beside the one in view, take the place of its entry, so Back leaves the page in one step however
+ * much was done on it.
  */
 export function addsEntry(from: Address, to: Address): boolean {
   if ((to.pathname ?? from.pathname) !== from.pathname) return true
   const [before, after] = [new URLSearchParams(from.search), new URLSearchParams(to.search)]
-  return OPENS.some((key) => after.has(key) && after.get(key) !== before.get(key))
+  if (OPENS.some((key) => after.has(key) && after.get(key) !== before.get(key))) return true
+  const page = statsPage(after)
+  return page !== null && page !== statsPage(before)
+}
+
+/** Keys of the address that say which part of a page is open, down to a page of its own within it. */
+const PLACE_KEYS = ["tab", "view", "hero", "club"]
+
+/** Whether the entry at `address` holds the part of a page that `to` leads to, whatever filter or order it had. */
+export function holdsPlace(address: string, to: string): boolean {
+  const [path, query] = address.split("#")[0]!.split("?")
+  const [wantedPath, wantedQuery] = to.split("#")[0]!.split("?")
+  if (path !== wantedPath) return false
+  const [held, wanted] = [new URLSearchParams(query), new URLSearchParams(wantedQuery)]
+  return PLACE_KEYS.every((key) => held.get(key) === wanted.get(key))
 }
