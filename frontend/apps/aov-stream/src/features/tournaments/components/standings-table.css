@@ -144,7 +144,7 @@
  */
 .tn-table[data-look="race"] {
   --rank: 50px;
-  --form: max(86px, 11cqi);
+  --form: max(92px, 11cqi);
   --record: max(76px, 10cqi);
   --games: max(84px, 11cqi);
   --diff: max(62px, 8.5cqi);
@@ -197,7 +197,7 @@
   .tn-table[data-look="race"] {
     --rank: 46px;
     --moved: 30px;
-    --form: 76px;
+    --form: 88px;
     --record: 64px;
     --diff: 54px;
     --points: 60px;
@@ -213,7 +213,7 @@
   .tn-table {
     --rank: 42px;
     --moved: 24px;
-    --form: max(86px, 11cqi);
+    --form: max(92px, 11cqi);
     --record: max(43px, 11cqi);
     --games: max(84px, 11cqi);
     --diff: max(37px, 9cqi);
