@@ -23,3 +23,6 @@ EnvironmentFile=/etc/aov/recorder-exchange.env
 ExecStart=/usr/bin/python3 /opt/aov-project/research/video-recorder/exchange.py send
 # The first run reads every icon of the catalogue once; later runs read only new ones.
 TimeoutStartSec=30min
+# Behind the site and the video readers of this server for the processor and the disk.
+Nice=10
+IOSchedulingClass=idle

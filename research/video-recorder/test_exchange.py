@@ -109,6 +109,68 @@ class FetchTest(Folders):
         with self.assertRaises(SystemExit):
             exchange.fetch(self.bucket, None)
 
+    def test_the_newest_copy_of_a_reading_wins_whichever_state_holds_it(self):
+        work = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, work)
+        write(os.path.join(work, "manifest.json"), json.dumps({
+            "sentAt": exchange._now().isoformat(), "tournaments": [], "games": 0, "wiki": "w", "day": "d"}))
+        exchange._pack(os.path.join(work, "b.tar.gz"), {"bundle/manifest.json": os.path.join(work, "manifest.json")})
+        self.bucket.put(exchange.INBOX, os.path.join(work, "b.tar.gz"))
+
+        def state(key, text, moment):
+            path = os.path.join(work, key.replace("/", "_") + ".json")
+            write(path, text)
+            os.utime(path, (moment, moment))
+            exchange._pack(os.path.join(work, "s.tar.gz"), {"out/unread/g1.json": path})
+            self.bucket.put(key, os.path.join(work, "s.tar.gz"))
+
+        state(exchange.STATE, "merged", 2000)
+        state(exchange.ACCOUNT_STATE.format(1), "older", 1000)
+        state(exchange.ACCOUNT_STATE.format(3), "newer", 3000)
+
+        exchange.fetch(self.bucket, os.path.join(work, "env"))
+
+        with open(os.path.join(self.data, "out", "unread", "g1.json"), encoding="utf-8") as handle:
+            self.assertEqual(handle.read(), "newer")
+
+
+class SendTest(Folders):
+    def setUp(self):
+        super().setUp()
+        import games
+        for p in [mock.patch.object(games, "running", return_value=[]), mock.patch.object(exchange, "warm")]:
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_a_sending_that_changes_nothing_puts_nothing(self):
+        exchange.send(self.bucket)
+        self.bucket.objects.clear()
+
+        exchange.send(self.bucket)
+
+        self.assertEqual(self.bucket.objects, {})
+
+    def test_force_sends_anyway(self):
+        exchange.send(self.bucket)
+        self.bucket.objects.clear()
+
+        exchange.send(self.bucket, force=True)
+
+        self.assertIn(exchange.INBOX, self.bucket.objects)
+
+
+class WarmTest(Folders):
+    def test_the_catalogue_is_read_afresh_on_the_first_sending_of_a_day_only(self):
+        import catalog
+        refreshes = []
+        with mock.patch.object(catalog, "things", side_effect=lambda *_: refreshes.append(catalog.REFRESH) or []), \
+                mock.patch.object(catalog, "_today", return_value="2026-12-14"), \
+                mock.patch.object(catalog, "REFRESH", False):
+            exchange.warm([])
+            exchange.warm([])
+
+        self.assertEqual(refreshes, [True, False])
+
 
 class StoreTest(Folders):
     def test_only_the_readings_of_games_still_sent_are_kept_for_the_next_run(self):
@@ -134,7 +196,22 @@ class StoreTest(Folders):
 
         self.assertEqual(names_in(self.bucket.objects[exchange.OUTBOX]),
                          {"out/patches.jsonl", "out/summary.json", "faces/unread/g1/card-1.png"})
+        self.assertEqual(names_in(self.bucket.objects[exchange.STATE]), {"faces/unread/g1/card-1.png"})
         self.assertEqual(len([k for k in self.bucket.objects if k.startswith("outbox/")]), 2)
+
+    def test_an_account_keeps_what_it_read_of_its_own_videos(self):
+        self.sent([{"id": "g1", "content": {"sourceUrl": "https://www.youtube.com/watch?v=AAAAAAAAAAA"}},
+                   {"id": "g2", "content": {"sourceUrl": "https://www.youtube.com/watch?v=BBBBBBBBBBB"}}])
+        write(os.path.join(self.data, "out", "unread", "g1.json"), "{}")
+        write(os.path.join(self.data, "out", "unread", "g2.json"), "{}")
+        write(os.path.join(self.data, "out", "summary-2.json"), "{}")
+        write(os.path.join(self.data, "faces", "unread", "g1", "blue-0.png"))
+
+        exchange.store_account(self.bucket, 2, {"AAAAAAAAAAA"})
+
+        self.assertEqual(set(self.bucket.objects), {exchange.ACCOUNT_STATE.format(2)})
+        self.assertEqual(names_in(self.bucket.objects[exchange.ACCOUNT_STATE.format(2)]),
+                         {"out/unread/g1.json", "out/summary-2.json", "faces/unread/g1/blue-0.png"})
 
     def test_nothing_goes_back_when_no_fills_were_made(self):
         self.sent([])

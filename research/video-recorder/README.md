@@ -48,7 +48,7 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python run_unread.py <videoId> [--games=id,...] [--parts=draft,build,panel]` | Ván chưa ghi: tìm giờ bắt đầu, đọc cuối lượt cấm chọn (`RECORDER_DRAFT=turns` để đọc cả thứ tự), tên tuyển thủ trên thẻ, lối đi trang bị và bảng người chơi trong trận; `--parts` chỉ đọc lại các phần đó, giữ các phần khác của lần trước. Chạy lại một video dừng giữa chừng (hết bộ nhớ, YouTube từ chối) thì bỏ qua các ván đã đọc xong |
 | `python run_panel.py "<tên giải>" ... [--rest=20] [--limit=N]` | Ván đã có giờ bắt đầu và thời lượng (ghi tay hay lần đọc trước): chỉ đọc bảng người chơi trong trận, ra `out/panel/<ván>.json`; chạy lại thì bỏ qua ván đã đọc |
 | `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội, cho `RECORDER_GAMES`; `--running` thay cho tên giải lấy các giải đang chạy |
-| `python run_running.py [--limit=6] [--rest=60] [--budget=240]` | Trên GitHub Actions: đọc các ván chưa ghi của giải đang chạy, rồi chạy `patches.py` (mục dưới) |
+| `python run_running.py [plan\|read\|fills] [--limit=6] [--rest=60] [--budget=240]` | Trên GitHub Actions: chia video cho các tài khoản YouTube, đọc các ván chưa ghi của giải đang chạy, rồi chạy `patches.py` (mục dưới) |
 | `python exchange.py send\|fetch\|store\|receive` | Trao đổi ván và kết quả giữa máy chủ và GitHub Actions qua bucket R2 riêng (mục dưới) |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
@@ -156,13 +156,23 @@ athahub chỉ mở cho IP của chủ dự án nên máy GitHub không đọc đ
 
 1. **Máy chủ gửi ván** (`aov-recorder-send.timer`, 3 giờ một lần): `exchange.py send` lấy các giải đang chạy giống bảng
    "Tự cập nhật từ YouTube" (từ 1 ngày trước ngày đầu tới 3 ngày sau ngày cuối theo giờ Việt Nam, giải không tắt "Tự đọc"),
-   xuất ván của chúng như `export_games.py`, đọc lại danh mục Wiki cùng biểu tượng, rồi gửi lên `inbox/bundle.tar.gz`.
-2. **GitHub đọc video** (chạy tay ở tab Actions, lịch tự chạy đang tắt): `exchange.py fetch` lấy ván và trạng thái các lần
-   trước; `run_running.py` đọc các ván đã có link video mà chưa có giờ bắt đầu, như `run_unread.py`. Mỗi lần tối đa
-   6 video, nghỉ 60 giây giữa hai video, không mở video mới sau 240 phút. Video đang phát hay YouTube còn đang xử lý thì để
-   lần sau. YouTube từ chối thì dừng cả lần chạy (job đỏ, trang tóm tắt ghi lý do). Sau đó `patches.py` tính phần điền,
-   và `exchange.py store` gửi `patches.jsonl` cùng các danh sách bên cạnh về `outbox/latest.tar.gz`, giữ kết quả đọc và
-   lượt quét đồng hồ của các ván còn gửi trong `state/state.tar.gz` để lần sau không đọc lại.
+   xuất ván của chúng như `export_games.py`, kèm danh mục Wiki cùng biểu tượng, rồi gửi lên `inbox/bundle.tar.gz`. Danh
+   mục chỉ đọc lại mới ở lần gửi đầu mỗi ngày; không có ván thì không đọc danh mục; gói không đổi so với lần trước thì
+   không gửi. Unit chạy ở mức ưu tiên thấp (`Nice=10`, đĩa `idle`) để không tranh với site và các luồng đọc video.
+2. **GitHub đọc video** (chạy tay ở tab Actions, lịch tự chạy đang tắt), ba job nối nhau:
+   - `plan`: `exchange.py fetch` lấy ván và trạng thái các lần trước, rồi `run_running.py plan` chia các video cần đọc
+     (ván đã có link video, chưa có giờ bắt đầu, từ năm 2026) cho các tài khoản YouTube đã đặt cookie: video sớm nhất
+     cho tài khoản 1, video sau cho tài khoản 2, rồi 3, rồi quay lại 1. Tài khoản không được chia video nào thì không
+     có job.
+   - `read`: một job cho mỗi tài khoản, chạy song song trên máy riêng của GitHub, mỗi job chỉ có cookie của tài khoản
+     mình. `run_running.py read` đọc phần video của nó như `run_unread.py`: tối đa 6 video, nghỉ 60 giây giữa hai video,
+     không mở video mới sau 240 phút. Video đang phát hay YouTube còn đang xử lý thì để lần sau. YouTube từ chối một tài
+     khoản thì chỉ job đó dừng (đỏ, trang tóm tắt ghi lý do), các tài khoản khác đọc tiếp. `exchange.py store
+     --account=N` giữ những gì job đó đọc trong `state/account-N.tar.gz`.
+   - `fills`: chạy cả khi một tài khoản lỗi. Lấy lại ván và phần đọc của mọi tài khoản (bản mới nhất của mỗi tệp thắng),
+     `run_running.py fills` chạy `patches.py` và gộp tóm tắt các tài khoản, rồi `exchange.py store` gửi `patches.jsonl`
+     cùng các danh sách bên cạnh về `outbox/latest.tar.gz` và giữ kết quả đọc, lượt quét đồng hồ của các ván còn gửi
+     trong `state/state.tar.gz` để lần sau không đọc lại.
 3. **Người điền trên máy chủ** (bằng `root`), như `apply_fills.py` vẫn làm (trong `importer_access.sh grant`/`revoke`):
 
    ```bash
@@ -177,7 +187,13 @@ athahub chỉ mở cho IP của chủ dự án nên máy GitHub không đọc đ
    bỏ qua ván đã điền. Ảnh thẻ chọn mà bộ đọc không nhận ra nằm trong `received/faces/unread/` (`faces.py`).
 
 Workflow không tạo ván, không ghi tỷ số, không công bố gì: nó chỉ đọc các ván đã có (thường nhập từ Liquipedia) cùng link
-video của chúng. Trên mỗi lần đẩy mã vào các thư mục này, workflow chỉ kiểm tra bộ đọc cài và nạp được, không cần secret.
+video của chúng.
+
+**Tách khỏi các luồng đọc trên máy chủ và laptop.** Các luồng đó đọc ván trước năm 2026 (ADR-059), còn workflow chỉ đọc
+ván từ năm 2026 của giải đang chạy, nên hai bên không bao giờ giữ cùng một ván hay một video. Dữ liệu của bên gửi nằm
+riêng trong `/var/lib/aov-recorder`, sổ điền riêng `fills.jsonl`, và `apply_fills.py` chỉ điền ô trống. Cookie của
+GitHub nên là tài khoản Google khác với mọi tài khoản các luồng kia đang dùng: một tài khoản bị YouTube hỏi lại hay
+đổi cookie thì chỉ phía đó dừng. Trên mỗi lần đẩy mã vào các thư mục này, workflow chỉ kiểm tra bộ đọc cài và nạp được, không cần secret.
 
 ### Cài một lần
 
@@ -191,7 +207,8 @@ video của chúng. Trên mỗi lần đẩy mã vào các thư mục này, work
    | `RECORDER_R2_ACCOUNT_ID` | Account ID của Cloudflare |
    | `RECORDER_R2_ACCESS_KEY_ID` | Access Key ID của token trên |
    | `RECORDER_R2_SECRET_ACCESS_KEY` | Secret Access Key của token trên |
-   | `YT_COOKIES_B64` | base64 của `cookies.txt` (định dạng Netscape) của một phiên YouTube |
+   | `YT_COOKIES_B64` | base64 của `cookies.txt` (định dạng Netscape) của tài khoản YouTube thứ nhất |
+   | `YT_COOKIES_B64_2`, `YT_COOKIES_B64_3` | Không bắt buộc: cookie của tài khoản thứ hai, thứ ba; có bao nhiêu tài khoản thì chia video cho bấy nhiêu job |
 
    ```bash
    base64 -w0 cookies.txt | gh secret set YT_COOKIES_B64 --repo TH-NDang/aov-project
@@ -200,6 +217,9 @@ video của chúng. Trên mỗi lần đẩy mã vào các thư mục này, work
    ```powershell
    [Convert]::ToBase64String([IO.File]::ReadAllBytes("cookies.txt")) | gh secret set YT_COOKIES_B64 --repo TH-NDang/aov-project
    ```
+
+   Tài khoản thứ hai, thứ ba làm y như vậy với tên `YT_COOKIES_B64_2`, `YT_COOKIES_B64_3`, mỗi tài khoản một tệp cookie
+   xuất riêng. Xoá secret của một tài khoản thì lần sau chia video cho các tài khoản còn lại.
 
    Xoá `cookies.txt` sau đó. Workflow giải mã cookie vào một tệp chỉ tài khoản của job đọc được, không in ra, xoá ở bước
    cuối dù job lỗi; yt-dlp chỉ thấy bản sao trong thư mục tạm (`ytsource.py`). Nên xuất cookie từ một cửa sổ ẩn danh rồi
