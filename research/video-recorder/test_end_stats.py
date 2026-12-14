@@ -46,6 +46,11 @@ class WordsTest(unittest.TestCase):
         self.assertEqual(end_stats.word_of("K/D/A"), "kda")
         self.assertIsNone(end_stats.word_of("ADONIS"))
 
+    def test_a_word_read_together_with_the_number_beside_it_leaves_that_number_to_its_team(self):
+        lines = [line("5 TOWER", WORD_X - 300, 535, 600, 50)] + screen()
+        left, right, _ = end_stats.team_rows(lines, end_stats.words_of(lines))
+        self.assertEqual((left["towers"], right["towers"]), (5, 8))
+
     def test_gold_is_read_in_full_or_in_thousands(self):
         self.assertEqual(end_stats.gold_of("47,942"), 47942)
         self.assertEqual(end_stats.gold_of("28.337"), 28337)

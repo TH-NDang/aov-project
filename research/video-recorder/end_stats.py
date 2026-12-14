@@ -137,7 +137,8 @@ def words_of(lines) -> dict:
     middle = max(centres, key=lambda c: sum(abs(c - o) <= WORD_COLUMN for o in centres))
     out = {}
     for (k, l), c in zip(found, centres):
-        if abs(c - middle) <= WORD_COLUMN and k not in out:
+        # Of several reads of a word, the narrowest: a wider one ran into the number beside it ("0 TOWER").
+        if abs(c - middle) <= WORD_COLUMN and (k not in out or _box(l)[2] < _box(out[k])[2]):
             out[k] = l
     return out
 
