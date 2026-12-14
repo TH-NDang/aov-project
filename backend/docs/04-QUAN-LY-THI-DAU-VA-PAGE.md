@@ -1272,6 +1272,26 @@ Ván đọc từ video trước 2026 chỉ có mốc chốt đội hình (`draft
 - Admin cho đặt mốc chốt khi chưa có mốc bắt đầu và cho bỏ mốc bắt đầu khi đã có mốc chốt.
 - Stream chỉ dựng đoạn cấm chọn khi ván có mốc bắt đầu.
 
+## Thống kê cuối ván (15/12/2026, ADR-061)
+
+Bảng thống kê cuối trận của buổi phát được ghi vào ván:
+
+| Chỗ | Trường | Ý nghĩa |
+|---|---|---|
+| `sides[].participants[].stats` | `kills`, `deaths`, `assists` | K/D/A của tuyển thủ |
+| | `gold` | Vàng của tuyển thủ, khi bảng có (TEPL) |
+| | `damageDealt`, `damageTaken` | Sát thương gây ra và nhận vào |
+| `sides[].stats` | `kills`, `deaths`, `assists` | K/D/A của đội |
+| | `gold` | Vàng của đội |
+| | `towers` | Số trụ đội đã phá |
+| | `dragons`, `slayers`, `bosses` | Số Rồng, Tà thần và mục tiêu bảng gọi BOSS mà đội đã hạ |
+
+- Số ghi như bảng chiếu: `43.3k` là 43300, `27k` là 27000. Số không có hoặc không đọc chắc là `null`; `stats`
+  vắng khi chưa có số nào.
+- Mỗi số không âm. Đếm tối đa 200, vàng tối đa 1.000.000, sát thương tối đa 10.000.000; số vượt báo
+  `….stats.<trường>.range`. Thống kê không bắt buộc khi công bố.
+- Admin và Stream chưa hiện các số này. Admin giữ chúng khi lưu ván vì nó chép nội dung ván khi sửa.
+
 ## Tuyển thủ trùng tên và gộp hồ sơ (20/11/2026)
 
 Lần nhập Liquipedia ngày 05/11 tạo một hồ sơ cho mỗi cách viết tên mà trang giải dùng: "Kiral" và "KiraL", "Anh Duy"
