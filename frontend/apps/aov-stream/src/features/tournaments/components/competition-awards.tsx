@@ -2,7 +2,7 @@ import type { CompetitionView, Lane, TournamentAward } from "@aov/community-cont
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { LocalMoney } from "@aov/ui/components/local-money"
 import { FoldButton } from "../../../components/fold-button"
-import { EntityPageLink } from "../../../components/go-link"
+import { EntityPageLink, EntityPicture } from "../../../components/go-link"
 import { HonourBadge } from "../../../components/mvp-badge"
 import { TeamName } from "../../../components/team-name"
 import { StreamImage } from "../../../components/stream-image"
@@ -16,7 +16,6 @@ import { useEntryState } from "../../../lib/use-entry-state"
 import { Section } from "./section"
 import "./competition-awards.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
-import { StreamIcon } from "../../../components/stream-icon"
 
 /**
  * One award: the player's photo or the team's logo, the name and the team, and the money. In a line-up, the lane the
@@ -51,16 +50,18 @@ function Award({
           )}
         </span>
       )}
-      {photo ? (
-        <StreamImage src={photo} name={award.recipientName} />
-      ) : (
-        <StreamImage
-          src={logo?.logoUrl}
-          darkSrc={logo?.logoDarkUrl}
-          logo={!!(logo?.logoUrl || logo?.logoDarkUrl)}
-          name={award.recipientName}
-        />
-      )}
+      <EntityPicture kind="PLAYER" id={award.playerId}>
+        {photo ? (
+          <StreamImage src={photo} name={award.recipientName} />
+        ) : (
+          <StreamImage
+            src={logo?.logoUrl}
+            darkSrc={logo?.logoDarkUrl}
+            logo={!!(logo?.logoUrl || logo?.logoDarkUrl)}
+            name={award.recipientName}
+          />
+        )}
+      </EntityPicture>
       <span className="tn-award-text">
         <strong>
           {award.playerId ? (
@@ -77,7 +78,6 @@ function Award({
                 lane && { key: "lane", value: <span className="tn-award-at">{laneName(lane, text)}</span> },
                 team && {
                   key: "team",
-                  icon: <StreamIcon name="shield" size={13} />,
                   value: team.id ? (
                     <EntityPageLink kind="TEAM" id={team.id} name={team.name}>
                       {/* Beside the lane of a line-up, the team goes by its short name, as the logo beside it does. */}

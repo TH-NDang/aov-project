@@ -1,6 +1,6 @@
-import type { ComponentProps, ReactNode } from "react"
+import type { ComponentProps, ReactElement, ReactNode } from "react"
 import { Link } from "react-router"
-import { useNameGlance } from "./name-glance"
+import { useNameGlance, type NameKind } from "./name-glance"
 import { StreamIcon } from "./stream-icon"
 import "./go-link.css"
 
@@ -81,4 +81,22 @@ export function EntityPageLink({
     </GoLink>
   )
   return glance && !still ? glance(kind, id, link) : link
+}
+
+/**
+ * A team's logo or a player's photo beside their name, which shows them at a glance as the name does where the page
+ * offers it: pointed at on a wide screen, tapped on a phone. The name stays the way to their page.
+ */
+export function EntityPicture({
+  kind,
+  id,
+  children,
+}: {
+  kind: NameKind
+  id: string | null | undefined
+  /** The picture: one element that takes what the glance gives it, as `StreamImage` does. */
+  children: ReactElement
+}) {
+  const glance = useNameGlance()
+  return glance && id ? glance(kind, id, children) : children
 }

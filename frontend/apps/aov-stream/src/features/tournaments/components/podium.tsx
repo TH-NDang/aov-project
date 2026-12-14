@@ -1,7 +1,7 @@
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { RankBadge } from "@aov/ui/components/rank-badge"
-import { EntityPageLink } from "../../../components/go-link"
+import { EntityPageLink, EntityPicture } from "../../../components/go-link"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { TeamName } from "../../../components/team-name"
@@ -47,7 +47,9 @@ function Place({ line }: { line: PodiumPlace }) {
   return (
     <li>
       <RankBadge place={line.place} size={30} />
-      <StreamImage src={line.team.logoUrl} darkSrc={line.team.logoDarkUrl} logo name={line.team.name} />
+      <EntityPicture kind="TEAM" id={line.team.id}>
+        <StreamImage src={line.team.logoUrl} darkSrc={line.team.logoDarkUrl} logo name={line.team.name} />
+      </EntityPicture>
       <span>
         <strong title={line.team.name}>{named(line.team, true)}</strong>
         <small>
@@ -80,7 +82,9 @@ export function Podium({ view, matches }: { view: CompetitionView; matches: Comp
     >
       <div className="tn-podium-champion">
         <span className="tn-podium-crest">
-          <StreamImage src={winner.logoUrl} darkSrc={winner.logoDarkUrl} logo name={winner.name} />
+          <EntityPicture kind="TEAM" id={winner.id}>
+            <StreamImage src={winner.logoUrl} darkSrc={winner.logoDarkUrl} logo name={winner.name} />
+          </EntityPicture>
         </span>
         <div>
           <span className="tn-podium-title">

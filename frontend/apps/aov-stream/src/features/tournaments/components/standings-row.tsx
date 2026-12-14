@@ -2,7 +2,7 @@ import type { MouseEvent } from "react"
 import type { CompetitionStanding, CompetitionView } from "@aov/community-contracts"
 import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { EntityPageLink } from "../../../components/go-link"
+import { EntityPageLink, EntityPicture } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { CompetitionMatch } from "../../../lib/match-model"
@@ -112,7 +112,9 @@ export function StandingsRow({
       )}
       <th scope="row" className="tn-table-team">
         <span className="tn-team">
-          <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={short} />
+          <EntityPicture kind="TEAM" id={teamId}>
+            <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={short} />
+          </EntityPicture>
           <span className="tn-team-name">
             <EntityPageLink kind="TEAM" id={teamId} name={name} plain={compact}>
               <Name name={name} short={short} />
