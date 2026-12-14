@@ -31,6 +31,10 @@ TURNS = [("BAN", "BLUE"), ("BAN", "RED"), ("BAN", "BLUE"), ("BAN", "RED"),
 # higher up, are left out.
 BAND = 0.62
 MIN_SCORE = 0.75
+# The draft at its lock shows at least this many picks of a team or two. Between and after the turns, player
+# cameras can show a few shapes the reader takes for grey bans, never a row of picks: the lock is the last frame
+# showing them.
+LOCK_PICKS = 5
 
 
 @dataclass
@@ -86,6 +90,19 @@ def rows_of(seen: list[Seen]) -> tuple[float, float] | None:
     return float(np.median(ys[:i + 1])), float(np.median(ys[i + 1:]))
 
 
+def model_key(seen: list[Seen]) -> tuple:
+    """How well a frame shows the draft, to take its rows and sizes from: grey bans in the upper row and a row of picks
+    below them first. A player camera can show more shapes taken for grey bans than the bans the reader finds in the
+    draft, but no row of picks under them."""
+    rows = rows_of(seen)
+    if rows is None:
+        return (False, False, 0, len(seen))
+    split = (rows[0] + rows[1]) / 2
+    bans = sum(1 for s in seen if s.grey and s.box[1] + s.box[3] / 2 < split)
+    picks = sum(1 for s in seen if not s.grey and s.box[1] + s.box[3] / 2 >= split)
+    return (True, bans >= 1 and picks >= LOCK_PICKS, bans + picks, len(seen))
+
+
 def _grid(xs: list[float], side: str, places: int) -> tuple[float, float] | None:
     """The card places of one team as (outer centre, step towards the middle), fitted to where its heroes were seen.
     The outer card is always filled (it takes the first pick), so the outermost group of sightings is place one."""
@@ -126,7 +143,7 @@ def read(frames: list[tuple[float, list[Seen]]], width: int) -> Draft:
     if not rich:
         d.notes.append("no draft screen found")
         return d
-    best = max(rich, key=lambda r: (rows_of(r[1]) is not None, sum(x.grey for x in r[1]), len(r[1])))
+    best = max(rich, key=lambda r: model_key(r[1]))
     rows = rows_of(best[1])
     if rows is None:
         d.notes.append("draft rows not told apart")
@@ -163,7 +180,8 @@ def read(frames: list[tuple[float, list[Seen]]], width: int) -> Draft:
         d.notes.append("no draft frame left")
         return d
     d.startSecond = accepted[0][0]
-    d.lockedSecond = accepted[-1][0]
+    full = [t for t, keep in accepted if sum(kind == "PICK" for _, kind, _ in keep) >= LOCK_PICKS]
+    d.lockedSecond = full[-1] if full else accepted[-1][0]
     votes: dict[str, Counter] = defaultdict(Counter)
     shown: dict[str, list[tuple[int, float, float]]] = defaultdict(list)
     count: Counter = Counter()
