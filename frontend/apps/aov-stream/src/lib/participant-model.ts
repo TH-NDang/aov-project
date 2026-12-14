@@ -185,7 +185,8 @@ export function playerStints(seasons: PlayerSeason[]): TeamStint[] {
 
 /**
  * The names a list of teams shows on a phone: each team's short name, told apart where two share one. Where the full
- * name of one is the other's with words added ("Deep Cross Gaming Nữ"), the short name takes those words ("DCG Nữ");
+ * name of one is the other's with words added (a women's team named "Deep Cross Gaming" and the word for women), the
+ * short name takes those words ("DCG" and the same word);
  * otherwise a team sharing its short name shows its full name.
  */
 export function listedShortNames(teams: readonly { id: string; name: string; shortName?: string | null }[]) {
