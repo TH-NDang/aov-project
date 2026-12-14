@@ -227,7 +227,8 @@
     position: sticky;
     z-index: 3;
     top: var(--wiki-header-height);
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    /* As large as a phone's width allows, and no larger on a wider screen. */
+    grid-template-columns: repeat(6, minmax(0, 64px));
     gap: 8px;
     /* To the edges of the editor's frame, whose padding is 12px on phones; room above for the slots' numbers. */
     margin: -6px -12px 0;
@@ -255,8 +256,9 @@
   .wiki-build-shop-search {
     width: 100%;
   }
+  /* Tiles keep about their phone size on a wider screen: more of them to a row, not four stretched ones. */
   .wiki-build-shop > ul {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
     gap: 6px;
   }
   .wiki-build-ware {

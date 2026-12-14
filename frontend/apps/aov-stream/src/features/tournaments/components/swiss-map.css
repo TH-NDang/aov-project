@@ -1,11 +1,14 @@
 /* The rounds of a Swiss stage side by side like the organizer's sheet: columns of one width, groups spread down the
    column's height, a tag for each day a group plays (its record leaning green or red) over a line per match, a bracket
-   line leading each round into the next, and the records that end a stage as solid green and red tags. */
+   line leading each round into the next, and the records that end a stage as solid green and red tags. A round keeps
+   the width of its lines, never wider: a stretched column pulled the two teams of a match far apart. */
 .tn-swiss {
+  --tn-round: 248px;
   /* Positioned, so the lines and the hidden words of its abbreviations scroll with it instead of widening the page. */
   position: relative;
   display: grid;
-  grid-auto-columns: minmax(168px, 1fr);
+  grid-auto-columns: minmax(168px, var(--tn-round));
+  justify-content: start;
   grid-auto-flow: column;
   gap: 0 36px;
   overflow-x: auto;
@@ -69,10 +72,10 @@
   justify-content: space-around;
   gap: 16px;
 }
-/* On a phone a round fills most of the width and the next one peeks in; its groups start under its head. */
+/* On a phone a round keeps its width and the next one peeks in; its groups start under its head. */
 @media (max-width: 899.98px) {
   .tn-swiss {
-    grid-auto-columns: 84%;
+    grid-auto-columns: min(84%, var(--tn-round));
     gap: 0 24px;
     margin-inline: calc(var(--page-side, 0px) * -1);
     padding-inline: var(--page-side, 0px);
