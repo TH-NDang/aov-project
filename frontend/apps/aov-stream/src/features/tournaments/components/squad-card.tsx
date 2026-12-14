@@ -11,6 +11,7 @@ import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
 import { Abbr } from "../../../components/abbr"
 import { CaptainBadge } from "../../../components/captain-badge"
 import { personRoleEnglish } from "../../../components/community-ui"
+import { TeamName } from "../../../components/team-name"
 import { EntityPageLink, GoLink } from "../../../components/go-link"
 import { PlayerMark } from "../../../components/player-mark"
 import { Stage } from "../../../components/stage"
@@ -220,7 +221,9 @@ export function Squad({
         <div>
           <h2>
             {/* The card is the team's own: a glance at it would show what the card shows. */}
-            <EntityPageLink kind="TEAM" id={teamId} name={name} still />
+            <EntityPageLink kind="TEAM" id={teamId} name={name} still>
+              <TeamName wide={name} compact={team?.shortName || name} />
+            </EntityPageLink>
           </h2>
           <SquadPlace place={place} end={end} finished={finished} of={tournament.name} />
           {finished && <TeamOnward view={view} teamId={teamId} place={place} />}

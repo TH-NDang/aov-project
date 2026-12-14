@@ -7,6 +7,7 @@ import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { dayRange } from "../../../components/community-ui"
 import { CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { StreamIcon } from "../../../components/stream-icon"
+import { TeamName } from "../../../components/team-name"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionChampion } from "../../../lib/champion-model"
@@ -195,7 +196,10 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
             name={won.winner.shortName || won.winner.name}
           />
           <span>
-            <b>{won.winner.name}</b> {text("vô địch", "won it")}
+            <b>
+              <TeamName wide={won.winner.name} compact={won.winner.shortName || won.winner.name} />
+            </b>{" "}
+            {text("vô địch", "won it")}
           </span>
         </div>
       ) : null}

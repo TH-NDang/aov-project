@@ -1,3 +1,4 @@
+import { useMemo } from "react"
 import { Link } from "react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { personRoleLabels, type CompetitionParticipant } from "@aov/community-contracts"
@@ -8,16 +9,25 @@ import { RegionMark } from "./region-mark"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
 import { StreamIcon } from "./stream-icon"
-import { participantPath } from "../lib/participant-model"
+import { TeamName } from "./team-name"
+import { listedShortNames, participantPath } from "../lib/participant-model"
 import { participantsQuery } from "../lib/tournament-api"
 import "./participant-list.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /**
  * One team or player: its mark, its name, and where it plays. Under the head of its team (`inTeam`) a card leaves the
- * team out, which the head names.
+ * team out, which the head names. A team goes by `short` on a phone, the name its list tells it apart by.
  */
-export function ParticipantCard({ item, inTeam = false }: { item: CompetitionParticipant; inTeam?: boolean }) {
+export function ParticipantCard({
+  item,
+  inTeam = false,
+  short,
+}: {
+  item: CompetitionParticipant
+  inTeam?: boolean
+  short?: string
+}) {
   const { text, languageTag } = useStreamLocale()
   const region = regionName(item.country, languageTag)
   const count = text(
@@ -33,7 +43,11 @@ export function ParticipantCard({ item, inTeam = false }: { item: CompetitionPar
       )}
       <span className="pt-card-text">
         <Link to={participantPath(item)} title={item.name}>
-          {item.name}
+          {item.kind === "TEAM" ? (
+            <TeamName wide={item.name} compact={short || item.shortName || item.name} />
+          ) : (
+            item.name
+          )}
         </Link>
         <small>
           {region && <RegionMark code={item.country} size={16} />}
@@ -71,7 +85,8 @@ export function ParticipantCard({ item, inTeam = false }: { item: CompetitionPar
 export function ParticipantList({ kind, q = "" }: { kind: CompetitionParticipant["kind"]; q?: string }) {
   const { text } = useStreamLocale()
   const query = useInfiniteQuery(participantsQuery(kind, q, 48))
-  const items = query.data?.pages.flatMap((page) => page.items) ?? []
+  const items = useMemo(() => query.data?.pages.flatMap((page) => page.items) ?? [], [query.data])
+  const shorts = useMemo(() => listedShortNames(items), [items])
   if (query.isPending)
     return (
       <div className="hub-skeleton-rows" role="status" aria-label={text("Đang tải danh sách", "Loading the list")} />
@@ -98,9 +113,9 @@ export function ParticipantList({ kind, q = "" }: { kind: CompetitionParticipant
     )
   return (
     <>
-      <ul className="pt-cards">
+      <ul className="pt-cards" data-kind={kind}>
         {items.map((item) => (
-          <ParticipantCard key={item.id} item={item} />
+          <ParticipantCard key={item.id} item={item} short={shorts.get(item.id)} />
         ))}
       </ul>
       <InfiniteScroll

@@ -1,11 +1,12 @@
-import type { ReactNode } from "react"
+import { useMemo, type ReactNode } from "react"
 import { personRoleLabels, type CompetitionParticipant } from "@aov/community-contracts"
 import { personRoleEnglish } from "../../../components/community-ui"
 import { GoLink } from "../../../components/go-link"
 import { ParticipantCard } from "../../../components/participant-list"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { participantPath } from "../../../lib/participant-model"
+import { TeamName } from "../../../components/team-name"
+import { listedShortNames, participantPath } from "../../../lib/participant-model"
 import { shortCompetitionName } from "../../../lib/season-name"
 import type { PeopleGroup, TeamNow } from "../../../lib/teams-now"
 import "./people-sections.css"
@@ -26,6 +27,7 @@ export function PeopleSections({
   shown: number
   inTeam?: boolean
 }) {
+  const shorts = useMemo(() => listedShortNames(sections.flatMap((section) => section.items)), [sections])
   let left = shown
   return (
     <div className="pp-sections">
@@ -36,9 +38,14 @@ export function PeopleSections({
         return (
           <section key={section.key} className="pp-section">
             {section.head}
-            <ul className="pt-cards">
+            <ul className="pt-cards" data-kind={items[0]?.kind}>
               {items.map((item) => (
-                <ParticipantCard key={item.id} item={item} inTeam={inTeam && section.key.startsWith("team:")} />
+                <ParticipantCard
+                  key={item.id}
+                  item={item}
+                  inTeam={inTeam && section.key.startsWith("team:")}
+                  short={shorts.get(item.id)}
+                />
               ))}
             </ul>
           </section>
@@ -70,7 +77,7 @@ export function GroupHead({ group, kind }: { group: PeopleGroup; kind: "PLAYER" 
       <h2>
         {team ? (
           <GoLink to={participantPath({ kind: "TEAM", id: team.id })} onward>
-            {team.name}
+            <TeamName wide={team.name} compact={team.shortName || team.name} />
           </GoLink>
         ) : role ? (
           text(personRoleLabels[role], personRoleEnglish[role])

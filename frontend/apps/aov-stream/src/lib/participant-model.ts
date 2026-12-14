@@ -182,3 +182,27 @@ export function playerStints(seasons: PlayerSeason[]): TeamStint[] {
   }
   return stints
 }
+
+/**
+ * The names a list of teams shows on a phone: each team's short name, told apart where two share one. Where the full
+ * name of one is the other's with words added ("Deep Cross Gaming Nữ"), the short name takes those words ("DCG Nữ");
+ * otherwise a team sharing its short name shows its full name.
+ */
+export function listedShortNames(teams: readonly { id: string; name: string; shortName?: string | null }[]) {
+  const named = new Map<string, string>()
+  const byShort = new Map<string, { id: string; name: string }[]>()
+  for (const team of teams) {
+    const short = team.shortName?.trim() || team.name
+    byShort.set(short, [...(byShort.get(short) ?? []), { id: team.id, name: team.name.trim() }])
+  }
+  for (const [short, group] of byShort) {
+    const base = [...group].sort((x, y) => x.name.length - y.name.length)[0]!
+    for (const team of group) {
+      if (group.length === 1 || team === base) named.set(team.id, short)
+      else if (team.name.startsWith(`${base.name} `))
+        named.set(team.id, `${short} ${team.name.slice(base.name.length + 1)}`)
+      else named.set(team.id, team.name)
+    }
+  }
+  return named
+}
