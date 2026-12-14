@@ -49,11 +49,11 @@
   }
   .pp-kinds > a {
     flex: none;
-    font-size: 17px;
+    font-size: 15px;
   }
   .pp-kinds h1 {
-    font-size: 24px;
-    line-height: 30px;
+    font-size: 20px;
+    line-height: 26px;
   }
   .pp-chips {
     flex-wrap: nowrap;

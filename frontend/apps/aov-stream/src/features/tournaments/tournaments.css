@@ -292,8 +292,8 @@
     margin-bottom: 10px;
   }
   .tn-heading :is(h2, h3) {
-    font-size: 18px;
-    line-height: 24px;
+    font-size: 16px;
+    line-height: 22px;
   }
   /* The title takes the line beside its link, so a long note goes under the title and the link stays at the end. */
   .tn-heading > :is(h2, h3) {
@@ -305,8 +305,12 @@
     line-height: 18px;
   }
   .tn-page-head h1 {
-    font-size: 22px;
-    line-height: 28px;
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .tn-side-card > h2 {
+    font-size: 15px;
+    line-height: 22px;
   }
   .tn-page-head p {
     display: none;

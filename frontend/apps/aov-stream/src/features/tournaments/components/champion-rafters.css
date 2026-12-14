@@ -297,8 +297,8 @@
   }
   .tn-rafters > h2 {
     margin-bottom: 10px;
-    font-size: 18px;
-    line-height: 24px;
+    font-size: 16px;
+    line-height: 22px;
   }
   .tn-rafters-truss {
     top: 50px;
@@ -306,8 +306,8 @@
   }
   .tn-banners,
   .tn-banners:has(> :nth-child(4):last-child) {
-    grid-auto-columns: 172px;
-    gap: 14px;
+    grid-auto-columns: 136px;
+    gap: 12px;
     justify-content: start;
     padding: 16px var(--rafters-side) 6px;
     overflow-x: auto;
@@ -316,13 +316,51 @@
     scroll-snap-type: x proximity;
     scrollbar-width: none;
   }
+  /* A phone holds two and a half banners: a smaller crest, the words a step down. */
   .tn-banner {
-    --crest: 84px;
-    padding: 16px 12px 48px;
+    --crest: 60px;
+    --crest-space: 10px;
+    margin-top: 22px;
+    padding: 12px 8px 36px;
     scroll-snap-align: start;
   }
+  .tn-banner::before {
+    top: -22px;
+    height: 24px;
+  }
+  .tn-banner-cloth {
+    --tail: 24px;
+  }
+  .tn-banner-circuit {
+    gap: 6px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .tn-banner-mark {
+    width: 18px;
+    height: 18px;
+  }
+  .tn-titles {
+    margin-top: 8px;
+    font-size: 12px;
+  }
   .tn-banner > h3 {
-    font-size: 16px;
-    line-height: 21px;
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .tn-banner-season {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .tn-banner-final {
+    --stream-image-size: 18px;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .tn-banner-final > b {
+    font-size: 15px;
   }
 }

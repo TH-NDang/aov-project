@@ -33,20 +33,21 @@
   text-shadow: 0 1px 12px var(--aov-bg);
 }
 /*
- * Phones: edge to edge and tall, the scene running up behind the clear header to the top of the screen, so the bar
- * floats over it until the page scrolls. A dim band at the top keeps the bar's buttons clear.
+ * Phones: edge to edge, the scene running up behind the clear header to the top of the screen, so the bar floats over
+ * it until the page scrolls. A dim band at the top keeps the bar's buttons clear. Kept low, so the page's own list
+ * starts within the first screen.
  */
 .wiki-catalog-showcase[data-layout="compact"] {
-  min-height: calc(var(--wiki-header-height) + 236px);
+  min-height: calc(var(--wiki-header-height) + 168px);
   align-items: flex-end;
   margin: calc(-12px - var(--wiki-header-height)) calc(-1 * var(--wiki-gutter)) 14px;
   padding: calc(var(--wiki-header-height) + 12px) var(--wiki-gutter) 18px;
 }
 .wiki-catalog-showcase[data-layout="compact"][data-short] {
-  min-height: calc(var(--wiki-header-height) + 132px);
+  min-height: calc(var(--wiki-header-height) + 112px);
 }
 .wiki-catalog-showcase[data-layout="compact"][data-tall] {
-  min-height: calc(var(--wiki-header-height) + 368px);
+  min-height: calc(var(--wiki-header-height) + 288px);
 }
 .wiki-catalog-showcase[data-layout="compact"]::after {
   background:
