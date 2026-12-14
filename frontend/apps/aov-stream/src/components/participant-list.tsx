@@ -13,8 +13,11 @@ import { participantsQuery } from "../lib/tournament-api"
 import "./participant-list.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
-/** One team or player: its mark, its name, and where it plays. */
-export function ParticipantCard({ item }: { item: CompetitionParticipant }) {
+/**
+ * One team or player: its mark, its name, and where it plays. Under the head of its team (`inTeam`) a card leaves the
+ * team out, which the head names.
+ */
+export function ParticipantCard({ item, inTeam = false }: { item: CompetitionParticipant; inTeam?: boolean }) {
   const { text, languageTag } = useStreamLocale()
   const region = regionName(item.country, languageTag)
   const count = text(
@@ -42,17 +45,18 @@ export function ParticipantCard({ item }: { item: CompetitionParticipant }) {
                     key: "roles",
                     value: item.roles.map((role) => text(personRoleLabels[role], personRoleEnglish[role])).join(", "),
                   },
-                  item.team && {
-                    key: "team",
-                    icon: <StreamIcon name="shield" size={13} />,
-                    value: item.team.shortName || item.team.name,
-                  },
+                  !inTeam &&
+                    item.team && {
+                      key: "team",
+                      icon: <StreamIcon name="shield" size={13} />,
+                      value: item.team.shortName || item.team.name,
+                    },
                 ]}
               />
             ) : (
               count
             )
-          ) : item.kind === "PLAYER" && item.team ? (
+          ) : item.kind === "PLAYER" && item.team && !inTeam ? (
             item.team.shortName || item.team.name
           ) : (
             count
