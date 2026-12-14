@@ -3,7 +3,6 @@ import type { CompetitionStage, CompetitionView } from "@aov/community-contracts
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { PeekHint } from "../../../components/peek-corner"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { bracketTeams, journeyEnd, teamJourney, type JourneyStop } from "../../../lib/bracket-journey"
@@ -33,6 +32,7 @@ import {
   TOP,
   topOf,
 } from "./bracket-drawing"
+import { PeekFollow } from "./bracket-follow"
 import { BracketMatch } from "./bracket-node"
 import { DaysWhen } from "./day-when"
 import { MatchPeek } from "./match-peek"
@@ -44,18 +44,21 @@ import "./bracket.css"
 /**
  * A stage without a table read from left to right: every match level with those that feed it and tied to them, or one
  * round beside the other where none does. Pointing at a team lights its way through them, and following it keeps it lit
- * with the way in words below. On a narrow screen it scrolls sideways and opens at the round played now.
+ * with the way in words below; a match at a glance offers to follow either of its teams, which is how a phone does it. On a narrow screen it scrolls sideways and opens at the round played now.
  */
 export function Bracket({
   view,
   stage,
   followed,
   hinted = null,
+  onFollow,
 }: {
   view: CompetitionView
   stage: CompetitionStage
   /** The team the page follows; left out, the bracket offers its own teams and keeps the one chosen. */
   followed?: string | null
+  /** Has the page follow a team, as a match at a glance offers it; without it the glance offers no ways. */
+  onFollow?: (team: string | null) => void
   /** The team the page points at. */
   hinted?: string | null
 }) {
@@ -92,6 +95,17 @@ export function Bracket({
     layout,
   )
   useSideways(scroller, layout)
+  const keep = followed === undefined ? setKept : onFollow
+  // Kept from a glance, the way is brought into view from its first match.
+  const followTeam = (id: string | null) => {
+    sheet.close()
+    keep?.(id)
+    const start = id ? teamJourney(layout, id)[0] : undefined
+    if (start && card) {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      scroller.current?.scrollTo({ left: start.node.column * (card + GAP), behavior: smooth ? "smooth" : "auto" })
+    }
+  }
   const follow = (target: EventTarget | null) =>
     setPointed(target instanceof Element ? (target.closest("[data-team]")?.getAttribute("data-team") ?? null) : null)
   const height = Math.max(...layout.nodes.map((node) => topOf(node, laned) + CARD))
@@ -189,16 +203,30 @@ export function Bracket({
               numbers={numbers}
               oneDay={(heads.find(([key]) => key === `${node.lane}:${node.column}`)?.[1].days.size ?? 0) <= 1}
               onPeek={compact ? sheet.show : undefined}
+              kept={chosen}
+              onFollow={keep && followTeam}
             />
           ))}
         </div>
       </div>
-      <PeekHint alone />
-      {chosen && <JourneyStrip view={view} layout={layout} teamId={chosen} stops={teamJourney(layout, chosen)} />}
+      {chosen && (
+        <JourneyStrip
+          view={view}
+          layout={layout}
+          teamId={chosen}
+          stops={teamJourney(layout, chosen)}
+          onClose={keep && (() => keep(null))}
+        />
+      )}
       {compact && (
         <PublicDrawer {...sheet.root}>
           <PublicDrawerContent title={text("Xem nhanh trận đấu", "Match at a glance")} {...sheet.content}>
-            {sheet.shown && <MatchPeek entry={sheet.shown} />}
+            {sheet.shown && (
+              <MatchPeek
+                entry={sheet.shown}
+                aside={keep && <PeekFollow entry={sheet.shown} followed={chosen} onFollow={followTeam} />}
+              />
+            )}
           </PublicDrawerContent>
         </PublicDrawer>
       )}

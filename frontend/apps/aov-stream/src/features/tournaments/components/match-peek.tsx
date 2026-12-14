@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { broadcastRoles, type GameSide, type PublishedGame, type Selection } from "@aov/community-contracts"
@@ -202,7 +203,14 @@ function Game({ game }: { game: PublishedGame }) {
  * Player of the Match (the Finals MVP in the competition's final). Teams, players and casters open their pages; the
  * match's page has the rest.
  */
-export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
+export function MatchPeek({
+  entry,
+  aside,
+}: {
+  entry: CompetitionMatch
+  /** What the place that shows the match adds under its teams, such as the ways through a bracket. */
+  aside?: ReactNode
+}) {
   const { text, languageTag } = useStreamLocale()
   const now = useNow()
   const seriesId = matchSeriesId(entry)
@@ -246,6 +254,7 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
             <Team side={b} />
           </div>
         </header>
+        {aside}
         {games.length > 0 ? (
           <ol className="tn-peek-games">
             {games.map((game) => (

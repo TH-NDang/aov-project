@@ -123,9 +123,10 @@
     padding-inline: var(--hub-gutter);
     scrollbar-width: none;
   }
-  /* A round fills the screen but for the start of the next one, which shows there is more to slide to. */
+  /* Teams go by their short names here, so a card needs little room: two rounds share the screen, with the ways
+     between them in view. */
   .tn-bracket-plan {
-    --bracket-card: min(calc(100cqw - 56px), 340px);
+    --bracket-card: clamp(148px, calc((100cqw - 36px) / 2), 200px);
   }
   /* A finger stops a round at the edge, one round a swipe. */
   .tn-bracket {

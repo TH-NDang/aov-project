@@ -22,11 +22,14 @@ export function JourneyStrip({
   layout,
   teamId,
   stops,
+  onClose,
 }: {
   view: CompetitionView
   layout: BracketLayout
   teamId: string
   stops: JourneyStop[]
+  /** Lets the way go. */
+  onClose?: () => void
 }) {
   const { text, languageTag } = useStreamLocale()
   const team = view.content.teams[teamId]
@@ -65,6 +68,17 @@ export function JourneyStrip({
           )
         })}
       </ol>
+      {onClose && (
+        <button
+          type="button"
+          className="tn-journey-close"
+          onClick={onClose}
+          aria-label={text("Thôi xem đường đi", "Stop following the way")}
+          title={text("Thôi xem đường đi", "Stop following the way")}
+        >
+          <StreamIcon name="close" size={16} />
+        </button>
+      )}
     </div>
   )
 }

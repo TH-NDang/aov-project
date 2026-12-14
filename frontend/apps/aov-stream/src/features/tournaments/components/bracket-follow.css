@@ -1,0 +1,65 @@
+/* The ways through the bracket under a match's teams: a quiet label, then one button per team. */
+.tn-peek-follow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--hub-border);
+}
+.tn-peek-follow > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-peek-follow > button {
+  --stream-image-size: 20px;
+  --stream-image-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 6px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-surface);
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    border-color 160ms,
+    background-color 160ms,
+    color 160ms;
+}
+.tn-peek-follow > button:hover {
+  border-color: var(--hub-border-strong);
+  color: var(--hub-text);
+}
+.tn-peek-follow > button[aria-pressed="true"] {
+  border-color: var(--hub-accent);
+  background: var(--hub-accent-soft);
+  color: var(--hub-text);
+}
+/* A finger needs taller buttons; the sheet's own sides already hold the gutter. */
+@media (max-width: 899.98px) {
+  .tn-peek-follow {
+    padding-inline: 2px;
+  }
+  .tn-peek-follow > button {
+    --stream-image-size: 24px;
+    height: 40px;
+    padding-right: 14px;
+    font-size: 14px;
+  }
+}
+@media (forced-colors: active) {
+  .tn-peek-follow > button[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+}

@@ -179,11 +179,37 @@
     opacity: 0;
   }
 }
+/* Lets the way go: last in the row on a wide screen, in the top corner on a phone. */
+.tn-journey-close {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  align-self: center;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--hub-muted);
+  transition:
+    background-color 160ms,
+    color 160ms;
+}
+.tn-journey-close:hover {
+  background: var(--hub-raised);
+  color: var(--hub-text);
+}
 @media (max-width: 899.98px) {
   .tn-journey {
+    position: relative;
     flex-direction: column;
     gap: 12px;
     padding: 12px;
+  }
+  .tn-journey-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 36px;
+    height: 36px;
   }
   .tn-journey-team {
     --stream-image-size: 36px;

@@ -1,6 +1,6 @@
-import type { CSSProperties, MouseEvent } from "react"
+import { useRef, useState, type CSSProperties, type MouseEvent } from "react"
 import { Link } from "react-router"
-import { HoverCard, HoverCardTrigger } from "@aov/ui/components/hover-card"
+import { Popover, PopoverAnchor, PopoverContent } from "@aov/ui/components/popover"
 import { calendarDaysBetween, dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { Abbr } from "../../../components/abbr"
 import { MatchStatus } from "../../../components/match-card"
@@ -15,7 +15,9 @@ import { dayDistance, dayMonth, dayMonthInZone, matchClock, NEAR_DAYS } from "..
 import { matchSides, type MatchSide } from "../../../lib/match-schedule"
 import type { TablePlace } from "../../../lib/place-zones"
 import { useNow } from "../../../lib/use-now"
-import { MatchPeekCard } from "./match-peek"
+import { PeekFollow } from "./bracket-follow"
+import { CardArrow } from "./card-arrow"
+import { MatchPeek } from "./match-peek"
 import "./bracket-node.css"
 
 /**
@@ -120,8 +122,9 @@ function Team({
 }
 
 /**
- * A match of a bracket. Pointing at it shows the match at a glance beside it; on a phone a tap opens that in a
- * sheet (`onPeek`), where the way on to the match's page is.
+ * A match of a bracket. Pointing at one of its teams lights that team's way through the bracket; pressing the match
+ * shows it at a glance beside it, or on a phone in a sheet (`onPeek`), where the way on to the match's page is. A press
+ * with a key held follows the link itself.
  */
 export function BracketMatch({
   node,
@@ -133,6 +136,8 @@ export function BracketMatch({
   numbers,
   oneDay,
   onPeek,
+  kept,
+  onFollow,
 }: {
   node: BracketNode
   /** Where its card stands in the drawing. */
@@ -151,21 +156,30 @@ export function BracketMatch({
   oneDay: boolean
   /** Opens the match in the sheet; `from` is the card pressed, where the focus goes back. */
   onPeek?: (entry: CompetitionMatch, from: HTMLElement) => void
+  /** The team whose way is kept lit. */
+  kept: string | null
+  /** Keeps a team's way lit, or lets it go; without it the glance offers no ways. */
+  onFollow?: (team: string | null) => void
 }) {
   const { text, languageTag } = useStreamLocale()
   const now = useNow()
   const { entry } = node
   const sides = matchSides(entry, languageTag)
   const number = numbers.get(entry.match.key)
+  const [open, setOpen] = useState(false)
+  const self = useRef<HTMLAnchorElement>(null)
   const peek = (event: MouseEvent) => {
-    if (!onPeek || event.metaKey || event.ctrlKey || event.shiftKey) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
     event.preventDefault()
-    onPeek(entry, event.currentTarget as HTMLElement)
+    if (onPeek) onPeek(entry, event.currentTarget as HTMLElement)
+    else setOpen(true)
   }
   const card = (
     <Link
+      ref={self}
       onClick={peek}
-      aria-haspopup={onPeek ? "dialog" : undefined}
+      aria-haspopup="dialog"
+      aria-expanded={onPeek ? undefined : open}
       className="tn-node"
       to={competitionMatchHref(entry.competition.id, entry.match.key)}
       style={place}
@@ -203,10 +217,35 @@ export function BracketMatch({
     </Link>
   )
   if (onPeek) return card
+  const follow = (id: string | null) => {
+    setOpen(false)
+    onFollow?.(id)
+  }
   return (
-    <HoverCard openDelay={280} closeDelay={120}>
-      <HoverCardTrigger asChild>{card}</HoverCardTrigger>
-      <MatchPeekCard entry={entry} offset={14} />
-    </HoverCard>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverAnchor asChild>{card}</PopoverAnchor>
+      <PopoverContent
+        side="right"
+        align="start"
+        sideOffset={14}
+        collisionPadding={12}
+        className="tn-peek-card"
+        aria-label={text("Xem nhanh trận đấu", "Match at a glance")}
+        tabIndex={-1}
+        // The glance itself takes the focus, so that no tip of a word in it opens on its own.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          ;(event.currentTarget as HTMLElement).focus({ preventScroll: true })
+        }}
+        // The card is not the popover's trigger, so the focus is sent back to it by hand.
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          self.current?.focus({ preventScroll: true })
+        }}
+      >
+        <CardArrow pressed />
+        <MatchPeek entry={entry} aside={onFollow && <PeekFollow entry={entry} followed={kept} onFollow={follow} />} />
+      </PopoverContent>
+    </Popover>
   )
 }
