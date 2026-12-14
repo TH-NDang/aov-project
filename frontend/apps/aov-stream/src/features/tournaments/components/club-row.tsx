@@ -26,19 +26,13 @@ export const placeRoom = (places: Iterable<string>): PlaceRoom | undefined => {
   return all.length ? (all.some((place) => place.length > 3) ? "wide" : "narrow") : undefined
 }
 
-/** What the columns of the list hold, over its first line. */
+/** What the first columns of the list hold, over its first line; the heroes of each line say what they are. */
 export function ClubRowHead({ heroes, room }: { heroes: boolean; room?: PlaceRoom }) {
   const { text } = useStreamLocale()
   return (
     <div className="tn-club-row-head" data-heroes={heroes || undefined} data-placed={room} aria-hidden="true">
       <span>{text("Đội", "Team")}</span>
       <span>{text("Thắng–thua theo vòng", "Won–lost by stage")}</span>
-      {heroes && (
-        <>
-          <span>{text("Hay chọn, số trận", "Usual picks, in matches")}</span>
-          <span>{text("Cấm hơn đội khác", "Bans more often")}</span>
-        </>
-      )}
     </div>
   )
 }
@@ -116,25 +110,49 @@ export function ClubRow({
       </span>
       {heroes && (
         <>
-          <span className="tn-club-row-faces" data-kind="picks">
-            {picks.map((pick) => (
-              <span key={pick.hero.key} title={pick.hero.name}>
-                <HeroPortrait hero={pick.hero} />
-                <small>
-                  {pick.matches}/{matches}
-                </small>
+          {picks.length > 0 && (
+            <span className="tn-club-row-faces" data-kind="picks">
+              <small className="tn-club-row-said">
+                {text(`Hay chọn (số trận trên ${matches})`, `Usual picks (matches of ${matches})`)}
+              </small>
+              <span className="tn-club-row-face-list">
+                {picks.map((pick) => (
+                  <span
+                    key={pick.hero.key}
+                    title={text(
+                      `${pick.hero.name}: chọn ở ${pick.matches}/${matches} trận`,
+                      `${pick.hero.name}: picked in ${pick.matches} of ${matches} matches`,
+                    )}
+                  >
+                    <HeroPortrait hero={pick.hero} />
+                    <small>{pick.matches}</small>
+                  </span>
+                ))}
               </span>
-            ))}
-          </span>
-          <span className="tn-club-row-faces" data-kind="bans">
-            {bans.length > 0 && <BanSign className="tn-club-row-sign" />}
-            {bans.map((ban) => (
-              <span key={ban.hero.key} title={ban.hero.name}>
-                <HeroPortrait hero={ban.hero} banned />
-                <small>{ban.games}</small>
+            </span>
+          )}
+          {bans.length > 0 && (
+            <span className="tn-club-row-faces" data-kind="bans">
+              <small className="tn-club-row-said">
+                {text("Cấm nhiều hơn đội khác (ván)", "Banned more than elsewhere (games)")}
+              </small>
+              <span className="tn-club-row-face-list">
+                <BanSign className="tn-club-row-sign" />
+                {bans.map((ban) => (
+                  <span
+                    key={ban.hero.key}
+                    title={text(
+                      `${ban.hero.name}: cấm ${ban.games} ván`,
+                      `${ban.hero.name}: banned in ${gamesText(ban.games, text, languageTag)}`,
+                    )}
+                  >
+                    <HeroPortrait hero={ban.hero} banned />
+                    <small>{ban.games}</small>
+                  </span>
+                ))}
               </span>
-            ))}
-          </span>
+            </span>
+          )}
         </>
       )}
     </Link>
