@@ -5,16 +5,22 @@ import { STATS_KEYS, statsHref, statsPlace } from "../src/lib/statistics-routes.
 const placeOf = (href: string) => statsPlace(new URL(href, "http://x").searchParams)
 const star = { key: "star", id: "id", code: "star", name: "Star", iconUrl: null }
 
-test("the statistics open on the heroes", () => {
+test("the statistics open on their overview", () => {
   assert.equal(statsHref("c"), "/competitions/c?tab=stats")
-  assert.equal(statsHref("c", { part: "heroes" }), "/competitions/c?tab=stats")
-  assert.equal(placeOf(statsHref("c")).part, "heroes")
+  assert.equal(statsHref("c", { part: "overview" }), "/competitions/c?tab=stats")
+  assert.equal(placeOf(statsHref("c")).part, "overview")
+})
+
+test("every hero has a list of its own", () => {
+  assert.equal(statsHref("c", { part: "heroes" }), "/competitions/c?tab=stats&view=heroes")
+  assert.equal(placeOf(statsHref("c", { part: "heroes" })).part, "heroes")
 })
 
 test("a part is named in the address and read back", () => {
   assert.equal(statsHref("c", { part: "teams" }), "/competitions/c?tab=stats&view=teams")
   assert.equal(placeOf(statsHref("c", { part: "teams" })).part, "teams")
-  assert.equal(placeOf("/competitions/c?tab=stats&view=unknown").part, "heroes")
+  assert.equal(placeOf("/competitions/c?tab=stats&view=unknown").part, "overview")
+  assert.equal(placeOf("/competitions/c?tab=stats&view=highlights").part, "overview")
 })
 
 test("a hero has a page of its own among the heroes", () => {
@@ -60,7 +66,7 @@ test("a chosen game stands in no address but that of a team", () => {
 test("another team, another part and another list of a team open without the game chosen before", () => {
   const open = placeOf(statsHref("c", { part: "teams", team: "t", game: "g" }))
   assert.equal(placeOf(statsHref("c", { part: open.part, team: "u" })).game, null)
-  assert.equal(placeOf(statsHref("c", { part: "highlights" })).game, null)
+  assert.equal(placeOf(statsHref("c", { part: "games" })).game, null)
   assert.equal(placeOf(statsHref("c", { part: open.part, team: "t", list: "games" })).game, null)
 })
 

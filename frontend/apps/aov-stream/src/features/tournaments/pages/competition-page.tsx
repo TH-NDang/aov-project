@@ -16,7 +16,8 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { freshTab, type CompetitionTab } from "../../../lib/competition-tabs"
 import { competitionMatches, type CompetitionMatch } from "../../../lib/match-model"
-import { statsHref, statsPlace } from "../../../lib/statistics-routes"
+import { inStatistics, statsHref, statsPlace } from "../../../lib/statistics-routes"
+import { useWayBack } from "../../../lib/use-way-up"
 import { competitionQuery, statisticsQuery } from "../../../lib/tournament-api"
 import { AskedStage, showStage, stageAsk } from "../components/asked-stage"
 import { CompetitionHead } from "../components/competition-head"
@@ -197,6 +198,7 @@ export function PublicCompetitionPage() {
   const head = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
+  const wayBack = useWayBack()
   const [params] = useSearchParams()
   // The name of the hero or team the statistics opened on, for the bar of its phone page.
   const [statsName, setStatsName] = useState("")
@@ -239,11 +241,19 @@ export function PublicCompetitionPage() {
   // the statistics opens as a page of its own there: its bar leads back to the list it was opened from, and the head
   // and tabs of the competition step aside.
   const stats = tab === "stats" ? statsPlace(params) : null
-  const detail = compact && !!stats && !!(stats.hero || stats.team)
+  const detail = compact && !!stats && !!(stats.hero || stats.team || stats.part === "heroes" || stats.part === "games")
+  // Its bar goes back to the page of the statistics the reader came from, as they left it. Opened from elsewhere, a hero
+  // leads up to the list of every hero, and that list, the search and a team up to the overview, in place of the entry.
+  const up = stats?.hero ? "heroes" : undefined
   const bar = !compact ? undefined : stats && detail ? (
     <PageBar
       title={statsName || text("Thống kê", "Statistics")}
-      back={() => void navigate(statsHref(view.id, { part: stats.part, scope: stats.scope }))}
+      back={() =>
+        (
+          wayBack((address) => inStatistics(address, view.id)) ??
+          (() => void navigate(statsHref(view.id, { part: up, scope: stats.scope }), { replace: true }))
+        )()
+      }
     />
   ) : (
     <PageBar title={<SeasonSwitch view={view} />} up="/competitions" />

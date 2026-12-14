@@ -11,9 +11,45 @@
 .tn-stats-trail > :first-child {
   flex: 1;
 }
+/* The way up, a button that names where it leads, then the name of a page that has no head of its own. */
+.tn-stats-trail-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 16px;
+}
+.tn-stats-up {
+  display: inline-flex;
+  min-height: 32px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px 0 8px;
+  border: 1px solid var(--hub-border);
+  border-radius: 999px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  transition:
+    border-color 160ms,
+    background-color 160ms,
+    color 160ms;
+}
+.tn-stats-up:hover {
+  border-color: var(--hub-border-strong);
+  background: var(--hub-hover);
+  color: var(--hub-text);
+}
 .tn-stats-trail-name {
   overflow: hidden;
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 @media (max-width: 899.98px) {
   .tn-stats-trail {

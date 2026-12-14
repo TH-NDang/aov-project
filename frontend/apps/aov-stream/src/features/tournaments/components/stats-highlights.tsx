@@ -3,13 +3,11 @@ import { comebacks, pairRecords, sidesOf, teamHeroRecords, trends } from "../../
 import { factRoom, isTelling, rarePicks, splitStacks, type FactRoom } from "../../../lib/highlights"
 import { useWidth } from "../../../lib/use-width"
 import { COMEBACKS, FactComebacks } from "./fact-comebacks"
-import { FewGames } from "./fact-few"
 import { FactLengths } from "./fact-lengths"
 import { FactOnce } from "./fact-once"
 import { FactRecords } from "./fact-records"
 import { FactSides } from "./fact-sides"
 import { FactTrends, TRENDS } from "./fact-trends"
-import { LaneStage } from "./lane-stage"
 import type { StatsData } from "./stats-data"
 import "./stats-highlights.css"
 
@@ -78,8 +76,8 @@ function stacksOf(facts: Fact[], room: FactRoom): Fact[][] {
 }
 
 /**
- * What the games counted are remembered by: the heroes of the five lanes, then the facts, in two stacks on their own so
- * that a tall one leaves no hole beside a short one.
+ * What the games counted are remembered by: each fact a section of its own, in two stacks so that a tall one leaves no
+ * hole beside a short one.
  */
 export function StatsHighlights({ data }: { data: StatsData }) {
   const { ref, width } = useWidth<HTMLDivElement>()
@@ -87,8 +85,6 @@ export function StatsHighlights({ data }: { data: StatsData }) {
   const facts = useMemo(() => (room ? factsOf(data, room) : []), [data, room])
   return (
     <div ref={ref} className="tn-highlights">
-      <LaneStage data={data} />
-      <FewGames games={data.feed.games.length} />
       {room && facts.length > 0 && (
         <div className="tn-highlights-stacks">
           {stacksOf(facts, room).map(

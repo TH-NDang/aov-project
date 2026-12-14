@@ -1,47 +1,33 @@
+import type { ReactNode } from "react"
 import { useSearchParams } from "react-router"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { capital } from "../../../lib/capital"
 import { gamesText, periodName } from "../../../lib/feed-words"
 import type { FeedPeriod } from "../../../lib/game-feed"
 import { withParam } from "../../../lib/params"
-import { statsHref, type StatsPart, type StatsPlace } from "../../../lib/statistics-routes"
+import type { StatsPart } from "../../../lib/statistics-routes"
 import { ChoiceMenu } from "./choice-menu"
-import { ChoiceTrack } from "./choice-track"
 import type { StatsData } from "./stats-data"
 import "./stats-parts.css"
 
-/** The parts of the statistics, each named in Vietnamese and in English. */
+/** The places of the statistics, each named in Vietnamese and in English. */
 export const PART_NAMES: Record<StatsPart, readonly [string, string]> = {
+  overview: ["Thống kê", "Statistics"],
   heroes: ["Tướng", "Heroes"],
   teams: ["Đội", "Teams"],
-  highlights: ["Điểm nhấn", "Highlights"],
   games: ["Tìm ván", "Find games"],
 }
 
 /**
- * The parts of the statistics in one row; each keeps the period being counted. A phone leaves out the count of the
- * games while there is no period to choose, so the heroes come up sooner.
+ * What is counted, over the overview of the statistics: the games and their period with what `children` add at the end
+ * of the line, then which show no bans.
  */
-export function StatsParts({ data, place }: { data: StatsData; place: StatsPlace }) {
-  const { text } = useStreamLocale()
-  const compact = usePageLayout() === "compact"
+export function StatsBar({ data, children }: { data: StatsData; children?: ReactNode }) {
   return (
     <div className="tn-stats-bar">
-      <ChoiceTrack
-        label={text("Phần của thống kê", "Parts of the statistics")}
-        size="large"
-        fill="compact"
-        page
-        value={place.part}
-        choices={(Object.keys(PART_NAMES) as StatsPart[]).map((part) => ({
-          key: part,
-          name: text(...PART_NAMES[part]),
-          to: statsHref(data.view.id, { part, scope: place.scope }),
-        }))}
-      />
-      {(!compact || data.whole.periods.length > 1) && <StatsScope data={data} />}
+      <StatsScope data={data} />
+      {children}
       <BansUnknown data={data} />
     </div>
   )

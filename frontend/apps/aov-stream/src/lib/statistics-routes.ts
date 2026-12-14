@@ -1,8 +1,11 @@
 import { QUESTION_KEYS, writeQuestion, type GameOrder, type Question } from "./finder-model.ts"
 import type { FeedHero } from "./game-feed.ts"
 
-/** The parts of a competition's statistics; the address leaves out the first. */
-const STATS_PARTS = ["heroes", "teams", "highlights", "games"] as const
+/**
+ * The places of a competition's statistics: the overview, which the address leaves out, the list of every hero, the
+ * teams, whose pages stand among them, and the games found by their draft.
+ */
+const STATS_PARTS = ["overview", "heroes", "teams", "games"] as const
 export type StatsPart = (typeof STATS_PARTS)[number]
 
 /** What an address of the statistics opens: a part, or one hero or one team on a page of its own. */
@@ -37,7 +40,7 @@ export const STATS_KEYS: string[] = [
 
 export function statsPlace(params: URLSearchParams): StatsPlace {
   const view = params.get("view")
-  const part = STATS_PARTS.find((item) => item === view) ?? "heroes"
+  const part = STATS_PARTS.find((item) => item === view) ?? "overview"
   const hero = params.get("hero")
   const team = part === "teams" && !hero ? params.get("club") : null
   return {
@@ -58,11 +61,19 @@ type Target = Partial<Omit<StatsPlace, "hero">> & {
   sort?: GameOrder
 }
 
+/** Whether an address stands on the statistics of a competition, on any page of them. */
+export function inStatistics(address: string, competitionId: string) {
+  const [path, query] = address.split("#")[0]!.split("?")
+  return (
+    path === `/competitions/${encodeURIComponent(competitionId)}` && new URLSearchParams(query).get("tab") === "stats"
+  )
+}
+
 /** The address of a place in the statistics of a competition. */
 export function statsHref(competitionId: string, { part, hero, team, list, game, scope, question, sort }: Target = {}) {
   const params = new URLSearchParams({ tab: "stats" })
   const opened = question ? "games" : part
-  if (opened && opened !== "heroes" && !hero) params.set("view", opened)
+  if (opened && opened !== "overview" && !hero) params.set("view", opened)
   if (hero) params.set("hero", typeof hero === "string" ? hero : hero.key)
   if (team && opened === "teams") params.set("club", team)
   if (list && (hero || team)) params.set("list", list)

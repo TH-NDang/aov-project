@@ -13,10 +13,10 @@ import type { StatsData } from "./stats-data"
 import { StatsGames } from "./stats-games"
 import { StatsHero } from "./stats-hero"
 import { StatsHeroes } from "./stats-heroes"
-import { StatsHighlights } from "./stats-highlights"
-import { StatsParts } from "./stats-parts"
+import { StatsOverview } from "./stats-overview"
+import { PART_NAMES } from "./stats-parts"
 import { StatsTeam } from "./stats-team"
-import { StatsTeams } from "./stats-teams"
+import { StatsTrail } from "./stats-trail"
 import "./competition-statistics.css"
 
 /** The games of a team in the period counted: none where it only played in others. */
@@ -38,9 +38,9 @@ function useStatsData(view: CompetitionView, scope: string | null | undefined) {
 }
 
 /**
- * The statistics of a competition: its heroes, its teams, what it is remembered by and a way to find its games. One hero
- * and one team have pages of their own. Everything is worked out from the published games, so every number leads to the
- * games it counts.
+ * The statistics of a competition: one overview of its heroes, its teams and what it is remembered by, from which every
+ * hero, the search of its games, one hero and one team open pages of their own. Everything is worked out from the
+ * published games, so every number leads to the games it counts.
  */
 export function CompetitionStatisticsTab({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
@@ -70,19 +70,13 @@ export function CompetitionStatisticsTab({ view }: { view: CompetitionView }) {
           <StatsHero data={data} record={record} place={place} />
         ) : team ? (
           <StatsTeam data={data} record={team} place={place} />
-        ) : (
+        ) : place.part === "heroes" || place.part === "games" ? (
           <>
-            <StatsParts data={data} place={place} />
-            {place.part === "teams" ? (
-              <StatsTeams data={data} />
-            ) : place.part === "highlights" ? (
-              <StatsHighlights data={data} />
-            ) : place.part === "games" ? (
-              <StatsGames data={data} />
-            ) : (
-              <StatsHeroes data={data} />
-            )}
+            <StatsTrail data={data} current={text(...PART_NAMES[place.part])} />
+            {place.part === "games" ? <StatsGames data={data} /> : <StatsHeroes data={data} />}
           </>
+        ) : (
+          <StatsOverview data={data} />
         )}
       </div>
     </HeroGlances>

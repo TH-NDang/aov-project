@@ -56,9 +56,9 @@ const shelf = (extra: Partial<HeroShelf>): HeroShelf => ({
   ...extra,
 })
 
-test("the heroes open by presence, as faces and of every lane, and the address says none of it", () => {
+test("the heroes open by presence, as faces and of every lane, and the address names only their list", () => {
   assert.deepEqual(readHeroesView(new URLSearchParams()), { by: "presence", table: false, lane: null })
-  assert.equal(heroesHref("c", {}), "/competitions/c?tab=stats")
+  assert.equal(heroesHref("c", {}), "/competitions/c?tab=stats&view=heroes")
 })
 
 test("what a reader chose is written into the address and read back, with the period counted", () => {
