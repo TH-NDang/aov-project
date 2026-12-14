@@ -16,6 +16,7 @@ export const communityKeys = {
   relatedPages: (kind: string) => ["related-pages", kind] as const,
   channels: ["page-channels"] as const,
   youtubeChannel: (pageId: string, url: string) => ["youtube-channel", pageId, url] as const,
+  youtubeChannels: (pageIds: readonly string[]) => ["youtube-channels", ...pageIds] as const,
   youtubeVideos: (pageId: string, url: string) => ["youtube-videos", pageId, url] as const,
   livePageAll: ["live-pages"] as const,
   livePages: (size: number) => ["live-pages", size] as const,

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router"
-import { useQueries } from "@tanstack/react-query"
+import { useQueries, useQueryClient } from "@tanstack/react-query"
 import type { CommunityProfile, ProfileLink, YouTubeChannel, YouTubeVideo } from "@aov/community-contracts"
 import { StreamImage } from "../../../components/stream-image"
 import { communityApi } from "../../../lib/community-api"
@@ -10,7 +10,12 @@ import { ChannelVideoCard } from "./channel-video-card"
 import { ChannelViewer } from "./channel-viewer"
 import "./creator-shelf.css"
 
-/** Channels read from YouTube at a time, so a first visit does not ask the service for all of them at once. */
+/** Pages whose channels one list request asks for; the service takes at most 100. */
+const LIST_SIZE = 100
+/**
+ * Channels read one by one at a time, when the service cannot answer a list (an older service), so a first visit does
+ * not ask it for all of them at once.
+ */
 const AT_ONCE = 6
 
 let running = 0
@@ -30,8 +35,13 @@ export type Creator = { page: CommunityProfile; link: ProfileLink | null; channe
 
 export const creatorName = (page: CommunityProfile) => page.content?.name || page.code
 
-/** The creators' pages with their YouTube channels, each read through the service a few at a time. */
+/**
+ * The creators' pages with their YouTube channels. One request asks the service for all of them, and each channel it
+ * answers is kept as the channel panel's own answer, so opening a panel needs no wait. When the list cannot be asked
+ * for, the channels are read one by one, a few at a time.
+ */
 export function useCreators(pages: CommunityProfile[]) {
+  const queryClient = useQueryClient()
   const listed = useMemo(
     () =>
       pages.map((page) => ({
@@ -40,20 +50,43 @@ export function useCreators(pages: CommunityProfile[]) {
       })),
     [pages],
   )
-  const channels = useQueries({
-    queries: listed.map(({ page, link }) => ({
-      queryKey: communityKeys.youtubeChannel(page.id, link?.url ?? ""),
-      queryFn: () => inTurn(() => communityApi.youtubeChannel(page.id, link!.url)),
-      enabled: !!link,
+  const parts = useMemo(() => {
+    const ids = listed.filter(({ link }) => link).map(({ page }) => page.id)
+    return Array.from({ length: Math.ceil(ids.length / LIST_SIZE) }, (_, at) =>
+      ids.slice(at * LIST_SIZE, (at + 1) * LIST_SIZE),
+    )
+  }, [listed])
+  const lists = useQueries({
+    queries: parts.map((ids) => ({
+      queryKey: communityKeys.youtubeChannels(ids),
+      queryFn: async () => {
+        const answer = await communityApi.youtubeChannels(ids)
+        for (const { pageId, url, channel } of answer.items)
+          if (channel) queryClient.setQueryData(communityKeys.youtubeChannel(pageId, url), channel)
+        return answer
+      },
       staleTime: 5 * 60_000,
       retry: false,
     })),
   })
-  const creators: Creator[] = listed.map((entry, at) => ({
-    ...entry,
-    channel: channels[at]?.data,
-    failed: !!channels[at]?.isError,
-  }))
+  const oneByOne = lists.some((list) => list.isError)
+  const answers = new Map(lists.flatMap((list) => list.data?.items ?? []).map((item) => [item.pageId, item]))
+  const listsDone = lists.every((list) => list.isSuccess)
+  const channels = useQueries({
+    queries: listed.map(({ page, link }) => ({
+      queryKey: communityKeys.youtubeChannel(page.id, link?.url ?? ""),
+      queryFn: () => inTurn(() => communityApi.youtubeChannel(page.id, link!.url)),
+      enabled: !!link && oneByOne,
+      staleTime: 5 * 60_000,
+      retry: false,
+    })),
+  })
+  const creators: Creator[] = listed.map((entry, at) => {
+    const answer = answers.get(entry.page.id)
+    const channel = answer?.channel ?? channels[at]?.data ?? undefined
+    const failed = !channel && ((listsDone && !!entry.link) || !!channels[at]?.isError)
+    return { ...entry, channel, failed }
+  })
   return { listed, creators, answered: creators.every((creator) => !creator.link || creator.channel || creator.failed) }
 }
 

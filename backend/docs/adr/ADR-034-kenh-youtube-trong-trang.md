@@ -50,3 +50,14 @@ mỗi lần gọi danh sách là 1 đơn vị).
   chung cache.
 - Không lưu video vào cơ sở dữ liệu. Nếu sau này cần gắn video với giải, trận hay tuyển thủ, hoặc cho admin ẩn video,
   cần một ADR mới.
+
+## Bổ sung 14/12/2026: danh sách kênh và giữ bản cũ khi đọc lại
+
+- Trang Nhà sáng tạo của Stream từng hỏi từng kênh một (6 kênh một lúc, khoảng 50 kênh), nên mất 5–10 giây mới hiện.
+  Thêm `GET /pages/youtube-channels?ids=` trả kênh của tối đa 100 hồ sơ trong một lần gọi; service đọc các kênh chưa có
+  trong cache song song (12 kênh một lúc). Stream giữ mỗi kênh nhận được làm lời đáp của khung kênh, nên mở khung không
+  phải chờ. Service cũ chưa có đường này thì Stream quay về cách hỏi từng kênh.
+- Cache thông tin kênh và video mới giờ đọc lại sau thời hạn (1 ngày, 30 phút) nhưng người xem lúc đó vẫn nhận ngay bản
+  cũ; bản mới thay vào khi đọc xong. Bản cũ chỉ được dùng tối đa 7 ngày (thông tin kênh) và 1 ngày (video); quá thời
+  gian đó người xem đầu tiên phải chờ YouTube như trước. Đọc lại hỏng thì giữ bản cũ. Số đơn vị Data API không đổi vì
+  việc đọc lại chỉ xảy ra khi có người xem.
