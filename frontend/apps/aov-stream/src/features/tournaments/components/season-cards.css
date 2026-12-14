@@ -1,0 +1,123 @@
+/* A phone's year of seasons: one card per circuit, the seasons inside it, each a line of its own. */
+.tn-sc-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-sc {
+  overflow: hidden;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+/* The circuit: its mark, its name over its tier, regions and short name, and its page as a button at the end. */
+.tn-sc-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--hub-raised);
+}
+.tn-sc-head > div {
+  min-width: 0;
+  flex: 1;
+}
+.tn-sc-head h2 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  text-wrap: balance;
+}
+.tn-sc-head p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-sc-page {
+  display: inline-flex;
+  height: 32px;
+  flex: none;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--hub-border-strong);
+  border-radius: var(--aov-radius-pill);
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tn-sc-page:is(:hover, :focus-visible) {
+  border-color: var(--hub-accent-border);
+  color: var(--hub-accent-strong);
+}
+.tn-sc-seasons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-sc-season + .tn-sc-season {
+  border-top: 1px solid var(--hub-border);
+}
+/* A season: the crest of its champion (or its logo until it has one), its name, then who won, its state and days. */
+.tn-sc-line {
+  --crest: 40px;
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  color: var(--hub-text);
+}
+.tn-sc-text {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-sc-text > strong {
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-sc-line:is(:hover, :focus-visible) .tn-sc-text > strong {
+  color: var(--hub-accent-strong);
+}
+/* The parts of a season under its name, as small links that read as belonging to it. */
+.tn-sc-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -4px 0 0;
+  padding: 0 12px 12px 64px;
+  list-style: none;
+}
+.tn-sc-parts a {
+  display: inline-flex;
+  height: 30px;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-raised);
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tn-sc-parts a:is(:hover, :focus-visible) {
+  color: var(--hub-accent-strong);
+}
