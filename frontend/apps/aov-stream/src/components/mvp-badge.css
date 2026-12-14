@@ -34,6 +34,7 @@
 }
 /* A match's honour explains its short form, as other short forms do: a help pointer, and a ring when focused. */
 .hub-honour {
+  grid-auto-flow: column;
   cursor: help;
 }
 .hub-honour:focus-visible {
