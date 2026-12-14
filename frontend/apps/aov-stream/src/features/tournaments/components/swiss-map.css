@@ -77,8 +77,10 @@
   .tn-swiss {
     grid-auto-columns: min(84%, var(--tn-round));
     gap: 0 24px;
-    margin-inline: calc(var(--page-side, 0px) * -1);
-    padding-inline: var(--page-side, 0px);
+    /* It runs to the edges of the screen, so a round slides out of sight rather than being cut at the margin. */
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    scroll-padding-inline: var(--hub-gutter);
     scroll-snap-type: x mandatory;
   }
   .tn-swiss-body {

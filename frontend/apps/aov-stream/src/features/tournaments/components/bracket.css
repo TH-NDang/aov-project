@@ -123,13 +123,14 @@
     padding-inline: var(--hub-gutter);
     scrollbar-width: none;
   }
+  /* A round fills the screen but for the start of the next one, which shows there is more to slide to. */
   .tn-bracket-plan {
-    --bracket-card: 188px;
+    --bracket-card: min(calc(100cqw - 56px), 340px);
   }
-  /* A finger stops a round at the edge, as the boxes of the rounds do. */
+  /* A finger stops a round at the edge, one round a swipe. */
   .tn-bracket {
     scroll-padding-inline: var(--hub-gutter);
-    scroll-snap-type: x proximity;
+    scroll-snap-type: x mandatory;
   }
   .tn-bracket-title {
     scroll-snap-align: start;

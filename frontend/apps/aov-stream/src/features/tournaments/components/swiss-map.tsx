@@ -14,6 +14,7 @@ import { useNow } from "../../../lib/use-now"
 import { useSidewaysPlace } from "../../../lib/use-sideways-place"
 import { DrawMark } from "./draw-player"
 import { MatchPeek } from "./match-peek"
+import { useSideways } from "./sideways-strip"
 import { stageAnchor } from "./standings-anchors"
 import { SwissExitFrame, SwissGroupFrame, swissRecord as record } from "./swiss-frames"
 import "./swiss-map.css"
@@ -97,6 +98,7 @@ export function SwissMap({
     if (followed) bring()
   }, [followed])
   const onPeek = compact ? glance.show : undefined
+  useSideways(sheet, map)
   return (
     <>
       {/* Named by its stage, as a bracket is, so the head's stage and the ways of the tables can open it. */}
@@ -105,6 +107,7 @@ export function SwissMap({
         id={stageAnchor(stage.code)}
         tabIndex={-1}
         className="tn-swiss"
+        data-sideways=""
         role="list"
         aria-label={text("Sơ đồ vòng Swiss", "Swiss stage map")}
         data-follow={place ? "" : undefined}
