@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { heroesOpen, STATS_KEYS, statsBehind, statsHref, statsPanel, statsPlace } from "../src/lib/statistics-routes.ts"
+import { STATS_KEYS, statsBehind, statsHref, statsPanel, statsPlace } from "../src/lib/statistics-routes.ts"
 
 const placeOf = (href: string) => statsPlace(new URL(href, "http://x").searchParams)
 const star = { key: "star", id: "id", code: "star", name: "Star", iconUrl: null }
@@ -101,19 +101,22 @@ test("the tab owns every key its addresses write", () => {
 test("what is open over the statistics, and what stays behind it", () => {
   const at = (query: string) => new URLSearchParams(query)
   assert.equal(statsPanel(at("tab=stats")), null)
-  assert.equal(statsPanel(at("tab=stats&view=heroes")), null)
+  assert.equal(statsPanel(at("tab=stats&view=heroes")), "heroes")
+  assert.equal(statsPanel(at("tab=stats&view=teams")), null)
   assert.equal(statsPanel(at("tab=stats&hero=rouie&list=bans")), "hero")
   assert.equal(statsPanel(at("tab=stats&view=teams&club=t1")), "team")
   assert.equal(statsPanel(at("tab=stats&view=games&pick=rouie")), "games")
   assert.equal(
-    statsBehind("c", at("tab=stats&view=heroes&by=wins&lane=MID&hero=rouie&list=bans&in=GROUP")),
-    "/competitions/c?tab=stats&view=heroes&by=wins&lane=MID&in=GROUP",
+    statsBehind("c", at("tab=stats&view=heroes&by=wins&as=table&lane=MID&in=GROUP")),
+    "/competitions/c?tab=stats&in=GROUP",
+  )
+  assert.equal(
+    statsBehind("c", at("tab=stats&hero=rouie&list=bans&sort=old&in=GROUP")),
+    "/competitions/c?tab=stats&in=GROUP",
   )
   assert.equal(
     statsBehind("c", at("tab=stats&view=games&pick=rouie&lane=MID&in=GROUP")),
     "/competitions/c?tab=stats&in=GROUP",
   )
   assert.equal(statsBehind("c", at("tab=stats&view=teams&club=t1&list=games")), "/competitions/c?tab=stats")
-  assert.ok(heroesOpen(at("tab=stats&view=heroes&hero=rouie")))
-  assert.ok(!heroesOpen(at("tab=stats&hero=rouie")))
 })

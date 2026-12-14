@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react"
-import { Link, useNavigate } from "react-router"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { Link, useNavigate, useNavigationType } from "react-router"
 import { Sheet, SheetContent, SheetTitle } from "@aov/ui/components/sheet"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import type { Step } from "../../../components/place-trail"
@@ -10,6 +10,7 @@ import { namesOf } from "../../../lib/question-words"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { inStatistics, statsPanel } from "../../../lib/statistics-routes"
 import { addressBefore, useWayBackThrough } from "../../../lib/use-way-up"
+import { NoHeroGlances } from "./hero-glances"
 import type { StatsData } from "./stats-data"
 import { BansUnknown } from "./stats-parts"
 import "./stats-panel.css"
@@ -41,16 +42,18 @@ function panelAt(data: StatsData, address: string | null, text: (vi: string, en:
   if (!address || !inStatistics(address, data.view.id)) return null
   const params = new URLSearchParams(address.split("#")[0]!.split("?")[1] ?? "")
   const panel = statsPanel(params)
+  if (panel === "heroes") return text("Tướng", "Heroes")
   if (panel === "hero") return heroByKey(data.whole, params.get("hero"))?.name ?? null
   if (panel === "team") return namesOf(data.view, text).team(params.get("club")!)
   return panel === "games" ? text("Tìm ván", "Find games") : null
 }
 
 /**
- * A hero, a team or the search of the games over the statistics, which stay as the reader left them: a panel from the
- * right on a wide screen, with the statistics dimmed behind it; a page over them on a phone, with "‹" at its top.
- * Its head steps to the ones before and after, and back to the panel it was opened from. Closing it goes back to the
- * statistics behind, through the panels opened on the way. Only the panel scrolls while it is open.
+ * Every hero, a hero, a team or the search of the games over the statistics, which stay as the reader left them: a
+ * panel from the right on a wide screen, with the statistics dimmed behind it; a page over them on a phone, with "‹" at
+ * its top. Its head steps to the ones before and after, and back to the panel it was opened from, which comes back
+ * scrolled where the reader left it. Closing it goes back to the statistics behind, through the panels opened on the
+ * way. Only the panel scrolls while it is open; on a phone its faces lead straight to their hero, with no sheet over it.
  */
 export function StatsPanel({ data, page, behind }: { data: StatsData; page: PanelPage | null; behind: string }) {
   const { text } = useStreamLocale()
@@ -61,6 +64,21 @@ export function StatsPanel({ data, page, behind }: { data: StatsData; page: Pane
   const [last, setLast] = useState(page)
   if (page && page.key !== last?.key) setLast(page)
   const shown = page ?? last
+  // Where each page of the panel was left, for the way back to it; a page opened afresh starts at its top.
+  const scrolls = useRef(new Map<string, number>())
+  const returning = useNavigationType() === "POP"
+  useEffect(() => {
+    if (!page) scrolls.current.clear()
+  }, [page])
+  const key = shown?.key
+  const body = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (node && key) node.scrollTop = returning ? (scrolls.current.get(key) ?? 0) : 0
+    },
+    // Only a new page is scrolled, not the same one drawn again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `returning` is read when the page changes
+    [key],
+  )
   const close = () =>
     (
       wayBack(
@@ -139,9 +157,14 @@ export function StatsPanel({ data, page, behind }: { data: StatsData; page: Pane
                 </>
               )}
             </header>
-            <div key={shown.key} className="tn-panel-body">
+            <div
+              key={shown.key}
+              ref={body}
+              className="tn-panel-body"
+              onScroll={(event) => scrolls.current.set(shown.key, event.currentTarget.scrollTop)}
+            >
               <BansUnknown data={data} />
-              {shown.body}
+              {compact ? <NoHeroGlances>{shown.body}</NoHeroGlances> : shown.body}
             </div>
           </>
         )}

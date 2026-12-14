@@ -8,11 +8,6 @@
   display: grid;
   gap: 16px;
 }
-/* The heroes, folded back from the list of every hero, come back under the pinned bars. */
-.tn-stats-heroes-part {
-  min-width: 0;
-  scroll-margin-top: calc(var(--hub-stack, 0px) + 8px);
-}
 /* The way to the search of the games, at the end of the line that says what is counted. */
 .tn-stats-find {
   display: inline-flex;

@@ -11,14 +11,14 @@ const OPENS = ["post"]
 
 /**
  * The kind of panel open over the statistics of a competition, or null on the statistics alone and on the other tabs:
- * one hero, one team or the search of the games. The list of every hero opens in place, as part of the statistics.
+ * every hero, one hero, one team or the search of the games.
  */
 function statsPage(params: URLSearchParams): string | null {
   if (params.get("tab") !== "stats") return null
   if (params.get("hero")) return "hero"
   const view = params.get("view")
   if (view === "teams") return params.get("club") ? "team" : null
-  return view === "games" ? view : null
+  return view === "heroes" || view === "games" ? view : null
 }
 
 /**

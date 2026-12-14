@@ -34,9 +34,9 @@ import "./stats-heroes.css"
 type Href = (next: Partial<HeroesView>) => string
 
 /**
- * Every hero of the games counted, as faces on shelves or in a table, found by name and narrowed to a lane, opened in
- * place of the leading heroes; `params` are those of the statistics under what is open over them. On a phone the order
- * is a menu named by the one in use, not a row of words.
+ * Every hero of the games counted, as faces on shelves or in a table, found by name and narrowed to a lane, in a panel
+ * over the statistics; `params` are those of its address. On a phone the order is a menu named by the one in use, not
+ * a row of words.
  */
 export function StatsHeroes({ data, params }: { data: StatsData; params: URLSearchParams }) {
   const { text } = useStreamLocale()

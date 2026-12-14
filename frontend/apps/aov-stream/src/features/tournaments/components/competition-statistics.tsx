@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { memo, useMemo, useState } from "react"
 import { useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
@@ -43,13 +43,13 @@ function useBehind(view: CompetitionView, params: URLSearchParams) {
     const behind = new URLSearchParams(left ?? statsBehind(view.id, params).split("?")[1])
     if (scope) behind.set("in", scope)
     else behind.delete("in")
-    return { params: behind, address: `/competitions/${encodeURIComponent(view.id)}?${behind}` }
+    return `/competitions/${encodeURIComponent(view.id)}?${behind}`
   }, [view.id, params, left, scope])
 }
 
 /**
- * The statistics of a competition: one page of its heroes, its teams and what it is remembered by, with the list of
- * every hero opening in place. One hero, one team and the search of its games open in a panel over it. Everything is
+ * The statistics of a competition: one page of its heroes, its teams and what it is remembered by. Every hero, one
+ * hero, one team and the search of its games open in a panel over it. Everything is
  * worked out from the published games, so every number leads to the games it counts.
  */
 export function CompetitionStatisticsTab({ view }: { view: CompetitionView }) {
@@ -73,22 +73,17 @@ export function CompetitionStatisticsTab({ view }: { view: CompetitionView }) {
   return <StatsPage data={data} params={params} behind={behind} />
 }
 
-function StatsPage({
-  data,
-  params,
-  behind,
-}: {
-  data: StatsData
-  params: URLSearchParams
-  behind: { params: URLSearchParams; address: string }
-}) {
+// The statistics stay as they are while panels open and close over them.
+const Overview = memo(StatsOverview)
+
+function StatsPage({ data, params, behind }: { data: StatsData; params: URLSearchParams; behind: string }) {
   const page = usePanelPage(data, params)
   return (
     <HeroGlances data={data}>
       <div className="tn-stats">
-        <StatsOverview data={data} params={behind.params} />
+        <Overview data={data} />
       </div>
-      <StatsPanel data={data} page={page} behind={behind.address} />
+      <StatsPanel data={data} page={page} behind={behind} />
     </HeroGlances>
   )
 }

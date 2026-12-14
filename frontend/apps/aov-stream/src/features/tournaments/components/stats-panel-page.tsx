@@ -7,6 +7,7 @@ import { statsHref, statsPanel, statsPlace } from "../../../lib/statistics-route
 import { teamRecords, type TeamRecord } from "../../../lib/team-draft-model"
 import type { StatsData } from "./stats-data"
 import { StatsGames } from "./stats-games"
+import { StatsHeroes } from "./stats-heroes"
 import { heroTitle, StatsHero, useHeroSteps } from "./stats-hero"
 import type { PanelPage } from "./stats-panel"
 import { StatsTeam, useTeamSteps } from "./stats-team"
@@ -17,7 +18,9 @@ function teamRecord({ feed, whole }: StatsData, teamId: string): TeamRecord | un
   return known(feed) ?? (known(whole) && { teamId, games: [] })
 }
 
-/** What the panel over the statistics shows for the address in view: a hero, a team, the search, or nothing. */
+/**
+ * What the panel over the statistics shows for the address in view: every hero, a hero, a team, the search, or nothing.
+ */
 export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPage | null {
   const { text, languageTag } = useStreamLocale()
   const place = statsPlace(params)
@@ -52,6 +55,15 @@ export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPag
       ...teamSteps,
       back: list ? { to: statsHref(data.view.id, { part: "teams", team: team.teamId, scope }), name } : null,
       body: <StatsTeam data={data} record={team} place={place} />,
+    }
+  }
+  if (panel === "heroes") {
+    const count = data.records.size
+    return {
+      key: "heroes",
+      title: text(`Cả ${count} tướng`, `All ${count} heroes`),
+      titled: true,
+      body: <StatsHeroes data={data} params={params} />,
     }
   }
   if (panel === "games")

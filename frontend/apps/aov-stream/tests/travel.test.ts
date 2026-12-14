@@ -40,7 +40,7 @@ test("another tab of the page is another part of it, and a filter is not", () =>
   assert.equal(opensPart({ ...within, action: "POP" }, "", "?tab=stats"), false)
 })
 
-test("a panel over the statistics, and the list of every hero opened in place, leave the page where it was", () => {
+test("a panel over the statistics leaves the page where it was", () => {
   const within = step({ from: "/competitions/a", to: "/competitions/a" })
 
   assert.equal(opensPart(within, "?tab=stats", "?tab=stats&hero=h"), false)
