@@ -14,8 +14,8 @@ test("the best player of the final is its Finals MVP, of the matches before it t
   const honours = matchesOf(competition(final)).map((entry) => [entry.match.key, seriesHonour(entry)])
 
   assert.deepEqual(honours, [
-    ["s1", "POM"],
-    ["s2", "POM"],
+    ["s1", "POTM"],
+    ["s2", "POTM"],
     ["final", "FMVP"],
   ])
 })

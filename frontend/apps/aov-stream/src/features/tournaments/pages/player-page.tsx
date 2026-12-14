@@ -221,7 +221,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
                 ))}
                 {best > 0 && (
                   <span className="pt-award">
-                    <HonourBadge honour="POM" />
+                    <HonourBadge honour="POTM" />
                     {`×${best}`}
                   </span>
                 )}
