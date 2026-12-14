@@ -203,8 +203,8 @@ export function timeAgo(
 
 /**
  * How long ago in round words, the way YouTube says it: minutes, hours and days, then weeks, months and years
- * ("1 tuần trước", "3 tháng trước", "2 năm trước"). For lists where the exact day does not matter; the exact date
- * stays where one thing is open.
+ * ("1 week ago", "3 months ago", "2 years ago"). For lists where the exact day does not matter; the exact date stays
+ * where one thing is open.
  */
 export function roughAgo(value: string, now = Date.now(), locale: string = streamLanguageTag()) {
   const seconds = Math.round((new Date(value).getTime() - now) / 1000)
@@ -218,7 +218,7 @@ export function roughAgo(value: string, now = Date.now(), locale: string = strea
 }
 
 const roundTimes = new Map<string, Intl.RelativeTimeFormat>()
-/** Always a number ("1 năm trước"), since "last year" would name the calendar year rather than the distance. */
+/** Always a number ("1 year ago"), since "last year" would name the calendar year rather than the distance. */
 function roundTimeIn(locale: string) {
   let format = roundTimes.get(locale)
   if (!format) roundTimes.set(locale, (format = new Intl.RelativeTimeFormat(locale, { numeric: "always" })))

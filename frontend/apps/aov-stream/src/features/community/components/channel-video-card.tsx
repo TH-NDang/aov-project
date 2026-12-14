@@ -50,7 +50,7 @@ export function ChannelVideoCard({ video, playing, onPlay, feature = false }: Ca
 
 /**
  * When a video came out and how often it was watched, as the facts under its title: in round words on a card
- * ("3 tháng trước", "1,2 N lượt xem"), or the exact day and count where the video is open.
+ * ("3 months ago", "1.2K views"), or the exact day and count where the video is open.
  */
 export function useVideoFacts(video: YouTubeVideo, exact = false) {
   const { text, languageTag } = useStreamLocale()
