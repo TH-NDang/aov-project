@@ -1,7 +1,10 @@
-/* A column for every part of the competition, standing on the hairline of its line. */
+/*
+ * A column for every part of the competition, each bar standing on a short base of its own rather than on a rule
+ * across the line.
+ */
 .tn-fact-trends {
   width: 100%;
-  border-spacing: 0;
+  border-spacing: 8px 0;
   table-layout: fixed;
   color: var(--hub-text-soft);
   font-size: 13px;
@@ -43,6 +46,7 @@
 }
 .tn-fact-trends tbody th {
   padding: 0;
+  border-bottom: 0;
   font-weight: 400;
   text-align: left;
 }

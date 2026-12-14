@@ -1,16 +1,9 @@
-/* A fact on a line, with a hairline under it. Pointed at, its ground reaches past the column on both sides. */
+/*
+ * A fact on a line, set apart from the next by room alone, with no rule between. Pointed at, its ground reaches past
+ * the column on both sides.
+ */
 .tn-fact-row {
-  position: relative;
   list-style: none;
-}
-.tn-fact-row::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 1px;
-  background: var(--hub-border);
 }
 .tn-fact-row > a {
   display: flex;

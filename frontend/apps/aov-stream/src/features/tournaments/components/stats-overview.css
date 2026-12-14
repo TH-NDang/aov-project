@@ -1,8 +1,8 @@
-/* What is counted, then the groups one under the other, further apart than the parts inside a group. */
+/* What is counted, then the groups one under the other. */
 .tn-stats-overview {
   display: grid;
   min-width: 0;
-  gap: 48px;
+  gap: 40px;
 }
 .tn-stats-heroes {
   display: grid;

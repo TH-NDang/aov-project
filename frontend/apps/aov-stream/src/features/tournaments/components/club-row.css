@@ -28,7 +28,6 @@
 }
 .tn-club-row-head {
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--hub-border);
   color: var(--hub-muted);
   font-size: 13px;
   line-height: 18px;
@@ -38,7 +37,10 @@
   grid-column: 1 / 3;
   padding-left: var(--club-place, 0px);
 }
-/* The background of a line pointed at reaches past the column, so the text stays level with the rest of the page. */
+/*
+ * A team stands on a ground of its own that reaches past the column, so the text stays level with the rest of the
+ * page; pointed at, the ground lights up.
+ */
 .tn-club-row {
   --stream-image-size: var(--club-logo);
   --stream-image-radius: var(--aov-radius-control);
@@ -48,6 +50,7 @@
   margin-inline: -12px;
   padding: 10px 12px;
   border-radius: var(--aov-radius-card);
+  background: var(--hub-surface);
   color: var(--hub-text);
   transition: background-color 120ms;
 }
