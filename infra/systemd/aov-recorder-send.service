@@ -1,0 +1,28 @@
+# Sends the games of the running tournaments, with the catalogue they are read with, to the private R2 exchange bucket
+# for the GitHub Actions reading (research/video-recorder/exchange.py send; ADR-060). Reads the database and the Wiki,
+# writes nothing to them. Install: see "Đọc giải đang chạy trên GitHub Actions" in research/video-recorder/README.md.
+# The path assumes the checkout in /opt.
+[Unit]
+Description=Send the games of the running tournaments to the GitHub Actions reading
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+# Mails the owner the log of a failed run (aov-alert@.service).
+OnFailure=aov-alert@%n.service
+
+[Service]
+Type=oneshot
+StateDirectory=aov-recorder
+StateDirectoryMode=0700
+Environment=RECORDER_DATA=/var/lib/aov-recorder
+Environment=AOV_DB_CONTAINER=aov-stack-postgres-1
+Environment=AOV_DB_USER=community
+Environment=AOV_WIKI=https://athahub.com
+# RECORDER_R2_ACCOUNT_ID, RECORDER_R2_ACCESS_KEY_ID and RECORDER_R2_SECRET_ACCESS_KEY; readable by root only.
+EnvironmentFile=/etc/aov/recorder-exchange.env
+ExecStart=/usr/bin/python3 /opt/aov-project/research/video-recorder/exchange.py send
+# The first run reads every icon of the catalogue once; later runs read only new ones.
+TimeoutStartSec=30min
+# Behind the site and the video readers of this server for the processor and the disk.
+Nice=10
+IOSchedulingClass=idle

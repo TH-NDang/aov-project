@@ -30,6 +30,10 @@ Biến môi trường:
 | `RECORDER_GAMES` | File JSON các ván do `export_games.py` xuất trên laptop, cho máy không có cơ sở dữ liệu như VPS (`scan.py`, `run_many.py`, `run_unread.py` đều đọc) | đọc từ cơ sở dữ liệu |
 | `YOUTUBE_COOKIES_KEEP` | Đặt trên VPS (file cookie là bản sao riêng, gắn đọc-ghi): sau mỗi lần gọi thành công, cookie YouTube vừa làm mới được ghi đè lại vào file, mỗi lần một tiến trình | không ghi lại |
 | `YTDLP_JS_RUNTIME` | Trình chạy JavaScript yt-dlp dùng (`node` hoặc `deno`) | `node` |
+| `AOV_DB_USER` | Tài khoản của cơ sở dữ liệu `community` trong container (`community` trên máy chủ) | `wiki` |
+| `AOV_WIKI_OFFLINE` | Đặt trên GitHub Actions: danh mục chỉ đọc từ bản gửi kèm các ván, thiếu thì báo lỗi ngay thay vì gọi Wiki | gọi Wiki |
+| `AOV_WIKI_DAY` | Ngày của lịch sử tướng trong bộ nhớ đệm, là ngày máy chủ đọc danh mục | hôm nay |
+| `RECORDER_R2_*` | Bucket R2 trao đổi giữa máy chủ và GitHub Actions (`r2.py`, mục dưới) | không có |
 
 File cookie không bao giờ được in ra hay chép vào repo: mỗi lần gọi yt-dlp chỉ thấy một bản sao trong thư mục tạm, xoá
 ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các video (`--rest`).
@@ -43,7 +47,9 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python run_many.py "<tên giải>" ... [--rest=20]` | Như trên cho mọi ván có giờ bắt đầu của các giải; chạy lại thì bỏ qua ván đã đọc |
 | `python run_unread.py <videoId> [--games=id,...] [--parts=draft,build,panel]` | Ván chưa ghi: tìm giờ bắt đầu, đọc cuối lượt cấm chọn (`RECORDER_DRAFT=turns` để đọc cả thứ tự), tên tuyển thủ trên thẻ, lối đi trang bị và bảng người chơi trong trận; `--parts` chỉ đọc lại các phần đó, giữ các phần khác của lần trước. Chạy lại một video dừng giữa chừng (hết bộ nhớ, YouTube từ chối) thì bỏ qua các ván đã đọc xong |
 | `python run_panel.py "<tên giải>" ... [--rest=20] [--limit=N]` | Ván đã có giờ bắt đầu và thời lượng (ghi tay hay lần đọc trước): chỉ đọc bảng người chơi trong trận, ra `out/panel/<ván>.json`; chạy lại thì bỏ qua ván đã đọc |
-| `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội, cho `RECORDER_GAMES` |
+| `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội, cho `RECORDER_GAMES`; `--running` thay cho tên giải lấy các giải đang chạy |
+| `python run_running.py [plan\|read\|fills] [--limit=6] [--rest=60] [--budget=240]` | Trên GitHub Actions: chia video cho các tài khoản YouTube, đọc các ván chưa ghi của giải đang chạy, rồi chạy `patches.py` (mục dưới) |
+| `python exchange.py send\|fetch\|store\|receive` | Trao đổi ván và kết quả giữa máy chủ và GitHub Actions qua bucket R2 riêng (mục dưới) |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
 | `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền. Ô tuyển thủ mà dữ liệu ván ghi cho người khác với video được liệt kê vào `out/seat_conflicts.jsonl` (kèm nguồn: thẻ chọn hay bảng trong trận) để người quản trị xem, không sửa. Ván tìm thấy trong video được ghép với ván trong dữ liệu theo thời lượng nên có thể ghép nhầm: khi phần lớn tướng đọc được trên thẻ chọn (ít nhất 6) không có trong lượt chọn của ván ghi, ván đó không được điền gì và được liệt kê vào `out/wrong_records.jsonl`; riêng khi bảng trong trận vẫn thấy từ 6 tuyển thủ của hai đội trên đúng tướng của ván ghi thì chỉ bỏ phần cấm chọn |
@@ -141,6 +147,100 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   cộng lại đủ 10 và khớp rõ nhất với mẫu số trong `aic_digits.png`. Đủ năm phù hiệu hoặc đủ ba màu 10 viên thì ghi là
   `KNOWN`, thiếu thì `PARTIAL`. Trong ván, bảng tuyển thủ nằm sát đáy hình, mỗi đội năm hàng theo đường: phép bổ trợ,
   phù hiệu chính, trang bị, tên và ảnh tướng ở giữa.
+
+## Đọc giải đang chạy trên GitHub Actions
+
+Workflow `.github/workflows/running-tournaments.yml` đọc video của các giải đang chạy trên máy của GitHub (ADR-060).
+athahub chỉ mở cho IP của chủ dự án nên máy GitHub không đọc được ván, cũng không ghi được gì lên site. Máy chủ và GitHub
+để tệp cho nhau trong một bucket R2 riêng, `aov-recorder-exchange` (`exchange.py`, `r2.py`):
+
+1. **Máy chủ gửi ván** (`aov-recorder-send.timer`, 3 giờ một lần): `exchange.py send` lấy các giải đang chạy giống bảng
+   "Tự cập nhật từ YouTube" (từ 1 ngày trước ngày đầu tới 3 ngày sau ngày cuối theo giờ Việt Nam, giải không tắt "Tự đọc"),
+   xuất ván của chúng như `export_games.py`, kèm danh mục Wiki cùng biểu tượng, rồi gửi lên `inbox/bundle.tar.gz`. Danh
+   mục chỉ đọc lại mới ở lần gửi đầu mỗi ngày; không có ván thì không đọc danh mục; gói không đổi so với lần trước thì
+   không gửi. Unit chạy ở mức ưu tiên thấp (`Nice=10`, đĩa `idle`) để không tranh với site và các luồng đọc video.
+2. **GitHub đọc video** (chạy tay ở tab Actions, lịch tự chạy đang tắt), ba job nối nhau:
+   - `plan`: `exchange.py fetch` lấy ván và trạng thái các lần trước, rồi `run_running.py plan` chia các video cần đọc
+     (ván đã có link video, chưa có giờ bắt đầu, từ năm 2026) cho các tài khoản YouTube đã đặt cookie: video sớm nhất
+     cho tài khoản 1, video sau cho tài khoản 2, rồi 3, rồi quay lại 1. Tài khoản không được chia video nào thì không
+     có job.
+   - `read`: một job cho mỗi tài khoản, chạy song song trên máy riêng của GitHub, mỗi job chỉ có cookie của tài khoản
+     mình. `run_running.py read` đọc phần video của nó như `run_unread.py`: tối đa 6 video, nghỉ 60 giây giữa hai video,
+     không mở video mới sau 240 phút. Video đang phát hay YouTube còn đang xử lý thì để lần sau. YouTube từ chối một tài
+     khoản thì chỉ job đó dừng (đỏ, trang tóm tắt ghi lý do), các tài khoản khác đọc tiếp. `exchange.py store
+     --account=N` giữ những gì job đó đọc trong `state/account-N.tar.gz`.
+   - `fills`: chạy cả khi một tài khoản lỗi. Lấy lại ván và phần đọc của mọi tài khoản (bản mới nhất của mỗi tệp thắng),
+     `run_running.py fills` chạy `patches.py` và gộp tóm tắt các tài khoản, rồi `exchange.py store` gửi `patches.jsonl`
+     cùng các danh sách bên cạnh về `outbox/latest.tar.gz` và giữ kết quả đọc, lượt quét đồng hồ của các ván còn gửi
+     trong `state/state.tar.gz` để lần sau không đọc lại.
+3. **Người điền trên máy chủ** (bằng `root`), như `apply_fills.py` vẫn làm (trong `importer_access.sh grant`/`revoke`):
+
+   ```bash
+   cd /opt/aov-project/research/video-recorder
+   set -a; . /etc/aov/recorder-exchange.env; set +a
+   python3 exchange.py receive /var/lib/aov-recorder/received
+   FILLS_PATCHES=/var/lib/aov-recorder/received/out/patches.jsonl FILLS_LEDGER=/var/lib/aov-recorder/fills.jsonl \
+     python3 apply_fills.py check
+   ```
+
+   rồi `apply` thay cho `check`. `patches.jsonl` gồm mọi ván đã đọc của các giải còn gửi, nên lần sau sổ `fills.jsonl`
+   bỏ qua ván đã điền. Ảnh thẻ chọn mà bộ đọc không nhận ra nằm trong `received/faces/unread/` (`faces.py`).
+
+Workflow không tạo ván, không ghi tỷ số, không công bố gì: nó chỉ đọc các ván đã có (thường nhập từ Liquipedia) cùng link
+video của chúng.
+
+**Tách khỏi các luồng đọc trên máy chủ và laptop.** Các luồng đó đọc ván trước năm 2026 (ADR-059), còn workflow chỉ đọc
+ván từ năm 2026 của giải đang chạy, nên hai bên không bao giờ giữ cùng một ván hay một video. Dữ liệu của bên gửi nằm
+riêng trong `/var/lib/aov-recorder`, sổ điền riêng `fills.jsonl`, và `apply_fills.py` chỉ điền ô trống. Cookie của
+GitHub nên là tài khoản Google khác với mọi tài khoản các luồng kia đang dùng: một tài khoản bị YouTube hỏi lại hay
+đổi cookie thì chỉ phía đó dừng. Trên mỗi lần đẩy mã vào các thư mục này, workflow chỉ kiểm tra bộ đọc cài và nạp được, không cần secret.
+
+### Cài một lần
+
+1. **Cloudflare**: tạo bucket R2 `aov-recorder-exchange` (Standard, không custom domain, không bật `r2.dev`), rồi một R2 API
+   token quyền "Object Read & Write" chỉ cho bucket đó.
+2. **Secret của kho trên GitHub** (Settings → Secrets and variables → Actions). `gh secret set <TÊN>` hỏi giá trị, nên giá
+   trị không nằm trong lịch sử lệnh:
+
+   | Secret | Giá trị |
+   |---|---|
+   | `RECORDER_R2_ACCOUNT_ID` | Account ID của Cloudflare |
+   | `RECORDER_R2_ACCESS_KEY_ID` | Access Key ID của token trên |
+   | `RECORDER_R2_SECRET_ACCESS_KEY` | Secret Access Key của token trên |
+   | `YT_COOKIES_B64` | base64 của `cookies.txt` (định dạng Netscape) của tài khoản YouTube thứ nhất |
+   | `YT_COOKIES_B64_2`, `YT_COOKIES_B64_3` | Không bắt buộc: cookie của tài khoản thứ hai, thứ ba; có bao nhiêu tài khoản thì chia video cho bấy nhiêu job |
+
+   ```bash
+   base64 -w0 cookies.txt | gh secret set YT_COOKIES_B64 --repo TH-NDang/aov-project
+   ```
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("cookies.txt")) | gh secret set YT_COOKIES_B64 --repo TH-NDang/aov-project
+   ```
+
+   Tài khoản thứ hai, thứ ba làm y như vậy với tên `YT_COOKIES_B64_2`, `YT_COOKIES_B64_3`, mỗi tài khoản một tệp cookie
+   xuất riêng. Xoá secret của một tài khoản thì lần sau chia video cho các tài khoản còn lại.
+
+   Xoá `cookies.txt` sau đó. Workflow giải mã cookie vào một tệp chỉ tài khoản của job đọc được, không in ra, xoá ở bước
+   cuối dù job lỗi; yt-dlp chỉ thấy bản sao trong thư mục tạm (`ytsource.py`). Nên xuất cookie từ một cửa sổ ẩn danh rồi
+   đóng cửa sổ đó, để YouTube không thay cookie, và nên dùng tài khoản Google phụ vì máy GitHub là máy trung tâm dữ liệu.
+   GitHub không ghi lại cookie đã làm mới, nên cookie sẽ hết hạn: khi lần chạy dừng vì YouTube từ chối, xuất lại và đặt
+   lại secret. Tên bucket khác thì đặt biến `RECORDER_R2_BUCKET` của kho (Variables).
+3. **Máy chủ**: tệp `/etc/aov/recorder-exchange.env` (quyền `600`, chủ `root`) chứa `RECORDER_R2_ACCOUNT_ID=`,
+   `RECORDER_R2_ACCESS_KEY_ID=`, `RECORDER_R2_SECRET_ACCESS_KEY=` của cùng token, rồi:
+
+   ```bash
+   sudo cp /opt/aov-project/infra/systemd/aov-recorder-send.* /etc/systemd/system/
+   sudo systemctl daemon-reload && sudo systemctl start aov-recorder-send.service
+   journalctl -u aov-recorder-send.service -n 20
+   ```
+
+   Lần gửi đầu ổn thì bật timer: `sudo systemctl enable --now aov-recorder-send.timer`. Unit đọc Wiki qua
+   `https://athahub.com` và cơ sở dữ liệu qua `docker exec aov-stack-postgres-1`; khác thì đổi `AOV_WIKI`,
+   `AOV_DB_CONTAINER` trong tệp env trên.
+
+Kho mã công khai nên log của workflow ai cũng xem được: job không tải artifact nào lên, chỉ in số ván và mã video. Pull
+request từ fork không nhận secret.
 
 ## Kiểm thử
 

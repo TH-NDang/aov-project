@@ -1,0 +1,247 @@
+# Reads the games of the running tournaments from their YouTube videos (research/video-recorder/run_running.py) and
+# hands the fills back to the server through the private R2 exchange bucket (exchange.py, ADR-060). athahub only
+# answers its owner's address, so these jobs never reach it: the server sends the games and applies the fills.
+#
+# plan    fetches the games and shares the waiting videos between the YouTube accounts whose cookies are set
+# read    one job per account, side by side, each with its own cookies and its own share of the videos
+# fills   puts the readings together, builds the fills and sends them back
+#
+# Repository secrets, never printed:
+#   YT_COOKIES_B64, YT_COOKIES_B64_2, YT_COOKIES_B64_3
+#                                    base64 of a Netscape cookies.txt of one YouTube account each (README of the
+#                                    recorder); the first is needed, the other two add accounts
+#   RECORDER_R2_ACCOUNT_ID           Cloudflare account of the exchange bucket
+#   RECORDER_R2_ACCESS_KEY_ID        an R2 token limited to that bucket
+#   RECORDER_R2_SECRET_ACCESS_KEY
+# Repository variable, optional: RECORDER_R2_BUCKET (default aov-recorder-exchange).
+#
+# The repository is public: the jobs upload no artifact and print counts and video ids only. Pull requests from forks
+# get no secrets; on a push or a pull request only the check job runs, to see that the reader installs and loads.
+name: running-tournaments
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Videos each account reads at most in this run
+        type: number
+        default: 6
+      rest:
+        description: Seconds of rest between two videos of one account
+        type: number
+        default: 60
+      budget:
+        description: Minutes after which no new video is started
+        type: number
+        default: 240
+  # Off until the owner agrees to a schedule: every six hours would be "15 */6 * * *".
+  # schedule:
+  #   - cron: "15 */6 * * *"
+  push:
+    paths:
+      - "research/video-recorder/**"
+      - "infra/image-reader/requirements.txt"
+      - ".github/actions/video-reader-setup/**"
+      - ".github/workflows/running-tournaments.yml"
+  pull_request:
+    paths:
+      - "research/video-recorder/**"
+      - "infra/image-reader/requirements.txt"
+      - ".github/actions/video-reader-setup/**"
+      - ".github/workflows/running-tournaments.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  # One reading at a time, never cancelled: the state of a run is the start of the next.
+  group: running-tournaments-${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && 'read' || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+      - uses: ./.github/actions/video-reader-setup
+
+  plan:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: research/video-recorder
+    outputs:
+      matrix: ${{ steps.share.outputs.matrix }}
+      jobs: ${{ steps.share.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+
+      # Fetching and sharing use the standard library only.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Fetch the games the server sent
+        env:
+          RECORDER_R2_ACCOUNT_ID: ${{ secrets.RECORDER_R2_ACCOUNT_ID }}
+          RECORDER_R2_ACCESS_KEY_ID: ${{ secrets.RECORDER_R2_ACCESS_KEY_ID }}
+          RECORDER_R2_SECRET_ACCESS_KEY: ${{ secrets.RECORDER_R2_SECRET_ACCESS_KEY }}
+          RECORDER_R2_BUCKET: ${{ vars.RECORDER_R2_BUCKET }}
+        run: |
+          echo "RECORDER_DATA=$RUNNER_TEMP/recorder" >> "$GITHUB_ENV"
+          RECORDER_DATA="$RUNNER_TEMP/recorder" python exchange.py fetch --env="$GITHUB_ENV"
+
+      # Only whether each secret is set reaches this step, never its value.
+      - name: Share the videos between the YouTube accounts
+        id: share
+        env:
+          ACCOUNT_1: ${{ secrets.YT_COOKIES_B64 != '' }}
+          ACCOUNT_2: ${{ secrets.YT_COOKIES_B64_2 != '' }}
+          ACCOUNT_3: ${{ secrets.YT_COOKIES_B64_3 != '' }}
+        run: |
+          accounts=""
+          for n in 1 2 3; do
+            set_var="ACCOUNT_$n"
+            if [ "${!set_var}" = "true" ]; then accounts="$accounts,$n"; fi
+          done
+          if [ -z "$accounts" ]; then
+            echo "::error::No YouTube cookies: set the repository secret YT_COOKIES_B64."
+            exit 1
+          fi
+          python run_running.py plan --accounts="${accounts#,}" --output="$GITHUB_OUTPUT"
+
+  read:
+    needs: plan
+    if: needs.plan.outputs.jobs != '0'
+    name: read (account ${{ matrix.account }})
+    runs-on: ubuntu-latest
+    # A job may run six hours; the reading step stops earlier so that what it read is still kept.
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    defaults:
+      run:
+        working-directory: research/video-recorder
+    env:
+      YTDLP_JS_RUNTIME: node
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      ACCOUNT: ${{ matrix.account }}
+      VIDEOS: ${{ matrix.videos }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+
+      - uses: ./.github/actions/video-reader-setup
+
+      - name: Fetch the games the server sent
+        id: games
+        env:
+          RECORDER_R2_ACCOUNT_ID: ${{ secrets.RECORDER_R2_ACCOUNT_ID }}
+          RECORDER_R2_ACCESS_KEY_ID: ${{ secrets.RECORDER_R2_ACCESS_KEY_ID }}
+          RECORDER_R2_SECRET_ACCESS_KEY: ${{ secrets.RECORDER_R2_SECRET_ACCESS_KEY }}
+          RECORDER_R2_BUCKET: ${{ vars.RECORDER_R2_BUCKET }}
+        run: |
+          echo "RECORDER_DATA=$RUNNER_TEMP/recorder" >> "$GITHUB_ENV"
+          RECORDER_DATA="$RUNNER_TEMP/recorder" python exchange.py fetch --env="$GITHUB_ENV"
+
+      # The file is readable by this user only, never printed, and removed by the last step whatever happens.
+      - name: Put this account's YouTube cookies in a private file
+        env:
+          YT_COOKIES_B64: >-
+            ${{ matrix.account == 1 && secrets.YT_COOKIES_B64
+            || matrix.account == 2 && secrets.YT_COOKIES_B64_2
+            || matrix.account == 3 && secrets.YT_COOKIES_B64_3 || '' }}
+        run: |
+          if [ -z "$YT_COOKIES_B64" ]; then
+            echo "::error::The cookies of account $ACCOUNT are not set."
+            exit 1
+          fi
+          folder="$RUNNER_TEMP/youtube"
+          mkdir -p "$folder"
+          chmod 700 "$folder"
+          umask 077
+          # Line breaks and carriage returns that a Windows shell may add to the secret are dropped before decoding.
+          if ! printf '%s' "$YT_COOKIES_B64" | tr -d '\r\n ' | base64 --decode >"$folder/cookies.txt" 2>/dev/null; then
+            rm -f "$folder/cookies.txt"
+            echo "::error::The cookies of account $ACCOUNT are not valid base64."
+            exit 1
+          fi
+          if ! grep -q "youtube\.com$(printf '\t')" "$folder/cookies.txt"; then
+            rm -f "$folder/cookies.txt"
+            echo "::error::The cookies of account $ACCOUNT are not a Netscape cookies.txt with youtube.com cookies."
+            exit 1
+          fi
+          echo "YOUTUBE_COOKIES=$folder/cookies.txt" >> "$GITHUB_ENV"
+
+      - name: Read this account's videos
+        timeout-minutes: 320
+        env:
+          LIMIT: ${{ inputs.limit || 6 }}
+          REST: ${{ inputs.rest || 60 }}
+          BUDGET: ${{ inputs.budget || 240 }}
+        run: >-
+          python run_running.py read --account="$ACCOUNT" --videos="$VIDEOS"
+          --limit="$LIMIT" --rest="$REST" --budget="$BUDGET"
+
+      - name: Keep what was read
+        if: always() && steps.games.outcome == 'success'
+        env:
+          RECORDER_R2_ACCOUNT_ID: ${{ secrets.RECORDER_R2_ACCOUNT_ID }}
+          RECORDER_R2_ACCESS_KEY_ID: ${{ secrets.RECORDER_R2_ACCESS_KEY_ID }}
+          RECORDER_R2_SECRET_ACCESS_KEY: ${{ secrets.RECORDER_R2_SECRET_ACCESS_KEY }}
+          RECORDER_R2_BUCKET: ${{ vars.RECORDER_R2_BUCKET }}
+        run: python exchange.py store --account="$ACCOUNT" --videos="$VIDEOS"
+
+      - name: Remove the YouTube cookies
+        if: always()
+        working-directory: .
+        run: rm -rf "$RUNNER_TEMP/youtube"
+
+  fills:
+    needs: [plan, read]
+    # Also after an account was refused or failed: what the others read still makes fills.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.jobs != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: research/video-recorder
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+
+      - uses: ./.github/actions/video-reader-setup
+        with:
+          videos: "false"
+
+      - name: Fetch the games and what every account read
+        env:
+          RECORDER_R2_ACCOUNT_ID: ${{ secrets.RECORDER_R2_ACCOUNT_ID }}
+          RECORDER_R2_ACCESS_KEY_ID: ${{ secrets.RECORDER_R2_ACCESS_KEY_ID }}
+          RECORDER_R2_SECRET_ACCESS_KEY: ${{ secrets.RECORDER_R2_SECRET_ACCESS_KEY }}
+          RECORDER_R2_BUCKET: ${{ vars.RECORDER_R2_BUCKET }}
+        run: |
+          echo "RECORDER_DATA=$RUNNER_TEMP/recorder" >> "$GITHUB_ENV"
+          RECORDER_DATA="$RUNNER_TEMP/recorder" python exchange.py fetch --env="$GITHUB_ENV"
+
+      - name: Build the fills
+        run: python run_running.py fills
+
+      - name: Send the fills and the state back
+        env:
+          RECORDER_R2_ACCOUNT_ID: ${{ secrets.RECORDER_R2_ACCOUNT_ID }}
+          RECORDER_R2_ACCESS_KEY_ID: ${{ secrets.RECORDER_R2_ACCESS_KEY_ID }}
+          RECORDER_R2_SECRET_ACCESS_KEY: ${{ secrets.RECORDER_R2_SECRET_ACCESS_KEY }}
+          RECORDER_R2_BUCKET: ${{ vars.RECORDER_R2_BUCKET }}
+        run: python exchange.py store

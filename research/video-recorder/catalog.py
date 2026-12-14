@@ -20,6 +20,19 @@ PAGE = 100
 HISTORY = os.environ.get("AOV_WIKI_HISTORY")
 # Pictures of heroes kept beside the catalogue, one folder a hero id: old looks the owner named from draft screens.
 FACES = os.path.join(paths.DATA, "faces", "known")
+# A machine that cannot reach the Wiki (GitHub Actions) reads the catalogue that came with the games (exchange.py):
+# an answer missing from the cache is an error at once instead of a request. The day of the heroes' history is the
+# day that catalogue was read.
+OFFLINE = bool(os.environ.get("AOV_WIKI_OFFLINE"))
+DAY = os.environ.get("AOV_WIKI_DAY")
+# Answers are kept for good; the machine that sends the catalogue sets this to read every answer afresh.
+REFRESH = False
+# Every cached answer and icon read since the start, as paths under the cache folder, for exchange.py to send.
+TOUCHED: set[str] = set()
+
+
+def _today() -> str:
+    return DAY or datetime.date.today().isoformat()
 
 
 def _get(base: str, path: str, params: dict, tag: str = "") -> dict | list:
@@ -28,9 +41,12 @@ def _get(base: str, path: str, params: dict, tag: str = "") -> dict | list:
     url = f"{base}{path}?{query}"
     key = hashlib.sha1((url + tag).encode()).hexdigest()
     file = os.path.join(CACHE, "api", key + ".json")
-    if os.path.exists(file):
+    TOUCHED.add(os.path.relpath(file, CACHE))
+    if os.path.exists(file) and not REFRESH:
         with open(file, encoding="utf-8") as handle:
             return json.load(handle)
+    if OFFLINE:
+        raise urllib.error.URLError(f"{path} is not in the catalogue sent with the games")
     request = urllib.request.Request(url, headers={"User-Agent": "aov-video-recorder/0"})
     with urllib.request.urlopen(request, timeout=30) as answer:
         data = json.loads(answer.read())
@@ -72,13 +88,15 @@ def history(base: str, hero_id: str, locale: str) -> list[dict]:
     Wiki cannot be reached."""
     try:
         return _get(HISTORY or base, f"/api/wiki/v1/heroes/{hero_id}/history", {"locale": locale},
-                    datetime.date.today().isoformat())["items"]
+                    _today())["items"]
     except urllib.error.HTTPError as error:
         if error.code != 404:
             print("hero history not read:", hero_id, error.code)
         return []
     except (urllib.error.URLError, OSError) as error:
-        print("hero history not read:", hero_id, repr(error)[:120])
+        # The sending machine found no history for this hero (not published), so none came with the catalogue.
+        if not OFFLINE:
+            print("hero history not read:", hero_id, repr(error)[:120])
         return []
 
 
@@ -148,6 +166,7 @@ def icon_fetch(url: str) -> bytes:
             return handle.read()
     key = hashlib.sha1(url.encode()).hexdigest()
     file = os.path.join(CACHE, "icons", key)
+    TOUCHED.add(os.path.relpath(file, CACHE))
     if os.path.exists(file):
         with open(file, "rb") as handle:
             return handle.read()

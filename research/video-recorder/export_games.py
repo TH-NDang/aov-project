@@ -2,6 +2,7 @@
 JSON file a machine without the database (the VPS) reads through RECORDER_GAMES.
 
 Usage: python export_games.py <out.json> "<tournament name>" ...
+       python export_games.py <out.json> --running   (the tournaments running now, games.running)
 """
 
 from __future__ import annotations
@@ -45,7 +46,10 @@ def export(names: list[str]) -> list[dict]:
 
 def main():
     target, names = sys.argv[1], sys.argv[2:]
-    found = export(names)
+    if names == ["--running"]:
+        names = games.running()
+        print("running:", ", ".join(names) or "none")
+    found = export(names) if names else []
     with open(target, "w", encoding="utf-8") as handle:
         json.dump(found, handle, ensure_ascii=False)
     print(len(found), "games written to", target)

@@ -7,6 +7,13 @@ import os
 import subprocess
 
 CONTAINER = os.environ.get("AOV_DB_CONTAINER", "wiki-service-postgres-1")
+# The login of the community database: "wiki" in the laptop copy, "community" on the server (infra/postgres).
+DB_USER = os.environ.get("AOV_DB_USER", "wiki")
+# The days around a tournament's own that count as running, as the YouTube updates of the server count them
+# (community.tournament-updates.days-before/after, ADR-049), in the zone of the Vietnamese broadcasts.
+DAYS_BEFORE = 1
+DAYS_AFTER = 3
+ZONE = "Asia/Ho_Chi_Minh"
 # A machine without the database (the VPS) reads the games from a file exported on the laptop instead:
 # a JSON list of {id, version, content, tournament}.
 GAMES_FILE = os.environ.get("RECORDER_GAMES")
@@ -59,7 +66,7 @@ def roster(game_id: str) -> list[dict]:
 
 def _query(sql: str) -> list[str]:
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
-    out = subprocess.run(["docker", "exec", CONTAINER, "psql", "-U", "wiki", "-d", "community", "-At", "-c", sql],
+    out = subprocess.run(["docker", "exec", CONTAINER, "psql", "-U", DB_USER, "-d", "community", "-At", "-c", sql],
                          capture_output=True, env=env, timeout=120, encoding="utf-8", errors="replace")
     if out.returncode != 0:
         raise RuntimeError(out.stderr.strip()[:500])
@@ -143,3 +150,18 @@ def timed_by_tournament(names: list[str]) -> list[dict]:
         where g.deleted_at is null and t.content->>'name' in ({quoted})
           and (g.content->>'sourceTimestampSeconds') is not null and (g.content->>'durationSeconds') is not null""")
     return [json.loads(r) for r in rows]
+
+
+def running() -> list[str]:
+    """Names of the tournaments played today, give or take the days the server's YouTube updates follow them: from
+    DAYS_BEFORE days before the first day to DAYS_AFTER days after the last, not in the trash and with their Admin
+    switch to read the broadcasts on: the tournaments of BroadcastFollowRepository.playedBetween."""
+    rows = _query(f"""select t.content->>'name' from tournament.tournament t
+          join tournament.competition_plan p on p.id = t.id
+          left join tournament.broadcast_follow f on f.tournament_id = t.id
+         where t.deleted_at is null and coalesce(f.enabled, true) and t.content->>'startsOn' is not null
+           and cast(t.content->>'startsOn' as date) <= (now() at time zone '{ZONE}')::date + {DAYS_BEFORE}
+           and cast(coalesce(t.content->>'endsOn', t.content->>'startsOn') as date)
+               >= (now() at time zone '{ZONE}')::date - {DAYS_AFTER}
+         order by cast(t.content->>'startsOn' as date), t.id""")
+    return list(dict.fromkeys(rows))

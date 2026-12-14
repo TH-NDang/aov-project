@@ -1,0 +1,12 @@
+# Every three hours, so that a reading on GitHub finds the games of the day. A run that is still busy is not started
+# twice.
+[Unit]
+Description=Send the games of the running tournaments every three hours
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=3h
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target
