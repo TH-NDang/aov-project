@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router"
 import { PhoneDock } from "@aov/ui/components/phone-dock"
 import { GameIcon, type GameIconName } from "@aov/ui/components/game-icons"
 import { useCommunitySession } from "../lib/stream-auth"
-import { inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
+import { CREATORS_PATH, inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
 import { useOwnProfile } from "../lib/profile-api"
 import { CommunitySessionButton } from "./community-session"
 import { StreamIcon } from "./stream-icon"
@@ -38,7 +38,7 @@ const PLACES: Place[] = [
     here: (path) => /^\/(competitions|matches|games)(\/|$)/.test(path),
   },
   {
-    to: "/teams",
+    to: CREATORS_PATH,
     label: PEOPLE_PLACE_NAME[0],
     english: PEOPLE_PLACE_NAME[1],
     icon: "three-friends",

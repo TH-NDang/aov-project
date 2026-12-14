@@ -5,7 +5,7 @@ import { useStreamLocale } from "./stream-locale"
 import "./people-kinds.css"
 
 /**
- * The lists of the scene's people as one row: teams, players, staff and creators. The open one is the page's title,
+ * The lists of the scene's people as one row: creators, teams, players and staff. The open one is the page's title,
  * with its count beside it on wide screens; a phone draws the row as a switch of four parts. The open list is
  * kept, so the main place opens on it the next time.
  */

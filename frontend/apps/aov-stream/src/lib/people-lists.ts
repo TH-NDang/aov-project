@@ -13,10 +13,10 @@ export const peopleListPath = (kind: Kind) => PEOPLE_LISTS.find((list) => list.k
 /** The creators' YouTube channels, the fourth list of the scene's people. */
 export const CREATORS_PATH = "/creators"
 
-/** The scene's people as one main place: the three lists of competitions and the creators, in this order. */
+/** The scene's people as one main place: the creators first, then the three lists of competitions. */
 export const PEOPLE_PLACE: readonly { path: string; name: readonly [string, string] }[] = [
-  ...PEOPLE_LISTS,
   { path: CREATORS_PATH, name: ["Nhà sáng tạo", "Creators"] },
+  ...PEOPLE_LISTS,
 ]
 export const PEOPLE_PLACE_NAME = ["Cộng đồng", "Community"] as const
 /** Whether an address is one of the place's lists or a page of their teams, players and staff. */
@@ -24,7 +24,7 @@ export const inPeoplePlace = (path: string) => /^\/(teams|players|people|creator
 
 const LAST_LIST = "aov-stream:people-list"
 
-/** The list of the place the reader opened last, so the main place opens where they left it; teams at first. */
+/** The list of the place the reader opened last, so the main place opens where they left it; creators at first. */
 export function lastPeopleList() {
   try {
     const kept = localStorage.getItem(LAST_LIST)
