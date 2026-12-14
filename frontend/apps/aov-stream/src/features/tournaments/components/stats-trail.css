@@ -20,4 +20,12 @@
     display: grid;
     gap: 0;
   }
+  /* What is counted at the start of the line, the steps to the ones before and after at its end. */
+  .tn-stats-trail-line {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
 }

@@ -3,8 +3,10 @@ import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { MoreRows } from "../../../components/more-rows"
+import { PageBar } from "../../../components/page-bar"
 import { PlaceTrail, useSections } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -39,8 +41,13 @@ export function CompetitionDirectory() {
   const schedule = useDirectorySchedule(query.data, filters)
   const whole = schedule.schedule
   const { tournaments } = useSections()
+  const compact = usePageLayout() === "compact"
   return (
     <StreamShell
+      bar={
+        compact &&
+        whole && <PageBar title={text("Lịch & kết quả", "Schedule & results")} up="/competitions" />
+      }
       search={{
         value: filters.search,
         onChange: (value) => update("q", value),
@@ -72,7 +79,9 @@ export function CompetitionDirectory() {
       />
       <div className="tn-directory cp-container">
         <h1 className="sr-only">{whole ? text("Lịch thi đấu", "Schedule") : text("Giải đấu", "Tournaments")}</h1>
-        {whole && <PlaceTrail places={[tournaments]} current={text("Lịch & kết quả", "Schedule & results")} />}
+        {whole && !compact && (
+          <PlaceTrail places={[tournaments]} current={text("Lịch & kết quả", "Schedule & results")} />
+        )}
         {query.isPending ? (
           <DirectorySkeleton schedule={whole} />
         ) : query.isError && !query.data ? (
