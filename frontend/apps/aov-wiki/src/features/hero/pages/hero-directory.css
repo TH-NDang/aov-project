@@ -17,9 +17,12 @@
   padding: 12px 14px 14px;
   background: var(--aov-surface);
 }
+/* The head keeps the height of the bar of orders, which arrives with the list. */
 .wiki-hero-finder-head {
   display: flex;
   min-width: 0;
+  min-height: 50px;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px 12px;
   padding-bottom: 12px;
@@ -46,8 +49,8 @@
 }
 
 /*
- * Compact layout: the heading of the list, pinned under the header: its name, how many heroes it holds, while filtered
- * the way back to all of them, then the button for every filter and the order, so both stay in reach down the list.
+ * Compact layout: the heading of the list, pinned under the header: its name, how many heroes it holds and, while
+ * filtered, the way back to all of them. The filters and the order are in the dock at the bottom of the screen.
  */
 .wiki-hero-list-heading {
   position: sticky;
@@ -87,13 +90,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Pushes what follows the count (the way back to all heroes, the order) to the end of the line. */
+.wiki-hero-heading-gap {
+  min-width: 0;
+  flex: 1 1 0;
+}
 .wiki-hero-clear {
   display: inline-flex;
   min-height: 32px;
   flex: none;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
   color: var(--aov-accent);
   font: var(--wiki-type-category);
   white-space: nowrap;
@@ -151,72 +158,6 @@
 .wiki-hero-list-state button:disabled {
   opacity: 0.5;
   cursor: wait;
-}
-
-/* The lanes, then the roles, each a line of marks over the list. */
-.wiki-hero-mark-filters {
-  display: grid;
-  gap: 6px;
-  margin: 2px 0 10px;
-}
-.wiki-hero-sheet-group {
-  min-width: 0;
-  border: 0;
-  padding: 0;
-}
-.wiki-hero-sheet-group > legend {
-  font: var(--wiki-type-meta);
-  margin-bottom: 8px;
-  padding: 0;
-  color: var(--drawer-muted, var(--aov-muted));
-}
-/* Three across, which the five lanes and the six roles both fill without leaving one choice alone on a row. */
-.wiki-hero-sheet-group > div {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.wiki-hero-sheet-choice {
-  --wiki-hero-glyph-size: 20px;
-  display: inline-flex;
-  min-width: 0;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--drawer-line, var(--aov-line));
-  border-radius: var(--aov-radius-control);
-  padding: 4px 10px;
-  color: var(--aov-text-soft);
-  font: var(--wiki-type-category);
-  font-weight: 400;
-  text-align: left;
-}
-/* A phone has room for two; the lane left over takes the whole last row. */
-@media (max-width: 519.98px) {
-  .wiki-hero-sheet-group > div {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .wiki-hero-sheet-choice:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
-.wiki-hero-sheet-choice[aria-pressed="true"] {
-  border-color: var(--wiki-edge);
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent-strong);
-}
-/* How many heroes the choice would show, at the end of its row; a choice that would show none is dimmed. */
-.wiki-hero-sheet-count {
-  margin-left: auto;
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-  font-variant-numeric: tabular-nums;
-}
-.wiki-hero-sheet-choice[aria-pressed="true"] .wiki-hero-sheet-count {
-  color: inherit;
-}
-.wiki-hero-sheet-choice[data-empty] {
-  opacity: 0.45;
 }
 
 @media (max-width: 1099.98px) {
