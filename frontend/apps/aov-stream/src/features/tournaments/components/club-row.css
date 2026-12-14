@@ -1,6 +1,6 @@
 /*
- * A team on a line of the list. The head and the lines share their columns: the marks take what the longest season
- * needs, the name what is left.
+ * A team on a line of the list. The head and the lines share their columns: the stage bars keep a fixed width, the
+ * name takes what is left.
  */
 .tn-club-row,
 .tn-club-row-head {
@@ -9,13 +9,13 @@
   /* The first column holds the crest, and before it the place where the list knows places. */
   --club-crest: calc(var(--club-place, 0px) + var(--club-logo));
   display: grid;
-  grid-template-columns: var(--club-crest) minmax(var(--name, 208px), 1fr) minmax(0, var(--season, 560px)) 236px 144px;
+  grid-template-columns: var(--club-crest) minmax(var(--name, 208px), 1fr) minmax(0, 320px) 236px 144px;
   align-items: center;
   column-gap: var(--club-gap);
 }
 .tn-club-row:not([data-heroes]),
 .tn-club-row-head:not([data-heroes]) {
-  grid-template-columns: var(--club-crest) minmax(var(--name, 208px), 1fr) minmax(0, var(--season, 560px));
+  grid-template-columns: var(--club-crest) minmax(var(--name, 208px), 1fr) minmax(0, 320px);
 }
 /* A place takes 24px and the gap before the crest; a shared place such as "13–16" takes more. */
 .tn-club-row[data-placed],

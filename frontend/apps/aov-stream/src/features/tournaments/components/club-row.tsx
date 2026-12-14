@@ -1,17 +1,14 @@
 import { Link } from "react-router"
-import type { CompetitionView } from "@aov/community-contracts"
 import { BanSign } from "@aov/ui/components/draft-marks"
 import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { clubBans, clubHeroes, seasonMarks, seasonStages } from "../../../lib/club-model"
+import { clubBans, clubHeroes } from "../../../lib/club-model"
 import { gamesText, ofMatches, recordText, score } from "../../../lib/feed-words"
-import { stageName } from "../../../lib/match-labels"
 import { ENOUGH_FOR_SHARE, shareWords } from "../../../lib/shares"
 import { statsHref } from "../../../lib/statistics-routes"
 import { teamMatches, teamTally, type TeamRecord } from "../../../lib/team-draft-model"
-import { GameMarks } from "./game-marks"
+import { ClubStages } from "./club-stages"
 import { HeroPortrait } from "./hero-portrait"
 import type { StatsData } from "./stats-data"
 import "./club-row.css"
@@ -19,9 +16,6 @@ import "./club-row.css"
 /** Heroes a line shows of those a team picks, and of those it bans more than the others. */
 const PICKS = 5
 const BANS = 3
-
-/** How tall the mark of a game won is. */
-const HEIGHT = { wide: 26, compact: 22 }
 
 /** The room the places of a list take before the crests: one for places such as "5–6", more for "13–16". */
 export type PlaceRoom = "narrow" | "wide"
@@ -38,7 +32,7 @@ export function ClubRowHead({ heroes, room }: { heroes: boolean; room?: PlaceRoo
   return (
     <div className="tn-club-row-head" data-heroes={heroes || undefined} data-placed={room} aria-hidden="true">
       <span>{text("Đội", "Team")}</span>
-      <span>{text("Từng ván", "Game by game")}</span>
+      <span>{text("Thắng–thua theo vòng", "Won–lost by stage")}</span>
       {heroes && (
         <>
           <span>{text("Hay chọn, số trận", "Usual picks, in matches")}</span>
@@ -49,34 +43,16 @@ export function ClubRowHead({ heroes, room }: { heroes: boolean; room?: PlaceRoo
   )
 }
 
-/** The stages of a season under its marks, each named from where its first game stands. */
-function Stages({ view, record }: { view: CompetitionView; record: TeamRecord }) {
-  return (
-    <span className="tn-club-row-stages" aria-hidden="true">
-      {seasonStages(record).map(({ code, games }, index) => {
-        const stage = view.content.plan.stages.find((item) => item.code === code)
-        return (
-          <span key={index} style={{ flexBasis: `${(games / record.games.length) * 100}%` }}>
-            {stage && stageName(stage.name)}
-          </span>
-        )
-      })}
-    </span>
-  )
-}
-
 /**
- * One team of the list on a line: the place it finished in, its record, every game it played in order, the heroes it
- * picks in most of its matches and those it bans more than the others do. The marks are as long as the team's share of
- * the longest season, so that the seasons compare, and where the list runs through stages each is named under them.
- * The whole line opens the team.
+ * One team of the list on a line: the place it finished in, its record, its games won and lost stage by stage, the
+ * heroes it picks in most of its matches and those it bans more than the others do. The bars are as long as the
+ * team's share of the longest season, so that the seasons compare. The whole line opens the team.
  */
 export function ClubRow({
   data: { view, feed, period },
   record,
   most,
   heroes,
-  staged,
   place,
   room,
 }: {
@@ -86,15 +62,12 @@ export function ClubRow({
   most: number
   /** Whether the games of the competition name their heroes. */
   heroes: boolean
-  /** Whether the games of the list run through more than one stage. */
-  staged: boolean
   /** The place the team finished in, as the table writes it, such as "5–6". */
   place?: string
   /** The room of the places, while the list knows any; a line without a place of its own keeps it empty. */
   room?: PlaceRoom
 }) {
   const { text, languageTag } = useStreamLocale()
-  const height = HEIGHT[usePageLayout()]
   const team = view.content.teams[record.teamId]
   const name = team?.name || text("Đội chưa có thông tin", "No team information yet")
   const { wins, losses } = teamTally(record)
@@ -103,7 +76,6 @@ export function ClubRow({
   const matches = teamMatches(record)
   const picks = clubHeroes(record).slice(0, PICKS)
   const bans = clubBans(feed, record, "own", BANS)
-  const marks = seasonMarks(record)
   const placed = place ? text(`, hạng ${place}`, `, place ${place}`) : ""
   const said = [
     `${name}${placed}: ${recordText({ wins, losses }, text)}`,
@@ -140,10 +112,7 @@ export function ClubRow({
         {rate && <small>{text(`, thắng ${rate}`, `, ${rate} won`)}</small>}
       </span>
       <span className="tn-club-row-season">
-        <span style={{ width: `${(marks.length / most) * 100}%` }}>
-          <GameMarks marks={marks} height={height} fill />
-          {staged && <Stages view={view} record={record} />}
-        </span>
+        <ClubStages view={view} record={record} most={most} />
       </span>
       {heroes && (
         <>

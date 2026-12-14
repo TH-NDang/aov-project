@@ -1,0 +1,57 @@
+/*
+ * A season stage by stage: the name, the bar of games won and lost, the figures, one line each. The name and the
+ * figures keep the same room on every line, so the bars of a list start and are measured alike.
+ */
+.tn-club-stages {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.tn-club-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-club-stages[data-scored] > .tn-club-stage {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}
+.tn-club-stages[data-named] > .tn-club-stage {
+  grid-template-columns: 80px minmax(0, 1fr) 44px;
+}
+.tn-club-stage-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-club-stage-bar {
+  display: flex;
+  min-width: 0;
+}
+.tn-club-stage-score {
+  color: var(--hub-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.tn-club-stage-score > b {
+  color: var(--hub-text-soft);
+  font-weight: 600;
+}
+.tn-club-stages[data-size="head"] {
+  gap: 8px;
+}
+.tn-club-stages[data-size="head"] > .tn-club-stage {
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-club-stages[data-size="head"][data-named] > .tn-club-stage {
+  grid-template-columns: 96px minmax(0, 1fr) 52px;
+}
+.tn-club-stages[data-size="head"] .tn-club-stage-score > b {
+  color: var(--hub-text);
+}

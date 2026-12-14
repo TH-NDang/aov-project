@@ -106,24 +106,3 @@ export function GameTallyLegend({ who }: { who?: string }) {
     </span>
   )
 }
-
-/**
- * The words for the marks, once a list: a mark above the line beside "won", one below it beside "lost", and which way
- * the games run.
- */
-export function GameMarksLegend() {
-  const { text } = useStreamLocale()
-  return (
-    <span className="tn-marks-legend" aria-hidden="true">
-      <span>
-        <i data-won="" />
-        {text("thắng", "won")}
-      </span>
-      <span>
-        <i />
-        {text("thua", "lost")}
-      </span>
-      <span>{text("ván đầu → ván cuối", "first game → last")}</span>
-    </span>
-  )
-}
