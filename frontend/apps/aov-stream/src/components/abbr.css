@@ -40,3 +40,10 @@
   font-weight: 500;
   opacity: 0.85;
 }
+/* The small "i" a phone shows after a short form a tap explains; it stays with the words it follows. */
+.hub-abbr-mark {
+  display: inline-flex;
+  margin-inline-start: 2px;
+  vertical-align: -1px;
+  opacity: 0.6;
+}

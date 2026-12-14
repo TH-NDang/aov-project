@@ -15,6 +15,8 @@ import { daysUntil } from "../lib/countdown"
 import { competitionProgress } from "../lib/stage-phases"
 import { useNow } from "../lib/use-now"
 import "./competition-card.css"
+import { useCompetitionName } from "../lib/use-competition-name"
+import { CompetitionLong } from "./competition-long"
 
 const monogram = (name: string) =>
   name
@@ -103,6 +105,7 @@ export function CompetitionClock({ entry }: { entry: CompetitionView }) {
  */
 export function CompetitionCard({ entry }: { entry: CompetitionView }) {
   const { text } = useStreamLocale()
+  const named = useCompetitionName()
   const { tournament } = entry.content
   const status = competitionStatus(entry.content)
   const won = competitionChampion(entry)
@@ -117,7 +120,8 @@ export function CompetitionCard({ entry }: { entry: CompetitionView }) {
         size="card"
       />
       <span className="tn-card-body">
-        <strong title={tournament.name}>{tournament.name}</strong>
+        <strong title={tournament.name}>{named(entry)}</strong>
+        <CompetitionLong view={entry} />
         <span className="tn-card-meta">
           {tier && <TierEmblem tier={tournament.tier} size={18} label={tier} />}
           {dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}
