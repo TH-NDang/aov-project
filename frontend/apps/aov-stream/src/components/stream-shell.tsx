@@ -17,6 +17,10 @@ import { useCommunitySession } from "../lib/stream-auth"
 import { MusicButton } from "./music-button"
 import { MUSIC_SHOWN } from "../lib/music-switch"
 import { SignInDialog } from "./community-signin"
+import { inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
+
+/** Stands for the people's place in the list below; the link opens the list the reader saw last. */
+const PEOPLE_PLACE_PATH = "/teams"
 
 export const WIKI_URL = publicSiteUrl(import.meta.env.VITE_WIKI_URL, 5173, window.location.origin)
 
@@ -29,7 +33,10 @@ type Destination = {
   active: (path: string) => boolean
 }
 
-/** The same main destinations on desktop and phones; game lookup belongs to tournaments. */
+/**
+ * The same main destinations on desktop and phones: the feed, the competitions (game lookup belongs to them) and the
+ * scene's people.
+ */
 const destinations: Destination[] = [
   {
     to: "/",
@@ -44,8 +51,15 @@ const destinations: Destination[] = [
     label: "Giải đấu",
     english: "Tournaments",
     icon: "trophy-cup",
-    // Who plays belongs to the competitions: their lists and pages are found from Tournaments.
-    active: (path) => /^\/(competitions|matches|games|teams|players|people)(\/|$)/.test(path),
+    active: (path) => /^\/(competitions|matches|games)(\/|$)/.test(path),
+  },
+  {
+    // The place opens on the list the reader saw last (people-lists.ts).
+    to: PEOPLE_PLACE_PATH,
+    label: PEOPLE_PLACE_NAME[0],
+    english: PEOPLE_PLACE_NAME[1],
+    icon: "three-friends",
+    active: inPeoplePlace,
   },
 ]
 
@@ -125,7 +139,11 @@ export function StreamShell({
   const topnav = (
     <nav className="hub-topnav" aria-label={text("Điều hướng chính", "Main navigation")}>
       {destinations.map((item) => (
-        <Link key={item.to} to={item.to} aria-current={item.active(pathname) ? "page" : undefined}>
+        <Link
+          key={item.to}
+          to={item.to === PEOPLE_PLACE_PATH ? lastPeopleList() : item.to}
+          aria-current={item.active(listedAt?.split("?")[0] ?? pathname) ? "page" : undefined}
+        >
           <GameIcon name={item.icon} size={18} />
           {text(item.label, item.english)}
         </Link>

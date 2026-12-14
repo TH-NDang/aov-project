@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react"
-import { Link, useLocation, useSearchParams } from "react-router"
+import { useLocation, useSearchParams } from "react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { personRoleLabels, type PersonRole } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
@@ -8,7 +8,7 @@ import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import { personRoleEnglish, regionName } from "../../../components/community-ui"
 import { ParticipantCard } from "../../../components/participant-list"
-import { PlaceTrail, useSections } from "../../../components/place-trail"
+import { PeopleKinds } from "../../../components/people-kinds"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamHead } from "../../../components/stream-head"
 import { StreamShell } from "../../../components/stream-shell"
@@ -36,7 +36,6 @@ export function PeoplePage() {
   const region = params.get("region") || ""
   const role = (params.get("role") || "") as PersonRole | ""
   const name = params.get("name") || ""
-  const { tournaments } = useSections()
   const query = useInfiniteQuery({ ...participantsQuery(kind, "", 100), staleTime: 5 * 60_000 })
   const { hasNextPage, isFetching, isFetchNextPageError, fetchNextPage } = query
   useEffect(() => {
@@ -93,21 +92,13 @@ export function PeoplePage() {
         )}
       />
       <div className="cp-container pp-page">
-        {/* On a phone the bar's own Tournaments tab already says where the list stands. */}
-        {!compact && <PlaceTrail places={[tournaments]} />}
         <header className="pp-head">
-          <nav className="pp-kinds" aria-label={text("Danh sách", "Lists")}>
-            {PEOPLE_LISTS.map((entry) => (
-              <Link key={entry.kind} to={entry.path} replace aria-current={entry.kind === kind ? "page" : undefined}>
-                {entry.kind === kind ? <h1>{text(...entry.name)}</h1> : text(...entry.name)}
-                {entry.kind === kind && total != null && <small>{total.toLocaleString(languageTag)}</small>}
-              </Link>
-            ))}
-          </nav>
+          <PeopleKinds path={list.path} total={total} />
           {complete && regions.length > 1 && (
             <div className="hub-pills pp-chips" role="group" aria-label={text("Khu vực", "Region")}>
               <button type="button" aria-pressed={!region} onClick={() => set("region", "")}>
                 {text("Mọi khu vực", "All regions")}
+                {compact && <small>{items.length.toLocaleString(languageTag)}</small>}
               </button>
               {regions.map(({ key, count }) => (
                 <button key={key} type="button" aria-pressed={region === key} onClick={() => set("region", key)}>

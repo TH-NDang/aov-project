@@ -99,7 +99,7 @@ export function TeamPage() {
 
 function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
   const { text, languageTag } = useStreamLocale()
-  const { tournaments } = useSections()
+  const { people } = useSections()
   const now = useNow()
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
@@ -132,7 +132,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
       <PageHead
         tint={team.name}
         lights={[{ src: team.logoUrl, darkSrc: team.logoDarkUrl, at: "left" }]}
-        places={[tournaments, { to: "/teams", name: text("Đội tuyển", "Teams") }]}
+        places={[people, { to: "/teams", name: text("Đội tuyển", "Teams") }]}
         mark={
           <span className="pt-mark">
             <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />

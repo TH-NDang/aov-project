@@ -29,25 +29,52 @@ export function ChannelViewer({
   link,
   open,
   onOpenChange,
+  startWith,
 }: {
   pageId: string
   link: ProfileLink
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** A video pressed outside the panel, which plays as the panel opens. */
+  startWith?: YouTubeVideo | null
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" showCloseButton={false} className="pf-channel" aria-describedby={undefined}>
-        {open && <ChannelBody pageId={pageId} link={link} onClose={() => onOpenChange(false)} />}
+        {open && (
+          <ChannelBody
+            key={startWith?.id}
+            pageId={pageId}
+            link={link}
+            startWith={startWith ?? null}
+            onClose={() => onOpenChange(false)}
+          />
+        )}
       </SheetContent>
     </Sheet>
   )
 }
 
-function ChannelBody({ pageId, link, onClose }: { pageId: string; link: ProfileLink; onClose: () => void }) {
+function ChannelBody({
+  pageId,
+  link,
+  startWith,
+  onClose,
+}: {
+  pageId: string
+  link: ProfileLink
+  startWith: YouTubeVideo | null
+  onClose: () => void
+}) {
   const { text } = useStreamLocale()
   const scroller = useRef<HTMLDivElement>(null)
-  const [playing, setPlaying] = useState<YouTubeVideo | null>(null)
+  const [playing, setPlaying] = useState<YouTubeVideo | null>(startWith)
+  // A video that starts with the panel takes the sound from whatever else plays, as a pressed one does.
+  useEffect(() => {
+    if (!startWith) return
+    watch.pause()
+    music.yieldTo()
+  }, [startWith])
   const [olderWanted, setOlderWanted] = useState(false)
   const [solid, setSolid] = useState(false)
   const channel = useQuery({

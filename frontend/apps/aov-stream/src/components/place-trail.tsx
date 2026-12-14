@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode, type RefObject } from "react"
 import { Link, type LinkProps } from "react-router"
-import { GameIcon } from "@aov/ui/components/game-icons"
+import { GameIcon, type GameIconName } from "@aov/ui/components/game-icons"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
 import { useWayUp } from "../lib/use-way-up"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
@@ -16,7 +17,7 @@ export type Step = { to: string; name: string }
 /** The sections of the bar, which every trail starts from. */
 export function useSections() {
   const { text } = useStreamLocale()
-  const section = (to: string, name: string, icon: "trophy-cup" | "newspaper"): Place => ({
+  const section = (to: string, name: string, icon: GameIconName): Place => ({
     to,
     name,
     mark: <GameIcon name={icon} size={16} />,
@@ -24,6 +25,7 @@ export function useSections() {
   return {
     tournaments: section("/competitions", text("Giải đấu", "Tournaments"), "trophy-cup"),
     feed: section("/", text("Bảng tin", "Feed"), "newspaper"),
+    people: section(lastPeopleList(), text(...PEOPLE_PLACE_NAME), "three-friends"),
   }
 }
 

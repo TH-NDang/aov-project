@@ -93,7 +93,7 @@ export function PlayerPage() {
 
 function PlayerBody({ profile }: { profile: PlayerProfile }) {
   const { text, languageTag } = useStreamLocale()
-  const { tournaments } = useSections()
+  const { people } = useSections()
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
   const { player, lane, seasons, titles, mvps, awards } = profile
@@ -117,7 +117,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
       <PageHead
         tint={player.nickname}
         lights={now ? [{ src: now.team.logoUrl, darkSrc: now.team.logoDarkUrl, at: "left" }] : []}
-        places={[tournaments, { to: "/players", name: text("Tuyển thủ", "Players") }]}
+        places={[people, { to: "/players", name: text("Tuyển thủ", "Players") }]}
         mark={
           <Jersey
             name={player.nickname}

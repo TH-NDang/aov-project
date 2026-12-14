@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router"
 import { PhoneDock } from "@aov/ui/components/phone-dock"
 import { GameIcon, type GameIconName } from "@aov/ui/components/game-icons"
 import { useCommunitySession } from "../lib/stream-auth"
+import { inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
 import { useOwnProfile } from "../lib/profile-api"
 import { CommunitySessionButton } from "./community-session"
 import { StreamIcon } from "./stream-icon"
@@ -17,7 +18,10 @@ type Place = {
   here: (path: string) => boolean
 }
 
-/** The places of the bar, in the order of the wide header's tabs, with the people of the scene beside the competitions. */
+/**
+ * The places of the bar, in the order of the wide header's tabs. The people's place opens on the list the reader saw
+ * last, the teams at first.
+ */
 const PLACES: Place[] = [
   {
     to: "/",
@@ -35,10 +39,10 @@ const PLACES: Place[] = [
   },
   {
     to: "/teams",
-    label: "Đội tuyển",
-    english: "Teams",
+    label: PEOPLE_PLACE_NAME[0],
+    english: PEOPLE_PLACE_NAME[1],
     icon: "three-friends",
-    here: (path) => /^\/(teams|players|people)(\/|$)/.test(path),
+    here: inPeoplePlace,
   },
 ]
 
@@ -71,7 +75,7 @@ const AccountButton = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"bu
 )
 
 /**
- * Stream's bar at the bottom of a phone screen: the feed, the competitions and the teams under the thumb, the search
+ * Stream's bar at the bottom of a phone screen: the feed, the competitions and the scene's people under the thumb, the search
  * raised in the middle and the account sheet at the right end. It replaces the tab row and the round buttons of the
  * phone's top bar. A page that belongs to a list elsewhere than its address says (a team's page under /pages) passes
  * `listedAt`, the address of that list, so the place it was found under stays lit.
@@ -90,15 +94,16 @@ export function StreamPhoneDock({
   const at = listedAt?.split("?")[0] ?? pathname
   const place = (item: Place) => {
     const here = item.here(at)
+    const to = item.here === inPeoplePlace ? lastPeopleList() : item.to
     return (
       <Link
         key={item.to}
-        to={item.to}
+        to={to}
         className="sd-place"
         aria-current={here ? "page" : undefined}
         // A second tap on the open place takes its list back to the top, as a phone's own tab bars do.
         onClick={(event) => {
-          if (!here || pathname !== item.to) return
+          if (!here || pathname !== to) return
           event.preventDefault()
           window.scrollTo({ top: 0, behavior: "smooth" })
         }}

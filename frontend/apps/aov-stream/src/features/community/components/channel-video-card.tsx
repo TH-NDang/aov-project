@@ -34,8 +34,8 @@ export function ChannelVideoCard({ video, playing, onPlay, feature = false }: Ca
       onClick={() => onPlay(video)}
     >
       <span className="pf-video-picture">
-        <Picture videoId={video.id} sharp={feature} />
-        <Corner video={video} />
+        <VideoPicture videoId={video.id} sharp={feature} />
+        <VideoCorner video={video} />
         {playing ? (
           <span className="pf-video-now">{text("Đang phát", "Playing")}</span>
         ) : (
@@ -71,7 +71,7 @@ export function ShortCard({ video, playing, onPlay }: CardProps) {
       aria-label={text(`Phát short: ${video.title}`, `Play short: ${video.title}`)}
       onClick={() => onPlay(video)}
     >
-      <Picture videoId={video.id} sharp={false} />
+      <VideoPicture videoId={video.id} sharp={false} />
       <span className="pf-short-text">
         <span className="pf-short-title">{video.title}</span>
         {video.viewCount != null && (
@@ -86,7 +86,7 @@ export function ShortCard({ video, playing, onPlay }: CardProps) {
 }
 
 /** A stream that is on, or one announced, says so; any other video shows its length. */
-function Corner({ video }: { video: YouTubeVideo }) {
+export function VideoCorner({ video }: { video: YouTubeVideo }) {
   const { text } = useStreamLocale()
   if (video.broadcast === "LIVE") return <span className="pf-video-live">{text("Trực tiếp", "Live")}</span>
   if (video.broadcast === "UPCOMING") return <span className="pf-video-length">{text("Sắp phát", "Upcoming")}</span>
@@ -94,7 +94,7 @@ function Corner({ video }: { video: YouTubeVideo }) {
 }
 
 /** The 1280px picture where one exists; YouTube answers a missing one with a 120px blank, which the small one replaces. */
-function Picture({ videoId, sharp }: { videoId: string; sharp: boolean }) {
+export function VideoPicture({ videoId, sharp }: { videoId: string; sharp: boolean }) {
   const [size, setSize] = useState<"hq720" | "mqdefault">(sharp ? "hq720" : "mqdefault")
   return (
     <img

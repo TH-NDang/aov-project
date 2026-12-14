@@ -13,7 +13,7 @@ import { ProfileMark } from "../../../components/page-mark"
 import { useSections, type Place } from "../../../components/place-trail"
 import type { StageLight } from "../../../components/stage"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { FEED_PAGES_PATH, profileListPath } from "../../../lib/people-lists"
+import { FEED_PAGES_PATH, PEOPLE_PLACE, profileListPath } from "../../../lib/people-lists"
 import "./community.css"
 
 /**
@@ -36,9 +36,10 @@ export function ProfileHead({
   "tint" | "lights" | "coverUrl" | "mark" | "smallMark" | "live" | "name" | "title" | "places"
 >) {
   const { text } = useStreamLocale()
-  const { tournaments, feed } = useSections()
+  const { tournaments, people, feed } = useSections()
   const listed = profileListPath(profile)
   const underFeed = listed === FEED_PAGES_PATH
+  const list = PEOPLE_PLACE.find((entry) => entry.path === listed)
   const compact = usePageLayout() === "compact"
   const { name, avatarUrl, coverUrl } = profile.content!
   const own: StageLight[] = coverUrl
@@ -53,10 +54,12 @@ export function ProfileHead({
         places ??
         (underFeed
           ? [feed, { to: listed, name: text("Trang", "Pages") }]
-          : [
-              tournaments,
-              { to: listed, name: text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind]) },
-            ])
+          : list
+            ? [people, { to: listed, name: text(...list.name) }]
+            : [
+                tournaments,
+                { to: listed, name: text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind]) },
+              ])
       }
       title={name}
       smallMark={<ProfileMark profile={profile} size={28} />}
