@@ -13,6 +13,7 @@ test("the statistics open on their overview", () => {
 
 test("every hero has a list of its own", () => {
   assert.equal(statsHref("c", { part: "heroes" }), "/competitions/c?tab=stats&view=heroes")
+  assert.equal(statsHref("c", { part: "mvps", scope: "GROUP" }), "/competitions/c?tab=stats&view=mvps&in=GROUP")
   assert.equal(placeOf(statsHref("c", { part: "heroes" })).part, "heroes")
 })
 
@@ -102,6 +103,7 @@ test("what is open over the statistics, and what stays behind it", () => {
   const at = (query: string) => new URLSearchParams(query)
   assert.equal(statsPanel(at("tab=stats")), null)
   assert.equal(statsPanel(at("tab=stats&view=heroes")), "heroes")
+  assert.equal(statsPanel(at("tab=stats&view=mvps")), "mvps")
   assert.equal(statsPanel(at("tab=stats&view=teams")), null)
   assert.equal(statsPanel(at("tab=stats&hero=rouie&list=bans")), "hero")
   assert.equal(statsPanel(at("tab=stats&view=teams&club=t1")), "team")

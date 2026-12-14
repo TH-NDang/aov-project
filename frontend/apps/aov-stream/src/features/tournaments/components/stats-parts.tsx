@@ -15,6 +15,7 @@ export const PART_NAMES: Record<StatsPart, readonly [string, string]> = {
   heroes: ["Tướng", "Heroes"],
   teams: ["Đội", "Teams"],
   games: ["Tìm ván", "Find games"],
+  mvps: ["MVP", "MVPs"],
 }
 
 /**

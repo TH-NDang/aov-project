@@ -35,6 +35,7 @@ test("a panel opened over the statistics adds an entry, so Back closes it", () =
   const stats = (search: string) => page("/competitions/aog", `?tab=stats${search}`)
   assert.equal(addsEntry(stats(""), stats("&hero=rouie")), true)
   assert.equal(addsEntry(stats(""), stats("&view=heroes")), true)
+  assert.equal(addsEntry(stats(""), stats("&view=mvps")), true)
   assert.equal(addsEntry(stats("&view=heroes&lane=MID"), stats("&hero=rouie")), true)
   assert.equal(addsEntry(stats(""), stats("&view=games")), true)
   assert.equal(addsEntry(stats("&hero=rouie"), stats("&view=teams&club=fl")), true)

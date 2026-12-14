@@ -5,6 +5,7 @@ import { heroFate, heroList } from "../../../lib/hero-page-model"
 import { namesOf } from "../../../lib/question-words"
 import { statsHref, statsPanel, statsPlace } from "../../../lib/statistics-routes"
 import { teamRecords, type TeamRecord } from "../../../lib/team-draft-model"
+import { MvpBoard } from "./club-mvps"
 import type { StatsData } from "./stats-data"
 import { StatsGames } from "./stats-games"
 import { StatsHeroes } from "./stats-heroes"
@@ -19,7 +20,8 @@ function teamRecord({ feed, whole }: StatsData, teamId: string): TeamRecord | un
 }
 
 /**
- * What the panel over the statistics shows for the address in view: every hero, a hero, a team, the search, or nothing.
+ * What the panel over the statistics shows for the address in view: every hero, a hero, a team, the search, every
+ * player named MVP, or nothing.
  */
 export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPage | null {
   const { text, languageTag } = useStreamLocale()
@@ -68,5 +70,7 @@ export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPag
   }
   if (panel === "games")
     return { key: "games", title: text("Tìm ván", "Find games"), titled: true, body: <StatsGames data={data} /> }
+  if (panel === "mvps")
+    return { key: "mvps", title: text("MVP nhiều nhất", "Most MVPs"), titled: true, body: <MvpBoard data={data} /> }
   return null
 }

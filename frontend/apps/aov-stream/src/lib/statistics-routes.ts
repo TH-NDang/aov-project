@@ -3,9 +3,9 @@ import type { FeedHero } from "./game-feed.ts"
 
 /**
  * The places of a competition's statistics: the overview, which the address leaves out, the list of every hero, the
- * teams, whose pages stand among them, and the games found by their draft.
+ * teams, whose pages stand among them, the games found by their draft, and every player named the best of a game.
  */
-const STATS_PARTS = ["overview", "heroes", "teams", "games"] as const
+const STATS_PARTS = ["overview", "heroes", "teams", "games", "mvps"] as const
 export type StatsPart = (typeof STATS_PARTS)[number]
 
 /** What an address of the statistics opens: a part, or one hero or one team on a page of its own. */
@@ -85,17 +85,17 @@ export function statsHref(competitionId: string, { part, hero, team, list, game,
 }
 
 /**
- * What is open over the statistics, each in a panel of its own: every hero, one hero, one team or the search of the
- * games.
+ * What is open over the statistics, each in a panel of its own: every hero, one hero, one team, the search of the
+ * games or every player named the best of a game.
  */
-export type StatsPanel = "heroes" | "hero" | "team" | "games"
+export type StatsPanel = "heroes" | "hero" | "team" | "games" | "mvps"
 
 export function statsPanel(params: URLSearchParams): StatsPanel | null {
   if (params.get("tab") !== "stats") return null
   if (params.get("hero")) return "hero"
   const view = params.get("view")
   if (view === "teams") return params.get("club") ? "team" : null
-  return view === "heroes" || view === "games" ? view : null
+  return view === "heroes" || view === "games" || view === "mvps" ? view : null
 }
 
 /**
