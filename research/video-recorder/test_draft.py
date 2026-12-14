@@ -93,6 +93,27 @@ class DraftEndTest(unittest.TestCase):
         self.assertEqual(red, [picks[LANE_PLACE.index(place)] for place in range(5)])
 
 
+    def test_camera_frames_after_the_lock_do_not_move_it(self):
+        frames = draft_frames(HEROES)
+        last = frames[-1][0]
+        shapes = [Seen("hero-1", box(x, 735, 70), True, 0.85) for x in (700, 780, 980)]
+
+        d = read(frames + [(last + 2 * n, shapes) for n in range(1, 4)], 1920)
+
+        self.assertEqual(d.lockedSecond, last)
+
+    def test_a_camera_frame_with_more_grey_shapes_than_the_bans_found_does_not_set_the_rows(self):
+        # Only three bans are found on the draft; the camera frame shows six grey shapes and no picks.
+        frames = [(t, [s for s in seen if not s.grey or s.box[0] < 200])
+                  for t, seen in draft_frames(HEROES) if t >= len(TURNS) * 10 - 24]
+        shapes = [Seen("hero-1", box(x, 700, 40), True, 0.85) for x in (700, 760, 820, 980, 1040)]
+        shapes.append(Seen("hero-2", box(1800, 950, 45), True, 0.85))
+
+        d = read(frames + [(frames[-1][0] + 2, shapes)], 1920)
+
+        picks = {HEROES[n] for n, (kind, _) in enumerate(TURNS) if kind == "PICK"}
+        self.assertEqual({t["hero"] for t in d.turns if t["kind"] == "PICK"}, picks)
+
 class BeganTest(unittest.TestCase):
     def test_the_draft_began_at_the_first_frame_with_heroes_before_two_without(self):
         coarse = [(0.0, 0), (20.0, 0), (40.0, 3), (60.0, 0), (80.0, 7), (100.0, 8)]
