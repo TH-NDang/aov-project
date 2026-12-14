@@ -40,10 +40,18 @@
   font-weight: 500;
   opacity: 0.85;
 }
-/* The small "i" a phone shows after a short form a tap explains; it stays with the words it follows. */
-.hub-abbr-mark {
-  display: inline-flex;
-  margin-inline-start: 2px;
-  vertical-align: -1px;
-  opacity: 0.6;
+/*
+ * On a phone a short form a tap explains sits on a faint chip of its own ink, as a tag does: it reads as something to
+ * tap, keeps the line it is in whole, and darkens while its tip is open.
+ */
+.hub-abbr-asked {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.hub-abbr-asked[data-state$="open"] {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  text-decoration-color: transparent;
 }
