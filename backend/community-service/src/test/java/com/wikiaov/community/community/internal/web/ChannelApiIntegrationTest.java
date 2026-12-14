@@ -110,8 +110,8 @@ class ChannelApiIntegrationTest {
                 "draft-" + UUID.randomUUID(), "content", content(link)), 200).path("id").asString();
         var second = publishedPage(link);
 
-        var list = api.send(get(ROOT + "/pages/youtube-channels").param("ids", first + "," + draft)
-                .param("ids", second), null, 200);
+        var list = api.send(get(ROOT + "/pages/youtube-channels").param("ids", first + "," + draft + "," + second),
+                null, 200);
 
         var items = list.path("items");
         assertThat(items.size()).isEqualTo(2);
@@ -119,6 +119,8 @@ class ChannelApiIntegrationTest {
         assertThat(items.get(0).path("url").asString()).isEqualTo(link);
         assertThat(items.get(0).path("channel").path("title").asString()).isEqualTo("Saigon Phantom");
         assertThat(items.get(1).path("pageId").asString()).isEqualTo(second);
+        var repeated = api.send(get(ROOT + "/pages/youtube-channels").param("ids", first, second), null, 200);
+        assertThat(repeated.path("items").size()).isEqualTo(2);
         mvc.perform(get(ROOT + "/pages/youtube-channels").param("ids", first))
                 .andExpect(header().string("Cache-Control", "max-age=300, public"));
     }
