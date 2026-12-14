@@ -85,7 +85,10 @@ export function storedTrail(key: string) {
     stepBackTo(wanted: TrailWanted) {
       return memory.back(entryIndex(), wanted)
     },
-    /** The address of the entry just before the one in view, or null at the start of the visit or where none was kept. */
-    before: () => memory.at(entryIndex() - 1),
+    /**
+     * The address of the entry `steps` before the one in view (the one just before it unless told), or null at the start
+     * of the visit or where none was kept.
+     */
+    before: (steps = 1) => memory.at(entryIndex() - steps),
   }
 }
