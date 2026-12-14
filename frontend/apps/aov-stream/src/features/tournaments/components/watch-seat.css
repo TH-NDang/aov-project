@@ -116,17 +116,13 @@
   right: -5px;
   left: auto;
 }
-/* The plate of the game's MVP: small, under the middle of the hero, over the lower edge of its ring, by its size. */
+/* The mark of the game's MVP: small, under the middle of the hero, over the lower edge of its ring, by its size. */
 .tn-seat .tn-seat-mvp {
+  --aov-mark-size: clamp(8px, var(--seat-face) * 0.26, 10px);
   position: absolute;
   z-index: 1;
   bottom: calc(-1 * var(--room-seat-pad));
   left: 50%;
-  height: clamp(9px, var(--seat-face) * 0.32, 12px);
-  padding: 0 3px;
-  border-radius: 3px;
-  font-size: clamp(7px, var(--seat-face) * 0.235, 9px);
-  letter-spacing: 0.04em;
   translate: -50% 0;
 }
 /* Who played it. */

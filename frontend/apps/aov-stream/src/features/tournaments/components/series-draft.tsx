@@ -93,7 +93,7 @@ export function SeriesDraft({ games, teamIds }: { games: PublishedGame[]; teamId
                             <span className="sr-only">{text("Ván", "Game")} </span>
                             {game.content.number}
                             {winner === teamId ? (
-                              <VictoryMark className="tn-pool-won" />
+                              <VictoryMark className="tn-pool-won" inside />
                             ) : (
                               winner && <span className="sr-only">{text("Thua", "Lost")}</span>
                             )}
