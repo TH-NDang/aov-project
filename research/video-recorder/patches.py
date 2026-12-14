@@ -103,9 +103,12 @@ def builds_of(result: dict, by_id: dict, min_tier: int | None = 2) -> list[dict]
 
 
 def tournament_years() -> dict[str, int]:
-    """The year of each tournament by name, from the laptop database; none when it cannot be reached."""
+    """The year of each tournament by name, from the laptop database (or the games file, RECORDER_GAMES); none when it
+    cannot be reached."""
     try:
         import games
+        if games.GAMES_FILE:
+            return {g["tournament"]: g["year"] for g in games._from_file() if g.get("tournament") and g.get("year")}
         rows = games._query("select json_build_object('name', name, 'year', coalesce(season_year,"
                             " extract(year from starts_on)::int))::text from tournament.tournament"
                             " where deleted_at is null")
@@ -124,11 +127,15 @@ def min_tier_of(tournament: str | None, years: dict[str, int]) -> int | None:
 
 
 def records(ids: list[str]) -> dict[str, dict]:
-    """The current content of the games, from the laptop database; none when it cannot be reached."""
+    """The current content of the games, from the laptop database (or the games file, RECORDER_GAMES); none when it
+    cannot be reached."""
     if not ids:
         return {}
     try:
         import games
+        if games.GAMES_FILE:
+            wanted = set(ids)
+            return {g["id"]: g["content"] for g in games._from_file() if g["id"] in wanted}
         quoted = ",".join(f"'{i}'" for i in ids)
         rows = games._query(f"select json_build_object('id', id, 'content', content)::text from tournament.game"
                             f" where id in ({quoted})")

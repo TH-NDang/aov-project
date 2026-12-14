@@ -1,0 +1,162 @@
+# Reads the games of the running tournaments from their YouTube videos (research/video-recorder/run_running.py) and
+# hands the fills back to the server through the private R2 exchange bucket (exchange.py, ADR-060). athahub only
+# answers its owner's address, so this job never reaches it: the server sends the games and applies the fills.
+#
+# Repository secrets, never printed:
+#   YT_COOKIES_B64                   base64 of a Netscape cookies.txt of a YouTube session (README of the recorder)
+#   RECORDER_R2_ACCOUNT_ID           Cloudflare account of the exchange bucket
+#   RECORDER_R2_ACCESS_KEY_ID        an R2 token limited to that bucket
+#   RECORDER_R2_SECRET_ACCESS_KEY
+# Repository variable, optional: RECORDER_R2_BUCKET (default aov-recorder-exchange).
+#
+# The repository is public: the job uploads no artifact and prints counts and video ids only. Pull requests from forks
+# get no secrets; on a push or a pull request the job only checks that the reader installs and loads.
+name: running-tournaments
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Videos read at most in this run
+        type: number
+        default: 6
+      rest:
+        description: Seconds of rest between two videos
+        type: number
+        default: 60
+      budget:
+        description: Minutes after which no new video is started
+        type: number
+        default: 240
+  # Off until the owner agrees to a schedule: every six hours would be "15 */6 * * *".
+  # schedule:
+  #   - cron: "15 */6 * * *"
+  push:
+    paths:
+      - "research/video-recorder/**"
+      - "infra/image-reader/requirements.txt"
+      - ".github/workflows/running-tournaments.yml"
+  pull_request:
+    paths:
+      - "research/video-recorder/**"
+      - "infra/image-reader/requirements.txt"
+      - ".github/workflows/running-tournaments.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  # One reading at a time, never cancelled: the state of a run is the start of the next.
+  group: running-tournaments-${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && 'read' || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    # A job may run six hours; the reading step stops earlier so that its state is still stored.
+    timeout-minutes: 355
+    defaults:
+      run:
+        working-directory: research/video-recorder
+    env:
+      READING: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}
+      YTDLP_JS_RUNTIME: node
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            research/video-recorder/requirements.txt
+            infra/image-reader/requirements.txt
+
+      # yt-dlp solves YouTube's challenges with a JavaScript runtime.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: Install ffmpeg
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg)
+
+      - name: Install the reader
+        run: python -m pip install --disable-pip-version-check --requirement requirements.txt
+
+      # The text reader's models, pinned by the indra-ocr release; kept between runs.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: indra-ocr-${{ hashFiles('infra/image-reader/requirements.txt') }}
+
+      - name: Load the reader and its models
+        run: |
+          python -c "import exchange, run_running, run_unread"
+          python -c "from indra_ocr import model_dir; model_dir(math=False)"
+          python -m yt_dlp --version
+          ffmpeg -version | head -n 1
+
+      - name: Fetch the games the server sent
+        id: games
+        if: env.READING == 'true'
+        env:
+          RECORDER_R2_ACCOUNT_ID: ${{ secrets.RECORDER_R2_ACCOUNT_ID }}
+          RECORDER_R2_ACCESS_KEY_ID: ${{ secrets.RECORDER_R2_ACCESS_KEY_ID }}
+          RECORDER_R2_SECRET_ACCESS_KEY: ${{ secrets.RECORDER_R2_SECRET_ACCESS_KEY }}
+          RECORDER_R2_BUCKET: ${{ vars.RECORDER_R2_BUCKET }}
+        run: |
+          echo "RECORDER_DATA=$RUNNER_TEMP/recorder" >> "$GITHUB_ENV"
+          RECORDER_DATA="$RUNNER_TEMP/recorder" python exchange.py fetch --env="$GITHUB_ENV"
+
+      # The file is readable by this user only, never printed, and removed by the last step whatever happens.
+      - name: Put the YouTube cookies in a private file
+        if: env.READING == 'true'
+        env:
+          YT_COOKIES_B64: ${{ secrets.YT_COOKIES_B64 }}
+        run: |
+          if [ -z "$YT_COOKIES_B64" ]; then
+            echo "::error::The repository secret YT_COOKIES_B64 is not set."
+            exit 1
+          fi
+          folder="$RUNNER_TEMP/youtube"
+          mkdir -p "$folder"
+          chmod 700 "$folder"
+          umask 077
+          # Line breaks and carriage returns that a Windows shell may add to the secret are dropped before decoding.
+          if ! printf '%s' "$YT_COOKIES_B64" | tr -d '\r\n ' | base64 --decode >"$folder/cookies.txt" 2>/dev/null; then
+            rm -f "$folder/cookies.txt"
+            echo "::error::YT_COOKIES_B64 is not valid base64."
+            exit 1
+          fi
+          if ! grep -q "youtube\.com$(printf '\t')" "$folder/cookies.txt"; then
+            rm -f "$folder/cookies.txt"
+            echo "::error::YT_COOKIES_B64 does not hold a Netscape cookies.txt with youtube.com cookies."
+            exit 1
+          fi
+          echo "YOUTUBE_COOKIES=$folder/cookies.txt" >> "$GITHUB_ENV"
+
+      - name: Read the videos
+        if: env.READING == 'true'
+        timeout-minutes: 320
+        env:
+          LIMIT: ${{ inputs.limit || 6 }}
+          REST: ${{ inputs.rest || 60 }}
+          BUDGET: ${{ inputs.budget || 240 }}
+        run: python run_running.py --limit="$LIMIT" --rest="$REST" --budget="$BUDGET"
+
+      - name: Send the fills and the state back
+        if: always() && steps.games.outcome == 'success'
+        env:
+          RECORDER_R2_ACCOUNT_ID: ${{ secrets.RECORDER_R2_ACCOUNT_ID }}
+          RECORDER_R2_ACCESS_KEY_ID: ${{ secrets.RECORDER_R2_ACCESS_KEY_ID }}
+          RECORDER_R2_SECRET_ACCESS_KEY: ${{ secrets.RECORDER_R2_SECRET_ACCESS_KEY }}
+          RECORDER_R2_BUCKET: ${{ vars.RECORDER_R2_BUCKET }}
+        run: python exchange.py store
+
+      - name: Remove the YouTube cookies
+        if: always()
+        working-directory: .
+        run: rm -rf "$RUNNER_TEMP/youtube"

@@ -18,6 +18,8 @@ import unicodedata
 sys.path.insert(0, os.environ.get("BACKFILL_DIR", "/root/backfill-links"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# The fills to apply: patches.jsonl beside this script, or the one GitHub Actions read (exchange.py receive).
+PATCHES = os.environ.get("FILLS_PATCHES") or os.path.join(HERE, "patches.jsonl")
 LEDGER = os.environ.get("FILLS_LEDGER") or os.path.join(HERE, "ledger.jsonl")
 # Ledgers of earlier rounds, separated by os.pathsep: a part that an earlier round filled in a game is not filled
 # again, so a part the owner cleared since stays clear.
@@ -282,7 +284,7 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
 
 
 def rows(only):
-    with open(os.path.join(HERE, "patches.jsonl"), encoding="utf-8") as handle:
+    with open(PATCHES, encoding="utf-8") as handle:
         for line in handle:
             row = json.loads(line)
             if not only or only in row["tournament"]:

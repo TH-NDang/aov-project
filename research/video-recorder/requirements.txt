@@ -1,3 +1,5 @@
 # The image reader's own pins (infra/image-reader/requirements.txt) plus the stream tools.
 -r ../../infra/image-reader/requirements.txt
 yt-dlp==2026.11.23
+# The scripts yt-dlp solves YouTube's challenges with (its "default" extra), run by node or deno.
+yt-dlp-ejs==0.8.0
