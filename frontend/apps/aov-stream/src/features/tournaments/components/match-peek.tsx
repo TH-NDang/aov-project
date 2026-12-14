@@ -99,7 +99,8 @@ function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; 
   const { text } = useStreamLocale()
   const { mvpPlayerId, winner } = game.content
   const map = side.side === "BLUE" ? text("Bên xanh", "Blue side") : text("Bên đỏ", "Red side")
-  const team = game.teams[side.teamId]?.name ?? ""
+  const own = game.teams[side.teamId]
+  const team = own?.name ?? ""
   const bans = side.bans.filter(present)
   return (
     <div
@@ -109,6 +110,10 @@ function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; 
       data-won={won || undefined}
       data-lost={(winner != null && !won) || undefined}
     >
+      {/* A phone stacks the two teams of a game, so each line starts with whose heroes they are. */}
+      <span className="tn-peek-side-team" aria-hidden="true">
+        <StreamImage src={own?.logoUrl} darkSrc={own?.logoDarkUrl} logo name={own?.shortName || team} />
+      </span>
       <span className="tn-peek-faces" role="group" aria-label={`${team}, ${map.toLocaleLowerCase()}`}>
         {orderedParticipants(side.participants).map((seat) => {
           const mvp = !!mvpPlayerId && seat.playerId === mvpPlayerId
