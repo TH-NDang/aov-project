@@ -492,6 +492,8 @@ class Screen:
                 unsure["side"] += 1
                 continue
             team = teams[c]
+            if len(rows) == 5 and team.get("kda") is not None:
+                _mend_kda(rows, tuple(team["kda"]))
             sums = tuple(map(sum, zip(*[r["kda"] for r in rows]))) if rows and all(r["kda"] for r in rows) else None
             kda_ok = len(rows) == 5 and team.get("kda") is not None and sums == tuple(team["kda"])
             if not kda_ok:
@@ -529,10 +531,29 @@ class Screen:
         out = []
         for i in range(5):
             row = {key: _settled([rows[i][key] for rows in per_frame]) for key in ("kda", "dealt", "taken")}
+            row["kdaSeen"] = {tuple(rows[i]["kda"]) for rows in per_frame if rows[i]["kda"]}
             names = Counter(rows[i]["name"] for rows in per_frame if rows[i]["name"])
             row["name"] = names.most_common(1)[0][0] if names else ""
             out.append(row)
         return out
+
+
+def _mend_kda(rows: list[dict], team: tuple) -> None:
+    """When the rows' K/D/A do not add up to the team's, the one row whose other reading (in some frame) makes them
+    add up takes it; nothing changes when no such reading, or more than one, does."""
+    def adds_up(kdas) -> bool:
+        return all(kdas) and tuple(map(sum, zip(*kdas))) == team
+
+    if adds_up([r["kda"] for r in rows]):
+        return
+    fixes = []
+    for i, r in enumerate(rows):
+        for other in r.get("kdaSeen") or ():
+            if other != r["kda"] and adds_up([other if j == i else x["kda"] for j, x in enumerate(rows)]):
+                fixes.append((i, other))
+    if len(fixes) == 1:
+        i, other = fixes[0]
+        rows[i]["kda"] = other
 
 
 def _settled(values: list):

@@ -133,6 +133,12 @@ class ScreenTest(unittest.TestCase):
         self.assertEqual(adonis["damageDealt"], 27000)
         self.assertEqual(next(p for p in result["players"] if p["playerId"] == "r0")["kills"], 4)
 
+    def test_a_kda_misread_in_most_frames_takes_the_reading_that_adds_up(self):
+        misread = [("ADONIS", (8, 3, 4), "27k", "54k")] + LEFT[1:]
+        result = self.settle(screen(left=misread), screen(left=misread), screen())
+        adonis = next(p for p in result["players"] if p["playerId"] == "b0")
+        self.assertEqual((adonis["kills"], adonis["deaths"], adonis["assists"]), (0, 3, 4))
+
     def test_a_value_two_frames_read_differently_is_left_out(self):
         changed = [("ADONIS", (0, 3, 4), "29k", "54k")] + LEFT[1:]
         result = self.settle(screen(), screen(left=changed))
