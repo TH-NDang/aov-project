@@ -118,7 +118,7 @@
 }
 /* The star of the game's MVP: small, under the middle of the hero, over the lower edge of its ring, by its size. */
 .tn-seat .tn-seat-mvp {
-  --aov-mark-glyph: clamp(13px, var(--seat-face) * 0.4, 17px);
+  --aov-mark-glyph: clamp(16px, var(--seat-face) * 0.5, 20px);
   position: absolute;
   z-index: 1;
   bottom: calc(-1 * var(--room-seat-pad));

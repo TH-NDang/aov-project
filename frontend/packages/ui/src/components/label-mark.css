@@ -68,8 +68,8 @@
   z-index: 3;
   top: -5px;
   right: -6px;
-  width: 10px;
-  height: 10px;
+  width: var(--aov-mark-pip, 10px);
+  height: var(--aov-mark-pip, 10px);
   overflow: visible;
   filter: drop-shadow(0 1px 1px rgb(0 0 0 / 50%));
 }
@@ -99,9 +99,11 @@
   width: var(--aov-mark-glyph, 20px);
   height: var(--aov-mark-glyph, 20px);
 }
+/* On a small picture the "i" shrinks with it, so it never outweighs what it explains. */
 .aov-mark[data-look="glyph"] .aov-mark-pip {
-  top: -4px;
-  right: -5px;
+  --aov-mark-pip: clamp(8px, var(--aov-mark-glyph, 20px) * 0.42, 10px);
+  top: -3px;
+  right: -4px;
 }
 
 /* The word, lettered: slanted capitals of the tone's metal with a dark outline, the first a size up. */
