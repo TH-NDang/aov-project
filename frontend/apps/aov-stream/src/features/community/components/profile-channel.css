@@ -1,0 +1,141 @@
+/* ---------- The page's YouTube channel on its overview: newest videos, shorts, and the way into the channel ---------- */
+.pf-yt {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+
+/* Wide: two rows of three cards. */
+.pf-yt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 16px;
+}
+
+/* Phone: the newest video across the width, then the next ones as rows. */
+.pf-yt-list {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.pf-yt-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 10px;
+}
+.pf-yt-row {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: 136px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  color: var(--hub-text);
+  text-align: left;
+}
+.pf-yt-row-picture {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-raised);
+}
+.pf-yt-row-picture > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pf-yt-row-text {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.pf-yt-row-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.pf-yt-row-meta {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.pf-yt-row:hover .pf-yt-row-title {
+  color: var(--hub-accent-strong);
+}
+
+/* Shorts in a row that swipes. */
+.pf-yt-shorts {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+.pf-yt-shorts > h3 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.pf-yt-shorts-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.pf-yt-shorts-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* While the channel is read: the shapes of what comes. */
+.pf-yt-ghost {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.pf-yt-ghost > span {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-raised);
+  animation: pf-yt-breathe 1.4s ease-in-out infinite;
+}
+@keyframes pf-yt-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .pf-yt {
+    gap: 12px;
+  }
+  /* The rows of shorts run to the screen's edges, the next one cut at the edge. */
+  .pf-yt-shorts-row {
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    scroll-padding-inline: var(--hub-gutter);
+  }
+  .pf-yt-ghost {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .pf-yt-ghost > span:not([data-lead]) {
+    height: 76px;
+    aspect-ratio: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-yt-ghost > span {
+    animation: none;
+  }
+}

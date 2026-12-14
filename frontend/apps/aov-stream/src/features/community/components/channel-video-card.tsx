@@ -14,15 +14,8 @@ type CardProps = { video: YouTubeVideo; playing: boolean; onPlay: (video: YouTub
  * picture; the others sit in a grid with the title below. A short has a tall card of its own, in a row that swipes.
  */
 export function ChannelVideoCard({ video, playing, onPlay, feature = false }: CardProps & { feature?: boolean }) {
-  const { text, languageTag } = useStreamLocale()
-  const when = timeAgo(video.publishedAt, Date.now(), undefined, languageTag)
-  const views =
-    video.viewCount != null
-      ? text(
-          `${compactCount(video.viewCount, languageTag)} lượt xem`,
-          `${compactCount(video.viewCount, languageTag)} views`,
-        )
-      : null
+  const { text } = useStreamLocale()
+  const facts = useVideoFacts(video)
   return (
     <button
       type="button"
@@ -48,16 +41,27 @@ export function ChannelVideoCard({ video, playing, onPlay, feature = false }: Ca
       </span>
       <span className="pf-video-text">
         <span className="pf-video-title">{video.title}</span>
-        <MetaFacts
-          className="pf-video-meta"
-          facts={[
-            when && { key: "when", icon: <StreamIcon name="clock" size={13} />, value: when },
-            views && { key: "views", icon: <StreamIcon name="eye" size={13} />, value: views },
-          ]}
-        />
+        <MetaFacts className="pf-video-meta" facts={facts} />
       </span>
     </button>
   )
+}
+
+/** How long ago a video came out and how often it was watched, as the facts under its title. */
+export function useVideoFacts(video: YouTubeVideo) {
+  const { text, languageTag } = useStreamLocale()
+  const when = timeAgo(video.publishedAt, Date.now(), undefined, languageTag)
+  const views =
+    video.viewCount != null
+      ? text(
+          `${compactCount(video.viewCount, languageTag)} lượt xem`,
+          `${compactCount(video.viewCount, languageTag)} views`,
+        )
+      : null
+  return [
+    when && { key: "when", icon: <StreamIcon name="clock" size={13} />, value: when },
+    views && { key: "views", icon: <StreamIcon name="eye" size={13} />, value: views },
+  ]
 }
 
 export function ShortCard({ video, playing, onPlay }: CardProps) {

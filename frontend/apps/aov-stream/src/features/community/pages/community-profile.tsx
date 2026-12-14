@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { useArrived } from "@aov/ui/hooks/use-arrived"
@@ -76,7 +76,10 @@ import { StreamHead } from "../../../components/stream-head"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import "../components/community.css"
 import "../components/community-profile.css"
-import { FEED_PAGES_PATH, profileListPath } from "../../../lib/people-lists"
+import { FEED_PAGES_PATH, pageRoleOf, profileListPath } from "../../../lib/people-lists"
+import { ProfileChannel, useProfileChannel, withChannelPictures } from "../components/profile-channel"
+import { ProfileOwnPosts } from "../components/profile-own-posts"
+import { compactCount } from "../model/channel-model"
 
 export function CommunityProfilePage() {
   const { text } = useStreamLocale()
@@ -88,7 +91,9 @@ export function CommunityProfilePage() {
     <PageBar
       title={
         profile.data
-          ? text(profileKindLabels[profile.data.kind], profileKindEnglish[profile.data.kind])
+          ? pageRoleOf(profile.data) === "CREATOR"
+            ? text("Nhà sáng tạo", "Creator")
+            : text(profileKindLabels[profile.data.kind], profileKindEnglish[profile.data.kind])
           : text("Trang", "Page")
       }
       menu={profile.data && <ProfileBarMenu profile={profile.data} />}
@@ -239,6 +244,7 @@ function Profile({ profile }: { profile: CommunityProfile }) {
     queryKey: communityKeys.pagePostCount(profile.id),
     queryFn: () => communityApi.pagePostCount(profile.id),
   })
+  const youtube = useProfileChannel(profile)
   const writer = ["OWNER", "EDITOR"].includes(viewer.data?.role || "")
   // Posts get a tab once the page's own people speak on it: a claimed page with posts, or its writers before the first.
   const speaks = (profile.represented && !!posts.data?.totalElements) || writer
@@ -290,6 +296,14 @@ function Profile({ profile }: { profile: CommunityProfile }) {
     ),
     ...(organization ? figure(teamCount, text("đội tuyển", teamCount === 1 ? "team" : "teams")) : []),
     ...figure(profile.followers, text("người theo dõi", profile.followers === 1 ? "follower" : "followers")),
+    ...(youtube.channel?.subscriberCount
+      ? [
+          {
+            value: compactCount(youtube.channel.subscriberCount, languageTag),
+            label: text("người đăng ký YouTube", "YouTube subscribers"),
+          },
+        ]
+      : []),
   ]
   const tabRow = tabs.length > 1 && (
     <nav className="cp-tabs" data-card="" aria-label={text("Nội dung hồ sơ", "Profile content")}>
@@ -322,7 +336,7 @@ function Profile({ profile }: { profile: CommunityProfile }) {
         }
       />
       <ProfileHead
-        profile={profile}
+        profile={withChannelPictures(profile, youtube.channel)}
         description={
           content.biography && <ReferenceText text={content.biography} about={[pageReferenceKey(profile)]} />
         }
@@ -425,10 +439,25 @@ function Profile({ profile }: { profile: CommunityProfile }) {
             links={links}
             crest={stint?.team ?? { logoUrl: content.avatarUrl }}
             ownedTeams={ownedTeams}
+            channel={
+              youtube.link && (
+                <ProfileChannel
+                  pageId={profile.id}
+                  link={youtube.link}
+                  channel={youtube.channel}
+                  pending={youtube.pending}
+                />
+              )
+            }
+            posts={speaks ? (posts.data?.totalElements ?? 0) : 0}
+            role={viewer.data?.role || ""}
+            avatarUrl={youtube.channel?.avatarUrl}
             open={openTab}
           />
         )}
-        {tab === "posts" && <ProfilePosts profile={profile} role={viewer.data?.role || ""} />}
+        {tab === "posts" && (
+          <ProfilePosts profile={profile} role={viewer.data?.role || ""} avatarUrl={youtube.channel?.avatarUrl} />
+        )}
         {tab === "teams" && <OrganizationTeams query={ownedTeams} />}
         {tab === "history" && (
           <section aria-label={individual ? text("Sự nghiệp", "Career") : text("Lịch sử", "History")}>
@@ -462,6 +491,10 @@ function ProfileHome({
   links,
   crest,
   ownedTeams,
+  channel,
+  posts,
+  role,
+  avatarUrl,
   open,
 }: {
   profile: CommunityProfile
@@ -477,6 +510,13 @@ function ProfileHome({
   crest: { logoUrl?: string | null; logoDarkUrl?: string | null }
   /** The teams an organization owns; an empty read for other pages. */
   ownedTeams: OrganizationTeamsQuery
+  /** The newest videos of the page's YouTube channel, when it has one. */
+  channel: ReactNode
+  /** How many posts the page's own people published; none until they speak on it. */
+  posts: number
+  role: PageRole | ""
+  /** The page's picture where it has none of its own: its channel's. */
+  avatarUrl: string | null | undefined
   open: (tab: ProfileTab) => void
 }) {
   const { text, languageTag } = useStreamLocale()
@@ -488,9 +528,20 @@ function ProfileHome({
   const organized = views.slice(0, layout === "compact" ? 3 : 6)
   const titles = organization ? [] : achievements.filter(isTitle)
   const others = organization ? [] : achievements.filter((group) => !isTitle(group))
+  // What the page makes comes first on a creator's page; on any other page it follows the competitions and records.
+  const creator = !!content.personRoles?.includes("CREATOR")
+  const made = (
+    <>
+      {channel}
+      {posts > 0 && (
+        <ProfileOwnPosts profile={profile} posts={posts} role={role} avatarUrl={avatarUrl} more={() => open("posts")} />
+      )}
+    </>
+  )
   return (
     <>
       {profile.live && <LiveBlock live={profile.live} name={content.name} />}
+      {creator && made}
       <ProfileMatches profile={profile} views={views} pending={competitionsPending} more={() => open("competitions")} />
       {profile.kind === "TEAM" && <TeamSquad profile={profile} views={views} />}
       {organization && (
@@ -554,6 +605,7 @@ function ProfileHome({
           {others.length > 0 && <AchievementRows groups={others.slice(0, PREVIEW)} />}
         </section>
       )}
+      {!creator && made}
     </>
   )
 }
@@ -562,7 +614,15 @@ function ProfileHome({
  * The page's posts in a tab of their own, with all of them or only videos when it has some; its writers can post
  * from the top of the list.
  */
-function ProfilePosts({ profile, role }: { profile: CommunityProfile; role: PageRole | "" }) {
+function ProfilePosts({
+  profile,
+  role,
+  avatarUrl,
+}: {
+  profile: CommunityProfile
+  role: PageRole | ""
+  avatarUrl: string | null | undefined
+}) {
   const { text } = useStreamLocale()
   const [onlyVideo, setOnlyVideo] = useState(false)
   const videos = useQuery({
@@ -588,6 +648,7 @@ function ProfilePosts({ profile, role }: { profile: CommunityProfile; role: Page
         pageName={profile.content!.name}
         role={role}
         kind={onlyVideo ? "VIDEO" : undefined}
+        avatarUrl={avatarUrl}
         composer={!onlyVideo}
       />
     </section>
