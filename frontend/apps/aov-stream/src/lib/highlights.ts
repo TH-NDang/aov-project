@@ -1,4 +1,4 @@
-import { byLength, pickedOnce, type Sides, type TeamHeroRecord } from "./facts-model.ts"
+import { byLength, type Sides, type TeamHeroRecord } from "./facts-model.ts"
 import type { FeedGame } from "./game-feed.ts"
 import { heroTeams, leastRate, type HeroRecord } from "./hero-model.ts"
 
@@ -114,13 +114,6 @@ export function lengthExtremes(games: FeedGame[]): { short: FeedGame[]; long: Fe
   const timed = byLength(games, "short")
   if (timed.length <= 2 * EXTREMES) return { short: timed, long: [] }
   return { short: timed.slice(0, EXTREMES), long: byLength(games, "long").slice(0, EXTREMES) }
-}
-
-/** Heroes picked in a single game, while that is rare; among few games it is what happens to most heroes. */
-export function rarePicks(records: Map<string, HeroRecord>) {
-  const once = pickedOnce(records)
-  const picked = [...records.values()].filter(({ picks }) => picks.length > 0).length
-  return once.length <= picked / 5 ? once : []
 }
 
 /** The room there is for facts: one column, two narrow stacks, or two in which lists fit side by side. */

@@ -26,12 +26,14 @@
 .tn-fact-row > a:focus-visible {
   outline-offset: -2px;
 }
+/* A list may set its pictures smaller (`--fact-portrait`) and keep room for more of them (`--fact-art`). */
 .tn-fact-art {
-  --portrait: 44px;
+  --portrait: var(--fact-portrait, 44px);
   --portrait-radius: 8px;
   --stream-image-size: 32px;
   --stream-image-radius: var(--aov-radius-control);
   display: flex;
+  min-width: var(--fact-art, 0);
   flex: none;
   gap: 4px;
 }
@@ -62,6 +64,6 @@
     gap: 12px;
   }
   .tn-fact-art {
-    --portrait: 36px;
+    --portrait: var(--fact-portrait, 36px);
   }
 }

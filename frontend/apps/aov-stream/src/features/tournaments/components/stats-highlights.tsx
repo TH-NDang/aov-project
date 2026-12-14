@@ -1,10 +1,9 @@
 import { useMemo, type ReactNode } from "react"
 import { comebacks, pairRecords, sidesOf, teamHeroRecords, trends } from "../../../lib/facts-model"
-import { factRoom, isTelling, rarePicks, splitStacks, type FactRoom } from "../../../lib/highlights"
+import { factRoom, isTelling, splitStacks, type FactRoom } from "../../../lib/highlights"
 import { useWidth } from "../../../lib/use-width"
 import { COMEBACKS, FactComebacks } from "./fact-comebacks"
 import { FactLengths } from "./fact-lengths"
-import { FactOnce } from "./fact-once"
 import { FactRecords } from "./fact-records"
 import { FactSides } from "./fact-sides"
 import { FactTrends, TRENDS } from "./fact-trends"
@@ -25,7 +24,7 @@ const sum = (counts: number[]) => counts.reduce((total, count) => total + count,
 export type FactKind = "heroes" | "games"
 
 /** What the heroes of the games counted are remembered by, in the order it is read. */
-function heroFacts(data: StatsData, room: FactRoom): (Fact | false)[] {
+function heroFacts(data: StatsData): (Fact | false)[] {
   const { feed, whole, period, records } = data
   const games = feed.games.length
   const told = {
@@ -37,22 +36,16 @@ function heroFacts(data: StatsData, room: FactRoom): (Fact | false)[] {
   // A part of the competition has no parts of its own to compare.
   const changes = period ? null : trends(whole)
   const ways = changes ? [changes.up, changes.down].map((way) => Math.min(way.length, TRENDS)).filter(Boolean) : []
-  const once = rarePicks(records)
   return [
     groups.length > 0 && {
       key: "records",
-      height: tall(sum(groups), 69) + groups.length * 46 - 24,
+      height: tall(sum(groups), 56),
       node: <FactRecords data={data} records={told} />,
     },
     !!changes && {
       key: "trends",
       height: tall(sum(ways), 53) + ways.length * 40 + 36,
       node: <FactTrends data={data} trends={changes} />,
-    },
-    once.length > 0 && {
-      key: "once",
-      height: tall(Math.ceil(once.length / (room === "wide" ? 3 : 2)), 56),
-      node: <FactOnce data={data} once={once} />,
     },
   ]
 }
@@ -79,7 +72,7 @@ function gameFacts(data: StatsData, room: FactRoom): (Fact | false)[] {
 }
 
 const factsOf = (data: StatsData, room: FactRoom, kind: FactKind) =>
-  (kind === "heroes" ? heroFacts : gameFacts)(data, room).filter((fact) => fact !== false)
+  (kind === "heroes" ? heroFacts(data) : gameFacts(data, room)).filter((fact) => fact !== false)
 
 /** Whether the games counted have anything of their own to tell: their sides, their lengths or a comeback. */
 export const gamesTell = (data: StatsData) => factsOf(data, "column", "games").length > 0

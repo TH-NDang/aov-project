@@ -1,21 +1,34 @@
+/*
+ * The records in one list of short lines, their kind told by their words: the pictures, the words, then the games won
+ * in the colour of a win and those lost in the colour of a loss. Every line keeps room for two pictures, so the words
+ * of all of them start level.
+ */
 .tn-fact-records {
+  --fact-row: 52px;
+  --fact-portrait: 36px;
+  --fact-art: 76px;
   display: grid;
   min-width: 0;
-  gap: 24px;
-}
-.tn-fact-records > section {
-  --fact-row: 68px;
-  min-width: 0;
-}
-.tn-fact-records h4 {
-  margin: 0;
-  padding-bottom: 4px;
-  color: var(--hub-muted);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
-}
-.tn-fact-records ol {
   margin: 0;
   padding: 0;
+}
+.tn-fact-record {
+  color: var(--hub-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tn-fact-record > b {
+  font-weight: 700;
+}
+.tn-fact-record > b:first-child {
+  color: var(--stat-won);
+}
+.tn-fact-record > b:last-child {
+  color: var(--stat-lost);
+}
+@media (max-width: 899.98px) {
+  .tn-fact-records {
+    --fact-portrait: 32px;
+    --fact-art: 68px;
+  }
 }

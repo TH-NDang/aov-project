@@ -5,7 +5,6 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { clubBans, clubHeroes } from "../../../lib/club-model"
 import { gamesText, ofMatches, recordText, score } from "../../../lib/feed-words"
-import { ENOUGH_FOR_SHARE, shareWords } from "../../../lib/shares"
 import { statsHref } from "../../../lib/statistics-routes"
 import { teamMatches, teamTally, type TeamRecord } from "../../../lib/team-draft-model"
 import { ClubStages } from "./club-stages"
@@ -26,21 +25,44 @@ export const placeRoom = (places: Iterable<string>): PlaceRoom | undefined => {
   return all.length ? (all.some((place) => place.length > 3) ? "wide" : "narrow") : undefined
 }
 
-/** What the first columns of the list hold, over its first line; the heroes of each line say what they are. */
+/**
+ * What the columns of the list hold, once over its first line, so that no line repeats it: on a narrower page, where
+ * the lines stack their parts, a key in words of what the numbers under the heroes count.
+ */
 export function ClubRowHead({ heroes, room }: { heroes: boolean; room?: PlaceRoom }) {
   const { text } = useStreamLocale()
+  const picks = text("Hay chọn (số trận)", "Usual picks (matches)")
+  const bans = text("Cấm hơn đội khác (ván)", "Banned more than others (games)")
   return (
-    <div className="tn-club-row-head" data-heroes={heroes || undefined} data-placed={room} aria-hidden="true">
-      <span>{text("Đội", "Team")}</span>
-      <span>{text("Thắng–thua theo vòng", "Won–lost by stage")}</span>
-    </div>
+    <>
+      <div className="tn-club-row-head" data-heroes={heroes || undefined} data-placed={room} aria-hidden="true">
+        <span>{text("Đội", "Team")}</span>
+        <span>{text("Thắng–thua theo vòng", "Won–lost by stage")}</span>
+        {heroes && (
+          <>
+            <span>{picks}</span>
+            <span>{bans}</span>
+          </>
+        )}
+      </div>
+      {heroes && (
+        <p className="tn-club-row-key" aria-hidden="true">
+          <span>{picks}</span>
+          <span>
+            <BanSign className="tn-club-row-sign" />
+            {bans}
+          </span>
+        </p>
+      )}
+    </>
   )
 }
 
 /**
- * One team of the list on a line: the place it finished in, its record, its games won and lost stage by stage, the
- * heroes it picks in most of its matches and those it bans more than the others do. The bars are as long as the
- * team's share of the longest season, so that the seasons compare. The whole line opens the team.
+ * One team of the list on a line: the place it finished in, its games won and lost over its matches, the same stage by
+ * stage, the heroes it picks in most of its matches and those it bans more than the others do; what their numbers
+ * count is said once over the list. The bars are as long as the team's share of the longest season, so that the
+ * seasons compare. The whole line opens the team.
  */
 export function ClubRow({
   data: { view, feed, period },
@@ -65,8 +87,6 @@ export function ClubRow({
   const team = view.content.teams[record.teamId]
   const name = team?.name || text("Đội chưa có thông tin", "No team information yet")
   const { wins, losses } = teamTally(record)
-  const decided = wins + losses
-  const rate = decided >= ENOUGH_FOR_SHARE ? shareWords(wins / decided, text) : null
   const matches = teamMatches(record)
   const picks = clubHeroes(record).slice(0, PICKS)
   const bans = clubBans(feed, record, "own", BANS)
@@ -103,7 +123,7 @@ export function ClubRow({
       <strong className="tn-club-row-name">{name}</strong>
       <span className="tn-club-row-record">
         <b>{score({ wins, losses })}</b>
-        {rate && <small>{text(`, thắng ${rate}`, `, ${rate} won`)}</small>}
+        <small>{text(` ván, ${matches} trận`, ` games, ${matches} ${matches === 1 ? "match" : "matches"}`)}</small>
       </span>
       <span className="tn-club-row-season">
         <ClubStages view={view} record={record} most={most} />
@@ -112,9 +132,6 @@ export function ClubRow({
         <>
           {picks.length > 0 && (
             <span className="tn-club-row-faces" data-kind="picks">
-              <small className="tn-club-row-said">
-                {text(`Hay chọn (số trận trên ${matches})`, `Usual picks (matches of ${matches})`)}
-              </small>
               <span className="tn-club-row-face-list">
                 {picks.map((pick) => (
                   <span
@@ -133,9 +150,6 @@ export function ClubRow({
           )}
           {bans.length > 0 && (
             <span className="tn-club-row-faces" data-kind="bans">
-              <small className="tn-club-row-said">
-                {text("Cấm nhiều hơn đội khác (ván)", "Banned more than elsewhere (games)")}
-              </small>
               <span className="tn-club-row-face-list">
                 <BanSign className="tn-club-row-sign" />
                 {bans.map((ban) => (
