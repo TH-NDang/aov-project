@@ -94,6 +94,11 @@
   overflow: visible;
   filter: drop-shadow(0 1px 1px rgb(0 0 0 / 45%));
 }
+/* The place may size the picture (--aov-mark-glyph); the panel's large one keeps its own size. */
+.aov-mark[data-look="glyph"][data-size="small"] .aov-mark-glyph {
+  width: var(--aov-mark-glyph, 20px);
+  height: var(--aov-mark-glyph, 20px);
+}
 .aov-mark[data-look="glyph"] .aov-mark-pip {
   top: -4px;
   right: -5px;

@@ -1,6 +1,7 @@
-/* The MVP's mark, a size under the words around it. */
+/* The MVP's mark, a size under the words around it; on a hero's face, a star the size of a small icon. */
 .hub-mvp {
   --aov-mark-size: 11px;
+  --aov-mark-glyph: 16px;
 }
 .hub-honour {
   --aov-mark-size: 12px;

@@ -1,5 +1,5 @@
-/* The captain's mark, small enough to sit beside a name without moving it. */
+/* The captain's armband, small enough to sit beside a name without moving it. */
 .hub-captain {
-  --aov-mark-size: 11px;
+  --aov-mark-glyph: 18px;
   margin-left: 6px;
 }

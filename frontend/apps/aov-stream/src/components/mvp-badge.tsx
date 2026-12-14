@@ -3,21 +3,31 @@ import { StreamMark } from "./stream-marks"
 import "./mvp-badge.css"
 
 /**
- * The word MVP lettered in gold, which reads at once where a star or a spark had to be learnt. `label` says whose MVP
- * it is (of a game, of a match), on the mark's panel and to a screen reader. Inside a link (`inside`) a press goes on
- * to the link.
+ * The word MVP lettered in gold, which reads at once where a star or a spark had to be learnt; on a hero's face
+ * (`compact`) the gold star alone. `label` says whose MVP it is (of a game, of a match), on the mark's panel and to a
+ * screen reader. Inside a link or a button (`inside`) a press goes on to it.
  */
 export function MvpBadge({
   label,
   className = "",
+  compact = false,
   inside = false,
 }: {
   label: string
   /** Where the mark stands, set by the sheet of what holds it. */
   className?: string
+  compact?: boolean
   inside?: boolean
 }) {
-  return <StreamMark kind="mvp" long={label} inside={inside} className={`hub-mvp ${className}`.trim()} />
+  return (
+    <StreamMark
+      kind="mvp"
+      long={label}
+      look={compact ? "glyph" : undefined}
+      inside={inside}
+      className={`hub-mvp ${className}`.trim()}
+    />
+  )
 }
 
 /**

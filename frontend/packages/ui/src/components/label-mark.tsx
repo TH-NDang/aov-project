@@ -87,14 +87,17 @@ export function LabelMark({
  * A mark that says what it stands for when it is pointed at, focused or tapped: its own panel opens beside it with the
  * mark drawn large, `long` (what the label stands for) and `more` (one line on what it means). It is an `<abbr>` that
  * screen readers read with its long form. Inside a link or a button (`inside`) it cannot be a control of its own, so
- * there it only answers the pointer and a press goes on to the link; on a touch screen it wears no "i" there. An app themes the panel at its
- * root with the --aov-mark-panel-* variables and may add `panelClassName`.
+ * there it only answers the pointer and a press goes on to the link; on a touch screen it wears no "i" there. The
+ * panel draws the mark in `panelLook`, the ribbon unless said otherwise, so the picture and the word meet there even
+ * where the place shows only one of them. An app themes the panel at its root with the --aov-mark-panel-* variables
+ * and may add `panelClassName`.
  */
 export function LabelMarkTip({
   face,
   long,
   more,
   look = "word",
+  panelLook = "ribbon",
   inside = false,
   className,
   panelClassName,
@@ -103,6 +106,7 @@ export function LabelMarkTip({
   long: string
   more?: string
   look?: LabelMarkLook
+  panelLook?: LabelMarkLook
   inside?: boolean
   className?: string
   panelClassName?: string
@@ -139,7 +143,7 @@ export function LabelMarkTip({
         data-tone={face.tone}
       >
         <span className="aov-mark-panel-head">
-          <LabelMark face={face} look={look} size="large" />
+          <LabelMark face={face} look={panelLook} size="large" />
         </span>
         <b>{long}</b>
         {more && <span className="aov-mark-panel-line">{more}</span>}

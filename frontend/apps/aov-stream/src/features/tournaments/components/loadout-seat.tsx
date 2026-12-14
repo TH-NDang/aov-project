@@ -79,7 +79,7 @@ export function LoadoutSeat({
         <span aria-hidden="true">
           <ReferenceArt catalog={catalog} kind="heroes" selection={seat.hero} />
         </span>
-        {mvp && <MvpBadge className="tn-loadout-star" label={text("MVP ván", "Game MVP")} inside />}
+        {mvp && <MvpBadge className="tn-loadout-star" label={text("MVP ván", "Game MVP")} compact inside />}
         {turn && (
           <Tip label={text(`Chọn ở lượt ${turn}`, `Picked at turn ${turn}`)}>
             <small className="tn-loadout-turn" aria-hidden="true">

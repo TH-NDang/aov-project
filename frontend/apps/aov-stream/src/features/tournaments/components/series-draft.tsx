@@ -37,7 +37,7 @@ function PlayerRow({ row, games, named }: { row: DraftRow; games: PublishedGame[
           {cell && (
             <span className="tn-pool-cell">
               <ReferenceArt catalog={cell.game.catalog} kind="heroes" selection={cell.hero} />
-              {cell.mvp && <MvpBadge className="tn-pool-mvp" label={text("MVP ván", "Game MVP")} />}
+              {cell.mvp && <MvpBadge className="tn-pool-mvp" label={text("MVP ván", "Game MVP")} compact />}
             </span>
           )}
         </td>
@@ -93,7 +93,7 @@ export function SeriesDraft({ games, teamIds }: { games: PublishedGame[]; teamId
                             <span className="sr-only">{text("Ván", "Game")} </span>
                             {game.content.number}
                             {winner === teamId ? (
-                              <VictoryMark className="tn-pool-won" inside />
+                              <VictoryMark className="tn-pool-won" compact inside />
                             ) : (
                               winner && <span className="sr-only">{text("Thua", "Lost")}</span>
                             )}
