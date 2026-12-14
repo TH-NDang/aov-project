@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useMemo, type ReactNode } from "react"
 import { Link, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
@@ -20,7 +20,8 @@ import "./event-parts.css"
 /** The main event and the parts of the competition being read; null while they load and for an event without parts. */
 export function useEventParts(view: CompetitionView | undefined) {
   const family = useQuery({ ...eventFamilyQuery(view ? mainEventOf(view) : ""), enabled: !!view })
-  return view && family.data ? eventParts(view, family.data) : null
+  // The same parts from one drawing of the page to the next, so the tabs that take them need not be drawn again.
+  return useMemo(() => (view && family.data ? eventParts(view, family.data) : null), [view, family.data])
 }
 
 /**
