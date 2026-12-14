@@ -9,6 +9,11 @@
   outline-offset: 2px;
   border-radius: var(--aov-radius-control);
 }
+/* The words read aloud stay inside the time: placed by the page instead, they stood past the edge of a row that slides
+   sideways (the live cards on a phone) and widened the whole page. */
+.local-time {
+  position: relative;
+}
 .local-time-hidden {
   position: absolute;
   width: 1px;

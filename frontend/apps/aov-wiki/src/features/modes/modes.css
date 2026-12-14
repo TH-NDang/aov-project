@@ -393,10 +393,11 @@ html:has(.wiki-mode-dialog[open]) {
   position: fixed;
   z-index: 30;
   right: 20px;
-  bottom: calc(20px + env(safe-area-inset-bottom));
+  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock, 0px)));
   transition:
     transform 0.24s ease,
-    opacity 0.24s ease;
+    opacity 0.24s ease,
+    bottom 0.22s ease;
 }
 .wiki-mode-fab {
   font: var(--wiki-type-category);
@@ -423,7 +424,7 @@ body:has(.wiki-mode-fab-wrap) {
 @media (max-width: 899.98px) {
   .wiki-mode-fab-wrap {
     right: 16px;
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    bottom: calc(16px + max(env(safe-area-inset-bottom), var(--phone-dock, 0px)));
   }
   .wiki-mode-fab {
     justify-content: center;

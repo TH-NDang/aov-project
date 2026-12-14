@@ -76,7 +76,7 @@ import { StreamHead } from "../../../components/stream-head"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import "../components/community.css"
 import "../components/community-profile.css"
-import { FEED_PAGES_PATH } from "../../../lib/people-lists"
+import { FEED_PAGES_PATH, profileListPath } from "../../../lib/people-lists"
 
 export function CommunityProfilePage() {
   const { text } = useStreamLocale()
@@ -95,7 +95,7 @@ export function CommunityProfilePage() {
     />
   )
   return (
-    <StreamShell bar={bar}>
+    <StreamShell bar={bar} listedAt={profile.data && profileListPath(profile.data)}>
       {profile.isPending ? (
         <div className="cp-container">
           <PageSkeleton shape="profile" />

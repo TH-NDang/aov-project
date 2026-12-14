@@ -11,7 +11,9 @@ import { GameIcon, type GameIconName } from "@aov/ui/components/game-icons"
 import { StreamIcon } from "./stream-icon"
 import { ListSearch, StreamSearch, type PageSearch } from "./stream-search"
 import { useStreamLocale } from "./stream-locale"
-import { CommunitySessionButton } from "./community-session"
+import { CommunitySessionButton, NotificationBell } from "./community-session"
+import { StreamPhoneDock } from "./stream-phone-dock"
+import { useCommunitySession } from "../lib/stream-auth"
 import { MusicButton } from "./music-button"
 import { MUSIC_SHOWN } from "../lib/music-switch"
 import { SignInDialog } from "./community-signin"
@@ -49,40 +51,40 @@ const destinations: Destination[] = [
 
 /**
  * The portal frame: a top bar with the main tabs, the page content and, on wide screens, an `aside` column that
- * follows the content on narrower ones. `lead` runs across the full width above both. On phones only the tab row
- * stays pinned while scrolling, thinner than at the top of the page. A page with a list of its own passes `search`:
- * the bar's field then searches that list as the reader types, so no page needs a second search. A page that stands
- * on its own on a phone passes `bar` (a PageBar), which takes the top bar's place there.
+ * follows the content on narrower ones. `lead` runs across the full width above both. On phones the main places, the
+ * search and the account are in a bar at the bottom of the screen (stream-phone-dock.tsx), and the top bar scrolls
+ * away with the page. A page with a list of its own passes `search`: on wide screens the bar's field then searches
+ * that list as the reader types, so no page needs a second search; on a phone the search finds anything on Stream. A
+ * page that stands on its own on a phone passes `bar` (a PageBar), which takes the top bar's place there.
  */
 export function StreamShell({
   children,
   aside,
   lead,
-  search: pageSearch,
+  search: listSearch,
   bar,
+  listedAt,
 }: {
   children: ReactNode
   aside?: ReactNode
   lead?: ReactNode
   search?: PageSearch
   bar?: ReactNode
+  /** Where the page is listed, when not where its address says: the phone bar lights that place (stream-phone-dock). */
+  listedAt?: string
 }) {
   const { text } = useStreamLocale()
+  const compact = usePageLayout() === "compact"
+  // On a phone the bar's search is the search of the whole of Stream, which finds what the page's list holds too.
+  const pageSearch = compact ? undefined : listSearch
   const { pathname, search, state } = useLocation()
+  const session = useCommunitySession()
   // An old link to the results of a search opens the search with its words (App.tsx).
   const asked = pageSearch ? "" : ((state as { search?: string } | null)?.search ?? "")
   const [searchOpen, setSearchOpen] = useState(pageSearch ? !!pageSearch.value : !!asked)
   const searchInput = useRef<HTMLInputElement>(null)
   const searchTrigger = useRef<HTMLButtonElement>(null)
-  const compact = usePageLayout() === "compact"
   const scrolled = useScrolled() && compact
-  const tabRow = useRef<HTMLElement>(null)
-  // The row scrolls sideways once there are more sections than fit, and keeps the open one in view.
-  useEffect(() => {
-    const row = tabRow.current
-    const open = row?.querySelector<HTMLElement>("[aria-current]")
-    if (row && open) row.scrollLeft = open.offsetLeft - (row.clientWidth - open.offsetWidth) / 2
-  }, [pathname, compact])
   // On a compact layout the search, opened from the bar's button, is a screen of its own over the page.
   const [sheetOpen, setSheetOpen] = useState(!!asked && compact)
   useEffect(() => {
@@ -119,9 +121,9 @@ export function StreamShell({
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [])
-  // On phones the tabs are a row of their own under the brand row, so they come last in the bar.
+  // The main places as tabs in the bar; a phone has them in the bar at the bottom instead.
   const topnav = (
-    <nav ref={tabRow} className="hub-topnav" aria-label={text("Điều hướng chính", "Main navigation")}>
+    <nav className="hub-topnav" aria-label={text("Điều hướng chính", "Main navigation")}>
       {destinations.map((item) => (
         <Link key={item.to} to={item.to} aria-current={item.active(pathname) ? "page" : undefined}>
           <GameIcon name={item.icon} size={18} />
@@ -135,7 +137,7 @@ export function StreamShell({
       <a href="#main" className="stream-skip">
         {text("Đến nội dung chính", "Skip to content")}
       </a>
-      {compact && bar ? (
+      {compact && bar && !searchOpen ? (
         bar
       ) : (
         <header
@@ -176,20 +178,26 @@ export function StreamShell({
             </button>
             <div className="hub-topbar-actions">
               {MUSIC_SHOWN && <MusicButton />}
-              <button
-                ref={searchTrigger}
-                type="button"
-                className="hub-icon-button hub-search-link"
-                aria-label={text("Mở tìm kiếm", "Open search")}
-                aria-expanded={searchOpen}
-                aria-controls="stream-global-search"
-                onClick={openSearch}
-              >
-                <StreamIcon name="search" size={18} />
-              </button>
-              <CommunitySessionButton />
+              {/* On a phone the search and the account are in the bar at the bottom; the bell stays up here. */}
+              {compact ? (
+                session.status === "authenticated" && <NotificationBell />
+              ) : (
+                <>
+                  <button
+                    ref={searchTrigger}
+                    type="button"
+                    className="hub-icon-button hub-search-link"
+                    aria-label={text("Mở tìm kiếm", "Open search")}
+                    aria-expanded={searchOpen}
+                    aria-controls="stream-global-search"
+                    onClick={openSearch}
+                  >
+                    <StreamIcon name="search" size={18} />
+                  </button>
+                  <CommunitySessionButton />
+                </>
+              )}
             </div>
-            {compact && topnav}
           </div>
         </header>
       )}
@@ -205,6 +213,7 @@ export function StreamShell({
         </div>
       </main>
       <StreamFooter />
+      {compact && <StreamPhoneDock searching={searchOpen && sheetOpen} onSearch={openSearch} listedAt={listedAt} />}
       <SignInDialog />
     </div>
   )

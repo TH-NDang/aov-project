@@ -11,6 +11,8 @@ import { ContactPage } from "./features/contact/contact-page"
 import { WikiLoginCallback } from "./components/wiki-account"
 import { WikiFooter } from "./components/wiki-footer"
 import { WikiPageScrollbar } from "./components/wiki-page-scrollbar"
+import { WikiPhoneDock } from "./components/wiki-phone-dock"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { NotFoundPage } from "./features/not-found/not-found-page"
 import { legacyWarehouseTarget, WAREHOUSE_TABS, wikiScrollKey } from "./lib/wiki-catalog"
 import { homeMeta } from "./lib/seo/page-meta"
@@ -115,6 +117,7 @@ function HomePage() {
 
 export default function App() {
   const { locale } = useWikiContext()
+  const compact = usePageLayout() === "compact"
   const { pathname } = useLocation()
   useScrollMemory(wikiScrollKey(pathname))
   // Each page is written down under its entry of the history, so a link up to it goes back to it (wiki-way-up.tsx).
@@ -264,6 +267,7 @@ export default function App() {
         </WikiPageFiles>
       </TooltipProvider>
       <WikiFooter />
+      {compact && <WikiPhoneDock />}
       <WikiPageScrollbar />
     </>
   )
