@@ -25,53 +25,6 @@
   list-style: none;
   gap: 10px;
 }
-.pf-yt-row {
-  display: grid;
-  width: 100%;
-  min-width: 0;
-  grid-template-columns: 136px minmax(0, 1fr);
-  align-items: start;
-  gap: 10px;
-  color: var(--hub-text);
-  text-align: left;
-}
-.pf-yt-row-picture {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: var(--hub-radius-sm);
-  background: var(--hub-raised);
-}
-.pf-yt-row-picture > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.pf-yt-row-text {
-  display: grid;
-  min-width: 0;
-  gap: 4px;
-}
-.pf-yt-row-title {
-  display: -webkit-box;
-  overflow: hidden;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.pf-yt-row-meta {
-  color: var(--hub-muted);
-  font-size: 12px;
-  line-height: 16px;
-}
-.pf-yt-row:hover .pf-yt-row-title {
-  color: var(--hub-accent-strong);
-}
-
 /* Shorts in a row that swipes. */
 .pf-yt-shorts {
   display: grid;

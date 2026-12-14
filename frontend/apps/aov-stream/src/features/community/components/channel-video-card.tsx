@@ -122,3 +122,26 @@ export function VideoPicture({ videoId, sharp }: { videoId: string; sharp: boole
     />
   )
 }
+
+/** A video as a row: its picture on the left, title and facts beside it. */
+export function VideoRow({ video, onPlay }: { video: YouTubeVideo; onPlay: (video: YouTubeVideo) => void }) {
+  const { text } = useStreamLocale()
+  const facts = useVideoFacts(video)
+  return (
+    <button
+      type="button"
+      className="pf-vrow"
+      aria-label={text(`Phát video: ${video.title}`, `Play video: ${video.title}`)}
+      onClick={() => onPlay(video)}
+    >
+      <span className="pf-vrow-picture">
+        <VideoPicture videoId={video.id} sharp={false} />
+        <VideoCorner video={video} />
+      </span>
+      <span className="pf-vrow-text">
+        <span className="pf-vrow-title">{video.title}</span>
+        <MetaFacts className="pf-vrow-meta" facts={facts} />
+      </span>
+    </button>
+  )
+}

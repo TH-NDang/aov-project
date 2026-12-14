@@ -1,14 +1,13 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { CommunityProfile, ProfileLink, YouTubeChannel, YouTubeVideo } from "@aov/community-contracts"
-import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { isYouTubeChannel, splitShorts } from "../model/channel-model"
-import { ChannelVideoCard, ShortCard, VideoCorner, VideoPicture, useVideoFacts } from "./channel-video-card"
+import { ChannelVideoCard, ShortCard, VideoRow } from "./channel-video-card"
 import { ChannelViewer } from "./channel-viewer"
 import "./profile-channel.css"
 
@@ -128,28 +127,5 @@ export function ProfileChannel({
       )}
       <ChannelViewer pageId={pageId} link={link} open={open} onOpenChange={setOpen} startWith={startWith} />
     </section>
-  )
-}
-
-/** A video as a row: its picture on the left, title and facts beside it. */
-function VideoRow({ video, onPlay }: { video: YouTubeVideo; onPlay: (video: YouTubeVideo) => void }) {
-  const { text } = useStreamLocale()
-  const facts = useVideoFacts(video)
-  return (
-    <button
-      type="button"
-      className="pf-yt-row"
-      aria-label={text(`Phát video: ${video.title}`, `Play video: ${video.title}`)}
-      onClick={() => onPlay(video)}
-    >
-      <span className="pf-yt-row-picture">
-        <VideoPicture videoId={video.id} sharp={false} />
-        <VideoCorner video={video} />
-      </span>
-      <span className="pf-yt-row-text">
-        <span className="pf-yt-row-title">{video.title}</span>
-        <MetaFacts className="pf-yt-row-meta" facts={facts} />
-      </span>
-    </button>
   )
 }
