@@ -72,7 +72,15 @@ function Lane({ lane, year }: { lane: SeasonLane; year: number }) {
       <div className="tn-map-head">
         {!other && <CompetitionLogo name={name} url={drawn?.logoUrl} darkUrl={drawn?.logoDarkUrl} circuit={circuit} />}
         <div>
-          <h3>{circuit?.published && !other ? <GoLink to={`/pages/${circuit.code}`}>{name}</GoLink> : name}</h3>
+          <h3>
+            {circuit?.published && !other ? (
+              <GoLink to={`/pages/${circuit.code}`} onward>
+                {name}
+              </GoLink>
+            ) : (
+              name
+            )}
+          </h3>
           <p>
             {!other && tier && <TierEmblem tier={top} size={18} label={tier} />}
             {regions.length > 3 ? (

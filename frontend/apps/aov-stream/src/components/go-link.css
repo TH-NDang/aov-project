@@ -1,7 +1,8 @@
 /*
  * A name that opens another page. At rest it reads as plain words: a line under it ran into the marks under Vietnamese
- * letters (ạ, ọ, ệ) and ruled a line under every heading. A heading that opens a page ends in a small chevron instead;
- * pointed at, the name and a line under it take the accent. A link to another site keeps a small arrow out after it.
+ * letters (ạ, ọ, ệ) and ruled a line under every heading. A heading that opens a page may end in a small chevron
+ * instead (`onward`); pointed at, the name and a line under it take the accent. A link to another site keeps a small
+ * arrow out after it.
  */
 .hub-go {
   text-decoration-line: underline;
@@ -12,22 +13,17 @@
     color 120ms,
     text-decoration-color 120ms;
 }
-:is(h2, h3, h4) > .hub-go:not([data-plain], :has(> svg))::after {
-  content: "";
-  display: inline-block;
-  width: 0.34em;
-  height: 0.34em;
-  margin: 0 0.16em 0 0.36em;
-  border-top: 2px solid currentColor;
-  border-right: 2px solid currentColor;
+/* The chevron is an element of its own: many names stretch their link over a whole card with ::after. */
+.hub-go-onward {
+  display: inline-flex;
+  margin-left: 4px;
   opacity: 0.5;
-  rotate: 45deg;
-  vertical-align: 0.14em;
+  vertical-align: -2px;
   transition:
     opacity 120ms,
     translate 120ms;
 }
-:is(h2, h3, h4) > .hub-go:is(:hover, :focus-visible)::after {
+.hub-go:is(:hover, :focus-visible) > .hub-go-onward {
   opacity: 1;
   translate: 2px 0;
 }
