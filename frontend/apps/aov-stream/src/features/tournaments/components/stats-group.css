@@ -1,0 +1,22 @@
+/* A group of the statistics: a rule above all but the first, its parts closer to each other than to other groups. */
+.tn-stats-group {
+  min-width: 0;
+}
+.tn-stats-group + .tn-stats-group {
+  padding-top: 32px;
+  border-top: 1px solid var(--hub-border);
+}
+.tn-stats-group-parts {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+}
+@media (max-width: 899.98px) {
+  .tn-stats-group + .tn-stats-group {
+    padding-top: 24px;
+  }
+  .tn-stats-group-parts {
+    gap: 28px;
+  }
+}

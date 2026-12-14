@@ -93,13 +93,13 @@ export function FactRecords({ data, records: { teams, pairs, duels } }: { data: 
     },
   ]
   return (
-    <Section title={text("Thành tích đáng nhớ", "Records to remember")}>
+    <Section title={text("Thành tích đáng nhớ", "Records to remember")} rank="part">
       <div className="tn-fact-records">
         {groups
           .filter(({ rows }) => rows.length > 0)
           .map(({ title, rows }) => (
             <section key={title}>
-              <h3>{title}</h3>
+              <h4>{title}</h4>
               <ol>
                 {rows.map(({ key, to, heroes, words, note, wins, losses }) => (
                   <FactRow

@@ -21,8 +21,11 @@ type Fact = { key: string; height: number; node: ReactNode }
 const tall = (lines: number, height: number) => 42 + lines * height
 const sum = (counts: number[]) => counts.reduce((total, count) => total + count, 0)
 
-/** What the games counted have evidence of, in the order it is read; some stand taller where the room is narrow. */
-function factsOf(data: StatsData, room: FactRoom): Fact[] {
+/** The kinds of facts the statistics tell, each in its group: of the heroes, or of the games. */
+export type FactKind = "heroes" | "games"
+
+/** What the heroes of the games counted are remembered by, in the order it is read. */
+function heroFacts(data: StatsData, room: FactRoom): (Fact | false)[] {
   const { feed, whole, period, records } = data
   const games = feed.games.length
   const told = {
@@ -31,29 +34,15 @@ function factsOf(data: StatsData, room: FactRoom): Fact[] {
     duels: pairRecords(records, "against", games).filter(isTelling),
   }
   const groups = [told.teams, told.pairs, told.duels].map((group) => group.length).filter(Boolean)
-  const sides = sidesOf(feed, whole)
-  const turned = comebacks(feed)
   // A part of the competition has no parts of its own to compare.
   const changes = period ? null : trends(whole)
   const ways = changes ? [changes.up, changes.down].map((way) => Math.min(way.length, TRENDS)).filter(Boolean) : []
   const once = rarePicks(records)
-  const facts: (Fact | false)[] = [
+  return [
     groups.length > 0 && {
       key: "records",
       height: tall(sum(groups), 69) + groups.length * 46 - 24,
       node: <FactRecords data={data} records={told} />,
-    },
-    feed.games.some((game) => game.seconds) && {
-      key: "lengths",
-      height: room === "wide" ? 467 : 666,
-      node: <FactLengths data={data} />,
-    },
-    sides.blue + sides.red > 0 && { key: "sides", height: 100, node: <FactSides data={data} sides={sides} /> },
-    turned.length > 0 && {
-      key: "comebacks",
-      // Folded to its first lines and the button, unless one more line is all it holds.
-      height: turned.length > COMEBACKS + 1 ? tall(COMEBACKS, 57) + 40 : tall(turned.length, 57),
-      node: <FactComebacks data={data} comebacks={turned} />,
     },
     !!changes && {
       key: "trends",
@@ -66,8 +55,34 @@ function factsOf(data: StatsData, room: FactRoom): Fact[] {
       node: <FactOnce data={data} once={once} />,
     },
   ]
-  return facts.filter((fact) => fact !== false)
 }
+
+/** What the games counted are remembered by: the sides, their lengths, the series turned around. */
+function gameFacts(data: StatsData, room: FactRoom): (Fact | false)[] {
+  const { feed, whole } = data
+  const sides = sidesOf(feed, whole)
+  const turned = comebacks(feed)
+  return [
+    sides.blue + sides.red > 0 && { key: "sides", height: 100, node: <FactSides data={data} sides={sides} /> },
+    feed.games.some((game) => game.seconds) && {
+      key: "lengths",
+      height: room === "wide" ? 467 : 666,
+      node: <FactLengths data={data} />,
+    },
+    turned.length > 0 && {
+      key: "comebacks",
+      // Folded to its first lines and the button, unless one more line is all it holds.
+      height: turned.length > COMEBACKS + 1 ? tall(COMEBACKS, 57) + 40 : tall(turned.length, 57),
+      node: <FactComebacks data={data} comebacks={turned} />,
+    },
+  ]
+}
+
+const factsOf = (data: StatsData, room: FactRoom, kind: FactKind) =>
+  (kind === "heroes" ? heroFacts : gameFacts)(data, room).filter((fact) => fact !== false)
+
+/** Whether the games counted have anything of their own to tell: their sides, their lengths or a comeback. */
+export const gamesTell = (data: StatsData) => factsOf(data, "column", "games").length > 0
 
 /** The places of the facts: on a phone one column, else two stacks that end about level. */
 function stacksOf(facts: Fact[], room: FactRoom): Fact[][] {
@@ -76,16 +91,18 @@ function stacksOf(facts: Fact[], room: FactRoom): Fact[][] {
 }
 
 /**
- * What the games counted are remembered by: each fact a section of its own, in two stacks so that a tall one leaves no
- * hole beside a short one.
+ * What the heroes or the games counted are remembered by: each fact a part of its group, in two stacks so that a tall
+ * one leaves no hole beside a short one.
  */
-export function StatsHighlights({ data }: { data: StatsData }) {
+export function StatsHighlights({ data, kind }: { data: StatsData; kind: FactKind }) {
   const { ref, width } = useWidth<HTMLDivElement>()
   const room = width ? factRoom(width) : null
-  const facts = useMemo(() => (room ? factsOf(data, room) : []), [data, room])
+  // Whether there are any is known before the room is measured; only their heights wait for it.
+  const facts = useMemo(() => factsOf(data, room ?? "column", kind), [data, room, kind])
+  if (!facts.length) return null
   return (
     <div ref={ref} className="tn-highlights">
-      {room && facts.length > 0 && (
+      {room && (
         <div className="tn-highlights-stacks">
           {stacksOf(facts, room).map(
             (stack, at) =>

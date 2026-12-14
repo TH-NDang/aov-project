@@ -15,6 +15,7 @@ export function FactOnce({ data, once }: { data: StatsData; once: ReturnType<typ
   const names = namesOf(data.view, text)
   return (
     <Section
+      rank="part"
       title={text("Chỉ được chọn một lần", "Picked only once")}
       note={text(`${once.length} tướng`, `${once.length} ${once.length === 1 ? "hero" : "heroes"}`)}
     >

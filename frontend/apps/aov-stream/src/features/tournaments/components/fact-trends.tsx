@@ -33,6 +33,7 @@ export function FactTrends({ data, trends: { periods, up, down } }: { data: Stat
     shown < games ? text(`${shown}/${games} ván`, `${shown}/${games} games`) : gamesText(games, text, languageTag)
   return (
     <Section
+      rank="part"
       title={title}
       note={
         partly

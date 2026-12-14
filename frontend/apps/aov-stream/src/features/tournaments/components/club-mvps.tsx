@@ -70,7 +70,7 @@ export function ClubMvps({ data }: { data: StatsData }) {
   const { rest } = fold
   const rankOf = (games: number) => records.findIndex((record) => record.games.length === games) + 1
   return (
-    <Section title={text("MVP nhiều nhất", "Most MVPs")}>
+    <Section title={text("MVP nhiều nhất", "Most MVPs")} rank="part">
       <ol className="tn-club-mvps">
         {fold.rows.map((record) => (
           <Mvp key={record.playerId} data={data} record={record} rank={rankOf(record.games.length)} />

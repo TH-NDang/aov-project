@@ -10,6 +10,7 @@ import { ClubMvps } from "./club-mvps"
 import { ClubRow, ClubRowHead, placeRoom } from "./club-row"
 import { GameTallyLegend } from "./game-marks"
 import { Section } from "./section"
+import { StatsGroup } from "./stats-group"
 import type { StatsData } from "./stats-data"
 import "./stats-teams.css"
 
@@ -39,8 +40,12 @@ export function StatsTeams({ data }: { data: StatsData }) {
       </div>
     )
   return (
-    <div className="tn-clubs-part">
-      <Section title={text("Từng đội qua các vòng", "Every team, stage by stage")} note={<GameTallyLegend />}>
+    <StatsGroup title={text("Đội và tuyển thủ", "Teams and players")}>
+      <Section
+        title={text("Từng đội qua các vòng", "Every team, stage by stage")}
+        note={<GameTallyLegend />}
+        rank="part"
+      >
         {!heroes && (
           <p className="tn-quiet">
             {text("Giải này chưa ghi tướng của các ván.", "The heroes of these games are not recorded yet.")}
@@ -69,6 +74,6 @@ export function StatsTeams({ data }: { data: StatsData }) {
         />
       </Section>
       <ClubMvps data={data} />
-    </div>
+    </StatsGroup>
   )
 }

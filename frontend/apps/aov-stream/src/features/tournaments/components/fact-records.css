@@ -7,7 +7,7 @@
   --fact-row: 68px;
   min-width: 0;
 }
-.tn-fact-records h3 {
+.tn-fact-records h4 {
   margin: 0;
   padding-bottom: 4px;
   color: var(--hub-muted);

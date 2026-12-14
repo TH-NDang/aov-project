@@ -1,8 +1,8 @@
-/* The parts of the overview one under the other, as far apart as the facts are from each other. */
+/* What is counted, then the groups one under the other, further apart than the parts inside a group. */
 .tn-stats-overview {
   display: grid;
   min-width: 0;
-  gap: 40px;
+  gap: 48px;
 }
 .tn-stats-heroes {
   display: grid;
