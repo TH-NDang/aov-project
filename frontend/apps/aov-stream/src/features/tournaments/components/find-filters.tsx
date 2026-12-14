@@ -108,23 +108,26 @@ function useFilterGroups({ data, question, names }: Finder): FilterGroup[] {
             .map(([lane, count]) => counted(lane, laneName(lane as Lane, text), count))
         : [],
     ),
+    // Every player of the tournament would be a list too long to choose from: those of the teams asked about.
     group(
       "player",
       text("Tuyển thủ", "Player"),
       question.player,
-      playerChoices(games, question).map(([id, count]): FilterOption => {
-        const home = homes.get(id)
-        const team = home ? teams[home] : undefined
-        return [
-          id,
-          capital(names.player(id)),
-          // With one team asked for, its crest before every name would say nothing.
-          !question.team && home ? (
-            <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={names.team(home)} />
-          ) : undefined,
-          count ?? undefined,
-        ]
-      }),
+      (question.team || question.opp || question.player ? playerChoices(games, question) : []).map(
+        ([id, count]): FilterOption => {
+          const home = homes.get(id)
+          const team = home ? teams[home] : undefined
+          return [
+            id,
+            capital(names.player(id)),
+            // With one team asked for, its crest before every name would say nothing.
+            !question.team && home ? (
+              <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={names.team(home)} />
+            ) : undefined,
+            count ?? undefined,
+          ]
+        },
+      ),
     ),
   ]
 }
@@ -162,6 +165,7 @@ export function FindFoot({ finder }: { finder: Finder }) {
         onChange={(key, value) => ask(filtered(question, key, value))}
         onReset={() => ask({ ...question, ...UNFILTERED })}
         className="tn-find-filter"
+        unit={text("Số bên mỗi lựa chọn là số ván còn lại.", "The number by each choice is the games it leaves.")}
       />
       {namesSide(question) && (
         <button type="button" className="tn-find-act" onClick={() => ask(turnedAround(question), "answer")}>

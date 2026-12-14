@@ -1,4 +1,4 @@
-/* A hero, a team or the search of the games over the statistics: wide enough for their tables beside the dimmed page. */
+/* A hero, a team, the search or a list of games over the statistics: wide enough for their tables beside the dimmed page. */
 .tn-panel[data-slot="sheet-content"] {
   width: min(920px, calc(100vw - 120px));
   max-width: none;
@@ -16,17 +16,20 @@
   padding: 10px 16px 10px 20px;
   border-bottom: 1px solid var(--hub-bar-line);
 }
+/* A title that is a sentence, as a list of games has, may take two lines. */
 .tn-panel-title {
+  display: -webkit-box;
   min-width: 0;
   flex: 1;
   overflow: hidden;
   margin: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--hub-text);
   font-size: 18px;
   font-weight: 700;
   line-height: 26px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: pretty;
 }
 /* Where a hero or a team that names itself below stands, at the start of the head. */
 .tn-panel-place {
@@ -144,13 +147,15 @@
     flex: 1;
   }
   .tn-panel-name > h2 {
+    display: -webkit-box;
     overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     color: var(--hub-text);
     font-size: 16px;
     font-weight: 700;
-    line-height: 22px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 21px;
+    text-wrap: pretty;
   }
   .tn-panel-name > small {
     overflow: hidden;

@@ -149,37 +149,60 @@
 }
 
 /* ---------- One side over the other ---------- */
+/*
+ * Each side is one row: its name over its team at the start, its heroes beside them; the bans between the two. The rows
+ * stand apart by room alone, so the board stays short enough to leave the games in view.
+ */
 @container tn-line (max-width: 759.98px) {
   .tn-find-cols {
-    --seat: clamp(40px, 12cqi, 44px);
-    grid-template-columns: minmax(0, 1fr);
-    padding-inline: 16px;
+    --seat: 40px;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0 14px;
+    padding-inline: 14px;
   }
-  .tn-find-cols > :is(:first-child, :last-child) {
-    justify-self: start;
-    margin-left: 74px;
-  }
-  .tn-find-seats {
-    grid-template-columns: 64px minmax(0, 1fr);
-    align-items: center;
-    gap: 10px;
-  }
-  .tn-find-seats > div {
-    gap: 7px;
+  .tn-find-cols > .tn-find-seats {
+    display: contents;
   }
   .tn-find-label {
-    font-size: 13px;
+    color: var(--hub-text-soft);
+  }
+  .tn-find-seats > div {
+    align-self: center;
+    gap: 6px;
   }
   /* Blank seats would say nothing the plus does not. */
   .tn-find-seats i {
     display: none;
   }
+  .tn-find-cols > :first-child {
+    grid-area: 2 / 1;
+  }
+  .tn-find-seats[data-slot="a"] > .tn-find-label {
+    grid-area: 1 / 1;
+  }
+  .tn-find-seats[data-slot="a"] > div {
+    grid-area: 1 / 2 / 3 / 3;
+  }
   .tn-find-seats[data-slot="bans"] {
-    --seat: 40px;
+    --seat: 36px;
     --seat-radius: 8px;
-    margin-block: 12px;
-    padding-block: 10px;
-    border-block: 1px solid rgb(255 255 255 / 14%);
+  }
+  .tn-find-seats[data-slot="bans"] > .tn-find-label {
+    grid-area: 3 / 1;
+    align-self: center;
+  }
+  .tn-find-seats[data-slot="bans"] > div {
+    grid-area: 3 / 2;
+    padding-block: 12px;
+  }
+  .tn-find-seats[data-slot="b"] > .tn-find-label {
+    grid-area: 4 / 1;
+  }
+  .tn-find-seats[data-slot="b"] > div {
+    grid-area: 4 / 2 / 6 / 3;
+  }
+  .tn-find-cols > :last-child {
+    grid-area: 5 / 1;
   }
   .tn-find-board[data-folded] > :not(.tn-find-strip) {
     display: none;

@@ -45,8 +45,11 @@ function landIn(root: RefObject<HTMLElement | null>, spot: Spot) {
   target?.focus({ preventScroll: true })
 }
 
-/** The finder of the address; `root` is the box its spots stand in. */
-export function useFinder(data: StatsData) {
+/**
+ * The finder of the address; `root` is the box its spots stand in. Its links stay in the search, or, for the games a
+ * link names (`part` "found"), among such lists.
+ */
+export function useFinder(data: StatsData, part: "games" | "found" = "games") {
   const { text } = useStreamLocale()
   const [params, setParams] = useSearchParams()
   const root = useRef<HTMLDivElement>(null)
@@ -76,7 +79,7 @@ export function useFinder(data: StatsData) {
       waiting.current = spot ?? null
       setParams(target)
     },
-    href: (next) => statsHref(data.view.id, { question: settled(next), sort: order, scope: data.period?.key }),
+    href: (next) => statsHref(data.view.id, { part, question: settled(next), sort: order, scope: data.period?.key }),
     follow: ({ metaKey, ctrlKey, shiftKey }) => {
       if (!metaKey && !ctrlKey && !shiftKey) waiting.current = "answer"
     },

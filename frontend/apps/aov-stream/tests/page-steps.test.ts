@@ -38,8 +38,16 @@ test("a panel opened over the statistics adds an entry, so Back closes it", () =
   assert.equal(addsEntry(stats(""), stats("&view=mvps")), true)
   assert.equal(addsEntry(stats("&view=heroes&lane=MID"), stats("&hero=rouie")), true)
   assert.equal(addsEntry(stats(""), stats("&view=games")), true)
+  assert.equal(addsEntry(stats("&hero=rouie"), stats("&view=found&pick=rouie")), true)
+  assert.equal(addsEntry(stats("&view=found&pick=rouie"), stats("&view=games&pick=rouie")), true)
   assert.equal(addsEntry(stats("&hero=rouie"), stats("&view=teams&club=fl")), true)
   assert.equal(addsEntry(page("/competitions/aog", "?tab=matches"), stats("&hero=rouie")), true)
+})
+
+test("the games of one link are a page apart from those of another, not from themselves in another order", () => {
+  const stats = (search: string) => page("/competitions/aog", `?tab=stats${search}`)
+  assert.equal(addsEntry(stats("&view=found&player=p1"), stats("&view=found&player=p1&mvp=1")), true)
+  assert.equal(addsEntry(stats("&view=found&player=p1"), stats("&view=found&player=p1&sort=long")), false)
 })
 
 test("another hero, team or filter beside the page of the statistics in view takes the place of its entry", () => {

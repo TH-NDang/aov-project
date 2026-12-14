@@ -46,11 +46,12 @@ function panelAt(data: StatsData, address: string | null, text: (vi: string, en:
   if (panel === "hero") return heroByKey(data.whole, params.get("hero"))?.name ?? null
   if (panel === "team") return namesOf(data.view, text).team(params.get("club")!)
   if (panel === "mvps") return "MVP"
+  if (panel === "found") return text("Các ván", "Games")
   return panel === "games" ? text("Tìm ván", "Find games") : null
 }
 
 /**
- * Every hero, a hero, a team, the search of the games or every MVP over the statistics, which stay as the reader left them: a
+ * Every hero, a hero, a team, the search of the games, the games a link names or every MVP over the statistics, which stay as the reader left them: a
  * panel from the right on a wide screen, with the statistics dimmed behind it; a page over them on a phone, with "‹" at
  * its top. Its head steps to the ones before and after, and back to the panel it was opened from, which comes back
  * scrolled where the reader left it. Closing it goes back to the statistics behind, through the panels opened on the

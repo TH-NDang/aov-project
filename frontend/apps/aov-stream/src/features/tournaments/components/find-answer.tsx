@@ -5,7 +5,7 @@ import { gamesText } from "../../../lib/feed-words"
 import { asksAnything, namesSide } from "../../../lib/finder-model"
 import { foundTally, hasScore, sideWins, unseenBans, unseenMvps } from "../../../lib/found-model"
 import { averageSeconds } from "../../../lib/game-feed"
-import { foundWords, questionWords, scoredParty } from "../../../lib/question-words"
+import { foundTitle, foundWords, questionWords, scoredParty } from "../../../lib/question-words"
 import { clock } from "../../../lib/tournament-model"
 import type { Finder } from "./find-question"
 import { cellUnit, GameCells } from "./game-marks"
@@ -117,37 +117,47 @@ function UnseenMvps({ finder: { data, question, found, names, href, follow } }: 
 }
 
 /**
+ * What is true of the games a question found: the score of the side asked about, or what is true of the games of
+ * neither, then the games it could not ask.
+ */
+export function FindTally({ finder }: { finder: Finder }) {
+  const { question, found } = finder
+  return (
+    <>
+      {found.length > 0 &&
+        (hasScore(question) ? (
+          <Score finder={finder} />
+        ) : (
+          !namesSide(question) && question.won == null && <Facts finder={finder} />
+        ))}
+      <Unseen finder={finder} />
+      <UnseenMvps finder={finder} />
+    </>
+  )
+}
+
+/**
  * What the question found, in one sentence: the heading, the title of the page and what a screen reader hears when it
- * changes. Under it stands the score of the side asked about, or what is true of the games of neither.
+ * changes. Under it stands what is true of the games found.
  */
 export function FindAnswer({ finder }: { finder: Finder }) {
   const { text, languageTag } = useStreamLocale()
   const { data, question, found, names } = finder
-  const count = gamesText(found.length, text, languageTag)
-  const words = foundWords(question, names, text, languageTag)
-  const none = text("Không ván nào khớp", "No game matches")
-  const title = found.length ? `${count} ${words}`.trim() : none
+  const title = foundTitle(question, found.length, names, text, languageTag)
   return (
     <div className="tn-find-answer" role="status" aria-atomic="true">
       <title>{`${title}, ${data.view.content.tournament.name} — AOV Stream`}</title>
       <h2 tabIndex={-1} data-spot="answer">
         {found.length ? (
           <>
-            <b>{count}</b> {words}
+            <b>{gamesText(found.length, text, languageTag)}</b> {foundWords(question, names, text, languageTag)}
           </>
         ) : (
-          <b>{none}.</b>
+          <b>{title}.</b>
         )}
       </h2>
-      {!found.length ? (
-        <p className="tn-find-asked">{questionWords(question, names, text, languageTag)}</p>
-      ) : hasScore(question) ? (
-        <Score finder={finder} />
-      ) : (
-        !namesSide(question) && question.won == null && <Facts finder={finder} />
-      )}
-      <Unseen finder={finder} />
-      <UnseenMvps finder={finder} />
+      {!found.length && <p className="tn-find-asked">{questionWords(question, names, text, languageTag)}</p>}
+      <FindTally finder={finder} />
     </div>
   )
 }

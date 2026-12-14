@@ -71,9 +71,14 @@ test("another team, another part and another list of a team open without the gam
   assert.equal(placeOf(statsHref("c", { part: open.part, team: "t", list: "games" })).game, null)
 })
 
-test("a question opens the games with everything it asks", () => {
+test("a question opens its games with everything it asks, only to be read", () => {
   const href = statsHref("c", { question: { pick: [star], won: true, max: 9 }, sort: "short" })
-  assert.equal(href, "/competitions/c?tab=stats&view=games&pick=star&result=win&max=9&sort=short")
+  assert.equal(href, "/competitions/c?tab=stats&view=found&pick=star&result=win&max=9&sort=short")
+})
+
+test("a question asked in the search stays there, where it can be changed", () => {
+  const href = statsHref("c", { part: "games", question: { pick: [star] } })
+  assert.equal(href, "/competitions/c?tab=stats&view=games&pick=star")
 })
 
 test("the order games come in anyway is not named in the address", () => {
@@ -108,6 +113,7 @@ test("what is open over the statistics, and what stays behind it", () => {
   assert.equal(statsPanel(at("tab=stats&hero=rouie&list=bans")), "hero")
   assert.equal(statsPanel(at("tab=stats&view=teams&club=t1")), "team")
   assert.equal(statsPanel(at("tab=stats&view=games&pick=rouie")), "games")
+  assert.equal(statsPanel(at("tab=stats&view=found&pick=rouie")), "found")
   assert.equal(
     statsBehind("c", at("tab=stats&view=heroes&by=wins&as=table&lane=MID&in=GROUP")),
     "/competitions/c?tab=stats&in=GROUP",
@@ -120,5 +126,6 @@ test("what is open over the statistics, and what stays behind it", () => {
     statsBehind("c", at("tab=stats&view=games&pick=rouie&lane=MID&in=GROUP")),
     "/competitions/c?tab=stats&in=GROUP",
   )
+  assert.equal(statsBehind("c", at("tab=stats&view=found&team=t1&result=win&sort=long")), "/competitions/c?tab=stats")
   assert.equal(statsBehind("c", at("tab=stats&view=teams&club=t1&list=games")), "/competitions/c?tab=stats")
 })

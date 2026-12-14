@@ -3,9 +3,10 @@ import type { FeedHero } from "./game-feed.ts"
 
 /**
  * The places of a competition's statistics: the overview, which the address leaves out, the list of every hero, the
- * teams, whose pages stand among them, the games found by their draft, and every player named the best of a game.
+ * teams, whose pages stand among them, the search of the games by their draft, the games a link names, only to be
+ * read, and every player named the best of a game.
  */
-const STATS_PARTS = ["overview", "heroes", "teams", "games", "mvps"] as const
+const STATS_PARTS = ["overview", "heroes", "teams", "games", "found", "mvps"] as const
 export type StatsPart = (typeof STATS_PARTS)[number]
 
 /** What an address of the statistics opens: a part, or one hero or one team on a page of its own. */
@@ -69,10 +70,13 @@ export function inStatistics(address: string, competitionId: string) {
   )
 }
 
-/** The address of a place in the statistics of a competition. */
+/**
+ * The address of a place in the statistics of a competition. A question opens the games it names, only to be read,
+ * unless it is asked in the search (`part` "games"), where it can be changed.
+ */
 export function statsHref(competitionId: string, { part, hero, team, list, game, scope, question, sort }: Target = {}) {
   const params = new URLSearchParams({ tab: "stats" })
-  const opened = question ? "games" : part
+  const opened = question ? (part === "games" ? "games" : "found") : part
   if (opened && opened !== "overview" && !hero) params.set("view", opened)
   if (hero) params.set("hero", typeof hero === "string" ? hero : hero.key)
   if (team && opened === "teams") params.set("club", team)
@@ -86,16 +90,16 @@ export function statsHref(competitionId: string, { part, hero, team, list, game,
 
 /**
  * What is open over the statistics, each in a panel of its own: every hero, one hero, one team, the search of the
- * games or every player named the best of a game.
+ * games, the games a link names or every player named the best of a game.
  */
-export type StatsPanel = "heroes" | "hero" | "team" | "games" | "mvps"
+export type StatsPanel = "heroes" | "hero" | "team" | "games" | "found" | "mvps"
 
 export function statsPanel(params: URLSearchParams): StatsPanel | null {
   if (params.get("tab") !== "stats") return null
   if (params.get("hero")) return "hero"
   const view = params.get("view")
   if (view === "teams") return params.get("club") ? "team" : null
-  return view === "heroes" || view === "games" || view === "mvps" ? view : null
+  return view === "heroes" || view === "games" || view === "found" || view === "mvps" ? view : null
 }
 
 /**

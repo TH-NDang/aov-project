@@ -96,8 +96,14 @@ export function FindSuggestions({ finder }: { finder: Finder }) {
   ]
   const shown = rows.filter(({ items }) => items.length > 0)
   if (!shown.length) return null
+  // The numbers of every choice are said once, over them all.
+  const scored = [...list.teams, ...list.mates, ...list.rivals].some((item) => hasScore(item.question))
   return (
     <div className="tn-find-tips" role="group" aria-label={text("Thu hẹp thêm", "Narrow further")}>
+      <p className="tn-find-tips-key" aria-hidden="true">
+        <b>{text("Thu hẹp thêm", "Narrow further")}</b>
+        <span>{scored ? text("số ván, thắng–thua", "games, won–lost") : text("số ván", "games")}</span>
+      </p>
       {shown.map(({ key, label, items }) => (
         <div key={key} className="tn-find-tips-row">
           <span id={`find-tips-${key}`}>{label}</span>
