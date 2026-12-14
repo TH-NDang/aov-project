@@ -15,7 +15,6 @@ import { dayDistance, dayMonth, dayMonthInZone, matchClock, NEAR_DAYS } from "..
 import { matchSides, type MatchSide } from "../../../lib/match-schedule"
 import type { TablePlace } from "../../../lib/place-zones"
 import { useNow } from "../../../lib/use-now"
-import { PeekFollow } from "./bracket-follow"
 import { CardArrow } from "./card-arrow"
 import { MatchPeek } from "./match-peek"
 import "./bracket-node.css"
@@ -61,6 +60,8 @@ function Team({
   place,
   label,
   crowned,
+  kept,
+  onFollow,
 }: {
   team: MatchSide
   active: boolean
@@ -69,23 +70,21 @@ function Team({
   label?: string
   /** Whether it won the final, so the bracket's title. */
   crowned?: boolean
+  /** The team whose way is kept lit. */
+  kept: string | null
+  /** Keeps a team's way lit, or lets it go, from the place pressed; without it a team's place is not pressed. */
+  onFollow?: (team: string | null, from: Element) => void
 }) {
   const { text } = useStreamLocale()
-  return (
-    <span
-      className="tn-node-team"
-      data-team={team.teamId ?? undefined}
-      data-active={active || undefined}
-      data-won={team.won || undefined}
-      data-lost={team.lost || undefined}
-      data-open={!team.known || undefined}
-    >
+  const id = team.known ? team.teamId : null
+  const who = (
+    <>
       {team.known ? (
         <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
       ) : (
         <span className="tn-node-blank" aria-hidden="true" />
       )}
-      <span title={team.fullName}>
+      <span className="tn-node-name" title={team.fullName}>
         {place && (
           <small>
             <Abbr
@@ -116,15 +115,42 @@ function Team({
           </span>
         )}
       </span>
+    </>
+  )
+  return (
+    <span
+      className="tn-node-team"
+      data-active={active || undefined}
+      data-won={team.won || undefined}
+      data-lost={team.lost || undefined}
+      data-open={!team.known || undefined}
+    >
+      {id && onFollow ? (
+        <button
+          type="button"
+          className="tn-node-who"
+          data-team={id}
+          aria-pressed={kept === id}
+          aria-label={text(`Đường đi của ${team.fullName}`, `${team.fullName}'s way`)}
+          onClick={(event) => onFollow(kept === id ? null : id, event.currentTarget)}
+        >
+          {who}
+        </button>
+      ) : (
+        <span className="tn-node-who" data-team={id ?? undefined}>
+          {who}
+        </span>
+      )}
       {team.score != null && <b>{team.score}</b>}
     </span>
   )
 }
 
 /**
- * A match of a bracket. Pointing at one of its teams lights that team's way through the bracket; pressing the match
- * shows it at a glance beside it, or on a phone in a sheet (`onPeek`), where the way on to the match's page is. A press
- * with a key held follows the link itself.
+ * A match of a bracket. Each team has a place of its own on the card, its logo and name bounded: pointing at it lights
+ * the team's way through the bracket, and pressing it keeps the way lit, which is how a phone sees a way. Pressing the
+ * rest of the card shows the match at a glance beside it, or on a phone in a sheet (`onPeek`), where the way on to the
+ * match's page is. The match's link lies under the whole card for keys; a press with a key held follows it.
  */
 export function BracketMatch({
   node,
@@ -158,8 +184,8 @@ export function BracketMatch({
   onPeek?: (entry: CompetitionMatch, from: HTMLElement) => void
   /** The team whose way is kept lit. */
   kept: string | null
-  /** Keeps a team's way lit, or lets it go; without it the glance offers no ways. */
-  onFollow?: (team: string | null) => void
+  /** Keeps a team's way lit, or lets it go, from the place pressed; without it a team's place is not pressed. */
+  onFollow?: (team: string | null, from: Element) => void
 }) {
   const { text, languageTag } = useStreamLocale()
   const now = useNow()
@@ -168,26 +194,35 @@ export function BracketMatch({
   const number = numbers.get(entry.match.key)
   const [open, setOpen] = useState(false)
   const self = useRef<HTMLAnchorElement>(null)
-  const peek = (event: MouseEvent) => {
+  const peek = (event: MouseEvent<HTMLElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
     event.preventDefault()
-    if (onPeek) onPeek(entry, event.currentTarget as HTMLElement)
+    if (onPeek) onPeek(entry, self.current!)
     else setOpen(true)
   }
+  const names = sides.map((side) => side.brief).join(" – ")
   const card = (
-    <Link
-      ref={self}
-      onClick={peek}
-      aria-haspopup="dialog"
-      aria-expanded={onPeek ? undefined : open}
+    <div
+      // A press on a word drawn over the link, such as the match's number, opens the glance as the link does.
+      onClick={(event) => !(event.target as Element).closest("a, button") && peek(event)}
       className="tn-node"
-      to={competitionMatchHref(entry.competition.id, entry.match.key)}
       style={place}
       data-round={anchor}
       data-live={matchUnderway(entry, now) || undefined}
       data-weight={roundWeight(node.round) ?? undefined}
       data-on={(team != null && sides.some((side) => side.teamId === team)) || undefined}
     >
+      <Link
+        ref={self}
+        onClick={peek}
+        className="tn-node-open"
+        aria-haspopup="dialog"
+        aria-expanded={onPeek ? undefined : open}
+        aria-label={text(`Xem nhanh trận ${names}`, `${names} at a glance`)}
+        to={competitionMatchHref(entry.competition.id, entry.match.key)}
+      >
+        <PeekCorner />
+      </Link>
       <span className="tn-node-head">
         <span>
           <When entry={entry} oneDay={oneDay} />
@@ -206,6 +241,8 @@ export function BracketMatch({
           place={side.teamId ? places?.get(side.teamId) : undefined}
           label={fedBy(entry, side.side, numbers, languageTag.startsWith("en"))}
           crowned={side.won && roundWeight(node.round) === "final"}
+          kept={kept}
+          onFollow={onFollow}
         />
       ))}
       {stop != null && (
@@ -213,14 +250,9 @@ export function BracketMatch({
           {stop}
         </span>
       )}
-      <PeekCorner />
-    </Link>
+    </div>
   )
   if (onPeek) return card
-  const follow = (id: string | null) => {
-    setOpen(false)
-    onFollow?.(id)
-  }
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor asChild>{card}</PopoverAnchor>
@@ -244,7 +276,7 @@ export function BracketMatch({
         }}
       >
         <CardArrow pressed />
-        <MatchPeek entry={entry} aside={onFollow && <PeekFollow entry={entry} followed={kept} onFollow={follow} />} />
+        <MatchPeek entry={entry} />
       </PopoverContent>
     </Popover>
   )

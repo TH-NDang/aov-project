@@ -14,6 +14,7 @@ import type { CompetitionMatch } from "../../../lib/match-model"
 import { placesBefore } from "../../../lib/place-zones"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { useGlanceSheet } from "../../../lib/use-glance-sheet"
+import { useHeldPlace } from "../../../lib/use-held-place"
 import { useNow } from "../../../lib/use-now"
 import { useSidewaysPlace } from "../../../lib/use-sideways-place"
 import { JourneyStrip, JourneyTrail, useCardWidth } from "./bracket-journey"
@@ -32,7 +33,6 @@ import {
   TOP,
   topOf,
 } from "./bracket-drawing"
-import { PeekFollow } from "./bracket-follow"
 import { BracketMatch } from "./bracket-node"
 import { DaysWhen } from "./day-when"
 import { MatchPeek } from "./match-peek"
@@ -43,8 +43,9 @@ import "./bracket.css"
 
 /**
  * A stage without a table read from left to right: every match level with those that feed it and tied to them, or one
- * round beside the other where none does. Pointing at a team lights its way through them, and following it keeps it lit
- * with the way in words below; a match at a glance offers to follow either of its teams, which is how a phone does it. On a narrow screen it scrolls sideways and opens at the round played now.
+ * round beside the other where none does. Pointing at a team's place on a card lights its way through them, and pressing
+ * it keeps the way lit with the way in words below, which is how a phone sees it; pressing the rest of a card shows the
+ * match at a glance. On a narrow screen it scrolls sideways and opens at the round played now.
  */
 export function Bracket({
   view,
@@ -57,7 +58,7 @@ export function Bracket({
   stage: CompetitionStage
   /** The team the page follows; left out, the bracket offers its own teams and keeps the one chosen. */
   followed?: string | null
-  /** Has the page follow a team, as a match at a glance offers it; without it the glance offers no ways. */
+  /** Has the page follow a team, as pressing a team on a card asks; without it no team's place is pressed. */
   onFollow?: (team: string | null) => void
   /** The team the page points at. */
   hinted?: string | null
@@ -96,16 +97,14 @@ export function Bracket({
   )
   useSideways(scroller, layout)
   const keep = followed === undefined ? setKept : onFollow
-  // Kept from a glance, the way is brought into view from its first match.
-  const followTeam = (id: string | null) => {
-    sheet.close()
-    keep?.(id)
-    const start = id ? teamJourney(layout, id)[0] : undefined
-    if (start && card) {
-      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      scroller.current?.scrollTo({ left: start.node.column * (card + GAP), behavior: smooth ? "smooth" : "auto" })
-    }
-  }
+  // Following a team may grow the page above the bracket, as the schedule's filter names it; the place pressed holds.
+  const hold = useHeldPlace(chosen)
+  const press =
+    keep &&
+    ((id: string | null, from: Element) => {
+      hold(from)
+      keep(id)
+    })
   const follow = (target: EventTarget | null) =>
     setPointed(target instanceof Element ? (target.closest("[data-team]")?.getAttribute("data-team") ?? null) : null)
   const height = Math.max(...layout.nodes.map((node) => topOf(node, laned) + CARD))
@@ -204,7 +203,7 @@ export function Bracket({
               oneDay={(heads.find(([key]) => key === `${node.lane}:${node.column}`)?.[1].days.size ?? 0) <= 1}
               onPeek={compact ? sheet.show : undefined}
               kept={chosen}
-              onFollow={keep && followTeam}
+              onFollow={press}
             />
           ))}
         </div>
@@ -221,12 +220,7 @@ export function Bracket({
       {compact && (
         <PublicDrawer {...sheet.root}>
           <PublicDrawerContent title={text("Xem nhanh trận đấu", "Match at a glance")} {...sheet.content}>
-            {sheet.shown && (
-              <MatchPeek
-                entry={sheet.shown}
-                aside={keep && <PeekFollow entry={sheet.shown} followed={chosen} onFollow={followTeam} />}
-              />
-            )}
+            {sheet.shown && <MatchPeek entry={sheet.shown} />}
           </PublicDrawerContent>
         </PublicDrawer>
       )}
