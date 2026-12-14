@@ -42,11 +42,11 @@ export function finalMatchKey(
  * What the best player of a whole match is called: the Player of the Match, and in the final of a competition the
  * Finals MVP. The best player of one game stays its MVP.
  */
-export type MatchHonour = "POM" | "FMVP"
+export type MatchHonour = "POTM" | "FMVP"
 
 /** The honour of the match `key`, given the key of its competition's final; a show match has no final. */
 export const matchHonour = (key: string, finalKey: string | null, type?: CompetitionType | null): MatchHonour =>
-  key === finalKey && type !== "SHOWMATCH" ? "FMVP" : "POM"
+  key === finalKey && type !== "SHOWMATCH" ? "FMVP" : "POTM"
 
 /** What an honour's short form stands for, and one line on what it means. */
 export function honourWords(honour: MatchHonour, text: TitleText) {

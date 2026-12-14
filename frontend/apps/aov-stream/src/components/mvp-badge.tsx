@@ -28,7 +28,7 @@ export function MvpBadge({
 }
 
 /**
- * The best player of a whole match on the same gold plate, by the short form of their honour: POM, the Player of the
+ * The best player of a whole match on the same gold plate, by the short form of their honour: POTM, the Player of the
  * Match, or FMVP in the final of a competition. Pointed at, focused or tapped, the plate says what the short form
  * stands for and what it means, as other short forms do. Inside a link (`inside`) a press goes on to the link.
  */

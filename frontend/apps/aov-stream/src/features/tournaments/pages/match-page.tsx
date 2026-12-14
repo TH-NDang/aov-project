@@ -62,7 +62,7 @@ export function MatchPage() {
   const { entry, head, beside, list, series, scheduledAt, tournamentId, competitionName } = match
   // The competition names the MVP of each match; a match opened without it finds the player among its games.
   const mvp = mvpOf(series?.mvpPlayerId, entry?.competition.content.players, ...list.map((game) => game.players))
-  const honour = entry ? seriesHonour(entry) : "POM"
+  const honour = entry ? seriesHonour(entry) : "POTM"
   const scored = head?.teams.every((team) => team.score != null)
   const { tournaments } = useSections()
   const competition = entry?.competition

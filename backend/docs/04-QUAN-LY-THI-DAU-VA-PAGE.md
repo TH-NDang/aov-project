@@ -760,7 +760,7 @@ kết. Người vẫn là hồ sơ PERSON hoặc PLAYER, tổ chức là hồ s�
 | Giải | `staff[]` {`teamId`, `pageId`, `role`, `title`} | Ban huấn luyện của một đội ở giải này. `role`: COACH, TEAM_ANALYST. `title` là chữ tùy chọn, hiển thị đúng như ghi ("Trợ lý huấn luyện viên") |
 | Giải thưởng của giải | `teamId` | Đội của người nhận, cạnh `teamName` |
 | Trận | `broadcast[]` | Người phát sóng riêng trận này, cùng dạng với giải |
-| Trận | `mvpPlayerId` | Tuyển thủ xuất sắc nhất cả trận: Player of the Match (POM); ở trận chung kết của giải gọi là Finals MVP (FMVP) |
+| Trận | `mvpPlayerId` | Tuyển thủ xuất sắc nhất cả trận: Player of the Match (POTM); ở trận chung kết của giải gọi là Finals MVP (FMVP) |
 | Ván | `mvpPlayerId` | MVP của ván |
 | Mục lịch sử của hồ sơ | `tournamentId` | Giải của mốc này |
 | Hồ sơ đội | `organizationId` | Tổ chức chủ quản |
@@ -772,12 +772,12 @@ kết. Người vẫn là hồ sơ PERSON hoặc PLAYER, tổ chức là hồ s�
 - Vai trò ở đây độc lập với `personRoles` của hồ sơ: hồ sơ không cần ghi sẵn vai trò đó.
 - MVP không bắt buộc ngồi ở một vị trí của ván, vì nhiều ván chưa ghi đủ tuyển thủ. Admin đưa tuyển thủ của ván và đội
   hình hai đội lên trước trong ô chọn.
-- Từ 06/12/2026, người được ghi ở `mvpPlayerId` của trận gọi là Player of the Match (viết tắt POM), như Liquipedia; MVP chỉ
-  dùng cho một ván. Trận chung kết của giải gọi là Finals MVP (FMVP). Không có trường riêng cho FMVP: trận chung kết là
-  trận duy nhất kết thúc nhánh đấu của giai đoạn đấu sau cùng (giai đoạn xếp theo trận có giờ sớm nhất), không tính trận
-  tranh hạng. Giai đoạn sau cùng là vòng tròn, các trận rời nhau, hay nhánh đấu có nhiều trận cuối (vòng loại lấy nhiều
-  suất) thì giải không có trận chung kết; trận giao hữu (SHOWMATCH) cũng không. Stream và Admin cùng đọc quy tắc này từ
-  `@aov/community-contracts/match-honours`.
+- Từ 06/12/2026, người được ghi ở `mvpPlayerId` của trận gọi là Player of the Match, như Liquipedia, viết tắt POTM (từ
+  14/12/2026; trước đó là POM); MVP chỉ dùng cho một ván. Trận chung kết của giải gọi là Finals MVP (FMVP). Không có
+  trường riêng cho FMVP: trận chung kết là trận duy nhất kết thúc nhánh đấu của giai đoạn đấu sau cùng (giai đoạn xếp
+  theo trận có giờ sớm nhất), không tính trận tranh hạng. Giai đoạn sau cùng là vòng tròn, các trận rời nhau, hay nhánh
+  đấu có nhiều trận cuối (vòng loại lấy nhiều suất) thì giải không có trận chung kết; trận giao hữu (SHOWMATCH) cũng
+  không. Stream và Admin cùng đọc quy tắc này từ `@aov/community-contracts/match-honours`.
 - Thay người, nhà tài trợ, thành phố và máy chủ vẫn là chữ. Đội vô địch, á quân trong `result` vẫn là chữ; thứ hạng 1 và
   2 trong `placements` là nơi có liên kết.
 
@@ -844,7 +844,7 @@ thưởng lấy tên của bản ghi; chỗ vừa được người khác liên 
 - Chung cuộc: đội của thứ hạng và của giải thưởng chọn từ danh sách đội của giải; người nhận chọn từ tuyển thủ (đội hình
   của đội đã chọn trước) hoặc ghi chữ khi người đó chưa có bản ghi. Ghi chữ khác thì bỏ liên kết cũ. Không còn tự nối đội
   theo tên gõ.
-- Tab Trận đấu: trận có Player of the Match (POM), ở trận chung kết là Finals MVP (FMVP), chọn trong đội hình hai
+- Tab Trận đấu: trận có Player of the Match (POTM), ở trận chung kết là Finals MVP (FMVP), chọn trong đội hình hai
   đội, và người phát sóng riêng trận.
 - Màn ván: MVP, chọn từ tuyển thủ của ván rồi đội hình hai đội.
 - Hồ sơ: mục lịch sử chọn được giải; hồ sơ đội chọn tổ chức chủ quản.
@@ -854,7 +854,7 @@ thưởng lấy tên của bản ghi; chỗ vừa được người khác liên 
 
 - Trang giải: mục "Ê-kíp phát sóng" nhóm theo vai trò; ban huấn luyện dưới đội hình từng đội; đội của giải thưởng thành
   liên kết khi đội có hồ sơ công bố.
-- Trang trận và thẻ xem nhanh trận: tên đội dẫn tới hồ sơ đội; nhãn vàng POM (FMVP ở trận chung kết) có chú giải khi rê
+- Trang trận và thẻ xem nhanh trận: tên đội dẫn tới hồ sơ đội; nhãn vàng POTM (FMVP ở trận chung kết) có chú giải khi rê
   chuột, chạm hoặc focus, và người phát sóng của trận. Hồ sơ tuyển thủ đếm số lần Player of the Match.
 - Trang ván: MVP; tên tuyển thủ dẫn tới hồ sơ khi có hồ sơ công bố.
 - Hồ sơ: mốc lịch sử có giải dẫn tới trang giải khi giải đã công bố; hồ sơ đội hiện tổ chức chủ quản; hồ sơ tổ chức liệt
