@@ -1,5 +1,5 @@
 import { Activity, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { useNavigate, useParams, useSearchParams } from "react-router"
+import { useParams, useSearchParams } from "react-router"
 import { useArrived } from "@aov/ui/hooks/use-arrived"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
@@ -16,8 +16,7 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { freshTab, type CompetitionTab } from "../../../lib/competition-tabs"
 import { competitionMatches, type CompetitionMatch } from "../../../lib/match-model"
-import { inStatistics, statsHref, statsPlace } from "../../../lib/statistics-routes"
-import { useWayBack } from "../../../lib/use-way-up"
+import { shortCompetitionName } from "../../../lib/season-name"
 import { competitionQuery, statisticsQuery } from "../../../lib/tournament-api"
 import { AskedStage, showStage, stageAsk } from "../components/asked-stage"
 import { CompetitionHead } from "../components/competition-head"
@@ -28,7 +27,6 @@ import { ScheduleHead } from "../components/schedule-head"
 import { StandingsTab, StatisticsTab, TAB_PARTS, TabSkeleton, useTabsAhead } from "../components/on-demand-tabs"
 import type { StageAsk } from "../components/asked-stage"
 import { SeasonSwitch } from "../components/season-switch"
-import { StatsTitle } from "../components/stats-trail"
 import { EventPartRow, useEventParts } from "../components/event-parts"
 import { MatchGlances } from "../components/match-glances"
 import { NameGlances } from "../components/name-glances"
@@ -179,12 +177,8 @@ const SchedulePane = memo(function SchedulePane({
     </AskedStage>
   )
 })
-const StatsPane = memo(function StatsPane({ view, name }: { view: CompetitionView; name: (name: string) => void }) {
-  return (
-    <StatsTitle.Provider value={name}>
-      <StatisticsTab view={view} />
-    </StatsTitle.Provider>
-  )
+const StatsPane = memo(function StatsPane({ view }: { view: CompetitionView }) {
+  return <StatisticsTab view={view} />
 })
 
 export function PublicCompetitionPage() {
@@ -197,11 +191,6 @@ export function PublicCompetitionPage() {
   const compact = usePageLayout() === "compact"
   const head = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
-  const navigate = useNavigate()
-  const wayBack = useWayBack()
-  const [params] = useSearchParams()
-  // The name of the hero or team the statistics opened on, for the bar of its phone page.
-  const [statsName, setStatsName] = useState("")
   useTabsAhead(requested, !!query.data, !!statistics.data?.games)
   // What replaces the skeleton fades in rather than jumping into place.
   const arrived = useArrived(!query.data)
@@ -237,27 +226,9 @@ export function PublicCompetitionPage() {
   const tabs = TABS.filter(([key]) => key !== "stats" || counted || opening)
   const tab = requested === "stats" && !counted && !opening ? "overview" : requested
   const tabRow = <Tabs tab={tab} tabs={tabs} setTab={setTab} focus={focus} compact={compact} />
-  // On a phone the page has a bar of its own with the way back, its name choosing another season. A hero or a team of
-  // the statistics opens as a page of its own there: its bar leads back to the list it was opened from, and the head
-  // and tabs of the competition step aside.
-  const stats = tab === "stats" ? statsPlace(params) : null
-  const detail = compact && !!stats && !!(stats.hero || stats.team || stats.part === "heroes" || stats.part === "games")
-  // Its bar goes back to the page of the statistics the reader came from, as they left it. Opened from elsewhere, a hero
-  // leads up to the list of every hero, and that list, the search and a team up to the overview, in place of the entry.
-  const up = stats?.hero ? "heroes" : undefined
-  const bar = !compact ? undefined : stats && detail ? (
-    <PageBar
-      title={statsName || text("Thống kê", "Statistics")}
-      back={() =>
-        (
-          wayBack((address) => inStatistics(address, view.id)) ??
-          (() => void navigate(statsHref(view.id, { part: up, scope: stats.scope }), { replace: true }))
-        )()
-      }
-    />
-  ) : (
-    <PageBar title={<SeasonSwitch view={view} />} up="/competitions" />
-  )
+  // On a phone the page has a bar of its own with the way back, its name choosing another season. A hero, a team or the
+  // search of the statistics opens over the page, which stays as it is under it.
+  const bar = compact && <PageBar title={<SeasonSwitch view={view} />} up="/competitions" />
   return (
     <StreamShell bar={bar}>
       <StreamHead
@@ -270,23 +241,22 @@ export function PublicCompetitionPage() {
       <MatchGlances>
         <NameGlances view={view}>
           <div ref={page} className="cp-container tn-comp" data-arrived={arrived || undefined}>
-            {!detail && (
-              <CompetitionHead
-                view={view}
-                head={head}
-                trail={!compact && <PlaceTrail places={places} current={<SeasonSwitch view={view} />} />}
-                stages={stages}
-                actions={<EntityFollowButton kind="competitions" id={view.id} name={tournament.name} />}
-                parts={family && <EventPartRow view={view} family={family} />}
-              />
-            )}
+            <CompetitionHead
+              view={view}
+              head={head}
+              trail={!compact && <PlaceTrail places={places} current={<SeasonSwitch view={view} />} />}
+              stages={stages}
+              actions={<EntityFollowButton kind="competitions" id={view.id} name={tournament.name} />}
+              parts={family && <EventPartRow view={view} family={family} />}
+            />
             {compact ? (
-              !detail && <div className="tn-sticky-tabs">{tabRow}</div>
+              <div className="tn-sticky-tabs">{tabRow}</div>
             ) : (
               <PlaceBar
                 head={head}
                 places={places}
-                name={tournament.name}
+                name={shortCompetitionName(view)}
+                whole={tournament.name}
                 mark={
                   <StreamImage
                     src={tournament.logoUrl}
@@ -319,7 +289,7 @@ export function PublicCompetitionPage() {
             {tabs.some(([key]) => key === "stats") && (
               <Activity mode={tab === "stats" ? "visible" : "hidden"}>
                 {counted ? (
-                  <StatsPane view={view} name={setStatsName} />
+                  <StatsPane view={view} />
                 ) : statistics.isError && !statistics.isFetching ? (
                   <div className="hub-state" role="alert">
                     <h2>{text("Chưa tải được thống kê", "The statistics could not be loaded")}</h2>

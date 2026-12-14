@@ -31,11 +31,11 @@ test("a post opened over the page adds an entry, so Back closes it", () => {
   assert.equal(addsEntry(page("/", "?post=p1"), page("/")), false)
 })
 
-test("a page of the statistics opened from another part of them adds an entry, so Back comes back to them", () => {
+test("a panel opened over the statistics adds an entry, so Back closes it", () => {
   const stats = (search: string) => page("/competitions/aog", `?tab=stats${search}`)
   assert.equal(addsEntry(stats(""), stats("&hero=rouie")), true)
-  assert.equal(addsEntry(stats(""), stats("&view=heroes")), true)
-  assert.equal(addsEntry(stats("&view=heroes"), stats("&hero=rouie")), true)
+  assert.equal(addsEntry(stats("&view=heroes"), stats("&view=heroes&hero=rouie")), true)
+  assert.equal(addsEntry(stats(""), stats("&view=games")), true)
   assert.equal(addsEntry(stats("&hero=rouie"), stats("&view=teams&club=fl")), true)
   assert.equal(addsEntry(page("/competitions/aog", "?tab=matches"), stats("&hero=rouie")), true)
 })
@@ -46,6 +46,8 @@ test("another hero, team or filter beside the page of the statistics in view tak
   assert.equal(addsEntry(stats("&hero=rouie"), stats("&hero=rouie&list=bans")), false)
   assert.equal(addsEntry(stats("&view=games"), stats("&view=games&win=fl")), false)
   assert.equal(addsEntry(stats("&hero=rouie"), stats("")), false)
+  // The list of every hero opens in place, inside the statistics.
+  assert.equal(addsEntry(stats(""), stats("&view=heroes")), false)
   assert.equal(addsEntry(page("/competitions/aog", "?tab=matches&hero=rouie"), page("/competitions/aog")), false)
 })
 

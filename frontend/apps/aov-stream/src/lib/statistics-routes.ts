@@ -83,3 +83,30 @@ export function statsHref(competitionId: string, { part, hero, team, list, game,
   if (scope) params.set("in", scope)
   return `/competitions/${encodeURIComponent(competitionId)}?${params}`
 }
+
+/** What is open over the statistics: a hero, a team or the search of the games, each in a panel of its own. */
+export type StatsPanel = "hero" | "team" | "games"
+
+export function statsPanel(params: URLSearchParams): StatsPanel | null {
+  if (params.get("tab") !== "stats") return null
+  if (params.get("hero")) return "hero"
+  const view = params.get("view")
+  if (view === "teams" && params.get("club")) return "team"
+  return view === "games" ? "games" : null
+}
+
+/** Whether the list of every hero is open in place of the leading heroes, with or without a hero over it. */
+export const heroesOpen = (params: URLSearchParams) => params.get("view") === "heroes"
+
+/**
+ * The statistics behind what is open over them, where the reader did not open it from them in this visit (a link from
+ * elsewhere, a reload): behind a hero the list of every hero stays open in its order and lane where the address keeps
+ * it; behind a team or the search, the statistics alone.
+ */
+export function statsBehind(competitionId: string, params: URLSearchParams) {
+  const next = new URLSearchParams(params)
+  const panel = statsPanel(params)
+  if (panel === "hero") for (const key of ["hero", "list", "sort"]) next.delete(key)
+  else if (panel) for (const key of ["view", "club", "list", "game", "rel", "sort", ...QUESTION_KEYS]) next.delete(key)
+  return `/competitions/${encodeURIComponent(competitionId)}?${next}`
+}

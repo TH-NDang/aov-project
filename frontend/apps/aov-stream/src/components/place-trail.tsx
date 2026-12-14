@@ -80,9 +80,9 @@ export function PlaceTrail({ places, current, steps }: { places: Place[]; curren
       <ol className="wy-trail">
         {places.map((place, at) => (
           <li key={at}>
-            <UpLink to={place.to}>
+            <UpLink to={place.to} title={place.short && place.short !== place.name ? place.name : undefined}>
               {place.mark}
-              <span>{place.name}</span>
+              <span>{place.short || place.name}</span>
             </UpLink>
           </li>
         ))}
@@ -159,6 +159,7 @@ export function PlaceBar({
   head,
   places,
   name,
+  whole,
   mark,
   tabs,
   steps,
@@ -166,6 +167,8 @@ export function PlaceBar({
   head: RefObject<HTMLElement | null>
   places: Place[]
   name: string
+  /** The whole name, when `name` is a short form of it. */
+  whole?: string
   mark?: ReactNode
   tabs?: ReactNode
   steps?: ReactNode
@@ -195,7 +198,7 @@ export function PlaceBar({
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           >
             {mark}
-            <span>{name}</span>
+            <span title={whole && whole !== name ? whole : undefined}>{name}</span>
           </button>
         </div>
         {tabs}

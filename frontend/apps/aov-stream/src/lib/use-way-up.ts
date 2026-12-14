@@ -41,3 +41,23 @@ export function useWayBack() {
     return address !== null && came(address) ? () => void navigate(-1) : null
   }
 }
+
+/**
+ * The way back to the entry where `came` says the reader stood before what is in view, through the entries just before
+ * it that `passes` lets by, as many steps of Back at once; null where the history does not lead there that way.
+ */
+export function useWayBackThrough() {
+  const navigate = useNavigate()
+  return (came: (address: string) => boolean, passes: (address: string) => boolean) => {
+    for (let steps = 1; steps <= 12; steps++) {
+      const address = trail.before(steps)
+      if (address === null) return null
+      if (came(address)) return () => void navigate(-steps)
+      if (!passes(address)) return null
+    }
+    return null
+  }
+}
+
+/** The address of the entry just before the one in view, or null at the start of the visit or where none was kept. */
+export const addressBefore = () => trail.before()

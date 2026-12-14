@@ -1,29 +1,18 @@
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { countGames, feedScope, gameFeed, heroByKey } from "../../../lib/game-feed"
+import { countGames, feedScope, gameFeed } from "../../../lib/game-feed"
 import { heroRecords } from "../../../lib/hero-model"
-import { statsPlace } from "../../../lib/statistics-routes"
-import { teamRecords, type TeamRecord } from "../../../lib/team-draft-model"
+import { statsBehind, statsPanel } from "../../../lib/statistics-routes"
 import { lineupsQuery } from "../../../lib/tournament-api"
 import { HeroGlances } from "./hero-glances"
 import type { StatsData } from "./stats-data"
-import { StatsGames } from "./stats-games"
-import { StatsHero } from "./stats-hero"
-import { StatsHeroes } from "./stats-heroes"
 import { StatsOverview } from "./stats-overview"
-import { PART_NAMES } from "./stats-parts"
-import { StatsTeam } from "./stats-team"
-import { StatsTrail } from "./stats-trail"
+import { StatsPanel } from "./stats-panel"
+import { usePanelPage } from "./stats-panel-page"
 import "./competition-statistics.css"
-
-/** The games of a team in the period counted: none where it only played in others. */
-function teamRecord({ feed, whole }: StatsData, teamId: string): TeamRecord | undefined {
-  const known = (games: typeof feed) => teamRecords(games).find((record) => record.teamId === teamId)
-  return known(feed) ?? (known(whole) && { teamId, games: [] })
-}
 
 /** The published games of a competition and what they add up to, for the period the address names. */
 function useStatsData(view: CompetitionView, scope: string | null | undefined) {
@@ -38,15 +27,36 @@ function useStatsData(view: CompetitionView, scope: string | null | undefined) {
 }
 
 /**
- * The statistics of a competition: one overview of its heroes, its teams and what it is remembered by, from which every
- * hero, the search of its games, one hero and one team open pages of their own. Everything is worked out from the
- * published games, so every number leads to the games it counts.
+ * The statistics as the reader left them under what is open over them: the address they last stood on with nothing
+ * open, in this competition, or, where they came straight to a panel, the statistics its address leaves behind it.
+ * They count what the panel counts.
+ */
+function useBehind(view: CompetitionView, params: URLSearchParams) {
+  const [kept, keep] = useState<{ id: string; search: string } | null>(null)
+  const open = statsPanel(params) !== null
+  const search = params.toString()
+  if (!open && params.get("tab") === "stats" && (kept?.id !== view.id || kept.search !== search))
+    keep({ id: view.id, search })
+  const left = open && kept?.id === view.id ? kept.search : null
+  const scope = params.get("in")
+  return useMemo(() => {
+    const behind = new URLSearchParams(left ?? statsBehind(view.id, params).split("?")[1])
+    if (scope) behind.set("in", scope)
+    else behind.delete("in")
+    return { params: behind, address: `/competitions/${encodeURIComponent(view.id)}?${behind}` }
+  }, [view.id, params, left, scope])
+}
+
+/**
+ * The statistics of a competition: one page of its heroes, its teams and what it is remembered by, with the list of
+ * every hero opening in place. One hero, one team and the search of its games open in a panel over it. Everything is
+ * worked out from the published games, so every number leads to the games it counts.
  */
 export function CompetitionStatisticsTab({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
   const [params] = useSearchParams()
-  const place = statsPlace(params)
-  const { data, lineups } = useStatsData(view, place.scope)
+  const { data, lineups } = useStatsData(view, params.get("in"))
+  const behind = useBehind(view, params)
   if (!data)
     return lineups.isError ? (
       <div className="hub-state" role="alert">
@@ -60,25 +70,25 @@ export function CompetitionStatisticsTab({ view }: { view: CompetitionView }) {
         <span className="hub-skeleton" data-shape="rows" />
       </div>
     )
-  const hero = heroByKey(data.whole, place.hero)
-  const record = hero && (data.records.get(hero.key) ?? { hero, picks: [], bans: [] })
-  const team = place.team ? teamRecord(data, place.team) : undefined
+  return <StatsPage data={data} params={params} behind={behind} />
+}
+
+function StatsPage({
+  data,
+  params,
+  behind,
+}: {
+  data: StatsData
+  params: URLSearchParams
+  behind: { params: URLSearchParams; address: string }
+}) {
+  const page = usePanelPage(data, params)
   return (
     <HeroGlances data={data}>
       <div className="tn-stats">
-        {record ? (
-          <StatsHero data={data} record={record} place={place} />
-        ) : team ? (
-          <StatsTeam data={data} record={team} place={place} />
-        ) : place.part === "heroes" || place.part === "games" ? (
-          <>
-            <StatsTrail data={data} current={text(...PART_NAMES[place.part])} />
-            {place.part === "games" ? <StatsGames data={data} /> : <StatsHeroes data={data} />}
-          </>
-        ) : (
-          <StatsOverview data={data} />
-        )}
+        <StatsOverview data={data} params={behind.params} />
       </div>
+      <StatsPanel data={data} page={page} behind={behind.address} />
     </HeroGlances>
   )
 }

@@ -10,21 +10,21 @@ export type Address = { pathname?: string; search?: string }
 const OPENS = ["post"]
 
 /**
- * The kind of page of its own that the statistics of a competition stand on, or null on their overview and on the
- * other tabs: one hero, one team, the list of every hero or the search of the games.
+ * The kind of panel open over the statistics of a competition, or null on the statistics alone and on the other tabs:
+ * one hero, one team or the search of the games. The list of every hero opens in place, as part of the statistics.
  */
 function statsPage(params: URLSearchParams): string | null {
   if (params.get("tab") !== "stats") return null
   if (params.get("hero")) return "hero"
   const view = params.get("view")
   if (view === "teams") return params.get("club") ? "team" : null
-  return view === "heroes" || view === "games" ? view : null
+  return view === "games" ? view : null
 }
 
 /**
  * Whether a step from `from` to `to` adds an entry to the history: it does for another page, for a view of its own
- * opened over the same one, and for a page of the statistics of another kind than the one in view, so that Back from
- * a hero comes back to the statistics it was opened from. Another tab, filter, order or game of the page in view, and
+ * opened over the same one, and for a panel of the statistics of another kind than the one in view, so that Back from
+ * a hero comes back to the statistics it was opened over. Another tab, filter, order or game of the page in view, and
  * another hero or team beside the one in view, take the place of its entry, so Back leaves the page in one step however
  * much was done on it.
  */

@@ -36,16 +36,17 @@ test("another tab of the page is another part of it, and a filter is not", () =>
   const within = step({ from: "/competitions/a", to: "/competitions/a" })
 
   assert.equal(opensPart(within, "", "?tab=stats"), true)
-  assert.equal(opensPart(within, "?tab=stats", "?tab=stats&hero=h"), true)
   assert.equal(opensPart(within, "?tab=matches", "?tab=matches&team=t"), false)
   assert.equal(opensPart({ ...within, action: "POP" }, "", "?tab=stats"), false)
 })
 
-test("the games of a hero or a team are another part of their page", () => {
+test("a panel over the statistics, and the list of every hero opened in place, leave the page where it was", () => {
   const within = step({ from: "/competitions/a", to: "/competitions/a" })
 
-  assert.equal(opensPart(within, "?tab=stats&hero=h", "?tab=stats&hero=h&list=picks"), true)
-  assert.equal(opensPart(within, "?tab=stats&hero=h&list=picks", "?tab=stats&hero=h&list=picks&sort=short"), false)
+  assert.equal(opensPart(within, "?tab=stats", "?tab=stats&hero=h"), false)
+  assert.equal(opensPart(within, "?tab=stats&hero=h", "?tab=stats&hero=h&list=picks"), false)
+  assert.equal(opensPart(within, "?tab=stats", "?tab=stats&view=heroes"), false)
+  assert.equal(opensPart(within, "?tab=stats&view=teams&club=t", "?tab=stats"), false)
 })
 
 test("the game chosen in the season of a team is no other part of its page", () => {

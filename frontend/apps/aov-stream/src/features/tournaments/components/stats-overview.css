@@ -8,10 +8,15 @@
   display: grid;
   gap: 16px;
 }
+/* The heroes, folded back from the list of every hero, come back under the pinned bars. */
+.tn-stats-heroes-part {
+  min-width: 0;
+  scroll-margin-top: calc(var(--hub-stack, 0px) + 8px);
+}
 /* The way to the search of the games, at the end of the line that says what is counted. */
 .tn-stats-find {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 42px;
   align-items: center;
   gap: 8px;
   padding: 0 16px 0 12px;
@@ -36,5 +41,19 @@
 @media (max-width: 899.98px) {
   .tn-stats-overview {
     gap: 32px;
+  }
+  /* Beside the strip of parts a phone keeps the search to its mark; its name is the button's label. */
+  .tn-stats-find {
+    width: 42px;
+    justify-content: center;
+    padding: 0;
+  }
+  .tn-stats-find > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

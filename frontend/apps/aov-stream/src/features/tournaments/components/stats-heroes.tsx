@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo } from "react"
-import { Link, useNavigate, useSearchParams } from "react-router"
+import { Link, useNavigate } from "react-router"
 import type { Lane } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -34,12 +34,12 @@ import "./stats-heroes.css"
 type Href = (next: Partial<HeroesView>) => string
 
 /**
- * Every hero of the games counted, as faces on shelves or in a table, found by name and narrowed to a lane. On a phone
- * the order is a menu named by the one in use, not a row of words.
+ * Every hero of the games counted, as faces on shelves or in a table, found by name and narrowed to a lane, opened in
+ * place of the leading heroes; `params` are those of the statistics under what is open over them. On a phone the order
+ * is a menu named by the one in use, not a row of words.
  */
-export function StatsHeroes({ data }: { data: StatsData }) {
+export function StatsHeroes({ data, params }: { data: StatsData; params: URLSearchParams }) {
   const { text } = useStreamLocale()
-  const [params] = useSearchParams()
   const navigate = useNavigate()
   const compact = usePageLayout() === "compact"
   const [q, setQ] = useEntryState<string>("search", "")
