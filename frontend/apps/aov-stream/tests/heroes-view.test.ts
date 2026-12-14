@@ -51,7 +51,6 @@ const shelf = (extra: Partial<HeroShelf>): HeroShelf => ({
   kind: "RANGE",
   from: 0,
   below: null,
-  face: 52,
   lines: [],
   ...extra,
 })
@@ -110,23 +109,23 @@ test("a hero is found by its name as a reader types it", () => {
   assert.equal(namedLike(heroes, "  ").length, 2)
 })
 
-test("faces shrink from shelf to shelf", () => {
+test("the shelves run from the heroes seen most to those seen least", () => {
   assert.deepEqual(
-    wall("presence").map(({ from, face, lines: held }) => [from, face, names(held)]),
+    wall("presence").map(({ from, lines: held }) => [from, names(held)]),
     [
-      [90, 96, ["Banned"]],
-      [50, 96, ["Picked"]],
-      [25, 80, ["Winner"]],
-      [5, 64, ["Feared"]],
-      [0, 52, ["Lucky"]],
+      [90, ["Banned"]],
+      [50, ["Picked"]],
+      [25, ["Winner"]],
+      [5, ["Feared"]],
+      [0, ["Lucky"]],
     ],
   )
 })
 
-test("by wins the first shelf has the largest faces, and those that say nothing the smallest", () => {
+test("by wins the heroes picked too seldom follow the shares, and those never picked close the wall", () => {
   assert.deepEqual(
-    wall("wins").map(({ face }) => face),
-    [96, 80, 52, 52],
+    wall("wins").map(({ kind }) => kind),
+    ["RANGE", "RANGE", "FEW", "NONE"],
   )
 })
 

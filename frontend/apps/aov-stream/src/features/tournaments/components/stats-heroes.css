@@ -129,20 +129,16 @@
 /* The order: its quiet name, then the one in use, then the mark of a menu. */
 .tn-heroes-order {
   display: inline-flex;
-  min-height: 36px;
+  min-width: 0;
   align-items: center;
-  gap: 6px;
-  color: var(--hub-text);
-  font-size: 14px;
-  font-weight: 600;
+  gap: 14px;
 }
 .tn-heroes-order > span {
   color: var(--hub-muted);
+  font-size: 14px;
   font-weight: 500;
-}
-.tn-heroes-order > svg {
-  color: var(--hub-muted);
-  transform: rotate(90deg);
+  line-height: 20px;
+  white-space: nowrap;
 }
 @media (max-width: 899.98px) {
   .tn-heroes {

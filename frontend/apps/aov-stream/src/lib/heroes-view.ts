@@ -91,16 +91,7 @@ export type HeroShelf = {
   /** The limits of a range: shares of all games, or of the games won. */
   from: number
   below: number | null
-  /** The width of its faces in pixels: the higher the shelf, the larger. */
-  face: 96 | 80 | 64 | 52
   lines: HeroLine[]
-}
-
-function faceOf(by: HeroOrder, from: number): HeroShelf["face"] {
-  if (by === "wins") return from >= 60 ? 96 : 80
-  if (from >= 50) return 96
-  if (from >= 25) return 80
-  return from >= 5 ? 64 : 52
 }
 
 /**
@@ -111,12 +102,10 @@ export function heroWall(lines: HeroLine[], by: HeroOrder, counted: Counted): He
   const says = (line: HeroLine) =>
     (by === "presence" ? line.seen : by === "wins" ? line.wins + line.losses : line[by]) > 0
   const rest = lines.filter((line) => !says(line))
-  const last = { from: 0, below: null, face: 52 } as const
+  const last = { from: 0, below: null } as const
   return [
     ...heroShelves(lines.filter(says), by, counted).map(({ from, below, lines: own }): HeroShelf =>
-      from == null
-        ? { ...last, kind: "FEW", lines: own }
-        : { kind: "RANGE", from, below, face: faceOf(by, from), lines: own },
+      from == null ? { ...last, kind: "FEW", lines: own } : { kind: "RANGE", from, below, lines: own },
     ),
     ...(rest.length ? [{ ...last, kind: "NONE" as const, lines: sortLines(rest, "presence", counted.games) }] : []),
   ]
