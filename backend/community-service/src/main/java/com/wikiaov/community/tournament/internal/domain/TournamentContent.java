@@ -628,6 +628,37 @@ public final class TournamentContent {
         }
     }
 
+    /**
+     * One player's numbers when the game ended, as the broadcast showed them: the score panel in the last frames before
+     * the core fell, or the organizer's stats screen after it (ADR-061). Gold and damage are as shown, rounded by the
+     * broadcast; a number stays null where neither showed it.
+     */
+    public record PlayerStats(
+            Integer kills,
+            Integer deaths,
+            Integer assists,
+            Integer gold,
+            Integer damageDealt,
+            Integer damageTaken
+    ) {
+    }
+
+    /**
+     * A team's numbers when the game ended: its K/D/A and gold, the towers it destroyed and the objectives it slew. The
+     * broadcasts call those DRAGON (the abyssal dragon), SLAYER (the dark slayer) and BOSS (ADR-061).
+     */
+    public record SideStats(
+            Integer kills,
+            Integer deaths,
+            Integer assists,
+            Integer gold,
+            Integer towers,
+            Integer dragons,
+            Integer slayers,
+            Integer bosses
+    ) {
+    }
+
     public record Participant(
             UUID playerId,
             Lane lane,
@@ -639,7 +670,8 @@ public final class TournamentContent {
             List<EquipmentEvent> equipmentEvents,
             String note,
             Integer spellObservedAtSeconds,
-            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<BuildStep> build
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<BuildStep> build,
+            @JsonInclude(JsonInclude.Include.NON_NULL) PlayerStats stats
     ) {
         public Participant {
             arcana = arcana == null ? new Loadout<>(null, null, null) : arcana;
@@ -652,16 +684,24 @@ public final class TournamentContent {
         public Participant(UUID playerId, Lane lane, Selection hero, Selection spell,
                 Loadout<ArcanaAllocation> arcana, Loadout<EnchantmentAllocation> enchantments,
                 List<EquipmentSnapshot> equipmentSnapshots, List<EquipmentEvent> equipmentEvents, String note,
+                Integer spellObservedAtSeconds, List<BuildStep> build) {
+            this(playerId, lane, hero, spell, arcana, enchantments, equipmentSnapshots, equipmentEvents, note,
+                    spellObservedAtSeconds, build, null);
+        }
+
+        public Participant(UUID playerId, Lane lane, Selection hero, Selection spell,
+                Loadout<ArcanaAllocation> arcana, Loadout<EnchantmentAllocation> enchantments,
+                List<EquipmentSnapshot> equipmentSnapshots, List<EquipmentEvent> equipmentEvents, String note,
                 Integer spellObservedAtSeconds) {
             this(playerId, lane, hero, spell, arcana, enchantments, equipmentSnapshots, equipmentEvents, note,
-                    spellObservedAtSeconds, null);
+                    spellObservedAtSeconds, null, null);
         }
 
         public Participant(UUID playerId, Lane lane, Selection hero, Selection spell,
                 Loadout<ArcanaAllocation> arcana, Loadout<EnchantmentAllocation> enchantments,
                 List<EquipmentSnapshot> equipmentSnapshots, List<EquipmentEvent> equipmentEvents, String note) {
             this(playerId, lane, hero, spell, arcana, enchantments, equipmentSnapshots, equipmentEvents, note, null,
-                    null);
+                    null, null);
         }
     }
 
@@ -669,11 +709,16 @@ public final class TournamentContent {
             Side side,
             UUID teamId,
             List<Selection> bans,
-            List<Participant> participants
+            List<Participant> participants,
+            @JsonInclude(JsonInclude.Include.NON_NULL) SideStats stats
     ) {
         public GameSide {
             bans = bans == null ? List.of() : List.copyOf(bans);
             participants = participants == null ? List.of() : List.copyOf(participants);
+        }
+
+        public GameSide(Side side, UUID teamId, List<Selection> bans, List<Participant> participants) {
+            this(side, teamId, bans, participants, null);
         }
     }
 
