@@ -121,8 +121,9 @@
   font-size: 14px;
   line-height: 20px;
 }
-/* The introduction: soft words, folded to three lines while it is long, with the way to the rest under it. */
+/* The introduction: soft words, folded to three lines (two on a phone) until the reader asks for the rest. */
 .ph-description {
+  --ph-lines: 3;
   display: grid;
   justify-items: start;
   gap: 2px;
@@ -141,7 +142,8 @@
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: var(--ph-lines);
+  line-clamp: var(--ph-lines);
 }
 .ph-description > button {
   padding: 0;
@@ -199,20 +201,21 @@
 }
 
 /*
- * A phone: the head from one edge of the screen to the other, right under the page's bar; the mark and the buttons
- * share the row under the cover and the name takes the row below; the figures share the width.
+ * A phone: the head from one edge of the screen to the other, right under the page's bar; the mark, the channels and
+ * the buttons share the row under the cover and the name takes the row below; the figures read as one line.
  */
 @media (max-width: 899.98px) {
   .ph {
     --ph-mark: 84px;
     margin: calc(-1 * var(--hub-layout-gap)) calc(-1 * var(--hub-gutter)) 0;
+    padding-bottom: 14px;
     border-radius: 0;
   }
   .ph-cover {
-    height: 150px;
+    height: 128px;
   }
   .ph:not([data-cover]) > .ph-cover {
-    height: 76px;
+    height: 72px;
   }
   .ph-identity {
     grid-template-columns: auto minmax(0, 1fr);
@@ -221,31 +224,56 @@
       "title title";
     padding: 0 16px;
   }
+  /* The channels and the buttons share the row beside the mark; many channels scroll sideways inside it. */
   .ph-actions {
+    min-width: 0;
     justify-content: flex-end;
     padding-top: 8px;
   }
+  .ph-links {
+    --hub-surface: color-mix(in srgb, var(--hub-text) 7%, transparent);
+    --hub-hover: color-mix(in srgb, var(--hub-text) 13%, transparent);
+    min-width: 0;
+  }
   .ph-title {
+    gap: 2px;
     padding-top: 6px;
+  }
+  .ph-kicker {
+    font-size: 13px;
+    line-height: 18px;
   }
   .ph-title > h1 {
     font-size: 20px;
     line-height: 26px;
   }
+  .ph-description {
+    --ph-lines: 2;
+  }
+  .ph-description > p {
+    font-size: 13px;
+    line-height: 19px;
+  }
+  /* The figures read as one line of words, each number bold before what it counts, wrapping when there are many. */
   .ph-figures {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-    margin-inline: 16px;
+    gap: 2px 16px;
+    margin: 10px 16px 0;
+    padding-top: 0;
+    border-top: 0;
   }
   .ph-figures > div {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    justify-content: flex-end;
-    gap: 0;
-    padding: 0 10px;
+    gap: 4px;
+    padding: 0;
+  }
+  .ph-figures > div + div {
+    border-left: 0;
   }
   .ph-figures dt {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .ph-figures dd {
+    font-size: 15px;
+    line-height: 20px;
   }
 }

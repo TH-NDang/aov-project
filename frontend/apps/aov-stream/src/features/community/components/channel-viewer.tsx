@@ -14,7 +14,7 @@ import { watch } from "../../../components/watch-session"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { channelVideos, compactCount, playerUrl, splitShorts, subscribeUrl, watchUrl } from "../model/channel-model"
-import { ChannelVideoCard, ShortCard } from "./channel-video-card"
+import { ChannelVideoCard, ShortCard, useVideoFacts } from "./channel-video-card"
 import "./channel-viewer.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
@@ -284,6 +284,7 @@ function ChannelHead({
 function Player({ video, onClose }: { video: YouTubeVideo; onClose: () => void }) {
   const { text } = useStreamLocale()
   const frame = useRef<HTMLIFrameElement>(null)
+  const facts = useVideoFacts(video, true)
   useEffect(() => frame.current?.focus(), [video.id])
   return (
     <div className="pf-channel-player" data-short={video.shortForm || undefined}>
@@ -299,7 +300,10 @@ function Player({ video, onClose }: { video: YouTubeVideo; onClose: () => void }
         />
       </div>
       <div className="pf-channel-playing">
-        <strong>{video.title}</strong>
+        <span>
+          <strong>{video.title}</strong>
+          <MetaFacts oneLine facts={facts} />
+        </span>
         <a
           className="hub-icon-button"
           href={watchUrl(video.id)}

@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react"
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { PlaceBar, PlaceTrail, type Place } from "./place-trail"
 import { RegionMark } from "./region-mark"
@@ -12,9 +12,10 @@ export type HeadFigure = { value: string; label: string; title?: boolean }
 /**
  * Who a page is, drawn like a member page: a cover across the top (the page's own, or a stage lit by its picture),
  * its channels at the cover's lower right, the mark over the cover's lower edge, the kicker, name, lines and the
- * page's introduction beside it with the page's buttons at the far end, then its figures under a thin line. On a phone the head runs from one edge
- * of the screen to the other, and the page's own bar (PageBar) names where it stands; on a computer the trail stands
- * above the head and a bar with the name stays in reach once the head scrolls away.
+ * page's introduction beside it with the page's buttons at the far end, then its figures under a thin line. On a phone
+ * the head runs from one edge of the screen to the other, the channels stand beside the buttons, the figures read as
+ * one line of words, and the page's own bar (PageBar) names where it stands; on a computer the trail stands above the
+ * head and a bar with the name stays in reach once the head scrolls away.
  */
 export function PageHead({
   tint,
@@ -33,7 +34,6 @@ export function PageHead({
   aside,
   channels,
   description,
-  descriptionLong = false,
   region,
 }: {
   /** The name the stage takes a hue from when no logo lights it. */
@@ -48,8 +48,8 @@ export function PageHead({
   /** The page's name as plain text. */
   title: string
   live?: boolean
-  /** What the page is and where it is from. */
-  kicker: ReactNode
+  /** What the page is and where it is from; left out where the page's bar already says it. */
+  kicker?: ReactNode
   name: ReactNode
   /** Rows under the name, such as a player's team. */
   lines?: ReactNode
@@ -61,8 +61,6 @@ export function PageHead({
   channels?: ReactNode
   /** The page's introduction, a few lines under the name. */
   description?: ReactNode
-  /** Long enough to fold behind "Show more". */
-  descriptionLong?: boolean
   /** The page's country: its flag after the name, its name on hover. */
   region?: { code: string; name: string } | null
 }) {
@@ -76,17 +74,19 @@ export function PageHead({
       <header ref={head} className="ph" data-place-head="" data-cover={coverUrl ? "" : undefined}>
         <Stage tint={tint} lights={lights} className="ph-cover">
           {coverUrl && <img className="ph-cover-image" src={coverUrl} alt="" />}
-          {channels && <div className="ph-channels">{channels}</div>}
+          {channels && !compact && <div className="ph-channels">{channels}</div>}
         </Stage>
         <div className="ph-identity">
           <span className="ph-mark" data-place-mark="" data-live={live || undefined}>
             {mark}
           </span>
           <div className="ph-title">
-            <p className="ph-kicker">
-              <span>{kicker}</span>
-              {live && <span className="tn-live">{text("Trực tiếp", "Live")}</span>}
-            </p>
+            {(kicker || live) && (
+              <p className="ph-kicker">
+                {kicker && <span>{kicker}</span>}
+                {live && <span className="tn-live">{text("Trực tiếp", "Live")}</span>}
+              </p>
+            )}
             <h1>
               <span>{name}</span>
               {region && (
@@ -96,10 +96,15 @@ export function PageHead({
               )}
             </h1>
             {lines}
-            {description && <HeadDescription long={descriptionLong}>{description}</HeadDescription>}
+            {description && <HeadDescription>{description}</HeadDescription>}
             {aside}
           </div>
-          {actions && <div className="ph-actions">{actions}</div>}
+          {(actions || (compact && channels)) && (
+            <div className="ph-actions">
+              {compact && channels && <div className="ph-links">{channels}</div>}
+              {actions}
+            </div>
+          )}
         </div>
         {figures.length > 0 && (
           <dl className="ph-figures">
@@ -117,14 +122,31 @@ export function PageHead({
   )
 }
 
-/** The introduction under the name: three lines at most until the reader asks for the rest. */
-function HeadDescription({ long, children }: { long: boolean; children: ReactNode }) {
+/**
+ * The introduction under the name: two lines on a phone and three on a computer, with "Show more" only when the words
+ * run past them. The fold is measured, so a short introduction in long words and a long one in short words both fold
+ * where the reader sees the cut.
+ */
+function HeadDescription({ children }: { children: ReactNode }) {
   const { text } = useStreamLocale()
+  const body = useRef<HTMLParagraphElement>(null)
   const [open, setOpen] = useState(false)
+  const [cut, setCut] = useState(false)
+  useLayoutEffect(() => {
+    const words = body.current
+    if (!words || open) return
+    const measure = () => setCut(words.scrollHeight > words.clientHeight + 1)
+    measure()
+    const resize = new ResizeObserver(measure)
+    resize.observe(words)
+    return () => resize.disconnect()
+  }, [open, children])
   return (
     <div className="ph-description">
-      <p data-folded={(long && !open) || undefined}>{children}</p>
-      {long && (
+      <p ref={body} data-folded={!open || undefined}>
+        {children}
+      </p>
+      {(cut || open) && (
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? text("Thu gọn", "Show less") : text("Xem thêm", "Show more")}
         </button>

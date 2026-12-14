@@ -1033,6 +1033,27 @@
   .hub-shell[data-scrolled] .cp-container > .cp-tabs {
     margin-bottom: 8px;
   }
+  /*
+   * Under a page head the tabs are the head's last row: flush under it from one edge of the screen to the other, a
+   * few tabs sharing the width evenly (many scroll), the open one marked by a short line under its name.
+   */
+  .cp-tabs[data-card] {
+    --tabs-line: var(--hub-border);
+    margin-top: calc(-1 * var(--hub-layout-gap));
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding: 0 calc(var(--hub-gutter) - 4px);
+    border-radius: 0;
+    background: var(--hub-surface);
+  }
+  .cp-tabs[data-card] button {
+    flex: 1 0 auto;
+    justify-content: center;
+    border-radius: 0;
+  }
+  .cp-tabs[data-card] button[aria-current]::after {
+    left: max(12px, 50% - 24px);
+    right: max(12px, 50% - 24px);
+  }
   /* Inside a wrapper that pins for it. */
   .cp-tabs[data-flush],
   .hub-shell[data-scrolled] .cp-tabs[data-flush] {

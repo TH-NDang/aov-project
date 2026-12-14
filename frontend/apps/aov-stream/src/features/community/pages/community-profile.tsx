@@ -89,13 +89,7 @@ export function CommunityProfilePage() {
   // On a phone the page stands on its own: back, what kind of page it is, and its menu.
   const bar = (
     <PageBar
-      title={
-        profile.data
-          ? pageRoleOf(profile.data) === "CREATOR"
-            ? text("Nhà sáng tạo", "Creator")
-            : text(profileKindLabels[profile.data.kind], profileKindEnglish[profile.data.kind])
-          : text("Trang", "Page")
-      }
+      title={profile.data ? barTitle(profile.data, text) : text("Trang", "Page")}
       menu={profile.data && <ProfileBarMenu profile={profile.data} />}
     />
   )
@@ -141,10 +135,14 @@ function ProfileBarMenu({ profile }: { profile: CommunityProfile }) {
   return <ProfileOptions profile={profile} role={authenticated ? viewer.data?.role || undefined : undefined} bare />
 }
 
-type ProfileTab = "home" | "posts" | "history" | "competitions" | "teams" | "achievements"
+/** What the phone's bar calls the page: its kind, or "Creator" for a person known for their channel. */
+function barTitle(profile: CommunityProfile, text: (vi: string, en: string) => string) {
+  return pageRoleOf(profile) === "CREATOR"
+    ? text("Nhà sáng tạo", "Creator")
+    : text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind])
+}
 
-/** Introductions longer than this fold behind "Show more" in the head. */
-const DESCRIPTION_FOLD = 160
+type ProfileTab = "home" | "posts" | "history" | "competitions" | "teams" | "achievements"
 
 /** Rows of a record the overview shows in full; a longer record gets a tab of its own. */
 const PREVIEW = 3
@@ -340,7 +338,6 @@ function Profile({ profile }: { profile: CommunityProfile }) {
         description={
           content.biography && <ReferenceText text={content.biography} about={[pageReferenceKey(profile)]} />
         }
-        descriptionLong={(content.biography?.length ?? 0) > DESCRIPTION_FOLD}
         mark={
           profile.kind === "PLAYER" && (
             <Jersey
@@ -353,7 +350,7 @@ function Profile({ profile }: { profile: CommunityProfile }) {
           )
         }
         lights={stint && [{ src: stint.team.logoUrl, darkSrc: stint.team.logoDarkUrl, at: "left" }]}
-        kicker={kind}
+        kicker={compact && kind === barTitle(profile, text) ? undefined : kind}
         region={region ? { code: regionKey(content.country)!, name: region } : null}
         lines={
           individual ? (

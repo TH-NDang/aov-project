@@ -218,7 +218,13 @@
   gap: 6px;
   padding: 8px 12px 10px 16px;
 }
-.pf-channel-playing > strong {
+/* The open video's title, then the exact day it came out and its full count of views. */
+.pf-channel-playing > span {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.pf-channel-playing strong {
   overflow: hidden;
   font-size: 14px;
   line-height: 20px;

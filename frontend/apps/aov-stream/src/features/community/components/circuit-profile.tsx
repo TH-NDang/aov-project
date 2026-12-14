@@ -85,7 +85,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
       <ProfileHead
         profile={profile}
         places={[tournaments]}
-        kicker={text("Hệ thống giải", "Tournament circuit")}
+        kicker={!compact && text("Hệ thống giải", "Tournament circuit")}
         region={region ? { code: regionKey(content.country)!, name: region } : null}
         figures={[
           ...(seasonCount
@@ -104,7 +104,6 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
         description={
           content.biography && <ReferenceText text={content.biography} about={[pageReferenceKey(profile)]} />
         }
-        descriptionLong={(content.biography?.length ?? 0) > INTRO_FOLD}
         lines={
           content.channelOrganizationId && (
             <p className="ph-line">
@@ -184,9 +183,6 @@ function CircuitSeasons({
     )
   return <CircuitHonours views={views} circuit={name} />
 }
-
-/** Introductions longer than this fold behind "Show more" in the head. */
-const INTRO_FOLD = 160
 
 function CircuitChannelOrganization({ id }: { id: string }) {
   const { text } = useStreamLocale()

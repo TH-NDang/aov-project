@@ -5,7 +5,7 @@ import { personRoleLabels, type YouTubeVideo } from "@aov/community-contracts"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { foldSearchText } from "@aov/ui/lib/search-text"
-import { personRoleEnglish, regionKey, regionName, timeAgo } from "../../../components/community-ui"
+import { personRoleEnglish, regionKey, regionName, roughAgo } from "../../../components/community-ui"
 import { PeopleKinds } from "../../../components/people-kinds"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamHead } from "../../../components/stream-head"
@@ -245,7 +245,7 @@ function CreatorCard({
                 {
                   key: "when",
                   icon: <StreamIcon name="clock" size={13} />,
-                  value: timeAgo(newest.publishedAt, Date.now(), undefined, languageTag),
+                  value: roughAgo(newest.publishedAt, Date.now(), languageTag),
                 },
                 newest.viewCount != null && {
                   key: "views",

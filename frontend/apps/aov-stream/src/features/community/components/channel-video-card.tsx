@@ -1,6 +1,7 @@
 import { useState } from "react"
 import type { YouTubeVideo } from "@aov/community-contracts"
-import { timeAgo } from "../../../components/community-ui"
+import { currentTimeZone, formatInZone } from "@aov/ui/lib/time-zone"
+import { roughAgo } from "../../../components/community-ui"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { compactCount, videoLength, videoPicture } from "../model/channel-model"
@@ -47,17 +48,27 @@ export function ChannelVideoCard({ video, playing, onPlay, feature = false }: Ca
   )
 }
 
-/** How long ago a video came out and how often it was watched, as the facts under its title. */
-export function useVideoFacts(video: YouTubeVideo) {
+/**
+ * When a video came out and how often it was watched, as the facts under its title: in round words on a card
+ * ("3 tháng trước", "1,2 N lượt xem"), or the exact day and count where the video is open.
+ */
+export function useVideoFacts(video: YouTubeVideo, exact = false) {
   const { text, languageTag } = useStreamLocale()
-  const when = timeAgo(video.publishedAt, Date.now(), undefined, languageTag)
-  const views =
-    video.viewCount != null
-      ? text(
-          `${compactCount(video.viewCount, languageTag)} lượt xem`,
-          `${compactCount(video.viewCount, languageTag)} views`,
-        )
-      : null
+  const when = exact
+    ? formatInZone(
+        video.publishedAt,
+        currentTimeZone(),
+        { day: "numeric", month: "long", year: "numeric" },
+        languageTag,
+      )
+    : roughAgo(video.publishedAt, Date.now(), languageTag)
+  const count =
+    video.viewCount == null
+      ? null
+      : exact
+        ? video.viewCount.toLocaleString(languageTag)
+        : compactCount(video.viewCount, languageTag)
+  const views = count != null ? text(`${count} lượt xem`, `${count} views`) : null
   return [
     when && { key: "when", icon: <StreamIcon name="clock" size={13} />, value: when },
     views && { key: "views", icon: <StreamIcon name="eye" size={13} />, value: views },
