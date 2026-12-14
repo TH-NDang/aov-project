@@ -44,14 +44,16 @@
   min-width: 0;
   color: var(--aov-muted);
 }
-/* A stat's name opens its glossary term; it reads as a label until hovered. */
+/* A stat's name opens its glossary term; it reads as a label until hovered, with no dotted line through the marks under
+   its letters at rest. */
 .wiki-stat-grid dt a {
   color: inherit;
-  text-decoration: underline dotted;
+  text-decoration: underline dotted transparent;
   text-underline-offset: 3px;
 }
 .wiki-stat-grid dt a:hover {
   color: var(--aov-accent);
+  text-decoration-color: currentColor;
 }
 .wiki-stat-icon {
   flex: none;

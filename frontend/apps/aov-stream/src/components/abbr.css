@@ -1,9 +1,16 @@
-/* A short form that explains itself: a dotted line under it says there is more to read. */
+/*
+ * A short form that explains itself. At rest it reads as the words around it: dotted lines under every short form
+ * crowded a row of them and ran into the marks under Vietnamese letters. Pointed at, a dotted line says there is more
+ * to read; a tap opens the same tip.
+ */
 .hub-abbr {
-  text-decoration: underline dotted;
-  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-decoration: underline dotted transparent;
   text-underline-offset: 3px;
   cursor: help;
+  transition: text-decoration-color 120ms;
+}
+.hub-abbr:is(:hover, [data-state$="open"]) {
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
 }
 .hub-abbr:focus-visible {
   border-radius: 3px;
