@@ -160,8 +160,7 @@ export function CalendarDay({ day, entries, opened, onOpened, children, ...butto
         ref={card}
         className={compact ? undefined : "tn-cal-card"}
         side="bottom"
-        // Clear of the band of the stage under the day, which the card would cover otherwise.
-        sideOffset={28}
+        sideOffset={8}
         collisionPadding={12}
         drawerTitle={name}
         aria-label={name}
