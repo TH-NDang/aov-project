@@ -53,7 +53,7 @@
 .wiki-hero-sort-menu .wiki-hero-sort-option {
   display: flex;
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -71,13 +71,27 @@
 .wiki-hero-sort-option-name {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
 }
 .wiki-hero-sort-option:has(.wiki-hero-sort-check) .wiki-hero-sort-option-name {
   color: var(--aov-accent);
 }
 .wiki-hero-sort-check {
   display: grid;
+  color: var(--aov-accent);
+}
+
+/* The marks of the orders: muted in the menu, gold beside the order in force. */
+.wiki-hero-sort-select-mark {
+  flex: none;
+}
+.wiki-hero-sort-value .wiki-hero-sort-select-mark {
+  color: var(--aov-text-soft);
+}
+.wiki-hero-sort-option-name .wiki-hero-sort-select-mark {
+  color: var(--aov-muted);
+}
+.wiki-hero-sort-option:has(.wiki-hero-sort-check) .wiki-hero-sort-select-mark {
   color: var(--aov-accent);
 }
 

@@ -143,12 +143,20 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   lọc nằm sau, ngay trên lưới tướng mà chúng thu hẹp. Thư viện không có ô tìm riêng: tìm một tướng theo tên là việc của
   ô tìm chung trên header, nơi tướng đứng đầu khi đang ở trang này. Trên wide bộ lọc gom vào một khung tra cứu
   (`wiki-hero-finder`): dòng đầu là tên danh sách ("Tất cả tướng" hoặc "Kết quả"), số tướng, nút Xóa bộ lọc khi đang lọc
-  và ô "Xếp theo"; dưới một đường mảnh là hai nhóm chip Vị trí, Vai trò, mỗi chip có icon, tên và số tướng nó sẽ cho
-  thấy khi giữ nguyên nhóm lọc còn lại; lựa chọn cho 0 tướng bị làm mờ nhưng vẫn bấm được. Trên compact là hai hàng nút
-  tròn chỉ có icon (Vị trí rồi Vai trò). Nút đang chọn hiện thêm tên. Rê chuột hoặc focus thì tooltip ghi tên và số
-  tướng; trên màn cảm ứng tooltip hiện khoảng 1,6 giây sau khi chạm. Ngay dưới là tiêu đề danh sách, dính dưới đầu trang
-  với lớp kính của header: tên, số tướng, Xóa bộ lọc khi đang lọc, nút Lọc chỉ có icon (mở drawer có đủ bốn nhóm, tên
-  và số tướng) và "Xếp theo", nên lọc và xếp luôn trong tầm tay khi cuộn lưới.
+  và thanh "Xếp theo" bày sẵn mọi cách xếp, mỗi cách một icon và tên, bấm một lần là đổi (`HeroSortBar`, phím mũi tên đi
+  giữa các cách); dưới một đường mảnh là các nhóm chip Vị trí, Vai trò, Độ khó, Phiên bản, mỗi chip có icon, tên và số
+  tướng nó sẽ cho thấy khi giữ nguyên các nhóm lọc còn lại; lựa chọn cho 0 tướng bị làm mờ nhưng vẫn bấm được. Khi khung
+  tra cứu đã cuộn khuất, một thanh kính gọn trượt xuống dưới header (`HeroFinderPin`): số tướng (ẩn dưới 1180px), mọi
+  chip chỉ còn icon, icon đang chọn sáng vàng, rê chuột thì tooltip ghi tên và số tướng; nút ✕ xóa bộ lọc và nút tròn
+  "Xếp theo" mở menu có icon. Lọc hay đổi cách xếp được ngay giữa danh sách, không phải cuộn lên.
+- Trên compact (chủ dự án chọn kiểu B, 14/12/2026) không có bộ lọc nào phía trên lưới và không có nút Lọc mở lại cùng
+  bộ lọc: mọi bộ lọc và cách xếp nằm ở thanh dưới ngón cái (`HeroPhoneDock`), ghim ở đáy màn hình, bốn nút Vị trí, Vai
+  trò, Lọc thêm (Độ khó và Phiên bản), Xếp theo. Mỗi nút hiện icon của lựa chọn đang bật (tối đa ba) và tên ngắn của nó,
+  sáng vàng khi có lựa chọn; chưa chọn thì hiện icon và tên nhóm. Bấm nút mở bảng trượt chỉ có nhóm của nút đó: ô to cắt
+  góc, icon, tên đầy đủ và số tướng, bấm là áp dụng; cuối bảng là Bỏ chọn (chỉ nhóm đó) và "Xem N tướng". Bảng Xếp theo
+  là danh sách các cách xếp có icon, chọn xong thì đóng. Thanh dưới nằm trên thanh của site khi thanh đó hiện (biến
+  `--phone-dock`), và cuối trang chừa chỗ để thẻ cuối không bị che. Tiêu đề danh sách vẫn dính dưới đầu trang với lớp
+  kính của header: tên, số tướng và Xóa bộ lọc khi đang lọc.
 - Danh sách đã lọc, bảng thay đổi và lưới được giữ nguyên khi không đổi, nên một lần lọc không vẽ lại cả trang.
 - Khi đang lọc, tướng không khớp không bị ẩn: tướng khớp lên đầu theo thứ tự thư viện; sau một đường đứt là dòng
   "Không khớp · N" có nút Thu gọn/Hiện, rồi các tướng còn lại mờ và xám, rê chuột thì rõ lại. Ô chữ cái chỉ hiện khi xem
@@ -158,9 +166,9 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   ảnh chân dung phủ kín thẻ (3:4), tên, vai trò và dấu vị trí nằm trên lớp tối ở chân ảnh như thẻ trang phục; rê chuột thì
   viền chuyển xám sáng và tên chuyển vàng.
   Mỗi nhóm tướng mở bằng một ô mục lục cùng cỡ thẻ: chữ lớn viền xám trên nền chấm và số tướng của nhóm.
-- Ô "Xếp theo" cạnh số tướng (`sort` trên URL) là một nút tròn ghi cách xếp đang dùng; bấm mở menu tối của Wiki (trên
-  điện thoại là drawer "Xếp theo"), cách đang dùng có dấu tích, không dùng ô chọn mặc định của trình duyệt. Menu chỉ hiện
-  những cách xếp có dữ liệu: Tên A–Z (mặc định), Độ khó (nhóm
+- Cách xếp ở trên URL (`sort`). Mỗi cách có icon riêng (`HeroSortMark`): chữ A trên Z cạnh mũi tên cho tên, vạch độ khó
+  của bộ lọc, bục có ngôi sao cho bậc, cúp cho tỉ lệ thắng, đồng vàng và thẻ quân huy của game cho giá, tờ lịch cho ngày
+  ra mắt. Thanh, nút tròn và bảng chỉ hiện những cách xếp có dữ liệu: Tên A–Z (mặc định), Độ khó (nhóm
   Dễ/Trung bình/Khó theo `difficulty` của danh sách, thang 10), Bậc và Tỉ lệ thắng (từ `GET /hero-rankings`, chỉ khi có
   bảng xếp hạng đã xác nhận; tướng có hình thái lấy dòng của hình thái mặc định), Giá vàng và Giá quân huy (từ
   `GET /hero-prices`, giá hôm nay của thị trường). Tướng chưa có dữ liệu xếp cuối, trong ô "Chưa có".
@@ -168,7 +176,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   huy của game (`GameCurrencyIcon`) trên số tiền; cùng mức thì xếp theo tiền còn lại rồi theo tên. Sau đó là ô "Chưa mở
   bán", "Sắp ra mắt" và cuối cùng "Chưa có giá". Trong lúc xếp theo giá, dòng vai trò của thẻ tướng thành dòng giá
   (tiền đang xếp đứng trước), vì điện thoại không có khung xem nhanh; thẻ hẹp chỉ còn tên và giá, hai số tự xuống dòng
-  khi thẻ quá hẹp. Nút "Xếp theo" chỉ ghi hình tiền + "Giá" để vừa một hàng với tiêu đề trên điện thoại; menu ghi đủ. Tên xếp và nhóm theo tên đang hiển thị, không theo mã: bỏ dấu, Đ tính như D, so sánh theo ngôn ngữ đang
+  khi thẻ quá hẹp. Tên xếp và nhóm theo tên đang hiển thị, không theo mã: bỏ dấu, Đ tính như D, so sánh theo ngôn ngữ đang
   chọn, nên Triệu Vân nằm ở T.
 - Trên compact, khi xếp theo tên và không lọc, một cột chữ cái nằm ở mép phải lúc lưới đang trên màn hình: chạm hoặc
   vuốt dọc cột để nhảy tới chữ đó, chữ đang chọn hiện lớn bên cạnh ngón tay.

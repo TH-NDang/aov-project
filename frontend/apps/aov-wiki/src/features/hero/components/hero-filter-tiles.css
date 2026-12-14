@@ -1,0 +1,105 @@
+/*
+ * Filter tiles for a finger in a bottom sheet, in the look of the sidebar's tiles: a flat tile with cut corners, the
+ * mark beside the name and the count at the end. A chosen tile stands out by a light grey 1px rim, a faint gold panel
+ * and a gold mark. Three across, which the five lanes and the six roles both fill without one choice alone on a row.
+ */
+.wiki-hero-filter-tiles {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.wiki-hero-filter-tile {
+  --tile-cut: 6px;
+  --tile-rim: transparent;
+  --tile-panel: var(--aov-wiki-panel);
+  --wiki-hero-glyph-size: 20px;
+  --wiki-hero-glyph-color: var(--aov-muted);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-width: 0;
+  min-height: 48px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: var(--tile-rim);
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-category);
+  font-weight: 400;
+  text-align: left;
+  touch-action: manipulation;
+  clip-path: polygon(
+    var(--tile-cut) 0,
+    calc(100% - var(--tile-cut)) 0,
+    100% var(--tile-cut),
+    100% calc(100% - var(--tile-cut)),
+    calc(100% - var(--tile-cut)) 100%,
+    var(--tile-cut) 100%,
+    0 calc(100% - var(--tile-cut)),
+    0 var(--tile-cut)
+  );
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+/* The tile's panel, 1px inside it: the tile's own background shows as a rim only on a chosen tile. */
+.wiki-hero-filter-tile::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  background: var(--tile-panel);
+  clip-path: inherit;
+  transition: background-color 150ms ease-out;
+  pointer-events: none;
+}
+.wiki-hero-filter-tile:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .wiki-hero-filter-tile:hover {
+    --tile-panel: var(--aov-wiki-panel-high);
+    color: var(--aov-text);
+  }
+}
+.wiki-hero-filter-tile-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-hero-filter-tile-count {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-hero-filter-tile[aria-pressed="true"] {
+  --tile-rim: color-mix(in srgb, var(--wiki-edge) 80%, transparent);
+  --tile-panel: color-mix(in srgb, var(--aov-wiki-gold) 13%, var(--aov-wiki-panel));
+  --wiki-hero-glyph-color: var(--aov-accent);
+  color: var(--aov-accent-strong);
+}
+.wiki-hero-filter-tile[aria-pressed="true"] .wiki-hero-filter-tile-count {
+  color: var(--aov-accent);
+}
+.wiki-hero-filter-tile[data-empty] {
+  opacity: 0.45;
+}
+/* A phone has room for two; the choice left over takes the whole last row. */
+@media (max-width: 519.98px) {
+  .wiki-hero-filter-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wiki-hero-filter-tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wiki-hero-filter-tile,
+  .wiki-hero-filter-tile::before {
+    transition: none;
+  }
+}
