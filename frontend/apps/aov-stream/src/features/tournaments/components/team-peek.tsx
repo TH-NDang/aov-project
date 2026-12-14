@@ -12,10 +12,9 @@ import { matchSides } from "../../../lib/match-schedule"
 import { matchTimeText } from "../../../lib/match-time"
 import { teamMatches, teamPlace } from "../../../lib/participant-model"
 import { teamEnds } from "../../../lib/podium"
-import { teamForm, teamRecord } from "../../../lib/standings-model"
+import { teamRecord } from "../../../lib/standings-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
-import { FormMarks } from "./form-marks"
 import { GlanceMore } from "./glance-more"
 import { TeamHonours } from "./peek-honours"
 import { TeamOnward } from "./qualification-links"
@@ -124,9 +123,6 @@ export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: stri
           <small>
             {text(`ván ${record.gamesWon}–${record.gamesLost}`, `games ${record.gamesWon}–${record.gamesLost}`)}
           </small>
-          <span className="tn-team-peek-form">
-            <FormMarks marks={teamForm(entries, teamId)} />
-          </span>
         </p>
       )}
       <TeamHonours view={view} teamId={teamId} />

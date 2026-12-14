@@ -24,9 +24,8 @@ import type { CompetitionMatch } from "../../../lib/match-model"
 import { matchRound } from "../../../lib/match-schedule"
 import type { TeamEnd } from "../../../lib/podium"
 import { statsHref } from "../../../lib/statistics-routes"
-import { teamForm, teamRecord } from "../../../lib/standings-model"
+import { teamRecord } from "../../../lib/standings-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
-import { FormMarks } from "./form-marks"
 import { placeSpan } from "@aov/community-contracts/prize-lines"
 import { EntrySourceLine, PlaceMark, TeamOnward } from "./qualification-links"
 import "./squad-card.css"
@@ -246,7 +245,9 @@ export function Squad({
           ) : record.played > 0 ? (
             <span>
               {text(`${record.won} thắng, ${record.lost} thua`, `${record.won} won, ${record.lost} lost`)}
-              <FormMarks marks={teamForm(entries, teamId)} />
+              <small>
+                {text(`ván ${record.gamesWon}–${record.gamesLost}`, `games ${record.gamesWon}–${record.gamesLost}`)}
+              </small>
               {counted && (
                 <GoLink
                   to={statsHref(view.id, { part: "teams", team: teamId })}

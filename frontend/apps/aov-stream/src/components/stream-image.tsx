@@ -1,7 +1,7 @@
 import { useState } from "react"
 import type { CircuitMarkId } from "@aov/ui/lib/circuit-marks"
 import { StreamCircuitMark } from "./stream-circuit-mark"
-import { ThemedLogo } from "./themed-logo"
+import { arrivedRef, ThemedLogo } from "./themed-logo"
 
 /**
  * A picture on its plate, with a monogram while it is missing. The plate follows the theme, and a logo shows the
@@ -48,6 +48,7 @@ export function StreamImage({
       ) : shown ? (
         <img
           key={shown}
+          ref={arrivedRef(() => load(shown))}
           src={shown}
           alt={name}
           loading="lazy"
