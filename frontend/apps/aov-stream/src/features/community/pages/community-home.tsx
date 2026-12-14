@@ -24,7 +24,6 @@ import { FeedNow } from "../components/feed-now"
 import { FeedPages } from "../components/feed-pages"
 import { HomeCompetitions } from "../components/home-matches"
 import { useFollowedIds } from "../../../lib/community-queries"
-import { useSignedInAction } from "../../../components/community-signin"
 import { StreamHead } from "../../../components/stream-head"
 import "../components/community.css"
 
@@ -42,7 +41,6 @@ const tabKinds: Partial<Record<Tab, PostKind>> = { video: "VIDEO", news: "NEWS" 
 export function CommunityHome() {
   const { text } = useStreamLocale()
   const session = useCommunitySession()
-  const signedIn = useSignedInAction()
   const [params, setParams] = useSearchParams()
   const pills = useChosenChipInView(params.get("tab") ?? "latest")
   // The page directory once lived here; old links keep their search and kind (explore-redirect.ts).
@@ -86,27 +84,20 @@ export function CommunityHome() {
               role="group"
               aria-label={text("Lọc bảng tin", "Filter the feed")}
             >
-              {filters.map((filter) => (
-                <button
-                  key={filter.value}
-                  type="button"
-                  aria-pressed={tab === filter.value}
-                  onClick={() =>
-                    filter.value === "following"
-                      ? signedIn(
-                          text(
-                            "Đăng nhập để xem bài mới từ các trang bạn theo dõi.",
-                            "Sign in to see new posts from the pages you follow.",
-                          ),
-                          () => open("following"),
-                        )
-                      : open(filter.value)
-                  }
-                >
-                  <StreamIcon name={filter.icon} size={15} />
-                  {text(filter.label, filter.english)}
-                </button>
-              ))}
+              {/* Following needs a reader to follow pages, so a reader who is not signed in does not see it. */}
+              {filters
+                .filter((filter) => filter.value !== "following" || session.status === "authenticated")
+                .map((filter) => (
+                  <button
+                    key={filter.value}
+                    type="button"
+                    aria-pressed={tab === filter.value}
+                    onClick={() => open(filter.value)}
+                  >
+                    <StreamIcon name={filter.icon} size={15} />
+                    {text(filter.label, filter.english)}
+                  </button>
+                ))}
             </div>
           </div>
           <div className="cp-feed-body">
