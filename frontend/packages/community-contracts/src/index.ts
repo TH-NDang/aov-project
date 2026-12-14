@@ -381,6 +381,29 @@ export type PictureFind = {
 }
 /** What the image reader found in a picture; `missingIcons` counts icons of the catalogue it could not load. */
 export type PictureReading = { width: number; height: number; found: PictureFind[]; missingIcons: number }
+/**
+ * A player's numbers when the game ended, as the broadcast's stats screen showed them (ADR-061). Gold and damage are the
+ * screen's rounded figures (43.3k is 43300); a number is null where the screen did not show it or it was not read.
+ */
+export type PlayerStats = {
+  kills?: number | null
+  deaths?: number | null
+  assists?: number | null
+  gold?: number | null
+  damageDealt?: number | null
+  damageTaken?: number | null
+}
+/** A team's numbers when the game ended; the screens call the objectives DRAGON, SLAYER and BOSS (ADR-061). */
+export type SideStats = {
+  kills?: number | null
+  deaths?: number | null
+  assists?: number | null
+  gold?: number | null
+  towers?: number | null
+  dragons?: number | null
+  slayers?: number | null
+  bosses?: number | null
+}
 export type Participant = {
   playerId?: string | null
   lane: Lane
@@ -395,8 +418,17 @@ export type Participant = {
   spellObservedAtSeconds?: number | null
   /** The items the player built; empty while nobody wrote them down, so the last snapshot is read instead. */
   build?: BuildStep[]
+  /** The player's end-of-game numbers; absent until a stats screen was read. */
+  stats?: PlayerStats | null
 }
-export type GameSide = { side: Side; teamId: string; bans: Selection[]; participants: Participant[] }
+export type GameSide = {
+  side: Side
+  teamId: string
+  bans: Selection[]
+  participants: Participant[]
+  /** The team's end-of-game numbers; absent until a stats screen was read. */
+  stats?: SideStats | null
+}
 /** A participant position inside one game, independent of the player who filled it. */
 export type Seat = { side: Side; lane: Lane }
 /**
