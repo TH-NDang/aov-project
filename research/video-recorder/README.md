@@ -44,7 +44,8 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python run_unread.py <videoId> [--games=id,...] [--parts=draft,build,panel]` | Ván chưa ghi: tìm giờ bắt đầu, đọc cuối lượt cấm chọn (`RECORDER_DRAFT=turns` để đọc cả thứ tự), tên tuyển thủ trên thẻ, lối đi trang bị và bảng người chơi trong trận; `--parts` chỉ đọc lại các phần đó, giữ các phần khác của lần trước. Chạy lại một video dừng giữa chừng (hết bộ nhớ, YouTube từ chối) thì bỏ qua các ván đã đọc xong |
 | `python run_panel.py "<tên giải>" ... [--rest=20] [--limit=N]` | Ván đã có giờ bắt đầu và thời lượng (ghi tay hay lần đọc trước): chỉ đọc bảng người chơi trong trận, ra `out/panel/<ván>.json`; chạy lại thì bỏ qua ván đã đọc |
 | `python run_band.py <videoId> [--games=id,...] [--again]` | Đấu Trường Danh Vọng từ nửa sau mùa Đông 2026: đọc bảng ngọc chiếu ở đáy hình đầu ván (`arcana_band.py`), giữ các khung có bảng trong `out/band/frames/<ván>/` và ra `out/band/<ván>.json`; chạy lại thì bỏ qua ván đã đọc. `--kept` đọc lại các khung đã giữ, không tải video |
-| `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội, cho `RECORDER_GAMES` |
+| `python run_stats.py <videoId> [--games=id,...] [--again]` | Ván 2026: tìm bảng thống kê chiếu sau khi ván kết thúc (`end_stats.py`, ADR-061), đọc số của hai đội và của từng tuyển thủ, giữ các khung có bảng cùng chữ đã đọc trong `out/stats/frames/<ván>/` và ra `out/stats/<ván>.json`; chạy lại thì bỏ qua ván đã đọc. `--kept` đọc lại các khung đã giữ (dùng chữ đã lưu, không đọc chữ lại), không tải video |
+| `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội (cả người ngồi trong ván mà đội hình của giải bỏ sót), cho `RECORDER_GAMES` |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
 | `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền. Ô tuyển thủ mà dữ liệu ván ghi cho người khác với video được liệt kê vào `out/seat_conflicts.jsonl` (kèm nguồn: thẻ chọn hay bảng trong trận) để người quản trị xem, không sửa. Ván tìm thấy trong video được ghép với ván trong dữ liệu theo thời lượng nên có thể ghép nhầm: khi phần lớn tướng đọc được trên thẻ chọn (ít nhất 6) không có trong lượt chọn của ván ghi, ván đó không được điền gì và được liệt kê vào `out/wrong_records.jsonl`; riêng khi bảng trong trận vẫn thấy từ 6 tuyển thủ của hai đội trên đúng tướng của ván ghi thì chỉ bỏ phần cấm chọn |
@@ -153,6 +154,25 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   số trong `arcana_band_digits.png`. Đội là đội có ít nhất ba tên tuyển thủ trên dải; tướng theo ảnh, còn lại theo
   đường của dữ liệu ván. Danh sách ngọc được tải lại mỗi ngày (`catalog.arcana`), vì bản lưu của danh mục không cập
   nhật ngọc mới. `patches.py` lấy các ngọc này làm phần điền `arcana`, chỉ vào ô còn trống.
+
+- **Bảng thống kê cuối ván** (`end_stats.py`, ADR-061): mọi giải 2026 chiếu một bảng sau khi ván kết thúc, ngay lập tức
+  (RPL) hoặc sau phần chiếu lại và bình luận (tới khoảng 350 giây). `run_stats.py` xem các khung khoá từ 10 giây trước
+  giờ kết thúc tới 480 giây sau, đọc chữ ở giữa hình thu nhỏ một nửa; khung nào có cột chữ K/D/A, GOLD và ít nhất bốn
+  chữ (TOWER, DRAGON, SLAYER, BOSS) là bảng. Ván sau trong cùng video được xem từ 40 giây trước chỗ bảng của ván trước.
+  Mỗi khung bảng được đọc cả hình và bốn phần tư phóng to; tối đa bốn khung. Số của đội đứng cùng hàng với chữ, đội trái
+  bên trái, đội phải bên phải; vàng ghi đủ (`47,942`, `28.337`) hoặc theo nghìn (`46.2k`). Tuyển thủ là các dòng ba số
+  K/D/A, chia hai cột năm hàng; sát thương gây ra và nhận vào là hai số theo nghìn đứng cùng một khoảng cách với hàng
+  của mọi tuyển thủ (trên hàng ở bảng này, dưới ở bảng khác). Một số được đọc nhiều lần (hai cỡ, các phần tư): chỉ lần
+  đọc có chữ k hoặc dấu thập phân được tính, vì bộ đọc hay nhầm chữ k thành số 1, và các lần đọc phải khớp nhau. Ở bảng
+  mà số đứng cuối thanh, chỗ của số phải theo độ lớn của nó. Khung đọc được dưới 60% số sát thương thì bỏ cả sát thương
+  của khung đó: chữ số nghiêng của Đấu Trường Danh Vọng Mùa Xuân 2026 bị đọc sai (112k thành 12k) mà các khung vẫn khớp
+  nhau. Các khung bỏ phiếu: một số chỉ được giữ khi quá nửa số khung đọc ra nó và ít nhất hai khung. K/D/A của hai đội
+  phải đối nhau (hạ gục bên này là số chết bên kia), K/D/A năm tuyển thủ phải cộng đúng của đội; khi chỉ một hàng có
+  cách đọc khác (ở một khung nào đó) làm tổng khớp thì lấy cách đọc đó, không thì bỏ. Đội và tuyển thủ theo tên trong
+  đội hình; một tên đọc sai thì lấy người còn lại trong năm người ván ghi; đội không có đội hình trong dữ liệu vẫn được
+  số của đội. Bộ đọc chữ không thấy một chữ số đứng riêng ở một số bảng (trụ, Rồng, Tà thần của Mùa Xuân), các ô đó để
+  trống. TEPL chiếu hai trang kết quả trong trò chơi, không có các chữ trên, chưa đọc. `apply_fills.py` điền `sideStats`
+  và `playerStats` vào đội và ghế của tuyển thủ chưa có thống kê.
 
 ## Kiểm thử
 

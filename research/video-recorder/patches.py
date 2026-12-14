@@ -58,6 +58,8 @@ MIN_PART_TIER = 2
 # Emblems and arcana of a complete loadout.
 EMBLEMS = 5
 ARCANA = 30
+# A player's end-of-game numbers (ADR-061) as the game keeps them.
+PLAYER_STATS = ("kills", "deaths", "assists", "gold", "damageDealt", "damageTaken")
 
 
 def selection(by_id: dict, item_id: str) -> dict:
@@ -170,6 +172,17 @@ def loadout_parts(loadouts: list[dict], recorded, by_id: dict) -> dict:
         if pages:
             arcana.append(dict(seat, entries=pages, complete=sum(a["count"] for a in pages) == ARCANA))
     return {k: v for k, v in (("enchantments", emblems), ("arcana", arcana)) if v}
+
+
+def stats_parts(reading: dict) -> dict:
+    """The numbers of a stats screen (run_stats.py, ADR-061) as fills: each side's and each named player's, without
+    the numbers not read."""
+    sides = [{"side": side, "stats": {k: v for k, v in numbers.items() if v is not None}}
+             for side, numbers in (reading.get("sides") or {}).items()]
+    players = [{"side": p["side"], "playerId": p["playerId"],
+                "stats": {k: p[k] for k in PLAYER_STATS if p.get(k) is not None}} for p in reading.get("players") or []]
+    return {k: v for k, v in (("sideStats", [s for s in sides if s["stats"]]),
+                              ("playerStats", [p for p in players if p["stats"]])) if v}
 
 
 def seat_conflicts(resolved: dict | None, players: list[dict]) -> list[dict]:
@@ -337,6 +350,13 @@ def main():
         if full.get("arcana"):
             tournaments[r["gameId"]] = r.get("tournament") or ""
             fills.setdefault(r["gameId"], {}).setdefault("arcana", full["arcana"])
+    # The numbers of the stats screen after the game (run_stats.py).
+    for f in glob.glob(os.path.join(OUT, "stats", "*.json")):
+        r = json.load(open(f, encoding="utf-8"))
+        parts = stats_parts(r)
+        if parts:
+            tournaments[r["gameId"]] = r.get("tournament") or ""
+            fills.setdefault(r["gameId"], {}).update(parts)
     # Timed games whose panel was read alone (run_panel.py).
     for r in panels:
         if r.get("status") == "OK":
