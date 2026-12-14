@@ -104,7 +104,6 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
         places={[people, { to: "/people", name: text("Nhân sự", "Staff") }]}
         mark={<PlayerMark name={name} size={layout === "compact" ? 76 : 104} round />}
         kicker={roles.map(roleName).join(", ")}
-        name={name}
         title={name}
         smallMark={<PlayerMark name={name} size={28} round />}
         lines={

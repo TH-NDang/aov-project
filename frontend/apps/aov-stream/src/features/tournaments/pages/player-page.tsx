@@ -129,7 +129,6 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
         }
         kicker={lane ? text(LANE_NAMES[lane][0], LANE_NAMES[lane][1]) : text("Tuyển thủ", "Player")}
         region={region && player.country ? { code: player.country, name: region } : null}
-        name={player.nickname}
         title={player.nickname}
         smallMark={
           <Jersey

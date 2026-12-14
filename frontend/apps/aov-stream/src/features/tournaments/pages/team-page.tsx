@@ -140,7 +140,6 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
         }
         kicker={team.shortName && team.shortName !== team.name ? team.shortName : text("Đội tuyển", "Team")}
         region={region && team.country ? { code: team.country, name: region } : null}
-        name={team.name}
         title={team.name}
         smallMark={
           <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />

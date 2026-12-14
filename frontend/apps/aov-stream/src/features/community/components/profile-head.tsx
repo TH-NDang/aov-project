@@ -7,7 +7,6 @@ import {
   type CommunityProfile,
 } from "@aov/community-contracts"
 import { profileKindEnglish } from "../../../components/community-ui"
-import { OfficialName } from "../../../components/official-name"
 import { PageHead } from "../../../components/page-head"
 import { ProfileMark } from "../../../components/page-mark"
 import { useSections, type Place } from "../../../components/place-trail"
@@ -33,7 +32,7 @@ export function ProfileHead({
   places?: Place[]
 } & Omit<
   ComponentProps<typeof PageHead>,
-  "tint" | "lights" | "coverUrl" | "mark" | "smallMark" | "live" | "name" | "title" | "places"
+  "tint" | "lights" | "coverUrl" | "mark" | "smallMark" | "live" | "official" | "title" | "places"
 >) {
   const { text } = useStreamLocale()
   const { tournaments, people, feed } = useSections()
@@ -68,7 +67,7 @@ export function ProfileHead({
       coverUrl={coverUrl}
       mark={mark || <ProfileMark profile={profile} size={compact ? 76 : 104} />}
       live={!!profile.live}
-      name={<OfficialName name={name} official={profile.represented && isCommunityProfile(profile.kind)} />}
+      official={profile.represented && isCommunityProfile(profile.kind)}
     />
   )
 }

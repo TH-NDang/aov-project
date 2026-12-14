@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { OfficialName } from "./official-name"
 import { PlaceBar, PlaceTrail, type Place } from "./place-trail"
 import { RegionMark } from "./region-mark"
 import { Stage, type StageLight } from "./stage"
@@ -27,7 +28,7 @@ export function PageHead({
   title,
   live = false,
   kicker,
-  name,
+  official = false,
   lines,
   figures = [],
   actions,
@@ -45,12 +46,13 @@ export function PageHead({
   mark: ReactNode
   /** The mark beside the name once the head is scrolled away. */
   smallMark?: ReactNode
-  /** The page's name as plain text. */
+  /** The page's name. */
   title: string
   live?: boolean
   /** What the page is and where it is from; left out where the page's bar already says it. */
   kicker?: ReactNode
-  name: ReactNode
+  /** The page speaks for itself through a verified representative: a mark after its name. */
+  official?: boolean
   /** Rows under the name, such as a player's team. */
   lines?: ReactNode
   /** Already without the ones the page does not have. */
@@ -88,12 +90,17 @@ export function PageHead({
               </p>
             )}
             <h1>
-              <span>{name}</span>
-              {region && (
-                <span className="ph-flag" title={region.name} role="img" aria-label={region.name}>
-                  <RegionMark code={region.code} size={22} />
-                </span>
-              )}
+              <OfficialName
+                name={title}
+                official={official}
+                tail={
+                  region && (
+                    <span className="ph-flag" title={region.name} role="img" aria-label={region.name}>
+                      <RegionMark code={region.code} size={compact ? 18 : 22} />
+                    </span>
+                  )
+                }
+              />
             </h1>
             {lines}
             {description && <HeadDescription>{description}</HeadDescription>}
