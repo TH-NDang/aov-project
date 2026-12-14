@@ -265,7 +265,7 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
                     : text("Trận chưa diễn ra.", "This match has not been played.")}
           </p>
         )}
-        <div className="tn-peek-foot">
+        <div className="tn-peek-foot" data-sheet-foot>
           {(mvp || casters.length > 0) && (
             <p>
               {mvp && (

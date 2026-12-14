@@ -312,7 +312,7 @@
    */
   .tn-peek {
     --face: clamp(30px, 9vw, 40px);
-    --ban: 20px;
+    --ban: clamp(26px, 7.4vw, 32px);
   }
   .tn-peek-head {
     padding-inline: 2px;
@@ -386,12 +386,19 @@
     grid-area: won;
     justify-self: start;
   }
+  /* Bans nearly as large as the picks, so each hero can be told and tapped; a touch lighter grey at this size. */
   .tn-peek-bans,
   .tn-peek-side[data-slot="b"] .tn-peek-bans {
+    --aov-ban-filter: grayscale(1) brightness(0.72);
     grid-area: bans;
     flex-direction: row-reverse;
     justify-self: start;
+    gap: 3px;
     margin: 0;
+  }
+  .tn-peek-sign {
+    width: 14px;
+    height: 14px;
   }
   .tn-peek-mid {
     grid-area: mid;
@@ -434,8 +441,15 @@
     font-size: 13px;
     line-height: 18px;
   }
+  /* The way on is a button under the thumb, pinned to the sheet's foot (data-sheet-foot). */
   .tn-peek-more {
     min-height: 40px;
-    padding-inline: 4px;
+    gap: 4px;
+    padding-inline: 16px 12px;
+    border-radius: var(--aov-radius-pill);
+    background: var(--hub-accent-soft);
+  }
+  .tn-peek-more:hover {
+    text-decoration: none;
   }
 }
