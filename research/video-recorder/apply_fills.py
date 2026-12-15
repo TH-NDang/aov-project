@@ -40,6 +40,9 @@ INVENTORY_SLOTS = 6
 MAX_DRAFT_TURNS = 40
 MAX_BANS = 4
 MAX_VIDEO_SECOND = 172_800
+# The jungler's spell. Its upgraded forms, drawn as other icons in the broadcasts (a white burst for the slowing one),
+# are taken by the reader for Teleport or Heal.
+PUNISH = {"id": "ff528e20-90e0-4945-a2e2-db6bde8a5067", "name": "Trừng trị"}
 
 
 def _key(selection) -> str | None:
@@ -179,6 +182,29 @@ def fit_pauses(pauses: list[dict], duration: int | None) -> list[dict]:
     return out
 
 
+def is_punish(selection) -> bool:
+    return bool(selection) and (selection.get("id") == PUNISH["id"] or _identity(selection) == _identity(PUNISH))
+
+
+def punish_for_junglers(content: dict, sides=None) -> list[dict]:
+    """Gives Punish to the jungler of each side where no player holds it, in place of the spell recorded or where the
+    jungler has none while a teammate's was read (a jungler always takes it). sides: the indexes of the sides that may
+    change, else all. Returns the seats changed."""
+    changed = []
+    for index, side in enumerate(content.get("sides") or []):
+        seats = side.get("participants") or []
+        jungle = [p for p in seats if p.get("lane") == "JUNGLE"]
+        if sides is not None and index not in sides:
+            continue
+        if any(is_punish(p.get("spell")) for p in seats) or len(jungle) != 1:
+            continue
+        if not jungle[0].get("spell") and not any(p.get("spell") for p in seats):
+            continue
+        jungle[0]["spell"] = dict(PUNISH)
+        changed.append(jungle[0])
+    return changed
+
+
 def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
     """The content with the fills applied where it is empty, and what was filled."""
     c = copy.deepcopy(content)
@@ -259,11 +285,16 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
         if p is not None and not p.get("build") and fitted:
             p["build"] = fitted
             done.append("build")
+    spelled, sides = [], set()
     for f in fills.get("spells") or []:
         p = seats.get((f["side"], _identity(f.get("hero")) or f["heroId"]))
         if p is not None and not p.get("spell"):
             p["spell"] = f["spell"]
+            spelled.append(p)
+            sides.update(i for i, side in enumerate(c.get("sides") or []) if any(q is p for q in side["participants"]))
             done.append("spell")
+    # A jungler given Punish whose seat was not just filled counts as one more spell filled.
+    done.extend("spell" for p in punish_for_junglers(c, sides) if not any(p is q for q in spelled))
     for part, name in (("enchantments", "enchantment"), ("arcana", "arcana")):
         for f in fills.get(part) or []:
             p = seats.get((f["side"], _identity(f.get("hero")) or f["heroId"]))
