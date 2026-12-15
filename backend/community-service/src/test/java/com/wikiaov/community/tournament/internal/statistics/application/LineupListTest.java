@@ -5,13 +5,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.DraftKind;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.DraftTurn;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.PlayerStats;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Side;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SideStats;
 import com.wikiaov.community.tournament.internal.statistics.application.LineupViews.LineupBan;
 import com.wikiaov.community.tournament.internal.statistics.application.LineupViews.LineupHero;
 import com.wikiaov.community.tournament.internal.statistics.application.LineupViews.LineupPick;
 import com.wikiaov.community.tournament.internal.statistics.application.LineupViews.LineupPlayer;
 import com.wikiaov.community.tournament.internal.statistics.application.LineupViews.Lineups;
+import com.wikiaov.community.tournament.internal.statistics.application.LineupViews.PickStats;
+import com.wikiaov.community.tournament.internal.statistics.application.LineupViews.TeamStats;
 import com.wikiaov.community.tournament.internal.statistics.domain.PublishedLineup;
 import com.wikiaov.community.tournament.internal.statistics.domain.PublishedLineup.LineupSide;
 import com.wikiaov.community.tournament.internal.statistics.domain.PublishedLineup.Seat;
@@ -111,6 +115,32 @@ class LineupListTest {
 
         assertThat(lineups.heroes()).containsExactly(new LineupHero(FLORENTINO, null, "Florentino", null));
         assertThat(lineups.games().getFirst().red().bans()).containsExactly(new LineupBan(0, null));
+    }
+
+    @Test
+    void aPickAndItsTeamCarryTheNumbersReadWhenTheGameEnded() {
+        var seat = new Seat(named("Airi"), Lane.MID, PLAYER, null, List.of(), null, List.of(),
+                new PlayerStats(7, 1, 4, null, 43300, null));
+        var game = game(new LineupSide(Side.BLUE, TEAM, List.of(), List.of(seat),
+                new SideStats(15, 6, 30, 47942, 9, 2, 1, null)));
+
+        var blue = list(game).games().getFirst().blue();
+
+        assertThat(blue.picks().getFirst().stats()).isEqualTo(new PickStats(7, 1, 4, null, 43300, null));
+        assertThat(blue.stats()).isEqualTo(new TeamStats(15, 6, 30, 47942, 9, 2, 1, null));
+    }
+
+    @Test
+    void numbersNobodyReadAreNoNumbers() {
+        var seat = new Seat(named("Airi"), Lane.MID, PLAYER, null, List.of(), null, List.of(),
+                new PlayerStats(null, null, null, null, null, null));
+        var game = game(new LineupSide(Side.BLUE, TEAM, List.of(), List.of(seat),
+                new SideStats(null, null, null, null, null, null, null, null)));
+
+        var blue = list(game).games().getFirst().blue();
+
+        assertThat(blue.picks().getFirst().stats()).isNull();
+        assertThat(blue.stats()).isNull();
     }
 
     @Test
