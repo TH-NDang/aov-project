@@ -129,7 +129,9 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   đội đã rõ và chỉ còn một dòng tên là tuyển thủ của đội, tướng còn lại thuộc dòng đó. Tên được so với danh sách tuyển
   thủ của đội trong giải, bỏ tên đội phía trước, và thử lại khi bộ đọc chữ lẫn số với chữ ("NT22" là NTzz). Phù hiệu và
   phép bổ trợ được so qua phần trong suốt của biểu tượng (phù hiệu là hình vẽ trên nền bảng, phép bổ trợ hình tròn).
-  Mỗi khung bỏ một phiếu; cần ít nhất 2 khung và 60% số phiếu của tướng đó đồng ý. Một tuyển thủ đọc được trên hai
+  Phép bổ trợ chỉ so với các phép Wiki có ở bản cập nhật đang áp dụng trong khu vực của ván vào ngày ván đấu: Thanh tẩy
+  trên sóng có nền xanh đậm, khác ảnh nền xanh lá của Wiki, nên khi so với mọi phép nó hay bị nhận là Dịch chuyển, phép
+  chỉ có từ bản 29/09/2026. Không biết ngày, bản hay không đọc được Wiki thì so với mọi phép. Mỗi khung bỏ một phiếu; cần ít nhất 2 khung và 60% số phiếu của tướng đó đồng ý. Một tuyển thủ đọc được trên hai
   tướng cùng đội thì bỏ cả hai. Tuyển thủ chỉ điền vào ô chưa có ai (ô đã có người khác được liệt kê để xem); phép bổ
   trợ và phù hiệu chính chỉ từ 2021, điền vào ô còn trống, phù hiệu ghi là một phần của bộ (`PARTIAL`) với ghi chú
   "Phát sóng chỉ hiện phù hiệu chính cấp 3.".
