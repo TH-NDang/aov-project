@@ -15,6 +15,7 @@ import "./stats-parts.css"
 /** The parts of the statistics, each named in Vietnamese and in English. */
 export const PART_NAMES: Record<StatsPart, readonly [string, string]> = {
   heroes: ["Tướng", "Heroes"],
+  players: ["Tuyển thủ", "Players"],
   teams: ["Đội", "Teams"],
   highlights: ["Điểm nhấn", "Highlights"],
   games: ["Tìm ván", "Find games"],

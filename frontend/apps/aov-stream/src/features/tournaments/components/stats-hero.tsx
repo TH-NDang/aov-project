@@ -23,6 +23,7 @@ import { useGameOrder } from "../../../lib/use-game-order"
 import { HeroBuildsPart } from "./hero-builds"
 import { HeroHead } from "./hero-head"
 import { HeroLists } from "./hero-lists"
+import { HeroNumbers } from "./hero-numbers"
 import { HeroTeams } from "./hero-teams"
 import { HeroTurns } from "./hero-turns"
 import { HeroWeeks } from "./hero-weeks"
@@ -118,6 +119,7 @@ function Analysis({ data, record, fate }: Omit<Props, "place"> & { fate: HeroFat
   return (
     <div className="tn-hh-analysis">
       {fate.picks > 0 && teams}
+      {fate.picks > 0 && <HeroNumbers data={data} hero={hero} />}
       <HeroWings data={data} record={record} />
       {(weeks || turns || !fate.picks) && (
         <div className="tn-hh-times">

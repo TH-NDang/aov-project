@@ -22,6 +22,7 @@ import { MvpFact } from "../components/competition-people"
 import { competitionMark } from "../components/competition-mark"
 import { EquipmentEvents } from "../components/equipment-events"
 import { GameLineup } from "../components/game-lineup"
+import { GameNumbers } from "../components/game-numbers"
 import { GamePatchName } from "../components/game-patch-name"
 import { GameTimeline } from "../components/game-timeline"
 import { MatchHead, SeriesTrack, matchHeadOf, seriesHeadOf } from "../components/match-head"
@@ -148,6 +149,7 @@ function PublishedGameView({
             />
           </div>
           <GameLineup game={game} />
+          <GameNumbers game={game} />
           <GameTimeline game={game} />
           <EquipmentEvents game={game} />
         </div>

@@ -25,6 +25,7 @@ import { playerCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
+import { PlayerNumbers } from "../../../components/player-numbers"
 import "../../../components/participant-list.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
@@ -170,6 +171,17 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
           />
         )}
       </ShelfPart>
+      <PlayerNumbers
+        playerId={id}
+        className="pt-part"
+        heading={(title, note) => (
+          <div className="tn-heading" data-flush="">
+            <h2>
+              {title} <small>{note}</small>
+            </h2>
+          </div>
+        )}
+      />
       {stints.length > 0 && (
         <Part title={text("Các đội đã thi đấu", "Teams")}>
           <ul className="pt-cards">

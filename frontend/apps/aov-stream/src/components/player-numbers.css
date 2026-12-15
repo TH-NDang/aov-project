@@ -1,0 +1,107 @@
+/* What a player's games add up to: tiles of the whole, then heroes and tournaments side by side where they fit. */
+.pn {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.pn-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.pn-tiles > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.pn-tiles dt {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.pn-tiles dd {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+@media (max-width: 599.98px) {
+  .pn-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pn-score i {
+  margin: 0 2px;
+  color: var(--hub-muted);
+  font-style: normal;
+  font-weight: 400;
+}
+.pn-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 16px 28px;
+}
+.pn-lists h3 {
+  margin: 0 0 4px;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.pn-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A line: what it is about, then three figures each with the words under it. */
+.pn-line {
+  --stream-image-size: 32px;
+  --stream-image-radius: var(--aov-radius-control);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px 76px 76px;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--hub-border);
+  color: var(--hub-text);
+  font-size: 14px;
+  line-height: 20px;
+}
+.pn-line-head {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+.pn-line-head > :last-child {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pn-line > span:not(.pn-line-head) {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+  white-space: nowrap;
+}
+.pn-line small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+@media (max-width: 479.98px) {
+  .pn-line {
+    grid-template-columns: minmax(0, 1fr) 64px 72px;
+  }
+  .pn-line > span.pn-line-dealt {
+    display: none;
+  }
+}

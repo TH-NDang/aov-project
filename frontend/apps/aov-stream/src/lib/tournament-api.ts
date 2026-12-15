@@ -6,6 +6,7 @@ import type {
   CompetitionParticipant,
   HeroBuilds,
   PageSlice,
+  PlayerStatistics,
   PublishedGame,
 } from "@aov/community-contracts"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
@@ -34,6 +35,7 @@ export const tournamentKeys = {
   statistics: (id: string) => ["competition-statistics", id] as const,
   lineups: (id: string) => ["competition-lineups", id] as const,
   heroBuilds: (id: string, heroId: string) => ["competition-hero-builds", id, heroId] as const,
+  playerStatistics: (id: string) => ["player-statistics", id] as const,
 }
 
 const read = <T>(path: string, signal: AbortSignal) => communityRequest<T>(path, { signal })
@@ -168,6 +170,15 @@ export const lineupsQuery = (id: string) =>
     queryKey: tournamentKeys.lineups(id),
     queryFn: ({ signal }) =>
       read<CompetitionLineups>(`/competitions/${encodeURIComponent(id)}/lineups`, signal).then(lineupsPlayerNames),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  })
+
+/** What the published games a player sat in add up to, in every competition. */
+export const playerStatisticsQuery = (id: string) =>
+  queryOptions({
+    queryKey: tournamentKeys.playerStatistics(id),
+    queryFn: ({ signal }) => read<PlayerStatistics>(`/players/${encodeURIComponent(id)}/statistics`, signal),
     staleTime: 5 * 60_000,
     retry: 1,
   })

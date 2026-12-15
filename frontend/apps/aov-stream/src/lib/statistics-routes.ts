@@ -2,7 +2,7 @@ import { QUESTION_KEYS, writeQuestion, type GameOrder, type Question } from "./f
 import type { FeedHero } from "./game-feed.ts"
 
 /** The parts of a competition's statistics; the address leaves out the first. */
-const STATS_PARTS = ["heroes", "teams", "highlights", "games"] as const
+const STATS_PARTS = ["heroes", "players", "teams", "highlights", "games"] as const
 export type StatsPart = (typeof STATS_PARTS)[number]
 
 /** What an address of the statistics opens: a part, or one hero or one team on a page of its own. */

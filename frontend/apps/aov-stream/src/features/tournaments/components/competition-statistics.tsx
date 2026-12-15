@@ -16,6 +16,7 @@ import { StatsHeroes } from "./stats-heroes"
 import { StatsHighlights } from "./stats-highlights"
 import { StatsParts } from "./stats-parts"
 import { StatsTeam } from "./stats-team"
+import { StatsPlayers } from "./stats-players"
 import { StatsTeams } from "./stats-teams"
 import "./competition-statistics.css"
 
@@ -73,7 +74,9 @@ export function CompetitionStatisticsTab({ view }: { view: CompetitionView }) {
         ) : (
           <>
             <StatsParts data={data} place={place} />
-            {place.part === "teams" ? (
+            {place.part === "players" ? (
+              <StatsPlayers data={data} />
+            ) : place.part === "teams" ? (
               <StatsTeams data={data} />
             ) : place.part === "highlights" ? (
               <StatsHighlights data={data} />
