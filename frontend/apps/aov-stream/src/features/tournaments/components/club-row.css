@@ -1,6 +1,6 @@
 /*
- * A team on one line of the list. The head and the lines share their columns: the crest, the name, a column a stage
- * (as wide as its longest season), the heroes picked and banned.
+ * A team of the list. The head and the lines share their columns: the crest, the name, the stages stacked one bar a
+ * line, the heroes picked and banned.
  */
 .tn-club-row,
 .tn-club-row-head {
@@ -9,14 +9,14 @@
   /* The first column holds the crest, and before it the place where the list knows places. */
   --club-crest: calc(var(--club-place, 0px) + var(--club-logo));
   display: grid;
-  grid-template-columns: var(--club-crest) minmax(var(--name, 160px), 1fr) minmax(0, 300px) 204px 172px;
+  grid-template-columns: var(--club-crest) minmax(var(--name, 160px), 1fr) minmax(0, 320px) 204px 172px;
   grid-template-areas: "crest name season picks bans";
   align-items: center;
   column-gap: var(--club-gap);
 }
 .tn-club-row:not([data-heroes]),
 .tn-club-row-head:not([data-heroes]) {
-  grid-template-columns: var(--club-crest) minmax(var(--name, 160px), 1fr) minmax(0, 300px);
+  grid-template-columns: var(--club-crest) minmax(var(--name, 160px), 1fr) minmax(0, 320px);
   grid-template-areas: "crest name season";
 }
 /* A place takes 24px and the gap before the crest; a shared place such as "13–16" takes more. */
@@ -113,41 +113,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* A column a stage, in the lines and in the head alike: a bar, then the games won and lost. */
-.tn-club-row-season,
-.tn-club-row-stages {
-  display: grid;
+/* The stages, one bar a line, the numbers on the bars. */
+.tn-club-row-season {
   min-width: 0;
   grid-area: season;
-  grid-template-columns: var(--club-stages, minmax(0, 1fr));
-  column-gap: 16px;
-}
-.tn-club-row-stages > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.tn-club-row-stage {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr) 40px;
-  align-items: center;
-  gap: 6px;
-}
-.tn-club-row-bar {
-  display: flex;
-  min-width: 0;
-}
-.tn-club-row-score {
-  color: var(--hub-muted);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  line-height: 16px;
-  text-align: right;
-  white-space: nowrap;
-}
-.tn-club-row-score > b {
-  color: var(--hub-text-soft);
-  font-weight: 600;
 }
 /* The heroes of a team, each with its number on its corner; the banned ones behind one "no" sign. */
 .tn-club-row-faces {

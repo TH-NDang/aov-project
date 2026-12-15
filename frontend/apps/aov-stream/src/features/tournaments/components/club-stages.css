@@ -1,24 +1,24 @@
 /*
- * A season stage by stage, in the head of a team: the name, the bar of games won and lost, the figures, one line each.
- * The name and the figures keep the same room on every line, so the bars start and are measured alike.
+ * A season stage by stage: the stage's name, then the bar of games won and lost with the numbers on it, one line
+ * each. The names keep the same room on every line, so the bars start and are measured alike.
  */
 .tn-club-stages {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 .tn-club-stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 52px;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   min-width: 0;
   color: var(--hub-muted);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 18px;
 }
 .tn-club-stages[data-named] > .tn-club-stage {
-  grid-template-columns: 96px minmax(0, 1fr) 52px;
+  grid-template-columns: var(--club-stage-name, 76px) minmax(0, 1fr);
 }
 .tn-club-stage-name {
   overflow: hidden;
@@ -28,14 +28,4 @@
 .tn-club-stage-bar {
   display: flex;
   min-width: 0;
-}
-.tn-club-stage-score {
-  color: var(--hub-muted);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  white-space: nowrap;
-}
-.tn-club-stage-score > b {
-  color: var(--hub-text);
-  font-weight: 600;
 }
