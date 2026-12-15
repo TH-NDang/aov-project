@@ -100,13 +100,17 @@ export function SetupStep({
           />
           <SetupRow
             icon={Building2}
-            title="Đơn vị tổ chức, hệ thống và nguồn"
+            title="Kênh phát sóng, hệ thống và nguồn"
             onOpen={() => open("general")}
             summary={[plan.organizer, plan.circuit, plan.sourceUrl && hostOf(plan.sourceUrl)]
               .filter(Boolean)
               .join(", ")}
             missing={
-              !plan.sourceUrl ? "Chưa có nguồn kiểm chứng" : !plan.organizerPageId ? "Chưa chọn tổ chức" : undefined
+              !plan.sourceUrl
+                ? "Chưa có nguồn kiểm chứng"
+                : !plan.organizerPageId
+                  ? "Chưa chọn kênh phát sóng"
+                  : undefined
             }
           />
           <SetupRow
@@ -236,8 +240,8 @@ export function SetupStep({
       )}
       {focus.open === "general" && (
         <SideSheet
-          title="Đơn vị tổ chức, hệ thống và nguồn"
-          about="Đơn vị tổ chức, hệ thống giải, nguồn kiểm chứng, quỹ thưởng và múi giờ"
+          title="Kênh phát sóng, hệ thống và nguồn"
+          about="Kênh phát sóng, hệ thống giải, nguồn kiểm chứng, quỹ thưởng và múi giờ"
           onClose={close}
           footer={<DraftFooter ws={ws} onClose={close} />}
         >

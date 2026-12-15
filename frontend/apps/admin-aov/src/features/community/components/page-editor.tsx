@@ -215,7 +215,7 @@ function Editor({
       content.history.length,
     ],
     ...(entry.kind === "ORGANIZATION" || entry.kind === "CIRCUIT"
-      ? [["competitions", entry.kind === "CIRCUIT" ? "Các mùa giải" : "Giải đấu tổ chức", CalendarDays, null] as Tab]
+      ? [["competitions", entry.kind === "CIRCUIT" ? "Các mùa giải" : "Giải đã phát sóng", CalendarDays, null] as Tab]
       : entry.kind === "PERSON"
         ? []
         : [["achievements", "Thành tích", Trophy, content.achievements.length] as Tab]),

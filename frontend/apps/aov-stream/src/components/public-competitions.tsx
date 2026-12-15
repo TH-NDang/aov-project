@@ -41,8 +41,8 @@ export function CompetitionList({ profile }: { profile: CommunityProfile }) {
       ) : !competitions.length ? (
         <p className="pf-note">
           {text(
-            "Chưa có giải đấu nào của tổ chức được công bố.",
-            "No tournament of this organization has been published yet.",
+            "Chưa có giải nào kênh này phát sóng được công bố.",
+            "No tournament this channel broadcast has been published yet.",
           )}
         </p>
       ) : (

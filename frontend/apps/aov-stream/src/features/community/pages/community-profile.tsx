@@ -500,7 +500,7 @@ function ProfileHome({
         <section aria-labelledby="profile-organized">
           <div className="tn-heading">
             <h2 id="profile-organized">
-              {text("Giải đấu tổ chức", "Tournaments organized")}{" "}
+              {text("Giải đã phát sóng", "Tournaments broadcast")}{" "}
               {!!competitionCount && <small>{competitionCount.toLocaleString(languageTag)}</small>}
             </h2>
             {(competitionCount ?? 0) > organized.length && (
