@@ -66,15 +66,16 @@ class PlaySecondsTest(unittest.TestCase):
 
 
 class ReadTest(unittest.TestCase):
-    def read(self, frames, with_icons=False, icons=None):
+    def read(self, frames, with_icons=False, icons=None, allowed=None):
         def rows(frame, side, hero_ids, kit, text_reader):
             return [r for r in frame if r.side == side]
 
         kit = mock.Mock(codes={}, names={"s1": "Spell"})
         with mock.patch.object(observer_panel, "rows", rows), \
-                mock.patch.object(observer_panel, "icons_of", lambda frame, r, kit, size: icons or {}):
+                mock.patch.object(observer_panel, "icons_of",
+                                  lambda frame, r, kit, size, allowed: icons(allowed) if callable(icons) else icons or {}):
             return observer_panel.read(((k, f) for k, f in enumerate(frames)), {"BLUE": ["a", "b"]},
-                                       {"BLUE": PEOPLE}, kit, None, with_icons)
+                                       {"BLUE": PEOPLE}, kit, None, with_icons, allowed)
 
     def test_each_hero_gets_the_player_most_frames_read_over_it(self):
         frame = [row("GGL NTzz", 100, "a"), row("GGL Tama", 190, "b")]
@@ -94,6 +95,32 @@ class ReadTest(unittest.TestCase):
         self.assertEqual(self.read([frame, frame], False, {"spells": "s1"})["spells"], [])
         self.assertEqual(self.read([frame, frame], True, {"spells": "s1"})["spells"],
                          [{"side": "BLUE", "heroId": "a", "id": "s1", "name": "Spell", "votes": 2}])
+
+
+    def test_the_spells_of_the_game_s_patch_reach_the_icon_matcher(self):
+        frame = [row("GGL NTzz", 100, "a")]
+        heard = []
+
+        def icons(allowed):
+            heard.append(allowed)
+            return {"spells": "s1"}
+
+        self.read([frame], True, icons, {"s1"})
+
+        self.assertEqual(heard, [{"s1"}])
+
+
+class CandidatesTest(unittest.TestCase):
+    KIT = mock.Mock(spells={"flash": [1], "purify": [1], "teleport": [1]}, emblems={"e1": [1]})
+
+    def test_spells_the_patch_lacks_are_not_matched(self):
+        self.assertEqual(observer_panel.candidates(self.KIT, "spells", {"flash", "purify"}), ["flash", "purify"])
+
+    def test_every_spell_is_matched_when_the_patch_is_not_known(self):
+        self.assertEqual(observer_panel.candidates(self.KIT, "spells"), ["flash", "purify", "teleport"])
+
+    def test_emblems_are_never_narrowed(self):
+        self.assertEqual(observer_panel.candidates(self.KIT, "emblems", {"flash"}), ["e1"])
 
 
 if __name__ == "__main__":

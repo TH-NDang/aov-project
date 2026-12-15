@@ -48,6 +48,28 @@ def arcana(base: str, region: str, locale: str) -> list[dict]:
              "color": (r.get("content") or {}).get("color")} for r in rows]
 
 
+def patch_on(base: str, region: str, day: str, locale: str = "vi-VN") -> str | None:
+    """The variant of the patch in force in a region on a day (yyyy-mm-dd): the last one that took effect there on or
+    before that day; None before the first the Wiki knows. The patch list is read again each day."""
+    rows = _rows(base, "patches", {"region": region, "locale": locale}, datetime.date.today().isoformat())
+    best = None
+    for row in rows:
+        market = next((m for m in row.get("markets") or [] if m.get("region") == region), None)
+        on = (market or {}).get("effectiveOn") or (row.get("effectiveAt") or "")[:10]
+        if on and on <= day and (best is None or on > best[0]):
+            best = (on, row.get("variantId"))
+    return best[1] if best else None
+
+
+def spells_at(base: str, region: str, locale: str, variant: str | None) -> set[str] | None:
+    """The ids of the spells the Wiki has at that patch variant; None (every spell) when no variant is known."""
+    if not variant:
+        return None
+    rows = _rows(base, "spells", {"region": region, "locale": locale, "patchVariantId": variant,
+                                  "includeUnscoped": "true"}, datetime.date.today().isoformat())
+    return {r["id"] for r in rows}
+
+
 def _asset_url(asset) -> str | None:
     if not isinstance(asset, dict):
         return None
