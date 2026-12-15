@@ -64,7 +64,7 @@
   --stream-image-size: 32px;
   --stream-image-radius: var(--aov-radius-control);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 76px 76px 76px;
+  grid-template-columns: minmax(0, 1fr) 76px 104px 76px;
   align-items: center;
   gap: 10px;
   min-height: 52px;
@@ -86,6 +86,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A tournament's name may take two lines: its year and kind come last. */
+.pn-line-head > a:last-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
 .pn-line > span:not(.pn-line-head) {
   display: grid;
   justify-items: end;
@@ -99,7 +106,7 @@
 }
 @media (max-width: 479.98px) {
   .pn-line {
-    grid-template-columns: minmax(0, 1fr) 64px 72px;
+    grid-template-columns: minmax(0, 1fr) 64px 104px;
   }
   .pn-line > span.pn-line-dealt {
     display: none;

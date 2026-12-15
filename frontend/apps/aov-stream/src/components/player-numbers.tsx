@@ -58,10 +58,10 @@ function Line({ head, numbers }: { head: ReactNode; numbers: Numbers }) {
         </small>
       </span>
       <span className="pn-line-kda">
-        <b>{figures.tenths(kdaRatio(numbers))}</b>
-        <small>
+        <b>
           <Score numbers={numbers} />
-        </small>
+        </b>
+        <small>KDA {figures.tenths(kdaRatio(numbers))}</small>
       </span>
       <span className="pn-line-dealt">
         <b>{figures.whole(perGame(numbers.damageDealt, numbers.dealtGames))}</b>
