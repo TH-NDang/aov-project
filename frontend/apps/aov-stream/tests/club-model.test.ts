@@ -10,6 +10,8 @@ import {
   poolLanes,
   seasonMatches,
   seasonStages,
+  stageColumns,
+  stageTallies,
 } from "../src/lib/club-model.ts"
 import { feedScope } from "../src/lib/game-feed.ts"
 import { playerPools, teamRecords } from "../src/lib/team-draft-model.ts"
@@ -176,6 +178,19 @@ test("a season counts its games won and lost stage by stage, in the order it pla
     { code: "GROUP", games: 2, wins: 2, losses: 0 },
     { code: "KO", games: 2, wins: 0, losses: 1 },
   ])
+})
+
+test("a list of seasons has a column a stage, in the order of the plan, as wide as its longest season there", () => {
+  const records = teamRecords(stages)
+  assert.deepEqual(stageColumns(records, ["GROUP", "KO"]), [
+    { code: "GROUP", most: 2 },
+    { code: "KO", most: 2 },
+  ])
+  assert.deepEqual(
+    stageColumns(records, ["KO"]).map(({ code }) => code),
+    ["KO", "GROUP"],
+  )
+  assert.deepEqual(stageTallies(season).get("KO"), { games: 2, wins: 0, losses: 1 })
 })
 
 test("a season without games ran through no stage", () => {

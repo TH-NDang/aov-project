@@ -103,6 +103,37 @@ export function seasonStages({ games }: Games): SeasonStage[] {
   return stages
 }
 
+/** A stage of a list of seasons, as a column of the list: its code, and the most games any team played in it. */
+export type StageColumn = { code: string | null; most: number }
+
+/** What a team won and lost in each stage it played, however its games of a stage were spread over the season. */
+export function stageTallies({ games }: Games): Map<string | null, Omit<SeasonStage, "code">> {
+  const tallies = new Map<string | null, Omit<SeasonStage, "code">>()
+  for (const { game, won } of games) {
+    const tally = tallies.get(game.stage) ?? { games: 0, wins: 0, losses: 0 }
+    tally.games++
+    if (won === true) tally.wins++
+    if (won === false) tally.losses++
+    tallies.set(game.stage, tally)
+  }
+  return tallies
+}
+
+/**
+ * The stages the teams of a list played, in the order of the plan (stages it does not know last), each with the most
+ * games one team played in it, so that a column of the list is as wide as its longest season of that stage.
+ */
+export function stageColumns(records: Games[], order: readonly (string | null)[]): StageColumn[] {
+  const most = new Map<string | null, number>()
+  for (const record of records)
+    for (const [code, { games }] of stageTallies(record)) most.set(code, Math.max(most.get(code) ?? 0, games))
+  const rank = (code: string | null) => {
+    const at = order.indexOf(code)
+    return at < 0 ? order.length : at
+  }
+  return [...most].map(([code, games]) => ({ code, most: games })).sort((x, y) => rank(x.code) - rank(y.code))
+}
+
 /**
  * A match of a season: whom it was against, the games each side won, and how it ended for the team, `null` while
  * nobody knows (a match not finished, or one whose games have no result).

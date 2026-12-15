@@ -28,8 +28,11 @@ export type Finder = {
   found: FoundGame[]
   order: GameOrder
   names: Names
-  /** Asks another question, which the browser's back button takes back. `spot` takes the focus. */
-  ask: (next: Question, spot?: Spot) => void
+  /**
+   * Asks another question, which the browser's back button takes back. `spot` takes the focus; `sort` puts the games in
+   * another order, which the question keeps otherwise.
+   */
+  ask: (next: Question, spot?: Spot, sort?: GameOrder) => void
   /** The address of another question, for a link to it. */
   href: (next: Question) => string
   /** What a link to another question does when it is followed here: the focus goes to the answer. */
@@ -69,13 +72,15 @@ export function useFinder(data: StatsData, part: "games" | "found" = "games") {
     found,
     order,
     names: namesOf(data.view, text),
-    ask: (asked, spot) => {
+    ask: (asked, spot, sort = order) => {
       const next = settled(asked)
       // The question that is asked already makes no new entry of the history.
-      if (asksSame(next, question)) return
+      if (asksSame(next, question) && sort === order) return
       const target = new URLSearchParams(params)
       for (const key of QUESTION_KEYS) target.delete(key)
       for (const [key, value] of writeQuestion(next)) target.set(key, value)
+      if (sort === "new") target.delete("sort")
+      else target.set("sort", sort)
       waiting.current = spot ?? null
       setParams(target)
     },

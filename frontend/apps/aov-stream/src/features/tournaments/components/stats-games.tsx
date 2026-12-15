@@ -9,7 +9,6 @@ import { FindNothing } from "./find-nothing"
 import { useFinder } from "./find-question"
 import { FindSuggestions } from "./find-suggestions"
 import { GameList } from "./game-list"
-import { GameOrders } from "./game-orders"
 import type { StatsData } from "./stats-data"
 import "./stats-games.css"
 
@@ -29,10 +28,7 @@ export function StatsGames({ data }: { data: StatsData }) {
   return (
     <div ref={root} className="tn-find">
       <FindBoard finder={finder} />
-      <div className="tn-find-head">
-        <FindAnswer finder={finder} />
-        <GameOrders found={found} />
-      </div>
+      <FindAnswer finder={finder} />
       {!found.length ? (
         <FindNothing finder={finder} />
       ) : (

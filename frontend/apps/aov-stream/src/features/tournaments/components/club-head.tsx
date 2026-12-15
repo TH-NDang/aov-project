@@ -68,7 +68,7 @@ export function ClubHead({ data, record }: { data: StatsData; record: TeamRecord
           </p>
         </div>
       </div>
-      <ClubStages view={view} record={record} most={record.games.length} size="head" />
+      <ClubStages view={view} record={record} most={record.games.length} />
       <ClubMatches view={view} record={record} />
     </Stage>
   )

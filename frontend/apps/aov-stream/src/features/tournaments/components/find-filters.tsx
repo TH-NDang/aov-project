@@ -11,8 +11,10 @@ import {
   findGames,
   namesSide,
   NOTHING_ASKED,
+  ordersByLength,
   soleHero,
   type ConditionKey,
+  type GameOrder,
 } from "../../../lib/finder-model"
 import {
   filtered,
@@ -151,19 +153,42 @@ function TurnIcon() {
   )
 }
 
-/** The foot of the board: the filters without a seat, the other side's view of the question, and letting go of it all. */
+/** The key of the order of the games among the filters; none chosen leaves the newest first. */
+const ORDER = "order"
+
+/**
+ * The foot of the board: the filters without a seat, with the order of the games among them, the other side's view of
+ * the question, and letting go of it all.
+ */
 export function FindFoot({ finder }: { finder: Finder }) {
   const { text, languageTag } = useStreamLocale()
-  const { question, found, ask } = finder
-  const groups = useFilterGroups(finder)
+  const { question, found, order, ask } = finder
+  const groups = [
+    ...useFilterGroups(finder),
+    {
+      key: ORDER,
+      label: text("Thứ tự", "Order"),
+      value: order === "new" ? "all" : order,
+      options: ordersByLength(found)
+        ? ([
+            ["short", text("Ván ngắn trước", "Shortest first")],
+            ["long", text("Ván dài trước", "Longest first")],
+          ] as FilterOption[])
+        : [],
+    },
+  ]
   return (
     <div className="tn-find-foot">
       <FilterMenu
         title={text("Lọc ván", "Filter games")}
         groups={groups}
         result={gamesText(found.length, text, languageTag)}
-        onChange={(key, value) => ask(filtered(question, key, value))}
-        onReset={() => ask({ ...question, ...UNFILTERED })}
+        onChange={(key, value) =>
+          key === ORDER
+            ? ask(question, undefined, value === "all" ? "new" : (value as GameOrder))
+            : ask(filtered(question, key, value))
+        }
+        onReset={() => ask({ ...question, ...UNFILTERED }, undefined, "new")}
         className="tn-find-filter"
         unit={text("Số bên mỗi lựa chọn là số ván còn lại.", "The number by each choice is the games it leaves.")}
       />

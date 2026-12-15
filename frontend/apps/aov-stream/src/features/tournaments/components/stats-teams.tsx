@@ -1,13 +1,13 @@
-import { useMemo } from "react"
+import { useMemo, type CSSProperties } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { FoldButton } from "../../../components/fold-button"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { clubOrder } from "../../../lib/club-model"
+import { clubOrder, stageColumns } from "../../../lib/club-model"
 import { finishPlaces } from "../../../lib/podium"
 import { teamRecords } from "../../../lib/team-draft-model"
 import { useFold } from "../../../lib/use-fold"
 import { ClubMvps } from "./club-mvps"
-import { ClubRow, ClubRowHead, placeRoom } from "./club-row"
+import { ClubRow, ClubRowHead, placeRoom, stageTracks } from "./club-row"
 import { GameTallyLegend } from "./game-marks"
 import { Section } from "./section"
 import { StatsGroup } from "./stats-group"
@@ -19,7 +19,7 @@ const PHONE_SHOWN = 5
 
 /**
  * Every team of the games counted, in the order the competition left them, with the place each finished in where the
- * competition tells it and its games won and lost stage by stage, one bar each. Below it those named the best of a
+ * competition tells it and its games won and lost stage by stage, a column each. Below it those named the best of a
  * game most often. On a phone, where each team takes several lines, the first ones show until the reader asks for all.
  */
 export function StatsTeams({ data }: { data: StatsData }) {
@@ -29,7 +29,14 @@ export function StatsTeams({ data }: { data: StatsData }) {
   // A part of the competition did not finish anyone in a place.
   const places = useMemo(() => (period ? new Map<string, string>() : finishPlaces(view)), [view, period])
   const room = placeRoom(records.flatMap(({ teamId }) => places.get(teamId) ?? []))
-  const most = Math.max(1, ...records.map(({ games }) => games.length))
+  const columns = useMemo(
+    () =>
+      stageColumns(
+        records,
+        view.content.plan.stages.map(({ code }) => code),
+      ),
+    [records, view],
+  )
   const heroes = feed.games.some(({ sides }) => sides.some(({ picks }) => picks.length > 0))
   const compact = usePageLayout() === "compact"
   const fold = useFold(records, compact ? PHONE_SHOWN : records.length, "clubs")
@@ -51,15 +58,15 @@ export function StatsTeams({ data }: { data: StatsData }) {
             {text("Giải này chưa ghi tướng của các ván.", "The heroes of these games are not recorded yet.")}
           </p>
         )}
-        <div>
-          <ClubRowHead heroes={heroes} room={room} />
+        <div style={{ "--club-stages": stageTracks(columns) } as CSSProperties}>
+          <ClubRowHead view={view} columns={columns} heroes={heroes} room={room} />
           <ol className="tn-clubs">
             {fold.rows.map((record) => (
               <li key={record.teamId}>
                 <ClubRow
                   data={data}
                   record={record}
-                  most={most}
+                  columns={columns}
                   heroes={heroes}
                   place={places.get(record.teamId)}
                   room={room}

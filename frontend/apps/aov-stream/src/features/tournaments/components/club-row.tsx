@@ -1,13 +1,15 @@
+import type { CompetitionView } from "@aov/community-contracts"
 import { Link } from "react-router"
 import { BanSign } from "@aov/ui/components/draft-marks"
 import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { clubBans, clubHeroes } from "../../../lib/club-model"
-import { gamesText, ofMatches, recordText, score } from "../../../lib/feed-words"
+import { clubBans, clubHeroes, stageTallies, type StageColumn } from "../../../lib/club-model"
+import { gamesText, ofMatches, recordText } from "../../../lib/feed-words"
+import { stageName } from "../../../lib/match-labels"
 import { statsHref } from "../../../lib/statistics-routes"
 import { teamMatches, teamTally, type TeamRecord } from "../../../lib/team-draft-model"
-import { ClubStages } from "./club-stages"
+import { GameCells } from "./game-marks"
 import { HeroPortrait } from "./hero-portrait"
 import type { StatsData } from "./stats-data"
 import "./club-row.css"
@@ -25,19 +27,49 @@ export const placeRoom = (places: Iterable<string>): PlaceRoom | undefined => {
   return all.length ? (all.some((place) => place.length > 3) ? "wide" : "narrow") : undefined
 }
 
-/**
- * What the columns of the list hold, once over its first line, so that no line repeats it: on a narrower page, where
- * the lines stack their parts, a key in words of what the numbers under the heroes count.
- */
-export function ClubRowHead({ heroes, room }: { heroes: boolean; room?: PlaceRoom }) {
+/** The name of a stage of the plan, or a word for games of none. */
+function useStageName(view: CompetitionView) {
   const { text } = useStreamLocale()
+  return (code: string | null) => {
+    const stage = view.content.plan.stages.find((item) => item.code === code)
+    return stage ? stageName(stage.name) : text("Khác", "Other")
+  }
+}
+
+/** The widths of the stage columns, as long as their longest seasons; the lines and the head share them. */
+export const stageTracks = (columns: StageColumn[]) =>
+  columns.map(({ most }) => `minmax(0, ${Math.max(1, most)}fr)`).join(" ")
+
+/**
+ * What the columns of the list hold, once over its first line, so that no line repeats it: the stages by name, and
+ * what the numbers by the heroes count. On a narrower page, where the lines stack their parts, the same words stand in
+ * one key over the list.
+ */
+export function ClubRowHead({
+  view,
+  columns,
+  heroes,
+  room,
+}: {
+  view: CompetitionView
+  columns: StageColumn[]
+  heroes: boolean
+  room?: PlaceRoom
+}) {
+  const { text } = useStreamLocale()
+  const nameOf = useStageName(view)
   const picks = text("Hay chọn (số trận)", "Usual picks (matches)")
   const bans = text("Cấm hơn đội khác (ván)", "Banned more than others (games)")
+  const stages = columns.map(({ code }) => nameOf(code))
   return (
     <>
       <div className="tn-club-row-head" data-heroes={heroes || undefined} data-placed={room} aria-hidden="true">
         <span>{text("Đội", "Team")}</span>
-        <span>{text("Thắng–thua theo vòng", "Won–lost by stage")}</span>
+        <span className="tn-club-row-stages">
+          {stages.map((name, index) => (
+            <span key={index}>{name}</span>
+          ))}
+        </span>
         {heroes && (
           <>
             <span>{picks}</span>
@@ -45,37 +77,66 @@ export function ClubRowHead({ heroes, room }: { heroes: boolean; room?: PlaceRoo
           </>
         )}
       </div>
-      {heroes && (
-        <p className="tn-club-row-key" aria-hidden="true">
-          <span>{picks}</span>
-          <span>
-            <BanSign className="tn-club-row-sign" />
-            {bans}
-          </span>
-        </p>
-      )}
+      <p className="tn-club-row-key" aria-hidden="true">
+        <span>{text(`Thắng–thua: ${stages.join(", ")}`, `Won–lost: ${stages.join(", ")}`)}</span>
+        {heroes && (
+          <>
+            <span>{picks}</span>
+            <span>
+              <BanSign className="tn-club-row-sign" />
+              {bans}
+            </span>
+          </>
+        )}
+      </p>
     </>
   )
 }
 
+/** A team's games won and lost in each stage of the list, in the stage's column; a stage it did not play stays empty. */
+function StageCells({ record, columns }: { record: TeamRecord; columns: StageColumn[] }) {
+  const tallies = stageTallies(record)
+  return (
+    <span className="tn-club-row-season" aria-hidden="true">
+      {columns.map(({ code, most }) => {
+        const tally = tallies.get(code)
+        return (
+          <span key={code ?? ""} className="tn-club-row-stage">
+            {tally && (
+              <>
+                <span className="tn-club-row-bar">
+                  <GameCells wins={tally.wins} losses={tally.losses} unit={0} whole={most} height={8} />
+                </span>
+                <span className="tn-club-row-score">
+                  <b>{tally.wins}</b>–{tally.losses}
+                </span>
+              </>
+            )}
+          </span>
+        )
+      })}
+    </span>
+  )
+}
+
 /**
- * One team of the list on a line: the place it finished in, its games won and lost over its matches, the same stage by
- * stage, the heroes it picks in most of its matches and those it bans more than the others do; what their numbers
- * count is said once over the list. The bars are as long as the team's share of the longest season, so that the
- * seasons compare. The whole line opens the team.
+ * One team of the list on a line: the place it finished in, its games won and lost stage by stage, the heroes it picks
+ * in most of its matches and those it bans more than the others do, each number on its hero; what the columns hold is
+ * said once over the list. A stage's bars are as long as the team's share of the longest season of that stage, so
+ * that the seasons compare. The whole line opens the team.
  */
 export function ClubRow({
   data: { view, feed, period },
   record,
-  most,
+  columns,
   heroes,
   place,
   room,
 }: {
   data: StatsData
   record: TeamRecord
-  /** The games of the team that played most of them. */
-  most: number
+  /** The stages of the list, as its columns. */
+  columns: StageColumn[]
   /** Whether the games of the competition name their heroes. */
   heroes: boolean
   /** The place the team finished in, as the table writes it, such as "5–6". */
@@ -121,13 +182,7 @@ export function ClubRow({
         <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
       </span>
       <strong className="tn-club-row-name">{name}</strong>
-      <span className="tn-club-row-record">
-        <b>{score({ wins, losses })}</b>
-        <small>{text(` ván, ${matches} trận`, ` games, ${matches} ${matches === 1 ? "match" : "matches"}`)}</small>
-      </span>
-      <span className="tn-club-row-season">
-        <ClubStages view={view} record={record} most={most} />
-      </span>
+      <StageCells record={record} columns={columns} />
       {heroes && (
         <>
           {picks.length > 0 && (
@@ -136,6 +191,7 @@ export function ClubRow({
                 {picks.map((pick) => (
                   <span
                     key={pick.hero.key}
+                    className="tn-club-row-face"
                     title={text(
                       `${pick.hero.name}: chọn ở ${pick.matches}/${matches} trận`,
                       `${pick.hero.name}: picked in ${pick.matches} of ${matches} matches`,
@@ -155,6 +211,7 @@ export function ClubRow({
                 {bans.map((ban) => (
                   <span
                     key={ban.hero.key}
+                    className="tn-club-row-face"
                     title={text(
                       `${ban.hero.name}: cấm ${ban.games} ván`,
                       `${ban.hero.name}: banned in ${gamesText(ban.games, text, languageTag)}`,
