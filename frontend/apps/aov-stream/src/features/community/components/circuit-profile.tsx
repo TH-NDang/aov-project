@@ -25,6 +25,7 @@ import { competitionCatalogQuery } from "../../../lib/tournament-api"
 import { CircuitHonours } from "./circuit-honours"
 import { Crest } from "../../../components/crest"
 import { StreamHead } from "../../../components/stream-head"
+import { TeamName } from "../../../components/team-name"
 import "./community.css"
 import "./community-profile.css"
 
@@ -146,7 +147,9 @@ function Holder({ views, name }: { views: CompetitionView[]; name: string }) {
       <Crest team={won.winner} />
       <span>
         <span>{text("Đương kim vô địch", "Reigning champion")}</span>
-        <strong>{won.winner.name}</strong>
+        <strong>
+          <TeamName team={won.winner} />
+        </strong>
         <span>{seasonName(banner.view.content.tournament.name, name)}</span>
       </span>
     </Link>

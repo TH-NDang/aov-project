@@ -79,6 +79,7 @@ import "../components/community-profile.css"
 import { FEED_PAGES_PATH, pageRoleOf, profileListPath } from "../../../lib/people-lists"
 import { ProfileChannel, useProfileChannel, withChannelPictures } from "../components/profile-channel"
 import { ProfileOwnPosts } from "../components/profile-own-posts"
+import { TeamName } from "../../../components/team-name"
 import { compactCount } from "../model/channel-model"
 
 export function CommunityProfilePage() {
@@ -367,7 +368,7 @@ function Profile({ profile }: { profile: CommunityProfile }) {
                           logo
                           name={stint.team.shortName || stint.team.name}
                         />
-                        {stint.team.name}
+                        <TeamName team={stint.team} />
                       </Link>
                     </li>
                   </ul>

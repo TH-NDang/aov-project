@@ -4,6 +4,7 @@ import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
 import { EntityPageLink, EntityPicture } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { TeamName } from "../../../components/team-name"
 import { finalTable } from "../../../lib/champion-model"
 import { Section } from "./section"
 import "./final-ranking.css"
@@ -29,7 +30,15 @@ export function FinalRanking({ view, side = false }: { view: CompetitionView; si
           <EntityPicture kind="TEAM" id={team.id}>
             <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
           </EntityPicture>
-          <strong>{team.id ? <EntityPageLink kind="TEAM" id={team.id} name={team.name} /> : team.name}</strong>
+          <strong>
+            {team.id ? (
+              <EntityPageLink kind="TEAM" id={team.id} name={team.name}>
+                <TeamName team={team} />
+              </EntityPageLink>
+            ) : (
+              <TeamName team={team} />
+            )}
+          </strong>
           {(prizeUsd != null || prizeLocal != null) && (
             <span className="tn-ranking-prize">
               <LocalMoney

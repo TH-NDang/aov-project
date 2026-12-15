@@ -15,6 +15,7 @@ import { useSignedInAction } from "../../../components/community-signin"
 import { AuthorMark } from "./post-comments"
 import "./post-head.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { TeamName } from "../../../components/team-name"
 
 /**
  * The top of a post: the writer's mark, then their name with its marks after it (the verified tick, a player's team
@@ -93,7 +94,13 @@ export function PostHead({
               title={page.team.name}
               aria-label={text(`Đội ${page.team.name}`, `Team ${page.team.name}`)}
             >
-              {page.team.logoUrl ? <img src={page.team.logoUrl} alt="" /> : <span>{page.team.name}</span>}
+              {page.team.logoUrl ? (
+                <img src={page.team.logoUrl} alt="" />
+              ) : (
+                <span>
+                  <TeamName team={page.team} />
+                </span>
+              )}
             </Link>
           )}
           {region && (

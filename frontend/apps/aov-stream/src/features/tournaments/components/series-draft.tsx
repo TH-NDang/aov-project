@@ -5,6 +5,7 @@ import { EntityPageLink } from "../../../components/go-link"
 import { MvpBadge } from "../../../components/mvp-badge"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { TeamName } from "../../../components/team-name"
 import { draftRows, gameWinner, type DraftRow } from "../../../lib/series-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ReferenceArt } from "./reference-art"
@@ -77,7 +78,7 @@ export function SeriesDraft({ games, teamIds }: { games: PublishedGame[]; teamId
                 <caption>
                   <span>
                     <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
-                    {name}
+                    <TeamName team={team} fallback={name} />
                   </span>
                 </caption>
                 <thead>

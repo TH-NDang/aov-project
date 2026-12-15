@@ -27,6 +27,7 @@ import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/p
 import { StreamHead } from "../../../components/stream-head"
 import "../../../components/participant-list.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { TeamName } from "../../../components/team-name"
 
 /** Seasons shown before the rest unfold. */
 const SEASONS = 12
@@ -149,7 +150,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
                   logo
                   name={now.team.shortName || now.team.name}
                 />
-                {now.team.name}
+                <TeamName team={now.team} />
               </GoLink>
             </p>
           )
@@ -181,7 +182,9 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
                   name={stint.team.shortName || stint.team.name}
                 />
                 <span className="pt-card-text">
-                  <Link to={`/teams/${stint.teamId}`}>{stint.team.name}</Link>
+                  <Link to={`/teams/${stint.teamId}`}>
+                    <TeamName team={stint.team} />
+                  </Link>
                   <small>
                     <MetaFacts
                       facts={[

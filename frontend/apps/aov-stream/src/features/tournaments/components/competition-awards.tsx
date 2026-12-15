@@ -84,7 +84,7 @@ function Award({
                       <TeamName wide={(lane && logo?.shortName) || team.name} compact={logo?.shortName || team.name} />
                     </EntityPageLink>
                   ) : (
-                    team.name
+                    <TeamName wide={team.name} compact={logo?.shortName || team.name} />
                   ),
                 },
               ]}

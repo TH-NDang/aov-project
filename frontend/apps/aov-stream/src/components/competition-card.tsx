@@ -7,6 +7,7 @@ import { StreamCircuitMark } from "./stream-circuit-mark"
 import { StreamIcon } from "./stream-icon"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
+import { TeamName } from "./team-name"
 import { ThemedLogo } from "./themed-logo"
 import { competitionStatusLabels, dayRange, hueOf } from "./community-ui"
 import { competitionChampion } from "../lib/champion-model"
@@ -129,7 +130,7 @@ export function CompetitionCard({ entry }: { entry: CompetitionView }) {
         {won ? (
           <span className="tn-card-champion">
             <StreamImage src={won.winner.logoUrl} darkSrc={won.winner.logoDarkUrl} logo name={won.winner.name} />
-            {won.winner.name}
+            <TeamName team={won.winner} />
             <StreamIcon name="trophy" size={14} />
           </span>
         ) : (

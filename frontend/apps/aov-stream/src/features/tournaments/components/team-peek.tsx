@@ -6,6 +6,7 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { Stage } from "../../../components/stage"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { TeamName } from "../../../components/team-name"
 import { competitionStatus, matchUnderway } from "../../../lib/competition-model"
 import { competitionMatchHref, matchState, type CompetitionMatch } from "../../../lib/match-model"
 import { matchSides } from "../../../lib/match-schedule"
@@ -96,7 +97,9 @@ export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: stri
         <div className="tn-team-peek-head">
           <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
           <div>
-            <b>{name}</b>
+            <b>
+              <TeamName team={team} fallback={name} whole />
+            </b>
             {(team?.shortName || entrant?.via) && (
               <MetaFacts
                 look="chips"

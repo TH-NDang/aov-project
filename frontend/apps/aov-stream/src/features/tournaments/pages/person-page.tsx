@@ -22,6 +22,7 @@ import { personProfile, type PersonProfile } from "../../../lib/participant-mode
 import { personCompetitionsQuery } from "../../../lib/tournament-api"
 import { ParticipantMissing, Part, SeasonLine } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
+import { TeamName } from "../../../components/team-name"
 
 /** Competitions shown before the rest unfold. */
 const SEASONS = 12
@@ -116,7 +117,7 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
                   logo
                   name={team.team.shortName || team.team.name}
                 />
-                {team.team.name}
+                <TeamName team={team.team} />
               </GoLink>
             </p>
           )
