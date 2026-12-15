@@ -1341,11 +1341,20 @@ Mục "Organizers" của Liquipedia không dùng cho trường này. Lần nhậ
 hồ sơ chung "Garena" (người dùng bỏ ngày 26/11/2026); các giải cũ nhập sau đó lại lấy công ty trong mục này (Tencent
 Games, Level Infinite, OnGameNet, CJ ENM, Japan Competitive Gaming…), người dùng chỉ ra ngày 15/12/2026.
 
-- Chọn kênh theo thứ tự: (1) nguồn của giải nêu đúng một kênh YouTube (phần Links của Liquipedia) thì lấy kênh đó; (2)
-  không có hoặc nêu nhiều kênh (giải quốc tế phát nhiều thứ tiếng) thì lấy kênh đã đăng phần lớn video ván đấu mà dự án
-  dùng, bằng nhau thì ưu tiên kênh esports Việt Nam như video chính; (3) giải phụ không có video và phát chung với giải
-  chính (show-match, giải 1v1) lấy kênh của giải chính (`parentTournamentId`). Vòng loại khu vực không có bằng chứng nào
-  thì để trống, không đoán theo giải chính, vì kênh khu vực phát riêng.
+- Giải quốc tế (AIC, APL, AWC) được nhiều kênh khu vực phát cùng lúc, mỗi kênh một thứ tiếng. Kênh phát sóng của giải
+  là kênh có nhiều người đăng ký nhất trong các kênh đã phát (người dùng chọn ngày 15/12/2026); phần còn lại của giải
+  (wild card, 1v1, show-match, bootcamp) theo kênh của giải chính. Link phát của từng khu vực lưu vào `links` của giải,
+  nhãn là tên kênh như YouTube ghi (đọc được ở cả hai thứ tiếng): danh sách phát của giải trên kênh đó; kênh không có
+  danh sách phát thì link tìm kiếm của kênh theo tên giải (`/@<handle>/search?query=AIC+2024`). Chỉ thêm khu vực khi kênh
+  có video phát giải đó; video tin tức hay phân tích không tính. Số người đăng ký đếm ngày 15/12/2026: Liên Quân Mobile
+  eSports-Garena 5,64 triệu, Garena RoV Thailand 3,92 triệu, Garena 傳說對決 819 nghìn, Arena of Valor 368 nghìn,
+  Garena AOV Indonesia 358 nghìn; các giải quốc tế từ 2017 đến 2026 vì vậy đều về kênh Việt Nam, trừ AWC 2022 chưa có
+  kênh nào có video phát.
+- Giải khác chọn kênh theo thứ tự: (1) nguồn của giải nêu đúng một kênh YouTube (phần Links của Liquipedia) thì lấy kênh
+  đó; (2) không có hoặc nêu nhiều kênh thì lấy kênh đã đăng phần lớn video ván đấu mà dự án dùng, bằng nhau thì ưu tiên
+  kênh esports Việt Nam như video chính; (3) giải phụ không có video và phát chung với giải chính (show-match, giải 1v1)
+  lấy kênh của giải chính (`parentTournamentId`). Vòng loại khu vực không có bằng chứng nào thì để trống, không đoán theo
+  giải chính, vì kênh khu vực phát riêng.
 - Kênh chưa có hồ sơ thì tạo hồ sơ cho kênh: tên như YouTube ghi, link kênh, nguồn là trang kênh. Không tạo hồ sơ cho
   công ty. Các lần nhập sau theo cùng quy tắc.
 - Giải Việt Nam phát trên kênh "Liên Quân Mobile eSports-Garena" (`@LienQuanMobileSportsGarena`,
