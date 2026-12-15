@@ -77,7 +77,7 @@ export function laneNote(heroes: number, lane: Lane, text: Say) {
 }
 
 /** A name the way a reader types it: without tone marks, apostrophes or spaces. */
-const typed = (name: string) => foldSearchText(name).replace(/[^\p{L}\p{N}]/gu, "")
+export const typed = (name: string) => foldSearchText(name).replace(/[^\p{L}\p{N}]/gu, "")
 
 /** The heroes whose names hold what is typed. */
 export function namedLike<T extends { hero: Pick<FeedHero, "name"> }>(list: T[], search: string): T[] {

@@ -135,10 +135,9 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   vật hay ảnh phía sau tiêu đề. Wiki dùng `CatalogHeading` (`apps/aov-wiki/src/layout/catalog-heading.tsx`), Stream dùng
   `.tn-page-head`.
 - Trên Stream, một giải, một trận, một nhà vô địch, đầu trang hồ sơ, bài tin tức, kệ cúp và, trong thống kê của giải, các
-  tướng dẫn đầu, năm đường, bàn cấm chọn, một tướng, một đội đứng trên sân khấu (`Stage`, `components/stage.tsx`). Đầu
-  trang là sân khấu tràn hai mép cửa sổ (`bleeds`). Sân khấu nền đêm ở cả hai giao diện, được chiếu sáng bằng chính logo
-  hay ảnh tướng của ai đứng trên đó, làm nhòe thành màu; bàn cấm chọn được chiếu bằng logo của giải. Không có logo thì
-  ánh sáng lấy màu sinh từ tên. Sân khấu chỉ dành cho thứ người xem tìm đến; hàng, bảng và thẻ nhỏ đứng trên nền thẻ
+  tướng dẫn đầu, năm đường, một tướng, một đội đứng trên sân khấu (`Stage`, `components/stage.tsx`). Đầu trang là sân
+  khấu tràn hai mép cửa sổ (`bleeds`). Sân khấu nền đêm ở cả hai giao diện, được chiếu sáng bằng chính logo hay ảnh tướng
+  của ai đứng trên đó, làm nhòe thành màu. Không có logo thì ánh sáng lấy màu sinh từ tên. Sân khấu chỉ dành cho thứ người xem tìm đến; hàng, bảng và thẻ nhỏ đứng trên nền thẻ
   thường. Logo chỉ có bản cho nền kia thì mang theo nền của bản đó (ô nhạt ở giao diện tối và trên sân khấu), như Admin.
   `.hub-art` (màu sinh từ tên) còn dùng cho ô chữ cái của giải chưa có logo và ảnh bìa của trang hồ sơ.
 - Bản dựng đổi `light-dark()` thành giá trị cố định ở gốc trang, nên `.tn-stage` và `.tn-night` (`components/stage.css`)

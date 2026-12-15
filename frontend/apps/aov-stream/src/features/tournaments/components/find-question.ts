@@ -11,15 +11,14 @@ import {
   writeQuestion,
   type FoundGame,
   type GameOrder,
-  type HeroRole,
   type Question,
 } from "../../../lib/finder-model"
 import { namesOf, type Names } from "../../../lib/question-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import type { StatsData } from "./stats-data"
 
-/** Where the focus goes on after a question changed: the answer, or the next empty seat of a role. */
-export type Spot = "answer" | `add-${HeroRole}`
+/** Where the focus goes on after a question changed: the answer, or the search for someone to ask about. */
+export type Spot = "answer" | "search"
 
 /** The question of the address, the games that answer it, and the ways to ask another. */
 export type Finder = {
@@ -41,7 +40,7 @@ export type Finder = {
   land: (spot: Spot) => void
 }
 
-/** Moves the focus to a spot; a seat that is not there, because no hero would fit it, gives way to the answer. */
+/** Moves the focus to a spot; one that is not there gives way to the answer. */
 function landIn(root: RefObject<HTMLElement | null>, spot: Spot) {
   const at = (name: Spot) => root.current?.querySelector<HTMLElement>(`[data-spot="${name}"]`)
   const target = at(spot) ?? at("answer")
