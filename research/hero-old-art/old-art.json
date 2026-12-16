@@ -1,0 +1,730 @@
+{
+  "schemaVersion": 1,
+  "collectedOn": "2026-12-16",
+  "archiveRoot": "anh-tuong-cu-liquipedia",
+  "licence": "© Tencent Games, all rights reserved; Liquipedia ghi: được dùng cho dự án phi lợi nhuận theo tuyên bố của Tencent (license=tencent, không ghi tác giả/nguồn)",
+  "heroes": [
+    {
+      "hero": "airi",
+      "name": "Airi",
+      "page": "https://liquipedia.net/honorofkings/Airi",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Airi/Airi_Old_Default_Skin.jpg",
+              "sha256": "8b027c29a2b2d7a8107b3f73d86e4c041b55a70f7a252d6ffb8b294cef5eaf7f",
+              "sizeBytes": 79412,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Airi_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "butterfly",
+      "name": "Butterfly",
+      "page": "https://liquipedia.net/honorofkings/Butterfly",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Butterfly/Butterfly_Old_Default_Skin.jpg",
+              "sha256": "2c528e42fc08eaaf197c49528b25e7fa34146ea5974ba783ecd693d2c468c641",
+              "sizeBytes": 168418,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Butterfly_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "nakroth",
+      "name": "Nakroth",
+      "page": "https://liquipedia.net/honorofkings/Nakroth",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Nakroth/Nakroth_Old_Default_Skin.jpg",
+              "sha256": "3c71290e4d328ede0b6da254fdd13a28101eb8f5799ac65dce8d71a993aeb68d",
+              "sizeBytes": 201695,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Nakroth_Old_Default_Skin.jpg"
+            },
+            {
+              "file": "Nakroth/Nakroth_Old_Nightmare.jpg",
+              "sha256": "b8df327e303e11f5148f0ba2473bdd6578a53d384e5737b5bc51a7e4e0b5d8dc",
+              "sizeBytes": 120042,
+              "kind": "SKIN",
+              "label": "Nightmare",
+              "liquipediaLabel": "Old Nightmare",
+              "filePage": "https://liquipedia.net/honorofkings/File:Nakroth_Old_Nightmare.jpg"
+            },
+            {
+              "file": "Nakroth/Nakroth_Old_Demonic.jpg",
+              "sha256": "5a7434010c59cf97126ac9198fc8108e78589d912b572dac2b4895486d4a3373",
+              "sizeBytes": 185437,
+              "kind": "SKIN",
+              "label": "Demonic",
+              "liquipediaLabel": "Old Demonic",
+              "filePage": "https://liquipedia.net/honorofkings/File:Nakroth_Old_Demonic.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "wukong",
+      "name": "Wukong",
+      "page": "https://liquipedia.net/honorofkings/Wukong",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Wukong/Wukong_AoV_Old_Default_Skin.jpg",
+              "sha256": "b96f6ff06abe41e2f6c07c69f099229e5c4ef9d08f7f2207dc58edcaa4f1b713",
+              "sizeBytes": 201209,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Wukong_AoV_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "zephys",
+      "name": "Zephys",
+      "page": "https://liquipedia.net/honorofkings/Zephys",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Zephys/Zephys_Old_Default_Skin.jpg",
+              "sha256": "cd6972408df374b694d4d4f851ad002d55d93ebf2fbe2928335b79939f071de8",
+              "sizeBytes": 197838,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Zephys_Old_Default_Skin.jpg"
+            },
+            {
+              "file": "Zephys/Zephys_Old_Sentinel.jpg",
+              "sha256": "05fe3665e522f91a140e8ddd25bafabf0ff6bb69eefe8b0e11b440f722166771",
+              "sizeBytes": 171575,
+              "kind": "SKIN",
+              "label": "Sentinel",
+              "liquipediaLabel": "Old Sentinel",
+              "filePage": "https://liquipedia.net/honorofkings/File:Zephys_Old_Sentinel.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "zuka",
+      "name": "Zuka",
+      "page": "https://liquipedia.net/honorofkings/Zuka",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Zuka/Zuka_Old_Default_Skin.jpg",
+              "sha256": "f1da3ba2ebb67c1d3a3acf2d772b6df34cba6a46de85f88d43c4728b7dbbc491",
+              "sizeBytes": 192351,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Zuka_Old_Default_Skin.jpg"
+            },
+            {
+              "file": "Zuka/Zuka_Old_Bodhi.jpg",
+              "sha256": "83a9e292798128264a012b5435ef2dcfae8ba46159b5cce2f4fd1bf60e1b3e50",
+              "sizeBytes": 196840,
+              "kind": "SKIN",
+              "label": "Bodhi",
+              "liquipediaLabel": "Old Bodhi",
+              "filePage": "https://liquipedia.net/honorofkings/File:Zuka_Old_Bodhi.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "arthur",
+      "name": "Arthur",
+      "page": "https://liquipedia.net/honorofkings/Arthur",
+      "moments": [
+        {
+          "happenedOn": "2018-01-01",
+          "datePrecision": "YEAR",
+          "images": [
+            {
+              "file": "Arthur/Arthur_2017_Default_Skin.jpg",
+              "sha256": "8c178de394ffe69b5bdcd8a461a7fcb1c928ba2fb3c0a077dce9c5bf86f02826",
+              "sizeBytes": 171379,
+              "kind": "DEFAULT",
+              "label": "Mặc định 2017–2018",
+              "liquipediaLabel": "2017 - 2018 Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Arthur_2017_Default_Skin.jpg"
+            }
+          ]
+        },
+        {
+          "happenedOn": "2022-01-01",
+          "datePrecision": "YEAR",
+          "images": [
+            {
+              "file": "Arthur/Arthur_AoV_2018_Default_Skin.jpg",
+              "sha256": "402c8ba27597e07fd15a8226eacaa22429ff727fee674de21367843f12a1954e",
+              "sizeBytes": 140686,
+              "kind": "DEFAULT",
+              "label": "Mặc định 2018–2022",
+              "liquipediaLabel": "2018 - 2022 Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Arthur_AoV_2018_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "maloch",
+      "name": "Maloch",
+      "page": "https://liquipedia.net/honorofkings/Maloch",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Maloch/Maloch_Old_Default_Skin.jpg",
+              "sha256": "a181b5b8e0ec7173ef2f9a81d2d5bffe2a2ea4e17f4e023c65d7972d4509643c",
+              "sizeBytes": 120348,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Maloch_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "roxie",
+      "name": "Roxie",
+      "page": "https://liquipedia.net/honorofkings/Roxie",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Roxie/Roxie_Old_Default_Skin.jpg",
+              "sha256": "feddf6b320dc60b0b1d44231fef2770dbc768c8dbe238504728dbb79088249ba",
+              "sizeBytes": 123994,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Roxie_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "skud",
+      "name": "Skud",
+      "page": "https://liquipedia.net/honorofkings/Skud",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Skud/Skud_Old_Default_Skin.jpg",
+              "sha256": "d273d016d7a1e227a054ae182c165074cd492e92a4a8e67cef2c48e6d4ebfa4e",
+              "sizeBytes": 150389,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Skud_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "taara",
+      "name": "Taara",
+      "page": "https://liquipedia.net/honorofkings/Taara",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Taara/Taara_Old_Default_Skin.jpg",
+              "sha256": "f9a45af93b4fcecb3d620c3c12be7cba5b88925d473812bf4257d8adde23b627",
+              "sizeBytes": 130964,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Taara_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "zanis",
+      "name": "Zanis",
+      "page": "https://liquipedia.net/honorofkings/Zanis",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Zanis/Zanis_Old_Default_Skin.jpg",
+              "sha256": "ec5ad29e70ac08e8a337abcb18574a202f2aeefc38974b4c6b7923b8a70a2583",
+              "sizeBytes": 133602,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Zanis_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "aleister",
+      "name": "Aleister",
+      "page": "https://liquipedia.net/honorofkings/Aleister",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Aleister/Aleister_Old_Default_Skin.jpg",
+              "sha256": "f431386beaa7faeea5663ae6cd7f271c6397b846fb794fe205ba85da956ae922",
+              "sizeBytes": 146341,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Aleister_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "azzen-ka",
+      "name": "Azzen'Ka",
+      "page": "https://liquipedia.net/honorofkings/Azzen'Ka",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Azzen'Ka/Azzen'Ka_Old_Default_Skin.jpg",
+              "sha256": "b385ecf8129e2e784d9b5663e2ef75403161727eb3d9e5b7ffdf52385bede5a6",
+              "sizeBytes": 146136,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Azzen'Ka_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "gildur",
+      "name": "Gildur",
+      "page": "https://liquipedia.net/honorofkings/Gildur",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Gildur/Gildur_Old_Default_Skin.jpg",
+              "sha256": "8b4934f613c348e53bbdc620db21352e5e31317b4ab4629b7839b073cbd8f2a1",
+              "sizeBytes": 141318,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Gildur_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "jinnar",
+      "name": "Jinnar",
+      "page": "https://liquipedia.net/honorofkings/Jinnar",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Jinnar/Jinnar_Old_Default_Skin.jpg",
+              "sha256": "87cf73df371fb43542a7b4558772f172490a8870c26214dbe95f2f90307e13f2",
+              "sizeBytes": 152098,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Jinnar_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "lauriel",
+      "name": "Lauriel",
+      "page": "https://liquipedia.net/honorofkings/Lauriel",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Lauriel/Lauriel_Old_Black_Wing.jpg",
+              "sha256": "c500a3254a3930f27ca5daa8960fd483e82e17cae4199c0f470a5cd7dbe92181",
+              "sizeBytes": 116782,
+              "kind": "SKIN",
+              "label": "Black Wing",
+              "liquipediaLabel": "Old Black Wing",
+              "filePage": "https://liquipedia.net/honorofkings/File:Lauriel_Old_Black_Wing.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "mganga",
+      "name": "Mganga",
+      "page": "https://liquipedia.net/honorofkings/Mganga",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Mganga/Mganga_Old_Default_Skin.jpg",
+              "sha256": "ae80a07797c7c9f9969ff494685ce1f48083a06bdc827ca15a22597259cdd706",
+              "sizeBytes": 117034,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Mganga_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "natalya",
+      "name": "Natalya",
+      "page": "https://liquipedia.net/honorofkings/Natalya",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Natalya/Natalya_Old_Default_Skin.jpg",
+              "sha256": "c831901ff06401328dda9eaeebe1456e65d2744ff3bab88a886d03a11c3d5b1f",
+              "sizeBytes": 114225,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Natalya_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "preyta",
+      "name": "Preyta",
+      "page": "https://liquipedia.net/honorofkings/Preyta",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Preyta/Preyta_Default_Skin.jpg",
+              "sha256": "437b8c78624d826ca959becd08ca4763f5b9854e9c175703037de21c7aaa4139",
+              "sizeBytes": 143683,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Preyta_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "tulen",
+      "name": "Tulen",
+      "page": "https://liquipedia.net/honorofkings/Tulen",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Tulen/Tulen_Old_Default_Skin.jpg",
+              "sha256": "49c3f994c16b257697870ad78dbb3940359979e4fddd249929437a41de42855e",
+              "sizeBytes": 147053,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Tulen_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "veera",
+      "name": "Veera",
+      "page": "https://liquipedia.net/honorofkings/Veera",
+      "moments": [
+        {
+          "happenedOn": "2019-01-01",
+          "datePrecision": "YEAR",
+          "images": [
+            {
+              "file": "Veera/Veera_2016_Default_Skin.jpg",
+              "sha256": "ee3731b6b562dbead0630a86c3ca64d2b6a9fd5041b38c17c69aba549e0bafef",
+              "sizeBytes": 134150,
+              "kind": "DEFAULT",
+              "label": "Mặc định 2016–2019",
+              "liquipediaLabel": "2016 - 2019 Default Skin",
+              "filePage": "https://liquipedia.net/honorofkings/File:Veera_2016_Default_Skin.jpg"
+            }
+          ]
+        },
+        {
+          "happenedOn": "2022-01-01",
+          "datePrecision": "YEAR",
+          "images": [
+            {
+              "file": "Veera/Veera_2019_Default_Skin.jpg",
+              "sha256": "9bc224a48b4d84289e2ea12148f40e6eb74725c4608073bb776d6cc6d94ecb1e",
+              "sizeBytes": 144935,
+              "kind": "DEFAULT",
+              "label": "Mặc định 2019–2022",
+              "liquipediaLabel": "2019 - 2022 Default Skin",
+              "filePage": "https://liquipedia.net/honorofkings/File:Veera_2019_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "moren",
+      "name": "Moren",
+      "page": "https://liquipedia.net/honorofkings/Moren",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Moren/Moren_Default_Skin.jpg",
+              "sha256": "49e6b66cac1cbc8551dabe49c55bc4600bdc1f675f79341cc0fe6e574f2b154c",
+              "sizeBytes": 146264,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Moren_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "tel-annas",
+      "name": "Tel'Annas",
+      "page": "https://liquipedia.net/honorofkings/Tel'Annas",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Tel'Annas/Tel'Annas_Old_Default_Skin.jpg",
+              "sha256": "00413367b7e38043f270f99afbe16960e73678a2af6e87e6343539373d87b8ca",
+              "sizeBytes": 144366,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Tel'Annas_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "yorn",
+      "name": "Yorn",
+      "page": "https://liquipedia.net/honorofkings/Yorn",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Yorn/Yorn_Old_Default_Skin.jpg",
+              "sha256": "1979c4f362c24ceaf25d271153e6e23c10b5cd0d80f2ab61a96bc1f5802196cb",
+              "sizeBytes": 113028,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Yorn_Old_Default_Skin.jpg"
+            },
+            {
+              "file": "Yorn/Yorn_Old_Midnight.jpg",
+              "sha256": "1fc55c89e8bdb51aa57e45ace0866448def8172ae731db966cd3d076b789cee4",
+              "sizeBytes": 136548,
+              "kind": "SKIN",
+              "label": "Midnight",
+              "liquipediaLabel": "Old Midnight",
+              "filePage": "https://liquipedia.net/honorofkings/File:Yorn_Old_Midnight.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "cresht",
+      "name": "Cresht",
+      "page": "https://liquipedia.net/honorofkings/Cresht",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Cresht/Cresht_Old_Default_Skin.jpg",
+              "sha256": "eb1cb337cfde38d2613b8bcaefcc41931f70e84489ce8dc5ac3d405e8363314f",
+              "sizeBytes": 168038,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Cresht_Old_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "omega",
+      "name": "Omega",
+      "page": "https://liquipedia.net/honorofkings/Omega",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Omega/Omega_Old_Default_Skin.jpg",
+              "sha256": "168429e5ca4f1d9a95d652cf5bc7a3b4bc982e06328c82dcf0b366138da736a8",
+              "sizeBytes": 140093,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Omega_Old_Default_Skin.jpg"
+            },
+            {
+              "file": "Omega/Omega_Old_Real_Steel.jpg",
+              "sha256": "ef2ebc765baa34e32dbc60cd1f10fd21fe12a467cd6eb0708d8a46e676102655",
+              "sizeBytes": 122256,
+              "kind": "SKIN",
+              "label": "Real Steel",
+              "liquipediaLabel": "Old Real Steel",
+              "filePage": "https://liquipedia.net/honorofkings/File:Omega_Old_Real_Steel.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "max",
+      "name": "Max (Arena of Valor Hero)",
+      "page": "https://liquipedia.net/honorofkings/Max_(Arena_of_Valor_Hero)",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Max/Max_Default_Skin.jpg",
+              "sha256": "50378d9194eb718ba12515b3cfde7ba4b7791463adb612992b50fc165131360b",
+              "sizeBytes": 146067,
+              "kind": "DEFAULT",
+              "label": "Mặc định",
+              "liquipediaLabel": "Old Default",
+              "filePage": "https://liquipedia.net/honorofkings/File:Max_Default_Skin.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hero": "thane",
+      "name": "Thane",
+      "page": "https://liquipedia.net/honorofkings/Thane",
+      "moments": [
+        {
+          "happenedOn": null,
+          "datePrecision": null,
+          "images": [
+            {
+              "file": "Thane/Thane_Old_Chief_Knight.jpg",
+              "sha256": "77933a9185663af1ca160d749b4e4937e0f808882550f8b0f915c7198b621157",
+              "sizeBytes": 129495,
+              "kind": "SKIN",
+              "label": "Chief Knight",
+              "liquipediaLabel": "Old Chief Knight",
+              "filePage": "https://liquipedia.net/honorofkings/File:Thane_Old_Chief_Knight.jpg"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
