@@ -30,7 +30,7 @@ export interface Moment {
 
 export const KIND_WORDS = HERO_HISTORY_KINDS
 
-/** A moment's heading, or none when it only repeats the kind's name beside it, as the old art moments titled "Ảnh cũ" do. */
+/** A moment's heading, or none when it only repeats the kind's name beside it, as the imported old art moments do. */
 export function momentHeading(title: string, kind: MomentKind): string | null {
   const heading = title.trim()
   const same = (words: string) => words.localeCompare(heading, undefined, { sensitivity: "base" }) === 0
