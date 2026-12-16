@@ -3,6 +3,8 @@ import { mergeHeroHistory, recordedHistoryKind, type HeroHistoryKind } from "@ao
 /** A hero's memorable moments as Admin edits them (ADR-044); releases and reworks come from the patch changes. */
 export type MomentKind = Exclude<HeroHistoryKind, "REWORK">
 export type MomentPrecision = "DAY" | "MONTH" | "YEAR"
+/** How well the form knows the date: an old look may also be kept without it ("UNKNOWN"). */
+export type MomentFormPrecision = MomentPrecision | "UNKNOWN"
 
 export interface MomentText {
   locale: string
@@ -13,8 +15,9 @@ export interface MomentText {
 export interface HeroMoment {
   id: string
   kind: MomentKind
-  happenedOn: string
-  datePrecision: MomentPrecision
+  /** Absent only for an old look whose day of change no source gives. */
+  happenedOn: string | null
+  datePrecision: MomentPrecision | null
   patchVariantId: string | null
   formerName: string | null
   sourceUrl: string | null
@@ -39,6 +42,14 @@ export const MOMENT_PRECISIONS: { key: MomentPrecision; label: string }[] = [
   { key: "YEAR", label: "Năm" },
 ]
 
+/** Only an old look may be kept without its date: sources often keep the old art but not the day it was redrawn. */
+export const mayLeaveDateOut = (kind: MomentKind) => kind === "NEW_LOOK"
+
+/** The precisions the form offers for a kind. */
+export function momentPrecisions(kind: MomentKind): { key: MomentFormPrecision; label: string }[] {
+  return mayLeaveDateOut(kind) ? [...MOMENT_PRECISIONS, { key: "UNKNOWN", label: "Chưa rõ" }] : MOMENT_PRECISIONS
+}
+
 /** The languages the form writes; any other language an entry already has is kept as it is. */
 export const MOMENT_LOCALES = [
   { locale: "vi-VN", label: "Tiếng Việt" },
@@ -52,7 +63,7 @@ export const namesFormer = (kind: MomentKind) => kind === "REPLACED" || kind ===
 export interface MomentForm {
   kind: MomentKind
   happenedOn: string
-  datePrecision: MomentPrecision
+  datePrecision: MomentFormPrecision
   patchVariantId: string
   formerName: string
   sourceUrl: string
@@ -64,7 +75,7 @@ export function momentForm(moment?: HeroMoment): MomentForm {
   return {
     kind: moment?.kind ?? "MOMENT",
     happenedOn: moment?.happenedOn ?? "",
-    datePrecision: moment?.datePrecision ?? "DAY",
+    datePrecision: moment ? (moment.datePrecision ?? "UNKNOWN") : "DAY",
     patchVariantId: moment?.patchVariantId ?? "",
     formerName: moment?.formerName ?? "",
     sourceUrl: moment?.sourceUrl ?? "",
@@ -77,7 +88,10 @@ export function momentForm(moment?: HeroMoment): MomentForm {
 
 /** What is missing before the form can be saved, in the words shown under it; empty when it is ready. */
 export function momentProblem(form: MomentForm) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.happenedOn)) return "Chọn ngày (hoặc một ngày bất kỳ trong tháng, năm đó)."
+  if (form.datePrecision === "UNKNOWN") {
+    if (!mayLeaveDateOut(form.kind)) return "Chỉ ngoại hình cũ mới được để chưa rõ ngày."
+  } else if (!/^\d{4}-\d{2}-\d{2}$/.test(form.happenedOn))
+    return "Chọn ngày (hoặc một ngày bất kỳ trong tháng, năm đó)."
   if (namesFormer(form.kind) && !form.formerName.trim()) return "Nhập tên cũ."
   if (!Object.values(form.texts).some((text) => text.title.trim())) return "Nhập tiêu đề ít nhất một ngôn ngữ."
   const untitled = Object.entries(form.texts).find(([, text]) => !text.title.trim() && text.body.trim())
@@ -91,8 +105,8 @@ export function momentPayload(form: MomentForm, expectedVersion?: number) {
   return {
     ...(expectedVersion === undefined ? {} : { expectedVersion }),
     kind: form.kind,
-    happenedOn: form.happenedOn,
-    datePrecision: form.datePrecision,
+    happenedOn: form.datePrecision === "UNKNOWN" ? null : form.happenedOn,
+    datePrecision: form.datePrecision === "UNKNOWN" ? null : form.datePrecision,
     patchVariantId: form.patchVariantId || null,
     formerName: namesFormer(form.kind) ? form.formerName.trim() : null,
     sourceUrl: form.sourceUrl.trim() || null,
@@ -103,8 +117,9 @@ export function momentPayload(form: MomentForm, expectedVersion?: number) {
   }
 }
 
-/** The moment's date as precise as the editor knows it: 19/07/2023, 07/2023 or 2023. */
+/** The moment's date as precise as the editor knows it: 19/07/2023, 07/2023 or 2023; null when it has none. */
 export function momentDateText(moment: Pick<HeroMoment, "happenedOn" | "datePrecision">) {
+  if (!moment.happenedOn) return null
   const [year, month, day] = moment.happenedOn.split("-")
   if (moment.datePrecision === "YEAR") return year
   if (moment.datePrecision === "MONTH") return `${month}/${year}`
@@ -140,9 +155,9 @@ export interface PublicHeroChange {
 export interface HistoryStop {
   key: string
   kind: HeroHistoryKind
-  /** yyyy-mm-dd, or null when the patch has no known day. */
+  /** yyyy-mm-dd, or null when the patch has no known day or an old look was kept without its date. */
   date: string | null
-  precision: MomentPrecision
+  precision: MomentPrecision | null
   patchVariantId: string | null
   moment?: HeroMoment
   change?: PublicHeroChange

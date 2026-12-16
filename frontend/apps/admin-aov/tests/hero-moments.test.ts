@@ -81,6 +81,22 @@ test("the form says what is missing before it can be saved", () => {
   assert.equal(momentProblem(form), "")
 })
 
+test("only an old look may be kept without its date, and then it sends neither date nor precision", () => {
+  const form = momentForm()
+  form.datePrecision = "UNKNOWN"
+  form.texts = { "vi-VN": { title: "Ảnh trước khi vẽ lại", body: "" } }
+  assert.match(momentProblem(form), /chưa rõ ngày/)
+  form.kind = "NEW_LOOK"
+  form.happenedOn = "2019-05-01"
+  assert.equal(momentProblem(form), "")
+  const body = momentPayload(form)
+  assert.equal(body.happenedOn, null)
+  assert.equal(body.datePrecision, null)
+  const kept = momentForm({ ...kaine, kind: "NEW_LOOK", happenedOn: null, datePrecision: null })
+  assert.equal(kept.datePrecision, "UNKNOWN")
+  assert.equal(momentDateText({ happenedOn: null, datePrecision: null }), null)
+})
+
 test("dates read as precisely as they are known and titles fall back to Vietnamese", () => {
   assert.equal(momentDateText({ happenedOn: "2023-07-19", datePrecision: "DAY" }), "19/07/2023")
   assert.equal(momentDateText({ happenedOn: "2023-07-01", datePrecision: "MONTH" }), "07/2023")

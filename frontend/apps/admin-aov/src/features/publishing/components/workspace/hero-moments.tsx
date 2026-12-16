@@ -25,7 +25,8 @@ import {
   MAX_MOMENT_IMAGES,
   MOMENT_KINDS,
   MOMENT_LOCALES,
-  MOMENT_PRECISIONS,
+  mayLeaveDateOut,
+  momentPrecisions,
   heroHistoryStops,
   marketPatchDay,
   momentDateText,
@@ -39,7 +40,7 @@ import {
   type HistoryStop,
   type MomentForm,
   type MomentKind,
-  type MomentPrecision,
+  type MomentFormPrecision,
   type PublicHeroChange,
 } from "../../model/story/hero-moments"
 
@@ -245,7 +246,11 @@ function HistoryStopRow({
   patch: string | null
   actions: ReactNode
 }) {
-  const date = stop.date ? momentDateText({ happenedOn: stop.date, datePrecision: stop.precision }) : null
+  const date = stop.date
+    ? momentDateText({ happenedOn: stop.date, datePrecision: stop.precision })
+    : stop.moment
+      ? "Chưa rõ ngày"
+      : null
   const text = stop.moment ? momentText(stop.moment, locale) : undefined
   const body = stop.moment ? text?.body : stop.change?.summary
   const formerName = stop.moment?.formerName
@@ -419,7 +424,15 @@ function MomentSheet({
               className="w-full"
               value={form.kind}
               disabled={busy}
-              onChange={(event) => set({ kind: event.target.value as MomentKind })}
+              onChange={(event) => {
+                const kind = event.target.value as MomentKind
+                // Only an old look may stay without a date; another kind asks for one again.
+                set({
+                  kind,
+                  datePrecision:
+                    form.datePrecision === "UNKNOWN" && !mayLeaveDateOut(kind) ? "DAY" : form.datePrecision,
+                })
+              }}
             >
               {MOMENT_KINDS.map(({ key, label }) => (
                 <option key={key} value={key}>
@@ -446,8 +459,8 @@ function MomentSheet({
               <span className="type-label">Ngày</span>
               <Input
                 type="date"
-                value={form.happenedOn}
-                disabled={busy}
+                value={form.datePrecision === "UNKNOWN" ? "" : form.happenedOn}
+                disabled={busy || form.datePrecision === "UNKNOWN"}
                 onChange={(event) => set({ happenedOn: event.target.value })}
               />
             </label>
@@ -456,9 +469,9 @@ function MomentSheet({
               <NativeSelect
                 value={form.datePrecision}
                 disabled={busy}
-                onChange={(event) => set({ datePrecision: event.target.value as MomentPrecision })}
+                onChange={(event) => set({ datePrecision: event.target.value as MomentFormPrecision })}
               >
-                {MOMENT_PRECISIONS.map(({ key, label }) => (
+                {momentPrecisions(form.kind).map(({ key, label }) => (
                   <option key={key} value={key}>
                     {label}
                   </option>
