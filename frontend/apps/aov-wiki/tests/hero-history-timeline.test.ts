@@ -6,6 +6,7 @@ import type { PatchChangeRow } from "../src/lib/updates-api.ts"
 import {
   heroTimeline,
   historyImageCaption,
+  momentHeading,
   momentImageShape,
 } from "../src/features/hero/model/hero-history-timeline.ts"
 
@@ -196,4 +197,12 @@ test("an old picture that names a skin takes the skin's name in the reader's lan
   // A picture that names no skin keeps its label.
   assert.equal(caption({ label: " Old icon " }), "Old icon")
   assert.equal(caption({}), null)
+})
+
+test("an old art moment titled with its kind's name shows that name once, beside its date", () => {
+  assert.equal(momentHeading("Ảnh cũ", "NEW_LOOK"), null)
+  assert.equal(momentHeading(" old art ", "NEW_LOOK"), null)
+  assert.equal(momentHeading("Ảnh cũ trước khi đổi tên", "NEW_LOOK"), "Ảnh cũ trước khi đổi tên")
+  assert.equal(momentHeading("Ảnh cũ", "MOMENT"), "Ảnh cũ")
+  assert.equal(momentHeading("  ", "MOMENT"), null)
 })

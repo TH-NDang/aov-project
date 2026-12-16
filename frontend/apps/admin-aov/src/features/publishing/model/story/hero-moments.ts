@@ -33,7 +33,7 @@ export interface HeroMoment {
 export const MOMENT_KINDS: { key: MomentKind; label: string; hint: string }[] = [
   { key: "REPLACED", label: "Thay tướng cũ", hint: "Tướng này thế chỗ một tướng đã bị gỡ, như Kaine thay Batman." },
   { key: "RENAMED", label: "Đổi tên", hint: "Cùng tướng, chỉ đổi tên." },
-  { key: "NEW_LOOK", label: "Ngoại hình mới", hint: "Ảnh mặc định hay mô hình được vẽ lại; thêm ảnh cũ bên dưới." },
+  { key: "NEW_LOOK", label: "Ảnh cũ", hint: "Ảnh mặc định hay trang phục trước đây của tướng; thêm ảnh bên dưới." },
   { key: "MOMENT", label: "Dấu ấn", hint: "Một chuyện đáng nhớ khác của tướng." },
   { key: "RELEASE", label: "Ra mắt", hint: "Chỉ khi patch ra mắt chưa được ghi trong thay đổi theo patch." },
 ]

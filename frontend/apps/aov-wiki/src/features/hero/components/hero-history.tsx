@@ -14,6 +14,7 @@ import {
   heroTimeline,
   historyImageCaption,
   KIND_WORDS,
+  momentHeading,
   momentImageShape,
   type Moment,
 } from "../model/hero-history-timeline"
@@ -176,6 +177,7 @@ export function HeroHistory({ hero, version }: { hero: HeroDetail; version: Hero
           const date = momentDate(moment, scope.locale)
           // An old look kept without its date says so, rather than leave the stop looking unfinished.
           const undated = !date && !moment.patch ? text("Chưa rõ ngày", "Date unknown") : null
+          const heading = momentHeading(moment.title, moment.kind)
           return (
             <li
               key={moment.key}
@@ -208,7 +210,7 @@ export function HeroHistory({ hero, version }: { hero: HeroDetail; version: Hero
                     <strong>{name}</strong>
                   </p>
                 )}
-                {moment.title && <h3>{moment.title}</h3>}
+                {heading && <h3>{heading}</h3>}
                 {moment.body && <p className="wiki-history-body">{moment.body}</p>}
                 {moment.images.length > 0 && (
                   <HistoryImages moment={moment} onOpen={(index) => setViewing({ key: moment.key, index })} />

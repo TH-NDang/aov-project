@@ -30,6 +30,13 @@ export interface Moment {
 
 export const KIND_WORDS = HERO_HISTORY_KINDS
 
+/** A moment's heading, or none when it only repeats the kind's name beside it, as the old art moments titled "Ảnh cũ" do. */
+export function momentHeading(title: string, kind: MomentKind): string | null {
+  const heading = title.trim()
+  const same = (words: string) => words.localeCompare(heading, undefined, { sensitivity: "base" }) === 0
+  return heading && !KIND_WORDS[kind].some(same) ? heading : null
+}
+
 const DAY = /^\d{4}-\d{2}-\d{2}$/u
 
 /** The day a patch came out in the reader's market; a patch named after its day stands in when none is set. */
