@@ -662,6 +662,11 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   Trang phục, không có liên kết Xem tướng vì người đọc đang ở chính trang đó. Tướng chưa có trang phục thì mục này và
   dòng tương ứng trong mục lục đều ẩn. Dạng của một tướng hiện trang phục chung của tướng và trang phục riêng của dạng
   đó (ADR-024).
+- Trên compact, ngay dưới ảnh và tên tướng là một hàng chip (`HeroJumps`, `hero-jumps.tsx`) đến các phần chính: Kỹ năng,
+  Build, Trang phục, Video, theo thứ tự trên trang và chỉ những phần trang thực sự có (phần tải sau thì chip hiện thêm).
+  Mỗi chip cao 40px, khung vát góc như khung game, dấu mục màu vàng; các chip chia đều bề ngang khi vừa, không vừa thì
+  hàng cuộn ngang từ mép tới mép và mờ ở đầu còn chip. Hàng không dính, cuộn đi cùng trang. Bấm chip thì trang cuộn tới
+  phần đó, dưới header, giống một dòng của mục lục (cùng id và cùng `goToSection`).
 - Mục lục trang tướng ("Trên trang này") liệt kê các phần thực sự có: Tổng quan, Chỉ số, Cốt truyện, Thay đổi,
   Bộ kỹ năng, Đánh giá, Build đề cử, Trang phục, Video, Tướng cùng vị trí. Các dòng không có icon; bên trái là đường đọc
   với một chấm cho mỗi phần, các phần đã qua có chấm và đường xám sáng hơn, phần đang đọc có chấm trắng với quầng nhạt và chữ trắng đậm, không dùng màu vàng, như mục lục bên phải của HoYoLAB Wiki (chủ dự án, 29/11/2026). Từ
