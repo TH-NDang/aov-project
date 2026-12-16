@@ -47,6 +47,7 @@ public final class HeroHistoryView {
     public record AdminImage(
             UUID assetId,
             @Nullable String label,
+            @Nullable String skinKey,
             @Nullable MediaAssetReference asset
     ) {
     }
@@ -87,6 +88,7 @@ public final class HeroHistoryView {
 
     public record PublicImage(
             @Nullable String label,
+            @Nullable String skinKey,
             MediaAssetReference asset
     ) {
     }

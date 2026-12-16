@@ -43,10 +43,16 @@ public record HeroHistoryEntryCommand(
     ) {
     }
 
-    /** A picture kept in media and a short label such as the skin or skill it shows. */
+    /**
+     * A picture kept in media and a short label such as the skill it shows.
+     *
+     * @param skinKey the hero's skin the picture shows, when it shows one; the Wiki then names the picture after the
+     *                skin in the reader's language, and the label is a note beside that name
+     */
     public record Image(
             @NotNull UUID assetId,
-            @Size(max = 80) @Nullable String label
+            @Size(max = 80) @Nullable String label,
+            @Size(max = 64) @Nullable String skinKey
     ) {
     }
 }

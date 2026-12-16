@@ -567,10 +567,15 @@ class DomainCoreIntegrationTest {
         send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2023-07-19", "texts", List.of()), 400);
         // Only an old look may leave out when it happened, when no source gives the day of the redraw.
         send(post(history), Map.of("kind", "MOMENT", "texts", List.of(Map.of("locale", "vi-VN", "title", "x"))), 422);
+        // A picture may name the hero's skin it shows, so the Wiki calls it by that skin's name; it must be the hero's.
+        jdbc.sql("INSERT INTO hero.hero_skin (hero_id, skin_key, created_at) VALUES (?, ?, now())")
+                .params(hero, "nakroth-mac-dinh-1").update();
+        send(post(history), Map.of("kind", "NEW_LOOK", "texts", List.of(Map.of("locale", "vi-VN", "title", "x")),
+                "images", List.of(Map.of("assetId", oldArt, "skinKey", "airi-mac-dinh-1"))), 422);
         UUID undated = id(send(post(history), Map.of("kind", "NEW_LOOK", "datePrecision", "YEAR", "sourceUrl",
                 "https://liquipedia.net/honorofkings/Airi", "texts",
                 List.of(Map.of("locale", "vi-VN", "title", "Ảnh trước khi vẽ lại")), "images",
-                List.of(Map.of("assetId", oldArt, "label", "Mặc định cũ"))), 201));
+                List.of(Map.of("assetId", oldArt, "label", "2017–2018", "skinKey", " nakroth-mac-dinh-1 "))), 201));
         UUID moment = id(send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2024-05-20", "datePrecision",
                 "MONTH", "texts", List.of(Map.of("locale", "vi-VN", "title", "Giải đấu đầu tiên"))), 201));
         UUID entry = id(send(post(history), replaced, 201));
@@ -579,6 +584,9 @@ class DomainCoreIntegrationTest {
         assertThat(items).extracting(item -> item.get("id"))
                 .containsExactly(entry.toString(), moment.toString(), undated.toString());
         assertThat(items.get(2)).containsEntry("happenedOn", null).containsEntry("datePrecision", null);
+        assertThat((List<Map<String, Object>>) items.get(2).get("images")).singleElement()
+                .satisfies(image -> assertThat(image).containsEntry("label", "2017–2018")
+                        .containsEntry("skinKey", "nakroth-mac-dinh-1"));
         assertThat(items.getFirst()).containsEntry("kind", "REPLACED").containsEntry("formerName", "Batman")
                 .containsEntry("happenedOn", "2023-07-19").containsEntry("datePrecision", "DAY")
                 .containsEntry("patchVariantId", variant.toString()).containsEntry("version", 0);
@@ -587,6 +595,8 @@ class DomainCoreIntegrationTest {
         assertThat((List<Map<String, Object>>) items.getFirst().get("images"))
                 .extracting(image -> image.get("assetId"), image -> image.get("label"))
                 .containsExactly(tuple(oldArt.toString(), "Batman"), tuple(oldIcon.toString(), null));
+        assertThat((List<Map<String, Object>>) items.getFirst().get("images"))
+                .allSatisfy(image -> assertThat(image).containsEntry("skinKey", null));
         assertThat(items.get(1)).containsEntry("happenedOn", "2024-05-01").containsEntry("datePrecision", "MONTH");
         assertThat(usageProviders.stream().flatMap(p -> p.findUsages(oldIcon).stream()))
                 .anyMatch(usage -> usage.propertyRole().equals("HISTORY:REPLACED") && usage.ownerId().equals(hero));
@@ -605,6 +615,10 @@ class DomainCoreIntegrationTest {
                         .containsEntry("assetId", oldArt.toString()));
         assertThat(shown.get(1)).containsEntry("locale", "vi-VN").containsEntry("title", "Giải đấu đầu tiên");
         assertThat(shown.get(2)).containsEntry("kind", "NEW_LOOK").doesNotContainKeys("happenedOn", "datePrecision");
+        assertThat((List<Map<String, Object>>) shown.get(2).get("images")).singleElement()
+                .satisfies(image -> assertThat(image).containsEntry("skinKey", "nakroth-mac-dinh-1"));
+        assertThat((List<Map<String, Object>>) shown.getFirst().get("images"))
+                .allSatisfy(image -> assertThat(image).containsEntry("skinKey", null));
         mvc.perform(get(publicHistory).param("unknown", "1")).andExpect(status().isBadRequest());
         mvc.perform(get(publicHistory).param("locale", "vietnamese")).andExpect(status().isBadRequest());
 
