@@ -5,6 +5,11 @@ Each image's bytes must match the manifest. For every hero it uploads the images
 Tencent Games, with the Liquipedia file page as source, and writes one NEW_LOOK moment per period: an undated moment
 for art Liquipedia gives no date for, a dated one where it gives years (Arthur, Veera).
 
+An image matched to one of the hero's skins carries its skin key, so the Wiki calls it by that skin's name in each
+language; its label is then only a note such as the years. A dry run prints the skin's Vietnamese and English names from
+the hero's published skins, and the skin a still unconfirmed image probably shows. A key the hero does not have is left
+out and the image keeps a plain label.
+
 Nothing is written without --apply. A moment the hero already has (same kind, source page and date) is left alone, so
 a run can be repeated. Uploads are checkpointed in .local-state/old-art.json and every write is appended to
 .local-state/old-art.jsonl.
@@ -30,6 +35,7 @@ STATE = HERE / ".local-state"
 MANIFEST = HERE / "old-art.json"
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
 SEMANTIC_TYPES = {"DEFAULT": "HERO_SPLASH", "SKIN": "HERO_SKIN_ART"}
+LOCALES = ("vi-VN", "en-US")
 OBSERVED_AT = "T00:00:00Z"
 
 
@@ -55,8 +61,12 @@ def load_manifest(path=MANIFEST):
                 if image["file"] in seen:
                     raise ValueError("Image listed twice: " + image["file"])
                 seen.add(image["file"])
-                if image["kind"] not in SEMANTIC_TYPES or not 0 < len(image["label"]) <= 80:
-                    raise ValueError("Bad kind or label: " + image["file"])
+                if image["kind"] not in SEMANTIC_TYPES:
+                    raise ValueError("Bad kind: " + image["file"])
+                # A picture names its skin, or else says what it shows; the plain label stands in for a skin not found.
+                shown = image["plainLabel"] if image.get("skinKey") else image.get("label")
+                if not shown or len(shown) > 80 or len(image.get("label") or "") > 80:
+                    raise ValueError("Bad label: " + image["file"])
     return manifest
 
 
@@ -123,15 +133,64 @@ def same_moment(entry, hero, moment):
             and entry.get("happenedOn") == moment["happenedOn"])
 
 
-def entry_body(hero, moment, asset_ids):
+def image_body(image, asset_id, skin_keys):
+    """The picture as the moment stores it: its skin and a note when the hero has that skin, else a plain label."""
+    key = image.get("skinKey")
+    if key and key in skin_keys:
+        return {"assetId": asset_id, "label": image.get("label"), "skinKey": key}
+    return {"assetId": asset_id, "label": image["plainLabel"] if key else image["label"]}
+
+
+def entry_body(hero, moment, asset_ids, skin_keys=frozenset()):
     return {
         "kind": "NEW_LOOK",
         "happenedOn": moment["happenedOn"],
         "datePrecision": moment["datePrecision"],
         "sourceUrl": hero["page"],
         "texts": moment_texts(moment),
-        "images": [{"assetId": asset_ids[image["file"]], "label": image["label"]} for image in moment["images"]],
+        "images": [image_body(image, asset_ids[image["file"]], skin_keys) for image in moment["images"]],
     }
+
+
+def hero_skins(api, hero_id):
+    """The hero's skins by key, each with its name per locale (None where only a fallback language has one).
+
+    Read from the skins section of the hero's newest published revision, or its newest revision when none is published;
+    this also holds the hero's own appearance, which the public skin catalog leaves out.
+    """
+    revisions = [item for item in api.call(f"/admin/heroes/{hero_id}")["revisions"]
+                 if (item.get("sections") or {}).get("SKINS")]
+    if not revisions:
+        return {}
+    published = [item for item in revisions if item["state"] == "PUBLISHED"]
+    newest = max(published or revisions, key=lambda item: (item.get("publicationSequence") or 0, item["revisionNo"]))
+    skins = {}
+    for locale in LOCALES:
+        page = api.call(f"/hero-skins-revisions/{newest['sections']['SKINS']}?locale={locale}")
+        for skin in page["content"]["skins"]:
+            names = skins.setdefault(skin["skinKey"], {})
+            names[locale] = None if skin.get("fallbackApplied") else skin["name"]
+    return skins
+
+
+def names_text(names):
+    vi, en = names.get("vi-VN"), names.get("en-US")
+    return f"{vi or '?'} / {en or 'chưa có tên tiếng Anh'}"
+
+
+def image_line(hero, image, skins):
+    """One picture in a dry run: what the Wiki will call it, and what an unconfirmed one probably shows."""
+    key = image.get("skinKey")
+    if key:
+        base = key == f"{hero['hero']}-mac-dinh-1"
+        if key not in skins:
+            return f"{image['plainLabel']} (không thấy trang phục {key}, giữ chú thích thường)"
+        name = "Mặc định / Default" if base else names_text(skins[key])
+        return f"{image['liquipediaLabel']} → {name}" + (f" · {image['label']}" if image.get("label") else "")
+    guess = image.get("skinSuggestion")
+    if guess:
+        return f"{image['label']} (chưa xác nhận; có thể là {names_text(skins.get(guess, {}))})"
+    return f"{image['label']} (chưa tìm được trang phục)"
 
 
 class MediaUploader:
@@ -228,10 +287,16 @@ def run(api, manifest, images, args, uploader, write_ledger=ledger, out=print):
                     "missingHeroes": work["missingHeroes"]}, ensure_ascii=False))
     if work["missingHeroes"]:
         raise SystemExit("These heroes are not in the catalog: " + ", ".join(work["missingHeroes"]))
+    names = {}
+    for hero, moment in work["write"]:
+        if hero["hero"] not in names and any(image.get("skinKey") or image.get("skinSuggestion")
+                                             for image in moment["images"]):
+            names[hero["hero"]] = hero_skins(api, hero_ids[hero["hero"]])
     if not args.apply:
         for hero, moment in work["write"]:
+            skins = names.get(hero["hero"], {})
             out(f"{hero['hero']}: {moment['happenedOn'] or 'chưa rõ ngày'}, "
-                + ", ".join(image["label"] for image in moment["images"]))
+                + "; ".join(image_line(hero, image, skins) for image in moment["images"]))
         return work
     for hero, moment in work["write"]:
         asset_ids = {}
@@ -239,7 +304,7 @@ def run(api, manifest, images, args, uploader, write_ledger=ledger, out=print):
             asset_ids[image["file"]] = uploader.upload(Path(image["file"]).name, images[image["file"]], "image/jpeg",
                                                        SEMANTIC_TYPES[image["kind"]], media_source(image, manifest))
         created = api.call(f"/admin/heroes/{hero_ids[hero['hero']]}/history", "POST",
-                           entry_body(hero, moment, asset_ids))
+                           entry_body(hero, moment, asset_ids, names.get(hero["hero"], {})))
         write_ledger({"hero": hero["hero"], "entryId": created["id"], "happenedOn": moment["happenedOn"],
                       "assets": list(asset_ids.values())})
         out(f"{hero['hero']}: moment {created['id']} ({len(asset_ids)} images)")

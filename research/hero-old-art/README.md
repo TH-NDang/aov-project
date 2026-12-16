@@ -14,8 +14,14 @@ vào Media rồi ghi thành dấu ấn "Ngoại hình mới" trong mục Lịch 
 - Liquipedia không ghi ngày vẽ lại, trừ Arthur và Veera có khoảng năm. Các tướng khác có một dấu ấn "Chưa rõ ngày" gom
   ảnh mặc định và trang phục cũ. Arthur có dấu ấn năm 2018 và 2022, Veera năm 2019 và 2022, mỗi dấu ấn kèm ảnh dùng tới
   lần vẽ lại đó.
-- Chú thích ảnh mặc định là "Mặc định" (kèm khoảng năm nếu có). Trang phục giữ tên tiếng Anh như Liquipedia ghi
-  (Nightmare, Sentinel…) vì chưa đối chiếu chắc chắn với tên tiếng Việt; biên tập viên đổi được trong Admin.
+- Ảnh nào đã khớp chắc một trang phục của tướng thì mang `skinKey`. Wiki gọi ảnh theo tên trang phục đó, bằng ngôn ngữ
+  người đọc ("Mặc định"/"Default" với trang phục gốc), và `label` lúc này chỉ là ghi chú sau tên, như khoảng năm của
+  Arthur và Veera. Có 31 ảnh khớp: 29 ảnh mặc định, Lauriel "Black Wing" (Đọa Lạc Thiên Sứ) và Yorn "Midnight"
+  (Cung thủ bóng đêm). `plainLabel` là chú thích dùng khi tướng chưa có trang phục ấy trên máy chủ đang ghi.
+- 6 ảnh trang phục còn lại chưa chắc là trang phục nào nên giữ tên tiếng Anh như Liquipedia ghi. Bốn ảnh có
+  `skinSuggestion` là trang phục mình đoán (Nakroth Nightmare, Nakroth Demonic, Zephys Sentinel, Thane Chief Knight);
+  công cụ chỉ in gợi ý đó khi chạy thử, không ghi. Zuka Bodhi và Omega Real Steel chưa tìm được. Khi đã xác nhận, đổi
+  gợi ý thành `skinKey` trong `old-art.json`, hoặc chọn trang phục cho ảnh trong Admin.
 
 ## Bản quyền và ghi nguồn
 
@@ -25,14 +31,15 @@ ghi chú nhắc lại giấy phép. Nút nguồn của ảnh trên Wiki hiện �
 
 ## Chạy
 
-Cần backend đã có migration `V116` (dấu ấn ngoại hình cũ không ngày). Từ thư mục gốc dự án:
+Cần backend đã có migration `V116` (dấu ấn ngoại hình cũ không ngày) và `V117` (ảnh gắn trang phục). Từ thư mục gốc dự án:
 
 ```powershell
 python -m unittest discover -s research/hero-old-art -p "test_*.py"
 python research/hero-old-art/import-old-art.py --zip "đường-dẫn/anh-tuong-cu-liquipedia.zip"
 ```
 
-Lệnh thứ hai kiểm zip, đọc danh mục và lịch sử tướng rồi in việc sẽ làm, không ghi gì. Thêm `--apply` để tải ảnh và ghi
+Lệnh thứ hai kiểm zip, đọc danh mục, lịch sử và trang phục đã xuất bản của tướng rồi in việc sẽ làm, mỗi ảnh kèm tên
+trang phục tiếng Việt và tiếng Anh, không ghi gì. Thêm `--apply` để tải ảnh và ghi
 dấu ấn; `--hero airi` (lặp được) để chạy thử một vài tướng.
 
 Với bản đã triển khai, chạy từ máy của người có quyền, đặt khóa của client `wiki-importer` vào

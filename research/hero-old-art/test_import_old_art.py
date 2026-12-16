@@ -17,9 +17,10 @@ spec.loader.exec_module(old_art)
 JPEG = b"\xff\xd8\xff\xe0" + b"old art"
 
 
-def image(file, kind="DEFAULT", label="Mặc định", data=JPEG):
+def image(file, kind="DEFAULT", label="Mặc định", data=JPEG, **skin):
     return {"file": file, "sha256": hashlib.sha256(data).hexdigest(), "sizeBytes": len(data), "kind": kind,
-            "label": label, "liquipediaLabel": "Old Default", "filePage": "https://liquipedia.net/honorofkings/File:x"}
+            "label": label, "liquipediaLabel": "Old Default", "filePage": "https://liquipedia.net/honorofkings/File:x",
+            **skin}
 
 
 def manifest(*heroes):
@@ -46,11 +47,25 @@ def archive(files):
 
 
 class FakeApi:
-    def __init__(self, heroes, histories):
+    def __init__(self, heroes, histories, skins=None):
         self.heroes, self.histories, self.calls, self.assets = heroes, histories, [], 0
+        self.skins = skins or {}
 
     def call(self, path, method="GET", body=None):
         self.calls.append((method, path, body))
+        if path.startswith("/admin/heroes/") and path.count("/") == 3:
+            hero_id = path.split("/")[3]
+            return {"id": hero_id, "revisions": [
+                {"id": "r1", "state": "DRAFT", "revisionNo": 2, "sections": {"SKINS": "draft-" + hero_id}},
+                {"id": "r0", "state": "PUBLISHED", "revisionNo": 1, "publicationSequence": 5,
+                 "sections": {"SKINS": "skins-" + hero_id}}]}
+        if path.startswith("/hero-skins-revisions/"):
+            section, locale = path.split("/")[2].split("?locale=")
+            if not section.startswith("skins-"):
+                raise AssertionError("Read a draft's skins: " + section)
+            rows = self.skins.get(section.removeprefix("skins-"), {})
+            return {"content": {"skins": [{"skinKey": key, "name": names.get(locale) or names["vi-VN"],
+                                           "fallbackApplied": locale not in names} for key, names in rows.items()]}}
         if path.startswith("/admin/heroes?"):
             return {"items": [{"code": code, "id": hero_id} for code, hero_id in self.heroes.items()],
                     "totalElements": len(self.heroes)}
@@ -112,6 +127,19 @@ class EntryTest(unittest.TestCase):
         self.assertEqual((source["ownerName"], source["label"], source["type"]), ("Tencent Games", "Liquipedia", "COMMUNITY"))
         self.assertEqual(source["observedAt"], "2026-12-16T00:00:00Z")
 
+    def test_a_picture_names_its_skin_when_the_hero_has_it_and_keeps_a_plain_label_otherwise(self):
+        old = moment(image("Arthur/a.jpg", label="2017–2018", skinKey="arthur-mac-dinh-1",
+                           plainLabel="Mặc định 2017–2018"),
+                     image("Arthur/b.jpg", "SKIN", None, skinKey="arthur-gone-1", plainLabel="Gone"),
+                     image("Arthur/c.jpg", "SKIN", "Guess", skinSuggestion="arthur-bach-ma-1"))
+        body = old_art.entry_body(hero("arthur", old), old, {"Arthur/a.jpg": "a1", "Arthur/b.jpg": "a2",
+                                                             "Arthur/c.jpg": "a3"}, {"arthur-mac-dinh-1": {}})
+        self.assertEqual(body["images"], [
+            {"assetId": "a1", "label": "2017–2018", "skinKey": "arthur-mac-dinh-1"},
+            {"assetId": "a2", "label": "Gone"},
+            {"assetId": "a3", "label": "Guess"},
+        ])
+
     def test_a_dated_redraw_keeps_its_year(self):
         redraw = moment(image("Arthur/a.jpg", label="Mặc định 2017–2018"), on="2018-01-01", precision="YEAR")
         body = old_art.entry_body(hero("arthur", redraw), redraw, {"Arthur/a.jpg": "a1"})
@@ -156,6 +184,22 @@ class RunTest(unittest.TestCase):
         old_art.run(again, self.manifest, self.images, args, uploader, written.append, lambda line: None)
         self.assertEqual(uploader.reused, 1)
         self.assertEqual(len(uploads), 2)
+
+    def test_a_dry_run_names_each_skin_in_both_languages_from_the_published_skins(self):
+        listed = manifest(hero("lauriel", moment(
+            image("Lauriel/a.jpg", skinKey="lauriel-mac-dinh-1", label=None, plainLabel="Mặc định"),
+            image("Lauriel/b.jpg", "SKIN", None, JPEG + b"b", skinKey="lauriel-doa-lac-thien-su-1",
+                  plainLabel="Black Wing"),
+            image("Lauriel/c.jpg", "SKIN", "Phoenix", JPEG + b"c", skinSuggestion="lauriel-hoa-phuong-hoang-1"))))
+        skins = {"h1": {"lauriel-mac-dinh-1": {"vi-VN": "Lauriel"},
+                        "lauriel-doa-lac-thien-su-1": {"vi-VN": "Đọa Lạc Thiên Sứ", "en-US": "Blackwing"},
+                        "lauriel-hoa-phuong-hoang-1": {"vi-VN": "Hỏa Phượng Hoàng"}}}
+        api, lines = FakeApi({"lauriel": "h1"}, {}, skins), []
+        old_art.run(api, listed, {}, types.SimpleNamespace(apply=False, hero=[]), self.uploader(api, []),
+                    lambda entry: None, lines.append)
+        self.assertEqual(lines[-1], "lauriel: chưa rõ ngày, Old Default → Mặc định / Default; "
+                         "Old Default → Đọa Lạc Thiên Sứ / Blackwing; "
+                         "Phoenix (chưa xác nhận; có thể là Hỏa Phượng Hoàng / chưa có tên tiếng Anh)")
 
     def test_a_hero_missing_from_the_catalog_stops_the_run(self):
         api = FakeApi({"airi": "h1"}, {})
