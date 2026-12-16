@@ -151,6 +151,8 @@ export function HeroHistory({ hero, version }: { hero: HeroDetail; version: Hero
         {moments.map((moment) => {
           const [vi, en] = KIND_WORDS[moment.kind]
           const date = momentDate(moment, scope.locale)
+          // An old look kept without its date says so, rather than leave the stop looking unfinished.
+          const undated = !date && !moment.patch ? text("Chưa rõ ngày", "Date unknown") : null
           return (
             <li
               key={moment.key}
@@ -164,10 +166,16 @@ export function HeroHistory({ hero, version }: { hero: HeroDetail; version: Hero
                   {date}
                 </time>
               )}
+              {undated && (
+                <span className="wiki-history-date" data-undated>
+                  {undated}
+                </span>
+              )}
               <span className="wiki-history-node" aria-hidden="true" />
               <div className="wiki-history-card">
                 <p className="wiki-history-meta">
                   {date && <time dateTime={moment.date ?? undefined}>{date}</time>}
+                  {undated && <span className="wiki-history-meta-date">{undated}</span>}
                   <span className="wiki-history-kind">{text(vi, en)}</span>
                 </p>
                 {moment.formerName && (

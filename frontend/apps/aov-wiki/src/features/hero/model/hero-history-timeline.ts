@@ -16,7 +16,7 @@ export type MomentKind = HeroHistoryKind
 export interface Moment {
   key: string
   kind: MomentKind
-  /** yyyy-mm-dd, or null when the patch has no known day. */
+  /** yyyy-mm-dd, or null when the patch has no known day or an old look was kept without its date. */
   date: string | null
   precision: HeroHistoryEntry["datePrecision"]
   title: string
@@ -108,8 +108,8 @@ export function heroTimeline(
   const written: Moment[] = entries.map((entry) => ({
     key: entry.id,
     kind: entry.kind,
-    date: entry.happenedOn,
-    precision: entry.datePrecision,
+    date: entry.happenedOn ?? null,
+    precision: entry.datePrecision ?? null,
     title: entry.title,
     body: entry.body || undefined,
     formerName: entry.formerName,

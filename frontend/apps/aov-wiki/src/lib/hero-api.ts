@@ -490,9 +490,9 @@ export type HeroHistoryKind = "RELEASE" | "REPLACED" | "RENAMED" | "NEW_LOOK" | 
 export interface HeroHistoryEntry {
   id: string
   kind: HeroHistoryKind
-  /** yyyy-mm-dd; only the month or year counts when the precision says so. */
-  happenedOn: string
-  datePrecision: "DAY" | "MONTH" | "YEAR"
+  /** yyyy-mm-dd; only the month or year counts when the precision says so. Left out for an old look of unknown date. */
+  happenedOn?: string | null
+  datePrecision?: "DAY" | "MONTH" | "YEAR" | null
   patchVariantId?: string
   /** The replaced hero or the old name. */
   formerName?: string

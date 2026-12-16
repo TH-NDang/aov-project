@@ -84,6 +84,26 @@ test("a patch named after its day stands in for a missing date, and a moment wit
   )
 })
 
+test("an old look kept without its date goes after the dated stops, with no date of its own", () => {
+  const rows: PatchChangeRow[] = [{ id: "release", patchVariantId: "p1", introducesHero: true, summary: "Ra mắt" }]
+  const moments = heroTimeline(
+    rows,
+    [
+      entry({ id: "old-art", kind: "NEW_LOOK", happenedOn: undefined, datePrecision: undefined }),
+      entry({ id: "redraw", kind: "NEW_LOOK", happenedOn: "2022-01-01", datePrecision: "YEAR" }),
+    ],
+    [patch("p1", "2017-06-01")],
+  )
+  assert.deepEqual(
+    moments.map((moment) => [moment.key, moment.date, moment.precision]),
+    [
+      ["release", "2017-06-01", "DAY"],
+      ["redraw", "2022-01-01", "YEAR"],
+      ["old-art", null, null],
+    ],
+  )
+})
+
 test("the market's recorded release dates the release told by the patch changes", () => {
   const rows: PatchChangeRow[] = [{ id: "release", patchVariantId: "p1", introducesHero: true, summary: "Ra mắt" }]
   const moments = heroTimeline(rows, [], [patch("p1", "2023-06-20")], {
