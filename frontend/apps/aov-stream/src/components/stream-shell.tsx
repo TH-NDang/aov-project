@@ -13,6 +13,7 @@ import { ListSearch, StreamSearch, type PageSearch } from "./stream-search"
 import { useStreamLocale } from "./stream-locale"
 import { CommunitySessionButton, NotificationBell } from "./community-session"
 import { StreamPhoneDock } from "./stream-phone-dock"
+import { useScreenTaken } from "./use-whole-screen"
 import { useCommunitySession } from "../lib/stream-auth"
 import { MusicButton } from "./music-button"
 import { MUSIC_SHOWN } from "../lib/music-switch"
@@ -89,6 +90,8 @@ export function StreamShell({
 }) {
   const { text } = useStreamLocale()
   const compact = usePageLayout() === "compact"
+  // The watch room of a phone on its side has the whole screen, and the bar at the bottom gives way to it.
+  const roomWhole = useScreenTaken()
   // On a phone the bar's search is the search of the whole of Stream, which finds what the page's list holds too.
   const pageSearch = compact ? undefined : listSearch
   const { pathname, search, state } = useLocation()
@@ -231,7 +234,9 @@ export function StreamShell({
         </div>
       </main>
       <StreamFooter />
-      {compact && <StreamPhoneDock searching={searchOpen && sheetOpen} onSearch={openSearch} listedAt={listedAt} />}
+      {compact && !roomWhole && (
+        <StreamPhoneDock searching={searchOpen && sheetOpen} onSearch={openSearch} listedAt={listedAt} />
+      )}
       <SignInDialog />
     </div>
   )
