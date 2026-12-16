@@ -7,8 +7,16 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiImage } from "../../../components/wiki-image"
 import { heroHistoryQuery, type HeroDetail } from "../../../lib/hero-api"
+import { currentScope } from "../../../lib/hero-forms"
+import { heroSkinsQuery } from "../../../lib/skin-api"
 import { usePatchOpener, type HeroVersion } from "./hero-version-changes"
-import { heroTimeline, KIND_WORDS, momentImageShape, type Moment } from "../model/hero-history-timeline"
+import {
+  heroTimeline,
+  historyImageCaption,
+  KIND_WORDS,
+  momentImageShape,
+  type Moment,
+} from "../model/hero-history-timeline"
 import "./hero-history.css"
 
 function momentDate(moment: Moment, locale: string) {
@@ -124,10 +132,25 @@ export function HeroHistory({ hero, version }: { hero: HeroDetail; version: Hero
   const openPatch = usePatchOpener()
   const history = useQuery(heroHistoryQuery(hero.id, scope.locale, scope.region))
   const patches = useMemo(() => scope.options?.patches ?? [], [scope.options])
-  const moments = useMemo(
-    () => heroTimeline(version.rows, history.data?.items ?? [], patches, history.data?.release),
-    [version.rows, history.data, patches],
-  )
+  // An old look that names a skin is called by that skin's name in the reader's language, from the same catalog
+  // the Skins section reads, so it is asked for only when a picture names one.
+  const namesSkin = !!history.data?.items.some((item) => item.images.some((image) => image.skinKey))
+  const skins = useQuery({ ...heroSkinsQuery(currentScope(scope), hero.code), enabled: namesSkin })
+  const moments = useMemo(() => {
+    const names = new Map((skins.data?.items ?? []).map((skin) => [skin.skinKey, skin.name] as const))
+    const defaultName = text("Mặc định", "Default")
+    return heroTimeline(version.rows, history.data?.items ?? [], patches, history.data?.release).map((moment) =>
+      moment.images.some((image) => image.skinKey)
+        ? {
+            ...moment,
+            images: moment.images.map((image) => ({
+              ...image,
+              label: historyImageCaption(image, hero.code, names, defaultName),
+            })),
+          }
+        : moment,
+    )
+  }, [version.rows, history.data, patches, skins.data, text, hero.code])
   const [viewing, setViewing] = useState<{ key: string; index: number } | null>(null)
   const name = hero.content.profile?.name ?? hero.code
 

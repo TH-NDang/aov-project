@@ -500,7 +500,8 @@ export interface HeroHistoryEntry {
   locale: string
   title: string
   body: string
-  images: { label?: string | null; asset: HeroMedia }[]
+  /** `skinKey` is the hero's skin a picture shows; the Wiki then calls it by that skin's name and `label` is a note. */
+  images: { label?: string | null; skinKey?: string | null; asset: HeroMedia }[]
 }
 
 /** The hero's written moments, and when it came out in the market read (ADR-044, ADR-053). */

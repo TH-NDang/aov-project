@@ -22,7 +22,7 @@ export interface Moment {
   title: string
   body?: string
   formerName?: string
-  images: { label?: string | null; asset: HeroMedia }[]
+  images: { label?: string | null; skinKey?: string | null; asset: HeroMedia }[]
   patchVariantId?: string
   patch?: WikiPatch
   sourceUrl?: string
@@ -124,4 +124,26 @@ export function heroTimeline(
 /** Wide art keeps its shape in the strip; icons and heads stay square. */
 export function momentImageShape(media: HeroMedia) {
   return heroHistoryImageShape(media.currentVersion?.width, media.currentVersion?.height)
+}
+
+const BASE_SKIN = /^(.+)-(?:mac-dinh|heroskin|default)-1$/
+
+/**
+ * What a picture of a moment is called (ADR-044): a picture that names one of the hero's skins takes that skin's name
+ * in the reader's language, with its label (such as the years the art was used) after it; any other picture keeps its
+ * label. The hero's own appearance (`<hero>-mac-dinh-1`) is not in the skin catalog, so it is called the default.
+ */
+export function historyImageCaption(
+  image: { label?: string | null; skinKey?: string | null },
+  heroCode: string,
+  skinNames: ReadonlyMap<string, string>,
+  defaultName: string,
+): string | null {
+  const label = image.label?.trim() || null
+  const key = image.skinKey
+  if (!key) return label
+  const name =
+    skinNames.get(key) ?? (key === "default" || BASE_SKIN.exec(key)?.[1] === heroCode ? defaultName : undefined)
+  if (!name) return label
+  return label ? `${name} · ${label}` : name
 }
