@@ -23,13 +23,16 @@ public final class HeroHistoryView {
     }
 
     /**
-     * @param images each picture with what media knows of it; {@code asset} is {@code null} when the image is gone
+     * @param happenedOn    absent for an old look whose day of change is not known, which lists after the dated ones
+     * @param datePrecision absent together with {@code happenedOn}
+     * @param images        each picture with what media knows of it; {@code asset} is {@code null} when the image is
+     *                      gone
      */
     public record AdminEntry(
             UUID id,
             HeroHistoryKind kind,
-            LocalDate happenedOn,
-            HeroHistoryDatePrecision datePrecision,
+            @Nullable LocalDate happenedOn,
+            @Nullable HeroHistoryDatePrecision datePrecision,
             @Nullable UUID patchVariantId,
             @Nullable String formerName,
             @Nullable String sourceUrl,
@@ -62,15 +65,16 @@ public final class HeroHistoryView {
     }
 
     /**
-     * @param locale the locale of {@code title} and {@code body}, which falls back as hero texts do
-     * @param images the pictures media can serve; a missing or retired image is left out
+     * @param happenedOn absent for an old look whose day of change is not known; the field is then left out
+     * @param locale     the locale of {@code title} and {@code body}, which falls back as hero texts do
+     * @param images     the pictures media can serve; a missing or retired image is left out
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record PublicEntry(
             UUID id,
             HeroHistoryKind kind,
-            LocalDate happenedOn,
-            HeroHistoryDatePrecision datePrecision,
+            @Nullable LocalDate happenedOn,
+            @Nullable HeroHistoryDatePrecision datePrecision,
             @Nullable UUID patchVariantId,
             @Nullable String formerName,
             @Nullable String sourceUrl,

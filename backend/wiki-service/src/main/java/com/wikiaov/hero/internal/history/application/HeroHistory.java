@@ -8,6 +8,7 @@ import com.wikiaov.hero.internal.authoring.application.HeroValidation;
 import com.wikiaov.hero.internal.authoring.persistence.HeroStore;
 import com.wikiaov.hero.internal.catalog.application.HeroQueries;
 import com.wikiaov.hero.internal.history.domain.HeroHistoryDatePrecision;
+import com.wikiaov.hero.internal.history.domain.HeroHistoryKind;
 import com.wikiaov.hero.internal.history.persistence.HeroHistoryEntryRepository;
 import com.wikiaov.hero.internal.history.persistence.entity.HeroHistoryEntry;
 import com.wikiaov.hero.internal.history.persistence.entity.HeroHistoryImage;
@@ -200,7 +201,12 @@ public class HeroHistory {
         if (input.patchVariantId() != null && contexts.findVariant(input.patchVariantId()).isEmpty()) {
             throw HeroValidation.invalid("The patch the moment belongs to does not exist.");
         }
-        var precision = input.datePrecision() == null ? HeroHistoryDatePrecision.DAY : input.datePrecision();
+        if (input.happenedOn() == null && input.kind() != HeroHistoryKind.NEW_LOOK) {
+            throw HeroValidation.invalid("Only an old look may leave out when it happened.");
+        }
+        var precision = input.happenedOn() == null
+                ? null
+                : input.datePrecision() == null ? HeroHistoryDatePrecision.DAY : input.datePrecision();
 
         return new HeroHistoryEntry.Details(input.kind(), input.happenedOn(), precision, input.patchVariantId(),
                 formerName, sourceUrl, texts(input.texts()), images(input.images()));

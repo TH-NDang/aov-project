@@ -565,12 +565,20 @@ class DomainCoreIntegrationTest {
         send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2023-07-19", "texts",
                 List.of(Map.of("locale", "vi-VN", "title", "x"), Map.of("locale", "vi-VN", "title", "y"))), 422);
         send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2023-07-19", "texts", List.of()), 400);
+        // Only an old look may leave out when it happened, when no source gives the day of the redraw.
+        send(post(history), Map.of("kind", "MOMENT", "texts", List.of(Map.of("locale", "vi-VN", "title", "x"))), 422);
+        UUID undated = id(send(post(history), Map.of("kind", "NEW_LOOK", "datePrecision", "YEAR", "sourceUrl",
+                "https://liquipedia.net/honorofkings/Airi", "texts",
+                List.of(Map.of("locale", "vi-VN", "title", "Ảnh trước khi vẽ lại")), "images",
+                List.of(Map.of("assetId", oldArt, "label", "Mặc định cũ"))), 201));
         UUID moment = id(send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2024-05-20", "datePrecision",
                 "MONTH", "texts", List.of(Map.of("locale", "vi-VN", "title", "Giải đấu đầu tiên"))), 201));
         UUID entry = id(send(post(history), replaced, 201));
 
         var items = (List<Map<String, Object>>) send(get(history), null, 200).get("items");
-        assertThat(items).extracting(item -> item.get("id")).containsExactly(entry.toString(), moment.toString());
+        assertThat(items).extracting(item -> item.get("id"))
+                .containsExactly(entry.toString(), moment.toString(), undated.toString());
+        assertThat(items.get(2)).containsEntry("happenedOn", null).containsEntry("datePrecision", null);
         assertThat(items.getFirst()).containsEntry("kind", "REPLACED").containsEntry("formerName", "Batman")
                 .containsEntry("happenedOn", "2023-07-19").containsEntry("datePrecision", "DAY")
                 .containsEntry("patchVariantId", variant.toString()).containsEntry("version", 0);
@@ -596,6 +604,7 @@ class DomainCoreIntegrationTest {
                 .first().satisfies(image -> assertThat((Map<String, Object>) image.get("asset"))
                         .containsEntry("assetId", oldArt.toString()));
         assertThat(shown.get(1)).containsEntry("locale", "vi-VN").containsEntry("title", "Giải đấu đầu tiên");
+        assertThat(shown.get(2)).containsEntry("kind", "NEW_LOOK").doesNotContainKeys("happenedOn", "datePrecision");
         mvc.perform(get(publicHistory).param("unknown", "1")).andExpect(status().isBadRequest());
         mvc.perform(get(publicHistory).param("locale", "vietnamese")).andExpect(status().isBadRequest());
 

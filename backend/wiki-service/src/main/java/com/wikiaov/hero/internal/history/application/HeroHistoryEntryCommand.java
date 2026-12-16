@@ -17,6 +17,8 @@ import org.jspecify.annotations.Nullable;
  * Everything an editor sets on a moment of a hero's history (ADR-044). An update sends the whole entry with the version
  * it read; a new entry leaves {@code expectedVersion} out.
  *
+ * @param happenedOn    when it happened; only an old look ({@code NEW_LOOK}) may leave it out, when no source gives
+ *                      the day the hero was redrawn
  * @param datePrecision how much of {@code happenedOn} is known; a missing value means the day
  * @param patchVariantId the version the moment belongs to, when there is one
  * @param formerName    the replaced hero or the old name; required by {@code REPLACED} and {@code RENAMED} only
@@ -24,7 +26,7 @@ import org.jspecify.annotations.Nullable;
 public record HeroHistoryEntryCommand(
         @PositiveOrZero @Nullable Long expectedVersion,
         @NotNull HeroHistoryKind kind,
-        @NotNull LocalDate happenedOn,
+        @Nullable LocalDate happenedOn,
         @Nullable HeroHistoryDatePrecision datePrecision,
         @Nullable UUID patchVariantId,
         @Size(max = 80) @Nullable String formerName,
