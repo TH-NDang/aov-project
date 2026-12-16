@@ -478,6 +478,10 @@
 }
 
 @media (max-width: 899.98px) {
+  /* No text under 12px on a phone. */
+  .ac-nav-count {
+    font-size: 12px;
+  }
   .ac-home {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;

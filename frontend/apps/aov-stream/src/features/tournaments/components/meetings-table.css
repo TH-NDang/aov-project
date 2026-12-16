@@ -46,8 +46,8 @@
 .tn-meet-table[data-names="phone"] thead th {
   --stream-image-size: 20px;
   padding-block: 6px 4px;
-  font-size: 10px;
-  line-height: 12px;
+  font-size: 12px;
+  line-height: 14px;
 }
 .tn-meet-table[data-names="phone"] thead th > span[aria-hidden="true"] {
   margin-bottom: 3px;
@@ -94,8 +94,8 @@
   --stream-image-radius: 4px;
   flex-direction: column;
   gap: 3px;
-  font-size: 10px;
-  line-height: 12px;
+  font-size: 12px;
+  line-height: 14px;
 }
 /* A cell with matches is a tile, so every one reads as something to open, a loss as much as a win; pointed at, its
    edge lights. */

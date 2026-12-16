@@ -208,6 +208,11 @@
   }
 }
 @media (max-width: 899.98px) {
+  /* No text under 12px on a phone. */
+  .tn-ban-turn {
+    font-size: 12px;
+    line-height: 14px;
+  }
   /* The bans of both sides stand level, however many lines their heads take. */
   .tn-lineup-head {
     --stream-image-size: 32px;

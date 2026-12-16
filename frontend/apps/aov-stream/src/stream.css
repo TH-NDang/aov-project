@@ -706,6 +706,13 @@ html[data-room] .hub-topbar {
   background: color-mix(in srgb, var(--hub-on-accent) 18%, transparent);
   color: inherit;
 }
+/* A finger's height on a phone. */
+@media (max-width: 899.98px) {
+  .hub-pills > button {
+    height: 40px;
+    padding-inline: 14px;
+  }
+}
 
 /* ---------- Empty, loading and error states: the owl, a sentence, the next step ---------- */
 .hub-state {

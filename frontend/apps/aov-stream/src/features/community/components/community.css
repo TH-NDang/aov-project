@@ -985,6 +985,10 @@
 
 /* ---------- Compact ---------- */
 @media (max-width: 899.98px) {
+  /* No text under 12px on a phone. */
+  .cp-session-count {
+    font-size: 12px;
+  }
   .cp-button {
     min-height: 40px;
   }
