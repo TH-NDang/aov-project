@@ -133,20 +133,20 @@ export function PlaceSteps({ label, before, after }: { label: string; before?: S
   )
 }
 
-/** Whether `head` has been scrolled away above the bar of the app. */
-function usePassed(head: RefObject<HTMLElement | null>) {
+/** Whether `head` has been scrolled away above the bar of the app, or above `reach` from the top of the window. */
+export function usePassed(head: RefObject<HTMLElement | null>, reach?: number) {
   const [passed, setPassed] = useState(false)
   useEffect(() => {
     const element = head.current
     if (!element) return
-    const bar = Number.parseFloat(getComputedStyle(element).getPropertyValue("--hub-topbar")) || 56
+    const bar = reach ?? (Number.parseFloat(getComputedStyle(element).getPropertyValue("--hub-topbar")) || 56)
     const watch = new IntersectionObserver(
       ([entry]) => setPassed(!entry!.isIntersecting && entry!.boundingClientRect.bottom <= bar + 1),
       { rootMargin: `-${bar + 1}px 0px 0px 0px` },
     )
     watch.observe(element)
     return () => watch.disconnect()
-  }, [head])
+  }, [head, reach])
   return passed
 }
 

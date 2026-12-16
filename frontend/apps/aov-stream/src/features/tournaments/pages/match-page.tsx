@@ -140,7 +140,7 @@ export function MatchPage() {
                           <RoomStandIn match={shown} />
                         )}
                       </div>
-                      <MatchBar head={head} at={place} bar={{ places, steps }} />
+                      <MatchBar head={head} at={place} bar={{ places, steps }} room />
                     </>
                   ) : (
                     <MatchHead

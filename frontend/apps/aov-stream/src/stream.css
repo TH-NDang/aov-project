@@ -224,7 +224,9 @@ button:disabled {
  */
 @media (max-width: 899.98px) {
   :where(.hub-shell)
-    :focus-visible:not(:where(.hub-topbar *, .wy-bar *, .cp-tabs *, .tn-sticky-tabs *, .tn-seasons-tools *)) {
+    :focus-visible:not(
+      :where(.hub-topbar *, .wy-bar *, .tn-scorebar *, .cp-tabs *, .tn-sticky-tabs *, .tn-seasons-tools *)
+    ) {
     scroll-margin-block: calc(var(--hub-stack, 0px) + 8px) 8px;
   }
 }
@@ -534,6 +536,10 @@ button:disabled {
   }
   .hub-shell:has(.tn-seasons-tools > :only-child) {
     --hub-stack: calc(var(--hub-pinned) + 57px);
+  }
+  /* A match whose head has gone under the top of the screen has the bar of its score there (match-head.css). */
+  html:not([data-room]) .hub-shell:has(.tn-scorebar[data-passed]) {
+    --hub-stack: calc(var(--hub-pinned) + 48px);
   }
   .hub-topbar {
     top: calc(-1 * var(--hub-topbar));
