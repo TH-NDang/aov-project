@@ -223,7 +223,8 @@ button:disabled {
  * margins a component sets for its own cells win.
  */
 @media (max-width: 899.98px) {
-  :where(.hub-shell) :focus-visible:not(:where(.hub-topbar *, .wy-bar *, .cp-tabs *, .tn-sticky-tabs *)) {
+  :where(.hub-shell)
+    :focus-visible:not(:where(.hub-topbar *, .wy-bar *, .cp-tabs *, .tn-sticky-tabs *, .tn-seasons-tools *)) {
     scroll-margin-block: calc(var(--hub-stack, 0px) + 8px) 8px;
   }
 }
@@ -512,9 +513,27 @@ button:disabled {
   .hub-shell:has(> .page-bar) {
     --hub-pinned: calc(56px + env(safe-area-inset-top, 0px));
   }
+  /*
+   * A bar that steps away while the reader scrolls down takes nothing over the page: the pinned rows rise to the top.
+   * Any move up brings it back, so where the parts of the page begin still counts it (travel.tsx).
+   */
+  .hub-shell:has(> .page-bar[data-tucked]) {
+    --hub-pinned: env(safe-area-inset-top, 0px);
+    --hub-stuck: calc(56px + env(safe-area-inset-top, 0px));
+  }
   /* A page whose own tabs pin has them over its content: the tabs and their line take 45px at most. */
   .hub-shell:has(.tn-sticky-tabs, .cp-tabs:not([data-flush])) {
     --hub-stack: calc(var(--hub-pinned) + 45px);
+  }
+  /*
+   * The years and the regions of the page of every season pin under the bar too: rows of 40px chips, 8px apart and
+   * inside, and the line under them (competition-directory-page.css).
+   */
+  .hub-shell:has(.tn-seasons-tools) {
+    --hub-stack: calc(var(--hub-pinned) + 105px);
+  }
+  .hub-shell:has(.tn-seasons-tools > :only-child) {
+    --hub-stack: calc(var(--hub-pinned) + 57px);
   }
   .hub-topbar {
     top: calc(-1 * var(--hub-topbar));

@@ -12,6 +12,11 @@
   border-bottom: 1px solid var(--hub-bar-line);
   background: var(--hub-bar);
   color: var(--hub-text);
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Out of the way above the screen while the reader scrolls down a page that asks for it (page-bar.tsx). */
+.page-bar[data-tucked] {
+  transform: translateY(-100%);
 }
 .page-bar-back {
   display: grid;

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import { useNavigate } from "react-router"
+import { useScrollTuck } from "@aov/ui/hooks/use-scroll-tuck"
 import { hasPageBefore } from "../lib/page-history"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
@@ -48,8 +49,10 @@ function useNameAway(bar: RefObject<HTMLElement | null>, watching: boolean) {
  * name in the middle and its menu at the right. `title` says what kind of page it is until the name in the page's head
  * has scrolled away, then `name` takes its place. Back returns where the reader came from, or to `up` (the feed unless
  * told) when the page was opened directly; `back` replaces that where the way back is a place of the same page, such as
- * a list a detail was opened from. Like the post page, this is a deliberate exception to Stream's top bar, asked for
- * by the owner: a phone opens a page of its own with a back button rather than a trail of places.
+ * a list a detail was opened from. A long page whose own rows pin under the bar `tucks` it: the bar steps up out of the
+ * way while the reader scrolls down and comes back on the way up, and the rows rise into its place (stream.css). Like
+ * the post page, this is a deliberate exception to Stream's top bar, asked for by the owner: a phone opens a page of
+ * its own with a back button rather than a trail of places.
  */
 export function PageBar({
   title,
@@ -57,6 +60,7 @@ export function PageBar({
   menu,
   up = "/",
   back,
+  tucks = false,
 }: {
   title: ReactNode
   /** Whose page it is, as its head names it. */
@@ -64,13 +68,23 @@ export function PageBar({
   menu?: ReactNode
   up?: string
   back?: () => void
+  tucks?: boolean
 }) {
   const { text } = useStreamLocale()
   const navigate = useNavigate()
   const bar = useRef<HTMLElement>(null)
   const named = useNameAway(bar, !!name)
+  // A bar the keyboard is in stays, so what has the focus is seen.
+  const [keyed, setKeyed] = useState(false)
+  const tucked = useScrollTuck(tucks) && !keyed
   return (
-    <header ref={bar} className="page-bar">
+    <header
+      ref={bar}
+      className="page-bar"
+      data-tucked={tucked || undefined}
+      onFocus={(event) => setKeyed(event.target.matches(":focus-visible"))}
+      onBlur={() => setKeyed(false)}
+    >
       <button
         type="button"
         className="page-bar-back"
