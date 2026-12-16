@@ -127,6 +127,11 @@
   opacity: 0;
   transition-duration: 180ms;
 }
+@media (max-width: 899.98px) {
+  .wiki-art-states-label {
+    font-size: 12px;
+  }
+}
 
 @keyframes wiki-art-states-sweep {
   from {

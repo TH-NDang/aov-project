@@ -163,6 +163,9 @@
   .wiki-search-start {
     padding: 8px var(--wiki-gutter) 24px;
   }
+  .wiki-search-start-forget {
+    min-height: 40px;
+  }
   [data-look="query"] .wiki-search-start-row > button {
     min-height: 40px;
   }

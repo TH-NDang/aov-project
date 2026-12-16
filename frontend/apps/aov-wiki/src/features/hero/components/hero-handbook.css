@@ -89,6 +89,11 @@
   .wiki-hero-more {
     min-height: 40px;
   }
+  /* A target of 40px whose words stay where the 24px box had them: the box reaches into the room around the head. */
+  .wiki-hero-section-more {
+    min-height: 40px;
+    margin-block: -8px;
+  }
 }
 .wiki-hero-more svg {
   transition: transform 140ms;
