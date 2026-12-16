@@ -5,8 +5,10 @@ import {
   marketPatchDay,
   momentDateText,
   momentForm,
+  momentImageCaption,
   momentPayload,
   momentProblem,
+  momentSkinOptions,
   momentTitle,
   patchFirstDay,
   type HeroMoment,
@@ -48,8 +50,40 @@ test("an edited moment keeps the languages the form does not show and sends its 
       { locale: "th-TH", title: "แทนที่ Batman", body: "" },
       { locale: "en-US", title: "Replaced Batman", body: "" },
     ],
-    images: [{ assetId: "a1", label: "Batman cũ" }],
+    images: [{ assetId: "a1", label: "Batman cũ", skinKey: null }],
   })
+})
+
+test("a picture keeps the skin it names through an edit, and the skin's name leads its caption", () => {
+  const form = momentForm({
+    ...kaine,
+    kind: "NEW_LOOK",
+    images: [
+      { assetId: "a1", label: "2017–2018", skinKey: "arthur-mac-dinh-1" },
+      { assetId: "a2", label: null, skinKey: "arthur-bach-ma-1" },
+    ],
+  })
+  form.images[1].skinKey = ""
+  assert.deepEqual(momentPayload(form, 3).images, [
+    { assetId: "a1", label: "2017–2018", skinKey: "arthur-mac-dinh-1" },
+    { assetId: "a2", label: null, skinKey: null },
+  ])
+
+  const options = momentSkinOptions([
+    { skinKey: "arthur-bach-ma-1", displayOrder: 2, translations: [{ locale: "vi-VN", name: "Bạch mã" }] },
+    { skinKey: "arthur-mac-dinh-1", displayOrder: 1, translations: [{ locale: "vi-VN", name: "Arthur" }] },
+    { skinKey: "arthur-ky-si-1", displayOrder: 3, translations: [{ locale: "en-US", name: "Knight" }] },
+  ])
+  assert.deepEqual(options, [
+    { key: "arthur-mac-dinh-1", name: "Mặc định" },
+    { key: "arthur-bach-ma-1", name: "Bạch mã" },
+    { key: "arthur-ky-si-1", name: "Knight" },
+  ])
+  const names = new Map(options.map((option) => [option.key, option.name]))
+  assert.equal(momentImageCaption({ label: "2017–2018", skinKey: "arthur-mac-dinh-1" }, names), "Mặc định · 2017–2018")
+  assert.equal(momentImageCaption({ label: null, skinKey: "arthur-bach-ma-1" }, names), "Bạch mã")
+  assert.equal(momentImageCaption({ label: "Ảnh cũ", skinKey: "gone" }, names), "Ảnh cũ")
+  assert.equal(momentImageCaption({ label: " Icon cũ " }, names), "Icon cũ")
 })
 
 test("a new moment leaves out untitled languages, the version and a former name its kind has none of", () => {

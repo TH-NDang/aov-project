@@ -1,4 +1,5 @@
 import { mergeHeroHistory, recordedHistoryKind, type HeroHistoryKind } from "@aov/ui/lib/hero-history"
+import { visibleSkins } from "../skins/hero-skins"
 
 /** A hero's memorable moments as Admin edits them (ADR-044); releases and reworks come from the patch changes. */
 export type MomentKind = Exclude<HeroHistoryKind, "REWORK">
@@ -22,7 +23,8 @@ export interface HeroMoment {
   formerName: string | null
   sourceUrl: string | null
   texts: MomentText[]
-  images: { assetId: string; label: string | null }[]
+  /** `skinKey` is the hero's skin a picture shows: the Wiki calls the picture by that skin's name, the label beside it. */
+  images: { assetId: string; label: string | null; skinKey?: string | null }[]
   sortOrder: number
   version: number
   updatedAt: string
@@ -68,7 +70,8 @@ export interface MomentForm {
   formerName: string
   sourceUrl: string
   texts: Record<string, { title: string; body: string }>
-  images: { assetId: string; label: string }[]
+  /** `skinKey` is empty when the picture names no skin. */
+  images: { assetId: string; label: string; skinKey: string }[]
 }
 
 export function momentForm(moment?: HeroMoment): MomentForm {
@@ -82,7 +85,11 @@ export function momentForm(moment?: HeroMoment): MomentForm {
     texts: Object.fromEntries(
       (moment?.texts ?? []).map((text) => [text.locale, { title: text.title, body: text.body }]),
     ),
-    images: (moment?.images ?? []).map((image) => ({ assetId: image.assetId, label: image.label ?? "" })),
+    images: (moment?.images ?? []).map((image) => ({
+      assetId: image.assetId,
+      label: image.label ?? "",
+      skinKey: image.skinKey ?? "",
+    })),
   }
 }
 
@@ -113,8 +120,45 @@ export function momentPayload(form: MomentForm, expectedVersion?: number) {
     texts: Object.entries(form.texts)
       .filter(([, text]) => text.title.trim())
       .map(([locale, text]) => ({ locale, title: text.title.trim(), body: text.body.trim() })),
-    images: form.images.map((image) => ({ assetId: image.assetId, label: image.label.trim() || null })),
+    images: form.images.map((image) => ({
+      assetId: image.assetId,
+      label: image.label.trim() || null,
+      skinKey: image.skinKey || null,
+    })),
   }
+}
+
+interface MomentSkin {
+  skinKey: string
+  displayOrder: number
+  translations: { locale: string; name: string }[]
+}
+
+/**
+ * The skins a picture of a moment can name, in the hero's order: each by its Vietnamese name, and the hero's own
+ * appearance (`<hero>-mac-dinh-1`) as the default, since an old default art is the commonest old look.
+ */
+export function momentSkinOptions(skins: readonly MomentSkin[]): { key: string; name: string }[] {
+  const real = new Set(visibleSkins(skins).map((skin) => skin.skinKey))
+  return [...skins]
+    .sort((a, b) => a.displayOrder - b.displayOrder)
+    .map((skin) => ({
+      key: skin.skinKey,
+      name: real.has(skin.skinKey)
+        ? (skin.translations.find((text) => text.locale === "vi-VN") ?? skin.translations[0])?.name || skin.skinKey
+        : "Mặc định",
+    }))
+}
+
+/** What a picture is called: the skin it names with its label after it, or its label alone, as the Wiki shows it. */
+export function momentImageCaption(
+  image: { label: string | null; skinKey?: string | null },
+  skinNames: ReadonlyMap<string, string>,
+) {
+  const label = image.label?.trim() || null
+  const name = image.skinKey ? skinNames.get(image.skinKey) : undefined
+  if (!name) return label
+  return label ? `${name} · ${label}` : name
 }
 
 /** The moment's date as precise as the editor knows it: 19/07/2023, 07/2023 or 2023; null when it has none. */
