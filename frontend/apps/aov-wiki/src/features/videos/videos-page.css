@@ -70,7 +70,8 @@
 .wiki-vids-bar {
   position: sticky;
   z-index: 3;
-  top: var(--wiki-header-height);
+  top: var(--wiki-sticky-top);
+  transition: top var(--wiki-tuck-motion);
   display: flex;
   align-items: center;
   gap: 10px;

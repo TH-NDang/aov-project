@@ -15,6 +15,7 @@ import {
   type HeroFilterOption,
 } from "../../../lib/hero-classifications"
 import { heroFormPath } from "../../../lib/hero-forms"
+import { pinnedLine } from "../../../lib/pinned-line"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { HeroGlyph } from "../../../components/hero-glyph"
 import { HeroFilterChips } from "../../../components/hero-filter-chips"
@@ -87,7 +88,7 @@ function usePinnedHeading(active: boolean) {
       if (!frame) frame = requestAnimationFrame(update)
     }
     const measure = () => {
-      line = parseFloat(getComputedStyle(element).top) || 0
+      line = pinnedLine(element)
       update()
     }
     measure()

@@ -1,12 +1,13 @@
 /*
- * Guide tabs (guide-tabs.tsx): one row under the banner that stays under the header, whose height is
- * --wiki-header-height, and scrolls sideways when it is narrow. The row sits on the dark bar over a grey rule; the open
- * tab glows from below and stands on a brighter rule with a gem. Sticky parts of the guide sit right under this row
- * (--guide-tabs-height).
+ * Guide tabs (guide-tabs.tsx): one row under the banner that stays under the header (--wiki-sticky-top, the top of the
+ * screen while the compact header is tucked away), and scrolls sideways when it is narrow. The row sits on the dark
+ * bar over a grey rule; the open tab glows from below and stands on a brighter rule with a gem. Sticky parts of the
+ * guide sit right under this row (--guide-tabs-height).
  */
 .wiki-guide-tabs {
   position: sticky;
-  top: var(--wiki-header-height);
+  top: var(--wiki-sticky-top);
+  transition: top var(--wiki-tuck-motion);
   z-index: 5;
   display: flex;
   gap: 4px;
@@ -71,7 +72,8 @@
  */
 .wiki-guide-tabs-bar {
   position: sticky;
-  top: var(--wiki-header-height);
+  top: var(--wiki-sticky-top);
+  transition: top var(--wiki-tuck-motion);
   z-index: 5;
   display: flex;
   align-items: stretch;

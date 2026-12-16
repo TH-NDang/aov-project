@@ -5,6 +5,7 @@ import type { PageLayout } from "@aov/ui/hooks/use-page-layout"
 import { SkinIcon } from "../../components/skin-icon"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { pinnedLine } from "../../lib/pinned-line"
 import type { SkinView } from "../../lib/skin-sections"
 import type { ObtainWay, TierOption } from "../../lib/skin-tiers"
 import { HeroFilter, type FilterOption } from "./skin-filters"
@@ -34,7 +35,7 @@ function usePinnedBar(layout: PageLayout) {
       element.setAttribute("data-stuck", "")
       return
     }
-    const top = parseFloat(getComputedStyle(element).top) || 0
+    const top = pinnedLine(element)
     const observer = new IntersectionObserver(
       ([entry]) =>
         element.toggleAttribute("data-stuck", !entry.isIntersecting && entry.boundingClientRect.top <= top + 1),

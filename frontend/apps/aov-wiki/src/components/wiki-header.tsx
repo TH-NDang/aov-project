@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import { Link, useLocation, useNavigate } from "react-router"
 import { cn } from "@aov/ui/lib/utils"
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
@@ -12,6 +12,7 @@ import {
 } from "@aov/ui/components/public-overlay"
 import { PublicPreferencesDrawer } from "@aov/ui/components/public-preferences-drawer"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { useScrollTuck } from "@aov/ui/hooks/use-scroll-tuck"
 import { SITE_NAME } from "../lib/seo/page-meta"
 import "./wiki-header.css"
 import { useWikiContext, wikiText, useWikiText } from "../context/wiki-context"
@@ -146,6 +147,38 @@ function useScrollProgressVar(ref: RefObject<HTMLElement | null>, distance: numb
   }, [ref, distance])
 }
 
+/** Whether a menu or sheet opened from the bar is open: the button that opened it reads aria-expanded="true". */
+function useOpenMenu(bar: RefObject<HTMLElement | null>, shows: unknown) {
+  const [open, setOpen] = useState(false)
+  // `shows` names which row the bar draws (the search or the buttons), so the new row is the one watched.
+  useEffect(() => {
+    const element = bar.current
+    if (!element) return
+    const read = () => setOpen(element.querySelector('[aria-expanded="true"]') !== null)
+    read()
+    const watch = new MutationObserver(read)
+    watch.observe(element, { subtree: true, childList: true, attributeFilter: ["aria-expanded"] })
+    return () => watch.disconnect()
+  }, [bar, shows])
+  return open
+}
+
+/**
+ * Tucks the compact bar away while the reader scrolls down a page and brings it back on the way up, as the phone bar at
+ * the bottom does. It stays while the search is open or a menu opened from it is, and typing in the page does not move
+ * it. The page's root carries the state, so the bars pinned under it (a list's heading, a page's tabs) take its place
+ * at the top of the screen: they stick at --wiki-sticky-top (wiki-header.css).
+ */
+function useHeaderTuck(bar: RefObject<HTMLElement | null>, searching: boolean) {
+  const menuOpen = useOpenMenu(bar, searching)
+  const tucked = useScrollTuck(!searching && !menuOpen, { whileTyping: false })
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.toggleAttribute("data-wiki-header-tucked", tucked)
+    return () => root.removeAttribute("data-wiki-header-tucked")
+  }, [tucked])
+}
+
 /** The compact layout's sheet for what is not about the wiki's contents: account, the other app and settings. */
 function MoreMenu() {
   const { link, locale } = useWikiContext()
@@ -221,7 +254,7 @@ interface WikiHeaderProps {
 /**
  * One row: the way home, where you are, then the sheet with everything that is not about the wiki's contents. The
  * search and the sections are in the phone bar at the bottom (wiki-phone-dock.tsx). A page of its own has the way back,
- * where you are and its own menu only.
+ * where you are and its own menu only. The row tucks away while the reader scrolls down (`useHeaderTuck`).
  */
 function WikiHeaderCompact({
   variant = "home",
@@ -252,6 +285,7 @@ function WikiHeaderCompact({
   // Over artwork the row starts clear and darkens during the first 100px of scroll.
   const headerRef = useRef<HTMLElement>(null)
   useScrollProgressVar(headerRef, 100)
+  useHeaderTuck(headerRef, searching)
   if (searching)
     return (
       <header ref={headerRef} className="wiki-compact-header" data-variant="library" data-searching>
