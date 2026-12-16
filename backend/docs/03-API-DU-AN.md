@@ -2113,6 +2113,8 @@ PUT nhận thêm `expectedVersion`, thay cả dấu ấn (lời và ảnh) và t
 - `kind`: `RELEASE`, `REPLACED`, `RENAMED`, `NEW_LOOK`, `MOMENT`. `formerName` (tối đa 80 ký tự) bắt buộc với
   `REPLACED`, `RENAMED` và bị từ chối với loại khác.
 - `datePrecision` mặc định `DAY`; `MONTH` và `YEAR` lưu `happenedOn` về ngày 1 của tháng hoặc năm.
+- Chỉ `NEW_LOOK` được bỏ `happenedOn` (ảnh cũ chưa rõ ngày vẽ lại); khi đó `datePrecision` bị bỏ qua và cả hai trả về
+  `null`. Loại khác thiếu `happenedOn` trả 422 `HERO_INVALID_CONTENT`. Dấu ấn chưa rõ ngày đứng cuối danh sách.
 - `texts`: 1–10 ngôn ngữ, mỗi ngôn ngữ một lần, `title` 1–120 ký tự, `body` tối đa 2000 ký tự. `images`: tối đa 8, mỗi
   ảnh một lần, `label` tối đa 80 ký tự.
 - `sourceUrl` phải là link http(s); `patchVariantId` phải là patch có thật. Sai trả 422 `HERO_INVALID_CONTENT`.
@@ -2126,7 +2128,7 @@ GET /api/wiki/v1/heroes/{heroId}/history?locale=vi-VN
 ```
 
 Công khai. Tướng chưa xuất bản trả 404 `HERO_NOT_FOUND`; `locale` sai hoặc tham số lạ trả 400. Trả `{items}`, mỗi mục
-`{id, kind, happenedOn, datePrecision, patchVariantId?, formerName?, sourceUrl?, locale, title, body, images}` với lời
+`{id, kind, happenedOn?, datePrecision?, patchVariantId?, formerName?, sourceUrl?, locale, title, body, images}` với lời
 theo `locale` và ngôn ngữ dự phòng thường dùng (`locale` là ngôn ngữ thật của lời); ảnh không còn dùng được bị bỏ qua.
 Wiki gộp các mục này với lần ra mắt và các đợt làm lại đọc từ `GET /heroes/{heroId}/changes`.
 

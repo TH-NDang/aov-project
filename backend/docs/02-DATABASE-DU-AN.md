@@ -791,8 +791,8 @@ lưu ở đây.
 | id | UUID PK |
 | hero_id | UUID NOT NULL, FK → `hero.hero(id)` |
 | kind | VARCHAR(16): `RELEASE`, `REPLACED`, `RENAMED`, `NEW_LOOK`, `MOMENT` |
-| happened_on | DATE NOT NULL — ngày 1 của tháng hoặc năm khi chỉ biết tới tháng, năm |
-| date_precision | VARCHAR(8): `DAY`, `MONTH`, `YEAR` |
+| happened_on | DATE NULL — ngày 1 của tháng hoặc năm khi chỉ biết tới tháng, năm; chỉ `NEW_LOOK` được để trống (migration `V116`) |
+| date_precision | VARCHAR(8) NULL: `DAY`, `MONTH`, `YEAR`; trống khi và chỉ khi `happened_on` trống |
 | patch_variant_id | UUID NULL — patch của dấu ấn, logical ref |
 | former_name | VARCHAR(80) NULL — bắt buộc với `REPLACED`, `RENAMED` và chỉ với hai loại này |
 | source_url | TEXT NULL, tối đa 2048 ký tự |

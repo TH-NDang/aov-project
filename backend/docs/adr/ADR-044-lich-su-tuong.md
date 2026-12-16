@@ -47,3 +47,16 @@ Dữ liệu hiện có chỉ giữ một phần:
 - Thêm migration `V104` (ba bảng `hero_history_*`), API Admin `admin/heroes/{heroId}/history` và API công khai
   `heroes/{heroId}/history`. Admin có mục "Lịch sử đáng nhớ" trong trang tướng.
 - Nếu sau này muốn xem patch cũ với đúng ảnh cũ, cần một quyết định mới thay quy tắc của ADR-016.
+
+## Bổ sung 16/12/2026 — ảnh cũ chưa rõ ngày
+
+Chủ dự án muốn đưa 37 ảnh cũ của 29 tướng lấy từ thẻ "Old Arts" trên Liquipedia lên Wiki. Liquipedia giữ ảnh nhưng hầu
+như không ghi ngày tướng được vẽ lại (chỉ Arthur và Veera có khoảng năm), nên bắt buộc có ngày sẽ phải đoán.
+
+- Riêng loại `NEW_LOOK` được để trống ngày: không có `happenedOn` thì cũng không có `datePrecision` (migration `V116`).
+  Các loại khác vẫn bắt buộc có ngày; thiếu ngày trả 422 `HERO_INVALID_CONTENT`.
+- Dấu ấn chưa rõ ngày đứng sau mọi mốc có ngày. Wiki ghi "Chưa rõ ngày" ở chỗ của ngày; Admin có lựa chọn "Chưa rõ"
+  trong ô "Biết tới" khi loại là ngoại hình mới.
+- Ảnh cũ là media bình thường (ADR-017): chủ sở hữu Tencent Games, nguồn là trang tệp trên Liquipedia, nên nút nguồn
+  của ảnh trên Wiki ghi đúng ai giữ bản quyền. Công cụ `research/hero-old-art` tải ảnh lên và tạo các dấu ấn này.
+- Khi tìm được ngày, biên tập viên sửa dấu ấn và chọn độ chính xác như mọi dấu ấn khác.
