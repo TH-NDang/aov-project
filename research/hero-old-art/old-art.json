@@ -78,7 +78,7 @@
               "sizeBytes": 120042,
               "kind": "SKIN",
               "label": "Nightmare",
-              "skinSuggestion": "nakroth-quan-doan-dia-nguc-1",
+              "removed": true,
               "liquipediaLabel": "Old Nightmare",
               "filePage": "https://liquipedia.net/honorofkings/File:Nakroth_Old_Nightmare.jpg"
             },
@@ -88,7 +88,7 @@
               "sizeBytes": 185437,
               "kind": "SKIN",
               "label": "Demonic",
-              "skinSuggestion": "nakroth-chien-binh-hoa-nguc-1",
+              "removed": true,
               "liquipediaLabel": "Old Demonic",
               "filePage": "https://liquipedia.net/honorofkings/File:Nakroth_Old_Demonic.jpg"
             }
@@ -146,7 +146,7 @@
               "sizeBytes": 171575,
               "kind": "SKIN",
               "label": "Sentinel",
-              "skinSuggestion": "zephys-oan-linh-1",
+              "removed": true,
               "liquipediaLabel": "Old Sentinel",
               "filePage": "https://liquipedia.net/honorofkings/File:Zephys_Old_Sentinel.jpg"
             }
@@ -180,6 +180,7 @@
               "sizeBytes": 196840,
               "kind": "SKIN",
               "label": "Bodhi",
+              "removed": true,
               "liquipediaLabel": "Old Bodhi",
               "filePage": "https://liquipedia.net/honorofkings/File:Zuka_Old_Bodhi.jpg"
             }
@@ -738,6 +739,7 @@
               "sizeBytes": 122256,
               "kind": "SKIN",
               "label": "Real Steel",
+              "removed": true,
               "liquipediaLabel": "Old Real Steel",
               "filePage": "https://liquipedia.net/honorofkings/File:Omega_Old_Real_Steel.jpg"
             }
@@ -784,7 +786,7 @@
               "sizeBytes": 129495,
               "kind": "SKIN",
               "label": "Chief Knight",
-              "skinSuggestion": "thane-quang-vinh-1",
+              "removed": true,
               "liquipediaLabel": "Old Chief Knight",
               "filePage": "https://liquipedia.net/honorofkings/File:Thane_Old_Chief_Knight.jpg"
             }

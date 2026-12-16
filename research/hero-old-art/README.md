@@ -18,10 +18,12 @@ vào Media rồi ghi thành dấu ấn "Ngoại hình mới" trong mục Lịch 
   người đọc ("Mặc định"/"Default" với trang phục gốc), và `label` lúc này chỉ là ghi chú sau tên, như khoảng năm của
   Arthur và Veera. Có 31 ảnh khớp: 29 ảnh mặc định, Lauriel "Black Wing" (Đọa Lạc Thiên Sứ) và Yorn "Midnight"
   (Cung thủ bóng đêm). `plainLabel` là chú thích dùng khi tướng chưa có trang phục ấy trên máy chủ đang ghi.
-- 6 ảnh trang phục còn lại chưa chắc là trang phục nào nên giữ tên tiếng Anh như Liquipedia ghi. Bốn ảnh có
-  `skinSuggestion` là trang phục mình đoán (Nakroth Nightmare, Nakroth Demonic, Zephys Sentinel, Thane Chief Knight);
-  công cụ chỉ in gợi ý đó khi chạy thử, không ghi. Zuka Bodhi và Omega Real Steel chưa tìm được. Khi đã xác nhận, đổi
-  gợi ý thành `skinKey` trong `old-art.json`, hoặc chọn trang phục cho ảnh trong Admin.
+- 6 ảnh trang phục còn lại được coi là trang phục đã bị bỏ khỏi game, không phải bản cũ của một trang phục hiện có. Chủ
+  dự án nhận định vậy với Nakroth Nightmare và Demonic, Zephys Sentinel, Thane Chief Knight (16/12/2026); Zuka Bodhi và
+  Omega Real Steel không khớp trang phục nào của tướng nên xếp cùng. Các ảnh này có `removed: true`, giữ tên tiếng Anh
+  như Liquipedia ghi, và lời của dấu ấn nói các trang phục đó nay đã bị bỏ khỏi game. Thane chỉ có ảnh trang phục này
+  nên dấu ấn của Thane có tên "Trang phục đã bỏ". Nếu sau này thấy một ảnh là bản cũ của trang phục hiện có, thay
+  `removed` bằng `skinKey` và `plainLabel`, hoặc chọn trang phục cho ảnh trong Admin.
 
 ## Bản quyền và ghi nguồn
 

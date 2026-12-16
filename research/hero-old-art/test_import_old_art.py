@@ -94,6 +94,9 @@ class ManifestTest(unittest.TestCase):
         dated = {hero["hero"]: [moment["happenedOn"] for moment in hero["moments"]] for hero in loaded["heroes"]
                  if any(moment["happenedOn"] for moment in hero["moments"])}
         self.assertEqual(dated, {"arthur": ["2018-01-01", "2022-01-01"], "veera": ["2019-01-01", "2022-01-01"]})
+        self.assertEqual(sum(1 for item in images if item.get("skinKey")), 31)
+        self.assertEqual(sorted(item["label"] for item in images if item.get("removed")),
+                         ["Bodhi", "Chief Knight", "Demonic", "Nightmare", "Real Steel", "Sentinel"])
 
     def test_a_date_without_precision_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -131,14 +134,34 @@ class EntryTest(unittest.TestCase):
         old = moment(image("Arthur/a.jpg", label="2017–2018", skinKey="arthur-mac-dinh-1",
                            plainLabel="Mặc định 2017–2018"),
                      image("Arthur/b.jpg", "SKIN", None, skinKey="arthur-gone-1", plainLabel="Gone"),
-                     image("Arthur/c.jpg", "SKIN", "Guess", skinSuggestion="arthur-bach-ma-1"))
+                     image("Arthur/c.jpg", "SKIN", "Old Guard", removed=True))
         body = old_art.entry_body(hero("arthur", old), old, {"Arthur/a.jpg": "a1", "Arthur/b.jpg": "a2",
                                                              "Arthur/c.jpg": "a3"}, {"arthur-mac-dinh-1": {}})
         self.assertEqual(body["images"], [
             {"assetId": "a1", "label": "2017–2018", "skinKey": "arthur-mac-dinh-1"},
             {"assetId": "a2", "label": "Gone"},
-            {"assetId": "a3", "label": "Guess"},
+            {"assetId": "a3", "label": "Old Guard"},
         ])
+
+    def test_a_skin_no_longer_in_the_game_is_named_as_gone_rather_than_redrawn(self):
+        mixed = moment(image("Nakroth/a.jpg"), image("Nakroth/b.jpg", "SKIN", "Nightmare", removed=True),
+                       image("Nakroth/c.jpg", "SKIN", "Demonic", removed=True))
+        self.assertEqual([(text["title"], text["body"]) for text in old_art.moment_texts(mixed)], [
+            ("Ảnh cũ trước khi vẽ lại",
+             "Ảnh mặc định của tướng trước lần vẽ lại. Trang phục Nightmare và Demonic nay đã bị bỏ khỏi game."),
+            ("Art before the redraw", "The hero's default art before it was redrawn. "
+                                      "The Nightmare and Demonic skins have since been removed from the game."),
+        ])
+        alone = moment(image("Thane/a.jpg", "SKIN", "Chief Knight", removed=True))
+        self.assertEqual([(text["title"], text["body"]) for text in old_art.moment_texts(alone)], [
+            ("Trang phục đã bỏ", "Trang phục Chief Knight nay đã bị bỏ khỏi game."),
+            ("Removed skin", "The Chief Knight skin has since been removed from the game."),
+        ])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "m.json"
+            path.write_text(json.dumps(manifest(hero("airi", moment(image("Airi/a.jpg", removed=True))))))
+            with self.assertRaisesRegex(ValueError, "removed"):
+                old_art.load_manifest(path)
 
     def test_a_dated_redraw_keeps_its_year(self):
         redraw = moment(image("Arthur/a.jpg", label="Mặc định 2017–2018"), on="2018-01-01", precision="YEAR")
@@ -190,16 +213,15 @@ class RunTest(unittest.TestCase):
             image("Lauriel/a.jpg", skinKey="lauriel-mac-dinh-1", label=None, plainLabel="Mặc định"),
             image("Lauriel/b.jpg", "SKIN", None, JPEG + b"b", skinKey="lauriel-doa-lac-thien-su-1",
                   plainLabel="Black Wing"),
-            image("Lauriel/c.jpg", "SKIN", "Phoenix", JPEG + b"c", skinSuggestion="lauriel-hoa-phuong-hoang-1"))))
+            image("Lauriel/c.jpg", "SKIN", "Phoenix", JPEG + b"c", removed=True))))
         skins = {"h1": {"lauriel-mac-dinh-1": {"vi-VN": "Lauriel"},
-                        "lauriel-doa-lac-thien-su-1": {"vi-VN": "Đọa Lạc Thiên Sứ", "en-US": "Blackwing"},
-                        "lauriel-hoa-phuong-hoang-1": {"vi-VN": "Hỏa Phượng Hoàng"}}}
+                        "lauriel-doa-lac-thien-su-1": {"vi-VN": "Đọa Lạc Thiên Sứ", "en-US": "Blackwing"}}}
         api, lines = FakeApi({"lauriel": "h1"}, {}, skins), []
         old_art.run(api, listed, {}, types.SimpleNamespace(apply=False, hero=[]), self.uploader(api, []),
                     lambda entry: None, lines.append)
         self.assertEqual(lines[-1], "lauriel: chưa rõ ngày, Old Default → Mặc định / Default; "
                          "Old Default → Đọa Lạc Thiên Sứ / Blackwing; "
-                         "Phoenix (chưa xác nhận; có thể là Hỏa Phượng Hoàng / chưa có tên tiếng Anh)")
+                         "Phoenix (trang phục đã bỏ)")
 
     def test_a_hero_missing_from_the_catalog_stops_the_run(self):
         api = FakeApi({"airi": "h1"}, {})
