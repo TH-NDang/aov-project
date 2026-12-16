@@ -452,7 +452,7 @@
   aspect-ratio: 16 / 9;
   border-radius: var(--aov-radius-card);
 }
-.wiki-vids-more[data-shape="tall"] .wiki-vids-ghost-still {
+.wiki-vids-ghost[data-shape="tall"] .wiki-vids-ghost-still {
   aspect-ratio: 9 / 16;
   border-radius: 14px;
 }
@@ -462,12 +462,19 @@
   border-radius: 4px;
 }
 /* A phone lists wide videos as lines: the still on the left, two lines of its title beside it. */
-.wiki-vids-more[data-list="rows"] .wiki-vids-ghost {
+.wiki-vids-ghost[data-row] {
   grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
   gap: 8px 10px;
 }
-.wiki-vids-more[data-list="rows"] .wiki-vids-ghost-still {
+.wiki-vids-ghost[data-row] .wiki-vids-ghost-still {
   grid-row: span 2;
+}
+/* The name of a shelf still on its way. */
+.wiki-vids-ghost-title {
+  align-self: center;
+  width: 140px;
+  height: 20px;
+  border-radius: 4px;
 }
 @media (max-width: 899.98px) {
   .wiki-vids-more[data-shape="tall"] {
@@ -476,4 +483,41 @@
   .wiki-vids-more[data-list="rows"] {
     margin-top: 12px;
   }
+}
+
+/* A list whose first answer failed: a short line and a button that asks again, in a frame where its videos would be. */
+.wiki-vids-failed {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 16px;
+  border: 1px solid var(--wiki-edge);
+  border-radius: var(--aov-radius-card);
+  background: var(--wiki-frame-panel);
+  text-align: center;
+}
+.wiki-vids-failed p {
+  font: var(--wiki-type-body);
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-vids-failed button {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--wiki-edge-bright);
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+  cursor: pointer;
+}
+.wiki-vids-failed button:hover:not(:disabled) {
+  border-color: var(--aov-accent);
+}
+.wiki-vids-failed button:disabled {
+  opacity: 0.5;
+  cursor: wait;
 }

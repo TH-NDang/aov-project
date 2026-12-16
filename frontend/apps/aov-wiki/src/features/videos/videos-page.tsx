@@ -20,7 +20,7 @@ import { freshShelves, freshShorts } from "./fresh-shelves"
 import { HeroFilter } from "./hero-filter"
 import { KindChips } from "./kind-chips"
 import { VideosLead } from "./videos-lead"
-import { ShortsShelf, VideoGrid, VideoShelf } from "./video-shelves"
+import { CategoryShelvesWaiting, ShortsShelf, VideoGrid, VideoShelf } from "./video-shelves"
 import "./videos-page.css"
 
 /** What the page lists: everything by shelves, the Shorts, or one category. */
@@ -132,6 +132,7 @@ export function VideosPage() {
           title={heroName ? `Shorts · ${heroName}` : "Shorts"}
           total={heroId ? undefined : overview.data?.shortCount}
           shorts={shelfShorts}
+          load={shorts}
           faces={faces}
           onAll={() => change("show", "shorts")}
           onOpen={openShort}
@@ -139,17 +140,21 @@ export function VideosPage() {
       )}
       {show === "all" &&
         !heroId &&
-        shelves.map((row, index) => (
-          <VideoShelf
-            key={row.category}
-            title={libraryCategoryName(row.category, locale)}
-            total={row.total}
-            videos={row.videos}
-            faces={faces}
-            lead={index === 0}
-            onAll={() => change("show", row.category.toLowerCase())}
-            onOpen={openVideo}
-          />
+        (overview.data ? (
+          shelves.map((row, index) => (
+            <VideoShelf
+              key={row.category}
+              title={libraryCategoryName(row.category, locale)}
+              total={row.total}
+              videos={row.videos}
+              faces={faces}
+              lead={index === 0}
+              onAll={() => change("show", row.category.toLowerCase())}
+              onOpen={openVideo}
+            />
+          ))
+        ) : (
+          <CategoryShelvesWaiting load={overview} />
         ))}
       {show === "all" &&
         !heroId &&
