@@ -1,6 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from "react"
 import { Link, useLocation } from "react-router"
-import { PhoneDock } from "@aov/ui/components/phone-dock"
+import { PhoneDock, tapLitPlace } from "@aov/ui/components/phone-dock"
 import { GameIcon, type GameIconName } from "@aov/ui/components/game-icons"
 import { useCommunitySession } from "../lib/stream-auth"
 import { CREATORS_PATH, inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
@@ -90,8 +90,8 @@ export function StreamPhoneDock({
   listedAt?: string
 }) {
   const { text } = useStreamLocale()
-  const { pathname } = useLocation()
-  const at = listedAt?.split("?")[0] ?? pathname
+  const location = useLocation()
+  const at = listedAt?.split("?")[0] ?? location.pathname
   const place = (item: Place) => {
     const here = item.here(at)
     const to = item.here === inPeoplePlace ? lastPeopleList() : item.to
@@ -101,12 +101,8 @@ export function StreamPhoneDock({
         to={to}
         className="sd-place"
         aria-current={here ? "page" : undefined}
-        // A second tap on the open place takes its list back to the top, as a phone's own tab bars do.
-        onClick={(event) => {
-          if (!here || pathname !== to) return
-          event.preventDefault()
-          window.scrollTo({ top: 0, behavior: "smooth" })
-        }}
+        // A tap on the lit place goes back to its first page, and there takes it back to the top.
+        onClick={(event) => here && tapLitPlace(event, location, to)}
       >
         <span className="sd-mark">
           <GameIcon name={item.icon} size={22} />
