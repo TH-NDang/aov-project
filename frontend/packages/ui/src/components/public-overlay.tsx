@@ -12,6 +12,7 @@ import { Slot } from "radix-ui"
 import { Drawer as DrawerPrimitive } from "vaul"
 import { cn } from "@aov/ui/lib/utils"
 import { usePageLayout } from "../hooks/use-page-layout"
+import { holdSheetEntry } from "../lib/sheet-history"
 import * as DialogBase from "./dialog"
 import * as PopoverBase from "./popover"
 import * as MenuBase from "./dropdown-menu"
@@ -35,19 +36,23 @@ const DrawerDepth = createContext(false)
 const OverlayContext = createContext({ mobile: false, close: () => {} })
 
 /**
- * Closes what is open when the reader goes back or forward, since the page under it is then another one. It asks once
- * the page stands for the new address: the router draws that in a transition, and this one is drawn with it. An overlay
- * the address opens has closed by itself then, and closing it again would take the reader one more step back.
+ * Closes what is open when the reader goes back or forward. On a phone an open overlay holds an entry of the history of
+ * its own (`entry`, lib/sheet-history.ts), so Back closes it before it leaves the page, and closing it takes the entry
+ * back out. Without one, a step through the history closes it, since the page under it is then another one. It asks
+ * once the page stands for the new address: the router draws that in a transition, and this one is drawn with it. An
+ * overlay the address opens has closed by itself then, and closing it again would take the reader one more step back.
  */
-function useClosedByHistory(open: boolean, close: () => void) {
+function useClosedByHistory(open: boolean, close: () => void, entry: boolean) {
   const [steps, setSteps] = useState(0)
   const handled = useRef(0)
+  const holds = open && entry
   useEffect(() => {
-    if (!open) return
     const step = () => startTransition(() => setSteps((count) => count + 1))
+    if (holds) return holdSheetEntry(step)
+    if (!open) return
     window.addEventListener("popstate", step)
     return () => window.removeEventListener("popstate", step)
-  }, [open])
+  }, [open, holds])
   useLayoutEffect(() => {
     if (steps === handled.current) return
     handled.current = steps
@@ -56,14 +61,29 @@ function useClosedByHistory(open: boolean, close: () => void) {
 }
 
 /**
+ * Whether an overlay holds an entry of the history of its own while it is open on a phone, so Back closes it. Off for
+ * one that keeps an entry of its own through the router, as the Wiki's skin viewer does.
+ */
+type HistoryEntryProp = { historyEntry?: boolean }
+
+/**
  * The phone's bottom sheet. It closes by a tap on the dimmed page above it, by Escape, or by dragging it down from
  * anywhere once its content is scrolled to the top, and when the reader goes back. A sheet opened from inside another
- * one never stacks over it: it becomes a page of that sheet, with a way back ("sheet-pages").
+ * one never stacks over it: it becomes a page of that sheet, with a way back ("sheet-pages"), and shares the entry of
+ * the history the sheet holds.
  */
-export function PublicDrawer(props: ComponentProps<typeof DrawerPrimitive.Root>) {
+export function PublicDrawer({
+  historyEntry = true,
+  ...props
+}: ComponentProps<typeof DrawerPrimitive.Root> & HistoryEntryProp) {
   const nested = useContext(DrawerDepth)
   const hosted = useSheetHost()
-  useClosedByHistory(props.open === true, () => props.onOpenChange?.(false))
+  const compact = usePageLayout() === "compact"
+  useClosedByHistory(
+    props.open === true,
+    () => props.onOpenChange?.(false),
+    compact && historyEntry && !(nested && hosted),
+  )
   if (nested && hosted)
     return (
       <SheetPageRootProvider open={props.open} defaultOpen={props.defaultOpen} onOpenChange={props.onOpenChange}>
@@ -118,11 +138,12 @@ export function PublicDrawerContent({
   )
 }
 
-type RootProps = ComponentProps<typeof DialogBase.Dialog> & { mobileDrawer?: boolean }
+type RootProps = ComponentProps<typeof DialogBase.Dialog> & { mobileDrawer?: boolean } & HistoryEntryProp
 
 function OverlayRoot({
   kind,
   mobileDrawer = true,
+  historyEntry = true,
   open: controlled,
   defaultOpen = false,
   onOpenChange,
@@ -136,8 +157,8 @@ function OverlayRoot({
     setLocalOpen(next)
     onOpenChange?.(next)
   }
-  // On a phone the drawer below closes itself.
-  useClosedByHistory(open && !mobile, () => change(false))
+  // On a phone the drawer below closes itself. A dialog or a menu that stays one on a phone holds an entry there too.
+  useClosedByHistory(open && !mobile, () => change(false), isMobile && historyEntry)
   const Root = mobile
     ? PublicDrawer
     : kind === "dialog"
@@ -147,7 +168,7 @@ function OverlayRoot({
         : PopoverBase.Popover
   return (
     <OverlayContext.Provider value={{ mobile, close: () => change(false) }}>
-      <Root {...props} open={open} onOpenChange={change} {...(mobile ? { modal: true } : {})} />
+      <Root {...props} open={open} onOpenChange={change} {...(mobile ? { modal: true, historyEntry } : {})} />
     </OverlayContext.Provider>
   )
 }

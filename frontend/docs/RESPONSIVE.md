@@ -29,6 +29,7 @@ Không dùng `order` trong CSS hay để `flex-wrap` tự quyết định thứ 
 - Tiêu đề cột và nhãn nút không xuống dòng. Bảng không đủ chỗ thì ẩn cột phụ trước.
 - Nút bấm trên màn hình cảm ứng cao tối thiểu 36px, nên 40px trên compact. Ô nhập trên điện thoại dùng chữ 16px để iPhone không tự phóng to trang.
 - Khi đổi kiểu xem hoặc đổi mục, trang không được nhảy vị trí.
+- **Back đóng tấm đang mở trước khi rời trang.** Trên compact, tấm trượt, hộp thoại hay menu của `public-overlay` (`PublicDrawer`, `Dialog`, `Popover`, `DropdownMenu`) khi mở thêm một bước vào lịch sử, cùng địa chỉ, có dấu trong `history.state` (`lib/sheet-history.ts`). Back hay vuốt quay lại chỉ đóng tấm; đóng bằng nút, chạm ra ngoài, kéo xuống hay Esc thì bước ấy cũng được lấy lại. Bấm liên kết trong tấm thì trang mới thay chỗ bước của tấm, nên Back sau đó về thẳng trang dưới tấm. Lọc hay sắp xếp trong tấm vẫn giữ trên địa chỉ khi tấm đóng. Router của app không biết các bước này: mỗi app gọi `connectSheetHistory()` trong `main.tsx` trước khi tạo router. Tấm tự giữ một bước qua router (trình xem trang phục của Wiki) tắt bằng `historyEntry={false}`.
 
 ## Component dùng chung
 
