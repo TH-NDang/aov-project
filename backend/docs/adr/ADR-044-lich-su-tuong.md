@@ -56,7 +56,7 @@ như không ghi ngày tướng được vẽ lại (chỉ Arthur và Veera có k
 - Riêng loại `NEW_LOOK` được để trống ngày: không có `happenedOn` thì cũng không có `datePrecision` (migration `V116`).
   Các loại khác vẫn bắt buộc có ngày; thiếu ngày trả 422 `HERO_INVALID_CONTENT`.
 - Dấu ấn chưa rõ ngày đứng sau mọi mốc có ngày. Wiki ghi "Chưa rõ ngày" ở chỗ của ngày; Admin có lựa chọn "Chưa rõ"
-  trong ô "Biết tới" khi loại là ngoại hình mới.
+  trong ô "Biết tới" khi loại là ảnh cũ (`NEW_LOOK`).
 - Ảnh cũ là media bình thường (ADR-017): chủ sở hữu Tencent Games, nguồn là trang tệp trên Liquipedia, nên nút nguồn
   của ảnh trên Wiki ghi đúng ai giữ bản quyền. Công cụ `research/hero-old-art` tải ảnh lên và tạo các dấu ấn này.
 - Khi tìm được ngày, biên tập viên sửa dấu ấn và chọn độ chính xác như mọi dấu ấn khác.
@@ -76,3 +76,15 @@ vẽ lại. Chủ dự án muốn ảnh mang tên của trang phục đó theo n
 - Tên trang phục đổi ở một chỗ thì ảnh cũ đổi theo; thiếu bản dịch thì dùng ngôn ngữ dự phòng như mục Trang phục.
 - Admin có ô chọn trang phục cho từng ảnh trong dấu ấn. Công cụ `research/hero-old-art` gắn trang phục cho các ảnh
   đã đối chiếu chắc; ảnh còn phải đoán để trống tới khi chủ dự án xác nhận.
+
+## Bổ sung 16/12/2026 — gọi là "Ảnh cũ"
+
+Chủ dự án thấy chữ "Ngoại hình mới" và các câu "trước lần vẽ lại" không hợp với các dấu ấn này: thứ người đọc cần biết
+chỉ là đây là ảnh cũ. Một số ảnh còn là trang phục đã bị bỏ khỏi game, không hề được vẽ lại.
+
+- Loại `NEW_LOOK` giữ khóa trong dữ liệu và API, nhưng Wiki và Admin gọi tên là "Ảnh cũ"/"Old art". Admin gợi ý thêm ảnh
+  mặc định hay trang phục trước đây của tướng.
+- Wiki không in tiêu đề dấu ấn khi tiêu đề chỉ nhắc lại tên loại, nên dấu ấn có tiêu đề "Ảnh cũ" hiện một lần chữ
+  "Ảnh cũ" cạnh ngày.
+- Công cụ `research/hero-old-art` ghi tiêu đề "Ảnh cũ"/"Old art" và không ghi phần mô tả. Ảnh trang phục đã bị bỏ khỏi
+  game giữ tên tiếng Anh của Liquipedia.
