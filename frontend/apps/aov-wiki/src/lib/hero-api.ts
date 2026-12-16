@@ -490,9 +490,9 @@ export type HeroHistoryKind = "RELEASE" | "REPLACED" | "RENAMED" | "NEW_LOOK" | 
 export interface HeroHistoryEntry {
   id: string
   kind: HeroHistoryKind
-  /** yyyy-mm-dd; only the month or year counts when the precision says so. */
-  happenedOn: string
-  datePrecision: "DAY" | "MONTH" | "YEAR"
+  /** yyyy-mm-dd; only the month or year counts when the precision says so. Left out for an old look of unknown date. */
+  happenedOn?: string | null
+  datePrecision?: "DAY" | "MONTH" | "YEAR" | null
   patchVariantId?: string
   /** The replaced hero or the old name. */
   formerName?: string
@@ -500,7 +500,8 @@ export interface HeroHistoryEntry {
   locale: string
   title: string
   body: string
-  images: { label?: string | null; asset: HeroMedia }[]
+  /** `skinKey` is the hero's skin a picture shows; the Wiki then calls it by that skin's name and `label` is a note. */
+  images: { label?: string | null; skinKey?: string | null; asset: HeroMedia }[]
 }
 
 /** The hero's written moments, and when it came out in the market read (ADR-044, ADR-053). */
