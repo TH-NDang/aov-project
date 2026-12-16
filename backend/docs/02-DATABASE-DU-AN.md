@@ -803,7 +803,8 @@ lưu ở đây.
 
 `hero.hero_history_text`: lời của dấu ấn, một dòng mỗi ngôn ngữ, PK `(entry_id, locale)`, `title` 1–120 ký tự, `body`
 tối đa 2000 ký tự. `hero.hero_history_image`: ảnh của dấu ấn theo thứ tự `position`, `asset_id` (logical ref tới
-`media.media_asset`, không trùng trong một dấu ấn) và `label` tối đa 80 ký tự. Hai bảng xóa theo dấu ấn
+`media.media_asset`, không trùng trong một dấu ấn), `label` tối đa 80 ký tự và `skin_key` tối đa 64 ký tự, là trang
+phục của chính tướng mà ảnh thể hiện (ứng dụng kiểm tra với `hero.hero_skin`, `V117`). Hai bảng xóa theo dấu ấn
 (`ON DELETE CASCADE`).
 
 ### Ngày ra mắt của tướng và trang phục

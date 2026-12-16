@@ -60,3 +60,19 @@ như không ghi ngày tướng được vẽ lại (chỉ Arthur và Veera có k
 - Ảnh cũ là media bình thường (ADR-017): chủ sở hữu Tencent Games, nguồn là trang tệp trên Liquipedia, nên nút nguồn
   của ảnh trên Wiki ghi đúng ai giữ bản quyền. Công cụ `research/hero-old-art` tải ảnh lên và tạo các dấu ấn này.
 - Khi tìm được ngày, biên tập viên sửa dấu ấn và chọn độ chính xác như mọi dấu ấn khác.
+
+## Bổ sung 16/12/2026 — ảnh cũ gọi theo tên trang phục
+
+Phần lớn ảnh cũ là ảnh của một trang phục tướng vẫn còn (trang phục mặc định hoặc một trang phục khác), chỉ là đã được
+vẽ lại. Chủ dự án muốn ảnh mang tên của trang phục đó theo ngôn ngữ người đọc thay vì tên tiếng Anh của Liquipedia.
+
+- Mỗi ảnh của dấu ấn có thể ghi `skinKey`, là khóa trang phục của chính tướng đó (bảng `hero.hero_skin`, migration
+  `V117`). Khóa không thuộc tướng trả 422 `HERO_INVALID_CONTENT`. Bỏ trống khi ảnh không phải trang phục, như icon kỹ
+  năng.
+- Wiki đặt tên ảnh theo trang phục, lấy từ danh mục trang phục công khai theo ngôn ngữ đang đọc (cùng nguồn với mục
+  Trang phục của trang tướng). Trang phục gốc `<mã tướng>-mac-dinh-1` không có trong danh mục nên Wiki gọi là
+  "Mặc định"/"Default". `label` khi đó là ghi chú đứng sau tên, như khoảng năm ảnh được dùng; ảnh không gắn trang phục
+  vẫn dùng `label` làm tên như trước.
+- Tên trang phục đổi ở một chỗ thì ảnh cũ đổi theo; thiếu bản dịch thì dùng ngôn ngữ dự phòng như mục Trang phục.
+- Admin có ô chọn trang phục cho từng ảnh trong dấu ấn. Công cụ `research/hero-old-art` gắn trang phục cho các ảnh
+  đã đối chiếu chắc; ảnh còn phải đoán để trống tới khi chủ dự án xác nhận.
