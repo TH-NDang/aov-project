@@ -124,7 +124,7 @@ class EntryTest(unittest.TestCase):
         self.assertIsNone(body["happenedOn"])
         self.assertIsNone(body["datePrecision"])
         self.assertEqual(body["sourceUrl"], "https://liquipedia.net/honorofkings/nakroth")
-        self.assertEqual(body["texts"][0]["body"], "Ảnh mặc định và trang phục của tướng trước lần vẽ lại.")
+        self.assertEqual(body["texts"], [{"locale": "vi-VN", "title": "Ảnh cũ"}, {"locale": "en-US", "title": "Old art"}])
         self.assertEqual(body["images"], [{"assetId": "a1", "label": "Mặc định"}, {"assetId": "a2", "label": "Nightmare"}])
         source = old_art.media_source(skins["images"][1], manifest())
         self.assertEqual((source["ownerName"], source["label"], source["type"]), ("Tencent Games", "Liquipedia", "COMMUNITY"))
@@ -143,31 +143,25 @@ class EntryTest(unittest.TestCase):
             {"assetId": "a3", "label": "Old Guard"},
         ])
 
-    def test_a_skin_no_longer_in_the_game_is_named_as_gone_rather_than_redrawn(self):
-        mixed = moment(image("Nakroth/a.jpg"), image("Nakroth/b.jpg", "SKIN", "Nightmare", removed=True),
-                       image("Nakroth/c.jpg", "SKIN", "Demonic", removed=True))
-        self.assertEqual([(text["title"], text["body"]) for text in old_art.moment_texts(mixed)], [
-            ("Ảnh cũ trước khi vẽ lại",
-             "Ảnh mặc định của tướng trước lần vẽ lại. Trang phục Nightmare và Demonic nay đã bị bỏ khỏi game."),
-            ("Art before the redraw", "The hero's default art before it was redrawn. "
-                                      "The Nightmare and Demonic skins have since been removed from the game."),
-        ])
-        alone = moment(image("Thane/a.jpg", "SKIN", "Chief Knight", removed=True))
-        self.assertEqual([(text["title"], text["body"]) for text in old_art.moment_texts(alone)], [
-            ("Trang phục đã bỏ", "Trang phục Chief Knight nay đã bị bỏ khỏi game."),
-            ("Removed skin", "The Chief Knight skin has since been removed from the game."),
-        ])
+    def test_every_old_art_moment_is_titled_old_art_with_no_body(self):
+        for old in (moment(image("Nakroth/a.jpg"), image("Nakroth/b.jpg", "SKIN", "Nightmare", removed=True)),
+                    moment(image("Thane/a.jpg", "SKIN", "Chief Knight", removed=True)),
+                    moment(image("Arthur/a.jpg"), on="2018-01-01", precision="YEAR")):
+            self.assertEqual(old_art.moment_texts(old),
+                             [{"locale": "vi-VN", "title": "Ảnh cũ"}, {"locale": "en-US", "title": "Old art"}])
+
+    def test_only_a_skin_the_hero_no_longer_has_is_marked_removed(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "m.json"
             path.write_text(json.dumps(manifest(hero("airi", moment(image("Airi/a.jpg", removed=True))))))
             with self.assertRaisesRegex(ValueError, "removed"):
                 old_art.load_manifest(path)
 
-    def test_a_dated_redraw_keeps_its_year(self):
+    def test_a_dated_old_look_keeps_its_year(self):
         redraw = moment(image("Arthur/a.jpg", label="Mặc định 2017–2018"), on="2018-01-01", precision="YEAR")
         body = old_art.entry_body(hero("arthur", redraw), redraw, {"Arthur/a.jpg": "a1"})
         self.assertEqual((body["happenedOn"], body["datePrecision"]), ("2018-01-01", "YEAR"))
-        self.assertEqual(body["texts"][1]["title"], "Default art redrawn")
+        self.assertEqual(body["texts"][1], {"locale": "en-US", "title": "Old art"})
 
 
 class RunTest(unittest.TestCase):

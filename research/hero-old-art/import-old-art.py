@@ -8,7 +8,8 @@ for art Liquipedia gives no date for, a dated one where it gives years (Arthur, 
 An image matched to one of the hero's skins carries its skin key, so the Wiki calls it by that skin's name in each
 language; its label is then only a note such as the years. A dry run prints the skin's Vietnamese and English names from
 the hero's published skins. A key the hero does not have is left out and the image keeps a plain label. A skin that is
-no longer in the game is marked removed: it keeps Liquipedia's name and the moment's text says it is gone.
+no longer in the game is marked removed and keeps Liquipedia's name. Every moment is titled "Ảnh cũ" / "Old art" with
+no body, so the Wiki card is just the date, "Ảnh cũ" and the pictures.
 
 Nothing is written without --apply. A moment the hero already has (same kind, source page and date) is left alone, so
 a run can be repeated. Uploads are checkpointed in .local-state/old-art.json and every write is appended to
@@ -97,43 +98,10 @@ def read_archive(zip_path, manifest, heroes=None):
     return images
 
 
-def joined(names, last):
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" {last} " + names[-1]
-
-
 def moment_texts(moment):
-    """The moment's title and body in Vietnamese and English, by what its pictures show.
-
-    Redrawn art is "before the redraw"; a skin no longer in the game is named and said to be gone, not redrawn.
-    """
-    if moment["happenedOn"]:
-        return [
-            {"locale": "vi-VN", "title": "Vẽ lại ảnh mặc định", "body": "Ảnh mặc định dùng tới lần vẽ lại này."},
-            {"locale": "en-US", "title": "Default art redrawn", "body": "The default art used until this redraw."},
-        ]
-    redrawn = {image["kind"] for image in moment["images"] if not image.get("removed")}
-    gone = [image["label"] for image in moment["images"] if image.get("removed")]
-    if redrawn == {"DEFAULT"}:
-        vi, en = "Ảnh mặc định của tướng trước lần vẽ lại", "The hero's default art before it was redrawn"
-    elif redrawn == {"SKIN"}:
-        vi, en = "Ảnh trang phục trước lần vẽ lại", "Skin art before it was redrawn"
-    elif redrawn:
-        vi, en = ("Ảnh mặc định và trang phục của tướng trước lần vẽ lại",
-                  "The hero's default and skin art before they were redrawn")
-    else:
-        vi = en = ""
-    sentences_vi, sentences_en = ([vi], [en]) if redrawn else ([], [])
-    if gone:
-        plural = len(gone) > 1
-        sentences_vi.append(f"Trang phục {joined(gone, 'và')} nay đã bị bỏ khỏi game")
-        sentences_en.append(f"The {joined(gone, 'and')} skin{'s have' if plural else ' has'} since been removed "
-                            "from the game")
-    titles = (("Ảnh cũ trước khi vẽ lại", "Art before the redraw") if redrawn
-              else ("Trang phục đã bỏ", "Removed skin" + ("s" if len(gone) > 1 else "")))
-    return [
-        {"locale": "vi-VN", "title": titles[0], "body": ". ".join(sentences_vi) + "."},
-        {"locale": "en-US", "title": titles[1], "body": ". ".join(sentences_en) + "."},
-    ]
+    """The moment's title in Vietnamese and English. The pictures and their captions say the rest, so there is no body:
+    the title "Ảnh cũ" repeats the kind's name and the Wiki shows it once, beside the date."""
+    return [{"locale": "vi-VN", "title": "Ảnh cũ"}, {"locale": "en-US", "title": "Old art"}]
 
 
 def media_source(image, manifest):

@@ -1,7 +1,7 @@
 # Ảnh tướng cũ từ Liquipedia
 
 `import-old-art.py` đưa 37 ảnh cũ của 29 tướng, lấy từ thẻ "Old Arts" trên trang tướng của Liquipedia ngày 16/12/2026,
-vào Media rồi ghi thành dấu ấn "Ngoại hình mới" trong mục Lịch sử của từng tướng
+vào Media rồi ghi thành dấu ấn "Ảnh cũ" trong mục Lịch sử của từng tướng
 ([ADR-044](../../backend/docs/adr/ADR-044-lich-su-tuong.md), bổ sung 16/12/2026).
 
 ## Dữ liệu
@@ -20,10 +20,11 @@ vào Media rồi ghi thành dấu ấn "Ngoại hình mới" trong mục Lịch 
   (Cung thủ bóng đêm). `plainLabel` là chú thích dùng khi tướng chưa có trang phục ấy trên máy chủ đang ghi.
 - 6 ảnh trang phục còn lại được coi là trang phục đã bị bỏ khỏi game, không phải bản cũ của một trang phục hiện có. Chủ
   dự án nhận định vậy với Nakroth Nightmare và Demonic, Zephys Sentinel, Thane Chief Knight (16/12/2026); Zuka Bodhi và
-  Omega Real Steel không khớp trang phục nào của tướng nên xếp cùng. Các ảnh này có `removed: true`, giữ tên tiếng Anh
-  như Liquipedia ghi, và lời của dấu ấn nói các trang phục đó nay đã bị bỏ khỏi game. Thane chỉ có ảnh trang phục này
-  nên dấu ấn của Thane có tên "Trang phục đã bỏ". Nếu sau này thấy một ảnh là bản cũ của trang phục hiện có, thay
-  `removed` bằng `skinKey` và `plainLabel`, hoặc chọn trang phục cho ảnh trong Admin.
+  Omega Real Steel không khớp trang phục nào của tướng nên xếp cùng. Các ảnh này có `removed: true` và giữ tên tiếng Anh
+  như Liquipedia ghi. Nếu sau này thấy một ảnh là bản cũ của trang phục hiện có, thay `removed` bằng `skinKey` và
+  `plainLabel`, hoặc chọn trang phục cho ảnh trong Admin.
+- Mọi dấu ấn có tiêu đề "Ảnh cũ"/"Old art" và không có mô tả: thẻ trên Wiki chỉ gồm ngày (hoặc "Chưa rõ ngày"), chữ
+  "Ảnh cũ" và các ảnh.
 
 ## Bản quyền và ghi nguồn
 
