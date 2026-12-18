@@ -2,7 +2,7 @@ import { useMemo } from "react"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import type { CompetitionParticipant } from "@aov/community-contracts"
 import { byRecency } from "./competition-model"
-import { matchingCompetitions } from "./search-model"
+import { distinctSuggestions, matchingCompetitions } from "./search-model"
 import { PAGE_SCOPES, pageListQuery, postSearchQuery, type PageScope } from "./search-queries"
 import { competitionCatalogQuery, participantsQuery } from "./tournament-api"
 import {
@@ -13,11 +13,11 @@ import {
   postSuggestion,
   REMOTE_FROM,
   type Suggestion,
-  type SuggestionKey,
+  type TabKey,
 } from "./use-search-suggestions"
 
 /** What the search panel shows: every kind together, or all of one kind. */
-export type SearchTab = "all" | SuggestionKey
+export type SearchTab = "all" | TabKey
 
 /** A part of a kind's list, with what loads more of it. */
 export type KindSection = {
@@ -69,8 +69,10 @@ export function useSearchKindList(tab: SearchTab, term: string): KindSection[] {
       {
         key: tab,
         // Ranked page by page, so what is already shown never moves when the next page arrives.
-        items: (people.data?.pages ?? []).flatMap((page) =>
-          byRank(page.items.map((item) => participantSuggestion(item, term))),
+        items: distinctSuggestions(
+          (people.data?.pages ?? []).flatMap((page) =>
+            byRank(page.items.map((item) => participantSuggestion(item, term))),
+          ),
         ),
         more: loader(people),
         pending: people.isPending,
@@ -80,8 +82,8 @@ export function useSearchKindList(tab: SearchTab, term: string): KindSection[] {
     return [organizations, circuits, creators].map((query, index) => ({
       key: PAGE_SCOPES[index]!.personRole || PAGE_SCOPES[index]!.kind,
       label: scopeName(PAGE_SCOPES[index]!),
-      items: (query.data?.pages ?? []).flatMap((page) =>
-        byRank(page.items.map((profile) => pageSuggestion(profile, term))),
+      items: distinctSuggestions(
+        (query.data?.pages ?? []).flatMap((page) => byRank(page.items.map((profile) => pageSuggestion(profile, term)))),
       ),
       more: loader(query),
       pending: query.isPending,

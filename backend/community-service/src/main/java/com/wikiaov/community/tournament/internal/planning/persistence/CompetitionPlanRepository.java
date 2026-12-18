@@ -106,25 +106,32 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
                    ORDER BY tournament.document_date(c.starts) DESC NULLS LAST, c.id) AS newest
             FROM competition c
             CROSS JOIN LATERAL jsonb_each(c.members) e
-        ), participant AS (
-          SELECT s.*, lower(coalesce(s.content->>'name', s.content->>'nickname')) AS label
+        ), ranked AS (
+          SELECT s.*, lower(coalesce(s.content->>'name', s.content->>'nickname')) AS label,
+                 tournament.search_rank(tournament.search_key(:query), tournament.search_names(
+                     ARRAY[s.content->>'name', s.content->>'nickname', s.content->>'shortName', s.content->>'code']
+                     || tournament.alias_array(s.content->'aliases'))) AS match,
+                 CASE WHEN :query = '' THEN 0
+                      ELSE tournament.name_words(coalesce(s.content->>'name', s.content->>'nickname')) END AS words
             FROM seen s
            WHERE s.newest = 1 AND (:country = '' OR s.content->>'country' = :country)
-             AND lower(concat_ws(' ', s.content->>'name', s.content->>'shortName', s.content->>'nickname',
-                                 s.content->>'aliases')) LIKE lower(concat('%', :query, '%'))
+        ), participant AS (
+          SELECT * FROM ranked WHERE match < 6
         )
         """;
 
     /**
      * Who takes part in published competitions: {@code collection} is the part of a snapshot to read, teams, players or
-     * people. Each stands once, as the newest competition names it, those seen last first. The rows of the page are
+     * people. Each stands once, as the newest competition names it. A search matches the names, short name, code and
+     * aliases folded and word by word ({@code search_rank} of V051): the closest match comes first, then the name with
+     * the fewest words, then those seen last. The rows of the page are
      * chosen before their team and roles are looked up, which reads the whole snapshot of each. Native: unfolds the maps
      * of the jsonb published snapshots.
      */
     @Query(value = PARTICIPANTS + """
         , chosen AS (
           SELECT * FROM participant
-           ORDER BY starts_on DESC NULLS LAST, competitions DESC, label, id
+           ORDER BY match, words, starts_on DESC NULLS LAST, competitions DESC, label, id
            LIMIT :size OFFSET :start
         )
         SELECT CAST(s.id AS uuid) AS id, CAST(s.content AS text) AS content, s.competitions AS competitions,
@@ -148,7 +155,7 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
                            jsonb_array_elements(coalesce(match.value -> 'broadcast', '[]')) l) line
              WHERE line.value->>'pageId' = s.id
           ) done ON :collection = 'people'
-         ORDER BY s.starts_on DESC NULLS LAST, s.competitions DESC, s.label, s.id
+         ORDER BY s.match, s.words, s.starts_on DESC NULLS LAST, s.competitions DESC, s.label, s.id
         """, nativeQuery = true)
     List<ParticipantRow> participants(String collection, String query, String country, int size, long start);
 
