@@ -44,6 +44,13 @@
   line-height: 20px;
   list-style: none;
 }
+/* Why a competition played with the standard draft has no statistics tab. */
+.tn-format-note {
+  margin: 12px 0 0;
+  color: var(--hub-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
 /* The updates in the order they were used, on a line of time that runs down the card. */
 .tn-patches {
   display: grid;
