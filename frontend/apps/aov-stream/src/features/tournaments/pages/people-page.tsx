@@ -11,6 +11,7 @@ import { ParticipantCard } from "../../../components/participant-list"
 import { PlaceTrail, useSections } from "../../../components/place-trail"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamHead } from "../../../components/stream-head"
+import { peopleListMeta } from "../../../lib/seo/page-meta"
 import { StreamShell } from "../../../components/stream-shell"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { PEOPLE_LISTS } from "../../../lib/people-lists"
@@ -75,7 +76,6 @@ export function PeoplePage() {
       },
       { replace: true },
     )
-  const title = text(...list.name)
   return (
     <StreamShell
       search={{
@@ -85,13 +85,7 @@ export function PeoplePage() {
         placeholder: text(`Tìm ${list.name[0].toLowerCase()}…`, `Search ${list.name[1].toLowerCase()}…`),
       }}
     >
-      <StreamHead
-        title={`${title} — AOV Stream`}
-        description={text(
-          `${list.name[0]} các giải đấu Liên Quân Mobile trên AOV Stream.`,
-          `${list.name[1]} of Arena of Valor tournaments on AOV Stream.`,
-        )}
-      />
+      <StreamHead {...peopleListMeta(kind, text)} />
       <div className="cp-container pp-page">
         {/* On a phone the bar's own Tournaments tab already says where the list stands. */}
         {!compact && <PlaceTrail places={[tournaments]} />}

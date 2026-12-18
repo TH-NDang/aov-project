@@ -6,6 +6,7 @@
     <link rel="icon" type="image/svg+xml" href="/src/assets/stream-owl.svg" />
     <meta name="theme-color" content="#121220" />
     <title data-static-head>AOV Stream — Giải đấu Liên Quân Mobile</title>
+    <!-- seo:head -->
     <meta
       data-static-head
       name="description"
@@ -18,10 +19,27 @@
       property="og:description"
       content="Lịch thi đấu, kết quả, bảng xếp hạng, đội tuyển và tuyển thủ các giải đấu Liên Quân Mobile."
     />
+    <!-- /seo:head -->
+    <!-- A static page carries what it says inside [data-prerendered]: shown only to readers without JavaScript. -->
+    <style>
+      [data-prerendered] {
+        display: none;
+      }
+    </style>
+    <noscript>
+      <style>
+        [data-prerendered] {
+          display: block;
+          max-width: 60rem;
+          margin: 0 auto;
+          padding: 1rem;
+        }
+      </style>
+    </noscript>
     <script src="/theme-init.js"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!-- seo:body --></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -13,8 +13,8 @@ import { teamRecord, type TeamRecord } from "./standings-model.ts"
 const startOf = (view: CompetitionView) =>
   Date.parse(view.content.tournament.startsOn || "") || Date.UTC(view.content.tournament.year || 0, 0, 1)
 
-/** Competitions by when they started, the newest first. */
-const newestFirst = (views: CompetitionView[]) => [...views].sort((a, b) => startOf(b) - startOf(a))
+/** Competitions by when they started, the newest first; the order the API gave stays among those of one day. */
+export const newestFirst = (views: CompetitionView[]) => [...views].sort((a, b) => startOf(b) - startOf(a))
 
 /**
  * The place a team took in a competition: its line of the final table, or where the podium puts it, so a team out in
