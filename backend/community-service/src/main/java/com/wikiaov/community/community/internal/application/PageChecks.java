@@ -6,6 +6,7 @@ import com.wikiaov.community.community.internal.domain.PageRules;
 import com.wikiaov.community.community.internal.domain.PostContent;
 import com.wikiaov.community.platform.ApiException;
 import java.util.function.Supplier;
+import org.jspecify.annotations.Nullable;
 
 /** Runs the page rules of the domain for the use cases and answers a broken rule as PAGE_INVALID_CONTENT. */
 public final class PageChecks {
@@ -24,8 +25,8 @@ public final class PageChecks {
         return check(() -> PageRules.postKindFilter(kind));
     }
 
-    public static String searchPattern(String query) {
-        return check(() -> PageRules.searchPattern(query));
+    public static @Nullable String searchText(String query) {
+        return check(() -> PageRules.searchText(query));
     }
 
     public static void live(String url, String title) {

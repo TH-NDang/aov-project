@@ -7,6 +7,7 @@ import com.wikiaov.community.community.internal.application.PageViews.Post;
 import com.wikiaov.community.community.internal.application.PageViews.Report;
 import com.wikiaov.community.community.internal.domain.NotificationKind;
 import com.wikiaov.community.community.internal.domain.PageAuditAction;
+import com.wikiaov.community.community.internal.domain.PageContent;
 import com.wikiaov.community.community.internal.domain.PageContent.Role;
 import com.wikiaov.community.community.internal.domain.PageRules;
 import com.wikiaov.community.community.internal.domain.PostContent;
@@ -92,13 +93,18 @@ public class PageCommunity {
         return PageSlice.from(views(posts.visibleTo(pageId, actor.key(), PageProfiles.paging(page, size)), actor));
     }
 
-    /** The public feed across published pages; anonymous readers never see their own likes. */
+    /**
+     * The public feed across published pages; anonymous readers never see their own likes. A search keeps the posts
+     * holding each of its words, the closest first.
+     */
     @Transactional(readOnly = true)
     public PageSlice<FeedPost> latest(String kind, String query, int page, int size) {
         var filter = PageChecks.postKindFilter(kind);
-        var pattern = PageChecks.searchPattern(query);
-        return feedView(
-                posts.published(null, filter, pattern, PageProfiles.paging(page, size)),
+        var search = PageChecks.searchText(query);
+        var paging = PageProfiles.paging(page, size);
+        return feedView(search == null
+                ? posts.published(null, filter, paging)
+                : posts.search(search, filter, PostStatus.PUBLISHED.name(), PageContent.Kind.CIRCUIT.name(), paging),
                 null);
     }
 
@@ -107,8 +113,7 @@ public class PageCommunity {
         var actor = CommunityActor.require();
         var filter = PageChecks.postKindFilter(kind);
         return feedView(
-                posts.published(following ? actor.key() : null, filter, null,
-                        PageProfiles.paging(page, size)),
+                posts.published(following ? actor.key() : null, filter, PageProfiles.paging(page, size)),
                 actor);
     }
 
