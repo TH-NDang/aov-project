@@ -1,6 +1,7 @@
 import { LocalTime } from "@aov/ui/components/local-time"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { WikiIcon } from "../../components/wiki-icon"
+import { TestServerMark } from "../../components/wiki-marks"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { releaseDateValue, type PatchRelease } from "../../lib/updates-api"
 import "./test-server-lead.css"
@@ -54,18 +55,7 @@ export function TestServerLead({
           },
         ]}
       />
-      {tag && <TestServerTag />}
-    </span>
-  )
-}
-
-/** The test server mark: a dashed pill with the flask. */
-export function TestServerTag() {
-  const text = useWikiText()
-  return (
-    <span className="wiki-test-tag">
-      <WikiIcon name="flask" size={14} />
-      {text("Máy chủ thử nghiệm", "Test server")}
+      {tag && <TestServerMark className="wiki-test-mark" />}
     </span>
   )
 }

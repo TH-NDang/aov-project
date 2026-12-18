@@ -49,6 +49,12 @@
   /* Short facts in a row (MetaFacts of @aov/ui): lavender pictures, round plates. */
   --aov-facts-icon: var(--aov-accent);
   --aov-facts-chip-radius: var(--aov-radius-pill);
+  /* What a lettered mark (LabelMark of @aov/ui) opens: the night of the dark theme on both, so the marks glow on it. */
+  --aov-mark-panel-ground: var(--aov-stream-ink);
+  --aov-mark-panel-ink: var(--aov-stream-mist);
+  --aov-mark-panel-soft: var(--aov-stream-text-soft);
+  --aov-mark-panel-edge: var(--aov-stream-indigo-line);
+  --aov-mark-panel-ring: var(--hub-accent);
   /* Small capitals and labels written on artwork, which stays dark in both themes. */
   --hub-art-accent: var(--aov-stream-tan);
   --hub-indigo: var(--aov-info);

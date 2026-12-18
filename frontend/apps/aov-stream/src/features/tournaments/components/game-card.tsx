@@ -71,7 +71,7 @@ export function GameRow({ game, bare = false }: { game: PublishedGame; bare?: bo
               <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
               <span className="tn-game-name">
                 <strong title={team?.name}>{unbroken(name)}</strong>
-                {won && <VictoryMark className="tn-win" />}
+                {won && <VictoryMark className="tn-win" inside />}
               </span>
             </span>
             {!bare && <PickStrip game={game} side={side} slot={slot} />}

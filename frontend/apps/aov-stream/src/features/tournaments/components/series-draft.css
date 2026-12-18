@@ -89,7 +89,7 @@
 .tn-pool td[data-lost] > .tn-pool-cell {
   opacity: 0.5;
 }
-/* The MVP of a game wears the plate across the foot of the hero it played. */
+/* The MVP of a game wears the star at the foot of the hero it played. */
 .tn-pool-mvp {
   position: absolute;
   bottom: -6px;
