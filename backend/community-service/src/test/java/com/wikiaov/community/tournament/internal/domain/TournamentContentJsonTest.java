@@ -42,6 +42,18 @@ class TournamentContentJsonTest {
     }
 
     @Test
+    void aTournamentKeepsLostVideosOnlyWhenTheyAreLost() {
+        var lost = json.readValue("{\"code\":\"c\",\"name\":\"N\",\"region\":\"VN\",\"videosLost\":true}",
+                TournamentContent.Tournament.class);
+        var online = json.readValue("{\"code\":\"c\",\"name\":\"N\",\"region\":\"VN\",\"videosLost\":false}",
+                TournamentContent.Tournament.class);
+
+        assertThat(lost.videosLost()).isTrue();
+        assertThat(online.videosLost()).isNull();
+        assertThat(json.readTree(json.writeValueAsString(online)).has("videosLost")).isFalse();
+    }
+
+    @Test
     void explicitFlagsAreKept() {
         var game = json.readValue("{\"includeUnscoped\":true}", TournamentContent.Game.class);
         var allocation = json.readValue("{\"primary\":true}", TournamentContent.EnchantmentAllocation.class);
