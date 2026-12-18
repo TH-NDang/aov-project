@@ -140,21 +140,26 @@ def entry_body(hero, moment, asset_ids, skin_keys=frozenset()):
     }
 
 
+def skins_section(revision):
+    """The id of a hero revision's skins section, or None. The server names sections in lower case ("skins")."""
+    sections = revision.get("sections") or {}
+    return sections.get("skins") or sections.get("SKINS")
+
+
 def hero_skins(api, hero_id):
     """The hero's skins by key, each with its name per locale (None where only a fallback language has one).
 
     Read from the skins section of the hero's newest published revision, or its newest revision when none is published;
     this also holds the hero's own appearance, which the public skin catalog leaves out.
     """
-    revisions = [item for item in api.call(f"/admin/heroes/{hero_id}")["revisions"]
-                 if (item.get("sections") or {}).get("SKINS")]
+    revisions = [item for item in api.call(f"/admin/heroes/{hero_id}")["revisions"] if skins_section(item)]
     if not revisions:
         return {}
     published = [item for item in revisions if item["state"] == "PUBLISHED"]
     newest = max(published or revisions, key=lambda item: (item.get("publicationSequence") or 0, item["revisionNo"]))
     skins = {}
     for locale in LOCALES:
-        page = api.call(f"/hero-skins-revisions/{newest['sections']['SKINS']}?locale={locale}")
+        page = api.call(f"/hero-skins-revisions/{skins_section(newest)}?locale={locale}")
         for skin in page["content"]["skins"]:
             names = skins.setdefault(skin["skinKey"], {})
             names[locale] = None if skin.get("fallbackApplied") else skin["name"]

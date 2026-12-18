@@ -30,6 +30,20 @@ export type TeamContent = {
   aliases?: string[]
   /** The region whose league the team plays in now, which it represents at international events (ADR-051). */
   region?: CompetitiveRegion | null
+  /** The logos the team used before, oldest first. A publication's copy of the team leaves them out. */
+  formerLogos?: FormerLogo[]
+}
+/**
+ * A logo a team used before. The dates are as exact as the source is: `2018`, `2018-10` or `2018-10-03`. `label` is the
+ * name the team went by under it, or what the logo was for, as the source writes it.
+ */
+export type FormerLogo = {
+  url: string
+  label?: string | null
+  usedFrom?: string | null
+  usedUntil?: string | null
+  /** Where the logo and its dates come from. */
+  sourceUrl?: string | null
 }
 export type CareerStatus = "ACTIVE" | "INACTIVE" | "RETIRED" | "UNKNOWN"
 export type PlayerContent = {
