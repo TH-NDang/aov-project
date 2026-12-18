@@ -218,20 +218,31 @@ export function SkinDirectory() {
     }
   }
 
-  // The heroes of the collection with their faces and ids from the hero list, which the hero filter's list reads too.
+  // Every hero of the hero list, which the hero filter's list reads too, with its face and id: those with no skin yet
+  // can be picked as well. A hero of the collection the list lacks still keeps its place.
   const heroCatalog = useQuery(heroCatalogQuery(scope))
   const heroes = useMemo<FilterOption[]>(() => {
-    const listed = new Map((heroCatalog.data?.items ?? []).map((item) => [item.code, item]))
-    return (query.data?.heroes ?? []).map((option) => {
-      const listedHero = listed.get(option.code)
-      return { ...option, id: listedHero?.id, image: listedHero?.head?.currentVersion?.url ?? option.image }
+    const ofCollection = new Map((query.data?.heroes ?? []).map((option) => [option.code, option]))
+    const listed = (heroCatalog.data?.items ?? []).map((item) => {
+      const option = ofCollection.get(item.code)
+      return {
+        code: item.code,
+        name: option?.name ?? item.name,
+        id: item.id,
+        image: item.head?.currentVersion?.url ?? option?.image,
+      }
     })
+    const codes = new Set(listed.map((option) => option.code))
+    return [...listed, ...(query.data?.heroes ?? []).filter((option) => !codes.has(option.code))]
   }, [heroCatalog.data, query.data])
   const heroCounts = useMemo(() => {
     const counts = new Map<string, number>()
     for (const skin of query.data?.items ?? []) counts.set(skin.heroCode, (counts.get(skin.heroCode) ?? 0) + 1)
     return counts
   }, [query.data])
+  // A hero picked with no skin at all says so, rather than asking the reader to loosen filters that are not the cause.
+  const bareHero =
+    hero && query.data && !heroCounts.get(hero) ? (heroes.find((option) => option.code === hero)?.name ?? hero) : ""
   const freshHeroes = useMemo(
     () => [...new Set(recentSkins(query.data?.items ?? [], scope.locale).map((skin) => skin.heroCode))],
     [query.data, scope.locale],
@@ -298,6 +309,7 @@ export function SkinDirectory() {
         layout={layout}
         columns={columns}
         hasFilters={hasFilters}
+        bareHero={bareHero}
         expanded={expanded}
         focusNext={focusNext}
         retrying={query.isFetching}
