@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Broadcast;
+import com.wikiaov.community.community.internal.channels.application.ChannelViews.PageChannel;
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource;
 import com.wikiaov.community.community.internal.channels.domain.ChannelAddress;
 import com.wikiaov.community.community.internal.domain.PageContent;
@@ -19,9 +20,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
@@ -35,10 +38,57 @@ class PageChannelsTest {
     final FakeYouTube youtube = new FakeYouTube();
 
     PageChannels channels(boolean dataApi, int units) {
+        return channels(dataApi, units, Duration.ofMinutes(30));
+    }
+
+    PageChannels channels(boolean dataApi, int units, Duration videosKept) {
         youtube.dataApi = dataApi;
         var settings = new YouTubeSettings(dataApi ? "key" : null, "https://api", "https://feed", units,
-                Duration.ofHours(24), Duration.ofMinutes(30));
+                Duration.ofHours(24), videosKept);
         return new PageChannels(access, youtube, new YouTubeBudget(units, Clock.systemUTC()), settings);
+    }
+
+    @Test
+    void aListReadsEachPagesFirstChannelAndLeavesOutPagesWithoutOne() {
+        var missing = UUID.randomUUID();
+        var noChannel = UUID.randomUUID();
+        var unreadable = UUID.randomUUID();
+        page(PAGE, "https://www.facebook.com/teamflash", BY_ID, BY_HANDLE);
+        page(noChannel, "https://www.facebook.com/someone");
+        page(unreadable, BY_HANDLE);
+        when(access.published(missing)).thenThrow(PageAccess.missing());
+
+        var list = channels(false, 0).channels(List.of(PAGE, missing, noChannel, unreadable, PAGE));
+
+        assertThat(list).extracting(PageChannel::pageId).containsExactly(PAGE, unreadable);
+        assertThat(list.getFirst().url()).isEqualTo(BY_ID);
+        assertThat(list.getFirst().channel()).isNotNull();
+        assertThat(list.getFirst().channel().title()).isEqualTo("Feed title");
+        assertThat(list.get(1).url()).isEqualTo(BY_HANDLE);
+        assertThat(list.get(1).channel()).isNull();
+    }
+
+    @Test
+    void anOldListOfVideosIsAnsweredWhileANewOneIsRead() throws InterruptedException {
+        page(BY_ID);
+        var service = channels(false, 0, Duration.ofMillis(1));
+        service.channel(PAGE, BY_ID);
+        Thread.sleep(20);
+        youtube.feedFails = true;
+
+        var again = service.channel(PAGE, BY_ID);
+
+        assertThat(again.videos()).extracting(ChannelViews.Video::id).containsExactly("AAAAAAAAAAA", "BBBBBBBBBBB");
+    }
+
+    @Test
+    void aListAsksForOneToAHundredPages() {
+        var tooMany = IntStream.range(0, PageChannels.MAX_PAGES + 1).mapToObj(at -> UUID.randomUUID()).toList();
+        for (var ids : List.of(List.<UUID>of(), tooMany)) {
+            var failure = catchThrowableOfType(ApiException.class, () -> channels(true, 100).channels(ids));
+
+            assertThat(failure.getErrorCode()).isEqualTo(PlatformErrorCode.INVALID_QUERY_PARAMETER);
+        }
     }
 
     @Test
@@ -233,15 +283,19 @@ class PageChannelsTest {
     }
 
     PageRecord page(String... links) {
+        return page(PAGE, links);
+    }
+
+    PageRecord page(UUID id, String... links) {
         var row = new PageRecord();
-        row.setId(PAGE);
+        row.setId(id);
         row.setKind(Kind.TEAM);
         var content = new PageContent("Team Flash", "FL", "VN", null, null, null,
                 java.util.Arrays.stream(links).map(url -> new PageContent.Link("YouTube", url, true)).toList(),
                 List.of(), List.of(), List.of(), List.of(), List.of(), null);
         row.setContent(content);
         row.setPublishedContent(content);
-        when(access.published(PAGE)).thenReturn(row);
+        when(access.published(id)).thenReturn(row);
         return row;
     }
 
@@ -251,7 +305,7 @@ class PageChannelsTest {
     }
 
     static final class FakeYouTube implements YouTubeSource {
-        final List<String> calls = new ArrayList<>();
+        final List<String> calls = Collections.synchronizedList(new ArrayList<>());
         boolean dataApi;
         boolean feedFails;
         boolean quotaRefused;

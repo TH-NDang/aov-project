@@ -6,7 +6,7 @@ import { HoverCardContent } from "@aov/ui/components/hover-card"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { formatInZone } from "@aov/ui/lib/time-zone"
 import { BestOf } from "../../../components/abbr"
-import { EntityPageLink, GoLink } from "../../../components/go-link"
+import { EntityPageLink, EntityPicture, GoLink } from "../../../components/go-link"
 import { HonourBadge, MvpBadge } from "../../../components/mvp-badge"
 import { NameGlanceProvider } from "../../../components/name-glance"
 import { RoundLabel } from "../../../components/round-label"
@@ -42,7 +42,9 @@ const FULL_DAY = { weekday: "long", day: "2-digit", month: "2-digit", year: "num
 function Team({ side }: { side: MatchSide }) {
   return (
     <span className="tn-peek-team" data-side={side.side} data-lost={side.lost || undefined}>
-      <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.name} />
+      <EntityPicture kind="TEAM" id={side.teamId}>
+        <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.name} />
+      </EntityPicture>
       <b title={side.fullName}>
         {side.teamId && side.known ? (
           <EntityPageLink kind="TEAM" id={side.teamId} name={side.fullName} plain>
@@ -99,7 +101,8 @@ function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; 
   const { text } = useStreamLocale()
   const { mvpPlayerId, winner } = game.content
   const map = side.side === "BLUE" ? text("Bên xanh", "Blue side") : text("Bên đỏ", "Red side")
-  const team = game.teams[side.teamId]?.name ?? ""
+  const own = game.teams[side.teamId]
+  const team = own?.name ?? ""
   const bans = side.bans.filter(present)
   return (
     <div
@@ -109,6 +112,10 @@ function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; 
       data-won={won || undefined}
       data-lost={(winner != null && !won) || undefined}
     >
+      {/* A phone stacks the two teams of a game, so each line starts with whose heroes they are. */}
+      <span className="tn-peek-side-team" aria-hidden="true">
+        <StreamImage src={own?.logoUrl} darkSrc={own?.logoDarkUrl} logo name={own?.shortName || team} />
+      </span>
       <span className="tn-peek-faces" role="group" aria-label={`${team}, ${map.toLocaleLowerCase()}`}>
         {orderedParticipants(side.participants).map((seat) => {
           const mvp = !!mvpPlayerId && seat.playerId === mvpPlayerId
@@ -260,7 +267,7 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
                     : text("Trận chưa diễn ra.", "This match has not been played.")}
           </p>
         )}
-        <div className="tn-peek-foot">
+        <div className="tn-peek-foot" data-sheet-foot>
           {(mvp || casters.length > 0) && (
             <p>
               {mvp && (

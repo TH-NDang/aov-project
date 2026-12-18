@@ -131,9 +131,10 @@
   .wiki-build-plate-part:not([data-part="items"]) {
     border-top: 1px solid var(--aov-wiki-line);
   }
+  /* Slots grow with a phone's width up to their own size, then stay: a wider screen leaves room beside them. */
   .wiki-build-plate-part[data-part="items"] .wiki-build-plate-body {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 64px));
   }
   .wiki-build-plate-part[data-part="items"] .wiki-build-plate-slot {
     width: 100%;

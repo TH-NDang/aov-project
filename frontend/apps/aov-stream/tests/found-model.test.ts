@@ -9,9 +9,7 @@ import {
   inMatchOrder,
   lengthCounts,
   lengthOf,
-  playerChoices,
   playerTeams,
-  SEATLESS_NOTHING,
   sideWins,
   suggestions,
   turnedAround,
@@ -154,22 +152,6 @@ test("the games left out and those found are together all the player is known to
   assert.equal(findGames(seatless.games, asked({ player, pick })).length + unseenBest({ player, pick }), 3)
 })
 
-test("the players of a filter come with the games each leaves, most first", () => {
-  assert.deepEqual(playerChoices(feed.games, asked({ team: "x" })), [
-    ["ann", 2],
-    ["bob", 2],
-  ])
-})
-
-test("the player asked about stands among the choices also where no seat names the player", () => {
-  const unnamed = feedOf([{ ...games[0]!, mvp: "dan" }])
-  assert.deepEqual(playerChoices(unnamed.games, asked({ player: "dan", mvp: true })), [
-    ["dan", null],
-    ["ann", 1],
-    ["bob", 1],
-  ])
-})
-
 test("a question is turned around with everything both sides were asked for", () => {
   const question = asked({
     team: "x",
@@ -213,45 +195,26 @@ test("a choice of a filter asks for it, and the choice of all lets go of it", ()
     won: true,
     side: "BLUE",
     lane: "TOP",
-    player: "ann",
-    mvp: true,
     max: 9,
   })
-  for (const key of ["won", "side", "lane", "player", "length", "duel"]) {
+  for (const key of ["won", "side", "lane", "length", "duel"]) {
     const left = filtered(full, key, "all")
     assert.equal(address(left).length < address(full).length, true, key)
   }
-  assert.equal(filtered(full, "player", "all").mvp, false)
 })
 
-test("the filters of the finder are let go of at once, what stands on the board stays", () => {
+test("the filters of the finder are let go of at once, whom the search named stays", () => {
   const question = asked({
     pick: [hero("star")],
     vs: [hero("rival")],
-    duel: true,
-    won: true,
-    lane: "TOP",
-    turn: 3,
-    max: 9,
-  })
-  assert.equal(address({ ...question, ...UNFILTERED }), "pick=star&vs=rival&turn=3")
-})
-
-test("what has no seat on the board is let go of at once", () => {
-  const question = asked({
-    pick: [hero("star")],
-    vs: [hero("rival")],
-    duel: true,
-    turn: 3,
-    won: true,
-    side: "RED",
     player: "ann",
-    mvp: true,
+    duel: true,
+    won: true,
     lane: "TOP",
-    from: "2026-11-01",
+    turn: 3,
     max: 9,
   })
-  assert.equal(address({ ...question, ...SEATLESS_NOTHING }), "pick=star&vs=rival")
+  assert.equal(address({ ...question, ...UNFILTERED }), "pick=star&vs=rival&player=ann&turn=3")
 })
 
 test("a player's team is the one they sat for", () => {

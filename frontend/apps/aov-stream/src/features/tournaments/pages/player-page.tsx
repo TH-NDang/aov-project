@@ -27,6 +27,7 @@ import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/p
 import { StreamHead } from "../../../components/stream-head"
 import "../../../components/participant-list.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { TeamName } from "../../../components/team-name"
 
 /** Seasons shown before the rest unfold. */
 const SEASONS = 12
@@ -93,7 +94,7 @@ export function PlayerPage() {
 
 function PlayerBody({ profile }: { profile: PlayerProfile }) {
   const { text, languageTag } = useStreamLocale()
-  const { tournaments } = useSections()
+  const { people } = useSections()
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
   const { player, lane, seasons, titles, mvps, awards } = profile
@@ -117,7 +118,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
       <PageHead
         tint={player.nickname}
         lights={now ? [{ src: now.team.logoUrl, darkSrc: now.team.logoDarkUrl, at: "left" }] : []}
-        places={[tournaments, { to: "/players", name: text("Tuyển thủ", "Players") }]}
+        places={[people, { to: "/players", name: text("Tuyển thủ", "Players") }]}
         mark={
           <Jersey
             name={player.nickname}
@@ -129,7 +130,6 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
         }
         kicker={lane ? text(LANE_NAMES[lane][0], LANE_NAMES[lane][1]) : text("Tuyển thủ", "Player")}
         region={region && player.country ? { code: player.country, name: region } : null}
-        name={player.nickname}
         title={player.nickname}
         smallMark={
           <Jersey
@@ -150,7 +150,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
                   logo
                   name={now.team.shortName || now.team.name}
                 />
-                {now.team.name}
+                <TeamName team={now.team} />
               </GoLink>
             </p>
           )
@@ -182,7 +182,9 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
                   name={stint.team.shortName || stint.team.name}
                 />
                 <span className="pt-card-text">
-                  <Link to={`/teams/${stint.teamId}`}>{stint.team.name}</Link>
+                  <Link to={`/teams/${stint.teamId}`}>
+                    <TeamName team={stint.team} />
+                  </Link>
                   <small>
                     <MetaFacts
                       facts={[

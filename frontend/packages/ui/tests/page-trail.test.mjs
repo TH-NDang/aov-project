@@ -36,3 +36,17 @@ test("the way up compares paths, whatever query or fragment the address carries"
   assert.equal(pathOf("/hero?role=mage#top"), "/hero")
   assert.equal(pathOf("/modes"), "/modes")
 })
+
+test("a page can be wanted by its whole address, and the entry before the one in view is known", () => {
+  const trail = trailMemory()
+  trail.visit(0, "/competitions/aog?tab=stats", true)
+  trail.visit(1, "/competitions/aog?tab=stats&view=heroes", true)
+  trail.visit(2, "/competitions/aog?tab=stats&hero=rouie", true)
+  assert.equal(
+    trail.back(2, (address) => !address.includes("view=") && address.endsWith("?tab=stats")),
+    -2,
+  )
+  assert.equal(trail.back(2, "/competitions/aog"), -1)
+  assert.equal(trail.at(1), "/competitions/aog?tab=stats&view=heroes")
+  assert.equal(trail.at(5), null)
+})

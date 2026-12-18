@@ -67,9 +67,18 @@
 .tn-herotable tbody > tr > * {
   height: 54px;
   padding: 0;
-  border-bottom: 1px solid var(--hub-border);
   text-align: right;
   white-space: nowrap;
+}
+/* Every other line on a faint ground, so the eye keeps to a hero across the columns without a rule under each. */
+.tn-herotable tbody > tr:nth-child(even) > * {
+  background: color-mix(in srgb, var(--hub-surface) 70%, transparent);
+}
+.tn-herotable tbody > tr:nth-child(even) > :first-child {
+  border-radius: var(--hub-radius-sm) 0 0 var(--hub-radius-sm);
+}
+.tn-herotable tbody > tr:nth-child(even) > :last-child {
+  border-radius: 0 var(--hub-radius-sm) var(--hub-radius-sm) 0;
 }
 .tn-herotable tbody th {
   position: relative;

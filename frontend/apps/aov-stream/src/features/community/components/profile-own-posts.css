@@ -1,0 +1,6 @@
+/* What the page's own people published, on its overview: a heading over the newest few. */
+.pf-own {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}

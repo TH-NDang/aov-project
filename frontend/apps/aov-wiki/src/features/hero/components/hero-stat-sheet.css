@@ -105,13 +105,15 @@
   min-width: 0;
   color: var(--aov-text);
 }
+/* A stat's name opens its glossary term; its dotted line shows only when pointed at. */
 .wiki-stat-row-name a {
   color: inherit;
-  text-decoration: underline dotted;
+  text-decoration: underline dotted transparent;
   text-underline-offset: 3px;
 }
 .wiki-stat-row-name a:hover {
   color: var(--aov-accent);
+  text-decoration-color: currentColor;
 }
 .wiki-stat-row-value {
   display: inline-flex;
@@ -205,8 +207,12 @@
 }
 .wiki-stat-same span a {
   color: inherit;
-  text-decoration: underline dotted;
+  text-decoration: underline dotted transparent;
   text-underline-offset: 3px;
+}
+.wiki-stat-same span a:hover {
+  color: var(--aov-accent);
+  text-decoration-color: currentColor;
 }
 .wiki-stat-same strong {
   font: var(--wiki-type-entry);

@@ -1,0 +1,101 @@
+/*
+ * Stream's phone bar: the top bar's frosted surface at the bottom edge, five places of equal width, the open one in
+ * the accent with a soft pill behind its mark, and the search as a raised accent disc in the middle.
+ */
+.sd-dock {
+  --phone-dock-rise: 12px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  padding-inline: 4px;
+  border-top: 1px solid var(--hub-bar-line);
+  background: color-mix(in srgb, var(--hub-bar) 88%, transparent);
+  box-shadow: 0 -6px 20px rgb(0 0 0 / 0.16);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+/* The account sheet's wrapper fills its cell like the other places. */
+.sd-dock > :last-child {
+  display: grid;
+}
+.sd-place {
+  display: grid;
+  min-width: 0;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 2px 2px;
+  border: 0;
+  background: none;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.sd-mark {
+  display: grid;
+  width: 52px;
+  height: 30px;
+  place-items: center;
+  border-radius: var(--aov-radius-pill);
+  transition: background-color 150ms ease-out;
+}
+.sd-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.sd-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sd-place:active .sd-mark,
+.sd-place[data-state="open"] .sd-mark {
+  background: var(--hub-bar-fill);
+}
+.sd-place[aria-current="page"],
+.sd-place[data-state="open"] {
+  color: var(--hub-accent-strong);
+}
+.sd-place[aria-current="page"] .sd-mark {
+  background: var(--hub-accent-soft);
+}
+.sd-place:focus-visible,
+.sd-search:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: -4px;
+}
+.sd-search {
+  display: grid;
+  place-items: center;
+  margin-top: calc(-1 * var(--phone-dock-rise));
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.sd-search-disc {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border: 4px solid var(--aov-bg);
+  border-radius: 50%;
+  background: var(--hub-accent);
+  color: var(--aov-on-accent);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--hub-accent) 35%, transparent);
+  transition: transform 120ms ease-out;
+}
+.sd-search:active .sd-search-disc {
+  transform: scale(0.94);
+}
+.sd-search[aria-pressed="true"] .sd-search-disc {
+  background: var(--hub-accent-strong);
+}

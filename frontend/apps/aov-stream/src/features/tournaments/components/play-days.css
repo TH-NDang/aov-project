@@ -1,0 +1,211 @@
+/*
+ * The days a competition plays, stage by stage: each day a leaf of a desk calendar with its weekday on the stage's
+ * colour. Leaves of days in a row stand joined; a rest day leaves a gap.
+ */
+.tn-playdays {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+/* In the phone's sheet, which is a surface of its own, the days stand without a frame. */
+.tn-sched-sheet .tn-playdays {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.tn-pd-stage,
+.tn-pd-key > li {
+  --tn-tone: var(--hub-accent);
+}
+.tn-pd-stage[data-tone="1"],
+.tn-pd-key > li[data-tone="1"] {
+  --tn-tone: var(--aov-medal-gold);
+}
+.tn-pd-stage[data-tone="2"],
+.tn-pd-key > li[data-tone="2"] {
+  --tn-tone: var(--hub-success);
+}
+.tn-pd-stage[data-tone="3"],
+.tn-pd-key > li[data-tone="3"] {
+  --tn-tone: var(--hub-red);
+}
+.tn-pd-stage {
+  display: grid;
+  gap: 10px;
+}
+.tn-pd-stage + .tn-pd-stage {
+  padding-top: 14px;
+  border-top: 1px solid var(--hub-border);
+}
+.tn-pd-stage > header {
+  display: grid;
+  gap: 4px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-pd-stage h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.tn-pd-stage h3::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--tn-tone);
+}
+.tn-pd-pad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Days in a row, joined: the leaves keep a hairline apart and only the ends of the stretch are rounded. */
+.tn-pd-stretch {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.tn-pd-leaf {
+  --tn-leaf: color-mix(in srgb, var(--tn-tone) 10%, var(--hub-surface));
+  display: grid;
+  grid-template-rows: 22px 1fr 20px;
+  width: 64px;
+  height: 76px;
+  overflow: hidden;
+  padding: 0 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--tn-leaf);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tn-tone) 28%, transparent);
+  color: var(--hub-text);
+  font: inherit;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 120ms;
+}
+.tn-pd-leaf:first-child {
+  border-start-start-radius: 10px;
+  border-end-start-radius: 10px;
+}
+.tn-pd-leaf:last-child {
+  border-start-end-radius: 10px;
+  border-end-end-radius: 10px;
+}
+.tn-pd-leaf:is(:hover, [aria-expanded="true"]) {
+  --tn-leaf: color-mix(in srgb, var(--tn-tone) 22%, var(--hub-surface));
+}
+.tn-pd-leaf:focus-visible {
+  outline-offset: 1px;
+}
+/* The head of the leaf, on the stage's colour: a deep tint with the text's own colour reads in both themes. */
+.tn-pd-name {
+  display: block;
+  overflow: hidden;
+  padding: 0 4px;
+  background: color-mix(in srgb, var(--tn-tone) 42%, var(--hub-surface));
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.tn-pd-date {
+  align-self: center;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+.tn-pd-date > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tn-pd-count {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  line-height: 20px;
+}
+/* Days gone by step back; their matches still open. */
+.tn-pd-leaf[data-when="past"] {
+  --tn-leaf: var(--hub-surface);
+}
+.tn-pd-leaf[data-when="past"] > .tn-pd-name {
+  background: color-mix(in srgb, var(--tn-tone) 16%, var(--hub-surface));
+  color: var(--hub-text-soft);
+}
+.tn-pd-leaf[data-when="past"] > :is(.tn-pd-date, .tn-pd-count) {
+  color: var(--hub-muted);
+}
+/* Today stands out in the text's own colour, the next day to play in a ring of it. */
+.tn-pd-leaf[data-when="today"] {
+  box-shadow: inset 0 0 0 2px var(--hub-text);
+}
+.tn-pd-leaf[data-when="today"] > .tn-pd-name {
+  background: var(--hub-text);
+  color: var(--hub-bg);
+}
+.tn-pd-leaf[data-when="next"] {
+  box-shadow: inset 0 0 0 2px var(--tn-tone);
+}
+/* When each stage plays, in one line over the schedule: a key of the stages' colours. */
+.tn-pd-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-pd-key > li {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-pd-key > li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--tn-tone);
+}
+.tn-pd-key strong {
+  color: var(--hub-text);
+}
+@media (max-width: 899.98px) {
+  .tn-playdays {
+    padding: 12px;
+  }
+  .tn-pd-leaf {
+    grid-template-rows: 20px 1fr 18px;
+    width: 58px;
+    height: 70px;
+  }
+  .tn-pd-name {
+    line-height: 20px;
+  }
+  .tn-pd-date {
+    font-size: 20px;
+  }
+  .tn-pd-count {
+    line-height: 18px;
+  }
+}

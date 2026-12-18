@@ -160,7 +160,8 @@
   line-height: 18px;
   white-space: nowrap;
 }
-/* The name of a patch that opens its card: a press or a point, never a page of its own. */
+/* The name of a patch that opens its card: a press or a point, never a page of its own. Its dotted line shows only when
+   pointed at or open, as a short form's does. */
 .tn-patch-name {
   padding: 0;
   border: 0;
@@ -168,7 +169,7 @@
   color: inherit;
   font: inherit;
   text-align: inherit;
-  text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration: underline dotted transparent;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
   cursor: pointer;

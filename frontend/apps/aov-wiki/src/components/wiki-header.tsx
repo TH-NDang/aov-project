@@ -16,8 +16,6 @@ import { SITE_NAME } from "../lib/seo/page-meta"
 import "./wiki-header.css"
 import { useWikiContext, wikiText, useWikiText } from "../context/wiki-context"
 import { WikiPreferenceControls } from "../context/wiki-preferences"
-import type { WikiSectionKey } from "../lib/wiki-sections"
-import { LibraryContents } from "./library-contents"
 import { WikiIcon } from "./wiki-icon"
 import { WikiSearch } from "./search/wiki-search"
 import { useAddressSearch, useSearchShortcut } from "./search/search-entry-points"
@@ -210,8 +208,6 @@ interface WikiHeaderProps {
    * Wiki, otherwise it leads here.
    */
   backTo?: string
-  /** The section to mark in the compact contents sheet; the wide layout marks it in the library sidebar. */
-  section?: WikiSectionKey
   /** Fills the compact bar from the first pixel, for a page with no artwork under it. */
   solid?: boolean
   /** Leaves the compact bar clear over a scene at the top of the page; it frosts over as the page scrolls. */
@@ -223,15 +219,15 @@ interface WikiHeaderProps {
 }
 
 /**
- * One row: the way home, where you are, then search, the contents and the sheet with everything else. A page of its
- * own has the way back, where you are and its own menu only.
+ * One row: the way home, where you are, then the sheet with everything that is not about the wiki's contents. The
+ * search and the sections are in the phone bar at the bottom (wiki-phone-dock.tsx). A page of its own has the way back,
+ * where you are and its own menu only.
  */
 function WikiHeaderCompact({
   variant = "home",
   pageTitle,
   pageTitleIsHeading = true,
   backTo,
-  section,
   solid = false,
   clear = false,
   home = false,
@@ -256,8 +252,6 @@ function WikiHeaderCompact({
   // Over artwork the row starts clear and darkens during the first 100px of scroll.
   const headerRef = useRef<HTMLElement>(null)
   useScrollProgressVar(headerRef, 100)
-  const searchButton = useRef<HTMLButtonElement>(null)
-  useFocusAfterClose(searching, searchButton)
   if (searching)
     return (
       <header ref={headerRef} className="wiki-compact-header" data-variant="library" data-searching>
@@ -314,16 +308,6 @@ function WikiHeaderCompact({
         </nav>
       ) : (
         <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
-          <button
-            ref={searchButton}
-            type="button"
-            className="wiki-compact-button"
-            aria-label={t("Tìm kiếm", "Search")}
-            onClick={() => openSearch()}
-          >
-            <WikiIcon name="search" weight="bold" />
-          </button>
-          <LibraryContents active={section} />
           <MoreMenu />
         </nav>
       )}
@@ -354,15 +338,6 @@ function WikiHeaderWide({ variant = "home" }: WikiHeaderProps) {
       </div>
     </header>
   )
-}
-
-/** Returns keyboard focus to the button that opened a search once that search has closed. */
-function useFocusAfterClose(open: boolean, button: RefObject<HTMLButtonElement | null>) {
-  const wasOpen = useRef(false)
-  useEffect(() => {
-    if (wasOpen.current && !open) button.current?.focus()
-    wasOpen.current = open
-  }, [open, button])
 }
 
 export function WikiHeader(props: WikiHeaderProps) {

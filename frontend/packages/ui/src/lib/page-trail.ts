@@ -11,7 +11,13 @@ export const entryIndex = () =>
 /** Entries whose pages are kept; the oldest give way. */
 const KEPT = 80
 
-/** The page of each entry of this visit's history, by its place in it: its path, without the part of it open. */
+/** Which pages a step back may land on: those at a path, or those whose whole address passes a test. */
+export type TrailWanted = string | ((address: string) => boolean)
+
+/**
+ * The page of each entry of this visit's history, by its place in it: the address the app wrote down for it, its path
+ * alone or with the part of it open.
+ */
 export function trailMemory(saved?: string | null) {
   let entries: [number, string][] = []
   try {
@@ -29,15 +35,21 @@ export function trailMemory(saved?: string | null) {
      * Writes down the page at `index`. A page `opened` there by a link ends the history: the entries after it, which
      * the browser has let go, go too.
      */
-    visit(index: number, pathname: string, opened: boolean) {
+    visit(index: number, address: string, opened: boolean) {
       const kept = entries.filter(([at]) => at !== index && !(opened && at > index))
-      entries = [...kept, [index, pathname] as [number, string]].sort(([a], [b]) => a - b).slice(-KEPT)
+      entries = [...kept, [index, address] as [number, string]].sort(([a], [b]) => a - b).slice(-KEPT)
     },
-    /** How far back from `index` the history last holds `pathname` (a negative step), or null where it does not. */
-    back(index: number, pathname: string): number | null {
-      const at = entries.filter(([place, path]) => place < index && path === pathname).at(-1)?.[0]
+    /**
+     * How far back from `index` the history last holds a page that is `wanted` (a negative step), or null where it does
+     * not. A path is wanted whatever part of its page was open.
+     */
+    back(index: number, wanted: TrailWanted): number | null {
+      const takes = typeof wanted === "string" ? (address: string) => pathOf(address) === pathOf(wanted) : wanted
+      const at = entries.filter(([place, address]) => place < index && takes(address)).at(-1)?.[0]
       return at == null ? null : at - index
     },
+    /** The address written down for the entry at `index`, or null where none was. */
+    at: (index: number) => entries.find(([place]) => place === index)?.[1] ?? null,
     save: () => JSON.stringify(entries),
   }
 }
@@ -61,17 +73,22 @@ export function storedTrail(key: string) {
   const memory = trailMemory(saved)
   return {
     /** Writes down the page in view; `opened` when a link brought the reader to it, not Back or Forward. */
-    visit(pathname: string, opened: boolean) {
-      memory.visit(entryIndex(), pathname, opened)
+    visit(address: string, opened: boolean) {
+      memory.visit(entryIndex(), address, opened)
       try {
         window.sessionStorage.setItem(key, memory.save())
       } catch {
         // The trail then lasts until the next reload.
       }
     },
-    /** The step back through the history to the page at `address`, or null where the reader did not come from it. */
-    stepBackTo(address: string) {
-      return memory.back(entryIndex(), pathOf(address))
+    /** The step back through the history to a page that is `wanted`, or null where the reader did not come from one. */
+    stepBackTo(wanted: TrailWanted) {
+      return memory.back(entryIndex(), wanted)
     },
+    /**
+     * The address of the entry `steps` before the one in view (the one just before it unless told), or null at the start
+     * of the visit or where none was kept.
+     */
+    before: (steps = 1) => memory.at(entryIndex() - steps),
   }
 }

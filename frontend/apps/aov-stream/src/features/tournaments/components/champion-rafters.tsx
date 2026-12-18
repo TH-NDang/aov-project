@@ -14,42 +14,71 @@ import { competitionStatus } from "../../../lib/competition-model"
 import type { ChampionBanner } from "../../../lib/season-map"
 import { seasonName } from "../../../lib/season-name"
 import { Crest } from "../../../components/crest"
+import { StreamIcon } from "../../../components/stream-icon"
+import { TeamName } from "../../../components/team-name"
 import "./champion-rafters.css"
 
 /** Titles drawn as stars; more than these are a number beside one star. */
 const STARS = 5
 
 /**
- * The champions who hold their circuits now, as the banners an arena hangs from its roof: the team on a crest, a star
- * for each title it has won there, and the final it won. The roof is dark in both themes.
+ * The circuits, as the banners an arena hangs from its roof: the team that holds each on a crest, a star for each
+ * title it has won there, the final it won and the season on now or next. A circuit with no holder yet hangs a blank
+ * crest over the season it plays. They are the few main circuits; every season of every circuit is a page of its own
+ * (`all`), which the head and, on a phone, the end of the row open. The roof is dark in both themes.
  */
-export function ChampionRafters({ banners }: { banners: ChampionBanner[] }) {
+export function ChampionRafters({ banners, all }: { banners: ChampionBanner[]; all: string }) {
   const { text } = useStreamLocale()
   if (!banners.length) return null
   return (
     <section className="tn-rafters" aria-labelledby="champions-now">
       <span className="tn-rafters-truss" aria-hidden="true" />
-      <h2 id="champions-now">{text("Đương kim vô địch", "Reigning champions")}</h2>
+      <div className="tn-rafters-head">
+        <h2 id="champions-now">{text("Hệ thống giải", "Circuits")}</h2>
+        <Link to={all}>
+          {text("Xem tất cả", "See all")}
+          <StreamIcon name="chevronRight" size={14} />
+        </Link>
+      </div>
       <ol className="tn-banners">
         {banners.map((banner, at) => (
           <Banner key={banner.key} banner={banner} at={at} />
         ))}
+        <li className="tn-banner-all">
+          <Link to={all}>
+            <StreamIcon name="calendar" size={22} />
+            {text("Tất cả mùa giải", "Every season")}
+            <StreamIcon name="chevronRight" size={16} />
+          </Link>
+        </li>
       </ol>
     </section>
   )
 }
 
+/** The crest of a circuit with no holder yet: a blank shield. */
+const OPEN = { name: "?", shortName: "?" }
+
 function Banner({ banner: { view, titles, next }, at }: { banner: ChampionBanner; at: number }) {
   const { text } = useStreamLocale()
   const { circuit, plan, tournament } = view.content
   const won = competitionChampion(view)
-  if (!won) return null
-  const { winner, runnerUp, score } = won
   const name = circuit?.name || plan.circuit || tournament.name
   const mark = circuitMarkOf(circuit?.code)
+  const winner = won?.winner
   return (
-    <li className="tn-banner" style={{ "--banner-hue": hueOf(winner.name), "--banner-at": at } as CSSProperties}>
-      <Cloth team={winner} />
+    <li
+      className="tn-banner"
+      data-open={!winner || undefined}
+      style={{ "--banner-hue": hueOf(winner?.name ?? name), "--banner-at": at } as CSSProperties}
+    >
+      {winner ? (
+        <Cloth team={winner} />
+      ) : (
+        <span className="tn-banner-cloth" aria-hidden="true">
+          <span />
+        </span>
+      )}
       <p className="tn-banner-circuit">
         <span className="tn-banner-mark" aria-hidden="true">
           {mark ? (
@@ -67,17 +96,23 @@ function Banner({ banner: { view, titles, next }, at }: { banner: ChampionBanner
         )}
         <RegionMark code={tournament.region} size={16} />
       </p>
-      <Crest team={winner} />
-      <Titles count={titles} />
+      <Crest team={winner ?? OPEN} />
+      {winner && <Titles count={titles} />}
       <h3>
-        <Link to={`/competitions/${view.id}`}>{winner.name}</Link>
+        <Link to={`/competitions/${view.id}`}>
+          {winner ? (
+            <TeamName wide={winner.name} compact={winner.shortName || winner.name} />
+          ) : (
+            text("Chưa có nhà vô địch", "No champion yet")
+          )}
+        </Link>
       </h3>
       <p className="tn-banner-season">{seasonName(tournament.name, name)}</p>
-      {runnerUp && (
+      {won?.runnerUp && (
         <p className="tn-banner-final">
-          {score ? <b>{score}</b> : text("Á quân", "Runner-up")}
-          <StreamImage src={runnerUp.logoUrl} darkSrc={runnerUp.logoDarkUrl} logo name={runnerUp.name} />
-          <span title={runnerUp.name}>{runnerUp.shortName || runnerUp.name}</span>
+          {won.score ? <b>{won.score}</b> : text("Á quân", "Runner-up")}
+          <StreamImage src={won.runnerUp.logoUrl} darkSrc={won.runnerUp.logoDarkUrl} logo name={won.runnerUp.name} />
+          <span title={won.runnerUp.name}>{won.runnerUp.shortName || won.runnerUp.name}</span>
         </p>
       )}
       {next && <NextSeason view={next} />}

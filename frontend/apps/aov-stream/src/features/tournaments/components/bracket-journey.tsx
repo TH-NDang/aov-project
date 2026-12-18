@@ -4,6 +4,7 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { TeamName } from "../../../components/team-name"
 import { journeyEnd, type JourneyEnd, type JourneyStop } from "../../../lib/bracket-journey"
 import { bracketRoundName, type BracketLayout } from "../../../lib/bracket-model"
 import { competitionMatchHref } from "../../../lib/match-model"
@@ -22,11 +23,14 @@ export function JourneyStrip({
   layout,
   teamId,
   stops,
+  onClose,
 }: {
   view: CompetitionView
   layout: BracketLayout
   teamId: string
   stops: JourneyStop[]
+  /** Lets the way go. */
+  onClose?: () => void
 }) {
   const { text, languageTag } = useStreamLocale()
   const team = view.content.teams[teamId]
@@ -38,7 +42,9 @@ export function JourneyStrip({
       <p className="tn-journey-team">
         <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || team?.name || "?"} />
         <span>
-          <b>{team?.name}</b>
+          <b>
+            <TeamName team={team} />
+          </b>
           {word && (
             <small>
               {end === "champion" && <StreamIcon name="trophy" size={14} />}
@@ -65,6 +71,17 @@ export function JourneyStrip({
           )
         })}
       </ol>
+      {onClose && (
+        <button
+          type="button"
+          className="tn-journey-close"
+          onClick={onClose}
+          aria-label={text("Thôi xem đường đi", "Stop following the way")}
+          title={text("Thôi xem đường đi", "Stop following the way")}
+        >
+          <StreamIcon name="close" size={16} />
+        </button>
+      )}
     </div>
   )
 }

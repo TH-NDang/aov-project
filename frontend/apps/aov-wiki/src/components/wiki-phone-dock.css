@@ -1,0 +1,133 @@
+/*
+ * The phone bar of the Wiki, drawn as a game's lobby bar: a frosted night strip under a thin gold seam that fades at
+ * both ends, five places of equal width, the open one lit gold in its hexagonal socket, and the search as a gold-rimmed
+ * gem raised over the seam in the middle.
+ */
+.wiki-dock {
+  --phone-dock-rise: 14px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  padding-inline: 4px;
+  border-top: 1px solid var(--aov-wiki-line);
+  background: color-mix(in srgb, var(--aov-wiki-bar) 86%, transparent);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.35);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+/* The seam: gold in the middle, under the gem, gone at the edges. */
+.wiki-dock::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 8%,
+    color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent) 50%,
+    transparent 92%
+  );
+  pointer-events: none;
+}
+.wiki-dock-place {
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  display: grid;
+  min-width: 0;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 2px 2px;
+  color: var(--aov-wiki-text-muted);
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 150ms ease-out;
+}
+.wiki-dock-socket {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 38px;
+  height: 30px;
+  place-items: center;
+}
+.wiki-dock-socket::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: transparent;
+  clip-path: polygon(22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%, 0 50%);
+  transition: background-color 150ms ease-out;
+}
+.wiki-dock-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-dock-place:active .wiki-dock-socket::before,
+.wiki-dock-place[data-state="open"] .wiki-dock-socket::before {
+  background: var(--aov-wiki-panel-high);
+}
+.wiki-dock-place[aria-current="page"],
+.wiki-dock-place[data-state="open"] {
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-dock-place[aria-current="page"] .wiki-dock-socket::before {
+  background: color-mix(in srgb, var(--aov-wiki-gold) 18%, var(--aov-wiki-panel-deep));
+}
+.wiki-dock-place[aria-current="page"] .wiki-dock-socket {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent));
+}
+.wiki-dock-place:focus-visible,
+.wiki-dock-search:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -4px;
+}
+/* The search: a gem of the gold rim's colour with a night face, half over the seam. */
+.wiki-dock-search {
+  display: grid;
+  place-items: center;
+  margin-top: calc(-1 * var(--phone-dock-rise));
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.wiki-dock-search-gem {
+  --gem: polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0 50%);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 62px;
+  height: 54px;
+  place-items: center;
+  background: linear-gradient(
+    160deg,
+    var(--aov-wiki-gold-bright),
+    var(--aov-wiki-gold) 45%,
+    color-mix(in srgb, var(--aov-wiki-gold) 55%, black)
+  );
+  clip-path: var(--gem);
+  color: var(--aov-wiki-gold-bright);
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.5));
+  transition: transform 120ms ease-out;
+}
+.wiki-dock-search-gem::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px 3px;
+  background: radial-gradient(circle at 50% 35%, var(--aov-wiki-panel-high), var(--aov-wiki-panel-deep) 70%);
+  clip-path: var(--gem);
+}
+.wiki-dock-search:active .wiki-dock-search-gem {
+  transform: scale(0.94);
+}
+.wiki-dock-search[aria-pressed="true"] .wiki-dock-search-gem::before {
+  background: radial-gradient(
+    circle at 50% 35%,
+    color-mix(in srgb, var(--aov-wiki-gold) 30%, var(--aov-wiki-panel-high)),
+    var(--aov-wiki-panel-deep) 75%
+  );
+}

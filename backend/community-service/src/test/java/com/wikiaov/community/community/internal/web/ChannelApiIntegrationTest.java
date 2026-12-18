@@ -104,6 +104,34 @@ class ChannelApiIntegrationTest {
     }
 
     @Test
+    void aListOfPagesGetsTheirChannelsInOneAnswer() throws Exception {
+        var first = publishedPage(link);
+        var draft = api.send(as(post(ADMIN + "/pages"), EDITOR, CAPABILITIES), Map.of("kind", "PERSON", "code",
+                "draft-" + UUID.randomUUID(), "content", content(link)), 200).path("id").asString();
+        var second = publishedPage(link);
+
+        var list = api.send(get(ROOT + "/pages/youtube-channels").param("ids", first + "," + draft + "," + second),
+                null, 200);
+
+        var items = list.path("items");
+        assertThat(items.size()).isEqualTo(2);
+        assertThat(items.get(0).path("pageId").asString()).isEqualTo(first);
+        assertThat(items.get(0).path("url").asString()).isEqualTo(link);
+        assertThat(items.get(0).path("channel").path("title").asString()).isEqualTo("Saigon Phantom");
+        assertThat(items.get(1).path("pageId").asString()).isEqualTo(second);
+        var repeated = api.send(get(ROOT + "/pages/youtube-channels").param("ids", first, second), null, 200);
+        assertThat(repeated.path("items").size()).isEqualTo(2);
+        mvc.perform(get(ROOT + "/pages/youtube-channels").param("ids", first))
+                .andExpect(header().string("Cache-Control", "max-age=300, public"));
+    }
+
+    @Test
+    void aListWithoutIdsIsRefused() throws Exception {
+        api.send(get(ROOT + "/pages/youtube-channels"), null, 400);
+        api.send(get(ROOT + "/pages/youtube-channels").param("ids", "not-an-id"), null, 400);
+    }
+
+    @Test
     void aLinkThePageDoesNotListIsNotFound() throws Exception {
         var page = publishedPage(link);
 

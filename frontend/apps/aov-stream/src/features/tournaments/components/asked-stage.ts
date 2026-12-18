@@ -41,7 +41,10 @@ function pinnedBottom() {
  * `glide` scrolls there, for a reader who stays on the page; one who arrives is put there at once.
  */
 export function showStage(code: string, glide: boolean) {
-  const anchor = document.getElementById(stageAnchor(code))
+  // The overview and the schedule may both draw a stage, one of them hidden: the one in view is the one to show.
+  const anchor = [...document.querySelectorAll<HTMLElement>(`[id="${CSS.escape(stageAnchor(code))}"]`)].find(
+    (element) => element.getClientRects().length > 0,
+  )
   if (!anchor) return
   // A stage without a table is named by its drawing, which stands under the heading of its section.
   const box = anchor.closest("section") ?? anchor

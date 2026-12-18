@@ -39,6 +39,7 @@ const pages = {
   player: pageFile(() => import("./features/tournaments/pages/player-page"), "PlayerPage"),
   person: pageFile(() => import("./features/tournaments/pages/person-page"), "PersonPage"),
   people: pageFile(() => import("./features/tournaments/pages/people-page"), "PeoplePage"),
+  creators: pageFile(() => import("./features/community/pages/creators-page"), "CreatorsPage"),
   credits: pageFile(() => import("./features/tournaments/pages/credits-page"), "CreditsPage"),
 }
 
@@ -51,6 +52,7 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
   ["/teams", pages.people],
   ["/players", pages.people],
   ["/people", pages.people],
+  ["/creators", pages.creators],
   ["/teams/:id", pages.team],
   ["/players/:id", pages.player],
   ["/people/:id", pages.person],

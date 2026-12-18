@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 import { Link } from "react-router"
-import { EntityPageLink } from "../../../components/go-link"
+import { EntityPageLink, EntityPicture } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamName } from "../../../components/team-name"
@@ -36,7 +36,9 @@ function Head({ team, side, slot }: { team: MatchSide; side: SideBefore; slot: S
   const { text } = useStreamLocale()
   return (
     <div className="tn-before-head" data-slot={slot}>
-      <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+      <EntityPicture kind="TEAM" id={team.teamId}>
+        <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+      </EntityPicture>
       <div>
         <h3>
           <EntityPageLink kind="TEAM" id={team.teamId!} name={team.fullName}>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { matchCalendar } from "../src/lib/match-calendar.ts"
+import { matchCalendar, playStretches } from "../src/lib/match-calendar.ts"
 import { competition, stage, type TestMatch } from "./fixtures/competition.ts"
 
 const venues = [
@@ -46,15 +46,29 @@ test("days in a row of one stage at one place make a run; a rest day or a new pl
   )
 })
 
-test("a month is laid out in weeks from Monday, each run a band across the days it covers", () => {
-  const [december] = calendar().months
-  assert.equal(december!.month, "2026-12")
-  assert.equal(december!.weeks[0]!.days[0]!.day, "2026-11-30")
-  assert.equal(december!.weeks[0]!.days[0]!.inMonth, false)
-  assert.deepEqual(december!.weeks[0]!.bands, [{ run: 0, from: 3, to: 5, first: true }])
+test("each day with matches counts them and names its run", () => {
   assert.deepEqual(
-    december!.weeks.map(({ days }) => days[0]!.day),
-    ["2026-11-30", "2026-12-07", "2026-12-14", "2026-12-21", "2026-12-28"],
+    calendar().days.map(({ day, matches, run }) => [day.slice(8), matches, run]),
+    [
+      ["03", 1, 0],
+      ["04", 1, 0],
+      ["05", 1, 0],
+      ["09", 1, 1],
+      ["19", 1, 2],
+      ["20", 1, 2],
+      ["26", 1, 3],
+      ["27", 1, 3],
+    ],
   )
-  assert.equal(december!.weeks[0]!.days[3]!.matches, 1)
+})
+
+test("play days split into stretches at each rest day, across a month too", () => {
+  const days = ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-03", "2026-12-04"].map((day) => ({ day }))
+  assert.deepEqual(
+    playStretches(days).map((stretch) => stretch.map(({ day }) => day.slice(8))),
+    [
+      ["29", "30", "01"],
+      ["03", "04"],
+    ],
+  )
 })

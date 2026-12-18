@@ -1,18 +1,31 @@
 /*
- * A name that opens another page: a faint line under it at rest, set low so it clears the letters; pointed at, the name
- * and its line take the accent. A link to another site keeps a small arrow out after it.
+ * A name that opens another page. At rest it reads as plain words: a line under it ran into the dots under Vietnamese
+ * letters and ruled a line under every heading. A heading that opens a page may end in a small chevron
+ * instead (`onward`); pointed at, the name and a line under it take the accent. A link to another site keeps a small
+ * arrow out after it.
  */
 .hub-go {
   text-decoration-line: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 28%, transparent);
+  text-decoration-color: transparent;
   text-decoration-thickness: max(1px, 0.07em);
   text-underline-offset: 0.24em;
   transition:
     color 120ms,
     text-decoration-color 120ms;
 }
-.hub-go[data-plain] {
-  text-decoration-color: transparent;
+/* The chevron is an element of its own: many names stretch their link over a whole card with ::after. */
+.hub-go-onward {
+  display: inline-flex;
+  margin-left: 4px;
+  opacity: 0.5;
+  vertical-align: -2px;
+  transition:
+    opacity 120ms,
+    translate 120ms;
+}
+.hub-go:is(:hover, :focus-visible) > .hub-go-onward {
+  opacity: 1;
+  translate: 2px 0;
 }
 .hub-go > svg {
   display: inline-block;
@@ -31,17 +44,13 @@
   translate: 2px -1px;
 }
 /*
- * Inside a sentence a faint line under the name tells it from the words around it, with no arrow before its comma.
- * It stays faint so a post that names several teams still reads as words; pointed at, it takes the accent.
+ * Inside a sentence the name takes a touch of the accent to tell it from the words around it, with no arrow before its
+ * comma and no line through the marks under its letters. It stays soft so a post that names several teams still reads
+ * as words; pointed at, it takes the accent and a line.
  */
 .hub-go-prose {
-  color: var(--hub-text);
-  text-decoration-line: underline;
-  text-decoration-color: color-mix(in srgb, var(--hub-accent-strong) 38%, transparent);
+  color: color-mix(in srgb, var(--hub-accent-strong) 70%, var(--hub-text));
   text-decoration-thickness: 1px;
-}
-.hub-go-prose:is(:hover, :focus-visible) {
-  text-decoration-color: currentColor;
 }
 /* Under a page's name the same link is a pill, so it reads as a button. */
 .hub-go[class~="hub-go-pill"] {

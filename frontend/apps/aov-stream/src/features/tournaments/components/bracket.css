@@ -123,13 +123,15 @@
     padding-inline: var(--hub-gutter);
     scrollbar-width: none;
   }
+  /* Teams go by their short names here, so a card needs little room: two rounds share the screen, with the ways
+     between them in view. */
   .tn-bracket-plan {
-    --bracket-card: 188px;
+    --bracket-card: clamp(148px, calc((100cqw - 36px) / 2), 200px);
   }
-  /* A finger stops a round at the edge, as the boxes of the rounds do. */
+  /* A finger stops a round at the edge, one round a swipe. */
   .tn-bracket {
     scroll-padding-inline: var(--hub-gutter);
-    scroll-snap-type: x proximity;
+    scroll-snap-type: x mandatory;
   }
   .tn-bracket-title {
     scroll-snap-align: start;

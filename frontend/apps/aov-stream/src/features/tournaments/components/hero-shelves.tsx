@@ -15,12 +15,9 @@ import "./hero-shelves.css"
 /** Heroes set out before the reader scrolls for more. */
 const HEROES = 64
 
-/** On a face smaller than this the parts of a bar are too short to tell apart. */
-const BARRED = 80
-
 /**
- * Every hero as a face on the shelf it belongs to, the higher the larger. Each shelf says in numbers what its heroes
- * share; `name` tells one list from another, so that a new one starts from its top.
+ * Every hero as a face on the shelf it belongs to, every face of one size with its bar under it. Each shelf says in
+ * numbers what its heroes share; `name` tells one list from another, so that a new one starts from its top.
  */
 export function HeroShelves({
   data,
@@ -58,13 +55,7 @@ function Shelf({ data, shelf, shown, by }: { data: StatsData; shelf: HeroShelf; 
   const count = shelf.lines.length
   const number = count.toLocaleString(languageTag)
   return (
-    <section
-      className="tn-shelf"
-      data-face={shelf.face}
-      data-kind={shelf.kind}
-      data-barred={shelf.face >= BARRED || undefined}
-      style={{ "--count": count } as CSSProperties}
-    >
+    <section className="tn-shelf" data-kind={shelf.kind} style={{ "--count": count } as CSSProperties}>
       <h3>
         {shelfTitle(shelf, by, data.counted, text)}{" "}
         <span>{text(`${number} tướng`, `${number} ${count === 1 ? "hero" : "heroes"}`)}</span>
@@ -91,7 +82,7 @@ function Face({ data, shelf, line, by }: { data: StatsData; shelf: HeroShelf; li
           aria-label={heroSummary(line, counted, text, languageTag)}
         >
           <HeroPortrait hero={hero} />
-          {shelf.face >= BARRED && <FateBar fate={lineFate(line, counted)} />}
+          <FateBar fate={lineFate(line, counted)} />
           {figure && (
             <span className="tn-shelf-figure" data-share={figure.share ? "" : undefined}>
               <b>{figure.figure}</b> <span>{figure.unit ?? figure.share}</span>

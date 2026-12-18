@@ -2,7 +2,7 @@
  * Marks for games. A row of them keeps the order the games were played in, the first on the left: a game won stands
  * above the line, one lost hangs below it, and one without a result sits on the line, hollow, so neither the count nor
  * the order rests on the colour alone. A tally is the games won and then the games lost as one bar of two parts, for
- * rows where the order says nothing; the counts are written beside it.
+ * rows where the order says nothing; the counts are written beside it, or on its parts.
  */
 .tn-marks,
 .tn-marks-tally,
@@ -80,6 +80,28 @@
 }
 .tn-marks-tally > :only-child {
   border-radius: 2px;
+}
+/*
+ * A tally that writes its numbers on itself: the games won at the start of their part, those lost at the end of
+ * theirs, in the ink that reads on both colours. A part is never narrower than its number, however few its games.
+ */
+.tn-marks-tally[data-told] {
+  min-width: min-content;
+}
+.tn-marks-tally[data-told] > i {
+  display: flex;
+  min-width: max-content;
+  align-items: center;
+  padding-inline: 5px;
+  color: var(--stat-on);
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+.tn-marks-tally[data-told] > i:not([data-won]) {
+  justify-content: flex-end;
 }
 /* The words for the marks, each after a small mark on its line; the last says which way the games run. */
 .tn-marks-legend {

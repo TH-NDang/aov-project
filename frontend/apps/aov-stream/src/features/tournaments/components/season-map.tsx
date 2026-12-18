@@ -14,16 +14,20 @@ import { seasonLanes, shareOfYear, topTier, type SeasonBar, type SeasonLane } fr
 import { seasonName, seasonOfYear, shortCompetitionName } from "../../../lib/season-name"
 import { useNow } from "../../../lib/use-now"
 import { Crest } from "../../../components/crest"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { SeasonCards } from "./season-cards"
 import "./season-map.css"
 
 /**
  * A year of competitions as lanes, one per circuit: each season is a line over the weeks it was played, under the crest
- * of its champion and its name. On phones a lane is a list, and the line is a small picture of its place in the year.
+ * of its champion and its name. A phone has no room for the weeks: it shows the circuits as cards of seasons instead.
  */
 export function SeasonMap({ views, year }: { views: CompetitionView[]; year: number }) {
   const { text, languageTag } = useStreamLocale()
+  const compact = usePageLayout() === "compact"
   const now = useNow()
   const lanes = seasonLanes(views, year)
+  if (compact) return <SeasonCards lanes={lanes} year={year} />
   const today = new Date(now).getUTCFullYear() === year ? shareOfYear(now, year) : null
   const months = Array.from({ length: 12 }, (_, month) => {
     const at = Date.UTC(year, month, 1)
@@ -72,7 +76,15 @@ function Lane({ lane, year }: { lane: SeasonLane; year: number }) {
       <div className="tn-map-head">
         {!other && <CompetitionLogo name={name} url={drawn?.logoUrl} darkUrl={drawn?.logoDarkUrl} circuit={circuit} />}
         <div>
-          <h3>{circuit?.published && !other ? <GoLink to={`/pages/${circuit.code}`}>{name}</GoLink> : name}</h3>
+          <h3>
+            {circuit?.published && !other ? (
+              <GoLink to={`/pages/${circuit.code}`} onward>
+                {name}
+              </GoLink>
+            ) : (
+              name
+            )}
+          </h3>
           <p>
             {!other && tier && <TierEmblem tier={top} size={18} label={tier} />}
             {regions.length > 3 ? (
