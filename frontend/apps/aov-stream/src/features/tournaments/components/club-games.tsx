@@ -2,11 +2,10 @@ import { useMemo } from "react"
 import { useSearchParams } from "react-router"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { gamesText } from "../../../lib/feed-words"
-import { findGames, NOTHING_ASKED, ordersByLength, sortFound } from "../../../lib/finder-model"
+import { findGames, NOTHING_ASKED } from "../../../lib/finder-model"
 import { withParam } from "../../../lib/params"
 import { namesOf } from "../../../lib/question-words"
 import { statsHref } from "../../../lib/statistics-routes"
-import { useGameOrder } from "../../../lib/use-game-order"
 import { ChoiceTrack } from "./choice-track"
 import { GameBar } from "./game-bar"
 import { GameList } from "./game-list"
@@ -21,11 +20,10 @@ const RESULTS: Record<Result, readonly [string, string]> = {
   loss: ["Thua", "Lost"],
 }
 
-/** Every game of a team, or those it won or lost, in the order asked for; the finder narrows them further. */
+/** Every game of a team, or those it won or lost, the newest first; the finder narrows them further. */
 export function ClubGames({ data, teamId }: { data: StatsData; teamId: string }) {
   const { text, languageTag } = useStreamLocale()
   const [params] = useSearchParams()
-  const asked = useGameOrder()
   const { view, feed, period } = data
   const all = useMemo(() => findGames(feed.games, { ...NOTHING_ASKED, team: teamId }), [feed, teamId])
   const of = (result: Result | null) => (result ? all.filter(({ won }) => won === (result === "win")) : all)
@@ -34,7 +32,6 @@ export function ClubGames({ data, teamId }: { data: StatsData; teamId: string })
     (result) => of(result).length > 0 && of(result).length < all.length,
   )
   const result = results.find((item) => item === params.get("result")) ?? null
-  const order = ordersByLength(all) ? asked.order : "new"
   return (
     <section className="tn-club-games" aria-labelledby="club-games">
       <h2 className="sr-only" id="club-games">
@@ -44,10 +41,9 @@ export function ClubGames({ data, teamId }: { data: StatsData; teamId: string })
         )}
       </h2>
       <GameBar
-        found={all}
         finder={statsHref(view.id, {
+          part: "games",
           question: { team: teamId, won: result && result === "win" },
-          sort: order,
           scope: period?.key,
         })}
       >
@@ -69,11 +65,7 @@ export function ClubGames({ data, teamId }: { data: StatsData; teamId: string })
           />
         )}
       </GameBar>
-      <GameList
-        view={view}
-        found={sortFound(of(result), order)}
-        name={[teamId, result, order, period?.key].join(":")}
-      />
+      <GameList view={view} found={of(result)} name={[teamId, result, period?.key].join(":")} />
     </section>
   )
 }

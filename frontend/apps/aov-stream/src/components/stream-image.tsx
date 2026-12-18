@@ -1,11 +1,12 @@
-import { useState } from "react"
+import { useState, type ComponentPropsWithRef } from "react"
 import type { CircuitMarkId } from "@aov/ui/lib/circuit-marks"
 import { StreamCircuitMark } from "./stream-circuit-mark"
-import { ThemedLogo } from "./themed-logo"
+import { arrivedRef, ThemedLogo } from "./themed-logo"
 
 /**
  * A picture on its plate, with a monogram while it is missing. The plate follows the theme, and a logo shows the
- * version drawn for it; when that one fails to load the other takes its place.
+ * version drawn for it; when that one fails to load the other takes its place. What else it is given goes to the plate,
+ * so that it can show its team or player at a glance as their name does (`EntityPicture`).
  */
 export function StreamImage({
   src,
@@ -14,7 +15,8 @@ export function StreamImage({
   logo = false,
   mark,
   className = "",
-}: {
+  ...plate
+}: Omit<ComponentPropsWithRef<"span">, "children" | "className"> & {
   src?: string | null
   darkSrc?: string | null
   name: string
@@ -37,17 +39,23 @@ export function StreamImage({
   const ready = [logo ? dark : null, shown].some((url) => url && loaded.includes(url))
   if (mark)
     return (
-      <span className={`stream-image ${className}`} data-mark="">
+      <span {...plate} className={`stream-image ${className}`} data-mark="">
         <StreamCircuitMark mark={mark} title={name} />
       </span>
     )
   return (
-    <span className={`stream-image ${className}`} data-logo={logo || undefined} data-ready={ready || undefined}>
+    <span
+      {...plate}
+      className={`stream-image ${className}`}
+      data-logo={logo || undefined}
+      data-ready={ready || undefined}
+    >
       {shown && logo ? (
         <ThemedLogo src={light} darkSrc={dark} alt={name} onLoad={load} onError={fail} />
       ) : shown ? (
         <img
           key={shown}
+          ref={arrivedRef(() => load(shown))}
           src={shown}
           alt={name}
           loading="lazy"

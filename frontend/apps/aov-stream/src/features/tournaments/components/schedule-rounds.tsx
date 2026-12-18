@@ -85,8 +85,9 @@ function Side({ side }: { side: MatchSide }) {
 type RoundPeek = (entry: CompetitionMatch, from: HTMLElement) => void
 
 /**
- * One match on a line of a round: its time, then both teams facing each other across their scores. Pointing at it
- * shows the match at a glance; on a phone a tap opens that in a sheet (`onPeek`), where the way on to its page is.
+ * One match on a line of a round: its time, then both teams facing each other across their scores, an "i" between
+ * them saying there is more to see. Pointing at it shows the match at a glance; on a phone a tap opens that in a sheet
+ * (`onPeek`), where the way on to its page is.
  */
 function RoundMatch({ entry, onPeek }: { entry: CompetitionMatch; onPeek?: RoundPeek }) {
   const { text, languageTag } = useStreamLocale()
@@ -128,6 +129,9 @@ function RoundMatch({ entry, onPeek }: { entry: CompetitionMatch; onPeek?: Round
         )}
       </span>
       <Side side={a} />
+      <span className="tn-roundbox-more" aria-hidden="true">
+        <StreamIcon name="info" size={12} />
+      </span>
       <Side side={b} />
     </Link>
   )

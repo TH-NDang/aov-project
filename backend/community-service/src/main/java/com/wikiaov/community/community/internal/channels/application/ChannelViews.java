@@ -3,6 +3,7 @@ package com.wikiaov.community.community.internal.channels.application;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /** What readers get of a YouTube channel a page links to (03, ADR-034). */
@@ -47,6 +48,27 @@ public final class ChannelViews {
             @Nullable Broadcast broadcast,
             boolean shortForm
     ) {
+    }
+
+    /**
+     * The channel of one page in a list: the link it was read from, and the channel, absent when it cannot be read
+     * now or YouTube does not know it.
+     */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record PageChannel(
+            UUID pageId,
+            String url,
+            @Nullable Channel channel
+    ) {
+    }
+
+    /** The channels of a list of pages, in the order the pages were asked for. */
+    public record PageChannelList(
+            List<PageChannel> items
+    ) {
+        public PageChannelList {
+            items = List.copyOf(items);
+        }
     }
 
     /** A live stream that is on, or one announced for later. */

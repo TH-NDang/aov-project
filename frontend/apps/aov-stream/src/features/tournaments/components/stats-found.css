@@ -1,0 +1,59 @@
+/* The games a link names: what is true of them beside the way to the search, their order, then the games. */
+.tn-found {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.tn-found-head {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.tn-found-tally {
+  min-width: 0;
+}
+/* With nothing to tell of the games, the way to the search stands alone at the start of the line. */
+.tn-found-tally:empty {
+  display: none;
+}
+.tn-found-search {
+  display: inline-flex;
+  min-height: 36px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--hub-border);
+  border-radius: 999px;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  transition:
+    border-color 160ms,
+    background-color 160ms;
+}
+.tn-found-search:hover {
+  border-color: var(--hub-border-strong);
+  background: var(--hub-hover);
+}
+.tn-found-search > svg {
+  color: var(--hub-accent-strong);
+}
+@media (max-width: 899.98px) {
+  .tn-found {
+    gap: 12px;
+  }
+  .tn-found-head {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tn-found-search {
+    min-height: 32px;
+    font-size: 13px;
+  }
+}

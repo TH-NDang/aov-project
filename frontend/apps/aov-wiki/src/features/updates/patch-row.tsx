@@ -13,7 +13,7 @@ import { patchDayLabel } from "../../lib/patch-day-label"
 import { releaseSummary } from "../../lib/patch-summary"
 import { releaseDateValue, type PatchRelease } from "../../lib/updates-api"
 import { useHeroForms } from "../../lib/hero-form-index"
-import { TestServerTag } from "./test-server-lead"
+import { TestServerMark } from "../../components/wiki-marks"
 import type { HeroFace } from "./updates-showcase"
 import { usePatchTally, type ArmoryDomain } from "./use-patch-tally"
 import "./patch-row.css"
@@ -194,7 +194,7 @@ export function PatchRow({
         )}
         <span className="wiki-updates-card-text">
           {shape === "opener" && <span className="wiki-updates-opener">{text("Mở mùa", "Season opener")}</span>}
-          {testServer && <TestServerTag />}
+          {testServer && <TestServerMark inside />}
           <span className="wiki-updates-title">
             <strong>{release.title || release.code}</strong>
             {variant?.isCurrent && <span className="wiki-updates-current">{text("Đang áp dụng", "Current")}</span>}

@@ -297,11 +297,3 @@ export function trends(feed: GameFeed): Trends | null {
   const [up, down] = [told(1), told(-1)]
   return up.length || down.length ? { periods, up, down } : null
 }
-
-/** Heroes picked in a single game, with that game and its result, the newest first. */
-export function pickedOnce(records: Map<string, HeroRecord>) {
-  return [...records.values()]
-    .filter(({ picks }) => picks.length === 1)
-    .map(({ hero, picks }) => ({ hero, game: picks[0]!.game, won: picks[0]!.won, teamId: picks[0]!.side.teamId }))
-    .sort((x, y) => y.game.at - x.game.at)
-}

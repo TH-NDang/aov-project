@@ -4,10 +4,13 @@ import { competitionStatus } from "../../../lib/competition-model"
 import { CompetitionLogo } from "../../../components/competition-card"
 import { aheadCompetitions } from "../../../lib/directory-model"
 import { competitionStatusLabels, dayRange, useFeaturedCompetitions } from "../../../components/community-ui"
+import { useCompetitionName } from "../../../lib/use-competition-name"
+import { CompetitionLong } from "../../../components/competition-long"
 
 /** The side column's list of competitions that are on or about to start, so the home page always leads to them. */
 export function HomeCompetitions() {
   const { text } = useStreamLocale()
+  const named = useCompetitionName()
   const competitions = useFeaturedCompetitions()
   const items = aheadCompetitions(competitions.data?.items ?? []).slice(0, 5)
   if (!items.length) return null
@@ -35,7 +38,8 @@ export function HomeCompetitions() {
                   circuit={view.content.circuit}
                 />
                 <span>
-                  <strong>{tournament.name}</strong>
+                  <strong title={tournament.name}>{named(view)}</strong>
+                  <CompetitionLong view={view} />
                   <small>
                     {status && <b data-status={status}>{competitionStatusLabels()[status]}</b>}
                     {dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}

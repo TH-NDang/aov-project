@@ -8,6 +8,7 @@ import { knownRestyles } from "./known-restyles.ts"
 import { knownUntranslated } from "./known-untranslated.ts"
 import { BUILD_LIMIT_HINT, buildLimitOffenders } from "../../../packages/ui/lint/build-limits.ts"
 import { SIDE_STRIPE_HINT, sideStripeOffenders } from "../../../packages/ui/lint/side-stripes.ts"
+import { TEAM_NAME_HINT, teamNameOffenders } from "./team-names.ts"
 
 const app = join(import.meta.dirname, "..")
 const source = join(app, "src")
@@ -69,6 +70,12 @@ const rules: Rule[] = [
       "ADR-022 for the Wiki). Use it from scripts/prerender.mts, which the job loads on demand.",
     files: [join(app, "scripts/prerender-job.mts")],
     offenders: (_, path) => packagesLoaded(path),
+  },
+  {
+    name: "a team's name in markup shows its short name on a phone",
+    hint: TEAM_NAME_HINT,
+    files: files(source, /\.tsx$/),
+    offenders: teamNameOffenders,
   },
   {
     name: "interface text in markup has an English counterpart",

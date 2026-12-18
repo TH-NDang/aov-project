@@ -121,7 +121,8 @@
   position: fixed;
   z-index: 30;
   right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  /* Above the phone bar while it shows. */
+  bottom: calc(16px + max(env(safe-area-inset-bottom), var(--phone-dock, 0px)));
   display: grid;
   width: 48px;
   height: 48px;
@@ -135,7 +136,8 @@
   box-shadow: 0 4px 14px color-mix(in srgb, var(--aov-bg) 35%, transparent);
   transition:
     transform 220ms ease-out,
-    opacity 220ms ease-out;
+    opacity 220ms ease-out,
+    bottom 220ms ease-out;
 }
 /* While the page scrolls the button slips into the right edge, a sliver left showing, and comes back once it stops. */
 .wiki-hero-nav-fab[data-tucked] {

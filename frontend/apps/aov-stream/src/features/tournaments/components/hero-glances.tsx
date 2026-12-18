@@ -65,6 +65,11 @@ export function HeroGlances({ data, children }: { data: StatsData; children: Rea
   )
 }
 
+/** Faces and names that lead straight to their hero, where a sheet would open over a page that is a sheet itself. */
+export function NoHeroGlances({ children }: { children: ReactNode }) {
+  return <Glance.Provider value={null}>{children}</Glance.Provider>
+}
+
 /** A face or a name that leads to a hero (a link), shown at a glance where the statistics offer it. */
 export function HeroGlanced({ hero, children }: { hero: FeedHero; children: ReactElement }) {
   const glance = useContext(Glance)

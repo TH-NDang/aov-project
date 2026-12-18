@@ -1,21 +1,23 @@
 /*
- * A team on a line of the list. The head and the lines share their columns: the marks take what the longest season
- * needs, the name what is left.
+ * A team of the list. The head and the lines share their columns: the crest, the name, the stages stacked one bar a
+ * line, the heroes picked and banned.
  */
 .tn-club-row,
 .tn-club-row-head {
-  --club-gap: clamp(14px, 2vw, 26px);
-  --club-logo: 40px;
+  --club-gap: clamp(14px, 2vw, 24px);
+  --club-logo: 32px;
   /* The first column holds the crest, and before it the place where the list knows places. */
   --club-crest: calc(var(--club-place, 0px) + var(--club-logo));
   display: grid;
-  grid-template-columns: var(--club-crest) minmax(var(--name, 208px), 1fr) minmax(0, var(--season, 560px)) 236px 144px;
+  grid-template-columns: var(--club-crest) minmax(var(--name, 160px), 1fr) minmax(0, 320px) 204px 172px;
+  grid-template-areas: "crest name season picks bans";
   align-items: center;
   column-gap: var(--club-gap);
 }
 .tn-club-row:not([data-heroes]),
 .tn-club-row-head:not([data-heroes]) {
-  grid-template-columns: var(--club-crest) minmax(var(--name, 208px), 1fr) minmax(0, var(--season, 560px));
+  grid-template-columns: var(--club-crest) minmax(var(--name, 160px), 1fr) minmax(0, 320px);
+  grid-template-areas: "crest name season";
 }
 /* A place takes 24px and the gap before the crest; a shared place such as "13–16" takes more. */
 .tn-club-row[data-placed],
@@ -28,7 +30,6 @@
 }
 .tn-club-row-head {
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--hub-border);
   color: var(--hub-muted);
   font-size: 13px;
   line-height: 18px;
@@ -38,23 +39,42 @@
   grid-column: 1 / 3;
   padding-left: var(--club-place, 0px);
 }
-/* The background of a line pointed at reaches past the column, so the text stays level with the rest of the page. */
+/* Over the bans the words start after the "no" sign their faces stand behind. */
+.tn-club-row-head > :nth-child(4) {
+  padding-left: 20px;
+}
+/* The key of the columns, for a page whose lines have no head over them. */
+.tn-club-row-key {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin: 0 0 10px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-club-row-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tn-club-row-key .tn-club-row-sign {
+  margin: 0;
+}
+/*
+ * A team stands on a ground of its own that reaches past the column, so the text stays level with the rest of the
+ * page; pointed at, the ground lights up.
+ */
 .tn-club-row {
   --stream-image-size: var(--club-logo);
   --stream-image-radius: var(--aov-radius-control);
-  grid-template-areas:
-    "crest name season picks bans"
-    "crest record season picks bans";
   margin-inline: -12px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-radius: var(--aov-radius-card);
+  background: var(--hub-surface);
   color: var(--hub-text);
   transition: background-color 120ms;
-}
-.tn-club-row:not([data-heroes]) {
-  grid-template-areas:
-    "crest name season"
-    "crest record season";
 }
 .tn-club-row:is(:hover, :focus-visible) {
   background: var(--hub-hover);
@@ -82,130 +102,91 @@
   line-height: 20px;
   white-space: nowrap;
 }
-.tn-club-row-name,
-.tn-club-row-record {
-  min-width: 0;
-  margin-left: calc(12px - var(--club-gap));
-}
 .tn-club-row-name {
+  min-width: 0;
+  overflow: hidden;
+  margin-left: calc(12px - var(--club-gap));
   grid-area: name;
-  align-self: end;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 20px;
-  text-wrap: balance;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.tn-club-row-record {
-  grid-area: record;
-  align-self: start;
-  color: var(--hub-muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  line-height: 20px;
-}
-.tn-club-row-record > b {
-  color: var(--hub-text-soft);
-  font-weight: 600;
-}
-.tn-club-row-record > small {
-  font-size: inherit;
-}
+/* The stages, one bar a line, the numbers on the bars. */
 .tn-club-row-season {
-  display: grid;
   min-width: 0;
   grid-area: season;
 }
-/* A tick where a stage begins, its name beside it. A name longer than its stage stops short, but the last one may run on. */
-.tn-club-row-stages {
-  display: flex;
-  margin-top: 4px;
-  color: var(--hub-muted);
-  font-size: 12px;
-  line-height: 16px;
-  white-space: nowrap;
-}
-.tn-club-row-stages > span {
-  min-width: 0;
-  flex-grow: 0;
-  flex-shrink: 1;
-  overflow: hidden;
-  padding-left: 5px;
-  border-left: 1px solid var(--hub-border-strong);
-  text-overflow: ellipsis;
-}
-.tn-club-row-stages > :last-child {
-  flex-shrink: 0;
-  overflow: visible;
-}
-/* The numbers under both kinds of faces stand on one line, though the banned ones are smaller. */
+/* The heroes of a team, each with its number on its corner; the banned ones behind one "no" sign. */
 .tn-club-row-faces {
-  --portrait: 40px;
-  --portrait-radius: 7px;
-  display: flex;
+  --portrait: 32px;
+  --portrait-radius: 6px;
+  display: grid;
   min-width: 0;
-  align-items: flex-end;
-  align-self: end;
-  gap: 9px;
 }
 .tn-club-row-faces[data-kind="picks"] {
   grid-area: picks;
 }
 .tn-club-row-faces[data-kind="bans"] {
-  --portrait: 34px;
+  --portrait: 28px;
   grid-area: bans;
 }
-.tn-club-row-faces > span {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
+.tn-club-row-face-list {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
 }
-/* The bans of a team stand behind one "no" sign, level with their faces. */
-.tn-club-row-sign {
-  align-self: flex-start;
-  margin-top: calc((var(--portrait) - 14px) / 2);
+.tn-club-row-face {
+  position: relative;
+  display: inline-flex;
 }
-.tn-club-row-faces small {
-  color: var(--hub-muted);
+.tn-club-row-face > small {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  min-width: 18px;
+  padding: 0 3px;
+  border-radius: 6px;
+  background: var(--hub-bg);
+  color: var(--hub-text-soft);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  line-height: 16px;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: center;
 }
-/* Short of room the marks take a line of their own, under the names and the faces. */
+.tn-club-row-sign {
+  flex: none;
+}
+/* Short of room the stages take a line of their own, under the name and the faces, and the key names the columns. */
 @media (max-width: 1099.98px) {
-  .tn-club-row-head > :nth-child(2) {
+  .tn-club-row-head {
     display: none;
   }
-  .tn-club-row,
-  .tn-club-row-head {
-    grid-template-columns: var(--club-crest) minmax(0, 1fr) 236px 144px;
+  .tn-club-row-key {
+    display: flex;
   }
   .tn-club-row {
+    grid-template-columns: var(--club-crest) minmax(0, 1fr) 204px 150px;
     grid-template-areas:
       "crest name picks bans"
-      "crest record picks bans"
       "season season season season";
-    row-gap: 0;
-    padding-block: 14px;
-  }
-  .tn-club-row:not([data-heroes]),
-  .tn-club-row-head:not([data-heroes]) {
-    grid-template-columns: var(--club-crest) minmax(0, 1fr);
+    row-gap: 8px;
   }
   .tn-club-row:not([data-heroes]) {
+    grid-template-columns: var(--club-crest) minmax(0, 1fr);
     grid-template-areas:
       "crest name"
-      "crest record"
       "season season";
-  }
-  .tn-club-row-season {
-    margin-top: 10px;
   }
 }
 @media (max-width: 899.98px) {
   .tn-club-row,
   .tn-club-row-head {
     --club-gap: 12px;
-    --club-logo: 34px;
+    --club-logo: 28px;
   }
   .tn-club-row {
     margin-inline: calc(-1 * var(--hub-gutter));
@@ -213,50 +194,28 @@
     border-radius: 0;
   }
 }
-/* A phone: the name and the record, the marks, then the faces of both kinds from edge to edge, as the head says. */
+/* A phone: the name, the stages, then the faces of both kinds from edge to edge. */
 @media (max-width: 619.98px) {
-  .tn-club-row-head,
-  .tn-club-row-head:not([data-heroes]) {
-    display: flex;
-    justify-content: space-between;
-  }
-  .tn-club-row-head[data-heroes] > :first-child {
-    display: none;
-  }
   .tn-club-row,
   .tn-club-row:not([data-heroes]) {
     grid-template-columns: var(--club-crest) minmax(0, 1fr) auto;
     grid-template-areas:
-      "crest name record"
+      "crest name name"
       "season season season"
       "picks picks bans";
-    row-gap: 9px;
-    padding-block: 12px;
+    row-gap: 8px;
+    padding-block: 10px;
   }
-  .tn-club-row-name,
-  .tn-club-row-record {
-    align-self: center;
+  .tn-club-row-name {
     margin-left: 0;
   }
-  .tn-club-row-record {
-    justify-self: end;
-  }
-  .tn-club-row-record > b {
-    color: var(--hub-text);
-    font-size: 16px;
-    font-weight: 700;
-  }
-  .tn-club-row-record > small {
-    display: none;
-  }
-  .tn-club-row-season {
-    margin-top: 0;
-  }
   .tn-club-row-faces {
-    --portrait: clamp(32px, 9.4vw, 36px);
-    gap: 6px;
+    --portrait: clamp(28px, 8.4vw, 32px);
+  }
+  .tn-club-row-face-list {
+    gap: 7px;
   }
   .tn-club-row-faces[data-kind="bans"] {
-    --portrait: clamp(28px, 7.8vw, 30px);
+    --portrait: clamp(26px, 7.4vw, 28px);
   }
 }

@@ -1,4 +1,5 @@
 import { Link } from "react-router"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Glanced } from "./match-glance"
 import { MatchTime } from "./match-time"
 import { RoundLabel } from "./round-label"
@@ -23,14 +24,18 @@ export function MatchStatus({ entry, dayNamed }: { entry: CompetitionMatch; dayN
   return <MatchTime entry={entry} dayNamed={dayNamed} />
 }
 
-/** One side of a card: its logo, its short name and its score, the winner in full strength. */
-export function MatchCardSide({ team }: { team: MatchSide }) {
+/**
+ * One side of a card: its logo, its short name and its score, the winner in full strength. On a phone's line the score
+ * stands in the middle instead, and the second side faces the first: name, then logo.
+ */
+export function MatchCardSide({ team, line = false }: { team: MatchSide; line?: boolean }) {
   return (
     <span
       className="tn-match-team"
       data-won={team.won || undefined}
       data-lost={team.lost || undefined}
       data-open={!team.known || undefined}
+      data-end={(line && team.side === "b") || undefined}
     >
       {team.known ? (
         <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
@@ -38,13 +43,34 @@ export function MatchCardSide({ team }: { team: MatchSide }) {
         <span className="tn-match-blank" aria-hidden="true" />
       )}
       <strong title={team.fullName}>{team.brief}</strong>
-      {team.score != null && <b>{team.score}</b>}
+      {!line && team.score != null && <b>{team.score}</b>}
+    </span>
+  )
+}
+
+/** The score between the two sides of a phone's line, or "vs" while the match has none. */
+function MatchScore({ sides: [a, b] }: { sides: [MatchSide, MatchSide] }) {
+  if (a.score == null || b.score == null)
+    return (
+      <span className="tn-match-score" data-none="">
+        vs
+      </span>
+    )
+  return (
+    <span className="tn-match-score">
+      <b data-won={a.won || undefined} data-lost={a.lost || undefined}>
+        {a.score}
+      </b>
+      <span aria-hidden="true">–</span>
+      <b data-won={b.won || undefined} data-lost={b.lost || undefined}>
+        {b.score}
+      </b>
     </span>
   )
 }
 
 /**
- * One match as two rows of team and score. `context` names the competition under the teams, for lists that mix
+ * One match as two rows of team and score; on a phone as one line, "FL 4 – 2 SGP" between the two logos. `context` names the competition under the teams, for lists that mix
  * several; inside a competition's own page the round alone takes that line, and `brief` leaves it out. `dayNamed` gives the hour
  * alone, under a heading that names the day.
  */
@@ -61,6 +87,8 @@ export function MatchCard({
 }) {
   const { languageTag } = useStreamLocale()
   const now = useNow()
+  const line = usePageLayout() === "compact"
+  const sides = matchSides(entry, languageTag)
   const { competition, match } = entry
   const { tournament } = competition.content
   const round = matchRound(entry, languageTag)
@@ -79,9 +107,15 @@ export function MatchCard({
             <BestOf games={match.bestOf} inside />
           </span>
         </span>
-        {matchSides(entry, languageTag).map((team) => (
-          <MatchCardSide key={team.side} team={team} />
-        ))}
+        {line ? (
+          <span className="tn-match-line">
+            <MatchCardSide team={sides[0]} line />
+            <MatchScore sides={sides} />
+            <MatchCardSide team={sides[1]} line />
+          </span>
+        ) : (
+          sides.map((team) => <MatchCardSide key={team.side} team={team} />)
+        )}
         {context ? (
           <span className="tn-match-foot" data-context="">
             <CompetitionArt content={competition.content} />

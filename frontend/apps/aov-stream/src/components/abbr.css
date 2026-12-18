@@ -1,9 +1,16 @@
-/* A short form that explains itself: a dotted line under it says there is more to read. */
+/*
+ * A short form that explains itself. At rest it reads as the words around it: dotted lines under every short form
+ * crowded a row of them and ran into the marks under Vietnamese letters. Pointed at, a dotted line says there is more
+ * to read; a tap opens the same tip.
+ */
 .hub-abbr {
-  text-decoration: underline dotted;
-  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-decoration: underline dotted transparent;
   text-underline-offset: 3px;
   cursor: help;
+  transition: text-decoration-color 120ms;
+}
+.hub-abbr:is(:hover, [data-state$="open"]) {
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
 }
 .hub-abbr:focus-visible {
   border-radius: 3px;
@@ -32,4 +39,25 @@
 .hub-abbr-tip span {
   font-weight: 500;
   opacity: 0.85;
+}
+/*
+ * On a phone a short form a tap explains sits on a faint chip of its own ink, as a tag does, with a small "i" at its end
+ * that says a whole description is there to read. The chip keeps the words and the "i" on one line, and darkens while
+ * the tip is open.
+ */
+.hub-abbr-asked {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  white-space: nowrap;
+}
+.hub-abbr-asked[data-state$="open"] {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  text-decoration-color: transparent;
+}
+.hub-abbr-mark {
+  display: inline-flex;
+  margin-inline-start: 3px;
+  vertical-align: -1px;
+  opacity: 0.8;
 }

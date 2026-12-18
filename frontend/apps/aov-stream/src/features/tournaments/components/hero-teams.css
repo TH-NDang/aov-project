@@ -33,7 +33,6 @@
   grid-template-columns: 30px minmax(0, 1fr) var(--cells) 56px;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid var(--hub-border);
 }
 .tn-hh-team-who {
   min-width: 0;

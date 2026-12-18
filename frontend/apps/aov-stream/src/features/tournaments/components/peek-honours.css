@@ -8,6 +8,8 @@
   --peek-honours-gold: light-dark(color-mix(in srgb, var(--aov-game-gold) 65%, var(--hub-text)), var(--aov-medal-gold));
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) auto;
+  /* Each line as tall as its words, also while the plate is held short and scrolls. */
+  grid-auto-rows: max-content;
   gap: 2px 10px;
   margin: var(--peek-honours-margin, 0);
   padding: 6px 12px;
@@ -15,6 +17,37 @@
   border-radius: var(--hub-radius-sm);
   background: color-mix(in srgb, var(--aov-medal-gold) 7%, transparent);
   list-style: none;
+  /*
+   * A long list (a team with an award every week) keeps to about five lines and scrolls within the plate, so the card
+   * keeps its starters and its way on in view. While more lies below, its foot fades out.
+   */
+  max-height: 164px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: color-mix(in srgb, var(--aov-medal-gold) 40%, transparent) transparent;
+  scrollbar-width: thin;
+}
+@property --peek-honours-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@supports (animation-timeline: scroll()) {
+  .tn-peek-honours {
+    animation: tn-peek-honours-fade linear both;
+    animation-timeline: scroll(self);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--peek-honours-fade)), transparent);
+  }
+}
+/* Only a list that scrolls runs the timeline: it fades at its foot until it is read to its end. */
+@keyframes tn-peek-honours-fade {
+  0%,
+  92% {
+    --peek-honours-fade: 28px;
+  }
+  100% {
+    --peek-honours-fade: 0px;
+  }
 }
 .tn-peek-honours > li {
   display: grid;

@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo } from "react"
-import { Link, useNavigate, useSearchParams } from "react-router"
+import { Link, useNavigate } from "react-router"
 import type { Lane } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -7,7 +7,7 @@ import { Abbr } from "../../../components/abbr"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { laneName, shownText } from "../../../lib/feed-words"
-import { heroLines, needsBans } from "../../../lib/hero-model"
+import { heroLines, needsBans, type HeroOrder } from "../../../lib/hero-model"
 import {
   heroesHref,
   heroOrders,
@@ -27,7 +27,6 @@ import { ChoiceTrack } from "./choice-track"
 import { ChoiceWords } from "./choice-words"
 import { FewGames } from "./fact-few"
 import { FateLegend } from "./fate-bar"
-import { HeroLeaders } from "./hero-leaders"
 import { HeroShelves } from "./hero-shelves"
 import { HeroTable } from "./hero-table"
 import type { StatsData } from "./stats-data"
@@ -35,10 +34,12 @@ import "./stats-heroes.css"
 
 type Href = (next: Partial<HeroesView>) => string
 
-/** Every hero of the games counted: the three that lead, then all of them as faces on shelves or in a table. */
-export function StatsHeroes({ data }: { data: StatsData }) {
+/**
+ * Every hero of the games counted, as faces on shelves or in a table, found by name and narrowed to a lane, in a panel
+ * over the statistics; `params` are those of its address. The order is a row of words, one press from another.
+ */
+export function StatsHeroes({ data, params }: { data: StatsData; params: URLSearchParams }) {
   const { text } = useStreamLocale()
-  const [params] = useSearchParams()
   const navigate = useNavigate()
   const compact = usePageLayout() === "compact"
   const [q, setQ] = useEntryState<string>("search", "")
@@ -63,7 +64,6 @@ export function StatsHeroes({ data }: { data: StatsData }) {
       <p className="sr-only" role="status">
         {(search || lane) && found.length > 0 && count}
       </p>
-      <HeroLeaders data={data} lines={lines} />
       <div className="tn-heroes-list" data-narrowed={!!(search || lane) || undefined}>
         <div className="tn-heroes-bar">
           <label className="tn-heroes-search">
@@ -95,17 +95,7 @@ export function StatsHeroes({ data }: { data: StatsData }) {
             // so the legend keeps the end of the row.
             <p>{(!lane || found.length < inLane.length) && count}</p>
           ) : (
-            <ChoiceWords
-              label={text("Xếp theo", "Order by")}
-              replace
-              value={by}
-              choices={orders.map((order) => ({
-                key: order,
-                name: text(...ORDER_WORDS[order].name),
-                title: text(...ORDER_WORDS[order].counts),
-                to: href({ by: order }),
-              }))}
-            />
+            <OrderWords orders={orders} by={by} href={href} />
           )}
           <FateLegend counted={counted} />
         </div>
@@ -213,33 +203,41 @@ function LaneMenu({ lanes, lane, href }: LaneChoice) {
   )
 }
 
-/** Faces or numbers; on a phone one button that shows the other. */
+/** The order of the heroes as words in a row, so that another is one press away. */
+function OrderWords({ orders, by, href }: { orders: HeroOrder[]; by: HeroOrder; href: Href }) {
+  const { text } = useStreamLocale()
+  const title = text("Xếp theo", "Order by")
+  return (
+    <div className="tn-heroes-order">
+      <span aria-hidden="true">{title}</span>
+      <ChoiceWords
+        label={title}
+        value={by}
+        replace
+        choices={orders.map((order) => ({
+          key: order,
+          name: text(...ORDER_WORDS[order].name),
+          to: href({ by: order }),
+        }))}
+      />
+    </div>
+  )
+}
+
+/** Faces or numbers: one button that shows the other, by its mark alone on a phone. */
 function ViewSwitch({ table, compact, href }: { table: boolean; compact: boolean; href: Href }) {
   const { text } = useStreamLocale()
-  const faces = text("Ảnh tướng", "Portraits")
-  const numbers = text("Bảng số", "Table")
-  if (compact)
-    return (
-      <Link
-        replace
-        className="tn-heroes-view"
-        to={href({ table: !table })}
-        aria-label={table ? faces : numbers}
-        title={table ? faces : numbers}
-      >
-        <StreamIcon name={table ? "grid" : "table"} size={18} />
-      </Link>
-    )
+  const other = table ? text("Ảnh tướng", "Portraits") : text("Bảng số", "Table")
   return (
-    <ChoiceTrack
-      label={text("Cách xem", "View")}
+    <Link
       replace
-      className="tn-heroes-views"
-      value={table ? "table" : "faces"}
-      choices={[
-        { key: "faces", name: faces, to: href({ table: false }) },
-        { key: "table", name: numbers, to: href({ table: true }) },
-      ]}
-    />
+      className="tn-heroes-view"
+      to={href({ table: !table })}
+      aria-label={compact ? other : undefined}
+      title={other}
+    >
+      <StreamIcon name={table ? "grid" : "table"} size={18} />
+      {!compact && <span>{other}</span>}
+    </Link>
   )
 }

@@ -1,86 +1,109 @@
-/* Two columns that read side by side, the first pair first. A bar counts games a player was named in, won or not. */
+/*
+ * Players named MVP as a ranking of small lines: the places run down a column and on to the next, three columns of one
+ * width on a wide screen, two on a phone. A line holds the place, the team's logo, the player, the team and the games.
+ */
 .tn-club-mvps {
-  --stat-won: var(--hub-accent);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 56px;
+  grid-auto-columns: 248px;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--mvp-rows, 2), auto);
+  gap: 2px 20px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .tn-club-mvps > li {
-  --stream-image-size: 36px;
-  --stream-image-radius: var(--aov-radius-control);
+  min-width: 0;
+}
+.tn-club-mvp {
+  --stream-image-size: 22px;
+  --stream-image-radius: 5px;
   display: grid;
-  min-width: 0;
-  min-height: 56px;
-  grid-template-columns: 36px minmax(var(--name, 130px), 1fr) minmax(0, 190px) 66px;
+  min-height: 36px;
+  grid-template-columns: 20px 22px minmax(0, max-content) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid var(--hub-border);
-}
-.tn-club-mvp-name {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 8px;
-}
-.tn-club-mvp-name > strong {
-  min-width: 0;
+  gap: 8px;
+  padding: 0 10px 0 6px;
+  border-radius: var(--aov-radius-control);
   color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+a.tn-club-mvp:is(:hover, :focus-visible) {
+  background: var(--hub-hover);
+}
+a.tn-club-mvp:focus-visible {
+  outline-offset: -2px;
+}
+.tn-club-mvp-rank {
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.tn-club-mvps > li[data-first] .tn-club-mvp-rank {
+  color: var(--aov-medal-gold);
+}
+.tn-club-mvp-logo {
+  display: inline-flex;
+}
+.tn-club-mvp > strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-club-mvp > small {
+  overflow: hidden;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-club-mvp > b {
   font-size: 15px;
   font-weight: 700;
   line-height: 20px;
-  overflow-wrap: anywhere;
+  text-align: right;
 }
-.tn-club-mvp-name > strong > a {
-  position: relative;
+a.tn-club-mvp:is(:hover, :focus-visible) > b {
+  color: var(--hub-accent-strong);
 }
-.tn-club-mvp-name > strong > a::after {
-  content: "";
-  position: absolute;
-  inset: -10px 0;
+/* The panel says once, over every line, what the numbers count. */
+.tn-club-mvp-board {
+  display: grid;
+  gap: 8px;
 }
-.tn-club-mvp-name > small {
+.tn-club-mvp-key {
+  margin: 0;
   color: var(--hub-muted);
   font-size: 13px;
   line-height: 18px;
 }
-.tn-club-mvp-cells {
-  display: grid;
-  min-width: 0;
-  overflow: hidden;
-}
-.tn-club-mvp-count {
-  display: grid;
-  min-height: 40px;
-  align-items: center;
-  color: var(--hub-text);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  line-height: 20px;
-  text-align: right;
-  white-space: nowrap;
-}
-a.tn-club-mvp-count:is(:hover, :focus-visible) {
-  color: var(--hub-accent-strong);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-@media (max-width: 1099.98px) {
+@media (max-width: 899.98px) {
   .tn-club-mvps {
-    column-gap: 36px;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(var(--mvp-rows-narrow, 3), auto);
+    column-gap: 8px;
   }
-  /* The team under the player in every line, whether or not the name leaves room beside it. */
-  .tn-club-mvp-name {
-    display: grid;
+  .tn-club-mvp {
+    --stream-image-size: 20px;
+    min-height: 34px;
+    grid-template-columns: 16px 20px minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 0 6px 0 2px;
   }
-}
-@media (max-width: 619.98px) {
-  .tn-club-mvps {
-    --name: 104px;
-    grid-template-columns: minmax(0, 1fr);
+  /* A phone keeps the team to its logo. */
+  .tn-club-mvp > small {
+    display: none;
+  }
+  .tn-club-mvp > strong {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .tn-club-mvp > b {
+    font-size: 14px;
   }
 }

@@ -27,13 +27,15 @@ function StagePath({
   view,
   stage,
   followed,
+  onFollow,
 }: {
   view: CompetitionView
   stage: CompetitionStage
   followed: string | null
+  onFollow: (team: string | null) => void
 }) {
   if (!isElimination(stage)) return <StageRounds view={view} stage={stage} followed={followed} title={false} />
-  return <Bracket view={view} stage={stage} followed={followed} hinted={null} />
+  return <Bracket view={view} stage={stage} followed={followed} hinted={null} onFollow={onFollow} />
 }
 
 /**
@@ -99,7 +101,7 @@ export function CompetitionStandings({ view }: { view: CompetitionView }) {
           />
         ) : (
           <Section key={stage.code} title={stageName(stage.name)}>
-            <StagePath view={view} stage={stage} followed={followed} />
+            <StagePath view={view} stage={stage} followed={followed} onFollow={follow} />
           </Section>
         )
       })}

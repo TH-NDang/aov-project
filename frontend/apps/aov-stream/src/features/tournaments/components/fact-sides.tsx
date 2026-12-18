@@ -26,6 +26,7 @@ export function FactSides({ data, sides }: { data: StatsData; sides: Sides }) {
   ]
   return (
     <Section
+      rank="part"
       title={text("Bên xanh, bên đỏ", "Blue side, red side")}
       note={<Abbr plain short={verdict} long={sentence} />}
     >

@@ -201,6 +201,30 @@ export function timeAgo(
   return formatInZone(value, timeZone, { day: "2-digit", month: "2-digit", year: "numeric" }, locale)
 }
 
+/**
+ * How long ago in round words, the way YouTube says it: minutes, hours and days, then weeks, months and years
+ * ("1 week ago", "3 months ago", "2 years ago"). For lists where the exact day does not matter; the exact date stays
+ * where one thing is open.
+ */
+export function roughAgo(value: string, now = Date.now(), locale: string = streamLanguageTag()) {
+  const seconds = Math.round((new Date(value).getTime() - now) / 1000)
+  if (Number.isNaN(seconds)) return ""
+  const day = 86400
+  if (seconds > -7 * day) return timeAgo(value, now, undefined, locale)
+  const rounded = roundTimeIn(locale)
+  if (seconds > -30 * day) return rounded.format(Math.trunc(seconds / (7 * day)), "week")
+  if (seconds > -365 * day) return rounded.format(Math.trunc(seconds / (30 * day)), "month")
+  return rounded.format(Math.trunc(seconds / (365 * day)), "year")
+}
+
+const roundTimes = new Map<string, Intl.RelativeTimeFormat>()
+/** Always a number ("1 year ago"), since "last year" would name the calendar year rather than the distance. */
+function roundTimeIn(locale: string) {
+  let format = roundTimes.get(locale)
+  if (!format) roundTimes.set(locale, (format = new Intl.RelativeTimeFormat(locale, { numeric: "always" })))
+  return format
+}
+
 /** The relative time of a post or notification, which opens its exact time. These moments have no zone of their own. */
 export function TimeAgo({ value, className }: { value: string; className?: string }) {
   const { languageTag } = useStreamLocale()

@@ -91,7 +91,7 @@
   grid-auto-flow: column;
   gap: 8px 32px;
 }
-.tn-fact-extremes h3 {
+.tn-fact-extremes h4 {
   margin: 0;
   color: var(--hub-muted);
   font-size: 13px;
@@ -109,10 +109,14 @@
   font-weight: 700;
   line-height: 22px;
 }
+/* Where the room is narrow the shortest and the longest stay side by side, each line closer to its clock. */
 @container tn-highlights (max-width: 1035.98px) {
   .tn-fact-extremes {
-    grid-auto-flow: row;
-    gap: 18px;
+    --fact-gap: 10px;
+    gap: 8px 20px;
+  }
+  .tn-fact-clock {
+    width: 44px;
   }
 }
 @media (forced-colors: active) {

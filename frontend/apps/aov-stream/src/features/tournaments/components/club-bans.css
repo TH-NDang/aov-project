@@ -20,9 +20,6 @@
   padding: 0;
   list-style: none;
 }
-.tn-club-bans > li {
-  border-bottom: 1px solid var(--hub-border);
-}
 /*
  * The share of the team's games as a bronze bar, as a ban is drawn everywhere, softer for the bans others make against
  * the team; the upright line is the others' share. The figures take the same room in every line of both lists, so

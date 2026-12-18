@@ -107,6 +107,51 @@ a.tn-match:hover .tn-match-team > strong {
 .tn-match-team[data-won] > b {
   color: var(--result-won);
 }
+/* A phone's line: the first side, the score in the middle, the second side facing the first. */
+.tn-match-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.tn-match-line > .tn-match-team {
+  grid-template-columns: 32px minmax(0, 1fr);
+}
+.tn-match-line > .tn-match-team[data-end] {
+  grid-template-columns: minmax(0, 1fr) 32px;
+}
+.tn-match-team[data-end] > :first-child {
+  order: 2;
+}
+.tn-match-team[data-end] > strong {
+  text-align: right;
+}
+.tn-match-score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-match-score > span,
+.tn-match-score[data-none] {
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tn-match-score > b {
+  min-width: 0.7em;
+  text-align: center;
+}
+.tn-match-score > b[data-won] {
+  color: var(--result-won);
+}
+.tn-match-score > b[data-lost] {
+  color: var(--result-lost);
+  font-weight: 500;
+}
 .tn-live {
   display: inline-flex;
   align-items: center;

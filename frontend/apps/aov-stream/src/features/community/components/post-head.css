@@ -14,17 +14,25 @@
   flex: 1;
   gap: 1px;
 }
+/* The name keeps one line, cut short where it is long, so its marks and the time stay beside the picture. */
 .ps-head-text > strong {
   display: flex;
   min-width: 0;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 2px 6px;
+  gap: 6px;
   color: var(--hub-text);
   font-size: 15px;
   font-weight: 700;
   line-height: 20px;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+}
+.ps-head-text > strong > :first-child {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.ps-head-text > strong > :not(:first-child) {
+  flex: none;
 }
 .ps-head-text > strong > svg {
   color: var(--hub-muted);

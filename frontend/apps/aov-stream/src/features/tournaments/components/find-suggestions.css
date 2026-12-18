@@ -5,6 +5,23 @@
   container: tn-find-tips / inline-size;
   gap: 2px;
 }
+/* What the rows are for and what their numbers count, said once over them. */
+.tn-find-tips-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-find-tips-key > b {
+  color: var(--hub-text);
+  font-weight: 600;
+}
+.tn-find-tips-key > span {
+  color: var(--hub-muted);
+}
 .tn-find-tips-row {
   display: grid;
   min-width: 0;

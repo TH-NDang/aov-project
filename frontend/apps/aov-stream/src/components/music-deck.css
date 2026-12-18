@@ -5,7 +5,7 @@
 .hub-music {
   position: fixed;
   z-index: 44;
-  bottom: calc(20px + env(safe-area-inset-bottom));
+  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock, 0px)));
   left: 20px;
   width: 356px;
   color: var(--hub-text);
@@ -99,9 +99,11 @@ html {
   .hub-music,
   .hub-music[data-folded] {
     right: 0;
-    bottom: 0;
+    /* On the phone bar while it shows (phone-dock.css). */
+    bottom: var(--phone-dock, 0px);
     left: 0;
     width: auto;
+    transition: bottom 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .hub-music-card {
     padding-bottom: env(safe-area-inset-bottom);

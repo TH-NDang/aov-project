@@ -6,8 +6,6 @@ import { partName } from "./season-name.ts"
 
 const DAY = 86_400_000
 const TIERS = ["S", "A", "B", "C", "D"]
-/** As many lanes as stand on one screen. */
-const SCREEN = 6
 /** The labels of one line keep this much of the year between them. */
 const APART = 0.008
 /** The shortest a span is drawn, about four days, so an event of one day can still be seen. */
@@ -37,9 +35,6 @@ function byCircuit(views: CompetitionView[]) {
   }
   return circuits
 }
-
-/** Whether a map of these competitions is longer than a screen, so that narrowing it helps. */
-export const isLongMap = (views: CompetitionView[]) => new Set(views.map(circuitKey)).size > SCREEN
 
 /** When a competition is played, as shares of the year; one that reaches over the year is cut at its edge. */
 export type SeasonSpan = { view: CompetitionView; from: number; to: number }
@@ -163,8 +158,10 @@ export function seasonLanes(views: CompetitionView[], year: number): SeasonLane[
 
 export type ChampionBanner = {
   key: string
-  /** The season its holder won. */
+  /** The season its holder won, or for a circuit with no holder yet the season it plays now or next. */
   view: CompetitionView
+  /** Whether the circuit has a holder: false while its first season, or the first in a long time, is still ahead. */
+  won: boolean
   /** How many seasons of the circuit in the list the holder has won, this one included. */
   titles: number
   /** The season of the circuit that is on now or next. */
@@ -172,28 +169,33 @@ export type ChampionBanner = {
 }
 
 /**
- * The champions whose banners hang over the directory: of each circuit the latest one, the highest tier first. A
- * circuit whose last champion is older than `within` days hangs none.
+ * The circuits as banners hung over the directory, the highest tier first: of each its latest champion, or where it has
+ * none from the last `within` days, the season it plays now or next, with no holder yet. A circuit with neither hangs
+ * none.
  */
 export function championBanners(views: CompetitionView[], { most = 6, within = 550, now = Date.now() } = {}) {
   const banners: ChampionBanner[] = []
   for (const [key, list] of byCircuit(views)) {
     if (!key) continue
+    const next = aheadCompetitions(list, now)[0] ?? null
     const seasons = seasonRows(list)
       .filter((row) => !row.part && competitionStatus(row.view.content, now) === "FINISHED")
       .map(({ view }) => ({ view, winner: competitionChampion(view)?.winner }))
       .filter((season) => season.winner)
     const [latest] = seasons
-    if (!latest) continue
-    const ended = latest.view.content.tournament.endsOn ?? latest.view.content.tournament.startsOn
-    if (ended && now - Date.parse(`${ended}T00:00:00Z`) > within * DAY) continue
+    const ended = latest && (latest.view.content.tournament.endsOn ?? latest.view.content.tournament.startsOn)
+    if (!latest || (ended && now - Date.parse(`${ended}T00:00:00Z`) > within * DAY)) {
+      if (next) banners.push({ key, view: next, won: false, titles: 0, next })
+      continue
+    }
     const same = (winner: typeof latest.winner) =>
       winner && latest.winner && (winner.id ? winner.id === latest.winner.id : winner.name === latest.winner.name)
     banners.push({
       key,
       view: latest.view,
+      won: true,
       titles: seasons.filter((season) => same(season.winner)).length,
-      next: aheadCompetitions(list, now)[0] ?? null,
+      next,
     })
   }
   return banners

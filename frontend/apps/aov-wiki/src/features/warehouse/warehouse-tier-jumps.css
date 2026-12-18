@@ -2,7 +2,8 @@
 .wiki-tier-jumps {
   position: sticky;
   z-index: 5;
-  bottom: 16px;
+  /* Above the phone bar while it shows. */
+  bottom: calc(16px + var(--phone-dock, 0px));
   display: flex;
   justify-self: end;
   align-items: center;
@@ -16,7 +17,8 @@
   backdrop-filter: blur(10px);
   transition:
     transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 260ms ease;
+    opacity 260ms ease,
+    bottom 220ms ease-out;
 }
 /* Tucked: slid into the edge, all but the grip out of sight and faded, so it never covers a row being read. Only a
    keyboard focus inside holds it out; a clicked button keeps its focus, and that must not stop it tucking. */

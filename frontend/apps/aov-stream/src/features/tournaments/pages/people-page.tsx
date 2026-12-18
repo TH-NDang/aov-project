@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react"
-import { Link, useLocation, useSearchParams } from "react-router"
+import { useLocation, useSearchParams } from "react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { personRoleLabels, type PersonRole } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
@@ -7,15 +7,16 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import { personRoleEnglish, regionName } from "../../../components/community-ui"
-import { ParticipantCard } from "../../../components/participant-list"
-import { PlaceTrail, useSections } from "../../../components/place-trail"
+import { PeopleKinds } from "../../../components/people-kinds"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamHead } from "../../../components/stream-head"
 import { peopleListMeta } from "../../../lib/seo/page-meta"
 import { StreamShell } from "../../../components/stream-shell"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { PEOPLE_LISTS } from "../../../lib/people-lists"
+import { peopleGroups, teamSections, useTeamsNow } from "../../../lib/teams-now"
 import { participantsQuery } from "../../../lib/tournament-api"
+import { GroupHead, PeopleSections, TeamSectionHead, type PeopleSection } from "../components/people-sections"
 import "./people-page.css"
 
 /** Cards revealed at a time: whole rows at every column count the grid takes. */
@@ -23,9 +24,11 @@ const STEP = 48
 const NO_REGION = "none"
 
 /**
- * Every team, player or staff member of the published competitions, those seen last first. The list is read whole
- * (a few hundred names), so its regions and, for staff, its roles are counted here and narrow it at once, as does the
- * bar's field, which searches this list while it is open. Region, role and name live in the URL.
+ * Every team, player or staff member of the published competitions, nearest to now first. Players and staff stand
+ * under the team they last played or worked for, and teams in sections: those still in a competition under way lead,
+ * then those it put out, then the others as they were last seen. The list is read whole (a few hundred names), so its
+ * regions and, for staff, its roles are counted here and narrow it at once, as does the bar's field, which searches
+ * this list while it is open. Region, role and name live in the URL.
  */
 export function PeoplePage() {
   const { text, languageTag } = useStreamLocale()
@@ -37,7 +40,6 @@ export function PeoplePage() {
   const region = params.get("region") || ""
   const role = (params.get("role") || "") as PersonRole | ""
   const name = params.get("name") || ""
-  const { tournaments } = useSections()
   const query = useInfiniteQuery({ ...participantsQuery(kind, "", 100), staleTime: 5 * 60_000 })
   const { hasNextPage, isFetching, isFetchNextPageError, fetchNextPage } = query
   useEffect(() => {
@@ -59,13 +61,34 @@ export function PeoplePage() {
     [items, kind],
   )
   const needle = foldSearchText(name.trim())
-  const rows = items.filter(
-    (item) =>
-      (!region || (item.country || NO_REGION) === region) &&
-      (!role || item.roles.includes(role)) &&
-      (!needle || [item.name, item.shortName].some((value) => value && foldSearchText(value).includes(needle))),
+  const rows = useMemo(
+    () =>
+      items.filter(
+        (item) =>
+          (!region || (item.country || NO_REGION) === region) &&
+          (!role || item.roles.includes(role)) &&
+          (!needle || [item.name, item.shortName].some((value) => value && foldSearchText(value).includes(needle))),
+      ),
+    [items, region, role, needle],
   )
-  const revealed = useRevealedRows(rows, `${kind}|${region}|${role}|${needle}`, STEP)
+  const now = useTeamsNow()
+  const sections = useMemo<PeopleSection[]>(
+    () =>
+      kind === "TEAM"
+        ? teamSections(rows, now.teams).map((section) => ({
+            key: section.key,
+            head: <TeamSectionHead view={section.view} still={section.still} count={section.items.length} />,
+            items: section.items,
+          }))
+        : peopleGroups(rows, now.teams).map((group) => ({
+            key: group.key,
+            head: <GroupHead group={group} kind={kind} />,
+            items: group.items,
+          })),
+    [kind, rows, now.teams],
+  )
+  const ordered = useMemo(() => sections.flatMap((section) => section.items), [sections])
+  const revealed = useRevealedRows(ordered, `${kind}|${region}|${role}|${needle}`, STEP)
   const set = (key: string, value: string) =>
     setParams(
       (current) => {
@@ -87,21 +110,13 @@ export function PeoplePage() {
     >
       <StreamHead {...peopleListMeta(kind, text)} />
       <div className="cp-container pp-page">
-        {/* On a phone the bar's own Tournaments tab already says where the list stands. */}
-        {!compact && <PlaceTrail places={[tournaments]} />}
         <header className="pp-head">
-          <nav className="pp-kinds" aria-label={text("Danh sách", "Lists")}>
-            {PEOPLE_LISTS.map((entry) => (
-              <Link key={entry.kind} to={entry.path} replace aria-current={entry.kind === kind ? "page" : undefined}>
-                {entry.kind === kind ? <h1>{text(...entry.name)}</h1> : text(...entry.name)}
-                {entry.kind === kind && total != null && <small>{total.toLocaleString(languageTag)}</small>}
-              </Link>
-            ))}
-          </nav>
+          <PeopleKinds path={list.path} total={total} />
           {complete && regions.length > 1 && (
             <div className="hub-pills pp-chips" role="group" aria-label={text("Khu vực", "Region")}>
               <button type="button" aria-pressed={!region} onClick={() => set("region", "")}>
                 {text("Mọi khu vực", "All regions")}
+                {compact && <small>{items.length.toLocaleString(languageTag)}</small>}
               </button>
               {regions.map(({ key, count }) => (
                 <button key={key} type="button" aria-pressed={region === key} onClick={() => set("region", key)}>
@@ -126,7 +141,7 @@ export function PeoplePage() {
             </div>
           )}
         </header>
-        {query.isPending ? (
+        {query.isPending || !now.ready ? (
           <div
             className="hub-skeleton-rows"
             role="status"
@@ -147,11 +162,7 @@ export function PeoplePage() {
             </button>
           </div>
         ) : (
-          <ul className="pt-cards">
-            {revealed.rows.map((item) => (
-              <ParticipantCard key={item.id} item={item} />
-            ))}
-          </ul>
+          <PeopleSections sections={sections} shown={revealed.rows.length} inTeam={kind !== "TEAM"} />
         )}
         <InfiniteScroll
           query={revealed.loader}
