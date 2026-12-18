@@ -8,11 +8,14 @@ import com.wikiaov.hero.internal.authoring.application.HeroValidation;
 import com.wikiaov.hero.internal.authoring.persistence.HeroStore;
 import com.wikiaov.hero.internal.catalog.application.HeroQueries;
 import com.wikiaov.hero.internal.history.domain.HeroHistoryDatePrecision;
+import com.wikiaov.hero.internal.history.domain.HeroHistoryKind;
 import com.wikiaov.hero.internal.history.persistence.HeroHistoryEntryRepository;
 import com.wikiaov.hero.internal.history.persistence.entity.HeroHistoryEntry;
 import com.wikiaov.hero.internal.history.persistence.entity.HeroHistoryImage;
 import com.wikiaov.hero.internal.history.persistence.entity.HeroHistoryText;
 import com.wikiaov.hero.internal.release.application.HeroReleases;
+import com.wikiaov.hero.internal.skins.persistence.SkinIdentityRepository;
+import com.wikiaov.hero.internal.skins.persistence.entity.SkinIdentityRow;
 import com.wikiaov.media.MediaAssetReference;
 import com.wikiaov.media.MediaAssets;
 import com.wikiaov.media.MediaSemanticType;
@@ -57,18 +60,21 @@ public class HeroHistory {
     private final MediaAssets media;
     private final GameplayContexts contexts;
     private final HeroReleases releases;
+    private final SkinIdentityRepository skins;
     private final CurrentActor actors;
     private final AuditLog audit;
     private final Clock clock;
 
     public HeroHistory(HeroHistoryEntryRepository entries, HeroStore store, HeroQueries queries, MediaAssets media,
-            GameplayContexts contexts, HeroReleases releases, CurrentActor actors, AuditLog audit, Clock clock) {
+            GameplayContexts contexts, HeroReleases releases, SkinIdentityRepository skins, CurrentActor actors,
+            AuditLog audit, Clock clock) {
         this.entries = entries;
         this.store = store;
         this.queries = queries;
         this.media = media;
         this.contexts = contexts;
         this.releases = releases;
+        this.skins = skins;
         this.actors = actors;
         this.audit = audit;
         this.clock = clock;
@@ -89,7 +95,7 @@ public class HeroHistory {
                                 text.getBody()))
                         .toList(),
                 entry.getImages().stream().map(image -> new HeroHistoryView.AdminImage(image.getAssetId(),
-                        image.getLabel(), assets.get(image.getAssetId()))).toList(),
+                        image.getLabel(), image.getSkinKey(), assets.get(image.getAssetId()))).toList(),
                 entry.getSortOrder(), entry.getVersion(), entry.getUpdatedAt())).toList());
     }
 
@@ -130,7 +136,7 @@ public class HeroHistory {
     @PreAuthorize("hasAuthority('hero:write')")
     public UUID record(UUID heroId, HeroHistoryEntryCommand input) {
         store.lockHero(heroId);
-        var details = details(input);
+        var details = details(heroId, input);
 
         var actor = actors.require();
         var entry = HeroHistoryEntry.record(UUID.randomUUID(), heroId, details, entries.lastSortOrder(heroId) + 1,
@@ -151,7 +157,7 @@ public class HeroHistory {
             throw new ApiException(HeroErrorCode.HERO_HISTORY_ENTRY_CONFLICT,
                     "The history entry changed. Reload before saving.");
         }
-        var details = details(input);
+        var details = details(heroId, input);
 
         entry.revise(details, clock.instant());
         entries.saveAndFlush(entry);
@@ -186,7 +192,7 @@ public class HeroHistory {
     }
 
     /** Checks what the editor sent and turns it into what the entry stores. */
-    private HeroHistoryEntry.Details details(HeroHistoryEntryCommand input) {
+    private HeroHistoryEntry.Details details(UUID heroId, HeroHistoryEntryCommand input) {
         String formerName = trimmed(input.formerName());
         if (input.kind().namesFormer() != (formerName != null)) {
             throw HeroValidation.invalid(input.kind().namesFormer()
@@ -200,10 +206,15 @@ public class HeroHistory {
         if (input.patchVariantId() != null && contexts.findVariant(input.patchVariantId()).isEmpty()) {
             throw HeroValidation.invalid("The patch the moment belongs to does not exist.");
         }
-        var precision = input.datePrecision() == null ? HeroHistoryDatePrecision.DAY : input.datePrecision();
+        if (input.happenedOn() == null && input.kind() != HeroHistoryKind.NEW_LOOK) {
+            throw HeroValidation.invalid("Only an old look may leave out when it happened.");
+        }
+        var precision = input.happenedOn() == null
+                ? null
+                : input.datePrecision() == null ? HeroHistoryDatePrecision.DAY : input.datePrecision();
 
         return new HeroHistoryEntry.Details(input.kind(), input.happenedOn(), precision, input.patchVariantId(),
-                formerName, sourceUrl, texts(input.texts()), images(input.images()));
+                formerName, sourceUrl, texts(input.texts()), images(heroId, input.images()));
     }
 
     private static List<HeroHistoryText> texts(List<HeroHistoryEntryCommand.Text> input) {
@@ -220,7 +231,7 @@ public class HeroHistory {
         return texts;
     }
 
-    private List<HeroHistoryImage> images(@Nullable List<HeroHistoryEntryCommand.Image> input) {
+    private List<HeroHistoryImage> images(UUID heroId, @Nullable List<HeroHistoryEntryCommand.Image> input) {
         if (input == null || input.isEmpty()) {
             return List.of();
         }
@@ -241,7 +252,12 @@ public class HeroHistory {
                 throw new ApiException(HeroErrorCode.HERO_INVALID_MEDIA,
                         "A history image cannot be a " + asset.semanticType() + " asset.");
             }
-            images.add(new HeroHistoryImage(image.assetId(), trimmed(image.label())));
+            // A picture names a skin the hero has, so the Wiki can call it by that skin's name in each language.
+            String skinKey = trimmed(image.skinKey());
+            if (skinKey != null && !skins.existsById(new SkinIdentityRow.Key(heroId, skinKey))) {
+                throw HeroValidation.invalid("The skin " + skinKey + " is not one of this hero's.");
+            }
+            images.add(new HeroHistoryImage(image.assetId(), trimmed(image.label()), skinKey));
         }
         return images;
     }
@@ -249,7 +265,9 @@ public class HeroHistory {
     private static HeroHistoryView.@Nullable PublicImage publicImage(HeroHistoryImage image,
             Map<UUID, MediaAssetReference> assets) {
         var asset = assets.get(image.getAssetId());
-        return asset != null && asset.usable() ? new HeroHistoryView.PublicImage(image.getLabel(), asset) : null;
+        return asset != null && asset.usable()
+                ? new HeroHistoryView.PublicImage(image.getLabel(), image.getSkinKey(), asset)
+                : null;
     }
 
     private static Set<UUID> assetIds(List<HeroHistoryEntry> rows) {

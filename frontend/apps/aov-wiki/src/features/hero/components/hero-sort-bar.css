@@ -1,0 +1,106 @@
+/*
+ * The orders of the library on a wide page: a muted label, then one sunken track with cut corners holding each order
+ * as its mark and its name. The order in force rises out of the track: a light rim, a faint gold panel, a gold mark.
+ */
+.wiki-hero-sort-bar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+.wiki-hero-sort-bar-label {
+  flex: none;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
+}
+.wiki-hero-sort-bar-options {
+  --sort-cut: 6px;
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  background: var(--aov-sunken);
+  clip-path: polygon(
+    var(--sort-cut) 0,
+    calc(100% - var(--sort-cut)) 0,
+    100% var(--sort-cut),
+    100% calc(100% - var(--sort-cut)),
+    calc(100% - var(--sort-cut)) 100%,
+    var(--sort-cut) 100%,
+    0 calc(100% - var(--sort-cut)),
+    0 var(--sort-cut)
+  );
+}
+.wiki-hero-sort-bar-option {
+  --sort-option-cut: 4px;
+  --sort-option-panel: transparent;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  height: 32px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 10px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
+  clip-path: polygon(
+    var(--sort-option-cut) 0,
+    calc(100% - var(--sort-option-cut)) 0,
+    100% var(--sort-option-cut),
+    100% calc(100% - var(--sort-option-cut)),
+    calc(100% - var(--sort-option-cut)) 100%,
+    var(--sort-option-cut) 100%,
+    0 calc(100% - var(--sort-option-cut)),
+    0 var(--sort-option-cut)
+  );
+  transition:
+    color 160ms,
+    background 160ms;
+}
+/* The panel 1px inside the option: the option's own background shows as a rim around it, on the order in force. */
+.wiki-hero-sort-bar-option::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  background: var(--sort-option-panel);
+  clip-path: inherit;
+  pointer-events: none;
+}
+.wiki-hero-sort-bar-mark {
+  flex: none;
+  color: var(--aov-muted);
+  transition: color 160ms;
+}
+@media (hover: hover) {
+  .wiki-hero-sort-bar-option:hover {
+    --sort-option-panel: var(--aov-raised);
+    color: var(--aov-text);
+  }
+  .wiki-hero-sort-bar-option:hover .wiki-hero-sort-bar-mark {
+    color: var(--aov-text-soft);
+  }
+}
+.wiki-hero-sort-bar-option:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-hero-sort-bar-option[aria-checked="true"] {
+  --sort-option-panel: color-mix(in srgb, var(--aov-accent) 12%, var(--aov-raised));
+  background: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  color: var(--aov-accent-strong);
+}
+.wiki-hero-sort-bar-option[aria-checked="true"] .wiki-hero-sort-bar-mark {
+  color: var(--aov-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wiki-hero-sort-bar-option,
+  .wiki-hero-sort-bar-mark {
+    transition: none;
+  }
+}

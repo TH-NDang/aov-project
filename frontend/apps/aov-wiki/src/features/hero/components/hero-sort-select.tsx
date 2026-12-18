@@ -4,38 +4,28 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@aov/ui/components/public-overlay"
-import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import type { HeroSort } from "../../../lib/hero-order"
+import { HeroSortMark, sortName } from "./hero-sort-mark"
 import "./hero-sort-select.css"
 
-const SORT_LABELS: Record<HeroSort, readonly [string, string]> = {
-  name: ["Tên A–Z", "Name A–Z"],
-  difficulty: ["Độ khó", "Difficulty"],
-  tier: ["Bậc", "Tier"],
-  winRate: ["Tỉ lệ thắng", "Win rate"],
-  gold: ["Giá vàng", "Gold price"],
-  voucher: ["Giá quân huy", "Voucher price"],
-  release: ["Ngày ra mắt", "Release date"],
-}
-
 /**
- * The name of an order, after the picture of its currency when it orders by a price. On the pill the picture names the
- * currency, so the word "price" alone follows it and the pill stays beside the title on a phone.
+ * The mark of an order before its name. On the pill a price keeps its currency's picture and the word "price" alone, so
+ * the pill stays beside the title on a phone.
  */
 function SortName({ sort, locale, short = false }: { sort: HeroSort; locale: string; short?: boolean }) {
   const priced = sort === "gold" || sort === "voucher"
   return (
     <>
-      {priced && <GameCurrencyIcon currency={sort} size={18} />}
+      <HeroSortMark sort={sort} className="wiki-hero-sort-select-mark" />
       {priced && short ? (
         <>
           <span aria-hidden="true">{wikiText(locale, "Giá", "Price")}</span>
-          <span className="sr-only">{wikiText(locale, ...SORT_LABELS[sort])}</span>
+          <span className="sr-only">{sortName(locale, sort)}</span>
         </>
       ) : (
-        wikiText(locale, ...SORT_LABELS[sort])
+        sortName(locale, sort)
       )}
     </>
   )

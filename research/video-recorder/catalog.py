@@ -40,19 +40,27 @@ def _get(base: str, path: str, params: dict, tag: str = "") -> dict | list:
     return data
 
 
+def arcana(base: str, region: str, locale: str) -> list[dict]:
+    """The arcana as the Wiki has them today: {id, name, tier, color}. The answers kept on disk for the catalogue are
+    never read again, and may predate arcana added to the warehouse since."""
+    rows = _rows(base, "arcana", {"region": region, "locale": locale}, datetime.date.today().isoformat())
+    return [{"id": r["id"], "name": _name(r), "tier": (r.get("content") or {}).get("tier"),
+             "color": (r.get("content") or {}).get("color")} for r in rows]
+
+
 def _asset_url(asset) -> str | None:
     if not isinstance(asset, dict):
         return None
     return (asset.get("currentVersion") or {}).get("url")
 
 
-def _rows(base, kind, scope):
+def _rows(base, kind, scope, tag: str = ""):
     rows = []
     for page in range(50):
         params = dict(scope, page=page, size=60 if kind == "skins" else PAGE)
         if kind == "heroes":
             params["playable"] = "true"
-        data = _get(base, f"/api/wiki/v1/{kind}", params)
+        data = _get(base, f"/api/wiki/v1/{kind}", params, tag)
         block = data["page"] if kind in ("heroes", "skins") else data
         rows += block["items"]
         if not block["items"] or len(rows) >= block.get("totalElements", 0):
