@@ -314,9 +314,9 @@ curl -s http://localhost:18080/hero/airi | grep -i "<title>"
 
 ## Trang tĩnh của Stream
 
-Service một lần `stream-prerender` làm cho Stream việc `wiki-prerender` làm cho Wiki (ADR-062): một trang riêng cho mỗi giải đấu,
-đội, tuyển thủ, người làm giải và trang cộng đồng đã xuất bản, các trang danh sách chính, kèm `/stream/sitemap.xml` (robots.txt của
-Wiki trỏ tới nó). Nó chỉ đọc API công khai của `community-service`, không đăng nhập. Đây cũng là đường đưa bản build mới của Stream
+Service một lần `stream-prerender` làm cho Stream việc `wiki-prerender` làm cho Wiki (ADR-062): một trang riêng cho mỗi giải đấu
+và trận của nó, đội, tuyển thủ, người làm giải, trang cộng đồng đã xuất bản và bài viết của bảng tin công khai, các trang danh sách
+chính, kèm `/stream/sitemap.xml` (robots.txt của Wiki trỏ tới nó). Nó chỉ đọc API công khai của `community-service`, không đăng nhập. Đây cũng là đường đưa bản build mới của Stream
 ra, nên nó chạy mỗi lần `docker compose up`, sau mỗi lần cập nhật có đổi frontend hoặc `community-service`, và cùng
 `aov-wiki-pages.timer`. Chạy tay sau khi xuất bản:
 
@@ -325,7 +325,7 @@ docker compose run --rm stream-prerender
 ```
 
 Lỗi thì xử lý như Wiki: bản đang chạy giữ trang cũ, bản mới vẫn được đưa ra nhưng chưa có trang riêng; địa chỉ không có trang rơi
-về `/stream/200.html` có `noindex`. Trận đấu và ván đấu chưa có trang riêng. Kiểm tra sau khi chạy:
+về `/stream/200.html` có `noindex` (vẫn có tiêu đề và ảnh của site khi chia sẻ link). Ván đấu chưa có trang riêng. Kiểm tra sau khi chạy:
 
 ```bash
 curl -s http://localhost:18080/stream/competitions | grep -i "<title>"

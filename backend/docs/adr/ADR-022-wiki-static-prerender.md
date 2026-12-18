@@ -249,3 +249,12 @@ tiêu đề không có ngày, còn `/updates/test-server` không có trang tĩnh
 tĩnh, danh sách thay đổi, thứ tự trang "Ghi chú cập nhật", trang máy chủ thử nghiệm (có bản và trống), sitemap, và chạy script
 thật với API giả để đếm request: 5 request đánh dấu, chỉ 30 bản mới nhất, chỉ mảng có thay đổi, không đọc ghi chú cho trang
 tiếng Anh không được lập chỉ mục. Chưa chạy với API thật của `athahub.com`.
+
+## Bổ sung 18/12/2026: vỏ app có thẻ xem trước
+
+Địa chỉ chưa có trang tĩnh (Video, Sổ sứ mệnh, Bản đồ, trang mới xuất bản giữa hai lần chạy, địa chỉ không tồn tại) nhận
+`200.html`, trước đây chỉ có mô tả: chia sẻ liên kết ra thẻ không có tiêu đề riêng và không có ảnh. Từ nay `seo-shell.mts` ghi vào
+`200.html` lúc build tiêu đề, mô tả và ảnh `/images/og-default.jpg` của Wiki bằng chính `headTags` (`shellMeta` trong
+`page-meta.ts`). `200.html` vẫn `noindex` và không có canonical hay `og:url`: nó đứng thay cho nhiều địa chỉ, nên ứng dụng chia
+sẻ giữ địa chỉ đã được chia sẻ. `index.html` nhận cùng các thẻ, không `noindex` khi có địa chỉ công khai; trang chủ do prerender
+ghi vẫn thay nó như trước. Stream làm tương tự (ADR-062, bổ sung cùng ngày).
