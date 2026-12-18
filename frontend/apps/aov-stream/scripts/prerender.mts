@@ -1,11 +1,12 @@
 /**
  * Writes one static HTML file per public page of Stream into dist/, plus sitemap.xml, from community-service's public
- * API: the lists, every published competition, every team, player and person they name, and every published page.
+ * API: the lists, every published competition and its matches, every team, player and person they name, every
+ * published page and every post of the public feed.
  *
  * Runs after `vite build` and can run again at any time without rebuilding: it reads the template from dist/200.html
  * and replaces what an earlier run wrote. See backend/docs/adr/ADR-062-stream-static-prerender.md.
  */
-import type { CommunityProfile, CompetitionView, PageSlice } from "@aov/community-contracts"
+import type { CommunityProfile, CompetitionView, FeedPost, PageSlice } from "@aov/community-contracts"
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -26,7 +27,7 @@ const PAGE_SIZE = 100
 const ATTEMPTS = 3
 const REQUEST_TIMEOUT_MS = 60_000
 /** Directories written only by this script; removing them is how what was withdrawn disappears. */
-const OWNED_DIRECTORIES = ["competitions", "teams", "players", "people", "pages", "credits"]
+const OWNED_DIRECTORIES = ["competitions", "matches", "teams", "players", "people", "pages", "posts", "credits"]
 
 /** The API answered, with no competition at all: a new system, or a fault that must not wipe the pages online. */
 export class NothingPublished extends Error {}
@@ -57,7 +58,7 @@ type Reader = ReturnType<typeof apiReader>
  * Every row of a list. A list that changed while it was read, so that a row moved from one page to another or the
  * count is not the one it began with, is read again from its start rather than published with a row missing.
  */
-async function readAll<T extends { id: string }>(read: Reader, apiPath: string, size: number) {
+async function readAll<T>(read: Reader, apiPath: string, size: number, idOf: (row: T) => string) {
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     const rows = new Map<string, T>()
     let total: number | null = null
@@ -65,7 +66,7 @@ async function readAll<T extends { id: string }>(read: Reader, apiPath: string, 
       const slice = await read<PageSlice<T>>(apiPath, { page: String(page), size: String(size) })
       if (total !== null && slice.totalElements !== total) break
       total = slice.totalElements
-      for (const item of slice.items) rows.set(item.id, item)
+      for (const item of slice.items) rows.set(idOf(item), item)
       if (!slice.items.length || (page + 1) * size >= total) break
     }
     if (rows.size === total) return [...rows.values()]
@@ -77,16 +78,18 @@ async function readAll<T extends { id: string }>(read: Reader, apiPath: string, 
 export async function readCatalog(apiBase: string, retryDelayMs = 1000): Promise<StreamCatalog> {
   const read = apiReader(apiBase, retryDelayMs)
   // One list after the other, so the API never answers more than one of these reads at a time.
-  const competitions = await readAll<CompetitionView>(read, "/competitions", COMPETITION_PAGE_SIZE)
-  const pages = await readAll<CommunityProfile>(read, "/pages", PAGE_SIZE)
+  const competitions = await readAll<CompetitionView>(read, "/competitions", COMPETITION_PAGE_SIZE, ({ id }) => id)
+  const pages = await readAll<CommunityProfile>(read, "/pages", PAGE_SIZE, ({ id }) => id)
+  const posts = await readAll<FeedPost>(read, "/posts", PAGE_SIZE, ({ post }) => post.id)
   return {
     competitions: competitions.map(competitionPlayerNames),
     pages: pages.map(playerPageName),
+    posts,
   }
 }
 
 function staticFile(distDir: string, page: StreamStaticPage) {
-  const route = page.meta.path
+  const route = page.address ?? page.meta.path
   const relative = route === "/" ? "index.html" : path.join(decodeURI(route.slice(1)), "index.html")
   const file = path.resolve(distDir, relative)
   // Codes come from the API; a malformed one must not be able to write outside the site.
@@ -151,7 +154,7 @@ async function main() {
   for (const repeated of repeatedMeta(pages)) console.warn(`Repeated ${repeated}`)
   console.log(
     `Prerendered ${pages.length} pages for ${siteUrl} from ${apiBase}: ${catalog.competitions.length} competitions, ` +
-      `${catalog.pages.length} published pages.`,
+      `${catalog.pages.length} published pages, ${catalog.posts.length} posts.`,
   )
 }
 

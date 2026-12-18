@@ -6,11 +6,21 @@ import {
   streamHeadTags,
   streamImageUrl,
   streamOrigin,
+  streamShellHead,
   streamSiteUrl,
   streamStructuredData,
+  type StreamHeadInput,
 } from "../src/lib/stream-head.ts"
 
 const SITE = "https://athahub.com/stream"
+
+/** The content of each tag of a page, by its name, property or rel. */
+function tagsOf(page: StreamHeadInput, site: string | null = SITE) {
+  const tags = streamHeadTags(page, site)
+  return (key: string) =>
+    tags.find(({ attrs }) => (attrs.rel ?? attrs.name ?? attrs.property) === key)?.attrs.content ??
+    tags.find(({ attrs }) => attrs.rel === key)?.attrs.href
+}
 
 test("Stream reads its public origin from the Wiki address and has none without a real one", () => {
   assert.equal(streamOrigin("https://athahub.com/"), "https://athahub.com")
@@ -79,7 +89,7 @@ test("structured data names the site on home, the trail below it and what the pa
         title: "A — AOV Stream",
         path: "/teams/t1",
         locale: "vi-VN",
-        image: "/media/a.png",
+        image: { url: "/media/a.png" },
         breadcrumbs: [
           { name: "AOV Stream", path: "/" },
           { name: "Đội tuyển", path: "/teams" },
@@ -126,4 +136,93 @@ test("a description cut from a biography ends on a whole word", () => {
   assert.ok(long && long.length <= 160)
   assert.ok(long?.endsWith("…"))
   assert.ok(!long?.endsWith(" …") && !long?.endsWith(",…"))
+})
+
+test("a page without a picture of its own is previewed with the site's wide card", () => {
+  const find = tagsOf({ title: "Giải đấu — AOV Stream", path: "/competitions", locale: "vi-VN" })
+  assert.equal(find("og:image"), "https://athahub.com/stream/og-default.jpg")
+  assert.equal(find("og:image:width"), "1200")
+  assert.equal(find("og:image:height"), "630")
+  assert.equal(find("og:image:alt"), "AOV Stream — Giải đấu Liên Quân Mobile")
+  assert.equal(find("twitter:card"), "summary_large_image")
+  const english = tagsOf({ title: "Tournaments — AOV Stream", path: "/competitions", locale: "en-US" })
+  assert.equal(english("og:image:alt"), "AOV Stream — Arena of Valor esports")
+})
+
+test("a logo or a photo shows as a square beside the words, key art fills a large card", () => {
+  const team = tagsOf({ title: "A", path: "/teams/a", locale: "vi-VN", image: { url: "/media/a.png" } })
+  assert.equal(team("og:image"), "https://athahub.com/media/a.png")
+  assert.equal(team("twitter:card"), "summary")
+  const pictures = streamHeadTags(
+    { title: "A", path: "/teams/a", locale: "vi-VN", image: { url: "/media/a.png" } },
+    SITE,
+  )
+    .filter(({ attrs }) => attrs.property?.startsWith("og:image"))
+    .map(({ attrs }) => `${attrs.property}=${attrs.content}`)
+  assert.deepEqual(
+    pictures,
+    [
+      "og:image=https://athahub.com/media/a.png",
+      "og:image=https://athahub.com/stream/og-default.jpg",
+      "og:image:width=1200",
+      "og:image:height=630",
+      "og:image:alt=AOV Stream — Giải đấu Liên Quân Mobile",
+    ],
+    "a logo of unknown size is followed by the site's card, each with its own size",
+  )
+  const event = tagsOf({
+    title: "AWC",
+    path: "/competitions/c1",
+    locale: "vi-VN",
+    image: { url: "/media/awc.jpg", wide: true },
+  })
+  assert.equal(event("og:image"), "https://athahub.com/media/awc.jpg")
+  assert.equal(event("twitter:card"), "summary_large_image")
+  assert.equal(
+    streamHeadTags(
+      { title: "AWC", path: "/c", locale: "vi-VN", image: { url: "/media/awc.jpg", wide: true } },
+      SITE,
+    ).filter(({ attrs }) => attrs.property === "og:image").length,
+    1,
+    "key art needs no second picture",
+  )
+  const broken = tagsOf({ title: "B", path: "/teams/b", locale: "vi-VN", image: { url: "javascript:alert(1)" } })
+  assert.equal(broken("og:image"), "https://athahub.com/stream/og-default.jpg", "an unusable picture gives way")
+})
+
+test("a page kept out of search results still has its preview card, but names no address", () => {
+  const find = tagsOf({ title: "Ván 2 — AOV Stream", path: "/games/g1", locale: "vi-VN", noindex: true })
+  assert.equal(find("robots"), "noindex")
+  assert.equal(find("og:image"), "https://athahub.com/stream/og-default.jpg")
+  assert.equal(find("twitter:card"), "summary_large_image")
+  assert.equal(find("canonical"), undefined)
+  assert.equal(find("og:url"), undefined)
+  const local = tagsOf({ title: "x", path: "/", locale: "vi-VN" }, null)
+  assert.equal(local("og:image"), undefined, "a build without a public address has no address for a picture")
+})
+
+test("a post is an article that tells when it was published", () => {
+  const find = tagsOf({
+    title: "Tin — AOV Stream",
+    path: "/posts/p1",
+    locale: "vi-VN",
+    type: "article",
+    published: "2026-12-06T09:00:00Z",
+  })
+  assert.equal(find("og:type"), "article")
+  assert.equal(find("article:published_time"), "2026-12-06T09:00:00Z")
+  assert.equal(tagsOf({ title: "x", path: "/", locale: "vi-VN" })("og:type"), "website")
+})
+
+test("the app shell shows the site's words and card for any address, and is never indexed", () => {
+  const head = streamShellHead(SITE)
+  assert.ok(
+    head.includes('<meta data-static-head property="og:title" content="AOV Stream — Giải đấu Liên Quân Mobile" />'),
+  )
+  assert.ok(
+    head.includes('<meta data-static-head property="og:image" content="https://athahub.com/stream/og-default.jpg" />'),
+  )
+  assert.ok(head.includes('<meta data-static-head name="twitter:card" content="summary_large_image" />'))
+  assert.ok(head.includes('<meta data-static-head name="robots" content="noindex" />'))
+  assert.ok(!head.includes("canonical") && !head.includes("og:url"), "the shell stands for many addresses")
 })

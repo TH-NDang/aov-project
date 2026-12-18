@@ -1,17 +1,25 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
 import type { Plugin, ResolvedConfig } from "vite"
-import { streamOrigin } from "./src/lib/stream-head.ts"
+import {
+  streamHeadHtml,
+  streamOrigin,
+  streamShellHead,
+  streamSiteUrl,
+  STREAM_SITE_TEXT,
+} from "./src/lib/stream-head.ts"
 
-const NOINDEX = '<meta data-static-head name="robots" content="noindex" />'
+const HEAD = /<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/
 const HEAD_END = "<!-- /seo:head -->"
 
-const withNoindex = (html: string) => html.replace(HEAD_END, `${NOINDEX}\n    ${HEAD_END}`)
+const withHead = (html: string, tags: string) =>
+  html.replace(HEAD, () => `<!-- seo:head -->\n    ${tags}\n    ${HEAD_END}`)
 
 /**
  * Emits 200.html with every build: the app shell, kept out of search results, that the proxy serves for any address
- * without a static page of its own (ADR-062, as the Wiki's in ADR-022). A build without a public address is never
- * indexed at all. The preview server follows the same lookup as the proxy.
+ * without a static page of its own (ADR-062, as the Wiki's in ADR-022). It carries the site's words and wide card, so
+ * a link to such an address still has a preview. index.html is home until the prerender writes it. A build without a
+ * public address is never indexed at all. The preview server follows the same lookup as the proxy.
  */
 export function seoShell(): Plugin {
   let config: ResolvedConfig
@@ -26,10 +34,15 @@ export function seoShell(): Plugin {
         const entry = bundle["index.html"]
         if (!entry || entry.type !== "asset") return
         const html = String(entry.source)
-        if (!html.includes(HEAD_END)) this.error(`index.html has no ${HEAD_END} marker.`)
+        if (!HEAD.test(html)) this.error(`index.html has no seo:head block ending with ${HEAD_END}.`)
+        const siteUrl = streamSiteUrl(streamOrigin(config.env.VITE_WIKI_URL), config.base)
         // A competition published since the last prerender shows up here until the next one, an unknown address for good.
-        this.emitFile({ type: "asset", fileName: "200.html", source: withNoindex(html) })
-        if (!streamOrigin(config.env.VITE_WIKI_URL)) entry.source = withNoindex(html)
+        this.emitFile({ type: "asset", fileName: "200.html", source: withHead(html, streamShellHead(siteUrl)) })
+        const [title, description] = [STREAM_SITE_TEXT.title[0], STREAM_SITE_TEXT.description[0]]
+        entry.source = withHead(
+          html,
+          streamHeadHtml({ title, description, path: "/", home: true, locale: "vi-VN" }, siteUrl),
+        )
       },
     },
     configurePreviewServer(server) {

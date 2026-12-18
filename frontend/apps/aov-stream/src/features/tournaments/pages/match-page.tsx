@@ -28,6 +28,7 @@ import { useMatch } from "../components/use-match"
 import { useMatchWatch, useRoom } from "../components/use-match-watch"
 import { RoomStandIn, WatchRoom } from "../components/watch-room"
 import { StreamHead } from "../../../components/stream-head"
+import { matchMeta } from "../../../lib/seo/page-meta"
 import "./match-page.css"
 
 /** What stands in place of the score: on now, or how long until the match starts. */
@@ -96,17 +97,21 @@ export function MatchPage() {
     <StreamShell>
       <MatchGlances>
         <NameGlances view={entry?.competition}>
-          <StreamHead
-            title={`${head ? `${head.teams[0].name} vs ${head.teams[1].name}` : text("Trận đấu", "Match")} — AOV Stream`}
-            description={
-              head
-                ? text(
-                    `${head.teams[0].name} gặp ${head.teams[1].name}${competitionName ? ` tại ${competitionName}` : ""}: tỷ số, đội hình và từng ván đấu Liên Quân Mobile.`,
-                    `${head.teams[0].name} against ${head.teams[1].name}${competitionName ? ` at ${competitionName}` : ""}: score, lineups and every Arena of Valor game.`,
-                  )
-                : undefined
-            }
-          />
+          {entry ? (
+            <StreamHead {...matchMeta(entry, languageTag)} />
+          ) : (
+            <StreamHead
+              title={`${head ? `${head.teams[0].name} vs ${head.teams[1].name}` : text("Trận đấu", "Match")} — AOV Stream`}
+              description={
+                head
+                  ? text(
+                      `${head.teams[0].name} gặp ${head.teams[1].name}${competitionName ? ` tại ${competitionName}` : ""}: tỷ số, đội hình và từng ván đấu Liên Quân Mobile.`,
+                      `${head.teams[0].name} against ${head.teams[1].name}${competitionName ? ` at ${competitionName}` : ""}: score, lineups and every Arena of Valor game.`,
+                    )
+                  : undefined
+              }
+            />
+          )}
           <div className="tn-match-page" data-arrived={arrived || undefined}>
             {match.loading ? (
               <PageSkeleton shape="match" />
