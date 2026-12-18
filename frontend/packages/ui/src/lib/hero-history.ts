@@ -10,7 +10,7 @@ export const HERO_HISTORY_KINDS: Record<HeroHistoryKind, [string, string]> = {
   REWORK: ["Làm lại", "Rework"],
   REPLACED: ["Thay tướng cũ", "Replaced"],
   RENAMED: ["Đổi tên", "Renamed"],
-  NEW_LOOK: ["Ngoại hình mới", "New look"],
+  NEW_LOOK: ["Ảnh cũ", "Old art"],
   MOMENT: ["Dấu ấn", "Moment"],
 }
 

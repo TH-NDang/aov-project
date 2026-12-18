@@ -9,7 +9,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
-/** A picture of a history entry, kept in media, with a short label such as the skin or skill it shows. */
+/**
+ * A picture of a history entry, kept in media, with the hero's skin it shows when it shows one, and a short label such as
+ * the skill it shows or, beside a skin, the years the art was used.
+ */
 @Embeddable
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -20,4 +23,7 @@ public class HeroHistoryImage {
 
     @Column(length = 80)
     private @Nullable String label;
+
+    @Column(name = "skin_key", length = 64)
+    private @Nullable String skinKey;
 }

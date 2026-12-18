@@ -10,8 +10,8 @@ import "./hero-filter-chips.css"
  * switch, whose rows scroll and clip: the focus ring is drawn inside each chip and phones get taller chips. `counts`
  * writes after each chip how many heroes it would show with the other filters kept; a chip that would show none is dimmed.
  * `icons` is for phones: each choice is its mark alone, and a chosen one spells out its name so the reader sees what
- * is on. A tooltip names the mark and its count: on hover or focus, and for a moment after a tap, since touch screens
- * have no hover.
+ * is on; `quiet` keeps a chosen one a lit mark too, for a line with no room for a name. A tooltip names the mark and its
+ * count: on hover or focus, and for a moment after a tap, since touch screens have no hover.
  */
 export function HeroFilterChips<Value extends string>({
   label,
@@ -20,6 +20,7 @@ export function HeroFilterChips<Value extends string>({
   onToggle,
   layout,
   counts,
+  quiet = false,
 }: {
   label: string
   options: readonly HeroFilterOption<Value>[]
@@ -27,6 +28,7 @@ export function HeroFilterChips<Value extends string>({
   onToggle: (value: Value) => void
   layout?: "sheet" | "icons"
   counts?: ReadonlyMap<Value, number>
+  quiet?: boolean
 }) {
   const { locale } = useWikiContext()
   const [tapped, setTapped] = useState<Value | null>(null)
@@ -63,6 +65,7 @@ export function HeroFilterChips<Value extends string>({
     <div
       className="wiki-hero-chips"
       data-layout={layout}
+      data-quiet={quiet || undefined}
       role="group"
       aria-label={wikiText(locale, `Lọc theo ${label.toLowerCase()}`, `Filter by ${label.toLowerCase()}`)}
     >

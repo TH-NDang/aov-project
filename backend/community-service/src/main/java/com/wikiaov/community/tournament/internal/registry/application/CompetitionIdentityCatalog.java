@@ -58,7 +58,7 @@ class CompetitionIdentityCatalog implements CompetitionIdentities {
             var previous = row.content();
             teams.update(id, row.version(), new Team(previous.code(), details.name(), details.shortName(),
                     details.country(), details.imageUrl(), previous.aliases(), previous.logoDarkUrl(),
-                    previous.region()),
+                    previous.region(), previous.formerLogos()),
                     actor);
         } else if (kind == Kind.PLAYER) {
             var row = players.get(id);

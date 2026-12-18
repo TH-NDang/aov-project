@@ -16,19 +16,26 @@ export type MomentKind = HeroHistoryKind
 export interface Moment {
   key: string
   kind: MomentKind
-  /** yyyy-mm-dd, or null when the patch has no known day. */
+  /** yyyy-mm-dd, or null when the patch has no known day or an old look was kept without its date. */
   date: string | null
   precision: HeroHistoryEntry["datePrecision"]
   title: string
   body?: string
   formerName?: string
-  images: { label?: string | null; asset: HeroMedia }[]
+  images: { label?: string | null; skinKey?: string | null; asset: HeroMedia }[]
   patchVariantId?: string
   patch?: WikiPatch
   sourceUrl?: string
 }
 
 export const KIND_WORDS = HERO_HISTORY_KINDS
+
+/** A moment's heading, or none when it only repeats the kind's name beside it, as the imported old art moments do. */
+export function momentHeading(title: string, kind: MomentKind): string | null {
+  const heading = title.trim()
+  const same = (words: string) => words.localeCompare(heading, undefined, { sensitivity: "base" }) === 0
+  return heading && !KIND_WORDS[kind].some(same) ? heading : null
+}
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/u
 
@@ -108,8 +115,8 @@ export function heroTimeline(
   const written: Moment[] = entries.map((entry) => ({
     key: entry.id,
     kind: entry.kind,
-    date: entry.happenedOn,
-    precision: entry.datePrecision,
+    date: entry.happenedOn ?? null,
+    precision: entry.datePrecision ?? null,
     title: entry.title,
     body: entry.body || undefined,
     formerName: entry.formerName,
@@ -124,4 +131,26 @@ export function heroTimeline(
 /** Wide art keeps its shape in the strip; icons and heads stay square. */
 export function momentImageShape(media: HeroMedia) {
   return heroHistoryImageShape(media.currentVersion?.width, media.currentVersion?.height)
+}
+
+const BASE_SKIN = /^(.+)-(?:mac-dinh|heroskin|default)-1$/
+
+/**
+ * What a picture of a moment is called (ADR-044): a picture that names one of the hero's skins takes that skin's name
+ * in the reader's language, with its label (such as the years the art was used) after it; any other picture keeps its
+ * label. The hero's own appearance (`<hero>-mac-dinh-1`) is not in the skin catalog, so it is called the default.
+ */
+export function historyImageCaption(
+  image: { label?: string | null; skinKey?: string | null },
+  heroCode: string,
+  skinNames: ReadonlyMap<string, string>,
+  defaultName: string,
+): string | null {
+  const label = image.label?.trim() || null
+  const key = image.skinKey
+  if (!key) return label
+  const name =
+    skinNames.get(key) ?? (key === "default" || BASE_SKIN.exec(key)?.[1] === heroCode ? defaultName : undefined)
+  if (!name) return label
+  return label ? `${name} · ${label}` : name
 }

@@ -398,7 +398,13 @@ function HeroContentBody({
     moments: () =>
       heroId ? (
         <TabSection title="Lịch sử đáng nhớ" icon={History}>
-          <HeroMoments heroId={heroId} name={name} locale={locale} canWrite={canWrite} />
+          <HeroMoments
+            heroId={heroId}
+            name={name}
+            locale={locale}
+            canWrite={canWrite}
+            skins={content.SKINS?.skins ?? []}
+          />
         </TabSection>
       ) : null,
     // The video panel brings its own heading and add button.

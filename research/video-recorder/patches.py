@@ -58,6 +58,8 @@ MIN_PART_TIER = 2
 # Emblems and arcana of a complete loadout.
 EMBLEMS = 5
 ARCANA = 30
+# A player's end-of-game numbers (ADR-061) as the game keeps them.
+PLAYER_STATS = ("kills", "deaths", "assists", "gold", "damageDealt", "damageTaken")
 
 
 def selection(by_id: dict, item_id: str) -> dict:
@@ -172,6 +174,17 @@ def loadout_parts(loadouts: list[dict], recorded, by_id: dict) -> dict:
     return {k: v for k, v in (("enchantments", emblems), ("arcana", arcana)) if v}
 
 
+def stats_parts(reading: dict) -> dict:
+    """The numbers of a stats screen (run_stats.py, ADR-061) as fills: each side's and each named player's, without
+    the numbers not read."""
+    sides = [{"side": side, "stats": {k: v for k, v in numbers.items() if v is not None}}
+             for side, numbers in (reading.get("sides") or {}).items()]
+    players = [{"side": p["side"], "playerId": p["playerId"],
+                "stats": {k: p[k] for k in PLAYER_STATS if p.get(k) is not None}} for p in reading.get("players") or []]
+    return {k: v for k, v in (("sideStats", [s for s in sides if s["stats"]]),
+                              ("playerStats", [p for p in players if p["stats"]])) if v}
+
+
 def seat_conflicts(resolved: dict | None, players: list[dict]) -> list[dict]:
     """The read players whose hero the record already gives to another player: {side, heroId, recorded, read}."""
     if not resolved:
@@ -237,6 +250,9 @@ def seen_in_play(panel: dict, least: int = 6) -> bool:
 def main():
     things = catalog.things(WIKI, "VN", "vi-VN")
     by_id = {t["id"]: t for t in things}
+    # The catalogue kept on disk may predate arcana the band reads (run_band.py).
+    for a in catalog.arcana(WIKI, "VN", "vi-VN"):
+        by_id.setdefault(a["id"], dict(a, kind="arcana"))
     names = hero_names.Names([t for t in things if t["kind"] == "hero"])
     fills: dict[str, dict] = {}
     tournaments: dict[str, str] = {}
@@ -253,7 +269,9 @@ def main():
             fills.setdefault(r["gameId"], {})["fights"] = r["fights"]
     unread = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "unread", "*.json"))]
     panels = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "panel", "*.json"))]
-    read = sorted({r["gameId"] for r in unread + panels if r.get("status") == "OK"})
+    bands = [r for r in (json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "band", "*.json")))
+             if r.get("loadouts")]
+    read = sorted({r["gameId"] for r in unread + panels if r.get("status") == "OK"} | {r["gameId"] for r in bands})
     by_game = records(read)
     if read and not by_game:
         # Without the records nothing holds a reading to its game: no wrong pairing is found, no turn is checked.
@@ -325,6 +343,20 @@ def main():
             row["hero"] = as_recorded(names, record, row["side"], row["heroId"], by_id)
         if b:
             g["builds"] = b
+    # Arcana read from the band of the Vietnamese broadcast (run_band.py), where no loadout screen gave them.
+    for r in bands:
+        record = by_game.get(r["gameId"])
+        full = loadout_parts(r["loadouts"], lambda side, hero: as_recorded(names, record, side, hero, by_id), by_id)
+        if full.get("arcana"):
+            tournaments[r["gameId"]] = r.get("tournament") or ""
+            fills.setdefault(r["gameId"], {}).setdefault("arcana", full["arcana"])
+    # The numbers of the stats screen after the game (run_stats.py).
+    for f in glob.glob(os.path.join(OUT, "stats", "*.json")):
+        r = json.load(open(f, encoding="utf-8"))
+        parts = stats_parts(r)
+        if parts:
+            tournaments[r["gameId"]] = r.get("tournament") or ""
+            fills.setdefault(r["gameId"], {}).update(parts)
     # Timed games whose panel was read alone (run_panel.py).
     for r in panels:
         if r.get("status") == "OK":

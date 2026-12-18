@@ -1,0 +1,740 @@
+{
+  "schemaVersion": 1,
+  "collectedOn": "2026-12-16",
+  "archive": "logo-doi-cu-liquipedia.zip",
+  "licence": "Liquipedia: có bản quyền, có thể là nhãn hiệu; dùng theo fair use, ảnh độ phân giải thấp, chỉ để nhận ra đúng đội",
+  "teams": [
+    {
+      "code": "saigon-phantom",
+      "liquipediaName": "Saigon Phantom",
+      "page": "https://liquipedia.net/honorofkings/Saigon_Phantom",
+      "logos": [
+        {
+          "file": "Saigon Phantom/Saigon_Phantom_Orig_Logo.png",
+          "sha256": "4955c4e762168933d3d5f4a62d6a33bde5e0e770093696dddc7427da5425c084",
+          "sizeBytes": 56929,
+          "caption": "Original logo prior to June, 2017",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2017-06",
+          "filePage": "https://liquipedia.net/honorofkings/File:Saigon_Phantom_Orig_Logo.png"
+        },
+        {
+          "file": "Saigon Phantom/Saigon_PhantomLogo.png",
+          "sha256": "2f9672b4921ce878f4569b3d481402d5fd362bad81936fc8a897e55c333c9100",
+          "sizeBytes": 68931,
+          "caption": "Logo used prior to October 3rd, 2018",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2018-10-03",
+          "filePage": "https://liquipedia.net/honorofkings/File:Saigon_PhantomLogo.png"
+        },
+        {
+          "file": "Saigon Phantom/Swing_Phantom_Logo.png",
+          "sha256": "b763b175cadcf5e3011e0bcdc14e878e60f951f8c713fbeb8c99c04816c4582e",
+          "sizeBytes": 157779,
+          "caption": "Logo used prior to December 25th, 2019",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2019-12-25",
+          "filePage": "https://liquipedia.net/honorofkings/File:Swing_Phantom_Logo.png"
+        }
+      ]
+    },
+    {
+      "code": "bacon-time",
+      "liquipediaName": "Bacon Time",
+      "page": "https://liquipedia.net/honorofkings/Bacon_Time",
+      "logos": [
+        {
+          "file": "Bacon Time/Monori_Bacon_allmode.png",
+          "sha256": "00ec2e715f88f42bc1da36307ff3cf78e5327ce7ecb78ad8a88f0062887b2f24",
+          "sizeBytes": 286144,
+          "caption": "Monori Bacon (2017)",
+          "label": "Monori Bacon",
+          "usedFrom": "2017",
+          "usedUntil": "2017",
+          "filePage": "https://liquipedia.net/honorofkings/File:Monori_Bacon_allmode.png"
+        },
+        {
+          "file": "Bacon Time/IT.City_Bacon_allmode.png",
+          "sha256": "8b7c0fbb24db67142ae1c55c1727e2e4fdfcd912af7b50426e8e290c94c2477f",
+          "sizeBytes": 227669,
+          "caption": "IT.City Bacon (2018)",
+          "label": "IT.City Bacon",
+          "usedFrom": "2018",
+          "usedUntil": "2018",
+          "filePage": "https://liquipedia.net/honorofkings/File:IT.City_Bacon_allmode.png"
+        },
+        {
+          "file": "Bacon Time/Bacon_Time_2019.png",
+          "sha256": "54b57ca343ff6b9e9025f34c1e0524eb1a307a37adc9167806fa4cd66da745e2",
+          "sizeBytes": 1029103,
+          "caption": "Bacon Time (2020-22)",
+          "label": null,
+          "usedFrom": "2020",
+          "usedUntil": "2022",
+          "filePage": "https://liquipedia.net/honorofkings/File:Bacon_Time_2019.png"
+        },
+        {
+          "file": "Bacon Time/Bacon_Time_2022_allmode.png",
+          "sha256": "c85f4452a2f56000938d60f1e638d866f057d45ddf347ae7ee3419dc6d12d65a",
+          "sizeBytes": 526509,
+          "caption": "Bacon Time (2023-)",
+          "label": null,
+          "usedFrom": "2023",
+          "usedUntil": null,
+          "filePage": "https://liquipedia.net/honorofkings/File:Bacon_Time_2022_allmode.png",
+          "maybeCurrent": true
+        }
+      ]
+    },
+    {
+      "code": "one-team",
+      "liquipediaName": "ONE Team",
+      "page": "https://liquipedia.net/honorofkings/ONE_Team",
+      "logos": [
+        {
+          "file": "ONE Team/ONE_Team_Esports_full_allmode.png",
+          "sha256": "cb13a3cfcc44c0baf9c740a2d8970c4bdf50078b4467d1fb0bb4928a0f49a69b",
+          "sizeBytes": 259879,
+          "caption": "Original logo prior to Jan 12th, 2024",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2024-01-12",
+          "filePage": "https://liquipedia.net/honorofkings/File:ONE_Team_Esports_full_allmode.png"
+        }
+      ]
+    },
+    {
+      "code": "box-gaming",
+      "liquipediaName": "Box Gaming",
+      "page": "https://liquipedia.net/honorofkings/Box_Gaming",
+      "logos": [
+        {
+          "file": "Box Gaming/Box_Gaming_2018_allmode.png",
+          "sha256": "d8edd5611dd55a63874a174f4b93798ec2cb9acd2cc3ae90d50e6134c446aec5",
+          "sizeBytes": 62664,
+          "caption": "Box Gaming's Old Logo (2018-19)",
+          "label": null,
+          "usedFrom": "2018",
+          "usedUntil": "2019",
+          "filePage": "https://liquipedia.net/honorofkings/File:Box_Gaming_2018_allmode.png"
+        },
+        {
+          "file": "Box Gaming/Box_Gaming_2019_full_lightmode.png",
+          "sha256": "3e10bf1b4332636609c52373be81e384cf6f2dc43736552c510a389099bde248",
+          "sizeBytes": 12562,
+          "caption": "Box Gaming's Previous Logo (2020-21)",
+          "label": null,
+          "usedFrom": "2020",
+          "usedUntil": "2021",
+          "filePage": "https://liquipedia.net/honorofkings/File:Box_Gaming_2019_full_lightmode.png"
+        }
+      ]
+    },
+    {
+      "code": "bigetron-by-vitality",
+      "liquipediaName": "Bigetron by Vitality",
+      "page": "https://liquipedia.net/honorofkings/Bigetron_by_Vitality",
+      "logos": [
+        {
+          "file": "Bigetron by Vitality/Bigetron_Esports_allmode.png",
+          "sha256": "2f35aa5d99a261898beb09582b2ffc1c4145176c84fc7767a81aba4d653c7134",
+          "sizeBytes": 281574,
+          "caption": "Original logo prior to December 29, 2019",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2019-12-29",
+          "filePage": "https://liquipedia.net/honorofkings/File:Bigetron_Esports_allmode.png"
+        },
+        {
+          "file": "Bigetron by Vitality/Bigetron_2020_allmode.png",
+          "sha256": "d3af2d7a18a05961ca7a4980e83b56e54bf3b64413e8dc232f688ad1dc277ef7",
+          "sizeBytes": 51848,
+          "caption": "Bigetron Sigma logo prior to May 15, 2025",
+          "label": "Bigetron Sigma",
+          "usedFrom": null,
+          "usedUntil": "2025-05-15",
+          "filePage": "https://liquipedia.net/honorofkings/File:Bigetron_2020_allmode.png"
+        }
+      ]
+    },
+    {
+      "code": "influence-rage",
+      "liquipediaName": "Influence Rage",
+      "page": "https://liquipedia.net/honorofkings/Influence_Rage",
+      "logos": [
+        {
+          "file": "Influence Rage/INFLUENCE_RAGE_allmode.png",
+          "sha256": "a1d45a782a65a4b1ef96aed8f9e2f4be7095a6f097fb86201dcac09ee51ac02e",
+          "sizeBytes": 432392,
+          "caption": "Influence Rage Original Logo",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": null,
+          "filePage": "https://liquipedia.net/honorofkings/File:INFLUENCE_RAGE_allmode.png"
+        }
+      ]
+    },
+    {
+      "code": "full-sense",
+      "liquipediaName": "FULL SENSE",
+      "page": "https://liquipedia.net/honorofkings/FULL_SENSE",
+      "logos": [
+        {
+          "file": "FULL SENSE/FULL_SENSE_lightmode_full.png",
+          "sha256": "4edbccdf0e05b2f9e861474f1dd611546f5a3cf5a4be5bb56b1dc7b1f8ccaddc",
+          "sizeBytes": 110549,
+          "caption": "Original logo(prior to October 21st, 2023)",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2023-10-21",
+          "filePage": "https://liquipedia.net/honorofkings/File:FULL_SENSE_lightmode_full.png"
+        },
+        {
+          "file": "FULL SENSE/FULL_SENSE_2023_full_lightmode.png",
+          "sha256": "452d2c093d3a4751cb7d94e6df5ad4da0bcfa2f2ede4380ef361e66d454954f9",
+          "sizeBytes": 92343,
+          "caption": "Second logo(prior to July 1st, 2025)",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2025-07-01",
+          "filePage": "https://liquipedia.net/honorofkings/File:FULL_SENSE_2023_full_lightmode.png"
+        }
+      ]
+    },
+    {
+      "code": "geekay-esports",
+      "liquipediaName": "Geekay Esports",
+      "page": "https://liquipedia.net/honorofkings/Geekay_Esports",
+      "logos": [
+        {
+          "file": "Geekay Esports/Geekay_Esports_allmode.png",
+          "sha256": "974bde17722075cf4be3706935bcc3ccd69d79058991047c530f65b61752a11d",
+          "sizeBytes": 390008,
+          "caption": "First logo(prior to September 6th, 2023)",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2023-09-06",
+          "filePage": "https://liquipedia.net/honorofkings/File:Geekay_Esports_allmode.png"
+        }
+      ]
+    },
+    {
+      "code": "the-daredevil-team",
+      "liquipediaName": "The Daredevil Team",
+      "page": "https://liquipedia.net/honorofkings/The_Daredevil_Team",
+      "logos": [
+        {
+          "file": "The Daredevil Team/TDT_Esport_lightmode.png",
+          "sha256": "29c7a3a0cb6aa29c2e4ca5f76184ccfc695f289a2a780d760120ef86d6bf4eb3",
+          "sizeBytes": 47630,
+          "caption": "Original logo prior to 2023",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2023",
+          "filePage": "https://liquipedia.net/honorofkings/File:TDT_Esport_lightmode.png"
+        }
+      ]
+    },
+    {
+      "code": "bro-esports",
+      "liquipediaName": "Bikertopia Esports",
+      "page": "https://liquipedia.net/honorofkings/Bikertopia_Esports",
+      "logos": [
+        {
+          "file": "Bikertopia Esports/Bikertopia_Esports.png",
+          "sha256": "6bc1cfd00aa053f40ba03d30ca978e34f2952735e54bf08e28ce1dc8005e863e",
+          "sizeBytes": 382947,
+          "caption": "Original logo prior to Febuary 25th, 2023",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2023-02-25",
+          "filePage": "https://liquipedia.net/honorofkings/File:Bikertopia_Esports.png"
+        }
+      ]
+    },
+    {
+      "code": "gam-esports",
+      "liquipediaName": "GAM Esports",
+      "page": "https://liquipedia.net/honorofkings/GAM_Esports",
+      "logos": [
+        {
+          "file": "GAM Esports/GIGABYTE_Marines_Logo.png",
+          "sha256": "2bbd16eadf5ca230a46127b8c12cafa009497d0b2974be8370831812ed724d0c",
+          "sizeBytes": 345715,
+          "caption": "Original logo prior to 2018",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2018",
+          "filePage": "https://liquipedia.net/honorofkings/File:GIGABYTE_Marines_Logo.png"
+        },
+        {
+          "file": "GAM Esports/GAM.png",
+          "sha256": "13af56c729834745b90b102289493c465bde59a9366c66dac9adaac2f049e3d9",
+          "sizeBytes": 850128,
+          "caption": "Logo prior to May 13th, 2021",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2021-05-13",
+          "filePage": "https://liquipedia.net/honorofkings/File:GAM.png"
+        }
+      ]
+    },
+    {
+      "code": "fap-esports",
+      "liquipediaName": "FAP Esports",
+      "page": "https://liquipedia.net/honorofkings/FAP_Esports",
+      "logos": [
+        {
+          "file": "FAP Esports/FapTiVi_Logo.png",
+          "sha256": "e1e2a1c0ba18b2d0518be4661449c8f48497f7ff2d7b23089039cdeffd12df33",
+          "sizeBytes": 345823,
+          "caption": "FAPtv Logo (2019-20)",
+          "label": "FAPtv",
+          "usedFrom": "2019",
+          "usedUntil": "2020",
+          "filePage": "https://liquipedia.net/honorofkings/File:FapTiVi_Logo.png"
+        }
+      ]
+    },
+    {
+      "code": "bazaar-gaming",
+      "liquipediaName": "Bazaar Gaming",
+      "page": "https://liquipedia.net/honorofkings/Bazaar_Gaming",
+      "logos": [
+        {
+          "file": "Bazaar Gaming/Bazaar2017logo.png",
+          "sha256": "116e06d057375984a28eb55575f7874df6338528bc00e8e5b5ca62db1f58809a",
+          "sizeBytes": 24827,
+          "caption": "Original logo prior to November 8th, 2017",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2017-11-08",
+          "filePage": "https://liquipedia.net/honorofkings/File:Bazaar2017logo.png"
+        },
+        {
+          "file": "Bazaar Gaming/Bazaar_new_logo_November_2017.png",
+          "sha256": "57f70d71c2c137518271275de1c8f91901618eaf6a9993140e1e11e7bfce14f4",
+          "sizeBytes": 67985,
+          "caption": "Bazaar Gaming New Logo",
+          "label": null,
+          "usedFrom": "2017-11-08",
+          "usedUntil": null,
+          "filePage": "https://liquipedia.net/honorofkings/File:Bazaar_new_logo_November_2017.png",
+          "maybeCurrent": true
+        }
+      ]
+    },
+    {
+      "code": "dunia-games",
+      "liquipediaName": "Dunia Games",
+      "page": "https://liquipedia.net/honorofkings/Dunia_Games",
+      "logos": [
+        {
+          "file": "Dunia Games/DG_esportsLogo.png",
+          "sha256": "25f8a8e498dd75ec314daa899c79f11489e7b77f38185b29ef5dc7536f6756b0",
+          "sizeBytes": 9180,
+          "caption": "Original logo prior to April 20th, 2018",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2018-04-20",
+          "filePage": "https://liquipedia.net/honorofkings/File:DG_esportsLogo.png"
+        }
+      ]
+    },
+    {
+      "code": "cerberus-esports",
+      "liquipediaName": "CERBERUS Esports",
+      "page": "https://liquipedia.net/honorofkings/CERBERUS_Esports",
+      "logos": [
+        {
+          "file": "CERBERUS Esports/OverClockers_Logo.png",
+          "sha256": "76b093de9db5cdfc259f9a7c7633a9ab33ae4f3b3f08b4429e7d9ee254d9714d",
+          "sizeBytes": 61645,
+          "caption": "Original logo prior to August 19th, 2018",
+          "label": "OverClockerS",
+          "usedFrom": null,
+          "usedUntil": "2018-08-19",
+          "filePage": "https://liquipedia.net/honorofkings/File:OverClockers_Logo.png"
+        },
+        {
+          "file": "CERBERUS Esports/OverClockers_New_Logo.png",
+          "sha256": "1d63eaf02b5d3357c1e97f086c116c07621f3d74c7b45798ee2cf151209ba09f",
+          "sizeBytes": 12686,
+          "caption": "OverClockerS New Logo",
+          "label": "OverClockerS",
+          "usedFrom": "2018-08-19",
+          "usedUntil": null,
+          "filePage": "https://liquipedia.net/honorofkings/File:OverClockers_New_Logo.png"
+        }
+      ]
+    },
+    {
+      "code": "next-ruya",
+      "liquipediaName": "Next Rüya",
+      "page": "https://liquipedia.net/honorofkings/Next_R%C3%BCya",
+      "logos": [
+        {
+          "file": "Next Rüya/Next_Ruya_Esports_full_lightmode.png",
+          "sha256": "29f313ddb19873512bfe48600ab38443dae2777322dbc349c205b7dc9980128f",
+          "sizeBytes": 165334,
+          "caption": "Next Rüya logo(prior to February 1st, 2024)",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2024-02-01",
+          "filePage": "https://liquipedia.net/honorofkings/File:Next_Ruya_Esports_full_lightmode.png"
+        }
+      ]
+    },
+    {
+      "code": "alpha-red",
+      "liquipediaName": "ALPHA Red",
+      "page": "https://liquipedia.net/honorofkings/ALPHA_Red",
+      "logos": [
+        {
+          "file": "ALPHA Red/ALPHA_Red_allmode.png",
+          "sha256": "c9eaa0d5ac122e0fb20b17dd89be0a67549efbcb793946797f110c0413a0c858",
+          "sizeBytes": 133729,
+          "caption": "Original logo prior to December 1st, 2017",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2017-12-01",
+          "filePage": "https://liquipedia.net/honorofkings/File:ALPHA_Red_allmode.png"
+        },
+        {
+          "file": "ALPHA Red/ALPHA_Red_ROV_Logo.png",
+          "sha256": "5a52165808aa96ce89e645319abffc9ba31aaa258ba4880691fd9f9c582fb698",
+          "sizeBytes": 68262,
+          "caption": "ALPHA Red New Logo",
+          "label": null,
+          "usedFrom": "2017-12-01",
+          "usedUntil": null,
+          "filePage": "https://liquipedia.net/honorofkings/File:ALPHA_Red_ROV_Logo.png",
+          "maybeCurrent": true
+        }
+      ]
+    },
+    {
+      "code": "team-chinese-taipei",
+      "liquipediaName": "Team Chinese Taipei",
+      "page": "https://liquipedia.net/honorofkings/Team_Chinese_Taipei",
+      "logos": [
+        {
+          "file": "Team Chinese Taipei/Chinese_Taipei_AWC_allmode.png",
+          "sha256": "851466570634cb5269dbc65d840be83fb48b06bbb5846bed84699cfa39ebd499",
+          "sizeBytes": 11006,
+          "caption": "AWC 2018-2020",
+          "label": "AWC",
+          "usedFrom": "2018",
+          "usedUntil": "2020",
+          "filePage": "https://liquipedia.net/honorofkings/File:Chinese_Taipei_AWC_allmode.png"
+        },
+        {
+          "file": "Team Chinese Taipei/Taipei_AWC_2021.png",
+          "sha256": "03edb484f47e3b27f4d7a36d3ac10607199fbb005f84ea2c0f96450bdfaf5135",
+          "sizeBytes": 68316,
+          "caption": "AWC 2021",
+          "label": "AWC",
+          "usedFrom": "2021",
+          "usedUntil": "2021",
+          "filePage": "https://liquipedia.net/honorofkings/File:Taipei_AWC_2021.png",
+          "maybeCurrent": true
+        }
+      ]
+    },
+    {
+      "code": "team-vietnam",
+      "liquipediaName": "Team Vietnam",
+      "page": "https://liquipedia.net/honorofkings/Team_Vietnam",
+      "logos": [
+        {
+          "file": "Team Vietnam/Vietnam_AWC_allmode.png",
+          "sha256": "23ae845ce7d7ceb88607ca5ee3c4db826ff999a3d98fd7370c0b25467032dbc3",
+          "sizeBytes": 13186,
+          "caption": "AWC 2018-2020",
+          "label": "AWC",
+          "usedFrom": "2018",
+          "usedUntil": "2020",
+          "filePage": "https://liquipedia.net/honorofkings/File:Vietnam_AWC_allmode.png"
+        },
+        {
+          "file": "Team Vietnam/Vietnam_AWC_2021.png",
+          "sha256": "09472a39a8210a416fa29e0ca5895418380c2d904c788735c983f46ee5868ab3",
+          "sizeBytes": 73150,
+          "caption": "AWC 2021",
+          "label": "AWC",
+          "usedFrom": "2021",
+          "usedUntil": "2021",
+          "filePage": "https://liquipedia.net/honorofkings/File:Vietnam_AWC_2021.png",
+          "maybeCurrent": true
+        }
+      ]
+    },
+    {
+      "code": "team-korea",
+      "liquipediaName": "Team Korea",
+      "page": "https://liquipedia.net/honorofkings/Team_Korea",
+      "logos": [
+        {
+          "file": "Team Korea/Korea_AWC_allmode.png",
+          "sha256": "87177de321b4f36c8bfee4e2f33cd58b31e29c77906936270a8e905e6fef288b",
+          "sizeBytes": 13915,
+          "caption": "AWC 2018-2020",
+          "label": "AWC",
+          "usedFrom": "2018",
+          "usedUntil": "2020",
+          "filePage": "https://liquipedia.net/honorofkings/File:Korea_AWC_allmode.png"
+        },
+        {
+          "file": "Team Korea/Korea_AWC_2021.png",
+          "sha256": "a1633f9de369e6befb4014510a3de0245de2aca0826eaec94a58b44c4a43c369",
+          "sizeBytes": 77127,
+          "caption": "AWC 2021",
+          "label": "AWC",
+          "usedFrom": "2021",
+          "usedUntil": "2021",
+          "filePage": "https://liquipedia.net/honorofkings/File:Korea_AWC_2021.png",
+          "maybeCurrent": true
+        }
+      ]
+    },
+    {
+      "code": "singapore",
+      "liquipediaName": "Singapore",
+      "page": "https://liquipedia.net/honorofkings/Singapore",
+      "logos": [
+        {
+          "file": "Singapore/Singapore_AWC_allmode.png",
+          "sha256": "7440473bcb144830a025c61f125555a1d0a480bf1b547afdcb34b433ecc44c5f",
+          "sizeBytes": 17263,
+          "caption": "AWC 2018-2020",
+          "label": "AWC",
+          "usedFrom": "2018",
+          "usedUntil": "2020",
+          "filePage": "https://liquipedia.net/honorofkings/File:Singapore_AWC_allmode.png"
+        }
+      ]
+    },
+    {
+      "code": "tamago",
+      "liquipediaName": "Tamago",
+      "page": "https://liquipedia.net/honorofkings/Tamago",
+      "logos": [
+        {
+          "file": "Tamago/TamagoLogo.png",
+          "sha256": "fe8727729e3219d9515e0d532a744f4952a8636f65caf3492a2bdf57050edcb3",
+          "sizeBytes": 379647,
+          "caption": "Original logo prior to October 08th, 2018",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2018-10-08",
+          "filePage": "https://liquipedia.net/honorofkings/File:TamagoLogo.png"
+        }
+      ]
+    },
+    {
+      "code": "team-thailand",
+      "liquipediaName": "Team Thailand",
+      "page": "https://liquipedia.net/honorofkings/Team_Thailand",
+      "logos": [
+        {
+          "file": "Team Thailand/Thailand_AWC_allmode.png",
+          "sha256": "98bcc5ee377838c4b2a02d8b8a50b68850014962189581936e161116cded5c66",
+          "sizeBytes": 20141,
+          "caption": "AWC 2018-2020",
+          "label": "AWC",
+          "usedFrom": "2018",
+          "usedUntil": "2020",
+          "filePage": "https://liquipedia.net/honorofkings/File:Thailand_AWC_allmode.png"
+        },
+        {
+          "file": "Team Thailand/Thailand_AWC_2021.png",
+          "sha256": "59393514360a07a114f61618b39d0c0d5e097b23ec2485a532d47d7339768ed5",
+          "sizeBytes": 72524,
+          "caption": "AWC 2021",
+          "label": "AWC",
+          "usedFrom": "2021",
+          "usedUntil": "2021",
+          "filePage": "https://liquipedia.net/honorofkings/File:Thailand_AWC_2021.png",
+          "maybeCurrent": true
+        }
+      ]
+    },
+    {
+      "code": "team-thailand-wildcard",
+      "liquipediaName": "Thailand Wildcard",
+      "page": "https://liquipedia.net/honorofkings/Thailand_Wildcard",
+      "logos": [
+        {
+          "file": "Thailand Wildcard/Thailand_Wildcard_AWC_allmode.png",
+          "sha256": "30790c9459c4a2dbfb16350f234972a64bf5e78dd4cad054a17072ecc655cdb8",
+          "sizeBytes": 10998,
+          "caption": "AWC 2018-2020",
+          "label": "AWC",
+          "usedFrom": "2018",
+          "usedUntil": "2020",
+          "filePage": "https://liquipedia.net/honorofkings/File:Thailand_Wildcard_AWC_allmode.png"
+        },
+        {
+          "file": "Thailand Wildcard/Thailand_AWC_2021.png",
+          "sha256": "59393514360a07a114f61618b39d0c0d5e097b23ec2485a532d47d7339768ed5",
+          "sizeBytes": 72524,
+          "caption": "AWC 2021",
+          "label": "AWC",
+          "usedFrom": "2021",
+          "usedUntil": "2021",
+          "filePage": "https://liquipedia.net/honorofkings/File:Thailand_AWC_2021.png",
+          "maybeCurrent": true
+        }
+      ]
+    },
+    {
+      "code": "liyab-esports",
+      "liquipediaName": "Liyab Esports",
+      "page": "https://liquipedia.net/honorofkings/Liyab_Esports",
+      "logos": [
+        {
+          "file": "Liyab Esports/Liyab_Esports_Logo_with_text.png",
+          "sha256": "b6d40a86c5102dbc14fe372b215a3ff399e69ff08f25800d9f3e882a5ec48551",
+          "sizeBytes": 17235,
+          "caption": "Liyab Esports old logo (2019-2020)",
+          "label": null,
+          "usedFrom": "2019",
+          "usedUntil": "2020",
+          "filePage": "https://liquipedia.net/honorofkings/File:Liyab_Esports_Logo_with_text.png"
+        }
+      ]
+    },
+    {
+      "code": "chinese-taipei-wildcard",
+      "liquipediaName": "Chinese Taipei Wildcard",
+      "page": "https://liquipedia.net/honorofkings/Chinese_Taipei_Wildcard",
+      "logos": [
+        {
+          "file": "Chinese Taipei Wildcard/Chinese_Taipei_Wildcard_AWC_allmode.png",
+          "sha256": "eb6bbaae7710c410bd8de286615972f3fc8e5b712aa339ada7c0b57954fefd11",
+          "sizeBytes": 10060,
+          "caption": "AWC 2018-2020",
+          "label": "AWC",
+          "usedFrom": "2018",
+          "usedUntil": "2020",
+          "filePage": "https://liquipedia.net/honorofkings/File:Chinese_Taipei_Wildcard_AWC_allmode.png"
+        },
+        {
+          "file": "Chinese Taipei Wildcard/Taipei_AWC_2021.png",
+          "sha256": "03edb484f47e3b27f4d7a36d3ac10607199fbb005f84ea2c0f96450bdfaf5135",
+          "sizeBytes": 68316,
+          "caption": "AWC 2021",
+          "label": "AWC",
+          "usedFrom": "2021",
+          "usedUntil": "2021",
+          "filePage": "https://liquipedia.net/honorofkings/File:Taipei_AWC_2021.png",
+          "maybeCurrent": true
+        }
+      ]
+    },
+    {
+      "code": "team-china",
+      "liquipediaName": "Team China",
+      "page": "https://liquipedia.net/honorofkings/Team_China",
+      "logos": [
+        {
+          "file": "Team China/China_AWC_allmode.png",
+          "sha256": "421c1e208b9364aaeb59ea269257c074d8fcf762ec4a6210937da66feabe0541",
+          "sizeBytes": 17296,
+          "caption": "AWC 2018-2020",
+          "label": "AWC",
+          "usedFrom": "2018",
+          "usedUntil": "2020",
+          "filePage": "https://liquipedia.net/honorofkings/File:China_AWC_allmode.png"
+        },
+        {
+          "file": "Team China/China_AWC_2021.png",
+          "sha256": "dc0e89f648f1360c81cf02fade59cf7124aadf0502987196eb6f5770a393b630",
+          "sizeBytes": 87921,
+          "caption": "AWC 2021",
+          "label": "AWC",
+          "usedFrom": "2021",
+          "usedUntil": "2021",
+          "filePage": "https://liquipedia.net/honorofkings/File:China_AWC_2021.png",
+          "maybeCurrent": true
+        }
+      ]
+    },
+    {
+      "code": "vietnam-wildcard",
+      "liquipediaName": "Vietnam Wildcard",
+      "page": "https://liquipedia.net/honorofkings/Vietnam_Wildcard",
+      "logos": [
+        {
+          "file": "Vietnam Wildcard/Vietnam_Wildcard_AWC_allmode.png",
+          "sha256": "46f4d876f1144af4bd663e9c94d5b48a97445ffeff417f17689d119d7b541865",
+          "sizeBytes": 26343,
+          "caption": "AWC 2018-2020",
+          "label": "AWC",
+          "usedFrom": "2018",
+          "usedUntil": "2020",
+          "filePage": "https://liquipedia.net/honorofkings/File:Vietnam_Wildcard_AWC_allmode.png"
+        },
+        {
+          "file": "Vietnam Wildcard/Vietnam_AWC_2021.png",
+          "sha256": "09472a39a8210a416fa29e0ca5895418380c2d904c788735c983f46ee5868ab3",
+          "sizeBytes": 73150,
+          "caption": "AWC 2021",
+          "label": "AWC",
+          "usedFrom": "2021",
+          "usedUntil": "2021",
+          "filePage": "https://liquipedia.net/honorofkings/File:Vietnam_AWC_2021.png",
+          "maybeCurrent": true
+        }
+      ]
+    },
+    {
+      "code": "donuts-unsold-stuff-gaming",
+      "liquipediaName": "Donuts Unsold Stuff Gaming",
+      "page": "https://liquipedia.net/honorofkings/Donuts_Unsold_Stuff_Gaming",
+      "logos": [
+        {
+          "file": "Donuts Unsold Stuff Gaming/Unsold_Stuff_Gaming_allmode_full.png",
+          "sha256": "533ce3bf3d2605671ef0fbb9fd15208d2da18fade30b2736f1b44ffabb7f84bf",
+          "sizeBytes": 107415,
+          "caption": "Original logo prior to October 15th, 2020",
+          "label": null,
+          "usedFrom": null,
+          "usedUntil": "2020-10-15",
+          "filePage": "https://liquipedia.net/honorofkings/File:Unsold_Stuff_Gaming_allmode_full.png"
+        }
+      ]
+    },
+    {
+      "code": "team-indonesia",
+      "liquipediaName": "Team Indonesia",
+      "page": "https://liquipedia.net/honorofkings/Team_Indonesia",
+      "logos": [
+        {
+          "file": "Team Indonesia/Indonesia_AWC_allmode.png",
+          "sha256": "111f51d9bcb7d04dd932a66d23b347e5c45ba70f22fa1ce9d5162bbbd7b84acc",
+          "sizeBytes": 18728,
+          "caption": "AWC 2018-2020",
+          "label": "AWC",
+          "usedFrom": "2018",
+          "usedUntil": "2020",
+          "filePage": "https://liquipedia.net/honorofkings/File:Indonesia_AWC_allmode.png"
+        },
+        {
+          "file": "Team Indonesia/Indonesia_AWC_2021.png",
+          "sha256": "553f3dc95fbd204dab3e116b37307e87f734793f0bcc3ef0e439bcb904990120",
+          "sizeBytes": 98424,
+          "caption": "AWC 2021",
+          "label": "AWC",
+          "usedFrom": "2021",
+          "usedUntil": "2021",
+          "filePage": "https://liquipedia.net/honorofkings/File:Indonesia_AWC_2021.png",
+          "maybeCurrent": true
+        }
+      ]
+    }
+  ]
+}

@@ -10,6 +10,9 @@ export interface HeroFilterOption<Value extends string> {
   label: string
   english: string
   glyph: HeroGlyphName
+  /** A shorter name for a tile under its mark, where the full one does not fit. */
+  short?: string
+  shortEnglish?: string
 }
 
 export const HERO_ROLES: readonly HeroFilterOption<HeroRole>[] = [
@@ -22,11 +25,25 @@ export const HERO_ROLES: readonly HeroFilterOption<HeroRole>[] = [
 ]
 
 export const HERO_POSITIONS: readonly HeroFilterOption<HeroPosition>[] = [
-  { value: "TOP", label: "Đường Caesar", english: "Dark Slayer lane", glyph: "top" },
+  {
+    value: "TOP",
+    label: "Đường Caesar",
+    english: "Dark Slayer lane",
+    glyph: "top",
+    short: "Caesar",
+    shortEnglish: "Slayer",
+  },
   { value: "JUNGLE", label: "Đi rừng", english: "Jungle", glyph: "jungle" },
-  { value: "MID", label: "Đường giữa", english: "Mid lane", glyph: "mid" },
-  { value: "DRAGON", label: "Đường Rồng", english: "Abyssal Dragon lane", glyph: "dragon" },
-  { value: "SUPPORT", label: "Hỗ trợ", english: "Support", glyph: "roam" },
+  { value: "MID", label: "Đường giữa", english: "Mid lane", glyph: "mid", short: "Giữa", shortEnglish: "Mid" },
+  {
+    value: "DRAGON",
+    label: "Đường Rồng",
+    english: "Abyssal Dragon lane",
+    glyph: "dragon",
+    short: "Rồng",
+    shortEnglish: "Dragon",
+  },
+  { value: "SUPPORT", label: "Hỗ trợ", english: "Support", glyph: "roam", shortEnglish: "Roam" },
 ]
 
 /** How hard a hero is to play, in the three bands the library filters by. */
@@ -42,15 +59,27 @@ export const HERO_DIFFICULTIES: readonly HeroFilterOption<HeroDifficulty>[] = [
 export type HeroChange = "CHANGED"
 
 export const HERO_CHANGE: readonly HeroFilterOption<HeroChange>[] = [
-  { value: "CHANGED", label: "Đổi ở bản này", english: "Changed in this version", glyph: "changed" },
+  {
+    value: "CHANGED",
+    label: "Đổi ở bản này",
+    english: "Changed in this version",
+    glyph: "changed",
+    short: "Mới đổi",
+    shortEnglish: "Changed",
+  },
 ]
 
 export function localizedHeroOptions<Value extends HeroRole | HeroPosition | HeroDifficulty | HeroChange>(
   options: readonly HeroFilterOption<Value>[],
   locale: string,
 ): readonly HeroFilterOption<Value>[] {
-  return isEnglishLocale(locale) ? options.map((option) => ({ ...option, label: option.english })) : options
+  return isEnglishLocale(locale)
+    ? options.map((option) => ({ ...option, label: option.english, short: option.shortEnglish }))
+    : options
 }
+
+/** The name a tile writes under its mark: the short one where there is one. */
+export const heroOptionShort = (option: HeroFilterOption<string>) => option.short ?? option.label
 
 export function normalizedHeroSearch(value: string) {
   return foldSearchText(value).trim()

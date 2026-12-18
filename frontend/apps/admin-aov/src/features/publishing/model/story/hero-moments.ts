@@ -1,8 +1,11 @@
 import { mergeHeroHistory, recordedHistoryKind, type HeroHistoryKind } from "@aov/ui/lib/hero-history"
+import { visibleSkins } from "../skins/hero-skins"
 
 /** A hero's memorable moments as Admin edits them (ADR-044); releases and reworks come from the patch changes. */
 export type MomentKind = Exclude<HeroHistoryKind, "REWORK">
 export type MomentPrecision = "DAY" | "MONTH" | "YEAR"
+/** How well the form knows the date: an old look may also be kept without it ("UNKNOWN"). */
+export type MomentFormPrecision = MomentPrecision | "UNKNOWN"
 
 export interface MomentText {
   locale: string
@@ -13,13 +16,15 @@ export interface MomentText {
 export interface HeroMoment {
   id: string
   kind: MomentKind
-  happenedOn: string
-  datePrecision: MomentPrecision
+  /** Absent only for an old look whose day of change no source gives. */
+  happenedOn: string | null
+  datePrecision: MomentPrecision | null
   patchVariantId: string | null
   formerName: string | null
   sourceUrl: string | null
   texts: MomentText[]
-  images: { assetId: string; label: string | null }[]
+  /** `skinKey` is the hero's skin a picture shows: the Wiki calls the picture by that skin's name, the label beside it. */
+  images: { assetId: string; label: string | null; skinKey?: string | null }[]
   sortOrder: number
   version: number
   updatedAt: string
@@ -28,7 +33,7 @@ export interface HeroMoment {
 export const MOMENT_KINDS: { key: MomentKind; label: string; hint: string }[] = [
   { key: "REPLACED", label: "Thay tướng cũ", hint: "Tướng này thế chỗ một tướng đã bị gỡ, như Kaine thay Batman." },
   { key: "RENAMED", label: "Đổi tên", hint: "Cùng tướng, chỉ đổi tên." },
-  { key: "NEW_LOOK", label: "Ngoại hình mới", hint: "Ảnh mặc định hay mô hình được vẽ lại; thêm ảnh cũ bên dưới." },
+  { key: "NEW_LOOK", label: "Ảnh cũ", hint: "Ảnh mặc định hay trang phục trước đây của tướng; thêm ảnh bên dưới." },
   { key: "MOMENT", label: "Dấu ấn", hint: "Một chuyện đáng nhớ khác của tướng." },
   { key: "RELEASE", label: "Ra mắt", hint: "Chỉ khi patch ra mắt chưa được ghi trong thay đổi theo patch." },
 ]
@@ -38,6 +43,14 @@ export const MOMENT_PRECISIONS: { key: MomentPrecision; label: string }[] = [
   { key: "MONTH", label: "Tháng" },
   { key: "YEAR", label: "Năm" },
 ]
+
+/** Only an old look may be kept without its date: sources often keep the old art but not the day it was redrawn. */
+export const mayLeaveDateOut = (kind: MomentKind) => kind === "NEW_LOOK"
+
+/** The precisions the form offers for a kind. */
+export function momentPrecisions(kind: MomentKind): { key: MomentFormPrecision; label: string }[] {
+  return mayLeaveDateOut(kind) ? [...MOMENT_PRECISIONS, { key: "UNKNOWN", label: "Chưa rõ" }] : MOMENT_PRECISIONS
+}
 
 /** The languages the form writes; any other language an entry already has is kept as it is. */
 export const MOMENT_LOCALES = [
@@ -52,32 +65,40 @@ export const namesFormer = (kind: MomentKind) => kind === "REPLACED" || kind ===
 export interface MomentForm {
   kind: MomentKind
   happenedOn: string
-  datePrecision: MomentPrecision
+  datePrecision: MomentFormPrecision
   patchVariantId: string
   formerName: string
   sourceUrl: string
   texts: Record<string, { title: string; body: string }>
-  images: { assetId: string; label: string }[]
+  /** `skinKey` is empty when the picture names no skin. */
+  images: { assetId: string; label: string; skinKey: string }[]
 }
 
 export function momentForm(moment?: HeroMoment): MomentForm {
   return {
     kind: moment?.kind ?? "MOMENT",
     happenedOn: moment?.happenedOn ?? "",
-    datePrecision: moment?.datePrecision ?? "DAY",
+    datePrecision: moment ? (moment.datePrecision ?? "UNKNOWN") : "DAY",
     patchVariantId: moment?.patchVariantId ?? "",
     formerName: moment?.formerName ?? "",
     sourceUrl: moment?.sourceUrl ?? "",
     texts: Object.fromEntries(
       (moment?.texts ?? []).map((text) => [text.locale, { title: text.title, body: text.body }]),
     ),
-    images: (moment?.images ?? []).map((image) => ({ assetId: image.assetId, label: image.label ?? "" })),
+    images: (moment?.images ?? []).map((image) => ({
+      assetId: image.assetId,
+      label: image.label ?? "",
+      skinKey: image.skinKey ?? "",
+    })),
   }
 }
 
 /** What is missing before the form can be saved, in the words shown under it; empty when it is ready. */
 export function momentProblem(form: MomentForm) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.happenedOn)) return "Chọn ngày (hoặc một ngày bất kỳ trong tháng, năm đó)."
+  if (form.datePrecision === "UNKNOWN") {
+    if (!mayLeaveDateOut(form.kind)) return "Chỉ ngoại hình cũ mới được để chưa rõ ngày."
+  } else if (!/^\d{4}-\d{2}-\d{2}$/.test(form.happenedOn))
+    return "Chọn ngày (hoặc một ngày bất kỳ trong tháng, năm đó)."
   if (namesFormer(form.kind) && !form.formerName.trim()) return "Nhập tên cũ."
   if (!Object.values(form.texts).some((text) => text.title.trim())) return "Nhập tiêu đề ít nhất một ngôn ngữ."
   const untitled = Object.entries(form.texts).find(([, text]) => !text.title.trim() && text.body.trim())
@@ -91,20 +112,58 @@ export function momentPayload(form: MomentForm, expectedVersion?: number) {
   return {
     ...(expectedVersion === undefined ? {} : { expectedVersion }),
     kind: form.kind,
-    happenedOn: form.happenedOn,
-    datePrecision: form.datePrecision,
+    happenedOn: form.datePrecision === "UNKNOWN" ? null : form.happenedOn,
+    datePrecision: form.datePrecision === "UNKNOWN" ? null : form.datePrecision,
     patchVariantId: form.patchVariantId || null,
     formerName: namesFormer(form.kind) ? form.formerName.trim() : null,
     sourceUrl: form.sourceUrl.trim() || null,
     texts: Object.entries(form.texts)
       .filter(([, text]) => text.title.trim())
       .map(([locale, text]) => ({ locale, title: text.title.trim(), body: text.body.trim() })),
-    images: form.images.map((image) => ({ assetId: image.assetId, label: image.label.trim() || null })),
+    images: form.images.map((image) => ({
+      assetId: image.assetId,
+      label: image.label.trim() || null,
+      skinKey: image.skinKey || null,
+    })),
   }
 }
 
-/** The moment's date as precise as the editor knows it: 19/07/2023, 07/2023 or 2023. */
+interface MomentSkin {
+  skinKey: string
+  displayOrder: number
+  translations: { locale: string; name: string }[]
+}
+
+/**
+ * The skins a picture of a moment can name, in the hero's order: each by its Vietnamese name, and the hero's own
+ * appearance (`<hero>-mac-dinh-1`) as the default, since an old default art is the commonest old look.
+ */
+export function momentSkinOptions(skins: readonly MomentSkin[]): { key: string; name: string }[] {
+  const real = new Set(visibleSkins(skins).map((skin) => skin.skinKey))
+  return [...skins]
+    .sort((a, b) => a.displayOrder - b.displayOrder)
+    .map((skin) => ({
+      key: skin.skinKey,
+      name: real.has(skin.skinKey)
+        ? (skin.translations.find((text) => text.locale === "vi-VN") ?? skin.translations[0])?.name || skin.skinKey
+        : "Mặc định",
+    }))
+}
+
+/** What a picture is called: the skin it names with its label after it, or its label alone, as the Wiki shows it. */
+export function momentImageCaption(
+  image: { label: string | null; skinKey?: string | null },
+  skinNames: ReadonlyMap<string, string>,
+) {
+  const label = image.label?.trim() || null
+  const name = image.skinKey ? skinNames.get(image.skinKey) : undefined
+  if (!name) return label
+  return label ? `${name} · ${label}` : name
+}
+
+/** The moment's date as precise as the editor knows it: 19/07/2023, 07/2023 or 2023; null when it has none. */
 export function momentDateText(moment: Pick<HeroMoment, "happenedOn" | "datePrecision">) {
+  if (!moment.happenedOn) return null
   const [year, month, day] = moment.happenedOn.split("-")
   if (moment.datePrecision === "YEAR") return year
   if (moment.datePrecision === "MONTH") return `${month}/${year}`
@@ -140,9 +199,9 @@ export interface PublicHeroChange {
 export interface HistoryStop {
   key: string
   kind: HeroHistoryKind
-  /** yyyy-mm-dd, or null when the patch has no known day. */
+  /** yyyy-mm-dd, or null when the patch has no known day or an old look was kept without its date. */
   date: string | null
-  precision: MomentPrecision
+  precision: MomentPrecision | null
   patchVariantId: string | null
   moment?: HeroMoment
   change?: PublicHeroChange

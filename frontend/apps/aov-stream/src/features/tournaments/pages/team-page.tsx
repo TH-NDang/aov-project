@@ -6,6 +6,7 @@ import type { RosterMembershipContent } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { regionName } from "../../../components/community-ui"
 import { FoldButton } from "../../../components/fold-button"
+import { FormerLogos } from "../../../components/former-logos"
 import { MatchCard } from "../../../components/match-card"
 import { useSections } from "../../../components/place-trail"
 import { PageHead, type HeadFigure } from "../../../components/page-head"
@@ -192,6 +193,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
           more={text(`Xem thêm ${events.length - SEASONS} giải`, `Show ${events.length - SEASONS} more`)}
         />
       </Part>
+      <FormerLogos teamId={id} name={team.name} />
     </>
   )
 }

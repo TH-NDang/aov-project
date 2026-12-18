@@ -1,7 +1,7 @@
 import unittest
 
 from patches import (builds_of, checked_by_panel, draft_fills, loadout_parts, min_tier_of, panel_parts,
-                     seat_conflicts, seen_in_play, wrong_record)
+                     seat_conflicts, seen_in_play, stats_parts, wrong_record)
 
 BY_ID = {"boots": {"name": "Boots", "tier": 2}, "blade": {"name": "Blade", "tier": 3},
          "cloak": {"name": "Cloak", "tier": 2}, "flicker": {"name": "Flicker"},
@@ -96,6 +96,25 @@ class LoadoutPartsTest(unittest.TestCase):
 
         self.assertFalse(parts["enchantments"][0]["complete"])
         self.assertEqual(parts["enchantments"][0]["entries"][0]["selection"], {"id": "ember", "name": "Ember"})
+
+
+class StatsPartsTest(unittest.TestCase):
+    def test_the_numbers_read_fill_each_side_and_player_and_those_not_read_stay_out(self):
+        reading = {"sides": {"BLUE": {"kills": 8, "gold": 47942, "bosses": None}, "RED": {"kills": None}},
+                   "players": [{"side": "BLUE", "playerId": "p1", "name": "ADONIS", "kills": 0, "deaths": 3,
+                                "assists": 4, "damageDealt": 27000, "damageTaken": None},
+                               {"side": "RED", "playerId": "p2", "name": "ZET", "kills": None, "deaths": None,
+                                "assists": None, "damageDealt": None, "damageTaken": None}]}
+
+        parts = stats_parts(reading)
+
+        self.assertEqual(parts["sideStats"], [{"side": "BLUE", "stats": {"kills": 8, "gold": 47942}}])
+        self.assertEqual(parts["playerStats"], [{"side": "BLUE", "playerId": "p1",
+                                                 "stats": {"kills": 0, "deaths": 3, "assists": 4,
+                                                           "damageDealt": 27000}}])
+
+    def test_a_screen_not_found_fills_nothing(self):
+        self.assertEqual(stats_parts({"frames": 0, "sides": {}, "players": []}), {})
 
 
 class SeatConflictsTest(unittest.TestCase):
