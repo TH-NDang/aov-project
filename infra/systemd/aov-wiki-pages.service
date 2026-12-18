@@ -1,7 +1,8 @@
-# Prerenders the running release of the Wiki again (infra/scripts/scheduled.sh; ADR-021, addendum of 19/11/2026).
+# Prerenders the running release of the Wiki and of Stream again (infra/scripts/scheduled.sh; ADR-021, addendum of
+# 19/11/2026; ADR-062).
 # Install: see "Việc chạy theo lịch" in infra/README.md. The path assumes the checkout in /opt.
 [Unit]
-Description=Prerender the Wiki again so that newly published content gets its pages
+Description=Prerender the Wiki and Stream again so that newly published content gets its pages
 After=docker.service
 Requires=docker.service
 # Mails the owner the log of a failed run (aov-alert@.service).

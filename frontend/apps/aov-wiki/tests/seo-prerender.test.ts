@@ -622,7 +622,8 @@ test("robots.txt keeps the API open for rendering and closes everything without 
   assert.ok(robots.includes(`Sitemap: ${SITE}/sitemap.xml`))
   for (const closed of ["/auth/", "/admin/", "/idp/"]) assert.ok(robots.includes(`Disallow: ${closed}`), closed)
   assert.ok(!robots.includes("/api"), "renderers must be able to fetch page data")
-  assert.ok(!robots.includes("/stream"), "Stream is public and shares this origin")
+  assert.ok(!robots.includes("Disallow: /stream"), "Stream is public and shares this origin")
+  assert.ok(robots.includes(`Sitemap: ${SITE}/stream/sitemap.xml`), "Stream's own sitemap")
   assert.equal(renderRobots(null), "User-agent: *\nDisallow: /\n")
 })
 

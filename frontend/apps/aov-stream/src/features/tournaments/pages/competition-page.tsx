@@ -29,6 +29,7 @@ import { NameGlances } from "../components/name-glances"
 import { SectionNav } from "../components/section-nav"
 import type { StageDoor } from "../components/phase-meter"
 import { StreamHead } from "../../../components/stream-head"
+import { competitionMeta } from "../../../lib/seo/page-meta"
 import "./competition-page.css"
 
 type TabName = readonly [vi: string, en: string]
@@ -171,13 +172,7 @@ export function PublicCompetitionPage() {
   const tabRow = <Tabs tab={tab} tabs={tabs} setTab={setTab} focus={focus} compact={compact} />
   return (
     <StreamShell>
-      <StreamHead
-        title={`${tournament.name} — AOV Stream`}
-        description={text(
-          `${tournament.name}: lịch thi đấu, kết quả, bảng xếp hạng và đội tuyển giải Liên Quân Mobile.`,
-          `${tournament.name}: schedule, results, standings and teams of the Arena of Valor tournament.`,
-        )}
-      />
+      <StreamHead {...competitionMeta(view, text)} />
       <MatchGlances>
         <NameGlances view={view}>
           <div ref={page} className="cp-container tn-comp" data-arrived={arrived || undefined}>

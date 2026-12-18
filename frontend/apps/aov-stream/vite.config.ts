@@ -1,4 +1,5 @@
 import { fontPreload } from "../../tooling/font-preload.mts"
+import { seoShell } from "./seo-shell.mts"
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
@@ -10,7 +11,7 @@ const proxy = {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), fontPreload()],
+  plugins: [react(), tailwindcss(), fontPreload(), seoShell()],
   server: { proxy },
   preview: { proxy },
   // What every page needs is one script and one sheet, whatever else comes on demand. A chunk of its own would put the
