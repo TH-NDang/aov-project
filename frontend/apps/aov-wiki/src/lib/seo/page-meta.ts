@@ -23,7 +23,8 @@ export interface PageMeta {
   description: string
   /**
    * The internal path of the page (ADR-039), never with a query string, because scope only changes the view. Its
-   * address in the page's language is the canonical URL: `localizedPageMeta` puts that address here.
+   * address in the page's language is the canonical URL: `localizedPageMeta` puts that address here. Empty for the
+   * app shell, which stands for many addresses.
    */
   path: string
   locale: string
@@ -310,6 +311,14 @@ export function homeMeta(locale: string): PageMeta {
     home: true,
     image: defaultImage(locale),
   }
+}
+
+/**
+ * The app shell, served for any address without a page of its own: the site's words and wide card, so a shared link
+ * still shows what it leads to. It names no address and is never indexed.
+ */
+export function shellMeta(locale: string): PageMeta {
+  return { ...homeMeta(locale), path: "", home: false, noindex: true }
 }
 
 export function contactMeta(locale: string): PageMeta {

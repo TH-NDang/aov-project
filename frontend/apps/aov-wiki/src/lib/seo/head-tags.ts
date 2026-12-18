@@ -1,4 +1,5 @@
 import { LOGO_IMAGE, SITE_NAME, type PageMeta } from "./page-meta.ts"
+import { escapeHtml } from "./static-html.ts"
 
 export interface HeadTag {
   tag: "meta" | "link" | "script"
@@ -123,7 +124,8 @@ function alternateTags(meta: PageMeta, siteUrl: string): HeadTag[] {
 
 /** One list for the static pages and for the browser, so the two cannot describe a page differently. */
 export function headTags(meta: PageMeta, siteUrl: string | null): HeadTag[] {
-  const canonical = siteUrl && `${siteUrl}${meta.path}`
+  // The app shell stands for many addresses, so it names none: a preview takes the address that was shared.
+  const canonical = siteUrl && meta.path ? `${siteUrl}${meta.path}` : null
   const image = meta.image && absoluteUrl(meta.image.url, siteUrl)
   // Without a public address nothing here could be canonical, so such a build must never be indexed.
   const hidden = meta.noindex || !siteUrl
@@ -154,6 +156,21 @@ export function headTags(meta: PageMeta, siteUrl: string | null): HeadTag[] {
   const data = structuredData(meta, siteUrl)
   if (data) tags.push({ tag: "script", attrs: { type: "application/ld+json" }, text: data })
   return tags
+}
+
+/** The tags of a page as HTML for a static file; `data-seo` lets the app replace them once it describes the page. */
+export function renderHeadTags(meta: PageMeta, siteUrl: string | null) {
+  return headTags(meta, siteUrl)
+    .map(({ tag, attrs, text }) => {
+      const attributes = Object.entries(attrs)
+        .map(([name, value]) => `${name}="${escapeHtml(value)}"`)
+        .join(" ")
+      // structuredData has already made the text safe inside a script tag.
+      return text === undefined
+        ? `<${tag} data-seo ${attributes} />`
+        : `<${tag} data-seo ${attributes}>${text}</${tag}>`
+    })
+    .join("\n    ")
 }
 
 /**

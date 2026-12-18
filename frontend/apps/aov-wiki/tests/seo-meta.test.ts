@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { absoluteUrl, applyPageHead, headTags } from "../src/lib/seo/head-tags.ts"
+import { absoluteUrl, applyPageHead, headTags, renderHeadTags } from "../src/lib/seo/head-tags.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
 import {
   clampDescription,
@@ -12,6 +12,7 @@ import {
   patchMeta,
   plainText,
   sectionMeta,
+  shellMeta,
   termMeta,
   warehouseEntryMeta,
 } from "../src/lib/seo/page-meta.ts"
@@ -405,4 +406,19 @@ test("the first page keeps the language links its static page listed, and later 
   assert.equal(page(true), false)
   assert.equal(page(false), true)
   assert.equal(page(true, { ...heroMeta(hero, "vi-VN"), noindex: true }), true)
+})
+
+test("the app shell previews the site's card for any address it stands for, names none and is not indexed", () => {
+  const tags = headTags(shellMeta("vi-VN"), SITE)
+  const find = (key: string) => tags.find(({ attrs }) => (attrs.rel ?? attrs.name ?? attrs.property) === key)?.attrs
+  assert.equal(find("og:title")?.content, "AOV WiKi — Sổ tay Liên Quân Mobile")
+  assert.equal(find("og:image")?.content, `${SITE}/images/og-default.jpg`)
+  assert.equal(find("og:image:width")?.content, "1200")
+  assert.equal(find("twitter:card")?.content, "summary_large_image")
+  assert.equal(find("robots")?.content, "noindex")
+  assert.equal(find("canonical"), undefined)
+  assert.equal(find("og:url"), undefined, "a preview keeps the address that was shared")
+  assert.ok(!tags.some(({ tag }) => tag === "script"))
+  const html = renderHeadTags(shellMeta("vi-VN"), SITE)
+  assert.ok(html.includes(`<meta data-seo property="og:image" content="${SITE}/images/og-default.jpg" />`))
 })

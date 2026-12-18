@@ -2,7 +2,7 @@ import { formLabelRole, formerFormKeys, heroFormPath } from "../hero-forms.ts"
 import type { HeroRole } from "../hero-classifications.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { buildPath } from "../build-address.ts"
-import { absoluteUrl, headTags } from "./head-tags.ts"
+import { absoluteUrl, renderHeadTags } from "./head-tags.ts"
 import { localizedPageMeta } from "./localized-meta.ts"
 import {
   contactMeta,
@@ -668,19 +668,7 @@ export function buildStaticPages(catalogs: readonly LocaleCatalog[], options: St
   return [...pages, ...redirects.values()]
 }
 
-function renderHead(meta: PageMeta, siteUrl: string) {
-  return headTags(meta, siteUrl)
-    .map(({ tag, attrs, text }) => {
-      const attributes = Object.entries(attrs)
-        .map(([name, value]) => `${name}="${escapeHtml(value)}"`)
-        .join(" ")
-      // structuredData has already made the text safe inside a script tag.
-      return text === undefined
-        ? `<${tag} data-seo ${attributes} />`
-        : `<${tag} data-seo ${attributes}>${text}</${tag}>`
-    })
-    .join("\n    ")
-}
+const renderHead = (meta: PageMeta, siteUrl: string) => renderHeadTags(meta, siteUrl)
 
 const replaceBetween = (html: string, pattern: RegExp, value: string, label: string) => {
   if (!pattern.test(html)) throw new Error(`The page template has no ${label}.`)
