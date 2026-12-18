@@ -129,7 +129,7 @@ function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; 
       </span>
       {(won || bans.length > 0) && (
         <span className="tn-peek-under">
-          {won && <VictoryMark className="tn-peek-won" />}
+          {won && <VictoryMark className="tn-peek-won" compact />}
           {bans.length > 0 && (
             <span className="tn-peek-bans" role="group" aria-label={text(`${team} cấm`, `${team} banned`)}>
               {bans.map((ban, index) => (

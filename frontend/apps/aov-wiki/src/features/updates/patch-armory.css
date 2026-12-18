@@ -144,14 +144,10 @@
   color: var(--aov-muted);
 }
 .wiki-armory-new-tag {
-  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  --aov-mark-size: 12px;
   position: absolute;
-  top: 6px;
-  right: 6px;
-  border-radius: 3px;
-  padding: 1px 6px;
-  background: var(--aov-accent);
-  color: var(--aov-on-accent);
+  top: 10px;
+  right: 14px;
 }
 /* Removed entries: dim dashed tiles with the name struck. */
 .wiki-armory-removed {

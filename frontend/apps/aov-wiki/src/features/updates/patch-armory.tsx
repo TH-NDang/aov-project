@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Link } from "react-router"
 import { ChangeKindMark } from "../../components/change-tag"
 import { WikiImage } from "../../components/wiki-image"
+import { NewMark } from "../../components/wiki-marks"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { itemChangeLines, type ItemChangeLine } from "../../lib/item-change-lines"
 import { armoryShelves, keepsArmoryEntry, type ArmoryFilter } from "../../lib/patch-armory"
@@ -232,7 +233,10 @@ export function PatchArmory({
                   <Name entry={entry} />
                 </span>
                 {named && entry.category && <span className="wiki-armory-new-group">{groupName(entry.category)}</span>}
-                <span className="wiki-armory-new-tag">{text("Mới", "New")}</span>
+                <NewMark
+                  className="wiki-armory-new-tag"
+                  more={text("Có thêm trong bản cập nhật này.", "Added in this patch.")}
+                />
               </li>
             ))}
           </ul>

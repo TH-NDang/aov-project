@@ -106,6 +106,48 @@
   --aov-victory-shine: #f7dd94;
   --aov-victory-deep: #8a5d06;
   --aov-victory-deeper: #6e4903;
+  /*
+   * Marks of short labels (LabelMark: VICTORY, MVP, a test server…), lettered as the game letters its event marks: each
+   * tone's light top, body and deep foot, the dark ink of its outline and the hot light of the burst behind it. The same
+   * metals on both themes, as the medals.
+   */
+  --aov-mark-gold-top: #fffbe6;
+  --aov-mark-gold: #ffd84a;
+  --aov-mark-gold-deep: #f0801a;
+  --aov-mark-gold-ink: #3a1600;
+  --aov-mark-gold-hot: #ff5a1f;
+  --aov-mark-champagne-top: #fffaf0;
+  --aov-mark-champagne: #f0dcae;
+  --aov-mark-champagne-deep: #c0955a;
+  --aov-mark-champagne-ink: #2a1c08;
+  --aov-mark-champagne-hot: #d79a4a;
+  --aov-mark-lavender-top: #ffffff;
+  --aov-mark-lavender: #d3d5ff;
+  --aov-mark-lavender-deep: #8184f4;
+  --aov-mark-lavender-ink: #14143a;
+  --aov-mark-lavender-hot: #7d80ff;
+  --aov-mark-live-top: #fff3ee;
+  --aov-mark-live: #ff8a66;
+  --aov-mark-live-deep: #e0223f;
+  --aov-mark-live-ink: #3a0610;
+  --aov-mark-live-hot: #ff3046;
+  --aov-mark-jade-top: #f0fff8;
+  --aov-mark-jade: #86f2c6;
+  --aov-mark-jade-deep: #16a873;
+  --aov-mark-jade-ink: #03291b;
+  --aov-mark-jade-hot: #22d690;
+  --aov-mark-violet-top: #fbf6ff;
+  --aov-mark-violet: #d3b8ff;
+  --aov-mark-violet-deep: #8b5cf6;
+  --aov-mark-violet-ink: #1e0b45;
+  --aov-mark-violet-hot: #9d6cff;
+  --aov-mark-silver-top: #ffffff;
+  --aov-mark-silver: #e3e9f3;
+  --aov-mark-silver-deep: #8fa4c6;
+  --aov-mark-silver-ink: #141a26;
+  --aov-mark-silver-hot: #8fb0e0;
+  /* The ground of a mark's socket, ribbon and glyph plates: a night that takes the tone's light. */
+  --aov-mark-plate: #1b1b30;
   /* Tournament tiers, the highest first; the letter on them takes the medals' ink. */
   --aov-tier-s: #f2b93b;
   --aov-tier-a: #c79bff;
