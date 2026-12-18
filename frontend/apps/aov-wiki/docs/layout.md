@@ -262,7 +262,9 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   tướng, kể cả tướng chưa có trang phục (số 0 nhạt ở chân ảnh). Hàng "Xếp theo: Tên A–Z / Nhiều trang phục" ở đầu danh
   sách đổi cách xếp; "Nhiều trang phục" chia hai nhóm "Có trang phục" (nhiều trước, bằng nhau theo tên) và "Chưa có trang
   phục" (theo tên), vẫn theo ô tìm, vị trí và vai trò; lựa chọn lưu trong trình duyệt (`hero-list-order.ts`). Chọn một
-  tướng chưa có trang phục thì trang báo "<tướng> chưa có trang phục" kèm nút "Xem mọi trang phục".
+  tướng chưa có trang phục thì trang báo "<tướng> chưa có trang phục" kèm nút "Xem mọi trang phục". Tướng có nhiều dạng
+  (Flowborn) hiện thành từng dạng một ô như thư viện tướng, vì trang phục thuộc về từng dạng; liên kết ghi mã tướng gốc
+  vẫn hiện trang phục của mọi dạng (`formHolders` trong `hero-list-order.ts`).
 - Mỗi tướng là một hàng thẻ. Trên wide hàng chỉ gồm thẻ trọn vẹn (8, 7 hoặc 6 thẻ theo độ rộng, `skin-columns.ts`), cuối
   hàng là ô "+N trang phục khác" mở hết hàng tại chỗ; "Thu gọn" ở tiêu đề hàng gấp lại. Trên compact mỗi hàng vuốt ngang,
   kích thước chọn sao cho thẻ cuối bị mép màn hình cắt (khoảng 2,5 thẻ trên điện thoại) để báo còn nữa. Khi chỉ có một

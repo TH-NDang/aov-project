@@ -8,6 +8,7 @@ import { SkinReleases } from "./skin-releases"
 import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
 import { skinCatalogQuery, type SkinEntry } from "../../lib/skin-api"
 import { heroCatalogQuery } from "../../lib/hero-api"
+import { libraryHeroes } from "../../lib/hero-forms"
 import { formHolders } from "../../lib/hero-list-order"
 import { SkinShowcase } from "./skin-showcase"
 import { useSkinColumns } from "./skin-columns"
@@ -41,8 +42,8 @@ export function SkinDirectory() {
   const { hero, tier, obtain, legacyLabel, view, hasFilters } = filters
   // The collection is read as it is today, not as of a patch: the library is arranged by when skins came out (ADR-053).
   const query = useQuery(skinCatalogQuery({ region: scope.region, locale: scope.locale }))
-  // Every hero of the hero list, which the hero filter's list reads too. A form's skins (Flowborn's) count under the
-  // hero that holds it, as the list shows that hero and not its forms.
+  // Every hero of the hero list, which the hero filter's list reads too. A hero with forms (Flowborn) stands there as each
+  // of its forms, as in the hero library, since each form holds its own skins; a link naming the hero shows them all.
   const heroCatalog = useQuery(heroCatalogQuery(scope))
   const holders = useMemo(() => formHolders(heroCatalog.data?.items ?? []), [heroCatalog.data])
   const [selected, setSelected] = useState<SkinEntry | null>(null)
@@ -223,11 +224,12 @@ export function SkinDirectory() {
     }
   }
 
-  // Every hero of the list with its face and id: those with no skin yet can be picked as well. A hero of the collection
-  // the list lacks (a form an older link names) still keeps its name.
+  // Every hero of the list with its face and id, each form on its own: those with no skin yet can be picked as well. The
+  // hero that holds forms keeps its name for a link naming it, and a hero of the collection the list lacks its place.
   const heroes = useMemo<FilterOption[]>(() => {
     const ofCollection = new Map((query.data?.heroes ?? []).map((option) => [option.code, option]))
-    const listed = (heroCatalog.data?.items ?? []).map((item) => {
+    const catalog = heroCatalog.data?.items ?? []
+    const listed = [...libraryHeroes(catalog), ...catalog.filter((item) => item.forms?.length)].map((item) => {
       const option = ofCollection.get(item.code)
       return {
         code: item.code,
@@ -242,23 +244,18 @@ export function SkinDirectory() {
   const heroCounts = useMemo(() => {
     const counts = new Map<string, number>()
     for (const skin of query.data?.items ?? []) {
-      const code = holders.get(skin.heroCode) ?? skin.heroCode
-      counts.set(code, (counts.get(code) ?? 0) + 1)
+      // A form's skins count for the hero that holds it too, for a link naming that hero.
+      const codes = [skin.heroCode, holders.get(skin.heroCode)].filter((code): code is string => !!code)
+      for (const code of codes) counts.set(code, (counts.get(code) ?? 0) + 1)
     }
     return counts
   }, [query.data, holders])
   // A hero picked with no skin at all says so, rather than asking the reader to loosen filters that are not the cause.
   const bareHero =
-    hero && query.data && !heroCounts.get(holders.get(hero) ?? hero)
-      ? (heroes.find((option) => option.code === hero)?.name ?? hero)
-      : ""
+    hero && query.data && !heroCounts.get(hero) ? (heroes.find((option) => option.code === hero)?.name ?? hero) : ""
   const freshHeroes = useMemo(
-    () => [
-      ...new Set(
-        recentSkins(query.data?.items ?? [], scope.locale).map((skin) => holders.get(skin.heroCode) ?? skin.heroCode),
-      ),
-    ],
-    [query.data, scope.locale, holders],
+    () => [...new Set(recentSkins(query.data?.items ?? [], scope.locale).map((skin) => skin.heroCode))],
+    [query.data, scope.locale],
   )
   return (
     <div
