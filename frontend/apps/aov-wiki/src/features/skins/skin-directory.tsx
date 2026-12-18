@@ -8,6 +8,7 @@ import { SkinReleases } from "./skin-releases"
 import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
 import { skinCatalogQuery, type SkinEntry } from "../../lib/skin-api"
 import { heroCatalogQuery } from "../../lib/hero-api"
+import { formHolders } from "../../lib/hero-list-order"
 import { SkinShowcase } from "./skin-showcase"
 import { useSkinColumns } from "./skin-columns"
 import { groupSkins } from "../../lib/skin-groups"
@@ -40,6 +41,10 @@ export function SkinDirectory() {
   const { hero, tier, obtain, legacyLabel, view, hasFilters } = filters
   // The collection is read as it is today, not as of a patch: the library is arranged by when skins came out (ADR-053).
   const query = useQuery(skinCatalogQuery({ region: scope.region, locale: scope.locale }))
+  // Every hero of the hero list, which the hero filter's list reads too. A form's skins (Flowborn's) count under the
+  // hero that holds it, as the list shows that hero and not its forms.
+  const heroCatalog = useQuery(heroCatalogQuery(scope))
+  const holders = useMemo(() => formHolders(heroCatalog.data?.items ?? []), [heroCatalog.data])
   const [selected, setSelected] = useState<SkinEntry | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
@@ -50,11 +55,11 @@ export function SkinDirectory() {
     () =>
       (query.data?.items ?? []).filter(
         (skin) =>
-          (!hero || skin.heroCode === hero) &&
+          (!hero || skin.heroCode === hero || holders.get(skin.heroCode) === hero) &&
           matchesTier(skin, tier) &&
           (!obtain || obtainWays(skin).includes(obtain)),
       ),
-    [query.data, hero, tier, obtain],
+    [query.data, hero, holders, tier, obtain],
   )
   // Each hero's skins finest first; the heroes with the most skins first.
   const groups = useMemo(() => groupSkins(matches, scope.locale), [matches, scope.locale])
@@ -218,9 +223,8 @@ export function SkinDirectory() {
     }
   }
 
-  // Every hero of the hero list, which the hero filter's list reads too, with its face and id: those with no skin yet
-  // can be picked as well. A hero of the collection the list lacks still keeps its place.
-  const heroCatalog = useQuery(heroCatalogQuery(scope))
+  // Every hero of the list with its face and id: those with no skin yet can be picked as well. A hero of the collection
+  // the list lacks (a form an older link names) still keeps its name.
   const heroes = useMemo<FilterOption[]>(() => {
     const ofCollection = new Map((query.data?.heroes ?? []).map((option) => [option.code, option]))
     const listed = (heroCatalog.data?.items ?? []).map((item) => {
@@ -237,15 +241,24 @@ export function SkinDirectory() {
   }, [heroCatalog.data, query.data])
   const heroCounts = useMemo(() => {
     const counts = new Map<string, number>()
-    for (const skin of query.data?.items ?? []) counts.set(skin.heroCode, (counts.get(skin.heroCode) ?? 0) + 1)
+    for (const skin of query.data?.items ?? []) {
+      const code = holders.get(skin.heroCode) ?? skin.heroCode
+      counts.set(code, (counts.get(code) ?? 0) + 1)
+    }
     return counts
-  }, [query.data])
+  }, [query.data, holders])
   // A hero picked with no skin at all says so, rather than asking the reader to loosen filters that are not the cause.
   const bareHero =
-    hero && query.data && !heroCounts.get(hero) ? (heroes.find((option) => option.code === hero)?.name ?? hero) : ""
+    hero && query.data && !heroCounts.get(holders.get(hero) ?? hero)
+      ? (heroes.find((option) => option.code === hero)?.name ?? hero)
+      : ""
   const freshHeroes = useMemo(
-    () => [...new Set(recentSkins(query.data?.items ?? [], scope.locale).map((skin) => skin.heroCode))],
-    [query.data, scope.locale],
+    () => [
+      ...new Set(
+        recentSkins(query.data?.items ?? [], scope.locale).map((skin) => holders.get(skin.heroCode) ?? skin.heroCode),
+      ),
+    ],
+    [query.data, scope.locale, holders],
   )
   return (
     <div
