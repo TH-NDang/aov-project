@@ -44,6 +44,13 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
   if (!siteUrl || meta.noindex) return null
   const canonical = `${siteUrl}${meta.path}`
   const organization = { "@id": `${siteUrl}/#organization` }
+  const publisher = {
+    "@type": "Organization",
+    ...organization,
+    name: SITE_NAME,
+    url: `${siteUrl}/`,
+    logo: absoluteUrl(LOGO_IMAGE, siteUrl),
+  }
   const graph: Record<string, unknown>[] = []
   if (meta.home)
     graph.push(
@@ -84,8 +91,9 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
       inLanguage: meta.locale,
       mainEntityOfPage: canonical,
       ...(image ? { image } : {}),
-      author: organization,
-      publisher: organization,
+      // Named in full: an article read on its own must say who wrote and published it, not only point elsewhere.
+      author: publisher,
+      publisher,
     })
   }
   if (!graph.length) return null
