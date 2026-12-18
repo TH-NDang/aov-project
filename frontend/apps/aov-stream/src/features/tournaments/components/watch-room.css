@@ -152,11 +152,16 @@
 }
 /*
  * The chat of a live broadcast runs down beside the video; on a phone it follows the video and takes what is left of
- * the screen over the bar at the bottom (phone-dock.tsx), within bounds, so the page under it can still be reached and
- * the bar never covers where a message is written. Sideways the bar gives way to the room, whose chat is beside.
+ * the screen between the line over the video and the bar at the bottom (phone-dock.tsx), within bounds, so the page
+ * under it can still be reached and the bar never covers where a message is written. Sideways the bar gives way to the
+ * room, whose chat is beside.
  */
 .tn-room[data-chat][data-shape="stack"] > .tn-room-side {
-  height: clamp(320px, 100dvh - var(--hub-topbar) - var(--room-video-h) - var(--phone-dock-space, 0px), 640px);
+  height: clamp(
+    320px,
+    100dvh - var(--hub-topbar) - var(--room-top-h, 0px) - var(--room-video-h) - var(--phone-dock-space, 0px),
+    640px
+  );
   padding-bottom: 0;
 }
 .tn-room-bar {
