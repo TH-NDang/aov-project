@@ -1,0 +1,47 @@
+/* The logos a team used before: a row of plates, each with its name, its years and where they come from. */
+.former-logos {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.former-logos-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 20px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.former-logo {
+  --stream-image-size: 76px;
+  --stream-image-radius: 22%;
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  text-align: center;
+}
+.former-logo-name {
+  margin-top: 6px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.former-logo-period {
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 17px;
+}
+.former-logo-source {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+.former-logo-source:hover {
+  color: var(--hub-accent-strong);
+  text-decoration: underline;
+}
