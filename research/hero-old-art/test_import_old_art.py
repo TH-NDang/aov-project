@@ -56,9 +56,9 @@ class FakeApi:
         if path.startswith("/admin/heroes/") and path.count("/") == 3:
             hero_id = path.split("/")[3]
             return {"id": hero_id, "revisions": [
-                {"id": "r1", "state": "DRAFT", "revisionNo": 2, "sections": {"SKINS": "draft-" + hero_id}},
+                {"id": "r1", "state": "DRAFT", "revisionNo": 2, "sections": {"skins": "draft-" + hero_id}},
                 {"id": "r0", "state": "PUBLISHED", "revisionNo": 1, "publicationSequence": 5,
-                 "sections": {"SKINS": "skins-" + hero_id}}]}
+                 "sections": {"skins": "skins-" + hero_id}}]}
         if path.startswith("/hero-skins-revisions/"):
             section, locale = path.split("/")[2].split("?locale=")
             if not section.startswith("skins-"):
