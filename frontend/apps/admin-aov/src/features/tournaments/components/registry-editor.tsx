@@ -93,6 +93,15 @@ function registryFields(kind: EditorKind): Field[] {
         group: "extra",
         options: Object.entries(TOURNAMENT_STATUSES).map(([id, name]) => ({ id, name })),
       },
+      {
+        key: "videosLost",
+        label: "Video phát sóng",
+        group: "extra",
+        options: [
+          { id: "", name: "Còn trên kênh" },
+          { id: "true", name: "Không còn: kênh đã ẩn hoặc xoá" },
+        ],
+      },
       { key: "note", label: "Ghi chú", group: "extra" },
     ]
   return [

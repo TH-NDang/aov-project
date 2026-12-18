@@ -63,9 +63,10 @@ export function RecordStep({ ws }: { ws: Workspace }) {
   const { games, series, loaded, focus, plan } = ws
   const compact = usePageLayout() === "compact"
   const year = recordingYear(ws.entry.content.tournament)
+  const videosLost = !!ws.entry.content.tournament.videosLost
   const board = useMemo(
-    () => (games && loaded ? recordingBoard({ series, games, year, now: Date.now() }) : null),
-    [games, loaded, series, year],
+    () => (games && loaded ? recordingBoard({ series, games, year, now: Date.now(), videosLost }) : null),
+    [games, loaded, series, year, videosLost],
   )
   const teamId = focus.team ?? ""
   const filter = boardFilterOf(focus.show)

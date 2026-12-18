@@ -3,7 +3,7 @@ import { test } from "node:test"
 import type { GameContent, Lane, Participant, Side } from "@aov/community-contracts"
 import { DRAFT_ORDER } from "../src/features/esports/model/draft"
 import { recordingProgress } from "../src/features/esports/model/recording-progress"
-import { completeGame, seat } from "./fixtures/match-records"
+import { completeGame, game, seat } from "./fixtures/match-records"
 
 test("recording progress separates required data, source-dependent loadouts and the confirmed state", () => {
   const pick = (name: string) => ({ id: null, name })
@@ -251,4 +251,28 @@ test("a match lists what it still needs: score, missing games, video and each ga
     ["Chưa có tỷ số trận", "Chưa gắn video"],
     "a match that should have been played asks for its score and video",
   )
+})
+
+test("a game whose broadcast is gone asks for nothing only a video shows and is counted apart", async () => {
+  const { publishRows } = await import("../src/features/esports/model/match-publishing")
+  const entry = { ...game(1, "a", { durationSeconds: 900 }), missingFields: ["sides[0].participants[0].hero"] }
+
+  const progress = recordingProgress(entry, 2022, true)
+  const [row] = publishRows([entry], 2022, true)
+
+  assert.equal(progress.lost, true)
+  assert.equal(progress.publishable, false)
+  assert.equal(progress.state, "recording")
+  assert.equal(progress.steps.find((step) => step.id === "heroes")?.skipped, true)
+  assert.equal(row?.state, "lost")
+  assert.deepEqual(row?.issues, [])
+})
+
+test("a game with a video of its own still asks for its heroes where the tournament's broadcasts are gone", () => {
+  const entry = game(1, "a", { durationSeconds: 900, sourceUrl: "https://www.youtube.com/watch?v=LMwyudO4a94" })
+
+  const progress = recordingProgress(entry, 2022, true)
+
+  assert.equal(progress.lost, false)
+  assert.equal(progress.steps.find((step) => step.id === "heroes")?.required, true)
 })
