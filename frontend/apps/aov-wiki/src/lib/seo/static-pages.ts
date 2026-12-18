@@ -5,12 +5,14 @@ import { buildPath } from "../build-address.ts"
 import { absoluteUrl, renderHeadTags } from "./head-tags.ts"
 import { localizedPageMeta } from "./localized-meta.ts"
 import {
+  buildMeta,
   contactMeta,
-  DEFAULT_IMAGE,
   heroMeta,
   heroPositionLabels,
   heroRoleLabels,
   homeMeta,
+  isDefaultImage,
+  mapMeta,
   modeMeta,
   patchDayText,
   patchMeta,
@@ -24,6 +26,8 @@ import {
   TEST_SERVER_PAGE,
   warehouseEntryMeta,
   type HeroMetaSource,
+  type MapMetaSource,
+  type MediaVersionLike,
   type ModeMetaSource,
   type PageImage,
   type PageMeta,
@@ -33,6 +37,7 @@ import {
   type WarehouseTab,
 } from "./page-meta.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
+import { changeKindRank } from "@aov/ui/lib/change-kinds"
 import { localeText } from "@aov/ui/lib/locale-text"
 import {
   DEFAULT_WIKI_LOCALE,
@@ -46,6 +51,7 @@ import { resizedImageUrl, sizedImageSources, type ImageResize } from "../sized-i
 import { patchesNewestFirst, renderPatchNotes, type NoteSkill, type PatchNotes } from "./patch-notes.ts"
 import { described, escapeHtml, link, list, paragraph, time, unescapeHtml } from "./static-html.ts"
 import { HOME_BANNERS, HOME_BANNER_WIDTH } from "../home-banners.ts"
+import { changeSetKind } from "../wiki-change-format.ts"
 
 /**
  * Static pages describe the default market, once per language of the Wiki, each at its own address (ADR-039). The
@@ -118,10 +124,18 @@ export interface PublishedCatalog {
   testServer?: readonly PublishedPatch[]
   /** Published game modes; older callers may leave them out. */
   modes?: readonly PublishedMode[]
+  /** The battlefield maps of the modes that have one, in the order of the modes; older callers may leave them out. */
+  maps?: readonly PublishedMap[]
 }
 
 export interface PublishedMode extends ModeMetaSource {
   group: string
+  publishedAt?: string | null
+  /** Whether the mode has a published battlefield map (GET /game-modes/{code}/map). */
+  hasMap?: boolean
+}
+
+export interface PublishedMap extends MapMetaSource {
   publishedAt?: string | null
 }
 
@@ -212,6 +226,29 @@ export function homeBannerPreload(options: StaticPageOptions) {
 function latest(values: readonly (string | null | undefined)[], now = new Date().toISOString()) {
   const passed = values.filter((value): value is string => !!value && value <= now)
   return passed.length ? passed.reduce((newest, value) => (value > newest ? value : newest)) : null
+}
+
+/**
+ * The splash art a patch page's head is drawn over (patch-detail-page.tsx): that of the first hero with the strongest
+ * kind of change. A hero that holds forms has no picture of its own there; each form has its own (ADR-024).
+ */
+function patchArt(patch: PublishedPatch, heroes: readonly PublishedHero[]): MediaVersionLike | null {
+  const splashes = new Map<string, MediaVersionLike>()
+  for (const hero of heroes) {
+    const own = hero.forms?.length ? null : hero.media?.SPLASH?.currentVersion
+    if (own) splashes.set(hero.id, own)
+    for (const form of hero.forms ?? []) {
+      const splash = form.media?.SPLASH?.currentVersion
+      if (splash) splashes.set(form.id, splash)
+    }
+  }
+  const rank = (row: { overallKind?: string | null }) => changeKindRank(changeSetKind(row) ?? "UPDATED")
+  const rows = [...(patch.notes?.HERO ?? [])].sort((a, b) => rank(a) - rank(b))
+  for (const row of rows) {
+    const splash = row.heroId ? splashes.get(row.heroId) : undefined
+    if (splash) return splash
+  }
+  return null
 }
 
 /** Writes the pages of one language. Every path in them is internal; `buildStaticPages` gives them their addresses. */
@@ -352,6 +389,37 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     }
   }
 
+  /**
+   * The Build page made for one hero (build-page.tsx). It stays out of search, as buildMeta says, but a link to it still
+   * previews as that hero's build. A hero that holds forms builds one form at a time; its own address opens the first.
+   */
+  function heroBuildPages(hero: PublishedHero, names: EntryNames): DraftPage[] {
+    const builders = hero.forms?.length
+      ? hero.forms.map((form, index) => ({
+          code: form.code,
+          name: form.name,
+          builds: form.builds ?? [],
+          aliases: index === 0 ? [buildPath(hero.code)] : undefined,
+        }))
+      : [{ code: hero.code, name: hero.name, builds: hero.builds ?? [], aliases: undefined }]
+    return builders.map(({ code, name, builds, aliases }) => {
+      const meta = buildMeta({ code, name }, locale)
+      return {
+        path: meta.path,
+        meta,
+        body: page(
+          meta.heading,
+          paragraph(meta.description) +
+            buildSection(builds, names) +
+            `<p>${link(`/hero/${encodeURIComponent(hero.code)}`, hero.name)}</p>`,
+          meta.path,
+        ),
+        listed: false,
+        aliases,
+      }
+    })
+  }
+
   /** A section's own page: its description and a line per entry. */
   function sectionPage(key: SectionKey, content: string, lastmod?: string | null): DraftPage {
     const meta = sectionMeta(key, locale)
@@ -452,6 +520,7 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       list(catalog.heroes.filter((hero) => hero.builds?.length).map((hero) => link(buildPath(hero.code), hero.name))),
     ),
   )
+  pages.push(...catalog.heroes.flatMap((hero) => heroBuildPages(hero, names)))
 
   pages.push(
     sectionPage(
@@ -499,6 +568,28 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
       lastmod: mode.publishedAt,
     })
   }
+  // Each mode's battlefield map, previewed by the drawing it is laid over; a bare /map opened the first one.
+  for (const [index, map] of (catalog.maps ?? []).entries()) {
+    const meta = mapMeta(map, locale)
+    pages.push({
+      path: meta.path,
+      meta,
+      body: page(
+        meta.heading,
+        picture(isDefaultImage(meta.image?.url) ? undefined : meta.image) +
+          paragraph(meta.description) +
+          `<p>${link(`/modes/${encodeURIComponent(map.code)}`, map.modeName)}</p>`,
+        meta.path,
+      ),
+      listed: true,
+      lastmod: map.publishedAt,
+      aliases: index === 0 ? ["/map"] : undefined,
+    })
+  }
+
+  // The videos and the battle passes are read from the official channels while the page runs: their pages say what
+  // they hold, so a link to them names them.
+  pages.push(sectionPage("videos", ""), sectionPage("battlePass", ""))
 
   // Patch notes, newest first, each dated by the day it reached Vietnamese players.
   const patches = patchesNewestFirst(catalog.patches)
@@ -522,7 +613,7 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     ),
   )
   for (const patch of patches) {
-    const meta = patchMeta(patch, locale)
+    const meta = patchMeta(patch, locale, patchArt(patch, catalog.heroes))
     const day = dayOf(patch)
     pages.push({
       path: meta.path,
@@ -721,7 +812,7 @@ const sitemapDate = (value: string | null | undefined) =>
 /** A page's own art, for Google Images; the shared preview card is not the page's picture. */
 function sitemapImage(page: StaticPage, siteUrl: string) {
   const url = page.meta.image?.url
-  const image = url && url !== DEFAULT_IMAGE.url ? absoluteUrl(url, siteUrl) : null
+  const image = url && !isDefaultImage(url) ? absoluteUrl(url, siteUrl) : null
   return image ? `<image:image><image:loc>${escapeHtml(image)}</image:loc></image:image>` : ""
 }
 
