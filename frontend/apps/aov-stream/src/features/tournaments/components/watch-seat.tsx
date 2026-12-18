@@ -168,7 +168,7 @@ export function WatchSeat({
                   <small className="tn-seat-turn">{turn}</small>
                 </Tip>
               )}
-              {mvp && <MvpBadge className="tn-seat-mvp" label={text("MVP ván", "Game MVP")} />}
+              {mvp && <MvpBadge className="tn-seat-mvp" label={text("MVP ván", "Game MVP")} compact inside />}
             </span>
             <span className="tn-seat-name" data-hero={!nickname || undefined}>
               <span>{nickname ?? hero}</span>

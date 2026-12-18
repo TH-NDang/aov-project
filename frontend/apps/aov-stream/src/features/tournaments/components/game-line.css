@@ -208,7 +208,7 @@
   outline: 2px solid var(--hub-accent);
   outline-offset: 1px;
 }
-/* The MVP's plate on the face of the hero they played, whichever side it was. */
+/* The MVP's star on the face of the hero they played, whichever side it was. */
 .tn-line-mvp {
   position: absolute;
   bottom: -5px;

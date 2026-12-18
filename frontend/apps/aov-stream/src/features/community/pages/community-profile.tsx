@@ -15,6 +15,7 @@ import { readStanding } from "@aov/community-contracts/achievements"
 import { usePageLayout, type PageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamShell } from "../../../components/stream-shell"
 import { FollowPlus } from "../../../components/follow-plus"
+import { FormerLogos } from "../../../components/former-logos"
 import { PageBar } from "../../../components/page-bar"
 import { StreamIcon } from "../../../components/stream-icon"
 import { streamText, useStreamLocale } from "../../../components/stream-locale"
@@ -606,6 +607,7 @@ function ProfileHome({
         </section>
       )}
       {!creator && made}
+      {profile.kind === "TEAM" && profile.entityId && <FormerLogos teamId={profile.entityId} name={content.name} />}
     </>
   )
 }

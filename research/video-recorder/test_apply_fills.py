@@ -112,6 +112,31 @@ class MergedTest(unittest.TestCase):
         self.assertEqual(content["sides"][1]["bans"], [{"id": "b1", "name": "Keera"}])
         self.assertNotIn("bans", content["sides"][0])
 
+    def test_end_of_game_stats_fill_a_side_and_the_seat_of_the_player_named(self):
+        fills = {"sideStats": [{"side": "BLUE", "stats": {"kills": 8, "gold": 47942, "bosses": None}}],
+                 "playerStats": [{"side": "BLUE", "playerId": "p2", "stats": {"kills": 2, "damageDealt": None}},
+                                 {"side": "RED", "playerId": "p2", "stats": {"kills": 5}}]}
+
+        content, done = merged(game(), fills)
+
+        self.assertEqual(done, ["sideStats", "playerStats"])
+        self.assertEqual(content["sides"][0]["stats"], {"kills": 8, "gold": 47942})
+        self.assertEqual(content["sides"][0]["participants"][1]["stats"], {"kills": 2})
+        self.assertNotIn("stats", content["sides"][1]["participants"][0])
+
+    def test_stats_already_recorded_stay(self):
+        recorded = game()
+        recorded["sides"][0]["stats"] = {"kills": 9}
+        recorded["sides"][0]["participants"][1]["stats"] = {"deaths": 1}
+        fills = {"sideStats": [{"side": "BLUE", "stats": {"kills": 8}}],
+                 "playerStats": [{"side": "BLUE", "playerId": "p2", "stats": {"kills": 2}}]}
+
+        content, done = merged(recorded, fills)
+
+        self.assertEqual(done, [])
+        self.assertEqual(content["sides"][0]["stats"], {"kills": 9})
+        self.assertEqual(content["sides"][0]["participants"][1]["stats"], {"deaths": 1})
+
 
 def step(item, at, replaces=None, parts=None):
     return {"item": {"id": item}, "atSeconds": at, "replaces": [{"id": r} for r in replaces or []],

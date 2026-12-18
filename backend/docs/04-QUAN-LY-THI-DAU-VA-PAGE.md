@@ -1272,6 +1272,26 @@ Ván đọc từ video trước 2026 chỉ có mốc chốt đội hình (`draft
 - Admin cho đặt mốc chốt khi chưa có mốc bắt đầu và cho bỏ mốc bắt đầu khi đã có mốc chốt.
 - Stream chỉ dựng đoạn cấm chọn khi ván có mốc bắt đầu.
 
+## Thống kê cuối ván (15/12/2026, ADR-061)
+
+Bảng thống kê cuối trận của buổi phát được ghi vào ván:
+
+| Chỗ | Trường | Ý nghĩa |
+|---|---|---|
+| `sides[].participants[].stats` | `kills`, `deaths`, `assists` | K/D/A của tuyển thủ |
+| | `gold` | Vàng của tuyển thủ, khi bảng có (TEPL) |
+| | `damageDealt`, `damageTaken` | Sát thương gây ra và nhận vào |
+| `sides[].stats` | `kills`, `deaths`, `assists` | K/D/A của đội |
+| | `gold` | Vàng của đội |
+| | `towers` | Số trụ đội đã phá |
+| | `dragons`, `slayers`, `bosses` | Số Rồng, Tà thần và mục tiêu bảng gọi BOSS mà đội đã hạ |
+
+- Số ghi như bảng chiếu: `43.3k` là 43300, `27k` là 27000. Số không có hoặc không đọc chắc là `null`; `stats`
+  vắng khi chưa có số nào.
+- Mỗi số không âm. Đếm tối đa 200, vàng tối đa 1.000.000, sát thương tối đa 10.000.000; số vượt báo
+  `….stats.<trường>.range`. Thống kê không bắt buộc khi công bố.
+- Admin và Stream chưa hiện các số này. Admin giữ chúng khi lưu ván vì nó chép nội dung ván khi sửa.
+
 ## Tuyển thủ trùng tên và gộp hồ sơ (20/11/2026)
 
 Lần nhập Liquipedia ngày 05/11 tạo một hồ sơ cho mỗi cách viết tên mà trang giải dùng: "Kiral" và "KiraL", "Anh Duy"
@@ -1711,6 +1731,31 @@ quốc tế".
 - **Admin**: ô "Khu vực" của đội (gợi ý từ giải nội địa gần nhất), mục "Suất tham dự" ở tab Thiết lập của giải, ô "Vào
   giải nhờ" (giải và hạng) cho từng đội, nút điền đội theo thứ hạng đã có của giải nguồn.
 
+## Logo cũ của đội (18/12/2026)
+
+Nhiều đội đã đổi logo, như Saigon Phantom trước 03/10/2018. Hồ sơ đội chỉ giữ logo đang dùng (`logoUrl`, `logoDarkUrl`),
+nên logo cũ cần chỗ riêng. Phần lớn đội chưa có trang công bố, nên logo cũ nằm ở bản ghi đội chứ không ở trang.
+
+- Đội (`team`) có thêm `formerLogos`, không bắt buộc: danh sách logo đội từng dùng, cũ trước. Mỗi logo
+  `{url, label?, usedFrom?, usedUntil?, sourceUrl?}`: `label` là tên đội hồi đó khi khác tên bây giờ (như Monori Bacon
+  của Bacon Time); `usedFrom`, `usedUntil` là ngày bắt đầu và thôi dùng, ghi được `2018`, `2018-10` hay `2018-10-03`
+  vì nguồn thường chỉ biết năm hay tháng; `sourceUrl` là trang nguồn của ảnh.
+- Kiểm tra khi lưu: tối đa 12 logo; `url` như `logoUrl` (HTTP(S) không kèm thông tin đăng nhập, ảnh trong kho phải còn
+  dùng được) và không lặp; `label` tối đa 100 ký tự; `sourceUrl` là địa chỉ HTTP(S); ngày phải là ngày có thật và
+  `usedFrom` không sau `usedUntil`. Sai trả 400. Đếm ảnh đang dùng đọc toàn bộ nội dung bản ghi nên tính cả logo cũ.
+- Mọi đường lưu đội của Admin (bảng sửa đội, nhập danh mục) giữ nguyên trường Admin không vẽ, nên sửa đội ở Admin không
+  làm mất logo cũ. Công bố hồ sơ đội từ danh mục cũng giữ nguyên. Admin chưa có ô sửa logo cũ.
+- Bản công bố của giải và của ván chép đội vào snapshot nhưng bỏ `formerLogos`: logo cũ thuộc trang đội, không thuộc
+  giải. Snapshot cũ có trường này cũng đọc như không có.
+- `GET /teams/{id}/former-logos` trả `{items}` cho mọi người đọc, theo thứ tự đã lưu. Đội không có hoặc đã xóa trả 404.
+  Câu trả lời có `ETag` theo phiên bản bản ghi và giữ 5 phút.
+- Stream: trang đội (`/teams/{id}` và hồ sơ đội `/pages/{code}`) có mục "Logo cũ" khi đội có: ảnh, tên đội hồi đó (hoặc
+  tên bây giờ), khoảng thời gian ("10/2018 – 2020", "Đến 3/10/2018") và dòng "Nguồn: …" dẫn tới trang nguồn. Đội không có
+  logo cũ thì không có mục này.
+- Nguồn: thư viện logo trên trang đội của Liquipedia (mục Gallery > Logos), chú thích như "Logo used prior to October
+  3rd, 2018". Liquipedia ghi logo là nhãn hiệu, dùng theo fair use: chỉ dùng để nhận ra đội và ghi nguồn. Logo trùng với
+  logo đang dùng thì không đưa vào.
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
@@ -1971,6 +2016,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /competitions/{id}/lineups | {heroes:[{id?,code?,name,iconUrl?}],players:[{id,name?}],games:[{id,seriesId,number,winner?,seconds?,mvp?,blue?,red?}]}: cấm chọn của mọi ván đã công bố (xem "Đội hình của mọi ván") |
 | GET /competitions/{id}/heroes/{heroId}/builds | {spells,enchantments,items,builds:[{gameId,spell?,enchantment?,items,protective?,sold?}]} (xem "Bộ trang bị của một tướng trong giải") |
 | GET /games?tournamentId=&seriesId=&heroId=&page=&size= | Ván đã công bố, trận diễn ra sau đứng trước. `heroId` chỉ giữ ván có người chọn tướng đó. Ván đang cấm chọn (`drafting`) chỉ có khi hỏi theo `seriesId` (xem "Ván đang cấm chọn của trận đang đấu") |
+| GET /teams/{id}/former-logos | {items:[{url,label?,usedFrom?,usedUntil?,sourceUrl?}]}: logo cũ của đội, cũ trước (xem "Logo cũ của đội"). Đội không có hay đã xóa trả 404. `ETag`, giữ 5 phút |
 | GET /references, /references/people | {items:[{id,kind,name,shortName?,aliases?,path,circuitId?,teamIds?}]}: mọi tên văn bản có thể nhắc, không phân trang (xem "Tham chiếu trong văn bản") |
 | GET /references/{kind}/{id} | Thẻ xem trước. `kind`: CIRCUIT, ORGANIZATION, COMPETITION, TEAM, PLAYER, PERSON |
 | GET /exchange-rates?on= | Công khai. `on` là các ngày yyyy-mm-dd, tối đa 60; bỏ trống là hôm nay. Trả {base:"USD",days:[{on,rates:[{currency,unitsPerUsd,rateDate}]}]}: tỷ giá mới nhất vào hoặc trước từng ngày. Ngày cũ hơn lịch sử có rates rỗng. Ngày sai dạng hoặc quá 60 ngày trả 400 INVALID_QUERY_PARAMETER |

@@ -24,6 +24,14 @@ test("a team is named by its side, whichever of the two a game names first", () 
   assert.equal(words("sides[1].teamId"), "Đội xanh: chưa có đội")
 })
 
+test("an end-of-game number out of range names its team or player and the number", () => {
+  assert.equal(words("sides[1].stats.towers.range"), "Đội xanh: số trụ đã phá cuối ván không hợp lệ")
+  assert.equal(
+    words("sides[0].participants[0].stats.damageDealt.range"),
+    "Đội đỏ, trợ thủ: sát thương gây ra cuối ván không hợp lệ",
+  )
+})
+
 test("a player is named by the lane of the seat, not by its place in the list", () => {
   assert.equal(words("sides[0].participants[0].hero"), "Đội đỏ, trợ thủ: chưa có tướng")
   assert.equal(words("sides[0].participants[1].hero"), "Đội đỏ, đường Caesar: chưa có tướng")

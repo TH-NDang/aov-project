@@ -1,0 +1,168 @@
+/*
+ * The filters of the hero library on a phone: four buttons fixed above the bottom of the screen, under the thumb. The
+ * dock is a frosted plate with cut corners in the look of the sidebar's tiles and a faint rim; a button that holds a
+ * choice is lit like a chosen tile. The room below the list keeps its last cards clear of the dock, and the dock rides
+ * on the site's bar as that bar shows and hides.
+ */
+.wiki-hero-dock-room {
+  height: calc(76px + max(env(safe-area-inset-bottom), var(--phone-dock, 0px)));
+}
+.wiki-hero-dock {
+  --dock-cut: 8px;
+  position: fixed;
+  z-index: 40;
+  right: 8px;
+  /* Above the site's own bar at the bottom while it shows (it writes --phone-dock), clear of its raised middle button. */
+  bottom: max(calc(8px + env(safe-area-inset-bottom)), calc(var(--phone-dock, 0px) + 16px));
+  left: 8px;
+  isolation: isolate;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 4px;
+  background: color-mix(in srgb, var(--wiki-edge) 55%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  transition: bottom 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  clip-path: polygon(
+    var(--dock-cut) 0,
+    calc(100% - var(--dock-cut)) 0,
+    100% var(--dock-cut),
+    100% calc(100% - var(--dock-cut)),
+    calc(100% - var(--dock-cut)) 100%,
+    var(--dock-cut) 100%,
+    0 calc(100% - var(--dock-cut)),
+    0 var(--dock-cut)
+  );
+}
+/* The plate 1px inside the dock: the dock's own background shows around it as the rim. */
+.wiki-hero-dock::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  background: color-mix(in srgb, var(--aov-wiki-bar) 86%, transparent);
+  clip-path: inherit;
+  pointer-events: none;
+}
+.wiki-hero-dock-button {
+  --dock-button-cut: 5px;
+  --dock-button-panel: transparent;
+  --wiki-hero-glyph-size: 20px;
+  --wiki-hero-glyph-color: var(--aov-muted);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-width: 0;
+  min-height: 56px;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  padding: 6px 4px 5px;
+  color: var(--aov-text-soft);
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  touch-action: manipulation;
+  clip-path: polygon(
+    var(--dock-button-cut) 0,
+    calc(100% - var(--dock-button-cut)) 0,
+    100% var(--dock-button-cut),
+    100% calc(100% - var(--dock-button-cut)),
+    calc(100% - var(--dock-button-cut)) 100%,
+    var(--dock-button-cut) 100%,
+    0 calc(100% - var(--dock-button-cut)),
+    0 var(--dock-button-cut)
+  );
+  transition: color 150ms ease-out;
+}
+.wiki-hero-dock-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  background: var(--dock-button-panel);
+  clip-path: inherit;
+  transition: background-color 150ms ease-out;
+  pointer-events: none;
+}
+.wiki-hero-dock-button:active,
+.wiki-hero-dock-button[aria-expanded="true"] {
+  --dock-button-panel: var(--aov-wiki-panel);
+}
+.wiki-hero-dock-button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -3px;
+}
+.wiki-hero-dock-button:has(.wiki-hero-dock-marks[data-chosen]) {
+  --dock-button-panel: color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent);
+  --wiki-hero-glyph-color: var(--aov-accent);
+  background: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  color: var(--aov-accent-strong);
+}
+.wiki-hero-dock-marks {
+  display: flex;
+  height: 22px;
+  align-items: center;
+  gap: 2px;
+  color: var(--aov-muted);
+}
+.wiki-hero-dock-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The sheets of the dock: each order a full-width row with its mark; the order in force lit and ticked. */
+.wiki-hero-dock-sorts {
+  display: grid;
+  gap: 4px;
+  padding-block: 4px 8px;
+}
+.wiki-hero-dock-sort {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 12px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-category);
+  font-weight: 400;
+  text-align: left;
+}
+.wiki-hero-dock-sort > :last-child:not(.wiki-hero-dock-sort-mark) {
+  margin-left: auto;
+}
+.wiki-hero-dock-sort-mark {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-hero-dock-sort[aria-checked="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+}
+.wiki-hero-dock-sort[aria-checked="true"] .wiki-hero-dock-sort-mark {
+  color: var(--aov-accent);
+}
+.wiki-hero-dock-group {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.wiki-hero-dock-group > legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--drawer-muted, var(--aov-muted));
+  font: var(--wiki-type-meta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wiki-hero-dock,
+  .wiki-hero-dock-button,
+  .wiki-hero-dock-button::before {
+    transition: none;
+  }
+}

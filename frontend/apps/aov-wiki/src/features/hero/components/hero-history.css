@@ -337,7 +337,12 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
-  .wiki-history-meta time {
+  .wiki-history-meta time,
+  .wiki-history-meta-date {
     display: none;
+  }
+  .wiki-history-moment > .wiki-history-date[data-undated] {
+    font: var(--wiki-type-meta);
+    color: var(--aov-muted);
   }
 }

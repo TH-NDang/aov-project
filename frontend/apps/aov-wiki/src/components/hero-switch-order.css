@@ -1,0 +1,54 @@
+/* The orders of a hero list that offers a ranked one: a quiet label, then the two choices drawn as the filter chips. */
+.wiki-hero-order {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.wiki-hero-order-label {
+  flex: none;
+  margin-right: 4px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
+}
+.wiki-hero-order-choice {
+  display: inline-flex;
+  height: 32px;
+  flex: none;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--aov-radius-pill);
+  padding: 0 12px;
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition:
+    color 160ms,
+    border-color 160ms,
+    background 160ms;
+}
+@media (hover: hover) {
+  .wiki-hero-order-choice:hover {
+    background: var(--aov-raised);
+    color: var(--aov-text);
+  }
+}
+/* The chosen order, as every chosen chip of the Wiki: a light grey outline over a faint gold tint. */
+.wiki-hero-order-choice[aria-pressed="true"] {
+  border-color: var(--wiki-edge);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+}
+.wiki-hero-order-choice:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+@media (max-width: 899.98px) {
+  .wiki-hero-order-choice {
+    height: 36px;
+  }
+}

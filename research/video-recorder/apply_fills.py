@@ -4,8 +4,8 @@ Runs on the VPS next to /root/backfill-links/run_on_vps.py, wrapped by importer_
   check [tournament text]   read-only: what each game would get, and what it already has
   apply [tournament text]   writes; resumable through ledger.jsonl; a game the API finds invalid is noted in
                             ledger.refused.jsonl and left as it was, any other refusal stops the run
-A field the game already has (a build, fights, draft turns, a start, a player, a spell, emblems, arcana) is never
-changed. Nothing is published.
+A field the game already has (a build, fights, draft turns, a start, a player, a spell, emblems, arcana, stats) is
+never changed. Nothing is published.
 A later round writes to its own ledger (FILLS_LEDGER) and names the earlier ones (FILLS_EARLIER): it fills only the
 parts an earlier round did not fill, in the games it wrote as well as in new ones.
 """
@@ -25,7 +25,7 @@ EARLIER = [path for path in os.environ.get("FILLS_EARLIER", "").split(os.pathsep
 PART_OF_FILLED = {"start": "start", "pauses": "start", "fights": "fights", "draft": "draft", "bans": "draft",
                   "draftSpan": "draft", "readBans": "bans",
                   "player": "players", "build": "builds", "spell": "spells", "enchantment": "enchantments",
-                  "arcana": "arcana"}
+                  "arcana": "arcana", "sideStats": "stats", "playerStats": "stats"}
 # Broadcasts show the main tier-3 emblem only: the emblems read are a part of the loadout, with this note (the one the
 # screenshot imports use).
 PANEL_EMBLEM_NOTE = "Phát sóng chỉ hiện phù hiệu chính cấp 3."
@@ -278,6 +278,21 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
             p[part] = {"note": note, "status": "PARTIAL" if note else "KNOWN", "entries": entries,
                        "observedAtSeconds": now.get("observedAtSeconds")}
             done.append(name)
+    # The numbers a stats screen showed after the game (ADR-061): a side, or a seat of the player the screen named,
+    # that has no stats yet takes those read; a number not read stays out.
+    for f in fills.get("sideStats") or []:
+        side = next((s for s in c.get("sides") or [] if s.get("side") == f["side"]), None)
+        stats = {k: v for k, v in f["stats"].items() if v is not None}
+        if side is not None and not side.get("stats") and stats:
+            side["stats"] = stats
+            done.append("sideStats")
+    for f in fills.get("playerStats") or []:
+        side = next((s for s in c.get("sides") or [] if s.get("side") == f["side"]), None)
+        p = next((p for p in (side or {}).get("participants") or [] if p.get("playerId") == f["playerId"]), None)
+        stats = {k: v for k, v in f["stats"].items() if v is not None}
+        if p is not None and not p.get("stats") and stats:
+            p["stats"] = stats
+            done.append("playerStats")
     return c, done
 
 
