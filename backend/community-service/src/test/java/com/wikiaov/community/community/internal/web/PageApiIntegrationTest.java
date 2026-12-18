@@ -850,6 +850,30 @@ class PageApiIntegrationTest {
     }
 
     @Test
+    void publishingATeamsPageKeepsTheLogosTheTeamUsedBefore() throws Exception {
+        String code = "former-" + UUID.randomUUID().toString().substring(0, 8);
+        var page = send(post(ROOT + "/admin/pages"), "editor", true, Map.of("kind", "TEAM", "code", code,
+                "content", Map.of("name", "Former logos team", "sources",
+                        List.of(Map.of("label", "Source", "url", "https://example.com")))));
+        String teamId = page.path("entityId").asText();
+        var team = send(get(ROOT + "/admin/teams/" + teamId), "editor", true, null);
+        var content = (ObjectNode) team.path("content");
+        content.set("formerLogos", json.valueToTree(List.of(Map.of("url", "https://img.example.test/old-logo.png",
+                "label", "Old name", "usedUntil", "2019"))));
+        send(put(ROOT + "/admin/teams/" + teamId), "editor", true,
+                Map.of("version", team.path("version").asLong(), "content", content));
+
+        send(post(ROOT + "/admin/pages/" + page.path("id").asText() + "/publish"), "editor", true,
+                Map.of("version", 0));
+
+        mvc.perform(as(get(ROOT + "/admin/teams/" + teamId), "editor", true))
+                .andExpect(jsonPath("$.content.name").value("Former logos team"))
+                .andExpect(jsonPath("$.content.formerLogos[0].label").value("Old name"));
+        mvc.perform(get(ROOT + "/teams/" + teamId + "/former-logos"))
+                .andExpect(jsonPath("$.items[0].url").value("https://img.example.test/old-logo.png"));
+    }
+
+    @Test
     void aPlayersPostsCarryTheTeamTheyPlayForNow() throws Exception {
         String word = "badge" + UUID.randomUUID().toString().substring(0, 8);
         String owner = "badge-owner-" + UUID.randomUUID();
