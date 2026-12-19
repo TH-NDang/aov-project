@@ -4,6 +4,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
+import { pageReferenceKey } from "../../../lib/reference-model"
 import { CommunityFeed } from "./community-feed"
 import "./profile-own-posts.css"
 
@@ -59,6 +60,7 @@ export function ProfileOwnPosts({
             limit={OWN_POSTS}
             avatarUrl={avatarUrl}
             composer={false}
+            about={pageReferenceKey(profile)}
           />
         </section>
       )}
@@ -84,6 +86,7 @@ export function ProfileOwnPosts({
             limit={OWN_POSTS}
             avatarUrl={avatarUrl}
             composer={false}
+            about={pageReferenceKey(profile)}
           />
         </section>
       )}

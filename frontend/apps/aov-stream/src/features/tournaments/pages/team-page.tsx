@@ -11,6 +11,7 @@ import { MatchCard } from "../../../components/match-card"
 import { useSections } from "../../../components/place-trail"
 import { PageHead, type HeadFigure } from "../../../components/page-head"
 import { PlayerMark } from "../../../components/player-mark"
+import { PostSpotlight } from "../../../components/post-spotlight"
 import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
@@ -177,6 +178,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
           </div>
         </Part>
       )}
+      <PostSpotlight about={`team:${id}`} name={team.shortName || team.name} />
       <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>

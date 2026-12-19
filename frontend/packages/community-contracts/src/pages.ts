@@ -163,6 +163,11 @@ export type CommunityPost = {
   authorRegion?: string | null
   /** The key of the writer's profile card in wiki-service (ADR-042), null like `authorId`. */
   authorProfileKey?: string | null
+  /**
+   * What the post is about besides its page, in the writer's order, each `kind:id` (ADR-058; read them with
+   * `readPostSubjects`). Absent in responses from services older than post subjects.
+   */
+  subjects?: string[]
 }
 /** How a reader reacts to a post or a comment; each reader keeps one (spec 04, reactions). */
 export type Reaction = "LIKE" | "LOVE" | "HAHA" | "WOW" | "SAD" | "ANGRY"
