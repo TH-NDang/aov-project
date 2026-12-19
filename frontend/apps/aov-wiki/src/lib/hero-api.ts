@@ -22,6 +22,7 @@ export const heroKeys = {
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
   prices: (region: string) => ["wiki", "hero-prices", region] as const,
   releases: (region: string) => ["wiki", "hero-releases", region] as const,
+  skinFeatures: (heroId: string, region: string) => ["wiki", "skin-features", heroId, region] as const,
   artStates: ["wiki", "hero-art-states"] as const,
   history: (heroId: string, locale: string, region: string) =>
     ["wiki", "hero-history", heroId, locale, region] as const,
@@ -436,6 +437,28 @@ export interface HeroPriceIndex {
 export interface HeroReleaseIndex {
   region: string
   releases: (Release & { heroId: string })[]
+}
+
+/** One line of a skin's panel in the game; a line without a kind is a heading the game writes without a glyph. */
+export interface SkinFeatureLine {
+  kind?: string
+  text: string
+}
+
+/** The lines of a hero's skin panels in a market, by skin; a skin with none recorded has no entry (ADR-064). */
+export interface HeroSkinFeatures {
+  region: string
+  skins: { skinKey: string; lines: SkinFeatureLine[] }[]
+}
+
+export function heroSkinFeaturesQuery(heroId: string, region: string) {
+  return queryOptions({
+    queryKey: heroKeys.skinFeatures(heroId, region),
+    queryFn: ({ signal }) =>
+      wikiGet<HeroSkinFeatures>(`/heroes/${heroId}/skin-features?${new URLSearchParams({ region })}`, signal),
+    staleTime: 300_000,
+    retry: false,
+  })
 }
 
 export function heroReleasesQuery(region: string) {
