@@ -24,6 +24,7 @@ import { useVideoOrigins } from "../../data/use-video-origins"
 import { GameVideoRow, type KeptVideo, type VideoScope } from "./game-video-row"
 import { PauseRows } from "./pause-rows"
 import { PublicCopy } from "./public-copy"
+import { SourceCorrectionRows } from "./source-correction-rows"
 import "./game-tool.css"
 
 /** Everything about a game that is no draft, no line-up and no moment, one row for each thing. */
@@ -103,6 +104,7 @@ export function GameTool({
         <div {...part("scope")}>
           <ScopeRow desk={desk} open={opened === "scope"} onOpen={toggle("scope")} onDirty={setTyping} />
         </div>
+        <SourceCorrectionRows desk={desk} />
         <div {...part("public")}>
           <PublicCopy
             entry={entry}
