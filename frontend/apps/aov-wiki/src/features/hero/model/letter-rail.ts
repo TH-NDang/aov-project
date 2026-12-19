@@ -16,3 +16,18 @@ export function swellOf(index: number, at: number | undefined) {
   if (at === undefined) return 0
   return Math.max(0, 1 - Math.abs(index + 0.5 - at) / SWELL_REACH)
 }
+
+/** The most steps the light takes across a run the rail lands on, so a long run is lit as quickly as a short one. */
+export const ARRIVAL_STEP_LIMIT = 8
+
+/**
+ * When each card of a run the rail lands on lights up, as a count of steps after its index card (the first): one card
+ * after the next, the steps spread over at most `ARRIVAL_STEP_LIMIT`, so the light runs through the whole run in the
+ * same time however many heroes it holds.
+ */
+export function arrivalSteps(count: number) {
+  if (count <= 0) return []
+  const last = count - 1
+  if (last <= ARRIVAL_STEP_LIMIT) return Array.from({ length: count }, (_, index) => index)
+  return Array.from({ length: count }, (_, index) => Math.round((index * ARRIVAL_STEP_LIMIT) / last))
+}
