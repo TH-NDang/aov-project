@@ -49,8 +49,8 @@ const AGO = ["trước", "ago"] as const
 const AHEAD = ["nữa", "from now"] as const
 
 /**
- * How far a moment is from now in round words, either way, as a video site says it: "3 giờ trước", "2 tháng trước",
- * "5 ngày nữa". For a short line where the exact time shows when it is pointed at.
+ * How far a moment is from now in round words, either way, as a video site says it: "3 hours ago", "2 months ago",
+ * "in 5 days". For a short line where the exact time shows when it is pointed at.
  */
 export function roughDistance(at: number, now: number, locale = "vi-VN") {
   const seconds = (at - now) / 1000

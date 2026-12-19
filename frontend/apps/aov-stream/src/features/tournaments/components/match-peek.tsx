@@ -59,7 +59,7 @@ function Team({ side }: { side: MatchSide }) {
 }
 
 /**
- * When the match is played, in round words from now ("2 tháng trước", "3 ngày nữa"); pointed at, it shows the hour and
+ * When the match is played, in round words from now ("2 months ago", "in 3 days"); pointed at, it shows the hour and
  * the whole day, in the time zone it was set in too. A match on now or waiting for its result says so after it.
  */
 function When({ entry }: { entry: CompetitionMatch }) {
