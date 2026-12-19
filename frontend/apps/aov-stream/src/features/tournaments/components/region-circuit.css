@@ -1,10 +1,11 @@
-/* A region named after a circuit: its mark and short name, underlined with dots as a short form is. */
+/* A region named after a circuit: its mark and short name. Like a short form it shows its dotted line only when pointed
+   at or open, never at rest. */
 .tn-region-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   color: inherit;
-  text-decoration: underline dotted color-mix(in srgb, currentcolor 45%, transparent);
+  text-decoration: underline dotted transparent;
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }

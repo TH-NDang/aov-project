@@ -5,6 +5,7 @@ import { CompetitionClock, StatusBadge } from "../../../components/competition-c
 import { Crest } from "../../../components/crest"
 import { EntityPageLink } from "../../../components/go-link"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { TeamName } from "../../../components/team-name"
 import { circuitHonours, type HonourSeason } from "../../../lib/circuit-honours"
 import { competitionStatus } from "../../../lib/competition-model"
 import { seasonName, seasonOfYear, shortCompetitionName } from "../../../lib/season-name"
@@ -94,7 +95,7 @@ function HonourLine({
             <>
               <strong>
                 <span className="sr-only">{text("Nhà vô địch:", "Champion:")} </span>
-                {champion.winner.name}
+                <TeamName team={champion.winner} />
               </strong>
               <span>
                 {champion.runnerUp

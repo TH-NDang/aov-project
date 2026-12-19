@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { music } from "../../../components/music-session"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -11,8 +11,38 @@ import "./post-media.css"
 const ON_SCREEN = 0.6
 
 /**
- * A post's video. A YouTube video starts by itself without sound once most of it is on screen, and goes back to its
- * picture when it leaves, so only the video being looked at plays and a feed of videos stays light. The reader turns
+ * The videos on screen enough to play, by how much of each shows. Only the one most in view plays by itself, so two
+ * videos that meet on a screen never sound or move at once; at a tie the one that came into view first keeps playing.
+ */
+const inView = new Map<object, number>()
+const watchers = new Set<() => void>()
+let leading: object | null = null
+function reportView(video: object, ratio: number) {
+  if (ratio >= ON_SCREEN) inView.set(video, ratio)
+  else inView.delete(video)
+  let best: object | null = null
+  let most = 0
+  for (const [key, shown] of inView)
+    if (shown > most) {
+      best = key
+      most = shown
+    }
+  if (best === leading) return
+  leading = best
+  watchers.forEach((watcher) => watcher())
+}
+function watchLeading(watcher: () => void) {
+  watchers.add(watcher)
+  return () => {
+    watchers.delete(watcher)
+  }
+}
+const leadingVideo = () => leading
+
+/**
+ * A post's video. A YouTube video starts by itself without sound once most of it is on screen and no other video shows
+ * more, and goes back to its picture when it leaves, so only the video being looked at plays and a feed of videos stays
+ * light. The reader turns
  * the sound on in the player, or presses the picture to play with sound; a reader who asks for less motion gets the
  * picture with its play mark only. Other platforms get a card that opens the video in a new tab. `title` names the
  * video for assistive technology; the post shows it as its heading.
@@ -20,7 +50,8 @@ const ON_SCREEN = 0.6
 export function PostVideo({ url, title }: { url: string; title: string }) {
   const { text } = useStreamLocale()
   const [playing, setPlaying] = useState(false)
-  const [onScreen, setOnScreen] = useState(false)
+  const [self] = useState(() => ({}))
+  const onScreen = useSyncExternalStore(watchLeading, leadingVideo) === self
   const box = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   // The pressed poster gives way to the player; keyboard focus moves into it.
@@ -32,12 +63,15 @@ export function PostVideo({ url, title }: { url: string; title: string }) {
     const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
     if (!element || still || typeof IntersectionObserver === "undefined") return
     const observer = new IntersectionObserver(
-      ([entry]) => setOnScreen(!!entry && entry.isIntersecting && entry.intersectionRatio >= ON_SCREEN),
-      { threshold: [0, ON_SCREEN] },
+      ([entry]) => reportView(self, entry?.isIntersecting ? entry.intersectionRatio : 0),
+      { threshold: [0, ON_SCREEN, 0.7, 0.8, 0.9, 1] },
     )
     observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
+    return () => {
+      observer.disconnect()
+      reportView(self, 0)
+    }
+  }, [self])
   const embed = videoEmbed(url)
   if (!embed) return null
   if (embed.kind === "youtube")

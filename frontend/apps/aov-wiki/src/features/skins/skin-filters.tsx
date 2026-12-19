@@ -33,7 +33,9 @@ function FilterArt({ image }: { image?: string }) {
 /**
  * The hero filter: a button saying which hero the collection is narrowed to, opening the Wiki's own hero list (the one
  * the hero page and the build page switch heroes with) with a search field, lane and role filters and large faces, each
- * counting its skins, the heroes with new skins first. Once set, a way to clear it without opening the list.
+ * counting its skins, the heroes with new skins first. Every hero is listed, those with no skin yet too (a quiet 0),
+ * and the list can be ordered by how many skins each hero has, most first. Once set, a way to clear it without opening
+ * the list.
  */
 export function HeroFilter({
   named = false,
@@ -49,7 +51,7 @@ export function HeroFilter({
   named?: boolean
   value: string
   options: readonly FilterOption[]
-  /** How many skins each hero has, by code: the heroes listed. */
+  /** How many skins each hero has, by code; a hero missing from it has none. */
   counts: ReadonlyMap<string, number>
   /** The heroes of the newest skins, newest first. */
   fresh: readonly string[]
@@ -68,14 +70,20 @@ export function HeroFilter({
   const name = label.toLocaleLowerCase(locale)
   const shape = useMemo<HeroListShape>(
     () => ({
-      among: new Set(counts.keys()),
       whole: true,
       lead: fresh.length ? { title: text("Có trang phục mới", "New skins"), codes: fresh } : undefined,
       note: (hero) => {
-        const count = counts.get(hero.code)
+        const count = counts.get(hero.code) ?? 0
         return count
           ? { value: String(count), label: text(`${count} trang phục`, `${count} ${count === 1 ? "skin" : "skins"}`) }
-          : undefined
+          : { value: "0", label: text("chưa có trang phục", "no skins yet"), empty: true }
+      },
+      rank: {
+        page: "skins",
+        label: text("Nhiều trang phục", "Most skins"),
+        count: (hero) => counts.get(hero.code) ?? 0,
+        title: text("Có trang phục", "With skins"),
+        noneTitle: text("Chưa có trang phục", "No skins yet"),
       },
       title: text("Lọc theo tướng", "Filter by hero"),
       clearLabel: allLabel,

@@ -1460,6 +1460,29 @@ cách page; gửi `asPage` false vào đường dẫn bài của page trả 422.
   viết, sau tên là dấu xác minh, logo đội (với tuyển thủ) và cuối cùng là cờ khu vực (của page, hoặc khu vực thành viên
   chọn); dòng dưới là thời gian đăng. Không ghi vai trò như "Tuyển thủ" hay "Thành viên cộng đồng".
 
+## Bài viết gắn với tướng, đội, tuyển thủ, giải (13/12/2026, ADR-058)
+
+Một bài trên Stream nói về một hoặc vài thứ: tướng, trang bị, hệ thống giải, tổ chức, giải đấu, đội, tuyển thủ,
+nhân sự. Bài lưu những thứ đó thành **thẻ** để từ chính thứ đó tìm ngược ra bài.
+
+- Mỗi bài có tối đa 8 thẻ, theo thứ tự người viết chọn, mỗi thẻ một lần. Thẻ viết `kind:id` như tham chiếu trong văn bản
+  (`hero`, `item`, `enchantment`, `arcana`, `spell` với id của Wiki; `circuit`, `organization`, `person` với id
+  page; `competition` với id giải; `team`, `player` với id trong danh mục).
+- Bài của page vốn nói về page đó và nằm ở tab "Bài viết" của page: bài của page đội hoặc tuyển thủ thuộc về đội, tuyển
+  thủ mà page đứng tên; bài của page hệ thống giải, tổ chức, nhân sự thuộc về chính page. Không cần thẻ cho điều này.
+- Khi viết hoặc sửa, gửi `subjects` để đặt lại cả danh sách; không gửi thì giữ nguyên, gửi mảng rỗng thì xoá hết. Thẻ mới
+  của danh mục hoặc page phải đang hiển thị (giải đã công bố, đội và tuyển thủ không ở thùng rác, page đã đăng đúng loại);
+  thẻ đã có từ trước thì giữ dù sau đó thứ được gắn bị rút. Thẻ Wiki được nhận như gửi vì Wiki có cơ sở dữ liệu riêng.
+- Thẻ trỏ tới thứ không còn hiển thị vẫn nằm trong bài; Stream chỉ hiện thẻ nó đọc được tên.
+- Tìm ngược: `GET /posts?about=kind:id` trả bài người khác viết về thứ đó: bài đã đăng có thẻ đó, trừ bài của page đứng
+  cho nó (bài đó ở tab của page), mới nhất trước, như bảng tin chung (lọc thêm được `kind`, `q`). Chủ sở hữu yêu cầu
+  13/12/2026: bài page tự viết và bài người khác viết về họ hiện tách riêng, mỗi phần một cách trình bày. `GET /me/feed?about=` cho cùng danh sách kèm biểu cảm của người
+  đọc; không đi cùng `following=true`.
+- Admin có bàn bài viết: xem bài của page và của thành viên (không có nháp), lọc Tất cả / Chưa gắn (đang hiện, chưa có
+  thẻ) / Đã ẩn, tìm theo tiêu đề, nội dung, tên người viết; đặt lại thẻ (cần quyền ghi) và ẩn hoặc hiện lại bài (cần quyền
+  duyệt). Thẻ người viết chọn mà Admin giữ lại vẫn ghi là của người viết; thẻ Admin thêm ghi là của Admin. Đặt thẻ không
+  đổi `version` của bài nên người viết vẫn lưu được; khi người viết gửi lại danh sách của mình thì danh sách đó thay tất cả.
+
 ## Trang thành viên (28/11/2026)
 
 Tên và ảnh người viết bài hoặc bình luận trên Stream bấm được: bài và bình luận đăng thay mặt page mở page đó, của
@@ -1769,6 +1792,31 @@ quốc tế".
 - **Admin**: ô "Khu vực" của đội (gợi ý từ giải nội địa gần nhất), mục "Suất tham dự" ở tab Thiết lập của giải, ô "Vào
   giải nhờ" (giải và hạng) cho từng đội, nút điền đội theo thứ hạng đã có của giải nguồn.
 
+## Logo cũ của đội (18/12/2026)
+
+Nhiều đội đã đổi logo, như Saigon Phantom trước 03/10/2018. Hồ sơ đội chỉ giữ logo đang dùng (`logoUrl`, `logoDarkUrl`),
+nên logo cũ cần chỗ riêng. Phần lớn đội chưa có trang công bố, nên logo cũ nằm ở bản ghi đội chứ không ở trang.
+
+- Đội (`team`) có thêm `formerLogos`, không bắt buộc: danh sách logo đội từng dùng, cũ trước. Mỗi logo
+  `{url, label?, usedFrom?, usedUntil?, sourceUrl?}`: `label` là tên đội hồi đó khi khác tên bây giờ (như Monori Bacon
+  của Bacon Time); `usedFrom`, `usedUntil` là ngày bắt đầu và thôi dùng, ghi được `2018`, `2018-10` hay `2018-10-03`
+  vì nguồn thường chỉ biết năm hay tháng; `sourceUrl` là trang nguồn của ảnh.
+- Kiểm tra khi lưu: tối đa 12 logo; `url` như `logoUrl` (HTTP(S) không kèm thông tin đăng nhập, ảnh trong kho phải còn
+  dùng được) và không lặp; `label` tối đa 100 ký tự; `sourceUrl` là địa chỉ HTTP(S); ngày phải là ngày có thật và
+  `usedFrom` không sau `usedUntil`. Sai trả 400. Đếm ảnh đang dùng đọc toàn bộ nội dung bản ghi nên tính cả logo cũ.
+- Mọi đường lưu đội của Admin (bảng sửa đội, nhập danh mục) giữ nguyên trường Admin không vẽ, nên sửa đội ở Admin không
+  làm mất logo cũ. Công bố hồ sơ đội từ danh mục cũng giữ nguyên. Admin chưa có ô sửa logo cũ.
+- Bản công bố của giải và của ván chép đội vào snapshot nhưng bỏ `formerLogos`: logo cũ thuộc trang đội, không thuộc
+  giải. Snapshot cũ có trường này cũng đọc như không có.
+- `GET /teams/{id}/former-logos` trả `{items}` cho mọi người đọc, theo thứ tự đã lưu. Đội không có hoặc đã xóa trả 404.
+  Câu trả lời có `ETag` theo phiên bản bản ghi và giữ 5 phút.
+- Stream: trang đội (`/teams/{id}` và hồ sơ đội `/pages/{code}`) có mục "Logo cũ" khi đội có: ảnh, tên đội hồi đó (hoặc
+  tên bây giờ), khoảng thời gian ("10/2018 – 2020", "Đến 3/10/2018") và dòng "Nguồn: …" dẫn tới trang nguồn. Đội không có
+  logo cũ thì không có mục này.
+- Nguồn: thư viện logo trên trang đội của Liquipedia (mục Gallery > Logos), chú thích như "Logo used prior to October
+  3rd, 2018". Liquipedia ghi logo là nhãn hiệu, dùng theo fair use: chỉ dùng để nhận ra đội và ghi nguồn. Logo trùng với
+  logo đang dùng thì không đưa vào.
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
@@ -1889,6 +1937,10 @@ V039 tạo `community.entity_follow` (id, kind COMPETITION|TEAM|PLAYER|PERSON, e
 unique(kind, entity_id, actor), index (actor, created_at): theo dõi thứ chưa có page. Đăng page của đội, tuyển thủ (theo
 `entity_id`) hoặc nhân sự (theo id page) chép các dòng đó sang `community.follow` rồi xoá chúng.
 
+V051 phục vụ "Bài viết gắn với tướng, đội, tuyển thủ, giải" (ADR-058): `community.post_subject` (id, post_id FK post ON
+DELETE CASCADE, kind HERO|ITEM|ENCHANTMENT|ARCANA|SPELL|CIRCUIT|ORGANIZATION|COMPETITION|TEAM|PLAYER|PERSON,
+entity_id, origin AUTHOR|STAFF, position), unique(post_id, kind, entity_id), index (kind, entity_id) cho tìm ngược.
+
 V047 phục vụ "Thư viện video kênh chính thức" (ADR-047). `community.video_channel` (id, version, channel_id unique dạng
 `UC…`, page_id FK page null khi không có, title, handle, avatar_url, locale, enabled, auto_publish, display_order,
 videos_page_token/videos_done và shorts_page_token/shorts_done là chỗ dừng của danh sách cũ, facts_checked_at, checked_at,
@@ -1944,6 +1996,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /pages?kind=&q=&organizationId=&page=&size= | Chỉ bản công bố; tìm theo tên công bố. `organizationId` chỉ giữ hồ sơ đội có tổ chức chủ quản đó |
 | GET /pages/{id}, /pages/by-code/{code}, /pages/by-entity/{kind}/{id} | Hồ sơ công khai |
 | GET /pages/{id}/youtube-channel?url= | Kênh YouTube sau một link của hồ sơ đã công bố (`url` đúng như hồ sơ ghi): {id,title,handle,description,avatarUrl,bannerUrl,subscriberCount,videoCount,url,videos,more}; `videos` là video mới nhất. 404 `CHANNEL_NOT_FOUND` khi hồ sơ không có link đó hoặc link không phải kênh, 503 `CHANNEL_UNAVAILABLE` khi chưa đọc được YouTube (ADR-034) |
+| GET /pages/youtube-channels?ids= | Kênh YouTube của nhiều hồ sơ trong một lần gọi (tối đa 100 id, cách nhau bằng dấu phẩy hoặc lặp tham số): {items:[{pageId,url,channel}]}, theo thứ tự đã hỏi. `url` là link kênh YouTube đầu tiên của hồ sơ, `channel` như lời đáp một kênh, null khi chưa đọc được hoặc YouTube không có kênh đó. Hồ sơ chưa công bố hoặc không có link kênh bị bỏ qua. Dùng cho danh sách Nhà sáng tạo (ADR-034, bổ sung 14/12/2026) |
 | GET /pages/{id}/youtube-channel/videos?url=&pageToken= | Video cũ hơn của kênh đó, 24 video một lần, mới trước: {videos,nextPageToken}. Không có `pageToken` thì bắt đầu từ video mới nhất; client bỏ video đã hiện |
 | GET /admin/youtube/origins?ids=&channels= | Kênh đăng từng video và kênh mà từng link kênh trỏ tới, để Admin biết video chính có phải của kênh chính thức (xem "Video chính và video khác của trận"): {videos:[{id,title,channelId,channelTitle}],channels:[{url,id,title}]}. `ids` tối đa 50 mã video YouTube, `channels` tối đa 10 link kênh; video hay link YouTube không biết thì bị bỏ khỏi kết quả. Mỗi câu trả lời được giữ một ngày (video không thấy: một giờ). 400 khi mã hay link sai, 503 `CHANNEL_UNAVAILABLE` khi chưa đọc được YouTube |
 | GET /translation | {enabled,locales}: có dịch được không (có khóa và còn ngân sách tháng) và các ngôn ngữ dịch sang (ADR-037) |
@@ -1992,15 +2045,17 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /me/pages/{id}/invitations; /me/invitations/accept | {role} trả token; {token} nhận lời mời hoặc mã bàn giao |
 | POST /me/pages/{id}/members/{memberId}/revoke hoặc /transfer | Thu hồi / chuyển owner |
 | GET /pages/{id}/posts?kind=, /me/pages/{id}/posts, /me/pages/{id}/feed | Công khai (bài ghim đứng đầu) / quản lý / công khai cùng nháp của chính mình |
-| GET /posts?kind=&q=&page=&size= | Bảng tin công khai: bài đã đăng của mọi page công khai và của thành viên, mỗi mục {post,page} (`page` null với bài thành viên); `liked` luôn false |
+| GET /posts?kind=&q=&about=&page=&size= | Bảng tin công khai: bài đã đăng của mọi page công khai và của thành viên, mỗi mục {post,page} (`page` null với bài thành viên); `liked` luôn false. `about` (`kind:id`) chỉ giữ bài nói về thứ đó: bài có thẻ đó và bài của page đứng cho nó; `about` sai dạng trả 400 `INVALID_QUERY_PARAMETER` |
 | GET /me/feed?following=&kind=&page=&size= | Bảng tin của người xem, cùng dạng {post,page}; `following=true` chỉ lấy bài của page và thành viên đang theo dõi |
 | POST /me/pages/{id}/posts/{postId}/pin | {pinned}; ghim/bỏ ghim bài đã đăng với tư cách page |
 | PUT /me/pages/{id}/live; POST /me/pages/{id}/live/end | {url,title} bật hoặc cập nhật trực tiếp / tắt |
 | PUT /admin/pages/{id}/live; POST /admin/pages/{id}/live/end | Như trên cho người có tournament:write |
 | GET /live?page=&size= | Page công khai đang phát trực tiếp, mỗi mục là hồ sơ công khai có `live` |
 | GET /me/follows?page=&size=; GET /me/suggestions?page=&size= | Page đang theo dõi (theo tên) / gợi ý page để theo dõi |
-| POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId} | Bài của page: {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish}; `asPage` phải là true |
-| POST /me/posts; PUT /me/posts/{id} | Bài của chính mình: {version?,kind?,title?,body,videoUrl?,imageUrls?,publish}; bài không có `pageId`. Chỉ người viết sửa |
+| POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId} | Bài của page: {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish,subjects?}; `asPage` phải là true. `subjects` là thẻ `kind:id` (tối đa 8); không gửi thì giữ, mảng rỗng thì xoá; thẻ mới không hiển thị hoặc sai dạng trả 422. Mọi bài trả kèm `subjects` |
+| POST /me/posts; PUT /me/posts/{id} | Bài của chính mình: {version?,kind?,title?,body,videoUrl?,imageUrls?,publish,subjects?}; bài không có `pageId`. Chỉ người viết sửa; `subjects` như bài của page |
+| GET /admin/posts?state=&q=&page=&size=; GET /admin/posts/counts?q= | Bàn bài viết (tournament:read): bài của page đã đăng và của thành viên, không có nháp, mới nhất trước, mỗi mục {post,page}. `state` ALL (mặc định) / UNTAGGED / HIDDEN; `q` tìm tiêu đề, nội dung, tên người viết. `counts` trả {all,untagged,hidden} |
+| PUT /admin/posts/{id}/subjects; POST /admin/posts/{id}/visibility | {subjects} đặt lại thẻ (tournament:write), không đổi `version` của bài; {hidden} ẩn hoặc hiện lại (tournament:publish), bài của page qua phần duyệt của page. Trả {post,page}; bài nháp là 404 |
 | POST /me/posts/{id}/reports | {commentId?,reason}; báo cáo bài thành viên hoặc bình luận dưới bài, vào hàng chờ quản trị |
 | GET /posts/{id}/comments; GET /me/posts/{id}/comments; POST /me/posts/{id}/comments | Bình luận công khai / cùng `liked` của người xem; {body,asPage,parentId?}. Mỗi bình luận có `parentId` (null với bình luận gốc), `likes` và `liked` (luôn false ở danh sách công khai). Trả lời chỉ một tầng: `parentId` là một bình luận gốc của cùng bài; trả lời vào một câu trả lời thì gửi `parentId` của bình luận gốc. Bình luận gốc bị ẩn thì các câu trả lời của nó cũng không hiện |
 | POST /me/comments/{id}/like | {liked,reaction?}; trả {liked,likes,reaction,reactions}. Mỗi người giữ một biểu cảm cho một bình luận; mỗi bình luận có `reaction` của người xem (null khi chưa thả hoặc ở danh sách công khai) và `reactions` (số theo từng biểu cảm, chỉ loại có lượt) |
@@ -2029,6 +2084,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /competitions/{id}/heroes/{heroId}/builds | {spells,enchantments,items,builds:[{gameId,spell?,enchantment?,items,protective?,sold?}]} (xem "Bộ trang bị của một tướng trong giải") |
 | GET /players/{id}/statistics | {total,heroes:[{id?,code?,name,iconUrl?,numbers}],competitions:[{id,name?,numbers}]}: số liệu mọi ván đã công bố tuyển thủ ra sân (xem "Số liệu của một tuyển thủ") |
 | GET /games?tournamentId=&seriesId=&heroId=&page=&size= | Ván đã công bố, trận diễn ra sau đứng trước. `heroId` chỉ giữ ván có người chọn tướng đó. Ván đang cấm chọn (`drafting`) chỉ có khi hỏi theo `seriesId` (xem "Ván đang cấm chọn của trận đang đấu") |
+| GET /teams/{id}/former-logos | {items:[{url,label?,usedFrom?,usedUntil?,sourceUrl?}]}: logo cũ của đội, cũ trước (xem "Logo cũ của đội"). Đội không có hay đã xóa trả 404. `ETag`, giữ 5 phút |
 | GET /references, /references/people | {items:[{id,kind,name,shortName?,aliases?,path,circuitId?,teamIds?}]}: mọi tên văn bản có thể nhắc, không phân trang (xem "Tham chiếu trong văn bản") |
 | GET /references/{kind}/{id} | Thẻ xem trước. `kind`: CIRCUIT, ORGANIZATION, COMPETITION, TEAM, PLAYER, PERSON |
 | GET /exchange-rates?on= | Công khai. `on` là các ngày yyyy-mm-dd, tối đa 60; bỏ trống là hôm nay. Trả {base:"USD",days:[{on,rates:[{currency,unitsPerUsd,rateDate}]}]}: tỷ giá mới nhất vào hoặc trước từng ngày. Ngày cũ hơn lịch sử có rates rỗng. Ngày sai dạng hoặc quá 60 ngày trả 400 INVALID_QUERY_PARAMETER |

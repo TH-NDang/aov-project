@@ -1,13 +1,25 @@
-/* Text color is inherited, so the mark and the dashes follow whatever palette surrounds the time. */
+/*
+ * Text color is inherited, so the mark and the dashes follow whatever palette surrounds the time. The dashes show only
+ * when pointed at or open: under every time of a list they crowded the rows and ran into the marks under Vietnamese
+ * letters. A press opens the popup all the same.
+ */
 .local-time[role="button"] {
-  text-decoration: underline dashed currentColor 1px;
+  text-decoration: underline dashed transparent 1px;
   text-underline-offset: 0.2em;
   cursor: help;
+}
+.local-time[role="button"]:is(:hover, [aria-expanded="true"], [data-state="open"]) {
+  text-decoration-color: currentColor;
 }
 .local-time[role="button"]:focus-visible {
   outline: 2px solid var(--public-edge-bright, var(--aov-accent));
   outline-offset: 2px;
   border-radius: var(--aov-radius-control);
+}
+/* The words read aloud stay inside the time: placed by the page instead, they stood past the edge of a row that slides
+   sideways (the live cards on a phone) and widened the whole page. */
+.local-time {
+  position: relative;
 }
 .local-time-hidden {
   position: absolute;
@@ -55,9 +67,12 @@
 
 /* Amounts share the dashes and the popup of converted times. */
 .local-money[role="button"] {
-  text-decoration: underline dashed currentColor 1px;
+  text-decoration: underline dashed transparent 1px;
   text-underline-offset: 0.2em;
   cursor: help;
+}
+.local-money[role="button"]:is(:hover, [aria-expanded="true"], [data-state="open"]) {
+  text-decoration-color: currentColor;
 }
 .local-money[role="button"]:focus-visible {
   outline: 2px solid var(--public-edge-bright, var(--aov-accent));

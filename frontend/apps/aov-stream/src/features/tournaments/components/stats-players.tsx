@@ -1,8 +1,9 @@
 import { useMemo, type ReactNode } from "react"
-import { Link, useSearchParams } from "react-router"
+import { Link } from "react-router"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { EntityPageLink } from "../../../components/go-link"
+import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import {
@@ -100,11 +101,14 @@ function Who({ data, line }: { data: StatsData; line: PlayerLine }) {
 }
 
 /**
- * The players with the highest of a figure, each card the leader and the two after; only players with enough games
- * for the figure count. Nothing shows while no game was read.
+ * The players with the highest of a figure, each card the leader and the two after, with the way to every player in
+ * the panel over the statistics; only players with enough games for the figure count. Nothing shows while no game was
+ * read when it ended.
  */
-function Leaders({ data, lines, least }: { data: StatsData; lines: PlayerLine[]; least: number }) {
+export function PlayerLeaders({ data }: { data: StatsData }) {
   const { text } = useStreamLocale()
+  const lines = useMemo(() => playerLines(data.feed.games), [data.feed.games])
+  const least = enoughGames(data.feed.games.length)
   const figures = useFigures()
   const cards: { order: PlayerOrder; title: string; value: (line: PlayerLine) => string }[] = [
     { order: "kda", title: text("KDA cao nhất", "Best KDA"), value: (line) => figures.tenths(kdaRatio(line.tally)) },
@@ -124,32 +128,43 @@ function Leaders({ data, lines, least }: { data: StatsData; lines: PlayerLine[];
     .filter(({ order, top }) => top[0] && orderValue(top[0], order) != null)
   if (!shown.length) return null
   return (
-    <ul className="tn-pleaders">
-      {shown.map(({ order, title, value, top }) => {
-        const [first, ...rest] = top
-        return (
-          <li key={order}>
-            <h3>{title}</h3>
-            <p className="tn-pleaders-first">
-              <Who data={data} line={first!} />
-              <b>{value(first!)}</b>
-            </p>
-            {rest.length > 0 && (
-              <ol className="tn-pleaders-rest" start={2}>
-                {rest.map((line) => (
-                  <li key={line.playerId}>
-                    <span>
-                      {data.view.content.players[line.playerId]?.nickname ?? text("Chưa rõ tên", "Name not known")}
-                    </span>
-                    <span>{value(line)}</span>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </li>
-        )
-      })}
-    </ul>
+    <Section
+      title={text("Số liệu tuyển thủ", "Players in numbers")}
+      rank="part"
+      control={
+        <Link to={statsHref(data.view.id, { part: "players", scope: data.period?.key })}>
+          {text(`Cả ${lines.length} tuyển thủ`, `All ${lines.length} players`)}
+          <StreamIcon name="chevronRight" size={15} />
+        </Link>
+      }
+    >
+      <ul className="tn-pleaders">
+        {shown.map(({ order, title, value, top }) => {
+          const [first, ...rest] = top
+          return (
+            <li key={order}>
+              <h4>{title}</h4>
+              <p className="tn-pleaders-first">
+                <Who data={data} line={first!} />
+                <b>{value(first!)}</b>
+              </p>
+              {rest.length > 0 && (
+                <ol className="tn-pleaders-rest" start={2}>
+                  {rest.map((line) => (
+                    <li key={line.playerId}>
+                      <span>
+                        {data.view.content.players[line.playerId]?.nickname ?? text("Chưa rõ tên", "Name not known")}
+                      </span>
+                      <span>{value(line)}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </Section>
   )
 }
 
@@ -252,11 +267,11 @@ function ReadGames({ data }: { data: StatsData }) {
 /**
  * Every player of the games counted with what the end screens of their games add up to: kills, deaths and assists per
  * game, the KDA over all of them, the share of the team's kills they took part in, and damage dealt and taken per
- * game. The leaders of three figures come first. Players with too few games for an average stand after the others.
+ * game, in the panel over the statistics; `params` are those of its address. Players with too few games for an average
+ * stand after the others.
  */
-export function StatsPlayers({ data }: { data: StatsData }) {
+export function StatsPlayers({ data, params }: { data: StatsData; params: URLSearchParams }) {
   const { text } = useStreamLocale()
-  const [params] = useSearchParams()
   const compact = usePageLayout() === "compact"
   const by = readOrder(params)
   const lines = useMemo(() => playerLines(data.feed.games), [data.feed.games])
@@ -278,9 +293,7 @@ export function StatsPlayers({ data }: { data: StatsData }) {
   return (
     <div className="tn-players-part">
       <h2 className="sr-only">{text("Tuyển thủ", "Players")}</h2>
-      {read ? (
-        <Leaders data={data} lines={lines} least={least} />
-      ) : (
+      {!read && (
         <p className="tn-quiet">
           {text(
             "Các ván này chưa có số liệu cuối trận, nên chỉ đếm được số ván của từng tuyển thủ.",
@@ -288,52 +301,51 @@ export function StatsPlayers({ data }: { data: StatsData }) {
           )}
         </p>
       )}
-      <Section title={text("Mọi tuyển thủ", "Every player")}>
-        {read && <ReadGames data={data} />}
-        {read && (
-          <ChoiceWords
-            label={text("Xếp theo", "Order by")}
-            replace
-            value={by}
-            choices={PLAYER_ORDERS.map((order) => ({
-              key: order,
-              name: text(...ORDER_NAMES[order].name),
-              title: text(...ORDER_NAMES[order].counts),
-              to: href(order),
-            }))}
-          />
-        )}
-        {least > 1 && read && (
-          <p className="tn-quiet">
-            {text(
-              `Tuyển thủ chơi dưới ${least} ván có số liệu đứng sau, vì số trung bình của họ chưa nói được nhiều.`,
-              `Players with fewer than ${least} games with numbers stand after the others: their averages say little yet.`,
-            )}
-          </p>
-        )}
-        <div className="tn-ptable-box">
-          <table className="tn-ptable" aria-label={text("Số liệu các tuyển thủ", "Players in numbers")}>
-            <thead>
-              <tr>
-                <th scope="col">{text("Tuyển thủ", "Player")}</th>
-                {columns.map((column) => (
-                  <Head key={column} column={column} by={by} />
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((line) => (
-                <Row key={line.playerId} data={data} line={line} columns={columns} />
+      {read && <ReadGames data={data} />}
+      {read && (
+        <ChoiceWords
+          label={text("Xếp theo", "Order by")}
+          replace
+          wrap
+          value={by}
+          choices={PLAYER_ORDERS.map((order) => ({
+            key: order,
+            name: text(...ORDER_NAMES[order].name),
+            title: text(...ORDER_NAMES[order].counts),
+            to: href(order),
+          }))}
+        />
+      )}
+      {least > 1 && read && (
+        <p className="tn-quiet">
+          {text(
+            `Tuyển thủ chơi dưới ${least} ván có số liệu đứng sau, vì số trung bình của họ chưa nói được nhiều.`,
+            `Players with fewer than ${least} games with numbers stand after the others: their averages say little yet.`,
+          )}
+        </p>
+      )}
+      <div className="tn-ptable-box">
+        <table className="tn-ptable" aria-label={text("Số liệu các tuyển thủ", "Players in numbers")}>
+          <thead>
+            <tr>
+              <th scope="col">{text("Tuyển thủ", "Player")}</th>
+              {columns.map((column) => (
+                <Head key={column} column={column} by={by} />
               ))}
-            </tbody>
-          </table>
-          <InfiniteScroll
-            query={loader}
-            label={text("Đang tải thêm tuyển thủ", "Loading more players")}
-            retryLabel={text("Tải lại phần tiếp theo", "Load the next part again")}
-          />
-        </div>
-      </Section>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((line) => (
+              <Row key={line.playerId} data={data} line={line} columns={columns} />
+            ))}
+          </tbody>
+        </table>
+        <InfiniteScroll
+          query={loader}
+          label={text("Đang tải thêm tuyển thủ", "Loading more players")}
+          retryLabel={text("Tải lại phần tiếp theo", "Load the next part again")}
+        />
+      </div>
     </div>
   )
 }

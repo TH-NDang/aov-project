@@ -17,6 +17,8 @@ import { latestSeason } from "../../../lib/region-circuit"
 import { circuitCompetitionsQuery } from "../../../lib/tournament-api"
 import "../../../components/reference-link.css"
 import "./region-circuit.css"
+import { useCompetitionName } from "../../../lib/use-competition-name"
+import { CompetitionLong } from "../../../components/competition-long"
 
 /**
  * The newest season of the circuit a region is named after: its days, its name and, once it is over, its first four,
@@ -24,6 +26,7 @@ import "./region-circuit.css"
  */
 function LatestSeason({ view, circuit }: { view: CompetitionView; circuit: ReferenceName }) {
   const { text } = useStreamLocale()
+  const named = useCompetitionName()
   const seasons = useQuery(circuitCompetitionsQuery(circuit.id))
   if (seasons.isPending)
     return (
@@ -46,10 +49,11 @@ function LatestSeason({ view, circuit }: { view: CompetitionView; circuit: Refer
         </small>
         <time dateTime={tournament.startsOn ?? undefined}>{dayRange(tournament.startsOn, tournament.endsOn)}</time>
       </span>
-      <b>
-        {tournament.name}
+      <b title={tournament.name}>
+        {named(season)}
         <StreamIcon name="chevronRight" size={16} />
       </b>
+      <CompetitionLong view={season} />
       {places.length > 0 && (
         <ol className="tn-circuit-podium" aria-label={text("Thứ hạng", "Final places")}>
           {places.map(({ place, team }) => {

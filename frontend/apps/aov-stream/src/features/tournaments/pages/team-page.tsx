@@ -6,10 +6,12 @@ import type { RosterMembershipContent } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { regionName } from "../../../components/community-ui"
 import { FoldButton } from "../../../components/fold-button"
+import { FormerLogos } from "../../../components/former-logos"
 import { MatchCard } from "../../../components/match-card"
 import { useSections } from "../../../components/place-trail"
 import { PageHead, type HeadFigure } from "../../../components/page-head"
 import { PlayerMark } from "../../../components/player-mark"
+import { PostSpotlight } from "../../../components/post-spotlight"
 import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
@@ -99,7 +101,7 @@ export function TeamPage() {
 
 function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
   const { text, languageTag } = useStreamLocale()
-  const { tournaments } = useSections()
+  const { people } = useSections()
   const now = useNow()
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
@@ -132,7 +134,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
       <PageHead
         tint={team.name}
         lights={[{ src: team.logoUrl, darkSrc: team.logoDarkUrl, at: "left" }]}
-        places={[tournaments, { to: "/teams", name: text("Đội tuyển", "Teams") }]}
+        places={[people, { to: "/teams", name: text("Đội tuyển", "Teams") }]}
         mark={
           <span className="pt-mark">
             <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
@@ -140,7 +142,6 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
         }
         kicker={team.shortName && team.shortName !== team.name ? team.shortName : text("Đội tuyển", "Team")}
         region={region && team.country ? { code: team.country, name: region } : null}
-        name={team.name}
         title={team.name}
         smallMark={
           <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
@@ -177,6 +178,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
           </div>
         </Part>
       )}
+      <PostSpotlight about={`team:${id}`} name={team.shortName || team.name} />
       <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>
@@ -193,6 +195,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
           more={text(`Xem thêm ${events.length - SEASONS} giải`, `Show ${events.length - SEASONS} more`)}
         />
       </Part>
+      <FormerLogos teamId={id} name={team.name} />
     </>
   )
 }

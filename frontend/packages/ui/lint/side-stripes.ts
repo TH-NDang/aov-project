@@ -19,8 +19,6 @@ export const KNOWN_SIDE_LINES = new Set([
   // Today across the season map's lanes.
   "season-map.css|.tn-map-today",
   // Arrows drawn with borders, pointing at the side that made a ban.
-  'find-seat.css|.tn-find-seat[data-by="a"]::before',
-  'find-seat.css|.tn-find-seat[data-by="b"]::before',
   // The curve of choices of an enchantment spot, drawn on its round side.
   "enchantment-set-builder.css|.esb-arc",
   'enchantment-set-builder.css|.esb-spot[data-edge="end"] > .esb-arc',

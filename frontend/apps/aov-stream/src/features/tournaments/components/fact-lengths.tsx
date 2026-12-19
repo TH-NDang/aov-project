@@ -41,7 +41,7 @@ export function FactLengths({ data }: { data: StatsData }) {
         )
       : ""
   return (
-    <Section title={text("Ván nhanh, ván dài", "Short games, long games")}>
+    <Section title={text("Ván nhanh, ván dài", "Short games, long games")} rank="part">
       <div className="tn-fact-lengths">
         <p>
           <FactWords words={text(`Trung bình *${clock(average)}*${known}`, `*${clock(average)}* on average${known}`)} />
@@ -131,7 +131,7 @@ function Extremes({ data, title, games }: { data: StatsData; title: string; game
   }
   return (
     <section>
-      {games.length > 1 && <h3>{title}</h3>}
+      {games.length > 1 && <h4>{title}</h4>}
       <ol>
         {games.map((game) => {
           const round = game.entry ? matchRound(game.entry, languageTag) : null

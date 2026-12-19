@@ -28,6 +28,7 @@ export function SkinResults({
   layout,
   columns,
   hasFilters,
+  bareHero,
   expanded,
   focusNext,
   retrying,
@@ -46,6 +47,8 @@ export function SkinResults({
   layout: PageLayout
   columns: number
   hasFilters: boolean
+  /** The name of the hero picked in the filter when it has no skin at all, so the empty list says why. */
+  bareHero?: string
   expanded: ReadonlySet<string>
   /** The control to focus once the press that removed the last one has been drawn. */
   focusNext: RefObject<string | null>
@@ -65,6 +68,16 @@ export function SkinResults({
         <p>{text("Vui lòng kiểm tra kết nối và thử lại.", "Check your connection and try again.")}</p>
         <button type="button" onClick={onRetry} disabled={retrying}>
           {wikiText(locale, "Thử lại", "Retry")}
+        </button>
+      </div>
+    )
+  if (empty && bareHero)
+    return (
+      <div className="wiki-skin-state wiki-mascot-state" role="status">
+        <h2>{text(`${bareHero} chưa có trang phục`, `${bareHero} has no skins yet`)}</h2>
+        <p>{text("Chọn tướng khác hoặc xem mọi trang phục.", "Pick another hero or see every skin.")}</p>
+        <button type="button" onClick={onClearFilters}>
+          {text("Xem mọi trang phục", "See every skin")}
         </button>
       </div>
     )

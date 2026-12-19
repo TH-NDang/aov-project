@@ -55,7 +55,8 @@ public final class TournamentContent {
     /**
      * {@code logoDarkUrl} is the logo drawn on a dark background; without it {@code logoUrl} serves both themes.
      * {@code country} is where the team comes from; {@code region} is the league it plays in now, which it represents at
-     * international events. Absent while no one has said.
+     * international events. Absent while no one has said. {@code formerLogos} are the logos the team used before,
+     * oldest first; they belong to the team's own page, so a publication's copy of the team leaves them out.
      */
     public record Team(
             String code,
@@ -65,12 +66,19 @@ public final class TournamentContent {
             String logoUrl,
             List<String> aliases,
             String logoDarkUrl,
-            @Nullable CompetitiveRegion region
+            @Nullable CompetitiveRegion region,
+            List<FormerLogo> formerLogos
     ) {
         public Team {
             aliases = aliases == null
                     ? List.of()
                     : aliases.stream().map(value -> value == null ? null : value.strip()).toList();
+            formerLogos = formerLogos == null ? List.of() : List.copyOf(formerLogos);
+        }
+
+        public Team(String code, String name, String shortName, String country, String logoUrl,
+                List<String> aliases, String logoDarkUrl, @Nullable CompetitiveRegion region) {
+            this(code, name, shortName, country, logoUrl, aliases, logoDarkUrl, region, List.of());
         }
 
         public Team(String code, String name, String shortName, String country, String logoUrl) {
@@ -85,6 +93,45 @@ public final class TournamentContent {
         public Team(String code, String name, String shortName, String country, String logoUrl,
                 List<String> aliases, String logoDarkUrl) {
             this(code, name, shortName, country, logoUrl, aliases, logoDarkUrl, null);
+        }
+
+        /** The team as a publication carries it: without the logos it used before. */
+        public Team withoutFormerLogos() {
+            return formerLogos.isEmpty()
+                    ? this
+                    : new Team(code, name, shortName, country, logoUrl, aliases, logoDarkUrl, region, List.of());
+        }
+
+        /** The teams as a publication carries them. */
+        public static Map<UUID, Team> published(Map<UUID, Team> teams) {
+            if (teams == null) {
+                return null;
+            }
+
+            var published = new LinkedHashMap<UUID, Team>();
+            teams.forEach((id, team) -> published.put(id, team == null ? null : team.withoutFormerLogos()));
+            return published;
+        }
+    }
+
+    /**
+     * A logo a team used before. {@code usedFrom} and {@code usedUntil} are as exact as the source is: a year
+     * ({@code 2018}), a month ({@code 2018-10}) or a day ({@code 2018-10-03}), absent when it does not say.
+     * {@code label} is the name the team went by under it, or what the logo was for, as the source writes it.
+     * {@code sourceUrl} is where the logo and its dates come from.
+     */
+    public record FormerLogo(
+            String url,
+            @Nullable String label,
+            @Nullable String usedFrom,
+            @Nullable String usedUntil,
+            @Nullable String sourceUrl
+    ) {
+        public FormerLogo {
+            label = label == null || label.isBlank() ? null : label.strip();
+            usedFrom = usedFrom == null || usedFrom.isBlank() ? null : usedFrom.strip();
+            usedUntil = usedUntil == null || usedUntil.isBlank() ? null : usedUntil.strip();
+            sourceUrl = sourceUrl == null || sourceUrl.isBlank() ? null : sourceUrl;
         }
     }
 
@@ -1116,6 +1163,7 @@ public final class TournamentContent {
             @JsonInclude(JsonInclude.Include.NON_DEFAULT) Boolean drafting
     ) {
         public PublishedGame {
+            teams = Team.published(teams);
             players = Player.published(players);
             drafting = Boolean.TRUE.equals(drafting);
         }

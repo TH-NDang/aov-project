@@ -11,6 +11,7 @@ import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
 import { Abbr } from "../../../components/abbr"
 import { CaptainBadge } from "../../../components/captain-badge"
 import { personRoleEnglish } from "../../../components/community-ui"
+import { TeamName } from "../../../components/team-name"
 import { EntityPageLink, GoLink } from "../../../components/go-link"
 import { PlayerMark } from "../../../components/player-mark"
 import { Stage } from "../../../components/stage"
@@ -23,9 +24,8 @@ import type { CompetitionMatch } from "../../../lib/match-model"
 import { matchRound } from "../../../lib/match-schedule"
 import type { TeamEnd } from "../../../lib/podium"
 import { statsHref } from "../../../lib/statistics-routes"
-import { teamForm, teamRecord } from "../../../lib/standings-model"
+import { teamRecord } from "../../../lib/standings-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
-import { FormMarks } from "./form-marks"
 import { placeSpan } from "@aov/community-contracts/prize-lines"
 import { EntrySourceLine, PlaceMark, TeamOnward } from "./qualification-links"
 import "./squad-card.css"
@@ -220,7 +220,9 @@ export function Squad({
         <div>
           <h2>
             {/* The card is the team's own: a glance at it would show what the card shows. */}
-            <EntityPageLink kind="TEAM" id={teamId} name={name} still />
+            <EntityPageLink kind="TEAM" id={teamId} name={name} still>
+              <TeamName wide={name} compact={team?.shortName || name} />
+            </EntityPageLink>
           </h2>
           <SquadPlace place={place} end={end} finished={finished} of={tournament.name} />
           {finished && <TeamOnward view={view} teamId={teamId} place={place} />}
@@ -243,7 +245,9 @@ export function Squad({
           ) : record.played > 0 ? (
             <span>
               {text(`${record.won} thắng, ${record.lost} thua`, `${record.won} won, ${record.lost} lost`)}
-              <FormMarks marks={teamForm(entries, teamId)} />
+              <small>
+                {text(`ván ${record.gamesWon}–${record.gamesLost}`, `games ${record.gamesWon}–${record.gamesLost}`)}
+              </small>
               {counted && (
                 <GoLink
                   to={statsHref(view.id, { part: "teams", team: teamId })}

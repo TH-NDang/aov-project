@@ -25,8 +25,9 @@ public record CompetitionSnapshot(
         CompetitionCircuits.Circuit circuit,
         Map<UUID, CompetitionPeople.Person> people
 ) {
-    /** Snapshots taken before ADR-032 have no people; they read as none. */
+    /** Snapshots taken before ADR-032 have no people; they read as none. Teams leave out the logos they used before. */
     public CompetitionSnapshot {
+        teams = Team.published(teams);
         players = Player.published(players);
         people = people == null ? Map.of() : Map.copyOf(people);
     }

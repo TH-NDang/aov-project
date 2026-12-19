@@ -26,11 +26,20 @@ export const landsAtTop = ({ action, from, to }: Step) => action !== "POP" && fr
 /** What the address of a page says about the part of it that is open. */
 const PARTS = ["tab", "view", "hero", "club", "list", "kind"]
 
+/**
+ * The part of a page an address opens. The statistics of a competition are one part whatever is open over them: a
+ * hero, a team or the search opens in a panel over the page, which stays where it was, and the list of every hero
+ * opens in place.
+ */
+function partOf(search: string) {
+  const params = new URLSearchParams(search)
+  return params.get("tab") === "stats" ? "stats" : PARTS.map((part) => params.get(part) ?? "").join("|")
+}
+
 /** Whether a step opens another part of the same page. */
 export function opensPart({ action, from, to }: Step, fromSearch: string, toSearch: string) {
   if (action === "POP" || from !== to) return false
-  const [before, after] = [new URLSearchParams(fromSearch), new URLSearchParams(toSearch)]
-  return PARTS.some((part) => before.get(part) !== after.get(part))
+  return partOf(fromSearch) !== partOf(toSearch)
 }
 
 /** Whether a step searches anew on the page of the results. */

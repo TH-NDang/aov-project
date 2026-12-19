@@ -8,7 +8,6 @@ import {
   lengthExtremes,
   minuteTicks,
   playerTold,
-  rarePicks,
   seatsOf,
   seatWords,
   sidesWords,
@@ -144,17 +143,6 @@ test("the shortest and the longest games stand apart once there are enough of bo
   )
   const few = lengthExtremes(lengths(6))
   assert.deepEqual([few.short.length, few.long.length], [6, 0])
-})
-
-test("heroes picked once are told while that is rare", () => {
-  const often = Array.from({ length: 4 }, () => game("BLUE"))
-  const once = game("BLUE", { red: { team: "y", picks: ["once", ...five("b").slice(1)] } })
-  const rare = rarePicks(heroRecords(feedOf([...often, once])))
-  assert.deepEqual(
-    rare.map(({ hero }) => hero.key),
-    ["once"],
-  )
-  assert.deepEqual(rarePicks(heroRecords(feedOf([once]))), [])
 })
 
 test("a phone has one column of facts, a wide page two stacks in which lists fit side by side", () => {

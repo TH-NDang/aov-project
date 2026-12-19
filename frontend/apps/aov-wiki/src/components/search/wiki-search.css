@@ -150,12 +150,15 @@
   width: min(680px, calc(100vw - 32px));
   translate: -50% 0;
 }
-/* On phones the open search is a screen of its own under the header, so the page behind it no longer shows. */
+/*
+ * On phones the open search is a screen of its own between the header and the phone bar, so the page behind it no
+ * longer shows.
+ */
 .wiki-search[data-size="sheet"] .wiki-search-panel {
   position: fixed;
   top: var(--wiki-header-height);
   right: 0;
-  bottom: 0;
+  bottom: var(--phone-dock, 0px);
   left: 0;
   min-width: 0;
   max-height: none;

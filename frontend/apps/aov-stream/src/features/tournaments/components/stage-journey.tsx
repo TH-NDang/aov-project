@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
-import { EntityPageLink } from "../../../components/go-link"
+import { EntityPageLink, EntityPicture } from "../../../components/go-link"
 import { TeamName } from "../../../components/team-name"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
@@ -26,7 +26,9 @@ function Team({ view, id }: { view: CompetitionView; id: string }) {
   if (!team) return null
   return (
     <>
-      <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+      <EntityPicture kind="TEAM" id={id}>
+        <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+      </EntityPicture>
       <strong title={team.name}>
         <EntityPageLink kind="TEAM" id={id} name={team.name}>
           <TeamName wide={team.name} compact={team.shortName || team.name} />

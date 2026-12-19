@@ -4,6 +4,7 @@ import type {
   CompetitionStatistics,
   CompetitionView,
   CompetitionParticipant,
+  FormerLogo,
   HeroBuilds,
   PageSlice,
   PlayerStatistics,
@@ -18,6 +19,7 @@ import {
   lineupsPlayerNames,
   participantsPlayerNames,
 } from "./player-names"
+import { ApiError } from "./api-client"
 import { communityGetAll, communityRequest } from "./stream-api"
 
 /** Every query key of tournaments; reads and invalidation both use these. */
@@ -25,6 +27,7 @@ export const tournamentKeys = {
   catalog: ["competition-catalog"] as const,
   competition: (id: string) => ["competition", id] as const,
   teamCompetitions: (id: string) => ["team-competitions", id] as const,
+  teamFormerLogos: (id: string) => ["team-former-logos", id] as const,
   playerCompetitions: (id: string) => ["player-competitions", id] as const,
   personCompetitions: (id: string) => ["person-competitions", id] as const,
   circuitCompetitions: (id: string) => ["circuit-competitions", id] as const,
@@ -66,6 +69,22 @@ export const competitionQuery = (id: string) =>
   })
 
 /** Every published competition of a team, as the lists show it. */
+/** The logos a team used before, oldest first; a team that is gone, or was never there, has none. */
+export const teamFormerLogosQuery = (id: string) =>
+  queryOptions({
+    queryKey: tournamentKeys.teamFormerLogos(id),
+    queryFn: ({ signal }) =>
+      read<{ items: FormerLogo[] }>(`/teams/${encodeURIComponent(id)}/former-logos`, signal).then(
+        (answer) => answer.items,
+        (error: unknown) => {
+          if (error instanceof ApiError && error.status === 404) return []
+          throw error
+        },
+      ),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  })
+
 export const teamCompetitionsQuery = (id: string) =>
   queryOptions({
     queryKey: tournamentKeys.teamCompetitions(id),

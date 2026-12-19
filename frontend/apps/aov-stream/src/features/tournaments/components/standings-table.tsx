@@ -37,7 +37,15 @@ function TableHead({ draws, moves }: { draws: boolean; moves: boolean }) {
           {text("Đội", "Team")}
         </th>
         <th scope="col" className="tn-table-form">
-          {text("Phong độ", "Form")}
+          <Abbr
+            plain
+            short={text("Phong độ", "Form")}
+            long={text("5 trận gần nhất", "The last 5 matches")}
+            more={text(
+              "Trận mới nhất ở bên phải. T là thắng, B là bại.",
+              "The latest is on the right. W is a win, L a loss.",
+            )}
+          />
         </th>
         <th scope="col" className="tn-table-record">
           {draws ? (

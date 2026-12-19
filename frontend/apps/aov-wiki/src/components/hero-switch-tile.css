@@ -113,6 +113,10 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
+/* A count of none: still there to read on the dark chip in either theme, without the gold of a hero that has some. */
+.wiki-hero-tile-note[data-empty] {
+  color: rgb(255 255 255 / 68%);
+}
 /*
  * What the update did to the hero, as the hero library's change board tags it: one short word set bold and slanted in
  * the kind's colour with a faint glow, on a dark pill so it reads on any portrait.

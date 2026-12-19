@@ -16,6 +16,8 @@ import { competitionMatches, type CompetitionMatch } from "../lib/match-model"
 import { competitionsFeedQuery, dayRange, profileCompetitionFilter } from "./community-ui"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import "./public-competitions.css"
+import { useCompetitionName } from "../lib/use-competition-name"
+import { CompetitionLong } from "./competition-long"
 
 /** The published competitions of an organizer, loading as the reader scrolls. */
 export function CompetitionList({ profile }: { profile: CommunityProfile }) {
@@ -213,6 +215,7 @@ function CompetitionMatches({
   const { text } = useStreamLocale()
   const [open, setOpen] = useState(false)
   const preview = usePageLayout() === "compact" ? 2 : 4
+  const named = useCompetitionName()
   const { tournament } = view.content
   const record = team ? matchRecord(entries, team) : null
   const shown = open ? entries : entries.slice(0, preview)
@@ -240,7 +243,11 @@ function CompetitionMatches({
       ) : (
         <div className="tn-heading">
           <h2>
-            <Link to={`/competitions/${view.id}`}>{tournament.name}</Link> <small>{facts}</small>
+            <Link to={`/competitions/${view.id}`} title={tournament.name}>
+              {named(view)}
+            </Link>{" "}
+            <small>{facts}</small>
+            <CompetitionLong view={view} />
           </h2>
         </div>
       )}

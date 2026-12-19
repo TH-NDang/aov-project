@@ -2,6 +2,7 @@ package com.wikiaov.community.community.internal.web;
 
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Channel;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Origins;
+import com.wikiaov.community.community.internal.channels.application.ChannelViews.PageChannelList;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.VideoPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -23,6 +24,13 @@ public interface ChannelApi {
             @ApiResponse(responseCode = "503", description = "`CHANNEL_UNAVAILABLE`: YouTube cannot be read now, or the channel is linked by a handle while the Data API is off or its quota is spent.", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     })
     ResponseEntity<Channel> channel(UUID id, @Parameter(description = "The link, as the page lists it.") String url);
+
+    @Operation(operationId = "channelApi_channels", summary = "YouTube channels of several pages", description = "Public. For lists such as the creators': the channel of each published page of `ids` (at most 100, comma separated or repeated), read from the page's first link that names a YouTube channel, as the single channel answer gives it. `url` is that link. A page that is not published or links no channel is left out; `channel` is null when the channel cannot be read now or YouTube does not know it. Channels not kept yet are read side by side, so the list costs one request.", responses = {
+            @ApiResponse(responseCode = "200", description = "The pages' channels, in the order asked.", useReturnTypeSchema = true),
+            @ApiResponse(responseCode = "400", description = "`ids` is missing, malformed or lists more than 100 pages, or the query has an unknown parameter.", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    ResponseEntity<PageChannelList> channels(
+            @Parameter(description = "Page ids, comma separated or repeated.") List<UUID> ids);
 
     @Operation(operationId = "channelApi_videos", summary = "Older uploads of a page's YouTube channel", description = "Public. Uploads of the channel behind one of the page's links, newest first, 24 at a time, from the YouTube Data API. Without `pageToken` the list starts from the newest upload, so it repeats the videos of the channel answer; clients drop the ones they already show. `nextPageToken` asks for the next part and is absent at the end.", responses = {
             @ApiResponse(responseCode = "200", description = "A part of the uploads.", useReturnTypeSchema = true),

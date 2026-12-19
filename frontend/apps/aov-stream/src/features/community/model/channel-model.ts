@@ -110,6 +110,8 @@ export const subscribeUrl = (channelId: string) =>
 
 export const watchUrl = (videoId: string) => `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`
 
-/** The privacy-enhanced player, started at once since the reader pressed the video. */
-export const playerUrl = (videoId: string) =>
-  `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`
+/** The privacy-enhanced player on its own, for a window of its own: it plays at once from the second it was at. */
+export const floatUrl = (videoId: string, second: number) =>
+  `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&playsinline=1${
+    second >= 1 ? `&start=${Math.floor(second)}` : ""
+  }`

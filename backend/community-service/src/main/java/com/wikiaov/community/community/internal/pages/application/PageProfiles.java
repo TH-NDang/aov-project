@@ -437,6 +437,13 @@ public class PageProfiles {
         return view(access.read(id), false);
     }
 
+    /** The published page that stands for a team or a player of the registry, null when there is none. */
+    @Transactional(readOnly = true)
+    public @Nullable UUID standingFor(Kind kind, UUID entityId) {
+        return pages.findByKindAndEntityId(kind, entityId).filter(row -> row.getPublishedContent() != null)
+                .map(PageRecord::getId).orElse(null);
+    }
+
     @Transactional(readOnly = true)
     public Profile byEntity(String kind, UUID id) {
         var named = Kind.named(kind);

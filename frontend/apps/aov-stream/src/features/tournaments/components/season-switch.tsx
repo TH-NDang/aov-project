@@ -15,7 +15,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionChampion } from "../../../lib/champion-model"
 import { competitionStatus } from "../../../lib/competition-model"
 import { circuitIdOf, seasonRows, type SeasonRow } from "../../../lib/directory-model"
-import { seasonName } from "../../../lib/season-name"
+import { seasonName, shortCompetitionName } from "../../../lib/season-name"
 import { competitionCatalogQuery } from "../../../lib/tournament-api"
 
 /**
@@ -31,7 +31,9 @@ export function SeasonSwitch({ view }: { view: CompetitionView }) {
   const catalog = useQuery({ ...competitionCatalogQuery, enabled: open })
   const circuit = circuitIdOf(view)
   const { tournament } = view.content
-  if (!circuit) return <span>{tournament.name}</span>
+  // The page's head names it whole just below; the trail and the bars above it keep it short.
+  const short = shortCompetitionName(view)
+  if (!circuit) return <span title={tournament.name}>{short}</span>
   const name = view.content.circuit?.name
   const rows = seasonRows((catalog.data ?? []).filter((item) => circuitIdOf(item) === circuit))
   const tab = params.get("tab")
@@ -41,9 +43,10 @@ export function SeasonSwitch({ view }: { view: CompetitionView }) {
         <button
           type="button"
           className="wy-switch"
+          title={short !== tournament.name ? tournament.name : undefined}
           aria-label={text(`${tournament.name}, chọn mùa khác`, `${tournament.name}, choose another season`)}
         >
-          <span>{tournament.name}</span>
+          <span>{short}</span>
           <StreamIcon name="chevronRight" size={14} />
         </button>
       </DropdownMenuTrigger>

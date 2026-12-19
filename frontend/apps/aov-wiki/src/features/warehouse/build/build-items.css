@@ -218,11 +218,24 @@
   color: var(--aov-muted);
 }
 
-/* Phones: the slots fill the width, the groups slide sideways and the search takes its own line. */
+/*
+ * Phones: the slots fill the width, the groups slide sideways and the search takes its own line. The slots pin under
+ * the header while the shop scrolls under them, so the build stays in sight while its items are picked.
+ */
 @media (max-width: 899.98px) {
   .wiki-build-slots {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    position: sticky;
+    z-index: 3;
+    top: var(--wiki-header-height);
+    /* As large as a phone's width allows, and no larger on a wider screen. */
+    grid-template-columns: repeat(6, minmax(0, 64px));
     gap: 8px;
+    /* To the edges of the editor's frame, whose padding is 12px on phones; room above for the slots' numbers. */
+    margin: -6px -12px 0;
+    padding: 12px 12px 10px;
+    /* The colour of the editor's frame over the page, opaque so the shop passes under it unseen. */
+    background: color-mix(in srgb, var(--aov-surface) 55%, var(--aov-wiki-night));
+    box-shadow: 0 1px 0 var(--aov-line);
   }
   .wiki-build-slot-line > button {
     margin-inline-start: 0;
@@ -243,8 +256,9 @@
   .wiki-build-shop-search {
     width: 100%;
   }
+  /* Tiles keep about their phone size on a wider screen: more of them to a row, not four stretched ones. */
   .wiki-build-shop > ul {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
     gap: 6px;
   }
   .wiki-build-ware {

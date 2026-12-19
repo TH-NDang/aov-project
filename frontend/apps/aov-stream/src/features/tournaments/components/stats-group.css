@@ -1,0 +1,21 @@
+/* A group of the statistics: its parts closer to each other than to the next group, with no rule between groups. */
+.tn-stats-group {
+  min-width: 0;
+}
+.tn-stats-group + .tn-stats-group {
+  margin-top: 32px;
+}
+.tn-stats-group-parts {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+}
+@media (max-width: 899.98px) {
+  .tn-stats-group + .tn-stats-group {
+    margin-top: 20px;
+  }
+  .tn-stats-group-parts {
+    gap: 28px;
+  }
+}

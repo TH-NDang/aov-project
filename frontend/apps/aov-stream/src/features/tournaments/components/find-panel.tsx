@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import type { Lane } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { GoLink } from "../../../components/go-link"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { gamesText, laneName } from "../../../lib/feed-words"
@@ -18,9 +19,17 @@ import type { FeedHero } from "../../../lib/game-feed"
 import { statsHref } from "../../../lib/statistics-routes"
 import { ChipGroup } from "./chips"
 import type { Finder, Spot } from "./find-question"
-import { ROLE_NAMES } from "./find-seat"
 import { HeroPortrait } from "./hero-portrait"
 import "./find-panel.css"
+
+/** What became of a hero in each role. */
+export const ROLE_NAMES: Record<HeroRole, readonly [string, string]> = {
+  pick: ["Đội này chọn", "This side picked"],
+  vs: ["Đối thủ chọn", "The opponent picked"],
+  ban: ["Bị cấm", "Banned"],
+  banA: ["Đội này cấm", "This side banned"],
+  banB: ["Đối thủ cấm", "The opponent banned"],
+}
 
 type Choice = { key: string; name: ReactNode; games: number; on: boolean; next: Question }
 
@@ -121,7 +130,7 @@ const BANNERS: [HeroRole, readonly [string, string]][] = [
 ]
 
 /**
- * What can be done with a hero on the board: leaving it, along with the player asked about where nothing would be found
+ * What can be done with a hero asked about: leaving it, along with the player asked about where nothing would be found
  * otherwise, another role, and its lane, its player or its turn.
  */
 export function FindPanel({
@@ -136,6 +145,7 @@ export function FindPanel({
   onAsk: (next: Question, spot: Spot) => void
 }) {
   const { text, languageTag } = useStreamLocale()
+  const compact = usePageLayout() === "compact"
   const { data, question, names } = finder
   const roles = roleChoices(data.feed.games, question, hero, role)
   const left = releasedHero(data.feed.games, question, role, hero)
@@ -159,7 +169,8 @@ export function FindPanel({
         <HeroPortrait hero={hero} />
         <span>
           <b>{hero.name}</b>
-          <small>{text(...ROLE_NAMES[role])}</small>
+          {/* A phone's sheet says the role in its heading already. */}
+          {!compact && <small>{text(...ROLE_NAMES[role])}</small>}
         </span>
         <GoLink
           to={statsHref(data.view.id, { hero, scope: data.period?.key })}
@@ -170,7 +181,7 @@ export function FindPanel({
       </div>
       <ul className="tn-find-moves">
         <li>
-          <button type="button" onClick={() => onAsk(left, `add-${banned ? "ban" : role}`)}>
+          <button type="button" onClick={() => onAsk(left, "search")}>
             {text(`Bỏ ${gone}`, `Remove ${gone}`)}
           </button>
         </li>

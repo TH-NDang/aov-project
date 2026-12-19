@@ -142,7 +142,6 @@
   }
   .tn-wings-row {
     --portrait: 36px;
-    border-bottom: 1px solid var(--hub-border);
   }
   .tn-wings-row > strong {
     width: 152px;

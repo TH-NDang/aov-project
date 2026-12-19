@@ -86,7 +86,7 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
 .tn-loadout-art > :first-child {
   display: flex;
 }
-/* The MVP of the game wears the plate across the foot of the hero, over the ring of its side. */
+/* The MVP of the game wears the star at the foot of the hero, over the ring of its side. */
 .tn-loadout-star {
   position: absolute;
   z-index: 1;

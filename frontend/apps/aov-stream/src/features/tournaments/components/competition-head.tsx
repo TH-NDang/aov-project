@@ -33,7 +33,8 @@ export function CompetitionHead({
   parts,
 }: {
   view: CompetitionView
-  trail: ReactNode
+  /** Where the page stands; a phone has a bar of its own instead. */
+  trail?: ReactNode
   head: RefObject<HTMLDivElement | null>
   stages: StageDoor
   /** The competition's buttons, such as Follow. */
@@ -63,7 +64,7 @@ export function CompetitionHead({
         bleeds
         className="tn-head"
       >
-        <div className="tn-head-trail">{trail}</div>
+        {trail && <div className="tn-head-trail">{trail}</div>}
         <header className="tn-head-main">
           <span data-place-mark="">
             <CompetitionLogo

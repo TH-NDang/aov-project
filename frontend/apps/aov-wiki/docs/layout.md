@@ -258,6 +258,11 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   khác theo tên (`orderTierOptions` trong `skin-groups.ts`).
 - Compact: ô chọn tướng (cả hàng) và nút Lọc dính dưới header; bậc, cách sở hữu và cách xếp nằm trong
   `PublicFilterSheet`. Bộ lọc đang chọn hiện thành chip bỏ được dưới thanh công cụ, kèm số kết quả.
+- Danh sách chọn tướng của bộ lọc (`HeroFilter` trong `skin-filters.tsx`, dùng chung `HeroQuickSwitch`) liệt kê mọi
+  tướng, kể cả tướng chưa có trang phục (số 0 nhạt ở chân ảnh). Hàng "Xếp theo: Tên A–Z / Nhiều trang phục" ở đầu danh
+  sách đổi cách xếp; "Nhiều trang phục" chia hai nhóm "Có trang phục" (nhiều trước, bằng nhau theo tên) và "Chưa có trang
+  phục" (theo tên), vẫn theo ô tìm, vị trí và vai trò; lựa chọn lưu trong trình duyệt (`hero-list-order.ts`). Chọn một
+  tướng chưa có trang phục thì trang báo "<tướng> chưa có trang phục" kèm nút "Xem mọi trang phục".
 - Mỗi tướng là một hàng thẻ. Trên wide hàng chỉ gồm thẻ trọn vẹn (8, 7 hoặc 6 thẻ theo độ rộng, `skin-columns.ts`), cuối
   hàng là ô "+N trang phục khác" mở hết hàng tại chỗ; "Thu gọn" ở tiêu đề hàng gấp lại. Trên compact mỗi hàng vuốt ngang,
   kích thước chọn sao cho thẻ cuối bị mép màn hình cắt (khoảng 2,5 thẻ trên điện thoại) để báo còn nữa. Khi chỉ có một

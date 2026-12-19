@@ -49,6 +49,12 @@
   /* Short facts in a row (MetaFacts of @aov/ui): lavender pictures, round plates. */
   --aov-facts-icon: var(--aov-accent);
   --aov-facts-chip-radius: var(--aov-radius-pill);
+  /* What a lettered mark (LabelMark of @aov/ui) opens: the night of the dark theme on both, so the marks glow on it. */
+  --aov-mark-panel-ground: var(--aov-stream-ink);
+  --aov-mark-panel-ink: var(--aov-stream-mist);
+  --aov-mark-panel-soft: var(--aov-stream-text-soft);
+  --aov-mark-panel-edge: var(--aov-stream-indigo-line);
+  --aov-mark-panel-ring: var(--hub-accent);
   /* Small capitals and labels written on artwork, which stays dark in both themes. */
   --hub-art-accent: var(--aov-stream-tan);
   --hub-indigo: var(--aov-info);
@@ -497,92 +503,42 @@ button:disabled {
     font-size: 14px;
     font-weight: 600;
   }
-  /* The search's own screen covers the page under the bar, so the tab row under it steps aside meanwhile. */
-  .hub-search-sheet-open .hub-topnav {
-    display: none !important;
-  }
 }
 /*
- * Compact: the brand row scrolls away and the tab row under it stays pinned, thinner once the page is scrolled. What
- * the row gives up comes back as a margin, so the page under it never moves.
+ * Compact: the bar at the top scrolls away with the page. The main places, the search and the account are in the bar
+ * at the bottom of the screen (stream-phone-dock.css), within reach of a thumb. The tabs of a page pin at the top of
+ * the window, or under the page's own bar (PageBar) where it has one.
  */
 @media (max-width: 899.98px) {
   .hub-shell {
-    --hub-tabs: 42px;
-    /* Where the tabs of a page pin: under the row and its line. */
-    --hub-pinned: 43px;
-    --hub-stuck: 37px;
+    --hub-pinned: env(safe-area-inset-top, 0px);
+    --hub-stuck: var(--hub-pinned);
+    --hub-stack: var(--hub-pinned);
   }
-  .hub-shell[data-scrolled] {
-    --hub-tabs: 36px;
-    --hub-pinned: 37px;
+  .hub-shell:has(> .page-bar) {
+    --hub-pinned: calc(56px + env(safe-area-inset-top, 0px));
   }
-  /* A page whose own tabs pin under the row has both over its content: the tabs and their line take 45px at most. */
+  /* A page whose own tabs pin has them over its content: the tabs and their line take 45px at most. */
   .hub-shell:has(.tn-sticky-tabs, .cp-tabs:not([data-flush])) {
     --hub-stack: calc(var(--hub-pinned) + 45px);
   }
   .hub-topbar {
     top: calc(-1 * var(--hub-topbar));
-    margin-bottom: calc(42px - var(--hub-tabs));
   }
   .hub-search-open {
     top: 0;
   }
-  .hub-topbar-inner {
-    flex-wrap: wrap;
-    gap: 0 8px;
-    height: auto;
-  }
-  .hub-brand-group,
-  .hub-topbar-actions {
-    height: var(--hub-topbar);
-  }
   .hub-topbar-actions {
     gap: 6px;
-  }
-  .hub-topnav,
-  .hub-search-open .hub-topnav {
-    display: flex;
-    flex: 1 0 100%;
-    gap: 0;
-    height: var(--hub-tabs);
-    margin: 0 calc(-1 * var(--hub-gutter));
-    padding: 0 calc(var(--hub-gutter) - 12px);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    border-top: 1px solid var(--hub-bar-line);
-    scrollbar-width: none;
-    transition: height 160ms;
-  }
-  .hub-topnav::-webkit-scrollbar {
-    display: none;
-  }
-  /* As wide as its words: more sections scroll in from the side instead of sharing out the width. */
-  .hub-topnav > a {
-    flex: none;
-    padding: 0 12px;
-  }
-  .hub-shell[data-scrolled] .hub-topnav > a {
-    font-size: 13px;
-  }
-  .hub-shell[data-scrolled] .hub-topnav > a > svg {
-    width: 16px;
-    height: 16px;
   }
   .stream-brand > img {
     width: 32px;
     height: 32px;
   }
 }
-/*
- * While the room of a match is in the window the bar scrolls with the page, so it never comes over the video. Its tabs
- * then shrink at once: by degrees they would nudge the page, and the video with it.
- */
+/* While the room of a match is in the window the bar scrolls with the page, so it never comes over the video. */
 html[data-room] .hub-topbar {
   position: static;
-}
-html[data-room] .hub-topnav {
-  transition: none;
 }
 /* ---------- Side column parts: a title with at most one link, then rows ---------- */
 .hub-card {

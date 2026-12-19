@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useMemo, type ReactNode } from "react"
 import { Link, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
@@ -7,6 +7,7 @@ import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { dayRange } from "../../../components/community-ui"
 import { CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { StreamIcon } from "../../../components/stream-icon"
+import { TeamName } from "../../../components/team-name"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionChampion } from "../../../lib/champion-model"
@@ -20,7 +21,8 @@ import "./event-parts.css"
 /** The main event and the parts of the competition being read; null while they load and for an event without parts. */
 export function useEventParts(view: CompetitionView | undefined) {
   const family = useQuery({ ...eventFamilyQuery(view ? mainEventOf(view) : ""), enabled: !!view })
-  return view && family.data ? eventParts(view, family.data) : null
+  // The same parts from one drawing of the page to the next, so the tabs that take them need not be drawn again.
+  return useMemo(() => (view && family.data ? eventParts(view, family.data) : null), [view, family.data])
 }
 
 /**
@@ -194,7 +196,10 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
             name={won.winner.shortName || won.winner.name}
           />
           <span>
-            <b>{won.winner.name}</b> {text("vô địch", "won it")}
+            <b>
+              <TeamName wide={won.winner.name} compact={won.winner.shortName || won.winner.name} />
+            </b>{" "}
+            {text("vô địch", "won it")}
           </span>
         </div>
       ) : null}

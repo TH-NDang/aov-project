@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode, type RefObject } from "react"
 import { Link, type LinkProps } from "react-router"
-import { GameIcon } from "@aov/ui/components/game-icons"
+import { GameIcon, type GameIconName } from "@aov/ui/components/game-icons"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
 import { useWayUp } from "../lib/use-way-up"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
@@ -16,7 +17,7 @@ export type Step = { to: string; name: string }
 /** The sections of the bar, which every trail starts from. */
 export function useSections() {
   const { text } = useStreamLocale()
-  const section = (to: string, name: string, icon: "trophy-cup" | "newspaper"): Place => ({
+  const section = (to: string, name: string, icon: GameIconName): Place => ({
     to,
     name,
     mark: <GameIcon name={icon} size={16} />,
@@ -24,6 +25,7 @@ export function useSections() {
   return {
     tournaments: section("/competitions", text("Giải đấu", "Tournaments"), "trophy-cup"),
     feed: section("/", text("Bảng tin", "Feed"), "newspaper"),
+    people: section(lastPeopleList(), text(...PEOPLE_PLACE_NAME), "three-friends"),
   }
 }
 
@@ -40,7 +42,7 @@ export function UpLink({ to, ...props }: Omit<LinkProps, "to" | "onClick"> & { t
       to={to}
       onClick={(event) => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-        const back = wayUp(to.split(/[?#]/)[0]!)
+        const back = wayUp(to)
         if (!back) return
         event.preventDefault()
         back()
@@ -52,26 +54,38 @@ export function UpLink({ to, ...props }: Omit<LinkProps, "to" | "onClick"> & { t
 /**
  * Where a page stands: the pages above it, each of which it leads to, back to where the reader left it if they came
  * from it, then the page itself when its head does not name it or another one can be chosen in its place. `steps` lead
- * to the pages beside it.
+ * to the pages beside it. A phone has no trail of places: one way back, "‹" and the page just above, as the bar of a
+ * page of its own has.
  */
 export function PlaceTrail({ places, current, steps }: { places: Place[]; current?: ReactNode; steps?: ReactNode }) {
   const { text } = useStreamLocale()
   const compact = usePageLayout() === "compact"
+  const up = places.at(-1)
+  if (compact)
+    return (
+      <nav className="wy" aria-label={text("Vị trí của trang", "Where this page is")}>
+        {up && (
+          <UpLink className="wy-back" to={up.to} title={up.name}>
+            <StreamIcon name="chevronLeft" size={20} />
+            {up.mark && <span className="wy-back-mark">{up.mark}</span>}
+            <span>{up.short || up.name}</span>
+          </UpLink>
+        )}
+        {current && <span className="wy-back-current">{current}</span>}
+        {steps}
+      </nav>
+    )
   return (
     <nav className="wy" aria-label={text("Vị trí của trang", "Where this page is")}>
       <ol className="wy-trail">
-        {places.map((place, at) => {
-          // On a phone the section is its sign alone, the bar above already naming it, and so is a place on the way.
-          const sign = compact && !!place.mark && (at === 0 || at < places.length - 1)
-          return (
-            <li key={at} data-sign={sign || undefined}>
-              <UpLink to={place.to} aria-label={sign ? place.name : undefined}>
-                {place.mark}
-                {!sign && <span>{(compact && place.short) || place.name}</span>}
-              </UpLink>
-            </li>
-          )
-        })}
+        {places.map((place, at) => (
+          <li key={at}>
+            <UpLink to={place.to} title={place.short && place.short !== place.name ? place.name : undefined}>
+              {place.mark}
+              <span>{place.short || place.name}</span>
+            </UpLink>
+          </li>
+        ))}
         {current && <li aria-current="page">{current}</li>}
       </ol>
       {steps}
@@ -145,6 +159,7 @@ export function PlaceBar({
   head,
   places,
   name,
+  whole,
   mark,
   tabs,
   steps,
@@ -152,6 +167,8 @@ export function PlaceBar({
   head: RefObject<HTMLElement | null>
   places: Place[]
   name: string
+  /** The whole name, when `name` is a short form of it. */
+  whole?: string
   mark?: ReactNode
   tabs?: ReactNode
   steps?: ReactNode
@@ -181,7 +198,7 @@ export function PlaceBar({
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           >
             {mark}
-            <span>{name}</span>
+            <span title={whole && whole !== name ? whole : undefined}>{name}</span>
           </button>
         </div>
         {tabs}

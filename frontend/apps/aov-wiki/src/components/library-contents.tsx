@@ -1,5 +1,5 @@
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@aov/ui/components/sheet"
 import { WikiIcon } from "./wiki-icon"
 import { useWikiContext, wikiText, useWikiText } from "../context/wiki-context"
@@ -9,8 +9,11 @@ import type { WikiSectionKey } from "../lib/wiki-sections"
 import { SITE_NAME } from "../lib/seo/page-meta"
 import "./library-contents.css"
 
-/** How a compact layout reaches every section: a button in the header and the full list in a side sheet. */
-export function LibraryContents({ active }: { active?: WikiSectionKey }) {
+/**
+ * How a compact layout reaches every section: a button (the phone bar's by default, or `trigger`) and the full list in
+ * a sheet.
+ */
+export function LibraryContents({ active, trigger }: { active?: WikiSectionKey; trigger?: ReactNode }) {
   const wide = usePageLayout() === "wide"
   const { locale } = useWikiContext()
   const t = useWikiText()
@@ -18,9 +21,11 @@ export function LibraryContents({ active }: { active?: WikiSectionKey }) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <button type="button" className="wiki-compact-button" aria-label={t("Mở mục lục", "Open contents")}>
-          <WikiIcon name="sections" weight="bold" />
-        </button>
+        {trigger ?? (
+          <button type="button" className="wiki-compact-button" aria-label={t("Mở mục lục", "Open contents")}>
+            <WikiIcon name="sections" weight="bold" />
+          </button>
+        )}
       </SheetTrigger>
       <SheetContent side="right" className="wiki-library-sheet" showCloseButton={false}>
         <div className="wiki-library-sheet-heading">

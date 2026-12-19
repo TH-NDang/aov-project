@@ -151,6 +151,10 @@
 .tn-peek-side[data-map="RED"] {
   --side: var(--hub-red);
 }
+/* Only a phone, which stacks the teams, names whose heroes a line holds. */
+.tn-peek-side-team {
+  display: none;
+}
 .tn-peek-side[data-slot="b"] {
   justify-content: start;
 }
@@ -302,18 +306,122 @@
   text-underline-offset: 3px;
 }
 @media (max-width: 899.98px) {
-  /* The phone's sheet spans the screen: faces grow with it a little, the game's column stays tight. */
+  /*
+   * The phone's sheet spans the screen and has the room a finger needs: a game is its own block, the game and its length
+   * and MVP on a line, then each team on a line of its own with its logo, its heroes large enough to tap, and its bans.
+   */
   .tn-peek {
-    --face: clamp(18px, 5.6vw, 24px);
+    --face: clamp(30px, 9vw, 40px);
+    --ban: clamp(26px, 7.4vw, 32px);
   }
   .tn-peek-head {
     padding-inline: 2px;
   }
+  .tn-peek-line {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .tn-peek-team {
+    --stream-image-size: 36px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .tn-peek-score {
+    font-size: 24px;
+    line-height: 28px;
+  }
   .tn-peek-games {
-    padding-inline: 0;
+    gap: 0;
+    padding: 0;
   }
   .tn-peek-games > li {
-    --peek-mid: 70px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "mid"
+      "a"
+      "b";
+    gap: 8px;
+    padding: 12px 0;
+  }
+  .tn-peek-games > li + li {
+    padding-top: 12px;
+  }
+  /* The team's logo, its heroes and VICTORY on one line; its bans, small and grey, under the heroes. */
+  .tn-peek-side {
+    display: grid;
+    grid-template-columns: 28px auto minmax(0, 1fr);
+    grid-template-areas:
+      "team faces won"
+      ". bans bans";
+    align-items: center;
+    justify-content: stretch;
+    gap: 4px 10px;
+  }
+  .tn-peek-side[data-slot="a"] {
+    grid-area: a;
+  }
+  .tn-peek-side[data-slot="b"] {
+    grid-area: b;
+  }
+  .tn-peek-side-team {
+    --stream-image-size: 28px;
+    --stream-image-radius: 6px;
+    display: inline-flex;
+    grid-area: team;
+  }
+  .tn-peek-side[data-lost] > .tn-peek-side-team {
+    opacity: 0.62;
+  }
+  .tn-peek-faces,
+  .tn-peek-side[data-slot="b"] > .tn-peek-faces {
+    grid-area: faces;
+    gap: 3px;
+  }
+  .tn-peek-under,
+  .tn-peek-side[data-slot="b"] > .tn-peek-under {
+    display: contents;
+  }
+  .tn-peek-won {
+    --victory-size: 12px;
+    grid-area: won;
+    justify-self: start;
+  }
+  /* Bans nearly as large as the picks, so each hero can be told and tapped; a touch lighter grey at this size. */
+  .tn-peek-bans,
+  .tn-peek-side[data-slot="b"] .tn-peek-bans {
+    --aov-ban-filter: grayscale(1) brightness(0.72);
+    grid-area: bans;
+    flex-direction: row-reverse;
+    justify-self: start;
+    gap: 3px;
+    margin: 0;
+  }
+  .tn-peek-sign {
+    width: 14px;
+    height: 14px;
+  }
+  .tn-peek-mid {
+    grid-area: mid;
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  /* The game's number opens the game: a tap target, not a word. */
+  .tn-peek-open {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    gap: 4px;
+    padding: 0 10px;
+    border-radius: var(--aov-radius-control);
+    background: color-mix(in srgb, var(--hub-text) 7%, transparent);
+    font-size: 13px;
+  }
+  .tn-peek-mvp {
+    margin-left: auto;
   }
   /* The game's MVP by name alone, in the gold of the frame on their hero, so a long name keeps the room; the plate
      stays for a screen reader. */
@@ -329,6 +437,19 @@
     color: var(--aov-medal-gold);
   }
   .tn-peek-foot {
-    padding-inline: 2px;
+    padding: 10px 2px 4px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  /* The way on is a button under the thumb, pinned to the sheet's foot (data-sheet-foot). */
+  .tn-peek-more {
+    min-height: 40px;
+    gap: 4px;
+    padding-inline: 16px 12px;
+    border-radius: var(--aov-radius-pill);
+    background: var(--hub-accent-soft);
+  }
+  .tn-peek-more:hover {
+    text-decoration: none;
   }
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { EntityPageLink, GoLink } from "../../../components/go-link"
+import { EntityPageLink, EntityPicture, GoLink } from "../../../components/go-link"
 import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
@@ -8,11 +8,15 @@ import { competitionChampion } from "../../../lib/champion-model"
 import { gamesText } from "../../../lib/feed-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { teamHeroes, teamTally, type TeamRecord } from "../../../lib/team-draft-model"
-import { ClubSeason } from "./club-season"
+import { ClubMatches } from "./club-matches"
+import { ClubStages } from "./club-stages"
 import type { StatsData } from "./stats-data"
 import "./club-head.css"
 
-/** A team on a stage of its own light: what it won and lost, how many heroes it played, and its season game by game. */
+/**
+ * A team on a stage of its own light: what it won and lost, how many heroes it played, its season stage by stage and
+ * its matches, the latest first.
+ */
 export function ClubHead({ data, record }: { data: StatsData; record: TeamRecord }) {
   const { text, languageTag } = useStreamLocale()
   const { view, period } = data
@@ -43,7 +47,9 @@ export function ClubHead({ data, record }: { data: StatsData; record: TeamRecord
       className="tn-club-head"
     >
       <div className="tn-club-head-team">
-        <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
+        <EntityPicture kind="TEAM" id={team && record.teamId}>
+          <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
+        </EntityPicture>
         <div>
           {competitionChampion(view)?.winner.id === record.teamId && (
             <p className="tn-club-head-title">
@@ -62,7 +68,8 @@ export function ClubHead({ data, record }: { data: StatsData; record: TeamRecord
           </p>
         </div>
       </div>
-      <ClubSeason key={`${record.teamId}:${period?.key}`} view={view} record={record} />
+      <ClubStages view={view} record={record} most={record.games.length} />
+      <ClubMatches view={view} record={record} />
     </Stage>
   )
 }

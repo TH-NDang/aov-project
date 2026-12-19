@@ -57,9 +57,28 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2px 20px;
   }
+  /* Teams go by their short names on a phone, so three stand on a line. */
+  .pt-cards[data-kind="TEAM"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 12px;
+  }
+  /* A phone list is a step smaller: a smaller logo, the name and its line a size down, so more of a name shows. */
+  .pt-cards {
+    --stream-image-size: 36px;
+  }
   .pt-card {
     gap: 10px;
-    padding-block: 8px;
+    padding-block: 7px;
+  }
+  .pt-card-text > a,
+  .pt-card-text > b {
+    font-size: 14px;
+    line-height: 19px;
+  }
+  .pt-card-text > small {
+    gap: 5px;
+    font-size: 12px;
+    line-height: 16px;
   }
   /* One card alone takes the whole row, so its name is not cut beside an empty column. */
   .pt-card:only-child {

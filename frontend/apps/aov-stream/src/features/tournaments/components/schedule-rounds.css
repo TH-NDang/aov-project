@@ -192,7 +192,7 @@
   display: grid;
   min-height: 38px;
   align-items: stretch;
-  grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: 46px minmax(0, 1fr) 16px minmax(0, 1fr);
   color: var(--hub-text);
   font-variant-numeric: tabular-nums;
 }
@@ -226,6 +226,20 @@
 }
 .tn-roundbox-match[data-live] {
   background: color-mix(in srgb, var(--hub-red) 8%, transparent);
+}
+/* Between the scores, the mark that the match opens at a glance: quiet at rest, lit on the line pointed at. */
+.tn-roundbox-more {
+  display: grid;
+  place-items: center;
+  color: var(--hub-muted);
+  opacity: 0.7;
+  transition:
+    color 160ms,
+    opacity 160ms;
+}
+.tn-roundbox-match:is(:hover, :focus-visible) .tn-roundbox-more {
+  color: var(--hub-accent-strong);
+  opacity: 1;
 }
 /* One side: its name, logo and score, mirrored on the side of team B so the scores meet in the middle. */
 .tn-roundbox-side {

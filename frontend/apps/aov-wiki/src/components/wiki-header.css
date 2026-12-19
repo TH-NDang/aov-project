@@ -310,10 +310,14 @@
   background: color-mix(in srgb, var(--aov-wiki-bar) calc((1 - var(--header-solid, 0)) * 55%), transparent);
   backdrop-filter: blur(calc((1 - var(--header-solid, 0)) * 4px));
 }
-/* In the phone's settings sheet the language switch takes the width of the selects beside it, with taller targets. */
+/* In the phone's settings sheet the language switch takes at least the width of the selects beside it, with taller
+   targets; a language name never breaks over two lines. */
 .wiki-preferences-mobile .wiki-preference-segment {
-  width: 47%;
+  width: auto;
+  min-width: 47%;
 }
 .wiki-preferences-mobile .wiki-preference-segment > button {
   height: 38px;
+  padding-inline: 10px;
+  white-space: nowrap;
 }

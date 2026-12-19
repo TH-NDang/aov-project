@@ -70,7 +70,7 @@
 }
 @media (max-width: 899.98px) {
   .wiki-build-spell-ring {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
     gap: 4px;
   }
   .wiki-build-spell-choice {
