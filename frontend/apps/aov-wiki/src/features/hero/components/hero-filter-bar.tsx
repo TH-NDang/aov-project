@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import { useState, type ReactNode, type Ref } from "react"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { HeroGlyph } from "../../../components/hero-glyph"
 import { WikiIcon } from "../../../components/wiki-icon"
@@ -7,7 +7,7 @@ import { heroOptionShort } from "../../../lib/hero-classifications"
 import type { HeroSort } from "../../../lib/hero-order"
 import { HeroFilterTiles, type HeroFilterGroup } from "./hero-filter-tiles"
 import { HeroSortMark, sortName } from "./hero-sort-mark"
-import "./hero-phone-dock.css"
+import "./hero-filter-bar.css"
 
 const tiles = (group: HeroFilterGroup) => (
   <HeroFilterTiles
@@ -20,10 +20,10 @@ const tiles = (group: HeroFilterGroup) => (
   />
 )
 
-type DockSheet = "position" | "role" | "more" | "sort"
+type BarSheet = "position" | "role" | "more" | "sort"
 
-/** What a dock button shows of its groups: the chosen marks, or the group's own mark when nothing is chosen. */
-function DockFace({ groups, idle, name }: { groups: readonly HeroFilterGroup[]; idle: ReactNode; name: string }) {
+/** What a button of the bar shows of its groups: the chosen marks, or the group's own mark when nothing is chosen. */
+function BarFace({ groups, idle, name }: { groups: readonly HeroFilterGroup[]; idle: ReactNode; name: string }) {
   const { locale } = useWikiContext()
   const chosen = groups.flatMap((group) => group.options.filter((option) => group.selected.includes(option.value)))
   const word =
@@ -34,23 +34,25 @@ function DockFace({ groups, idle, name }: { groups: readonly HeroFilterGroup[]; 
         : name
   return (
     <>
-      <span className="wiki-hero-dock-marks" data-chosen={chosen.length > 0 || undefined}>
+      <span className="wiki-hero-bar-marks" data-chosen={chosen.length > 0 || undefined}>
         {chosen.length
           ? chosen.slice(0, 3).map((option) => <HeroGlyph key={option.value} name={option.glyph} />)
           : idle}
       </span>
-      <span className="wiki-hero-dock-name">{word}</span>
+      <span className="wiki-hero-bar-name">{word}</span>
     </>
   )
 }
 
 /**
- * The filters and the order of the library on a phone, as a dock under the thumb: four buttons fixed to the bottom of
- * the screen (lanes, roles, more filters, order), each showing what is chosen. A button opens a short sheet with only
- * its own choices, as large tiles that apply as they are tapped; the list above stays free of controls and starts on
- * the first screen (the owner's choice B, 2026-12-14).
+ * The filters and the order of the library on a phone, as a bar pinned under the header with the list it narrows:
+ * lanes, roles, more filters, order, and a way back to every hero while filtered. Each button shows what is chosen and
+ * opens a short sheet from the bottom with only its own choices, as large tiles that apply as they are tapped. The bar
+ * follows the header as it tucks away (`data-under-header`); the list's name rises into the header once the bar pins
+ * (owner, 19/12/2026: the filters were a dock at the bottom of the screen until then).
  */
-export function HeroPhoneDock({
+export function HeroFilterBar({
+  ref,
   groups,
   sorts,
   sort,
@@ -58,18 +60,21 @@ export function HeroPhoneDock({
   onClear,
   found,
 }: {
+  ref?: Ref<HTMLDivElement>
   groups: readonly HeroFilterGroup[]
   sorts: readonly HeroSort[]
   sort: HeroSort
   onSort: (sort: HeroSort) => void
-  onClear: (keys: readonly HeroFilterGroup["key"][]) => void
+  /** Clears the groups named, or every group when none is named. */
+  onClear: (keys?: readonly HeroFilterGroup["key"][]) => void
   found: number
 }) {
   const { locale } = useWikiContext()
-  const [open, setOpen] = useState<DockSheet | null>(null)
+  const [open, setOpen] = useState<BarSheet | null>(null)
   const lanes = groups.filter((group) => group.key === "position")
   const roles = groups.filter((group) => group.key === "role")
   const more = groups.filter((group) => group.key === "difficulty" || group.key === "changed")
+  const filtered = groups.some((group) => group.selected.length > 0)
   const sheetGroups = open === "position" ? lanes : open === "role" ? roles : open === "more" ? more : []
   const moreName = wikiText(locale, "Lọc thêm", "More")
   const sheetTitle =
@@ -78,10 +83,10 @@ export function HeroPhoneDock({
       : open === "more"
         ? moreName
         : (sheetGroups[0]?.label ?? "")
-  const button = (sheet: DockSheet, face: ReactNode) => (
+  const button = (sheet: BarSheet, face: ReactNode) => (
     <button
       type="button"
-      className="wiki-hero-dock-button"
+      className="wiki-hero-bar-button"
       aria-haspopup="dialog"
       aria-expanded={open === sheet}
       onClick={() => setOpen(sheet)}
@@ -91,40 +96,59 @@ export function HeroPhoneDock({
   )
   return (
     <>
-      <div className="wiki-hero-dock-room" aria-hidden="true" />
-      <nav className="wiki-hero-dock" aria-label={wikiText(locale, "Lọc và xếp tướng", "Filter and sort heroes")}>
-        {button("position", <DockFace groups={lanes} name={lanes[0]?.label ?? ""} idle={<HeroGlyph name="mid" />} />)}
-        {button("role", <DockFace groups={roles} name={roles[0]?.label ?? ""} idle={<HeroGlyph name="warrior" />} />)}
-        {more.length > 0 &&
-          button("more", <DockFace groups={more} name={moreName} idle={<HeroGlyph name="medium" />} />)}
-        {sorts.length > 1 &&
-          button(
-            "sort",
-            <>
-              <span className="wiki-hero-dock-marks">
-                <HeroSortMark sort={sort} size={20} />
+      <div ref={ref} className="wiki-hero-bar" data-under-header>
+        <div
+          className="wiki-hero-bar-plate"
+          role="group"
+          aria-label={wikiText(locale, "Lọc và xếp tướng", "Filter and sort heroes")}
+        >
+          {button("position", <BarFace groups={lanes} name={lanes[0]?.label ?? ""} idle={<HeroGlyph name="mid" />} />)}
+          {button("role", <BarFace groups={roles} name={roles[0]?.label ?? ""} idle={<HeroGlyph name="warrior" />} />)}
+          {more.length > 0 &&
+            button("more", <BarFace groups={more} name={moreName} idle={<HeroGlyph name="medium" />} />)}
+          {sorts.length > 1 &&
+            button(
+              "sort",
+              <>
+                <span className="wiki-hero-bar-marks">
+                  <HeroSortMark sort={sort} size={20} />
+                </span>
+                <span className="wiki-hero-bar-name">{sortName(locale, sort)}</span>
+              </>,
+            )}
+          {filtered && (
+            <button
+              type="button"
+              className="wiki-hero-bar-button"
+              data-clear
+              aria-label={wikiText(locale, "Xóa bộ lọc", "Clear filters")}
+              onClick={() => onClear()}
+            >
+              <span className="wiki-hero-bar-marks">
+                <WikiIcon name="close" size={18} />
               </span>
-              <span className="wiki-hero-dock-name">{sortName(locale, sort)}</span>
-            </>,
+              <span className="wiki-hero-bar-name">{wikiText(locale, "Xóa", "Clear")}</span>
+            </button>
           )}
-      </nav>
+        </div>
+      </div>
       <PublicDrawer open={open !== null} onOpenChange={(next) => !next && setOpen(null)}>
         <PublicDrawerContent title={sheetTitle} aria-describedby={undefined}>
           {open === "sort" ? (
-            <div className="wiki-hero-dock-sorts" role="radiogroup" aria-label={sheetTitle}>
+            <div className="wiki-hero-bar-sorts" role="radiogroup" aria-label={sheetTitle}>
               {sorts.map((value) => (
                 <button
                   key={value}
                   type="button"
                   role="radio"
                   aria-checked={value === sort}
-                  className="wiki-hero-dock-sort"
+                  className="wiki-hero-bar-sort"
                   onClick={() => {
                     onSort(value)
                     setOpen(null)
                   }}
                 >
-                  <HeroSortMark sort={value} size={22} className="wiki-hero-dock-sort-mark" />
+                  <HeroSortMark sort={value} size={22} className="wiki-hero-bar-sort-mark" />
                   {sortName(locale, value)}
                   {value === sort && <WikiIcon name="check" size={18} />}
                 </button>
@@ -134,7 +158,7 @@ export function HeroPhoneDock({
             <>
               <div className="public-filter-body">
                 {sheetGroups.map((group) => (
-                  <fieldset key={group.key} className="wiki-hero-dock-group">
+                  <fieldset key={group.key} className="wiki-hero-bar-group">
                     {sheetGroups.length > 1 && <legend>{group.label}</legend>}
                     {tiles(group)}
                   </fieldset>

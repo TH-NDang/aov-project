@@ -1,0 +1,163 @@
+/*
+ * The filters of the hero library on a phone: a band pinned under the header, over the list it narrows. Before it pins
+ * its buttons stand as a row of tiles under the list's name; once the list scrolls under it the band takes the header's
+ * glass, so the header and the band read as one frosted band. The buttons have the cut corners of the sidebar's tiles,
+ * and one that holds a choice is lit like a chosen tile. The band never moves itself: the header slides it to the top
+ * of the screen and back as it tucks away (data-under-header, wiki-header.tsx).
+ */
+.wiki-hero-bar {
+  position: sticky;
+  /* Over the letter rail (30), which stands beside the list while the bar passes it on the way up: the rail would
+     otherwise cover the last button and take its taps. Under the header (40). */
+  z-index: 31;
+  top: var(--wiki-sticky-top);
+  margin: 0 calc(-1 * var(--wiki-gutter)) 8px;
+  border-bottom: 1px solid transparent;
+  padding: 4px var(--wiki-gutter) 5px;
+}
+.wiki-hero-bar[data-stuck] {
+  border-bottom-color: var(--header-line);
+  background: color-mix(in srgb, var(--aov-wiki-bar) 58%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.wiki-hero-bar-plate {
+  display: flex;
+  max-width: 560px;
+  gap: 4px;
+  margin: 0 auto;
+}
+.wiki-hero-bar-button {
+  --bar-button-cut: 5px;
+  --bar-button-rim: color-mix(in srgb, var(--wiki-edge) 38%, transparent);
+  --bar-button-panel: color-mix(in srgb, var(--aov-wiki-panel) 72%, transparent);
+  --wiki-hero-glyph-size: 20px;
+  --wiki-hero-glyph-color: var(--aov-muted);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-width: 0;
+  min-height: 46px;
+  flex: 1 1 0;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: 5px 4px 4px;
+  background: var(--bar-button-rim);
+  color: var(--aov-text-soft);
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  touch-action: manipulation;
+  clip-path: polygon(
+    var(--bar-button-cut) 0,
+    calc(100% - var(--bar-button-cut)) 0,
+    100% var(--bar-button-cut),
+    100% calc(100% - var(--bar-button-cut)),
+    calc(100% - var(--bar-button-cut)) 100%,
+    var(--bar-button-cut) 100%,
+    0 calc(100% - var(--bar-button-cut)),
+    0 var(--bar-button-cut)
+  );
+  transition: color 150ms ease-out;
+}
+/* The panel 1px inside the button: the button's own background shows around it as the rim. */
+.wiki-hero-bar-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  background: var(--bar-button-panel);
+  clip-path: inherit;
+  transition: background-color 150ms ease-out;
+  pointer-events: none;
+}
+.wiki-hero-bar-button:active,
+.wiki-hero-bar-button[aria-expanded="true"] {
+  --bar-button-panel: var(--aov-wiki-panel);
+}
+.wiki-hero-bar-button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -3px;
+}
+.wiki-hero-bar-button:has(.wiki-hero-bar-marks[data-chosen]) {
+  --bar-button-rim: color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent);
+  --bar-button-panel: color-mix(in srgb, var(--aov-wiki-gold) 14%, var(--aov-wiki-panel-deep));
+  --wiki-hero-glyph-color: var(--aov-accent);
+  color: var(--aov-accent-strong);
+}
+/* The way back to every hero: narrow, at the end of the row, only while a filter is on. */
+.wiki-hero-bar-button[data-clear] {
+  flex: 0 0 48px;
+  color: var(--aov-accent);
+}
+.wiki-hero-bar-marks {
+  display: flex;
+  height: 22px;
+  align-items: center;
+  gap: 2px;
+  color: var(--aov-muted);
+}
+.wiki-hero-bar-button[data-clear] .wiki-hero-bar-marks {
+  color: inherit;
+}
+.wiki-hero-bar-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The sheets of the bar: each order a full-width row with its mark; the order in force lit and ticked. */
+.wiki-hero-bar-sorts {
+  display: grid;
+  gap: 4px;
+  padding-block: 4px 8px;
+}
+.wiki-hero-bar-sort {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 12px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-category);
+  font-weight: 400;
+  text-align: left;
+}
+.wiki-hero-bar-sort > :last-child:not(.wiki-hero-bar-sort-mark) {
+  margin-left: auto;
+}
+.wiki-hero-bar-sort-mark {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-hero-bar-sort[aria-checked="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+}
+.wiki-hero-bar-sort[aria-checked="true"] .wiki-hero-bar-sort-mark {
+  color: var(--aov-accent);
+}
+.wiki-hero-bar-group {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.wiki-hero-bar-group > legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--drawer-muted, var(--aov-muted));
+  font: var(--wiki-type-meta);
+}
+
+/* While the list's code loads: the buttons' boxes, so nothing moves when the bar arrives (hero-loading.tsx). */
+.wiki-hero-bar-button[data-skeleton] {
+  --bar-button-panel: var(--aov-wiki-panel-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wiki-hero-bar-button,
+  .wiki-hero-bar-button::before {
+    transition: none;
+  }
+}
