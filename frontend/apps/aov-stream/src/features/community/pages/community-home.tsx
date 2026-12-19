@@ -26,6 +26,7 @@ import { FeedPages } from "../components/feed-pages"
 import { HomeCompetitions } from "../components/home-matches"
 import { useFollowedIds } from "../../../lib/community-queries"
 import { StreamHead } from "../../../components/stream-head"
+import { homeMeta } from "../../../lib/seo/page-meta"
 import { useScrollTuck } from "@aov/ui/hooks/use-scroll-tuck"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import "../components/community.css"
@@ -75,13 +76,7 @@ export function CommunityHome() {
         </>
       }
     >
-      <StreamHead
-        title={text("AOV Stream — Giải đấu Liên Quân Mobile", "AOV Stream — Arena of Valor esports")}
-        description={text(
-          "Lịch thi đấu, kết quả, bảng xếp hạng, đội tuyển và tuyển thủ các giải đấu Liên Quân Mobile.",
-          "Schedule, results, standings, teams and players of Arena of Valor tournaments.",
-        )}
-      />
+      <StreamHead {...homeMeta(text)} />
       <div className="cp-container">
         <section className="cp-home-feed">
           <div className="cp-feed-header" data-tucked={tucked || undefined}>

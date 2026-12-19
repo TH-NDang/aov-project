@@ -94,3 +94,10 @@ jobs:
           docker run --rm "${{ steps.name.outputs.ref }}" node --experimental-strip-types \
             --disable-warning=ExperimentalWarning --input-type=module \
             -e 'await import("/job/scripts/prerender-job.mts"); await import("/job/scripts/prerender.mts")'
+      # The same for Stream's job (ADR-062), whose renderer also needs React through @aov/ui's time-zone module.
+      - name: Load the Stream prerender job with this image's Node
+        if: matrix.image == 'web'
+        run: |
+          docker run --rm "${{ steps.name.outputs.ref }}" node --experimental-strip-types \
+            --disable-warning=ExperimentalWarning --input-type=module \
+            -e 'await import("/job/apps/aov-stream/scripts/prerender-job.mts"); await import("/job/apps/aov-stream/scripts/prerender.mts")'

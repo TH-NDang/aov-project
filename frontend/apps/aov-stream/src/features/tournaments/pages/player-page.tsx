@@ -27,6 +27,7 @@ import { playerCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
+import { playerMeta } from "../../../lib/seo/page-meta"
 import "../../../components/participant-list.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { TeamName } from "../../../components/team-name"
@@ -55,22 +56,7 @@ export function PlayerPage() {
       }
     >
       <StreamHead
-        title={
-          profile
-            ? text(
-                `${profile.player.nickname} — Tuyển thủ · AOV Stream`,
-                `${profile.player.nickname} — Player · AOV Stream`,
-              )
-            : text("Tuyển thủ — AOV Stream", "Player — AOV Stream")
-        }
-        description={
-          profile
-            ? text(
-                `${profile.player.nickname}, tuyển thủ Liên Quân Mobile: đội tuyển, các giải đã thi đấu và thành tích.`,
-                `${profile.player.nickname}, Arena of Valor player: teams, tournaments played and achievements.`,
-              )
-            : undefined
-        }
+        {...playerMeta(id, profile?.player ?? null, profile?.seasons[0]?.team ?? null, text)}
         noindex={!profile && competitions.isSuccess && !page.isPending}
       />
       <div className="cp-container pt-page" data-arrived={arrived || undefined}>

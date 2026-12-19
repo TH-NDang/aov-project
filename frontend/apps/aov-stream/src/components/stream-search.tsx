@@ -15,7 +15,9 @@ export type PageSearch = { value: string; onChange: (value: string) => void; pla
 /**
  * The search of the bar, which is also where its results are read: no page of results stands apart. As the reader
  * types it finds teams, players, staff, competitions, pages and posts, the closest name as a card and each group drawn
- * its own way; tabs over them open all of one kind, loading as the reader scrolls. Before any word it offers the last
+ * its own way; tabs over them open all of one kind, loading as the reader scrolls. Words that ask for a page (the
+ * schedule, the results, the videos, the Wiki for words about the game) lead to it first, and "a vs b" finds the
+ * matches of two teams. Before any word it offers the last
  * searches, the competitions under way and the teams seen last. Arrow keys move through what is offered, Enter opens
  * the marked one, Escape goes back to every kind, then clears the field, then closes. On wide screens the panel drops
  * under the field while it has the focus; on compact ones it is a screen of its own under the bar while `sheetOpen`.
@@ -40,7 +42,7 @@ export function StreamSearch({
   /** After a pick, which leaves the search for what was picked. */
   onDone: () => void
 }) {
-  const { text } = useStreamLocale()
+  const { text, languageTag } = useStreamLocale()
   const navigate = useNavigate()
   const [value, setValue] = useState(initial)
   const [tab, setTab] = useState<SearchTab>("all")
@@ -53,7 +55,7 @@ export function StreamSearch({
   const suggestions = useSearchSuggestions(value, sheet ? 4 : 3, shown)
   const sections = useSearchKindList(shown ? tab : "all", typed ? suggestions.term : "")
   const listed = !!typed || tab !== "all"
-  const options = listed ? searchOptions(suggestions.groups, tab, sections) : []
+  const options = listed ? searchOptions(suggestions.groups, tab, sections, languageTag) : []
   const marked = listed && options.length ? Math.min(Math.max(active, 0), options.length - 1) : active
   const panel = useRef<HTMLDivElement>(null)
 
@@ -81,8 +83,10 @@ export function StreamSearch({
       const option = options[marked]
       if (!option) return
       if (option.tab) return openTab(option.tab)
-      void navigate(option.to)
       finish()
+      // The Wiki is another site: its pages open as a link does.
+      if (option.href) window.location.assign(option.href)
+      else if (option.to) void navigate(option.to)
       return
     }
     const entry = startEntries.current[active]

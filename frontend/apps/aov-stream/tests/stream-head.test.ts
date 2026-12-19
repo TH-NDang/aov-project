@@ -1,6 +1,16 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { pageSummary, streamCanonical, streamHeadTags, streamOrigin } from "../src/lib/stream-head.ts"
+import {
+  pageSummary,
+  streamCanonical,
+  streamHeadTags,
+  streamImageUrl,
+  streamOrigin,
+  streamSiteUrl,
+  streamStructuredData,
+} from "../src/lib/stream-head.ts"
+
+const SITE = "https://athahub.com/stream"
 
 test("Stream reads its public origin from the Wiki address and has none without a real one", () => {
   assert.equal(streamOrigin("https://athahub.com/"), "https://athahub.com")
@@ -16,12 +26,15 @@ test("a canonical address keeps the app's base path, and home ends with a slash"
   assert.equal(streamCanonical("https://athahub.com", "/stream/", "/teams/t1"), "https://athahub.com/stream/teams/t1")
   assert.equal(streamCanonical("https://athahub.com", "/", "/credits"), "https://athahub.com/credits")
   assert.equal(streamCanonical(null, "/stream/", "/credits"), null)
+  assert.equal(streamSiteUrl("https://athahub.com", "/stream/"), SITE)
+  assert.equal(streamSiteUrl("https://athahub.com", "/"), "https://athahub.com")
+  assert.equal(streamSiteUrl(null, "/stream/"), null)
 })
 
 test("a public page names its canonical address, describes itself and is indexed", () => {
   const tags = streamHeadTags(
     { title: "Saigon Phantom — AOV Stream", description: "Đội tuyển", path: "/teams/t1", locale: "vi-VN" },
-    "https://athahub.com/stream/teams/t1",
+    SITE,
   )
   const find = (key: string) => tags.find(({ attrs }) => (attrs.rel ?? attrs.name ?? attrs.property) === key)
   assert.equal(find("canonical")?.attrs.href, "https://athahub.com/stream/teams/t1")
@@ -35,16 +48,74 @@ test("a public page names its canonical address, describes itself and is indexed
 
 test("an account page, a missing page and a build without a public address are not indexed", () => {
   const page = { title: "Tài khoản — AOV Stream", path: "/account", locale: "vi-VN", noindex: true }
-  for (const tags of [
-    streamHeadTags(page, "https://athahub.com/stream/account"),
-    streamHeadTags({ ...page, noindex: false }, null),
-  ]) {
+  for (const tags of [streamHeadTags(page, SITE), streamHeadTags({ ...page, noindex: false }, null)]) {
     const keys = tags.map(({ attrs }) => attrs.rel ?? attrs.name ?? attrs.property)
     assert.ok(keys.includes("robots"))
     assert.ok(!keys.includes("canonical"))
     assert.ok(!keys.includes("og:url"))
     assert.ok(!keys.includes("description"))
+    assert.ok(!tags.some(({ tag }) => tag === "script"), "nothing describes a page that is not indexed")
   }
+})
+
+test("a picture of the site is made absolute on the site's origin, and only http(s) is kept", () => {
+  assert.equal(streamImageUrl("/media/logo.png", SITE), "https://athahub.com/media/logo.png")
+  assert.equal(streamImageUrl("https://cdn.example/a.png", SITE), "https://cdn.example/a.png")
+  assert.equal(streamImageUrl("javascript:alert(1)", SITE), null)
+  assert.equal(streamImageUrl("", SITE), null)
+  assert.equal(streamImageUrl("/media/logo.png", null), null)
+})
+
+test("structured data names the site on home, the trail below it and what the page is about", () => {
+  const home = JSON.parse(
+    streamStructuredData({ title: "AOV Stream", description: "Giải", path: "/", locale: "vi-VN", home: true }, SITE)!,
+  )
+  assert.deepEqual(home["@graph"], [
+    { "@type": "WebSite", name: "AOV Stream", url: `${SITE}/`, description: "Giải", inLanguage: "vi-VN" },
+  ])
+  const team = JSON.parse(
+    streamStructuredData(
+      {
+        title: "A — AOV Stream",
+        path: "/teams/t1",
+        locale: "vi-VN",
+        image: "/media/a.png",
+        breadcrumbs: [
+          { name: "AOV Stream", path: "/" },
+          { name: "Đội tuyển", path: "/teams" },
+          { name: "A", path: "/teams/t1" },
+        ],
+        about: { "@type": "SportsTeam", name: "A" },
+      },
+      SITE,
+    )!,
+  )
+  const [trail, about] = team["@graph"]
+  assert.deepEqual(
+    trail.itemListElement.map((item: { position: number; item: string }) => [item.position, item.item]),
+    [
+      [1, `${SITE}/`],
+      [2, `${SITE}/teams`],
+      [3, `${SITE}/teams/t1`],
+    ],
+  )
+  assert.deepEqual(about, {
+    "@type": "SportsTeam",
+    name: "A",
+    url: `${SITE}/teams/t1`,
+    image: "https://athahub.com/media/a.png",
+  })
+})
+
+test("published text cannot close the structured data's script tag", () => {
+  const tags = streamHeadTags(
+    { title: "x", path: "/teams/t1", locale: "vi-VN", about: { "@type": "SportsTeam", name: "</script><b>" } },
+    SITE,
+  )
+  const data = tags.find(({ tag }) => tag === "script")!
+  assert.equal(data.attrs.type, "application/ld+json")
+  assert.ok(!data.text!.includes("<"))
+  assert.equal(JSON.parse(data.text!)["@graph"][0].name, "</script><b>")
 })
 
 test("a description cut from a biography ends on a whole word", () => {

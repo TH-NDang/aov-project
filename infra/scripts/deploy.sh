@@ -249,6 +249,10 @@ if $web || $wiki; then
     # 19/11/2026). The job says which, and the update goes on either way.
     docker compose run --rm --no-deps wiki-prerender || log "wiki-prerender failed; see above for what the Wiki serves."
 fi
+if $web || $community; then
+    # Stream's pages and its new builds go out the same way (ADR-062).
+    docker compose run --rm --no-deps stream-prerender || log "stream-prerender failed; see above for what Stream serves."
+fi
 
 if $proxy_image; then
     log "reverse-proxy: new Caddy image; requests pause for a few seconds while the container is replaced."

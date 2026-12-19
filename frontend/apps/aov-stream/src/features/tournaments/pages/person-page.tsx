@@ -24,6 +24,7 @@ import { peopleListPath } from "../../../lib/people-lists"
 import { personCompetitionsQuery } from "../../../lib/tournament-api"
 import { ParticipantMissing, Part, SeasonLine } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
+import { personMeta } from "../../../lib/seo/page-meta"
 import { TeamName } from "../../../components/team-name"
 
 /** Competitions shown before the rest unfold. */
@@ -46,19 +47,7 @@ export function PersonPage() {
   return (
     <StreamShell bar={<PageBar title={text("Nhân sự", "Staff")} name={profile?.name} up={peopleListPath("PERSON")} />}>
       <StreamHead
-        title={
-          profile
-            ? text(`${profile.name} — Nhân sự · AOV Stream`, `${profile.name} — Staff · AOV Stream`)
-            : text("Nhân sự — AOV Stream", "Staff — AOV Stream")
-        }
-        description={
-          profile
-            ? text(
-                `${profile.name}, nhân sự các giải Liên Quân Mobile: vai trò và các mùa giải đã tham gia.`,
-                `${profile.name}, Arena of Valor tournament staff: roles and seasons worked.`,
-              )
-            : undefined
-        }
+        {...personMeta(id, profile?.name ?? null, text)}
         noindex={!profile && competitions.isSuccess && !page.isPending}
       />
       <div className="cp-container pt-page" data-arrived={arrived || undefined}>

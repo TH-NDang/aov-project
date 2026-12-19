@@ -5,8 +5,8 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
-import { pageReferenceKey, plainReferences } from "../../../lib/reference-model"
-import { pageSummary } from "../../../lib/stream-head"
+import { pageReferenceKey } from "../../../lib/reference-model"
+import { profileMeta } from "../../../lib/seo/page-meta"
 import { regionKey, regionName } from "../../../components/community-ui"
 import { ReferenceText } from "../../../components/reference-text"
 import { useSections } from "../../../components/place-trail"
@@ -70,19 +70,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
   )
   return (
     <article className="cp-container pf-page">
-      <StreamHead
-        title={text(
-          `${content.name} — Hệ thống giải · AOV Stream`,
-          `${content.name} — Tournament circuit · AOV Stream`,
-        )}
-        description={
-          pageSummary(plainReferences(content.biography ?? "")) ||
-          text(
-            `${content.name}: các mùa giải, lịch thi đấu và kết quả Liên Quân Mobile.`,
-            `${content.name}: seasons, schedule and results of Arena of Valor tournaments.`,
-          )
-        }
-      />
+      <StreamHead {...profileMeta(profile, text("Hệ thống giải", "Tournament circuit"), text)} />
       <ProfileHead
         profile={profile}
         places={[tournaments]}
