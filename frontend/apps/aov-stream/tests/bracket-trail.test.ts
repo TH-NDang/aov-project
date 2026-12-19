@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { teamJourney } from "../src/lib/bracket-journey.ts"
 import { stageBracket } from "../src/lib/bracket-model.ts"
-import { FALL_RUN, trailLegs, type TrailMeasures } from "../src/lib/bracket-trail.ts"
+import { FALL_BEHIND, FALL_RUN, linkKey, trailLegs, wayLinks, type TrailMeasures } from "../src/lib/bracket-trail.ts"
 import { competition, loserOf, on, winnerOf } from "./fixtures/competition.ts"
 
 // Six teams as AOG Winter 2026 played them: two upper semifinals, their losers meet the 5th and 6th seeds.
@@ -24,11 +24,12 @@ const legs = (team: string) => trailLegs(teamJourney(layout, team), measures)
 const columnOf = (key: string) => layout.nodes.find((node) => node.entry.match.key === key)!.column
 const xs = (d: string) => [...d.matchAll(/[MH](-?[\d.]+)/g)].map((found) => Number(found[1]))
 
-test("a team that falls to a lower round of the same column leaves its card by the front, not back under it", () => {
+test("a team that falls to a lower round of the same column drops straight down behind that column's cards", () => {
   assert.equal(columnOf("u1"), columnOf("l1"))
   const [fall] = legs("bme")
   assert.equal(fall!.fell, true)
-  assert.deepEqual(xs(fall!.d), [0, -FALL_RUN, 0])
+  assert.match(fall!.d, /^M[\d.]+ [\d.]+V[\d.]+$/)
+  assert.deepEqual(xs(fall!.d), [columnOf("u1") * (CARD + GAP) + CARD - FALL_BEHIND])
 })
 
 test("a fall to a later column leaves by the back and runs down just before the card it falls into", () => {
@@ -48,4 +49,11 @@ test("a step a team won lies on its connector: out of the middle of the card, tu
   assert.equal(way.fell, false)
   assert.ok(way.d.startsWith(`M${CARD} ${middle}H`))
   assert.deepEqual(xs(way.d), [CARD, front - GAP / 2, front])
+})
+
+test("the way lies on the connectors of the steps it won, never on a fall", () => {
+  assert.deepEqual([...wayLinks(teamJourney(layout, "bme"))], ["l1:ls", "ls:lf", "lf:gf"])
+  assert.deepEqual([...wayLinks(teamJourney(layout, "sgp"))], ["u1:uf"])
+  const linked = new Set(layout.links.map((link) => linkKey(link.from.entry.match.key, link.to.entry.match.key)))
+  for (const key of wayLinks(teamJourney(layout, "bme"))) assert.ok(linked.has(key), key)
 })

@@ -140,7 +140,7 @@
   text-underline-offset: 3px;
 }
 
-/* The way as one line of light over the bracket, under the cards. */
+/* The way as one line of light at the back of the bracket: its lines, lane names, headings and cards stand over it. */
 .tn-trail {
   position: absolute;
   z-index: 0;
