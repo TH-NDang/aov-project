@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class TranslationPrompt {
     /** Part of every stored translation's hash: a new version makes posts translate again. */
-    public static final String VERSION = "2026-11-28.1";
+    public static final String VERSION = "2026-12-19.1";
 
     private TranslationPrompt() {
     }
@@ -30,8 +30,9 @@ public final class TranslationPrompt {
                 your own knowledge. For a game term that is not in the glossary, use the name %1$s-speaking players \
                 use; if you are not sure, keep the source word rather than inventing one.
                 3. Keep unchanged: every <ref=kind:id>...</ref> tag, the whole tag including the text inside it, in \
-                the same order; names of heroes, skins, players, teams and tournaments, even when a skin name has \
-                glossary words in it; hashtags, @mentions, URLs and emoji.
+                the same order; hero names, except where the glossary gives the hero's %1$s name; names of skins, \
+                players, teams and tournaments, even when a skin name has glossary words in it; hashtags, @mentions, \
+                URLs and emoji.
                 4. Numbers and dates: keep every value, written the way %1$s readers write them (%2$s).
                 5. Abbreviations and slang become the matching %1$s words or slang.
                 6. Keep the tone and the line breaks. Casual stays casual. Do not add or drop sentences, explanations \
@@ -77,7 +78,7 @@ public final class TranslationPrompt {
     /** Asks for a second answer that fixes what the checks found. */
     public static String retry(List<String> failures) {
         return "Your answer did not pass these checks:\n- " + String.join("\n- ", failures)
-                + "\nAnswer again with the whole translation, fixed. Keep skin, hero, player and team names as "
-                + "written in the post.";
+                + "\nAnswer again with the whole translation, fixed. Keep skin, player and team names as written "
+                + "in the post, and hero names too unless the glossary gives one.";
     }
 }
