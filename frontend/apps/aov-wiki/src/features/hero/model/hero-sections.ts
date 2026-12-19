@@ -19,6 +19,7 @@ export const HERO_SECTIONS: readonly HeroSection[] = [
   { id: "wiki-hero-skins", vi: "Trang phục", en: "Skins" },
   { id: "wiki-hero-history", vi: "Lịch sử", en: "History" },
   { id: "hero-videos", vi: "Video", en: "Videos" },
+  { id: "hero-posts", vi: "Bài viết", en: "Posts" },
   { id: "wiki-hero-related-title", vi: "Tướng cùng vị trí", en: "Same lane" },
 ]
 

@@ -17,6 +17,7 @@ import { StreamShell } from "../../../components/stream-shell"
 import { FollowPlus } from "../../../components/follow-plus"
 import { FormerLogos } from "../../../components/former-logos"
 import { PageBar } from "../../../components/page-bar"
+import { PostSpotlight } from "../../../components/post-spotlight"
 import { StreamIcon } from "../../../components/stream-icon"
 import { streamText, useStreamLocale } from "../../../components/stream-locale"
 import { CompetitionCard } from "../../../components/competition-card"
@@ -479,7 +480,8 @@ function Profile({ profile }: { profile: CommunityProfile }) {
 
 /**
  * What a reader comes to the page for, in the order they ask it: a broadcast that is on, the matches around now,
- * the squad or the latest of a career, then the titles and the best of the record. Posts have a tab of their own.
+ * the posts about the page, the squad or the latest of a career, then the titles and the best of the record. The posts
+ * the page writes itself also have a tab of their own.
  */
 function ProfileHome({
   profile,
@@ -544,6 +546,7 @@ function ProfileHome({
       {profile.live && <LiveBlock live={profile.live} name={content.name} />}
       {creator && made}
       <ProfileMatches profile={profile} views={views} pending={competitionsPending} more={() => open("competitions")} />
+      <PostSpotlight about={pageReferenceKey(profile)} name={content.shortName || content.name} />
       {profile.kind === "TEAM" && <TeamSquad profile={profile} views={views} />}
       {organization && (
         <OrganizationTeamsPreview query={ownedTeams} count={teamPreview(layout)} more={() => open("teams")} />
@@ -652,6 +655,7 @@ function ProfilePosts({
         kind={onlyVideo ? "VIDEO" : undefined}
         avatarUrl={avatarUrl}
         composer={!onlyVideo}
+        about={pageReferenceKey(profile)}
       />
     </section>
   )

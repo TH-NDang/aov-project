@@ -6,6 +6,7 @@ import { personRoleLabels, type PersonRole } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { personRoleEnglish } from "../../../components/community-ui"
 import { FoldButton } from "../../../components/fold-button"
+import { PostSpotlight } from "../../../components/post-spotlight"
 import { GoLink } from "../../../components/go-link"
 import { useSections } from "../../../components/place-trail"
 import { PageHead } from "../../../components/page-head"
@@ -139,6 +140,7 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
         ]}
         actions={<EntityFollowButton kind="people" id={id} name={name} />}
       />
+      <PostSpotlight about={`person:${id}`} name={name} />
       <Part title={text("Giải đã tham gia", "Tournaments")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>

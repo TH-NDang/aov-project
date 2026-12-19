@@ -11,6 +11,7 @@ import com.wikiaov.community.community.internal.domain.PageContent.Role;
 import com.wikiaov.community.community.internal.domain.PageRules;
 import com.wikiaov.community.community.internal.domain.PostContent;
 import com.wikiaov.community.community.internal.domain.PostStatus;
+import com.wikiaov.community.community.internal.domain.PostSubject;
 import com.wikiaov.community.community.internal.domain.Reaction;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
 import com.wikiaov.community.community.internal.pages.application.PageProfiles;
@@ -23,8 +24,11 @@ import com.wikiaov.community.community.internal.social.persistence.CommunityRepo
 import com.wikiaov.community.community.internal.social.persistence.PageFollow;
 import com.wikiaov.community.community.internal.social.persistence.PageFollowRepository;
 import com.wikiaov.community.community.internal.social.persistence.PostLikeRepository;
+import com.wikiaov.community.platform.ApiException;
+import com.wikiaov.community.platform.ApiFieldError;
 import com.wikiaov.community.platform.CommunityActor;
 import com.wikiaov.community.platform.PageSlice;
+import com.wikiaov.community.platform.PlatformErrorCode;
 import com.wikiaov.community.tournament.CompetitionAssets;
 import java.time.Instant;
 import java.util.HashMap;
@@ -53,11 +57,12 @@ public class PageCommunity {
     private final PageProfiles profiles;
     private final CompetitionAssets assets;
     private final CommunityMembers members;
+    private final PostSubjects subjects;
 
     public PageCommunity(PageAccess access, CommunityPostRepository posts, CommunityCommentRepository comments,
             PageFollowRepository follows, PostLikeRepository likes, CommunityReportRepository reports,
             PageNotifications notifications, PageProfiles profiles, CompetitionAssets assets,
-            CommunityMembers members) {
+            CommunityMembers members, PostSubjects subjects) {
         this.access = access;
         this.posts = posts;
         this.comments = comments;
@@ -68,6 +73,7 @@ public class PageCommunity {
         this.profiles = profiles;
         this.assets = assets;
         this.members = members;
+        this.subjects = subjects;
     }
 
     @Transactional(readOnly = true)
@@ -92,24 +98,43 @@ public class PageCommunity {
         return PageSlice.from(views(posts.visibleTo(pageId, actor.key(), PageProfiles.paging(page, size)), actor));
     }
 
-    /** The public feed across published pages; anonymous readers never see their own likes. */
+    /**
+     * The public feed across published pages; anonymous readers never see their own likes. {@code about} keeps what
+     * others wrote about one subject: the posts that name it, except those of the page speaking for it.
+     */
     @Transactional(readOnly = true)
-    public PageSlice<FeedPost> latest(String kind, String query, int page, int size) {
+    public PageSlice<FeedPost> latest(String kind, String query, @Nullable String about, int page, int size) {
         var filter = PageChecks.postKindFilter(kind);
         var pattern = PageChecks.searchPattern(query);
-        return feedView(
-                posts.published(null, filter, pattern, PageProfiles.paging(page, size)),
-                null);
+        var subject = PageChecks.about(about);
+
+        var paging = PageProfiles.paging(page, size);
+        var rows = subject == null
+                ? posts.published(null, filter, pattern, paging)
+                : posts.about(subject.kind(), subject.id(), subjects.page(subject), filter, pattern, paging);
+        return feedView(rows, null);
     }
 
+    /**
+     * The feed as the account reads it, with its own reactions. {@code about} keeps the posts about one subject, as in
+     * {@link #latest}; it does not go with {@code following}.
+     */
     @Transactional(readOnly = true)
-    public PageSlice<FeedPost> timeline(boolean following, String kind, int page, int size) {
+    public PageSlice<FeedPost> timeline(boolean following, String kind, @Nullable String about, int page, int size) {
         var actor = CommunityActor.require();
         var filter = PageChecks.postKindFilter(kind);
-        return feedView(
-                posts.published(following ? actor.key() : null, filter, null,
-                        PageProfiles.paging(page, size)),
-                actor);
+        var subject = PageChecks.about(about);
+        if (subject != null && following) {
+            throw new ApiException(PlatformErrorCode.INVALID_QUERY_PARAMETER,
+                    "Read the posts about a subject from every page, not only those followed.",
+                    List.of(new ApiFieldError("about", "INVALID_VALUE", "Invalid value.")));
+        }
+
+        var paging = PageProfiles.paging(page, size);
+        var rows = subject == null
+                ? posts.published(following ? actor.key() : null, filter, null, paging)
+                : posts.about(subject.kind(), subject.id(), subjects.page(subject), filter, null, paging);
+        return feedView(rows, actor);
     }
 
     /** One published post with its page, if any; {@code personal} reads it as the account, with its reaction. */
@@ -125,13 +150,18 @@ public class PageCommunity {
         return items.get(0);
     }
 
-    /** Writes a post that speaks for the page; a member writes as themselves through {@link MemberPosts}. */
-    public Post write(UUID pageId, UUID id, Long version, PostContent input, boolean asPage, boolean publish) {
+    /**
+     * Writes a post that speaks for the page; a member writes as themselves through {@link MemberPosts}.
+     * {@code about} null keeps the subjects the post names.
+     */
+    public Post write(UUID pageId, UUID id, Long version, PostContent input, @Nullable List<String> about,
+            boolean asPage, boolean publish) {
         var actor = CommunityActor.require();
         if (!asPage) {
             throw PageChecks.invalid("A post on a page speaks for the page; members post on their own.");
         }
         var content = PageChecks.post(input);
+        var named = PageChecks.subjects(about);
         assets.acquire(content.imageUrls().toArray(String[]::new));
         access.lock(pageId);
         var profile = access.social(pageId);
@@ -163,6 +193,7 @@ public class PageCommunity {
         boolean newlyPublished = publish && row.getStatus() != PostStatus.PUBLISHED;
         fill(row, content, publish);
         posts.saveAndFlush(row);
+        name(row, named, PostSubject.Origin.AUTHOR);
         access.audit(pageId, actor, PageAuditAction.PAGE_POST_SAVED);
         if (newlyPublished && asPage) {
             notifications.followers(pageId, NotificationKind.PAGE_POST_PUBLISHED,
@@ -183,6 +214,13 @@ public class PageCommunity {
             row.setPinnedAt(null);
         }
         row.setUpdatedAt(Instant.now());
+    }
+
+    /** Makes {@code named} the post's subjects; null keeps them. */
+    void name(CommunityPost row, @Nullable List<PostSubject> named, PostSubject.Origin origin) {
+        if (named != null) {
+            subjects.replace(row.getId(), named, origin);
+        }
     }
 
     /** Any published page can be followed, a circuit's too, although a circuit refuses every other community action. */
@@ -380,12 +418,13 @@ public class PageCommunity {
         var authors = members.authors(rows.getContent().stream().filter(row -> !row.getAsPage())
                 .map(CommunityPost::getActor).collect(Collectors.toSet()));
         var tally = reactions(ids, actor);
+        var named = subjects.keysOf(ids);
         if (!ids.isEmpty()) {
             comments.countByPosts(ids).forEach(count -> commentCounts.put(count.getPostId(), count.getComments()));
         }
 
         return rows.map(row -> postView(row, actor, tally, commentCounts.getOrDefault(row.getId(), 0L),
-                row.getAsPage() ? null : authors.get(row.getActor())));
+                row.getAsPage() ? null : authors.get(row.getActor()), named.getOrDefault(row.getId(), List.of())));
     }
 
     /**
@@ -408,7 +447,7 @@ public class PageCommunity {
     /** One post as its writer or reader sees it right after a change. */
     Post view(CommunityPost row, CommunityActor actor) {
         return postView(row, actor, reactions(List.of(row.getId()), actor), comments.countVisible(row.getId()),
-                authorOf(row));
+                authorOf(row), subjects.keysOf(List.of(row.getId())).getOrDefault(row.getId(), List.of()));
     }
 
     /** The reactions of the given posts; {@code actor} null reads no reader's own. */
@@ -421,13 +460,13 @@ public class PageCommunity {
     }
 
     private Post postView(CommunityPost row, CommunityActor actor, ReactionTally tally, long commentCount,
-            CommunityMembers.@Nullable Author author) {
+            CommunityMembers.@Nullable Author author, List<String> about) {
         var mine = tally.mineOf(row.getId());
         return new Post(row.getId(), row.getVersion(), row.getPageId(), row.getAuthorName(), row.getAsPage(),
                 row.getBody(), row.getStatus().name(), row.getCreatedAt(),
                 actor != null && actor.key().equals(row.getActor()), tally.total(row.getId()), mine != null,
                 commentCount, row.getKind(), row.getTitle(), row.getVideoUrl(), List.copyOf(row.getImageUrls()),
                 row.getPinnedAt() != null, author == null ? null : author.id(), mine, tally.countsOf(row.getId()),
-                author == null ? null : author.region(), author == null ? null : author.profileKey());
+                author == null ? null : author.region(), author == null ? null : author.profileKey(), about);
     }
 }

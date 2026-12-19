@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { postKindLabels, type PostKind } from "@aov/community-contracts"
+import { MentionInput } from "@aov/ui/components/mention-input"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
@@ -8,7 +9,10 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { refreshPostLists } from "../../../lib/community-keys"
 import { useCommunitySession } from "../../../lib/stream-auth"
+import { useReferenceSet } from "../../../lib/use-references"
+import { canBeSubject, withMarked } from "../model/post-subjects"
 import { AuthorMark } from "./post-comments"
+import { SubjectPicker } from "./subject-picker"
 import "./post-composer.css"
 
 /** The English name of each post kind; `postKindLabels` holds the Vietnamese one. */
@@ -138,12 +142,15 @@ function ComposerForm({
   sheet: boolean
   close: () => void
 }) {
-  const { text } = useStreamLocale()
+  const { text, languageTag } = useStreamLocale()
   const client = useQueryClient()
   const [body, setBody] = useState("")
   const [title, setTitle] = useState("")
   const [videoUrl, setVideoUrl] = useState("")
   const [images, setImages] = useState("")
+  const [subjects, setSubjects] = useState<string[]>([])
+  const names = useReferenceSet(true)
+  const named = useMemo(() => names?.entities.filter(canBeSubject), [names])
   const imageUrls = imageLines(images)
   const ready =
     (kind === "VIDEO" ? !!videoUrl.trim() : !!body.trim()) &&
@@ -158,6 +165,7 @@ function ComposerForm({
         videoUrl: kind === "VIDEO" ? videoUrl : null,
         imageUrls,
         publish,
+        subjects,
       }
       return page ? communityApi.writePost(page.id, post) : communityApi.writeOwnPost(post)
     },
@@ -222,27 +230,33 @@ function ComposerForm({
           />
         </label>
       )}
-      <label>
-        <span className="sr-only">{text("Nội dung bài viết", "Post content")}</span>
-        <textarea
-          required={kind !== "VIDEO"}
-          autoFocus={kind === "TEXT"}
-          className="pw-body"
-          rows={3}
-          maxLength={20000}
-          value={body}
-          onChange={(event) => setBody(event.target.value)}
-          placeholder={
-            kind === "VIDEO"
-              ? text("Mô tả (không bắt buộc)", "Description (optional)")
-              : kind === "NEWS"
-                ? text("Nội dung tin", "News content")
-                : page
-                  ? text(`Tin mới của ${page.name}…`, `News from ${page.name}…`)
-                  : text("Chia sẻ suy nghĩ của bạn…", "Share your thoughts…")
-          }
-        />
-      </label>
+      <MentionInput
+        label={text("Nội dung bài viết", "Post content")}
+        className="pw-body-field"
+        inputClassName="pw-body"
+        value={body}
+        onChange={(next) => {
+          setSubjects((current) => withMarked(current, body, next))
+          setBody(next)
+        }}
+        locale={languageTag}
+        entities={named}
+        index={names?.index}
+        required={kind !== "VIDEO"}
+        maxLength={20000}
+        placeholder={
+          kind === "VIDEO"
+            ? text("Mô tả (không bắt buộc)", "Description (optional)")
+            : kind === "NEWS"
+              ? text("Nội dung tin", "News content")
+              : page
+                ? text(
+                    `Tin mới của ${page.name}… Gõ @ để gắn tướng, đội, giải`,
+                    `News from ${page.name}… Type @ to tag`,
+                  )
+                : text("Chia sẻ suy nghĩ của bạn… Gõ @ để gắn tướng, đội, giải", "Share your thoughts… Type @ to tag")
+        }
+      />
       {imageUrls.length > 0 && imageUrls.length <= IMAGES && (
         <div className="pw-images" aria-hidden="true">
           {imageUrls.map((url, index) => (
@@ -268,6 +282,7 @@ function ComposerForm({
           </p>
         )}
       </details>
+      <SubjectPicker value={subjects} onChange={setSubjects} text={`${title}\n${body}`} />
       <div className="pw-actions">
         <div className="pw-send">
           <button

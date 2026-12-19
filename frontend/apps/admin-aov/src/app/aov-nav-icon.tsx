@@ -41,6 +41,7 @@ export const NAV_ICONS = {
   formats: gameIcon("organigram"),
   page: gameIcon("papers"),
   moderation: gameIcon("gavel"),
+  posts: gameIcon("scroll-quill"),
   organizations: gameIcon("castle"),
   circuits: gameIcon("laurels"),
   teams: gameIcon("meeple-group"),
