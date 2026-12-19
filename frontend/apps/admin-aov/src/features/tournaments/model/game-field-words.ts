@@ -163,6 +163,7 @@ const PLACES: Record<string, string> = {
   sourceUrl: "link trang ghi sai",
   note: "ghi chú hợp lệ",
   evidence: "mốc video hợp lệ",
+  unsettled: "lượt chưa xác minh hợp lệ",
 }
 /** Steps that only lead to others. */
 const GROUPS = new Set(["draft", "timeline", "selection", "item", "observedAtSeconds", "atSeconds"])

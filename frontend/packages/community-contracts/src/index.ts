@@ -293,6 +293,8 @@ export type SourceFault = "TEAMS_SWAPPED" | "PICK" | "BAN" | "OTHER"
  * A point on which a page the game was taken from, such as its Liquipedia page, is wrong; the game itself holds what is
  * right. For a pick or a ban of `teamId`, `written` is the hero the source names, absent when it leaves the turn out,
  * and `correct` the one of the game, absent when nobody knows it. `evidenceUrl` is the video that shows it.
+ * `unsettled` marks a pick or a ban that breaks the rules of the match while no video is left to tell what is right: the
+ * game keeps it as the source writes it, the note says why, and no statistic counts it.
  */
 export type SourceCorrection = {
   sourceUrl: string
@@ -305,6 +307,7 @@ export type SourceCorrection = {
   /** yyyy-mm-dd: the day somebody compared the source with the game. */
   checkedOn?: string | null
   note?: string | null
+  unsettled?: boolean | null
 }
 export type SeriesResult = {
   scoreA: number

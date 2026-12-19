@@ -35,6 +35,18 @@ test("the points of one page stand together under the name of its site", () => {
   )
 })
 
+test("what nobody could verify stands apart from what a page has wrong", () => {
+  const doubted = point({ correct: null, unsettled: true, note: "Không còn video." })
+  const sources = wrongSources([game("a", { corrections: [doubted, point()] }), game("b")], TEAMS, vi)
+  assert.deepEqual(
+    sources.map(({ unsettled, games, points }) => [unsettled, games, points.map(({ key }) => key)]),
+    [
+      [false, 2, ["a:1", "b:0"]],
+      [true, 1, ["a:0"]],
+    ],
+  )
+})
+
 test("the video of a point opens at its second", () => {
   const seen = { evidenceUrl: "https://www.youtube.com/watch?v=W-XllY3FG7Q", evidenceSecond: 8783 }
   const [source] = wrongSources([game("a", { corrections: [point(seen)] })], TEAMS, vi)
