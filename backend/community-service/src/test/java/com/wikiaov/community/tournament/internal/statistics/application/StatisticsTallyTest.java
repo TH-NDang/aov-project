@@ -169,8 +169,8 @@ class StatisticsTallyTest {
                 List.of());
         var point = new SourceCorrection("https://liquipedia.net/page", SourceFault.PICK, UUID.randomUUID(),
                 new Selection(hayate, "hayate (old name)"), named("Valhein"), null, null, null, null);
-        var wrong = new PublishedLineup(UUID.randomUUID(), Instant.EPOCH, UUID.randomUUID(), 2, null, null, null,
-                List.of(), List.of(), null, catalog, List.of(point));
+        var wrong = new PublishedLineup(UUID.randomUUID(), Instant.EPOCH, null, null, null, UUID.randomUUID(), 2, null,
+                null, null, List.of(), List.of(), null, catalog, List.of(point));
 
         var corrected = tally(List.of(game(Side.BLUE), wrong)).sourceCorrections();
 

@@ -13,6 +13,7 @@ import "./stats-parts.css"
 export const PART_NAMES: Record<StatsPart, readonly [string, string]> = {
   overview: ["Thống kê", "Statistics"],
   heroes: ["Tướng", "Heroes"],
+  players: ["Tuyển thủ", "Players"],
   teams: ["Đội", "Teams"],
   games: ["Tìm ván", "Find games"],
   found: ["Các ván", "Games"],

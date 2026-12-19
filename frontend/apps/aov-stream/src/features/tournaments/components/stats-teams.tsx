@@ -11,6 +11,7 @@ import { ClubRow, ClubRowHead, placeRoom } from "./club-row"
 import { GameTallyLegend } from "./game-marks"
 import { Section } from "./section"
 import { StatsGroup } from "./stats-group"
+import { PlayerLeaders } from "./stats-players"
 import type { StatsData } from "./stats-data"
 import "./stats-teams.css"
 
@@ -19,8 +20,8 @@ const PHONE_SHOWN = 5
 
 /**
  * Every team of the games counted, in the order the competition left them, with the place each finished in where the
- * competition tells it and its games won and lost stage by stage, one bar a stage. Below it those named the best of a
- * game most often. On a phone, where each team takes several lines, the first ones show until the reader asks for all.
+ * competition tells it and its games won and lost stage by stage, one bar a stage. Below it the players who lead in the
+ * numbers of their games and those named the best of a game most often. On a phone, where each team takes several lines, the first ones show until the reader asks for all.
  */
 export function StatsTeams({ data }: { data: StatsData }) {
   const { text } = useStreamLocale()
@@ -79,6 +80,7 @@ export function StatsTeams({ data }: { data: StatsData }) {
           more={text(`Xem thêm ${fold.rest} đội`, `Show ${fold.rest} more ${fold.rest === 1 ? "team" : "teams"}`)}
         />
       </Section>
+      <PlayerLeaders data={data} />
       <ClubMvps data={data} />
     </StatsGroup>
   )

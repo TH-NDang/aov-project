@@ -17,6 +17,14 @@ test("every hero has a list of its own", () => {
   assert.equal(placeOf(statsHref("c", { part: "heroes" })).part, "heroes")
 })
 
+test("every player in numbers opens in a panel over the statistics", () => {
+  const href = statsHref("c", { part: "players", scope: "GROUP" })
+  assert.equal(href, "/competitions/c?tab=stats&view=players&in=GROUP")
+  const params = new URL(href, "http://x").searchParams
+  assert.equal(statsPanel(params), "players")
+  assert.equal(statsBehind("c", params), "/competitions/c?tab=stats&in=GROUP")
+})
+
 test("a part is named in the address and read back", () => {
   assert.equal(statsHref("c", { part: "teams" }), "/competitions/c?tab=stats&view=teams")
   assert.equal(placeOf(statsHref("c", { part: "teams" })).part, "teams")

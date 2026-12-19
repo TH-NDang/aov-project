@@ -2,11 +2,11 @@ import { QUESTION_KEYS, writeQuestion, type GameOrder, type Question } from "./f
 import type { FeedHero } from "./game-feed.ts"
 
 /**
- * The places of a competition's statistics: the overview, which the address leaves out, the list of every hero, the
- * teams, whose pages stand among them, the search of the games by their draft, the games a link names, only to be
+ * The places of a competition's statistics: the overview, which the address leaves out, the list of every hero, every
+ * player in numbers, the teams, whose pages stand among them, the search of the games by their draft, the games a link names, only to be
  * read, and every player named the best of a game.
  */
-const STATS_PARTS = ["overview", "heroes", "teams", "games", "found", "mvps"] as const
+const STATS_PARTS = ["overview", "heroes", "players", "teams", "games", "found", "mvps"] as const
 export type StatsPart = (typeof STATS_PARTS)[number]
 
 /** What an address of the statistics opens: a part, or one hero or one team on a page of its own. */
@@ -89,17 +89,19 @@ export function statsHref(competitionId: string, { part, hero, team, list, game,
 }
 
 /**
- * What is open over the statistics, each in a panel of its own: every hero, one hero, one team, the search of the
- * games, the games a link names or every player named the best of a game.
+ * What is open over the statistics, each in a panel of its own: every hero, one hero, every player in numbers, one
+ * team, the search of the games, the games a link names or every player named the best of a game.
  */
-export type StatsPanel = "heroes" | "hero" | "team" | "games" | "found" | "mvps"
+export type StatsPanel = "heroes" | "hero" | "players" | "team" | "games" | "found" | "mvps"
 
 export function statsPanel(params: URLSearchParams): StatsPanel | null {
   if (params.get("tab") !== "stats") return null
   if (params.get("hero")) return "hero"
   const view = params.get("view")
   if (view === "teams") return params.get("club") ? "team" : null
-  return view === "heroes" || view === "games" || view === "found" || view === "mvps" ? view : null
+  return view === "heroes" || view === "players" || view === "games" || view === "found" || view === "mvps"
+    ? view
+    : null
 }
 
 /**

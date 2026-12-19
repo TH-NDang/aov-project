@@ -6,8 +6,10 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.BuildR
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.BuildStep;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.DraftTurn;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.PlayerStats;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Side;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SideStats;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceCorrection;
 import java.time.Instant;
 import java.util.List;
@@ -23,10 +25,15 @@ import org.jspecify.annotations.Nullable;
  * A published game cut down to what the statistics of its competition read: who picked and banned what and how it
  * ended. {@code players} are the nicknames and {@code catalog} the part of the catalog published with it;
  * {@code sourceCorrections} are the points on which its source is wrong (ADR-063).
+ * {@code competitionId} and {@code competitionName} are those of the competition its snapshot names, and
+ * {@code playedAt} is when its match was scheduled.
  */
 public record PublishedLineup(
         UUID id,
         Instant publishedAt,
+        @Nullable Instant playedAt,
+        @Nullable UUID competitionId,
+        @Nullable String competitionName,
         UUID seriesId,
         @Nullable Integer number,
         @Nullable Side winner,
@@ -54,8 +61,8 @@ public record PublishedLineup(
     public PublishedLineup(UUID id, Instant publishedAt, UUID seriesId, @Nullable Integer number,
             @Nullable Side winner, @Nullable Integer durationSeconds, @Nullable UUID mvpPlayerId,
             List<LineupSide> sides, List<DraftTurn> turns, Map<UUID, @Nullable String> players, Catalog catalog) {
-        this(id, publishedAt, seriesId, number, winner, durationSeconds, mvpPlayerId, sides, turns, players, catalog,
-                List.of());
+        this(id, publishedAt, null, null, null, seriesId, number, winner, durationSeconds, mvpPlayerId, sides, turns,
+                players, catalog, List.of());
     }
 
     /** Whether the source showed who was banned; a game without a single ban is one whose bans nobody wrote down. */
@@ -143,20 +150,31 @@ public record PublishedLineup(
         }
     }
 
-    /** A selection may be missing or empty: a ban that was not used or not seen. */
+    /**
+     * A selection may be missing or empty: a ban that was not used or not seen. {@code stats} are the team's numbers at
+     * the end, when a stats screen was read (ADR-061).
+     */
     public record LineupSide(
             Side side,
             @Nullable UUID teamId,
             List<@Nullable Selection> bans,
-            List<Seat> seats
+            List<Seat> seats,
+            @Nullable SideStats stats
     ) {
         public LineupSide {
             bans = bans == null ? List.of() : bans;
             seats = seats == null ? List.of() : seats;
         }
+
+        public LineupSide(Side side, @Nullable UUID teamId, List<@Nullable Selection> bans, List<Seat> seats) {
+            this(side, teamId, bans, seats, null);
+        }
     }
 
-    /** {@code inventory} is the last one the source showed. */
+    /**
+     * {@code inventory} is the last one the source showed; {@code stats} are the player's numbers at the end, when a
+     * stats screen was read (ADR-061).
+     */
     public record Seat(
             @Nullable Selection hero,
             @Nullable Lane lane,
@@ -164,11 +182,17 @@ public record PublishedLineup(
             @Nullable Selection spell,
             List<SeatEnchantment> enchantments,
             @Nullable SeatInventory inventory,
-            List<BuildStep> build
+            List<BuildStep> build,
+            @Nullable PlayerStats stats
     ) {
         public Seat {
             enchantments = enchantments == null ? List.of() : enchantments;
             build = build == null ? List.of() : BuildPath.current(build);
+        }
+
+        public Seat(@Nullable Selection hero, @Nullable Lane lane, @Nullable UUID playerId, @Nullable Selection spell,
+                List<SeatEnchantment> enchantments, @Nullable SeatInventory inventory, List<BuildStep> build) {
+            this(hero, lane, playerId, spell, enchantments, inventory, build, null);
         }
     }
 
