@@ -58,7 +58,8 @@ function verdictOnMany({ name, games, unsettled }: WrongSource, text: (vi: strin
 
 /**
  * What the pages some games were taken from write wrong of them, so a reader who checks such a page knows why it differs
- * from this one, and what nobody could verify. `shown` is a link to the source that stands right above, which the title then does not repeat.
+ * from this one, and what nobody could verify. `shown` is a link to the source that stands right above, which the title
+ * then does not repeat.
  */
 export function GameCorrections({
   games,

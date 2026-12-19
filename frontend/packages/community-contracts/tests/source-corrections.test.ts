@@ -45,11 +45,11 @@ test("a turn nobody could verify says so and why, and calls nothing wrong", () =
   const doubted = point({ correct: null, unsettled: true, note: "Ván 2 cũng ghi tướng này." })
   assert.equal(
     correctionWords(doubted, TEAMS, vi),
-    "Ghi OC chọn Hayate. Chưa xác minh được nên lượt này không tính vào thống kê. Ván 2 cũng ghi tướng này.",
+    "Ghi OC chọn Hayate, chưa rõ đúng hay sai nên không tính vào thống kê. Ván 2 cũng ghi tướng này.",
   )
   assert.equal(
     correctionWords({ ...doubted, fault: "BAN", note: null }, TEAMS, en),
-    "It has OC banning Hayate. Nobody could verify it, so statistics leave it out.",
+    "It has OC banning Hayate; nobody could verify it, so statistics leave it out.",
   )
 })
 

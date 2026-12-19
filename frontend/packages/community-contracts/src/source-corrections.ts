@@ -10,12 +10,12 @@ function turnWords(point: SourceCorrection, team: string, text: TitleText): stri
   if (point.unsettled)
     return point.fault === "PICK"
       ? text(
-          `Ghi ${team} chọn ${written}. Chưa xác minh được nên lượt này không tính vào thống kê.`,
-          `It has ${team} picking ${written}. Nobody could verify it, so statistics leave it out.`,
+          `Ghi ${team} chọn ${written}, chưa rõ đúng hay sai nên không tính vào thống kê.`,
+          `It has ${team} picking ${written}; nobody could verify it, so statistics leave it out.`,
         )
       : text(
-          `Ghi ${team} cấm ${written}. Chưa xác minh được nên lượt này không tính vào thống kê.`,
-          `It has ${team} banning ${written}. Nobody could verify it, so statistics leave it out.`,
+          `Ghi ${team} cấm ${written}, chưa rõ đúng hay sai nên không tính vào thống kê.`,
+          `It has ${team} banning ${written}; nobody could verify it, so statistics leave it out.`,
         )
   if (point.fault === "PICK") {
     if (!written) return text(`Thiếu lượt chọn ${correct} của ${team}.`, `${team}'s pick of ${correct} is missing.`)
