@@ -1,0 +1,84 @@
+/* A skin's panel lines: the glyph in a fixed column, the words after it; a heading has an empty glyph column. */
+.sf-block {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.sf-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.75rem;
+}
+
+.sf-lines {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.sf-line {
+  display: grid;
+  grid-template-columns: 1.15rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.sf-line > svg {
+  margin-top: 0.05rem;
+  color: var(--muted-foreground);
+}
+
+.sf-line-heading {
+  font-weight: 600;
+}
+
+.sf-line-gap {
+  width: 1.15rem;
+}
+
+.sf-form {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--aov-radius-card);
+  padding: 0.75rem;
+  background: var(--card);
+}
+
+.sf-rows {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.sf-row {
+  display: grid;
+  grid-template-columns: 1.15rem minmax(9rem, 11rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sf-row-glyph {
+  display: flex;
+  color: var(--muted-foreground);
+}
+
+.sf-row-actions {
+  display: flex;
+}
+
+/* On a phone the list and the arrows share a line and the words take the whole line under them. */
+@media (max-width: 899.98px) {
+  .sf-row {
+    grid-template-columns: 1.15rem minmax(0, 1fr) auto;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .sf-row > :nth-child(3) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

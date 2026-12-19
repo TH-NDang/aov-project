@@ -5,7 +5,14 @@ import { createMemoryRouter, RouterProvider } from "react-router"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { TooltipProvider } from "@aov/ui/components/tooltip"
 import type { CaptureGroup, CaptureImage } from "../src/features/publishing/model/captures/patch-capture-model"
-import type { HeroReleases, HeroShop, ReleaseDate, SkinAcquisition } from "@/lib/api/publishing-api"
+import type {
+  HeroReleases,
+  HeroShop,
+  HeroSkinFeatures,
+  ReleaseDate,
+  SkinAcquisition,
+  SkinFeatures,
+} from "@/lib/api/publishing-api"
 import type { Skin } from "@/lib/hero-types"
 import type { PatchCaptureWorkspace } from "../src/features/publishing/api/use-patch-captures"
 import { createWindow, installWindow, waitFor } from "./fixtures/dom"
@@ -92,6 +99,21 @@ async function view(
       },
     ],
   }
+  let features: HeroSkinFeatures = {
+    region: "VN",
+    skins: [
+      {
+        heroId: "hero-1",
+        skinKey: "a",
+        lines: [
+          { kind: "LOOK", text: "Thần binh xuất thế" },
+          { kind: "SKILL", text: "Hiệu ứng chiêu thức hoa lệ" },
+        ],
+        version: 2,
+        updatedAt: "2026-12-19T00:00:00Z",
+      },
+    ],
+  }
   currentFetch = async (input, init) => {
     const path = String(input).replace("/api/wiki/v1", "")
     requests.push(path)
@@ -127,6 +149,15 @@ async function view(
       return Response.json(saved)
     }
     if (path === "/admin/heroes/hero-1/releases?region=VN") return Response.json(releases)
+    const featurePath = /^\/admin\/heroes\/hero-1\/skin-features\/([^/?]+)\?region=VN$/.exec(path)
+    if (featurePath && init?.method === "PUT") {
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>
+      saves.push({ path, body })
+      const saved = { heroId: "hero-1", skinKey: featurePath[1], lines: body.lines, version: 3 } as SkinFeatures
+      features = { ...features, skins: [...features.skins.filter((row) => row.skinKey !== featurePath[1]), saved] }
+      return Response.json(saved)
+    }
+    if (path === "/admin/heroes/hero-1/skin-features?region=VN") return Response.json(features)
     const batch = /^\/admin\/media\/assets\/batch\?ids=([^&]+)$/.exec(path)
     if (batch)
       return Response.json({
@@ -506,6 +537,39 @@ test("each skin shows when it came out in Vietnam, and a corrected month is save
 
     await ui.click(ui.button("Trang phục sau"))
     await ui.waitFor(() => !!ui.document.body.textContent?.includes("Chưa có ngày ra mắt ở Việt Nam."))
+  } finally {
+    await ui.close()
+  }
+})
+
+test("a skin's game lines show with their glyphs and are saved as one list in the game's order", async () => {
+  const ui = await view()
+  try {
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Thần binh xuất thế"))
+    assert.ok(ui.document.querySelector('svg[data-skin-feature="look"]'))
+    await ui.click(ui.button("Chỉnh sửa hiệu ứng trong game"))
+    const second = ui.document.querySelector<HTMLInputElement>('input[aria-label="Chữ dòng 2"]')!
+    assert.equal(second.value, "Hiệu ứng chiêu thức hoa lệ")
+    await ui.click(ui.button("Thêm dòng"))
+    await ui.type(ui.document.querySelector<HTMLInputElement>('input[aria-label="Chữ dòng 3"]')!, " Âm hiệu rõ ràng ")
+    await ui.click(ui.document.querySelectorAll('button[aria-label="Lên"]')[2])
+    await ui.click(ui.button("Lưu"))
+    await ui.waitFor(() => ui.saves.some((save) => save.path.includes("/skin-features/")))
+    assert.deepEqual(ui.saves.at(-1), {
+      path: "/admin/heroes/hero-1/skin-features/a?region=VN",
+      body: {
+        lines: [
+          { kind: "LOOK", text: "Thần binh xuất thế" },
+          { kind: "SKILL", text: "Âm hiệu rõ ràng" },
+          { kind: "SKILL", text: "Hiệu ứng chiêu thức hoa lệ" },
+        ],
+        expectedVersion: 2,
+      },
+    })
+
+    await ui.click(ui.button("Trang phục sau"))
+    await ui.waitFor(() => ui.heading() === "Trang phục B")
+    assert.ok(!ui.document.body.textContent?.includes("Thần binh xuất thế"))
   } finally {
     await ui.close()
   }
