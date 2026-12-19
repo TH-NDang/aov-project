@@ -10,7 +10,10 @@ import { HeroPreview } from "../../../components/hero-preview"
 import "./hero-library-grid.css"
 import { MetaCount } from "@aov/ui/components/meta-facts"
 
-/** The id of a run's index card, which the letter rail scrolls to. */
+/**
+ * The id of a run's index card, which the letter rail scrolls to. The card and the run's cells also carry the run's key
+ * as `data-run`, so the rail can light the run it lands on.
+ */
 export function heroRunAnchor(key: string) {
   return `wiki-hero-run-${key}`
 }
@@ -73,7 +76,13 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
       {runs.map(({ key, label, labelKind, currency, heroes: run }) => (
         <Fragment key={key}>
           {label !== null && (
-            <div id={heroRunAnchor(key)} className="wiki-hero-letter" data-label={labelKind} aria-hidden="true">
+            <div
+              id={heroRunAnchor(key)}
+              className="wiki-hero-letter"
+              data-label={labelKind}
+              data-run={key}
+              aria-hidden="true"
+            >
               {currency && <GameCurrencyIcon currency={currency} className="wiki-hero-letter-currency" />}
               {labelKind === "year" && <WikiIcon name="season" size={34} className="wiki-hero-letter-calendar" />}
               <span>{label}</span>
@@ -102,6 +111,7 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
               <div
                 key={hero.id}
                 className="wiki-hero-library-cell"
+                data-run={label !== null ? key : undefined}
                 data-left-out={!keeps || undefined}
                 style={filtering ? (rank !== undefined ? { order: rank } : after) : undefined}
                 hidden={!keeps && !restShown}

@@ -87,6 +87,46 @@
     filter: none;
   }
 }
+/*
+ * The run the letter rail lands on lights up a moment, so the eye finds where the list has jumped to: a gold ring and
+ * glow that runs from the index card through each of its heroes and fades out. hero-letter-rail.tsx sets data-arrived
+ * and the step of each card (--arrive-step) for as long as the light lasts.
+ */
+.wiki-hero-letter[data-arrived],
+.wiki-hero-library-cell[data-arrived] {
+  border-radius: var(--aov-radius-card);
+  animation: wiki-hero-arrive 900ms ease-out calc(var(--arrive-step, 0) * 35ms) backwards;
+}
+.wiki-hero-letter[data-arrived] > span {
+  animation: wiki-hero-arrive-letter 900ms ease-out backwards;
+}
+@keyframes wiki-hero-arrive {
+  from {
+    box-shadow:
+      0 0 0 2px transparent,
+      0 0 0 0 transparent;
+    filter: none;
+  }
+  14% {
+    box-shadow:
+      0 0 0 2px var(--aov-wiki-gold-bright),
+      0 0 22px 2px color-mix(in srgb, var(--aov-wiki-gold) 50%, transparent);
+    filter: brightness(1.22);
+  }
+  to {
+    box-shadow:
+      0 0 0 2px transparent,
+      0 0 22px 2px transparent;
+    filter: none;
+  }
+}
+/* The outlined letter of the index card fills with gold and goes back to its grey outline. */
+@keyframes wiki-hero-arrive-letter {
+  14% {
+    color: color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+    -webkit-text-stroke-color: var(--aov-wiki-gold-bright);
+  }
+}
 /* The letter rail stands on the right edge (hero-letter-rail.css): the cards stop short of it. */
 .wiki-hero-library-grid[data-rail] {
   padding-right: calc(var(--wiki-scrollbar-room, 0px) + 18px);
