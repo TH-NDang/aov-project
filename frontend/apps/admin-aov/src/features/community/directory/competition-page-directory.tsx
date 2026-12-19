@@ -125,7 +125,7 @@ function CompetitionPageSortSelect({
   )
 }
 
-/** Organizers: who runs what, and how to reach them. */
+/** Organizations: the channels that broadcast tournaments and the owners of teams, and how to reach them. */
 export function OrganizationDirectory({ access }: { access: Access }) {
   const { filters, sort, pages, rows, totalTournaments } = useCompetitionPages("ORGANIZATION", access)
   const [editing, setEditing] = useState<CommunityProfile | null>(null)
@@ -134,14 +134,14 @@ export function OrganizationDirectory({ access }: { access: Access }) {
     <DirectoryShell
       section={directorySections[5]}
       access={access}
-      summary={rows.length ? `${rows.length} tổ chức, ${totalTournaments} giải đã gắn đơn vị tổ chức` : undefined}
+      summary={rows.length ? `${rows.length} tổ chức, ${totalTournaments} giải đã gắn kênh phát sóng` : undefined}
     >
       <DirectoryBody
         query={pages}
         empty={{
           isEmpty: !rows.length,
           title: filters.filtered ? "Không tìm thấy tổ chức" : "Chưa có tổ chức",
-          description: "Tổ chức là đơn vị đứng ra tổ chức các giải đấu.",
+          description: "Tổ chức gồm các kênh YouTube phát sóng giải đấu và đơn vị chủ quản của đội tuyển.",
         }}
         toolbar={
           <ManagementToolbar
