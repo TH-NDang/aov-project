@@ -1696,7 +1696,24 @@ eSports-Garena". Chủ dự án chọn video mới lên Wiki ngay; Admin ẩn, �
 - Kênh tắt "Tự hiện" thì video mới của nó thành nháp; kênh tắt "Đọc kênh" thì không đọc nữa, video đã có vẫn hiện.
 - Wiki: mục "Video" (Tin tức), trình xem Shorts dọc; trang tướng gom video của kênh và của Wiki vào một mục "Video" chia tab,
   mỗi tab đếm mọi video cùng loại (06/12/2026).
-- Admin: trang "Kênh chính thức" trong Quản lý game.
+- Admin: trang "Kênh video" (trước là "Kênh chính thức") trong Quản lý game.
+
+### Mẹo tướng từ kênh nhà sáng tạo (13/12/2026, ADR-057)
+
+Chủ dự án muốn trang tướng có video mẹo của các kênh dạy chơi dễ hiểu, không chỉ của hai kênh chính thức.
+
+- Kênh có `kind`: `OFFICIAL` (mặc định) hoặc `CREATOR`. Thêm kênh nhà sáng tạo thì "Tự hiện" tắt sẵn.
+- Video của kênh nhà sáng tạo là mẹo khi tiêu đề có từ dạy chơi (mẹo, cách, hướng dẫn, combo, bí kíp, lên đồ, build,
+  bảng ngọc, phù hiệu, sai lầm, giáo án, setting, khắc chế, tại sao…) và không phải trang phục, cốt truyện, sự kiện, trận
+  đấu, live, giao lưu, highlight, mod skin, hack. Mẹo có loại Hướng dẫn.
+- Video mới được giữ để duyệt (nháp, hoặc hiện ngay nếu kênh bật "Tự hiện") khi: là mẹo, nêu 1 hoặc 2 tướng, đăng trong
+  2 năm, video dài không quá 25 phút (Shorts thì được). Còn lại lưu ẩn để đọc lại không đem về.
+- `GET /videos` không có `kind` và `channel` chỉ trả video của kênh chính thức; `kind=CREATOR` trả mẹo đã duyệt. Trang đầu
+  thư viện (`/videos/overview`) và số đếm của nó chỉ tính kênh chính thức. `GET /admin/videos` lọc được theo `kind`.
+- Wiki: tab "Mẹo hay" trong mục Video của trang tướng, ghi tên kênh trên từng video.
+- TikTok không đọc tự động: Admin "Kênh video" › "Thêm video TikTok" dán link, chọn tướng; tiêu đề và tên kênh tự điền
+  từ oEmbed của TikTok. Video TikTok của tướng loại Cách chơi cơ bản hoặc Combo & nâng cao hiện trong "Mẹo hay", phát
+  bằng khung nhúng của TikTok.
 
 ## Tự cập nhật giải đang diễn ra (04/12/2026, ADR-049)
 

@@ -35,7 +35,7 @@ const routes: RouteObject[] = [
       },
       {
         path: "channel-videos",
-        handle: title("Kênh chính thức"),
+        handle: title("Kênh video"),
         lazy: async () => ({
           Component: (await import("@/features/channel-videos/channel-videos-page")).ChannelVideosPage,
         }),

@@ -92,3 +92,24 @@ export async function lookupYoutubeVideo(url: string, signal?: AbortSignal): Pro
     return null
   }
 }
+
+/**
+ * Asks TikTok for the public title and creator of a pasted video link (its oEmbed answer), as for YouTube; TikTok has
+ * no search an app may use, so a pasted link is how its videos reach the Wiki (ADR-057).
+ */
+export async function lookupTikTokVideo(url: string, signal?: AbortSignal): Promise<VideoLookup | null> {
+  try {
+    const response = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`, {
+      signal,
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    })
+    if (!response.ok) return null
+    const body = (await response.json()) as { title?: unknown; author_name?: unknown }
+    return typeof body.title === "string" && body.title.trim()
+      ? { title: body.title.trim(), channelName: typeof body.author_name === "string" ? body.author_name : "" }
+      : null
+  } catch {
+    return null
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react"
+import { SocialPlatformIcon } from "@aov/ui/components/social-platform-icon"
 import { WikiIcon } from "../wiki-icon"
 import {
   formatDuration,
@@ -120,6 +121,11 @@ export function VideoThumbnail({
     <span className="wiki-video-thumb" data-compact={compact || undefined} data-playing={playing || undefined}>
       {thumbnail ? (
         <img src={thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" />
+      ) : video.provider === "TIKTOK" ? (
+        // TikTok gives no still to keep: its own mark on its dark tile tells the video apart.
+        <span className="wiki-video-thumb-tiktok" aria-hidden="true">
+          <SocialPlatformIcon url={video.url} size={compact ? 18 : 26} />
+        </span>
       ) : (
         <span className="wiki-video-thumb-provider">{providerName(video) || "Video"}</span>
       )}

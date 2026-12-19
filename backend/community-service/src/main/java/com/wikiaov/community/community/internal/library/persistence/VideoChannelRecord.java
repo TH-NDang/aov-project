@@ -1,6 +1,9 @@
 package com.wikiaov.community.community.internal.library.persistence;
 
+import com.wikiaov.community.community.internal.library.domain.ChannelKind;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.PostLoad;
 import jakarta.persistence.PostPersist;
@@ -11,7 +14,10 @@ import java.time.Instant;
 import java.util.UUID;
 import org.springframework.data.domain.Persistable;
 
-/** An official YouTube channel the library reads, and where reading its back catalogue stopped (ADR-047). */
+/**
+ * A YouTube channel the library reads, official or a creator's (ADR-047, ADR-057), and where reading its back catalogue
+ * stopped.
+ */
 @Entity
 @Table(schema = "community", name = "video_channel")
 public class VideoChannelRecord implements Persistable<UUID> {
@@ -25,6 +31,8 @@ public class VideoChannelRecord implements Persistable<UUID> {
     private String handle;
     private String avatarUrl;
     private String locale;
+    @Enumerated(EnumType.STRING)
+    private ChannelKind kind = ChannelKind.OFFICIAL;
     private boolean enabled;
     private boolean autoPublish;
     private int displayOrder;
@@ -115,6 +123,14 @@ public class VideoChannelRecord implements Persistable<UUID> {
 
     public void setLocale(String value) {
         locale = value;
+    }
+
+    public ChannelKind getKind() {
+        return kind;
+    }
+
+    public void setKind(ChannelKind value) {
+        kind = value;
     }
 
     public boolean isEnabled() {

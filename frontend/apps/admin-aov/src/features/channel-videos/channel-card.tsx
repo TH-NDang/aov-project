@@ -2,10 +2,11 @@ import { CircleAlert, CircleCheck, CirclePause, ExternalLink, ListFilter, Loader
 import { Button } from "@aov/ui/components/button"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { Switch } from "@aov/ui/components/switch"
+import { confirmAction } from "@/components/confirm-dialog"
 import { ThemedLogoImg } from "@/components/themed-logo-img"
 import { formatNumber } from "@/lib/text"
-import type { LibraryChannelState } from "./channel-videos-api"
-import { readingError } from "./channel-videos-model"
+import type { ChannelEdit, LibraryChannelState } from "./channel-videos-api"
+import { KIND_NAMES, readingError } from "./channel-videos-model"
 import "./channel-card.css"
 
 const SHORT: Intl.DateTimeFormatOptions = { dateStyle: "short", timeStyle: "short" }
@@ -19,7 +20,8 @@ const HEALTH = {
 
 /**
  * One channel the library reads: what of it is on the Wiki, how far its back catalogue came in, how the last reading
- * went, and the two switches that decide whether it is read and whether its new uploads show at once.
+ * went, and the switches that decide whether it is read, whether its new uploads show at once and whether it is an
+ * official channel or a creator's (ADR-057).
  */
 export function ChannelCard({
   channel,
@@ -37,13 +39,27 @@ export function ChannelCard({
   syncing: boolean
   onFilter: () => void
   onSync: () => void
-  onChange: (edit: { enabled: boolean; autoPublish: boolean }) => void
+  onChange: (edit: ChannelEdit) => void
 }) {
   const health = !channel.enabled ? "off" : channel.lastError ? "failing" : "ok"
   const { label: healthLabel, Icon: HealthIcon } = HEALTH[health]
   const counts = channel.counts
   const backlog = channel.videosDone && channel.shortsDone
   const youtube = `https://www.youtube.com/channel/${encodeURIComponent(channel.channelId)}`
+  const official = channel.kind === "OFFICIAL"
+  const switchKind = async () => {
+    const kind = official ? "CREATOR" : "OFFICIAL"
+    const confirmed = await confirmAction({
+      title: official
+        ? `Chuyển ${channel.title} thành kênh nhà sáng tạo?`
+        : `Chuyển ${channel.title} thành kênh chính thức?`,
+      description: official
+        ? "Video đang hiện chuyển sang tab Mẹo hay. Lần đọc sau chỉ lấy video mẹo về tướng."
+        : "Video đang hiện chuyển sang các tab chính thức. Lần đọc sau lấy mọi video.",
+      confirmLabel: "Chuyển",
+    })
+    if (confirmed) onChange({ enabled: channel.enabled, autoPublish: channel.autoPublish, kind })
+  }
 
   return (
     <li className="cv-channel" data-health={health} data-filtering={filtering || undefined}>
@@ -59,12 +75,15 @@ export function ChannelCard({
         />
         <div className="min-w-0 flex-1">
           <p className="type-label truncate">{channel.title}</p>
-          <p className="type-meta flex min-w-0 items-center gap-1.5">
+          <p className="type-meta flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
             <span className="cv-channel-state" data-health={health}>
               <HealthIcon aria-hidden className="size-3" />
               {healthLabel}
             </span>
-            <span className="truncate">{channel.handle ?? channel.channelId}</span>
+            <span className="cv-channel-kind" data-kind={channel.kind.toLowerCase()}>
+              {KIND_NAMES[channel.kind]}
+            </span>
+            <span className="min-w-0 truncate">{channel.handle ?? channel.channelId}</span>
           </p>
         </div>
         <Button
@@ -145,6 +164,10 @@ export function ChannelCard({
             onCheckedChange={(autoPublish) => onChange({ enabled: channel.enabled, autoPublish })}
           />
           <span className="type-body">Tự hiện</span>
+        </label>
+        <label className="cv-channel-switch">
+          <Switch checked={official} disabled={!canPublish} onCheckedChange={() => void switchKind()} />
+          <span className="type-body">Chính thức</span>
         </label>
         {canPublish && (
           <Button

@@ -1,9 +1,9 @@
 import type { PageSlice } from "@/lib/hero-types"
-import type { LibraryCategory, LibraryForm, LibraryStatus } from "@aov/ui/lib/video-library"
+import type { LibraryCategory, LibraryChannelKind, LibraryForm, LibraryStatus } from "@aov/ui/lib/video-library"
 import { communityRequest } from "@/app/auth/session"
 import type { Request } from "@/lib/api/publishing-api"
 
-/** A video of an official channel as editors see it, whatever its status (ADR-047). */
+/** A video of a channel the library reads, as editors see it, whatever its status (ADR-047, ADR-057). */
 export interface ChannelVideo {
   id: string
   version: number
@@ -45,6 +45,8 @@ export interface LibraryChannelState {
   avatarUrl: string | null
   pageId: string | null
   locale: string
+  /** An official channel shows what its titles say; a creator's channel brings in only its tips on heroes. */
+  kind: LibraryChannelKind
   enabled: boolean
   autoPublish: boolean
   videosDone: boolean
@@ -62,6 +64,7 @@ export interface ChannelVideoFilter {
   untagged?: boolean
   /** The channel's YouTube id. */
   channel?: string
+  kind?: LibraryChannelKind
   q?: string
 }
 
@@ -71,6 +74,13 @@ export interface ChannelVideoEdit {
   status?: LibraryStatus
   /** Hands the category and the heroes back to the reading of the title. */
   automatic?: boolean
+}
+
+export interface ChannelEdit {
+  enabled: boolean
+  autoPublish: boolean
+  /** Left out, the channel keeps its kind. */
+  kind?: LibraryChannelKind
 }
 
 export interface SyncReport {
@@ -99,6 +109,7 @@ export function createChannelVideoApi(request: Request = communityRequest) {
       if (filter.heroId) params.set("heroId", filter.heroId)
       if (filter.untagged) params.set("untagged", "true")
       if (filter.channel) params.set("channel", filter.channel)
+      if (filter.kind) params.set("kind", filter.kind)
       if (filter.q) params.set("q", filter.q.slice(0, 100))
       return request<PageSlice<ChannelVideo>>(`/admin/videos?${params}`, { signal })
     },
@@ -111,9 +122,9 @@ export function createChannelVideoApi(request: Request = communityRequest) {
       request<{ changed: number }>("/admin/videos/bulk", { method: "POST", body: JSON.stringify({ ids, ...edit }) }),
     retag: () => request<{ read: number; changed: number }>("/admin/videos/retag", { method: "POST" }),
     channels: (signal?: AbortSignal) => request<LibraryChannelState[]>("/admin/video-channels", { signal }),
-    addChannel: (url: string) =>
-      request<LibraryChannelState>("/admin/video-channels", { method: "POST", body: JSON.stringify({ url }) }),
-    updateChannel: (channel: LibraryChannelState, edit: { enabled: boolean; autoPublish: boolean }) =>
+    addChannel: (url: string, kind: LibraryChannelKind) =>
+      request<LibraryChannelState>("/admin/video-channels", { method: "POST", body: JSON.stringify({ url, kind }) }),
+    updateChannel: (channel: LibraryChannelState, edit: ChannelEdit) =>
       request<LibraryChannelState>(`/admin/video-channels/${channel.id}`, {
         method: "PUT",
         body: JSON.stringify(edit),
