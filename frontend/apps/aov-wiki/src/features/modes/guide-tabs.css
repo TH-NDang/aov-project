@@ -47,7 +47,7 @@
   inset: auto 10px 0;
   height: 2px;
   border-radius: 1px;
-  background: var(--wiki-edge-bright);
+  background: var(--aov-accent);
 }
 .wiki-guide-tab:focus-visible {
   outline-offset: -2px;
