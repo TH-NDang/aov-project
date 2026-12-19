@@ -21,7 +21,7 @@ public class PublishedLineups {
         SELECT CAST(jsonb_build_object('id', g.id, 'publishedAt', g.published_at, 'seriesId', content."seriesId",
                       'number', content.number, 'winner', content.winner,
                       'durationSeconds', content."durationSeconds", 'mvpPlayerId', content."mvpPlayerId",
-                      'turns', content.draft->'turns',
+                      'turns', content.draft->'turns', 'sourceCorrections', content."sourceCorrections",
                       'players', (SELECT jsonb_object_agg(player.key, player.value->'nickname')
                                     FROM jsonb_each(part.players) AS player),
                       'sides', (SELECT jsonb_agg(jsonb_build_object('side', s.side, 'teamId', s."teamId",
@@ -52,7 +52,8 @@ public class PublishedLineups {
          CROSS JOIN LATERAL jsonb_to_record(g.published_snapshot)
                AS part(content jsonb, catalog jsonb, players jsonb, drafting boolean)
          CROSS JOIN LATERAL jsonb_to_record(part.content) AS content("seriesId" text, number integer, winner text,
-                      "durationSeconds" integer, "mvpPlayerId" text, draft jsonb, sides jsonb)
+                      "durationSeconds" integer, "mvpPlayerId" text, draft jsonb, sides jsonb,
+                      "sourceCorrections" jsonb)
          WHERE g.published_at IS NOT NULL AND part.drafting IS NOT TRUE
            AND g.published_snapshot->'series'->>'tournamentId' = CAST(:tournamentId AS text)
          ORDER BY g.published_at DESC, g.id

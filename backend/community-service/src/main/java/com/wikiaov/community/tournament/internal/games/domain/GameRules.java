@@ -181,6 +181,7 @@ public final class GameRules {
             errors.add("sourceUrl.invalid");
         }
         errors.addAll(VideoLinks.problems(game.sourceUrl(), game.otherVideos()));
+        errors.addAll(SourceCorrections.problems(game));
         if (game.number() != null && (game.number() < 1 || game.number() > MAX_GAME_NUMBER)) {
             errors.add("number.range");
         }
@@ -312,7 +313,7 @@ public final class GameRules {
     }
 
     /** Longest video position accepted for draft marks, matching a two-day live stream. */
-    private static final int MAX_VIDEO_SECOND = 172_800;
+    static final int MAX_VIDEO_SECOND = 172_800;
 
     private static void draft(Game game, boolean publication, List<String> errors) {
         var draft = game.draft();
