@@ -8,6 +8,8 @@ import { SkinReleases } from "./skin-releases"
 import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
 import { skinCatalogQuery, type SkinEntry } from "../../lib/skin-api"
 import { heroCatalogQuery } from "../../lib/hero-api"
+import { libraryHeroes } from "../../lib/hero-forms"
+import { formHolders } from "../../lib/hero-list-order"
 import { SkinShowcase } from "./skin-showcase"
 import { useSkinColumns } from "./skin-columns"
 import { groupSkins } from "../../lib/skin-groups"
@@ -40,6 +42,10 @@ export function SkinDirectory() {
   const { hero, tier, obtain, legacyLabel, view, hasFilters } = filters
   // The collection is read as it is today, not as of a patch: the library is arranged by when skins came out (ADR-053).
   const query = useQuery(skinCatalogQuery({ region: scope.region, locale: scope.locale }))
+  // Every hero of the hero list, which the hero filter's list reads too. A hero with forms (Flowborn) stands there as each
+  // of its forms, as in the hero library, since each form holds its own skins; a link naming the hero shows them all.
+  const heroCatalog = useQuery(heroCatalogQuery(scope))
+  const holders = useMemo(() => formHolders(heroCatalog.data?.items ?? []), [heroCatalog.data])
   const [selected, setSelected] = useState<SkinEntry | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
@@ -50,11 +56,11 @@ export function SkinDirectory() {
     () =>
       (query.data?.items ?? []).filter(
         (skin) =>
-          (!hero || skin.heroCode === hero) &&
+          (!hero || skin.heroCode === hero || holders.get(skin.heroCode) === hero) &&
           matchesTier(skin, tier) &&
           (!obtain || obtainWays(skin).includes(obtain)),
       ),
-    [query.data, hero, tier, obtain],
+    [query.data, hero, holders, tier, obtain],
   )
   // Each hero's skins finest first; the heroes with the most skins first.
   const groups = useMemo(() => groupSkins(matches, scope.locale), [matches, scope.locale])
@@ -218,12 +224,12 @@ export function SkinDirectory() {
     }
   }
 
-  // Every hero of the hero list, which the hero filter's list reads too, with its face and id: those with no skin yet
-  // can be picked as well. A hero of the collection the list lacks still keeps its place.
-  const heroCatalog = useQuery(heroCatalogQuery(scope))
+  // Every hero of the list with its face and id, each form on its own: those with no skin yet can be picked as well. The
+  // hero that holds forms keeps its name for a link naming it, and a hero of the collection the list lacks its place.
   const heroes = useMemo<FilterOption[]>(() => {
     const ofCollection = new Map((query.data?.heroes ?? []).map((option) => [option.code, option]))
-    const listed = (heroCatalog.data?.items ?? []).map((item) => {
+    const catalog = heroCatalog.data?.items ?? []
+    const listed = [...libraryHeroes(catalog), ...catalog.filter((item) => item.forms?.length)].map((item) => {
       const option = ofCollection.get(item.code)
       return {
         code: item.code,
@@ -237,9 +243,13 @@ export function SkinDirectory() {
   }, [heroCatalog.data, query.data])
   const heroCounts = useMemo(() => {
     const counts = new Map<string, number>()
-    for (const skin of query.data?.items ?? []) counts.set(skin.heroCode, (counts.get(skin.heroCode) ?? 0) + 1)
+    for (const skin of query.data?.items ?? []) {
+      // A form's skins count for the hero that holds it too, for a link naming that hero.
+      const codes = [skin.heroCode, holders.get(skin.heroCode)].filter((code): code is string => !!code)
+      for (const code of codes) counts.set(code, (counts.get(code) ?? 0) + 1)
+    }
     return counts
-  }, [query.data])
+  }, [query.data, holders])
   // A hero picked with no skin at all says so, rather than asking the reader to loosen filters that are not the cause.
   const bareHero =
     hero && query.data && !heroCounts.get(hero) ? (heroes.find((option) => option.code === hero)?.name ?? hero) : ""
