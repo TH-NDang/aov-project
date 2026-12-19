@@ -1,8 +1,0 @@
-/* The word VICTORY (or the winged V alone) beside the team that won a game, at the size its place asks for. */
-.tn-victory {
-  --aov-mark-size: var(--victory-size, 12px);
-  --aov-mark-glyph: calc(var(--victory-size, 12px) * 1.5);
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-}
