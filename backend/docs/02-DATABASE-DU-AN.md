@@ -847,6 +847,38 @@ PK `(release_id, position)`. Wiki chỉ hiện nguồn đầu tiên không phả
 
 `UNIQUE(hero_id, asset_id)`. Sửa và xóa được; xóa chỉ bỏ liên kết, ảnh vẫn ở media.
 
+### Dòng hiệu ứng của trang phục
+
+`hero.hero_skin_feature_list` (migration `V118`, [ADR-064](adr/ADR-064-dong-hieu-ung-trang-phuc.md)): các dòng mà bảng
+chi tiết trang phục trong game liệt kê (hiệu ứng chiêu, âm thanh, lồng tiếng, bối cảnh, biến về, khung viền…), mỗi
+trang phục một danh sách cho mỗi thị trường. Giống ngày ra mắt, đây là dữ liệu biên tập theo game: sửa là có hiệu lực
+ngay, không đi theo patch.
+
+| Column | Type |
+|---|---|
+| id | UUID PK |
+| hero_id, skin_key | UUID, VARCHAR(64) NOT NULL — FK `(hero_id, skin_key)` → `hero.hero_skin` |
+| region_code | VARCHAR(16) NOT NULL — mã thị trường (`VN`, `TW`…), chữ in hoa (CHECK) |
+| lock_version | BIGINT NOT NULL — client thấy là `version` / `expectedVersion` |
+| created_at, updated_at | TIMESTAMPTZ |
+| updated_by_issuer, updated_by_subject | TEXT |
+
+`UNIQUE (hero_id, region_code, skin_key)`: một danh sách cho mỗi trang phục và thị trường; Wiki đọc mọi danh sách của
+một tướng trong một thị trường qua chính ràng buộc này. Sửa ghi audit `HERO_SKIN_FEATURES_*` (aggregate
+`HERO_SKIN_FEATURES`, làm mới cache danh mục).
+
+`hero.hero_skin_feature_line`: các dòng theo thứ tự game hiện, xóa theo danh sách (`ON DELETE CASCADE`).
+
+| Column | Type |
+|---|---|
+| list_id | UUID NOT NULL, FK → `hero.hero_skin_feature_list(id)` |
+| position | INTEGER NOT NULL ≥ 0 |
+| kind | VARCHAR(16) NULL — icon trước dòng: `SKILL`, `SOUND`, `VOICE`, `SCENE`, `RECALL`, `FRAME`, `SPARKLE`, `DANCER`, `MASKS`, `LOOK`, `STAR`, `SHADES`, `BURST`, `POSE`, `WINGS`, `MONSTER`; null là dòng tiêu đề game viết không kèm icon (tên trang phục Quán quân) |
+| text | VARCHAR(200) NOT NULL — chữ của dòng, không rỗng (CHECK) |
+
+PK `(list_id, position)`. `V119` nạp sẵn dòng của 327 trang phục Việt Nam đọc từ ảnh chụp game ngày 17/12/2026; chỉ
+nạp cho trang phục có thật và chưa có danh sách.
+
 ---
 
 # PHẦN B — MEDIA SCHEMA
