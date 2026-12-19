@@ -20,7 +20,7 @@ import org.springframework.web.context.request.WebRequest;
 @RequestMapping(path = ApiPaths.ROOT + "/competitions")
 public class CompetitionStatisticsController implements CompetitionStatisticsApi {
     /** Part of every tag: a release that answers in another shape must not leave browsers with the old one. */
-    private static final String STATISTICS_SHAPE = "statistics-2";
+    private static final String STATISTICS_SHAPE = "statistics-3";
     private static final String LINEUPS_SHAPE = "lineups-2";
     private static final String BUILDS_SHAPE = "builds-1";
 

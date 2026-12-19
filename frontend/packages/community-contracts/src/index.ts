@@ -15,6 +15,7 @@ export * from "./translation"
 export * from "./live-chat"
 export * from "./broadcast-follow"
 export * from "./post-subjects"
+export * from "./source-corrections"
 export type Selection = { id?: string | null; name?: string | null }
 /** `PARTIAL`: the source showed part of a loadout, so entries may be incomplete or lack an exact name. */
 export type ObservationStatus = "UNKNOWN" | "NOT_SHOWN" | "PARTIAL" | "KNOWN"
@@ -286,6 +287,25 @@ export type SeriesContent = {
  * `sourceUrl` stays the video of the organizer's own channel: every video second recorded for a game is a second of it.
  */
 export type VideoLink = { url: string; label?: string | null }
+/** `TEAMS_SWAPPED`: the heroes of the two teams stand under each other's name. `OTHER` is told by the note. */
+export type SourceFault = "TEAMS_SWAPPED" | "PICK" | "BAN" | "OTHER"
+/**
+ * A point on which a page the game was taken from, such as its Liquipedia page, is wrong; the game itself holds what is
+ * right. For a pick or a ban of `teamId`, `written` is the hero the source names, absent when it leaves the turn out,
+ * and `correct` the one of the game, absent when nobody knows it. `evidenceUrl` is the video that shows it.
+ */
+export type SourceCorrection = {
+  sourceUrl: string
+  fault: SourceFault
+  teamId?: string | null
+  written?: Selection | null
+  correct?: Selection | null
+  evidenceUrl?: string | null
+  evidenceSecond?: number | null
+  /** yyyy-mm-dd: the day somebody compared the source with the game. */
+  checkedOn?: string | null
+  note?: string | null
+}
 export type SeriesResult = {
   scoreA: number
   scoreB: number
@@ -527,6 +547,8 @@ export type GameContent = {
   mvpPlayerId?: string | null
   /** Videos of the game besides `sourceUrl`; no time of the game refers to them. */
   otherVideos?: VideoLink[]
+  /** The points on which a page the game was taken from is wrong. */
+  sourceCorrections?: SourceCorrection[]
 }
 export type DocumentView<T> = {
   id: string

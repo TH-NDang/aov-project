@@ -154,6 +154,10 @@
   }
 }
 @media (max-width: 899.98px) {
+  /* No text under 12px on a phone. */
+  .tn-team-peek-next > small {
+    font-size: 12px;
+  }
   /* In the phone's sheet the stage keeps its rounded corners and the rest lines up with the sheet's edges. */
   .tn-team-peek {
     --peek-honours-margin: 10px 2px 0;

@@ -25,7 +25,7 @@
   border: 1px solid var(--wiki-edge);
   border-radius: 999px;
   background: none;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -104,7 +104,7 @@
 }
 .wiki-map-sheet-close:hover {
   border-color: var(--wiki-edge);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
 }
 @keyframes wiki-map-sheet-in {
   from {

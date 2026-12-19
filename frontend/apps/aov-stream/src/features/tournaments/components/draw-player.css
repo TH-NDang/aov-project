@@ -92,3 +92,9 @@
     color: var(--hub-text);
   }
 }
+/* A phone reads no text under 12px. */
+@media (max-width: 899.98px) {
+  .tn-drawmark {
+    font-size: 12px;
+  }
+}

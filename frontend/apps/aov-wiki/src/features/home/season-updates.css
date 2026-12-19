@@ -1,7 +1,7 @@
 /*
  * The season bar at the foot of the current version's block: the season's name and the way to every version on the
  * left, then a track with a node per version, newest first. Each node has its day in tabular figures and its short
- * name; the version in force has a gold node with a halo and the "In force" tag. Phones scroll the track sideways.
+ * name; the version in force has a gold node and the "In force" tag. Phones scroll the track sideways.
  */
 .wiki-home-season {
   display: grid;
@@ -27,11 +27,12 @@
   min-height: 24px;
   align-items: center;
   gap: 4px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: none;
 }
 .wiki-home-season-all:hover {
-  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-home-timeline {
   position: relative;
@@ -84,7 +85,6 @@
 }
 .wiki-home-timeline li[data-current] a::before {
   background: var(--aov-accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--wiki-edge) 15%, transparent);
 }
 .wiki-home-stop-date {
   font: 600 0.875rem/1.25rem var(--wiki-font-reading);
@@ -116,7 +116,8 @@
   white-space: nowrap;
 }
 .wiki-home-timeline a:hover .wiki-home-stop-title {
-  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-home-timeline a:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
@@ -139,7 +140,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 4px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 @media (max-width: 899.98px) {
   .wiki-home-season {

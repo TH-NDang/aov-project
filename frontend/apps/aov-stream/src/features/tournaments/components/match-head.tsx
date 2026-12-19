@@ -3,7 +3,7 @@ import { Link } from "react-router"
 import type { PublishedGame } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { EntityPageLink, EntityPicture } from "../../../components/go-link"
-import { PlaceBar, type Place } from "../../../components/place-trail"
+import { PlaceBar, UpLink, usePassed, type Place } from "../../../components/place-trail"
 import { Stage } from "../../../components/stage"
 import { RoundLabel } from "../../../components/round-label"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -94,18 +94,98 @@ type HeadBar = { places: Place[]; steps?: ReactNode }
 
 const isScored = ([a, b]: [HeadTeam, HeadTeam]) => a.score != null && b.score != null
 
-/** The bar that stands in for what is at `at`, the head of a match or the room in its place, once it is scrolled away. */
+/** How tall the bar of a phone is, which comes once the head has gone under it. */
+const PHONE_BAR = 48
+
+/** One side of the bar of a phone: its logo next to the score and its short name outside. */
+function ScoreSide({ team, side, fades }: { team: HeadTeam; side: "a" | "b"; fades: boolean }) {
+  return (
+    <span className="tn-scorebar-team" data-side={side} data-lost={(fades && team.lost) || undefined}>
+      <span className="tn-scorebar-name">
+        <TeamName team={team} />
+      </span>
+      <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+    </span>
+  )
+}
+
+/**
+ * The head of a match once it has gone under the top of a phone's screen: the way up, the one the head's trail has,
+ * then both teams around the score, which go back to the top. `fades` dims the side that lost, as the head does.
+ */
+function PhoneBar({
+  teams,
+  at,
+  up,
+  fades,
+}: {
+  teams: [HeadTeam, HeadTeam]
+  at: RefObject<HTMLElement | null>
+  up?: Place
+  fades: boolean
+}) {
+  const { text } = useStreamLocale()
+  const passed = usePassed(at, PHONE_BAR)
+  const [a, b] = teams
+  return (
+    <div className="tn-scorebar" data-passed={passed || undefined} inert={!passed}>
+      {up ? (
+        <UpLink className="tn-scorebar-up" to={up.to} aria-label={up.name} title={up.name}>
+          <StreamIcon name="chevronLeft" size={20} />
+          {up.mark && <span className="tn-scorebar-mark">{up.mark}</span>}
+        </UpLink>
+      ) : (
+        <span />
+      )}
+      <button
+        type="button"
+        className="tn-scorebar-board"
+        title={text("Về đầu trang", "Back to the top")}
+        onClick={() =>
+          window.scrollTo({
+            top: 0,
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+          })
+        }
+      >
+        <ScoreSide team={a} side="a" fades={fades} />
+        <span className="tn-scorebar-score">
+          {isScored(teams) ? (
+            <>
+              <b data-lost={a.lost || undefined}>{a.score}</b>
+              <i aria-hidden="true">–</i>
+              <b data-lost={b.lost || undefined}>{b.score}</b>
+            </>
+          ) : (
+            <i>vs</i>
+          )}
+        </span>
+        <ScoreSide team={b} side="b" fades={fades} />
+      </button>
+    </div>
+  )
+}
+
+/**
+ * The bar that stands in for what is at `at`, the head of a match or the room in its place, once it is scrolled away.
+ * On a phone it is a thin bar of the score at the top of the screen, and none over the `room`, whose video holds the
+ * top of the screen there.
+ */
 export function MatchBar({
   head: { teams },
   at,
   bar,
+  fades = true,
+  room = false,
 }: {
   head: Head
   at: RefObject<HTMLElement | null>
   bar: HeadBar
+  fades?: boolean
+  room?: boolean
 }): ReactNode | null {
   const wide = usePageLayout() === "wide"
-  if (!wide) return null
+  if (!wide) return room ? null : <PhoneBar teams={teams} at={at} up={bar.places.at(-1)} fades={fades} />
   const [a, b] = teams
   return (
     <PlaceBar
@@ -204,7 +284,7 @@ export function MatchHead({
           {foot}
         </Stage>
       </div>
-      <MatchBar head={head} at={at} bar={bar} />
+      <MatchBar head={head} at={at} bar={bar} fades={!scoreNote} />
     </>
   )
 }

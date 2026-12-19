@@ -28,6 +28,7 @@ import { GameTimeline } from "../components/game-timeline"
 import { MatchHead, SeriesTrack, matchHeadOf, seriesHeadOf } from "../components/match-head"
 import { TeamName } from "../../../components/team-name"
 import { roomInside } from "../components/room-inside"
+import { GameCorrections } from "../components/source-corrections"
 import { VictoryMark } from "../components/victory-mark"
 import { NameGlances } from "../components/name-glances"
 import { StreamHead } from "../../../components/stream-head"
@@ -152,6 +153,7 @@ function PublishedGameView({
           <GameNumbers game={game} />
           <GameTimeline game={game} />
           <EquipmentEvents game={game} />
+          <GameCorrections games={[game]} scope="game" />
         </div>
       </NameGlances>
     </StreamShell>

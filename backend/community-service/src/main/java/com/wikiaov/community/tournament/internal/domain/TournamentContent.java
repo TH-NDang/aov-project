@@ -898,6 +898,44 @@ public final class TournamentContent {
         }
     }
 
+    /** What a source writes wrong of a game. */
+    public enum SourceFault {
+        /** The heroes of the two teams stand under each other's name. */
+        TEAMS_SWAPPED,
+        PICK,
+        BAN,
+        /** Anything else, told by the note. */
+        OTHER
+    }
+
+    /**
+     * A point on which a page the game was taken from, such as its Liquipedia page, is wrong, so a reader who checks
+     * that page knows why the two differ (ADR-063). The game itself holds what is right. For a pick or a ban of
+     * {@code teamId}, {@code written} is the hero the source names, absent when it leaves the turn out, and
+     * {@code correct} the one of the game, absent when nobody knows it. {@code evidenceUrl} is the video that shows it,
+     * at {@code evidenceSecond}.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record SourceCorrection(
+            String sourceUrl,
+            SourceFault fault,
+            @Nullable UUID teamId,
+            @Nullable Selection written,
+            @Nullable Selection correct,
+            @Nullable String evidenceUrl,
+            @Nullable Integer evidenceSecond,
+            @Nullable LocalDate checkedOn,
+            @Nullable String note
+    ) {
+        public SourceCorrection {
+            sourceUrl = sourceUrl == null ? null : sourceUrl.strip();
+            written = written == null || !written.present() ? null : written;
+            correct = correct == null || !correct.present() ? null : correct;
+            evidenceUrl = evidenceUrl == null || evidenceUrl.isBlank() ? null : evidenceUrl.strip();
+            note = note == null || note.isBlank() ? null : note.strip();
+        }
+    }
+
     public record Game(
             UUID seriesId,
             Integer number,
@@ -916,7 +954,8 @@ public final class TournamentContent {
             GameTimeline timeline,
             GameDraft draft,
             @Nullable UUID mvpPlayerId,
-            List<VideoLink> otherVideos
+            List<VideoLink> otherVideos,
+            List<SourceCorrection> sourceCorrections
     ) {
         /** Clients may omit {@code includeUnscoped}; it then keeps the catalog to the game's season and patch. */
         public Game {
@@ -925,6 +964,16 @@ public final class TournamentContent {
             timeline = timeline == null ? GameTimeline.EMPTY : timeline;
             draft = draft == null ? GameDraft.EMPTY : draft;
             otherVideos = otherVideos == null ? List.of() : List.copyOf(otherVideos);
+            sourceCorrections = sourceCorrections == null ? List.of() : List.copyOf(sourceCorrections);
+        }
+
+        public Game(UUID seriesId, Integer number, String region, String locale, UUID seasonId, UUID patchVariantId,
+                Instant startedAt, Integer durationSeconds, Side winner, String sourceUrl,
+                Integer sourceTimestampSeconds, String note, List<GameSide> sides, Boolean includeUnscoped,
+                GameTimeline timeline, GameDraft draft, @Nullable UUID mvpPlayerId, List<VideoLink> otherVideos) {
+            this(seriesId, number, region, locale, seasonId, patchVariantId, startedAt, durationSeconds, winner,
+                    sourceUrl, sourceTimestampSeconds, note, sides, includeUnscoped, timeline, draft, mvpPlayerId,
+                    otherVideos, null);
         }
 
         public Game(UUID seriesId, Integer number, String region, String locale, UUID seasonId, UUID patchVariantId,

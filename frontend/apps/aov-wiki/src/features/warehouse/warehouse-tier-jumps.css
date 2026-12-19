@@ -31,7 +31,7 @@
   height: 22px;
   margin: 0 4px 0 2px;
   border-radius: var(--aov-radius-pill);
-  background: color-mix(in srgb, var(--aov-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--aov-text) 30%, transparent);
 }
 .wiki-tier-jumps button {
   display: inline-flex;

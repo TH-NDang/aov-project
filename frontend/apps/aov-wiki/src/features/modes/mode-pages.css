@@ -33,7 +33,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-mode-notice a:hover {
   text-decoration: underline;
@@ -63,7 +63,7 @@
 }
 /* Marks a mode that has a guide. */
 .wiki-mode-tag {
-  color: var(--aov-accent);
+  color: var(--aov-text-soft);
 }
 
 /* A mode's picture. Without one, the section's emblem sits drained of color on a quiet tone close to the card's. */
@@ -200,7 +200,8 @@ a.wiki-mode-card:is(:hover, :focus-visible)::after {
   overflow-wrap: anywhere;
 }
 a.wiki-mode-card:hover h3 {
-  color: var(--aov-wiki-gold-bright);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-mode-card-body p,
 .wiki-mode-row-body p {
@@ -432,7 +433,7 @@ a.wiki-mode-row:active {
 }
 .wiki-mode-facts dt {
   font: 600 0.75rem/1rem var(--wiki-font-reading);
-  color: color-mix(in srgb, var(--aov-wiki-gold) 80%, var(--aov-muted));
+  color: var(--aov-muted);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -586,7 +587,7 @@ a.wiki-mode-row:active {
   color: var(--aov-text);
 }
 .wiki-mode-hero-list a {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font-weight: 600;
 }
 .wiki-mode-hero-list a:hover {
@@ -730,13 +731,6 @@ a.wiki-mode-row:active {
   border-color: var(--wiki-edge);
   background: var(--aov-accent);
   color: var(--aov-on-accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--wiki-edge) 15%, transparent);
-  animation: ov-glow 1.2s ease-in-out infinite alternate;
-}
-@keyframes ov-glow {
-  to {
-    box-shadow: 0 0 0 8px transparent;
-  }
 }
 .wiki-mode-overview-ranks span {
   font: var(--wiki-type-meta);
@@ -847,10 +841,10 @@ a.wiki-mode-row:active {
 }
 /* A reference inside the text: the same size, only its color differs, underlined when pointed at. */
 .wiki-mode-overview-step p a {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-mode-overview-step p a:hover {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -888,7 +882,7 @@ a.wiki-mode-row:active {
   justify-items: start;
   gap: 2px;
   min-width: 0;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 .wiki-mode-overview-fight + .wiki-mode-overview-fight {
   margin-left: 16px;
@@ -1131,10 +1125,8 @@ a.wiki-mode-row:active {
   padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   border-radius: 4px;
-  background:
-    radial-gradient(80% 140% at 0% 50%, color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent), transparent 70%),
-    var(--aov-wiki-panel-deep);
-  color: var(--aov-wiki-gold-bright);
+  background: var(--aov-wiki-panel-deep);
+  color: var(--aov-text);
   text-decoration: none;
   transition: border-color 160ms ease-out;
 }

@@ -32,7 +32,7 @@
   color: var(--aov-muted);
 }
 .wiki-section-tiles a:hover strong {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 
 /* Compact only: muted until pointed at, turned up once the rest is open. It overlaps the fading row it opens. */

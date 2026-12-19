@@ -202,3 +202,9 @@
 .tn-entry-wiki:is(:hover, :focus-visible) > svg {
   translate: 2px -2px;
 }
+/* A phone reads no text under 12px. */
+@media (max-width: 899.98px) {
+  .tn-entry-words > small {
+    font-size: 12px;
+  }
+}

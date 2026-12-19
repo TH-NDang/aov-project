@@ -37,9 +37,9 @@
   aspect-ratio: 278 / 436;
   overflow: hidden;
   border-radius: 8px;
-  /* An overlay on artwork: a thin gold rim and a shadow that lifts each card off the one behind it. */
+  /* An overlay on artwork: a thin grey rim and a shadow that lifts each card off the one behind it. */
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--wiki-edge) 40%, transparent),
     -10px 8px 22px rgb(0 0 0 / 55%);
   transform: rotate(calc((var(--fan-at) - (var(--fan-of) - 1) / 2) * 3deg));
   transform-origin: 50% 120%;

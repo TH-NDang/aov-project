@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Side;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceCorrection;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceFault;
 import com.wikiaov.community.tournament.internal.statistics.application.StatisticsViews.GameLength;
 import com.wikiaov.community.tournament.internal.statistics.application.StatisticsViews.GameStatistics;
 import com.wikiaov.community.tournament.internal.statistics.application.StatisticsViews.HeroCount;
@@ -158,6 +160,25 @@ class StatisticsTallyTest {
         assertThat(mvps.getFirst()).isEqualTo(new MvpCount(players.get(5), 2));
         assertThat(mvps.get(1)).isEqualTo(new MvpCount(players.get(1), 1));
         assertThat(mvps).extracting(MvpCount::playerId).doesNotContain(players.get(0));
+    }
+
+    @Test
+    void aGameWhoseSourceIsWrongSaysSoUnderTheNamesItsCatalogGives() {
+        var hayate = UUID.randomUUID();
+        var catalog = new Catalog(List.of(new Known(hayate, "hayate", "Hayate", null, null)), List.of(), List.of(),
+                List.of());
+        var point = new SourceCorrection("https://liquipedia.net/page", SourceFault.PICK, UUID.randomUUID(),
+                new Selection(hayate, "hayate (old name)"), named("Valhein"), null, null, null, null);
+        var wrong = new PublishedLineup(UUID.randomUUID(), Instant.EPOCH, null, null, null, UUID.randomUUID(), 2, null,
+                null, null, List.of(), List.of(), null, catalog, List.of(point));
+
+        var corrected = tally(List.of(game(Side.BLUE), wrong)).sourceCorrections();
+
+        assertThat(corrected).hasSize(1);
+        assertThat(corrected.getFirst().id()).isEqualTo(wrong.id());
+        assertThat(corrected.getFirst().number()).isEqualTo(2);
+        assertThat(corrected.getFirst().corrections().getFirst().written()).isEqualTo(new Selection(hayate, "Hayate"));
+        assertThat(corrected.getFirst().corrections().getFirst().correct()).isEqualTo(named("Valhein"));
     }
 
     private static GameStatistics tally(List<PublishedLineup> games) {

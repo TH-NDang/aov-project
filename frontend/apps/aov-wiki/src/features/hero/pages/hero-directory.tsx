@@ -13,6 +13,7 @@ import {
   localizedHeroOptions,
 } from "../../../lib/hero-classifications"
 import { heroFormPath } from "../../../lib/hero-forms"
+import { pinnedLine } from "../../../lib/pinned-line"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { HeroFilterChips } from "../../../components/hero-filter-chips"
 import { HeroGridSkeleton } from "../components/hero-loading"
@@ -51,7 +52,7 @@ function usePinnedHeading(active: boolean) {
       if (!frame) frame = requestAnimationFrame(update)
     }
     const measure = () => {
-      line = parseFloat(getComputedStyle(element).top) || 0
+      line = pinnedLine(element)
       update()
     }
     measure()

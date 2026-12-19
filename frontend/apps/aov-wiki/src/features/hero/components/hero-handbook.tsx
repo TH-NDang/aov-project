@@ -22,6 +22,7 @@ import { HeroBuilds } from "./hero-builds"
 import { HeroEvaluation } from "./hero-evaluation"
 import { HeroTraitBoard } from "./hero-trait-board"
 import { HeroSectionNav } from "./hero-section-nav"
+import { HeroJumps } from "./hero-jumps"
 import { AbilityPanel } from "./ability-panel"
 import { HeroRelated } from "./hero-related"
 import { HeroPosts } from "./hero-posts"
@@ -340,7 +341,8 @@ function HandbookWide({ hero, skinOwner, holderId, handbook, art, identity, note
 }
 
 /**
- * Compact screens: a single column in reading order. The changes of the version being read come first as one line that
+ * Compact screens: a single column in reading order. Under the artwork a row of chips jumps to the page's main parts,
+ * since the abilities sit about two screens down. The changes of the version being read come first as one line that
  * opens on a tap, so who the hero is and the abilities follow without a long list between them.
  */
 function HandbookCompact({ hero, skinOwner, holderId, handbook, art, note }: HandbookLayoutProps) {
@@ -348,6 +350,7 @@ function HandbookCompact({ hero, skinOwner, holderId, handbook, art, note }: Han
   return (
     <>
       {art}
+      <HeroJumps />
       <VersionScope hero={hero} handbook={handbook} note={note} />
       <div className="wiki-handbook wiki-handbook-compact">
         <HeroVersionChanges hero={hero} version={handbook.version} onOpenSkill={openSkill} />

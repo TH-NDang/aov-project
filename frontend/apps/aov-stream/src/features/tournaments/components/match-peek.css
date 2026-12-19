@@ -306,6 +306,10 @@
   text-underline-offset: 3px;
 }
 @media (max-width: 899.98px) {
+  /* No text under 12px on a phone. */
+  .tn-peek-when > em {
+    font-size: 12px;
+  }
   /*
    * The phone's sheet spans the screen and has the room a finger needs: a game is its own block, the game and its length
    * and MVP on a line, then each team on a line of its own with its logo, its heroes large enough to tap, and its bans.

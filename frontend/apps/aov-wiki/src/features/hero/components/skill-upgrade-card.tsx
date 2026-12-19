@@ -66,7 +66,6 @@ export function SkillUpgradeCard({
   return (
     <GameFrame
       as="section"
-      plain
       selected={focused}
       className="wiki-skill-upgrade"
       data-kind={kindValue(kind)}

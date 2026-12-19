@@ -21,7 +21,8 @@
 .wiki-page-scrollbar {
   position: fixed;
   z-index: 39;
-  top: var(--wiki-header-height);
+  top: var(--wiki-sticky-top);
+  transition: top var(--wiki-tuck-motion);
   right: 0;
   bottom: 0;
   width: 14px;

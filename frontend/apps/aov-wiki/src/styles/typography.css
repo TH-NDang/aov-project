@@ -14,14 +14,12 @@
 }
 
 /*
- * The rule under a section title: a thin line with a small dot at each end, drawn in the background so the title keeps
- * its own box, as the HoYoLAB wiki draws it. The line sits 2.5px above the box's foot, through the dots' middle.
+ * The rule under a section title: one thin line, drawn in the background so the title keeps its own box. The line sits
+ * 2.5px above the box's foot.
  */
 :root {
-  --wiki-section-rule:
-    radial-gradient(circle, var(--aov-wiki-line-strong) 2px, transparent 2.5px) left bottom / 6px 6px no-repeat,
-    radial-gradient(circle, var(--aov-wiki-line-strong) 2px, transparent 2.5px) right bottom / 6px 6px no-repeat,
-    linear-gradient(var(--aov-wiki-line), var(--aov-wiki-line)) center bottom 2.5px / calc(100% - 12px) 1px no-repeat;
+  --wiki-section-rule: linear-gradient(var(--aov-wiki-line), var(--aov-wiki-line)) center bottom 2.5px / 100% 1px
+    no-repeat;
 }
 
 /* A phone reads a step smaller throughout, as phone apps do: more of a page in view, names cut less often. */

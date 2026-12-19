@@ -3,7 +3,7 @@
  * under an ability and the list of heroes a trait opens.
  */
 [data-trait-group] {
-  --wiki-trait-colour: var(--aov-accent);
+  --wiki-trait-colour: var(--aov-text-soft);
 }
 [data-trait-group="DAMAGE"] {
   --wiki-trait-colour: var(--aov-wiki-danger);
@@ -18,10 +18,10 @@
   --wiki-trait-colour: var(--aov-wiki-warning);
 }
 [data-trait-group="TEMPO"] {
-  --wiki-trait-colour: var(--aov-wiki-gold-bright);
+  --wiki-trait-colour: color-mix(in srgb, var(--aov-wiki-info) 50%, var(--aov-wiki-danger));
 }
 [data-trait-group="PLAYSTYLE"] {
-  --wiki-trait-colour: var(--aov-wiki-bronze);
+  --wiki-trait-colour: var(--aov-text-soft);
 }
 
 /*
@@ -81,12 +81,11 @@
   background: var(--aov-raised);
 }
 .wiki-trait-hero-list > li > a:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
 }
 .wiki-trait-hero-list > li[aria-current] > span {
   background: var(--aov-accent-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-accent) 55%, transparent);
 }
 li[aria-current] .wiki-trait-hero-name {
   font-weight: 700;

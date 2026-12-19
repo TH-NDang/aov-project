@@ -170,7 +170,7 @@
 /* A term's mark before its name, in the term's own colour as the glossary shows it. */
 .wiki-home-card-term-mark {
   flex: none;
-  color: var(--term-color, var(--aov-wiki-gold));
+  color: var(--term-color, var(--aov-text-soft));
 }
 .wiki-home-card-strip[data-shape="words"] > span {
   font: italic 600 0.9375rem/1.375rem var(--wiki-font-display);

@@ -25,7 +25,7 @@
 }
 .wiki-hero-switch-named > svg {
   flex: none;
-  color: var(--hero-accent, var(--aov-accent));
+  color: var(--hero-accent, var(--aov-muted));
 }
 .wiki-hero-switch-named-head {
   display: grid;
@@ -36,7 +36,7 @@
   place-items: center;
   border-radius: 50%;
   background: var(--aov-surface);
-  color: var(--aov-accent);
+  color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
 }
 .wiki-hero-switch-named-head img {
@@ -67,7 +67,7 @@
   position: absolute;
   inset: -3px;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--aov-wiki-gold);
+  box-shadow: 0 0 0 2px var(--wiki-edge-bright);
   opacity: 0;
   transition: opacity 160ms;
 }
@@ -88,10 +88,10 @@
   width: 22px;
   height: 22px;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   border-radius: 50%;
   background: var(--aov-surface);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
   box-shadow: 0 2px 6px #0009;
   transition:
     background 160ms,
@@ -99,7 +99,7 @@
 }
 .wiki-hero-switch-face:hover .wiki-hero-switch-face-badge,
 .wiki-hero-switch-face[data-state="open"] .wiki-hero-switch-face-badge {
-  background: color-mix(in srgb, var(--aov-wiki-gold) 24%, var(--aov-surface));
+  background: var(--aov-raised);
   transform: scale(1.08);
 }
 

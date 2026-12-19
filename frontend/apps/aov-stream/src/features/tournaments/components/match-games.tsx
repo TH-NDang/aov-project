@@ -9,6 +9,7 @@ import type { WatchMatch } from "../../../lib/watch-types"
 import { GameRow } from "./game-card"
 import { matchStatus } from "./match-row"
 import { PairGamesLink } from "./pair-games-link"
+import { GameCorrections } from "./source-corrections"
 import type { Match } from "./use-match"
 import "./match-games.css"
 
@@ -56,8 +57,8 @@ function OtherVideos({ links }: { links: VideoLink[] }) {
 }
 
 /**
- * What is said of a match beside its games: its note, where it comes from unless that is the video on the page, and
- * re-streams to watch elsewhere.
+ * What is said of a match beside its games: its note, where it comes from unless that is the video on the page, what
+ * that source writes wrong, and re-streams to watch elsewhere.
  */
 export function MatchNotes({ match, film }: { match: Match; film: WatchMatch | null }) {
   const { text } = useStreamLocale()
@@ -71,7 +72,8 @@ export function MatchNotes({ match, film }: { match: Match; film: WatchMatch | n
   const video = link && readVideoLink(link)?.providerVideoId
   const source = video && film?.story.videos.includes(video) ? null : link
   const others = otherMatchVideos(series, list)
-  if (!note && !source && !others.length) return null
+  const corrected = list.some((game) => game.content.sourceCorrections?.length)
+  if (!note && !source && !others.length && !corrected) return null
   return (
     <footer className="tn-footnote">
       {note && <p>{note}</p>}
@@ -80,6 +82,7 @@ export function MatchNotes({ match, film }: { match: Match; film: WatchMatch | n
           {text("Nguồn trận đấu", "Match source")} <StreamIcon name="external" size={13} />
         </a>
       )}
+      {corrected && <GameCorrections games={list} scope="match" shown={source} />}
       {others.length > 0 && <OtherVideos links={others} />}
     </footer>
   )

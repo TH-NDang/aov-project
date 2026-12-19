@@ -985,8 +985,20 @@
 
 /* ---------- Compact ---------- */
 @media (max-width: 899.98px) {
+  /* No text under 12px on a phone. */
+  .cp-session-count {
+    font-size: 12px;
+  }
   .cp-button {
     min-height: 40px;
+  }
+  /* The follow chip keeps its 32px look while its press reaches a finger's 40px; the plus alone is 40px round. */
+  .cp-follow-chip::before {
+    inset: -4px 0;
+  }
+  .cp-follow-icon {
+    width: 40px;
+    height: 40px;
   }
   :where(.cp-container)
     :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select) {

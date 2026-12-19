@@ -59,7 +59,7 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
   font-variant-numeric: tabular-nums;
   scroll-margin-top: calc(var(--wiki-header-height) + 16px);
 }
@@ -108,9 +108,7 @@
   outline-offset: 2px;
 }
 .wiki-pass-card[aria-current] {
-  box-shadow:
-    inset 0 0 0 1.5px var(--aov-wiki-gold),
-    0 0 0 3px color-mix(in srgb, var(--aov-wiki-gold) 18%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--aov-accent);
 }
 
 .wiki-pass-card-cover {
@@ -119,10 +117,8 @@
   aspect-ratio: 16 / 10;
   overflow: hidden;
   place-items: center;
-  background:
-    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent), transparent 70%),
-    var(--aov-wiki-panel-deep);
-  color: var(--aov-wiki-gold);
+  background: var(--aov-wiki-panel-deep);
+  color: var(--aov-muted);
 }
 /* A fade at the foot so the number's socket sits on dark ground. */
 .wiki-pass-card-cover::after {

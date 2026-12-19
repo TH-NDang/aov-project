@@ -106,7 +106,7 @@
 }
 .wiki-preference-retry {
   font: var(--wiki-type-meta);
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-align: left;
 }
 .wiki-preferences-mobile {
@@ -137,7 +137,7 @@
   padding: 5px 2px;
   border: 0;
   background: transparent;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-meta);
   text-align: right;
 }
@@ -177,14 +177,37 @@
   border-radius: var(--aov-radius-control);
   padding: 5px;
   background: var(--aov-surface);
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-meta);
+}
+/*
+ * Bars pinned under the compact header (a list's heading, a page's tabs) stick at --wiki-sticky-top: under the header,
+ * or at the top of the screen while the header is tucked away (wiki-header.tsx sets data-wiki-header-tucked on the
+ * root). They move with it over --wiki-tuck-motion, so nothing opens a gap or slides under another. A header reached
+ * with the keyboard comes back while it holds the focus. The wide header never tucks away.
+ */
+:root {
+  --wiki-sticky-top: var(--wiki-header-height);
+  --wiki-tuck-motion: 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:root[data-wiki-header-tucked] {
+  --wiki-sticky-top: 0px;
+}
+:root:has(.wiki-compact-header :focus-visible) {
+  --wiki-sticky-top: var(--wiki-header-height);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --wiki-tuck-motion: 0s;
+  }
 }
 /* Compact layout: a single row with the current place, search, the contents and the "more" sheet. */
 .wiki-compact-header {
   position: sticky;
   z-index: 40;
-  top: 0;
+  /* 0 while the header shows; its own height above the screen while it is tucked away. */
+  top: calc(var(--wiki-sticky-top) - var(--wiki-header-height));
+  transition: top var(--wiki-tuck-motion);
   display: flex;
   height: var(--wiki-header-height);
   align-items: center;
@@ -225,7 +248,7 @@
   align-items: center;
   border-radius: var(--aov-radius-control);
   padding-inline: 10px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-compact-cancel:active {
   background: var(--aov-raised);

@@ -33,12 +33,11 @@
 }
 .wiki-build-total[data-kind="gold"] {
   align-items: center;
-  border-color: color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
-  background: color-mix(in srgb, var(--aov-wiki-gold) 10%, var(--aov-surface));
 }
+/* The total in the game's gold: the coin and the sum take the gold of a price. */
 .wiki-build-total[data-kind="gold"] > dt {
   display: inline-flex;
-  color: var(--aov-wiki-gold);
+  color: var(--aov-accent);
 }
 
 /* Phones: one row of chips that slides sideways, so the editor stays close under the board. */

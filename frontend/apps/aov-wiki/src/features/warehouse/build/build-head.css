@@ -27,13 +27,8 @@
   content: "";
   position: absolute;
   inset: 50% 4% auto;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent) 20% 80%,
-    transparent
-  );
+  height: 1px;
+  background: var(--aov-line-strong);
 }
 /* A slot of the rack is an item's socket (GearFrame), standing off the scene on a dark halo. */
 .wiki-build-head-slot {

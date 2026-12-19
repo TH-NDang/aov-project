@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type R
 import { OnDemandPart } from "../../../components/on-demand"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
+import { useWholeScreen } from "../../../components/use-whole-screen"
 import { showRoom } from "../../../components/video-place"
 import { watch } from "../../../components/watch-session"
 import { chatMissing, chatVideo, useChatRoom } from "../../../lib/use-live-chat"
-import { turnedOver } from "../../../lib/watch-shape"
+import { turnedOver, wholeScreen } from "../../../lib/watch-shape"
 import type { RoomBar, RoomShape, WatchMatch } from "../../../lib/watch-types"
 import { roomInside } from "./room-inside"
 import { useRoomShape } from "./use-room-shape"
@@ -58,6 +59,7 @@ export function WatchRoom({ match, facts }: { match: WatchMatch; facts: RoomFact
   const chat = match.live && !!video && !chatMissing(chatRoom)
   const kind = barKind(match, failed, chat)
   const { width, height, shape } = useRoomShape(kind)
+  useWholeScreen(wholeScreen({ width, height }))
   const room = useRef<HTMLElement>(null)
   useTurned(room, width, height)
   // What was opened over the companion goes with the room, and does not wait for the reader to come back.
@@ -104,7 +106,8 @@ export function WatchRoom({ match, facts }: { match: WatchMatch; facts: RoomFact
 export function RoomStandIn({ match }: { match: WatchMatch | null }): ReactNode {
   const { text } = useStreamLocale()
   const kind = match ? barKind(match, false, match.live) : "STORY"
-  const { width, shape } = useRoomShape(kind)
+  const { width, height, shape } = useRoomShape(kind)
+  useWholeScreen(wholeScreen({ width, height }))
   return (
     <section
       className="tn-room tn-night"

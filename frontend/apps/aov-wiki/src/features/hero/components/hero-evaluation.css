@@ -39,7 +39,7 @@
   font-variant-numeric: tabular-nums;
 }
 .wiki-evaluation-tier {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-evaluation-rank {
   font: var(--wiki-type-meta);
@@ -113,5 +113,5 @@ a.wiki-evaluation-hero:focus-visible {
   font: var(--wiki-type-body);
 }
 .wiki-evaluation-notes li::marker {
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }

@@ -199,6 +199,12 @@ public final class CompetitionFixture {
             return this;
         }
 
+        /** A point on which the source of the game is wrong. */
+        public Game corrected(Map<String, Object> correction) {
+            content.put("sourceCorrections", List.of(correction));
+            return this;
+        }
+
         public Game lasting(int seconds) {
             content.put("durationSeconds", seconds);
             return this;

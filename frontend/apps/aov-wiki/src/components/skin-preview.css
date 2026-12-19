@@ -128,10 +128,7 @@
 }
 .wiki-skin-preview-close-socket {
   --socket-size: 40px;
-  color: var(--aov-wiki-gold-bright);
-}
-.wiki-skin-preview-close:is(:hover, :focus-visible) > .wiki-skin-preview-close-socket {
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--wiki-edge-bright) 40%, transparent));
+  color: var(--aov-text);
 }
 .wiki-skin-preview-close:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
@@ -187,15 +184,12 @@
 }
 .wiki-skin-preview-step-socket {
   --socket-size: 46px;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
   opacity: 0.85;
-  transition:
-    opacity 160ms ease-out,
-    filter 160ms ease-out;
+  transition: opacity 160ms ease-out;
 }
 .wiki-skin-preview-step:is(:hover, :focus-visible) > .wiki-skin-preview-step-socket {
   opacity: 1;
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--wiki-edge-bright) 40%, transparent));
 }
 .wiki-skin-preview-step:focus-visible {
   outline: none;
@@ -300,7 +294,7 @@
   display: grid;
   margin: 0;
 }
-/* Rows separated by a thin grey line that fades toward its end; the label in small gold capitals. */
+/* Rows separated by a thin grey line that fades toward its end; the label in small muted capitals. */
 .wiki-skin-preview-facts > div {
   display: grid;
   min-height: 44px;
@@ -315,7 +309,7 @@
   display: none;
 }
 .wiki-skin-preview-facts dt {
-  color: color-mix(in srgb, var(--aov-wiki-gold) 80%, var(--aov-muted));
+  color: var(--aov-muted);
   font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
   font-variant-caps: all-small-caps;
   letter-spacing: 0.06em;
@@ -330,7 +324,6 @@
   font: var(--wiki-type-body);
   overflow-wrap: anywhere;
 }
-/* The tier's own emblem, raised with a soft gold light like an item in the game's shop. */
 /* A label in a line of text, such as the tier row of a short look: beside its name, not over a picture's corner. */
 .wiki-skin-badge-inline {
   position: relative;
@@ -361,12 +354,11 @@
   min-height: 32px;
   align-items: center;
   gap: 8px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font-weight: 600;
   text-decoration: none;
 }
 .wiki-skin-tier-link:hover {
-  color: var(--aov-accent-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -383,7 +375,7 @@
   text-decoration: none;
 }
 .wiki-skin-preview-source:hover {
-  color: var(--aov-wiki-gold);
+  color: var(--aov-text);
 }
 .wiki-skin-preview-hero {
   display: inline-flex;
@@ -395,10 +387,9 @@
   text-decoration: none;
 }
 a.wiki-skin-preview-hero {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 a.wiki-skin-preview-hero:hover {
-  color: var(--aov-accent-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -417,7 +408,7 @@ a.wiki-skin-preview-hero:hover {
 }
 .wiki-skin-preview-acquisition > svg {
   flex: none;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 /* The source is written out; the button beside it opens the full record of where the picture comes from. */
 .wiki-skin-preview-credit {

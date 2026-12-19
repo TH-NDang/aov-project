@@ -118,6 +118,14 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   bên dưới) trong 100px cuộn đầu tiên; phần ghim ngay dưới (đầu danh sách Tướng, bộ lọc Trang phục) dùng cùng lớp kính. Trang chủ, trang tướng, trang một chế độ và các trang không thuộc thư viện bắt
   đầu trong suốt rồi đặc dần trong 100px cuộn đầu tiên; ảnh mở đầu của trang chủ và trang tướng nằm ngay dưới header.
   Ở biến thể `hero` (trang tướng, trang một chế độ) mỗi nút có đĩa nền mờ riêng.
+- Ẩn khi cuộn: như thanh đáy, header trượt lên khỏi màn hình khi người đọc cuộn trang xuống và hiện lại khi kéo lên một
+  chút, khi về gần đầu trang hoặc gần cuối trang (`useHeaderTuck` trong `wiki-header.tsx`, dùng `useScrollTuck` của
+  `@aov/ui` với `whileTyping: false`, nên gõ chữ trong trang không làm header ẩn). Header không ẩn khi màn tìm kiếm
+  đang mở, khi menu "⋯" hay menu của trang riêng đang mở, và hiện lại khi bàn phím đưa tiêu điểm vào nó. Header đặt
+  `data-wiki-header-tucked` lên thẻ gốc; các phần ghim dưới header (đầu danh sách Tướng, bộ lọc Trang phục, hàng chip
+  Video, ô build, dãy tab chế độ, thanh mục bản cập nhật, mục lục bản đồ) dính ở `--wiki-sticky-top` nên lên sát mép
+  trên khi header ẩn, cùng chuyển động 220ms, không hở cũng không chồng. Người đọc giảm chuyển động thì đổi ngay, không
+  trượt. Wide không ẩn header.
 - Nút cao 40px, vòng nền hiện khi rê chuột hoặc khi tấm của nút đang mở.
 
 ### Menu "⋯"

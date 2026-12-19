@@ -41,7 +41,7 @@
 .wiki-enchantment-banner-emblem {
   width: calc(46px * var(--scene-scale, 1));
   height: calc(46px * var(--scene-scale, 1));
-  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--banner-tone) 70%, transparent));
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 45%));
 }
 .wiki-enchantment-banner-name {
   max-width: 100%;

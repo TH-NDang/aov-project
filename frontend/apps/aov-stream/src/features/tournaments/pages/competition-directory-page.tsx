@@ -47,7 +47,7 @@ export function CompetitionDirectory() {
   const own = whole ? text("Lịch & kết quả", "Schedule & results") : seasons ? text("Các mùa giải", "Seasons") : null
   return (
     <StreamShell
-      bar={compact && own && <PageBar title={own} up="/competitions" />}
+      bar={compact && own && <PageBar title={own} up="/competitions" tucks />}
       search={{
         value: filters.search,
         onChange: (value) => update("q", value),

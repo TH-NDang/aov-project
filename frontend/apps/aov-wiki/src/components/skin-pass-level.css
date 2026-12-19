@@ -9,13 +9,12 @@
   white-space: nowrap;
 }
 .wiki-skin-pass-link {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
 .wiki-skin-pass-link:hover {
-  color: var(--aov-accent-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

@@ -62,7 +62,7 @@ class PlayerTallyTest {
         var seat = new Seat(new Selection(null, "Airi"), Lane.MID, OTHER, null, List.of(), null, List.of());
         var game = new PublishedLineup(UUID.randomUUID(), Instant.EPOCH, null, WINTER, "Winter", UUID.randomUUID(), 1,
                 Side.BLUE, 900, null, List.of(new LineupSide(Side.BLUE, null, List.of(), List.of(seat))), List.of(),
-                null, null);
+                null, null, null);
 
         assertThat(PlayerTally.of(PLAYER, List.of(game)).total().games()).isZero();
     }
@@ -79,6 +79,6 @@ class PlayerTallyTest {
         return new PublishedLineup(UUID.randomUUID(), Instant.EPOCH, playedAt(competition), competition,
                 "Competition " + competition,
                 UUID.randomUUID(), 1, winner, 900, null, List.of(new LineupSide(side, null, List.of(), List.of(seat))),
-                List.of(), null, null);
+                List.of(), null, null, null);
     }
 }
