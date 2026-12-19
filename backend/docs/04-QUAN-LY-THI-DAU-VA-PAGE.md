@@ -1818,9 +1818,9 @@ cấm. Ván trong hệ thống ghi theo điều đúng (thường xem từ video
 - Admin, bộ ghi ván: dòng "Nguồn ghi sai" liệt kê, thêm, bỏ từng điểm. Link trang điền sẵn từ nguồn kết quả của trận; mốc video lấy từ
   lúc chốt đội hình (hoặc lúc bắt đầu cấm chọn) của ván, bỏ chọn được. Lượt chọn và lượt cấm có ô "Chưa xác minh được"; chọn ô này
   thì không có tướng đúng và phải viết lý do.
-- **Màn cấm chọn của chính giải hiện sai** cũng là nguồn ghi sai: `sourceUrl` là link video của giải. Ví dụ FL vs BRU, AWC 2021,
-  ván 1: màn hình hiện Team Flash cấm Iggy trong khi Buriram chọn và chơi Iggy. Lượt chọn ghi theo tướng trong trận; lượt cấm đó
-  để trống vì không biết tướng nào bị cấm.
+- **Màn cấm chọn trên video của giải cũng có thể hiện sai**, và trang nguồn chép theo. Ví dụ FL vs BRU, AWC 2021, ván 1: màn hình hiện
+  Team Flash cấm Iggy trong khi Buriram chọn và chơi Iggy. Lượt chọn ghi theo tướng trong trận, lượt cấm đó để trống vì không biết
+  tướng nào bị cấm, và `note` nói rõ màn hình hiện sai.
 
 Câu chữ của từng loại sai nằm một chỗ ở `correctionWords` của community-contracts, Stream và Admin cùng dùng.
 
