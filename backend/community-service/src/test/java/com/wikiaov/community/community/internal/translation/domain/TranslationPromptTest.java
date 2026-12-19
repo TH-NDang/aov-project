@@ -12,7 +12,9 @@ class TranslationPromptTest {
                 List.of(new Glossary.Line("spell:1", "Trừng trị", "Punish", List.of(), true)), 0);
 
         assertThat(prompt).contains("in English only").contains("Trừng trị -> Punish").contains("13,888")
-                .doesNotContain("%1$s").doesNotContain("shop screens");
+                .doesNotContain("%1$s").doesNotContain("shop screens")
+                .contains("hero names, except where the glossary gives the hero's English name");
+        assertThat(TranslationPrompt.retry(List.of("x"))).contains("hero names too unless the glossary gives one");
     }
 
     @Test
