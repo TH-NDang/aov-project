@@ -19,15 +19,12 @@ export type TrailLeg = { key: string; d: string; fell: boolean }
  */
 export const FALL_RUN = 8
 
-/** How far in from the back of a column a fall within that column runs down, behind its cards and clear of the names. */
-export const FALL_BEHIND = 32
-
 /**
  * A team's way through the bracket as one path per step. A step it won lies on the connector drawn for it: out of the
  * middle of the card, one turn in the middle of the gap, level into the row of its side. A fall to the lower bracket
  * leaves the row it lost on and runs down just before the card it falls into. That card often stands in the same column,
- * as the lower lane is drawn from the first one: there the line drops straight down behind the cards of the column,
- * showing only in the gaps between them, and never stands out past the bracket's edge.
+ * as the lower lane is drawn from the first one: there the line steps out of the card's front, runs down before the
+ * column and turns back into the card it falls into, square like every other line of the bracket.
  */
 export function trailLegs(stops: JourneyStop[], { card, gap, height, head, top }: TrailMeasures): TrailLeg[] {
   const quarter = (height - head) / 4
@@ -42,12 +39,9 @@ export function trailLegs(stops: JourneyStop[], { card, gap, height, head, top }
       const turn = to.x - gap / 2
       return { key, d: `M${x(before) + card} ${middle(before)}H${turn}V${to.y}H${to.x}`, fell: false }
     }
-    if (stop.node.column <= before.node.column) {
-      const through = x(before) + card - FALL_BEHIND
-      return { key, d: `M${through} ${row(before)}V${to.y}`, fell: true }
-    }
     const down = to.x - FALL_RUN
-    return { key, d: `M${x(before) + card} ${row(before)}H${down}V${to.y}H${to.x}`, fell: true }
+    const from = stop.node.column > before.node.column ? x(before) + card : x(before)
+    return { key, d: `M${from} ${row(before)}H${down}V${to.y}H${to.x}`, fell: true }
   })
 }
 

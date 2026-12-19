@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { teamJourney } from "../src/lib/bracket-journey.ts"
 import { stageBracket } from "../src/lib/bracket-model.ts"
-import { FALL_BEHIND, FALL_RUN, linkKey, trailLegs, wayLinks, type TrailMeasures } from "../src/lib/bracket-trail.ts"
+import { FALL_RUN, linkKey, trailLegs, wayLinks, type TrailMeasures } from "../src/lib/bracket-trail.ts"
 import { competition, loserOf, on, winnerOf } from "./fixtures/competition.ts"
 
 // Six teams as AOG Winter 2026 played them: two upper semifinals, their losers meet the 5th and 6th seeds.
@@ -24,12 +24,12 @@ const legs = (team: string) => trailLegs(teamJourney(layout, team), measures)
 const columnOf = (key: string) => layout.nodes.find((node) => node.entry.match.key === key)!.column
 const xs = (d: string) => [...d.matchAll(/[MH](-?[\d.]+)/g)].map((found) => Number(found[1]))
 
-test("a team that falls to a lower round of the same column drops straight down behind that column's cards", () => {
+test("a team that falls to a lower round of the same column steps out in front, runs down and turns back in", () => {
   assert.equal(columnOf("u1"), columnOf("l1"))
   const [fall] = legs("bme")
   assert.equal(fall!.fell, true)
-  assert.match(fall!.d, /^M[\d.]+ [\d.]+V[\d.]+$/)
-  assert.deepEqual(xs(fall!.d), [columnOf("u1") * (CARD + GAP) + CARD - FALL_BEHIND])
+  assert.match(fall!.d, /^M[\d.-]+ [\d.]+H[\d.-]+V[\d.]+H[\d.-]+$/)
+  assert.deepEqual(xs(fall!.d), [0, -FALL_RUN, 0])
 })
 
 test("a fall to a later column leaves by the back and runs down just before the card it falls into", () => {
