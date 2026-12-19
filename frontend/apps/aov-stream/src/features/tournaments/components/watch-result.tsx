@@ -10,7 +10,7 @@ import { countsAt, teamsDown } from "../../../lib/watch-place"
 import type { Chapter, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { shortName } from "../../../lib/watch-words"
 import { ReferenceArt } from "./reference-art"
-import { VictoryMark } from "./victory-mark"
+import { ResultMark } from "./result-mark"
 import { WatchSeat, type SeatParts } from "./watch-seat"
 import { WatchVersus } from "./watch-versus"
 import "./watch-result.css"
@@ -21,7 +21,7 @@ type Turns = ReturnType<typeof draftTurns>
 const sideOf = ({ game, sides }: Chapter, team: WatchTeam): GameSide | undefined =>
   game.content.sides.find(({ side }) => side === sides[team])
 
-/** A team and the side of the map it played; the team that won wears the word of the game's own banner. */
+/** A team and the side of the map it played; once the game has a winner, VICTORY or DEFEAT says how it came out. */
 function Head({ match, chapter, team }: { match: WatchMatch; chapter: Chapter; team: WatchTeam }) {
   const { text } = useStreamLocale()
   const side = chapter.sides[team]
@@ -32,7 +32,7 @@ function Head({ match, chapter, team }: { match: WatchMatch; chapter: Chapter; t
         <b title={match.teams[team].name}>{shortName(match, team)}</b>
         {name && <span>{name}</span>}
       </p>
-      {chapter.winner === team && <VictoryMark className="tn-room-won" />}
+      {chapter.winner && <ResultMark won={chapter.winner === team} className="tn-room-result" />}
     </div>
   )
 }

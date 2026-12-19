@@ -132,7 +132,7 @@
   display: grid;
   min-width: 0;
 }
-/* The name, then VICTORY for the team that won: the one mark of the result on the line, under the name if need be. */
+/* The name, then VICTORY or DEFEAT: the one mark of the result on the line, under the name if need be. */
 .tn-line-name > span {
   display: flex;
   min-width: 0;
@@ -143,8 +143,8 @@
 .tn-line-team[data-slot="a"] .tn-line-name > span {
   flex-direction: row-reverse;
 }
-.tn-line-win {
-  --victory-size: 12px;
+.tn-line-result {
+  --result-mark-size: 12px;
 }
 .tn-line-name strong {
   min-width: 0;

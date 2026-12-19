@@ -173,7 +173,7 @@
   --stream-image-radius: 5px;
   --result-victory-top: var(--aov-victory-shine);
   --result-victory: var(--aov-medal-gold);
-  --victory-size: 13px;
+  --result-mark-size: 13px;
   color: #fff;
 }
 .tn-duel-won > b {

@@ -139,7 +139,7 @@
 }
 /*
  * One team in one game, as wide as its heroes: they stand on a line in the colour of the side of the map it played, as on
- * the game's page; under them VICTORY at the outer end for the team that took it, its bans at the inner end.
+ * the game's page; under them the picture of its result at the outer end, its bans at the inner end.
  */
 .tn-peek-side {
   --side: var(--hub-blue);
@@ -158,7 +158,7 @@
 .tn-peek-side[data-slot="b"] {
   justify-content: start;
 }
-/* The line is as long as the heroes it stands under, VICTORY beside the bans may reach past it. */
+/* The line is as long as the heroes it stands under, the result beside the bans may reach past it. */
 .tn-peek-faces {
   display: flex;
   justify-self: end;
@@ -194,8 +194,8 @@
 .tn-peek-side[data-slot="b"] > .tn-peek-under {
   flex-direction: row-reverse;
 }
-.tn-peek-won {
-  --victory-size: 10px;
+.tn-peek-result {
+  --result-mark-size: 10px;
 }
 /* What the team banned, small and grey, the first one nearest the game and the "no" sign outside. */
 .tn-peek-bans {
@@ -350,12 +350,12 @@
   .tn-peek-games > li + li {
     padding-top: 12px;
   }
-  /* The team's logo, its heroes and VICTORY on one line; its bans, small and grey, under the heroes. */
+  /* The team's logo, its heroes and its result on one line; its bans, small and grey, under the heroes. */
   .tn-peek-side {
     display: grid;
     grid-template-columns: 28px auto minmax(0, 1fr);
     grid-template-areas:
-      "team faces won"
+      "team faces result"
       ". bans bans";
     align-items: center;
     justify-content: stretch;
@@ -385,9 +385,9 @@
   .tn-peek-side[data-slot="b"] > .tn-peek-under {
     display: contents;
   }
-  .tn-peek-won {
-    --victory-size: 12px;
-    grid-area: won;
+  .tn-peek-result {
+    --result-mark-size: 12px;
+    grid-area: result;
     justify-self: start;
   }
   /* Bans nearly as large as the picks, so each hero can be told and tapped; a touch lighter grey at this size. */

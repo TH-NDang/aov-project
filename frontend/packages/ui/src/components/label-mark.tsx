@@ -6,8 +6,11 @@ import "./label-mark.css"
 
 export type { LabelMarkGlyph }
 
-/** The metal a mark is lettered in, one per kind of label: honours gold, formats lavender, live red, new jade… */
-export type LabelMarkTone = "gold" | "champagne" | "lavender" | "live" | "jade" | "violet" | "silver"
+/**
+ * The metal a mark is lettered in, one per kind of label: honours gold, formats lavender, live red, new jade, a game
+ * lost cold steel…
+ */
+export type LabelMarkTone = "gold" | "champagne" | "lavender" | "live" | "jade" | "violet" | "silver" | "steel"
 
 /**
  * How a mark is drawn: `glyph` is its picture alone, `word` the short word lettered as the game letters its event
@@ -15,12 +18,16 @@ export type LabelMarkTone = "gold" | "champagne" | "lavender" | "live" | "jade" 
  */
 export type LabelMarkLook = "glyph" | "word" | "ribbon"
 
-/** What a mark shows: its short word, its picture (and the figure in it) and its tone. */
+/**
+ * What a mark shows: its short word, its picture (and the figure in it) and its tone. A `plain` mark is no honour: its
+ * word is lettered without the burst of light behind it and the tail of the large one.
+ */
 export type LabelMarkFace = {
   word: string
   glyph: LabelMarkGlyph
   tone: LabelMarkTone
   figure?: string
+  plain?: boolean
 }
 
 const GLYPH_SIZE = { small: 20, large: 44 } as const
@@ -53,14 +60,21 @@ export function LabelMark({
   size?: "small" | "large"
   pip?: boolean
 }) {
-  const { word, glyph, tone, figure } = face
+  const { word, glyph, tone, figure, plain } = face
   const letters = [...word]
   return (
-    <span className="aov-mark" data-look={look} data-tone={tone} data-size={size} aria-hidden="true">
+    <span
+      className="aov-mark"
+      data-look={look}
+      data-tone={tone}
+      data-size={size}
+      data-plain={plain || undefined}
+      aria-hidden="true"
+    >
       {look === "glyph" && <LabelMarkGlyphArt glyph={glyph} figure={figure} size={GLYPH_SIZE[size]} />}
       {look === "word" && (
         <>
-          <span className="aov-mark-burst" />
+          {!plain && <span className="aov-mark-burst" />}
           <span className="aov-mark-word">
             {letters[0]}
             <span>{letters.slice(1).join("")}</span>

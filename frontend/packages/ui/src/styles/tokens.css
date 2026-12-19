@@ -107,9 +107,9 @@
   --aov-victory-deep: #8a5d06;
   --aov-victory-deeper: #6e4903;
   /*
-   * Marks of short labels (LabelMark: VICTORY, MVP, a test server…), lettered as the game letters its event marks: each
-   * tone's light top, body and deep foot, the dark ink of its outline and the hot light of the burst behind it. The same
-   * metals on both themes, as the medals.
+   * Marks of short labels (LabelMark: VICTORY, DEFEAT, MVP, a test server…), lettered as the game letters its event
+   * marks: each tone's light top, body and deep foot, the dark ink of its outline and the hot light of the burst behind
+   * it. The same metals on both themes, as the medals.
    */
   --aov-mark-gold-top: #fffbe6;
   --aov-mark-gold: #ffd84a;
@@ -146,6 +146,12 @@
   --aov-mark-silver-deep: #8fa4c6;
   --aov-mark-silver-ink: #141a26;
   --aov-mark-silver-hot: #8fb0e0;
+  /* Cold iron for the word DEFEAT of a game lost: quieter than the honours, so the side that won still leads. */
+  --aov-mark-steel-top: #dfe5ee;
+  --aov-mark-steel: #a6b1c3;
+  --aov-mark-steel-deep: #56637a;
+  --aov-mark-steel-ink: #0d1119;
+  --aov-mark-steel-hot: #4d5d7c;
   /* The ground of a mark's socket, ribbon and glyph plates: a night that takes the tone's light. */
   --aov-mark-plate: #1b1b30;
   /* Tournament tiers, the highest first; the letter on them takes the medals' ink. */
