@@ -1013,6 +1013,7 @@ công bố không đưa vào thùng rác được. Thống kê trong Admin đế
   một ván, kể cả khi ghi hai lần; ô cấm trống bỏ qua.
 - Tướng xếp theo chọn cộng cấm giảm dần, rồi lượt chọn giảm dần, rồi tên. `mvps` lấy từ MVP của từng ván, nhiều ván trước
   rồi theo `id` tuyển thủ, tối đa 10 người.
+- `sourceCorrections` là các ván có điểm nguồn ghi sai, xem mục "Điểm nguồn ghi sai".
 
 Trả `Cache-Control: max-age=300, public` và `ETag` như `/references`. Ván thuộc giải nào chỉ snapshot của ván mới nói, nên
 tìm ván của một giải phải mở mọi snapshot. Service giữ bản đếm gần nhất của 64 giải trong bộ nhớ; mỗi lần gọi, một truy vấn
@@ -1778,6 +1779,35 @@ nên logo cũ cần chỗ riêng. Phần lớn đội chưa có trang công bố
 - Nguồn: thư viện logo trên trang đội của Liquipedia (mục Gallery > Logos), chú thích như "Logo used prior to October
   3rd, 2018". Liquipedia ghi logo là nhãn hiệu, dùng theo fair use: chỉ dùng để nhận ra đội và ghi nguồn. Logo trùng với
   logo đang dùng thì không đưa vào.
+
+## Điểm nguồn ghi sai (19/12/2026, ADR-063)
+
+Trang mà ván được lấy về có lúc ghi sai: gán đội hình cho nhầm đội, ghi một tướng bị cấm thành tướng được chọn, thiếu một lượt
+cấm. Ván trong hệ thống ghi theo điều đúng (thường xem từ video); `Game.sourceCorrections` ghi lại trang nào sai, sai điều gì,
+để người xem mở trang nguồn ra đối chiếu biết vì sao hai bên khác nhau.
+
+- Mô hình: danh sách `{sourceUrl, fault, teamId?, written?, correct?, evidenceUrl?, evidenceSecond?, checkedOn?, note?}`.
+  `sourceUrl` là trang ghi sai. `fault` là `TEAMS_SWAPPED` (ngược đội hình của hai đội), `PICK` (lượt chọn), `BAN` (lượt cấm) hoặc
+  `OTHER` (nói trong `note`). `written` là tướng trang ghi, `correct` là tướng đúng, cả hai là `{id, name}`. Chỉ có `correct` là
+  trang bỏ sót lượt đó; chỉ có `written` là trang ghi thừa, hoặc chưa rõ tướng đúng. `evidenceUrl` và `evidenceSecond` là video và
+  giây cho thấy điều đúng. `checkedOn` là ngày đối chiếu.
+- Điểm nguồn ghi sai chỉ là lời ghi bên cạnh. Nó không sửa đội hình của ván và không thống kê nào đếm theo nó; đội hình phải được sửa
+  ở chính ván.
+- Kiểm tra khi lưu: tối đa 20 điểm (`sourceCorrections.maximum`). Với điểm thứ `i`: `sourceUrl` là link http/https
+  (`sourceCorrections[i].sourceUrl`); có `fault` (`.fault`); `note` tối đa 300 ký tự và bắt buộc khi `fault` là `OTHER` (`.note`);
+  `PICK` và `BAN` cần một trong hai đội của ván (`.teamId`) và ít nhất một trong hai tướng, không trùng nhau (`.hero`); giây cần link
+  video đi kèm (`.evidence`).
+- Bản công bố giữ `sourceCorrections` như mọi trường khác, và danh mục chụp cùng ván có cả tướng nhắc trong đó. Sửa ván đã công bố thì
+  phải công bố lại mới hiện.
+- `GET /competitions/{id}/statistics` trả thêm `sourceCorrections`: các ván đã công bố có điểm nguồn ghi sai, mỗi ván
+  `{id, seriesId, number?, corrections}`. Trang giải đã gọi câu này nên không thêm lần gọi nào.
+- Stream: ô "Liquipedia ghi sai ở trận này" đứng ngay dưới link "Nguồn trận đấu" của trang trận, mỗi điểm một dòng kèm số ván và
+  link mở video đúng giây. Trang ván có ô tương tự. Thẻ Thông tin của giải có mục mở ra được dưới các liên kết, mỗi dòng dẫn tới
+  trận. Trang nguồn khác Liquipedia được gọi bằng tên miền.
+- Admin, bộ ghi ván: dòng "Nguồn ghi sai" liệt kê, thêm, bỏ từng điểm. Link trang điền sẵn từ nguồn kết quả của trận; mốc video lấy từ
+  lúc chốt đội hình (hoặc lúc bắt đầu cấm chọn) của ván, bỏ chọn được.
+
+Câu chữ của từng loại sai nằm một chỗ ở `correctionWords` của community-contracts, Stream và Admin cùng dùng.
 
 ## Cơ sở dữ liệu
 
