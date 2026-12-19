@@ -62,7 +62,7 @@
   padding: 1px 8px;
   border: 1px solid color-mix(in srgb, var(--wiki-edge) 35%, transparent);
   border-radius: 999px;
-  color: var(--aov-wiki-gold);
+  color: var(--aov-wiki-text-soft);
 }
 
 /* The family's forms and the about/changes switch: a row of plates, the pressed one lit. */
@@ -88,8 +88,8 @@
 .wiki-map-forms button[aria-pressed="true"],
 .wiki-map-switch button[aria-pressed="true"] {
   border-color: var(--wiki-edge);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--aov-wiki-gold) 28%, transparent), transparent);
-  color: var(--aov-wiki-gold-bright);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
 }
 .wiki-map-switch {
   padding: 3px;
@@ -111,7 +111,7 @@
 .wiki-map-times div {
   padding: 8px 10px;
   border-radius: var(--aov-radius-control);
-  background: color-mix(in srgb, var(--aov-wiki-gold) 8%, transparent);
+  background: var(--aov-raised);
 }
 .wiki-map-times dt {
   font: var(--wiki-type-meta);
@@ -143,7 +143,7 @@
   list-style: disc;
 }
 .wiki-map-section li::marker {
-  color: var(--aov-wiki-gold);
+  color: var(--aov-muted);
 }
 
 .wiki-map-found {
@@ -174,7 +174,7 @@
 }
 .wiki-map-found img,
 .wiki-map-found svg {
-  color: var(--aov-wiki-gold);
+  color: var(--aov-wiki-text-soft);
   border-radius: 50%;
 }
 
@@ -203,6 +203,6 @@
   border: 1px solid color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   border-radius: 3px;
   background: none;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   cursor: pointer;
 }

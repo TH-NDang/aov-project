@@ -15,11 +15,11 @@
   align-items: center;
   gap: 4px;
   min-height: 32px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: none;
 }
 .wiki-hero-posts-all:hover {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
 }
 .wiki-hero-posts-grid {
   display: grid;
@@ -67,7 +67,7 @@
 }
 .wiki-hero-posts-lead:hover,
 .wiki-hero-posts-lead:focus-visible {
-  border-color: var(--aov-wiki-gold);
+  border-color: color-mix(in srgb, var(--wiki-edge) 60%, transparent);
 }
 .wiki-hero-posts-lead-text {
   display: flex;
@@ -96,7 +96,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
 }
 /* The kind on a small dark plate, gold like the Wiki's other labels over pictures. */
 .wiki-hero-posts-kind {
@@ -105,12 +105,12 @@
   padding: 2px 6px;
   border-radius: 4px;
   background: rgb(0 0 0 / 0.72);
-  color: var(--aov-wiki-gold-bright);
+  color: #fff;
 }
 .wiki-hero-posts-row .wiki-hero-posts-kind {
   padding: 0;
   background: none;
-  color: var(--aov-wiki-gold);
+  color: var(--aov-muted);
 }
 .wiki-hero-posts-list {
   display: flex;
@@ -134,7 +134,7 @@
   text-decoration: none;
 }
 .wiki-hero-posts-row:hover strong {
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
 }
 .wiki-hero-posts-thumb {
   display: grid;

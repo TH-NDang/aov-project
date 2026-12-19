@@ -70,7 +70,7 @@
   gap: 6px;
 }
 .wiki-guide-lineup-title .wiki-guide-lineup-recent {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text-soft);
   font-variant-numeric: tabular-nums;
 }
 .wiki-guide-like-button {
@@ -157,8 +157,8 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--aov-accent);
-  color: var(--aov-on-accent);
+  background: var(--aov-raised);
+  color: var(--aov-text);
   font-weight: 700;
 }
 .wiki-guide-lineup-priority li > img,
@@ -173,14 +173,14 @@
   gap: 10px;
   padding-top: 12px;
   border-top: 1px solid var(--aov-line);
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 .wiki-guide-lineup-tips p {
   font: var(--wiki-type-body);
   color: var(--aov-text-soft);
 }
 .wiki-guide-lineup-tips b {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
 }
 /* The list view: every unit with its name, five to a row as in the game's lineup screen, then the free slots. */
 .wiki-guide-lineup-units {

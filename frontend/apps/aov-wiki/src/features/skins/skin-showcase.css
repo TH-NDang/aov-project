@@ -65,10 +65,11 @@
   font-weight: 600;
 }
 .wiki-skin-cover-note > span:first-child {
-  color: var(--aov-wiki-gold);
+  color: var(--aov-muted);
 }
 .wiki-skin-cover-note:hover > strong {
-  color: var(--aov-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-skin-cover-note:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);

@@ -16,7 +16,7 @@
 }
 .wiki-way-up:is(:hover, :focus-visible) {
   background: var(--aov-raised);
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-way-up > span {
   overflow: hidden;

@@ -70,7 +70,7 @@
   text-wrap: balance;
 }
 .wiki-home-intro h1 em {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
   font-style: normal;
   white-space: nowrap;
 }

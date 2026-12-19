@@ -82,7 +82,7 @@
   flex: none;
   align-items: center;
   gap: 4px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   position: relative;
 }
 
@@ -93,7 +93,6 @@
   inset: -2px 0;
 }
 .wiki-version-reset:hover {
-  color: var(--aov-accent-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

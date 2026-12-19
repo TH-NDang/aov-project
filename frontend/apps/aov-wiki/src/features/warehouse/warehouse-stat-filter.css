@@ -33,8 +33,8 @@
   place-items: center;
   border-radius: var(--aov-radius-pill);
   padding: 0 6px;
-  background: var(--aov-accent);
-  color: var(--aov-on-accent);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
   font: 700 0.75rem/1 var(--wiki-font-reading);
 }
 
@@ -114,7 +114,7 @@
 .wiki-stat-filter-reset {
   justify-self: start;
   min-height: 32px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-meta);
   font-weight: 600;
 }
@@ -147,6 +147,6 @@
 .wiki-stat-chosen-clear {
   min-height: 32px;
   padding: 0 6px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-meta);
 }

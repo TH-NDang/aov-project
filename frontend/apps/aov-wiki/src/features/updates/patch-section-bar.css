@@ -47,11 +47,9 @@
   color: var(--aov-text);
 }
 .wiki-patch-bar-tabs a[aria-current] {
-  background:
-    radial-gradient(100% 100% at 50% 0%, color-mix(in srgb, var(--aov-accent) 18%, transparent), transparent 75%),
-    var(--aov-raised);
+  background: var(--aov-accent-soft);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 55%, transparent);
-  color: var(--aov-text);
+  color: var(--aov-accent);
 }
 .wiki-patch-bar-tabs a:focus-visible,
 .wiki-patch-bar-faces a:focus-visible {

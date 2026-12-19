@@ -227,7 +227,7 @@
   cursor: default;
 }
 .wiki-shorts :is(button, a):focus-visible {
-  outline: 2px solid var(--aov-wiki-gold-bright);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 

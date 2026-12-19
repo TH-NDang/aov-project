@@ -43,7 +43,7 @@
 }
 .wiki-hero-jump > svg {
   flex: none;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 /* A press lights the rim and the word, as a chosen frame does. */
 .wiki-hero-jump:active {

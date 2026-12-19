@@ -127,13 +127,10 @@
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
-/* The chosen one glows in the accent, as a picked tab does in the game's shop. */
+/* The chosen one: gold on a faint gold fill, no glow. */
 .wiki-tier-choice[aria-pressed="true"] {
   border-color: var(--wiki-edge-bright);
   background: var(--aov-accent-soft);
-  box-shadow:
-    inset 0 0 0 1px var(--wiki-edge),
-    0 0 12px color-mix(in srgb, var(--aov-accent) 28%, transparent);
   color: var(--aov-accent-strong);
   font-weight: 600;
 }

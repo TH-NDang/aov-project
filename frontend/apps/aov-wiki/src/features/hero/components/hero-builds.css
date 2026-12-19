@@ -60,7 +60,7 @@
   gap: 4px;
   margin-inline-start: auto;
   font: var(--wiki-type-meta);
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: none;
 }
 .wiki-build-open:hover {

@@ -89,7 +89,6 @@
       right / 14px 14px no-repeat,
     linear-gradient(to bottom left, transparent calc(50% - 1px), var(--spot-rim) calc(50% - 1px) 50%, transparent 50%)
       bottom left / 14px 14px no-repeat,
-    linear-gradient(90deg, color-mix(in srgb, var(--aov-wiki-gold) 9%, transparent), transparent 70%),
     color-mix(in srgb, var(--aov-bg) 70%, transparent);
   box-shadow: inset 0 0 0 1px var(--spot-rim);
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
@@ -110,7 +109,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--aov-wiki-gold);
+  color: var(--aov-text-soft);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -170,7 +169,7 @@
   align-items: center;
   gap: 2px;
   margin-top: 4px;
-  color: var(--aov-wiki-gold);
+  color: var(--aov-text);
 }
 
 /*

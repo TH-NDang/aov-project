@@ -18,11 +18,13 @@
   align-items: center;
   gap: 4px;
   min-height: 32px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: none;
 }
 .wiki-hero-vh-all:hover {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* The tabs: plain words with a count, the chosen one underlined in gold like the game's tabs. */
 .wiki-hero-vh-tabs {
@@ -66,10 +68,10 @@
   left: 10px;
   height: 2px;
   border-radius: 1px;
-  background: var(--aov-wiki-gold);
+  background: var(--aov-accent);
 }
 .wiki-hero-vh-tabs > button:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
 }
 .wiki-hero-vh-panel {
@@ -112,7 +114,7 @@
 }
 .wiki-hero-vh-rest strong {
   font: var(--wiki-type-section);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
   font-variant-numeric: tabular-nums;
 }
 .wiki-hero-vh-rest span {
@@ -122,11 +124,11 @@
   gap: 2px;
 }
 .wiki-hero-vh-rest > a:hover {
-  border-color: var(--aov-wiki-gold);
+  border-color: color-mix(in srgb, var(--wiki-edge) 50%, transparent);
   color: var(--aov-text);
 }
 .wiki-hero-vh-rest > a:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 .wiki-hero-vh-rail[data-shape="wide"] .wiki-hero-vh-rest > a {

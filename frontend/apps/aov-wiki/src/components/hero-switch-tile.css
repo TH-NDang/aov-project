@@ -32,7 +32,7 @@
 }
 .wiki-hero-tile-initial {
   font: var(--wiki-type-section);
-  color: var(--aov-accent);
+  color: var(--aov-text-soft);
 }
 /* Two lines at most, so a form's name (the hero's name, then its role) keeps the part that tells it from its siblings. */
 .wiki-hero-tile-name {
@@ -50,9 +50,7 @@
 /* The index tile of a letter: the letter outlined in grey over a dot screen, as the library's index cards. */
 .wiki-hero-tile-letter {
   border: 1px dashed color-mix(in srgb, var(--wiki-edge) 30%, transparent);
-  background:
-    radial-gradient(color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent) 1px, transparent 1.5px) 0 0 / 8px 8px,
-    linear-gradient(160deg, color-mix(in srgb, var(--aov-accent) 10%, var(--aov-surface)), var(--aov-bg));
+  background: var(--aov-surface);
   box-shadow: none;
 }
 .wiki-hero-tile-letter > span {
@@ -108,7 +106,7 @@
   border-radius: var(--aov-radius-pill);
   padding: 1px 6px;
   background: rgb(8 10 16 / 76%);
-  color: var(--aov-wiki-gold);
+  color: var(--aov-text-soft);
   font: 600 0.75rem/1rem var(--wiki-font-reading);
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -119,7 +117,7 @@
 }
 /*
  * What the update did to the hero, as the hero library's change board tags it: one short word set bold and slanted in
- * the kind's colour with a faint glow, on a dark pill so it reads on any portrait.
+ * the kind's colour, on a dark pill so it reads on any portrait.
  */
 .wiki-hero-tile-mark {
   --change-tone: var(--aov-info);
@@ -135,7 +133,6 @@
   color: var(--change-tone);
   font: italic 700 0.75rem/1 var(--wiki-font-display);
   letter-spacing: 0.02em;
-  text-shadow: 0 0 8px color-mix(in srgb, var(--change-tone) 55%, transparent);
   white-space: nowrap;
 }
 .wiki-hero-tile-mark[data-tone="up"] {
@@ -148,5 +145,5 @@
   --change-tone: var(--aov-warning);
 }
 .wiki-hero-tile-mark[data-tone="new"] {
-  --change-tone: var(--aov-accent);
+  --change-tone: var(--aov-text);
 }

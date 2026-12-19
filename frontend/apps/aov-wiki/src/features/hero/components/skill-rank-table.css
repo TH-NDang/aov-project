@@ -85,7 +85,8 @@
  */
 .wiki-rank-scroll td[data-changed] {
   background: var(--wiki-skill-mark);
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
+  font-weight: 600;
 }
 .wiki-rank-scroll td > del {
   display: block;
@@ -96,5 +97,5 @@
 .wiki-rank-new {
   margin-left: 6px;
   font-weight: 600;
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
 }

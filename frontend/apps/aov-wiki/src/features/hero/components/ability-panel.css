@@ -53,7 +53,7 @@
   }
 }
 .wiki-skill-options button > svg {
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 .wiki-skill-options .wiki-skill-option-icon {
   flex: none;
@@ -79,7 +79,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--aov-accent);
+  background: var(--aov-info);
 }
 .wiki-skill-read {
   container: wiki-skill-read / inline-size;
@@ -87,7 +87,7 @@
 }
 .wiki-skill-read header > div > span {
   font: var(--wiki-type-meta);
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 .wiki-skill-read h3 {
   font: var(--wiki-type-section);
@@ -168,8 +168,8 @@
   height: 20px;
   border-radius: var(--aov-radius-pill);
   background: var(--aov-bg);
-  box-shadow: 0 0 0 1px var(--wiki-edge);
-  color: var(--aov-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 40%, transparent);
+  color: var(--aov-text-soft);
 }
 .wiki-skill-option-extra[data-kind="ENHANCED"] {
   color: var(--wiki-variant-enhanced);
