@@ -9,11 +9,12 @@ import { codeName, COMPETITION_TYPE_NAMES, VENUE_MODE_NAMES } from "../../../lib
 import { dayMoment } from "../../../lib/match-days"
 import { useNow } from "../../../lib/use-now"
 import { stageName } from "../../../lib/match-labels"
+import { CompetitionCorrections } from "./source-corrections"
 
 /**
- * Who runs a competition, how and where it is played, and where its facts come from. The circuit it is a season of and
- * its prize pool stand in the head of the page, so they are not said again here. `wide` sets the facts side by side,
- * where the card has a page's main column.
+ * Who runs a competition, how and where it is played, where its facts come from and what those pages get wrong. The
+ * circuit it is a season of and its prize pool stand in the head of the page, so they are not said again here. `wide`
+ * sets the facts side by side, where the card has a page's main column.
  */
 export function CompetitionFacts({ view, wide = false }: { view: CompetitionView; wide?: boolean }) {
   const { text, languageTag } = useStreamLocale()
@@ -99,6 +100,7 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
           ))}
         </ul>
       )}
+      <CompetitionCorrections view={view} />
       <p className="cp-meta">
         {text("Cập nhật:", "Updated:")} <LocalTime value={view.publishedAt} locale={languageTag} />
       </p>

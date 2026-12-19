@@ -8,6 +8,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.DraftT
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Side;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceCorrection;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +21,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A published game cut down to what the statistics of its competition read: who picked and banned what and how it
- * ended. {@code players} are the nicknames and {@code catalog} the part of the catalog published with it.
+ * ended. {@code players} are the nicknames and {@code catalog} the part of the catalog published with it;
+ * {@code sourceCorrections} are the points on which its source is wrong (ADR-063).
  */
 public record PublishedLineup(
         UUID id,
@@ -33,7 +35,8 @@ public record PublishedLineup(
         List<LineupSide> sides,
         List<DraftTurn> turns,
         Map<UUID, @Nullable String> players,
-        Catalog catalog
+        Catalog catalog,
+        List<SourceCorrection> sourceCorrections
 ) {
     /** An inventory shown this close to the end of a game is the one it ended with. */
     private static final int END_SECONDS = 60;
@@ -45,6 +48,14 @@ public record PublishedLineup(
         turns = turns == null ? List.of() : turns;
         players = players == null ? Map.of() : players;
         catalog = catalog == null ? Catalog.EMPTY : catalog;
+        sourceCorrections = sourceCorrections == null ? List.of() : sourceCorrections;
+    }
+
+    public PublishedLineup(UUID id, Instant publishedAt, UUID seriesId, @Nullable Integer number,
+            @Nullable Side winner, @Nullable Integer durationSeconds, @Nullable UUID mvpPlayerId,
+            List<LineupSide> sides, List<DraftTurn> turns, Map<UUID, @Nullable String> players, Catalog catalog) {
+        this(id, publishedAt, seriesId, number, winner, durationSeconds, mvpPlayerId, sides, turns, players, catalog,
+                List.of());
     }
 
     /** Whether the source showed who was banned; a game without a single ban is one whose bans nobody wrote down. */

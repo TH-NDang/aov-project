@@ -31,6 +31,7 @@ const OF_GAME: Record<string, string> = {
   "draft.lockedSecond.afterGameStart": "Mốc chốt đội hình phải trước lúc vào trận",
   "timeline.maximum": "Dòng thời gian có quá nhiều mục",
   "timeline.fights.maximum": "Ván có quá nhiều giao tranh",
+  "sourceCorrections.maximum": "Ván ghi nhiều nhất 20 điểm nguồn sai",
 }
 
 /** The end-of-game numbers of a team or a player (ADR-061), as the screens name them. */
@@ -157,6 +158,11 @@ const PLACES: Record<string, string> = {
   replaces: "món bán để lấy",
   equipmentSnapshots: "mốc trang bị",
   equipmentEvents: "lần mua bán",
+  sourceCorrections: "điểm nguồn ghi sai",
+  fault: "loại sai",
+  sourceUrl: "link trang ghi sai",
+  note: "ghi chú hợp lệ",
+  evidence: "mốc video hợp lệ",
 }
 /** Steps that only lead to others. */
 const GROUPS = new Set(["draft", "timeline", "selection", "item", "observedAtSeconds", "atSeconds"])

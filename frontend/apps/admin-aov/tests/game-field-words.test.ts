@@ -37,6 +37,12 @@ test("a player is named by the lane of the seat, not by its place in the list", 
   assert.equal(words("sides[0].participants[1].hero"), "Đội đỏ, đường Caesar: chưa có tướng")
 })
 
+test("a point on which a source is wrong is counted, with the part it lacks", () => {
+  assert.equal(words("sourceCorrections[1].hero"), "Điểm nguồn ghi sai 2: chưa có tướng")
+  assert.equal(words("sourceCorrections[0].sourceUrl"), "Điểm nguồn ghi sai 1: chưa có link trang ghi sai")
+  assert.equal(words("sourceCorrections.maximum"), "Ván ghi nhiều nhất 20 điểm nguồn sai")
+})
+
 test("a side or a lane nobody named is counted instead", () => {
   const { sides } = game
   const open = {
