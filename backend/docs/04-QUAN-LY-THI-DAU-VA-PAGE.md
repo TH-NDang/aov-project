@@ -1023,9 +1023,10 @@ trang bị của một tướng trong giải", vì cả ba câu trả lời đi 
 lần đọc bắt đầu sau khi chúng tới, nên công bố hàng loạt không làm hàng chờ dài ra.
 
 Trên Stream, thống kê là một tab của trang giải và chỉ hiện khi `games` lớn hơn 0; tab Tổng quan nêu mười tướng có mặt nhiều
-nhất, hoặc được chọn nhiều nhất khi `withBans` nhỏ hơn `games`. Tab có năm phần Tướng, Tuyển thủ, Đội, Điểm nhấn, Tìm ván và
-trang riêng của một tướng, một đội; đếm cả giải, một giai đoạn hoặc một bản cập nhật trong giai đoạn. Phần Tuyển thủ và trang
-tướng dùng số liệu cuối ván (ADR-061, xem "Số liệu cuối ván trên Stream"). Con số trong tab được tính
+nhất, hoặc được chọn nhiều nhất khi `withBans` nhỏ hơn `games`. Tab là một trang gồm ba nhóm Tướng, Ván đấu, Đội và
+tuyển thủ; danh sách mọi tướng, mọi tuyển thủ, mọi MVP, phần tìm ván và trang riêng của một tướng, một đội mở trong bảng bên
+phải (trên điện thoại là một trang phủ lên). Tab đếm cả giải, một giai đoạn hoặc một bản cập nhật trong giai đoạn. Số liệu
+tuyển thủ và trang tướng dùng số liệu cuối ván (ADR-061, xem "Số liệu cuối ván trên Stream"). Con số trong tab được tính
 trên máy người xem từ "Đội hình của mọi ván" và "Bộ trang bị của một tướng trong giải" bên dưới, và dẫn tới các ván nó đếm.
 Trang liệt kê mọi ván (`/games`) bỏ, vì ván đã nằm trong trận của nó và trong thống kê; địa chỉ cũ chuyển hướng.
 
@@ -1090,8 +1091,8 @@ ngồi ở một vị trí. Không nhận tham số. Tuyển thủ chưa có vá
 - Trang ván, và trang trận có video dưới khung video cho ván đang xem: phần "Số liệu cuối ván" khi ván có số liệu. Hai đội đặt
   cạnh nhau theo từng số (hạ gục, vàng, trụ, Rồng, Tà thần, BOSS), mỗi số một thanh hai màu; dưới là thẻ của từng đội với
   từng tuyển thủ: tướng, K/D/A, KDA, thanh sát thương gây ra và nhận vào so với người cao nhất ván.
-- Thống kê giải, phần Tuyển thủ: ba thẻ dẫn đầu (KDA, sát thương gây ra mỗi ván, chịu đòn mỗi ván) và bảng mọi tuyển thủ: số
-  ván, KDA, K/D/A mỗi ván, tham gia hạ gục, sát thương gây ra mỗi ván, phần sát thương của đội, sát thương nhận vào mỗi ván.
+- Thống kê giải, nhóm "Đội và tuyển thủ": ba thẻ dẫn đầu (KDA, sát thương gây ra mỗi ván, chịu đòn mỗi ván), chỉ hiện khi có
+  ván đã đọc số liệu. "Cả N tuyển thủ" mở bảng mọi tuyển thủ (`view=players`): số ván, KDA, K/D/A mỗi ván, tham gia hạ gục, sát thương gây ra mỗi ván, phần sát thương của đội, sát thương nhận vào mỗi ván.
   Xếp theo một trong các số đó. Tuyển thủ có ít ván có số liệu hơn ngưỡng (1 ván; 3 ván khi giải có từ 10 ván; 5 ván khi
   từ 40 ván) đứng sau.
 - KDA là (tổng hạ gục + tổng hỗ trợ) / tổng chết, tổng chết bằng 0 thì chia cho 1. Tham gia hạ gục chỉ tính ván biết hạ gục
