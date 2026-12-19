@@ -68,7 +68,11 @@ export function SkinDirectoryLoading() {
     <div className="wiki-skin-directory" style={{ "--skin-columns": columns } as CSSProperties} aria-busy="true">
       <SkinShowcase />
       <p className="sr-only">{message}</p>
-      <div className={compact ? "wiki-skin-toolbar wiki-skin-toolbar-compact" : "wiki-skin-toolbar"} aria-hidden="true">
+      <div
+        className={compact ? "wiki-skin-toolbar wiki-skin-toolbar-compact" : "wiki-skin-toolbar"}
+        data-under-header
+        aria-hidden="true"
+      >
         <div className="wiki-skin-toolbar-row">
           {!compact && (
             <span className="wiki-skin-toolbar-title">{wikiText(locale, "Tất cả trang phục", "All skins")}</span>

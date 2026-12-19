@@ -201,7 +201,12 @@ export function SkinToolbar({
           {strip}
         </section>
       ) : (
-        <section ref={pinned.bar} className="wiki-skin-toolbar" aria-label={text("Bộ lọc trang phục", "Skin filters")}>
+        <section
+          ref={pinned.bar}
+          className="wiki-skin-toolbar"
+          data-under-header
+          aria-label={text("Bộ lọc trang phục", "Skin filters")}
+        >
           <div className="wiki-skin-toolbar-row">
             {/* The list's name heads its filters, as the section above heads its row, and stays with them when pinned. */}
             <h2 className="wiki-skin-toolbar-title">

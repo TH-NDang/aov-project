@@ -118,7 +118,7 @@ export function VideosPage() {
   return (
     <div className="wiki-vids">
       <VideosLead channels={overview.data?.channels ?? []} />
-      <div ref={bar} className="wiki-vids-bar">
+      <div ref={bar} className="wiki-vids-bar" data-under-header>
         <KindChips
           chips={chips}
           chosen={show}

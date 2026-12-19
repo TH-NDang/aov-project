@@ -1,0 +1,154 @@
+/*
+ * The filters of the hero library on a phone: one slim line pinned under the header, over the list it narrows. Each
+ * filter is a framed field like the skin toolbar's, as wide as its words and sharing what is left; the field that holds
+ * a choice is lit with the accent and shows the first chosen mark, with a figure when more are chosen. The bar never
+ * moves itself: the header slides it to the top of the screen and back as it tucks away (data-under-header,
+ * wiki-header.tsx). Owner, 19/12/2026: fields (look A) over a tab strip and cut-corner chips.
+ */
+.wiki-hero-bar {
+  position: sticky;
+  /* Over the letter rail (30), which stands beside the list while the bar passes it on the way up: the rail would
+     otherwise cover the last field and take its taps. Under the header (40). */
+  z-index: 31;
+  top: var(--wiki-sticky-top);
+  margin: 0 calc(-1 * var(--wiki-gutter)) 10px;
+  border-bottom: 1px solid transparent;
+  /* The page's own colour while it rides with the list, so the rail does not show between the fields. */
+  background: var(--aov-bg);
+}
+/* Glass with the header's line once pinned, where cards slide under it. */
+.wiki-hero-bar[data-stuck] {
+  border-bottom-color: var(--header-line);
+  background: color-mix(in srgb, var(--aov-wiki-bar) 58%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.wiki-hero-bar-plate {
+  display: flex;
+  max-width: 560px;
+  gap: 4px;
+  margin: 0 auto;
+  padding: 6px calc(var(--wiki-gutter) - 8px);
+}
+.wiki-hero-bar-button {
+  --wiki-hero-glyph-size: 16px;
+  --wiki-hero-glyph-color: var(--aov-muted);
+  display: inline-flex;
+  min-width: 0;
+  min-height: 36px;
+  /* As wide as its words, sharing what is left: the "more filters" label is the longest, and a fixed share would cut
+     it once the clear field takes its place. */
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-control);
+  padding: 0 2px;
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition:
+    color 150ms ease-out,
+    border-color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+.wiki-hero-bar-button:active,
+.wiki-hero-bar-button[aria-expanded="true"] {
+  border-color: var(--wiki-edge);
+  color: var(--aov-text);
+}
+.wiki-hero-bar-button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}
+.wiki-hero-bar-button:has(.wiki-hero-bar-marks[data-chosen]) {
+  --wiki-hero-glyph-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+}
+/* The way back to every hero: a square field at the end of the row, only while a filter is on. */
+.wiki-hero-bar-button[data-clear] {
+  flex: 0 0 36px;
+  padding: 0;
+  color: var(--aov-accent);
+}
+.wiki-hero-bar-marks {
+  display: flex;
+  flex: none;
+  align-items: center;
+  color: var(--aov-muted);
+}
+/* One mark on a line: the first chosen one stands for the rest, whose count follows the name. */
+.wiki-hero-bar-marks > :nth-child(n + 2) {
+  display: none;
+}
+.wiki-hero-bar-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* How many are chosen when more than one is: a figure after the group's name, never cut with it. */
+.wiki-hero-bar-count {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The sheets of the bar: each order a full-width row with its mark; the order in force lit and ticked. */
+.wiki-hero-bar-sorts {
+  display: grid;
+  gap: 4px;
+  padding-block: 4px 8px;
+}
+.wiki-hero-bar-sort {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 12px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-category);
+  font-weight: 400;
+  text-align: left;
+}
+.wiki-hero-bar-sort > :last-child:not(.wiki-hero-bar-sort-mark) {
+  margin-left: auto;
+}
+.wiki-hero-bar-sort-mark {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-hero-bar-sort[aria-checked="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+}
+.wiki-hero-bar-sort[aria-checked="true"] .wiki-hero-bar-sort-mark {
+  color: var(--aov-accent);
+}
+.wiki-hero-bar-group {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.wiki-hero-bar-group > legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--drawer-muted, var(--aov-muted));
+  font: var(--wiki-type-meta);
+}
+
+/* While the list's code loads: the strip and its segments, so nothing moves when the bar arrives (hero-loading.tsx). */
+.wiki-hero-bar-button[data-skeleton] {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wiki-hero-bar-button {
+    transition: none;
+  }
+}
