@@ -9,7 +9,7 @@ import { TeamName } from "../../../components/team-name"
 import { draftRows, gameWinner, type DraftRow } from "../../../lib/series-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ReferenceArt } from "./reference-art"
-import { VictoryMark } from "./victory-mark"
+import { ResultMark } from "./result-mark"
 import "./series-draft.css"
 
 /** A row of a team; `named` tells that some rows of it name their player, so one that does not says so. */
@@ -93,11 +93,7 @@ export function SeriesDraft({ games, teamIds }: { games: PublishedGame[]; teamId
                           <Link to={`/games/${game.id}`}>
                             <span className="sr-only">{text("Ván", "Game")} </span>
                             {game.content.number}
-                            {winner === teamId ? (
-                              <VictoryMark className="tn-pool-won" compact inside />
-                            ) : (
-                              winner && <span className="sr-only">{text("Thua", "Lost")}</span>
-                            )}
+                            {winner && <ResultMark won={winner === teamId} className="tn-pool-result" compact inside />}
                           </Link>
                         </th>
                       )

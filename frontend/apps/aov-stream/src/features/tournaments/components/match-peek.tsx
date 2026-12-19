@@ -32,7 +32,7 @@ import { clock, orderedParticipants, seriesSides } from "../../../lib/tournament
 import { useNow } from "../../../lib/use-now"
 import { CardArrow } from "./card-arrow"
 import { ReferenceArt } from "./reference-art"
-import { VictoryMark } from "./victory-mark"
+import { ResultMark } from "./result-mark"
 import "./match-peek.css"
 
 /** The whole day a match is played on, with its weekday and year, so the card says it without the list around it. */
@@ -93,8 +93,8 @@ const present = (selection?: Selection | null): selection is Selection => !!(sel
 
 /**
  * One team in one game: its five heroes in lane order, underlined in the colour of the side of the map it played as on
- * the game's page, the hero of the game's MVP framed in gold. Under them, VICTORY in the game's gold at the outer end for
- * the team that took the game, and at the inner end the heroes it banned, greyed behind one "no" sign, each opening its
+ * the game's page, the hero of the game's MVP framed in gold. Under them, at the outer end, the winged V in the game's gold for
+ * the team that took the game or the split shield in steel for the one that lost it, and at the inner end the heroes it banned, greyed behind one "no" sign, each opening its
  * card as a pick does. The team that lost the game steps back.
  */
 function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; slot: "a" | "b"; won: boolean }) {
@@ -127,9 +127,9 @@ function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; 
           )
         })}
       </span>
-      {(won || bans.length > 0) && (
+      {(winner != null || bans.length > 0) && (
         <span className="tn-peek-under">
-          {won && <VictoryMark className="tn-peek-won" compact />}
+          {winner != null && <ResultMark won={won} className="tn-peek-result" compact />}
           {bans.length > 0 && (
             <span className="tn-peek-bans" role="group" aria-label={text(`${team} cấm`, `${team} banned`)}>
               {bans.map((ban, index) => (

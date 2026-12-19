@@ -2,10 +2,11 @@ import { honourWords } from "@aov/community-contracts/match-honours"
 import { LabelMarkTip, type LabelMarkFace, type LabelMarkLook } from "@aov/ui/components/label-mark"
 import { useStreamLocale } from "./stream-locale"
 
-export type StreamMarkKind = "victory" | "mvp" | "potm" | "fmvp" | "captain"
+export type StreamMarkKind = "victory" | "defeat" | "mvp" | "potm" | "fmvp" | "captain"
 
 const FACES: Record<StreamMarkKind, LabelMarkFace> = {
   victory: { word: "VICTORY", glyph: "victory", tone: "gold" },
+  defeat: { word: "DEFEAT", glyph: "defeat", tone: "steel", plain: true },
   mvp: { word: "MVP", glyph: "star", tone: "gold" },
   potm: { word: "POTM", glyph: "medal", tone: "gold" },
   fmvp: { word: "FMVP", glyph: "crown", tone: "gold" },
@@ -18,6 +19,7 @@ const FACES: Record<StreamMarkKind, LabelMarkFace> = {
  */
 const LOOKS: Record<StreamMarkKind, LabelMarkLook> = {
   victory: "word",
+  defeat: "word",
   mvp: "word",
   potm: "word",
   fmvp: "word",
@@ -47,8 +49,9 @@ export function StreamMark({
 }) {
   const { text } = useStreamLocale()
   const honour = kind === "potm" ? honourWords("POTM", text) : kind === "fmvp" ? honourWords("FMVP", text) : null
-  const words: Record<"victory" | "mvp" | "captain", [string, string]> = {
+  const words: Record<"victory" | "defeat" | "mvp" | "captain", [string, string]> = {
     victory: [text("Thắng ván", "Won the game"), text("Đội thắng ván này.", "The team that won this game.")],
+    defeat: [text("Thua ván", "Lost the game"), text("Đội thua ván này.", "The team that lost this game.")],
     mvp: [
       text("MVP của ván", "MVP of the game"),
       text("Tuyển thủ xuất sắc nhất ván này.", "The best player of this game."),
