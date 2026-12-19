@@ -59,6 +59,7 @@ const INFO_FIELDS = [
   "localCurrency",
   "parentTournamentId",
   "broadcast",
+  "videosLost",
 ] as const satisfies readonly (keyof TournamentContent)[]
 const PLAN_INFO_FIELDS = [
   "circuit",

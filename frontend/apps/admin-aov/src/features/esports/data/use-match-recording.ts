@@ -317,10 +317,13 @@ export function useMatchViews({
   players,
   recording,
   year,
+  videosLost = false,
 }: {
   tournamentId: string
   /** The year whose rules the games follow, see `recordingYear`. */
   year: number | null
+  /** The tournament's broadcasts are gone: a game without a video asks for nothing only a video shows. */
+  videosLost?: boolean
   games: DocumentView<GameContent>[]
   teams: Parameters<typeof buildGameView>[1]
   players: Parameters<typeof buildGameView>[2]
@@ -339,8 +342,8 @@ export function useMatchViews({
   )
   const events = useMemo(() => broadcastEvents(chapters, isMajorMoment(lookups)), [chapters, lookups])
   const progressOf = useMemo(
-    () => Object.fromEntries(games.map((game) => [game.id, recordingProgress(game, year)])),
-    [games, year],
+    () => Object.fromEntries(games.map((game) => [game.id, recordingProgress(game, year, videosLost)])),
+    [games, year, videosLost],
   )
   const issues = useMemo(() => timingIssues(chapters, videoDuration), [chapters, videoDuration])
   return {

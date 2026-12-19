@@ -15,6 +15,9 @@ export const COVERED_PARTS = [
 ] as const satisfies readonly BoardPart[]
 export type CoveredPart = (typeof COVERED_PARTS)[number]
 
+/** What only a broadcast shows: a tournament whose broadcasts are gone is not measured by it. */
+const SEEN_ONLY: ReadonlySet<CoveredPart> = new Set(["picks", "players", "spells", "enchantments", "arcana", "items"])
+
 /** Broadcasts rarely show the arcana, so a tournament without them is not behind. */
 const LEFT_OUT: ReadonlySet<CoveredPart> = new Set(["arcana"])
 
@@ -25,7 +28,8 @@ export const coverageMeasureOf = (value: string | null): CoverageMeasure =>
 
 /**
  * How far the recording of a tournament's games goes. Shares are whole percentages of the games there should be: the
- * recorded ones and those only the score of a match tells of. A part the tournament's period does not record has none.
+ * recorded ones and those only the score of a match tells of. A part the tournament's period does not record has none,
+ * and neither has a part only a video shows where the tournament's broadcasts are gone.
  */
 export type Coverage = {
   games: number
@@ -57,13 +61,13 @@ const NOTHING: Omit<TournamentRecording, "tournamentId"> = {
 }
 
 export function coverageOf(
-  content: Pick<TournamentContent, "year" | "startsOn">,
+  content: Pick<TournamentContent, "year" | "startsOn" | "videosLost">,
   counts: Omit<TournamentRecording, "tournamentId"> = NOTHING,
 ): Coverage {
   const year = recordingYear(content)
   const skipped = new Set(year == null ? [] : eraOf(year).skippedSteps)
   const expected = counts.games + counts.missing
-  const measured = COVERED_PARTS.filter((part) => !skipped.has(part))
+  const measured = COVERED_PARTS.filter((part) => !skipped.has(part) && !(content.videosLost && SEEN_ONLY.has(part)))
   const counted = measured.filter((part) => !LEFT_OUT.has(part))
   const ratio = (part: CoveredPart) => counts[part] / expected
   const shares = Object.fromEntries(

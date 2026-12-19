@@ -54,8 +54,27 @@ export type RecordingProgress = {
   publishable: boolean
   /** Fields the service still reports as missing for publication. */
   missing: string[]
+  /**
+   * The tournament's broadcasts are gone and the game has no video of its own: what only a video shows and is not
+   * there is not asked for. A game that still lacks its heroes then cannot be published and needs nothing more.
+   */
+  lost: boolean
 }
 
+/** What only a broadcast shows of a game; the publication checks mostly name the same parts. */
+const VIDEO_STEPS = new Set([
+  "video",
+  "draft",
+  "bans",
+  "heroes",
+  "players",
+  "spells",
+  "enchantments",
+  "arcana",
+  "items",
+  "moments",
+  "checks",
+])
 const SEATS = 10
 const BANS = 8
 /** Publishing touches the record right after setting `publishedAt`; anything later is an edit. */
@@ -115,8 +134,14 @@ function itemsStep(participants: Participant[], duration: number | null | undefi
  * publication back: what a broadcast did not show stays unknown. The video, ban/pick turns, emblems, arcana, items and
  * moments are tracked and optional, and so is the MVP, which not every tournament names. A game of a tournament played
  * before 2021 records neither spells, emblems, arcana, items nor moments: given its `year`, those steps are skipped.
+ * Where `videosLost` says the tournament's broadcasts are gone, a game without a video of its own skips what only a
+ * video shows and is not there; what blocks a publication still does.
  */
-export function recordingProgress(entry: DocumentView<GameContent>, year?: number | null): RecordingProgress {
+export function recordingProgress(
+  entry: DocumentView<GameContent>,
+  year?: number | null,
+  videosLost = false,
+): RecordingProgress {
   const content = entry.content
   const participants = content.sides.flatMap((side) => side.participants)
   const draft = readDraft(content)
@@ -250,20 +275,34 @@ export function recordingProgress(entry: DocumentView<GameContent>, year?: numbe
     },
   ]
   const skipped = new Set(year == null ? [] : eraOf(year).skippedSteps)
+  const unseen = videosLost && !video
   const steps = listed.map((step) =>
-    skipped.has(step.id) ? { ...step, required: false, blocks: false, skipped: true } : step,
+    skipped.has(step.id)
+      ? { ...step, required: false, blocks: false, skipped: true }
+      : unseen && VIDEO_STEPS.has(step.id) && step.status !== "done"
+        ? { ...step, required: false, skipped: true }
+        : step,
   )
 
   const required = steps.filter((step) => step.required)
   const done = required.filter((step) => step.status === "done").length
+  const publishable = steps.every((step) => !step.blocks || step.status === "done")
   const published = entry.publishedAt ? Date.parse(entry.publishedAt) : null
   const edited = published != null && Date.parse(entry.updatedAt) - published > EDIT_MARGIN_MS
   return {
     steps,
     done,
     total: required.length,
-    publishable: steps.every((step) => !step.blocks || step.status === "done"),
+    publishable,
     missing: entry.missingFields,
-    state: published != null ? (edited ? "changed" : "confirmed") : done === required.length ? "ready" : "recording",
+    lost: unseen && steps.some((step) => step.skipped && VIDEO_STEPS.has(step.id) && !skipped.has(step.id)),
+    state:
+      published != null
+        ? edited
+          ? "changed"
+          : "confirmed"
+        : done === required.length && publishable
+          ? "ready"
+          : "recording",
   }
 }
