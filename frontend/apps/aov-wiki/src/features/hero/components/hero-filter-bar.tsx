@@ -24,14 +24,7 @@ type BarSheet = "position" | "role" | "more" | "sort"
 
 /** What a button of the bar shows of its groups: the chosen marks, or the group's own mark when nothing is chosen. */
 function BarFace({ groups, idle, name }: { groups: readonly HeroFilterGroup[]; idle: ReactNode; name: string }) {
-  const { locale } = useWikiContext()
   const chosen = groups.flatMap((group) => group.options.filter((option) => group.selected.includes(option.value)))
-  const word =
-    chosen.length === 1
-      ? heroOptionShort(chosen[0]!)
-      : chosen.length > 1
-        ? wikiText(locale, `${name} · ${chosen.length}`, `${name} · ${chosen.length}`)
-        : name
   return (
     <>
       <span className="wiki-hero-bar-marks" data-chosen={chosen.length > 0 || undefined}>
@@ -39,7 +32,8 @@ function BarFace({ groups, idle, name }: { groups: readonly HeroFilterGroup[]; i
           ? chosen.slice(0, 3).map((option) => <HeroGlyph key={option.value} name={option.glyph} />)
           : idle}
       </span>
-      <span className="wiki-hero-bar-name">{word}</span>
+      <span className="wiki-hero-bar-name">{chosen.length === 1 ? heroOptionShort(chosen[0]!) : name}</span>
+      {chosen.length > 1 && <b className="wiki-hero-bar-count">{chosen.length}</b>}
     </>
   )
 }
@@ -111,7 +105,7 @@ export function HeroFilterBar({
               "sort",
               <>
                 <span className="wiki-hero-bar-marks">
-                  <HeroSortMark sort={sort} size={20} />
+                  <HeroSortMark sort={sort} size={18} />
                 </span>
                 <span className="wiki-hero-bar-name">{sortName(locale, sort)}</span>
               </>,
@@ -124,10 +118,7 @@ export function HeroFilterBar({
               aria-label={wikiText(locale, "Xóa bộ lọc", "Clear filters")}
               onClick={() => onClear()}
             >
-              <span className="wiki-hero-bar-marks">
-                <WikiIcon name="close" size={18} />
-              </span>
-              <span className="wiki-hero-bar-name">{wikiText(locale, "Xóa", "Clear")}</span>
+              <WikiIcon name="close" size={18} />
             </button>
           )}
         </div>

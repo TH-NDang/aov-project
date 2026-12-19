@@ -151,8 +151,10 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   "Xếp theo" mở menu có icon. Lọc hay đổi cách xếp được ngay giữa danh sách, không phải cuộn lên.
 - Trên compact mọi bộ lọc và cách xếp nằm ở thanh lọc ghim dưới header (`HeroFilterBar`, chủ dự án 19/12/2026; trước
   đó là thanh ghim đáy màn hình theo kiểu B ngày 14/12/2026): bốn nút Vị trí, Vai trò, Lọc thêm (Độ khó và Phiên bản),
-  Xếp theo, và nút Xóa hẹp ở cuối khi đang lọc. Mỗi nút hiện icon của lựa chọn đang bật (tối đa ba) và tên ngắn của nó,
-  sáng vàng khi có lựa chọn; chưa chọn thì hiện icon và tên nhóm. Bấm nút mở bảng trượt từ dưới lên, chỉ có nhóm của nút
+  Xếp theo, và ô ✕ vuông ở cuối khi đang lọc. Mỗi nút là một ô viền như bộ lọc Trang phục (chủ dự án chọn kiểu này
+  thay vì dải tab hay chip cắt góc), rộng theo chữ, cả hàng luôn vừa một dòng; ô có lựa chọn tô màu nhấn, hiện icon của
+  lựa chọn đầu tiên và tên ngắn của nó, chọn nhiều thì là tên nhóm kèm số ("Vai trò 2"); chưa chọn thì hiện icon và tên
+  nhóm. Bấm nút mở bảng trượt từ dưới lên, chỉ có nhóm của nút
   đó: ô to cắt góc, icon, tên đầy đủ và số tướng, bấm là áp dụng; cuối bảng là Bỏ chọn (chỉ nhóm đó) và "Xem N tướng".
   Bảng Xếp theo là danh sách các cách xếp có icon, chọn xong thì đóng. Phía trên thanh, trên trang, là tên danh sách
   ("Tất cả tướng" hoặc "Kết quả") và số tướng; khi thanh đã ghim thì tên đó đã khuất dưới header, nên header thay tên
