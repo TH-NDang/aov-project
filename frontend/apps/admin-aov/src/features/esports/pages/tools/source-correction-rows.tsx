@@ -64,7 +64,8 @@ export function SourceCorrectionRows({ desk }: { desk: GameDesk }) {
                 <span>
                   {words}{" "}
                   <a href={point.sourceUrl} target="_blank" rel="noreferrer" title={point.sourceUrl}>
-                    {sourceName(point.sourceUrl)} <ExternalLink aria-hidden />
+                    {sourceName(point.sourceUrl)}
+                    <ExternalLink aria-hidden />
                   </a>
                 </span>
                 {editable && (
