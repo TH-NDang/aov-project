@@ -89,6 +89,40 @@ class SourceCorrectionsTest {
     }
 
     @Test
+    void aTurnNobodyCouldVerifyNamesTheHeroOfTheSourceAndSaysWhy() {
+        assertThat(problems(unsettled(SourceFault.PICK, HAYATE, null, "Không còn video"))).isEmpty();
+        assertThat(problems(unsettled(SourceFault.BAN, HAYATE, null, " "))).containsExactly(
+                "sourceCorrections[0].note");
+        assertThat(problems(unsettled(SourceFault.PICK, HAYATE, VALHEIN, "Không còn video"))).containsExactly(
+                "sourceCorrections[0].unsettled");
+    }
+
+    @Test
+    void onlyAPickOrABanCanBeLeftUnverified() {
+        assertThat(problems(unsettled(SourceFault.TEAMS_SWAPPED, HAYATE, null, "Không còn video"))).containsExactly(
+                "sourceCorrections[0].unsettled");
+    }
+
+    @Test
+    void anUnverifiedTurnIsOneOfItsTeamAndItsHero() {
+        var points = List.of(unsettled(SourceFault.PICK, HAYATE, null, "Không còn video"));
+
+        assertThat(SourceCorrections.unsettled(points, SourceFault.PICK, TEAM, HAYATE)).isTrue();
+        assertThat(SourceCorrections.unsettled(points, SourceFault.PICK, TEAM, new Selection(null, " hayate")))
+                .isTrue();
+        assertThat(SourceCorrections.unsettled(points, SourceFault.BAN, TEAM, HAYATE)).isFalse();
+        assertThat(SourceCorrections.unsettled(points, SourceFault.PICK, new UUID(0, 9), HAYATE)).isFalse();
+        assertThat(SourceCorrections.unsettled(points, SourceFault.PICK, TEAM, VALHEIN)).isFalse();
+    }
+
+    @Test
+    void aFaultThatIsSettledLeavesNothingUnverified() {
+        var points = List.of(point(SourceFault.PICK, TEAM, HAYATE, null, null));
+
+        assertThat(SourceCorrections.unsettled(points, SourceFault.PICK, TEAM, HAYATE)).isFalse();
+    }
+
+    @Test
     void theRulesOfAGameReportItsCorrections() {
         var game = game(List.of(point(SourceFault.OTHER, null, null, null, null)));
 
@@ -102,6 +136,11 @@ class SourceCorrectionsTest {
     private static SourceCorrection point(SourceFault fault, @Nullable UUID team, @Nullable Selection written,
             @Nullable Selection correct, @Nullable String note) {
         return new SourceCorrection(PAGE, fault, team, written, correct, null, null, null, note);
+    }
+
+    private static SourceCorrection unsettled(SourceFault fault, Selection written, @Nullable Selection correct,
+            String note) {
+        return new SourceCorrection(PAGE, fault, TEAM, written, correct, null, null, null, note, true);
     }
 
     private static SourceCorrection seenAt(@Nullable String video, @Nullable Integer second) {
