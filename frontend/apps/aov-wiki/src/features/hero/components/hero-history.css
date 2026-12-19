@@ -296,6 +296,12 @@
 .wiki-history-viewer.public-bottom-drawer .wiki-history-viewer-stage img {
   max-height: 70dvh;
 }
+@media (max-width: 899.98px) {
+  .wiki-history-viewer-close {
+    width: 40px;
+    height: 40px;
+  }
+}
 
 /* The date column beside the line is only drawn on a wide screen; a phone reads the date on the card. */
 .wiki-history-date {

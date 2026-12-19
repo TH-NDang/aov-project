@@ -26,6 +26,7 @@ import { matchStrip } from "../../../lib/competition-model"
 import { eventFamilies } from "../../../lib/event-families"
 import { competitionLineup } from "../../../lib/lineup-model"
 import { isTitleSeason, teamProfile, type TeamProfile } from "../../../lib/participant-model"
+import { peopleListPath } from "../../../lib/people-lists"
 import { competitionQuery, teamCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES, LANES } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
@@ -55,7 +56,9 @@ export function TeamPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? teamProfile(competitions.data, id) : null
   return (
-    <StreamShell bar={<PageBar title={text("Đội tuyển", "Team")} />}>
+    <StreamShell
+      bar={<PageBar title={text("Đội tuyển", "Team")} name={profile?.team.name} up={peopleListPath("TEAM")} />}
+    >
       <MatchGlances>
         <StreamHead
           title={

@@ -17,8 +17,10 @@ function typingTarget(target: EventTarget | null) {
 /**
  * Whether a bar pinned to the bottom of a phone screen should step out of the way: while the reader scrolls down
  * through a page, and while they type, when the keyboard needs the room. Scrolling back up a little brings it back.
+ * A bar at the top of the screen passes `whileTyping: false`: the keyboard takes no room from it, and a field pinned
+ * under it should not jump while the reader types in it.
  */
-export function useScrollTuck(enabled = true) {
+export function useScrollTuck(enabled = true, { whileTyping = true }: { whileTyping?: boolean } = {}) {
   const [scrolledAway, setScrolledAway] = useState(false)
   const [typing, setTyping] = useState(false)
   useEffect(() => {
@@ -56,5 +58,5 @@ export function useScrollTuck(enabled = true) {
       cancelAnimationFrame(frame)
     }
   }, [enabled])
-  return enabled && (scrolledAway || typing)
+  return enabled && (scrolledAway || (whileTyping && typing))
 }

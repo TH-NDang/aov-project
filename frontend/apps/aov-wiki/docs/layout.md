@@ -138,7 +138,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   một nhãn chữ ngắn mà người chơi hay dùng: Buff, Nerf, Rework, New, Tweak; chữ đậm, nghiêng, màu của
   loại, có quầng sáng nhẹ, trên nền tối. Màu chỉ nằm ở các chi tiết này để khối không chói. Ở mọi chỗ trong Wiki (hàng thay đổi ở trang chủ, trang kho, trang tướng), tăng sức mạnh là màu đỏ và giảm sức mạnh là màu xanh lá. Các nhóm nằm cạnh nhau và
   cuộn ngang khi không đủ chỗ. Liên kết "Xem ghi chú đầy đủ" nằm bên phải tiêu đề. Tướng chưa có hồ sơ vẫn được liệt kê
-  nhưng không có liên kết. Trên compact các nhóm xếp dọc, mỗi nhóm một hàng, để mọi loại thay đổi hiện ngay từ cái nhìn đầu; thẻ trong một hàng vuốt ngang riêng, có chặn theo từng thẻ, và mép phải mờ dần khi còn thẻ phía sau. Liên kết ghi chú chuyển xuống thành một hàng rộng ở cuối khung. Các trang kho vẫn dùng hàng chip `PatchChangesRow`.
+  nhưng không có liên kết. Trên compact cả bảng gập thành một dòng có khung, "Bản <ngày>: N tướng đổi" (cả mùa thì "Mùa …"), đóng sẵn để danh sách tướng lên trước; bấm dòng (nút cao 44px, `aria-expanded`) thì bảng mở ngay dưới, lúc đang tải chỉ có một vạch xám giữ chỗ của dòng. Khi mở, các nhóm xếp dọc, mỗi nhóm một hàng, để mọi loại thay đổi hiện ngay từ cái nhìn đầu; thẻ trong một hàng vuốt ngang riêng, có chặn theo từng thẻ, và mép phải mờ dần khi còn thẻ phía sau. Liên kết ghi chú chuyển xuống thành một hàng rộng ở cuối khung. Các trang kho vẫn dùng hàng chip `PatchChangesRow`.
 - Bảng thay đổi luôn hiện đủ mọi tướng đổi ở bản đó, không theo bộ lọc: đó là tin của bản, đọc trước khi tra cứu. Bộ
   lọc nằm sau, ngay trên lưới tướng mà chúng thu hẹp. Thư viện không có ô tìm riêng: tìm một tướng theo tên là việc của
   ô tìm chung trên header, nơi tướng đứng đầu khi đang ở trang này. Trên wide bộ lọc gom vào một khung tra cứu
@@ -630,6 +630,9 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Bộ kỹ năng là một hàng thẻ kỹ năng chia đều bề ngang, không bao giờ rớt dòng (tướng từ năm kỹ năng trở lên thì ảnh nằm
   trên chữ như trên điện thoại); kỹ năng đang chọn có viền xám sáng và nền vàng nhạt, chi tiết viết đầy đủ bên dưới. Thẻ
   kỹ năng có dấu khi kỹ năng đó đổi ở bản đang xem; menu phiên bản dữ liệu chỉ liệt kê các bản có thay đổi.
+- Bảng thông số theo cấp (`skill-rank-table.tsx`) cuộn ngang khi không đủ chỗ, cột tên thông số đứng yên bên trái. Khi
+  còn cột ở bên phải, mép phải mờ dần dưới một mũi tên tròn nhỏ (chỉ để báo, không chặn chạm vào ô); cuộn tới cột cuối
+  thì cả hai mất, bảng vừa khung thì không có.
 - Biến thể của kỹ năng (`ability-panel.tsx`, mô hình chung `packages/ui/src/lib/skill-variants.ts`): tướng có dạng có
   thanh dạng cả bộ (`skill-form-bar.tsx`) trên hàng kỹ năng, đổi dạng thì mọi thẻ kỹ năng có dạng đó đổi theo, dòng
   "Vào dạng" ở dưới. Slot có cường hóa hoặc tái kích hoạt mang dấu loại nhỏ ở góc ảnh; chiêu gốc viết đầy đủ, mỗi biến
@@ -675,6 +678,11 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   Trang phục, không có liên kết Xem tướng vì người đọc đang ở chính trang đó. Tướng chưa có trang phục thì mục này và
   dòng tương ứng trong mục lục đều ẩn. Dạng của một tướng hiện trang phục chung của tướng và trang phục riêng của dạng
   đó (ADR-024).
+- Trên compact, ngay dưới ảnh và tên tướng là một hàng chip (`HeroJumps`, `hero-jumps.tsx`) đến các phần chính: Kỹ năng,
+  Build, Trang phục, Video, theo thứ tự trên trang và chỉ những phần trang thực sự có (phần tải sau thì chip hiện thêm).
+  Mỗi chip cao 40px, khung vát góc như khung game, dấu mục màu vàng; các chip chia đều bề ngang khi vừa, không vừa thì
+  hàng cuộn ngang từ mép tới mép và mờ ở đầu còn chip. Hàng không dính, cuộn đi cùng trang. Bấm chip thì trang cuộn tới
+  phần đó, dưới header, giống một dòng của mục lục (cùng id và cùng `goToSection`).
 - Mục lục trang tướng ("Trên trang này") liệt kê các phần thực sự có: Tổng quan, Chỉ số, Cốt truyện, Thay đổi,
   Bộ kỹ năng, Đánh giá, Build đề cử, Trang phục, Video, Tướng cùng vị trí. Các dòng không có icon; bên trái là đường đọc
   với một chấm cho mỗi phần, các phần đã qua có chấm và đường xám sáng hơn, phần đang đọc có chấm trắng với quầng nhạt và chữ trắng đậm, không dùng màu vàng, như mục lục bên phải của HoYoLAB Wiki (chủ dự án, 29/11/2026). Từ

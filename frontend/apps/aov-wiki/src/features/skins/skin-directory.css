@@ -13,7 +13,8 @@
 .wiki-skin-toolbar {
   position: sticky;
   z-index: 15;
-  top: var(--wiki-header-height);
+  top: var(--wiki-sticky-top);
+  transition: top var(--wiki-tuck-motion);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;

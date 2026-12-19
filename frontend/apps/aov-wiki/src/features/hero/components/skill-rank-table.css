@@ -1,11 +1,47 @@
 /* A skill's numbers by rank (`SkillRankTable`). */
+/* The frame holds the table's box and the arrow that stays at its right edge while the ranks scroll under it. */
+.wiki-rank-frame {
+  position: relative;
+  max-width: 100%;
+  margin: 20px 0;
+}
 /* Positioned, so the text only screen readers hear inside a cell stays inside the box and never widens the page. */
 .wiki-rank-scroll {
   position: relative;
   max-width: 100%;
   overflow-x: auto;
-  margin: 20px 0;
   scrollbar-width: thin;
+}
+/* While more ranks hide to the right, that edge fades out under a small round arrow; both go once the end shows. */
+.wiki-rank-frame[data-more] > .wiki-rank-scroll {
+  mask-image: linear-gradient(to left, transparent, #000 48px);
+}
+.wiki-rank-more {
+  position: absolute;
+  z-index: 2;
+  top: calc(50% + 12px);
+  right: 2px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--aov-popover) 90%, transparent);
+  box-shadow: 0 4px 12px -4px rgb(0 0 0 / 60%);
+  color: var(--aov-text-soft);
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 -50%;
+  transition: opacity 160ms ease-out;
+}
+.wiki-rank-frame[data-more] > .wiki-rank-more {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-rank-more {
+    transition: none;
+  }
 }
 .wiki-rank-scroll table {
   border-collapse: collapse;

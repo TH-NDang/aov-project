@@ -22,6 +22,7 @@ import { TitleShelf } from "../../../components/title-shelf"
 import { entityPageQuery } from "../../../lib/community-queries"
 import { eventFamilies } from "../../../lib/event-families"
 import { isTitleSeason, playerProfile, playerStints, type PlayerProfile } from "../../../lib/participant-model"
+import { peopleListPath } from "../../../lib/people-lists"
 import { playerCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/participant-parts"
@@ -48,7 +49,11 @@ export function PlayerPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? playerProfile(competitions.data, id) : null
   return (
-    <StreamShell bar={<PageBar title={text("Tuyển thủ", "Player")} />}>
+    <StreamShell
+      bar={
+        <PageBar title={text("Tuyển thủ", "Player")} name={profile?.player.nickname} up={peopleListPath("PLAYER")} />
+      }
+    >
       <StreamHead
         title={
           profile

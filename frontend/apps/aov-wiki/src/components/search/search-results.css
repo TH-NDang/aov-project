@@ -185,6 +185,9 @@
   .wiki-search-row {
     min-height: 56px;
   }
+  .wiki-search-see-all {
+    min-height: 40px;
+  }
   .wiki-search-tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

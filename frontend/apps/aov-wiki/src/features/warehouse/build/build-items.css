@@ -226,7 +226,8 @@
   .wiki-build-slots {
     position: sticky;
     z-index: 3;
-    top: var(--wiki-header-height);
+    top: var(--wiki-sticky-top);
+    transition: top var(--wiki-tuck-motion);
     /* As large as a phone's width allows, and no larger on a wider screen. */
     grid-template-columns: repeat(6, minmax(0, 64px));
     gap: 8px;

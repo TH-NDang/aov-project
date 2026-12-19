@@ -1,6 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from "react"
 import { Link, useLocation, useNavigate } from "react-router"
-import { PhoneDock } from "@aov/ui/components/phone-dock"
+import { PhoneDock, tapLitPlace } from "@aov/ui/components/phone-dock"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { sectionOfPath } from "../lib/section-of-path"
 import { WikiIcon, type WikiIconName } from "./wiki-icon"
@@ -52,12 +52,8 @@ export function WikiPhoneDock() {
       className="wiki-dock-place"
       to={href(place.to)}
       aria-current={place.here ? "page" : undefined}
-      // A second tap on the open place takes its list back to the top, as a phone's own tab bars do.
-      onClick={(event) => {
-        if (!place.here || location.pathname !== place.to) return
-        event.preventDefault()
-        window.scrollTo({ top: 0, behavior: "smooth" })
-      }}
+      // A tap on the lit place goes back to its first page, and there takes it back to the top.
+      onClick={(event) => place.here && tapLitPlace(event, location, href(place.to))}
     >
       <span className="wiki-dock-socket">
         <WikiIcon name={place.icon} size={22} />

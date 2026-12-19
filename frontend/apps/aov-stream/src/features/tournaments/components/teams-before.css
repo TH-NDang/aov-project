@@ -251,6 +251,10 @@
   text-align: right;
 }
 @media (max-width: 899.98px) {
+  /* No text under 12px on a phone. */
+  .tn-before-caption {
+    font-size: 12px;
+  }
   .tn-before-head {
     --stream-image-size: 32px;
     gap: 10px;

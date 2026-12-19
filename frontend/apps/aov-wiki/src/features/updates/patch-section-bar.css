@@ -4,7 +4,8 @@
  */
 .wiki-patch-bar {
   position: sticky;
-  top: var(--wiki-header-height);
+  top: var(--wiki-sticky-top);
+  transition: top var(--wiki-tuck-motion);
   z-index: 5;
   display: flex;
   align-items: center;

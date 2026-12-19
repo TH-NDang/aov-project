@@ -146,8 +146,8 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   theo giao diện thì thêm vào đó.
 - Phòng xem của một trận đứng trên `--aov-stream-night`, video thu nhỏ ở góc trên `--aov-stream-dusk`, ở cả hai giao diện
   (`.tn-night`).
-- Chip cao 32px, bo tròn. Chip đang chọn: Wiki viền xám sáng trên nền nhấn nhạt, Stream tô đặc màu nhấn (`.hub-pills`). Bộ lọc
-  chỉ có icon thì ghi thêm tên ở những chỗ đủ rộng.
+- Chip cao 32px, bo tròn; chip của Stream cao 40px trên compact, vừa một ngón tay. Chip đang chọn: Wiki viền xám sáng
+  trên nền nhấn nhạt, Stream tô đặc màu nhấn (`.hub-pills`). Bộ lọc chỉ có icon thì ghi thêm tên ở những chỗ đủ rộng.
 - Trên Stream, thanh đổi phần hay cách xem (`ChoiceTrack`) bo tròn, nền `--hub-text` 7%, mục đang xem nền `--hub-raised` có
   viền; thanh đổi thứ tự hay số đo (`ChoiceWords`) là chữ, mục đang dùng có vạch `--hub-accent` 2px bên dưới. Hai loại không
   thay chỗ nhau.

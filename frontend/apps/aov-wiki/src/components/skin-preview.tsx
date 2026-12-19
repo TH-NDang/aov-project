@@ -295,6 +295,8 @@ export function SkinPreview({
   return (
     <Dialog
       open={open}
+      // Its entry of the history is the one it opens through the router, above.
+      historyEntry={false}
       onOpenChange={(open) => {
         if (!open) close()
       }}

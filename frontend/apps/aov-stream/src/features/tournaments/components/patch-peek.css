@@ -191,3 +191,9 @@
 .tn-duel-facts > .tn-patch-name:is(:hover, :focus-visible, [data-state="open"]) {
   color: #fff;
 }
+/* A phone reads no text under 12px. */
+@media (max-width: 899.98px) {
+  .tn-patch-day > small {
+    font-size: 12px;
+  }
+}
