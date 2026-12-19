@@ -50,7 +50,9 @@ function serving(catalog = streamCatalog()): Answer {
         ? catalog.competitions
         : url.pathname === "/api/community/v1/pages"
           ? catalog.pages
-          : null
+          : url.pathname === "/api/community/v1/posts"
+            ? catalog.posts
+            : null
     if (!rows) return { status: 404 }
     const [page, size] = [Number(url.searchParams.get("page")), Number(url.searchParams.get("size"))]
     return { body: { items: rows.slice(page * size, page * size + size), totalElements: rows.length, page, size } }
@@ -91,10 +93,11 @@ test("prerender writes a page per public address and the sitemap, and drops what
 
   const { pages } = await prerender({ distDir: dist, siteUrl: SITE, apiBase, retryDelayMs: 1 })
 
-  assert.equal(pages.length, 17)
+  assert.equal(pages.length, 23)
   assert.deepEqual(requests, [
     "/api/community/v1/competitions?page=0&size=25",
     "/api/community/v1/pages?page=0&size=100",
+    "/api/community/v1/posts?page=0&size=100",
   ])
   const team = await readFile(path.join(dist, "teams", "a", "index.html"), "utf8")
   assert.ok(team.includes('<link data-static-head rel="canonical" href="https://athahub.com/stream/teams/a" />'))
@@ -106,6 +109,13 @@ test("prerender writes a page per public address and the sitemap, and drops what
   assert.ok(await exists(path.join(dist, "pages", "team-b", "index.html")))
   assert.ok(!(await exists(path.join(dist, "teams", "b"))), "team b has its own page")
   assert.ok(!(await exists(path.join(dist, "teams", "gone"))))
+  assert.ok(await exists(path.join(dist, "competitions", "c1", "matches", "F", "index.html")))
+  assert.ok(await exists(path.join(dist, "posts", "post-1", "index.html")))
+  const bySeries = await readFile(path.join(dist, "matches", "series-f", "index.html"), "utf8")
+  assert.ok(
+    bySeries.includes('rel="canonical" href="https://athahub.com/stream/competitions/c1/matches/F"'),
+    "a match opened by its series names its competition's address",
+  )
   const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8")
   assert.ok(sitemap.includes("<loc>https://athahub.com/stream/competitions/c1</loc><lastmod>2026-11-11</lastmod>"))
 })
@@ -147,7 +157,7 @@ test("a list that changes while it is read is read again from its start", async 
 test("the job publishes the first build at once, then the pages, and keeps them when the API fails", async () => {
   const site = await folder()
   answer = serving()
-  assert.equal(await runPrerenderJob({ distDir: await built(), siteDir: site, siteUrl: SITE, apiBase }), 17)
+  assert.equal(await runPrerenderJob({ distDir: await built(), siteDir: site, siteUrl: SITE, apiBase }), 23)
   assert.ok(await exists(path.join(site, "teams", "a", "index.html")))
   assert.ok(await exists(path.join(site, "sitemap.xml")))
   assert.ok(await exists(path.join(site, ".published-bundle.json")))
@@ -191,13 +201,13 @@ test("a new release goes out without pages when they cannot be made, so its bund
 
 test("a new system with nothing published goes out without pages, a site that had competitions reports it", async () => {
   const site = await folder()
-  answer = serving({ competitions: [], pages: [] })
+  answer = serving({ competitions: [], pages: [], posts: [] })
   assert.equal(await runPrerenderJob({ distDir: await built(), siteDir: site, siteUrl: SITE, apiBase }), 0)
   assert.ok(await exists(path.join(site, "200.html")))
 
   answer = serving()
   await runPrerenderJob({ distDir: await built(), siteDir: site, siteUrl: SITE, apiBase })
-  answer = serving({ competitions: [], pages: [] })
+  answer = serving({ competitions: [], pages: [], posts: [] })
   await assert.rejects(
     runPrerenderJob({ distDir: await built(), siteDir: site, siteUrl: SITE, apiBase }),
     (error) => error instanceof NothingPublished,

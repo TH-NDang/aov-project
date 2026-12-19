@@ -21,9 +21,10 @@ export function StreamHead({ path, noindex = false, ...page }: Omit<StreamPageMe
   return (
     <>
       <title>{page.title}</title>
-      {tags.map(({ tag, attrs, text }) =>
+      {tags.map(({ tag, attrs, text }, index) =>
         text === undefined ? (
-          createElement(tag, { key: `${attrs.rel ?? attrs.name ?? attrs.property}`, ...attrs })
+          // A page may list two pictures, so a tag's name alone does not tell it apart.
+          createElement(tag, { key: `${attrs.rel ?? attrs.name ?? attrs.property}-${index}`, ...attrs })
         ) : (
           // A data block, which the browser never runs; the text is already safe inside a script tag.
           <script key="structured-data" {...attrs} dangerouslySetInnerHTML={{ __html: text }} />

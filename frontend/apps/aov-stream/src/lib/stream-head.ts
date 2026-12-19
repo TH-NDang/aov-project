@@ -21,10 +21,30 @@ export interface StreamPageMeta {
   breadcrumbs?: readonly StreamCrumb[]
   /** What the page is about, as schema.org describes it, such as a SportsTeam; it gets the page's address. */
   about?: Readonly<Record<string, unknown>> | null
-  /** The page's own picture, such as a team's logo; relative addresses are on the site's origin. */
-  image?: string | null
+  /** The page's own picture, such as a team's logo; without one a link preview shows the site's wide card. */
+  image?: StreamPicture | null
   /** The home page also describes the site itself. */
   home?: boolean
+  /** A post is an article: previews and search engines read when it was published. */
+  type?: "website" | "article"
+  /** When an article was published, as the API writes it. */
+  published?: string | null
+}
+
+/**
+ * A picture for link previews. A relative address is read from Stream's own address, so a file of the app's public
+ * folder is written as `og-default.jpg` and a path such as `/media/a.png` stays on the site's origin.
+ */
+export interface StreamPicture {
+  url: string
+  /**
+   * About 1.91:1, such as a tournament's key art: it fills a large card. Anything else, such as a logo or a photo, is
+   * shown as a small square beside the text, since a large card would crop it.
+   */
+  wide?: boolean
+  width?: number
+  height?: number
+  alt?: string
 }
 
 export interface StreamHeadInput extends StreamPageMeta {
@@ -40,6 +60,30 @@ export interface StreamHeadTag {
 }
 
 export const STREAM_SITE_NAME = "AOV Stream"
+
+/** What the site says about itself, in Vietnamese and English: home and the app shell both use it. */
+export const STREAM_SITE_TEXT = {
+  title: ["AOV Stream — Giải đấu Liên Quân Mobile", "AOV Stream — Arena of Valor esports"],
+  description: [
+    "Lịch thi đấu, kết quả, bảng xếp hạng, đội tuyển và tuyển thủ các giải đấu Liên Quân Mobile.",
+    "Schedule, results, standings, teams and players of Arena of Valor tournaments.",
+  ],
+} as const satisfies Record<string, readonly [string, string]>
+
+/**
+ * The wide card of every page without a picture of its own, from public/og-default.jpg. Link previews crop to about
+ * 1.91:1, and Facebook drops pictures under 200 pixels, so a page always has one it can show.
+ */
+export const STREAM_DEFAULT_IMAGE = {
+  url: "og-default.jpg",
+  wide: true,
+  width: 1200,
+  height: 630,
+} as const satisfies StreamPicture
+
+/** The words of the wide card, which a screen reader gives for the picture. */
+const defaultImageAlt = (locale: string) =>
+  locale.startsWith("en") ? STREAM_SITE_TEXT.title[1] : STREAM_SITE_TEXT.title[0]
 
 /** The public origin Stream is served from, read from the Wiki address the build knows; null outside a real site. */
 export function streamOrigin(wikiUrl: string | null | undefined) {
@@ -67,7 +111,10 @@ export function streamCanonical(origin: string | null, basePath: string, path: s
   return streamPageUrl(streamSiteUrl(origin, basePath), path)
 }
 
-/** A picture's address as a link preview needs it: absolute, http(s) only. */
+/**
+ * A picture's address as a link preview needs it: absolute, http(s) only. A relative one is read from Stream's own
+ * address, so `og-default.jpg` is a file of the app and `/media/a.png` a path of the origin.
+ */
 export function streamImageUrl(url: string | null | undefined, siteUrl: string | null) {
   if (!url?.trim()) return null
   try {
@@ -105,7 +152,7 @@ export function streamStructuredData(page: StreamHeadInput, siteUrl: string | nu
       })),
     })
   if (page.about) {
-    const image = streamImageUrl(page.image, siteUrl)
+    const image = streamImageUrl(page.image?.url, siteUrl)
     graph.push({ ...page.about, url: canonical, ...(image ? { image } : {}) })
   }
   if (!graph.length) return null
@@ -114,8 +161,22 @@ export function streamStructuredData(page: StreamHeadInput, siteUrl: string | nu
 }
 
 /**
+ * The pictures a link preview may show for a page, the one to show first. A logo or a photo may be under the 200
+ * pixels Facebook asks for, and its size is not known here, so the site's wide card follows it for a reader that skips
+ * it; a page without a picture of its own has only that card.
+ */
+function previewImages(page: StreamHeadInput, siteUrl: string | null): StreamPicture[] {
+  const own = page.image && streamImageUrl(page.image.url, siteUrl)
+  const fallback = streamImageUrl(STREAM_DEFAULT_IMAGE.url, siteUrl)
+  const card = fallback ? [{ ...STREAM_DEFAULT_IMAGE, url: fallback, alt: defaultImageAlt(page.locale) }] : []
+  if (!own) return card
+  return [{ ...page.image!, url: own }, ...(page.image!.wide ? [] : card)]
+}
+
+/**
  * One list for the static pages and for the browser, so the two cannot describe a page differently. Without a public
- * address nothing can be canonical, so such a build is never indexed, as in the Wiki (ADR-022).
+ * address nothing can be canonical, so such a build is never indexed, as in the Wiki (ADR-022). A page kept out of
+ * search results still gets its preview card: a link to it can be shared all the same.
  */
 export function streamHeadTags(page: StreamHeadInput, siteUrl: string | null): StreamHeadTag[] {
   const meta = (key: "name" | "property", name: string, content: string): StreamHeadTag => ({
@@ -125,23 +186,69 @@ export function streamHeadTags(page: StreamHeadInput, siteUrl: string | null): S
   const canonical = streamPageUrl(siteUrl, page.path)
   const tags: StreamHeadTag[] = [
     meta("property", "og:site_name", STREAM_SITE_NAME),
-    meta("property", "og:type", "website"),
+    meta("property", "og:type", page.type ?? "website"),
     meta("property", "og:title", page.title),
     meta("property", "og:locale", page.locale.replace("-", "_")),
   ]
   if (page.description)
     tags.push(meta("name", "description", page.description), meta("property", "og:description", page.description))
+  const images = previewImages(page, siteUrl)
+  // Each picture's size and words follow its own og:image, as Open Graph reads an array.
+  for (const image of images) {
+    tags.push(meta("property", "og:image", image.url))
+    if (image.width && image.height)
+      tags.push(
+        meta("property", "og:image:width", String(image.width)),
+        meta("property", "og:image:height", String(image.height)),
+      )
+    if (image.alt) tags.push(meta("property", "og:image:alt", image.alt))
+  }
+  // A large card crops to a wide picture, which suits key art but would cut a logo's edges off.
+  tags.push(meta("name", "twitter:card", images[0]?.wide ? "summary_large_image" : "summary"))
+  if (page.type === "article" && page.published) tags.push(meta("property", "article:published_time", page.published))
   if (page.noindex || !canonical) {
     tags.push(meta("name", "robots", "noindex"))
     return tags
   }
   tags.push({ tag: "link", attrs: { rel: "canonical", href: canonical } }, meta("property", "og:url", canonical))
-  const image = streamImageUrl(page.image, siteUrl)
-  if (image) tags.push(meta("property", "og:image", image))
-  tags.push(meta("name", "twitter:card", "summary"))
   const data = streamStructuredData(page, siteUrl)
   if (data) tags.push({ tag: "script", attrs: { type: "application/ld+json" }, text: data })
   return tags
+}
+
+const escapeAttribute = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+
+/**
+ * The tags of a page as HTML for a static file. They carry `data-static-head`: the app takes them away once its own
+ * head describes the page.
+ */
+export function streamHeadHtml(page: StreamHeadInput, siteUrl: string | null) {
+  return streamHeadTags(page, siteUrl)
+    .map(({ tag, attrs, text }) => {
+      const attributes = Object.entries(attrs)
+        .map(([name, value]) => `${name}="${escapeAttribute(value)}"`)
+        .join(" ")
+      // streamStructuredData has already made the text safe inside a script tag.
+      return text === undefined
+        ? `<${tag} data-static-head ${attributes} />`
+        : `<${tag} data-static-head ${attributes}>${text}</${tag}>`
+    })
+    .join("\n    ")
+}
+
+/**
+ * The app shell, served for every address without a static page of its own: the site's words and wide card, so a
+ * shared link still shows what it leads to, and never indexed.
+ */
+export function streamShellHead(siteUrl: string | null) {
+  const [title, description] = [STREAM_SITE_TEXT.title[0], STREAM_SITE_TEXT.description[0]]
+  return streamHeadHtml({ title, description, path: "/", noindex: true, locale: "vi-VN" }, siteUrl)
 }
 
 /** A description taken from running text: its first words, about 160 characters, ending on a whole word. */

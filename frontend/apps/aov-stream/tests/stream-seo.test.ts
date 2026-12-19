@@ -1,11 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { localeText } from "@aov/ui/lib/locale-text"
+import { competitionMatches } from "../src/lib/match-model.ts"
 import {
   competitionMeta,
   homeMeta,
+  matchMeta,
   peopleListMeta,
   playerMeta,
+  postMeta,
   profileKindWords,
   profileMeta,
   teamMeta,
@@ -18,6 +21,7 @@ import {
   repeatedMeta,
   type StreamStaticPage,
 } from "../src/lib/seo/static-pages.ts"
+import { competition, winnerOf } from "./fixtures/competition.ts"
 import { page, streamCatalog } from "./fixtures/stream-catalog.ts"
 
 const SITE = "https://athahub.com/stream"
@@ -55,15 +59,18 @@ test("Stream's address is an http(s) origin with the path it is served under, wi
   assert.equal(streamBasePath("https://athahub.com"), "/")
 })
 
-test("every list, competition, team, player, person and published page gets one page", () => {
+test("every list, competition, match, team, player, person, published page and post gets one page", () => {
   const paths = build()
+    .filter((page) => !page.address)
     .map((page) => page.meta.path)
     .sort()
   assert.deepEqual(paths, [
     "/",
     "/competitions",
     "/competitions/c1",
+    "/competitions/c1/matches/F",
     "/competitions/c2",
+    "/competitions/c2/matches/F",
     "/credits",
     "/pages/apl",
     "/pages/garena",
@@ -74,6 +81,9 @@ test("every list, competition, team, player, person and published page gets one 
     "/people/s1",
     "/players",
     "/players/p1",
+    "/posts/post-1",
+    "/posts/post-2",
+    "/posts/post-3",
     "/teams",
     "/teams/a",
     "/teams/c",
@@ -132,7 +142,7 @@ test("a team and a player are named as their newest season names them, and their
   })
   assert.ok(player.body.includes("Vị trí: Đường giữa"))
   assert.ok(player.body.includes('— <a href="/stream/teams/c">Đội C</a>'))
-  assert.equal(player.meta.image, undefined, "no player photo")
+  assert.deepEqual(player.meta.image, { url: "/media/beo.jpg" }, "a photo is a square beside the words")
 })
 
 test("a published page keeps its text without reference marks, and its own channels describe who it is", () => {
@@ -214,7 +224,11 @@ test("the sitemap lists every page at its public address, with the day it last c
   )
   assert.ok(sitemap.includes("<url><loc>https://athahub.com/stream/credits</loc></url>"))
   assert.ok(!sitemap.includes("/teams/b<"))
-  assert.equal(sitemap.match(/<url>/g)?.length, 17)
+  assert.ok(sitemap.includes("<loc>https://athahub.com/stream/competitions/c1/matches/F</loc>"))
+  assert.ok(sitemap.includes("<loc>https://athahub.com/stream/posts/post-1</loc><lastmod>2026-12-06</lastmod>"))
+  assert.ok(!sitemap.includes("/matches/series-f"), "a second address of a page is not listed")
+  assert.ok(!sitemap.includes("/posts/post-3"), "a member's own post is not listed")
+  assert.equal(sitemap.match(/<url>/g)?.length, 21)
 })
 
 test("two pages with one title are reported, so search results do not mix them up", () => {
@@ -225,4 +239,71 @@ test("two pages with one title are reported, so search results do not mix them u
     repeated.some((line) => line.startsWith("title: /teams/a and /pages/dup")),
     repeated.join("\n"),
   )
+})
+
+test("a match's card names both teams, the round and the score, at its competition's address", () => {
+  const catalog = streamCatalog()
+  const pages = build()
+  const final = byPath(pages, "/competitions/c1/matches/F")
+  assert.equal(final.meta.title, "Đội A vs Đội B — AWC 2026 · AOV Stream")
+  assert.equal(final.meta.heading, "Đội A vs Đội B")
+  assert.ok(final.meta.description?.includes("AWC 2026: Đội A 3–1 Đội B."), final.meta.description)
+  assert.deepEqual(final.meta.image, { url: "/media/awc.png" }, "the tournament's logo, as it has no key art")
+  assert.equal(final.meta.noindex, false)
+  assert.deepEqual(
+    final.meta.breadcrumbs?.map((crumb) => crumb.path),
+    ["/", "/competitions", "/competitions/c1", "/competitions/c1/matches/F"],
+  )
+  assert.ok(final.body.includes("Tỷ số: 3–1"))
+  assert.ok(final.body.includes('<a href="/stream/teams/a">Đội A</a> – <a href="/stream/pages/team-b">Đội B</a>'))
+  const [entry] = competitionMatches([catalog.competitions[0]!])
+  assert.deepEqual(matchMeta(entry!, "vi-VN"), final.meta, "the app says the same")
+  assert.equal(matchMeta(entry!, "en-US").description?.endsWith("Lineups, drafts and every game."), true)
+})
+
+test("a match to come tells its day, and one whose teams are still open is not indexed", () => {
+  const view = competition(
+    [
+      { key: "S1", a: "a", b: "b", scheduledAt: "2026-12-20T13:00:00Z" },
+      { key: "S2", a: "c", b: "d" },
+      { key: "F", a: winnerOf("S1"), b: winnerOf("S2") },
+    ],
+    { tournament: { name: "Giải đông", coverUrl: "/media/dong.jpg" } },
+  )
+  const [semi, other, final] = competitionMatches([view])
+  const next = matchMeta(semi!, "vi-VN")
+  assert.ok(next.description?.endsWith("Đội A gặp Đội B ngày 20/12/2026, BO5."), next.description)
+  assert.deepEqual(next.image, { url: "/media/dong.jpg", wide: true })
+  assert.ok(matchMeta(other!, "vi-VN").description?.endsWith("Đội C gặp Đội D, BO5."))
+  assert.equal(matchMeta(final!, "vi-VN").noindex, true)
+})
+
+test("a match opened by its series has the same page at that address, which the sitemap leaves out", () => {
+  const pages = build()
+  const alias = pages.find((page) => page.address === "/matches/series-f")
+  assert.ok(alias)
+  assert.equal(alias.meta.path, "/competitions/c1/matches/F")
+  assert.equal(repeatedMeta(pages).length, 0, repeatedMeta(pages).join("\n"))
+})
+
+test("a post is named by its title, or by its page and first words, and led by its picture or its video", () => {
+  const pages = build()
+  const news = byPath(pages, "/posts/post-1")
+  assert.equal(news.meta.title, "Đội B vào chung kết — AOV Stream")
+  assert.equal(news.meta.description, "Đội B thắng Đội A sau năm ván. Chung kết diễn ra tối nay.")
+  assert.deepEqual(news.meta.image, { url: "/media/post-1.jpg", wide: true })
+  assert.equal(news.meta.type, "article")
+  assert.equal(news.meta.published, "2026-12-06T09:00:00Z")
+  assert.equal(news.meta.about?.["@type"], "NewsArticle")
+  assert.ok(news.body.includes("<p>Đội B thắng Đội A sau năm ván.</p><p>Chung kết diễn ra tối nay.</p>"))
+  assert.ok(news.body.includes('Đăng bởi: <a href="/stream/pages/team-b">Đội B</a>'))
+  const video = byPath(pages, "/posts/post-2")
+  assert.equal(video.meta.heading, "APL: Xem lại pha giao tranh quyết định.")
+  assert.deepEqual(video.meta.image, { url: "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg", wide: true })
+  const own = byPath(pages, "/posts/post-3")
+  assert.equal(own.meta.noindex, true, "a member's own post is shared but not indexed")
+  assert.equal(own.meta.image, null, "the site's card stands in")
+  assert.equal(own.meta.heading, "Người xem: Chúc mừng cả đội!")
+  const catalog = streamCatalog()
+  assert.deepEqual(postMeta(catalog.posts[0]!, "vi-VN"), news.meta, "the app says the same")
 })

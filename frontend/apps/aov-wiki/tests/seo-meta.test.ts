@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { absoluteUrl, applyPageHead, headTags } from "../src/lib/seo/head-tags.ts"
+import { absoluteUrl, applyPageHead, headTags, renderHeadTags } from "../src/lib/seo/head-tags.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
 import {
   clampDescription,
@@ -8,10 +8,12 @@ import {
   heroMeta,
   homeMeta,
   libraryPageMeta,
+  mapMeta,
   notFoundMeta,
   patchMeta,
   plainText,
   sectionMeta,
+  shellMeta,
   termMeta,
   warehouseEntryMeta,
 } from "../src/lib/seo/page-meta.ts"
@@ -405,4 +407,55 @@ test("the first page keeps the language links its static page listed, and later 
   assert.equal(page(true), false)
   assert.equal(page(false), true)
   assert.equal(page(true, { ...heroMeta(hero, "vi-VN"), noindex: true }), true)
+})
+
+test("the app shell previews the site's card for any address it stands for, names none and is not indexed", () => {
+  const tags = headTags(shellMeta("vi-VN"), SITE)
+  const find = (key: string) => tags.find(({ attrs }) => (attrs.rel ?? attrs.name ?? attrs.property) === key)?.attrs
+  assert.equal(find("og:title")?.content, "AOV WiKi — Sổ tay Liên Quân Mobile")
+  assert.equal(find("og:image")?.content, `${SITE}/images/og-default.jpg`)
+  assert.equal(find("og:image:width")?.content, "1200")
+  assert.equal(find("twitter:card")?.content, "summary_large_image")
+  assert.equal(find("robots")?.content, "noindex")
+  assert.equal(find("canonical"), undefined)
+  assert.equal(find("og:url"), undefined, "a preview keeps the address that was shared")
+  assert.ok(!tags.some(({ tag }) => tag === "script"))
+  const html = renderHeadTags(shellMeta("vi-VN"), SITE)
+  assert.ok(html.includes(`<meta data-seo property="og:image" content="${SITE}/images/og-default.jpg" />`))
+})
+
+/** The value of one tag of a head, by the name it is read by. */
+const tagOf = (meta: Parameters<typeof headTags>[0], key: string) =>
+  headTags(meta, SITE).find(({ attrs }) => (attrs.rel ?? attrs.name ?? attrs.property) === key)?.attrs.content
+
+test("a section's card names the game, since a shared link shows its heading alone", () => {
+  assert.equal(sectionMeta("heroes", "vi-VN").heading, "Tướng Liên Quân Mobile")
+  assert.equal(sectionMeta("videos", "en-US").heading, "Arena of Valor videos")
+  assert.equal(tagOf(sectionMeta("battlePass", "vi-VN"), "og:title"), "Sổ sứ mệnh Liên Quân Mobile")
+  assert.equal(sectionMeta("heroes", "vi-VN").title, "Tướng Liên Quân Mobile | AOV WiKi")
+})
+
+test("an English page previews the site's card with its words in English", () => {
+  assert.equal(tagOf(sectionMeta("heroes", "en-US"), "og:image"), `${SITE}/images/og-default-en.jpg`)
+  assert.equal(tagOf(sectionMeta("heroes", "en-US"), "og:image:alt"), "AOV WiKi — Arena of Valor handbook")
+  assert.equal(tagOf(sectionMeta("heroes", "vi-VN"), "og:image"), `${SITE}/images/og-default.jpg`)
+})
+
+test("a map previews the drawing it is laid over, with its own words when it has them", () => {
+  const map = { code: "dai-chien", modeName: "Đại chiến 5v5", name: "Thung lũng", summary: "<b>Ba</b> đường." }
+  const drawn = mapMeta({ ...map, art: { url: "https://cdn.test/map.png", width: 2048, height: 1024 } }, "vi-VN")
+  assert.equal(tagOf(drawn, "og:image"), "https://cdn.test/map.png")
+  assert.equal(tagOf(drawn, "twitter:card"), "summary_large_image")
+  assert.equal(drawn.description, "Ba đường.")
+  const bare = mapMeta({ code: "dai-chien", modeName: "Đại chiến 5v5" }, "vi-VN")
+  assert.equal(tagOf(bare, "og:image"), `${SITE}/images/og-default.jpg`)
+  assert.match(bare.description, /^Bản đồ chế độ Đại chiến 5v5: vị trí trụ/)
+})
+
+test("a patch previews the art its head is drawn over, else the site's card", () => {
+  const patch = { code: "2026-12-10", title: "Điều chỉnh giữa mùa lần 5" }
+  const art = patchMeta(patch, "vi-VN", splash.currentVersion)
+  assert.equal(tagOf(art, "og:image"), "https://cdn.test/airi.jpg")
+  assert.equal(tagOf(art, "og:image:alt"), "Điều chỉnh giữa mùa lần 5")
+  assert.equal(tagOf(patchMeta(patch, "vi-VN"), "og:image"), `${SITE}/images/og-default.jpg`)
 })
