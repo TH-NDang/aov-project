@@ -1,6 +1,8 @@
 package com.wikiaov.community.community.internal.social.persistence;
 
 import com.wikiaov.community.community.internal.domain.PostStatus;
+import com.wikiaov.community.community.internal.domain.PostSubject;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -8,6 +10,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 public interface CommunityPostRepository extends JpaRepository<CommunityPost, UUID> {
@@ -62,7 +65,7 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
 
     /**
      * The posts of {@link #published} whose title and text hold every word of {@code query}, in any order, accents and
-     * case aside ({@code word_match_rank} of V051): a title or text that starts with the search comes first, then one
+     * case aside ({@code word_match_rank} of V052): a title or text that starts with the search comes first, then one
      * where it starts a word, then the posts holding each word, the newest first among equals. {@code published} and
      * {@code circuit} are the names of the published status and of the circuit kind. Native: ranks with the SQL search
      * functions.
@@ -85,6 +88,44 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
             """, nativeQuery = true)
     Page<CommunityPost> search(String query, @Nullable String kind, String published, String circuit,
             Pageable pageable);
+
+    /**
+     * Published posts others wrote about one subject, newest first, seen as {@link #published} shows them: those that
+     * name it, except the posts of {@code pageId}, the page standing for it (null when none does), which its own tab
+     * lists.
+     */
+    @Query("""
+            select p from CommunityPost p left join PageRecord g on g.id = p.pageId
+            where p.status = PUBLISHED and (p.pageId is null or (g.publishedContent is not null and g.kind <> CIRCUIT))
+              and exists (
+                select 1 from PostSubjectRecord s where s.postId = p.id and s.kind = :kind and s.entityId = :entityId)
+              and (:pageId is null or p.pageId is null or p.pageId <> :pageId)
+              and (:postKind is null or p.kind = :postKind)
+              and (:pattern is null or p.body ilike :pattern escape '\\' or p.title ilike :pattern escape '\\')
+            order by p.createdAt desc, p.id
+            """)
+    Page<CommunityPost> about(PostSubject.Kind kind, UUID entityId, @Nullable UUID pageId, @Nullable String postKind,
+            @Nullable String pattern, Pageable pageable);
+
+    /**
+     * Posts as Admin staff go through them, newest first: published and hidden ones of published pages and of members,
+     * never a draft. {@code status} keeps one state, {@code untagged} only posts that name no subject.
+     */
+    @Query("""
+            select p from CommunityPost p left join PageRecord g on g.id = p.pageId
+            where p.status <> DRAFT and (p.pageId is null or g.publishedContent is not null)
+              and (:status is null or p.status = :status)
+              and (:untagged = false or not exists (select 1 from PostSubjectRecord s where s.postId = p.id))
+              and (:pattern is null or p.body ilike :pattern escape '\\' or p.title ilike :pattern escape '\\'
+                or p.authorName ilike :pattern escape '\\')
+            order by p.createdAt desc, p.id
+            """)
+    Page<CommunityPost> forStaff(@Nullable PostStatus status, boolean untagged, @Nullable String pattern,
+            Pageable pageable);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from CommunityPost p where p.id = :id")
+    Optional<CommunityPost> lock(UUID id);
 
     /** The posts an account published as itself, newest first. */
     @Query(value = """

@@ -1,0 +1,159 @@
+/* The "Tagged with" row in the post form: what the post is about. */
+.pw-subjects {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hub-border);
+}
+
+.pw-subjects-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pw-subjects-count {
+  margin-left: auto;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.pw-subjects-row,
+.pw-subjects-found {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pw-subjects-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pw-subjects-add:hover,
+.pw-subjects-add:focus-visible {
+  background: color-mix(in srgb, var(--hub-accent) 18%, transparent);
+}
+
+.pw-subjects-found {
+  color: var(--hub-muted);
+  font-size: 12px;
+}
+
+/* A name the text has: an outlined chip that a tap turns into a subject. */
+.pw-subjects-suggest {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border: 1px dashed var(--hub-border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--hub-text-soft);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pw-subjects-suggest:hover,
+.pw-subjects-suggest:focus-visible {
+  border-style: solid;
+  border-color: var(--hub-accent-border);
+  color: var(--hub-accent-strong);
+}
+
+.pw-subjects-search {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
+  box-shadow: var(--hub-shadow-lg);
+}
+
+.pw-subjects-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 4px 0 10px;
+  border-radius: calc(var(--hub-radius-sm) - 2px);
+  background: var(--hub-sunken);
+  color: var(--hub-muted);
+}
+
+.pw-subjects-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--hub-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.pw-subjects-choices {
+  display: grid;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.pw-subjects-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: calc(var(--hub-radius-sm) - 2px);
+  background: transparent;
+  color: var(--hub-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pw-subjects-choice > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pw-subjects-choice > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+}
+
+.pw-subjects-choice[aria-selected="true"] {
+  background: var(--hub-accent-soft);
+}
+
+.pw-subjects-note {
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--hub-muted);
+  font-size: 13px;
+}

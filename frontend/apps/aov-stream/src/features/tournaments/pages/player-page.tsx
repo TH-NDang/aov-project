@@ -5,6 +5,7 @@ import { useArrived } from "@aov/ui/hooks/use-arrived"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { regionName } from "../../../components/community-ui"
 import { FoldButton } from "../../../components/fold-button"
+import { PostSpotlight } from "../../../components/post-spotlight"
 import { GoLink } from "../../../components/go-link"
 import { Jersey } from "../../../components/jersey"
 import { useSections } from "../../../components/place-trail"
@@ -196,6 +197,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
           </ul>
         </Part>
       )}
+      <PostSpotlight about={`player:${id}`} name={player.nickname} />
       <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>

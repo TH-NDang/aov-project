@@ -123,7 +123,7 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
     /**
      * Who takes part in published competitions: {@code collection} is the part of a snapshot to read, teams, players or
      * people. Each stands once, as the newest competition names it. A search matches the names, short name, code and
-     * aliases folded and word by word ({@code search_rank} of V051): the closest match comes first, then the name with
+     * aliases folded and word by word ({@code search_rank} of V052): the closest match comes first, then the name with
      * the fewest words, then those seen last. The rows of the page are
      * chosen before their team and roles are looked up, which reads the whole snapshot of each. Native: unfolds the maps
      * of the jsonb published snapshots.

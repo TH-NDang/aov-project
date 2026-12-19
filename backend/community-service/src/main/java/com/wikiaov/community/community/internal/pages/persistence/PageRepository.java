@@ -25,7 +25,7 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
     /**
      * Pages by kind, personnel role and owner, with a search over the name, short name and code a reader sees, the
      * published one or, for {@code published} false, the draft. The search is folded and read word by word
-     * ({@code search_rank} of V051): the closest match comes first, then the name with the fewest words, then the
+     * ({@code search_rank} of V052): the closest match comes first, then the name with the fewest words, then the
      * page changed last. Native: matches the personnel roles inside the jsonb documents.
      */
     @Query(value = """

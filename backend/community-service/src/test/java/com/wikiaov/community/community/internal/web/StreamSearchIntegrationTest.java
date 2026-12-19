@@ -137,7 +137,7 @@ class StreamSearchIntegrationTest {
         assertThat(posts(marker)).doesNotContain(draft);
     }
 
-    /** The rank V051 gives {@code query} against the names of one record. */
+    /** The rank V052 gives {@code query} against the names of one record. */
     private int rank(String query, String... names) {
         Integer rank = jdbc.queryForObject(
                 "SELECT tournament.search_rank(tournament.search_key(?), tournament.search_names(string_to_array(?, '|')))",

@@ -9,7 +9,7 @@ import { competitionSearches } from "./search-vocabulary.ts"
 export { searchKey }
 
 /**
- * How well names answer a search, as the server ranks its lists (V051 of the community service): 0 one of them is it,
+ * How well names answer a search, as the server ranks its lists (V052 of the community service): 0 one of them is it,
  * 1 one starts with it, 2 it starts a word inside one, 3 every word of it starts a word of them in any order, 4 every
  * word is inside them or it is with the spaces of both left out, 5 the server found it by a name or a spelling not
  * shown here, 6 none. A search of one or two letters counts only as a whole name or the start of one.

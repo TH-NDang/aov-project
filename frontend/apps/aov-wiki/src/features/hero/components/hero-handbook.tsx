@@ -24,6 +24,7 @@ import { HeroTraitBoard } from "./hero-trait-board"
 import { HeroSectionNav } from "./hero-section-nav"
 import { AbilityPanel } from "./ability-panel"
 import { HeroRelated } from "./hero-related"
+import { HeroPosts } from "./hero-posts"
 import { HeroVideoHub } from "./hero-video-hub"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { SkillVideoShortcut, SkillVideoStrip } from "../../../components/videos/skill-videos"
@@ -279,6 +280,7 @@ function HandbookParts({
         heroName={hero.content.profile?.name ?? hero.code}
         handbook={handbook}
       />
+      <HeroPosts heroId={hero.id} />
       <HeroRelated hero={hero} />
     </>
   )
