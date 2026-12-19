@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react"
+import { useEffect, useRef, useState, type PointerEvent } from "react"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
-import { arrivalSteps, placeOnRail, swellOf } from "../model/letter-rail"
+import { arrivalSteps, placeOnRail } from "../model/letter-rail"
 import { heroRunAnchor } from "./hero-library-grid"
 import "./hero-letter-rail.css"
 
@@ -19,9 +19,9 @@ const ARRIVAL_MS = 900
 const ARRIVAL_STEP_MS = 35
 
 /**
- * The letters of the library down the right edge of a phone or a narrow window, as in a contact list. The letters near
- * the pointer or the finger swell, and a small tip beside the letter under it points at it with how many heroes it
- * holds. A mouse resting on the column only shows; a click jumps. A finger, or a pressed mouse, jumps to each letter it
+ * The letters of the library down the right edge of a phone or a narrow window, as in a contact list. The letter under
+ * the pointer or the finger lights, and a small tip beside it points at it with how many heroes it holds. The column
+ * itself stays still and straight. A mouse resting on the column only shows; a click jumps. A finger, or a pressed mouse, jumps to each letter it
  * slides over, and the run it lands on lights up a moment in the list, so the eye finds it. Between times the column
  * lights the letter being read. It stays out of sight until the grid `gridId` is on screen.
  */
@@ -119,10 +119,7 @@ export function HeroLetterRail({ letters, gridId }: { letters: Letter[]; gridId:
     if (touch) navigator.vibrate?.(4)
   }
 
-  /**
-   * Where a height of the screen falls along the letters, from the column's own layout: the swell moves the letters
-   * on screen but not their places, so the letter under the pointer stays the one it is aiming at.
-   */
+  /** Where a height of the screen falls along the letters, from the column's own layout. */
   function pointAt(event: PointerEvent<HTMLElement>): Point | undefined {
     const column = rail.current
     const first = column?.querySelector("button")
@@ -174,7 +171,7 @@ export function HeroLetterRail({ letters, gridId }: { letters: Letter[]; gridId:
         if (event.pointerType === "mouse" && !sliding.current) setPoint(null)
       }}
     >
-      {letters.map((letter, index) => (
+      {letters.map((letter) => (
         <button
           key={letter.key}
           type="button"
@@ -185,7 +182,6 @@ export function HeroLetterRail({ letters, gridId }: { letters: Letter[]; gridId:
           )}
           aria-current={letter.key === here ? "location" : undefined}
           data-pointed={letter === pointed || undefined}
-          style={{ "--swell": swellOf(index, point?.at) } as CSSProperties}
           // A pointer has already jumped on its press; this is the keyboard's Enter or Space.
           onClick={(event) => {
             if (event.detail === 0) jumpTo(letter.key, false)
