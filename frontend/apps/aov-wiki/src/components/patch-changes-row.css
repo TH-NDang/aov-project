@@ -50,7 +50,7 @@
   --change-tone: var(--aov-warning);
 }
 .wiki-changes [data-tone="new"] {
-  --change-tone: var(--aov-accent);
+  --change-tone: var(--aov-text);
 }
 .wiki-changes [data-tone="adjust"] {
   --change-tone: var(--aov-info);
@@ -108,13 +108,12 @@
   flex: none;
   align-items: center;
   gap: 6px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-category);
   text-decoration: none;
   white-space: nowrap;
 }
 .wiki-changes-notes:hover {
-  color: var(--aov-accent-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -153,7 +152,7 @@
   font: var(--wiki-type-meta);
 }
 .wiki-changes-failed button {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

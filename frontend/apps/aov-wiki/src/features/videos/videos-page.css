@@ -62,7 +62,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--aov-wiki-gold);
+  box-shadow: 0 0 0 1px var(--aov-line-strong);
   background: var(--aov-sunken);
 }
 
@@ -149,7 +149,7 @@
 }
 .wiki-vids-hero-chip {
   padding-left: 3px;
-  border-color: var(--aov-wiki-gold);
+  border-color: color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   color: var(--aov-text);
 }
 .wiki-vids-hero-chip img {
@@ -253,7 +253,7 @@
   padding: 0 4px;
   border: 0;
   background: none;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   cursor: pointer;
 }
 
@@ -350,7 +350,7 @@
   align-items: center;
   gap: 12px;
   margin: 0;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
   font-variant-numeric: tabular-nums;
 }
 .wiki-vids-year-mark::before,
@@ -492,7 +492,7 @@
   justify-items: center;
   gap: 10px;
   padding: 28px 16px;
-  border: 1px solid var(--wiki-edge);
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   background: var(--wiki-frame-panel);
   text-align: center;
@@ -509,14 +509,14 @@
   gap: 8px;
   min-height: 40px;
   padding: 0 18px;
-  border: 1px solid var(--wiki-edge-bright);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   border-radius: var(--aov-radius-pill);
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent-strong);
+  background: none;
+  color: var(--aov-text);
   cursor: pointer;
 }
 .wiki-vids-failed button:hover:not(:disabled) {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge-bright);
 }
 .wiki-vids-failed button:disabled {
   opacity: 0.5;

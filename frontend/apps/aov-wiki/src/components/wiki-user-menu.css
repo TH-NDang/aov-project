@@ -211,7 +211,7 @@ button.wiki-user-row:disabled {
   color: var(--aov-muted);
 }
 .wiki-user-retry {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: underline;
 }
 .wiki-account-avatar {
@@ -222,13 +222,13 @@ button.wiki-user-row:disabled {
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--aov-accent) 16%, transparent);
-  color: var(--aov-accent);
+  background: color-mix(in srgb, var(--aov-text) 12%, transparent);
+  color: var(--aov-text);
   font: 700 0.875rem/1 var(--wiki-font-reading);
 }
 .wiki-account-avatar[data-avatar="initial"] {
-  background: var(--aov-accent);
-  color: var(--aov-on-accent);
+  background: var(--aov-wiki-panel-high);
+  color: var(--aov-text);
 }
 .wiki-account-avatar > img,
 .wiki-account-avatar > svg {

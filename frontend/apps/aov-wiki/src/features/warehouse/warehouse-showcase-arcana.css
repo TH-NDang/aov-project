@@ -6,10 +6,10 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(1.5px 1.5px at 18% 22%, color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 18% 22%, color-mix(in srgb, var(--aov-text) 55%, transparent), transparent),
     radial-gradient(1px 1px at 34% 78%, color-mix(in srgb, var(--aov-text) 60%, transparent), transparent),
     radial-gradient(1.5px 1.5px at 58% 12%, color-mix(in srgb, var(--aov-text) 50%, transparent), transparent),
-    radial-gradient(1px 1px at 72% 88%, color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent), transparent),
+    radial-gradient(1px 1px at 72% 88%, color-mix(in srgb, var(--aov-text) 50%, transparent), transparent),
     radial-gradient(1.5px 1.5px at 92% 30%, color-mix(in srgb, var(--aov-text) 45%, transparent), transparent);
   transition: opacity 360ms ease;
 }
@@ -26,7 +26,7 @@
 .wiki-arcana-scene-wheel {
   --wheel: calc(158px * var(--scene-scale, 1));
   --gem: calc(19px * var(--scene-scale, 1));
-  --gold: var(--aov-wiki-gold);
+  --gold: var(--wiki-edge);
   --night: var(--aov-wiki-bar);
   position: absolute;
   top: 50%;
@@ -39,13 +39,7 @@
   background:
     radial-gradient(circle, transparent 30%, color-mix(in srgb, var(--night) 55%, transparent) 72%),
     radial-gradient(circle at 50% 40%, var(--aov-wiki-panel), var(--night) 80%);
-  box-shadow:
-    inset 0 0 0 4px color-mix(in srgb, var(--night) 85%, transparent),
-    inset 0 0 0 5px color-mix(in srgb, var(--wiki-edge) 28%, transparent),
-    inset 0 0 28px color-mix(in srgb, var(--wiki-edge) 14%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--wiki-edge) 18%, transparent),
-    0 0 48px -4px color-mix(in srgb, var(--wiki-edge) 30%, transparent),
-    0 24px 40px -20px var(--night);
+  box-shadow: 0 24px 40px -20px var(--night);
   translate: 0 -50%;
 }
 /* The ring between the two runs of slots, a thin grey line. */
@@ -72,7 +66,7 @@
   background:
     radial-gradient(40% 70% at 70% 0%, color-mix(in srgb, var(--aov-danger) 16%, transparent), transparent),
     radial-gradient(36% 70% at 58% 100%, color-mix(in srgb, var(--aov-info) 16%, transparent), transparent),
-    radial-gradient(36% 70% at 96% 90%, color-mix(in srgb, var(--aov-accent) 18%, transparent), transparent);
+    radial-gradient(36% 70% at 96% 90%, color-mix(in srgb, var(--aov-success) 12%, transparent), transparent);
 }
 .wiki-catalog-showcase[data-layout="wide"] .wiki-arcana-scene-wheel {
   --wheel: 380px;
@@ -135,20 +129,10 @@
   place-items: center;
   border: 2px solid color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 50% 30%,
-    color-mix(in srgb, var(--aov-accent) 24%, var(--night)),
-    var(--night) 72%
-  );
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--night) 90%, transparent),
-    0 0 0 4px color-mix(in srgb, var(--wiki-edge) 30%, transparent),
-    0 0 22px color-mix(in srgb, var(--wiki-edge) 40%, transparent),
-    inset 0 0 12px color-mix(in srgb, var(--wiki-edge) 30%, transparent);
-  color: var(--aov-wiki-gold-bright);
+  background: var(--night);
+  color: var(--aov-text);
   font: 700 calc(1.25rem * var(--scene-scale, 1)) / 1 var(--wiki-font-display);
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 10px color-mix(in srgb, var(--aov-accent) 70%, transparent);
   translate: -50% -50%;
 }
 /* Each third's light, from its gem blurred behind it, breathing out of step with the other two. */

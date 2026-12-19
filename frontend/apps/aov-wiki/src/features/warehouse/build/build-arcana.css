@@ -33,9 +33,7 @@
   border: 1px solid color-mix(in srgb, var(--wiki-edge) 25%, var(--aov-line));
   border-radius: var(--aov-radius-card);
   padding: 8px;
-  background:
-    radial-gradient(90% 140% at 0% 0%, color-mix(in srgb, var(--aov-accent) 12%, transparent), transparent 60%),
-    var(--aov-sunken);
+  background: var(--aov-sunken);
 }
 .wiki-arcana-board-line {
   --wiki-warehouse-art-radius: 50%;
@@ -183,7 +181,7 @@
 }
 .wiki-arcana-slot-main > b {
   flex: none;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -227,7 +225,7 @@
 @media (hover: hover) {
   .wiki-arcana-board-clear:hover,
   .wiki-arcana-board-head > button:first-child:hover {
-    color: var(--aov-accent-strong);
+    color: var(--aov-text);
   }
   .wiki-arcana-slot:has(.wiki-arcana-slot-main:hover),
   .wiki-arcana-slots button[data-empty]:hover {
@@ -377,7 +375,7 @@
   text-align: center;
 }
 .wiki-arcana-pick[data-placed] .wiki-arcana-stepper output {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-arcana-pick-fill {
   font: var(--wiki-type-meta);
@@ -395,7 +393,7 @@
   }
   .wiki-arcana-stepper button:not(:disabled):hover,
   .wiki-arcana-pick-fill:not(:disabled):hover {
-    color: var(--aov-accent-strong);
+    color: var(--aov-text);
   }
   .wiki-arcana-pick-fill:not(:disabled):hover {
     border-color: var(--wiki-edge);
@@ -445,7 +443,7 @@
 }
 .wiki-arcana-totals dd {
   margin: 0;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -508,7 +506,7 @@
 @media (hover: hover) {
   .wiki-arcana-summary-clear:hover {
     border-color: var(--wiki-edge);
-    color: var(--aov-accent-strong);
+    color: var(--aov-text);
   }
 }
 
@@ -534,6 +532,6 @@
   color: var(--aov-text);
 }
 .wiki-arcana-slot-tip strong b {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font-variant-numeric: tabular-nums;
 }

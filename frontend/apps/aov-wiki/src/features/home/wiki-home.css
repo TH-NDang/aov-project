@@ -29,12 +29,12 @@
   flex: none;
   align-items: center;
   gap: 6px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: none;
   white-space: nowrap;
 }
 .wiki-home-more:hover {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

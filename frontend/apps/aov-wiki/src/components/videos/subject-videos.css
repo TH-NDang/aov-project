@@ -200,7 +200,7 @@
   color: var(--aov-text-soft);
 }
 .wiki-video-patch {
-  color: var(--aov-accent);
+  color: var(--aov-text-soft);
 }
 .wiki-video-note {
   font: var(--wiki-type-meta);
@@ -304,7 +304,7 @@
   cursor: pointer;
 }
 .wiki-videos-more:is(:hover, :focus-visible) {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
 }
 @container videos (max-width: 599.98px) {
   .wiki-videos-more {

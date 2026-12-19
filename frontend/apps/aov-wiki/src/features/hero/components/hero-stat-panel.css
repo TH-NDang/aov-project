@@ -52,7 +52,7 @@
   text-underline-offset: 3px;
 }
 .wiki-stat-grid dt a:hover {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration-color: currentColor;
 }
 .wiki-stat-icon {
@@ -81,11 +81,11 @@
   border: 0;
   padding: 2px 0;
   background: none;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   cursor: pointer;
 }
 .wiki-stat-open:hover {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
 }
 .wiki-stat-level {
   font: var(--wiki-type-meta);

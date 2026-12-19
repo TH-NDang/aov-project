@@ -58,7 +58,7 @@
   font: var(--wiki-type-body);
 }
 .wiki-build-paste-form input:focus {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge-bright);
   outline: none;
 }
 .wiki-build-paste-form input[aria-invalid] {

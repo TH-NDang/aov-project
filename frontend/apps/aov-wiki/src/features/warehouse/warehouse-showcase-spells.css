@@ -1,6 +1,6 @@
 /*
  * The talents' scene, a skill bar: every talent as a round button in a steel ring, zigzagging across the banner in two
- * staggered rows over a soft light. A flare runs from left to right through them, one button after another, and starts
+ * staggered rows. A flare runs from left to right through them, one button after another, and starts
  * again.
  */
 .wiki-spell-bar {
@@ -8,12 +8,6 @@
   --step: 0.45s;
   position: absolute;
   inset: 16% 5% 16% 36%;
-}
-.wiki-spell-bar::before {
-  content: "";
-  position: absolute;
-  inset: -20% -8%;
-  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--aov-accent) 14%, transparent), transparent);
 }
 .wiki-spell-bar-button {
   position: absolute;
@@ -65,7 +59,7 @@
     border-color: var(--wiki-edge);
     box-shadow:
       0 0 0 3px color-mix(in srgb, var(--aov-wiki-bar) 80%, transparent),
-      0 0 22px color-mix(in srgb, var(--wiki-edge) 60%, transparent);
+      0 10px 20px -10px var(--aov-wiki-bar);
     filter: saturate(1.1) brightness(1.15);
     scale: 1.14;
   }

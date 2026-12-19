@@ -196,13 +196,12 @@
   padding: 0;
   background: none;
   font: var(--wiki-type-category);
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: none;
   cursor: pointer;
 }
 .wiki-history-links > button:hover,
 .wiki-history-links > a:hover {
-  color: var(--aov-accent-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

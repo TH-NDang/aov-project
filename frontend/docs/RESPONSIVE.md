@@ -210,6 +210,9 @@ Các hàng của một danh sách dài nằm thẳng trên nền, ngăn nhau b�
 Nền xanh mực đậm, thẻ sáng hơn nền một bậc, dấu nhấn vàng đậm, tiêu đề mục chữ sáng trơn; Wiki luôn tối. Màu nằm trong `tokens.css`
 với tên `--aov-wiki-*` và được `wiki.css` gán vào các token chung.
 
+Từ 19/12/2026 vàng chỉ còn ba nghĩa: thứ đang chọn, nút chính duy nhất và giá bằng vàng trong game; liên kết, nhãn,
+số liệu, biểu tượng nhỏ và mọi đường viền là xám, khung chỉ còn một đường xám mảnh (chi tiết ở `DESIGN-TOKENS.md`).
+
 | Nội dung                                                 | Cách trình bày                                                                                                                                            |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Thanh đầu trang                                          | Nền gần đặc màu thanh, vạch vàng mờ ở dưới. Mục đang ở có chữ vàng và gạch chân vàng                                                                      |
@@ -217,7 +220,7 @@ với tên `--aov-wiki-*` và được `wiki.css` gán vào các token chung.
 | Mở đầu trang chủ và trang tướng                          | Ảnh tướng phủ nửa phải, mờ dần vào nền ở mép trái và mép dưới; chữ đặt thẳng trên nền bên trái. Trên compact ảnh nằm trên cùng, tên tướng ở chân ảnh      |
 | Tiêu đề mục                                              | Chữ sáng trơn cỡ `--wiki-type-section`, số đếm nhỏ màu mờ, tối đa một liên kết bên phải, đường xám mảnh bên dưới                                          |
 | Thẻ (tướng, ô mục, trang phục, mục kho, chế độ, kỹ năng) | Nền thẻ, bo 10px, không viền, không bóng; rê chuột sáng lên một bậc. Thẻ đang chọn có viền vàng 1px và nền vàng rất nhạt                                  |
-| Thay đổi ở bản này                                       | Một bề mặt, vạch bên trái theo màu của loại thay đổi: tăng sức mạnh xanh lá, giảm đỏ, làm lại cam, mới vàng, còn lại xanh dương                           |
+| Thay đổi ở bản này                                       | Một bề mặt, vạch bên trái theo màu của loại thay đổi: tăng sức mạnh xanh lá, giảm đỏ, làm lại cam, mới chữ sáng, còn lại xanh dương                           |
 | Thay đổi ở bản đang áp dụng trên trang chủ               | Nhóm theo loại thay đổi, mỗi tướng một thẻ nhỏ có vạch màu của loại bên trái                                                                              |
 | Các bản cập nhật, luật chơi, nhiệm vụ                    | Hàng đặt thẳng trên nền, ngăn bằng đường mảnh                                                                                                             |
 | Chip lọc                                                 | Viên cao 32px màu thẻ; chip đang chọn có viền vàng trên nền vàng nhạt, chữ vàng sáng                                                                      |

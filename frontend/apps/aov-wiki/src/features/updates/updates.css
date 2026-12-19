@@ -13,7 +13,7 @@
   color: var(--aov-text);
 }
 .wiki-updates-state a {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-updates-state button {
   font: var(--wiki-type-category);
@@ -226,7 +226,7 @@
   --kind-color: var(--aov-warning);
 }
 .wiki-updates-kind:is([data-kind="ADDED"], [data-kind="RELEASE"]) {
-  --kind-color: var(--aov-accent);
+  --kind-color: var(--aov-text);
 }
 /* ---------- Compact screens ---------- */
 @media (max-width: 899.98px) {

@@ -1,9 +1,9 @@
-/* A prize, a skin the Wiki lacks or the next pass, on hover: a dark card with a gold rim, artwork over its words. */
+/* A prize, a skin the Wiki lacks or the next pass, on hover: a dark card with a grey rim, artwork over its words. */
 .wiki-pass-peek[data-slot="hover-card-content"] {
   display: grid;
   width: 280px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 40%, var(--aov-line));
+  border: 1px solid var(--aov-line-strong);
   border-radius: var(--aov-radius-card);
   padding: 0;
   background: var(--aov-popover);
@@ -53,7 +53,7 @@
   padding: 10px 12px 12px;
 }
 .wiki-pass-peek-kicker {
-  color: var(--aov-wiki-gold);
+  color: var(--aov-muted);
   font: var(--wiki-type-meta);
 }
 .wiki-pass-peek-name {
@@ -72,7 +72,7 @@
   height: 22px;
   border-radius: 50%;
   object-fit: cover;
-  box-shadow: 0 0 0 1px var(--aov-wiki-gold);
+  box-shadow: 0 0 0 1px var(--aov-line-strong);
 }
 .wiki-pass-peek-tier {
   display: inline-flex;
@@ -84,7 +84,8 @@
   text-decoration: none;
 }
 a.wiki-pass-peek-tier:hover {
-  color: var(--aov-wiki-gold-bright);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* Tier, pass level and the way to get the skin today, a muted word before each, as the hero library's preview lists
    facts; the words column fits the longest word, the reward row's, on one line. */
@@ -147,17 +148,15 @@ a.wiki-pass-peek-tier:hover {
   color: var(--aov-text);
 }
 .wiki-pass-peek-go {
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent);
-  background: color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent);
-  color: var(--aov-wiki-gold-bright);
+  border: 1px solid var(--aov-line-strong);
+  background: var(--aov-raised);
+  color: var(--aov-text);
 }
 .wiki-pass-peek-view:hover,
-.wiki-pass-peek-view:focus-visible {
-  border-color: var(--aov-wiki-gold);
-}
+.wiki-pass-peek-view:focus-visible,
 .wiki-pass-peek-go:hover,
 .wiki-pass-peek-go:focus-visible {
-  background: color-mix(in srgb, var(--aov-wiki-gold) 24%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 60%, transparent);
 }
 
 /* Where a retired hero's artwork was found. */
@@ -169,5 +168,5 @@ a.wiki-pass-peek-tier:hover {
   color: var(--aov-text-soft);
 }
 .wiki-pass-peek-credit a:hover {
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
 }

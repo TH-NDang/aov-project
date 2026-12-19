@@ -1,13 +1,11 @@
 /*
- * An enhanced version or a further cast of a skill (`SkillUpgradeCard`), in the Wiki's game frame. The frame's panel
- * takes a faint wash of the kind's colour at the top; its edges stay grey. Changed numbers are gold chips, the words
- * that differ have the gold highlight.
+ * An enhanced version or a further cast of a skill (`SkillUpgradeCard`), in the Wiki's game frame: a flat panel with
+ * a quiet grey edge, the kind's colour only in its tag. Changed numbers and the words that differ sit on a faint light
+ * highlight, in bold, not in gold.
  */
 .wiki-skill-upgrade {
-  --wiki-variant: var(--aov-accent);
-  --wiki-frame-panel:
-    linear-gradient(180deg, color-mix(in srgb, var(--wiki-variant) 12%, transparent), transparent 140px),
-    linear-gradient(170deg, var(--aov-wiki-panel-high), var(--aov-wiki-panel-deep) 55%, var(--aov-wiki-bar));
+  --wiki-variant: var(--aov-text-soft);
+  --wiki-frame-panel: var(--aov-surface);
   --wiki-rank-ground: var(--aov-wiki-panel-deep);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -75,7 +73,7 @@
 }
 .wiki-skill-upgrade-diff > li[data-changed] {
   background: var(--wiki-skill-mark);
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
   font-weight: 600;
 }
 .wiki-skill-upgrade-text mark {
@@ -83,7 +81,6 @@
   border-radius: 3px;
   background: var(--wiki-skill-mark);
   color: inherit;
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--aov-accent-strong) 70%, transparent);
 }
 .wiki-skill-upgrade-text[data-clamped] {
   display: -webkit-box;
@@ -95,7 +92,7 @@
   justify-self: start;
   min-height: 36px;
   padding: 0;
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
   font: var(--wiki-type-meta);
   font-weight: 600;
 }

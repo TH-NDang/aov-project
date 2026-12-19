@@ -19,7 +19,7 @@
   --kind-color: var(--aov-warning);
 }
 .wiki-change-kind:is([data-kind="ADDED"], [data-kind="RELEASE"]) {
-  --kind-color: var(--aov-accent);
+  --kind-color: var(--aov-text);
 }
 /* ---------- The changes of one hero: abilities apart by spacing, each field with its before and after ---------- */
 .wiki-change-groups {
@@ -60,7 +60,7 @@
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 .wiki-change-skill-art img {
   width: 100%;
@@ -74,12 +74,11 @@
   flex: none;
   align-items: center;
   gap: 4px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: none;
   white-space: nowrap;
 }
 .wiki-change-skill-link:is(:hover, :focus-visible) {
-  color: var(--aov-accent-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -299,7 +298,7 @@
   color: var(--aov-text);
 }
 .wiki-change-toggle:is(:hover, :focus-visible) {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
 }
 .wiki-change-toggle svg {
   transition: transform 140ms;
