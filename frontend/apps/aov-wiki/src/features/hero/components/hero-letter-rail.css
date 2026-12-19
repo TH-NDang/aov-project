@@ -78,8 +78,8 @@
 .wiki-hero-letter-tip {
   --wiki-letter-tip-edge: color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   position: absolute;
-  /* Just clear of the column, with the arrow reaching into the gap. */
-  right: calc(100% + 10px);
+  /* Close beside the column, the arrow's tip almost touching it. */
+  right: calc(100% + 8px);
   display: flex;
   align-items: baseline;
   gap: 6px;
@@ -105,10 +105,6 @@
   border-right: 1px solid var(--wiki-letter-tip-edge);
   background: var(--aov-popover);
   transform: translateY(-50%) rotate(45deg);
-}
-/* Under a finger it stands further out, where the thumb does not cover it. */
-.wiki-hero-letter-rail[data-pointed="touch"] > .wiki-hero-letter-tip {
-  right: calc(100% + 36px);
 }
 .wiki-hero-letter-tip > b {
   color: var(--aov-wiki-gold);
