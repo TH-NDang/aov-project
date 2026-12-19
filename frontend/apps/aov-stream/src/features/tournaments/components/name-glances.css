@@ -10,6 +10,14 @@
   background: var(--hub-surface);
   box-shadow: var(--hub-shadow-lg);
 }
+/* A card never runs past the window: taller than the room beside the name, it scrolls within its rounded edge. */
+.tn-name-glance-body {
+  max-height: var(--radix-hover-card-content-available-height, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+  scrollbar-width: thin;
+}
 /* A team's card opens on its dark stage: where the card stands under the name, its point stands on the stage. */
 .tn-name-glance[data-side="bottom"]:has(.tn-team-peek) {
   --card-arrow-fill: var(--aov-stream-dusk);

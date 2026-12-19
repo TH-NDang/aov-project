@@ -17,6 +17,16 @@ import * as PopoverBase from "./popover"
 import * as MenuBase from "./dropdown-menu"
 import { DrawerContent, DrawerHandle, DrawerTitle, DrawerClose, DrawerTrigger } from "./drawer"
 import { useLocaleText } from "@aov/ui/hooks/use-locale-text"
+import {
+  NoSheetPage,
+  SheetPageClose,
+  SheetPageContent,
+  SheetPageRootProvider,
+  SheetPageTrigger,
+  SheetPages,
+  useSheetHost,
+  useSheetPage,
+} from "./sheet-pages"
 
 /** These overlays sit under every app, so the close button takes the app's language instead of a prop. */
 const useCloseLabel = () => useLocaleText()("Đóng", "Close")
@@ -47,16 +57,25 @@ function useClosedByHistory(open: boolean, close: () => void) {
 
 /**
  * The phone's bottom sheet. It closes by a tap on the dimmed page above it, by Escape, or by dragging it down from
- * anywhere once its content is scrolled to the top, and when the reader goes back. Nested choices stay in the current
- * drawer's focus and dismissal stack.
+ * anywhere once its content is scrolled to the top, and when the reader goes back. A sheet opened from inside another
+ * one never stacks over it: it becomes a page of that sheet, with a way back ("sheet-pages").
  */
 export function PublicDrawer(props: ComponentProps<typeof DrawerPrimitive.Root>) {
   const nested = useContext(DrawerDepth)
+  const hosted = useSheetHost()
   useClosedByHistory(props.open === true, () => props.onOpenChange?.(false))
+  if (nested && hosted)
+    return (
+      <SheetPageRootProvider open={props.open} defaultOpen={props.defaultOpen} onOpenChange={props.onOpenChange}>
+        {props.children}
+      </SheetPageRootProvider>
+    )
   const Root = nested ? DrawerPrimitive.NestedRoot : DrawerPrimitive.Root
   return (
     <DrawerDepth.Provider value={true}>
-      <Root direction="bottom" shouldScaleBackground={false} autoFocus {...props} />
+      <NoSheetPage>
+        <Root direction="bottom" shouldScaleBackground={false} autoFocus {...props} />
+      </NoSheetPage>
     </DrawerDepth.Provider>
   )
 }
@@ -72,6 +91,13 @@ export function PublicDrawerContent({
   title,
   ...props
 }: ComponentProps<typeof DrawerContent> & { title?: string }) {
+  const page = useSheetPage()
+  if (page)
+    return (
+      <SheetPageContent {...props} className={className} title={title}>
+        {children}
+      </SheetPageContent>
+    )
   return (
     <DrawerContent
       {...props}
@@ -79,13 +105,15 @@ export function PublicDrawerContent({
       overlayClassName="public-bottom-overlay"
       handle={<DrawerHandle className="public-bottom-handle" preventCycle />}
     >
-      {title && (
-        <div className="public-bottom-heading">
-          <DrawerTitle>{title}</DrawerTitle>
-        </div>
-      )}
-      <HiddenClose />
-      <div className="public-bottom-body">{children}</div>
+      <SheetPages>
+        {title && (
+          <div className="public-bottom-heading">
+            <DrawerTitle>{title}</DrawerTitle>
+          </div>
+        )}
+        <HiddenClose />
+        <div className="public-bottom-body">{children}</div>
+      </SheetPages>
     </DrawerContent>
   )
 }
@@ -136,42 +164,50 @@ export function DropdownMenu(props: RootProps) {
   return <OverlayRoot kind="menu" {...props} />
 }
 
-export function DialogTrigger(props: ComponentProps<typeof DialogBase.DialogTrigger>) {
+/** What opens the overlay: on a phone the sheet's trigger, or a row that opens a page inside the sheet around it. */
+function useMobileTrigger() {
   const { mobile } = useContext(OverlayContext)
-  const Trigger = mobile ? DrawerTrigger : DialogBase.DialogTrigger
+  const page = useSheetPage()
+  return !mobile ? null : page ? SheetPageTrigger : DrawerTrigger
+}
+
+export function DialogTrigger(props: ComponentProps<typeof DialogBase.DialogTrigger>) {
+  const Trigger = useMobileTrigger() ?? DialogBase.DialogTrigger
   return <Trigger {...props} />
 }
 
 export function PopoverTrigger(props: ComponentProps<typeof PopoverBase.PopoverTrigger>) {
-  const { mobile } = useContext(OverlayContext)
-  const Trigger = mobile ? DrawerTrigger : PopoverBase.PopoverTrigger
+  const Trigger = useMobileTrigger() ?? PopoverBase.PopoverTrigger
   return <Trigger {...props} />
 }
 
 export function DropdownMenuTrigger(props: ComponentProps<typeof MenuBase.DropdownMenuTrigger>) {
-  const { mobile } = useContext(OverlayContext)
-  const Trigger = mobile ? DrawerTrigger : MenuBase.DropdownMenuTrigger
+  const Trigger = useMobileTrigger() ?? MenuBase.DropdownMenuTrigger
   return <Trigger {...props} />
 }
 
 export function DialogClose(props: ComponentProps<typeof DialogBase.DialogClose>) {
   const { mobile } = useContext(OverlayContext)
-  const Close = mobile ? DrawerClose : DialogBase.DialogClose
+  const page = useSheetPage()
+  const Close = !mobile ? DialogBase.DialogClose : page ? SheetPageClose : DrawerClose
   return <Close {...props} />
 }
 
-export function DialogTitle(props: ComponentProps<typeof DialogBase.DialogTitle>) {
+export function DialogTitle({ asChild, ...props }: ComponentProps<typeof DialogBase.DialogTitle>) {
   const { mobile } = useContext(OverlayContext)
-  return mobile ? <DrawerPrimitive.Title data-slot="dialog-title" {...props} /> : <DialogBase.DialogTitle {...props} />
+  const page = useSheetPage()
+  if (!mobile) return <DialogBase.DialogTitle asChild={asChild} {...props} />
+  // A page is titled in its own bar, where the way back is; its title stays for screen readers.
+  if (page) return <h2 data-slot="dialog-title" {...props} className={cn(props.className, "sr-only")} />
+  return <DrawerPrimitive.Title data-slot="dialog-title" asChild={asChild} {...props} />
 }
 
-export function DialogDescription(props: ComponentProps<typeof DialogBase.DialogDescription>) {
+export function DialogDescription({ asChild, ...props }: ComponentProps<typeof DialogBase.DialogDescription>) {
   const { mobile } = useContext(OverlayContext)
-  return mobile ? (
-    <DrawerPrimitive.Description data-slot="dialog-description" {...props} />
-  ) : (
-    <DialogBase.DialogDescription {...props} />
-  )
+  const page = useSheetPage()
+  if (!mobile) return <DialogBase.DialogDescription asChild={asChild} {...props} />
+  if (page) return <p data-slot="dialog-description" {...props} />
+  return <DrawerPrimitive.Description data-slot="dialog-description" asChild={asChild} {...props} />
 }
 
 export function DialogContent({

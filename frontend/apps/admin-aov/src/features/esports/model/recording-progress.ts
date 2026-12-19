@@ -150,14 +150,14 @@ export function recordingProgress(entry: DocumentView<GameContent>, year?: numbe
       id: "draft",
       label: "Cấm chọn theo lượt",
       detail:
-        draft.startSecond == null && !turns
+        draft.startSecond == null && draft.lockedSecond == null && !turns
           ? "Chưa ghi theo lượt"
           : `${turns}/${DRAFT_ORDER.length} lượt, ${draft.lockedSecond != null ? `chốt ${atVideo(draft.lockedSecond)}` : "chưa chốt"}`,
       count: { value: turns, total: DRAFT_ORDER.length },
       status:
         turns >= DRAFT_ORDER.length && draft.lockedSecond != null
           ? "done"
-          : turns || draft.startSecond != null
+          : turns || draft.startSecond != null || draft.lockedSecond != null
             ? "partial"
             : "todo",
       required: false,

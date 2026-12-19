@@ -5,8 +5,10 @@ import {
   marketPatchDay,
   momentDateText,
   momentForm,
+  momentImageCaption,
   momentPayload,
   momentProblem,
+  momentSkinOptions,
   momentTitle,
   patchFirstDay,
   type HeroMoment,
@@ -48,8 +50,40 @@ test("an edited moment keeps the languages the form does not show and sends its 
       { locale: "th-TH", title: "แทนที่ Batman", body: "" },
       { locale: "en-US", title: "Replaced Batman", body: "" },
     ],
-    images: [{ assetId: "a1", label: "Batman cũ" }],
+    images: [{ assetId: "a1", label: "Batman cũ", skinKey: null }],
   })
+})
+
+test("a picture keeps the skin it names through an edit, and the skin's name leads its caption", () => {
+  const form = momentForm({
+    ...kaine,
+    kind: "NEW_LOOK",
+    images: [
+      { assetId: "a1", label: "2017–2018", skinKey: "arthur-mac-dinh-1" },
+      { assetId: "a2", label: null, skinKey: "arthur-bach-ma-1" },
+    ],
+  })
+  form.images[1].skinKey = ""
+  assert.deepEqual(momentPayload(form, 3).images, [
+    { assetId: "a1", label: "2017–2018", skinKey: "arthur-mac-dinh-1" },
+    { assetId: "a2", label: null, skinKey: null },
+  ])
+
+  const options = momentSkinOptions([
+    { skinKey: "arthur-bach-ma-1", displayOrder: 2, translations: [{ locale: "vi-VN", name: "Bạch mã" }] },
+    { skinKey: "arthur-mac-dinh-1", displayOrder: 1, translations: [{ locale: "vi-VN", name: "Arthur" }] },
+    { skinKey: "arthur-ky-si-1", displayOrder: 3, translations: [{ locale: "en-US", name: "Knight" }] },
+  ])
+  assert.deepEqual(options, [
+    { key: "arthur-mac-dinh-1", name: "Mặc định" },
+    { key: "arthur-bach-ma-1", name: "Bạch mã" },
+    { key: "arthur-ky-si-1", name: "Knight" },
+  ])
+  const names = new Map(options.map((option) => [option.key, option.name]))
+  assert.equal(momentImageCaption({ label: "2017–2018", skinKey: "arthur-mac-dinh-1" }, names), "Mặc định · 2017–2018")
+  assert.equal(momentImageCaption({ label: null, skinKey: "arthur-bach-ma-1" }, names), "Bạch mã")
+  assert.equal(momentImageCaption({ label: "Ảnh cũ", skinKey: "gone" }, names), "Ảnh cũ")
+  assert.equal(momentImageCaption({ label: " Icon cũ " }, names), "Icon cũ")
 })
 
 test("a new moment leaves out untitled languages, the version and a former name its kind has none of", () => {
@@ -79,6 +113,22 @@ test("the form says what is missing before it can be saved", () => {
   assert.match(momentProblem(form), /http/)
   form.sourceUrl = "https://liquipedia.net"
   assert.equal(momentProblem(form), "")
+})
+
+test("only an old look may be kept without its date, and then it sends neither date nor precision", () => {
+  const form = momentForm()
+  form.datePrecision = "UNKNOWN"
+  form.texts = { "vi-VN": { title: "Ảnh trước khi vẽ lại", body: "" } }
+  assert.match(momentProblem(form), /chưa rõ ngày/)
+  form.kind = "NEW_LOOK"
+  form.happenedOn = "2019-05-01"
+  assert.equal(momentProblem(form), "")
+  const body = momentPayload(form)
+  assert.equal(body.happenedOn, null)
+  assert.equal(body.datePrecision, null)
+  const kept = momentForm({ ...kaine, kind: "NEW_LOOK", happenedOn: null, datePrecision: null })
+  assert.equal(kept.datePrecision, "UNKNOWN")
+  assert.equal(momentDateText({ happenedOn: null, datePrecision: null }), null)
 })
 
 test("dates read as precisely as they are known and titles fall back to Vietnamese", () => {

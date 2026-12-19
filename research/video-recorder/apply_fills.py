@@ -4,8 +4,8 @@ Runs on the VPS next to /root/backfill-links/run_on_vps.py, wrapped by importer_
   check [tournament text]   read-only: what each game would get, and what it already has
   apply [tournament text]   writes; resumable through ledger.jsonl; a game the API finds invalid is noted in
                             ledger.refused.jsonl and left as it was, any other refusal stops the run
-A field the game already has (a build, fights, draft turns, a start, a player, a spell, emblems, arcana) is never
-changed. Nothing is published.
+A field the game already has (a build, fights, draft turns, a start, a player, a spell, emblems, arcana, stats) is
+never changed. Nothing is published.
 A later round writes to its own ledger (FILLS_LEDGER) and names the earlier ones (FILLS_EARLIER): it fills only the
 parts an earlier round did not fill, in the games it wrote as well as in new ones.
 """
@@ -23,8 +23,9 @@ LEDGER = os.environ.get("FILLS_LEDGER") or os.path.join(HERE, "ledger.jsonl")
 # again, so a part the owner cleared since stays clear.
 EARLIER = [path for path in os.environ.get("FILLS_EARLIER", "").split(os.pathsep) if path]
 PART_OF_FILLED = {"start": "start", "pauses": "start", "fights": "fights", "draft": "draft", "bans": "draft",
+                  "draftSpan": "draft", "readBans": "bans",
                   "player": "players", "build": "builds", "spell": "spells", "enchantment": "enchantments",
-                  "arcana": "arcana"}
+                  "arcana": "arcana", "sideStats": "stats", "playerStats": "stats"}
 # Broadcasts show the main tier-3 emblem only: the emblems read are a part of the loadout, with this note (the one the
 # screenshot imports use).
 PANEL_EMBLEM_NOTE = "Phát sóng chỉ hiện phù hiệu chính cấp 3."
@@ -37,6 +38,7 @@ REFUSED = os.path.splitext(LEDGER)[0] + ".refused.jsonl"
 MAX_BUILD_STEPS = 24
 INVENTORY_SLOTS = 6
 MAX_DRAFT_TURNS = 40
+MAX_BANS = 4
 MAX_VIDEO_SECOND = 172_800
 
 
@@ -66,7 +68,7 @@ def fit_draft(draft: dict, live: int | None, sides: list[dict]) -> dict | None:
     start, locked = d.get("startSecond"), d.get("lockedSecond")
     if start is not None and not (0 <= start <= MAX_VIDEO_SECOND and (live is None or start <= live)):
         start = None
-    if locked is not None and (start is None or not start <= locked <= MAX_VIDEO_SECOND
+    if locked is not None and (not 0 <= locked <= MAX_VIDEO_SECOND or start is not None and locked < start
                                or live is not None and locked > live):
         locked = None
     d["startSecond"], d["lockedSecond"] = start, locked
@@ -95,6 +97,18 @@ def fit_draft(draft: dict, live: int | None, sides: list[dict]) -> dict | None:
                for p in side.get("participants") or []):
             return None
     return d
+
+
+def fit_span(span: dict, live: int | None) -> dict | None:
+    """The span of a draft read at its end only, as the API takes a draft without turns: it starts, then locks, both
+    on the video and before the game starts. Games before 2026 keep the lock alone (ADR-059). None when it does not
+    fit."""
+    start, locked = span.get("startSecond"), span.get("lockedSecond")
+    if locked is None or not 0 <= locked <= MAX_VIDEO_SECOND or start is not None and not 0 <= start <= locked:
+        return None
+    if live is not None and locked > live:
+        return None
+    return {"startSecond": start, "lockedSecond": locked, "turns": []}
 
 
 def fit_build(steps: list[dict], duration: int | None) -> list[dict] | None:
@@ -188,7 +202,14 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
         timeline.setdefault("events", [])
         timeline.setdefault("fights", [])
         c["timeline"] = timeline
-    if fills.get("draft") and not ((c.get("draft") or {}).get("turns")):
+    now = c.get("draft") or {}
+    if fills.get("draft") and not fills["draft"].get("turns") and not now.get("turns") \
+            and now.get("startSecond") is None and now.get("lockedSecond") is None:
+        fitted = fit_span(fills["draft"], c.get("sourceTimestampSeconds"))
+        if fitted:
+            c["draft"] = fitted
+            done.append("draftSpan")
+    elif fills.get("draft") and not now.get("turns"):
         fitted = fit_draft(fills["draft"], c.get("sourceTimestampSeconds"), c.get("sides") or [])
         if fitted:
             c["draft"] = fitted
@@ -201,6 +222,22 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
                 if banned and not any(_identity(b) for b in side.get("bans") or []):
                     side["bans"] = banned
                     done.append("bans")
+    # A side the record keeps no ban for takes the bans read at the end of the draft: each hero once in the game, none
+    # that a team plays, four at most.
+    taken_heroes = {_identity(b) for side in c.get("sides") or [] for b in side.get("bans") or []}
+    taken_heroes |= {_identity(p.get("hero")) for side in c.get("sides") or [] for p in side.get("participants") or []}
+    for read in fills.get("bans") or []:
+        side = next((s for s in c.get("sides") or [] if s.get("side") == read["side"]), None)
+        if side is None or any(_identity(b) for b in side.get("bans") or []):
+            continue
+        heroes = []
+        for hero in read["heroes"]:
+            if _identity(hero) and _identity(hero) not in taken_heroes and len(heroes) < MAX_BANS:
+                heroes.append(hero)
+                taken_heroes.add(_identity(hero))
+        if heroes:
+            side["bans"] = heroes
+            done.append("readBans")
     # A seat by its hero as the record tells heroes apart: by id, else by name (imported games). A fill names the hero
     # as the record does ("hero"); fills of earlier rounds give its id only.
     seats = {}
@@ -241,6 +278,21 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
             p[part] = {"note": note, "status": "PARTIAL" if note else "KNOWN", "entries": entries,
                        "observedAtSeconds": now.get("observedAtSeconds")}
             done.append(name)
+    # The numbers a stats screen showed after the game (ADR-061): a side, or a seat of the player the screen named,
+    # that has no stats yet takes those read; a number not read stays out.
+    for f in fills.get("sideStats") or []:
+        side = next((s for s in c.get("sides") or [] if s.get("side") == f["side"]), None)
+        stats = {k: v for k, v in f["stats"].items() if v is not None}
+        if side is not None and not side.get("stats") and stats:
+            side["stats"] = stats
+            done.append("sideStats")
+    for f in fills.get("playerStats") or []:
+        side = next((s for s in c.get("sides") or [] if s.get("side") == f["side"]), None)
+        p = next((p for p in (side or {}).get("participants") or [] if p.get("playerId") == f["playerId"]), None)
+        stats = {k: v for k, v in f["stats"].items() if v is not None}
+        if p is not None and not p.get("stats") and stats:
+            p["stats"] = stats
+            done.append("playerStats")
     return c, done
 
 

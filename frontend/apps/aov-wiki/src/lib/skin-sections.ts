@@ -1,4 +1,5 @@
 import type { SkinRankKey } from "@aov/ui/components/skin-tier-marks"
+import type { PassReward } from "./pass-rewards"
 import type { SkinEntry } from "./skin-api"
 import { skinPlace, skinStanding } from "./skin-groups.ts"
 import { SKIN_RANKS } from "./skin-tiers.ts"
@@ -85,6 +86,31 @@ export function skinsByTier(skins: readonly SkinEntry[], locale: string) {
     ...section,
     rank: section.key === "none" ? null : (section.key as SkinRankKey),
   }))
+}
+
+/** The key of the section of battle pass skins whose level the season lists do not give. */
+export const NO_PASS_LEVEL = "none"
+
+/**
+ * Battle pass skins in sections of one level, the highest level first, as the owner asked (13/12/2026); within a
+ * level the newest pass first, then heroes A–Z. Skins whose level is not known close the list.
+ */
+export function skinsByPassLevel(
+  skins: readonly SkinEntry[],
+  rewards: ReadonlyMap<string, PassReward>,
+  locale: string,
+) {
+  const { compare } = new Intl.Collator(locale, { numeric: true, sensitivity: "base" })
+  const reward = (skin: SkinEntry) => rewards.get(skin.skinKey)
+  const ordered = [...skins].sort(
+    (a, b) =>
+      (reward(b)?.level ?? -1) - (reward(a)?.level ?? -1) ||
+      (reward(b)?.pass ?? -1) - (reward(a)?.pass ?? -1) ||
+      compare(a.heroName, b.heroName) ||
+      compare(a.name, b.name) ||
+      compare(a.skinKey, b.skinKey),
+  )
+  return runs(ordered, (skin) => String(reward(skin)?.level ?? NO_PASS_LEVEL))
 }
 
 /** Heroes A–Z, each with its skins as they were ordered, in sections of one letter. */

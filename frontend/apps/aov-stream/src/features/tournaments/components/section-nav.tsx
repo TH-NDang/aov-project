@@ -138,7 +138,8 @@ function useLift() {
     const read = () => {
       const box = deck.getBoundingClientRect()
       const under = !deck.hidden && box.height > 0 && box.right > window.innerWidth - 96
-      setLift(under ? Math.max(0, window.innerHeight - box.top) : 0)
+      // The player sits on the phone bar while the bar shows, which the button already stands above (section-nav.css).
+      setLift(under ? box.height : 0)
     }
     read()
     const watch = new ResizeObserver(read)

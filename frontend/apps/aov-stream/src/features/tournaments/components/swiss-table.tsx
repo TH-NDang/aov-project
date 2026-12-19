@@ -4,7 +4,7 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { calendarDaysBetween, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { EntityPageLink } from "../../../components/go-link"
 import { Glanced } from "../../../components/match-glance"
-import { PeekCorner, PeekHint } from "../../../components/peek-corner"
+import { PeekCorner } from "../../../components/peek-corner"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamName } from "../../../components/team-name"
@@ -292,7 +292,6 @@ export function SwissTable({
           </i>
           {text("thua", "lost")}
         </span>
-        <PeekHint />
       </p>
     </div>
   )

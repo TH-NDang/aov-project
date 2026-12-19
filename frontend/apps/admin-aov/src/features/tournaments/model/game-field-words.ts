@@ -33,8 +33,25 @@ const OF_GAME: Record<string, string> = {
   "timeline.fights.maximum": "Ván có quá nhiều giao tranh",
 }
 
+/** The end-of-game numbers of a team or a player (ADR-061), as the screens name them. */
+const STATS: Record<string, string> = {
+  kills: "số hạ gục",
+  deaths: "số lần chết",
+  assists: "số hỗ trợ",
+  gold: "vàng",
+  damageDealt: "sát thương gây ra",
+  damageTaken: "sát thương nhận vào",
+  towers: "số trụ đã phá",
+  dragons: "số Rồng",
+  slayers: "số Tà thần",
+  bosses: "số boss",
+}
+
 /** What is wrong with the place before it; the steps of a rule are named without their index. */
 const RULES: Record<string, string> = {
+  ...Object.fromEntries(
+    Object.entries(STATS).map(([key, name]) => [`stats.${key}.range`, `${name} cuối ván không hợp lệ`]),
+  ),
   duplicate: "bị trùng",
   "id.duplicate": "mã bị trùng",
   "lane.duplicate": "hai người cùng một đường",

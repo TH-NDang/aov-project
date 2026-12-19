@@ -1,0 +1,21 @@
+/* The pass that gave a skin, named apart from its tier, then its level. */
+.wiki-skin-pass {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.wiki-skin-pass > span:first-child {
+  white-space: nowrap;
+}
+.wiki-skin-pass-link {
+  color: var(--aov-accent);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wiki-skin-pass-link:hover {
+  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

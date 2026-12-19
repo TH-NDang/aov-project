@@ -1,18 +1,27 @@
-/* The lines of a list share their columns, so the same side stands in the same place from one game to the next. */
+/*
+ * The lines of a list share their columns, so the same side stands in the same place from one game to the next. Each
+ * match stands on a ground of its own, set apart from the next by room; its games are a hair apart within it.
+ */
 .tn-lines {
-  overflow: hidden;
+  display: grid;
+  gap: 6px;
   margin: 0;
   padding: 0;
-  border-radius: var(--hub-radius-sm);
-  background: var(--hub-surface);
   list-style: none;
 }
-.tn-lines > li + li {
-  border-top: 1px solid var(--hub-border);
+.tn-lines > li {
+  background: var(--hub-surface);
 }
-/* The games of one match stand together: the line between them leaves the round and the day of the match alone. */
-.tn-lines > li + li[data-follows] {
-  border-top-color: transparent;
+.tn-lines > li:not([data-follows]) {
+  border-top-left-radius: var(--hub-radius-sm);
+  border-top-right-radius: var(--hub-radius-sm);
+}
+.tn-lines > li:not(:has(+ li[data-follows])) {
+  border-bottom-left-radius: var(--hub-radius-sm);
+  border-bottom-right-radius: var(--hub-radius-sm);
+}
+.tn-lines > li[data-follows] {
+  margin-top: -4px;
 }
 /* A line measures the column it stands in, which is narrower than the window in places. */
 .tn-line {
@@ -55,7 +64,6 @@
 @container tn-line (min-width: 826px) {
   .tn-line-cols {
     --pick-gap: 3px;
-    --when-end: 106px;
     grid-template-columns: 84px minmax(0, 1fr) auto 104px auto minmax(0, 1fr);
     grid-template-areas: "when a picks-a game picks-b b";
     gap: 8px;
@@ -66,7 +74,6 @@
   .tn-line-cols {
     --pick: 40px;
     --pick-gap: 4px;
-    --when-end: 154px;
     grid-template-columns: 124px minmax(0, 1fr) auto 132px auto minmax(0, 1fr);
     gap: 12px;
     padding-inline: 18px;
@@ -75,7 +82,6 @@
 @container tn-line (min-width: 1176px) {
   .tn-line-cols {
     --pick: clamp(40px, 3.8cqi, 46px);
-    --when-end: 186px;
     grid-template-columns: 156px minmax(0, 1fr) auto 148px auto minmax(0, 1fr);
   }
 }
@@ -83,15 +89,6 @@
 /* ---------- One line ---------- */
 .tn-line-row {
   position: relative;
-}
-/* Within a match the line between two games starts after the round and the day, which stand for both. */
-.tn-line-row[data-follows]::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  right: 0;
-  left: var(--when-end, 0);
-  border-top: 1px solid var(--hub-border);
 }
 .tn-line-when {
   display: grid;
@@ -211,7 +208,7 @@
   outline: 2px solid var(--hub-accent);
   outline-offset: 1px;
 }
-/* The MVP's plate on the face of the hero they played, whichever side it was. */
+/* The MVP's star on the face of the hero they played, whichever side it was. */
 .tn-line-mvp {
   position: absolute;
   bottom: -5px;

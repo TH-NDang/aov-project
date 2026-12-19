@@ -7,13 +7,14 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react"
-import { Check, ChevronDown } from "lucide-react"
+import { Check, ChevronDown, ChevronRight } from "lucide-react"
 import { RadioGroup } from "radix-ui"
 import { usePageLayout } from "../hooks/use-page-layout"
 import { cn } from "@aov/ui/lib/utils"
 import * as SelectBase from "./select"
 import { DrawerTrigger } from "./drawer"
 import { PublicDrawer, PublicDrawerContent } from "./public-overlay"
+import { SheetPageTrigger, useSheetPage } from "./sheet-pages"
 
 const SelectContext = createContext({
   mobile: false,
@@ -78,22 +79,26 @@ export function SelectTrigger({
   ...props
 }: ComponentProps<typeof SelectBase.SelectTrigger>) {
   const context = useContext(SelectContext)
+  // Inside a sheet the choices open as a page of it, so the row points on rather than down.
+  const page = useSheetPage()
   if (!context.mobile)
     return (
       <SelectBase.SelectTrigger className={className} size={size} disabled={disabled} {...props}>
         {children}
       </SelectBase.SelectTrigger>
     )
+  const Trigger = page ? SheetPageTrigger : DrawerTrigger
+  const Mark = page ? ChevronRight : ChevronDown
   return (
-    <DrawerTrigger
+    <Trigger
       {...props}
       data-slot="select-trigger"
       disabled={disabled || context.disabled}
       className={cn("flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm", className)}
     >
       {children}
-      <ChevronDown size={14} aria-hidden="true" />
-    </DrawerTrigger>
+      <Mark size={14} aria-hidden="true" />
+    </Trigger>
   )
 }
 

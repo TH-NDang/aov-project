@@ -10,7 +10,6 @@ import {
   likelihood,
   pairRecords,
   periodLine,
-  pickedOnce,
   sidesOf,
   strengths,
   teamHeroRecords,
@@ -399,27 +398,5 @@ test("a stage with several patches is followed patch by patch", () => {
   assert.deepEqual(
     periodLine(feed).map(({ key }) => key),
     ["RR.1", "RR.2", "KO"],
-  )
-})
-
-test("a hero picked in a single game is told with that game", () => {
-  const feed = feedOf([game("RED", { a: ["once"] }), game("BLUE"), game("BLUE")])
-  assert.deepEqual(
-    pickedOnce(heroRecords(feed))
-      .filter(({ hero }) => hero.key === "once")
-      .map(({ won, teamId }) => [won, teamId]),
-    [[false, "x"]],
-  )
-})
-
-test("of the heroes picked in a single game the newest comes first", () => {
-  const feed = feedOf([
-    game("BLUE", { a: ["early"] }),
-    game("BLUE", { a: ["late"], series: "s3" }),
-    game("BLUE", { a: ["middle"], series: "s2" }),
-  ])
-  assert.deepEqual(
-    pickedOnce(heroRecords(feed)).map(({ hero }) => hero.key),
-    ["late", "middle", "early"],
   )
 })

@@ -57,6 +57,8 @@ const paths = {
   close: "M6 6l12 12M18 6 6 18",
   filter: "M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4",
   send: "M4 12 20 4l-6 16-3-7-7-1Z",
+  /** Passing a link on: an arrow out of a tray. */
+  share: "M12 15V3.5m-4.5 4.5L12 3.5 16.5 8M6 11H5v9h14v-9h-1",
   /** A pushpin: a post pinned to the top of a page. */
   pin: "M8.5 3.5h7M10 3.5v6L6.5 14h11L14 9.5v-6M12 14v7",
   more: "M6.5 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm6.5 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm6.5 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z",

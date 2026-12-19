@@ -1,0 +1,101 @@
+/* The top of the feed: broadcasts, then the tournaments, one under the other, before the posts. */
+.fd-now {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.fd-now:empty {
+  display: none;
+}
+.fd-play {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+/* The heading and, at its end, the way to the whole schedule. */
+.fd-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fd-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--hub-accent-strong);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fd-more:hover {
+  color: var(--hub-text);
+}
+/* The events on now or next, in a row the thumb walks along; each card is as wide as its words, on one line each. */
+.fd-events {
+  display: grid;
+  grid-auto-columns: max-content;
+  grid-auto-flow: column;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--hub-gutter));
+  padding: 0 var(--hub-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--hub-gutter);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  list-style: none;
+}
+.fd-events li {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.fd-events a {
+  display: flex;
+  height: 56px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 8px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  white-space: nowrap;
+}
+.fd-events a:is(:hover, :focus-visible) {
+  border-color: var(--hub-accent-border);
+}
+.fd-events a > span {
+  display: grid;
+  gap: 2px;
+}
+.fd-events strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.fd-events small {
+  display: flex;
+  gap: 6px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.fd-events small > b {
+  color: var(--hub-accent-strong);
+  font-weight: 600;
+}
+.fd-events small > b[data-status="ONGOING"] {
+  color: var(--hub-success);
+}
+/* The last card leads to every tournament: text only, on a dashed edge. */
+.fd-events li[data-all] > a {
+  gap: 2px;
+  padding: 0 12px 0 16px;
+  border-style: dashed;
+  background: none;
+  color: var(--hub-accent-strong);
+  font-size: 13px;
+  font-weight: 600;
+}

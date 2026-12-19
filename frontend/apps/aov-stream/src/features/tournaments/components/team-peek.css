@@ -65,10 +65,6 @@
   color: var(--hub-muted);
   font-size: 12px;
 }
-.tn-team-peek-form {
-  display: flex;
-  margin-left: auto;
-}
 /* The starters by lane, two to a line. */
 .tn-team-peek-roster {
   display: grid;

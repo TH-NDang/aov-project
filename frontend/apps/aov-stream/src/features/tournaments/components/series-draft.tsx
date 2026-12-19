@@ -5,6 +5,7 @@ import { EntityPageLink } from "../../../components/go-link"
 import { MvpBadge } from "../../../components/mvp-badge"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { TeamName } from "../../../components/team-name"
 import { draftRows, gameWinner, type DraftRow } from "../../../lib/series-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ReferenceArt } from "./reference-art"
@@ -37,7 +38,7 @@ function PlayerRow({ row, games, named }: { row: DraftRow; games: PublishedGame[
           {cell && (
             <span className="tn-pool-cell">
               <ReferenceArt catalog={cell.game.catalog} kind="heroes" selection={cell.hero} />
-              {cell.mvp && <MvpBadge className="tn-pool-mvp" label={text("MVP ván", "Game MVP")} />}
+              {cell.mvp && <MvpBadge className="tn-pool-mvp" label={text("MVP ván", "Game MVP")} compact />}
             </span>
           )}
         </td>
@@ -77,7 +78,7 @@ export function SeriesDraft({ games, teamIds }: { games: PublishedGame[]; teamId
                 <caption>
                   <span>
                     <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
-                    {name}
+                    <TeamName team={team} fallback={name} />
                   </span>
                 </caption>
                 <thead>
@@ -93,7 +94,7 @@ export function SeriesDraft({ games, teamIds }: { games: PublishedGame[]; teamId
                             <span className="sr-only">{text("Ván", "Game")} </span>
                             {game.content.number}
                             {winner === teamId ? (
-                              <VictoryMark className="tn-pool-won" />
+                              <VictoryMark className="tn-pool-won" compact inside />
                             ) : (
                               winner && <span className="sr-only">{text("Thua", "Lost")}</span>
                             )}

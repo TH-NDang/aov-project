@@ -16,7 +16,7 @@ import { nextPageOf } from "@aov/ui/lib/page-slice"
  * The page as its posts name it. The profile or manager around the feed has usually loaded the page already, so it is
  * read from there before asking the service.
  */
-function usePageCard(pageId: string): PageCard | undefined {
+function usePageCard(pageId: string, avatarUrl?: string | null): PageCard | undefined {
   const client = useQueryClient()
   const page = useQuery({
     queryKey: communityKeys.publicPage(pageId),
@@ -38,7 +38,7 @@ function usePageCard(pageId: string): PageCard | undefined {
     code,
     kind,
     name: content?.name || code,
-    avatarUrl: content?.avatarUrl,
+    avatarUrl: content?.avatarUrl || avatarUrl,
     represented,
     country: content?.country ?? null,
   }
@@ -46,8 +46,10 @@ function usePageCard(pageId: string): PageCard | undefined {
 
 /**
  * The posts of one page as its journal, with a composer for signed-in viewers. `kind` limits the list to one post
- * kind; signed-in readers get their personal feed filtered here so their likes and drafts stay correct. `about` is the
- * subject the page speaks for (`kind:id`): its own posts are about it anyway, so they leave that chip out.
+ * kind and `skip` leaves one out; signed-in readers get their personal feed filtered here so their likes and drafts
+ * stay correct. With `limit` it is a preview: the newest few, no composer, nothing more to load, and nothing at all
+ * while the page has none. `about` is the subject the page speaks for (`kind:id`): its own posts are about it anyway,
+ * so they leave that chip out.
  */
 export function CommunityFeed({
   pageId,
@@ -55,6 +57,9 @@ export function CommunityFeed({
   role,
   manage = false,
   kind,
+  skip,
+  limit,
+  avatarUrl,
   composer = true,
   about,
 }: {
@@ -63,32 +68,41 @@ export function CommunityFeed({
   role: PageRole | ""
   manage?: boolean
   kind?: PostKind
+  skip?: PostKind
+  limit?: number
+  /** The picture the posts show for a page without one of its own, such as its channel's. */
+  avatarUrl?: string | null
   composer?: boolean
   about?: string
 }) {
   const { text } = useStreamLocale()
   const session = useCommunitySession()
-  const page = usePageCard(pageId)
+  const page = usePageCard(pageId, avatarUrl)
   const personal = !manage && session.status === "authenticated"
+  // A preview that leaves a kind out asks for a few more, so that it still fills when that kind is among the newest.
+  const size = limit ? (skip ? limit * 4 : limit) : 20
   const posts = useInfiniteQuery({
-    queryKey: communityKeys.pagePosts(session.revision, pageId, manage, kind),
+    queryKey: communityKeys.pagePosts(session.revision, pageId, manage, kind, size),
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
       communityApi.pagePosts(
         pageId,
-        { page: String(pageParam), size: "20", ...(kind && !manage && !personal ? { kind } : {}) },
+        { page: String(pageParam), size: String(size), ...(kind && !manage && !personal ? { kind } : {}) },
         { manage, personal },
       ),
     getNextPageParam: nextPageOf,
   })
-  const items = (posts.data?.pages.flatMap((part) => part.items) || []).filter(
-    (post) => !kind || (post.kind || "TEXT") === kind,
-  )
+  const items = (posts.data?.pages.flatMap((part) => part.items) || [])
+    .filter((post) => (!kind || (post.kind || "TEXT") === kind) && (!skip || (post.kind || "TEXT") !== skip))
+    .slice(0, limit)
   const detail = usePostDetail()
   const opened = detail.openId ? items.find((post) => post.id === detail.openId) : undefined
+  if (limit && !posts.isPending && !items.length) return null
   return (
     <div className="cp-feed">
-      {composer && (role === "OWNER" || role === "EDITOR") && <PostComposer page={{ id: pageId, name: pageName }} />}
+      {composer && !limit && (role === "OWNER" || role === "EDITOR") && (
+        <PostComposer page={{ id: pageId, name: pageName }} />
+      )}
       {posts.isPending ? (
         <div className="hub-skeleton-rows" role="status" aria-label={text("Đang tải bài viết", "Loading posts")} />
       ) : posts.isLoadingError ? (
@@ -137,12 +151,14 @@ export function CommunityFeed({
           {opened && <PostCard post={opened} role={role} page={page} onPage detail={detail.back} besides={about} />}
         </div>
       )}
-      <InfiniteScroll
-        query={posts}
-        placeholder={<MoreRows count={2} height={220} />}
-        label={text("Đang tải thêm bài viết", "Loading more posts")}
-        retryLabel={text("Tải lại phần tiếp theo", "Load the next part again")}
-      />
+      {!limit && (
+        <InfiniteScroll
+          query={posts}
+          placeholder={<MoreRows count={2} height={220} />}
+          label={text("Đang tải thêm bài viết", "Loading more posts")}
+          retryLabel={text("Tải lại phần tiếp theo", "Load the next part again")}
+        />
+      )}
     </div>
   )
 }

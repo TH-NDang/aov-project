@@ -112,16 +112,16 @@ test("a qualifier that sends several teams on has no final", () => {
 test("the best player of the final is its Finals MVP, of any other match its Player of the Match", () => {
   assert.deepEqual(
     [matchHonour("GF", "GF", "CUP"), matchHonour("UF", "GF", "CUP"), matchHonour("GF", null, "CUP")],
-    ["FMVP", "POM", "POM"],
+    ["FMVP", "POTM", "POTM"],
   )
 })
 
 test("a show match names no Finals MVP", () => {
-  assert.equal(matchHonour("SM", "SM", "SHOWMATCH"), "POM")
+  assert.equal(matchHonour("SM", "SM", "SHOWMATCH"), "POTM")
 })
 
 test("an honour says what its short form stands for in either language", () => {
-  assert.equal(honourWords("POM", vietnamese).long, "Player of the Match")
+  assert.equal(honourWords("POTM", vietnamese).long, "Player of the Match")
   assert.equal(honourWords("FMVP", english).long, "Finals MVP")
   assert.match(honourWords("FMVP", vietnamese).more, /chung kết/)
 })

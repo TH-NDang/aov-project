@@ -15,6 +15,13 @@ export type YouTubeChannel = {
   videos: YouTubeVideo[]
   more: boolean
 }
+/**
+ * The channel of one page in a list (03, ADR-034): `url` is the page's first link that names a YouTube channel, and
+ * `channel` is null when it cannot be read now or YouTube does not know it.
+ */
+export type YouTubePageChannel = { pageId: string; url: string; channel: YouTubeChannel | null }
+/** The channels of several pages in one answer; a page that is not published or links no channel is left out. */
+export type YouTubePageChannels = { items: YouTubePageChannel[] }
 /** A stream that is on, or one announced for later. */
 export type YouTubeBroadcast = "LIVE" | "UPCOMING"
 /** Length, views and broadcast come from the Data API; `shortForm` only from the channel's feed. */

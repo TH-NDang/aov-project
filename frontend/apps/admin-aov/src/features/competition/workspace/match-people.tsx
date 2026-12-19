@@ -27,7 +27,7 @@ const adminText = localeText("vi-VN")
 function honourOf(ws: Workspace, seriesId: string): MatchHonour {
   const { plan, resolved } = ws
   const match = plan.matches.find((item) => (resolved.get(item.key)?.seriesId || item.seriesId) === seriesId)
-  if (!match) return "POM"
+  if (!match) return "POTM"
   const finalKey = finalMatchKey(plan, (item) => matchResult(item, resolved.get(item.key)))
   return matchHonour(match.key, finalKey, ws.entry.content.tournament.competitionType)
 }

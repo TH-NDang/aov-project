@@ -9,6 +9,7 @@ import { FoldButton } from "../../../components/fold-button"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { TeamName } from "../../../components/team-name"
 import { competitionChampion, mostTitles } from "../../../lib/champion-model"
 import { codeName, competitionStatus, TIER_NAMES } from "../../../lib/competition-model"
 import type { CircuitGroup, SeasonRow } from "../../../lib/directory-model"
@@ -46,7 +47,9 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
           <StreamImage src={won.winner.logoUrl} darkSrc={won.winner.logoDarkUrl} logo name={won.winner.name} />
           <span>
             <span className="sr-only">{text("Nhà vô địch:", "Champion:")} </span>
-            <b>{won.winner.name}</b>
+            <b>
+              <TeamName team={won.winner} />
+            </b>
             {won.runnerUp && (
               <small>
                 {won.score

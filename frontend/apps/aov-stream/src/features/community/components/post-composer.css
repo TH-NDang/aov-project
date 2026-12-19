@@ -149,7 +149,8 @@
   position: fixed;
   z-index: 45;
   right: 16px;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  /* Above the phone bar while it shows (phone-dock.css). */
+  bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--phone-dock, 0px)));
   display: grid;
   width: 56px;
   height: 56px;
@@ -162,7 +163,8 @@
   color: var(--aov-on-accent);
   transition:
     transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 380ms ease;
+    opacity 380ms ease,
+    bottom 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
   will-change: transform;
 }
 .pw-fab[data-tucked] {

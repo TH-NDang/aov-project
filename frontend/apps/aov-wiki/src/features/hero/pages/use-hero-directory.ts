@@ -18,14 +18,13 @@ import {
   selectedHeroFilters,
   type HeroDifficulty,
 } from "../../../lib/hero-classifications"
-import { formsTogether, libraryHeroes } from "../../../lib/hero-forms"
+import { libraryHeroes, libraryRuns } from "../../../lib/hero-forms"
 import { usePublishedChanges } from "../../../lib/wiki-patch-changes"
 import { DIFFICULTY_BAND_WORDS } from "@aov/ui/lib/hero-difficulty"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import {
   heroDifficultyBand,
   heroPriceIn,
-  heroRuns,
   heroSortOf,
   type HeroPrice,
   type HeroSort,
@@ -43,16 +42,6 @@ function optionCounts<Value extends string>(
   valuesOf: (hero: HeroListItem) => readonly string[],
 ) {
   return new Map(values.map((value) => [value, heroes.filter((hero) => valuesOf(hero).includes(value)).length]))
-}
-
-/**
- * The runs of the library with a hero's forms next to each other inside a run, where the first of them stands, except in
- * the orders that rank heroes by strength: there each form keeps its own place.
- */
-function keptTogether(heroes: readonly HeroListItem[], sort: HeroSort, options: Parameters<typeof heroRuns>[2]) {
-  const runs = heroRuns(heroes, sort, options)
-  if (sort === "tier" || sort === "winRate") return runs
-  return runs.map((run) => ({ ...run, heroes: formsTogether(run.heroes) }))
 }
 
 /**
@@ -147,7 +136,7 @@ export function useHeroDirectory() {
   const sort = sorts.includes(requested) ? requested : "name"
   const runs = useMemo(
     () =>
-      keptTogether(heroes, sort, {
+      libraryRuns(heroes, sort, {
         standings,
         difficultyMaximum: DIFFICULTY_MAXIMUM,
         bandLabel: (band) => wikiText(locale, ...DIFFICULTY_BAND_WORDS[band]),

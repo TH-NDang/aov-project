@@ -3,7 +3,10 @@
 One line per game in out/patches.jsonl: {"id", "tournament", "fills": {...}} where fills may hold
   "builds":  [{"side", "heroId", "hero", "steps": [...]}]     for participants whose build is empty
   "fights":  [Fight JSON]                                     when the timeline has no fight
-  "draft":   {startSecond, lockedSecond, turns}               when the draft has no turn
+  "draft":   {startSecond, lockedSecond, turns}               when the draft has no turn; a draft read at its end
+                                                              only has no turns: its span fills a draft without marks
+  "bans":    [{"side", "heroes"}]                             a side's bans read at the end of the draft, for a side
+                                                              that has none
   "start":   {"sourceTimestampSeconds", "pauses"}             when the game has no start in its video
   "players": [{"side", "heroId", "hero", "playerId"}]         for participants without a player
   "spells":  [{"side", "heroId", "hero", "spell"}]            for participants without a spell (2021 on)
@@ -13,7 +16,9 @@ One line per game in out/patches.jsonl: {"id", "tournament", "fills": {...}} whe
   "arcana":  [{"side", "heroId", "hero", "entries", "complete"}]
                                                               arcana with counts, where none is recorded (2021 on)
 Players come from the pick cards, else from the observer panel during play (read with the draft by run_unread.py,
-or alone for timed games by run_panel.py); spells and emblems from the panel. A seat
+or alone for timed games by run_panel.py); spells and emblems from the panel. The panel reads a player beside the hero
+in play, so where it names another player for a card's hero, the panel's is kept; where most cards it can check name
+other players, the cards were put a card off and none of their players is kept. A seat
 the record gives to another player than the video shows is not changed: it is listed in out/seat_conflicts.jsonl
 for the owner to look at. A game found in the video can be paired with the wrong record (games are paired by how long
 they last): when most heroes its draft cards show are none of the record's picks, nothing of it is filled and it is
@@ -53,6 +58,8 @@ MIN_PART_TIER = 2
 # Emblems and arcana of a complete loadout.
 EMBLEMS = 5
 ARCANA = 30
+# A player's end-of-game numbers (ADR-061) as the game keeps them.
+PLAYER_STATS = ("kills", "deaths", "assists", "gold", "damageDealt", "damageTaken")
 
 
 def selection(by_id: dict, item_id: str) -> dict:
@@ -167,6 +174,17 @@ def loadout_parts(loadouts: list[dict], recorded, by_id: dict) -> dict:
     return {k: v for k, v in (("enchantments", emblems), ("arcana", arcana)) if v}
 
 
+def stats_parts(reading: dict) -> dict:
+    """The numbers of a stats screen (run_stats.py, ADR-061) as fills: each side's and each named player's, without
+    the numbers not read."""
+    sides = [{"side": side, "stats": {k: v for k, v in numbers.items() if v is not None}}
+             for side, numbers in (reading.get("sides") or {}).items()]
+    players = [{"side": p["side"], "playerId": p["playerId"],
+                "stats": {k: p[k] for k in PLAYER_STATS if p.get(k) is not None}} for p in reading.get("players") or []]
+    return {k: v for k, v in (("sideStats", [s for s in sides if s["stats"]]),
+                              ("playerStats", [p for p in players if p["stats"]])) if v}
+
+
 def seat_conflicts(resolved: dict | None, players: list[dict]) -> list[dict]:
     """The read players whose hero the record already gives to another player: {side, heroId, recorded, read}."""
     if not resolved:
@@ -185,6 +203,23 @@ def as_recorded(names: hero_names.Names, record: dict | None, side: str, hero_id
                                                                                  "name": by_id[hero_id]["name"]}
 
 
+def draft_fills(d: dict, turns: list[dict]) -> dict:
+    """The fills of a draft reading, whose turns are held to the record. A draft read in full fills its turns when
+    each has a hero. One read at its end only ("turnOrder": "cards") holds the heroes of the lock in its turns, not in
+    the order they were chosen: it fills the span of the draft, or its lock alone (games before 2026, ADR-059), and
+    each side's bans by their places."""
+    marks = {key: round(d[key]) if d.get(key) is not None else None for key in ("startSecond", "lockedSecond")}
+    if d.get("turnOrder") != "cards":
+        return {"draft": dict(marks, turns=turns)} if turns and all(t["hero"] for t in turns) else {}
+    out = {}
+    if marks["lockedSecond"] is not None:
+        out["draft"] = dict(marks, turns=[])
+    bans = [{"side": side, "heroes": [t["hero"] for t in turns if t["kind"] == "BAN" and t["side"] == side
+                                      and t.get("hero")]} for side in ("BLUE", "RED")]
+    if any(b["heroes"] for b in bans):
+        out["bans"] = [b for b in bans if b["heroes"]]
+    return out
+
 def wrong_record(cards: list[dict], resolved: dict, least: int = 6) -> tuple[bool, int, int]:
     """Whether a found game was paired with another game's record: at least `least` heroes on its draft cards and
     fewer than half of them among the record's picks (either side: some records do not know the sides). Returns that,
@@ -193,6 +228,17 @@ def wrong_record(cards: list[dict], resolved: dict, least: int = 6) -> tuple[boo
     picks = set(draft.pool_of(resolved, "PICK", "BLUE")) | set(draft.pool_of(resolved, "PICK", "RED"))
     inside = len(shown & picks)
     return len(shown) >= least and 2 * inside < len(shown), len(shown), inside
+
+
+def checked_by_panel(cards: list[dict], panel: dict) -> list[dict]:
+    """The card players the observer panel does not contradict. The panel reads each player beside the hero in play;
+    when most cards it reads name another player, the cards were put a card off and none is kept."""
+    seen = {(p["side"], p["heroId"]): p["playerId"] for p in panel.get("players") or []}
+    checked = [c for c in cards if (c["side"], c["heroId"]) in seen]
+    differ = [c for c in checked if seen[(c["side"], c["heroId"])] != c["playerId"]]
+    if len(differ) * 2 > len(checked):
+        return []
+    return [c for c in cards if c not in differ]
 
 
 def seen_in_play(panel: dict, least: int = 6) -> bool:
@@ -204,6 +250,9 @@ def seen_in_play(panel: dict, least: int = 6) -> bool:
 def main():
     things = catalog.things(WIKI, "VN", "vi-VN")
     by_id = {t["id"]: t for t in things}
+    # The catalogue kept on disk may predate arcana the band reads (run_band.py).
+    for a in catalog.arcana(WIKI, "VN", "vi-VN"):
+        by_id.setdefault(a["id"], dict(a, kind="arcana"))
     names = hero_names.Names([t for t in things if t["kind"] == "hero"])
     fills: dict[str, dict] = {}
     tournaments: dict[str, str] = {}
@@ -220,7 +269,9 @@ def main():
             fills.setdefault(r["gameId"], {})["fights"] = r["fights"]
     unread = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "unread", "*.json"))]
     panels = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "panel", "*.json"))]
-    read = sorted({r["gameId"] for r in unread + panels if r.get("status") == "OK"})
+    bands = [r for r in (json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "band", "*.json")))
+             if r.get("loadouts")]
+    read = sorted({r["gameId"] for r in unread + panels if r.get("status") == "OK"} | {r["gameId"] for r in bands})
     by_game = records(read)
     if read and not by_game:
         # Without the records nothing holds a reading to its game: no wrong pairing is found, no turn is checked.
@@ -274,14 +325,11 @@ def main():
         turns = [{"order": t["order"], "kind": t["kind"], "side": t["side"],
                   "hero": as_recorded(names, record, t["side"], t["hero"], by_id) if t.get("hero") else None,
                   "atSecond": t.get("atSecond")} for t in raw]
-        if turns and all(t["hero"] for t in turns):
-            g["draft"] = {"startSecond": round(d["startSecond"]) if d.get("startSecond") is not None else None,
-                          "lockedSecond": round(d["lockedSecond"]) if d.get("lockedSecond") is not None else None,
-                          "turns": turns}
+        g.update(draft_fills(d, turns))
         players = [{"side": c["side"], "heroId": c["hero"], "playerId": c["playerId"],
                     "hero": as_recorded(names, record, c["side"], c["hero"], by_id)}
                    for c in d.get("cards") or [] if c.get("hero") and c.get("playerId")]
-        add_panel(r, players, True)
+        add_panel(r, checked_by_panel(players, r.get("panel") or {}), True)
         if min_tier_of(r.get("tournament"), years) is not None:
             full = loadout_parts(d.get("loadouts") or [],
                                  lambda side, hero: as_recorded(names, record, side, hero, by_id), by_id)
@@ -295,6 +343,20 @@ def main():
             row["hero"] = as_recorded(names, record, row["side"], row["heroId"], by_id)
         if b:
             g["builds"] = b
+    # Arcana read from the band of the Vietnamese broadcast (run_band.py), where no loadout screen gave them.
+    for r in bands:
+        record = by_game.get(r["gameId"])
+        full = loadout_parts(r["loadouts"], lambda side, hero: as_recorded(names, record, side, hero, by_id), by_id)
+        if full.get("arcana"):
+            tournaments[r["gameId"]] = r.get("tournament") or ""
+            fills.setdefault(r["gameId"], {}).setdefault("arcana", full["arcana"])
+    # The numbers of the stats screen after the game (run_stats.py).
+    for f in glob.glob(os.path.join(OUT, "stats", "*.json")):
+        r = json.load(open(f, encoding="utf-8"))
+        parts = stats_parts(r)
+        if parts:
+            tournaments[r["gameId"]] = r.get("tournament") or ""
+            fills.setdefault(r["gameId"], {}).update(parts)
     # Timed games whose panel was read alone (run_panel.py).
     for r in panels:
         if r.get("status") == "OK":

@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface HeroHistoryEntryRepository extends JpaRepository<HeroHistoryEntry, UUID> {
-    /** Oldest first; moments of the same day keep the order they were added in. */
+    /** Oldest first, an undated old look last (PostgreSQL sorts nulls last); a day keeps the order of adding. */
     List<HeroHistoryEntry> findByHeroIdOrderByHappenedOnAscSortOrderAsc(UUID heroId);
 
     Optional<HeroHistoryEntry> findByIdAndHeroId(UUID id, UUID heroId);

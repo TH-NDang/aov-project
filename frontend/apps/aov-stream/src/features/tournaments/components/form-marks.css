@@ -1,17 +1,29 @@
+/* The last matches of a team, oldest first, each a small square with its letter: T green for a win, B red for a loss,
+   as the T–B column counts them. */
 .tn-form {
   display: inline-flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 18px;
+  align-items: center;
+  gap: 2px;
 }
 .tn-form > i {
-  forced-color-adjust: none;
-  width: 7px;
-  height: 9px;
-  border-radius: 2px;
-  background: var(--hub-danger);
+  display: inline-grid;
+  width: 16px;
+  height: 18px;
+  place-items: center;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--hub-danger) 16%, transparent);
+  color: var(--hub-danger);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
 }
 .tn-form > i[data-won] {
-  height: 18px;
-  background: var(--hub-success);
+  background: color-mix(in srgb, var(--hub-success) 18%, transparent);
+  color: var(--hub-success);
+}
+@media (forced-colors: active) {
+  .tn-form > i {
+    border: 1px solid CanvasText;
+  }
 }

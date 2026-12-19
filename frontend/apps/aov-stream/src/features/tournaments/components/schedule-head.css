@@ -81,3 +81,8 @@
     font-size: 14px;
   }
 }
+/* The month and the draw in the phone's sheet, one under the other. */
+.tn-sched-sheet {
+  display: grid;
+  gap: 16px;
+}

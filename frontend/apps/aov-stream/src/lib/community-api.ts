@@ -22,6 +22,7 @@ import type {
   TeamAffiliation,
   TranslationStatus,
   YouTubeChannel,
+  YouTubePageChannels,
   YouTubeVideoPage,
 } from "@aov/community-contracts"
 import { competitionPagePlayerNames } from "./player-names"
@@ -102,6 +103,9 @@ export const communityApi = {
   /** The YouTube channel behind one of the page's links, given exactly as the page lists it. */
   youtubeChannel: (pageId: string, url: string) =>
     communityRequest<YouTubeChannel>(list(`/pages/${id(pageId)}/youtube-channel`, { url })),
+  /** The YouTube channels of several pages (at most 100) in one answer, each from the page's first channel link. */
+  youtubeChannels: (pageIds: readonly string[]) =>
+    communityRequest<YouTubePageChannels>(list("/pages/youtube-channels", { ids: pageIds.join(",") })),
   /** Older uploads of that channel, from its newest upload when no token is given. */
   youtubeVideos: (pageId: string, url: string, pageToken: string | null) =>
     communityRequest<YouTubeVideoPage>(

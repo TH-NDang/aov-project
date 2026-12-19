@@ -52,6 +52,23 @@
     0 calc(100% - 5px),
     0 5px
   );
+  /* What a lettered mark (LabelMark of @aov/ui) opens: a panel with the cut corners and the gold rim of the frames. */
+  --aov-mark-panel-ground: var(--aov-wiki-panel);
+  --aov-mark-panel-ink: var(--aov-wiki-text);
+  --aov-mark-panel-soft: var(--aov-wiki-text-soft);
+  --aov-mark-panel-edge: color-mix(in srgb, var(--aov-wiki-gold) 38%, transparent);
+  --aov-mark-panel-ring: var(--aov-wiki-gold-bright);
+  --aov-mark-panel-radius: 0;
+  --aov-mark-panel-clip: polygon(
+    10px 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0 calc(100% - 10px),
+    0 10px
+  );
   /*
    * The kinds of a skill's variants, in words and marks only: a form is blue, an enhanced version amber, a recast green.
    * Words one variant changes against the skill it varies take the gold highlight.

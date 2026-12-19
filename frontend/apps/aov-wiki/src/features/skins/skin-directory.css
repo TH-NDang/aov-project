@@ -484,6 +484,10 @@
   /* Lines filled from the start, so a name that fits in two lines is not cut by evening them out. */
   text-wrap: pretty;
 }
+/* The lines of a card's tip card, one under the other: the pass level that gave the skin, its estimated rank. */
+.wiki-skin-card-tip-line {
+  display: block;
+}
 /* The medal of the theme whose estimate placed the skin at its rank, in the corner across from the game's label. */
 .wiki-skin-card-estimate {
   position: absolute;

@@ -60,9 +60,6 @@
   color: var(--hub-text-soft);
   opacity: 1;
 }
-.tn-heroes-views {
-  margin-left: auto;
-}
 /* What orders the heroes, and at the end of the line what the parts of a bar mean. */
 .tn-heroes-orders {
   display: flex;
@@ -121,8 +118,27 @@
   color: var(--hub-muted);
   transform: rotate(90deg);
 }
+/* On a wide screen it stands at the end of the row and names the other view; on a phone its mark alone. */
 .tn-heroes-view {
-  width: 40px;
+  margin-left: auto;
+  padding: 0 16px 0 12px;
+}
+.tn-heroes-view:hover {
+  background: color-mix(in srgb, var(--hub-text) 12%, transparent);
+}
+/* The order: its quiet name, then the one in use, then the mark of a menu. */
+.tn-heroes-order {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+}
+.tn-heroes-order > span {
+  color: var(--hub-muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
 }
 @media (max-width: 899.98px) {
   .tn-heroes {
@@ -140,6 +156,11 @@
   }
   .tn-heroes-search > input {
     font-size: 16px;
+  }
+  .tn-heroes-view {
+    width: 40px;
+    margin-left: 0;
+    padding: 0;
   }
   /* The meaning of the bar has a line of its own. */
   .tn-heroes-orders {

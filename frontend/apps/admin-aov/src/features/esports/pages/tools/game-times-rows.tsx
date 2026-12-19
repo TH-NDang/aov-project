@@ -10,7 +10,6 @@ import { readDraft } from "../../model/draft"
 import {
   atVideo,
   clearChange,
-  clearRefusal,
   endChange,
   lengthChange,
   lengthRefusal,
@@ -134,11 +133,7 @@ function TimeRow({ desk, time, label, chapters }: { desk: GameDesk; time: GameTi
     void writeTime(desk, time, typedSecond)
     setTyped(null)
   }
-  const clear = () => {
-    const refusal = clearRefusal(entry.content, time)
-    if (refusal) desk.say(refusal)
-    else void desk.record(clearChange(entry.content, time))
-  }
+  const clear = () => void desk.record(clearChange(entry.content, time))
   const refusal = editable ? refused(now) : null
 
   return (

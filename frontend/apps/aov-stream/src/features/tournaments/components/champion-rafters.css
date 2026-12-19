@@ -30,14 +30,34 @@
   color: var(--aov-stream-cream);
   color-scheme: dark;
 }
-.tn-rafters > h2 {
+/* The name of the place and the way to every season, over the roof. */
+.tn-rafters-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   margin: 0 0 14px;
   padding-inline: var(--rafters-side);
+}
+.tn-rafters-head > h2 {
+  margin: 0;
   color: var(--hub-text);
   font-size: 22px;
   font-weight: 700;
   line-height: 28px;
   letter-spacing: -0.01em;
+}
+.tn-rafters-head > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--hub-accent-strong);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tn-rafters-head > a:hover {
+  color: var(--hub-text);
 }
 /* The truss the banners hang from: two rails and the struts between them. */
 .tn-rafters-truss {
@@ -253,6 +273,14 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A circuit with no holder yet: a blank crest on a plain cloth. */
+.tn-banner[data-open] .tn-banner-cloth > span {
+  background: linear-gradient(to bottom, var(--aov-stream-indigo), var(--aov-stream-night));
+}
+/* The end of the row on a phone: the way to every season, where the thumb stops walking the roof. */
+.tn-banner-all {
+  display: none;
+}
 .tn-banner-next {
   position: relative;
   z-index: 1;
@@ -295,10 +323,15 @@
   .tn-rafters {
     padding: 16px 0 26px;
   }
-  .tn-rafters > h2 {
+  .tn-rafters-head {
     margin-bottom: 10px;
-    font-size: 18px;
-    line-height: 24px;
+  }
+  .tn-rafters-head > h2 {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .tn-rafters-head > a {
+    font-size: 13px;
   }
   .tn-rafters-truss {
     top: 50px;
@@ -306,8 +339,8 @@
   }
   .tn-banners,
   .tn-banners:has(> :nth-child(4):last-child) {
-    grid-auto-columns: 172px;
-    gap: 14px;
+    grid-auto-columns: 136px;
+    gap: 12px;
     justify-content: start;
     padding: 16px var(--rafters-side) 6px;
     overflow-x: auto;
@@ -316,13 +349,68 @@
     scroll-snap-type: x proximity;
     scrollbar-width: none;
   }
+  /* A phone holds two and a half banners: a smaller crest, the words a step down. */
   .tn-banner {
-    --crest: 84px;
-    padding: 16px 12px 48px;
+    --crest: 60px;
+    --crest-space: 10px;
+    margin-top: 22px;
+    padding: 12px 8px 36px;
     scroll-snap-align: start;
   }
+  .tn-banner::before {
+    top: -22px;
+    height: 24px;
+  }
+  .tn-banner-cloth {
+    --tail: 24px;
+  }
+  .tn-banner-circuit {
+    gap: 6px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .tn-banner-mark {
+    width: 18px;
+    height: 18px;
+  }
+  .tn-titles {
+    margin-top: 8px;
+    font-size: 12px;
+  }
   .tn-banner > h3 {
-    font-size: 16px;
-    line-height: 21px;
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .tn-banner-season {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .tn-banner-final {
+    --stream-image-size: 18px;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .tn-banner-final > b {
+    font-size: 15px;
+  }
+  .tn-banner-all {
+    display: grid;
+    margin-top: 22px;
+  }
+  .tn-banner-all > a {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 8px;
+    padding: 12px;
+    border: 1px dashed color-mix(in srgb, var(--aov-stream-feather) 62%, transparent);
+    border-radius: var(--hub-radius);
+    color: var(--hub-text);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
   }
 }

@@ -86,7 +86,8 @@
 a.wiki-pass-peek-tier:hover {
   color: var(--aov-wiki-gold-bright);
 }
-/* Tier and the way to get the skin today, a muted word before each, as the hero library's preview lists facts. */
+/* Tier, pass level and the way to get the skin today, a muted word before each, as the hero library's preview lists
+   facts; the words column fits the longest word, the reward row's, on one line. */
 .wiki-pass-peek-facts {
   display: grid;
   gap: 6px;
@@ -94,7 +95,7 @@ a.wiki-pass-peek-tier:hover {
 }
 .wiki-pass-peek-facts > div {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: 84px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
 }

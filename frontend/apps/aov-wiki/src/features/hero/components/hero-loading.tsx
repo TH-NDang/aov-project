@@ -49,7 +49,10 @@ export function HeroGridSkeleton() {
   )
 }
 
-/** The library while its code loads: the same head, controls and grid, so nothing moves when the list arrives. */
+/**
+ * The library while its code loads: the same head, controls and grid, so nothing moves when the list arrives. On a
+ * phone the filters wait in the dock at the bottom of the screen, which arrives with the list and moves nothing.
+ */
 export function HeroDirectoryLoading() {
   const { locale } = useWikiContext()
   const [searchParams] = useSearchParams()
@@ -59,17 +62,15 @@ export function HeroDirectoryLoading() {
   const heading = (
     <h2>{filtered ? wikiText(locale, "Kết quả", "Results") : wikiText(locale, "Tất cả tướng", "All heroes")}</h2>
   )
-  const filters = (layout?: "icons") => (
+  const filters = (
     <>
       <HeroFilterChips
-        layout={layout}
         label={wikiText(locale, "Vị trí", "Lane")}
         options={localizedHeroOptions(HERO_POSITIONS, locale)}
         selected={[]}
         onToggle={() => undefined}
       />
       <HeroFilterChips
-        layout={layout}
         label={wikiText(locale, "Vai trò", "Role")}
         options={localizedHeroOptions(HERO_ROLES, locale)}
         selected={[]}
@@ -82,18 +83,13 @@ export function HeroDirectoryLoading() {
       {/* The head has its text and no scene until the heroes arrive. */}
       <HeroShowcase version={picker} />
       <HeroPatchBoard entries={[]} pending />
-      {compact ? (
-        <div className="wiki-hero-mark-filters" aria-hidden="true" inert>
-          {filters("icons")}
-        </div>
-      ) : null}
       <section className="wiki-hero-library">
         {compact ? (
           <header className="wiki-hero-list-heading">{heading}</header>
         ) : (
           <div className="wiki-hero-finder" aria-hidden="true" inert>
             <header className="wiki-hero-finder-head">{heading}</header>
-            <div className="wiki-hero-filter-groups">{filters()}</div>
+            <div className="wiki-hero-filter-groups">{filters}</div>
           </div>
         )}
         <HeroGridSkeleton />

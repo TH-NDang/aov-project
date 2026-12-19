@@ -93,7 +93,7 @@ export function HeroTable({
           <tbody>
             <tr className="tn-herotable-rest">
               <th scope="rowgroup" colSpan={columns.length + 1}>
-                {shelfTitle({ kind: "FEW", from: 0, below: null, face: 52, lines: few }, "wins", data.counted, text)}
+                {shelfTitle({ kind: "FEW", from: 0, below: null, lines: few }, "wins", data.counted, text)}
               </th>
             </tr>
             {few.map(row)}

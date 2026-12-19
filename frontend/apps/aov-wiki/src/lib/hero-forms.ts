@@ -1,6 +1,7 @@
 import { keepFormsTogether } from "@aov/ui/lib/hero-form-changes"
 import type { HeroDetail, HeroFormDetail, HeroListForm, HeroListItem } from "./hero-api"
 import type { HeroRole } from "./hero-classifications"
+import { heroRuns, type HeroSort, type OrderedHero } from "./hero-order.ts"
 import type { WikiCatalogScope } from "./wiki-catalog"
 
 /**
@@ -162,4 +163,25 @@ export function formsTogether<T extends Pick<HeroListItem, "holderId" | "formOrd
     (hero) => hero.holderId,
     (hero) => hero.formOrder ?? 0,
   )
+}
+
+/**
+ * The orders where each form keeps its own place instead of standing next to the other forms: the ones that rank heroes
+ * by strength, and the release order, whose dates must read newest first (Flowborn's mage form came out after its
+ * marksman form, owner 14/12/2026).
+ */
+const OWN_PLACE_SORTS: readonly HeroSort[] = ["tier", "winRate", "release"]
+
+/**
+ * The runs of the library, with a hero's forms next to each other inside a run where the first of them stands, except in
+ * the orders above.
+ */
+export function libraryRuns<Hero extends OrderedHero & Pick<HeroListItem, "holderId" | "formOrder">>(
+  heroes: readonly Hero[],
+  sort: HeroSort,
+  options: Parameters<typeof heroRuns>[2],
+) {
+  const runs = heroRuns(heroes, sort, options)
+  if (OWN_PLACE_SORTS.includes(sort)) return runs
+  return runs.map((run) => ({ ...run, heroes: formsTogether(run.heroes) }))
 }

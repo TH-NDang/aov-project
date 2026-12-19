@@ -1,0 +1,40 @@
+/* A drawing wider than its room fades out at an edge where more of it lies, so the cut reads as more to come. On a
+   phone the fade covers the margin alone, where the strip runs to the edge of the screen, so a round in view stays
+   whole. */
+[data-sideways] {
+  --sideways-fade: 32px;
+}
+[data-sideways][data-more-after] {
+  mask-image: linear-gradient(to right, black calc(100% - var(--sideways-fade)), transparent);
+}
+[data-sideways][data-more-before] {
+  mask-image: linear-gradient(to right, transparent, black var(--sideways-fade));
+}
+[data-sideways][data-more-before][data-more-after] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--sideways-fade),
+    black calc(100% - var(--sideways-fade)),
+    transparent
+  );
+}
+/* A mouse drags it along, as a map is moved; while dragged it follows the pointer, not the rounds. */
+@media (pointer: fine) {
+  [data-sideways][data-over] {
+    cursor: grab;
+  }
+}
+[data-sideways][data-dragging],
+[data-sideways][data-dragging] * {
+  cursor: grabbing;
+  user-select: none;
+}
+[data-sideways][data-dragging] {
+  scroll-snap-type: none;
+}
+@media (max-width: 899.98px) {
+  [data-sideways] {
+    --sideways-fade: var(--hub-gutter);
+  }
+}

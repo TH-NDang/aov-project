@@ -1,18 +1,47 @@
-/* What was found: the sentence, then the score of the side asked about. */
+/* What was found: the number with what is asked beside it, then the score of the side asked about. */
 .tn-find-answer {
   min-width: 0;
 }
-.tn-find-answer > h2 {
+.tn-find-answer-line {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.tn-find-answer-line > h2 {
   margin: 0;
   color: var(--hub-text);
   font-size: 20px;
-  font-weight: 400;
-  line-height: 27px;
-  text-wrap: pretty;
-}
-.tn-find-answer > h2 > b {
   font-weight: 700;
+  line-height: 27px;
   white-space: nowrap;
+}
+.tn-find-answer-line > h2 > b {
+  font-weight: 700;
+}
+.tn-find-answer-asked {
+  min-width: 0;
+}
+/* A phone keeps the number and what is done with the whole question on one line, the chips under them. */
+@media (max-width: 899.98px) {
+  .tn-find-answer-line {
+    display: grid;
+    gap: 6px 8px;
+    grid-template-areas:
+      "count acts"
+      "asked asked";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .tn-find-answer-line > h2 {
+    grid-area: count;
+  }
+  .tn-find-answer-asked {
+    grid-area: asked;
+  }
+  .tn-find-answer-acts {
+    grid-area: acts;
+  }
 }
 .tn-find-score {
   display: flex;
@@ -42,21 +71,12 @@
   width: 180px;
 }
 .tn-find-few,
-.tn-find-unseen,
-.tn-find-asked {
+.tn-find-unseen {
   margin: 2px 0 0;
   color: var(--hub-muted);
   font-size: 14px;
   line-height: 20px;
   text-wrap: pretty;
-}
-.tn-find-asked {
-  margin-top: 4px;
-  font-size: 15px;
-  line-height: 22px;
-}
-.tn-find-asked::first-letter {
-  text-transform: uppercase;
 }
 @media (max-width: 899.98px) {
   .tn-find-score {

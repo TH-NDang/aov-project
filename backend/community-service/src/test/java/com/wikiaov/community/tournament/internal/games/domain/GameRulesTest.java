@@ -23,10 +23,12 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Loadou
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ObjectiveKind;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ObservationStatus;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Participant;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.PlayerStats;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Reference;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Seat;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Side;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SideStats;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.TimelineEvent;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.TimelineKind;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.VodPause;
@@ -58,6 +60,20 @@ class GameRulesTest {
         assertThat(GameRules.violations(draft, false, CATALOG)).isEmpty();
         assertThat(GameRules.violations(draft, true, CATALOG))
                 .contains("seriesId", "number", "region", "locale", "sides.two");
+    }
+
+    @Test
+    void endOfGameStatsThatNoGameCouldShowAreRejected() {
+        var stats = new PlayerStats(3, -1, 4, 12_000, 10_000_001, null);
+        var player = new Participant(null, null, null, null, null, null, null, null, null, null, null, stats);
+        var side = new GameSide(null, null, List.of(), List.of(player), new SideStats(12, 8, 29, 52_300, 8, 3, 1, 201));
+        var game = new Game(null, null, null, null, null, null, null, null, null, null, null, null, List.of(side),
+                false);
+
+        assertThat(GameRules.violations(game, false, CATALOG))
+                .contains("sides[0].participants[0].stats.deaths.range",
+                        "sides[0].participants[0].stats.damageDealt.range", "sides[0].stats.bosses.range")
+                .noneMatch(error -> error.contains("stats.kills") || error.contains("stats.gold"));
     }
 
     @Test
@@ -651,8 +667,16 @@ class GameRulesTest {
         assertThat(GameRules.violations(withDraft(game(), 300, new GameDraft(100, 320, turns)), false, CATALOG))
                 .contains("draft.lockedSecond.afterGameStart", "draft.turns[0].atSecond.range", "draft.turns[1].order",
                         "draft.turns[1].hero", "draft.turns[2].hero.duplicate", "sides[0].bans[1].notDrafted");
-        assertThat(GameRules.violations(withDraft(game(), null, new GameDraft(null, 50, List.of())), false, CATALOG))
+        assertThat(GameRules.violations(withDraft(game(), null, new GameDraft(80, 50, List.of())), false, CATALOG))
                 .containsExactly("draft.lockedSecond.range");
+    }
+
+    @Test
+    void aLockWithoutTheStartOfTheDraftIsAccepted() {
+        assertThat(GameRules.violations(withDraft(game(), 300, new GameDraft(null, 250, List.of())), false, CATALOG))
+                .isEmpty();
+        assertThat(GameRules.violations(withDraft(game(), 300, new GameDraft(null, 320, List.of())), false, CATALOG))
+                .containsExactly("draft.lockedSecond.afterGameStart");
     }
 
     @Test

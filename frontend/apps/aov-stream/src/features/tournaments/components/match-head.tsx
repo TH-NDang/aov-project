@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode, type RefObject } from "react"
 import { Link } from "react-router"
 import type { PublishedGame } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { EntityPageLink } from "../../../components/go-link"
+import { EntityPageLink, EntityPicture } from "../../../components/go-link"
 import { PlaceBar, type Place } from "../../../components/place-trail"
 import { Stage } from "../../../components/stage"
 import { RoundLabel } from "../../../components/round-label"
@@ -72,7 +72,9 @@ function DuelTeam({ team, side, fades }: { team: HeadTeam; side: "a" | "b"; fade
       {open ? (
         <span className="tn-duel-blank" aria-hidden="true" />
       ) : (
-        <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+        <EntityPicture kind="TEAM" id={team.teamId}>
+          <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+        </EntityPicture>
       )}
       <span>
         {team.teamId && !open ? (

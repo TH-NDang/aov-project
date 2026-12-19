@@ -25,13 +25,16 @@ import {
   MAX_MOMENT_IMAGES,
   MOMENT_KINDS,
   MOMENT_LOCALES,
-  MOMENT_PRECISIONS,
+  mayLeaveDateOut,
+  momentPrecisions,
   heroHistoryStops,
   marketPatchDay,
   momentDateText,
   momentForm,
+  momentImageCaption,
   momentPayload,
   momentProblem,
+  momentSkinOptions,
   momentText,
   namesFormer,
   patchFirstDay,
@@ -39,7 +42,7 @@ import {
   type HistoryStop,
   type MomentForm,
   type MomentKind,
-  type MomentPrecision,
+  type MomentFormPrecision,
   type PublicHeroChange,
 } from "../../model/story/hero-moments"
 
@@ -53,6 +56,8 @@ const IMAGE_TYPES = [
   { value: "OTHER", label: "Khác" },
 ]
 
+const NO_SKINS: Parameters<typeof momentSkinOptions>[0] = []
+
 const momentsPath = (heroId: string) => `/admin/heroes/${encodeURIComponent(heroId)}/history`
 
 /**
@@ -65,11 +70,14 @@ export function HeroMoments({
   name,
   locale,
   canWrite,
+  skins = NO_SKINS,
 }: {
   heroId: string
   name: string
   locale: string
   canWrite: boolean
+  /** The hero's skins, which a picture of a moment may name. */
+  skins?: Parameters<typeof momentSkinOptions>[0]
 }) {
   const queryClient = useQueryClient()
   const moments = useQuery({
@@ -94,6 +102,8 @@ export function HeroMoments({
     meta: { silent: true },
   })
   const patchDay = useMemo(() => marketPatchDay(overview.data, "VN"), [overview.data])
+  const skinOptions = useMemo(() => momentSkinOptions(skins), [skins])
+  const skinNames = useMemo(() => new Map(skinOptions.map((skin) => [skin.key, skin.name])), [skinOptions])
   const stops = useMemo(
     () => heroHistoryStops(moments.data?.items ?? [], changes.data ?? [], patchDay),
     [moments.data, changes.data, patchDay],
@@ -158,6 +168,7 @@ export function HeroMoments({
               name={name}
               locale={locale}
               patch={patchName(stop)}
+              skinNames={skinNames}
               actions={
                 canWrite && stop.moment ? (
                   <MomentActions
@@ -177,6 +188,7 @@ export function HeroMoments({
         key={editing === "new" ? "new" : (editing?.id ?? "closed")}
         heroId={heroId}
         moment={editing}
+        skins={skinOptions}
         onClose={() => setEditing(null)}
       />
     </div>
@@ -237,15 +249,21 @@ function HistoryStopRow({
   name,
   locale,
   patch,
+  skinNames,
   actions,
 }: {
   stop: HistoryStop
   name: string
   locale: string
   patch: string | null
+  skinNames: ReadonlyMap<string, string>
   actions: ReactNode
 }) {
-  const date = stop.date ? momentDateText({ happenedOn: stop.date, datePrecision: stop.precision }) : null
+  const date = stop.date
+    ? momentDateText({ happenedOn: stop.date, datePrecision: stop.precision })
+    : stop.moment
+      ? "Chưa rõ ngày"
+      : null
   const text = stop.moment ? momentText(stop.moment, locale) : undefined
   const body = stop.moment ? text?.body : stop.change?.summary
   const formerName = stop.moment?.formerName
@@ -295,7 +313,9 @@ function HistoryStopRow({
         )}
         {text?.title && <h3 className="text-sm leading-5 font-semibold break-words">{text.title}</h3>}
         {body && <p className="type-body whitespace-pre-line text-foreground/80">{body}</p>}
-        {!!stop.moment?.images.length && <MomentImages moment={stop.moment} title={text?.title || name} />}
+        {!!stop.moment?.images.length && (
+          <MomentImages moment={stop.moment} title={text?.title || name} skinNames={skinNames} />
+        )}
         {(patch || stop.moment?.sourceUrl) && (
           <p className="type-meta flex flex-wrap items-center gap-x-4 gap-y-1">
             {patch && (
@@ -321,13 +341,22 @@ function HistoryStopRow({
 }
 
 /** A moment's pictures in a strip, wide art keeping its shape; each opens large among the others. */
-function MomentImages({ moment, title }: { moment: HeroMoment; title: string }) {
+function MomentImages({
+  moment,
+  title,
+  skinNames,
+}: {
+  moment: HeroMoment
+  title: string
+  skinNames: ReadonlyMap<string, string>
+}) {
   const assets = useQueries({
     queries: moment.images.map((image) => ({ ...heroContentAssetQuery(image.assetId), enabled: !!image.assetId })),
   })
+  const captions = moment.images.map((image) => momentImageCaption(image, skinNames))
   const shown = moment.images.flatMap((image, index) => {
     const url = assets[index].data?.currentUrl
-    return url ? [{ assetId: image.assetId, path: url, title: image.label || title }] : []
+    return url ? [{ assetId: image.assetId, path: url, title: captions[index] || title }] : []
   })
   return (
     <ul aria-label="Ảnh" className="flex gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none]">
@@ -343,7 +372,7 @@ function MomentImages({ moment, title }: { moment: HeroMoment; title: string }) 
           >
             <HeroAsset
               id={image.assetId}
-              alt={image.label ?? ""}
+              alt={captions[index] ?? ""}
               className={cn(
                 "w-full rounded-lg border bg-muted/30",
                 shape === "wide" ? "aspect-video" : shape === "tall" ? "aspect-[3/4]" : "aspect-square",
@@ -351,7 +380,7 @@ function MomentImages({ moment, title }: { moment: HeroMoment; title: string }) 
               preview
               gallery={at >= 0 ? { images: shown, index: at } : undefined}
             />
-            {image.label && <span className="type-meta truncate">{image.label}</span>}
+            {captions[index] && <span className="type-meta truncate">{captions[index]}</span>}
           </li>
         )
       })}
@@ -363,10 +392,12 @@ function MomentImages({ moment, title }: { moment: HeroMoment; title: string }) 
 function MomentSheet({
   heroId,
   moment,
+  skins,
   onClose,
 }: {
   heroId: string
   moment: HeroMoment | "new" | null
+  skins: { key: string; name: string }[]
   onClose: () => void
 }) {
   const queryClient = useQueryClient()
@@ -419,7 +450,15 @@ function MomentSheet({
               className="w-full"
               value={form.kind}
               disabled={busy}
-              onChange={(event) => set({ kind: event.target.value as MomentKind })}
+              onChange={(event) => {
+                const kind = event.target.value as MomentKind
+                // Only an old look may stay without a date; another kind asks for one again.
+                set({
+                  kind,
+                  datePrecision:
+                    form.datePrecision === "UNKNOWN" && !mayLeaveDateOut(kind) ? "DAY" : form.datePrecision,
+                })
+              }}
             >
               {MOMENT_KINDS.map(({ key, label }) => (
                 <option key={key} value={key}>
@@ -446,8 +485,8 @@ function MomentSheet({
               <span className="type-label">Ngày</span>
               <Input
                 type="date"
-                value={form.happenedOn}
-                disabled={busy}
+                value={form.datePrecision === "UNKNOWN" ? "" : form.happenedOn}
+                disabled={busy || form.datePrecision === "UNKNOWN"}
                 onChange={(event) => set({ happenedOn: event.target.value })}
               />
             </label>
@@ -456,9 +495,9 @@ function MomentSheet({
               <NativeSelect
                 value={form.datePrecision}
                 disabled={busy}
-                onChange={(event) => set({ datePrecision: event.target.value as MomentPrecision })}
+                onChange={(event) => set({ datePrecision: event.target.value as MomentFormPrecision })}
               >
-                {MOMENT_PRECISIONS.map(({ key, label }) => (
+                {momentPrecisions(form.kind).map(({ key, label }) => (
                   <option key={key} value={key}>
                     {label}
                   </option>
@@ -532,20 +571,48 @@ function MomentSheet({
                     <span className="size-12 shrink-0 overflow-hidden rounded-md border bg-muted/30">
                       <HeroAsset id={image.assetId} alt="" className="size-full" />
                     </span>
-                    <Input
-                      aria-label="Chú thích ảnh"
-                      maxLength={80}
-                      placeholder="Chú thích, ví dụ: Ảnh mặc định cũ"
-                      value={image.label}
-                      disabled={busy}
-                      onChange={(event) =>
-                        set({
-                          images: form.images.map((item, at) =>
-                            at === index ? { ...item, label: event.target.value } : item,
-                          ),
-                        })
-                      }
-                    />
+                    <span className="grid min-w-0 flex-1 gap-1.5">
+                      {/* A picture of a skin is called by the skin's name on the Wiki, in each reader's language. */}
+                      <NativeSelect
+                        aria-label="Trang phục trong ảnh"
+                        className="w-full"
+                        value={image.skinKey}
+                        disabled={busy}
+                        onChange={(event) =>
+                          set({
+                            images: form.images.map((item, at) =>
+                              at === index ? { ...item, skinKey: event.target.value } : item,
+                            ),
+                          })
+                        }
+                      >
+                        <option value="">Không phải trang phục</option>
+                        {skins.map((skin) => (
+                          <option key={skin.key} value={skin.key}>
+                            {skin.name}
+                          </option>
+                        ))}
+                        {image.skinKey && !skins.some((skin) => skin.key === image.skinKey) && (
+                          <option value={image.skinKey}>{image.skinKey}</option>
+                        )}
+                      </NativeSelect>
+                      <Input
+                        aria-label="Chú thích ảnh"
+                        maxLength={80}
+                        placeholder={
+                          image.skinKey ? "Ghi chú sau tên, ví dụ: 2017–2018" : "Chú thích, ví dụ: Biểu tượng chiêu cũ"
+                        }
+                        value={image.label}
+                        disabled={busy}
+                        onChange={(event) =>
+                          set({
+                            images: form.images.map((item, at) =>
+                              at === index ? { ...item, label: event.target.value } : item,
+                            ),
+                          })
+                        }
+                      />
+                    </span>
                     <Button
                       type="button"
                       size="icon-sm"
@@ -584,7 +651,7 @@ function MomentSheet({
                       current.images.some((image) => image.assetId === assetId) ||
                       current.images.length >= MAX_MOMENT_IMAGES
                         ? current
-                        : { ...current, images: [...current.images, { assetId, label: "" }] },
+                        : { ...current, images: [...current.images, { assetId, label: "", skinKey: "" }] },
                     )
                   }
                 />
