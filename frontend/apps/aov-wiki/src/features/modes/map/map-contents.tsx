@@ -118,7 +118,7 @@ export function MapContents({
     strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2 })
   }, [read])
   return (
-    <nav ref={bar} className="wiki-map-contents" aria-label={text("Trên trang này", "On this page")}>
+    <nav ref={bar} className="wiki-map-contents" data-under-header aria-label={text("Trên trang này", "On this page")}>
       <ul>
         {parts.map((part) => (
           <li key={part}>

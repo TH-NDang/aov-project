@@ -123,7 +123,7 @@ export function WikiPageScrollbar() {
   }, [])
 
   return (
-    <div ref={trackRef} className="wiki-page-scrollbar" aria-hidden="true" hidden>
+    <div ref={trackRef} className="wiki-page-scrollbar" data-under-header aria-hidden="true" hidden>
       <div ref={thumbRef} className="wiki-page-scrollbar-thumb" />
     </div>
   )
