@@ -1809,6 +1809,26 @@ cấm. Ván trong hệ thống ghi theo điều đúng (thường xem từ video
 
 Câu chữ của từng loại sai nằm một chỗ ở `correctionWords` của community-contracts, Stream và Admin cùng dùng.
 
+### Lưu ý cho người làm sau
+
+Người dùng yêu cầu ghi lại ngày 19/12/2026 để sau này không hiểu lầm:
+
+- **Trang nguồn không phải chuẩn.** Liquipedia là nơi lấy dữ liệu, và có ván ghi sai. Ván của hệ thống khác trang nguồn thì xem
+  `sourceCorrections` của ván trước, đừng coi ngay là lỗi của hệ thống.
+- **Không chép đè.** Lần nhập lại hay công cụ nào cũng không được lấy đội hình, lượt cấm từ trang nguồn ghi đè lên ván có
+  `sourceCorrections`. Trang nguồn được sửa sau thì chỉ bỏ điểm đã cũ, đội hình giữ nguyên.
+- **Điều gì đáng tin hơn:** màn cấm chọn và tên tuyển thủ trong video, rồi tới luật của giải, sau cùng là trang nguồn. Sửa theo luật mà
+  không có video thì nói rõ trong `note`. Không đủ căn cứ thì để nguyên và hỏi người dùng, không đoán.
+- **Dấu hiệu trang nguồn ghi sai:** một tướng vừa được chọn vừa bị cấm, một tướng ở cả hai đội, hoặc một đội chọn lại tướng trong loạt ở
+  giải cấm chọn toàn cục (trừ ván cuối của loạt). Giải cũ và vài giải giao hữu cho phép những điều này, nên xem `draftRule` của giai
+  đoạn trước.
+- **Một bên thiếu lượt cấm** thường do lần nhập đã bỏ lượt cấm trùng với tướng được chọn. Khi đó lượt cấm thường đúng, còn lượt chọn
+  mới là chỗ sai.
+- **Ngược đội hình của hai đội:** đổi ván này hay đổi mọi ván còn lại của loạt đều hết tướng trùng, nên luật không cho biết ván nào sai.
+  Phải xem tên tuyển thủ trong video. `winner` là bên (xanh hay đỏ), không phải đội: nếu sửa bằng cách đổi đội của hai bên thì đổi cả
+  `winner`.
+- **Sửa ván và ghi điểm sai trong cùng một lần lưu**, rồi công bố lại ván đó.
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
