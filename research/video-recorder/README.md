@@ -132,7 +132,10 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   Mỗi khung bỏ một phiếu; cần ít nhất 2 khung và 60% số phiếu của tướng đó đồng ý. Một tuyển thủ đọc được trên hai
   tướng cùng đội thì bỏ cả hai. Tuyển thủ chỉ điền vào ô chưa có ai (ô đã có người khác được liệt kê để xem); phép bổ
   trợ và phù hiệu chính chỉ từ 2021, điền vào ô còn trống, phù hiệu ghi là một phần của bộ (`PARTIAL`) với ghi chú
-  "Phát sóng chỉ hiện phù hiệu chính cấp 3.".
+  "Phát sóng chỉ hiện phù hiệu chính cấp 3.". Người đi rừng luôn mang Trừng trị, nhưng phát sóng vẽ các dạng nâng cấp
+  của nó (như Tê tái, chớp trắng trên nền tím) mà bộ đọc nhận nhầm là Dịch chuyển, Cấp cứu hay Tốc biến, hoặc bỏ trống
+  khi biểu tượng đang hồi: `apply_fills.py` ghi Trừng trị cho người đi rừng của đội chưa ai có Trừng trị khi phép bổ
+  trợ của đội đó vừa được điền.
 
 - **AIC 2026** (`aic.py`): chung kết thế giới 2026 vẽ mọi màn hình theo kiểu riêng, nên có bộ đọc riêng theo chỗ cố
   định. Cấm chọn là dải mười thẻ sát đáy hình, nhận ra nhờ mép ngoài của mười thẻ mang màu hai đội; thẻ đã chọn là ảnh
