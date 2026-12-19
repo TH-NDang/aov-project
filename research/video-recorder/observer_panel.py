@@ -270,9 +270,16 @@ def player_of(text: str, people: list[dict]):
     return best
 
 
-def icons_of(frame, row: Row, kit: PanelKit, size: int | None = None) -> dict:
+def candidates(kit: PanelKit, kind: str, spells: set[str] | None = None) -> list[str]:
+    """The catalogue things of a kind an icon is matched with: for spells, only those the game's patch has when known
+    (a spell added later, such as Teleport, would otherwise take the place of one drawn otherwise on the broadcast)."""
+    return [t for t in getattr(kit, kind) if kind != "spells" or spells is None or t in spells]
+
+
+def icons_of(frame, row: Row, kit: PanelKit, size: int | None = None, spells: set[str] | None = None) -> dict:
     """The spell and the main emblem in the head's row: the best clear match of each kind beside the head. size: the
-    side of the panel's heads (all are drawn alike; a single head may match a little small), else the row's."""
+    side of the panel's heads (all are drawn alike; a single head may match a little small), else the row's. spells:
+    the spells the game's patch has, None for every one."""
     w = frame.shape[1]
     s = size or row.size
     top, bottom = max(0, row.y - int(0.15 * s)), row.y + int(1.15 * s)
@@ -284,7 +291,7 @@ def icons_of(frame, row: Row, kit: PanelKit, size: int | None = None) -> dict:
     sizes = sorted({max(10, int(s * f)) for f in (0.7, 0.8, 0.9, 1.0, 1.1)})
     out = {}
     for kind in ("spells", "emblems"):
-        ranked = _ranked(area, kit, kind, list(getattr(kit, kind)), sizes, ICON_EDGE)
+        ranked = _ranked(area, kit, kind, candidates(kit, kind, spells), sizes, ICON_EDGE)
         if ranked and ranked[0][0] >= ICON_SCORE and (len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= ICON_MARGIN):
             out[kind] = ranked[0][3]
     return out
@@ -298,10 +305,11 @@ def _decided(counter: Counter):
 
 
 def read(frames, sides: dict[str, list[str]], people: dict[str, list[dict]], kit: PanelKit, text_reader,
-         with_icons: bool) -> dict:
+         with_icons: bool, allowed: set[str] | None = None) -> dict:
     """frames: (second, frame) of play, any iterable (one frame is held at a time); sides: side -> its heroes' ids;
-    people: side -> that team's players. Returns {players: [{side, heroId, playerId, text, votes}],
-    spells, emblems: [{side, heroId, id, name, votes}], frames, notes}."""
+    people: side -> that team's players; allowed: the spells the game's patch has, None for every one. Returns
+    {players: [{side, heroId, playerId, text, votes}], spells, emblems: [{side, heroId, id, name, votes}], frames,
+    notes}."""
     players, texts = defaultdict(Counter), defaultdict(Counter)
     spells, emblems = defaultdict(Counter), defaultdict(Counter)
     seen = used = read_rows = 0
@@ -322,7 +330,7 @@ def read(frames, sides: dict[str, list[str]], people: dict[str, list[dict]], kit
             if player:
                 players[key][player["id"]] += 1
             if with_icons:
-                got = icons_of(frame, r, kit, size)
+                got = icons_of(frame, r, kit, size, allowed)
                 if "spells" in got:
                     spells[key][got["spells"]] += 1
                 if "emblems" in got:

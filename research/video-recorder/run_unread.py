@@ -472,21 +472,48 @@ def year_of(game: dict) -> int | None:
     return datetime.datetime.fromtimestamp(at / 1000 if at > 1e11 else at, datetime.timezone.utc).year
 
 
+def day_of(game: dict) -> str | None:
+    """The day (yyyy-mm-dd, UTC) the game started, else the day its series was scheduled."""
+    for at in ((game.get("content") or {}).get("startedAt"), game.get("scheduledAt")):
+        try:
+            at = float(at)
+        except (TypeError, ValueError):
+            continue
+        return datetime.datetime.fromtimestamp(at / 1000 if at > 1e11 else at, datetime.timezone.utc).date().isoformat()
+    return None
+
+
+def spells_of(game: dict) -> set[str] | None:
+    """The spells the Wiki has at the patch in force on the game's day, which the panel's spell icons are matched
+    with; None (every spell) when the day or the patch is not known or the Wiki cannot be reached."""
+    content = game.get("content") or {}
+    day = day_of(game)
+    if not day:
+        return None
+    region, locale = content.get("region") or "VN", content.get("locale") or "vi-VN"
+    try:
+        return catalog.spells_at(run_build.WIKI, region, locale, catalog.patch_on(run_build.WIKI, region, day, locale))
+    except (OSError, ValueError, KeyError) as error:
+        log(game["id"][:8], "spells of the patch not read, every spell kept:", repr(error)[:160])
+        return None
+
+
 def read_panel(dk: DraftKit, source: dash.DashSource, game: dict, found: dict) -> dict:
     """Who played each hero of the game, read on the observer panel, with spells and main emblems for the years whose
-    builds are read."""
+    builds are read. Spells are matched only with those of the game's patch."""
     content = dk.names.resolved(game["content"])
     sides = lanes_of(content)
     people = people_by_side(content, games.roster(game["id"]))
     year = year_of(game)
     with_icons = year is not None and year >= BUILDS_FROM_YEAR
+    spells = spells_of(game) if with_icons else None
     frames = source.keyframes(observer_panel.play_seconds(found, PANEL_FRAMES), 1920, 1080)
     if year is not None and year >= aic.FROM_YEAR:
         frames = list(frames)
-        board = aic.read_board(frames, sides, people, dk.panel, dk.text, with_icons)
+        board = aic.read_board(frames, sides, people, dk.panel, dk.text, with_icons, spells)
         if board is not None:
             return board
-    return observer_panel.read(frames, sides, people, dk.panel, dk.text, with_icons)
+    return observer_panel.read(frames, sides, people, dk.panel, dk.text, with_icons, spells)
 
 
 def reads_panel(game: dict) -> bool:
