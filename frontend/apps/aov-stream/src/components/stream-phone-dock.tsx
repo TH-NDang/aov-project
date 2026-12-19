@@ -1,7 +1,8 @@
-import { forwardRef, type ComponentPropsWithoutRef } from "react"
+import { forwardRef, useId, type ComponentPropsWithoutRef } from "react"
 import { Link, useLocation } from "react-router"
-import { PhoneDock } from "@aov/ui/components/phone-dock"
+import { PhoneDock, tapLitPlace } from "@aov/ui/components/phone-dock"
 import { GameIcon, type GameIconName } from "@aov/ui/components/game-icons"
+import { useUnreadCount } from "../lib/community-queries"
 import { useCommunitySession } from "../lib/stream-auth"
 import { CREATORS_PATH, inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
 import { useOwnProfile } from "../lib/profile-api"
@@ -46,19 +47,28 @@ const PLACES: Place[] = [
   },
 ]
 
-/** The account sheet's own button, drawn as a place of the bar: the reader's picture once signed in. */
+/**
+ * The account sheet's own button, drawn as a place of the bar: the reader's picture once signed in, with a dot while
+ * notifications wait unread. The top bar's bell stays the way to them; the dot only tells the thumb they are there.
+ */
 const AccountButton = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(
   function AccountButton(props, ref) {
     const { text } = useStreamLocale()
     const session = useCommunitySession()
     const profile = useOwnProfile()
-    const picture = session.status === "authenticated" ? profile.data?.avatarUrl : undefined
+    // The bell's own count, from the same query: no request of its own.
+    const unread = useUnreadCount().data?.unread ?? 0
+    const dot = useId()
+    const signedIn = session.status === "authenticated"
+    const picture = signedIn ? profile.data?.avatarUrl : undefined
+    const waiting = signedIn && unread > 0
     return (
       <button
         ref={ref}
         type="button"
         className="sd-place"
         aria-label={text("Tài khoản và cài đặt", "Account and settings")}
+        aria-describedby={waiting ? dot : undefined}
         {...props}
       >
         <span className="sd-mark">
@@ -66,6 +76,14 @@ const AccountButton = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"bu
             <img className="sd-avatar" src={picture} alt="" width={26} height={26} />
           ) : (
             <StreamIcon name="user" size={22} />
+          )}
+          {waiting && (
+            <span
+              id={dot}
+              className="sd-dot"
+              role="img"
+              aria-label={text("Có thông báo chưa đọc", "Unread notifications")}
+            />
           )}
         </span>
         <span className="sd-name">{text("Tôi", "Me")}</span>
@@ -90,8 +108,8 @@ export function StreamPhoneDock({
   listedAt?: string
 }) {
   const { text } = useStreamLocale()
-  const { pathname } = useLocation()
-  const at = listedAt?.split("?")[0] ?? pathname
+  const location = useLocation()
+  const at = listedAt?.split("?")[0] ?? location.pathname
   const place = (item: Place) => {
     const here = item.here(at)
     const to = item.here === inPeoplePlace ? lastPeopleList() : item.to
@@ -101,12 +119,8 @@ export function StreamPhoneDock({
         to={to}
         className="sd-place"
         aria-current={here ? "page" : undefined}
-        // A second tap on the open place takes its list back to the top, as a phone's own tab bars do.
-        onClick={(event) => {
-          if (!here || pathname !== to) return
-          event.preventDefault()
-          window.scrollTo({ top: 0, behavior: "smooth" })
-        }}
+        // A tap on the lit place goes back to its first page, and there takes it back to the top.
+        onClick={(event) => here && tapLitPlace(event, location, to)}
       >
         <span className="sd-mark">
           <GameIcon name={item.icon} size={22} />

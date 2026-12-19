@@ -1,0 +1,86 @@
+/* What a source writes wrong, right under the link to it: a plain soft panel, readable without opening the source. */
+.tn-wrong-source {
+  display: grid;
+  max-width: 72ch;
+  margin: 4px 0 8px;
+  padding: 10px 12px;
+  gap: 6px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-plate);
+  color: var(--hub-text);
+  font-size: 13px;
+  line-height: 20px;
+}
+.tn-wrong-source > :is(h3, summary) {
+  display: flex;
+  margin: 0;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tn-wrong-source > :is(h3, summary) > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--aov-warning);
+}
+.tn-wrong-source > summary {
+  min-height: 24px;
+  align-items: center;
+  cursor: pointer;
+}
+.tn-wrong-source > summary > svg {
+  margin-top: 0;
+}
+.tn-wrong-source > summary > span {
+  flex: 1;
+}
+.tn-wrong-source > summary > svg:last-child {
+  color: var(--hub-muted);
+}
+.tn-wrong-source[open] > summary > svg:last-child {
+  rotate: 180deg;
+}
+.tn-wrong-source > summary:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-wrong-source > summary:focus-visible {
+  border-radius: var(--hub-radius-sm);
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 4px;
+}
+.tn-wrong-source a {
+  color: var(--hub-accent-strong);
+  font-weight: 600;
+}
+.tn-wrong-source a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-wrong-source a > svg {
+  display: inline;
+  margin-left: 4px;
+  vertical-align: -2px;
+}
+.tn-wrong-points {
+  display: grid;
+  margin: 0;
+  padding: 0 0 0 24px;
+  gap: 6px;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+/* A finger needs room around a link that stands in a sentence. */
+@media (pointer: coarse) {
+  .tn-wrong-source > summary {
+    min-height: 40px;
+  }
+  .tn-wrong-points {
+    gap: 12px;
+  }
+  .tn-wrong-points a {
+    padding: 6px 0;
+  }
+}

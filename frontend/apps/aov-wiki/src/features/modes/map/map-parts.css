@@ -34,8 +34,8 @@
 }
 .wiki-map-areas-toggle[aria-pressed="true"] {
   border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
-  background: color-mix(in srgb, var(--aov-wiki-gold) 16%, var(--aov-wiki-panel-deep));
-  color: var(--aov-wiki-gold-bright);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
 }
 
 /* ---------- Lanes ---------- */
@@ -68,12 +68,15 @@
   cursor: pointer;
 }
 .wiki-map-lane-choice svg {
-  color: var(--aov-wiki-gold);
+  color: var(--aov-muted);
 }
 .wiki-map-lane-choice[aria-pressed="true"] {
   border-color: var(--wiki-edge);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--aov-wiki-gold) 26%, transparent), transparent);
-  color: var(--aov-wiki-gold-bright);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+}
+.wiki-map-lane-choice[aria-pressed="true"] svg {
+  color: var(--aov-accent);
 }
 
 /* ---------- Reminder ---------- */
@@ -106,7 +109,7 @@
 }
 .wiki-map-reminder-body strong {
   font: 700 1rem/1.25rem var(--wiki-font-display);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   font-variant-numeric: tabular-nums;
 }
 .wiki-map-reminder-body span {

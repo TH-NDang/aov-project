@@ -36,12 +36,25 @@
   -webkit-tap-highlight-color: transparent;
 }
 .sd-mark {
+  position: relative;
   display: grid;
   width: 52px;
   height: 30px;
   place-items: center;
   border-radius: var(--aov-radius-pill);
   transition: background-color 150ms ease-out;
+}
+/* Unread notifications: the bell's accent as a dot at the mark's upper right, ringed in the bar's colour. */
+.sd-dot {
+  position: absolute;
+  top: 1px;
+  right: 11px;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--hub-bar);
+  border-radius: 50%;
+  background: var(--hub-accent);
 }
 .sd-avatar {
   width: 26px;

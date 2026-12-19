@@ -17,7 +17,8 @@
     "./prize-lines": "./src/prize-lines.ts",
     "./post-subjects": "./src/post-subjects.ts",
     "./prize-money": "./src/prize-money.ts",
-    "./roster-members": "./src/roster-members.ts"
+    "./roster-members": "./src/roster-members.ts",
+    "./source-corrections": "./src/source-corrections.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

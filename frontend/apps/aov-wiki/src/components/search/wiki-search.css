@@ -87,7 +87,7 @@
   box-shadow: 0 18px 40px -24px rgb(0 0 0 / 90%);
 }
 .wiki-search[data-size="hero"] .wiki-search-icon {
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 /* The compact header turns into this field while searching: a soft round fill, like the wide bar's field. */
 .wiki-search[data-size="sheet"] {

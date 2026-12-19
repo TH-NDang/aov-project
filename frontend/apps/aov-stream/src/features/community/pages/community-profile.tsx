@@ -93,6 +93,8 @@ export function CommunityProfilePage() {
   const bar = (
     <PageBar
       title={profile.data ? barTitle(profile.data, text) : text("Trang", "Page")}
+      name={profile.data?.content?.name}
+      up={profile.data && profileListPath(profile.data)}
       menu={profile.data && <ProfileBarMenu profile={profile.data} />}
     />
   )

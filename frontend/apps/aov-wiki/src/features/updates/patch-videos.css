@@ -23,7 +23,7 @@
   color: var(--aov-text);
 }
 .wiki-patch-videos h2 svg {
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 .wiki-patch-videos h2 small {
   font: var(--wiki-type-meta);
@@ -95,8 +95,8 @@
   white-space: nowrap;
 }
 .wiki-patch-video-tag[data-hero] {
-  box-shadow: inset 0 0 0 1px var(--wiki-edge);
-  color: var(--aov-accent-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 40%, transparent);
+  color: var(--aov-text);
 }
 /* The release: a narrow upright gate with the day, the width of a thumb on a phone. */
 .wiki-patch-video-gate {
@@ -107,9 +107,9 @@
   gap: 6px;
   align-self: stretch;
   scroll-snap-align: center;
-  border-inline: 2px solid var(--wiki-edge);
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--aov-accent) 14%, transparent), transparent);
-  color: var(--aov-accent-strong);
+  border-inline: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
+  background: var(--aov-raised);
+  color: var(--aov-text);
 }
 /* A release still to come: a dashed gate, the way ahead not yet open. */
 .wiki-patch-video-gate[data-coming] {
@@ -138,7 +138,7 @@
   border-radius: var(--aov-radius-pill);
   padding: 0 10px;
   background: none;
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
   cursor: pointer;
 }
 .wiki-patch-hero-video:focus-visible {

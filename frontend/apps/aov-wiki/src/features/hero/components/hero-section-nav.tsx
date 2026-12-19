@@ -6,33 +6,17 @@ import { WikiIcon } from "../../../components/wiki-icon"
 import { scrollFade } from "../../../components/scroll-fade"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import { activeSection } from "../../../lib/hero-section-position"
+import { HERO_SECTIONS, type HeroSection } from "../model/hero-sections"
 import "./hero-section-nav.css"
 import { WikiTip } from "../../../components/wiki-tip"
-
-/** Every section a hero page can have, in the wide layout's order. Those missing from a given hero are left out. */
-const SECTIONS = [
-  { id: "wiki-hero-overview", vi: "Tổng quan", en: "Overview" },
-  { id: "wiki-hero-stats", vi: "Chỉ số", en: "Stats" },
-  { id: "wiki-hero-lore", vi: "Cốt truyện", en: "Lore" },
-  // Shorter than the section's own title, so the entry keeps to one line in the side column.
-  { id: "wiki-version-changes", vi: "Thay đổi", en: "Changes" },
-  { id: "wiki-kit-title", vi: "Bộ kỹ năng", en: "Abilities" },
-  { id: "wiki-hero-traits", vi: "Đặc tính", en: "Traits" },
-  { id: "wiki-hero-evaluation", vi: "Đánh giá", en: "Assessment" },
-  { id: "wiki-hero-builds", vi: "Build đề cử", en: "Recommended builds" },
-  { id: "wiki-hero-skins", vi: "Trang phục", en: "Skins" },
-  { id: "wiki-hero-history", vi: "Lịch sử", en: "History" },
-  { id: "hero-videos", vi: "Video", en: "Videos" },
-  { id: "hero-posts", vi: "Bài viết", en: "Posts" },
-  { id: "wiki-hero-related-title", vi: "Tướng cùng vị trí", en: "Same lane" },
-]
 
 /** Far enough below the sticky header that a section counts as being read once its heading settles under it. */
 const READING_LINE = 120
 
 const pageTop = (id: string) => document.getElementById(id)?.getBoundingClientRect().top ?? 0
 
-function goToSection(id: string) {
+/** Brings a part of the page under the header, opening it when it is folded, and moves the keyboard there. */
+export function goToSection(id: string) {
   const target = document.getElementById(id)
   if (!target) return
   if (target instanceof HTMLDetailsElement) target.open = true
@@ -49,7 +33,7 @@ function SectionLinks({
   active,
   onPick,
 }: {
-  sections: typeof SECTIONS
+  sections: readonly HeroSection[]
   active?: string
   onPick: (id: string) => void
 }) {
@@ -125,7 +109,9 @@ export function HeroSectionNav({ lead }: { lead?: ReactNode }) {
     // Several sections load on their own schedule or hide when empty, so the list follows what is really there.
     const read = () =>
       setPresent((current) => {
-        const found = SECTIONS.filter((section) => document.getElementById(section.id)).map((section) => section.id)
+        const found = HERO_SECTIONS.filter((section) => document.getElementById(section.id)).map(
+          (section) => section.id,
+        )
         // The single column has its own order, and the list follows what the reader sees.
         const next = layout === "compact" ? found.sort((a, b) => pageTop(a) - pageTop(b)) : found
         return next.join() === current.join() ? current : next
@@ -162,7 +148,7 @@ export function HeroSectionNav({ lead }: { lead?: ReactNode }) {
     }
   }, [present])
 
-  const sections = present.flatMap((id) => SECTIONS.filter((section) => section.id === id))
+  const sections = present.flatMap((id) => HERO_SECTIONS.filter((section) => section.id === id))
   const worthShowing = sections.length > 1
 
   return (

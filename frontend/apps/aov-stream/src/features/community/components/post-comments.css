@@ -226,3 +226,18 @@
   color: var(--hub-text);
   font-weight: 600;
 }
+/* A phone: like, reply and the menu on a finger's height, and the box in 16px, so an iPhone does not zoom into it. */
+@media (max-width: 899.98px) {
+  .pc-act {
+    min-height: 40px;
+    padding-inline: 8px;
+  }
+  .pc-more {
+    width: 40px;
+    height: 40px;
+  }
+  .pc-field > textarea {
+    font-size: 16px;
+    line-height: 20px;
+  }
+}

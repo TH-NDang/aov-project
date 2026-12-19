@@ -181,7 +181,7 @@
   cursor: pointer;
 }
 .wiki-guide-builder-actions button:hover {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
 }
 .wiki-guide-carry-toggle {
   font-weight: 700;
@@ -247,8 +247,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent-strong);
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
 }
 .wiki-guide-builder-slot[data-extra] {
   border-color: color-mix(in srgb, var(--wiki-edge) 55%, transparent);
@@ -480,7 +480,8 @@
   color: var(--aov-text);
 }
 .wiki-guide-my-lineups a:hover {
-  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 @media (max-width: 899.98px) {
   .wiki-guide-builder {

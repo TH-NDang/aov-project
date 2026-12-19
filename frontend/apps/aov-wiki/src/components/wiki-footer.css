@@ -70,7 +70,7 @@
 }
 .wiki-footer-links li > a:is(:hover, :focus-visible) {
   background: none;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-footer-note {
   padding-block: 12px 16px;

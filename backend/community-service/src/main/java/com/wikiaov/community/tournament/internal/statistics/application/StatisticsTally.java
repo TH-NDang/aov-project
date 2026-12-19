@@ -1,12 +1,16 @@
 package com.wikiaov.community.tournament.internal.statistics.application;
 
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Side;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceCorrection;
 import com.wikiaov.community.tournament.internal.statistics.application.HeroRoll.Hero;
+import com.wikiaov.community.tournament.internal.statistics.application.StatisticsViews.CorrectedGame;
 import com.wikiaov.community.tournament.internal.statistics.application.StatisticsViews.GameLength;
 import com.wikiaov.community.tournament.internal.statistics.application.StatisticsViews.GameStatistics;
 import com.wikiaov.community.tournament.internal.statistics.application.StatisticsViews.HeroCount;
 import com.wikiaov.community.tournament.internal.statistics.application.StatisticsViews.MvpCount;
 import com.wikiaov.community.tournament.internal.statistics.domain.PublishedLineup;
+import com.wikiaov.community.tournament.internal.statistics.domain.PublishedLineup.Known;
 import com.wikiaov.community.tournament.internal.statistics.domain.PublishedLineup.LineupSide;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -15,6 +19,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Counts the published games of one competition (spec 04, hero statistics of a competition). The games come newest
@@ -36,6 +41,7 @@ final class StatisticsTally {
     private final Map<Hero, Counts> counts = new HashMap<>();
     private final Map<UUID, Integer> mvps = new HashMap<>();
     private final List<GameLength> lengths = new ArrayList<>();
+    private final List<CorrectedGame> corrected = new ArrayList<>();
     private int decided;
     private int blueWins;
     private int withBans;
@@ -66,6 +72,9 @@ final class StatisticsTally {
         }
         if (game.mvpPlayerId() != null) {
             mvps.merge(game.mvpPlayerId(), 1, Integer::sum);
+        }
+        if (!game.sourceCorrections().isEmpty()) {
+            corrected.add(corrected(game));
         }
 
         for (var side : game.sides()) {
@@ -114,7 +123,23 @@ final class StatisticsTally {
                 counts.entrySet().stream().map(entry -> entry.getValue().of(entry.getKey()))
                         .sorted(MOST_PRESENT_FIRST).toList(),
                 mvps.entrySet().stream().map(entry -> new MvpCount(entry.getKey(), entry.getValue()))
-                        .sorted(MOST_GAMES_FIRST).limit(MAX_MVPS).toList());
+                        .sorted(MOST_GAMES_FIRST).limit(MAX_MVPS).toList(),
+                List.copyOf(corrected));
+    }
+
+    private static CorrectedGame corrected(PublishedLineup game) {
+        var known = game.catalog().heroes();
+        var corrections = game.sourceCorrections().stream()
+                .map(point -> new SourceCorrection(point.sourceUrl(), point.fault(), point.teamId(),
+                        named(known, point.written()), named(known, point.correct()), point.evidenceUrl(),
+                        point.evidenceSecond(), point.checkedOn(), point.note()))
+                .toList();
+
+        return new CorrectedGame(game.id(), game.seriesId(), game.number(), corrections);
+    }
+
+    private static @Nullable Selection named(List<Known> catalog, @Nullable Selection hero) {
+        return hero == null ? null : new Selection(hero.id(), Known.nameOf(catalog, hero));
     }
 
     private static final class Counts {

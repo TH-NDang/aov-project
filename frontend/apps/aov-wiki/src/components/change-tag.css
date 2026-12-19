@@ -11,7 +11,6 @@
 .wiki-change-tag-word {
   font: italic 700 0.75rem/1 var(--wiki-font-display);
   letter-spacing: 0.02em;
-  text-shadow: 0 0 8px color-mix(in srgb, var(--change-tone) 45%, transparent);
 }
 /* The mark of a kind: a glyph in a soft disc of the kind's colour; the glyph sets its own whole-pixel size. */
 .wiki-change-mark {
@@ -44,7 +43,7 @@
 }
 .wiki-change-tag[data-tone="new"],
 .wiki-change-mark[data-tone="new"] {
-  --change-tone: var(--aov-accent);
+  --change-tone: var(--aov-text);
 }
 /* Several kinds side by side, each with how many entries it covers. */
 .wiki-change-tally {

@@ -59,6 +59,17 @@ export function pathOf(address: string) {
   return address.split(/[?#]/u)[0] || "/"
 }
 
+/** Whether the page in view stands exactly at `address`: the same path, the same query in any order, the same fragment. */
+export function standsAt(page: { pathname: string; search: string; hash: string }, address: string) {
+  const target = new URL(address, "https://page.invalid")
+  const query = (search: string) => {
+    const params = new URLSearchParams(search)
+    params.sort()
+    return params.toString()
+  }
+  return page.pathname === target.pathname && query(page.search) === query(target.search) && page.hash === target.hash
+}
+
 /**
  * This tab's trail for one app, kept in session storage under `key` so it outlasts a reload. A browser that keeps
  * nothing starts each visit without it, and a link up then opens its page anew, at its top.

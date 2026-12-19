@@ -29,7 +29,7 @@
   }
 }
 .wiki-cooldown-chip[data-state="open"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge-bright);
   color: var(--aov-text);
 }
 .wiki-cooldown-chip[data-state="open"] > svg,
@@ -37,7 +37,7 @@
   color: var(--aov-accent);
 }
 .wiki-cooldown-chip:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 .wiki-cooldown-chip-cut {

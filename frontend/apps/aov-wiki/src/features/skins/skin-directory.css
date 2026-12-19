@@ -13,7 +13,8 @@
 .wiki-skin-toolbar {
   position: sticky;
   z-index: 15;
-  top: var(--wiki-header-height);
+  top: var(--wiki-sticky-top);
+  transition: top var(--wiki-tuck-motion);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
@@ -88,7 +89,7 @@
   border-radius: 0 5px 5px 0;
 }
 .wiki-skin-filter-clear:hover {
-  background: color-mix(in srgb, var(--aov-accent) 16%, transparent);
+  background: color-mix(in srgb, var(--aov-text) 10%, transparent);
 }
 /* A hero's face, round. */
 .wiki-skin-filter-art {
@@ -181,12 +182,12 @@
   align-items: center;
   gap: 5px;
   padding-inline: 6px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-meta);
   white-space: nowrap;
 }
 .wiki-skin-clear:hover {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -345,13 +346,13 @@
   align-items: center;
   gap: 6px;
   margin-left: auto;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-category);
   text-decoration: none;
   white-space: nowrap;
 }
 .wiki-skin-group-link:hover {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -530,14 +531,14 @@
 }
 .wiki-skin-more > svg {
   margin-top: 10px;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 @media (hover: hover) and (pointer: fine) {
   .wiki-skin-card .wiki-skin-art > img {
     transition: opacity 180ms ease-out;
   }
   .wiki-skin-card:hover .wiki-skin-card-name {
-    color: var(--aov-accent-strong);
+    color: var(--aov-text);
   }
 }
 

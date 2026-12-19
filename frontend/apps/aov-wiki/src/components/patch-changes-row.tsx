@@ -29,19 +29,22 @@ export function groupedChanges<T extends ChangedSubject>(entries: readonly T[], 
 
 /**
  * The title of a list of changes and the notes it leads to: the version on screen by its day, or the whole season when
- * a season is read without a version.
+ * a season is read without a version. `short` names only the version or the season, for a line that adds its count.
  */
-export function PatchChangesTitle() {
+export function PatchChangesTitle({ short = false }: { short?: boolean }) {
   const { locale, patchVariantId, seasonId, options, region, regions } = useWikiContext()
   const wholeSeason = !!seasonId && !patchVariantId
   const patch = options?.patches.find((item) => (patchVariantId ? item.id === patchVariantId : item.isCurrent))
   const season = options?.seasons.find((item) => item.id === seasonId)?.displayName
   const day = patch?.regionalDate
+  if (wholeSeason && short)
+    return season ? wikiText(locale, `Mùa ${season}`, `Season ${season}`) : wikiText(locale, "Mùa này", "This season")
   if (wholeSeason) return wikiText(locale, `Thay đổi trong mùa ${season ?? ""}`, `Changed in ${season ?? "the season"}`)
+  if (!day && short) return wikiText(locale, "Bản này", "This version")
   if (!day) return wikiText(locale, "Thay đổi ở bản này", "Changed in this version")
   return (
     <>
-      {wikiText(locale, "Thay đổi ở bản ", "Changed in version ")}
+      {short ? wikiText(locale, "Bản ", "Version ") : wikiText(locale, "Thay đổi ở bản ", "Changed in version ")}
       <LocalTime
         value={day}
         sourceTimeZone={regions.find((market) => market.code === region)?.timeZone}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { shapeOf, turnedOver } from "../src/lib/watch-shape.ts"
+import { shapeOf, turnedOver, wholeScreen } from "../src/lib/watch-shape.ts"
 import type { RoomBar } from "../src/lib/watch-types.ts"
 
 /** The room in one line, as the table of the windows has it. */
@@ -129,4 +129,14 @@ test("the chat of a live broadcast stands beside the video on a wide window and 
   assert.equal(room(1440, 789, "CHAT"), "side 1120 × 630 320 0 roomy")
   assert.equal(room(390, 664, "CHAT"), "stack, phone 390 × 219 390 0 roomy")
   assert.equal(room(844, 390, "CHAT"), "turned 580 × 326 264 0 tight")
+})
+
+test("a phone on its side gives the room the whole screen, and the bar at the bottom gives way", () => {
+  assert.equal(wholeScreen({ width: 844, height: 390 }), true)
+  assert.equal(wholeScreen({ width: 667, height: 375 }), true)
+})
+
+test("an upright phone and a wide window keep the bar at the bottom where they have one", () => {
+  assert.equal(wholeScreen({ width: 390, height: 844 }), false)
+  assert.equal(wholeScreen({ width: 1280, height: 720 }), false)
 })

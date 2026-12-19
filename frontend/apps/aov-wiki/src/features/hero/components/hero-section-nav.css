@@ -132,7 +132,7 @@
   /* See-through like the header's round buttons: the page shows behind it, blurred so the mark stays readable. */
   background: color-mix(in srgb, var(--aov-popover) 50%, transparent);
   backdrop-filter: blur(8px);
-  color: var(--aov-accent);
+  color: var(--aov-text);
   box-shadow: 0 4px 14px color-mix(in srgb, var(--aov-bg) 35%, transparent);
   transition:
     transform 220ms ease-out,

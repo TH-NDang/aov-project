@@ -161,7 +161,7 @@ public class GameRecords {
                 resolved.seasonId(), resolved.patchVariantId(), content.startedAt(), content.durationSeconds(),
                 content.winner(), content.sourceUrl(), content.sourceTimestampSeconds(), content.note(),
                 content.sides(), content.includeUnscoped(), content.timeline(), content.draft(), content.mvpPlayerId(),
-                content.otherVideos());
+                content.otherVideos(), content.sourceCorrections());
         var snapshot = new PublishedGame(id, Instant.now(), frozen, Map.copyOf(teamCopies), Map.copyOf(playerCopies),
                 usedCatalog(content, catalog), match.getContent(), tournament.getContent(), resolved, !open.isEmpty());
         row.publish(snapshot, actor);
@@ -244,6 +244,11 @@ public class GameRecords {
                 });
             }
         }
+        // A hero only the source names is still named to the reader.
+        content.sourceCorrections().forEach(correction -> {
+            add(heroIds, correction.written());
+            add(heroIds, correction.correct());
+        });
         return new Catalog(used(catalog.heroes(), heroIds), used(catalog.items(), itemIds),
                 used(catalog.arcana(), arcanaIds), used(catalog.enchantments(), enchantmentIds),
                 used(catalog.spells(), spellIds), catalog.resolvedContext());

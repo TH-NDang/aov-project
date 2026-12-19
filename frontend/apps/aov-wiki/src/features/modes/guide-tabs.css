@@ -1,12 +1,13 @@
 /*
- * Guide tabs (guide-tabs.tsx): one row under the banner that stays under the header, whose height is
- * --wiki-header-height, and scrolls sideways when it is narrow. The row sits on the dark bar over a grey rule; the open
- * tab glows from below and stands on a brighter rule with a gem. Sticky parts of the guide sit right under this row
- * (--guide-tabs-height).
+ * Guide tabs (guide-tabs.tsx): one row under the banner that stays under the header (--wiki-sticky-top, the top of the
+ * screen while the compact header is tucked away), and scrolls sideways when it is narrow. The row sits on the dark
+ * bar over a grey rule; the open tab is in gold and stands on a brighter grey rule. Sticky parts of the
+ * guide sit right under this row (--guide-tabs-height).
  */
 .wiki-guide-tabs {
   position: sticky;
-  top: var(--wiki-header-height);
+  top: var(--wiki-sticky-top);
+  transition: top var(--wiki-tuck-motion);
   z-index: 5;
   display: flex;
   gap: 4px;
@@ -35,25 +36,18 @@
   white-space: nowrap;
 }
 .wiki-guide-tab:hover {
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
 }
 .wiki-guide-tab[aria-current="page"] {
-  background: radial-gradient(
-    70% 90% at 50% 100%,
-    color-mix(in srgb, var(--aov-wiki-gold) 24%, transparent),
-    transparent 75%
-  );
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-accent);
 }
 .wiki-guide-tab[aria-current="page"]::after {
   content: "";
   position: absolute;
-  inset: auto 6px 0;
-  height: 7px;
-  background:
-    linear-gradient(135deg, var(--wiki-edge-bright), var(--wiki-edge-dark)) center / 7px 7px no-repeat,
-    linear-gradient(90deg, transparent, var(--wiki-edge-bright) 30% 70%, transparent) center bottom / 100% 2px no-repeat;
-  clip-path: polygon(0 calc(100% - 2px), 50% 0, 100% calc(100% - 2px), 100% 100%, 0 100%);
+  inset: auto 10px 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--aov-accent);
 }
 .wiki-guide-tab:focus-visible {
   outline-offset: -2px;
@@ -71,7 +65,8 @@
  */
 .wiki-guide-tabs-bar {
   position: sticky;
-  top: var(--wiki-header-height);
+  top: var(--wiki-sticky-top);
+  transition: top var(--wiki-tuck-motion);
   z-index: 5;
   display: flex;
   align-items: stretch;
@@ -104,14 +99,14 @@
   border: 0;
   border-left: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   background: none;
-  color: var(--aov-wiki-gold);
+  color: var(--aov-text-soft);
   cursor: pointer;
 }
 .wiki-guide-tabs-all:active {
-  background: color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent);
+  background: color-mix(in srgb, var(--aov-text) 10%, transparent);
 }
 
-/* The sheet of parts: three large tiles a row, each the part's mark over its name, the open part lit in gold. */
+/* The sheet of parts: three large tiles a row, each the part's mark over its name, the open part in gold. */
 .wiki-guide-tabs-sheet {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -134,15 +129,16 @@
   text-decoration: none;
 }
 .wiki-guide-tabs-tile > svg {
-  color: var(--aov-wiki-gold);
+  color: var(--aov-muted);
 }
 .wiki-guide-tabs-tile:active {
   background: var(--aov-raised);
 }
 .wiki-guide-tabs-tile[aria-current="page"] {
   border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
-  background:
-    radial-gradient(90% 80% at 50% 100%, color-mix(in srgb, var(--aov-wiki-gold) 22%, transparent), transparent 75%),
-    var(--aov-surface);
-  color: var(--aov-wiki-gold-bright);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+}
+.wiki-guide-tabs-tile[aria-current="page"] > svg {
+  color: var(--aov-accent);
 }

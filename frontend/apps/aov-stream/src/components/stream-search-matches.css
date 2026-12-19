@@ -272,6 +272,14 @@
   .hub-matches {
     padding-top: 6px;
   }
+  /* The kinds on a finger's height, their counts and the closest name's kind no smaller than 12px. */
+  .hub-search-tabs > button {
+    height: 40px;
+  }
+  .hub-search-tabs > button > small,
+  .hub-top-match-text > small {
+    font-size: 12px;
+  }
   .hub-matches-more {
     min-height: 44px;
     margin-inline: -4px;

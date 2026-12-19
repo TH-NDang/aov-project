@@ -41,6 +41,10 @@ aov-project/
 - If `NOTE-SPRING-BOOT-4.md` conflicts with 01/02/03, follow 01/02/03.
 - Architecture decisions live in `backend/docs/adr/`. Read them before changing what they cover.
 - When code and spec disagree, stop and ask instead of silently picking one.
+- Liquipedia and other imported pages are sources, not the truth: some of the drafts they record are wrong. A game with
+  `sourceCorrections` differs from its page on purpose: never overwrite its lineups or bans from that page. When you correct
+  a game, record the page's mistake in the same save. Section "Điểm nguồn ghi sai" of
+  `backend/docs/04-QUAN-LY-THI-DAU-VA-PAGE.md` says how to tell which side is right.
 
 ## Backend conventions (both services)
 

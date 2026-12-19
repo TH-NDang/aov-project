@@ -6,15 +6,6 @@
   overflow: hidden;
   container: wiki-hero-art / inline-size;
 }
-.wiki-artwork-embers {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--aov-accent);
-  pointer-events: none;
-}
 .wiki-hero-profile::after {
   content: "";
   position: absolute;
@@ -94,7 +85,7 @@
   border: 1px solid color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   border-radius: 50%;
   background: var(--aov-raised);
-  color: var(--aov-accent);
+  color: var(--aov-text-soft);
   font: 700 23px/1 var(--wiki-font-display);
 }
 .wiki-hero-profile-head img {
@@ -133,7 +124,7 @@
   font: var(--wiki-type-meta);
 }
 .wiki-hero-profile-placeholder button {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -151,7 +142,7 @@
 }
 .wiki-hero-profile-state a,
 .wiki-hero-profile-state button {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -252,7 +243,7 @@
 }
 .wiki-hero-role-strip {
   --wiki-hero-glyph-size: 16px;
-  --wiki-hero-glyph-color: var(--aov-accent);
+  --wiki-hero-glyph-color: var(--aov-text-soft);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -299,7 +290,7 @@
 }
 .wiki-hero-role-extras > span > svg {
   flex: none;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 .wiki-hero-role-extras > .wiki-hero-price {
   gap: 10px;
@@ -325,7 +316,7 @@
   text-underline-offset: 3px;
 }
 .wiki-hero-release-source:hover {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-hero-price-amount {
   display: inline-flex;
@@ -351,7 +342,7 @@
   padding: 26px var(--wiki-gutter);
 }
 .wiki-handbook-notice button {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: underline;
 }
 

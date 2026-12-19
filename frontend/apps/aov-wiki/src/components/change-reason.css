@@ -10,13 +10,13 @@
   margin: 0;
   border-radius: var(--aov-radius-control);
   padding: 10px 14px 12px 36px;
-  background: color-mix(in srgb, var(--change-tone, var(--aov-accent)) 7%, transparent);
+  background: color-mix(in srgb, var(--change-tone, var(--aov-muted)) 7%, transparent);
 }
 .wiki-change-reason::before {
   position: absolute;
   top: 2px;
   left: 10px;
-  color: var(--change-tone, var(--aov-accent));
+  color: var(--change-tone, var(--aov-muted));
   content: "\201C";
   font:
     700 32px/1 Georgia,

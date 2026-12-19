@@ -133,6 +133,11 @@
 }
 
 @media (max-width: 899.98px) {
+  /* No text under 12px on a phone. */
+  .ac-card-eyebrow,
+  .ac-card-counts small {
+    font-size: 12px;
+  }
   .ac-card {
     grid-template-columns: auto minmax(0, 1fr);
     justify-items: start;

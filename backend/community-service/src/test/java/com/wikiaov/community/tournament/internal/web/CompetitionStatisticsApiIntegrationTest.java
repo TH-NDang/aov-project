@@ -136,6 +136,29 @@ class CompetitionStatisticsApiIntegrationTest {
     }
 
     @Test
+    void aPublishedGameTellsWhatItsSourceWritesWrong() throws Exception {
+        var competition = CompetitionFixture.published(api);
+        competition.game().publish();
+        String wrong = competition.game().corrected(Map.of("sourceUrl", "https://liquipedia.net/arenaofvalor/Cup",
+                "fault", "PICK", "teamId", competition.team("BLUE"), "written", FLORENTINO, "correct", NEWCOMER,
+                "evidenceUrl", "https://www.youtube.com/watch?v=W-XllY3FG7Q", "evidenceSecond", 8783)).publish();
+
+        var corrected = statistics(competition).path("sourceCorrections");
+
+        assertThat(corrected).hasSize(1);
+        assertThat(corrected.get(0).path("id").asString()).isEqualTo(wrong);
+        assertThat(corrected.get(0).path("seriesId").asString()).isEqualTo(competition.seriesId());
+        var point = corrected.get(0).path("corrections").get(0);
+        assertThat(point.path("fault").asString()).isEqualTo("PICK");
+        assertThat(point.path("written").path("name").asString()).isEqualTo("Florentino");
+        assertThat(point.path("correct").path("name").asString()).isEqualTo("Newcomer");
+        assertThat(point.path("evidenceSecond").asInt()).isEqualTo(8783);
+        mvc.perform(get(ROOT + "/games/" + wrong))
+                .andExpect(jsonPath("$.content.sourceCorrections[0].fault").value("PICK"))
+                .andExpect(jsonPath("$.catalog.heroes[0].name").value("Florentino"));
+    }
+
+    @Test
     void theHeroesMostPickedAndBannedComeFirst() throws Exception {
         var competition = CompetitionFixture.published(api);
         competition.game().pick("BLUE", 0, FLORENTINO).ban("RED", 0, NEWCOMER).publish();

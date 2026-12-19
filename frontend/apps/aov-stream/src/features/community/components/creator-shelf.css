@@ -55,4 +55,9 @@
     padding-inline: var(--hub-gutter);
     scroll-padding-inline: var(--hub-gutter);
   }
+  /* The channel under a video is pressed with a finger: a 40px row. */
+  .nc-by {
+    min-height: 40px;
+    margin-top: -6px;
+  }
 }
