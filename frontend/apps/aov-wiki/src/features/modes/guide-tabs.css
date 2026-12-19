@@ -7,7 +7,6 @@
 .wiki-guide-tabs {
   position: sticky;
   top: var(--wiki-sticky-top);
-  transition: top var(--wiki-tuck-motion);
   z-index: 5;
   display: flex;
   gap: 4px;
@@ -66,7 +65,6 @@
 .wiki-guide-tabs-bar {
   position: sticky;
   top: var(--wiki-sticky-top);
-  transition: top var(--wiki-tuck-motion);
   z-index: 5;
   display: flex;
   align-items: stretch;

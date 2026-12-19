@@ -139,18 +139,19 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
 /** The team that holds the circuit now, at the other end of its stage. */
 function Holder({ views, name }: { views: CompetitionView[]; name: string }) {
   const { text } = useStreamLocale()
-  const [banner] = championBanners(views)
-  const won = banner && competitionChampion(banner.view)
-  if (!won) return null
+  // The holder keeps the title while the next season is on, though the banner of the directory shows that season.
+  const held = championBanners(views)[0]?.held
+  const won = held && competitionChampion(held)
+  if (!held || !won) return null
   return (
-    <Link className="pf-holder" to={`/competitions/${banner.view.id}`}>
+    <Link className="pf-holder" to={`/competitions/${held.id}`}>
       <Crest team={won.winner} />
       <span>
         <span>{text("Đương kim vô địch", "Reigning champion")}</span>
         <strong>
           <TeamName team={won.winner} />
         </strong>
-        <span>{seasonName(banner.view.content.tournament.name, name)}</span>
+        <span>{seasonName(held.content.tournament.name, name)}</span>
       </span>
     </Link>
   )

@@ -87,7 +87,7 @@ export function BuildItems({
 
   return (
     <div className="wiki-build-items">
-      <ol className="wiki-build-slots" aria-label={text("Sáu ô đồ", "Six item slots")}>
+      <ol className="wiki-build-slots" data-under-header aria-label={text("Sáu ô đồ", "Six item slots")}>
         {items.map((code, at) => {
           const entry = code ? catalog.item.get(code) : undefined
           const name = entry ? warehouseName(entry, locale) : text("trống", "empty")

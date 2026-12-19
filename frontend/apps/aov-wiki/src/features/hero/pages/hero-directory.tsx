@@ -25,28 +25,35 @@ import { HeroSortSelect } from "../components/hero-sort-select"
 import { HeroSortBar } from "../components/hero-sort-bar"
 import { HeroFinderPin } from "../components/hero-finder-pin"
 import type { HeroFilterGroup } from "../components/hero-filter-tiles"
-import { HeroPhoneDock } from "../components/hero-phone-dock"
+import { HeroFilterBar } from "../components/hero-filter-bar"
+import { raiseHeaderTitle, useLendHeaderTitle } from "../../../components/wiki-header-title"
 import { useHeroDirectory } from "./use-hero-directory"
 import "./hero-directory.css"
 
 /**
- * Marks a pinned heading once the page has scrolled under it, so it takes the header's glass only while it covers the
- * list. The marker is an empty element placed right before the heading: once it has passed the heading's pinned line,
- * the heading is pinned. A scroll listener rather than an intersection observer, because a jump (a letter of the
- * rail, a restored scroll) moves the marker from below the screen to above it without ever crossing it.
+ * Marks the pinned filter bar once the page has scrolled under it, so it takes the header's glass only while it covers
+ * the list, and raises the list's name into the header then: the name stands right above the bar, so it is under the
+ * header by now. The marker is an empty element placed right before the bar: once it has passed the bar's pinned line,
+ * the bar is pinned. A scroll listener rather than an intersection observer, because a jump (a letter of the rail, a
+ * restored scroll) moves the marker from below the screen to above it without ever crossing it.
  */
-function usePinnedHeading(active: boolean) {
-  const heading = useRef<HTMLElement>(null)
+function usePinnedBar(active: boolean) {
+  const bar = useRef<HTMLDivElement>(null)
   const marker = useRef<HTMLSpanElement>(null)
   useEffect(() => {
-    const element = heading.current
+    const element = bar.current
     const start = marker.current
     if (!active || !element || !start) return
     let line = 0
     let frame = 0
+    let pinned: boolean | undefined
     const update = () => {
       frame = 0
-      element.toggleAttribute("data-stuck", start.getBoundingClientRect().top < line)
+      const now = start.getBoundingClientRect().top < line
+      if (now === pinned) return
+      pinned = now
+      element.toggleAttribute("data-stuck", now)
+      raiseHeaderTitle(now)
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -63,9 +70,10 @@ function usePinnedHeading(active: boolean) {
       document.removeEventListener("scroll", schedule, { capture: true })
       window.removeEventListener("resize", measure)
       cancelAnimationFrame(frame)
+      raiseHeaderTitle(false)
     }
   }, [active])
-  return { heading, marker }
+  return { bar, marker }
 }
 
 const LIBRARY_ID = "wiki-hero-library"
@@ -78,7 +86,7 @@ export function HeroDirectory() {
   const [searchParams] = useSearchParams()
   const library = useHeroDirectory()
   const { query, changes, heroes, selected, counts, visibleHeroes, hasFilters, toggleFilter, clearFilters } = library
-  const pinned = usePinnedHeading(layout === "compact")
+  const pinned = usePinnedBar(layout === "compact")
   const finder = useRef<HTMLDivElement>(null)
   // A preview on resting the pointer only helps a mouse.
   const hovers = useMediaQuery("(hover: hover) and (pointer: fine)")
@@ -173,20 +181,22 @@ export function HeroDirectory() {
   const count =
     query.data &&
     (hasFilters ? wikiText(locale, `${found}/${heroes.length} tướng`, `${found} of ${heroes.length} heroes`) : found)
+  // On a phone the header names the list once its own name has scrolled under it.
+  useLendHeaderTitle(title, count === undefined || count === null ? undefined : String(count))
   const clear = hasFilters && (
     <button type="button" className="wiki-hero-clear" onClick={() => clearFilters()}>
       <WikiIcon name="close" size={14} />
       {wikiText(locale, "Xóa bộ lọc", "Clear filters")}
     </button>
   )
+  // The head of the wide finder: on a phone the way back to every hero and the orders are in the filter bar.
   const listHeading = (
     <>
       <h2 id="wiki-hero-list-title">{title}</h2>
       {count !== undefined && count !== null && <small role="status">{count}</small>}
       <span className="wiki-hero-heading-gap" aria-hidden="true" />
       {clear}
-      {/* On a phone the orders are in the dock at the bottom of the screen. */}
-      {layout !== "compact" && <HeroSortBar sorts={library.sorts} sort={library.sort} onChange={library.setSort} />}
+      <HeroSortBar sorts={library.sorts} sort={library.sort} onChange={library.setSort} />
     </>
   )
 
@@ -195,8 +205,9 @@ export function HeroDirectory() {
       <HeroShowcase heroes={query.data ? heroes : undefined} version={picker} />
       {/*
        * What the version changed comes first and stays whole: it is the version's news, read before looking anything up.
-       * On a wide page the finder follows, right above the list it narrows; a phone keeps the filters in a dock under
-       * the thumb. The changed heroes wait for the list, which gives them their pictures and their pages.
+       * The finder follows, right above the list it narrows: on a wide page a box of chips, on a phone a bar of four
+       * buttons pinned under the header. The changed heroes wait for the list, which gives them their pictures and
+       * their pages.
        */}
       <HeroPatchBoard
         entries={query.isPending ? [] : changed}
@@ -207,10 +218,21 @@ export function HeroDirectory() {
       <section id={LIBRARY_ID} className="wiki-hero-library" aria-labelledby="wiki-hero-list-title">
         {layout === "compact" ? (
           <>
-            <span ref={pinned.marker} className="wiki-hero-list-marker" aria-hidden="true" />
-            <header ref={pinned.heading} className="wiki-hero-list-heading">
-              {listHeading}
+            {/* The name and the count; the way back to every hero and the orders are in the bar under it. */}
+            <header className="wiki-hero-list-head">
+              <h2 id="wiki-hero-list-title">{title}</h2>
+              {count !== undefined && count !== null && <small role="status">{count}</small>}
             </header>
+            <span ref={pinned.marker} className="wiki-hero-list-marker" aria-hidden="true" />
+            <HeroFilterBar
+              ref={pinned.bar}
+              groups={filterGroups}
+              sorts={library.sorts}
+              sort={library.sort}
+              onSort={library.setSort}
+              onClear={(keys) => clearFilters(keys)}
+              found={found}
+            />
           </>
         ) : (
           <>
@@ -299,16 +321,6 @@ export function HeroDirectory() {
         )}
       </section>
       {letters.length > 1 && <HeroLetterRail letters={letters} gridId={LIBRARY_ID} />}
-      {layout === "compact" && (
-        <HeroPhoneDock
-          groups={filterGroups}
-          sorts={library.sorts}
-          sort={library.sort}
-          onSort={library.setSort}
-          onClear={(keys) => clearFilters(keys)}
-          found={found}
-        />
-      )}
     </div>
   )
 }

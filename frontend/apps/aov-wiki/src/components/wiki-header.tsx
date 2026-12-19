@@ -24,6 +24,7 @@ import { WikiAccountMenu } from "./wiki-account"
 import { WikiUserMenu } from "./wiki-user-menu"
 import { useWikiAccountPreferences } from "../lib/wiki-auth"
 import { WikiPageMenu } from "./wiki-page-menu"
+import { useHeaderTitle } from "./wiki-header-title"
 
 type IconName = "chevron" | "check" | "chevronRight"
 
@@ -163,20 +164,50 @@ function useOpenMenu(bar: RefObject<HTMLElement | null>, shows: unknown) {
   return open
 }
 
+/** The motion of the header tucking away, as --wiki-tuck-motion writes it for the header itself (wiki-header.css). */
+const TUCK_MOTION: KeyframeAnimationOptions = { duration: 220, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }
+const followerMotions = new WeakMap<Element, Animation>()
+
 /**
- * Tucks the compact bar away while the reader scrolls down a page and brings it back on the way up, as the phone bar at
- * the bottom does. It stays while the search is open or a menu opened from it is, and typing in the page does not move
- * it. The page's root carries the state, so the bars pinned under it (a list's heading, a page's tabs) take its place
- * at the top of the screen: they stick at --wiki-sticky-top (wiki-header.css).
+ * Turns the header's state and carries the bars pinned under it (marked `data-under-header`) to their new line by
+ * sliding them there. Their line, --wiki-sticky-top, changes at once; each bar that it moved then starts from where it
+ * was drawn and slides home on the compositor. Animating `top` instead made the browser lay out the whole page in every
+ * frame of the move and drew the pinned bars a frame behind the scroll, so they shook while the header came and went.
+ */
+function turnHeader(tucked: boolean) {
+  const root = document.documentElement
+  if (root.hasAttribute("data-wiki-header-tucked") === tucked) return
+  const followers = Array.from(document.querySelectorAll<HTMLElement>("[data-under-header]"))
+  // Where each bar is drawn now, a slide still under way included: the new slide picks up from there.
+  const drawn = followers.map((bar) => bar.getBoundingClientRect().top)
+  for (const bar of followers) followerMotions.get(bar)?.cancel()
+  root.toggleAttribute("data-wiki-header-tucked", tucked)
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  followers.forEach((bar, index) => {
+    const shift = drawn[index]! - bar.getBoundingClientRect().top
+    if (Math.abs(shift) < 1) return
+    const slide = bar.animate([{ transform: `translateY(${shift}px)` }, { transform: "translateY(0)" }], {
+      ...TUCK_MOTION,
+      composite: "add",
+    })
+    followerMotions.set(bar, slide)
+  })
+}
+
+/**
+ * Tucks the compact bar away while the reader scrolls down a page and brings it back on the way up, together with the
+ * phone bar at the bottom (they share one reading of the scroll). It stays while the search is open or a menu opened
+ * from it is, and typing in the page does not move it. The page's root carries the state, so the bars pinned under it
+ * (a list's filters, a page's tabs) take its place at the top of the screen: they stick at --wiki-sticky-top
+ * (wiki-header.css) and slide there with it (`turnHeader`).
  */
 function useHeaderTuck(bar: RefObject<HTMLElement | null>, searching: boolean) {
   const menuOpen = useOpenMenu(bar, searching)
   const tucked = useScrollTuck(!searching && !menuOpen, { whileTyping: false })
   useLayoutEffect(() => {
-    const root = document.documentElement
-    root.toggleAttribute("data-wiki-header-tucked", tucked)
-    return () => root.removeAttribute("data-wiki-header-tucked")
+    turnHeader(tucked)
   }, [tucked])
+  useLayoutEffect(() => () => document.documentElement.removeAttribute("data-wiki-header-tucked"), [])
 }
 
 /** The compact layout's sheet for what is not about the wiki's contents: account, the other app and settings. */
@@ -286,6 +317,7 @@ function WikiHeaderCompact({
   const headerRef = useRef<HTMLElement>(null)
   useScrollProgressVar(headerRef, 100)
   useHeaderTuck(headerRef, searching)
+  const lentTitle = useHeaderTitle()
   if (searching)
     return (
       <header ref={headerRef} className="wiki-compact-header" data-variant="library" data-searching>
@@ -326,7 +358,17 @@ function WikiHeaderCompact({
           <WikiIcon name="house" weight="bold" />
         </a>
       )}
-      {pageTitle ? (
+      {pageTitle && lentTitle.lent ? (
+        // The page's title, and the name of the list it holds rising in its place once the list's own name has
+        // scrolled under the bar; the list keeps its own heading, so the risen name is not read out twice.
+        <div className="wiki-compact-title-swap" data-raised={lentTitle.raised || undefined}>
+          <Title className="wiki-compact-title">{pageTitle.replace(/^Thư viện\s+/u, "")}</Title>
+          <p className="wiki-compact-title wiki-compact-title-lent" aria-hidden="true">
+            {lentTitle.lent.text}
+            {lentTitle.lent.count && <small>{lentTitle.lent.count}</small>}
+          </p>
+        </div>
+      ) : pageTitle ? (
         <Title className="wiki-compact-title">{pageTitle.replace(/^Thư viện\s+/u, "")}</Title>
       ) : centre ? (
         <div className="wiki-compact-centre">{centre}</div>
