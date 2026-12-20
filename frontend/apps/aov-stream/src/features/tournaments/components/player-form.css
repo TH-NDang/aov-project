@@ -1,0 +1,68 @@
+/* A player's last games (player-form.tsx): a face a game on a plate of its result, MVPs marked, then their run. */
+.tn-recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.tn-recent-label {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tn-recent > ol {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-recent-game {
+  --portrait: 30px;
+  --portrait-radius: 7px;
+  position: relative;
+  display: grid;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--hub-line);
+}
+.tn-recent-game[data-won] {
+  background: var(--stat-won);
+}
+.tn-recent-game[data-lost] {
+  background: var(--stat-lost);
+}
+.tn-recent-game[data-lost] > .tn-recent-face {
+  opacity: 0.7;
+}
+.tn-recent-face {
+  display: grid;
+}
+.tn-recent-game > i {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--hub-surface);
+  border-radius: 50%;
+  background: var(--aov-mark-gold);
+}
+.tn-recent-run {
+  font-size: 14px;
+  font-weight: 600;
+}
+.tn-recent-run[data-won] {
+  color: var(--stat-won);
+}
+.tn-recent-run[data-lost] {
+  color: var(--stat-lost);
+}
+@media (max-width: 899.98px) {
+  .tn-recent > ol {
+    gap: 4px;
+  }
+  .tn-recent-game {
+    --portrait: 26px;
+  }
+}

@@ -1,6 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { laneFoes, laneLeaders, playerLines, playerSeason, seasonGames, widestPools } from "../src/lib/player-lines.ts"
+import {
+  currentRun,
+  laneFoes,
+  laneLeaders,
+  playerLines,
+  playerSeason,
+  seasonGames,
+  widestPools,
+} from "../src/lib/player-lines.ts"
 import { feedOf, five, type TestGame } from "./fixtures/lineups.ts"
 
 /** Six games of team x: ann at the top lane, bob in the jungle, cat at the top lane of team y. */
@@ -112,4 +120,17 @@ test("a player's games come last played first, each with the hero met in their l
     ],
   )
   assert.deepEqual(seasonGames(feedOf(games), "nobody"), [])
+})
+
+test("a player's run is the result of their last game and how many games in a row ended so", () => {
+  const ended = (...won: (boolean | null)[]) => won.map((result) => ({ won: result }))
+
+  assert.deepEqual(currentRun(ended(true, true, false, true)), { won: true, games: 2 })
+  assert.deepEqual(currentRun(ended(false, false, false)), { won: false, games: 3 })
+  assert.deepEqual(currentRun(ended(true, null, true)), { won: true, games: 1 })
+})
+
+test("a player whose last game has no result, or who played none, is on no run", () => {
+  assert.equal(currentRun([{ won: null }, { won: true }]), null)
+  assert.equal(currentRun([]), null)
 })

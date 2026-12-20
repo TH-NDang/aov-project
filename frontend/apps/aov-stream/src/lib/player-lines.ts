@@ -169,3 +169,11 @@ export function laneFoes(games: SeasonGame[]): LaneFoe[] {
   }
   return [...foes.values()].sort((x, y) => y.games - x.games || y.wins - x.wins)
 }
+
+/** The run a player is on: the result of their last game and how many games in a row ended so; none while unknown. */
+export function currentRun(games: Pick<SeasonGame, "won">[]): { won: boolean; games: number } | null {
+  const won = games[0]?.won
+  if (won == null) return null
+  const broken = games.findIndex((game) => game.won !== won)
+  return { won, games: broken < 0 ? games.length : broken }
+}
