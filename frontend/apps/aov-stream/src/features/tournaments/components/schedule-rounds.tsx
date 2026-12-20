@@ -22,6 +22,7 @@ import { useNow } from "../../../lib/use-now"
 import { MatchPeek, MatchPeekCard } from "./match-peek"
 import "./schedule-rounds.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { Tip } from "../../../components/stream-tip"
 
 type Say = (vi: string, en: string) => string
 
@@ -74,7 +75,9 @@ function Side({ side }: { side: MatchSide }) {
       data-lost={side.lost || undefined}
       data-open={!side.known || undefined}
     >
-      <b title={side.fullName}>{side.brief}</b>
+      <Tip label={side.fullName} cut>
+        <b>{side.brief}</b>
+      </Tip>
       {side.known && <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.name} />}
       <span className="tn-roundbox-score">{side.score ?? "–"}</span>
     </span>
@@ -130,7 +133,7 @@ function RoundMatch({ entry, onPeek }: { entry: CompetitionMatch; onPeek?: Round
       </span>
       <Side side={a} />
       <span className="tn-roundbox-more" aria-hidden="true">
-        <StreamIcon name="info" size={12} />
+        –
       </span>
       <Side side={b} />
     </Link>

@@ -227,11 +227,12 @@
 .tn-roundbox-match[data-live] {
   background: color-mix(in srgb, var(--hub-red) 8%, transparent);
 }
-/* Between the scores, the mark that the match opens at a glance: quiet at rest, lit on the line pointed at. */
+/* Between the scores a plain dash, so the two read as one score: quiet at rest, lit on the line pointed at. */
 .tn-roundbox-more {
   display: grid;
   place-items: center;
   color: var(--hub-muted);
+  font-size: 13px;
   opacity: 0.7;
   transition:
     color 160ms,

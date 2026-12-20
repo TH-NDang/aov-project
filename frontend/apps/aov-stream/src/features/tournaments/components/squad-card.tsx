@@ -27,10 +27,11 @@ import { statsHref } from "../../../lib/statistics-routes"
 import { teamRecord } from "../../../lib/standings-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { placeSpan } from "@aov/community-contracts/prize-lines"
-import { EntrySourceLine, PlaceMark, TeamOnward } from "./qualification-links"
+import { EntrySourceLine, PlaceWords, TeamOnward } from "./qualification-links"
 import "./squad-card.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { StreamIcon } from "../../../components/stream-icon"
+import { Tip } from "../../../components/stream-tip"
 
 const LANE_ORDER: Lane[] = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
 const ROSTER_ORDER = ["ACTIVE", "SUBSTITUTE", "UNKNOWN", "INACTIVE"]
@@ -56,9 +57,11 @@ function Member({ view, row }: { view: CompetitionView; row: RosterMembershipCon
           : text("Chưa xác nhận", "Unconfirmed")
   return (
     <li data-bench={(row.status && row.status !== "ACTIVE") || undefined}>
-      <span className="tn-squad-lane" title={lane ?? text("Chưa rõ vị trí", "Unknown position")}>
-        {row.lane ? <HeroLaneIcon lane={row.lane} size={20} label={lane!} /> : "?"}
-      </span>
+      <Tip label={lane ?? text("Chưa rõ vị trí", "Unknown position")}>
+        <span className="tn-squad-lane">
+          {row.lane ? <HeroLaneIcon lane={row.lane} size={20} label={lane!} /> : "?"}
+        </span>
+      </Tip>
       <span className="tn-squad-name">
         <EntityPageLink
           kind="PLAYER"
@@ -135,7 +138,7 @@ export function SquadPlace({
         ) : place === "2" ? (
           text("Á quân", "Runner-up")
         ) : span ? (
-          <PlaceMark place={span[0]} placeTo={span[1]} of={of} />
+          <PlaceWords place={span[0]} placeTo={span[1]} of={of} />
         ) : (
           text(`Hạng ${place}`, `Place ${place}`)
         )}
@@ -234,7 +237,11 @@ export function Squad({
                   !!came && {
                     key: "came",
                     icon: <StreamIcon name="flag" size={13} />,
-                    value: <span title={pool}>{came}</span>,
+                    value: (
+                      <Tip label={pool}>
+                        <span>{came}</span>
+                      </Tip>
+                    ),
                   },
                 ]}
               />

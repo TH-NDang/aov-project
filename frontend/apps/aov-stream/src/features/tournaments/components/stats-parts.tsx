@@ -7,6 +7,7 @@ import type { FeedPeriod } from "../../../lib/game-feed"
 import { withParam } from "../../../lib/params"
 import type { StatsPart } from "../../../lib/statistics-routes"
 import type { StatsData } from "./stats-data"
+import { Tip } from "../../../components/stream-tip"
 import "./stats-parts.css"
 
 /** The places of the statistics, each named in Vietnamese and in English. */
@@ -94,7 +95,8 @@ export function StatsScope({ data: { whole, feed, period } }: { data: StatsData 
           <small>{gamesText(whole.games.length, text, languageTag)}</small>
         </button>
         {stretchesOf(whole.periods).map(({ stage, parts }) => {
-          const stageOn = !chosen || chosen === stage.key
+          // Counting the whole competition lights only its own button; a stage lights the parts it holds.
+          const stageOn = chosen === stage.key
           return (
             <div key={stage.key} className="tn-scope-stage" style={{ flexGrow: stage.games }}>
               {parts.length > 0 && (
@@ -110,19 +112,22 @@ export function StatsScope({ data: { whole, feed, period } }: { data: StatsData 
               )}
               <div className="tn-scope-parts">
                 {(parts.length ? parts : [stage]).map((part) => (
-                  <button
+                  <Tip
                     key={part.key}
-                    type="button"
-                    className="tn-scope-part"
-                    style={{ flexGrow: part.games }}
-                    data-on={stageOn || chosen === part.key || undefined}
-                    aria-pressed={chosen === part.key}
-                    title={`${periodName(part, text, languageTag)}: ${gamesText(part.games, text, languageTag)}`}
-                    onClick={() => choose(part.key)}
+                    label={`${periodName(part, text, languageTag)}: ${gamesText(part.games, text, languageTag)}`}
                   >
-                    {named(part)}
-                    <small>{count(part.games)}</small>
-                  </button>
+                    <button
+                      type="button"
+                      className="tn-scope-part"
+                      style={{ flexGrow: part.games }}
+                      data-on={stageOn || chosen === part.key || undefined}
+                      aria-pressed={chosen === part.key}
+                      onClick={() => choose(part.key)}
+                    >
+                      {named(part)}
+                      <small>{count(part.games)}</small>
+                    </button>
+                  </Tip>
                 ))}
               </div>
             </div>

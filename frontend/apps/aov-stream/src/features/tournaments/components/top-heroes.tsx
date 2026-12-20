@@ -6,12 +6,16 @@ import { mostSeen } from "../../../lib/statistics-model"
 import { statsHref } from "../../../lib/statistics-routes"
 import { HeroPortrait } from "./hero-portrait"
 import { Section } from "./section"
+import { Tip } from "../../../components/stream-tip"
 import "./top-heroes.css"
 
 /** Heroes on the overview: one line of them, as many as fit the page. */
 const SHOWN = 10
 
-/** The heroes most often picked or banned, as one line of pictures; the statistics hold all of them. */
+/**
+ * The heroes most often picked or banned, as one line of pictures, each with the share of games it was in; what the
+ * share counts shows when it is pointed at. The statistics hold all of them.
+ */
 export function TopHeroes({
   view,
   statistics,
@@ -33,7 +37,6 @@ export function TopHeroes({
           ? text("Tướng có mặt nhiều nhất", "Most present heroes")
           : text("Tướng được chọn nhiều nhất", "Most picked heroes")
       }
-      note={seen ? text("chọn hoặc cấm", "picked or banned") : text("số ván được chọn", "games picked in")}
       more={{ label: text("Thống kê", "Statistics"), open }}
     >
       <ol className="tn-top-heroes">
@@ -41,7 +44,21 @@ export function TopHeroes({
           <li key={hero.key}>
             <Link to={statsHref(view.id, { hero })}>
               <HeroPortrait hero={hero} />
-              <b>{shareOrGames(seen ? hero.presence : hero.picks, statistics.games, text, languageTag)}</b>
+              <Tip
+                label={
+                  seen
+                    ? text(
+                        `Được chọn hoặc cấm ở ${hero.presence} trên ${statistics.games} ván`,
+                        `Picked or banned in ${hero.presence} of ${statistics.games} games`,
+                      )
+                    : text(
+                        `Được chọn ở ${hero.picks} trên ${statistics.games} ván`,
+                        `Picked in ${hero.picks} of ${statistics.games} games`,
+                      )
+                }
+              >
+                <b>{shareOrGames(seen ? hero.presence : hero.picks, statistics.games, text, languageTag)}</b>
+              </Tip>
               <span>{hero.name}</span>
             </Link>
           </li>
