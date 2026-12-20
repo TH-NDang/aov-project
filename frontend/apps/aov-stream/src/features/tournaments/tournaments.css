@@ -51,6 +51,21 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* The "i" sits on the title's line; flex gap keeps it off the words. */
+.tn-heading-help {
+  display: inline-flex;
+  align-self: center;
+  color: var(--hub-muted);
+  cursor: help;
+}
+.tn-heading-help:is(:hover, [data-state$="open"]) {
+  color: var(--hub-text);
+}
+.tn-heading-help:focus-visible {
+  border-radius: 50%;
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 2px;
+}
 /* The link keeps the heading's line height while its area to press is 36px tall. */
 .tn-heading > a,
 .tn-heading > button {
@@ -156,15 +171,6 @@
   display: flex;
   align-items: center;
   gap: 6px;
-}
-/* In a page's main column the facts stand side by side, without rules between them. */
-.tn-facts[data-variant="wide"] {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-  gap: 0 24px;
-}
-.tn-facts[data-variant="wide"] > div {
-  border-bottom: 0;
 }
 /* ---------- What is not there, and what was noted, said once ---------- */
 .tn-quiet {

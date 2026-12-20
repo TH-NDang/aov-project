@@ -2,6 +2,7 @@ import { useEffect, useRef, type MouseEvent, type ReactNode } from "react"
 import { Link } from "react-router"
 import { legName } from "@aov/community-contracts/stage-legs"
 import { HoverCard, HoverCardTrigger } from "@aov/ui/components/hover-card"
+import { InfoPip } from "@aov/ui/components/info-pip"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { useFold } from "@aov/ui/hooks/use-fold"
@@ -133,7 +134,7 @@ function RoundMatch({ entry, onPeek }: { entry: CompetitionMatch; onPeek?: Round
       </span>
       <Side side={a} />
       <span className="tn-roundbox-more" aria-hidden="true">
-        <StreamIcon name="info" size={12} />
+        <InfoPip size={12} />
       </span>
       <Side side={b} />
     </Link>

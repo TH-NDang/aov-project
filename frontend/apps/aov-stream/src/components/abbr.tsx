@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { StreamIcon } from "./stream-icon"
+import { InfoPip } from "@aov/ui/components/info-pip"
 import { useStreamLocale } from "./stream-locale"
 import { Tip } from "./stream-tip"
 import "./abbr.css"
@@ -42,7 +42,7 @@ export function Abbr({
         {short}
         {asked && (
           <span className="hub-abbr-mark" aria-hidden="true">
-            <StreamIcon name="info" size={plate ? 10 : 12} />
+            <InfoPip size={plate ? 10 : 11} />
           </span>
         )}
         {!plain && <span className="sr-only"> ({long})</span>}

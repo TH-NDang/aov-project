@@ -21,12 +21,6 @@
   align-items: start;
   gap: 40px;
 }
-.tn-dossier-row > div:empty {
-  display: none;
-}
-.tn-dossier-row:has(> div:empty) {
-  grid-template-columns: minmax(0, 1fr);
-}
 /* The cards of the narrow half follow one another with a rule between, in the overview's side. */
 .tn-dossier-side {
   display: grid;

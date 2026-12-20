@@ -6,30 +6,6 @@
   border-radius: var(--hub-radius);
   background: var(--hub-surface);
 }
-.tn-records-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin: 0;
-  color: var(--hub-text-soft);
-  font-size: 13px;
-  line-height: 18px;
-}
-.tn-records-key > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-.tn-records-key > span::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--hub-success);
-}
-.tn-records-key > [data-ends="OUT"]::before {
-  background: var(--hub-danger);
-}
 .tn-records-lanes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

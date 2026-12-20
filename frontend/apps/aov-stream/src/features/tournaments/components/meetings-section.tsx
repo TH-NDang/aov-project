@@ -1,5 +1,5 @@
 import { useId, type ReactNode, type Ref } from "react"
-import { StreamIcon } from "../../../components/stream-icon"
+import { InfoPip } from "@aov/ui/components/info-pip"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import "./meetings-section.css"
@@ -49,7 +49,7 @@ export function MeetingsSection({
           {help && (
             <Tip label={text("Cách đọc", "How to read it")} line={help}>
               <span className="tn-meet-help" role="img" tabIndex={0} aria-label={help}>
-                <StreamIcon name="info" size={15} />
+                <InfoPip size={14} />
               </span>
             </Tip>
           )}
