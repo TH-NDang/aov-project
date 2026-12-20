@@ -3,18 +3,21 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { isValidTimeZone, timeZoneLabel, useUserTimeZone, utcOffsetLabel } from "@aov/ui/lib/time-zone"
 import { GoLink } from "../../../components/go-link"
+import { RegionMark } from "../../../components/region-mark"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { codeName, COMPETITION_TYPE_NAMES, VENUE_MODE_NAMES } from "../../../lib/competition-model"
 import { dayMoment } from "../../../lib/match-days"
+import { dayMonth } from "../../../lib/match-time"
 import { useNow } from "../../../lib/use-now"
 import { stageName } from "../../../lib/match-labels"
 import { CompetitionLinks } from "./competition-links"
 import { CompetitionCorrections } from "./source-corrections"
+import "./competition-facts.css"
 
 /**
  * Who runs a competition, how and where it is played, where its facts come from and what those pages get wrong. The
  * circuit it is a season of and its prize pool stand in the head of the page, so they are not said again here. `wide`
- * sets the facts side by side, where the card has a page's main column.
+ * sets the facts beside the links, where the card has the width of the page to itself.
  */
 export function CompetitionFacts({ view, wide = false }: { view: CompetitionView; wide?: boolean }) {
   const { text, languageTag } = useStreamLocale()
@@ -56,16 +59,26 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
     ],
     [
       text("Địa điểm", "Venue"),
-      venues.length > 0 &&
-        venues.map((venue, index) => {
-          const stage = venues.length > 1 && venue.stageCode ? stageOf(venue.stageCode) : null
-          return (
-            <div key={index}>
-              {[venue.name, venue.city].filter(Boolean).join(", ")}
-              {stage && ` (${stageName(stage)})`}
-            </div>
-          )
-        }),
+      venues.length > 0 && (
+        <ul className="tn-venues">
+          {venues.map((venue, index) => {
+            const stage = venues.length > 1 && venue.stageCode ? stageOf(venue.stageCode) : null
+            const start = venue.startsOn && dayMonth(venue.startsOn, languageTag)
+            const end = venue.endsOn && dayMonth(venue.endsOn, languageTag)
+            const days = start && end && start !== end ? `${start} – ${end}` : start || end
+            // The city leads; the venue's own name, or the part of the event played there, goes under it.
+            const under = [venue.city ? venue.name : null, stage && stageName(stage)].filter(Boolean).join(", ")
+            return (
+              <li key={index}>
+                <RegionMark code={venue.country} />
+                <strong>{venue.city || venue.name}</strong>
+                {days && <span className="tn-venue-days">{days}</span>}
+                {under && <small>{under}</small>}
+              </li>
+            )
+          })}
+        </ul>
+      ),
     ],
     [text("Múi giờ của lịch", "Schedule time zone"), scheduleZone],
   ]
@@ -76,9 +89,13 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
       : []),
   ]
   return (
-    <section className="tn-side-card" data-toc={text("Thông tin", "Information")}>
+    <section
+      className="tn-side-card tn-facts-card"
+      data-wide={wide || undefined}
+      data-toc={text("Thông tin", "Information")}
+    >
       <h2>{text("Thông tin", "Information")}</h2>
-      <dl className="tn-facts" data-variant={wide ? "wide" : undefined}>
+      <dl className="tn-facts">
         {rows.map(([label, value]) =>
           value ? (
             <div key={label}>
@@ -88,11 +105,13 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
           ) : null,
         )}
       </dl>
-      <CompetitionLinks links={links} />
-      <CompetitionCorrections view={view} />
-      <p className="cp-meta">
-        {text("Cập nhật:", "Updated:")} <LocalTime value={view.publishedAt} locale={languageTag} />
-      </p>
+      <div>
+        <CompetitionLinks links={links} />
+        <CompetitionCorrections view={view} />
+        <p className="cp-meta">
+          {text("Cập nhật:", "Updated:")} <LocalTime value={view.publishedAt} locale={languageTag} />
+        </p>
+      </div>
     </section>
   )
 }

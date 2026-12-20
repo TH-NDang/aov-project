@@ -1,5 +1,6 @@
-import type { CompetitionView } from "@aov/community-contracts"
+import { broadcastRoles, type CompetitionView } from "@aov/community-contracts"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { crewGroups } from "../../../lib/crew-model"
 import { CompetitionFacts } from "./competition-facts"
 import { CompetitionFormat } from "./competition-format"
 import { CompetitionCrew } from "./competition-people"
@@ -35,22 +36,27 @@ export function DossierSide({ view }: { view: CompetitionView }) {
 /**
  * What a competition is, under what is on in it: the prize money and how it is played, each across the page, then who
  * runs it and where beside who brings it to the screen. These had a tab of their own once. Where the overview has two
- * columns already, its halves join them instead.
+ * columns already, its halves join them instead. Without a crew the facts take the row and set the links beside them.
  */
 export function CompetitionDossier({ view }: { view: CompetitionView }) {
+  const crew = crewGroups(view.content.tournament.broadcast, view.content.people, broadcastRoles).length > 0
   return (
     <div className="tn-dossier">
       <div className="tn-dossier-main">
         <DossierMain view={view} />
       </div>
-      <div className="tn-dossier-row">
-        <div>
-          <CompetitionFacts view={view} />
+      {crew ? (
+        <div className="tn-dossier-row">
+          <div>
+            <CompetitionFacts view={view} />
+          </div>
+          <div>
+            <CompetitionCrew view={view} />
+          </div>
         </div>
-        <div>
-          <CompetitionCrew view={view} />
-        </div>
-      </div>
+      ) : (
+        <CompetitionFacts view={view} wide />
+      )}
     </div>
   )
 }

@@ -1,0 +1,22 @@
+/* The "i": a faint plate of the words' own colour with a ring and the letter, unless the place gives it colours. */
+.aov-info-pip {
+  flex: none;
+  overflow: visible;
+}
+.aov-info-pip-plate {
+  fill: var(--info-pip-plate, color-mix(in srgb, currentColor 12%, transparent));
+  stroke: var(--info-pip-ring, color-mix(in srgb, currentColor 55%, transparent));
+  stroke-width: 1;
+}
+.aov-info-pip-ink {
+  fill: var(--info-pip-ink, currentColor);
+}
+@media (forced-colors: active) {
+  .aov-info-pip-plate {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .aov-info-pip-ink {
+    fill: CanvasText;
+  }
+}
