@@ -31,7 +31,7 @@ import { useHeroDirectory } from "./use-hero-directory"
 import "./hero-directory.css"
 
 /**
- * Marks the pinned filter bar once the page has scrolled under it, so it takes the header's glass only while it covers
+ * Marks the pinned filter bar once the page has scrolled under it, so it takes the header's solid fill only while it covers
  * the list, and raises the list's name into the header then: the name stands right above the bar, so it is under the
  * header by now. The marker is an empty element placed right before the bar: once it has passed the bar's pinned line,
  * the bar is pinned. A scroll listener rather than an intersection observer, because a jump (a letter of the rail, a

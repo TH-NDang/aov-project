@@ -158,7 +158,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   đó: ô to cắt góc, icon, tên đầy đủ và số tướng, bấm là áp dụng; cuối bảng là Bỏ chọn (chỉ nhóm đó) và "Xem N tướng".
   Bảng Xếp theo là danh sách các cách xếp có icon, chọn xong thì đóng. Phía trên thanh, trên trang, là tên danh sách
   ("Tất cả tướng" hoặc "Kết quả") và số tướng; khi thanh đã ghim thì tên đó đã khuất dưới header, nên header thay tên
-  "Tướng" bằng tên danh sách kèm số tướng (xem tiêu đề mượn trong `header.md`). Thanh ghim có lớp kính của header, hai
+  "Tướng" bằng tên danh sách kèm số tướng (xem tiêu đề mượn trong `header.md`). Thanh ghim có nền đặc cùng màu header, hai
   thanh liền thành một dải; header ẩn thì thanh lên sát mép trên. Thanh nằm trên dãy chữ cái (z-index 31) để dãy chữ
   không che và không cướp chạm của nút cuối khi thanh đi ngang qua nó.
 - Danh sách đã lọc, bảng thay đổi và lưới được giữ nguyên khi không đổi, nên một lần lọc không vẽ lại cả trang.
