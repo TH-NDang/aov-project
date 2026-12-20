@@ -2,7 +2,6 @@ import type { CSSProperties } from "react"
 import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
 import type { ReactNode } from "react"
 import { ItemCategoryArtwork, itemCategoryTone } from "@aov/ui/components/item-category-icons"
-import { PublicFilterSheet } from "@aov/ui/components/public-filter-sheet"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@aov/ui/components/public-select"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { ITEM_STAT_FILTERS } from "@aov/ui/lib/item-description"
@@ -19,7 +18,8 @@ import {
   type ItemCatalogView,
   type ItemSort,
 } from "./use-item-catalog"
-import { ChosenStats, StatBadge, StatFilterButton, type StatFilterState } from "./warehouse-stat-filter"
+import { ChosenStats, StatFilterButton, type StatFilterState } from "./warehouse-stat-filter"
+import { ArcanaFilterBar, ItemFilterBar, itemStatOptions, useItemLabels } from "./warehouse-filter-bar"
 import { itemMatchesCategory } from "@aov/ui/lib/item-layout"
 import { ArcanaColorArt, arcanaColorName } from "./warehouse-parts"
 import {
@@ -129,46 +129,6 @@ function ChipGroup({
   )
 }
 
-/** A group of choices inside the filter sheet, each with its name written out and room for a thumb. */
-function SheetGroup({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <fieldset className="wiki-warehouse-sheet-group">
-      <legend>{label}</legend>
-      <div>{children}</div>
-    </fieldset>
-  )
-}
-
-function SheetChoice({
-  pressed,
-  count,
-  onClick,
-  children,
-}: {
-  pressed: boolean
-  count?: number
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <button type="button" className="wiki-warehouse-sheet-choice" aria-pressed={pressed} onClick={onClick}>
-      {children}
-      {count !== undefined && <small>{count}</small>}
-    </button>
-  )
-}
-
-function useItemLabels() {
-  const text = useWikiText()
-  const sorts: [ItemSort, string][] = [
-    ["tier", text("Theo cấp", "By tier")],
-    ["price-desc", text("Giá cao trước", "Highest price")],
-    ["price-asc", text("Giá thấp trước", "Lowest price")],
-    ["name", text("Tên A–Z", "Name A–Z")],
-  ]
-  return { text, sorts, items: (count: number) => `${count} ${text("món", count === 1 ? "item" : "items")}` }
-}
-
 /** The shop's groups. The board always shows one of them; the list can show them all. */
 function ItemCategories({
   view,
@@ -176,21 +136,18 @@ function ItemCategories({
   group,
   onFilters,
   loading,
-  tabs = false,
-}: Pick<ControlsProps, "groups" | "group" | "onFilters" | "loading"> & { view: ItemCatalogView; tabs?: boolean }) {
+}: Pick<ControlsProps, "groups" | "group" | "onFilters" | "loading"> & { view: ItemCatalogView }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
   const board = view.layout === "shop"
   const active = board ? view.category : group
   return (
-    <ChipGroup label={text("Nhóm trang bị", "Equipment category")} tabs={tabs} chosen={active}>
+    <ChipGroup label={text("Nhóm trang bị", "Equipment category")} tabs chosen={active}>
       {!board && (
         <Chip pressed={!group} onClick={() => onFilters({ group: null })}>
-          {tabs && (
-            <span className="wiki-warehouse-chip-tile">
-              <WikiIcon name="all" size={18} />
-            </span>
-          )}
+          <span className="wiki-warehouse-chip-tile">
+            <WikiIcon name="all" size={18} />
+          </span>
           {text("Tất cả", "All")}
         </Chip>
       )}
@@ -210,7 +167,7 @@ function ItemCategories({
               else if (active !== category.code) onFilters({ group: category.code })
             }}
           >
-            {/* One tile for the uploaded picture and the drawn fallback alike; only the tabs draw it. */}
+            {/* One tile for the uploaded picture and the drawn fallback alike. */}
             <span className="wiki-warehouse-chip-tile">
               {icon ? (
                 <WikiImage className="wiki-warehouse-chip-art" src={icon} alt="" width="20" height="20" />
@@ -224,14 +181,6 @@ function ItemCategories({
       })}
     </ChipGroup>
   )
-}
-
-function itemStatOptions(view: ItemCatalogView) {
-  return ITEM_STAT_FILTERS.filter((filter) => view.counts[filter.key] || view.stats.includes(filter.key))
-}
-
-function toggled(values: readonly string[], value: string) {
-  return values.includes(value) ? values.filter((current) => current !== value) : [...values, value]
 }
 
 /**
@@ -297,66 +246,17 @@ export function ItemTools({ view, switchable }: { view: ItemCatalogView; switcha
 
 function ItemControls({ groups, group, onFilters, itemView: view, loading }: ControlsProps) {
   const compact = usePageLayout() === "compact"
-  const { text, sorts, items } = useItemLabels()
   const stats = itemStatOptions(view)
-  const statsLabel = text("Chỉ số", "Stats")
-  // Until the shop groups arrive the items can only be a list; the controls already show the view that will follow.
-  const listing = (loading ? view.preferred : view.layout) === "list"
-  const switchable = groups.length > 0 || loading
-  const categories = groups.length > 0 && (
-    <ItemCategories view={view} groups={groups} group={group} onFilters={onFilters} loading={loading} tabs={!compact} />
-  )
-
   if (compact)
-    return (
-      <div className="wiki-warehouse-controls">
-        <div className="wiki-warehouse-toolbar">
-          <PublicFilterSheet
-            title={text("Lọc trang bị", "Filter equipment")}
-            triggerLabel={text("Lọc", "Filter")}
-            count={view.stats.length}
-            resetLabel={text("Xóa lọc", "Clear")}
-            onReset={() => view.setStats([])}
-            resultLabel={text(`Xem ${items(view.listed.length)}`, `Show ${items(view.listed.length)}`)}
-          >
-            {stats.length > 0 && (
-              <SheetGroup label={statsLabel}>
-                {stats.map((filter) => {
-                  return (
-                    <SheetChoice
-                      key={filter.key}
-                      pressed={view.stats.includes(filter.key)}
-                      count={view.counts[filter.key] ?? 0}
-                      onClick={() => view.setStats(toggled(view.stats, filter.key))}
-                    >
-                      <StatBadge filter={filter} size={26} />
-                      {text(filter.vi, filter.en)}
-                    </SheetChoice>
-                  )
-                })}
-              </SheetGroup>
-            )}
-            {listing && (
-              <SheetGroup label={text("Sắp xếp", "Sort")}>
-                {sorts.map(([value, label]) => (
-                  <SheetChoice key={value} pressed={view.sort === value} onClick={() => view.setSort(value)}>
-                    {label}
-                  </SheetChoice>
-                ))}
-              </SheetGroup>
-            )}
-          </PublicFilterSheet>
-          {switchable && <ItemViewSwitch view={view} listing={listing} labels={false} />}
-        </div>
-        {categories}
-      </div>
-    )
+    return <ItemFilterBar view={view} groups={groups} group={group} onFilters={onFilters} loading={loading} />
 
   // The groups as tabs right above the catalog they switch, then the stats being filtered on; the tools sit on the
   // catalog's own first line (ItemTools).
   return (
     <div className="wiki-warehouse-controls">
-      {categories}
+      {groups.length > 0 && (
+        <ItemCategories view={view} groups={groups} group={group} onFilters={onFilters} loading={loading} />
+      )}
       <ChosenStats view={view} options={stats} />
     </div>
   )
@@ -393,42 +293,16 @@ function ArcanaControls({ entries, group, params, onFilters }: ControlsProps) {
     </ChipGroup>
   )
 
-  if (compact) {
-    const shown = arcanaRows(entries, filters, locale).length
+  if (compact)
     return (
-      // One row: the stat sheet as an icon, then the colors, which fit beside it on a phone.
-      <div className="wiki-warehouse-controls">
-        <div className="wiki-warehouse-toolbar">
-          <PublicFilterSheet
-            iconOnly
-            title={text("Lọc ngọc", "Filter arcana")}
-            triggerLabel={text("Lọc", "Filter")}
-            count={filters.stats.length}
-            resetLabel={text("Xóa lọc", "Clear")}
-            onReset={() => statView.setStats([])}
-            resultLabel={text(`Xem ${shown} ngọc`, `Show ${shown} arcana`)}
-          >
-            {options.length > 0 && (
-              <SheetGroup label={text("Chỉ số", "Stats")}>
-                {options.map((filter) => (
-                  <SheetChoice
-                    key={filter.key}
-                    pressed={filters.stats.includes(filter.key)}
-                    count={counts[filter.key] ?? 0}
-                    onClick={() => statView.setStats(toggled(filters.stats, filter.key))}
-                  >
-                    <StatBadge filter={filter} size={26} />
-                    {text(filter.vi, filter.en)}
-                  </SheetChoice>
-                ))}
-              </SheetGroup>
-            )}
-          </PublicFilterSheet>
-          {colors}
-        </div>
-      </div>
+      <ArcanaFilterBar
+        color={filters.color}
+        stats={statView}
+        options={options}
+        shown={arcanaRows(entries, filters, locale).length}
+        onColor={(color) => onFilters({ color, group: null })}
+      />
     )
-  }
 
   // The colors and, at the end of their row, the stat filter; the stats being filtered on follow.
   return (
