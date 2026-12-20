@@ -2,7 +2,6 @@ import { useMemo, type ReactNode } from "react"
 import { Link, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
-import { placeOrdinals } from "@aov/community-contracts"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { dayRange } from "../../../components/community-ui"
 import { CompetitionLogo, StatusBadge } from "../../../components/competition-card"
@@ -15,6 +14,7 @@ import { competitionStatus } from "../../../lib/competition-model"
 import { eventParts, mainEventOf, partFeeders, partLabel, type EventParts } from "../../../lib/event-families"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { eventFamilyQuery } from "../../../lib/tournament-api"
+import { PlaceWords } from "./qualification-links"
 import { Section } from "./section"
 import { Tip } from "../../../components/stream-tip"
 import "./event-parts.css"
@@ -133,7 +133,7 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
   const won = !feeders.length && status === "FINISHED" ? competitionChampion(part) : null
   const into = shortCompetitionName(main)
   return (
-    <li className="tn-part-card" data-status={status ?? undefined}>
+    <li className="tn-part-card">
       <div className="tn-part-card-head">
         <CompetitionLogo
           name={tournament.name}
@@ -177,12 +177,13 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
               const team = main.content.teams[teamId] ?? teams[teamId]
               const name = team?.name ?? text("Chờ xác định", "To be decided")
               return (
-                <Tip key={teamId} label={name} cut>
-                  <li>
-                    <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
-                    <small>{placeOrdinals(place, placeTo)}</small>
-                  </li>
-                </Tip>
+                <li key={teamId}>
+                  <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
+                  <Tip label={name}>
+                    <b>{team?.shortName || name}</b>
+                  </Tip>
+                  <PlaceWords place={place} placeTo={placeTo} className="tn-part-place" />
+                </li>
               )
             })}
           </ul>

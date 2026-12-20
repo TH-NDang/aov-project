@@ -3,12 +3,12 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { isValidTimeZone, timeZoneLabel, useUserTimeZone, utcOffsetLabel } from "@aov/ui/lib/time-zone"
 import { GoLink } from "../../../components/go-link"
-import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { codeName, COMPETITION_TYPE_NAMES, VENUE_MODE_NAMES } from "../../../lib/competition-model"
 import { dayMoment } from "../../../lib/match-days"
 import { useNow } from "../../../lib/use-now"
 import { stageName } from "../../../lib/match-labels"
+import { CompetitionLinks } from "./competition-links"
 import { CompetitionCorrections } from "./source-corrections"
 
 /**
@@ -88,18 +88,7 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
           ) : null,
         )}
       </dl>
-      {links.length > 0 && (
-        <ul className="tn-links">
-          {links.map((link) => (
-            <li key={link.url}>
-              <a href={link.url} target="_blank" rel="noreferrer noopener">
-                {link.label}
-                <StreamIcon name="external" size={13} />
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
+      <CompetitionLinks links={links} />
       <CompetitionCorrections view={view} />
       <p className="cp-meta">
         {text("Cập nhật:", "Updated:")} <LocalTime value={view.publishedAt} locale={languageTag} />
