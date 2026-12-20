@@ -76,19 +76,82 @@
   outline-width: 3px;
   outline-color: var(--aov-text);
 }
-/* How many items share the cell, one for each role. */
-.wiki-shop-map-count {
-  font: 700 0.75rem/1 var(--wiki-font-reading);
+/* A folder as a phone draws one: the items of the cell small on a lighter ground, two abreast. */
+.wiki-shop-folder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: color-mix(in srgb, var(--aov-text) 16%, var(--aov-raised));
+  color: inherit;
+  cursor: help;
+  outline: 2px solid var(--aov-mark-jade);
+  outline-offset: 1px;
+}
+.wiki-shop-folder:is(:hover, [data-state$="open"]) {
+  background: color-mix(in srgb, var(--aov-text) 26%, var(--aov-raised));
+  outline-color: var(--aov-mark-jade-top);
+}
+.wiki-shop-folder:focus-visible {
+  outline-width: 3px;
+  outline-color: var(--aov-text);
+}
+.wiki-shop-folder:not([data-only]) > span {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+.wiki-shop-folder[data-only] {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+}
+.wiki-shop-folder-role {
+  --wiki-hero-glyph-size: 10px;
   position: absolute;
   right: -5px;
   bottom: -5px;
   display: grid;
-  min-width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   place-items: center;
   border-radius: var(--aov-radius-pill);
   background: var(--aov-mark-jade);
   color: var(--aov-mark-jade-ink);
+}
+/* What the folder opens: each item with the role that finds it. */
+.wiki-shop-roles {
+  --wiki-hero-glyph-size: 14px;
+  display: grid;
+  gap: 8px;
+}
+.wiki-shop-role {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.wiki-shop-role-art img {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--aov-radius-control);
+  object-fit: cover;
+}
+.wiki-shop-role b {
+  font: var(--wiki-type-category);
+  color: var(--aov-text);
+}
+.wiki-shop-role-who {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 @media (max-width: 599.98px) {
   /* The groups share the width of the phone, three abreast at most. */

@@ -36,8 +36,10 @@ cách nói "bản này đang ở máy chủ thử nghiệm từ ngày X" và m�
 - **Vị trí trong cửa hàng** (20/12/2026): dòng trang bị có `subject.shopPositions` lấy ở bản mới nhất cùng patch. Mục "Món
   mới" ghi nhóm, cột và hàng của từng món; dưới đó là sơ đồ các nhóm có món mới. Sơ đồ dựng từ cửa hàng hiện hành: bỏ món
   bị gỡ, đặt món mới và món đổi chỗ vào đúng hàng đã ghi, các món còn lại giữ thứ tự và lấp phần trống. Vì vậy chỉ cần ghi
-  vị trí cho món mới và món đổi thứ tự so với món quanh nó, không phải ghi lại cả cửa hàng. Nhiều món cùng một ô (mỗi vai
-  trò thấy một món, phân biệt bằng `variant`) đứng chung ô với số lượng.
+  vị trí cho món mới và món đổi thứ tự so với món quanh nó, không phải ghi lại cả cửa hàng. Món đổi theo vai trò của tướng
+  (mỗi vai trò thấy một món, phân biệt bằng `variant`) đứng chung một ô như thư mục trên điện thoại, mỗi món một biểu tượng
+  nhỏ; nhóm chỉ có một món loại này thì giữ biểu tượng lớn kèm dấu vai trò. Rê chuột, chạm hoặc bấm phím vào ô mở bảng ghi
+  món nào hiện khi chơi vai trò nào và các vai trò khác có món ở nhóm nào. Mục "Món mới" cũng ghi vai trò của món.
 - **Admin**: nút "Máy chủ thử nghiệm" bên cạnh Lịch phát hành, Video, Kiểm tra dữ liệu ở trang patch; đặt, đổi hoặc bỏ
   ngày qua `PUT /admin/patch-variants/{id}/test-server` `{ openedOn }` (quyền `patch:publish`, ghi nhật ký
   `PATCH_VARIANT_TEST_SERVER_SET` / `_CLEARED`). Patch đang thử nghiệm có nhãn ở đầu trang và trong danh sách mùa.

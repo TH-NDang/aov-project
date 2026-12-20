@@ -5,6 +5,7 @@ import { useHeroForms } from "../../lib/hero-form-index"
 import { FIX_KIND, isCatalogFix, splitHeroFixes } from "../../lib/patch-fixes"
 import { updatedShop } from "../../lib/patch-shop"
 import { changedHeroArt, changeKind } from "../../lib/published-change-subjects"
+import { shopRole } from "../../lib/shop-roles"
 import {
   patchChangesQuery,
   testServerChangesQuery,
@@ -197,8 +198,9 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
             ids.map((id) => {
               const item = soldItem.get(id)
               const entry = entryOf.get(id)
+              const sold = entry?.row.subject?.shopPositions?.find((place) => place.categoryCode === category)
               return added.includes(id) && entry
-                ? { id, name: entry.name, image: entry.image, entryId: entry.id }
+                ? { id, name: entry.name, image: entry.image, entryId: entry.id, role: shopRole(sold?.variant) }
                 : { id, name: item ? warehouseName(item, scope.locale) : "", image: item && warehouseImage(item) }
             }),
           ),

@@ -9,6 +9,7 @@ import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { itemChangeLines, type ItemChangeLine } from "../../lib/item-change-lines"
 import { armoryShelves, keepsArmoryEntry, type ArmoryFilter } from "../../lib/patch-armory"
 import type { ShopPlace } from "../../lib/patch-shop"
+import { shopRole } from "../../lib/shop-roles"
 import type { PatchChangeRow } from "../../lib/updates-api"
 import { warehouseText, type WarehouseGroup } from "../../lib/warehouse-types"
 import { PatchShopMap, type ShopMapGroup } from "./patch-shop-map"
@@ -60,12 +61,18 @@ function Name({ entry }: { entry: ArmoryEntry }) {
   return entry.page ? <Link to={entry.page}>{entry.name}</Link> : <>{entry.name}</>
 }
 
-/** The column and row of a new item in its shop group, counted from one as a reader counts them. */
+/** The role that finds a new item, when only one does, and its column and row counted from one as a reader counts. */
 function PlaceWords({ place }: { place?: ShopPlace | null }) {
   const text = useWikiText()
   if (!place || place.column === null || place.row === null) return null
   const [column, row] = [place.column + 1, place.row + 1]
-  return <span>{text(`Cột ${column}, hàng ${row}`, `Column ${column}, row ${row}`)}</span>
+  const role = shopRole(place.variant)
+  return (
+    <>
+      {role && <span>{text(`Tướng ${role.label.toLowerCase()}`, `${role.english} heroes`)}</span>}
+      <span>{text(`Cột ${column}, hàng ${row}`, `Column ${column}, row ${row}`)}</span>
+    </>
+  )
 }
 
 /** A stat drawn as its old and new value, or a stat gained or lost as a signed amount, coloured by what it does. */
