@@ -48,6 +48,7 @@ function Chip({
   label,
   tone,
   accent,
+  compact = false,
   onClick,
   children,
 }: {
@@ -59,6 +60,8 @@ function Chip({
   tone?: string
   /** The colour a tab is marked in once chosen, such as a shop group's; the tabs fall back to gold. */
   accent?: string
+  /** On a phone the chip shows its picture alone; the name stays the button's accessible name. */
+  compact?: boolean
   onClick: () => void
   children: ReactNode
 }) {
@@ -69,6 +72,7 @@ function Chip({
       aria-pressed={pressed}
       aria-label={label}
       data-tone={tone ? "" : undefined}
+      data-compact={compact ? "" : undefined}
       style={tone || accent ? ({ "--chip-tone": tone, "--chip-accent": accent } as CSSProperties) : undefined}
       onClick={onClick}
     >
@@ -470,13 +474,11 @@ function EnchantmentControls({ entries, groups, group, onFilters, loading }: Con
                     .length
             }
             tone={enchantmentBranchColor(branch)}
+            compact={Boolean(icon)}
             onClick={() => onFilters({ group: group === branch.code ? null : branch.code })}
           >
             {icon && <WikiImage className="wiki-warehouse-chip-art" src={icon} alt="" width="20" height="20" />}
-            {/* A phone shows the emblem alone; the name stays the button's accessible name. */}
-            <span className="wiki-warehouse-chip-name" data-hideable={icon ? "" : undefined}>
-              {name}
-            </span>
+            <span className="wiki-warehouse-chip-name">{name}</span>
           </Chip>
         )
       })}

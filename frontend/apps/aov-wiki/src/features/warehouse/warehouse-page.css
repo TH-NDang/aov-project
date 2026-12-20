@@ -234,10 +234,10 @@
 }
 /* On a phone a branch chip is its emblem alone, so the four branches and "all" fit one line. */
 @media (max-width: 899.98px) {
-  .wiki-warehouse-chip[data-tone]:has(.wiki-warehouse-chip-name[data-hideable]) {
+  .wiki-warehouse-chip[data-tone][data-compact] {
     padding: 0 4px;
   }
-  .wiki-warehouse-chip[data-tone]:has(.wiki-warehouse-chip-name[data-hideable]) :is(.wiki-warehouse-chip-name, small) {
+  .wiki-warehouse-chip[data-tone][data-compact] :is(.wiki-warehouse-chip-name, small) {
     display: none;
   }
 }

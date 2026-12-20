@@ -155,7 +155,7 @@
   font: var(--wiki-type-category);
   font-variant-numeric: tabular-nums;
 }
-.wiki-version-option:has(.wiki-version-option-check) .wiki-version-option-name {
+.wiki-version-option[data-chosen] .wiki-version-option-name {
   color: var(--aov-accent);
 }
 .wiki-version-option-name .wiki-version-live {

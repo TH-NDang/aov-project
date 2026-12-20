@@ -164,6 +164,33 @@ function useOpenMenu(bar: RefObject<HTMLElement | null>, shows: unknown) {
   return open
 }
 
+/**
+ * Whether the reader moved into the bar with the keyboard: the bar then stays, with the bars pinned under it. Read here
+ * rather than with `:has(:focus-visible)` in the stylesheet: a :has() ahead of the bars it moved made every change the
+ * page's :has() rules watch restyle the whole page.
+ */
+function useKeyboardFocus(bar: RefObject<HTMLElement | null>, shows: unknown) {
+  const [held, setHeld] = useState(false)
+  useEffect(() => {
+    const element = bar.current
+    if (!element) return
+    const read = () => {
+      const focused = document.activeElement
+      setHeld(focused instanceof Element && element.contains(focused) && focused.matches(":focus-visible"))
+    }
+    read()
+    // focusout fires before the focus lands elsewhere: read once it has.
+    const later = () => queueMicrotask(read)
+    element.addEventListener("focusin", read)
+    element.addEventListener("focusout", later)
+    return () => {
+      element.removeEventListener("focusin", read)
+      element.removeEventListener("focusout", later)
+    }
+  }, [bar, shows])
+  return held
+}
+
 /** The motion of the header tucking away, as --wiki-tuck-motion writes it for the header itself (wiki-header.css). */
 const TUCK_MOTION: KeyframeAnimationOptions = { duration: 220, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }
 const followerMotions = new WeakMap<Element, Animation>()
@@ -196,14 +223,15 @@ function turnHeader(tucked: boolean) {
 
 /**
  * Tucks the compact bar away while the reader scrolls down a page and brings it back on the way up, together with the
- * phone bar at the bottom (they share one reading of the scroll). It stays while the search is open or a menu opened
- * from it is, and typing in the page does not move it. The page's root carries the state, so the bars pinned under it
+ * phone bar at the bottom (they share one reading of the scroll). It stays while the search is open, a menu opened
+ * from it is or the keyboard is in it, and typing in the page does not move it. The page's root carries the state, so the bars pinned under it
  * (a list's filters, a page's tabs) take its place at the top of the screen: they stick at --wiki-sticky-top
  * (wiki-header.css) and slide there with it (`turnHeader`).
  */
 function useHeaderTuck(bar: RefObject<HTMLElement | null>, searching: boolean) {
   const menuOpen = useOpenMenu(bar, searching)
-  const tucked = useScrollTuck(!searching && !menuOpen, { whileTyping: false })
+  const keyboard = useKeyboardFocus(bar, searching)
+  const tucked = useScrollTuck(!searching && !menuOpen && !keyboard, { whileTyping: false })
   useLayoutEffect(() => {
     turnHeader(tucked)
   }, [tucked])
