@@ -5,7 +5,7 @@
 .hub-music {
   position: fixed;
   z-index: 44;
-  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock, 0px)));
+  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
   left: 20px;
   width: 356px;
   color: var(--hub-text);
@@ -100,10 +100,13 @@ html {
     right: 0;
     /* On the phone bar, and down to the foot of the screen with it as it tucks away (phone-dock.css). */
     bottom: var(--phone-dock-space, 0px);
-    translate: 0 calc(var(--phone-dock-space, 0px) - var(--phone-dock, 0px));
     left: 0;
     width: auto;
     transition: translate var(--phone-dock-motion);
+  }
+  /* Down to the foot of the screen with the phone bar while it is away (phone-dock.css). */
+  :root[data-phone-dock-tucked] .hub-music {
+    translate: 0 var(--phone-dock-space, 0px);
   }
   .hub-music-card {
     padding-bottom: env(safe-area-inset-bottom);

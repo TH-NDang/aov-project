@@ -125,7 +125,12 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   kiếm đang mở, khi menu "⋯" hay menu của trang riêng đang mở, và hiện lại khi bàn phím đưa tiêu điểm vào nó. Header
   đặt `data-wiki-header-tucked` lên thẻ gốc; các phần ghim dưới header (thanh lọc Tướng, bộ lọc Trang phục, hàng chip
   Video, ô build, dãy tab chế độ, thanh mục bản cập nhật, mục lục bản đồ) mang `data-under-header` và dính ở
-  `--wiki-sticky-top`, nên lên sát mép trên khi header ẩn, không hở cũng không chồng.
+  `--wiki-sticky-top`, nên lên sát mép trên khi header ẩn, không hở cũng không chồng. Giá trị lúc ẩn chỉ đặt trên các
+  phần mang `data-under-header` (`:root[data-wiki-header-tucked] [data-under-header]`), không đặt trên thẻ gốc: biến
+  CSS đổi ở thẻ gốc thì mọi phần tử của trang thừa hưởng, trình duyệt phải tính lại kiểu cả trang ở mỗi lần header ẩn
+  hay hiện, làm danh sách tướng khựng trên điện thoại (đo 20/12/2026: khoảng 85-250ms trên laptop mỗi lần). Thanh đáy
+  cũng vậy: nó chỉ đánh dấu `data-phone-dock-tucked` lên thẻ gốc, các nút nổi trượt theo bằng luật khớp đúng lớp của
+  chúng (`phone-dock.css`).
 - Chuyển động ẩn/hiện chỉ dùng `transform` (220ms): header trượt bằng `translateY(-100%)`, chỉ có transform khi đang
   ẩn (transform lúc hiện sẽ giữ màn tìm kiếm `position: fixed` bên trong header); `--wiki-sticky-top` của các phần ghim
   đổi ngay, rồi `turnHeader` cho từng phần mà nó dời một hoạt ảnh từ chỗ cũ về chỗ mới (FLIP, Web Animations,

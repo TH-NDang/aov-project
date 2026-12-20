@@ -151,7 +151,6 @@
   right: 16px;
   /* Above the phone bar, and down with it as it tucks away (phone-dock.css). */
   bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--phone-dock-space, 0px)));
-  translate: 0 var(--phone-dock-drop, 0px);
   display: grid;
   width: 56px;
   height: 56px;
@@ -167,6 +166,10 @@
     opacity 380ms ease,
     translate var(--phone-dock-motion);
   will-change: transform;
+}
+/* Down with the phone bar while it is away (phone-dock.css). */
+:root[data-phone-dock-tucked] .pw-fab {
+  translate: 0 var(--phone-dock-drop);
 }
 .pw-fab[data-tucked] {
   opacity: 0.72;

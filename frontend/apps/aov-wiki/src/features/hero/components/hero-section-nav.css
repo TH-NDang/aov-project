@@ -123,7 +123,6 @@
   right: 16px;
   /* Above the phone bar, and down with it as it tucks away (phone-dock.css). */
   bottom: calc(16px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
-  translate: 0 var(--phone-dock-drop, 0px);
   display: grid;
   width: 48px;
   height: 48px;
@@ -139,6 +138,10 @@
     transform 220ms ease-out,
     opacity 220ms ease-out,
     translate var(--phone-dock-motion);
+}
+/* Down with the phone bar while it is away (phone-dock.css). */
+:root[data-phone-dock-tucked] .wiki-hero-nav-fab {
+  translate: 0 var(--phone-dock-drop);
 }
 /* While the page scrolls the button slips into the right edge, a sliver left showing, and comes back once it stops. */
 .wiki-hero-nav-fab[data-tucked] {

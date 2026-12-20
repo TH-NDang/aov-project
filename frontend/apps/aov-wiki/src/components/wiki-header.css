@@ -186,17 +186,16 @@
  * root). Their line changes at once and never transitions: each carries `data-under-header`, and the header slides it
  * from its old line to the new one over --wiki-tuck-motion with a transform, so nothing opens a gap, slides under
  * another or makes the page lay out again while it moves. A header reached with the keyboard comes back while it holds
- * the focus. The wide header never tucks away.
+ * the focus. The wide header never tucks away. The tucked line is set on those bars only: set on the root, it changed
+ * a custom property that every element of the page inherits, and the browser restyled the whole page at each turn of
+ * the header, a stall of a tenth of a second and more on the hero list on a phone (owner, 20/12/2026).
  */
 :root {
   --wiki-sticky-top: var(--wiki-header-height);
   --wiki-tuck-motion: 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-:root[data-wiki-header-tucked] {
+:root[data-wiki-header-tucked]:not(:has(.wiki-compact-header :focus-visible)) [data-under-header] {
   --wiki-sticky-top: 0px;
-}
-:root:has(.wiki-compact-header :focus-visible) {
-  --wiki-sticky-top: var(--wiki-header-height);
 }
 @media (prefers-reduced-motion: reduce) {
   :root {
