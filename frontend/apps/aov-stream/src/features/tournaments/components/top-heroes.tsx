@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import type { CompetitionStatistics, CompetitionView } from "@aov/community-contracts"
 import { InfoPip } from "@aov/ui/components/info-pip"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { enoughPicks, leastRate } from "../../../lib/hero-model"
 import { shareOrGames, shareText } from "../../../lib/shares"
 import { mostSeen, type SeenHero } from "../../../lib/statistics-model"
 import { statsHref } from "../../../lib/statistics-routes"
@@ -63,9 +64,10 @@ function HeroBoards({ view, statistics }: { view: CompetitionView; statistics: C
   const seen = statistics.withBans === games
   const all = mostSeen(statistics, Infinity, "presence")
   const decided = statistics.decided === games
-  // A share of wins says little of a hero picked a few times, so only those picked often enough take part.
-  const enough = Math.max(3, Math.ceil(games * 0.15))
-  const rate = (hero: SeenHero) => hero.wins / hero.picks
+  // As on the statistics: only heroes picked often enough take part, ranked by the least win rate their record stands
+  // for, so that 9–1 comes before 2–0.
+  const enough = enoughPicks(games)
+  const rate = (hero: SeenHero) => leastRate({ wins: hero.wins, losses: hero.picks - hero.wins })
   const boards: { key: string; title: string; help?: string; heroes: SeenHero[]; figure: (h: SeenHero) => Figure }[] = [
     ...(seen
       ? [
@@ -97,11 +99,12 @@ function HeroBoards({ view, statistics }: { view: CompetitionView; statistics: C
           heroes: all
             .filter((hero) => hero.picks >= enough && hero.wins > 0)
             .sort((x, y) => rate(y) - rate(x) || y.picks - x.picks),
+          // The record, as the statistics write it: a share would seem out of order where 9–1 comes before 2–0.
           figure: (hero: SeenHero) => ({
-            shown: shareText(hero.wins, hero.picks),
+            shown: `${hero.wins}–${hero.picks - hero.wins}`,
             says: text(
-              `Thắng ${hero.wins} trên ${hero.picks} ván được chọn`,
-              `Won ${hero.wins} of the ${hero.picks} games it was picked in`,
+              `Thắng ${hero.wins}, thua ${hero.picks - hero.wins} (${shareText(hero.wins, hero.picks)})`,
+              `Won ${hero.wins}, lost ${hero.picks - hero.wins} (${shareText(hero.wins, hero.picks)})`,
             ),
           }),
         }
