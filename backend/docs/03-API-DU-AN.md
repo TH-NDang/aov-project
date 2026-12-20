@@ -970,8 +970,9 @@ hơn variant hiện hành, có `testOpenedOn` không sau hôm nay theo múi gi�
 có thể còn `DRAFT`. Mỗi patch có `testOpenedOn` (ngày, `yyyy-mm-dd`) và `effectiveAt` khi lịch của thị trường đã có
 thời điểm. Trang thay đổi cùng dạng mục 11, kèm ảnh cho những gì chưa ra mắt (20/12/2026): dòng tướng có
 `introducesHero` mang `media` theo vai trò (`HEAD`, `PORTRAIT`, `SPLASH`) lấy từ bản nháp mới nhất của tướng, `subject`
-của các mảng kho mang `icon`; cả hai cùng dạng ảnh của trang tướng, ảnh không dùng được thì bỏ qua. Variant không ở máy
-chủ thử nghiệm của thị trường trả 404 `PATCH_NOT_FOUND`. Cả hai chỉ nhận các tham số kể trên, tham số khác trả 400. Mục 9 và mục 10 cũng trả `testOpenedOn`
+của các mảng kho mang `icon`; cả hai cùng dạng ảnh của trang tướng, ảnh không dùng được thì bỏ qua. `subject` của trang
+bị còn có `shopPositions` (`categoryCode`, `row`, `column`, `variant`; hàng và cột đếm từ 0) khi bản sửa mới nhất của patch
+đó có ghi chỗ trong cửa hàng. Variant không ở máy chủ thử nghiệm của thị trường trả 404 `PATCH_NOT_FOUND`. Cả hai chỉ nhận các tham số kể trên, tham số khác trả 400. Mục 9 và mục 10 cũng trả `testOpenedOn`
 (null khi bản không lên máy chủ thử nghiệm). Lịch sử tướng và mục 11.1 không tính bản chưa ra mắt.
 
 ---
