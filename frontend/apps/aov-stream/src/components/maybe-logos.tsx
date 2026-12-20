@@ -11,7 +11,14 @@ export function MaybeLogos({ teams, className }: { teams: MaybeTeam[]; className
   return (
     <span className={`tn-maybe ${className}`} data-count={teams.length || undefined} aria-hidden="true">
       {teams.map((team) => (
-        <StreamImage key={team.teamId} src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+        <StreamImage
+          key={team.teamId}
+          className="tn-maybe-logo"
+          src={team.logoUrl}
+          darkSrc={team.logoDarkUrl}
+          logo
+          name={team.name}
+        />
       ))}
     </span>
   )
