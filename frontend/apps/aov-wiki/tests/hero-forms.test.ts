@@ -264,6 +264,23 @@ test("a past patch changes only the abilities and keeps the rest of today's hero
   )
 })
 
+test("a hero read at another version keeps what that version says of its ability text", () => {
+  const hero = {
+    context: {},
+    media: {},
+    content: {},
+    forms: [{ formKey: "main", content: {} }],
+  } as unknown as HeroDetail
+  const behind = { patchVariantId: "beta", patchCode: "2027-s1" }
+  const derived = { applied: 2, unapplied: 0, mechanics: 1 }
+
+  const later = heroAtPatch(hero, { ...hero, skillTextBehind: behind })
+  const earlier = heroAtPatch(hero, { ...hero, forms: [{ ...hero.forms![0]!, derivedSkillText: derived }] })
+
+  assert.deepEqual(later.skillTextBehind, behind)
+  assert.deepEqual(earlier.forms?.[0]?.derivedSkillText, derived)
+})
+
 test("the library shows each form as a hero of its own, side by side, opening its place on the hero's page", () => {
   const listed = libraryHeroes(items)
   assert.deepEqual(
