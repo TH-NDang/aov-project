@@ -33,7 +33,6 @@ export const KNOWN_HAS_AHEAD = new Set<string>([
   "bracket-node.css|.tn-node:has(.tn-node-stop) .tn-node-head > :last-child",
   "game-line.css|.tn-line:has([data-marked]) .tn-line-picks > span:not([data-marked]) > :first-child",
   "match-head.css|.tn-duel-score:has(> b[data-lost]) > b:not([data-lost])",
-  'player-hero-kit.css|.tn-kit-setup:has(> ul > [data-row="items"]) > ul',
   "standings-race.css|.tn-stand-table:has(> input:focus-visible) .tn-race-axis > [data-now]",
   "story-cell.css|.tn-story-track:has(> .tn-story-readout) .tn-story-label",
   "watch-top.css|.tn-room-what:has(> .tn-room-best) > p > span:first-child:not(:last-child)",
