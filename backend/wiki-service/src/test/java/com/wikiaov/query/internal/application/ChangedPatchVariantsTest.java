@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import com.wikiaov.hero.HeroChangeEntry;
 import com.wikiaov.hero.HeroChangeQueries;
+import com.wikiaov.media.MediaAssets;
 import com.wikiaov.patch.GameplayContext;
 import com.wikiaov.patch.GameplayContexts;
 import com.wikiaov.patch.PatchCatalog;
@@ -46,7 +47,8 @@ class ChangedPatchVariantsTest {
         when(items.domain()).thenReturn("ITEM");
         when(contexts.resolve(eq("VN"), any())).thenReturn(new GameplayContext(UUID.randomUUID(), "VN", ruleset,
                 "aov-standard", UUID.randomUUID(), "2026-11-17", current, 3, NOW));
-        var pages = new PatchPages(mock(PatchCatalog.class), heroes, mock(SpellChangeQueries.class), List.of(items));
+        var pages = new PatchPages(mock(PatchCatalog.class), heroes, mock(SpellChangeQueries.class), List.of(items),
+                mock(MediaAssets.class));
         return new ChangedPatchVariants(pages, contexts, cache, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 

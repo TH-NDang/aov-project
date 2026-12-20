@@ -3,7 +3,7 @@ import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { heroDetailQuery } from "../../lib/hero-api"
 import { useHeroForms } from "../../lib/hero-form-index"
 import { FIX_KIND, isCatalogFix, splitHeroFixes } from "../../lib/patch-fixes"
-import { changeKind } from "../../lib/published-change-subjects"
+import { changedHeroArt, changeKind } from "../../lib/published-change-subjects"
 import {
   patchChangesQuery,
   testServerChangesQuery,
@@ -11,7 +11,7 @@ import {
   type PatchRelease,
 } from "../../lib/updates-api"
 import { warehouseCatalogQuery, warehouseGroupsQuery } from "../../lib/warehouse-api"
-import { warehouseImage, type WarehouseKind } from "../../lib/warehouse-types"
+import { warehouseImage, type WarehouseEntry, type WarehouseKind } from "../../lib/warehouse-types"
 import { warehousePath } from "../../lib/wiki-catalog"
 import { changeSetKind, parseChangeSummary } from "../../lib/wiki-change-format"
 import type { ChangeDomain } from "../../lib/wiki-patch-changes"
@@ -81,6 +81,9 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
     const index = shelved.findIndex((section) => section.domain === domain)
     return id && index >= 0 ? catalogs[index]?.data?.find((item) => item.id === id) : undefined
   }
+  // An entry that is not out yet is in no armory, so its change brings the picture along.
+  const armoryImage = (row: PatchChangeRow, entry: WarehouseEntry | undefined) =>
+    (entry && warehouseImage(entry)) ?? row.subject?.icon?.currentVersion?.url
 
   const heroSection = sections.find((section) => section.domain === "HERO")
   const heroRows = heroSection?.all ?? []
@@ -114,9 +117,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       hero,
       settled: !read || !read.isPending,
       name: hero?.content.profile?.name ?? titleCase(row.heroCode ?? ""),
-      image: hero?.media.HEAD?.currentVersion?.url ?? hero?.media.PORTRAIT?.currentVersion?.url,
-      portrait: hero?.media.PORTRAIT?.currentVersion?.url,
-      splash: hero?.media.SPLASH?.currentVersion?.url,
+      ...changedHeroArt(row, hero?.media),
     }
   }
   // A hero with forms (ADR-024): each form is a card of its own under its full name and with its own pictures, as
@@ -159,7 +160,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
           id: place(`${section.id}-${row.subject?.code ?? row.code ?? index}`),
           name: row.subject?.displayName ?? row.name ?? row.subject?.code ?? row.code ?? "",
           kind: changeKind(row),
-          image: entry && warehouseImage(entry),
+          image: armoryImage(row, entry),
           page: target && section.tab ? href(warehousePath(section.tab, target)) : null,
           category: entry?.kind === "items" ? shopGroupOf(entry.content) : null,
           row,
@@ -185,7 +186,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
         id: place(`patch-fix-${row.subject?.code ?? row.code ?? index}`),
         name: row.subject?.displayName ?? row.name ?? row.subject?.code ?? row.code ?? "",
         kind: FIX_KIND,
-        image: entry && warehouseImage(entry),
+        image: armoryImage(row, entry),
         page: target && section.tab ? href(warehousePath(section.tab, target)) : null,
         domainLabel: text(...section.title),
         row,

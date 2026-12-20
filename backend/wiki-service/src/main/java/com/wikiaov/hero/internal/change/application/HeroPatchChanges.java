@@ -78,12 +78,14 @@ public class HeroPatchChanges implements HeroChangeQueries {
     private final Clock clock;
     private final HeroForms forms;
     private final PatchSources sources;
+    private final UpcomingHeroMedia upcomingMedia;
     private final boolean editsOpen;
 
     public HeroPatchChanges(PatchDataReviews dataReviews,
             HeroPatchHistory history,
             HeroStore store, GameplayContexts contexts, AuditLog audit, CurrentActor actors,
             Clock clock, PatchCatalog patches, HeroSections sections, HeroForms forms, PatchSources sources,
+            UpcomingHeroMedia upcomingMedia,
             @Value("${wiki.hero.change-edits:true}") boolean editsOpen) {
         this.dataReviews = dataReviews;
         this.history = history;
@@ -96,6 +98,7 @@ public class HeroPatchChanges implements HeroChangeQueries {
         this.clock = clock;
         this.forms = forms;
         this.sources = sources;
+        this.upcomingMedia = upcomingMedia;
         this.editsOpen = editsOpen;
     }
 
@@ -224,6 +227,11 @@ public class HeroPatchChanges implements HeroChangeQueries {
             return List.of();
         }
         return withForms(HeroPatchChangeViews.render(history.forVariant(variantId, locale)));
+    }
+
+    @Override
+    public List<HeroChangeEntry> onTestServer(UUID variantId, String locale) {
+        return upcomingMedia.addTo(forVariant(variantId, locale), contexts.variant(variantId).rulesetId());
     }
 
     /** A form's change names the hero that holds it, so readers reach the form on that hero's page (ADR-024). */

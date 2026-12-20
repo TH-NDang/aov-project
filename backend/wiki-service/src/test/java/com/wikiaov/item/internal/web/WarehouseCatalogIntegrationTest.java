@@ -516,6 +516,30 @@ class WarehouseCatalogIntegrationTest {
         }
     }
 
+    @Test
+    void aRecordedItemChangeShowsTheIconOfItsNewestCorrection() throws Exception {
+        var content = itemContent(null);
+        var added = create("items", "redrawn-item", content);
+        warehouse.publish("items", added);
+        var baseline = map(added.get("revision")).get("id");
+        send(post(ROOT + "/items/" + added.get("id") + "/changes"), Map.of("patchVariantId", VARIANT, "toRevisionId",
+                baseline, "kinds", List.of("ADDED"), "translations",
+                List.of(Map.of("locale", "vi-VN", "text", "Trang bị mới")), "sourceUrl",
+                "https://example.com/verified-patch"), 201);
+        UUID redrawn = icon(MediaSemanticType.ITEM_ICON);
+        content.put("iconAssetId", redrawn);
+
+        var correction = send(post(ROOT + "/items/" + added.get("id") + "/drafts"), Map.of("rulesetId", RULESET,
+                "sourceRevisionId", baseline, "cause", "CONTENT_CORRECTION"), 201);
+        send(put(draftPath("items", correction)), Map.of("expectedVersion", 1, "content", content), 200);
+        assertThat(map(catalogChanges("ITEM").getFirst()).get("iconAssetId")).isNotEqualTo(redrawn.toString());
+        send(post(draftPath("items", correction) + "/publish"), Map.of("expectedVersion", 2), 200);
+
+        assertThat(catalogChanges("ITEM")).singleElement().satisfies(row -> assertThat(map(row))
+                .containsEntry("iconAssetId", redrawn.toString()).containsEntry("toRevisionId", baseline)
+                .containsEntry("confirmed", true));
+    }
+
     private void currentWarehouseContext() {
         warehouse.currentContext();
     }

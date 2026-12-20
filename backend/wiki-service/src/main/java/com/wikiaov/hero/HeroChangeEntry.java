@@ -6,11 +6,13 @@ import com.wikiaov.hero.internal.domain.HeroChanges.Kind;
 import com.wikiaov.hero.internal.domain.HeroChanges.OverallKind;
 import com.wikiaov.hero.internal.domain.HeroContent.MediaRole;
 import com.wikiaov.hero.internal.domain.HeroContent.Role;
+import com.wikiaov.media.MediaAssetReference;
 import com.wikiaov.patch.PublishedPatch;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
@@ -26,6 +28,7 @@ import org.jspecify.annotations.Nullable;
  * @param holderCode        the code of that holding hero; left out with it
  * @param formKey           the form this hero is on its holder; left out with it
  * @param patch             the patch the changes belong to; sent by the hero change history only
+ * @param media             the pictures of a hero that is not out yet, by role; sent by the test server page only
  */
 public record HeroChangeEntry(
         UUID id,
@@ -45,21 +48,29 @@ public record HeroChangeEntry(
         @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable UUID holderId,
         @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String holderCode,
         @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String formKey,
-        @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable PublishedPatch patch
+        @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable PublishedPatch patch,
+        @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Map<MediaRole, MediaAssetReference> media
 ) {
 
     /** The same entry naming the hero that holds this hero as a form. */
     public HeroChangeEntry withHolder(UUID id, String code, @Nullable String form) {
         return new HeroChangeEntry(this.id, overallKind, assessmentVersion, heroId, heroCode, patchVariantId,
                 fromHeroRevisionId, toHeroRevisionId, sourceKind, introducesHero, actualLocale, summary,
-                reason, changes, id, code, form, patch);
+                reason, changes, id, code, form, patch, media);
     }
 
     /** The same entry with the patch it belongs to. */
     public HeroChangeEntry withPatch(PublishedPatch value) {
         return new HeroChangeEntry(id, overallKind, assessmentVersion, heroId, heroCode, patchVariantId,
                 fromHeroRevisionId, toHeroRevisionId, sourceKind, introducesHero, actualLocale, summary,
-                reason, changes, holderId, holderCode, formKey, value);
+                reason, changes, holderId, holderCode, formKey, value, media);
+    }
+
+    /** The same entry with the pictures of its hero. */
+    public HeroChangeEntry withMedia(Map<MediaRole, MediaAssetReference> value) {
+        return new HeroChangeEntry(id, overallKind, assessmentVersion, heroId, heroCode, patchVariantId,
+                fromHeroRevisionId, toHeroRevisionId, sourceKind, introducesHero, actualLocale, summary,
+                reason, changes, holderId, holderCode, formKey, patch, value);
     }
 
     /**

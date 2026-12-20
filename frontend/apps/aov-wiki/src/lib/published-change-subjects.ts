@@ -5,6 +5,11 @@ export interface ChangeReason {
   version: number
 }
 
+/** A picture a change row carries itself, for a hero or an entry that is not out yet (ADR-052). */
+export interface ChangePicture {
+  currentVersion?: { url: string } | null
+}
+
 export interface PublishedChange {
   id?: string
   changeSetId?: string
@@ -17,7 +22,8 @@ export interface PublishedChange {
   sourceUrl?: string | null
   /** The hero joined the game in this update (ADR-016). */
   introducesHero?: boolean
-  subject?: { id: string; code: string; displayName?: string }
+  /** `icon` comes with the test server's rows only: an entry that is not out yet has no armory record to draw. */
+  subject?: { id: string; code: string; displayName?: string; icon?: ChangePicture }
   patchVariantId?: string
   changeKinds?: string[]
   heroId?: string
@@ -31,6 +37,8 @@ export interface PublishedChange {
   name?: string
   overallKind?: string
   changes?: { type: string }[]
+  /** The pictures of a hero the test server introduces, by role; left out for a hero that is already out. */
+  media?: { HEAD?: ChangePicture; PORTRAIT?: ChangePicture; SPLASH?: ChangePicture }
 }
 
 export function publishedNotesForSubject(rows: PublishedChange[], id: string) {
@@ -46,6 +54,17 @@ export function changeKind(row: PublishedChange): string | undefined {
   }
   if (row.spellId) return "REMOVED"
   if (row.heroId) return row.overallKind || (row.changes?.length ? "UPDATED" : undefined)
+}
+
+/** The pictures of a row's hero: those of the hero's own page when it has one, else those the row carries. */
+export function changedHeroArt(row: Pick<PublishedChange, "media">, published?: PublishedChange["media"]) {
+  const media = published ?? row.media
+  const portrait = media?.PORTRAIT?.currentVersion?.url
+  return {
+    image: media?.HEAD?.currentVersion?.url ?? portrait,
+    portrait,
+    splash: media?.SPLASH?.currentVersion?.url,
+  }
 }
 
 export function changedSubjects(rows: PublishedChange[]) {

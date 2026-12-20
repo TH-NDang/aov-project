@@ -1,6 +1,7 @@
 package com.wikiaov.query.internal.application;
 
 import com.wikiaov.hero.HeroChangeQueries;
+import com.wikiaov.media.MediaAssets;
 import com.wikiaov.patch.PatchCatalog;
 import com.wikiaov.patch.PublishedPatch;
 import com.wikiaov.platform.ApiException;
@@ -26,13 +27,15 @@ public class PatchPages {
     private final HeroChangeQueries heroes;
     private final SpellChangeQueries spells;
     private final List<CatalogChangeProvider> catalogs;
+    private final MediaAssets media;
 
     public PatchPages(PatchCatalog patches, HeroChangeQueries heroes, SpellChangeQueries spells,
-            List<CatalogChangeProvider> catalogs) {
+            List<CatalogChangeProvider> catalogs, MediaAssets media) {
         this.patches = patches;
         this.heroes = heroes;
         this.spells = spells;
         this.catalogs = catalogs;
+        this.media = media;
     }
 
     public PageSlice<PublishedPatch> list(String region, String locale, int page, int size) {
@@ -67,14 +70,18 @@ public class PatchPages {
 
     /**
      * One page of what a patch on the test server changes in one domain: the lines recorded from the test server notes,
-     * which may still change before the patch comes out.
+     * which may still change before the patch comes out. Heroes and entries that are not out yet have no public page,
+     * so their rows carry the pictures the page draws.
      */
     public PatchChangesPage testServerChanges(UUID variantId, String region, String locale, String domain, int page,
             int size) {
         Optional<CatalogChangeProvider> provider = provider(domain);
 
         var patch = patches.testServerPatch(variantId, region, locale);
-        List<?> all = changes(domain, provider, patch.rulesetId(), variantId, locale);
+        List<?> all = domain.equals("HERO")
+                ? heroes.onTestServer(variantId, locale)
+                : PublishedCatalogChanges.withIcons(
+                        catalogChanges(domain, provider, patch.rulesetId(), variantId, locale), media);
 
         var slice = PageSlice.of(all, page, size);
         return new PatchChangesPage(patch, variantId, patch.effectiveAt(), slice.items(), page, size,
@@ -114,6 +121,11 @@ public class PatchPages {
         if (domain.equals("HERO")) {
             return heroes.forVariant(variant, locale);
         }
+        return catalogChanges(domain, provider, rulesetId, variant, locale);
+    }
+
+    private List<Map<String, Object>> catalogChanges(String domain, Optional<CatalogChangeProvider> provider,
+            UUID rulesetId, UUID variant, String locale) {
         List<Map<String, Object>> legacy = domain.equals("SPELL") ? spells.forVariant(variant, locale) : List.of();
         return provider.map(catalog -> PublishedCatalogChanges.forVariant(catalog, rulesetId,
                 variant, locale, legacy)).orElse(legacy);
