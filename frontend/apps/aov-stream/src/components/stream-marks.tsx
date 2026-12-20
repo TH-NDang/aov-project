@@ -1,12 +1,11 @@
 import { honourWords } from "@aov/community-contracts/match-honours"
-import { LabelMarkTip, type LabelMarkFace, type LabelMarkLook } from "@aov/ui/components/label-mark"
+import { LabelMarkTip, RESULT_FACES, type LabelMarkFace, type LabelMarkLook } from "@aov/ui/components/label-mark"
 import { useStreamLocale } from "./stream-locale"
 
 export type StreamMarkKind = "victory" | "defeat" | "mvp" | "potm" | "fmvp" | "captain"
 
 const FACES: Record<StreamMarkKind, LabelMarkFace> = {
-  victory: { word: "VICTORY", glyph: "victory", tone: "gold" },
-  defeat: { word: "DEFEAT", glyph: "defeat", tone: "steel", plain: true },
+  ...RESULT_FACES,
   mvp: { word: "MVP", glyph: "star", tone: "gold" },
   potm: { word: "POTM", glyph: "medal", tone: "gold" },
   fmvp: { word: "FMVP", glyph: "crown", tone: "gold" },
