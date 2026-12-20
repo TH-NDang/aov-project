@@ -6,11 +6,11 @@ export type StageLight = { src?: string | null; darkSrc?: string | null; at: "le
 
 /**
  * The dark stage a competition or a match stands on. It is lit by the logos of whoever is on it: each logo, blurred
- * to its colours, shines from its own end. Without a logo the light takes a hue from `tint`, the subject's name. The
- * stage is dark in both themes, so a logo drawn for dark backgrounds comes first. A head is a stage that `bleeds` from
- * one edge of the window to the other, flush with the bar above it. A stage that words stand all over is `shaded`, as
- * a pale picture would wash them out. A `picture`, such as an event's key art, takes the place of the lights and fades
- * into the stage towards its foot, where the words stand.
+ * to its colours, shines from its own end. Without a logo the light takes a faint hue from `tint`, the subject's
+ * name. The stage is dark in both themes, so a logo drawn for dark backgrounds comes first. A head is a stage that
+ * `bleeds` from one edge of the window to the other, flush with the bar above it. A stage that words stand all over
+ * is `shaded`, as a pale picture would wash them out. A `picture`, such as an event's key art, takes the place of the
+ * lights and fades into the stage towards its foot, where the words stand.
  */
 export function Stage({
   tint,

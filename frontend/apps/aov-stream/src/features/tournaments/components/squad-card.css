@@ -113,7 +113,7 @@
 .tn-squad-lane {
   display: grid;
   place-items: center;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text-soft);
 }
 .tn-squad-roster > li[data-bench] > .tn-squad-lane {
   color: var(--hub-muted);

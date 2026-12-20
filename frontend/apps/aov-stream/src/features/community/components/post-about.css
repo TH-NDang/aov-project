@@ -27,7 +27,7 @@
   gap: 10px;
   padding: 10px 14px;
   border-top: 1px solid var(--hub-border);
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;

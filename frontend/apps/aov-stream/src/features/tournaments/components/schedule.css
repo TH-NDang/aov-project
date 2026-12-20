@@ -40,7 +40,7 @@
 .tn-schedule-note > button {
   min-height: 36px;
   flex: none;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-weight: 600;
   white-space: nowrap;
 }

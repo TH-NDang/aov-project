@@ -4,7 +4,7 @@
    set on any part inside, so the table's column heads take the same keys. */
 .tn-prize {
   --prize-place: var(--aov-chart);
-  --prize-match: color-mix(in oklab, var(--hub-accent) 70%, var(--aov-stream-periwinkle-deep));
+  --prize-match: var(--hub-accent);
   --prize-other: var(--hub-border-strong);
   container: tn-prize / inline-size;
   display: grid;

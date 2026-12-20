@@ -28,7 +28,9 @@
   border-bottom-left-radius: 6px;
 }
 .cp-event-part-head > a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .cp-event-part-head > small {
   color: var(--hub-muted);

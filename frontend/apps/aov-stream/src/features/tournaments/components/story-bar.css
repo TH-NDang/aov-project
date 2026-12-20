@@ -32,7 +32,7 @@
   left: var(--story-x, -20px);
   width: 2px;
   margin-left: -1px;
-  background: var(--aov-stream-cream);
+  background: var(--aov-stream-snow);
   pointer-events: none;
 }
 .tn-story-head::before {
@@ -43,7 +43,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--aov-stream-cream);
+  background: var(--aov-stream-snow);
 }
 /* Between two games, where no time passes on the bar, it is open. */
 .tn-story-track[data-gap] > .tn-story-head {
@@ -52,7 +52,7 @@
   width: 10px;
   height: 10px;
   margin-left: -5px;
-  border: 2px solid var(--aov-stream-cream);
+  border: 2px solid var(--aov-stream-snow);
   border-radius: 50%;
   background: none;
 }

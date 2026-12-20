@@ -41,7 +41,9 @@
   line-height: 18px;
 }
 .tn-pool thead a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* Each game as the list of games above says it: the number of a game won in full text, under every number its result. */
 .tn-pool thead th[data-won] a {
@@ -71,7 +73,9 @@
   color: var(--hub-muted);
 }
 .tn-pool-player a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .tn-pool-unknown {
   color: var(--hub-muted);

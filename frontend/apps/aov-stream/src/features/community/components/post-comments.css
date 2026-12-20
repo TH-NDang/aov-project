@@ -70,8 +70,9 @@
   color: inherit;
 }
 .pc-head > strong > a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* The writer's mark as a link keeps the mark's own size in the first column. */
 .pc-mark {
@@ -190,8 +191,8 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--hub-accent);
-  color: var(--hub-on-accent);
+  background: var(--hub-action);
+  color: var(--hub-on-action);
 }
 .pc-send:disabled {
   background: var(--hub-bg);

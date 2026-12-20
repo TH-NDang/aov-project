@@ -73,5 +73,7 @@
   font-weight: 600;
 }
 .tn-award a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

@@ -101,7 +101,7 @@ svg.tn-coming-logo {
   min-width: 0;
   overflow: hidden;
   border-radius: var(--hub-radius-sm);
-  background: rgb(18 18 32 / 62%);
+  background: rgb(16 16 18 / 62%);
 }
 .tn-event-match {
   position: relative;
@@ -247,7 +247,7 @@ svg.tn-coming-logo {
   gap: 4px;
 }
 .tn-coming-text > b {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text-soft);
   font-size: 13px;
   font-weight: 700;
   line-height: 18px;

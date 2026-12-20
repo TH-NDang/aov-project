@@ -195,7 +195,7 @@
   padding: 0 var(--stage-side, 0);
   overflow-x: auto;
   border-top: 1px solid rgb(255 255 255 / 12%);
-  background: rgb(18 18 32 / 46%);
+  background: rgb(16 16 18 / 46%);
   scrollbar-width: none;
 }
 .tn-track::-webkit-scrollbar {

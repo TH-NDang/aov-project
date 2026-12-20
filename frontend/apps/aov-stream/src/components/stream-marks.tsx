@@ -10,7 +10,7 @@ const FACES: Record<StreamMarkKind, LabelMarkFace> = {
   mvp: { word: "MVP", glyph: "star", tone: "gold" },
   potm: { word: "POTM", glyph: "medal", tone: "gold" },
   fmvp: { word: "FMVP", glyph: "crown", tone: "gold" },
-  captain: { word: "C", glyph: "armband", tone: "lavender" },
+  captain: { word: "C", glyph: "armband", tone: "silver" },
 }
 
 /**

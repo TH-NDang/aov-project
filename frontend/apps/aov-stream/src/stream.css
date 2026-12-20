@@ -4,7 +4,12 @@
  * The AOV Stream shell and the blocks every page shares. What one feature renders lives in that feature's stylesheet.
  *
  * Light is the base theme; dark applies when the system asks for it (unless the viewer chose light) or when the viewer
- * chose dark. The top bar and the footer follow the theme: white over the lavender mist, violet night in the dark.
+ * chose dark. The top bar and the footer follow the theme: white over the grey mist, graphite night in the dark.
+ *
+ * Monochrome (owner 2026-12-20): every surface, line and word is a neutral grey. Colour means something: the accent
+ * marks what is chosen and the few words or icons that matter most, as the colour of the word or icon or a faint tint
+ * behind it, never a solid block; the one main action of a screen is solid ink; links and hovers stay grey (the word
+ * turns full text colour, a link in running text is underlined). State colours (live, won, lost, sides) keep theirs.
  */
 :root {
   color-scheme: light;
@@ -12,24 +17,24 @@
   /* The shared palette has no plain white of the Stream's own; cards and menus are white on the light page. */
   --aov-surface: light-dark(#fff, var(--aov-stream-dusk));
   --aov-popover: light-dark(#fff, var(--aov-stream-dusk));
-  --aov-raised: light-dark(var(--aov-stream-mist-sunken), var(--aov-stream-indigo));
+  --aov-raised: light-dark(var(--aov-stream-mist-sunken), var(--aov-stream-graphite));
   --aov-sunken: light-dark(var(--aov-stream-mist-sunken), var(--aov-stream-night));
-  --aov-line: light-dark(var(--aov-stream-mist-line), var(--aov-stream-indigo-line));
-  --aov-line-strong: light-dark(var(--aov-stream-feather-light), var(--aov-stream-feather));
-  --aov-text: light-dark(var(--aov-stream-ink), var(--aov-stream-cream));
+  --aov-line: light-dark(var(--aov-stream-mist-line), var(--aov-stream-graphite-line));
+  --aov-line-strong: light-dark(var(--aov-stream-grey-light), var(--aov-stream-grey));
+  --aov-text: light-dark(var(--aov-stream-ink), var(--aov-stream-snow));
   --aov-text-soft: light-dark(var(--aov-stream-ink-soft), var(--aov-stream-text-soft));
-  --aov-muted: light-dark(var(--aov-stream-feather), var(--aov-stream-text-muted));
+  --aov-muted: light-dark(var(--aov-stream-grey), var(--aov-stream-text-muted));
   /*
-   * What is chosen takes the owl's feathers: a deep periwinkle on a light page, lavender on a dark one. The gold of
-   * its eyes belongs to the Wiki and stays in the logo.
+   * What is chosen takes the owl's feathers, toned down: a deep periwinkle on a light page, lavender on a dark one,
+   * as a word, an icon, a thin mark or a faint tint. The gold of its eyes belongs to the Wiki and stays in the logo.
    */
   --aov-accent: light-dark(var(--aov-stream-periwinkle-deep), var(--aov-stream-lavender));
   --aov-accent-strong: light-dark(var(--aov-stream-periwinkle-deep), var(--aov-stream-lavender-bright));
   --aov-accent-soft: light-dark(
-    color-mix(in srgb, var(--aov-stream-periwinkle-deep) 12%, transparent),
-    color-mix(in srgb, var(--aov-stream-lavender) 16%, transparent)
+    color-mix(in srgb, var(--aov-stream-periwinkle-deep) 9%, transparent),
+    color-mix(in srgb, var(--aov-stream-lavender) 13%, transparent)
   );
-  --aov-on-accent: light-dark(var(--aov-stream-cream), var(--aov-stream-night));
+  --aov-on-accent: light-dark(#fff, var(--aov-stream-night));
 
   --hub-bg: var(--aov-bg);
   --hub-surface: var(--aov-surface);
@@ -46,17 +51,21 @@
   --hub-accent-soft: var(--aov-accent-soft);
   --hub-accent-border: color-mix(in srgb, var(--aov-accent) 42%, var(--aov-line));
   --hub-on-accent: var(--aov-on-accent);
-  /* Short facts in a row (MetaFacts of @aov/ui): lavender pictures, round plates. */
-  --aov-facts-icon: var(--aov-accent);
+  /* The one main action of a screen (send, follow, publish, watch): solid ink, white on the dark page. */
+  --hub-action: var(--aov-text);
+  --hub-action-hover: var(--aov-text-soft);
+  --hub-on-action: light-dark(#fff, var(--aov-stream-night));
+  --public-action: var(--hub-action);
+  --public-on-action: var(--hub-on-action);
+  /* Short facts in a row (MetaFacts of @aov/ui): grey pictures, round plates. */
+  --aov-facts-icon: var(--aov-muted);
   --aov-facts-chip-radius: var(--aov-radius-pill);
   /* What a lettered mark (LabelMark of @aov/ui) opens: the night of the dark theme on both, so the marks glow on it. */
   --aov-mark-panel-ground: var(--aov-stream-ink);
   --aov-mark-panel-ink: var(--aov-stream-mist);
   --aov-mark-panel-soft: var(--aov-stream-text-soft);
-  --aov-mark-panel-edge: var(--aov-stream-indigo-line);
+  --aov-mark-panel-edge: var(--aov-stream-graphite-line);
   --aov-mark-panel-ring: var(--hub-accent);
-  /* Small capitals and labels written on artwork, which stays dark in both themes. */
-  --hub-art-accent: var(--aov-stream-tan);
   --hub-indigo: var(--aov-info);
   --hub-indigo-soft: var(--aov-info-soft);
   --hub-blue: var(--aov-info);
@@ -88,7 +97,7 @@
    */
   --stat-won: var(--aov-success);
   --stat-lost: var(--aov-danger);
-  --stat-on: light-dark(var(--aov-stream-cream), var(--aov-stream-night));
+  --stat-on: light-dark(var(--aov-stream-snow), var(--aov-stream-night));
   --draft-ban: light-dark(
     color-mix(in oklab, var(--aov-medal-bronze) 82%, var(--aov-stream-ink)),
     color-mix(in oklab, var(--aov-medal-bronze) 84%, var(--aov-stream-night))
@@ -99,13 +108,13 @@
   --hub-bar: light-dark(#fff, var(--aov-stream-night));
   --hub-bar-line: var(--aov-line);
   /* What stands right under the top bar, such as the head of a page once it is scrolled away. */
-  --hub-subbar: light-dark(color-mix(in srgb, var(--aov-stream-lavender) 18%, #fff), var(--aov-stream-dusk));
+  --hub-subbar: light-dark(color-mix(in srgb, var(--aov-stream-ink) 3%, #fff), var(--aov-stream-dusk));
   /* The soft round fill of the bar's search and buttons. */
   --hub-bar-fill: color-mix(in srgb, var(--aov-text) 6%, transparent);
   --hub-bar-fill-hover: color-mix(in srgb, var(--aov-text) 10%, transparent);
   /* The tile behind a logo or a picture follows the theme, so a logo stands on what its version is drawn for. */
-  --hub-plate: light-dark(color-mix(in srgb, var(--aov-stream-ink) 6%, #fff), var(--aov-stream-indigo));
-  --hub-on-plate: light-dark(var(--aov-stream-feather), var(--aov-stream-text-muted));
+  --hub-plate: light-dark(color-mix(in srgb, var(--aov-stream-ink) 6%, #fff), var(--aov-stream-graphite));
+  --hub-on-plate: light-dark(var(--aov-stream-grey), var(--aov-stream-text-muted));
   --brand-wiki-ink: var(--aov-text);
   --brand-wiki-accent: var(--aov-accent);
   --brand-wiki-tint: var(--aov-accent-soft);
@@ -144,19 +153,19 @@
   --hub-logo-light: inline-block;
   --hub-logo-dark: none;
   --hub-logo-paper: transparent;
-  --hub-logo-night: var(--aov-stream-indigo);
+  --hub-logo-night: var(--aov-stream-graphite);
 }
 :root[data-theme="dark"] {
   --hub-logo-light: none;
   --hub-logo-dark: inline-block;
-  --hub-logo-paper: color-mix(in srgb, var(--aov-stream-mist) 84%, var(--aov-stream-indigo));
+  --hub-logo-paper: color-mix(in srgb, var(--aov-stream-mist) 84%, var(--aov-stream-graphite));
   --hub-logo-night: transparent;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --hub-logo-light: none;
     --hub-logo-dark: inline-block;
-    --hub-logo-paper: color-mix(in srgb, var(--aov-stream-mist) 84%, var(--aov-stream-indigo));
+    --hub-logo-paper: color-mix(in srgb, var(--aov-stream-mist) 84%, var(--aov-stream-graphite));
     --hub-logo-night: transparent;
   }
 }
@@ -249,8 +258,8 @@ button:disabled {
   z-index: 100;
   padding: 12px 16px;
   border-radius: var(--hub-radius-sm);
-  background: var(--hub-accent);
-  color: var(--hub-on-accent);
+  background: var(--hub-action);
+  color: var(--hub-on-action);
   font-weight: 700;
 }
 .stream-skip:focus {
@@ -502,7 +511,7 @@ button:disabled {
     align-items: center;
     margin-right: -8px;
     padding: 0 8px;
-    color: var(--hub-accent-strong);
+    color: var(--hub-text);
     font-size: 14px;
     font-weight: 600;
   }
@@ -584,7 +593,7 @@ html[data-room] .hub-topbar {
   line-height: 22px;
 }
 .hub-card-more {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -714,13 +723,13 @@ html[data-room] .hub-topbar {
 .hub-pills > button:hover {
   border-color: var(--hub-accent-border);
   background: var(--hub-hover);
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
 }
 .hub-pills > [aria-pressed="true"],
 .hub-pills > [aria-current] {
-  border-color: var(--hub-accent);
-  background: var(--hub-accent);
-  color: var(--hub-on-accent);
+  border-color: var(--hub-accent-border);
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
   font-weight: 700;
 }
 .hub-pills small {
@@ -734,7 +743,7 @@ html[data-room] .hub-topbar {
 }
 .hub-pills > [aria-pressed="true"] small,
 .hub-pills > [aria-current] small {
-  background: color-mix(in srgb, var(--hub-on-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--hub-accent) 16%, transparent);
   color: inherit;
 }
 /* A finger's height on a phone. */
@@ -1002,7 +1011,7 @@ html[data-room] .hub-topbar {
   display: block;
   padding: 12px 16px;
   border-top: 1px solid var(--hub-border);
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 14px;
   font-weight: 700;
   text-align: center;

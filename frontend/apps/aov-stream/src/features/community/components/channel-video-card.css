@@ -72,8 +72,8 @@
   right: auto;
   bottom: auto;
   left: 6px;
-  background: var(--hub-accent);
-  color: var(--hub-on-accent);
+  background: var(--hub-action);
+  color: var(--hub-on-action);
 }
 .pf-video-play {
   position: absolute;
@@ -234,5 +234,7 @@
   line-height: 16px;
 }
 .pf-vrow:hover .pf-vrow-title {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

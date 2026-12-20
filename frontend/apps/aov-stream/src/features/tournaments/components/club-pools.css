@@ -44,7 +44,7 @@
   color: var(--hub-text-soft);
 }
 .tn-club-pool > p > a:is(:hover, :focus-visible) {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -82,7 +82,9 @@
   line-height: 16px;
 }
 .tn-club-pool a:is(:hover, :focus-visible) > small {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* One lane under another. */
 @media (max-width: 759.98px) {

@@ -216,7 +216,7 @@
   border: 0;
   border-radius: 4px;
   background: none;
-  color: var(--hub-accent);
+  color: var(--hub-text);
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;

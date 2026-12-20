@@ -172,13 +172,14 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+/* The one main action: the app's accent unless it names an action colour of its own (--public-action). */
 .pas-button-primary {
-  border-color: var(--aov-accent);
-  background: var(--aov-accent);
-  color: var(--aov-on-accent);
+  border-color: var(--public-action, var(--aov-accent));
+  background: var(--public-action, var(--aov-accent));
+  color: var(--public-on-action, var(--aov-on-accent));
 }
 .pas-button-primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--aov-accent) 85%, var(--aov-text));
+  background: color-mix(in srgb, var(--public-action, var(--aov-accent)) 85%, var(--aov-text));
 }
 .pas-button-danger {
   border-color: color-mix(in srgb, var(--aov-danger) 55%, transparent);

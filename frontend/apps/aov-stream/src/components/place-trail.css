@@ -242,7 +242,7 @@
 .wy-bar[data-foot] {
   background: var(--aov-stream-dusk);
   box-shadow: none;
-  color: var(--aov-stream-cream);
+  color: var(--aov-stream-snow);
   color-scheme: dark;
 }
 .wy-bar[data-passed] {

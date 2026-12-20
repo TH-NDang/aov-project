@@ -37,7 +37,9 @@
   white-space: nowrap;
 }
 .nc-by:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .nc-by-avatar {
   width: 20px;

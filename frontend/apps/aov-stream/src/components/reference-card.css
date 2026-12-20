@@ -12,7 +12,7 @@
   background: var(--hub-hover);
 }
 .hub-ref-card > svg {
-  color: var(--hub-accent-strong);
+  color: var(--hub-muted);
   opacity: 0.8;
   transition: transform 120ms;
 }
@@ -44,7 +44,7 @@
   gap: 2px;
 }
 .hub-ref-kind {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text-soft);
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;

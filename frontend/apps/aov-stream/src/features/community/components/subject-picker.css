@@ -38,7 +38,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--hub-accent-soft);
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -76,7 +76,7 @@
 .pw-subjects-suggest:focus-visible {
   border-style: solid;
   border-color: var(--hub-accent-border);
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
 }
 
 .pw-subjects-search {

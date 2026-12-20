@@ -114,7 +114,7 @@
   transition: border-color 120ms;
 }
 .tn-team-peek-next:is(:hover, :focus-visible) {
-  border-color: var(--hub-accent);
+  border-color: var(--hub-border-strong);
 }
 .tn-team-peek-next > small {
   grid-area: what;

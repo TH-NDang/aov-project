@@ -58,7 +58,9 @@
   inset: 0;
 }
 .tn-hh-team:hover > .tn-hh-team-who > a {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .tn-hh-team-who > span > a {
   position: relative;
@@ -165,7 +167,7 @@
   place-items: center;
 }
 .tn-hh-ban > [data-team]:is(:hover, :focus-visible) {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

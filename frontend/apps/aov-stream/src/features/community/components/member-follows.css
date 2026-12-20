@@ -8,8 +8,8 @@
   padding: 0 14px;
   border: 0;
   border-radius: var(--aov-radius-pill);
-  background: var(--hub-accent-strong);
-  color: var(--aov-on-accent);
+  background: var(--hub-action);
+  color: var(--hub-on-action);
   font-size: 14px;
   font-weight: 700;
 }

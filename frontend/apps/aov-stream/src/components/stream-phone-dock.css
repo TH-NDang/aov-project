@@ -101,14 +101,14 @@
   place-items: center;
   border: 4px solid var(--aov-bg);
   border-radius: 50%;
-  background: var(--hub-accent);
-  color: var(--aov-on-accent);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--hub-accent) 35%, transparent);
+  background: var(--hub-action);
+  color: var(--hub-on-action);
+  box-shadow: var(--aov-shadow-lg);
   transition: transform 120ms ease-out;
 }
 .sd-search:active .sd-search-disc {
   transform: scale(0.94);
 }
 .sd-search[aria-pressed="true"] .sd-search-disc {
-  background: var(--hub-accent-strong);
+  background: var(--hub-action-hover);
 }

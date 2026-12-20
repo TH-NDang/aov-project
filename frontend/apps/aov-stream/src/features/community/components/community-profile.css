@@ -28,7 +28,9 @@
   font-weight: 600;
 }
 .pf-teams a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .pf-teams img {
   width: 24px;
@@ -364,7 +366,9 @@
   overflow-wrap: anywhere;
 }
 .pf-row-text a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .pf-row-date {
   grid-column: date;
@@ -386,7 +390,9 @@
 }
 .pf-row-source:hover {
   background: var(--hub-hover);
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ---------- Links of the page options ---------- */
@@ -426,7 +432,9 @@
   color: var(--hub-muted);
 }
 .pf-links a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ---------- Page options: sources, a correction, a claim ---------- */
@@ -504,7 +512,7 @@
 }
 .cp-profile-info-note svg {
   flex-shrink: 0;
-  color: var(--hub-accent-strong);
+  color: var(--hub-muted);
 }
 .cp-profile-dialog-actions {
   display: flex;

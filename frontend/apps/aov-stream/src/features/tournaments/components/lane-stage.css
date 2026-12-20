@@ -128,7 +128,7 @@
   display: inline-flex;
   min-height: 36px;
   align-items: center;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 13px;
   font-weight: 600;
 }

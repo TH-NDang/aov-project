@@ -5,14 +5,14 @@
 .tn-rafters {
   --hub-accent: var(--aov-stream-lavender);
   --hub-accent-strong: var(--aov-stream-lavender-bright);
-  --hub-text: var(--aov-stream-cream);
+  --hub-text: var(--aov-stream-snow);
   --hub-text-soft: var(--aov-stream-text-soft);
   --hub-muted: var(--aov-stream-text-muted);
-  --hub-plate: var(--aov-stream-indigo);
+  --hub-plate: var(--aov-stream-graphite);
   --hub-on-plate: var(--aov-stream-text-muted);
   --hub-logo-light: none;
   --hub-logo-dark: inline-block;
-  --hub-logo-paper: color-mix(in srgb, var(--aov-stream-mist) 84%, var(--aov-stream-indigo));
+  --hub-logo-paper: color-mix(in srgb, var(--aov-stream-mist) 84%, var(--aov-stream-graphite));
   --hub-logo-night: transparent;
   --rafters-side: max(var(--hub-gutter), calc(50vw - var(--aov-page-max) / 2 + var(--hub-gutter)));
   position: relative;
@@ -21,13 +21,9 @@
   margin-inline: calc(50% - 50vw);
   padding: 22px 0 44px;
   background:
-    radial-gradient(
-      70% 110% at 50% -30%,
-      color-mix(in srgb, var(--aov-stream-periwinkle-deep) 34%, transparent),
-      transparent 70%
-    ),
+    radial-gradient(70% 110% at 50% -30%, color-mix(in srgb, var(--aov-stream-grey) 34%, transparent), transparent 70%),
     linear-gradient(to bottom, color-mix(in srgb, var(--aov-stream-night) 72%, #000), var(--aov-stream-night));
-  color: var(--aov-stream-cream);
+  color: var(--aov-stream-snow);
   color-scheme: dark;
 }
 /* The name of the place and the way to every season, over the roof. */
@@ -51,7 +47,7 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -66,7 +62,7 @@
   right: 0;
   left: 0;
   height: 20px;
-  border-block: 2px solid color-mix(in srgb, var(--aov-stream-feather) 62%, transparent);
+  border-block: 2px solid color-mix(in srgb, var(--aov-stream-grey) 62%, transparent);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cpath d='M0 20 20 0 40 20' fill='none' stroke='%236b6b88' stroke-opacity='.5' stroke-width='1.5'/%3E%3C/svg%3E")
     0 0 / 40px 100% repeat-x;
 }
@@ -116,7 +112,7 @@
   right: 16%;
   left: 16%;
   height: 28px;
-  border-inline: 2px solid color-mix(in srgb, var(--aov-stream-feather) 62%, transparent);
+  border-inline: 2px solid color-mix(in srgb, var(--aov-stream-grey) 62%, transparent);
 }
 /* Cloth with a pointed tail: a strip of gold trim, then the cloth inside it. */
 .tn-banner-cloth {
@@ -141,7 +137,7 @@
 .tn-banner-cloth[data-dyed] > span {
   background: linear-gradient(
     to bottom,
-    var(--aov-stream-indigo),
+    var(--aov-stream-graphite),
     color-mix(in srgb, var(--aov-stream-dusk) 80%, #000)
   );
 }
@@ -275,7 +271,7 @@
 }
 /* A circuit with no holder yet: a blank crest on a plain cloth. */
 .tn-banner[data-open] .tn-banner-cloth > span {
-  background: linear-gradient(to bottom, var(--aov-stream-indigo), var(--aov-stream-night));
+  background: linear-gradient(to bottom, var(--aov-stream-graphite), var(--aov-stream-night));
 }
 /* The end of the row on a phone: the way to every season, where the thumb stops walking the roof. */
 .tn-banner-all {
@@ -406,7 +402,7 @@
     justify-items: center;
     gap: 8px;
     padding: 12px;
-    border: 1px dashed color-mix(in srgb, var(--aov-stream-feather) 62%, transparent);
+    border: 1px dashed color-mix(in srgb, var(--aov-stream-grey) 62%, transparent);
     border-radius: var(--hub-radius);
     color: var(--hub-text);
     font-size: 14px;

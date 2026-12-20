@@ -19,7 +19,7 @@
 }
 /* What it stands for in bold, then a line on what that means, on the page's ink as the short labels of marks are. */
 .hub-abbr-tip {
-  --hub-abbr-ground: light-dark(var(--aov-stream-ink), var(--aov-stream-cream));
+  --hub-abbr-ground: light-dark(var(--aov-stream-ink), var(--aov-stream-snow));
   z-index: 70;
   display: grid;
   gap: 2px;
