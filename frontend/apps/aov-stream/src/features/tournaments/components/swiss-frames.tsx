@@ -74,11 +74,12 @@ export function SwissGroupFrame({
           <Abbr
             short={`${group.won}–${group.lost}`}
             long={text(`Nhóm ${group.won} thắng, ${group.lost} thua`, `Group of ${group.won} won, ${group.lost} lost`)}
+            quiet
           />
         </strong>
         {!mixed && group.bestOf[0] != null && (
           <span>
-            <BestOf games={group.bestOf[0]} />
+            <BestOf games={group.bestOf[0]} quiet />
           </span>
         )}
       </header>
@@ -97,7 +98,7 @@ export function SwissGroupFrame({
               {mixed &&
                 sitting.bestOf.map((games) => (
                   <small key={games}>
-                    <BestOf games={games} />
+                    <BestOf games={games} quiet />
                   </small>
                 ))}
             </h4>

@@ -47,8 +47,8 @@
 .tn-room-head[data-side="RED"] {
   --side: var(--hub-red);
 }
-.tn-room-head[data-side]::before {
-  content: "";
+/* The side of the map is its colour alone; the square names it when pointed at. */
+.tn-room-sign {
   width: 9px;
   height: 9px;
   flex: none;
@@ -56,7 +56,7 @@
   background: var(--side);
   forced-color-adjust: none;
 }
-/* The side of the map gives way whole: what does not fit wraps under the one line that is seen. */
+/* What does not fit wraps under the one line that is seen. */
 .tn-room-head > p {
   display: flex;
   min-width: 0;

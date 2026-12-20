@@ -26,7 +26,7 @@ function TableHead({ draws, moves }: { draws: boolean; moves: boolean }) {
     <thead>
       <tr>
         <th scope="col" className="tn-table-rank">
-          <Abbr short="#" long={text("Thứ hạng", "Rank")} />
+          <Abbr short="#" long={text("Thứ hạng", "Rank")} quiet />
         </th>
         {moves && (
           <th scope="col" className="tn-table-moved">
@@ -55,7 +55,7 @@ function TableHead({ draws, moves }: { draws: boolean; moves: boolean }) {
           )}
         </th>
         <th scope="col" className="tn-table-games">
-          <Abbr short={text("Ván", "Games")} long={text("Ván thắng – ván thua", "Games won – lost")} />
+          <Abbr short={text("Ván", "Games")} long={text("Ván thắng – ván thua", "Games won – lost")} quiet />
         </th>
         <th scope="col" className="tn-table-diff">
           <Abbr
@@ -65,7 +65,7 @@ function TableHead({ draws, moves }: { draws: boolean; moves: boolean }) {
           />
         </th>
         <th scope="col" className="tn-table-points">
-          <Abbr short={text("Điểm", "Pts")} long={text("Điểm xếp hạng", "Points")} />
+          <Abbr short={text("Điểm", "Pts")} long={text("Điểm xếp hạng", "Points")} quiet />
         </th>
       </tr>
     </thead>
