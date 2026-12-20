@@ -389,11 +389,16 @@ html:has(.wiki-mode-dialog[open]) {
   position: fixed;
   z-index: 30;
   right: 20px;
-  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock, 0px)));
+  /* Above the phone bar, and down with it as it tucks away (phone-dock.css). */
+  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
   transition:
     transform 0.24s ease,
     opacity 0.24s ease,
-    bottom 0.22s ease;
+    translate var(--phone-dock-motion);
+}
+/* Down with the phone bar while it is away (phone-dock.css). */
+:root[data-phone-dock-tucked] .wiki-mode-fab-wrap {
+  translate: 0 var(--phone-dock-drop);
 }
 .wiki-mode-fab {
   font: var(--wiki-type-category);
@@ -420,7 +425,7 @@ body:has(.wiki-mode-fab-wrap) {
 @media (max-width: 899.98px) {
   .wiki-mode-fab-wrap {
     right: 16px;
-    bottom: calc(16px + max(env(safe-area-inset-bottom), var(--phone-dock, 0px)));
+    bottom: calc(16px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
   }
   .wiki-mode-fab {
     justify-content: center;

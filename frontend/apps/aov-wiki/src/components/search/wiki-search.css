@@ -158,7 +158,7 @@
   position: fixed;
   top: var(--wiki-header-height);
   right: 0;
-  bottom: var(--phone-dock, 0px);
+  bottom: var(--phone-dock-space, 0px);
   left: 0;
   min-width: 0;
   max-height: none;
@@ -167,6 +167,10 @@
   border-radius: 0;
   background: var(--aov-bg);
   box-shadow: none;
+}
+/* Down to the foot of the screen while the phone bar is away, as it is while the reader types (phone-dock.css). */
+:root[data-phone-dock-tucked] .wiki-search[data-size="sheet"] .wiki-search-panel {
+  bottom: 0;
 }
 .wiki-search[data-size="sheet"] .wiki-search-panel[data-start] {
   overflow-y: auto;

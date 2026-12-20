@@ -1,4 +1,13 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react"
 import { useNavigate } from "react-router"
 import { useScrollTuck } from "@aov/ui/hooks/use-scroll-tuck"
 import { hasPageBefore } from "../lib/page-history"
@@ -45,13 +54,42 @@ function useNameAway(bar: RefObject<HTMLElement | null>, watching: boolean) {
   return watching && !!name && away
 }
 
+/** How the bar and the rows pinned under it move as it steps away and back: the bar's own slide (page-bar.css). */
+const TUCK_MOTION: KeyframeAnimationOptions = { duration: 220, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }
+const slides = new WeakMap<HTMLElement, Animation>()
+
+/**
+ * Turns the bar's state and carries the rows pinned under it (marked `data-under-bar`) to their new line by sliding
+ * them there. Their line, --hub-pinned (stream.css), changes at once; each row that it moved starts from where it was
+ * drawn and slides home on the compositor, beside the bar. Animating `top` instead laid the whole page out in every
+ * frame of the move and drew the pinned rows a frame behind the scroll, so they shook while the bar came and went.
+ */
+function turnBar(bar: HTMLElement, tucked: boolean) {
+  if (bar.hasAttribute("data-tucked") === tucked) return
+  const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-under-bar]"))
+  // Where each row is drawn now, a slide still under way included: the new slide picks up from there.
+  const drawn = rows.map((row) => row.getBoundingClientRect().top)
+  for (const row of rows) slides.get(row)?.cancel()
+  bar.toggleAttribute("data-tucked", tucked)
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  rows.forEach((row, index) => {
+    const shift = drawn[index]! - row.getBoundingClientRect().top
+    if (Math.abs(shift) < 1) return
+    const slide = row.animate([{ transform: `translateY(${shift}px)` }, { transform: "translateY(0)" }], {
+      ...TUCK_MOTION,
+      composite: "add",
+    })
+    slides.set(row, slide)
+  })
+}
+
 /**
  * The bar of a phone page that stands on its own instead of under the main tabs: the way back at the left, the page's
  * name in the middle and its menu at the right. `title` says what kind of page it is until the name in the page's head
  * has scrolled away, then `name` takes its place. Back returns where the reader came from, or to `up` (the feed unless
  * told) when the page was opened directly; `back` replaces that where the way back is a place of the same page, such as
  * a list a detail was opened from. A long page whose own rows pin under the bar `tucks` it: the bar steps up out of the
- * way while the reader scrolls down and comes back on the way up, and the rows rise into its place (stream.css). Like
+ * way while the reader scrolls down and comes back on the way up, and the rows rise into its place (`turnBar`). Like
  * the post page, this is a deliberate exception to Stream's top bar, asked for by the owner: a phone opens a page of
  * its own with a back button rather than a trail of places.
  */
@@ -78,11 +116,13 @@ export function PageBar({
   // A bar the keyboard is in stays, so what has the focus is seen.
   const [keyed, setKeyed] = useState(false)
   const tucked = useScrollTuck(tucks) && !keyed
+  useLayoutEffect(() => {
+    if (bar.current) turnBar(bar.current, tucked)
+  }, [tucked])
   return (
     <header
       ref={bar}
       className="page-bar"
-      data-tucked={tucked || undefined}
       onFocus={(event) => setKeyed(event.target.matches(":focus-visible"))}
       onBlur={() => setKeyed(false)}
     >

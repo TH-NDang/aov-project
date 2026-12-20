@@ -28,7 +28,10 @@
   .tn-comp {
     gap: 14px;
   }
-  /* On a phone every tab is an icon over a short name, all of them in the width; once the page scrolls, names only. */
+  /*
+   * On a phone every tab is an icon over a short name, all of them in the width. The row keeps that height all the way
+   * down the page: one that grew thinner once the page scrolled moved everything under it while the reader scrolled.
+   */
   .cp-tabs.tn-comp-tabs[data-icons] {
     gap: 0;
   }
@@ -49,11 +52,5 @@
   .cp-tabs.tn-comp-tabs[data-icons] button[aria-current]::after {
     left: 6px;
     right: 6px;
-  }
-  .hub-shell[data-scrolled] .cp-tabs.tn-comp-tabs[data-icons] button {
-    height: 40px;
-  }
-  .hub-shell[data-scrolled] .cp-tabs.tn-comp-tabs[data-icons] svg {
-    display: none;
   }
 }

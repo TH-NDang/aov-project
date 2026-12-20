@@ -274,7 +274,7 @@ interface WikiHeaderProps {
   backTo?: string
   /** Fills the compact bar from the first pixel, for a page with no artwork under it. */
   solid?: boolean
-  /** Leaves the compact bar clear over a scene at the top of the page; it frosts over as the page scrolls. */
+  /** Leaves the compact bar clear over a scene at the top of the page; it turns solid as the page scrolls. */
   clear?: boolean
   /** The home page itself: the compact bar has no way home on its left, only the wordmark in the middle. */
   home?: boolean

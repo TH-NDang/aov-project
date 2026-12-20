@@ -12,7 +12,7 @@ import "./mode-banner.css"
 /**
  * The head of one mode: its art as the scene, and over it the group on a plate, the name and what a reader decides by
  * (length, players, whether it is open). On wide screens it is a banner under the breadcrumb, like the list pages' showcase; on phones it runs
- * edge to edge under the clear header, which frosts over it as the page scrolls. Without art the scene is the
+ * edge to edge under the clear header, which turns solid over it as the page scrolls. Without art the scene is the
  * section's emblem on the Wiki's dark gold. `short` keeps it low over a guide's tools, so they start near the top.
  * `spotlight` is the mode's featured video, framed on the art at the right: high on a phone, clear of the name.
  */

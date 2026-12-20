@@ -2,7 +2,6 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "rea
 import { flushSync } from "react-dom"
 import { Link, useLocation } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { useScrolled } from "@aov/ui/hooks/use-scrolled"
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
 import { StreamBrand } from "./stream-brand"
 import { StreamAppSwitcher } from "./stream-app-switcher"
@@ -102,7 +101,6 @@ export function StreamShell({
   const [searchOpen, setSearchOpen] = useState(pageSearch ? !!pageSearch.value : !!asked)
   const searchInput = useRef<HTMLInputElement>(null)
   const searchTrigger = useRef<HTMLButtonElement>(null)
-  const scrolled = useScrolled() && compact
   // On a compact layout the search, opened from the bar's button, is a screen of its own over the page.
   const [sheetOpen, setSheetOpen] = useState(!!asked && compact)
   useEffect(() => {
@@ -156,7 +154,7 @@ export function StreamShell({
   )
   return (
     <PageBarFrame>
-      <div className="hub-shell" data-scrolled={scrolled || undefined}>
+      <div className="hub-shell">
         <a href="#main" className="stream-skip">
           {text("Đến nội dung chính", "Skip to content")}
         </a>

@@ -654,7 +654,8 @@ section.wiki-version-changes {
   position: fixed;
   z-index: 30;
   right: 20px;
-  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock, 0px)));
+  /* Above the phone bar, and down with it as it tucks away (phone-dock.css). */
+  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
   display: inline-flex;
   max-width: calc(100vw - 40px);
   align-items: center;
@@ -666,6 +667,11 @@ section.wiki-version-changes {
   color: var(--aov-text);
   box-shadow: var(--aov-shadow-lg);
   animation: wiki-version-float-in 160ms ease-out;
+  transition: translate var(--phone-dock-motion);
+}
+/* Down with the phone bar while it is away (phone-dock.css). */
+:root[data-phone-dock-tucked] .wiki-version-float {
+  translate: 0 var(--phone-dock-drop);
 }
 .wiki-version-float:is(:hover, :focus-visible) {
   color: var(--aov-text);
@@ -680,7 +686,7 @@ section.wiki-version-changes {
 @media (max-width: 1179.98px) {
   .wiki-version-float {
     right: 76px;
-    bottom: calc(22px + max(env(safe-area-inset-bottom), var(--phone-dock, 0px)));
+    bottom: calc(22px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
     max-width: calc(100vw - 92px);
   }
 }

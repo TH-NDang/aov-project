@@ -16,12 +16,10 @@
   /* The page's own colour while it rides with the list, so the rail does not show between the fields. */
   background: var(--aov-bg);
 }
-/* Glass with the header's line once pinned, where cards slide under it. */
+/* Solid like the header above it, with the header's line, once pinned, where cards slide under it. */
 .wiki-hero-bar[data-stuck] {
   border-bottom-color: var(--header-line);
-  background: color-mix(in srgb, var(--aov-wiki-bar) 58%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
+  background: var(--aov-wiki-bar);
 }
 .wiki-hero-bar-plate {
   display: flex;

@@ -149,8 +149,8 @@
   position: fixed;
   z-index: 45;
   right: 16px;
-  /* Above the phone bar while it shows (phone-dock.css). */
-  bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--phone-dock, 0px)));
+  /* Above the phone bar, and down with it as it tucks away (phone-dock.css). */
+  bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--phone-dock-space, 0px)));
   display: grid;
   width: 56px;
   height: 56px;
@@ -164,8 +164,12 @@
   transition:
     transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 380ms ease,
-    bottom 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    translate var(--phone-dock-motion);
   will-change: transform;
+}
+/* Down with the phone bar while it is away (phone-dock.css). */
+:root[data-phone-dock-tucked] .pw-fab {
+  translate: 0 var(--phone-dock-drop);
 }
 .pw-fab[data-tucked] {
   opacity: 0.72;
