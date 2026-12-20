@@ -128,6 +128,8 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   rồi so ảnh dưới mỗi tên với 5 tướng của đội đó. Tướng mặc trang phục có thể không khớp ảnh nào: khi bốn tướng kia của
   đội đã rõ và chỉ còn một dòng tên là tuyển thủ của đội, tướng còn lại thuộc dòng đó. Tên được so với danh sách tuyển
   thủ của đội trong giải, bỏ tên đội phía trước, và thử lại khi bộ đọc chữ lẫn số với chữ ("NT22" là NTzz).
+  Phát sóng năm 2020 và đầu 2021 lật ngang ảnh tướng của đội đỏ, nên với đội đỏ bộ đọc so cả ảnh đã lật và giữ chiều hợp
+  hơn cho cả bảng.
   Phù hiệu được so qua phần trong suốt của biểu tượng (hình vẽ trên nền bảng). Phép bổ trợ là biểu tượng tròn ở chỗ cố định
   cạnh mặt tướng nên chỉ so phần trong vòng tròn tại chỗ đó, nhờ vậy đọc được cả khi phép đang hồi (biểu tượng tối đi dưới
   một vòng mảnh). Không suy phép từ vị trí: người đi rừng không phải lúc nào cũng cầm Trừng trị, một đội có thể có hai

@@ -201,26 +201,40 @@ def name_lines(frame, side: str, text_reader):
     return sorted(kept, key=lambda r: r[2])
 
 
+def _clear(ranked) -> bool:
+    """Whether the best head of a row fits well and leads the next one."""
+    return bool(ranked) and ranked[0][0] >= HEAD_SCORE and (len(ranked) == 1 or
+                                                            ranked[0][0] - ranked[1][0] >= HEAD_MARGIN)
+
+
 def rows(frame, side: str, hero_ids: list[str], kit: PanelKit, text_reader) -> list[Row]:
     """Each name line of the side's panel with the hero whose head is under it when one of the side's heroes is
     clearly there, else with no hero."""
     h, w = frame.shape[:2]
-    out, loose = [], []
+    lines = []
     for text, lx, ly, lw, lh in name_lines(frame, side, text_reader):
         top, bottom = ly + lh, min(h, ly + lh + int(HEAD_BELOW * lh))
         if side == "BLUE":
             left, right = 0, min(w, lx + int(HEAD_ACROSS * lh))
         else:
             left, right = max(0, lx + lw - int(HEAD_ACROSS * lh)), w
-        area = frame[top:bottom, left:right]
         sizes = sorted({max(12, int(f * lh)) for f in HEAD_SIZES})
-        ranked = _ranked(area, kit, "heads", hero_ids, sizes, HEAD_EDGE)
-        clear = bool(ranked) and ranked[0][0] >= HEAD_SCORE and (len(ranked) == 1 or
-                                                                  ranked[0][0] - ranked[1][0] >= HEAD_MARGIN)
-        if not clear:
+        lines.append((text, ly, left, top, frame[top:bottom, left:right], sizes))
+
+    # Broadcasts of 2020 and early 2021 mirror the heads of the red side. All rows of a panel are drawn the same way
+    # round: the one whose clear heads fit better.
+    looks = [[_ranked(cv2.flip(area, 1) if mirrored else area, kit, "heads", hero_ids, sizes, HEAD_EDGE)
+              for *_, area, sizes in lines] for mirrored in ((False, True) if side == "RED" else (False,))]
+    mirrored = max(range(len(looks)), key=lambda k: sum(r[0][0] for r in looks[k] if _clear(r)))
+
+    out, loose = [], []
+    for (text, ly, left, top, area, _), ranked in zip(lines, looks[mirrored]):
+        if not _clear(ranked):
             loose.append(Row(side, text, ly, None, 0, 0, 0, 0.0))
             continue
         score, (ax, ay), size, hero = ranked[0]
+        if mirrored:
+            ax = area.shape[1] - ax - size
         out.append(Row(side, text, ly, hero, left + ax, top + ay, size, score))
     # One hero under two names: the weaker reading is wrong.
     best: dict[str, Row] = {}

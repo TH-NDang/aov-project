@@ -31,6 +31,43 @@ class PlayerOfTest(unittest.TestCase):
         self.assertIsNone(player_of("GGL Bridget", PEOPLE)[0])
 
 
+class RowsTest(unittest.TestCase):
+    SIZE, LINE = 44, 20
+
+    def setUp(self):
+        rng = np.random.default_rng(3)
+        self.heads = {hero: cv2.resize(rng.integers(0, 255, (6, 6, 3), np.uint8), (96, 96),
+                                       interpolation=cv2.INTER_CUBIC) for hero in ("a", "b")}
+        self.kit = observer_panel.PanelKit([])
+        for hero, picture in self.heads.items():
+            self.kit.heads[hero] = [(picture, None)]
+
+    def rows(self, side, mirrored):
+        """The rows of a panel that shows hero a over hero b, and where their heads stand."""
+        frame = np.full((400, 600, 3), 60, np.uint8)
+        x, lines = 10 if side == "BLUE" else 600 - 10 - self.SIZE, []
+        for hero, y in (("a", 100), ("b", 200)):
+            head = cv2.resize(self.heads[hero], (self.SIZE, self.SIZE), interpolation=cv2.INTER_AREA)
+            top = y + self.LINE + 4
+            frame[top:top + self.SIZE, x:x + self.SIZE] = cv2.flip(head, 1) if mirrored else head
+            lines.append((hero, 10 if side == "BLUE" else 490, y, 100, self.LINE))
+        with mock.patch.object(observer_panel, "name_lines", lambda *_: lines):
+            return observer_panel.rows(frame, side, ["a", "b"], self.kit, None), x
+
+    def test_each_name_line_gets_the_hero_under_it(self):
+        for side in ("BLUE", "RED"):
+            found, x = self.rows(side, False)
+
+            self.assertEqual([(r.text, r.hero) for r in found], [("a", "a"), ("b", "b")])
+            self.assertTrue(all(abs(r.x - x) <= 2 for r in found))
+
+    def test_the_mirrored_heads_of_the_red_side_are_named_at_their_place(self):
+        found, x = self.rows("RED", True)
+
+        self.assertEqual([(r.text, r.hero) for r in found], [("a", "a"), ("b", "b")])
+        self.assertTrue(all(abs(r.x - x) <= 2 for r in found))
+
+
 class SettleTest(unittest.TestCase):
     def test_the_one_hero_left_goes_to_the_one_name_left(self):
         rows = [row("GGL NTzz", 100, "a"), row("GGL HoangTD", 190, "b"), row("GGL x1", 280, "c"),
