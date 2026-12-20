@@ -133,7 +133,7 @@ function RoundMatch({ entry, onPeek }: { entry: CompetitionMatch; onPeek?: Round
       </span>
       <Side side={a} />
       <span className="tn-roundbox-more" aria-hidden="true">
-        –
+        <StreamIcon name="info" size={12} />
       </span>
       <Side side={b} />
     </Link>

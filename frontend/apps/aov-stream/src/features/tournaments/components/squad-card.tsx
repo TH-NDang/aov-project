@@ -77,14 +77,17 @@ function Member({ view, row }: { view: CompetitionView; row: RosterMembershipCon
 
 /**
  * The role of one of a team's staff, short: the first part of the title the record gives (a stored title may add its
- * group after a middle dot), its Vietnamese word for coach shortened to HLV, which says the whole title when pointed
- * at; the name of the role where the record gives no title.
+ * group after a middle dot), its Vietnamese word for coach shortened to HLV and a long analyst's title to one word,
+ * which says the whole title when pointed at; the name of the role where the record gives no title.
  */
 function StaffRole({ row }: { row: StaffEntry }) {
   const { text } = useStreamLocale()
   const parts = row.title?.split(" · ").filter(Boolean) ?? []
-  // vi-only: staff titles are written in Vietnamese in the records, where a coach is shortened to HLV.
-  const short = parts[0]?.replace(/huấn luyện viên/iu, "HLV")
+  // vi-only: staff titles are written in Vietnamese in the records; a coach is shortened to HLV, an analyst's long
+  // title to the one word for an analyst.
+  const short = parts[0]
+    ?.replace(/huấn luyện viên/iu, "HLV")
+    .replace(/^chuyên viên phân tích( đội tuyển)?$/iu, "Phân tích viên")
   const [shown, long] = parts.length
     ? [short!, parts.join(", ")]
     : row.role === "COACH"
@@ -251,10 +254,27 @@ export function Squad({
             <span>{text("Đã rút lui", "Withdrawn")}</span>
           ) : record.played > 0 ? (
             <span>
-              {text(`${record.won} thắng, ${record.lost} thua`, `${record.won} won, ${record.lost} lost`)}
-              <small>
-                {text(`ván ${record.gamesWon}–${record.gamesLost}`, `games ${record.gamesWon}–${record.gamesLost}`)}
-              </small>
+              <Tip
+                label={text(
+                  `${record.won} trận thắng, ${record.lost} trận thua`,
+                  `${record.won} matches won, ${record.lost} lost`,
+                )}
+                line={text(`Trong ${record.played} trận đã đấu ở giải này`, `Of ${record.played} played here`)}
+              >
+                <span>
+                  {text(`${record.won} thắng, ${record.lost} thua`, `${record.won} won, ${record.lost} lost`)}
+                </span>
+              </Tip>
+              <Tip
+                label={text(
+                  `${record.gamesWon} ván thắng, ${record.gamesLost} ván thua`,
+                  `${record.gamesWon} games won, ${record.gamesLost} lost`,
+                )}
+              >
+                <small>
+                  {text(`ván ${record.gamesWon}–${record.gamesLost}`, `games ${record.gamesWon}–${record.gamesLost}`)}
+                </small>
+              </Tip>
               {counted && (
                 <GoLink
                   to={statsHref(view.id, { part: "teams", team: teamId })}

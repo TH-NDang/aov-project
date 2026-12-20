@@ -74,7 +74,12 @@ export function StatsScope({ data: { whole, feed, period } }: { data: StatsData 
   const compact = usePageLayout() === "compact"
   const [, setParams] = useSearchParams()
   if (whole.periods.length < 2)
-    return <p className="tn-stats-scope">{gamesText(feed.games.length, text, languageTag)}</p>
+    return (
+      <p className="tn-stats-scope">
+        {text("Số liệu từ ", "Counting ")}
+        <b>{gamesText(feed.games.length, text, languageTag)}</b>
+      </p>
+    )
   const chosen = period?.key ?? null
   const choose = (key: string | null) =>
     setParams((current) => withParam(current, "in", key === chosen ? null : key), {

@@ -89,7 +89,7 @@ export function MeetingsPath({ view, teams, meetings, followed, part }: Meetings
     <MeetingsSection
       ref={ref}
       title={text("Đường đi của từng đội", "The way of each team")}
-      note={`${text(...COLUMNS[rounds[0]?.kind ?? "COUNT"])} ${text("Vạch cao là trận thắng.", "A tall mark is a match won.")}`}
+      help={`${text(...COLUMNS[rounds[0]?.kind ?? "COUNT"])} ${text("Vạch cao là trận thắng.", "A tall mark is a match won.")}`}
       part={part}
     >
       <div className="tn-meet-path-wrap">

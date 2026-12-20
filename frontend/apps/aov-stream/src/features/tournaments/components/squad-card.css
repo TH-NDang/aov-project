@@ -152,9 +152,7 @@
     column-gap: 14px;
     padding: 4px 14px 8px;
   }
-  /* A row holds the words it hides, so a card slid out of view keeps them inside it. */
   .tn-squad-roster > li {
-    position: relative;
     grid-template-columns: 24px minmax(0, 1fr);
     gap: 0 8px;
     min-height: 40px;
@@ -177,12 +175,20 @@
   .tn-squad-roster > li > small {
     grid-column: 2;
   }
-  .tn-squad-roster > li:not([data-bench], [data-staff]) > small {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+}
+/*
+ * A starter's lane is said by its mark, which names it when pointed at, so its word is left to screen readers; only a
+ * player who does not start, and the staff, say their standing. A row holds the words it hides, so a card slid out of
+ * view keeps them inside it.
+ */
+.tn-squad-roster > li {
+  position: relative;
+}
+.tn-squad-roster > li:not([data-bench], [data-staff]) > small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
