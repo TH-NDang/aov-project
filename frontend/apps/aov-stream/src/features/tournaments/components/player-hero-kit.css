@@ -56,6 +56,11 @@
   gap: 8px;
   border-radius: var(--hub-radius-sm);
 }
+/* Room inside the ring the card draws while it stands, taken back outside so the row keeps its spacing. */
+.tn-kit-part {
+  margin: -4px -6px;
+  padding: 4px 6px;
+}
 .tn-kit-part[data-rare] {
   opacity: 0.55;
 }

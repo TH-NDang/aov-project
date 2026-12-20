@@ -31,6 +31,9 @@
 }
 .tn-hbuild-part {
   display: grid;
+  /* Room inside the ring the card draws while it stands, taken back outside so the column keeps its edges. */
+  margin: 0 -8px;
+  padding: 0 8px;
   border-radius: var(--hub-radius-sm);
   min-width: 0;
   min-height: 48px;

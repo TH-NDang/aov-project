@@ -68,6 +68,9 @@
   display: grid;
   justify-items: center;
   gap: 4px;
+  /* Room inside the ring the card draws while it stands, taken back outside so the row keeps its spacing. */
+  margin: -4px;
+  padding: 4px;
   border-radius: var(--hub-radius-sm);
 }
 .tn-usual-cell[data-from] {
