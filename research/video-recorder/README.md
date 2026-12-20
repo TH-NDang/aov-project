@@ -127,15 +127,15 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   và nửa phút cuối, cộng thêm các lần tạm dừng), đọc chữ trên cả dải bảng một lượt (cắt riêng từng tên thì quá nhỏ),
   rồi so ảnh dưới mỗi tên với 5 tướng của đội đó. Tướng mặc trang phục có thể không khớp ảnh nào: khi bốn tướng kia của
   đội đã rõ và chỉ còn một dòng tên là tuyển thủ của đội, tướng còn lại thuộc dòng đó. Tên được so với danh sách tuyển
-  thủ của đội trong giải, bỏ tên đội phía trước, và thử lại khi bộ đọc chữ lẫn số với chữ ("NT22" là NTzz). Phù hiệu và
-  phép bổ trợ được so qua phần trong suốt của biểu tượng (phù hiệu là hình vẽ trên nền bảng, phép bổ trợ hình tròn).
+  thủ của đội trong giải, bỏ tên đội phía trước, và thử lại khi bộ đọc chữ lẫn số với chữ ("NT22" là NTzz).
+  Phù hiệu được so qua phần trong suốt của biểu tượng (hình vẽ trên nền bảng). Phép bổ trợ là biểu tượng tròn ở chỗ cố định
+  cạnh mặt tướng nên chỉ so phần trong vòng tròn tại chỗ đó, nhờ vậy đọc được cả khi phép đang hồi (biểu tượng tối đi dưới
+  một vòng mảnh). Không suy phép từ vị trí: người đi rừng không phải lúc nào cũng cầm Trừng trị, một đội có thể có hai
+  người cầm, và hai tuyển thủ có thể đổi vai trò cho nhau trong một ván. Không đọc được thì để trống.
   Mỗi khung bỏ một phiếu; cần ít nhất 2 khung và 60% số phiếu của tướng đó đồng ý. Một tuyển thủ đọc được trên hai
   tướng cùng đội thì bỏ cả hai. Tuyển thủ chỉ điền vào ô chưa có ai (ô đã có người khác được liệt kê để xem); phép bổ
   trợ và phù hiệu chính chỉ từ 2021, điền vào ô còn trống, phù hiệu ghi là một phần của bộ (`PARTIAL`) với ghi chú
-  "Phát sóng chỉ hiện phù hiệu chính cấp 3.". Người đi rừng luôn mang Trừng trị, nhưng phát sóng vẽ các dạng nâng cấp
-  của nó (như Tê tái, chớp trắng trên nền tím) mà bộ đọc nhận nhầm là Dịch chuyển, Cấp cứu hay Tốc biến, hoặc bỏ trống
-  khi biểu tượng đang hồi: `apply_fills.py` ghi Trừng trị cho người đi rừng của đội chưa ai có Trừng trị khi phép bổ
-  trợ của đội đó vừa được điền.
+  "Phát sóng chỉ hiện phù hiệu chính cấp 3.".
 
 - **AIC 2026** (`aic.py`): chung kết thế giới 2026 vẽ mọi màn hình theo kiểu riêng, nên có bộ đọc riêng theo chỗ cố
   định. Cấm chọn là dải mười thẻ sát đáy hình, nhận ra nhờ mép ngoài của mười thẻ mang màu hai đội; thẻ đã chọn là ảnh

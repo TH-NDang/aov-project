@@ -1,6 +1,6 @@
 import unittest
 
-from apply_fills import PUNISH, fit_build, fit_draft, fit_fights, merged, punish_for_junglers
+from apply_fills import fit_build, fit_draft, fit_fights, merged
 
 
 def game(**content):
@@ -100,45 +100,6 @@ class MergedTest(unittest.TestCase):
 
         self.assertEqual(done, [])
         self.assertEqual(content, recorded)
-
-    def test_a_jungler_read_with_another_spell_takes_punish_when_the_side_has_none(self):
-        recorded = game()
-        recorded["sides"][0]["participants"][1]["lane"] = "JUNGLE"
-        fills = {"spells": [{"side": "BLUE", "heroId": "h1", "spell": {"id": "flash"}},
-                            {"side": "BLUE", "heroId": "h2", "spell": {"id": "teleport"}}]}
-
-        content, done = merged(recorded, fills)
-
-        self.assertEqual(done, ["spell", "spell"])
-        self.assertEqual(content["sides"][0]["participants"][1]["spell"], PUNISH)
-        self.assertEqual(content["sides"][0]["participants"][0]["spell"], {"id": "flash"})
-
-    def test_a_jungler_left_empty_takes_punish_when_a_teammate_was_read(self):
-        recorded = game()
-        recorded["sides"][0]["participants"][1]["lane"] = "JUNGLE"
-
-        content, done = merged(recorded, {"spells": [{"side": "BLUE", "heroId": "h1", "spell": {"id": "flash"}}]})
-
-        self.assertEqual(done, ["spell", "spell"])
-        self.assertEqual(content["sides"][0]["participants"][1]["spell"], PUNISH)
-
-    def test_a_side_whose_punish_another_player_holds_keeps_its_spells(self):
-        recorded = game()
-        recorded["sides"][0]["participants"][0].update(lane="TOP", spell=dict(PUNISH))
-        recorded["sides"][0]["participants"][1].update(lane="JUNGLE", spell={"id": "flash"})
-
-        self.assertEqual(punish_for_junglers(recorded), [])
-        self.assertEqual(recorded["sides"][0]["participants"][1]["spell"], {"id": "flash"})
-
-    def test_spells_recorded_before_stay_on_a_side_the_fills_leave_alone(self):
-        recorded = game()
-        recorded["sides"][0]["participants"][1].update(lane="JUNGLE", spell={"id": "teleport"})
-        recorded["sides"][1]["participants"][0]["lane"] = "JUNGLE"
-
-        content, done = merged(recorded, {"spells": [{"side": "RED", "heroId": "h3", "spell": {"id": "heal"}}]})
-
-        self.assertEqual(content["sides"][0]["participants"][1]["spell"], {"id": "teleport"})
-        self.assertEqual(content["sides"][1]["participants"][0]["spell"], PUNISH)
 
     def test_a_side_without_bans_takes_the_bans_of_the_filled_draft(self):
         d = draft(110, 120, 130)

@@ -2,6 +2,9 @@ import unittest
 from collections import Counter
 from unittest import mock
 
+import cv2
+import numpy as np
+
 import observer_panel
 from observer_panel import Row, _decided, play_seconds, player_of, settle
 
@@ -63,6 +66,49 @@ class PlaySecondsTest(unittest.TestCase):
         found = {"start": 1000, "lastClock": 630, "pauses": [{"atSeconds": 300, "durationSeconds": 120}]}
 
         self.assertEqual(play_seconds(found, 3), [1060.0, 1450.0, 1720.0])
+
+
+class SpellOfTest(unittest.TestCase):
+    SIZE = 46
+
+    def setUp(self):
+        rng = np.random.default_rng(7)
+        # Two round icons with patterns of their own, as coarse as the game's.
+        self.icons = {name: cv2.resize(rng.integers(0, 255, (6, 6, 3), np.uint8), (96, 96),
+                                       interpolation=cv2.INTER_CUBIC) for name in ("flash", "punish")}
+        self.kit = mock.Mock(spells={name: [(icon, None)] for name, icon in self.icons.items()})
+
+    def panel(self, side, spell=None, dimmed=False):
+        frame = np.full((300, 400, 3), 60, np.uint8)
+        head = Row(side, "name", 80, "a", 20 if side == "BLUE" else 334, 100, self.SIZE, 0.9)
+        x = int(head.x + self.SIZE / 2 + observer_panel.SPELL_ACROSS * self.SIZE * (1 if side == "BLUE" else -1))
+        y, r = head.y + self.SIZE // 2, 19
+        if spell:
+            icon = cv2.resize(self.icons[spell], (2 * r, 2 * r), interpolation=cv2.INTER_AREA)
+            icon = (icon * 0.35).astype(np.uint8) if dimmed else icon
+            round_ = np.zeros((2 * r, 2 * r), np.uint8)
+            cv2.circle(round_, (r, r), r - 1, 1, -1)
+            place = frame[y - r:y + r, x - r:x + r]
+            place[round_ > 0] = icon[round_ > 0]
+            if dimmed:
+                cv2.circle(frame, (x, y), r, (220, 200, 120), 2)
+        return frame, head
+
+    def test_the_spell_beside_the_head_is_read_on_both_sides(self):
+        for side in ("BLUE", "RED"):
+            frame, head = self.panel(side, "punish")
+
+            self.assertEqual(observer_panel.spell_of(frame, head, self.kit, self.SIZE), "punish")
+
+    def test_a_spell_on_cooldown_is_read_under_its_ring(self):
+        frame, head = self.panel("RED", "punish", dimmed=True)
+
+        self.assertEqual(observer_panel.spell_of(frame, head, self.kit, self.SIZE), "punish")
+
+    def test_an_empty_place_reads_no_spell(self):
+        frame, head = self.panel("BLUE")
+
+        self.assertIsNone(observer_panel.spell_of(frame, head, self.kit, self.SIZE))
 
 
 class ReadTest(unittest.TestCase):

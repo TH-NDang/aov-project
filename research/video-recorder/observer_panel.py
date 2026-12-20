@@ -41,6 +41,15 @@ HEAD_MARGIN = 0.06
 ICON_EDGE = 10
 ICON_SCORE = 0.55
 ICON_MARGIN = 0.05
+# The spell is a round icon at a fixed place: its middle this many head sides from the head's middle, away from the
+# frame's edge. On cooldown it is dimmed under a thin ring, so only the disc inside the ring is compared, whose shades
+# keep their pattern when dimmed. A search of the whole row left those icons unread.
+SPELL_ACROSS = 2.05
+SPELL_SIZES = (0.78, 0.86, 0.94)
+SPELL_REACH = 0.72
+SPELL_DISC = 0.42
+SPELL_SCORE = 0.5
+SPELL_MARGIN = 0.08
 # A reading is kept when two frames or more read it and most frames that read anything for the hero agree.
 MAJORITY = 0.6
 # The panel is read on moments of play spread over the game, past its first minute and before its last half minute.
@@ -270,9 +279,35 @@ def player_of(text: str, people: list[dict]):
     return best
 
 
+def spell_of(frame, row: Row, kit: PanelKit, size: int) -> str | None:
+    """The spell at its place beside the head, bright or on cooldown, else None."""
+    h, w = frame.shape[:2]
+    x = row.x + size / 2 + SPELL_ACROSS * size * (1 if row.side == "BLUE" else -1)
+    y, reach = row.y + size / 2, SPELL_REACH * size
+    area = frame[max(0, int(y - reach)):min(h, int(y + reach)), max(0, int(x - reach)):min(w, int(x + reach))]
+    ranked = []
+    for spell, pictures in kit.spells.items():
+        best = -1.0
+        for picture, _ in pictures:
+            for side in (int(size * f) for f in SPELL_SIZES):
+                if min(area.shape[:2]) < side:
+                    continue
+                disc = np.zeros((side, side), np.float32)
+                cv2.circle(disc, (side // 2, side // 2), int(side * SPELL_DISC), 1, -1)
+                icon = cv2.resize(picture, (side, side), interpolation=cv2.INTER_AREA)
+                scores = np.nan_to_num(cv2.matchTemplate(area, icon, cv2.TM_CCOEFF_NORMED, mask=disc), nan=-1.0,
+                                       posinf=-1.0, neginf=-1.0)
+                best = max(best, float(scores.max()))
+        ranked.append((best, spell))
+    ranked.sort(key=lambda r: -r[0])
+    if not ranked or ranked[0][0] < SPELL_SCORE:
+        return None
+    return ranked[0][1] if len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= SPELL_MARGIN else None
+
+
 def icons_of(frame, row: Row, kit: PanelKit, size: int | None = None) -> dict:
-    """The spell and the main emblem in the head's row: the best clear match of each kind beside the head. size: the
-    side of the panel's heads (all are drawn alike; a single head may match a little small), else the row's."""
+    """The spell and the main emblem in the head's row. size: the side of the panel's heads (all are drawn alike; a
+    single head may match a little small), else the row's."""
     w = frame.shape[1]
     s = size or row.size
     top, bottom = max(0, row.y - int(0.15 * s)), row.y + int(1.15 * s)
@@ -283,10 +318,12 @@ def icons_of(frame, row: Row, kit: PanelKit, size: int | None = None) -> dict:
     area = frame[top:bottom, left:right]
     sizes = sorted({max(10, int(s * f)) for f in (0.7, 0.8, 0.9, 1.0, 1.1)})
     out = {}
-    for kind in ("spells", "emblems"):
-        ranked = _ranked(area, kit, kind, list(getattr(kit, kind)), sizes, ICON_EDGE)
-        if ranked and ranked[0][0] >= ICON_SCORE and (len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= ICON_MARGIN):
-            out[kind] = ranked[0][3]
+    spell = spell_of(frame, row, kit, s)
+    if spell:
+        out["spells"] = spell
+    ranked = _ranked(area, kit, "emblems", list(kit.emblems), sizes, ICON_EDGE)
+    if ranked and ranked[0][0] >= ICON_SCORE and (len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= ICON_MARGIN):
+        out["emblems"] = ranked[0][3]
     return out
 
 
