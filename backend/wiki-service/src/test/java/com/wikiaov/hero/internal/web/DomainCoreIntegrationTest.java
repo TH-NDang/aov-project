@@ -1446,6 +1446,34 @@ class DomainCoreIntegrationTest {
         mvc.perform(get(ROOT + "/heroes/" + hero)).andExpect(status().isNotFound());
     }
 
+    @Test
+    void aPatchOnTheTestServerIsReadOnlyByAskingForItAndItsNotesKeepTheirOwnAddress() throws Exception {
+        UUID next = id(send(post(ROOT + "/admin/patches"), Map.of("code", "next-scope", "translations",
+                List.of(Map.of("locale", "vi-VN", "title", "Next", "summary", "Coming"))), 201));
+        UUID nextVariant = id(send(post(ROOT + "/admin/patches/" + next + "/variants"),
+                Map.of("rulesetId", ruleset, "variantCode", "NEXT", "rulesetOrdinal", 2), 201));
+        send(post(ROOT + "/admin/patch-variants/" + nextVariant + "/publish"), null, 204);
+        var draft = create();
+        UUID hero = uuid(draft, "heroId");
+        draft = complete(hero, id(draft), draft);
+        jdbc.sql("UPDATE hero.hero_revision SET effective_from_patch_variant_id=? WHERE id=?")
+                .params(nextVariant, id(draft)).update();
+        send(post(path(hero, id(draft)) + "/publish"), Map.of("expectedVersion", draft.get("version")), 200);
+        String detail = ROOT + "/heroes/" + hero, scope = "?patchVariantId=" + nextVariant;
+        mvc.perform(get(detail + scope)).andExpect(status().isNotFound());
+
+        send(put(ROOT + "/admin/patch-variants/" + nextVariant + "/test-server"), Map.of("openedOn", "2026-10-14"),
+                204);
+
+        assertThat(read(detail + scope).path("context").path("patch").path("code").asString())
+                .isEqualTo("next-scope");
+        assertThat(read(ROOT + "/heroes" + scope).path("page").path("items").size()).isEqualTo(1);
+        mvc.perform(get(detail)).andExpect(status().isNotFound());
+        assertThat(read(ROOT + "/heroes").path("page").path("items").isEmpty()).isTrue();
+        mvc.perform(get(ROOT + "/patches/" + next + "/changes" + scope + "&domain=HERO"))
+                .andExpect(status().isNotFound());
+    }
+
     private Map<String, Object> notes(UUID hero, List<Map<String, Object>> changes) {
         return Map.of("heroId", hero, "sourceKind", "PATCH_NOTES",
                 "summaryTranslations", List.of(Map.of("locale", "vi-VN", "summary", "Theo ghi chú cập nhật")),

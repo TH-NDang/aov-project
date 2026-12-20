@@ -13,6 +13,9 @@ import static org.mockito.Mockito.when;
 import com.wikiaov.patch.GameplayContext;
 import com.wikiaov.patch.internal.application.PatchErrorCode;
 import com.wikiaov.patch.internal.authoring.persistence.PatchVariantRepository;
+import com.wikiaov.patch.internal.authoring.persistence.entity.GamePatch;
+import com.wikiaov.patch.internal.authoring.persistence.entity.PatchVariant;
+import com.wikiaov.patch.internal.context.application.TestServerVariants.TestServerVariant;
 import com.wikiaov.patch.internal.context.persistence.GameplayContextRepository;
 import com.wikiaov.patch.internal.context.persistence.GameplayContextRepository.CatalogPatch;
 import com.wikiaov.patch.internal.domain.PatchLifecycleState;
@@ -35,8 +38,9 @@ class ResolveCatalogContextTest {
     private final PatchVariantRepository variants = mock(PatchVariantRepository.class);
     private final RankedSeasonRepository seasons = mock(RankedSeasonRepository.class);
     private final GameplayRulesetRepository rulesets = mock(GameplayRulesetRepository.class);
+    private final TestServerVariants testServer = mock(TestServerVariants.class);
     private final ResolveGameplayContext resolver = new ResolveGameplayContext(repository, regions, variants, seasons,
-            rulesets);
+            rulesets, testServer);
     private final Instant now = Instant.parse("2026-10-26T00:00:00Z");
     private final GameplayContext current = new GameplayContext(UUID.randomUUID(), "VN", UUID.randomUUID(),
             "aov-standard", UUID.randomUUID(), "2026-10-15", UUID.randomUUID(), 3, now.minusSeconds(60));
@@ -96,6 +100,51 @@ class ResolveCatalogContextTest {
                         error -> assertThat(error.getErrorCode()).isEqualTo(PatchErrorCode.PATCH_NOT_FOUND));
         verify(repository).catalogPatches(current.rulesetId(), now, 3, season, variant, PageRequest.of(0, 1));
         verifyNoInteractions(variants, seasons, rulesets);
+    }
+
+    @Test
+    void aPatchOnTheTestServerIsReadAheadOfTheMarketWhenItIsAskedForByName() {
+        UUID season = UUID.randomUUID();
+        var next = onTestServer("next-test", 4, season);
+        when(testServer.ahead(current, now)).thenReturn(List.of(next));
+
+        var result = resolver.resolveCatalog("VN", now, null, next.variant().getId());
+
+        assertThat(result.patchVariantId()).isEqualTo(next.variant().getId());
+        assertThat(result.patchId()).isEqualTo(next.patch().getId());
+        assertThat(result.patchCode()).isEqualTo("next-test");
+        assertThat(result.rulesetId()).isEqualTo(current.rulesetId());
+        assertThat(result.rulesetOrdinal()).isEqualTo(4);
+        assertThat(result.effectiveAt()).isNull();
+        assertThat(resolver.resolveCatalog("VN", now, season, next.variant().getId())).isEqualTo(result);
+    }
+
+    @Test
+    void theSeasonOfAPatchOnTheTestServerDoesNotOpenIt() {
+        UUID season = UUID.randomUUID();
+        var next = onTestServer("next-test", 4, season);
+        when(testServer.ahead(current, now)).thenReturn(List.of(next));
+
+        assertNotFound(season, null);
+        assertNotFound(UUID.randomUUID(), next.variant().getId());
+    }
+
+    private void assertNotFound(UUID season, UUID variant) {
+        assertThatThrownBy(() -> resolver.resolveCatalog("VN", now, season, variant))
+                .isInstanceOfSatisfying(ApiException.class,
+                        error -> assertThat(error.getErrorCode()).isEqualTo(PatchErrorCode.PATCH_NOT_FOUND));
+    }
+
+    private TestServerVariant onTestServer(String code, long ordinal, UUID season) {
+        var patch = new GamePatch();
+        patch.setId(UUID.randomUUID());
+        patch.setCode(code);
+        var variant = new PatchVariant();
+        variant.setId(UUID.randomUUID());
+        variant.setPatchId(patch.getId());
+        variant.setSeasonId(season);
+        variant.setRulesetOrdinal(ordinal);
+        return new TestServerVariant(patch, variant);
     }
 
     private CatalogPatch choice(UUID id, long ordinal, String code) {

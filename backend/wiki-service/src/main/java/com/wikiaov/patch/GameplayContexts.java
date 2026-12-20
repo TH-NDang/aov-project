@@ -22,6 +22,13 @@ public interface GameplayContexts {
      */
     GameplayContext resolve(String region, Instant at);
 
+    /**
+     * The moment a catalog is read at: the patch named, the newest patch of the season named, or the one in force when
+     * neither is given. A patch on the test server (ADR-052) is answered only when it is named itself, so no other read
+     * reaches what the market has not; such a context has no effective time.
+     *
+     * @throws com.wikiaov.platform.ApiException PATCH_NOT_FOUND when the market has not reached the patch or season
+     */
     GameplayContext resolveCatalog(String region, Instant at, UUID seasonId, UUID patchVariantId);
 
     List<GameplayContext> active(Instant at);
