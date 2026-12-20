@@ -28,6 +28,16 @@ cách nói "bản này đang ở máy chủ thử nghiệm từ ngày X" và m�
   trả trang thay đổi theo mảng cùng dạng `/patches/{id}/changes`, 404 khi variant không ở máy chủ thử nghiệm của thị
   trường. `/patches` và `/patches/{id}` cũng trả `testOpenedOn`. Lịch sử tướng, menu phiên bản và trang tướng vẫn chỉ đọc
   bản đã ra mắt, nên thay đổi thử nghiệm không lẫn vào số liệu hiện hành.
+- **Ảnh của tướng và trang bị chưa ra mắt** (20/12/2026): trang tướng và kho hiện hành chưa có chúng, nên trang thay đổi
+  tự mang ảnh. Dòng của tướng mà bản này giới thiệu (`introducesHero`) có `media` là ảnh đầu, ảnh dọc, ảnh lớn gắn ở bản
+  nháp mới nhất của tướng; gắn ảnh vào bản nháp của tướng đó là công khai ảnh trên trang thử nghiệm. Dòng các mảng kho có
+  `subject.icon`. Wiki vẫn ưu tiên ảnh của trang tướng và kho khi đã có. Thay đổi của trang bị lấy tên và ảnh ở bản sửa nội
+  dung mới nhất cùng patch, nên thay ảnh tạm hay sửa tên bằng một bản sửa là đủ, không phải ghi lại thay đổi.
+- **Vị trí trong cửa hàng** (20/12/2026): dòng trang bị có `subject.shopPositions` lấy ở bản mới nhất cùng patch. Mục "Món
+  mới" ghi nhóm, cột và hàng của từng món; dưới đó là sơ đồ các nhóm có món mới. Sơ đồ dựng từ cửa hàng hiện hành: bỏ món
+  bị gỡ, đặt món mới và món đổi chỗ vào đúng hàng đã ghi, các món còn lại giữ thứ tự và lấp phần trống. Vì vậy chỉ cần ghi
+  vị trí cho món mới và món đổi thứ tự so với món quanh nó, không phải ghi lại cả cửa hàng. Nhiều món cùng một ô (mỗi vai
+  trò thấy một món, phân biệt bằng `variant`) đứng chung ô với số lượng.
 - **Admin**: nút "Máy chủ thử nghiệm" bên cạnh Lịch phát hành, Video, Kiểm tra dữ liệu ở trang patch; đặt, đổi hoặc bỏ
   ngày qua `PUT /admin/patch-variants/{id}/test-server` `{ openedOn }` (quyền `patch:publish`, ghi nhật ký
   `PATCH_VARIANT_TEST_SERVER_SET` / `_CLEARED`). Patch đang thử nghiệm có nhãn ở đầu trang và trong danh sách mùa.
@@ -50,5 +60,9 @@ cách nói "bản này đang ở máy chủ thử nghiệm từ ngày X" và m�
 - Test tích hợp với Postgres: 403 khi thiếu `patch:publish`, ngày trong tương lai chưa hiện, danh sách và trang thay đổi,
   404 cho variant không thử nghiệm, 400 cho tham số lạ, lịch sử tướng không có bản thử nghiệm, tổng quan Admin có
   `testOpenedOn`, bản rời trang sau ngày ra mắt, bỏ ngày, nhật ký.
+- Test ảnh: tướng mới trên máy chủ thử nghiệm mang ảnh dùng được của bản nháp trong khi trang tướng vẫn 404; dòng kho
+  mang biểu tượng dùng được; thay đổi đã ghi của trang bị hiện tên và biểu tượng của bản sửa mới nhất.
+- Test vị trí: trang bị đứng ở chỗ bản sửa mới nhất của patch ghi, món bị gỡ hay chưa ghi chỗ thì không có; sơ đồ cửa hàng
+  đẩy món cũ xuống, không để trống chỗ món bị gỡ, gộp các món cùng ô.
 - Test đường dẫn theo ngôn ngữ của `packages/ui`; test Admin cho nút lưu, bỏ ngày và nhãn khi mọi thị trường đã lên bản.
 - Wiki và Admin chạy thử với dữ liệu giả (Playwright, màn hình rộng và điện thoại).

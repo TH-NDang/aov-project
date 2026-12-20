@@ -8,8 +8,10 @@ import { NewMark } from "../../components/wiki-marks"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { itemChangeLines, type ItemChangeLine } from "../../lib/item-change-lines"
 import { armoryShelves, keepsArmoryEntry, type ArmoryFilter } from "../../lib/patch-armory"
+import type { ShopPlace } from "../../lib/patch-shop"
 import type { PatchChangeRow } from "../../lib/updates-api"
 import { warehouseText, type WarehouseGroup } from "../../lib/warehouse-types"
+import { PatchShopMap, type ShopMapGroup } from "./patch-shop-map"
 import "./patch-armory.css"
 
 /** An armory entry a patch changed, with its picture, its page, its shop group and its place on the page. */
@@ -20,6 +22,8 @@ export interface ArmoryEntry {
   image?: string
   page?: string | null
   category?: string | null
+  /** Where the patch's shop sells a new item, when that is recorded. */
+  place?: ShopPlace | null
   row: PatchChangeRow
 }
 
@@ -54,6 +58,14 @@ function Art({ entry }: { entry: ArmoryEntry }) {
 
 function Name({ entry }: { entry: ArmoryEntry }) {
   return entry.page ? <Link to={entry.page}>{entry.name}</Link> : <>{entry.name}</>
+}
+
+/** The column and row of a new item in its shop group, counted from one as a reader counts them. */
+function PlaceWords({ place }: { place?: ShopPlace | null }) {
+  const text = useWikiText()
+  if (!place || place.column === null || place.row === null) return null
+  const [column, row] = [place.column + 1, place.row + 1]
+  return <span>{text(`Cột ${column}, hàng ${row}`, `Column ${column}, row ${row}`)}</span>
 }
 
 /** A stat drawn as its old and new value, or a stat gained or lost as a signed amount, coloured by what it does. */
@@ -150,7 +162,7 @@ function ArmoryCard({ entry }: { entry: ArmoryEntry }) {
 
 /**
  * What a patch changed in one part of the armory, laid out the way players look for it: what came into the shop as
- * framed cards, what left it as struck-out tiles, then the changed entries grouped as the shop groups them, each with
+ * framed cards, each with its place there, a map of the shop with the new items, what left it as struck-out tiles, then the changed entries grouped as the shop groups them, each with
  * its stats as chips (old value struck, new value in the colour of what it does). Chips on top filter the shelves.
  */
 export function PatchArmory({
@@ -158,12 +170,15 @@ export function PatchArmory({
   title,
   entries,
   groups,
+  shop = [],
 }: {
   id: string
   title: string
   entries: ArmoryEntry[]
   /** The shop's groups, for items; none for the other parts of the armory. */
   groups: readonly WarehouseGroup[]
+  /** The shop groups that gain an item, as the patch leaves them; none when the places are not recorded. */
+  shop?: readonly ShopMapGroup[]
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
@@ -232,7 +247,12 @@ export function PatchArmory({
                 <span className="wiki-armory-new-name">
                   <Name entry={entry} />
                 </span>
-                {named && entry.category && <span className="wiki-armory-new-group">{groupName(entry.category)}</span>}
+                {named && entry.category && (
+                  <span className="wiki-armory-new-group">
+                    {groupName(entry.category)}
+                    <PlaceWords place={entry.place} />
+                  </span>
+                )}
                 <NewMark
                   className="wiki-armory-new-tag"
                   more={text("Có thêm trong bản cập nhật này.", "Added in this patch.")}
@@ -242,6 +262,7 @@ export function PatchArmory({
           </ul>
         </div>
       )}
+      {named && added.length > 0 && <PatchShopMap groups={shop} groupName={groupName} />}
       {removed.length > 0 && (
         <div className="wiki-armory-shelf">
           <h3>{text("Bị gỡ khỏi cửa hàng", "Taken out of the shop")}</h3>
