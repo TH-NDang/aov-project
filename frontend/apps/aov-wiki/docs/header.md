@@ -115,8 +115,8 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   thì tấm đóng.
 - Nền: trên wide các trang danh sách có nền đặc. Trên điện thoại, mọi trang thư viện trừ trang một chế độ (`clear`) để
   thanh trong suốt, trên phần trưng bày hoặc trên chính trang, rồi đặc dần trong 100px cuộn đầu tiên thành nền tối đặc,
-  không còn thấy trang bên dưới (chủ dự án 20/12/2026: lớp kính 58% trông mờ mờ); phần ghim ngay dưới (thanh lọc Tướng,
-  bộ lọc Trang phục) cũng đặc cùng màu. Trang chủ, trang tướng, trang một chế độ và các trang không thuộc thư viện bắt
+  không còn thấy trang bên dưới (chủ dự án 20/12/2026: lớp kính 58% trông mờ mờ); phần ghim ngay dưới (thanh lọc chung
+  của các trang danh sách) cũng đặc cùng màu. Trang chủ, trang tướng, trang một chế độ và các trang không thuộc thư viện bắt
   đầu trong suốt rồi đặc dần trong 100px cuộn đầu tiên; ảnh mở đầu của trang chủ và trang tướng nằm ngay dưới header.
   Ở biến thể `hero` (trang tướng, trang một chế độ) mỗi nút có đĩa nền mờ riêng.
 - Ẩn khi cuộn: header trượt lên khỏi màn hình khi người đọc cuộn trang xuống và hiện lại khi kéo lên một chút, khi về
@@ -126,7 +126,7 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   kiếm đang mở, khi menu "⋯" hay menu của trang riêng đang mở, và hiện lại khi bàn phím đưa tiêu điểm vào nó
   (`useKeyboardFocus` đọc tiêu điểm lúc nó vào hay rời header, không dùng `:has(:focus-visible)` trong CSS: luật đó
   làm cả trang tính lại kiểu mỗi lần tiêu điểm đổi). Header đặt `data-wiki-header-tucked` lên thẻ gốc; các phần ghim
-  dưới header (thanh lọc Tướng, bộ lọc Trang phục, hàng chip Video, ô build, dãy tab chế độ, thanh mục bản cập nhật, mục
+  dưới header (thanh lọc chung của Tướng, Trang phục, Kho trang bị và Video, hàng chip Video trên wide, ô build, dãy tab chế độ, thanh mục bản cập nhật, mục
   lục bản đồ) mang `data-under-header` và dính ở
   `--wiki-sticky-top`, nên lên sát mép trên khi header ẩn, không hở cũng không chồng. Giá trị lúc ẩn chỉ đặt trên các
   phần mang `data-under-header` (`:root[data-wiki-header-tucked] [data-under-header]`), không đặt trên thẻ gốc: biến
@@ -145,7 +145,8 @@ Một hàng cao 48px (`WikiHeaderCompact`):
 - Tiêu đề mượn: một trang có thể cho header mượn tên danh sách của nó (`useLendHeaderTitle` trong
   `wiki-header-title.ts`). Khi tên danh sách trên trang đã cuộn khuất dưới header (`raiseHeaderTitle`), tên trang ở
   giữa header chìm xuống và tên danh sách kèm số mục nổi lên thay chỗ (chỉ transform và độ mờ); cuộn lên lại thì đổi
-  ngược. Hiện dùng ở danh sách Tướng: "Tướng" thành "Tất cả tướng 130" hay "Kết quả 34/130 tướng".
+  ngược. Hiện dùng ở danh sách Tướng ("Tướng" thành "Tất cả tướng 130" hay "Kết quả 34/130 tướng") và Trang phục trên
+  điện thoại ("Tất cả trang phục" hay "Kết quả" kèm số).
 - Nút cao 40px, vòng nền hiện khi rê chuột hoặc khi tấm của nút đang mở.
 
 ### Menu "⋯"
