@@ -13,7 +13,7 @@ function appliedTheme(): Theme {
 }
 
 function paintBrowserChrome(theme: Theme) {
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#121220" : "#f6f6fb")
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#101012" : "#f6f6f7")
 }
 
 export function useStreamTheme() {

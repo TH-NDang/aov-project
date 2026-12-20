@@ -19,16 +19,16 @@
     "face fact";
   column-gap: 20px;
   padding: 24px;
-  color: rgb(255 255 255 / 86%);
+  color: color-mix(in srgb, var(--hub-text) 86%, transparent);
   font-size: 13px;
   line-height: 18px;
   transition: background-color 140ms;
 }
 .tn-leader + .tn-leader {
-  border-left: 1px solid rgb(255 255 255 / 12%);
+  border-left: 1px solid color-mix(in srgb, var(--hub-text) 12%, transparent);
 }
 .tn-leader:is(:hover, :focus-visible) {
-  background: rgb(255 255 255 / 7%);
+  background: color-mix(in srgb, var(--hub-text) 7%, transparent);
 }
 .tn-leader:focus-visible {
   outline-offset: -3px;
@@ -45,7 +45,7 @@
   text-wrap: balance;
 }
 .tn-leader-name > strong {
-  color: #fff;
+  color: var(--hub-text);
   font-size: 22px;
   font-weight: 700;
   line-height: 28px;
@@ -62,7 +62,7 @@
   text-wrap: pretty;
 }
 .tn-leader-fact b {
-  color: #fff;
+  color: var(--hub-text);
   font-weight: 700;
 }
 /* Short of room, the sentence and its bar take the whole width under the portrait and the name. */

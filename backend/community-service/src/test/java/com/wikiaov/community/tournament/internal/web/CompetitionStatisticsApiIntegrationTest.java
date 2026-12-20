@@ -159,6 +159,23 @@ class CompetitionStatisticsApiIntegrationTest {
     }
 
     @Test
+    void aPickNobodyCouldVerifyIsShownAndCountedForNoHero() throws Exception {
+        var competition = CompetitionFixture.published(api);
+        String doubted = competition.game().pick("BLUE", 0, FLORENTINO).corrected(Map.of("sourceUrl",
+                "https://liquipedia.net/arenaofvalor/Cup", "fault", "PICK", "teamId", competition.team("BLUE"),
+                "written", FLORENTINO, "note", "Không còn video", "unsettled", true)).publish();
+
+        var statistics = statistics(competition);
+
+        assertThat(statistics.path("games").asInt()).isEqualTo(1);
+        assertThat(statistics.path("heroes")).noneMatch(hero -> hero.path("name").asString().equals("Florentino"));
+        assertThat(statistics.path("sourceCorrections").get(0).path("corrections").get(0).path("unsettled").asBoolean())
+                .isTrue();
+        mvc.perform(get(ROOT + "/games/" + doubted))
+                .andExpect(jsonPath("$.content.sides[0].participants[0].hero.name").value("Florentino"));
+    }
+
+    @Test
     void theHeroesMostPickedAndBannedComeFirst() throws Exception {
         var competition = CompetitionFixture.published(api);
         competition.game().pick("BLUE", 0, FLORENTINO).ban("RED", 0, NEWCOMER).publish();

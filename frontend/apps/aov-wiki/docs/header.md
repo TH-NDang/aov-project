@@ -115,17 +115,27 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   thì tấm đóng.
 - Nền: trên wide các trang danh sách có nền đặc. Trên điện thoại, mọi trang thư viện trừ trang một chế độ (`clear`) để
   thanh trong suốt, trên phần trưng bày hoặc trên chính trang, rồi phủ kính mờ dần (nền tối 58% và blur, vẫn thấy trang
-  bên dưới) trong 100px cuộn đầu tiên; phần ghim ngay dưới (đầu danh sách Tướng, bộ lọc Trang phục) dùng cùng lớp kính. Trang chủ, trang tướng, trang một chế độ và các trang không thuộc thư viện bắt
+  bên dưới) trong 100px cuộn đầu tiên; phần ghim ngay dưới (thanh lọc Tướng, bộ lọc Trang phục) dùng cùng lớp kính. Trang chủ, trang tướng, trang một chế độ và các trang không thuộc thư viện bắt
   đầu trong suốt rồi đặc dần trong 100px cuộn đầu tiên; ảnh mở đầu của trang chủ và trang tướng nằm ngay dưới header.
   Ở biến thể `hero` (trang tướng, trang một chế độ) mỗi nút có đĩa nền mờ riêng.
-- Ẩn khi cuộn: như thanh đáy, header trượt lên khỏi màn hình khi người đọc cuộn trang xuống và hiện lại khi kéo lên một
-  chút, khi về gần đầu trang hoặc gần cuối trang (`useHeaderTuck` trong `wiki-header.tsx`, dùng `useScrollTuck` của
-  `@aov/ui` với `whileTyping: false`, nên gõ chữ trong trang không làm header ẩn). Header không ẩn khi màn tìm kiếm
-  đang mở, khi menu "⋯" hay menu của trang riêng đang mở, và hiện lại khi bàn phím đưa tiêu điểm vào nó. Header đặt
-  `data-wiki-header-tucked` lên thẻ gốc; các phần ghim dưới header (đầu danh sách Tướng, bộ lọc Trang phục, hàng chip
-  Video, ô build, dãy tab chế độ, thanh mục bản cập nhật, mục lục bản đồ) dính ở `--wiki-sticky-top` nên lên sát mép
-  trên khi header ẩn, cùng chuyển động 220ms, không hở cũng không chồng. Người đọc giảm chuyển động thì đổi ngay, không
-  trượt. Wide không ẩn header.
+- Ẩn khi cuộn: header trượt lên khỏi màn hình khi người đọc cuộn trang xuống và hiện lại khi kéo lên một chút, khi về
+  gần đầu trang hoặc gần cuối trang (`useHeaderTuck` trong `wiki-header.tsx`, dùng `useScrollTuck` của `@aov/ui` với
+  `whileTyping: false`, nên gõ chữ trong trang không làm header ẩn). Header và thanh đáy đọc chung một lần cuộn
+  (`useScrollTuck` là một kho dùng chung), nên hai thanh ẩn và hiện cùng một khung hình. Header không ẩn khi màn tìm
+  kiếm đang mở, khi menu "⋯" hay menu của trang riêng đang mở, và hiện lại khi bàn phím đưa tiêu điểm vào nó. Header
+  đặt `data-wiki-header-tucked` lên thẻ gốc; các phần ghim dưới header (thanh lọc Tướng, bộ lọc Trang phục, hàng chip
+  Video, ô build, dãy tab chế độ, thanh mục bản cập nhật, mục lục bản đồ) mang `data-under-header` và dính ở
+  `--wiki-sticky-top`, nên lên sát mép trên khi header ẩn, không hở cũng không chồng.
+- Chuyển động ẩn/hiện chỉ dùng `transform` (220ms): header trượt bằng `translateY(-100%)`, chỉ có transform khi đang
+  ẩn (transform lúc hiện sẽ giữ màn tìm kiếm `position: fixed` bên trong header); `--wiki-sticky-top` của các phần ghim
+  đổi ngay, rồi `turnHeader` cho từng phần mà nó dời một hoạt ảnh từ chỗ cũ về chỗ mới (FLIP, Web Animations,
+  `composite: "add"`). Không phần nào chuyển động bằng `top`/`bottom`: làm vậy thì trình duyệt phải dàn lại cả trang ở
+  mỗi khung hình và vẽ phần ghim chậm một khung so với cuộn, nên thanh rung giật trên điện thoại (chủ dự án báo
+  19/12/2026). Người đọc giảm chuyển động thì đổi ngay, không trượt. Wide không ẩn header.
+- Tiêu đề mượn: một trang có thể cho header mượn tên danh sách của nó (`useLendHeaderTitle` trong
+  `wiki-header-title.ts`). Khi tên danh sách trên trang đã cuộn khuất dưới header (`raiseHeaderTitle`), tên trang ở
+  giữa header chìm xuống và tên danh sách kèm số mục nổi lên thay chỗ (chỉ transform và độ mờ); cuộn lên lại thì đổi
+  ngược. Hiện dùng ở danh sách Tướng: "Tướng" thành "Tất cả tướng 130" hay "Kết quả 34/130 tướng".
 - Nút cao 40px, vòng nền hiện khi rê chuột hoặc khi tấm của nút đang mở.
 
 ### Menu "⋯"

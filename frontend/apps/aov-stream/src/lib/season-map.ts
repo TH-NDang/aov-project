@@ -158,44 +158,58 @@ export function seasonLanes(views: CompetitionView[], year: number): SeasonLane[
 
 export type ChampionBanner = {
   key: string
-  /** The season its holder won, or for a circuit with no holder yet the season it plays now or next. */
+  /**
+   * The season the banner shows: the one on now, else the one its holder won, else for a circuit with no holder yet
+   * the one it plays next.
+   */
   view: CompetitionView
-  /** Whether the circuit has a holder: false while its first season, or the first in a long time, is still ahead. */
+  /** Whether that season has a champion: false while it is on, or while the circuit's first season is still ahead. */
   won: boolean
-  /** How many seasons of the circuit in the list the holder has won, this one included. */
+  /** How many seasons of the circuit in the list the holder has won, this one included; 0 when `won` is false. */
   titles: number
   /** The season of the circuit that is on now or next. */
   next: CompetitionView | null
+  /** The season the reigning champion won, theirs until the one on now ends; null for a circuit with no holder. */
+  held: CompetitionView | null
 }
 
 /**
- * The circuits as banners hung over the directory, the highest tier first: of each its latest champion, or where it has
- * none from the last `within` days, the season it plays now or next, with no holder yet. A circuit with neither hangs
- * none.
+ * The circuits as banners hung over the directory, the highest tier first. Of each the season on now, which waits for
+ * its own champion rather than showing the last one; else its latest champion; else, where it has none from the last
+ * `within` days, the season it plays next, with no holder yet. A circuit with none of them hangs none.
  */
 export function championBanners(views: CompetitionView[], { most = 6, within = 550, now = Date.now() } = {}) {
   const banners: ChampionBanner[] = []
   for (const [key, list] of byCircuit(views)) {
     if (!key) continue
     const next = aheadCompetitions(list, now)[0] ?? null
-    const seasons = seasonRows(list)
-      .filter((row) => !row.part && competitionStatus(row.view.content, now) === "FINISHED")
+    const mains = seasonRows(list).filter((row) => !row.part)
+    // Only a main season takes the banner: a wildcard or qualifier played before it leaves the holder up.
+    const on = mains.find((row) => competitionStatus(row.view.content, now) === "ONGOING")?.view
+    const seasons = mains
+      .filter((row) => competitionStatus(row.view.content, now) === "FINISHED")
       .map(({ view }) => ({ view, winner: competitionChampion(view)?.winner }))
       .filter((season) => season.winner)
     const [latest] = seasons
     const ended = latest && (latest.view.content.tournament.endsOn ?? latest.view.content.tournament.startsOn)
-    if (!latest || (ended && now - Date.parse(`${ended}T00:00:00Z`) > within * DAY)) {
-      if (next) banners.push({ key, view: next, won: false, titles: 0, next })
+    const held = latest && !(ended && now - Date.parse(`${ended}T00:00:00Z`) > within * DAY) ? latest : null
+    if (on) {
+      banners.push({ key, view: on, won: false, titles: 0, next: on, held: held?.view ?? null })
       continue
     }
-    const same = (winner: typeof latest.winner) =>
-      winner && latest.winner && (winner.id ? winner.id === latest.winner.id : winner.name === latest.winner.name)
+    if (!held) {
+      if (next) banners.push({ key, view: next, won: false, titles: 0, next, held: null })
+      continue
+    }
+    const same = (winner: typeof held.winner) =>
+      winner && held.winner && (winner.id ? winner.id === held.winner.id : winner.name === held.winner.name)
     banners.push({
       key,
-      view: latest.view,
+      view: held.view,
       won: true,
       titles: seasons.filter((season) => same(season.winner)).length,
       next,
+      held: held.view,
     })
   }
   return banners

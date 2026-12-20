@@ -132,7 +132,7 @@ final class StatisticsTally {
         var corrections = game.sourceCorrections().stream()
                 .map(point -> new SourceCorrection(point.sourceUrl(), point.fault(), point.teamId(),
                         named(known, point.written()), named(known, point.correct()), point.evidenceUrl(),
-                        point.evidenceSecond(), point.checkedOn(), point.note()))
+                        point.evidenceSecond(), point.checkedOn(), point.note(), point.unsettled()))
                 .toList();
 
         return new CorrectedGame(game.id(), game.seriesId(), game.number(), corrections);

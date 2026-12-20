@@ -137,7 +137,7 @@
   gap: 8px;
   padding-left: 20px;
   border-left: 1px solid var(--hub-border);
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;

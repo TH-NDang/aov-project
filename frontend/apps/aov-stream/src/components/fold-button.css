@@ -5,7 +5,7 @@
   align-items: center;
   gap: 6px;
   margin-top: 8px;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
 }

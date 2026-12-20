@@ -84,7 +84,7 @@
   .esp-gt-team:is(button):hover {
     background: var(--muted);
   }
-  .esp-gt-team[aria-pressed="true"] {
+  .esp-gt-team:is([aria-pressed="true"], [data-won]) {
     border-color: var(--foreground);
     font-weight: 600;
     color: var(--foreground);

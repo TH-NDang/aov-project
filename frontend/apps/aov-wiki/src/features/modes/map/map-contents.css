@@ -6,7 +6,6 @@
   position: sticky;
   z-index: 7;
   top: var(--wiki-sticky-top, 64px);
-  transition: top var(--wiki-tuck-motion);
   display: flex;
   align-items: center;
   gap: 8px;

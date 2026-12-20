@@ -24,7 +24,7 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -83,7 +83,7 @@
   line-height: 16px;
 }
 .fd-events small > b {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text-soft);
   font-weight: 600;
 }
 .fd-events small > b[data-status="ONGOING"] {
@@ -95,7 +95,7 @@
   padding: 0 12px 0 16px;
   border-style: dashed;
   background: none;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 13px;
   font-weight: 600;
 }

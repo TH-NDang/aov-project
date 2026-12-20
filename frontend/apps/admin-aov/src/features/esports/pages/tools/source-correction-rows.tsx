@@ -136,11 +136,13 @@ function CorrectionForm({
     correct: null,
     note: "",
     seen: second != null,
+    unsettled: false,
   })
   const whole: CorrectionDraft = { ...draft, sourceUrl: typed ?? page }
   const problem = correctionProblem(whole)
   const change = (next: Partial<typeof draft>) => setDraft({ ...draft, ...next })
   const turn = draft.fault === "PICK" || draft.fault === "BAN"
+  const doubted = turn && draft.unsettled
   return (
     <form
       className="esp-gt-under"
@@ -179,23 +181,40 @@ function CorrectionForm({
             heroes={heroes}
             onChange={(written) => change({ written })}
           />
-          <HeroField
-            label="Đúng là"
-            value={draft.correct}
-            heroes={heroes}
-            onChange={(correct) => change({ correct })}
-          />
+          {!doubted && (
+            <HeroField
+              label="Đúng là"
+              value={draft.correct}
+              heroes={heroes}
+              onChange={(correct) => change({ correct })}
+            />
+          )}
         </div>
+      )}
+      {turn && (
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox
+            checked={draft.unsettled}
+            onCheckedChange={(checked) => change({ unsettled: checked === true, correct: null })}
+          />
+          Chưa xác minh được, không tính lượt này vào thống kê
+        </label>
       )}
       <Input
         value={draft.note}
         maxLength={MAX_CORRECTION_NOTE}
         onChange={(event) => change({ note: event.target.value })}
         className="h-8"
-        placeholder={draft.fault === "OTHER" ? "Nguồn ghi sai điều gì" : "Ghi thêm (không bắt buộc)"}
+        placeholder={
+          doubted
+            ? "Vì sao chưa xác minh được"
+            : draft.fault === "OTHER"
+              ? "Nguồn ghi sai điều gì"
+              : "Ghi thêm (không bắt buộc)"
+        }
         aria-label="Ghi thêm"
       />
-      {second != null && (
+      {second != null && !doubted && (
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={draft.seen} onCheckedChange={(checked) => change({ seen: checked === true })} />
           Kèm mốc cấm chọn trên video {atVideo(second)}

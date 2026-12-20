@@ -1,6 +1,6 @@
 /* A short label beside a mark: the page's ink as its ground, so it stands off light and dark pages alike. */
 .hub-tip {
-  --hub-tip-ground: light-dark(var(--aov-stream-ink), var(--aov-stream-cream));
+  --hub-tip-ground: light-dark(var(--aov-stream-ink), var(--aov-stream-snow));
   z-index: 70;
   max-width: 240px;
   padding: 5px 9px;

@@ -6,6 +6,9 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.PlayerStats;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Side;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SideStats;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceCorrection;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceFault;
 import com.wikiaov.community.tournament.internal.statistics.application.PlayerStatisticsViews.CompetitionNumbers;
 import com.wikiaov.community.tournament.internal.statistics.application.PlayerStatisticsViews.HeroNumbers;
 import com.wikiaov.community.tournament.internal.statistics.application.PlayerStatisticsViews.Numbers;
@@ -65,6 +68,26 @@ class PlayerTallyTest {
                 null, null, null);
 
         assertThat(PlayerTally.of(PLAYER, List.of(game)).total().games()).isZero();
+    }
+
+    @Test
+    void aPickNobodyCouldVerifyKeepsTheNumbersOfItsPlayerAndTeam() {
+        var team = UUID.randomUUID();
+        var airi = new Selection(null, "Airi");
+        var seat = new Seat(airi, Lane.MID, PLAYER, null, List.of(), null, List.of(),
+                new PlayerStats(7, 1, 4, null, 43300, 20000));
+        var teamStats = new SideStats(15, 6, 30, 47942, 9, 2, 1, null);
+        var unverified = new SourceCorrection("https://liquipedia.net/page", SourceFault.PICK, team, airi, null, null,
+                null, null, null, true);
+        var game = new PublishedLineup(UUID.randomUUID(), Instant.EPOCH, null, WINTER, "Winter", UUID.randomUUID(), 1,
+                Side.BLUE, 900, null, List.of(new LineupSide(Side.BLUE, team, List.of(), List.of(seat), teamStats)),
+                List.of(), null, null, List.of(unverified));
+
+        var statistics = PlayerTally.of(PLAYER, List.of(game));
+
+        assertThat(statistics.total()).isEqualTo(new Numbers(1, 1, 1, 7, 1, 4, 1, 43300, 1, 20000));
+        assertThat(statistics.heroes()).isEmpty();
+        assertThat(game.sides().getFirst().stats()).isEqualTo(teamStats);
     }
 
     /** Winter was played after spring. */

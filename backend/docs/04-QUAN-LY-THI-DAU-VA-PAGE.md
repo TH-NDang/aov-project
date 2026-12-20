@@ -1825,26 +1825,41 @@ Trang mà ván được lấy về có lúc ghi sai: gán đội hình cho nhầ
 cấm. Ván trong hệ thống ghi theo điều đúng (thường xem từ video); `Game.sourceCorrections` ghi lại trang nào sai, sai điều gì,
 để người xem mở trang nguồn ra đối chiếu biết vì sao hai bên khác nhau.
 
-- Mô hình: danh sách `{sourceUrl, fault, teamId?, written?, correct?, evidenceUrl?, evidenceSecond?, checkedOn?, note?}`.
+- Mô hình: danh sách `{sourceUrl, fault, teamId?, written?, correct?, evidenceUrl?, evidenceSecond?, checkedOn?, note?,
+  unsettled?}`.
   `sourceUrl` là trang ghi sai. `fault` là `TEAMS_SWAPPED` (ngược đội hình của hai đội), `PICK` (lượt chọn), `BAN` (lượt cấm) hoặc
   `OTHER` (nói trong `note`). `written` là tướng trang ghi, `correct` là tướng đúng, cả hai là `{id, name}`. Chỉ có `correct` là
   trang bỏ sót lượt đó; chỉ có `written` là trang ghi thừa, hoặc chưa rõ tướng đúng. `evidenceUrl` và `evidenceSecond` là video và
   giây cho thấy điều đúng. `checkedOn` là ngày đối chiếu.
 - Điểm nguồn ghi sai chỉ là lời ghi bên cạnh. Nó không sửa đội hình của ván và không thống kê nào đếm theo nó; đội hình phải được sửa
-  ở chính ván.
+  ở chính ván. Ngoại lệ duy nhất là lượt chưa xác minh được.
+- **Lượt chưa xác minh được** (`unsettled: true`, người dùng yêu cầu ngày 19/12/2026): nguồn ghi một lượt trái luật của trận, nhưng
+  không còn video để biết điều đúng. Ví dụ hai ván của một loạt cấm chọn toàn cục đều ghi một đội chọn cùng một tướng. Ván giữ
+  nguyên như nguồn ghi, và điểm này nói lượt nào đáng ngờ, vì sao (`note`):
+  - Không thống kê nào của giải đếm tướng của lượt đó: lượt chọn, lượt cấm, tỉ lệ thắng, đội hình, lên đồ. Ván vẫn được tính.
+  - Luật không chọn lại tướng trong loạt bỏ qua tướng đó của đội đó, nên ván vẫn lưu và công bố lại được mà không phải bật cho
+    chọn lại cả trận.
+  - Loạt có hai ván đáng ngờ thì ghi ở cả hai ván, vì chưa biết ván nào sai.
+  - Khi có video: sửa ván sai, đổi điểm đó thành điểm nguồn ghi sai kèm video, và bỏ điểm ở ván còn lại.
 - Kiểm tra khi lưu: tối đa 20 điểm (`sourceCorrections.maximum`). Với điểm thứ `i`: `sourceUrl` là link http/https
   (`sourceCorrections[i].sourceUrl`); có `fault` (`.fault`); `note` tối đa 300 ký tự và bắt buộc khi `fault` là `OTHER` (`.note`);
   `PICK` và `BAN` cần một trong hai đội của ván (`.teamId`) và ít nhất một trong hai tướng, không trùng nhau (`.hero`); giây cần link
-  video đi kèm (`.evidence`).
+  video đi kèm (`.evidence`). `unsettled` chỉ dùng cho `PICK` và `BAN`, cần `written`, không có `correct` (`.unsettled`), và bắt
+  buộc có `note`.
 - Bản công bố giữ `sourceCorrections` như mọi trường khác, và danh mục chụp cùng ván có cả tướng nhắc trong đó. Sửa ván đã công bố thì
   phải công bố lại mới hiện.
 - `GET /competitions/{id}/statistics` trả thêm `sourceCorrections`: các ván đã công bố có điểm nguồn ghi sai, mỗi ván
   `{id, seriesId, number?, corrections}`. Trang giải đã gọi câu này nên không thêm lần gọi nào.
 - Stream: ô "Liquipedia ghi sai ở trận này" đứng ngay dưới link "Nguồn trận đấu" của trang trận, mỗi điểm một dòng kèm số ván và
   link mở video đúng giây. Trang ván có ô tương tự. Thẻ Thông tin của giải có mục mở ra được dưới các liên kết, mỗi dòng dẫn tới
-  trận. Trang nguồn khác Liquipedia được gọi bằng tên miền.
+  trận. Trang nguồn khác Liquipedia được gọi bằng tên miền. Lượt chưa xác minh được nằm trong ô riêng, "Liquipedia có chỗ chưa
+  xác minh được ở trận này", sau ô ghi sai.
 - Admin, bộ ghi ván: dòng "Nguồn ghi sai" liệt kê, thêm, bỏ từng điểm. Link trang điền sẵn từ nguồn kết quả của trận; mốc video lấy từ
-  lúc chốt đội hình (hoặc lúc bắt đầu cấm chọn) của ván, bỏ chọn được.
+  lúc chốt đội hình (hoặc lúc bắt đầu cấm chọn) của ván, bỏ chọn được. Lượt chọn và lượt cấm có ô "Chưa xác minh được"; chọn ô này
+  thì không có tướng đúng và phải viết lý do.
+- **Màn cấm chọn trên video của giải cũng có thể hiện sai**, và trang nguồn chép theo. Ví dụ FL vs BRU, AWC 2021, ván 1: màn hình hiện
+  Team Flash cấm Iggy trong khi Buriram chọn và chơi Iggy. Lượt chọn ghi theo tướng trong trận, lượt cấm đó để trống vì không biết
+  tướng nào bị cấm, và `note` nói rõ màn hình hiện sai.
 
 Câu chữ của từng loại sai nằm một chỗ ở `correctionWords` của community-contracts, Stream và Admin cùng dùng.
 
@@ -1857,7 +1872,8 @@ Người dùng yêu cầu ghi lại ngày 19/12/2026 để sau này không hiể
 - **Không chép đè.** Lần nhập lại hay công cụ nào cũng không được lấy đội hình, lượt cấm từ trang nguồn ghi đè lên ván có
   `sourceCorrections`. Trang nguồn được sửa sau thì chỉ bỏ điểm đã cũ, đội hình giữ nguyên.
 - **Điều gì đáng tin hơn:** màn cấm chọn và tên tuyển thủ trong video, rồi tới luật của giải, sau cùng là trang nguồn. Sửa theo luật mà
-  không có video thì nói rõ trong `note`. Không đủ căn cứ thì để nguyên và hỏi người dùng, không đoán.
+  không có video thì nói rõ trong `note`. Không đủ căn cứ thì để nguyên và hỏi người dùng, không đoán. Người
+  dùng cũng không tìm ra video thì ghi là lượt chưa xác minh được.
 - **Dấu hiệu trang nguồn ghi sai:** một tướng vừa được chọn vừa bị cấm, một tướng ở cả hai đội, hoặc một đội chọn lại tướng trong loạt ở
   giải cấm chọn toàn cục (trừ ván cuối của loạt). Giải cũ và vài giải giao hữu cho phép những điều này, nên xem `draftRule` của giai
   đoạn trước.

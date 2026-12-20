@@ -1,0 +1,27 @@
+/* The word VICTORY or DEFEAT (or its picture alone) beside a team that played a game, at the size its place asks for. */
+.tn-result-mark {
+  --aov-mark-size: var(--result-mark-size, 12px);
+  --aov-mark-glyph: calc(var(--result-mark-size, 12px) * 1.5);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+/*
+ * A logo in a row of games with its VICTORY or DEFEAT picture on its outer side; the logo of the side that lost fades
+ * as a result does everywhere, its picture stays whole.
+ */
+.tn-result-face {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.tn-result-face[data-side="a"] {
+  flex-direction: row-reverse;
+}
+.tn-result-face[data-lost] > :first-child {
+  opacity: var(--result-lost-logo);
+}
+.tn-result-face-mark {
+  --result-mark-size: var(--result-face-mark, 12px);
+}

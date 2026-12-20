@@ -181,6 +181,25 @@ class StatisticsTallyTest {
         assertThat(corrected.getFirst().corrections().getFirst().correct()).isEqualTo(named("Valhein"));
     }
 
+    @Test
+    void aPickOrABanNobodyCouldVerifyIsCountedForNoHero() {
+        var blue = side(Side.BLUE, List.of(named("Aya"), named("Omen")), List.of(named("Hayate"), named("Yan")));
+        var picked = new SourceCorrection("https://liquipedia.net/page", SourceFault.PICK, blue.teamId(),
+                named("Hayate"), null, null, null, null, "Không còn video", true);
+        var banned = new SourceCorrection("https://liquipedia.net/page", SourceFault.BAN, blue.teamId(),
+                named("Omen"), null, null, null, null, "Không còn video", true);
+        var doubted = new PublishedLineup(UUID.randomUUID(), Instant.EPOCH, null, null, null, UUID.randomUUID(), 1,
+                Side.BLUE, null, null, List.of(blue), List.of(), null, null, List.of(picked, banned));
+
+        var statistics = tally(List.of(doubted));
+
+        assertThat(statistics.heroes()).containsExactlyInAnyOrder(count(null, "Aya", 0, 0, 1, 0),
+                count(null, "Yan", 1, 1, 0, 1));
+        assertThat(statistics.games()).isEqualTo(1);
+        assertThat(statistics.sourceCorrections().getFirst().corrections()).extracting(SourceCorrection::unsettled)
+                .containsExactly(true, true);
+    }
+
     private static GameStatistics tally(List<PublishedLineup> games) {
         return StatisticsTally.of(games, HeroRoll.of(games));
     }

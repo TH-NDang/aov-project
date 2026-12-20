@@ -98,7 +98,7 @@
 }
 .tn-card-champion > svg {
   flex: none;
-  color: var(--hub-accent-strong);
+  color: var(--hub-muted);
 }
 .tn-card-state {
   display: flex;

@@ -1,12 +1,13 @@
 /*
  * The account button is an avatar: a guest sees a figure on a soft accent disc, a reader their picture or initial. An
  * app that draws its edges in one colour sets --public-edge (and --public-edge-bright for focus rings); the edges of
- * the button and the menu take it instead of the accent.
+ * the button and the menu take it instead of the accent. An app that keeps avatars out of its accent names their
+ * colour with --public-avatar and the initial's with --public-on-avatar.
  */
 .public-account-trigger {
-  --trigger-accent: var(--hub-accent-strong, var(--aov-accent));
+  --trigger-accent: var(--public-avatar, var(--hub-accent-strong, var(--aov-accent)));
   --trigger-edge: var(--public-edge, var(--trigger-accent));
-  --trigger-on-accent: var(--hub-on-accent, var(--aov-on-accent));
+  --trigger-on-accent: var(--public-on-avatar, var(--hub-on-accent, var(--aov-on-accent)));
   display: inline-grid;
   place-items: center;
   width: 36px;
@@ -136,6 +137,9 @@ button.public-account-summary:disabled {
   --account-accent: var(--aov-accent);
   --account-on-accent: var(--aov-on-accent);
   --account-action: var(--account-accent);
+  --account-on-action: var(--account-on-accent);
+  --account-avatar: var(--public-avatar, var(--account-accent));
+  --account-on-avatar: var(--public-on-avatar, var(--account-on-accent));
   --account-selected: color-mix(in srgb, var(--account-accent) 8%, transparent);
   --account-selected-line: color-mix(in srgb, var(--account-edge) 25%, transparent);
   --account-edge: var(--public-edge, var(--account-accent));
@@ -163,8 +167,9 @@ button.public-account-summary:disabled {
   --account-line: var(--hub-border);
   --account-fill: var(--hub-raised);
   --account-accent: var(--hub-accent-strong);
-  --account-action: var(--hub-accent);
+  --account-action: var(--public-action, var(--hub-accent));
   --account-on-accent: var(--hub-on-accent);
+  --account-on-action: var(--public-on-action, var(--hub-on-accent));
   --account-selected: var(--hub-accent-soft);
 }
 .public-account-heading {
@@ -197,14 +202,14 @@ button.public-account-summary:disabled {
   flex-shrink: 0;
   overflow: hidden;
   border-radius: var(--aov-radius-pill);
-  background: color-mix(in srgb, var(--account-accent) 14%, transparent);
-  color: var(--account-accent);
+  background: color-mix(in srgb, var(--account-avatar) 14%, transparent);
+  color: var(--account-avatar);
   font-size: 16px;
   font-weight: 700;
 }
 .public-account-avatar[data-avatar="initial"] {
-  background: var(--account-accent);
-  color: var(--account-on-accent);
+  background: var(--account-avatar);
+  color: var(--account-on-avatar);
 }
 .public-account-avatar img {
   width: 100%;
@@ -407,7 +412,7 @@ button.public-account-summary:disabled {
   border: 0;
   border-radius: var(--aov-radius-control);
   background: var(--account-action);
-  color: var(--account-on-accent);
+  color: var(--account-on-action);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;

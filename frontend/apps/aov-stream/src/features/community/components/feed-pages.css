@@ -111,7 +111,9 @@
   inset: 0;
 }
 .fp :is(.fp-org, .fp-circuit):has(a:hover) a {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Circuits: their mark on a soft plate, the name beside it, three across. */

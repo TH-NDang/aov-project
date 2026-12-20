@@ -75,9 +75,9 @@
   gap: 4px;
   padding: 0 14px;
   border-radius: var(--aov-radius-pill);
-  background: var(--hub-accent);
+  background: var(--hub-action);
   box-shadow: var(--hub-shadow-lg);
-  color: var(--hub-on-accent);
+  color: var(--hub-on-action);
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;

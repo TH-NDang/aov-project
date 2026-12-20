@@ -21,8 +21,8 @@
   outline-offset: -1px;
   aspect-ratio: 1;
 }
-.tn-win {
-  --victory-size: 12px;
+.tn-game-result {
+  --result-mark-size: 12px;
 }
 
 /*
@@ -109,7 +109,7 @@
 .tn-game-team[data-slot="b"] {
   grid-area: b;
 }
-/* The name, then VICTORY for the team that won; where the row is narrow, the word stands under the name. */
+/* The name, then VICTORY or DEFEAT; where the row is narrow, the word stands under the name. */
 .tn-game-name {
   display: flex;
   min-width: 0;
@@ -146,8 +146,8 @@
 }
 /* Between the two layouts the picks take most of a row: the word of the winner is smaller. */
 @media (max-width: 1099.98px) {
-  .tn-win {
-    --victory-size: 11px;
+  .tn-game-result {
+    --result-mark-size: 11px;
   }
 }
 /* Narrower than that, a winner's name would be cut: each team gets a row of its own. */

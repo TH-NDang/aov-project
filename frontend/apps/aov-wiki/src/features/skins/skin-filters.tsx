@@ -33,7 +33,8 @@ function FilterArt({ image }: { image?: string }) {
 /**
  * The hero filter: a button saying which hero the collection is narrowed to, opening the Wiki's own hero list (the one
  * the hero page and the build page switch heroes with) with a search field, lane and role filters and large faces, each
- * counting its skins, the heroes with new skins first. Every hero is listed, those with no skin yet too (a quiet 0),
+ * counting its skins, the heroes with new skins first. A hero with forms (Flowborn) is listed as each form, which holds its
+ * own skins. Every hero is listed, those with no skin yet too (a quiet 0),
  * and the list can be ordered by how many skins each hero has, most first. Once set, a way to clear it without opening
  * the list.
  */
@@ -70,7 +71,6 @@ export function HeroFilter({
   const name = label.toLocaleLowerCase(locale)
   const shape = useMemo<HeroListShape>(
     () => ({
-      whole: true,
       lead: fresh.length ? { title: text("Có trang phục mới", "New skins"), codes: fresh } : undefined,
       note: (hero) => {
         const count = counts.get(hero.code) ?? 0
