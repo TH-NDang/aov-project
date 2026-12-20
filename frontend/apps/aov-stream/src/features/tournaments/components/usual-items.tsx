@@ -8,7 +8,7 @@ import type { PartCount } from "../../../lib/hero-page-model"
 import { partSelection } from "../../../lib/player-kit"
 import { useFold } from "../../../lib/use-fold"
 import type { UsualBuild, UsualPart, UsualStep } from "../../../lib/usual-build"
-import { ReferenceArt } from "./reference-art"
+import { ReferenceArt, ReferencePeek } from "./reference-art"
 import "./usual-items.css"
 
 /** Below this share of the games, from four games on, a part is drawn faint: it is not what is usually built. */
@@ -26,34 +26,37 @@ function groupName(group: string | null, text: Say) {
 
 const rare = (games: number, of: number) => (of >= 4 && games / of < RARE) || undefined
 
-/** In how many of the games that record items a part was built, its tip naming the item. */
-function Games({ name, games, of, from }: { name: string; games: number; of: number; from?: boolean }) {
+/**
+ * An item with in how many of the games that record items it was built under it. Pointed at, picture and count alike
+ * show the item's card from the Wiki, which says those games too.
+ */
+function Cell({ catalog, part, of, from }: { catalog: Catalog; part: PartCount; of: number; from?: boolean }) {
   const { text, languageTag } = useStreamLocale()
-  if (of < 2) return null
-  const used = games.toLocaleString(languageTag)
+  const used = part.games.toLocaleString(languageTag)
   const all = of.toLocaleString(languageTag)
+  const selection = partSelection(part.part)
   return (
-    <Tip
-      label={name}
-      line={
-        from
-          ? text(`${used}/${all} ván chỉ lên tới món này`, `Built only this far in ${used} of ${all} games`)
-          : text(`Mua ở ${used}/${all} ván`, `Bought in ${used} of ${all} games`)
+    <ReferencePeek
+      catalog={catalog}
+      kind="items"
+      selection={selection}
+      extra={
+        of < 2
+          ? undefined
+          : from
+            ? text(`${used}/${all} ván chỉ lên tới món này`, `Built only this far in ${used} of ${all} games`)
+            : text(`Mua ở ${used}/${all} ván`, `Bought in ${used} of ${all} games`)
       }
     >
-      <span className="tn-usual-count" tabIndex={0}>
-        <b>{used}</b>/{all}
+      <span className="tn-usual-cell" data-from={from || undefined} data-rare={rare(part.games, of)} tabIndex={0}>
+        <ReferenceArt catalog={catalog} kind="items" selection={selection} told />
+        {of >= 2 && (
+          <span className="tn-usual-count">
+            <b>{used}</b>/{all}
+          </span>
+        )}
       </span>
-    </Tip>
-  )
-}
-
-function Cell({ catalog, part, of, from }: { catalog: Catalog; part: PartCount; of: number; from?: boolean }) {
-  return (
-    <span className="tn-usual-cell" data-from={from || undefined} data-rare={rare(part.games, of)}>
-      <ReferenceArt catalog={catalog} kind="items" selection={partSelection(part.part)} />
-      <Games name={part.part.name} games={part.games} of={of} from={from} />
-    </span>
+    </ReferencePeek>
   )
 }
 

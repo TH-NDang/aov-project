@@ -54,6 +54,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  border-radius: var(--hub-radius-sm);
 }
 .tn-kit-part[data-rare] {
   opacity: 0.55;

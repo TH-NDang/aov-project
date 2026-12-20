@@ -10,7 +10,7 @@ import { gameQuery, heroBuildsQuery, itemShopQuery } from "../../../lib/tourname
 import { usualBuild } from "../../../lib/usual-build"
 import { ArcanaPeek } from "./arcana-peek"
 import { EmblemCluster } from "./emblem-set"
-import { ReferenceArt } from "./reference-art"
+import { ReferenceArt, ReferencePeek } from "./reference-art"
 import { UsualItems } from "./usual-items"
 import "./player-hero-kit.css"
 
@@ -36,7 +36,7 @@ function Count({ games, of, latest }: { games: number; of: number; latest: boole
   const all = of.toLocaleString(languageTag)
   return (
     <Tip
-      label={text(`Dùng ở ${used}/${all} ván có ghi`, `Used in ${used} of ${all} recorded games`)}
+      label={text(`Dùng ở ${used}/${all} ván`, `Used in ${used} of ${all} games`)}
       line={latest ? text(`Tính ${all} ván gần nhất`, `Latest ${all} games`) : undefined}
     >
       <span className="tn-kit-count" tabIndex={0}>
@@ -82,19 +82,40 @@ function Waiting() {
   )
 }
 
-/** Spells or main enchantments of the builds counted, each with its picture and in how many games it was used. */
+/**
+ * Spells or main enchantments of the builds counted, each with its picture and in how many games it was used; pointed
+ * at, either shows the part's card from the Wiki, which says those games too.
+ */
 function Parts({ counts, row }: { counts: Counted; row: "spells" | "enchantments" }) {
-  return counts.parts.map(({ part, games }) => (
-    <li
-      key={part.id ?? part.name}
-      className="tn-kit-part"
-      data-row={row}
-      data-rare={(counts.of >= 4 && games / counts.of < RARE) || undefined}
-    >
-      <ReferenceArt catalog={counts.catalog} kind={row} selection={partSelection(part)} />
-      <Count games={games} of={counts.of} latest={false} />
-    </li>
-  ))
+  const { text, languageTag } = useStreamLocale()
+  const all = counts.of.toLocaleString(languageTag)
+  return counts.parts.map(({ part, games }) => {
+    const used = games.toLocaleString(languageTag)
+    const selection = partSelection(part)
+    return (
+      <ReferencePeek
+        key={part.id ?? part.name}
+        catalog={counts.catalog}
+        kind={row}
+        selection={selection}
+        extra={counts.of < 2 ? undefined : text(`Dùng ở ${used}/${all} ván`, `Used in ${used} of ${all} games`)}
+      >
+        <li
+          className="tn-kit-part"
+          data-row={row}
+          data-rare={(counts.of >= 4 && games / counts.of < RARE) || undefined}
+          tabIndex={0}
+        >
+          <ReferenceArt catalog={counts.catalog} kind={row} selection={selection} told />
+          {counts.of >= 2 && (
+            <span className="tn-kit-count">
+              <b>{used}</b>/{all}
+            </span>
+          )}
+        </li>
+      </ReferencePeek>
+    )
+  })
 }
 
 /**

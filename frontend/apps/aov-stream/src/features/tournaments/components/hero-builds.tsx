@@ -1,4 +1,4 @@
-import { useCallback, useState, type CSSProperties } from "react"
+import { useCallback, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { BuildPart, Catalog } from "@aov/community-contracts"
 import { FoldButton } from "../../../components/fold-button"
@@ -9,11 +9,12 @@ import { gamesText } from "../../../lib/feed-words"
 import type { HeroRecord } from "../../../lib/hero-model"
 import { buildCounts, type BuildCounts, type PartCounts } from "../../../lib/hero-page-model"
 import { ENOUGH_FOR_SHARE, shareText } from "../../../lib/shares"
-import { partsCatalog } from "../../../lib/player-kit"
+import { partSelection, partsCatalog } from "../../../lib/player-kit"
 import { heroBuildsQuery, itemShopQuery } from "../../../lib/tournament-api"
 import { nameInitials } from "../../../lib/tournament-model"
 import { useFold } from "../../../lib/use-fold"
 import { usualBuild, type UsualBuild } from "../../../lib/usual-build"
+import { ReferencePeek } from "./reference-art"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 import { UsualItems } from "./usual-items"
@@ -49,17 +50,21 @@ function PartArt({ part }: { part: BuildPart }) {
   )
 }
 
-/** Parts of one kind with the games they were seen in, most often first; the bar is their share of those games. */
+/**
+ * Parts of one kind with the games they were seen in, most often first; pointed at, a part shows its card from the
+ * Wiki.
+ */
 function Parts({
   title,
   kind,
   counts: { of, parts },
+  catalog,
   limit,
 }: {
   title: string
-  /** Which parts they are, for the colour of their bars. */
-  kind: string
+  kind: "enchantments" | "spells"
   counts: PartCounts
+  catalog: Catalog
   limit: number
 }) {
   const { text, languageTag } = useStreamLocale()
@@ -70,17 +75,18 @@ function Parts({
       <h3>{title}</h3>
       <ul>
         {fold.rows.map(({ part, games }) => (
-          <li key={part.id ?? part.name} className="tn-hbuild-part" style={{ "--share": games / of } as CSSProperties}>
-            <PartArt part={part} />
-            <strong>{part.name}</strong>
-            {of > 1 && (
-              <span className="tn-hbuild-count">
-                <b>{gamesText(games, text, languageTag)}</b>
-                {of >= ENOUGH_FOR_SHARE && shareText(games, of)}
-              </span>
-            )}
-            {of >= ENOUGH_FOR_SHARE && <i aria-hidden="true" />}
-          </li>
+          <ReferencePeek key={part.id ?? part.name} catalog={catalog} kind={kind} selection={partSelection(part)}>
+            <li className="tn-hbuild-part" tabIndex={0}>
+              <PartArt part={part} />
+              <strong>{part.name}</strong>
+              {of > 1 && (
+                <span className="tn-hbuild-count">
+                  <b>{gamesText(games, text, languageTag)}</b>
+                  {of >= ENOUGH_FOR_SHARE && shareText(games, of)}
+                </span>
+              )}
+            </li>
+          </ReferencePeek>
         ))}
       </ul>
       <FoldButton fold={fold} more={text(`Xem cả ${parts.length} món`, `Show all ${parts.length} items`)} />
@@ -114,8 +120,8 @@ function Builds({
   const title = useTitle(counts)
   const known = counts.games.toLocaleString(languageTag)
   const picked = gamesText(games, text, languageTag)
-  const parts = (name: string, key: Exclude<keyof BuildCounts, "games" | "items" | "protective" | "sold">) => (
-    <Parts title={name} kind={key} counts={counts[key]} limit={OTHERS} />
+  const parts = (name: string, key: "enchantments" | "spells") => (
+    <Parts title={name} kind={key} counts={counts[key]} catalog={catalog} limit={OTHERS} />
   )
   return (
     <Section
