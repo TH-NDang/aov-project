@@ -12,10 +12,12 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
 import { gameWinner } from "../../../lib/series-model"
-import { clock, seriesRound, seriesTeams } from "../../../lib/tournament-model"
+import { clock, seriesRound, seriesTeams, type SeriesTeam } from "../../../lib/tournament-model"
 import { TeamName } from "../../../components/team-name"
+import { ResultFace, ResultMark } from "./result-mark"
 import "./match-head.css"
 import { BestOf } from "../../../components/abbr"
+import { Tip } from "../../../components/stream-tip"
 
 export type HeadTeam = {
   /** The registry team, whose page the name opens once it is published. */
@@ -58,8 +60,11 @@ export function seriesHeadOf(game: PublishedGame, locale = "vi-VN"): Head {
   }
 }
 
-/** One side of the board; `fades` once it has lost, unless the page is about a game either side may have won. */
-function DuelTeam({ team, side, fades }: { team: HeadTeam; side: "a" | "b"; fades: boolean }) {
+/**
+ * One side of the board; `fades` once it has lost, unless the page is about a game either side may have won. There
+ * `won` says how the side came out of that game, with VICTORY or DEFEAT under its name.
+ */
+function DuelTeam({ team, side, fades, won }: { team: HeadTeam; side: "a" | "b"; fades: boolean; won?: boolean }) {
   const open = team.known === false
   const name = <TeamName wide={team.name} compact={team.shortName || team.name} />
   return (
@@ -84,6 +89,7 @@ function DuelTeam({ team, side, fades }: { team: HeadTeam; side: "a" | "b"; fade
         ) : (
           name
         )}
+        {won != null && <ResultMark won={won} className="tn-duel-result" />}
       </span>
     </span>
   )
@@ -130,38 +136,41 @@ function PhoneBar({
   return (
     <div className="tn-scorebar" data-passed={passed || undefined} inert={!passed}>
       {up ? (
-        <UpLink className="tn-scorebar-up" to={up.to} aria-label={up.name} title={up.name}>
-          <StreamIcon name="chevronLeft" size={20} />
-          {up.mark && <span className="tn-scorebar-mark">{up.mark}</span>}
-        </UpLink>
+        <Tip label={up.name}>
+          <UpLink className="tn-scorebar-up" to={up.to} aria-label={up.name}>
+            <StreamIcon name="chevronLeft" size={20} />
+            {up.mark && <span className="tn-scorebar-mark">{up.mark}</span>}
+          </UpLink>
+        </Tip>
       ) : (
         <span />
       )}
-      <button
-        type="button"
-        className="tn-scorebar-board"
-        title={text("Về đầu trang", "Back to the top")}
-        onClick={() =>
-          window.scrollTo({
-            top: 0,
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-          })
-        }
-      >
-        <ScoreSide team={a} side="a" fades={fades} />
-        <span className="tn-scorebar-score">
-          {isScored(teams) ? (
-            <>
-              <b data-lost={a.lost || undefined}>{a.score}</b>
-              <i aria-hidden="true">–</i>
-              <b data-lost={b.lost || undefined}>{b.score}</b>
-            </>
-          ) : (
-            <i>vs</i>
-          )}
-        </span>
-        <ScoreSide team={b} side="b" fades={fades} />
-      </button>
+      <Tip label={text("Về đầu trang", "Back to the top")}>
+        <button
+          type="button"
+          className="tn-scorebar-board"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            })
+          }
+        >
+          <ScoreSide team={a} side="a" fades={fades} />
+          <span className="tn-scorebar-score">
+            {isScored(teams) ? (
+              <>
+                <b data-lost={a.lost || undefined}>{a.score}</b>
+                <i aria-hidden="true">–</i>
+                <b data-lost={b.lost || undefined}>{b.score}</b>
+              </>
+            ) : (
+              <i>vs</i>
+            )}
+          </span>
+          <ScoreSide team={b} side="b" fades={fades} />
+        </button>
+      </Tip>
     </div>
   )
 }
@@ -217,8 +226,8 @@ function UnderBoard({ facts, more }: { facts?: ReactNode; more?: ReactNode }) {
  * The head a match shares with each of its games: both teams large around the score, on a stage lit by both.
  * `trail` says where the match stands, `round` and `bestOf` say what the match is, `center` takes the place of the
  * score while there is none, `scoreNote` says what the score counts when the page is about one game (there the side
- * that lost the match keeps its colour, as it may have won this game). Under the board
- * stand `facts` and `more`; `foot` closes it.
+ * that lost the match keeps its colour, as it may have won this game, and `gameWinner`, the team that won that game,
+ * puts VICTORY under its name and DEFEAT under the other's). Under the board stand `facts` and `more`; `foot` closes it.
  */
 export function MatchHead({
   head,
@@ -226,6 +235,7 @@ export function MatchHead({
   bar,
   center,
   scoreNote,
+  gameWinner: winner,
   facts,
   more,
   foot,
@@ -235,6 +245,7 @@ export function MatchHead({
   bar: HeadBar
   center?: ReactNode
   scoreNote?: string
+  gameWinner?: string | null
   facts?: ReactNode
   more?: ReactNode
   foot?: ReactNode
@@ -243,6 +254,7 @@ export function MatchHead({
   const [a, b] = teams
   const scored = isScored(teams)
   const at = useRef<HTMLDivElement>(null)
+  const wonBy = (team: HeadTeam) => (winner ? team.teamId === winner : undefined)
   return (
     <>
       <div ref={at} data-place-head="">
@@ -264,7 +276,7 @@ export function MatchHead({
               </span>
             </p>
             <h1 className="tn-duel-board">
-              <DuelTeam team={a} side="a" fades={!scoreNote} />
+              <DuelTeam team={a} side="a" fades={!scoreNote} won={wonBy(a)} />
               <span className="tn-duel-score">
                 {scored ? (
                   <>
@@ -277,7 +289,7 @@ export function MatchHead({
                   (center ?? <i>vs</i>)
                 )}
               </span>
-              <DuelTeam team={b} side="b" fades={!scoreNote} />
+              <DuelTeam team={b} side="b" fades={!scoreNote} won={wonBy(b)} />
             </h1>
             <UnderBoard facts={facts} more={more} />
           </header>
@@ -290,8 +302,9 @@ export function MatchHead({
 }
 
 /**
- * The games of a match as the foot of its head: who won each and how long it took. Each opens its game; the row
- * scrolls sideways and keeps the game being read in view.
+ * The games of a match as the foot of its head: how both teams came out of each, VICTORY or DEFEAT beside their logos
+ * in the order of the board, and how long it took. Each opens its game; the row scrolls sideways and keeps the game
+ * being read in view.
  */
 export function SeriesTrack({
   games,
@@ -301,7 +314,7 @@ export function SeriesTrack({
   /** The game being read; absent on the page of the match. */
   active?: string
 }) {
-  const { text } = useStreamLocale()
+  const { text, languageTag } = useStreamLocale()
   const strip = useRef<HTMLElement>(null)
   useEffect(() => {
     const row = strip.current
@@ -312,22 +325,32 @@ export function SeriesTrack({
     <nav ref={strip} className="tn-track" aria-label={text("Các ván trong trận", "Games in this match")}>
       {games.map((game) => {
         const { number, durationSeconds } = game.content
-        const winner = gameWinner(game)
-        const team = winner ? game.teams[winner] : undefined
+        const [a, b] = seriesTeams(game, languageTag)
+        // A winner the match does not name is left out, as a game nobody wrote the winner of.
+        const winner = [a.teamId, b.teamId].find((id) => id === gameWinner(game))
+        const face = (team: SeriesTeam, side: "a" | "b") => (
+          <ResultFace
+            side={side}
+            won={team.teamId === winner}
+            logo={<StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName} />}
+          />
+        )
+        const [won, lost] = winner === a.teamId ? [a, b] : [b, a]
         const parts = (
           <>
-            {team ? (
-              <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
-            ) : (
-              <StreamIcon name="clock" size={18} />
-            )}
+            {winner ? face(a, "a") : <StreamIcon name="clock" size={18} />}
             <span>
               <strong>{text(`Ván ${number}`, `Game ${number}`)}</strong>
               <small>
-                {team && <span className="sr-only">{text(`${team.name} thắng, `, `${team.name} won, `)}</span>}
+                {winner && (
+                  <span className="sr-only">
+                    {text(`${won.name} thắng, ${lost.name} thua, `, `${won.name} won, ${lost.name} lost, `)}
+                  </span>
+                )}
                 {game.drafting ? text("Cấm chọn", "Draft") : durationSeconds ? clock(durationSeconds) : "–"}
               </small>
             </span>
+            {winner && face(b, "b")}
           </>
         )
         // A game being drafted has no page yet; the list of the match's games shows what is picked of it.

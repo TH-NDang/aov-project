@@ -6,6 +6,7 @@ import { streamText, useStreamLocale } from "./stream-locale"
 import { useWatch } from "./use-watch"
 import { enterRoom, placeNow } from "./video-place"
 import { watch } from "./watch-session"
+import { Tip } from "./stream-tip"
 import "./video-mini.css"
 
 /** What a link to the page of a match says, so that the page opens its room. */
@@ -67,13 +68,17 @@ export function VideoMini() {
     <div className="hub-mini tn-night">
       <p className="hub-mini-back">
         {pathname === href ? (
-          <button type="button" title={title} onClick={back}>
-            {row}
-          </button>
+          <Tip label={title} cut>
+            <button type="button" onClick={back}>
+              {row}
+            </button>
+          </Tip>
         ) : (
-          <Link to={href} state={TO_ROOM} title={title}>
-            {row}
-          </Link>
+          <Tip label={title} cut>
+            <Link to={href} state={TO_ROOM}>
+              {row}
+            </Link>
+          </Tip>
         )}
       </p>
       {count && (
@@ -81,9 +86,11 @@ export function VideoMini() {
           {text("Ở lại", "Stay")}
         </button>
       )}
-      <button type="button" className="hub-mini-close" title={close} aria-label={close} onClick={end}>
-        <StreamIcon name="close" size={18} />
-      </button>
+      <Tip label={close}>
+        <button type="button" className="hub-mini-close" aria-label={close} onClick={end}>
+          <StreamIcon name="close" size={18} />
+        </button>
+      </Tip>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { formatClock } from "@/lib/clock"
 import type { GameView } from "../../../model/game-view"
 import type { GameChapter } from "../../../model/series-vod"
 import { trackTicks, type Tick, type TimelineRow } from "../../../model/track-layout"
+import { ResultMark } from "../../result-mark"
 import { TeamLogo } from "../../primitives"
 import type { Pct } from "./track-spine"
 import type { TimelineView } from "./use-timeline-view"
@@ -36,7 +37,7 @@ function crowdedTicks(ticks: Tick[], pxPerSecond: number, duration: number) {
   return crowded
 }
 
-/** Names of the two teams as the chosen game seats them: the lanes are its sides. */
+/** Names of the two teams as the chosen game seats them, with how each came out of it: the lanes are its sides. */
 export function LaneHeads({ view }: { view: GameView | undefined }) {
   return (
     <div className="esp-lanes" data-timeline-lanes>
@@ -47,6 +48,7 @@ export function LaneHeads({ view }: { view: GameView | undefined }) {
           <div key={row} className="esp-lane" data-row={row} data-side={row} title={team?.name}>
             {team && <TeamLogo team={team} size={20} />}
             <span className="esp-lane-name">{team?.shortName ?? (row === "BLUE" ? "Xanh" : "Đỏ")}</span>
+            {team && view?.winner && <ResultMark won={view.winner === row} compact />}
           </div>
         )
       })}

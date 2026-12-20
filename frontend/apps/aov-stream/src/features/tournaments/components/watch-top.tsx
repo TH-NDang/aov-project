@@ -8,6 +8,7 @@ import type { WatchMatch } from "../../../lib/watch-types"
 import { MvpFact } from "./competition-people"
 import type { RoomFacts } from "./watch-facts"
 import { WatchScore } from "./watch-score"
+import { Tip } from "../../../components/stream-tip"
 import "./watch-top.css"
 
 /**
@@ -21,11 +22,13 @@ export function WatchTop({ match, facts, ends }: { match: WatchMatch; facts: Roo
   const score = facts.score ?? scoreAfter(match, match.story.chapters.length)
   return (
     <div className="tn-room-top">
-      <UpLink className="tn-room-up" to={up.to} title={up.name}>
-        <StreamIcon name="chevronLeft" size={20} />
-        {up.mark && <span className="tn-room-mark">{up.mark}</span>}
-        <span>{up.short || up.name}</span>
-      </UpLink>
+      <Tip label={up.name}>
+        <UpLink className="tn-room-up" to={up.to}>
+          <StreamIcon name="chevronLeft" size={20} />
+          {up.mark && <span className="tn-room-mark">{up.mark}</span>}
+          <span>{up.short || up.name}</span>
+        </UpLink>
+      </Tip>
       <WatchScore match={match} score={score} />
       <div className="tn-room-what">
         {match.live && <span className="tn-live tn-room-live">{text("Trực tiếp", "Live")}</span>}

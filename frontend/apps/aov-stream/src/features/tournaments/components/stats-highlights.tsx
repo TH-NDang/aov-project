@@ -28,7 +28,7 @@ function heroFacts(data: StatsData): (Fact | false)[] {
   const { feed, whole, period, records } = data
   const games = feed.games.length
   const told = {
-    teams: teamHeroRecords(feed, TEAM_RECORDS).filter(isTelling),
+    teams: teamHeroRecords(feed, TEAM_RECORDS).filter((record) => !record.playerId && isTelling(record)),
     pairs: pairRecords(records, "with", games).filter(isTelling),
     duels: pairRecords(records, "against", games).filter(isTelling),
   }

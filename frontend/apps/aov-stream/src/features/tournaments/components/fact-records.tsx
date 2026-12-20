@@ -1,3 +1,4 @@
+import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { PairRecord, TeamHeroRecord } from "../../../lib/facts-model"
 import { playerTold, seatsOf, seatWords } from "../../../lib/highlights"
@@ -16,6 +17,8 @@ type RecordRow = {
   key: string
   to: string
   heroes: TeamHeroRecord["hero"][]
+  /** The team a hero's record is of, whose logo stands beside the hero. */
+  teamId?: string
   words: string
   note?: string | null
   wins: number
@@ -23,10 +26,19 @@ type RecordRow = {
 }
 
 /**
- * The records a competition is remembered by, in one list: of one hero with a team, of two heroes side by side and of
- * one against another, each on a line that says which in its words, with its games won and lost.
+ * The pairs a competition is remembered by, in one list: a hero with a team (or the player of it), two heroes side by
+ * side and one against another, each on a line that says which in its words, with its games won and lost. Every line
+ * shows both of its pair, the team as its logo.
  */
-export function FactRecords({ data, records: { teams, pairs, duels } }: { data: StatsData; records: Records }) {
+export function FactRecords({
+  data,
+  records: { teams, pairs, duels },
+  title,
+}: {
+  data: StatsData
+  records: Records
+  title?: string
+}) {
   const { text } = useStreamLocale()
   const names = namesOf(data.view, text)
   const scope = data.period?.key
@@ -40,6 +52,7 @@ export function FactRecords({ data, records: { teams, pairs, duels } }: { data: 
         key: `${teamId}${hero.key}`,
         to: statsHref(data.view.id, { question: { team: teamId, pick: [hero] }, scope }),
         heroes: [hero],
+        teamId,
         words: told
           ? text(
               `*${names.player(told)}* chơi *${hero.name}* cho *${team}*`,
@@ -76,18 +89,23 @@ export function FactRecords({ data, records: { teams, pairs, duels } }: { data: 
   ]
   return (
     <Section
-      title={text("Thành tích đáng nhớ", "Records to remember")}
+      title={title ?? text("Bộ đôi nổi bật", "Standout pairs")}
       note={text("ván thắng–thua", "games won–lost")}
       rank="part"
     >
       <ol className="tn-fact-records">
-        {rows.map(({ key, to, heroes, words, note, wins, losses }) => (
+        {rows.map(({ key, to, heroes, teamId, words, note, wins, losses }) => (
           <FactRow
             key={key}
             to={to}
-            art={heroes.map((hero) => (
-              <HeroPortrait key={hero.key} hero={hero} />
-            ))}
+            art={
+              <>
+                {heroes.map((hero) => (
+                  <HeroPortrait key={hero.key} hero={hero} />
+                ))}
+                {teamId && <TeamLogo data={data} teamId={teamId} />}
+              </>
+            }
             figure={
               <span className="tn-fact-record">
                 <b>{wins}</b>–<b>{losses}</b>
@@ -109,5 +127,15 @@ export function FactRecords({ data, records: { teams, pairs, duels } }: { data: 
         ))}
       </ol>
     </Section>
+  )
+}
+
+/** A team's logo as big as a hero's picture beside it, its short name said where the logo fails. */
+function TeamLogo({ data, teamId }: { data: StatsData; teamId: string }) {
+  const team = data.view.content.teams[teamId]
+  return (
+    <span className="tn-fact-record-logo">
+      <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || team?.name || ""} />
+    </span>
   )
 }

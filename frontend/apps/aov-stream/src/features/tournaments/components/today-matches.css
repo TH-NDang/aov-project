@@ -129,7 +129,7 @@
   line-height: 20px;
 }
 /* A long name takes a second line rather than lose its end. */
-.tn-today-side > span:not(.stream-image) {
+.tn-today-side > span:not(.stream-image, .tn-today-slot) {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -137,8 +137,15 @@
   overflow-wrap: anywhere;
 }
 /* An open slot says in full which match it waits for, on as many lines as it takes. */
-.tn-today-side[data-open] > span:not(.stream-image) {
+.tn-today-side[data-open] > span:not(.stream-image, .tn-today-slot) {
+  color: var(--hub-text-soft);
   -webkit-line-clamp: none;
+}
+.tn-today-slot {
+  width: 24px;
+  height: 24px;
+  border: 1px dashed var(--hub-border-strong);
+  border-radius: 6px;
 }
 .tn-today-side > b {
   font-size: 15px;
@@ -216,7 +223,7 @@
   border: 0;
   border-radius: 4px;
   background: none;
-  color: var(--hub-accent);
+  color: var(--hub-text);
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;

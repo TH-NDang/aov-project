@@ -8,7 +8,7 @@
 .tn-squad-head {
   --stream-image-size: 76px;
   --stream-image-plate: transparent;
-  --stream-image-ink: rgb(255 255 255 / 82%);
+  --stream-image-ink: color-mix(in srgb, var(--hub-text) 82%, transparent);
   --stream-image-initials: 22px;
   display: flex;
   align-items: center;
@@ -20,7 +20,7 @@
   display: grid;
   min-width: 0;
   gap: 4px;
-  color: rgb(255 255 255 / 84%);
+  color: color-mix(in srgb, var(--hub-text) 84%, transparent);
   font-size: 13px;
   line-height: 18px;
 }
@@ -32,7 +32,7 @@
 }
 /* The record in matches, then in games, quieter. */
 .tn-squad-head > div > span > small {
-  color: rgb(255 255 255 / 68%);
+  color: color-mix(in srgb, var(--hub-text) 68%, transparent);
   font-size: 12px;
 }
 /* The place a team took, once the competition is over: its medal or its number, and the word for it. A team's card at
@@ -40,13 +40,13 @@
 .tn-squad-head > div > .tn-squad-place,
 .tn-team-peek-head .tn-squad-place {
   gap: 6px;
-  color: #fff;
+  color: var(--hub-text);
   font-weight: 700;
 }
 /* Where a stage left a team without a place says it more quietly; going on says it in the colour of a win. */
 .tn-squad-head > div > .tn-squad-place[data-end],
 .tn-team-peek-head .tn-squad-place[data-end] {
-  color: rgb(255 255 255 / 76%);
+  color: color-mix(in srgb, var(--hub-text) 76%, transparent);
   font-weight: 500;
 }
 .tn-squad-head > div > .tn-squad-place[data-end="through"],
@@ -55,14 +55,14 @@
   font-weight: 600;
 }
 .tn-squad-head > div > small {
-  color: rgb(255 255 255 / 72%);
+  color: color-mix(in srgb, var(--hub-text) 72%, transparent);
   font-size: 12px;
   line-height: 16px;
   text-wrap: balance;
 }
 .tn-squad-head h2 {
   margin: 0;
-  color: #fff;
+  color: var(--hub-text);
   font-size: 18px;
   font-weight: 700;
   line-height: 24px;
@@ -79,8 +79,8 @@
 }
 .tn-squad-roster > li {
   display: grid;
-  /* The name keeps its width; a long standing wraps at the end of the row instead of running over it. */
-  grid-template-columns: 24px minmax(min-content, 1fr) minmax(0, max-content);
+  /* The lane mark, the name, then what the player did or the staff's role at the end of the row. */
+  grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   min-height: 42px;
@@ -89,12 +89,45 @@
   font-weight: 600;
   line-height: 20px;
 }
-.tn-squad-roster > li + li {
-  border-top: 1px solid var(--hub-border);
+/* Rows stand without lines between them; the staff follow the players, set apart by a dashed line. */
+.tn-squad-roster > li:not([data-staff]) + li[data-staff] {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--hub-border);
 }
-/* The staff follow the players, set apart by a dashed line. */
-.tn-squad-roster > li[data-staff] {
-  border-top-style: dashed;
+/* The heroes a player played most at the competition, then their games and MVPs, at the end of the row. */
+.tn-squad-games {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tn-squad-heroes {
+  --portrait: 28px;
+  --portrait-radius: 7px;
+  display: flex;
+  gap: 4px;
+}
+.tn-squad-heroes > span {
+  border-radius: 7px;
+}
+.tn-squad-played {
+  display: grid;
+  min-width: 44px;
+  justify-items: end;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-squad-played b {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.tn-squad-roster .tn-squad-played small {
+  font-size: 12px;
+  line-height: 14px;
+}
+.tn-squad-name > .tn-squad-standing {
+  margin-left: 8px;
 }
 .tn-squad-name {
   display: inline-flex;
@@ -113,7 +146,7 @@
 .tn-squad-lane {
   display: grid;
   place-items: center;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text-soft);
 }
 .tn-squad-roster > li[data-bench] > .tn-squad-lane {
   color: var(--hub-muted);
@@ -142,47 +175,16 @@
     --stream-image-size: 60px;
     padding: 14px;
   }
-  /*
-   * On a phone the roster stands in two columns, each player by the mark of the lane, which says the lane without its
-   * word; only a player who does not start, and the staff, say their standing, under the name.
-   */
+  /* On a phone the roster keeps one column, so every row has room for the heroes a player played most. */
   .tn-squad-roster {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 14px;
     padding: 4px 14px 8px;
   }
-  /* A row holds the words it hides, so a card slid out of view keeps them inside it. */
   .tn-squad-roster > li {
-    position: relative;
-    grid-template-columns: 24px minmax(0, 1fr);
     gap: 0 8px;
     min-height: 40px;
-    padding-block: 4px;
+    padding-block: 2px;
   }
-  .tn-squad-roster > li + li {
-    border-top: 0;
-  }
-  .tn-squad-roster > li:nth-child(n + 3) {
-    border-top: 1px solid var(--hub-border);
-  }
-  .tn-squad-roster > li[data-staff]:nth-child(n + 3) {
-    border-top-style: dashed;
-  }
-  /* Two staff or more start a row of their own under the players; a lone coach keeps the cell beside the last one. */
-  .tn-squad-roster:has(> li[data-staff] ~ li[data-staff]) > li:not([data-staff]) + li[data-staff] {
-    grid-column-start: 1;
-    border-top: 1px dashed var(--hub-border);
-  }
-  .tn-squad-roster > li > small {
-    grid-column: 2;
-  }
-  .tn-squad-roster > li:not([data-bench], [data-staff]) > small {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .tn-squad-heroes {
+    --portrait: 26px;
   }
 }

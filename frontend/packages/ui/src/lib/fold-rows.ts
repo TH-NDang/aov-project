@@ -23,7 +23,8 @@ const HEAD_GAP = 8
 /**
  * Folds boxes laid out in rows down to a few rows: those of the box asked for where it stands further down, else the
  * first, with the edge of the next row under them. A fold never starts so low that it shows fewer rows than it could.
- * None when every row shows anyway.
+ * None when every row shows anyway, or when it would leave out a single box: one box more is shown rather than folded
+ * away behind a button that takes nearly its room.
  */
 export function foldRows(boxes: readonly FoldBox[], options: FoldOptions): Fold | null {
   const shown = options.rows ?? 2
@@ -37,5 +38,6 @@ export function foldRows(boxes: readonly FoldBox[], options: FoldOptions): Fold 
   const after = rows[first + shown]
   const bottom = after == null ? options.end : after + (options.peek ?? 76)
   const hidden = boxes.filter(({ top: at }) => at < from || (after != null && at >= after)).length
+  if (hidden <= 1) return null
   return { top, height: bottom - top, hidden, below: after != null }
 }

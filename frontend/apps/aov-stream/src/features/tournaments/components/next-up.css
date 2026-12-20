@@ -22,7 +22,7 @@ button.tn-next:hover {
   border-color: var(--hub-border-strong);
 }
 button.tn-next[aria-pressed="true"] {
-  border-color: var(--hub-accent);
+  border-color: var(--hub-accent-border);
 }
 button.tn-next:focus-visible {
   outline: 2px solid var(--hub-accent);
@@ -37,7 +37,7 @@ button.tn-next:focus-visible {
   background: color-mix(in srgb, var(--hub-accent) 10%, var(--hub-surface));
 }
 .tn-next-day small {
-  color: var(--hub-accent);
+  color: var(--hub-text-soft);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;

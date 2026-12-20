@@ -17,23 +17,33 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Series pick rule: outside the last possible game of a series, a team never picks the same hero twice. The last game
- * (its number equals the best-of) opens every hero again, and bans only apply to their own game. A pick nobody could
- * verify (ADR-063) holds nothing back: one of the two games is wrong, and no video is left to tell which.
+ * Series pick rule: a team never picks the same hero twice in a series. Only a best-of-seven opens every hero again in
+ * its last game (game seven); a best-of-three or best-of-five keeps every hero locked to its last game. Bans only apply
+ * to their own game. A pick nobody could verify (ADR-063) holds nothing back: one of the two games is wrong, and no
+ * video is left to tell which.
  */
 public final class SeriesPickRule {
+    /** The shortest series whose last game opens every hero again. */
+    static final int OPEN_LAST_GAME_FROM = 7;
+
     private SeriesPickRule() {
+    }
+
+    /** Whether a game is the last of a series long enough to open every hero again. */
+    static boolean opensEveryHero(Integer number, Integer bestOf) {
+        return bestOf != null && number != null && bestOf >= OPEN_LAST_GAME_FROM && number >= bestOf;
     }
 
     public static List<String> violations(Game game, Integer bestOf, Collection<Game> others) {
         var errors = new ArrayList<String>();
-        if (bestOf == null || game.number() == null || game.number() >= bestOf) {
+        if (bestOf == null || game.number() == null || opensEveryHero(game.number(), bestOf)) {
             return errors;
         }
 
         var used = new HashMap<UUID, Set<String>>();
         for (var other : others) {
-            if (other.number() == null || other.number() >= bestOf || other.number().equals(game.number())) {
+            var skipped = other.number() == null || opensEveryHero(other.number(), bestOf);
+            if (skipped || other.number().equals(game.number())) {
                 continue;
             }
             for (var side : other.sides()) {

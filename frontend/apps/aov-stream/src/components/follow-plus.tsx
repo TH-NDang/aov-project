@@ -1,5 +1,6 @@
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
+import { Tip } from "./stream-tip"
 import "./follow-plus.css"
 
 /**
@@ -19,20 +20,21 @@ export function FollowPlus({
 }) {
   const { text } = useStreamLocale()
   return (
-    <button
-      type="button"
-      className="follow-plus"
-      aria-pressed={following}
-      aria-label={
-        following
-          ? text(`Đang theo dõi ${name}. Bấm để bỏ theo dõi`, `Following ${name}. Press to unfollow`)
-          : text(`Theo dõi ${name}`, `Follow ${name}`)
-      }
-      title={following ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")}
-      disabled={busy}
-      onClick={() => onToggle(!following)}
-    >
-      <StreamIcon name={following ? "check" : "plus"} size={18} />
-    </button>
+    <Tip label={following ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")}>
+      <button
+        type="button"
+        className="follow-plus"
+        aria-pressed={following}
+        aria-label={
+          following
+            ? text(`Đang theo dõi ${name}. Bấm để bỏ theo dõi`, `Following ${name}. Press to unfollow`)
+            : text(`Theo dõi ${name}`, `Follow ${name}`)
+        }
+        disabled={busy}
+        onClick={() => onToggle(!following)}
+      >
+        <StreamIcon name={following ? "check" : "plus"} size={18} />
+      </button>
+    </Tip>
   )
 }

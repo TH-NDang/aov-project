@@ -34,7 +34,7 @@
 }
 /* What stands in for a picture is seen on the night of the room. */
 .tn-room.tn-night {
-  --hub-sunken: var(--aov-stream-indigo);
+  --hub-sunken: var(--aov-stream-graphite);
 }
 /* It takes the focus when it opens, and is not a control. */
 .tn-room:focus-visible {

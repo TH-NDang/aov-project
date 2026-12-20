@@ -57,7 +57,7 @@
   color: var(--hub-muted);
 }
 .tn-hero-peek-lanes > a:is(:hover, :focus-visible) {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -109,7 +109,7 @@
   inset: -9px -6px;
 }
 .tn-hero-peek-figures a:is(:hover, :focus-visible) {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration-color: currentColor;
 }
 /* The ways on: the hero's page here, then the Wiki, along the foot of the card. */
@@ -129,7 +129,7 @@
   align-items: center;
   gap: 7px;
   padding: 0 14px;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 13px;
   font-weight: 700;
   line-height: 18px;
@@ -145,7 +145,7 @@
   border-radius: 5px;
 }
 .tn-hero-peek-foot > a:is(:hover, :focus-visible) {
-  background: var(--hub-accent-soft);
+  background: var(--hub-hover);
 }
 .tn-hero-peek-foot > a:focus-visible {
   outline-offset: -2px;

@@ -15,6 +15,7 @@ import { useFold } from "../../../lib/use-fold"
 import { QualificationName } from "./qualification-links"
 import "./prize-places.css"
 import { MetaCount } from "@aov/ui/components/meta-facts"
+import { Tip } from "../../../components/stream-tip"
 
 /** Teams shown before the rest unfold; the seats of places still to settle always show. */
 const TEAMS = 12
@@ -99,10 +100,12 @@ function Holder({
         )}
       </span>
       {tables.length > 0 && (
-        <span className="tn-prize-match" title={from}>
-          <span className="tn-prize-cue">{text("Theo trận", "By match")} </span>
-          {byMatch ? prizeShort(byMatch, languageTag) : "0"}
-        </span>
+        <Tip label={from}>
+          <span className="tn-prize-match">
+            <span className="tn-prize-cue">{text("Theo trận", "By match")} </span>
+            {byMatch ? prizeShort(byMatch, languageTag) : "0"}
+          </span>
+        </Tip>
       )}
       <b className="tn-prize-total">
         <span className="sr-only">{text("Tổng", "Total")} </span>

@@ -14,6 +14,8 @@ import { gamesTell, StatsHighlights } from "./stats-highlights"
 import { StatsGroup } from "./stats-group"
 import { StatsBar } from "./stats-parts"
 import { StatsTeams } from "./stats-teams"
+import { StatsPlayers } from "./stats-players"
+import { Tip } from "../../../components/stream-tip"
 import "./stats-overview.css"
 
 /**
@@ -32,17 +34,17 @@ export function StatsOverview({ data }: { data: StatsData }) {
   return (
     <div className="tn-stats-overview">
       <StatsBar data={data}>
-        <Link
-          className="tn-stats-find"
-          to={statsHref(data.view.id, { part: "games", scope })}
-          title={text(
+        <Tip
+          label={text(
             `Lọc ${gamesText(games, text, languageTag)} theo tướng, đội và kết quả`,
             `Narrow ${gamesText(games, text, languageTag)} by hero, team and result`,
           )}
         >
-          <StreamIcon name="search" size={16} />
-          <span>{text("Tìm ván", "Find games")}</span>
-        </Link>
+          <Link className="tn-stats-find" to={statsHref(data.view.id, { part: "games", scope })}>
+            <StreamIcon name="search" size={16} />
+            <span>{text("Tìm ván", "Find games")}</span>
+          </Link>
+        </Tip>
       </StatsBar>
       {lines.length > 0 && (
         <StatsGroup
@@ -62,6 +64,7 @@ export function StatsOverview({ data }: { data: StatsData }) {
           <StatsHighlights data={data} kind="heroes" />
         </StatsGroup>
       )}
+      <StatsPlayers data={data} />
       {told && (
         <StatsGroup title={text("Ván đấu", "Games")}>
           <StatsHighlights data={data} kind="games" />

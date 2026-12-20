@@ -7,7 +7,7 @@ import { vietnameseInMarkup } from "../../../packages/ui/lint/vietnamese-in-mark
 import { knownRestyles } from "./known-restyles.ts"
 import { knownUntranslated } from "./known-untranslated.ts"
 import { knownNativeTitles } from "./known-native-titles.ts"
-import { NATIVE_TITLE_HINT, nativeTitleCount } from "./native-titles.ts"
+import { nativeTitleCount } from "../../../packages/ui/lint/native-titles.ts"
 import { BUILD_LIMIT_HINT, buildLimitOffenders } from "../../../packages/ui/lint/build-limits.ts"
 import { SIDE_STRIPE_HINT, sideStripeOffenders } from "../../../packages/ui/lint/side-stripes.ts"
 
@@ -24,6 +24,10 @@ const nativeTitles = new Map(
 const staleNativeTitles = Object.entries(knownNativeTitles)
   .filter(([path, known]) => (nativeTitles.get(path) ?? 0) < known)
   .map(([path, known]) => `${path} has ${nativeTitles.get(path) ?? 0}, listed ${known}`)
+
+const NATIVE_TITLE_HINT =
+  "Name it with WikiTip (src/components/wiki-tip.tsx): `cut` for a name that may be cut short, `title`/`line` for a " +
+  "mark or an icon button. The browser's plain box is not used in the Wiki."
 
 type Rule = { name: string; hint: string; files: string[]; offenders: (text: string, path: string) => string[] }
 

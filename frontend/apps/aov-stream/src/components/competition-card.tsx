@@ -18,6 +18,7 @@ import { useNow } from "../lib/use-now"
 import "./competition-card.css"
 import { useCompetitionName } from "../lib/use-competition-name"
 import { CompetitionLong } from "./competition-long"
+import { Tip } from "./stream-tip"
 
 const monogram = (name: string) =>
   name
@@ -121,7 +122,9 @@ export function CompetitionCard({ entry }: { entry: CompetitionView }) {
         size="card"
       />
       <span className="tn-card-body">
-        <strong title={tournament.name}>{named(entry)}</strong>
+        <Tip label={tournament.name} cut>
+          <strong>{named(entry)}</strong>
+        </Tip>
         <CompetitionLong view={entry} />
         <span className="tn-card-meta">
           {tier && <TierEmblem tier={tournament.tier} size={18} label={tier} />}

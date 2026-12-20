@@ -95,8 +95,8 @@ html {
   margin: 8px;
   padding: 0 14px;
   border-radius: var(--aov-radius-pill);
-  background: var(--hub-accent);
-  color: var(--aov-stream-night);
+  background: var(--hub-action);
+  color: var(--hub-on-action);
   font-size: 14px;
   font-weight: 700;
   line-height: 20px;

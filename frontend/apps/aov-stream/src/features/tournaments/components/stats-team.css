@@ -25,7 +25,7 @@
   align-items: center;
   justify-self: start;
   gap: 4px;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;

@@ -3,7 +3,7 @@ import { test } from "node:test"
 import type { GameContent } from "@aov/community-contracts"
 import { draftGame } from "./fixtures/esports-model"
 
-test("a team cannot pick again what it played earlier in the series, until the last game of the BO", async () => {
+test("a team cannot pick again what it played earlier in the series, until game 7 of a BO7", async () => {
   const { draftUnavailable, seriesLocks, unavailableReason, allowedOptions } =
     await import("../src/features/esports/model/series-rules")
   const games = [
@@ -56,13 +56,20 @@ test("a team cannot pick again what it played earlier in the series, until the l
     ["Aoi"],
   )
 
-  const decider = seriesLocks(
+  const lastOfFive = seriesLocks(
     [...games, draftGame(3, { teamId: "a", picks: ["Murad"] }, { teamId: "b", picks: [] })],
     5,
     5,
   )
+  assert.equal(lastOfFive.decider, false, "the last game of a BO5 keeps every hero locked")
+  assert.deepEqual(
+    lastOfFive.byTeam.get("a")!.map((use) => use.hero.name),
+    ["Florentino", "Nakroth", "Ẻlsu", "Murad"],
+  )
+  assert.equal(seriesLocks(games, 3, 3).decider, false, "and so does the last game of a BO3")
+  const decider = seriesLocks(games, 7, 7)
   assert.equal(decider.decider, true)
-  assert.equal(decider.byTeam.size, 0, "the last game of the BO opens every hero again")
+  assert.equal(decider.byTeam.size, 0, "game 7 of a BO7 opens every hero again")
   assert.equal(seriesLocks(games, 1, 5).byTeam.size, 0, "game 1 has nothing before it")
 })
 

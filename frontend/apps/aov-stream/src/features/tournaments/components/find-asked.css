@@ -66,7 +66,7 @@
   min-height: 32px;
   padding: 0 10px;
   border-radius: var(--aov-radius-pill);
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;

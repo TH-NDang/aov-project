@@ -1,9 +1,10 @@
 import { useId, useMemo } from "react"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { picksAgain, teamsDown, usedBefore, type UsedGame } from "../../../lib/watch-place"
+import { OPEN_LAST_GAME_FROM, picksAgain, teamsDown, usedBefore, type UsedGame } from "../../../lib/watch-place"
 import type { Chapter, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { shortName } from "../../../lib/watch-words"
 import { ReferenceArt } from "./reference-art"
+import { Tip } from "../../../components/stream-tip"
 import "./watch-used.css"
 
 /** The five heroes a team played in a game, in lane order; a lane nobody recorded keeps its place. */
@@ -24,9 +25,9 @@ function Heroes({ used, team }: { used: UsedGame; team: WatchTeam }) {
 }
 
 /**
- * The heroes each team played in the games before, which it may not pick again until the last game the match can have:
- * a row for each game, its number between the two teams, each team on the side of the board it stands on in this game.
- * In that last game, where each team may pick them all again, one line says so.
+ * The heroes each team played in the games before, which it may not pick again in this match, or in a best-of-seven
+ * until its game seven: a row for each game, its number between the two teams, each team on the side of the board it
+ * stands on in this game. In that game seven, where each team may pick them all again, one line says so.
  */
 export function WatchUsed({ match, chapter }: { match: WatchMatch; chapter: Chapter }) {
   const { text } = useStreamLocale()
@@ -36,8 +37,8 @@ export function WatchUsed({ match, chapter }: { match: WatchMatch; chapter: Chap
     return (
       <p className="tn-room-used" data-again="">
         {text(
-          "Ván cuối: mỗi đội được chọn lại các tướng đã dùng.",
-          "Last game: each team may pick again the heroes it played.",
+          `Ván ${chapter.number}: mỗi đội được chọn lại các tướng đã dùng.`,
+          `Game ${chapter.number}: each team may pick again the heroes it played.`,
         )}
       </p>
     )
@@ -46,18 +47,23 @@ export function WatchUsed({ match, chapter }: { match: WatchMatch; chapter: Chap
   return (
     <section className="tn-room-used">
       <h3 id={id}>
-        {text("Tướng đã dùng", "Heroes played")} <span>{text("khóa tới ván cuối", "locked until the last game")}</span>
+        {text("Tướng đã dùng", "Heroes played")}{" "}
+        <span>
+          {match.story.bestOf >= OPEN_LAST_GAME_FROM
+            ? text(`khóa tới ván ${match.story.bestOf}`, `locked until game ${match.story.bestOf}`)
+            : text("khóa cả trận", "locked for the whole match")}
+        </span>
       </h3>
       <table aria-labelledby={id}>
         <thead>
           <tr>
-            <th scope="col" title={match.teams[left].name}>
-              {shortName(match, left)}
-            </th>
+            <Tip label={match.teams[left].name} cut>
+              <th scope="col">{shortName(match, left)}</th>
+            </Tip>
             <td />
-            <th scope="col" title={match.teams[right].name}>
-              {shortName(match, right)}
-            </th>
+            <Tip label={match.teams[right].name} cut>
+              <th scope="col">{shortName(match, right)}</th>
+            </Tip>
           </tr>
         </thead>
         <tbody>

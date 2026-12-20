@@ -21,7 +21,7 @@
   transition: outline-color 160ms;
 }
 .tn-spot:hover > .tn-spot-stage {
-  outline-color: rgb(255 255 255 / 34%);
+  outline-color: color-mix(in srgb, var(--hub-text) 34%, transparent);
 }
 .tn-spot[data-live] > .tn-spot-stage {
   outline-color: var(--hub-red);
@@ -32,14 +32,14 @@
   justify-content: center;
   gap: 2px 12px;
   grid-area: meta;
-  color: rgb(255 255 255 / 78%);
+  color: color-mix(in srgb, var(--hub-text) 78%, transparent);
   font-size: 13px;
   line-height: 18px;
 }
 .tn-spot-team {
   --stream-image-size: 72px;
   --stream-image-plate: transparent;
-  --stream-image-ink: rgb(255 255 255 / 82%);
+  --stream-image-ink: color-mix(in srgb, var(--hub-text) 82%, transparent);
   --stream-image-initials: 20px;
   display: grid;
   min-width: 0;
@@ -55,7 +55,7 @@
 }
 .tn-spot-team > strong {
   max-width: 100%;
-  color: #fff;
+  color: var(--hub-text);
   font-size: 16px;
   font-weight: 700;
   line-height: 22px;
@@ -63,14 +63,14 @@
   text-wrap: balance;
 }
 .tn-spot-team[data-open] > strong {
-  color: rgb(255 255 255 / 76%);
+  color: color-mix(in srgb, var(--hub-text) 76%, transparent);
   font-size: 14px;
   font-weight: 500;
 }
 .tn-spot-blank {
   width: 72px;
   height: 72px;
-  border: 1px dashed rgb(255 255 255 / 40%);
+  border: 1px dashed color-mix(in srgb, var(--hub-text) 40%, transparent);
   border-radius: var(--hub-radius);
 }
 .tn-spot-when {
@@ -78,13 +78,13 @@
   grid-area: when;
   justify-items: center;
   gap: 4px;
-  color: rgb(255 255 255 / 80%);
+  color: color-mix(in srgb, var(--hub-text) 80%, transparent);
   font-size: 13px;
   line-height: 18px;
   text-align: center;
 }
 .tn-spot-when > b {
-  color: #fff;
+  color: var(--hub-text);
   font-size: 22px;
   font-weight: 700;
   line-height: 28px;

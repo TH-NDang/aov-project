@@ -73,5 +73,167 @@
   font-weight: 600;
 }
 .tn-award a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The other awards each on a plate at the start, the weekly ones beside them as one row a week. */
+.tn-awards-split {
+  display: grid;
+  align-items: start;
+  gap: 28px;
+}
+.tn-awards-split[data-lead] {
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+}
+.tn-awards-lead {
+  padding: 16px 18px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
+}
+.tn-awards-lead .tn-award {
+  --stream-image-size: 56px;
+  gap: 14px;
+}
+.tn-awards-lead .tn-award strong {
+  font-size: 18px;
+  line-height: 24px;
+}
+.tn-week-board {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+.tn-week-board thead th {
+  padding: 0 10px 8px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: left;
+}
+.tn-week-board tbody th {
+  width: 52px;
+  padding: 6px 10px;
+  color: var(--hub-text-soft);
+  font-weight: 600;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.tn-week-board td {
+  padding: 6px 10px;
+  vertical-align: middle;
+}
+.tn-week-board tbody tr:nth-child(odd) > * {
+  background: var(--hub-surface);
+}
+.tn-week-board tbody tr > :first-child {
+  border-radius: 8px 0 0 8px;
+}
+.tn-week-board tbody tr > :last-child {
+  border-radius: 0 8px 8px 0;
+}
+.tn-week-board td:nth-child(2) {
+  width: 150px;
+}
+/* The week's word stands in the column's head; a phone, which drops the heads, says it on the row. */
+.tn-week-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tn-week-lineup {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px 12px;
+}
+.tn-week-lineup > .tn-week-chip {
+  min-width: 0;
+  overflow: hidden;
+}
+.tn-week-chip {
+  --stream-image-size: 18px;
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  color: var(--hub-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tn-week-chip > svg {
+  color: var(--hub-muted);
+}
+.tn-week-chip a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-week-logo {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--hub-raised);
+}
+@media (max-width: 899.98px) {
+  .tn-awards-split,
+  .tn-awards-split[data-lead] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .tn-week-board thead {
+    display: none;
+  }
+  .tn-week-board,
+  .tn-week-board tbody,
+  .tn-week-board tr,
+  .tn-week-board th,
+  .tn-week-board td {
+    display: block;
+    width: auto;
+  }
+  .tn-week-board tr {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+  .tn-week-board tbody tr:nth-child(odd) {
+    background: var(--hub-surface);
+  }
+  .tn-week-board tbody tr:nth-child(odd) > * {
+    background: none;
+  }
+  .tn-week-board tbody th,
+  .tn-week-board td {
+    padding: 0;
+  }
+  .tn-week-word {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  /* Each side names itself before its players, as the heads it drops did. */
+  .tn-week-board td::before {
+    content: attr(data-side);
+    display: block;
+    margin-top: 4px;
+    color: var(--hub-muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+  }
+  .tn-week-lineup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
 }

@@ -169,7 +169,7 @@
   padding: 2px 9px;
   border: 1px solid var(--hub-accent-border);
   border-radius: var(--aov-radius-pill);
-  color: var(--hub-accent);
+  color: var(--hub-text-soft);
   font-size: 12.5px;
   font-weight: 600;
   line-height: 17px;
@@ -217,7 +217,9 @@
   line-height: 20px;
 }
 .tn-prize-who > a:hover {
-  color: var(--hub-accent);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .tn-prize-full,
 .tn-prize-short {

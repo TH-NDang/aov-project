@@ -15,6 +15,7 @@ import type { RecordBoard } from "../../../lib/record-board"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { useNow } from "../../../lib/use-now"
 import { NextUp } from "./next-up"
+import { Tip } from "../../../components/stream-tip"
 import "./today-matches.css"
 
 /**
@@ -39,8 +40,17 @@ function MatchTag({ entry, now, row }: { entry: CompetitionMatch; now: number; r
  * mirrored, its score first, so both scores meet in the middle. A slot still open says in full which match it waits for.
  */
 function DaySide({ side, row }: { side: MatchSide; row: boolean }) {
-  const logo = <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.fullName} />
-  const name = <span title={side.fullName}>{row ? side.name : side.fullName}</span>
+  // A slot still open has no team to picture: an empty plate keeps its place, not the letters of the words it waits on.
+  const logo = side.known ? (
+    <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.fullName} />
+  ) : (
+    <span className="tn-today-slot" aria-hidden="true" />
+  )
+  const name = (
+    <Tip label={side.fullName} cut>
+      <span>{row ? side.name : side.fullName}</span>
+    </Tip>
+  )
   const score = <b>{side.score}</b>
   return (
     <span

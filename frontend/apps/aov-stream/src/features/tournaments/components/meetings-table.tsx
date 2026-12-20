@@ -10,6 +10,7 @@ import { MeetingsCrest } from "./meetings-crest"
 import { useCellFocus } from "./meetings-focus"
 import { useMeetingsPanel } from "./meetings-panel"
 import type { MeetingsView } from "./stage-meetings"
+import { Tip } from "../../../components/stream-tip"
 import "./meetings-table.css"
 
 /**
@@ -63,22 +64,26 @@ export function MeetingsTable({
           <tr>
             <td />
             {teams.map((team) => (
-              <th key={team} scope="col" title={fullName(team)} data-followed={team === followed || undefined}>
-                <MeetingsCrest view={view} teamId={team} />
-                <span className={room.crests ? "sr-only" : undefined}>{names.team(team)}</span>
-              </th>
+              <Tip key={team} label={fullName(team)} cut>
+                <th scope="col" data-followed={team === followed || undefined}>
+                  <MeetingsCrest view={view} teamId={team} />
+                  <span className={room.crests ? "sr-only" : undefined}>{names.team(team)}</span>
+                </th>
+              </Tip>
             ))}
           </tr>
         </thead>
         <tbody>
           {teams.map((team, row) => (
             <tr key={team} data-followed={team === followed || undefined}>
-              <th scope="row" title={fullName(team)}>
-                <span className="tn-meet-name">
-                  <MeetingsCrest view={view} teamId={team} />
-                  <span>{names.team(team)}</span>
-                </span>
-              </th>
+              <Tip label={fullName(team)} cut>
+                <th scope="row">
+                  <span className="tn-meet-name">
+                    <MeetingsCrest view={view} teamId={team} />
+                    <span>{names.team(team)}</span>
+                  </span>
+                </th>
+              </Tip>
               {teams.map((opponent, column) => {
                 const list = lists[row]![column]!
                 const pair = { team, opponent }

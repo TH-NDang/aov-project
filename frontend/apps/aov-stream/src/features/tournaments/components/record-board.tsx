@@ -4,6 +4,7 @@ import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { RecordBoard as Board, RecordLane } from "../../../lib/record-board"
+import { Tip } from "../../../components/stream-tip"
 import "./record-board.css"
 
 /** Which way a record leans: more wins than losses, more losses than wins, or even. */
@@ -52,7 +53,9 @@ export function RecordBoard({ view, board }: { view: CompetitionView; board: Boa
                   <li key={id} data-playing={playing || undefined}>
                     <EntityPageLink kind="TEAM" id={id} name={name} plain>
                       <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
-                      <span title={name}>{team?.shortName || name}</span>
+                      <Tip label={name} cut>
+                        <span>{team?.shortName || name}</span>
+                      </Tip>
                     </EntityPageLink>
                     {playing && (
                       <span className="tn-records-live">

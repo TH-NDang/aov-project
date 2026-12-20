@@ -4,7 +4,7 @@
   min-height: 40px;
   align-items: center;
   justify-self: start;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
 }

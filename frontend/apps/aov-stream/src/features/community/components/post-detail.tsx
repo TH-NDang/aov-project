@@ -5,6 +5,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { hasPageBefore } from "../../../lib/page-history"
+import { Tip } from "../../../components/stream-tip"
 import "./post-detail.css"
 
 /**
@@ -77,15 +78,11 @@ export function PostDetail({
       }}
     >
       <header className="ps-detail-bar">
-        <button
-          type="button"
-          className="ps-detail-back"
-          aria-label={text("Trở lại", "Back")}
-          title={text("Trở lại", "Back")}
-          onClick={back}
-        >
-          <StreamIcon name="chevronLeft" size={24} />
-        </button>
+        <Tip label={text("Trở lại", "Back")}>
+          <button type="button" className="ps-detail-back" aria-label={text("Trở lại", "Back")} onClick={back}>
+            <StreamIcon name="chevronLeft" size={24} />
+          </button>
+        </Tip>
         <strong>{text("Bài viết", "Post")}</strong>
         <span className="ps-detail-menu">{menu}</span>
       </header>

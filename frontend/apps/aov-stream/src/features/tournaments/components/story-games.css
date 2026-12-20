@@ -59,7 +59,7 @@
   flex-grow: 1.7;
   gap: 6px;
   padding-inline: var(--tabs-pad-own, 6px);
-  background: color-mix(in srgb, var(--aov-stream-lavender) 24%, var(--aov-stream-night));
+  background: color-mix(in srgb, var(--aov-stream-grey-light) 24%, var(--aov-stream-night));
   color: var(--hub-text);
   font-weight: 700;
 }
@@ -81,7 +81,7 @@
   --tabs-gap: 2px;
 }
 .tn-story-list > button[aria-current]:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--aov-stream-lavender) 30%, var(--aov-stream-night));
+  background: color-mix(in srgb, var(--aov-stream-grey-light) 30%, var(--aov-stream-night));
 }
 @media (forced-colors: active) {
   .tn-story-list > * {

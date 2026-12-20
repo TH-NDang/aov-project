@@ -124,7 +124,7 @@ Phần còn lại của tài liệu này, cùng `02-DATABASE-DU-AN.md` và `03-A
 |---|---|---|---|
 | **AOV Wiki** | Tướng (kỹ năng, trang phục), trang bị, phù hiệu, phụ trợ, bảng ngọc, chế độ chơi, lịch sử cập nhật | `wiki-service` | Triển khai ngay |
 | **Cộng đồng** | Bài viết, bình luận, thảo luận, báo cáo/kiểm duyệt | `community-service` | Sau |
-| **Giải đấu** | Nhập tay giải, đội/tuyển thủ, loạt/ván, cấm/chọn theo lượt (đội không chọn lại tướng đã dùng trong loạt, trừ ván cuối của BO), cấu hình, diễn biến trang bị và dòng thời gian ván gắn video chính thức | `community-service` | Triển khai giai đoạn nhập tay; [ADR-015](adr/ADR-015-manual-tournament-recording.md) |
+| **Giải đấu** | Nhập tay giải, đội/tuyển thủ, loạt/ván, cấm/chọn theo lượt (đội không chọn lại tướng đã dùng trong loạt; chỉ ván 7 của BO7 mở lại mọi tướng, BO3 và BO5 khóa tới hết loạt), cấu hình, diễn biến trang bị và dòng thời gian ván gắn video chính thức | `community-service` | Triển khai giai đoạn nhập tay; [ADR-015](adr/ADR-015-manual-tournament-recording.md) |
 | **Livestream** | Danh sách kênh, trạng thái đang live, nhúng player | `community-service` | Sau |
 
 Frontend là monorepo React + TypeScript + Vite (pnpm workspace, Turborepo) trong thư mục `frontend/`:

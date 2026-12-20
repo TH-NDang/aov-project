@@ -6,6 +6,7 @@ import type { LegStop } from "../../../lib/leg-stops"
 import { stepDays, stepWords } from "../../../lib/standing-words"
 import type { StandingStep } from "../../../lib/standings-steps"
 import type { ShownStep } from "./standings-address"
+import { Tip } from "../../../components/stream-tip"
 import "./standings-steps-control.css"
 
 type Control = {
@@ -42,15 +43,16 @@ export function StepButtons({ steps, step, live, children }: Control & { childre
     const name = names[step.shown + by]?.words
     const label = by < 0 ? text("Bước trước", "Previous step") : text("Bước sau", "Next step")
     return (
-      <button
-        type="button"
-        aria-label={name ? `${label}: ${name}` : label}
-        aria-disabled={!name || undefined}
-        title={name}
-        onClick={() => go(by)}
-      >
-        <StreamIcon name={by < 0 ? "chevronLeft" : "chevronRight"} size={18} />
-      </button>
+      <Tip label={name} cut>
+        <button
+          type="button"
+          aria-label={name ? `${label}: ${name}` : label}
+          aria-disabled={!name || undefined}
+          onClick={() => go(by)}
+        >
+          <StreamIcon name={by < 0 ? "chevronLeft" : "chevronRight"} size={18} />
+        </button>
+      </Tip>
     )
   }
   return (

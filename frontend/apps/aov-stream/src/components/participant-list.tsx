@@ -14,6 +14,7 @@ import { listedShortNames, participantPath } from "../lib/participant-model"
 import { participantsQuery } from "../lib/tournament-api"
 import "./participant-list.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { Tip } from "./stream-tip"
 
 /**
  * One team or player: its mark, its name, and where it plays. Under the head of its team (`inTeam`) a card leaves the
@@ -42,13 +43,15 @@ export function ParticipantCard({
         <PlayerMark name={item.name} size={44} round={item.kind === "PERSON"} />
       )}
       <span className="pt-card-text">
-        <Link to={participantPath(item)} title={item.name}>
-          {item.kind === "TEAM" ? (
-            <TeamName wide={item.name} compact={short || item.shortName || item.name} />
-          ) : (
-            item.name
-          )}
-        </Link>
+        <Tip label={item.name} cut>
+          <Link to={participantPath(item)}>
+            {item.kind === "TEAM" ? (
+              <TeamName wide={item.name} compact={short || item.shortName || item.name} />
+            ) : (
+              item.name
+            )}
+          </Link>
+        </Tip>
         <small>
           {region && <RegionMark code={item.country} size={16} />}
           {item.kind === "PERSON" ? (

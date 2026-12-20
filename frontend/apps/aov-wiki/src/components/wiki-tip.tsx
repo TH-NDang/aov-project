@@ -1,21 +1,7 @@
 import { useRef, useState, type ReactNode } from "react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
+import { isCutShort } from "@aov/ui/lib/cut-short"
 import "./wiki-tip.css"
-
-/**
- * Whether a part marked `data-cut` inside the element is cut short to fit: an ellipsis, lines left out, or the whole
- * part left out, as the words of a button that shows only its icon where room is short.
- */
-export function isCutShort(element: Element | null) {
-  if (!element) return false
-  const parts = [element, ...element.querySelectorAll("[data-cut]")].filter((part) => part.hasAttribute("data-cut"))
-  return parts.some(
-    (part) =>
-      part.getClientRects().length === 0 ||
-      part.scrollWidth > part.clientWidth + 1 ||
-      part.scrollHeight > part.clientHeight + 1,
-  )
-}
 
 /**
  * A small dark card that names what a mark or a picture stands for, shown above it while the pointer rests on it: a
