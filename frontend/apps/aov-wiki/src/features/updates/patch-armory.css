@@ -142,6 +142,9 @@
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
+.wiki-armory-new-group > span {
+  display: block;
+}
 .wiki-armory-new-tag {
   --aov-mark-size: 12px;
   position: absolute;

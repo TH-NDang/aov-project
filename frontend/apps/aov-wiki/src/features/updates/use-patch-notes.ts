@@ -3,6 +3,7 @@ import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { heroDetailQuery } from "../../lib/hero-api"
 import { useHeroForms } from "../../lib/hero-form-index"
 import { FIX_KIND, isCatalogFix, splitHeroFixes } from "../../lib/patch-fixes"
+import { updatedShop } from "../../lib/patch-shop"
 import { changedHeroArt, changeKind } from "../../lib/published-change-subjects"
 import {
   patchChangesQuery,
@@ -11,13 +12,14 @@ import {
   type PatchRelease,
 } from "../../lib/updates-api"
 import { warehouseCatalogQuery, warehouseGroupsQuery } from "../../lib/warehouse-api"
-import { warehouseImage, type WarehouseEntry, type WarehouseKind } from "../../lib/warehouse-types"
+import { warehouseImage, warehouseName, type WarehouseEntry, type WarehouseKind } from "../../lib/warehouse-types"
 import { warehousePath } from "../../lib/wiki-catalog"
 import { changeSetKind, parseChangeSummary } from "../../lib/wiki-change-format"
 import type { ChangeDomain } from "../../lib/wiki-patch-changes"
 import type { ArmoryEntry } from "./patch-armory"
 import type { FixEntry } from "./patch-fixes"
 import type { HeroEntry } from "./patch-hero-notes"
+import type { ShopMapGroup } from "./patch-shop-map"
 
 export const DOMAINS: { domain: ChangeDomain; title: [string, string]; tab?: WarehouseKind }[] = [
   { domain: "HERO", title: ["Tướng", "Heroes"] },
@@ -162,11 +164,46 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
           kind: changeKind(row),
           image: armoryImage(row, entry),
           page: target && section.tab ? href(warehousePath(section.tab, target)) : null,
-          category: entry?.kind === "items" ? shopGroupOf(entry.content) : null,
+          category:
+            entry?.kind === "items"
+              ? shopGroupOf(entry.content)
+              : (row.subject?.shopPositions?.[0]?.categoryCode ?? null),
+          place: row.subject?.shopPositions?.[0] ?? null,
           row,
         }
       }),
     }))
+
+  // The shop as this patch leaves it, drawn from today's: only a patch still on test says where its items stand.
+  const items = catalogs[shelved.findIndex((section) => section.domain === "ITEM")]?.data ?? []
+  const itemEntries = armory.find((section) => section.domain === "ITEM")?.entries ?? []
+  const entryOf = new Map(itemEntries.map((entry) => [entry.row.subject?.id, entry]))
+  const soldItem = new Map(items.map((item) => [item.id, item]))
+  const shop: ShopMapGroup[] = !items.length
+    ? []
+    : updatedShop(
+        items.map((item) => ({ id: item.id, places: item.kind === "items" ? (item.content.shopPositions ?? []) : [] })),
+        itemEntries.flatMap((entry) =>
+          entry.row.subject
+            ? [{ id: entry.row.subject.id, kind: entry.kind, places: entry.row.subject.shopPositions }]
+            : [],
+        ),
+        (shopGroups.data ?? []).map((group) => group.code),
+      ).map(({ category, columns, added }) => ({
+        category,
+        added: added.length,
+        columns: columns.map((cells) =>
+          cells.map((ids) =>
+            ids.map((id) => {
+              const item = soldItem.get(id)
+              const entry = entryOf.get(id)
+              return added.includes(id) && entry
+                ? { id, name: entry.name, image: entry.image, entryId: entry.id }
+                : { id, name: item ? warehouseName(item, scope.locale) : "", image: item && warehouseImage(item) }
+            }),
+          ),
+        ),
+      }))
 
   const fixes = sections.flatMap((section) =>
     section.fixes.map((row, index): FixEntry => {
@@ -207,6 +244,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
     heroes,
     sharedSummary,
     armory,
+    shop,
     shopGroups: shopGroups.data ?? [],
     fixes,
     recordedSource,

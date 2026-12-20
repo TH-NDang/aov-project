@@ -1,3 +1,5 @@
+import type { ShopPlace } from "./patch-shop"
+
 /** The developer's reason for a hero's changes, as the official notes give it, in the language it was found in. */
 export interface ChangeReason {
   text: string
@@ -22,8 +24,11 @@ export interface PublishedChange {
   sourceUrl?: string | null
   /** The hero joined the game in this update (ADR-016). */
   introducesHero?: boolean
-  /** `icon` comes with the test server's rows only: an entry that is not out yet has no armory record to draw. */
-  subject?: { id: string; code: string; displayName?: string; icon?: ChangePicture }
+  /**
+   * `icon` and `shopPositions` (where that patch's shop sells an item) come with the test server's rows only: an entry
+   * that is not out yet has no armory record to read them from.
+   */
+  subject?: { id: string; code: string; displayName?: string; icon?: ChangePicture; shopPositions?: ShopPlace[] }
   patchVariantId?: string
   changeKinds?: string[]
   heroId?: string
