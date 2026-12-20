@@ -11,3 +11,15 @@
     display: none !important;
   }
 }
+/*
+ * A part of a wide window that is as narrow as a phone, such as the line over a video on a large phone held sideways,
+ * has the short names too: its box is a container called `team-names`.
+ */
+@container team-names (max-width: 640px) {
+  .team-name-wide {
+    display: none !important;
+  }
+  .team-name-compact {
+    display: inline !important;
+  }
+}
