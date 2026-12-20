@@ -3,7 +3,7 @@ import { MatchCard } from "../../../components/match-card"
 import { MaybeLogos } from "../../../components/maybe-logos"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { CompetitionMatch } from "../../../lib/match-model"
-import { matchSides, type MaybeTeam } from "../../../lib/match-schedule"
+import { matchSides } from "../../../lib/match-schedule"
 import "./match-way.css"
 
 /** The match an open slot waits for, as an entry of the same competition. */
@@ -13,12 +13,6 @@ function sourceOf(entry: CompetitionMatch, slot: CompetitionSlot): CompetitionMa
   const match = plan.matches.find((item) => item.key === slot.matchKey)
   if (!match) return null
   return { competition: entry.competition, match, result: resolved.find((item) => item.key === match.key) }
-}
-
-/** The teams that may come, as a choice in words: "FPL, ONE, BRU or FS". */
-function choice(teams: MaybeTeam[], or: string) {
-  const names = teams.map((team) => team.name)
-  return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} ${or} ${names.at(-1)}`
 }
 
 /**
@@ -49,9 +43,7 @@ export function MatchWay({ entry }: { entry: CompetitionMatch }) {
             <p className="tn-way-head">
               <MaybeLogos teams={side.maybe} className="tn-way-maybe" />
               <span>
-                <b>
-                  {side.maybe.length ? choice(side.maybe, text("hoặc", "or")) : text("Chưa rõ đội", "Not known yet")}
-                </b>
+                <b>{side.choice ?? text("Chưa rõ đội", "Not known yet")}</b>
                 <small>
                   {winner
                     ? text("Đội thắng trận bên dưới", "The winner of the match below")

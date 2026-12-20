@@ -14,7 +14,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { CompetitionArt } from "../../../components/competition-art"
 import { codeName, competitionStatus, eventMatches, matchUnderway, TIER_NAMES } from "../../../lib/competition-model"
 import { competitionMatches, competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
-import { matchSides } from "../../../lib/match-schedule"
+import { matchRound, matchSides } from "../../../lib/match-schedule"
 import { competitionProgress } from "../../../lib/stage-phases"
 import { useNow } from "../../../lib/use-now"
 import "./event-stage.css"
@@ -22,11 +22,15 @@ import { useCompetitionName } from "../../../lib/use-competition-name"
 import { CompetitionLong } from "../../../components/competition-long"
 import { Tip } from "../../../components/stream-tip"
 
-/** One match on an event's stage: both teams by their short names, the score or when it starts. */
+/**
+ * One match on an event's stage: both teams by their short names, the score or when it starts, and under that the
+ * round, which says what the match is while its teams are still to come.
+ */
 function StageMatch({ entry }: { entry: CompetitionMatch }) {
   const { languageTag } = useStreamLocale()
   const now = useNow()
   const [a, b] = matchSides(entry, languageTag)
+  const round = matchRound(entry, languageTag)
   return (
     <Link
       className="tn-event-match"
@@ -55,6 +59,7 @@ function StageMatch({ entry }: { entry: CompetitionMatch }) {
         </span>
       ))}
       <span className="tn-event-score">{a.score != null && b.score != null ? `${a.score} – ${b.score}` : "vs"}</span>
+      {round && <small className="tn-event-round">{round}</small>}
     </Link>
   )
 }

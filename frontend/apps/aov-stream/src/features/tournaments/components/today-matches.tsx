@@ -3,6 +3,7 @@ import { Glanced } from "../../../components/match-glance"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
+import { MaybeLogos } from "../../../components/maybe-logos"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { matchUnderway } from "../../../lib/competition-model"
@@ -37,16 +38,21 @@ function MatchTag({ entry, now, row }: { entry: CompetitionMatch; now: number; r
 
 /**
  * One team of a match of the day: its logo, its name and its score. On a phone's one-line row the second team is
- * mirrored, its score first, so both scores meet in the middle. A slot still open says in full which match it waits for.
+ * mirrored, its score first, so both scores meet in the middle. A slot still open names the teams that may still come
+ * to it, their logos faded in its plate, and says in its tip which match it waits for; with too many to name, it says
+ * that match in full.
  */
 function DaySide({ side, row }: { side: MatchSide; row: boolean }) {
-  // A slot still open has no team to picture: an empty plate keeps its place, not the letters of the words it waits on.
   const logo = side.known ? (
     <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.fullName} />
   ) : (
-    <span className="tn-today-slot" aria-hidden="true" />
+    <MaybeLogos teams={side.maybe} className="tn-today-slot" />
   )
-  const name = (
+  const name = side.choice ? (
+    <Tip label={side.fullName}>
+      <span>{side.choice}</span>
+    </Tip>
+  ) : (
     <Tip label={side.fullName} cut>
       <span>{row ? side.name : side.fullName}</span>
     </Tip>

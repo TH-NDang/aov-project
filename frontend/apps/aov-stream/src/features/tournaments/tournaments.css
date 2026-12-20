@@ -166,28 +166,6 @@
 .tn-facts[data-variant="wide"] > div {
   border-bottom: 0;
 }
-.tn-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 10px 0 8px;
-  padding: 0;
-  list-style: none;
-}
-.tn-links a {
-  display: inline-flex;
-  min-height: 36px;
-  align-items: center;
-  gap: 5px;
-  color: var(--hub-text);
-  font-size: 13px;
-  font-weight: 600;
-}
-.tn-links a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 /* ---------- What is not there, and what was noted, said once ---------- */
 .tn-quiet {
   margin: 0;

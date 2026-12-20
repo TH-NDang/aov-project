@@ -11,6 +11,7 @@ import { awardGroups, awardWeeks, type AwardGroup, type AwardWeek } from "../../
 import { awardTeam } from "../../../lib/crew-model"
 import { laneName } from "../../../lib/feed-words"
 import { competitionAwards } from "../../../lib/peek-honours"
+import { paidAward } from "../../../lib/prize-awards"
 import { awardShare } from "../../../lib/prize-model"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { Section } from "./section"
@@ -226,7 +227,10 @@ export function CompetitionAwards({
 }) {
   const { text } = useStreamLocale()
   const [open, setOpen] = useEntryState<boolean>("awards", false)
-  const all = awardGroups(view, competitionAwards(view, text("MVP chung kết", "Finals MVP")))
+  // Awards the prize lines pay stand in the prize money, with what they pay; only the others are listed here.
+  const all = awardGroups(view, competitionAwards(view, text("MVP chung kết", "Finals MVP"))).filter(
+    (group) => !paidAward(view, group),
+  )
   if (!all.length) return null
   const shown = open ? all : all.slice(0, preview)
   const hidden = all.length - shown.length

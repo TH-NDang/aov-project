@@ -170,6 +170,8 @@ export type MatchSide = {
   known: boolean
   /** For an open slot, the teams that may still come to it, at most `MAYBE`; empty when more could, or none is known. */
   maybe: MaybeTeam[]
+  /** Those teams as a choice in words ("FPL, ONE, BRU or FS"), for a place with room; null when none is named. */
+  choice: string | null
   score: number | null
   won: boolean
   lost: boolean
@@ -270,15 +272,13 @@ export function matchSides(entry: CompetitionMatch, locale = "vi-VN"): [MatchSid
             { teamId: id, name: short, fullName: known.name, logoUrl: known.logoUrl, logoDarkUrl: known.logoDarkUrl },
           ]
         })
-    // Two teams that may come read as a choice between them; more are named by their logos and the match they wait for.
-    const either =
-      maybe.length === 1
-        ? maybe[0]!.name
-        : maybe.length === 2
-          ? english
-            ? `${maybe[0]!.name} or ${maybe[1]!.name}`
-            : `${maybe[0]!.name} hoặc ${maybe[1]!.name}`
-          : null
+    const names = maybe.map((one) => one.name)
+    const choice =
+      names.length > 1
+        ? `${names.slice(0, -1).join(", ")} ${english ? "or" : "hoặc"} ${names.at(-1)}`
+        : (names[0] ?? null)
+    // A narrow place names two teams that may come as a choice between them; more by their logos and the match.
+    const either = names.length <= 2 ? choice : null
     const waiting = !team && name.length > BRIEF ? WAITING[match[key].type]?.[english ? 1 : 0] : undefined
     return {
       side: key,
@@ -290,6 +290,7 @@ export function matchSides(entry: CompetitionMatch, locale = "vi-VN"): [MatchSid
       logoDarkUrl: team?.logoDarkUrl,
       known: !!team,
       maybe,
+      choice,
       score: (key === "a" ? result?.scoreA : result?.scoreB) ?? null,
       won: winner === key,
       lost: winner != null && winner !== key,

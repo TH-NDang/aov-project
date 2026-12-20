@@ -65,13 +65,6 @@
 .tn-prize-places-top > [data-col="onward"] {
   grid-column: onward;
 }
-/* The key of the money a column holds, in the colours of the split above. */
-.tn-prize-places-top i {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-}
 
 /* ---------- A place ---------- */
 .tn-prize-place {
@@ -161,6 +154,12 @@
   grid-column: onward;
   flex-wrap: wrap;
   gap: 4px;
+}
+.tn-prize-goes[data-inline] {
+  grid-column: auto;
+  justify-content: flex-end;
+  min-height: 0;
+  padding-inline: 0;
 }
 .tn-prize-goes > span {
   display: inline-flex;

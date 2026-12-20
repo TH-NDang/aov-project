@@ -107,7 +107,7 @@ svg.tn-coming-logo {
   position: relative;
   display: grid;
   grid-template-columns: 108px minmax(0, 1fr) 64px minmax(0, 1fr);
-  grid-template-areas: "when a score b";
+  grid-template-areas: "when a score b" "when round round round";
   align-items: center;
   gap: 8px;
   min-height: 56px;
@@ -132,6 +132,18 @@ svg.tn-coming-logo {
   color: color-mix(in srgb, var(--hub-text) 80%, transparent);
   font-size: 12px;
   line-height: 16px;
+}
+/* The round under the two teams, on one line, which says what the match is while its teams are still to come. */
+.tn-event-round {
+  grid-area: round;
+  margin-top: -4px;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--hub-text) 62%, transparent);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tn-event-side {
   --stream-image-size: 32px;
@@ -305,7 +317,8 @@ svg.tn-coming-logo {
     grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
     grid-template-areas:
       "when when when"
-      "a score b";
+      "a score b"
+      "round round round";
     gap: 4px 6px;
     padding: 8px 10px 10px;
   }
