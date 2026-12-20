@@ -100,16 +100,16 @@
   padding: 20px 22px 22px;
 }
 .ps-news .ps-title {
-  color: #fff;
+  color: var(--hub-text);
   font-size: 18px;
   line-height: 24px;
   text-wrap: balance;
 }
 .ps-news .ps-body {
-  color: rgb(255 255 255 / 84%);
+  color: color-mix(in srgb, var(--hub-text) 84%, transparent);
 }
 .ps-news .ps-fold {
-  color: #fff;
+  color: var(--hub-text);
 }
 .ps-news-words > .ps-title + .ps-body {
   margin-top: -2px;

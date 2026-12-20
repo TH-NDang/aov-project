@@ -7,7 +7,6 @@ import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../.
 import { StreamShell } from "../../../components/stream-shell"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import { StreamIcon } from "../../../components/stream-icon"
-import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { WatchLink } from "../../../components/watch-link"
 import { mvpOf } from "../../../lib/crew-model"
@@ -25,30 +24,12 @@ import { GameLineup } from "../components/game-lineup"
 import { GamePatchName } from "../components/game-patch-name"
 import { GameTimeline } from "../components/game-timeline"
 import { MatchHead, SeriesTrack, matchHeadOf, seriesHeadOf } from "../components/match-head"
-import { TeamName } from "../../../components/team-name"
 import { roomInside } from "../components/room-inside"
 import { GameCorrections } from "../components/source-corrections"
-import { ResultMark } from "../components/result-mark"
 import { NameGlances } from "../components/name-glances"
 import { StreamHead } from "../../../components/stream-head"
 import { Tip } from "../../../components/stream-tip"
 import "./match-page.css"
-
-/** Who won the game, beside its number: the score above it is the match's. */
-function WinnerFact({ game }: { game: PublishedGame }) {
-  const id = gameWinner(game)
-  const team = id ? game.teams[id] : undefined
-  if (!team) return null
-  return (
-    <span className="tn-duel-won">
-      <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
-      <b>
-        <TeamName wide={team.name} compact={team.shortName || team.name} />
-      </b>
-      <ResultMark won />
-    </span>
-  )
-}
 
 /**
  * The way into the video of the match for a game whose place in it is not known; one whose place is known has its page
@@ -133,10 +114,10 @@ function PublishedGameView({
               trail={<PlaceTrail places={places} steps={steps} />}
               bar={{ places, steps }}
               scoreNote={text("Tỷ số trận", "Match score")}
+              gameWinner={gameWinner(game)}
               facts={
                 <>
                   <strong>{text(`Ván ${number}`, `Game ${number}`)}</strong>
-                  <WinnerFact game={game} />
                   <Tip label={text("Thời lượng ván đấu", "Game length")}>
                     <span>
                       <StreamIcon name="clock" size={15} />

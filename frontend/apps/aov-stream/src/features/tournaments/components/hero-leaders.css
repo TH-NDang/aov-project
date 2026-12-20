@@ -20,16 +20,16 @@
   align-items: center;
   gap: 14px 20px;
   padding: 24px;
-  color: rgb(255 255 255 / 86%);
+  color: color-mix(in srgb, var(--hub-text) 86%, transparent);
   font-size: 13px;
   line-height: 18px;
   transition: background-color 140ms;
 }
 .tn-leader + .tn-leader {
-  border-left: 1px solid rgb(255 255 255 / 12%);
+  border-left: 1px solid color-mix(in srgb, var(--hub-text) 12%, transparent);
 }
 .tn-leader:is(:hover, :focus-visible) {
-  background: rgb(255 255 255 / 7%);
+  background: color-mix(in srgb, var(--hub-text) 7%, transparent);
 }
 .tn-leader:focus-visible {
   outline-offset: -3px;
@@ -46,7 +46,7 @@
   text-wrap: balance;
 }
 .tn-leader-name > strong {
-  color: #fff;
+  color: var(--hub-text);
   font-size: 22px;
   font-weight: 700;
   line-height: 28px;
@@ -61,14 +61,14 @@
   font-variant-numeric: tabular-nums;
 }
 .tn-leader-figure > b {
-  color: #fff;
+  color: var(--hub-text);
   font-size: 32px;
   font-weight: 700;
   line-height: 36px;
   letter-spacing: -0.02em;
 }
 .tn-leader-figure > small {
-  color: rgb(255 255 255 / 70%);
+  color: color-mix(in srgb, var(--hub-text) 70%, transparent);
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
@@ -91,7 +91,7 @@
   text-wrap: pretty;
 }
 .tn-leader-fact b {
-  color: #fff;
+  color: var(--hub-text);
   font-weight: 700;
 }
 /* Short of room, the bar takes the whole width under the portrait, the name and the figure. */

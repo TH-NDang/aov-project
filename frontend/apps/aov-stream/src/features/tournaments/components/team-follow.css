@@ -32,7 +32,7 @@
   color: var(--hub-text);
 }
 .tn-follow-team[aria-pressed="true"] {
-  border-color: var(--hub-accent);
+  border-color: var(--hub-accent-border);
   background: var(--hub-accent-soft);
   color: var(--hub-text);
 }

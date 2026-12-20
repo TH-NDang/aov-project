@@ -52,14 +52,12 @@
   color: var(--hub-text);
 }
 .hub-music-list[aria-selected="true"] {
-  background: linear-gradient(160deg, rgb(165 168 255 / 30%), rgb(165 168 255 / 10%));
-  box-shadow:
-    inset 0 0 0 1px rgb(165 168 255 / 45%),
-    0 4px 14px rgb(120 124 255 / 22%);
+  background: var(--hub-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--hub-accent-border);
   color: var(--hub-text);
 }
 .hub-music-list[aria-selected="true"] svg {
-  color: var(--aov-stream-tan);
+  color: var(--hub-accent);
 }
 .hub-music-shelf-body {
   min-height: 0;
@@ -99,7 +97,7 @@
   background: rgb(255 255 255 / 6%);
 }
 .hub-music-track[data-current] .hub-music-track-play {
-  background: rgb(165 168 255 / 12%);
+  background: var(--hub-accent-soft);
 }
 /* The track that plays: a sound mark over its picture. */
 .hub-music-track-now {
@@ -108,7 +106,7 @@
   display: grid;
   place-items: center;
   background: rgb(0 0 0 / 52%);
-  color: var(--aov-stream-lavender-bright);
+  color: var(--aov-stream-snow);
 }
 .hub-music-track-art {
   position: relative;
@@ -117,7 +115,7 @@
   flex: none;
   overflow: hidden;
   border-radius: 6px;
-  background: var(--aov-stream-indigo);
+  background: var(--aov-stream-graphite);
 }
 .hub-music-track-art img {
   display: block;
@@ -156,7 +154,7 @@
   line-height: 20px;
 }
 .hub-music-track[data-current] .hub-music-track-words b {
-  color: var(--aov-stream-lavender-bright);
+  color: var(--hub-accent-strong);
 }
 .hub-music-track-words span {
   color: var(--hub-text-soft);
@@ -173,14 +171,6 @@
   font-weight: 600;
   line-height: 16px;
   white-space: nowrap;
-}
-.hub-music-track[data-list="ARENA"] .hub-music-tag {
-  background: rgb(234 201 143 / 13%);
-  color: var(--aov-stream-tan);
-}
-.hub-music-track[data-list="HEROES"] .hub-music-tag {
-  background: rgb(165 168 255 / 14%);
-  color: var(--aov-stream-lavender-bright);
 }
 .hub-music-track-drop {
   display: grid;

@@ -43,7 +43,9 @@
   transition: transform 120ms;
 }
 .tn-stageway h3 > a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .tn-stageway h3 > a:hover > svg {
   color: currentColor;

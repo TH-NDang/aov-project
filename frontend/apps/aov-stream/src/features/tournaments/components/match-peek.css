@@ -159,7 +159,7 @@
   font-weight: 700;
 }
 .tn-peek-open:is(:hover, :focus-visible) {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -314,7 +314,7 @@
   align-items: center;
   gap: 2px;
   margin-left: auto;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-weight: 600;
   white-space: nowrap;
 }

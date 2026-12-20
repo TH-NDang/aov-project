@@ -95,7 +95,7 @@
   font-size: 13px;
 }
 .tn-draw:hover .tn-draw-text > small {
-  color: var(--hub-accent);
+  color: var(--hub-text);
 }
 @media (max-width: 899.98px) {
   .tn-drawboard {

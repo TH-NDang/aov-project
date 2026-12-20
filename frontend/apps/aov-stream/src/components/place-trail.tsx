@@ -175,11 +175,11 @@ export function PlaceBar({
   const { text } = useStreamLocale()
   const passed = usePassed(head)
   const up = places.at(-1)
-  // The foot of the dark head while the head is in view; on its own it takes the colours of the page.
+  // The foot of the head while the head is in view, in the head's ground; on its own it takes the bar's.
   const foot = !!tabs && !passed
   return (
     <div
-      className={foot ? "wy-bar tn-night" : "wy-bar"}
+      className="wy-bar"
       data-foot={foot || undefined}
       data-passed={passed || undefined}
       data-tabs={!!tabs || undefined}

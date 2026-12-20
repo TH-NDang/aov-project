@@ -63,7 +63,7 @@
 }
 .tn-sc-page:is(:hover, :focus-visible) {
   border-color: var(--hub-accent-border);
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
 }
 .tn-sc-seasons {
   margin: 0;
@@ -101,7 +101,9 @@
   white-space: nowrap;
 }
 .tn-sc-line:is(:hover, :focus-visible) .tn-sc-text > strong {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* The parts of a season under its name, as small links that read as belonging to it. */
 .tn-sc-parts {
@@ -124,5 +126,7 @@
   font-weight: 600;
 }
 .tn-sc-parts a:is(:hover, :focus-visible) {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

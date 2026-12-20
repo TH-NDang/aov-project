@@ -91,11 +91,10 @@
   min-height: 28px;
   align-items: center;
   gap: 5px;
-  color: var(--hub-text-soft);
+  color: var(--hub-text);
   font-weight: 600;
 }
 .tn-format-patches a:hover {
-  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

@@ -59,7 +59,9 @@
   overflow-wrap: anywhere;
 }
 .rs-name > a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .rs-name > small {
   display: block;
@@ -91,5 +93,7 @@
   font-size: 13px;
 }
 .rs-sources > a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

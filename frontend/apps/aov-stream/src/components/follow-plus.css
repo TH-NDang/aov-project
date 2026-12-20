@@ -14,9 +14,9 @@
   padding: 5px 0;
   border: 0;
   border-radius: var(--aov-radius-pill);
-  background: var(--hub-accent-strong);
+  background: var(--hub-action);
   background-clip: content-box;
-  color: var(--aov-on-accent);
+  color: var(--hub-on-action);
 }
 .follow-plus[aria-pressed="true"] {
   background-color: var(--hub-accent-soft);

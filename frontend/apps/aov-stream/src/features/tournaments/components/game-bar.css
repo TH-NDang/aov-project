@@ -11,7 +11,7 @@
   align-items: center;
   gap: 8px;
   margin-left: auto;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;

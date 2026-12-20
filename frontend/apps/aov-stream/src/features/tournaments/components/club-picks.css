@@ -61,7 +61,7 @@
   white-space: nowrap;
 }
 a.tn-club-pick:is(:hover, :focus-visible) > strong {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

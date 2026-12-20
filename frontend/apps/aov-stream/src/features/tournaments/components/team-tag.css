@@ -21,7 +21,9 @@
   white-space: nowrap;
 }
 .tn-tag > a:hover > span {
-  color: var(--hub-accent);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .tn-tag[data-size="small"] {
   --stream-image-size: 18px;

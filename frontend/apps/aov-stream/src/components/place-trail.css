@@ -240,10 +240,8 @@
     visibility 0s 220ms;
 }
 .wy-bar[data-foot] {
-  background: var(--aov-stream-dusk);
+  background: var(--stage-ground);
   box-shadow: none;
-  color: var(--aov-stream-cream);
-  color-scheme: dark;
 }
 .wy-bar[data-passed] {
   visibility: visible;

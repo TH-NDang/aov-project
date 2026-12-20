@@ -158,9 +158,9 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--hub-accent-strong);
+  background: var(--hub-action);
   box-shadow: var(--aov-shadow-lg);
-  color: var(--aov-on-accent);
+  color: var(--hub-on-action);
   transition:
     transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 380ms ease,

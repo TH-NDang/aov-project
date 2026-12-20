@@ -3,7 +3,7 @@
  * bold and, when there is more to say, a softer line under it. One look for every mark, number, short form and name.
  */
 .hub-tip {
-  --hub-tip-ground: light-dark(var(--aov-stream-ink), var(--aov-stream-cream));
+  --hub-tip-ground: light-dark(var(--aov-stream-ink), var(--aov-stream-snow));
   z-index: 70;
   display: grid;
   gap: 2px;

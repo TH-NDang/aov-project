@@ -107,9 +107,13 @@
   border-radius: var(--hub-radius-sm);
 }
 .tn-scope-part[data-on] {
-  border-color: var(--hub-accent-border);
+  border-color: transparent;
   background: var(--hub-accent-soft);
-  color: var(--hub-text);
+  color: var(--hub-accent-strong);
+}
+.tn-scope-part[data-on] > small {
+  color: inherit;
+  opacity: 0.72;
 }
 :is(.tn-scope-all, .tn-scope-part):not([data-on]):hover {
   border-color: var(--hub-border-strong);

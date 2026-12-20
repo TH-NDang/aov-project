@@ -69,7 +69,9 @@ a.tn-club-mvp:focus-visible {
   text-align: right;
 }
 a.tn-club-mvp:is(:hover, :focus-visible) > b {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* The panel says once, over every line, what the numbers count. */
 .tn-club-mvp-board {

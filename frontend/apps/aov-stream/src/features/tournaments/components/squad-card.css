@@ -8,7 +8,7 @@
 .tn-squad-head {
   --stream-image-size: 76px;
   --stream-image-plate: transparent;
-  --stream-image-ink: rgb(255 255 255 / 82%);
+  --stream-image-ink: color-mix(in srgb, var(--hub-text) 82%, transparent);
   --stream-image-initials: 22px;
   display: flex;
   align-items: center;
@@ -20,7 +20,7 @@
   display: grid;
   min-width: 0;
   gap: 4px;
-  color: rgb(255 255 255 / 84%);
+  color: color-mix(in srgb, var(--hub-text) 84%, transparent);
   font-size: 13px;
   line-height: 18px;
 }
@@ -32,7 +32,7 @@
 }
 /* The record in matches, then in games, quieter. */
 .tn-squad-head > div > span > small {
-  color: rgb(255 255 255 / 68%);
+  color: color-mix(in srgb, var(--hub-text) 68%, transparent);
   font-size: 12px;
 }
 /* The place a team took, once the competition is over: its medal or its number, and the word for it. A team's card at
@@ -40,13 +40,13 @@
 .tn-squad-head > div > .tn-squad-place,
 .tn-team-peek-head .tn-squad-place {
   gap: 6px;
-  color: #fff;
+  color: var(--hub-text);
   font-weight: 700;
 }
 /* Where a stage left a team without a place says it more quietly; going on says it in the colour of a win. */
 .tn-squad-head > div > .tn-squad-place[data-end],
 .tn-team-peek-head .tn-squad-place[data-end] {
-  color: rgb(255 255 255 / 76%);
+  color: color-mix(in srgb, var(--hub-text) 76%, transparent);
   font-weight: 500;
 }
 .tn-squad-head > div > .tn-squad-place[data-end="through"],
@@ -55,14 +55,14 @@
   font-weight: 600;
 }
 .tn-squad-head > div > small {
-  color: rgb(255 255 255 / 72%);
+  color: color-mix(in srgb, var(--hub-text) 72%, transparent);
   font-size: 12px;
   line-height: 16px;
   text-wrap: balance;
 }
 .tn-squad-head h2 {
   margin: 0;
-  color: #fff;
+  color: var(--hub-text);
   font-size: 18px;
   font-weight: 700;
   line-height: 24px;
@@ -146,7 +146,7 @@
 .tn-squad-lane {
   display: grid;
   place-items: center;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text-soft);
 }
 .tn-squad-roster > li[data-bench] > .tn-squad-lane {
   color: var(--hub-muted);
