@@ -11,6 +11,8 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Participant;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Side;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceCorrection;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceFault;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -53,6 +55,36 @@ class SeriesPickRuleTest {
 
         assertThat(SeriesPickRule.violations(drafted, 5, List.of(first)))
                 .containsExactly("draft.turns[1].hero.usedInSeries");
+    }
+
+    @Test
+    void aPickNobodyCouldVerifyHoldsNothingBack() {
+        var first = game(1, ALPHA, List.of("Florentino", "Nakroth"), BETA, List.of());
+        var second = game(2, ALPHA, List.of("Florentino", "Nakroth"), BETA, List.of());
+        var doubted = doubted(second, ALPHA, "Florentino");
+
+        assertThat(SeriesPickRule.violations(doubted, 5, List.of(first)))
+                .as("only the hero in doubt is let through")
+                .containsExactly("sides[0].participants[1].hero.usedInSeries");
+        assertThat(SeriesPickRule.violations(first, 5, List.of(doubted)))
+                .containsExactly("sides[0].participants[1].hero.usedInSeries");
+    }
+
+    @Test
+    void theDoubtOfOneTeamDoesNotLetTheOtherPickAgain() {
+        var first = game(1, ALPHA, List.of("Florentino"), BETA, List.of());
+        var second = game(2, ALPHA, List.of("Florentino"), BETA, List.of());
+
+        assertThat(SeriesPickRule.violations(doubted(second, BETA, "Florentino"), 5, List.of(first)))
+                .containsExactly("sides[0].participants[0].hero.usedInSeries");
+    }
+
+    private static Game doubted(Game game, UUID team, String hero) {
+        var point = new SourceCorrection("https://liquipedia.net/page", SourceFault.PICK, team,
+                new Selection(null, hero), null, null, null, null, "Không còn video", true);
+
+        return new Game(game.seriesId(), game.number(), "VN", "vi-VN", null, null, null, null, null, null, null, null,
+                game.sides(), false, null, null, null, null, List.of(point));
     }
 
     private static Game game(int number, UUID blue, List<String> blueHeroes, UUID red, List<String> redHeroes) {

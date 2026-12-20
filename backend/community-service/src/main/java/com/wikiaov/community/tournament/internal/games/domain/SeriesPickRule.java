@@ -4,6 +4,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.DraftK
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Game;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Side;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceFault;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -17,7 +18,8 @@ import java.util.UUID;
 
 /**
  * Series pick rule: outside the last possible game of a series, a team never picks the same hero twice. The last game
- * (its number equals the best-of) opens every hero again, and bans only apply to their own game.
+ * (its number equals the best-of) opens every hero again, and bans only apply to their own game. A pick nobody could
+ * verify (ADR-063) holds nothing back: one of the two games is wrong, and no video is left to tell which.
  */
 public final class SeriesPickRule {
     private SeriesPickRule() {
@@ -36,7 +38,8 @@ public final class SeriesPickRule {
             }
             for (var side : other.sides()) {
                 if (side.teamId() != null) {
-                    used.computeIfAbsent(side.teamId(), ignored -> new HashSet<>()).addAll(picks(other, side.side()));
+                    used.computeIfAbsent(side.teamId(), ignored -> new HashSet<>())
+                            .addAll(picks(other, side.side(), side.teamId()));
                 }
             }
         }
@@ -49,36 +52,46 @@ public final class SeriesPickRule {
             }
             var taken = used.getOrDefault(side.teamId(), Set.of());
             for (int index = 0; index < side.participants().size(); index++) {
-                if (reused(side.participants().get(index).hero(), taken)) {
+                var hero = side.participants().get(index).hero();
+                if (reused(hero, taken) && !unsettled(game, side.teamId(), hero)) {
                     errors.add("sides[" + sideIndex + "].participants[" + index + "].hero.usedInSeries");
                 }
             }
         }
         for (int index = 0; index < game.draft().turns().size(); index++) {
             var turn = game.draft().turns().get(index);
-            if (turn.kind() == DraftKind.PICK && turn.side() != null
-                    && reused(turn.hero(), used.getOrDefault(teams.get(turn.side()), Set.of()))) {
+            if (turn.kind() != DraftKind.PICK || turn.side() == null) {
+                continue;
+            }
+            var team = teams.get(turn.side());
+            if (reused(turn.hero(), used.getOrDefault(team, Set.of())) && !unsettled(game, team, turn.hero())) {
                 errors.add("draft.turns[" + index + "].hero.usedInSeries");
             }
         }
         return List.copyOf(errors);
     }
 
-    private static Set<String> picks(Game game, Side side) {
+    private static Set<String> picks(Game game, Side side, UUID team) {
         var heroes = new HashSet<String>();
         for (var entry : game.sides()) {
             if (entry.side() == side) {
                 for (var participant : entry.participants()) {
-                    heroes.addAll(keys(participant.hero()));
+                    if (!unsettled(game, team, participant.hero())) {
+                        heroes.addAll(keys(participant.hero()));
+                    }
                 }
             }
         }
         for (var turn : game.draft().turns()) {
-            if (turn.side() == side && turn.kind() == DraftKind.PICK) {
+            if (turn.side() == side && turn.kind() == DraftKind.PICK && !unsettled(game, team, turn.hero())) {
                 heroes.addAll(keys(turn.hero()));
             }
         }
         return heroes;
+    }
+
+    private static boolean unsettled(Game game, UUID team, Selection hero) {
+        return SourceCorrections.unsettled(game.sourceCorrections(), SourceFault.PICK, team, hero);
     }
 
     private static boolean reused(Selection hero, Set<String> taken) {

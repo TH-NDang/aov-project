@@ -19,6 +19,7 @@ const draft = (extra: Partial<CorrectionDraft> = {}): CorrectionDraft => ({
   correct: selection("Violet"),
   note: "",
   seen: true,
+  unsettled: false,
   ...extra,
 })
 
@@ -49,6 +50,26 @@ test("a pick carries its team, both heroes and the second the draft stood on scr
 test("swapped teams carry neither a team nor a hero left over from another kind", () => {
   const point = correctionOf(draft({ fault: "TEAMS_SWAPPED", seen: false }), recordedGame(), "2026-12-19")
   assert.deepEqual(point, { sourceUrl: PAGE, fault: "TEAMS_SWAPPED", checkedOn: "2026-12-19" })
+})
+
+test("a turn nobody could verify carries no right hero and no moment of the video", () => {
+  const doubted = draft({ unsettled: true, note: "Không còn video." })
+  assert.deepEqual(correctionOf(doubted, recordedGame(), "2026-12-19"), {
+    sourceUrl: PAGE,
+    fault: "PICK",
+    teamId: "a",
+    written: selection("Hayate"),
+    checkedOn: "2026-12-19",
+    note: "Không còn video.",
+    unsettled: true,
+  })
+})
+
+test("a turn in doubt needs the hero of the source and a reason", () => {
+  const doubted = (extra: Partial<CorrectionDraft>) => correctionProblem(draft({ unsettled: true, ...extra }))
+  assert.equal(doubted({ note: "Không còn video." }), null)
+  assert.match(doubted({}) ?? "", /vì sao/)
+  assert.match(doubted({ note: "Không còn video.", written: null }) ?? "", /tướng nguồn ghi/)
 })
 
 test("a point says what it still lacks", () => {

@@ -914,6 +914,9 @@ public final class TournamentContent {
      * {@code teamId}, {@code written} is the hero the source names, absent when it leaves the turn out, and
      * {@code correct} the one of the game, absent when nobody knows it. {@code evidenceUrl} is the video that shows it,
      * at {@code evidenceSecond}.
+     *
+     * <p>{@code unsettled} marks a pick or a ban that contradicts the rules of the match while no video is left to tell
+     * what is right. The game keeps it as the source writes it and no statistic counts it. Null unless it is so.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SourceCorrection(
@@ -925,7 +928,8 @@ public final class TournamentContent {
             @Nullable String evidenceUrl,
             @Nullable Integer evidenceSecond,
             @Nullable LocalDate checkedOn,
-            @Nullable String note
+            @Nullable String note,
+            @Nullable Boolean unsettled
     ) {
         public SourceCorrection {
             sourceUrl = sourceUrl == null ? null : sourceUrl.strip();
@@ -933,6 +937,14 @@ public final class TournamentContent {
             correct = correct == null || !correct.present() ? null : correct;
             evidenceUrl = evidenceUrl == null || evidenceUrl.isBlank() ? null : evidenceUrl.strip();
             note = note == null || note.isBlank() ? null : note.strip();
+            unsettled = Boolean.TRUE.equals(unsettled) ? Boolean.TRUE : null;
+        }
+
+        /** A point on which the source is known to be wrong. */
+        public SourceCorrection(String sourceUrl, SourceFault fault, @Nullable UUID teamId,
+                @Nullable Selection written, @Nullable Selection correct, @Nullable String evidenceUrl,
+                @Nullable Integer evidenceSecond, @Nullable LocalDate checkedOn, @Nullable String note) {
+            this(sourceUrl, fault, teamId, written, correct, evidenceUrl, evidenceSecond, checkedOn, note, null);
         }
     }
 

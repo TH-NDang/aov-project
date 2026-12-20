@@ -41,6 +41,18 @@ test("swapped teams need no hero, and a note follows what is said", () => {
   assert.equal(correctionWords(swapped, TEAMS, vi), "Ghi ngược đội hình của hai đội. Lượt cấm thì đúng.")
 })
 
+test("a turn nobody could verify says so and why, and calls nothing wrong", () => {
+  const doubted = point({ correct: null, unsettled: true, note: "Ván 2 cũng ghi tướng này." })
+  assert.equal(
+    correctionWords(doubted, TEAMS, vi),
+    "Ghi OC chọn Hayate, chưa rõ đúng hay sai nên không tính vào thống kê. Ván 2 cũng ghi tướng này.",
+  )
+  assert.equal(
+    correctionWords({ ...doubted, fault: "BAN", note: null }, TEAMS, en),
+    "It has OC banning Hayate; nobody could verify it, so statistics leave it out.",
+  )
+})
+
 test("any other fault is its note alone", () => {
   assert.equal(correctionWords(point({ fault: "OTHER", note: "Ghi sai đội thắng." }), TEAMS, vi), "Ghi sai đội thắng.")
 })
