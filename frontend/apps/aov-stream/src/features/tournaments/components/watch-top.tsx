@@ -28,7 +28,7 @@ export function WatchTop({ match, facts, ends }: { match: WatchMatch; facts: Roo
       </UpLink>
       <WatchScore match={match} score={score} />
       <div className="tn-room-what">
-        {match.live && <span className="tn-live">{text("Trực tiếp", "Live")}</span>}
+        {match.live && <span className="tn-live tn-room-live">{text("Trực tiếp", "Live")}</span>}
         {facts.score && mvp && (
           <span className="tn-room-best">
             <MvpFact honour={honour} player={mvp} />
