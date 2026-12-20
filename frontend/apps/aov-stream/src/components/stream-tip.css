@@ -24,6 +24,46 @@
   font-weight: 500;
   opacity: 0.82;
 }
+/* A tip that reads a number at length takes a little more room. */
+.hub-tip:has(> .hub-tip-facts, > .hub-tip-note) {
+  max-width: 300px;
+  gap: 4px;
+  padding: 8px 12px;
+}
+/* The part of the whole a number counts: a thin bar in the words' own colour. */
+.hub-tip-share {
+  display: block;
+  height: 4px;
+  margin: 2px 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+.hub-tip-share > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+}
+.hub-tip-facts {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 0 12px;
+  font-weight: 500;
+  list-style: disc;
+}
+.hub-tip-facts > li::marker {
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+.hub-tip-note {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.7;
+}
 /* Its arrow is the ground's colour too. */
 .hub-tip svg {
   background: var(--hub-tip-ground);

@@ -107,11 +107,14 @@ export function PlayerHeroKit({
   competitionId,
   hero,
   playerId,
+  playerName,
   games,
 }: {
   competitionId: string
   hero: FeedHero
   playerId: string
+  /** The player's name as the page shows it, which the tips of the items name. */
+  playerName: string
   /** The games of the row, newest first. */
   games: string[]
 }) {
@@ -201,7 +204,12 @@ export function PlayerHeroKit({
         {(usual.steps.length > 0 || usual.protective.length > 0) && (
           <div className="tn-kit-setup">
             <p>{text("Trang bị", "Items")}</p>
-            <UsualItems build={usual} catalog={counts.catalog} name={`kit-items:${playerId}:${hero.id}`} />
+            <UsualItems
+              build={usual}
+              catalog={counts.catalog}
+              whose={text(`${playerName} chơi ${hero.name}`, `${playerName} on ${hero.name}`)}
+              name={`kit-items:${playerId}:${hero.id}`}
+            />
           </div>
         )}
       </div>

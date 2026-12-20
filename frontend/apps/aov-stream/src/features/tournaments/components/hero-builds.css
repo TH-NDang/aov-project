@@ -1,6 +1,6 @@
 /*
- * What a hero was played with: the items by kind in the wider column (usual-items.tsx); what was sold, the enchantment
- * and the spell beside them.
+ * What a hero was played with: the items by kind in the wider column (usual-items.tsx); the enchantment and the spell
+ * beside them.
  */
 .tn-hbuild {
   display: grid;
@@ -81,10 +81,6 @@
     var(--hbuild-bar, var(--hub-accent)) calc(var(--share) * 100%),
     color-mix(in srgb, var(--hub-text) 10%, transparent) 0
   );
-}
-/* What was sold keeps the colour of a sale. */
-.tn-hbuild-kind[data-kind="sold"] {
-  --hbuild-bar: var(--aov-warning);
 }
 .tn-hbuild-art {
   --stream-image-size: 100%;

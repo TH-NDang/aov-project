@@ -241,6 +241,7 @@ export function StatsPlayer({
                   competitionId={view.id}
                   hero={part.hero}
                   playerId={line.playerId}
+                  playerName={name}
                   games={mine.map(({ game }) => game.id)}
                 />
                 <LaneFoes foes={laneFoes(mine)} />

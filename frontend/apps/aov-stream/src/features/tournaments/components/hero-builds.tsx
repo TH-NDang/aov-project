@@ -106,11 +106,13 @@ function useTitle({ items, protective, sold, enchantments, spells }: BuildCounts
 }
 
 function Builds({
+  hero,
   counts,
   usual,
   catalog,
   games,
 }: {
+  hero: string
   counts: BuildCounts
   usual: UsualBuild
   catalog: Catalog
@@ -120,7 +122,7 @@ function Builds({
   const title = useTitle(counts)
   const known = counts.games.toLocaleString(languageTag)
   const picked = gamesText(games, text, languageTag)
-  const parts = (name: string, key: Exclude<keyof BuildCounts, "games" | "items" | "protective">) => (
+  const parts = (name: string, key: Exclude<keyof BuildCounts, "games" | "items" | "protective" | "sold">) => (
     <Parts title={name} kind={key} counts={counts[key]} limit={OTHERS} all={counts[key].of === counts.games} />
   )
   return (
@@ -138,11 +140,10 @@ function Builds({
                 <span>{text(`${usual.of} ván có ghi`, `recorded in ${gamesText(usual.of, text, languageTag)}`)}</span>
               )}
             </h3>
-            <UsualItems build={usual} catalog={catalog} foldRare name="hero-items" />
+            <UsualItems build={usual} catalog={catalog} whose={hero} foldRare name="hero-items" />
           </section>
         )}
         <div className="tn-hbuild-rest">
-          {parts(text("Hay bán để đổi món", "Often sold for another"), "sold")}
           {parts(text("Phù hiệu chính", "Main enchantment"), "enchantments")}
           {parts(text("Phụ trợ", "Spell"), "spells")}
         </div>
@@ -186,5 +187,7 @@ export function HeroBuildsPart({ data, record: { hero, picks } }: { data: StatsD
   const counts = buildCounts(query.data!, games)
   if (counts.games === 0) return null
   const usual = usualBuild(query.data!, games, shops.data ?? new Map())
-  return <Builds counts={counts} usual={usual} catalog={partsCatalog(query.data!)} games={games.size} />
+  return (
+    <Builds hero={hero.name} counts={counts} usual={usual} catalog={partsCatalog(query.data!)} games={games.size} />
+  )
 }

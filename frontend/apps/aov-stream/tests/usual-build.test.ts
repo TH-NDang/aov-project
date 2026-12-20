@@ -15,15 +15,25 @@ const items = [
   part("lance"),
   part("guard"),
 ]
-const shops = new Map<string, ItemShop>([
-  ["mage-boots", { group: "toc-chay", components: [] }],
-  ["tough-boots", { group: "toc-chay", components: [] }],
-  ["hunter-blade", { group: "di-rung", components: [] }],
-  ["soul-sword", { group: "di-rung", components: ["hunter-blade", "long-blade"] }],
-  ["long-blade", { group: "cong", components: [] }],
-  ["sky-sword", { group: "cong", components: ["long-blade"] }],
-  ["lance", { group: "cong", components: [] }],
-])
+const recipes: [string, string, string[]][] = [
+  ["mage-boots", "toc-chay", []],
+  ["tough-boots", "toc-chay", []],
+  ["hunter-blade", "di-rung", []],
+  ["soul-sword", "di-rung", ["hunter-blade", "long-blade"]],
+  ["long-blade", "cong", []],
+  ["sky-sword", "cong", ["long-blade"]],
+  ["lance", "cong", []],
+]
+/** The shop of the parts: the hunter blade goes into the soul sword alone, the long blade into both swords. */
+const shops: Map<string, ItemShop> = itemShops({
+  items: recipes.map(([id, category, components]) => ({
+    id,
+    code: id,
+    name: id,
+    components,
+    shop: { category, row: 0, column: 0 },
+  })),
+})
 const build = (gameId: string, core: number[], protective: number[] = [], sold: number[] = []): HeroBuild => ({
   gameId,
   items: core,
@@ -44,29 +54,44 @@ test("the pairs of boots of every build make one stop, the most built first, wit
   assert.deepEqual(usual.steps[0], {
     group: "toc-chay",
     parts: [
-      { part: items[0], games: 3, from: [], sold: 1 },
-      { part: items[1], games: 1, from: [], sold: 0 },
+      { part: items[0], games: 3, from: [], sold: 1, soldFor: [], at: 0, component: false },
+      { part: items[1], games: 1, from: [], sold: 0, soldFor: [], at: 0, component: false },
     ],
     games: 4,
     at: 0,
   })
 })
 
-test("an item some builds stopped short of sits under the one it becomes, of its own group first", () => {
+test("a part of a group sold in a build names the parts of its group bought after it there", () => {
+  const swapped = [build("g5", [0, 6, 1, 3], [], [0]), build("g6", [0, 1, 6], [], [0]), build("g7", [0, 6], [], [])]
+  const usual = usualBuild({ builds: swapped, items }, ["g5", "g6", "g7"], shops)
+  const boots = usual.steps.find((step) => step.group === "toc-chay")!
+  assert.deepEqual(
+    boots.parts.map(({ part, sold, soldFor, at }) => [part.name, sold, soldFor, at]),
+    [
+      ["mage-boots", 2, [{ part: items[1], games: 2 }], 0],
+      ["tough-boots", 0, [], 1.5],
+    ],
+  )
+})
+
+test("an item some builds stopped short of sits under the one item it goes into, one of several stands alone", () => {
   const usual = usualBuild({ builds, items }, ["g1", "g2", "g3", "g4"], shops)
   assert.deepEqual(names(usual.steps), [
     [["mage-boots"], ["tough-boots"]],
     [["lance"]],
     [["soul-sword", "<hunter-blade"]],
-    [["sky-sword", "<long-blade"]],
+    [["sky-sword"]],
+    [["long-blade"]],
   ])
+  assert.equal(usual.steps[4]!.parts[0]!.component, true)
 })
 
 test("stops come by the mean of their first place in the builds that show them", () => {
   const usual = usualBuild({ builds, items }, ["g1", "g2", "g3", "g4"], shops)
   assert.deepEqual(
     usual.steps.map(({ at }) => at),
-    [0, 1.25, 1.75, 3],
+    [0, 1.25, 1.75, 3, 3],
   )
 })
 
@@ -77,7 +102,9 @@ test("a lesser item built more often than anything it goes into stays a stop of 
 
 test("protective items are counted apart against every build that shows items", () => {
   const usual = usualBuild({ builds, items }, ["g1", "g2", "g3", "g4"], shops)
-  assert.deepEqual(usual.protective, [{ part: items[7], games: 1, from: [], sold: 0 }])
+  assert.deepEqual(usual.protective, [
+    { part: items[7], games: 1, from: [], sold: 0, soldFor: [], at: null, component: false },
+  ])
   assert.equal(usual.of, 4)
 })
 
@@ -86,9 +113,13 @@ test("without the shop of the game every item stands alone in its usual order", 
   assert.deepEqual(names(usual.steps), [[["mage-boots"]], [["lance"]], [["soul-sword"]], [["sky-sword"]]])
 })
 
-test("the shop of a catalogue gives each item its group and recipe", () => {
+test("the shop of a catalogue gives each item its group, its recipe and the items it goes into", () => {
   const shop = itemShops({
-    items: [{ id: "x", code: "x", name: "X", components: ["y"], shop: { category: "toc-chay", row: 0, column: 1 } }],
+    items: [
+      { id: "x", code: "x", name: "X", components: ["y"], shop: { category: "toc-chay", row: 0, column: 1 } },
+      { id: "y", code: "y", name: "Y" },
+    ],
   })
-  assert.deepEqual(shop.get("x"), { group: "toc-chay", components: ["y"] })
+  assert.deepEqual(shop.get("x"), { group: "toc-chay", components: ["y"], into: [] })
+  assert.deepEqual(shop.get("y"), { group: null, components: [], into: ["x"] })
 })
