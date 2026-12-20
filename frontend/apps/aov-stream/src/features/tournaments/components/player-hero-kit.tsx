@@ -6,10 +6,12 @@ import { Tip } from "../../../components/stream-tip"
 import type { FeedHero } from "../../../lib/game-feed"
 import { buildCounts, type PartCounts } from "../../../lib/hero-page-model"
 import { KIT_GAMES, kitGames, partSelection, partsCatalog, playerKit } from "../../../lib/player-kit"
-import { gameQuery, heroBuildsQuery } from "../../../lib/tournament-api"
+import { gameQuery, heroBuildsQuery, itemShopQuery } from "../../../lib/tournament-api"
+import { usualBuild } from "../../../lib/usual-build"
 import { ArcanaPeek } from "./arcana-peek"
 import { EmblemCluster } from "./emblem-set"
 import { ReferenceArt } from "./reference-art"
+import { UsualItems } from "./usual-items"
 import "./player-hero-kit.css"
 
 /** Emblem sets and arcana pages shown side by side before the rest are only counted. */
@@ -27,18 +29,14 @@ const gathered = (answers: { data?: PublishedGame; isPending: boolean }[]) => ({
 })
 
 /** In how many of the games that record it a part was used, said in full in its tip; nothing for a single game. */
-function Count({ games, of, built, latest }: { games: number; of: number; built: boolean; latest: boolean }) {
+function Count({ games, of, latest }: { games: number; of: number; latest: boolean }) {
   const { text, languageTag } = useStreamLocale()
   if (of < 2) return null
   const used = games.toLocaleString(languageTag)
   const all = of.toLocaleString(languageTag)
   return (
     <Tip
-      label={
-        built
-          ? text(`Lên ở ${used}/${all} ván có ghi`, `Built in ${used} of ${all} recorded games`)
-          : text(`Dùng ở ${used}/${all} ván có ghi`, `Used in ${used} of ${all} recorded games`)
-      }
+      label={text(`Dùng ở ${used}/${all} ván có ghi`, `Used in ${used} of ${all} recorded games`)}
       line={latest ? text(`Tính ${all} ván gần nhất`, `Latest ${all} games`) : undefined}
     >
       <span className="tn-kit-count" tabIndex={0}>
@@ -84,8 +82,8 @@ function Waiting() {
   )
 }
 
-/** Parts of the builds counted, each with its picture and in how many games it was built or used. */
-function Parts({ counts, built, row }: { counts: Counted; built: boolean; row: "items" | "spells" | "enchantments" }) {
+/** Spells or main enchantments of the builds counted, each with its picture and in how many games it was used. */
+function Parts({ counts, row }: { counts: Counted; row: "spells" | "enchantments" }) {
   return counts.parts.map(({ part, games }) => (
     <li
       key={part.id ?? part.name}
@@ -94,15 +92,15 @@ function Parts({ counts, built, row }: { counts: Counted; built: boolean; row: "
       data-rare={(counts.of >= 4 && games / counts.of < RARE) || undefined}
     >
       <ReferenceArt catalog={counts.catalog} kind={row} selection={partSelection(part)} />
-      <Count games={games} of={counts.of} built={built} latest={false} />
+      <Count games={games} of={counts.of} latest={false} />
     </li>
   ))
 }
 
 /**
  * What a player brought to a hero and built on it in the games of an open row: the emblem sets, the arcana pages and
- * the spells, then the items, each most used first with the games it was used in. The builds of the hero tell the
- * items and the spell; the emblem sets and the arcana pages come from the newest games that record them. Nothing shows
+ * the spells, each most used first with the games it was used in, then the items by kind in the order they usually
+ * come (usual-items.tsx). The builds of the hero tell the items and the spell; the emblem sets and the arcana pages come from the newest games that record them. Nothing shows
  * where the games record none of it.
  */
 export function PlayerHeroKit({
@@ -119,26 +117,24 @@ export function PlayerHeroKit({
 }) {
   const { text } = useStreamLocale()
   const builds = useQuery({ ...heroBuildsQuery(competitionId, hero.id ?? ""), enabled: !!hero.id })
+  const shops = useQuery(itemShopQuery)
   const asked = games.join(" ")
   const read = useMemo(() => (builds.data ? kitGames(builds.data, asked.split(" ")) : []), [builds.data, asked])
   const records = useQueries({ queries: read.map((id) => gameQuery(id)), combine: gathered })
   const counts = useMemo(() => {
     if (!builds.data) return null
     const catalog = partsCatalog(builds.data)
-    const { games: shown, items, protective, enchantments, spells } = buildCounts(builds.data, asked.split(" "))
+    const { games: shown, enchantments, spells } = buildCounts(builds.data, asked.split(" "))
     const own = (part: PartCounts): Counted => ({ ...part, catalog })
-    return {
-      shown,
-      items: own(items),
-      // Items bought for protection count against every game whose items are known, as the build itself does.
-      protective: own({ ...protective, of: Math.max(items.of, protective.of) }),
-      enchantments: own(enchantments),
-      spells: own(spells),
-    }
+    return { shown, catalog, enchantments: own(enchantments), spells: own(spells) }
   }, [builds.data, asked])
   const kit = useMemo(() => playerKit(records.games, playerId), [records.games, playerId])
+  const usual = useMemo(
+    () => (builds.data && !shops.isPending ? usualBuild(builds.data, asked.split(" "), shops.data ?? new Map()) : null),
+    [builds.data, shops.data, shops.isPending, asked],
+  )
   if (!hero.id || builds.isError) return null
-  if (!counts)
+  if (!counts || !usual)
     return (
       <div className="tn-kit-wait" role="status" aria-label={text("Đang tải trang bị…", "Loading builds…")}>
         <span className="hub-skeleton" />
@@ -163,7 +159,7 @@ export function PlayerHeroKit({
                   {sets.map((choice, index) => (
                     <li key={index} className="tn-kit-choice" data-row="emblems">
                       <EmblemCluster catalog={choice.catalog} set={choice.value} />
-                      <Count games={choice.games} of={kit.setGames} built={false} latest={latest} />
+                      <Count games={choice.games} of={kit.setGames} latest={latest} />
                     </li>
                   ))}
                   <Others
@@ -172,7 +168,7 @@ export function PlayerHeroKit({
                   />
                 </>
               ) : (
-                <Parts counts={counts.enchantments} built={false} row="enchantments" />
+                <Parts counts={counts.enchantments} row="enchantments" />
               )}
             </Setup>
           )}
@@ -185,7 +181,7 @@ export function PlayerHeroKit({
                   {pages.map((choice, index) => (
                     <li key={index} className="tn-kit-choice" data-row="arcana">
                       <ArcanaPeek catalog={choice.catalog} stones={choice.value} />
-                      <Count games={choice.games} of={kit.pageGames} built={false} latest={latest} />
+                      <Count games={choice.games} of={kit.pageGames} latest={latest} />
                     </li>
                   ))}
                   <Others
@@ -198,19 +194,15 @@ export function PlayerHeroKit({
           )}
           {counts.spells.parts.length > 0 && (
             <Setup title={text("Phụ trợ", "Spell")}>
-              <Parts counts={counts.spells} built={false} row="spells" />
+              <Parts counts={counts.spells} row="spells" />
             </Setup>
           )}
         </div>
-        {counts.items.parts.length > 0 && (
-          <Setup title={text("Trang bị", "Items")}>
-            <Parts counts={counts.items} built row="items" />
-          </Setup>
-        )}
-        {counts.protective.parts.length > 0 && (
-          <Setup title={text("Bảo hộ", "Protective")}>
-            <Parts counts={counts.protective} built row="items" />
-          </Setup>
+        {(usual.steps.length > 0 || usual.protective.length > 0) && (
+          <div className="tn-kit-setup">
+            <p>{text("Trang bị", "Items")}</p>
+            <UsualItems build={usual} catalog={counts.catalog} name={`kit-items:${playerId}:${hero.id}`} />
+          </div>
         )}
       </div>
     </div>

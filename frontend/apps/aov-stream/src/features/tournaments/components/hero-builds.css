@@ -1,6 +1,6 @@
 /*
- * What a hero was played with: the items of the build over two columns; what was bought for protection, what was sold,
- * the enchantment and the spell in a third.
+ * What a hero was played with: the items by kind in the wider column (usual-items.tsx); what was sold, the enchantment
+ * and the spell beside them.
  */
 .tn-hbuild {
   display: grid;
@@ -82,10 +82,7 @@
     color-mix(in srgb, var(--hub-text) 10%, transparent) 0
   );
 }
-/* What was bought for protection keeps the colour it has in a game, and what was sold that of a sale. */
-.tn-hbuild-kind[data-kind="protective"] {
-  --hbuild-bar: var(--hub-blue);
-}
+/* What was sold keeps the colour of a sale. */
 .tn-hbuild-kind[data-kind="sold"] {
   --hbuild-bar: var(--aov-warning);
 }

@@ -1,6 +1,6 @@
 /*
  * What a player usually brought to a hero and built on it (player-hero-kit.tsx): one soft board, the emblem sets, the
- * arcana pages and the spells side by side on top, the items under them, each part with the games it was used in.
+ * arcana pages and the spells side by side on top, each with the games it was used in, the items under them.
  */
 .tn-kit {
   display: grid;
@@ -47,26 +47,13 @@
 }
 /* An emblem set, an arcana page or a spell, with its games beside it. */
 .tn-kit-choice,
-.tn-kit-part:not([data-row="items"]) {
+.tn-kit-part {
   --emblem-mini: 15px;
   --arcana-ring: 34px;
   --reference-size: 34px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-/* The items keep to a column each, their games under them. */
-.tn-kit-setup:has(> ul > [data-row="items"]) > ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 40px);
-  align-items: start;
-  gap: 10px 12px;
-}
-.tn-kit-part[data-row="items"] {
-  --reference-size: 36px;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
 }
 .tn-kit-part[data-rare] {
   opacity: 0.55;
