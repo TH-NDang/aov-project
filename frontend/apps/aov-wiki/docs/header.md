@@ -123,9 +123,11 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   gần đầu trang hoặc gần cuối trang (`useHeaderTuck` trong `wiki-header.tsx`, dùng `useScrollTuck` của `@aov/ui` với
   `whileTyping: false`, nên gõ chữ trong trang không làm header ẩn). Header và thanh đáy đọc chung một lần cuộn
   (`useScrollTuck` là một kho dùng chung), nên hai thanh ẩn và hiện cùng một khung hình. Header không ẩn khi màn tìm
-  kiếm đang mở, khi menu "⋯" hay menu của trang riêng đang mở, và hiện lại khi bàn phím đưa tiêu điểm vào nó. Header
-  đặt `data-wiki-header-tucked` lên thẻ gốc; các phần ghim dưới header (thanh lọc Tướng, bộ lọc Trang phục, hàng chip
-  Video, ô build, dãy tab chế độ, thanh mục bản cập nhật, mục lục bản đồ) mang `data-under-header` và dính ở
+  kiếm đang mở, khi menu "⋯" hay menu của trang riêng đang mở, và hiện lại khi bàn phím đưa tiêu điểm vào nó
+  (`useKeyboardFocus` đọc tiêu điểm lúc nó vào hay rời header, không dùng `:has(:focus-visible)` trong CSS: luật đó
+  làm cả trang tính lại kiểu mỗi lần tiêu điểm đổi). Header đặt `data-wiki-header-tucked` lên thẻ gốc; các phần ghim
+  dưới header (thanh lọc Tướng, bộ lọc Trang phục, hàng chip Video, ô build, dãy tab chế độ, thanh mục bản cập nhật, mục
+  lục bản đồ) mang `data-under-header` và dính ở
   `--wiki-sticky-top`, nên lên sát mép trên khi header ẩn, không hở cũng không chồng. Giá trị lúc ẩn chỉ đặt trên các
   phần mang `data-under-header` (`:root[data-wiki-header-tucked] [data-under-header]`), không đặt trên thẻ gốc: biến
   CSS đổi ở thẻ gốc thì mọi phần tử của trang thừa hưởng, trình duyệt phải tính lại kiểu cả trang ở mỗi lần header ẩn
