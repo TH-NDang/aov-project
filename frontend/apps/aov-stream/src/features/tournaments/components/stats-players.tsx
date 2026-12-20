@@ -135,12 +135,12 @@ function LaneColumn({ data, lane, players }: { data: StatsData; lane: Lane; play
   )
 }
 
-/** The players who played the most heroes, each with those heroes and their number. */
-function WidestPools({ data, lines }: { data: StatsData; lines: PlayerLine[] }) {
+/**
+ * The players who played the most heroes, each with those heroes and their number; alone in their row (`wide`), in two
+ * columns on a wide screen.
+ */
+function WidestPools({ data, widest, wide }: { data: StatsData; widest: PlayerLine[]; wide: boolean }) {
   const { text, languageTag } = useStreamLocale()
-  // A pool is told among the players who played a good part of the games: a quarter of the most any player had.
-  const least = Math.max(PLAYER_LEAST_GAMES, Math.round(Math.max(...lines.map(({ games }) => games)) / 4))
-  const widest = widestPools(lines, WIDEST, least)
   if (!widest.length) return null
   return (
     <Section
@@ -148,7 +148,7 @@ function WidestPools({ data, lines }: { data: StatsData; lines: PlayerLine[] }) 
       note={text("số tướng đã chơi", "heroes played")}
       rank="part"
     >
-      <ol className="tn-players-pools">
+      <ol className="tn-players-pools" data-wide={wide || undefined}>
         {widest.map((line) => {
           const count = line.heroes.length.toLocaleString(languageTag)
           return (
@@ -177,8 +177,9 @@ function WidestPools({ data, lines }: { data: StatsData; lines: PlayerLine[] }) 
 
 /**
  * The players of the games counted, a group of their own: by lane, those named MVP most often with the heroes they
- * played most; then the heroes a player won most with, and the widest hero pools. The whole ranking of the players
- * named MVP opens in the panel.
+ * played most, where a game names an MVP; then the heroes a player won most with, and the widest hero pools, one of
+ * them across the row where the other has nothing to tell. The group stands only where one of them has something to
+ * tell. The whole ranking of the players named MVP opens in the panel.
  */
 export function StatsPlayers({ data }: { data: StatsData }) {
   const { text, languageTag } = useStreamLocale()
@@ -190,13 +191,23 @@ export function StatsPlayers({ data }: { data: StatsData }) {
         .slice(0, SIGNATURES),
     [data.feed],
   )
+  // A pool is told among the players who played a good part of the games: a quarter of the most any player had.
+  const widest = useMemo(() => {
+    const least = Math.max(PLAYER_LEAST_GAMES, Math.round(Math.max(0, ...lines.map(({ games }) => games)) / 4))
+    return widestPools(lines, WIDEST, least)
+  }, [lines])
   if (!lines.length) return null
-  const lanes = LANES.map((lane) => ({ lane, players: laneLeaders(lines, lane, PER_LANE) })).filter(
-    ({ players }) => players.length > 0,
-  )
-  // The panel ranks every player a game named MVP.
+  // The panel ranks every player a game named MVP. Where no game names one, a lane could only rank its players by their
+  // wins, which are their teams' and would repeat the teams' order under every lane: the lanes are left out.
   const named = mvpRecords(data.feed).length
   const all = named.toLocaleString(languageTag)
+  const lanes =
+    named > 0
+      ? LANES.map((lane) => ({ lane, players: laneLeaders(lines, lane, PER_LANE) })).filter(
+          ({ players }) => players.length > 0,
+        )
+      : []
+  if (!lanes.length && !signatures.length && !widest.length) return null
   return (
     <StatsGroup
       title={text("Tuyển thủ", "Players")}
@@ -222,16 +233,19 @@ export function StatsPlayers({ data }: { data: StatsData }) {
           </div>
         </Section>
       )}
-      <div className="tn-players-pair">
-        {signatures.length > 0 && (
-          <FactRecords
-            data={data}
-            records={{ teams: signatures, pairs: [], duels: [] }}
-            title={text("Tướng tủ", "Signature heroes")}
-          />
-        )}
-        <WidestPools data={data} lines={lines} />
-      </div>
+      {(signatures.length > 0 || widest.length > 0) && (
+        <div className="tn-players-pair">
+          {signatures.length > 0 && (
+            <FactRecords
+              data={data}
+              records={{ teams: signatures, pairs: [], duels: [] }}
+              title={text("Tướng tủ", "Signature heroes")}
+              wide={!widest.length}
+            />
+          )}
+          <WidestPools data={data} widest={widest} wide={!signatures.length} />
+        </div>
+      )}
     </StatsGroup>
   )
 }

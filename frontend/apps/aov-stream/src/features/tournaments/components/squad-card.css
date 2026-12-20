@@ -138,6 +138,16 @@
   min-width: 0;
   align-items: center;
 }
+/* A long nickname ends in an ellipsis before the heroes; the captain's mark and the standing keep their room. */
+.tn-squad-name > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-squad-name > :not(:first-child) {
+  flex: none;
+}
 .tn-squad-roster small {
   color: var(--hub-muted);
   font-size: 12px;

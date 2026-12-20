@@ -177,12 +177,15 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-/* The heroes a player won most with beside the widest pools: two columns, one on a phone. */
+/* The heroes a player won most with beside the widest pools: two columns, one on a phone. One alone takes the row. */
 .tn-players-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: 40px 56px;
+}
+.tn-players-pair > :only-child {
+  grid-column: 1 / -1;
 }
 .tn-players-pools {
   --logo: 40px;
@@ -192,6 +195,13 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* Alone in its row, the list runs in two columns, as the two parts would stand. */
+@media (min-width: 900px) {
+  .tn-players-pools[data-wide] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+  }
 }
 .tn-players-pools > li {
   display: grid;

@@ -41,16 +41,19 @@ import { lineupsQuery } from "../../../lib/tournament-api"
 import { HeroPortrait } from "./hero-portrait"
 
 /**
- * What a player did at the competition, at the end of their row: the heroes they played most, then their games and the
- * games that named them MVP; each says its games, and the games their wins, when pointed at. A player without a
- * published game keeps the cell empty.
+ * What a player did at the competition, at the end of their row: the heroes they played most, then the games that named
+ * them MVP and, under them, their games where they missed some their team played (`full`, the most any of its players
+ * played); each says its games, and the games their wins, when pointed at. A player without a published game keeps the
+ * cell empty.
  */
-function SeatGames({ view, playerId }: { view: CompetitionView; playerId: string }) {
+function SeatGames({ view, playerId, full }: { view: CompetitionView; playerId: string; full: number }) {
   const { text, languageTag } = useStreamLocale()
   const lineups = useQuery(lineupsQuery(view.id))
   if (!lineups.data) return <span />
   const { played, won, mvps, most } = playerGames(lineups.data, playerId)
   if (!played) return <span />
+  // Five starters who played every game would say the same count five times; the team's record already says it.
+  const counted = played < full
   const number = (value: number) => value.toLocaleString(languageTag)
   return (
     <span className="tn-squad-games">
@@ -67,17 +70,25 @@ function SeatGames({ view, playerId }: { view: CompetitionView; playerId: string
           </Tip>
         ))}
       </span>
-      <Tip
-        label={text(`${number(played)} ván, thắng ${number(won)}`, `${number(played)} games, won ${number(won)}`)}
-        line={mvps ? text(`MVP ở ${number(mvps)} ván`, `MVP in ${number(mvps)} games`) : undefined}
-      >
-        <span className="tn-squad-played" tabIndex={0}>
-          <span>
-            <b>{number(played)}</b> <small>{text("ván", "games")}</small>
+      {(counted || mvps > 0) && (
+        <Tip
+          label={text(`${number(played)} ván, thắng ${number(won)}`, `${number(played)} games, won ${number(won)}`)}
+          line={mvps ? text(`MVP ở ${number(mvps)} ván`, `MVP in ${number(mvps)} games`) : undefined}
+        >
+          <span className="tn-squad-played" tabIndex={0}>
+            {mvps > 0 ? (
+              <span>
+                <b>{number(mvps)}</b> <small>MVP</small>
+              </span>
+            ) : (
+              <span>
+                <b>{number(played)}</b> <small>{text("ván", "games")}</small>
+              </span>
+            )}
+            {mvps > 0 && counted && <small>{text(`${number(played)} ván`, `${number(played)} games`)}</small>}
           </span>
-          {mvps > 0 && <small>{number(mvps)} MVP</small>}
-        </span>
-      </Tip>
+        </Tip>
+      )}
     </span>
   )
 }
@@ -93,7 +104,7 @@ const rosterOrder = (row: RosterMembershipContent) =>
  * One member of a roster: the lane as its mark, the nickname with the captain's mark and the standing when it is not a
  * starter, then what they did at the competition. The nickname shows the player at a glance before it opens their page.
  */
-function Member({ view, row }: { view: CompetitionView; row: RosterMembershipContent }) {
+function Member({ view, row, full }: { view: CompetitionView; row: RosterMembershipContent; full: number }) {
   const { text } = useStreamLocale()
   const lane = row.lane ? text(LANE_NAMES[row.lane][0], LANE_NAMES[row.lane][1]) : null
   // A starter's lane is said by its mark; only a player who does not start says their standing.
@@ -121,7 +132,7 @@ function Member({ view, row }: { view: CompetitionView; row: RosterMembershipCon
         {row.captain && <CaptainBadge />}
         {standing && <small className="tn-squad-standing">{standing}</small>}
       </span>
-      <SeatGames view={view} playerId={row.playerId} />
+      <SeatGames view={view} playerId={row.playerId} full={full} />
     </li>
   )
 }
@@ -254,6 +265,9 @@ export function Squad({
   const team = teams[teamId]
   const name = team?.name || text("Đội chưa có thông tin", "No team information yet")
   const roster = rosters.filter((row) => row.teamId === teamId).sort((a, b) => rosterOrder(a) - rosterOrder(b))
+  const lineups = useQuery(lineupsQuery(view.id))
+  // The most games any of its players played: a player who played that many needs no count of their own.
+  const full = lineups.data ? Math.max(0, ...roster.map((row) => playerGames(lineups.data, row.playerId).played)) : 0
   const staff = teamStaff(tournament.staff, teamId, people, staffRoles)
   // A phone shows the starters first; who sits on the bench and the staff open on asking.
   const aside = roster.filter((row) => row.status && row.status !== "ACTIVE").length + staff.length
@@ -348,7 +362,7 @@ export function Squad({
           {roster
             .filter((row) => !folded || !row.status || row.status === "ACTIVE")
             .map((row) => (
-              <Member key={`${row.playerId}:${row.lane}`} view={view} row={row} />
+              <Member key={`${row.playerId}:${row.lane}`} view={view} row={row} full={full} />
             ))}
           {!folded && staff.map((row) => <Staff key={`${row.pageId}:${row.role}`} row={row} />)}
         </ul>

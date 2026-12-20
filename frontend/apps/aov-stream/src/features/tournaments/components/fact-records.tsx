@@ -34,10 +34,13 @@ export function FactRecords({
   data,
   records: { teams, pairs, duels },
   title,
+  wide = false,
 }: {
   data: StatsData
   records: Records
   title?: string
+  /** Alone across its row: the lines run in two columns on a wide screen. */
+  wide?: boolean
 }) {
   const { text } = useStreamLocale()
   const names = namesOf(data.view, text)
@@ -93,7 +96,7 @@ export function FactRecords({
       note={text("ván thắng–thua", "games won–lost")}
       rank="part"
     >
-      <ol className="tn-fact-records">
+      <ol className="tn-fact-records" data-wide={wide || undefined}>
         {rows.map(({ key, to, heroes, teamId, words, note, wins, losses }) => (
           <FactRow
             key={key}
