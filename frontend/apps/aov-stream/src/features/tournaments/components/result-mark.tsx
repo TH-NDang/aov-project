@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { StreamMark } from "../../../components/stream-marks"
 import "./result-mark.css"
 
@@ -21,6 +22,21 @@ export function ResultMark({
   return (
     <span className={className ? `tn-result-mark ${className}` : "tn-result-mark"}>
       <StreamMark kind={won ? "victory" : "defeat"} look={compact ? "glyph" : undefined} inside={inside} />
+    </span>
+  )
+}
+
+/**
+ * A team's logo with the picture of how it came out of a game on its outer side, for a row of games where each game
+ * shows both teams: the side that lost steps back. `side` says which end of the row the team stands at, so the two
+ * pictures face outwards as the teams do on the board above. The row says the result in words, so screen readers skip
+ * the face; a press goes on to the link or the tab it stands in.
+ */
+export function ResultFace({ logo, won, side }: { logo: ReactNode; won: boolean; side: "a" | "b" }) {
+  return (
+    <span className="tn-result-face" data-side={side} data-lost={!won || undefined} aria-hidden="true">
+      {logo}
+      <ResultMark won={won} className="tn-result-face-mark" compact inside />
     </span>
   )
 }

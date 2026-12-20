@@ -68,6 +68,19 @@
   font-weight: 500;
   line-height: 24px;
 }
+/*
+ * On a game's page, how each side came out of that game, under its name: the score beside is the match's. It keeps to
+ * the side's edge of the board, under the name on a phone.
+ */
+.tn-duel-result {
+  --result-mark-size: 17px;
+  display: flex;
+  width: fit-content;
+  margin-top: 10px;
+}
+.tn-duel-team[data-side="a"] .tn-duel-result {
+  margin-left: auto;
+}
 /* A team with a published page opens it from its name. */
 .tn-duel-team a:hover {
   text-decoration: underline;
@@ -164,21 +177,6 @@
   align-items: center;
   gap: 7px;
 }
-/*
- * On a game's page, who won it: its logo, its name and VICTORY, quieter than the score of the match above. The head
- * stands on its dark picture in both themes, so the word keeps the bright gold of the dark page.
- */
-.tn-duel-won {
-  --stream-image-size: 20px;
-  --stream-image-radius: 5px;
-  --result-victory-top: var(--aov-victory-shine);
-  --result-victory: var(--aov-medal-gold);
-  --result-mark-size: 13px;
-  color: #fff;
-}
-.tn-duel-won > b {
-  font-weight: 700;
-}
 .tn-duel-facts > a {
   min-height: 36px;
   color: #fff;
@@ -227,8 +225,14 @@
 .tn-track > a:focus-visible {
   outline-offset: -3px;
 }
-.tn-track > * > span:last-child {
+.tn-track > * > span:not(.tn-result-face) {
   display: grid;
+}
+/* A game whose winner is known shows both teams around its number, as the board above does. */
+.tn-track > :has(> .tn-result-face) {
+  --stream-image-size: 28px;
+  gap: 12px;
+  padding-inline: 12px;
 }
 .tn-track strong {
   color: #fff;
@@ -460,6 +464,19 @@ html[data-room] .tn-scorebar {
     min-height: 56px;
     gap: 8px;
     padding: 6px 12px;
+  }
+  .tn-track > :has(> .tn-result-face) {
+    --stream-image-size: 22px;
+    --result-face-mark: 10px;
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .tn-duel-result {
+    --result-mark-size: 12px;
+    margin-top: 6px;
+  }
+  .tn-duel-team[data-side] .tn-duel-result {
+    margin-inline: auto;
   }
 }
 @media (max-width: 379.98px) {

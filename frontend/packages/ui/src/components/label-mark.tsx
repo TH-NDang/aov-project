@@ -30,6 +30,15 @@ export type LabelMarkFace = {
   plain?: boolean
 }
 
+/**
+ * How a team came out of a game, as the game says it when it ends: VICTORY in the gold of an honour for the team that
+ * won it, DEFEAT in plain steel for the one that lost it. Every app that shows a game's result uses these two.
+ */
+export const RESULT_FACES = {
+  victory: { word: "VICTORY", glyph: "victory", tone: "gold" },
+  defeat: { word: "DEFEAT", glyph: "defeat", tone: "steel", plain: true },
+} as const satisfies Record<"victory" | "defeat", LabelMarkFace>
+
 const GLYPH_SIZE = { small: 20, large: 44 } as const
 const SOCKET_SIZE = { small: 18, large: 34 } as const
 
