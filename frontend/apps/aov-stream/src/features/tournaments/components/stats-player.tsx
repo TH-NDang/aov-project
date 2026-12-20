@@ -14,6 +14,7 @@ import { statsHref } from "../../../lib/statistics-routes"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { GameCells } from "./game-marks"
 import { HeroPortrait } from "./hero-portrait"
+import { PlayerHeroKit } from "./player-hero-kit"
 import { LaneFoes, SeasonGames } from "./season-games"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
@@ -225,6 +226,12 @@ export function StatsPlayer({ data, season }: { data: StatsData; season: PlayerS
                 part={part}
                 most={mostHero}
               >
+                <PlayerHeroKit
+                  competitionId={view.id}
+                  hero={part.hero}
+                  playerId={line.playerId}
+                  games={mine.map(({ game }) => game.id)}
+                />
                 <LaneFoes foes={laneFoes(mine)} />
                 <SeasonGames view={view} games={mine} name={listName(`hero:${part.hero.key}`)} hero={false} />
                 <OpenLinks
