@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, useNavigate, useNavigationType } from "react-router"
 import { Sheet, SheetContent, SheetTitle } from "@aov/ui/components/sheet"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { NoGlances } from "../../../components/no-glances"
 import type { Step } from "../../../components/place-trail"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -44,6 +45,7 @@ function panelAt(data: StatsData, address: string | null, text: (vi: string, en:
   const panel = statsPanel(params)
   if (panel === "heroes") return text("Tướng", "Heroes")
   if (panel === "hero") return heroByKey(data.whole, params.get("hero"))?.name ?? null
+  if (panel === "player") return namesOf(data.view, text).player(params.get("profile")!)
   if (panel === "team") return namesOf(data.view, text).team(params.get("club")!)
   if (panel === "mvps") return "MVP"
   if (panel === "found") return text("Các ván", "Games")
@@ -55,7 +57,8 @@ function panelAt(data: StatsData, address: string | null, text: (vi: string, en:
  * panel from the right on a wide screen, with the statistics dimmed behind it; a page over them on a phone, with "‹" at
  * its top. Its head steps to the ones before and after, and back to the panel it was opened from, which comes back
  * scrolled where the reader left it. Closing it goes back to the statistics behind, through the panels opened on the
- * way. Only the panel scrolls while it is open; on a phone its faces lead straight to their hero, with no sheet over it.
+ * way. Only the panel scrolls while it is open; on a phone its faces and names lead straight to their hero or page,
+ * with no sheet over it.
  */
 export function StatsPanel({ data, page, behind }: { data: StatsData; page: PanelPage | null; behind: string }) {
   const { text } = useStreamLocale()
@@ -166,7 +169,13 @@ export function StatsPanel({ data, page, behind }: { data: StatsData; page: Pane
               onScroll={(event) => scrolls.current.set(shown.key, event.currentTarget.scrollTop)}
             >
               <BansUnknown data={data} />
-              {compact ? <NoHeroGlances>{shown.body}</NoHeroGlances> : shown.body}
+              {compact ? (
+                <NoHeroGlances>
+                  <NoGlances>{shown.body}</NoGlances>
+                </NoHeroGlances>
+              ) : (
+                shown.body
+              )}
             </div>
           </>
         )}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from "react"
 import { Link } from "react-router"
 import { FoldTile } from "../../../components/fold-button"
-import { EntityPageLink } from "../../../components/go-link"
+import { GoLink } from "../../../components/go-link"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { poolLanes } from "../../../lib/club-model"
 import { gamesText, recordText, score } from "../../../lib/feed-words"
@@ -37,7 +37,9 @@ function Pool({ data, teamId, pool }: { data: StatsData; teamId: string; pool: P
   const games = gamesText(pool.games, text, languageTag)
   return (
     <section className="tn-club-pool">
-      <h4>{known ? <EntityPageLink kind="PLAYER" id={pool.playerId} name={name} /> : name}</h4>
+      <h4>
+        {known ? <GoLink to={statsHref(view.id, { player: pool.playerId, scope: period?.key })}>{name}</GoLink> : name}
+      </h4>
       <p>
         {text(`${count} tướng, `, `${count} ${count === 1 ? "hero" : "heroes"}, `)}
         {known ? (

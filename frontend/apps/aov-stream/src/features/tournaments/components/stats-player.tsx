@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from "react"
 import { Link } from "react-router"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
-import { EntityPageLink, EntityPicture } from "../../../components/go-link"
+import { EntityPageLink } from "../../../components/go-link"
 import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
@@ -167,13 +167,11 @@ export function StatsPlayer({
         className="tn-player-head"
       >
         <div className="tn-player-who">
-          <EntityPicture kind="PLAYER" id={line.playerId}>
-            {person?.photoUrl ? (
-              <StreamImage src={person.photoUrl} name={name} />
-            ) : (
-              <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
-            )}
-          </EntityPicture>
+          {person?.photoUrl ? (
+            <StreamImage src={person.photoUrl} name={name} />
+          ) : (
+            <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
+          )}
           <div>
             <p className="tn-player-where">
               {line.lane && (
@@ -185,7 +183,7 @@ export function StatsPlayer({
               {team && line.teamId && <EntityPageLink kind="TEAM" id={line.teamId} name={team.name} />}
             </p>
             <h2>
-              <EntityPageLink kind="PLAYER" id={line.playerId} name={name} />
+              <EntityPageLink kind="PLAYER" id={line.playerId} name={name} still />
             </h2>
           </div>
         </div>
