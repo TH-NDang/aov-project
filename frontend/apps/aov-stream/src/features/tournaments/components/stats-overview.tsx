@@ -14,6 +14,7 @@ import { gamesTell, StatsHighlights } from "./stats-highlights"
 import { StatsGroup } from "./stats-group"
 import { StatsBar } from "./stats-parts"
 import { StatsTeams } from "./stats-teams"
+import { StatsPlayers } from "./stats-players"
 import { Tip } from "../../../components/stream-tip"
 import "./stats-overview.css"
 
@@ -63,6 +64,7 @@ export function StatsOverview({ data }: { data: StatsData }) {
           <StatsHighlights data={data} kind="heroes" />
         </StatsGroup>
       )}
+      <StatsPlayers data={data} />
       {told && (
         <StatsGroup title={text("Ván đấu", "Games")}>
           <StatsHighlights data={data} kind="games" />

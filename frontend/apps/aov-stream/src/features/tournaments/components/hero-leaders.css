@@ -12,12 +12,13 @@
   --fate-height: 10px;
   display: grid;
   min-width: 0;
-  grid-template-columns: var(--portrait) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  grid-template-columns: var(--portrait) minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
   grid-template-areas:
-    "face name"
-    "face fact";
-  column-gap: 20px;
+    "face name figure"
+    "face bar bar";
+  align-items: center;
+  gap: 14px 20px;
   padding: 24px;
   color: rgb(255 255 255 / 86%);
   font-size: 13px;
@@ -40,7 +41,7 @@
 .tn-leader-name {
   display: grid;
   min-width: 0;
-  align-content: end;
+  align-content: center;
   grid-area: name;
   text-wrap: balance;
 }
@@ -51,7 +52,35 @@
   line-height: 28px;
   letter-spacing: -0.01em;
 }
-/* The leaders stand as tall as the tallest, so their bars meet on one line at the foot whatever their sentences. */
+/* What a leader leads by, as one large figure at the end of its name; the whole sentence says it when pointed at. */
+.tn-leader-figure {
+  display: grid;
+  justify-items: end;
+  grid-area: figure;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-leader-figure > b {
+  color: #fff;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+.tn-leader-figure > small {
+  color: rgb(255 255 255 / 70%);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+/* The bars of the three leaders meet on one line at the foot whatever their names. */
+.tn-leader-bar {
+  display: grid;
+  align-self: end;
+  grid-area: bar;
+}
+/* A phone's leader: one short figure over its bar, which meets the others on one line at the foot. */
 .tn-leader-fact {
   display: grid;
   min-width: 0;
@@ -65,19 +94,15 @@
   color: #fff;
   font-weight: 700;
 }
-/* Short of room, the sentence and its bar take the whole width under the portrait and the name. */
+/* Short of room, the bar takes the whole width under the portrait, the name and the figure. */
 @media (max-width: 1159.98px) {
   .tn-leader {
     --portrait: 64px;
     grid-template-areas:
-      "face name"
-      "fact fact";
-    row-gap: 12px;
-    column-gap: 14px;
+      "face name figure"
+      "bar bar bar";
+    gap: 12px 14px;
     padding: 20px;
-  }
-  .tn-leader-name {
-    align-content: center;
   }
 }
 /*

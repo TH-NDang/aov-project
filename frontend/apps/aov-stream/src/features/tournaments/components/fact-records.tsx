@@ -30,7 +30,15 @@ type RecordRow = {
  * side and one against another, each on a line that says which in its words, with its games won and lost. Every line
  * shows both of its pair, the team as its logo.
  */
-export function FactRecords({ data, records: { teams, pairs, duels } }: { data: StatsData; records: Records }) {
+export function FactRecords({
+  data,
+  records: { teams, pairs, duels },
+  title,
+}: {
+  data: StatsData
+  records: Records
+  title?: string
+}) {
   const { text } = useStreamLocale()
   const names = namesOf(data.view, text)
   const scope = data.period?.key
@@ -81,7 +89,7 @@ export function FactRecords({ data, records: { teams, pairs, duels } }: { data: 
   ]
   return (
     <Section
-      title={text("Bộ đôi nổi bật", "Standout pairs")}
+      title={title ?? text("Bộ đôi nổi bật", "Standout pairs")}
       note={text("ván thắng–thua", "games won–lost")}
       rank="part"
     >

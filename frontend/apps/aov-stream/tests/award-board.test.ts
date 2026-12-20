@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionView, Lane, RosterMembershipContent, TournamentAward } from "@aov/community-contracts"
-import { awardGroups, titleLane } from "../src/lib/award-board.ts"
+import { awardGroups, awardWeek, awardWeeks, titleLane } from "../src/lib/award-board.ts"
 import { competition } from "./fixtures/competition.ts"
 
 /** A competition whose rosters give each player the lane written beside them. */
@@ -92,4 +92,51 @@ test("several players of a title the roster gives one lane, or none, stay as the
   assert.equal(shape(view, shared)[0]!.lineup, false)
   const unknown = [award("Tân binh xuất sắc", "X"), award("Tân binh xuất sắc", "Y")]
   assert.equal(shape(view, unknown)[0]!.lineup, false)
+})
+
+test("a weekly award names its week and whether it names the best player or the best line-up", () => {
+  assert.deepEqual(awardWeek("MVP of the Week 3"), { week: 3, best: "player" })
+  assert.deepEqual(awardWeek("Player of The Week 12"), { week: 12, best: "player" })
+  assert.deepEqual(awardWeek("MVP tuần 6"), { week: 6, best: "player" })
+  assert.deepEqual(awardWeek("MVP of Week 9 (Playoffs)"), { week: 9, best: "player" })
+  assert.deepEqual(awardWeek("Best Line-up of The Week 2"), { week: 2, best: "lineup" })
+  assert.deepEqual(awardWeek("Best Lineup of Week 4"), { week: 4, best: "lineup" })
+  assert.deepEqual(awardWeek("Team of the Week 1"), { week: 1, best: "lineup" })
+  assert.deepEqual(awardWeek("Đội hình tiêu biểu tuần 5"), { week: 5, best: "lineup" })
+  assert.equal(awardWeek("MVP of Swiss Stage Week 1"), null)
+  assert.equal(awardWeek("MVP of The Group Stage 2 (Week 7)"), null)
+  assert.equal(awardWeek("Best Jungle - Matchweek 3"), null)
+  assert.equal(awardWeek("Finals MVP"), null)
+})
+
+test("weekly awards make one row a week, the latest first, the line-up in lane order", () => {
+  const view = withRosters([
+    ["x", "vit", "Vit", "TOP"],
+    ["x", "fish", "Fish", "MID"],
+    ["y", "khang", "Khang", "SUPPORT"],
+  ])
+  const groups = awardGroups(view, [
+    award("Finals MVP", "Fish"),
+    award("MVP of the Week 1", "Vit"),
+    award("Team of the Week 1", "Khang"),
+    award("Team of the Week 1", "Fish"),
+    award("Team of the Week 1", "Vit"),
+    award("MVP tuần 2", "Khang"),
+  ])
+  const { weeks, rest } = awardWeeks(groups)
+  assert.deepEqual(
+    rest.map(({ title }) => title),
+    ["Finals MVP"],
+  )
+  assert.deepEqual(
+    weeks.map(({ week, players, lineup }) => ({
+      week,
+      players: players.map(({ award: { recipientName } }) => recipientName),
+      lineup: lineup.map(({ award: { recipientName }, lane }) => `${recipientName}:${lane}`),
+    })),
+    [
+      { week: 2, players: ["Khang"], lineup: [] },
+      { week: 1, players: ["Vit"], lineup: ["Vit:TOP", "Fish:MID", "Khang:SUPPORT"] },
+    ],
+  )
 })

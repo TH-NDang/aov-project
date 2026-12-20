@@ -79,8 +79,8 @@
 }
 .tn-squad-roster > li {
   display: grid;
-  /* The name keeps its width; a long standing wraps at the end of the row instead of running over it. */
-  grid-template-columns: 24px minmax(min-content, 1fr) minmax(0, max-content);
+  /* The lane mark, the name, then what the player did or the staff's role at the end of the row. */
+  grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   min-height: 42px;
@@ -89,12 +89,45 @@
   font-weight: 600;
   line-height: 20px;
 }
-.tn-squad-roster > li + li {
-  border-top: 1px solid var(--hub-border);
+/* Rows stand without lines between them; the staff follow the players, set apart by a dashed line. */
+.tn-squad-roster > li:not([data-staff]) + li[data-staff] {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--hub-border);
 }
-/* The staff follow the players, set apart by a dashed line. */
-.tn-squad-roster > li[data-staff] {
-  border-top-style: dashed;
+/* The heroes a player played most at the competition, then their games and MVPs, at the end of the row. */
+.tn-squad-games {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tn-squad-heroes {
+  --portrait: 28px;
+  --portrait-radius: 7px;
+  display: flex;
+  gap: 4px;
+}
+.tn-squad-heroes > span {
+  border-radius: 7px;
+}
+.tn-squad-played {
+  display: grid;
+  min-width: 44px;
+  justify-items: end;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-squad-played b {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.tn-squad-roster .tn-squad-played small {
+  font-size: 12px;
+  line-height: 14px;
+}
+.tn-squad-name > .tn-squad-standing {
+  margin-left: 8px;
 }
 .tn-squad-name {
   display: inline-flex;
@@ -142,53 +175,16 @@
     --stream-image-size: 60px;
     padding: 14px;
   }
-  /*
-   * On a phone the roster stands in two columns, each player by the mark of the lane, which says the lane without its
-   * word; only a player who does not start, and the staff, say their standing, under the name.
-   */
+  /* On a phone the roster keeps one column, so every row has room for the heroes a player played most. */
   .tn-squad-roster {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 14px;
     padding: 4px 14px 8px;
   }
   .tn-squad-roster > li {
-    grid-template-columns: 24px minmax(0, 1fr);
     gap: 0 8px;
     min-height: 40px;
-    padding-block: 4px;
+    padding-block: 2px;
   }
-  .tn-squad-roster > li + li {
-    border-top: 0;
+  .tn-squad-heroes {
+    --portrait: 26px;
   }
-  .tn-squad-roster > li:nth-child(n + 3) {
-    border-top: 1px solid var(--hub-border);
-  }
-  .tn-squad-roster > li[data-staff]:nth-child(n + 3) {
-    border-top-style: dashed;
-  }
-  /* Two staff or more start a row of their own under the players; a lone coach keeps the cell beside the last one. */
-  .tn-squad-roster:has(> li[data-staff] ~ li[data-staff]) > li:not([data-staff]) + li[data-staff] {
-    grid-column-start: 1;
-    border-top: 1px dashed var(--hub-border);
-  }
-  .tn-squad-roster > li > small {
-    grid-column: 2;
-  }
-}
-/*
- * A starter's lane is said by its mark, which names it when pointed at, so its word is left to screen readers; only a
- * player who does not start, and the staff, say their standing. A row holds the words it hides, so a card slid out of
- * view keeps them inside it.
- */
-.tn-squad-roster > li {
-  position: relative;
-}
-.tn-squad-roster > li:not([data-bench], [data-staff]) > small {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

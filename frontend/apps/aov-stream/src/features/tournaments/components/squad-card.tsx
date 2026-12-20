@@ -32,6 +32,52 @@ import "./squad-card.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { StreamIcon } from "../../../components/stream-icon"
 import { Tip } from "../../../components/stream-tip"
+import { useQuery } from "@tanstack/react-query"
+import { playerGames } from "../../../lib/player-games"
+import { lineupsQuery } from "../../../lib/tournament-api"
+import { HeroPortrait } from "./hero-portrait"
+
+/**
+ * What a player did at the competition, at the end of their row: the heroes they played most, then their games and the
+ * games that named them MVP; each says its games, and the games their wins, when pointed at. A player without a
+ * published game keeps the cell empty.
+ */
+function SeatGames({ view, playerId }: { view: CompetitionView; playerId: string }) {
+  const { text, languageTag } = useStreamLocale()
+  const lineups = useQuery(lineupsQuery(view.id))
+  if (!lineups.data) return <span />
+  const { played, won, mvps, most } = playerGames(lineups.data, playerId)
+  if (!played) return <span />
+  const number = (value: number) => value.toLocaleString(languageTag)
+  return (
+    <span className="tn-squad-games">
+      <span className="tn-squad-heroes">
+        {most.map(({ hero, count }) => (
+          <Tip
+            key={hero.id ?? hero.name}
+            label={hero.name}
+            line={text(`${number(count)} ván`, `${number(count)} games`)}
+          >
+            <span tabIndex={0}>
+              <HeroPortrait hero={hero} />
+            </span>
+          </Tip>
+        ))}
+      </span>
+      <Tip
+        label={text(`${number(played)} ván, thắng ${number(won)}`, `${number(played)} games, won ${number(won)}`)}
+        line={mvps ? text(`MVP ở ${number(mvps)} ván`, `MVP in ${number(mvps)} games`) : undefined}
+      >
+        <span className="tn-squad-played" tabIndex={0}>
+          <span>
+            <b>{number(played)}</b> <small>{text("ván", "games")}</small>
+          </span>
+          {mvps > 0 && <small>{number(mvps)} MVP</small>}
+        </span>
+      </Tip>
+    </span>
+  )
+}
 
 const LANE_ORDER: Lane[] = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
 const ROSTER_ORDER = ["ACTIVE", "SUBSTITUTE", "UNKNOWN", "INACTIVE"]
@@ -41,19 +87,20 @@ const rosterOrder = (row: RosterMembershipContent) =>
   ROSTER_ORDER.indexOf(row.status ?? "UNKNOWN") * 10 + (row.lane ? LANE_ORDER.indexOf(row.lane) : 9)
 
 /**
- * One member of a roster: the lane as its mark, the nickname with the captain's mark, and the standing when it is not a
- * starter. The nickname shows the player at a glance before it opens their page.
+ * One member of a roster: the lane as its mark, the nickname with the captain's mark and the standing when it is not a
+ * starter, then what they did at the competition. The nickname shows the player at a glance before it opens their page.
  */
 function Member({ view, row }: { view: CompetitionView; row: RosterMembershipContent }) {
   const { text } = useStreamLocale()
   const lane = row.lane ? text(LANE_NAMES[row.lane][0], LANE_NAMES[row.lane][1]) : null
+  // A starter's lane is said by its mark; only a player who does not start says their standing.
   const standing =
-    row.status === "SUBSTITUTE"
-      ? text("Dự bị", "Substitute")
-      : row.status === "INACTIVE"
-        ? text("Không thi đấu", "Inactive")
-        : row.status === "ACTIVE"
-          ? lane
+    row.status === "ACTIVE"
+      ? null
+      : row.status === "SUBSTITUTE"
+        ? text("Dự bị", "Substitute")
+        : row.status === "INACTIVE"
+          ? text("Không thi đấu", "Inactive")
           : text("Chưa xác nhận", "Unconfirmed")
   return (
     <li data-bench={(row.status && row.status !== "ACTIVE") || undefined}>
@@ -69,8 +116,9 @@ function Member({ view, row }: { view: CompetitionView; row: RosterMembershipCon
           name={view.content.players[row.playerId]?.nickname || text("Tuyển thủ", "Player")}
         />
         {row.captain && <CaptainBadge />}
+        {standing && <small className="tn-squad-standing">{standing}</small>}
       </span>
-      <small>{standing}</small>
+      <SeatGames view={view} playerId={row.playerId} />
     </li>
   )
 }

@@ -6,7 +6,6 @@ import { clubOrder, seasonStages } from "../../../lib/club-model"
 import { settledPlaces } from "../../../lib/settled-places"
 import { teamRecords } from "../../../lib/team-draft-model"
 import { useFold } from "../../../lib/use-fold"
-import { ClubMvps } from "./club-mvps"
 import { ClubRow, ClubRowHead, placeRoom } from "./club-row"
 import { GameTallyLegend } from "./game-marks"
 import { Section } from "./section"
@@ -79,7 +78,6 @@ export function StatsTeams({ data }: { data: StatsData }) {
           more={text(`Xem thêm ${fold.rest} đội`, `Show ${fold.rest} more ${fold.rest === 1 ? "team" : "teams"}`)}
         />
       </Section>
-      <ClubMvps data={data} />
     </StatsGroup>
   )
 }

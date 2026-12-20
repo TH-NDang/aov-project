@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react"
 import type { CompetitionStage, CompetitionView, DraftRule, StagePatch } from "@aov/community-contracts"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { playedOrder } from "@aov/community-contracts/match-honours"
@@ -35,6 +36,7 @@ function Patch({ patch }: { patch: StagePatch }) {
   const name = patch.name || (day ? text(`Bản ${day}`, `Patch of ${day}`) : text("Bản cập nhật", "Game update"))
   return (
     <li>
+      {patch.label && <span className="tn-format-when">{patch.label}</span>}
       {patch.patchId ? (
         // A line that points to the Wiki opens the patch's card there, with the way to its page.
         <PatchPeek
@@ -49,7 +51,6 @@ function Patch({ patch }: { patch: StagePatch }) {
         <strong>{name}</strong>
       )}
       <span className="tn-patch-facts">
-        {patch.label && <span>{patch.label}</span>}
         {patch.seasonName && <span>{patch.seasonName}</span>}
         {patch.name && day && <span>{text(`ra mắt ${day}`, `released ${day}`)}</span>}
       </span>
@@ -102,8 +103,8 @@ function stageRules(stage: CompetitionStage, board: RecordBoard | null, text: (v
 }
 
 /**
- * How a competition is played: each stage in order as a card with its dates, its rules and the game updates used in
- * it. A stage played on records says so with its rounds, as Swiss stages are often stored without a named format.
+ * How a competition is played, as one board read left to right in time: each stage over the columns of the game
+ * updates used in it, its own rules under its name, and the rules every stage shares said once at the foot.
  */
 export function CompetitionFormat({ view }: { view: CompetitionView }) {
   const { text, languageTag } = useStreamLocale()
@@ -112,54 +113,79 @@ export function CompetitionFormat({ view }: { view: CompetitionView }) {
   const phases = new Map(stagePhases(view).map((phase) => [phase.stage.code, phase]))
   const day = (value: string) => formatCalendarDate(value, undefined, languageTag)
   const patched = plan.stages.some((stage) => !!stage.patches?.length)
+  const stages = playedOrder(plan.stages, plan.matches).map((stage) => {
+    const board = recordBoard(view, stage)
+    return { stage, board, rules: stageRules(stage, board, text) }
+  })
+  const shared = stages[0]!.rules.filter(
+    (rule) => stages.length > 1 && stages.every(({ rules }) => rules.includes(rule)),
+  )
+  const columns = stages.reduce((sum, { stage }) => sum + Math.max(1, stage.patches?.length ?? 0), 0)
+  let at = 1
   return (
     <Section title={patched ? text("Thể thức và bản cập nhật", "Format and game updates") : text("Thể thức", "Format")}>
-      <ol className="tn-format">
-        {playedOrder(plan.stages, plan.matches).map((stage) => {
+      <div className="tn-format-board" style={{ "--format-columns": columns } as CSSProperties}>
+        {stages.map(({ stage, board, rules }) => {
           const phase = phases.get(stage.code)
-          const board = recordBoard(view, stage)
-          const rules = stageRules(stage, board, text)
+          const span = Math.max(1, stage.patches?.length ?? 0)
+          const column = at
+          at += span
           const type = board
             ? text(`Swiss (${board.rounds} lượt)`, `Swiss (${board.rounds} rounds)`)
             : codeName(STAGE_FORMAT_NAMES, stage.format, text)
+          const own = rules.filter((rule) => !shared.includes(rule))
           return (
-            <li key={stage.code}>
+            <section
+              key={stage.code}
+              className="tn-format-stage"
+              style={{ "--stage-column": column, "--stage-span": span } as CSSProperties}
+            >
               <header>
                 <h3>{stageName(stage.name)}</h3>
                 <p>
+                  {phase?.startsOn && phase.endsOn && (
+                    <span>
+                      <StreamIcon name="calendar" size={14} />
+                      {phase.startsOn === phase.endsOn
+                        ? day(phase.startsOn)
+                        : `${day(phase.startsOn)} – ${day(phase.endsOn)}`}
+                    </span>
+                  )}
                   {type && <span>{type}</span>}
                   <span>
                     <BestOf games={stage.bestOf} />
                   </span>
-                  {phase?.startsOn && phase.endsOn && (
-                    <span>
-                      {phase.undated
-                        ? text(`Từ ${day(phase.startsOn)}`, `From ${day(phase.startsOn)}`)
-                        : phase.startsOn === phase.endsOn
-                          ? day(phase.startsOn)
-                          : `${day(phase.startsOn)} – ${day(phase.endsOn)}`}
-                    </span>
-                  )}
                 </p>
               </header>
-              {rules.length > 0 && (
+              {own.length > 0 && (
                 <ul className="tn-format-rules">
-                  {rules.map((rule) => (
+                  {own.map((rule) => (
                     <li key={rule}>{rule}</li>
                   ))}
                 </ul>
               )}
               {!!stage.patches?.length && (
-                <ul className="tn-patches" aria-label={text("Bản cập nhật đã dùng", "Game updates used")}>
+                <ul className="tn-format-patches" aria-label={text("Bản cập nhật đã dùng", "Game updates used")}>
                   {stage.patches.map((patch, index) => (
-                    <Patch key={index} patch={patch} />
+                    <Patch
+                      key={index}
+                      patch={patch.label?.trim() === stageName(stage.name) ? { ...patch, label: null } : patch}
+                    />
                   ))}
                 </ul>
               )}
-            </li>
+            </section>
           )
         })}
-      </ol>
+      </div>
+      {shared.length > 0 && (
+        <p className="tn-format-shared">
+          <b>{text("Cả giải", "Every stage")}</b>
+          {shared.map((rule) => (
+            <span key={rule}>{rule}</span>
+          ))}
+        </p>
+      )}
     </Section>
   )
 }
