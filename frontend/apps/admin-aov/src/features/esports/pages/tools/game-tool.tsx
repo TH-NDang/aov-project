@@ -25,6 +25,7 @@ import { GameVideoRow, type KeptVideo, type VideoScope } from "./game-video-row"
 import { PauseRows } from "./pause-rows"
 import { PublicCopy } from "./public-copy"
 import { SourceCorrectionRows } from "./source-correction-rows"
+import { ResultMark } from "../../components/result-mark"
 import "./game-tool.css"
 
 /** Everything about a game that is no draft, no line-up and no moment, one row for each thing. */
@@ -158,6 +159,7 @@ function Review({ desk, issues }: { desk: GameDesk; issues: TimingIssue[] }) {
 
 const SIDES: readonly Side[] = ["BLUE", "RED"]
 
+/** The team that won the game, chosen by pressing it; once one is recorded, each team wears VICTORY or DEFEAT. */
 function WinnerRow({ desk }: { desk: GameDesk }) {
   const { view, editable, entry } = desk
   const name = (side: Side) => view.sides[side].team.shortName
@@ -188,12 +190,16 @@ function WinnerRow({ desk }: { desk: GameDesk }) {
               onClick={() => void choose(side)}
             >
               <TeamLogo team={view.sides[side].team} size={20} /> {name(side)}
+              {view.winner && <ResultMark won={view.winner === side} compact inside />}
             </button>
           ))
         ) : view.winner ? (
-          <span className="inline-flex items-center gap-1.5 font-semibold">
-            <TeamLogo team={view.sides[view.winner].team} size={20} /> {name(view.winner)}
-          </span>
+          SIDES.map((side) => (
+            <span key={side} className="esp-gt-team" data-side={side} data-won={view.winner === side || undefined}>
+              <TeamLogo team={view.sides[side].team} size={20} /> {name(side)}
+              <ResultMark won={view.winner === side} compact />
+            </span>
+          ))
         ) : (
           <span className="esp-gt-none">Chưa ghi</span>
         )}

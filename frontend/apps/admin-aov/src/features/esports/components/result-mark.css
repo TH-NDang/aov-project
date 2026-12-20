@@ -1,0 +1,11 @@
+/* In the components layer so Tailwind utilities on the same elements can still override. */
+@layer components {
+  /* VICTORY or DEFEAT (or its picture alone) beside a team of a game, at the size its place asks for. */
+  .esp-result-mark {
+    --aov-mark-size: var(--result-mark-size, 11px);
+    --aov-mark-glyph: calc(var(--result-mark-size, 11px) * 1.5);
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+}
