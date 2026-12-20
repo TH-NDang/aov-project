@@ -14,8 +14,8 @@ export type TrailMeasures = {
 export type TrailLeg = { key: string; d: string; fell: boolean }
 
 /**
- * How far before the card it falls into a fall's line runs down: nearer than the turn of the ways between winners,
- * which run down the middle of the gap, so the two never lie on each other.
+ * How far from a card a fall's line runs down: nearer than the turn of the ways between winners, which run down the
+ * middle of the gap, so the two never lie on each other.
  */
 export const FALL_RUN = 8
 
@@ -23,8 +23,8 @@ export const FALL_RUN = 8
  * A team's way through the bracket as one path per step. A step it won lies on the connector drawn for it: out of the
  * middle of the card, one turn in the middle of the gap, level into the row of its side. A fall to the lower bracket
  * leaves the row it lost on and runs down just before the card it falls into. That card often stands in the same column,
- * as the lower lane is drawn from the first one: there the line steps out of the card's front, runs down before the
- * column and turns back into the card it falls into, square like every other line of the bracket.
+ * as the lower lane is drawn from the first one: there the line steps out of the card's back, runs down the gap
+ * behind the column and turns back into the back of the card it falls into, square like every other line.
  */
 export function trailLegs(stops: JourneyStop[], { card, gap, height, head, top }: TrailMeasures): TrailLeg[] {
   const quarter = (height - head) / 4
@@ -39,9 +39,12 @@ export function trailLegs(stops: JourneyStop[], { card, gap, height, head, top }
       const turn = to.x - gap / 2
       return { key, d: `M${x(before) + card} ${middle(before)}H${turn}V${to.y}H${to.x}`, fell: false }
     }
-    const down = to.x - FALL_RUN
-    const from = stop.node.column > before.node.column ? x(before) + card : x(before)
-    return { key, d: `M${from} ${row(before)}H${down}V${to.y}H${to.x}`, fell: true }
+    const back = x(before) + card
+    if (stop.node.column <= before.node.column) {
+      const into = x(stop) + card
+      return { key, d: `M${back} ${row(before)}H${back + FALL_RUN}V${to.y}H${into}`, fell: true }
+    }
+    return { key, d: `M${back} ${row(before)}H${to.x - FALL_RUN}V${to.y}H${to.x}`, fell: true }
   })
 }
 

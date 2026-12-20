@@ -2,12 +2,10 @@
 .tn-bracket-teams {
   margin-bottom: 16px;
 }
-/* A stage without a table: cards placed by column and row, tied by connectors. The room before the first column
-   holds the line of a team that falls to a lower round of that column. */
+/* A stage without a table: cards placed by column and row, tied by connectors. */
 .tn-bracket {
-  --bracket-front: 16px;
-  margin: -6px -6px -6px calc(-1 * var(--bracket-front));
-  padding: 6px 6px 12px var(--bracket-front);
+  margin: -6px;
+  padding: 6px 6px 12px;
   overflow-x: auto;
   container-type: inline-size;
   overscroll-behavior-x: contain;

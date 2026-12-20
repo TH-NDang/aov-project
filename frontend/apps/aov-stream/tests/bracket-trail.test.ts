@@ -24,12 +24,13 @@ const legs = (team: string) => trailLegs(teamJourney(layout, team), measures)
 const columnOf = (key: string) => layout.nodes.find((node) => node.entry.match.key === key)!.column
 const xs = (d: string) => [...d.matchAll(/[MH](-?[\d.]+)/g)].map((found) => Number(found[1]))
 
-test("a team that falls to a lower round of the same column steps out in front, runs down and turns back in", () => {
+test("a team that falls to a lower round of the same column steps out the back, runs down and turns back in", () => {
   assert.equal(columnOf("u1"), columnOf("l1"))
   const [fall] = legs("bme")
+  const back = columnOf("u1") * (CARD + GAP) + CARD
   assert.equal(fall!.fell, true)
-  assert.match(fall!.d, /^M[\d.-]+ [\d.]+H[\d.-]+V[\d.]+H[\d.-]+$/)
-  assert.deepEqual(xs(fall!.d), [0, -FALL_RUN, 0])
+  assert.match(fall!.d, /^M[\d.]+ [\d.]+H[\d.]+V[\d.]+H[\d.]+$/)
+  assert.deepEqual(xs(fall!.d), [back, back + FALL_RUN, back])
 })
 
 test("a fall to a later column leaves by the back and runs down just before the card it falls into", () => {
