@@ -45,15 +45,17 @@ function Team({ side }: { side: MatchSide }) {
       <EntityPicture kind="TEAM" id={side.teamId}>
         <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.name} />
       </EntityPicture>
-      <b title={side.fullName}>
-        {side.teamId && side.known ? (
-          <EntityPageLink kind="TEAM" id={side.teamId} name={side.fullName} plain>
-            {side.brief}
-          </EntityPageLink>
-        ) : (
-          side.brief
-        )}
-      </b>
+      <Tip label={side.fullName} cut>
+        <b>
+          {side.teamId && side.known ? (
+            <EntityPageLink kind="TEAM" id={side.teamId} name={side.fullName} plain>
+              {side.brief}
+            </EntityPageLink>
+          ) : (
+            side.brief
+          )}
+        </b>
+      </Tip>
     </span>
   )
 }
@@ -189,9 +191,11 @@ function Game({ game }: { game: PublishedGame }) {
         {mvp && (
           <span className="tn-peek-mvp">
             <MvpBadge label={text(`MVP ván ${number}`, `MVP of game ${number}`)} className="tn-peek-mvp-plate" />
-            <span title={mvp.name}>
-              <EntityPageLink kind="PLAYER" id={mvp.id} name={mvp.name} plain />
-            </span>
+            <Tip label={mvp.name} cut>
+              <span>
+                <EntityPageLink kind="PLAYER" id={mvp.id} name={mvp.name} plain />
+              </span>
+            </Tip>
           </span>
         )}
       </p>

@@ -1,4 +1,4 @@
-/* The lanes of the records, side by side on a wide page: winning records lean green, losing ones red. */
+/* The lanes of the records, side by side on a wide page, on plain ground: only the record says green or red. */
 .tn-records {
   display: grid;
   gap: 14px;
@@ -39,23 +39,20 @@
   list-style: none;
 }
 .tn-records-lanes > li {
-  --tn-lane: var(--hub-border-strong);
+  --tn-lane: var(--hub-text);
   display: grid;
   align-content: start;
   gap: 10px;
   padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--tn-lane) 45%, transparent);
+  border: 1px solid var(--hub-border);
   border-radius: var(--hub-radius-sm);
-  background: color-mix(in srgb, var(--tn-lane) 9%, var(--hub-bg));
+  background: var(--hub-bg);
 }
 .tn-records-lanes > [data-lean="up"] {
   --tn-lane: var(--hub-success);
 }
 .tn-records-lanes > [data-lean="down"] {
   --tn-lane: var(--hub-danger);
-}
-.tn-records-lanes > [data-ends] {
-  border-width: 2px;
 }
 .tn-records-lanes > [data-ends="OUT"] {
   opacity: 0.72;
@@ -66,7 +63,7 @@
   gap: 8px;
 }
 .tn-records-lanes header strong {
-  color: var(--hub-text);
+  color: var(--tn-lane);
   font-size: 24px;
   font-variant-numeric: tabular-nums;
   font-weight: 700;

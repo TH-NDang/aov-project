@@ -36,12 +36,27 @@ class SeriesPickRuleTest {
     }
 
     @Test
-    void theLastGameOfTheSeriesOpensEveryHeroAgain() {
+    void theLastGameOfABestOfSevenOpensEveryHeroAgain() {
         var first = game(1, ALPHA, List.of("Florentino"), BETA, List.of());
-        var decider = game(3, ALPHA, List.of("Florentino"), BETA, List.of());
+        var decider = game(7, ALPHA, List.of("Florentino"), BETA, List.of());
 
-        assertThat(SeriesPickRule.violations(decider, 3, List.of(first))).isEmpty();
-        assertThat(SeriesPickRule.violations(first, 3, List.of(decider))).isEmpty();
+        assertThat(SeriesPickRule.violations(decider, 7, List.of(first))).isEmpty();
+        assertThat(SeriesPickRule.violations(first, 7, List.of(decider))).isEmpty();
+    }
+
+    @Test
+    void theLastGameOfABestOfThreeOrFiveKeepsEveryHeroLocked() {
+        var first = game(1, ALPHA, List.of("Florentino"), BETA, List.of());
+        var lastOfThree = game(3, ALPHA, List.of("Florentino"), BETA, List.of());
+        var lastOfFive = game(5, ALPHA, List.of("Florentino"), BETA, List.of());
+
+        assertThat(SeriesPickRule.violations(lastOfThree, 3, List.of(first)))
+                .containsExactly("sides[0].participants[0].hero.usedInSeries");
+        assertThat(SeriesPickRule.violations(lastOfFive, 5, List.of(first)))
+                .containsExactly("sides[0].participants[0].hero.usedInSeries");
+        assertThat(SeriesPickRule.violations(first, 5, List.of(lastOfFive)))
+                .as("the last game of a best-of-five also holds back the games before it")
+                .containsExactly("sides[0].participants[0].hero.usedInSeries");
     }
 
     @Test

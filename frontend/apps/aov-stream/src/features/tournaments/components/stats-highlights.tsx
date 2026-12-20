@@ -28,7 +28,7 @@ function heroFacts(data: StatsData): (Fact | false)[] {
   const { feed, whole, period, records } = data
   const games = feed.games.length
   const told = {
-    teams: teamHeroRecords(feed, TEAM_RECORDS).filter(isTelling),
+    teams: teamHeroRecords(feed, TEAM_RECORDS).filter((record) => !record.playerId && isTelling(record)),
     pairs: pairRecords(records, "with", games).filter(isTelling),
     duels: pairRecords(records, "against", games).filter(isTelling),
   }
@@ -56,7 +56,7 @@ function gameFacts(data: StatsData, room: FactRoom): (Fact | false)[] {
   const sides = sidesOf(feed, whole)
   const turned = comebacks(feed)
   return [
-    sides.blue + sides.red > 0 && { key: "sides", height: 100, node: <FactSides data={data} sides={sides} /> },
+    sides.blue + sides.red > 0 && { key: "sides", height: 240, node: <FactSides data={data} sides={sides} /> },
     feed.games.some((game) => game.seconds) && {
       key: "lengths",
       height: room === "wide" ? 467 : 666,

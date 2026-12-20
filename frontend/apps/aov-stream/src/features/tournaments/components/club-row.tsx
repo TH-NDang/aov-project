@@ -38,7 +38,10 @@ export function ClubRowHead({ heroes, room }: { heroes: boolean; room?: PlaceRoo
   return (
     <>
       <div className="tn-club-row-head" data-heroes={heroes || undefined} data-placed={room} aria-hidden="true">
-        <span>{text("Đội", "Team")}</span>
+        <span>
+          {room && <span className="tn-club-row-head-place">{text("Hạng", "Place")}</span>}
+          {text("Đội", "Team")}
+        </span>
         <span>{text("Thắng–thua theo vòng (ván)", "Won–lost by stage (games)")}</span>
         {heroes && (
           <>

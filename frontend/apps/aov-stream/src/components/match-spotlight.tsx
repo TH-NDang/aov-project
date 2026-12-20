@@ -11,6 +11,7 @@ import { matchRound, matchSides, type MatchSide } from "../lib/match-schedule"
 import { useNow } from "../lib/use-now"
 import "./match-spotlight.css"
 import { BestOf } from "./abbr"
+import { Tip } from "./stream-tip"
 
 function Side({ team }: { team: MatchSide }) {
   return (
@@ -20,9 +21,9 @@ function Side({ team }: { team: MatchSide }) {
       ) : (
         <span className="tn-spot-blank" aria-hidden="true" />
       )}
-      <strong title={team.fullName}>
-        {team.known ? <TeamName wide={team.fullName} compact={team.brief} /> : team.brief}
-      </strong>
+      <Tip label={team.fullName} cut>
+        <strong>{team.known ? <TeamName wide={team.fullName} compact={team.brief} /> : team.brief}</strong>
+      </Tip>
     </span>
   )
 }

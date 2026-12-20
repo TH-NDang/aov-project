@@ -18,6 +18,22 @@
   font-weight: 700;
   line-height: 24px;
 }
+/* The "i" that says how to read the table, quiet beside the heading until it is pointed at or opened. */
+.tn-meet-help {
+  display: inline-flex;
+  margin-inline-start: 6px;
+  vertical-align: -2px;
+  color: var(--hub-muted);
+  cursor: help;
+}
+.tn-meet-help:is(:hover, [data-state$="open"]) {
+  color: var(--hub-text);
+}
+.tn-meet-help:focus-visible {
+  border-radius: 50%;
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 2px;
+}
 .tn-meet-head > p {
   min-width: 0;
   flex: 1 1 200px;

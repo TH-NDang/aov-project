@@ -37,7 +37,7 @@ const heroPage = (code: string) => `/hero/${code}`
 
 /** What a page that narrows itself to one hero, such as the skins, asks of the list instead of the usual one. */
 export interface HeroListShape {
-  /** Each hero once, not each of its forms, for what belongs to the hero as a whole (skins). */
+  /** Each hero once, not each of its forms, for what belongs to the hero as a whole. */
   whole?: boolean
   /** A group first, in place of the heroes the update changed (whose marks go too): its heading, its heroes in order. */
   lead?: { title: string; codes: readonly string[] }

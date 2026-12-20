@@ -2,6 +2,7 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useCentred } from "../../../lib/use-centred"
+import { Tip } from "../../../components/stream-tip"
 import "./team-follow.css"
 
 /**
@@ -35,18 +36,18 @@ export function TeamFollow({
         const team = view.content.teams[id]
         const name = team?.name ?? text("Đội", "Team")
         return (
-          <button
-            key={id}
-            type="button"
-            className="tn-follow-team"
-            aria-pressed={followed === id}
-            title={name}
-            onClick={() => onFollow(followed === id ? null : id)}
-            onPointerEnter={(event) => event.pointerType === "mouse" && onPoint(id)}
-          >
-            <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
-            <span>{team?.shortName || name}</span>
-          </button>
+          <Tip key={id} label={name} cut>
+            <button
+              type="button"
+              className="tn-follow-team"
+              aria-pressed={followed === id}
+              onClick={() => onFollow(followed === id ? null : id)}
+              onPointerEnter={(event) => event.pointerType === "mouse" && onPoint(id)}
+            >
+              <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
+              <span>{team?.shortName || name}</span>
+            </button>
+          </Tip>
         )
       })}
     </div>

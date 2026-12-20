@@ -10,6 +10,7 @@ import {
   likelihood,
   pairRecords,
   periodLine,
+  sideSplits,
   sidesOf,
   strengths,
   teamHeroRecords,
@@ -398,5 +399,39 @@ test("a stage with several patches is followed patch by patch", () => {
   assert.deepEqual(
     periodLine(feed).map(({ key }) => key),
     ["RR.1", "RR.2", "KO"],
+  )
+})
+
+test("the sides' wins are split by stage, then told again for the games that decided a series", () => {
+  const splits = sideSplits(
+    feedOf(
+      [
+        ...times(3, () => game("BLUE")),
+        game("RED"),
+        game("RED", { series: "s2" }),
+        game("BLUE", { series: "s2", number: 5 }),
+      ],
+      twoStages(),
+    ),
+  )
+  assert.deepEqual(
+    splits.map(({ stage, blue, red }) => [stage?.code ?? "decider", blue, red]),
+    [
+      ["RR", 3, 1],
+      ["KO", 1, 1],
+      ["decider", 1, 0],
+    ],
+  )
+})
+
+test("games of one stage, none of them deciding a series, are not split", () => {
+  assert.deepEqual(
+    sideSplits(
+      feedOf(
+        times(4, () => game("BLUE")),
+        twoStages(),
+      ),
+    ),
+    [],
   )
 })

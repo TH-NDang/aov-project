@@ -1,0 +1,118 @@
+/*
+ * What a player usually brought to a hero and built on it (player-hero-kit.tsx): one soft board, the emblem sets, the
+ * arcana pages and the spells side by side on top, the items under them, each part with the games it was used in.
+ */
+.tn-kit {
+  display: grid;
+  gap: 8px;
+}
+.tn-kit > p,
+.tn-kit-setup > p {
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-kit-board {
+  display: grid;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--hub-raised);
+}
+.tn-kit-setups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 32px;
+}
+.tn-kit-setup {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 8px;
+}
+.tn-kit-setup > p {
+  color: var(--hub-muted);
+  font-weight: 500;
+}
+.tn-kit-setup > ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* An emblem set, an arcana page or a spell, with its games beside it. */
+.tn-kit-choice,
+.tn-kit-part:not([data-row="items"]) {
+  --emblem-mini: 15px;
+  --arcana-ring: 34px;
+  --reference-size: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* The items keep to a column each, their games under them. */
+.tn-kit-setup:has(> ul > [data-row="items"]) > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 40px);
+  align-items: start;
+  gap: 10px 12px;
+}
+.tn-kit-part[data-row="items"] {
+  --reference-size: 36px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.tn-kit-part[data-rare] {
+  opacity: 0.55;
+}
+.tn-kit-count {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tn-kit-count > b {
+  color: var(--hub-text);
+  font-weight: 600;
+}
+.tn-kit-more {
+  display: inline-flex;
+  min-width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border-radius: 17px;
+  background: var(--hub-sunken);
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tn-kit-wait-art {
+  display: block;
+  width: 66px;
+  height: 34px;
+  border-radius: 10px;
+}
+.tn-kit-wait > span {
+  display: block;
+  width: 100%;
+  height: 132px;
+  border-radius: 12px;
+}
+@media (max-width: 899.98px) {
+  .tn-kit-board {
+    padding: 10px 12px;
+  }
+  .tn-kit-setups {
+    gap: 12px 24px;
+  }
+}

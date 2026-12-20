@@ -71,6 +71,8 @@
   .tn-room-score {
     --stream-image-size: 26px;
     --points: 22px;
+    flex: 1 1 auto;
+    justify-content: center;
     gap: 10px;
   }
   .tn-room-club {

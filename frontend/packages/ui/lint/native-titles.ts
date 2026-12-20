@@ -1,5 +1,5 @@
-// The browser's own title box: a `title` given to an element of the page rather than to a component. The Wiki names
-// marks, icon buttons and names cut short on its own tip card (src/components/wiki-tip.tsx) instead.
+// The browser's own title box: a `title` given to an element of the page rather than to a component. The Wiki and the
+// Stream name marks, icon buttons and names cut short on a tip card of their own instead.
 
 /** Elements whose `title` names them for screen readers and draws no box, so they keep it. */
 const NAMED_BY_TITLE = new Set(["iframe"])
@@ -37,7 +37,3 @@ function attributesOf(text: string, from: number): string[] {
   }
   return names
 }
-
-export const NATIVE_TITLE_HINT =
-  "Name it with WikiTip (src/components/wiki-tip.tsx): `cut` for a name that may be cut short, `title`/`line` for a " +
-  "mark or an icon button. The browser's plain box is not used in the Wiki."

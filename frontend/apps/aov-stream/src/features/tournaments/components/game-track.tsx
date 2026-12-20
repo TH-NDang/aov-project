@@ -154,17 +154,18 @@ export function GameTrack({
                   } as CSSProperties
                 }
               >
-                <a
-                  href={`#${game.id}-fight-${row.number}`}
-                  className="tn-objectives-fight"
-                  data-slot={slot ?? undefined}
-                  data-side={row.ahead ?? undefined}
-                  data-highlight={row.fight.highlight || undefined}
-                  aria-label={label}
-                  title={label}
-                >
-                  {row.number}
-                </a>
+                <Tip label={label}>
+                  <a
+                    href={`#${game.id}-fight-${row.number}`}
+                    className="tn-objectives-fight"
+                    data-slot={slot ?? undefined}
+                    data-side={row.ahead ?? undefined}
+                    data-highlight={row.fight.highlight || undefined}
+                    aria-label={label}
+                  >
+                    {row.number}
+                  </a>
+                </Tip>
               </li>
             ))}
           </ol>

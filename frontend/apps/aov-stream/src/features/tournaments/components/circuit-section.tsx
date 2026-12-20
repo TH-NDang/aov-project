@@ -14,6 +14,7 @@ import { competitionChampion, mostTitles } from "../../../lib/champion-model"
 import { codeName, competitionStatus, TIER_NAMES } from "../../../lib/competition-model"
 import type { CircuitGroup, SeasonRow } from "../../../lib/directory-model"
 import { seasonName } from "../../../lib/season-name"
+import { Tip } from "../../../components/stream-tip"
 import "./circuit-section.css"
 
 /** Seasons a circuit shows before the rest fold away. */
@@ -36,10 +37,12 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
         circuit={view.content.circuit}
       />
       <span className="tn-season-name">
-        <strong title={tournament.name}>
-          {seasonName(tournament.name, within)}
-          {tier && <TierEmblem tier={tournament.tier} size={18} label={tier} />}
-        </strong>
+        <Tip label={tournament.name} cut>
+          <strong>
+            {seasonName(tournament.name, within)}
+            {tier && <TierEmblem tier={tournament.tier} size={18} label={tier} />}
+          </strong>
+        </Tip>
         <span>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</span>
       </span>
       {won ? (

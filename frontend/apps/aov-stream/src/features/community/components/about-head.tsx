@@ -4,6 +4,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useSubjectReferences } from "../../../lib/use-references"
 import { SubjectChip, subjectName } from "./subject-chip"
+import { Tip } from "../../../components/stream-tip"
 import "./about-head.css"
 
 /**
@@ -32,19 +33,20 @@ export function AboutHead({ about, onClear }: { about: string; onClear: () => vo
         ) : (
           chip
         ))}
-      <button
-        type="button"
-        className="hub-icon-button ps-about-clear"
-        aria-label={
-          name
-            ? text(`Xem mọi bài viết, không chỉ về ${name}`, `See every post, not only those about ${name}`)
-            : text("Xem mọi bài viết", "See every post")
-        }
-        title={text("Xem mọi bài viết", "See every post")}
-        onClick={onClear}
-      >
-        <StreamIcon name="close" size={18} />
-      </button>
+      <Tip label={text("Xem mọi bài viết", "See every post")}>
+        <button
+          type="button"
+          className="hub-icon-button ps-about-clear"
+          aria-label={
+            name
+              ? text(`Xem mọi bài viết, không chỉ về ${name}`, `See every post, not only those about ${name}`)
+              : text("Xem mọi bài viết", "See every post")
+          }
+          onClick={onClear}
+        >
+          <StreamIcon name="close" size={18} />
+        </button>
+      </Tip>
     </div>
   )
 }

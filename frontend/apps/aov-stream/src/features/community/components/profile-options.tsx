@@ -16,6 +16,7 @@ import { ApiError } from "../../../lib/api-client"
 import { communityApi } from "../../../lib/community-api"
 import { formatDay } from "../../../components/community-ui"
 import { useSignedInAction } from "../../../components/community-signin"
+import { Tip } from "../../../components/stream-tip"
 
 type ProfileDialog = "sources" | "suggestion" | "claim"
 
@@ -71,15 +72,16 @@ export function ProfileOptions({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button
-            ref={trigger}
-            type="button"
-            className={bare ? "hub-icon-button" : "cp-button pf-options"}
-            aria-label={text("Tùy chọn trang", "Page options")}
-            title={text("Tùy chọn trang", "Page options")}
-          >
-            <StreamIcon name="more" size={18} />
-          </button>
+          <Tip label={text("Tùy chọn trang", "Page options")}>
+            <button
+              ref={trigger}
+              type="button"
+              className={bare ? "hub-icon-button" : "cp-button pf-options"}
+              aria-label={text("Tùy chọn trang", "Page options")}
+            >
+              <StreamIcon name="more" size={18} />
+            </button>
+          </Tip>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"

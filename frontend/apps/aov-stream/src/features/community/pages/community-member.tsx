@@ -25,6 +25,7 @@ import { useProfileCard } from "../../../lib/profile-cards"
 import { initials, type ProfileCard } from "../../../lib/profile-model"
 import { FollowMemberButton, FollowsSheet, type FollowSide } from "../components/member-follows"
 import { MemberComments, MemberLikes, MemberPosts } from "../components/member-lists"
+import { Tip } from "../../../components/stream-tip"
 import "../components/community.css"
 import "./community-member.css"
 
@@ -183,9 +184,11 @@ function MemberHead({ member, card, mine }: { member: CommunityMember; card: Pro
           <h1 className="cp-member-name">
             <span>{member.name}</span>
             {region && (
-              <span className="cp-member-flag" title={region} role="img" aria-label={region}>
-                <RegionMark code={member.region} size={22} />
-              </span>
+              <Tip label={region}>
+                <span className="cp-member-flag" role="img" aria-label={region}>
+                  <RegionMark code={member.region} size={22} />
+                </span>
+              </Tip>
             )}
           </h1>
           {biography ? (

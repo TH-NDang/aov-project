@@ -1,30 +1,29 @@
-/* The stages of a competition as cards side by side: the stage, its type, games and days on a line, its rules under. */
-.tn-format {
+/*
+ * How a competition is played, as one board read left to right in time: each stage spans the columns of the game
+ * updates used in it (`--format-columns` on the board, `--stage-column` / `--stage-span` on a stage), so an update
+ * sits under the stage that used it. On a phone the stages stack and their updates run down.
+ */
+.tn-format-board {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  align-items: start;
   gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
-.tn-format > li {
+.tn-format-stage {
   display: grid;
   min-width: 0;
   align-content: start;
-  gap: 10px;
-  padding: 16px 18px;
+  gap: 12px;
+  padding: 16px 18px 18px;
   border-radius: var(--hub-radius-sm);
   background: var(--hub-surface);
 }
-.tn-format h3 {
+.tn-format-stage h3 {
   margin: 0;
   color: var(--hub-text);
   font-size: 17px;
   font-weight: 700;
   line-height: 24px;
 }
-.tn-format header > p {
+.tn-format-stage header > p {
   display: flex;
   flex-wrap: wrap;
   gap: 0 14px;
@@ -32,6 +31,11 @@
   color: var(--hub-muted);
   font-size: 13px;
   line-height: 18px;
+}
+.tn-format-stage header > p > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 .tn-format-rules {
   display: grid;
@@ -44,62 +48,94 @@
   line-height: 20px;
   list-style: none;
 }
-/* The updates in the order they were used, on a line of time that runs down the card. */
-.tn-patches {
+.tn-format-patches {
   display: grid;
-  gap: 4px;
+  gap: 10px;
   margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
-.tn-patches > li {
-  position: relative;
+.tn-format-patches > li {
   display: grid;
+  min-width: 0;
   align-content: start;
   justify-items: start;
   gap: 2px;
-  margin-left: 5px;
-  padding: 4px 0 8px 20px;
-  border-left: 2px solid var(--hub-border);
+  padding: 10px 12px;
+  border-radius: var(--aov-radius-control);
+  background: var(--hub-raised);
   color: var(--hub-muted);
   font-size: 13px;
   line-height: 18px;
 }
-.tn-patches > li::before {
-  content: "";
-  position: absolute;
-  top: 9px;
-  left: -6px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--hub-accent);
+.tn-format-when {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
 }
-.tn-patches strong {
+.tn-format-patches strong {
   color: var(--hub-text);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 20px;
+  text-align: left;
 }
 .tn-patch-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 12px;
+  gap: 0 10px;
 }
-.tn-patches a {
+.tn-format-patches a {
   display: inline-flex;
-  min-height: 32px;
+  min-height: 28px;
   align-items: center;
   gap: 5px;
   color: var(--hub-text);
   font-weight: 600;
 }
-.tn-patches a:hover {
+.tn-format-patches a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.tn-format-shared {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin: 12px 0 0;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.tn-format-shared > b {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+@media (min-width: 900px) {
+  .tn-format-board {
+    grid-template-columns: repeat(var(--format-columns, 1), minmax(0, 1fr));
+  }
+  .tn-format-stage {
+    grid-column: var(--stage-column, auto) / span var(--stage-span, 1);
+  }
+  .tn-format-patches {
+    grid-template-columns: repeat(var(--stage-span, 1), minmax(0, 1fr));
+  }
+}
 @media (max-width: 899.98px) {
-  .tn-format > li {
-    padding: 14px 16px;
+  .tn-format-stage {
+    padding: 14px 16px 16px;
+  }
+  .tn-format-patches {
+    gap: 6px;
+  }
+  .tn-format-shared {
+    display: grid;
+    gap: 4px;
   }
 }
