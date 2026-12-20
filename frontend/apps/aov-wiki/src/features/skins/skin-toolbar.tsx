@@ -142,6 +142,7 @@ export function SkinToolbar({
         <section
           ref={pinned.bar}
           className="wiki-skin-toolbar wiki-skin-toolbar-compact"
+          data-under-header
           aria-label={text("Bộ lọc trang phục", "Skin filters")}
         >
           <div className="wiki-skin-toolbar-row">
