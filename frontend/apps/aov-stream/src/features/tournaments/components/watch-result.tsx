@@ -21,18 +21,26 @@ type Turns = ReturnType<typeof draftTurns>
 const sideOf = ({ game, sides }: Chapter, team: WatchTeam): GameSide | undefined =>
   game.content.sides.find(({ side }) => side === sides[team])
 
-/** A team and the side of the map it played; once the game has a winner, VICTORY or DEFEAT says how it came out. */
+/**
+ * A team and the side of the map it played, as a square of the side's colour that names it when pointed at or tapped;
+ * once the game has a winner, VICTORY or DEFEAT says how it came out. The words of the side are left to the square:
+ * beside a narrow video they would fit on one side and not the other.
+ */
 function Head({ match, chapter, team }: { match: WatchMatch; chapter: Chapter; team: WatchTeam }) {
   const { text } = useStreamLocale()
   const side = chapter.sides[team]
   const name = side && (side === "BLUE" ? text("Bên xanh", "Blue side") : text("Bên đỏ", "Red side"))
   return (
     <div className="tn-room-head" data-side={side ?? undefined}>
+      {name && (
+        <Tip label={name}>
+          <span className="tn-room-sign" role="img" aria-label={name} tabIndex={0} />
+        </Tip>
+      )}
       <p>
         <Tip label={match.teams[team].name} cut>
           <b>{shortName(match, team)}</b>
         </Tip>
-        {name && <span>{name}</span>}
       </p>
       {chapter.winner && <ResultMark won={chapter.winner === team} className="tn-room-result" />}
     </div>

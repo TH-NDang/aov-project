@@ -180,7 +180,7 @@ export function Bracket({
                 {[...bestOf]
                   .sort((x, y) => x - y)
                   .map((games) => (
-                    <BestOf key={games} games={games} />
+                    <BestOf key={games} games={games} quiet />
                   ))}
                 {days.size > 0 && (
                   <span>
