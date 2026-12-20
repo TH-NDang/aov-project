@@ -79,20 +79,13 @@
   height: var(--aov-mark-pip, 10px);
   overflow: visible;
   filter: drop-shadow(0 1px 1px rgb(0 0 0 / 50%));
+  --info-pip-plate: var(--aov-mark-plate);
+  --info-pip-ring: color-mix(in srgb, var(--mark-body) 75%, transparent);
+  --info-pip-ink: var(--mark-top);
 }
-.aov-mark-pip > circle:first-child {
-  fill: var(--aov-mark-plate);
-  stroke: color-mix(in srgb, var(--mark-body) 75%, transparent);
-  stroke-width: 1;
-}
-.aov-mark-pip-ink {
-  fill: var(--mark-top);
-}
-.aov-mark-tip[data-state$="open"] .aov-mark-pip > circle:first-child {
-  fill: var(--mark-body);
-}
-.aov-mark-tip[data-state$="open"] .aov-mark-pip-ink {
-  fill: var(--mark-ink);
+.aov-mark-tip[data-state$="open"] .aov-mark-pip {
+  --info-pip-plate: var(--mark-body);
+  --info-pip-ink: var(--mark-ink);
 }
 
 /* The picture alone. */
