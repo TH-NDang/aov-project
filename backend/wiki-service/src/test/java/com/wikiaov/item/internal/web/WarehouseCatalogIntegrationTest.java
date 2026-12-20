@@ -518,6 +518,7 @@ class WarehouseCatalogIntegrationTest {
 
     @Test
     void aRecordedItemChangeShowsTheIconOfItsNewestCorrection() throws Exception {
+        warehouse.category();
         var content = itemContent(null);
         var added = create("items", "redrawn-item", content);
         warehouse.publish("items", added);

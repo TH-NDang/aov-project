@@ -1423,7 +1423,8 @@ class DomainCoreIntegrationTest {
         UUID splash = assets.get(MediaSemanticType.HERO_SPLASH);
         var blocked = new MediaAssetReference(splash, MediaSemanticType.HERO_SPLASH, MediaAssetState.BLOCKED,
                 media.find(splash).orElseThrow().currentVersion());
-        when(media.findAll(any())).thenReturn(Map.of(head, media.find(head).orElseThrow(), splash, blocked));
+        var found = Map.of(head, media.find(head).orElseThrow(), splash, blocked);
+        when(media.findAll(any())).thenReturn(found);
         UUID next = id(send(post(ROOT + "/admin/patches"), Map.of("code", "next-hero", "translations",
                 List.of(Map.of("locale", "vi-VN", "title", "Next", "summary", "Coming"))), 201));
         UUID nextVariant = id(send(post(ROOT + "/admin/patches/" + next + "/variants"),
