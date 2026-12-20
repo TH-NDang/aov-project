@@ -28,7 +28,7 @@ import { MatchHead, SeriesTrack, matchHeadOf, seriesHeadOf } from "../components
 import { TeamName } from "../../../components/team-name"
 import { roomInside } from "../components/room-inside"
 import { GameCorrections } from "../components/source-corrections"
-import { VictoryMark } from "../components/victory-mark"
+import { ResultMark } from "../components/result-mark"
 import { NameGlances } from "../components/name-glances"
 import { StreamHead } from "../../../components/stream-head"
 import "./match-page.css"
@@ -44,7 +44,7 @@ function WinnerFact({ game }: { game: PublishedGame }) {
       <b>
         <TeamName wide={team.name} compact={team.shortName || team.name} />
       </b>
-      <VictoryMark />
+      <ResultMark won />
     </span>
   )
 }

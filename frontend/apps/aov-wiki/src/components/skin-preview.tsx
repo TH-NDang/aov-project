@@ -10,6 +10,7 @@ import { useWikiContext, wikiText, useWikiText } from "../context/wiki-context"
 import { FeedbackDialog } from "./feedback-dialog"
 import type { HeroMedia } from "../lib/hero-api"
 import { SkinAcquisitionText } from "./hero-shop"
+import { SkinFeatureLines } from "./skin-features"
 import { SkinVideoList, useSkinVideos } from "./videos/subject-videos"
 import { VideoPlayer } from "./videos/video-player"
 import type { SkinBadge, SkinEntry } from "../lib/skin-api"
@@ -516,6 +517,7 @@ export function SkinPreview({
                   </dd>
                 </div>
               </dl>
+              <SkinFeatureLines heroId={skin.heroId} skinKey={skin.skinKey} label={text("Hiệu ứng", "Effects")} />
               {media?.currentVersion && (
                 <p className="wiki-skin-preview-credit">
                   <span>

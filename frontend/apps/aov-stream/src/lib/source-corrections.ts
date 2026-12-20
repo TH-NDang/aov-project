@@ -24,8 +24,8 @@ export type SourcePoint = {
   /** Where the video shows it; `at` is the second, written as the player of the video writes it. */
   video: { url: string; at: string | null } | null
 }
-/** A page the games were taken from that is wrong on some of them. */
-export type WrongSource = { url: string; name: string; games: number; points: SourcePoint[] }
+/** A page the games were taken from that is wrong on some of them, or, when `unsettled`, that nobody could verify. */
+export type WrongSource = { url: string; unsettled: boolean; name: string; games: number; points: SourcePoint[] }
 
 /** The video that shows a point, opened at its second where the player can. */
 function videoOf(point: SourceCorrection): SourcePoint["video"] {
@@ -36,13 +36,18 @@ function videoOf(point: SourceCorrection): SourcePoint["video"] {
   return { url: videoWatchUrl({ ...video, startSeconds: second }), at: videoClock(second) }
 }
 
-/** The pages that are wrong, each with its points in the order of the games. */
+/**
+ * The pages that are wrong, each with its points in the order of the games. What nobody could verify of a page stands
+ * apart from what is known to be wrong, after it.
+ */
 export function wrongSources(games: CorrectedGame[], teams: Teams, text: Say): WrongSource[] {
-  const pages = new Map<string, SourcePoint[]>()
+  const wrong = new Map<string, SourcePoint[]>()
+  const doubted = new Map<string, SourcePoint[]>()
   for (const game of games)
     for (const [index, point] of game.corrections.entries()) {
       const words = correctionWords(point, teams, text)
       if (!words) continue
+      const pages = point.unsettled ? doubted : wrong
       const points = pages.get(point.sourceUrl) ?? []
       points.push({
         key: `${game.id}:${index}`,
@@ -54,12 +59,15 @@ export function wrongSources(games: CorrectedGame[], teams: Teams, text: Say): W
       })
       pages.set(point.sourceUrl, points)
     }
-  return [...pages].map(([url, points]) => ({
-    url,
-    name: sourceName(url),
-    games: new Set(points.map((point) => point.gameId)).size,
-    points,
-  }))
+  return [wrong, doubted].flatMap((pages) =>
+    [...pages].map(([url, points]) => ({
+      url,
+      unsettled: pages === doubted,
+      name: sourceName(url),
+      games: new Set(points.map((point) => point.gameId)).size,
+      points,
+    })),
+  )
 }
 
 /** The published games whose source is wrong, with the names the game shows for their heroes. */

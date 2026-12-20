@@ -224,7 +224,7 @@
   opacity: 1;
 }
 .tn-peek-won {
-  --victory-size: 10px;
+  --result-mark-size: 10px;
   grid-column: 2;
   grid-row: 1;
   justify-self: start;
@@ -368,12 +368,12 @@
   .tn-peek-games > li + li {
     padding-top: 12px;
   }
-  /* The team's logo, its heroes and VICTORY on one line; its bans, small and grey, under the heroes. */
+  /* The team's logo, its heroes and its result on one line; its bans, small and grey, under the heroes. */
   .tn-peek-side {
     display: grid;
     grid-template-columns: 28px auto minmax(0, 1fr);
     grid-template-areas:
-      "team faces won"
+      "team faces result"
       ". bans bans";
     align-items: center;
     justify-content: stretch;
@@ -402,7 +402,7 @@
   }
   .tn-peek-won,
   .tn-peek-side[data-slot="b"] > .tn-peek-won {
-    --victory-size: 12px;
+    --result-mark-size: 12px;
     grid-area: won;
     justify-self: start;
   }

@@ -32,7 +32,7 @@ import { clock, orderedParticipants, seriesSides } from "../../../lib/tournament
 import { useNow } from "../../../lib/use-now"
 import { CardArrow } from "./card-arrow"
 import { ReferenceArt } from "./reference-art"
-import { VictoryMark } from "./victory-mark"
+import { ResultMark } from "./result-mark"
 import "./match-peek.css"
 
 /** The whole day a match is played on, with its weekday and year, shown when its round words are pointed at. */
@@ -98,9 +98,10 @@ const present = (selection?: Selection | null): selection is Selection => !!(sel
 
 /**
  * One team in one game: its five heroes in lane order, underlined in the colour of the side of the map it played as on
- * the game's page, the hero of the game's MVP framed in gold; VICTORY for the team that took the game, over its heroes;
- * under them the heroes it banned, greyed behind one "no" sign, each opening its card as a pick does. The team that lost
- * the game steps back.
+ * the game's page, the hero of the game's MVP framed in gold; over its heroes, at the outer end, the winged V in the
+ * game's gold for the team that took the game or the split shield in steel for the one that lost it; under them the
+ * heroes it banned, greyed behind one "no" sign, each opening its card as a pick does. The team that lost the game
+ * steps back.
  */
 function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; slot: "a" | "b"; won: boolean }) {
   const { text } = useStreamLocale()
@@ -132,7 +133,7 @@ function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; 
           )
         })}
       </span>
-      {won && <VictoryMark className="tn-peek-won" compact />}
+      {winner != null && <ResultMark won={won} className="tn-peek-won" compact />}
       <span className="tn-peek-bans" role="group" aria-label={text(`${team} cấm`, `${team} banned`)}>
         {bans.map((ban, index) => (
           <ReferenceArt

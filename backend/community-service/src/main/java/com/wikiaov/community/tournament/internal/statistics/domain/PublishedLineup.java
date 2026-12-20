@@ -9,6 +9,8 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Side;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceCorrection;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceFault;
+import com.wikiaov.community.tournament.internal.games.domain.SourceCorrections;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +24,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * A published game cut down to what the statistics of its competition read: who picked and banned what and how it
  * ended. {@code players} are the nicknames and {@code catalog} the part of the catalog published with it;
- * {@code sourceCorrections} are the points on which its source is wrong (ADR-063).
+ * {@code sourceCorrections} are the points on which its source is wrong (ADR-063). A pick or a ban nobody could verify
+ * stands here without its hero, so nothing counts it; the player of such a pick still played the game.
  */
 public record PublishedLineup(
         UUID id,
@@ -44,11 +47,11 @@ public record PublishedLineup(
     public PublishedLineup {
         // Zero seconds is a length nobody filled in, not a game that ended at once.
         durationSeconds = durationSeconds == null || durationSeconds <= 0 ? null : durationSeconds;
-        sides = sides == null ? List.of() : sides;
+        sourceCorrections = sourceCorrections == null ? List.of() : sourceCorrections;
+        sides = sides == null ? List.of() : settled(sides, sourceCorrections);
         turns = turns == null ? List.of() : turns;
         players = players == null ? Map.of() : players;
         catalog = catalog == null ? Catalog.EMPTY : catalog;
-        sourceCorrections = sourceCorrections == null ? List.of() : sourceCorrections;
     }
 
     public PublishedLineup(UUID id, Instant publishedAt, UUID seriesId, @Nullable Integer number,
@@ -56,6 +59,22 @@ public record PublishedLineup(
             List<LineupSide> sides, List<DraftTurn> turns, Map<UUID, @Nullable String> players, Catalog catalog) {
         this(id, publishedAt, seriesId, number, winner, durationSeconds, mvpPlayerId, sides, turns, players, catalog,
                 List.of());
+    }
+
+    private static List<LineupSide> settled(List<LineupSide> sides, List<SourceCorrection> corrections) {
+        if (corrections.stream().noneMatch(point -> point.unsettled() != null)) {
+            return sides;
+        }
+        return sides.stream().map(side -> new LineupSide(side.side(), side.teamId(),
+                side.bans().stream()
+                        .filter(ban -> !SourceCorrections.unsettled(corrections, SourceFault.BAN, side.teamId(), ban))
+                        .toList(),
+                side.seats().stream().map(
+                        seat -> SourceCorrections.unsettled(corrections, SourceFault.PICK, side.teamId(), seat.hero())
+                                ? seat.withoutHero()
+                                : seat)
+                        .toList()))
+                .toList();
     }
 
     /** Whether the source showed who was banned; a game without a single ban is one whose bans nobody wrote down. */
@@ -169,6 +188,10 @@ public record PublishedLineup(
         public Seat {
             enchantments = enchantments == null ? List.of() : enchantments;
             build = build == null ? List.of() : BuildPath.current(build);
+        }
+
+        private Seat withoutHero() {
+            return new Seat(null, lane, playerId, spell, enchantments, inventory, build);
         }
     }
 

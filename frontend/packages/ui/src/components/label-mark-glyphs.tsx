@@ -3,6 +3,7 @@ import { useId, type ReactNode } from "react"
 /** The pictures a short label can wear, each drawn for one idea so it is told apart without its word. */
 export type LabelMarkGlyph =
   | "victory"
+  | "defeat"
   | "star"
   | "medal"
   | "crown"
@@ -33,6 +34,22 @@ const SPARKLE_SMALL = starPoints(25.2, 6.6, 4, 5, 1.5)
 /** One feather of the winner's wings; the three of a wing grow lower and shorter. */
 const feather = (index: number) =>
   `M17.5 ${9 + index * 4.2} C 22 ${6.5 + index * 4.4}, 27 ${4.5 + index * 4.6}, ${31.2 - index * 1.8} ${3.2 + index * 5.1} C 28 ${8.2 + index * 4.4}, 23 ${11.4 + index * 4}, 18.6 ${12.6 + index * 4} Z`
+
+/**
+ * The two halves of a flat-topped shield split down a crack, each drawn from the top of the crack round its own side,
+ * and the inner line of each half's rim.
+ */
+const SHIELD_CRACK = "L17 23.8 14.9 19.4 17.7 14 14.6 9.4Z"
+const SHIELD_HALVES = [
+  {
+    half: `M16.6 4.6H4.6V14.4C4.6 21.2 9.4 26.2 16 29.4${SHIELD_CRACK}`,
+    rim: "M14.4 7.2H7.2V14.4C7.2 19.6 10.6 23.6 15.2 26.2",
+  },
+  {
+    half: `M16.6 4.6H27.4V14.4C27.4 21.2 22.6 26.2 16 29.4${SHIELD_CRACK}`,
+    rim: "M18.8 7.2H24.8V14.4C24.8 19.6 21.4 23.6 16.8 26.2",
+  },
+]
 
 /**
  * A short label's picture in a 32 box: the tone's metal (its colours come from the mark around it as CSS variables),
@@ -73,6 +90,20 @@ export function LabelMarkGlyphArt({ glyph, figure, size }: { glyph: LabelMarkGly
           </g>
         ))}
         <path d="M8.6 6.4h6.2l2.6 11.6 5-11.6h6.1L18.3 27h-5.6z" fill={fill} {...outline} />
+      </>
+    ),
+    // The loser's shield, split down a crack, its halves coming apart.
+    defeat: (
+      <>
+        {SHIELD_HALVES.map(({ half, rim }, index) => (
+          <g
+            key={index}
+            transform={index ? "rotate(4 16 29.4) translate(1.1 1)" : "rotate(-3 16 29.4) translate(-0.9 0)"}
+          >
+            <path d={half} fill={fill} {...outline} />
+            <path d={rim} fill="none" stroke="var(--mark-ink)" strokeOpacity=".4" strokeWidth="1" />
+          </g>
+        ))}
       </>
     ),
     star: (

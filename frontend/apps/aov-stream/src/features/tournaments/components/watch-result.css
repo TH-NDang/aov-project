@@ -87,16 +87,16 @@
 [data-mirrored] > .tn-room-head > p {
   justify-content: flex-end;
 }
-.tn-room-won {
-  --victory-size: 13px;
+.tn-room-result {
+  --result-mark-size: 13px;
 }
-.tn-room[data-density="tight"] .tn-room-won {
-  --victory-size: 11px;
+.tn-room[data-density="tight"] .tn-room-result {
+  --result-mark-size: 11px;
 }
-/* Beside a narrow video the word of the win is smaller, so that the name of the team keeps its room. */
+/* Beside a narrow video the word of the result is smaller, so that the name of the team keeps its room. */
 @container tn-room-side (max-width: 300px) {
-  .tn-room-won {
-    --victory-size: 11px;
+  .tn-room-result {
+    --result-mark-size: 11px;
   }
 }
 /* The bans keep to the outer edge of their column, its first turn farthest from the middle. */

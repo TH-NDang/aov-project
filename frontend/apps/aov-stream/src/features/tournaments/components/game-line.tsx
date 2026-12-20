@@ -11,7 +11,7 @@ import { matchRound } from "../../../lib/match-schedule"
 import { dayMonth } from "../../../lib/match-time"
 import { clock, unbroken } from "../../../lib/tournament-model"
 import { HeroPortrait } from "./hero-portrait"
-import { VictoryMark } from "./victory-mark"
+import { ResultMark } from "./result-mark"
 import "./game-line.css"
 
 type Slot = "a" | "b"
@@ -97,7 +97,7 @@ function Team({
       <span className="tn-line-name">
         <span>
           <strong title={team?.name}>{unbroken(name)}</strong>
-          {won && <VictoryMark className="tn-line-win" inside />}
+          {won != null && <ResultMark won={won} className="tn-line-result" inside />}
         </span>
         {note && <small title={note}>{note}</small>}
       </span>
@@ -107,8 +107,8 @@ function Team({
 
 /**
  * One game of a competition on a line, the side a list is about on the left: when it was played, both teams with their
- * picks, the game with its length. The team that won says so beside its name, with the cup, and the other steps back;
- * nothing else on the line tells the result. The heroes of a question stand out and the line says who played the one
+ * picks, the game with its length. Beside each name VICTORY or DEFEAT says how the team came out, and the loser steps
+ * back; nothing else on the line tells the result. The heroes of a question stand out and the line says who played the one
  * asked about; one ban asked
  * about is told under the team that made it, with its turn, and several are drawn at the sides that made them, so the
  * line says why it is here. The whole line opens the game. A line is as wide as the column it stands in: where both

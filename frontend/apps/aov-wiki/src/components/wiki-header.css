@@ -181,10 +181,12 @@
   font: var(--wiki-type-meta);
 }
 /*
- * Bars pinned under the compact header (a list's heading, a page's tabs) stick at --wiki-sticky-top: under the header,
+ * Bars pinned under the compact header (a list's filters, a page's tabs) stick at --wiki-sticky-top: under the header,
  * or at the top of the screen while the header is tucked away (wiki-header.tsx sets data-wiki-header-tucked on the
- * root). They move with it over --wiki-tuck-motion, so nothing opens a gap or slides under another. A header reached
- * with the keyboard comes back while it holds the focus. The wide header never tucks away.
+ * root). Their line changes at once and never transitions: each carries `data-under-header`, and the header slides it
+ * from its old line to the new one over --wiki-tuck-motion with a transform, so nothing opens a gap, slides under
+ * another or makes the page lay out again while it moves. A header reached with the keyboard comes back while it holds
+ * the focus. The wide header never tucks away.
  */
 :root {
   --wiki-sticky-top: var(--wiki-header-height);
@@ -205,15 +207,19 @@
 .wiki-compact-header {
   position: sticky;
   z-index: 40;
-  /* 0 while the header shows; its own height above the screen while it is tucked away. */
-  top: calc(var(--wiki-sticky-top) - var(--wiki-header-height));
-  transition: top var(--wiki-tuck-motion);
+  top: 0;
+  /* Tucking away slides the bar up by its own height: a transform, which the compositor moves without a layout. */
+  transition: transform var(--wiki-tuck-motion);
   display: flex;
   height: var(--wiki-header-height);
   align-items: center;
   gap: 2px;
   padding-inline: 6px;
   color: var(--aov-text);
+}
+/* Only a tucked bar carries a transform: one at rest would hold the search screen, fixed inside it, to the bar. */
+:root[data-wiki-header-tucked] .wiki-compact-header:not([data-searching], :has(:focus-visible)) {
+  transform: translateY(-100%);
 }
 .wiki-compact-header::before {
   content: "";
@@ -273,6 +279,45 @@
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/*
+ * The page's title and the list name a page lends the bar (wiki-header-title.ts) share one place: the title sinks out
+ * and the list's name rises in as the list's own heading scrolls under the bar, and back. Only transforms and opacity
+ * move, so the swap costs no layout while the page scrolls.
+ */
+.wiki-compact-title-swap {
+  display: grid;
+  min-width: 0;
+}
+.wiki-compact-title-swap > .wiki-compact-title {
+  grid-area: 1 / 1;
+  transition:
+    transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 160ms ease-out;
+}
+.wiki-compact-title-lent {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+.wiki-compact-title-lent > small {
+  margin-left: 6px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-compact-title-swap[data-raised] > .wiki-compact-title:first-child {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+.wiki-compact-title-swap[data-raised] > .wiki-compact-title-lent {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-compact-title-swap > .wiki-compact-title {
+    transition: none;
+  }
 }
 .wiki-compact-wordmark {
   justify-self: center;

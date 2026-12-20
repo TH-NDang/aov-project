@@ -149,14 +149,18 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   tra cứu đã cuộn khuất, một thanh kính gọn trượt xuống dưới header (`HeroFinderPin`): số tướng (ẩn dưới 1180px), mọi
   chip chỉ còn icon, icon đang chọn sáng vàng, rê chuột thì tooltip ghi tên và số tướng; nút ✕ xóa bộ lọc và nút tròn
   "Xếp theo" mở menu có icon. Lọc hay đổi cách xếp được ngay giữa danh sách, không phải cuộn lên.
-- Trên compact (chủ dự án chọn kiểu B, 14/12/2026) không có bộ lọc nào phía trên lưới và không có nút Lọc mở lại cùng
-  bộ lọc: mọi bộ lọc và cách xếp nằm ở thanh dưới ngón cái (`HeroPhoneDock`), ghim ở đáy màn hình, bốn nút Vị trí, Vai
-  trò, Lọc thêm (Độ khó và Phiên bản), Xếp theo. Mỗi nút hiện icon của lựa chọn đang bật (tối đa ba) và tên ngắn của nó,
-  sáng vàng khi có lựa chọn; chưa chọn thì hiện icon và tên nhóm. Bấm nút mở bảng trượt chỉ có nhóm của nút đó: ô to cắt
-  góc, icon, tên đầy đủ và số tướng, bấm là áp dụng; cuối bảng là Bỏ chọn (chỉ nhóm đó) và "Xem N tướng". Bảng Xếp theo
-  là danh sách các cách xếp có icon, chọn xong thì đóng. Thanh dưới nằm trên thanh của site khi thanh đó hiện (biến
-  `--phone-dock`), và cuối trang chừa chỗ để thẻ cuối không bị che. Tiêu đề danh sách vẫn dính dưới đầu trang với lớp
-  kính của header: tên, số tướng và Xóa bộ lọc khi đang lọc.
+- Trên compact mọi bộ lọc và cách xếp nằm ở thanh lọc ghim dưới header (`HeroFilterBar`, chủ dự án 19/12/2026; trước
+  đó là thanh ghim đáy màn hình theo kiểu B ngày 14/12/2026): bốn nút Vị trí, Vai trò, Lọc thêm (Độ khó và Phiên bản),
+  Xếp theo, và ô ✕ vuông ở cuối khi đang lọc. Mỗi nút là một ô viền như bộ lọc Trang phục (chủ dự án chọn kiểu này
+  thay vì dải tab hay chip cắt góc), rộng theo chữ, cả hàng luôn vừa một dòng; ô có lựa chọn tô màu nhấn, hiện icon của
+  lựa chọn đầu tiên và tên ngắn của nó, chọn nhiều thì là tên nhóm kèm số ("Vai trò 2"); chưa chọn thì hiện icon và tên
+  nhóm. Bấm nút mở bảng trượt từ dưới lên, chỉ có nhóm của nút
+  đó: ô to cắt góc, icon, tên đầy đủ và số tướng, bấm là áp dụng; cuối bảng là Bỏ chọn (chỉ nhóm đó) và "Xem N tướng".
+  Bảng Xếp theo là danh sách các cách xếp có icon, chọn xong thì đóng. Phía trên thanh, trên trang, là tên danh sách
+  ("Tất cả tướng" hoặc "Kết quả") và số tướng; khi thanh đã ghim thì tên đó đã khuất dưới header, nên header thay tên
+  "Tướng" bằng tên danh sách kèm số tướng (xem tiêu đề mượn trong `header.md`). Thanh ghim có lớp kính của header, hai
+  thanh liền thành một dải; header ẩn thì thanh lên sát mép trên. Thanh nằm trên dãy chữ cái (z-index 31) để dãy chữ
+  không che và không cướp chạm của nút cuối khi thanh đi ngang qua nó.
 - Danh sách đã lọc, bảng thay đổi và lưới được giữ nguyên khi không đổi, nên một lần lọc không vẽ lại cả trang.
 - Khi đang lọc, tướng không khớp không bị ẩn: tướng khớp lên đầu theo thứ tự thư viện; sau một đường đứt là dòng
   "Không khớp · N" có nút Thu gọn/Hiện, rồi các tướng còn lại mờ và xám, rê chuột thì rõ lại. Ô chữ cái chỉ hiện khi xem

@@ -130,6 +130,36 @@ test("a banner names the season of its circuit that comes next", () => {
   assert.equal(banner!.next!.id, "next")
 })
 
+test("a season on now takes the banner of its circuit, and the last champion still holds the title", () => {
+  const on = competition([], {
+    id: "on",
+    tournament: { name: "on", status: "ONGOING", startsOn: "2026-11-20", endsOn: "2026-12-27" },
+    plan: { circuit: "Cup" },
+  })
+  const [banner] = championBanners([season("last", "2025-11-20", "2025-12-21"), on], { now: NOW })
+
+  assert.deepEqual(
+    [banner!.view.id, banner!.won, banner!.titles, banner!.next!.id, banner!.held!.id],
+    ["on", false, 0, "on", "last"],
+  )
+})
+
+test("a wildcard on now leaves the banner with the last champion", () => {
+  const wildcard = competition([], {
+    id: "wildcard",
+    tournament: { name: "wildcard", status: "ONGOING", startsOn: "2026-11-20", parentTournamentId: "main" },
+    plan: { circuit: "Cup" },
+  })
+  const main = competition([], {
+    id: "main",
+    tournament: { name: "main", status: "UPCOMING", startsOn: "2026-12-03" },
+    plan: { circuit: "Cup" },
+  })
+  const [banner] = championBanners([season("last", "2025-11-20", "2025-12-21"), main, wildcard], { now: NOW })
+
+  assert.deepEqual([banner!.view.id, banner!.won], ["last", true])
+})
+
 test("a circuit with no champion yet hangs a banner for the season it plays", () => {
   const first = competition([], {
     id: "first",

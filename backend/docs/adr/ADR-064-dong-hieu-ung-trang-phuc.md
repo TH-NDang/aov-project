@@ -1,0 +1,49 @@
+# ADR-064 — Dòng hiệu ứng của trang phục
+
+**Trạng thái:** Chấp nhận  
+**Ngày:** 2026-12-19
+
+## Bối cảnh
+
+Trong game, mỗi trang phục có một bảng chi tiết liệt kê những gì trang phục thay đổi: tạo hình, hiệu ứng chiêu, âm
+thanh, lồng tiếng, bối cảnh, biến về, khung viền, động tác sảnh… Mỗi dòng có một icon nhỏ phía trước; dòng đặc biệt
+(vàng) và độc tôn (xanh hồng) đứng đầu. Bộ icon này đã được vẽ lại thành vector (`SkinFeatureIcon` trong `@aov/ui`,
+PR #352) nhưng dữ liệu chưa có chỗ nào ghi trang phục nào có những dòng nào.
+
+Chủ dự án muốn ghi lại phần này cho từng trang phục và dùng nó để kiểm tra: trang phục có hiệu ứng thì cần có video.
+Lượt chụp game ngày 17/12/2026 có bảng chi tiết của 327 trang phục (85 tướng đầu danh sách).
+
+## Quyết định
+
+- Thêm `hero.hero_skin_feature_list` (một danh sách cho mỗi trang phục và thị trường) và `hero.hero_skin_feature_line`
+  (dòng theo thứ tự game hiện: `kind` là icon, `text` là chữ). `kind` null là dòng tiêu đề game viết không kèm icon,
+  như tên trang phục Quán quân.
+- Dữ liệu theo **thị trường** vì mỗi bản game viết chữ theo cách riêng; Wiki đọc thị trường của trang (mặc định `VN`).
+- Giống ngày ra mắt (ADR-053) và cửa hàng, danh sách đi theo game chứ không theo patch: sửa có hiệu lực ngay, không cần
+  bản nháp, có `expectedVersion` và audit. Một lần lưu thay cả danh sách, vì người sửa xem và sắp lại cả bảng một lúc.
+- 16 loại icon đặt tên theo hình (`SKILL`, `SOUND`, `VOICE`, `SCENE`, `RECALL`, `FRAME`, `SPARKLE`, `DANCER`, `MASKS`,
+  `LOOK`, `STAR`, `SHADES`, `BURST`, `POSE`, `WINGS`, `MONSTER`), khớp khóa của `SkinFeatureIcon`. Game có lúc đặt icon
+  không khớp nghĩa của chữ (trang phục hợp tác); dữ liệu ghi đúng icon game hiện, không sửa theo nghĩa.
+- `V119` nạp sẵn dòng của 327 trang phục Việt Nam: icon so với bộ đã vẽ, chữ đọc bằng OCR (Tesseract tiếng Việt, sửa
+  theo từ điển âm tiết và tên trang phục), vài trang phục sửa tay. Chỉ nạp cho trang phục có thật và chưa có danh sách,
+  nên chạy trên dữ liệu đã sửa tay không ghi đè.
+- Admin: trang Trang phục của tướng có phần "Hiệu ứng trong game" dưới từng trang phục để sửa, thêm, xếp lại, xóa dòng.
+  Wiki: khung xem trang phục hiện danh sách kèm icon đơn sắc dưới phần thông tin; trang phục chưa có dòng không hiện gì.
+- API: đọc công khai `GET /heroes/{heroId}/skin-features?region=`; Admin đọc, lưu, xóa từng trang phục và nhập hàng
+  loạt tối đa 500 trang phục (`replace` mới thay danh sách đã có).
+
+## Hệ quả
+
+- Có thể so trang phục có hiệu ứng với trang phục có video ngay trong dữ liệu.
+- Chữ đọc bằng OCR nên có thể còn vài chữ sai; biên tập viên sửa ở Admin. 40 tướng sau Zip chưa được chụp nên chưa có
+  dòng nào, cần một lượt chụp nữa rồi nhập qua `POST admin/skin-features/import`.
+- Thêm migration `V118`, `V119`, mã lỗi `HERO_SKIN_FEATURES_NOT_FOUND`, `HERO_SKIN_FEATURES_CONFLICT`, aggregate
+  `HERO_SKIN_FEATURES`.
+
+## Kiểm chứng
+
+- `SkinFeaturesTest`: lưu lần đầu (gọn chữ, dòng tiêu đề, audit), sai phiên bản, trang phục không có, dòng rỗng hoặc quá
+  nhiều, nhập giữ hoặc thay, nhập không đổi, trùng trang phục, đọc công khai theo thứ tự và tướng chưa xuất bản.
+- `V118` và `V119` chạy trên Postgres 16 với một trang phục cố ý bị thiếu: trang phục đó bị bỏ qua, các dòng còn lại
+  đúng thứ tự.
+- Admin `hero-skins-view.test.tsx`: hiện dòng kèm icon và lưu cả danh sách theo thứ tự game.
