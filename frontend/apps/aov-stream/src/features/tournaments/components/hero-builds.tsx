@@ -1,7 +1,6 @@
-import { useCallback, useState, type CSSProperties } from "react"
+import { useCallback, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import type { BuildPart } from "@aov/community-contracts"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import type { BuildPart, Catalog } from "@aov/community-contracts"
 import { FoldButton } from "../../../components/fold-button"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -10,15 +9,18 @@ import { gamesText } from "../../../lib/feed-words"
 import type { HeroRecord } from "../../../lib/hero-model"
 import { buildCounts, type BuildCounts, type PartCounts } from "../../../lib/hero-page-model"
 import { ENOUGH_FOR_SHARE, shareText } from "../../../lib/shares"
-import { heroBuildsQuery } from "../../../lib/tournament-api"
+import { partSelection, partsCatalog } from "../../../lib/player-kit"
+import { heroBuildsQuery, itemShopQuery } from "../../../lib/tournament-api"
 import { nameInitials } from "../../../lib/tournament-model"
 import { useFold } from "../../../lib/use-fold"
+import { usualBuild, type UsualBuild } from "../../../lib/usual-build"
+import { ReferencePeek } from "./reference-art"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
+import { UsualItems } from "./usual-items"
 import "./hero-builds.css"
 
 /** Parts listed before the reader asks for all of them. */
-const ITEMS = { wide: 12, compact: 8 }
 const OTHERS = 5
 /** How far below the window the builds are asked for. */
 const AHEAD = "600px 0px"
@@ -48,44 +50,43 @@ function PartArt({ part }: { part: BuildPart }) {
   )
 }
 
-/** Parts of one kind with the games they were seen in, most often first; the bar is their share of those games. */
+/**
+ * Parts of one kind with the games they were seen in, most often first; pointed at, a part shows its card from the
+ * Wiki.
+ */
 function Parts({
   title,
   kind,
   counts: { of, parts },
+  catalog,
   limit,
-  all,
 }: {
   title: string
-  /** Which parts they are, for the colour of their bars. */
-  kind: string
+  kind: "enchantments" | "spells"
   counts: PartCounts
+  catalog: Catalog
   limit: number
-  /** Whether the kind is recorded in as many games as any, which the head of the section says already. */
-  all: boolean
 }) {
   const { text, languageTag } = useStreamLocale()
   const fold = useFold(parts, limit, title)
   if (!parts.length) return null
   return (
     <section className="tn-hbuild-kind" data-kind={kind}>
-      <h3>
-        {title}
-        {!all && <span>{text(`${of} ván có ghi`, `recorded in ${gamesText(of, text, languageTag)}`)}</span>}
-      </h3>
+      <h3>{title}</h3>
       <ul>
         {fold.rows.map(({ part, games }) => (
-          <li key={part.id ?? part.name} className="tn-hbuild-part" style={{ "--share": games / of } as CSSProperties}>
-            <PartArt part={part} />
-            <strong>{part.name}</strong>
-            {of > 1 && (
-              <span className="tn-hbuild-count">
-                <b>{gamesText(games, text, languageTag)}</b>
-                {of >= ENOUGH_FOR_SHARE && shareText(games, of)}
-              </span>
-            )}
-            {of >= ENOUGH_FOR_SHARE && <i aria-hidden="true" />}
-          </li>
+          <ReferencePeek key={part.id ?? part.name} catalog={catalog} kind={kind} selection={partSelection(part)}>
+            <li className="tn-hbuild-part" tabIndex={0}>
+              <PartArt part={part} />
+              <strong>{part.name}</strong>
+              {of > 1 && (
+                <span className="tn-hbuild-count">
+                  <b>{gamesText(games, text, languageTag)}</b>
+                  {of >= ENOUGH_FOR_SHARE && shareText(games, of)}
+                </span>
+              )}
+            </li>
+          </ReferencePeek>
         ))}
       </ul>
       <FoldButton fold={fold} more={text(`Xem cả ${parts.length} món`, `Show all ${parts.length} items`)} />
@@ -104,14 +105,23 @@ function useTitle({ items, protective, sold, enchantments, spells }: BuildCounts
   return capital(kinds.join(", "))
 }
 
-function Builds({ counts, games }: { counts: BuildCounts; games: number }) {
+function Builds({
+  counts,
+  usual,
+  catalog,
+  games,
+}: {
+  counts: BuildCounts
+  usual: UsualBuild
+  catalog: Catalog
+  games: number
+}) {
   const { text, languageTag } = useStreamLocale()
-  const layout = usePageLayout()
   const title = useTitle(counts)
   const known = counts.games.toLocaleString(languageTag)
   const picked = gamesText(games, text, languageTag)
-  const parts = (name: string, key: Exclude<keyof BuildCounts, "games">, limit = OTHERS) => (
-    <Parts title={name} kind={key} counts={counts[key]} limit={limit} all={counts[key].of === counts.games} />
+  const parts = (name: string, key: "enchantments" | "spells") => (
+    <Parts title={name} kind={key} counts={counts[key]} catalog={catalog} limit={OTHERS} />
   )
   return (
     <Section
@@ -120,10 +130,13 @@ function Builds({ counts, games }: { counts: BuildCounts; games: number }) {
       note={text(`có ghi ở ${known}/${picked}`, `recorded in ${known} of ${picked}`)}
     >
       <div className="tn-hbuild">
-        {parts(text("Trang bị chính", "Core items"), "items", ITEMS[layout])}
+        {(usual.steps.length > 0 || usual.protective.length > 0) && (
+          <section className="tn-hbuild-kind">
+            <h3>{text("Trang bị", "Items")}</h3>
+            <UsualItems build={usual} catalog={catalog} foldRare name="hero-items" />
+          </section>
+        )}
         <div className="tn-hbuild-rest">
-          {parts(text("Bảo hộ", "Protective items"), "protective")}
-          {parts(text("Hay bán để đổi món", "Often sold for another"), "sold")}
           {parts(text("Phù hiệu chính", "Main enchantment"), "enchantments")}
           {parts(text("Phụ trợ", "Spell"), "spells")}
         </div>
@@ -141,8 +154,9 @@ export function HeroBuildsPart({ data, record: { hero, picks } }: { data: StatsD
   const { place, near } = useNear<HTMLDivElement>()
   const wanted = !!hero.id && picks.length > 0
   const query = useQuery({ ...heroBuildsQuery(data.view.id, hero.id ?? ""), enabled: wanted && near })
+  const shops = useQuery({ ...itemShopQuery, enabled: wanted && near })
   if (!wanted) return null
-  if (query.isPending)
+  if (query.isPending || shops.isPending)
     return (
       <div
         className="tn-hbuild-wait"
@@ -164,5 +178,7 @@ export function HeroBuildsPart({ data, record: { hero, picks } }: { data: StatsD
     )
   const games = new Set(picks.map(({ game }) => game.id))
   const counts = buildCounts(query.data!, games)
-  return counts.games > 0 ? <Builds counts={counts} games={games.size} /> : null
+  if (counts.games === 0) return null
+  const usual = usualBuild(query.data!, games, shops.data ?? new Map())
+  return <Builds counts={counts} usual={usual} catalog={partsCatalog(query.data!)} games={games.size} />
 }

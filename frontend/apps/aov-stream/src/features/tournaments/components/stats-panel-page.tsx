@@ -109,7 +109,7 @@ export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPag
         title: data.view.content.players[place.player]?.nickname ?? text("Tuyển thủ", "Player"),
         before: step(at - 1),
         after: step(at + 1),
-        body: <StatsPlayer data={data} season={season} />,
+        body: <StatsPlayer data={data} season={season} row={place.row} />,
       }
     }
   }

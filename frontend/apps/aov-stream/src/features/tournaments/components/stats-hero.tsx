@@ -22,7 +22,7 @@ import { HeroBuildsPart } from "./hero-builds"
 import { HeroHead } from "./hero-head"
 import { HeroLists } from "./hero-lists"
 import { HeroTeams } from "./hero-teams"
-import { HeroTurns } from "./hero-turns"
+import { HeroTurnGrid } from "./hero-turn-grid"
 import { HeroWeeks } from "./hero-weeks"
 import { HeroWings } from "./hero-wings"
 import type { StatsData } from "./stats-data"
@@ -85,7 +85,7 @@ function Analysis({ data, record, fate }: Omit<Props, "place"> & { fate: HeroFat
         <div className="tn-hh-times">
           {fate.picks === 0 && teams}
           {weeks && <HeroWeeks data={data} hero={hero} columns={columns} alone={!turns && fate.picks > 0} />}
-          {turns && <HeroTurns data={data} hero={hero} acts={turns.acts} staff={staff} />}
+          {turns && <HeroTurnGrid data={data} hero={hero} acts={turns.acts} staff={staff} />}
         </div>
       )}
       <HeroBuildsPart key={hero.key} data={data} record={record} />
