@@ -78,11 +78,11 @@ class SpellOfTest(unittest.TestCase):
                                        interpolation=cv2.INTER_CUBIC) for name in ("flash", "punish")}
         self.kit = mock.Mock(spells={name: [(icon, None)] for name, icon in self.icons.items()})
 
-    def panel(self, side, spell=None, dimmed=False):
+    def panel(self, side, spell=None, dimmed=False, across=2.05):
         frame = np.full((300, 400, 3), 60, np.uint8)
         head = Row(side, "name", 80, "a", 20 if side == "BLUE" else 334, 100, self.SIZE, 0.9)
-        x = int(head.x + self.SIZE / 2 + observer_panel.SPELL_ACROSS * self.SIZE * (1 if side == "BLUE" else -1))
-        y, r = head.y + self.SIZE // 2, 19
+        x = int(head.x + self.SIZE / 2 + across * self.SIZE * (1 if side == "BLUE" else -1))
+        y, r = head.y + self.SIZE // 2, int(self.SIZE * observer_panel.SPELL_PLACES[across][1] / 2)
         if spell:
             icon = cv2.resize(self.icons[spell], (2 * r, 2 * r), interpolation=cv2.INTER_AREA)
             icon = (icon * 0.35).astype(np.uint8) if dimmed else icon
@@ -94,21 +94,41 @@ class SpellOfTest(unittest.TestCase):
                 cv2.circle(frame, (x, y), r, (220, 200, 120), 2)
         return frame, head
 
+    def spell(self, frame, head, across=2.05):
+        return observer_panel.spell_of(observer_panel.spells_at(frame, head, self.kit, self.SIZE, across))
+
     def test_the_spell_beside_the_head_is_read_on_both_sides(self):
         for side in ("BLUE", "RED"):
             frame, head = self.panel(side, "punish")
 
-            self.assertEqual(observer_panel.spell_of(frame, head, self.kit, self.SIZE), "punish")
+            self.assertEqual(self.spell(frame, head), "punish")
+
+    def test_a_spell_right_after_the_head_is_read_at_its_own_place(self):
+        for side in ("BLUE", "RED"):
+            frame, head = self.panel(side, "punish", across=1.2)
+
+            self.assertEqual(self.spell(frame, head, 1.2), "punish")
 
     def test_a_spell_on_cooldown_is_read_under_its_ring(self):
         frame, head = self.panel("RED", "punish", dimmed=True)
 
-        self.assertEqual(observer_panel.spell_of(frame, head, self.kit, self.SIZE), "punish")
+        self.assertEqual(self.spell(frame, head), "punish")
 
     def test_an_empty_place_reads_no_spell(self):
         frame, head = self.panel("BLUE")
 
-        self.assertIsNone(observer_panel.spell_of(frame, head, self.kit, self.SIZE))
+        self.assertIsNone(self.spell(frame, head))
+
+
+class PlaceOfTest(unittest.TestCase):
+    def test_the_place_where_the_icons_stand_out_is_the_place_of_the_spells(self):
+        self.assertEqual(observer_panel.place_of({2.05: [0.05, 0.1, 0.08], 1.2: [0.3, 0.28, 0.02]}), 1.2)
+
+    def test_no_place_is_taken_when_no_icon_stands_out(self):
+        self.assertIsNone(observer_panel.place_of({2.05: [0.11, 0.1], 1.2: [0.05, 0.06]}))
+
+    def test_a_game_without_the_panel_has_no_place(self):
+        self.assertIsNone(observer_panel.place_of({2.05: [], 1.2: []}))
 
 
 class ReadTest(unittest.TestCase):
@@ -118,7 +138,7 @@ class ReadTest(unittest.TestCase):
 
         kit = mock.Mock(codes={}, names={"s1": "Spell"})
         with mock.patch.object(observer_panel, "rows", rows), \
-                mock.patch.object(observer_panel, "icons_of", lambda frame, r, kit, size: icons or {}):
+                mock.patch.object(observer_panel, "icons_of", lambda frame, r, kit, size: icons or {"spells": {}}):
             return observer_panel.read(((k, f) for k, f in enumerate(frames)), {"BLUE": ["a", "b"]},
                                        {"BLUE": PEOPLE}, kit, None, with_icons)
 
@@ -137,9 +157,27 @@ class ReadTest(unittest.TestCase):
     def test_spells_are_read_only_when_asked(self):
         frame = [row("GGL NTzz", 100, "a")]
 
-        self.assertEqual(self.read([frame, frame], False, {"spells": "s1"})["spells"], [])
-        self.assertEqual(self.read([frame, frame], True, {"spells": "s1"})["spells"],
+        shown = {"spells": {2.05: [(0.9, "s1"), (0.5, "s2")], 1.2: [(0.4, "s2"), (0.35, "s1")]}}
+
+        self.assertEqual(self.read([frame, frame], False, shown)["spells"], [])
+        self.assertEqual(self.read([frame, frame], True, shown)["spells"],
                          [{"side": "BLUE", "heroId": "a", "id": "s1", "name": "Spell", "votes": 2}])
+
+    def test_what_stands_beside_the_spells_place_is_not_read_as_a_spell(self):
+        frame = [row("GGL NTzz", 100, "a"), row("GGL Tama", 190, "b")]
+        # The dot of the ultimate passes for a spell at the far place, less clearly than the spell at the near one.
+        shown = {"spells": {2.05: [(0.6, "s2"), (0.5, "s1")], 1.2: [(0.9, "s1"), (0.6, "s2")]}}
+
+        self.assertEqual({s["id"] for s in self.read([frame, frame], True, shown)["spells"]}, {"s1"})
+
+    def test_no_spell_is_read_where_no_icon_stands_out(self):
+        frame = [row("GGL NTzz", 100, "a")]
+        shown = {"spells": {2.05: [(0.6, "s2"), (0.5, "s1")], 1.2: [(0.5, "s1"), (0.45, "s2")]}}
+
+        result = self.read([frame, frame], True, shown)
+
+        self.assertEqual(result["spells"], [])
+        self.assertIn("no spells: no icon stands out at a known place of the panel", result["notes"])
 
 
 if __name__ == "__main__":

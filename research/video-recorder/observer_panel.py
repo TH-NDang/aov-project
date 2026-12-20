@@ -41,15 +41,19 @@ HEAD_MARGIN = 0.06
 ICON_EDGE = 10
 ICON_SCORE = 0.55
 ICON_MARGIN = 0.05
-# The spell is a round icon at a fixed place: its middle this many head sides from the head's middle, away from the
-# frame's edge. On cooldown it is dimmed under a thin ring, so only the disc inside the ring is compared, whose shades
-# keep their pattern when dimmed. A search of the whole row left those icons unread.
-SPELL_ACROSS = 2.05
-SPELL_SIZES = (0.78, 0.86, 0.94)
+# The spell is a round icon at a place of its broadcast: its middle so many head sides from the head's middle, away from
+# the frame's edge, with the icon's sides there. Most panels have it past the emblem; those of 2021 and some of 2022
+# have it right after the head, with the dot of the ultimate where the others have the spell. On cooldown it is dimmed
+# under a thin ring, so only the disc inside the ring is compared, whose shades keep their pattern when dimmed. A
+# search of the whole row left those icons unread.
+SPELL_PLACES = {2.05: (0.78, 0.86, 0.94), 1.2: (0.6, 0.68, 0.76)}
 SPELL_REACH = 0.72
 SPELL_DISC = 0.42
 SPELL_SCORE = 0.5
 SPELL_MARGIN = 0.08
+# How far the best icon leads the next, over a panel's rows: 0.2 and more at the place of the spells, 0.11 or less at
+# the other one. A game whose best place leads by less shows its spells elsewhere, and none is read.
+SPELL_SEEN = 0.14
 # A reading is kept when two frames or more read it and most frames that read anything for the hero agree.
 MAJORITY = 0.6
 # The panel is read on moments of play spread over the game, past its first minute and before its last half minute.
@@ -279,17 +283,17 @@ def player_of(text: str, people: list[dict]):
     return best
 
 
-def spell_of(frame, row: Row, kit: PanelKit, size: int) -> str | None:
-    """The spell at its place beside the head, bright or on cooldown, else None."""
+def spells_at(frame, row: Row, kit: PanelKit, size: int, across: float) -> list[tuple[float, str]]:
+    """The spells by how well they match the place so many head sides from the head, bright or on cooldown."""
     h, w = frame.shape[:2]
-    x = row.x + size / 2 + SPELL_ACROSS * size * (1 if row.side == "BLUE" else -1)
+    x = row.x + size / 2 + across * size * (1 if row.side == "BLUE" else -1)
     y, reach = row.y + size / 2, SPELL_REACH * size
     area = frame[max(0, int(y - reach)):min(h, int(y + reach)), max(0, int(x - reach)):min(w, int(x + reach))]
     ranked = []
     for spell, pictures in kit.spells.items():
         best = -1.0
         for picture, _ in pictures:
-            for side in (int(size * f) for f in SPELL_SIZES):
+            for side in (int(size * f) for f in SPELL_PLACES[across]):
                 if min(area.shape[:2]) < side:
                     continue
                 disc = np.zeros((side, side), np.float32)
@@ -299,15 +303,32 @@ def spell_of(frame, row: Row, kit: PanelKit, size: int) -> str | None:
                                        posinf=-1.0, neginf=-1.0)
                 best = max(best, float(scores.max()))
         ranked.append((best, spell))
-    ranked.sort(key=lambda r: -r[0])
+    return sorted(ranked, key=lambda r: -r[0])
+
+
+def _lead(ranked) -> float:
+    return ranked[0][0] - ranked[1][0] if len(ranked) > 1 else 0.0
+
+
+def spell_of(ranked) -> str | None:
+    """The spell that a place shows, or None when no icon matches it well enough."""
     if not ranked or ranked[0][0] < SPELL_SCORE:
         return None
-    return ranked[0][1] if len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= SPELL_MARGIN else None
+    return ranked[0][1] if len(ranked) == 1 or _lead(ranked) >= SPELL_MARGIN else None
+
+
+def place_of(leads: dict[float, list[float]]) -> float | None:
+    """The place where the broadcast draws the spells, from the mean lead of each frame's rows at each place. The middle
+    frame decides, for some frames show a replay without the panel."""
+    if not any(leads.values()):
+        return None
+    place = max(leads, key=lambda across: float(np.median(leads[across] or [0.0])))
+    return place if float(np.median(leads[place])) >= SPELL_SEEN else None
 
 
 def icons_of(frame, row: Row, kit: PanelKit, size: int | None = None) -> dict:
-    """The spell and the main emblem in the head's row. size: the side of the panel's heads (all are drawn alike; a
-    single head may match a little small), else the row's."""
+    """The main emblem in the head's row, and the ranked spells at each place that a panel may have them. size: the side
+    of the panel's heads (all are drawn alike; a single head may match a little small), else the row's."""
     w = frame.shape[1]
     s = size or row.size
     top, bottom = max(0, row.y - int(0.15 * s)), row.y + int(1.15 * s)
@@ -317,10 +338,7 @@ def icons_of(frame, row: Row, kit: PanelKit, size: int | None = None) -> dict:
         left, right = max(0, row.x + s - int(3.9 * s)), row.x + int(0.1 * s)
     area = frame[top:bottom, left:right]
     sizes = sorted({max(10, int(s * f)) for f in (0.7, 0.8, 0.9, 1.0, 1.1)})
-    out = {}
-    spell = spell_of(frame, row, kit, s)
-    if spell:
-        out["spells"] = spell
+    out = {"spells": {across: spells_at(frame, row, kit, s, across) for across in SPELL_PLACES}}
     ranked = _ranked(area, kit, "emblems", list(kit.emblems), sizes, ICON_EDGE)
     if ranked and ranked[0][0] >= ICON_SCORE and (len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= ICON_MARGIN):
         out["emblems"] = ranked[0][3]
@@ -340,7 +358,8 @@ def read(frames, sides: dict[str, list[str]], people: dict[str, list[dict]], kit
     people: side -> that team's players. Returns {players: [{side, heroId, playerId, text, votes}],
     spells, emblems: [{side, heroId, id, name, votes}], frames, notes}."""
     players, texts = defaultdict(Counter), defaultdict(Counter)
-    spells, emblems = defaultdict(Counter), defaultdict(Counter)
+    spells, emblems = {across: defaultdict(Counter) for across in SPELL_PLACES}, defaultdict(Counter)
+    leads = {across: [] for across in SPELL_PLACES}
     seen = used = read_rows = 0
     for _, frame in frames:
         seen += 1
@@ -352,6 +371,7 @@ def read(frames, sides: dict[str, list[str]], people: dict[str, list[dict]], kit
         used += bool(found)
         read_rows += len(found)
         size = int(np.median([r.size for r in found])) if found else None
+        shown = {across: [] for across in SPELL_PLACES}
         for r in found:
             key = (r.side, r.hero)
             texts[key][r.text] += 1
@@ -360,10 +380,16 @@ def read(frames, sides: dict[str, list[str]], people: dict[str, list[dict]], kit
                 players[key][player["id"]] += 1
             if with_icons:
                 got = icons_of(frame, r, kit, size)
-                if "spells" in got:
-                    spells[key][got["spells"]] += 1
+                for across, ranked in got["spells"].items():
+                    shown[across].append(_lead(ranked))
+                    spell = spell_of(ranked)
+                    if spell:
+                        spells[across][key][spell] += 1
                 if "emblems" in got:
                     emblems[key][got["emblems"]] += 1
+        for across, mine in shown.items():
+            if mine:
+                leads[across].append(float(np.mean(mine)))
     notes = [f"observer panel: rows read on {used} of {seen} frames, {read_rows} rows"]
     out_players = []
     for (side, hero), counter in players.items():
@@ -384,8 +410,11 @@ def read(frames, sides: dict[str, list[str]], people: dict[str, list[dict]], kit
                      for h in sides[side] if texts[(side, h)]}
             notes.append(f"{side}: no player for {', '.join(missing)}"
                          + (f" (read {heard})" if any(m in heard for m in missing) else ""))
+    place = place_of(leads)
+    if with_icons and used and place is None:
+        notes.append("no spells: no icon stands out at a known place of the panel")
     out = {"players": out_players, "spells": [], "emblems": [], "frames": used, "notes": notes}
-    for source, target in ((spells, out["spells"]), (emblems, out["emblems"])):
+    for source, target in ((spells.get(place, {}), out["spells"]), (emblems, out["emblems"])):
         for (side, hero), counter in source.items():
             thing, n = _decided(counter)
             if thing:
