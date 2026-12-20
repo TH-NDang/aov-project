@@ -9,6 +9,7 @@ import { bracketTeams, journeyEnd, teamJourney, type JourneyStop } from "../../.
 import { bracketRoundName, laneName, laneRoundName, roundWeight, type BracketNode } from "../../../lib/bracket-model"
 import { matchNumbers } from "../../../lib/bracket-numbers"
 import { stageDrawing } from "../../../lib/bracket-rounds"
+import { linkKey, wayLinks } from "../../../lib/bracket-trail"
 import { stageName } from "../../../lib/match-labels"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import { placesBefore } from "../../../lib/place-zones"
@@ -81,6 +82,7 @@ export function Bracket({
   const team = pointed ?? known(hinted) ?? chosen
   const stops = useMemo(() => (team ? teamJourney(layout, team) : []), [layout, team])
   const stopOf = new Map<BracketNode, number>(stops.map((stop, index) => [stop.node, index + 1]))
+  const way = wayLinks(stops)
   const sheet = useGlanceSheet<CompetitionMatch>()
   const { plan, card } = useCardWidth(layout.columns, GAP)
   const scroller = useRef<HTMLDivElement>(null)
@@ -134,6 +136,21 @@ export function Bracket({
           onPointerOver={(event) => event.pointerType === "mouse" && follow(event.target)}
           onPointerLeave={() => setPointed(null)}
         >
+          {/* First, so the bracket's lines, lane names and headings stand over the way where they cross it. */}
+          {team && (
+            <JourneyTrail
+              key={team}
+              stops={stops}
+              end={journeyEnd(layout, stops)}
+              measures={{
+                card,
+                gap: GAP,
+                height: CARD,
+                head: TOP,
+                top: (stop: JourneyStop) => topOf(stop.node, laned),
+              }}
+            />
+          )}
           {laned &&
             layout.lanes.flatMap(({ key, row }) => {
               const named = laneName(key, languageTag)
@@ -174,22 +191,13 @@ export function Bracket({
             </h3>
           ))}
           {layout.links.map((link) => (
-            <Connector key={`${link.from.entry.match.key}:${link.to.entry.match.key}`} link={link} laned={laned} />
-          ))}
-          {team && (
-            <JourneyTrail
-              key={team}
-              stops={stops}
-              end={journeyEnd(layout, stops)}
-              measures={{
-                card,
-                gap: GAP,
-                height: CARD,
-                head: TOP,
-                top: (stop: JourneyStop) => topOf(stop.node, laned),
-              }}
+            <Connector
+              key={linkKey(link.from.entry.match.key, link.to.entry.match.key)}
+              link={link}
+              laned={laned}
+              onWay={way.has(linkKey(link.from.entry.match.key, link.to.entry.match.key))}
             />
-          )}
+          ))}
           {layout.nodes.map((node) => (
             <BracketMatch
               key={node.entry.match.key}

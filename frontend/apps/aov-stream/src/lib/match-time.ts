@@ -32,6 +32,37 @@ export function dayDistance(apart: number, locale = "vi-VN") {
   return english ? `${count} days ago` : `${count} ngày trước`
 }
 
+const DAY = 86_400
+
+/** The units of a rough distance from now, largest first: the Vietnamese word, the English unit and its seconds. */
+const ROUGH = [
+  ["năm", "year", 365 * DAY],
+  ["tháng", "month", 30 * DAY],
+  ["tuần", "week", 7 * DAY],
+  ["ngày", "day", DAY],
+  ["giờ", "hour", 3600],
+  ["phút", "minute", 60],
+] as const
+
+const NOW = ["Bây giờ", "Now"] as const
+const AGO = ["trước", "ago"] as const
+const AHEAD = ["nữa", "from now"] as const
+
+/**
+ * How far a moment is from now in round words, either way, as a video site says it: "3 hours ago", "2 months ago",
+ * "in 5 days". For a short line where the exact time shows when it is pointed at.
+ */
+export function roughDistance(at: number, now: number, locale = "vi-VN") {
+  const seconds = (at - now) / 1000
+  const size = Math.abs(seconds)
+  const english = locale.startsWith("en")
+  const unit = ROUGH.find(([, , length]) => size >= length)
+  if (!unit) return english ? NOW[1] : NOW[0]
+  const count = Math.floor(size / unit[2])
+  const said = new Intl.RelativeTimeFormat("en", { numeric: "always" }).format(Math.sign(seconds) * count, unit[1])
+  return english ? said : `${count} ${unit[0]} ${(seconds < 0 ? AGO : AHEAD)[0]}`
+}
+
 /** The hour a match starts, for a list that already names the day. */
 export const matchClock = (at: number, timeZone: string, locale = "vi-VN") =>
   formatInZone(at, timeZone, { hour: "2-digit", minute: "2-digit" }, locale)

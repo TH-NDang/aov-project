@@ -140,7 +140,7 @@
   text-underline-offset: 3px;
 }
 
-/* The way as one line of light over the bracket, under the cards. */
+/* The way as one line of light at the back of the bracket: its lines, lane names, headings and cards stand over it. */
 .tn-trail {
   position: absolute;
   z-index: 0;
@@ -155,16 +155,17 @@
   stroke: var(--hub-accent);
   stroke-dasharray: 1;
   stroke-linecap: round;
+  stroke-linejoin: round;
   stroke-width: 3;
   animation: tn-trail-run 320ms ease-out backwards;
 }
 .tn-trail[data-end="champion"] > path {
   stroke: var(--aov-medal-gold);
 }
-/* A fall to the lower bracket: the line breaks up. */
+/* A fall to the lower bracket: the line breaks up, in dashes of the same size however far it falls. */
 .tn-trail > path[data-fell] {
   stroke: var(--hub-danger);
-  stroke-dasharray: 0.02 0.03;
+  stroke-dasharray: 4 6;
   stroke-width: 2.5;
   filter: none;
   animation-name: tn-trail-fade;
