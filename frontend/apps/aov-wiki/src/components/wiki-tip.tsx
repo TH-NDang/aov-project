@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react"
+import { useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
 import { isCutShort } from "@aov/ui/lib/cut-short"
 import "./wiki-tip.css"
@@ -12,12 +12,16 @@ import "./wiki-tip.css"
  * With `cut`, the card is for a name that may be cut short to fit: it opens only while a part marked `data-cut` in the
  * element is cut short or not shown, and gives the whole name, so a name that shows whole needs no card. It stands in for the
  * browser's own plain title box, which the Wiki does not use.
+ *
+ * With `press`, the card is what the element is for: a tap, a click or a key opens and closes it as well, so a reader
+ * on a touch screen gets it too.
  */
 export function WikiTip({
   title,
   line,
   disabled = false,
   cut = false,
+  press = false,
   side = "top",
   children,
 }: {
@@ -27,19 +31,37 @@ export function WikiTip({
   disabled?: boolean
   /** Opens only while a part marked `data-cut` inside the element is cut short. */
   cut?: boolean
+  /** Opens on a press too, for a button that does nothing else. */
+  press?: boolean
   side?: "top" | "bottom"
   /** One element that takes the pointer; it keeps its own name for screen readers. */
   children: ReactNode
 }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
+  // A press first closes an open card, so whether it was open is read before that. A mouse opens it by resting on the
+  // element, so its click leaves it open.
+  const wasOpen = useRef(false)
   if (disabled) return children
-  const control = cut ? { open, onOpenChange: (next: boolean) => setOpen(next && isCutShort(trigger.current)) } : {}
+  const control =
+    cut || press
+      ? { open, onOpenChange: (next: boolean) => setOpen(next && (!cut || isCutShort(trigger.current))) }
+      : {}
+  const presses = press
+    ? {
+        onPointerDown: (event: PointerEvent) => (wasOpen.current = open && event.pointerType !== "mouse"),
+        onClick: (event: MouseEvent) => {
+          event.preventDefault()
+          // A key presses without a pointer, so nothing has closed the card before it.
+          setOpen(event.detail === 0 ? !open : !wasOpen.current)
+        },
+      }
+    : {}
   return (
     // The card holds nothing to press, so it goes as soon as the pointer leaves the element instead of lingering
     // over its neighbours while the pointer heads its way.
     <Tooltip {...control} disableHoverableContent>
-      <TooltipTrigger asChild ref={trigger}>
+      <TooltipTrigger asChild ref={trigger} {...presses}>
         {children}
       </TooltipTrigger>
       <TooltipContent side={side} sideOffset={8} collisionPadding={12} className="wiki-tip">
