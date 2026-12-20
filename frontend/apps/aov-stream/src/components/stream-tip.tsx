@@ -26,10 +26,8 @@ function showsWhole(element: HTMLElement | null, name: ReactNode) {
 /**
  * The one tip of the Stream: a small card in the page's ink that says what a mark, a number, a short form or a name cut
  * short stands for, shown while the pointer rests on it or the focus is on it, and opened by a tap where it does nothing
- * else, as on a phone. `label` is its bold first line and `line` a muted second one, when there is more to say. A number
- * that needs reading goes further: `share` draws the part of the whole it counts as a thin bar, `facts` add a short line
- * each, and `note` says under a hairline what the numbers are counted over. The browser's own `title` box is not used in
- * the Stream: it waits, looks like the system and never opens on a phone.
+ * else, as on a phone. `label` is its bold first line and `line` a muted second one, when there is more to say. The
+ * browser's own `title` box is not used in the Stream: it waits, looks like the system and never opens on a phone.
  *
  * With `cut` it is for a name that may not show whole: a short name in its place, an ellipsis, lines left out. It
  * opens only while the element does not show the name as it is, so a name that shows whole needs no tip. The element
@@ -38,9 +36,6 @@ function showsWhole(element: HTMLElement | null, name: ReactNode) {
 export function Tip({
   label,
   line,
-  share,
-  facts = [],
-  note,
   cut = false,
   side = "top",
   disabled = false,
@@ -49,12 +44,6 @@ export function Tip({
 }: {
   label: ReactNode
   line?: ReactNode
-  /** The part of a whole that `line` counts, from 0 to 1. */
-  share?: number
-  /** More to know, a short line each. */
-  facts?: ReactNode[]
-  /** What the numbers are counted over. */
-  note?: ReactNode
   /** Opens only while the element does not show `label` whole. */
   cut?: boolean
   side?: "top" | "bottom" | "left" | "right"
@@ -88,19 +77,6 @@ export function Tip({
       <TooltipContent side={side} sideOffset={6} collisionPadding={8} className={className ?? "hub-tip"}>
         <b>{label}</b>
         {line && <span>{line}</span>}
-        {share != null && (
-          <i className="hub-tip-share" aria-hidden>
-            <i style={{ inlineSize: `${Math.round(Math.min(Math.max(share, 0), 1) * 100)}%` }} />
-          </i>
-        )}
-        {facts.length > 0 && (
-          <ul className="hub-tip-facts">
-            {facts.map((fact, index) => (
-              <li key={index}>{fact}</li>
-            ))}
-          </ul>
-        )}
-        {note && <small className="hub-tip-note">{note}</small>}
       </TooltipContent>
     </Tooltip>
   )

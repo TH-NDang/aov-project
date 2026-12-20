@@ -19,20 +19,8 @@ export function itemShops({ items }: Pick<Catalog, "items">): Map<string, ItemSh
   )
 }
 
-/**
- * A part with the lesser parts some builds stopped at on the way to it, most often first, and in how many builds it was
- * sold before the end.
- */
-export type UsualPart = PartCount & {
-  from: PartCount[]
-  sold: number
-  /** For a part of a group a hero holds one item of: the parts of that group bought after it where it was sold. */
-  soldFor: PartCount[]
-  /** The mean of its first place among the finished items of the builds that show it; null where none is known. */
-  at: number | null
-  /** Whether the shop builds other items from it: held or sold as it is, it was left part of the way. */
-  component: boolean
-}
+/** A part with the lesser parts some builds stopped at on the way to it, most often first. */
+export type UsualPart = PartCount & { from: PartCount[] }
 
 /**
  * One stop of the usual order: an item alone, or the items of a shop group a hero holds one of (boots, the jungle item,
@@ -76,9 +64,10 @@ function placesOf(builds: HeroBuild[], items: BuildPart[]) {
 }
 
 /**
- * The item a lesser one is shown under: the one item the shop builds from it, where these builds show that item at
- * least as often. A lesser item that goes into several items, such as a long blade, says nothing of which one a build
- * was heading for, so it stays a stop of its own; so does one built more often than the item it goes into.
+ * The item a lesser one is shown under, where these builds show it at least as often: one the shop makes of it
+ * alone (a long blade becomes a Fenrir's fang), or else the one item it goes into, the most built of them first. A
+ * lesser item that goes into several items and is no item's only part says nothing of which one a build was heading
+ * for, so it stays a stop of its own; so does one built more often than the item it goes into.
  */
 function parentOf(
   place: number,
@@ -87,13 +76,20 @@ function parentOf(
   shops: Map<string, ItemShop>,
   games: Map<number, number>,
 ) {
-  const into = shopOf(items[place]!, shops)?.into ?? []
-  if (into.length !== 1) return null
-  const parent = places.find((other) => other !== place && items[other]!.id === into[0])
-  if (parent == null) return null
-  const { tier } = items[place]!
-  const higher = tier == null || items[parent]!.tier == null || items[parent]!.tier! > tier
-  return higher && (games.get(parent) ?? 0) >= (games.get(place) ?? 0) ? parent : null
+  const item = items[place]!
+  const into = shopOf(item, shops)?.into ?? []
+  const madeOfIt = (other: number) => {
+    const components = shopOf(items[other]!, shops)?.components ?? []
+    return components.length === 1 && components[0] === item.id
+  }
+  const made = places.filter((other) => {
+    const parent = items[other]!
+    if (other === place || !parent.id || !into.includes(parent.id)) return false
+    const higher = item.tier == null || parent.tier == null || parent.tier > item.tier
+    return higher && (games.get(other) ?? 0) >= (games.get(place) ?? 0) && (into.length === 1 || madeOfIt(other))
+  })
+  const rank = (other: number) => (madeOfIt(other) ? 0 : 1)
+  return made.sort((x, y) => rank(x) - rank(y) || (games.get(y) ?? 0) - (games.get(x) ?? 0))[0] ?? null
 }
 
 const shopOf = ({ id }: BuildPart, shops: Map<string, ItemShop>) => (id ? shops.get(id) : undefined)
@@ -115,26 +111,7 @@ export function usualBuild(
   const { games: seen, first } = placesOf(core, items)
   const places = [...seen.keys()]
   const count = (place: number): PartCount => ({ part: items[place]!, games: seen.get(place) ?? 0 })
-  const sold = new Map<number, number>()
-  for (const build of showing)
-    for (const place of new Set(build.sold ?? [])) sold.set(place, (sold.get(place) ?? 0) + 1)
   const groupOf = (place: number) => shopOf(items[place]!, shops)?.group ?? null
-  const soldFor = (place: number): PartCount[] => {
-    const group = groupOf(place)
-    if (!onePerBuild(group)) return []
-    const after = new Map<number, number>()
-    for (const build of core) {
-      if (!build.sold?.includes(place)) continue
-      const later = build.items.slice(build.items.indexOf(place) + 1)
-      for (const other of new Set(later.filter((other) => other !== place && items[other] && groupOf(other) === group)))
-        after.set(other, (after.get(other) ?? 0) + 1)
-    }
-    return [...after].map(([other, games]) => ({ part: items[other]!, games })).sort(byGames)
-  }
-  const meanAt = (place: number) => {
-    const places = [...(first.get(place)?.values() ?? [])]
-    return places.length ? places.reduce((sum, at) => sum + at, 0) / places.length : null
-  }
 
   const under = new Map<number, number[]>()
   for (const place of places) {
@@ -159,10 +136,6 @@ export function usualBuild(
       .map((place): UsualPart => ({
         ...count(place),
         from: (under.get(place) ?? []).map(count).sort(byGames),
-        sold: sold.get(place) ?? 0,
-        soldFor: soldFor(place),
-        at: meanAt(place),
-        component: (shopOf(items[place]!, shops)?.into.length ?? 0) > 0,
       }))
       .sort(byGames)
     return {
@@ -182,15 +155,7 @@ export function usualBuild(
     of: showing.length,
     steps,
     protective: [...protective]
-      .map(([place, games]): UsualPart => ({
-        part: items[place]!,
-        games,
-        from: [],
-        sold: sold.get(place) ?? 0,
-        soldFor: [],
-        at: null,
-        component: false,
-      }))
+      .map(([place, games]): UsualPart => ({ part: items[place]!, games, from: [] }))
       .sort(byGames),
   }
 }

@@ -21,12 +21,6 @@
   font-weight: 700;
   line-height: 20px;
 }
-.tn-hbuild-kind > h3 > span {
-  margin-left: 10px;
-  color: var(--hub-muted);
-  font-size: 13px;
-  font-weight: 400;
-}
 .tn-hbuild-kind > ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));

@@ -55,25 +55,19 @@ function Parts({
   kind,
   counts: { of, parts },
   limit,
-  all,
 }: {
   title: string
   /** Which parts they are, for the colour of their bars. */
   kind: string
   counts: PartCounts
   limit: number
-  /** Whether the kind is recorded in as many games as any, which the head of the section says already. */
-  all: boolean
 }) {
   const { text, languageTag } = useStreamLocale()
   const fold = useFold(parts, limit, title)
   if (!parts.length) return null
   return (
     <section className="tn-hbuild-kind" data-kind={kind}>
-      <h3>
-        {title}
-        {!all && <span>{text(`${of} ván có ghi`, `recorded in ${gamesText(of, text, languageTag)}`)}</span>}
-      </h3>
+      <h3>{title}</h3>
       <ul>
         {fold.rows.map(({ part, games }) => (
           <li key={part.id ?? part.name} className="tn-hbuild-part" style={{ "--share": games / of } as CSSProperties}>
@@ -106,13 +100,11 @@ function useTitle({ items, protective, sold, enchantments, spells }: BuildCounts
 }
 
 function Builds({
-  hero,
   counts,
   usual,
   catalog,
   games,
 }: {
-  hero: string
   counts: BuildCounts
   usual: UsualBuild
   catalog: Catalog
@@ -123,7 +115,7 @@ function Builds({
   const known = counts.games.toLocaleString(languageTag)
   const picked = gamesText(games, text, languageTag)
   const parts = (name: string, key: Exclude<keyof BuildCounts, "games" | "items" | "protective" | "sold">) => (
-    <Parts title={name} kind={key} counts={counts[key]} limit={OTHERS} all={counts[key].of === counts.games} />
+    <Parts title={name} kind={key} counts={counts[key]} limit={OTHERS} />
   )
   return (
     <Section
@@ -134,13 +126,8 @@ function Builds({
       <div className="tn-hbuild">
         {(usual.steps.length > 0 || usual.protective.length > 0) && (
           <section className="tn-hbuild-kind">
-            <h3>
-              {text("Trang bị", "Items")}
-              {usual.of !== counts.games && (
-                <span>{text(`${usual.of} ván có ghi`, `recorded in ${gamesText(usual.of, text, languageTag)}`)}</span>
-              )}
-            </h3>
-            <UsualItems build={usual} catalog={catalog} whose={hero} foldRare name="hero-items" />
+            <h3>{text("Trang bị", "Items")}</h3>
+            <UsualItems build={usual} catalog={catalog} foldRare name="hero-items" />
           </section>
         )}
         <div className="tn-hbuild-rest">
@@ -187,7 +174,5 @@ export function HeroBuildsPart({ data, record: { hero, picks } }: { data: StatsD
   const counts = buildCounts(query.data!, games)
   if (counts.games === 0) return null
   const usual = usualBuild(query.data!, games, shops.data ?? new Map())
-  return (
-    <Builds hero={hero.name} counts={counts} usual={usual} catalog={partsCatalog(query.data!)} games={games.size} />
-  )
+  return <Builds counts={counts} usual={usual} catalog={partsCatalog(query.data!)} games={games.size} />
 }
