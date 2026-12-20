@@ -88,6 +88,10 @@ function stageRules(stage: CompetitionStage, board: RecordBoard | null, text: (v
           .map((rule) => (TIE_BREAKERS[rule] ? text(...TIE_BREAKERS[rule]) : rule))
           .join(text(", rồi ", ", then ")),
     stage.draftRule && text(...DRAFT_RULES[stage.draftRule]),
+    // Only a best-of-seven opens every hero again in its last game.
+    stage.draftRule === "GLOBAL" &&
+      stage.bestOf >= 7 &&
+      text(`Ván ${stage.bestOf} được chọn lại mọi tướng`, `Game ${stage.bestOf} opens every hero again`),
     stage.sideSelection === "HOME_FIRST_THEN_LOSER" &&
       text(
         "Chọn bên: đội đứng trước chọn ván 1, sau đó đội thua chọn",
