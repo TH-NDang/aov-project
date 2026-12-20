@@ -30,6 +30,7 @@ import { FateLegend } from "./fate-bar"
 import { HeroShelves } from "./hero-shelves"
 import { HeroTable } from "./hero-table"
 import type { StatsData } from "./stats-data"
+import { Tip } from "../../../components/stream-tip"
 import "./stats-heroes.css"
 
 type Href = (next: Partial<HeroesView>) => string
@@ -229,15 +230,11 @@ function ViewSwitch({ table, compact, href }: { table: boolean; compact: boolean
   const { text } = useStreamLocale()
   const other = table ? text("Ảnh tướng", "Portraits") : text("Bảng số", "Table")
   return (
-    <Link
-      replace
-      className="tn-heroes-view"
-      to={href({ table: !table })}
-      aria-label={compact ? other : undefined}
-      title={other}
-    >
-      <StreamIcon name={table ? "grid" : "table"} size={18} />
-      {!compact && <span>{other}</span>}
-    </Link>
+    <Tip label={other}>
+      <Link replace className="tn-heroes-view" to={href({ table: !table })} aria-label={compact ? other : undefined}>
+        <StreamIcon name={table ? "grid" : "table"} size={18} />
+        {!compact && <span>{other}</span>}
+      </Link>
+    </Tip>
   )
 }

@@ -15,6 +15,7 @@ import { dayMonthInZone } from "../../../lib/match-time"
 import { shortCompetitionName } from "../../../lib/season-name"
 import "./match-row.css"
 import { BestOf } from "../../../components/abbr"
+import { Tip } from "../../../components/stream-tip"
 
 const clockTime: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" }
 
@@ -57,9 +58,11 @@ function RowTeam({ team }: { team: MatchSide }) {
       ) : (
         <span className="tn-fixture-blank" aria-hidden="true" />
       )}
-      <strong title={team.fullName}>
-        <TeamName wide={wide} compact={team.brief} />
-      </strong>
+      <Tip label={team.fullName} cut>
+        <strong>
+          <TeamName wide={wide} compact={team.brief} />
+        </strong>
+      </Tip>
     </span>
   )
 }
@@ -117,10 +120,12 @@ export function MatchRow({
     status === "PENDING" && <em key="state">{text(...matchStateLabels.PENDING)}</em>,
     round && <RoundLabel key="round" entry={entry} label={round} />,
     competition && (
-      <span key="competition" className="tn-fixture-event" title={tournament.name}>
-        <CompetitionArt content={view.content} />
-        <span>{shortCompetitionName(view)}</span>
-      </span>
+      <Tip key="competition" label={tournament.name}>
+        <span className="tn-fixture-event">
+          <CompetitionArt content={view.content} />
+          <span>{shortCompetitionName(view)}</span>
+        </span>
+      </Tip>
     ),
   ]
   const line = (

@@ -1,6 +1,7 @@
 import type { LiveChatBadge, LiveChatMessage } from "@aov/community-contracts"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
+import { Tip } from "./stream-tip"
 import "./live-chat-line.css"
 
 const BADGES: Record<LiveChatBadge, [string, string]> = {
@@ -39,18 +40,22 @@ export function LiveChatLine({
       <p className="hub-chat-words">
         <span className="hub-chat-who" data-lead={lead ?? undefined}>
           {youtube && (
-            <span className="hub-chat-from" title="YouTube">
-              <StreamIcon name="play" size={12} />
-              <span className="sr-only">YouTube: </span>
-            </span>
+            <Tip label={"YouTube"}>
+              <span className="hub-chat-from">
+                <StreamIcon name="play" size={12} />
+                <span className="sr-only">YouTube: </span>
+              </span>
+            </Tip>
           )}
           <b>{message.authorName}</b>
           {message.badges
             .filter((badge) => badge !== "MEMBER" || !lead)
             .map((badge) => (
-              <span key={badge} className="hub-chat-badge" data-badge={badge} title={text(...BADGES[badge])}>
-                {badge === "VERIFIED" ? <StreamIcon name="check" size={12} /> : text(...BADGES[badge])}
-              </span>
+              <Tip key={badge} label={text(...BADGES[badge])}>
+                <span className="hub-chat-badge" data-badge={badge}>
+                  {badge === "VERIFIED" ? <StreamIcon name="check" size={12} /> : text(...BADGES[badge])}
+                </span>
+              </Tip>
             ))}
           {message.paid && <span className="hub-chat-paid">{message.paid}</span>}
         </span>{" "}

@@ -4,6 +4,7 @@ import { picksAgain, teamsDown, usedBefore, type UsedGame } from "../../../lib/w
 import type { Chapter, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { shortName } from "../../../lib/watch-words"
 import { ReferenceArt } from "./reference-art"
+import { Tip } from "../../../components/stream-tip"
 import "./watch-used.css"
 
 /** The five heroes a team played in a game, in lane order; a lane nobody recorded keeps its place. */
@@ -51,13 +52,13 @@ export function WatchUsed({ match, chapter }: { match: WatchMatch; chapter: Chap
       <table aria-labelledby={id}>
         <thead>
           <tr>
-            <th scope="col" title={match.teams[left].name}>
-              {shortName(match, left)}
-            </th>
+            <Tip label={match.teams[left].name} cut>
+              <th scope="col">{shortName(match, left)}</th>
+            </Tip>
             <td />
-            <th scope="col" title={match.teams[right].name}>
-              {shortName(match, right)}
-            </th>
+            <Tip label={match.teams[right].name} cut>
+              <th scope="col">{shortName(match, right)}</th>
+            </Tip>
           </tr>
         </thead>
         <tbody>

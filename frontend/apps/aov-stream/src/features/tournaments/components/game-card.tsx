@@ -7,6 +7,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { clock, orderedParticipants, present, seriesSides, unbroken } from "../../../lib/tournament-model"
 import { ReferenceArt } from "./reference-art"
 import { ResultMark } from "./result-mark"
+import { Tip } from "../../../components/stream-tip"
 import "./game-card.css"
 
 /** The five picks of one side in lane order, underlined in the colour of the side it played on. */
@@ -70,7 +71,9 @@ export function GameRow({ game, bare = false }: { game: PublishedGame; bare?: bo
             >
               <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
               <span className="tn-game-name">
-                <strong title={team?.name}>{unbroken(name)}</strong>
+                <Tip label={team?.name} cut>
+                  <strong>{unbroken(name)}</strong>
+                </Tip>
                 {winner && <ResultMark won={won} className="tn-game-result" inside />}
               </span>
             </span>

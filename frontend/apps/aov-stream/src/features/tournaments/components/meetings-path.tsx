@@ -15,6 +15,7 @@ import { MeetingsCrest } from "./meetings-crest"
 import { useCellFocus } from "./meetings-focus"
 import { MeetingsSection } from "./meetings-section"
 import type { MeetingsView } from "./stage-meetings"
+import { Tip } from "../../../components/stream-tip"
 import "./meetings-path.css"
 
 /** What the columns stand for, in Vietnamese and in English. */
@@ -62,9 +63,9 @@ function Stop({
     >
       <span className="tn-meet-result">{won != null && <FormMarks marks={[{ entry, won }]} />}</span>
       {crest && <MeetingsCrest view={view} teamId={opponentId} />}
-      <span className="tn-meet-rival" title={view.content.teams[opponentId]?.name}>
-        {rival}
-      </span>
+      <Tip label={view.content.teams[opponentId]?.name} cut>
+        <span className="tn-meet-rival">{rival}</span>
+      </Tip>
       <span className="tn-meet-end">{outcome ? figures(meeting) : <MeetingDay meeting={meeting} />}</span>
     </Link>
   )
@@ -123,12 +124,14 @@ export function MeetingsPath({ view, teams, meetings, followed, part }: Meetings
           <tbody>
             {teams.map((team, row) => (
               <tr key={team} data-followed={team === followed || undefined}>
-                <th scope="row" title={view.content.teams[team]?.name}>
-                  <span className="tn-meet-who">
-                    <MeetingsCrest view={view} teamId={team} />
-                    <span>{names.team(team)}</span>
-                  </span>
-                </th>
+                <Tip label={view.content.teams[team]?.name} cut>
+                  <th scope="row">
+                    <span className="tn-meet-who">
+                      <MeetingsCrest view={view} teamId={team} />
+                      <span>{names.team(team)}</span>
+                    </span>
+                  </th>
+                </Tip>
                 {rounds.map((round, column) => {
                   const meeting = round.of.get(team)
                   return (

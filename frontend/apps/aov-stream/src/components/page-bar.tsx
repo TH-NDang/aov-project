@@ -4,6 +4,7 @@ import { useScrollTuck } from "@aov/ui/hooks/use-scroll-tuck"
 import { hasPageBefore } from "../lib/page-history"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
+import { Tip } from "./stream-tip"
 import "./page-bar.css"
 
 /** The page's name in its head, which the bar watches, and the way the head hands it over. */
@@ -85,15 +86,16 @@ export function PageBar({
       onFocus={(event) => setKeyed(event.target.matches(":focus-visible"))}
       onBlur={() => setKeyed(false)}
     >
-      <button
-        type="button"
-        className="page-bar-back"
-        aria-label={text("Trở lại", "Back")}
-        title={text("Trở lại", "Back")}
-        onClick={() => (back ? back() : hasPageBefore() ? navigate(-1) : navigate(up))}
-      >
-        <StreamIcon name="chevronLeft" size={24} />
-      </button>
+      <Tip label={text("Trở lại", "Back")}>
+        <button
+          type="button"
+          className="page-bar-back"
+          aria-label={text("Trở lại", "Back")}
+          onClick={() => (back ? back() : hasPageBefore() ? navigate(-1) : navigate(up))}
+        >
+          <StreamIcon name="chevronLeft" size={24} />
+        </button>
+      </Tip>
       <strong key={named ? "name" : "kind"} className="page-bar-title" data-named={named || undefined}>
         {named ? name : title}
       </strong>

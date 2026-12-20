@@ -16,6 +16,7 @@ import { matchSides, type MatchSide } from "../../../lib/match-schedule"
 import type { TablePlace } from "../../../lib/place-zones"
 import { useNow } from "../../../lib/use-now"
 import { MatchPeekCard } from "./match-peek"
+import { Tip } from "../../../components/stream-tip"
 import "./bracket-node.css"
 
 /**
@@ -83,37 +84,41 @@ function Team({
       ) : (
         <span className="tn-node-blank" aria-hidden="true" />
       )}
-      <span className="tn-node-name" title={team.fullName}>
-        {place && (
-          <small>
-            <Abbr
-              inside
-              short={
-                <>
-                  <span aria-hidden="true">{place.group ?? "#"}</span>
-                  {place.place}
-                </>
-              }
-              long={
-                place.group
-                  ? text(`Hạng ${place.place} bảng ${place.group}`, `Group ${place.group}, place ${place.place}`)
-                  : text(`Hạng ${place.place}`, `Place ${place.place}`)
-              }
-              more={text(
-                "Thứ hạng của đội ở giai đoạn trước, mang vào nhánh đấu.",
-                "Where the team finished in the stage before the bracket.",
-              )}
-            />{" "}
-          </small>
-        )}
-        {(!team.known && label) || team.brief}
-        {crowned && (
-          <span className="tn-node-crown" title={text("Vô địch", "Champion")}>
-            <StreamIcon name="trophy" size={13} />
-            <span className="sr-only">{text("Vô địch", "Champion")}</span>
-          </span>
-        )}
-      </span>
+      <Tip label={team.fullName} cut>
+        <span className="tn-node-name">
+          {place && (
+            <small>
+              <Abbr
+                inside
+                short={
+                  <>
+                    <span aria-hidden="true">{place.group ?? "#"}</span>
+                    {place.place}
+                  </>
+                }
+                long={
+                  place.group
+                    ? text(`Hạng ${place.place} bảng ${place.group}`, `Group ${place.group}, place ${place.place}`)
+                    : text(`Hạng ${place.place}`, `Place ${place.place}`)
+                }
+                more={text(
+                  "Thứ hạng của đội ở giai đoạn trước, mang vào nhánh đấu.",
+                  "Where the team finished in the stage before the bracket.",
+                )}
+              />{" "}
+            </small>
+          )}
+          {(!team.known && label) || team.brief}
+          {crowned && (
+            <Tip label={text("Vô địch", "Champion")}>
+              <span className="tn-node-crown">
+                <StreamIcon name="trophy" size={13} />
+                <span className="sr-only">{text("Vô địch", "Champion")}</span>
+              </span>
+            </Tip>
+          )}
+        </span>
+      </Tip>
     </>
   )
   return (

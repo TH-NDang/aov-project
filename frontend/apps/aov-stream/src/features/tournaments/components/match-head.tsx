@@ -16,6 +16,7 @@ import { clock, seriesRound, seriesTeams } from "../../../lib/tournament-model"
 import { TeamName } from "../../../components/team-name"
 import "./match-head.css"
 import { BestOf } from "../../../components/abbr"
+import { Tip } from "../../../components/stream-tip"
 
 export type HeadTeam = {
   /** The registry team, whose page the name opens once it is published. */
@@ -130,38 +131,41 @@ function PhoneBar({
   return (
     <div className="tn-scorebar" data-passed={passed || undefined} inert={!passed}>
       {up ? (
-        <UpLink className="tn-scorebar-up" to={up.to} aria-label={up.name} title={up.name}>
-          <StreamIcon name="chevronLeft" size={20} />
-          {up.mark && <span className="tn-scorebar-mark">{up.mark}</span>}
-        </UpLink>
+        <Tip label={up.name}>
+          <UpLink className="tn-scorebar-up" to={up.to} aria-label={up.name}>
+            <StreamIcon name="chevronLeft" size={20} />
+            {up.mark && <span className="tn-scorebar-mark">{up.mark}</span>}
+          </UpLink>
+        </Tip>
       ) : (
         <span />
       )}
-      <button
-        type="button"
-        className="tn-scorebar-board"
-        title={text("Về đầu trang", "Back to the top")}
-        onClick={() =>
-          window.scrollTo({
-            top: 0,
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-          })
-        }
-      >
-        <ScoreSide team={a} side="a" fades={fades} />
-        <span className="tn-scorebar-score">
-          {isScored(teams) ? (
-            <>
-              <b data-lost={a.lost || undefined}>{a.score}</b>
-              <i aria-hidden="true">–</i>
-              <b data-lost={b.lost || undefined}>{b.score}</b>
-            </>
-          ) : (
-            <i>vs</i>
-          )}
-        </span>
-        <ScoreSide team={b} side="b" fades={fades} />
-      </button>
+      <Tip label={text("Về đầu trang", "Back to the top")}>
+        <button
+          type="button"
+          className="tn-scorebar-board"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            })
+          }
+        >
+          <ScoreSide team={a} side="a" fades={fades} />
+          <span className="tn-scorebar-score">
+            {isScored(teams) ? (
+              <>
+                <b data-lost={a.lost || undefined}>{a.score}</b>
+                <i aria-hidden="true">–</i>
+                <b data-lost={b.lost || undefined}>{b.score}</b>
+              </>
+            ) : (
+              <i>vs</i>
+            )}
+          </span>
+          <ScoreSide team={b} side="b" fades={fades} />
+        </button>
+      </Tip>
     </div>
   )
 }

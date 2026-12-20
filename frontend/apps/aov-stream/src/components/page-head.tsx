@@ -6,6 +6,7 @@ import { PlaceBar, PlaceTrail, type Place } from "./place-trail"
 import { RegionMark } from "./region-mark"
 import { Stage, type StageLight } from "./stage"
 import { useStreamLocale } from "./stream-locale"
+import { Tip } from "./stream-tip"
 import "./page-head.css"
 
 /** A number a page is known by and what it counts; a `title` is gold. */
@@ -97,9 +98,11 @@ export function PageHead({
                 official={official}
                 tail={
                   region && (
-                    <span className="ph-flag" title={region.name} role="img" aria-label={region.name}>
-                      <RegionMark code={region.code} size={compact ? 18 : 22} />
-                    </span>
+                    <Tip label={region.name} cut>
+                      <span className="ph-flag" role="img" aria-label={region.name}>
+                        <RegionMark code={region.code} size={compact ? 18 : 22} />
+                      </span>
+                    </Tip>
                   )
                 }
               />

@@ -11,6 +11,7 @@ import {
   type CatalogKind,
 } from "../../../lib/tournament-model"
 import { EntryPeek } from "./entry-peek"
+import { Tip } from "../../../components/stream-tip"
 import "./reference-art.css"
 
 /**
@@ -49,15 +50,17 @@ export function ReferenceArt({
     </span>
   )
   const art = (
-    <span className={`reference-art ${className}`} data-gear={gear} title={card ? undefined : name}>
-      {gear ? (
-        <GearFrame kind={gear} tone={tone} className="reference-art-gear">
-          {picture}
-        </GearFrame>
-      ) : (
-        picture
-      )}
-    </span>
+    <Tip label={card ? undefined : name}>
+      <span className={`reference-art ${className}`} data-gear={gear}>
+        {gear ? (
+          <GearFrame kind={gear} tone={tone} className="reference-art-gear">
+            {picture}
+          </GearFrame>
+        ) : (
+          picture
+        )}
+      </span>
+    </Tip>
   )
   return card ? (
     <EntryPeek kind={kind} reference={reference}>

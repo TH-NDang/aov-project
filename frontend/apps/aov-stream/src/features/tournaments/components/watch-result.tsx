@@ -29,7 +29,9 @@ function Head({ match, chapter, team }: { match: WatchMatch; chapter: Chapter; t
   return (
     <div className="tn-room-head" data-side={side ?? undefined}>
       <p>
-        <b title={match.teams[team].name}>{shortName(match, team)}</b>
+        <Tip label={match.teams[team].name} cut>
+          <b>{shortName(match, team)}</b>
+        </Tip>
         {name && <span>{name}</span>}
       </p>
       {chapter.winner && <ResultMark won={chapter.winner === team} className="tn-room-result" />}

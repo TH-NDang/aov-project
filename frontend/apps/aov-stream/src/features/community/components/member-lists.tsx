@@ -17,6 +17,7 @@ import { PostComposer } from "./post-composer"
 import { usePostDetail } from "./post-detail"
 import { AuthorMark } from "./post-comments"
 import { ReactionSummary } from "./reaction-picker"
+import { Tip } from "../../../components/stream-tip"
 import "./member-lists.css"
 
 /** The member's own posts, newest first; the member reading their own page also sees their drafts and the place to write. */
@@ -192,9 +193,11 @@ function MemberCommentItem({ item, member }: { item: MemberComment; member: Comm
             <p className="cp-member-comment-head">
               <strong>{member.name}</strong>
               {region && (
-                <span title={region} role="img" aria-label={region}>
-                  <RegionMark code={member.region} size={14} />
-                </span>
+                <Tip label={region}>
+                  <span role="img" aria-label={region}>
+                    <RegionMark code={member.region} size={14} />
+                  </span>
+                </Tip>
               )}
             </p>
             <p className="cp-member-comment-text">
