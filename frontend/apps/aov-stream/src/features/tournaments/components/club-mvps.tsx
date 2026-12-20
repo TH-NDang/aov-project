@@ -40,7 +40,7 @@ function Mvp({ data, record, rank }: { data: StatsData; record: MvpRecord; rank:
       {known ? (
         <Link
           className="tn-club-mvp"
-          to={statsHref(view.id, { question: { player: record.playerId, mvp: true }, scope: period?.key })}
+          to={statsHref(view.id, { player: record.playerId, scope: period?.key })}
           aria-label={text(
             `Hạng ${rank}, ${name}: ${gamesText(games, text, languageTag)} là MVP`,
             `Place ${rank}, ${name}: MVP of ${gamesText(games, text, languageTag)}`,

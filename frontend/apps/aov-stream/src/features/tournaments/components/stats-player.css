@@ -1,0 +1,242 @@
+/* One player over the statistics: their team's light behind their name, then their heroes, stages and rivals. */
+.tn-player {
+  display: grid;
+  gap: 28px;
+}
+.tn-player-head {
+  display: grid;
+  gap: 22px;
+  padding: 24px 28px;
+}
+.tn-player-who {
+  --stream-image-size: 76px;
+  --stream-image-radius: var(--hub-radius);
+  --stream-image-initials: 22px;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 18px;
+}
+.tn-player-who > div {
+  min-width: 0;
+}
+.tn-player-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0 0 2px;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.tn-player-where > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tn-player-where a:hover,
+.tn-player-who h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-player-who h2 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: -0.015em;
+}
+.tn-player-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 36px;
+}
+.tn-player-figure {
+  display: grid;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-player-figure > b {
+  color: var(--hub-text);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 30px;
+}
+.tn-player-figure > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.tn-player-games {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 0 14px;
+  border-radius: var(--aov-radius-control);
+  background: var(--hub-action);
+  color: var(--hub-on-action);
+  font-size: 14px;
+  font-weight: 600;
+}
+/* A hero, a stage or a team a row: its name, the bar of its games won and lost, its MVPs, and the mark that it opens. */
+.tn-player-rows {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-player-row {
+  border-radius: 10px;
+}
+.tn-player-row:nth-child(odd),
+.tn-player-row[data-open] {
+  background: var(--hub-surface);
+}
+.tn-player-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 64px 20px;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: 10px;
+}
+.tn-player-line:hover {
+  background: var(--hub-hover);
+}
+/* The name is the button; its hit area covers the whole row, under the bar and the MVPs that keep their tips. */
+.tn-player-name {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  color: var(--hub-text);
+  text-align: start;
+}
+.tn-player-name::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+.tn-player-name:focus-visible {
+  outline: none;
+}
+.tn-player-name:focus-visible::after {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: -2px;
+}
+.tn-player-line > :not(.tn-player-name) {
+  position: relative;
+}
+.tn-player-chevron {
+  display: inline-flex;
+  color: var(--hub-muted);
+  pointer-events: none;
+  transition: transform 160ms ease;
+}
+.tn-player-row[data-open] .tn-player-chevron {
+  color: var(--hub-text);
+  transform: rotate(180deg);
+}
+.tn-player-hero,
+.tn-player-rival {
+  --portrait: 34px;
+  --portrait-radius: 8px;
+  --stream-image-size: 28px;
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tn-player-hero > span:last-child,
+.tn-player-rival > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-player-word {
+  font-size: 14px;
+  font-weight: 600;
+}
+.tn-player-mvp {
+  justify-self: end;
+  border-radius: 6px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+/* What an open row holds: the heroes met in the lane, the games, then the ways on. */
+.tn-player-open {
+  display: grid;
+  gap: 14px;
+  padding: 6px 12px 14px;
+}
+.tn-player-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+}
+.tn-player-links > a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 4px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.tn-player-links > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 899.98px) {
+  .tn-player {
+    gap: 22px;
+  }
+  .tn-player-head {
+    gap: 16px;
+    padding: 18px 16px;
+  }
+  .tn-player-who {
+    --stream-image-size: 60px;
+    gap: 14px;
+  }
+  .tn-player-who h2 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  .tn-player-figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 8px;
+  }
+  .tn-player-figure > b {
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .tn-player-games {
+    grid-column: 1 / -1;
+    justify-content: center;
+    margin-left: 0;
+  }
+  .tn-player-line {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 48px 16px;
+    gap: 10px;
+    padding: 4px 10px;
+  }
+  .tn-player-open {
+    padding: 4px 8px 12px;
+  }
+}

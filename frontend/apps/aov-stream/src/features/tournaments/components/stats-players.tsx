@@ -50,9 +50,7 @@ function TeamLogo({ data, teamId }: { data: StatsData; teamId: string | null }) 
 function PlayerLink({ data, line }: { data: StatsData; line: PlayerLine }) {
   const { text } = useStreamLocale()
   const name = data.view.content.players[line.playerId]?.nickname || text("Chưa rõ tên", "Name not known")
-  return (
-    <Link to={statsHref(data.view.id, { question: { player: line.playerId }, scope: data.period?.key })}>{name}</Link>
-  )
+  return <Link to={statsHref(data.view.id, { player: line.playerId, scope: data.period?.key })}>{name}</Link>
 }
 
 /** The heroes a player played most, each with its games in a corner; pointed at, the hero says its games and wins. */

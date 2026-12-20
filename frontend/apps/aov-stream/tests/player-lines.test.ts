@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { laneLeaders, playerLines, widestPools } from "../src/lib/player-lines.ts"
+import { laneFoes, laneLeaders, playerLines, playerSeason, seasonGames, widestPools } from "../src/lib/player-lines.ts"
 import { feedOf, five, type TestGame } from "./fixtures/lineups.ts"
 
 /** Six games of team x: ann at the top lane, bob in the jungle, cat at the top lane of team y. */
@@ -67,4 +67,49 @@ test("the widest pools come first, the one who needed fewer games first where le
       ["cat", 2],
     ],
   )
+})
+
+test("a player's season tells their heroes with MVPs, their stages in order and the teams they met", () => {
+  const season = playerSeason(feedOf(games), "ann")!
+  assert.equal(season.line.games, 6)
+  assert.deepEqual(
+    season.heroes.map(({ hero, games: played, mvps }) => [hero.name, played, mvps]),
+    [
+      ["STAR", 3, 2],
+      ["SPARE", 2, 0],
+      ["OTHER", 1, 0],
+    ],
+  )
+  assert.deepEqual(
+    season.rivals.map(({ key, games: played, wins }) => [key, played, wins]),
+    [["y", 6, 4]],
+  )
+  assert.equal(playerSeason(feedOf(games), "nobody"), null)
+})
+
+test("a player's games come last played first, each with the hero met in their lane", () => {
+  const played = seasonGames(feedOf(games), "ann")
+  assert.deepEqual(
+    played.map(({ game: { id }, pick, foe, won, mvp }) => [id, pick.hero.name, foe?.hero.name, won, mvp]),
+    [
+      ["g6", "SPARE", "T0", true, false],
+      ["g5", "OTHER", "T1", false, false],
+      ["g4", "STAR", "T0", true, true],
+      ["g3", "SPARE", "T1", false, false],
+      ["g2", "STAR", "T0", true, false],
+      ["g1", "STAR", "T1", true, true],
+    ],
+  )
+  assert.deepEqual(
+    laneFoes(played.filter(({ pick }) => pick.hero.name === "STAR")).map(({ hero, games: met, wins }) => [
+      hero.name,
+      met,
+      wins,
+    ]),
+    [
+      ["T0", 2, 2],
+      ["T1", 1, 1],
+    ],
+  )
+  assert.deepEqual(seasonGames(feedOf(games), "nobody"), [])
 })
