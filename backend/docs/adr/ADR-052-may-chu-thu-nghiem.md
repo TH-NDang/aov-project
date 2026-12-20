@@ -26,8 +26,21 @@ cách nói "bản này đang ở máy chủ thử nghiệm từ ngày X" và m�
 - **API công khai** (module `query`): `GET /patches/test-server` trả `PageSlice` các patch như danh sách patch, thêm
   `testOpenedOn`, và `effectiveAt` khi lịch của thị trường đã có thời điểm; `GET /patches/test-server/{variantId}/changes`
   trả trang thay đổi theo mảng cùng dạng `/patches/{id}/changes`, 404 khi variant không ở máy chủ thử nghiệm của thị
-  trường. `/patches` và `/patches/{id}` cũng trả `testOpenedOn`. Lịch sử tướng, menu phiên bản và trang tướng vẫn chỉ đọc
-  bản đã ra mắt, nên thay đổi thử nghiệm không lẫn vào số liệu hiện hành.
+  trường. `/patches` và `/patches/{id}` cũng trả `testOpenedOn`. Lịch sử tướng và menu phiên bản vẫn chỉ có bản đã ra
+  mắt; kho và trang tướng mặc định đọc bản hiện hành, nên thay đổi thử nghiệm không lẫn vào số liệu hiện hành.
+- **Đọc kho và tướng theo bản thử nghiệm** (21/12/2026): trang thử nghiệm dẫn tới từng món và từng tướng, nhưng trang đích
+  chỉ biết bản đã ra mắt nên món mới báo không có, món đổi hiện số cũ. Các API danh mục và tướng nhận `patchVariantId` của
+  bản đang thử nghiệm theo đúng điều kiện "bản nào hiện trên trang", chỉ khi gọi đích danh: không chọn bản hay chỉ chọn
+  mùa thì không bao giờ ra bản thử nghiệm. Danh mục kế thừa như mọi mốc: món bản này chưa đổi giữ số hiện hành. Tướng đã
+  xuất bản cho bản này thì có trang ở mốc đó, trước khi ra mắt vẫn 404 ở mặc định. `/patches/{id}/changes` vẫn từ chối bản
+  chưa ra mắt, vì trang thay đổi của nó có địa chỉ riêng.
+- **Wiki khi đang đọc bản thử nghiệm**: liên kết từ trang thử nghiệm mang `?patch=<variantId>`, trừ món bị gỡ (mở bản hiện
+  hành). Bộ chọn phiên bản ghi "Dữ liệu bản thử nghiệm" kèm hình bình thí nghiệm, có mục "Máy chủ thử nghiệm" ở đầu menu
+  và nút về bản hiện tại; menu chỉ có mục này khi trang đang đọc bản thử nghiệm. Chi tiết món có nhãn "Thử nghiệm" vì trên
+  điện thoại nó che bộ chọn, và có `noindex`. Trang tướng giữ nội dung hiện hành kèm danh sách thay đổi của bản thử
+  nghiệm và dòng báo kỹ năng chưa cập nhật; địa chỉ chuẩn của nó vẫn là trang hiện hành. Sơ đồ cửa hàng ở bản thử nghiệm
+  dựng từ cửa hàng hiện hành như mục "Vị trí trong cửa hàng" bên dưới. Tướng hay món không có trang ở bản này (tướng mới
+  chưa xuất bản, món bị gỡ) dẫn tới đúng chỗ của nó trong ghi chú thử nghiệm.
 - **Ảnh của tướng và trang bị chưa ra mắt** (20/12/2026): trang tướng và kho hiện hành chưa có chúng, nên trang thay đổi
   tự mang ảnh. Dòng của tướng mà bản này giới thiệu (`introducesHero`) có `media` là ảnh đầu, ảnh dọc, ảnh lớn gắn ở bản
   nháp mới nhất của tướng; gắn ảnh vào bản nháp của tướng đó là công khai ảnh trên trang thử nghiệm. Dòng các mảng kho có
@@ -66,5 +79,8 @@ cách nói "bản này đang ở máy chủ thử nghiệm từ ngày X" và m�
   mang biểu tượng dùng được; thay đổi đã ghi của trang bị hiện tên và biểu tượng của bản sửa mới nhất.
 - Test vị trí: trang bị đứng ở chỗ bản sửa mới nhất của patch ghi, món bị gỡ hay chưa ghi chỗ thì không có; sơ đồ cửa hàng
   đẩy món cũ xuống, không để trống chỗ món bị gỡ, gộp các món cùng ô.
+- Test đọc theo bản thử nghiệm: gọi đích danh thì ra đúng bản, chỉ chọn mùa hoặc sai mùa thì 404; tướng xuất bản cho bản
+  thử nghiệm chỉ có ở mốc đó, 404 ở mặc định và trước ngày mở; trang thay đổi của bản phát hành từ chối bản thử nghiệm;
+  điều kiện chọn bản theo ngày của thị trường, ruleset, thứ tự, trạng thái patch. Wiki: tên, đường dẫn và liên kết của bản.
 - Test đường dẫn theo ngôn ngữ của `packages/ui`; test Admin cho nút lưu, bỏ ngày và nhãn khi mọi thị trường đã lên bản.
 - Wiki và Admin chạy thử với dữ liệu giả (Playwright, màn hình rộng và điện thoại).

@@ -529,6 +529,8 @@ Các API public `/heroes`, `/heroes/{id}`, `/heroes/{id}/manifest`, `/skins`,
 `/reference-catalog`, `/reference-skills` nhận thêm `seasonId?`, `patchVariantId?`, `includeUnscoped=false`.
 Chọn mùa không bắt buộc chọn patch: backend lấy patch công bố cuối cùng đủ điều kiện trong mùa đó.
 Nếu gửi cả hai, patch phải thuộc mùa; patch ngoài ruleset/thị trường, chưa công bố hoặc ở tương lai bị từ chối.
+Ngoại lệ (21/12/2026, ADR-052): `patchVariantId` của một bản đang ở máy chủ thử nghiệm (mục 11.2) được nhận khi gọi đích
+danh; `context` trả về mang patch và variant của bản đó, `effectiveAt` là null. Chỉ gửi `seasonId` thì không ra bản này.
 Bản ghi không thay đổi được kế thừa đến ordinal đã chọn, không chỉ trả các mục thay đổi trong patch.
 
 Ở mốc lịch sử, tướng chưa có revision đã xuất bản ở hoặc trước mốc được đọc từ quan sát sau: revision đã xuất bản
@@ -973,7 +975,9 @@ thời điểm. Trang thay đổi cùng dạng mục 11, kèm ảnh cho những 
 của các mảng kho mang `icon`; cả hai cùng dạng ảnh của trang tướng, ảnh không dùng được thì bỏ qua. `subject` của trang
 bị còn có `shopPositions` (`categoryCode`, `row`, `column`, `variant`; hàng và cột đếm từ 0) khi bản sửa mới nhất của patch
 đó có ghi chỗ trong cửa hàng. Variant không ở máy chủ thử nghiệm của thị trường trả 404 `PATCH_NOT_FOUND`. Cả hai chỉ nhận các tham số kể trên, tham số khác trả 400. Mục 9 và mục 10 cũng trả `testOpenedOn`
-(null khi bản không lên máy chủ thử nghiệm). Lịch sử tướng và mục 11.1 không tính bản chưa ra mắt.
+(null khi bản không lên máy chủ thử nghiệm). Lịch sử tướng và mục 11.1 không tính bản chưa ra mắt, và
+`/patches/{id}/changes?patchVariantId=` trả 404 cho variant chưa ra mắt. Để đọc kho và tướng ở bản thử nghiệm, gửi
+`patchVariantId` của nó cho các API danh mục.
 
 ---
 
