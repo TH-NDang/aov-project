@@ -22,6 +22,8 @@ export type StatsPlace = {
   scope?: string | null
   /** One player, on a page of their own over the statistics. */
   player?: string | null
+  /** The row of the player's page that opens with it, such as one hero's games. */
+  row?: string | null
 }
 export type StatsList = "picks" | "bans" | "games"
 const LISTS: StatsList[] = ["picks", "bans", "games"]
@@ -31,6 +33,7 @@ export const STATS_KEYS: string[] = [
   "view",
   "hero",
   "profile",
+  "row",
   "club",
   "list",
   "rel",
@@ -56,6 +59,7 @@ export function statsPlace(params: URLSearchParams): StatsPlace {
     game: team ? params.get("game") : null,
     scope: params.get("in"),
     player: params.get("profile"),
+    row: params.get("profile") ? params.get("row") : null,
   }
 }
 
@@ -80,13 +84,16 @@ export function inStatistics(address: string, competitionId: string) {
  */
 export function statsHref(
   competitionId: string,
-  { part, hero, team, list, game, scope, question, sort, player }: Target = {},
+  { part, hero, team, list, game, scope, question, sort, player, row }: Target = {},
 ) {
   const params = new URLSearchParams({ tab: "stats" })
   const opened = question ? (part === "games" ? "games" : "found") : part
   if (opened && opened !== "overview" && !hero) params.set("view", opened)
   if (hero) params.set("hero", typeof hero === "string" ? hero : hero.key)
-  else if (player && !question) params.set("profile", player)
+  else if (player && !question) {
+    params.set("profile", player)
+    if (row) params.set("row", row)
+  }
   if (team && opened === "teams") params.set("club", team)
   if (list && (hero || team)) params.set("list", list)
   if (game && params.has("club")) params.set("game", game)
@@ -118,7 +125,20 @@ export function statsPanel(params: URLSearchParams): StatsPanel | null {
 export function statsBehind(competitionId: string, params: URLSearchParams) {
   const next = new URLSearchParams(params)
   if (statsPanel(params))
-    for (const key of ["view", "hero", "profile", "club", "list", "game", "rel", "sort", "by", "as", ...QUESTION_KEYS])
+    for (const key of [
+      "view",
+      "hero",
+      "profile",
+      "row",
+      "club",
+      "list",
+      "game",
+      "rel",
+      "sort",
+      "by",
+      "as",
+      ...QUESTION_KEYS,
+    ])
       next.delete(key)
   return `/competitions/${encodeURIComponent(competitionId)}?${next}`
 }

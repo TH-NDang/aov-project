@@ -14,6 +14,7 @@ import { statsHref } from "../../../lib/statistics-routes"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { GameCells } from "./game-marks"
 import { HeroPortrait } from "./hero-portrait"
+import { PlayerForm } from "./player-form"
 import { PlayerHeroKit } from "./player-hero-kit"
 import { LaneFoes, SeasonGames } from "./season-games"
 import { Section } from "./section"
@@ -127,7 +128,16 @@ function OpenLinks({ links }: { links: { to: string; label: string }[] }) {
  * stage and the teams they met. Each row opens its games underneath, one row at a time; a hero's also tells the heroes
  * met in the lane. The games themselves open from the head.
  */
-export function StatsPlayer({ data, season }: { data: StatsData; season: PlayerSeason }) {
+export function StatsPlayer({
+  data,
+  season,
+  row: first = null,
+}: {
+  data: StatsData
+  season: PlayerSeason
+  /** The row that opens with the page, where a link asked for it. */
+  row?: string | null
+}) {
   const { text, languageTag } = useStreamLocale()
   const { view, period, feed } = data
   const { line, heroes, stages, rivals } = season
@@ -138,7 +148,7 @@ export function StatsPlayer({ data, season }: { data: StatsData; season: PlayerS
   const games = (count: number) => gamesText(count, text, languageTag)
   const scope = period?.key
   const played = useMemo(() => seasonGames(feed, line.playerId), [feed, line.playerId])
-  const [open, setOpen] = useEntryState<string | null>(`player-row:${line.playerId}`, null)
+  const [open, setOpen] = useEntryState<string | null>(`player-row:${line.playerId}`, first)
   const row = (key: string) => ({
     id: `player-row-${key}`,
     open: open === key,
@@ -208,6 +218,7 @@ export function StatsPlayer({ data, season }: { data: StatsData; season: PlayerS
             <StreamIcon name="chevronRight" size={15} />
           </Link>
         </div>
+        <PlayerForm games={played} />
       </Stage>
       <Section title={text("Tướng đã chơi", "Heroes played")} rank="part">
         <ol className="tn-player-rows">
