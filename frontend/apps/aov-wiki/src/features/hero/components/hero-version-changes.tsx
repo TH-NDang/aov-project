@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { GameIcon } from "@aov/ui/components/game-icons"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, type WikiPatch } from "../../../context/wiki-context"
-import { heroChangesQuery } from "../../../lib/updates-api"
+import { heroChangesQuery, testServerChangesQuery, type PatchChangeRow } from "../../../lib/updates-api"
 import type { HeroDetail } from "../../../lib/hero-api"
 import { previousPatch } from "../../../lib/hero-patch-line"
 import { changeSkillKey } from "../../../lib/wiki-change-format"
@@ -17,22 +17,36 @@ export const CHANGE_TONES: Record<string, string> = {
   NERF: "down",
 }
 
+const saysSomething = (row: PatchChangeRow) => !!row.summary || !!row.changes?.length
+
 /**
  * What the selected version changed for this hero, from published patch notes only. Two snapshots of the hero can also
- * differ in wording or spelling; that is editorial work, which Admin compares and the public page never shows.
+ * differ in wording or spelling; that is editorial work, which Admin compares and the public page never shows. A hero's
+ * own history holds what came out; what a patch on the test server changes is read from that patch (ADR-052).
  */
 export function useHeroVersion(hero: HeroDetail) {
   const scope = useWikiContext()
   const patches = useMemo(() => scope.options?.patches ?? [], [scope.options])
   const seasons = useMemo(() => scope.options?.seasons ?? [], [scope.options])
   const selected =
-    patches.find((patch) => patch.id === scope.patchVariantId) ??
+    (scope.patchVariantId ? scope.shownPatch : undefined) ??
     patches.find((patch) => patch.code === hero.context?.patch?.code)
-  const previous = previousPatch(patches, seasons, selected)
+  const testBuild = selected?.onTest ? selected : undefined
+  const previous = testBuild ? patches.find((patch) => patch.isCurrent) : previousPatch(patches, seasons, selected)
 
   const history = useQuery(heroChangesQuery(scope, hero.id))
-  const rows = useMemo(() => (history.data ?? []).filter((row) => row.summary || row.changes?.length), [history.data])
-  const notes = useMemo(() => rows.filter((row) => row.patchVariantId === selected?.id), [rows, selected?.id])
+  const testing = useQuery({
+    ...testServerChangesQuery(scope, { variantId: testBuild?.id ?? "" }, "HERO"),
+    enabled: !!testBuild,
+  })
+  const rows = useMemo(() => (history.data ?? []).filter(saysSomething), [history.data])
+  const notes = useMemo(
+    () =>
+      testBuild
+        ? (testing.data ?? []).filter((row) => row.heroId === hero.id && saysSomething(row))
+        : rows.filter((row) => row.patchVariantId === selected?.id),
+    [testBuild, testing.data, hero.id, rows, selected?.id],
+  )
 
   const changedSkills = useMemo(() => {
     const keys = new Set<string>()
@@ -45,7 +59,14 @@ export function useHeroVersion(hero: HeroDetail) {
     return keys
   }, [notes, hero.content.skills])
 
-  return { selected, previous, notes, rows, changedSkills, pending: history.isPending }
+  return {
+    selected,
+    previous,
+    notes,
+    rows,
+    changedSkills,
+    pending: history.isPending || (!!testBuild && testing.isPending),
+  }
 }
 
 export type HeroVersion = ReturnType<typeof useHeroVersion>

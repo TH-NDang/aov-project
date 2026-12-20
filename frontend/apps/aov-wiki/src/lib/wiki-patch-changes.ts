@@ -80,12 +80,14 @@ export type ChangeVersions = "shown" | "changed" | { variantId: string }
 
 /**
  * The published changes of the versions `versions` names. One small list names the versions that changed the domain,
- * so the version menu can mark them without the page fetching every version's changes.
+ * so the version menu can mark them without the page fetching every version's changes. While the page is read at a patch
+ * on the test server, that patch counts as one more version, read from the notes of its own (ADR-052).
  */
 export function usePublishedChanges(domain: ChangeDomain, versions: ChangeVersions = "shown") {
   const scope = useWikiContext()
   const client = useQueryClient()
-  const variants = scope.options?.patches ?? []
+  const testBuild = scope.shownPatch?.onTest ? scope.shownPatch : undefined
+  const variants = [...(testBuild ? [testBuild] : []), ...(scope.options?.patches ?? [])]
   const params = wikiCatalogParameters(scope, false)
   const marks = useQuery(changedVariantsQuery(scope, domain))
   const marked = marks.data ? new Set(marks.data.variantIds) : undefined
@@ -98,9 +100,9 @@ export function usePublishedChanges(domain: ChangeDomain, versions: ChangeVersio
   // A server without the list leaves every version to be read, as before it existed.
   const selected = variants.filter((variant) =>
     versions === "changed"
-      ? marked
+      ? marked && !variant.onTest
         ? marked.has(variant.id)
-        : marks.isError
+        : marks.isError || !!variant.onTest
       : versions === "shown"
         ? shown(variant)
         : variant.id === versions.variantId,
@@ -115,13 +117,14 @@ export function usePublishedChanges(domain: ChangeDomain, versions: ChangeVersio
   })
 
   function endpoint(variant: WikiPatch) {
+    if (variant.onTest) return `/patches/test-server/${variant.id}/changes`
     const id = variant.patchId ?? releases.data?.find((r) => r.variantId === variant.id)?.id
     return id ? `/patches/${id}/changes` : undefined
   }
   function parameters(variant: WikiPatch) {
     const query = new URLSearchParams(params)
     query.set("domain", domain)
-    if (variant.patchId) query.set("patchVariantId", variant.id)
+    if (variant.patchId && !variant.onTest) query.set("patchVariantId", variant.id)
     return query
   }
   const key = (variant: WikiPatch) => patchChangeKeys.changes(scope, domain, variant)

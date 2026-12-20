@@ -11,7 +11,8 @@ import { PatchName } from "../../../components/hero-patch-name"
 import { BackToChanges, CHANGE_TONES, usePatchOpener, type HeroVersion } from "./hero-version-changes"
 import { ChangeKindMark, ChangeTag } from "../../../components/change-tag"
 import { ChangeReason } from "../../../components/change-reason"
-import { patchReleasesQuery } from "../../../lib/updates-api"
+import { patchNotesPath } from "../../../lib/test-build"
+import { patchReleasesQuery, testServerQuery } from "../../../lib/updates-api"
 import { patchSourceLinks, preferredPatchSource } from "../../../lib/patch-sources"
 
 /**
@@ -33,7 +34,10 @@ export function HeroVersionChanges({
   const { locale, href } = scope
   const text = useWikiText()
   const openPatch = usePatchOpener()
-  const releases = useQuery(patchReleasesQuery(scope))
+  const onTest = !!version.selected?.onTest
+  const released = useQuery({ ...patchReleasesQuery(scope), enabled: !onTest })
+  const testing = useQuery({ ...testServerQuery(scope), enabled: onTest })
+  const releases = onTest ? testing : released
   const compact = usePageLayout() === "compact"
   const panel = useRef<HTMLElement>(null)
   const heading = useRef<HTMLDivElement>(null)
@@ -163,7 +167,7 @@ export function HeroVersionChanges({
                 {text("Nguồn công bố", "Publication source")} <WikiIcon name="open" size={14} />
               </a>
             )}
-            <Link to={href(`/updates/${selected.code}`)}>
+            <Link to={href(patchNotesPath(selected))}>
               {text("Xem ghi chú đầy đủ", "See the full notes")} <WikiIcon name="arrow" size={14} />
             </Link>
           </div>
