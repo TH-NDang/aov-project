@@ -73,7 +73,9 @@
   border-bottom-left-radius: 8px;
 }
 .pt-season:hover > .pt-season-name > a {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .pt-season > svg {
   color: var(--hub-muted);

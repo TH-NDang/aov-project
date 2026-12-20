@@ -53,7 +53,9 @@
   text-decoration: none;
 }
 .tn-drawplayer-foot > a:hover {
-  color: var(--hub-accent);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* A round's draw beside its name: a small chip that plays it, so a reader sees there is something to watch. */
 .tn-drawmark {
@@ -76,8 +78,8 @@
 }
 .tn-drawmark:hover,
 .tn-drawmark:focus-visible {
-  background: var(--hub-accent);
-  color: var(--hub-on-accent);
+  background: color-mix(in srgb, var(--hub-accent) 22%, transparent);
+  color: var(--hub-accent-strong);
 }
 @media (min-width: 900px) {
   .tn-drawplayer {

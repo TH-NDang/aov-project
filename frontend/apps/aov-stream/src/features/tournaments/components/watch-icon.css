@@ -63,7 +63,7 @@
   gap: 7px;
   padding: 0 10px;
   border-radius: var(--aov-radius-pill);
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
@@ -94,8 +94,8 @@
   overflow: hidden;
   padding: 6px 18px;
   border-radius: var(--aov-radius-pill);
-  background: var(--hub-accent);
-  color: var(--aov-stream-night);
+  background: var(--hub-action);
+  color: var(--hub-on-action);
   font-size: 16px;
   font-weight: 700;
   line-height: 22px;
@@ -103,7 +103,7 @@
   transition: background-color 120ms;
 }
 .tn-room-go:is(:hover, :focus-visible) {
-  background: var(--hub-accent-strong);
+  background: var(--hub-action-hover);
 }
 .tn-room-go > * {
   position: relative;
@@ -135,7 +135,7 @@
   inset: auto auto 0 0;
   width: calc(var(--done) * 100%);
   height: 4px;
-  background: var(--aov-stream-night);
+  background: var(--hub-on-action);
   opacity: 0.62;
   transition: width 1s linear;
 }

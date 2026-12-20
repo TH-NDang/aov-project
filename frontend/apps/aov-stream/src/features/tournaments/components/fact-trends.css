@@ -29,7 +29,7 @@
   color: var(--hub-text-soft);
 }
 .tn-fact-trends thead a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

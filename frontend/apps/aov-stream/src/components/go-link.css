@@ -30,13 +30,13 @@
 .hub-go > svg {
   display: inline-block;
   margin-left: 4px;
-  color: var(--hub-accent-strong);
+  color: var(--hub-muted);
   opacity: 0.8;
   vertical-align: -1px;
   transition: translate 120ms;
 }
 .hub-go:is(:hover, :focus-visible) {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration-color: currentColor;
 }
 .hub-go:is(:hover, :focus-visible) > svg {

@@ -197,7 +197,9 @@
   outline-offset: -2px;
 }
 .ac-follow:hover .ac-follow-name {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .ac-follow-meta {
   color: var(--hub-muted);
@@ -230,7 +232,7 @@
     color 140ms;
 }
 .ac-follow-off > svg {
-  color: var(--hub-accent-strong);
+  color: var(--hub-muted);
   fill: currentColor;
 }
 .ac-follow-off:hover:not(:disabled) {
@@ -346,7 +348,9 @@
   inset: 0;
 }
 .ac-note-words > a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .ac-note-words > a:focus-visible {
   outline: none;
@@ -463,7 +467,9 @@
   white-space: nowrap;
 }
 .ac-claim-words > a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .ac-claim-words > small {
   color: var(--hub-muted);

@@ -139,8 +139,10 @@
   -webkit-line-clamp: 3;
 }
 .cp-member-bio[data-empty] > a {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* Since when the member writes. */
 .cp-member-since {
@@ -182,8 +184,8 @@
   text-decoration: none;
 }
 .cp-member-edit:hover {
-  border-color: var(--hub-accent-strong);
-  color: var(--hub-accent-strong);
+  border-color: var(--hub-border-strong);
+  color: var(--hub-text);
 }
 /* Four figures in a row under a thin line, each its number large with its meaning after it. */
 .cp-member-facts {
@@ -232,7 +234,7 @@
   cursor: pointer;
 }
 .cp-member-facts dd > button:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
 }
 /* The tabs: words side by side, the open one underlined in the accent. */
 .cp-member-tabs {

@@ -96,7 +96,7 @@
     bottom 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .tn-toc-fab:hover {
-  border-color: var(--hub-accent);
+  border-color: var(--hub-border-strong);
 }
 .tn-toc-fab:focus-visible {
   outline: 2px solid var(--hub-accent);

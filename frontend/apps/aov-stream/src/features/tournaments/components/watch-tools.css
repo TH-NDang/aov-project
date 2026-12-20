@@ -51,7 +51,7 @@
   max-height: calc(var(--room-video-h) - 76px);
   border: 1px solid var(--hub-border);
   border-radius: var(--hub-radius);
-  background: var(--aov-stream-indigo);
+  background: var(--aov-stream-graphite);
 }
 .tn-room[data-density="mid"] .tn-room-tools {
   min-height: 46px;

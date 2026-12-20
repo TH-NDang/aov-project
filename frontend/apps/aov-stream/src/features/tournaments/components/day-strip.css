@@ -50,7 +50,7 @@
   font-weight: 600;
 }
 .tn-days > button[aria-pressed="true"] {
-  border-color: var(--hub-accent);
+  border-color: var(--hub-accent-border);
   background: var(--hub-accent-soft);
 }
 .tn-days > button[aria-pressed="true"] > :is(b, span, small) {

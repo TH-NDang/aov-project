@@ -15,7 +15,7 @@
 }
 .ps-pin-row:hover,
 .ps-pin-row:focus-visible {
-  border-color: var(--hub-accent-strong);
+  border-color: var(--hub-border-strong);
 }
 .ps-pin-row > img,
 .ps-pin-mark {

@@ -113,5 +113,5 @@
   text-transform: uppercase;
 }
 .tn-swiss-match:hover > .tn-swiss-score {
-  color: var(--hub-accent);
+  color: var(--hub-text);
 }
