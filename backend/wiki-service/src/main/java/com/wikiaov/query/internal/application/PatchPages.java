@@ -1,6 +1,7 @@
 package com.wikiaov.query.internal.application;
 
 import com.wikiaov.hero.HeroChangeQueries;
+import com.wikiaov.item.ItemShopQueries;
 import com.wikiaov.media.MediaAssets;
 import com.wikiaov.patch.PatchCatalog;
 import com.wikiaov.patch.PublishedPatch;
@@ -28,14 +29,16 @@ public class PatchPages {
     private final SpellChangeQueries spells;
     private final List<CatalogChangeProvider> catalogs;
     private final MediaAssets media;
+    private final ItemShopQueries shop;
 
     public PatchPages(PatchCatalog patches, HeroChangeQueries heroes, SpellChangeQueries spells,
-            List<CatalogChangeProvider> catalogs, MediaAssets media) {
+            List<CatalogChangeProvider> catalogs, MediaAssets media, ItemShopQueries shop) {
         this.patches = patches;
         this.heroes = heroes;
         this.spells = spells;
         this.catalogs = catalogs;
         this.media = media;
+        this.shop = shop;
     }
 
     public PageSlice<PublishedPatch> list(String region, String locale, int page, int size) {
@@ -71,7 +74,7 @@ public class PatchPages {
     /**
      * One page of what a patch on the test server changes in one domain: the lines recorded from the test server notes,
      * which may still change before the patch comes out. Heroes and entries that are not out yet have no public page,
-     * so their rows carry the pictures the page draws.
+     * so their rows carry the pictures the page draws, and an item's row says where the shop of that patch sells it.
      */
     public PatchChangesPage testServerChanges(UUID variantId, String region, String locale, String domain, int page,
             int size) {
@@ -80,12 +83,20 @@ public class PatchPages {
         var patch = patches.testServerPatch(variantId, region, locale);
         List<?> all = domain.equals("HERO")
                 ? heroes.onTestServer(variantId, locale)
-                : PublishedCatalogChanges.withIcons(
-                        catalogChanges(domain, provider, patch.rulesetId(), variantId, locale), media);
+                : testServerRows(domain, provider, patch.rulesetId(), variantId, locale);
 
         var slice = PageSlice.of(all, page, size);
         return new PatchChangesPage(patch, variantId, patch.effectiveAt(), slice.items(), page, size,
                 slice.totalElements());
+    }
+
+    private List<Map<String, Object>> testServerRows(String domain, Optional<CatalogChangeProvider> provider,
+            UUID rulesetId, UUID variant, String locale) {
+        var rows = PublishedCatalogChanges.withIcons(catalogChanges(domain, provider, rulesetId, variant, locale),
+                media);
+        return domain.equals("ITEM")
+                ? PublishedCatalogChanges.withShopPositions(rows, shop.ofPatch(rulesetId, variant))
+                : rows;
     }
 
     /**

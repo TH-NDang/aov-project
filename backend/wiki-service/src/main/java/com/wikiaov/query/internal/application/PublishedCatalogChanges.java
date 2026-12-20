@@ -1,5 +1,6 @@
 package com.wikiaov.query.internal.application;
 
+import com.wikiaov.item.ItemShopQueries.ShopPlace;
 import com.wikiaov.media.MediaAssets;
 import com.wikiaov.platform.CatalogChangeProvider;
 import com.wikiaov.platform.CatalogChanges.Entry;
@@ -56,16 +57,27 @@ public final class PublishedCatalogChanges {
         return rows.stream().map(row -> {
             UUID icon = iconAssetId(row);
             var asset = icon == null ? null : assets.get(icon);
-            if (asset == null || !asset.usable()) {
-                return row;
-            }
-            var subject = new LinkedHashMap<String, Object>();
-            ((Map<?, ?>) row.get("subject")).forEach((key, value) -> subject.put((String) key, value));
-            subject.put("icon", asset);
-            Map<String, Object> drawn = new LinkedHashMap<>(row);
-            drawn.put("subject", subject);
-            return drawn;
+            return asset == null || !asset.usable() ? row : withSubject(row, "icon", asset);
         }).toList();
+    }
+
+    /** The rows, each subject the shop sells in that patch carrying its places under {@code shopPositions}. */
+    static List<Map<String, Object>> withShopPositions(List<Map<String, Object>> rows,
+            Map<UUID, List<ShopPlace>> places) {
+        return rows.stream().map(row -> {
+            var sold = row.get("subject") instanceof Map<?, ?> subject ? places.get(subject.get("id")) : null;
+            return sold == null ? row : withSubject(row, "shopPositions", sold);
+        }).toList();
+    }
+
+    /** A copy of a row whose subject has one more field. */
+    private static Map<String, Object> withSubject(Map<String, Object> row, String field, Object value) {
+        var subject = new LinkedHashMap<String, Object>();
+        ((Map<?, ?>) row.get("subject")).forEach((key, known) -> subject.put((String) key, known));
+        subject.put(field, value);
+        Map<String, Object> copy = new LinkedHashMap<>(row);
+        copy.put("subject", subject);
+        return copy;
     }
 
     private static @Nullable UUID iconAssetId(Map<String, Object> row) {

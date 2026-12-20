@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.wikiaov.hero.HeroChangeQueries;
+import com.wikiaov.item.ItemShopQueries;
 import com.wikiaov.media.MediaAssets;
 import com.wikiaov.patch.PatchCatalog;
 import com.wikiaov.patch.PublishedPatch;
@@ -285,7 +286,8 @@ abstract class OpenApiContractChecks {
         when(heroes.forVariant(variantId, "vi-VN")).thenReturn(List.of());
         when(spells.forVariant(variantId, "vi-VN")).thenReturn(List.of());
         var controller = new PatchPageController(
-                new PatchPages(patches, heroes, spells, List.of(), mock(MediaAssets.class)),
+                new PatchPages(patches, heroes, spells, List.of(), mock(MediaAssets.class),
+                        mock(ItemShopQueries.class)),
                 JsonMapper.builder().build());
         for (String domain : List.of("HERO", "SPELL")) {
             assertThat(controller.changes(patchId, "VN", "vi-VN", domain, null, 0, 50,
@@ -315,7 +317,8 @@ abstract class OpenApiContractChecks {
         when(items.changes(ruleset, variant, "vi-VN")).thenReturn(List.of(change, baseline));
 
         var controller = new PatchPageController(new PatchPages(patches, mock(HeroChangeQueries.class),
-                mock(SpellChangeQueries.class), List.of(items), mock(MediaAssets.class)), JsonMapper.builder().build());
+                mock(SpellChangeQueries.class), List.of(items), mock(MediaAssets.class), mock(ItemShopQueries.class)),
+                JsonMapper.builder().build());
         var response = controller.changes(patch, "VN", "vi-VN", "ITEM", variant, 0, 50, new MockHttpServletRequest())
                 .getBody();
         assertThat(response.items()).hasSize(1);

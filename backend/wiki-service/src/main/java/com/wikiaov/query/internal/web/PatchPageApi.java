@@ -62,7 +62,7 @@ public interface PatchPageApi {
             @Parameter(description = "Maximum number of entries in a page.") @Min(1) @Max(PageLimits.MAX_SIZE) int size,
             @Parameter(hidden = true) HttpServletRequest request);
 
-    @Operation(operationId = "patchPageApi_testServerChanges", summary = "Test server changes - patch page", description = "One page of what a patch on the test server changes in one domain, in the shape of the patch page's changes. The lines come from the test server notes and may change before release. A hero the patch introduces carries media, the pictures of its newest draft, and subject.icon is the picture of an armory entry. A variant that is not on the market's test server answers 404. Public read endpoint. Unrecognized query parameters are rejected.", responses = {
+    @Operation(operationId = "patchPageApi_testServerChanges", summary = "Test server changes - patch page", description = "One page of what a patch on the test server changes in one domain, in the shape of the patch page's changes. The lines come from the test server notes and may change before release. A hero the patch introduces carries media, the pictures of its newest draft, subject.icon is the picture of an armory entry, and subject.shopPositions says where the shop of that patch sells an item. A variant that is not on the market's test server answers 404. Public read endpoint. Unrecognized query parameters are rejected.", responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     ResponseEntity<PatchChangesPage> testServerChanges(

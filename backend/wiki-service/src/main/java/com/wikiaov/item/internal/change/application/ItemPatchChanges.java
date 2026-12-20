@@ -100,8 +100,8 @@ public class ItemPatchChanges implements CatalogChangeProvider {
     }
 
     /**
-     * The changes editors confirmed, each with the name of the snapshot it points at and the icon that snapshot has now:
-     * a correction published for the same patch may have replaced it.
+     * The changes editors confirmed, each with the name and icon its snapshot has now: a correction published for the
+     * same patch may have replaced them.
      */
     private List<Entry> recordedEntries(List<ItemPatchChange> facts, Map<UUID, ItemRevision> byId,
             Map<UUID, List<ItemTranslation>> names, Map<UUID, ItemIdentity> owners, UUID rulesetId, String locale) {
@@ -111,12 +111,14 @@ public class ItemPatchChanges implements CatalogChangeProvider {
             if (r == null) {
                 continue;
             }
+            var shown = corrected(r, byId.values());
             var copy = CatalogText.select(
-                    names.getOrDefault(r.getId(), List.of()).stream().map(ItemTranslation::content).toList(), locale);
+                    names.getOrDefault(shown.getId(), List.of()).stream().map(ItemTranslation::content).toList(),
+                    locale);
             var summary = CatalogChanges.summary(fact.getTranslations(), locale);
             var owner = owners.get(r.getOwnerId());
             result.add(new Entry(fact.getId(), domain(), owner.getId(), owner.getCode(),
-                    copy.isEmpty() ? owner.getCode() : copy.getFirst().name(), icon(r, byId.values()), rulesetId,
+                    copy.isEmpty() ? owner.getCode() : copy.getFirst().name(), shown.getIconAssetId(), rulesetId,
                     fact.getPatchVariantId(), fact.getFromRevisionId(), r.getId(), fact.getKinds(),
                     summary == null ? null : summary.text(), summary == null ? null : summary.locale(),
                     fact.getSourceUrl(), true, fact.getRecordedAt()));
@@ -124,13 +126,13 @@ public class ItemPatchChanges implements CatalogChangeProvider {
         return result;
     }
 
-    /** The icon of a snapshot, or of the newest correction of the same entry and patch. */
-    private static @Nullable UUID icon(ItemRevision snapshot, Collection<ItemRevision> published) {
+    /** The newest correction of a snapshot for the same entry and patch, or the snapshot itself. */
+    private static ItemRevision corrected(ItemRevision snapshot, Collection<ItemRevision> published) {
         return published.stream()
                 .filter(r -> r.getOwnerId().equals(snapshot.getOwnerId()) && r.getCause().revisesSource()
                         && Objects.equals(r.getEffectiveFromPatchVariantId(), snapshot.getEffectiveFromPatchVariantId())
                         && r.getRevisionNo() > snapshot.getRevisionNo())
-                .max(Comparator.comparingLong(ItemRevision::getRevisionNo)).orElse(snapshot).getIconAssetId();
+                .max(Comparator.comparingLong(ItemRevision::getRevisionNo)).orElse(snapshot);
     }
 
     /**

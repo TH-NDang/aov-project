@@ -6,6 +6,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.wikiaov.hero.HeroChangeQueries;
+import com.wikiaov.item.ItemShopQueries;
+import com.wikiaov.item.ItemShopQueries.ShopPlace;
 import com.wikiaov.media.MediaAssetReference;
 import com.wikiaov.media.MediaAssetState;
 import com.wikiaov.media.MediaAssets;
@@ -26,20 +28,19 @@ class PatchPagesTest {
     private final PatchCatalog patches = mock(PatchCatalog.class);
     private final CatalogChangeProvider items = mock(CatalogChangeProvider.class);
     private final MediaAssets media = mock(MediaAssets.class);
+    private final ItemShopQueries shop = mock(ItemShopQueries.class);
 
     private PatchPages pages() {
         when(items.domain()).thenReturn("ITEM");
         return new PatchPages(patches, mock(HeroChangeQueries.class), mock(SpellChangeQueries.class), List.of(items),
-                media);
+                media, shop);
     }
 
     @Test
     void anEntryOnTheTestServerCarriesItsIconOnlyWhenTheIconIsUsable() {
         var ready = asset(MediaAssetState.ACTIVE);
         var blocked = asset(MediaAssetState.BLOCKED);
-        var patch = new PublishedPatch(UUID.randomUUID(), "next", 1, null, "VN", "vi-VN", variant, ruleset, null,
-                List.of(), List.of(), null);
-        when(patches.testServerPatch(variant, "VN", "vi-VN")).thenReturn(patch);
+        onTestServer();
         when(items.changes(ruleset, variant, "vi-VN")).thenReturn(List.of(entry("feather", ready.assetId()),
                 entry("blocked", blocked.assetId()), entry("plain", null)));
         when(media.findAll(any())).thenReturn(Map.of(ready.assetId(), ready, blocked.assetId(), blocked));
@@ -50,6 +51,25 @@ class PatchPagesTest {
         assertThat(subject(rows.get(0))).extracting("icon").isEqualTo(ready);
         assertThat(subject(rows.get(1)).containsKey("icon")).isFalse();
         assertThat(subject(rows.get(2)).containsKey("icon")).isFalse();
+    }
+
+    @Test
+    void anItemOnTheTestServerSaysWhereTheShopSellsIt() {
+        var feather = entry("feather", null);
+        var place = new ShopPlace("cong", 4, 0, null);
+        onTestServer();
+        when(items.changes(ruleset, variant, "vi-VN")).thenReturn(List.of(feather, entry("unplaced", null)));
+        when(shop.ofPatch(ruleset, variant)).thenReturn(Map.of(feather.ownerId(), List.of(place)));
+
+        var rows = pages().testServerChanges(variant, "VN", "vi-VN", "ITEM", 0, 50).items();
+
+        assertThat(subject(rows.get(0))).extracting("shopPositions").isEqualTo(List.of(place));
+        assertThat(subject(rows.get(1)).containsKey("shopPositions")).isFalse();
+    }
+
+    private void onTestServer() {
+        when(patches.testServerPatch(variant, "VN", "vi-VN")).thenReturn(new PublishedPatch(UUID.randomUUID(), "next",
+                1, null, "VN", "vi-VN", variant, ruleset, null, List.of(), List.of(), null));
     }
 
     private static Map<?, ?> subject(Object row) {
