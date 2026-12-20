@@ -8,7 +8,10 @@ import {
 } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Abbr } from "../../../components/abbr"
+import { FoldButton } from "../../../components/fold-button"
+import { useEntryState } from "../../../lib/use-entry-state"
 import { CaptainBadge } from "../../../components/captain-badge"
 import { personRoleEnglish } from "../../../components/community-ui"
 import { TeamName } from "../../../components/team-name"
@@ -245,11 +248,16 @@ export function Squad({
   marked?: boolean
 }) {
   const { text } = useStreamLocale()
+  const compact = usePageLayout() === "compact"
+  const [open, setOpen] = useEntryState<boolean>(`squad:${teamId}`, false)
   const { tournament, plan, teams, rosters, people } = view.content
   const team = teams[teamId]
   const name = team?.name || text("Đội chưa có thông tin", "No team information yet")
   const roster = rosters.filter((row) => row.teamId === teamId).sort((a, b) => rosterOrder(a) - rosterOrder(b))
   const staff = teamStaff(tournament.staff, teamId, people, staffRoles)
+  // A phone shows the starters first; who sits on the bench and the staff open on asking.
+  const aside = roster.filter((row) => row.status && row.status !== "ACTIVE").length + staff.length
+  const folded = compact && aside > 0 && !open
   const record = teamRecord(entries, teamId)
   const entrant = plan.entrants.find((line) => line.teamId === teamId)
   const withdrawn = entrant?.status === "WITHDRAWN"
@@ -337,13 +345,21 @@ export function Squad({
       </Stage>
       {(roster.length > 0 || staff.length > 0) && (
         <ul className="tn-squad-roster">
-          {roster.map((row) => (
-            <Member key={`${row.playerId}:${row.lane}`} view={view} row={row} />
-          ))}
-          {staff.map((row) => (
-            <Staff key={`${row.pageId}:${row.role}`} row={row} />
-          ))}
+          {roster
+            .filter((row) => !folded || !row.status || row.status === "ACTIVE")
+            .map((row) => (
+              <Member key={`${row.playerId}:${row.lane}`} view={view} row={row} />
+            ))}
+          {!folded && staff.map((row) => <Staff key={`${row.pageId}:${row.role}`} row={row} />)}
         </ul>
+      )}
+      {compact && aside > 0 && (
+        <div className="tn-squad-more">
+          <FoldButton
+            fold={{ folds: true, open, toggle: () => setOpen(!open) }}
+            more={text(`Dự bị và ban huấn luyện (${aside})`, `Bench and staff (${aside})`)}
+          />
+        </div>
       )}
     </section>
   )

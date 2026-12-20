@@ -72,6 +72,10 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* On a phone the bench and the staff fold under the starters, opened from the card's foot. */
+.tn-squad-more {
+  margin: -6px 18px 10px;
+}
 .tn-squad-roster {
   margin: 0;
   padding: 6px 18px 10px;

@@ -1,3 +1,4 @@
+import { MaybeLogos } from "../../../components/maybe-logos"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
@@ -43,7 +44,11 @@ function StageMatch({ entry }: { entry: CompetitionMatch }) {
           data-lost={team.lost || undefined}
           data-open={!team.known || undefined}
         >
-          {team.known && <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />}
+          {team.known ? (
+            <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+          ) : (
+            team.maybe.length > 0 && <MaybeLogos teams={team.maybe} className="tn-event-maybe" />
+          )}
           <Tip label={team.fullName} cut>
             <span>{team.brief}</span>
           </Tip>

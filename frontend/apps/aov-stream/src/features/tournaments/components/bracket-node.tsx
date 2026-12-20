@@ -1,3 +1,5 @@
+import { TeamName } from "../../../components/team-name"
+import { MaybeLogos } from "../../../components/maybe-logos"
 import { useRef, type CSSProperties, type MouseEvent } from "react"
 import { Link, useNavigate } from "react-router"
 import { HoverCard, HoverCardTrigger } from "@aov/ui/components/hover-card"
@@ -82,7 +84,7 @@ function Team({
       {team.known ? (
         <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
       ) : (
-        <span className="tn-node-blank" aria-hidden="true" />
+        <MaybeLogos teams={team.maybe} className="tn-node-blank" />
       )}
       <Tip label={team.fullName} cut>
         <span className="tn-node-name">
@@ -108,7 +110,12 @@ function Team({
               />{" "}
             </small>
           )}
-          {(!team.known && label) || team.brief}
+          {team.maybe.length === 2 ? (
+            // A phone's narrow card writes the two teams that may come as "ANK/TEN".
+            <TeamName wide={team.brief} compact={team.maybe.map((maybe) => maybe.name).join("/")} />
+          ) : (
+            (!team.known && label) || team.brief
+          )}
           {crowned && (
             <Tip label={text("Vô địch", "Champion")}>
               <span className="tn-node-crown">

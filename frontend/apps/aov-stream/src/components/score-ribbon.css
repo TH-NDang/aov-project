@@ -89,7 +89,7 @@
   font-size: 15px;
   line-height: 24px;
 }
-.tn-score-team > i {
+.tn-score-team > .tn-score-blank {
   width: 24px;
   height: 24px;
   border: 1px dashed var(--hub-border-strong);

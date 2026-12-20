@@ -1,3 +1,4 @@
+import { MaybeLogos } from "./maybe-logos"
 import { Link } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Glanced } from "./match-glance"
@@ -41,7 +42,7 @@ export function MatchCardSide({ team, line = false }: { team: MatchSide; line?: 
       {team.known ? (
         <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
       ) : (
-        <span className="tn-match-blank" aria-hidden="true" />
+        <MaybeLogos teams={team.maybe} className="tn-match-blank" />
       )}
       <Tip label={team.fullName} cut>
         <strong>{team.brief}</strong>
