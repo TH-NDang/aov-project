@@ -77,6 +77,28 @@ test("the widest pools come first, the one who needed fewer games first where le
   )
 })
 
+/** Games of one player at the top lane of team `team`, a new hero in each, won as `wins` says. */
+const run = (player: string, team: string, wins: ("BLUE" | "RED")[]): TestGame[] =>
+  wins.map((winner, index) => ({
+    id: `${player}${index}`,
+    series: `${player}s`,
+    number: index + 1,
+    winner,
+    blue: { team, picks: [`${player}h${index}`, ...five("a").slice(1)], players: [player] },
+    red: { team: `${team}z`, picks: five("b") },
+  }))
+
+test("the widest pools are left out where the list would only pick among players as wide in as many games", () => {
+  const results = ["BLUE", "BLUE", "RED", "BLUE", "RED"] as const
+  const even = playerLines(feedOf(["dan", "eve", "fay"].flatMap((id) => run(id, id, [...results]))))
+  assert.deepEqual(widestPools(even, 2, 1), [])
+  const ahead = playerLines(feedOf([...run("dan", "x", [...results]), ...run("eve", "y", [...results, "BLUE"])]))
+  assert.deepEqual(
+    widestPools(ahead, 1, 1).map(({ playerId }) => playerId),
+    ["eve"],
+  )
+})
+
 test("a player's season tells their heroes with MVPs, their stages in order and the teams they met", () => {
   const season = playerSeason(feedOf(games), "ann")!
   assert.equal(season.line.games, 6)

@@ -77,12 +77,20 @@ export const laneLeaders = (lines: PlayerLine[], lane: Lane, size: number) =>
     .sort((x, y) => y.mvps - x.mvps || y.wins - x.wins || y.games - x.games)
     .slice(0, size)
 
-/** The players who played the most different heroes; of two as wide, the one who needed fewer games. */
-export const widestPools = (lines: PlayerLine[], size: number, least: number) =>
-  lines
+/**
+ * The players who played the most different heroes; of two as wide, the one who needed fewer games. None where more
+ * players than the list holds are as wide as the first in as many games: the list would only pick among equals, as early
+ * in a competition, when everyone has played a new hero in every game.
+ */
+export function widestPools(lines: PlayerLine[], size: number, least: number): PlayerLine[] {
+  const ranked = lines
     .filter((line) => line.games >= least)
     .sort((x, y) => y.heroes.length - x.heroes.length || x.games - y.games)
-    .slice(0, size)
+  const [first] = ranked
+  const left = ranked[size]
+  if (first && left && left.heroes.length === first.heroes.length && left.games === first.games) return []
+  return ranked.slice(0, size)
+}
 
 /** A hero of one player's season, with the games that named them MVP on it. */
 export type SeasonHero = PlayerHero & { mvps: number }
