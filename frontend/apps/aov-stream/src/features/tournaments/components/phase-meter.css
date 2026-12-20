@@ -1,4 +1,4 @@
-/* How far the competition has come, as a small panel on the head's dark stage. */
+/* How far the competition has come, as a small panel sunk into the head's stage. */
 .tn-phase {
   display: grid;
   align-content: center;
@@ -6,19 +6,19 @@
   width: min(100%, 400px);
   margin: 0;
   padding: 14px 16px;
-  border: 1px solid rgb(255 255 255 / 16%);
+  border: 1px solid color-mix(in srgb, var(--hub-text) 16%, transparent);
   border-radius: var(--hub-radius-sm);
-  background: rgb(16 16 18 / 46%);
-  color: rgb(255 255 255 / 74%);
+  background: var(--stage-well);
+  color: color-mix(in srgb, var(--hub-text) 74%, transparent);
   font-size: 13px;
   line-height: 18px;
   transition: background-color 120ms;
 }
 a.tn-phase:hover {
-  background: rgb(16 16 18 / 64%);
+  background: var(--stage-well-hover);
 }
 .tn-phase strong {
-  color: #fff;
+  color: var(--hub-text);
   font-size: 15px;
   font-weight: 700;
 }
@@ -32,7 +32,7 @@ a.tn-phase:hover {
   gap: 12px;
 }
 .tn-phase-top > :last-child {
-  color: #fff;
+  color: var(--hub-text);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
@@ -47,7 +47,7 @@ a.tn-phase:hover {
   border-radius: 3px;
   background:
     linear-gradient(var(--hub-accent), var(--hub-accent)) 0 0 / var(--tn-phase-fill, 0%) 100% no-repeat,
-    rgb(255 255 255 / 18%);
+    color-mix(in srgb, var(--hub-text) 18%, transparent);
 }
 .tn-phase-bars > [data-state="DONE"] {
   opacity: 0.6;

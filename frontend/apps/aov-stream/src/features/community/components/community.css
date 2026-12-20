@@ -454,20 +454,19 @@
 }
 .cp-join h2 {
   margin: 0;
-  color: #fff;
+  color: var(--hub-text);
   font-size: 18px;
   font-weight: 700;
   line-height: 24px;
 }
 .cp-join p {
   margin: 0 0 6px;
-  color: rgb(255 255 255 / 80%);
+  color: color-mix(in srgb, var(--hub-text) 80%, transparent);
   font-size: 14px;
   line-height: 21px;
 }
 .cp-join .cp-primary {
   width: 100%;
-  color: var(--aov-stream-night);
 }
 .cp-join .cp-text-button {
   justify-self: center;

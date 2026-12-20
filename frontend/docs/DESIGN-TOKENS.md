@@ -22,6 +22,9 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   gạch chân, nền rê chuột là `--hub-hover`, không đổi sang màu nhấn. Nhãn nhỏ là `--hub-text-soft`, icon nhỏ
   `--hub-muted` (cả icon của `MetaFacts`). Màu trạng thái, màu hai phe, vàng của nhà vô địch và màu của dữ liệu game
   vẫn giữ màu riêng; màu phép thuật của trang bị và chỉ số là `--aov-game-magic`, không lấy màu nhấn của Stream.
+  Sân khấu (`Stage`: đầu trang của giải, trận, đội, tuyển thủ) theo giao diện, không tối cố định: nền `--stage-ground`,
+  chữ trên đó là màu chữ của giao diện, dải và ô chìm `--stage-well`, kính trên ảnh `--stage-glass`. Chỉ thứ đứng trên
+  video (`.tn-night`: phòng xem, trình phát nhỏ, máy nghe nhạc) mới giữ nền tối ở cả hai giao diện.
 - Màu trạng thái (`--aov-success`, `--aov-danger`, `--aov-warning`, `--aov-info`, `--aov-live`) chỉ mang ý nghĩa trạng
   thái, không dùng để trang trí: xanh lá là tăng sức mạnh hoặc thắng, đỏ là giảm sức mạnh hoặc thua, xanh dương là điều
   chỉnh, cam là làm lại, `--aov-live` là đang phát trực tiếp.

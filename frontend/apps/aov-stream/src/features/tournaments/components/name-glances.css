@@ -18,9 +18,9 @@
   border-radius: inherit;
   scrollbar-width: thin;
 }
-/* A team's card opens on its dark stage: where the card stands under the name, its point stands on the stage. */
+/* A team's card opens on its stage: where the card stands under the name, its point stands on the stage. */
 .tn-name-glance[data-side="bottom"]:has(.tn-team-peek) {
-  --card-arrow-fill: var(--aov-stream-dusk);
+  --card-arrow-fill: var(--stage-ground);
 }
 /* In the phone's sheet the card spans the screen. */
 .tn-name-glance-sheet {

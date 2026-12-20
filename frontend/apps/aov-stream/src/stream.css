@@ -112,6 +112,18 @@
   --hub-bar-line: var(--aov-line);
   /* What stands right under the top bar, such as the head of a page once it is scrolled away. */
   --hub-subbar: light-dark(color-mix(in srgb, var(--aov-stream-ink) 3%, #fff), var(--aov-stream-dusk));
+  /*
+   * A stage (the head of a competition, a match, a team, a player) in the page's own tone: white on the light page,
+   * the dusk a step above the night on the dark one. Lights and pictures fade into its floor, and what stands on a
+   * shelf of it casts its shadow.
+   */
+  --stage-ground: light-dark(#fff, var(--aov-stream-dusk));
+  --stage-floor: light-dark(#fff, var(--aov-stream-night));
+  --stage-shadow: light-dark(rgb(24 24 27 / 10%), rgb(0 0 0 / 34%));
+  /* A band or a small panel sunk into a stage, and glass that keeps words readable over a stage's picture. */
+  --stage-well: light-dark(color-mix(in srgb, var(--aov-stream-ink) 4%, transparent), rgb(16 16 18 / 46%));
+  --stage-well-hover: light-dark(color-mix(in srgb, var(--aov-stream-ink) 7%, transparent), rgb(16 16 18 / 64%));
+  --stage-glass: light-dark(rgb(255 255 255 / 80%), rgb(16 16 18 / 62%));
   /* The soft round fill of the bar's search and buttons. */
   --hub-bar-fill: color-mix(in srgb, var(--aov-text) 6%, transparent);
   --hub-bar-fill-hover: color-mix(in srgb, var(--aov-text) 10%, transparent);
