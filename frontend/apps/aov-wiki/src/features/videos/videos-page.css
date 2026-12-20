@@ -66,7 +66,7 @@
   background: var(--aov-sunken);
 }
 
-/* Chips of the kinds on the left, the hero on the right; on a phone the hero comes first and the chips swipe. */
+/* Chips of the kinds on the left, the hero on the right; a phone has the Wiki's filter bar instead. */
 .wiki-vids-bar {
   position: sticky;
   z-index: 3;
@@ -150,6 +150,12 @@
   padding-left: 3px;
   border-color: color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   color: var(--aov-text);
+}
+/* The chosen hero's face in the phone's filter field. */
+.wiki-vids-hero-face {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
 }
 .wiki-vids-hero-chip img {
   width: 30px;
@@ -409,9 +415,6 @@
   .wiki-vids-seal-blank {
     width: 26px;
     height: 26px;
-  }
-  .wiki-vids-bar {
-    flex-direction: row-reverse;
   }
   .wiki-vids-rail[data-shape="tall"] {
     grid-auto-columns: 38vw;

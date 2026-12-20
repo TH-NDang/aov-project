@@ -119,10 +119,8 @@
     [data-slot="select-content"],
     [data-slot="hover-card-content"],
     [data-slot="combobox-content"],
-    .public-bottom-drawer,
     .wiki-feedback-dialog,
-    .wiki-search-panel,
-    .wiki-library-sheet
+    .wiki-search-panel
   ) {
   --aov-raised: var(--aov-wiki-panel-high);
   --accent: var(--aov-wiki-panel-high);
@@ -130,13 +128,21 @@
   --muted: var(--aov-wiki-panel-high);
 }
 
-/* Shared bottom sheets read the Stream's colour names; in the Wiki they take the Wiki's panel colours. */
+/*
+ * Shared bottom sheets read the Stream's colour names. In the Wiki a sheet takes the cards' step, not the floating
+ * panels' lighter one, so on a phone it sits with the solid header and the page instead of a grey slab (owner,
+ * 20/12/2026); a lighter edge marks its top over the dimmed page, and what is marked inside it takes the panel step.
+ */
 .public-bottom-drawer[data-vaul-drawer] {
-  --hub-surface: var(--aov-popover);
+  --hub-surface: var(--aov-wiki-panel-deep);
   --hub-text: var(--aov-text);
   --hub-muted: var(--aov-muted);
-  --hub-border: var(--aov-line);
+  --hub-border: var(--aov-line-strong);
   --hub-accent: var(--aov-accent);
+  --aov-raised: var(--aov-wiki-panel);
+  --accent: var(--aov-wiki-panel);
+  --secondary: var(--aov-wiki-panel);
+  --muted: var(--aov-wiki-panel);
 }
 
 /* Tailwind's sans family is the Wiki's reading face; the page width is the shared column. */

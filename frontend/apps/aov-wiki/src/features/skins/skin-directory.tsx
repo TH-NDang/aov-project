@@ -21,7 +21,6 @@ import { usePassRewardIndex } from "../../components/skin-pass-level"
 import { SkinResults, type SkinListing } from "./skin-results"
 import { SkinMorePlaceholder } from "./skin-loading"
 import { scrollToSection, SkinJumpStrip, useActiveSection } from "./skin-jump"
-import { SkinFilterStatus } from "./skin-filter-status"
 import { SkinToolbar } from "./skin-toolbar"
 import type { FilterOption } from "./skin-filters"
 import { useSkinFilters } from "./use-skin-filters"
@@ -173,8 +172,8 @@ export function SkinDirectory() {
    * A control that removes itself by being pressed hands the focus to the filters, which stay.
    */
   function focusFilters() {
-    const stop = layout === "compact" ? ".public-filter-button" : ".wiki-tier-trigger"
-    document.querySelector<HTMLElement>(`.wiki-skin-toolbar ${stop}`)?.focus({ preventScroll: true })
+    const stop = layout === "compact" ? ".wiki-filter-bar .wiki-filter-field" : ".wiki-skin-toolbar .wiki-tier-trigger"
+    document.querySelector<HTMLElement>(stop)?.focus({ preventScroll: true })
   }
 
   function setFolded(heroId: string, folded: boolean) {
@@ -286,22 +285,11 @@ export function SkinDirectory() {
         onFiltersCleared={focusFilters}
       />
       {/* The count under the filters was dropped (owner, 29/11/2026): the scene above already says how many skins there
-          are. Screen readers still hear what the filters keep. */}
-      {layout === "wide" && (
-        <p className="sr-only" role="status" aria-live="polite">
-          {summary}
-        </p>
-      )}
-      {layout === "compact" && (
-        <SkinFilterStatus
-          filters={filters}
-          tiers={tiers}
-          summary={summary}
-          ready={!!query.data}
-          onFiltersCleared={focusFilters}
-        />
-      )}
-
+          are, and on a phone the header names the list with its count once the filters pin. Screen readers still hear
+          what the filters keep. */}
+      <p className="sr-only" role="status" aria-live="polite">
+        {summary}
+      </p>
       {query.isError && !!query.data && (
         <div className="wiki-skin-refresh-error" role="status">
           {text("Chưa cập nhật được danh sách.", "The collection could not be refreshed.")}

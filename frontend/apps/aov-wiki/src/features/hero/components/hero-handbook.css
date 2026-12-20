@@ -241,7 +241,7 @@
  * A hero without a tip has the ratings first: the button stands in the gap above them, at their right edge, instead
  * of over their last card.
  */
-.wiki-hero-stage-info .wiki-hero-overview-heading:not(:has(+ .wiki-hero-tip)) > :not(h2) {
+.wiki-hero-stage-info .wiki-hero-overview-heading[data-tipless] > :not(h2) {
   top: -22px;
   left: calc(100% - 36px);
 }

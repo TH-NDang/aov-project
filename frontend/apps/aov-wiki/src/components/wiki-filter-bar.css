@@ -1,0 +1,171 @@
+/*
+ * The filter bar of a list on a phone (wiki-filter-bar.tsx): one slim line pinned under the header, over the list it
+ * narrows. Each filter is a framed field, as wide as its words and sharing what is left; the field that holds a choice
+ * is lit with the accent and shows the first chosen mark, with a figure when more are chosen. The bar never moves
+ * itself: the header slides it to the top of the screen and back as it tucks away (data-under-header,
+ * wiki-header.tsx). Owner, 19/12/2026: fields (look A) over a tab strip and cut-corner chips.
+ */
+.wiki-filter-bar {
+  position: sticky;
+  /* Over a letter rail (30), which stands beside a list while the bar passes it on the way up: the rail would
+     otherwise cover the last field and take its taps. Under the header (40). */
+  z-index: 31;
+  top: var(--wiki-sticky-top);
+  margin: 0 calc(-1 * var(--wiki-gutter)) 10px;
+  border-bottom: 1px solid transparent;
+  /* The page's own colour while it rides with the list, so nothing beside the list shows between the fields. */
+  background: var(--aov-bg);
+}
+/* Solid like the header above it, with the header's line, once pinned, where the list slides under it. */
+.wiki-filter-bar[data-stuck] {
+  border-bottom-color: var(--header-line);
+  background: var(--aov-wiki-bar);
+}
+.wiki-filter-bar-plate {
+  display: flex;
+  max-width: 560px;
+  gap: 4px;
+  margin: 0 auto;
+  padding: 6px calc(var(--wiki-gutter) - 8px);
+}
+/* The row that rides under the fields, inside the page's gutters like the fields. */
+.wiki-filter-bar-below {
+  padding: 0 var(--wiki-gutter) 4px;
+}
+.wiki-filter-field {
+  --wiki-hero-glyph-size: 16px;
+  display: inline-flex;
+  min-width: 0;
+  min-height: 36px;
+  /* As wide as its words, sharing what is left: a fixed share would cut the longest name once the clear field takes
+     its place. */
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-control);
+  padding: 0 4px;
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition:
+    color 150ms ease-out,
+    border-color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+.wiki-filter-field:active,
+.wiki-filter-field[aria-expanded="true"] {
+  border-color: var(--wiki-edge);
+  color: var(--aov-text);
+}
+.wiki-filter-field:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}
+.wiki-filter-field[data-chosen] {
+  border-color: var(--wiki-edge);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+}
+/* A field whose mark says it all keeps its own width, at least a square, and leaves the room to the named ones. */
+.wiki-filter-field[data-mark-only] {
+  min-width: 36px;
+  flex: none;
+  padding: 0 6px;
+}
+/* The way back to the whole list: a square field at the end of the row. */
+.wiki-filter-field[data-clear] {
+  flex: 0 0 36px;
+  padding: 0;
+  color: var(--aov-accent);
+}
+.wiki-filter-field-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  color: var(--aov-muted);
+}
+.wiki-filter-field[data-chosen] .wiki-filter-field-mark {
+  color: var(--aov-accent);
+}
+/* One mark on a line: the first chosen one stands for the rest, whose count follows the name. */
+.wiki-filter-field-mark > :nth-child(n + 2) {
+  display: none;
+}
+.wiki-filter-field-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* How many are chosen when more than one is: a figure after the name, never cut with it. */
+.wiki-filter-field-count {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* While the list's code loads. */
+.wiki-filter-field[data-waiting] {
+  pointer-events: none;
+}
+
+/* A sheet of one choice among a few: each a full-width row with its mark; the one in force lit and ticked. */
+.wiki-filter-choices {
+  display: grid;
+  gap: 4px;
+}
+.wiki-filter-choice {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--aov-radius-control);
+  padding: 6px 12px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-category);
+  font-weight: 400;
+  text-align: left;
+}
+.wiki-filter-choice > :last-child:not(.wiki-filter-choice-name) {
+  margin-left: auto;
+}
+.wiki-filter-choice-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  color: var(--aov-muted);
+}
+.wiki-filter-choice-name {
+  display: grid;
+  min-width: 0;
+}
+.wiki-filter-choice-name > small {
+  color: var(--drawer-muted, var(--aov-muted));
+  font: var(--wiki-type-meta);
+}
+.wiki-filter-choice[aria-checked="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+}
+.wiki-filter-choice[aria-checked="true"] .wiki-filter-choice-mark {
+  color: var(--aov-accent);
+}
+.wiki-filter-group {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.wiki-filter-group > legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--drawer-muted, var(--aov-muted));
+  font: var(--wiki-type-meta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wiki-filter-field {
+    transition: none;
+  }
+}

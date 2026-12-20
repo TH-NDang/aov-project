@@ -39,9 +39,9 @@ function MonthLeaf({ sectionKey }: { sectionKey: string }) {
 /** Where a section's heading is, for the jump strip and for following the page as it scrolls. */
 const headingOf = (key: string) => document.querySelector<HTMLElement>(`[data-skin-section="${CSS.escape(key)}"]`)
 
-/** The pinned toolbar's foot when it is pinned, so a heading can come to rest just under it. */
+/** The pinned toolbar's foot when it is pinned (the phone's filter bar), so a heading can come to rest just under it. */
 function toolbarFoot() {
-  const bar = document.querySelector<HTMLElement>(".wiki-skin-toolbar")
+  const bar = document.querySelector<HTMLElement>(".wiki-skin-toolbar, .wiki-filter-bar")
   if (!bar) return 0
   return (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight
 }

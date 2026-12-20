@@ -99,7 +99,12 @@ export function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: H
   return (
     <>
       <SkillFormBar hero={hero} forms={forms} value={form} onChange={chooseForm} rich={rich} />
-      <div className="wiki-skill-options" role="group" aria-labelledby="wiki-kit-title">
+      <div
+        className="wiki-skill-options"
+        data-many={entries.length >= 5 ? "" : undefined}
+        role="group"
+        aria-labelledby="wiki-kit-title"
+      >
         {entries.map((candidate) => {
           const chosen = candidate === entry
           const skill = face(candidate)

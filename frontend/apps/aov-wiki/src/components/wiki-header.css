@@ -194,7 +194,7 @@
   --wiki-sticky-top: var(--wiki-header-height);
   --wiki-tuck-motion: 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-:root[data-wiki-header-tucked]:not(:has(.wiki-compact-header :focus-visible)) [data-under-header] {
+:root[data-wiki-header-tucked] [data-under-header] {
   --wiki-sticky-top: 0px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -217,7 +217,7 @@
   color: var(--aov-text);
 }
 /* Only a tucked bar carries a transform: one at rest would hold the search screen, fixed inside it, to the bar. */
-:root[data-wiki-header-tucked] .wiki-compact-header:not([data-searching], :has(:focus-visible)) {
+:root[data-wiki-header-tucked] .wiki-compact-header:not([data-searching]) {
   transform: translateY(-100%);
 }
 .wiki-compact-header::before {

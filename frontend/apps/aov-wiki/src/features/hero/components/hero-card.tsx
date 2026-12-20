@@ -145,7 +145,7 @@ export const HeroCard = memo(function HeroCard({
             </span>
           )}
         </span>
-        <span className="wiki-hero-card-body" aria-hidden="true">
+        <span className="wiki-hero-card-body" data-priced={amounts.length || dated ? "" : undefined} aria-hidden="true">
           <span className="wiki-hero-card-name">{hero.name}</span>
           {amounts.length ? (
             <span className="wiki-hero-card-price">
