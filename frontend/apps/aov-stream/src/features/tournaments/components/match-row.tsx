@@ -1,3 +1,4 @@
+import { MaybeLogos } from "../../../components/maybe-logos"
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { Glanced } from "../../../components/match-glance"
@@ -56,7 +57,7 @@ function RowTeam({ team }: { team: MatchSide }) {
       {team.known ? (
         <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
       ) : (
-        <span className="tn-fixture-blank" aria-hidden="true" />
+        <MaybeLogos teams={team.maybe} className="tn-fixture-blank" />
       )}
       <Tip label={team.fullName} cut>
         <strong>

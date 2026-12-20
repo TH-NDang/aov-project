@@ -1,3 +1,4 @@
+import { MaybeLogos } from "../../../components/maybe-logos"
 import { useEffect, useRef, type ReactNode, type RefObject } from "react"
 import { Link } from "react-router"
 import type { PublishedGame } from "@aov/community-contracts"
@@ -10,7 +11,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { CompetitionMatch } from "../../../lib/match-model"
-import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
+import { matchRound, matchSides, type MatchSide, type MaybeTeam } from "../../../lib/match-schedule"
 import { gameWinner } from "../../../lib/series-model"
 import { clock, seriesRound, seriesTeams, type SeriesTeam } from "../../../lib/tournament-model"
 import { TeamName } from "../../../components/team-name"
@@ -31,6 +32,8 @@ export type HeadTeam = {
   lost: boolean
   /** False while the place waits for a seed or for the result of another match. */
   known?: boolean
+  /** The teams that may still come to an open place. */
+  maybe?: MaybeTeam[]
 }
 
 export type Head = { tint: string; round: ReactNode; bestOf: number; teams: [HeadTeam, HeadTeam] }
@@ -75,7 +78,7 @@ function DuelTeam({ team, side, fades, won }: { team: HeadTeam; side: "a" | "b";
       data-open={open || undefined}
     >
       {open ? (
-        <span className="tn-duel-blank" aria-hidden="true" />
+        <MaybeLogos teams={team.maybe ?? []} className="tn-duel-blank" />
       ) : (
         <EntityPicture kind="TEAM" id={team.teamId}>
           <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />

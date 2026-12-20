@@ -198,11 +198,29 @@
     display: block;
     width: auto;
   }
+  /* On a phone the weeks are cards side by side, the latest first, that the reader swipes through. */
+  .tn-week-board tbody {
+    display: grid;
+    grid-auto-columns: 82%;
+    grid-auto-flow: column;
+    gap: 10px;
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 16px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
   .tn-week-board tr {
     display: grid;
+    align-content: start;
     gap: 2px;
-    padding: 10px 12px;
-    border-radius: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--hub-border);
+    border-radius: var(--hub-radius);
+    background: var(--hub-surface);
+    scroll-snap-align: start;
   }
   .tn-week-board tbody tr:nth-child(odd) {
     background: var(--hub-surface);
@@ -232,8 +250,10 @@
     line-height: 16px;
   }
   .tn-week-lineup {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .tn-week-lineup > .tn-week-chip {
+    min-height: 28px;
   }
 }

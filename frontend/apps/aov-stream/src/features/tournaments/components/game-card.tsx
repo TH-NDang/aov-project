@@ -5,6 +5,8 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { clock, orderedParticipants, present, seriesSides, unbroken } from "../../../lib/tournament-model"
+import { MvpBadge } from "../../../components/mvp-badge"
+import { mvpOf } from "../../../lib/crew-model"
 import { ReferenceArt } from "./reference-art"
 import { ResultMark } from "./result-mark"
 import { Tip } from "../../../components/stream-tip"
@@ -43,6 +45,7 @@ function PickStrip({ game, side, slot }: { game: PublishedGame; side: GameSide; 
 export function GameRow({ game, bare = false }: { game: PublishedGame; bare?: boolean }) {
   const { text } = useStreamLocale()
   const { number, durationSeconds, winner } = game.content
+  const mvp = mvpOf(game.content.mvpPlayerId, game.players)
   const parts = (
     <>
       <span className="tn-game-title">
@@ -50,9 +53,16 @@ export function GameRow({ game, bare = false }: { game: PublishedGame; bare?: bo
         {game.drafting ? (
           <span className="tn-game-drafting">{text("Đang cấm chọn", "Drafting")}</span>
         ) : (
-          <span>
+          <span className="tn-game-length">
+            <StreamIcon name="clock" size={13} />
             <span className="sr-only">{text("Thời lượng", "Duration")} </span>
             {durationSeconds ? clock(durationSeconds) : "–"}
+          </span>
+        )}
+        {mvp && (
+          <span className="tn-game-mvp">
+            <MvpBadge label={text("MVP ván", "Game MVP")} className="tn-game-mvp-mark" compact inside />
+            <span>{mvp.name}</span>
           </span>
         )}
       </span>

@@ -1,3 +1,4 @@
+import { MaybeLogos } from "./maybe-logos"
 import { useMemo } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
@@ -133,7 +134,7 @@ function Score({ entry, live }: { entry: CompetitionMatch; live: boolean }) {
           {team.known ? (
             <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
           ) : (
-            <i aria-hidden="true" />
+            <MaybeLogos teams={team.maybe} className="tn-score-blank" />
           )}
           <Tip label={team.fullName} cut>
             <strong>{team.brief}</strong>

@@ -156,6 +156,13 @@ svg.tn-coming-logo {
   font-weight: 500;
   line-height: 18px;
 }
+.tn-event-maybe {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px dashed color-mix(in srgb, var(--hub-text) 36%, transparent);
+  border-radius: var(--aov-radius-control);
+}
 .tn-event-side > span:last-child {
   min-width: 0;
   overflow-wrap: anywhere;
