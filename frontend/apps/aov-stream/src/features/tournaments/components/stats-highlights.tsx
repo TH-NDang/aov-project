@@ -56,7 +56,7 @@ function gameFacts(data: StatsData, room: FactRoom): (Fact | false)[] {
   const sides = sidesOf(feed, whole)
   const turned = comebacks(feed)
   return [
-    sides.blue + sides.red > 0 && { key: "sides", height: 100, node: <FactSides data={data} sides={sides} /> },
+    sides.blue + sides.red > 0 && { key: "sides", height: 240, node: <FactSides data={data} sides={sides} /> },
     feed.games.some((game) => game.seconds) && {
       key: "lengths",
       height: room === "wide" ? 467 : 666,

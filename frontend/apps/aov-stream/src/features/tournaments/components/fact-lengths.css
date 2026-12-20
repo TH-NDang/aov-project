@@ -38,10 +38,10 @@
   width: 100%;
   height: max(2px, var(--share) * 100%);
   border-radius: 2px 2px 0 0;
-  background: var(--hub-accent);
+  background: color-mix(in srgb, var(--hub-text) 30%, transparent);
 }
 .tn-fact-minutes > a:hover > i {
-  background: var(--hub-accent-strong);
+  background: var(--hub-text);
 }
 .tn-fact-minutes > span {
   grid-row: 2;

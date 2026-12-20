@@ -12,6 +12,7 @@ import { competitionMatchHref, type CompetitionMatch } from "../../../lib/match-
 import { matchRound } from "../../../lib/match-schedule"
 import { competitionPodium, type PodiumPlace } from "../../../lib/podium"
 import { Tip } from "../../../components/stream-tip"
+import { ChampionPath } from "./champion-path"
 import "./podium.css"
 
 /** A team's name, linked to its page; in a list on a phone, its short name. */
@@ -120,6 +121,7 @@ export function Podium({ view, matches }: { view: CompetitionView; matches: Comp
           ))}
         </ol>
       )}
+      {winner.id && <ChampionPath view={view} matches={matches} teamId={winner.id} />}
     </section>
   )
 }

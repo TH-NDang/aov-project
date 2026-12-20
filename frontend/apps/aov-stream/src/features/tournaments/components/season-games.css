@@ -1,0 +1,163 @@
+/* Some games of one player, a line each, and the heroes met in their lane. */
+.tn-season-foes {
+  display: grid;
+  gap: 8px;
+}
+.tn-season-foes > p,
+.tn-season-games > p {
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-season-foes > ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-season-foe {
+  --portrait: 32px;
+  --portrait-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 10px;
+  background: var(--hub-raised);
+  color: var(--hub-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-season-foe b {
+  font-weight: 700;
+}
+.tn-season-foe b[data-none] {
+  color: var(--hub-muted);
+  font-weight: 500;
+}
+.tn-season-foe b[data-won]:not([data-none]),
+.tn-season-result[data-won] {
+  color: var(--stat-won);
+}
+.tn-season-foe b[data-lost]:not([data-none]),
+.tn-season-result[data-lost] {
+  color: var(--stat-lost);
+}
+.tn-season-games {
+  display: grid;
+  justify-items: start;
+}
+.tn-season-games > ol {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-season-games > ol > li + li {
+  border-top: 1px solid var(--hub-line);
+}
+/* A line: result, team met, the heroes of the lane, round and game, length, MVP. */
+.tn-season-game {
+  display: grid;
+  grid-template-areas: "result duel where clock mvp";
+  grid-template-columns: 52px auto minmax(0, 1fr) 56px 44px;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 52px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--hub-text);
+}
+.tn-season-game[data-rival] {
+  grid-template-areas: "result rival duel where clock mvp";
+  grid-template-columns: 52px minmax(96px, 180px) auto minmax(0, 1fr) 56px 44px;
+}
+.tn-season-game:hover {
+  background: var(--hub-hover);
+}
+.tn-season-result {
+  grid-area: result;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tn-season-rival {
+  --stream-image-size: 24px;
+  display: inline-flex;
+  min-width: 0;
+  grid-area: rival;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tn-season-rival > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-season-duel {
+  --portrait: 32px;
+  --portrait-radius: 8px;
+  display: inline-flex;
+  grid-area: duel;
+  align-items: center;
+  gap: 6px;
+}
+.tn-season-duel > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+}
+.tn-season-where {
+  display: grid;
+  min-width: 0;
+  grid-area: where;
+}
+.tn-season-where > b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-season-where > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-season-clock {
+  grid-area: clock;
+  justify-self: end;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-season-mvp {
+  display: inline-flex;
+  grid-area: mvp;
+  justify-content: end;
+}
+@media (max-width: 899.98px) {
+  .tn-season-game,
+  .tn-season-game[data-rival] {
+    grid-template-areas:
+      "result where duel clock"
+      "result where duel mvp";
+    grid-template-columns: 44px minmax(0, 1fr) auto 44px;
+    gap: 2px 10px;
+    padding: 6px 4px;
+  }
+  .tn-season-game[data-rival] {
+    grid-template-areas:
+      "result rival duel clock"
+      "result where duel mvp";
+  }
+  .tn-season-mvp:empty {
+    display: none;
+  }
+}

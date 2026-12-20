@@ -1,5 +1,13 @@
 import type { Lane } from "@aov/community-contracts"
-import type { FeedHero, GameFeed } from "./game-feed.ts"
+import {
+  facing,
+  wonBy,
+  type FeedGame,
+  type FeedHero,
+  type FeedPick,
+  type FeedSide,
+  type GameFeed,
+} from "./game-feed.ts"
 
 /** A hero one player played, with the games and the wins on it. */
 export type PlayerHero = { hero: FeedHero; games: number; wins: number }
@@ -75,3 +83,89 @@ export const widestPools = (lines: PlayerLine[], size: number, least: number) =>
     .filter((line) => line.games >= least)
     .sort((x, y) => y.heroes.length - x.heroes.length || x.games - y.games)
     .slice(0, size)
+
+/** A hero of one player's season, with the games that named them MVP on it. */
+export type SeasonHero = PlayerHero & { mvps: number }
+/** One part of one player's season: a stage, or a team they met. */
+export type SeasonPart = { key: string; games: number; wins: number; mvps: number }
+
+/** What one player did in the games counted, told by hero, by stage and by the teams they met, most games first. */
+export type PlayerSeason = { line: PlayerLine; heroes: SeasonHero[]; stages: SeasonPart[]; rivals: SeasonPart[] }
+
+/** One player's season in the games counted; null where no seat names them. Stages keep the order they were played. */
+export function playerSeason(feed: Pick<GameFeed, "games">, playerId: string): PlayerSeason | null {
+  const line = playerLines({
+    games: feed.games.filter((game) =>
+      game.sides.some((side) => side.picks.some((pick) => pick.playerId === playerId)),
+    ),
+  }).find((item) => item.playerId === playerId)
+  if (!line) return null
+  const heroes = new Map<string, SeasonHero>(line.heroes.map((hero) => [hero.hero.key, { ...hero, mvps: 0 }]))
+  const stages = new Map<string, SeasonPart>()
+  const rivals = new Map<string, SeasonPart>()
+  const add = (parts: Map<string, SeasonPart>, key: string, won: boolean, mvp: boolean) => {
+    const part = parts.get(key) ?? { key, games: 0, wins: 0, mvps: 0 }
+    part.games += 1
+    if (won) part.wins += 1
+    if (mvp) part.mvps += 1
+    parts.set(key, part)
+  }
+  // The games run from the last played, so the stages are walked from the first.
+  for (const game of [...feed.games].reverse()) {
+    const side = game.sides.find((item) => item.picks.some((pick) => pick.playerId === playerId))
+    if (!side) continue
+    const pick = side.picks.find((item) => item.playerId === playerId)!
+    const won = game.winner != null && game.winner === side.side
+    const mvp = game.mvpId === playerId
+    if (mvp) heroes.get(pick.hero.key)!.mvps += 1
+    add(stages, game.stage ?? "", won, mvp)
+    const rival = game.sides.find((item) => item !== side)
+    add(rivals, rival?.teamId ?? "", won, mvp)
+  }
+  return {
+    line,
+    heroes: [...heroes.values()],
+    stages: [...stages.values()],
+    rivals: [...rivals.values()].sort((x, y) => y.games - x.games || y.wins - x.wins),
+  }
+}
+
+/** One game of one player: their side and pick, the side they met, the pick facing them in their lane, how it went. */
+export type SeasonGame = {
+  game: FeedGame
+  side: FeedSide
+  pick: FeedPick
+  rival: FeedSide | null
+  /** The other side's pick of the same lane, while both lanes are known. */
+  foe: FeedPick | null
+  won: boolean | null
+  mvp: boolean
+}
+
+/** Every game counted that seats a player, the game played last first, as the feed runs. */
+export function seasonGames(feed: Pick<GameFeed, "games">, playerId: string): SeasonGame[] {
+  return feed.games.flatMap((game) => {
+    const side = game.sides.find((item) => item.picks.some((pick) => pick.playerId === playerId))
+    if (!side) return []
+    const pick = side.picks.find((item) => item.playerId === playerId)!
+    const rival = facing(game, side)
+    const foe = (pick.lane && rival?.picks.find((item) => item.lane === pick.lane)) || null
+    return [{ game, side, pick, rival, foe, won: wonBy(game, side), mvp: game.mvpId === playerId }]
+  })
+}
+
+/** A hero met in a player's lane, with the games against it and those the player won. */
+export type LaneFoe = { hero: FeedHero; games: number; wins: number }
+
+/** The heroes a player met in their lane, met most first, the one beaten more first where level. */
+export function laneFoes(games: SeasonGame[]): LaneFoe[] {
+  const foes = new Map<string, LaneFoe>()
+  for (const { foe, won } of games) {
+    if (!foe) continue
+    const line = foes.get(foe.hero.key) ?? { hero: foe.hero, games: 0, wins: 0 }
+    line.games += 1
+    if (won) line.wins += 1
+    foes.set(foe.hero.key, line)
+  }
+  return [...foes.values()].sort((x, y) => y.games - x.games || y.wins - x.wins)
+}

@@ -20,6 +20,8 @@ export type StatsPlace = {
   game?: string | null
   /** The period counted, when it is not the whole competition. */
   scope?: string | null
+  /** One player, on a page of their own over the statistics. */
+  player?: string | null
 }
 export type StatsList = "picks" | "bans" | "games"
 const LISTS: StatsList[] = ["picks", "bans", "games"]
@@ -28,6 +30,7 @@ const LISTS: StatsList[] = ["picks", "bans", "games"]
 export const STATS_KEYS: string[] = [
   "view",
   "hero",
+  "profile",
   "club",
   "list",
   "rel",
@@ -52,6 +55,7 @@ export function statsPlace(params: URLSearchParams): StatsPlace {
     list: LISTS.find((item) => item === params.get("list")) ?? null,
     game: team ? params.get("game") : null,
     scope: params.get("in"),
+    player: params.get("profile"),
   }
 }
 
@@ -74,11 +78,15 @@ export function inStatistics(address: string, competitionId: string) {
  * The address of a place in the statistics of a competition. A question opens the games it names, only to be read,
  * unless it is asked in the search (`part` "games"), where it can be changed.
  */
-export function statsHref(competitionId: string, { part, hero, team, list, game, scope, question, sort }: Target = {}) {
+export function statsHref(
+  competitionId: string,
+  { part, hero, team, list, game, scope, question, sort, player }: Target = {},
+) {
   const params = new URLSearchParams({ tab: "stats" })
   const opened = question ? (part === "games" ? "games" : "found") : part
   if (opened && opened !== "overview" && !hero) params.set("view", opened)
   if (hero) params.set("hero", typeof hero === "string" ? hero : hero.key)
+  else if (player && !question) params.set("profile", player)
   if (team && opened === "teams") params.set("club", team)
   if (list && (hero || team)) params.set("list", list)
   if (game && params.has("club")) params.set("game", game)
@@ -92,11 +100,12 @@ export function statsHref(competitionId: string, { part, hero, team, list, game,
  * What is open over the statistics, each in a panel of its own: every hero, one hero, one team, the search of the
  * games, the games a link names or every player named the best of a game.
  */
-export type StatsPanel = "heroes" | "hero" | "team" | "games" | "found" | "mvps"
+export type StatsPanel = "heroes" | "hero" | "team" | "games" | "found" | "mvps" | "player"
 
 export function statsPanel(params: URLSearchParams): StatsPanel | null {
   if (params.get("tab") !== "stats") return null
   if (params.get("hero")) return "hero"
+  if (params.get("profile")) return "player"
   const view = params.get("view")
   if (view === "teams") return params.get("club") ? "team" : null
   return view === "heroes" || view === "games" || view === "found" || view === "mvps" ? view : null
@@ -109,7 +118,7 @@ export function statsPanel(params: URLSearchParams): StatsPanel | null {
 export function statsBehind(competitionId: string, params: URLSearchParams) {
   const next = new URLSearchParams(params)
   if (statsPanel(params))
-    for (const key of ["view", "hero", "club", "list", "game", "rel", "sort", "by", "as", ...QUESTION_KEYS])
+    for (const key of ["view", "hero", "profile", "club", "list", "game", "rel", "sort", "by", "as", ...QUESTION_KEYS])
       next.delete(key)
   return `/competitions/${encodeURIComponent(competitionId)}?${next}`
 }
