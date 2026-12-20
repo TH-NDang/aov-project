@@ -10,8 +10,9 @@
   touch-action: pan-y;
   animation-duration: 240ms;
 }
+/* The Wiki's sheets take its cards' step, a step under its floating panels (owner, 20/12/2026; wiki.css). */
 .public-preferences-drawer[data-product="wiki"] {
-  background: var(--aov-popover);
+  background: var(--aov-surface);
 }
 .public-preferences-overlay[data-vaul-overlay] {
   background: var(--aov-overlay);
