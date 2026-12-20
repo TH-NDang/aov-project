@@ -332,9 +332,13 @@ class TournamentApiIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.missingFields").value(hasItems("sides[1].participants[0].hero.usedInSeries")));
 
-        // Game 3 is the last game of this best-of-three, so every hero is open again.
-        create("games", new Game(base.seriesId(), 3, "VN", "vi-VN", null, null, null, null, null, null, null, null,
-                swapped, false));
+        // Game 3 is the last game of this best-of-three, but only a best-of-seven opens every hero again.
+        var last = new Game(base.seriesId(), 3, "VN", "vi-VN", null, null, null, null, null, null, null, null, swapped,
+                false);
+        mvc.perform(authorized(post(ADMIN + "/games")).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("content", last))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.missingFields").value(hasItems("sides[1].participants[0].hero.usedInSeries")));
     }
 
     @Test
