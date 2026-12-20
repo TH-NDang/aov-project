@@ -57,6 +57,9 @@
   --hub-on-action: light-dark(#fff, var(--aov-stream-night));
   --public-action: var(--hub-action);
   --public-on-action: var(--hub-on-action);
+  /* Avatars without a picture (the account button, the account menu) are grey, as is all that is not chosen. */
+  --public-avatar: var(--aov-muted);
+  --public-on-avatar: light-dark(#fff, var(--aov-stream-night));
   /* Short facts in a row (MetaFacts of @aov/ui): grey pictures, round plates. */
   --aov-facts-icon: var(--aov-muted);
   --aov-facts-chip-radius: var(--aov-radius-pill);
