@@ -350,6 +350,8 @@
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-control);
   padding-inline: 10px;
+  /* One step above the sheet, which takes the cards' step. */
+  background: var(--aov-raised);
   color: var(--aov-text-soft);
   font-weight: 400;
   text-align: left;
