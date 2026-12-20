@@ -70,8 +70,9 @@ html {
   z-index: 45;
   top: auto;
   right: 20px;
-  /* Above the phone bar while it shows (phone-dock.css). */
-  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock, 0px)));
+  /* Above the phone bar, and down with it as it tucks away (phone-dock.css). */
+  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
+  translate: 0 var(--phone-dock-drop, 0px);
   left: auto;
   height: 248px;
   overflow: hidden;

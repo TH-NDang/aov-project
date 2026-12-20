@@ -250,7 +250,9 @@ export function PublicCompetitionPage() {
               parts={family && <EventPartRow view={view} family={family} />}
             />
             {compact ? (
-              <div className="tn-sticky-tabs">{tabRow}</div>
+              <div className="tn-sticky-tabs" data-under-bar="">
+                {tabRow}
+              </div>
             ) : (
               <PlaceBar
                 head={head}
