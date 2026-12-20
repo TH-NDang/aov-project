@@ -5,7 +5,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionStatus } from "../../../lib/competition-model"
 import { competitionMatches } from "../../../lib/match-model"
-import { finishOrder, finishPlaces, teamEnds } from "../../../lib/podium"
+import { finishOrder, finishRanges, teamEnds } from "../../../lib/podium"
 import { referenceNamesQuery } from "../../../lib/reference-api"
 import { circuitOfRegion } from "../../../lib/region-circuit"
 import { statisticsQuery } from "../../../lib/tournament-api"
@@ -100,7 +100,7 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
   const entries = competitionMatches([view])
   const listed = new Set(rosters.map((row) => row.teamId))
   const finished = competitionStatus(view.content, now) === "FINISHED"
-  const places = finished ? finishPlaces(view) : new Map<string, string>()
+  const places = finished ? finishRanges(view, now) : new Map<string, string>()
   const ends = teamEnds(view, now)
   const finish = finished ? finishOrder(view, places) : () => 0
   const ordered = [...plan.entrants].sort(

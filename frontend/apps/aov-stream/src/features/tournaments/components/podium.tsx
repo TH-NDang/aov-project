@@ -11,6 +11,7 @@ import { matchWinner } from "../../../lib/competition-model"
 import { competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
 import { matchRound } from "../../../lib/match-schedule"
 import { competitionPodium, type PodiumPlace } from "../../../lib/podium"
+import { Tip } from "../../../components/stream-tip"
 import "./podium.css"
 
 /** A team's name, linked to its page; in a list on a phone, its short name. */
@@ -51,7 +52,9 @@ function Place({ line }: { line: PodiumPlace }) {
         <StreamImage src={line.team.logoUrl} darkSrc={line.team.logoDarkUrl} logo name={line.team.name} />
       </EntityPicture>
       <span>
-        <strong title={line.team.name}>{named(line.team, true)}</strong>
+        <Tip label={line.team.name} cut>
+          <strong>{named(line.team, true)}</strong>
+        </Tip>
         <small>
           {line.place === 2
             ? text("Á quân", "Runner-up")

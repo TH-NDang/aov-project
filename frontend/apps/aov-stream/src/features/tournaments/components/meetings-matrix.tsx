@@ -65,7 +65,7 @@ export function MeetingsMatrix(shown: MeetingsView) {
     <MeetingsSection
       ref={ref}
       title={text("Đối đầu", "Head to head")}
-      note={useNote(mode, room, legs, ahead)}
+      help={useNote(mode, room, legs, ahead)}
       part={part}
       width={room.first + room.column * teams.length}
       control={

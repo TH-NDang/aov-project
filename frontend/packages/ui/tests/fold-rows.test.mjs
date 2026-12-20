@@ -10,6 +10,11 @@ test("a frame of no more rows than shown does not fold", () => {
   assert.equal(foldRows(grid, { start: null, end: 380 }), null)
 })
 
+test("a frame that would fold away a single box shows it", () => {
+  const nine = [...grid, { key: "w1", top: 400 }]
+  assert.equal(foldRows(nine, { start: null, end: 580 }), null)
+})
+
 test("a fold shows the first two rows and the edge of the next one", () => {
   assert.deepEqual(foldRows(tall, { start: null, end: 580 }), { top: 0, height: 476, hidden: 3, below: true })
 })

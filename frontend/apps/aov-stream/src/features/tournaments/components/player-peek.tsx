@@ -16,6 +16,7 @@ import { PlayerHonours } from "./peek-honours"
 import "./player-peek.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
+import { Tip } from "../../../components/stream-tip"
 
 /** A player's games at a competition, once published: how many and how many won, MVPs, the heroes played most. */
 function PlayerGames({ view, playerId }: { view: CompetitionView; playerId: string }) {
@@ -42,13 +43,15 @@ function PlayerGames({ view, playerId }: { view: CompetitionView; playerId: stri
       {most.length > 0 && (
         <ul aria-label={text("Tướng chơi nhiều nhất", "Most played heroes")}>
           {most.map(({ hero, count }) => (
-            <li key={hero.id ?? hero.name} title={hero.name}>
-              <HeroPortrait hero={hero} />
-              <span>
-                <span className="sr-only">{hero.name}: </span>
-                {number(count)}
-              </span>
-            </li>
+            <Tip key={hero.id ?? hero.name} label={hero.name} cut>
+              <li>
+                <HeroPortrait hero={hero} />
+                <span>
+                  <span className="sr-only">{hero.name}: </span>
+                  {number(count)}
+                </span>
+              </li>
+            </Tip>
           ))}
         </ul>
       )}

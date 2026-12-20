@@ -16,6 +16,7 @@ import { seasonName } from "../../../lib/season-name"
 import { Crest } from "../../../components/crest"
 import { StreamIcon } from "../../../components/stream-icon"
 import { TeamName } from "../../../components/team-name"
+import { Tip } from "../../../components/stream-tip"
 import "./champion-rafters.css"
 
 /** Titles drawn as stars; more than these are a number beside one star. */
@@ -88,11 +89,13 @@ function Banner({ banner: { view, titles, next }, at }: { banner: ChampionBanner
           )}
         </span>
         {circuit?.published ? (
-          <Link to={`/pages/${circuit.code}`} title={name}>
-            {circuit.shortName || name}
-          </Link>
+          <Tip label={name} cut>
+            <Link to={`/pages/${circuit.code}`}>{circuit.shortName || name}</Link>
+          </Tip>
         ) : (
-          <span title={name}>{circuit?.shortName || name}</span>
+          <Tip label={name} cut>
+            <span>{circuit?.shortName || name}</span>
+          </Tip>
         )}
         <RegionMark code={tournament.region} size={16} />
       </p>
@@ -112,7 +115,9 @@ function Banner({ banner: { view, titles, next }, at }: { banner: ChampionBanner
         <p className="tn-banner-final">
           {won.score ? <b>{won.score}</b> : text("Á quân", "Runner-up")}
           <StreamImage src={won.runnerUp.logoUrl} darkSrc={won.runnerUp.logoDarkUrl} logo name={won.runnerUp.name} />
-          <span title={won.runnerUp.name}>{won.runnerUp.shortName || won.runnerUp.name}</span>
+          <Tip label={won.runnerUp.name} cut>
+            <span>{won.runnerUp.shortName || won.runnerUp.name}</span>
+          </Tip>
         </p>
       )}
       {next && <NextSeason view={next} />}
@@ -138,17 +143,19 @@ function Titles({ count }: { count: number }) {
     `${count} ${count === 1 ? "title" : "titles"} in the published seasons`,
   )
   return (
-    <p className="tn-titles" title={told}>
-      <span className="sr-only">{told}</span>
-      <span aria-hidden="true">
-        {Array.from({ length: count > STARS ? 1 : count }, (_, index) => (
-          <svg key={index} viewBox="0 0 12 12" width="12" height="12">
-            <path d="M6 .8 7.6 4.3l3.8.4-2.8 2.5.8 3.8L6 9.1 2.6 11l.8-3.8L.6 4.7l3.8-.4Z" fill="currentColor" />
-          </svg>
-        ))}
-        {count > STARS && <b>×{count}</b>}
-      </span>
-    </p>
+    <Tip label={told}>
+      <p className="tn-titles">
+        <span className="sr-only">{told}</span>
+        <span aria-hidden="true">
+          {Array.from({ length: count > STARS ? 1 : count }, (_, index) => (
+            <svg key={index} viewBox="0 0 12 12" width="12" height="12">
+              <path d="M6 .8 7.6 4.3l3.8.4-2.8 2.5.8 3.8L6 9.1 2.6 11l.8-3.8L.6 4.7l3.8-.4Z" fill="currentColor" />
+            </svg>
+          ))}
+          {count > STARS && <b>×{count}</b>}
+        </span>
+      </p>
+    </Tip>
   )
 }
 
@@ -156,10 +163,12 @@ function Titles({ count }: { count: number }) {
 function NextSeason({ view }: { view: CompetitionView }) {
   return (
     <p className="tn-banner-next">
-      <Link to={`/competitions/${view.id}`} title={view.content.tournament.name}>
-        <StatusBadge status={competitionStatus(view.content)} size="small" />
-        <CompetitionClock entry={view} />
-      </Link>
+      <Tip label={view.content.tournament.name} cut>
+        <Link to={`/competitions/${view.id}`}>
+          <StatusBadge status={competitionStatus(view.content)} size="small" />
+          <CompetitionClock entry={view} />
+        </Link>
+      </Tip>
     </p>
   )
 }

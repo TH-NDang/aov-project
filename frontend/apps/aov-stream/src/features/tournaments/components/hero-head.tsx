@@ -14,6 +14,7 @@ import { wikiEntryUrl } from "../../../lib/wiki-links"
 import { FateBar, FateLegend } from "./fate-bar"
 import { HeroPortrait } from "./hero-portrait"
 import type { StatsData } from "./stats-data"
+import { Tip } from "../../../components/stream-tip"
 import "./hero-head.css"
 
 type Props = { data: StatsData; record: HeroRecord; fate: HeroFate }
@@ -39,15 +40,16 @@ function Lanes({ data, record }: Omit<Props, "fate">) {
     <ul className="tn-hh-lanes">
       {lanes.map(({ lane, games }) => (
         <li key={lane}>
-          <Link
-            to={statsHref(data.view.id, { question: { pick: [record.hero], lane }, scope: data.period?.key })}
-            title={laneName(lane, text)}
-            aria-label={`${laneName(lane, text)}: ${gamesText(games, text, languageTag)}`}
-          >
-            <HeroLaneIcon lane={lane} size={15} />
-            <span>{laneName(lane, text)}</span>
-            <b>{games.toLocaleString(languageTag)}</b>
-          </Link>
+          <Tip label={laneName(lane, text)}>
+            <Link
+              to={statsHref(data.view.id, { question: { pick: [record.hero], lane }, scope: data.period?.key })}
+              aria-label={`${laneName(lane, text)}: ${gamesText(games, text, languageTag)}`}
+            >
+              <HeroLaneIcon lane={lane} size={15} />
+              <span>{laneName(lane, text)}</span>
+              <b>{games.toLocaleString(languageTag)}</b>
+            </Link>
+          </Tip>
         </li>
       ))}
     </ul>

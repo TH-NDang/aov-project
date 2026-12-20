@@ -24,12 +24,12 @@ import { LANES } from "../../../lib/tournament-model"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { ChoiceMenu } from "./choice-menu"
 import { ChoiceTrack } from "./choice-track"
-import { ChoiceWords } from "./choice-words"
 import { FewGames } from "./fact-few"
 import { FateLegend } from "./fate-bar"
 import { HeroShelves } from "./hero-shelves"
 import { HeroTable } from "./hero-table"
 import type { StatsData } from "./stats-data"
+import { Tip } from "../../../components/stream-tip"
 import "./stats-heroes.css"
 
 type Href = (next: Partial<HeroesView>) => string
@@ -95,7 +95,7 @@ export function StatsHeroes({ data, params }: { data: StatsData; params: URLSear
             // so the legend keeps the end of the row.
             <p>{(!lane || found.length < inLane.length) && count}</p>
           ) : (
-            <OrderWords orders={orders} by={by} href={href} />
+            <OrderMenu orders={orders} by={by} href={href} />
           )}
           <FateLegend counted={counted} />
         </div>
@@ -203,24 +203,28 @@ function LaneMenu({ lanes, lane, href }: LaneChoice) {
   )
 }
 
-/** The order of the heroes as words in a row, so that another is one press away. */
-function OrderWords({ orders, by, href }: { orders: HeroOrder[]; by: HeroOrder; href: Href }) {
+/**
+ * The order of the heroes behind one button that names the one in use, as the lane is chosen on a phone: a row of
+ * order words would read as a row of tabs.
+ */
+function OrderMenu({ orders, by, href }: { orders: HeroOrder[]; by: HeroOrder; href: Href }) {
   const { text } = useStreamLocale()
+  const navigate = useNavigate()
   const title = text("Xếp theo", "Order by")
   return (
-    <div className="tn-heroes-order">
-      <span aria-hidden="true">{title}</span>
-      <ChoiceWords
-        label={title}
-        value={by}
-        replace
-        choices={orders.map((order) => ({
-          key: order,
-          name: text(...ORDER_WORDS[order].name),
-          to: href({ by: order }),
-        }))}
-      />
-    </div>
+    <ChoiceMenu
+      title={title}
+      align="start"
+      value={by}
+      choices={orders.map((order) => ({ key: order, name: text(...ORDER_WORDS[order].name) }))}
+      onChoose={(order) => void navigate(href({ by: order }), { replace: true })}
+    >
+      <button type="button" className="tn-heroes-order">
+        <span>{title}</span>
+        {text(...ORDER_WORDS[by].name)}
+        <StreamIcon name="chevronDown" size={14} />
+      </button>
+    </ChoiceMenu>
   )
 }
 
@@ -229,15 +233,11 @@ function ViewSwitch({ table, compact, href }: { table: boolean; compact: boolean
   const { text } = useStreamLocale()
   const other = table ? text("Ảnh tướng", "Portraits") : text("Bảng số", "Table")
   return (
-    <Link
-      replace
-      className="tn-heroes-view"
-      to={href({ table: !table })}
-      aria-label={compact ? other : undefined}
-      title={other}
-    >
-      <StreamIcon name={table ? "grid" : "table"} size={18} />
-      {!compact && <span>{other}</span>}
-    </Link>
+    <Tip label={other}>
+      <Link replace className="tn-heroes-view" to={href({ table: !table })} aria-label={compact ? other : undefined}>
+        <StreamIcon name={table ? "grid" : "table"} size={18} />
+        {!compact && <span>{other}</span>}
+      </Link>
+    </Tip>
   )
 }

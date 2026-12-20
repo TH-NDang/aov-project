@@ -7,6 +7,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { stageName } from "../../../lib/match-labels"
 import { dayMonth } from "../../../lib/match-time"
 import { videoIdOf } from "../../../lib/music-links"
+import { Tip } from "../../../components/stream-tip"
 import "./draw-player.css"
 
 /** YouTube's privacy-enhanced player for a draw, from where the draw starts, playing at once since it was pressed. */
@@ -93,17 +94,21 @@ export function DrawMark({ view, draw, round }: { view: CompetitionView; draw: C
   const label = text(`Xem video bốc thăm lượt ${round}`, `Watch the draw of round ${round}`)
   if (!playsHere(draw))
     return (
-      <a className="tn-drawmark" href={draw.url} target="_blank" rel="noreferrer" aria-label={label} title={label}>
-        <StreamIcon name="external" size={12} />
-        {text("Bốc thăm", "Draw")}
-      </a>
+      <Tip label={label}>
+        <a className="tn-drawmark" href={draw.url} target="_blank" rel="noreferrer" aria-label={label}>
+          <StreamIcon name="external" size={12} />
+          {text("Bốc thăm", "Draw")}
+        </a>
+      </Tip>
     )
   return (
     <>
-      <button type="button" className="tn-drawmark" aria-label={label} title={label} onClick={() => setOpen(true)}>
-        <StreamIcon name="play" size={12} />
-        {text("Bốc thăm", "Draw")}
-      </button>
+      <Tip label={label}>
+        <button type="button" className="tn-drawmark" aria-label={label} onClick={() => setOpen(true)}>
+          <StreamIcon name="play" size={12} />
+          {text("Bốc thăm", "Draw")}
+        </button>
+      </Tip>
       <DrawPlayer view={view} draw={open ? draw : null} onClose={() => setOpen(false)} />
     </>
   )

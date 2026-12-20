@@ -67,7 +67,7 @@ export function HeroPeek({ data, hero }: { data: StatsData; hero: FeedHero }) {
                 return compact ? (
                   link
                 ) : (
-                  <Tip key={lane} label={name}>
+                  <Tip key={lane} label={name} cut>
                     {link}
                   </Tip>
                 )

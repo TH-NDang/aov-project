@@ -9,6 +9,7 @@ import { TeamName } from "../../../components/team-name"
 import { circuitHonours, type HonourSeason } from "../../../lib/circuit-honours"
 import { competitionStatus } from "../../../lib/competition-model"
 import { seasonName, seasonOfYear, shortCompetitionName } from "../../../lib/season-name"
+import { Tip } from "../../../components/stream-tip"
 import "./circuit-honours.css"
 
 /** Teams named by their titles; those after them have their seasons below. */
@@ -124,9 +125,9 @@ function HonourLine({
       {parts.length > 0 && (
         <p>
           {parts.map((part) => (
-            <Link key={part.id} to={`/competitions/${part.id}`} title={part.content.tournament.name}>
-              {seasonName(part.content.tournament.name, tournament.name)}
-            </Link>
+            <Tip key={part.id} label={part.content.tournament.name} cut>
+              <Link to={`/competitions/${part.id}`}>{seasonName(part.content.tournament.name, tournament.name)}</Link>
+            </Tip>
           ))}
         </p>
       )}

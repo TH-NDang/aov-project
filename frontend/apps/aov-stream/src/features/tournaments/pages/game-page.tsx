@@ -28,6 +28,7 @@ import { roomInside } from "../components/room-inside"
 import { GameCorrections } from "../components/source-corrections"
 import { NameGlances } from "../components/name-glances"
 import { StreamHead } from "../../../components/stream-head"
+import { Tip } from "../../../components/stream-tip"
 import "./match-page.css"
 
 /**
@@ -117,10 +118,12 @@ function PublishedGameView({
               facts={
                 <>
                   <strong>{text(`Ván ${number}`, `Game ${number}`)}</strong>
-                  <span title={text("Thời lượng ván đấu", "Game length")}>
-                    <StreamIcon name="clock" size={15} />
-                    {durationSeconds ? clock(durationSeconds) : text("Chưa rõ thời lượng", "Unknown duration")}
-                  </span>
+                  <Tip label={text("Thời lượng ván đấu", "Game length")}>
+                    <span>
+                      <StreamIcon name="clock" size={15} />
+                      {durationSeconds ? clock(durationSeconds) : text("Chưa rõ thời lượng", "Unknown duration")}
+                    </span>
+                  </Tip>
                   {mvp && <MvpFact label={text("MVP ván", "Game MVP")} player={mvp} />}
                   <GamePatchName game={game} />
                   <WatchFact game={game} siblings={siblings} />

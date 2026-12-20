@@ -9,6 +9,7 @@ import { journeyEnd, type JourneyEnd, type JourneyStop } from "../../../lib/brac
 import { bracketRoundName, type BracketLayout } from "../../../lib/bracket-model"
 import { trailLegs, type TrailMeasures } from "../../../lib/bracket-trail"
 import { competitionMatchHref } from "../../../lib/match-model"
+import { Tip } from "../../../components/stream-tip"
 import "./bracket-journey.css"
 
 const ENDS: Record<JourneyEnd, readonly [vi: string, en: string] | null> = {
@@ -73,15 +74,16 @@ export function JourneyStrip({
         })}
       </ol>
       {onClose && (
-        <button
-          type="button"
-          className="tn-journey-close"
-          onClick={onClose}
-          aria-label={text("Thôi xem đường đi", "Stop following the way")}
-          title={text("Thôi xem đường đi", "Stop following the way")}
-        >
-          <StreamIcon name="close" size={16} />
-        </button>
+        <Tip label={text("Thôi xem đường đi", "Stop following the way")}>
+          <button
+            type="button"
+            className="tn-journey-close"
+            onClick={onClose}
+            aria-label={text("Thôi xem đường đi", "Stop following the way")}
+          >
+            <StreamIcon name="close" size={16} />
+          </button>
+        </Tip>
       )}
     </div>
   )

@@ -33,9 +33,9 @@ export function DossierSide({ view }: { view: CompetitionView }) {
 }
 
 /**
- * What a competition is, under what is on in it: the prize money and how it is played beside who runs it and where,
- * and who brings it to the screen. These had a tab of their own once. Where the overview has two columns already, its
- * halves join them instead.
+ * What a competition is, under what is on in it: the prize money and how it is played, each across the page, then who
+ * runs it and where beside who brings it to the screen. These had a tab of their own once. Where the overview has two
+ * columns already, its halves join them instead.
  */
 export function CompetitionDossier({ view }: { view: CompetitionView }) {
   return (
@@ -43,7 +43,14 @@ export function CompetitionDossier({ view }: { view: CompetitionView }) {
       <div className="tn-dossier-main">
         <DossierMain view={view} />
       </div>
-      <DossierSide view={view} />
+      <div className="tn-dossier-row">
+        <div>
+          <CompetitionFacts view={view} />
+        </div>
+        <div>
+          <CompetitionCrew view={view} />
+        </div>
+      </div>
     </div>
   )
 }

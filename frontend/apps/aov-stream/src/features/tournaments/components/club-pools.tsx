@@ -13,6 +13,7 @@ import { LaneHeading } from "./column-heading"
 import { HeroPortrait } from "./hero-portrait"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
+import { Tip } from "../../../components/stream-tip"
 import "./club-pools.css"
 
 /** Heroes of a player before the rest unfolds. */
@@ -61,18 +62,21 @@ function Pool({ data, teamId, pool }: { data: StatsData; teamId: string; pool: P
           return (
             <li key={hero.key}>
               {known ? (
-                <Link
-                  title={hero.name}
-                  to={statsHref(view.id, {
-                    question: { team: teamId, player: pool.playerId, pick: [hero] },
-                    scope: period?.key,
-                  })}
-                  aria-label={`${hero.name}: ${recordText({ wins, losses }, text)}`}
-                >
-                  {drawn}
-                </Link>
+                <Tip label={hero.name} cut>
+                  <Link
+                    to={statsHref(view.id, {
+                      question: { team: teamId, player: pool.playerId, pick: [hero] },
+                      scope: period?.key,
+                    })}
+                    aria-label={`${hero.name}: ${recordText({ wins, losses }, text)}`}
+                  >
+                    {drawn}
+                  </Link>
+                </Tip>
               ) : (
-                <span title={hero.name}>{drawn}</span>
+                <Tip label={hero.name} cut>
+                  <span>{drawn}</span>
+                </Tip>
               )}
             </li>
           )

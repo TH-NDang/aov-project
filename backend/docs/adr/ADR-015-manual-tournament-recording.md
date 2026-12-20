@@ -137,6 +137,11 @@ Cấm/chọn cuối cùng trong `sides` vẫn là dữ liệu dùng cho xuất b
 cuối cùng phải lấy từ các lượt đó. Khi lưu, dịch vụ áp luật của loạt BO: ngoài ván cuối cùng có thể, một đội không chọn
 lại tướng mình đã chọn ở ván khác của loạt. Không cần migration; ván cũ đọc thành giai đoạn cấm chọn rỗng.
 
+Bổ sung 2026-12-20, theo góp ý của người dùng: chỉ BO7 có ván cuối mở lại mọi tướng (ván 7). BO3 và BO5 không có
+ngoại lệ này: ván 3 của BO3 và ván 5 của BO5 vẫn khóa các tướng đội đã chọn ở những ván trước. Dữ liệu của 7 giải đã
+ghi khớp luật này: chỉ ván 7 của BO7 có đội chọn lại tướng. Máy chủ (`SeriesPickRule`), Admin (`seriesLocks`) và
+Stream (`picksAgain`) cùng đổi.
+
 Bổ sung 2026-11-28, theo góp ý của người dùng: các lượt đã có thứ tự nên Admin không ghi, không hiện và không kéo giây
 video của từng lượt nữa; chỉ còn mốc bắt đầu cấm chọn và mốc chốt đội hình (vùng cấm chọn trên thanh thời gian). Mỗi
 lần Admin lưu `draft` (thêm, sửa, bỏ lượt hay dời hai mốc trên) đều bỏ `atSecond` cũ của các lượt, để giây cũ không

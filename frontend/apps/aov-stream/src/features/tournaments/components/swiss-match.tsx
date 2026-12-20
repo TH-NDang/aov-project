@@ -10,6 +10,7 @@ import { competitionMatchHref, type CompetitionMatch } from "../../../lib/match-
 import { matchSides, type MatchSide } from "../../../lib/match-schedule"
 import { matchClock } from "../../../lib/match-time"
 import { MatchPeekCard } from "./match-peek"
+import { Tip } from "../../../components/stream-tip"
 import "./swiss-match.css"
 
 /** Opens a match in the sheet; `from` is the line pressed, where the focus goes back once the sheet closes. */
@@ -27,7 +28,9 @@ function Side({ side }: { side: MatchSide }) {
       {side.teamId ? (
         <>
           <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.fullName} />
-          <b title={side.fullName}>{side.name}</b>
+          <Tip label={side.fullName} cut>
+            <b>{side.name}</b>
+          </Tip>
         </>
       ) : (
         <i className="tn-swiss-blank" aria-hidden="true" />

@@ -31,6 +31,7 @@ import { wikiRequest } from "../lib/stream-api"
 import { profileDraft, profileRequest, type UserProfile } from "../lib/profile-model"
 import { notificationText } from "../lib/notification-text"
 import { useAccountDateFormat } from "@aov/ui/lib/time-zone"
+import { Tip } from "./stream-tip"
 
 /**
  * The reader's account and settings: a menu on wide screens, a sheet on phones. On a phone the phone bar holds it and
@@ -158,18 +159,19 @@ export function NotificationBell() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button
-          className="hub-icon-button hub-bell"
-          aria-label={
-            count
-              ? text(`Thông báo, ${count} chưa đọc`, `Notifications, ${count} unread`)
-              : text("Thông báo", "Notifications")
-          }
-          title={text("Thông báo", "Notifications")}
-        >
-          <StreamIcon name="bell" size={18} />
-          {count > 0 && <span className="hub-badge">{count > 99 ? "99+" : count}</span>}
-        </button>
+        <Tip label={text("Thông báo", "Notifications")}>
+          <button
+            className="hub-icon-button hub-bell"
+            aria-label={
+              count
+                ? text(`Thông báo, ${count} chưa đọc`, `Notifications, ${count} unread`)
+                : text("Thông báo", "Notifications")
+            }
+          >
+            <StreamIcon name="bell" size={18} />
+            {count > 0 && <span className="hub-badge">{count > 99 ? "99+" : count}</span>}
+          </button>
+        </Tip>
       </PopoverTrigger>
       <PopoverContent
         align="end"
