@@ -1,4 +1,4 @@
-import type { Lane } from "@aov/community-contracts"
+import type { CompetitionStage, Lane } from "@aov/community-contracts"
 import { matchWinner } from "./competition-model.ts"
 import { countGames, feedScope, type FeedGame, type FeedHero, type FeedPeriod, type GameFeed } from "./game-feed.ts"
 import {
@@ -89,6 +89,31 @@ export function sidesOf(feed: Pick<GameFeed, "games">, whole: Pick<GameFeed, "ga
   const expected = odds.reduce((sum, value) => sum + value, 0)
   const spread = Math.sqrt(odds.reduce((sum, value) => sum + value * (1 - value), 0))
   return { blue, red, verdict: Math.abs(blue - expected) < TELLING * spread ? "TEAMS" : "SIDE" }
+}
+
+/** The games each side won in one part of the games counted: a stage, or (no stage) the games that decided a series. */
+export type SideSplit = { stage: CompetitionStage | null; blue: number; red: number }
+
+/**
+ * The sides' wins stage by stage in the order played, where the games counted span more than one, then in the games
+ * that decided a series: the last game a full series plays. A part without a decided game is left out.
+ */
+export function sideSplits(feed: Pick<GameFeed, "games" | "view">): SideSplit[] {
+  const splits = new Map<string, SideSplit>()
+  const decider: SideSplit = { stage: null, blue: 0, red: 0 }
+  // The games run from the last played, so the stages are walked from the first.
+  for (const game of [...feed.games].reverse()) {
+    if (!game.winner) continue
+    const stage = feed.view.content.plan.stages.find((item) => item.code === game.stage)
+    if (!stage) continue
+    const won = game.winner === "BLUE" ? "blue" : "red"
+    const split = splits.get(stage.code) ?? { stage, blue: 0, red: 0 }
+    split[won] += 1
+    splits.set(stage.code, split)
+    if (stage.bestOf > 1 && game.number === stage.bestOf) decider[won] += 1
+  }
+  const stages = splits.size > 1 ? [...splits.values()] : []
+  return decider.blue + decider.red > 0 ? [...stages, decider] : stages
 }
 
 /** How many games lasted each whole minute, from the shortest to the longest. */
