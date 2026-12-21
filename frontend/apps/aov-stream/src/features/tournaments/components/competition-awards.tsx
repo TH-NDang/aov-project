@@ -18,6 +18,7 @@ import { useEntryState } from "../../../lib/use-entry-state"
 import { Section } from "./section"
 import "./competition-awards.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Tip } from "../../../components/stream-tip"
 
 /**
@@ -28,11 +29,14 @@ function Award({
   view,
   award,
   lane,
+  column = false,
 }: {
   view: CompetitionView
   award: TournamentAward
   /** The player's lane, where the award is one place of a line-up; null where that place is not known. */
   lane?: Lane | null
+  /** Whether the place is a column of a line-up set in one row, its lane over it in place of before it. */
+  column?: boolean
 }) {
   const { text, languageTag } = useStreamLocale()
   const { tournament, teams, players } = view.content
@@ -43,8 +47,14 @@ function Award({
   const recorded = award.prizeUsd != null || award.prizeLocal != null
   const share = recorded ? null : awardShare(view, award.title)
   return (
-    <li className="tn-award">
-      {lane !== undefined && (
+    <li className="tn-award" data-column={column || undefined}>
+      {column && lane && (
+        <span className="tn-award-head" aria-hidden="true">
+          <HeroLaneIcon lane={lane} size={14} />
+          {laneName(lane, text)}
+        </span>
+      )}
+      {lane !== undefined && !column && (
         <span className="tn-award-lane" data-blank={!lane || undefined}>
           {lane ? (
             <HeroLaneIcon lane={lane} size={16} />
@@ -79,7 +89,8 @@ function Award({
               <MetaFacts
                 oneLine
                 facts={[
-                  lane && { key: "lane", value: <span className="tn-award-at">{laneName(lane, text)}</span> },
+                  lane &&
+                    !column && { key: "lane", value: <span className="tn-award-at">{laneName(lane, text)}</span> },
                   team && {
                     key: "team",
                     value: team.id ? (
@@ -153,12 +164,12 @@ function WeekChip({ view, award, lane }: { view: CompetitionView; award: Tournam
  */
 function lanesInColumns(weeks: AwardWeek[]) {
   const named = weeks.filter((row) => row.lineup.length > 0)
-  return (
-    named.length > 0 &&
-    named.every(
-      (row) => row.lineup.length === LANES.length && row.lineup.every(({ lane }, index) => lane === LANES[index]),
-    )
-  )
+  return named.length > 0 && named.every((row) => inLaneOrder(row.lineup))
+}
+
+/** Whether a line-up names each lane once, in lane order. */
+function inLaneOrder(places: { lane?: Lane | null }[]) {
+  return places.length === LANES.length && places.every(({ lane }, index) => lane === LANES[index])
 }
 
 /**
@@ -260,6 +271,7 @@ export function CompetitionAwards({
 }) {
   const { text } = useStreamLocale()
   const [open, setOpen] = useEntryState<boolean>("awards", false)
+  const compact = usePageLayout() === "compact"
   // Awards the prize lines pay stand in the prize money, with what they pay; only the others are listed here.
   const all = awardGroups(view, competitionAwards(view, text("MVP chung kết", "Finals MVP"))).filter(
     (group) => !paidAward(view, group),
@@ -271,18 +283,22 @@ export function CompetitionAwards({
   const list = (
     <>
       <dl className="tn-awards" data-wide={wide || undefined}>
-        {shown.map((group) => (
-          <div key={group.title} data-lineup={group.lineup || undefined}>
-            <dt>{group.finals ? <HonourBadge honour="FMVP" /> : group.title}</dt>
-            <dd>
-              <ul>
-                {group.awards.map(({ award, lane }, index) => (
-                  <Award key={index} view={view} award={award} lane={group.lineup ? lane : undefined} />
-                ))}
-              </ul>
-            </dd>
-          </div>
-        ))}
+        {shown.map((group) => {
+          // With a page's width, a line-up naming each lane once stands in one row, its lanes heading the columns.
+          const row = wide && !compact && group.lineup && inLaneOrder(group.awards)
+          return (
+            <div key={group.title} data-lineup={group.lineup || undefined} data-row={row || undefined}>
+              <dt>{group.finals ? <HonourBadge honour="FMVP" /> : group.title}</dt>
+              <dd>
+                <ul>
+                  {group.awards.map(({ award, lane }, index) => (
+                    <Award key={index} view={view} award={award} lane={group.lineup ? lane : undefined} column={row} />
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )
+        })}
       </dl>
       <FoldButton
         fold={{ folds: all.length > preview, open, toggle: () => setOpen(!open) }}

@@ -6,7 +6,8 @@
   padding: 0;
   list-style: none;
 }
-/* The flag, the city and its days on one line; what is played there under the city, clear of the flag. */
+/* The flag, the city and its days on one line; what is played there under the city, clear of the flag, each place of
+   a city with its own days. */
 .tn-venues > li {
   display: grid;
   grid-template-columns: 18px minmax(0, 1fr) auto;
@@ -26,6 +27,7 @@
 }
 .tn-venues small {
   grid-column: 2 / -1;
+  min-width: 0;
   color: var(--hub-text-soft);
   font-size: 13px;
   line-height: 18px;
@@ -40,4 +42,15 @@
   .tn-facts-card[data-wide] > h2 {
     grid-column: 1 / -1;
   }
+}
+.tn-venues small:has(+ .tn-venue-days) {
+  grid-column: 2;
+}
+/* Without a flag the city starts at the edge, not after an empty square. */
+.tn-venues > li:not([data-flag]) {
+  grid-template-columns: 0 minmax(0, 1fr) auto;
+  column-gap: 0;
+}
+.tn-venues > li:not([data-flag]) > .tn-venue-days {
+  margin-left: 8px;
 }
