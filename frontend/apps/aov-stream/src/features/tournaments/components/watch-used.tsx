@@ -27,7 +27,7 @@ function Heroes({ used, team }: { used: UsedGame; team: WatchTeam }) {
 /**
  * The heroes each team played in the games before, which it may not pick again in this match, or in a best-of-seven
  * until its game seven: a row for each game, its number between the two teams, each team on the side of the board it
- * stands on in this game. In that game seven, where each team may pick them all again, one line says so.
+ * stands on in this game, under the side the board's head names. In that game seven, where each team may pick them all again, one line says so.
  */
 export function WatchUsed({ match, chapter }: { match: WatchMatch; chapter: Chapter }) {
   const { text } = useStreamLocale()
@@ -55,7 +55,8 @@ export function WatchUsed({ match, chapter }: { match: WatchMatch; chapter: Chap
         </span>
       </h3>
       <table aria-labelledby={id}>
-        <thead>
+        {/* The board's head names both sides just above, in the same places, so these names are for screen readers. */}
+        <thead className="sr-only">
           <tr>
             <Tip label={match.teams[left].name} cut>
               <th scope="col">{shortName(match, left)}</th>

@@ -7,6 +7,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
+import { TeamName } from "../../../components/team-name"
 import { gamesText, laneName } from "../../../lib/feed-words"
 import { stageName } from "../../../lib/match-labels"
 import { laneFoes, seasonGames, type PlayerSeason, type SeasonPart } from "../../../lib/player-lines"
@@ -294,7 +295,9 @@ export function StatsPlayer({
                 name={
                   <span className="tn-player-rival">
                     <StreamImage src={rival?.logoUrl} darkSrc={rival?.logoDarkUrl} logo name={short} />
-                    <span>{rival?.name ?? short}</span>
+                    <span>
+                      <TeamName team={rival} fallback={short} />
+                    </span>
                   </span>
                 }
                 part={part}

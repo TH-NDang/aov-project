@@ -54,7 +54,7 @@ export function GameRow({ game, bare = false }: { game: PublishedGame; bare?: bo
           <span className="tn-game-drafting">{text("Đang cấm chọn", "Drafting")}</span>
         ) : (
           <span className="tn-game-length">
-            <StreamIcon name="clock" size={13} />
+            <StreamIcon name="timer" size={13} />
             <span className="sr-only">{text("Thời lượng", "Duration")} </span>
             {durationSeconds ? clock(durationSeconds) : "–"}
           </span>

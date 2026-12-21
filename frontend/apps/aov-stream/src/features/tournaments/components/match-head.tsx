@@ -350,6 +350,7 @@ export function SeriesTrack({
                     {text(`${won.name} thắng, ${lost.name} thua, `, `${won.name} won, ${lost.name} lost, `)}
                   </span>
                 )}
+                {!game.drafting && durationSeconds ? <StreamIcon name="timer" size={12} /> : null}
                 {game.drafting ? text("Cấm chọn", "Draft") : durationSeconds ? clock(durationSeconds) : "–"}
               </small>
             </span>
