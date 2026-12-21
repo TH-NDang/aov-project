@@ -247,6 +247,21 @@ nào, và bỏ `s3-2026-observed` vì nó chỉ là mốc ghi. Mốc này không
 - **Kiểm tra lại:** với dữ liệu ngày 12/12/2026, 132.518 mục đã ghi trong các ván chỉ có phụ trợ Dịch chuyển ở 33 ván
   (tháng 2–7/2026) đứng trước patch nó ra (2026-09-29); có lẽ là đọc nhầm từ video, cần xem lại các ván đó.
 
+### Ván không gắn bản chọn được mục đã bị loại (21/12/2026) — ADR-065
+
+Người dùng đồng ý ngày 21/12/2026: phù hiệu Cả lợi và hại (bị loại ở bản 06/07/2021) có trong video ASL Spring 2021,
+nhưng ván năm 2021 không gắn được bản vì Wiki chỉ có mùa từ S3 2024. Ván không gắn bản đọc danh sách hôm nay, không còn
+phù hiệu này, nên xuất bản bị từ chối (`unavailableInPatch`).
+
+- **Quy tắc:** ván không gắn bản (không `seasonId`, không `patchVariantId`, không dòng phiên bản nào phủ) đọc danh
+  sách trang bị, ngọc, phù hiệu, phụ trợ của hôm nay, rồi thêm các mục đã bị loại mà danh sách chưa có (`GET
+  /{kind}/removed` của Wiki). Ván có bản giữ đúng danh sách của bản ấy. Tướng không đổi.
+- **Dữ liệu:** `Reference.removedInPatch` là mã bản đã loại mục; vắng với mục còn trong game. Bản chụp catalog của ván
+  đã xuất bản giữ trường này.
+- **Kiểm tra khi công bố:** dùng cùng catalog, nên mục đã bị loại hợp lệ cho ván không gắn bản.
+- **Không dùng:** mục đã bị loại không vào nhận diện ảnh và gợi ý build.
+- **Admin:** ô chọn ghi "Đã bị loại" dưới tên mục; di chuột vào thấy bản đã loại nó.
+
 ### Phù hiệu lộ qua biểu tượng (29/11/2026)
 
 Người dùng yêu cầu ngày 29/11/2026: nhiều ván chỉ thấy phù hiệu chính, nhưng vài phù hiệu tự lộ trên màn hình. Ví
