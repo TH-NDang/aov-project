@@ -109,12 +109,15 @@ export function recordingBoard({
   games,
   year,
   now,
+  videosLost = false,
 }: {
   series: readonly SeriesRecord[]
   games: readonly DocumentView<GameContent>[]
   /** The year of the tournament, where it is known; else each match follows its own. */
   year: number | null
   now: number
+  /** The tournament's broadcasts are gone: a game without a video asks for nothing only a video shows. */
+  videosLost?: boolean
 }): BoardMatch[] {
   const bySeries = new Map<string, DocumentView<GameContent>[]>()
   for (const game of games) {
@@ -129,14 +132,19 @@ export function recordingBoard({
       const { content } = record
       if (!own.length && !content.result && startOf(record) > now) return []
       const rules = year ?? recordingYear(null, content)
-      const rows = own.map((entry) => boardGame(content, entry, rules))
+      const rows = own.map((entry) => boardGame(content, entry, rules, videosLost))
       const missing = missingGameNumbers(content, own)
       return rows.length || missing.length ? [{ record, games: rows, missing }] : []
     })
 }
 
-function boardGame(series: SeriesContent, entry: DocumentView<GameContent>, year: number | null): BoardGame {
-  const progress = recordingProgress(entry, year)
+function boardGame(
+  series: SeriesContent,
+  entry: DocumentView<GameContent>,
+  year: number | null,
+  videosLost: boolean,
+): BoardGame {
+  const progress = recordingProgress(entry, year, videosLost)
   const need = progress.steps.find((step) => step.required && step.status !== "done") ?? null
   return {
     id: entry.id,

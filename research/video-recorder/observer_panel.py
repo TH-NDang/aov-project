@@ -297,15 +297,23 @@ def player_of(text: str, people: list[dict]):
     return best
 
 
-def spells_at(frame, row: Row, kit: PanelKit, size: int, across: float) -> list[tuple[float, str]]:
-    """The spells by how well they match the place so many head sides from the head, bright or on cooldown."""
+def candidates(kit: PanelKit, kind: str, spells: set[str] | None = None) -> list[str]:
+    """The catalogue things of a kind an icon is matched with: for spells, only those the game's patch has when known
+    (a spell added later, such as Teleport, would otherwise take the place of one drawn otherwise on the broadcast)."""
+    return [t for t in getattr(kit, kind) if kind != "spells" or spells is None or t in spells]
+
+
+def spells_at(frame, row: Row, kit: PanelKit, size: int, across: float,
+              allowed: set[str] | None = None) -> list[tuple[float, str]]:
+    """The spells by how well they match the place so many head sides from the head, bright or on cooldown.
+    allowed: the spells the game's patch has, None for every one."""
     h, w = frame.shape[:2]
     x = row.x + size / 2 + across * size * (1 if row.side == "BLUE" else -1)
     y, reach = row.y + size / 2, SPELL_REACH * size
     area = frame[max(0, int(y - reach)):min(h, int(y + reach)), max(0, int(x - reach)):min(w, int(x + reach))]
     ranked = []
-    for spell, pictures in kit.spells.items():
-        best = -1.0
+    for spell in candidates(kit, "spells", allowed):
+        pictures, best = kit.spells[spell], -1.0
         for picture, _ in pictures:
             for side in (int(size * f) for f in SPELL_PLACES[across]):
                 if min(area.shape[:2]) < side:
@@ -340,9 +348,10 @@ def place_of(leads: dict[float, list[float]]) -> float | None:
     return place if float(np.median(leads[place])) >= SPELL_SEEN else None
 
 
-def icons_of(frame, row: Row, kit: PanelKit, size: int | None = None) -> dict:
+def icons_of(frame, row: Row, kit: PanelKit, size: int | None = None, spells: set[str] | None = None) -> dict:
     """The main emblem in the head's row, and the ranked spells at each place that a panel may have them. size: the side
-    of the panel's heads (all are drawn alike; a single head may match a little small), else the row's."""
+    of the panel's heads (all are drawn alike; a single head may match a little small), else the row's. spells: the
+    spells the game's patch has, None for every one."""
     w = frame.shape[1]
     s = size or row.size
     top, bottom = max(0, row.y - int(0.15 * s)), row.y + int(1.15 * s)
@@ -352,7 +361,7 @@ def icons_of(frame, row: Row, kit: PanelKit, size: int | None = None) -> dict:
         left, right = max(0, row.x + s - int(3.9 * s)), row.x + int(0.1 * s)
     area = frame[top:bottom, left:right]
     sizes = sorted({max(10, int(s * f)) for f in (0.7, 0.8, 0.9, 1.0, 1.1)})
-    out = {"spells": {across: spells_at(frame, row, kit, s, across) for across in SPELL_PLACES}}
+    out = {"spells": {across: spells_at(frame, row, kit, s, across, spells) for across in SPELL_PLACES}}
     ranked = _ranked(area, kit, "emblems", list(kit.emblems), sizes, ICON_EDGE)
     if ranked and ranked[0][0] >= ICON_SCORE and (len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= ICON_MARGIN):
         out["emblems"] = ranked[0][3]
@@ -367,10 +376,11 @@ def _decided(counter: Counter):
 
 
 def read(frames, sides: dict[str, list[str]], people: dict[str, list[dict]], kit: PanelKit, text_reader,
-         with_icons: bool) -> dict:
+         with_icons: bool, allowed: set[str] | None = None) -> dict:
     """frames: (second, frame) of play, any iterable (one frame is held at a time); sides: side -> its heroes' ids;
-    people: side -> that team's players. Returns {players: [{side, heroId, playerId, text, votes}],
-    spells, emblems: [{side, heroId, id, name, votes}], frames, notes}."""
+    people: side -> that team's players; allowed: the spells the game's patch has, None for every one. Returns
+    {players: [{side, heroId, playerId, text, votes}], spells, emblems: [{side, heroId, id, name, votes}], frames,
+    notes}."""
     players, texts = defaultdict(Counter), defaultdict(Counter)
     spells, emblems = {across: defaultdict(Counter) for across in SPELL_PLACES}, defaultdict(Counter)
     leads = {across: [] for across in SPELL_PLACES}
@@ -393,7 +403,7 @@ def read(frames, sides: dict[str, list[str]], people: dict[str, list[dict]], kit
             if player:
                 players[key][player["id"]] += 1
             if with_icons:
-                got = icons_of(frame, r, kit, size)
+                got = icons_of(frame, r, kit, size, allowed)
                 for across, ranked in got["spells"].items():
                     shown[across].append(_lead(ranked))
                     spell = spell_of(ranked)

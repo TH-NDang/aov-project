@@ -2,9 +2,11 @@ import type { FormatTemplateRef } from "./format-templates"
 import type {
   Lane,
   PlayerContent,
+  PlayerStats,
   RosterMembershipContent,
   SeriesContent,
   Side,
+  SideStats,
   SourceCorrection,
   TeamContent,
   TournamentContent,
@@ -329,11 +331,23 @@ export type CorrectedGame = { id: string; seriesId: string; number?: number | nu
 export type LineupHero = { id?: string | null; code?: string | null; name: string; iconUrl?: string | null }
 /** A player the games of a competition name; `name` is the nickname in the newest of them that knew one. */
 export type LineupPlayer = { id: string; name?: string | null }
-/** `hero` and `player` are places in the lists of the answer; `turn` counts all turns of a draft whose order is known. */
-export type LineupPick = { hero: number; lane?: Lane | null; player?: number | null; turn?: number | null }
+/**
+ * `hero` and `player` are places in the lists of the answer; `turn` counts all turns of a draft whose order is known.
+ * `stats` are the player's numbers at the end, where a stats screen was read; a number nobody read is absent.
+ */
+export type LineupPick = {
+  hero: number
+  lane?: Lane | null
+  player?: number | null
+  turn?: number | null
+  stats?: PlayerStats | null
+}
 export type LineupBan = { hero: number; turn?: number | null }
-/** A game whose two sides list no ban is one whose bans nobody wrote down. */
-export type LineupTeam = { teamId?: string | null; picks: LineupPick[]; bans: LineupBan[] }
+/**
+ * A game whose two sides list no ban is one whose bans nobody wrote down. `stats` are the team's numbers at the end,
+ * where a stats screen was read.
+ */
+export type LineupTeam = { teamId?: string | null; picks: LineupPick[]; bans: LineupBan[]; stats?: SideStats | null }
 export type LineupGame = {
   id: string
   seriesId: string
@@ -346,6 +360,28 @@ export type LineupGame = {
 }
 /** Every published game of a competition in short: who picked and banned what, and how it ended. */
 export type CompetitionLineups = { heroes: LineupHero[]; players: LineupPlayer[]; games: LineupGame[] }
+/**
+ * What some published games of a player add up to. Their end-of-game numbers count only where a stats screen was read:
+ * `scored` games know kills, deaths and assists, `dealtGames` and `takenGames` the damage dealt or taken.
+ */
+export type PlayerNumbers = {
+  games: number
+  wins: number
+  scored: number
+  kills: number
+  deaths: number
+  assists: number
+  dealtGames: number
+  damageDealt: number
+  takenGames: number
+  damageTaken: number
+}
+/** What the published games a player sat in add up to: in all, by hero (most played first), by competition (last first). */
+export type PlayerStatistics = {
+  total: PlayerNumbers
+  heroes: { id?: string | null; code?: string | null; name: string; iconUrl?: string | null; numbers: PlayerNumbers }[]
+  competitions: { id: string; name?: string | null; numbers: PlayerNumbers }[]
+}
 export type BuildPart = { id?: string | null; name: string; iconUrl?: string | null; tier?: number | null }
 /**
  * Parts are places in the lists of the answer. `items` were built for the build itself and `protective` for

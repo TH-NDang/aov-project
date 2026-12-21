@@ -11,6 +11,7 @@ import { FoldButton } from "./fold-button"
 import { matchWinner } from "../lib/competition-model"
 import { eventFamilies, partTitle } from "../lib/event-families"
 import { MatchCard } from "./match-card"
+import { PlayerNumbers } from "./player-numbers"
 import { competitionMatches, type CompetitionMatch } from "../lib/match-model"
 import { competitionsFeedQuery, dayRange, profileCompetitionFilter } from "./community-ui"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
@@ -136,6 +137,18 @@ export function ProfileCompetitionSummary({ profile }: { profile: CommunityProfi
   const team = profile.kind === "TEAM" ? profile.entityId : null
   return (
     <>
+      {profile.kind === "PLAYER" && profile.entityId && (
+        <PlayerNumbers
+          playerId={profile.entityId}
+          heading={(title, note) => (
+            <div className="tn-heading">
+              <h2>
+                {title} <small>{note}</small>
+              </h2>
+            </div>
+          )}
+        />
+      )}
       {profile.kind === "PLAYER" && (
         <p className="pf-note">
           {text(

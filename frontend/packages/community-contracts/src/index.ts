@@ -245,6 +245,11 @@ export type TournamentContent = {
   broadcast?: CrewMember[]
   /** The staff of each team at this tournament. */
   staff?: StaffMember[]
+  /**
+   * The broadcasts are no longer online, hidden or deleted by the channel that streamed them: what only a video shows
+   * of a game without a video of its own stays unknown and is not asked for. Only `true` is kept.
+   */
+  videosLost?: boolean | null
 }
 /** A part of a main event as a tab or a list line shows it; opening the part reads its full record. */
 export type TournamentPart = {

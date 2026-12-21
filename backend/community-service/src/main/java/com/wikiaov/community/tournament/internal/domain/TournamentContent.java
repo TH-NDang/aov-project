@@ -236,7 +236,9 @@ public final class TournamentContent {
      * show match. A part keeps its own teams, format, schedule and final table; a main event names no parent.
      * {@code logoDarkUrl} is the logo drawn on a dark background; without it {@code logoUrl} serves both themes.
      * {@code coverUrl} is the wide picture at the top of its page, such as the event's key art; without it the page
-     * shows its circuit's cover, or none.
+     * shows its circuit's cover, or none. {@code videosLost} says the broadcasts are no longer online, hidden or
+     * deleted by the channel that streamed them: what only a video shows of a game without a video of its own stays
+     * unknown and is not asked for. Only {@code true} is kept.
      */
     public record Tournament(
             String code,
@@ -261,7 +263,8 @@ public final class TournamentContent {
             List<CrewMember> broadcast,
             List<StaffMember> staff,
             String logoDarkUrl,
-            String coverUrl
+            String coverUrl,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean videosLost
     ) {
         public Tournament {
             tier = tier == null ? TournamentTier.UNKNOWN : tier;
@@ -273,6 +276,18 @@ public final class TournamentContent {
             links = links == null ? List.of() : List.copyOf(links);
             broadcast = broadcast == null ? List.of() : List.copyOf(broadcast);
             staff = staff == null ? List.of() : List.copyOf(staff);
+            videosLost = Boolean.TRUE.equals(videosLost) ? Boolean.TRUE : null;
+        }
+
+        public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,
+                LocalDate endsOn, String sourceUrl, String note, String logoUrl, TournamentTier tier,
+                CompetitionType competitionType, VenueMode venueMode, TournamentStatus status,
+                TournamentResult result, String localCurrency, List<TournamentPlacement> placements,
+                List<TournamentAward> awards, List<TournamentLink> links, UUID parentTournamentId,
+                List<CrewMember> broadcast, List<StaffMember> staff, String logoDarkUrl, String coverUrl) {
+            this(code, name, region, year, startsOn, endsOn, sourceUrl, note, logoUrl, tier, competitionType,
+                    venueMode, status, result, localCurrency, placements, awards, links, parentTournamentId, broadcast,
+                    staff, logoDarkUrl, coverUrl, null);
         }
 
         public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,

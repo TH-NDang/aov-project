@@ -19,6 +19,7 @@ import { useNow } from "../../../lib/use-now"
 import { MatchCrew, MvpFact } from "../components/competition-people"
 import { MatchBar, MatchHead } from "../components/match-head"
 import { matchStateLabels, matchStatus } from "../components/match-row"
+import { FilmNumbers } from "../components/film-numbers"
 import { MatchGames, MatchNotes } from "../components/match-games"
 import { MatchGlances } from "../components/match-glances"
 import { NameGlances } from "../components/name-glances"
@@ -167,8 +168,12 @@ export function MatchPage() {
                   )}
                 </div>
                 {shown ? (
-                  // Beside the video stands the game it is in; under it, what is said of the whole match.
-                  <MatchNotes match={match} film={shown} />
+                  // Beside the video stands the game it is in, and under it its numbers; then what is said of the whole
+                  // match.
+                  <>
+                    <FilmNumbers match={shown} />
+                    <MatchNotes match={match} film={shown} />
+                  </>
                 ) : (
                   !coming && (
                     <>

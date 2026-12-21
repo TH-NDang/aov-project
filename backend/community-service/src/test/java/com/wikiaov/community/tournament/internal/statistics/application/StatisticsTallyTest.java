@@ -169,8 +169,8 @@ class StatisticsTallyTest {
                 List.of());
         var point = new SourceCorrection("https://liquipedia.net/page", SourceFault.PICK, UUID.randomUUID(),
                 new Selection(hayate, "hayate (old name)"), named("Valhein"), null, null, null, null);
-        var wrong = new PublishedLineup(UUID.randomUUID(), Instant.EPOCH, UUID.randomUUID(), 2, null, null, null,
-                List.of(), List.of(), null, catalog, List.of(point));
+        var wrong = new PublishedLineup(UUID.randomUUID(), Instant.EPOCH, null, null, null, UUID.randomUUID(), 2, null,
+                null, null, List.of(), List.of(), null, catalog, List.of(point));
 
         var corrected = tally(List.of(game(Side.BLUE), wrong)).sourceCorrections();
 
@@ -188,8 +188,8 @@ class StatisticsTallyTest {
                 named("Hayate"), null, null, null, null, "Không còn video", true);
         var banned = new SourceCorrection("https://liquipedia.net/page", SourceFault.BAN, blue.teamId(),
                 named("Omen"), null, null, null, null, "Không còn video", true);
-        var doubted = new PublishedLineup(UUID.randomUUID(), Instant.EPOCH, UUID.randomUUID(), 1, Side.BLUE, null, null,
-                List.of(blue), List.of(), null, null, List.of(picked, banned));
+        var doubted = new PublishedLineup(UUID.randomUUID(), Instant.EPOCH, null, null, null, UUID.randomUUID(), 1,
+                Side.BLUE, null, null, List.of(blue), List.of(), null, null, List.of(picked, banned));
 
         var statistics = tally(List.of(doubted));
 

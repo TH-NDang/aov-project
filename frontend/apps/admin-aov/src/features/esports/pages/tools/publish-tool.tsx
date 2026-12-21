@@ -15,6 +15,7 @@ export function PublishTool({
   beforePublish,
   desk,
   year,
+  videosLost = false,
   onOpenStep,
 }: {
   games: DocumentView<GameContent>[]
@@ -26,6 +27,8 @@ export function PublishTool({
   desk: GameDesk | null
   /** The year whose rules the games follow, see `recordingYear`. */
   year: number | null
+  /** The tournament's broadcasts are gone. */
+  videosLost?: boolean
   onOpenStep: (gameId: string, step: ProgressStep) => void
 }) {
   return (
@@ -37,6 +40,7 @@ export function PublishTool({
         canPublish={canPublish}
         beforePublish={beforePublish}
         year={year}
+        videosLost={videosLost}
         onOpenStep={onOpenStep}
       />
       {desk && (

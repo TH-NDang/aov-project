@@ -22,6 +22,7 @@ import { mvpRecords } from "../../../lib/team-draft-model"
 import { LANES } from "../../../lib/tournament-model"
 import { FactRecords } from "./fact-records"
 import { HeroPortrait } from "./hero-portrait"
+import { PlayerLeaders, usePlayerLeaders } from "./stats-player-numbers"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 import { StatsGroup } from "./stats-group"
@@ -176,14 +177,16 @@ function WidestPools({ data, widest, wide }: { data: StatsData; widest: PlayerLi
 }
 
 /**
- * The players of the games counted, a group of their own: by lane, those named MVP most often with the heroes they
- * played most, where a game names an MVP; then the heroes a player won most with, and the widest hero pools, one of
+ * The players of the games counted, a group of their own: first those who lead in the end-of-game numbers, where games
+ * were read when they ended; by lane, those named MVP most often with the heroes they played most, where a game names
+ * an MVP; then the heroes a player won most with, and the widest hero pools, one of
  * them across the row where the other has nothing to tell. The group stands only where one of them has something to
  * tell. The whole ranking of the players named MVP opens in the panel.
  */
 export function StatsPlayers({ data }: { data: StatsData }) {
   const { text, languageTag } = useStreamLocale()
   const lines = useMemo(() => playerLines(data.feed), [data.feed])
+  const leaders = usePlayerLeaders(data)
   const signatures = useMemo(
     () =>
       teamHeroRecords(data.feed, SIGNATURES * 2)
@@ -207,7 +210,7 @@ export function StatsPlayers({ data }: { data: StatsData }) {
           ({ players }) => players.length > 0,
         )
       : []
-  if (!lanes.length && !signatures.length && !widest.length) return null
+  if (!leaders.cards.length && !lanes.length && !signatures.length && !widest.length) return null
   return (
     <StatsGroup
       title={text("Tuyển thủ", "Players")}
@@ -220,6 +223,7 @@ export function StatsPlayers({ data }: { data: StatsData }) {
         )
       }
     >
+      {leaders.cards.length > 0 && <PlayerLeaders data={data} leaders={leaders} />}
       {lanes.length > 0 && (
         <Section
           title={text("Nổi bật từng vị trí", "Best by lane")}
