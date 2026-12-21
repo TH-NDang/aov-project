@@ -7,8 +7,8 @@ import { heroLines } from "../../../lib/hero-model"
 import { heroesHref } from "../../../lib/heroes-view"
 import { statsHref } from "../../../lib/statistics-routes"
 import { FewGames } from "./fact-few"
+import { HeroGrid } from "./hero-grid"
 import { HeroLeaders } from "./hero-leaders"
-import { LaneStage } from "./lane-stage"
 import type { StatsData } from "./stats-data"
 import { gamesTell, StatsHighlights } from "./stats-highlights"
 import { StatsGroup } from "./stats-group"
@@ -58,7 +58,7 @@ export function StatsOverview({ data }: { data: StatsData }) {
         >
           <div className="tn-stats-heroes">
             <HeroLeaders data={data} lines={lines} />
-            <LaneStage data={data} />
+            <HeroGrid data={data} lines={lines} />
             <FewGames games={games} />
           </div>
           <StatsHighlights data={data} kind="heroes" />
