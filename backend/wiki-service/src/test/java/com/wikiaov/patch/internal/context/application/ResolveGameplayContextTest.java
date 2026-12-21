@@ -28,7 +28,7 @@ class ResolveGameplayContextTest {
     private final RegionRepository regions = mock(RegionRepository.class);
     private final ResolveGameplayContext resolver = new ResolveGameplayContext(repository, regions,
             mock(PatchVariantRepository.class), mock(RankedSeasonRepository.class),
-            mock(GameplayRulesetRepository.class));
+            mock(GameplayRulesetRepository.class), mock(TestServerVariants.class));
     private final Instant now = Instant.parse("2026-11-18T00:00:00Z");
 
     @Test

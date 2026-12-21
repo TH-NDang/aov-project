@@ -33,14 +33,17 @@ public class ResolveGameplayContext implements GameplayContexts {
     private final PatchVariantRepository variants;
     private final RankedSeasonRepository seasons;
     private final GameplayRulesetRepository rulesets;
+    private final TestServerVariants testServer;
 
     public ResolveGameplayContext(GameplayContextRepository contexts, RegionRepository regions,
-            PatchVariantRepository variants, RankedSeasonRepository seasons, GameplayRulesetRepository rulesets) {
+            PatchVariantRepository variants, RankedSeasonRepository seasons, GameplayRulesetRepository rulesets,
+            TestServerVariants testServer) {
         this.contexts = contexts;
         this.regions = regions;
         this.variants = variants;
         this.seasons = seasons;
         this.rulesets = rulesets;
+        this.testServer = testServer;
     }
 
     @Override
@@ -63,10 +66,15 @@ public class ResolveGameplayContext implements GameplayContexts {
             return current;
         }
 
-        var selected = contexts.catalogPatches(current.rulesetId(), at, current.rulesetOrdinal(), seasonId,
-                patchVariantId, PageRequest.of(0, 1)).stream().findFirst().orElseThrow(
-                        () -> new ApiException(PatchErrorCode.PATCH_NOT_FOUND,
-                                "The requested season or patch is unavailable for this catalog."));
+        var reached = contexts.catalogPatches(current.rulesetId(), at, current.rulesetOrdinal(), seasonId,
+                patchVariantId, PageRequest.of(0, 1)).stream().findFirst();
+        if (reached.isEmpty()) {
+            return onTestServer(current, at, seasonId, patchVariantId).orElseThrow(
+                    () -> new ApiException(PatchErrorCode.PATCH_NOT_FOUND,
+                            "The requested season or patch is unavailable for this catalog."));
+        }
+
+        var selected = reached.get();
         if (selected.getId().equals(current.patchVariantId())) {
             return current;
         }
@@ -76,6 +84,22 @@ public class ResolveGameplayContext implements GameplayContexts {
         return new GameplayContext(current.regionId(), current.regionCode(), current.rulesetId(), current.rulesetCode(),
                 selected.getPatchId(), selected.getCode(), selected.getId(), selected.getOrdinal(),
                 date == null ? null : date.getEffectiveAt());
+    }
+
+    /** A patch the market has not reached is read only when it is asked for by name, never through its season. */
+    private Optional<GameplayContext> onTestServer(GameplayContext current, Instant at, UUID seasonId,
+            UUID patchVariantId) {
+        if (patchVariantId == null) {
+            return Optional.empty();
+        }
+
+        return testServer.ahead(current, at).stream()
+                .filter(entry -> entry.variant().getId().equals(patchVariantId)
+                        && (seasonId == null || seasonId.equals(entry.variant().getSeasonId())))
+                .findFirst()
+                .map(entry -> new GameplayContext(current.regionId(), current.regionCode(), current.rulesetId(),
+                        current.rulesetCode(), entry.patch().getId(), entry.patch().getCode(), patchVariantId,
+                        entry.variant().getRulesetOrdinal(), null));
     }
 
     @Override

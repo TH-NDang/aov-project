@@ -26,7 +26,7 @@ public interface PublicSkinCatalogApi {
             @Parameter(description = "Zero-based page.") @Min(0) int page,
             @Parameter(description = "Page size, from 1 to 60; default 24.") @Min(1) @Max(PublicSkinCatalog.MAX_PAGE_SIZE) int size,
             @Parameter(description = "Optional season; selects its latest eligible published patch.") UUID seasonId,
-            @Parameter(description = "Optional published patch variant, consistent with the season.") UUID patchVariantId,
+            @Parameter(description = "Optional patch variant the market has reached, or one on its test server; consistent with the season.") UUID patchVariantId,
             @Parameter(description = "Include unscoped baseline observations in a historical view.") boolean includeUnscoped,
             @Parameter(hidden = true) HttpServletRequest request);
 }

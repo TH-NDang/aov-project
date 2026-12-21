@@ -86,7 +86,11 @@ export const testServerQuery = (scope: WikiCatalogScope) =>
   })
 
 /** What a patch on the test server changes in one domain, read like a released patch's notes. */
-export const testServerChangesQuery = (scope: WikiCatalogScope, release: PatchRelease, domain: ChangeDomain) =>
+export const testServerChangesQuery = (
+  scope: WikiCatalogScope,
+  release: Pick<PatchRelease, "variantId">,
+  domain: ChangeDomain,
+) =>
   queryOptions({
     queryKey: updateKeys.testServerChanges(scope, release.variantId, domain),
     queryFn: ({ signal }) => {
