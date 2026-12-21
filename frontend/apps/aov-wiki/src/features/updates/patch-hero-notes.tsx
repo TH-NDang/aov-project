@@ -9,7 +9,6 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { HeroDetail } from "../../lib/hero-api"
-import { pathAtVersion } from "../../lib/test-build"
 import type { PatchChangeRow } from "../../lib/updates-api"
 import { HeroPatchVideoButton } from "./patch-videos"
 import "./patch-hero-notes.css"
@@ -31,7 +30,7 @@ export interface HeroEntry {
   summary: string
   /** How the change set brings its hero into the game, when it does: the hero's release, or a new form of it. */
   launch?: string | null
-  /** The page the card opens: the hero's own, or a form's place on its hero's page; none before the hero has one. */
+  /** The page the card opens, when it is not the hero's own: a form's place on its hero's page. */
   page?: string
   /** The change set of the part a hero's forms share, which has no pictures of its own. */
   shared?: boolean
@@ -65,13 +64,7 @@ function HeroNotes({
   const { row, hero, name, kind } = entry
   const variant = scope.options?.patches.find((patch) => patch.id === variantId)
   const count = row.changes?.length ?? 0
-  const page = entry.page
-  // The abilities are read as this update left them; a page of a patch on test already opens at that patch.
-  const abilities = (key: string) => {
-    const at = variant && !variant.isCurrent ? { seasonId: variant.seasonId, patchVariantId: variantId } : {}
-    const target = pathAtVersion(page ?? "", at)
-    return `${target}${target.includes("?") ? "&" : "?"}skill=${encodeURIComponent(key)}#wiki-kit-title`
-  }
+  const page = entry.page ?? (hero ? scope.href(`/hero/${hero.code}`) : null)
   const nameId = `${entry.id}-name`
   const face = entry.image ? <WikiImage frameWidth={64} src={entry.image} alt="" /> : name.charAt(0)
   return (
@@ -134,7 +127,10 @@ function HeroNotes({
               skillAction={
                 hero && page
                   ? (key) => (
-                      <Link className="wiki-change-skill-link" to={abilities(key)}>
+                      <Link
+                        className="wiki-change-skill-link"
+                        to={`${page}?${variant && !variant.isCurrent ? `season=${variant.seasonId}&patch=${variantId}&` : ""}skill=${encodeURIComponent(key)}#wiki-kit-title`}
+                      >
                         {layout === "compact"
                           ? text("Xem kỹ năng", "See ability")
                           : text("Xem kỹ năng đầy đủ", "See full ability")}

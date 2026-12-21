@@ -16,6 +16,10 @@
 .tn-more > svg {
   transform: rotate(90deg);
 }
+/* A link to the whole list points on, to its page. */
+a.tn-more > svg {
+  transform: none;
+}
 /* The number stands on a plate as large as the pictures beside it. */
 .tn-more-tile > span {
   display: grid;

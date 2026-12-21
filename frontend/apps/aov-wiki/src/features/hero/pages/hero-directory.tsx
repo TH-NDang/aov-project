@@ -13,8 +13,6 @@ import {
   localizedHeroOptions,
 } from "../../../lib/hero-classifications"
 import { heroFormPath } from "../../../lib/hero-forms"
-import { changedHeroArt } from "../../../lib/published-change-subjects"
-import { testNotesPlace } from "../../../lib/test-build"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { HeroFilterChips } from "../../../components/hero-filter-chips"
 import { HeroGridSkeleton } from "../components/hero-loading"
@@ -41,7 +39,6 @@ export function HeroDirectory() {
   const t = localeText(locale)
   const [searchParams] = useSearchParams()
   const library = useHeroDirectory()
-  const onTest = !!scope.shownPatch?.onTest
   const { query, changes, heroes, selected, counts, visibleHeroes, hasFilters, toggleFilter, clearFilters } = library
   // The list's name stands right above the bar, so it is under the header by the time the bar pins: it rises into it.
   const pinned = usePinnedFilterBar(layout === "compact", raiseHeaderTitle)
@@ -57,7 +54,6 @@ export function HeroDirectory() {
       heroes.flatMap((hero) => (hero.forms ?? []).map((form) => [form.id, { hero, form }] as const)),
     )
     const list: ChangedHero[] = []
-    const rows = new Map(changes.patches.flatMap((patch) => patch.rows.map((row) => [row.heroId, row] as const)))
     for (const { id, name, kind } of changes.subjects.values()) {
       const owner = publishedForms.get(id)
       const hero = publishedHeroes.get(id) ?? owner?.hero
@@ -74,16 +70,12 @@ export function HeroDirectory() {
           ),
         })
       } else if (name) {
-        // Official notes can precede the first published profile for a hero. On the test server they carry its pictures,
-        // and the hero opens at its place in them.
-        const row = rows.get(id)
-        const { image, portrait } = changedHeroArt(row ?? {})
-        const href = onTest && row?.heroCode ? scope.href(testNotesPlace("hero", row.heroCode)) : undefined
-        list.push({ id, kind, name: name.charAt(0).toLocaleUpperCase(locale) + name.slice(1), image, portrait, href })
+        // Official notes can precede the first published profile for a hero.
+        list.push({ id, kind, name: name.charAt(0).toLocaleUpperCase(locale) + name.slice(1) })
       }
     }
     return list
-  }, [changes.patches, changes.subjects, heroes, locale, onTest, scope])
+  }, [changes.subjects, heroes, locale, scope])
 
   const currentFilters = searchParams.toString()
   const returnPath = `/hero${currentFilters ? `?${currentFilters}` : ""}`

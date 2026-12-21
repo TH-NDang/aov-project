@@ -685,16 +685,8 @@
 }
 .wiki-warehouse-detail-price {
   font: var(--wiki-type-category);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
   margin-top: 2px;
   color: var(--aov-accent);
-}
-/* The test server's mark, as tall as the figures of the price beside it. */
-.wiki-warehouse-detail-test {
-  --aov-mark-size: 12px;
 }
 /* The price takes the page's gold instead of the shared catalog's own. */
 .wiki-warehouse-page .item-price-text,

@@ -107,7 +107,7 @@ export function HeroPlayers({ data, record }: { data: StatsData; record: HeroRec
           )
         })}
       </FigureTable>
-      <FoldButton fold={fold} more={text(`Xem cả ${rows.length} tuyển thủ`, `Show all ${rows.length} players`)} />
+      <FoldButton fold={fold} more={text(`Xem thêm ${fold.rest} tuyển thủ`, `Show ${fold.rest} more players`)} />
     </>
   )
 }

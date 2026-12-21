@@ -91,18 +91,12 @@ export function heroAtPatch(current: HeroDetail, past: HeroDetail): HeroDetail {
     ...current,
     ...skillsOf(current, past),
     context: past.context,
-    ...notesOf(past),
+    laterObservation: past.laterObservation,
     forms: current.forms?.map((form) => {
       const old = pastForms.get(form.formKey)
-      return old ? { ...form, ...skillsOf(form, old), ...notesOf(old) } : form
+      return old ? { ...form, ...skillsOf(form, old), laterObservation: old.laterObservation } : form
     }),
   }
-}
-
-/** What the answer says of its own ability text at the version read: worked back from the notes, or behind them. */
-function notesOf(past: Pick<HeroDetail, "laterObservation" | "derivedSkillText" | "skillTextBehind">) {
-  const { laterObservation, derivedSkillText, skillTextBehind } = past
-  return { laterObservation, derivedSkillText, skillTextBehind }
 }
 
 function skillsOf<T extends Pick<HeroDetail, "content" | "skillMedia" | "skillStateMedia">>(current: T, past: T) {

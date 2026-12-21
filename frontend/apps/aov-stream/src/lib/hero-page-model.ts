@@ -54,6 +54,12 @@ export const heroList = (
   { picks, bans }: Pick<HeroFate, "picks" | "bans">,
 ): HeroList | null => ((list === "picks" && picks > 0) || (list === "bans" && bans > 0) ? list : null)
 
+/** Every hero that stood beside a hero, or against it, which an address opens on a page of its own. */
+export type HeroWing = "with" | "against"
+
+export const heroWing = (list: StatsList | null | undefined): HeroWing | null =>
+  list === "with" || list === "against" ? list : null
+
 /* ---------- The sentence about a hero ---------- */
 
 /** A part of a sentence: words, or a number of games and which of the hero's games it counts. */

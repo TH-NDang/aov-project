@@ -3,7 +3,6 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { ChangeKindLabel } from "../../components/patch-changes-row"
 import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
 import { changeKind, publishedNotesForSubject } from "../../lib/published-change-subjects"
-import { patchNotesPath } from "../../lib/test-build"
 import { usePublishedChanges, warehouseChangeDomain } from "../../lib/wiki-patch-changes"
 import type { PublishedWarehouseRecord } from "../../lib/warehouse-types"
 
@@ -17,7 +16,6 @@ export function WarehouseUpdates({ entry }: { entry: PublishedWarehouseRecord })
     .filter(({ rows }) => rows.length)
     .sort(
       (a, b) =>
-        Number(!!b.variant.onTest) - Number(!!a.variant.onTest) ||
         (seasons.get(b.variant.seasonId)?.ordinal ?? 0) - (seasons.get(a.variant.seasonId)?.ordinal ?? 0) ||
         b.variant.ordinal - a.variant.ordinal,
     )
@@ -29,13 +27,11 @@ export function WarehouseUpdates({ entry }: { entry: PublishedWarehouseRecord })
       {patches.map(({ variant, rows }) => (
         <div key={variant.id} className="wiki-warehouse-update">
           <h4>
-            <Link to={scope.href(patchNotesPath(variant))}>
+            <Link to={scope.href(`/updates/${variant.code}`)}>
               {/* A version goes by the day it took effect, as the version picker names it. */}
               <LocalTime value={variant.regionalDate} locale={scope.locale} fallback={variant.title || variant.code} />
             </Link>
-            <small>
-              {variant.onTest ? t("Máy chủ thử nghiệm", "Test server") : seasons.get(variant.seasonId)?.displayName}
-            </small>
+            <small>{seasons.get(variant.seasonId)?.displayName}</small>
           </h4>
           <ul>
             {rows.map((row, i) => (

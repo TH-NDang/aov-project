@@ -89,7 +89,7 @@ function Parts({
           </ReferencePeek>
         ))}
       </ul>
-      <FoldButton fold={fold} more={text(`Xem cả ${parts.length} món`, `Show all ${parts.length} items`)} />
+      <FoldButton fold={fold} more={text(`Xem thêm ${fold.rest} món`, `Show ${fold.rest} more items`)} />
     </section>
   )
 }

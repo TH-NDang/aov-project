@@ -59,6 +59,11 @@ test("the games of a hero or a team open in its place", () => {
   assert.equal(statsHref("c", { part: "teams", list: "games" }), "/competitions/c?tab=stats&view=teams")
 })
 
+test("every hero that stood beside a hero, or against it, opens on a page of the hero's own", () => {
+  assert.equal(statsHref("c", { hero: star, list: "with" }), "/competitions/c?tab=stats&hero=star&list=with")
+  assert.equal(placeOf(statsHref("c", { hero: star, list: "against" })).list, "against")
+})
+
 test("the game chosen in the season of a team stands in the address of the team", () => {
   const href = statsHref("c", { part: "teams", team: "t", game: "g" })
   assert.equal(href, "/competitions/c?tab=stats&view=teams&club=t&game=g")

@@ -25,8 +25,9 @@ export type StatsPlace = {
   /** The row of the player's page that opens with it, such as one hero's games. */
   row?: string | null
 }
-export type StatsList = "picks" | "bans" | "games"
-const LISTS: StatsList[] = ["picks", "bans", "games"]
+/** Games a hero was picked or banned in, or a team played; or every hero that stood beside a hero, or against it. */
+export type StatsList = "picks" | "bans" | "games" | "with" | "against"
+const LISTS: StatsList[] = ["picks", "bans", "games", "with", "against"]
 
 /** Every key of the address the statistics own. */
 export const STATS_KEYS: string[] = [

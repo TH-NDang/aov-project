@@ -22,9 +22,8 @@ export type ChangedHero = ChangedSubject & { portrait?: string }
  * What the version on screen changed in the hero library: one group for each kind of change, named with its mark in
  * the colour readers know it by, and a portrait card for each hero with the same mark in the corner. The colour stays
  * in the marks and a thin line under each card, so the row reads calm. The groups sit side by side, parted by a hairline,
- * and scroll sideways when they do not fit. A hero without a profile yet is listed without a link, or opens in
- * the notes of the test server. On a phone the board folds into one line that names the version and counts the heroes,
- * so the list comes first; the line opens it.
+ * and scroll sideways when they do not fit. A hero without a profile yet is listed without a link. On a phone the board
+ * folds into one line that names the version and counts the heroes, so the list comes first; the line opens it.
  */
 export const HeroPatchBoard = memo(function HeroPatchBoard({
   entries,

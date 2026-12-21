@@ -20,7 +20,6 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@aov/ui/compo
 import { EntityRichText } from "@aov/ui/components/entity-rich-text"
 import { MetaFacts, type MetaFact } from "@aov/ui/components/meta-facts"
 import { WikiIcon } from "../../components/wiki-icon"
-import { TestServerMark } from "../../components/wiki-marks"
 import { scrollFade } from "../../components/scroll-fade"
 import { WikiImageCredit } from "../../components/wiki-image-credit"
 import { WarehouseUpdates } from "./warehouse-updates"
@@ -126,7 +125,6 @@ function DetailContent({
   const [editing, setEditing] = useState(false)
   const pencil = useRef<HTMLButtonElement>(null)
   const scope = useWikiContext()
-  const onTest = !!scope.shownPatch?.onTest
   const ui = (vi: string, en: string) => wikiText(scope.locale, vi, en)
   const references = useWikiReferences(scope)
   const states = content.states ?? []
@@ -269,11 +267,9 @@ function DetailContent({
           <WarehouseArtwork entry={entry} kind={kind} assetId={artworkId} />
           <div>
             <Title>{entryTitle(entry, scope.locale)}</Title>
-            {(entry.kind === "items" || onTest) && (
+            {entry.kind === "items" && (
               <div className="wiki-warehouse-detail-price">
-                {entry.kind === "items" && <ItemPrice amount={entry.content.price} />}
-                {/* On a phone the detail covers the version picker, so it says for itself that nothing here is final. */}
-                {onTest && <TestServerMark className="wiki-warehouse-detail-test" />}
+                <ItemPrice amount={entry.content.price} />
               </div>
             )}
           </div>

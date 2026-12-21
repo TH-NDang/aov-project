@@ -45,7 +45,7 @@
   color: var(--aov-muted);
   transition: transform 160ms ease-out;
 }
-.wiki-version-trigger[data-state="open"] > svg:last-child {
+.wiki-version-trigger[data-state="open"] > svg {
   transform: rotate(180deg);
 }
 /* An earlier version is a filter on the whole page, so it is marked the way a chosen filter is. */
@@ -60,10 +60,6 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
-}
-/* A patch on the test server stands behind the flask that marks it everywhere else. */
-.wiki-version-flask {
-  flex: none;
 }
 .wiki-version-live {
   display: inline-flex;
@@ -228,10 +224,6 @@
 }
 .wiki-version-picker[data-appearance="pill"] .wiki-version-static {
   padding-right: 10px;
-}
-/* The way back keeps clear of the capsule's round end. */
-.wiki-version-picker[data-appearance="pill"] .wiki-version-reset {
-  margin-right: 10px;
 }
 /* An earlier version is a filter on the whole page: the capsule takes the gold of a chosen filter. */
 .wiki-version-picker[data-appearance="pill"][data-historical] {
