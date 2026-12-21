@@ -539,6 +539,10 @@ button:disabled {
   .hub-shell:has(> .page-bar) {
     --hub-pinned: calc(56px + env(safe-area-inset-top, 0px));
   }
+  /* A page whose own first line stands at the top keeps it clear of the notch (stream-shell.tsx). */
+  .hub-shell[data-own-top] > .hub-body {
+    padding-top: calc(var(--hub-layout-gap) + env(safe-area-inset-top, 0px));
+  }
   /*
    * A bar that steps away while the reader scrolls down takes nothing over the page: the pinned rows rise to the top.
    * Their line changes at once and never transitions; each row carries `data-under-bar`, and the bar slides it to the

@@ -41,6 +41,8 @@ test("a panel opened over the statistics adds an entry, so Back closes it", () =
   assert.equal(addsEntry(stats("&hero=rouie"), stats("&view=found&pick=rouie")), true)
   assert.equal(addsEntry(stats("&view=found&pick=rouie"), stats("&view=games&pick=rouie")), true)
   assert.equal(addsEntry(stats("&hero=rouie"), stats("&view=teams&club=fl")), true)
+  assert.equal(addsEntry(stats("&hero=rouie"), stats("&profile=p1&row=hero-rouie")), true)
+  assert.equal(addsEntry(stats("&view=teams&club=fl"), stats("&profile=p1")), true)
   assert.equal(addsEntry(page("/competitions/aog", "?tab=matches"), stats("&hero=rouie")), true)
 })
 
@@ -50,9 +52,10 @@ test("the games of one link are a page apart from those of another, not from the
   assert.equal(addsEntry(stats("&view=found&player=p1"), stats("&view=found&player=p1&sort=long")), false)
 })
 
-test("another hero, team or filter beside the page of the statistics in view takes the place of its entry", () => {
+test("another hero, player, team or filter beside the page of the statistics in view takes the place of its entry", () => {
   const stats = (search: string) => page("/competitions/aog", `?tab=stats${search}`)
   assert.equal(addsEntry(stats("&hero=rouie"), stats("&hero=tamyn")), false)
+  assert.equal(addsEntry(stats("&profile=p1"), stats("&profile=p2")), false)
   assert.equal(addsEntry(stats("&hero=rouie"), stats("&hero=rouie&list=bans")), false)
   assert.equal(addsEntry(stats("&view=games"), stats("&view=games&win=fl")), false)
   assert.equal(addsEntry(stats("&hero=rouie"), stats("")), false)
@@ -67,5 +70,6 @@ test("an entry holds the part of a page an address leads to, whatever filter or 
   )
   assert.equal(holdsPlace("/competitions/aog?tab=stats&in=s1", "/competitions/aog?tab=stats"), true)
   assert.equal(holdsPlace("/competitions/aog?tab=stats&hero=rouie", "/competitions/aog?tab=stats"), false)
+  assert.equal(holdsPlace("/competitions/aog?tab=stats&profile=p1", "/competitions/aog?tab=stats"), false)
   assert.equal(holdsPlace("/competitions/aog?tab=stats", "/competitions/apl?tab=stats"), false)
 })

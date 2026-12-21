@@ -94,7 +94,7 @@ export function MatchPage() {
     />
   )
   return (
-    <StreamShell>
+    <StreamShell ownTop={match.loading || !!head}>
       <MatchGlances>
         <NameGlances view={entry?.competition}>
           <StreamHead
