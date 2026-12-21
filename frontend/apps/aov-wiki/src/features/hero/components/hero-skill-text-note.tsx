@@ -16,7 +16,7 @@ export function HeroSkillTextNote({
   derived?: HeroDerivedSkillText
   behind?: HeroLaterObservation
 }) {
-  const { options, shownPatch } = useWikiContext()
+  const { options } = useWikiContext()
   const text = useWikiText()
   if (derived) {
     const line = derivedSkillTextLine(derived, text)
@@ -30,7 +30,7 @@ export function HeroSkillTextNote({
     )
   }
   if (!behind) return null
-  const patch = [shownPatch, ...(options?.patches ?? [])].find((row) => row?.id === behind.patchVariantId)
+  const patch = options?.patches.find((row) => row.id === behind.patchVariantId)
   return (
     <p className="wiki-hero-scope-note" role="note">
       <WikiIcon name="updates" size={16} />

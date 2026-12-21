@@ -9,7 +9,6 @@ import {
   heroTeams,
   laneCounts,
   leastRate,
-  lineFate,
   percent,
   sortLines,
   tally,
@@ -176,14 +175,6 @@ test("by presence the games that do not show their bans do not count", () => {
 
 test("by win rate a hero with too few picks comes after the others", () => {
   assert.deepEqual(names(sortLines(lines, "wins", 100)), ["Winner", "Picked", "Banned", "Lucky"])
-})
-
-/** A hero picked in 30 of 100 games and banned in 20; 40 games show their bans, 16 of those that picked it among them. */
-const partly = { games: 100, shown: 40 }
-const known = { ...line("Known", 30, 15, 20), presence: 50, seen: 36 }
-
-test("what nobody knows of a hero are the games that neither picked it nor show their bans", () => {
-  assert.deepEqual(lineFate(known, partly), { games: 100, picks: 30, wins: 15, losses: 15, bans: 20, unknown: 46 })
 })
 
 test("every hero picked or banned is listed once", () => {

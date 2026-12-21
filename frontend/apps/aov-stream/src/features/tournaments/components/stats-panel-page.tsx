@@ -2,8 +2,8 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { gamesText } from "../../../lib/feed-words"
 import { findGames, readQuestion, settled, writeQuestion } from "../../../lib/finder-model"
 import { heroByKey } from "../../../lib/game-feed"
-import { heroLines } from "../../../lib/hero-model"
-import { heroFate, heroList } from "../../../lib/hero-page-model"
+import { heroLines, heroMates } from "../../../lib/hero-model"
+import { heroFate, heroList, heroWing } from "../../../lib/hero-page-model"
 import { playerLines as numberLines } from "../../../lib/end-stats"
 import { playsLane, readHeroesView } from "../../../lib/heroes-view"
 import { foundTitle, LANE_WORDS, namesOf } from "../../../lib/question-words"
@@ -46,13 +46,26 @@ export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPag
   if (record) {
     const fate = heroFate(record, data.counted)
     const list = heroList(place.list, fate)
+    const wing = fate.picks > 0 ? heroWing(place.list) : null
     const { name } = record.hero
+    const heroes = (count: number) => text(`${count} tướng`, `${count} ${count === 1 ? "hero" : "heroes"}`)
+    // The opponents may be narrowed to those of the hero's own lane, which the title then says.
+    const lane = wing === "against" && params.get("rel") === "lane" && heroMates(record, "lane").length > 0
+    const met = wing ? heroes(heroMates(record, lane ? "lane" : wing).length) : ""
+    const wingTitle =
+      wing === "with"
+        ? text(`${met} cùng đội với ${name}`, `${met} beside ${name}`)
+        : wing === "against"
+          ? lane
+            ? text(`${met} cùng đường đối đầu ${name}`, `${met} of its lane against ${name}`)
+            : text(`${met} đối đầu ${name}`, `${met} against ${name}`)
+          : null
     return {
-      key: `hero:${record.hero.key}:${list ?? ""}`,
-      title: heroTitle(name, fate, list, games, text),
-      titled: !!list,
+      key: `hero:${record.hero.key}:${list ?? wing ?? ""}`,
+      title: wingTitle ?? heroTitle(name, fate, list, games, text),
+      titled: !!list || !!wing,
       ...heroSteps,
-      back: list ? { to: statsHref(data.view.id, { hero: record.hero, scope }), name } : null,
+      back: list || wing ? { to: statsHref(data.view.id, { hero: record.hero, scope }), name } : null,
       body: <StatsHero data={data} record={record} place={place} />,
     }
   }

@@ -81,3 +81,64 @@
   background: var(--hub-accent-soft);
   color: var(--hub-accent-strong, var(--hub-text));
 }
+/* A wing on a page of its own: the field that finds a hero, then what narrows and orders them, over the whole table. */
+.tn-wing-page {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.tn-wing-page-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.tn-wing-page-bar > :last-child:not(:first-child) {
+  margin-left: auto;
+}
+.tn-wing-page-search {
+  display: flex;
+  width: 240px;
+  min-width: 0;
+  height: 40px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px;
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--hub-text) 7%, transparent);
+  color: var(--hub-muted);
+}
+.tn-wing-page-search:focus-within {
+  outline: 2px solid var(--hub-accent);
+}
+.tn-wing-page-search > svg {
+  flex: none;
+}
+.tn-wing-page-search > input {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--hub-text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  box-shadow: none;
+}
+.tn-wing-page-search > input::placeholder {
+  color: var(--hub-text-soft);
+  opacity: 1;
+}
+.tn-wing-page-none {
+  margin: 16px 0;
+  color: var(--hub-muted);
+  font-size: 14px;
+}
+@media (max-width: 899.98px) {
+  .tn-wing-page-search {
+    width: 100%;
+  }
+}

@@ -29,11 +29,8 @@ import "./subject-videos.css"
 function useVersionedVideos(videos: readonly PublicVideo[] | undefined, selectedId?: string | null) {
   const scope = useWikiContext()
   const options = scope.options
-  const testBuild = scope.shownPatch?.onTest ? scope.shownPatch : undefined
   return useMemo(() => {
     const timeline = orderedPatches(options?.patches ?? [], options?.seasons ?? [])
-    // A patch on the test server comes after everything that is out.
-    if (testBuild) timeline.push(testBuild)
     const selected = selectedId || scope.patchVariantId || options?.patches.find((patch) => patch.isCurrent)?.id
     return {
       videos: videosAtVersion(videos ?? [], timeline, selected),
@@ -42,7 +39,7 @@ function useVersionedVideos(videos: readonly PublicVideo[] | undefined, selected
         return patch && <PatchName patch={patch} />
       },
     }
-  }, [options, testBuild, scope.patchVariantId, selectedId, videos])
+  }, [options, scope.patchVariantId, selectedId, videos])
 }
 
 /** Which videos play in turn when a shortcut on the page opens one, whatever the gallery's own filter shows. */

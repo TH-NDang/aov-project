@@ -25,7 +25,6 @@ import {
   warehouseKind,
   type PublishedWarehouseRecord,
   type WarehouseEntry,
-  type WarehouseGroup,
   type WarehouseKind,
 } from "../../lib/warehouse-types"
 import "./warehouse-page.css"
@@ -34,13 +33,10 @@ import { WikiVersionPicker } from "../../components/wiki-version-picker"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { notFoundMeta, warehouseEntryMeta } from "../../lib/seo/page-meta"
 import { usePageHead } from "../../lib/seo/use-page-head"
-import { shelvedByUpdate } from "../../lib/patch-shop"
-import { testNotesPlace } from "../../lib/test-build"
 import { warehousePath } from "../../lib/wiki-catalog"
 
 /** The catalog until it loads; one array, so the lists made from it are not worked out again on every render. */
 const NO_ENTRIES: PublishedWarehouseRecord[] = []
-const NO_GROUPS: WarehouseGroup[] = []
 /** The entry of the catalog that is open, in whichever catalog is on screen. */
 const OPEN_ENTRY =
   '.shop-item-select[aria-pressed="true"], :is(.wiki-item-row, .wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card)[aria-current="true"]'
@@ -75,25 +71,8 @@ export default function WarehousePage() {
   const held = useRef<{ element: HTMLElement; top: number } | null>(null)
   const catalog = useQuery(warehouseCatalogQuery(kind, scope))
   const metadata = useQuery(warehouseGroupsQuery(kind, scope.locale))
-  const groups = metadata.data ?? NO_GROUPS
-  // A patch on the test server records only the places it changes, so its board is drawn from today's shop.
-  const onTest = kind === "items" && !!scope.shownPatch?.onTest
-  const today = useQuery({
-    ...warehouseCatalogQuery(kind, { ...scope, seasonId: null, patchVariantId: null }),
-    // The browser keeps one copy of each armory: the version the reader picked, not this one.
-    meta: undefined,
-    enabled: onTest,
-  })
-  const reading = catalog.isPending || (onTest && today.isPending)
-  const entries = useMemo(() => {
-    const read = catalog.data ?? NO_ENTRIES
-    if (!onTest || !today.data || !groups.length) return read
-    return shelvedByUpdate(
-      read.filter((entry) => entry.kind === "items"),
-      today.data.filter((entry) => entry.kind === "items"),
-      groups.map((entry) => entry.code),
-    )
-  }, [catalog.data, groups, onTest, today.data])
+  const entries = catalog.data ?? NO_ENTRIES
+  const groups = metadata.data ?? []
   // What the game has removed keeps its page; it is read beside the catalog and never holds the catalog up.
   const removedQuery = useQuery(warehouseRemovedQuery(kind, scope))
   const removedData = removedQuery.data ?? NO_ENTRIES
@@ -115,8 +94,7 @@ export default function WarehousePage() {
 
   usePageHead(
     selectedEntry
-      ? // Numbers still on the test server are not the ones a search should find.
-        { ...warehouseEntryMeta(kind, selectedEntry, scope.locale), noindex: scope.shownPatch?.onTest }
+      ? warehouseEntryMeta(kind, selectedEntry, scope.locale)
       : selectedId && catalog.isSuccess && removedSettled
         ? notFoundMeta(scope.locale, warehousePath(kind, selectedId), kind)
         : null,
@@ -221,20 +199,8 @@ export default function WarehousePage() {
       },
     ]),
   )
-  // What a patch on the test server takes out of the shop has no entry at that patch, so it opens in the patch's notes.
-  const rows = new Map(
-    changes.patches.flatMap((patch) => patch.rows.map((row) => [row.subject?.id, row.subject] as const)),
-  )
   for (const { id, name, kind } of changes.subjects.values()) {
-    if (!name || subjects.has(id) || entries.some((e) => e.id === id)) continue
-    const subject = onTest ? rows.get(id) : undefined
-    subjects.set(id, {
-      id,
-      name,
-      kind,
-      image: subject?.icon?.currentVersion?.url,
-      href: subject && scope.href(testNotesPlace("item", subject.code)),
-    })
+    if (name && !subjects.has(id) && !entries.some((e) => e.id === id)) subjects.set(id, { id, name, kind })
   }
 
   const version = (
@@ -253,7 +219,7 @@ export default function WarehousePage() {
           kind={kind}
           title={sectionName}
           entryOpen={!!selectedEntry}
-          count={reading ? undefined : entries.length}
+          count={catalog.isPending ? undefined : entries.length}
           version={version}
           showcase={(intro) =>
             kind === "enchantments" ? (
@@ -275,7 +241,7 @@ export default function WarehousePage() {
           params={params}
           onFilters={changeFilters}
           itemView={itemView}
-          loading={reading || metadata.isPending}
+          loading={catalog.isPending || metadata.isPending}
         />
         {metadata.isError && (
           <div className="wiki-warehouse-notice" role="status">
@@ -299,7 +265,7 @@ export default function WarehousePage() {
         <PatchChangesRow entries={[...subjects.values()]} failed={changes.failed} retry={changes.retry} />
         <div className="wiki-warehouse-body" data-detail={wide && selectedId ? "" : undefined}>
           <div ref={main} className="wiki-warehouse-main">
-            {reading ? (
+            {catalog.isPending ? (
               <WarehouseSkeleton kind={kind} layout={itemView.preferred} />
             ) : catalog.isError && !catalog.data ? (
               <div className="wiki-warehouse-empty wiki-mascot-state" role="status">
@@ -370,7 +336,7 @@ export default function WarehousePage() {
             order={order}
             kind={kind}
             groups={groups}
-            loading={reading || !removedSettled}
+            loading={catalog.isPending || !removedSettled}
             inline={wide}
             onClose={clearSelection}
             onSelect={select}

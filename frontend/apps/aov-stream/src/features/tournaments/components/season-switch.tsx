@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
@@ -17,6 +16,7 @@ import { competitionStatus } from "../../../lib/competition-model"
 import { circuitIdOf, seasonRows, type SeasonRow } from "../../../lib/directory-model"
 import { seasonName, shortCompetitionName } from "../../../lib/season-name"
 import { competitionCatalogQuery } from "../../../lib/tournament-api"
+import { useRestOpen } from "../../../lib/use-rest-open"
 import { Tip } from "../../../components/stream-tip"
 
 /**
@@ -27,9 +27,9 @@ export function SeasonSwitch({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [open, setOpen] = useState(false)
+  const rest = useRestOpen()
   // The seasons are read when they are asked for.
-  const catalog = useQuery({ ...competitionCatalogQuery, enabled: open })
+  const catalog = useQuery({ ...competitionCatalogQuery, enabled: rest.open })
   const circuit = circuitIdOf(view)
   const { tournament } = view.content
   // The page's head names it whole just below; the trail and the bars above it keep it short.
@@ -44,9 +44,10 @@ export function SeasonSwitch({ view }: { view: CompetitionView }) {
   const rows = seasonRows((catalog.data ?? []).filter((item) => circuitIdOf(item) === circuit))
   const tab = params.get("tab")
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
-        <Tip label={short !== tournament.name ? tournament.name : undefined}>
+    <DropdownMenu modal={false} open={rest.open} onOpenChange={rest.onOpenChange}>
+      {/* The tip goes round the trigger: inside it, it would keep the press and the pointer from the menu. */}
+      <Tip label={short !== tournament.name ? tournament.name : undefined} disabled={rest.open}>
+        <DropdownMenuTrigger asChild {...rest.trigger}>
           <button
             type="button"
             className="wy-switch"
@@ -55,14 +56,15 @@ export function SeasonSwitch({ view }: { view: CompetitionView }) {
             <span>{short}</span>
             <StreamIcon name="chevronRight" size={14} />
           </button>
-        </Tip>
-      </DropdownMenuTrigger>
+        </DropdownMenuTrigger>
+      </Tip>
       <DropdownMenuContent
         align="start"
         sideOffset={6}
         collisionPadding={12}
         className="hub-popover wy-menu"
         drawerTitle={text("Chọn mùa giải", "Choose a season")}
+        {...rest.content}
       >
         {rows.length ? (
           rows.map((row) => (

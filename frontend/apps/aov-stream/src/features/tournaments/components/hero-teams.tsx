@@ -134,7 +134,7 @@ function TeamTable({ data, hero, teams }: { data: StatsData; hero: HeroRecord["h
           <TeamLine key={team.teamId} data={data} hero={hero} team={team} />
         ))}
       </FigureTable>
-      <FoldButton fold={fold} more={text(`Xem cả ${teams.length} đội`, `Show all ${teams.length} teams`)} />
+      <FoldButton fold={fold} more={text(`Xem thêm ${fold.rest} đội`, `Show ${fold.rest} more teams`)} />
     </>
   )
 }

@@ -9,6 +9,7 @@ import {
   heroFate,
   heroList,
   heroStaff,
+  heroWing,
   seasonColumns,
   tellsDraft,
   tellsSeason,
@@ -25,7 +26,7 @@ import { HeroNumbers } from "./hero-numbers"
 import { HeroTeams } from "./hero-teams"
 import { HeroTurnGrid } from "./hero-turn-grid"
 import { HeroWeeks } from "./hero-weeks"
-import { HeroWings } from "./hero-wings"
+import { HeroWingPage, HeroWings } from "./hero-wings"
 import type { StatsData } from "./stats-data"
 import { StatsWhole } from "./stats-whole"
 import "./stats-hero.css"
@@ -43,7 +44,12 @@ export function useHeroSteps(data: StatsData, record: HeroRecord | null, place: 
     if (!line) return null
     const list = heroList(place.list, line)
     return {
-      to: statsHref(data.view.id, { hero: line.hero, list, scope, sort: list ? sort : undefined }),
+      to: statsHref(data.view.id, {
+        hero: line.hero,
+        list: list ?? heroWing(place.list),
+        scope,
+        sort: list ? sort : undefined,
+      }),
       name: line.hero.name,
     }
   }
@@ -103,6 +109,7 @@ export function StatsHero({ data, record, place }: Props) {
   const { text, languageTag } = useStreamLocale()
   const fate = heroFate(record, data.counted)
   const list = heroList(place.list, fate)
+  const wing = fate.picks > 0 ? heroWing(place.list) : null
   const { name } = record.hero
   const competition = data.view.content.tournament.name
   const title = heroTitle(name, fate, list, (count) => gamesText(count, text, languageTag), text)
@@ -112,6 +119,8 @@ export function StatsHero({ data, record, place }: Props) {
       <HeroHead data={data} record={record} fate={fate} />
       {list ? (
         <HeroLists data={data} record={record} list={list} />
+      ) : wing ? (
+        <HeroWingPage data={data} record={record} wing={wing} />
       ) : fate.present > 0 ? (
         <Analysis data={data} record={record} fate={fate} />
       ) : (

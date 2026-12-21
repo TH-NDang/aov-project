@@ -120,7 +120,7 @@ export function heroLine({ hero, picks, bans }: HeroRecord): HeroLine {
   }
 }
 
-/** What became of a hero in the games counted: what a bar as long as all of them is made of. */
+/** What became of a hero in the games counted, each game counted once. */
 export type Fate = {
   games: number
   picks: number
@@ -134,15 +134,6 @@ export type Fate = {
 /** The games of which nobody knows whether they banned a hero. */
 export const unknownGames = ({ games, shown }: Counted, { presence, seen }: Pick<HeroLine, "presence" | "seen">) =>
   games - shown - (presence - seen)
-
-export const lineFate = (line: HeroLine, counted: Counted): Fate => ({
-  games: counted.games,
-  picks: line.picks,
-  wins: line.wins,
-  losses: line.losses,
-  bans: line.bans,
-  unknown: unknownGames(counted, line),
-})
 
 export type HeroOrder = "presence" | "picks" | "wins" | "bans"
 

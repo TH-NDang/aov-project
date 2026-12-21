@@ -112,7 +112,7 @@ function InOrder({
   return (
     <Row
       name={text("Theo thứ tự lên", "In buying order")}
-      more={<FoldButton fold={fold} more={text(`Xem cả ${steps.length} món`, `Show all ${steps.length} items`)} />}
+      more={<FoldButton fold={fold} more={text(`Xem thêm ${fold.rest} món`, `Show ${fold.rest} more items`)} />}
     >
       {steps
         .filter((step) => shown.has(step))
