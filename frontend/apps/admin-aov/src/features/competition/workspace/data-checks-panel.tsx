@@ -15,6 +15,7 @@ import { STATUS_LABELS } from "@/features/esports/model/labels"
 import { seriesLabel } from "@/features/esports/model/series-label"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { LANE_LABELS } from "@/lib/lanes"
+import { LINE_STATUS_LABELS } from "../peek/peek-model"
 import { staffMovedTo, type DataIssue } from "./data-checks"
 import { plannedFromSeries } from "./outside-series"
 import { Chip, type Workspace, type WorkspaceFocus } from "./parts"
@@ -52,6 +53,18 @@ export function DataChecksPanel({
   const { issues, checking, teamName, nickname } = found
   const personName = (id: string) => ws.entry.content.people?.[id]?.name ?? "Người chưa rõ tên"
   const rowPlayer = (row: DocumentView<RosterMembershipContent>) => nickname(row.content.playerId)
+  /** A roster line by what tells it from the other line of a pair: its lane and standing, else its place. */
+  const rowHint = (row: DocumentView<RosterMembershipContent>, pair: DocumentView<RosterMembershipContent>[]) => {
+    const words = (line: DocumentView<RosterMembershipContent>) =>
+      [
+        line.content.lane && LANE_LABELS[line.content.lane].short,
+        line.content.status && LINE_STATUS_LABELS[line.content.status],
+      ]
+        .filter(Boolean)
+        .join(", ")
+    const own = words(row)
+    return own && pair.every((other) => other === row || words(other) !== own) ? own : `dòng ${pair.indexOf(row) + 1}`
+  }
   const fix = useMutation({
     mutationFn: async (action: () => Promise<unknown>) => action(),
     meta: { silent: true, successMessage: "Đã sửa." },
@@ -72,7 +85,7 @@ export function DataChecksPanel({
     ask(
       {
         title: `Bỏ dòng ${rowPlayer(row)} khỏi đội hình?`,
-        description: `${rowPlayer(row)} và ${rowPlayer(other)} có vẻ là cùng một người ở ${teamName(row.content.teamId)}. Dòng của ${rowPlayer(row)} vào thùng rác và khôi phục được; hồ sơ tuyển thủ giữ nguyên.`,
+        description: `${rowPlayer(row)} và ${rowPlayer(other)} ở ${teamName(row.content.teamId)} có vẻ là cùng một người. Dòng ${rowPlayer(row)} (${rowHint(row, [row, other])}) vào thùng rác và khôi phục được; hồ sơ tuyển thủ giữ nguyên.`,
         confirmLabel: "Bỏ dòng",
       },
       () => tournamentApi.remove("roster-memberships", row),
@@ -83,9 +96,9 @@ export function DataChecksPanel({
       case "STAFF_OFF_TEAMS": {
         const to = issue.suggestedTeamId
         return {
-          title: "Ban huấn luyện gắn với đội không tham dự",
-          detail: `${personName(issue.staff.pageId)} (${personRoleLabels[issue.staff.role]}) đang ở ${teamName(issue.staff.teamId)}, nên không hiện ở đội nào của giải.${
-            to ? "" : " Không có đội cùng tên trong giải: sửa ở bảng ban huấn luyện của đội."
+          title: "Ban huấn luyện ghi ở đội không tham dự",
+          detail: `${personName(issue.staff.pageId)} (${personRoleLabels[issue.staff.role]}) đang ghi ở ${teamName(issue.staff.teamId)}, một đội không có trong giải, nên không hiện ở đội nào.${
+            to ? "" : " Giải không có đội nào cùng tên: sửa ở bảng ban huấn luyện của đội."
           }`,
           fixes:
             to && record
@@ -112,10 +125,10 @@ export function DataChecksPanel({
       }
       case "ROSTER_SAME_PERSON":
         return {
-          title: "Có thể là một người hai dòng",
-          detail: `${rowPlayer(issue.rows[0])} và ${rowPlayer(issue.rows[1])} ở ${teamName(issue.teamId)} có tên trùng nhau. Gộp hai hồ sơ ở bảng sửa tuyển thủ nếu đúng là một người.`,
+          title: "Có thể một tuyển thủ bị ghi hai lần",
+          detail: `${rowPlayer(issue.rows[0])} và ${rowPlayer(issue.rows[1])} ở ${teamName(issue.teamId)} là hai hồ sơ có tên giống nhau. Nếu là một người, bỏ một dòng ở đây hoặc gộp hai hồ sơ ở “Mở hồ sơ”.`,
           fixes: issue.rows.map((row, index) => ({
-            label: `Bỏ dòng ${rowPlayer(row)}`,
+            label: `Bỏ dòng ${rowPlayer(row)} (${rowHint(row, issue.rows)})`,
             run: () => removeRow(row, issue.rows[1 - index]!),
           })),
           jumps: [{ label: "Mở hồ sơ", step: "teams", focus: { team: issue.teamId, open: "record" } }],
@@ -123,10 +136,10 @@ export function DataChecksPanel({
       case "PLAYS_WITHOUT_ROSTER": {
         const from = issue.rosterTeamId
         return {
-          title: "Đội đá trận chưa có đội hình",
+          title: "Đội có trận nhưng chưa có đội hình",
           detail: from
-            ? `${teamName(issue.teamId)} đá trận, còn đội hình lại nằm ở ${teamName(from)} (cùng tên, không đá trận nào).`
-            : `${teamName(issue.teamId)} có trận ở giải nhưng chưa có dòng đội hình nào.`,
+            ? `${teamName(issue.teamId)} có trận ở giải, còn đội hình lại ghi cho ${teamName(from)}, một đội cùng tên không có trận nào. Chuyển đội hình sang nếu là cùng một đội.`
+            : `${teamName(issue.teamId)} có trận ở giải nhưng chưa có tuyển thủ nào trong đội hình.`,
           fixes: from
             ? [
                 {
@@ -134,7 +147,7 @@ export function DataChecksPanel({
                   run: () =>
                     ask(
                       {
-                        title: "Chuyển đội hình sang đội đá trận?",
+                        title: "Chuyển đội hình sang đội có trận?",
                         description: `${issue.rosterRows.length} dòng đội hình: ${teamName(from)} → ${teamName(issue.teamId)}.`,
                         confirmLabel: "Chuyển đội hình",
                       },
@@ -155,45 +168,45 @@ export function DataChecksPanel({
       }
       case "GAMES_OUTSIDE_PATCH_RANGE":
         return {
-          title: "Ván ngoài phạm vi patch",
-          detail: `${issue.games} ván không thuộc dòng phiên bản nào${
-            issue.firstLineOn ? ` (dòng đầu tiên từ ${formatCalendarDate(issue.firstLineOn)})` : ""
-          }. Sửa các dòng phiên bản của giai đoạn, hoặc ghi patch riêng cho ván.`,
+          title: "Ván chưa thuộc patch nào",
+          detail: `${issue.games} ván không rơi vào dòng patch nào của giai đoạn${
+            issue.firstLineOn ? ` (dòng sớm nhất từ ${formatCalendarDate(issue.firstLineOn)})` : ""
+          }, nên chưa biết ván dùng tướng, trang bị và phù hiệu của bản nào. Sửa các dòng patch ở thể thức, hoặc chọn patch riêng cho ván.`,
           jumps: [{ label: "Mở thể thức", step: "format" }],
         }
       case "UNLINKED_MVP":
         return {
-          title: "MVP chưa liên kết tuyển thủ",
-          detail: `${issue.games} ván ghi tên MVP nhưng chưa trỏ tới hồ sơ tuyển thủ.`,
-          jumps: [{ label: "Mở Liên kết cần xem", to: "/link-review" }],
+          title: "MVP chưa gắn với hồ sơ tuyển thủ",
+          detail: `${issue.games} ván có tên MVP trong ghi chú nhưng chưa chọn tuyển thủ đó, nên trang tuyển thủ chưa đếm các lần MVP này.`,
+          jumps: [{ label: "Mở “Liên kết cần xem”", to: "/link-review" }],
         }
       case "SCORE_DIFFERS":
         return {
-          title: "Tỷ số lệch với ván đã ghi",
-          detail: `${issue.matches} trận có tỷ số khác số ván thắng của các ván đã ghi.`,
+          title: "Tỷ số trận khác với các ván đã ghi",
+          detail: `${issue.matches} trận có tỷ số không bằng số ván mỗi đội thắng trong các ván đã ghi.`,
           jumps: [{ label: "Xem các trận", step: "schedule", focus: { show: "SCORE_DIFFERS" } }],
         }
       case "SCORE_UNREAD":
         return {
           title: "Đã ghi đủ ván nhưng chưa có tỷ số",
-          detail: `${issue.matches} trận có các ván đã phân thắng bại mà chưa nhập tỷ số.`,
+          detail: `${issue.matches} trận đã có đội thắng ở mọi ván mà chưa nhập tỷ số trận.`,
           jumps: [{ label: "Nhập tỷ số", step: "schedule", focus: { show: "NO_SCORE", open: "results" } }],
         }
       case "ROSTER_LANES": {
         const lanes = (list: typeof issue.crowded) => list.map((lane) => LANE_LABELS[lane].short).join(", ")
         return {
-          title: "Đội hình chính lệch vị trí",
+          title: "Đội hình chính chưa đủ năm vị trí",
           detail: `${teamName(issue.teamId)}: ${[
-            ...(issue.crowded.length ? [`trùng ${lanes(issue.crowded)}`] : []),
-            ...(issue.empty.length ? [`thiếu ${lanes(issue.empty)}`] : []),
-          ].join(", ")}.`,
+            ...(issue.crowded.length ? [`nhiều người cùng ghi ${lanes(issue.crowded)}`] : []),
+            ...(issue.empty.length ? [`chưa ai ghi ${lanes(issue.empty)}`] : []),
+          ].join(", ")}. Sửa vị trí của người thi đấu chính trong đội hình.`,
           jumps: [{ label: "Mở đội hình", step: "teams", focus: { team: issue.teamId, open: "roster" } }],
         }
       }
       case "PLAYER_TWO_TEAMS":
         return {
-          title: "Một người thi đấu chính ở hai đội",
-          detail: `${nickname(issue.playerId)}: ${issue.teamIds.map(teamName).join(" và ")}.`,
+          title: "Một tuyển thủ thi đấu chính ở hai đội",
+          detail: `${nickname(issue.playerId)} là người thi đấu chính của cả ${issue.teamIds.map(teamName).join(" và ")}. Giữ ở một đội; ở đội kia đổi sang dự bị hoặc đã rời.`,
           jumps: issue.teamIds.map((team) => ({
             label: `Mở ${teamName(team)}`,
             step: "teams" as const,
@@ -203,8 +216,8 @@ export function DataChecksPanel({
       case "SERIES_OUTSIDE_PLAN": {
         const matches = plannedFromSeries(ws.plan, issue.series)
         return {
-          title: "Trận chưa nằm trong lịch",
-          detail: `${issue.series.length} trận của giải không có trong lịch: ${issue.series
+          title: "Trận đã tạo nhưng chưa có trong lịch",
+          detail: `${issue.series.length} trận đã tạo cho giải nhưng chưa nằm trong lịch, nên chưa tính vào bảng xếp hạng và nhánh đấu: ${issue.series
             .slice(0, 2)
             .map(
               (row) =>
@@ -233,20 +246,24 @@ export function DataChecksPanel({
       }
       case "STAGE_ORDER":
         return {
-          title: "Giai đoạn chưa theo thứ tự ngày đấu",
-          detail: `${ws.plan.stages.map((stage) => stage.name).join(" → ")} nên là ${issue.stages.map((stage) => stage.name).join(" → ")}.`,
-          fixes: [{ label: "Xếp theo ngày đấu", run: () => ws.change("stages", issue.stages) }],
+          title: "Giai đoạn chưa xếp theo ngày thi đấu",
+          detail: `Đang xếp ${ws.plan.stages.map((stage) => stage.name).join(" → ")}; theo ngày thi đấu là ${issue.stages.map((stage) => stage.name).join(" → ")}.`,
+          fixes: [{ label: "Xếp theo ngày thi đấu", run: () => ws.change("stages", issue.stages) }],
         }
       case "BRACKET_LOOSE":
         return {
           title: "Nhánh đấu chưa nối",
-          detail: `${issue.stageName}: ${issue.links} suất thắng thua đọc được từ kết quả.`,
+          detail: `${issue.stageName}: kết quả cho biết ${issue.links} chỗ đội thắng hoặc đội thua đi tiếp vào trận sau, nhưng nhánh chưa nối các chỗ đó.`,
           jumps: [{ label: "Nối nhánh", step: "schedule", focus: { stage: issue.stageCode } }],
         }
       case "OUTSIDE_DATES":
         return {
-          title: "Trận ngoài thời gian của giải",
-          detail: `${issue.matches} trận nằm ngoài ngày bắt đầu và kết thúc đã ghi.`,
+          title: "Có trận ngoài thời gian của giải",
+          detail: `${issue.matches} trận nằm ngoài ngày bắt đầu và kết thúc đã ghi${
+            record?.content.startsOn && record.content.endsOn
+              ? ` (${formatCalendarDate(record.content.startsOn)} – ${formatCalendarDate(record.content.endsOn)})`
+              : ""
+          }.`,
           fixes: record
             ? [
                 {
@@ -271,13 +288,13 @@ export function DataChecksPanel({
         }
       case "TEAM_TWICE":
         return {
-          title: "Một đội hai trận cùng giờ",
-          detail: `${teamName(issue.teamId)} có hai trận cùng một giờ đấu.`,
+          title: "Một đội có hai trận cùng giờ",
+          detail: `${teamName(issue.teamId)} có hai trận cùng một giờ thi đấu. Sửa giờ của một trận.`,
           jumps: [{ label: "Mở lịch", step: "schedule", focus: { key: issue.matchKeys[1], open: "times" } }],
         }
       case "STATUS_STALE":
         return {
-          title: "Trạng thái giải lệch ngày",
+          title: "Trạng thái giải không khớp với ngày",
           detail: `${issue.reason} nhưng giải đang ghi "${STATUS_LABELS[record?.content.status ?? "UNKNOWN"]}".`,
           fixes: record
             ? [
@@ -365,7 +382,7 @@ export function DataChecksPanel({
       )}
       {issues.length > SHOWN && (
         <button type="button" className="type-body w-full px-5 py-2 text-left underline" onClick={() => setAll(!all)}>
-          {all ? "Thu gọn" : `Xem ${issues.length - SHOWN} lỗi khác`}
+          {all ? "Thu gọn" : `Xem thêm ${issues.length - SHOWN} việc`}
         </button>
       )}
       {missing.length > 0 && (
@@ -380,10 +397,10 @@ export function DataChecksPanel({
                 <span className="min-w-0 flex-1">
                   <span className="type-body block">{check.label}</span>
                   <span className="type-meta block">
-                    {check.detail}, ở {STEP_LABELS[check.step]}
+                    {check.detail}. Sửa ở “{STEP_LABELS[check.step]}”.
                   </span>
                 </span>
-                {check.required && <Chip tone="warn">Cần để công bố</Chip>}
+                {check.required && <Chip tone="warn">Cần để xuất bản</Chip>}
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </button>
             </li>

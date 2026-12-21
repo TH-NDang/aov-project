@@ -190,7 +190,7 @@ function ToPublish({ ws, children }: { ws: Workspace; children: string }) {
     <Notice>
       {children}{" "}
       <button type="button" className="underline" onClick={() => ws.go("publish")}>
-        Mở Kiểm tra và công bố
+        Mở “Kiểm tra và xuất bản”
       </button>
     </Notice>
   )

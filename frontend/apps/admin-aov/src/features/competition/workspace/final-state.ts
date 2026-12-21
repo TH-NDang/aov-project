@@ -430,9 +430,9 @@ export function finalStateText(state: FinalState): string {
     case "FULL":
       return `Đã đủ ${state.teams} đội`
     case "SUGGESTED":
-      return `${state.lines} gợi ý chưa điền`
+      return `${state.lines} thứ hạng gợi ý chưa điền`
     case "CONFLICT":
-      return "Kết quả chưa khớp"
+      return "Thứ hạng chưa khớp kết quả"
     case "PARTIAL":
       return `${state.placed}/${state.teams} đội có hạng`
     case "RESULT_ONLY":
@@ -444,7 +444,7 @@ export function finalStateText(state: FinalState): string {
     case "WAITING":
       return "Chờ giải kết thúc"
     case "EMPTY":
-      return "Chưa có"
+      return "Chưa có thứ hạng"
   }
 }
 

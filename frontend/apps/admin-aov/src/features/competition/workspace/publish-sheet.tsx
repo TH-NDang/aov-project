@@ -45,15 +45,15 @@ export function PublishSheet({
   const published = !!entry.publishedAt
   return (
     <SideSheet
-      title="Kiểm tra và công bố"
-      about="Việc còn lại, thay đổi chưa công bố và các ván chờ xuất bản"
+      title="Kiểm tra và xuất bản"
+      about="Việc còn phải làm, thay đổi chưa xuất bản và các ván chờ xuất bản"
       width="wide"
       meta={
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {published ? (
             <>
               <span>
-                Công bố lần cuối <LocalTime value={entry.publishedAt} />
+                Xuất bản lần cuối <LocalTime value={entry.publishedAt} />
               </span>
               <a
                 className="inline-flex items-center gap-1 underline"
@@ -65,7 +65,7 @@ export function PublishSheet({
               </a>
             </>
           ) : (
-            "Chưa công bố"
+            "Chưa xuất bản"
           )}
         </span>
       }
@@ -81,7 +81,7 @@ export function PublishSheet({
                 disabled={ws.busy}
                 onClick={onWithdraw}
               >
-                Gỡ khỏi trang công khai
+                Ngừng xuất bản
               </Button>
             ) : (
               <span className="max-sm:hidden" />
@@ -89,10 +89,10 @@ export function PublishSheet({
             <Button
               type="button"
               disabled={ws.busy || blocked || (ws.dirty && !access.canWrite)}
-              title={blocked ? "Còn mục bắt buộc chưa xong" : undefined}
+              title={blocked ? "Còn việc bắt buộc chưa xong ở “Cần làm”" : undefined}
               onClick={onPublish}
             >
-              <Send aria-hidden /> {published ? "Cập nhật bản công bố" : "Công bố giải đấu"}
+              <Send aria-hidden /> {published ? "Xuất bản lại" : "Xuất bản giải đấu"}
             </Button>
           </div>
         ) : (
@@ -102,7 +102,7 @@ export function PublishSheet({
     >
       <DataChecksPanel ws={ws} record={record} found={found} missing={missing} />
       {pending.length > 0 && (
-        <SheetSection title="Thay đổi chưa công bố" meta={pending.length}>
+        <SheetSection title="Thay đổi chưa xuất bản" meta={pending.length}>
           <ul className="space-y-1 px-5 pb-3">
             {pending.slice(0, SHOWN_CHANGES).map((change, index) => (
               <li key={index} className="type-body">

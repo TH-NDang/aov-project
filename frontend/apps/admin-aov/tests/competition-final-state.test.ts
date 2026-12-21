@@ -54,7 +54,7 @@ const rows = (read: ReturnType<typeof outcome>) =>
   read.rows.map(({ state, place, teamId }) => [state, place ?? "", teamId ?? "?"].join(" "))
 
 test("a finished tournament without final places counts the teams the matches place", () => {
-  assert.deepEqual(label(outcome(played, { result: result("A") })), ["4 gợi ý chưa điền", "todo"])
+  assert.deepEqual(label(outcome(played, { result: result("A") })), ["4 thứ hạng gợi ý chưa điền", "todo"])
 })
 
 test("a final table that holds every team is complete", () => {
@@ -78,11 +78,11 @@ test("awards without a result and places are named as such", () => {
 })
 
 test("a finished tournament with nothing recorded has nothing yet", () => {
-  assert.deepEqual(label(outcome([])), ["Chưa có", "todo"])
+  assert.deepEqual(label(outcome([])), ["Chưa có thứ hạng", "todo"])
 })
 
 test("a recorded champion the matches contradict is a conflict, not a suggestion", () => {
-  assert.deepEqual(label(outcome(played, { result: result("C") })), ["Kết quả chưa khớp", "todo"])
+  assert.deepEqual(label(outcome(played, { result: result("C") })), ["Thứ hạng chưa khớp kết quả", "todo"])
 })
 
 test("a final table that leaves out teams nothing places counts those it has", () => {

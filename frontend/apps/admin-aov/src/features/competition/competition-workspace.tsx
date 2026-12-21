@@ -257,9 +257,9 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
       setDraftVersion(value.version)
       setNotice(
         action === "publish"
-          ? "Đã công bố."
+          ? "Đã xuất bản giải."
           : action === "withdraw"
-            ? "Đã gỡ khỏi trang công khai."
+            ? "Đã ngừng xuất bản giải."
             : action === "materialize"
               ? "Đã mở nhập kết quả cho các cặp đã xác định."
               : "Đã lưu bản nháp.",
@@ -395,11 +395,11 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
         ...(pending.length > 6 ? [`và ${pending.length - 6} thay đổi khác`] : []),
       ]
       const confirmed = await confirmAction({
-        title: "Cập nhật bản công bố?",
+        title: "Xuất bản lại giải?",
         description: lines.length
           ? `Trang công khai sẽ đổi: ${lines.join("; ")}.`
           : "Trang công khai sẽ được chụp lại từ bản nháp hiện tại.",
-        confirmLabel: "Cập nhật",
+        confirmLabel: "Xuất bản lại",
       })
       if (!confirmed) return
     }
@@ -407,9 +407,9 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
   }
   const withdraw = async () => {
     const confirmed = await confirmAction({
-      title: "Gỡ giải khỏi trang công khai?",
-      description: "Người xem sẽ không còn thấy giải này cho tới khi bạn công bố lại. Bản nháp được giữ nguyên.",
-      confirmLabel: "Gỡ khỏi trang công khai",
+      title: "Ngừng xuất bản giải?",
+      description: "Người xem sẽ không còn thấy giải này cho tới khi bạn xuất bản lại. Bản nháp được giữ nguyên.",
+      confirmLabel: "Ngừng xuất bản",
     })
     if (confirmed) mutate.mutate("withdraw")
   }
