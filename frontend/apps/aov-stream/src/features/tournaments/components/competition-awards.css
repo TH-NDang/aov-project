@@ -72,6 +72,40 @@
   color: var(--hub-text-soft);
   font-weight: 600;
 }
+/* A line-up in one row, where a page gives it the width: the title over a thin rule, each lane heading its column. */
+.tn-awards[data-wide] > [data-row] {
+  grid-column: 1 / -1;
+}
+.tn-awards [data-row] > dt {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hub-border);
+}
+.tn-awards [data-row] ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 16px;
+}
+.tn-award[data-column] {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.tn-award-head {
+  display: flex;
+  min-width: 0;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tn-award-head > svg {
+  flex: none;
+}
 .tn-award a:hover {
   color: var(--hub-text);
   text-decoration: underline;

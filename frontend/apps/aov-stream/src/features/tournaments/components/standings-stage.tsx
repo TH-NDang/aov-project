@@ -9,7 +9,14 @@ import { placeZones, type PlaceZones } from "../../../lib/place-zones"
 import { LEAST_RACE } from "../../../lib/race-model"
 import { legStops, type LegStop } from "../../../lib/leg-stops"
 import { groupWords } from "../../../lib/standing-words"
-import { hasDraws, laterStages, standingGroups, tableOver, type StandingGroup } from "../../../lib/standings-model"
+import {
+  hasDraws,
+  laterStages,
+  stagesAlongside,
+  standingGroups,
+  tableOver,
+  type StandingGroup,
+} from "../../../lib/standings-model"
 import { movement, type SteppedTable } from "../../../lib/standings-steps"
 import { stageAnchor } from "./standings-anchors"
 import { useShownStep, type ShownStep } from "./standings-address"
@@ -193,8 +200,12 @@ export function StandingsStage({
   const raced = groups.map(({ rows }) => steps.length >= LEAST_RACE && rows.length >= LEAST_RACE)
   const [pointed, setPointed] = useState<string | null>(null)
   const over = tableOver(view, table)
-  // A stage that seeds a later one hands out no medals: its zones already say where its first places went.
-  const ends = useMemo(() => laterStages(view, stage.code).length === 0, [view, stage.code])
+  // A stage that seeds a later one hands out no medals: its zones already say where its first places went. Nor does
+  // one of the groups played side by side, whose first places share a place of the competition.
+  const ends = useMemo(
+    () => laterStages(view, stage.code).length === 0 && stagesAlongside(view, stage.code).length === 0,
+    [view, stage.code],
+  )
   const alone = groups.length === 1
   const zones = useMemo(
     () => groups.map(({ rows }) => placeZones(view, stage, rows, over, alone)),

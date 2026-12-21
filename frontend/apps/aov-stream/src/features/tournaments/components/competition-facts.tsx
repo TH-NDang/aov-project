@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { Fragment, type ReactNode } from "react"
 import type { CompetitionView } from "@aov/community-contracts"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { isValidTimeZone, timeZoneLabel, useUserTimeZone, utcOffsetLabel } from "@aov/ui/lib/time-zone"
@@ -14,6 +14,8 @@ import { CompetitionLinks } from "./competition-links"
 import { CompetitionCorrections } from "./source-corrections"
 import "./competition-facts.css"
 
+type Venue = CompetitionView["content"]["plan"]["venues"][number]
+
 /**
  * Who runs a competition, how and where it is played, where its facts come from and what those pages get wrong. The
  * circuit it is a season of and its prize pool stand in the head of the page, so they are not said again here. `wide`
@@ -25,6 +27,22 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
   const now = useNow()
   const { tournament, plan, organizer } = view.content
   const venues = plan.venues.filter((venue) => venue.name || venue.city)
+  // Places in one city are listed under it once, in the order the first of them comes.
+  const cities: {
+    key: string
+    country: string | null | undefined
+    city: string | null | undefined
+    places: Venue[]
+  }[] = []
+  // A place that names no country is in the one the event is played in, where that is a country.
+  const home = tournament.region && /^[A-Z]{2}$/.test(tournament.region) ? tournament.region : null
+  venues.forEach((venue, index) => {
+    const country = venue.country || home
+    const key = venue.city ? `${country ?? ""}:${venue.city}` : `${index}`
+    const known = cities.find((item) => item.key === key)
+    if (known) known.places.push(venue)
+    else cities.push({ key, country, city: venue.city, places: [venue] })
+  })
   // Every time on the page is shown in the reader's zone; the schedule's own is worth a line only where it differs. Clocks
   // that change with the season may agree on one day and not another, so both are read now while the event is played,
   // at noon of its first day before it starts, and at noon of its last once it is over.
@@ -61,19 +79,37 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
       text("Địa điểm", "Venue"),
       venues.length > 0 && (
         <ul className="tn-venues">
-          {venues.map((venue, index) => {
-            const stage = venues.length > 1 && venue.stageCode ? stageOf(venue.stageCode) : null
-            const start = venue.startsOn && dayMonth(venue.startsOn, languageTag)
-            const end = venue.endsOn && dayMonth(venue.endsOn, languageTag)
-            const days = start && end && start !== end ? `${start} – ${end}` : start || end
-            // The city leads; the venue's own name, or the part of the event played there, goes under it.
-            const under = [venue.city ? venue.name : null, stage && stageName(stage)].filter(Boolean).join(", ")
+          {cities.map(({ key, country, city, places }) => {
+            const days = (venue: Venue) => {
+              const start = venue.startsOn && dayMonth(venue.startsOn, languageTag)
+              const end = venue.endsOn && dayMonth(venue.endsOn, languageTag)
+              return start && end && start !== end ? `${start} – ${end}` : start || end
+            }
+            // What is played at a place: its own name under the city, and the part of the event where there are several.
+            const under = (venue: Venue) => {
+              const stage = venues.length > 1 && venue.stageCode ? stageOf(venue.stageCode) : null
+              return [city ? venue.name : null, stage && stageName(stage)].filter(Boolean).join(", ")
+            }
+            // The city leads once; each place in it goes under it, with its own days where there are several.
+            const alone = places.length === 1 ? places[0]! : null
+            const own = alone && days(alone)
             return (
-              <li key={index}>
-                <RegionMark code={venue.country} />
-                <strong>{venue.city || venue.name}</strong>
-                {days && <span className="tn-venue-days">{days}</span>}
-                {under && <small>{under}</small>}
+              <li key={key} data-flag={country ? "" : undefined}>
+                <RegionMark code={country} />
+                <strong>{city || alone?.name}</strong>
+                {own && <span className="tn-venue-days">{own}</span>}
+                {places.map((venue, index) => {
+                  const line = under(venue)
+                  const when = !alone && days(venue)
+                  return (
+                    (line || when) && (
+                      <Fragment key={index}>
+                        <small>{line}</small>
+                        {when && <span className="tn-venue-days">{when}</span>}
+                      </Fragment>
+                    )
+                  )
+                })}
               </li>
             )
           })}

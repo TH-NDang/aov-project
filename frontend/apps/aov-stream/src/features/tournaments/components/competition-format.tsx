@@ -65,8 +65,30 @@ function Patch({ patch }: { patch: StagePatch }) {
   )
 }
 
-/** The rules of a stage as short lines, each said once; `board` where the stage is played on records. */
-function stageRules(stage: CompetitionStage, board: RecordBoard | null, text: (vi: string, en: string) => string) {
+/** One card of the format: a stage, or groups played side by side alike, which share it. */
+type FormatCard = {
+  key: string
+  names: string[]
+  from: string | null
+  to: string | null
+  type: string | null | undefined
+  bestOf: number
+  rules: string[]
+  patches: StagePatch[]
+  /** What the card says, to tell whether the next stage says the same. */
+  same: string
+}
+
+/**
+ * The rules of a stage as short lines, each said once; `board` where the stage is played on records. `several` where
+ * the lines speak for groups played alike side by side, each sending its own teams on.
+ */
+function stageRules(
+  stage: CompetitionStage,
+  board: RecordBoard | null,
+  text: (vi: string, en: string) => string,
+  several = false,
+) {
   // A Swiss stage stored as a round robin keeps none of a round robin's rules.
   const roundRobin = stage.format === "ROUND_ROBIN" && !board
   return [
@@ -78,10 +100,15 @@ function stageRules(stage: CompetitionStage, board: RecordBoard | null, text: (v
     roundRobin && stage.legs > 1 && text(`Đấu ${stage.legs} lượt`, `${stage.legs} legs`),
     roundRobin &&
       stage.advance > 0 &&
-      text(
-        `${stage.advance} đội đi tiếp`,
-        `${stage.advance} ${stage.advance === 1 ? "team advances" : "teams advance"}`,
-      ),
+      (several
+        ? text(
+            `Mỗi bảng ${stage.advance} đội đi tiếp`,
+            `${stage.advance} ${stage.advance === 1 ? "team" : "teams"} of each group advance`,
+          )
+        : text(
+            `${stage.advance} đội đi tiếp`,
+            `${stage.advance} ${stage.advance === 1 ? "team advances" : "teams advance"}`,
+          )),
     roundRobin &&
       stage.tieBreakers.length > 0 &&
       text("Bằng điểm thì xét ", "Level on points: ") +
@@ -104,7 +131,8 @@ function stageRules(stage: CompetitionStage, board: RecordBoard | null, text: (v
 
 /**
  * How a competition is played, as one board read left to right in time: each stage over the columns of the game
- * updates used in it, its own rules under its name, and the rules every stage shares said once at the foot.
+ * updates used in it, its own rules under its name, and the rules every stage shares said once at the foot. Groups
+ * played side by side on the same days, rules and updates make one card under all their names.
  */
 export function CompetitionFormat({ view }: { view: CompetitionView }) {
   const { text, languageTag } = useStreamLocale()
@@ -113,47 +141,68 @@ export function CompetitionFormat({ view }: { view: CompetitionView }) {
   const phases = new Map(stagePhases(view).map((phase) => [phase.stage.code, phase]))
   const day = (value: string) => formatCalendarDate(value, undefined, languageTag)
   const patched = plan.stages.some((stage) => !!stage.patches?.length)
-  const stages = playedOrder(plan.stages, plan.matches).map((stage) => {
+  const cards: FormatCard[] = []
+  for (const stage of playedOrder(plan.stages, plan.matches)) {
     const board = recordBoard(view, stage)
-    return { stage, board, rules: stageRules(stage, board, text) }
-  })
-  const shared = stages[0]!.rules.filter(
-    (rule) => stages.length > 1 && stages.every(({ rules }) => rules.includes(rule)),
-  )
-  const columns = stages.reduce((sum, { stage }) => sum + Math.max(1, stage.patches?.length ?? 0), 0)
+    const phase = phases.get(stage.code)
+    const type = board
+      ? text(`Swiss (${board.rounds} lượt)`, `Swiss (${board.rounds} rounds)`)
+      : codeName(STAGE_FORMAT_NAMES, stage.format, text)
+    const rules = stageRules(stage, board, text)
+    const patches = (stage.patches ?? []).map((patch) =>
+      patch.label?.trim() === stageName(stage.name) ? { ...patch, label: null } : patch,
+    )
+    const from = phase?.startsOn ?? null
+    const to = phase?.endsOn ?? null
+    const same = JSON.stringify([from, to, type, stage.bestOf, rules, patches])
+    const last = cards.at(-1)
+    // Groups played alike side by side share a card, whose lines then speak for each of them.
+    if (last?.same === same) {
+      last.names.push(stageName(stage.name))
+      last.rules = stageRules(stage, board, text, true)
+    } else
+      cards.push({
+        key: stage.code,
+        names: [stageName(stage.name)],
+        from,
+        to,
+        type,
+        bestOf: stage.bestOf,
+        rules,
+        patches,
+        same,
+      })
+  }
+  const shared = cards[0]!.rules.filter((rule) => cards.length > 1 && cards.every(({ rules }) => rules.includes(rule)))
+  const columns = cards.reduce((sum, { patches }) => sum + Math.max(1, patches.length), 0)
+  const names = new Intl.ListFormat(languageTag, { type: "conjunction" })
   let at = 1
   return (
     <Section title={patched ? text("Thể thức và bản cập nhật", "Format and game updates") : text("Thể thức", "Format")}>
       <div className="tn-format-board" style={{ "--format-columns": columns } as CSSProperties}>
-        {stages.map(({ stage, board, rules }) => {
-          const phase = phases.get(stage.code)
-          const span = Math.max(1, stage.patches?.length ?? 0)
+        {cards.map((card) => {
+          const span = Math.max(1, card.patches.length)
           const column = at
           at += span
-          const type = board
-            ? text(`Swiss (${board.rounds} lượt)`, `Swiss (${board.rounds} rounds)`)
-            : codeName(STAGE_FORMAT_NAMES, stage.format, text)
-          const own = rules.filter((rule) => !shared.includes(rule))
+          const own = card.rules.filter((rule) => !shared.includes(rule))
           return (
             <section
-              key={stage.code}
+              key={card.key}
               className="tn-format-stage"
               style={{ "--stage-column": column, "--stage-span": span } as CSSProperties}
             >
               <header>
-                <h3>{stageName(stage.name)}</h3>
+                <h3>{names.format(card.names)}</h3>
                 <p>
-                  {phase?.startsOn && phase.endsOn && (
+                  {card.from && card.to && (
                     <span>
                       <StreamIcon name="calendar" size={14} />
-                      {phase.startsOn === phase.endsOn
-                        ? day(phase.startsOn)
-                        : `${day(phase.startsOn)} – ${day(phase.endsOn)}`}
+                      {card.from === card.to ? day(card.from) : `${day(card.from)} – ${day(card.to)}`}
                     </span>
                   )}
-                  {type && <span>{type}</span>}
+                  {card.type && <span>{card.type}</span>}
                   <span>
-                    <BestOf games={stage.bestOf} />
+                    <BestOf games={card.bestOf} />
                   </span>
                 </p>
               </header>
@@ -164,13 +213,10 @@ export function CompetitionFormat({ view }: { view: CompetitionView }) {
                   ))}
                 </ul>
               )}
-              {!!stage.patches?.length && (
+              {card.patches.length > 0 && (
                 <ul className="tn-format-patches" aria-label={text("Bản cập nhật đã dùng", "Game updates used")}>
-                  {stage.patches.map((patch, index) => (
-                    <Patch
-                      key={index}
-                      patch={patch.label?.trim() === stageName(stage.name) ? { ...patch, label: null } : patch}
-                    />
+                  {card.patches.map((patch, index) => (
+                    <Patch key={index} patch={patch} />
                   ))}
                 </ul>
               )}
