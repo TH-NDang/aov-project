@@ -523,6 +523,7 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
               found={found}
               checks={checks}
               pending={pending}
+              upToDate={!!entry.publishedAt && published.isSuccess && !pending.length && !dirty}
               onPublish={() => void publish()}
               onWithdraw={() => void withdraw()}
               onClose={closeCheck}

@@ -23,6 +23,7 @@ export function PublishSheet({
   found,
   checks,
   pending,
+  upToDate = false,
   onPublish,
   onWithdraw,
   onClose,
@@ -33,6 +34,8 @@ export function PublishSheet({
   found: DataIssues
   checks: WorkspaceCheck[]
   pending: PendingChange[]
+  /** Whether the public page already shows everything the draft holds, so publishing again changes nothing. */
+  upToDate?: boolean
   onPublish: () => void
   onWithdraw: () => void
   onClose: () => void
@@ -86,17 +89,21 @@ export function PublishSheet({
             ) : (
               <span className="max-sm:hidden" />
             )}
-            <Button
-              type="button"
-              disabled={ws.busy || blocked || (ws.dirty && !access.canWrite)}
-              title={blocked ? "Còn việc bắt buộc chưa xong ở “Cần làm”" : undefined}
-              onClick={onPublish}
-            >
-              <Send aria-hidden /> {published ? "Xuất bản lại" : "Xuất bản giải đấu"}
-            </Button>
+            <span className="flex items-center justify-end gap-3 max-sm:flex-col-reverse max-sm:items-stretch">
+              {upToDate && <span className="type-meta">Không có thay đổi nào chưa xuất bản.</span>}
+              <Button
+                type="button"
+                variant={upToDate ? "outline" : "default"}
+                disabled={ws.busy || blocked || (ws.dirty && !access.canWrite)}
+                title={blocked ? "Còn việc bắt buộc chưa xong ở “Cần làm”" : undefined}
+                onClick={onPublish}
+              >
+                <Send aria-hidden /> {published ? "Xuất bản lại" : "Xuất bản giải đấu"}
+              </Button>
+            </span>
           </div>
         ) : (
-          <p className="type-meta">Tài khoản của bạn chưa có quyền công bố.</p>
+          <p className="type-meta">Tài khoản của bạn chưa có quyền xuất bản.</p>
         )
       }
     >
