@@ -63,15 +63,28 @@ test("a cell opens its game on the step that records the part", async () => {
 
 test("the head of a column narrows the board to the games that lack the part", async () => {
   const kept = await board()
-  await click(button("Phụ trợ1/2"))
+  await click(button("Phụ trợ: 1/2 ván còn thiếu"))
   assert.deepEqual(kept, [{ show: "spells" }])
 })
 
 test("a narrowed board shows those games alone, and the head of the column shows all again", async () => {
   const kept = await board({ show: "spells" })
   assert.equal(rows().length, 1)
-  await click(button("Phụ trợ1/2"))
+  await click(button("Phụ trợ: 1/2 ván còn thiếu"))
   assert.deepEqual(kept, [{ show: undefined }])
+})
+
+test("the head of a column says how many games lack the part, and shows a check when none does", async () => {
+  await board()
+  assert.equal(button("Phụ trợ: 1/2 ván còn thiếu")?.querySelector(".rec-part-count")?.textContent, "1")
+  assert.ok(button("Kết quả: mọi ván đã có")?.querySelector(".rec-part-count svg"))
+})
+
+test("a published game is marked quietly, a game that waits says what it waits for", async () => {
+  await board()
+  const states = rows().map((row) => row.querySelector(".rec-state"))
+  assert.equal(states[0]?.querySelector(".sr-only")?.textContent, "Đã xuất bản")
+  assert.equal(states[1]?.querySelector(".sr-only"), null)
 })
 
 test("one button goes on with the next game that needs something, and says which", async () => {

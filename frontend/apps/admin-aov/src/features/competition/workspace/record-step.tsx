@@ -127,6 +127,13 @@ export function RecordStep({ ws }: { ws: Workspace }) {
         <ToPublish ws={ws}>Trang công khai vẫn hiện bản cũ của các ván này cho tới khi xuất bản lại.</ToPublish>
       )}
 
+      {!compact && shown.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <RecordingGuideButton year={year} />
+          <Legend />
+        </div>
+      )}
+
       {!shown.length ? (
         <p className="type-body rounded-lg border border-dashed px-4 py-6 text-center text-muted-foreground">
           {part ? `Mọi ván đã có ${boardPartWord(part)}.` : "Không có ván nào ở nhóm này."}
@@ -142,7 +149,6 @@ export function RecordStep({ ws }: { ws: Workspace }) {
           filter={filter}
           onFilter={setFilter}
           open={open}
-          year={year}
         />
       )}
       <InfiniteScroll query={loader} label="Đang tải thêm trận" />
@@ -164,10 +170,10 @@ function filterOptions(totals: BoardTotals, filter: BoardFilter, parts: readonly
   return [...states, ...lacking].filter(({ value, count }) => value === "ALL" || value === filter || count > 0)
 }
 
-/** What the three looks of a cell say. */
+/** What the three looks of a cell say, and the number at the head of a column. */
 function Legend() {
   return (
-    <ul className="type-meta flex flex-wrap items-center gap-x-3 gap-y-1" aria-label="Chú thích bảng">
+    <ul className="type-meta flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Chú thích bảng">
       {(
         [
           ["done", "Đã có"],
@@ -182,6 +188,12 @@ function Legend() {
           {label}
         </li>
       ))}
+      <li className="flex items-center gap-1.5">
+        <span className="rec-part-count" data-left aria-hidden>
+          3
+        </span>
+        Số ván còn thiếu, bấm tên cột để lọc
+      </li>
     </ul>
   )
 }
@@ -259,10 +271,11 @@ function MatchName({ ws, match }: { ws: Workspace; match: BoardMatch }) {
 
 function GameState({ game }: { game: BoardGame }) {
   const { label, icon: Icon } = STATES[game.state]
+  const quiet = game.state === "confirmed"
   return (
     <span className="rec-state" data-state={game.state} title={STATE_LABELS[game.state]}>
       <Icon size={14} aria-hidden />
-      {label}
+      <span className={quiet ? "sr-only" : undefined}>{label}</span>
     </span>
   )
 }
@@ -291,7 +304,6 @@ function BoardTable({
   filter,
   onFilter,
   open,
-  year,
 }: {
   ws: Workspace
   rows: readonly BoardMatch[]
@@ -300,8 +312,6 @@ function BoardTable({
   filter: BoardFilter
   onFilter: (filter: BoardFilter) => void
   open: OpenGame
-  /** The year of the tournament, whose rules the guide opens at. */
-  year: number | null
 }) {
   return (
     <table className="rec-board">
@@ -315,29 +325,29 @@ function BoardTable({
       </colgroup>
       <thead>
         <tr>
-          <th scope="col">
-            <span className="flex flex-col items-start gap-1">
-              <RecordingGuideButton year={year} />
-              <Legend />
-              Trận
-            </span>
-          </th>
+          <th scope="col">Trận</th>
           <th scope="col">Ván</th>
           {parts.map((part) => {
             const { done, total } = totals.parts[part]
-            const full = done === total
+            const left = total - done
+            const name = BOARD_PART_LABELS[part]
             return (
               <th key={part} scope="col" className="rec-part">
                 <button
                   type="button"
                   aria-pressed={filter === part}
-                  data-full={full || undefined}
-                  title={full ? `Mọi ván đã có` : `Chỉ xem ${total - done} ván còn thiếu`}
+                  data-full={!left || undefined}
+                  aria-label={left ? `${name}: ${left}/${total} ván còn thiếu` : `${name}: mọi ván đã có`}
+                  title={
+                    left
+                      ? `Chỉ xem ${left} ván còn thiếu ${boardPartWord(part)}`
+                      : `Mọi ván đã có ${boardPartWord(part)}`
+                  }
                   onClick={() => onFilter(part)}
                 >
-                  <span className="rec-part-name">{BOARD_PART_LABELS[part]}</span>
-                  <span className="rec-part-count">
-                    {done}/{total}
+                  <span className="rec-part-name">{name}</span>
+                  <span className="rec-part-count" data-left={left || undefined}>
+                    {left ? left : <Check size={14} aria-hidden />}
                   </span>
                   <span className="rec-part-bar" aria-hidden>
                     <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
@@ -346,7 +356,7 @@ function BoardTable({
               </th>
             )
           })}
-          <th scope="col">Tình trạng</th>
+          <th scope="col">Xuất bản</th>
         </tr>
       </thead>
       {rows.map((match) => (
