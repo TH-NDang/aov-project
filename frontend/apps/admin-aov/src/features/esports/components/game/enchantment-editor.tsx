@@ -35,6 +35,8 @@ import {
   LoadoutStatus,
   NoteField,
   ReferenceIcon,
+  RemovedMark,
+  removedNote,
   chosenTile,
   indexOfEntry,
   type Change,
@@ -64,7 +66,7 @@ function EmblemTile({
       type="button"
       data-enchantment={emblem.code}
       aria-pressed={pressed}
-      title={emblem.name}
+      title={removedNote(emblem) ? `${emblem.name}: ${removedNote(emblem)}` : emblem.name}
       onClick={onClick}
       className={cn(
         "flex min-w-0 items-center rounded-md text-xs leading-4 focus-visible:outline-2 focus-visible:outline-ring",
@@ -73,7 +75,10 @@ function EmblemTile({
       )}
     >
       <ReferenceIcon reference={emblem} name={emblem.name} size={stacked ? 32 : 28} round />
-      <span className="line-clamp-2 min-w-0">{emblem.name}</span>
+      <span className="flex min-w-0 flex-col">
+        <span className="line-clamp-2 min-w-0">{emblem.name}</span>
+        <RemovedMark reference={emblem} />
+      </span>
     </button>
   )
 }

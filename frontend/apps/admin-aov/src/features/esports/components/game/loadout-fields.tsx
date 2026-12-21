@@ -3,6 +3,7 @@ import type { BorrowedList, Catalog, ObservationStatus, Reference, Selection } f
 import { EyeOff, Plus } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Textarea } from "@aov/ui/components/textarea"
+import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { cn } from "@aov/ui/lib/utils"
 import { initials } from "../../model/game-view"
 import { Monogram } from "../primitives"
@@ -187,6 +188,24 @@ export function ReferenceIcon({
       portrait
       className={cn("shrink-0", round ? "rounded-full" : "rounded-md")}
     />
+  )
+}
+
+/**
+ * What a picker says of an entry the game has removed, which only a game without a patch is offered (ADR-065): the
+ * patch that removed it, by its date where its code is one. None for an entry still in the game.
+ */
+export const removedNote = (reference: Reference | undefined) =>
+  reference?.removedInPatch ? `Đã bị loại khỏi game ở bản ${formatCalendarDate(reference.removedInPatch)}` : null
+
+/** The short mark under the name of an entry the game has removed; its title says which patch removed it. */
+export function RemovedMark({ reference }: { reference: Reference | undefined }) {
+  const note = removedNote(reference)
+  if (!note) return null
+  return (
+    <span className="type-meta" title={note}>
+      Đã bị loại
+    </span>
   )
 }
 

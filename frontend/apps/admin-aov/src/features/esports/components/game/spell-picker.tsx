@@ -5,7 +5,7 @@ import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { cn } from "@aov/ui/lib/utils"
 import { heroKeys } from "../../model/series-rules"
-import { ReferenceIcon, chosenTile } from "./loadout-fields"
+import { ReferenceIcon, RemovedMark, chosenTile, removedNote } from "./loadout-fields"
 import { SlotPicker } from "./slot-picker"
 
 const NONE: Selection = { id: null, name: null }
@@ -34,7 +34,7 @@ export function SpellPicker({
       type="button"
       data-spell={reference?.code}
       aria-pressed={pressed}
-      title={pressed ? `${name}: bấm để bỏ` : name}
+      title={pressed ? `${name}: bấm để bỏ` : removedNote(reference) ? `${name}: ${removedNote(reference)}` : name}
       onClick={() => onPick(pressed ? NONE : pick)}
       className={cn(
         "flex min-w-0 flex-col items-center gap-1 rounded-md px-0.5 py-1.5 text-center text-xs leading-4 focus-visible:outline-2 focus-visible:outline-ring",
@@ -43,6 +43,7 @@ export function SpellPicker({
     >
       <ReferenceIcon reference={reference} name={name} size={40} />
       <span className="line-clamp-2">{name}</span>
+      <RemovedMark reference={reference} />
     </button>
   )
   return (
