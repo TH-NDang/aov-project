@@ -38,11 +38,14 @@ export function MatchPublishPanel({
   canPublish,
   beforePublish,
   year,
+  videosLost = false,
   onOpenStep,
 }: {
   games: DocumentView<GameContent>[]
   /** The year whose rules the games follow, see `recordingYear`. */
   year: number | null
+  /** The tournament's broadcasts are gone: a game without a video asks for nothing only a video shows. */
+  videosLost?: boolean
   team: (id: string) => TeamView
   canPublish: boolean
   /** Waits for edits of the open game that are still being saved, so the published copy has them. */
@@ -50,7 +53,7 @@ export function MatchPublishPanel({
   onOpenStep: (gameId: string, step: ProgressStep) => void
 }) {
   const client = useQueryClient()
-  const rows = publishRows(games, year)
+  const rows = publishRows(games, year, videosLost)
   const ready = rows.filter((row) => row.state === "ready")
   const partial = rows.filter((row) => row.state === "partial")
   const [results, setResults] = useState<Record<number, PublishResult>>({})
@@ -161,7 +164,8 @@ function PublishLine({
 }) {
   const refused = result && !result.ok ? result : null
   const issues = refused?.fields.length ? refused.fields : row.state === "published" ? [] : row.issues
-  const Icon = row.state === "blocked" ? CircleDashed : row.state === "partial" ? CircleDot : CircleCheck
+  const Icon =
+    row.state === "blocked" || row.state === "lost" ? CircleDashed : row.state === "partial" ? CircleDot : CircleCheck
   return (
     <li className="space-y-1.5 py-2" data-publish={row.state}>
       <div className="flex items-center gap-2">
@@ -172,7 +176,7 @@ function PublishLine({
             "shrink-0",
             row.state === "published" && "text-(--aov-success)",
             (row.state === "ready" || row.state === "partial") && "text-foreground",
-            row.state === "blocked" && "text-muted-foreground",
+            (row.state === "blocked" || row.state === "lost") && "text-muted-foreground",
           )}
         />
         <span className="type-body">Ván {row.number}</span>
@@ -186,6 +190,8 @@ function PublishLine({
             STATE_LABELS[row.progress.state]
           ) : row.state === "partial" ? (
             "Xuất bản được, còn thiếu"
+          ) : row.state === "lost" ? (
+            "Không còn video"
           ) : (
             `${row.progress.done}/${row.progress.total} mục cần ghi`
           )}

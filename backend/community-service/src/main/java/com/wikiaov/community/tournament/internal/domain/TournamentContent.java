@@ -236,7 +236,9 @@ public final class TournamentContent {
      * show match. A part keeps its own teams, format, schedule and final table; a main event names no parent.
      * {@code logoDarkUrl} is the logo drawn on a dark background; without it {@code logoUrl} serves both themes.
      * {@code coverUrl} is the wide picture at the top of its page, such as the event's key art; without it the page
-     * shows its circuit's cover, or none.
+     * shows its circuit's cover, or none. {@code videosLost} says the broadcasts are no longer online, hidden or
+     * deleted by the channel that streamed them: what only a video shows of a game without a video of its own stays
+     * unknown and is not asked for. Only {@code true} is kept.
      */
     public record Tournament(
             String code,
@@ -261,7 +263,8 @@ public final class TournamentContent {
             List<CrewMember> broadcast,
             List<StaffMember> staff,
             String logoDarkUrl,
-            String coverUrl
+            String coverUrl,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean videosLost
     ) {
         public Tournament {
             tier = tier == null ? TournamentTier.UNKNOWN : tier;
@@ -273,6 +276,18 @@ public final class TournamentContent {
             links = links == null ? List.of() : List.copyOf(links);
             broadcast = broadcast == null ? List.of() : List.copyOf(broadcast);
             staff = staff == null ? List.of() : List.copyOf(staff);
+            videosLost = Boolean.TRUE.equals(videosLost) ? Boolean.TRUE : null;
+        }
+
+        public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,
+                LocalDate endsOn, String sourceUrl, String note, String logoUrl, TournamentTier tier,
+                CompetitionType competitionType, VenueMode venueMode, TournamentStatus status,
+                TournamentResult result, String localCurrency, List<TournamentPlacement> placements,
+                List<TournamentAward> awards, List<TournamentLink> links, UUID parentTournamentId,
+                List<CrewMember> broadcast, List<StaffMember> staff, String logoDarkUrl, String coverUrl) {
+            this(code, name, region, year, startsOn, endsOn, sourceUrl, note, logoUrl, tier, competitionType,
+                    venueMode, status, result, localCurrency, placements, awards, links, parentTournamentId, broadcast,
+                    staff, logoDarkUrl, coverUrl, null);
         }
 
         public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,
@@ -1032,7 +1047,9 @@ public final class TournamentContent {
      * and in snapshots kept before they were recorded. {@code formOf} is the hero that holds a hero as one of its forms
      * (ADR-024), so a team can be held to one form of a hero in a game; absent for every other entry. {@code stats} are
      * the stats of {@code statKeys} with what one arcana gives of each, so a screen can add up an arcana page as the
-     * game does; empty for everything else and in snapshots kept before 11/12/2026.
+     * game does; empty for everything else and in snapshots kept before 11/12/2026. {@code removedInPatch} is the code of
+     * the patch that took an item, arcana, emblem or spell out of the game, for an entry a game without a patch may
+     * still pick (ADR-065); absent for everything still in the game.
      */
     public record Reference(
             UUID id,
@@ -1049,13 +1066,27 @@ public final class TournamentContent {
             @JsonInclude(JsonInclude.Include.NON_NULL) ShopPlace shop,
             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<String> statKeys,
             @JsonInclude(JsonInclude.Include.NON_NULL) UUID formOf,
-            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ReferenceStat> stats
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ReferenceStat> stats,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String removedInPatch
     ) {
         public Reference {
             components = components == null ? List.of() : List.copyOf(components);
             active = Boolean.TRUE.equals(active);
             statKeys = statKeys == null ? List.of() : List.copyOf(statKeys);
             stats = stats == null ? List.of() : List.copyOf(stats);
+        }
+
+        public Reference(UUID id, String code, String name, String iconUrl, Integer tier, String color,
+                String branchCode, UUID revisionId, List<UUID> components, Boolean active, String activation,
+                ShopPlace shop, List<String> statKeys, UUID formOf, List<ReferenceStat> stats) {
+            this(id, code, name, iconUrl, tier, color, branchCode, revisionId, components, active, activation, shop,
+                    statKeys, formOf, stats, null);
+        }
+
+        /** The same entry, marked as taken out of the game by the patch {@code patchCode}. */
+        public Reference asRemovedIn(String patchCode) {
+            return new Reference(id, code, name, iconUrl, tier, color, branchCode, revisionId, components, active,
+                    activation, shop, statKeys, formOf, stats, patchCode);
         }
 
         public Reference(UUID id, String code, String name, String iconUrl, Integer tier, String color,

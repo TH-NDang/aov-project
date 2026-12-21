@@ -33,6 +33,7 @@ import {
   LoadoutStatus,
   NoteField,
   ReferenceIcon,
+  RemovedMark,
   chosenTile,
   indexOfEntry,
   without,
@@ -223,7 +224,10 @@ function ColorRow({
         )}
       >
         <ReferenceIcon reference={stone} name={name} size={28} />
-        <span className="line-clamp-2 min-w-0 flex-1">{name}</span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="line-clamp-2 min-w-0">{name}</span>
+          <RemovedMark reference={stone} />
+        </span>
         {entry && <span className="esp-num shrink-0 font-semibold">×{entry.count}</span>}
       </button>
     )

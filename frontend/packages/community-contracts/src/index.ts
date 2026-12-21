@@ -245,6 +245,11 @@ export type TournamentContent = {
   broadcast?: CrewMember[]
   /** The staff of each team at this tournament. */
   staff?: StaffMember[]
+  /**
+   * The broadcasts are no longer online, hidden or deleted by the channel that streamed them: what only a video shows
+   * of a game without a video of its own stays unknown and is not asked for. Only `true` is kept.
+   */
+  videosLost?: boolean | null
 }
 /** A part of a main event as a tab or a list line shows it; opening the part reads its full record. */
 export type TournamentPart = {
@@ -650,6 +655,11 @@ export type Reference = {
    * else and in snapshots kept before 11/12/2026.
    */
   stats?: ReferenceStat[]
+  /**
+   * The code of the patch that took an item, arcana, emblem or spell out of the game (ADR-065). Only a game without a
+   * patch is offered such an entry; absent for everything still in the game.
+   */
+  removedInPatch?: string | null
 }
 /** What one arcana gives of a stat: the wiki's stat code, the figure, and its unit where the wiki gives one. */
 export type ReferenceStat = { key: string; value: number; unit?: string | null }

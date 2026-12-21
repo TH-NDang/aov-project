@@ -4,7 +4,7 @@ import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { playedOrder } from "@aov/community-contracts/match-honours"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { codeName, STAGE_FORMAT_NAMES } from "../../../lib/competition-model"
+import { codeName, heroesRepeat, STAGE_FORMAT_NAMES } from "../../../lib/competition-model"
 import { stageName } from "../../../lib/match-labels"
 import { recordBoard, type RecordBoard } from "../../../lib/record-board"
 import { stagePhases } from "../../../lib/stage-phases"
@@ -26,7 +26,10 @@ const DRAFT_RULES: Record<DraftRule, readonly [string, string]> = {
     "Cấm chọn toàn cục: đội không chọn lại tướng đã dùng trong loạt",
     "Global ban/pick: no team picks a hero again in a series",
   ],
-  STANDARD: ["Cấm chọn thường", "Standard ban/pick"],
+  STANDARD: [
+    "Cấm chọn thường: đội được chọn lại tướng đã dùng trong loạt",
+    "Standard ban/pick: a team may pick a hero again in a series",
+  ],
 }
 
 /** One game update used during a stage: when it was used, its name and day, and the publisher's notes. */
@@ -230,6 +233,14 @@ export function CompetitionFormat({ view }: { view: CompetitionView }) {
           {shared.map((rule) => (
             <span key={rule}>{rule}</span>
           ))}
+        </p>
+      )}
+      {heroesRepeat(plan) && (
+        <p className="tn-format-note">
+          {text(
+            "Đội được chọn lại tướng trong loạt nên giải không có thống kê tướng.",
+            "Teams could pick a hero again within a series, so the tournament has no hero statistics.",
+          )}
         </p>
       )}
     </Section>

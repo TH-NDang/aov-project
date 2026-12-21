@@ -32,12 +32,12 @@ export function OrganizationCompetitions({
   const marks = useCircuitMarks()
   return (
     <Section
-      title={circuit ? "Các mùa giải" : "Giải đấu tổ chức"}
+      title={circuit ? "Các mùa giải" : "Giải đã phát sóng"}
       icon={CalendarDays}
       description={
         circuit
           ? "Các mùa giải thuộc hệ thống giải này, gồm bản nháp và bản đã xuất bản."
-          : "Tự động hiển thị các mùa giải chọn tổ chức này làm đơn vị tổ chức, gồm bản nháp và bản đã xuất bản."
+          : "Tự động hiển thị các giải chọn hồ sơ này làm kênh phát sóng, gồm bản nháp và bản đã xuất bản."
       }
     >
       {query.isPending ? (
@@ -57,7 +57,7 @@ export function OrganizationCompetitions({
           <p className="type-body text-muted-foreground">
             {circuit
               ? "Chọn hồ sơ này trong mục Hệ thống giải ở tab Thiết lập của mùa giải, rồi lưu bản nháp."
-              : "Chọn tổ chức này trong mục Đơn vị tổ chức ở tab Thiết lập của giải, rồi lưu bản nháp."}
+              : "Chọn hồ sơ này trong mục Kênh phát sóng ở tab Thiết lập của giải, rồi lưu bản nháp."}
           </p>
         </div>
       ) : (

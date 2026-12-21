@@ -4,9 +4,10 @@ import { recordingProgress, type ProgressStep, type RecordingProgress } from "./
 
 /**
  * `published`: the public copy is this draft; `ready`: complete, can be published; `partial`: can be published, with
- * something a reader will find unknown; `blocked`: cannot be published yet.
+ * something a reader will find unknown; `blocked`: cannot be published yet; `lost`: cannot be published and never will
+ * be, as what it lacks was only in a broadcast that is gone.
  */
-export type PublishState = "published" | "ready" | "partial" | "blocked"
+export type PublishState = "published" | "ready" | "partial" | "blocked" | "lost"
 export type PublishRow = {
   entry: DocumentView<GameContent>
   number: number
@@ -44,28 +45,36 @@ export const commonBlocks = (rows: readonly PublishRow[], issueLabel: (field: st
 
 /**
  * Every game of a match in order, with what still keeps it from being published. `year` is the year whose rules the
- * games follow (see `recordingYear`): games before 2021 do not ask for spells.
+ * games follow (see `recordingYear`): games before 2021 do not ask for spells. `videosLost` says the tournament's
+ * broadcasts are gone, so a game without a video of its own asks for nothing only a video shows.
  */
-export function publishRows(games: readonly DocumentView<GameContent>[], year?: number | null): PublishRow[] {
+export function publishRows(
+  games: readonly DocumentView<GameContent>[],
+  year?: number | null,
+  videosLost = false,
+): PublishRow[] {
   return [...games]
     .sort((a, b) => a.content.number - b.content.number)
     .map((entry) => {
-      const progress = recordingProgress(entry, year)
+      const progress = recordingProgress(entry, year, videosLost)
       const complete = progress.done === progress.total
+      const lost = progress.state !== "confirmed" && !progress.publishable && progress.lost
       return {
         entry,
         number: entry.content.number,
         state:
           progress.state === "confirmed"
             ? "published"
-            : complete
-              ? "ready"
-              : progress.publishable
-                ? "partial"
-                : "blocked",
+            : lost
+              ? "lost"
+              : complete && progress.publishable
+                ? "ready"
+                : progress.publishable
+                  ? "partial"
+                  : "blocked",
         progress,
         steps: progress.steps.filter((step) => step.required && step.status !== "done" && step.id !== "checks"),
-        issues: entry.missingFields.filter((field) => !COUNTED.test(field)),
+        issues: lost ? [] : entry.missingFields.filter((field) => !COUNTED.test(field)),
       }
     })
 }

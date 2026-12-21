@@ -12,7 +12,7 @@ import {
   type PatchChangeRow,
   type PatchRelease,
 } from "../../lib/updates-api"
-import { warehouseCatalogQuery, warehouseGroupsQuery } from "../../lib/warehouse-api"
+import { warehouseCatalogQuery, warehouseGroupsQuery, warehouseRemovedQuery } from "../../lib/warehouse-api"
 import { warehouseImage, warehouseName, type WarehouseEntry, type WarehouseKind } from "../../lib/warehouse-types"
 import { warehousePath } from "../../lib/wiki-catalog"
 import { changeSetKind, parseChangeSummary } from "../../lib/wiki-change-format"
@@ -77,12 +77,23 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       enabled: !!section.tab && drawn && section.all.length > 0,
     })),
   })
+  // An entry this update took out of the game is in no armory after it; the list of removed entries still draws it,
+  // as it stands today, also for an old patch the version picker does not offer.
+  const removedLists = useQueries({
+    queries: shelved.map((section) => ({
+      ...warehouseRemovedQuery(section.tab ?? "items", { region: scope.region, locale: scope.locale }),
+      enabled: !!section.tab && section.all.some((row) => changeKind(row) === "REMOVED"),
+    })),
+  })
   const itemSection = sections.find((section) => section.domain === "ITEM")
   const shopGroups = useQuery({ ...warehouseGroupsQuery("items", scope.locale), enabled: !!itemSection?.rows.length })
   const catalogEntry = (domain: ChangeDomain, row: PatchChangeRow) => {
     const id = row.subject?.id ?? row.spellId
     const index = shelved.findIndex((section) => section.domain === domain)
-    return id && index >= 0 ? catalogs[index]?.data?.find((item) => item.id === id) : undefined
+    if (!id || index < 0) return undefined
+    return (
+      catalogs[index]?.data?.find((item) => item.id === id) ?? removedLists[index]?.data?.find((item) => item.id === id)
+    )
   }
   // An entry that is not out yet is in no armory, so its change brings the picture along.
   const armoryImage = (row: PatchChangeRow, entry: WarehouseEntry | undefined) =>

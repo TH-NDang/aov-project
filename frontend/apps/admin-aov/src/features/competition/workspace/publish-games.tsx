@@ -44,8 +44,9 @@ function GameGroup({ title, gaps, children }: { title: string; gaps?: string; ch
 
 /**
  * Every game of the tournament: how many are public, how many could be now, and the actions that publish those. A game
- * that lacks what nobody saw is published by its own action, which says what readers will find unknown. A run goes on
- * while another step is open; its progress stands on the action that started it.
+ * that lacks what nobody saw is published by its own action, which says what readers will find unknown. A game whose
+ * heroes were only in a broadcast that is gone is counted apart and asks for nothing. A run goes on while another step
+ * is open; its progress stands on the action that started it.
  */
 export function PublishGames({ ws }: { ws: Workspace }) {
   const client = useQueryClient()
@@ -53,11 +54,14 @@ export function PublishGames({ ws }: { ws: Workspace }) {
   const run = usePublishRun(tournamentId)
   const games = ws.games
   const year = recordingYear(ws.entry.content.tournament)
-  const rows = games ? publishRows(games, year) : []
+  const rows = games ? publishRows(games, year, !!ws.entry.content.tournament.videosLost) : []
   const ready = rows.filter((row) => row.state === "ready")
   const partial = rows.filter((row) => row.state === "partial")
   const blocked = rows.filter((row) => row.state === "blocked")
-  const published = rows.length - ready.length - partial.length - blocked.length
+  const lost = rows.filter((row) => row.state === "lost")
+  const published = rows.length - ready.length - partial.length - blocked.length - lost.length
+  // A game that can never be published is not counted against the tournament.
+  const publishable = rows.length - lost.length
   // A game published since it was refused, here or on its match, is no failure any more.
   const failures = run.failures.filter(
     ({ game }) => rows.find((row) => row.entry.id === game.id)?.state !== "published",
@@ -121,7 +125,7 @@ export function PublishGames({ ws }: { ws: Workspace }) {
   return (
     <SheetSection
       title="Ván đấu"
-      meta={games && `${published}/${rows.length} đã xuất bản`}
+      meta={games && `${published}/${publishable} đã xuất bản`}
       action={
         <Button type="button" variant="ghost" size="sm" onClick={() => ws.go("record")}>
           Xem từng ván
@@ -133,7 +137,7 @@ export function PublishGames({ ws }: { ws: Workspace }) {
           <p className="type-meta">Đang đếm các ván đã ghi…</p>
         ) : (
           <>
-            <Progress value={published} total={rows.length} tone={published === rows.length ? "ok" : "gold"} />
+            <Progress value={published} total={publishable} tone={published === publishable ? "ok" : "gold"} />
             <ul className="empty:hidden">
               {(ready.length > 0 || run.running?.batch === "ready") && (
                 <GameGroup title={`${ready.length} ván đủ dữ liệu`}>
@@ -170,6 +174,12 @@ export function PublishGames({ ws }: { ws: Workspace }) {
                 <GameGroup
                   title={`${blocked.length} ván chưa xuất bản được`}
                   gaps={gapLine(commonBlocks(blocked, gameFieldWords))}
+                />
+              )}
+              {lost.length > 0 && (
+                <GameGroup
+                  title={`${lost.length} ván không còn video`}
+                  gaps="Kênh đã ẩn hoặc xoá video nên không ghi thêm được tướng; trận vẫn có kết quả."
                 />
               )}
             </ul>

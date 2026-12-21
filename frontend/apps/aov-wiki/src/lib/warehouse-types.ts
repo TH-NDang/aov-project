@@ -78,6 +78,8 @@ export interface WarehouseEntry<C extends WarehouseContent = WarehouseContent> {
   }
   content: C
   media?: Record<string, HeroMedia>
+  /** The patch that took the entry out of the game (ADR-065); absent for everything still in it. */
+  removedIn?: { patchVariantId: string; patchCode: string | null }
 }
 
 export interface WarehouseGroup {

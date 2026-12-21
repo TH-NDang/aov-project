@@ -9,7 +9,8 @@ Admin chia một giải thành bốn tab: Trận đấu, Ghi ván, Đội, Thi�
 (xem "Không gian giải đấu trong Admin" bên dưới). Đội tham dự độc lập trận đấu. Page tổ chức, đội, tuyển thủ có thể được tạo trước. Tạo page TEAM/PLAYER
 không có entityId sẽ tạo danh tính thi đấu tương ứng; một danh tính chỉ gắn một page cùng loại.
 
-Trong phần thông tin giải, biên tập viên chọn hoặc tạo nhanh hồ sơ ORGANIZATION ngay tại chỗ.
+Trong phần thông tin giải, biên tập viên chọn hoặc tạo nhanh hồ sơ ORGANIZATION của kênh phát sóng ngay tại chỗ (xem
+"Kênh phát sóng của giải").
 Tạo nhanh lưu nháp hồ sơ và chọn vào bản nháp giải, không chuyển khỏi màn hình hay tự công bố.
 Tên tổ chức không nhập riêng: khi có organizerPageId, backend xác minh loại hồ sơ và lấy tên/logo
 từ hồ sơ tổ chức. Snapshot giải có organizer {id,code,name,logoUrl,published}. Lưu/đọc nháp dùng
@@ -246,6 +247,21 @@ nào, và bỏ `s3-2026-observed` vì nó chỉ là mốc ghi. Mốc này không
   Tướng giữ quy tắc cũ (cùng mùa).
 - **Kiểm tra lại:** với dữ liệu ngày 12/12/2026, 132.518 mục đã ghi trong các ván chỉ có phụ trợ Dịch chuyển ở 33 ván
   (tháng 2–7/2026) đứng trước patch nó ra (2026-09-29); có lẽ là đọc nhầm từ video, cần xem lại các ván đó.
+
+### Ván không gắn bản chọn được mục đã bị loại (21/12/2026) — ADR-065
+
+Người dùng đồng ý ngày 21/12/2026: phù hiệu Cả lợi và hại (bị loại ở bản 06/07/2021) có trong video ASL Spring 2021,
+nhưng ván năm 2021 không gắn được bản vì Wiki chỉ có mùa từ S3 2024. Ván không gắn bản đọc danh sách hôm nay, không còn
+phù hiệu này, nên xuất bản bị từ chối (`unavailableInPatch`).
+
+- **Quy tắc:** ván không gắn bản (không `seasonId`, không `patchVariantId`, không dòng phiên bản nào phủ) đọc danh
+  sách trang bị, ngọc, phù hiệu, phụ trợ của hôm nay, rồi thêm các mục đã bị loại mà danh sách chưa có (`GET
+  /{kind}/removed` của Wiki). Ván có bản giữ đúng danh sách của bản ấy. Tướng không đổi.
+- **Dữ liệu:** `Reference.removedInPatch` là mã bản đã loại mục; vắng với mục còn trong game. Bản chụp catalog của ván
+  đã xuất bản giữ trường này.
+- **Kiểm tra khi công bố:** dùng cùng catalog, nên mục đã bị loại hợp lệ cho ván không gắn bản.
+- **Không dùng:** mục đã bị loại không vào nhận diện ảnh và gợi ý build.
+- **Admin:** ô chọn ghi "Đã bị loại" dưới tên mục; di chuột vào thấy bản đã loại nó.
 
 ### Phù hiệu lộ qua biểu tượng (29/11/2026)
 
@@ -1247,6 +1263,27 @@ của năm 2026 không lên được trang công khai. Người dùng muốn cô
   thiếu để bổ sung rồi xuất bản lại.
 - **Stream:** phần thiếu hiện là chưa rõ, không suy ra.
 
+## Giải thể thức cũ và giải mất video (18/12/2026)
+
+Người dùng chọn cách này ngày 18/12/2026, sau khi xem dữ liệu thật: nhiều giải cũ không đấu theo cấm chọn toàn cục bốn
+tướng cấm mỗi bên, và một số kênh chính thức đã ẩn hoặc xóa video phát sóng, nên không ghi được tướng, KDA hay trang bị.
+
+- **Mốc của dữ liệu thật:** 2017 hầu như không ghi lượt cấm; 2018 có giải 2, 3 hoặc 4 lượt cấm mỗi bên tùy giai đoạn; từ
+  2019 là 4. Cấm chọn toàn cục bắt đầu từ ĐTDV Mùa Xuân 2019, GCS Summer 2019 và AIC 2019. Vẫn có giải sau đó cho chọn
+  lại tướng, như APL 2020 và các trận giao hữu trước mùa của GCS.
+- **Luật của giải:** `draftRule` của từng giai đoạn (xem "Luật và phiên bản của giai đoạn") được ghi cho mọi giải đọc được
+  từ dữ liệu: `STANDARD` cho giải trước 2019 và giải có đội chọn lại tướng trong loạt ngoài ván cuối; `GLOBAL` cho giải
+  từ 2019 không có lần chọn lại nào; giải không đủ dữ liệu để biết thì để trống. `repeatPicksAllowed` của từng loạt được
+  sửa cho khớp với luật của giải.
+- **Thống kê:** giải mà mọi giai đoạn là `STANDARD` không có tab thống kê trên Stream; phần thể thức nói lý do. Kết quả,
+  lịch đấu và đội hình từng ván vẫn hiện như cũ.
+- **Mất video:** giải có thêm `videosLost` (chỉ giữ `true`): video phát sóng không còn trên kênh. Với ván không có video
+  riêng của giải đó, Admin không đòi những gì chỉ video mới cho thấy (lượt cấm chọn, tướng, tuyển thủ, phụ trợ, phù hiệu,
+  ngọc, trang bị, diễn biến). Ván còn thiếu tướng vẫn không công bố được như trước, nhưng được đếm riêng là "ván không
+  còn video" thay vì "chưa xuất bản được", không tính vào tiến độ xuất bản và không làm giải bị coi là thiếu tướng trong
+  danh sách giải. Admin sửa trường này trong thông tin giải ("Video phát sóng").
+- **Máy đọc video:** video của 2017–2019 và của các giải cho chọn lại tướng được rút khỏi hàng đợi.
+
 ## Ván đang cấm chọn của trận đang đấu (07/12/2026)
 
 Người xem muốn thấy từng lượt cấm chọn ngay khi Admin ghi, không phải chờ cả mười tướng. Từ nay:
@@ -1330,15 +1367,36 @@ cặp nào cùng ngồi trong một ván.
 Trả `{player, moved:{rosterLines,repeatedRosterLines,tournaments,series,games,plans,planRevisions}}`. Khôi phục hồ sơ bị gộp không trả
 lại các liên kết đã chuyển.
 
-## Tổ chức là kênh phát sóng (26/11/2026)
+## Kênh phát sóng của giải (26/11/2026, mở rộng 15/12/2026)
 
-Hồ sơ ORGANIZATION của một giải là kênh đã tổ chức và phát sóng giải, không phải công ty phát hành game. Liquipedia ghi
-"Organizer: Garena" cho nhiều giải mà phần Links trỏ tới kênh YouTube của từng khu vực, nên lần nhập 06/11/2026 gắn các
-giải đó vào một hồ sơ chung "Garena". Người dùng yêu cầu dùng kênh và bỏ hồ sơ chung này ngày 26/11/2026.
+`organizerPageId` của một giải trỏ tới hồ sơ ORGANIZATION của kênh YouTube đã phát sóng giải, không phải công ty phát
+hành game hay công ty đứng ra tổ chức. Giao diện gọi trường này là "Kênh phát sóng" (Stream tiếng Anh: "Broadcast
+channel"); trên hồ sơ kênh, danh sách giải là "Giải đã phát sóng". API và dữ liệu giữ tên `organizerPageId`,
+`organizer` để không đổi hợp đồng. Hồ sơ ORGANIZATION vẫn dùng cho đơn vị chủ quản của đội tuyển ("Tổ chức chủ quản").
 
-- Nguồn ghi nhà phát hành (Garena) làm tổ chức và link của giải có một kênh YouTube: tổ chức của giải là hồ sơ
-  ORGANIZATION có link tới đúng kênh đó. Kênh chưa có hồ sơ thì tạo hồ sơ cho kênh. Không tạo lại hồ sơ "Garena". Các lần
-  nhập sau theo cùng quy tắc.
+Mục "Organizers" của Liquipedia không dùng cho trường này. Lần nhập 06/11/2026 gắn các giải "Organizer: Garena" vào một
+hồ sơ chung "Garena" (người dùng bỏ ngày 26/11/2026); các giải cũ nhập sau đó lại lấy công ty trong mục này (Tencent
+Games, Level Infinite, OnGameNet, CJ ENM, Japan Competitive Gaming…), người dùng chỉ ra ngày 15/12/2026.
+
+- Giải quốc tế (AIC, APL, AWC) được nhiều kênh khu vực phát cùng lúc, mỗi kênh một thứ tiếng. Kênh phát sóng của giải
+  là kênh có nhiều người đăng ký nhất trong các kênh đã phát (người dùng chọn ngày 15/12/2026); phần còn lại của giải
+  (wild card, 1v1, show-match, bootcamp) theo kênh của giải chính. Link phát của từng khu vực lưu vào `links` của giải,
+  nhãn là tên kênh như YouTube ghi (đọc được ở cả hai thứ tiếng): danh sách phát của giải trên kênh đó; kênh không có
+  danh sách phát thì link tìm kiếm của kênh theo tên giải (`/@<handle>/search?query=AIC+2024`). Chỉ thêm khu vực khi kênh
+  có video phát giải đó; video tin tức hay phân tích không tính. Số người đăng ký đếm ngày 15/12/2026: Liên Quân Mobile
+  eSports-Garena 5,64 triệu, Garena RoV Thailand 3,92 triệu, Garena 傳說對決 819 nghìn, Arena of Valor 368 nghìn,
+  Garena AOV Indonesia 358 nghìn; các giải quốc tế từ 2017 đến 2026 vì vậy đều về kênh Việt Nam, trừ AWC 2022 chưa có
+  kênh nào có video phát.
+- Giải khác chọn kênh theo thứ tự: (1) nguồn của giải nêu đúng một kênh YouTube (phần Links của Liquipedia) thì lấy kênh
+  đó; (2) không có hoặc nêu nhiều kênh thì lấy kênh đã đăng phần lớn video ván đấu mà dự án dùng, bằng nhau thì ưu tiên
+  kênh esports Việt Nam như video chính; (3) giải phụ không có video và phát chung với giải chính (show-match, giải 1v1)
+  lấy kênh của giải chính (`parentTournamentId`). Vòng loại khu vực không có bằng chứng nào thì để trống, không đoán theo
+  giải chính, vì kênh khu vực phát riêng.
+- Kênh chưa có hồ sơ thì tạo hồ sơ cho kênh: tên như YouTube ghi, link kênh, nguồn là trang kênh. Không tạo hồ sơ cho
+  công ty. Các lần nhập sau theo cùng quy tắc.
+- Giải Việt Nam phát trên kênh "Liên Quân Mobile eSports-Garena" (`@LienQuanMobileSportsGarena`,
+  `channel/UCpnQwjzvDm1MOMtZV2zkVpA`), không phải kênh game "Garena Liên Quân Mobile". Liquipedia ghi mã kênh này với chữ
+  P hoa (`UCPnQ…`) nên link đó báo "kênh không tồn tại"; so mã kênh không phân biệt hoa thường như quy tắc dưới đây.
 - Hai địa chỉ là một kênh khi phần sau `youtube.com/` trùng nhau ở dạng `channel/<id>`, `@<tên>`, `c/<tên>` hoặc
   `user/<tên>`, không phân biệt hoa thường, bỏ qua tab (`/live`, `/videos`), dấu `/` cuối và query. Địa chỉ video không
   chỉ kênh nào. `@<tên>` và `channel/<id>` của cùng một kênh không so được với nhau, nên link của hồ sơ kênh dùng dạng mà
@@ -2001,7 +2059,7 @@ V046 phục vụ "Chat trực tiếp": bảng `community.live_chat_message` (id 
 author_name, body 1–200 ký tự, created_at, hidden_at, hidden_by), index (room, created_at DESC, id) và (actor, created_at
 DESC); bảng `community.live_chat_mute` (actor PK, muted_until, reason, created_at, created_by). Tin của YouTube không lưu.
 
-V027 phục vụ "Tổ chức là kênh phát sóng", chạy một lần. Xét mọi giải (kể cả ở thùng rác) mà bản nháp kế hoạch, snapshot
+V027 phục vụ "Kênh phát sóng của giải", chạy một lần. Xét mọi giải (kể cả ở thùng rác) mà bản nháp kế hoạch, snapshot
 công bố hoặc lịch sử kế hoạch còn ghi hồ sơ ORGANIZATION mã `garena`. Khi link YouTube của giải trong sổ đăng ký chỉ
 đúng một hồ sơ ORGANIZATION khác theo quy tắc so kênh ở trên, giải đổi sang hồ sơ đó: bản nháp (`organizerPageId`,
 `organizer` lấy tên nháp, `version` tăng một), snapshot công bố và các snapshot trong `plan_revision` (`organizer`,

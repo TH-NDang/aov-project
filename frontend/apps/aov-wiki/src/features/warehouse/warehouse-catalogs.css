@@ -1051,3 +1051,55 @@
     }
   }
 }
+
+/* Entries the game has removed (ADR-065): a quiet fold under the catalog of today, each card naming its last patch. */
+.wiki-removed-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+@container wiki-warehouse (min-width: 560px) {
+  .wiki-removed-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+}
+.wiki-removed-card {
+  --wiki-warehouse-art-size: 44px;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--wiki-entry-line);
+  border-radius: var(--aov-radius-card);
+  padding: 10px 14px 10px 10px;
+  background: var(--wiki-entry-bg);
+  text-align: left;
+  transition: var(--wiki-entry-transition);
+}
+.wiki-removed-card-text {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.wiki-removed-card-text strong {
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+}
+.wiki-removed-card-text small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-removed-notice {
+  font: var(--wiki-type-body);
+  margin: 0;
+  border: 1px solid var(--wiki-entry-line);
+  border-radius: var(--aov-radius-card);
+  padding: 10px 14px;
+  color: var(--aov-text-soft);
+}
+.wiki-removed-notice a {
+  color: var(--aov-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

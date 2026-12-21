@@ -3,6 +3,7 @@ package com.wikiaov.item.internal.web;
 import com.wikiaov.item.internal.application.response.ItemView;
 import com.wikiaov.platform.PageLimits;
 import com.wikiaov.platform.PageSlice;
+import com.wikiaov.platform.RemovedCatalogEntry;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -38,5 +39,15 @@ public interface ItemPublicApi {
             @Parameter(description = "Optional published season; selects its latest eligible patch.") UUID seasonId,
             @Parameter(description = "Optional eligible published patch variant, consistent with the season.") UUID patchVariantId,
             @Parameter(description = "Include baseline observations without a verified historical patch.") boolean includeUnscoped,
+            @Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(operationId = "itemPublicApi_removed", summary = "Removed - item public", description = "Entries a recorded change took out of the game by the current patch of the region, each as readers saw it at the patch that removed it (ADR-065). Public read endpoint. Unrecognized query parameters are rejected.", responses = {
+            @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
+    })
+    PageSlice<RemovedCatalogEntry<ItemView>> removed(
+            @Parameter(description = "Region code used to resolve the published gameplay context.") String region,
+            @Parameter(description = "Requested translation locale.") String locale,
+            @Parameter(description = "Zero-based page index.") @Min(0) int page,
+            @Parameter(description = "Maximum number of entries in a page.") @Min(1) @Max(PageLimits.MAX_SIZE) int size,
             @Parameter(hidden = true) HttpServletRequest request);
 }

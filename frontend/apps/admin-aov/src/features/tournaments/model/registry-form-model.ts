@@ -53,6 +53,7 @@ export function initialRegistryValues(
       values.scheduledAt = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
   }
   if (values.repeatPicksAllowed === "false") values.repeatPicksAllowed = ""
+  if (values.videosLost === "false") values.videosLost = ""
   if (kind === "tournaments" && !entry && !values.year) values.year = String(new Date().getFullYear())
   return values
 }
@@ -64,7 +65,7 @@ export function registryContent(kind: RegistryKind, values: Record<string, strin
     const value = values[key]?.trim()
     if (!value) continue
     content[key] =
-      key === "repeatPicksAllowed"
+      key === "repeatPicksAllowed" || key === "videosLost"
         ? value === "true"
         : key === "aliases" || key === "signatureHeroes"
           ? parseTeamAliases(value)
