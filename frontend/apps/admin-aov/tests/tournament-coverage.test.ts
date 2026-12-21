@@ -28,6 +28,13 @@ test("a tournament from before 2021 is not measured by what its games never reco
   assert.equal(coverage.shares.items, null)
 })
 
+test("a tournament whose broadcasts are gone is not measured by what only a video shows", () => {
+  const coverage = coverageOf({ year: 2022, videosLost: true }, counts({ games: 4, result: 4, mvp: 4, picks: 1 }))
+  assert.equal(coverage.whole, 100)
+  assert.equal(coverage.shares.picks, null)
+  assert.equal(coverage.shares.players, null)
+})
+
 test("the whole is the mean of the parts, the arcana aside", () => {
   const all = { result: 8, picks: 8, players: 8, mvp: 8, spells: 8, enchantments: 8, items: 8 }
   assert.equal(shareOf(coverageOf({ year: 2026 }, counts({ games: 8, ...all })), "ALL"), 100)

@@ -48,6 +48,13 @@
   line-height: 20px;
   list-style: none;
 }
+/* Why a competition played with the standard draft has no statistics tab. */
+.tn-format-note {
+  margin: 12px 0 0;
+  color: var(--hub-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
 .tn-format-patches {
   display: grid;
   gap: 10px;

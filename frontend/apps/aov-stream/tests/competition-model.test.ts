@@ -11,10 +11,18 @@ import {
   bySoonest,
   champion,
   competitionStatus,
+  heroesRepeat,
   isElimination,
   matchRoundLabel,
   matchStrip,
 } from "../src/lib/competition-model.ts"
+
+test("a competition whose every stage lets heroes be picked again keeps no hero statistics", () => {
+  assert.equal(heroesRepeat({ stages: [{ draftRule: "STANDARD" }, { draftRule: "STANDARD" }] }), true)
+  assert.equal(heroesRepeat({ stages: [{ draftRule: "STANDARD" }, { draftRule: "GLOBAL" }] }), false)
+  assert.equal(heroesRepeat({ stages: [{ draftRule: "STANDARD" }, { draftRule: null }] }), false)
+  assert.equal(heroesRepeat({ stages: [] }), false)
+})
 
 /** 01:00 on 17 November in Hanoi, still 16 November in UTC. */
 const AFTER_HANOI_MIDNIGHT = Date.parse("2026-11-16T18:00:00Z")

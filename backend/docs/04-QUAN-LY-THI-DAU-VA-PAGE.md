@@ -1263,6 +1263,27 @@ của năm 2026 không lên được trang công khai. Người dùng muốn cô
   thiếu để bổ sung rồi xuất bản lại.
 - **Stream:** phần thiếu hiện là chưa rõ, không suy ra.
 
+## Giải thể thức cũ và giải mất video (18/12/2026)
+
+Người dùng chọn cách này ngày 18/12/2026, sau khi xem dữ liệu thật: nhiều giải cũ không đấu theo cấm chọn toàn cục bốn
+tướng cấm mỗi bên, và một số kênh chính thức đã ẩn hoặc xóa video phát sóng, nên không ghi được tướng, KDA hay trang bị.
+
+- **Mốc của dữ liệu thật:** 2017 hầu như không ghi lượt cấm; 2018 có giải 2, 3 hoặc 4 lượt cấm mỗi bên tùy giai đoạn; từ
+  2019 là 4. Cấm chọn toàn cục bắt đầu từ ĐTDV Mùa Xuân 2019, GCS Summer 2019 và AIC 2019. Vẫn có giải sau đó cho chọn
+  lại tướng, như APL 2020 và các trận giao hữu trước mùa của GCS.
+- **Luật của giải:** `draftRule` của từng giai đoạn (xem "Luật và phiên bản của giai đoạn") được ghi cho mọi giải đọc được
+  từ dữ liệu: `STANDARD` cho giải trước 2019 và giải có đội chọn lại tướng trong loạt ngoài ván cuối; `GLOBAL` cho giải
+  từ 2019 không có lần chọn lại nào; giải không đủ dữ liệu để biết thì để trống. `repeatPicksAllowed` của từng loạt được
+  sửa cho khớp với luật của giải.
+- **Thống kê:** giải mà mọi giai đoạn là `STANDARD` không có tab thống kê trên Stream; phần thể thức nói lý do. Kết quả,
+  lịch đấu và đội hình từng ván vẫn hiện như cũ.
+- **Mất video:** giải có thêm `videosLost` (chỉ giữ `true`): video phát sóng không còn trên kênh. Với ván không có video
+  riêng của giải đó, Admin không đòi những gì chỉ video mới cho thấy (lượt cấm chọn, tướng, tuyển thủ, phụ trợ, phù hiệu,
+  ngọc, trang bị, diễn biến). Ván còn thiếu tướng vẫn không công bố được như trước, nhưng được đếm riêng là "ván không
+  còn video" thay vì "chưa xuất bản được", không tính vào tiến độ xuất bản và không làm giải bị coi là thiếu tướng trong
+  danh sách giải. Admin sửa trường này trong thông tin giải ("Video phát sóng").
+- **Máy đọc video:** video của 2017–2019 và của các giải cho chọn lại tướng được rút khỏi hàng đợi.
+
 ## Ván đang cấm chọn của trận đang đấu (07/12/2026)
 
 Người xem muốn thấy từng lượt cấm chọn ngay khi Admin ghi, không phải chờ cả mười tướng. Từ nay:
