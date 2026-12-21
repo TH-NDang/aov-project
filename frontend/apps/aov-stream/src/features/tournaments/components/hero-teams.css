@@ -1,109 +1,32 @@
-/* Two lists side by side, their lines of one height: who plays the hero, and the teams that ban it. */
+/* Two tables side by side: who plays the hero, and every team with it. */
 .tn-hh-sides {
   display: grid;
   min-width: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 40px 56px;
+  gap: 40px 40px;
 }
-/* A list that is alone takes the width of both. */
+/* A table that is alone takes the width of both. */
 .tn-hh-sides[data-alone] {
   grid-template-columns: minmax(0, 1fr);
 }
-.tn-hh-sides[data-alone] .tn-hh-bans,
-.tn-hh-sides[data-alone] .tn-hh-ban-heads {
-  max-width: 640px;
-}
-.tn-hh-bans {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-/* The heads stand in the air over the first line, so the lines of the two lists stay level; each wears its bronze. */
-.tn-hh-ban-heads {
+/* The team of a line: its logo and its name, which open the team's panel. */
+.tn-hh-team {
+  --stream-image-size: 26px;
   display: flex;
-  justify-content: space-between;
-  margin: -14px 0 -4px;
-  color: var(--hub-muted);
-  font-size: 13px;
-  line-height: 18px;
-}
-.tn-hh-ban-heads > span {
-  display: inline-flex;
+  min-width: 0;
   align-items: center;
-  gap: 6px;
-}
-.tn-hh-ban-heads > span::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  flex: none;
-  border-radius: 3px;
-  background: var(--draft-ban);
-}
-.tn-hh-ban-heads > span + span::before {
-  background: var(--draft-ban-soft);
-}
-.tn-hh-ban {
-  display: grid;
-  min-height: 46px;
-  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
-  align-items: stretch;
-}
-.tn-hh-ban > [data-half] {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr);
-  align-items: center;
+  gap: 10px;
   color: var(--hub-text);
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
 }
-.tn-hh-ban > span[data-half] {
-  color: var(--hub-muted);
-}
-.tn-hh-ban > [data-half="against"] {
-  grid-template-columns: minmax(0, 1fr) 34px;
-}
-.tn-hh-ban > [data-half="against"] > span {
-  grid-column: 2;
-  grid-row: 1;
-  text-align: right;
-}
-.tn-hh-ban i {
-  width: calc(var(--share) * 100%);
-  min-width: 2px;
-  height: 10px;
-  border-radius: 3px;
-}
-/* A ban is bronze, as in the bar of the head; what others ban against the team is their doing, so a softer bronze. */
-.tn-hh-ban > [data-half="own"] > i {
-  background: var(--draft-ban);
-  justify-self: end;
-}
-.tn-hh-ban > [data-half="against"] > i {
-  background: var(--draft-ban-soft);
-  grid-column: 1;
-  grid-row: 1;
-}
-.tn-hh-ban > span[data-half] > i {
-  visibility: hidden;
-}
-.tn-hh-ban > a[data-half]:is(:hover, :focus-visible) > span {
-  font-weight: 700;
-}
-.tn-hh-ban > a[data-half]:is(:hover, :focus-visible) > i {
-  filter: brightness(1.25);
-}
-.tn-hh-ban > [data-team] {
-  display: grid;
-  color: var(--hub-text);
+.tn-hh-team > b {
+  overflow: hidden;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 20px;
-  place-items: center;
+  text-overflow: ellipsis;
 }
-.tn-hh-ban > [data-team]:is(:hover, :focus-visible) {
-  color: var(--hub-text);
+.tn-hh-team:hover > b {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -115,17 +38,5 @@
 @media (max-width: 899.98px) {
   .tn-hh-sides {
     gap: 32px;
-  }
-  .tn-hh-ban {
-    min-height: 40px;
-    grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
-  }
-  .tn-hh-ban-heads {
-    margin-block: -4px -2px;
-  }
-}
-@media (forced-colors: active) {
-  .tn-hh-ban i {
-    forced-color-adjust: none;
   }
 }

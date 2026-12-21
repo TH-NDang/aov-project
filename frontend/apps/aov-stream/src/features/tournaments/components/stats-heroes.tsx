@@ -2,8 +2,8 @@ import { useDeferredValue, useMemo } from "react"
 import { Link, useNavigate } from "react-router"
 import type { Lane } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
+import { InfoPip } from "@aov/ui/components/info-pip"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { Abbr } from "../../../components/abbr"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { laneName, shownText } from "../../../lib/feed-words"
@@ -25,9 +25,7 @@ import { useEntryState } from "../../../lib/use-entry-state"
 import { ChoiceMenu } from "./choice-menu"
 import { ChoiceTrack } from "./choice-track"
 import { FewGames } from "./fact-few"
-import { FateLegend } from "./fate-bar"
-import { HeroShelves } from "./hero-shelves"
-import { HeroTable } from "./hero-table"
+import { HeroBoard } from "./hero-board"
 import type { StatsData } from "./stats-data"
 import { Tip } from "../../../components/stream-tip"
 import "./stats-heroes.css"
@@ -35,8 +33,8 @@ import "./stats-heroes.css"
 type Href = (next: Partial<HeroesView>) => string
 
 /**
- * Every hero of the games counted, as faces on shelves or in a table, found by name and narrowed to a lane, in a panel
- * over the statistics; `params` are those of its address. The order is a row of words, one press from another.
+ * Every hero of the games counted in one table, found by name and narrowed to a lane, in a panel over the statistics;
+ * `params` are those of its address. The heads of the table order it; on a phone a menu does.
  */
 export function StatsHeroes({ data, params }: { data: StatsData; params: URLSearchParams }) {
   const { text } = useStreamLocale()
@@ -50,11 +48,11 @@ export function StatsHeroes({ data, params }: { data: StatsData; params: URLSear
   const { counted } = data
   const orders = heroOrders(counted)
   const read = readHeroesView(params, orders)
-  const { by, table, lane }: HeroesView = { ...read, lane: lanes.find((item) => item === read.lane) ?? null }
+  const { by, lane }: HeroesView = { ...read, lane: lanes.find((item) => item === read.lane) ?? null }
   const inLane = useMemo(() => (lane ? lines.filter((line) => playsLane(line, lane)) : lines), [lines, lane])
   const found = useMemo(() => namedLike(inLane, search), [inLane, search])
-  const ofShown = counted.shown > 0 && (table || needsBans(by))
-  const href: Href = (next) => heroesHref(data.view.id, { by, table, lane, ...next }, data.period?.key)
+  const ofShown = counted.shown > 0 && needsBans(by)
+  const href: Href = (next) => heroesHref(data.view.id, { by, lane, ...next }, data.period?.key)
   if (!lines.length) return <NoHeroes data={data} />
   const name = [by, lane, search, data.period?.key].join("|")
   const count = text(`${found.length} tướng`, `${found.length} ${found.length === 1 ? "hero" : "heroes"}`)
@@ -87,20 +85,15 @@ export function StatsHeroes({ data, params }: { data: StatsData; params: URLSear
             ) : (
               <LaneTrack lanes={lanes} lane={lane} href={href} />
             ))}
-          <ViewSwitch table={table} compact={compact} href={href} />
+          {!compact && lane && <LaneRule heroes={inLane.length} lane={lane} />}
         </div>
-        <div className="tn-heroes-orders">
-          {table && !compact ? (
-            // The note of a lane counts its heroes already, unless a name narrows them further; the line stays, empty,
-            // so the legend keeps the end of the row.
-            <p>{(!lane || found.length < inLane.length) && count}</p>
-          ) : (
+        {compact && (
+          <div className="tn-heroes-orders">
             <OrderMenu orders={orders} by={by} href={href} />
-          )}
-          <FateLegend counted={counted} />
-        </div>
+            {lane && <LaneRule heroes={inLane.length} lane={lane} />}
+          </div>
+        )}
         <FewGames games={ofShown ? counted.shown : games} only={ofShown ? shownText(counted, text) : ""} />
-        {lane && <LaneCount heroes={inLane.length} lane={lane} />}
         {!found.length ? (
           <p className="tn-heroes-none" role="status">
             {text(`Không có tướng nào tên “${search}”`, `No hero is called “${search}”`)}
@@ -111,10 +104,8 @@ export function StatsHeroes({ data, params }: { data: StatsData; params: URLSear
               </Link>
             )}
           </p>
-        ) : table ? (
-          <HeroTable data={data} lines={found} view={{ by, table, lane }} name={name} href={href} />
         ) : (
-          <HeroShelves data={data} lines={found} by={by} name={name} />
+          <HeroBoard data={data} lines={found} view={{ by, lane }} name={name} href={href} />
         )}
       </div>
     </div>
@@ -164,14 +155,19 @@ function LaneTrack({ lanes, lane, href }: LaneChoice) {
   )
 }
 
-/** How many heroes a lane holds; pointed at or tapped, which of them it holds and what their figures count. */
-function LaneCount({ heroes, lane }: { heroes: number; lane: Lane }) {
+/**
+ * Which heroes a lane holds and what their figures count, behind an "i" beside the order: the title of the panel says
+ * the lane and how many heroes it holds already.
+ */
+function LaneRule({ heroes, lane }: { heroes: number; lane: Lane }) {
   const { text } = useStreamLocale()
   const { count, rule, figures } = laneNote(heroes, lane, text)
   return (
-    <p className="tn-quiet">
-      <Abbr plain short={count} long={rule} more={figures} />
-    </p>
+    <Tip label={rule} line={figures}>
+      <span className="tn-heroes-rule" role="img" tabIndex={0} aria-label={`${count}: ${rule}. ${figures}`}>
+        <InfoPip size={14} />
+      </span>
+    </Tip>
   )
 }
 
@@ -225,19 +221,5 @@ function OrderMenu({ orders, by, href }: { orders: HeroOrder[]; by: HeroOrder; h
         <StreamIcon name="chevronDown" size={14} />
       </button>
     </ChoiceMenu>
-  )
-}
-
-/** Faces or numbers: one button that shows the other, by its mark alone on a phone. */
-function ViewSwitch({ table, compact, href }: { table: boolean; compact: boolean; href: Href }) {
-  const { text } = useStreamLocale()
-  const other = table ? text("Ảnh tướng", "Portraits") : text("Bảng số", "Table")
-  return (
-    <Tip label={other}>
-      <Link replace className="tn-heroes-view" to={href({ table: !table })} aria-label={compact ? other : undefined}>
-        <StreamIcon name={table ? "grid" : "table"} size={18} />
-        {!compact && <span>{other}</span>}
-      </Link>
-    </Tip>
   )
 }

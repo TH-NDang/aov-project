@@ -1,16 +1,14 @@
-/* A hero on its stage: its picture, its name and lanes, then what became of it in words and as one bar. */
+/* A hero on its stage: its picture, its name and lanes, then what became of it in two halves of figures. */
 .tn-hh {
   --stage-light-left: 94px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas:
     "art name"
-    "art verdict"
-    "fate fate"
-    "foot foot";
-  grid-template-rows: auto 1fr auto auto;
+    "art verdict";
+  grid-template-rows: auto 1fr;
   gap: 8px 24px;
-  padding: 26px 28px 20px;
+  padding: 26px 28px 24px;
 }
 .tn-hh-art {
   --portrait: 132px;
@@ -60,13 +58,37 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.tn-hh-figures {
+/* Two halves side by side, each a title over a rule and a row of figures under their names. */
+.tn-hh-halves {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
   align-self: end;
-  gap: 12px 36px;
+  gap: 16px 40px;
   grid-area: verdict;
+}
+.tn-hh-half > h3 {
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  box-shadow: inset 0 -1px var(--hub-border);
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-hh-half > dl {
+  display: flex;
+  gap: 28px;
+  margin: 0;
+}
+.tn-hh-half dt {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tn-hh-half dd {
+  margin: 2px 0 0;
 }
 .tn-hh-figure {
   display: grid;
@@ -75,15 +97,22 @@
   font-variant-numeric: tabular-nums;
 }
 .tn-hh-figure > b {
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 700;
-  line-height: 34px;
+  line-height: 32px;
 }
 .tn-hh-figure > small {
   color: var(--hub-text-soft);
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
+  white-space: nowrap;
+}
+.tn-hh-half [data-tone="good"] .tn-hh-figure > b {
+  color: var(--stat-won);
+}
+.tn-hh-half [data-tone="bad"] .tn-hh-figure > b {
+  color: var(--stat-lost);
 }
 a.tn-hh-figure:hover > b {
   text-decoration: underline;
@@ -127,30 +156,6 @@ a.tn-hh-figure:hover > b {
 .tn-hh-verdict > a:is(:hover, :focus-visible) {
   text-decoration-color: currentColor;
 }
-/* The hollow part and the words under the bar stand on the light, where the muted tone of the stage is too dim. */
-.tn-hh-fate,
-.tn-hh-foot {
-  --hub-muted: var(--hub-text-soft);
-}
-.tn-hh-fate {
-  --fate-height: 32px;
-  margin-top: 18px;
-  grid-area: fate;
-}
-.tn-hh-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 20px;
-  grid-area: foot;
-}
-.tn-hh-foot > p {
-  margin: 0;
-  color: var(--hub-muted);
-  font-size: 13px;
-  line-height: 18px;
-}
 @media (max-width: 899.98px) {
   .tn-hh-name > h2 > a {
     position: relative;
@@ -172,9 +177,7 @@ a.tn-hh-figure:hover > b {
     --stage-light-left: 52px;
     grid-template-areas:
       "art name"
-      "verdict verdict"
-      "fate fate"
-      "foot foot";
+      "verdict verdict";
     grid-template-rows: none;
     gap: 10px 12px;
     padding: 14px;
@@ -193,14 +196,17 @@ a.tn-hh-figure:hover > b {
   .tn-hh-lanes {
     gap: 0 12px;
   }
-  .tn-hh-foot > p {
-    display: none;
-  }
   .tn-hh-verdict {
     font-size: 15px;
     line-height: 22px;
   }
-  .tn-hh-figures {
+  /* The halves stack; their figures stand in four columns, so the two rows line up. */
+  .tn-hh-halves {
+    display: grid;
+    gap: 14px;
+    margin-top: 4px;
+  }
+  .tn-hh-half > dl {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
@@ -209,8 +215,8 @@ a.tn-hh-figure:hover > b {
     font-size: 22px;
     line-height: 28px;
   }
-  .tn-hh-fate {
-    margin-top: 4px;
+  .tn-hh-figure > small {
+    white-space: normal;
   }
 }
 /* On a phone the usual lane is named; the others are their marks. */

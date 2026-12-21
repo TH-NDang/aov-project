@@ -2,9 +2,11 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { gamesText } from "../../../lib/feed-words"
 import { findGames, readQuestion, settled, writeQuestion } from "../../../lib/finder-model"
 import { heroByKey } from "../../../lib/game-feed"
+import { heroLines } from "../../../lib/hero-model"
 import { heroFate, heroList } from "../../../lib/hero-page-model"
-import { foundTitle, namesOf } from "../../../lib/question-words"
 import { playerLines as numberLines } from "../../../lib/end-stats"
+import { playsLane, readHeroesView } from "../../../lib/heroes-view"
+import { foundTitle, LANE_WORDS, namesOf } from "../../../lib/question-words"
 import { statsHref, statsPanel, statsPlace } from "../../../lib/statistics-routes"
 import { teamRecords, type TeamRecord } from "../../../lib/team-draft-model"
 import { MvpBoard } from "./club-mvps"
@@ -68,9 +70,17 @@ export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPag
   }
   if (panel === "heroes") {
     const count = data.records.size
+    // Narrowed to a lane, the title says the lane and how many heroes it holds, as the faces under it do.
+    const lane = readHeroesView(params).lane
+    const inLane = lane
+      ? heroLines(data.records, data.feed.games.length).filter((line) => playsLane(line, lane)).length
+      : 0
     return {
       key: "heroes",
-      title: text(`Cả ${count} tướng`, `All ${count} heroes`),
+      title:
+        lane && inLane
+          ? text(`${inLane} tướng ${LANE_WORDS[lane][0]}`, `${inLane} heroes ${LANE_WORDS[lane][1]}`)
+          : text(`Cả ${count} tướng`, `All ${count} heroes`),
       titled: true,
       body: <StatsHeroes data={data} params={params} />,
     }

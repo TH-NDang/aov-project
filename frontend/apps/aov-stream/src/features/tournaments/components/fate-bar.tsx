@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react"
 import { Link } from "react-router"
 import { useStreamLocale } from "../../../components/stream-locale"
-import type { Counted } from "../../../lib/game-feed"
 import type { Fate } from "../../../lib/hero-model"
 import "./fate-bar.css"
 
@@ -64,23 +63,5 @@ export function FateBar({
           )
         })}
     </span>
-  )
-}
-
-/** The words for the parts the bars of some games have, once a screen. */
-export function FateLegend({ counted: { games, shown } }: { counted: Counted }) {
-  const { text } = useStreamLocale()
-  return (
-    <ul className="tn-fate-legend">
-      <li data-part="won">{text("thắng", "won")}</li>
-      <li data-part="lost">{text("thua", "lost")}</li>
-      {shown > 0 && (
-        <>
-          <li data-part="banned">{text("bị cấm", "banned")}</li>
-          <li data-part="left">{text("không ai chọn", "nobody took it")}</li>
-        </>
-      )}
-      {shown < games && <li data-part="unknown">{text("chưa ghi lượt cấm", "bans not recorded")}</li>}
-    </ul>
   )
 }

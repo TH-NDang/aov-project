@@ -6,7 +6,6 @@ import {
   heroLines,
   heroMates,
   heroRecords,
-  heroShelves,
   heroTeams,
   laneCounts,
   leastRate,
@@ -159,7 +158,6 @@ const line = (name: string, picks: number, wins: number, bans: number): HeroLine
   red: tally([]),
   lanes: [],
 })
-const all = (games: number) => ({ games, shown: games })
 /** Of 100 games: one hero everyone bans, one everyone picks, one that wins and one that won its only game. */
 const lines = [line("Lucky", 1, 1, 0), line("Banned", 2, 1, 95), line("Picked", 80, 40, 5), line("Winner", 20, 15, 10)]
 const names = (list: HeroLine[]) => list.map(({ hero }) => hero.name)
@@ -180,69 +178,12 @@ test("by win rate a hero with too few picks comes after the others", () => {
   assert.deepEqual(names(sortLines(lines, "wins", 100)), ["Winner", "Picked", "Banned", "Lucky"])
 })
 
-test("shelves hold the heroes between two shares, the empty ones left out", () => {
-  assert.deepEqual(
-    heroShelves(lines, "presence", all(100)).map(({ from, below, lines: held }) => [from, below, names(held)]),
-    [
-      [90, null, ["Banned"]],
-      [50, 90, ["Picked"]],
-      [25, 50, ["Winner"]],
-      [0, 5, ["Lucky"]],
-    ],
-  )
-})
-
 /** A hero picked in 30 of 100 games and banned in 20; 40 games show their bans, 16 of those that picked it among them. */
 const partly = { games: 100, shown: 40 }
 const known = { ...line("Known", 30, 15, 20), presence: 50, seen: 36 }
 
-test("shelves of presence and of bans are shares of the games that show their bans", () => {
-  const shelf = (by: "presence" | "bans" | "picks") => heroShelves([known], by, partly)[0]!.from
-  assert.deepEqual([shelf("presence"), shelf("bans")], [90, 50])
-})
-
-test("a shelf of picks is a share of every game", () => {
-  assert.equal(heroShelves([{ ...known, picks: 8 }], "picks", partly)[0]!.from, 3)
-})
-
 test("what nobody knows of a hero are the games that neither picked it nor show their bans", () => {
   assert.deepEqual(lineFate(known, partly), { games: 100, picks: 30, wins: 15, losses: 15, bans: 20, unknown: 46 })
-})
-
-test("by wins the heroes with too few picks stand on a shelf of their own", () => {
-  const shelves = heroShelves(lines, "wins", all(100))
-  assert.deepEqual(
-    shelves.map(({ from, lines: held }) => [from, names(held)]),
-    [
-      [60, ["Winner"]],
-      [40, ["Picked"]],
-      [null, ["Banned", "Lucky"]],
-    ],
-  )
-})
-
-test("by wins a hero without a decided game is none to compare", () => {
-  const line = (key: string, wins: number, losses: number): HeroLine => ({
-    ...heroLine({ hero: { key, id: key, code: key, name: key, iconUrl: null }, picks: [], bans: [] }),
-    picks: 9,
-    wins,
-    losses,
-    presence: 9,
-    seen: 9,
-  })
-  const shelves = heroShelves([line("won", 6, 3), line("open", 0, 0)], "wins", all(20))
-  assert.deepEqual(
-    shelves.map(({ from, lines }) => [from, lines.map(({ hero }) => hero.key)]),
-    [
-      [60, ["won"]],
-      [null, ["open"]],
-    ],
-  )
-})
-
-test("a hero nobody picked stands on no shelf of picks", () => {
-  const shelves = heroShelves([line("Feared", 0, 0, 12)], "picks", all(100))
-  assert.deepEqual(shelves, [])
 })
 
 test("every hero picked or banned is listed once", () => {

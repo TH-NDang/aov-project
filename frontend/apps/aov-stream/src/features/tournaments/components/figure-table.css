@@ -1,0 +1,106 @@
+/*
+ * Lines of figures under named columns: each cell a figure over the words that say what it counts. Lines are told apart
+ * by a ground on every other one, not by rules; the line pointed at or touched is lit across.
+ */
+.tn-ft {
+  width: 100%;
+  border-spacing: 0;
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+.tn-ft th,
+.tn-ft td {
+  padding: 7px 10px;
+  text-align: right;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.tn-ft thead th {
+  padding-top: 0;
+  padding-bottom: 8px;
+  box-shadow: inset 0 -1px var(--hub-border);
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-ft thead th:first-child,
+.tn-ft tbody th {
+  text-align: left;
+}
+.tn-ft tbody th {
+  width: 100%;
+  max-width: 0;
+  font-weight: 400;
+}
+.tn-ft tbody tr:nth-child(odd) > * {
+  background: var(--hub-surface);
+}
+.tn-ft tbody tr > :first-child {
+  border-radius: var(--hub-radius-sm) 0 0 var(--hub-radius-sm);
+}
+.tn-ft tbody tr > :last-child {
+  border-radius: 0 var(--hub-radius-sm) var(--hub-radius-sm) 0;
+}
+.tn-ft tbody tr:is(:hover, [data-lit]) > * {
+  background: color-mix(in srgb, var(--hub-accent) 14%, var(--hub-bg));
+  box-shadow:
+    inset 0 1px var(--hub-accent-border),
+    inset 0 -1px var(--hub-accent-border);
+}
+.tn-ft tbody tr:is(:hover, [data-lit]) > :first-child {
+  box-shadow:
+    inset 0 1px var(--hub-accent-border),
+    inset 0 -1px var(--hub-accent-border),
+    inset 1px 0 var(--hub-accent-border);
+}
+.tn-ft tbody tr:is(:hover, [data-lit]) > :last-child {
+  box-shadow:
+    inset 0 1px var(--hub-accent-border),
+    inset 0 -1px var(--hub-accent-border),
+    inset -1px 0 var(--hub-accent-border);
+}
+.tn-ft-figure {
+  display: inline-grid;
+  justify-items: end;
+  color: var(--hub-text);
+}
+.tn-ft-figure > b {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tn-ft-figure > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+a.tn-ft-figure:hover > small {
+  color: var(--hub-text-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-ft-cell[data-tone="good"] .tn-ft-figure > b {
+  color: var(--stat-won);
+}
+.tn-ft-cell[data-tone="bad"] .tn-ft-figure > b {
+  color: var(--stat-lost);
+}
+@media (max-width: 899.98px) {
+  .tn-ft th,
+  .tn-ft td {
+    padding: 7px 6px;
+  }
+}
+/* On a phone a long column name breaks between its parts, so the names of the lines keep their room. */
+@media (max-width: 559.98px) {
+  .tn-ft thead th[data-parts] {
+    vertical-align: bottom;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .tn-ft-part {
+    white-space: nowrap;
+  }
+}

@@ -173,50 +173,6 @@ export function sortLines(lines: HeroLine[], by: HeroOrder, games: number): Hero
 export const heroLines = (records: Map<string, HeroRecord>, games: number) =>
   sortLines([...records.values()].map(heroLine), "presence", games)
 
-export type Shelf = {
-  /** The share or the number of games its heroes have at least; null for those with too few picks to compare. */
-  from: number | null
-  below: number | null
-  lines: HeroLine[]
-}
-
-/** Where the shelves of each order begin: shares of games, and win rates in percent. */
-const SHELVES: Record<HeroOrder, number[]> = {
-  presence: [90, 50, 25, 5, 0],
-  picks: [25, 10, 3, 0],
-  wins: [60, 40, 0],
-  bans: [50, 25, 10, 1, 0],
-}
-
-/**
- * Heroes set out on shelves by how often they were seen, picked, banned or won, in shares of all games; how often they
- * were seen or banned, of those that show their bans. A hero nobody picked stands on no shelf of picks or wins; by wins,
- * those with too few picks for a rate close the list.
- */
-export function heroShelves(lines: HeroLine[], by: HeroOrder, { games, shown }: Counted): Shelf[] {
-  const listed = lines.filter((line) => needsBans(by) || line.picks > 0)
-  const compares = (line: HeroLine) =>
-    by !== "wins" || (line.picks >= enoughPicks(games) && line.wins + line.losses > 0)
-  const compared = listed.filter(compares)
-  const rest = listed.filter((line) => !compares(line))
-  const all = needsBans(by) ? shown : games
-  const share = (line: HeroLine) => (by === "wins" ? 100 * FIGURE.wins(line) : (100 * FIGURE[by](line)) / (all || 1))
-  const shelves = SHELVES[by].map((from, at): Shelf => {
-    const below = at ? SHELVES[by][at - 1]! : null
-    return {
-      from,
-      below,
-      lines: sortLines(
-        compared.filter((line) => share(line) >= from && (below == null || share(line) < below)),
-        by,
-        games,
-      ),
-    }
-  })
-  const few: Shelf = { from: null, below: null, lines: sortLines(rest, "picks", games) }
-  return [...shelves, few].filter((shelf) => shelf.lines.length > 0)
-}
-
 export type HeroTeam = {
   teamId: string
   picks: HeroPick[]

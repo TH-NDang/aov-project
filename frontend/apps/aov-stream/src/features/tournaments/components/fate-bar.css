@@ -1,12 +1,11 @@
-.tn-fate,
-.tn-fate-legend {
+.tn-fate {
   --fate-ground: var(--hub-bg);
   --fate-won: var(--stat-won);
   --fate-lost: var(--stat-lost);
   --fate-open: color-mix(in srgb, var(--hub-accent) 22%, var(--fate-ground));
   --fate-banned: var(--draft-ban);
 }
-.tn-stage :is(.tn-fate, .tn-fate-legend) {
+.tn-stage .tn-fate {
   --fate-ground: var(--stage-ground);
 }
 .tn-fate {
@@ -90,52 +89,8 @@
 .tn-fate > a:is(:hover, :focus-visible)::before {
   background: color-mix(in srgb, var(--hub-text) 16%, transparent);
 }
-.tn-fate-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px clamp(8px, 3.4vw, 16px);
-  margin: 0;
-  padding: 0;
-  color: var(--hub-muted);
-  font-size: 13px;
-  line-height: 18px;
-  list-style: none;
-}
-.tn-fate-legend > li {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-.tn-fate-legend > li::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-}
-.tn-fate-legend > [data-part="won"]::before {
-  background: var(--fate-won);
-}
-.tn-fate-legend > [data-part="lost"]::before {
-  background: var(--fate-lost);
-}
-.tn-fate-legend > [data-part="banned"]::before {
-  background: var(--fate-banned);
-}
-.tn-fate-legend > [data-part="left"]::before {
-  width: 14px;
-  height: 1px;
-  border-radius: 0;
-  background: var(--hub-border-strong);
-}
-.tn-fate-legend > [data-part="unknown"]::before {
-  width: 14px;
-  height: 0;
-  border-top: 2px dotted var(--hub-border-strong);
-  border-radius: 0;
-}
 @media (forced-colors: active) {
-  .tn-fate > *,
-  .tn-fate-legend > li::before {
+  .tn-fate > * {
     forced-color-adjust: none;
   }
 }
