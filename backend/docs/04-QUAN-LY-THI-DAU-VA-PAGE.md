@@ -138,7 +138,7 @@ việc và không liên kết được tới Wiki, nên được thay bằng cá
 
 | Trường | Giá trị |
 |---|---|
-| `draftRule` | `GLOBAL`: cấm chọn toàn cục, đội không chọn lại tướng đã dùng trong loạt (luật hiện có ở 01, kể cả ngoại lệ ván cuối). `STANDARD`: cấm chọn thường, đội được chọn lại tướng. Bỏ trống là chưa ghi |
+| `draftRule` | `GLOBAL`: cấm chọn toàn cục, đội không chọn lại tướng đã dùng trong loạt (luật hiện có ở 01, kể cả ngoại lệ ván 7 của BO7; BO3 và BO5 không có ngoại lệ). `STANDARD`: cấm chọn thường, đội được chọn lại tướng. Bỏ trống là chưa ghi |
 | `sideSelection` | `HOME_FIRST_THEN_LOSER`: đội đứng trước trong lịch đấu chọn bên ván 1, các ván sau đội thua ván trước chọn. `OTHER`: cách khác, ghi ở `rulesNote`. Bỏ trống là chưa ghi |
 | `rulesNote` | Luật khác của giai đoạn, tối đa 2000 ký tự |
 | `patches` | Tối đa 30 dòng phiên bản dùng trong giai đoạn, theo thứ tự thời gian |
@@ -1013,6 +1013,7 @@ công bố không đưa vào thùng rác được. Thống kê trong Admin đế
   một ván, kể cả khi ghi hai lần; ô cấm trống bỏ qua.
 - Tướng xếp theo chọn cộng cấm giảm dần, rồi lượt chọn giảm dần, rồi tên. `mvps` lấy từ MVP của từng ván, nhiều ván trước
   rồi theo `id` tuyển thủ, tối đa 10 người.
+- `sourceCorrections` là các ván có điểm nguồn ghi sai, xem mục "Điểm nguồn ghi sai".
 
 Trả `Cache-Control: max-age=300, public` và `ETag` như `/references`. Ván thuộc giải nào chỉ snapshot của ván mới nói, nên
 tìm ván của một giải phải mở mọi snapshot. Service giữ bản đếm gần nhất của 64 giải trong bộ nhớ; mỗi lần gọi, một truy vấn
@@ -1443,6 +1444,29 @@ cách page; gửi `asPage` false vào đường dẫn bài của page trả 422.
   viết, sau tên là dấu xác minh, logo đội (với tuyển thủ) và cuối cùng là cờ khu vực (của page, hoặc khu vực thành viên
   chọn); dòng dưới là thời gian đăng. Không ghi vai trò như "Tuyển thủ" hay "Thành viên cộng đồng".
 
+## Bài viết gắn với tướng, đội, tuyển thủ, giải (13/12/2026, ADR-058)
+
+Một bài trên Stream nói về một hoặc vài thứ: tướng, trang bị, hệ thống giải, tổ chức, giải đấu, đội, tuyển thủ,
+nhân sự. Bài lưu những thứ đó thành **thẻ** để từ chính thứ đó tìm ngược ra bài.
+
+- Mỗi bài có tối đa 8 thẻ, theo thứ tự người viết chọn, mỗi thẻ một lần. Thẻ viết `kind:id` như tham chiếu trong văn bản
+  (`hero`, `item`, `enchantment`, `arcana`, `spell` với id của Wiki; `circuit`, `organization`, `person` với id
+  page; `competition` với id giải; `team`, `player` với id trong danh mục).
+- Bài của page vốn nói về page đó và nằm ở tab "Bài viết" của page: bài của page đội hoặc tuyển thủ thuộc về đội, tuyển
+  thủ mà page đứng tên; bài của page hệ thống giải, tổ chức, nhân sự thuộc về chính page. Không cần thẻ cho điều này.
+- Khi viết hoặc sửa, gửi `subjects` để đặt lại cả danh sách; không gửi thì giữ nguyên, gửi mảng rỗng thì xoá hết. Thẻ mới
+  của danh mục hoặc page phải đang hiển thị (giải đã công bố, đội và tuyển thủ không ở thùng rác, page đã đăng đúng loại);
+  thẻ đã có từ trước thì giữ dù sau đó thứ được gắn bị rút. Thẻ Wiki được nhận như gửi vì Wiki có cơ sở dữ liệu riêng.
+- Thẻ trỏ tới thứ không còn hiển thị vẫn nằm trong bài; Stream chỉ hiện thẻ nó đọc được tên.
+- Tìm ngược: `GET /posts?about=kind:id` trả bài người khác viết về thứ đó: bài đã đăng có thẻ đó, trừ bài của page đứng
+  cho nó (bài đó ở tab của page), mới nhất trước, như bảng tin chung (lọc thêm được `kind`, `q`). Chủ sở hữu yêu cầu
+  13/12/2026: bài page tự viết và bài người khác viết về họ hiện tách riêng, mỗi phần một cách trình bày. `GET /me/feed?about=` cho cùng danh sách kèm biểu cảm của người
+  đọc; không đi cùng `following=true`.
+- Admin có bàn bài viết: xem bài của page và của thành viên (không có nháp), lọc Tất cả / Chưa gắn (đang hiện, chưa có
+  thẻ) / Đã ẩn, tìm theo tiêu đề, nội dung, tên người viết; đặt lại thẻ (cần quyền ghi) và ẩn hoặc hiện lại bài (cần quyền
+  duyệt). Thẻ người viết chọn mà Admin giữ lại vẫn ghi là của người viết; thẻ Admin thêm ghi là của Admin. Đặt thẻ không
+  đổi `version` của bài nên người viết vẫn lưu được; khi người viết gửi lại danh sách của mình thì danh sách đó thay tất cả.
+
 ## Trang thành viên (28/11/2026)
 
 Tên và ảnh người viết bài hoặc bình luận trên Stream bấm được: bài và bình luận đăng thay mặt page mở page đó, của
@@ -1777,6 +1801,71 @@ nên logo cũ cần chỗ riêng. Phần lớn đội chưa có trang công bố
   3rd, 2018". Liquipedia ghi logo là nhãn hiệu, dùng theo fair use: chỉ dùng để nhận ra đội và ghi nguồn. Logo trùng với
   logo đang dùng thì không đưa vào.
 
+## Điểm nguồn ghi sai (19/12/2026, ADR-063)
+
+Trang mà ván được lấy về có lúc ghi sai: gán đội hình cho nhầm đội, ghi một tướng bị cấm thành tướng được chọn, thiếu một lượt
+cấm. Ván trong hệ thống ghi theo điều đúng (thường xem từ video); `Game.sourceCorrections` ghi lại trang nào sai, sai điều gì,
+để người xem mở trang nguồn ra đối chiếu biết vì sao hai bên khác nhau.
+
+- Mô hình: danh sách `{sourceUrl, fault, teamId?, written?, correct?, evidenceUrl?, evidenceSecond?, checkedOn?, note?,
+  unsettled?}`.
+  `sourceUrl` là trang ghi sai. `fault` là `TEAMS_SWAPPED` (ngược đội hình của hai đội), `PICK` (lượt chọn), `BAN` (lượt cấm) hoặc
+  `OTHER` (nói trong `note`). `written` là tướng trang ghi, `correct` là tướng đúng, cả hai là `{id, name}`. Chỉ có `correct` là
+  trang bỏ sót lượt đó; chỉ có `written` là trang ghi thừa, hoặc chưa rõ tướng đúng. `evidenceUrl` và `evidenceSecond` là video và
+  giây cho thấy điều đúng. `checkedOn` là ngày đối chiếu.
+- Điểm nguồn ghi sai chỉ là lời ghi bên cạnh. Nó không sửa đội hình của ván và không thống kê nào đếm theo nó; đội hình phải được sửa
+  ở chính ván. Ngoại lệ duy nhất là lượt chưa xác minh được.
+- **Lượt chưa xác minh được** (`unsettled: true`, người dùng yêu cầu ngày 19/12/2026): nguồn ghi một lượt trái luật của trận, nhưng
+  không còn video để biết điều đúng. Ví dụ hai ván của một loạt cấm chọn toàn cục đều ghi một đội chọn cùng một tướng. Ván giữ
+  nguyên như nguồn ghi, và điểm này nói lượt nào đáng ngờ, vì sao (`note`):
+  - Không thống kê nào của giải đếm tướng của lượt đó: lượt chọn, lượt cấm, tỉ lệ thắng, đội hình, lên đồ. Ván vẫn được tính.
+  - Luật không chọn lại tướng trong loạt bỏ qua tướng đó của đội đó, nên ván vẫn lưu và công bố lại được mà không phải bật cho
+    chọn lại cả trận.
+  - Loạt có hai ván đáng ngờ thì ghi ở cả hai ván, vì chưa biết ván nào sai.
+  - Khi có video: sửa ván sai, đổi điểm đó thành điểm nguồn ghi sai kèm video, và bỏ điểm ở ván còn lại.
+- Kiểm tra khi lưu: tối đa 20 điểm (`sourceCorrections.maximum`). Với điểm thứ `i`: `sourceUrl` là link http/https
+  (`sourceCorrections[i].sourceUrl`); có `fault` (`.fault`); `note` tối đa 300 ký tự và bắt buộc khi `fault` là `OTHER` (`.note`);
+  `PICK` và `BAN` cần một trong hai đội của ván (`.teamId`) và ít nhất một trong hai tướng, không trùng nhau (`.hero`); giây cần link
+  video đi kèm (`.evidence`). `unsettled` chỉ dùng cho `PICK` và `BAN`, cần `written`, không có `correct` (`.unsettled`), và bắt
+  buộc có `note`.
+- Bản công bố giữ `sourceCorrections` như mọi trường khác, và danh mục chụp cùng ván có cả tướng nhắc trong đó. Sửa ván đã công bố thì
+  phải công bố lại mới hiện.
+- `GET /competitions/{id}/statistics` trả thêm `sourceCorrections`: các ván đã công bố có điểm nguồn ghi sai, mỗi ván
+  `{id, seriesId, number?, corrections}`. Trang giải đã gọi câu này nên không thêm lần gọi nào.
+- Stream: ô "Liquipedia ghi sai ở trận này" đứng ngay dưới link "Nguồn trận đấu" của trang trận, mỗi điểm một dòng kèm số ván và
+  link mở video đúng giây. Trang ván có ô tương tự. Thẻ Thông tin của giải có mục mở ra được dưới các liên kết, mỗi dòng dẫn tới
+  trận. Trang nguồn khác Liquipedia được gọi bằng tên miền. Lượt chưa xác minh được nằm trong ô riêng, "Liquipedia có chỗ chưa
+  xác minh được ở trận này", sau ô ghi sai.
+- Admin, bộ ghi ván: dòng "Nguồn ghi sai" liệt kê, thêm, bỏ từng điểm. Link trang điền sẵn từ nguồn kết quả của trận; mốc video lấy từ
+  lúc chốt đội hình (hoặc lúc bắt đầu cấm chọn) của ván, bỏ chọn được. Lượt chọn và lượt cấm có ô "Chưa xác minh được"; chọn ô này
+  thì không có tướng đúng và phải viết lý do.
+- **Màn cấm chọn trên video của giải cũng có thể hiện sai**, và trang nguồn chép theo. Ví dụ FL vs BRU, AWC 2021, ván 1: màn hình hiện
+  Team Flash cấm Iggy trong khi Buriram chọn và chơi Iggy. Lượt chọn ghi theo tướng trong trận, lượt cấm đó để trống vì không biết
+  tướng nào bị cấm, và `note` nói rõ màn hình hiện sai.
+
+Câu chữ của từng loại sai nằm một chỗ ở `correctionWords` của community-contracts, Stream và Admin cùng dùng.
+
+### Lưu ý cho người làm sau
+
+Người dùng yêu cầu ghi lại ngày 19/12/2026 để sau này không hiểu lầm:
+
+- **Trang nguồn không phải chuẩn.** Liquipedia là nơi lấy dữ liệu, và có ván ghi sai. Ván của hệ thống khác trang nguồn thì xem
+  `sourceCorrections` của ván trước, đừng coi ngay là lỗi của hệ thống.
+- **Không chép đè.** Lần nhập lại hay công cụ nào cũng không được lấy đội hình, lượt cấm từ trang nguồn ghi đè lên ván có
+  `sourceCorrections`. Trang nguồn được sửa sau thì chỉ bỏ điểm đã cũ, đội hình giữ nguyên.
+- **Điều gì đáng tin hơn:** màn cấm chọn và tên tuyển thủ trong video, rồi tới luật của giải, sau cùng là trang nguồn. Sửa theo luật mà
+  không có video thì nói rõ trong `note`. Không đủ căn cứ thì để nguyên và hỏi người dùng, không đoán. Người
+  dùng cũng không tìm ra video thì ghi là lượt chưa xác minh được.
+- **Dấu hiệu trang nguồn ghi sai:** một tướng vừa được chọn vừa bị cấm, một tướng ở cả hai đội, hoặc một đội chọn lại tướng trong loạt ở
+  giải cấm chọn toàn cục (trừ ván 7 của BO7). Giải cũ và vài giải giao hữu cho phép những điều này, nên xem `draftRule` của giai
+  đoạn trước.
+- **Một bên thiếu lượt cấm** thường do lần nhập đã bỏ lượt cấm trùng với tướng được chọn. Khi đó lượt cấm thường đúng, còn lượt chọn
+  mới là chỗ sai.
+- **Ngược đội hình của hai đội:** đổi ván này hay đổi mọi ván còn lại của loạt đều hết tướng trùng, nên luật không cho biết ván nào sai.
+  Phải xem tên tuyển thủ trong video. `winner` là bên (xanh hay đỏ), không phải đội: nếu sửa bằng cách đổi đội của hai bên thì đổi cả
+  `winner`.
+- **Sửa ván và ghi điểm sai trong cùng một lần lưu**, rồi công bố lại ván đó.
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
@@ -1897,6 +1986,10 @@ V039 tạo `community.entity_follow` (id, kind COMPETITION|TEAM|PLAYER|PERSON, e
 unique(kind, entity_id, actor), index (actor, created_at): theo dõi thứ chưa có page. Đăng page của đội, tuyển thủ (theo
 `entity_id`) hoặc nhân sự (theo id page) chép các dòng đó sang `community.follow` rồi xoá chúng.
 
+V051 phục vụ "Bài viết gắn với tướng, đội, tuyển thủ, giải" (ADR-058): `community.post_subject` (id, post_id FK post ON
+DELETE CASCADE, kind HERO|ITEM|ENCHANTMENT|ARCANA|SPELL|CIRCUIT|ORGANIZATION|COMPETITION|TEAM|PLAYER|PERSON,
+entity_id, origin AUTHOR|STAFF, position), unique(post_id, kind, entity_id), index (kind, entity_id) cho tìm ngược.
+
 V047 phục vụ "Thư viện video kênh chính thức" (ADR-047). `community.video_channel` (id, version, channel_id unique dạng
 `UC…`, page_id FK page null khi không có, title, handle, avatar_url, locale, enabled, auto_publish, display_order,
 videos_page_token/videos_done và shorts_page_token/shorts_done là chỗ dừng của danh sách cũ, facts_checked_at, checked_at,
@@ -2001,15 +2094,17 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /me/pages/{id}/invitations; /me/invitations/accept | {role} trả token; {token} nhận lời mời hoặc mã bàn giao |
 | POST /me/pages/{id}/members/{memberId}/revoke hoặc /transfer | Thu hồi / chuyển owner |
 | GET /pages/{id}/posts?kind=, /me/pages/{id}/posts, /me/pages/{id}/feed | Công khai (bài ghim đứng đầu) / quản lý / công khai cùng nháp của chính mình |
-| GET /posts?kind=&q=&page=&size= | Bảng tin công khai: bài đã đăng của mọi page công khai và của thành viên, mỗi mục {post,page} (`page` null với bài thành viên); `liked` luôn false |
+| GET /posts?kind=&q=&about=&page=&size= | Bảng tin công khai: bài đã đăng của mọi page công khai và của thành viên, mỗi mục {post,page} (`page` null với bài thành viên); `liked` luôn false. `about` (`kind:id`) chỉ giữ bài nói về thứ đó: bài có thẻ đó và bài của page đứng cho nó; `about` sai dạng trả 400 `INVALID_QUERY_PARAMETER` |
 | GET /me/feed?following=&kind=&page=&size= | Bảng tin của người xem, cùng dạng {post,page}; `following=true` chỉ lấy bài của page và thành viên đang theo dõi |
 | POST /me/pages/{id}/posts/{postId}/pin | {pinned}; ghim/bỏ ghim bài đã đăng với tư cách page |
 | PUT /me/pages/{id}/live; POST /me/pages/{id}/live/end | {url,title} bật hoặc cập nhật trực tiếp / tắt |
 | PUT /admin/pages/{id}/live; POST /admin/pages/{id}/live/end | Như trên cho người có tournament:write |
 | GET /live?page=&size= | Page công khai đang phát trực tiếp, mỗi mục là hồ sơ công khai có `live` |
 | GET /me/follows?page=&size=; GET /me/suggestions?page=&size= | Page đang theo dõi (theo tên) / gợi ý page để theo dõi |
-| POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId} | Bài của page: {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish}; `asPage` phải là true |
-| POST /me/posts; PUT /me/posts/{id} | Bài của chính mình: {version?,kind?,title?,body,videoUrl?,imageUrls?,publish}; bài không có `pageId`. Chỉ người viết sửa |
+| POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId} | Bài của page: {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish,subjects?}; `asPage` phải là true. `subjects` là thẻ `kind:id` (tối đa 8); không gửi thì giữ, mảng rỗng thì xoá; thẻ mới không hiển thị hoặc sai dạng trả 422. Mọi bài trả kèm `subjects` |
+| POST /me/posts; PUT /me/posts/{id} | Bài của chính mình: {version?,kind?,title?,body,videoUrl?,imageUrls?,publish,subjects?}; bài không có `pageId`. Chỉ người viết sửa; `subjects` như bài của page |
+| GET /admin/posts?state=&q=&page=&size=; GET /admin/posts/counts?q= | Bàn bài viết (tournament:read): bài của page đã đăng và của thành viên, không có nháp, mới nhất trước, mỗi mục {post,page}. `state` ALL (mặc định) / UNTAGGED / HIDDEN; `q` tìm tiêu đề, nội dung, tên người viết. `counts` trả {all,untagged,hidden} |
+| PUT /admin/posts/{id}/subjects; POST /admin/posts/{id}/visibility | {subjects} đặt lại thẻ (tournament:write), không đổi `version` của bài; {hidden} ẩn hoặc hiện lại (tournament:publish), bài của page qua phần duyệt của page. Trả {post,page}; bài nháp là 404 |
 | POST /me/posts/{id}/reports | {commentId?,reason}; báo cáo bài thành viên hoặc bình luận dưới bài, vào hàng chờ quản trị |
 | GET /posts/{id}/comments; GET /me/posts/{id}/comments; POST /me/posts/{id}/comments | Bình luận công khai / cùng `liked` của người xem; {body,asPage,parentId?}. Mỗi bình luận có `parentId` (null với bình luận gốc), `likes` và `liked` (luôn false ở danh sách công khai). Trả lời chỉ một tầng: `parentId` là một bình luận gốc của cùng bài; trả lời vào một câu trả lời thì gửi `parentId` của bình luận gốc. Bình luận gốc bị ẩn thì các câu trả lời của nó cũng không hiện |
 | POST /me/comments/{id}/like | {liked,reaction?}; trả {liked,likes,reaction,reactions}. Mỗi người giữ một biểu cảm cho một bình luận; mỗi bình luận có `reaction` của người xem (null khi chưa thả hoặc ở danh sách công khai) và `reactions` (số theo từng biểu cảm, chỉ loại có lượt) |

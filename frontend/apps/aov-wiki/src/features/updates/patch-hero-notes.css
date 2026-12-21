@@ -80,7 +80,8 @@
   text-decoration: none;
 }
 .wiki-patch-hero-head h3 a:hover {
-  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-patch-hero-meta {
   font: var(--wiki-type-meta);
@@ -99,12 +100,13 @@
   border-radius: var(--aov-radius-control);
   padding: 0 10px;
   background: color-mix(in srgb, var(--aov-wiki-bar) 70%, transparent);
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font-weight: 600;
   text-decoration: none;
 }
 .wiki-patch-hero-page:hover {
-  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-patch-hero-body {
   display: grid;
@@ -123,11 +125,11 @@
   min-height: 24px;
   flex: none;
   align-items: center;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   white-space: nowrap;
 }
 .wiki-patch-expand:hover {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

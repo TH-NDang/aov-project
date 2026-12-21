@@ -48,7 +48,8 @@ function usePageCard(pageId: string, avatarUrl?: string | null): PageCard | unde
  * The posts of one page as its journal, with a composer for signed-in viewers. `kind` limits the list to one post
  * kind and `skip` leaves one out; signed-in readers get their personal feed filtered here so their likes and drafts
  * stay correct. With `limit` it is a preview: the newest few, no composer, nothing more to load, and nothing at all
- * while the page has none.
+ * while the page has none. `about` is the subject the page speaks for (`kind:id`): its own posts are about it anyway,
+ * so they leave that chip out.
  */
 export function CommunityFeed({
   pageId,
@@ -60,6 +61,7 @@ export function CommunityFeed({
   limit,
   avatarUrl,
   composer = true,
+  about,
 }: {
   pageId: string
   pageName: string
@@ -71,6 +73,7 @@ export function CommunityFeed({
   /** The picture the posts show for a page without one of its own, such as its channel's. */
   avatarUrl?: string | null
   composer?: boolean
+  about?: string
 }) {
   const { text } = useStreamLocale()
   const session = useCommunitySession()
@@ -131,6 +134,7 @@ export function CommunityFeed({
                 role={role}
                 page={page}
                 opens={detail.open && (() => detail.open!(post.id))}
+                besides={about}
               />
             ) : (
               <PostCard
@@ -140,10 +144,11 @@ export function CommunityFeed({
                 page={page}
                 onPage
                 opens={detail.open && (() => detail.open!(post.id))}
+                besides={about}
               />
             ),
           )}
-          {opened && <PostCard post={opened} role={role} page={page} onPage detail={detail.back} />}
+          {opened && <PostCard post={opened} role={role} page={page} onPage detail={detail.back} besides={about} />}
         </div>
       )}
       {!limit && (

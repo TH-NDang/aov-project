@@ -114,35 +114,38 @@
   --aov-wiki-info: #8db9ff;
 
   /*
-   * AOV Stream, "lavender": the owl's periwinkle feathers lead. A violet-black night and lavender marks in the dark
-   * theme, a lavender mist and a deep periwinkle in the light one. Gold, tan and cream stay for the logo only.
+   * AOV Stream, "graphite" (owner 2026-12-20: monochrome, not purple): neutral greys with no hue in both themes, a
+   * graphite night in the dark one and a paper-grey mist in the light one. Colour is kept for what needs it most, as
+   * the colour of a word or an icon or a faint tint behind it: the owl's lavender, toned down. Its gold is kept for
+   * the big monsters called over a match video.
    */
-  --aov-stream-night: #121220;
-  --aov-stream-dusk: #1a1a2b;
-  --aov-stream-indigo: #24243a;
-  --aov-stream-indigo-line: #2c2c44;
-  --aov-stream-feather: #6b6b88;
-  --aov-stream-feather-light: #a5a6c4;
-  --aov-stream-lavender: #a5a8ff;
-  --aov-stream-lavender-bright: #c9cbff;
+  --aov-stream-night: #101012;
+  --aov-stream-dusk: #18181a;
+  --aov-stream-graphite: #232325;
+  --aov-stream-graphite-line: #2b2b2d;
+  --aov-stream-grey: #6e6e71;
+  --aov-stream-grey-light: #adadb0;
+  --aov-stream-lavender: #b6b9e7;
+  --aov-stream-lavender-bright: #ced1f5;
   --aov-stream-gold: #d3a857;
-  --aov-stream-periwinkle-deep: #5552d4;
-  --aov-stream-tan: #eac98f;
-  --aov-stream-cream: #fff4d7;
+  --aov-stream-periwinkle-deep: #555499;
+  --aov-stream-snow: #eeeef0;
   --aov-stream-blue: #6fa8ff;
   --aov-stream-red: #ff5a5f;
   --aov-stream-green: #4cc38a;
   --aov-stream-rose: #ef6b6b;
-  --aov-stream-text-soft: #c9c9de;
-  --aov-stream-text-muted: #9a9cb8;
-  --aov-stream-mist: #f6f6fb;
-  --aov-stream-mist-sunken: #ececf6;
-  --aov-stream-mist-line: #e1e1ee;
-  --aov-stream-ink: #1b1b2e;
-  --aov-stream-ink-soft: #3b3b55;
+  --aov-stream-text-soft: #cdcdd0;
+  --aov-stream-text-muted: #9e9ea1;
+  --aov-stream-mist: #f6f6f7;
+  --aov-stream-mist-sunken: #ebebed;
+  --aov-stream-mist-line: #e1e1e4;
+  --aov-stream-ink: #18181b;
+  --aov-stream-ink-soft: #3d3d41;
 
   /* In-game gold: a price in gold and its coin, in the coin's amber rather than the brand accent. */
   --aov-game-gold: light-dark(oklch(66.6% 0.179 58.318), oklch(82.8% 0.189 84.429));
+  /* The game's magic: the violet of magic items and magic stats, on any theme of any app. */
+  --aov-game-magic: #a5a8ff;
 
   /* The medals of the first three places, the same metal on both themes, and the number on them. */
   --aov-medal-gold: #e8b84a;
@@ -154,9 +157,9 @@
   --aov-victory-deep: #8a5d06;
   --aov-victory-deeper: #6e4903;
   /*
-   * Marks of short labels (LabelMark: VICTORY, MVP, a test server…), lettered as the game letters its event marks: each
-   * tone's light top, body and deep foot, the dark ink of its outline and the hot light of the burst behind it. The same
-   * metals on both themes, as the medals.
+   * Marks of short labels (LabelMark: VICTORY, DEFEAT, MVP, a test server…), lettered as the game letters its event
+   * marks: each tone's light top, body and deep foot, the dark ink of its outline and the hot light of the burst behind
+   * it. The same metals on both themes, as the medals.
    */
   --aov-mark-gold-top: #fffbe6;
   --aov-mark-gold: #ffd84a;
@@ -193,8 +196,14 @@
   --aov-mark-silver-deep: #8fa4c6;
   --aov-mark-silver-ink: #141a26;
   --aov-mark-silver-hot: #8fb0e0;
+  /* Cold iron for the word DEFEAT of a game lost: quieter than the honours, so the side that won still leads. */
+  --aov-mark-steel-top: #dfe5ee;
+  --aov-mark-steel: #a6b1c3;
+  --aov-mark-steel-deep: #56637a;
+  --aov-mark-steel-ink: #0d1119;
+  --aov-mark-steel-hot: #4d5d7c;
   /* The ground of a mark's socket, ribbon and glyph plates: a night that takes the tone's light. */
-  --aov-mark-plate: #1b1b30;
+  --aov-mark-plate: #1b1b1f;
   /* Tournament tiers, the highest first; the letter on them takes the medals' ink. */
   --aov-tier-s: #f2b93b;
   --aov-tier-a: #c79bff;

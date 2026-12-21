@@ -1,7 +1,7 @@
 /*
  * A corner turned down over the top right of a box that opens a quick look: where the corner has lifted, the page behind
- * it (`--peek-page`, the page's own colour unless the box stands on another); below that, the back of the corner in the
- * accent, its shadow on the box. Pointed at or focused, the box lifts it further. The box is positioned; a dense one
+ * it (`--peek-page`, the page's own colour unless the box stands on another); below that, the back of the corner, grey
+ * at rest and in the accent once the box is pointed at or focused, which lifts it further. The box is positioned; a dense one
  * sets a smaller corner at rest and lifted (`--peek-rest`, `--peek-lift`).
  */
 .peek-corner {
@@ -16,7 +16,7 @@
   background: linear-gradient(
     225deg,
     var(--peek-page, var(--hub-bg)) 0 50%,
-    color-mix(in srgb, var(--hub-accent) var(--peek-strength, 64%), var(--hub-raised)) 50%
+    var(--peek-back, var(--hub-border-strong)) 50%
   );
   box-shadow: -1px 1px 2px rgb(0 0 0 / 24%);
   pointer-events: none;
@@ -26,7 +26,7 @@
 }
 :is(:hover, :focus-visible) > .peek-corner {
   --peek-size: var(--peek-lift, 14px);
-  --peek-strength: 100%;
+  --peek-back: var(--hub-accent);
 }
 /* A finger has no pointer to lift the corner with, so on a phone it stands a little larger from the start. */
 @media (max-width: 899.98px) {

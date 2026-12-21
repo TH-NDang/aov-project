@@ -5,7 +5,7 @@
 .wiki-map-contents {
   position: sticky;
   z-index: 7;
-  top: var(--wiki-header-height, 64px);
+  top: var(--wiki-sticky-top, 64px);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -71,9 +71,9 @@
 }
 .wiki-map-contents a[aria-current] {
   border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
-  background: color-mix(in srgb, var(--aov-wiki-gold) 16%, var(--aov-wiki-panel-deep));
-  color: var(--aov-wiki-gold-bright);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
 }
 .wiki-map-contents a[aria-current] svg {
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-accent);
 }

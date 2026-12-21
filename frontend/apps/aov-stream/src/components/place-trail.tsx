@@ -6,6 +6,7 @@ import { lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
 import { useWayUp } from "../lib/use-way-up"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
+import { Tip } from "./stream-tip"
 import "./place-trail.css"
 
 /** A page above the one being read, the nearest last. */
@@ -65,11 +66,13 @@ export function PlaceTrail({ places, current, steps }: { places: Place[]; curren
     return (
       <nav className="wy" aria-label={text("Vị trí của trang", "Where this page is")}>
         {up && (
-          <UpLink className="wy-back" to={up.to} title={up.name}>
-            <StreamIcon name="chevronLeft" size={20} />
-            {up.mark && <span className="wy-back-mark">{up.mark}</span>}
-            <span>{up.short || up.name}</span>
-          </UpLink>
+          <Tip label={up.name}>
+            <UpLink className="wy-back" to={up.to}>
+              <StreamIcon name="chevronLeft" size={20} />
+              {up.mark && <span className="wy-back-mark">{up.mark}</span>}
+              <span>{up.short || up.name}</span>
+            </UpLink>
+          </Tip>
         )}
         {current && <span className="wy-back-current">{current}</span>}
         {steps}
@@ -80,10 +83,12 @@ export function PlaceTrail({ places, current, steps }: { places: Place[]; curren
       <ol className="wy-trail">
         {places.map((place, at) => (
           <li key={at}>
-            <UpLink to={place.to} title={place.short && place.short !== place.name ? place.name : undefined}>
-              {place.mark}
-              <span>{place.short || place.name}</span>
-            </UpLink>
+            <Tip label={place.short && place.short !== place.name ? place.name : undefined}>
+              <UpLink to={place.to}>
+                {place.mark}
+                <span>{place.short || place.name}</span>
+              </UpLink>
+            </Tip>
           </li>
         ))}
         {current && <li aria-current="page">{current}</li>}
@@ -100,30 +105,24 @@ export function PlaceSteps({ label, before, after }: { label: string; before?: S
   return (
     <div className="wy-steps" role="group" aria-label={label}>
       {before ? (
-        <Link
-          to={before.to}
-          rel="prev"
-          title={before.name}
-          aria-label={text(`Trước: ${before.name}`, `Previous: ${before.name}`)}
-        >
-          <StreamIcon name="chevronLeft" size={16} />
-          <span>{before.name}</span>
-        </Link>
+        <Tip label={before.name} cut>
+          <Link to={before.to} rel="prev" aria-label={text(`Trước: ${before.name}`, `Previous: ${before.name}`)}>
+            <StreamIcon name="chevronLeft" size={16} />
+            <span>{before.name}</span>
+          </Link>
+        </Tip>
       ) : (
         <i aria-hidden="true">
           <StreamIcon name="chevronLeft" size={16} />
         </i>
       )}
       {after ? (
-        <Link
-          to={after.to}
-          rel="next"
-          title={after.name}
-          aria-label={text(`Sau: ${after.name}`, `Next: ${after.name}`)}
-        >
-          <span>{after.name}</span>
-          <StreamIcon name="chevronRight" size={16} />
-        </Link>
+        <Tip label={after.name} cut>
+          <Link to={after.to} rel="next" aria-label={text(`Sau: ${after.name}`, `Next: ${after.name}`)}>
+            <span>{after.name}</span>
+            <StreamIcon name="chevronRight" size={16} />
+          </Link>
+        </Tip>
       ) : (
         <i aria-hidden="true">
           <StreamIcon name="chevronRight" size={16} />
@@ -133,20 +132,20 @@ export function PlaceSteps({ label, before, after }: { label: string; before?: S
   )
 }
 
-/** Whether `head` has been scrolled away above the bar of the app. */
-function usePassed(head: RefObject<HTMLElement | null>) {
+/** Whether `head` has been scrolled away above the bar of the app, or above `reach` from the top of the window. */
+export function usePassed(head: RefObject<HTMLElement | null>, reach?: number) {
   const [passed, setPassed] = useState(false)
   useEffect(() => {
     const element = head.current
     if (!element) return
-    const bar = Number.parseFloat(getComputedStyle(element).getPropertyValue("--hub-topbar")) || 56
+    const bar = reach ?? (Number.parseFloat(getComputedStyle(element).getPropertyValue("--hub-topbar")) || 56)
     const watch = new IntersectionObserver(
       ([entry]) => setPassed(!entry!.isIntersecting && entry!.boundingClientRect.bottom <= bar + 1),
       { rootMargin: `-${bar + 1}px 0px 0px 0px` },
     )
     watch.observe(element)
     return () => watch.disconnect()
-  }, [head])
+  }, [head, reach])
   return passed
 }
 
@@ -176,11 +175,11 @@ export function PlaceBar({
   const { text } = useStreamLocale()
   const passed = usePassed(head)
   const up = places.at(-1)
-  // The foot of the dark head while the head is in view; on its own it takes the colours of the page.
+  // The foot of the head while the head is in view, in the head's ground; on its own it takes the bar's.
   const foot = !!tabs && !passed
   return (
     <div
-      className={foot ? "wy-bar tn-night" : "wy-bar"}
+      className="wy-bar"
       data-foot={foot || undefined}
       data-passed={passed || undefined}
       data-tabs={!!tabs || undefined}
@@ -188,18 +187,20 @@ export function PlaceBar({
       <div className="wy-bar-inner">
         <div className="wy-bar-place" inert={!passed}>
           {up && (
-            <UpLink className="wy-bar-up" to={up.to} aria-label={up.name} title={up.name}>
-              {up.mark ?? (up.short || up.name)}
-            </UpLink>
+            <Tip label={up.name}>
+              <UpLink className="wy-bar-up" to={up.to} aria-label={up.name}>
+                {up.mark ?? (up.short || up.name)}
+              </UpLink>
+            </Tip>
           )}
-          <button
-            type="button"
-            title={text("Về đầu trang", "Back to the top")}
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          >
-            {mark}
-            <span title={whole && whole !== name ? whole : undefined}>{name}</span>
-          </button>
+          <Tip label={text("Về đầu trang", "Back to the top")}>
+            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+              {mark}
+              <Tip label={whole && whole !== name ? whole : undefined}>
+                <span>{name}</span>
+              </Tip>
+            </button>
+          </Tip>
         </div>
         {tabs}
         {steps && (

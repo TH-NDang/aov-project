@@ -51,7 +51,7 @@ export function headings(layout: BracketLayout, laned: boolean, timeZone: string
 }
 
 /** The way from a match to the one its winner plays next: a straight run, then a turn in the gap before it. */
-export function Connector({ link, laned }: { link: BracketLink; laned: boolean }) {
+export function Connector({ link, laned, onWay }: { link: BracketLink; laned: boolean; onWay?: boolean }) {
   // A connector leaves the middle of the teams' rows and arrives level with the row of its side.
   const from = topOf(link.from, laned) + TOP + (CARD - TOP) / 2
   const to = topOf(link.to, laned) + TOP + ((CARD - TOP) / 4) * (link.side === "a" ? 1 : 3)
@@ -60,11 +60,14 @@ export function Connector({ link, laned }: { link: BracketLink; laned: boolean }
   const turn = GAP / 2
   // A match decided sends its winner on: that way is drawn in the colour of a win.
   const won = link.from.winner != null || undefined
+  // A followed team's way is drawn under the bracket's lines, along this one: it steps aside so the way reads whole.
+  const way = onWay || undefined
   return (
     <>
       {link.to.column - link.from.column > 1 && (
         <span
           data-won={won}
+          data-way={way}
           className="tn-link-run"
           style={{
             top: from,
@@ -76,6 +79,7 @@ export function Connector({ link, laned }: { link: BracketLink; laned: boolean }
       <svg
         className="tn-link"
         data-won={won}
+        data-way={way}
         width={GAP}
         height={height + 2}
         style={{ top: top - 1, left: `calc(${left(link.to.column)} - ${GAP}px)` }}

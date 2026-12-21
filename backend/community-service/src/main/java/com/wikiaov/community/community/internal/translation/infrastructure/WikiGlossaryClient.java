@@ -27,12 +27,13 @@ import org.springframework.web.client.RestClientException;
 /**
  * Reads the public reference catalog of wiki-service once per language and keeps it for a while, checking it again
  * with its ETag. That catalog is the terminology editors keep in Admin plus the names of heroes, items, spells, arcana
- * and enchantments. Heroes are not translated: their names only tell the language check what to skip.
+ * and enchantments. A hero whose name differs between languages, such as Wukong in Chinese, is translated like any
+ * other entry; every hero name also tells the language check what to skip.
  */
 @Component
 class WikiGlossaryClient implements GlossarySource {
     private static final Logger log = LoggerFactory.getLogger(WikiGlossaryClient.class);
-    private static final Set<String> KINDS = Set.of("term", "item", "spell", "arcana", "enchantment");
+    private static final Set<String> KINDS = Set.of("term", "hero", "item", "spell", "arcana", "enchantment");
     /** How soon a language that could not be read is tried again. */
     private static final Duration RETRY = Duration.ofMinutes(1);
 
@@ -116,7 +117,6 @@ class WikiGlossaryClient implements GlossarySource {
                     }
                     if (kind.equals("hero")) {
                         kept.add(name);
-                        continue;
                     }
                     if (!KINDS.contains(kind)) {
                         continue;

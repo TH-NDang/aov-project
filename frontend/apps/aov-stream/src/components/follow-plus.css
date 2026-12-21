@@ -1,20 +1,25 @@
-/* A small flat follow mark: filled while the reader does not follow yet, soft once they do. */
+/*
+ * A small flat follow mark: filled while the reader does not follow yet, soft once they do. The pill is 30px high; the
+ * press reaches 5px past it above and below, a finger's 40px, without the button taking more room in its row.
+ */
 .follow-plus {
   display: inline-grid;
   width: 48px;
   min-width: 0;
-  height: 30px;
+  height: 40px;
   min-height: 0;
   flex: none;
   place-items: center;
-  padding: 0;
+  margin-block: -5px;
+  padding: 5px 0;
   border: 0;
   border-radius: var(--aov-radius-pill);
-  background: var(--hub-accent-strong);
-  color: var(--aov-on-accent);
+  background: var(--hub-action);
+  background-clip: content-box;
+  color: var(--hub-on-action);
 }
 .follow-plus[aria-pressed="true"] {
-  background: var(--hub-accent-soft);
+  background-color: var(--hub-accent-soft);
   color: var(--hub-accent-strong);
 }
 .follow-plus:disabled {

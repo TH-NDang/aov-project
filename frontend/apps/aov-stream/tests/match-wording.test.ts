@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { daysUntil, timeUntil } from "../src/lib/countdown.ts"
-import { roundPart, stageName } from "../src/lib/match-labels.ts"
+import { matchRound, roundPart, stageName } from "../src/lib/match-labels.ts"
 import { matchTimeText } from "../src/lib/match-time.ts"
 import { scheduleDayMarks } from "../src/lib/schedule-days.ts"
 import { competition, matchesOf, on } from "./fixtures/competition.ts"
@@ -48,6 +48,12 @@ test("imported round names read in the reader's language", () => {
   assert.deepEqual(read("Chung kết tổng"), ["Chung kết tổng", "Grand final"])
   assert.deepEqual(read("June 18 ― 0-0 (Bo3)"), [null, null])
   assert.deepEqual(read("Đêm khai mạc"), ["Đêm khai mạc", "Đêm khai mạc"])
+})
+
+test("a round's name goes without the day an import added, which the match's time already shows", () => {
+  assert.equal(matchRound("Nhánh thua vòng 1 · trận 1 · 17/12", null, "vi-VN"), "Nhánh thua vòng 1, trận 1")
+  assert.equal(matchRound("Swiss · Lượt 2 · 1-0 · 5/12/2026", null, "vi-VN", "Swiss"), "Lượt 2, 1-0")
+  assert.equal(matchRound("Chung kết tổng · 27/12", null, "en-US"), "Grand final")
 })
 
 test("a stage's name loses the English word an import left on it", () => {

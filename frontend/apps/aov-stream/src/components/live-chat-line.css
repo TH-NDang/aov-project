@@ -25,8 +25,8 @@
   place-items: center;
   margin-top: -2px;
   border-radius: 50%;
-  background: var(--hub-accent-soft);
-  color: var(--hub-accent);
+  background: color-mix(in srgb, var(--hub-text) 7%, transparent);
+  color: var(--hub-muted);
   font-size: 12px;
   font-weight: 700;
   line-height: 1;
@@ -56,7 +56,7 @@
 .hub-chat-who > b {
   overflow: hidden;
   max-width: 16em;
-  color: var(--hub-accent);
+  color: var(--hub-text);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -65,7 +65,7 @@
   color: var(--hub-text-soft);
 }
 .hub-chat-who[data-lead] > b {
-  color: var(--hub-art-accent);
+  color: var(--hub-accent);
 }
 .hub-chat-from {
   display: inline-grid;
@@ -88,8 +88,8 @@
 .hub-chat-paid {
   padding: 0 6px;
   border-radius: var(--aov-radius-pill);
-  background: var(--hub-accent);
-  color: var(--hub-on-accent);
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
   font-size: 12px;
   font-weight: 700;
   line-height: 18px;

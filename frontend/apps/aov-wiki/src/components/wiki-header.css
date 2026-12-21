@@ -106,7 +106,7 @@
 }
 .wiki-preference-retry {
   font: var(--wiki-type-meta);
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-align: left;
 }
 .wiki-preferences-mobile {
@@ -137,7 +137,7 @@
   padding: 5px 2px;
   border: 0;
   background: transparent;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-meta);
   text-align: right;
 }
@@ -177,20 +177,48 @@
   border-radius: var(--aov-radius-control);
   padding: 5px;
   background: var(--aov-surface);
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-meta);
+}
+/*
+ * Bars pinned under the compact header (a list's filters, a page's tabs) stick at --wiki-sticky-top: under the header,
+ * or at the top of the screen while the header is tucked away (wiki-header.tsx sets data-wiki-header-tucked on the
+ * root). Their line changes at once and never transitions: each carries `data-under-header`, and the header slides it
+ * from its old line to the new one over --wiki-tuck-motion with a transform, so nothing opens a gap, slides under
+ * another or makes the page lay out again while it moves. A header reached with the keyboard comes back while it holds
+ * the focus. The wide header never tucks away. The tucked line is set on those bars only: set on the root, it changed
+ * a custom property that every element of the page inherits, and the browser restyled the whole page at each turn of
+ * the header, a stall of a tenth of a second and more on the hero list on a phone (owner, 20/12/2026).
+ */
+:root {
+  --wiki-sticky-top: var(--wiki-header-height);
+  --wiki-tuck-motion: 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:root[data-wiki-header-tucked] [data-under-header] {
+  --wiki-sticky-top: 0px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --wiki-tuck-motion: 0s;
+  }
 }
 /* Compact layout: a single row with the current place, search, the contents and the "more" sheet. */
 .wiki-compact-header {
   position: sticky;
   z-index: 40;
   top: 0;
+  /* Tucking away slides the bar up by its own height: a transform, which the compositor moves without a layout. */
+  transition: transform var(--wiki-tuck-motion);
   display: flex;
   height: var(--wiki-header-height);
   align-items: center;
   gap: 2px;
   padding-inline: 6px;
   color: var(--aov-text);
+}
+/* Only a tucked bar carries a transform: one at rest would hold the search screen, fixed inside it, to the bar. */
+:root[data-wiki-header-tucked] .wiki-compact-header:not([data-searching]) {
+  transform: translateY(-100%);
 }
 .wiki-compact-header::before {
   content: "";
@@ -204,13 +232,11 @@
 .wiki-compact-header:is([data-variant="library"], [data-solid])::before {
   opacity: 1;
 }
-/* Clear over a scene; scrolling frosts the bar in over the first 100px: a glass that blurs the page under it and only
-   dims it, so the page still shows through. */
+/* Clear over a scene; scrolling turns the bar solid over the first 100px, so nothing of the page shows through it once
+   the page is under it (owner, 20/12/2026: a see-through glass looked faint). */
 .wiki-compact-header[data-clear]::before {
-  background: color-mix(in srgb, var(--aov-wiki-bar) 58%, transparent);
+  background: var(--aov-wiki-bar);
   opacity: var(--header-solid, 0);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
 }
 /* While searching: the field fills the row, a text button on its right closes the search. */
 .wiki-compact-header[data-searching] {
@@ -225,7 +251,7 @@
   align-items: center;
   border-radius: var(--aov-radius-control);
   padding-inline: 10px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-compact-cancel:active {
   background: var(--aov-raised);
@@ -250,6 +276,45 @@
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/*
+ * The page's title and the list name a page lends the bar (wiki-header-title.ts) share one place: the title sinks out
+ * and the list's name rises in as the list's own heading scrolls under the bar, and back. Only transforms and opacity
+ * move, so the swap costs no layout while the page scrolls.
+ */
+.wiki-compact-title-swap {
+  display: grid;
+  min-width: 0;
+}
+.wiki-compact-title-swap > .wiki-compact-title {
+  grid-area: 1 / 1;
+  transition:
+    transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 160ms ease-out;
+}
+.wiki-compact-title-lent {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+.wiki-compact-title-lent > small {
+  margin-left: 6px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-compact-title-swap[data-raised] > .wiki-compact-title:first-child {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+.wiki-compact-title-swap[data-raised] > .wiki-compact-title-lent {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-compact-title-swap > .wiki-compact-title {
+    transition: none;
+  }
 }
 .wiki-compact-wordmark {
   justify-self: center;

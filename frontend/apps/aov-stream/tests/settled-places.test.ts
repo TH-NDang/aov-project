@@ -98,3 +98,52 @@ test("a losing record of a Swiss stage settles its places once the round that en
   ])
   assert.deepEqual(settled(done, Date.parse(on(3)) + 7_200_000), { d: "7–8", h: "7–8", b: "5–6", f: "5–6" })
 })
+
+test("once it is over, a team put out by a Swiss record keeps that place though no final table was stored", () => {
+  const view = swiss(2, [
+    { key: "r3-1", a: "c", b: "b", score: [2, 0] },
+    { key: "r3-2", a: "g", b: "f", score: [2, 1] },
+  ])
+  const sw = view.content.plan.stages[0]!
+  view.content.plan.stages.push({ ...sw, code: "PO", name: "PO", format: "SINGLE_ELIMINATION" })
+  const playoffs: TestMatch[] = [
+    { key: "sf1", a: "a", b: "g", score: [2, 1] },
+    { key: "sf2", a: "e", b: "c", score: [2, 0] },
+  ]
+  const playoff = competition(
+    [
+      ...playoffs.map((match) => ({ ...match, stageCode: "PO", round: 1, bestOf: 3, scheduledAt: on(4) })),
+      {
+        key: "f",
+        a: winnerOf("sf1"),
+        b: winnerOf("sf2"),
+        stageCode: "PO",
+        round: 2,
+        bestOf: 3,
+        score: [2, 0] as [number, number],
+        scheduledAt: on(5),
+      },
+    ],
+    { stages: view.content.plan.stages },
+  )
+  const finished = {
+    ...view,
+    content: {
+      ...view.content,
+      tournament: { ...view.content.tournament, status: "FINISHED" },
+      plan: { ...view.content.plan, matches: [...view.content.plan.matches, ...playoff.content.plan.matches] },
+      resolved: [...view.content.resolved, ...playoff.content.resolved],
+      teams: { ...view.content.teams, ...playoff.content.teams },
+    },
+  } as typeof view
+  assert.deepEqual(settled(finished, Date.parse(on(6))), {
+    a: "1",
+    e: "2",
+    g: "3–4",
+    c: "3–4",
+    b: "5–6",
+    f: "5–6",
+    d: "7–8",
+    h: "7–8",
+  })
+})

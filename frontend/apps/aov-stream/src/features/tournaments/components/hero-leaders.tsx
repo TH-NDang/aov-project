@@ -1,66 +1,57 @@
 import { useMemo } from "react"
 import { Link } from "react-router"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { Stage } from "../../../components/stage"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
 import { leaders } from "../../../lib/facts-model"
-import { lineFate, type HeroLine } from "../../../lib/hero-model"
+import type { HeroLine } from "../../../lib/hero-model"
 import { leaderBrief, leaderFact, leaderTitle } from "../../../lib/leader-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { FactWords } from "./fact-words"
-import { FateBar } from "./fate-bar"
 import { HeroPortrait } from "./hero-portrait"
 import type { StatsData } from "./stats-data"
 import "./hero-leaders.css"
-
-const ENDS = ["left", "center", "right"] as const
 
 /** Fewer games than this have nobody lead them. */
 const LEAST_GAMES = 3
 
 /**
- * The heroes a competition is led by, on one stage lit by their pictures: each with what it leads by as a fact. On a
- * phone the three stand side by side, each with one figure; the whole fact is read out with its name.
+ * The heroes a competition is led by, as one line of three over the grid of lanes: each a small face, what it leads,
+ * its name and one short figure, the whole fact said when the figure is pointed at. On a phone the three stand one
+ * under the other.
  */
 export function HeroLeaders({ data, lines }: { data: StatsData; lines: HeroLine[] }) {
   const { text, languageTag } = useStreamLocale()
-  const compact = usePageLayout() === "compact"
   const { counted } = data
   const { games } = counted
   const shown = useMemo(() => leaders(data.records.values(), games), [data.records, games])
   if (!shown.length || games < LEAST_GAMES) return null
   return (
-    <Stage
-      tint={data.view.content.tournament.name}
-      lights={shown.map(({ line }, at) => ({ src: line.hero.iconUrl, at: ENDS[at]! }))}
-      shaded
-      className="tn-leaders"
-    >
+    <ul className="tn-leaders">
       {shown.map((leader) => {
         const { hero } = leader.line
         const title = leaderTitle(leader, lines, counted, text)
-        const fact = leaderFact(leader, counted, text, languageTag)
+        const fact = leaderFact(leader, counted, text, languageTag).replaceAll("*", "")
         return (
-          <Link
-            key={leader.kind}
-            className="tn-leader"
-            to={statsHref(data.view.id, { hero, scope: data.period?.key })}
-            aria-label={compact ? `${title}: ${hero.name}, ${fact.replaceAll("*", "")}` : undefined}
-          >
-            <HeroPortrait hero={hero} />
-            <span className="tn-leader-name">
-              <span>{title}</span>
-              <strong>{hero.name}</strong>
-            </span>
-            <span className="tn-leader-fact">
-              <span>
-                <FactWords words={compact ? leaderBrief(leader, counted, text, languageTag) : fact} />
+          <li key={leader.kind}>
+            <Link
+              className="tn-leader"
+              to={statsHref(data.view.id, { hero, scope: data.period?.key })}
+              aria-label={`${title}: ${hero.name}, ${fact}`}
+            >
+              <HeroPortrait hero={hero} />
+              <span className="tn-leader-name">
+                <small>{title}</small>
+                <strong>{hero.name}</strong>
               </span>
-              <FateBar fate={lineFate(leader.line, counted)} />
-            </span>
-          </Link>
+              <Tip label={hero.name} line={fact}>
+                <span className="tn-leader-figure">
+                  <FactWords words={leaderBrief(leader, counted, text, languageTag)} />
+                </span>
+              </Tip>
+            </Link>
+          </li>
         )
       })}
-    </Stage>
+    </ul>
   )
 }

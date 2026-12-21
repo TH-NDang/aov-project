@@ -11,6 +11,7 @@ import type { TitleEntry } from "../../../lib/title-model"
 import "./participant-parts.css"
 import { useCompetitionName } from "../../../lib/use-competition-name"
 import { CompetitionLong } from "../../../components/competition-long"
+import { Tip } from "../../../components/stream-tip"
 
 /** A titled part of a team's or a player's page. */
 export function Part({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
@@ -94,9 +95,9 @@ export function SeasonLine({
         />
       )}
       <span className="pt-season-name">
-        <Link to={`/competitions/${view.id}`} title={tournament.name}>
-          {main ? partTitle(view, main) : named(view)}
-        </Link>
+        <Tip label={tournament.name} cut>
+          <Link to={`/competitions/${view.id}`}>{main ? partTitle(view, main) : named(view)}</Link>
+        </Tip>
         {!main && <CompetitionLong view={view} />}
         <small>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</small>
       </span>

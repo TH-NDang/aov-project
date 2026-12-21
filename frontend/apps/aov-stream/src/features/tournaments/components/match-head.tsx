@@ -1,21 +1,24 @@
+import { MaybeLogos } from "../../../components/maybe-logos"
 import { useEffect, useRef, type ReactNode, type RefObject } from "react"
 import { Link } from "react-router"
 import type { PublishedGame } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { EntityPageLink, EntityPicture } from "../../../components/go-link"
-import { PlaceBar, type Place } from "../../../components/place-trail"
+import { PlaceBar, UpLink, usePassed, type Place } from "../../../components/place-trail"
 import { Stage } from "../../../components/stage"
 import { RoundLabel } from "../../../components/round-label"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { CompetitionMatch } from "../../../lib/match-model"
-import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
+import { matchRound, matchSides, type MatchSide, type MaybeTeam } from "../../../lib/match-schedule"
 import { gameWinner } from "../../../lib/series-model"
-import { clock, seriesRound, seriesTeams } from "../../../lib/tournament-model"
+import { clock, seriesRound, seriesTeams, type SeriesTeam } from "../../../lib/tournament-model"
 import { TeamName } from "../../../components/team-name"
+import { ResultFace, ResultMark } from "./result-mark"
 import "./match-head.css"
 import { BestOf } from "../../../components/abbr"
+import { Tip } from "../../../components/stream-tip"
 
 export type HeadTeam = {
   /** The registry team, whose page the name opens once it is published. */
@@ -29,6 +32,8 @@ export type HeadTeam = {
   lost: boolean
   /** False while the place waits for a seed or for the result of another match. */
   known?: boolean
+  /** The teams that may still come to an open place. */
+  maybe?: MaybeTeam[]
 }
 
 export type Head = { tint: string; round: ReactNode; bestOf: number; teams: [HeadTeam, HeadTeam] }
@@ -58,8 +63,11 @@ export function seriesHeadOf(game: PublishedGame, locale = "vi-VN"): Head {
   }
 }
 
-/** One side of the board; `fades` once it has lost, unless the page is about a game either side may have won. */
-function DuelTeam({ team, side, fades }: { team: HeadTeam; side: "a" | "b"; fades: boolean }) {
+/**
+ * One side of the board; `fades` once it has lost, unless the page is about a game either side may have won. There
+ * `won` says how the side came out of that game, with VICTORY or DEFEAT under its name.
+ */
+function DuelTeam({ team, side, fades, won }: { team: HeadTeam; side: "a" | "b"; fades: boolean; won?: boolean }) {
   const open = team.known === false
   const name = <TeamName wide={team.name} compact={team.shortName || team.name} />
   return (
@@ -70,7 +78,7 @@ function DuelTeam({ team, side, fades }: { team: HeadTeam; side: "a" | "b"; fade
       data-open={open || undefined}
     >
       {open ? (
-        <span className="tn-duel-blank" aria-hidden="true" />
+        <MaybeLogos teams={team.maybe ?? []} className="tn-duel-blank" />
       ) : (
         <EntityPicture kind="TEAM" id={team.teamId}>
           <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
@@ -84,6 +92,7 @@ function DuelTeam({ team, side, fades }: { team: HeadTeam; side: "a" | "b"; fade
         ) : (
           name
         )}
+        {won != null && <ResultMark won={won} className="tn-duel-result" />}
       </span>
     </span>
   )
@@ -94,18 +103,101 @@ type HeadBar = { places: Place[]; steps?: ReactNode }
 
 const isScored = ([a, b]: [HeadTeam, HeadTeam]) => a.score != null && b.score != null
 
-/** The bar that stands in for what is at `at`, the head of a match or the room in its place, once it is scrolled away. */
+/** How tall the bar of a phone is, which comes once the head has gone under it. */
+const PHONE_BAR = 48
+
+/** One side of the bar of a phone: its logo next to the score and its short name outside. */
+function ScoreSide({ team, side, fades }: { team: HeadTeam; side: "a" | "b"; fades: boolean }) {
+  return (
+    <span className="tn-scorebar-team" data-side={side} data-lost={(fades && team.lost) || undefined}>
+      <span className="tn-scorebar-name">
+        <TeamName team={team} />
+      </span>
+      <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+    </span>
+  )
+}
+
+/**
+ * The head of a match once it has gone under the top of a phone's screen: the way up, the one the head's trail has,
+ * then both teams around the score, which go back to the top. `fades` dims the side that lost, as the head does.
+ */
+function PhoneBar({
+  teams,
+  at,
+  up,
+  fades,
+}: {
+  teams: [HeadTeam, HeadTeam]
+  at: RefObject<HTMLElement | null>
+  up?: Place
+  fades: boolean
+}) {
+  const { text } = useStreamLocale()
+  const passed = usePassed(at, PHONE_BAR)
+  const [a, b] = teams
+  return (
+    <div className="tn-scorebar" data-passed={passed || undefined} inert={!passed}>
+      {up ? (
+        <Tip label={up.name}>
+          <UpLink className="tn-scorebar-up" to={up.to} aria-label={up.name}>
+            <StreamIcon name="chevronLeft" size={20} />
+            {up.mark && <span className="tn-scorebar-mark">{up.mark}</span>}
+          </UpLink>
+        </Tip>
+      ) : (
+        <span />
+      )}
+      <Tip label={text("Về đầu trang", "Back to the top")}>
+        <button
+          type="button"
+          className="tn-scorebar-board"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            })
+          }
+        >
+          <ScoreSide team={a} side="a" fades={fades} />
+          <span className="tn-scorebar-score">
+            {isScored(teams) ? (
+              <>
+                <b data-lost={a.lost || undefined}>{a.score}</b>
+                <i aria-hidden="true">–</i>
+                <b data-lost={b.lost || undefined}>{b.score}</b>
+              </>
+            ) : (
+              <i>vs</i>
+            )}
+          </span>
+          <ScoreSide team={b} side="b" fades={fades} />
+        </button>
+      </Tip>
+    </div>
+  )
+}
+
+/**
+ * The bar that stands in for what is at `at`, the head of a match or the room in its place, once it is scrolled away.
+ * On a phone it is a thin bar of the score at the top of the screen, and none over the `room`, whose video holds the
+ * top of the screen there.
+ */
 export function MatchBar({
   head: { teams },
   at,
   bar,
+  fades = true,
+  room = false,
 }: {
   head: Head
   at: RefObject<HTMLElement | null>
   bar: HeadBar
+  fades?: boolean
+  room?: boolean
 }): ReactNode | null {
   const wide = usePageLayout() === "wide"
-  if (!wide) return null
+  if (!wide) return room ? null : <PhoneBar teams={teams} at={at} up={bar.places.at(-1)} fades={fades} />
   const [a, b] = teams
   return (
     <PlaceBar
@@ -137,8 +229,8 @@ function UnderBoard({ facts, more }: { facts?: ReactNode; more?: ReactNode }) {
  * The head a match shares with each of its games: both teams large around the score, on a stage lit by both.
  * `trail` says where the match stands, `round` and `bestOf` say what the match is, `center` takes the place of the
  * score while there is none, `scoreNote` says what the score counts when the page is about one game (there the side
- * that lost the match keeps its colour, as it may have won this game). Under the board
- * stand `facts` and `more`; `foot` closes it.
+ * that lost the match keeps its colour, as it may have won this game, and `gameWinner`, the team that won that game,
+ * puts VICTORY under its name and DEFEAT under the other's). Under the board stand `facts` and `more`; `foot` closes it.
  */
 export function MatchHead({
   head,
@@ -146,6 +238,7 @@ export function MatchHead({
   bar,
   center,
   scoreNote,
+  gameWinner: winner,
   facts,
   more,
   foot,
@@ -155,6 +248,7 @@ export function MatchHead({
   bar: HeadBar
   center?: ReactNode
   scoreNote?: string
+  gameWinner?: string | null
   facts?: ReactNode
   more?: ReactNode
   foot?: ReactNode
@@ -163,6 +257,7 @@ export function MatchHead({
   const [a, b] = teams
   const scored = isScored(teams)
   const at = useRef<HTMLDivElement>(null)
+  const wonBy = (team: HeadTeam) => (winner ? team.teamId === winner : undefined)
   return (
     <>
       <div ref={at} data-place-head="">
@@ -184,7 +279,7 @@ export function MatchHead({
               </span>
             </p>
             <h1 className="tn-duel-board">
-              <DuelTeam team={a} side="a" fades={!scoreNote} />
+              <DuelTeam team={a} side="a" fades={!scoreNote} won={wonBy(a)} />
               <span className="tn-duel-score">
                 {scored ? (
                   <>
@@ -197,21 +292,22 @@ export function MatchHead({
                   (center ?? <i>vs</i>)
                 )}
               </span>
-              <DuelTeam team={b} side="b" fades={!scoreNote} />
+              <DuelTeam team={b} side="b" fades={!scoreNote} won={wonBy(b)} />
             </h1>
             <UnderBoard facts={facts} more={more} />
           </header>
           {foot}
         </Stage>
       </div>
-      <MatchBar head={head} at={at} bar={bar} />
+      <MatchBar head={head} at={at} bar={bar} fades={!scoreNote} />
     </>
   )
 }
 
 /**
- * The games of a match as the foot of its head: who won each and how long it took. Each opens its game; the row
- * scrolls sideways and keeps the game being read in view.
+ * The games of a match as the foot of its head: how both teams came out of each, VICTORY or DEFEAT beside their logos
+ * in the order of the board, and how long it took. Each opens its game; the row scrolls sideways and keeps the game
+ * being read in view.
  */
 export function SeriesTrack({
   games,
@@ -221,7 +317,7 @@ export function SeriesTrack({
   /** The game being read; absent on the page of the match. */
   active?: string
 }) {
-  const { text } = useStreamLocale()
+  const { text, languageTag } = useStreamLocale()
   const strip = useRef<HTMLElement>(null)
   useEffect(() => {
     const row = strip.current
@@ -232,22 +328,33 @@ export function SeriesTrack({
     <nav ref={strip} className="tn-track" aria-label={text("Các ván trong trận", "Games in this match")}>
       {games.map((game) => {
         const { number, durationSeconds } = game.content
-        const winner = gameWinner(game)
-        const team = winner ? game.teams[winner] : undefined
+        const [a, b] = seriesTeams(game, languageTag)
+        // A winner the match does not name is left out, as a game nobody wrote the winner of.
+        const winner = [a.teamId, b.teamId].find((id) => id === gameWinner(game))
+        const face = (team: SeriesTeam, side: "a" | "b") => (
+          <ResultFace
+            side={side}
+            won={team.teamId === winner}
+            logo={<StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName} />}
+          />
+        )
+        const [won, lost] = winner === a.teamId ? [a, b] : [b, a]
         const parts = (
           <>
-            {team ? (
-              <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
-            ) : (
-              <StreamIcon name="clock" size={18} />
-            )}
+            {winner ? face(a, "a") : <StreamIcon name="clock" size={18} />}
             <span>
               <strong>{text(`Ván ${number}`, `Game ${number}`)}</strong>
               <small>
-                {team && <span className="sr-only">{text(`${team.name} thắng, `, `${team.name} won, `)}</span>}
+                {winner && (
+                  <span className="sr-only">
+                    {text(`${won.name} thắng, ${lost.name} thua, `, `${won.name} won, ${lost.name} lost, `)}
+                  </span>
+                )}
+                {!game.drafting && durationSeconds ? <StreamIcon name="timer" size={12} /> : null}
                 {game.drafting ? text("Cấm chọn", "Draft") : durationSeconds ? clock(durationSeconds) : "–"}
               </small>
             </span>
+            {winner && face(b, "b")}
           </>
         )
         // A game being drafted has no page yet; the list of the match's games shows what is picked of it.

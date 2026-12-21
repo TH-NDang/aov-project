@@ -1,6 +1,7 @@
 import { type CSSProperties } from "react"
 import { useLocation, useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { WikiFilterBarWaiting } from "../../../components/wiki-filter-bar"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import { HeroDetailLayout } from "../../../layout/wiki-library-layout"
@@ -51,7 +52,7 @@ export function HeroGridSkeleton() {
 
 /**
  * The library while its code loads: the same head, controls and grid, so nothing moves when the list arrives. On a
- * phone the filters wait in the dock at the bottom of the screen, which arrives with the list and moves nothing.
+ * phone the filter bar stands as the boxes of its four buttons.
  */
 export function HeroDirectoryLoading() {
   const { locale } = useWikiContext()
@@ -85,7 +86,10 @@ export function HeroDirectoryLoading() {
       <HeroPatchBoard entries={[]} pending />
       <section className="wiki-hero-library">
         {compact ? (
-          <header className="wiki-hero-list-heading">{heading}</header>
+          <>
+            <header className="wiki-hero-list-head">{heading}</header>
+            <WikiFilterBarWaiting fields={4} />
+          </>
         ) : (
           <div className="wiki-hero-finder" aria-hidden="true" inert>
             <header className="wiki-hero-finder-head">{heading}</header>

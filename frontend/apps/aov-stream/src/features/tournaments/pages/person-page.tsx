@@ -6,6 +6,7 @@ import { personRoleLabels, type PersonRole } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { personRoleEnglish } from "../../../components/community-ui"
 import { FoldButton } from "../../../components/fold-button"
+import { PostSpotlight } from "../../../components/post-spotlight"
 import { GoLink } from "../../../components/go-link"
 import { useSections } from "../../../components/place-trail"
 import { PageHead } from "../../../components/page-head"
@@ -19,6 +20,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { pageByIdQuery } from "../../../lib/community-queries"
 import { eventFamilies } from "../../../lib/event-families"
 import { personProfile, type PersonProfile } from "../../../lib/participant-model"
+import { peopleListPath } from "../../../lib/people-lists"
 import { personCompetitionsQuery } from "../../../lib/tournament-api"
 import { ParticipantMissing, Part, SeasonLine } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
@@ -42,7 +44,7 @@ export function PersonPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? personProfile(competitions.data, id) : null
   return (
-    <StreamShell bar={<PageBar title={text("Nhân sự", "Staff")} />}>
+    <StreamShell bar={<PageBar title={text("Nhân sự", "Staff")} name={profile?.name} up={peopleListPath("PERSON")} />}>
       <StreamHead
         title={
           profile
@@ -138,6 +140,7 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
         ]}
         actions={<EntityFollowButton kind="people" id={id} name={name} />}
       />
+      <PostSpotlight about={`person:${id}`} name={name} />
       <Part title={text("Giải đã tham gia", "Tournaments")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>

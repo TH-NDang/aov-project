@@ -29,7 +29,7 @@
   color: var(--hub-text-soft);
 }
 .tn-fact-trends thead a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -106,19 +106,70 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.tn-fact-trends td > span {
-  display: block;
+/* A hero's share as one line through the parts, each point with its share over it, the last one stronger. */
+.tn-fact-trends td.tn-fact-trends-line {
+  position: relative;
+  height: 64px;
+  padding: 0;
+  pointer-events: none;
 }
-.tn-fact-trends td > i {
-  display: block;
-  width: min(100%, 44px);
-  height: max(2px, var(--share) * 26px);
-  margin-inline: auto;
-  border-radius: 2px 2px 0 0;
-  background: var(--hub-accent);
+/* Only the points take the pointer, for their tips; the rest of the line lets a press through to the hero's link. */
+.tn-fact-trends-line > span > * {
+  pointer-events: auto;
+}
+.tn-fact-trends-line > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tn-fact-trends-line polyline {
+  fill: none;
+  stroke: var(--hub-text-soft);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.tn-fact-trends-line > span {
+  position: absolute;
+  top: calc(var(--y) * 100%);
+  left: calc((var(--at) + 0.5) / var(--periods) * 100%);
+  width: 0;
+  height: 0;
+}
+.tn-fact-trends-line > span > i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hub-text-soft);
+  transform: translate(-50%, -50%);
+}
+.tn-fact-trends-line > span > b {
+  position: absolute;
+  bottom: 6px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.tn-fact-trends-line > span[data-end] > i {
+  width: 10px;
+  height: 10px;
+  background: var(--hub-text);
+}
+.tn-fact-trends-line > span[data-end] > b {
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.tn-fact-trends-line > span[data-none] > i {
+  background: var(--hub-border-strong);
 }
 @media (forced-colors: active) {
-  .tn-fact-trends td > i {
+  .tn-fact-trends-line > span > i {
     forced-color-adjust: none;
   }
 }

@@ -241,6 +241,12 @@ export const NAV_AREAS: NavArea[] = [
             to: "/page-requests",
             description: "Đại diện trang và báo cáo cộng đồng",
           },
+          {
+            title: "Bài viết",
+            icon: "posts",
+            to: "/posts",
+            description: "Gắn bài Stream với tướng, đội, tuyển thủ, giải; ẩn bài",
+          },
         ],
       },
       {

@@ -1,6 +1,8 @@
-import { useRef, useState, type CSSProperties, type MouseEvent } from "react"
-import { Link } from "react-router"
-import { Popover, PopoverAnchor, PopoverContent } from "@aov/ui/components/popover"
+import { TeamName } from "../../../components/team-name"
+import { MaybeLogos } from "../../../components/maybe-logos"
+import { useRef, type CSSProperties, type MouseEvent } from "react"
+import { Link, useNavigate } from "react-router"
+import { HoverCard, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { calendarDaysBetween, dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { Abbr } from "../../../components/abbr"
 import { MatchStatus } from "../../../components/match-card"
@@ -15,8 +17,8 @@ import { dayDistance, dayMonth, dayMonthInZone, matchClock, NEAR_DAYS } from "..
 import { matchSides, type MatchSide } from "../../../lib/match-schedule"
 import type { TablePlace } from "../../../lib/place-zones"
 import { useNow } from "../../../lib/use-now"
-import { CardArrow } from "./card-arrow"
-import { MatchPeek } from "./match-peek"
+import { MatchPeekCard } from "./match-peek"
+import { Tip } from "../../../components/stream-tip"
 import "./bracket-node.css"
 
 /**
@@ -82,39 +84,47 @@ function Team({
       {team.known ? (
         <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
       ) : (
-        <span className="tn-node-blank" aria-hidden="true" />
+        <MaybeLogos teams={team.maybe} className="tn-node-blank" />
       )}
-      <span className="tn-node-name" title={team.fullName}>
-        {place && (
-          <small>
-            <Abbr
-              inside
-              short={
-                <>
-                  <span aria-hidden="true">{place.group ?? "#"}</span>
-                  {place.place}
-                </>
-              }
-              long={
-                place.group
-                  ? text(`Hạng ${place.place} bảng ${place.group}`, `Group ${place.group}, place ${place.place}`)
-                  : text(`Hạng ${place.place}`, `Place ${place.place}`)
-              }
-              more={text(
-                "Thứ hạng của đội ở giai đoạn trước, mang vào nhánh đấu.",
-                "Where the team finished in the stage before the bracket.",
-              )}
-            />{" "}
-          </small>
-        )}
-        {(!team.known && label) || team.brief}
-        {crowned && (
-          <span className="tn-node-crown" title={text("Vô địch", "Champion")}>
-            <StreamIcon name="trophy" size={13} />
-            <span className="sr-only">{text("Vô địch", "Champion")}</span>
-          </span>
-        )}
-      </span>
+      <Tip label={team.fullName} cut>
+        <span className="tn-node-name">
+          {place && (
+            <small>
+              <Abbr
+                inside
+                short={
+                  <>
+                    <span aria-hidden="true">{place.group ?? "#"}</span>
+                    {place.place}
+                  </>
+                }
+                long={
+                  place.group
+                    ? text(
+                        `Hạng ${place.place} bảng ${place.group} ở giai đoạn trước`,
+                        `Group ${place.group}, place ${place.place} in the stage before`,
+                      )
+                    : text(`Hạng ${place.place} ở giai đoạn trước`, `Place ${place.place} in the stage before`)
+                }
+              />{" "}
+            </small>
+          )}
+          {team.maybe.length === 2 ? (
+            // A phone's narrow card writes the two teams that may come as "ANK/TEN".
+            <TeamName wide={team.brief} compact={team.maybe.map((maybe) => maybe.name).join("/")} />
+          ) : (
+            (!team.known && label) || team.brief
+          )}
+          {crowned && (
+            <Tip label={text("Vô địch", "Champion")}>
+              <span className="tn-node-crown">
+                <StreamIcon name="trophy" size={13} />
+                <span className="sr-only">{text("Vô địch", "Champion")}</span>
+              </span>
+            </Tip>
+          )}
+        </span>
+      </Tip>
     </>
   )
   return (
@@ -148,9 +158,10 @@ function Team({
 
 /**
  * A match of a bracket. Each team has a place of its own on the card, its logo and name bounded: pointing at it lights
- * the team's way through the bracket, and pressing it keeps the way lit, which is how a phone sees a way. Pressing the
- * rest of the card shows the match at a glance beside it, or on a phone in a sheet (`onPeek`), where the way on to the
- * match's page is. The match's link lies under the whole card for keys; a press with a key held follows it.
+ * the team's way through the bracket, and pressing it keeps the way lit, which is how a phone sees a way. On a wide
+ * screen pointing at the rest of the card, or focusing it, shows the match at a glance beside it, and pressing it opens
+ * the match's page; a phone shows the match in a sheet first (`onPeek`), where the way on to its page is. The match's
+ * link lies under the whole card; a press with a key held follows it.
  */
 export function BracketMatch({
   node,
@@ -192,19 +203,36 @@ export function BracketMatch({
   const { entry } = node
   const sides = matchSides(entry, languageTag)
   const number = numbers.get(entry.match.key)
-  const [open, setOpen] = useState(false)
+  const navigate = useNavigate()
+  const href = competitionMatchHref(entry.competition.id, entry.match.key)
   const self = useRef<HTMLAnchorElement>(null)
-  const peek = (event: MouseEvent<HTMLElement>) => {
+  // A phone shows the match in its sheet first; a wide screen shows it beside the card when pointed at, so a press
+  // goes straight to the match's page.
+  const press = (event: MouseEvent<HTMLElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
     event.preventDefault()
     if (onPeek) onPeek(entry, self.current!)
-    else setOpen(true)
+    else void navigate(href)
   }
   const names = sides.map((side) => side.brief).join(" – ")
+  const link = (
+    <Link
+      ref={self}
+      onClick={onPeek ? press : undefined}
+      className="tn-node-open"
+      aria-haspopup={onPeek ? "dialog" : undefined}
+      aria-label={
+        onPeek ? text(`Xem nhanh trận ${names}`, `${names} at a glance`) : text(`Mở trận ${names}`, `Open ${names}`)
+      }
+      to={href}
+    >
+      <PeekCorner />
+    </Link>
+  )
   const card = (
     <div
-      // A press on a word drawn over the link, such as the match's number, opens the glance as the link does.
-      onClick={(event) => !(event.target as Element).closest("a, button") && peek(event)}
+      // A press on a word drawn over the link, such as the match's number, does what a press on the link does.
+      onClick={(event) => !(event.target as Element).closest("a, button") && press(event)}
       className="tn-node"
       style={place}
       data-round={anchor}
@@ -212,17 +240,15 @@ export function BracketMatch({
       data-weight={roundWeight(node.round) ?? undefined}
       data-on={(team != null && sides.some((side) => side.teamId === team)) || undefined}
     >
-      <Link
-        ref={self}
-        onClick={peek}
-        className="tn-node-open"
-        aria-haspopup="dialog"
-        aria-expanded={onPeek ? undefined : open}
-        aria-label={text(`Xem nhanh trận ${names}`, `${names} at a glance`)}
-        to={competitionMatchHref(entry.competition.id, entry.match.key)}
-      >
-        <PeekCorner />
-      </Link>
+      {onPeek ? (
+        link
+      ) : (
+        // Pointing at the card away from its teams, whose places light their ways, shows the match beside it.
+        <HoverCard openDelay={120} closeDelay={120}>
+          <HoverCardTrigger asChild>{link}</HoverCardTrigger>
+          <MatchPeekCard entry={entry} offset={14} />
+        </HoverCard>
+      )}
       <span className="tn-node-head">
         <span>
           <When entry={entry} oneDay={oneDay} />
@@ -252,32 +278,5 @@ export function BracketMatch({
       )}
     </div>
   )
-  if (onPeek) return card
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverAnchor asChild>{card}</PopoverAnchor>
-      <PopoverContent
-        side="right"
-        align="start"
-        sideOffset={14}
-        collisionPadding={12}
-        className="tn-peek-card"
-        aria-label={text("Xem nhanh trận đấu", "Match at a glance")}
-        tabIndex={-1}
-        // The glance itself takes the focus, so that no tip of a word in it opens on its own.
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
-          ;(event.currentTarget as HTMLElement).focus({ preventScroll: true })
-        }}
-        // The card is not the popover's trigger, so the focus is sent back to it by hand.
-        onCloseAutoFocus={(event) => {
-          event.preventDefault()
-          self.current?.focus({ preventScroll: true })
-        }}
-      >
-        <CardArrow pressed />
-        <MatchPeek entry={entry} />
-      </PopoverContent>
-    </Popover>
-  )
+  return card
 }

@@ -1,10 +1,12 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { OfficialName } from "./official-name"
+import { useBarName } from "./page-bar"
 import { PlaceBar, PlaceTrail, type Place } from "./place-trail"
 import { RegionMark } from "./region-mark"
 import { Stage, type StageLight } from "./stage"
 import { useStreamLocale } from "./stream-locale"
+import { Tip } from "./stream-tip"
 import "./page-head.css"
 
 /** A number a page is known by and what it counts; a `title` is gold. */
@@ -70,6 +72,7 @@ export function PageHead({
   const wide = usePageLayout() === "wide"
   const compact = usePageLayout() === "compact"
   const head = useRef<HTMLElement>(null)
+  const barName = useBarName()
   return (
     <>
       {!compact && <PlaceTrail places={places} />}
@@ -89,15 +92,17 @@ export function PageHead({
                 {live && <span className="tn-live">{text("Trực tiếp", "Live")}</span>}
               </p>
             )}
-            <h1>
+            <h1 ref={barName}>
               <OfficialName
                 name={title}
                 official={official}
                 tail={
                   region && (
-                    <span className="ph-flag" title={region.name} role="img" aria-label={region.name}>
-                      <RegionMark code={region.code} size={compact ? 18 : 22} />
-                    </span>
+                    <Tip label={region.name} cut>
+                      <span className="ph-flag" role="img" aria-label={region.name}>
+                        <RegionMark code={region.code} size={compact ? 18 : 22} />
+                      </span>
+                    </Tip>
                   )
                 }
               />

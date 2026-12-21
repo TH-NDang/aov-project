@@ -78,11 +78,11 @@
   flex: none;
   place-items: center;
   border-radius: var(--aov-radius-control);
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-hero-pin-clear:hover {
   background: var(--aov-raised);
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
 }
 .wiki-hero-pin-clear:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);

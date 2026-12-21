@@ -61,6 +61,13 @@
   --mark-ink: var(--aov-mark-silver-ink);
   --mark-hot: var(--aov-mark-silver-hot);
 }
+:is(.aov-mark, .aov-mark-panel)[data-tone="steel"] {
+  --mark-top: var(--aov-mark-steel-top);
+  --mark-body: var(--aov-mark-steel);
+  --mark-deep: var(--aov-mark-steel-deep);
+  --mark-ink: var(--aov-mark-steel-ink);
+  --mark-hot: var(--aov-mark-steel-hot);
+}
 
 /* The "i" on the top corner: outside the line's width, so a row never wraps for it. */
 .aov-mark-pip {
@@ -72,20 +79,13 @@
   height: var(--aov-mark-pip, 10px);
   overflow: visible;
   filter: drop-shadow(0 1px 1px rgb(0 0 0 / 50%));
+  --info-pip-plate: var(--aov-mark-plate);
+  --info-pip-ring: color-mix(in srgb, var(--mark-body) 75%, transparent);
+  --info-pip-ink: var(--mark-top);
 }
-.aov-mark-pip > circle:first-child {
-  fill: var(--aov-mark-plate);
-  stroke: color-mix(in srgb, var(--mark-body) 75%, transparent);
-  stroke-width: 1;
-}
-.aov-mark-pip-ink {
-  fill: var(--mark-top);
-}
-.aov-mark-tip[data-state$="open"] .aov-mark-pip > circle:first-child {
-  fill: var(--mark-body);
-}
-.aov-mark-tip[data-state$="open"] .aov-mark-pip-ink {
-  fill: var(--mark-ink);
+.aov-mark-tip[data-state$="open"] .aov-mark-pip {
+  --info-pip-plate: var(--mark-body);
+  --info-pip-ink: var(--mark-ink);
 }
 
 /* The picture alone. */
@@ -153,8 +153,8 @@
   width: 1.9em;
   height: 1.9em;
 }
-/* A large mark flies in on a short tail of its light, as the lobby's event letter does. */
-.aov-mark[data-look="word"][data-size="large"]::before {
+/* A large mark flies in on a short tail of its light, as the lobby's event letter does; a plain one does not. */
+.aov-mark[data-look="word"][data-size="large"]:not([data-plain])::before {
   position: absolute;
   z-index: 0;
   top: 54%;

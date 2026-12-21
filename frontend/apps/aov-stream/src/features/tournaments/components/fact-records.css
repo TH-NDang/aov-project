@@ -1,6 +1,6 @@
 /*
- * The records in one list of short lines, their kind told by their words: the pictures, the words, then the games won
- * in the colour of a win and those lost in the colour of a loss. Every line keeps room for two pictures, so the words
+ * The standout pairs in one list of short lines, their kind told by their words: the pictures, the words, then the games
+ * won in the colour of a win and those lost in the colour of a loss. Every line keeps room for two pictures, so the words
  * of all of them start level.
  */
 .tn-fact-records {
@@ -11,6 +11,24 @@
   min-width: 0;
   margin: 0;
   padding: 0;
+}
+/* Alone across its row, the lines run in two columns, as two parts side by side would. */
+@media (min-width: 900px) {
+  .tn-fact-records[data-wide] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+  }
+}
+/* A team's logo takes a hero picture's square, on the raised ground a logo plate has. */
+.tn-fact-record-logo {
+  --stream-image-size: calc(var(--fact-portrait) - 8px);
+  display: grid;
+  width: var(--fact-portrait);
+  height: var(--fact-portrait);
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--hub-raised);
 }
 .tn-fact-record {
   color: var(--hub-muted);

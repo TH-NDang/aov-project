@@ -5,6 +5,7 @@ import { useArrived } from "@aov/ui/hooks/use-arrived"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { regionName } from "../../../components/community-ui"
 import { FoldButton } from "../../../components/fold-button"
+import { PostSpotlight } from "../../../components/post-spotlight"
 import { GoLink } from "../../../components/go-link"
 import { Jersey } from "../../../components/jersey"
 import { useSections } from "../../../components/place-trail"
@@ -21,6 +22,7 @@ import { TitleShelf } from "../../../components/title-shelf"
 import { entityPageQuery } from "../../../lib/community-queries"
 import { eventFamilies } from "../../../lib/event-families"
 import { isTitleSeason, playerProfile, playerStints, type PlayerProfile } from "../../../lib/participant-model"
+import { peopleListPath } from "../../../lib/people-lists"
 import { playerCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/participant-parts"
@@ -47,7 +49,11 @@ export function PlayerPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? playerProfile(competitions.data, id) : null
   return (
-    <StreamShell bar={<PageBar title={text("Tuyển thủ", "Player")} />}>
+    <StreamShell
+      bar={
+        <PageBar title={text("Tuyển thủ", "Player")} name={profile?.player.nickname} up={peopleListPath("PLAYER")} />
+      }
+    >
       <StreamHead
         title={
           profile
@@ -210,6 +216,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
           </ul>
         </Part>
       )}
+      <PostSpotlight about={`player:${id}`} name={player.nickname} />
       <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>

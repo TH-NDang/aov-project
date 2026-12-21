@@ -4,15 +4,15 @@
  */
 .tn-room-used {
   flex: none;
-  margin: 10px 0 0;
-  padding-top: 10px;
+  margin: 8px 0 0;
+  padding-top: 8px;
   border-top: 1px solid var(--room-line);
   color: var(--hub-muted);
   font-size: 13px;
   line-height: 18px;
 }
 .tn-room-used > h3 {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--hub-text);
   font-size: inherit;
   font-weight: 600;
@@ -27,9 +27,8 @@
   table-layout: fixed;
 }
 /* The column of the games is as wide as its words; the teams share the rest. */
-.tn-room-used thead td {
+.tn-room-used tbody th {
   width: 44px;
-  padding: 0;
 }
 .tn-room-used th {
   overflow: hidden;
@@ -38,15 +37,6 @@
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.tn-room-used thead th {
-  padding: 0 0 4px;
-  color: var(--hub-text);
-  font-weight: 600;
-  text-align: start;
-}
-.tn-room-used thead th:last-child {
-  text-align: end;
 }
 .tn-room-used td {
   padding: 2px 0;

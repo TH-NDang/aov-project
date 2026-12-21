@@ -12,7 +12,7 @@
   overflow: hidden;
   border-radius: 8px;
   background: var(--aov-raised);
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 .wiki-search-picture[data-shape="round"] {
   border-radius: 50%;
@@ -39,7 +39,7 @@
 .wiki-search-picture[data-shape="mark"] {
   --wiki-hero-glyph-size: 20px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--aov-accent) 12%, transparent);
+  background: var(--aov-raised);
 }
 .wiki-search-picture[data-size="chip"] {
   width: 32px;
@@ -66,11 +66,12 @@
   height: 100%;
 }
 
-/* What the search matched in a name: the accent, a little brighter, no box around it. */
+/* What the search matched in a name: bold light text, no box around it. */
 .wiki-search-hit {
   border-radius: 2px;
   background: transparent;
-  color: var(--aov-accent);
+  color: var(--aov-text);
+  font-weight: 700;
 }
 
 .wiki-search-note {

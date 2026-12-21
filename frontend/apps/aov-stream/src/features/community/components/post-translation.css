@@ -16,7 +16,7 @@
   color: var(--hub-text-soft);
 }
 .ps-translate-ask svg {
-  color: var(--hub-accent-strong);
+  color: var(--hub-muted);
 }
 
 /*
@@ -70,16 +70,16 @@
   padding: 2px 0;
   font-size: 13px;
 }
-/* On the dark stage of a news post the note sits on the picture's light, not on the page. */
+/* On the stage of a news post the note sits on the picture's light, not on the page. */
 .ps-news .ps-image-notes {
-  background: rgb(0 0 0 / 34%);
+  background: var(--stage-well);
 }
 .ps-news .ps-image-notes li,
 .ps-news .ps-image-notes-fold {
-  color: rgb(255 255 255 / 90%);
+  color: color-mix(in srgb, var(--hub-text) 90%, transparent);
 }
 .ps-news .ps-image-note-mark {
-  color: #fff;
+  color: var(--hub-text);
 }
 
 @media (max-width: 899.98px) {

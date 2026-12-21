@@ -14,6 +14,7 @@ import { competitionCatalogQuery } from "../../../lib/tournament-api"
 import { useCompetitionName } from "../../../lib/use-competition-name"
 import { useNow } from "../../../lib/use-now"
 import { LiveRow } from "./community-live"
+import { Tip } from "../../../components/stream-tip"
 import "./feed-now.css"
 
 /** Events a phone's feed names at its top: those on now, then the next to start. */
@@ -66,21 +67,23 @@ function FeedEvents({ items }: { items: CompetitionView[] }) {
         const status = competitionStatus(view.content, now)
         return (
           <li key={view.id}>
-            <Link to={`/competitions/${view.id}`} title={tournament.name}>
-              <CompetitionLogo
-                name={tournament.name}
-                url={tournament.logoUrl}
-                darkUrl={tournament.logoDarkUrl}
-                circuit={view.content.circuit}
-              />
-              <span>
-                <strong>{named(view)}</strong>
-                <small>
-                  {status && <b data-status={status}>{competitionStatusLabels()[status]}</b>}
-                  <CompetitionClock entry={view} />
-                </small>
-              </span>
-            </Link>
+            <Tip label={tournament.name} cut>
+              <Link to={`/competitions/${view.id}`}>
+                <CompetitionLogo
+                  name={tournament.name}
+                  url={tournament.logoUrl}
+                  darkUrl={tournament.logoDarkUrl}
+                  circuit={view.content.circuit}
+                />
+                <span>
+                  <strong>{named(view)}</strong>
+                  <small>
+                    {status && <b data-status={status}>{competitionStatusLabels()[status]}</b>}
+                    <CompetitionClock entry={view} />
+                  </small>
+                </span>
+              </Link>
+            </Tip>
           </li>
         )
       })}

@@ -19,10 +19,12 @@ import {
   type QuickWinners,
 } from "../model/series-score"
 import { TeamLogo } from "../components/primitives"
+import { ResultMark } from "../components/result-mark"
 
 /**
  * The games of a match whose score is known, recorded by their winner alone: one click on a team per game, the length
- * when the source says it, and every missing game is made at once. Games that already name a winner are only shown.
+ * when the source says it, and every missing game is made at once. Games that already name a winner are only shown,
+ * each team with VICTORY or DEFEAT.
  */
 export function QuickGamesPanel({
   series,
@@ -85,7 +87,11 @@ export function QuickGamesPanel({
       >
         <TeamLogo team={view} size={24} />
         <span className="type-body min-w-0 flex-1 truncate">{view.shortName}</span>
-        {won && <Check size={14} className="shrink-0" aria-hidden />}
+        {row.winner ? (
+          <ResultMark won={won} compact inside />
+        ) : (
+          won && <Check size={14} className="shrink-0" aria-hidden />
+        )}
       </button>
     )
   }

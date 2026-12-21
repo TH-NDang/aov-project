@@ -1,0 +1,68 @@
+/* A competition's links: its pages as chips with the mark of their platform, then the channels that air it. */
+.tn-link-groups {
+  display: grid;
+  gap: 14px;
+  margin: 12px 0 10px;
+}
+.tn-link-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-link-chips a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 11px 0 9px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tn-link-chips a:hover {
+  background: var(--hub-hover);
+}
+.tn-link-channels {
+  display: grid;
+  gap: 2px;
+}
+.tn-link-channels h3 {
+  margin: 0 0 2px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-link-channels ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-link-channels a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tn-link-channels a > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-link-channels a > svg:last-child {
+  color: var(--hub-muted);
+}
+.tn-link-channels a:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -12,20 +12,22 @@ import { competitionQuery } from "../../../lib/tournament-api"
 import { dayRange, formatDay } from "../../../components/community-ui"
 import { achievementMark } from "../model/achievement-mark"
 import type { AchievementGroup, CompetitionLinks } from "../model/profile-records-model"
+import { Tip } from "../../../components/stream-tip"
 
 function SourceLink({ url }: { url: string }) {
   const { text } = useStreamLocale()
   return (
-    <a
-      className="pf-row-source"
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={text("Nguồn đối chiếu", "Reference source")}
-      title={text("Nguồn đối chiếu", "Reference source")}
-    >
-      <StreamIcon name="external" size={14} />
-    </a>
+    <Tip label={text("Nguồn đối chiếu", "Reference source")}>
+      <a
+        className="pf-row-source"
+        href={url}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={text("Nguồn đối chiếu", "Reference source")}
+      >
+        <StreamIcon name="external" size={14} />
+      </a>
+    </Tip>
   )
 }
 

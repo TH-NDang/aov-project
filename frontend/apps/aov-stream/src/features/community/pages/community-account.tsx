@@ -50,6 +50,7 @@ import owlMark from "../../../assets/stream-owl.svg"
 import "./community-account.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { FEED_PAGES_PATH } from "../../../lib/people-lists"
+import { Tip } from "../../../components/stream-tip"
 
 const roleLabels: Record<PageManager["role"], readonly [string, string]> = {
   OWNER: ["Quản trị chính", "Owner"],
@@ -325,16 +326,17 @@ function NotificationInbox() {
                     <TimeAgo value={item.createdAt} />
                   </span>
                   {!item.read && (
-                    <button
-                      type="button"
-                      className="hub-icon-button ac-note-read"
-                      disabled={read.one.isPending}
-                      onClick={() => read.one.mutate(item.id)}
-                      aria-label={text("Đánh dấu đã đọc", "Mark as read")}
-                      title={text("Đánh dấu đã đọc", "Mark as read")}
-                    >
-                      <StreamIcon name="check" size={16} />
-                    </button>
+                    <Tip label={text("Đánh dấu đã đọc", "Mark as read")}>
+                      <button
+                        type="button"
+                        className="hub-icon-button ac-note-read"
+                        disabled={read.one.isPending}
+                        onClick={() => read.one.mutate(item.id)}
+                        aria-label={text("Đánh dấu đã đọc", "Mark as read")}
+                      >
+                        <StreamIcon name="check" size={16} />
+                      </button>
+                    </Tip>
                   )}
                 </li>
               )
@@ -769,23 +771,24 @@ function PresentationForm({ profile, viewer }: { profile: CommunityProfile; view
                 onChange={(event) => setLink(index, (item) => ({ ...item, label: event.target.value }))}
               />
             </label>
-            <button
-              type="button"
-              className="hub-icon-button cp-link-remove"
-              aria-label={text(
-                `Gỡ kênh ${link.label || link.url || index + 1}`,
-                `Remove channel ${link.label || link.url || index + 1}`,
-              )}
-              title={text("Gỡ kênh", "Remove channel")}
-              onClick={() =>
-                setPresentation({
-                  ...presentation,
-                  links: presentation.links.filter((_, position) => position !== index),
-                })
-              }
-            >
-              <StreamIcon name="close" size={16} />
-            </button>
+            <Tip label={text("Gỡ kênh", "Remove channel")}>
+              <button
+                type="button"
+                className="hub-icon-button cp-link-remove"
+                aria-label={text(
+                  `Gỡ kênh ${link.label || link.url || index + 1}`,
+                  `Remove channel ${link.label || link.url || index + 1}`,
+                )}
+                onClick={() =>
+                  setPresentation({
+                    ...presentation,
+                    links: presentation.links.filter((_, position) => position !== index),
+                  })
+                }
+              >
+                <StreamIcon name="close" size={16} />
+              </button>
+            </Tip>
           </div>
         ))}
         {!readOnly && (

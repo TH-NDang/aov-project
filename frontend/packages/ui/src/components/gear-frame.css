@@ -10,21 +10,28 @@
  * - .aov-gear-art: the dark well inside the rim, holding the picture.
  * - data-gear: the kind; data-empty: a slot with nothing known in it; data-lit: a chosen one; data-toned: the rim is
  *   --gear-tone (an enchantment's branch colour) instead of gold.
+ * - An app can swap the metal for its own look by setting --aov-gear-rim, --aov-gear-well, --aov-gear-rim-lit and
+ *   --aov-gear-lit-filter on the page (the Wiki uses one grey line and a flat well, gold only on a chosen socket).
  * The size comes from the user: a class or `size`. Every length inside is a share of it, so a socket of 16px and one
  * of 64px look the same, except the rim, which stays between 1px and 3px, as fine as the game's.
  */
 .aov-gear {
-  --gear-rim: linear-gradient(
-    155deg,
-    var(--aov-wiki-gold-bright) 0%,
-    var(--aov-wiki-gold) 24%,
-    var(--aov-wiki-bronze) 54%,
-    var(--aov-wiki-gold) 78%,
-    var(--aov-wiki-gold-bright) 100%
+  --gear-rim: var(
+    --aov-gear-rim,
+    linear-gradient(
+      155deg,
+      var(--aov-wiki-gold-bright) 0%,
+      var(--aov-wiki-gold) 24%,
+      var(--aov-wiki-bronze) 54%,
+      var(--aov-wiki-gold) 78%,
+      var(--aov-wiki-gold-bright) 100%
+    )
   );
-  --gear-well:
+  --gear-well: var(
+    --aov-gear-well,
     radial-gradient(85% 85% at 50% 25%, color-mix(in srgb, var(--aov-wiki-gold) 12%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--aov-wiki-panel-high), var(--aov-wiki-bar));
+    linear-gradient(180deg, var(--aov-wiki-panel-high), var(--aov-wiki-bar))
+  );
   --gear-gap: max(1px, min(5%, 3px));
   --gear-shape: 22%;
   --gear-art-shape: 18%;
@@ -144,14 +151,17 @@
 
 /* A chosen one: the rim lights up and glows a little. */
 .aov-gear[data-lit] {
-  --gear-rim: linear-gradient(
-    155deg,
-    var(--aov-wiki-gold-bright),
-    var(--aov-medal-gold) 35%,
-    var(--aov-wiki-bronze) 65%,
-    var(--aov-wiki-gold-bright)
+  --gear-rim: var(
+    --aov-gear-rim-lit,
+    linear-gradient(
+      155deg,
+      var(--aov-wiki-gold-bright),
+      var(--aov-medal-gold) 35%,
+      var(--aov-wiki-bronze) 65%,
+      var(--aov-wiki-gold-bright)
+    )
   );
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--aov-medal-gold) 60%, transparent));
+  filter: var(--aov-gear-lit-filter, drop-shadow(0 0 3px color-mix(in srgb, var(--aov-medal-gold) 60%, transparent)));
 }
 .aov-gear[data-lit][data-toned] {
   --gear-rim: linear-gradient(

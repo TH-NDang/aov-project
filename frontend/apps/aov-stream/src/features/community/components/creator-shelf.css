@@ -37,7 +37,9 @@
   white-space: nowrap;
 }
 .nc-by:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .nc-by-avatar {
   width: 20px;
@@ -54,5 +56,10 @@
     margin-inline: calc(-1 * var(--hub-gutter));
     padding-inline: var(--hub-gutter);
     scroll-padding-inline: var(--hub-gutter);
+  }
+  /* The channel under a video is pressed with a finger: a 40px row. */
+  .nc-by {
+    min-height: 40px;
+    margin-top: -6px;
   }
 }

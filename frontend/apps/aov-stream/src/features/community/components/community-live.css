@@ -85,7 +85,9 @@
   -webkit-line-clamp: 3;
 }
 .lv-card:hover .lv-body > strong {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .lv-page {
   display: flex;

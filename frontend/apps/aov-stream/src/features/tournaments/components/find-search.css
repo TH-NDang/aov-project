@@ -139,6 +139,16 @@
   .tn-find-search {
     display: contents;
   }
+  /* Below 16px, iPhones zoom the page when the field takes focus. */
+  .tn-find-field input {
+    font-size: 16px;
+  }
+  /* Clear on a finger's 40px, reaching over the field's edge and its end. */
+  .tn-find-field > button {
+    width: 40px;
+    height: 40px;
+    margin: -1px -6px -1px 0;
+  }
   .tn-find-offers {
     position: static;
     grid-column: 1 / -1;

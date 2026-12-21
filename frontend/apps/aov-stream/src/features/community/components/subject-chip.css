@@ -1,0 +1,85 @@
+/* A subject of a post: a soft pill with the thing's picture and name. */
+.ps-subject {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 10px 0 4px;
+  border-radius: 999px;
+  background: var(--hub-plate);
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* At the head of a list about the subject. */
+.ps-subject[data-large] {
+  height: 32px;
+  font-size: 13px;
+}
+
+/* A chip that opens what it names lights up under the pointer. */
+a:hover > .ps-subject,
+a:focus-visible > .ps-subject {
+  background: var(--hub-hover);
+  color: var(--hub-text);
+}
+
+.ps-subject-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-subject-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--hub-surface);
+  color: var(--hub-muted);
+}
+
+.ps-subject-mark > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ps-subject-mark[data-logo] {
+  padding: 2px;
+  background: var(--hub-logo-paper, var(--hub-surface));
+}
+
+.ps-subject-mark[data-logo] img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ps-subject-mark[data-person] {
+  background: transparent;
+}
+
+.ps-subject-off {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--hub-muted);
+  cursor: pointer;
+}
+
+.ps-subject-off:hover,
+.ps-subject-off:focus-visible {
+  background: var(--hub-bar-fill-hover);
+  color: var(--hub-text);
+}

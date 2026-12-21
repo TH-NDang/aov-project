@@ -74,8 +74,8 @@
   border-radius: 2px;
   background: var(--side);
 }
-.tn-lineup-won {
-  --victory-size: 13px;
+.tn-lineup-result {
+  --result-mark-size: 13px;
 }
 /* The bans of a side in a tray of their own, behind the "no" sign and the word, said once for all its heroes. */
 .tn-bans {
@@ -208,6 +208,11 @@
   }
 }
 @media (max-width: 899.98px) {
+  /* No text under 12px on a phone. */
+  .tn-ban-turn {
+    font-size: 12px;
+    line-height: 14px;
+  }
   /* The bans of both sides stand level, however many lines their heads take. */
   .tn-lineup-head {
     --stream-image-size: 32px;

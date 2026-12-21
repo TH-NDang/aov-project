@@ -14,6 +14,9 @@ import { StatsHeroes } from "./stats-heroes"
 import { heroTitle, StatsHero, useHeroSteps } from "./stats-hero"
 import type { PanelPage } from "./stats-panel"
 import { StatsTeam, useTeamSteps } from "./stats-team"
+import { StatsPlayer } from "./stats-player"
+import { playerLines, playerSeason } from "../../../lib/player-lines"
+import { LANES } from "../../../lib/tournament-model"
 
 /** The games of a team in the period counted: none where it only played in others. */
 function teamRecord({ feed, whole }: StatsData, teamId: string): TeamRecord | undefined {
@@ -80,6 +83,34 @@ export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPag
       title: foundTitle(question, found, namesOf(data.view, text), text, languageTag),
       titled: true,
       body: <StatsFound data={data} />,
+    }
+  }
+  if (panel === "player" && place.player) {
+    const season = playerSeason(data.feed, place.player)
+    if (season) {
+      // A player steps to their teammates, in lane order.
+      const mates = playerLines(data.feed)
+        .filter((line) => line.teamId === season.line.teamId)
+        .sort(
+          (x, y) => (x.lane ? LANES.indexOf(x.lane) : 9) - (y.lane ? LANES.indexOf(y.lane) : 9) || y.games - x.games,
+        )
+      const at = mates.findIndex((line) => line.playerId === place.player)
+      const step = (index: number) => {
+        const mate = mates[index]
+        return mate
+          ? {
+              to: statsHref(data.view.id, { player: mate.playerId, scope }),
+              name: data.view.content.players[mate.playerId]?.nickname ?? text("Tuyển thủ", "Player"),
+            }
+          : null
+      }
+      return {
+        key: `player:${place.player}`,
+        title: data.view.content.players[place.player]?.nickname ?? text("Tuyển thủ", "Player"),
+        before: step(at - 1),
+        after: step(at + 1),
+        body: <StatsPlayer data={data} season={season} row={place.row} />,
+      }
     }
   }
   if (panel === "mvps")

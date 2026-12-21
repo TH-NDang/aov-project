@@ -7,9 +7,10 @@ import { vietnameseInMarkup } from "../../../packages/ui/lint/vietnamese-in-mark
 import { knownRestyles } from "./known-restyles.ts"
 import { knownUntranslated } from "./known-untranslated.ts"
 import { knownNativeTitles } from "./known-native-titles.ts"
-import { NATIVE_TITLE_HINT, nativeTitleCount } from "./native-titles.ts"
+import { nativeTitleCount } from "../../../packages/ui/lint/native-titles.ts"
 import { BUILD_LIMIT_HINT, buildLimitOffenders } from "../../../packages/ui/lint/build-limits.ts"
 import { SIDE_STRIPE_HINT, sideStripeOffenders } from "../../../packages/ui/lint/side-stripes.ts"
+import { stickyTopClasses, UNDER_HEADER_HINT, unmarkedStickyBars } from "./under-header.ts"
 
 const app = join(import.meta.dirname, "..")
 const source = join(app, "src")
@@ -24,6 +25,12 @@ const nativeTitles = new Map(
 const staleNativeTitles = Object.entries(knownNativeTitles)
   .filter(([path, known]) => (nativeTitles.get(path) ?? 0) < known)
   .map(([path, known]) => `${path} has ${nativeTitles.get(path) ?? 0}, listed ${known}`)
+
+const stickyBars = new Set(files(source, /\.css$/).flatMap((path) => stickyTopClasses(readFileSync(path, "utf8"))))
+
+const NATIVE_TITLE_HINT =
+  "Name it with WikiTip (src/components/wiki-tip.tsx): `cut` for a name that may be cut short, `title`/`line` for a " +
+  "mark or an icon button. The browser's plain box is not used in the Wiki."
 
 type Rule = { name: string; hint: string; files: string[]; offenders: (text: string, path: string) => string[] }
 
@@ -129,6 +136,12 @@ const rules: Rule[] = [
     hint: "Lower the count in lint/known-native-titles.ts (remove the entry at 0): the file has fewer title boxes now.",
     files: staleNativeTitles.length > 0 ? [join(import.meta.dirname, "known-native-titles.ts")] : [],
     offenders: () => staleNativeTitles.map((entry) => ` ${entry}`),
+  },
+  {
+    name: "every bar that sticks at --wiki-sticky-top follows the tucked header",
+    hint: UNDER_HEADER_HINT,
+    files: files(source, /\.tsx$/),
+    offenders: (text) => unmarkedStickyBars(text, stickyBars),
   },
   {
     name: "a stylesheet styles only the classes it owns",

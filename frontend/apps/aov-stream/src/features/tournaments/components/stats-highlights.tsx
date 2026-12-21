@@ -13,8 +13,11 @@ import "./stats-highlights.css"
 /** Records of heroes with a team that are told. */
 const TEAM_RECORDS = 4
 
-/** A fact with about how tall it stands, in pixels, so that two stacks of them end about level. */
-type Fact = { key: string; height: number; node: ReactNode }
+/**
+ * A fact with about how tall it stands, in pixels, so that two stacks of them end about level; `alone` is how it stands
+ * across the row where it is the only fact of its group.
+ */
+type Fact = { key: string; height: number; node: ReactNode; alone?: ReactNode }
 
 /** The height of a fact of some lines: its heading, then the lines. */
 const tall = (lines: number, height: number) => 42 + lines * height
@@ -28,7 +31,7 @@ function heroFacts(data: StatsData): (Fact | false)[] {
   const { feed, whole, period, records } = data
   const games = feed.games.length
   const told = {
-    teams: teamHeroRecords(feed, TEAM_RECORDS).filter(isTelling),
+    teams: teamHeroRecords(feed, TEAM_RECORDS).filter((record) => !record.playerId && isTelling(record)),
     pairs: pairRecords(records, "with", games).filter(isTelling),
     duels: pairRecords(records, "against", games).filter(isTelling),
   }
@@ -41,6 +44,7 @@ function heroFacts(data: StatsData): (Fact | false)[] {
       key: "records",
       height: tall(sum(groups), 56),
       node: <FactRecords data={data} records={told} />,
+      alone: <FactRecords data={data} records={told} wide />,
     },
     !!changes && {
       key: "trends",
@@ -56,7 +60,7 @@ function gameFacts(data: StatsData, room: FactRoom): (Fact | false)[] {
   const sides = sidesOf(feed, whole)
   const turned = comebacks(feed)
   return [
-    sides.blue + sides.red > 0 && { key: "sides", height: 100, node: <FactSides data={data} sides={sides} /> },
+    sides.blue + sides.red > 0 && { key: "sides", height: 240, node: <FactSides data={data} sides={sides} /> },
     feed.games.some((game) => game.seconds) && {
       key: "lengths",
       height: room === "wide" ? 467 : 666,
@@ -85,7 +89,7 @@ function stacksOf(facts: Fact[], room: FactRoom): Fact[][] {
 
 /**
  * What the heroes or the games counted are remembered by: each fact a part of its group, in two stacks so that a tall
- * one leaves no hole beside a short one.
+ * one leaves no hole beside a short one. A fact that can stand across the row does where it is the only one.
  */
 export function StatsHighlights({ data, kind }: { data: StatsData; kind: FactKind }) {
   const { ref, width } = useWidth<HTMLDivElement>()
@@ -93,21 +97,26 @@ export function StatsHighlights({ data, kind }: { data: StatsData; kind: FactKin
   // Whether there are any is known before the room is measured; only their heights wait for it.
   const facts = useMemo(() => factsOf(data, room ?? "column", kind), [data, room, kind])
   if (!facts.length) return null
+  const alone = facts.length === 1 && room && room !== "column" ? facts[0]!.alone : undefined
   return (
     <div ref={ref} className="tn-highlights">
-      {room && (
-        <div className="tn-highlights-stacks">
-          {stacksOf(facts, room).map(
-            (stack, at) =>
-              stack.length > 0 && (
-                <div key={at}>
-                  {stack.map(({ key, node }) => (
-                    <div key={key}>{node}</div>
-                  ))}
-                </div>
-              ),
-          )}
-        </div>
+      {alone ? (
+        <div className="tn-highlights-alone">{alone}</div>
+      ) : (
+        room && (
+          <div className="tn-highlights-stacks">
+            {stacksOf(facts, room).map(
+              (stack, at) =>
+                stack.length > 0 && (
+                  <div key={at}>
+                    {stack.map(({ key, node }) => (
+                      <div key={key}>{node}</div>
+                    ))}
+                  </div>
+                ),
+            )}
+          </div>
+        )
       )}
     </div>
   )

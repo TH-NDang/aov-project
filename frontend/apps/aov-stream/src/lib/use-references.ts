@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
-import type { ReferenceName } from "@aov/community-contracts"
+import { postSubjectKey, readPostSubjects, type ReferenceName } from "@aov/community-contracts"
 import { parseRichText, type EntityReference } from "@aov/ui/lib/entity-rich-text"
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
 import { runningTextReferences, type RunningTextReferences } from "@aov/ui/lib/running-text"
@@ -85,5 +85,56 @@ export function useReferences(text: string, about: readonly string[] = none): Ru
   return useMemo(
     () => (source && wantsPeople && people.data ? references({ ...source, people: people.data.items }) : core),
     [source, core, wantsPeople, people.data],
+  )
+}
+
+/**
+ * Every name a text could stand for, the players' and the staff's too when `people` asks: the subjects a writer can
+ * give a post, and the names of those a post has. Undefined until the lists are read.
+ */
+export function useReferenceSet(people: boolean, enabled = true): RunningTextReferences | undefined {
+  const { languageTag } = useStreamLocale()
+  const names = useQuery({ ...referenceNamesQuery, enabled })
+  const catalog = useQuery({ ...wikiCatalogQuery(languageTag), enabled })
+  const modes = useQuery({ ...wikiModesQuery, enabled })
+  const slugs = useQuery({ ...wikiSlugsQuery, enabled })
+  const persons = useQuery({ ...referencePeopleQuery, enabled: enabled && people })
+  return useMemo(() => {
+    if (!names.data || (people && !persons.data)) return undefined
+    return references({
+      names: names.data.items,
+      people: people ? persons.data?.items : undefined,
+      catalog: catalog.data ?? none,
+      modes: modes.data ?? none,
+      locale: languageTag,
+      wikiLookup: slugs.data,
+    })
+  }, [names.data, people, persons.data, catalog.data, modes.data, languageTag, slugs.data])
+}
+
+const keyed = new WeakMap<RunningTextReferences, Map<string, EntityReference>>()
+
+/** The entry of each `kind:id` in a set of names, found without walking the whole list again. */
+export function referenceOfKey(set: RunningTextReferences, key: string) {
+  let map = keyed.get(set)
+  if (!map) {
+    map = new Map(set.entities.map((entity) => [`${entity.kind}:${entity.id}`, entity]))
+    keyed.set(set, map)
+  }
+  return map.get(key)
+}
+
+/**
+ * The subjects a post names, as the names this app knows, in the post's order. One it cannot name, such as a team taken
+ * off the site, is left out; so are all of them until the names are read.
+ */
+export function useSubjectReferences(keys: readonly string[] | undefined): EntityReference[] {
+  const joined = (keys ?? none).join(" ")
+  const subjects = useMemo(() => readPostSubjects(joined ? joined.split(" ") : none), [joined])
+  const people = subjects.some((subject) => subject.kind === "player" || subject.kind === "person")
+  const set = useReferenceSet(people, subjects.length > 0)
+  return useMemo(
+    () => (set ? subjects.flatMap((subject) => referenceOfKey(set, postSubjectKey(subject)) ?? []) : (none as never[])),
+    [set, subjects],
   )
 }

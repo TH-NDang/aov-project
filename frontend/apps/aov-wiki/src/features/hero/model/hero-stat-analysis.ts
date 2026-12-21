@@ -67,9 +67,35 @@ export function statOf(
   return common?.baseValue != null ? common : undefined
 }
 
-/** A stat at a hero level: the level 1 value and its rise for every level after it. */
+/**
+ * A stat at a hero level as the game shows it: the level 1 value and its rise for every level after it, rounded down
+ * to a whole number (Stuart's 3377 health rising 257.3 a level reads 6979 at level 15, not 6979.2). A stat counted in
+ * percent keeps one decimal, as Flowborn's attack speed does.
+ */
 export function valueAtLevel(stat: StatNumbers, level: number) {
-  return (stat.baseValue ?? 0) + (stat.growthPerLevel ?? 0) * (Math.max(1, level) - 1)
+  const base = stat.baseValue ?? 0
+  if (!stat.growthPerLevel) return base
+  const value = base + stat.growthPerLevel * (Math.min(MAX_HERO_LEVEL, Math.max(1, level)) - 1)
+  // A tiny allowance keeps the cut safe from a sum the computer holds a hair under a whole number.
+  return stat.unit === "PERCENT" ? Math.round(value * 10) / 10 : Math.floor(value + 1e-6)
+}
+
+/** How much a stat has risen at a hero level since level 1, as the game's numbers show it. */
+export const riseAtLevel = (stat: StatNumbers, level: number) => valueAtLevel(stat, level) - valueAtLevel(stat, 1)
+
+/** Stats whose percent is the share of damage they block, which the game works out from the value. */
+const BLOCKING_STATS = new Set(["ARMOR", "MAGIC_DEFENSE"])
+
+/**
+ * The share of damage a value of armor or magic defense blocks, as the game writes it beside the value: value ÷
+ * (value + 600), cut to one decimal (130 | 17.8%, 424 | 41.4%, 80 | 11.7%), as checked against the game's attribute
+ * screen on 2026-12-21.
+ */
+export const blockedShare = (value: number) => Math.floor((value / (value + 600)) * 1000 + 1e-6) / 10
+
+/** The percent the game writes beside a stat's value: worked out for armor and magic defense, as recorded otherwise. */
+export function statPercent(stat: StatNumbers, value: number) {
+  return BLOCKING_STATS.has(stat.statKey) ? blockedShare(value) : stat.percentValue
 }
 
 /** Whether any stat rises with the hero's level, so a level is worth choosing. */
@@ -90,11 +116,11 @@ export function statGrowthText(growth: number | null | undefined, perLevel: stri
   return growth ? `+${formatGameNumber(growth)}/${perLevel}` : undefined
 }
 
-/** The value at a hero level as the game shows it: "3360", "133 | 0%", or "0%" for a stat counted in percent. */
+/** The value at a hero level as the game shows it: "3360", "133 | 18.1%", or "0%" for a stat counted in percent. */
 export function statReading(stat: StatNumbers, level = 1) {
   const value = valueAtLevel(stat, level)
   if (stat.unit === "PERCENT") return `${formatGameNumber(value)}%`
-  return statText({ baseValue: value, percentValue: stat.percentValue })
+  return statText({ baseValue: value, percentValue: statPercent(stat, value) })
 }
 
 /** Where a value sits among the heroes it is compared with; UNUSED is a stat the hero has none of, such as a resource. */

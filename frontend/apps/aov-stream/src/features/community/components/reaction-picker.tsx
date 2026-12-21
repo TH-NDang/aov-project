@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { Reaction } from "@aov/community-contracts"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { pressed, REACTIONS, reactionEmoji, reactionLabels, topReactions, type ReactionState } from "../model/reactions"
+import { Tip } from "../../../components/stream-tip"
 import "./reaction-picker.css"
 
 const HOVER_MS = 180
@@ -217,15 +218,17 @@ export function ReactionSummary({
     .map((kind) => `${state.reactions[kind] ?? state.likes} ${text(...reactionLabels[kind])}`)
     .join(", ")
   return (
-    <span className={className ? `cp-react-summary ${className}` : "cp-react-summary"} title={words}>
-      <span className="cp-react-stack" aria-hidden="true">
-        {faces.map((kind) => (
-          <span key={kind}>{reactionEmoji[kind]}</span>
-        ))}
+    <Tip label={words}>
+      <span className={className ? `cp-react-summary ${className}` : "cp-react-summary"}>
+        <span className="cp-react-stack" aria-hidden="true">
+          {faces.map((kind) => (
+            <span key={kind}>{reactionEmoji[kind]}</span>
+          ))}
+        </span>
+        <span className="sr-only">{words}</span>
+        <span aria-hidden="true">{state.likes.toLocaleString(languageTag)}</span>
       </span>
-      <span className="sr-only">{words}</span>
-      <span aria-hidden="true">{state.likes.toLocaleString(languageTag)}</span>
-    </span>
+    </Tip>
   )
 }
 

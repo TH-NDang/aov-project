@@ -39,7 +39,6 @@ import { WikiImageCredit as ImageCredit } from "../../../components/wiki-image-c
 import "./hero-detail.css"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import { heroMeta, heroRoleLabels, notFoundMeta } from "../../../lib/seo/page-meta"
-import { PublicEmbers } from "@aov/ui/components/public-embers"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useScrolledPast } from "../../../lib/use-scrolled-past"
 import { rememberHero } from "../../../lib/recent-heroes"
@@ -237,7 +236,6 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
         </div>
       )}
 
-      <PublicEmbers className="wiki-artwork-embers" count={layout === "compact" ? 14 : 28} />
       {/* The spotlight on the hero sits on the artwork; on a phone, just above the name. */}
       {layout === "compact" ? (
         <div className="wiki-hero-profile-content">

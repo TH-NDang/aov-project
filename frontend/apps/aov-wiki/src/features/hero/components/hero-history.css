@@ -196,13 +196,12 @@
   padding: 0;
   background: none;
   font: var(--wiki-type-category);
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: none;
   cursor: pointer;
 }
 .wiki-history-links > button:hover,
 .wiki-history-links > a:hover {
-  color: var(--aov-accent-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -295,6 +294,12 @@
 }
 .wiki-history-viewer.public-bottom-drawer .wiki-history-viewer-stage img {
   max-height: 70dvh;
+}
+@media (max-width: 899.98px) {
+  .wiki-history-viewer-close {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 /* The date column beside the line is only drawn on a wide screen; a phone reads the date on the card. */

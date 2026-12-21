@@ -132,7 +132,7 @@
   display: grid;
   min-width: 0;
 }
-/* The name, then VICTORY for the team that won: the one mark of the result on the line, under the name if need be. */
+/* The name, then VICTORY or DEFEAT: the one mark of the result on the line, under the name if need be. */
 .tn-line-name > span {
   display: flex;
   min-width: 0;
@@ -143,8 +143,8 @@
 .tn-line-team[data-slot="a"] .tn-line-name > span {
   flex-direction: row-reverse;
 }
-.tn-line-win {
-  --victory-size: 12px;
+.tn-line-result {
+  --result-mark-size: 12px;
 }
 .tn-line-name strong {
   min-width: 0;
@@ -235,10 +235,17 @@
   text-align: center;
   white-space: nowrap;
 }
+/* A game's length, after the stopwatch that tells it from a time of day. */
 .tn-line-clock > b {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
+}
+.tn-line-clock > b > svg {
+  color: var(--hub-muted);
 }
 .tn-line-bans {
   --portrait: var(--ban, 32px);
@@ -312,9 +319,8 @@
     display: flex;
     grid-area: 1 / 1 / auto / -1;
     justify-self: end;
-  }
-  .tn-line-clock > span:first-child::after {
-    content: ",\00a0";
+    align-items: center;
+    gap: 8px;
   }
   .tn-line-clock > b {
     font-size: inherit;

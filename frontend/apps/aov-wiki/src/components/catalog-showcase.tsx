@@ -23,8 +23,8 @@ export type ShowcaseAlign = "middle" | "top" | "bottom" | "center"
  * The head of a catalog page (the heroes, the skins, the armory parts, the patch notes, the glossary): its title and
  * count over a scene drawn from the page's own pictures. Every scene covers the whole banner, behind the text too, under
  * a shade that follows where the text stands; each page composes its own. On wide screens it is a framed banner. On
- * phones it runs edge to edge under the clear header, which names the page and frosts over the scene as the page
- * scrolls. `note` is a line about the scene, at the banner's foot on the right, on wide screens only. `children` stand
+ * phones it runs edge to edge under the clear header, which names the page and turns solid over the scene as the
+ * page scrolls. `note` is a line about the scene, at the banner's foot on the right, on wide screens only. `children` stand
  * in the text column under the title (under the count on phones), for parts a reader can use, such as a link, which
  * the scene cannot hold since screen readers skip it.
  */

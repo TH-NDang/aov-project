@@ -7,7 +7,7 @@
   --fate-banned: var(--draft-ban);
 }
 .tn-stage :is(.tn-fate, .tn-fate-legend) {
-  --fate-ground: var(--aov-stream-dusk);
+  --fate-ground: var(--stage-ground);
 }
 .tn-fate {
   display: flex;

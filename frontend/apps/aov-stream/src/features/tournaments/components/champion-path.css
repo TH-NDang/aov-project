@@ -1,0 +1,128 @@
+/* The champion's way to the title: steps in the order played, read left to right, the final lit at the end. */
+.tn-crown-path {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+  padding: 16px 20px 18px;
+  border-top: 1px solid var(--hub-border);
+}
+.tn-crown-path > h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-crown-path > ol {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.tn-crown-path-step {
+  display: grid;
+  flex: 0 0 auto;
+  min-width: 132px;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-raised);
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+/* A chevron between steps says they run in order. */
+.tn-crown-path-step + .tn-crown-path-step {
+  position: relative;
+  margin-left: 14px;
+}
+.tn-crown-path-step + .tn-crown-path-step::before {
+  content: "›";
+  position: absolute;
+  top: 50%;
+  left: -16px;
+  color: var(--hub-muted);
+  font-size: 18px;
+  transform: translateY(-50%);
+}
+.tn-crown-path-step > small {
+  overflow: hidden;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-crown-path-step[data-kind="stage"] > b {
+  color: var(--hub-text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+}
+.tn-crown-path-match {
+  --stream-image-size: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tn-crown-path-logo {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--hub-raised);
+}
+.tn-crown-path-score {
+  color: var(--hub-muted);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+}
+.tn-crown-path-score > b {
+  color: var(--hub-text);
+  font-weight: 700;
+}
+.tn-crown-path-step[data-won] .tn-crown-path-score > b:first-child {
+  color: var(--stat-won);
+}
+.tn-crown-path-step:not([data-won]) .tn-crown-path-score > b:first-child {
+  color: var(--stat-lost);
+}
+.tn-crown-path-match:hover .tn-crown-path-score {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The final, the step that won the title. */
+.tn-crown-path-step[data-last] {
+  background: var(--hub-accent-soft);
+}
+.tn-crown-path-step[data-last] > small {
+  color: var(--hub-accent-strong);
+}
+@media (max-width: 899.98px) {
+  .tn-crown-path {
+    padding: 14px 14px 16px;
+  }
+  .tn-crown-path > ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+  .tn-crown-path-step {
+    min-width: 0;
+  }
+  .tn-crown-path-step + .tn-crown-path-step {
+    margin-left: 0;
+  }
+  .tn-crown-path-step + .tn-crown-path-step::before {
+    content: none;
+  }
+}

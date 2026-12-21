@@ -12,6 +12,7 @@ import { codeName, competitionStatus, TIER_NAMES } from "../../../lib/competitio
 import { dayMonth } from "../../../lib/match-time"
 import { topTier, type SeasonLane, type SeasonPart } from "../../../lib/season-map"
 import { seasonName, seasonOfYear, shortCompetitionName } from "../../../lib/season-name"
+import { Tip } from "../../../components/stream-tip"
 import "./season-cards.css"
 
 /**
@@ -97,46 +98,48 @@ function SeasonLine({
     .join(" – ")
   return (
     <li className="tn-sc-season">
-      <Link className="tn-sc-line" to={`/competitions/${view.id}`} title={tournament.name}>
-        {won ? (
-          <Crest team={won.winner} />
-        ) : (
-          <CompetitionLogo
-            name={tournament.name}
-            url={tournament.logoUrl}
-            darkUrl={tournament.logoDarkUrl}
-            circuit={view.content.circuit}
-          />
-        )}
-        <span className="tn-sc-text">
-          <strong>
-            {seasonOfYear(season, year) || (view.content.circuit?.shortName ? shortCompetitionName(view) : season)}
-          </strong>
-          <MetaFacts
-            oneLine
-            facts={[
-              won && {
-                key: "won",
-                icon: <StreamIcon name="trophy" size={13} />,
-                label: text("Vô địch", "Champion"),
-                value: won.winner.shortName || won.winner.name,
-                title: won.winner.name,
-              },
-              status === "ONGOING" && { key: "state", value: <StatusBadge status={status} size="small" /> },
-              status && status !== "FINISHED" && { key: "clock", value: <CompetitionClock entry={view} /> },
-              status !== "ONGOING" &&
-                days && { key: "days", icon: <StreamIcon name="calendar" size={13} />, value: days },
-            ]}
-          />
-        </span>
-      </Link>
+      <Tip label={tournament.name} cut>
+        <Link className="tn-sc-line" to={`/competitions/${view.id}`}>
+          {won ? (
+            <Crest team={won.winner} />
+          ) : (
+            <CompetitionLogo
+              name={tournament.name}
+              url={tournament.logoUrl}
+              darkUrl={tournament.logoDarkUrl}
+              circuit={view.content.circuit}
+            />
+          )}
+          <span className="tn-sc-text">
+            <strong>
+              {seasonOfYear(season, year) || (view.content.circuit?.shortName ? shortCompetitionName(view) : season)}
+            </strong>
+            <MetaFacts
+              oneLine
+              facts={[
+                won && {
+                  key: "won",
+                  icon: <StreamIcon name="trophy" size={13} />,
+                  label: text("Vô địch", "Champion"),
+                  value: won.winner.shortName || won.winner.name,
+                  title: won.winner.name,
+                },
+                status === "ONGOING" && { key: "state", value: <StatusBadge status={status} size="small" /> },
+                status && status !== "FINISHED" && { key: "clock", value: <CompetitionClock entry={view} /> },
+                status !== "ONGOING" &&
+                  days && { key: "days", icon: <StreamIcon name="calendar" size={13} />, value: days },
+              ]}
+            />
+          </span>
+        </Link>
+      </Tip>
       {parts.length > 0 && (
         <ul className="tn-sc-parts" aria-label={text("Các phần của mùa giải", "Parts of the season")}>
           {parts.map((part) => (
             <li key={part.view.id}>
-              <Link to={`/competitions/${part.view.id}`} title={part.view.content.tournament.name}>
-                {part.name}
-              </Link>
+              <Tip label={part.view.content.tournament.name} cut>
+                <Link to={`/competitions/${part.view.id}`}>{part.name}</Link>
+              </Tip>
             </li>
           ))}
         </ul>

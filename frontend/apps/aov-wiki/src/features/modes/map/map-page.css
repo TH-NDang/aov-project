@@ -31,7 +31,7 @@
   border: 1px solid var(--wiki-edge);
   border-radius: 3px;
   background: none;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   cursor: pointer;
 }
 

@@ -27,7 +27,7 @@
   --wordmark-accent: var(--brand-wiki-accent, var(--aov-brand-wiki-accent));
 }
 .public-app-wordmark[data-product="stream"] {
-  --wordmark-ink: var(--brand-stream-ink, var(--aov-stream-cream));
+  --wordmark-ink: var(--brand-stream-ink, var(--aov-stream-snow));
   --wordmark-accent: var(--brand-stream-accent, var(--aov-brand-stream-wordmark));
 }
 .public-app-option[data-product="wiki"],

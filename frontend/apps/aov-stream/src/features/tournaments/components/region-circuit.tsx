@@ -19,6 +19,7 @@ import "../../../components/reference-link.css"
 import "./region-circuit.css"
 import { useCompetitionName } from "../../../lib/use-competition-name"
 import { CompetitionLong } from "../../../components/competition-long"
+import { Tip } from "../../../components/stream-tip"
 
 /**
  * The newest season of the circuit a region is named after: its days, its name and, once it is over, its first four,
@@ -49,10 +50,12 @@ function LatestSeason({ view, circuit }: { view: CompetitionView; circuit: Refer
         </small>
         <time dateTime={tournament.startsOn ?? undefined}>{dayRange(tournament.startsOn, tournament.endsOn)}</time>
       </span>
-      <b title={tournament.name}>
-        {named(season)}
-        <StreamIcon name="chevronRight" size={16} />
-      </b>
+      <Tip label={tournament.name} cut>
+        <b>
+          {named(season)}
+          <StreamIcon name="chevronRight" size={16} />
+        </b>
+      </Tip>
       <CompetitionLong view={season} />
       {places.length > 0 && (
         <ol className="tn-circuit-podium" aria-label={text("Thứ hạng", "Final places")}>
@@ -60,16 +63,16 @@ function LatestSeason({ view, circuit }: { view: CompetitionView; circuit: Refer
             const name = team.shortName || team.name
             const present = team.id != null && here.has(team.id)
             return (
-              <li
+              <Tip
                 key={place}
-                data-place={place}
-                data-here={present || undefined}
-                title={present ? text(`${name} có mặt ở giải này`, `${name} is at this tournament`) : name}
+                label={present ? text(`${name} có mặt ở giải này`, `${name} is at this tournament`) : name}
               >
-                <b className="tn-circuit-place">{place}</b>
-                <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={name} />
-                <em>{name}</em>
-              </li>
+                <li data-place={place} data-here={present || undefined}>
+                  <b className="tn-circuit-place">{place}</b>
+                  <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={name} />
+                  <em>{name}</em>
+                </li>
+              </Tip>
             )
           })}
         </ol>

@@ -37,8 +37,8 @@
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--aov-accent) 16%, transparent);
-  color: var(--aov-accent);
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
 }
 .wiki-account-card-avatar > svg {
   width: 100%;

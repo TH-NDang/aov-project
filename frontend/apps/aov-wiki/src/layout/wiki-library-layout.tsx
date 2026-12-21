@@ -37,7 +37,7 @@ export function WikiLibraryLayout() {
   return (
     <div className="wiki-library-shell">
       {/* On phones the bar starts clear on every page of the library, over a catalog's scene or the page itself, and
-          frosts as the page scrolls. */}
+          turns solid as the page scrolls. */}
       {/* On phones a mode's page keeps the buttons drawn for artwork: its banner runs under the clear bar too. */}
       {/* One mode, one update or one armory entry names itself in its own h1; the header then only says which section
           it belongs to. */}

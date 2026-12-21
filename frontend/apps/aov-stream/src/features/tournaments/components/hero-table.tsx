@@ -26,6 +26,7 @@ import { HeroPortrait } from "./hero-portrait"
 import type { StatsData } from "./stats-data"
 import "./hero-table.css"
 import { Abbr } from "../../../components/abbr"
+import { Tip } from "../../../components/stream-tip"
 
 /** Heroes listed before the reader scrolls for more. */
 const HEROES = 30
@@ -137,9 +138,11 @@ function Head({
   return (
     <th scope="col" data-column={column} aria-sort={by === view.by ? "descending" : "none"}>
       {href ? (
-        <Link replace to={href({ by })} title={text(...counts)}>
-          {text(...name)}
-        </Link>
+        <Tip label={text(...counts)}>
+          <Link replace to={href({ by })}>
+            {text(...name)}
+          </Link>
+        </Tip>
       ) : (
         text(...name)
       )}
@@ -157,9 +160,11 @@ function Count({ to, said, children }: { to: string | null; said: string; childr
       </span>
     )
   return (
-    <Link className="tn-herotable-count" to={to} aria-label={said} title={said}>
-      {children}
-    </Link>
+    <Tip label={said}>
+      <Link className="tn-herotable-count" to={to} aria-label={said}>
+        {children}
+      </Link>
+    </Tip>
   )
 }
 

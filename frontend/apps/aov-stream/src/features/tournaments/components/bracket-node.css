@@ -30,7 +30,7 @@
   outline-offset: -2px;
 }
 .tn-node:has(> .tn-node-open:is(:hover, :focus-visible)) {
-  border-color: var(--hub-accent);
+  border-color: var(--hub-border-strong);
 }
 .tn-node[data-live] {
   border-color: var(--hub-red);
@@ -133,8 +133,8 @@ button.tn-node-who {
     background-color 160ms;
 }
 button.tn-node-who:hover {
-  border-color: var(--hub-accent-border);
-  background: var(--hub-accent-soft);
+  border-color: var(--hub-border-strong);
+  background: var(--hub-hover);
 }
 button.tn-node-who:focus-visible {
   outline: 2px solid var(--hub-accent);
@@ -145,7 +145,7 @@ button.tn-node-who:focus-visible {
   color: var(--hub-text);
 }
 .tn-node-team[data-active] > .tn-node-who {
-  border-color: var(--hub-accent);
+  border-color: var(--hub-accent-border);
   background: var(--hub-accent-soft);
 }
 .tn-node-blank {

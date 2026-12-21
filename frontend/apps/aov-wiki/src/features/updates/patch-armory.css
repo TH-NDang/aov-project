@@ -1,5 +1,5 @@
 /*
- * What a patch changed in the armory. New entries stand as framed cards with a gold "New" tab, removed ones as dim
+ * What a patch changed in the armory. New entries stand as framed cards with a "New" mark, removed ones as dim
  * dashed tiles with their names struck, the changed ones as cards in two columns grouped as the shop groups them. A
  * stat is a chip: its label muted, the old value struck, the new one in the colour of what it does (a buff reads red and
  * a nerf green, as players here read rises and falls).
@@ -76,17 +76,17 @@
   border-radius: var(--aov-radius-control);
   background: var(--aov-raised);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 30%, transparent);
-  color: color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  color: var(--aov-muted);
   object-fit: cover;
   text-decoration: none;
 }
 .wiki-armory-art[data-blank] {
-  background: color-mix(in srgb, var(--aov-accent) 6%, var(--aov-surface));
+  background: var(--aov-surface);
   box-shadow: none;
-  outline: 1px dashed color-mix(in srgb, var(--aov-accent) 50%, transparent);
+  outline: 1px dashed color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   outline-offset: -1px;
 }
-/* New entries: framed cards in a row, cut corners, a gold tab on the top right. */
+/* New entries: cards in a row, cut corners, one quiet grey edge, the "New" mark on the top right. */
 .wiki-armory-new {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
@@ -103,10 +103,8 @@
   gap: 6px;
   min-height: 132px;
   padding: 18px 10px 14px;
-  background:
-    radial-gradient(90% 60% at 50% 0%, color-mix(in srgb, var(--aov-accent) 14%, transparent), transparent 70%),
-    var(--aov-surface);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-accent) 35%, transparent);
+  background: var(--aov-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 26%, transparent);
   clip-path: polygon(
     10px 0,
     calc(100% - 10px) 0,
@@ -137,11 +135,15 @@
 .wiki-armory-new-name a:hover,
 .wiki-armory-removed a:hover,
 .wiki-armory-card h4 a:hover {
-  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-armory-new-group {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
+}
+.wiki-armory-new-group > span {
+  display: block;
 }
 .wiki-armory-new-tag {
   --aov-mark-size: 12px;

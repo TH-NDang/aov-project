@@ -5,6 +5,7 @@ import type {
   RosterMembershipContent,
   SeriesContent,
   Side,
+  SourceCorrection,
   TeamContent,
   TournamentContent,
 } from "./index"
@@ -320,7 +321,10 @@ export type CompetitionStatistics = {
   shortest?: { id: string; seconds: number } | null
   heroes: HeroCount[]
   mvps: { playerId: string; games: number }[]
+  /** The games whose source is wrong, their heroes named as the game shows them; absent in older answers. */
+  sourceCorrections?: CorrectedGame[]
 }
+export type CorrectedGame = { id: string; seriesId: string; number?: number | null; corrections: SourceCorrection[] }
 /** A hero the games of a competition name; one without an id was recorded by its name only. */
 export type LineupHero = { id?: string | null; code?: string | null; name: string; iconUrl?: string | null }
 /** A player the games of a competition name; `name` is the nickname in the newest of them that knew one. */

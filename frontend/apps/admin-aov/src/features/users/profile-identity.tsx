@@ -9,11 +9,11 @@ export function ProfileCover({ className = "h-32 sm:h-44" }: { className?: strin
   return (
     <div
       aria-hidden="true"
-      className={`relative overflow-hidden bg-gradient-to-br from-(--aov-stream-night) via-(--aov-stream-indigo) to-(--aov-stream-dusk) ${className}`}
+      className={`relative overflow-hidden bg-gradient-to-br from-(--aov-stream-night) via-(--aov-stream-graphite) to-(--aov-stream-dusk) ${className}`}
     >
-      <div className="absolute -right-12 -top-24 size-80 rounded-full border border-white/10 bg-(--aov-stream-feather-light)/10" />
+      <div className="absolute -right-12 -top-24 size-80 rounded-full border border-white/10 bg-(--aov-stream-grey-light)/10" />
       <div className="absolute right-20 top-8 size-64 rotate-45 rounded-3xl border border-white/10" />
-      <div className="absolute -bottom-32 left-1/4 size-60 rounded-full bg-(--aov-stream-feather)/10 blur-3xl" />
+      <div className="absolute -bottom-32 left-1/4 size-60 rounded-full bg-(--aov-stream-grey)/10 blur-3xl" />
     </div>
   )
 }

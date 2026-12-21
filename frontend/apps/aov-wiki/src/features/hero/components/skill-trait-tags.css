@@ -43,3 +43,8 @@
 .wiki-skill-trait-note {
   color: var(--aov-muted);
 }
+@media (max-width: 899.98px) {
+  .wiki-skill-traits button {
+    min-height: 40px;
+  }
+}

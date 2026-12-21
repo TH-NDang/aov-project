@@ -16,6 +16,7 @@ import { useNow } from "../../../lib/use-now"
 import { Crest } from "../../../components/crest"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { SeasonCards } from "./season-cards"
+import { Tip } from "../../../components/stream-tip"
 import "./season-map.css"
 
 /**
@@ -146,43 +147,47 @@ function Bar({ bar, circuit, year }: { bar: SeasonBar; circuit: string | null; y
         } as CSSProperties
       }
     >
-      <Link to={`/competitions/${view.id}`} title={inWords(view, champion)}>
-        {won && <Crest team={won.winner} />}
-        <span className="tn-map-bar-name">
-          <strong>
-            {seasonOfYear(season, year) || (view.content.circuit?.shortName ? shortCompetitionName(view) : season)}
-          </strong>
-          <span>
-            {won && (
-              <>
-                <span className="sr-only">{champion}: </span>
-                <b>{won.winner.shortName || won.winner.name}</b>
-              </>
-            )}
-            {status === "ONGOING" ? (
-              <StatusBadge status={status} size="small" />
-            ) : status && status !== "FINISHED" ? (
-              <CompetitionClock entry={view} />
-            ) : null}
-            {status !== "ONGOING" && <span className="tn-map-bar-days">{[...new Set(days)].join(" – ")}</span>}
+      <Tip label={inWords(view, champion)}>
+        <Link to={`/competitions/${view.id}`}>
+          {won && <Crest team={won.winner} />}
+          <span className="tn-map-bar-name">
+            <strong>
+              {seasonOfYear(season, year) || (view.content.circuit?.shortName ? shortCompetitionName(view) : season)}
+            </strong>
+            <span>
+              {won && (
+                <>
+                  <span className="sr-only">{champion}: </span>
+                  <b>{won.winner.shortName || won.winner.name}</b>
+                </>
+              )}
+              {status === "ONGOING" ? (
+                <StatusBadge status={status} size="small" />
+              ) : status && status !== "FINISHED" ? (
+                <CompetitionClock entry={view} />
+              ) : null}
+              {status !== "ONGOING" && <span className="tn-map-bar-days">{[...new Set(days)].join(" – ")}</span>}
+            </span>
           </span>
-        </span>
-        <span className="tn-map-bar-span" aria-hidden="true" />
-      </Link>
+          <span className="tn-map-bar-span" aria-hidden="true" />
+        </Link>
+      </Tip>
       {parts.length > 0 && (
         <ul className="tn-map-parts">
           {parts.map((part) => (
             <li key={part.view.id}>
-              <Link to={`/competitions/${part.view.id}`} title={inWords(part.view, champion)}>
-                {part.name}
-                {part.from != null && (
-                  <span
-                    className="tn-map-tick"
-                    style={{ "--from": part.from, "--to": part.to } as CSSProperties}
-                    aria-hidden="true"
-                  />
-                )}
-              </Link>
+              <Tip label={inWords(part.view, champion)}>
+                <Link to={`/competitions/${part.view.id}`}>
+                  {part.name}
+                  {part.from != null && (
+                    <span
+                      className="tn-map-tick"
+                      style={{ "--from": part.from, "--to": part.to } as CSSProperties}
+                      aria-hidden="true"
+                    />
+                  )}
+                </Link>
+              </Tip>
             </li>
           ))}
         </ul>

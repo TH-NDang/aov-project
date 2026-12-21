@@ -44,7 +44,7 @@
   border-radius: 50%;
   background: var(--aov-stream-night);
   box-shadow: inset 0 0 0 1.5px var(--side);
-  color: var(--aov-stream-cream);
+  color: var(--aov-stream-snow);
 }
 .tn-watch-staff-mark[data-kind="OBJECTIVE"] > small {
   position: absolute;
@@ -101,7 +101,7 @@
   content: "";
   width: 7px;
   height: 7px;
-  background: var(--aov-stream-cream);
+  background: var(--aov-stream-snow);
   transform: rotate(45deg);
 }
 .tn-watch-staff-mark:is(:hover, :focus-visible) {

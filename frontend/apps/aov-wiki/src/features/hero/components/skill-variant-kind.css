@@ -4,7 +4,7 @@
  */
 .wiki-variant-kind,
 .wiki-variant-condition {
-  --wiki-variant: var(--aov-accent);
+  --wiki-variant: var(--aov-text-soft);
 }
 :is(.wiki-variant-kind, .wiki-variant-condition)[data-kind="FORM"] {
   --wiki-variant: var(--wiki-variant-form);

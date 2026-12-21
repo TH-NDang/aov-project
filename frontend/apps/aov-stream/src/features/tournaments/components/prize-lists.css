@@ -1,0 +1,93 @@
+/* The prize money as two lists, the places beside the awards: rows of one height with a hairline between them, the
+   first three on a wash of their metal. One list under the other in a narrow column. */
+.tn-prize-lists {
+  display: grid;
+  gap: 16px;
+}
+.tn-prize-lists[data-pair] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.tn-prize-lists h3 {
+  margin: 0 0 6px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tn-prize-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  list-style: none;
+}
+.tn-prize-row {
+  --medal: var(--aov-medal-bronze);
+  display: grid;
+  grid-template-columns: 52px 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 12px 6px 6px;
+}
+.tn-prize-row + .tn-prize-row {
+  border-top: 1px solid var(--hub-border);
+}
+.tn-prize-row[data-medal] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--medal) 16%, transparent), transparent 60%);
+}
+.tn-prize-row[data-medal="silver"] {
+  --medal: var(--aov-medal-silver);
+}
+.tn-prize-row[data-medal="gold"] {
+  --medal: var(--aov-medal-gold);
+}
+.tn-prize-row > ul {
+  justify-content: flex-start;
+}
+.tn-prize-row[data-lineup] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "mark pays" "seats seats";
+  row-gap: 10px;
+  padding: 10px 12px;
+}
+.tn-prize-row[data-lineup] > :nth-child(1) {
+  grid-area: mark;
+  justify-content: flex-start;
+}
+.tn-prize-row[data-lineup] > :nth-child(2) {
+  grid-area: pays;
+}
+.tn-prize-row[data-lineup] > ul {
+  grid-area: seats;
+}
+.tn-prize-row-mark {
+  display: inline-flex;
+  justify-content: center;
+}
+.tn-prize-row-mark > span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--hub-raised);
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-prize-row-pays b {
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+@container tn-prize (max-width: 699.98px) {
+  .tn-prize-lists[data-pair] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

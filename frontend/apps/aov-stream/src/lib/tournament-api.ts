@@ -1,5 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 import type {
+  Catalog,
   CompetitionLineups,
   CompetitionStatistics,
   CompetitionView,
@@ -19,6 +20,7 @@ import {
   participantsPlayerNames,
 } from "./player-names"
 import { ApiError } from "./api-client"
+import { itemShops } from "./usual-build"
 import { communityGetAll, communityRequest } from "./stream-api"
 
 /** Every query key of tournaments; reads and invalidation both use these. */
@@ -37,6 +39,7 @@ export const tournamentKeys = {
   statistics: (id: string) => ["competition-statistics", id] as const,
   lineups: (id: string) => ["competition-lineups", id] as const,
   heroBuilds: (id: string, heroId: string) => ["competition-hero-builds", id, heroId] as const,
+  itemShops: ["community", "item-shops"] as const,
 }
 
 const read = <T>(path: string, signal: AbortSignal) => communityRequest<T>(path, { signal })
@@ -200,6 +203,20 @@ export const heroBuildsQuery = (id: string, heroId: string) =>
     staleTime: 5 * 60_000,
     retry: 1,
   })
+
+/**
+ * The shop group and the recipe of every item the game sells now, by which a build gathers its boots and puts an item
+ * it stopped short of under the one it becomes. Names are not read from it, so one language serves every reader.
+ */
+export const itemShopQuery = queryOptions({
+  queryKey: tournamentKeys.itemShops,
+  queryFn: ({ signal }) => read<Catalog>(`/catalog?${new URLSearchParams({ region: "VN", locale: "vi-VN" })}`, signal),
+  select: itemShops,
+  staleTime: 60 * 60_000,
+  gcTime: 60 * 60_000,
+  retry: 1,
+  meta: { storedAnswer: "stream-item-shops@1" },
+})
 
 export const gameQuery = (id: string) =>
   queryOptions({

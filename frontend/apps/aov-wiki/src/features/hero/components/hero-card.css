@@ -54,7 +54,7 @@
   display: grid;
   height: 100%;
   place-items: center;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
   font: var(--wiki-type-hero);
 }
 .wiki-hero-card-body {
@@ -125,7 +125,7 @@
 }
 .wiki-hero-card-price[data-release] svg {
   flex: none;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 .wiki-hero-card-note {
   grid-column: 1 / -1;
@@ -194,7 +194,7 @@
     justify-content: center;
     gap: 0 6px;
   }
-  .wiki-hero-card-body:has(.wiki-hero-card-price) .wiki-hero-card-lanes {
+  .wiki-hero-card-body[data-priced] .wiki-hero-card-lanes {
     display: none;
   }
   /* A loading card holds its line of marks as tall as one mark. */
@@ -214,7 +214,7 @@
     border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   }
   .wiki-hero-card:hover .wiki-hero-card-name {
-    color: var(--aov-accent-strong);
+    color: var(--aov-text);
   }
 }
 

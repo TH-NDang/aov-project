@@ -11,6 +11,7 @@ import { MatchCard } from "../../../components/match-card"
 import { useSections } from "../../../components/place-trail"
 import { PageHead, type HeadFigure } from "../../../components/page-head"
 import { PlayerMark } from "../../../components/player-mark"
+import { PostSpotlight } from "../../../components/post-spotlight"
 import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
@@ -25,6 +26,7 @@ import { matchStrip } from "../../../lib/competition-model"
 import { eventFamilies } from "../../../lib/event-families"
 import { competitionLineup } from "../../../lib/lineup-model"
 import { isTitleSeason, teamProfile, type TeamProfile } from "../../../lib/participant-model"
+import { peopleListPath } from "../../../lib/people-lists"
 import { competitionQuery, teamCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES, LANES } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
@@ -54,7 +56,9 @@ export function TeamPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? teamProfile(competitions.data, id) : null
   return (
-    <StreamShell bar={<PageBar title={text("Đội tuyển", "Team")} />}>
+    <StreamShell
+      bar={<PageBar title={text("Đội tuyển", "Team")} name={profile?.team.name} up={peopleListPath("TEAM")} />}
+    >
       <MatchGlances>
         <StreamHead
           title={
@@ -177,6 +181,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
           </div>
         </Part>
       )}
+      <PostSpotlight about={`team:${id}`} name={team.shortName || team.name} />
       <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>

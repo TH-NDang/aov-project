@@ -968,8 +968,11 @@ GET /api/wiki/v1/patches/test-server/{variantId}/changes?region=VN&locale=vi-VN&
 Danh sách là `PageSlice` các patch cùng dạng mục 9, mới nhất trước: variant của ruleset đang áp dụng ở thị trường, mới
 hơn variant hiện hành, có `testOpenedOn` không sau hôm nay theo múi giờ của thị trường, patch không `ARCHIVED`; variant
 có thể còn `DRAFT`. Mỗi patch có `testOpenedOn` (ngày, `yyyy-mm-dd`) và `effectiveAt` khi lịch của thị trường đã có
-thời điểm. Trang thay đổi cùng dạng mục 11; variant không ở máy chủ thử nghiệm của thị trường trả 404
-`PATCH_NOT_FOUND`. Cả hai chỉ nhận các tham số kể trên, tham số khác trả 400. Mục 9 và mục 10 cũng trả `testOpenedOn`
+thời điểm. Trang thay đổi cùng dạng mục 11, kèm ảnh cho những gì chưa ra mắt (20/12/2026): dòng tướng có
+`introducesHero` mang `media` theo vai trò (`HEAD`, `PORTRAIT`, `SPLASH`) lấy từ bản nháp mới nhất của tướng, `subject`
+của các mảng kho mang `icon`; cả hai cùng dạng ảnh của trang tướng, ảnh không dùng được thì bỏ qua. `subject` của trang
+bị còn có `shopPositions` (`categoryCode`, `row`, `column`, `variant`; hàng và cột đếm từ 0) khi bản sửa mới nhất của patch
+đó có ghi chỗ trong cửa hàng. Variant không ở máy chủ thử nghiệm của thị trường trả 404 `PATCH_NOT_FOUND`. Cả hai chỉ nhận các tham số kể trên, tham số khác trả 400. Mục 9 và mục 10 cũng trả `testOpenedOn`
 (null khi bản không lên máy chủ thử nghiệm). Lịch sử tướng và mục 11.1 không tính bản chưa ra mắt.
 
 ---
@@ -2199,6 +2202,51 @@ dòng của một thị trường, ghi trong một transaction. Dòng chưa có 
 sửa chờ duyệt. Trả `{created, updated, unchanged, skipped}`.
 Một tướng hoặc trang phục xuất hiện hai lần trả 422 `HERO_INVALID_CONTENT`; tướng hay trang phục không có thật trả 404
 như trên và không ghi gì. Mỗi tướng có dòng được ghi có một audit `HERO_RELEASES_IMPORTED` `{region, releases}`.
+
+### 39f. Dòng hiệu ứng của trang phục
+
+[ADR-064](adr/ADR-064-dong-hieu-ung-trang-phuc.md). `Line = {kind?, text}`, `kind` là icon game đặt trước dòng
+(`SKILL`, `SOUND`, `VOICE`, `SCENE`, `RECALL`, `FRAME`, `SPARKLE`, `DANCER`, `MASKS`, `LOOK`, `STAR`, `SHADES`, `BURST`,
+`POSE`, `WINGS`, `MONSTER`); không có `kind` là dòng tiêu đề không kèm icon.
+
+```http
+GET /api/wiki/v1/heroes/{heroId}/skin-features?region=VN
+```
+
+Công khai. Trả `{region, skins: [{skinKey, lines: [Line]}]}` theo `skinKey`, dòng theo thứ tự game hiện; trang phục chưa
+ghi dòng nào không có mục. Tướng chưa xuất bản trả 404 `HERO_NOT_FOUND`; chỉ nhận `region`, tham số lạ hay mã thị
+trường sai trả 400.
+
+```http
+GET /api/wiki/v1/admin/heroes/{heroId}/skin-features?region=VN
+```
+
+Quyền `catalog:read`. Trả `{region, items: [Item]}`, `Item = {heroId, skinKey, lines: [Line], version, updatedAt}`.
+
+```http
+PUT    /api/wiki/v1/admin/heroes/{heroId}/skin-features/{skinKey}?region=VN
+DELETE /api/wiki/v1/admin/heroes/{heroId}/skin-features/{skinKey}?region=VN&expectedVersion=N
+```
+
+Quyền `hero:write`, có hiệu lực ngay. PUT nhận `{lines: [{kind?, text}], expectedVersion?}`, thay cả danh sách và trả
+`Item`: lần ghi đầu không gửi `expectedVersion`, lần sửa gửi đúng `version` đã đọc. DELETE trả 204.
+
+- 1–16 dòng; `text` bỏ khoảng trắng hai đầu, gộp khoảng trắng liền nhau, dài 1–200 ký tự; sai trả 422
+  `HERO_INVALID_CONTENT`. `region` phải là 2–16 chữ in hoa, sai trả 400 `INVALID_QUERY_PARAMETER` (cả ở các GET).
+- Đã có danh sách mà không gửi hoặc gửi sai `expectedVersion` trả 409 `HERO_SKIN_FEATURES_CONFLICT`; chưa có mà gửi
+  `expectedVersion`, hoặc DELETE danh sách chưa có, trả 404 `HERO_SKIN_FEATURES_NOT_FOUND`. Tướng không tồn tại trả 404
+  `HERO_NOT_FOUND`; trang phục không thuộc tướng trả 404 `HERO_SKIN_NOT_FOUND`.
+- Audit `HERO_SKIN_FEATURES_SAVED` `{region, skinKey, lines}`, `HERO_SKIN_FEATURES_REMOVED`.
+
+```http
+POST /api/wiki/v1/admin/skin-features/import?region=VN
+```
+
+Quyền `hero:write`. Nhận `{replace, skins: [{heroId, skinKey, lines}]}`, 1–500 trang phục của một thị trường, ghi
+trong một transaction. Danh sách chưa có thì tạo; giống hệt thì tính là không đổi; khác thì chỉ thay khi `replace` là
+`true`, nếu không thì bỏ qua. Trả `{created, updated, unchanged, skipped}`. Một trang phục xuất hiện hai lần trả 422;
+trang phục không có thật trả 404 và không ghi gì. Mỗi tướng có danh sách được ghi có một audit
+`HERO_SKIN_FEATURES_IMPORTED` `{region, skins}`.
 
 ---
 

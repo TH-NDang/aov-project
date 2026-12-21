@@ -9,6 +9,7 @@ import { groupHolds, type SwissExit, type SwissGroup } from "../../../lib/swiss-
 import { DayWhen } from "./day-when"
 import { SwissMatch, type SwissPeek } from "./swiss-match"
 import { TeamTag } from "./team-tag"
+import { Tip } from "../../../components/stream-tip"
 import "./swiss-frames.css"
 
 /** A record as the sheet writes it, which also names its frame for the lines between the rounds. */
@@ -73,11 +74,12 @@ export function SwissGroupFrame({
           <Abbr
             short={`${group.won}–${group.lost}`}
             long={text(`Nhóm ${group.won} thắng, ${group.lost} thua`, `Group of ${group.won} won, ${group.lost} lost`)}
+            quiet
           />
         </strong>
         {!mixed && group.bestOf[0] != null && (
           <span>
-            <BestOf games={group.bestOf[0]} />
+            <BestOf games={group.bestOf[0]} quiet />
           </span>
         )}
       </header>
@@ -96,7 +98,7 @@ export function SwissGroupFrame({
               {mixed &&
                 sitting.bestOf.map((games) => (
                   <small key={games}>
-                    <BestOf games={games} />
+                    <BestOf games={games} quiet />
                   </small>
                 ))}
             </h4>
@@ -115,10 +117,12 @@ export function SwissGroupFrame({
                 const team = teams[id]
                 const name = team?.shortName || team?.name || id
                 return (
-                  <span key={id} title={team?.name ?? name} data-on={id === followed || undefined}>
-                    <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
-                    <span className="sr-only">{name}</span>
-                  </span>
+                  <Tip key={id} label={team?.name ?? name}>
+                    <span data-on={id === followed || undefined}>
+                      <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
+                      <span className="sr-only">{name}</span>
+                    </span>
+                  </Tip>
                 )
               })}
             </p>
@@ -163,9 +167,11 @@ export function SwissExitFrame({
           </li>
         ))}
         {Array.from({ length: open }, (_, index) => (
-          <li key={`open-${index}`} data-open="" title={text("Chờ đội", "To be decided")}>
-            <span className="sr-only">{text("Chờ đội", "To be decided")}</span>
-          </li>
+          <Tip key={`open-${index}`} label={text("Chờ đội", "To be decided")}>
+            <li data-open="">
+              <span className="sr-only">{text("Chờ đội", "To be decided")}</span>
+            </li>
+          </Tip>
         ))}
       </ul>
     </section>

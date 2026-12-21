@@ -67,7 +67,7 @@
   background: var(--hub-bg);
 }
 .tn-rounds-part-head b {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text-soft);
   font-size: 14px;
   line-height: 20px;
   white-space: nowrap;
@@ -238,7 +238,7 @@
     opacity 160ms;
 }
 .tn-roundbox-match:is(:hover, :focus-visible) .tn-roundbox-more {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   opacity: 1;
 }
 /* One side: its name, logo and score, mirrored on the side of team B so the scores meet in the middle. */
@@ -305,6 +305,11 @@
   grid-template-columns: 22px minmax(0, 1fr);
 }
 @media (max-width: 899.98px) {
+  /* No text under 12px on a phone. */
+  .tn-roundbox-day > p,
+  .tn-roundbox-time em {
+    font-size: 12px;
+  }
   .tn-roundbox-match {
     min-height: 42px;
   }

@@ -199,7 +199,7 @@ export function PublicCompetitionPage() {
   const matches = useMemo(() => (query.data ? competitionMatches([query.data]) : []), [query.data])
   if (!query.data)
     return (
-      <StreamShell bar={compact && <PageBar title={text("Giải đấu", "Tournament")} up="/competitions" />}>
+      <StreamShell bar={compact && <PageBar title={text("Giải đấu", "Tournament")} up="/competitions" tucks />}>
         <div className="cp-container">
           {query.isError ? (
             <>
@@ -231,7 +231,7 @@ export function PublicCompetitionPage() {
   const tabRow = <Tabs tab={tab} tabs={tabs} setTab={setTab} focus={focus} compact={compact} />
   // On a phone the page has a bar of its own with the way back, its name choosing another season. A hero, a team or the
   // search of the statistics opens over the page, which stays as it is under it.
-  const bar = compact && <PageBar title={<SeasonSwitch view={view} />} up="/competitions" />
+  const bar = compact && <PageBar title={<SeasonSwitch view={view} />} up="/competitions" tucks />
   return (
     <StreamShell bar={bar}>
       <StreamHead
@@ -253,7 +253,9 @@ export function PublicCompetitionPage() {
               parts={family && <EventPartRow view={view} family={family} />}
             />
             {compact ? (
-              <div className="tn-sticky-tabs">{tabRow}</div>
+              <div className="tn-sticky-tabs" data-under-bar="">
+                {tabRow}
+              </div>
             ) : (
               <PlaceBar
                 head={head}

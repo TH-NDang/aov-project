@@ -11,8 +11,9 @@
   font: var(--wiki-type-body);
   padding: 4px 14px 16px;
 }
-/* The sheet is a raised panel itself, so a hovered tile steps up one more. */
+/* The sheet takes the cards' step itself, so its tiles stand one step above it. */
 .wiki-library-navigation[data-layout="sheet"] {
+  --nav-tile: var(--aov-wiki-panel);
   --nav-tile-hover: var(--aov-wiki-panel-high);
 }
 .wiki-library-nav-group {
@@ -86,7 +87,7 @@
   color: var(--aov-wiki-text);
 }
 .wiki-library-nav-link[aria-current="page"]::before {
-  background: color-mix(in srgb, var(--aov-wiki-gold) 8%, var(--nav-tile));
+  background: color-mix(in srgb, var(--aov-accent) 8%, var(--nav-tile));
 }
 
 /* The mark in a flat hexagon a step lighter than the tile; gold only on the current tile. */
@@ -113,10 +114,10 @@
   color: var(--aov-wiki-text-soft);
 }
 .wiki-library-nav-link[aria-current="page"] .wiki-library-nav-socket {
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-accent);
 }
 .wiki-library-nav-link[aria-current="page"] .wiki-library-nav-socket::before {
-  background: color-mix(in srgb, var(--aov-wiki-gold) 16%, var(--nav-tile));
+  background: color-mix(in srgb, var(--aov-accent) 16%, var(--nav-tile));
 }
 
 /* A long name takes two lines rather than an ellipsis. */

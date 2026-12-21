@@ -30,7 +30,7 @@
   align-items: center;
   gap: 6px;
   align-self: flex-start;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
 }
@@ -40,7 +40,8 @@
 }
 /*
  * The years and the regions of the page of every season, on one block over the seasons. On a phone it pins under the
- * page's bar, so the year can change wherever the reader has scrolled to.
+ * page's bar, so the year can change wherever the reader has scrolled to, and slides to the top of the screen with the
+ * bar while the bar steps away (page-bar.tsx).
  */
 .tn-seasons-tools {
   display: grid;

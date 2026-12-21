@@ -42,7 +42,7 @@
   .esp-lineup-team[data-side="RED"] {
     flex-direction: row-reverse;
   }
-  .esp-lineup-team > span:last-of-type {
+  .esp-lineup-name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

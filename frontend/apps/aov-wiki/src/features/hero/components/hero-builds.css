@@ -60,11 +60,18 @@
   gap: 4px;
   margin-inline-start: auto;
   font: var(--wiki-type-meta);
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: none;
 }
 .wiki-build-open:hover {
   text-decoration: underline;
+}
+@media (max-width: 899.98px) {
+  /* A target of 40px on the line of the build's name, which keeps its height: the box reaches over the line. */
+  .wiki-build-open {
+    min-height: 40px;
+    margin-block: -12px;
+  }
 }
 .wiki-build dl {
   display: flex;

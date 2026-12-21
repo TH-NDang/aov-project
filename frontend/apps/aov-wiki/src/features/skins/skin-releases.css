@@ -68,12 +68,13 @@
   flex: none;
   align-items: center;
   gap: 4px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-meta);
   font-weight: 600;
 }
 .wiki-skin-releases-more:hover {
-  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-skin-releases-more:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
@@ -103,7 +104,7 @@
   border-radius: var(--aov-radius-pill);
   padding: 2px 7px;
   background: rgb(8 10 16 / 72%);
-  color: var(--aov-wiki-gold);
+  color: var(--aov-text);
   font: 600 0.75rem/1rem var(--wiki-font-reading);
   font-variant-numeric: tabular-nums;
   backdrop-filter: blur(4px);
@@ -120,7 +121,8 @@
   color: var(--aov-muted);
 }
 .wiki-skin-releases li > button:hover > strong {
-  color: var(--aov-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-skin-releases li > button:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);

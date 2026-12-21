@@ -36,7 +36,7 @@ const ITEM_STAT_ICONS: Record<string, LucideIcon> = {
 /** Each stat group's colour, from the status tokens, so a stat is told apart by colour as well as by shape. */
 const ITEM_STAT_TONES: Record<string, string> = {
   physical: "var(--aov-warning)",
-  magic: "var(--aov-stream-lavender)",
+  magic: "var(--aov-game-magic)",
   "attack-speed": "var(--aov-wiki-warning)",
   crit: "var(--aov-danger)",
   lifesteal: "var(--aov-live)",
@@ -44,7 +44,7 @@ const ITEM_STAT_TONES: Record<string, string> = {
   cooldown: "var(--aov-info)",
   health: "var(--aov-success)",
   armor: "var(--aov-wiki-gold-bright)",
-  "magic-defense": "color-mix(in srgb, var(--aov-info) 55%, var(--aov-stream-lavender))",
+  "magic-defense": "color-mix(in srgb, var(--aov-info) 55%, var(--aov-game-magic))",
   movement: "var(--aov-wiki-success)",
   mana: "var(--aov-wiki-info)",
 }

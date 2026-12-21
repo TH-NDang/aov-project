@@ -234,10 +234,10 @@
 }
 /* On a phone a branch chip is its emblem alone, so the four branches and "all" fit one line. */
 @media (max-width: 899.98px) {
-  .wiki-warehouse-chip[data-tone]:has(.wiki-warehouse-chip-name[data-hideable]) {
+  .wiki-warehouse-chip[data-tone][data-compact] {
     padding: 0 4px;
   }
-  .wiki-warehouse-chip[data-tone]:has(.wiki-warehouse-chip-name[data-hideable]) :is(.wiki-warehouse-chip-name, small) {
+  .wiki-warehouse-chip[data-tone][data-compact] :is(.wiki-warehouse-chip-name, small) {
     display: none;
   }
 }
@@ -263,7 +263,7 @@
   min-height: 32px;
   flex: none;
   padding: 0 6px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   white-space: nowrap;
   position: relative;
 }
@@ -335,18 +335,7 @@
   color: var(--aov-accent-strong);
 }
 /* Choices in the filter sheet: full names, two to a row, sized for a thumb. */
-.wiki-warehouse-sheet-group {
-  min-width: 0;
-  border: 0;
-  padding: 0;
-}
-.wiki-warehouse-sheet-group > legend {
-  font: var(--wiki-type-meta);
-  margin-bottom: 8px;
-  padding: 0;
-  color: var(--aov-muted);
-}
-.wiki-warehouse-sheet-group > div {
+.wiki-warehouse-sheet-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
   gap: 8px;
@@ -361,6 +350,8 @@
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-control);
   padding-inline: 10px;
+  /* One step above the sheet, which takes the cards' step. */
+  background: var(--aov-raised);
   color: var(--aov-text-soft);
   font-weight: 400;
   text-align: left;
@@ -418,7 +409,7 @@
   color: var(--aov-text-soft);
 }
 .wiki-warehouse-notice button {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -751,10 +742,9 @@
 .wiki-warehouse-detail-body > section > button {
   justify-self: start;
   min-height: 36px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-warehouse-detail-body > section > button:hover {
-  color: var(--aov-accent-strong);
   text-decoration-thickness: 2px;
 }
 /* The last line of a list of facts draws no rule; the space before the next section separates them. */
@@ -815,7 +805,7 @@
   flex: none;
 }
 .wiki-warehouse-detail-note button {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -885,7 +875,7 @@
   gap: 0 8px;
 }
 .wiki-warehouse-update h4 a:hover {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-warehouse-update h4 small {
   font: var(--wiki-type-meta);
@@ -922,7 +912,7 @@
   text-underline-offset: 3px;
 }
 .wiki-warehouse-update li a:hover {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-warehouse-detail-missing {
   display: grid;
@@ -990,14 +980,6 @@
   .wiki-warehouse-controls {
     gap: 8px;
     margin-bottom: 14px;
-  }
-  .wiki-warehouse-toolbar {
-    gap: 8px;
-  }
-  /* Small controls grow to what a finger needs. */
-  .wiki-warehouse-switch button {
-    min-width: 36px;
-    height: 36px;
   }
   .wiki-warehouse-detail-body > section > button {
     min-height: 40px;

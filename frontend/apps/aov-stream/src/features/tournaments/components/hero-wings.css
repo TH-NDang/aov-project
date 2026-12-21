@@ -73,7 +73,9 @@
   transition: color 120ms;
 }
 .tn-wings-row:is(:hover, :focus-visible) > strong {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .tn-wings-marks {
   display: grid;
@@ -175,4 +177,28 @@
     grid-column: 3;
     grid-row: 1;
   }
+}
+
+/* One button names the order and opens the choice; the lane filter is one chip that is on or off. */
+.tn-wings-order,
+.tn-wings-lane {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--hub-line);
+  border-radius: 999px;
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tn-wings-order > span {
+  color: var(--hub-muted);
+  font-weight: 500;
+}
+.tn-wings-lane[aria-pressed="true"] {
+  border-color: var(--hub-accent-line, var(--hub-line));
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong, var(--hub-text));
 }
