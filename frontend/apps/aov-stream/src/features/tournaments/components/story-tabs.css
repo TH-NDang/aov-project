@@ -47,6 +47,9 @@
   padding-inline: 16px;
 }
 .tn-story-tabs small {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   color: var(--hub-muted);
   font-size: 12px;
   font-weight: 400;

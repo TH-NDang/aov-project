@@ -100,8 +100,10 @@
     background-color 120ms ease,
     box-shadow 120ms ease;
 }
+/* In a phone sheet, which takes the cards' step, a tile stands one step above it. */
 .wiki-tier-choices[data-layout="compact"] .wiki-tier-choice {
   min-height: 44px;
+  background: var(--aov-raised);
   font-size: 0.875rem;
 }
 .wiki-tier-ranks .wiki-tier-choice {

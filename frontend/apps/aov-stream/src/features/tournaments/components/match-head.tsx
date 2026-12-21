@@ -1,3 +1,4 @@
+import { MaybeLogos } from "../../../components/maybe-logos"
 import { useEffect, useRef, type ReactNode, type RefObject } from "react"
 import { Link } from "react-router"
 import type { PublishedGame } from "@aov/community-contracts"
@@ -10,13 +11,14 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { CompetitionMatch } from "../../../lib/match-model"
-import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
+import { matchRound, matchSides, type MatchSide, type MaybeTeam } from "../../../lib/match-schedule"
 import { gameWinner } from "../../../lib/series-model"
 import { clock, seriesRound, seriesTeams, type SeriesTeam } from "../../../lib/tournament-model"
 import { TeamName } from "../../../components/team-name"
 import { ResultFace, ResultMark } from "./result-mark"
 import "./match-head.css"
 import { BestOf } from "../../../components/abbr"
+import { Tip } from "../../../components/stream-tip"
 
 export type HeadTeam = {
   /** The registry team, whose page the name opens once it is published. */
@@ -30,6 +32,8 @@ export type HeadTeam = {
   lost: boolean
   /** False while the place waits for a seed or for the result of another match. */
   known?: boolean
+  /** The teams that may still come to an open place. */
+  maybe?: MaybeTeam[]
 }
 
 export type Head = { tint: string; round: ReactNode; bestOf: number; teams: [HeadTeam, HeadTeam] }
@@ -74,7 +78,7 @@ function DuelTeam({ team, side, fades, won }: { team: HeadTeam; side: "a" | "b";
       data-open={open || undefined}
     >
       {open ? (
-        <span className="tn-duel-blank" aria-hidden="true" />
+        <MaybeLogos teams={team.maybe ?? []} className="tn-duel-blank" />
       ) : (
         <EntityPicture kind="TEAM" id={team.teamId}>
           <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
@@ -135,38 +139,41 @@ function PhoneBar({
   return (
     <div className="tn-scorebar" data-passed={passed || undefined} inert={!passed}>
       {up ? (
-        <UpLink className="tn-scorebar-up" to={up.to} aria-label={up.name} title={up.name}>
-          <StreamIcon name="chevronLeft" size={20} />
-          {up.mark && <span className="tn-scorebar-mark">{up.mark}</span>}
-        </UpLink>
+        <Tip label={up.name}>
+          <UpLink className="tn-scorebar-up" to={up.to} aria-label={up.name}>
+            <StreamIcon name="chevronLeft" size={20} />
+            {up.mark && <span className="tn-scorebar-mark">{up.mark}</span>}
+          </UpLink>
+        </Tip>
       ) : (
         <span />
       )}
-      <button
-        type="button"
-        className="tn-scorebar-board"
-        title={text("Về đầu trang", "Back to the top")}
-        onClick={() =>
-          window.scrollTo({
-            top: 0,
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-          })
-        }
-      >
-        <ScoreSide team={a} side="a" fades={fades} />
-        <span className="tn-scorebar-score">
-          {isScored(teams) ? (
-            <>
-              <b data-lost={a.lost || undefined}>{a.score}</b>
-              <i aria-hidden="true">–</i>
-              <b data-lost={b.lost || undefined}>{b.score}</b>
-            </>
-          ) : (
-            <i>vs</i>
-          )}
-        </span>
-        <ScoreSide team={b} side="b" fades={fades} />
-      </button>
+      <Tip label={text("Về đầu trang", "Back to the top")}>
+        <button
+          type="button"
+          className="tn-scorebar-board"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            })
+          }
+        >
+          <ScoreSide team={a} side="a" fades={fades} />
+          <span className="tn-scorebar-score">
+            {isScored(teams) ? (
+              <>
+                <b data-lost={a.lost || undefined}>{a.score}</b>
+                <i aria-hidden="true">–</i>
+                <b data-lost={b.lost || undefined}>{b.score}</b>
+              </>
+            ) : (
+              <i>vs</i>
+            )}
+          </span>
+          <ScoreSide team={b} side="b" fades={fades} />
+        </button>
+      </Tip>
     </div>
   )
 }
@@ -343,6 +350,7 @@ export function SeriesTrack({
                     {text(`${won.name} thắng, ${lost.name} thua, `, `${won.name} won, ${lost.name} lost, `)}
                   </span>
                 )}
+                {!game.drafting && durationSeconds ? <StreamIcon name="timer" size={12} /> : null}
                 {game.drafting ? text("Cấm chọn", "Draft") : durationSeconds ? clock(durationSeconds) : "–"}
               </small>
             </span>

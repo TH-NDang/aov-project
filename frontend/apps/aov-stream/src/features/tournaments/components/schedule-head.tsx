@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react"
 import type { CompetitionView } from "@aov/community-contracts"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { NoGlances } from "../../../components/no-glances"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionStatus } from "../../../lib/competition-model"
@@ -96,8 +97,10 @@ export function ScheduleHead({ view, tools }: { view: CompetitionView; tools?: S
         <PublicDrawer open={sheet} onOpenChange={setSheet}>
           <PublicDrawerContent title={name}>
             <div className="tn-sched-sheet">
-              <PlayDays view={view} />
-              <DrawBoard view={view} />
+              <NoGlances>
+                <PlayDays view={view} />
+                <DrawBoard view={view} />
+              </NoGlances>
             </div>
           </PublicDrawerContent>
         </PublicDrawer>

@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState, type ReactElement } from "react"
+import { Fragment, useRef, useState, type ReactElement, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { Reference } from "@aov/community-contracts"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
@@ -48,10 +48,10 @@ function kindLine(kind: CatalogKind, reference: Reference, text: (vi: string, en
 const WIKI_MARK = new URL("images/mole-logo-v4.png", `${WIKI_URL.replace(/\/$/, "")}/`).href
 
 /**
- * What the card says of an entry: its picture, kind and name, how long it waits between uses, the stats it gives, what
- * the Wiki writes of it, and the way to its page there.
+ * What the card says of an entry: its picture, kind and name, how long it waits between uses, what the place it opens
+ * from adds, the stats it gives, what the Wiki writes of it, and the way to its page there.
  */
-function EntryCard({ kind, reference }: { kind: CatalogKind; reference: Reference }) {
+function EntryCard({ kind, reference, extra }: { kind: CatalogKind; reference: Reference; extra?: ReactNode }) {
   const { text, languageTag } = useStreamLocale()
   const wiki = useQuery(wikiCatalogQuery(languageTag))
   const slugs = useQuery(wikiSlugsQuery)
@@ -91,6 +91,7 @@ function EntryCard({ kind, reference }: { kind: CatalogKind; reference: Referenc
           )}
         </span>
       </div>
+      {extra && <p className="tn-entry-extra">{extra}</p>}
       {stats.length > 0 && (
         <ul className="tn-entry-stats" aria-label={text("Chỉ số", "Stats")}>
           {stats.map(({ amount, name: stat }, index) => (
@@ -138,14 +139,17 @@ function EntryCard({ kind, reference }: { kind: CatalogKind; reference: Referenc
  * Wiki. The card opens over the picture with its point towards it, and the picture is ringed while the card stands, so
  * a row of pictures says which one it tells of. Pressing the picture never leaves the page: a finger, which cannot
  * point, opens the card with a tap, unless the picture lies on a button or a link of its own, which keeps the tap.
+ * `extra` is what the place adds about the entry, such as in how many games it was used, under the entry's name.
  */
 export function EntryPeek({
   kind,
   reference,
+  extra,
   children,
 }: {
   kind: CatalogKind
   reference: Reference
+  extra?: ReactNode
   children: ReactElement
 }) {
   const [open, setOpen] = useState(false)
@@ -176,7 +180,7 @@ export function EntryPeek({
         onClick={(event) => event.stopPropagation()}
       >
         <CardArrow />
-        <EntryCard kind={kind} reference={reference} />
+        <EntryCard kind={kind} reference={reference} extra={extra} />
       </HoverCardContent>
     </HoverCard>
   )

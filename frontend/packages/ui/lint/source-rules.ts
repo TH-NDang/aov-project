@@ -9,9 +9,11 @@ import { knownUntranslated } from "./known-untranslated.ts"
 import { newUntranslated, UNTRANSLATED_HINT } from "./ui-text.ts"
 import { BUILD_LIMIT_HINT, BUILD_LIMIT_HOMES, buildLimitOffenders } from "./build-limits.ts"
 import { SIDE_STRIPE_HINT, sideStripeOffenders } from "./side-stripes.ts"
+import { HAS_AHEAD_HINT, KNOWN_HAS_AHEAD, hasAheadCssOffenders, hasAheadOffenders } from "./has-ahead.ts"
 
 const library = join(import.meta.dirname, "..")
 const source = join(library, "src")
+const apps = join(library, "..", "..", "apps")
 const restyles = newRestyles(source, null, knownRestyles)
 const untranslated = newUntranslated(source, files(source, /\.tsx?$/), knownUntranslated, true)
 
@@ -23,6 +25,29 @@ function files(folder: string, pattern: RegExp): string[] {
     if (statSync(path).isDirectory()) return files(path, pattern)
     return pattern.test(name) ? [path] : []
   })
+}
+
+/** This library's files and every app's: the apps' stylesheets scan all of them (globals.css @source). */
+function everywhere(pattern: RegExp): string[] {
+  return [
+    ...files(source, pattern),
+    ...readdirSync(apps).flatMap((app) => {
+      const folder = join(apps, app, "src")
+      return statSync(folder, { throwIfNoEntry: false })?.isDirectory() ? files(folder, pattern) : []
+    }),
+  ]
+}
+
+/** Known entries whose rule no longer puts a :has() ahead, or is gone. */
+function staleHasAhead(): string[] {
+  const left = new Set(
+    everywhere(/\.css$/).flatMap((path) => {
+      const file = path.split(/[\\/]/).pop()
+      const text = readFileSync(path, "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
+      return [...text.matchAll(/([^{};]+)\{/g)].map((match) => `${file}|${match[1]!.trim().replace(/\s+/g, " ")}`)
+    }),
+  )
+  return [...KNOWN_HAS_AHEAD].filter((key) => !left.has(key))
 }
 
 function pixels(value: number, unit: string) {
@@ -37,6 +62,25 @@ const rules: Rule[] = [
     hint: SIDE_STRIPE_HINT,
     files: files(source, /\.(css|tsx?)$/),
     offenders: sideStripeOffenders,
+  },
+  {
+    name: "no Tailwind class puts :has() ahead of the element it styles",
+    hint: HAS_AHEAD_HINT,
+    // Every app's stylesheet scans this library and every app, so a use anywhere reaches all of them.
+    files: everywhere(/\.tsx?$/),
+    offenders: hasAheadOffenders,
+  },
+  {
+    name: "no stylesheet puts :has() ahead of the element it styles",
+    hint: HAS_AHEAD_HINT,
+    files: everywhere(/\.css$/),
+    offenders: hasAheadCssOffenders,
+  },
+  {
+    name: "every known :has() ahead is still there",
+    hint: "Remove the entry from KNOWN_HAS_AHEAD in lint/has-ahead.ts: the rule is gone or no longer puts :has() ahead.",
+    files: staleHasAhead().length > 0 ? [join(import.meta.dirname, "has-ahead.ts")] : [],
+    offenders: () => staleHasAhead().map((key) => ` ${key}`),
   },
   {
     name: "a build limit is declared once, in the shared build rules",

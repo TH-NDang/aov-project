@@ -2,7 +2,28 @@
  * The phone's bottom bar: pinned to the bottom edge above the home indicator, sliding down out of view while the page
  * scrolls down. The app draws the bar itself; this sheet only places it. --phone-dock-height is the bar without the
  * home indicator's inset; a button that rises over the bar's top edge is covered by --phone-dock-rise.
+ *
+ * A button that floats over the page stands above the bar the same way everywhere: its `bottom` counts the bar's whole
+ * room (`max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px))`, which never changes while the bar comes and
+ * goes), and while the bar is away a rule of its own sheet matched on the root's mark takes it down with the bar:
+ * `:root[data-phone-dock-tucked] .its-class { translate: 0 var(--phone-dock-drop); }`, moved over --phone-dock-motion,
+ * the bar's own slide. A translate is moved by the compositor; a `bottom` that changed made the button jump while the
+ * bar slid, and one that was animated laid the page out again in every frame of the slide. The mark is an attribute
+ * matched on those few parts, never a custom property set on the root, which every element would inherit and the
+ * browser restyle (phone-dock.tsx).
  */
+:root {
+  --phone-dock-motion: 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* How far a part riding on the bar goes down while the bar is away: the bar's room over the home indicator. */
+  --phone-dock-drop: calc(
+    max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)) - env(safe-area-inset-bottom, 0px)
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --phone-dock-motion: 0s;
+  }
+}
 .phone-dock {
   --phone-dock-height: 58px;
   --phone-dock-rise: 0px;
@@ -11,7 +32,7 @@
   inset: auto 0 0;
   height: calc(var(--phone-dock-height) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
-  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform var(--phone-dock-motion);
 }
 .phone-dock[data-tucked] {
   transform: translateY(calc(100% + var(--phone-dock-rise) + 4px));
@@ -19,11 +40,6 @@
 /* Keeps the end of the page, its footer, clear of the bar. */
 .phone-dock-room {
   height: calc(58px + env(safe-area-inset-bottom));
-}
-@media (prefers-reduced-motion: reduce) {
-  .phone-dock {
-    transition: none;
-  }
 }
 @media print {
   .phone-dock,

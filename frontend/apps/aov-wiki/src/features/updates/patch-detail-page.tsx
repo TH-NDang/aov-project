@@ -241,6 +241,7 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
             title={text(...section.title)}
             entries={section.entries}
             groups={section.domain === "ITEM" ? notes.shopGroups : []}
+            shop={section.domain === "ITEM" ? notes.shop : []}
           />
         ))}
         {fixes.length > 0 && <PatchFixes id="patch-fixes" title={fixesTitle} entries={fixes} />}

@@ -6,6 +6,7 @@ import { gamesText, periodName } from "../../../lib/feed-words"
 import { heroesHref } from "../../../lib/heroes-view"
 import { shareText } from "../../../lib/shares"
 import { statsHref } from "../../../lib/statistics-routes"
+import { Tip } from "../../../components/stream-tip"
 import { HeroPortrait } from "./hero-portrait"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
@@ -17,10 +18,15 @@ export const TRENDS = 4
 /** A name that breaks between its words alone: "2–4" stays whole in a narrow column. */
 const ranged = (name: string) => name.replaceAll("–", "–\u2060")
 
-/** Heroes seen much more, or much less, from one part of the competition to the next: a column a part. */
+/**
+ * Heroes seen much more, or much less, from one part of the competition to the next: a column a part, and each hero's
+ * shares joined by one line across the columns, the last share bold.
+ */
 export function FactTrends({ data, trends: { periods, up, down } }: { data: StatsData; trends: Trends }) {
   const { text, languageTag } = useStreamLocale()
   const most = Math.max(...[...up, ...down].flatMap(({ shares }) => shares))
+  // Where a share stands on its line, in hundredths of the row from its top: none at the foot, the most near the top.
+  const height = (share: number) => 88 - (share / (most || 1)) * 56
   const groups: { title: string; trends: Trend[] }[] = [
     { title: text("Có mặt nhiều hơn lúc đầu", "Seen more than at first"), trends: up.slice(0, TRENDS) },
     { title: text("Có mặt ít hơn lúc đầu", "Seen less than at first"), trends: down.slice(0, TRENDS) },
@@ -72,21 +78,43 @@ export function FactTrends({ data, trends: { periods, up, down } }: { data: Stat
                       <span>{hero.name}</span>
                     </Link>
                   </th>
-                  {shares.map((share, at) => (
-                    <td key={periods[at]!.key} style={{ "--share": share / most } as CSSProperties}>
-                      {share > 0 ? (
-                        <>
-                          <span>{shareText(share, 1)}</span>
+                  <td colSpan={periods.length} className="tn-fact-trends-line">
+                    <svg viewBox={`0 0 ${periods.length * 100} 100`} preserveAspectRatio="none" aria-hidden="true">
+                      <polyline
+                        points={shares.map((share, at) => `${at * 100 + 50},${height(share)}`).join(" ")}
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </svg>
+                    {shares.map((share, at) => {
+                      const period = periods[at]!
+                      const name = periodName(period, text, languageTag)
+                      const seen = share > 0 ? shareText(share, 1) : null
+                      return (
+                        <span
+                          key={period.key}
+                          style={
+                            { "--at": at, "--periods": periods.length, "--y": height(share) / 100 } as CSSProperties
+                          }
+                          data-none={seen ? undefined : ""}
+                          data-end={at === shares.length - 1 ? "" : undefined}
+                        >
+                          <span className="sr-only">{name}: </span>
+                          <Tip
+                            label={name}
+                            line={
+                              seen
+                                ? text(`${hero.name} có mặt ở ${seen} số ván`, `${hero.name} seen in ${seen} of games`)
+                                : text(`${hero.name} không có mặt`, `${hero.name} not seen`)
+                            }
+                          >
+                            <b aria-hidden={seen ? undefined : true}>{seen ?? "–"}</b>
+                          </Tip>
+                          {!seen && <span className="sr-only">{text("không có mặt", "not seen")}</span>}
                           <i aria-hidden="true" />
-                        </>
-                      ) : (
-                        <>
-                          <span aria-hidden="true">–</span>
-                          <span className="sr-only">{text("không có mặt", "not seen")}</span>
-                        </>
-                      )}
-                    </td>
-                  ))}
+                        </span>
+                      )
+                    })}
+                  </td>
                 </tr>
               ))}
             </tbody>

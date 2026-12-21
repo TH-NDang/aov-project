@@ -137,3 +137,11 @@ test("what is open over the statistics, and what stays behind it", () => {
   assert.equal(statsBehind("c", at("tab=stats&view=found&team=t1&result=win&sort=long")), "/competitions/c?tab=stats")
   assert.equal(statsBehind("c", at("tab=stats&view=teams&club=t1&list=games")), "/competitions/c?tab=stats")
 })
+
+test("a player's page can open with one of its rows, which leaves with the page", () => {
+  const href = statsHref("c", { player: "ann", row: "hero-star" })
+  assert.equal(href, "/competitions/c?tab=stats&profile=ann&row=hero-star")
+  assert.deepEqual([placeOf(href).player, placeOf(href).row], ["ann", "hero-star"])
+  assert.equal(placeOf("/competitions/c?tab=stats&row=hero-star").row, null)
+  assert.equal(statsBehind("c", new URL(href, "http://x").searchParams), "/competitions/c?tab=stats")
+})

@@ -79,13 +79,21 @@ function tableExits(view: CompetitionView, stage: CompetitionStage, now: number)
 }
 
 /**
- * The places a competition has settled so far. Once it is over, every team's, as `finishRanges` tells them. While it
- * runs, those its final table or its podium tells, and those of the teams already out: the lowest places go to the
- * teams out first, stage by stage, and teams out the same way share theirs, as "5–6", as soon as it is known how many
- * go out before them and with them, which nothing still to play can change.
+ * The places a competition has settled so far. Once it is over, every team's, as `finishRanges` tells them, and for a
+ * team it leaves out, as one put out by a Swiss record is when no final table was stored, the place its way out gave.
+ * While it runs, those its final table or its podium tells, and those of the teams already out: the lowest places go
+ * to the teams out first, stage by stage, and teams out the same way share theirs, as "5–6", as soon as it is known how
+ * many go out before them and with them, which nothing still to play can change.
  */
 export function settledPlaces(view: CompetitionView, now = Date.now()): Map<string, string> {
-  if (competitionStatus(view.content, now) === "FINISHED") return finishRanges(view, now)
+  if (competitionStatus(view.content, now) !== "FINISHED") return exitPlaces(view, now)
+  const places = finishRanges(view, now)
+  for (const [id, place] of exitPlaces(view, now)) if (!places.has(id)) places.set(id, place)
+  return places
+}
+
+/** The places of the podium or final table, then of the teams out, stage by stage, as far as they are known. */
+function exitPlaces(view: CompetitionView, now: number): Map<string, string> {
   const places = finishPlaces(view)
   const teams = new Set(view.content.plan.entrants.map(({ teamId }) => teamId))
   for (const { match, result } of competitionMatches([view]))

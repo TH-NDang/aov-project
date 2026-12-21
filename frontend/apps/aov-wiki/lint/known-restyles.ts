@@ -59,6 +59,5 @@ export const knownRestyles = [
   "features/warehouse/warehouse-page.css .type-meta",
   "wiki.css .public-bottom-drawer",
   "wiki.css .wiki-feedback-dialog",
-  "wiki.css .wiki-library-sheet",
   "wiki.css .wiki-search-panel",
 ]

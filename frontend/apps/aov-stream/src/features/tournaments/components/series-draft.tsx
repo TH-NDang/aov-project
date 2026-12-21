@@ -10,6 +10,7 @@ import { draftRows, gameWinner, type DraftRow } from "../../../lib/series-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ReferenceArt } from "./reference-art"
 import { ResultMark } from "./result-mark"
+import { Tip } from "../../../components/stream-tip"
 import "./series-draft.css"
 
 /** A row of a team; `named` tells that some rows of it name their player, so one that does not says so. */
@@ -21,9 +22,11 @@ function PlayerRow({ row, games, named }: { row: DraftRow; games: PublishedGame[
     <tr>
       <th scope="row">
         <span className="tn-pool-player">
-          <span title={lane}>
-            <HeroLaneIcon lane={row.lane} size={18} label={lane} />
-          </span>
+          <Tip label={lane}>
+            <span>
+              <HeroLaneIcon lane={row.lane} size={18} label={lane} />
+            </span>
+          </Tip>
           {row.playerId && nickname ? (
             <EntityPageLink kind="PLAYER" id={row.playerId} name={nickname} />
           ) : named ? (

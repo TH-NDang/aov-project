@@ -112,6 +112,18 @@
   -webkit-line-clamp: 2;
   white-space: normal;
 }
+/* What the place the card opens from adds about the entry, such as in how many games it was used. */
+.tn-entry-extra {
+  margin: 0 14px 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  color: var(--hub-text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 18px;
+}
 /* The stats it gives, a line each: the amounts in a column of their own, so they read down like the game's list. */
 .tn-entry-stats {
   display: grid;

@@ -49,7 +49,7 @@
 }
 
 /*
- * Compact layout: the list's name and how many heroes it holds, on the page above the filter bar (hero-filter-bar.css).
+ * Compact layout: the list's name and how many heroes it holds, on the page above the filter bar (wiki-filter-bar.css).
  * It scrolls away under the header, which then names the list in its middle (wiki-header-title.ts).
  */
 .wiki-hero-list-head {

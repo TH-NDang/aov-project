@@ -68,8 +68,10 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 - Bộ màu Wiki "Đêm dịu": nền than chì gần như trung tính (không ánh xanh), thẻ sáng hơn nền một bậc, dấu nhấn vàng
   champagne dịu, luôn tối; màu mạnh để dành cho ảnh tướng và icon. `wiki.css` gán: nền trang `--aov-bg`, thẻ `--aov-surface`, rê chuột và điều khiển `--aov-raised`, ô chìm
   `--aov-sunken`, đường kẻ `--aov-line` và `--aov-line-strong`, chữ `--aov-text`, `--aov-text-soft`, `--aov-muted`, nhấn
-  `--aov-accent` và `--aov-accent-strong`. Bảng nổi (popover, menu, sheet, drawer) lấy `--aov-raised` làm nền, nên mục
-  được đánh dấu bên trong lên thêm một bậc (`--aov-wiki-panel-high`).
+  `--aov-accent` và `--aov-accent-strong`. Bảng nổi (popover, menu) lấy `--aov-raised` làm nền, nên mục được đánh dấu
+  bên trong lên thêm một bậc (`--aov-wiki-panel-high`). Bảng trượt (drawer, bảng mục lục, bảng tùy chọn) lấy bậc của thẻ
+  `--aov-surface`, để trên điện thoại nó đứng cùng thanh trên đặc và nền trang chứ không thành một mảng xám; ô chọn bên
+  trong lên một bậc `--aov-raised` (chủ dự án chọn ngày 20/12/2026).
 - Stream đặt tên lại các token chung thành `--hub-*` ở đầu `stream.css` và chạy được ở cả giao diện sáng lẫn tối. Thanh
   trên và chân trang theo giao diện; thanh ngay dưới thanh trên dùng `--hub-subbar` (trắng ngả xám ở giao diện sáng). Logo đội và giải nằm trên ô `--hub-plate`, đổi theo giao diện: nhạt ở giao diện
   sáng, than chì ở giao diện tối. `ThemedLogo` chọn bản logo vẽ cho nền đó.

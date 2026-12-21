@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { EntityPageLink, EntityPicture, GoLink } from "../../../components/go-link"
+import { EntityPageLink, GoLink } from "../../../components/go-link"
 import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
@@ -47,9 +47,7 @@ export function ClubHead({ data, record }: { data: StatsData; record: TeamRecord
       className="tn-club-head"
     >
       <div className="tn-club-head-team">
-        <EntityPicture kind="TEAM" id={team && record.teamId}>
-          <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
-        </EntityPicture>
+        <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
         <div>
           {competitionChampion(view)?.winner.id === record.teamId && (
             <p className="tn-club-head-title">
@@ -57,7 +55,7 @@ export function ClubHead({ data, record }: { data: StatsData; record: TeamRecord
               {text("Nhà vô địch", "Champion")}
             </p>
           )}
-          <h2>{team ? <EntityPageLink kind="TEAM" id={record.teamId} name={name} /> : name}</h2>
+          <h2>{team ? <EntityPageLink kind="TEAM" id={record.teamId} name={name} still /> : name}</h2>
           <p className="tn-club-head-record">
             {text("Thắng ", "Won ")}
             {count(wins, true)}

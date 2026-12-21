@@ -162,22 +162,9 @@
 .tn-trail[data-end="champion"] > path {
   stroke: var(--aov-medal-gold);
 }
-/* A fall to the lower bracket: the line breaks up, in dashes of the same size however far it falls. */
-.tn-trail > path[data-fell] {
-  stroke: var(--hub-danger);
-  stroke-dasharray: 4 6;
-  stroke-width: 2.5;
-  filter: none;
-  animation-name: tn-trail-fade;
-}
 @keyframes tn-trail-run {
   from {
     stroke-dashoffset: 1;
-  }
-}
-@keyframes tn-trail-fade {
-  from {
-    opacity: 0;
   }
 }
 /* Lets the way go: last in the row on a wide screen, in the top corner on a phone. */

@@ -138,7 +138,7 @@ việc và không liên kết được tới Wiki, nên được thay bằng cá
 
 | Trường | Giá trị |
 |---|---|
-| `draftRule` | `GLOBAL`: cấm chọn toàn cục, đội không chọn lại tướng đã dùng trong loạt (luật hiện có ở 01, kể cả ngoại lệ ván cuối). `STANDARD`: cấm chọn thường, đội được chọn lại tướng. Bỏ trống là chưa ghi |
+| `draftRule` | `GLOBAL`: cấm chọn toàn cục, đội không chọn lại tướng đã dùng trong loạt (luật hiện có ở 01, kể cả ngoại lệ ván 7 của BO7; BO3 và BO5 không có ngoại lệ). `STANDARD`: cấm chọn thường, đội được chọn lại tướng. Bỏ trống là chưa ghi |
 | `sideSelection` | `HOME_FIRST_THEN_LOSER`: đội đứng trước trong lịch đấu chọn bên ván 1, các ván sau đội thua ván trước chọn. `OTHER`: cách khác, ghi ở `rulesNote`. Bỏ trống là chưa ghi |
 | `rulesNote` | Luật khác của giai đoạn, tối đa 2000 ký tự |
 | `patches` | Tối đa 30 dòng phiên bản dùng trong giai đoạn, theo thứ tự thời gian |
@@ -1875,7 +1875,7 @@ Người dùng yêu cầu ghi lại ngày 19/12/2026 để sau này không hiể
   không có video thì nói rõ trong `note`. Không đủ căn cứ thì để nguyên và hỏi người dùng, không đoán. Người
   dùng cũng không tìm ra video thì ghi là lượt chưa xác minh được.
 - **Dấu hiệu trang nguồn ghi sai:** một tướng vừa được chọn vừa bị cấm, một tướng ở cả hai đội, hoặc một đội chọn lại tướng trong loạt ở
-  giải cấm chọn toàn cục (trừ ván cuối của loạt). Giải cũ và vài giải giao hữu cho phép những điều này, nên xem `draftRule` của giai
+  giải cấm chọn toàn cục (trừ ván 7 của BO7). Giải cũ và vài giải giao hữu cho phép những điều này, nên xem `draftRule` của giai
   đoạn trước.
 - **Một bên thiếu lượt cấm** thường do lần nhập đã bỏ lượt cấm trùng với tướng được chọn. Khi đó lượt cấm thường đúng, còn lượt chọn
   mới là chỗ sai.

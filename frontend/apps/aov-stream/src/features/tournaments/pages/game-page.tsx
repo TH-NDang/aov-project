@@ -4,6 +4,7 @@ import { Link, Navigate, useParams } from "react-router"
 import type { PublishedGame } from "@aov/community-contracts"
 import { useAhead } from "../../../components/on-demand"
 import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../../../components/place-trail"
+import { shortCompetitionName } from "../../../lib/season-name"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -29,6 +30,7 @@ import { roomInside } from "../components/room-inside"
 import { GameCorrections } from "../components/source-corrections"
 import { NameGlances } from "../components/name-glances"
 import { StreamHead } from "../../../components/stream-head"
+import { Tip } from "../../../components/stream-tip"
 import "./match-page.css"
 
 /**
@@ -79,6 +81,7 @@ function PublishedGameView({
     {
       to: `/competitions/${game.series.tournamentId}?tab=matches`,
       name: game.tournament.name,
+      short: competition.data && shortCompetitionName(competition.data),
       mark: competitionMark({ tournament: game.tournament, circuit: competition.data?.content.circuit }),
     },
     { to: `/matches/${encodeURIComponent(seriesId)}`, name: `${a.shortName || a.name} – ${b.shortName || b.name}` },
@@ -98,7 +101,7 @@ function PublishedGameView({
   )
   const mvp = mvpOf(game.content.mvpPlayerId, game.players)
   return (
-    <StreamShell>
+    <StreamShell ownTop>
       <StreamHead
         title={`${head.teams[0].name} vs ${head.teams[1].name} · ${text(`Ván ${number}`, `Game ${number}`)} — AOV Stream`}
         description={text(
@@ -118,10 +121,12 @@ function PublishedGameView({
               facts={
                 <>
                   <strong>{text(`Ván ${number}`, `Game ${number}`)}</strong>
-                  <span title={text("Thời lượng ván đấu", "Game length")}>
-                    <StreamIcon name="clock" size={15} />
-                    {durationSeconds ? clock(durationSeconds) : text("Chưa rõ thời lượng", "Unknown duration")}
-                  </span>
+                  <Tip label={text("Thời lượng ván đấu", "Game length")}>
+                    <span>
+                      <StreamIcon name="timer" size={15} />
+                      {durationSeconds ? clock(durationSeconds) : text("Chưa rõ thời lượng", "Unknown duration")}
+                    </span>
+                  </Tip>
                   {mvp && <MvpFact label={text("MVP ván", "Game MVP")} player={mvp} />}
                   <GamePatchName game={game} />
                   <WatchFact game={game} siblings={siblings} />
@@ -159,7 +164,7 @@ export function GamePage() {
     return <Navigate to={watchHref(game.content.seriesId, { game: game.content.number })} replace />
   if (game && sorted) return <PublishedGameView game={game} siblings={siblings} busy={game.id !== id} key={game.id} />
   return (
-    <StreamShell>
+    <StreamShell ownTop={query.isPending || !!game}>
       <div className="tn-match-page">
         {query.isPending || game ? (
           <PageSkeleton shape="match" label={text("Đang mở ván đấu", "Opening the game")} />

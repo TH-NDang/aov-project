@@ -18,6 +18,7 @@ import { MetaFacts } from "@aov/ui/components/meta-facts"
 import "./public-competitions.css"
 import { useCompetitionName } from "../lib/use-competition-name"
 import { CompetitionLong } from "./competition-long"
+import { Tip } from "./stream-tip"
 
 /** The published competitions of an organizer, loading as the reader scrolls. */
 export function CompetitionList({ profile }: { profile: CommunityProfile }) {
@@ -235,17 +236,17 @@ function CompetitionMatches({
     <div className={main ? "cp-event-part" : undefined}>
       {main ? (
         <h3 className="cp-event-part-head">
-          <Link to={`/competitions/${view.id}`} title={tournament.name}>
-            {partTitle(view, main)}
-          </Link>{" "}
+          <Tip label={tournament.name} cut>
+            <Link to={`/competitions/${view.id}`}>{partTitle(view, main)}</Link>
+          </Tip>{" "}
           <small>{facts}</small>
         </h3>
       ) : (
         <div className="tn-heading">
           <h2>
-            <Link to={`/competitions/${view.id}`} title={tournament.name}>
-              {named(view)}
-            </Link>{" "}
+            <Tip label={tournament.name} cut>
+              <Link to={`/competitions/${view.id}`}>{named(view)}</Link>
+            </Tip>{" "}
             <small>{facts}</small>
             <CompetitionLong view={view} />
           </h2>

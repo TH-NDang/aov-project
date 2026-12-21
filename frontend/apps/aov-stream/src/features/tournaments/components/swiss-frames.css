@@ -31,7 +31,10 @@
   display: grid;
   gap: 4px;
 }
-/* The group's tag heads its frame once, as the sheet's "GROUP 1-0": the record leans green or red, the best-of at its end. */
+/*
+ * The group's tag heads its frame once, as the sheet's "GROUP 1-0", on the plain raised ground: only the record leans
+ * green or red, so a sheet of many groups does not turn into blocks of colour. The best-of stands at its end.
+ */
 .tn-swiss-tag {
   display: flex;
   align-items: center;
@@ -39,7 +42,7 @@
   gap: 4px;
   padding: 6px 10px;
   border-radius: var(--hub-radius-sm);
-  background: color-mix(in srgb, var(--tn-lean) 10%, var(--hub-raised));
+  background: var(--hub-raised);
 }
 /* The record never breaks after its dash ("0–" over "0") where the columns stand at their narrowest, and the tag, with
    the longer English "GROUP", still fits inside its frame there. */
@@ -145,26 +148,27 @@
   border-radius: 6px;
   box-shadow: 0 0 0 2px var(--hub-accent);
 }
+/* A record that ends a stage stands in a frame like a group's; its words alone say through or out, in green or red. */
 .tn-swiss-exit {
   --tn-exit: var(--hub-success);
   display: grid;
   gap: 4px;
   padding: 5px;
-  border: 1px solid color-mix(in srgb, var(--tn-exit) 35%, var(--hub-border));
+  border: 1px solid var(--hub-border);
   border-radius: var(--hub-radius-sm);
-  background: color-mix(in srgb, var(--tn-exit) 6%, var(--hub-surface));
+  background: var(--hub-surface);
 }
 .tn-swiss-exit[data-ends="OUT"] {
   --tn-exit: var(--hub-danger);
 }
 .tn-swiss-exit[data-follow="off"] {
-  border-color: color-mix(in srgb, var(--tn-exit) 15%, transparent);
+  border-color: color-mix(in srgb, var(--hub-border) 55%, transparent);
 }
 .tn-swiss-exit[data-now] {
   border-color: var(--hub-accent-border);
   box-shadow: 0 0 0 1px var(--hub-accent-border);
 }
-/* The record that ends a stage stands as a solid tag, the sheet's "3-0 Qualified". */
+/* The record that ends a stage heads it as a group's tag does, the sheet's "3-0 Qualified". */
 .tn-swiss-exit > header {
   display: flex;
   align-items: baseline;
@@ -172,7 +176,7 @@
   gap: 8px;
   padding: 6px 10px;
   border-radius: var(--hub-radius-sm);
-  background: color-mix(in srgb, var(--tn-exit) 22%, var(--hub-surface));
+  background: var(--hub-raised);
 }
 .tn-swiss-exit > header > strong {
   color: var(--tn-exit);
@@ -203,7 +207,7 @@
 }
 .tn-swiss-exit > ul > li[data-open] {
   flex: 1 0 28px;
-  border: 1px dashed color-mix(in srgb, var(--tn-exit) 50%, transparent);
+  border: 1px dashed var(--hub-border-strong);
   border-radius: 4px;
 }
 /* While a team is followed the other teams' names take the muted tone, which still reads at 4.5:1; its own is ringed. */

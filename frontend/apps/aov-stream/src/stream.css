@@ -539,17 +539,27 @@ button:disabled {
   .hub-shell:has(> .page-bar) {
     --hub-pinned: calc(56px + env(safe-area-inset-top, 0px));
   }
+  /* A page whose own first line stands at the top keeps it clear of the notch (stream-shell.tsx). */
+  .hub-shell[data-own-top] > .hub-body {
+    padding-top: calc(var(--hub-layout-gap) + env(safe-area-inset-top, 0px));
+  }
   /*
    * A bar that steps away while the reader scrolls down takes nothing over the page: the pinned rows rise to the top.
-   * Any move up brings it back, so where the parts of the page begin still counts it (travel.tsx).
+   * Their line changes at once and never transitions; each row carries `data-under-bar`, and the bar slides it to the
+   * new line with a transform (page-bar.tsx). Any move up brings the bar back, so where the parts of the page begin
+   * still counts it (travel.tsx).
    */
   .hub-shell:has(> .page-bar[data-tucked]) {
     --hub-pinned: env(safe-area-inset-top, 0px);
     --hub-stuck: calc(56px + env(safe-area-inset-top, 0px));
   }
-  /* A page whose own tabs pin has them over its content: the tabs and their line take 45px at most. */
-  .hub-shell:has(.tn-sticky-tabs, .cp-tabs:not([data-flush])) {
+  /* A page whose own tabs pin has them over its content: the tabs and their line take 45px. */
+  .hub-shell:has(.cp-tabs:not([data-flush])) {
     --hub-stack: calc(var(--hub-pinned) + 45px);
+  }
+  /* The tabs of an event, an icon over each name, and their line (competition-page.css). */
+  .hub-shell:has(.tn-sticky-tabs) {
+    --hub-stack: calc(var(--hub-pinned) + 57px);
   }
   /*
    * The years and the regions of the page of every season pin under the bar too: rows of 40px chips, 8px apart and

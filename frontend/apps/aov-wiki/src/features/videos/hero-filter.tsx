@@ -1,22 +1,26 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactElement } from "react"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import type { HeroFace } from "../../components/official-videos/use-hero-faces"
+import { WikiFilterField } from "../../components/wiki-filter-bar"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiText } from "../../context/wiki-context"
 
 /**
  * Narrows the videos to one hero: a chip with the hero's face once one is chosen, which clears it, or a button that opens
- * the heroes to pick from, searchable by name.
+ * the heroes to pick from, searchable by name. On a phone it is a field of the filter bar, which shows the chosen face
+ * and opens the heroes again; the bar's own way back clears it.
  */
 export function HeroFilter({
   faces,
   chosen,
   onChoose,
+  field = false,
 }: {
   faces: Map<string, HeroFace>
   chosen: string | null
   onChoose: (heroId: string | null) => void
+  field?: boolean
 }) {
   const text = useWikiText()
   const [open, setOpen] = useState(false)
@@ -29,7 +33,7 @@ export function HeroFilter({
       .sort((first, second) => first.name.localeCompare(second.name))
   }, [faces, search])
 
-  if (chosen)
+  if (chosen && !field)
     return (
       <button
         type="button"
@@ -43,14 +47,23 @@ export function HeroFilter({
       </button>
     )
 
+  const trigger: ReactElement = field ? (
+    <WikiFilterField
+      mark={
+        hero?.head ? <img className="wiki-vids-hero-face" src={hero.head} alt="" /> : <WikiIcon name="hero" size={16} />
+      }
+      name={hero?.name ?? text("Tướng", "Hero")}
+      chosen={!!chosen}
+    />
+  ) : (
+    <button type="button" className="wiki-vids-hero-pick">
+      <WikiIcon name="hero" size={18} />
+      {text("Theo tướng", "By hero")}
+    </button>
+  )
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button type="button" className="wiki-vids-hero-pick">
-          <WikiIcon name="hero" size={18} />
-          {text("Theo tướng", "By hero")}
-        </button>
-      </PopoverTrigger>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent className="wiki-vids-hero-menu" align="end" drawerTitle={text("Chọn tướng", "Pick a hero")}>
         <input
           type="search"

@@ -9,6 +9,7 @@ import { journeyEnd, type JourneyEnd, type JourneyStop } from "../../../lib/brac
 import { bracketRoundName, type BracketLayout } from "../../../lib/bracket-model"
 import { trailLegs, type TrailMeasures } from "../../../lib/bracket-trail"
 import { competitionMatchHref } from "../../../lib/match-model"
+import { Tip } from "../../../components/stream-tip"
 import "./bracket-journey.css"
 
 const ENDS: Record<JourneyEnd, readonly [vi: string, en: string] | null> = {
@@ -73,23 +74,24 @@ export function JourneyStrip({
         })}
       </ol>
       {onClose && (
-        <button
-          type="button"
-          className="tn-journey-close"
-          onClick={onClose}
-          aria-label={text("Thôi xem đường đi", "Stop following the way")}
-          title={text("Thôi xem đường đi", "Stop following the way")}
-        >
-          <StreamIcon name="close" size={16} />
-        </button>
+        <Tip label={text("Thôi xem đường đi", "Stop following the way")}>
+          <button
+            type="button"
+            className="tn-journey-close"
+            onClick={onClose}
+            aria-label={text("Thôi xem đường đi", "Stop following the way")}
+          >
+            <StreamIcon name="close" size={16} />
+          </button>
+        </Tip>
       )}
     </div>
   )
 }
 
 /**
- * A team's way drawn over the bracket as one line of light: solid where it won and went on, lying on the connector of
- * that win; dashed where it fell to the lower bracket; gold when the way ends with the title.
+ * A team's way drawn over the bracket as one line of light, the same line at every step: lying on the connector of a
+ * win, square like it where it fell to the lower bracket; gold when the way ends with the title.
  */
 export function JourneyTrail({
   stops,
@@ -104,14 +106,7 @@ export function JourneyTrail({
   return (
     <svg className="tn-trail" data-end={end} aria-hidden="true">
       {trailLegs(stops, measures).map((leg, index) => (
-        <path
-          key={leg.key}
-          d={leg.d}
-          // A fall's dashes are measured in pixels, so only a line that runs in is measured as one.
-          pathLength={leg.fell ? undefined : 1}
-          data-fell={leg.fell || undefined}
-          style={{ animationDelay: `${index * 140}ms` }}
-        />
+        <path key={leg.key} d={leg.d} pathLength={1} style={{ animationDelay: `${index * 140}ms` }} />
       ))}
     </svg>
   )

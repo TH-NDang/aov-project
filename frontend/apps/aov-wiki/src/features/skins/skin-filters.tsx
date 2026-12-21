@@ -6,6 +6,7 @@ import { SkinIcon } from "../../components/skin-icon"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiTip } from "../../components/wiki-tip"
 import { HeroQuickSwitch, type HeroListShape } from "../../components/hero-quick-switch"
+import { WikiFilterField } from "../../components/wiki-filter-bar"
 
 /** A hero of the collection: its code and name, with its id and face where the hero list has them. */
 export type FilterOption = SkinFilterOption & { id?: string; image?: string }
@@ -39,7 +40,7 @@ function FilterArt({ image }: { image?: string }) {
  * the list.
  */
 export function HeroFilter({
-  named = false,
+  field = false,
   value,
   options,
   counts,
@@ -48,8 +49,8 @@ export function HeroFilter({
   clearPath,
   onClear,
 }: {
-  /** Under a label of its own the button says "all heroes" while unset; alone in a row it carries its own name. */
-  named?: boolean
+  /** A field of the phone's filter bar, which clears every filter at its end: no clear button of its own. */
+  field?: boolean
   value: string
   options: readonly FilterOption[]
   /** How many skins each hero has, by code; a hero missing from it has none. */
@@ -91,6 +92,23 @@ export function HeroFilter({
     [counts, fresh, text, allLabel],
   )
 
+  if (field)
+    return (
+      <HeroQuickSwitch
+        currentHeroId={chosen?.id}
+        heroPath={pathOf}
+        clearPath={clearPath}
+        shape={shape}
+        trigger={
+          <WikiFilterField
+            mark={value ? <FilterArt image={chosen?.image} /> : <SkinIcon name="hero" size={16} />}
+            name={value ? (chosen?.name ?? value) : label}
+            chosen={!!value}
+            aria-label={`${text("Lọc theo", "Filter by")} ${name}${value ? `: ${chosen?.name ?? value}` : ""}`}
+          />
+        }
+      />
+    )
   return (
     <div ref={root} className="wiki-skin-filter" data-active={!!value || undefined}>
       <HeroQuickSwitch
@@ -105,7 +123,7 @@ export function HeroFilter({
             aria-label={`${text("Lọc theo", "Filter by")} ${name}${value ? `: ${chosen?.name ?? value}` : ""}`}
           >
             {value ? <FilterArt image={chosen?.image} /> : <SkinIcon name="hero" size={16} />}
-            <span>{value ? (chosen?.name ?? value) : named ? allLabel : label}</span>
+            <span>{value ? (chosen?.name ?? value) : label}</span>
             <WikiIcon name="chevron" size={16} className="wiki-tier-trigger-chevron" />
           </button>
         }

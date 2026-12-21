@@ -1,13 +1,18 @@
 import { useState, type ReactNode, type Ref } from "react"
-import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { HeroGlyph } from "../../../components/hero-glyph"
-import { WikiIcon } from "../../../components/wiki-icon"
+import {
+  WikiFilterBar,
+  WikiFilterChoices,
+  WikiFilterClear,
+  WikiFilterField,
+  WikiFilterGroup,
+  WikiFilterSheet,
+} from "../../../components/wiki-filter-bar"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import { heroOptionShort } from "../../../lib/hero-classifications"
 import type { HeroSort } from "../../../lib/hero-order"
 import { HeroFilterTiles, type HeroFilterGroup } from "./hero-filter-tiles"
 import { HeroSortMark, sortName } from "./hero-sort-mark"
-import "./hero-filter-bar.css"
 
 const tiles = (group: HeroFilterGroup) => (
   <HeroFilterTiles
@@ -22,20 +27,17 @@ const tiles = (group: HeroFilterGroup) => (
 
 type BarSheet = "position" | "role" | "more" | "sort"
 
-/** What a button of the bar shows of its groups: the chosen marks, or the group's own mark when nothing is chosen. */
-function BarFace({ groups, idle, name }: { groups: readonly HeroFilterGroup[]; idle: ReactNode; name: string }) {
+/** What a field of the bar shows of its groups: the chosen marks, or the group's own mark when nothing is chosen. */
+function face(groups: readonly HeroFilterGroup[], idle: ReactNode, name: string) {
   const chosen = groups.flatMap((group) => group.options.filter((option) => group.selected.includes(option.value)))
-  return (
-    <>
-      <span className="wiki-hero-bar-marks" data-chosen={chosen.length > 0 || undefined}>
-        {chosen.length
-          ? chosen.slice(0, 3).map((option) => <HeroGlyph key={option.value} name={option.glyph} />)
-          : idle}
-      </span>
-      <span className="wiki-hero-bar-name">{chosen.length === 1 ? heroOptionShort(chosen[0]!) : name}</span>
-      {chosen.length > 1 && <b className="wiki-hero-bar-count">{chosen.length}</b>}
-    </>
-  )
+  return {
+    mark: chosen.length
+      ? chosen.slice(0, 3).map((option) => <HeroGlyph key={option.value} name={option.glyph} />)
+      : idle,
+    name: chosen.length === 1 ? heroOptionShort(chosen[0]!) : name,
+    count: chosen.length,
+    chosen: chosen.length > 0,
+  }
 }
 
 /**
@@ -71,106 +73,59 @@ export function HeroFilterBar({
   const filtered = groups.some((group) => group.selected.length > 0)
   const sheetGroups = open === "position" ? lanes : open === "role" ? roles : open === "more" ? more : []
   const moreName = wikiText(locale, "Lọc thêm", "More")
-  const sheetTitle =
-    open === "sort"
-      ? wikiText(locale, "Xếp theo", "Sort by")
-      : open === "more"
-        ? moreName
-        : (sheetGroups[0]?.label ?? "")
-  const button = (sheet: BarSheet, face: ReactNode) => (
-    <button
-      type="button"
-      className="wiki-hero-bar-button"
-      aria-haspopup="dialog"
-      aria-expanded={open === sheet}
-      onClick={() => setOpen(sheet)}
-    >
-      {face}
-    </button>
+  const sheetTitle = open === "more" ? moreName : (sheetGroups[0]?.label ?? "")
+  const field = (sheet: BarSheet, shown: ReturnType<typeof face>) => (
+    <WikiFilterField {...shown} aria-expanded={open === sheet} onClick={() => setOpen(sheet)} />
   )
+  const close = (next: boolean) => !next && setOpen(null)
   return (
     <>
-      <div ref={ref} className="wiki-hero-bar" data-under-header>
-        <div
-          className="wiki-hero-bar-plate"
-          role="group"
-          aria-label={wikiText(locale, "Lọc và xếp tướng", "Filter and sort heroes")}
-        >
-          {button("position", <BarFace groups={lanes} name={lanes[0]?.label ?? ""} idle={<HeroGlyph name="mid" />} />)}
-          {button("role", <BarFace groups={roles} name={roles[0]?.label ?? ""} idle={<HeroGlyph name="warrior" />} />)}
-          {more.length > 0 &&
-            button("more", <BarFace groups={more} name={moreName} idle={<HeroGlyph name="medium" />} />)}
-          {sorts.length > 1 &&
-            button(
-              "sort",
-              <>
-                <span className="wiki-hero-bar-marks">
-                  <HeroSortMark sort={sort} size={18} />
-                </span>
-                <span className="wiki-hero-bar-name">{sortName(locale, sort)}</span>
-              </>,
-            )}
-          {filtered && (
-            <button
-              type="button"
-              className="wiki-hero-bar-button"
-              data-clear
-              aria-label={wikiText(locale, "Xóa bộ lọc", "Clear filters")}
-              onClick={() => onClear()}
-            >
-              <WikiIcon name="close" size={18} />
-            </button>
-          )}
-        </div>
-      </div>
-      <PublicDrawer open={open !== null} onOpenChange={(next) => !next && setOpen(null)}>
-        <PublicDrawerContent title={sheetTitle} aria-describedby={undefined}>
-          {open === "sort" ? (
-            <div className="wiki-hero-bar-sorts" role="radiogroup" aria-label={sheetTitle}>
-              {sorts.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={value === sort}
-                  className="wiki-hero-bar-sort"
-                  onClick={() => {
-                    onSort(value)
-                    setOpen(null)
-                  }}
-                >
-                  <HeroSortMark sort={value} size={22} className="wiki-hero-bar-sort-mark" />
-                  {sortName(locale, value)}
-                  {value === sort && <WikiIcon name="check" size={18} />}
-                </button>
-              ))}
-            </div>
+      <WikiFilterBar ref={ref} label={wikiText(locale, "Lọc và xếp tướng", "Filter and sort heroes")}>
+        {field("position", face(lanes, <HeroGlyph name="mid" />, lanes[0]?.label ?? ""))}
+        {field("role", face(roles, <HeroGlyph name="warrior" />, roles[0]?.label ?? ""))}
+        {more.length > 0 && field("more", face(more, <HeroGlyph name="medium" />, moreName))}
+        {sorts.length > 1 &&
+          field("sort", {
+            mark: <HeroSortMark sort={sort} size={18} />,
+            name: sortName(locale, sort),
+            count: 0,
+            chosen: false,
+          })}
+        {filtered && <WikiFilterClear onClick={() => onClear()} />}
+      </WikiFilterBar>
+      <WikiFilterSheet open={open === "sort"} onOpenChange={close} title={wikiText(locale, "Xếp theo", "Sort by")}>
+        <WikiFilterChoices
+          label={wikiText(locale, "Xếp theo", "Sort by")}
+          options={sorts.map((value) => ({
+            value,
+            label: sortName(locale, value),
+            mark: <HeroSortMark sort={value} size={22} />,
+          }))}
+          value={sort}
+          onChoose={(value) => {
+            onSort(value)
+            setOpen(null)
+          }}
+        />
+      </WikiFilterSheet>
+      <WikiFilterSheet
+        open={open !== null && open !== "sort"}
+        onOpenChange={close}
+        title={sheetTitle}
+        onClear={() => onClear(sheetGroups.map((group) => group.key))}
+        canClear={sheetGroups.some((group) => group.selected.length)}
+        show={wikiText(locale, `Xem ${found} tướng`, `Show ${found} ${found === 1 ? "hero" : "heroes"}`)}
+      >
+        {sheetGroups.map((group) =>
+          sheetGroups.length > 1 ? (
+            <WikiFilterGroup key={group.key} label={group.label}>
+              {tiles(group)}
+            </WikiFilterGroup>
           ) : (
-            <>
-              <div className="public-filter-body">
-                {sheetGroups.map((group) => (
-                  <fieldset key={group.key} className="wiki-hero-bar-group">
-                    {sheetGroups.length > 1 && <legend>{group.label}</legend>}
-                    {tiles(group)}
-                  </fieldset>
-                ))}
-              </div>
-              <div className="public-filter-actions">
-                <button
-                  type="button"
-                  disabled={!sheetGroups.some((group) => group.selected.length)}
-                  onClick={() => onClear(sheetGroups.map((group) => group.key))}
-                >
-                  {wikiText(locale, "Bỏ chọn", "Clear")}
-                </button>
-                <button type="button" data-primary onClick={() => setOpen(null)}>
-                  {wikiText(locale, `Xem ${found} tướng`, `Show ${found} ${found === 1 ? "hero" : "heroes"}`)}
-                </button>
-              </div>
-            </>
-          )}
-        </PublicDrawerContent>
-      </PublicDrawer>
+            tiles(group)
+          ),
+        )}
+      </WikiFilterSheet>
     </>
   )
 }

@@ -13,6 +13,7 @@ import { useReferenceSet } from "../../../lib/use-references"
 import { canBeSubject, withMarked } from "../model/post-subjects"
 import { AuthorMark } from "./post-comments"
 import { SubjectPicker } from "./subject-picker"
+import { Tip } from "../../../components/stream-tip"
 import "./post-composer.css"
 
 /** The English name of each post kind; `postKindLabels` holds the Vietnamese one. */
@@ -73,20 +74,23 @@ export function PostComposer({ page }: { page?: ComposerPage }) {
   if (compact)
     return (
       <section aria-label={text("Viết bài mới", "Write a new post")}>
-        <button
-          type="button"
-          className="pw-fab"
-          data-tucked={(scrolling && kind == null) || undefined}
-          aria-label={
+        <Tip
+          label={
             page ? text(`Đăng với tư cách ${page.name}`, `Post as ${page.name}`) : text("Viết bài", "Write a post")
           }
-          title={
-            page ? text(`Đăng với tư cách ${page.name}`, `Post as ${page.name}`) : text("Viết bài", "Write a post")
-          }
-          onClick={() => setKind("TEXT")}
         >
-          <StreamIcon name="edit" size={24} />
-        </button>
+          <button
+            type="button"
+            className="pw-fab"
+            data-tucked={(scrolling && kind == null) || undefined}
+            aria-label={
+              page ? text(`Đăng với tư cách ${page.name}`, `Post as ${page.name}`) : text("Viết bài", "Write a post")
+            }
+            onClick={() => setKind("TEXT")}
+          >
+            <StreamIcon name="edit" size={24} />
+          </button>
+        </Tip>
         <PublicDrawer open={kind != null} onOpenChange={(open) => !open && setKind(null)}>
           <PublicDrawerContent
             className="pw-sheet"

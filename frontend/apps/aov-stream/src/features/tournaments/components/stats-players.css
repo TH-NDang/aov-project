@@ -1,183 +1,274 @@
-.tn-players-part {
+/*
+ * The players of a competition. By lane: five columns on one plain plate (a phone slides them sideways), the first
+ * player of each large with the heroes they played most; under them the heroes a player won most with beside the
+ * widest hero pools.
+ */
+.tn-players-lanes {
   display: grid;
-  gap: 20px;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  padding: 20px 8px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
 }
-/* The leaders of three figures, one card each, the leader large and the next two under it. */
-.tn-pleaders {
+.tn-players-lane {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 12px;
+  min-width: 0;
+  align-content: start;
+  gap: 14px;
+  padding-inline: 16px;
+}
+.tn-players-lane + .tn-players-lane {
+  border-left: 1px solid var(--hub-border);
+}
+.tn-players-lane > h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-players-lane > h4 svg {
+  color: var(--hub-muted);
+}
+.tn-players-logo {
+  --stream-image-size: calc(var(--logo, 28px) - 8px);
+  display: grid;
+  width: var(--logo, 28px);
+  height: var(--logo, 28px);
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--hub-raised);
+}
+.tn-players-lead {
+  --logo: 48px;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: var(--logo) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "logo name mvp"
+    "record record record"
+    "faces faces faces";
+  align-items: center;
+  gap: 10px 12px;
+}
+.tn-players-lead > .tn-players-logo {
+  grid-area: logo;
+}
+.tn-players-name {
+  display: grid;
+  min-width: 0;
+}
+.tn-players-lead > .tn-players-name {
+  grid-area: name;
+}
+.tn-players-name > :first-child {
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-players-name > a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-players-name > small {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-players-mvp {
+  display: grid;
+  justify-items: end;
+  grid-area: mvp;
+  border-radius: 6px;
+}
+.tn-players-mvp > b {
+  color: var(--hub-text);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-players-mvp > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-players-record {
+  grid-area: record;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-players-lead > .tn-players-faces {
+  grid-area: faces;
+}
+.tn-players-faces {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+}
+.tn-players-face {
+  --portrait: var(--face, 40px);
+  --portrait-radius: 8px;
+  position: relative;
+  display: grid;
+  border-radius: 8px;
+}
+.tn-players-face > b {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--hub-bg);
+  color: var(--hub-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tn-players-lane > ol {
+  --logo: 26px;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 0 0;
+  border-top: 1px dashed var(--hub-border);
+  list-style: none;
+}
+.tn-players-lane li {
+  display: grid;
+  min-height: 36px;
+  grid-template-columns: var(--logo) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-players-lane li > a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-players-lane li > a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-players-mvps {
+  min-width: 24px;
+  border-radius: 6px;
+  color: var(--hub-text-soft);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* The heroes a player won most with beside the widest pools: two columns, one on a phone. One alone takes the row. */
+.tn-players-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 40px 56px;
+}
+.tn-players-pair > :only-child {
+  grid-column: 1 / -1;
+}
+.tn-players-pools {
+  --logo: 40px;
+  --face: 30px;
+  display: grid;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.tn-pleaders > li {
+/* Alone in its row, the list runs in two columns, as the two parts would stand. */
+@media (min-width: 900px) {
+  .tn-players-pools[data-wide] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+  }
+}
+.tn-players-pools > li {
   display: grid;
-  min-width: 0;
-  align-content: start;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: var(--hub-radius);
-  background: var(--hub-surface);
-}
-.tn-pleaders h4 {
-  margin: 0;
-  color: var(--hub-muted);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
-}
-.tn-pleaders-first {
-  display: flex;
-  min-width: 0;
+  min-height: 64px;
+  grid-template-columns: var(--logo) minmax(88px, 0.7fr) minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0;
+  gap: 14px;
 }
-.tn-pleaders-first > b {
-  color: var(--hub-text);
-  font-size: 24px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  line-height: 32px;
-}
-.tn-pleaders-rest {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 8px 0 0;
-  border-top: 1px solid var(--hub-border);
-  color: var(--hub-text-soft);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  line-height: 18px;
-  list-style-position: inside;
-}
-.tn-pleaders-rest > li::marker {
-  color: var(--hub-muted);
-}
-.tn-pleaders-rest > li > span:last-child {
-  float: right;
-}
-/* A player: the logo of the team they played for last, the nickname and the team's short name under it. */
-.tn-ptable-who {
-  --stream-image-size: 32px;
-  --stream-image-radius: var(--aov-radius-control);
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 10px;
-}
-.tn-ptable-who > span:last-child {
-  display: grid;
-  min-width: 0;
-}
-.tn-ptable-who strong {
-  overflow: hidden;
-  color: var(--hub-text);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 20px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tn-ptable-who small {
-  overflow: hidden;
-  color: var(--hub-muted);
-  font-size: 12px;
-  line-height: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* Every player in numbers: hairlines between the lines, the head in view under the bars of the page. */
-.tn-ptable-box {
-  min-width: 0;
-}
-.tn-ptable {
-  width: 100%;
-  border-spacing: 0;
-  color: var(--hub-text);
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
+.tn-players-pools .tn-players-name > :first-child {
+  font-size: 14px;
   line-height: 20px;
 }
-.tn-ptable thead th {
-  position: sticky;
-  z-index: 2;
-  top: 0;
-  height: 42px;
-  padding: 0 0 0 12px;
-  background: var(--hub-bg);
-  box-shadow: inset 0 -1px var(--hub-border);
-  color: var(--hub-muted);
-  font-size: 13px;
-  font-weight: 600;
-  text-align: right;
-  white-space: nowrap;
-}
-.tn-ptable thead th:first-child {
-  padding-left: 0;
-  text-align: left;
-}
-.tn-ptable thead abbr {
-  text-decoration: none;
-}
-/* The column the list is ordered by is underlined, as the word that ordered it is. */
-.tn-ptable thead [aria-sort="descending"] {
-  box-shadow: inset 0 -2px var(--hub-accent);
+.tn-players-count {
+  min-width: 32px;
+  border-radius: 6px;
   color: var(--hub-text);
-}
-.tn-ptable tbody > tr > * {
-  height: 56px;
-  padding: 0 0 0 12px;
-  border-bottom: 1px solid var(--hub-border);
-  text-align: right;
-  white-space: nowrap;
-}
-.tn-ptable tbody th {
-  width: 26%;
-  max-width: 0;
-  padding-left: 0;
-  font-weight: 400;
-  text-align: left;
-}
-.tn-ptable td > b {
+  font-size: 20px;
   font-weight: 700;
-}
-.tn-ptable-score {
-  display: inline-flex;
-  gap: 2px;
-}
-.tn-ptable-score > span + span::before {
-  content: "/";
-  margin-right: 2px;
-  color: var(--hub-muted);
-}
-.tn-ptable-count {
-  display: inline-flex;
-  min-width: 40px;
-  min-height: 40px;
-  align-items: center;
-  justify-content: flex-end;
-  font-weight: 600;
-}
-.tn-ptable-count:hover {
-  color: var(--hub-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  line-height: 24px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 899.98px) {
-  .tn-ptable thead th {
-    position: static;
-    height: 36px;
+  .tn-players-lanes {
+    grid-auto-columns: 232px;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    margin-inline: -16px;
+    padding: 16px 4px;
+    border-radius: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
   }
-  .tn-ptable {
-    font-size: 14px;
+  .tn-players-lanes::-webkit-scrollbar {
+    display: none;
   }
-  .tn-ptable tbody th {
-    width: 40%;
+  .tn-players-lane {
+    padding-inline: 14px;
+    scroll-snap-align: start;
+  }
+  .tn-players-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .tn-players-pools {
+    --face: 26px;
+  }
+  .tn-players-pools > li {
+    grid-template-columns: var(--logo) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "logo name count"
+      "logo faces count";
+    row-gap: 6px;
+    padding-block: 6px;
+  }
+  .tn-players-pools > li > .tn-players-logo {
+    grid-area: logo;
+  }
+  .tn-players-pools > li > .tn-players-name {
+    grid-area: name;
+  }
+  .tn-players-pools > li > .tn-players-faces {
+    grid-area: faces;
+  }
+  .tn-players-pools > li > .tn-players-count {
+    grid-area: count;
   }
 }

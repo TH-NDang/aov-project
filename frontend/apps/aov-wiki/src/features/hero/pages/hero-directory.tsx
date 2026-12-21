@@ -1,5 +1,5 @@
 import { localeText } from "@aov/ui/lib/locale-text"
-import { useEffect, useMemo, useRef } from "react"
+import { useMemo, useRef } from "react"
 import { useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../../components/wiki-icon"
@@ -13,7 +13,6 @@ import {
   localizedHeroOptions,
 } from "../../../lib/hero-classifications"
 import { heroFormPath } from "../../../lib/hero-forms"
-import { pinnedLine } from "../../../lib/pinned-line"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { HeroFilterChips } from "../../../components/hero-filter-chips"
 import { HeroGridSkeleton } from "../components/hero-loading"
@@ -27,54 +26,9 @@ import { HeroFinderPin } from "../components/hero-finder-pin"
 import type { HeroFilterGroup } from "../components/hero-filter-tiles"
 import { HeroFilterBar } from "../components/hero-filter-bar"
 import { raiseHeaderTitle, useLendHeaderTitle } from "../../../components/wiki-header-title"
+import { usePinnedFilterBar } from "../../../components/wiki-filter-bar"
 import { useHeroDirectory } from "./use-hero-directory"
 import "./hero-directory.css"
-
-/**
- * Marks the pinned filter bar once the page has scrolled under it, so it takes the header's glass only while it covers
- * the list, and raises the list's name into the header then: the name stands right above the bar, so it is under the
- * header by now. The marker is an empty element placed right before the bar: once it has passed the bar's pinned line,
- * the bar is pinned. A scroll listener rather than an intersection observer, because a jump (a letter of the rail, a
- * restored scroll) moves the marker from below the screen to above it without ever crossing it.
- */
-function usePinnedBar(active: boolean) {
-  const bar = useRef<HTMLDivElement>(null)
-  const marker = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    const element = bar.current
-    const start = marker.current
-    if (!active || !element || !start) return
-    let line = 0
-    let frame = 0
-    let pinned: boolean | undefined
-    const update = () => {
-      frame = 0
-      const now = start.getBoundingClientRect().top < line
-      if (now === pinned) return
-      pinned = now
-      element.toggleAttribute("data-stuck", now)
-      raiseHeaderTitle(now)
-    }
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    const measure = () => {
-      line = pinnedLine(element)
-      update()
-    }
-    measure()
-    // Capture catches a scroll of any element, whichever box ends up scrolling the page.
-    document.addEventListener("scroll", schedule, { capture: true, passive: true })
-    window.addEventListener("resize", measure)
-    return () => {
-      document.removeEventListener("scroll", schedule, { capture: true })
-      window.removeEventListener("resize", measure)
-      cancelAnimationFrame(frame)
-      raiseHeaderTitle(false)
-    }
-  }, [active])
-  return { bar, marker }
-}
 
 const LIBRARY_ID = "wiki-hero-library"
 
@@ -86,7 +40,8 @@ export function HeroDirectory() {
   const [searchParams] = useSearchParams()
   const library = useHeroDirectory()
   const { query, changes, heroes, selected, counts, visibleHeroes, hasFilters, toggleFilter, clearFilters } = library
-  const pinned = usePinnedBar(layout === "compact")
+  // The list's name stands right above the bar, so it is under the header by the time the bar pins: it rises into it.
+  const pinned = usePinnedFilterBar(layout === "compact", raiseHeaderTitle)
   const finder = useRef<HTMLDivElement>(null)
   // A preview on resting the pointer only helps a mouse.
   const hovers = useMediaQuery("(hover: hover) and (pointer: fine)")

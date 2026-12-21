@@ -31,25 +31,17 @@ export function ChoiceRow<T extends string | null>({
   className,
   size,
   fill,
-  wrap,
   label,
   value,
   choices,
   onChoose,
   replace,
   current = "true",
-}: ChoiceProps<T> & { className: string; size?: string; fill?: string; wrap?: boolean; current?: "page" | "true" }) {
+}: ChoiceProps<T> & { className: string; size?: string; fill?: string; current?: "page" | "true" }) {
   const links = choices.some(({ to }) => to != null)
   const Row = links ? "nav" : "div"
   return (
-    <Row
-      className={className}
-      data-size={size}
-      data-fill={fill}
-      data-wrap={wrap || undefined}
-      role={links ? undefined : "group"}
-      aria-label={label}
-    >
+    <Row className={className} data-size={size} data-fill={fill} role={links ? undefined : "group"} aria-label={label}>
       {choices.map(({ key, name, to, label: said, title }) => {
         const marks = said ? { "aria-label": said, "data-mark": "" } : { title }
         const choice =

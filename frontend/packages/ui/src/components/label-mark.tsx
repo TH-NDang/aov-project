@@ -1,5 +1,6 @@
 import { useRef, useState } from "react"
 import { cn } from "@aov/ui/lib/utils"
+import { InfoPip } from "./info-pip"
 import { LabelMarkGlyphArt, type LabelMarkGlyph } from "./label-mark-glyphs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip"
 import "./label-mark.css"
@@ -41,17 +42,6 @@ export const RESULT_FACES = {
 
 const GLYPH_SIZE = { small: 20, large: 44 } as const
 const SOCKET_SIZE = { small: 18, large: 34 } as const
-
-/** The small round "i" on a mark's corner that says pressing or pointing at it tells more. */
-function InfoPip() {
-  return (
-    <svg viewBox="0 0 10 10" className="aov-mark-pip" aria-hidden="true">
-      <circle cx="5" cy="5" r="4.6" />
-      <circle cx="5" cy="2.9" r="0.85" className="aov-mark-pip-ink" />
-      <rect x="4.25" y="4.2" width="1.5" height="3.6" rx="0.6" className="aov-mark-pip-ink" />
-    </svg>
-  )
-}
 
 /**
  * A short label drawn as a mark of the game, in one of three looks. Only the picture: a screen reader hears nothing
@@ -97,11 +87,11 @@ export function LabelMark({
           </span>
           <span className="aov-mark-ribbon">
             <span className="aov-mark-word">{word}</span>
-            {pip && <InfoPip />}
+            {pip && <InfoPip className="aov-mark-pip" />}
           </span>
         </>
       )}
-      {pip && look !== "ribbon" && <InfoPip />}
+      {pip && look !== "ribbon" && <InfoPip className="aov-mark-pip" />}
     </span>
   )
 }

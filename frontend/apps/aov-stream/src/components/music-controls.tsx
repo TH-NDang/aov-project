@@ -4,6 +4,7 @@ import { music } from "./music-session"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
 import { useMusic } from "./use-music"
+import { Tip } from "./stream-tip"
 import "./music-controls.css"
 
 const heard = ({ player }: MusicView) => player === "PLAYING" || player === "WAITING" || player === "OPENING"
@@ -32,17 +33,18 @@ function Press({
   solid?: boolean
 }) {
   return (
-    <button
-      type="button"
-      className={big ? "hub-music-press hub-music-press-big" : "hub-music-press"}
-      title={label}
-      aria-label={label}
-      aria-pressed={on}
-      data-solid={solid || big || undefined}
-      onClick={onPress}
-    >
-      <StreamIcon name={icon} size={big ? 22 : 18} />
-    </button>
+    <Tip label={label}>
+      <button
+        type="button"
+        className={big ? "hub-music-press hub-music-press-big" : "hub-music-press"}
+        aria-label={label}
+        aria-pressed={on}
+        data-solid={solid || big || undefined}
+        onClick={onPress}
+      >
+        <StreamIcon name={icon} size={big ? 22 : 18} />
+      </button>
+    </Tip>
   )
 }
 
@@ -200,16 +202,17 @@ export function MusicControls({ compact }: { compact: boolean }) {
         <Bars />
         <NowPlaying />
         {video && (
-          <a
-            className="hub-music-press"
-            href={watchOnYouTube(video)}
-            target="_blank"
-            rel="noreferrer"
-            title={text("Mở trên YouTube", "Open on YouTube")}
-            aria-label={text("Mở trên YouTube", "Open on YouTube")}
-          >
-            <StreamIcon name="external" size={16} />
-          </a>
+          <Tip label={text("Mở trên YouTube", "Open on YouTube")}>
+            <a
+              className="hub-music-press"
+              href={watchOnYouTube(video)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={text("Mở trên YouTube", "Open on YouTube")}
+            >
+              <StreamIcon name="external" size={16} />
+            </a>
+          </Tip>
         )}
         {list}
         {fold}

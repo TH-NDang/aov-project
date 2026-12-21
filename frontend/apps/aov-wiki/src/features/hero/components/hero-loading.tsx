@@ -1,6 +1,7 @@
 import { type CSSProperties } from "react"
 import { useLocation, useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { WikiFilterBarWaiting } from "../../../components/wiki-filter-bar"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import { HeroDetailLayout } from "../../../layout/wiki-library-layout"
@@ -13,7 +14,6 @@ import "./hero-card.css"
 import "../pages/hero-directory.css"
 import "../pages/hero-detail.css"
 import "./hero-loading.css"
-import "./hero-filter-bar.css"
 
 /** Enough cards to fill the first screens at every column count, in the grid and the card shape of the loaded list. */
 const SKELETON_CARDS = 30
@@ -88,13 +88,7 @@ export function HeroDirectoryLoading() {
         {compact ? (
           <>
             <header className="wiki-hero-list-head">{heading}</header>
-            <div className="wiki-hero-bar" data-under-header aria-hidden="true">
-              <div className="wiki-hero-bar-plate">
-                {Array.from({ length: 4 }, (_, index) => (
-                  <span key={index} className="wiki-hero-bar-button" data-skeleton="" />
-                ))}
-              </div>
-            </div>
+            <WikiFilterBarWaiting fields={4} />
           </>
         ) : (
           <div className="wiki-hero-finder" aria-hidden="true" inert>

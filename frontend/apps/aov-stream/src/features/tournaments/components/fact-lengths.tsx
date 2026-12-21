@@ -17,6 +17,7 @@ import { FactRow } from "./fact-row"
 import { FactWords } from "./fact-words"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
+import { Tip } from "../../../components/stream-tip"
 import "./fact-lengths.css"
 
 /** The games whose length is known that a chart of them needs. */
@@ -72,18 +73,21 @@ function Minutes({ data }: { data: StatsData }) {
     <div className="tn-fact-minutes" style={{ "--columns": columns.length } as CSSProperties} aria-hidden="true">
       {columns.map(({ minute, games }) =>
         games.length ? (
-          <Link
+          <Tip
             key={minute}
-            to={statsHref(data.view.id, { question: { min: minute, max: minute }, scope: data.period?.key })}
-            title={text(
+            label={text(
               `${minute} phút: ${gamesText(games.length, text, languageTag)}`,
               `${minute} minutes: ${gamesText(games.length, text, languageTag)}`,
             )}
-            style={{ "--share": games.length / most, "--column": minute - first + 1 } as CSSProperties}
-            tabIndex={-1}
           >
-            <i />
-          </Link>
+            <Link
+              to={statsHref(data.view.id, { question: { min: minute, max: minute }, scope: data.period?.key })}
+              style={{ "--share": games.length / most, "--column": minute - first + 1 } as CSSProperties}
+              tabIndex={-1}
+            >
+              <i />
+            </Link>
+          </Tip>
         ) : null,
       )}
       {ticks.map((minute, at) => (

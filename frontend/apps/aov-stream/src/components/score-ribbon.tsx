@@ -1,3 +1,4 @@
+import { MaybeLogos } from "./maybe-logos"
 import { useMemo } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
@@ -16,6 +17,7 @@ import type { ScheduleGroup } from "../lib/match-schedule"
 import { dayMonthInZone } from "../lib/match-time"
 import { shortCompetitionName } from "../lib/season-name"
 import { useNow } from "../lib/use-now"
+import { Tip } from "./stream-tip"
 import "./score-ribbon.css"
 
 /** Matches the ribbon holds: those ahead, then the latest results. The whole schedule is one press away. */
@@ -114,10 +116,12 @@ function Score({ entry, live }: { entry: CompetitionMatch; live: boolean }) {
     >
       <span className="tn-score-head">
         {live ? <MatchTime entry={entry} dayNamed /> : <MatchStatus entry={entry} dayNamed />}
-        <span className="tn-score-event" title={tournament.name}>
-          <CompetitionArt content={competition.content} />
-          <span className="sr-only">{shortCompetitionName(competition)}</span>
-        </span>
+        <Tip label={tournament.name} cut>
+          <span className="tn-score-event">
+            <CompetitionArt content={competition.content} />
+            <span className="sr-only">{shortCompetitionName(competition)}</span>
+          </span>
+        </Tip>
       </span>
       {matchSides(entry, languageTag).map((team) => (
         <span
@@ -130,9 +134,11 @@ function Score({ entry, live }: { entry: CompetitionMatch; live: boolean }) {
           {team.known ? (
             <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
           ) : (
-            <i aria-hidden="true" />
+            <MaybeLogos teams={team.maybe} className="tn-score-blank" />
           )}
-          <strong title={team.fullName}>{team.brief}</strong>
+          <Tip label={team.fullName} cut>
+            <strong>{team.brief}</strong>
+          </Tip>
           {team.score != null && <b>{team.score}</b>}
         </span>
       ))}

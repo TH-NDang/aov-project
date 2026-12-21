@@ -20,6 +20,7 @@ import { shortCompetitionName } from "../../../lib/season-name"
 import { useKeptRows } from "../../../lib/use-kept-rows"
 import { useNow } from "../../../lib/use-now"
 import { MatchRow, matchStatus } from "./match-row"
+import { Tip } from "../../../components/stream-tip"
 
 /** Matches shown before the reader scrolls for more. */
 const STEP = 40
@@ -154,7 +155,9 @@ function UndecidedRow({ entry, count, unpaired }: Undecided) {
   return (
     <Link className="tn-fixture-undecided" to={`/competitions/${entry.competition.id}?tab=matches`}>
       <CompetitionArt content={entry.competition.content} />
-      <strong title={tournament.name}>{shortCompetitionName(entry.competition)}</strong>
+      <Tip label={tournament.name} cut>
+        <strong>{shortCompetitionName(entry.competition)}</strong>
+      </Tip>
       <span>{counted(count, text, unpaired)}</span>
       <StreamIcon name="chevronRight" size={16} />
     </Link>

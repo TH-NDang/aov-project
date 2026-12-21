@@ -73,7 +73,7 @@
   align-items: center;
   gap: 10px;
 }
-.wiki-hero-sort-option:has(.wiki-hero-sort-check) .wiki-hero-sort-option-name {
+.wiki-hero-sort-option[data-chosen] .wiki-hero-sort-option-name {
   color: var(--aov-accent);
 }
 .wiki-hero-sort-check {
@@ -91,7 +91,7 @@
 .wiki-hero-sort-option-name .wiki-hero-sort-select-mark {
   color: var(--aov-muted);
 }
-.wiki-hero-sort-option:has(.wiki-hero-sort-check) .wiki-hero-sort-select-mark {
+.wiki-hero-sort-option[data-chosen] .wiki-hero-sort-select-mark {
   color: var(--aov-accent);
 }
 

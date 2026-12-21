@@ -45,10 +45,8 @@
   font-variant-numeric: tabular-nums;
 }
 .wiki-skin-toolbar[data-stuck] {
-  /* The same glass as the bar above it, so the two read as one frosted band over the list. */
-  background: color-mix(in srgb, var(--aov-wiki-bar) 58%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
+  /* Solid like the bar above it, so the two read as one band over the list. */
+  background: var(--aov-wiki-bar);
 }
 .wiki-skin-toolbar[data-stuck]::after {
   content: "";
@@ -191,120 +189,9 @@
   text-underline-offset: 3px;
 }
 
-/* Compact layout: the hero list across the row and one button for the rest, whose choices show below as chips. */
-.wiki-skin-toolbar-compact {
-  margin-top: -8px;
-  margin-bottom: 0;
-}
-.wiki-skin-toolbar-compact .wiki-skin-filter {
-  min-width: 0;
-  flex: 1 1 0;
-}
-.wiki-skin-toolbar-compact .wiki-skin-hero-trigger {
-  max-width: none;
-}
 /* The chosen hero's face keeps its round size beside the name. */
 .wiki-skin-hero-trigger > .wiki-skin-filter-art {
   flex: none;
-}
-
-.wiki-skin-status {
-  display: grid;
-  min-width: 0;
-  min-height: 36px;
-  margin-bottom: 8px;
-}
-/* One row that scrolls sideways when the chosen filters are long. */
-.wiki-skin-result {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 calc(-1 * var(--wiki-gutter));
-  overflow-x: auto;
-  padding: 4px var(--wiki-gutter);
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-  scrollbar-width: none;
-  white-space: nowrap;
-}
-.wiki-skin-chip {
-  position: relative;
-  display: inline-flex;
-  height: 32px;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--wiki-edge);
-  border-radius: var(--aov-radius-pill);
-  padding: 0 10px 0 4px;
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent-strong);
-  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
-  white-space: nowrap;
-}
-
-/* The control keeps its 32px look (DESIGN-TOKENS) while its tap area reaches the 36px minimum. */
-.wiki-skin-chip::after {
-  content: "";
-  position: absolute;
-  inset: -2px 0;
-}
-/* The chip is 32px high and its touch target 40px. */
-.wiki-skin-chip::before {
-  content: "";
-  position: absolute;
-  inset: -4px 0;
-}
-.wiki-skin-chip > svg {
-  flex: none;
-}
-.wiki-skin-sheet {
-  display: grid;
-  gap: 18px;
-}
-.wiki-skin-sheet-field {
-  display: grid;
-  min-width: 0;
-  gap: 8px;
-}
-.wiki-skin-sheet-field > span {
-  color: var(--aov-muted);
-  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
-}
-.wiki-skin-sheet .wiki-skin-filter {
-  height: 44px;
-}
-.wiki-skin-sheet-choices {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-/* Three long names do not fit one row of a phone, and two beside one would leave the third alone. */
-.wiki-skin-sheet-choices[data-count="3"] {
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (min-width: 560px) {
-  .wiki-skin-sheet-choices[data-count="3"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-/* Five choices in two columns: the last one takes the whole row rather than stand alone. */
-.wiki-skin-sheet-choices[data-count="5"] > button:last-child {
-  grid-column: 1 / -1;
-}
-.wiki-skin-sheet-choices > button {
-  min-height: 44px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-control);
-  padding: 6px 10px;
-  color: var(--aov-text-soft);
-  font: 400 0.875rem/1.25rem var(--wiki-font-reading);
-  text-align: left;
-}
-.wiki-skin-sheet-choices > button[aria-pressed="true"] {
-  border-color: var(--wiki-edge);
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent-strong);
 }
 
 /* ---------- Heroes and their skins ---------- */
@@ -380,8 +267,7 @@
   scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
-.wiki-skin-strip::-webkit-scrollbar,
-.wiki-skin-result::-webkit-scrollbar {
+.wiki-skin-strip::-webkit-scrollbar {
   display: none;
 }
 .wiki-skin-strip[data-dragging] {
@@ -550,15 +436,6 @@
 .wiki-skin-filter.wiki-skeleton {
   width: 112px;
   border-color: transparent;
-}
-.wiki-skin-toolbar-compact .wiki-skin-filter.wiki-skeleton {
-  width: auto;
-}
-.wiki-skin-sheet-skeleton {
-  width: 84px;
-  height: 40px;
-  flex: none;
-  border-radius: var(--aov-radius-control);
 }
 .wiki-skin-state {
   display: grid;

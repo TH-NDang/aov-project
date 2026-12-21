@@ -332,11 +332,17 @@ test("the heroes a team played stand in lane order, with an empty place where no
   )
 })
 
-test("used heroes stop at the last possible game, which says so", () => {
+test("used heroes stop at game 7 of a BO7, which says so", () => {
   const seven = of([...SGP_BME, { ...SGP_BME[5]!, number: 7, zero: 14000, draft: [13500, 13900] }])
   assert.deepEqual(usedBefore(seven, seven.chapters[6]!), [])
   assert.equal(picksAgain(seven, seven.chapters[6]!), true)
   assert.equal(picksAgain(seven, seven.chapters[5]!), false)
+})
+
+test("the last game of a BO5 keeps every used hero locked", () => {
+  const five = of(SGP_BME.slice(0, 5), 5)
+  assert.equal(picksAgain(five, five.chapters[4]!), false)
+  assert.equal(heroes(usedBefore(five, five.chapters[4]!), "A").length, 20)
 })
 
 test("used heroes are told where nobody knows which game would be the last", () => {

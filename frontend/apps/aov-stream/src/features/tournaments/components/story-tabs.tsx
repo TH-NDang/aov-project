@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react"
+import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
@@ -89,6 +90,7 @@ export function StoryTabs({ match, phone }: { match: WatchMatch; phone: boolean 
                     )}
                   </span>
                 )}
+                {length != null && <StreamIcon name="timer" size={12} />}
                 {length == null ? "–" : clock(length)}
               </small>
             </span>

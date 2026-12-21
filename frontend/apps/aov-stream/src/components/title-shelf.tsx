@@ -9,6 +9,7 @@ import { Stage } from "./stage"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
 import { Trophy, TrophyPaints } from "./trophy"
+import { Tip } from "./stream-tip"
 import "./title-shelf.css"
 
 const SHELF_NAMES: Record<NonNullable<Shelf["key"]>, readonly [string, string]> = {
@@ -104,9 +105,11 @@ function Piece({ title, size, team }: { title: Title; size: Size; team: boolean 
         </span>
       </span>
       <div className="ts-words">
-        <strong title={name}>
-          {competitionId && competition ? <Link to={`/competitions/${competitionId}`}>{shown}</Link> : shown}
-        </strong>
+        <Tip label={name} cut>
+          <strong>
+            {competitionId && competition ? <Link to={`/competitions/${competitionId}`}>{shown}</Link> : shown}
+          </strong>
+        </Tip>
         {alone && competition?.startsOn && <span>{dayRange(competition.startsOn, competition.endsOn)}</span>}
         {team && winner && (
           <span className="ts-team">

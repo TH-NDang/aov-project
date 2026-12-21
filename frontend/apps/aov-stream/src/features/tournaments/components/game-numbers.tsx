@@ -4,6 +4,7 @@ import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
 import { sideFigures, type SideFigure } from "../../../lib/end-stats"
 import { laneName } from "../../../lib/feed-words"
 import { LANES, referenceName, seriesSides } from "../../../lib/tournament-model"
@@ -126,11 +127,13 @@ function PlayerRow({
         </small>
       </span>
       <span className="tn-numbers-kda">
-        <strong title={text("Hạ gục / Chết / Hỗ trợ", "Kills / Deaths / Assists")}>{kdaText(stats)}</strong>
+        <Tip label={text("Hạ gục / Chết / Hỗ trợ", "Kills / Deaths / Assists")}>
+          <strong>{kdaText(stats)}</strong>
+        </Tip>
         {ratio != null && (
-          <small title={text("(Hạ gục + Hỗ trợ) / Chết", "(Kills + Assists) / Deaths")}>
-            KDA {ratio.toLocaleString(languageTag, { maximumFractionDigits: 1 })}
-          </small>
+          <Tip label="KDA" line={text("(Hạ gục + Hỗ trợ) / Chết", "(Kills + Assists) / Deaths")}>
+            <small>KDA {ratio.toLocaleString(languageTag, { maximumFractionDigits: 1 })}</small>
+          </Tip>
         )}
       </span>
       <Meter value={stats?.damageDealt} most={most.dealt} label={text("Sát thương gây ra", "Damage dealt")} />

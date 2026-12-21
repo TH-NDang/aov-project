@@ -114,18 +114,28 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   giác xám, tên, nhãn "Mới" cho mục bản đang áp dụng có đổi, như sidebar. Mục đang xem có viền xám sáng và dấu vàng như sidebar; chọn một mục
   thì tấm đóng.
 - Nền: trên wide các trang danh sách có nền đặc. Trên điện thoại, mọi trang thư viện trừ trang một chế độ (`clear`) để
-  thanh trong suốt, trên phần trưng bày hoặc trên chính trang, rồi phủ kính mờ dần (nền tối 58% và blur, vẫn thấy trang
-  bên dưới) trong 100px cuộn đầu tiên; phần ghim ngay dưới (thanh lọc Tướng, bộ lọc Trang phục) dùng cùng lớp kính. Trang chủ, trang tướng, trang một chế độ và các trang không thuộc thư viện bắt
+  thanh trong suốt, trên phần trưng bày hoặc trên chính trang, rồi đặc dần trong 100px cuộn đầu tiên thành nền tối đặc,
+  không còn thấy trang bên dưới (chủ dự án 20/12/2026: lớp kính 58% trông mờ mờ); phần ghim ngay dưới (thanh lọc chung
+  của các trang danh sách) cũng đặc cùng màu. Trang chủ, trang tướng, trang một chế độ và các trang không thuộc thư viện bắt
   đầu trong suốt rồi đặc dần trong 100px cuộn đầu tiên; ảnh mở đầu của trang chủ và trang tướng nằm ngay dưới header.
   Ở biến thể `hero` (trang tướng, trang một chế độ) mỗi nút có đĩa nền mờ riêng.
 - Ẩn khi cuộn: header trượt lên khỏi màn hình khi người đọc cuộn trang xuống và hiện lại khi kéo lên một chút, khi về
   gần đầu trang hoặc gần cuối trang (`useHeaderTuck` trong `wiki-header.tsx`, dùng `useScrollTuck` của `@aov/ui` với
   `whileTyping: false`, nên gõ chữ trong trang không làm header ẩn). Header và thanh đáy đọc chung một lần cuộn
   (`useScrollTuck` là một kho dùng chung), nên hai thanh ẩn và hiện cùng một khung hình. Header không ẩn khi màn tìm
-  kiếm đang mở, khi menu "⋯" hay menu của trang riêng đang mở, và hiện lại khi bàn phím đưa tiêu điểm vào nó. Header
-  đặt `data-wiki-header-tucked` lên thẻ gốc; các phần ghim dưới header (thanh lọc Tướng, bộ lọc Trang phục, hàng chip
-  Video, ô build, dãy tab chế độ, thanh mục bản cập nhật, mục lục bản đồ) mang `data-under-header` và dính ở
-  `--wiki-sticky-top`, nên lên sát mép trên khi header ẩn, không hở cũng không chồng.
+  kiếm đang mở, khi menu "⋯" hay menu của trang riêng đang mở, và hiện lại khi bàn phím đưa tiêu điểm vào nó
+  (`useKeyboardFocus` đọc tiêu điểm lúc nó vào hay rời header, không dùng `:has(:focus-visible)` trong CSS: luật đó
+  làm cả trang tính lại kiểu mỗi lần tiêu điểm đổi). Header đặt `data-wiki-header-tucked` lên thẻ gốc; các phần ghim
+  dưới header (thanh lọc chung của Tướng, Trang phục, Kho trang bị và Video, hàng chip Video trên wide, ô build, dãy tab chế độ, thanh mục bản cập nhật, mục
+  lục bản đồ) mang `data-under-header` và dính ở
+  `--wiki-sticky-top`, nên lên sát mép trên khi header ẩn, không hở cũng không chồng. Giá trị lúc ẩn chỉ đặt trên các
+  phần mang `data-under-header` (`:root[data-wiki-header-tucked] [data-under-header]`), không đặt trên thẻ gốc: biến
+  CSS đổi ở thẻ gốc thì mọi phần tử của trang thừa hưởng, trình duyệt phải tính lại kiểu cả trang ở mỗi lần header ẩn
+  hay hiện, làm danh sách tướng khựng trên điện thoại (đo 20/12/2026: khoảng 85-250ms trên laptop mỗi lần). Thanh đáy
+  cũng vậy: nó chỉ đánh dấu `data-phone-dock-tucked` lên thẻ gốc, các nút nổi trượt theo bằng luật khớp đúng lớp của
+  chúng (`phone-dock.css`). `pnpm lint` (`lint/under-header.ts`) báo mọi phần dính ở `--wiki-sticky-top` mà thiếu
+  `data-under-header`: thiếu dấu thì phần đó vẫn chừa chỗ cho header đã ẩn, hở một dải trên đầu (thanh lọc Trang phục
+  trên điện thoại, 20/12/2026).
 - Chuyển động ẩn/hiện chỉ dùng `transform` (220ms): header trượt bằng `translateY(-100%)`, chỉ có transform khi đang
   ẩn (transform lúc hiện sẽ giữ màn tìm kiếm `position: fixed` bên trong header); `--wiki-sticky-top` của các phần ghim
   đổi ngay, rồi `turnHeader` cho từng phần mà nó dời một hoạt ảnh từ chỗ cũ về chỗ mới (FLIP, Web Animations,
@@ -135,7 +145,8 @@ Một hàng cao 48px (`WikiHeaderCompact`):
 - Tiêu đề mượn: một trang có thể cho header mượn tên danh sách của nó (`useLendHeaderTitle` trong
   `wiki-header-title.ts`). Khi tên danh sách trên trang đã cuộn khuất dưới header (`raiseHeaderTitle`), tên trang ở
   giữa header chìm xuống và tên danh sách kèm số mục nổi lên thay chỗ (chỉ transform và độ mờ); cuộn lên lại thì đổi
-  ngược. Hiện dùng ở danh sách Tướng: "Tướng" thành "Tất cả tướng 130" hay "Kết quả 34/130 tướng".
+  ngược. Hiện dùng ở danh sách Tướng ("Tướng" thành "Tất cả tướng 130" hay "Kết quả 34/130 tướng") và Trang phục trên
+  điện thoại ("Tất cả trang phục" hay "Kết quả" kèm số).
 - Nút cao 40px, vòng nền hiện khi rê chuột hoặc khi tấm của nút đang mở.
 
 ### Menu "⋯"

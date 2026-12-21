@@ -3,7 +3,7 @@ import "./choice-track.css"
 
 /**
  * A switch between parts of a page, or between ways to look at one: a track, what is in view raised on it. What a list
- * is ordered by or measured in is chosen among words instead (`ChoiceWords`).
+ * is ordered by is chosen in a menu instead (`ChoiceMenu`).
  */
 export function ChoiceTrack<T extends string | null>({
   size,

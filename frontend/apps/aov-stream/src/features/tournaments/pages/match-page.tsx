@@ -17,7 +17,7 @@ import { matchSides } from "../../../lib/match-schedule"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { useNow } from "../../../lib/use-now"
 import { MatchCrew, MvpFact } from "../components/competition-people"
-import { MatchBar, MatchHead, SeriesTrack } from "../components/match-head"
+import { MatchBar, MatchHead } from "../components/match-head"
 import { matchStateLabels, matchStatus } from "../components/match-row"
 import { FilmNumbers } from "../components/film-numbers"
 import { MatchGames, MatchNotes } from "../components/match-games"
@@ -25,6 +25,7 @@ import { MatchGlances } from "../components/match-glances"
 import { NameGlances } from "../components/name-glances"
 import { SeriesDraft } from "../components/series-draft"
 import { TeamsBefore } from "../components/teams-before"
+import { MatchWay } from "../components/match-way"
 import { useMatch } from "../components/use-match"
 import { useMatchWatch, useRoom } from "../components/use-match-watch"
 import { RoomStandIn, WatchRoom } from "../components/watch-room"
@@ -94,7 +95,7 @@ export function MatchPage() {
     />
   )
   return (
-    <StreamShell>
+    <StreamShell ownTop={match.loading || !!head}>
       <MatchGlances>
         <NameGlances view={entry?.competition}>
           <StreamHead
@@ -163,7 +164,6 @@ export function MatchPage() {
                         )
                       }
                       more={scored && mvp && <MvpFact honour={honour} player={mvp} />}
-                      foot={list.length > 0 && <SeriesTrack games={list} />}
                     />
                   )}
                 </div>
@@ -178,6 +178,7 @@ export function MatchPage() {
                   !coming && (
                     <>
                       {/* Before a match, how the teams came into it is what there is to read; after it, its games are. */}
+                      {entry && !scored && <MatchWay entry={entry} />}
                       {entry && !scored && <TeamsBefore entry={entry} />}
                       <MatchGames match={match} />
                       {list.length > 1 && (

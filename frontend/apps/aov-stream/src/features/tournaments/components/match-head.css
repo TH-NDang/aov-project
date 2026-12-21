@@ -241,6 +241,9 @@
   line-height: 20px;
 }
 .tn-track small {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 12px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;

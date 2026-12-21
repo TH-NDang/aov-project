@@ -218,14 +218,22 @@ export interface UsedGame {
   B: (Selection | null)[]
 }
 
-/** Whether a game is the last its series can have, in which each team may again pick the heroes it played before. */
+/** The shortest series whose last game opens every hero again: a best-of-seven's game seven, never a BO3's or BO5's. */
+export const OPEN_LAST_GAME_FROM = 7
+
+/**
+ * Whether a game is the last of a series long enough to open every hero again, in which each team may again pick the
+ * heroes it played before.
+ */
 export function picksAgain(story: Story, chapter: Chapter): boolean {
-  return !chapter.game.series.repeatPicksAllowed && story.bestOf > 1 && chapter.number >= story.bestOf
+  return (
+    !chapter.game.series.repeatPicksAllowed && story.bestOf >= OPEN_LAST_GAME_FROM && chapter.number >= story.bestOf
+  )
 }
 
 /**
  * The games before one, with the heroes each team played, while it may not pick them again: not where repeats are
- * allowed, nor in the last possible game. Of a game that is not published nobody can say whom it took, so after one
+ * allowed, nor in game seven of a best-of-seven. Of a game that is not published nobody can say whom it took, so after one
  * there are none.
  */
 export function usedBefore(story: Story, chapter: Chapter): UsedGame[] {
