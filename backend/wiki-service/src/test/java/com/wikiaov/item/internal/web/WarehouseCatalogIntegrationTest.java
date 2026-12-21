@@ -846,6 +846,42 @@ class WarehouseCatalogIntegrationTest {
                 null, 200);
     }
 
+    @Test
+    void anEntryTheGameRemovedStaysReadableWithThePatchThatRemovedIt() throws Exception {
+        var value = create("arcana", "retired-stone", arcanaContent());
+        var published = send(post(draftPath("arcana", value) + "/publish"), Map.of("expectedVersion", 1), 200);
+        UUID removalPatch = UUID.randomUUID();
+        UUID removalVariant = UUID.randomUUID();
+        jdbc.sql(
+                "INSERT INTO patch.game_patch(id,code,created_at,created_by_issuer,created_by_subject) VALUES(?,?,now(),'test','editor')")
+                .params(removalPatch, "removal-" + removalPatch).update();
+        jdbc.sql(
+                "INSERT INTO patch.patch_variant(id,patch_id,ruleset_id,variant_code,ruleset_ordinal,status,published_at,created_at) VALUES(?,?,?,'standard',98,'PUBLISHED',now(),now())")
+                .params(removalVariant, removalPatch, RULESET).update();
+        when(contexts.variant(removalVariant))
+                .thenReturn(new PatchVariantReference(removalVariant, removalPatch, RULESET, null, 98, true));
+        when(contexts.patchCode(removalVariant)).thenReturn("2021-07-06");
+        var removal = new HashMap<String, Object>();
+        removal.put("patchVariantId", removalVariant);
+        removal.put("toRevisionId", map(published.get("revision")).get("id"));
+        removal.put("kinds", List.of("REMOVED"));
+        removal.put("translations", List.of(Map.of("locale", "vi-VN", "text", "Bị loại khỏi game")));
+        removal.put("sourceUrl", "https://example.com/removal");
+        send(post(ROOT + "/arcana/" + value.get("id") + "/changes"), removal, 201);
+
+        when(contexts.resolve(eq("VN"), any())).thenReturn(new GameplayContext(UUID.randomUUID(), "VN", RULESET,
+                "warehouse-tests", removalPatch, "removal", removalVariant, 98, Instant.now()));
+        var rows = (List<?>) send(get("/api/wiki/v1/arcana/removed"), null, 200).get("items");
+        assertThat(rows).hasSize(1);
+        assertThat(map(rows.getFirst())).containsEntry("removedInPatchVariantId", removalVariant.toString())
+                .containsEntry("removedInPatchCode", "2021-07-06");
+        assertThat(map(map(rows.getFirst()).get("entry"))).containsEntry("code", "retired-stone");
+
+        when(contexts.resolve(eq("VN"), any())).thenReturn(new GameplayContext(UUID.randomUUID(), "VN", RULESET,
+                "warehouse-tests", PATCH, "baseline", VARIANT, 1, Instant.now()));
+        assertThat(number(send(get("/api/wiki/v1/arcana/removed"), null, 200), "totalElements")).isZero();
+    }
+
     private Map<String, Object> orderNode(Map<String, Object> entry, long version) {
         return Map.of("id", entry.get("id"), "revisionId", map(entry.get("revision")).get("id"), "expectedVersion",
                 version);
