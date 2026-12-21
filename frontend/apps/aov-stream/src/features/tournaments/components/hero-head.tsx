@@ -9,6 +9,7 @@ import { gamesText, laneName } from "../../../lib/feed-words"
 import { laneCounts, type HeroRecord } from "../../../lib/hero-model"
 import { verdict, type HeroFate } from "../../../lib/hero-page-model"
 import { wikiSlugsQuery } from "../../../lib/reference-api"
+import { shareText } from "../../../lib/shares"
 import { statsHref } from "../../../lib/statistics-routes"
 import { wikiEntryUrl } from "../../../lib/wiki-links"
 import { FateBar, FateLegend } from "./fate-bar"
@@ -80,6 +81,73 @@ function Verdict({ data, record, fate }: Props) {
   )
 }
 
+/** One figure of the head: a large number, the word under it, what it counts in a tip, and the games it opens. */
+function Figure({ value, unit, tip, to }: { value: string; unit: string; tip: string; to?: string }) {
+  const inner = (
+    <>
+      <b>{value}</b>
+      <small>{unit}</small>
+    </>
+  )
+  return (
+    <Tip label={tip}>
+      {to ? (
+        <Link className="tn-hh-figure" to={to}>
+          {inner}
+        </Link>
+      ) : (
+        <span className="tn-hh-figure" tabIndex={0}>
+          {inner}
+        </span>
+      )}
+    </Tip>
+  )
+}
+
+/** What became of the hero in four figures: how often it was there, picked, won and lost, and banned. */
+function Figures({ data, record, fate }: Props) {
+  const { text, languageTag } = useStreamLocale()
+  const to = waysOf(data, record)
+  const number = (value: number) => value.toLocaleString(languageTag)
+  const { games, present, picks, wins, losses, bans, shown } = fate
+  return (
+    <div className="tn-hh-figures">
+      <Figure
+        value={shareText(present, games)}
+        unit={text("có mặt", "seen")}
+        tip={text(
+          `Có mặt ${number(present)} trong ${number(games)} ván`,
+          `Seen in ${number(present)} of ${number(games)} games`,
+        )}
+      />
+      <Figure
+        value={number(picks)}
+        unit={text("được chọn", "picked")}
+        tip={text(`Được chọn ${number(picks)} ván`, `Picked in ${number(picks)} games`)}
+        to={picks ? to.picks : undefined}
+      />
+      {wins + losses > 0 && (
+        <Figure
+          value={`${number(wins)}–${number(losses)}`}
+          unit={text("thắng–thua", "won–lost")}
+          tip={text(
+            `Thắng ${number(wins)}, thua ${number(losses)} ván`,
+            `Won ${number(wins)}, lost ${number(losses)} games`,
+          )}
+        />
+      )}
+      {shown > 0 && (
+        <Figure
+          value={number(bans)}
+          unit={text("bị cấm", "banned")}
+          tip={text(`Bị cấm ${number(bans)} ván`, `Banned in ${number(bans)} games`)}
+          to={bans ? to.bans : undefined}
+        />
+      )}
+    </div>
+  )
+}
+
 /** What became of the hero as one bar, each part of which opens the games it counts. */
 function FateDoors({ data, record, fate }: Props) {
   const { text, languageTag } = useStreamLocale()
@@ -102,12 +170,11 @@ function FateDoors({ data, record, fate }: Props) {
 
 /**
  * A hero on its stage: its name, which leads to the Wiki, the lanes it was played in, and what became of it, in a
- * sentence and as a bar as long as all games counted.
+ * few figures (a sentence where nothing names it) and as a bar as long as all games counted.
  */
 export function HeroHead({ data, record, fate }: Props) {
-  const { text, languageTag } = useStreamLocale()
+  const { languageTag } = useStreamLocale()
   const { hero } = record
-  const games = gamesText(fate.games, text, languageTag)
   const slugs = useQuery(wikiSlugsQuery)
   return (
     <Stage tint={hero.name} lights={[{ src: hero.iconUrl, at: "left" }]} shaded className="tn-hh">
@@ -134,11 +201,14 @@ export function HeroHead({ data, record, fate }: Props) {
         </h2>
         <Lanes data={data} record={record} />
       </div>
-      <Verdict data={data} record={record} fate={fate} />
+      {fate.present > 0 ? (
+        <Figures data={data} record={record} fate={fate} />
+      ) : (
+        <Verdict data={data} record={record} fate={fate} />
+      )}
       <FateDoors data={data} record={record} fate={fate} />
       <div className="tn-hh-foot">
         <FateLegend counted={fate} />
-        <p>{text(`cả thanh là ${games}`, `the whole bar is ${games}`)}</p>
       </div>
     </Stage>
   )

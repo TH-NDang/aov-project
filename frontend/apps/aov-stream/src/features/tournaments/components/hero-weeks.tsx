@@ -181,9 +181,9 @@ export function HeroWeeks({
     <Section
       id="hero-weeks"
       title={text("Qua từng tuần", "Week by week")}
-      note={text(
-        `cột là mọi ván trong tuần, phần tô là ván có ${hero.name}`,
-        `a column is the games of a week, the filled part those with ${hero.name}`,
+      help={text(
+        `Cột là mọi ván trong tuần, phần tô là ván có ${hero.name}`,
+        `A column is the games of a week, the filled part those with ${hero.name}`,
       )}
     >
       <div className="tn-weeks" data-beside={alone || columns.length <= FEW_COLUMNS || undefined}>

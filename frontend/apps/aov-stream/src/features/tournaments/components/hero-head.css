@@ -60,6 +60,36 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.tn-hh-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  align-self: end;
+  gap: 12px 36px;
+  grid-area: verdict;
+}
+.tn-hh-figure {
+  display: grid;
+  border-radius: 6px;
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+.tn-hh-figure > b {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 34px;
+}
+.tn-hh-figure > small {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+a.tn-hh-figure:hover > b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
 .tn-hh-verdict {
   max-width: 68ch;
   margin: 0;
@@ -169,6 +199,15 @@
   .tn-hh-verdict {
     font-size: 15px;
     line-height: 22px;
+  }
+  .tn-hh-figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tn-hh-figure > b {
+    font-size: 22px;
+    line-height: 28px;
   }
   .tn-hh-fate {
     margin-top: 4px;
