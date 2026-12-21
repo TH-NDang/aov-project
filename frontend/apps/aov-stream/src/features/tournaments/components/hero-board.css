@@ -1,0 +1,268 @@
+/*
+ * Every hero in one table. A head row names the two halves (wanted in the draft, then once picked); each cell is a
+ * figure over the words that say what it counts. Lines are told apart by a ground on every other one, not by rules.
+ */
+.tn-hb {
+  min-width: 0;
+  isolation: isolate;
+}
+.tn-hb-table {
+  width: 100%;
+  border-spacing: 0;
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+.tn-hb-table th,
+.tn-hb-table td {
+  padding: 8px 10px;
+  text-align: right;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+/* The second half starts a little apart from the first. */
+.tn-hb-table [data-first] {
+  padding-left: 26px;
+}
+.tn-hb-table thead th {
+  position: sticky;
+  z-index: 2;
+  background: var(--hub-bg);
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-hb-table thead tr:last-child th {
+  top: var(--tn-hb-groups);
+  padding-top: 6px;
+  padding-bottom: 8px;
+  box-shadow: inset 0 -1px var(--hub-border);
+}
+.tn-hb-groups th {
+  top: 0;
+  padding-top: 10px;
+  padding-bottom: 6px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  text-align: center;
+}
+/* The name of a half sits over a hairline as wide as its columns. */
+.tn-hb-groups th[scope="colgroup"] {
+  background:
+    linear-gradient(var(--hub-border), var(--hub-border)) bottom / calc(100% - 10px) 1px no-repeat,
+    var(--hub-bg);
+  background-position: right bottom;
+}
+.tn-hb-table {
+  --tn-hb-groups: 32px;
+}
+.tn-hb-table thead th:is(:nth-child(2), .tn-hb-face + th) {
+  text-align: left;
+}
+.tn-hb-table thead a,
+.tn-hb-table thead th > span {
+  display: inline-flex;
+  color: inherit;
+}
+.tn-hb-table thead a:hover,
+.tn-hb-table thead [aria-sort="descending"] {
+  color: var(--hub-text);
+}
+.tn-hb-table thead [aria-sort="descending"] > a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--hub-accent);
+}
+/* Every other line on a ground of its own, its ends rounded. */
+.tn-hb-table tbody tr:nth-child(odd) > * {
+  background: var(--hub-surface);
+}
+.tn-hb-table tbody tr > :first-child {
+  border-radius: var(--hub-radius-sm) 0 0 var(--hub-radius-sm);
+}
+.tn-hb-table tbody tr > :last-child {
+  border-radius: 0 var(--hub-radius-sm) var(--hub-radius-sm) 0;
+}
+/*
+ * The line pointed at, or last touched on a phone, is lit across with a ring round it, so its figures read as one
+ * line however far apart they stand.
+ */
+.tn-hb-table tbody tr:is(:hover, [data-marked]) > * {
+  background: color-mix(in srgb, var(--hub-accent) 14%, var(--hub-bg));
+  box-shadow:
+    inset 0 1px var(--hub-accent-border),
+    inset 0 -1px var(--hub-accent-border);
+}
+.tn-hb-table tbody tr:is(:hover, [data-marked]) > :first-child {
+  box-shadow:
+    inset 0 1px var(--hub-accent-border),
+    inset 0 -1px var(--hub-accent-border),
+    inset 1px 0 var(--hub-accent-border);
+}
+.tn-hb-table tbody tr:is(:hover, [data-marked]) > :last-child {
+  box-shadow:
+    inset 0 1px var(--hub-accent-border),
+    inset 0 -1px var(--hub-accent-border),
+    inset -1px 0 var(--hub-accent-border);
+}
+.tn-hb-table tbody tr:is(:hover, [data-marked]) .tn-hb-hero b,
+.tn-hb-table tbody tr:is(:hover, [data-marked]) > .tn-hb-place {
+  color: var(--hub-accent);
+}
+.tn-hb-place {
+  width: 28px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tn-hb-table td.tn-hb-place,
+.tn-hb-table th.tn-hb-place {
+  padding-right: 0;
+  text-align: center;
+}
+.tn-hb-table tbody th {
+  width: 100%;
+  text-align: left;
+}
+.tn-hb-hero {
+  --portrait: 36px;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-text);
+}
+.tn-hb-hero > span {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.tn-hb-hero b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  text-overflow: ellipsis;
+}
+.tn-hb-hero:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-hb-hero small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-hb-figure {
+  display: inline-grid;
+  justify-items: end;
+  color: var(--hub-text);
+}
+.tn-hb-figure > b {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tn-hb-figure > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+a.tn-hb-figure:hover > small {
+  color: var(--hub-text-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-hb-table [data-tone="good"] .tn-hb-figure > b {
+  color: var(--stat-won);
+}
+.tn-hb-table [data-tone="bad"] .tn-hb-figure > b {
+  color: var(--stat-lost);
+}
+.tn-hb-table td[data-column="mvp"] .tn-hb-figure > b {
+  color: var(--hub-text-soft);
+}
+.tn-hb-rest > th {
+  padding: 20px 10px 8px;
+  background: none;
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+/*
+ * Wider than its room: the head stays at the top in a strip of its own, the body slides sideways under the faces,
+ * which stay; the edge where more lies fades.
+ */
+.tn-hb[data-narrow] .tn-hb-table {
+  table-layout: fixed;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.tn-hb-head {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  overflow: hidden;
+  background: var(--hub-bg);
+}
+.tn-hb-head .tn-hb-table thead th {
+  position: static;
+}
+.tn-hb-body {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.tn-hb-body[data-more-after] {
+  mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
+}
+/* Only the faces stay while the rest slides: places and names go with the figures. */
+.tn-hb[data-narrow] .tn-hb-face {
+  --portrait: 32px;
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  padding-right: 4px;
+  background: var(--hub-bg);
+}
+.tn-hb[data-narrow] .tn-hb-table tbody tr:nth-child(odd) > .tn-hb-face {
+  background: var(--hub-surface);
+}
+.tn-hb-body[data-more-before] .tn-hb-table tbody .tn-hb-face {
+  box-shadow: 8px 0 8px -8px rgb(0 0 0 / 0.7);
+}
+.tn-hb[data-narrow] .tn-hb-table :is(tbody th, .tn-hb-face + th) {
+  padding-left: 4px;
+}
+.tn-hb[data-narrow] .tn-hb-table tbody tr:is(:hover, [data-marked]) > .tn-hb-face {
+  background: color-mix(in srgb, var(--hub-accent) 14%, var(--hub-bg));
+}
+.tn-hb-body[data-more-before] .tn-hb-table tbody tr:is(:hover, [data-marked]) > .tn-hb-face {
+  box-shadow:
+    inset 0 1px var(--hub-accent-border),
+    inset 0 -1px var(--hub-accent-border),
+    inset 1px 0 var(--hub-accent-border),
+    8px 0 8px -8px rgb(0 0 0 / 0.7);
+}
+@media (max-width: 899.98px) {
+  .tn-hb-table th,
+  .tn-hb-table td {
+    padding: 8px 6px;
+  }
+  .tn-hb-table [data-first] {
+    padding-left: 6px;
+  }
+  .tn-hb-hero {
+    --portrait: 32px;
+    gap: 8px;
+  }
+  .tn-hb-place {
+    width: 22px;
+  }
+}

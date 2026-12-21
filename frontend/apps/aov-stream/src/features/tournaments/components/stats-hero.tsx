@@ -86,7 +86,7 @@ function Analysis({ data, record, fate }: Omit<Props, "place"> & { fate: HeroFat
       {(weeks || turns || !fate.picks) && (
         <div className="tn-hh-times">
           {fate.picks === 0 && teams}
-          {weeks && <HeroWeeks data={data} hero={hero} columns={columns} alone={!turns && fate.picks > 0} />}
+          {weeks && <HeroWeeks data={data} hero={hero} columns={columns} />}
           {turns && <HeroTurnGrid data={data} hero={hero} acts={turns.acts} staff={staff} />}
         </div>
       )}

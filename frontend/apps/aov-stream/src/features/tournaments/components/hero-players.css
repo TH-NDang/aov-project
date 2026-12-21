@@ -1,56 +1,29 @@
-/* The players of a hero, a row each, the whole name side opening the player's page. */
-.tn-hero-players {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tn-hero-players > li {
-  display: grid;
-  grid-template-columns: minmax(120px, 0.9fr) minmax(0, 1fr) 56px;
-  align-items: center;
-  gap: 14px;
-  min-height: 48px;
-  padding: 4px 10px;
-  border-radius: 10px;
-}
-.tn-hero-players > li:nth-child(odd) {
-  background: var(--hub-surface);
-}
-.tn-hero-players a {
+/* The player of a line: the team's logo, the name, the team under it; the whole of it opens the player's page. */
+.tn-hero-players-who {
   --stream-image-size: 30px;
-  display: inline-flex;
+  display: flex;
   min-width: 0;
   align-items: center;
   gap: 10px;
   color: var(--hub-text);
 }
-.tn-hero-players a:hover b {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.tn-hero-players-name {
+.tn-hero-players-who > span {
   display: grid;
   min-width: 0;
 }
-.tn-hero-players-name > b {
+.tn-hero-players-who b {
   overflow: hidden;
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.tn-hero-players-name > small {
+.tn-hero-players-who:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-hero-players-who small {
   color: var(--hub-muted);
   font-size: 12px;
   line-height: 16px;
-}
-.tn-hero-players-mvp {
-  justify-self: end;
-  color: var(--hub-text-soft);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
 }

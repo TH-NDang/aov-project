@@ -3,13 +3,13 @@ import { FoldButton } from "../../../components/fold-button"
 import { StreamImage } from "../../../components/stream-image"
 import { TeamName } from "../../../components/team-name"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { Tip } from "../../../components/stream-tip"
 import { gamesText } from "../../../lib/feed-words"
 import type { HeroRecord } from "../../../lib/hero-model"
 import { heroPlayers } from "../../../lib/hero-page-model"
+import { ENOUGH_FOR_SHARE, shareText } from "../../../lib/shares"
 import { statsHref } from "../../../lib/statistics-routes"
 import { useFold } from "../../../lib/use-fold"
-import { GameCells } from "./game-marks"
+import { FigureCell, FigureTable, wonTone } from "./figure-table"
 import type { StatsData } from "./stats-data"
 import "./hero-players.css"
 
@@ -17,70 +17,96 @@ import "./hero-players.css"
 const SHOWN = 6
 
 /**
- * The players of a hero, a row each: their team, the bar of games won and lost on it and their MVPs. A row opens the
- * player's page with this hero's games open.
+ * The players of a hero, a line each: their team, their games on it, the share they won with the record under it, and
+ * their MVPs. The name opens the player's page with this hero's games open; the figures open those games.
  */
 export function HeroPlayers({ data, record }: { data: StatsData; record: HeroRecord }) {
   const { text, languageTag } = useStreamLocale()
   const rows = heroPlayers(record)
   const fold = useFold(rows, SHOWN, `hero-players:${record.hero.key}`)
-  const most = Math.max(1, ...rows.map(({ games }) => games))
   const { players, teams } = data.view.content
+  const { hero } = record
+  const scope = data.period?.key
+  const number = (value: number) => value.toLocaleString(languageTag)
   return (
     <>
-      <ol className="tn-hero-players">
+      <FigureTable
+        label={text(`Tuyển thủ chơi ${hero.name}`, `Players of ${hero.name}`)}
+        first={text("Tuyển thủ", "Player")}
+        heads={[
+          {
+            key: "games",
+            name: text("Số ván", "Games"),
+            counts: text("Số ván chơi tướng này", "Games played with it"),
+          },
+          {
+            key: "won",
+            name: text("Tỷ lệ thắng", "Win rate"),
+            counts: text("Thắng, trên số ván chơi tướng này", "Won, of the games played with it"),
+          },
+          { key: "mvp", name: "MVP", counts: text("Số ván là MVP với tướng này", "Games MVP with it") },
+        ]}
+      >
         {fold.rows.map((row) => {
           const team = row.teamId ? teams[row.teamId] : undefined
           const name = players[row.playerId]?.nickname ?? text("Tuyển thủ", "Player")
           const losses = row.games - row.wins
-          const number = (value: number) => value.toLocaleString(languageTag)
+          const record = text(
+            `thắng ${number(row.wins)}, thua ${number(losses)}`,
+            `won ${number(row.wins)}, lost ${number(losses)}`,
+          )
+          const games = statsHref(data.view.id, { question: { pick: [hero], player: row.playerId }, scope })
           return (
-            <li key={row.playerId}>
-              <Link
-                to={statsHref(data.view.id, {
-                  player: row.playerId,
-                  row: `hero-${record.hero.key}`,
-                  scope: data.period?.key,
-                })}
-              >
-                <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
-                <span className="tn-hero-players-name">
-                  <b>{name}</b>
-                  <small>
-                    <TeamName team={team} />
-                  </small>
-                </span>
-              </Link>
-              <GameCells
-                wins={row.wins}
-                losses={losses}
-                unit={0}
-                whole={most}
-                height={18}
-                told={{
-                  won: text(
-                    `Thắng ${gamesText(row.wins, text, languageTag)}`,
-                    `Won ${gamesText(row.wins, text, languageTag)}`,
+            <tr key={row.playerId}>
+              <th scope="row">
+                <Link
+                  className="tn-hero-players-who"
+                  to={statsHref(data.view.id, { player: row.playerId, row: `hero-${hero.key}`, scope })}
+                >
+                  <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
+                  <span>
+                    <b>{name}</b>
+                    <small>
+                      <TeamName team={team} />
+                    </small>
+                  </span>
+                </Link>
+              </th>
+              <FigureCell
+                figure={{
+                  main: number(row.games),
+                  said: text(
+                    `${name} chơi ${hero.name} ${gamesText(row.games, text, languageTag)}`,
+                    `${name} played ${hero.name} in ${gamesText(row.games, text, languageTag)}`,
                   ),
-                  lost: text(
-                    `Thua ${gamesText(losses, text, languageTag)}`,
-                    `Lost ${gamesText(losses, text, languageTag)}`,
-                  ),
+                  to: games,
                 }}
               />
-              {row.mvps > 0 ? (
-                <Tip label={text(`MVP ở ${number(row.mvps)} ván`, `MVP in ${number(row.mvps)} games`)}>
-                  <span className="tn-hero-players-mvp" tabIndex={0}>
-                    {number(row.mvps)} MVP
-                  </span>
-                </Tip>
-              ) : (
-                <span />
-              )}
-            </li>
+              <FigureCell
+                figure={{
+                  main: row.games >= ENOUGH_FOR_SHARE ? shareText(row.wins, row.games) : "–",
+                  under: record,
+                  tone: row.games >= ENOUGH_FOR_SHARE ? wonTone(row.wins, losses) : undefined,
+                  said: `${name}: ${record}`,
+                  to: games,
+                }}
+              />
+              <FigureCell
+                figure={{
+                  main: row.mvps ? number(row.mvps) : "–",
+                  said: text(
+                    `${name}: MVP ở ${gamesText(row.mvps, text, languageTag)}`,
+                    `${name}: MVP in ${gamesText(row.mvps, text, languageTag)}`,
+                  ),
+                  to: row.mvps
+                    ? statsHref(data.view.id, { question: { pick: [hero], player: row.playerId, mvp: true }, scope })
+                    : null,
+                }}
+              />
+            </tr>
           )
         })}
-      </ol>
+      </FigureTable>
       <FoldButton fold={fold} more={text(`Xem cả ${rows.length} tuyển thủ`, `Show all ${rows.length} players`)} />
     </>
   )

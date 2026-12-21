@@ -137,9 +137,9 @@
     border-left: 0;
   }
   .tn-panel-head {
-    min-height: 52px;
-    gap: 4px;
-    padding: calc(4px + env(safe-area-inset-top)) 12px 4px 4px;
+    min-height: 56px;
+    gap: 8px;
+    padding: calc(6px + env(safe-area-inset-top)) 12px 6px 6px;
   }
   .tn-panel-name {
     display: grid;
@@ -168,6 +168,10 @@
   .tn-panel-up {
     width: 44px;
     height: 44px;
+  }
+  /* A ring drawn inside the button, which stands close to the top and to the title. */
+  .tn-panel-up:focus-visible {
+    outline-offset: -2px;
   }
   .tn-panel-step {
     max-width: 132px;

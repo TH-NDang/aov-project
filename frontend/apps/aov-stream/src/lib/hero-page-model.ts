@@ -368,7 +368,8 @@ export const tellsSeason = (columns: HeroColumn[]) =>
 /* ---------- The turns of the draft ---------- */
 
 /** A turn of the draft: the games a hero was taken in at it, and what a question asks to find them. */
-export type StaffTurn = { turn: ShapeTurn; games: number; question: Partial<Question> }
+/** A turn of the draft and how often a hero was taken at it; of its picks, the games won and lost. */
+export type StaffTurn = { turn: ShapeTurn; games: number; wins: number; losses: number; question: Partial<Question> }
 
 /**
  * How often a hero was taken at each turn of a draft. A draft with a missed ban keeps the numbers of its other turns,
@@ -384,9 +385,11 @@ export function heroStaff(games: FeedGame[], shape: DraftShape, hero: FeedHero):
         turns.get(turn)?.kind === kind && turns.get(turn)?.side === side
       return own(picks).every(like("PICK")) && own(bans).every(like("BAN"))
     })
-  return heroTurns({ ...shape, games: games.filter(follows) }, hero).map(({ turn, games: taken }) => ({
+  return heroTurns({ ...shape, games: games.filter(follows) }, hero).map(({ turn, games: taken, wins, losses }) => ({
     turn,
     games: taken,
+    wins,
+    losses,
     question: { [turn.kind === "PICK" ? "pick" : "banA"]: [hero], side: turn.side, turn: turn.turn },
   }))
 }

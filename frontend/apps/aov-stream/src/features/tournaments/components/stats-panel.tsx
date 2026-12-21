@@ -118,7 +118,17 @@ export function StatsPanel({ data, page, behind }: { data: StatsData; page: Pane
   )
   return (
     <Sheet open={!!page} onOpenChange={(open) => !open && close()}>
-      <SheetContent side="right" showCloseButton={false} className="tn-panel" aria-describedby={undefined}>
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        className="tn-panel"
+        aria-describedby={undefined}
+        // The panel takes the focus itself, so its first button opens without a ring round it; Tab goes on from it.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          ;(event.currentTarget as HTMLElement).focus({ preventScroll: true })
+        }}
+      >
         {shown && (
           <>
             <header className="tn-panel-head">

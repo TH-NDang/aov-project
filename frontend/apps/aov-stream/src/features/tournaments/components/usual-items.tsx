@@ -27,8 +27,8 @@ function groupName(group: string | null, text: Say) {
 const rare = (games: number, of: number) => (of >= 4 && games / of < RARE) || undefined
 
 /**
- * An item with in how many of the games that record items it was built under it. Pointed at, picture and count alike
- * show the item's card from the Wiki, which says those games too.
+ * An item with the games it was built in under it, of those that record items, as the head of the builds says; pointed
+ * at, picture and count alike show the item's card from the Wiki, which says the share too.
  */
 function Cell({ catalog, part, of, from }: { catalog: Catalog; part: PartCount; of: number; from?: boolean }) {
   const { text, languageTag } = useStreamLocale()
@@ -52,7 +52,7 @@ function Cell({ catalog, part, of, from }: { catalog: Catalog; part: PartCount; 
         <ReferenceArt catalog={catalog} kind="items" selection={selection} told />
         {of >= 2 && (
           <span className="tn-usual-count">
-            <b>{used}</b>/{all}
+            <b>{used}</b> {text("ván", "games")}
           </span>
         )}
       </span>
