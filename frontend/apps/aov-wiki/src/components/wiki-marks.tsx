@@ -47,25 +47,20 @@ export function PassLevelMark({
           ? text(`Sổ sứ mệnh ${pass}, cấp ${level}`, `Battle Pass ${pass}, level ${level}`)
           : text(`Sổ sứ mệnh, cấp ${level}`, `Battle Pass, level ${level}`)
       }
-      more={text(`Nhận khi Sổ sứ mệnh lên cấp ${level}.`, `Given when the Battle Pass reaches level ${level}.`)}
       inside={inside}
       className={className}
     />
   )
 }
 
-/**
- * "New" on something a patch brought in, lettered in jade with a sparkle, which says what is new about it when
- * pointed at or tapped.
- */
-export function NewMark({ more, className }: { more: string; className?: string }) {
+/** "New" on something a patch brought in, lettered in jade with a sparkle, which says so when pointed at or tapped. */
+export function NewMark({ className }: { className?: string }) {
   const text = useWikiText()
   return (
     <LabelMarkTip
       face={{ word: text("MỚI", "NEW"), glyph: "sparkle", tone: "jade" }}
       look={WIKI_MARK_LOOK}
-      long={text("Mới ra", "New")}
-      more={more}
+      long={text("Mới trong bản cập nhật này", "New in this patch")}
       className={className}
     />
   )

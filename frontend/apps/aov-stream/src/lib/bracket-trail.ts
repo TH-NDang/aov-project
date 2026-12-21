@@ -14,10 +14,10 @@ export type TrailMeasures = {
 export type TrailLeg = { key: string; d: string; fell: boolean }
 
 /**
- * How far from a card a fall's line runs down: nearer than the turn of the ways between winners, which run down the
- * middle of the gap, so the two never lie on each other.
+ * How far from a card a fall's line runs down: far enough that its turns read as square as the other lines', nearer
+ * than the turn of the ways between winners, which run down the middle of the gap, so the two never lie on each other.
  */
-export const FALL_RUN = 8
+export const FALL_RUN = 12
 
 /**
  * A team's way through the bracket as one path per step. A step it won lies on the connector drawn for it: out of the

@@ -56,23 +56,21 @@ export function Abbr({
 }
 
 /**
- * How many games a match is played over, as BO3 says it, with what it takes to win. Where it stands on every box of a
- * board (`quiet`), a phone shows its "i" only where the format is told.
+ * How many games a match is played over, as BO3 says it, with what it takes to win, and that it can end level when
+ * all its games are played. Where it stands on every box of a board (`quiet`), a phone shows its "i" only where the
+ * format is told.
  */
 export function BestOf({ games, inside = false, quiet = false }: { games: number; inside?: boolean; quiet?: boolean }) {
   const { text } = useStreamLocale()
   const need = Math.floor(games / 2) + 1
   const [long, more] =
     games <= 1
-      ? [text("Đấu 1 ván", "One game"), text("Thắng ván đó là thắng trận.", "Whoever wins it wins the match.")]
+      ? [text("Đấu 1 ván", "One game")]
       : games % 2 === 0
         ? [
             text(`Đấu đủ ${games} ván`, `All ${games} games are played`),
             text("Trận có thể hòa.", "The match can end in a draw."),
           ]
-        : [
-            text(`Thắng ${need} trong ${games} ván`, `First to ${need} of ${games} games`),
-            text(`Đội thắng ${need} ván trước là thắng trận.`, `The first team to win ${need} games wins the match.`),
-          ]
+        : [text(`Thắng ${need} trong ${games} ván`, `First to ${need} of ${games} games`)]
   return <Abbr short={`BO${games}`} long={long} more={more} inside={inside} quiet={quiet} />
 }

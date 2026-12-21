@@ -100,13 +100,12 @@ function Team({
                 }
                 long={
                   place.group
-                    ? text(`Hạng ${place.place} bảng ${place.group}`, `Group ${place.group}, place ${place.place}`)
-                    : text(`Hạng ${place.place}`, `Place ${place.place}`)
+                    ? text(
+                        `Hạng ${place.place} bảng ${place.group} ở giai đoạn trước`,
+                        `Group ${place.group}, place ${place.place} in the stage before`,
+                      )
+                    : text(`Hạng ${place.place} ở giai đoạn trước`, `Place ${place.place} in the stage before`)
                 }
-                more={text(
-                  "Thứ hạng của đội ở giai đoạn trước, mang vào nhánh đấu.",
-                  "Where the team finished in the stage before the bracket.",
-                )}
               />{" "}
             </small>
           )}

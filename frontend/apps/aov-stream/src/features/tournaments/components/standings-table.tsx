@@ -58,11 +58,7 @@ function TableHead({ draws, moves }: { draws: boolean; moves: boolean }) {
           <Abbr short={text("Ván", "Games")} long={text("Ván thắng – ván thua", "Games won – lost")} quiet />
         </th>
         <th scope="col" className="tn-table-diff">
-          <Abbr
-            short={text("HS", "+/−")}
-            long={text("Hiệu số ván", "Game difference")}
-            more={text("Số ván thắng trừ số ván thua.", "Games won minus games lost.")}
-          />
+          <Abbr short={text("HS", "+/−")} long={text("Hiệu số ván", "Game difference")} />
         </th>
         <th scope="col" className="tn-table-points">
           <Abbr short={text("Điểm", "Pts")} long={text("Điểm xếp hạng", "Points")} quiet />
