@@ -1,8 +1,9 @@
-import { useMemo } from "react"
+import { useMemo, type ReactNode } from "react"
 import { Link } from "react-router"
 import type { Lane } from "@aov/community-contracts"
 import { BanSign } from "@aov/ui/components/draft-marks"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { laneHeroes, type LaneHero } from "../../../lib/facts-model"
@@ -26,10 +27,14 @@ const LOW = 0.45
 
 type Say = (vi: string, en: string) => string
 
-/** A share won in words, or the games won where there are too few for a share. */
-function wonWords(item: LaneHero, text: Say) {
+/**
+ * A share won, or the games won where there are too few for a share. Where the row names its lines in front, the share
+ * stands alone; on a phone, which has no room in front, it carries its word.
+ */
+function wonWords(item: LaneHero, named: boolean, text: Say) {
   const share = wonShare(item)
-  return share ? text(`${share} thắng`, `${share} won`) : text(`thắng ${item.wins}`, `won ${item.wins}`)
+  if (share) return named ? share : text(`${share} thắng`, `${share} won`)
+  return text(`thắng ${item.wins}`, `won ${item.wins}`)
 }
 
 /** Whether a share won is high or low enough to colour. */
@@ -42,7 +47,7 @@ function wonTone({ wins, losses }: LaneHero) {
  * One hero of a lane: its face and name, which lead to its page, then its games there and the share it won, which lead
  * to those games.
  */
-function LaneTile({ data, lane, item }: { data: StatsData; lane: Lane; item: LaneHero }) {
+function LaneTile({ data, lane, item, named }: { data: StatsData; lane: Lane; item: LaneHero; named: boolean }) {
   const { text, languageTag } = useStreamLocale()
   const { hero, games, wins } = item
   const scope = data.period?.key
@@ -61,27 +66,50 @@ function LaneTile({ data, lane, item }: { data: StatsData; lane: Lane; item: Lan
           className="tn-hero-tile-figures"
           to={statsHref(data.view.id, { question: { pick: [hero], lane }, scope })}
         >
-          <span>{played}</span>
-          <span data-tone={wonTone(item)}>{wonWords(item, text)}</span>
+          <span>{named ? games.toLocaleString(languageTag) : played}</span>
+          <span data-tone={wonTone(item)}>{wonWords(item, named, text)}</span>
         </Link>
       </Tip>
     </li>
   )
 }
 
+/**
+ * The head of a row: its name level with the faces, then, where there is room in front, the names of the lines under
+ * them, each level with its line, so the figures in the row stand without words.
+ */
+function RowHead({ title, lines }: { title: ReactNode; lines: string[] }) {
+  return (
+    <div className="tn-hero-grid-head">
+      <h3 className="tn-hero-grid-lane">{title}</h3>
+      {lines.map((line) => (
+        <span key={line} className="tn-hero-grid-line">
+          {line}
+        </span>
+      ))}
+    </div>
+  )
+}
+
 /** One lane: its name, then its heroes played most, and the way to all of them. */
 function LaneRow({ data, lane, heroes, all }: { data: StatsData; lane: Lane; heroes: LaneHero[]; all: number }) {
   const { text } = useStreamLocale()
+  const named = usePageLayout() !== "compact"
   const rest = all - heroes.length
   return (
     <li className="tn-hero-grid-row">
-      <h3 className="tn-hero-grid-lane">
-        <HeroLaneIcon lane={lane} size={18} />
-        {laneName(lane, text)}
-      </h3>
+      <RowHead
+        title={
+          <>
+            <HeroLaneIcon lane={lane} size={18} />
+            {laneName(lane, text)}
+          </>
+        }
+        lines={named ? [text("Số ván", "Games"), text("Tỷ lệ thắng", "Win rate")] : []}
+      />
       <ol>
         {heroes.map((item) => (
-          <LaneTile key={item.hero.key} data={data} lane={lane} item={item} />
+          <LaneTile key={item.hero.key} data={data} lane={lane} item={item} named={named} />
         ))}
         {rest > 0 && (
           <li className="tn-hero-tile">
@@ -99,33 +127,40 @@ function LaneRow({ data, lane, heroes, all }: { data: StatsData; lane: Lane; her
 /** The heroes banned most: each its face and name, and the games it was banned in, all leading to those games. */
 function BanRow({ data, banned }: { data: StatsData; banned: HeroLine[] }) {
   const { text, languageTag } = useStreamLocale()
+  const named = usePageLayout() !== "compact"
   const only = shownText(data.counted, text)
   const shown = gamesText(data.counted.shown, text, languageTag)
   return (
     <li className="tn-hero-grid-row">
-      <h3 className="tn-hero-grid-lane">
-        <BanSign />
-        <span>
-          {text("Bị cấm", "Banned")}
-          {only && <small>{text(`trong ${shown}${only}`, `in ${shown}${only}`)}</small>}
-        </span>
-      </h3>
+      <RowHead
+        title={
+          <>
+            <BanSign />
+            <span>
+              {text("Bị cấm", "Banned")}
+              {only && <small>{text(`trong ${shown}${only}`, `in ${shown}${only}`)}</small>}
+            </span>
+          </>
+        }
+        lines={named ? [text("Số ván bị cấm", "Games banned")] : []}
+      />
       <ol>
         {banned.map(({ hero, bans }) => {
           const count = gamesText(bans, text, languageTag)
+          const to = statsHref(data.view.id, { hero, list: "bans", scope: data.period?.key })
           return (
             <li key={hero.key} className="tn-hero-tile">
               <HeroGlanced hero={hero}>
-                <Link
-                  className="tn-hero-tile-who"
-                  to={statsHref(data.view.id, { hero, list: "bans", scope: data.period?.key })}
-                  aria-label={text(`${hero.name}: bị cấm ${count}`, `${hero.name}: banned in ${count}`)}
-                >
+                <Link className="tn-hero-tile-who" to={to}>
                   <HeroPortrait hero={hero} />
                   <span>{hero.name}</span>
-                  <small>{count}</small>
                 </Link>
               </HeroGlanced>
+              <Tip label={hero.name} line={text(`Bị cấm ${count}`, `Banned in ${count}`)}>
+                <Link className="tn-hero-tile-figures" data-ban="" to={to}>
+                  <span>{named ? bans.toLocaleString(languageTag) : count}</span>
+                </Link>
+              </Tip>
             </li>
           )
         })}
