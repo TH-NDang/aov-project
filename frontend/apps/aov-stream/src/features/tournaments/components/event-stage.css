@@ -179,6 +179,10 @@ svg.tn-coming-logo {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* The teams that may come to an open slot break evenly over two lines where one is too short for them. */
+.tn-event-side[data-open] > span:last-child {
+  text-wrap: balance;
+}
 .tn-event-score {
   grid-area: score;
   color: color-mix(in srgb, var(--hub-text) 84%, transparent);
@@ -314,13 +318,21 @@ svg.tn-coming-logo {
     line-height: 18px;
   }
   .tn-event-match {
-    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
     grid-template-areas:
       "when when when"
       "a score b"
       "round round round";
     gap: 4px 6px;
     padding: 8px 10px 10px;
+  }
+  /* The teams that may come to an open slot get the room of a smaller logo plate. */
+  .tn-event-side[data-open] {
+    gap: 6px;
+  }
+  .tn-event-maybe {
+    width: 26px;
+    height: 26px;
   }
   .tn-event-when {
     text-align: center;

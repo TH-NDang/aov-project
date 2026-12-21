@@ -82,6 +82,29 @@ test("players of one title take their lanes from the roster, by the player or by
   ])
 })
 
+test("a line-up of five the rosters cannot place one a lane takes its lanes in the order it was listed", () => {
+  const view = withRosters([
+    ["a", "a1", "Vit", "TOP"],
+    ["b", "b1", "Anne", "JUNGLE"],
+    // A substitute the roster has in the dragon lane, who played mid that week.
+    ["c", "c1", "HieuDuc", "DRAGON"],
+    ["d", "d1", "DucTiep", "DRAGON"],
+    ["e", "e1", "Khoa", "SUPPORT"],
+  ])
+  const week = ["Vit", "Anne", "HieuDuc", "DucTiep", "Khoa"].map((name, index) =>
+    award("Best Line-up of the Week 2", name, { playerId: `${"abcde"[index]}1` }),
+  )
+  assert.deepEqual(shape(view, week)[0], {
+    title: "Best Line-up of the Week 2",
+    finals: false,
+    lineup: true,
+    members: ["Vit:TOP", "Anne:JUNGLE", "HieuDuc:MID", "DucTiep:DRAGON", "Khoa:SUPPORT"],
+  })
+  // Five players of a title that names no line-up keep what the rosters say.
+  const rookies = week.map((one) => ({ ...one, title: "Tân binh xuất sắc" }))
+  assert.equal(shape(view, rookies)[0]!.lineup, false)
+})
+
 test("several players of a title the roster gives one lane, or none, stay as the organizer listed them", () => {
   const view = withRosters([
     ["a", "a1", "One", "MID"],

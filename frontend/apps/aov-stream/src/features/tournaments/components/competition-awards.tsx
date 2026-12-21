@@ -10,6 +10,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { awardGroups, awardWeeks, type AwardGroup, type AwardWeek } from "../../../lib/award-board"
 import { awardTeam } from "../../../lib/crew-model"
 import { laneName } from "../../../lib/feed-words"
+import { LANES } from "../../../lib/tournament-model"
 import { competitionAwards } from "../../../lib/peek-honours"
 import { paidAward } from "../../../lib/prize-awards"
 import { awardShare } from "../../../lib/prize-model"
@@ -147,20 +148,52 @@ function WeekChip({ view, award, lane }: { view: CompetitionView; award: Tournam
 }
 
 /**
+ * Whether every week's line-up names each lane once, in lane order: then the lanes head the line-up's columns once,
+ * instead of standing before every name.
+ */
+function lanesInColumns(weeks: AwardWeek[]) {
+  const named = weeks.filter((row) => row.lineup.length > 0)
+  return (
+    named.length > 0 &&
+    named.every(
+      (row) => row.lineup.length === LANES.length && row.lineup.every(({ lane }, index) => lane === LANES[index]),
+    )
+  )
+}
+
+/**
  * The weekly awards as one row a week, the latest first: the week, its best players, and its best line-up with each
- * player at their lane. On a phone a row stands as the week over its players, each side named once.
+ * player at their lane. Where every line-up names each lane once, the lanes head its columns. On a phone a row stands
+ * as the week over its players, each side named once, each player of a line-up by their lane.
  */
 function WeekBoard({ view, weeks }: { view: CompetitionView; weeks: AwardWeek[] }) {
   const { text, languageTag } = useStreamLocale()
   const players = text("MVP tuần", "MVP of the week")
   const lineup = text("Đội hình tiêu biểu", "Best line-up")
+  const columns = lanesInColumns(weeks)
   return (
-    <table className="tn-week-board">
+    <table className="tn-week-board" data-lane-columns={columns || undefined}>
       <thead>
         <tr>
           <th scope="col">{text("Tuần", "Week")}</th>
           <th scope="col">{players}</th>
-          <th scope="col">{lineup}</th>
+          <th scope="col">
+            {columns ? (
+              <>
+                <span className="tn-week-head">{lineup}</span>
+                <span className="tn-week-lineup" aria-hidden="true">
+                  {LANES.map((lane) => (
+                    <span key={lane} className="tn-week-lane">
+                      <HeroLaneIcon lane={lane} size={14} />
+                      {laneName(lane, text)}
+                    </span>
+                  ))}
+                </span>
+              </>
+            ) : (
+              lineup
+            )}
+          </th>
         </tr>
       </thead>
       <tbody>

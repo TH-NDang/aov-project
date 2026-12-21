@@ -24,7 +24,8 @@ import { Tip } from "../../../components/stream-tip"
 
 /**
  * One match on an event's stage: both teams by their short names, the score or when it starts, and under that the
- * round, which says what the match is while its teams are still to come.
+ * round, which says what the match is while its teams are still to come. A slot still open names the teams that may
+ * come to it, as the competition's own day card does, while it can tell them.
  */
 function StageMatch({ entry }: { entry: CompetitionMatch }) {
   const { languageTag } = useStreamLocale()
@@ -54,7 +55,7 @@ function StageMatch({ entry }: { entry: CompetitionMatch }) {
             team.maybe.length > 0 && <MaybeLogos teams={team.maybe} className="tn-event-maybe" />
           )}
           <Tip label={team.fullName} cut>
-            <span>{team.brief}</span>
+            <span>{team.choice ?? team.brief}</span>
           </Tip>
         </span>
       ))}
