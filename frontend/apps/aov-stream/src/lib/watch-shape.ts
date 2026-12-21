@@ -38,6 +38,12 @@ const isSideways = ({ width, height }: Size) => width > height
 export const turnedOver = (before: Size, now: Size) =>
   isSideways(now) && !isSideways(before) && now.width > before.width
 
+/**
+ * Whether the room has the whole screen, so the bar at the bottom of a phone gives way to it: a narrow screen on its
+ * side, where the video takes the height of the screen. Upright, the room is a page like another under its video.
+ */
+export const wholeScreen = (size: Size) => size.width < 900 && isSideways(size)
+
 /** How the watch room stands in a window: where the companion goes, and how large the video can be. */
 export function shapeOf(width: number, height: number, kind: RoomBar): RoomShape {
   const compact = width < 900

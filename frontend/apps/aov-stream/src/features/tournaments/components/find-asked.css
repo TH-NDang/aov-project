@@ -1,0 +1,82 @@
+/*
+ * What is asked, as a sentence: small words between chips. A part keeps its word on the line of its first chip, and the
+ * parts wrap as a whole where they can.
+ */
+.tn-find-asked {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.tn-find-part {
+  display: inline-flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tn-find-word {
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.tn-find-token {
+  --portrait: 24px;
+  --portrait-radius: 6px;
+  --stream-image-size: 20px;
+  --stream-image-radius: 4px;
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+/* A hero's face fills the round end of its chip. */
+.tn-find-token[data-hero] {
+  --portrait-radius: 50%;
+  padding-left: 3px;
+}
+.tn-find-token > svg {
+  flex: none;
+  color: var(--hub-muted);
+}
+.tn-find-token:hover,
+.tn-find-token[aria-expanded="true"] {
+  border-color: var(--hub-accent-border);
+  background: var(--hub-hover);
+}
+.tn-find-token:hover > svg {
+  color: var(--hub-text);
+}
+.tn-find-acts {
+  display: inline-flex;
+  gap: 2px;
+}
+.tn-find-acts > button {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--aov-radius-pill);
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tn-find-acts > button:hover {
+  background: var(--hub-hover);
+}
+@media (max-width: 899.98px) {
+  .tn-find-token,
+  .tn-find-acts > button {
+    min-height: 36px;
+  }
+}

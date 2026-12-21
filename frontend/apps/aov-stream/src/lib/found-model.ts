@@ -91,13 +91,8 @@ export const UNFILTERED: Partial<Question> = {
   min: null,
   max: null,
   lane: null,
-  player: null,
-  mvp: false,
   duel: false,
 }
-
-/** Everything that has no seat on the draft board, let go of. */
-export const SEATLESS_NOTHING: Partial<Question> = { ...UNFILTERED, turn: null, from: null, to: null }
 
 /** The question a choice of a filter leads to; "all" lets go of the filter. */
 export function filtered(question: Question, key: string, value: string): Question {
@@ -105,20 +100,9 @@ export function filtered(question: Question, key: string, value: string): Questi
   if (key === "won") return { ...question, won: chosen == null ? null : chosen === "win" }
   if (key === "side") return { ...question, side: chosen as Side | null }
   if (key === "lane") return { ...question, lane: chosen as Question["lane"] }
-  if (key === "player") return { ...question, player: chosen, mvp: false }
   if (key === "duel") return { ...question, duel: chosen != null }
   const length = LENGTHS.find((item) => item.key === value)
   return { ...question, min: length?.min ?? null, max: length?.max ?? null }
-}
-
-/**
- * The players a filter offers with the games each leaves, most first. The player asked about comes before them where no
- * seat names that player, and then without a number: what is asked for can always be let go of.
- */
-export function playerChoices(games: FeedGame[], question: Question): [player: string, games: number | null][] {
-  const { player } = question
-  const named = [...choices(games, question, "player")].sort((x, y) => y[1] - x[1])
-  return player && !named.some(([id]) => id === player) ? [[player, null], ...named] : named
 }
 
 /** The team each player sat for, the last one while games come newest first. */

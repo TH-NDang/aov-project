@@ -23,7 +23,7 @@
 }
 .tn-hh-name > h2 {
   margin: 0;
-  color: #fff;
+  color: var(--hub-text);
   font-size: 28px;
   font-weight: 700;
   line-height: 34px;
@@ -42,7 +42,7 @@
   min-height: 30px;
   align-items: center;
   gap: 6px;
-  color: rgb(255 255 255 / 84%);
+  color: color-mix(in srgb, var(--hub-text) 84%, transparent);
   font-size: 14px;
   line-height: 20px;
   white-space: nowrap;
@@ -51,33 +51,63 @@
   opacity: 0.82;
 }
 .tn-hh-lanes b {
-  color: #fff;
+  color: var(--hub-text);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .tn-hh-lanes a:is(:hover, :focus-visible) {
-  color: #fff;
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.tn-hh-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  align-self: end;
+  gap: 12px 36px;
+  grid-area: verdict;
+}
+.tn-hh-figure {
+  display: grid;
+  border-radius: 6px;
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+.tn-hh-figure > b {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 34px;
+}
+.tn-hh-figure > small {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+a.tn-hh-figure:hover > b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
 .tn-hh-verdict {
   max-width: 68ch;
   margin: 0;
   grid-area: verdict;
-  color: rgb(255 255 255 / 92%);
+  color: color-mix(in srgb, var(--hub-text) 92%, transparent);
   font-size: 16px;
   line-height: 24px;
   text-wrap: pretty;
 }
 .tn-hh-verdict > :is(a, b) {
-  color: #fff;
+  color: var(--hub-text);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .tn-hh-verdict > a {
   position: relative;
   text-decoration: underline;
-  text-decoration-color: rgb(255 255 255 / 32%);
+  text-decoration-color: color-mix(in srgb, var(--hub-text) 32%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
@@ -100,7 +130,7 @@
 /* The hollow part and the words under the bar stand on the light, where the muted tone of the stage is too dim. */
 .tn-hh-fate,
 .tn-hh-foot {
-  --hub-muted: var(--aov-stream-text-soft);
+  --hub-muted: var(--hub-text-soft);
 }
 .tn-hh-fate {
   --fate-height: 32px;
@@ -169,6 +199,15 @@
   .tn-hh-verdict {
     font-size: 15px;
     line-height: 22px;
+  }
+  .tn-hh-figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tn-hh-figure > b {
+    font-size: 22px;
+    line-height: 28px;
   }
   .tn-hh-fate {
     margin-top: 4px;

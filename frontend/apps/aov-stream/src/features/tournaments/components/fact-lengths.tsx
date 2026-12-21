@@ -17,6 +17,7 @@ import { FactRow } from "./fact-row"
 import { FactWords } from "./fact-words"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
+import { Tip } from "../../../components/stream-tip"
 import "./fact-lengths.css"
 
 /** The games whose length is known that a chart of them needs. */
@@ -41,7 +42,7 @@ export function FactLengths({ data }: { data: StatsData }) {
         )
       : ""
   return (
-    <Section title={text("Ván nhanh, ván dài", "Short games, long games")}>
+    <Section title={text("Ván nhanh, ván dài", "Short games, long games")} rank="part">
       <div className="tn-fact-lengths">
         <p>
           <FactWords words={text(`Trung bình *${clock(average)}*${known}`, `*${clock(average)}* on average${known}`)} />
@@ -72,18 +73,21 @@ function Minutes({ data }: { data: StatsData }) {
     <div className="tn-fact-minutes" style={{ "--columns": columns.length } as CSSProperties} aria-hidden="true">
       {columns.map(({ minute, games }) =>
         games.length ? (
-          <Link
+          <Tip
             key={minute}
-            to={statsHref(data.view.id, { question: { min: minute, max: minute }, scope: data.period?.key })}
-            title={text(
+            label={text(
               `${minute} phút: ${gamesText(games.length, text, languageTag)}`,
               `${minute} minutes: ${gamesText(games.length, text, languageTag)}`,
             )}
-            style={{ "--share": games.length / most, "--column": minute - first + 1 } as CSSProperties}
-            tabIndex={-1}
           >
-            <i />
-          </Link>
+            <Link
+              to={statsHref(data.view.id, { question: { min: minute, max: minute }, scope: data.period?.key })}
+              style={{ "--share": games.length / most, "--column": minute - first + 1 } as CSSProperties}
+              tabIndex={-1}
+            >
+              <i />
+            </Link>
+          </Tip>
         ) : null,
       )}
       {ticks.map((minute, at) => (
@@ -131,7 +135,7 @@ function Extremes({ data, title, games }: { data: StatsData; title: string; game
   }
   return (
     <section>
-      {games.length > 1 && <h3>{title}</h3>}
+      {games.length > 1 && <h4>{title}</h4>}
       <ol>
         {games.map((game) => {
           const round = game.entry ? matchRound(game.entry, languageTag) : null

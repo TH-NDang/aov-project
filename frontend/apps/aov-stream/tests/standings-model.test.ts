@@ -5,6 +5,7 @@ import {
   allPlayed,
   laterStages,
   meetings,
+  stagesAlongside,
   standingGroups,
   tableOver,
   teamForm,
@@ -277,4 +278,20 @@ test("the stages after one come in the order they are played", () => {
     ["SEMI", "FINAL"],
   )
   assert.deepEqual(laterStages(view, "FINAL"), [])
+})
+
+test("groups played over the same days stand alongside each other, a stage played after them does not", () => {
+  const view = leagueView(leagueMatches, {
+    stages: [stage("B", { format: "ROUND_ROBIN" }), stage("FINAL")],
+    later: [
+      { key: "b1", stageCode: "B", a: "e", b: "f", scheduledAt: on(2) },
+      { key: "b2", stageCode: "B", a: "f", b: "g", scheduledAt: on(3) },
+      { key: "f", stageCode: "FINAL", a: "a", b: "e", scheduledAt: on(20) },
+    ],
+  })
+  assert.deepEqual(
+    stagesAlongside(view, "B").map(({ code }) => code),
+    ["RR"],
+  )
+  assert.deepEqual(stagesAlongside(view, "FINAL"), [])
 })

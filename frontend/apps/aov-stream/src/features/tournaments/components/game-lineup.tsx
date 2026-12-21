@@ -3,7 +3,7 @@ import type { GameSide, PublishedGame } from "@aov/community-contracts"
 import { BAN_FACE, BanSign, DRAFT_ROW } from "@aov/ui/components/draft-marks"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { EntityPageLink } from "../../../components/go-link"
+import { EntityPageLink, EntityPicture } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { Tip } from "../../../components/stream-tip"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -16,7 +16,7 @@ import { nicknameOf } from "./loadout-names"
 import { LoadoutSeat, type Shown } from "./loadout-seat"
 import { TeamName } from "../../../components/team-name"
 import { ReferenceArt } from "./reference-art"
-import { VictoryMark } from "./victory-mark"
+import { ResultMark } from "./result-mark"
 import "./game-lineup.css"
 
 type Slot = "a" | "b"
@@ -123,7 +123,9 @@ function SideHead({
       data-slot={slot}
       data-lost={(!!winner && winner !== side.side) || undefined}
     >
-      <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
+      <EntityPicture kind="TEAM" id={side.teamId}>
+        <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
+      </EntityPicture>
       <div>
         <h3>
           {team ? (
@@ -138,7 +140,7 @@ function SideHead({
           <span className="tn-side">
             {side.side === "BLUE" ? text("Bên xanh", "Blue side") : text("Bên đỏ", "Red side")}
           </span>
-          {winner === side.side && <VictoryMark className="tn-lineup-won" />}
+          {winner && <ResultMark won={winner === side.side} className="tn-lineup-result" />}
           {told && <span>{text("Chưa rõ tuyển thủ", "Players not known")}</span>}
         </p>
       </div>

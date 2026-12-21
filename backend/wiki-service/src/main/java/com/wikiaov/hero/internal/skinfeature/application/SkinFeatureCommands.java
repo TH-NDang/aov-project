@@ -1,0 +1,59 @@
+package com.wikiaov.hero.internal.skinfeature.application;
+
+import com.wikiaov.hero.internal.skinfeature.domain.SkinFeatureKind;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.util.List;
+import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+
+/** What editors send to record the lines of a skin's detail panel (ADR-064). */
+public final class SkinFeatureCommands {
+    private SkinFeatureCommands() {
+    }
+
+    /**
+     * Every line of one skin's panel, in the game's order, replacing what was recorded.
+     *
+     * @param expectedVersion the version read before a correction; absent for a skin with no lines recorded yet
+     */
+    public record SaveFeaturesCommand(
+            @NotEmpty @Size(max = SkinFeatures.MAX_LINES) List<@Valid @NotNull LineInput> lines,
+            @Nullable Long expectedVersion
+    ) {
+    }
+
+    /**
+     * One line of a panel.
+     *
+     * @param kind the glyph in front of it; absent for a heading the game writes without a glyph
+     * @param text the game's words for it
+     */
+    public record LineInput(
+            @Nullable SkinFeatureKind kind,
+            @NotBlank @Size(max = SkinFeatures.MAX_TEXT) String text
+    ) {
+    }
+
+    /**
+     * The panels of many skins of one market at once, as read from screenshots of the game.
+     *
+     * @param replace whether a list already recorded is rewritten; otherwise it is kept and counted as skipped
+     */
+    public record ImportFeaturesCommand(
+            boolean replace,
+            @NotEmpty @Size(max = SkinFeatures.MAX_IMPORT) List<@Valid @NotNull ImportedFeatures> skins
+    ) {
+    }
+
+    /** The lines read for one skin. */
+    public record ImportedFeatures(
+            @NotNull UUID heroId,
+            @NotBlank @Size(max = 64) String skinKey,
+            @NotEmpty @Size(max = SkinFeatures.MAX_LINES) List<@Valid @NotNull LineInput> lines
+    ) {
+    }
+}

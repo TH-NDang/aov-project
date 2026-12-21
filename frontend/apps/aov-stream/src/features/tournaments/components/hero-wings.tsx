@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { FoldButton } from "../../../components/fold-button"
+import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { gamesText, score } from "../../../lib/feed-words"
 import { enoughPicks, heroMates, type HeroMate, type HeroRecord, type Relation } from "../../../lib/hero-model"
@@ -12,9 +13,9 @@ import { useEntryState } from "../../../lib/use-entry-state"
 import { useFold } from "../../../lib/use-fold"
 import { useWidth } from "../../../lib/use-width"
 import { ChoiceTrack } from "./choice-track"
-import { ChoiceWords } from "./choice-words"
 import { cellUnit, GameCells, GameTallyLegend } from "./game-marks"
 import { HeroPortrait } from "./hero-portrait"
+import { ChoiceMenu } from "./choice-menu"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 import "./hero-wings.css"
@@ -159,29 +160,31 @@ export function HeroWings({ data, record }: { data: StatsData; record: HeroRecor
     />
   )
   const names = { with: text("Cùng đội", "Same team"), against: text("Đối thủ", "Opponents") }
+  const orderNames = { games: text("Nhiều ván", "Most games"), won: text("Tỷ lệ thắng", "Win rate") }
   const orders = ordered && (
-    <ChoiceWords
-      label={text("Thứ tự", "Order")}
+    <ChoiceMenu
+      title={text("Xếp theo", "Order by")}
       value={order}
-      choices={[
-        { key: "games", name: text("Nhiều ván", "Most games") },
-        { key: "won", name: text("Tỷ lệ thắng", "Win rate") },
-      ]}
+      choices={(["games", "won"] as const).map((key) => ({ key, name: orderNames[key] }))}
       onChoose={setOrder}
-    />
+    >
+      <button type="button" className="tn-wings-order">
+        <span>{text("Xếp theo", "Order by")}</span>
+        {orderNames[order]}
+        <StreamIcon name="chevronDown" size={14} />
+      </button>
+    </ChoiceMenu>
   )
   const whom = rivals.length > 0 && (
-    <ChoiceWords
-      label={text("Đối thủ nào", "Which opponents")}
-      value={lane ? "lane" : "team"}
-      choices={[
-        { key: "team", name: text("Cả đội", "Whole team") },
-        { key: "lane", name: text("Cùng đường", "Same lane") },
-      ]}
-      onChoose={(key) =>
-        setParams((current) => withParam(current, "rel", key === "lane" ? key : null), { replace: true })
-      }
-    />
+    <button
+      type="button"
+      className="tn-wings-lane"
+      aria-pressed={lane}
+      onClick={() => setParams((current) => withParam(current, "rel", lane ? null : "lane"), { replace: true })}
+    >
+      <StreamIcon name={lane ? "check" : "plus"} size={14} />
+      {text("Chỉ cùng đường", "Same lane only")}
+    </button>
   )
   return (
     <Section

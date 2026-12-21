@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import { Link } from "react-router"
 import { PublicAppWordmark } from "@aov/ui/components/public-app-brand"
 import { PerchedOwl } from "./perched-owl"
@@ -6,7 +7,8 @@ import "./stream-footer.css"
 
 /**
  * The end of every page: the owl sits on its line and takes the reader back up, over what the app is and whose the
- * logos, the game and the icons are. It repeats no section: the top bar stays in reach on every page.
+ * logos, the game and the icons are. It repeats no section: the top bar, or the bar at the foot of a phone's screen,
+ * stays in reach on every page.
  */
 export function StreamFooter() {
   const { text } = useStreamLocale()
@@ -50,11 +52,30 @@ export function StreamFooter() {
   )
 }
 
+/** Whether the page runs to two windows or more: on a shorter one the top is a flick away and the owl is not needed. */
+function useLongPage() {
+  const [long, setLong] = useState(false)
+  useEffect(() => {
+    const read = () => setLong(document.documentElement.scrollHeight >= window.innerHeight * 2)
+    read()
+    const watch = new ResizeObserver(read)
+    watch.observe(document.body)
+    window.addEventListener("resize", read)
+    return () => {
+      watch.disconnect()
+      window.removeEventListener("resize", read)
+    }
+  }, [])
+  return long
+}
+
 function BackToTop() {
   const { text } = useStreamLocale()
+  const long = useLongPage()
   return (
     <button
       type="button"
+      hidden={!long}
       className="hub-footer-top"
       onClick={() => {
         const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches

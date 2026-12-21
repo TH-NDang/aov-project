@@ -1,0 +1,128 @@
+/* A row a side, a column a turn grouped by act; a cell darkens with the games of its turn. */
+.tn-turn-grid-said {
+  margin: 0 0 14px;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.tn-turn-grid {
+  display: grid;
+  grid-template-columns: 52px repeat(4, auto);
+  grid-template-rows: auto auto 44px 44px;
+  justify-content: start;
+  column-gap: 14px;
+  row-gap: 4px;
+}
+.tn-turn-grid-side {
+  display: inline-flex;
+  grid-column: 1;
+  align-items: center;
+  gap: 6px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tn-turn-grid-side[data-side="BLUE"] {
+  grid-row: 3;
+}
+.tn-turn-grid-side[data-side="RED"] {
+  grid-row: 4;
+}
+.tn-turn-grid-side[data-second] {
+  display: none;
+}
+.tn-turn-grid-side::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hub-blue);
+  content: "";
+}
+.tn-turn-grid-side[data-side="RED"]::before {
+  background: var(--hub-red);
+}
+.tn-turn-grid-act {
+  display: grid;
+  grid-row: 1 / span 4;
+  grid-template-columns: repeat(var(--turns), 38px);
+  grid-template-rows: subgrid;
+  column-gap: 3px;
+}
+.tn-turn-grid-act > h3 {
+  grid-column: 1 / -1;
+  margin: 0 0 4px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tn-turn-grid-nth {
+  grid-row: 2;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+.tn-turn-grid-cell {
+  grid-row: 3;
+}
+.tn-turn-grid-cell[data-side="RED"] {
+  grid-row: 4;
+}
+.tn-turn-grid-cell > span,
+.tn-turn-grid-cell > a > span {
+  position: relative;
+  display: grid;
+  height: 44px;
+  place-items: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--hub-text) calc(6% + var(--share) * 46%), transparent);
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+.tn-turn-grid-act[data-kind="BAN"] .tn-turn-grid-cell > span,
+.tn-turn-grid-act[data-kind="BAN"] .tn-turn-grid-cell > a > span {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.tn-turn-grid-act[data-kind="BAN"] .tn-turn-grid-cell {
+  align-self: center;
+}
+.tn-turn-grid-cell[data-none] > span {
+  background: none;
+  outline: 1px dashed var(--hub-line);
+  outline-offset: -1px;
+}
+.tn-turn-grid-cell b {
+  font-size: 14px;
+  font-weight: 700;
+}
+.tn-turn-grid-cell a:hover > span {
+  outline: 2px solid var(--hub-text);
+  outline-offset: -2px;
+}
+@media (max-width: 899.98px) {
+  .tn-turn-grid {
+    grid-template-columns: 40px repeat(2, auto);
+    grid-template-rows: auto auto 40px 40px auto auto 40px 40px;
+    column-gap: 10px;
+  }
+  .tn-turn-grid-side[data-second] {
+    display: inline-flex;
+    grid-row: 7;
+  }
+  .tn-turn-grid-side[data-second][data-side="RED"] {
+    grid-row: 8;
+  }
+  .tn-turn-grid-act {
+    grid-template-columns: repeat(var(--turns), 28px);
+    column-gap: 2px;
+  }
+  .tn-turn-grid-act:nth-of-type(n + 3) {
+    grid-row: 5 / span 4;
+  }
+  .tn-turn-grid-cell > span,
+  .tn-turn-grid-cell > a > span {
+    height: 40px;
+  }
+}

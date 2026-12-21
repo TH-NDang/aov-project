@@ -7,7 +7,7 @@
   pointer-events: none;
 }
 .tn-story-marks > rect {
-  fill: var(--aov-stream-cream);
+  fill: var(--aov-stream-snow);
 }
 @media (forced-colors: active) {
   .tn-story-marks > rect {

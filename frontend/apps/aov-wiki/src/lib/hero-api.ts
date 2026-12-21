@@ -22,6 +22,7 @@ export const heroKeys = {
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
   prices: (region: string) => ["wiki", "hero-prices", region] as const,
   releases: (region: string) => ["wiki", "hero-releases", region] as const,
+  skinFeatures: (heroId: string, region: string) => ["wiki", "skin-features", heroId, region] as const,
   artStates: ["wiki", "hero-art-states"] as const,
   history: (heroId: string, locale: string, region: string) =>
     ["wiki", "hero-history", heroId, locale, region] as const,
@@ -438,6 +439,28 @@ export interface HeroReleaseIndex {
   releases: (Release & { heroId: string })[]
 }
 
+/** One line of a skin's panel in the game; a line without a kind is a heading the game writes without a glyph. */
+export interface SkinFeatureLine {
+  kind?: string
+  text: string
+}
+
+/** The lines of a hero's skin panels in a market, by skin; a skin with none recorded has no entry (ADR-064). */
+export interface HeroSkinFeatures {
+  region: string
+  skins: { skinKey: string; lines: SkinFeatureLine[] }[]
+}
+
+export function heroSkinFeaturesQuery(heroId: string, region: string) {
+  return queryOptions({
+    queryKey: heroKeys.skinFeatures(heroId, region),
+    queryFn: ({ signal }) =>
+      wikiGet<HeroSkinFeatures>(`/heroes/${heroId}/skin-features?${new URLSearchParams({ region })}`, signal),
+    staleTime: 300_000,
+    retry: false,
+  })
+}
+
 export function heroReleasesQuery(region: string) {
   return queryOptions({
     queryKey: heroKeys.releases(region),
@@ -490,9 +513,9 @@ export type HeroHistoryKind = "RELEASE" | "REPLACED" | "RENAMED" | "NEW_LOOK" | 
 export interface HeroHistoryEntry {
   id: string
   kind: HeroHistoryKind
-  /** yyyy-mm-dd; only the month or year counts when the precision says so. */
-  happenedOn: string
-  datePrecision: "DAY" | "MONTH" | "YEAR"
+  /** yyyy-mm-dd; only the month or year counts when the precision says so. Left out for an old look of unknown date. */
+  happenedOn?: string | null
+  datePrecision?: "DAY" | "MONTH" | "YEAR" | null
   patchVariantId?: string
   /** The replaced hero or the old name. */
   formerName?: string
@@ -500,7 +523,8 @@ export interface HeroHistoryEntry {
   locale: string
   title: string
   body: string
-  images: { label?: string | null; asset: HeroMedia }[]
+  /** `skinKey` is the hero's skin a picture shows; the Wiki then calls it by that skin's name and `label` is a note. */
+  images: { label?: string | null; skinKey?: string | null; asset: HeroMedia }[]
 }
 
 /** The hero's written moments, and when it came out in the market read (ADR-044, ADR-053). */

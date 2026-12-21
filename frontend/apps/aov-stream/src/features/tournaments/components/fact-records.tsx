@@ -1,13 +1,11 @@
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { PairRecord, TeamHeroRecord } from "../../../lib/facts-model"
-import { score } from "../../../lib/feed-words"
 import { playerTold, seatsOf, seatWords } from "../../../lib/highlights"
 import { namesOf } from "../../../lib/question-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { FactRow } from "./fact-row"
 import { FactWords } from "./fact-words"
-import { cellUnit, GameCells } from "./game-marks"
 import { HeroPortrait } from "./hero-portrait"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
@@ -15,13 +13,12 @@ import "./fact-records.css"
 
 export type Records = { teams: TeamHeroRecord[]; pairs: PairRecord[]; duels: PairRecord[] }
 
-/** The pixels the bar of the longest record may take, on the narrowest screen of each layout. */
-const TRACK = { compact: 186, wide: 232 }
-
 type RecordRow = {
   key: string
   to: string
   heroes: TeamHeroRecord["hero"][]
+  /** The team a hero's record is of, whose logo stands beside the hero. */
+  teamId?: string
   words: string
   note?: string | null
   wins: number
@@ -29,105 +26,119 @@ type RecordRow = {
 }
 
 /**
- * The records a competition is remembered by: of one hero with a team, of two heroes side by side and of one against
- * another, each as a bar of its games. A game takes the same length of bar in all of them, so they compare.
+ * The pairs a competition is remembered by, in one list: a hero with a team (or the player of it), two heroes side by
+ * side and one against another, each on a line that says which in its words, with its games won and lost. Every line
+ * shows both of its pair, the team as its logo.
  */
-export function FactRecords({ data, records: { teams, pairs, duels } }: { data: StatsData; records: Records }) {
+export function FactRecords({
+  data,
+  records: { teams, pairs, duels },
+  title,
+  wide = false,
+}: {
+  data: StatsData
+  records: Records
+  title?: string
+  /** Alone across its row: the lines run in two columns on a wide screen. */
+  wide?: boolean
+}) {
   const { text } = useStreamLocale()
-  const layout = usePageLayout()
   const names = namesOf(data.view, text)
   const scope = data.period?.key
-  const longest = Math.max(1, ...[...teams, ...pairs, ...duels].map(({ wins, losses }) => wins + losses))
-  const unit = cellUnit(longest, TRACK[layout])
-  const groups: { title: string; rows: RecordRow[] }[] = [
-    {
-      title: text("Một tướng của một đội", "One hero of one team"),
-      rows: teams.map((record) => {
-        const { teamId, hero, wins, losses } = record
-        const seats = seatsOf(data.records.get(hero.key)!, teamId)
-        const told = playerTold(record, seats)
-        const team = names.team(teamId)
-        return {
-          key: `${teamId}${hero.key}`,
-          to: statsHref(data.view.id, { question: { team: teamId, pick: [hero] }, scope }),
-          heroes: [hero],
-          words: told
-            ? text(
-                `*${names.player(told)}* chơi *${hero.name}* cho *${team}*`,
-                `*${names.player(told)}* on *${hero.name}* for *${team}*`,
-              )
-            : text(`*${team}* chơi *${hero.name}*`, `*${team}* on *${hero.name}*`),
-          note: seatWords(seats, told, names.player, text),
-          wins,
-          losses,
-        }
-      }),
-    },
-    {
-      title: text("Hai tướng cùng đội", "Two heroes on one team"),
-      rows: pairs.map(({ heroes, wins, losses }) => {
-        const [one, other] = heroes
-        return {
-          key: `${one.key}${other.key}`,
-          to: statsHref(data.view.id, { question: { pick: heroes }, scope }),
-          heroes,
-          words: text(`*${one.name}* cùng đội *${other.name}*`, `*${one.name}* with *${other.name}*`),
-          wins,
-          losses,
-        }
-      }),
-    },
-    {
-      title: text("Hai tướng gặp nhau", "One hero against another"),
-      rows: duels.map(({ heroes, wins, losses }) => {
-        const [one, other] = heroes
-        return {
-          key: `${one.key}${other.key}`,
-          to: statsHref(data.view.id, { question: { pick: [one], vs: [other] }, scope }),
-          heroes,
-          words: text(`*${one.name}* gặp *${other.name}*`, `*${one.name}* against *${other.name}*`),
-          wins,
-          losses,
-        }
-      }),
-    },
+  const rows: RecordRow[] = [
+    ...teams.map((record) => {
+      const { teamId, hero, wins, losses } = record
+      const seats = seatsOf(data.records.get(hero.key)!, teamId)
+      const told = playerTold(record, seats)
+      const team = names.team(teamId)
+      return {
+        key: `${teamId}${hero.key}`,
+        to: statsHref(data.view.id, { question: { team: teamId, pick: [hero] }, scope }),
+        heroes: [hero],
+        teamId,
+        words: told
+          ? text(
+              `*${names.player(told)}* chơi *${hero.name}* cho *${team}*`,
+              `*${names.player(told)}* on *${hero.name}* for *${team}*`,
+            )
+          : text(`*${team}* chơi *${hero.name}*`, `*${team}* on *${hero.name}*`),
+        note: seatWords(seats, told, names.player, text),
+        wins,
+        losses,
+      }
+    }),
+    ...pairs.map(({ heroes, wins, losses }) => {
+      const [one, other] = heroes
+      return {
+        key: `${one.key}${other.key}`,
+        to: statsHref(data.view.id, { question: { pick: heroes }, scope }),
+        heroes,
+        words: text(`*${one.name}* cùng đội *${other.name}*`, `*${one.name}* with *${other.name}*`),
+        wins,
+        losses,
+      }
+    }),
+    ...duels.map(({ heroes, wins, losses }) => {
+      const [one, other] = heroes
+      return {
+        key: `${one.key}${other.key}`,
+        to: statsHref(data.view.id, { question: { pick: [one], vs: [other] }, scope }),
+        heroes,
+        words: text(`*${one.name}* gặp *${other.name}*`, `*${one.name}* against *${other.name}*`),
+        wins,
+        losses,
+      }
+    }),
   ]
   return (
-    <Section title={text("Thành tích đáng nhớ", "Records to remember")}>
-      <div className="tn-fact-records">
-        {groups
-          .filter(({ rows }) => rows.length > 0)
-          .map(({ title, rows }) => (
-            <section key={title}>
-              <h3>{title}</h3>
-              <ol>
-                {rows.map(({ key, to, heroes, words, note, wins, losses }) => (
-                  <FactRow
-                    key={key}
-                    to={to}
-                    art={heroes.map((hero) => (
-                      <HeroPortrait key={hero.key} hero={hero} />
-                    ))}
-                    figure={score({ wins, losses })}
-                    said={[
-                      words.replaceAll("*", ""),
-                      text(`thắng ${wins}, thua ${losses}`, `won ${wins}, lost ${losses}`),
-                      note,
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
-                  >
-                    <span>
-                      <FactWords words={words} />
-                    </span>
-                    <GameCells wins={wins} losses={losses} unit={unit} whole={longest} />
-                    {note && <small>{note}</small>}
-                  </FactRow>
+    <Section
+      title={title ?? text("Bộ đôi nổi bật", "Standout pairs")}
+      note={text("ván thắng–thua", "games won–lost")}
+      rank="part"
+    >
+      <ol className="tn-fact-records" data-wide={wide || undefined}>
+        {rows.map(({ key, to, heroes, teamId, words, note, wins, losses }) => (
+          <FactRow
+            key={key}
+            to={to}
+            art={
+              <>
+                {heroes.map((hero) => (
+                  <HeroPortrait key={hero.key} hero={hero} />
                 ))}
-              </ol>
-            </section>
-          ))}
-      </div>
+                {teamId && <TeamLogo data={data} teamId={teamId} />}
+              </>
+            }
+            figure={
+              <span className="tn-fact-record">
+                <b>{wins}</b>–<b>{losses}</b>
+              </span>
+            }
+            said={[
+              words.replaceAll("*", ""),
+              text(`thắng ${wins}, thua ${losses}`, `won ${wins}, lost ${losses}`),
+              note,
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          >
+            <span>
+              <FactWords words={words} />
+            </span>
+            {note && <small>{note}</small>}
+          </FactRow>
+        ))}
+      </ol>
     </Section>
+  )
+}
+
+/** A team's logo as big as a hero's picture beside it, its short name said where the logo fails. */
+function TeamLogo({ data, teamId }: { data: StatsData; teamId: string }) {
+  const team = data.view.content.teams[teamId]
+  return (
+    <span className="tn-fact-record-logo">
+      <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || team?.name || ""} />
+    </span>
   )
 }

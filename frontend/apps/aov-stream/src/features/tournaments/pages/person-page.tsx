@@ -6,6 +6,7 @@ import { personRoleLabels, type PersonRole } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { personRoleEnglish } from "../../../components/community-ui"
 import { FoldButton } from "../../../components/fold-button"
+import { PostSpotlight } from "../../../components/post-spotlight"
 import { GoLink } from "../../../components/go-link"
 import { useSections } from "../../../components/place-trail"
 import { PageHead } from "../../../components/page-head"
@@ -19,9 +20,11 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { pageByIdQuery } from "../../../lib/community-queries"
 import { eventFamilies } from "../../../lib/event-families"
 import { personProfile, type PersonProfile } from "../../../lib/participant-model"
+import { peopleListPath } from "../../../lib/people-lists"
 import { personCompetitionsQuery } from "../../../lib/tournament-api"
 import { ParticipantMissing, Part, SeasonLine } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
+import { TeamName } from "../../../components/team-name"
 
 /** Competitions shown before the rest unfold. */
 const SEASONS = 12
@@ -41,7 +44,7 @@ export function PersonPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? personProfile(competitions.data, id) : null
   return (
-    <StreamShell bar={<PageBar title={text("Nhân sự", "Staff")} />}>
+    <StreamShell bar={<PageBar title={text("Nhân sự", "Staff")} name={profile?.name} up={peopleListPath("PERSON")} />}>
       <StreamHead
         title={
           profile
@@ -85,7 +88,7 @@ export function PersonPage() {
 
 function PersonBody({ profile }: { profile: PersonProfile }) {
   const { text, languageTag } = useStreamLocale()
-  const { tournaments } = useSections()
+  const { people } = useSections()
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
   const { name, roles, seasons } = profile
@@ -101,10 +104,9 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
       <PageHead
         tint={name}
         lights={team?.team ? [{ src: team.team.logoUrl, darkSrc: team.team.logoDarkUrl, at: "left" }] : []}
-        places={[tournaments, { to: "/people", name: text("Nhân sự", "Staff") }]}
+        places={[people, { to: "/people", name: text("Nhân sự", "Staff") }]}
         mark={<PlayerMark name={name} size={layout === "compact" ? 76 : 104} round />}
         kicker={roles.map(roleName).join(", ")}
-        name={name}
         title={name}
         smallMark={<PlayerMark name={name} size={28} round />}
         lines={
@@ -117,7 +119,7 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
                   logo
                   name={team.team.shortName || team.team.name}
                 />
-                {team.team.name}
+                <TeamName team={team.team} />
               </GoLink>
             </p>
           )
@@ -138,6 +140,7 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
         ]}
         actions={<EntityFollowButton kind="people" id={id} name={name} />}
       />
+      <PostSpotlight about={`person:${id}`} name={name} />
       <Part title={text("Giải đã tham gia", "Tournaments")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>

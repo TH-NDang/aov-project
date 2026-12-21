@@ -8,9 +8,13 @@ import {
 } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Abbr } from "../../../components/abbr"
+import { FoldButton } from "../../../components/fold-button"
+import { useEntryState } from "../../../lib/use-entry-state"
 import { CaptainBadge } from "../../../components/captain-badge"
 import { personRoleEnglish } from "../../../components/community-ui"
+import { TeamName } from "../../../components/team-name"
 import { EntityPageLink, GoLink } from "../../../components/go-link"
 import { PlayerMark } from "../../../components/player-mark"
 import { Stage } from "../../../components/stage"
@@ -23,14 +27,71 @@ import type { CompetitionMatch } from "../../../lib/match-model"
 import { matchRound } from "../../../lib/match-schedule"
 import type { TeamEnd } from "../../../lib/podium"
 import { statsHref } from "../../../lib/statistics-routes"
-import { teamForm, teamRecord } from "../../../lib/standings-model"
+import { teamRecord } from "../../../lib/standings-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
-import { FormMarks } from "./form-marks"
 import { placeSpan } from "@aov/community-contracts/prize-lines"
-import { EntrySourceLine, PlaceMark, TeamOnward } from "./qualification-links"
+import { EntrySourceLine, PlaceWords, TeamOnward } from "./qualification-links"
 import "./squad-card.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { StreamIcon } from "../../../components/stream-icon"
+import { Tip } from "../../../components/stream-tip"
+import { useQuery } from "@tanstack/react-query"
+import { playerGames } from "../../../lib/player-games"
+import { lineupsQuery } from "../../../lib/tournament-api"
+import { HeroPortrait } from "./hero-portrait"
+
+/**
+ * What a player did at the competition, at the end of their row: the heroes they played most, then the games that named
+ * them MVP and, under them, their games where they missed some their team played (`full`, the most any of its players
+ * played); each says its games, and the games their wins, when pointed at. A player without a published game keeps the
+ * cell empty.
+ */
+function SeatGames({ view, playerId, full }: { view: CompetitionView; playerId: string; full: number }) {
+  const { text, languageTag } = useStreamLocale()
+  const lineups = useQuery(lineupsQuery(view.id))
+  if (!lineups.data) return <span />
+  const { played, won, mvps, most } = playerGames(lineups.data, playerId)
+  if (!played) return <span />
+  // Five starters who played every game would say the same count five times; the team's record already says it.
+  const counted = played < full
+  const number = (value: number) => value.toLocaleString(languageTag)
+  return (
+    <span className="tn-squad-games">
+      <span className="tn-squad-heroes">
+        {most.map(({ hero, count }) => (
+          <Tip
+            key={hero.id ?? hero.name}
+            label={hero.name}
+            line={text(`${number(count)} ván`, `${number(count)} games`)}
+          >
+            <span tabIndex={0}>
+              <HeroPortrait hero={hero} />
+            </span>
+          </Tip>
+        ))}
+      </span>
+      {(counted || mvps > 0) && (
+        <Tip
+          label={text(`${number(played)} ván, thắng ${number(won)}`, `${number(played)} games, won ${number(won)}`)}
+          line={mvps ? text(`MVP ở ${number(mvps)} ván`, `MVP in ${number(mvps)} games`) : undefined}
+        >
+          <span className="tn-squad-played" tabIndex={0}>
+            {mvps > 0 ? (
+              <span>
+                <b>{number(mvps)}</b> <small>MVP</small>
+              </span>
+            ) : (
+              <span>
+                <b>{number(played)}</b> <small>{text("ván", "games")}</small>
+              </span>
+            )}
+            {mvps > 0 && counted && <small>{text(`${number(played)} ván`, `${number(played)} games`)}</small>}
+          </span>
+        </Tip>
+      )}
+    </span>
+  )
+}
 
 const LANE_ORDER: Lane[] = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
 const ROSTER_ORDER = ["ACTIVE", "SUBSTITUTE", "UNKNOWN", "INACTIVE"]
@@ -40,25 +101,28 @@ const rosterOrder = (row: RosterMembershipContent) =>
   ROSTER_ORDER.indexOf(row.status ?? "UNKNOWN") * 10 + (row.lane ? LANE_ORDER.indexOf(row.lane) : 9)
 
 /**
- * One member of a roster: the lane as its mark, the nickname with the captain's mark, and the standing when it is not a
- * starter. The nickname shows the player at a glance before it opens their page.
+ * One member of a roster: the lane as its mark, the nickname with the captain's mark and the standing when it is not a
+ * starter, then what they did at the competition. The nickname shows the player at a glance before it opens their page.
  */
-function Member({ view, row }: { view: CompetitionView; row: RosterMembershipContent }) {
+function Member({ view, row, full }: { view: CompetitionView; row: RosterMembershipContent; full: number }) {
   const { text } = useStreamLocale()
   const lane = row.lane ? text(LANE_NAMES[row.lane][0], LANE_NAMES[row.lane][1]) : null
+  // A starter's lane is said by its mark; only a player who does not start says their standing.
   const standing =
-    row.status === "SUBSTITUTE"
-      ? text("Dự bị", "Substitute")
-      : row.status === "INACTIVE"
-        ? text("Không thi đấu", "Inactive")
-        : row.status === "ACTIVE"
-          ? lane
+    row.status === "ACTIVE"
+      ? null
+      : row.status === "SUBSTITUTE"
+        ? text("Dự bị", "Substitute")
+        : row.status === "INACTIVE"
+          ? text("Không thi đấu", "Inactive")
           : text("Chưa xác nhận", "Unconfirmed")
   return (
     <li data-bench={(row.status && row.status !== "ACTIVE") || undefined}>
-      <span className="tn-squad-lane" title={lane ?? text("Chưa rõ vị trí", "Unknown position")}>
-        {row.lane ? <HeroLaneIcon lane={row.lane} size={20} label={lane!} /> : "?"}
-      </span>
+      <Tip label={lane ?? text("Chưa rõ vị trí", "Unknown position")}>
+        <span className="tn-squad-lane">
+          {row.lane ? <HeroLaneIcon lane={row.lane} size={20} label={lane!} /> : "?"}
+        </span>
+      </Tip>
       <span className="tn-squad-name">
         <EntityPageLink
           kind="PLAYER"
@@ -66,22 +130,26 @@ function Member({ view, row }: { view: CompetitionView; row: RosterMembershipCon
           name={view.content.players[row.playerId]?.nickname || text("Tuyển thủ", "Player")}
         />
         {row.captain && <CaptainBadge />}
+        {standing && <small className="tn-squad-standing">{standing}</small>}
       </span>
-      <small>{standing}</small>
+      <SeatGames view={view} playerId={row.playerId} full={full} />
     </li>
   )
 }
 
 /**
  * The role of one of a team's staff, short: the first part of the title the record gives (a stored title may add its
- * group after a middle dot), its Vietnamese word for coach shortened to HLV, which says the whole title when pointed
- * at; the name of the role where the record gives no title.
+ * group after a middle dot), its Vietnamese word for coach shortened to HLV and a long analyst's title to one word,
+ * which says the whole title when pointed at; the name of the role where the record gives no title.
  */
 function StaffRole({ row }: { row: StaffEntry }) {
   const { text } = useStreamLocale()
   const parts = row.title?.split(" · ").filter(Boolean) ?? []
-  // vi-only: staff titles are written in Vietnamese in the records, where a coach is shortened to HLV.
-  const short = parts[0]?.replace(/huấn luyện viên/iu, "HLV")
+  // vi-only: staff titles are written in Vietnamese in the records; a coach is shortened to HLV, an analyst's long
+  // title to the one word for an analyst.
+  const short = parts[0]
+    ?.replace(/huấn luyện viên/iu, "HLV")
+    .replace(/^chuyên viên phân tích( đội tuyển)?$/iu, "Phân tích viên")
   const [shown, long] = parts.length
     ? [short!, parts.join(", ")]
     : row.role === "COACH"
@@ -135,7 +203,7 @@ export function SquadPlace({
         ) : place === "2" ? (
           text("Á quân", "Runner-up")
         ) : span ? (
-          <PlaceMark place={span[0]} placeTo={span[1]} of={of} />
+          <PlaceWords place={span[0]} placeTo={span[1]} of={of} />
         ) : (
           text(`Hạng ${place}`, `Place ${place}`)
         )}
@@ -191,11 +259,19 @@ export function Squad({
   marked?: boolean
 }) {
   const { text } = useStreamLocale()
+  const compact = usePageLayout() === "compact"
+  const [open, setOpen] = useEntryState<boolean>(`squad:${teamId}`, false)
   const { tournament, plan, teams, rosters, people } = view.content
   const team = teams[teamId]
   const name = team?.name || text("Đội chưa có thông tin", "No team information yet")
   const roster = rosters.filter((row) => row.teamId === teamId).sort((a, b) => rosterOrder(a) - rosterOrder(b))
+  const lineups = useQuery(lineupsQuery(view.id))
+  // The most games any of its players played: a player who played that many needs no count of their own.
+  const full = lineups.data ? Math.max(0, ...roster.map((row) => playerGames(lineups.data, row.playerId).played)) : 0
   const staff = teamStaff(tournament.staff, teamId, people, staffRoles)
+  // A phone shows the starters first; who sits on the bench and the staff open on asking.
+  const aside = roster.filter((row) => row.status && row.status !== "ACTIVE").length + staff.length
+  const folded = compact && aside > 0 && !open
   const record = teamRecord(entries, teamId)
   const entrant = plan.entrants.find((line) => line.teamId === teamId)
   const withdrawn = entrant?.status === "WITHDRAWN"
@@ -220,7 +296,9 @@ export function Squad({
         <div>
           <h2>
             {/* The card is the team's own: a glance at it would show what the card shows. */}
-            <EntityPageLink kind="TEAM" id={teamId} name={name} still />
+            <EntityPageLink kind="TEAM" id={teamId} name={name} still>
+              <TeamName wide={name} compact={team?.shortName || name} />
+            </EntityPageLink>
           </h2>
           <SquadPlace place={place} end={end} finished={finished} of={tournament.name} />
           {finished && <TeamOnward view={view} teamId={teamId} place={place} />}
@@ -232,7 +310,11 @@ export function Squad({
                   !!came && {
                     key: "came",
                     icon: <StreamIcon name="flag" size={13} />,
-                    value: <span title={pool}>{came}</span>,
+                    value: (
+                      <Tip label={pool}>
+                        <span>{came}</span>
+                      </Tip>
+                    ),
                   },
                 ]}
               />
@@ -242,8 +324,27 @@ export function Squad({
             <span>{text("Đã rút lui", "Withdrawn")}</span>
           ) : record.played > 0 ? (
             <span>
-              {text(`${record.won} thắng, ${record.lost} thua`, `${record.won} won, ${record.lost} lost`)}
-              <FormMarks marks={teamForm(entries, teamId)} />
+              <Tip
+                label={text(
+                  `${record.won} trận thắng, ${record.lost} trận thua`,
+                  `${record.won} matches won, ${record.lost} lost`,
+                )}
+                line={text(`Trong ${record.played} trận đã đấu ở giải này`, `Of ${record.played} played here`)}
+              >
+                <span>
+                  {text(`${record.won} thắng, ${record.lost} thua`, `${record.won} won, ${record.lost} lost`)}
+                </span>
+              </Tip>
+              <Tip
+                label={text(
+                  `${record.gamesWon} ván thắng, ${record.gamesLost} ván thua`,
+                  `${record.gamesWon} games won, ${record.gamesLost} lost`,
+                )}
+              >
+                <small>
+                  {text(`ván ${record.gamesWon}–${record.gamesLost}`, `games ${record.gamesWon}–${record.gamesLost}`)}
+                </small>
+              </Tip>
               {counted && (
                 <GoLink
                   to={statsHref(view.id, { part: "teams", team: teamId })}
@@ -258,13 +359,21 @@ export function Squad({
       </Stage>
       {(roster.length > 0 || staff.length > 0) && (
         <ul className="tn-squad-roster">
-          {roster.map((row) => (
-            <Member key={`${row.playerId}:${row.lane}`} view={view} row={row} />
-          ))}
-          {staff.map((row) => (
-            <Staff key={`${row.pageId}:${row.role}`} row={row} />
-          ))}
+          {roster
+            .filter((row) => !folded || !row.status || row.status === "ACTIVE")
+            .map((row) => (
+              <Member key={`${row.playerId}:${row.lane}`} view={view} row={row} full={full} />
+            ))}
+          {!folded && staff.map((row) => <Staff key={`${row.pageId}:${row.role}`} row={row} />)}
         </ul>
+      )}
+      {compact && aside > 0 && (
+        <div className="tn-squad-more">
+          <FoldButton
+            fold={{ folds: true, open, toggle: () => setOpen(!open) }}
+            more={text(`Dự bị và ban huấn luyện (${aside})`, `Bench and staff (${aside})`)}
+          />
+        </div>
       )}
     </section>
   )

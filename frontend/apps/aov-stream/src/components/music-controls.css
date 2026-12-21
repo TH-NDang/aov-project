@@ -37,7 +37,7 @@
   line-height: 16px;
 }
 .hub-music-artist[data-warn] {
-  color: var(--aov-stream-tan);
+  color: var(--aov-warning);
 }
 
 .hub-music-press {
@@ -54,8 +54,8 @@
   color: var(--hub-text);
 }
 .hub-music-press[aria-pressed="true"] {
-  background: rgb(165 168 255 / 14%);
-  color: var(--aov-stream-lavender-bright);
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
 }
 .hub-music-press[data-solid] svg {
   fill: currentColor;
@@ -64,13 +64,12 @@
   width: 44px;
   height: 44px;
   margin: 0 4px;
-  background: var(--aov-stream-lavender);
-  color: var(--aov-stream-night);
-  box-shadow: 0 0 0 4px rgb(165 168 255 / 16%);
+  background: var(--hub-action);
+  color: var(--hub-on-action);
 }
 .hub-music-press-big:hover {
-  background: var(--aov-stream-lavender-bright);
-  color: var(--aov-stream-night);
+  background: var(--hub-action-hover);
+  color: var(--hub-on-action);
 }
 /* The corner it stands in rounds the rows off, so a ring stays inside what it is around. */
 .hub-music-press:focus-visible {
@@ -91,15 +90,13 @@
   width: 4px;
   height: 30%;
   border-radius: 1px;
-  background: var(--aov-stream-lavender);
+  background: var(--hub-accent);
 }
 .hub-music-bars i:nth-child(2) {
   height: 60%;
-  background: color-mix(in srgb, var(--aov-stream-lavender) 50%, var(--aov-stream-gold));
 }
 .hub-music-bars i:nth-child(3) {
   height: 45%;
-  background: var(--aov-stream-gold);
 }
 .hub-music-bars[data-playing] i {
   animation: hub-music-bounce 820ms ease-in-out infinite alternate;
@@ -125,7 +122,7 @@
 }
 .hub-music-loudness input {
   width: 72px;
-  accent-color: var(--aov-stream-lavender);
+  accent-color: var(--hub-accent);
 }
 
 /* Folded: the track's picture, its name and a way back. */
@@ -161,9 +158,9 @@
   line-height: 18px;
 }
 .hub-music-mode[aria-pressed="true"] {
-  border-color: rgb(165 168 255 / 40%);
-  background: rgb(165 168 255 / 14%);
-  color: var(--aov-stream-lavender-bright);
+  border-color: var(--hub-accent-border);
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {

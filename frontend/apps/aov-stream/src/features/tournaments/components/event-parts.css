@@ -38,12 +38,12 @@
 }
 a.tn-part-pill:hover {
   border-color: var(--hub-accent-border);
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
 }
 .tn-part-pill[aria-current="page"] {
-  border-color: var(--hub-accent);
-  background: var(--hub-accent);
-  color: var(--hub-on-accent);
+  border-color: var(--hub-accent-border);
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
 }
 /* A part on now. */
 .tn-part-live {
@@ -66,8 +66,8 @@ a.tn-part-pill:hover {
   padding: 0;
   list-style: none;
 }
+/* A part of the event: a plain card, its state said by the badge beside its name. */
 .tn-part-card {
-  --tn-part-band: var(--hub-border-strong);
   position: relative;
   display: grid;
   align-content: start;
@@ -77,22 +77,6 @@ a.tn-part-pill:hover {
   border: 1px solid var(--hub-border);
   border-radius: var(--hub-radius);
   background: var(--hub-surface);
-}
-.tn-part-card::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--tn-part-band);
-  content: "";
-}
-.tn-part-card[data-status="ONGOING"] {
-  --tn-part-band: var(--hub-success);
-}
-.tn-part-card[data-status="UPCOMING"] {
-  --tn-part-band: var(--aov-info);
-}
-.tn-part-card[data-status="FINISHED"] {
-  --tn-part-band: var(--hub-accent);
 }
 .tn-part-card:hover {
   border-color: var(--hub-accent-border);
@@ -135,7 +119,9 @@ a.tn-part-pill:hover {
   content: "";
 }
 .tn-part-card:hover .tn-part-card-title a {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .tn-part-card-end {
   display: grid;
@@ -151,25 +137,39 @@ a.tn-part-pill:hover {
   text-transform: uppercase;
 }
 .tn-part-crests {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+/* Each team that went on: its logo beside its name and the place that took it there. */
 .tn-part-crests > li {
-  --stream-image-size: 40px;
+  --stream-image-size: 28px;
   --stream-image-radius: var(--hub-radius-sm);
-  --stream-image-initials: 13px;
+  --stream-image-initials: 11px;
   display: grid;
-  justify-items: center;
-  gap: 4px;
+  grid-template: auto auto / auto minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
 }
-.tn-part-crests small {
-  color: var(--hub-accent-strong);
+.tn-part-crests > li > :first-child {
+  grid-row: span 2;
+}
+.tn-part-crests b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-part-place {
+  color: var(--hub-text-soft);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
+  line-height: 16px;
   font-variant-numeric: tabular-nums;
 }
 .tn-part-card-end[data-won] {

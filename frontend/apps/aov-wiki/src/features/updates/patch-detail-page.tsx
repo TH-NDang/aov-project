@@ -23,7 +23,8 @@ import { PatchOverview, type OverviewKind, type OverviewTile } from "./patch-ove
 import { PatchSectionBar, type BarSection } from "./patch-section-bar"
 import { PATCH_VIDEOS_ID, PatchVideoTimeline, usePatchVideos } from "./patch-videos"
 import { ReleaseDate } from "./release-date"
-import { TestServerLead, TestServerNote, TestServerTag } from "./test-server-lead"
+import { TestServerMark } from "../../components/wiki-marks"
+import { TestServerLead, TestServerNote } from "./test-server-lead"
 import { usePatchNotes } from "./use-patch-notes"
 import "./updates.css"
 
@@ -96,7 +97,7 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
     />
   )
   const tag = testServer ? (
-    <TestServerTag />
+    <TestServerMark className="wiki-test-mark" />
   ) : variant?.isCurrent ? (
     <span className="wiki-updates-current">{text("Đang áp dụng", "Current")}</span>
   ) : null
@@ -240,6 +241,7 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
             title={text(...section.title)}
             entries={section.entries}
             groups={section.domain === "ITEM" ? notes.shopGroups : []}
+            shop={section.domain === "ITEM" ? notes.shop : []}
           />
         ))}
         {fixes.length > 0 && <PatchFixes id="patch-fixes" title={fixesTitle} entries={fixes} />}

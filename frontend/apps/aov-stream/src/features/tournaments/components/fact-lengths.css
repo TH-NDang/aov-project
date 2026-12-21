@@ -38,10 +38,10 @@
   width: 100%;
   height: max(2px, var(--share) * 100%);
   border-radius: 2px 2px 0 0;
-  background: var(--hub-accent);
+  background: color-mix(in srgb, var(--hub-text) 30%, transparent);
 }
 .tn-fact-minutes > a:hover > i {
-  background: var(--hub-accent-strong);
+  background: var(--hub-text);
 }
 .tn-fact-minutes > span {
   grid-row: 2;
@@ -80,7 +80,7 @@
   line-height: 22px;
 }
 .tn-fact-spans a:hover > b {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -91,7 +91,7 @@
   grid-auto-flow: column;
   gap: 8px 32px;
 }
-.tn-fact-extremes h3 {
+.tn-fact-extremes h4 {
   margin: 0;
   color: var(--hub-muted);
   font-size: 13px;
@@ -109,10 +109,14 @@
   font-weight: 700;
   line-height: 22px;
 }
+/* Where the room is narrow the shortest and the longest stay side by side, each line closer to its clock. */
 @container tn-highlights (max-width: 1035.98px) {
   .tn-fact-extremes {
-    grid-auto-flow: row;
-    gap: 18px;
+    --fact-gap: 10px;
+    gap: 8px 20px;
+  }
+  .tn-fact-clock {
+    width: 44px;
   }
 }
 @media (forced-colors: active) {

@@ -1,21 +1,52 @@
+/*
+ * The standout pairs in one list of short lines, their kind told by their words: the pictures, the words, then the games
+ * won in the colour of a win and those lost in the colour of a loss. Every line keeps room for two pictures, so the words
+ * of all of them start level.
+ */
 .tn-fact-records {
+  --fact-row: 52px;
+  --fact-portrait: 36px;
+  --fact-art: 76px;
   display: grid;
   min-width: 0;
-  gap: 24px;
-}
-.tn-fact-records > section {
-  --fact-row: 68px;
-  min-width: 0;
-}
-.tn-fact-records h3 {
-  margin: 0;
-  padding-bottom: 4px;
-  color: var(--hub-muted);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
-}
-.tn-fact-records ol {
   margin: 0;
   padding: 0;
+}
+/* Alone across its row, the lines run in two columns, as two parts side by side would. */
+@media (min-width: 900px) {
+  .tn-fact-records[data-wide] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+  }
+}
+/* A team's logo takes a hero picture's square, on the raised ground a logo plate has. */
+.tn-fact-record-logo {
+  --stream-image-size: calc(var(--fact-portrait) - 8px);
+  display: grid;
+  width: var(--fact-portrait);
+  height: var(--fact-portrait);
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--hub-raised);
+}
+.tn-fact-record {
+  color: var(--hub-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tn-fact-record > b {
+  font-weight: 700;
+}
+.tn-fact-record > b:first-child {
+  color: var(--stat-won);
+}
+.tn-fact-record > b:last-child {
+  color: var(--stat-lost);
+}
+@media (max-width: 899.98px) {
+  .tn-fact-records {
+    --fact-portrait: 32px;
+    --fact-art: 68px;
+  }
 }

@@ -4,9 +4,9 @@ import { broadcastRoles, type GameSide, type PublishedGame, type Selection } fro
 import { BAN_FACE, BanSign } from "@aov/ui/components/draft-marks"
 import { HoverCardContent } from "@aov/ui/components/hover-card"
 import { LocalTime } from "@aov/ui/components/local-time"
-import { formatInZone } from "@aov/ui/lib/time-zone"
+import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { BestOf } from "../../../components/abbr"
-import { EntityPageLink, GoLink } from "../../../components/go-link"
+import { EntityPageLink, EntityPicture, GoLink } from "../../../components/go-link"
 import { HonourBadge, MvpBadge } from "../../../components/mvp-badge"
 import { NameGlanceProvider } from "../../../components/name-glance"
 import { RoundLabel } from "../../../components/round-label"
@@ -26,45 +26,50 @@ import {
   type CompetitionMatch,
 } from "../../../lib/match-model"
 import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
-import { matchClock } from "../../../lib/match-time"
+import { roughDistance } from "../../../lib/match-time"
 import { matchGamesQuery } from "../../../lib/tournament-api"
 import { clock, orderedParticipants, seriesSides } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
 import { CardArrow } from "./card-arrow"
 import { ReferenceArt } from "./reference-art"
-import { VictoryMark } from "./victory-mark"
+import { ResultMark } from "./result-mark"
 import "./match-peek.css"
 
-/** The whole day a match is played on, with its weekday and year, so the card says it without the list around it. */
+/** The whole day a match is played on, with its weekday and year, shown when its round words are pointed at. */
 const FULL_DAY = { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" } as const
 
 /** A team beside the score, its name opening its page. */
 function Team({ side }: { side: MatchSide }) {
   return (
     <span className="tn-peek-team" data-side={side.side} data-lost={side.lost || undefined}>
-      <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.name} />
-      <b title={side.fullName}>
-        {side.teamId && side.known ? (
-          <EntityPageLink kind="TEAM" id={side.teamId} name={side.fullName} plain>
-            {side.brief}
-          </EntityPageLink>
-        ) : (
-          side.brief
-        )}
-      </b>
+      <EntityPicture kind="TEAM" id={side.teamId}>
+        <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.name} />
+      </EntityPicture>
+      <Tip label={side.fullName} cut>
+        <b>
+          {side.teamId && side.known ? (
+            <EntityPageLink kind="TEAM" id={side.teamId} name={side.fullName} plain>
+              {side.brief}
+            </EntityPageLink>
+          ) : (
+            side.brief
+          )}
+        </b>
+      </Tip>
     </span>
   )
 }
 
 /**
- * When the match is played, in full: the hour, the weekday and the date. Pointed at, the hour shows in the time zone
- * it was set in. A match on now or waiting for its result says so after it.
+ * When the match is played, in round words from now ("2 months ago", "in 3 days"); pointed at, it shows the hour and
+ * the whole day, in the time zone it was set in too. A match on now or waiting for its result says so after it.
  */
 function When({ entry }: { entry: CompetitionMatch }) {
   const { text, languageTag } = useStreamLocale()
   const now = useNow()
   const { match, competition } = entry
   const at = Date.parse(match.scheduledAt ?? "")
+  const day = match.day ? Date.parse(`${match.day}T00:00:00Z`) : Number.NaN
   const live = matchUnderway(entry, now)
   return (
     <p className="tn-peek-when">
@@ -73,11 +78,15 @@ function When({ entry }: { entry: CompetitionMatch }) {
         <LocalTime
           value={match.scheduledAt}
           sourceTimeZone={competition.content.plan.timezone}
-          label={(zone) => `${matchClock(at, zone, languageTag)}, ${formatInZone(at, zone, FULL_DAY, languageTag)}`}
+          label={() => roughDistance(at, now, languageTag)}
           locale={languageTag}
         />
-      ) : match.day ? (
-        <LocalTime value={match.day} format={FULL_DAY} locale={languageTag} />
+      ) : !Number.isNaN(day) ? (
+        <Tip label={formatCalendarDate(match.day!, FULL_DAY, languageTag)}>
+          <span className="tn-peek-day" tabIndex={0}>
+            {roughDistance(day, now, languageTag)}
+          </span>
+        </Tip>
       ) : (
         <span>{text("Chờ lịch", "To be scheduled")}</span>
       )}
@@ -91,15 +100,17 @@ const present = (selection?: Selection | null): selection is Selection => !!(sel
 
 /**
  * One team in one game: its five heroes in lane order, underlined in the colour of the side of the map it played as on
- * the game's page, the hero of the game's MVP framed in gold. Under them, VICTORY in the game's gold at the outer end for
- * the team that took the game, and at the inner end the heroes it banned, greyed behind one "no" sign, each opening its
- * card as a pick does. The team that lost the game steps back.
+ * the game's page, the hero of the game's MVP framed in gold; over its heroes, at the outer end, the winged V in the
+ * game's gold for the team that took the game or the split shield in steel for the one that lost it; under them the
+ * heroes it banned, greyed behind one "no" sign, each opening its card as a pick does. The team that lost the game
+ * steps back.
  */
 function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; slot: "a" | "b"; won: boolean }) {
   const { text } = useStreamLocale()
   const { mvpPlayerId, winner } = game.content
   const map = side.side === "BLUE" ? text("Bên xanh", "Blue side") : text("Bên đỏ", "Red side")
-  const team = game.teams[side.teamId]?.name ?? ""
+  const own = game.teams[side.teamId]
+  const team = own?.name ?? ""
   const bans = side.bans.filter(present)
   return (
     <div
@@ -109,6 +120,10 @@ function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; 
       data-won={won || undefined}
       data-lost={(winner != null && !won) || undefined}
     >
+      {/* A phone stacks the two teams of a game, so each line starts with whose heroes they are. */}
+      <span className="tn-peek-side-team" aria-hidden="true">
+        <StreamImage src={own?.logoUrl} darkSrc={own?.logoDarkUrl} logo name={own?.shortName || team} />
+      </span>
       <span className="tn-peek-faces" role="group" aria-label={`${team}, ${map.toLocaleLowerCase()}`}>
         {orderedParticipants(side.participants).map((seat) => {
           const mvp = !!mvpPlayerId && seat.playerId === mvpPlayerId
@@ -120,25 +135,19 @@ function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; 
           )
         })}
       </span>
-      {(won || bans.length > 0) && (
-        <span className="tn-peek-under">
-          {won && <VictoryMark className="tn-peek-won" />}
-          {bans.length > 0 && (
-            <span className="tn-peek-bans" role="group" aria-label={text(`${team} cấm`, `${team} banned`)}>
-              {bans.map((ban, index) => (
-                <ReferenceArt
-                  key={index}
-                  catalog={game.catalog}
-                  kind="heroes"
-                  selection={ban}
-                  className={`tn-peek-ban ${BAN_FACE}`}
-                />
-              ))}
-              <BanSign size={12} className="tn-peek-sign" />
-            </span>
-          )}
-        </span>
-      )}
+      {winner != null && <ResultMark won={won} className="tn-peek-won" compact />}
+      <span className="tn-peek-bans" role="group" aria-label={text(`${team} cấm`, `${team} banned`)}>
+        {bans.map((ban, index) => (
+          <ReferenceArt
+            key={index}
+            catalog={game.catalog}
+            kind="heroes"
+            selection={ban}
+            className={`tn-peek-ban ${BAN_FACE}`}
+          />
+        ))}
+        {bans.length > 0 && <BanSign size={12} className="tn-peek-sign" />}
+      </span>
     </div>
   )
 }
@@ -159,7 +168,10 @@ function Length({ number, seconds }: { number: number; seconds: number | null | 
   )
 }
 
-/** A game between the heroes of its two teams: its number, which opens it, how long it lasted and its MVP. */
+/**
+ * A game: on its first line its number, which opens it, how long it lasted and its MVP, with VICTORY over the team that
+ * took it; under it the heroes of its two teams face each other, then what each banned, the middle naming the two lines.
+ */
 function Game({ game }: { game: PublishedGame }) {
   const { text } = useStreamLocale()
   const { number, durationSeconds, winner, mvpPlayerId } = game.content
@@ -170,8 +182,7 @@ function Game({ game }: { game: PublishedGame }) {
   const taker = won && game.teams[(won === "a" ? first : second).teamId]?.name
   return (
     <li data-won={won}>
-      <Side game={game} side={first} slot="a" won={won === "a"} />
-      <span className="tn-peek-mid">
+      <p className="tn-peek-game">
         <Link className="tn-peek-open" to={`/games/${game.id}`}>
           {text(`Ván ${number}`, `Game ${number}`)}
           {taker && <span className="sr-only">{text(`, ${taker} thắng`, `, ${taker} won`)}</span>}
@@ -180,11 +191,20 @@ function Game({ game }: { game: PublishedGame }) {
         {mvp && (
           <span className="tn-peek-mvp">
             <MvpBadge label={text(`MVP ván ${number}`, `MVP of game ${number}`)} className="tn-peek-mvp-plate" />
-            <span title={mvp.name}>
-              <EntityPageLink kind="PLAYER" id={mvp.id} name={mvp.name} plain />
-            </span>
+            <Tip label={mvp.name} cut>
+              <span>
+                <EntityPageLink kind="PLAYER" id={mvp.id} name={mvp.name} plain />
+              </span>
+            </Tip>
           </span>
         )}
+      </p>
+      <Side game={game} side={first} slot="a" won={won === "a"} />
+      <span className="tn-peek-label" data-row="picks" aria-hidden="true">
+        {text("Chọn", "Picks")}
+      </span>
+      <span className="tn-peek-label" data-row="bans" aria-hidden="true">
+        {text("Cấm", "Bans")}
       </span>
       <Side game={game} side={second} slot="b" won={won === "b"} />
     </li>
@@ -260,7 +280,7 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
                     : text("Trận chưa diễn ra.", "This match has not been played.")}
           </p>
         )}
-        <div className="tn-peek-foot">
+        <div className="tn-peek-foot" data-sheet-foot>
           {(mvp || casters.length > 0) && (
             <p>
               {mvp && (

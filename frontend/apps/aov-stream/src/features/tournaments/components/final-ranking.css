@@ -61,7 +61,9 @@
   line-height: 22px;
 }
 .tn-ranking a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .tn-ranking-prize {
   color: var(--hub-text-soft);

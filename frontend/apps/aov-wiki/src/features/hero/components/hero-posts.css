@@ -1,0 +1,203 @@
+/* Stream posts about the hero: the newest in the light, the next ones as a list beside it, every one opening on Stream. */
+.wiki-hero-posts {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  scroll-margin-top: calc(var(--wiki-header-height) + 12px);
+}
+.wiki-hero-posts:focus {
+  outline: none;
+}
+.wiki-hero-posts-all {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--aov-text);
+  text-decoration: none;
+}
+.wiki-hero-posts-all:hover {
+  color: var(--aov-text);
+}
+.wiki-hero-posts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.wiki-hero-posts-grid[data-single] {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 640px;
+}
+.wiki-hero-posts-lead {
+  position: relative;
+  display: flex;
+  min-height: 280px;
+  overflow: hidden;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  text-decoration: none;
+  isolation: isolate;
+}
+.wiki-hero-posts-lead > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.wiki-hero-posts-lead[data-picture] {
+  --aov-facts-icon: rgb(255 255 255 / 0.75);
+  color: #fff;
+}
+.wiki-hero-posts-lead[data-picture]::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(8 10 14 / 0) 35%, rgb(8 10 14 / 0.85) 100%);
+  content: "";
+}
+.wiki-hero-posts-lead:hover > img {
+  transform: scale(1.03);
+}
+.wiki-hero-posts-lead:hover,
+.wiki-hero-posts-lead:focus-visible {
+  border-color: color-mix(in srgb, var(--wiki-edge) 60%, transparent);
+}
+.wiki-hero-posts-lead-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  width: 100%;
+  padding: 18px 20px;
+}
+.wiki-hero-posts-lead-text > strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font: 700 1.375rem/1.75rem var(--wiki-font-reading);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.wiki-hero-posts-lead-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.wiki-hero-posts-read {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--aov-text);
+}
+/* The kind on a small dark plate, gold like the Wiki's other labels over pictures. */
+.wiki-hero-posts-kind {
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  align-self: flex-start;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
+}
+.wiki-hero-posts-row .wiki-hero-posts-kind {
+  padding: 0;
+  background: none;
+  color: var(--aov-muted);
+}
+.wiki-hero-posts-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px 16px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-surface);
+  list-style: none;
+}
+.wiki-hero-posts-list > li + li {
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-hero-posts-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  color: var(--aov-text);
+  text-decoration: none;
+}
+.wiki-hero-posts-row:hover strong {
+  color: var(--aov-text);
+}
+.wiki-hero-posts-thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 84px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--aov-sunken);
+  color: var(--aov-muted);
+}
+.wiki-hero-posts-thumb > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-hero-posts-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.wiki-hero-posts-row-text > strong {
+  font: var(--wiki-type-entry);
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.wiki-hero-posts-row-text,
+.wiki-hero-posts-lead-foot {
+  font: var(--wiki-type-meta);
+}
+.wiki-hero-posts-row-text {
+  color: var(--aov-muted);
+}
+.wiki-hero-posts-row-text > strong {
+  color: var(--aov-text);
+}
+@media (max-width: 899.98px) {
+  .wiki-hero-posts-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .wiki-hero-posts-lead {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+  .wiki-hero-posts-lead:not([data-picture]) {
+    aspect-ratio: auto;
+    min-height: 160px;
+  }
+  .wiki-hero-posts-lead-text {
+    padding: 14px;
+  }
+  .wiki-hero-posts-lead-text > strong {
+    font: 700 1.125rem/1.5rem var(--wiki-font-reading);
+  }
+  .wiki-hero-posts-list {
+    padding: 2px 12px;
+  }
+  .wiki-hero-posts-thumb {
+    width: 64px;
+  }
+}

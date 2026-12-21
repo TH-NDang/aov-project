@@ -1,8 +1,10 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import {
+  blockedShare,
   compareStat,
   mainStatKeys,
+  riseAtLevel,
   statOf,
   statReading,
   valueAtLevel,
@@ -23,10 +25,41 @@ test("a stat at a level adds its rise for every level after the first", () => {
   assert.equal(valueAtLevel(hp(3000), 15), 3000)
 })
 
+test("a stat at a level is rounded down to a whole number, as the game shows it", () => {
+  assert.equal(valueAtLevel(hp(3377, 257.3), 15), 6979)
+  assert.equal(valueAtLevel(hp(3377, 257.3), 7), 4920)
+  assert.equal(riseAtLevel(hp(3377, 257.3), 15), 3602)
+})
+
+test("a stat counted in percent keeps one decimal at a level", () => {
+  const speed = { statKey: "BONUS_ATTACK_SPEED", baseValue: 0, growthPerLevel: 2.7, unit: "PERCENT" }
+  assert.equal(valueAtLevel(speed, 15), 37.8)
+  assert.equal(statReading(speed, 7), "16.2%")
+})
+
+test("a level past the highest reads as the highest", () => {
+  assert.equal(valueAtLevel(hp(3000, 100), 20), 4400)
+})
+
 test("a stat reads as the game writes it, a percent stat with its sign", () => {
-  assert.equal(statReading({ statKey: "ARMOR", baseValue: 133, percentValue: 0 }), "133 | 0%")
+  assert.equal(statReading({ statKey: "ARMOR_PIERCE", baseValue: 0, percentValue: 0 }), "0 | 0%")
   assert.equal(statReading({ statKey: "CRITICAL_CHANCE", baseValue: 0, unit: "PERCENT" }), "0%")
   assert.equal(statReading(hp(3000, 100), 2), "3100")
+})
+
+test("armor and magic defense show the share of damage they block, worked out at the level", () => {
+  const armor = { statKey: "ARMOR", baseValue: 130, percentValue: 0, growthPerLevel: 21, unit: "POINT" }
+  const magic = { statKey: "MAGIC_DEFENSE", baseValue: 80, percentValue: 0, growthPerLevel: 13.5, unit: "POINT" }
+  assert.equal(statReading(armor), "130 | 17.8%")
+  assert.equal(statReading(armor, 15), "424 | 41.4%")
+  assert.equal(statReading(magic), "80 | 11.7%")
+  assert.equal(statReading(magic, 15), "269 | 30.9%")
+})
+
+test("the share of damage blocked is cut, not rounded, to one decimal", () => {
+  assert.equal(blockedShare(166), 21.6)
+  assert.equal(blockedShare(150), 20)
+  assert.equal(blockedShare(0), 0)
 })
 
 test("a hero without its own value of a stat takes the value every hero shares", () => {

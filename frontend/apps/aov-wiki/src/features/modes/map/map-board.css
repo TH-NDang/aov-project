@@ -177,7 +177,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text-soft);
   cursor: pointer;
   translate: calc(-50% + var(--spread, 0) * var(--marker) * 1.25) calc(-50% - var(--spread, 0) * var(--marker) * 1.25);
   /* The board changes what it lights as the reader moves through the page, so markers fade rather than blink. */
@@ -275,7 +275,7 @@
   padding: 0 6px;
   border-radius: 3px;
   background: color-mix(in srgb, var(--aov-wiki-bar) 80%, transparent);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   white-space: nowrap;
   translate: -50% calc(var(--marker) * 0.675 + 3px);
   pointer-events: none;
@@ -313,15 +313,15 @@
 .wiki-map-marker[data-dim] {
   opacity: 0.3;
 }
-/* Every place of the object a list entry points at glows gold, so the reader sees where it stands. */
+/* Every place of the object a list entry points at is ringed in gold, so the reader sees where it stands. */
 .wiki-map-marker[data-glow] {
   z-index: 3;
 }
 .wiki-map-marker[data-glow] .wiki-map-marker-face {
   transform: scale(1.22);
   box-shadow:
-    0 0 0 1.5px var(--aov-wiki-gold-bright),
-    0 0 14px 3px color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent);
+    0 0 0 1.5px var(--aov-accent),
+    0 0 0 4px color-mix(in srgb, var(--aov-accent) 25%, transparent);
 }
 .wiki-map-marker:focus-visible,
 .wiki-map-lane-mark:focus-visible,
@@ -347,16 +347,16 @@
   }
 }
 
-/* Lane roles: a gold diamond with the role's drawing. */
+/* Lane roles: a light grey diamond with the role's drawing, gold once chosen. */
 .wiki-map-lane-mark {
   width: calc(var(--marker) * 1.25);
   height: calc(var(--marker) * 1.25);
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  background: linear-gradient(160deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze));
+  background: var(--aov-wiki-text-soft);
   color: var(--aov-wiki-bar);
 }
 .wiki-map-lane-mark[aria-pressed="true"] {
-  background: linear-gradient(160deg, var(--aov-wiki-text), var(--aov-wiki-gold-bright));
+  background: var(--aov-accent);
   scale: 1.2;
 }
 
@@ -404,7 +404,7 @@
   border: 1px solid color-mix(in srgb, var(--wiki-edge-bright) 70%, transparent);
   border-radius: var(--aov-radius-control);
   background: color-mix(in srgb, var(--aov-wiki-bar) 88%, transparent);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   translate: calc(var(--marker) * 0.9) -50%;
   pointer-events: none;
   animation: wiki-map-callout-in 220ms ease-out both;

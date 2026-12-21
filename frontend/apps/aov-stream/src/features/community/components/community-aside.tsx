@@ -10,6 +10,7 @@ import { signIn, useCommunitySession } from "../../../lib/stream-auth"
 import { useFollowedPages, useFollowPage, useSuggestions } from "../../../lib/community-queries"
 import { ProfileFacts, profileKindEnglish } from "../../../components/community-ui"
 import { FEED_PAGES_PATH } from "../../../lib/people-lists"
+import { Tip } from "../../../components/stream-tip"
 
 /**
  * The right column of the feed. Visitors get the invitation to sign in; signed-in readers get the pages they follow
@@ -135,15 +136,16 @@ function FollowSuggestions() {
                     </small>
                   </span>
                 </Link>
-                <button
-                  className="cp-follow-chip cp-follow-primary cp-follow-icon"
-                  disabled={follow.isPending}
-                  onClick={() => follow.mutate({ pageId: profile.id, following: true })}
-                  aria-label={text(`Theo dõi ${name}`, `Follow ${name}`)}
-                  title={text(`Theo dõi ${name}`, `Follow ${name}`)}
-                >
-                  <StreamIcon name="plus" size={16} />
-                </button>
+                <Tip label={text(`Theo dõi ${name}`, `Follow ${name}`)}>
+                  <button
+                    className="cp-follow-chip cp-follow-primary cp-follow-icon"
+                    disabled={follow.isPending}
+                    onClick={() => follow.mutate({ pageId: profile.id, following: true })}
+                    aria-label={text(`Theo dõi ${name}`, `Follow ${name}`)}
+                  >
+                    <StreamIcon name="plus" size={16} />
+                  </button>
+                </Tip>
               </li>
             )
           })}

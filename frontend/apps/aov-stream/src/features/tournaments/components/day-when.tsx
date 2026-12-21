@@ -6,7 +6,8 @@ import { dayDistance, dayRuns, NEAR_DAYS } from "../../../lib/match-time"
 /**
  * A play day (yyyy-mm-dd) as a reader takes it in at a glance: today, tomorrow, "in 3 days" within a week of
  * `today`, its weekday further off. Pointed at, focused or tapped it gives the full date, how far off it is when the
- * words did not say so, and `more`, such as the hours played that day. Inside a link (`inside`) the press goes on to it.
+ * words did not say so, and `more`, such as the hours played that day; a phone shows no "i" on it, as on any date.
+ * Inside a link (`inside`) the press goes on to it.
  */
 export function DayWhen({
   day,
@@ -29,7 +30,7 @@ export function DayWhen({
   )
   const words = near ? dayDistance(apart, languageTag) : formatCalendarDate(day, { weekday: "long" }, languageTag)
   const tip = [near ? null : dayDistance(apart, languageTag), more].filter(Boolean).join(" · ")
-  return <Abbr short={words} long={long} more={tip || undefined} inside={inside} />
+  return <Abbr short={words} long={long} more={tip || undefined} inside={inside} quiet />
 }
 
 /**
@@ -46,7 +47,7 @@ export function DaysWhen({ days, today }: { days: string[]; today: string }) {
   const [starts, ends] = [calendarDaysBetween(today, first, "UTC"), calendarDaysBetween(today, last, "UTC")]
   const said = (apart: number) => dayDistance(apart, languageTag).toLocaleLowerCase(languageTag)
   if (first === last && Math.abs(starts) <= NEAR_DAYS)
-    return <Abbr short={dayDistance(starts, languageTag)} long={full(first)} />
+    return <Abbr short={dayDistance(starts, languageTag)} long={full(first)} quiet />
   const tip =
     starts > 0
       ? text(`Bắt đầu ${said(starts)}`, `Starts ${said(starts)}`)
@@ -58,6 +59,7 @@ export function DaysWhen({ days, today }: { days: string[]; today: string }) {
       short={dayRuns(sorted, languageTag)}
       long={first === last ? full(first) : `${full(first)} – ${full(last)}`}
       more={tip}
+      quiet
     />
   )
 }

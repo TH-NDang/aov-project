@@ -12,11 +12,18 @@ import com.wikiaov.community.tournament.internal.archive.domain.RecordState;
 import com.wikiaov.community.tournament.internal.archive.domain.RegistryKind;
 import com.wikiaov.community.tournament.internal.domain.ReferenceLabels;
 import com.wikiaov.community.tournament.internal.domain.SourceUrls;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.FormerLogo;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Team;
 import com.wikiaov.community.tournament.internal.media.application.CompetitionMedia;
 import com.wikiaov.community.tournament.internal.registry.persistence.TeamRecord;
 import com.wikiaov.community.tournament.internal.registry.persistence.TeamRepository;
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.HashSet;
+import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -24,6 +31,10 @@ import org.springframework.stereotype.Service;
 /** Runs inside the transaction of the facade that calls it. */
 @Service
 public class TeamRegistry {
+    public static final int MAX_FORMER_LOGOS = 12;
+
+    private static final Pattern PARTIAL_DATE = Pattern.compile("\\d{4}(-\\d{2}(-\\d{2})?)?");
+
     private final RegistryArchivePolicy archives;
     private final CompetitionMedia media;
     private final TeamRepository repository;
@@ -50,6 +61,7 @@ public class TeamRegistry {
         validate(content);
         media.requireAvailable(content.logoUrl());
         media.requireAvailable(content.logoDarkUrl());
+        content.formerLogos().forEach(logo -> media.requireAvailable(logo.url()));
 
         var row = repository.saveAndFlush(new TeamRecord(UUID.randomUUID(), content, actor));
         return TournamentViews.view(row, row.getContent());
@@ -60,6 +72,7 @@ public class TeamRegistry {
         validate(content);
         media.requireAvailable(content.logoUrl());
         media.requireAvailable(content.logoDarkUrl());
+        content.formerLogos().forEach(logo -> media.requireAvailable(logo.url()));
 
         var row = repository.findById(id).orElseThrow(TournamentErrors::missing);
         RegistryArchivePolicy.requireActive(row);
@@ -86,6 +99,85 @@ public class TeamRegistry {
         }
         TournamentErrors.required(content.name(), "name");
         validateAliases(content);
+        validateFormerLogos(content.formerLogos());
+    }
+
+    /** The logos a team used before, with the version of the team they belong to. */
+    public record FormerLogos(
+            long version,
+            List<FormerLogo> items
+    ) {
+    }
+
+    /** Read without signing in, by the team's page: a team in the trash has none to show. */
+    public FormerLogos formerLogos(UUID id) {
+        var row = repository.findById(id).filter(found -> found.getDeletedAt() == null)
+                .orElseThrow(TournamentErrors::missing);
+        return new FormerLogos(row.getVersion(), row.getContent().formerLogos());
+    }
+
+    private static void validateFormerLogos(List<FormerLogo> logos) {
+        if (logos.size() > MAX_FORMER_LOGOS) {
+            throw TournamentErrors.invalid("Keep at most " + MAX_FORMER_LOGOS + " former logos.");
+        }
+        var urls = new HashSet<String>();
+        for (var logo : logos) {
+            if (logo == null || logo.url() == null || logo.url().isBlank() || !SourceUrls.valid(logo.url())) {
+                throw TournamentErrors.invalid(
+                        "formerLogos.url must be an absolute HTTP or HTTPS URL without embedded credentials.");
+            }
+            if (!urls.add(logo.url())) {
+                throw TournamentErrors.invalid("formerLogos must not repeat a logo.");
+            }
+            if (logo.label() != null && logo.label().length() > ReferenceLabels.MAX_LABEL) {
+                throw TournamentErrors
+                        .invalid("formerLogos.label must not exceed " + ReferenceLabels.MAX_LABEL + " characters.");
+            }
+            if (!SourceUrls.valid(logo.sourceUrl())) {
+                throw TournamentErrors.invalid(
+                        "formerLogos.sourceUrl must be an absolute HTTP or HTTPS URL without embedded credentials.");
+            }
+            var from = firstDay(logo.usedFrom(), "usedFrom");
+            var until = lastDay(logo.usedUntil(), "usedUntil");
+            if (from != null && until != null && from.isAfter(until)) {
+                throw TournamentErrors.invalid("formerLogos.usedFrom must not come after usedUntil.");
+            }
+        }
+    }
+
+    private static LocalDate firstDay(String value, String field) {
+        var date = partialDate(value, field);
+        return date == null ? null : date[0];
+    }
+
+    private static LocalDate lastDay(String value, String field) {
+        var date = partialDate(value, field);
+        return date == null ? null : date[1];
+    }
+
+    /** The first and last day a year, a month or a day stands for. */
+    private static LocalDate[] partialDate(String value, String field) {
+        if (value == null) {
+            return null;
+        }
+        if (!PARTIAL_DATE.matcher(value).matches()) {
+            throw TournamentErrors.invalid("formerLogos." + field + " must be a year, a year-month or a date.");
+        }
+        try {
+            var parts = value.split("-");
+            var year = Integer.parseInt(parts[0]);
+            if (parts.length == 1) {
+                return new LocalDate[] {LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31)};
+            }
+            var month = YearMonth.of(year, Integer.parseInt(parts[1]));
+            if (parts.length == 2) {
+                return new LocalDate[] {month.atDay(1), month.atEndOfMonth()};
+            }
+            var day = LocalDate.of(year, month.getMonthValue(), Integer.parseInt(parts[2]));
+            return new LocalDate[] {day, day};
+        } catch (DateTimeException error) {
+            throw TournamentErrors.invalid("formerLogos." + field + " must be a year, a year-month or a date.");
+        }
     }
 
     private static void validateAliases(Team content) {

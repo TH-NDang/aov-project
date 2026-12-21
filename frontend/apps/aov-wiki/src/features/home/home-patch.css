@@ -47,11 +47,12 @@
   align-items: center;
   gap: 6px;
   margin-left: auto;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: none;
 }
 .wiki-home-patch-notes:hover {
-  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-home-patch-heroes,
 .wiki-home-patch-loading {
@@ -84,7 +85,7 @@
   --change-tone: var(--aov-warning);
 }
 .wiki-home-patch-heroes > li[data-tone="new"] {
-  --change-tone: var(--aov-accent);
+  --change-tone: var(--aov-text);
 }
 .wiki-home-patch-heroes > li > * {
   display: block;
@@ -149,7 +150,7 @@
   color: var(--aov-muted);
 }
 .wiki-home-patch-empty button {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-home-patch-loading > span:not(.sr-only) {
   flex: 0 0 92px;

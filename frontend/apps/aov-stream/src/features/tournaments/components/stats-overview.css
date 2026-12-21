@@ -1,0 +1,54 @@
+/* What is counted, then the groups one under the other. */
+.tn-stats-overview {
+  display: grid;
+  min-width: 0;
+  gap: 40px;
+}
+.tn-stats-heroes {
+  display: grid;
+  gap: 16px;
+}
+/* The way to the search of the games, at the end of the line that says what is counted. */
+.tn-stats-find {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--hub-border);
+  border-radius: 999px;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  transition:
+    border-color 160ms,
+    background-color 160ms;
+}
+.tn-stats-find:hover {
+  border-color: var(--hub-border-strong);
+  background: var(--hub-hover);
+}
+.tn-stats-find > svg {
+  color: var(--hub-muted);
+}
+@media (max-width: 899.98px) {
+  .tn-stats-overview {
+    gap: 32px;
+  }
+  /* Beside the strip of parts a phone keeps the search to its mark; its name is the button's label. */
+  .tn-stats-find {
+    width: 42px;
+    justify-content: center;
+    padding: 0;
+  }
+  .tn-stats-find > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

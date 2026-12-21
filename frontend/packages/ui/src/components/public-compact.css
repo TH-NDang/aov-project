@@ -121,8 +121,8 @@
   opacity: 0.45;
 }
 .public-filter-actions > button[data-primary] {
-  border-color: var(--aov-accent);
-  background: var(--aov-accent);
-  color: var(--aov-on-accent, var(--aov-bg));
+  border-color: var(--public-action, var(--aov-accent));
+  background: var(--public-action, var(--aov-accent));
+  color: var(--public-on-action, var(--aov-on-accent, var(--aov-bg)));
   font-weight: 600;
 }

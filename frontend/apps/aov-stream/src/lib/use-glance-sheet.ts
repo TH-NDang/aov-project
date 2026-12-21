@@ -1,4 +1,4 @@
-import { cloneElement, useCallback, useRef, useState, type MouseEvent, type ReactElement } from "react"
+import { cloneElement, useCallback, useLayoutEffect, useRef, useState, type MouseEvent, type ReactElement } from "react"
 import { useLocation } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 
@@ -31,16 +31,19 @@ export function useGlanceSheet<T>() {
   const opener = useRef<HTMLElement | null>(null)
   // The address the sheet opened at: once the reader has gone on to another one, focus stays where that page puts it.
   const openedAt = useRef(key)
+  // Read when a line is opened, so the ways to open stay the same from one address to the next: every name of the page
+  // takes them, and a new tab is a new address.
+  const here = useRef(key)
+  useLayoutEffect(() => {
+    here.current = key
+  }, [key])
   /** Opens `item` in the sheet; `from` is what opened it, where the focus goes back. */
-  const show = useCallback(
-    (item: T, from: HTMLElement | null) => {
-      opener.current = from
-      openedAt.current = key
-      setShown(item)
-      setOpen(true)
-    },
-    [key],
-  )
+  const show = useCallback((item: T, from: HTMLElement | null) => {
+    opener.current = from
+    openedAt.current = here.current
+    setShown(item)
+    setOpen(true)
+  }, [])
   /** The line, made to open `item` in the sheet instead of following its link; a click with a key held follows it. */
   const opens = useCallback(
     (item: T, line: ReactElement) => {

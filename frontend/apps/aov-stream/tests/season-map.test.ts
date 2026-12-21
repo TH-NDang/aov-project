@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionView } from "@aov/community-contracts"
-import { championBanners, isLongMap, seasonLanes, shareOfYear, topTier } from "../src/lib/season-map.ts"
+import { championBanners, seasonLanes, shareOfYear, topTier } from "../src/lib/season-map.ts"
 import { partName, seasonOfYear } from "../src/lib/season-name.ts"
 import { competition } from "./fixtures/competition.ts"
 
@@ -17,16 +17,6 @@ const season = (id: string, startsOn: string, endsOn: string, winner = "a", extr
 const lanes = (views: CompetitionView[]) => seasonLanes(views, 2026)
 const shown = (views: CompetitionView[]) =>
   lanes(views)[0]!.bars.map(({ view, line, parts }) => [view.id, line, parts.map((part) => part.view.id)])
-
-test("a map is long once it has more lanes than a screen holds, however many seasons stand on them", () => {
-  const circuits = (count: number) =>
-    Array.from({ length: count }, (_, at) =>
-      season(`s${at}`, "2026-02-01", "2026-03-01", "a", {}, { circuit: `Cup ${at}` }),
-    )
-  assert.equal(isLongMap(circuits(6)), false)
-  assert.equal(isLongMap(circuits(7)), true)
-  assert.equal(isLongMap(Array.from({ length: 9 }, (_, at) => season(`s${at}`, "2026-02-01", "2026-03-01"))), false)
-})
 
 test("a day is the share of the year that has passed, and a day outside it is cut at its edge", () => {
   assert.equal(shareOfYear("2026-01-01", 2026), 0)
@@ -138,6 +128,47 @@ test("a banner names the season of its circuit that comes next", () => {
   const [banner] = championBanners([season("winter", "2026-08-29", "2026-11-07"), next], { now: NOW })
 
   assert.equal(banner!.next!.id, "next")
+})
+
+test("a season on now takes the banner of its circuit, and the last champion still holds the title", () => {
+  const on = competition([], {
+    id: "on",
+    tournament: { name: "on", status: "ONGOING", startsOn: "2026-11-20", endsOn: "2026-12-27" },
+    plan: { circuit: "Cup" },
+  })
+  const [banner] = championBanners([season("last", "2025-11-20", "2025-12-21"), on], { now: NOW })
+
+  assert.deepEqual(
+    [banner!.view.id, banner!.won, banner!.titles, banner!.next!.id, banner!.held!.id],
+    ["on", false, 0, "on", "last"],
+  )
+})
+
+test("a wildcard on now leaves the banner with the last champion", () => {
+  const wildcard = competition([], {
+    id: "wildcard",
+    tournament: { name: "wildcard", status: "ONGOING", startsOn: "2026-11-20", parentTournamentId: "main" },
+    plan: { circuit: "Cup" },
+  })
+  const main = competition([], {
+    id: "main",
+    tournament: { name: "main", status: "UPCOMING", startsOn: "2026-12-03" },
+    plan: { circuit: "Cup" },
+  })
+  const [banner] = championBanners([season("last", "2025-11-20", "2025-12-21"), main, wildcard], { now: NOW })
+
+  assert.deepEqual([banner!.view.id, banner!.won], ["last", true])
+})
+
+test("a circuit with no champion yet hangs a banner for the season it plays", () => {
+  const first = competition([], {
+    id: "first",
+    tournament: { name: "first", status: "ONGOING", startsOn: "2026-12-03" },
+    plan: { circuit: "New" },
+  })
+  const [banner] = championBanners([first], { now: NOW })
+
+  assert.deepEqual([banner!.view.id, banner!.won, banner!.titles], ["first", false, 0])
 })
 
 test("on a page of one year a season loses the year and the marks around it", () => {

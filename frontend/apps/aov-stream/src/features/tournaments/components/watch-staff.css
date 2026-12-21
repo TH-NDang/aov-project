@@ -63,7 +63,7 @@
   left: var(--rail-from, 0);
   width: var(--rail-size, 100%);
   border-radius: 1px;
-  background: color-mix(in srgb, var(--aov-stream-lavender) 55%, transparent);
+  background: color-mix(in srgb, var(--aov-stream-grey-light) 55%, transparent);
 }
 /* A stretch of the game: its draft, or its play between two pauses. */
 .tn-watch-staff-band {
@@ -72,13 +72,13 @@
   height: calc(var(--staff-lane) * 2 + var(--staff-line));
   overflow: hidden;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--aov-stream-lavender) 9%, var(--aov-stream-night));
+  background: color-mix(in srgb, var(--aov-stream-grey-light) 9%, var(--aov-stream-night));
 }
 .tn-watch-staff-band[data-kind="DRAFT"] {
   background: repeating-linear-gradient(
     135deg,
-    color-mix(in srgb, var(--aov-stream-lavender) 7%, var(--aov-stream-night)) 0 6px,
-    color-mix(in srgb, var(--aov-stream-lavender) 4%, var(--aov-stream-night)) 6px 12px
+    color-mix(in srgb, var(--aov-stream-grey-light) 7%, var(--aov-stream-night)) 0 6px,
+    color-mix(in srgb, var(--aov-stream-grey-light) 4%, var(--aov-stream-night)) 6px 12px
   );
 }
 /* The line between the lanes, and the share of it the video has passed. */
@@ -97,7 +97,7 @@
 .tn-watch-staff-band > i {
   z-index: 1;
   width: calc(clamp(0, (var(--story-at, 0) - var(--from)) / var(--long), 1) * 100%);
-  background: color-mix(in srgb, var(--aov-stream-lavender) 26%, transparent);
+  background: color-mix(in srgb, var(--aov-stream-grey-light) 26%, transparent);
 }
 /* The name of the draft, in the middle of the share of it in sight (--pan and --track of the plane), if it fits there. */
 .tn-watch-staff-band > small {
@@ -163,7 +163,7 @@
   width: 2px;
   height: calc(var(--staff-lane) * 2 + var(--staff-line) + 4px);
   margin-left: -1px;
-  background: var(--aov-stream-cream);
+  background: var(--aov-stream-snow);
   pointer-events: none;
 }
 .tn-watch-staff-plane[data-head] > .tn-watch-staff-head {
@@ -177,7 +177,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--aov-stream-cream);
+  background: var(--aov-stream-snow);
 }
 
 .tn-watch-staff-marks {

@@ -14,6 +14,8 @@ export * from "./references"
 export * from "./translation"
 export * from "./live-chat"
 export * from "./broadcast-follow"
+export * from "./post-subjects"
+export * from "./source-corrections"
 export type Selection = { id?: string | null; name?: string | null }
 /** `PARTIAL`: the source showed part of a loadout, so entries may be incomplete or lack an exact name. */
 export type ObservationStatus = "UNKNOWN" | "NOT_SHOWN" | "PARTIAL" | "KNOWN"
@@ -30,6 +32,20 @@ export type TeamContent = {
   aliases?: string[]
   /** The region whose league the team plays in now, which it represents at international events (ADR-051). */
   region?: CompetitiveRegion | null
+  /** The logos the team used before, oldest first. A publication's copy of the team leaves them out. */
+  formerLogos?: FormerLogo[]
+}
+/**
+ * A logo a team used before. The dates are as exact as the source is: `2018`, `2018-10` or `2018-10-03`. `label` is the
+ * name the team went by under it, or what the logo was for, as the source writes it.
+ */
+export type FormerLogo = {
+  url: string
+  label?: string | null
+  usedFrom?: string | null
+  usedUntil?: string | null
+  /** Where the logo and its dates come from. */
+  sourceUrl?: string | null
 }
 export type CareerStatus = "ACTIVE" | "INACTIVE" | "RETIRED" | "UNKNOWN"
 export type PlayerContent = {
@@ -271,6 +287,28 @@ export type SeriesContent = {
  * `sourceUrl` stays the video of the organizer's own channel: every video second recorded for a game is a second of it.
  */
 export type VideoLink = { url: string; label?: string | null }
+/** `TEAMS_SWAPPED`: the heroes of the two teams stand under each other's name. `OTHER` is told by the note. */
+export type SourceFault = "TEAMS_SWAPPED" | "PICK" | "BAN" | "OTHER"
+/**
+ * A point on which a page the game was taken from, such as its Liquipedia page, is wrong; the game itself holds what is
+ * right. For a pick or a ban of `teamId`, `written` is the hero the source names, absent when it leaves the turn out,
+ * and `correct` the one of the game, absent when nobody knows it. `evidenceUrl` is the video that shows it.
+ * `unsettled` marks a pick or a ban that breaks the rules of the match while no video is left to tell what is right: the
+ * game keeps it as the source writes it, the note says why, and no statistic counts it.
+ */
+export type SourceCorrection = {
+  sourceUrl: string
+  fault: SourceFault
+  teamId?: string | null
+  written?: Selection | null
+  correct?: Selection | null
+  evidenceUrl?: string | null
+  evidenceSecond?: number | null
+  /** yyyy-mm-dd: the day somebody compared the source with the game. */
+  checkedOn?: string | null
+  note?: string | null
+  unsettled?: boolean | null
+}
 export type SeriesResult = {
   scoreA: number
   scoreB: number
@@ -512,6 +550,8 @@ export type GameContent = {
   mvpPlayerId?: string | null
   /** Videos of the game besides `sourceUrl`; no time of the game refers to them. */
   otherVideos?: VideoLink[]
+  /** The points on which a page the game was taken from is wrong. */
+  sourceCorrections?: SourceCorrection[]
 }
 export type DocumentView<T> = {
   id: string

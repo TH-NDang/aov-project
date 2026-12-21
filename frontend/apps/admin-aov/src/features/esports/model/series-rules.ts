@@ -24,9 +24,16 @@ export function heroKeys(hero: Selection | null | undefined): string[] {
 
 const present = (hero: Selection | null | undefined): hero is Selection => heroKeys(hero).length > 0
 
+/** The shortest series whose last game opens every hero again: a best-of-seven's game seven, never a BO3's or BO5's. */
+const OPEN_LAST_GAME_FROM = 7
+
+/** Whether a game is the last of a series long enough to open every hero again. */
+export const opensEveryHero = (number: number, bestOf: number) => bestOf >= OPEN_LAST_GAME_FROM && number >= bestOf
+
 /**
- * Series pick rule: a team cannot pick a hero it already played in an earlier game of the same series. The last
- * possible game of the series (game `bestOf`) opens every hero again. Bans only last for their own game.
+ * Series pick rule: a team cannot pick a hero it already played in an earlier game of the same series. Only a
+ * best-of-seven opens every hero again in its last game; a BO3 or BO5 keeps them locked to the end. Bans only last for
+ * their own game.
  */
 export function seriesLocks(
   games: { content: GameContent }[],
@@ -34,7 +41,7 @@ export function seriesLocks(
   bestOf: number,
   repeatAllowed = false,
 ): HeroLocks {
-  const decider = repeatAllowed || (bestOf > 1 && number >= bestOf)
+  const decider = repeatAllowed || opensEveryHero(number, bestOf)
   const byTeam = new Map<string, HeroUse[]>()
   if (decider) return { decider, byTeam }
   const earlier = games

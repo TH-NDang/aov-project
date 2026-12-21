@@ -2,7 +2,8 @@
 .wiki-tier-jumps {
   position: sticky;
   z-index: 5;
-  bottom: 16px;
+  /* Above the phone bar, and down with it as it tucks away (phone-dock.css). */
+  bottom: calc(16px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
   display: flex;
   justify-self: end;
   align-items: center;
@@ -16,7 +17,12 @@
   backdrop-filter: blur(10px);
   transition:
     transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 260ms ease;
+    opacity 260ms ease,
+    translate var(--phone-dock-motion);
+}
+/* Down with the phone bar while it is away (phone-dock.css). */
+:root[data-phone-dock-tucked] .wiki-tier-jumps {
+  translate: 0 var(--phone-dock-drop);
 }
 /* Tucked: slid into the edge, all but the grip out of sight and faded, so it never covers a row being read. Only a
    keyboard focus inside holds it out; a clicked button keeps its focus, and that must not stop it tucking. */
@@ -29,7 +35,7 @@
   height: 22px;
   margin: 0 4px 0 2px;
   border-radius: var(--aov-radius-pill);
-  background: color-mix(in srgb, var(--aov-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--aov-text) 30%, transparent);
 }
 .wiki-tier-jumps button {
   display: inline-flex;

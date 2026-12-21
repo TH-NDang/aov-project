@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import type { CompetitionStatistics, CompetitionView } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { MatchSpotlight } from "../../../components/match-spotlight"
+import { PostSpotlight } from "../../../components/post-spotlight"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionStatus, isElimination, matchStrip, matchUnderway } from "../../../lib/competition-model"
 import type { CompetitionTab } from "../../../lib/competition-tabs"
@@ -71,6 +72,10 @@ function StageNow({
             ? text(`sau lượt ${board.done}`, `after round ${board.done}`)
             : text("lượt 1 đang đấu", "round 1 under way")
         }
+        help={text(
+          `Mỗi cột là một thành tích thắng–thua. ${board.need} thắng thì đi tiếp, ${board.need} thua thì bị loại.`,
+          `Each column is a win–loss record. ${board.need} wins take a team through, ${board.need} losses put it out.`,
+        )}
         more={more}
       >
         <RecordBoard view={view} board={board} />
@@ -191,6 +196,7 @@ export function CompetitionOverview({
         {plan.entrants.length > 0 && <TeamWall view={view} open={() => openTab("teams")} />}
         {parts}
         <QualificationSection view={view} />
+        <PostSpotlight about={`competition:${view.id}`} name={view.content.tournament.name} />
         <CompetitionDossier view={view} />
       </div>
     )
@@ -206,6 +212,7 @@ export function CompetitionOverview({
         <OnNow view={view} matches={matches} open={openTab} parts={parts} />
       )}
       <QualificationSection view={view} />
+      <PostSpotlight about={`competition:${view.id}`} name={view.content.tournament.name} />
       {statistics && <TopHeroes view={view} statistics={statistics} open={() => openTab("stats")} />}
       {finished && <CompetitionAwards view={view} preview={3} wide />}
       {finished && <CompetitionDossier view={view} />}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "react-router"
 import {
@@ -31,8 +31,13 @@ import { wikiRequest } from "../lib/stream-api"
 import { profileDraft, profileRequest, type UserProfile } from "../lib/profile-model"
 import { notificationText } from "../lib/notification-text"
 import { useAccountDateFormat } from "@aov/ui/lib/time-zone"
+import { Tip } from "./stream-tip"
 
-export function CommunitySessionButton() {
+/**
+ * The reader's account and settings: a menu on wide screens, a sheet on phones. On a phone the phone bar holds it and
+ * passes its own `trigger`, and the bell stands in the top bar on its own (`bell={false}` here).
+ */
+export function CommunitySessionButton({ trigger, bell = true }: { trigger?: ReactNode; bell?: boolean } = {}) {
   const session = useCommunitySession()
   const profile = useOwnProfile()
   const client = useQueryClient()
@@ -99,15 +104,17 @@ export function CommunitySessionButton() {
   const wikiLogoUrl = new URL("images/mole-logo-v4.png", `${WIKI_URL.replace(/\/$/, "")}/`).href
   return (
     <div className="cp-session">
-      {session.status === "authenticated" && <NotificationBell />}
+      {bell && session.status === "authenticated" && <NotificationBell />}
       {mobile ? (
         <PublicPreferencesDrawer
           product="stream"
           locale={locale}
           trigger={
-            <button type="button" className="public-account-trigger" aria-label={text("Tùy chọn", "Preferences")}>
-              <StreamIcon name="more" size={20} />
-            </button>
+            trigger ?? (
+              <button type="button" className="public-account-trigger" aria-label={text("Tùy chọn", "Preferences")}>
+                <StreamIcon name="more" size={20} />
+              </button>
+            )
           }
         >
           <PublicAccountSummary {...accountProps} />
@@ -141,7 +148,7 @@ export function CommunitySessionButton() {
   )
 }
 
-function NotificationBell() {
+export function NotificationBell() {
   const { text } = useStreamLocale()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -152,18 +159,19 @@ function NotificationBell() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button
-          className="hub-icon-button hub-bell"
-          aria-label={
-            count
-              ? text(`Thông báo, ${count} chưa đọc`, `Notifications, ${count} unread`)
-              : text("Thông báo", "Notifications")
-          }
-          title={text("Thông báo", "Notifications")}
-        >
-          <StreamIcon name="bell" size={18} />
-          {count > 0 && <span className="hub-badge">{count > 99 ? "99+" : count}</span>}
-        </button>
+        <Tip label={text("Thông báo", "Notifications")}>
+          <button
+            className="hub-icon-button hub-bell"
+            aria-label={
+              count
+                ? text(`Thông báo, ${count} chưa đọc`, `Notifications, ${count} unread`)
+                : text("Thông báo", "Notifications")
+            }
+          >
+            <StreamIcon name="bell" size={18} />
+            {count > 0 && <span className="hub-badge">{count > 99 ? "99+" : count}</span>}
+          </button>
+        </Tip>
       </PopoverTrigger>
       <PopoverContent
         align="end"

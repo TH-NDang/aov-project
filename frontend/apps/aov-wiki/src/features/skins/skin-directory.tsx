@@ -8,6 +8,8 @@ import { SkinReleases } from "./skin-releases"
 import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
 import { skinCatalogQuery, type SkinEntry } from "../../lib/skin-api"
 import { heroCatalogQuery } from "../../lib/hero-api"
+import { libraryHeroes } from "../../lib/hero-forms"
+import { formHolders } from "../../lib/hero-list-order"
 import { SkinShowcase } from "./skin-showcase"
 import { useSkinColumns } from "./skin-columns"
 import { groupSkins } from "../../lib/skin-groups"
@@ -19,7 +21,6 @@ import { usePassRewardIndex } from "../../components/skin-pass-level"
 import { SkinResults, type SkinListing } from "./skin-results"
 import { SkinMorePlaceholder } from "./skin-loading"
 import { scrollToSection, SkinJumpStrip, useActiveSection } from "./skin-jump"
-import { SkinFilterStatus } from "./skin-filter-status"
 import { SkinToolbar } from "./skin-toolbar"
 import type { FilterOption } from "./skin-filters"
 import { useSkinFilters } from "./use-skin-filters"
@@ -40,6 +41,10 @@ export function SkinDirectory() {
   const { hero, tier, obtain, legacyLabel, view, hasFilters } = filters
   // The collection is read as it is today, not as of a patch: the library is arranged by when skins came out (ADR-053).
   const query = useQuery(skinCatalogQuery({ region: scope.region, locale: scope.locale }))
+  // Every hero of the hero list, which the hero filter's list reads too. A hero with forms (Flowborn) stands there as each
+  // of its forms, as in the hero library, since each form holds its own skins; a link naming the hero shows them all.
+  const heroCatalog = useQuery(heroCatalogQuery(scope))
+  const holders = useMemo(() => formHolders(heroCatalog.data?.items ?? []), [heroCatalog.data])
   const [selected, setSelected] = useState<SkinEntry | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
@@ -50,11 +55,11 @@ export function SkinDirectory() {
     () =>
       (query.data?.items ?? []).filter(
         (skin) =>
-          (!hero || skin.heroCode === hero) &&
+          (!hero || skin.heroCode === hero || holders.get(skin.heroCode) === hero) &&
           matchesTier(skin, tier) &&
           (!obtain || obtainWays(skin).includes(obtain)),
       ),
-    [query.data, hero, tier, obtain],
+    [query.data, hero, holders, tier, obtain],
   )
   // Each hero's skins finest first; the heroes with the most skins first.
   const groups = useMemo(() => groupSkins(matches, scope.locale), [matches, scope.locale])
@@ -167,8 +172,8 @@ export function SkinDirectory() {
    * A control that removes itself by being pressed hands the focus to the filters, which stay.
    */
   function focusFilters() {
-    const stop = layout === "compact" ? ".public-filter-button" : ".wiki-tier-trigger"
-    document.querySelector<HTMLElement>(`.wiki-skin-toolbar ${stop}`)?.focus({ preventScroll: true })
+    const stop = layout === "compact" ? ".wiki-filter-bar .wiki-filter-field" : ".wiki-skin-toolbar .wiki-tier-trigger"
+    document.querySelector<HTMLElement>(stop)?.focus({ preventScroll: true })
   }
 
   function setFolded(heroId: string, folded: boolean) {
@@ -218,20 +223,35 @@ export function SkinDirectory() {
     }
   }
 
-  // The heroes of the collection with their faces and ids from the hero list, which the hero filter's list reads too.
-  const heroCatalog = useQuery(heroCatalogQuery(scope))
+  // Every hero of the list with its face and id, each form on its own: those with no skin yet can be picked as well. The
+  // hero that holds forms keeps its name for a link naming it, and a hero of the collection the list lacks its place.
   const heroes = useMemo<FilterOption[]>(() => {
-    const listed = new Map((heroCatalog.data?.items ?? []).map((item) => [item.code, item]))
-    return (query.data?.heroes ?? []).map((option) => {
-      const listedHero = listed.get(option.code)
-      return { ...option, id: listedHero?.id, image: listedHero?.head?.currentVersion?.url ?? option.image }
+    const ofCollection = new Map((query.data?.heroes ?? []).map((option) => [option.code, option]))
+    const catalog = heroCatalog.data?.items ?? []
+    const listed = [...libraryHeroes(catalog), ...catalog.filter((item) => item.forms?.length)].map((item) => {
+      const option = ofCollection.get(item.code)
+      return {
+        code: item.code,
+        name: option?.name ?? item.name,
+        id: item.id,
+        image: item.head?.currentVersion?.url ?? option?.image,
+      }
     })
+    const codes = new Set(listed.map((option) => option.code))
+    return [...listed, ...(query.data?.heroes ?? []).filter((option) => !codes.has(option.code))]
   }, [heroCatalog.data, query.data])
   const heroCounts = useMemo(() => {
     const counts = new Map<string, number>()
-    for (const skin of query.data?.items ?? []) counts.set(skin.heroCode, (counts.get(skin.heroCode) ?? 0) + 1)
+    for (const skin of query.data?.items ?? []) {
+      // A form's skins count for the hero that holds it too, for a link naming that hero.
+      const codes = [skin.heroCode, holders.get(skin.heroCode)].filter((code): code is string => !!code)
+      for (const code of codes) counts.set(code, (counts.get(code) ?? 0) + 1)
+    }
     return counts
-  }, [query.data])
+  }, [query.data, holders])
+  // A hero picked with no skin at all says so, rather than asking the reader to loosen filters that are not the cause.
+  const bareHero =
+    hero && query.data && !heroCounts.get(hero) ? (heroes.find((option) => option.code === hero)?.name ?? hero) : ""
   const freshHeroes = useMemo(
     () => [...new Set(recentSkins(query.data?.items ?? [], scope.locale).map((skin) => skin.heroCode))],
     [query.data, scope.locale],
@@ -265,22 +285,11 @@ export function SkinDirectory() {
         onFiltersCleared={focusFilters}
       />
       {/* The count under the filters was dropped (owner, 29/11/2026): the scene above already says how many skins there
-          are. Screen readers still hear what the filters keep. */}
-      {layout === "wide" && (
-        <p className="sr-only" role="status" aria-live="polite">
-          {summary}
-        </p>
-      )}
-      {layout === "compact" && (
-        <SkinFilterStatus
-          filters={filters}
-          tiers={tiers}
-          summary={summary}
-          ready={!!query.data}
-          onFiltersCleared={focusFilters}
-        />
-      )}
-
+          are, and on a phone the header names the list with its count once the filters pin. Screen readers still hear
+          what the filters keep. */}
+      <p className="sr-only" role="status" aria-live="polite">
+        {summary}
+      </p>
       {query.isError && !!query.data && (
         <div className="wiki-skin-refresh-error" role="status">
           {text("Chưa cập nhật được danh sách.", "The collection could not be refreshed.")}
@@ -298,6 +307,7 @@ export function SkinDirectory() {
         layout={layout}
         columns={columns}
         hasFilters={hasFilters}
+        bareHero={bareHero}
         expanded={expanded}
         focusNext={focusNext}
         retrying={query.isFetching}

@@ -47,16 +47,16 @@
 .tn-chip[data-clear] {
   border-color: transparent;
   background: none;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text-soft);
 }
 .tn-chip:hover {
   border-color: var(--hub-accent-border);
   background: var(--hub-hover);
 }
 .tn-chip[aria-pressed="true"] {
-  border-color: var(--hub-accent);
-  background: var(--hub-accent);
-  color: var(--hub-on-accent);
+  border-color: var(--hub-accent-border);
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
 }
 .tn-chip[data-token] > svg {
   color: var(--hub-muted);

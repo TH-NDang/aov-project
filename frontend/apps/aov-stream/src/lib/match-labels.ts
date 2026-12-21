@@ -56,9 +56,13 @@ function line(parts: string[], locale: string) {
 
 const partsOf = (name: string) => name.split("·").map((part) => part.trim())
 
+/** A day alone, such as "17/12", which imports add to a match's name. */
+const DAY_ALONE = /^\d{1,2}\/\d{1,2}(?:\/\d{2,4})?$/
+
 /**
  * The round of a match in `locale`, by the name an editor or an import gave it, or else by its title. A name goes
- * without its pairing, which the teams beside it show, and without `shown`. Null when nothing is left to say.
+ * without its pairing, which the teams beside it show, without its day, which every place showing a round shows with
+ * the match's time, and without `shown`. Null when nothing is left to say.
  */
 export function matchRound(
   name: string | null | undefined,
@@ -69,7 +73,7 @@ export function matchRound(
   const given = name?.trim()
   if (!given) return line(partsOf(matchTitleText(title, localeText(locale)) ?? ""), locale) || null
   const parts = partsOf(given)
-    .filter((part) => part && !/\bvs\.?\b/i.test(part) && part !== shown)
+    .filter((part) => part && !/\bvs\.?\b/i.test(part) && !DAY_ALONE.test(part) && part !== shown)
     .flatMap((part) => roundPart(part, locale) ?? [])
   return line(parts, locale) || null
 }

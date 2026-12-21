@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { GoLink } from "../../../components/go-link"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -5,7 +6,7 @@ import { gamesText } from "../../../lib/feed-words"
 import { asksAnything, namesSide } from "../../../lib/finder-model"
 import { foundTally, hasScore, sideWins, unseenBans, unseenMvps } from "../../../lib/found-model"
 import { averageSeconds } from "../../../lib/game-feed"
-import { foundWords, questionWords, scoredParty } from "../../../lib/question-words"
+import { foundTitle, foundWords, scoredParty } from "../../../lib/question-words"
 import { clock } from "../../../lib/tournament-model"
 import type { Finder } from "./find-question"
 import { cellUnit, GameCells } from "./game-marks"
@@ -117,37 +118,57 @@ function UnseenMvps({ finder: { data, question, found, names, href, follow } }: 
 }
 
 /**
- * What the question found, in one sentence: the heading, the title of the page and what a screen reader hears when it
- * changes. Under it stands the score of the side asked about, or what is true of the games of neither.
+ * What is true of the games a question found: the score of the side asked about, or what is true of the games of
+ * neither, then the games it could not ask.
  */
-export function FindAnswer({ finder }: { finder: Finder }) {
-  const { text, languageTag } = useStreamLocale()
-  const { data, question, found, names } = finder
-  const count = gamesText(found.length, text, languageTag)
-  const words = foundWords(question, names, text, languageTag)
-  const none = text("Không ván nào khớp", "No game matches")
-  const title = found.length ? `${count} ${words}`.trim() : none
+export function FindTally({ finder }: { finder: Finder }) {
+  const { question, found } = finder
   return (
-    <div className="tn-find-answer" role="status" aria-atomic="true">
-      <title>{`${title}, ${data.view.content.tournament.name} — AOV Stream`}</title>
-      <h2 tabIndex={-1} data-spot="answer">
-        {found.length ? (
-          <>
-            <b>{count}</b> {words}
-          </>
+    <>
+      {found.length > 0 &&
+        (hasScore(question) ? (
+          <Score finder={finder} />
         ) : (
-          <b>{none}.</b>
-        )}
-      </h2>
-      {!found.length ? (
-        <p className="tn-find-asked">{questionWords(question, names, text, languageTag)}</p>
-      ) : hasScore(question) ? (
-        <Score finder={finder} />
-      ) : (
-        !namesSide(question) && question.won == null && <Facts finder={finder} />
-      )}
+          !namesSide(question) && question.won == null && <Facts finder={finder} />
+        ))}
       <Unseen finder={finder} />
       <UnseenMvps finder={finder} />
+    </>
+  )
+}
+
+/**
+ * What the question found: how many games, with what is asked beside the number as chips (`asked`), so the question is
+ * said once, and what can be done with all of it (`acts`). The heading reads the whole sentence to a screen reader, which hears it again when it changes; the title
+ * of the page says it too. Under it stands what is true of the games found.
+ */
+export function FindAnswer({ finder, asked, acts }: { finder: Finder; asked: ReactNode; acts: ReactNode }) {
+  const { text, languageTag } = useStreamLocale()
+  const { data, question, found, names } = finder
+  const title = foundTitle(question, found.length, names, text, languageTag)
+  return (
+    <div className="tn-find-answer">
+      <title>{`${title}, ${data.view.content.tournament.name} — AOV Stream`}</title>
+      <p className="sr-only" role="status">
+        {title}
+      </p>
+      <div className="tn-find-answer-line">
+        <h2 tabIndex={-1} data-spot="answer">
+          <b>
+            {found.length ? gamesText(found.length, text, languageTag) : text("Không ván nào khớp", "No game matches")}
+          </b>
+          {found.length > 0 && asksAnything(question) && (
+            <span className="sr-only"> {foundWords(question, names, text, languageTag)}</span>
+          )}
+        </h2>
+        {asksAnything(question) && (
+          <>
+            <div className="tn-find-answer-asked">{asked}</div>
+            <div className="tn-find-answer-acts">{acts}</div>
+          </>
+        )}
+      </div>
+      <FindTally finder={finder} />
     </div>
   )
 }

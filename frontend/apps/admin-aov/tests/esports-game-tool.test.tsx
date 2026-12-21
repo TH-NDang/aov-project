@@ -403,3 +403,15 @@ test("no mark of a game is taken while the video is inside another game", async 
   assert.equal(kept.content().sourceTimestampSeconds, undefined)
   assert.equal(kept.said.at(-1), "Đang trong ván 1: kết thúc ván 1 hoặc tua ra ngoài ván.")
 })
+
+test("a point on which the source is wrong is added from the form, and the cross takes it off", async () => {
+  const kept = await tool()
+  await click(within("Nguồn ghi sai", "Thêm"))
+  await type(field("Trang ghi sai"), "https://liquipedia.net/arenaofvalor/Cup")
+  await click(within("Nguồn ghi sai", "Ngược hai đội"))
+  await click([...group("Nguồn ghi sai").querySelectorAll<HTMLButtonElement>("button[type=submit]")][0]!)
+  assert.equal(kept.content().sourceCorrections?.[0]?.fault, "TEAMS_SWAPPED")
+  assert.match(group("Nguồn ghi sai").textContent ?? "", /Ghi ngược đội hình của hai đội\. Liquipedia/)
+  await click(group("Nguồn ghi sai").querySelector<HTMLButtonElement>('button[aria-label^="Bỏ điểm sai"]')!)
+  assert.deepEqual(kept.content().sourceCorrections, [])
+})

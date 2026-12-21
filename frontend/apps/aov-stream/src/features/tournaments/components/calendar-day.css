@@ -1,4 +1,4 @@
-/* The card of a day of the month calendar: the day in one line, then its matches, wide enough for a row each with its
+/* The card of a play day: the day in one line, then its matches, wide enough for a row each with its
    round beside the teams. */
 .tn-cal-card {
   width: 760px;

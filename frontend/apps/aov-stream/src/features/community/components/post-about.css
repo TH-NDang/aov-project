@@ -1,0 +1,69 @@
+/* What a post is about, under its words. */
+.ps-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 10px;
+}
+
+.ps-about-label {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ps-about-link {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+/* The way to the other posts about the subject, under its card. */
+.ps-about-more {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--hub-border);
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ps-about-more > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ps-about-more:hover,
+.ps-about-more:focus-visible {
+  background: var(--hub-hover);
+}
+
+.ps-about-more:first-child {
+  border-top: 0;
+}
+
+/* On a phone the chips keep one line and scroll sideways, so a post does not grow a block of tags. */
+@media (max-width: 899.98px) {
+  .ps-about {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ps-about::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ps-about-link,
+  .ps-about-label {
+    flex: none;
+  }
+}

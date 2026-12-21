@@ -231,6 +231,44 @@ test("an open slot says how it will be filled, by the round of the match that fe
   ])
 })
 
+test("an open slot shows the teams that may still come to it, up to four", () => {
+  const sgp = { type: "TEAM", teamId: "sgp" } as const
+  const fl = { type: "TEAM", teamId: "fl" } as const
+  const plans = [
+    planned("semi", { a: sgp, b: fl }),
+    planned("final", { a: { type: "WINNER", matchKey: "semi" }, b: { type: "LOSER", matchKey: "semi" } }),
+    planned("qf-1", { a: sgp, b: fl }),
+    planned("qf-2", { a: fl, b: sgp }),
+    planned("sf", { a: { type: "WINNER", matchKey: "qf-1" }, b: { type: "WINNER", matchKey: "qf-2" } }),
+    planned("f", { a: { type: "WINNER", matchKey: "sf" }, b: sgp }),
+    planned("gf", { a: { type: "WINNER", matchKey: "f" }, b: { type: "WINNER", matchKey: "sf" } }),
+  ]
+  const sides = (list: ReturnType<typeof entries>, key: string, locale?: string) =>
+    matchSides(
+      list.find((entry) => entry.match.key === key)!,
+      locale,
+    )
+  const open = entries(plans)
+
+  const [winner, loser] = sides(open, "final")
+  assert.deepEqual(
+    winner.maybe.map((team) => team.teamId),
+    ["sgp", "fl"],
+  )
+  assert.equal(winner.brief, "SGP hoặc Team Flash")
+  assert.equal(sides(open, "final", "en-US")[1].brief, "SGP or Team Flash")
+  assert.equal(winner.name, "Thắng SGP–Team Flash")
+  assert.equal(loser.known, false)
+  assert.equal(sides(open, "semi")[0].maybe.length, 0)
+  assert.equal(sides(open, "gf")[1].maybe.length, 4)
+  assert.equal(sides(open, "gf")[0].maybe.length, 0)
+
+  const decided = entries(plans, [scored("semi", 3, 1)])
+  const [won, lost] = sides(decided, "final")
+  assert.deepEqual([won.maybe.map((team) => team.teamId), won.brief], [["sgp"], "SGP"])
+  assert.deepEqual([lost.maybe.map((team) => team.teamId), lost.brief], [["fl"], "Team Flash"])
+})
+
 test("an open slot fed by a titled match names that match in the reader's language", () => {
   const list = entries([
     planned("upper-final", { label: null, title: { kind: "UPPER_FINAL" } }),

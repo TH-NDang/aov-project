@@ -12,6 +12,8 @@ import { formsTogether, libraryHeroes } from "../lib/hero-forms"
 import { HeroSwitchLetterTile, HeroSwitchTile, HeroSwitchTileSkeleton } from "./hero-switch-tile"
 import { heroRuns } from "../lib/hero-order"
 import { readRecentHeroes } from "../lib/recent-heroes"
+import { rankedHeroes, readRankedOrder, rememberRankedOrder } from "../lib/hero-list-order"
+import { HeroSwitchOrder } from "./hero-switch-order"
 import { usePublishedChanges } from "../lib/wiki-patch-changes"
 import { PatchName } from "./hero-patch-name"
 import { Link, useNavigate } from "react-router"
@@ -35,14 +37,18 @@ const heroPage = (code: string) => `/hero/${code}`
 
 /** What a page that narrows itself to one hero, such as the skins, asks of the list instead of the usual one. */
 export interface HeroListShape {
-  /** The heroes to list, by code: those the page has something of. */
-  among?: ReadonlySet<string>
-  /** Each hero once, not each of its forms, for what belongs to the hero as a whole (skins). */
+  /** Each hero once, not each of its forms, for what belongs to the hero as a whole. */
   whole?: boolean
   /** A group first, in place of the heroes the update changed (whose marks go too): its heading, its heroes in order. */
   lead?: { title: string; codes: readonly string[] }
-  /** A count at the foot of each hero's picture. */
-  note?: (hero: HeroListItem) => { value: string; label: string } | undefined
+  /** A count at the foot of each hero's picture; `empty` draws a count of none quieter. */
+  note?: (hero: HeroListItem) => { value: string; label: string; empty?: boolean } | undefined
+  /**
+   * An order beside the names, such as the most skins first: the page it belongs to (which keeps the reader's choice),
+   * its words, the count that orders the heroes, and the headings of the heroes with some and of those with none, who
+   * close the list so they can still be picked.
+   */
+  rank?: { page: string; label: string; count: (hero: HeroListItem) => number; title: string; noneTitle: string }
   /** The list's own title. */
   title?: string
   /** The words of the way to leave the hero out. */
@@ -82,16 +88,16 @@ function HeroPicker({
   const navigate = useNavigate()
   // Read once as the list opens: the heroes this reader opened last, without the one being read.
   const [recentCodes] = useState(readRecentHeroes)
+  const rank = shape?.rank
+  const [rankedChoice, setRankedChoice] = useState(() => !!rank && readRankedOrder(rank.page))
   const needle = normalizedHeroSearch(search)
   // A hero with forms is listed as each of its forms, side by side, as the hero library lists them (ADR-024), unless the
   // page reads the hero as a whole.
   const whole = !!shape?.whole
-  const among = shape?.among
   const all = useMemo(() => {
     const items = query.data?.items ?? []
-    const listed = whole ? [...items] : libraryHeroes(items)
-    return among ? listed.filter((hero) => among.has(hero.code)) : listed
-  }, [query.data, whole, among])
+    return whole ? [...items] : libraryHeroes(items)
+  }, [query.data, whole])
   const lead = shape?.lead
   const leading = lead ? lead.codes.flatMap((code) => all.filter((hero) => hero.code === code)) : []
   const noteOf = (hero: HeroListItem) => shape?.note?.(hero)
@@ -120,6 +126,8 @@ function HeroPicker({
       (!needle || normalizedHeroSearch(`${hero.name} ${hero.code}`).includes(needle)),
   )
   const hasFilters = !!search || !!role || !!position
+  // The ranked order lists the heroes found in two groups, those with some first and highest first, and nothing else.
+  const ranked = rank && rankedChoice ? rankedHeroes(heroes, rank.count, locale) : null
   const roleLabel = roleOptions.find((option) => option.value === role)?.label
   const positionLabel = positionOptions.find((option) => option.value === position)?.label
   const filterLabel = [positionLabel, roleLabel].filter(Boolean).join(" · ")
@@ -155,6 +163,23 @@ function HeroPicker({
       onPick={onPick}
     />
   )
+
+  function chooseOrder(next: boolean) {
+    if (!rank) return
+    setRankedChoice(next)
+    rememberRankedOrder(rank.page, next)
+  }
+
+  const rankedGroup = (id: string, title: string, members: HeroListItem[]) =>
+    members.length > 0 && (
+      <section className="wiki-hero-switch-group" aria-labelledby={id}>
+        <h3 id={id}>
+          {title}
+          <small>{members.length}</small>
+        </h3>
+        <div className="wiki-hero-switch-grid">{members.map(tile)}</div>
+      </section>
+    )
 
   function resetFilters() {
     setSearch("")
@@ -235,6 +260,8 @@ function HeroPicker({
         </div>
       </div>
       <div className="wiki-hero-switch-scroll">
+        {/* Outside the lists it orders, so the choice just pressed keeps the focus as the list changes under it. */}
+        {rank && heroes.length > 0 && <HeroSwitchOrder label={rank.label} ranked={!!ranked} onChange={chooseOrder} />}
         {query.isPending ? (
           <div
             className="wiki-hero-switch-grid"
@@ -265,6 +292,11 @@ function HeroPicker({
               </button>
             )}
           </div>
+        ) : ranked && rank ? (
+          <>
+            {rankedGroup("wiki-hero-switch-ranked", rank.title, ranked.ranked)}
+            {rankedGroup("wiki-hero-switch-none", rank.noneTitle, ranked.none)}
+          </>
         ) : (
           <>
             {!hasFilters && lead && leading.length > 0 && (

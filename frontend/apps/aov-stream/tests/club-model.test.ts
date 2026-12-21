@@ -2,26 +2,19 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionStanding } from "@aov/community-contracts"
 import {
-  barAt,
   clubBans,
   clubHeroes,
   clubOrder,
-  gameWords,
-  inSentence,
   lanePicks,
   lengthRows,
   poolLanes,
-  seasonMarks,
+  seasonMatches,
   seasonStages,
-  seasonSteps,
 } from "../src/lib/club-model.ts"
 import { feedScope } from "../src/lib/game-feed.ts"
 import { playerPools, teamRecords } from "../src/lib/team-draft-model.ts"
 import { competition, loserOf, on, stage, winnerOf, type TestMatch } from "./fixtures/competition.ts"
-import { feedOf, five, roundRobin, roundRobinView, type TestGame } from "./fixtures/lineups.ts"
-
-const vi = (text: string) => text
-const en = (_: string, text: string) => text
+import { feedOf, five, roundRobin, type TestGame } from "./fixtures/lineups.ts"
 
 const recordsOf = (teams: string[]) => teams.map((teamId) => ({ teamId, games: [] }))
 const ids = (records: { teamId: string }[]) => records.map(({ teamId }) => teamId)
@@ -178,23 +171,10 @@ test("weeks under one patch keep the order given, having no table of their own",
 
 const season = teamRecords(stages).find(({ teamId }) => teamId === "x")!
 
-test("a season is marked game by game, each match standing apart", () => {
-  assert.deepEqual(seasonMarks(season), [
-    { won: true, gap: false },
-    { won: true, gap: false },
-    { won: false, gap: true },
-    { won: null, gap: true },
-  ])
-})
-
-test("another stage stands further apart than another match", () => {
-  assert.deepEqual(seasonSteps(season), [0, 0, 4, 5])
-})
-
-test("a season knows the stages it ran through, and the space from each to the next", () => {
+test("a season counts its games won and lost stage by stage, in the order it played them", () => {
   assert.deepEqual(seasonStages(season), [
-    { code: "GROUP", games: 2, steps: 4 },
-    { code: "KO", games: 2, steps: 1 },
+    { code: "GROUP", games: 2, wins: 2, losses: 0 },
+    { code: "KO", games: 2, wins: 0, losses: 1 },
   ])
 })
 
@@ -202,41 +182,15 @@ test("a season without games ran through no stage", () => {
   assert.deepEqual(seasonStages({ games: [] }), [])
 })
 
-test("a place in a season is the game whose bar is nearest", () => {
-  // Four bars of 10 with the gaps of the season, 2 to a step: they stand at 0, 10, 28 and 40.
-  const at = (x: number) => barAt(seasonSteps(season), x, 50, 2)
-  assert.deepEqual([at(-5), at(4), at(12), at(23), at(25), at(39), at(45), at(400)], [0, 0, 1, 1, 2, 2, 3, 3])
-})
-
-test("a season of one game has one bar", () => {
-  assert.equal(barAt([0], 33, 40, 3), 0)
-})
-
-const named = feedOf([{ ...game("n1", "s1", "RED", 3), seconds: 1070 }], {
-  ...roundRobinView(
-    roundRobin.map((match) => (match.key === "m1" ? { ...match, label: "Round 12 · X vs Y · 2" } : match)),
-  ),
-})
-const [met] = teamRecords(named).find(({ teamId }) => teamId === "x")!.games
-
-test("a game reads as one sentence", () => {
-  assert.equal(gameWords(met!, named.view, vi, "vi-VN"), "Ván 3, vòng 12, thua Y, 17:50")
-  assert.equal(gameWords(met!, named.view, en, "en-US"), "Game 3, round 12, lost to Y, 17:50")
-})
-
-test("a game without a result or a length says whom it was against", () => {
-  const open = { ...met!, won: null, game: { ...met!.game, seconds: null, entry: null } }
-  assert.equal(gameWords(open, named.view, vi, "vi-VN"), "Ván 3, gặp Y")
-})
-
-test("a game whose number and opponent nobody recorded still says how it went", () => {
-  const bare = { ...met!, won: true, other: null, game: { ...met!.game, number: 0, entry: null, seconds: null } }
-  assert.equal(gameWords(bare, named.view, vi, "vi-VN"), "Thắng đối thủ chưa rõ")
-})
-
-test("a name inside a sentence starts small, an abbreviation does not", () => {
-  assert.equal(inSentence("Vòng 12", "vi-VN"), "vòng 12")
-  assert.equal(inSentence("BO5", "vi-VN"), "BO5")
+test("a season counts each match from its games, and one without a result ends nowhere yet", () => {
+  assert.deepEqual(
+    seasonMatches(season).map(({ stage, wins, losses, won }) => ({ stage, wins, losses, won })),
+    [
+      { stage: "GROUP", wins: 2, losses: 0, won: true },
+      { stage: "KO", wins: 0, losses: 1, won: false },
+      { stage: "KO", wins: 0, losses: 0, won: null },
+    ],
+  )
 })
 
 /** X plays "star" in both lanes: twice on top, once in the jungle. "pair" is picked in three games of two matches. */

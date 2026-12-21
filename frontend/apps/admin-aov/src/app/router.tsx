@@ -364,6 +364,11 @@ const routes: RouteObject[] = [
             lazy: async () => ({ Component: (await import("@/features/community/components/page-review")).PageReview }),
           },
           {
+            path: "posts",
+            handle: title("Bài viết"),
+            lazy: async () => ({ Component: (await import("@/features/community/components/post-desk")).PostDesk }),
+          },
+          {
             path: "live-chats",
             handle: title("Chat trực tiếp"),
             lazy: async () => ({

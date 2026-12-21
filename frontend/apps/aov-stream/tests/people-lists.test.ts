@@ -21,6 +21,11 @@ test("an old Explore search opens the bar's search with its words, and anything 
   assert.deepEqual(at("kind=CIRCUIT"), { to: FEED_PAGES_PATH })
 })
 
+test("an old Explore kind of creators opens their list, keeping the name", () => {
+  assert.deepEqual(at("kind=PERSON&personRole=CREATOR"), { to: "/creators" })
+  assert.deepEqual(at("kind=PERSON&personRole=CREATOR&q=kary"), { to: "/creators?name=kary" })
+})
+
 test("a person's page is known by a competition role before content creation", () => {
   assert.equal(pageRoleOf(page("PERSON", ["CREATOR", "CASTER"])), "CASTER")
   assert.equal(pageRoleOf(page("PERSON", ["CREATOR"])), "CREATOR")
@@ -28,12 +33,12 @@ test("a person's page is known by a competition role before content creation", (
   assert.equal(pageRoleOf(page("TEAM", ["COACH"])), null)
 })
 
-test("a page sits under the list of its kind: people under Tournaments, organizations and creators on the feed", () => {
+test("a page sits under the list of its kind: people and creators in their place, organizations on the feed", () => {
   assert.equal(profileListPath(page("TEAM")), "/teams")
   assert.equal(profileListPath(page("PLAYER")), "/players")
   assert.equal(profileListPath(page("PERSON", ["COACH"])), "/people")
   assert.equal(profileListPath(page("PERSON", ["CREATOR", "CASTER"])), "/people")
-  assert.equal(profileListPath(page("PERSON", ["CREATOR"])), FEED_PAGES_PATH)
+  assert.equal(profileListPath(page("PERSON", ["CREATOR"])), "/creators")
   assert.equal(profileListPath(page("ORGANIZATION")), FEED_PAGES_PATH)
   assert.equal(profileListPath(page("CIRCUIT")), "/competitions")
 })

@@ -51,7 +51,9 @@ export function NameGlances({ view, children }: { view: CompetitionView | null |
           <HoverCardTrigger asChild>{line}</HoverCardTrigger>
           <HoverCardContent side="top" align="start" sideOffset={10} collisionPadding={12} className="tn-name-glance">
             <CardArrow />
-            <NameCard view={view} kind={kind} id={id} />
+            <div className="tn-name-glance-body">
+              <NameCard view={view} kind={kind} id={id} />
+            </div>
           </HoverCardContent>
         </HoverCard>
       )

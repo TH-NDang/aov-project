@@ -19,7 +19,7 @@
   background: var(--hub-hover);
 }
 .tn-filter-button[data-active] {
-  border-color: var(--hub-accent);
+  border-color: var(--hub-accent-border);
   color: var(--hub-accent-strong);
 }
 .tn-filter-button > b {
@@ -44,6 +44,20 @@
 .tn-filter-panel > .tn-filter-groups {
   padding: 16px;
 }
+/* What the numbers of the chips count, over the first of them. */
+.tn-filter-key {
+  margin: 0 0 12px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-filter-panel > .tn-filter-key {
+  margin: 0;
+  padding: 14px 16px 0;
+}
+.tn-filter-panel > .tn-filter-key + .tn-filter-groups {
+  padding-top: 10px;
+}
 .tn-filter-groups {
   --stream-image-size: 20px;
   --stream-image-radius: 4px;
@@ -65,7 +79,7 @@
 }
 .tn-filter-foot > button {
   min-height: 32px;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-weight: 600;
 }
 .tn-filter-foot > button:disabled {

@@ -7,6 +7,7 @@ import { StreamCircuitMark } from "./stream-circuit-mark"
 import { StreamIcon } from "./stream-icon"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
+import { TeamName } from "./team-name"
 import { ThemedLogo } from "./themed-logo"
 import { competitionStatusLabels, dayRange, hueOf } from "./community-ui"
 import { competitionChampion } from "../lib/champion-model"
@@ -15,6 +16,9 @@ import { daysUntil } from "../lib/countdown"
 import { competitionProgress } from "../lib/stage-phases"
 import { useNow } from "../lib/use-now"
 import "./competition-card.css"
+import { useCompetitionName } from "../lib/use-competition-name"
+import { CompetitionLong } from "./competition-long"
+import { Tip } from "./stream-tip"
 
 const monogram = (name: string) =>
   name
@@ -103,6 +107,7 @@ export function CompetitionClock({ entry }: { entry: CompetitionView }) {
  */
 export function CompetitionCard({ entry }: { entry: CompetitionView }) {
   const { text } = useStreamLocale()
+  const named = useCompetitionName()
   const { tournament } = entry.content
   const status = competitionStatus(entry.content)
   const won = competitionChampion(entry)
@@ -117,7 +122,10 @@ export function CompetitionCard({ entry }: { entry: CompetitionView }) {
         size="card"
       />
       <span className="tn-card-body">
-        <strong title={tournament.name}>{tournament.name}</strong>
+        <Tip label={tournament.name} cut>
+          <strong>{named(entry)}</strong>
+        </Tip>
+        <CompetitionLong view={entry} />
         <span className="tn-card-meta">
           {tier && <TierEmblem tier={tournament.tier} size={18} label={tier} />}
           {dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}
@@ -125,7 +133,7 @@ export function CompetitionCard({ entry }: { entry: CompetitionView }) {
         {won ? (
           <span className="tn-card-champion">
             <StreamImage src={won.winner.logoUrl} darkSrc={won.winner.logoDarkUrl} logo name={won.winner.name} />
-            {won.winner.name}
+            <TeamName team={won.winner} />
             <StreamIcon name="trophy" size={14} />
           </span>
         ) : (

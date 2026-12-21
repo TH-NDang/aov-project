@@ -67,7 +67,7 @@ export function HeroPeek({ data, hero }: { data: StatsData; hero: FeedHero }) {
                 return compact ? (
                   link
                 ) : (
-                  <Tip key={lane} label={name}>
+                  <Tip key={lane} label={name} cut>
                     {link}
                   </Tip>
                 )
@@ -110,7 +110,7 @@ export function HeroPeek({ data, hero }: { data: StatsData; hero: FeedHero }) {
           </div>
         )}
       </dl>
-      <div className="tn-hero-peek-foot">
+      <div className="tn-hero-peek-foot" data-sheet-foot>
         <Link to={statsHref(view.id, { hero, scope })}>
           {text("Xem tướng", "Open hero")}
           <StreamIcon name="arrow" size={14} />

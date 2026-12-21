@@ -59,12 +59,11 @@
   flex: none;
   align-items: center;
   gap: 6px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: none;
   white-space: nowrap;
 }
 .wiki-hero-section-more:hover {
-  color: var(--aov-accent-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -83,11 +82,16 @@
   color: var(--aov-text);
 }
 .wiki-hero-more:is(:hover, :focus-visible) {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
 }
 @media (max-width: 899.98px) {
   .wiki-hero-more {
     min-height: 40px;
+  }
+  /* A target of 40px whose words stay where the 24px box had them: the box reaches into the room around the head. */
+  .wiki-hero-section-more {
+    min-height: 40px;
+    margin-block: -8px;
   }
 }
 .wiki-hero-more svg {
@@ -237,7 +241,7 @@
  * A hero without a tip has the ratings first: the button stands in the gap above them, at their right edge, instead
  * of over their last card.
  */
-.wiki-hero-stage-info .wiki-hero-overview-heading:not(:has(+ .wiki-hero-tip)) > :not(h2) {
+.wiki-hero-stage-info .wiki-hero-overview-heading[data-tipless] > :not(h2) {
   top: -22px;
   left: calc(100% - 36px);
 }
@@ -274,7 +278,7 @@
 }
 .wiki-handbook-profile summary {
   cursor: pointer;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-handbook-profile details[open] summary {
   margin-bottom: 10px;
@@ -307,7 +311,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--aov-accent);
+  color: var(--aov-text-soft);
   font-weight: 600;
 }
 .wiki-hero-tip .wiki-hero-summary {
@@ -318,7 +322,7 @@
   display: none;
   min-height: 32px;
   align-items: center;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   position: relative;
 }
 
@@ -334,7 +338,7 @@
   align-items: center;
   gap: 8px;
   white-space: nowrap;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   margin-top: 18px;
 }
 /* The lore videos button reads as a link. */
@@ -419,7 +423,7 @@ button.wiki-handbook-action svg:first-child {
 .wiki-hero-scope-note > svg {
   flex: none;
   align-self: center;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 .wiki-hero-scope-note > span {
   min-width: 0;
@@ -429,7 +433,7 @@ button.wiki-handbook-action svg:first-child {
   min-height: 36px;
   align-items: center;
   gap: 4px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-hero-scope-note > button:hover {
   text-decoration: underline;
@@ -482,7 +486,7 @@ button.wiki-handbook-action svg:first-child {
 }
 .wiki-hero-ratings dt > svg {
   flex: none;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 .wiki-hero-ratings dd {
   display: contents;
@@ -491,7 +495,7 @@ button.wiki-handbook-action svg:first-child {
   font: var(--wiki-type-meta);
   grid-column: 2;
   grid-row: 1;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font-weight: 600;
 }
 .wiki-hero-rating-track {
@@ -515,7 +519,7 @@ button.wiki-handbook-action svg:first-child {
 .wiki-hero-rating-track > span > span {
   display: block;
   height: 100%;
-  background: var(--aov-accent);
+  background: var(--aov-text-soft);
 }
 
 /*
@@ -543,7 +547,7 @@ button.wiki-handbook-action svg:first-child {
   --change-tone: var(--aov-warning);
 }
 .wiki-version-changes[data-tone="new"] {
-  --change-tone: var(--aov-accent);
+  --change-tone: var(--aov-text);
 }
 .wiki-version-changes:focus {
   outline: none;
@@ -603,7 +607,7 @@ section.wiki-version-changes {
   color: var(--aov-muted);
 }
 .wiki-version-compared > button {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-version-compared > button:hover {
   text-decoration: underline;
@@ -626,7 +630,7 @@ section.wiki-version-changes {
   min-height: 36px;
   align-items: center;
   gap: 4px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   text-decoration: none;
 }
 .wiki-version-links :is(a, button):hover {
@@ -650,7 +654,8 @@ section.wiki-version-changes {
   position: fixed;
   z-index: 30;
   right: 20px;
-  bottom: calc(20px + env(safe-area-inset-bottom));
+  /* Above the phone bar, and down with it as it tucks away (phone-dock.css). */
+  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
   display: inline-flex;
   max-width: calc(100vw - 40px);
   align-items: center;
@@ -662,9 +667,14 @@ section.wiki-version-changes {
   color: var(--aov-text);
   box-shadow: var(--aov-shadow-lg);
   animation: wiki-version-float-in 160ms ease-out;
+  transition: translate var(--phone-dock-motion);
+}
+/* Down with the phone bar while it is away (phone-dock.css). */
+:root[data-phone-dock-tucked] .wiki-version-float {
+  translate: 0 var(--phone-dock-drop);
 }
 .wiki-version-float:is(:hover, :focus-visible) {
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 /* On wide screens the section list beside the page is already the way back. */
 @media (min-width: 1180px) {
@@ -676,7 +686,7 @@ section.wiki-version-changes {
 @media (max-width: 1179.98px) {
   .wiki-version-float {
     right: 76px;
-    bottom: calc(22px + env(safe-area-inset-bottom));
+    bottom: calc(22px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
     max-width: calc(100vw - 92px);
   }
 }

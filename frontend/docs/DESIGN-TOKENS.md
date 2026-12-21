@@ -9,8 +9,22 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 
 - Mỗi màu dùng `light-dark()`, nên tự theo `color-scheme` mà từng app đang đặt: Wiki luôn tối, Stream và Admin theo lựa
   chọn của người xem hoặc hệ thống. Không viết lại bảng màu cho chế độ tối.
-- Màu nhấn là `--aov-accent`: vàng trên Wiki và Admin; Stream dùng xanh tím đậm của lông cú ở giao diện sáng và tím oải
-  hương ở giao diện tối; vàng mắt cú chỉ còn trong logo. Mỗi màn hình chỉ nên có một nút chính dùng màu này.
+- Màu nhấn là `--aov-accent`: vàng trên Wiki và Admin; Stream dùng oải hương dịu của lông cú (xanh tím đậm ở giao diện
+  sáng); vàng mắt cú chỉ còn trong logo. Mỗi màn hình chỉ nên có một nút chính dùng màu này; trên Stream nút chính là
+  màu mực (`--hub-action`), xem bên dưới.
+- Stream đơn sắc (chủ dự án, 20/12/2026: "không quá tím, dùng đơn sắc, chỗ cần nhất thì nhấn ở chữ, icon hoặc màu
+  nhẹ"): nền, thẻ, đường kẻ và chữ là xám trung tính không ánh màu (`--aov-stream-night`, `-dusk`, `-graphite`,
+  `-grey`, `-mist`, `-ink`, `-snow`). Màu nhấn chỉ mang nghĩa "đang chọn" (chip, tab, bộ lọc, mục đang ở) và vài dấu
+  cần nhất (ghim, đang cấm chọn, mốc giờ bấm được, theo dõi), dưới dạng màu chữ, icon, vạch mảnh, viền nhạt
+  `--hub-accent-border` hoặc nền nhạt `--hub-accent-soft`; không tô đặc khối màu nhấn. Nút chính duy nhất (gửi, theo dõi,
+  đăng, xem) tô đặc `--hub-action`: đen ở giao diện sáng, trắng ở giao diện tối, chữ `--hub-on-action`; thành phần dùng
+  chung của `@aov/ui` nhận nó qua `--public-action`. Liên kết và nút chữ là `--hub-text`; rê chuột thì chữ sáng hẳn và
+  gạch chân, nền rê chuột là `--hub-hover`, không đổi sang màu nhấn. Nhãn nhỏ là `--hub-text-soft`, icon nhỏ
+  `--hub-muted` (cả icon của `MetaFacts`). Màu trạng thái, màu hai phe, vàng của nhà vô địch và màu của dữ liệu game
+  vẫn giữ màu riêng; màu phép thuật của trang bị và chỉ số là `--aov-game-magic`, không lấy màu nhấn của Stream.
+  Sân khấu (`Stage`: đầu trang của giải, trận, đội, tuyển thủ) theo giao diện, không tối cố định: nền `--stage-ground`,
+  chữ trên đó là màu chữ của giao diện, dải và ô chìm `--stage-well`, kính trên ảnh `--stage-glass`. Chỉ thứ đứng trên
+  video (`.tn-night`: phòng xem, trình phát nhỏ, máy nghe nhạc) mới giữ nền tối ở cả hai giao diện.
 - Màu trạng thái (`--aov-success`, `--aov-danger`, `--aov-warning`, `--aov-info`, `--aov-live`) chỉ mang ý nghĩa trạng
   thái, không dùng để trang trí: xanh lá là tăng sức mạnh hoặc thắng, đỏ là giảm sức mạnh hoặc thua, xanh dương là điều
   chỉnh, cam là làm lại, `--aov-live` là đang phát trực tiếp.
@@ -54,11 +68,13 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 - Bộ màu Wiki "Đêm dịu": nền than chì gần như trung tính (không ánh xanh), thẻ sáng hơn nền một bậc, dấu nhấn vàng
   champagne dịu, luôn tối; màu mạnh để dành cho ảnh tướng và icon. `wiki.css` gán: nền trang `--aov-bg`, thẻ `--aov-surface`, rê chuột và điều khiển `--aov-raised`, ô chìm
   `--aov-sunken`, đường kẻ `--aov-line` và `--aov-line-strong`, chữ `--aov-text`, `--aov-text-soft`, `--aov-muted`, nhấn
-  `--aov-accent` và `--aov-accent-strong`. Bảng nổi (popover, menu, sheet, drawer) lấy `--aov-raised` làm nền, nên mục
-  được đánh dấu bên trong lên thêm một bậc (`--aov-wiki-panel-high`).
+  `--aov-accent` và `--aov-accent-strong`. Bảng nổi (popover, menu) lấy `--aov-raised` làm nền, nên mục được đánh dấu
+  bên trong lên thêm một bậc (`--aov-wiki-panel-high`). Bảng trượt (drawer, bảng mục lục, bảng tùy chọn) lấy bậc của thẻ
+  `--aov-surface`, để trên điện thoại nó đứng cùng thanh trên đặc và nền trang chứ không thành một mảng xám; ô chọn bên
+  trong lên một bậc `--aov-raised` (chủ dự án chọn ngày 20/12/2026).
 - Stream đặt tên lại các token chung thành `--hub-*` ở đầu `stream.css` và chạy được ở cả giao diện sáng lẫn tối. Thanh
-  trên và chân trang theo giao diện; thanh ngay dưới thanh trên dùng `--hub-subbar` (oải hương nhạt ở giao diện sáng). Logo đội và giải nằm trên ô `--hub-plate`, đổi theo giao diện: nhạt ở giao diện
-  sáng, chàm đêm ở giao diện tối. `ThemedLogo` chọn bản logo vẽ cho nền đó.
+  trên và chân trang theo giao diện; thanh ngay dưới thanh trên dùng `--hub-subbar` (trắng ngả xám ở giao diện sáng). Logo đội và giải nằm trên ô `--hub-plate`, đổi theo giao diện: nhạt ở giao diện
+  sáng, than chì ở giao diện tối. `ThemedLogo` chọn bản logo vẽ cho nền đó.
 - Chữ AOV WiKi và AOV Stream trong menu chuyển ứng dụng giữ màu riêng của từng sản phẩm ở mọi app: `--aov-brand-wiki-*`,
   `--aov-brand-stream-*` trong `tokens.css`. Các thành phần dùng chung trong `packages/ui` chỉ đọc token, không gõ màu.
 - Biểu đồ một chuỗi số liệu dùng `--chart-1` (lấy từ `--aov-chart`); các chuỗi tiếp theo lấy `--aov-chart-2` đến `--aov-chart-5`. Ở bảng màu gốc, màu này tối hơn màu nhấn vì màu
@@ -83,7 +99,7 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   (14/20 đậm vừa), `--wiki-type-body` (15/24), `--wiki-type-prose` (16px, dòng 1.7, cho phần đọc dài),
   `--wiki-type-meta` (13/18). Trên compact tiêu đề mục và tên mục nhỏ đi một chút. Tiêu đề mục là chữ sáng trơn
   (`--aov-text`), cùng cỡ và độ đậm `--wiki-type-section`, không tô vàng, như tiêu đề của HoYoLAB Wiki (chủ dự án,
-  29/11/2026); vàng dành cho liên kết, số liệu nổi bật và mục đang chọn. Đường kẻ dưới tiêu đề mục là `--wiki-section-rule`: một đường mảnh có chấm nhỏ ở hai đầu. Màu vàng `--aov-wiki-gold` và màu cam cảnh báo `--aov-wiki-warning` được làm dịu ngày 29/11/2026 (bớt bão hòa, giữ độ sáng) vì chủ dự án thấy chói mắt.
+  29/11/2026). Đường kẻ dưới tiêu đề mục là `--wiki-section-rule`: một đường mảnh trơn, không chấm (từ 19/12/2026). Màu vàng `--aov-wiki-gold` và màu cam cảnh báo `--aov-wiki-warning` được làm dịu ngày 29/11/2026 (bớt bão hòa, giữ độ sáng) vì chủ dự án thấy chói mắt.
 - Stream: 28/36 cho tiêu đề trang (22/28 trên compact), 22/28 cho tiêu đề mục (18/24 trên compact), 17/24 cho tiêu đề
   thẻ ở cột phụ, 14/20 cho nội dung, 15/20 cho tên trong hàng, 13/18 cho chữ phụ, 12/16 cho nhãn. Bài đăng: chữ 15/25,
   tiêu đề 20/27, tin tức 26/33, lời nhắn ngắn 22/31, số ngày 44/46 (18/25, 21/28, 19/27 và 20/26 trên compact). Trên sân
@@ -110,12 +126,17 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   dữ liệu game vẽ thành viền: màu hai phe và đường đi trên bản đồ, màu giá tướng trong Cờ Liên Quân, màu đá. Phần dùng
   chung của `@aov/ui` nhận màu viền qua `--warehouse-edge` (kho đồ) và `--public-edge`, `--public-edge-bright`
   (menu tài khoản, nút lọc và tab compact, vòng focus); Admin và Stream không đặt các biến này nên giữ màu nhấn.
-- Ngoại lệ của Wiki (quyết định của chủ dự án, 26/11/2026): Wiki dùng bộ khung kiểu game (`apps/aov-wiki/src/styles/game-frame.css`,
-  component `GameFrame`): khung vát góc với vành thép xám sáng chuyển tối (`--wiki-edge`, `--wiki-edge-bright`,
-  `--wiki-edge-dark`; trước 29/11/2026 là vàng chuyển đồng) mờ dần dọc cạnh, một đường viền trong thứ hai, viên đá nhỏ
-  giữa cạnh trên và dưới, ánh sáng nhẹ phía trong; ổ biểu tượng hình lục giác sáng vành khi đang chọn; thanh tiêu đề vát hai
-  đầu. Hình trang trí tự vẽ bằng CSS, không lấy ảnh từ game; ánh sáng chạy (nếu có) dừng khi người đọc chọn giảm chuyển
-  động. Chữ trên khung vẫn đạt tương phản AA. Thanh mục bên trái của Wiki và bảng mục lục trên điện thoại không dùng
+- Màu vàng trên Wiki chỉ mang một trong ba nghĩa (chủ dự án, 19/12/2026): thứ đang chọn (trang, tab, chip, bộ lọc,
+  mục đang mở: chữ hoặc dấu vàng trên nền vàng rất nhạt), nút chính duy nhất của một biểu mẫu hay hộp thoại, và giá
+  bằng vàng trong game. Mọi thứ khác là xám: liên kết và nút chữ dùng chữ sáng (`--aov-text`, gạch chân khi rê chuột),
+  biểu tượng nhỏ `--aov-muted`, nhãn `--aov-text-soft`, số liệu `--aov-text`, vòng focus `--wiki-edge-bright`. Không có
+  quầng sáng, vệt sáng mờ hay nền loang vàng; tia lửa bay trên ảnh tướng đã bỏ. Màu là dữ liệu game vẫn giữ màu riêng
+  (loại thay đổi, nhóm đặc tính, phe, màu đá, nền bản đồ); loại "mới" của bản cập nhật nay là chữ sáng chứ không vàng.
+- Ngoại lệ của Wiki (quyết định của chủ dự án, 26/11/2026, làm đơn giản ngày 19/12/2026): Wiki dùng khung vát góc kiểu
+  game (`apps/aov-wiki/src/styles/game-frame.css`, component `GameFrame`), nhưng từ 19/12/2026 khung chỉ còn hình vát góc,
+  một đường viền xám mảnh 1px và nền phẳng: không còn đường viền trong thứ hai, viên đá giữa cạnh, vành chuyển màu hay
+  ánh sáng phía trong. Ổ biểu tượng hình lục giác là nền phẳng một bậc sáng hơn, biểu tượng vàng khi đang chọn; thanh
+  tiêu đề là nền phẳng. Chữ trên khung vẫn đạt tương phản AA. Thanh mục bên trái của Wiki và bảng mục lục trên điện thoại không dùng
   khung vàng (chủ dự án, 29/11/2026): ô phẳng vát góc trên nền tối, ổ lục giác xám, tên nhóm màu chữ mờ; chỉ ô đang mở có
   viền 1px xám sáng, nền vàng rất nhạt và biểu tượng vàng. Thẻ mục ở trang chủ cũng không có khung vàng: thẻ ảnh bo góc, viền
   trong xám mảnh, ổ lục giác xám, tên mục chữ sáng trơn cỡ `--wiki-type-section`. Chỉ mục bản đang áp dụng có thay đổi
@@ -123,7 +144,7 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   còn biểu tượng, nhãn thu thành một chấm xanh dương và chú thích nói rõ thay đổi. Câu dưới đây vẫn áp dụng cho Stream và Admin.
 - Không dùng góc vàng, khung trang trí, vạch vàng trên đầu, họa tiết hay dải màu phía sau chữ và dữ liệu. Trên Stream,
   vàng dành cho nhà vô địch và chung kết tổng: viền huy hiệu đội (`Crest`), cờ của đương kim vô địch, cúp trên kệ
-  (`TitleShelf`; năm bậc vàng của `Trophy` pha từ `--aov-medal-gold`, thủy tinh và men pha từ oải hương và đêm), số lần vô địch ở đầu trang và vạch của trận chung kết tổng.
+  (`TitleShelf`; năm bậc vàng của `Trophy` pha từ `--aov-medal-gold`, thủy tinh và men pha từ xám và đêm), số lần vô địch ở đầu trang và vạch của trận chung kết tổng.
   Ngoài ra chỉ có hạng nhất của một bảng: huy chương và đường của cuộc đua.
 - Thanh trên và trang nằm trong cùng một cột: rộng tối đa `--aov-page-max` (1280px), lề `--aov-gutter` mỗi bên, nên logo
   và nội dung bắt đầu trên cùng một đường. Thanh trên cao `--aov-topbar` (56px), 48px trên compact. Đoạn văn dài có thể
@@ -135,10 +156,9 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   vật hay ảnh phía sau tiêu đề. Wiki dùng `CatalogHeading` (`apps/aov-wiki/src/layout/catalog-heading.tsx`), Stream dùng
   `.tn-page-head`.
 - Trên Stream, một giải, một trận, một nhà vô địch, đầu trang hồ sơ, bài tin tức, kệ cúp và, trong thống kê của giải, các
-  tướng dẫn đầu, năm đường, bàn cấm chọn, một tướng, một đội đứng trên sân khấu (`Stage`, `components/stage.tsx`). Đầu
-  trang là sân khấu tràn hai mép cửa sổ (`bleeds`). Sân khấu nền đêm ở cả hai giao diện, được chiếu sáng bằng chính logo
-  hay ảnh tướng của ai đứng trên đó, làm nhòe thành màu; bàn cấm chọn được chiếu bằng logo của giải. Không có logo thì
-  ánh sáng lấy màu sinh từ tên. Sân khấu chỉ dành cho thứ người xem tìm đến; hàng, bảng và thẻ nhỏ đứng trên nền thẻ
+  tướng dẫn đầu, năm đường, một tướng, một đội đứng trên sân khấu (`Stage`, `components/stage.tsx`). Đầu trang là sân
+  khấu tràn hai mép cửa sổ (`bleeds`). Sân khấu nền đêm ở cả hai giao diện, được chiếu sáng bằng chính logo hay ảnh tướng
+  của ai đứng trên đó, làm nhòe thành màu. Không có logo thì ánh sáng lấy màu sinh từ tên. Sân khấu chỉ dành cho thứ người xem tìm đến; hàng, bảng và thẻ nhỏ đứng trên nền thẻ
   thường. Logo chỉ có bản cho nền kia thì mang theo nền của bản đó (ô nhạt ở giao diện tối và trên sân khấu), như Admin.
   `.hub-art` (màu sinh từ tên) còn dùng cho ô chữ cái của giải chưa có logo và ảnh bìa của trang hồ sơ.
 - Bản dựng đổi `light-dark()` thành giá trị cố định ở gốc trang, nên `.tn-stage` và `.tn-night` (`components/stage.css`)
@@ -147,8 +167,8 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   theo giao diện thì thêm vào đó.
 - Phòng xem của một trận đứng trên `--aov-stream-night`, video thu nhỏ ở góc trên `--aov-stream-dusk`, ở cả hai giao diện
   (`.tn-night`).
-- Chip cao 32px, bo tròn. Chip đang chọn: Wiki viền xám sáng trên nền nhấn nhạt, Stream tô đặc màu nhấn (`.hub-pills`). Bộ lọc
-  chỉ có icon thì ghi thêm tên ở những chỗ đủ rộng.
+- Chip cao 32px, bo tròn; chip của Stream cao 40px trên compact, vừa một ngón tay. Chip đang chọn: Wiki viền xám sáng
+  trên nền nhấn nhạt, Stream tô đặc màu nhấn (`.hub-pills`). Bộ lọc chỉ có icon thì ghi thêm tên ở những chỗ đủ rộng.
 - Trên Stream, thanh đổi phần hay cách xem (`ChoiceTrack`) bo tròn, nền `--hub-text` 7%, mục đang xem nền `--hub-raised` có
   viền; thanh đổi thứ tự hay số đo (`ChoiceWords`) là chữ, mục đang dùng có vạch `--hub-accent` 2px bên dưới. Hai loại không
   thay chỗ nhau.
@@ -207,14 +227,16 @@ và Admin: icon nét của Lucide, riêng "mới" là ngôi sao rơi `falling-st
 giảm `TrendingDown`, điều chỉnh `SlidersVertical`, cân bằng `Scale`, làm lại `Hammer`, sửa lỗi `BugOff`, gỡ bỏ `Minus`;
 Admin thêm `PencilLine` cho chỉnh sửa và `Database` cho lần nhập dữ liệu. Wiki đặt dấu trong một vòng tròn nền nhạt cùng
 màu (`ChangeKindMark` trong `apps/aov-wiki/src/components/change-tag.tsx`): đỏ cho tăng, xanh lá cho giảm, cam cho làm
-lại, vàng cho mới, xanh dương cho điều chỉnh, đỏ cho gỡ bỏ. Icon lấy cỡ tròn số điểm ảnh để nét không nhòe. `ChangeTag`
+lại, vàng cho mới (Wiki từ 19/12/2026: chữ sáng, vì vàng chỉ dành cho thứ đang chọn), xanh dương cho điều chỉnh, đỏ cho gỡ bỏ. Icon lấy cỡ tròn số điểm ảnh để nét không nhòe. `ChangeTag`
 đặt dấu đó trước một chữ ngắn người chơi dùng (Buff, Nerf, Tweak, Fix, Rework, New), `ChangeTally` ghi nhiều loại kèm số
 lượng. Màu theo `patchChangeTone` trong `lib/change-kinds.ts`.
 
 Ảnh của trang bị, phù hiệu, ngọc và phụ trợ luôn nằm trong ổ của loại đó, `GearFrame`
 (`@aov/ui/components/gear-frame`, `GearReferenceIcon` cho một tham chiếu), ở cả Wiki, Stream và Admin: trang bị là ô
 vuông bo góc, phù hiệu và phụ trợ là ô tròn, cùng một viền kim loại vàng mỏng (1–3px) lấy từ `--aov-wiki-gold-bright`,
-`--aov-wiki-gold` và `--aov-wiki-bronze`. Phù hiệu lấy viền theo màu hệ của nó như trong game (`tone`, màu từ
+`--aov-wiki-gold` và `--aov-wiki-bronze`. Ứng dụng có thể thay viền và lòng ổ qua `--aov-gear-rim`, `--aov-gear-well`,
+`--aov-gear-rim-lit` và `--aov-gear-lit-filter`: Wiki (từ 19/12/2026) dùng một đường xám mảnh, lòng ổ phẳng, chỉ ổ đang
+chọn viền vàng và không có quầng sáng; Stream và Admin giữ viền kim loại vàng. Phù hiệu lấy viền theo màu hệ của nó như trong game (`tone`, màu từ
 `enchantmentBranchColor`); ngọc đã có viền vàng riêng trong ảnh nên không thêm viền. Ổ cắt ảnh theo hình
 của loại, nên ảnh lưu kèm nền (phụ trợ trên nền trắng hay khung vuông tối) không lộ góc. Ô trống là ổ viền xám (`empty`),
 ô đang chọn sáng viền (`lit`). Nơi dùng chỉ đặt cỡ; đừng vẽ thêm viền, nền hay bo góc quanh ảnh.

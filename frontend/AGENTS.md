@@ -82,4 +82,11 @@ An allow list in a lint rule holds only code that existed when the rule came, an
   name or a ring around its logo; the current page of a menu with a tinted row and accent text; a quote or a note as a
   plain soft panel with even corners. `packages/ui/lint/side-stripes.ts` fails on a new stripe; lines that run
   through a drawing on purpose (timelines, arrows, today on a map) are listed there.
+- `:has()` only on the element the rule styles (`.a:has(.b) { … }`), never ahead of it (`.a:has(.b) .c`,
+  `:not(:has(+ .x)) > y`, Tailwind `group-has-*` / `peer-has-*`). Chrome cannot narrow a `:has()` placed ahead of
+  the styled element, so every change of an attribute or class named inside any `:has()` of the sheet (an image's
+  `data-state`, `aria-expanded`, `open`) restyles the whole page: 120-160ms per change on the Wiki hero list
+  (measured 2026-12-20), felt as stalls while scrolling a phone. Put the `:has()` on the element itself and hand the
+  value down as a custom property, or set a data attribute from React. `packages/ui/lint/has-ahead.ts` fails on a new
+  one; the ones that predate the rule are listed there.
 - Font weights are 400, 500, 600 or 700, in CSS and in Tailwind classes: the only ones the font files provide.

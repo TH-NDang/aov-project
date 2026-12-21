@@ -1,0 +1,163 @@
+/* The field the finder asks with, and what it offers under it. */
+.tn-find-search {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+.tn-find-field {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px 0 14px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-surface);
+  color: var(--hub-muted);
+  cursor: text;
+}
+.tn-find-field:hover {
+  border-color: var(--hub-border-strong);
+}
+.tn-find-field:focus-within {
+  border-color: var(--hub-accent);
+}
+.tn-find-field > svg {
+  flex: none;
+}
+.tn-find-field input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--hub-text);
+  font-size: 14px;
+  line-height: 20px;
+}
+.tn-find-field input::placeholder {
+  color: var(--hub-muted);
+}
+.tn-find-field > button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--hub-text-soft);
+}
+.tn-find-field > button:hover {
+  background: var(--hub-hover);
+  color: var(--hub-text);
+}
+
+/* ---------- What the field offers ---------- */
+.tn-find-offers {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(440px, 100%);
+  padding: 6px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--aov-popover);
+  color: var(--hub-text);
+  box-shadow: var(--hub-shadow-lg);
+  cursor: default;
+}
+.tn-find-offers-key {
+  margin: 4px 10px 2px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-find-offers-head {
+  margin: 10px 10px 4px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-find-offer {
+  --portrait: 28px;
+  --portrait-radius: 7px;
+  --stream-image-size: 28px;
+  --stream-image-radius: var(--aov-radius-control);
+  display: grid;
+  min-height: 40px;
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  padding: 4px 10px;
+  border-radius: var(--hub-radius-sm);
+  cursor: pointer;
+}
+.tn-find-offer[data-marked] {
+  background: var(--hub-hover);
+}
+.tn-find-offer > span:not(.tn-portrait, .stream-image) {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+}
+.tn-find-offer b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-find-offer small {
+  flex: none;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-find-offer em {
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.tn-find-offers-none {
+  margin: 0;
+  padding: 10px;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/*
+ * A phone pushes the page down under the offers instead of covering it, so nothing scrolls inside anything. The field
+ * and the offers join the bar's grid, so the offers take its whole width under the field and the button beside it.
+ */
+@media (max-width: 899.98px) {
+  .tn-find-search {
+    display: contents;
+  }
+  /* Below 16px, iPhones zoom the page when the field takes focus. */
+  .tn-find-field input {
+    font-size: 16px;
+  }
+  /* Clear on a finger's 40px, reaching over the field's edge and its end. */
+  .tn-find-field > button {
+    width: 40px;
+    height: 40px;
+    margin: -1px -6px -1px 0;
+  }
+  .tn-find-offers {
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: auto;
+    padding: 4px;
+    box-shadow: none;
+  }
+  .tn-find-offer {
+    min-height: 44px;
+  }
+}

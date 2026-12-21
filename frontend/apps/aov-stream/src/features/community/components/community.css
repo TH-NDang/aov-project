@@ -152,13 +152,13 @@
   background: var(--hub-hover);
 }
 .cp-primary {
-  border-color: var(--hub-accent);
-  background: var(--hub-accent);
-  color: var(--hub-on-accent);
+  border-color: var(--hub-action);
+  background: var(--hub-action);
+  color: var(--hub-on-action);
   font-weight: 700;
 }
 .cp-primary:hover:not(:disabled) {
-  background: var(--hub-accent);
+  background: var(--hub-action-hover);
   filter: brightness(1.05);
 }
 /* Secondary actions that should not compete with the primary one. */
@@ -183,7 +183,7 @@
   padding: 6px 0;
   border: 0;
   background: transparent;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 13px;
   font-weight: 600;
 }
@@ -289,8 +289,8 @@
   color: var(--hub-accent-strong);
 }
 .cp-follow-primary:hover:not(:disabled) {
-  background: var(--hub-accent);
-  color: var(--hub-on-accent);
+  background: color-mix(in srgb, var(--hub-accent) 22%, transparent);
+  color: var(--hub-accent-strong);
 }
 /* A follow button that is only its plus sign; it carries its name for assistive technology. */
 .cp-follow-icon {
@@ -454,20 +454,19 @@
 }
 .cp-join h2 {
   margin: 0;
-  color: #fff;
+  color: var(--hub-text);
   font-size: 18px;
   font-weight: 700;
   line-height: 24px;
 }
 .cp-join p {
   margin: 0 0 6px;
-  color: rgb(255 255 255 / 80%);
+  color: color-mix(in srgb, var(--hub-text) 80%, transparent);
   font-size: 14px;
   line-height: 21px;
 }
 .cp-join .cp-primary {
   width: 100%;
-  color: var(--aov-stream-night);
 }
 .cp-join .cp-text-button {
   justify-self: center;
@@ -617,14 +616,16 @@
 :is(a.cp-row-text, .cp-row-link):hover strong,
 .cp-row-text a:hover,
 .cp-row-text a:hover strong {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .cp-row-go {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 2px;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
 }
@@ -773,8 +774,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--hub-accent-soft);
-  color: var(--hub-accent-strong);
+  background: color-mix(in srgb, var(--hub-text) 7%, transparent);
+  color: var(--hub-text-soft);
 }
 .cp-signin-actions {
   display: flex;
@@ -903,23 +904,53 @@
 }
 
 /* ---------- Featured pages on an empty feed ---------- */
+/* An empty feed: a short note, the creators' newest videos, then the official pages. */
 .cp-featured {
   display: grid;
-  gap: 16px;
+  gap: 24px;
 }
-.cp-featured > .cp-button {
-  justify-self: start;
+.cp-featured-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-raised);
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
 }
-.cp-featured-intro h2 {
-  margin: 0 0 4px;
+.cp-featured-part {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.cp-featured-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cp-featured-head > h2 {
+  margin: 0;
   color: var(--hub-text);
   font-size: 16px;
   font-weight: 700;
+  line-height: 22px;
 }
-.cp-featured-intro p {
-  margin: 0;
-  color: var(--hub-muted);
+.cp-featured-head > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--hub-text);
   font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cp-featured-head > a:hover {
+  color: var(--hub-text);
+}
+.cp-featured-ghost {
+  display: block;
+  aspect-ratio: 16 / 9;
 }
 
 /* ---------- Home feed: the filters, then the posts, straight on the page ---------- */
@@ -955,14 +986,43 @@
 
 /* ---------- Compact ---------- */
 @media (max-width: 899.98px) {
+  /* No text under 12px on a phone. */
+  .cp-session-count {
+    font-size: 12px;
+  }
   .cp-button {
     min-height: 40px;
+  }
+  /* The follow chip keeps its 32px look while its press reaches a finger's 40px; the plus alone is 40px round. */
+  .cp-follow-chip::before {
+    inset: -4px 0;
+  }
+  .cp-follow-icon {
+    width: 40px;
+    height: 40px;
   }
   :where(.cp-container)
     :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select) {
     font-size: 16px;
   }
-  /* Pinned under the app's row, and thinner with it; the height given up stays as a margin. */
+  /*
+   * The feed's kinds pin at the top of the screen across its width. Scrolling down tucks them away with the bar at
+   * the bottom; any scroll back up brings both back.
+   */
+  .cp-feed-header {
+    position: sticky;
+    z-index: 20;
+    top: var(--hub-pinned);
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    background: var(--hub-bg);
+    /* In step with the bar at the bottom, which turns in the same frame (phone-dock.css). */
+    transition: transform var(--phone-dock-motion);
+  }
+  .cp-feed-header[data-tucked] {
+    transform: translateY(calc(-100% - var(--hub-pinned)));
+  }
+  /* Pinned under the app's row, one height all the way down the page, so nothing under them moves as it scrolls. */
   .cp-tabs {
     position: sticky;
     z-index: 20;
@@ -973,23 +1033,32 @@
   .cp-tabs button {
     height: 44px;
     transition:
-      height 160ms,
       background-color 160ms,
       color 160ms;
   }
-  .hub-shell[data-scrolled] .cp-tabs button {
-    height: 36px;
-    font-size: 13px;
+  /*
+   * Under a page head the tabs are the head's last row: flush under it from one edge of the screen to the other, a
+   * few tabs sharing the width evenly (many scroll), the open one marked by a short line under its name.
+   */
+  .cp-tabs[data-card] {
+    --tabs-line: var(--hub-border);
+    margin-top: calc(-1 * var(--hub-layout-gap));
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding: 0 calc(var(--hub-gutter) - 4px);
+    border-radius: 0;
+    background: var(--hub-surface);
   }
-  .hub-shell[data-scrolled] .cp-tabs {
-    margin-bottom: 20px;
+  .cp-tabs[data-card] button {
+    flex: 1 0 auto;
+    justify-content: center;
+    border-radius: 0;
   }
-  .hub-shell[data-scrolled] .cp-container > .cp-tabs {
-    margin-bottom: 8px;
+  .cp-tabs[data-card] button[aria-current]::after {
+    left: max(12px, 50% - 24px);
+    right: max(12px, 50% - 24px);
   }
   /* Inside a wrapper that pins for it. */
-  .cp-tabs[data-flush],
-  .hub-shell[data-scrolled] .cp-tabs[data-flush] {
+  .cp-tabs[data-flush] {
     position: static;
     margin-bottom: 0;
   }

@@ -29,7 +29,11 @@ export function FactComebacks({ data, comebacks }: { data: StatsData; comebacks:
   const fold = useFold(comebacks, COMEBACKS, "comebacks")
   const { rest } = fold
   return (
-    <Section title={text("Lội ngược dòng", "Comebacks")} note={text("từ chỗ kém hai ván", "from two games down")}>
+    <Section
+      title={text("Lội ngược dòng", "Comebacks")}
+      note={text("từ chỗ kém hai ván", "from two games down")}
+      rank="part"
+    >
       <ol className="tn-fact-comebacks">
         {fold.rows.map(({ seriesId, game: { entry, day }, winnerId, loserId, marks }) => {
           const team = teams[winnerId]

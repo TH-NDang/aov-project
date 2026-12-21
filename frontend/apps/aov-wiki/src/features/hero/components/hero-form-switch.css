@@ -7,7 +7,7 @@
 }
 .wiki-hero-form {
   --wiki-hero-glyph-size: 18px;
-  --wiki-hero-glyph-color: var(--aov-accent);
+  --wiki-hero-glyph-color: var(--aov-muted);
   font: var(--wiki-type-meta);
   display: inline-flex;
   min-height: 32px;
@@ -40,6 +40,7 @@
   outline-offset: 2px;
 }
 .wiki-hero-form[aria-current="page"] {
+  --wiki-hero-glyph-color: var(--aov-accent);
   border-color: var(--wiki-edge);
   background: color-mix(in srgb, var(--aov-accent) 12%, var(--aov-surface));
   color: var(--aov-text);

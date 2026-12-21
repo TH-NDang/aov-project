@@ -59,7 +59,7 @@ export function startsOnAnotherDay(entry: CompetitionMatch, day: string, timeZon
 }
 
 /**
- * The matches of one day of a calendar kept in `zone`, the day a month calendar counts them on: those with an hour
+ * The matches of one day of a calendar kept in `zone`, the day the play days count them on: those with an hour
  * earliest first, then those that only have the day, in the order of the plan.
  */
 export function matchesOnDay(entries: CompetitionMatch[], day: string, zone: string): CompetitionMatch[] {

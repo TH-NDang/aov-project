@@ -1,0 +1,101 @@
+/*
+ * A team's matches as chips in a row that slides, under the name of their stage: the other team's logo and the score. A
+ * match won keeps its logo bright and a green score on a soft green ground; one lost steps back, its score red and its
+ * logo faded, as results read everywhere on Stream.
+ */
+.tn-club-matches {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.tn-club-matches > h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tn-club-matches > h3 > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.tn-club-matches-row {
+  display: flex;
+  align-items: start;
+  gap: 16px;
+  padding: 2px 0 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+/* A stage's matches, its name written across over them. */
+.tn-club-matches-group {
+  display: grid;
+  flex: none;
+  gap: 4px;
+}
+.tn-club-matches-group > span {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tn-club-matches-group > ol {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-club-match {
+  --stream-image-size: 26px;
+  --stream-image-radius: 6px;
+  display: grid;
+  width: 52px;
+  justify-items: center;
+  gap: 2px;
+  padding: 7px 4px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
+  color: var(--hub-text-soft);
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 120ms,
+    background-color 120ms;
+}
+.tn-club-match:hover {
+  border-color: var(--hub-accent-border);
+}
+.tn-club-match > b {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.tn-club-match[data-result="won"] {
+  border-color: color-mix(in srgb, var(--result-won) 36%, transparent);
+  background: var(--result-won-soft);
+}
+.tn-club-match[data-result="won"] > b {
+  color: var(--result-won);
+}
+.tn-club-match[data-result="lost"] > b {
+  color: var(--result-lost);
+}
+.tn-club-match[data-result="lost"] > :first-child {
+  opacity: var(--result-lost-logo);
+}
+@media (max-width: 899.98px) {
+  /* On a phone the row runs to the screen's edges and its bar of scrolling is the finger. */
+  .tn-club-matches-row {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scrollbar-width: none;
+  }
+}

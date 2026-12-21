@@ -15,8 +15,9 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionChampion } from "../../../lib/champion-model"
 import { competitionStatus } from "../../../lib/competition-model"
 import { circuitIdOf, seasonRows, type SeasonRow } from "../../../lib/directory-model"
-import { seasonName } from "../../../lib/season-name"
+import { seasonName, shortCompetitionName } from "../../../lib/season-name"
 import { competitionCatalogQuery } from "../../../lib/tournament-api"
+import { Tip } from "../../../components/stream-tip"
 
 /**
  * The name of the competition being read, which opens the list of its circuit's seasons. Choosing one keeps the part of
@@ -31,21 +32,30 @@ export function SeasonSwitch({ view }: { view: CompetitionView }) {
   const catalog = useQuery({ ...competitionCatalogQuery, enabled: open })
   const circuit = circuitIdOf(view)
   const { tournament } = view.content
-  if (!circuit) return <span>{tournament.name}</span>
+  // The page's head names it whole just below; the trail and the bars above it keep it short.
+  const short = shortCompetitionName(view)
+  if (!circuit)
+    return (
+      <Tip label={tournament.name} cut>
+        <span>{short}</span>
+      </Tip>
+    )
   const name = view.content.circuit?.name
   const rows = seasonRows((catalog.data ?? []).filter((item) => circuitIdOf(item) === circuit))
   const tab = params.get("tab")
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className="wy-switch"
-          aria-label={text(`${tournament.name}, chọn mùa khác`, `${tournament.name}, choose another season`)}
-        >
-          <span>{tournament.name}</span>
-          <StreamIcon name="chevronRight" size={14} />
-        </button>
+        <Tip label={short !== tournament.name ? tournament.name : undefined}>
+          <button
+            type="button"
+            className="wy-switch"
+            aria-label={text(`${tournament.name}, chọn mùa khác`, `${tournament.name}, choose another season`)}
+          >
+            <span>{short}</span>
+            <StreamIcon name="chevronRight" size={14} />
+          </button>
+        </Tip>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"

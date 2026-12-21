@@ -71,7 +71,7 @@
 .wiki-warehouse-fold > h2 > button > span {
   font: var(--wiki-type-meta);
   margin-left: auto;
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 @media (hover: hover) {
   .wiki-warehouse-fold > h2 > button:hover > span {
@@ -164,7 +164,7 @@
 .wiki-item-tiers > .wiki-warehouse-section {
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
 }
-/* A tier heads its rows as a board column heads its cards: gold pips for the tier over a grey rule. */
+/* A tier heads its rows as a board column heads its cards: light pips for the tier over a grey rule. */
 .wiki-item-tiers > .wiki-warehouse-section[data-tier] > .wiki-warehouse-heading {
   --pip-off: color-mix(in srgb, var(--aov-text) 18%, transparent);
   display: flex;
@@ -185,16 +185,16 @@
     radial-gradient(circle, var(--pip-3, var(--pip-off)) 2.5px, transparent 3px) 16px 0 / 6px 6px no-repeat;
 }
 .wiki-item-tiers > .wiki-warehouse-section[data-tier="1"] > .wiki-warehouse-heading {
-  --pip-1: var(--aov-accent);
+  --pip-1: var(--aov-text-soft);
 }
 .wiki-item-tiers > .wiki-warehouse-section[data-tier="2"] > .wiki-warehouse-heading {
-  --pip-1: var(--aov-accent);
-  --pip-2: var(--aov-accent);
+  --pip-1: var(--aov-text-soft);
+  --pip-2: var(--aov-text-soft);
 }
 .wiki-item-tiers > .wiki-warehouse-section[data-tier="3"] > .wiki-warehouse-heading {
-  --pip-1: var(--aov-accent);
-  --pip-2: var(--aov-accent);
-  --pip-3: var(--aov-accent);
+  --pip-1: var(--aov-text-soft);
+  --pip-2: var(--aov-text-soft);
+  --pip-3: var(--aov-text-soft);
 }
 .wiki-item-row-main {
   display: flex;
@@ -287,13 +287,14 @@
 /* One line above the board: how to use it, then what the lines mean once an item is chosen. It is always there, so
    choosing an item moves nothing. */
 .wiki-item-board div:has(> .shop-viewport) {
-  --board-line: 20px;
+  --board-line: var(--board-line-room, 20px);
   position: relative;
   padding-top: calc(var(--board-line) + 8px);
 }
-.wiki-item-board[data-tools] div:has(> .shop-viewport),
-.wiki-item-board > section:has(> div:first-child select) div:has(> .shop-viewport) {
-  --board-line: 36px;
+/* Taller beside the board's tools; the board or its section hands the height down. */
+.wiki-item-board[data-tools],
+.wiki-item-board > section:has(> div:first-child select) {
+  --board-line-room: 36px;
 }
 .wiki-item-board div:has(> .shop-viewport)::before {
   content: var(--board-hint);
@@ -381,10 +382,10 @@
     padding: 8px 4px;
   }
 }
-/* Each column is headed by its name, tier pips and how many items it holds; the gold pips tell the tier. */
+/* Each column is headed by its name, tier pips and how many items it holds; the light pips tell the tier. */
 .wiki-item-board .shop-column-label {
   --pip-off: color-mix(in srgb, var(--aov-text) 18%, transparent);
-  --pip-1: var(--aov-accent);
+  --pip-1: var(--aov-text-soft);
   --pip-2: var(--pip-off);
   --pip-3: var(--pip-off);
   /* The board scrolls inside its own box, so the head moves with it rather than sticking under the page header. */
@@ -416,11 +417,11 @@
   font: var(--wiki-type-meta);
 }
 .wiki-item-board [data-shop-column="1"] > .shop-column-label {
-  --pip-2: var(--aov-accent);
+  --pip-2: var(--aov-text-soft);
 }
 .wiki-item-board [data-shop-column="2"] > .shop-column-label {
-  --pip-2: var(--aov-accent);
-  --pip-3: var(--aov-accent);
+  --pip-2: var(--aov-text-soft);
+  --pip-3: var(--aov-text-soft);
 }
 @container warehouse (max-width: 500px) {
   .wiki-item-board .shop-column-label {
@@ -432,14 +433,16 @@
     display: none;
   }
 }
+/* The cards of a row share its height. Where a cell holds two items, a card alone in the next cell keeps its own
+   height at the top instead of growing to match the pair: the board hands that down to its cells. */
 .wiki-item-board .shop-cell {
+  grid-auto-rows: var(--shop-cell-rows, minmax(0, 1fr));
+  align-content: var(--shop-cell-align, normal);
   border-color: transparent;
 }
-/* The cards of a row share its height. Where a cell holds two items, a card alone in the next cell keeps its own
-   height at the top instead of growing to match the pair. */
-.wiki-item-board .shop-viewport:has(.shop-cell > [data-item-node] + [data-item-node]) .shop-cell {
-  grid-auto-rows: max-content;
-  align-content: start;
+.wiki-item-board .shop-viewport:has(.shop-cell > [data-item-node] + [data-item-node]) {
+  --shop-cell-rows: max-content;
+  --shop-cell-align: start;
 }
 /* Below the shared utilities, so the outline of the chosen item and of its ingredients still shows. A finished item,
    in the last column or the finished band of the middle one, has a lighter edge; a basic one sits quieter. */
@@ -453,15 +456,11 @@
   }
   .wiki-item-board :is([data-shop-column="2"], section > section) [data-item-node] {
     border-color: color-mix(in srgb, var(--wiki-edge) 26%, var(--aov-line));
-    background:
-      radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--aov-accent) 9%, transparent), transparent 60%),
-      var(--wiki-entry-bg);
+    background: var(--wiki-entry-bg);
   }
 }
 .wiki-item-board :is([data-shop-column="2"], section > section) .shop-item-art > :first-child {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--wiki-edge) 55%, transparent),
-    0 0 16px -4px color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 55%, transparent);
 }
 .wiki-item-board [data-item-node] {
   min-height: 60px;
@@ -682,7 +681,7 @@
 }
 .wiki-arcana-row-stats b {
   flex: none;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -769,7 +768,7 @@
    in a round rim, and a line from the emblem down through the tier marks, beside the enchantments. The emblem and the
    marks share one column, 44px wide. The page sets --branch-color from the branch. */
 .wiki-enchantment-branch {
-  --wiki-branch-tone: var(--branch-color, var(--aov-accent));
+  --wiki-branch-tone: var(--branch-color, var(--aov-text-soft));
   --wiki-branch-rail: color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   /* Its enchantments light up in the branch's colour under the pointer; their edges stay grey, as every edge. */
   --wiki-entry-tone: var(--wiki-branch-tone);
@@ -900,7 +899,7 @@
   background:
     radial-gradient(
       90% 70% at 50% 0%,
-      color-mix(in srgb, var(--wiki-branch-tone, var(--aov-accent)) 14%, transparent),
+      color-mix(in srgb, var(--wiki-branch-tone, var(--aov-text-soft)) 14%, transparent),
       transparent 75%
     ),
     color-mix(in srgb, var(--aov-bg) 55%, transparent);
@@ -1025,9 +1024,9 @@
 .wiki-spell-card-charges {
   font: var(--wiki-type-meta);
   margin-top: 2px;
-  color: var(--aov-accent-strong);
+  color: var(--aov-text-soft);
 }
-/* One gold pip a charge, a small lit stone in a grey ring. */
+/* One light pip a charge. */
 .wiki-spell-pips {
   display: inline-flex;
   flex: none;
@@ -1036,9 +1035,8 @@
 .wiki-spell-pips > i {
   width: 10px;
   height: 10px;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 80%, transparent);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--aov-wiki-gold-bright), var(--aov-accent) 70%);
+  background: var(--aov-text-soft);
 }
 
 /* Rows and cards come up as they scroll into view, in browsers that can drive an animation from scrolling. */

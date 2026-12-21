@@ -87,8 +87,7 @@
   padding-top: 6px;
 }
 .fp-org-text,
-.fp-circuit-text,
-.fp-creator-text {
+.fp-circuit-text {
   display: grid;
   min-width: 0;
   color: var(--hub-muted);
@@ -96,8 +95,7 @@
   line-height: 17px;
 }
 .fp-org-text > a,
-.fp-circuit-text > a,
-.fp-creator-text > a {
+.fp-circuit-text > a {
   overflow: hidden;
   font-size: 14px;
   font-weight: 600;
@@ -107,14 +105,15 @@
 }
 /* The whole card opens the page; the follow button stands above that. */
 .fp-org-text > a::after,
-.fp-circuit-text > a::after,
-.fp-creator-text > a::after {
+.fp-circuit-text > a::after {
   content: "";
   position: absolute;
   inset: 0;
 }
-.fp :is(.fp-org, .fp-circuit, .fp-creator):has(a:hover) a {
-  color: var(--hub-accent-strong);
+.fp :is(.fp-org, .fp-circuit):has(a:hover) a {
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Circuits: their mark on a soft plate, the name beside it, three across. */
@@ -140,40 +139,40 @@
   padding-top: 0;
 }
 
-/* Creators: a list in two columns, with the regions above it. */
-.fp-creators-head {
+/* Creators: one card that opens their list, the YouTube mark at its start. */
+.fp-creators-link {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-bottom: 10px;
-}
-.fp-creators-head > .fp-title {
-  margin: 0;
-}
-.fp-creators {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 20px;
-}
-.fp-creator {
-  position: relative;
-  display: flex;
-  min-width: 0;
   align-items: center;
   gap: 12px;
-  margin-inline: -8px;
-  padding: 8px;
+  max-width: 520px;
+  padding: 12px 14px;
+  border: 1px solid var(--hub-border);
   border-radius: var(--hub-radius);
-  transition: background-color 120ms;
+  background: var(--hub-surface);
+  color: var(--hub-muted);
+  transition:
+    background-color 120ms,
+    border-color 120ms;
 }
-.fp-creator:has(a:hover) {
+.fp-creators-link:hover {
+  border-color: var(--hub-accent-border);
   background: var(--hub-hover);
 }
-.fp-creator-text {
+.fp-creators-link > span {
+  display: grid;
   flex: 1;
-  padding-top: 0;
+  min-width: 0;
+  gap: 2px;
+}
+.fp-creators-link b {
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+}
+.fp-creators-link small {
+  font-size: 12px;
+  line-height: 16px;
 }
 @media (max-width: 899.98px) {
   .fp {
@@ -208,16 +207,6 @@
     padding: 10px;
     border: 1px solid var(--hub-border);
     background: var(--hub-surface);
-  }
-  .fp-creators-head {
-    display: grid;
-  }
-  .fp-regions {
-    margin-inline: calc(-1 * var(--hub-gutter));
-    padding-inline: var(--hub-gutter);
-  }
-  .fp-creators {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 /* An organization's name may take two lines: the end of it tells regions apart. */

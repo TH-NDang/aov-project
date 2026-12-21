@@ -1,7 +1,8 @@
 /*
  * Over the video, what match it is: the way up at the start, both teams around the score in the middle of the line, the
  * best player of the match, the round and how many games at the end. Narrow, the way up is its sign and mark alone, and
- * the round gives way; narrower, how many games gives way to the best player.
+ * the round gives way; narrower, how many games gives way to the best player. Of a broadcast that is on, the words go
+ * before the names of the teams do, and the dot stays.
  */
 .tn-room-top {
   display: grid;
@@ -67,14 +68,29 @@
   color: var(--hub-text);
 }
 /*
- * The round and how many games, a space between them, give way before the best player does. The round gives way whole:
- * laid from the end with how many games first, it wraps under the one line that is seen where it does not fit.
+ * What gives way gives way whole: in a box one line high, what does not fit wraps under the line that is seen. The round
+ * and how many games go first, then the words of a broadcast that is on, whose dot stays. The steps between how much
+ * they shrink are that large so that one is gone before the next loses a hair's breadth, which would wrap it too.
+ */
+.tn-room-live {
+  min-width: 8px;
+  height: 18px;
+  flex: 0 100000 auto;
+  flex-wrap: wrap;
+  overflow-y: clip;
+}
+.tn-room-live::before {
+  margin-block: 5px;
+}
+/*
+ * The round and how many games, a space between them, laid from the end with how many games first. Nothing wraps from
+ * the start of a line, so one without a width stands there.
  */
 .tn-room-what > p {
   display: flex;
   min-width: 0;
   height: 18px;
-  flex: 0 1000 auto;
+  flex: 0 10000000000 auto;
   flex-flow: row-reverse wrap;
   column-gap: 12px;
   overflow: hidden;
@@ -86,6 +102,12 @@
 .tn-room-what > p > span:last-child {
   order: -1;
 }
+.tn-room-what > p::before {
+  content: "";
+  height: 18px;
+  order: -2;
+  margin-left: -12px;
+}
 /* Over a video of a middling width the round leaves its room to the best player. */
 @container tn-room-over (max-width: 800px) {
   .tn-room-what:has(> .tn-room-best) > p > span:first-child:not(:last-child) {
@@ -93,12 +115,20 @@
   }
 }
 @container tn-room-over (max-width: 640px) {
+  /* All of it in one row, so that what follows the score gives way to the names of the teams. */
   .tn-room-top {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    display: flex;
     gap: 8px;
     padding-inline: 4px var(--room-pad-end);
   }
+  .tn-room-what {
+    display: contents;
+  }
+  .tn-room-best {
+    flex: 0 100000 auto;
+  }
   .tn-room-up {
+    flex: none;
     padding-right: 6px;
   }
   .tn-room-up > span:last-child {
@@ -113,7 +143,11 @@
   .tn-room-what > p > span:first-child:not(:last-child) {
     display: none;
   }
-  .tn-room-what:has(> .tn-room-best) > p {
+  .tn-room-what:has(> :is(.tn-room-best, .tn-room-live)) > p {
+    display: none;
+  }
+  /* The names of the teams and what follows the score need the room of the mark too. */
+  .tn-room-top:has(:is(.tn-room-best, .tn-room-live)) .tn-room-mark {
     display: none;
   }
 }

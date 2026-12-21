@@ -1,16 +1,14 @@
 /*
  * The loadout board: one dark bar split into the build's four parts, as the game's preparation screen lines them up.
- * The open part lights gold and points down at its editor.
+ * The open part gets a gold title and a gold rule under it, the Wiki's mark for what is chosen.
  */
 .wiki-build-plate {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr);
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 30%, var(--aov-line));
+  border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--aov-wiki-gold) 7%, transparent), transparent 70%),
-    var(--aov-wiki-bar);
+  background: var(--aov-wiki-bar);
 }
 .wiki-build-plate-part {
   --wiki-warehouse-art-size: 100%;
@@ -34,26 +32,15 @@
   background: color-mix(in srgb, var(--aov-text) 4%, transparent);
 }
 .wiki-build-plate-part[aria-selected="true"] {
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--aov-wiki-gold) 12%, transparent));
+  background: color-mix(in srgb, var(--aov-accent) 8%, transparent);
 }
-/* A gold rule under the open part, with a notch pointing down at the editor. */
+/* A gold rule under the open part. */
 .wiki-build-plate-part[aria-selected="true"]::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 3px;
-  background: var(--aov-wiki-gold);
-}
-.wiki-build-plate-part[aria-selected="true"]::before {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 12px;
-  height: 12px;
-  background: var(--aov-wiki-gold);
-  clip-path: polygon(0 100%, 50% 30%, 100% 100%);
-  translate: -50% 0;
+  height: 2px;
+  background: var(--aov-accent);
 }
 .wiki-build-plate-label {
   display: flex;
@@ -63,7 +50,7 @@
   color: var(--aov-text-soft);
 }
 .wiki-build-plate-part[aria-selected="true"] .wiki-build-plate-label {
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-accent);
 }
 .wiki-build-plate-label > small {
   font: var(--wiki-type-meta);
@@ -131,9 +118,10 @@
   .wiki-build-plate-part:not([data-part="items"]) {
     border-top: 1px solid var(--aov-wiki-line);
   }
+  /* Slots grow with a phone's width up to their own size, then stay: a wider screen leaves room beside them. */
   .wiki-build-plate-part[data-part="items"] .wiki-build-plate-body {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 64px));
   }
   .wiki-build-plate-part[data-part="items"] .wiki-build-plate-slot {
     width: 100%;

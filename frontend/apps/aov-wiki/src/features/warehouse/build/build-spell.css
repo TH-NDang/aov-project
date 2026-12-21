@@ -1,4 +1,4 @@
-/* The talents as the game's ring of round buttons, names under them; the chosen one glows gold and is read below. */
+/* The talents as the game's ring of round buttons, names under them; the chosen one sits on a faint gold fill and is read below. */
 .wiki-build-spell {
   display: grid;
   gap: 16px;
@@ -30,7 +30,7 @@
   background: var(--aov-surface);
 }
 .wiki-build-spell-choice[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--aov-wiki-gold) 40%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background: var(--aov-accent-soft);
   color: var(--aov-text);
 }
@@ -70,7 +70,7 @@
 }
 @media (max-width: 899.98px) {
   .wiki-build-spell-ring {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
     gap: 4px;
   }
   .wiki-build-spell-choice {

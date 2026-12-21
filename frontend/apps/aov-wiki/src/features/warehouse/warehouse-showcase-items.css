@@ -9,11 +9,6 @@
   inset: 0;
   overflow: hidden;
   perspective: 900px;
-  background: radial-gradient(
-    50% 80% at 68% 40%,
-    color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent),
-    transparent
-  );
   -webkit-mask-image: radial-gradient(95% 140% at 72% 42%, black 45%, transparent 85%);
   mask-image: radial-gradient(95% 140% at 72% 42%, black 45%, transparent 85%);
 }

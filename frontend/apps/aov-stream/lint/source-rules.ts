@@ -8,6 +8,8 @@ import { knownRestyles } from "./known-restyles.ts"
 import { knownUntranslated } from "./known-untranslated.ts"
 import { BUILD_LIMIT_HINT, buildLimitOffenders } from "../../../packages/ui/lint/build-limits.ts"
 import { SIDE_STRIPE_HINT, sideStripeOffenders } from "../../../packages/ui/lint/side-stripes.ts"
+import { TEAM_NAME_HINT, teamNameOffenders } from "./team-names.ts"
+import { nativeTitleCount } from "../../../packages/ui/lint/native-titles.ts"
 
 const app = join(import.meta.dirname, "..")
 const source = join(app, "src")
@@ -37,6 +39,17 @@ function target(from: string, specifier: string) {
 
 const rules: Rule[] = [
   {
+    name: "no element of the page uses the browser's own title box",
+    hint:
+      "Name it with Tip (src/components/stream-tip.tsx): `cut` for a name that may not show whole, `label`/`line` for " +
+      "a mark, a number or an icon button. The browser's plain box is not used in the Stream.",
+    files: files(source, /\.tsx$/),
+    offenders: (text) => {
+      const count = nativeTitleCount(text)
+      return count > 0 ? [` gives ${count} element${count === 1 ? "" : "s"} a title`] : []
+    },
+  },
+  {
     name: "no card draws a coloured stripe down one side",
     hint: SIDE_STRIPE_HINT,
     files: files(source, /\.(css|tsx?)$/),
@@ -47,6 +60,12 @@ const rules: Rule[] = [
     hint: BUILD_LIMIT_HINT,
     files: files(source, /\.tsx?$/),
     offenders: buildLimitOffenders,
+  },
+  {
+    name: "a team's name in markup shows its short name on a phone",
+    hint: TEAM_NAME_HINT,
+    files: files(source, /\.tsx$/),
+    offenders: teamNameOffenders,
   },
   {
     name: "interface text in markup has an English counterpart",

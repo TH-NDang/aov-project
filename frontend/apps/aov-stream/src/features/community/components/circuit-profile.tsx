@@ -25,6 +25,7 @@ import { competitionCatalogQuery } from "../../../lib/tournament-api"
 import { CircuitHonours } from "./circuit-honours"
 import { Crest } from "../../../components/crest"
 import { StreamHead } from "../../../components/stream-head"
+import { TeamName } from "../../../components/team-name"
 import "./community.css"
 import "./community-profile.css"
 
@@ -85,7 +86,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
       <ProfileHead
         profile={profile}
         places={[tournaments]}
-        kicker={text("Hệ thống giải", "Tournament circuit")}
+        kicker={!compact && text("Hệ thống giải", "Tournament circuit")}
         region={region ? { code: regionKey(content.country)!, name: region } : null}
         figures={[
           ...(seasonCount
@@ -104,7 +105,6 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
         description={
           content.biography && <ReferenceText text={content.biography} about={[pageReferenceKey(profile)]} />
         }
-        descriptionLong={(content.biography?.length ?? 0) > INTRO_FOLD}
         lines={
           content.channelOrganizationId && (
             <p className="ph-line">
@@ -139,16 +139,19 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
 /** The team that holds the circuit now, at the other end of its stage. */
 function Holder({ views, name }: { views: CompetitionView[]; name: string }) {
   const { text } = useStreamLocale()
-  const [banner] = championBanners(views)
-  const won = banner && competitionChampion(banner.view)
-  if (!won) return null
+  // The holder keeps the title while the next season is on, though the banner of the directory shows that season.
+  const held = championBanners(views)[0]?.held
+  const won = held && competitionChampion(held)
+  if (!held || !won) return null
   return (
-    <Link className="pf-holder" to={`/competitions/${banner.view.id}`}>
+    <Link className="pf-holder" to={`/competitions/${held.id}`}>
       <Crest team={won.winner} />
       <span>
         <span>{text("Đương kim vô địch", "Reigning champion")}</span>
-        <strong>{won.winner.name}</strong>
-        <span>{seasonName(banner.view.content.tournament.name, name)}</span>
+        <strong>
+          <TeamName team={won.winner} />
+        </strong>
+        <span>{seasonName(held.content.tournament.name, name)}</span>
       </span>
     </Link>
   )
@@ -184,9 +187,6 @@ function CircuitSeasons({
     )
   return <CircuitHonours views={views} circuit={name} />
 }
-
-/** Introductions longer than this fold behind "Show more" in the head. */
-const INTRO_FOLD = 160
 
 function CircuitChannelOrganization({ id }: { id: string }) {
   const { text } = useStreamLocale()

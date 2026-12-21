@@ -119,7 +119,7 @@
   color: var(--aov-text);
 }
 .wiki-build-shop-groups > button[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background: var(--aov-accent-soft);
   color: var(--aov-text);
 }
@@ -135,7 +135,7 @@
   color: var(--aov-muted);
 }
 .wiki-build-shop-search:focus-within {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge-bright);
 }
 .wiki-build-shop-search > input {
   flex: 1;
@@ -187,7 +187,7 @@
   border-color: var(--aov-line-strong);
 }
 .wiki-build-ware[data-in] {
-  border-color: color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 60%, transparent);
 }
 .wiki-build-ware-count {
   position: absolute;
@@ -195,8 +195,8 @@
   right: 6px;
   border-radius: 999px;
   padding: 1px 6px;
-  background: var(--aov-wiki-gold);
-  color: var(--aov-wiki-bar);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
   font: 600 0.75rem/1.2 var(--wiki-font-reading);
 }
 .wiki-build-ware-name {
@@ -218,11 +218,24 @@
   color: var(--aov-muted);
 }
 
-/* Phones: the slots fill the width, the groups slide sideways and the search takes its own line. */
+/*
+ * Phones: the slots fill the width, the groups slide sideways and the search takes its own line. The slots pin under
+ * the header while the shop scrolls under them, so the build stays in sight while its items are picked.
+ */
 @media (max-width: 899.98px) {
   .wiki-build-slots {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    position: sticky;
+    z-index: 3;
+    top: var(--wiki-sticky-top);
+    /* As large as a phone's width allows, and no larger on a wider screen. */
+    grid-template-columns: repeat(6, minmax(0, 64px));
     gap: 8px;
+    /* To the edges of the editor's frame, whose padding is 12px on phones; room above for the slots' numbers. */
+    margin: -6px -12px 0;
+    padding: 12px 12px 10px;
+    /* The colour of the editor's frame over the page, opaque so the shop passes under it unseen. */
+    background: color-mix(in srgb, var(--aov-surface) 55%, var(--aov-wiki-night));
+    box-shadow: 0 1px 0 var(--aov-line);
   }
   .wiki-build-slot-line > button {
     margin-inline-start: 0;
@@ -243,8 +256,9 @@
   .wiki-build-shop-search {
     width: 100%;
   }
+  /* Tiles keep about their phone size on a wider screen: more of them to a row, not four stretched ones. */
   .wiki-build-shop > ul {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
     gap: 6px;
   }
   .wiki-build-ware {

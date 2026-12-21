@@ -21,8 +21,8 @@
   outline-offset: -1px;
   aspect-ratio: 1;
 }
-.tn-win {
-  --victory-size: 12px;
+.tn-game-result {
+  --result-mark-size: 12px;
 }
 
 /*
@@ -61,7 +61,7 @@
   display: grid;
   min-width: 0;
   min-height: 76px;
-  grid-template-columns: 72px minmax(0, 1fr) auto auto minmax(0, 1fr) 16px;
+  grid-template-columns: 112px minmax(0, 1fr) auto auto minmax(0, 1fr) 16px;
   grid-template-areas: "title a picks-a picks-b b go";
   align-items: center;
   gap: 14px;
@@ -86,6 +86,26 @@
   font-weight: 700;
   line-height: 20px;
 }
+.tn-game-length,
+.tn-game-mvp {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+.tn-game-mvp {
+  gap: 6px;
+  color: var(--hub-text);
+  font-weight: 600;
+}
+.tn-game-mvp > .tn-game-mvp-mark {
+  --aov-mark-glyph: 16px;
+}
+.tn-game-mvp > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* A game being drafted says so where its length will stand. */
 .tn-game-drafting {
   color: var(--hub-accent-strong);
@@ -109,7 +129,7 @@
 .tn-game-team[data-slot="b"] {
   grid-area: b;
 }
-/* The name, then VICTORY for the team that won; where the row is narrow, the word stands under the name. */
+/* The name, then VICTORY or DEFEAT; where the row is narrow, the word stands under the name. */
 .tn-game-name {
   display: flex;
   min-width: 0;
@@ -146,8 +166,8 @@
 }
 /* Between the two layouts the picks take most of a row: the word of the winner is smaller. */
 @media (max-width: 1099.98px) {
-  .tn-win {
-    --victory-size: 11px;
+  .tn-game-result {
+    --result-mark-size: 11px;
   }
 }
 /* Narrower than that, a winner's name would be cut: each team gets a row of its own. */
@@ -189,7 +209,7 @@
   .tn-game[data-bare] {
     --stream-image-size: 26px;
     min-height: 54px;
-    grid-template-columns: 58px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: "title a b";
     gap: 10px;
     padding: 8px 12px;

@@ -60,9 +60,6 @@
   color: var(--hub-text-soft);
   opacity: 1;
 }
-.tn-heroes-views {
-  margin-left: auto;
-}
 /* What orders the heroes, and at the end of the line what the parts of a bar mean. */
 .tn-heroes-orders {
   display: flex;
@@ -91,7 +88,7 @@
   display: inline-flex;
   min-height: 40px;
   align-items: center;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
 }
@@ -121,8 +118,40 @@
   color: var(--hub-muted);
   transform: rotate(90deg);
 }
+/* On a wide screen it stands at the end of the row and names the other view; on a phone its mark alone. */
 .tn-heroes-view {
-  width: 40px;
+  margin-left: auto;
+  padding: 0 16px 0 12px;
+}
+.tn-heroes-view:hover {
+  background: color-mix(in srgb, var(--hub-text) 12%, transparent);
+}
+/* The order: one button with its quiet name, then the one in use, then the mark of a menu. */
+.tn-heroes-order {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 40px;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  padding: 0 12px 0 16px;
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--hub-text) 7%, transparent);
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.tn-heroes-order:is(:hover, [data-state="open"]) {
+  background: color-mix(in srgb, var(--hub-text) 12%, transparent);
+}
+.tn-heroes-order > span {
+  color: var(--hub-muted);
+  font-weight: 500;
+}
+.tn-heroes-order > svg {
+  color: var(--hub-muted);
 }
 @media (max-width: 899.98px) {
   .tn-heroes {
@@ -140,6 +169,11 @@
   }
   .tn-heroes-search > input {
     font-size: 16px;
+  }
+  .tn-heroes-view {
+    width: 40px;
+    margin-left: 0;
+    padding: 0;
   }
   /* The meaning of the bar has a line of its own. */
   .tn-heroes-orders {

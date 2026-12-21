@@ -10,23 +10,26 @@ import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /**
  * The pinned post at the head of a page's journal, folded to one line with its picture and headline, so the newest
- * posts stay on the first screen. Opened, it is the whole post in its place.
+ * posts stay on the first screen. Opened, it is the whole post in its place. `besides` is the subject the page speaks
+ * for, which its own post need not name.
  */
 export function PinnedPost({
   post,
   role,
   page,
   opens,
+  besides,
 }: {
   post: CommunityPost
   role: PageRole | ""
   page?: PageCard | null
   opens?: () => void
+  besides?: string
 }) {
   const { text, languageTag } = useStreamLocale()
   const zone = useUserTimeZone()
   const [open, setOpen] = useState(false)
-  if (open) return <PostCard post={post} role={role} page={page} onPage />
+  if (open) return <PostCard post={post} role={role} page={page} onPage besides={besides} />
   const { picture, headline } = pinnedSummary(post)
   return (
     <article className="ps-post">

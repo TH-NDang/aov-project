@@ -86,3 +86,35 @@ trong ảnh" trong menu của bài.
 - Bảng thuật ngữ đúng tới đâu thì bản dịch đúng tới đó: sửa tên ở Admin có hiệu lực cho bài dịch sau tối đa 15 phút, nhưng
   bản đã lưu không tự dịch lại.
 - Wiki-service ngừng thì dịch vẫn chạy với bảng thuật ngữ đọc lần trước, hoặc không có bảng nếu chưa đọc được lần nào.
+
+## Bổ sung 19/12/2026: tên tướng theo từng khu vực vào bảng thuật ngữ
+
+### Bối cảnh
+
+- Tướng không giữ một tên ở mọi khu vực như quyết định trên viết. Bản Việt gọi Ngộ Không, Triệu Vân, Richter; tiếng Anh là
+  Wukong, Zanis, Riktor; bản Thái gọi Arthur là Mortos; bản Đài Loan viết mọi tướng bằng chữ Hán (悟空, 趙雲, 愛麗絲). Bài tiếng
+  Trung hay tiếng Thái vì vậy giữ nguyên tên tướng của khu vực đó khi dịch sang tiếng Việt hay tiếng Anh.
+- Chủ dự án chọn lưu 79 tên chữ Hán của bản Đài Loan đã ghép chắc bằng ảnh (19/12/2026), cùng tên tướng bản Thái khác web.
+- Hồ sơ tướng không nhận thêm ngôn ngữ chỉ có tên: xuất bản đòi mọi chiêu có bản dịch ở mọi ngôn ngữ của hồ sơ, và Wiki chỉ có
+  trang tiếng Việt và tiếng Anh.
+
+### Quyết định
+
+- Tên tướng của ngôn ngữ khác nằm trong Thuật ngữ (`/admin/reference-settings`), ở mục `kind: hero` của tướng đó, như tên gọi
+  khác của tướng đã nằm ở đó.
+- Danh mục công khai đọc ở một ngôn ngữ mà hồ sơ tướng không có (th-TH, zh-TW) trả bản dự phòng của hồ sơ rồi thêm tên của
+  Thuật ngữ ở đúng ngôn ngữ đó (`HeroReferenceAliases.overlay`). Tên và mô tả của hồ sơ không bao giờ bị thay; danh mục tiếng
+  Việt và tiếng Anh không đổi gì.
+- community-service đưa tướng vào bảng thuật ngữ như các loại khác. Tướng có cùng tên ở hai ngôn ngữ không sinh dòng nào; tướng
+  khác tên (悟空 -> Wukong, Ngộ Không -> Wukong) thành một dòng chắc chắn. Mọi tên tướng vẫn được bỏ qua khi kiểm tra ngôn ngữ.
+- Quy tắc 3 của prompt giữ nguyên tên tướng trừ khi bảng thuật ngữ cho tên tướng ở ngôn ngữ đích. `TranslationPrompt.VERSION`
+  lên `2026-12-19.1`, nên bản dịch đã lưu được dịch lại khi có người đọc (cũng nhận tên món và phép bổ trợ tiếng Anh vừa sửa).
+
+### Hệ quả
+
+- Bài tiếng Việt nhắc Ngộ Không dịch sang tiếng Anh giờ viết Wukong; tên trong thẻ tham chiếu vẫn giữ nguyên như trước.
+- Tên chữ Hán ngắn có thể khớp nhầm giữa một từ khác của bài tiếng Trung; tên một chữ (堇, 勇) không bao giờ khớp vì bảng bỏ qua
+  tên dưới hai ký tự.
+- Admin chưa hiện các tên này ở trang Thuật ngữ: ô tên gọi khác của tướng chỉ có ngôn ngữ của hồ sơ. Sửa chúng qua API cho tới
+  khi trang có chỗ cho ngôn ngữ khác.
+- 32 tên chữ Hán ghép theo âm đọc hoặc ảnh điểm thấp chưa được lưu.

@@ -65,9 +65,12 @@ export function FilterMenu({
   onReset,
   className,
   align = "end",
+  unit,
 }: {
   title: string
   groups: FilterGroup[]
+  /** What the number beside each choice counts, said once over them all. */
+  unit?: string
   /** How many results the filters leave, as the words on the button, such as a count of matches. */
   result: string
   onChange: Change
@@ -94,6 +97,7 @@ export function FilterMenu({
         onReset={onReset}
         resultLabel={text(`Xem ${result}`, `Show ${result}`)}
       >
+        {unit && <p className="tn-filter-key">{unit}</p>}
         <Groups groups={groups} onChange={onChange} />
       </PublicFilterSheet>
     )
@@ -118,6 +122,7 @@ export function FilterMenu({
         collisionPadding={16}
         className="hub-popover tn-filter-panel"
       >
+        {unit && <p className="tn-filter-key">{unit}</p>}
         <Groups groups={groups} onChange={onChange} />
         <footer className="tn-filter-foot">
           <span>{result}</span>

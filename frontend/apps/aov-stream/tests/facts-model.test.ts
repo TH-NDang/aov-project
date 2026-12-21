@@ -10,7 +10,7 @@ import {
   likelihood,
   pairRecords,
   periodLine,
-  pickedOnce,
+  sideSplits,
   sidesOf,
   strengths,
   teamHeroRecords,
@@ -402,24 +402,36 @@ test("a stage with several patches is followed patch by patch", () => {
   )
 })
 
-test("a hero picked in a single game is told with that game", () => {
-  const feed = feedOf([game("RED", { a: ["once"] }), game("BLUE"), game("BLUE")])
+test("the sides' wins are split by stage, then told again for the games that decided a series", () => {
+  const splits = sideSplits(
+    feedOf(
+      [
+        ...times(3, () => game("BLUE")),
+        game("RED"),
+        game("RED", { series: "s2" }),
+        game("BLUE", { series: "s2", number: 5 }),
+      ],
+      twoStages(),
+    ),
+  )
   assert.deepEqual(
-    pickedOnce(heroRecords(feed))
-      .filter(({ hero }) => hero.key === "once")
-      .map(({ won, teamId }) => [won, teamId]),
-    [[false, "x"]],
+    splits.map(({ stage, blue, red }) => [stage?.code ?? "decider", blue, red]),
+    [
+      ["RR", 3, 1],
+      ["KO", 1, 1],
+      ["decider", 1, 0],
+    ],
   )
 })
 
-test("of the heroes picked in a single game the newest comes first", () => {
-  const feed = feedOf([
-    game("BLUE", { a: ["early"] }),
-    game("BLUE", { a: ["late"], series: "s3" }),
-    game("BLUE", { a: ["middle"], series: "s2" }),
-  ])
+test("games of one stage, none of them deciding a series, are not split", () => {
   assert.deepEqual(
-    pickedOnce(heroRecords(feed)).map(({ hero }) => hero.key),
-    ["late", "middle", "early"],
+    sideSplits(
+      feedOf(
+        times(4, () => game("BLUE")),
+        twoStages(),
+      ),
+    ),
+    [],
   )
 })

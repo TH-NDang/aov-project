@@ -55,7 +55,8 @@ public final class TournamentContent {
     /**
      * {@code logoDarkUrl} is the logo drawn on a dark background; without it {@code logoUrl} serves both themes.
      * {@code country} is where the team comes from; {@code region} is the league it plays in now, which it represents at
-     * international events. Absent while no one has said.
+     * international events. Absent while no one has said. {@code formerLogos} are the logos the team used before,
+     * oldest first; they belong to the team's own page, so a publication's copy of the team leaves them out.
      */
     public record Team(
             String code,
@@ -65,12 +66,19 @@ public final class TournamentContent {
             String logoUrl,
             List<String> aliases,
             String logoDarkUrl,
-            @Nullable CompetitiveRegion region
+            @Nullable CompetitiveRegion region,
+            List<FormerLogo> formerLogos
     ) {
         public Team {
             aliases = aliases == null
                     ? List.of()
                     : aliases.stream().map(value -> value == null ? null : value.strip()).toList();
+            formerLogos = formerLogos == null ? List.of() : List.copyOf(formerLogos);
+        }
+
+        public Team(String code, String name, String shortName, String country, String logoUrl,
+                List<String> aliases, String logoDarkUrl, @Nullable CompetitiveRegion region) {
+            this(code, name, shortName, country, logoUrl, aliases, logoDarkUrl, region, List.of());
         }
 
         public Team(String code, String name, String shortName, String country, String logoUrl) {
@@ -85,6 +93,45 @@ public final class TournamentContent {
         public Team(String code, String name, String shortName, String country, String logoUrl,
                 List<String> aliases, String logoDarkUrl) {
             this(code, name, shortName, country, logoUrl, aliases, logoDarkUrl, null);
+        }
+
+        /** The team as a publication carries it: without the logos it used before. */
+        public Team withoutFormerLogos() {
+            return formerLogos.isEmpty()
+                    ? this
+                    : new Team(code, name, shortName, country, logoUrl, aliases, logoDarkUrl, region, List.of());
+        }
+
+        /** The teams as a publication carries them. */
+        public static Map<UUID, Team> published(Map<UUID, Team> teams) {
+            if (teams == null) {
+                return null;
+            }
+
+            var published = new LinkedHashMap<UUID, Team>();
+            teams.forEach((id, team) -> published.put(id, team == null ? null : team.withoutFormerLogos()));
+            return published;
+        }
+    }
+
+    /**
+     * A logo a team used before. {@code usedFrom} and {@code usedUntil} are as exact as the source is: a year
+     * ({@code 2018}), a month ({@code 2018-10}) or a day ({@code 2018-10-03}), absent when it does not say.
+     * {@code label} is the name the team went by under it, or what the logo was for, as the source writes it.
+     * {@code sourceUrl} is where the logo and its dates come from.
+     */
+    public record FormerLogo(
+            String url,
+            @Nullable String label,
+            @Nullable String usedFrom,
+            @Nullable String usedUntil,
+            @Nullable String sourceUrl
+    ) {
+        public FormerLogo {
+            label = label == null || label.isBlank() ? null : label.strip();
+            usedFrom = usedFrom == null || usedFrom.isBlank() ? null : usedFrom.strip();
+            usedUntil = usedUntil == null || usedUntil.isBlank() ? null : usedUntil.strip();
+            sourceUrl = sourceUrl == null || sourceUrl.isBlank() ? null : sourceUrl;
         }
     }
 
@@ -851,6 +898,56 @@ public final class TournamentContent {
         }
     }
 
+    /** What a source writes wrong of a game. */
+    public enum SourceFault {
+        /** The heroes of the two teams stand under each other's name. */
+        TEAMS_SWAPPED,
+        PICK,
+        BAN,
+        /** Anything else, told by the note. */
+        OTHER
+    }
+
+    /**
+     * A point on which a page the game was taken from, such as its Liquipedia page, is wrong, so a reader who checks
+     * that page knows why the two differ (ADR-063). The game itself holds what is right. For a pick or a ban of
+     * {@code teamId}, {@code written} is the hero the source names, absent when it leaves the turn out, and
+     * {@code correct} the one of the game, absent when nobody knows it. {@code evidenceUrl} is the video that shows it,
+     * at {@code evidenceSecond}.
+     *
+     * <p>{@code unsettled} marks a pick or a ban that contradicts the rules of the match while no video is left to tell
+     * what is right. The game keeps it as the source writes it and no statistic counts it. Null unless it is so.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record SourceCorrection(
+            String sourceUrl,
+            SourceFault fault,
+            @Nullable UUID teamId,
+            @Nullable Selection written,
+            @Nullable Selection correct,
+            @Nullable String evidenceUrl,
+            @Nullable Integer evidenceSecond,
+            @Nullable LocalDate checkedOn,
+            @Nullable String note,
+            @Nullable Boolean unsettled
+    ) {
+        public SourceCorrection {
+            sourceUrl = sourceUrl == null ? null : sourceUrl.strip();
+            written = written == null || !written.present() ? null : written;
+            correct = correct == null || !correct.present() ? null : correct;
+            evidenceUrl = evidenceUrl == null || evidenceUrl.isBlank() ? null : evidenceUrl.strip();
+            note = note == null || note.isBlank() ? null : note.strip();
+            unsettled = Boolean.TRUE.equals(unsettled) ? Boolean.TRUE : null;
+        }
+
+        /** A point on which the source is known to be wrong. */
+        public SourceCorrection(String sourceUrl, SourceFault fault, @Nullable UUID teamId,
+                @Nullable Selection written, @Nullable Selection correct, @Nullable String evidenceUrl,
+                @Nullable Integer evidenceSecond, @Nullable LocalDate checkedOn, @Nullable String note) {
+            this(sourceUrl, fault, teamId, written, correct, evidenceUrl, evidenceSecond, checkedOn, note, null);
+        }
+    }
+
     public record Game(
             UUID seriesId,
             Integer number,
@@ -869,7 +966,8 @@ public final class TournamentContent {
             GameTimeline timeline,
             GameDraft draft,
             @Nullable UUID mvpPlayerId,
-            List<VideoLink> otherVideos
+            List<VideoLink> otherVideos,
+            List<SourceCorrection> sourceCorrections
     ) {
         /** Clients may omit {@code includeUnscoped}; it then keeps the catalog to the game's season and patch. */
         public Game {
@@ -878,6 +976,16 @@ public final class TournamentContent {
             timeline = timeline == null ? GameTimeline.EMPTY : timeline;
             draft = draft == null ? GameDraft.EMPTY : draft;
             otherVideos = otherVideos == null ? List.of() : List.copyOf(otherVideos);
+            sourceCorrections = sourceCorrections == null ? List.of() : List.copyOf(sourceCorrections);
+        }
+
+        public Game(UUID seriesId, Integer number, String region, String locale, UUID seasonId, UUID patchVariantId,
+                Instant startedAt, Integer durationSeconds, Side winner, String sourceUrl,
+                Integer sourceTimestampSeconds, String note, List<GameSide> sides, Boolean includeUnscoped,
+                GameTimeline timeline, GameDraft draft, @Nullable UUID mvpPlayerId, List<VideoLink> otherVideos) {
+            this(seriesId, number, region, locale, seasonId, patchVariantId, startedAt, durationSeconds, winner,
+                    sourceUrl, sourceTimestampSeconds, note, sides, includeUnscoped, timeline, draft, mvpPlayerId,
+                    otherVideos, null);
         }
 
         public Game(UUID seriesId, Integer number, String region, String locale, UUID seasonId, UUID patchVariantId,
@@ -1116,6 +1224,7 @@ public final class TournamentContent {
             @JsonInclude(JsonInclude.Include.NON_DEFAULT) Boolean drafting
     ) {
         public PublishedGame {
+            teams = Team.published(teams);
             players = Player.published(players);
             drafting = Boolean.TRUE.equals(drafting);
         }

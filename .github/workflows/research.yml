@@ -40,6 +40,9 @@ jobs:
       - name: Warehouse importer
         working-directory: research/warehouse
         run: python -m unittest discover --pattern "test_*.py"
+      - name: Hero old art importer
+        working-directory: research/hero-old-art
+        run: python -m unittest discover --pattern "test_*.py"
       - name: Community link backfill
         working-directory: research/community-links
         run: python -m unittest discover --pattern "test_*.py"
@@ -47,4 +50,9 @@ jobs:
         working-directory: research/video-recorder
         run: |
           python -m pip install --quiet numpy==2.5.5 opencv-python-headless==5.1.0.95
+          python -m unittest discover --pattern "test_*.py"
+      - name: Pro arcana solver
+        working-directory: research/pro-arcana
+        run: |
+          python -m pip install --quiet pillow==13.0.0
           python -m unittest discover --pattern "test_*.py"

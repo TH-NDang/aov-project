@@ -1,0 +1,107 @@
+/*
+ * The phone bar of the Wiki, drawn as a game's lobby bar: a frosted night strip under one thin line, five places of
+ * equal width, the open one gold in its hexagonal socket, and the search as a hexagon raised over the line in the
+ * middle.
+ */
+.wiki-dock {
+  --phone-dock-rise: 14px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  padding-inline: 4px;
+  border-top: 1px solid var(--aov-wiki-line);
+  background: color-mix(in srgb, var(--aov-wiki-bar) 86%, transparent);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.35);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+.wiki-dock-place {
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  display: grid;
+  min-width: 0;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 2px 2px;
+  color: var(--aov-wiki-text-muted);
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 150ms ease-out;
+}
+.wiki-dock-socket {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 38px;
+  height: 30px;
+  place-items: center;
+}
+.wiki-dock-socket::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: transparent;
+  clip-path: polygon(22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%, 0 50%);
+  transition: background-color 150ms ease-out;
+}
+.wiki-dock-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-dock-place:active .wiki-dock-socket::before,
+.wiki-dock-place[data-state="open"] .wiki-dock-socket::before {
+  background: var(--aov-wiki-panel-high);
+}
+.wiki-dock-place[aria-current="page"],
+.wiki-dock-place[data-state="open"] {
+  color: var(--aov-accent);
+}
+.wiki-dock-place[aria-current="page"] .wiki-dock-socket::before {
+  background: color-mix(in srgb, var(--aov-accent) 16%, var(--aov-wiki-panel-deep));
+}
+.wiki-dock-place:focus-visible,
+.wiki-dock-search:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -4px;
+}
+/* The search: a hexagon with a thin grey line and a night face, half over the bar's line. */
+.wiki-dock-search {
+  display: grid;
+  place-items: center;
+  margin-top: calc(-1 * var(--phone-dock-rise));
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.wiki-dock-search-gem {
+  --gem: polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0 50%);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 62px;
+  height: 54px;
+  place-items: center;
+  background: color-mix(in srgb, var(--wiki-edge) 35%, var(--aov-wiki-bar));
+  clip-path: var(--gem);
+  color: var(--aov-text);
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.5));
+  transition: transform 120ms ease-out;
+}
+.wiki-dock-search-gem::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px 1.5px;
+  background: var(--aov-wiki-panel);
+  clip-path: var(--gem);
+}
+.wiki-dock-search:active .wiki-dock-search-gem {
+  transform: scale(0.94);
+}
+.wiki-dock-search[aria-pressed="true"] .wiki-dock-search-gem::before {
+  background: color-mix(in srgb, var(--aov-accent) 16%, var(--aov-wiki-panel));
+}

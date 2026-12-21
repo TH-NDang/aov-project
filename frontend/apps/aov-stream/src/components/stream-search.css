@@ -120,7 +120,8 @@
   position: fixed;
   top: var(--hub-topbar);
   right: 0;
-  bottom: 0;
+  /* The phone bar stays under it while it shows, its search button lit (phone-dock.css). */
+  bottom: var(--phone-dock-space, 0px);
   left: 0;
   width: auto;
   max-height: none;
@@ -131,4 +132,8 @@
   background: var(--hub-bg);
   box-shadow: none;
   translate: none;
+}
+/* Down to the foot of the screen while the phone bar is away, as it is while the reader types. */
+:root[data-phone-dock-tucked] .hub-search-panel[data-sheet] {
+  bottom: 0;
 }
