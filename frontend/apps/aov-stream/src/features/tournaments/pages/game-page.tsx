@@ -98,7 +98,7 @@ function PublishedGameView({
   )
   const mvp = mvpOf(game.content.mvpPlayerId, game.players)
   return (
-    <StreamShell>
+    <StreamShell ownTop>
       <StreamHead
         title={`${head.teams[0].name} vs ${head.teams[1].name} · ${text(`Ván ${number}`, `Game ${number}`)} — AOV Stream`}
         description={text(
@@ -160,7 +160,7 @@ export function GamePage() {
     return <Navigate to={watchHref(game.content.seriesId, { game: game.content.number })} replace />
   if (game && sorted) return <PublishedGameView game={game} siblings={siblings} busy={game.id !== id} key={game.id} />
   return (
-    <StreamShell>
+    <StreamShell ownTop={query.isPending || !!game}>
       <div className="tn-match-page">
         {query.isPending || game ? (
           <PageSkeleton shape="match" label={text("Đang mở ván đấu", "Opening the game")} />

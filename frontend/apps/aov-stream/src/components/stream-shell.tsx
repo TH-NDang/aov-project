@@ -70,7 +70,8 @@ const destinations: Destination[] = [
  * search and the account are in a bar at the bottom of the screen (stream-phone-dock.tsx), and the top bar scrolls
  * away with the page. A page with a list of its own passes `search`: on wide screens the bar's field then searches
  * that list as the reader types, so no page needs a second search; on a phone the search finds anything on Stream. A
- * page that stands on its own on a phone passes `bar` (a PageBar), which takes the top bar's place there.
+ * page that stands on its own on a phone passes `bar` (a PageBar), which takes the top bar's place there; one whose own
+ * first line already leads back up, as a match or a game does, passes `ownTop`, and that line stands at the top there.
  */
 export function StreamShell({
   children,
@@ -78,6 +79,7 @@ export function StreamShell({
   lead,
   search: listSearch,
   bar,
+  ownTop = false,
   listedAt,
 }: {
   children: ReactNode
@@ -85,6 +87,7 @@ export function StreamShell({
   lead?: ReactNode
   search?: PageSearch
   bar?: ReactNode
+  ownTop?: boolean
   /** Where the page is listed, when not where its address says: the phone bar lights that place (stream-phone-dock). */
   listedAt?: string
 }) {
@@ -154,12 +157,12 @@ export function StreamShell({
   )
   return (
     <PageBarFrame>
-      <div className="hub-shell">
+      <div className="hub-shell" data-own-top={(compact && ownTop && !bar && !searchOpen) || undefined}>
         <a href="#main" className="stream-skip">
           {text("Đến nội dung chính", "Skip to content")}
         </a>
-        {compact && bar && !searchOpen ? (
-          bar
+        {compact && (bar || ownTop) && !searchOpen ? (
+          (bar ?? null)
         ) : (
           <header
             className={`hub-topbar${searchOpen ? " hub-search-open" : ""}${searchOpen && sheetOpen ? " hub-search-sheet-open" : ""}`}
