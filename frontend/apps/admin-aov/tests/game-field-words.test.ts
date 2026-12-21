@@ -70,16 +70,16 @@ test("what is wrong stands after the place it is wrong at", () => {
 test("the items of a build and what they grew from are counted from one", () => {
   const build = "sides[0].participants[2].build"
   assert.equal(words(`${build}.maximum`), "Đội đỏ, đường giữa: nhiều nhất 24 món đã lên")
-  assert.equal(words(`${build}[1].item.duplicate`), "Đội đỏ, đường giữa, trang bị đã lên, món 2: bị trùng")
+  assert.equal(words(`${build}[1].item.duplicate`), "Đội đỏ, đường giữa, món đã lên thứ 2: bị trùng")
   assert.equal(
     words(`${build}[1].from[0].notLower`),
-    "Đội đỏ, đường giữa, trang bị đã lên, món 2, món ghép 1: phải cấp thấp hơn, trừ khi công thức có món đó",
+    "Đội đỏ, đường giữa, món đã lên thứ 2, món ghép thứ 1: phải cấp thấp hơn, trừ khi công thức có món đó",
   )
-  assert.equal(words(`${build}[1].from.maximum`), "Đội đỏ, đường giữa, trang bị đã lên, món 2: lên từ nhiều nhất 3 món")
+  assert.equal(words(`${build}[1].from.maximum`), "Đội đỏ, đường giữa, món đã lên thứ 2: lên từ nhiều nhất 3 món")
   assert.equal(words(`${build}.held.maximum`), "Đội đỏ, đường giữa: giữ đến cuối nhiều nhất 6 món")
   assert.equal(
     words(`${build}[3].replaces[0].gone`),
-    "Đội đỏ, đường giữa, trang bị đã lên, món 4, món bán để lấy 1: đã không còn giữ lúc đó",
+    "Đội đỏ, đường giữa, món đã lên thứ 4, món bán đi thứ 1: đã không còn giữ lúc đó",
   )
 })
 
@@ -204,7 +204,7 @@ test("a person of a moment named alone lacks a side or a lane, and is not missin
 test("a teamfight is named by its number and what is wrong with it", () => {
   assert.equal(words("timeline.fights[2].kills.range"), "Giao tranh 3: số mạng phải từ 0 đến 30")
   assert.equal(words("timeline.fights.maximum"), "Ván có quá nhiều giao tranh")
-  assert.equal(words("timeline.fights[0].kills.score"), "Giao tranh 1: số mạng nhiều hơn tỉ số lúc kết thúc")
+  assert.equal(words("timeline.fights[0].kills.score"), "Giao tranh 1: số mạng nhiều hơn tỷ số lúc kết thúc")
 })
 
 test("one who took an objective for the other team is told so, not as one who assists", () => {
@@ -218,7 +218,7 @@ test("a purchase or a built item without its item lacks the item, not the purcha
   )
   assert.equal(
     words("sides[1].participants[3].build[5].item"),
-    "Đội xanh, đường Rồng, trang bị đã lên, món 6: chưa có trang bị",
+    "Đội xanh, đường Rồng, món đã lên thứ 6: chưa có trang bị",
   )
 })
 

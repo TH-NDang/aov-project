@@ -18,12 +18,12 @@ const event = competition([
 ])
 
 /** The schedule step as the workspace draws it, with the place inside it kept the way the address keeps it. */
-function Screen({ canEdit = true }: { canEdit?: boolean }) {
+function Screen({ canEdit = true, plan = event.plan }: { canEdit?: boolean; plan?: typeof event.plan }) {
   const [focus, setFocus] = useState<WorkspaceFocus>({ stage: "PO" })
   const ws = {
     entry: { id: "event", content: { standings: event.standings, resolved: event.resolved } },
-    plan: event.plan,
-    baseline: event.plan,
+    plan,
+    baseline: plan,
     resolved: new Map(event.resolved.map((row) => [row.key, row])),
     teams: event.teams,
     team: (id?: string | null) => teamViewOf(id ?? "", id ? event.teams[id] : undefined),
@@ -54,7 +54,7 @@ const closeSheet = () =>
   )
 const tab = (name: string) =>
   [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find((element) => element.textContent?.includes(name))
-const screen = (props: { canEdit?: boolean } = {}) =>
+const screen = (props: { canEdit?: boolean; plan?: typeof event.plan } = {}) =>
   render(<Screen {...props} />, { wrap: (node) => <MemoryRouter>{node}</MemoryRouter> })
 
 test("opening and closing the schedule tools again and again shows one sheet at most", async () => {
@@ -66,6 +66,19 @@ test("opening and closing the schedule tools again and again shows one sheet at 
     await closeSheet()
     assert.equal(sheets().length, 0, `closed, round ${round + 1}`)
   }
+})
+
+test("a stage whose tools have nothing left to do shows no tools button", async () => {
+  // Every match has been opened for results, so only the playoffs still have places to join.
+  const opened = {
+    ...event.plan,
+    matches: event.plan.matches.map((match) => ({ ...match, seriesId: `s-${match.key}` })),
+  }
+  await screen({ plan: opened })
+
+  assert.ok(button("Công cụ lịch"), "the playoffs can still be joined")
+  await click(tab("Vòng bảng"), "league tab")
+  assert.equal(button("Công cụ lịch"), undefined)
 })
 
 test("the schedule tools work on the stage on screen", async () => {

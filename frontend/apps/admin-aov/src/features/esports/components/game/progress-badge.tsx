@@ -17,7 +17,8 @@ export function ProgressBadge({ progress, className }: { progress: RecordingProg
       data-state={state}
       title={`${STATE_LABELS[state]}, ${done}/${total} mục cần ghi`}
       className={cn(
-        "esp-num inline-flex items-center gap-0.5 rounded-full px-1.5 text-xs font-semibold",
+        "esp-num inline-flex items-center gap-0.5 rounded-full text-xs font-semibold",
+        state === "confirmed" ? "size-5 justify-center" : "px-1.5",
         className,
         state === "confirmed" && "bg-[var(--esp-live)]/15 text-[var(--esp-live)]",
         state === "ready" && "bg-[var(--esp-gold-soft)] text-[var(--esp-gold-text)]",
@@ -26,13 +27,13 @@ export function ProgressBadge({ progress, className }: { progress: RecordingProg
       )}
     >
       {state === "confirmed" ? (
-        <ShieldCheck size={11} />
+        <ShieldCheck size={12} aria-hidden />
       ) : state === "changed" ? (
         <TriangleAlert size={11} />
       ) : (
         <CircleDot size={11} />
       )}
-      {state === "confirmed" ? STATE_LABELS.confirmed : `${done}/${total}`}
+      {state === "confirmed" ? <span className="sr-only">{STATE_LABELS.confirmed}</span> : `${done}/${total}`}
     </span>
   )
 }

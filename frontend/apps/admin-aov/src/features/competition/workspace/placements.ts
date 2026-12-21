@@ -118,7 +118,7 @@ function afterBranch(input: PlacementInput, slots: Slot[], branch: Phase[]) {
   const others = slots.filter((slot) => !held.includes(slot))
   const among = others.filter((slot) => slot.from <= to && slot.to >= from)
   if (held.length !== teams.size || held.length !== to - from + 1 || among.length) {
-    const reason = `${stagesText(branch.flatMap(({ stages }) => stages))} đá thêm, chưa rõ tranh hạng nào`
+    const reason = `${stagesText(branch.flatMap(({ stages }) => stages))} có thêm trận, chưa rõ là trận tranh hạng nào`
     const unsure = [...teams, ...among.flatMap(({ teamId }) => teamId ?? [])]
     return {
       slots: others.filter((slot) => !among.includes(slot)),

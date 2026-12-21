@@ -403,8 +403,8 @@ test("a table that ranks a team above one that went on is not read", () => {
 
   assert.deepEqual(places(suggestions), ["1 a", "2 d"])
   assert.deepEqual(open(suggestions), [
-    "b: Vòng bảng không khớp với các đội đi tiếp: B, C xếp trên mà không đá tiếp",
-    "c: Vòng bảng không khớp với các đội đi tiếp: B, C xếp trên mà không đá tiếp",
+    "b: Vòng bảng không khớp với các đội đi tiếp: B, C xếp trên mà không thi đấu tiếp",
+    "c: Vòng bảng không khớp với các đội đi tiếp: B, C xếp trên mà không thi đấu tiếp",
   ])
 })
 
@@ -665,9 +665,9 @@ test("a later match between teams with others between them leaves all their plac
 
   assert.deepEqual(places(suggestions), ["1 a", "2 b", "6 f", "7 g"])
   assert.deepEqual(open(suggestions), [
-    "c: Tranh suất đá thêm, chưa rõ tranh hạng nào",
-    "d: Tranh suất đá thêm, chưa rõ tranh hạng nào",
-    "e: Tranh suất đá thêm, chưa rõ tranh hạng nào",
+    "c: Tranh suất có thêm trận, chưa rõ là trận tranh hạng nào",
+    "d: Tranh suất có thêm trận, chưa rõ là trận tranh hạng nào",
+    "e: Tranh suất có thêm trận, chưa rõ là trận tranh hạng nào",
   ])
 })
 
@@ -723,7 +723,7 @@ test("a stage without matches keeps every place open, whether the tournament is 
   for (const finished of [true, false]) {
     const suggestions = suggest(stages, { finished })
     assert.deepEqual(places(suggestions), [])
-    assert.equal(suggestions.open[0]?.reason, "Chưa biết ai đá ở Playoffs")
+    assert.equal(suggestions.open[0]?.reason, "Chưa biết đội nào thi đấu ở Playoffs")
   }
 })
 
@@ -809,7 +809,7 @@ test("a bracket planned as two stages its teams go between is not read", () => {
   ])
 
   assert.deepEqual(places(suggestions), [])
-  assert.equal(suggestions.open[0]?.reason, "Nhánh thắng và Nhánh thua đá xen kẽ nhau")
+  assert.equal(suggestions.open[0]?.reason, "Nhánh thắng và Nhánh thua diễn ra xen kẽ nhau")
 })
 
 const entrant = (teamId: string, status = "REGISTERED") => ({ teamId, status, note: "" })

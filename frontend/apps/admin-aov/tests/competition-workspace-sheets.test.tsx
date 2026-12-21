@@ -93,12 +93,13 @@ const check = (id: string, label: string, required: boolean): WorkspaceCheck => 
   step: "overview",
   required,
 })
-const publishSheet = (checks: WorkspaceCheck[]) => (
+const publishSheet = (checks: WorkspaceCheck[], upToDate = false) => (
   <PublishSheet
     ws={workspace({}, () => {})}
     found={{ issues: [], checking: false, teamName: (id) => id, nickname: (id) => id }}
     checks={checks}
     pending={[]}
+    upToDate={upToDate}
     onPublish={() => {}}
     onWithdraw={() => {}}
     onClose={() => {}}
@@ -112,11 +113,18 @@ test("what publishing waits for leads the list and holds the publication back", 
 
   const todo = sheet()!.querySelector('[aria-label="Cần làm"]')!
   assert.match(todo.textContent!, /Nguồn kiểm chứng.*Đội hình/)
-  assert.equal(button("Công bố giải đấu", sheet()!)?.disabled, true)
+  assert.equal(button("Xuất bản giải đấu", sheet()!)?.disabled, true)
 })
 
 test("a tournament with only optional gaps can be published", async () => {
   await render(publishSheet([check("rosters", "Đội hình", false)]), { wrap })
 
-  assert.equal(button("Công bố giải đấu", sheet()!)?.disabled, false)
+  assert.equal(button("Xuất bản giải đấu", sheet()!)?.disabled, false)
+})
+
+test("a sheet with nothing new to publish says so beside a quiet publish button", async () => {
+  await render(publishSheet([], true), { wrap })
+
+  assert.match(sheet()!.textContent!, /Không có thay đổi nào chưa xuất bản/)
+  assert.equal(button("Xuất bản giải đấu", sheet()!)?.dataset.variant, "outline")
 })

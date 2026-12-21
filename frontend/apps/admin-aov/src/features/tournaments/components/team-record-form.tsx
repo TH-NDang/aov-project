@@ -166,7 +166,7 @@ export function TeamRecordForm({
                 </label>
                 {field.key === "region" && (
                   <p className="type-meta">
-                    Khu vực của giải quốc nội đội đang đá; đội đại diện khu vực này ở giải quốc tế.
+                    Khu vực của giải quốc nội đội đang thi đấu; đội đại diện khu vực này ở giải quốc tế.
                   </p>
                 )}
                 {field.key === "region" && suggestedRegion && (

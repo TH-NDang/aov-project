@@ -13,7 +13,7 @@ export const ENTRY_STATUS_LABELS: Record<string, string> = {
 
 /** How a roster line stands in the tournament, as the team step names it. */
 export const LINE_STATUS_LABELS: Record<RosterStatus, string> = {
-  ACTIVE: "Đá chính",
+  ACTIVE: "Thi đấu chính",
   SUBSTITUTE: "Dự bị",
   INACTIVE: "Đã rời",
   UNKNOWN: "Chưa rõ vai trò",

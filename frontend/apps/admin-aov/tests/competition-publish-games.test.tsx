@@ -83,6 +83,17 @@ test("each group of games has its own action, and every word for it is xuất b�
   assert.doesNotMatch(text(), /công bố/i)
 })
 
+test("each game that cannot be published yet is listed with what keeps it back and a way to it", async () => {
+  await render(step("blocked"))
+
+  const list = await waitFor(() => document.querySelector('[aria-label="Các ván chưa xuất bản được"]'))
+  const links = [...list.querySelectorAll("a")]
+  assert.equal(links.length, 1)
+  assert.match(links[0]!.getAttribute("href")!, /edit=1&game=g4$/)
+  assert.match(links[0]!.textContent!, /Ván 4.*Thiếu tướng \(0\/10\), chưa có đội thắng/)
+  assert.match(text(), /1 ván chưa xuất bản được.*Một ván cần đủ tướng của hai đội và đội thắng\./)
+})
+
 test("the progress of a run stands on the action of the group it publishes, and both actions wait for it", async () => {
   const service = heldPublications()
   await render(step("progress"))

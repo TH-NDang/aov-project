@@ -18,16 +18,38 @@ import { SheetSection } from "./side-sheet"
 
 /** How many gaps of a list of games are named. */
 const SHOWN_GAPS = 5
+/** How many of the games that cannot be published yet are listed, each with the way to it. */
+const SHOWN_BLOCKED = 5
 
 /** A bulk publication: the tournament it belongs to, its group and its games in the order they go out. */
 type PublishOrder = { owner: string; batch: PublishBatch; entries: DocumentView<GameContent>[] }
+
+/** A label inside a sentence: its first letter small, unless it is a short form such as MVP. */
+const inSentence = (label: string) =>
+  /^\p{Lu}\p{Ll}/u.test(label) ? label.charAt(0).toLocaleLowerCase("vi") + label.slice(1) : label
 
 /** What a list of games misses in a line, the gap of most games first. */
 const gapLine = (gaps: ReturnType<typeof commonGaps>) =>
   gaps
     .slice(0, SHOWN_GAPS)
-    .map(({ label, games }) => `${label} ${games} ván`)
+    .map(({ label, games }) => `${inSentence(label)} (${games} ván)`)
     .join(", ")
+
+/** What keeps one game from being published, in words: the steps a publication needs, else what the service says. */
+function blockOf(row: PublishRow) {
+  const steps = row.steps.filter((step) => step.blocks)
+  if (steps.length)
+    return steps
+      .map((step) =>
+        step.id === "result"
+          ? "chưa có đội thắng"
+          : `thiếu ${inSentence(step.label)}${step.count ? ` (${step.detail})` : ""}`,
+      )
+      .join(", ")
+  return row.issues.map((field) => gameFieldWords(field, row.entry.content)).join("; ")
+}
+
+const withCapital = (text: string) => text.charAt(0).toLocaleUpperCase("vi") + text.slice(1)
 
 /** Games in the same standing: how many, what they miss, and the action that publishes them. */
 function GameGroup({ title, gaps, children }: { title: string; gaps?: string; children?: ReactNode }) {
@@ -107,7 +129,7 @@ export function PublishGames({ ws }: { ws: Workspace }) {
       title: `Xuất bản ${chosen.length} ván của ${matches} trận?`,
       description: `Mỗi ván được chốt và hiện ở trang công khai.${replaced ? ` ${replaced} ván thay bản đã xuất bản.` : ""}${
         gaps.length
-          ? ` Phần còn thiếu hiện là chưa rõ: ${gaps.map(({ label, games: count }) => `${label.toLocaleLowerCase("vi")} (${count} ván)`).join(", ")}. Bổ sung sau thì xuất bản lại.`
+          ? ` Phần còn thiếu hiện là chưa rõ: ${gaps.map(({ label, games: count }) => `${inSentence(label)} (${count} ván)`).join(", ")}. Bổ sung sau thì xuất bản lại.`
           : ""
       }`,
       confirmLabel: `Xuất bản ${chosen.length} ván`,
@@ -155,7 +177,10 @@ export function PublishGames({ ws }: { ws: Workspace }) {
                 </GameGroup>
               )}
               {(partial.length > 0 || run.running?.batch === "partial") && (
-                <GameGroup title={`${partial.length} ván còn thiếu`} gaps={gapLine(commonGaps(partial))}>
+                <GameGroup
+                  title={`${partial.length} ván còn thiếu`}
+                  gaps={`Thiếu ${gapLine(commonGaps(partial))}. Vẫn xuất bản được: người xem thấy phần thiếu là chưa rõ.`}
+                >
                   {ws.access.canPublish && (
                     <Button
                       type="button"
@@ -173,7 +198,11 @@ export function PublishGames({ ws }: { ws: Workspace }) {
               {blocked.length > 0 && (
                 <GameGroup
                   title={`${blocked.length} ván chưa xuất bản được`}
-                  gaps={gapLine(commonBlocks(blocked, gameFieldWords))}
+                  gaps={`${withCapital(gapLine(commonBlocks(blocked, gameFieldWords)))}. ${
+                    blocked.some((row) => row.steps.some((step) => step.blocks))
+                      ? "Một ván cần đủ tướng của hai đội và đội thắng."
+                      : "Mở từng ván để sửa phần ghi sai."
+                  }`}
                 />
               )}
               {lost.length > 0 && (
@@ -184,6 +213,27 @@ export function PublishGames({ ws }: { ws: Workspace }) {
               )}
             </ul>
           </>
+        )}
+        {blocked.length > 0 && (
+          <ul className="max-h-64 overflow-y-auto" aria-label="Các ván chưa xuất bản được">
+            {blocked.slice(0, SHOWN_BLOCKED).map((row) => (
+              <li key={row.entry.id} className="border-b last:border-b-0">
+                <Link
+                  to={`${matchPath(ws.entry.id, row.entry.content.seriesId)}?edit=1&game=${row.entry.id}`}
+                  className="flex items-center gap-2 py-2 hover:bg-muted/60"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="type-body block truncate">{placeOf(row.entry)}</span>
+                    <span className="type-meta block">{withCapital(blockOf(row))}</span>
+                  </span>
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                </Link>
+              </li>
+            ))}
+            {blocked.length > SHOWN_BLOCKED && (
+              <li className="type-meta py-2">Và {blocked.length - SHOWN_BLOCKED} ván khác, xem ở “Ghi ván”.</li>
+            )}
+          </ul>
         )}
         {publish.error && (
           <p className="type-body text-destructive" role="alert">
