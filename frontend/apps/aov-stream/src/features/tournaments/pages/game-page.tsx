@@ -4,6 +4,7 @@ import { Link, Navigate, useParams } from "react-router"
 import type { PublishedGame } from "@aov/community-contracts"
 import { useAhead } from "../../../components/on-demand"
 import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../../../components/place-trail"
+import { shortCompetitionName } from "../../../lib/season-name"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -79,6 +80,7 @@ function PublishedGameView({
     {
       to: `/competitions/${game.series.tournamentId}?tab=matches`,
       name: game.tournament.name,
+      short: competition.data && shortCompetitionName(competition.data),
       mark: competitionMark({ tournament: game.tournament, circuit: competition.data?.content.circuit }),
     },
     { to: `/matches/${encodeURIComponent(seriesId)}`, name: `${a.shortName || a.name} – ${b.shortName || b.name}` },

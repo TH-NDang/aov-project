@@ -114,6 +114,34 @@
   line-height: 16px;
   text-align: left;
 }
+/* Lanes heading a line-up's columns, under its name and a thin rule: each name of the line-up then stands without its lane mark. */
+.tn-week-board[data-lane-columns] thead th {
+  vertical-align: bottom;
+}
+.tn-week-head {
+  display: block;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hub-border);
+}
+.tn-week-lane {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-week-lane > svg {
+  flex: none;
+}
+@media (min-width: 900px) {
+  .tn-week-board[data-lane-columns] .tn-week-chip > svg {
+    display: none;
+  }
+}
 .tn-week-board tbody th {
   width: 52px;
   padding: 6px 10px;
