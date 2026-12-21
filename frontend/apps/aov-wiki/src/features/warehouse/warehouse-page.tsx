@@ -12,7 +12,8 @@ import { ItemShowcase } from "./warehouse-showcase-items"
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { warehouseCatalogQuery, warehouseGroupsQuery } from "../../lib/warehouse-api"
+import { warehouseCatalogQuery, warehouseGroupsQuery, warehouseRemovedQuery } from "../../lib/warehouse-api"
+import { RemovedEntries } from "./warehouse-removed"
 import { WarehouseCatalog } from "./warehouse-catalogs"
 import { WarehouseControls } from "./warehouse-controls"
 import { WarehouseDetail } from "./warehouse-detail"
@@ -72,8 +73,17 @@ export default function WarehousePage() {
   const metadata = useQuery(warehouseGroupsQuery(kind, scope.locale))
   const entries = catalog.data ?? NO_ENTRIES
   const groups = metadata.data ?? []
+  // What the game has removed keeps its page; it is read beside the catalog and never holds the catalog up.
+  const removedQuery = useQuery(warehouseRemovedQuery(kind, scope))
+  const removedData = removedQuery.data ?? NO_ENTRIES
+  const removedSettled = removedQuery.fetchStatus === "idle"
+  const removed = useMemo(() => {
+    const listed = new Set(entries.map((entry) => entry.id))
+    return removedData.filter((entry) => !listed.has(entry.id))
+  }, [entries, removedData])
+  const known = useMemo(() => (removed.length ? [...entries, ...removed] : entries), [entries, removed])
 
-  const selectedEntry = entries.find((entry) => entry.id === selectedId || entry.code === selectedId)
+  const selectedEntry = known.find((entry) => entry.id === selectedId || entry.code === selectedId)
   const selectedCode = selectedEntry?.code
 
   // Rich text and patch notes link entries by id, but the page for sharing and indexing is the one named by code.
@@ -85,7 +95,7 @@ export default function WarehousePage() {
   usePageHead(
     selectedEntry
       ? warehouseEntryMeta(kind, selectedEntry, scope.locale)
-      : selectedId && catalog.isSuccess
+      : selectedId && catalog.isSuccess && removedSettled
         ? notFoundMeta(scope.locale, warehousePath(kind, selectedId), kind)
         : null,
   )
@@ -298,7 +308,7 @@ export default function WarehousePage() {
               <WarehouseCatalog
                 key={kind}
                 kind={kind}
-                entries={entries}
+                entries={kind === "spells" ? known : entries}
                 groups={groups}
                 group={group}
                 params={params}
@@ -310,14 +320,23 @@ export default function WarehousePage() {
                 itemView={itemView}
               />
             )}
+            {kind !== "spells" && !catalog.isPending && (
+              <RemovedEntries
+                key={`removed-${kind}`}
+                kind={kind}
+                entries={removed}
+                selectedId={selectedEntry?.id ?? selectedId}
+                onSelect={select}
+              />
+            )}
           </div>
           <WarehouseDetail
             selectedId={selectedId}
-            entries={entries}
+            entries={known}
             order={order}
             kind={kind}
             groups={groups}
-            loading={catalog.isPending}
+            loading={catalog.isPending || !removedSettled}
             inline={wide}
             onClose={clearSelection}
             onSelect={select}

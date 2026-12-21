@@ -4,7 +4,8 @@ import { useWikiContext } from "../../context/wiki-context"
 import { modeCardsQuery } from "../../lib/mode-cards"
 import { heroCatalogQuery } from "../../lib/hero-api"
 import { heroSearchIndexQuery } from "../../lib/hero-search-index"
-import { warehouseCatalogQuery } from "../../lib/warehouse-api"
+import { warehouseCatalogQuery, warehouseRemovedQuery } from "../../lib/warehouse-api"
+import type { PublishedWarehouseRecord } from "../../lib/warehouse-types"
 import { wikiReferencesQuery } from "../../lib/wiki-references"
 import { searchEntries } from "./search-entries"
 
@@ -25,6 +26,12 @@ export function useSearchEntries(active: boolean) {
   const enchantments = useQuery({ ...warehouseCatalogQuery("enchantments", scope), ...enabled })
   const arcana = useQuery({ ...warehouseCatalogQuery("arcana", scope), ...enabled })
   const spells = useQuery({ ...warehouseCatalogQuery("spells", scope), ...enabled })
+  // What the game has removed is found too, marked as such (ADR-065); it never holds the search up.
+  const removedOn = { enabled: active && !scope.seasonId && !scope.patchVariantId }
+  const removedItems = useQuery({ ...warehouseRemovedQuery("items", scope), ...removedOn })
+  const removedEnchantments = useQuery({ ...warehouseRemovedQuery("enchantments", scope), ...removedOn })
+  const removedArcana = useQuery({ ...warehouseRemovedQuery("arcana", scope), ...removedOn })
+  const removedSpells = useQuery({ ...warehouseRemovedQuery("spells", scope), ...removedOn })
 
   const entries = useMemo(
     () =>
@@ -35,7 +42,12 @@ export function useSearchEntries(active: boolean) {
         references: references.data,
         index: index.data,
         modes: modes.data?.items,
-        warehouse: { items: items.data, enchantments: enchantments.data, arcana: arcana.data, spells: spells.data },
+        warehouse: {
+          items: withRemoved(items.data, removedItems.data),
+          enchantments: withRemoved(enchantments.data, removedEnchantments.data),
+          arcana: withRemoved(arcana.data, removedArcana.data),
+          spells: withRemoved(spells.data, removedSpells.data),
+        },
         patches: options?.patches,
       }),
     [
@@ -49,6 +61,10 @@ export function useSearchEntries(active: boolean) {
       enchantments.data,
       arcana.data,
       spells.data,
+      removedItems.data,
+      removedEnchantments.data,
+      removedArcana.data,
+      removedSpells.data,
       options?.patches,
     ],
   )
@@ -61,4 +77,11 @@ export function useSearchEntries(active: boolean) {
     failed: parts.some((part) => part.isLoadingError),
     retry: () => parts.forEach((part) => part.isLoadingError && void part.refetch()),
   }
+}
+
+/** A catalog with the removed entries it does not hold after it; none while the catalog itself is on its way. */
+function withRemoved<T extends PublishedWarehouseRecord>(current: T[] | undefined, removed: T[] | undefined) {
+  if (!current || !removed?.length) return current
+  const listed = new Set(current.map((entry) => entry.id))
+  return [...current, ...removed.filter((entry) => !listed.has(entry.id))]
 }
