@@ -1,0 +1,77 @@
+/* The averages of a hero as tiles, two a row on a phone, all in one row where they fit. */
+.tn-hnum-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-hnum-tiles > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-hnum-tiles dt {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-hnum-tiles dd {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+.tn-hnum-tiles i,
+.tn-hnum-players i {
+  margin: 0 2px;
+  color: var(--hub-muted);
+  font-style: normal;
+  font-weight: 400;
+}
+@media (max-width: 599.98px) {
+  .tn-hnum-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Who played the hero most, each with their own numbers on it. */
+.tn-hnum-players {
+  width: 100%;
+  border-spacing: 0;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+.tn-hnum-players thead th {
+  height: 36px;
+  padding: 0 0 0 12px;
+  box-shadow: inset 0 -1px var(--hub-border);
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+}
+.tn-hnum-players tbody > tr > * {
+  height: 48px;
+  padding: 0 0 0 12px;
+  border-bottom: 1px solid var(--hub-border);
+  text-align: right;
+  white-space: nowrap;
+}
+.tn-hnum-players :is(thead, tbody) th:first-child {
+  padding-left: 0;
+  font-weight: 600;
+  text-align: left;
+}
+.tn-hnum-who {
+  --stream-image-size: 24px;
+  --stream-image-radius: var(--aov-radius-control);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

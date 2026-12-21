@@ -4,6 +4,7 @@ import { findGames, readQuestion, settled, writeQuestion } from "../../../lib/fi
 import { heroByKey } from "../../../lib/game-feed"
 import { heroFate, heroList } from "../../../lib/hero-page-model"
 import { foundTitle, namesOf } from "../../../lib/question-words"
+import { playerLines as numberLines } from "../../../lib/end-stats"
 import { statsHref, statsPanel, statsPlace } from "../../../lib/statistics-routes"
 import { teamRecords, type TeamRecord } from "../../../lib/team-draft-model"
 import { MvpBoard } from "./club-mvps"
@@ -13,6 +14,7 @@ import { StatsGames } from "./stats-games"
 import { StatsHeroes } from "./stats-heroes"
 import { heroTitle, StatsHero, useHeroSteps } from "./stats-hero"
 import type { PanelPage } from "./stats-panel"
+import { StatsPlayerNumbers } from "./stats-player-numbers"
 import { StatsTeam, useTeamSteps } from "./stats-team"
 import { StatsPlayer } from "./stats-player"
 import { playerLines, playerSeason } from "../../../lib/player-lines"
@@ -25,8 +27,8 @@ function teamRecord({ feed, whole }: StatsData, teamId: string): TeamRecord | un
 }
 
 /**
- * What the panel over the statistics shows for the address in view: every hero, a hero, a team, the search, the games
- * a link names, every player named MVP, or nothing.
+ * What the panel over the statistics shows for the address in view: every hero, a hero, every player, a team, the search,
+ * the games a link names, every player named MVP, or nothing.
  */
 export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPage | null {
   const { text, languageTag } = useStreamLocale()
@@ -71,6 +73,15 @@ export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPag
       title: text(`Cả ${count} tướng`, `All ${count} heroes`),
       titled: true,
       body: <StatsHeroes data={data} params={params} />,
+    }
+  }
+  if (panel === "players") {
+    const count = numberLines(data.feed.games).length
+    return {
+      key: "players",
+      title: text(`Cả ${count} tuyển thủ`, `All ${count} players`),
+      titled: true,
+      body: <StatsPlayerNumbers data={data} params={params} />,
     }
   }
   if (panel === "games")

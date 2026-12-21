@@ -1040,8 +1040,10 @@ trang bị của một tướng trong giải", vì cả ba câu trả lời đi 
 lần đọc bắt đầu sau khi chúng tới, nên công bố hàng loạt không làm hàng chờ dài ra.
 
 Trên Stream, thống kê là một tab của trang giải và chỉ hiện khi `games` lớn hơn 0; tab Tổng quan nêu mười tướng có mặt nhiều
-nhất, hoặc được chọn nhiều nhất khi `withBans` nhỏ hơn `games`. Tab có bốn phần Tướng, Đội, Điểm nhấn, Tìm ván và trang
-riêng của một tướng, một đội; đếm cả giải, một giai đoạn hoặc một bản cập nhật trong giai đoạn. Con số trong tab được tính
+nhất, hoặc được chọn nhiều nhất khi `withBans` nhỏ hơn `games`. Tab là một trang gồm ba nhóm Tướng, Ván đấu, Đội và
+tuyển thủ; danh sách mọi tướng, mọi tuyển thủ, mọi MVP, phần tìm ván và trang riêng của một tướng, một đội mở trong bảng bên
+phải (trên điện thoại là một trang phủ lên). Tab đếm cả giải, một giai đoạn hoặc một bản cập nhật trong giai đoạn. Số liệu
+tuyển thủ và trang tướng dùng số liệu cuối ván (ADR-061, xem "Số liệu cuối ván trên Stream"). Con số trong tab được tính
 trên máy người xem từ "Đội hình của mọi ván" và "Bộ trang bị của một tướng trong giải" bên dưới, và dẫn tới các ván nó đếm.
 Trang liệt kê mọi ván (`/games`) bỏ, vì ván đã nằm trong trận của nó và trong thống kê; địa chỉ cũ chuyển hướng.
 
@@ -1058,10 +1060,13 @@ bản cập nhật, đội, bên và tìm ván ngay trên máy người xem: m�
 - `heroes` và `players` là hai danh sách; ván gọi tướng và tuyển thủ bằng vị trí trong danh sách. Tướng gộp như ở
   `statistics`; tướng không có `id` là tướng chỉ ghi tên. Mỗi `players` là `{id,name?}`: `name` là nickname trong ván công bố
   mới nhất có ghi, vì đội hình của giải không kể đủ người đã đấu.
-- Mỗi ván: `{id,seriesId,number,winner?,seconds?,mvp?,blue?,red?}`. Mỗi bên: `{teamId?,picks,bans}`. `picks` là
-  `{hero,lane?,player?,turn?}` xếp theo đường, `bans` là `{hero,turn?}` xếp theo lượt, một tướng cấm hai lần ở một bên tính một
-  lần. `turn` là thứ tự trong mọi lượt của ván, chỉ có khi ván ghi thứ tự cấm chọn. Điều chưa biết thì bỏ trống, không suy ra.
-  Ván mà hai bên đều không có `bans` nào là ván chưa ghi lượt cấm.
+- Mỗi ván: `{id,seriesId,number,winner?,seconds?,mvp?,blue?,red?}`. Mỗi bên: `{teamId?,picks,bans,stats?}`. `picks` là
+  `{hero,lane?,player?,turn?,stats?}` xếp theo đường, `bans` là `{hero,turn?}` xếp theo lượt, một tướng cấm hai lần ở một bên
+  tính một lần. `turn` là thứ tự trong mọi lượt của ván, chỉ có khi ván ghi thứ tự cấm chọn. Điều chưa biết thì bỏ trống, không
+  suy ra. Ván mà hai bên đều không có `bans` nào là ván chưa ghi lượt cấm.
+- `stats` là số liệu cuối ván (ADR-061): của tuyển thủ `{kills?,deaths?,assists?,gold?,damageDealt?,damageTaken?}`, của đội
+  `{kills?,deaths?,assists?,gold?,towers?,dragons?,slayers?,bosses?}`. Chỉ có số đã đọc; không đọc được số nào thì bỏ cả
+  `stats`. Từ 15/12/2026 câu trả lời có hình mới nên `ETag` đổi một lần.
 - Giai đoạn, vòng, ngày và đối thủ lấy từ snapshot giải qua `seriesId`.
 
 ### Bộ trang bị của một tướng trong giải
@@ -1079,6 +1084,40 @@ trang bị: `{spells,enchantments,items,builds}`. Ba danh sách đầu là `{id?
 
 Ba câu trả lời của một giải đi cùng một lần đọc: `Cache-Control`, cách giữ trong bộ nhớ và `ETag` như `statistics`, mỗi loại
 một `ETag` riêng. Đo trên laptop với 2.007 ván đã công bố: lần đọc đầu của một giải 0,8 giây, các lần sau 13 ms.
+
+### Số liệu của một tuyển thủ (15/12/2026)
+
+Chủ dự án muốn dùng số liệu cuối ván để có thống kê và KDA của tuyển thủ, sát thương trung bình theo tướng. Trong một giải,
+Stream tính từ "Đội hình của mọi ván". Qua mọi giải thì cần một câu trả lời riêng:
+
+`GET /players/{id}/statistics` trả `{total,heroes,competitions}` cộng mọi ván đã công bố của các giải đã công bố có tuyển thủ
+ngồi ở một vị trí. Không nhận tham số. Tuyển thủ chưa có ván nào trả các số 0 và hai danh sách rỗng, không phải 404.
+
+- Mỗi bộ số là `{games,wins,scored,kills,deaths,assists,dealtGames,damageDealt,takenGames,damageTaken}`. `games` và `wins`
+  đếm mọi ván; `scored` là số ván biết đủ hạ gục, chết và hỗ trợ, ba tổng đó chỉ cộng những ván này; `dealtGames`,
+  `takenGames` là số ván biết sát thương gây ra, nhận vào. Trung bình mỗi ván chia cho đúng số ván của nó, không chia cho
+  `games`.
+- `heroes` là `{id?,code?,name,iconUrl?,numbers}`, chơi nhiều trước; tướng gộp như ở `statistics`. `competitions` là
+  `{id,name?,numbers}`, giải có trận cuối cùng tuyển thủ đấu muộn hơn đứng trước (trận chưa có giờ thì tính lúc ván công bố).
+- Ván tìm bằng `@>` trên snapshot, không mở từng snapshot. Giải bị thu hồi thì ván của nó không còn được tính. Service giữ
+  bản đếm của 256 tuyển thủ gần nhất; bản đếm đổi khi có ván hoặc giải được công bố, thu hồi. `Cache-Control` và `ETag` như
+  `statistics`; `ETag` tính từ các ván được đếm.
+
+### Số liệu cuối ván trên Stream (15/12/2026)
+
+- Trang ván, và trang trận có video dưới khung video cho ván đang xem: phần "Số liệu cuối ván" khi ván có số liệu. Hai đội đặt
+  cạnh nhau theo từng số (hạ gục, vàng, trụ, Rồng, Tà thần, BOSS), mỗi số một thanh hai màu; dưới là thẻ của từng đội với
+  từng tuyển thủ: tướng, K/D/A, KDA, thanh sát thương gây ra và nhận vào so với người cao nhất ván.
+- Thống kê giải, nhóm "Đội và tuyển thủ": ba thẻ dẫn đầu (KDA, sát thương gây ra mỗi ván, chịu đòn mỗi ván), chỉ hiện khi có
+  ván đã đọc số liệu. "Cả N tuyển thủ" mở bảng mọi tuyển thủ (`view=players`): số ván, KDA, K/D/A mỗi ván, tham gia hạ gục, sát thương gây ra mỗi ván, phần sát thương của đội, sát thương nhận vào mỗi ván.
+  Xếp theo một trong các số đó. Tuyển thủ có ít ván có số liệu hơn ngưỡng (1 ván; 3 ván khi giải có từ 10 ván; 5 ván khi
+  từ 40 ván) đứng sau.
+- KDA là (tổng hạ gục + tổng hỗ trợ) / tổng chết, tổng chết bằng 0 thì chia cho 1. Tham gia hạ gục chỉ tính ván biết hạ gục
+  của đội. Phần sát thương của đội chỉ tính ván biết sát thương của đủ năm người.
+- Trang riêng của một tướng: các số trung bình mỗi ván của tướng và năm tuyển thủ chơi tướng nhiều nhất cùng số của họ.
+- Trang tuyển thủ (và trang công khai của tuyển thủ): "Thống kê thi đấu" từ `GET /players/{id}/statistics`: số ván đã ra sân,
+  tỉ lệ thắng, KDA, K/D/A và sát thương mỗi ván, tướng đã chơi, theo giải. Khác danh sách đăng ký, đây là ván tuyển thủ đã
+  thật sự ra sân.
 
 ## Trang bị đã lên (25/11/2026, sửa 28/11/2026)
 
@@ -2168,6 +2207,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /competitions/{id}/statistics | {games,decided,blueWins,withBans,averageSeconds?,longest?,shortest?,heroes:[{id?,code?,name,iconUrl?,picks,wins,bans,bluePicks}],mvps:[{playerId,games}]} đếm trên ván đã công bố (xem "Thống kê tướng của giải") |
 | GET /competitions/{id}/lineups | {heroes:[{id?,code?,name,iconUrl?}],players:[{id,name?}],games:[{id,seriesId,number,winner?,seconds?,mvp?,blue?,red?}]}: cấm chọn của mọi ván đã công bố (xem "Đội hình của mọi ván") |
 | GET /competitions/{id}/heroes/{heroId}/builds | {spells,enchantments,items,builds:[{gameId,spell?,enchantment?,items,protective?,sold?}]} (xem "Bộ trang bị của một tướng trong giải") |
+| GET /players/{id}/statistics | {total,heroes:[{id?,code?,name,iconUrl?,numbers}],competitions:[{id,name?,numbers}]}: số liệu mọi ván đã công bố tuyển thủ ra sân (xem "Số liệu của một tuyển thủ") |
 | GET /games?tournamentId=&seriesId=&heroId=&page=&size= | Ván đã công bố, trận diễn ra sau đứng trước. `heroId` chỉ giữ ván có người chọn tướng đó. Ván đang cấm chọn (`drafting`) chỉ có khi hỏi theo `seriesId` (xem "Ván đang cấm chọn của trận đang đấu") |
 | GET /teams/{id}/former-logos | {items:[{url,label?,usedFrom?,usedUntil?,sourceUrl?}]}: logo cũ của đội, cũ trước (xem "Logo cũ của đội"). Đội không có hay đã xóa trả 404. `ETag`, giữ 5 phút |
 | GET /references, /references/people | {items:[{id,kind,name,shortName?,aliases?,path,circuitId?,teamIds?}]}: mọi tên văn bản có thể nhắc, không phân trang (xem "Tham chiếu trong văn bản") |
