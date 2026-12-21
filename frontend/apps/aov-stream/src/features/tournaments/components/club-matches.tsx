@@ -1,8 +1,8 @@
-import { Fragment } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
 import { seasonMatches, type SeasonMatch } from "../../../lib/club-model"
 import { stageName } from "../../../lib/match-labels"
 import type { TeamRecord } from "../../../lib/team-draft-model"
@@ -10,9 +10,9 @@ import { watchHref } from "../../../lib/watch-routes"
 import "./club-matches.css"
 
 /**
- * The matches of a team's season, the latest first, one chip each: the other team's logo, the games each side won and
- * the result in a word, in the colours results have everywhere. A chip opens its match, and the name of a stage stands
- * before its matches. The row slides sideways under the thumb.
+ * The matches of a team's season, the latest first, one chip each: the other team's logo and the games each side won,
+ * in the colours results have everywhere; the result and the other team in words are the chip's tip. A chip opens its
+ * match, and the name of a stage stands over its matches. The row slides sideways under the thumb.
  */
 export function ClubMatches({ view, record }: { view: CompetitionView; record: TeamRecord }) {
   const { text } = useStreamLocale()
@@ -33,23 +33,22 @@ export function ClubMatches({ view, record }: { view: CompetitionView; record: T
         {text("Các trận", "Matches")}
         <small>{text(`thắng ${won}, thua ${lost}, mới nhất trước`, `won ${won}, lost ${lost}, latest first`)}</small>
       </h3>
-      <ol>
+      <div className="tn-club-matches-row">
         {groups.map((group, index) => {
           const stage = view.content.plan.stages.find((item) => item.code === group.stage)
+          const title = named && stage ? stageName(stage.name) : null
           return (
-            <Fragment key={index}>
-              {named && stage && (
-                <li className="tn-club-matches-stage" aria-hidden="true">
-                  {stageName(stage.name)}
-                </li>
-              )}
-              {group.matches.map((match) => (
-                <MatchChip key={match.seriesId} view={view} match={match} />
-              ))}
-            </Fragment>
+            <div key={index} className="tn-club-matches-group">
+              {title && <span aria-hidden="true">{title}</span>}
+              <ol aria-label={title ?? undefined}>
+                {group.matches.map((match) => (
+                  <MatchChip key={match.seriesId} view={view} match={match} />
+                ))}
+              </ol>
+            </div>
           )
         })}
-      </ol>
+      </div>
     </section>
   )
 }
@@ -59,24 +58,25 @@ function MatchChip({ view, match }: { view: CompetitionView; match: SeasonMatch 
   const other = match.otherId ? view.content.teams[match.otherId] : undefined
   const rival = other?.name || text("đối thủ chưa rõ", "an unknown team")
   const score = `${match.wins}–${match.losses}`
-  const [word, said] =
+  const said =
     match.won === true
-      ? [text("Thắng", "Won"), text(`Thắng ${rival} ${score}`, `Beat ${rival} ${score}`)]
+      ? text(`Thắng ${rival} ${score}`, `Beat ${rival} ${score}`)
       : match.won === false
-        ? [text("Thua", "Lost"), text(`Thua ${rival} ${score}`, `Lost to ${rival} ${score}`)]
-        : [text("Chưa rõ", "Open"), text(`Gặp ${rival} ${score}`, `Against ${rival} ${score}`)]
+        ? text(`Thua ${rival} ${score}`, `Lost to ${rival} ${score}`)
+        : text(`Gặp ${rival} ${score}`, `Against ${rival} ${score}`)
   return (
     <li>
-      <Link
-        className="tn-club-match"
-        to={watchHref(match.seriesId)}
-        data-result={match.won === true ? "won" : match.won === false ? "lost" : "open"}
-        aria-label={said}
-      >
-        <StreamImage src={other?.logoUrl} darkSrc={other?.logoDarkUrl} logo name={other?.shortName || rival} />
-        <b>{score}</b>
-        <small>{word}</small>
-      </Link>
+      <Tip label={said}>
+        <Link
+          className="tn-club-match"
+          to={watchHref(match.seriesId)}
+          data-result={match.won === true ? "won" : match.won === false ? "lost" : "open"}
+          aria-label={said}
+        >
+          <StreamImage src={other?.logoUrl} darkSrc={other?.logoDarkUrl} logo name={other?.shortName || rival} />
+          <b>{score}</b>
+        </Link>
+      </Tip>
     </li>
   )
 }

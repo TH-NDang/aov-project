@@ -122,7 +122,7 @@ function PublishedGameView({
                   <strong>{text(`Ván ${number}`, `Game ${number}`)}</strong>
                   <Tip label={text("Thời lượng ván đấu", "Game length")}>
                     <span>
-                      <StreamIcon name="clock" size={15} />
+                      <StreamIcon name="timer" size={15} />
                       {durationSeconds ? clock(durationSeconds) : text("Chưa rõ thời lượng", "Unknown duration")}
                     </span>
                   </Tip>

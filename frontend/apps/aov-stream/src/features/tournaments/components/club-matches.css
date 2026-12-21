@@ -1,7 +1,7 @@
 /*
- * A team's matches as chips in a row that slides: the other team's logo, the score, the result in a word. A match won
- * keeps its logo bright and a green score on a soft green ground; one lost steps back, grey, its logo faded, as results
- * read everywhere on Stream.
+ * A team's matches as chips in a row that slides, under the name of their stage: the other team's logo and the score. A
+ * match won keeps its logo bright and a green score on a soft green ground; one lost steps back, its score red and its
+ * logo faded, as results read everywhere on Stream.
  */
 .tn-club-matches {
   display: grid;
@@ -24,36 +24,42 @@
   font-weight: 500;
   line-height: 16px;
 }
-.tn-club-matches > ol {
+.tn-club-matches-row {
   display: flex;
-  align-items: stretch;
-  gap: 6px;
-  margin: 0;
+  align-items: start;
+  gap: 16px;
   padding: 2px 0 4px;
   overflow-x: auto;
-  list-style: none;
   scrollbar-width: thin;
 }
-.tn-club-matches-stage {
+/* A stage's matches, its name written across over them. */
+.tn-club-matches-group {
   display: grid;
   flex: none;
-  place-items: center;
-  padding: 0 4px 0 6px;
+  gap: 4px;
+}
+.tn-club-matches-group > span {
   color: var(--hub-muted);
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;
-  writing-mode: vertical-rl;
-  rotate: 180deg;
+  white-space: nowrap;
+}
+.tn-club-matches-group > ol {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .tn-club-match {
   --stream-image-size: 26px;
   --stream-image-radius: 6px;
   display: grid;
-  width: 58px;
+  width: 52px;
   justify-items: center;
   gap: 2px;
-  padding: 7px 4px 6px;
+  padding: 7px 4px;
   border: 1px solid var(--hub-border);
   border-radius: var(--hub-radius-sm);
   background: var(--hub-surface);
@@ -72,19 +78,14 @@
   font-weight: 700;
   line-height: 18px;
 }
-.tn-club-match > small {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-}
 .tn-club-match[data-result="won"] {
   border-color: color-mix(in srgb, var(--result-won) 36%, transparent);
   background: var(--result-won-soft);
 }
-.tn-club-match[data-result="won"] > :is(b, small) {
+.tn-club-match[data-result="won"] > b {
   color: var(--result-won);
 }
-.tn-club-match[data-result="lost"] > :is(b, small) {
+.tn-club-match[data-result="lost"] > b {
   color: var(--result-lost);
 }
 .tn-club-match[data-result="lost"] > :first-child {
@@ -92,7 +93,7 @@
 }
 @media (max-width: 899.98px) {
   /* On a phone the row runs to the screen's edges and its bar of scrolling is the finger. */
-  .tn-club-matches > ol {
+  .tn-club-matches-row {
     margin-inline: -16px;
     padding-inline: 16px;
     scrollbar-width: none;

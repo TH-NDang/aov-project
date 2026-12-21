@@ -137,6 +137,15 @@
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
+/* A game's length, after the stopwatch that tells it from a time of day. */
+.tn-season-clock > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.tn-season-clock svg {
+  color: var(--hub-muted);
+}
 .tn-season-mvp {
   display: inline-flex;
   grid-area: mvp;

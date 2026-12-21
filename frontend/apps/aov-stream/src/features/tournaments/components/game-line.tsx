@@ -3,6 +3,7 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { BanSign } from "@aov/ui/components/draft-marks"
 import { MvpBadge } from "../../../components/mvp-badge"
 import { StreamImage } from "../../../components/stream-image"
+import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { FoundGame } from "../../../lib/finder-model"
 import { wonBy, type FeedBan, type FeedGame, type FeedHero, type FeedSide } from "../../../lib/game-feed"
@@ -165,7 +166,10 @@ export function GameLine({
           {!one && <Bans slot="a" bans={bans.a} />}
           <span className="tn-line-clock">
             <span>{text(`Ván ${game.number}`, `Game ${game.number}`)}</span>
-            <b>{game.seconds ? clock(game.seconds) : "–"}</b>
+            <b>
+              {game.seconds && <StreamIcon name="timer" size={13} />}
+              {game.seconds ? clock(game.seconds) : "–"}
+            </b>
           </span>
           {!one && <Bans slot="b" bans={bans.b} />}
         </span>

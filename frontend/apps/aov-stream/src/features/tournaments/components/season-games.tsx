@@ -2,6 +2,7 @@ import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { FoldButton } from "../../../components/fold-button"
 import { MvpBadge } from "../../../components/mvp-badge"
+import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
@@ -134,7 +135,10 @@ function GameRow({
       <span className="tn-season-clock">
         {length && (
           <Tip label={text(`Ván dài ${length}`, `Lasted ${length}`)}>
-            <span>{length}</span>
+            <span>
+              <StreamIcon name="timer" size={12} />
+              {length}
+            </span>
           </Tip>
         )}
       </span>
