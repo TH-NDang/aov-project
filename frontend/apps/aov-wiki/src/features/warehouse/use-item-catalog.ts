@@ -251,7 +251,7 @@ export function enchantmentRows(
 }
 
 export const isRetiredSpell = (entry: WarehouseSpell) =>
-  !!entry.content.legacy || entry.content.availability === "REMOVED"
+  !!entry.content.legacy || entry.content.availability === "REMOVED" || !!entry.removedIn
 
 /** Talents in the game's own order, the ones still in the game first. */
 export function spellRows(entries: PublishedWarehouseRecord[], locale: string) {

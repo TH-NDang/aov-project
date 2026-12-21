@@ -62,7 +62,8 @@ public class BuildSuggestions {
         var ids = new HashSet<UUID>();
         for (var reference : references) {
             boolean finished = reference.tier() != null && reference.tier() == FINISHED_TIER;
-            if (reference.id() != null && (!finishedOnly || finished)) {
+            // An entry the game has removed is never suggested, even to a game without a patch (ADR-065).
+            if (reference.id() != null && reference.removedInPatch() == null && (!finishedOnly || finished)) {
                 ids.add(reference.id());
             }
         }

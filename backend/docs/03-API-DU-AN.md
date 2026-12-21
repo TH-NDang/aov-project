@@ -3346,6 +3346,15 @@ Revision của Phụ trợ có `archived:boolean` trong chi tiết và danh sác
 phân biệt hồ sơ cũ với baseline hiện hành chưa rõ patch mà không tải thêm content từng bản.
 Hồ sơ archived không được dùng làm nguồn gameplay mới; bổ sung nguồn loại bỏ qua API removals.
 
+### Mục đã bị loại bằng thay đổi đã ghi — ADR-065
+
+GET `/{items|enchantments|arcana|spells}/removed?region&locale&page&size` (public, chỉ nhận bốn tham số này) trả
+PageSlice `{entry, removedInPatchVariantId, removedInPatchCode}`, sắp theo `code`. Đọc ở bản hiện hành của thị
+trường: một mục có mặt khi thay đổi `ADDED`/`REMOVED` cuối cùng của nó tới bản đó là `REMOVED`; `entry` có cùng dạng
+với chi tiết công khai, là bản đã xuất bản mà người đọc thấy ở bản đã loại mục. Mục được thêm lại sau đó không có mặt.
+Danh sách và chi tiết hiện hành vẫn không trả mục đã bị loại; `/spells/archived` giữ nguyên. Wiki dùng danh sách này
+cho trang riêng của mục, ảnh ở trang bản cập nhật và tìm kiếm; community-service dùng nó cho ván không gắn bản.
+
 GET /admin/spells/{id}/removals?rulesetId trả các sự kiện loại bỏ đã xác nhận.
 POST cùng đường dẫn (spell:publish) nhận revisionId,patchVariantId,sourceUrl,notes?.
 Revision phải đã xuất bản và là phụ trợ cũ REMOVED; patch phải đã xuất bản cùng ruleset.

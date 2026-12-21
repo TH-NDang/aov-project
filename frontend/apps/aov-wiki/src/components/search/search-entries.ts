@@ -310,7 +310,9 @@ function warehouseEntries({ warehouse, href, locale }: SearchSources, aliases: M
     const kind = WAREHOUSE_KIND[tab]
     return (warehouse[tab] ?? []).map((entry) => {
       const text = warehouseText(entry.content.translations, locale)
-      const retired = entry.kind === "spells" && (entry.content.availability === "REMOVED" || entry.content.legacy)
+      const retired =
+        !!entry.removedIn ||
+        (entry.kind === "spells" && (entry.content.availability === "REMOVED" || !!entry.content.legacy))
       const price = entry.kind === "items" ? entry.content.price : undefined
       const color = entry.kind === "arcana" ? ARCANA_COLORS[entry.content.color ?? ""] : undefined
       const summary = plainText(text?.summary || text?.description)
