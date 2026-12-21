@@ -24,7 +24,6 @@ export function ResultMark({
         face={won ? RESULT_FACES.victory : RESULT_FACES.defeat}
         look={compact ? "glyph" : "word"}
         long={won ? "Thắng ván" : "Thua ván"}
-        more={won ? "Đội thắng ván này." : "Đội thua ván này."}
         inside={inside}
       />
     </span>

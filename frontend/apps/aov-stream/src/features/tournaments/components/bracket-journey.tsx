@@ -90,8 +90,8 @@ export function JourneyStrip({
 }
 
 /**
- * A team's way drawn over the bracket as one line of light: solid where it won and went on, lying on the connector of
- * that win; dashed where it fell to the lower bracket; gold when the way ends with the title.
+ * A team's way drawn over the bracket as one line of light, the same line at every step: lying on the connector of a
+ * win, square like it where it fell to the lower bracket; gold when the way ends with the title.
  */
 export function JourneyTrail({
   stops,
@@ -106,14 +106,7 @@ export function JourneyTrail({
   return (
     <svg className="tn-trail" data-end={end} aria-hidden="true">
       {trailLegs(stops, measures).map((leg, index) => (
-        <path
-          key={leg.key}
-          d={leg.d}
-          // A fall's dashes are measured in pixels, so only a line that runs in is measured as one.
-          pathLength={leg.fell ? undefined : 1}
-          data-fell={leg.fell || undefined}
-          style={{ animationDelay: `${index * 140}ms` }}
-        />
+        <path key={leg.key} d={leg.d} pathLength={1} style={{ animationDelay: `${index * 140}ms` }} />
       ))}
     </svg>
   )

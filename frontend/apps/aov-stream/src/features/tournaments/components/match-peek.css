@@ -19,10 +19,23 @@
   box-shadow: var(--hub-shadow-lg);
   padding: 0;
 }
+/* The round, the teams and the score stay at the top and the way to the match at the foot; only the games scroll. */
 .tn-peek-card > .tn-peek {
+  display: flex;
   max-height: min(560px, calc(100vh - 24px));
-  overflow-y: auto;
+  flex-direction: column;
+  overflow: hidden;
   border-radius: inherit;
+}
+.tn-peek-card > .tn-peek > :is(.tn-peek-head, .tn-peek-foot) {
+  flex: none;
+}
+.tn-peek-card > .tn-peek > :is(.tn-peek-games, .tn-peek-empty) {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 /* The round and the hour, then the teams and the score, on the card itself. */
 .tn-peek-head {

@@ -1,4 +1,3 @@
-import { honourWords } from "@aov/community-contracts/match-honours"
 import { LabelMarkTip, RESULT_FACES, type LabelMarkFace, type LabelMarkLook } from "@aov/ui/components/label-mark"
 import { useStreamLocale } from "./stream-locale"
 
@@ -27,8 +26,8 @@ const LOOKS: Record<StreamMarkKind, LabelMarkLook> = {
 
 /**
  * One of Stream's short labels drawn as a mark of the game, which says what it stands for when it is pointed at,
- * focused or tapped. `long` and `more` replace the label's own words where the place knows better (the MVP of which
- * game). A tight place (on a hero's face, in a table cell) asks for the picture alone with `look="glyph"`; the panel
+ * focused or tapped: its name alone, as a line that only says the name again in other words tells nothing. `long` and
+ * `more` replace the label's own words where the place knows better (the MVP of which game). A tight place (on a hero's face, in a table cell) asks for the picture alone with `look="glyph"`; the panel
  * then shows the picture and the word together. Inside a link (`inside`) a press goes on to the link.
  */
 export function StreamMark({
@@ -47,26 +46,20 @@ export function StreamMark({
   className?: string
 }) {
   const { text } = useStreamLocale()
-  const honour = kind === "potm" ? honourWords("POTM", text) : kind === "fmvp" ? honourWords("FMVP", text) : null
-  const words: Record<"victory" | "defeat" | "mvp" | "captain", [string, string]> = {
-    victory: [text("Thắng ván", "Won the game"), text("Đội thắng ván này.", "The team that won this game.")],
-    defeat: [text("Thua ván", "Lost the game"), text("Đội thua ván này.", "The team that lost this game.")],
-    mvp: [
-      text("MVP của ván", "MVP of the game"),
-      text("Tuyển thủ xuất sắc nhất ván này.", "The best player of this game."),
-    ],
-    captain: [
-      text("Đội trưởng", "Captain"),
-      text("Người cầm trịch của đội ở giải này.", "The team's leader in this competition."),
-    ],
+  const names: Record<StreamMarkKind, string> = {
+    victory: text("Thắng ván", "Won the game"),
+    defeat: text("Thua ván", "Lost the game"),
+    mvp: text("MVP của ván", "MVP of the game"),
+    potm: text("Tuyển thủ xuất sắc nhất trận", "Player of the Match"),
+    fmvp: text("Tuyển thủ xuất sắc nhất chung kết", "Finals MVP"),
+    captain: text("Đội trưởng", "Captain"),
   }
-  const [ownLong, ownMore] = honour ? [honour.long, honour.more] : words[kind as keyof typeof words]
   return (
     <LabelMarkTip
       face={FACES[kind]}
       look={look ?? LOOKS[kind]}
-      long={long ?? ownLong}
-      more={more ?? ownMore}
+      long={long ?? names[kind]}
+      more={more}
       inside={inside}
       className={className}
     />

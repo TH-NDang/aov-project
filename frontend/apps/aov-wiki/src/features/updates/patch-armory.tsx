@@ -260,10 +260,7 @@ export function PatchArmory({
                     <PlaceWords place={entry.place} />
                   </span>
                 )}
-                <NewMark
-                  className="wiki-armory-new-tag"
-                  more={text("Có thêm trong bản cập nhật này.", "Added in this patch.")}
-                />
+                <NewMark className="wiki-armory-new-tag" />
               </li>
             ))}
           </ul>
