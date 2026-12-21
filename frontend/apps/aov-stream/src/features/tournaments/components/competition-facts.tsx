@@ -56,7 +56,7 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
   const stageOf = (code: string) => plan.stages.find((stage) => stage.code === code)?.name
   const rows: [string, ReactNode][] = [
     [
-      text("Đơn vị tổ chức", "Organizer"),
+      text("Kênh phát sóng", "Broadcast channel"),
       organizer ? (
         <GoLink className="cp-organizer" to={`/pages/${organizer.code}`}>
           {organizer.logoUrl && <img src={organizer.logoUrl} alt="" />}

@@ -397,7 +397,7 @@ export function workspaceChecks(input: {
   if (plan.organizerPageId)
     checks.push({
       id: "organizer",
-      label: "Tổ chức đã công bố hồ sơ",
+      label: "Kênh phát sóng đã công bố hồ sơ",
       detail: input.organizerName || "Đã liên kết",
       state: state(!!input.organizerPublished),
       step: "overview",
@@ -406,7 +406,7 @@ export function workspaceChecks(input: {
   else
     checks.push({
       id: "organizer",
-      label: "Liên kết đơn vị tổ chức",
+      label: "Liên kết kênh phát sóng",
       detail: "Chưa liên kết",
       state: "todo",
       step: "overview",

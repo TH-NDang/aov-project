@@ -12,7 +12,7 @@ export const COPY_PARTS = ["info", "entrants", "rosters", "stages", "staff", "br
 export type CopyPart = (typeof COPY_PARTS)[number]
 
 export const COPY_PART_LABELS: Record<CopyPart, string> = {
-  info: "Tổ chức, hệ thống giải, múi giờ, tiền tệ và địa điểm",
+  info: "Kênh phát sóng, hệ thống giải, múi giờ, tiền tệ và địa điểm",
   entrants: "Đội tham dự",
   rosters: "Đội hình của các đội",
   stages: "Giai đoạn, thể thức và luật",
