@@ -9,8 +9,10 @@
   min-width: 0;
   padding-bottom: 32px;
 }
-.wiki-map-page[data-layout="compact"] {
-  padding-top: 4px;
+@media (max-width: 899.98px) {
+  .wiki-map-page {
+    padding-top: 4px;
+  }
 }
 
 .wiki-map-notice {
@@ -35,19 +37,28 @@
   cursor: pointer;
 }
 
+/* The page's own shape while it loads, so nothing moves when the map arrives. */
 .wiki-map-skeleton-title,
-.wiki-map-skeleton-board {
-  border-radius: 4px;
+.wiki-map-skeleton-filter,
+.wiki-map-skeleton-board,
+.wiki-map-skeleton-side {
+  border-radius: 8px;
   background: var(--aov-wiki-panel);
   animation: wiki-map-pulse 1.4s ease-in-out infinite;
 }
 .wiki-map-skeleton-title {
-  width: 240px;
-  height: 28px;
+  width: min(100%, 320px);
+  height: 36px;
+}
+.wiki-map-skeleton-filter {
+  width: min(100%, 560px);
+  height: 36px;
 }
 .wiki-map-skeleton-board {
-  width: min(100%, 640px);
   aspect-ratio: 1;
+}
+.wiki-map-skeleton-side {
+  height: 480px;
 }
 @keyframes wiki-map-pulse {
   50% {
@@ -56,7 +67,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .wiki-map-skeleton-title,
-  .wiki-map-skeleton-board {
+  .wiki-map-skeleton-filter,
+  .wiki-map-skeleton-board,
+  .wiki-map-skeleton-side {
     animation: none;
   }
 }
