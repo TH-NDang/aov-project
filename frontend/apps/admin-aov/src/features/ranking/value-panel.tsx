@@ -5,7 +5,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@aov/ui/components/input"
 import { Label } from "@aov/ui/components/label"
 import { LocalTime } from "@aov/ui/components/local-time"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@aov/ui/components/select"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
 import { Textarea } from "@aov/ui/components/textarea"
 import { errorMessage } from "@/lib/api/errors"
@@ -15,7 +14,6 @@ import { METRICS, ROLE_LABELS, editText, formatValue, parseNumber } from "./rank
 import { HeroFace } from "./ranking-table"
 import { useReviewValue } from "./use-ranking"
 
-const TIERS = ["T0", "T1", "T2", "T3", "T4", "T5"]
 const BOARD_LABELS = { RATES: "bảng Tỷ lệ", FIGURES: "bảng Chỉ số" } as const
 
 export interface OpenValue {
@@ -93,24 +91,22 @@ function ValueBody({
   const image = value.source && detail.images.find((entry) => entry.imageId === value.source!.imageId)
   const [full, setFull] = useState(false)
   const [text, setText] = useState(editText(value))
-  const [tier, setTier] = useState(value.tier ?? "")
   const [note, setNote] = useState(value.note ?? "")
   const [saved, setSaved] = useState<"confirmed" | "flagged" | null>(null)
   const review = useReviewValue(detail.id)
-  useEffect(() => setSaved(null), [text, tier, note])
+  useEffect(() => setSaved(null), [text, note])
 
-  const number = info.kind === "TIER" ? null : parseNumber(text)
-  const typedInvalid = info.kind !== "TIER" && text.trim() !== "" && number == null
-  const content = info.kind === "TIER" ? { tier: tier || null } : { number }
-  const empty = Object.values(content).every((entry) => entry == null)
-  const changed = info.kind === "TIER" ? (tier || null) !== value.tier : number !== value.number
+  const number = parseNumber(text)
+  const typedInvalid = text.trim() !== "" && number == null
+  const empty = number == null
+  const changed = number !== value.number
 
   const save = (needsReview: boolean) =>
     review.mutate(
       {
         heroId: hero.heroId,
         metric: value.metric,
-        body: { expectedVersion: value.version, ...content, needsReview, note: note.trim() || null },
+        body: { expectedVersion: value.version, number, needsReview, note: note.trim() || null },
       },
       { onSuccess: () => setSaved(needsReview ? "flagged" : "confirmed") },
     )
@@ -211,43 +207,25 @@ function ValueBody({
 
       <section className="grid gap-3 border-t pt-4" aria-label="Duyệt">
         <h3 className="type-label">Duyệt giá trị</h3>
-        {info.kind === "TIER" ? (
-          <div className="grid gap-1.5">
-            <Label htmlFor="ranking-tier">Tier</Label>
-            <Select value={tier} onValueChange={setTier} disabled={!canWrite}>
-              <SelectTrigger id="ranking-tier" className="w-32">
-                <SelectValue placeholder="Chưa có" />
-              </SelectTrigger>
-              <SelectContent>
-                {TIERS.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        ) : (
-          <div className="grid gap-1.5">
-            <Label htmlFor="ranking-number">
-              {info.label}
-              {info.kind === "PERCENT" ? " (%)" : ""}
-            </Label>
-            <Input
-              id="ranking-number"
-              inputMode="decimal"
-              value={text}
-              disabled={!canWrite}
-              aria-invalid={typedInvalid}
-              placeholder={info.kind === "PERCENT" ? "49,42" : "130.189,10"}
-              onChange={(event) => setText(event.target.value)}
-              className="w-48 tabular-nums"
-            />
-            {typedInvalid && (
-              <p className="type-meta text-destructive">Nhập số như trên game, tối đa hai chữ số sau dấu phẩy.</p>
-            )}
-          </div>
-        )}
+        <div className="grid gap-1.5">
+          <Label htmlFor="ranking-number">
+            {info.label}
+            {info.kind === "PERCENT" ? " (%)" : ""}
+          </Label>
+          <Input
+            id="ranking-number"
+            inputMode="decimal"
+            value={text}
+            disabled={!canWrite}
+            aria-invalid={typedInvalid}
+            placeholder={info.kind === "PERCENT" ? "49,42" : "130.189,10"}
+            onChange={(event) => setText(event.target.value)}
+            className="w-48 tabular-nums"
+          />
+          {typedInvalid && (
+            <p className="type-meta text-destructive">Nhập số như trên game, tối đa hai chữ số sau dấu phẩy.</p>
+          )}
+        </div>
         <div className="grid gap-1.5">
           <Label htmlFor="ranking-note">Ghi chú</Label>
           <Textarea

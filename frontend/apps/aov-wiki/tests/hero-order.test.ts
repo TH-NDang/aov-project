@@ -62,14 +62,14 @@ test("by tier, the strongest tier comes first and a tier's heroes follow their w
     [hero("a"), hero("b"), hero("c"), hero("d")],
     "tier",
     options({
-      a: { tier: "A", winRate: 51 },
-      b: { tier: "S", winRate: 49 },
-      c: { tier: "A", winRate: 53 },
+      a: { tier: 1, winRate: 51 },
+      b: { tier: 0, winRate: 49 },
+      c: { tier: 1, winRate: 53 },
     }),
   )
   assert.deepEqual(shape(runs), [
-    ["S", ["b"]],
-    ["A", ["c", "a"]],
+    ["T0", ["b"]],
+    ["T1", ["c", "a"]],
     ["none", ["d"]],
   ])
 })

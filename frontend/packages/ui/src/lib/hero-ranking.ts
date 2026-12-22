@@ -13,7 +13,6 @@ export interface HeroRankingReading {
   entry: {
     heroId: string
     heroCode: string
-    tier: string | null
     winRate: number | null
     pickRate: number | null
     banRate: number | null

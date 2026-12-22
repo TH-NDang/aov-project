@@ -8,7 +8,7 @@ import type { HeroSort } from "../../../lib/hero-order"
 export const SORT_LABELS: Record<HeroSort, readonly [string, string]> = {
   name: ["Tên A–Z", "Name A–Z"],
   difficulty: ["Độ khó", "Difficulty"],
-  tier: ["Bậc", "Tier"],
+  tier: ["Tier", "Tier"],
   winRate: ["Tỉ lệ thắng", "Win rate"],
   gold: ["Giá vàng", "Gold price"],
   voucher: ["Giá quân huy", "Voucher price"],

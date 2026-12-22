@@ -1,6 +1,8 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, Flag } from "lucide-react"
 import { cn } from "@aov/ui/lib/utils"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
+import { HeroTierMark } from "@aov/ui/components/hero-tier-mark"
+import { tierName } from "@aov/ui/lib/hero-tier"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import type { RankingMetric, RankingValue } from "./ranking-api"
 import {
@@ -11,7 +13,8 @@ import {
   change,
   formatChange,
   formatValue,
-  tierChange,
+  tierMove,
+  tierOf,
   type RankingRow,
   type RankingView,
   type SortKey,
@@ -38,25 +41,6 @@ export function HeroFace({
       className={cn("grid shrink-0 place-items-center rounded-md bg-muted text-xs text-muted-foreground", className)}
     >
       {name.slice(0, 1)}
-    </span>
-  )
-}
-
-const TIER_STYLES: Record<string, string> = {
-  T0: "bg-primary text-primary-foreground",
-  T1: "bg-secondary text-foreground ring-1 ring-primary/60",
-}
-
-function TierBadge({ tier }: { tier: string | null }) {
-  if (!tier) return <span className="text-muted-foreground">—</span>
-  return (
-    <span
-      className={cn(
-        "inline-grid h-6 min-w-9 place-items-center rounded-md px-1.5 text-xs font-semibold tabular-nums",
-        TIER_STYLES[tier] ?? "border border-border text-muted-foreground",
-      )}
-    >
-      {tier}
     </span>
   )
 }
@@ -223,7 +207,8 @@ export function RankingTable({
         <tbody>
           {revealed.rows.map((row) => {
             const { hero } = row
-            const tierDelta = tierChange(row)
+            const tier = tierOf(row)
+            const moved = comparing ? tierMove(row) : null
             return (
               <tr key={hero.heroId} className="group [&>td]:border-b [&>td]:border-border/60">
                 <td className="sticky left-0 z-10 bg-background px-2 py-1.5 group-hover:bg-muted">
@@ -242,25 +227,17 @@ export function RankingTable({
                   </div>
                 </td>
                 <td className="border-l px-1 py-1 text-center">
-                  <ValueButton
-                    value={row.values.TIER}
-                    label={`${hero.nameOnScreen}, tier ${formatValue(row.values.TIER)}`}
-                    active={isOpen(hero.heroId, "TIER")}
-                    onOpen={() => onOpen({ heroId: hero.heroId, metric: "TIER" })}
-                    className="text-center"
-                  >
-                    <TierBadge tier={row.values.TIER?.tier ?? null} />
-                    {tierDelta ? (
-                      <span
-                        className={cn(
-                          "block text-xs",
-                          tierDelta > 0 ? "text-[var(--aov-success)]" : "text-[var(--aov-danger)]",
-                        )}
-                      >
-                        {tierDelta > 0 ? "▲" : "▼"} từ {row.previous?.TIER?.tier}
-                      </span>
-                    ) : null}
-                  </ValueButton>
+                  {tier ? <HeroTierMark tier={tier.tier} /> : <span className="text-muted-foreground">—</span>}
+                  {moved && (
+                    <span
+                      className={cn(
+                        "block text-xs",
+                        moved.to < moved.from ? "text-[var(--aov-success)]" : "text-[var(--aov-danger)]",
+                      )}
+                    >
+                      {moved.to < moved.from ? "▲" : "▼"} từ {tierName(moved.from)}
+                    </span>
+                  )}
                 </td>
                 {RATE_COLUMNS.map((metric) => (
                   <td key={metric} className="px-1 py-1">

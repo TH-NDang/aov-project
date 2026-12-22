@@ -259,7 +259,6 @@ const ranking: HeroRankingReading = {
   entry: {
     heroId: "h",
     heroCode: "test",
-    tier: "T1",
     winRate: 51.2,
     pickRate: 3,
     banRate: 1,
@@ -426,7 +425,7 @@ test("the evaluation shows the ranked figures as the game's board gives them, wi
     const card = view.document.querySelector('article[aria-label="Số liệu đấu hạng"]')!
     const terms = [...card.querySelectorAll("dl > div")].map((row) => row.textContent)
     assert.deepEqual(terms, [
-      "Bậc trong gameT1",
+      "TierT3",
       "Tỷ lệ thắng51,2%",
       "Tỷ lệ chọn3%",
       "Tỷ lệ cấm1%",

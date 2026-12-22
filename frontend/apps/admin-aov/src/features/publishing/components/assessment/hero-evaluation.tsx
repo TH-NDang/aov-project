@@ -13,9 +13,11 @@ import {
   Sparkles,
 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import { HeroTierMark } from "@aov/ui/components/hero-tier-mark"
 import { Input } from "@aov/ui/components/input"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { Textarea } from "@aov/ui/components/textarea"
+import { rankedTier } from "@aov/ui/lib/hero-tier"
 import { cn } from "@aov/ui/lib/utils"
 import { backendRequest } from "@/app/auth/session"
 import { confirmAction, confirmDiscard } from "@/components/confirm-dialog"
@@ -121,7 +123,7 @@ function useHeroRanking(heroId: string | undefined, enabled = true) {
   })
 }
 
-/** The hero's row on the in-game ranking board as it was read: the game's own tier, rates, figures and source. */
+/** The hero's row on the in-game ranking board as it was read: rates, figures and source, led by the tier they give. */
 function RankingCard({ reading }: { reading: HeroRankingReading }) {
   const snapshot = reading.snapshot!
   const entry = reading.entry!
@@ -131,8 +133,8 @@ function RankingCard({ reading }: { reading: HeroRankingReading }) {
     ["Tỷ lệ chọn", rankingPercent(entry.pickRate, "vi-VN")],
     ["Tỷ lệ cấm", rankingPercent(entry.banRate, "vi-VN")],
   ]
-  // The tier leads, in the accent colour, when the board gives one.
-  if (entry.tier) rates.unshift(["Bậc trong game", <span className="text-primary">{entry.tier}</span>])
+  const tier = rankedTier(entry)
+  if (tier) rates.unshift(["Tier", <HeroTierMark tier={tier.tier} />])
   // Two figures a row on a phone, as many as fit from there.
   const list = "grid grid-cols-2 gap-x-4 gap-y-2.5 @min-[560px]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]"
   return (

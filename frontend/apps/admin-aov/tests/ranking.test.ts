@@ -24,7 +24,8 @@ import {
   parseNumber,
   rankingRows,
   roleCounts,
-  tierChange,
+  tierMove,
+  tierOf,
   viewRows,
   waitingValues,
 } from "../src/features/ranking/ranking-model"
@@ -32,7 +33,6 @@ import {
 const value = (metric: RankingMetric, number: number | null, extra: Partial<RankingValue> = {}): RankingValue => ({
   metric,
   number,
-  tier: null,
   readText: null,
   needsReview: false,
   note: null,
@@ -47,7 +47,6 @@ const hero = (
   name: string,
   role: RankingHero["roleOnScreen"],
   ratesPosition: number,
-  tier: string,
   winRate: number | null,
   extra: RankingValue[] = [],
 ): RankingHero => ({
@@ -57,7 +56,7 @@ const hero = (
   roleOnScreen: role,
   ratesPosition,
   figuresPosition: null,
-  values: [value("TIER", null, { tier }), value("WIN_RATE", winRate), ...extra],
+  values: [value("WIN_RATE", winRate), ...extra],
 })
 
 const snapshot = (id: string, heroes: RankingHero[]): RankingDetail => ({
@@ -85,7 +84,6 @@ test("statistics read in the reader's locale, and typed values read back", () =>
   assert.equal(formatValue(value("WIN_RATE", 49.42), "vi-VN"), "49,42%")
   assert.equal(formatValue(value("WIN_RATE", 49.42), "en-US"), "49.42%")
   assert.equal(formatValue(value("DAMAGE_DEALT", 130189.1), "vi-VN"), "130.189,10")
-  assert.equal(formatValue(value("TIER", null, { tier: "T0" })), "T0")
   assert.equal(formatValue(value("KILLS", null)), "—")
   assert.equal(parseNumber("130.189,10"), 130189.1)
   assert.equal(parseNumber("49,42%"), 49.42)
@@ -101,10 +99,10 @@ test("statistics read in the reader's locale, and typed values read back", () =>
 
 test("the table filters by role, search and review, and sorts with gaps last", () => {
   const detail = snapshot("now", [
-    hero("toro", "Toro", "TANK", 1, "T0", 49.42),
-    hero("zanis", "Triệu Vân", "WARRIOR", 2, "T0", 55.39),
-    hero("krixi", "Krixi", "MAGE", 3, "T1", null, [value("KILLS", null, { needsReview: true })]),
-    hero("omega", "Omega", "TANK", 4, "T4", 55.09),
+    hero("toro", "Toro", "TANK", 1, 49.42, [value("PICK_RATE", 21), value("BAN_RATE", 2)]),
+    hero("zanis", "Triệu Vân", "WARRIOR", 2, 55.39, [value("PICK_RATE", 34.17), value("BAN_RATE", 13.47)]),
+    hero("krixi", "Krixi", "MAGE", 3, null, [value("KILLS", null, { needsReview: true })]),
+    hero("omega", "Omega", "TANK", 4, 55.09),
   ])
   const rows = rankingRows(detail)
   const names = (view: Partial<typeof DEFAULT_VIEW>) =>
@@ -116,21 +114,33 @@ test("the table filters by role, search and review, and sorts with gaps last", (
   assert.deepEqual(names({ reviewOnly: true }), ["krixi"])
   assert.deepEqual(names({ sort: "WIN_RATE", descending: true }), ["zanis", "omega", "toro", "krixi"])
   assert.deepEqual(names({ sort: "WIN_RATE", descending: false }), ["toro", "omega", "zanis", "krixi"])
-  assert.deepEqual(names({ sort: "TIER", descending: true }), ["omega", "krixi", "zanis", "toro"])
+  assert.deepEqual(
+    names({ sort: "TIER", descending: true }),
+    ["zanis", "toro", "krixi", "omega"],
+    "the tier comes from the rates, so a hero without them sorts last",
+  )
+  assert.deepEqual(
+    rows.map((row) => tierOf(row)?.tier),
+    [2, 0, undefined, undefined],
+  )
   assert.equal(roleCounts(rows).TANK, 2)
   assert.equal(roleCounts(rows).ALL, 4)
 })
 
 test("comparing shows how each hero moved and who appeared or left", () => {
   const before = snapshot("before", [
-    hero("toro", "Toro", "TANK", 1, "T1", 48.9),
-    hero("gone", "Gone", "MAGE", 2, "T2", 50),
+    hero("toro", "Toro", "TANK", 1, 48.9, [value("PICK_RATE", 6), value("BAN_RATE", 1)]),
+    hero("gone", "Gone", "MAGE", 2, 50),
   ])
-  const now = snapshot("now", [hero("toro", "Toro", "TANK", 1, "T0", 49.42), hero("new", "New", "MAGE", 2, "T3", 51)])
+  const now = snapshot("now", [
+    hero("toro", "Toro", "TANK", 1, 49.42, [value("PICK_RATE", 30), value("BAN_RATE", 10)]),
+    hero("new", "New", "MAGE", 2, 51),
+  ])
   const rows = rankingRows(now, before)
 
   assert.equal(change(rows[0]!, "WIN_RATE"), 0.52)
-  assert.equal(tierChange(rows[0]!), 1, "T1 to T0 is one tier up")
+  assert.deepEqual(tierMove(rows[0]!), { from: 4, to: 2 })
+  assert.equal(tierMove(rows[1]!), null, "a new hero has no tier to come from")
   assert.equal(rows[1]!.previous, undefined)
   assert.equal(change(rows[1]!, "WIN_RATE"), null)
   assert.deepEqual(
@@ -147,14 +157,14 @@ test("comparing shows how each hero moved and who appeared or left", () => {
 
 test("review walks through waiting values in the game's order and wraps", () => {
   const detail = snapshot("now", [
-    hero("a", "A", "TANK", 1, "T0", 50, [value("KILLS", null, { needsReview: true })]),
-    hero("b", "B", "MAGE", 2, "T0", 50, [value("ASSISTS", null, { needsReview: true })]),
+    hero("a", "A", "TANK", 1, 50, [value("KILLS", null, { needsReview: true })]),
+    hero("b", "B", "MAGE", 2, 50, [value("ASSISTS", null, { needsReview: true })]),
   ])
   assert.deepEqual(nextToReview(detail, null), { heroId: "a", metric: "KILLS" })
   assert.deepEqual(nextToReview(detail, { heroId: "a", metric: "KILLS" }), { heroId: "b", metric: "ASSISTS" })
   assert.deepEqual(nextToReview(detail, { heroId: "b", metric: "ASSISTS" }), { heroId: "a", metric: "KILLS" })
   assert.deepEqual(nextToReview(detail, { heroId: "a", metric: "WIN_RATE" }), { heroId: "a", metric: "KILLS" })
-  const single = snapshot("one", [hero("a", "A", "TANK", 1, "T0", 50, [value("KILLS", null, { needsReview: true })])])
+  const single = snapshot("one", [hero("a", "A", "TANK", 1, 50, [value("KILLS", null, { needsReview: true })])])
   assert.equal(nextToReview(single, { heroId: "a", metric: "KILLS" }), null, "nothing else waits")
 })
 
@@ -164,8 +174,8 @@ test("confirming names the values left open, and only when there are some", asyn
     sent.push(JSON.parse(String(init?.body)))
   }) as Parameters<typeof createRankingApi>[0])
   const detail = snapshot("now", [
-    hero("a", "A", "TANK", 1, "T0", 50),
-    hero("b", "B", "MAGE", 2, "T0", 50, [
+    hero("a", "A", "TANK", 1, 50),
+    hero("b", "B", "MAGE", 2, 50, [
       value("GOLD", null, { needsReview: true }),
       value("KILLS", null, { needsReview: true }),
     ]),
