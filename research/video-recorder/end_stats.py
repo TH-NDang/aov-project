@@ -9,6 +9,10 @@ at the end of its bar; there the place of a number must follow its size, and a n
 
 Every reading is checked: the five players' kills, deaths and assists must add up to their team's, or the players'
 K/D/A of that team are left out.
+
+Some broadcasts show a table of their own instead (the Thai league of 2026): VICTORY and DEFEAT over two columns of five
+players, a page of each player's K/D/A and gold, then a page of the damage each dealt and took. It has no team rows: a
+team's K/D/A there is its players' sum, which must mirror the other team's.
 """
 
 from __future__ import annotations
@@ -21,8 +25,9 @@ from difflib import SequenceMatcher
 import observer_panel
 
 NAME = "end-stats-2026"
-# The words of the team rows, as a screen writes them once folded to small letters.
-WORDS = {"kda": ("kda",), "gold": ("gold",), "towers": ("tower", "towers"), "dragons": ("dragon", "dragons"),
+# The words of the team rows, as a screen writes them once folded to small letters. The K of K/D/A in the type of the
+# Taiwanese league of spring 2026 reads as an R.
+WORDS = {"kda": ("kda", "rda"), "gold": ("gold",), "towers": ("tower", "towers"), "dragons": ("dragon", "dragons"),
          "slayers": ("slayer", "slayers"), "bosses": ("boss", "bosses")}
 WORD_SCORE = 0.75
 # The words of one screen stand in one column: their centres differ by at most this many pixels across.
@@ -52,6 +57,29 @@ NUMBER_REACH = 450
 # pixels) is left out.
 BAR_FIT = 0.9
 BAR_OFF = 18
+
+TABLE = "end-stats-table-2026"
+# The banner over the table: both words side by side.
+BANNER = ("victory", "defeat")
+# A player's K/D/A and gold on the first page ("0 / 4 / 4 / 4692"); the reader drops a slash now and then.
+_N = rf"{_D}{{1,2}}"
+KDA_GOLD = re.compile(rf"(?<![0-9A-Za-z])({_N})\s*(/|\s)\s*({_N})\s*(/|\s)\s*({_N})\s*(/|\s)\s*({_D}{{3,5}})"
+                      rf"(?![0-9A-Za-z])")
+# A number in full on the second page (41870).
+WHOLE = re.compile(rf"^\W*({_D}{{4,6}})\W*$")
+# A read of a row's K/D/A starting further in than this (in pixels) from where the column's start lost its first
+# number; one starting a little before it (by up to ROW_BEFORE) read a mark in front of it.
+ROW_START, ROW_BEFORE = 12, 40
+# Reads of one row stand this close in height.
+ROW_REACH = 25
+# The two columns of the table stand at least this far apart, and a page's columns of numbers this far.
+TABLE_GAP = 300
+NUMBER_GAP = 60
+# Where a row's name stands from the start of its numbers: on the row and to the left on the first page, just above
+# them on the second.
+NAME_LEFT, NAME_ABOVE = 260, 50
+# What each page of a table shows; a stats screen shows them all.
+KEYS = ("kda", "gold", "dealt", "taken")
 
 
 def folded(text: str) -> str:
@@ -405,7 +433,7 @@ def read(lines) -> dict | None:
     """What one frame of a stats screen shows, or None when the frame is not one."""
     words = words_of(lines)
     if not ("kda" in words and "gold" in words and len(words) >= 4):
-        return None
+        return read_table(lines)
     left, right, panel = team_rows(lines, words)
     columns = player_rows(lines, words, panel)
     teams = [left, right]
@@ -426,7 +454,7 @@ def read(lines) -> dict | None:
     # The left column of players is the team on the left of the words, unless their sums say otherwise.
     if not _adds_up(players, 0, left) and _adds_up(players, 0, right):
         teams = [right, left]
-    return {"teams": teams, "players": players, "words": sorted(words)}
+    return {"teams": teams, "players": players, "words": sorted(words), "layout": NAME, "shows": KEYS}
 
 
 def _adds_up(players: list[dict], column: int, team: dict) -> bool:
@@ -434,8 +462,165 @@ def _adds_up(players: list[dict], column: int, team: dict) -> bool:
     return len(kdas) == 5 and team.get("kda") is not None and tuple(map(sum, zip(*kdas))) == tuple(team["kda"])
 
 
+def is_banner(lines) -> bool:
+    """Whether the lines show the banner of a table: VICTORY and DEFEAT side by side."""
+    found = {w for l in lines for w in BANNER if SequenceMatcher(None, folded(l.text), w).ratio() >= WORD_SCORE}
+    return found == set(BANNER)
+
+
+def kda_gold_of(text: str) -> tuple[tuple[int, int, int, int], str] | None:
+    """A player's K/D/A and gold in a line of the first page, and what stands before them: the name, where the reader
+    ran the two together. Two of the three slashes at least must be read. No count starts with a zero, so a zero run
+    into the next digit ("01/1/7020") is two counts whose slash was lost."""
+    text = re.sub(r"(?<![0-9A-Za-z])0(?=[0-9])", "0 ", text)
+    for m in KDA_GOLD.finditer(text):
+        if (m.group(2), m.group(4), m.group(6)).count("/") >= 2:
+            return tuple(int(m.group(i).translate(DIGITS)) for i in (1, 3, 5, 7)), text[:m.start()].strip()
+    return None
+
+
+def whole_of(text: str) -> int | None:
+    """A number written in full on the second page, read with three digits at least."""
+    m = WHOLE.match(text.strip())
+    if not m or sum(ch.isdigit() for ch in m.group(1)) < 3:
+        return None
+    value = int(m.group(1).translate(DIGITS))
+    return value if 1000 <= value <= MOST_DAMAGE else None
+
+
+def _two_columns(reads: list[dict]) -> list[list[dict]] | None:
+    """The reads of both columns of the table, or None when the reads do not stand in two."""
+    columns = _columns(reads)
+    if not all(columns) or min(r["x"] for r in columns[1]) - max(r["x"] for r in columns[0]) < TABLE_GAP:
+        return None
+    return columns
+
+
+def _slots(reads: list[dict]) -> list[float] | None:
+    """The heights of the five rows, from the reads of both columns; None unless five rows stand out. A height read
+    once only is a number off the table (the year under it)."""
+    rows: list[list[float]] = []
+    for cy in sorted(r["cy"] for r in reads):
+        if rows and cy - rows[-1][-1] < ROW_REACH:
+            rows[-1].append(cy)
+        else:
+            rows.append([cy])
+    rows = [r for r in rows if len(r) > 1]
+    return [statistics.median(r) for r in rows] if len(rows) == 5 else None
+
+
+def _voted(values: list):
+    """The value the reads of one place agree on: two reads at least, and more than give any other value. The frame is
+    read whole and in tiles, so a number shows in two reads or more."""
+    ranked = Counter(values).most_common(2)
+    if not ranked or ranked[0][1] < 2 or len(ranked) > 1 and ranked[0][1] == ranked[1][1]:
+        return None
+    return ranked[0][0]
+
+
+def _name_of(lines, cy: tuple[float, float], x: tuple[float, float], more: list[str] = ()) -> str:
+    """A row's name: the text most reads give between those heights and lefts, without numbers."""
+    names = [l.text.strip() for l in lines if cy[0] <= _cy(l) <= cy[1] and x[0] <= _box(l)[0] <= x[1]
+             and len(folded(l.text)) >= 3 and not kda_gold_of(l.text) and not re.search(r"[0-9]{2}|%", l.text)]
+    names += [n for n in more if len(folded(n)) >= 3]
+    if not names:
+        return ""
+    count = Counter(names)
+    return max(count, key=lambda n: (count[n], len(folded(n)), "." in n))
+
+
+def _kda_page(lines) -> list[list[dict]] | None:
+    """The rows of the first page, each with its K/D/A, gold and name, or None when the lines are not that page."""
+    reads = []
+    for l in lines:
+        found = kda_gold_of(l.text)
+        if found:
+            x, _, w, _ = _box(l)
+            reads.append({"value": found[0], "name": found[1], "x": x + w / 2, "left": x, "cy": _cy(l)})
+    columns = _two_columns(reads)
+    if columns is None:
+        return None
+    kept = []
+    for column in columns:
+        named = [r for r in column if len(folded(r["name"])) >= 2]
+        bare = [r for r in column if len(folded(r["name"])) < 2]
+        if not bare:
+            return None
+        start = statistics.median(r["left"] for r in bare)
+        kept.append((start, named + [r for r in bare if -ROW_BEFORE <= r["left"] - start <= ROW_START]))
+    slots = _slots([r for _, column in kept for r in column])
+    if slots is None:
+        return None
+    out = []
+    for start, column in kept:
+        rows = []
+        for cy in slots:
+            mine = [r for r in column if abs(r["cy"] - cy) < ROW_REACH]
+            value = _voted([r["value"] for r in mine])
+            name = _name_of(lines, (cy - ROW_REACH, cy + ROW_REACH), (start - NAME_LEFT, start - 60),
+                            [r["name"] for r in mine])
+            rows.append({"kda": value[:3] if value else None, "gold": value[3] if value else None, "name": name})
+        out.append(rows)
+    return out
+
+
+def _damage_page(lines) -> list[list[dict]] | None:
+    """The rows of the second page, each with the damage dealt and taken and its name, or None when the lines are not
+    that page. Of each column's two columns of numbers in full, the left one is the damage dealt."""
+    reads = []
+    for l in lines:
+        value = whole_of(l.text)
+        if value is not None:
+            x, _, w, _ = _box(l)
+            reads.append({"value": value, "x": x + w / 2, "left": x, "cy": _cy(l)})
+    columns = _two_columns(reads)
+    if columns is None:
+        return None
+    slots = _slots(reads)
+    if slots is None:
+        return None
+    out = []
+    for column in columns:
+        groups: list[list[dict]] = []
+        for r in sorted(column, key=lambda r: r["x"]):
+            if groups and r["x"] - groups[-1][-1]["x"] < NUMBER_GAP:
+                groups[-1].append(r)
+            else:
+                groups.append([r])
+        groups = sorted(sorted(groups, key=len, reverse=True)[:2], key=lambda g: g[0]["x"])
+        if len(groups) < 2 or any(len({round(r["cy"] / ROW_REACH) for r in g}) < 3 for g in groups):
+            return None
+        start = statistics.median(r["left"] for r in groups[0])
+        rows = []
+        for cy in slots:
+            dealt, taken = (_voted([r["value"] for r in g if abs(r["cy"] - cy) < ROW_REACH]) for g in groups)
+            name = _name_of(lines, (cy - NAME_ABOVE, cy - ROW_REACH / 2), (start - 40, start + 60))
+            rows.append({"dealt": dealt, "taken": taken, "name": name})
+        out.append(rows)
+    return out
+
+
+def read_table(lines) -> dict | None:
+    """What one frame of a table shows, or None when it is not one: the first page gives K/D/A and gold, the second
+    damage."""
+    if not is_banner(lines):
+        return None
+    columns, shows = _kda_page(lines), ("kda", "gold")
+    if columns is None:
+        columns, shows = _damage_page(lines), ("dealt", "taken")
+    if columns is None:
+        return None
+    players = []
+    for c, rows in enumerate(columns):
+        for r in rows:
+            players.append({"column": c, "name": r["name"], "kda": r.get("kda"), "gold": r.get("gold"),
+                            "dealt": r.get("dealt"), "taken": r.get("taken"), "unsure": []})
+    return {"teams": [{}, {}], "players": players, "words": [], "layout": TABLE, "shows": shows}
+
+
 class Screen:
-    """The frames of one game's stats screen, read one by one and settled together."""
+    """The frames of one game's stats screen, read one by one and settled together. A table shows its numbers on two
+    pages, each settled over the frames of its page."""
 
     def __init__(self, people: dict[str, list[dict]], seated: dict[str, list[str]] | None = None):
         """people: the players of each side's team; seated: the players the game seats on each side, by id."""
@@ -444,7 +629,14 @@ class Screen:
         self.frames: list[dict] = []
 
     def add(self, reading: dict) -> None:
+        """Keeps a frame's reading; one of another layout than the first frame's is left out."""
+        if self.frames and reading.get("layout", NAME) != self.frames[0].get("layout", NAME):
+            return
         self.frames.append(reading)
+
+    def whole(self) -> bool:
+        """Whether the frames read show the K/D/A and the damage: every page of a table."""
+        return {"kda", "dealt"} <= {k for f in self.frames for k in f.get("shows", KEYS)}
 
     def _side_of(self, names: list[str]) -> tuple[str | None, list]:
         """The side whose players the names are, and the player of each name; a player named twice is no one's."""
@@ -462,8 +654,15 @@ class Screen:
         (one's kills are the other's deaths) and its players' must add up to it, or they are left out."""
         unsure = Counter()
         if not self.frames:
-            return {"sides": {}, "players": [], "unsure": {}}
+            return {"sides": {}, "players": [], "unsure": {}, "layout": NAME}
+        layout = self.frames[0].get("layout", NAME)
         teams = [self._team(c) for c in (0, 1)]
+        rows_of = [self._rows(c) for c in (0, 1)]
+        if layout == TABLE:
+            # A table has no team rows: a team's K/D/A is its five players' sum.
+            for team, rows in zip(teams, rows_of):
+                if len(rows) == 5 and all(r["kda"] for r in rows):
+                    team["kda"] = tuple(map(sum, zip(*[r["kda"] for r in rows])))
         a, b = (t.get("kda") for t in teams)
         if not (a and b and a[0] == b[1] and b[0] == a[1]):
             for t in teams:
@@ -471,7 +670,7 @@ class Screen:
                     unsure["teamKda"] += 1
         columns = []
         for c in (0, 1):
-            rows = self._rows(c)
+            rows = rows_of[c]
             side, matched = self._side_of([r["name"] for r in rows])
             # One name not read well: the one seated player the other names leave is the one it names.
             left = [i for i in self.seated.get(side) or [] if i not in {p["id"] for p in matched if p}]
@@ -506,33 +705,35 @@ class Screen:
                 if player is None:
                     unsure["name"] += 1
                     continue
-                stats = {"kills": None, "deaths": None, "assists": None,
+                stats = {"kills": None, "deaths": None, "assists": None, "gold": r["gold"],
                          "damageDealt": r["dealt"], "damageTaken": r["taken"]}
                 if kda_ok:
                     stats.update(kills=r["kda"][0], deaths=r["kda"][1], assists=r["kda"][2])
                 unsure["damage"] += (r["dealt"] is None) + (r["taken"] is None)
                 players.append({"side": side, "playerId": player["id"], "name": r["name"], **stats})
-        return {"sides": sides, "players": players, "unsure": dict(unsure)}
+        return {"sides": sides, "players": players, "unsure": dict(unsure), "layout": layout}
 
     def _team(self, c: int) -> dict:
         out = {}
         for key in WORDS:
-            value = _settled([f["teams"][c].get(key) for f in self.frames])
+            value = _settled([f["teams"][c].get(key) for f in self.frames if key in f.get("shows", KEYS)])
             if value is not None:
                 out[key] = value
         return out
 
     def _rows(self, c: int) -> list[dict]:
         """The column's five rows, each field the value the frames settle on for that row."""
-        per_frame = [[p for p in f["players"] if p["column"] == c] for f in self.frames]
-        per_frame = [rows for rows in per_frame if len(rows) == 5]
+        per_frame = [(f.get("shows", KEYS), [p for p in f["players"] if p["column"] == c]) for f in self.frames]
+        per_frame = [(shows, rows) for shows, rows in per_frame if len(rows) == 5]
         if not per_frame:
             return []
+        table = self.frames[0].get("layout", NAME) == TABLE
         out = []
         for i in range(5):
-            row = {key: _settled([rows[i][key] for rows in per_frame]) for key in ("kda", "dealt", "taken")}
-            row["kdaSeen"] = {tuple(rows[i]["kda"]) for rows in per_frame if rows[i]["kda"]}
-            names = Counter(rows[i]["name"] for rows in per_frame if rows[i]["name"])
+            row = {key: _settled([rows[i].get(key) for shows, rows in per_frame if key in shows], table)
+                   for key in KEYS}
+            row["kdaSeen"] = {tuple(rows[i]["kda"]) for _, rows in per_frame if rows[i]["kda"]}
+            names = Counter(rows[i]["name"] for _, rows in per_frame if rows[i]["name"])
             row["name"] = names.most_common(1)[0][0] if names else ""
             out.append(row)
         return out
@@ -556,14 +757,15 @@ def _mend_kda(rows: list[dict], team: tuple) -> None:
         rows[i]["kda"] = other
 
 
-def _settled(values: list):
+def _settled(values: list, read_only: bool = False):
     """The value the frames agree on: read by more than half the frames that read one, and by two at least when more
-    than one frame was read."""
+    than one frame was read (read_only: when more than one frame read one)."""
     votes = Counter(_hashable(v) for v in values if v is not None)
     if not votes:
         return None
     value, n = votes.most_common(1)[0]
-    if n * 2 <= sum(votes.values()) or (len(values) > 1 and n < 2):
+    frames = sum(votes.values()) if read_only else len(values)
+    if n * 2 <= sum(votes.values()) or (frames > 1 and n < 2):
         return None
     return value
 
