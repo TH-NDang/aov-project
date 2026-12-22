@@ -69,9 +69,10 @@
   display: grid;
   gap: 10px;
 }
+/* Dashed, so the two branches read as halves of one part; a plain rule starts a new part. */
 .wiki-build-overview-side + .wiki-build-overview-side {
   margin-top: 4px;
-  border-top: 1px solid var(--aov-line);
+  border-top: 1px dashed var(--aov-line-strong);
   padding-top: 14px;
 }
 .wiki-build-overview-side > h3 {
