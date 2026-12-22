@@ -664,17 +664,21 @@ function renderRedirectPage(page: StaticPage, siteUrl: string) {
 `
 }
 
+/** A page of the Wiki, or the template of one, with its language, title and head describing `meta`. */
+export function describePage(html: string, meta: PageMeta, siteUrl: string, extra?: string) {
+  const inLanguage = html.replace(/<html lang="[^"]*"/, () => `<html lang="${escapeHtml(meta.locale)}"`)
+  return replaceBetween(
+    replaceBetween(inLanguage, /<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(meta.title)}</title>`, "title"),
+    /<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/,
+    `<!-- seo:head -->\n    ${renderHead(meta, siteUrl)}${extra ? `\n    ${extra}` : ""}\n    <!-- /seo:head -->`,
+    "head marker",
+  )
+}
+
 /** The app replaces the body when it starts, so what is written here is only ever read without JavaScript. */
 export function renderStaticPage(template: string, page: StaticPage, siteUrl: string) {
   if (page.redirect) return renderRedirectPage(page, siteUrl)
-  let html = template.replace(/<html lang="[^"]*"/, () => `<html lang="${escapeHtml(page.meta.locale)}"`)
-  html = replaceBetween(html, /<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(page.meta.title)}</title>`, "title")
-  html = replaceBetween(
-    html,
-    /<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/,
-    `<!-- seo:head -->\n    ${renderHead(page.meta, siteUrl)}${page.head ? `\n    ${page.head}` : ""}\n    <!-- /seo:head -->`,
-    "head marker",
-  )
+  const html = describePage(template, page.meta, siteUrl, page.head)
   return replaceBetween(html, /<!-- seo:body -->/, page.body, "body marker")
 }
 

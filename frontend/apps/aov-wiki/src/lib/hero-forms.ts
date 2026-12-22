@@ -160,6 +160,16 @@ export function libraryHeroes(heroes: readonly HeroListItem[]): HeroListItem[] {
 }
 
 /**
+ * The hero an address of the Build page names. A build is for one form of a hero with forms (ADR-024), so the code of
+ * the hero holding them names its first form.
+ */
+export function buildHeroOf(heroes: readonly HeroListItem[], name?: string): HeroListItem | undefined {
+  const library = libraryHeroes(heroes)
+  const holder = heroes.find((hero) => hero.forms?.length && (hero.code === name || hero.id === name))
+  return library.find((hero) => (holder ? hero.id === holder.forms![0]!.id : namesHero(hero, name)))
+}
+
+/**
  * A list of heroes, some of them forms standing on their own, with each hero's forms next to each other in the game's
  * order, where the first of them stands (owner 11/12/2026).
  */

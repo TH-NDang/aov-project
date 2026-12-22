@@ -109,7 +109,7 @@ fi
 changes=$(tr ' ' '\n' <<<"$changes")
 changed() { grep -qE "$1" <<<"$changes"; }
 stack=false wiki=false community=false web=false keycloak=false proxy_image=false caddyfile=false page_reader=false
-image_reader=false
+image_reader=false share_cards=false
 changed '^(everything/|infra/compose\.yaml|infra/postgres/)' && stack=true
 changed '^(everything/|backend/wiki-service/(src/|pom\.xml|Dockerfile|\.mvn/|mvnw$))' && wiki=true
 changed '^(everything/|backend/community-service/)' && community=true
@@ -122,14 +122,16 @@ changed '^(everything/|infra/page-reader/)' && page_reader=true
 changed '^(everything/|infra/image-reader/)' && image_reader=true
 # Compose settings may change any service: the backends and the frontends follow at no cost.
 if $stack; then wiki=true community=true web=true page_reader=true image_reader=true; fi
+# It runs from the web image.
+if $web; then share_cards=true; fi
 
 log "Updating to $short: stack=$stack wiki=$wiki community=$community web=$web keycloak=$keycloak" \
-    "proxy-image=$proxy_image caddyfile=$caddyfile page-reader=$page_reader image-reader=$image_reader"
+    "proxy-image=$proxy_image caddyfile=$caddyfile page-reader=$page_reader image-reader=$image_reader share-cards=$share_cards"
 git -C "$repo" checkout --quiet --detach "$target"
 
 # A service that a commit adds is first deployed by the script of an older commit, which does not know it, and later
-# updates skip it while its files stay the same. So the page and image readers are also started whenever the target has
-# them and no container of them exists yet.
+# updates skip it while its files stay the same. So the page and image readers and share-cards are also started whenever
+# the target has them and no container of them exists yet.
 if ! $page_reader && grep -q '^  page-reader:$' compose.yaml && [ -z "$(docker compose ps --all --quiet page-reader || true)" ]; then
     page_reader=true
     log "page-reader: no container yet, so it is started too."
@@ -138,6 +140,11 @@ if ! $image_reader && grep -q '^  image-reader:$' compose.yaml &&
     [ -z "$(docker compose ps --all --quiet image-reader || true)" ]; then
     image_reader=true
     log "image-reader: no container yet, so it is started too."
+fi
+if ! $share_cards && grep -q '^  share-cards:$' compose.yaml &&
+    [ -z "$(docker compose ps --all --quiet share-cards || true)" ]; then
+    share_cards=true
+    log "share-cards: no container yet, so it is started too."
 fi
 
 # Images: those CI pushed for this commit (.github/workflows/images.yml), otherwise built here while the old containers
@@ -248,6 +255,11 @@ if $web || $wiki; then
     # A failed run keeps the pages of the running release; a new release goes out without pages (ADR-022, addendum of
     # 19/11/2026). The job says which, and the update goes on either way.
     docker compose run --rm --no-deps wiki-prerender || log "wiki-prerender failed; see above for what the Wiki serves."
+fi
+# After the pages it describes. Caddy serves the Build page itself while this service is away, so it is simply replaced.
+if $share_cards && grep -q '^  share-cards:$' compose.yaml; then
+    docker compose up --detach --no-deps --wait share-cards ||
+        log "share-cards did not become healthy; shared builds show the site's ordinary preview until it does."
 fi
 
 if $proxy_image; then
