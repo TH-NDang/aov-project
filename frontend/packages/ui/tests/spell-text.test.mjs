@@ -1,6 +1,13 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { spellChargesText, spellCooldownText, spellKeepsCharges, spellSummary } from "../src/lib/spell-text.ts"
+import {
+  spellChargesText,
+  spellCooldownText,
+  spellEffectLines,
+  spellKeepsCharges,
+  spellRichLine,
+  spellTextParts,
+} from "../src/lib/spell-text.ts"
 
 test("a cooldown of a minute or more also reads in minutes", () => {
   assert.equal(spellCooldownText(10, "vi-VN"), "10 giây")
@@ -9,10 +16,72 @@ test("a cooldown of a minute or more also reads in minutes", () => {
   assert.equal(spellCooldownText(null, "vi-VN"), "Chưa rõ hồi chiêu")
 })
 
-test("a card leaves out the cooldown the game writes before what the talent does", () => {
-  assert.equal(spellSummary("120 giây hồi chiêu: trở thành bất khả xâm phạm.", 120), "Trở thành bất khả xâm phạm.")
-  assert.equal(spellSummary("Lập tức biến. Hồi chiêu: 120 giây.", 120), "Lập tức biến. Hồi chiêu: 120 giây.")
-  assert.equal(spellSummary(null, null), "")
+test("each line of the text is one effect, without the cooldown the clock already states", () => {
+  assert.deepEqual(
+    spellEffectLines("Giảm 20% sát thương.\nTăng 20% miễn thương.\nKéo dài 4 giây.\nHồi chiêu: 90 giây.", {
+      cooldownSeconds: 90,
+    }),
+    ["Giảm 20% sát thương.", "Tăng 20% miễn thương.", "Kéo dài 4 giây."],
+  )
+  assert.deepEqual(spellEffectLines("Lập tức biến. Hồi chiêu: 120 giây.", { cooldownSeconds: 120 }), ["Lập tức biến."])
+  assert.deepEqual(spellEffectLines("120 giây hồi chiêu: trở thành bất khả xâm phạm.", { cooldownSeconds: 120 }), [
+    "Trở thành bất khả xâm phạm.",
+  ])
+  assert.deepEqual(spellEffectLines("Chỉ có trong S1/2026. 90 giây hồi chiêu: Tạo lá chắn.", { cooldownSeconds: 90 }), [
+    "Chỉ có trong S1/2026. Tạo lá chắn.",
+  ])
+  assert.deepEqual(spellEffectLines(null, { cooldownSeconds: null }), [])
+})
+
+test("a cooldown that differs from the recorded one stays in the text, so the mismatch is seen", () => {
+  assert.deepEqual(spellEffectLines("Lập tức biến. Hồi chiêu: 120 giây.", { cooldownSeconds: 90 }), [
+    "Lập tức biến. Hồi chiêu: 120 giây.",
+  ])
+})
+
+test("the charges leave the text only when the entry records the same numbers", () => {
+  const text = "Làm choáng trong 1 giây.\nMỗi 45 giây dự trữ 1 lần, tối đa dự trữ 2 lần.\nHồi chiêu: 10 giây."
+  assert.deepEqual(spellEffectLines(text, { cooldownSeconds: 10, maxCharges: 2, chargeRechargeSeconds: 45 }), [
+    "Làm choáng trong 1 giây.",
+  ])
+  assert.deepEqual(spellEffectLines(text, { cooldownSeconds: 10, maxCharges: 2, chargeRechargeSeconds: 40 }), [
+    "Làm choáng trong 1 giây.",
+    "Mỗi 45 giây dự trữ 1 lần, tối đa dự trữ 2 lần.",
+  ])
+})
+
+test("a line break inside a sentence does not start a new effect", () => {
+  assert.deepEqual(
+    spellEffectLines("120 giây hồi chiêu: Trở thành bất\nkhả xâm phạm và bất động trong\n1.5 giây.", {
+      cooldownSeconds: 120,
+    }),
+    ["Trở thành bất khả xâm phạm và bất động trong 1.5 giây."],
+  )
+})
+
+test("figures keep their unit and what stands in brackets is told apart", () => {
+  assert.deepEqual(
+    spellTextParts("Giảm 28 (+2 mỗi cấp tướng) giáp trong 2.5 giây.").map(({ kind, text }) => [kind, text]),
+    [
+      ["text", "Giảm "],
+      ["figure", "28"],
+      ["text", " "],
+      ["aside", "(+2 mỗi cấp tướng)"],
+      ["text", " giáp trong "],
+      ["figure", "2.5 giây"],
+      ["text", "."],
+    ],
+  )
+  const figures = (line) => spellTextParts(line).flatMap(({ kind, text }) => (kind === "figure" ? [text] : []))
+  assert.deepEqual(figures("Hồi 5%–10% máu trong phạm vi 2.5m."), ["5%–10%", "2.5m"])
+  assert.deepEqual(figures("Chỉ có trong mùa S1/2026."), [])
+})
+
+test("rich text gets the same emphasis around its links, never inside them", () => {
+  assert.equal(
+    spellRichLine("Tăng 30% <ref=term:toc-chay>tốc chạy 2</ref> (cả nhóm)."),
+    "Tăng <b>30%</b> <ref=term:toc-chay>tốc chạy 2</ref> <muted>(cả nhóm)</muted>.",
+  )
 })
 
 test("only a talent with more than one charge tells how many it keeps and how often one comes back", () => {

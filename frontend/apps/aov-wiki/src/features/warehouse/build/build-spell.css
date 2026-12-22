@@ -58,8 +58,8 @@
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-.wiki-build-spell-read p {
-  margin: 0;
+.wiki-build-spell-effects {
+  margin-top: 4px;
   font: var(--wiki-type-body);
   color: var(--aov-text-soft);
 }
