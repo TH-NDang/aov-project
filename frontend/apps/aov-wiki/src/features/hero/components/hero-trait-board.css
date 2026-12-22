@@ -66,14 +66,6 @@
 .wiki-trait-name {
   font: var(--wiki-type-category);
 }
-.wiki-trait-of {
-  margin-left: auto;
-  padding-right: 16px;
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .wiki-trait-mark {
   display: grid;
   width: 100%;
@@ -105,8 +97,5 @@
   }
   .wiki-trait-slot > small {
     font-size: 11px;
-  }
-  .wiki-trait-of {
-    display: none;
   }
 }

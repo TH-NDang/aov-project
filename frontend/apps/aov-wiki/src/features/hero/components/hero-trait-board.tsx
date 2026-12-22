@@ -71,7 +71,6 @@ export function HeroTraitBoard({ hero, onOpenSkill }: BoardProps) {
                       <Icon size={22} />
                       <span className="sr-only">{text(group.vi, group.en)}: </span>
                       <span className="wiki-trait-name">{text(info.shortVi, info.shortEn)}</span>
-                      <span className="wiki-trait-of">{text(`${trait.of} tướng`, `${trait.of} heroes`)}</span>
                     </button>
                   </TraitHeroes>
                 </th>
