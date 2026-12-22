@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties } from "react"
+import { useId, useState, type CSSProperties, type ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
@@ -82,7 +82,16 @@ export function StatLevel({ id, level, onChange }: { id: string; level: number; 
  * comparison with the other heroes, the rest of the stats and their caps open in a sheet of their own, so the overview
  * stays short.
  */
-export function HeroStatPanel({ hero, framed = false }: { hero: HeroDetail; framed?: boolean }) {
+export function HeroStatPanel({
+  hero,
+  framed = false,
+  children,
+}: {
+  hero: HeroDetail
+  framed?: boolean
+  /** Other ways on, beside the one to the comparison. */
+  children?: ReactNode
+}) {
   const scope = useWikiContext()
   const text = useWikiText()
   const rules = useQuery(heroStatRulesQuery())
@@ -92,7 +101,7 @@ export function HeroStatPanel({ hero, framed = false }: { hero: HeroDetail; fram
   const own = hero.content.combatStats?.values
   const roles = hero.content.profile?.roles ?? []
   const keys = mainStatKeys(roles, (key) => statOf(key, own, rules.data)?.baseValue)
-  if (!keys.length) return null
+  if (!keys.length) return <>{children}</>
   const stats = keys.map((key) => ({ key, stat: statOf(key, own, rules.data)!, info: heroStatInfo(key)! }))
   const grows = growsWithLevel(stats.map((entry) => entry.stat))
 
@@ -106,9 +115,9 @@ export function HeroStatPanel({ hero, framed = false }: { hero: HeroDetail; fram
     >
       <header className="wiki-stat-panel-head">
         <h3 id="wiki-stat-panel-title">{text("Chỉ số", "Stats")}</h3>
+        {grows && <StatLevel id={levelId} level={level} onChange={setLevel} />}
         {grows ? <StatLevelValue level={level} sliderId={levelId} /> : <span>{text("Cấp 1", "Level 1")}</span>}
       </header>
-      {grows && <StatLevel id={levelId} level={level} onChange={setLevel} />}
       <dl className="wiki-stat-grid">
         {stats.map(({ key, stat, info }) => {
           const Icon = gameplayIcons[info.icon]
@@ -130,11 +139,13 @@ export function HeroStatPanel({ hero, framed = false }: { hero: HeroDetail; fram
           )
         })}
       </dl>
-      <button type="button" className="wiki-stat-open" onClick={() => setOpen(true)}>
-        <WikiIcon name="stats" size={16} />
-        {text("So với tướng khác", "Compare with other heroes")}
-        <WikiIcon name="chevronRight" size={14} />
-      </button>
+      <div className="wiki-stat-ways">
+        <button type="button" className="wiki-stat-open" onClick={() => setOpen(true)}>
+          <WikiIcon name="stats" size={16} />
+          {text("So với tướng khác", "Compare with other heroes")}
+        </button>
+        {children}
+      </div>
       <HeroStatSheet hero={hero} open={open} onOpenChange={setOpen} level={level} onLevel={setLevel} />
     </section>
   )

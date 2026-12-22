@@ -3,7 +3,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useCallback, useState } from "react"
 import { Link } from "react-router"
 import { ChangeDisclosure, ChangeKind, ChangeList } from "../../components/change-list"
-import { ChangeReason } from "../../components/change-reason"
+import { ChangeReason, reasonCovers } from "../../components/change-reason"
 import { ChangeTag } from "../../components/change-tag"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
@@ -22,8 +22,6 @@ export interface HeroEntry {
   kind?: string | null
   /** The round head picture. */
   image?: string
-  /** The tall card picture, for the head of the page. */
-  portrait?: string
   /** The splash art, washed across the top of the hero's card. */
   splash?: string
   row: PatchChangeRow
@@ -39,6 +37,9 @@ export interface HeroEntry {
   holder?: string
   formOrder?: number
 }
+
+/** A patch of this many heroes or fewer is read through; a longer one offers to show one kind of change alone. */
+const READ_THROUGH = 8
 
 function HeroNotes({
   entry,
@@ -122,7 +123,9 @@ function HeroNotes({
         )}
       </header>
       <div className="wiki-patch-hero-body">
-        {showSummary && entry.summary && <p lang={row.actualLocale ?? undefined}>{entry.summary}</p>}
+        {showSummary && entry.summary && !reasonCovers(row.reason, entry.summary) && (
+          <p lang={row.actualLocale ?? undefined}>{entry.summary}</p>
+        )}
         <ChangeReason reason={row.reason} />
         {count > 0 && (
           <ChangeDisclosure count={count} open={open} onToggle={onToggle} onLongChange={onLongChange}>
@@ -131,14 +134,12 @@ function HeroNotes({
               hero={hero}
               overallKind={kind}
               kindMark={(change) => <ChangeTag kind={change} />}
-              skillAction={
+              skillLink={
                 hero && page
-                  ? (key) => (
+                  ? (key, _skill, heading) => (
                       <Link className="wiki-change-skill-link" to={abilities(key)}>
-                        {layout === "compact"
-                          ? text("Xem kỹ năng", "See ability")
-                          : text("Xem kỹ năng đầy đủ", "See full ability")}
-                        <WikiIcon name="arrow" size={14} />
+                        {heading}
+                        <WikiIcon name="chevronRight" size={14} />
                       </Link>
                     )
                   : undefined
@@ -152,7 +153,7 @@ function HeroNotes({
 }
 
 /**
- * The heroes of a patch: a chip per kind of change that shows only those heroes, a way to open every long list of
+ * The heroes of a patch: in a long patch a chip per kind of change that shows only those heroes, a way to open every long list of
  * changes at once, and a card per hero with its splash art washed across its head.
  */
 export function PatchHeroes({
@@ -219,7 +220,7 @@ export function PatchHeroes({
           </button>
         )}
       </header>
-      {kinds.length > 1 && (
+      {kinds.length > 1 && heroes.length > READ_THROUGH && (
         <div className="wiki-patch-filter" role="group" aria-label={text("Lọc theo loại thay đổi", "Filter by kind")}>
           <button type="button" aria-pressed={!kindFilter} onClick={() => setKindFilter(null)}>
             {text("Tất cả", "All")} <b>{heroes.length}</b>
