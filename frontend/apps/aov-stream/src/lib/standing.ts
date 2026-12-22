@@ -60,6 +60,15 @@ const LANE_PLAYERS: Record<Lane, readonly [string, string]> = {
 export const peersText = ({ lane, players }: Pick<PlayerPeers, "lane" | "players">, text: Say) =>
   `${players - 1} ${text(LANE_PLAYERS[lane][0], LANE_PLAYERS[lane][1])}`
 
+/** Who those players are, and why it is them. */
+export const peersTold = (peers: Pick<PlayerPeers, "lane" | "players">, text: Say) => ({
+  label: text(
+    `${peersText(peers, text)} khác đã có số của ít nhất ${LEAST_GAMES} ván`,
+    `The ${peersText(peers, text)} with at least ${LEAST_GAMES} games read`,
+  ),
+  line: text("Chỉ so người cùng đường, vì mỗi đường một vai trò", "Only within a lane, as each lane has its own job"),
+})
+
 const STEP_WORDS: readonly (readonly [string, string])[] = [
   ["rất thấp", "very low"],
   ["thấp", "low"],
@@ -77,18 +86,20 @@ const DEATH_WORDS: readonly (readonly [string, string])[] = [
 
 /**
  * A standing as a reader takes it in: `step` out of `STEPS`, the higher the better, so few deaths stand high; its
- * `word`; and `label` with how many of the others the player does better than.
+ * `word`; `share`, the percentage of the others the player does better than; and `label` with how many those are.
  */
 export function standingTold(peers: PlayerPeers, figure: StandingFigure, text: Say) {
   const fewer = figure === "deaths"
   const beaten = fewer ? peers[figure].above : peers[figure].below
   const others = peers.players - 1
-  const step = Math.min(STEPS, Math.floor((beaten / Math.max(1, others)) * STEPS) + 1)
+  const step = Math.min(STEPS, Math.floor((beaten * STEPS) / others) + 1)
   const [vi, en] = (fewer ? DEATH_WORDS : STEP_WORDS)[step - 1]!
   const [viPlayers, enPlayers] = LANE_PLAYERS[peers.lane]
   return {
     step,
     word: text(vi, en),
+    // A share just under the next step is not rounded up into it.
+    share: Math.min(Math.round((beaten * 100) / others), step === STEPS ? 100 : (step * 100) / STEPS - 1),
     label: fewer
       ? text(
           `Chết ít hơn ${beaten} trong ${others} ${viPlayers} khác`,

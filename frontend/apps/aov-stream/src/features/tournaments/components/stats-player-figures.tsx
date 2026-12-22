@@ -1,21 +1,20 @@
-import { useMemo, type ReactNode } from "react"
+import { useMemo } from "react"
 import { Link } from "react-router"
-import { Kda, KdaWord } from "../../../components/score-per-game"
 import { StatLevel } from "../../../components/stat-level"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { speaksFor } from "../../../lib/end-stats"
 import { seasonTally, type PlayerSeason, type SeasonGame } from "../../../lib/player-lines"
-import { scoreParts } from "../../../lib/score-words"
-import { lanePeers, peersText } from "../../../lib/standing"
+import { scoreParts, winsTold } from "../../../lib/score-words"
+import { lanePeers, peersText, peersTold } from "../../../lib/standing"
 import { statsHref } from "../../../lib/statistics-routes"
 import type { StatsData } from "./stats-data"
 
-/** One figure of the head: a large number, the word under it, and what it counts in a tip. */
-function Figure({ value, unit, tip }: { value: ReactNode; unit: string; tip: string }) {
+/** One figure of the head: a large number, the word under it, and in a tip what it counts and how it is worked out. */
+function Figure({ value, unit, tip, line }: { value: string; unit: string; tip: string; line?: string }) {
   return (
-    <Tip label={tip}>
+    <Tip label={tip} line={line}>
       <span className="tn-player-figure" tabIndex={0}>
         <b>{value}</b>
         <small>{unit}</small>
@@ -39,33 +38,19 @@ export function PlayerFigures({
 }) {
   const { text, languageTag } = useStreamLocale()
   const tally = useMemo(() => seasonTally(played), [played])
-  const told = speaksFor(tally.scored, tally.games)
+  const scored = speaksFor(tally.scored, tally.games)
   const peers = useMemo(() => lanePeers(feed, line.playerId), [feed, line.playerId])
   const number = (value: number) => value.toLocaleString(languageTag)
   const scope = period?.key
   return (
-    <div className="tn-player-figures" data-told={told || undefined}>
-      {told && (
-        <>
-          {scoreParts(tally, text, languageTag).map(({ key, name, value, tip }) => (
-            <div key={key}>
-              <Figure value={value} unit={name} tip={tip} />
-              {peers && <StatLevel peers={peers} figure={key} />}
-            </div>
-          ))}
-          <div>
-            <span className="tn-player-figure">
-              <b>
-                <Kda numbers={tally} />
-              </b>
-              <small>
-                <KdaWord />
-              </small>
-            </span>
-            {peers && <StatLevel peers={peers} figure="kda" />}
+    <div className="tn-player-figures" data-told={scored || undefined}>
+      {scored &&
+        scoreParts(tally, text, languageTag).map(({ key, name, value, told }) => (
+          <div key={key}>
+            <Figure value={value} unit={name} tip={told.label} line={told.line} />
+            {peers && <StatLevel peers={peers} figure={key} />}
           </div>
-        </>
-      )}
+        ))}
       <Figure
         value={number(line.games)}
         unit={text("ván", "games")}
@@ -78,6 +63,7 @@ export function PlayerFigures({
           `Thắng ${number(line.wins)}, thua ${number(line.games - line.wins)} ván`,
           `Won ${number(line.wins)}, lost ${number(line.games - line.wins)} games`,
         )}
+        line={winsTold(line, text, languageTag)?.label}
       />
       <Figure
         value={number(line.mvps)}
@@ -93,9 +79,16 @@ export function PlayerFigures({
         {text(`Xem ${number(line.games)} ván`, `See ${number(line.games)} games`)}
         <StreamIcon name="chevronRight" size={15} />
       </Link>
-      {told && peers && (
+      {scored && peers && (
         <p className="tn-player-peers">
-          {text(`Mức so với ${peersText(peers, text)} trong giải`, `Set against the ${peersText(peers, text)} here`)}
+          <Tip {...peersTold(peers, text)}>
+            <span>
+              {text(
+                `Mức so với ${peersText(peers, text)} trong giải`,
+                `Set against the ${peersText(peers, text)} here`,
+              )}
+            </span>
+          </Tip>
         </p>
       )}
     </div>

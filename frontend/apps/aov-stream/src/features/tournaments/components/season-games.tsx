@@ -11,6 +11,7 @@ import { stageName } from "../../../lib/match-labels"
 import { matchRound } from "../../../lib/match-schedule"
 import { dayMonth } from "../../../lib/match-time"
 import type { LaneFoe, SeasonGame } from "../../../lib/player-lines"
+import { scoreText } from "../../../lib/score-words"
 import { clock } from "../../../lib/tournament-model"
 import { useFold } from "../../../lib/use-fold"
 import { HeroPortrait } from "./hero-portrait"
@@ -85,14 +86,14 @@ function GameRow({
   const length = game.seconds ? clock(game.seconds) : null
   const result = won == null ? null : won ? text("Thắng", "Won") : text("Thua", "Lost")
   const { kills, deaths, assists } = pick.stats ?? {}
-  const score = [kills, deaths, assists].every((value) => value != null) ? [kills, deaths, assists] : null
+  const score = kills != null && deaths != null && assists != null ? { kills, deaths, assists } : null
   const said = [
     result,
     text(`gặp ${team?.name ?? short}`, `against ${team?.name ?? short}`),
     text(`với ${pick.hero.name}`, `with ${pick.hero.name}`),
     round,
     number,
-    score && `K/D/A ${score.join("/")}`,
+    score && scoreText(score, text, languageTag),
     mvp ? "MVP" : null,
   ]
   return (
@@ -143,8 +144,8 @@ function GameRow({
       {told && (
         <span className="tn-season-score">
           {score && (
-            <Tip label={text("Hạ gục / Chết / Hỗ trợ", "Kills / Deaths / Assists")}>
-              <span>{score.join("/")}</span>
+            <Tip label={scoreText(score, text, languageTag)}>
+              <span>{`${score.kills}/${score.deaths}/${score.assists}`}</span>
             </Tip>
           )}
         </span>

@@ -4,74 +4,65 @@ import { useQuery } from "@tanstack/react-query"
 import type { PlayerNumbers as Numbers } from "@aov/community-contracts"
 import { perGame, speaksFor } from "../lib/end-stats"
 import { gamesText } from "../lib/feed-words"
-import { kdaRule, scoreParts } from "../lib/score-words"
+import { countsTold, damageTold, scoreParts, winsTold, type Told } from "../lib/score-words"
 import { statsHref } from "../lib/statistics-routes"
-import { peersText, type StandingFigure } from "../lib/standing"
+import type { StandingFigure } from "../lib/standing"
 import { playerStatisticsQuery } from "../lib/tournament-api"
 import { FoldButton } from "./fold-button"
 import { RecordedCompetitionName } from "./competition-name"
-import { Kda, ScorePerGame, useFigures } from "./score-per-game"
+import { DamagePerGame, Explained, Kda, ScorePerGame, useFigures, WonShare } from "./score-per-game"
 import { StatLevel } from "./stat-level"
+import { StatNote } from "./stat-note"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
-import { Tip } from "./stream-tip"
 import "./player-numbers.css"
 
 /** Heroes and competitions listed before the rest unfold. */
 const SHOWN = 6
 
-/** Says how many games an average is taken over. */
-function useOver() {
-  const { text, languageTag } = useStreamLocale()
-  return (count: number) => {
-    const read = gamesText(count, text, languageTag)
-    return text(`Tính trên ${read} có số cuối ván`, `Over the ${read} with end of game numbers`)
-  }
-}
-
-/** A figure of the whole; `rule` says how it is worked out, and one that is not `shown` is left out. */
+/**
+ * A figure of the whole: `rule` says in a few signs how it is worked out and `told` what it means and the counts it comes
+ * from. One that is not `shown` is left out.
+ */
 type Tile = {
   key: string
   name: string
   rule?: string
-  value: ReactNode
-  tip?: string
+  value: string
+  told: Told | null
   shown?: boolean
   /** What it is set against the others of the lane by. */
   standing?: StandingFigure
 }
 
 /** Which figures the player's games tell: the lists keep a column for each of these. */
-type Told = { kda: boolean; dealt: boolean }
+type Columns = { kda: boolean; dealt: boolean }
 
 /**
  * One line of a list: what it is about, then its games and wins, and where any game of the player tells them the KDA
  * and the damage per game. A line whose games tell a figure too seldom leaves its place empty: most of a long career
  * was never read, and dashes down the whole list would say no more.
  */
-function Line({ head, numbers, told }: { head: ReactNode; numbers: Numbers; told: Told }) {
+function Line({ head, numbers, columns }: { head: ReactNode; numbers: Numbers; columns: Columns }) {
   const { text, languageTag } = useStreamLocale()
-  const figures = useFigures()
-  const over = useOver()
   const kda = speaksFor(numbers.scored, numbers.games)
   const dealt = speaksFor(numbers.dealtGames, numbers.games)
-  const won = figures.percent(numbers.games ? numbers.wins / numbers.games : null)
   return (
-    <li className="pn-line" data-kda={told.kda || undefined} data-dealt={told.dealt || undefined}>
+    <li className="pn-line" data-kda={columns.kda || undefined} data-dealt={columns.dealt || undefined}>
       <span className="pn-line-head">{head}</span>
       <span className="pn-line-games">
         {gamesText(numbers.games, text, languageTag)}
-        <small>{text(`thắng ${won}`, `${won} won`)}</small>
+        <small>
+          <WonShare numbers={numbers} />
+        </small>
       </span>
-      {told.kda && (
+      {columns.kda && (
         <span className="pn-line-kda">
           {kda && (
             <>
-              <Tip label={over(numbers.scored)}>
-                <b>
-                  <ScorePerGame numbers={numbers} />
-                </b>
-              </Tip>
+              <b>
+                <ScorePerGame numbers={numbers} />
+              </b>
               <small>
                 <Kda numbers={numbers} named />
               </small>
@@ -79,17 +70,17 @@ function Line({ head, numbers, told }: { head: ReactNode; numbers: Numbers; told
           )}
         </span>
       )}
-      {told.dealt && (
-        <Tip label={dealt ? over(numbers.dealtGames) : null}>
-          <span className="pn-line-dealt">
-            {dealt && (
-              <>
-                <b>{figures.whole(perGame(numbers.damageDealt, numbers.dealtGames))}</b>
-                <small>{text("gây ra / ván", "dealt / game")}</small>
-              </>
-            )}
-          </span>
-        </Tip>
+      {columns.dealt && (
+        <span className="pn-line-dealt">
+          {dealt && (
+            <>
+              <b>
+                <DamagePerGame numbers={numbers} way="dealt" />
+              </b>
+              <small>{text("gây ra / ván", "dealt / game")}</small>
+            </>
+          )}
+        </span>
       )}
     </li>
   )
@@ -125,16 +116,13 @@ function Folded<T>({
 export function PlayerNumbers({
   playerId,
   className = "",
-  heading,
 }: {
   playerId: string
   /** Places the part on its page. */
   className?: string
-  heading: (title: string, note: string | null) => ReactNode
 }) {
   const { text, languageTag } = useStreamLocale()
   const figures = useFigures()
-  const over = useOver()
   const query = useQuery(playerStatisticsQuery(playerId))
   const statistics = query.data
   if (!statistics || !statistics.total.games) return null
@@ -142,48 +130,53 @@ export function PlayerNumbers({
   const scored = speaksFor(total.scored, total.games)
   const dealt = speaksFor(total.dealtGames, total.games)
   const taken = speaksFor(total.takenGames, total.games)
-  const read = Math.max(total.scored, total.dealtGames, total.takenGames)
-  const say = (count: number) => gamesText(count, text, languageTag)
+  const counted = countsTold(
+    { games: total.games, heroes: heroes.length, competitions: competitions.length },
+    text,
+    languageTag,
+  )
   // What the end screens tell comes first: it is what a player is weighed by.
   const tiles: Tile[] = [
     ...scoreParts(total, text, languageTag).map((part): Tile => ({ ...part, shown: scored, standing: part.key })),
     {
-      key: "kda",
-      name: "KDA",
-      standing: "kda" as const,
-      rule: kdaRule(text),
-      value: <Kda numbers={total} />,
-      shown: scored,
-    },
-    {
       key: "dealt",
       name: text("Sát thương gây ra / ván", "Damage dealt per game"),
       value: figures.whole(perGame(total.damageDealt, total.dealtGames)),
+      told: damageTold(total, "dealt", text, languageTag),
       shown: dealt,
-      tip: over(total.dealtGames),
     },
     {
       key: "taken",
       name: text("Sát thương nhận / ván", "Damage taken per game"),
       value: figures.whole(perGame(total.damageTaken, total.takenGames)),
+      told: damageTold(total, "taken", text, languageTag),
       shown: taken,
-      tip: over(total.takenGames),
     },
-    { key: "games", name: text("Ván đã chơi", "Games played"), value: total.games.toLocaleString(languageTag) },
-    { key: "wins", name: text("Tỉ lệ thắng", "Win rate"), value: figures.percent(total.wins / total.games) },
-    { key: "heroes", name: text("Tướng đã dùng", "Heroes used"), value: heroes.length.toLocaleString(languageTag) },
+    {
+      key: "games",
+      name: text("Ván đã chơi", "Games played"),
+      value: total.games.toLocaleString(languageTag),
+      told: counted.games,
+    },
+    {
+      key: "wins",
+      name: text("Tỉ lệ thắng", "Win rate"),
+      value: figures.percent(total.wins / total.games),
+      told: winsTold(total, text, languageTag),
+    },
+    {
+      key: "heroes",
+      name: text("Tướng đã dùng", "Heroes used"),
+      value: heroes.length.toLocaleString(languageTag),
+      told: counted.heroes,
+    },
     {
       key: "competitions",
       name: text("Giải có số liệu", "Tournaments counted"),
       value: competitions.length.toLocaleString(languageTag),
+      told: counted.competitions,
     },
   ].filter((tile) => tile.shown !== false)
-  const note = [
-    (scored || dealt || taken) &&
-      read < total.games &&
-      text(`số cuối ván từ ${say(read)}`, `end of game numbers from ${say(read)}`),
-    scored && peers && text(`so với ${peersText(peers, text)}`, `set against ${peersText(peers, text)}`),
-  ].filter(Boolean)
   // Three numbers with strokes between them say nothing by themselves, so each list names them once over its lines.
   const head = (id: string, title: string) => (
     <div className="pn-head">
@@ -197,23 +190,39 @@ export function PlayerNumbers({
   )
   return (
     <section className={`pn ${className}`}>
-      {heading(text("Thống kê thi đấu", "Match statistics"), note.length ? note.join(", ") : null)}
+      <div className="tn-heading" data-flush="">
+        <h2>
+          {text("Thống kê thi đấu", "Match statistics")}{" "}
+          {(scored || dealt || taken) && (
+            <StatNote
+              what={text("số cuối ván", "end of game numbers")}
+              read={Math.max(total.scored, total.dealtGames, total.takenGames)}
+              games={total.games}
+              peers={scored ? peers : null}
+            />
+          )}
+        </h2>
+      </div>
       <dl className="pn-tiles" data-count={tiles.length}>
         {tiles.map((tile) => (
-          <Tip key={tile.key} label={tile.tip}>
-            <div data-tile={tile.key}>
-              <dt>
+          <div key={tile.key} data-tile={tile.key}>
+            <dt>
+              <Explained told={tile.told}>
                 {tile.name}
                 {tile.rule && <small>{tile.rule}</small>}
-              </dt>
-              <dd>{tile.value}</dd>
-              {tile.standing && peers && (
-                <dd className="pn-level" data-level-row={tile.key === "kda" || undefined}>
-                  <StatLevel peers={peers} figure={tile.standing} />
-                </dd>
-              )}
-            </div>
-          </Tip>
+              </Explained>
+            </dt>
+            <dd>
+              <Explained told={tile.told} focus>
+                {tile.value}
+              </Explained>
+            </dd>
+            {tile.standing && peers && (
+              <dd className="pn-level" data-level-row={tile.key === "kda" || undefined}>
+                <StatLevel peers={peers} figure={tile.standing} />
+              </dd>
+            )}
+          </div>
         ))}
       </dl>
       <div className="pn-lists">
@@ -225,7 +234,7 @@ export function PlayerNumbers({
             line={(hero) => (
               <Line
                 key={hero.id ?? hero.name}
-                told={{ kda: scored, dealt }}
+                columns={{ kda: scored, dealt }}
                 numbers={hero.numbers}
                 head={
                   <>
@@ -245,7 +254,7 @@ export function PlayerNumbers({
             line={(competition) => (
               <Line
                 key={competition.id}
-                told={{ kda: scored, dealt }}
+                columns={{ kda: scored, dealt }}
                 numbers={competition.numbers}
                 head={
                   <Link to={statsHref(competition.id, { player: playerId })}>

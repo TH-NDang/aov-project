@@ -8,6 +8,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { sideFigures, type SideFigure } from "../../../lib/end-stats"
 import { laneName } from "../../../lib/feed-words"
+import { scoreText } from "../../../lib/score-words"
 import { LANES, referenceName, seriesSides } from "../../../lib/tournament-model"
 import { nicknameOf } from "./loadout-names"
 import { ReferenceArt } from "./reference-art"
@@ -103,7 +104,7 @@ function PlayerRow({
   seat: Participant
   most: { dealt: number; taken: number }
 }) {
-  const { text } = useStreamLocale()
+  const { text, languageTag } = useStreamLocale()
   const nickname = nicknameOf(game, seat)
   const hero = referenceName(game.catalog, "heroes", seat.hero, text("Chưa rõ tướng", "Hero not known"))
   const { stats } = seat
@@ -126,7 +127,11 @@ function PlayerRow({
         </small>
       </span>
       <span className="tn-numbers-kda">
-        <Tip label={text("Hạ gục / Chết / Hỗ trợ", "Kills / Deaths / Assists")}>
+        <Tip
+          label={
+            scored ? scoreText(scored, text, languageTag) : text("Hạ gục / Chết / Hỗ trợ", "Kills / Deaths / Assists")
+          }
+        >
           <strong>{kdaText(stats)}</strong>
         </Tip>
         {scored && (

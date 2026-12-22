@@ -1,12 +1,13 @@
 import { useMemo } from "react"
 import { Abbr } from "../../../components/abbr"
 import { EntityPageLink } from "../../../components/go-link"
-import { Kda, KdaWord, ScorePerGame, useFigures } from "../../../components/score-per-game"
+import { DamagePerGame, Explained, Kda, KdaWord, ScorePerGame, useFigures } from "../../../components/score-per-game"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { damageShareOf, heroTally, perGame, playerLines, sortPlayers } from "../../../lib/end-stats"
+import { damageShareOf, heroTally, playerLines, sortPlayers } from "../../../lib/end-stats"
 import { gamesText } from "../../../lib/feed-words"
 import type { FeedHero } from "../../../lib/game-feed"
+import { damageShareTold } from "../../../lib/score-words"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 import "./hero-numbers.css"
@@ -47,19 +48,21 @@ export function HeroNumbers({ data, hero }: { data: StatsData; hero: FeedHero })
     {
       key: "dealt",
       name: text("Sát thương gây ra mỗi ván", "Damage dealt per game"),
-      value: figures.whole(perGame(tally.damageDealt, tally.dealtGames)),
+      value: <DamagePerGame numbers={tally} way="dealt" />,
       games: tally.dealtGames,
     },
     {
       key: "taken",
       name: text("Sát thương nhận vào mỗi ván", "Damage taken per game"),
-      value: figures.whole(perGame(tally.damageTaken, tally.takenGames)),
+      value: <DamagePerGame numbers={tally} way="taken" />,
       games: tally.takenGames,
     },
     {
       key: "share",
       name: text("Phần sát thương của đội", "Share of team damage"),
-      value: figures.percent(damageShareOf(tally)),
+      value: (
+        <Explained told={damageShareTold(tally, text, languageTag)}>{figures.percent(damageShareOf(tally))}</Explained>
+      ),
       games: tally.shared,
     },
   ].filter((tile) => tile.games > 0)
@@ -117,8 +120,12 @@ export function HeroNumbers({ data, hero }: { data: StatsData; hero: FeedHero })
                     </span>
                   </th>
                   <td>{own.games.toLocaleString(languageTag)}</td>
-                  <td>{own.scored ? <ScorePerGame numbers={own} /> : "–"}</td>
-                  <td>{figures.whole(perGame(own.damageDealt, own.dealtGames))}</td>
+                  <td>
+                    <ScorePerGame numbers={own} />
+                  </td>
+                  <td>
+                    <DamagePerGame numbers={own} way="dealt" />
+                  </td>
                 </tr>
               )
             })}

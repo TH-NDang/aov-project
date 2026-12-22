@@ -153,18 +153,7 @@ export function ProfileCompetitionSummary({ profile }: { profile: CommunityProfi
   ))
   return (
     <>
-      {player && profile.entityId && (
-        <PlayerNumbers
-          playerId={profile.entityId}
-          heading={(title, note) => (
-            <div className="tn-heading" data-flush="">
-              <h2>
-                {title} {note && <small>{note}</small>}
-              </h2>
-            </div>
-          )}
-        />
-      )}
+      {player && profile.entityId && <PlayerNumbers playerId={profile.entityId} />}
       {player && played.length > 0 ? (
         <section className="cp-team-matches" aria-labelledby="profile-team-matches">
           <div className="tn-heading" data-flush="">

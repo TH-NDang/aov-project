@@ -175,17 +175,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
           />
         )}
       </ShelfPart>
-      <PlayerNumbers
-        playerId={id}
-        className="pt-part"
-        heading={(title, note) => (
-          <div className="tn-heading" data-flush="">
-            <h2>
-              {title} {note && <small>{note}</small>}
-            </h2>
-          </div>
-        )}
-      />
+      <PlayerNumbers playerId={id} className="pt-part" />
       {stints.length > 0 && (
         <Part title={text("Các đội đã thi đấu", "Teams")}>
           <ul className="pt-cards">

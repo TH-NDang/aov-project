@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { PlayerPeers, PlayerStats } from "@aov/community-contracts"
-import { lanePeers, peersText, standingTold } from "../src/lib/standing.ts"
+import { lanePeers, peersText, peersTold, standingTold } from "../src/lib/standing.ts"
 import { feedOf, five, type TestGame } from "./fixtures/lineups.ts"
 
 const vi = (words: string) => words
@@ -56,25 +56,35 @@ test("a standing is told in five steps, a word and the players it beats", () => 
   assert.deepEqual(standingTold(peers(27, 9), "kda", vi), {
     step: 4,
     word: "cao",
+    share: 75,
     label: "Cao hơn 27 trong 36 người đi rừng khác",
   })
   assert.deepEqual(standingTold(peers(0, 36), "kills", en), {
     step: 1,
     word: "very low",
+    share: 0,
     label: "Higher than 0 of the 36 other junglers",
   })
   assert.equal(standingTold(peers(36, 0), "assists", vi).step, 5)
   assert.equal(standingTold(peers(18, 18), "assists", vi).word, "trung bình")
+  // 59.5% of 74 others: one short of the fourth step, so not 60%.
+  const { step, share } = standingTold({ ...peers(44, 30), players: 75 }, "kda", vi)
+  assert.deepEqual([step, share], [3, 59])
 })
 
 test("few deaths stand high", () => {
   assert.deepEqual(standingTold(peers(1, 35), "deaths", vi), {
     step: 5,
     word: "rất ít",
+    share: 97,
     label: "Chết ít hơn 35 trong 36 người đi rừng khác",
   })
 })
 
 test("the others of a lane are counted in words", () => {
+  assert.deepEqual(peersTold({ lane: "SUPPORT", players: 11 }, en), {
+    label: "The 10 supports with at least 5 games read",
+    line: "Only within a lane, as each lane has its own job",
+  })
   assert.equal(peersText({ lane: "SUPPORT", players: 11 }, vi), "10 người chơi hỗ trợ")
 })

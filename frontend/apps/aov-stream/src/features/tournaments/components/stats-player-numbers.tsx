@@ -4,7 +4,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Abbr } from "../../../components/abbr"
 import { EntityPageLink } from "../../../components/go-link"
-import { Kda, KdaWord, useFigures } from "../../../components/score-per-game"
+import { DamagePerGame, Explained, Kda, KdaWord, ScorePerGame, useFigures } from "../../../components/score-per-game"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -14,7 +14,6 @@ import {
   enoughGames,
   killShare,
   orderValue,
-  perGame,
   PLAYER_ORDERS,
   playerLines,
   sortPlayers,
@@ -22,6 +21,7 @@ import {
   type PlayerOrder,
 } from "../../../lib/end-stats"
 import { gamesText } from "../../../lib/feed-words"
+import { damageShareTold, killShareTold } from "../../../lib/score-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { useKeptRows } from "../../../lib/use-kept-rows"
 import { ChoiceMenu } from "./choice-menu"
@@ -100,18 +100,17 @@ export function usePlayerLeaders(data: StatsData): { cards: LeaderCard[]; player
   const { text } = useStreamLocale()
   const lines = useMemo(() => playerLines(data.feed.games), [data.feed.games])
   const least = enoughGames(data.feed.games.length)
-  const figures = useFigures()
   const cards: Omit<LeaderCard, "top">[] = [
     { order: "kda", title: text("KDA cao nhất", "Best KDA"), value: (line) => <Kda numbers={line.tally} /> },
     {
       order: "dealt",
       title: text("Sát thương mỗi ván", "Damage per game"),
-      value: (line) => figures.whole(perGame(line.tally.damageDealt, line.tally.dealtGames)),
+      value: (line) => <DamagePerGame numbers={line.tally} way="dealt" />,
     },
     {
       order: "taken",
       title: text("Chịu đòn mỗi ván", "Damage taken per game"),
-      value: (line) => figures.whole(perGame(line.tally.damageTaken, line.tally.takenGames)),
+      value: (line) => <DamagePerGame numbers={line.tally} way="taken" />,
     },
   ]
   const shown = cards
@@ -223,19 +222,13 @@ function Row({ data, line, columns }: { data: StatsData; line: PlayerLine; colum
         <Kda numbers={tally} />
       </b>
     ),
-    score: tally.scored ? (
-      <span className="tn-ptable-score">
-        {[tally.kills, tally.deaths, tally.assists].map((total, index) => (
-          <span key={index}>{figures.tenths(perGame(total, tally.scored))}</span>
-        ))}
-      </span>
-    ) : (
-      "–"
+    score: <ScorePerGame numbers={tally} />,
+    kp: <Explained told={killShareTold(tally, text, languageTag)}>{figures.percent(killShare(tally))}</Explained>,
+    dealt: <DamagePerGame numbers={tally} way="dealt" />,
+    share: (
+      <Explained told={damageShareTold(tally, text, languageTag)}>{figures.percent(damageShareOf(tally))}</Explained>
     ),
-    kp: figures.percent(killShare(tally)),
-    dealt: figures.whole(perGame(tally.damageDealt, tally.dealtGames)),
-    share: figures.percent(damageShareOf(tally)),
-    taken: figures.whole(perGame(tally.damageTaken, tally.takenGames)),
+    taken: <DamagePerGame numbers={tally} way="taken" />,
   }
   return (
     <tr>
