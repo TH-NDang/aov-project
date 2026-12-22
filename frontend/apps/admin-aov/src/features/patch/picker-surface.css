@@ -1,0 +1,5 @@
+/* On a phone the list takes the whole sheet, so what can be made new stays at its foot. */
+.pks-sheet [cmdk-list] {
+  flex: 1 1 auto;
+  max-height: none;
+}

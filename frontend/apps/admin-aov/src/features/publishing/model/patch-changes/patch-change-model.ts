@@ -19,15 +19,6 @@ export const KIND_LABELS: Record<ChangeKind, string> = {
   OTHER: "Khác",
 }
 
-export const ROW_TYPE_LABELS: Record<ChangeRowType, string> = {
-  STAT: "Chỉ số",
-  SKILL: "Kỹ năng",
-  ROLE: "Vai trò",
-  VISUAL: "Ảnh",
-  MECHANIC: "Cơ chế",
-  OTHER: "Khác",
-}
-
 export const SOURCE_LABELS: Record<ChangeSource, string> = {
   SNAPSHOT: "Từ so sánh hai bản dữ liệu",
   PATCH_NOTES: "Từ ghi chú cập nhật",
@@ -71,6 +62,8 @@ export interface ChangeRow {
   newValue: string
   added: boolean
   description: string
+  /** The name a mechanic note was recorded under, kept while the line compares numbers so it can return to it. */
+  noteName?: string
 }
 
 export function emptyRow(type: ChangeRowType = "STAT"): ChangeRow {
@@ -149,15 +142,50 @@ export function rowsFromRecorded(lines: RecordedLine[]): ChangeRow[] {
     })
 }
 
+/** An editor row the way the API sends it back once saved; null while the row says nothing yet. */
+export function recordedFromRow(row: ChangeRow): (RecordedLine & { id: string }) | null {
+  const line = { id: row.id, changeKind: row.kind || "OTHER" }
+  switch (row.type) {
+    case "STAT":
+      return row.key && (row.oldValue || row.newValue)
+        ? {
+            ...line,
+            type: "HERO_STAT_CHANGE",
+            statKey: row.key,
+            unitCode: row.unit,
+            oldValue: row.oldValue || null,
+            newValue: row.newValue || null,
+          }
+        : null
+    case "SKILL":
+      return row.key && (row.oldValue || row.newValue)
+        ? {
+            ...line,
+            type: "HERO_SKILL_CHANGE",
+            skillKey: row.key,
+            fieldKey: row.field.trim(),
+            oldValue: row.oldValue || null,
+            newValue: row.newValue || null,
+          }
+        : null
+    case "ROLE":
+      return row.key ? { ...line, type: "HERO_ROLE_CHANGE", roleCode: row.key, added: row.added } : null
+    case "VISUAL":
+      return row.key ? { ...line, type: "HERO_VISUAL_CHANGE", mediaRole: row.key } : null
+    case "MECHANIC":
+      return row.description.trim()
+        ? { ...line, type: "HERO_MECHANIC_CHANGE", mechanicKey: row.key.trim(), description: row.description.trim() }
+        : null
+    case "OTHER":
+      return row.description.trim() ? { ...line, type: "HERO_OTHER_CHANGE", description: row.description.trim() } : null
+  }
+}
+
 export interface StatOption {
   key: string
   label: string
   unit: string
   current: number | null
-}
-export interface SkillOption {
-  key: string
-  label: string
 }
 
 export function statOptions(content: Content | null | undefined): StatOption[] {
@@ -167,15 +195,6 @@ export function statOptions(content: Content | null | undefined): StatOption[] {
     unit: stat.unit,
     current: stat.baseValue ?? null,
   }))
-}
-
-export function skillOptions(content: Content | null | undefined, locale: string): SkillOption[] {
-  return [...(content?.SKILLS?.skills ?? [])]
-    .sort((a, b) => a.displayOrder - b.displayOrder)
-    .map((skill, index) => ({
-      key: skill.skillKey,
-      label: localized(skill.translations, locale)?.name || `Kỹ năng ${index + 1}`,
-    }))
 }
 
 /** Rows the snapshots already prove; the editor still chooses each row's kind. */
@@ -364,14 +383,4 @@ export function provenanceText(
   return direction === "BACKWARD"
     ? `Trước thay đổi ở ${changePatch ?? "patch sau"}`
     : `Theo thay đổi ở ${changePatch ?? "patch trước"}`
-}
-
-/**
- * A change set that only fixes bugs or smooths play. Admin lists these apart from the balance changes, as the official
- * notes print them; a set with any other line stays with the balance changes so it is edited in one place.
- */
-export function isFixOnly(change: { overallKind?: string | null; changes: { changeKind: string }[] }) {
-  return change.changes.length
-    ? change.changes.every((line) => line.changeKind === "FIX")
-    : change.overallKind === "FIX"
 }

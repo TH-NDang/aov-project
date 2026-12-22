@@ -9,7 +9,7 @@ import { publishingKeys } from "@/lib/api/publishing-api"
 import { PostDetail } from "./post-detail"
 import { groupPosts, groupPostedAt, groupRegions, type PostGroup } from "./post-groups"
 import { QueuePanes } from "./queue-panes"
-import { useDetailOpen } from "./use-detail-open"
+import { useDetailOpen } from "@/hooks/use-detail-open"
 import { useWorkQueue } from "./use-work-queue"
 
 const SHORT_DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "numeric" }

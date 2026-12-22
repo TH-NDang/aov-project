@@ -124,8 +124,8 @@ Trang Admin dùng một bố cục, co giãn bằng container query theo độ r
 
 ### Đầu trang và dòng thời gian patch
 
-Các trang danh mục (Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ) và Phiên bản và thị trường có đầu trang `PageHeader`
-rồi dòng thời gian patch `CatalogTimeline` ngay dưới.
+Các trang danh mục (Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ) có đầu trang `PageHeader` rồi dòng thời gian patch
+`CatalogTimeline` ngay dưới. Trang Patch chọn patch bằng một ô ở đầu trang, vì mỗi lần chỉ làm một patch.
 
 - **Đầu trang.** Tiêu đề và nhóm nút chung một hàng. Thiếu chỗ thì tiêu đề xuống dòng trước (cắt cân hai dòng), chỉ khi
   tiêu đề còn hẹp hơn 10rem thì cả nhóm nút xuống hàng dưới. Trang có ô tìm: khung từ 48rem đặt ô tìm giữa tiêu đề và

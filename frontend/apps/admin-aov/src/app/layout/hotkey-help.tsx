@@ -86,6 +86,11 @@ export function HotkeyHelp({
       { keys: ["Space"], action: "Chọn nhiều việc", context: "Ở Video và Ngày ra mắt." },
       { keys: ["Ctrl / ⌘", "Z"], action: "Hoàn tác việc vừa làm" },
     )
+  if (pathname === "/game-configuration")
+    pageKeys.push(
+      { keys: ["Ctrl / ⌘", "Enter"], action: "Lưu tướng đang mở, sang tướng sau", context: "Cả khi đang gõ." },
+      { keys: ["↑", "↓"], action: "Mở tướng trước / tướng sau", context: "Khi không đang nhập nội dung." },
+    )
   if (pathname === "/items")
     pageKeys.push({
       keys: ["Ctrl / ⌘", "Z"],

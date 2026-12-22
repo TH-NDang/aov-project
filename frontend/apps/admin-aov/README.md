@@ -13,6 +13,16 @@
 Fixture kiểm tra trực quan: `/tests/fixtures/hero-workspace.html` khi Vite dev đang chạy. Trang chỉ dùng dữ liệu tổng hợp và chặn toàn bộ fetch; không gọi hay sửa API thật, không nằm trong entry build production. Kiểm thử: `pnpm --filter @aov/admin-aov test` chạy mọi tệp trong `tests/`. Chạy riêng một tệp với cùng cờ:
 `pnpm --filter @aov/admin-aov exec tsx --tsconfig tests/tsconfig.json --import ./tests/fixtures/css-loader.mjs --test tests/<tệp>`.
 
+## Trang Patch
+
+`/game-configuration` (`src/features/patch`) làm trọn một patch trên một trang. Ô chọn patch ở đầu trang liệt kê mọi patch theo mùa, có tìm, Tạo patch và Tạo mùa. Các thẻ Tướng, Trang bị, Phù hiệu, Ngọc, Phụ trợ, Khác luôn hiện kèm số mục. Nút Nguồn giữ link ghi chú chung của patch. Lịch phát hành, video, máy chủ thử nghiệm, kiểm tra dữ liệu, đổi tên và thị trường nằm trong menu ba chấm.
+
+- **Tướng.** Danh sách bên trái gom theo đánh giá đã lưu, ở giữa là một form duy nhất (đánh giá, tóm tắt, các dòng, lý do của nhà phát triển), bên phải là thẻ đúng như Wiki sẽ hiện. Một nút lưu hết rồi mở tướng kế tiếp; `Ctrl Enter` làm y vậy cả khi đang gõ, `↑` `↓` chuyển tướng khi không nhập liệu.
+- **Bản đang viết** giữ ở trang (`use-hero-drafts.ts`), nên đổi tướng, đổi thẻ hay đổi patch không mất chữ. Lưu chạy phía sau, lần lượt từng tướng và chỉ gửi phần đã đổi; lưu hỏng thì tướng có chấm đỏ, chữ còn nguyên. Rời trang khi chưa lưu sẽ hỏi lại.
+- **Nhãn của một dòng** tự lấy theo số liệu khi chưa chọn; chọn ngược số liệu thì có nhắc dưới dòng.
+- **Địa chỉ.** `season`, `patch`, `domain`, `hero` chỉ đúng chỗ đang mở (`hero` có thể là tướng patch chưa có, như link từ trang tướng); `tab=markets` mở bảng thị trường; `open` là tướng đang mở trên điện thoại.
+- Trên điện thoại danh sách và tướng thay nhau chiếm màn hình; nút lùi của máy trở về danh sách.
+
 ## Đóng thông báo import
 
 Nút × trên tác vụ import đã kết thúc lưu ở backend theo tài khoản và ID tác vụ; cùng tài khoản trên trình duyệt khác nhận trạng thái qua polling khi tab hoạt động hoặc khi mở/focus lại. Lịch sử import vẫn giữ nguyên. Khi lỗi mạng, thông báo còn hiển thị để bấm × thử lại; trạng thái được tải lại nếu backend đã lưu nhưng phản hồi bị mất. Dấu đóng server từ bản localStorage cũ không tự đồng bộ: bấm × lại một lần sau khi nâng cấp. Tác vụ mới và tác vụ đang chạy vẫn hiển thị.
@@ -365,7 +375,7 @@ Dữ liệu tổng hợp trong các test chỉ nằm trong database/container te
 - Import tối đa 200 tướng/file 5 MB. Chọn cột mã tướng, ánh xạ vào trường backend công bố; không tạo cột tự do. Chọn bổ sung chỗ trống/ghi đè/bỏ qua theo trường, xem trước, rồi chọn các bản ghi cần nhập. Ô trống không xóa dữ liệu. Mảng kỹ năng/trang phục ghi đè cả danh sách; vai trò là mảng mã hợp lệ như `["ASSASSIN"]`.
 - Import ghi draft, không publish. Mỗi tướng nguyên tử; tướng lỗi không hủy các tướng đã nhập thành công. Xung đột phiên bản yêu cầu xem trước lại.
 - Cột ảnh dùng link HTTPS trực tiếp; sau xác nhận frontend tải và upload qua Media API rồi mới gắn UUID. Có thể upload/chọn ảnh ngay trong từng section. Nguồn chặn CORS hoặc chuyển hướng cần tải file về máy trước. Không có worker tải URL phía server.
-- **Phiên bản và thị trường** (`/game-configuration`) quản lý ruleset, patch/release và mùa. Mùa có tên linh hoạt (S21, S1 2026) nhưng mã ổn định; có thể gắn mùa khi đặt lịch phát hành, backend kiểm tra vùng và khoảng thời gian.
+- **Patch** (`/game-configuration`) ghi mọi thay đổi của một patch, kèm lịch phát hành, mùa và thị trường (xem mục "Trang Patch"). Mùa có tên linh hoạt (S21, S1 2026) nhưng mã ổn định; có thể gắn mùa khi đặt lịch phát hành, backend kiểm tra vùng và khoảng thời gian.
 - **Quản lý tệp** (`/files`) giữ ảnh công khai, ảnh tướng, bậc trang phục, tệp nguồn và dung lượng R2. Lưu trữ cũ bị gỡ khỏi menu; `/storage` và file dữ liệu vẫn giữ để xuất/chuyển dữ liệu.
 - Khởi động lại backend để áp dụng V009. Không reset database. Frontend dùng `pnpm generate:hero-api` từ thư mục `frontend` để cập nhật type từ OpenAPI; CI kiểm tra file sinh.
 
@@ -391,7 +401,7 @@ Trang Import chuẩn bị dữ liệu/ảnh rồi gửi một tác vụ có UUID
 
 ### Tổng quan phiên bản và bảng tướng
 
-- `/game-configuration`: bảng ruleset/thị trường tại thời điểm backend; mở mùa rồi patch để xem thay đổi gameplay đã ghi nhận. Menu dấu ba chấm cạnh tiêu đề bảng chứa Tạo ruleset, Tạo mùa, Tạo patch và liên kết thị trường. Các biểu mẫu mở trong panel bên phải trên desktop, từ dưới lên trên mobile. Mùa tương lai và lịch patch tương lai được phân biệt với hiện tại.
+- `/game-configuration`: trang Patch, mở ở patch đang áp dụng hoặc patch xem lần trước.
 - `/hero`: không chọn mùa/patch thì hiển thị toàn bộ tướng cùng thay đổi gameplay gần nhất đã biên tập trong từng ruleset. Chọn mùa chỉ giữ tướng có change set trong mùa đó; chọn thêm patch thu hẹp tới patch. Mỗi tướng/ruleset có một dòng, gom mọi loại thay đổi của phạm vi và mở được từng patch. Baseline, sửa bản dịch hoặc bản nháp GAME_PATCH chưa có change set không được coi là thay đổi gameplay. Mã tướng được ghim; nút xem nhanh mở bên phải hoặc từ dưới lên theo kích thước màn hình.
 - Tìm theo tên/mã và sắp xếp chỉnh sửa gần nhất được xử lý trước phân trang ở backend; tải thêm chỉ nối các kết quả thuộc cùng bộ lọc. TanStack Query phân biệt mùa, patch, ruleset, chuỗi tìm, locale và cách sắp xếp. URL giữ `q`/`sort` cùng `season`/`patch`; nhập tìm kiếm chờ 300 ms trước khi gửi. Chỉnh sửa gần nhất dùng timestamp đã lưu của hồ sơ/revision, hiển thị theo múi giờ người dùng; không thay bằng ngày patch hoặc giờ hiện tại khi thiếu.
 - Biểu tượng BUFF, NERF, ADJUSTMENT, REWORK, FIX và OTHER lấy từ change set đã biên tập, có nhãn/tooltip và chú giải trên đầu cột. Mùa có cả buff và nerf giữ cả hai, không tự suy thành điều chỉnh. Fixture `tests/fixtures/hero-catalog-filtering.html?theme=dark` phục vụ kiểm tra riêng bằng dữ liệu trong bộ nhớ; không gọi API dữ liệu thật.

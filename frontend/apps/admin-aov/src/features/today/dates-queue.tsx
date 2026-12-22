@@ -15,7 +15,7 @@ import { DateDetail } from "./date-detail"
 import { approveDates } from "./date-steps"
 import { QueuePanes } from "./queue-panes"
 import { TickedBar } from "./ticked-bar"
-import { useDetailOpen } from "./use-detail-open"
+import { useDetailOpen } from "@/hooks/use-detail-open"
 import { useWorkQueue } from "./use-work-queue"
 
 const STEP = 40

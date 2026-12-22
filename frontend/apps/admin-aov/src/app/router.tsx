@@ -70,10 +70,8 @@ const routes: RouteObject[] = [
           },
           {
             path: "game-configuration",
-            handle: title("Phiên bản và thị trường"),
-            lazy: async () => ({
-              Component: (await import("@/features/publishing/pages/game-configuration-page")).GameConfigurationPage,
-            }),
+            handle: title("Patch"),
+            lazy: async () => ({ Component: (await import("@/features/patch/patch-page")).PatchPage }),
           },
           {
             path: "publishing-media",

@@ -18,7 +18,7 @@ import { NameDetail } from "./name-detail"
 import { groupNames, nameSlots, sureChoices, type NameGroup } from "./name-groups"
 import { linkNames, nameError } from "./name-steps"
 import { QueuePanes } from "./queue-panes"
-import { useDetailOpen } from "./use-detail-open"
+import { useDetailOpen } from "@/hooks/use-detail-open"
 import { useWorkQueue } from "./use-work-queue"
 
 /** How many names are drawn at a time: each one asks for the line-ups of its tournaments. */

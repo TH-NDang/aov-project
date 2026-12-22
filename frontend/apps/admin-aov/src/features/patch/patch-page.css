@@ -1,0 +1,105 @@
+/* The page fills the content region and never scrolls itself on a wide screen; its panes do. */
+.pat-page {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  container: patch-page / inline-size;
+  min-height: 0;
+}
+
+.pat-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem 1.5rem;
+}
+
+.pat-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+/* The domains have a row of their own until the head has room for all of it. */
+.pat-domains {
+  order: 1;
+  width: 100%;
+  border-bottom: 0;
+  padding-inline: 0;
+}
+
+/* The strip lies on the page itself, so the open domain needs a surface of its own to stand out. */
+.pat-domains > [aria-pressed="true"] {
+  background: var(--aov-raised);
+}
+
+.pat-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.pat-notes {
+  max-width: 47rem;
+}
+
+.pat-none {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding-block: 4rem;
+}
+
+@container patch-page (min-width: 78rem) {
+  .pat-domains {
+    order: 0;
+    width: auto;
+    margin-left: 0.75rem;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .pat-page {
+    flex: 1 0 auto;
+    container-type: normal;
+  }
+
+  .pat-head {
+    padding: 1rem 1rem 0.5rem;
+  }
+
+  /* Title and tools on one line, the patch under them where a thumb reaches it. */
+  .pat-head > .ppk-trigger {
+    order: 1;
+    width: 100%;
+    height: 2.75rem;
+  }
+
+  .pat-tools > button {
+    height: 2.75rem;
+  }
+
+  /* The domains scroll sideways to the edge of the screen. */
+  .pat-domains {
+    width: calc(100% + 2rem);
+    max-width: none;
+    margin-inline: -1rem;
+    padding-inline: 0.75rem;
+  }
+
+  .pat-body {
+    overflow: visible;
+    padding: 1rem;
+  }
+
+  /* The open hero has the screen to itself. */
+  .pat-head[data-opened] {
+    display: none;
+  }
+}

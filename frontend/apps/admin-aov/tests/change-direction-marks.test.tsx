@@ -94,7 +94,7 @@ test("a shorter cooldown keeps its buff label in the buff colour, its formula th
   }
 })
 
-test("the editor offers the label the numbers point to, and warns when the chosen one says the opposite", async () => {
+test("a label that says the opposite of the numbers is called out, with the right one a click away", async () => {
   const dom = createWindow("http://localhost")
   let restoreGlobals = () => {}
   restoreGlobals = installWindow(dom.window)
@@ -119,21 +119,19 @@ test("the editor offers the label the numbers point to, and warns when the chose
     act(async () => root.render(<ChangeKindHint row={value} onPick={(kind) => picked.push(kind)} />))
   const button = () => document.querySelector<HTMLButtonElement>("button")
   try {
-    await render(row(""))
-    assert.equal(document.body.textContent, 'Số giảm, theo số liệu là "Tăng sức mạnh".Chọn nhãn này')
-    assert.equal(document.querySelector('[role="alert"]'), null)
+    await render(row("NERF"))
+    assert.equal(document.querySelector('[role="alert"]')?.textContent, "Theo số liệu là Tăng sức mạnh.Đổi nhãn")
     await act(async () => button()!.click())
     assert.deepEqual(picked, ["BUFF"])
 
-    await render(row("NERF"))
-    assert.equal(document.querySelector('[role="alert"]')?.textContent?.includes('không phải "Giảm sức mạnh"'), true)
-
-    // Nothing to add once the label agrees, for a rework, or while a value is still empty.
+    // Nothing to add once the label agrees, for a rework, or while no label is picked or a value is still empty.
+    await render(row(""))
+    assert.equal(button(), null)
     await render(row("BUFF"))
     assert.equal(button(), null)
     await render(row("REWORK"))
     assert.equal(button(), null)
-    await render(row("", "80", ""))
+    await render(row("NERF", "80", ""))
     assert.equal(button(), null)
   } finally {
     await act(async () => root.unmount())

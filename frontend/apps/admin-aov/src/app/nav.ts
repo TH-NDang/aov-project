@@ -144,10 +144,10 @@ export const NAV_AREAS: NavArea[] = [
       {
         items: [
           {
-            title: "Phiên bản và thị trường",
+            title: "Patch",
             icon: "releases",
             to: "/game-configuration",
-            description: "Mùa, patch và lịch phát hành",
+            description: "Thay đổi của tướng, trang bị, lịch phát hành và thị trường",
             capability: "catalog:read",
           },
           {

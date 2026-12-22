@@ -1,9 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react"
-import { useHotkeys } from "@/app/hotkeys"
-
-/** Where a key belongs to what is being typed or chosen, not to the queue. */
-const TYPING = "input:not([type=checkbox], [type=radio]), textarea, select, [contenteditable=true]"
-const OVERLAY = "[role=dialog], [role=alertdialog], [role=menu], [role=listbox]"
+import { pageHasKeys, useHotkeys } from "@/app/hotkeys"
 
 export interface QueueKeys {
   /** Moves the open entry by so many places. */
@@ -72,7 +68,7 @@ export function useQueueKeys(
     }
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target instanceof HTMLElement ? event.target : document.body
-      if (event.defaultPrevented || event.altKey || target.closest(TYPING) || document.querySelector(OVERLAY)) return
+      if (event.defaultPrevented || event.altKey || !pageHasKeys(target)) return
       if (answer(event, target)) event.preventDefault()
     }
     window.addEventListener("keydown", onKeyDown)

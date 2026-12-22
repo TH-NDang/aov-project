@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { queryOptions, useQuery } from "@tanstack/react-query"
 import { Check, Copy } from "lucide-react"
 import { changeKindIcons } from "@aov/ui/components/change-kind-icons"
 import { changeKindLabel, changeKindRank } from "@aov/ui/lib/change-kinds"
@@ -50,8 +50,8 @@ export const changeDomain: Record<WarehouseKind, string> = {
   spells: "SPELL",
   enchantments: "ENCHANTMENT",
 }
-export function useCatalogChanges(kind: WarehouseKind, rulesetId: string, locale: string) {
-  return useQuery({
+export const catalogChangesOptions = (kind: WarehouseKind, rulesetId: string, locale: string) =>
+  queryOptions({
     queryKey: warehouseKeys.changes(kind, rulesetId, locale),
     queryFn: ({ signal }) =>
       backendRequest<CatalogChange[]>(
@@ -61,7 +61,8 @@ export function useCatalogChanges(kind: WarehouseKind, rulesetId: string, locale
     enabled: !!rulesetId,
     staleTime: 60000,
   })
-}
+export const useCatalogChanges = (kind: WarehouseKind, rulesetId: string, locale: string) =>
+  useQuery(catalogChangesOptions(kind, rulesetId, locale))
 export function scopedChanges(changes: CatalogChange[], data: PublicationOverview | undefined, scope: CatalogFilter) {
   const variants = new Set(
     data?.variants
