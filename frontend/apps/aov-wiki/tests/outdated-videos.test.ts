@@ -54,6 +54,7 @@ test("a line that only moves figures, a base stat, a lane or a repaired bug leav
   for (const change of [
     line("Đánh thường cường hóa", "Tầm đánh thường cường hóa: 7m → 6.75m.", "NERF"),
     line("Chiêu 2", "Hồi máu: 27 (+5 mỗi cấp chiêu) (+0.12 công vật lý) → 70 (+14 mỗi cấp chiêu) (+1% máu cộng thêm)."),
+    line("Dạng Quang minh", "Giảm sát thương khi tụ lực: 35% → 40%."),
     line("Chiêu 1", "Độ trễ kích hoạt giảm 0.066 giây."),
     line("Chiêu 1", "Hồi chiêu: 8–6 giây.", "ADJUSTMENT"),
     line("Chiêu 1", "Tầm bay tối đa tăng thêm 0.5m."),

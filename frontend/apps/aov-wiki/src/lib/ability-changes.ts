@@ -15,6 +15,9 @@ const EFFECT = word("bỏ|mới|thêm(?! \\d)|không|thay|đổi|có thể|dùng
 // vi-only: matches the words of the notes themselves, written in Vietnamese
 const FIGURE = new RegExp(`→|: ?\\d|${word("tăng|giảm|rút ngắn|chậm lại|cố định").source}`, "iu")
 
+/** One figure for another with its unit ("35% → 40%", "1.2 → 1.4 công vật lý"), whatever the words around it say. */
+const MOVED_FIGURE = /\d[\d.,/–%]*\s*(?:\p{L}+\s*){0,3}→\s*[+−-]?\d/u
+
 /**
  * Whether a line of the patch notes changes how an ability works, not only its figures: an older video then shows the
  * ability doing something else. Changed figures have a line type of their own, but some are written out as text ("range
@@ -24,5 +27,9 @@ export function changesAbility(change: Partial<HeroChangeItem>) {
   if (change.type !== "HERO_MECHANIC_CHANGE" || !PLAY_KINDS.includes(change.changeKind ?? "")) return false
   if (NOT_ABILITIES.test(change.mechanicKey?.trim() ?? "")) return false
   const text = (change.description ?? "").replace(/\([^)]*\)/g, "")
-  return !!text.trim() && (EFFECT.test(text) || !FIGURE.test(text))
+  // A decimal point is no end of a clause: only a mark with a space or nothing after it is.
+  const clauses = text.split(/[.;,](?=\s|$)/).filter((clause) => clause.trim())
+  const told = clauses.filter((clause) => !MOVED_FIGURE.test(clause))
+  if (told.some((clause) => EFFECT.test(clause))) return true
+  return told.length > 0 && told.length === clauses.length && !FIGURE.test(text)
 }
