@@ -146,7 +146,11 @@ function RewardCard({
 function Rail({ className, count, children }: { className: string; count?: number; children: ReactNode }) {
   const drag = useDragScroll<HTMLElement>("horizontal")
   return (
-    <SlideRow as="ul" trackRef={drag.ref} row={{ className, "data-count": count === undefined ? undefined : String(count), ...drag.handlers }}>
+    <SlideRow
+      as="ul"
+      trackRef={drag.ref}
+      row={{ className, "data-count": count === undefined ? undefined : String(count), ...drag.handlers }}
+    >
       {children}
     </SlideRow>
   )
