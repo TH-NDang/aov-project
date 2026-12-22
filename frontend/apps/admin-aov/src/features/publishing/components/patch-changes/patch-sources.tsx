@@ -288,7 +288,7 @@ function PatchSourcesForm({
       {suggestions.length > 0 && (
         <section aria-labelledby="patch-source-suggestions" className="space-y-2">
           <h3 id="patch-source-suggestions" className="type-label text-muted-foreground">
-            Bài gần đây từ Theo dõi cập nhật
+            Bài cập nhật gần đây
           </h3>
           <ul className="divide-y rounded-lg border">
             {suggestions.map((post) => {

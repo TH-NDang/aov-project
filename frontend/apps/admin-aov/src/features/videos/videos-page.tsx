@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from "react"
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { FileUp, Plus } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import { DropdownMenuItem } from "@aov/ui/components/dropdown-menu"
 import { FilterTab, FilterTabs } from "@aov/ui/components/filter-tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@aov/ui/components/select"
 import { useSession } from "@/app/auth/auth-gate"
+import { PageActionsMenu } from "@/components/page-actions-menu"
 import { Page, PageHeader } from "@/components/page-header"
 import { SearchField } from "@/components/search-field"
 import { useSearchParam } from "@/hooks/use-search-param"
@@ -91,8 +93,6 @@ export function VideosPage() {
   return (
     <Page>
       <PageHeader
-        title="Video"
-        description="Video gắn vào tướng, kỹ năng, trang phục và kho trang bị."
         search={
           <SearchField
             placement="header"
@@ -104,12 +104,14 @@ export function VideosPage() {
         }
         actions={
           <>
-            <Button type="button" variant="outline" disabled={!canWrite} onClick={() => setImporting(true)}>
-              <FileUp className="size-4" /> Nhập dữ liệu thu thập
-            </Button>
             <Button type="button" disabled={!canWrite || !subjects.length} onClick={() => setForm({ video: null })}>
               <Plus className="size-4" /> Thêm video
             </Button>
+            <PageActionsMenu label="Thao tác với video">
+              <DropdownMenuItem disabled={!canWrite} onSelect={() => setImporting(true)}>
+                <FileUp className="size-4" /> Nhập dữ liệu thu thập
+              </DropdownMenuItem>
+            </PageActionsMenu>
           </>
         }
       />

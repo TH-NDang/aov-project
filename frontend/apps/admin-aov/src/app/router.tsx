@@ -20,7 +20,7 @@ const routes: RouteObject[] = [
     children: [
       {
         path: "terminology",
-        handle: title("Thuật ngữ & tham chiếu"),
+        handle: title("Thuật ngữ"),
         lazy: async () => ({ Component: (await import("@/features/terminology/terminology-page")).TerminologyPage }),
       },
       {
@@ -42,7 +42,7 @@ const routes: RouteObject[] = [
       },
       {
         path: "patch-watch",
-        handle: title("Theo dõi cập nhật"),
+        handle: title("Bài cập nhật"),
         lazy: async () => ({ Component: (await import("@/features/patch-watch/patch-watch-page")).PatchWatchPage }),
       },
       {
@@ -80,7 +80,7 @@ const routes: RouteObject[] = [
           },
           {
             path: "media-contact-requests",
-            handle: title("Liên hệ về hình ảnh"),
+            handle: title("Góp ý"),
             lazy: async () => ({
               Component: (await import("@/features/media/pages/media-contact-page")).MediaContactPage,
             }),
@@ -93,7 +93,7 @@ const routes: RouteObject[] = [
           },
           {
             path: "files",
-            handle: title("Quản lý tệp"),
+            handle: title("Ảnh và tệp"),
             lazy: async () => ({
               Component: (await import("@/features/files/file-management-page")).FileManagementPage,
             }),
@@ -124,7 +124,7 @@ const routes: RouteObject[] = [
           },
           {
             path: "ranking",
-            handle: title("Thống kê đấu hạng"),
+            handle: title("Đấu hạng"),
             lazy: async () => ({ Component: (await import("@/features/ranking/ranking-page")).RankingPage }),
           },
           {
@@ -280,12 +280,11 @@ const routes: RouteObject[] = [
               Component: (await import("@/features/tournaments/pages/trash-page")).TournamentTrashPage,
             }),
           },
+          // Names to link became one of the queues of the first page.
           {
             path: "link-review",
-            handle: title("Liên kết cần xem"),
-            lazy: async () => ({
-              Component: (await import("@/features/tournaments/pages/link-review-page")).LinkReviewPage,
-            }),
+            handle: { pageTab: false } satisfies RouteHandle,
+            element: <MovedRedirect to="/?queue=names" />,
           },
           {
             path: "tournaments/registry",
@@ -358,7 +357,7 @@ const routes: RouteObject[] = [
           },
           {
             path: "page-requests",
-            handle: title("Yêu cầu & kiểm duyệt"),
+            handle: title("Yêu cầu và báo cáo"),
             lazy: async () => ({ Component: (await import("@/features/community/components/page-review")).PageReview }),
           },
           {
@@ -392,11 +391,8 @@ const routes: RouteObject[] = [
             handle: title("Diễn biến ván"),
             lazy: async () => ({ Component: (await import("@/features/esports/pages/game-page")).GamePage }),
           },
-          {
-            path: "streams",
-            handle: title("Livestream"),
-            lazy: async () => ({ Component: (await import("@/features/placeholders/streams-page")).StreamsPage }),
-          },
+          // A page that never held more than a note that it was to come.
+          { path: "streams", handle: { pageTab: false } satisfies RouteHandle, element: <MovedRedirect to="/" /> },
           {
             path: "*",
             handle: title("Không tìm thấy"),

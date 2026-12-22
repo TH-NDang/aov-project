@@ -147,8 +147,6 @@ export function RankingPage() {
   return (
     <Page>
       <PageHeader
-        title="Thống kê đấu hạng"
-        description="Bảng Phân Bậc Tướng trong game, đọc từ ảnh chụp. Bấm vào một số để xem ảnh dẫn chứng và duyệt."
         search={
           <SearchField
             placement="header"

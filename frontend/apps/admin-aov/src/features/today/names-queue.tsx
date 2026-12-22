@@ -41,8 +41,8 @@ export function NamesQueue({ access }: { access: Access }) {
     LINK_MENTION_KINDS.find((value) => count(value) > 0) ??
     LINK_MENTION_KINDS[0]!
   const mentions = useQuery({
-    queryKey: tournamentKeys.linkReviewAll(actorKey, kind),
-    queryFn: ({ signal }) => tournamentApi.linkReviewAll(kind, signal),
+    queryKey: tournamentKeys.linkReview(actorKey, kind),
+    queryFn: ({ signal }) => tournamentApi.linkReview(kind, signal),
     enabled: !facets.isPending,
   })
   const groups = useMemo(() => groupNames(mentions.data ?? []), [mentions.data])

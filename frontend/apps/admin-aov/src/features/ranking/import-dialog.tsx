@@ -20,7 +20,7 @@ export function ImportDialog({
     <CaptureImportDialog
       open={open}
       title="Nhập bản chụp thống kê"
-      description="Bộ ảnh đã đọc nằm trong Quản lý tệp › Tệp nguồn. Số chờ duyệt là những giá trị đọc chưa chắc hoặc không có trên ảnh."
+      description="Bộ ảnh đã đọc nằm trong Ảnh và tệp › Tệp nguồn. Số chờ duyệt là những giá trị đọc chưa chắc hoặc không có trên ảnh."
       emptyText="Chưa có bộ ảnh xếp hạng nào trong Tệp nguồn."
       sets={sets}
       importedCodes={snapshots.map((snapshot) => snapshot.code)}

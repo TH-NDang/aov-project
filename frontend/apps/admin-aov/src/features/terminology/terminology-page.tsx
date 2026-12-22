@@ -1,22 +1,7 @@
 import { UnsavedBar } from "@/components/unsaved-bar"
 import { PublicSlugsPanel } from "@/features/public-slugs/public-slugs-panel"
-import {
-  BookOpenText,
-  ChevronDown,
-  Eye,
-  Languages,
-  LayoutGrid,
-  Link2,
-  Plus,
-  RotateCcw,
-  Save,
-  Settings2,
-  Table2,
-  Trash2,
-} from "lucide-react"
+import { ChevronDown, Eye, Languages, LayoutGrid, Plus, RotateCcw, Save, Settings2, Table2, Trash2 } from "lucide-react"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@aov/ui/components/sheet"
-import { Tabs, TabsTrigger } from "@aov/ui/components/tabs"
-import { ScrollableTabsList } from "../../components/scrollable-tabs-list"
 import { useIsWide } from "@/hooks/use-media-query"
 import { languageOptions } from "../users/profile-preference-picker"
 import { memo, useEffect, useMemo, useState } from "react"
@@ -274,12 +259,11 @@ export function TerminologyPage() {
       <fieldset disabled={locked} className="min-w-0">
         <header className="min-w-0 space-y-4">
           <PageHeader
-            title="Thuật ngữ & tham chiếu"
             search={
               view === "terms" || view === "references" ? <div ref={setSearchSlot} className="contents" /> : undefined
             }
             actions={
-              <PageActionsMenu label="Thêm và tải lại thuật ngữ">
+              <PageActionsMenu label="Thêm thuật ngữ và thiết lập">
                 {view === "terms" && (
                   <>
                     <DropdownMenuItem disabled={!catalog.canEdit} onSelect={createTerm}>
@@ -289,6 +273,15 @@ export function TerminologyPage() {
                     <DropdownMenuSeparator />
                   </>
                 )}
+                <DropdownMenuItem onSelect={() => setView("preview")}>
+                  <Eye />
+                  Thử hiển thị
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setView("settings")}>
+                  <Settings2 />
+                  Thiết lập nhận diện
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem
                   disabled={saving}
                   onSelect={async () => {
@@ -311,32 +304,6 @@ export function TerminologyPage() {
               </PageActionsMenu>
             }
           />
-          <Tabs value={view} onValueChange={setView} className="min-w-0 max-w-full">
-            <ScrollableTabsList activeValue={view} aria-label="Nội dung thuật ngữ và tham chiếu">
-              <TabsTrigger value="terms" className="h-9 gap-2 rounded-lg px-3 text-sm">
-                <BookOpenText className="size-4" />
-                Thuật ngữ
-              </TabsTrigger>
-              <TabsTrigger
-                value="references"
-                aria-label="Tham chiếu danh mục"
-                className="h-9 gap-2 rounded-lg px-3 text-sm"
-              >
-                <Link2 className="size-4" />
-                <span>
-                  Tham chiếu<span className="hidden sm:inline"> danh mục</span>
-                </span>
-              </TabsTrigger>
-              <TabsTrigger value="preview" className="h-9 gap-2 rounded-lg px-3 text-sm">
-                <Eye className="size-4" />
-                Thử hiển thị
-              </TabsTrigger>
-              <TabsTrigger value="settings" className="h-9 gap-2 rounded-lg px-3 text-sm">
-                <Settings2 className="size-4" />
-                Thiết lập
-              </TabsTrigger>
-            </ScrollableTabsList>
-          </Tabs>
         </header>
       </fieldset>
       {/* Apart from the header: Chromium rebuilds a fieldset when its children change and loses the title with it. */}

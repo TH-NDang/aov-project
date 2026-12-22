@@ -7,7 +7,6 @@ import { LocalMoney } from "@aov/ui/components/local-money"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { Skeleton } from "@aov/ui/components/skeleton"
 import { Page, PageHeader } from "@/components/page-header"
-import { FileTabs } from "./file-tabs"
 import {
   useSizedCopyProgress,
   useStorageSummary,
@@ -33,16 +32,13 @@ export function R2UsagePage() {
   return (
     <Page>
       <PageHeader
-        title="Quản lý tệp"
         actions={
           <Button variant="outline" disabled={summary.isFetching} onClick={() => void summary.refetch()}>
             <RefreshCw aria-hidden className={summary.isFetching ? "motion-safe:animate-spin" : undefined} />
             Làm mới số liệu
           </Button>
         }
-      >
-        <FileTabs current="storage" />
-      </PageHeader>
+      />
       {summary.isLoadingError ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/30 p-3">
           <p className="type-body text-destructive">Không đọc được số liệu dung lượng.</p>

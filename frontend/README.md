@@ -96,7 +96,7 @@ Thêm: tìm kiếm toàn cục Ctrl+K (không phân biệt dấu), giao diện s
 
 Danh mục tướng, phiên bản, bản dịch, trang phục của từng tướng và media đã upload đọc từ backend `wiki-service`. Các đường dẫn cũ `/heroes`, `/heroes/:slug`, `/skins` và `/reference/skins` chuyển về `/publishing`; mã tướng trong tài nguyên không được xem là UUID backend.
 
-Admin không còn đọc thư mục `resources/` (ADR-030). Ảnh công khai là Media. Ảnh đối chứng và dữ liệu nhập nằm trong **Quản lý tệp › Tệp nguồn**, đọc qua link ký sẵn nên bản build cũng dùng được. Hộp tìm Ctrl-K lấy trang bị và phù hiệu từ kho backend.
+Admin không còn đọc thư mục `resources/` (ADR-030). Ảnh công khai là Media. Ảnh đối chứng và dữ liệu nhập nằm trong **Ảnh và tệp › Tệp nguồn**, đọc qua link ký sẵn nên bản build cũng dùng được. Hộp tìm Ctrl-K lấy trang bị và phù hiệu từ kho backend.
 
 Script hoặc test cần bản cục bộ thì kéo bộ tệp nguồn về đúng chỗ cũ, ví dụ trong `apps/admin-aov`:
 

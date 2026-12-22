@@ -51,8 +51,6 @@ function FormatLibrary({ access }: { access: Access }) {
   return (
     <EsportsPage>
       <PageHeader
-        title="Thể thức"
-        description="Lưu một lần, nhiều giải dùng lại. Sửa mẫu không đổi giải đã chép."
         actions={
           access.canWrite && (
             <DropdownMenu>

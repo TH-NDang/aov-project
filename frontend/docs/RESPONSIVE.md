@@ -96,31 +96,24 @@ tính: nó nằm trong dòng mà đầu trang vốn có.
 
 ## Admin
 
-Trang Admin dùng một bố cục, co giãn bằng container query theo độ rộng khung nội dung, vì khung này đổi theo danh sách trang bên cạnh và bảng ảnh gốc. Ngoại lệ là điều hướng và màn xem và ghi trận: hai bố cục ở mốc 900px như Wiki và Stream, bên trong mỗi bố cục vẫn đo theo khung.
+Trang Admin dùng một bố cục, co giãn bằng container query theo độ rộng khung nội dung, vì khung này đổi theo menu bên cạnh và bảng ảnh gốc. Ngoại lệ là điều hướng và màn xem và ghi trận: hai bố cục ở mốc 900px như Wiki và Stream, bên trong mỗi bố cục vẫn đo theo khung.
 
 ### Điều hướng
 
-- **Năm khu vực:** Tổng quan, Wiki, Quản lý game, Giải đấu, Hệ thống (`NAV_AREAS` trong `src/app/nav.ts`). Mỗi trang
-  thuộc đúng một khu vực. Trang người đọc không có quyền mở thì ẩn, khu vực không còn trang nào cũng ẩn. Số bài cập
-  nhật mới hiện cạnh trang và cộng lên dấu của khu vực.
-- **Từ 1200px:** thanh biểu tượng 76px ở mép trái, cạnh đó là danh sách trang 232px của khu vực đang chọn. Rê chuột lên
-  khu vực là danh sách hiện trang của nó ngay, không cần bấm; chuột rời cả thanh lẫn danh sách thì sau 250ms danh sách
-  về khu vực đang chọn. Bấm khu vực để giữ nó. Khu vực của trang đang đọc luôn giữ khung vàng. Ctrl B hoặc nút thu gọn
-  cất danh sách, lựa chọn nhớ trong cookie `sidebar_state`.
-- **900–1199px, hoặc khi đã cất danh sách:** chỉ còn thanh biểu tượng. Rê chuột lên khu vực là danh sách trang nổi
-  hiện ngay bên cạnh; rê sang khu vực khác thì cùng danh sách đó dời theo và đổi trang, rời đi thì đóng sau 250ms. Bấm
-  giữ danh sách mở tới khi bấm ra ngoài, mở một trang thì danh sách đóng. Màn cảm ứng không có rê chuột: chạm để mở,
-  chạm lần nữa để đóng.
-- **Rê chuột chéo vào danh sách:** chuột đang đi về phía danh sách thì khu vực nó lướt qua chờ 280ms rồi mới mở, nên
-  danh sách không bị đổi dưới tay. Lần mở đầu chờ 90ms để chuột chỉ lướt qua thanh không mở gì (`nav-model.ts`).
-- **Bàn phím:** Tab hoặc mũi tên lên, xuống đi qua các khu vực và mở trang của khu vực đó; mũi tên phải vào danh
-  sách, mũi tên trái hoặc Esc quay về khu vực.
-- **Dưới 900px:** năm khu vực nằm ở thanh đáy, trong tầm ngón cái. Chạm khu vực mở tấm trượt các ô trang; kéo xuống
-  hoặc chạm ra ngoài để đóng, không có nút X. Tài khoản, giao diện, Cài đặt và Đăng xuất nằm trong tấm Hệ thống.
-  Thanh trượt xuống khi người đọc cuộn trang xuống, hiện lại khi kéo lên một chút (32px), khi về gần đầu trang, khi
-  sang trang khác hoặc khi bàn phím đi tới nó. Trang tự cuộn (như quay lại đúng chỗ cũ) không làm thanh ẩn.
-- **Gần đây:** khu vực Tổng quan thêm năm trang mở gần nhất, lưu trong trình duyệt theo từng tài khoản.
-- Tìm kiếm (Ctrl K) ở đầu thanh biểu tượng; trên điện thoại ở thanh mỏng trên cùng, cạnh dấu tác vụ dữ liệu.
+- **Mười hai trang, một cấp:** mọi trang nằm trong một cột, gom theo Wiki, Giải đấu, Hệ thống (`NAV_GROUPS` trong
+  `src/app/nav.ts`). Trang có nhiều phần thì các phần là hàng thẻ ngay dưới tên trang, không nằm trong menu. Trang và thẻ
+  người đọc không có quyền mở thì ẩn; trang mở ở thẻ đầu tiên họ xem được. Số bài cập nhật mới hiện cạnh Hôm nay.
+- **Từ 1200px:** menu 232px bên trái có tên trang. Ctrl B hoặc nút thu gọn để lại cột biểu tượng 64px, rê chuột lên biểu
+  tượng thì hiện tên; lựa chọn nhớ trong cookie `sidebar_state`.
+- **900–1199px:** luôn là cột biểu tượng. Ctrl B hoặc nút mở rộng cho menu có tên trượt ra đè lên trang, mở một trang thì
+  nó đóng.
+- **Dưới 900px:** thanh đáy có bốn trang dùng nhiều nhất (Hôm nay, Patch, Tướng, Giải đấu) và nút Tất cả mở tấm trượt có
+  mọi trang, tài khoản, giao diện và Đăng xuất; kéo xuống hoặc chạm ra ngoài để đóng, không có nút X. Thanh trượt xuống
+  khi người đọc cuộn trang xuống, hiện lại khi kéo lên một chút (32px), khi về gần đầu trang, khi sang trang khác hoặc
+  khi bàn phím đi tới nó. Trang tự cuộn (như quay lại đúng chỗ cũ) không làm thanh ẩn.
+- **Thẻ của trang** (`PageTabs`) là link, mỗi thẻ giữ địa chỉ riêng. Khung hẹp thì hàng thẻ cuộn ngang ra tới hai mép
+  màn hình, thẻ đang mở luôn nằm trong khung.
+- Tìm kiếm (Ctrl K) ở đầu menu, tìm được cả từng thẻ; trên điện thoại ở thanh mỏng trên cùng, cạnh dấu tác vụ dữ liệu.
 
 ### Đầu trang và dòng thời gian patch
 
@@ -129,7 +122,8 @@ Các trang danh mục (Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ t
 
 - **Đầu trang.** Tiêu đề và nhóm nút chung một hàng. Thiếu chỗ thì tiêu đề xuống dòng trước (cắt cân hai dòng), chỉ khi
   tiêu đề còn hẹp hơn 10rem thì cả nhóm nút xuống hàng dưới. Trang có ô tìm: khung từ 48rem đặt ô tìm giữa tiêu đề và
-  nút, hẹp hơn thì ô tìm là một nút kính lúp mở ô nhập đè lên hàng tiêu đề.
+  nút, hẹp hơn thì ô tìm là một nút kính lúp mở ô nhập đè lên hàng tiêu đề. Trang mở từ một trang khác (Bài cập nhật,
+  Sẵn sàng xuất bản, Thùng rác…) có lối về trang đó ngay trên tiêu đề (`back`).
 - **Dòng thời gian.** Mỗi mùa là một mốc trên một đường kẻ, cũ bên trái, mới bên phải. Chỉ mùa đang xem mở ra thành một
   khung chứa các patch của mùa; các mùa khác chỉ còn tên và số patch, mùa không có patch nào thay đổi thì mờ đi. Mùa
   đang chứa patch hiện tại giữ patch đó cạnh tên để một chạm là quay về. Chưa chọn gì thì mọi mùa đều mở.
@@ -198,7 +192,7 @@ Component dùng chung cho ngăn chi tiết: `SectionContents`, `ContentsSection`
 | Danh sách có bộ lọc              | Ô tìm một khối, nhóm ô lọc một khối luôn nằm trên một hàng                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Hồ sơ (Đội tuyển, Tuyển thủ…)    | Tab trên một hàng, thiếu chỗ thì ẩn icon rồi cuộn ngang                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Tuyển thủ                        | Ẩn cột theo độ rộng, tên đội chuyển xuống dòng phụ khi ẩn cột đội                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| Quản lý tệp                      | Lọc nguồn một khối, loại ảnh cùng số lượng và kiểu xem một khối                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Ảnh và tệp                       | Lọc nguồn một khối, loại ảnh cùng số lượng và kiểu xem một khối                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## Phong cách: một khung, hai bảng màu
 

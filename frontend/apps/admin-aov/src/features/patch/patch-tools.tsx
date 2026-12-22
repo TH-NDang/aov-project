@@ -6,9 +6,11 @@ import {
   ClipboardCheck,
   FlaskConical,
   Globe2,
+  Newspaper,
   Pencil,
   Shapes,
 } from "lucide-react"
+import { Link } from "react-router"
 import { DropdownMenuItem, DropdownMenuSeparator } from "@aov/ui/components/dropdown-menu"
 import { useSession } from "@/app/auth/auth-gate"
 import { PageActionsMenu } from "@/components/page-actions-menu"
@@ -72,6 +74,11 @@ export function PatchTools({
         )}
         <DropdownMenuItem onSelect={onMarkets}>
           <Globe2 aria-hidden /> Thị trường
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/patch-watch">
+            <Newspaper aria-hidden /> Bài cập nhật và nguồn
+          </Link>
         </DropdownMenuItem>
         {onCreateRuleset && (
           <DropdownMenuItem onSelect={onCreateRuleset}>
