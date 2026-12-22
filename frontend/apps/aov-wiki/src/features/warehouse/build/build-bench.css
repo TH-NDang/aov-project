@@ -1,0 +1,69 @@
+/*
+ * The board, the editor of its open part under it, and the stats of the build beside both. The parts size themselves
+ * by the width of this column (the `wiki-build` container), so the arcana and enchantment editors read the same
+ * wherever they are shown.
+ */
+.wiki-build-bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.wiki-build-bench-main {
+  container: wiki-build / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.wiki-build-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  min-width: 0;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 18px;
+  background: color-mix(in srgb, var(--aov-surface) 55%, transparent);
+  scroll-margin-top: calc(var(--wiki-header-height) + 12px);
+}
+/* The arcana and enchantment editors bring their own frames. */
+.wiki-build-panel:is([data-part="arcana"], [data-part="enchantments"]) {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+/* The stats stay beside the shop as it scrolls, and scroll by themselves when a small screen cannot hold them. */
+.wiki-build-bench-stats {
+  position: sticky;
+  top: calc(var(--wiki-sticky-top) + 12px);
+  max-height: calc(100dvh - var(--wiki-sticky-top) - 24px);
+  overflow-y: auto;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 14px 16px 16px;
+  background: var(--aov-wiki-bar);
+  scrollbar-width: thin;
+}
+@media (min-width: 1180px) {
+  .wiki-build-bench {
+    grid-template-columns: minmax(0, 1fr) 312px;
+  }
+}
+@media (max-width: 899.98px) {
+  /* The header tucks away as the page moves down to the editor. */
+  .wiki-build-panel {
+    padding: 14px 12px;
+    scroll-margin-top: 12px;
+  }
+  /* The item slots stay pinned above the shop (build-board.css). */
+  .wiki-build-panel[data-part="items"] {
+    scroll-margin-top: 112px;
+  }
+  /* The overview is a page to read, not a tool: it takes the full width. */
+  .wiki-build-panel[data-part="overview"] {
+    border: 0;
+    padding: 4px 0 0;
+    background: none;
+  }
+}

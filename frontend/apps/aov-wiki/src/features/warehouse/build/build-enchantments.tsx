@@ -1,5 +1,4 @@
 import { useMemo, type CSSProperties } from "react"
-import { EntityRichText } from "@aov/ui/components/entity-rich-text"
 import {
   EnchantmentSetBuilder,
   type SetBuilderBranch,
@@ -9,7 +8,6 @@ import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
 import { startSet, type EnchantmentSet } from "@aov/ui/lib/enchantment-set"
 import { WikiImage } from "../../../components/wiki-image"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
-import { useWikiReferences } from "../../../lib/use-wiki-references"
 import {
   warehouseName,
   warehouseText,
@@ -19,6 +17,7 @@ import {
 import { WarehouseArtwork } from "../warehouse-artwork"
 import type { WarehouseEnchantment } from "../use-item-catalog"
 import { setIdsOf } from "./build-model"
+import { BuildRichText } from "./build-rich-text"
 import "./build-enchantments.css"
 
 /** A branch description that opens with its suitability label reads as the suitability alone. */
@@ -43,7 +42,6 @@ export function BuildEnchantments({
 }) {
   const scope = useWikiContext()
   const text = (vi: string, en: string) => wikiText(scope.locale, vi, en)
-  const references = useWikiReferences(scope)
 
   const records = useMemo(
     () => entries.filter((entry): entry is WarehouseEnchantment => entry.kind === "enchantments"),
@@ -118,16 +116,7 @@ export function BuildEnchantments({
       value={value}
       onChange={write}
       text={text}
-      renderText={(body) => (
-        <EntityRichText
-          text={body}
-          entities={references.data?.entities}
-          locale={scope.locale}
-          fallbackLocale={references.data?.fallbackLocale}
-          autoRecognize={references.data?.autoRecognize ?? false}
-          context="wiki"
-        />
-      )}
+      renderText={(body) => <BuildRichText text={body} />}
     />
   )
 }
