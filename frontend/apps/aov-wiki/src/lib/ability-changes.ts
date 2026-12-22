@@ -15,7 +15,7 @@ const EFFECT = word("bỏ|mới|thêm(?! \\d)|không|thay|đổi|có thể|dùng
 // vi-only: matches the words of the notes themselves, written in Vietnamese
 const FIGURE = new RegExp(`→|: ?\\d|${word("tăng|giảm|rút ngắn|chậm lại|cố định").source}`, "iu")
 
-/** One figure for another with its unit ("35% → 40%", "1.2 → 1.4 công vật lý"), whatever the words around it say. */
+/** One figure for another with its unit ("35% → 40%", "7m → 6.75m"), whatever the words around it say. */
 const MOVED_FIGURE = /\d[\d.,/–%]*\s*(?:\p{L}+\s*){0,3}→\s*[+−-]?\d/u
 
 /**
