@@ -11,7 +11,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionStatus } from "../../../lib/competition-model"
 import { aheadCompetitions } from "../../../lib/directory-model"
 import { competitionCatalogQuery } from "../../../lib/tournament-api"
-import { useCompetitionName } from "../../../lib/use-competition-name"
+import { CompetitionName } from "../../../components/competition-name"
 import { useNow } from "../../../lib/use-now"
 import { LiveRow } from "./community-live"
 import { Tip } from "../../../components/stream-tip"
@@ -56,7 +56,6 @@ export function FeedNow() {
 /** The events on now or next as a row of small cards, each opening its event; the last leads to every event. */
 function FeedEvents({ items }: { items: CompetitionView[] }) {
   const { text } = useStreamLocale()
-  const named = useCompetitionName()
   const now = useNow()
   const ahead = useMemo(() => aheadCompetitions(items, now).slice(0, EVENTS), [items, now])
   if (!ahead.length) return null
@@ -76,7 +75,9 @@ function FeedEvents({ items }: { items: CompetitionView[] }) {
                   circuit={view.content.circuit}
                 />
                 <span>
-                  <strong>{named(view)}</strong>
+                  <strong>
+                    <CompetitionName view={view} />
+                  </strong>
                   <small>
                     {status && <b data-status={status}>{competitionStatusLabels()[status]}</b>}
                     <CompetitionClock entry={view} />

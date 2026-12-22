@@ -1,0 +1,10 @@
+/* Kills, deaths and assists per game: the numbers stand out, the strokes between them recede. */
+.score-per-game {
+  white-space: nowrap;
+}
+.score-per-game > i {
+  margin: 0 2px;
+  color: var(--hub-muted);
+  font-style: normal;
+  font-weight: 400;
+}

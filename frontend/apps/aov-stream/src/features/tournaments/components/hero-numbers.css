@@ -26,13 +26,6 @@
   font-weight: 700;
   line-height: 28px;
 }
-.tn-hnum-tiles i,
-.tn-hnum-players i {
-  margin: 0 2px;
-  color: var(--hub-muted);
-  font-style: normal;
-  font-weight: 400;
-}
 @media (max-width: 599.98px) {
   .tn-hnum-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));

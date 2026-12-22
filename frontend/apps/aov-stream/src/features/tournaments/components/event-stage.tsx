@@ -18,8 +18,7 @@ import { matchRound, matchSides } from "../../../lib/match-schedule"
 import { competitionProgress } from "../../../lib/stage-phases"
 import { useNow } from "../../../lib/use-now"
 import "./event-stage.css"
-import { useCompetitionName } from "../../../lib/use-competition-name"
-import { CompetitionLong } from "../../../components/competition-long"
+import { CompetitionName } from "../../../components/competition-name"
 import { Tip } from "../../../components/stream-tip"
 
 /**
@@ -83,7 +82,6 @@ function ProgressLine({ entry }: { entry: CompetitionView }) {
  */
 export function EventStage({ entry }: { entry: CompetitionView }) {
   const { text, languageTag } = useStreamLocale()
-  const named = useCompetitionName()
   const now = useNow()
   const { tournament, plan } = entry.content
   const tier = codeName(TIER_NAMES, tournament.tier, text)
@@ -106,9 +104,10 @@ export function EventStage({ entry }: { entry: CompetitionView }) {
           </span>
           <h3>
             <Tip label={tournament.name} cut>
-              <Link to={`/competitions/${entry.id}`}>{named(entry)}</Link>
+              <Link to={`/competitions/${entry.id}`}>
+                <CompetitionName view={entry} />
+              </Link>
             </Tip>
-            <CompetitionLong view={entry} />
           </h3>
           <p>
             <span>{dayRange(tournament.startsOn, tournament.endsOn)}</span>
@@ -169,7 +168,6 @@ function Entrants({ entry }: { entry: CompetitionView }) {
  */
 export function ComingEvent({ entry, alone }: { entry: CompetitionView; alone?: boolean }) {
   const { text } = useStreamLocale()
-  const named = useCompetitionName()
   const { tournament, plan } = entry.content
   const tier = codeName(TIER_NAMES, tournament.tier, text)
   return (
@@ -191,9 +189,10 @@ export function ComingEvent({ entry, alone }: { entry: CompetitionView; alone?: 
             <RegionMark code={tournament.region} size={16} />
           </b>
           <Tip label={tournament.name} cut>
-            <strong>{named(entry)}</strong>
+            <strong>
+              <CompetitionName view={entry} />
+            </strong>
           </Tip>
-          <CompetitionLong view={entry} />
           <span>
             <span>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</span>
             {plan.entrants.length > 1 && (

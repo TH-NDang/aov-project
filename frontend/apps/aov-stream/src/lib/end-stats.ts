@@ -142,6 +142,12 @@ export const PLAYER_ORDERS: PlayerOrder[] = ["kda", "kills", "deaths", "assists"
 /** Games a player needs before an average of theirs is set against the others'. */
 export const enoughGames = (games: number) => (games >= 40 ? 5 : games >= 10 ? 3 : 1)
 
+/**
+ * Whether a figure read in some games may stand beside a count of all of them: one end screen out of a long career says
+ * nothing of the career.
+ */
+export const speaksFor = (read: number, games: number) => read > 0 && read >= enoughGames(games)
+
 /** The figure a line is ordered by, or null where its games do not tell it. */
 export function orderValue({ tally }: PlayerLine, by: PlayerOrder): number | null {
   switch (by) {

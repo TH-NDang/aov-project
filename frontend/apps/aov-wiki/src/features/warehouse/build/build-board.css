@@ -13,6 +13,49 @@
   gap: 10px;
   padding: 12px 16px 16px;
 }
+/* The items' name, what they cost, and the way to read the whole build. */
+.wiki-build-board-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wiki-build-board-head > .wiki-build-part-name {
+  margin-inline-end: auto;
+}
+.wiki-build-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: var(--wiki-type-entry);
+  color: var(--aov-accent);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-build-whole {
+  position: relative;
+  flex: none;
+  min-height: 30px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 999px;
+  padding: 0 12px;
+  background: none;
+  color: var(--aov-text);
+  font: var(--wiki-type-meta);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* A larger place to press than the pill drawn. */
+.wiki-build-whole::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.wiki-build-whole:hover {
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+}
+.wiki-build-whole[aria-pressed="true"] {
+  border-color: var(--aov-accent);
+  color: var(--aov-accent);
+}
 .wiki-build-part-name {
   display: flex;
   align-items: baseline;
@@ -98,7 +141,7 @@ button.wiki-build-part-name:hover {
 
 .wiki-build-board-rest {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, auto) minmax(124px, 1fr);
   border-top: 1px solid var(--aov-wiki-line);
 }
 .wiki-build-part {
@@ -140,6 +183,11 @@ button.wiki-build-part-name:hover {
   min-width: 0;
   min-height: 32px;
 }
+/* A page of many kinds goes on to a second line rather than past its cell. */
+.wiki-build-part[data-part="arcana"] .wiki-build-part-body {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
 /* The place of one piece: its socket (GearFrame) fills it, an empty one too. */
 .wiki-build-socket {
   display: grid;
@@ -147,32 +195,41 @@ button.wiki-build-part-name:hover {
   width: 32px;
   height: 32px;
 }
-/* The primary branch's three, a gap, then the two secondaries. */
-.wiki-build-part[data-part="enchantments"] .wiki-build-socket:nth-child(3) {
-  margin-inline-end: 6px;
+/* The primary branch's three, a short dashed rule, then the two secondaries, as in the overview. */
+.wiki-build-part[data-part="enchantments"] .wiki-build-socket:nth-child(4) {
+  position: relative;
+  margin-inline-start: 13px;
 }
+.wiki-build-part[data-part="enchantments"] .wiki-build-socket:nth-child(4)::before {
+  content: "";
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-start: -10px;
+  border-inline-start: 1px dashed var(--aov-line-strong);
+}
+/* One kind of arcana as the game shows it: the stone, and small under it how many of it the page holds. */
 .wiki-build-gem {
-  --wiki-warehouse-art-size: 22px;
-  --wiki-warehouse-art-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font: var(--wiki-type-entry);
-  font-variant-numeric: tabular-nums;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
 }
-.wiki-build-gem + .wiki-build-gem {
-  margin-inline-start: 4px;
+/* A stone's picture leaves a wide rim around its symbol, so it stands a little larger than the other pieces. */
+.wiki-build-part[data-part="arcana"] .wiki-build-socket {
+  width: 30px;
+  height: 30px;
+}
+.wiki-build-gem > small {
+  font: var(--wiki-type-meta);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
 }
 .wiki-build-part-word {
   overflow: hidden;
   font: var(--wiki-type-body);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.wiki-build-part-gold {
-  font: var(--wiki-type-entry);
-  color: var(--aov-accent);
-  font-variant-numeric: tabular-nums;
 }
 
 /*
@@ -211,20 +268,11 @@ button.wiki-build-part-name:hover {
   }
 }
 
-/* Where the four parts do not fit on one line, on a phone or beside the stats on a small desktop: two to a row. */
+/* A phone, or beside the stats on a small desktop: smaller pieces, so the three parts still share one line. */
 @container wiki-build (max-width: 649.98px) {
-  .wiki-build-board-rest {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  }
   .wiki-build-part {
     gap: 6px;
     padding-block: 10px 12px;
-  }
-  .wiki-build-part:nth-child(odd) {
-    border-inline-start: 0;
-  }
-  .wiki-build-part:nth-child(n + 3) {
-    border-top: 1px solid var(--aov-wiki-line);
   }
   .wiki-build-part-body {
     gap: 5px;
@@ -234,13 +282,21 @@ button.wiki-build-part-name:hover {
     width: 26px;
     height: 26px;
   }
-  .wiki-build-part[data-part="enchantments"] .wiki-build-socket:nth-child(3) {
-    margin-inline-end: 4px;
+}
+
+/* A phone: the enchantments on one line beside their name, the arcana and the talent together under them. */
+@container wiki-build (max-width: 479.98px) {
+  .wiki-build-board-rest {
+    grid-template-columns: minmax(0, auto) minmax(124px, 1fr);
   }
-  .wiki-build-gem {
-    --wiki-warehouse-art-size: 18px;
+  .wiki-build-part[data-part="enchantments"] {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    border-bottom: 1px solid var(--aov-wiki-line);
+    padding-block: 8px;
   }
-  .wiki-build-gem + .wiki-build-gem {
-    margin-inline-start: 2px;
+  .wiki-build-part[data-part="arcana"] {
+    border-inline-start: 0;
   }
 }

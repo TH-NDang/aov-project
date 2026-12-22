@@ -558,6 +558,40 @@ services:
         condition: service_healthy
     logging: *logging
 
+  # Link previews of shared builds (ADR-066): Caddy sends it the Build page with a build in its address, when an app
+  # reads the link, and the picture that page names. It reads the public API, the public pictures and the Wiki's files,
+  # and writes nothing. Without it the Wiki works as before and those links show the site's ordinary preview.
+  share-cards:
+    image: aov/web:${IMAGE_TAG:-local}
+    build: *web-build
+    command:
+      ["node", "--experimental-strip-types", "--disable-warning=ExperimentalWarning", "scripts/share-server.mts"]
+    restart: unless-stopped
+    init: true
+    user: node
+    read_only: true
+    environment:
+      VITE_WIKI_URL: ${PUBLIC_ORIGIN:?set in .env}
+      WIKI_API_TARGET: http://wiki-service:8080
+      WIKI_SITE_DIR: /site
+      MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-}
+    volumes:
+      - wiki-site:/site:ro
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${SHARE_CARDS_MEM_LIMIT:-384m}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8097/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      wiki-service:
+        condition: service_healthy
+    logging: *logging
+
 volumes:
   postgres-data:
   caddy-data:

@@ -1,5 +1,5 @@
 import { Link } from "react-router"
-import { useInfiniteQuery, useQuery, type UseInfiniteQueryResult, type InfiniteData } from "@tanstack/react-query"
+import { useInfiniteQuery, type UseInfiniteQueryResult, type InfiniteData } from "@tanstack/react-query"
 import type { CommunityMember, FeedPost, MemberComment, PageSlice } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
@@ -20,17 +20,14 @@ import { ReactionSummary } from "./reaction-picker"
 import { Tip } from "../../../components/stream-tip"
 import "./member-lists.css"
 
+/** `mine` is whether the reader is looking at their own page. */
+type MemberListProps = { member: CommunityMember; mine: boolean }
+
 /** The member's own posts, newest first; the member reading their own page also sees their drafts and the place to write. */
-export function MemberPosts({ member }: { member: CommunityMember }) {
+export function MemberPosts({ member, mine }: MemberListProps) {
   const { text } = useStreamLocale()
   const session = useCommunitySession()
   const signedIn = session.status === "authenticated"
-  const own = useQuery({
-    queryKey: communityKeys.memberSettings(session.revision),
-    queryFn: communityApi.memberSettings,
-    enabled: signedIn,
-    staleTime: 60_000,
-  })
   const posts = useInfiniteQuery({
     queryKey: communityKeys.memberPosts(member.id, signedIn ? session.revision : 0),
     initialPageParam: 0,
@@ -39,14 +36,21 @@ export function MemberPosts({ member }: { member: CommunityMember }) {
   })
   return (
     <section className="cp-member-list" aria-label={text("Bài viết", "Posts")}>
-      {own.data?.id === member.id && <PostComposer />}
-      <FeedList query={posts} empty={text(`${member.name} chưa đăng bài nào.`, `${member.name} has not posted yet.`)} />
+      {mine && <PostComposer />}
+      <FeedList
+        query={posts}
+        empty={
+          mine
+            ? text("Bài đầu tiên của bạn sẽ nằm ở đây.", "Your first post will show up here.")
+            : text(`${member.name} chưa đăng bài nào.`, `${member.name} has not posted yet.`)
+        }
+      />
     </section>
   )
 }
 
 /** The posts the member reacted to, the latest reaction first; signed-in readers see their own reactions on them. */
-export function MemberLikes({ member }: { member: CommunityMember }) {
+export function MemberLikes({ member, mine }: MemberListProps) {
   const { text } = useStreamLocale()
   const session = useCommunitySession()
   const signedIn = session.status === "authenticated"
@@ -60,9 +64,29 @@ export function MemberLikes({ member }: { member: CommunityMember }) {
     <section className="cp-member-list" aria-label={text("Yêu thích", "Likes")}>
       <FeedList
         query={likes}
-        empty={text(`${member.name} chưa thả biểu cảm cho bài nào.`, `${member.name} has not reacted to a post yet.`)}
+        empty={
+          mine
+            ? text("Bài bạn thả biểu cảm sẽ nằm ở đây.", "Posts you react to will show up here.")
+            : text(`${member.name} chưa thả biểu cảm cho bài nào.`, `${member.name} has not reacted to a post yet.`)
+        }
+        browse={mine}
       />
     </section>
+  )
+}
+
+/** A list with nothing in it yet; `browse` leads a member with an empty page of their own to where they can start. */
+function NothingYet({ words, browse = false }: { words: string; browse?: boolean }) {
+  const { text } = useStreamLocale()
+  return (
+    <div className="hub-state">
+      <p>{words}</p>
+      {browse && (
+        <Link className="cp-button" to="/">
+          {text("Xem bảng tin", "See the feed")}
+        </Link>
+      )}
+    </div>
   )
 }
 
@@ -70,9 +94,11 @@ export function MemberLikes({ member }: { member: CommunityMember }) {
 function FeedList({
   query,
   empty,
+  browse,
 }: {
   query: UseInfiniteQueryResult<InfiniteData<PageSlice<FeedPost>>, Error>
   empty: string
+  browse?: boolean
 }) {
   const { text } = useStreamLocale()
   const followedIds = useFollowedIds()
@@ -94,12 +120,7 @@ function FeedList({
         </button>
       </div>
     )
-  if (!items.length)
-    return (
-      <div className="hub-state">
-        <p>{empty}</p>
-      </div>
-    )
+  if (!items.length) return <NothingYet words={empty} browse={browse} />
   return (
     <div className="ps-list">
       {items.map(({ post, page }) => (
@@ -128,7 +149,7 @@ function FeedList({
  * The member's comments, newest first: each names the post it is under, which opens that post's own page, then the
  * comment as its bubble with its time and reactions.
  */
-export function MemberComments({ member }: { member: CommunityMember }) {
+export function MemberComments({ member, mine }: MemberListProps) {
   const { text } = useStreamLocale()
   const comments = useInfiniteQuery({
     queryKey: communityKeys.memberComments(member.id),
@@ -153,9 +174,14 @@ export function MemberComments({ member }: { member: CommunityMember }) {
           </button>
         </div>
       ) : !items.length ? (
-        <div className="hub-state">
-          <p>{text(`${member.name} chưa bình luận bài nào.`, `${member.name} has not commented yet.`)}</p>
-        </div>
+        <NothingYet
+          words={
+            mine
+              ? text("Bình luận của bạn sẽ nằm ở đây.", "Your comments will show up here.")
+              : text(`${member.name} chưa bình luận bài nào.`, `${member.name} has not commented yet.`)
+          }
+          browse={mine}
+        />
       ) : (
         <ol className="cp-member-comments">
           {items.map((item) => (

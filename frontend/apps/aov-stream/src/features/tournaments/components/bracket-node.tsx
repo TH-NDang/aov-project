@@ -111,7 +111,7 @@ function Team({
           )}
           {team.maybe.length === 2 ? (
             // A phone's narrow card writes the two teams that may come as "ANK/TEN".
-            <TeamName wide={team.brief} compact={team.maybe.map((maybe) => maybe.name).join("/")} />
+            <TeamName team={{ name: team.brief, shortName: team.maybe.map((maybe) => maybe.name).join("/") }} bare />
           ) : (
             (!team.known && label) || team.brief
           )}

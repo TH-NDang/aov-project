@@ -12,6 +12,7 @@ import { bringContentTop } from "@aov/ui/lib/content-top"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { warehouseText, type WarehouseEntry, type WarehouseGroup } from "../../lib/warehouse-types"
 import { boardWay, neighbourGroup, swipeStep, type BoardWay } from "./item-board-turn"
+import { ItemRoleFolder } from "./item-role-folder"
 import type { ItemCatalogView, WarehouseItem } from "./use-item-catalog"
 import { warehouseViewGroups } from "./warehouse-view"
 import "./item-board.css"
@@ -128,6 +129,7 @@ function BoardFace({
         editable={false}
         showOpenButton={false}
         columnLabels={columns}
+        renderVariants={(cell) => <ItemRoleFolder {...cell} />}
       />
     </div>
   )

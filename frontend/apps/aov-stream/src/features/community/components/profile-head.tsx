@@ -12,6 +12,7 @@ import { ProfileMark } from "../../../components/page-mark"
 import type { Place } from "../../../components/place-trail"
 import type { StageLight } from "../../../components/stage"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { nameTag } from "../../../lib/name-tag"
 import { FEED_PAGES_PATH, PEOPLE_PLACE, profileListPath } from "../../../lib/people-lists"
 import "./community.css"
 
@@ -32,14 +33,14 @@ export function ProfileHead({
   up?: Place
 } & Omit<
   ComponentProps<typeof PageHead>,
-  "tint" | "lights" | "coverUrl" | "mark" | "smallMark" | "live" | "official" | "title" | "up"
+  "tint" | "lights" | "coverUrl" | "mark" | "smallMark" | "live" | "official" | "title" | "tag" | "up"
 >) {
   const { text } = useStreamLocale()
   const listed = profileListPath(profile)
   const underFeed = listed === FEED_PAGES_PATH
   const list = PEOPLE_PLACE.find((entry) => entry.path === listed)
   const compact = usePageLayout() === "compact"
-  const { name, avatarUrl, coverUrl } = profile.content!
+  const { name, shortName, avatarUrl, coverUrl } = profile.content!
   const own: StageLight[] = coverUrl
     ? [{ src: coverUrl, at: "center" }]
     : isIndividualProfile(profile.kind)
@@ -59,6 +60,7 @@ export function ProfileHead({
         }
       }
       title={name}
+      tag={profile.kind === "TEAM" ? nameTag(name, shortName) : null}
       smallMark={<ProfileMark profile={profile} size={28} />}
       tint={name}
       lights={lights ?? own}

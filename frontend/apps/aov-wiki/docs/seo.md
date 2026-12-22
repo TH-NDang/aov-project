@@ -94,6 +94,11 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
   `Article` khi meta có `published` (bản cập nhật). Thêm `breadcrumbs` khi dựng meta cho trang chi tiết mới.
 - Trang tĩnh của tướng có mô tả mọi kỹ năng và bản lên đồ đầu tiên của từng nguồn, kèm liên kết tới trang bị.
 - Ảnh xem trước mặc định là `public/images/og-default.jpg` (1200×630). Trang có ảnh riêng thì dùng ảnh đó.
+- Link tới một build có xem trước riêng: service `share-cards` (`scripts/share-server.mts`, ADR-066) thay thẻ mô tả của trang
+  Build bằng tên từng món và vẽ ảnh `/share/build/<ngôn ngữ>/<tướng>.jpg`. Chữ và luật đọc build nằm ở
+  `features/warehouse/build/shared-build.ts`, bố cục ảnh ở `scripts/share/draw-build.mts`. Chạy thử:
+  `VITE_WIKI_URL=… WIKI_API_TARGET=… WIKI_SITE_DIR=dist MEDIA_PUBLIC_BASE_URL=… node --experimental-strip-types
+  scripts/share-server.mts`, rồi mở địa chỉ ảnh ở cổng 8097.
 - Sitemap ghi `image:image` cho ảnh của trang, và `lastmod` của trang danh sách theo mục mới nhất trong đó.
 
 ## Stream

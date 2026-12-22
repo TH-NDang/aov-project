@@ -94,3 +94,9 @@ jobs:
           docker run --rm "${{ steps.name.outputs.ref }}" node --experimental-strip-types \
             --disable-warning=ExperimentalWarning --input-type=module \
             -e 'await import("/job/scripts/prerender-job.mts"); await import("/job/scripts/prerender.mts")'
+      # share-cards runs from the same image: its drawing library and fonts must be in it.
+      - name: Draw a link preview with this image
+        if: matrix.image == 'web'
+        run: |
+          docker run --rm --user node --read-only "${{ steps.name.outputs.ref }}" node --experimental-strip-types \
+            --disable-warning=ExperimentalWarning scripts/share-server.mts --self-check

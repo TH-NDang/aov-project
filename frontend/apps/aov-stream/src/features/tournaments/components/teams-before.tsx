@@ -42,7 +42,7 @@ function Head({ team, side, slot }: { team: MatchSide; side: SideBefore; slot: S
       <div>
         <h3>
           <EntityPageLink kind="TEAM" id={team.teamId!} name={team.fullName}>
-            <TeamName wide={team.fullName} compact={team.name} />
+            <TeamName team={{ name: team.fullName, shortName: team.name }} />
           </EntityPageLink>
         </h3>
         <p data-run={side.streak > 0 ? "won" : side.streak < 0 ? "lost" : undefined}>{runWords(side, text)}</p>
@@ -98,7 +98,7 @@ function Latest({ marks, team, slot }: { marks: FormMark[]; team: MatchSide; slo
               <StreamImage src={other.logoUrl} darkSrc={other.logoDarkUrl} logo name={other.name} />
               <span className="tn-before-opponent">
                 <span className="sr-only">{text("gặp", "against")} </span>
-                <TeamName wide={other.fullName} compact={other.name} />
+                <TeamName team={{ name: other.fullName, shortName: other.name }} bare />
               </span>
               {round && <span className="tn-before-round">{round}</span>}
             </Link>

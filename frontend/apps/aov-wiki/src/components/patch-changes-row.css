@@ -171,3 +171,7 @@
     display: none;
   }
 }
+/* On a phone the tally of the row's kinds stands over its chips. */
+.wiki-changes-tally {
+  margin: 0 0 8px;
+}

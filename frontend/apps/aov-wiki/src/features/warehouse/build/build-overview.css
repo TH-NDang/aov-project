@@ -71,9 +71,9 @@
 }
 /* Dashed, so the two branches read as halves of one part; a plain rule starts a new part. */
 .wiki-build-overview-side + .wiki-build-overview-side {
-  margin-top: 4px;
+  margin-top: 12px;
   border-top: 1px dashed var(--aov-line-strong);
-  padding-top: 14px;
+  padding-top: 20px;
 }
 .wiki-build-overview-side > h3 {
   display: flex;

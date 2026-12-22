@@ -10,6 +10,8 @@ import { HeroVersionChanges, HeroVersionUnchanged } from "./hero-version-notes"
 import { ChangeTag } from "../../../components/change-tag"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { changeSetKind } from "../../../lib/wiki-change-format"
+import { changedSubjects } from "../../../lib/published-change-subjects"
+import { useChangedTestBuilds } from "../../../lib/wiki-patch-changes"
 import { HeroRatings } from "./hero-ratings"
 import { HeroStatPanel } from "./hero-stat-panel"
 import { useHeroVideos, useVideoParam } from "../../../components/videos/subject-videos"
@@ -318,20 +320,20 @@ function HandbookParts({
 function VersionScope({ hero, handbook, note }: Pick<HandbookLayoutProps, "hero" | "handbook" | "note">) {
   const { version } = handbook
   const changed = new Set(version.rows.flatMap((row) => (row.patchVariantId ? [row.patchVariantId] : [])))
-  // What a patch on the test server changes is in its notes, not in the hero's history; they are read once it is open.
-  const kindOf = (patch: WikiPatch) =>
-    (patch.onTest
-      ? patch.id === version.selected?.id
-        ? version.notes
-        : []
-      : version.rows.filter((row) => row.patchVariantId === patch.id)
-    )
-      .map((row) => changeSetKind(row))
-      .find(Boolean)
+  // What a patch on the test server changes is in its notes, not in the hero's history; the menu offers only those
+  // that change this hero.
+  const tests = useChangedTestBuilds("HERO", hero.id)
+  const kindOf = (patch: WikiPatch) => {
+    if (patch.onTest && patch.id !== version.selected?.id)
+      return changedSubjects(tests.find((test) => test.variant.id === patch.id)?.rows ?? []).get(hero.id)?.kind
+    const rows = patch.onTest ? version.notes : version.rows.filter((row) => row.patchVariantId === patch.id)
+    return rows.map((row) => changeSetKind(row)).find(Boolean)
+  }
   return (
     <div className="wiki-hero-scope">
       <WikiVersionPicker
         changedVariants={changed}
+        testBuilds={tests.map((test) => test.variant)}
         className="wiki-hero-version-picker"
         optionDetail={(patch) => <ChangeTag kind={kindOf(patch)} />}
       />

@@ -14,6 +14,7 @@ import { competitionChampion, mostTitles } from "../../../lib/champion-model"
 import { codeName, competitionStatus, TIER_NAMES } from "../../../lib/competition-model"
 import type { CircuitGroup, SeasonRow } from "../../../lib/directory-model"
 import { seasonName } from "../../../lib/season-name"
+import { useTeamWord } from "../../../lib/use-team-word"
 import { Tip } from "../../../components/stream-tip"
 import "./circuit-section.css"
 
@@ -23,6 +24,7 @@ const PREVIEW = { wide: 6, compact: 4 }
 /** One season on a line: what it was, who won it and against whom; a season not over yet says where it stands. */
 function Season({ row, within }: { row: SeasonRow; within: string | null }) {
   const { text } = useStreamLocale()
+  const worded = useTeamWord()
   const { view, part } = row
   const { tournament, plan } = view.content
   const won = competitionChampion(view)
@@ -51,13 +53,13 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
           <span>
             <span className="sr-only">{text("Nhà vô địch:", "Champion:")} </span>
             <b>
-              <TeamName team={won.winner} />
+              <TeamName team={won.winner} bare />
             </b>
             {won.runnerUp && (
               <small>
                 {won.score
-                  ? text(`thắng ${won.score} ${won.runnerUp.name}`, `beat ${won.runnerUp.name} ${won.score}`)
-                  : text(`á quân ${won.runnerUp.name}`, `runner-up ${won.runnerUp.name}`)}
+                  ? text(`thắng ${won.score} ${worded(won.runnerUp)}`, `beat ${worded(won.runnerUp)} ${won.score}`)
+                  : text(`á quân ${worded(won.runnerUp)}`, `runner-up ${worded(won.runnerUp)}`)}
               </small>
             )}
           </span>

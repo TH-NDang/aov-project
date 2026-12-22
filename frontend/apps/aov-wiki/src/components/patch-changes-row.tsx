@@ -4,9 +4,10 @@ import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiContext, wikiText, type WikiPatch } from "../context/wiki-context"
+import { changeShortWord } from "../lib/change-short-word"
 import { patchAgo, patchDayLabel } from "../lib/patch-day-label"
 import { patchNotesPath } from "../lib/test-build"
-import { ChangeKindMark } from "./change-tag"
+import { ChangeKindMark, ChangeTally } from "./change-tag"
 import { WikiIcon } from "./wiki-icon"
 import { WikiImage } from "./wiki-image"
 import "./patch-changes-row.css"
@@ -168,6 +169,15 @@ export function PatchChangesRow({
     </Link>
   )
 
+  // Every kind with its count, so the row's whole content is told even when its chips do not all fit.
+  const tally = (
+    <ChangeTally
+      explain
+      compact={!wide}
+      kinds={new Map(groups.flatMap(({ kind, list }) => (kind ? [[kind, list.length] as const] : [])))}
+    />
+  )
+
   return (
     <section className="wiki-changes" aria-labelledby={titleId} aria-busy={pending || undefined}>
       {/* On a phone the version's own line stands right above (VersionHead), so the title is for screen readers. */}
@@ -176,7 +186,10 @@ export function PatchChangesRow({
           <PatchChangesTitle />
         </h2>
         {chips.length > 0 && <small>{chips.length}</small>}
+        {wide && tally}
       </header>
+      {/* A phone has no heading line, so the tally stands on its own over the chips: a tap on it explains the tags. */}
+      {!wide && chips.length > 0 && <div className="wiki-changes-tally">{tally}</div>}
       {chips.length > 0 ? (
         <div ref={row} className="wiki-changes-row">
           {/* A wide row ends where its last whole chip ends, so the link follows the chips without a gap. */}
@@ -193,7 +206,7 @@ export function PatchChangesRow({
                       aria-hidden="true"
                     >
                       <ChangeKindMark kind={kind} size={18} />
-                      {changeKindLabel(kind, locale)}
+                      {changeShortWord(kind, locale)}
                     </span>
                   )}
                   {list.map((entry) => {

@@ -376,11 +376,26 @@ export type PlayerNumbers = {
   takenGames: number
   damageTaken: number
 }
-/** What the published games a player sat in add up to: in all, by hero (most played first), by competition (last first). */
+/** How many of the peers have a lower and a higher number than the player, and the number in the middle of all. */
+export type PlayerStanding = { below: number; above: number; middle: number }
+/** Where a player stands among the `players` who play mostly the same `lane`, one of whom they are. */
+export type PlayerPeers = {
+  lane: Lane
+  players: number
+  kills: PlayerStanding
+  deaths: PlayerStanding
+  assists: PlayerStanding
+  kda: PlayerStanding
+}
+/**
+ * What the published games a player sat in add up to: in all, by hero (most played first), by competition (last first).
+ * `peers` is absent while too few games of the player, or too few players of their lane, were read.
+ */
 export type PlayerStatistics = {
   total: PlayerNumbers
   heroes: { id?: string | null; code?: string | null; name: string; iconUrl?: string | null; numbers: PlayerNumbers }[]
   competitions: { id: string; name?: string | null; numbers: PlayerNumbers }[]
+  peers?: PlayerPeers | null
 }
 export type BuildPart = { id?: string | null; name: string; iconUrl?: string | null; tier?: number | null }
 /**

@@ -1,0 +1,24 @@
+/* The kinds of award a player won, a chip each with how many times. */
+.pf-award-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-award-chips > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-surface);
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 20px;
+}
+.pf-award-chips b {
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}

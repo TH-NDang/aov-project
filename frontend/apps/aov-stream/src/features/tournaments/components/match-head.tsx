@@ -69,7 +69,7 @@ export function seriesHeadOf(game: PublishedGame, locale = "vi-VN"): Head {
  */
 function DuelTeam({ team, side, fades, won }: { team: HeadTeam; side: "a" | "b"; fades: boolean; won?: boolean }) {
   const open = team.known === false
-  const name = <TeamName wide={team.name} compact={team.shortName || team.name} />
+  const name = <TeamName team={team} />
   return (
     <span
       className="tn-duel-team"
@@ -111,7 +111,7 @@ function ScoreSide({ team, side, fades }: { team: HeadTeam; side: "a" | "b"; fad
   return (
     <span className="tn-scorebar-team" data-side={side} data-lost={(fades && team.lost) || undefined}>
       <span className="tn-scorebar-name">
-        <TeamName team={team} />
+        <TeamName team={team} bare />
       </span>
       <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
     </span>

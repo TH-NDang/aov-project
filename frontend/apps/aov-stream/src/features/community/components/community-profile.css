@@ -305,14 +305,14 @@
 }
 .pf-rows > li {
   display: grid;
-  grid-template-columns: [text] minmax(0, 1fr) [date] auto [source] 28px;
+  grid-template-columns: [text] minmax(0, 1fr) [date] auto;
   align-items: start;
   gap: 2px 12px;
   padding: 12px 0;
   border-top: 1px solid var(--hub-border);
 }
 .pf-rows[data-marked] > li {
-  grid-template-columns: [mark] 40px [text] minmax(0, 1fr) [date] auto [source] 28px;
+  grid-template-columns: [mark] 40px [text] minmax(0, 1fr) [date] auto;
 }
 .pf-rows > li:first-child {
   padding-top: 0;
@@ -328,23 +328,11 @@
   grid-column: mark;
   place-items: center;
   justify-self: start;
-  margin-top: 5px;
-  padding: 0 5px;
-  border-radius: var(--aov-radius-pill);
-  background: var(--hub-surface);
+  margin-top: 4px;
   color: var(--hub-text-soft);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-/* The first three places are the medals every table of the app uses. */
-.pf-row-mark[data-mark="medal"] {
-  margin-top: 4px;
-  padding: 0;
-  background: none;
-}
-.pf-row-mark[data-mark="award"] {
-  color: var(--hub-muted);
 }
 .pf-row-text {
   display: grid;
@@ -379,12 +367,12 @@
   font-variant-numeric: tabular-nums;
 }
 .pf-row-source {
-  display: grid;
+  display: inline-grid;
   width: 28px;
   height: 28px;
-  grid-column: source;
   place-items: center;
-  margin-top: -4px;
+  margin: -6px 0;
+  vertical-align: middle;
   border-radius: var(--aov-radius-control);
   color: var(--hub-muted);
 }
@@ -565,18 +553,15 @@
   }
   /* A row's dates move under its text; the source stays at the end of the row. */
   .pf-rows > li {
-    grid-template-columns: [text] minmax(0, 1fr) [source] 28px;
+    grid-template-columns: [text] minmax(0, 1fr);
   }
   .pf-rows[data-marked] > li {
-    grid-template-columns: [mark] 40px [text] minmax(0, 1fr) [source] 28px;
+    grid-template-columns: [mark] 40px [text] minmax(0, 1fr);
   }
   .pf-row-date {
     grid-row: 2;
     grid-column: text;
     line-height: 16px;
-  }
-  .pf-row-source {
-    grid-row: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {

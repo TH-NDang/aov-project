@@ -61,7 +61,7 @@ function RowTeam({ team }: { team: MatchSide }) {
       )}
       <Tip label={team.fullName} cut>
         <strong>
-          <TeamName wide={wide} compact={team.brief} />
+          <TeamName team={{ name: wide, shortName: team.brief }} bare />
         </strong>
       </Tip>
     </span>

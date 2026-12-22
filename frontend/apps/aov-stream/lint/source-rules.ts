@@ -8,6 +8,7 @@ import { knownRestyles } from "./known-restyles.ts"
 import { knownUntranslated } from "./known-untranslated.ts"
 import { BUILD_LIMIT_HINT, buildLimitOffenders } from "../../../packages/ui/lint/build-limits.ts"
 import { SIDE_STRIPE_HINT, sideStripeOffenders } from "../../../packages/ui/lint/side-stripes.ts"
+import { COMPETITION_NAME_HINT, competitionNameOffenders } from "./competition-names.ts"
 import { TEAM_NAME_HINT, teamNameOffenders } from "./team-names.ts"
 import { nativeTitleCount } from "../../../packages/ui/lint/native-titles.ts"
 
@@ -66,6 +67,12 @@ const rules: Rule[] = [
     hint: TEAM_NAME_HINT,
     files: files(source, /\.tsx$/),
     offenders: teamNameOffenders,
+  },
+  {
+    name: "a competition's name in markup shows its short name on a phone",
+    hint: COMPETITION_NAME_HINT,
+    files: files(source, /\.tsx$/),
+    offenders: competitionNameOffenders,
   },
   {
     name: "interface text in markup has an English counterpart",
