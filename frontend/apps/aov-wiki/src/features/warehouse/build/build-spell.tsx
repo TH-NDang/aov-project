@@ -1,8 +1,11 @@
-import { spellCooldownText, spellSummary } from "@aov/ui/lib/spell-text"
+import { SpellEffects } from "@aov/ui/components/spell-effects"
+import { referenceInputPlainText } from "@aov/ui/lib/reference-input-dom"
+import { spellChargesText, spellCooldownText, spellEffectLines, spellKeepsCharges } from "@aov/ui/lib/spell-text"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { warehouseName, warehouseText } from "../../../lib/warehouse-types"
 import { WarehouseArtwork } from "../warehouse-artwork"
+import { SpellChargePips } from "../warehouse-spells"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-spell.css"
 
@@ -50,8 +53,18 @@ export function BuildSpell({
               <WikiIcon name="clock" size={14} />
               <span className="sr-only">{text("Hồi chiêu", "Cooldown")}</span>
               {spellCooldownText(chosen.content.cooldownSeconds, locale)}
+              {/* With charges, the cooldown is only the pause between two casts. */}
+              {spellKeepsCharges(chosen.content) && text(" giữa hai lần dùng", " between casts")}
             </span>
-            <p>{spellSummary(copy?.description || copy?.summary, chosen.content.cooldownSeconds)}</p>
+            <SpellEffects
+              className="wiki-build-spell-effects"
+              lines={spellEffectLines(
+                referenceInputPlainText(copy?.description || copy?.summary || ""),
+                chosen.content,
+              )}
+              charges={spellChargesText(chosen.content, locale)}
+              pips={chosen.content.maxCharges && <SpellChargePips count={chosen.content.maxCharges} />}
+            />
           </div>
         </div>
       ) : (

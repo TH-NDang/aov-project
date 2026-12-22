@@ -984,25 +984,29 @@
     gap: 12px;
   }
 }
+/* The picture, name and cooldown stand over what the talent does, which takes the whole width of the card. */
 .wiki-spell-card {
   --wiki-warehouse-art-size: 48px;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   min-width: 0;
-  align-items: flex-start;
-  gap: 12px;
+  align-content: start;
+  align-items: start;
+  gap: 10px 12px;
   border: 1px solid var(--wiki-entry-line);
   border-radius: var(--aov-radius-card);
-  padding: 12px 14px 12px 12px;
+  padding: 12px 14px 14px;
   background: var(--wiki-entry-bg);
   text-align: left;
   transition: var(--wiki-entry-transition);
 }
-.wiki-spell-card-text {
+.wiki-spell-card-head {
   display: grid;
   min-width: 0;
   gap: 2px;
+  padding-top: 3px;
 }
-.wiki-spell-card-text strong {
+.wiki-spell-card-head strong {
   font: var(--wiki-type-entry);
   color: var(--aov-text);
 }
@@ -1011,23 +1015,19 @@
   color: var(--aov-muted);
 }
 /* What the talent does, whole: the page holds a dozen talents, so nothing needs cutting short. */
-.wiki-spell-card-description {
+.wiki-spell-card-effects {
   font: var(--wiki-type-body);
-  margin-top: 4px;
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--wiki-entry-line);
+  padding-top: 10px;
   color: var(--aov-text-soft);
 }
-/* A talent that keeps charges: its pips, then how many it holds and how often one comes back. */
-.wiki-spell-card-charges,
+/* A talent that keeps charges, in its detail: its pips, then how many it holds. */
 .wiki-spell-charge-fact {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-}
-.wiki-spell-card-charges {
-  font: var(--wiki-type-meta);
-  margin-top: 2px;
-  color: var(--aov-text-soft);
 }
 /* One light pip a charge. */
 .wiki-spell-pips {
