@@ -195,9 +195,17 @@ button.wiki-build-part-name:hover {
   width: 32px;
   height: 32px;
 }
-/* The primary branch's three, a gap, then the two secondaries. */
-.wiki-build-part[data-part="enchantments"] .wiki-build-socket:nth-child(3) {
-  margin-inline-end: 6px;
+/* The primary branch's three, a short dashed rule, then the two secondaries, as in the overview. */
+.wiki-build-part[data-part="enchantments"] .wiki-build-socket:nth-child(4) {
+  position: relative;
+  margin-inline-start: 13px;
+}
+.wiki-build-part[data-part="enchantments"] .wiki-build-socket:nth-child(4)::before {
+  content: "";
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-start: -10px;
+  border-inline-start: 1px dashed var(--aov-line-strong);
 }
 /* One kind of arcana as the game shows it: the stone, and small under it how many of it the page holds. */
 .wiki-build-gem {
@@ -273,9 +281,6 @@ button.wiki-build-part-name:hover {
   .wiki-build-socket {
     width: 26px;
     height: 26px;
-  }
-  .wiki-build-part[data-part="enchantments"] .wiki-build-socket:nth-child(3) {
-    margin-inline-end: 4px;
   }
 }
 
