@@ -21,6 +21,10 @@
   font: var(--wiki-type-entry);
   color: var(--aov-text);
 }
+.wiki-build-stats-head > span {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
 .wiki-build-stats-group > h3 {
   margin: 0 0 2px;
   font: var(--wiki-type-meta);
@@ -32,19 +36,15 @@
   list-style: none;
 }
 .wiki-build-stat {
+  position: relative;
   display: flex;
-  width: 100%;
   min-height: 30px;
   align-items: center;
   gap: 8px;
-  border: 0;
   border-bottom: 1px solid var(--aov-line);
   padding: 3px 0;
-  background: none;
   color: var(--aov-text);
   font: var(--wiki-type-meta);
-  text-align: start;
-  cursor: pointer;
 }
 .wiki-build-stat > svg {
   flex: none;
@@ -54,35 +54,84 @@
   color: var(--aov-muted);
   transition: rotate 160ms;
 }
-.wiki-build-stat[aria-expanded="true"] > svg:last-child {
+.wiki-build-stat[data-open] > svg:last-child {
   rotate: 180deg;
 }
 .wiki-build-stat:hover > :is(.wiki-build-stat-name, svg) {
   color: var(--aov-text);
 }
 .wiki-build-stat-name {
-  flex: 1;
   min-width: 0;
   overflow: hidden;
+  border: 0;
+  padding: 0;
+  background: none;
   color: var(--aov-text-soft);
+  font: inherit;
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
 }
-.wiki-build-stat > small {
+/* The whole line opens the stat, but for its hint, which stands above this. */
+.wiki-build-stat-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+/* The "i" beside the name: a small mark with a larger place to press. */
+.wiki-build-stat-hint {
+  position: relative;
+  z-index: 1;
+  display: grid;
   flex: none;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  margin-inline-start: -5px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: none;
+  color: var(--aov-muted);
+  cursor: help;
+}
+.wiki-build-stat-hint::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.wiki-build-stat-hint:hover {
+  color: var(--aov-text);
+}
+.wiki-build-stat-hint-text {
+  display: grid;
+  gap: 4px;
+}
+.wiki-build-stat-hint-text > b {
+  font-weight: 600;
+  color: var(--aov-text);
+}
+.wiki-build-stat-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.wiki-build-stat-end > small {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
 }
-.wiki-build-stat > strong {
-  flex: none;
+.wiki-build-stat-end > strong {
   font: var(--wiki-type-category);
   font-variant-numeric: tabular-nums;
 }
-li[data-change="up"] > .wiki-build-stat > :is(small, strong) {
+li[data-change="up"] .wiki-build-stat-end > :is(small, strong) {
   color: var(--aov-success);
 }
-li[data-change="down"] > .wiki-build-stat > :is(small, strong) {
+li[data-change="down"] .wiki-build-stat-end > :is(small, strong) {
   color: var(--aov-danger);
 }
 /* What the number leaves out, such as a share that doubles for ranged heroes, right under its line. */
@@ -91,6 +140,10 @@ li[data-change="down"] > .wiki-build-stat > :is(small, strong) {
   padding: 2px 0 4px 24px;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
+}
+
+.wiki-build-stat-condition[data-over] {
+  color: var(--aov-warning);
 }
 
 /* What a number is made of: a line per source, its picture small before its name. */
@@ -145,6 +198,9 @@ li[data-change="down"] > .wiki-build-stat > :is(small, strong) {
 @media (max-width: 899.98px) {
   .wiki-build-stat {
     min-height: 40px;
+  }
+  .wiki-build-stat-hint::after {
+    inset: -10px;
   }
   .wiki-build-stat-sources > li {
     padding-block: 6px;

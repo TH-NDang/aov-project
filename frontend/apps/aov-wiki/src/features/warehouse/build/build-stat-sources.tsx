@@ -2,6 +2,7 @@ import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { itemReaderContent, itemStatDefinitionByCode } from "@aov/ui/lib/item-description"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
+import { MAX_HERO_LEVEL } from "../../../lib/hero-stat-analysis"
 import { warehouseName, warehouseStatLabel, warehouseText } from "../../../lib/warehouse-types"
 import type { WarehouseItem } from "../use-item-catalog"
 import { WarehouseArtwork } from "../warehouse-artwork"
@@ -37,16 +38,14 @@ export function StatConditions({ sources, catalog }: { sources: LoadoutSource[];
   ))
 }
 
-/** Where a stat comes from: the hero at the level, each item and effect that adds to it, then the arcana page. */
+/** Where a stat comes from: the hero alone, each item and effect that adds to it, then the arcana page. */
 export function StatSources({
   sources,
   heroName,
-  level,
   catalog,
 }: {
   sources: LoadoutSource[]
   heroName: string
-  level: number
   catalog: BuildCatalog
 }) {
   const { locale } = useWikiContext()
@@ -58,7 +57,7 @@ export function StatSources({
         const effect = entry && source.effect ? effectOf(entry, source.effect, locale)?.name : undefined
         const name =
           source.from === "hero"
-            ? text(`${heroName} cấp ${level}`, `${heroName}, level ${level}`)
+            ? text(`${heroName} cấp ${MAX_HERO_LEVEL}`, `${heroName}, level ${MAX_HERO_LEVEL}`)
             : source.from === "arcana"
               ? text("Bảng ngọc", "Arcana")
               : entry && warehouseName(entry, locale)

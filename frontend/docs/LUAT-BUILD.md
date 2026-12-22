@@ -58,8 +58,9 @@ Hàm chính: `secondaryOffer` (ô phụ đưa ra nhánh nào, cấp nào), `pair
 
 ## Chỉ số tướng sau khi lắp: `loadout-stats.ts` của Wiki
 
-Trang Build của Wiki cộng chỉ số gốc của tướng (cấp 1 đến 15, `GET /hero-stats` và `GET /hero-stat-rules`) với trang bị,
-hiệu ứng luôn có và bảng ngọc. Chưa chọn tướng thì chỉ hiện phần build cho thêm.
+Trang Build của Wiki cộng chỉ số gốc của tướng (`GET /hero-stats` và `GET /hero-stat-rules`) với trang bị, hiệu ứng luôn
+có và bảng ngọc. Luôn tính ở cấp 15: build đủ đồ là lúc trận đã muộn, tướng cấp thấp không có vàng để lắp hết. Chưa chọn
+tướng thì chỉ hiện phần build cho thêm.
 
 - **Chỉ số cộng thẳng**: gốc theo cấp + trang bị + hiệu ứng + ngọc. Phần trăm trên một chỉ số tính bằng điểm (như "+35%
   Công phép") nhân sau cùng: (gốc + cộng thêm) × (1 + tổng %). Tốc chạy cũng tính như vậy; đây là cách tính tạm, game
@@ -73,7 +74,9 @@ hiệu ứng luôn có và bảng ngọc. Chưa chọn tướng thì chỉ hiệ
 - **Thuộc tính chủ đạo**: 1 điểm là 1 Công vật lý hoặc 2 Công phép, theo loại công mà chiêu của tướng tăng theo nhiều hơn.
 - **Xuyên giáp, xuyên giáp phép** có hai số riêng như bảng thuộc tính trong game: điểm và phần trăm, "85 | 20%".
 - **Giáp, giáp phép** ghi kèm phần trăm sát thương chặn được, như trang tướng.
-- **Trần** lấy từ `GET /hero-stat-rules` (tốc đánh, giảm hồi chiêu, tỷ lệ chí mạng, tốc chạy); chạm trần thì ghi "tối đa".
+- **Trần** lấy từ `GET /hero-stat-rules` (tốc đánh, giảm hồi chiêu, tỷ lệ chí mạng, tốc chạy); chạm trần thì ghi "tối đa",
+  vượt trần thì ghi thêm "Giới hạn 200%, dư 22%". Dấu i cạnh tên chỉ số nói chỉ số đó làm gì (câu đầu của thuật ngữ) và
+  trần; chỉ số chưa có trần trong dữ liệu ghi "Chưa ghi nhận giới hạn" (điền thêm ở Admin, phần giới hạn chỉ số).
 - **Chưa tính**: phù hiệu (dữ liệu chỉ có chữ) và phần riêng cho tướng đánh xa hay đánh gần (dữ liệu tướng chưa ghi tầm
   đánh). Trang ghi rõ hai điều này ngay tại chỗ.
 

@@ -3,24 +3,23 @@ import { useQuery } from "@tanstack/react-query"
 import { arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
 import { useWikiContext } from "../../../context/wiki-context"
 import { heroKitIndexQuery, heroStatIndexQuery, heroStatRulesQuery, type HeroListItem } from "../../../lib/hero-api"
+import { MAX_HERO_LEVEL } from "../../../lib/hero-stat-analysis"
 import { readArcanaPage, statsOf } from "./arcana-page-model"
 import { growsWithMagic, loadoutMoments, loadoutStats, type LoadoutItem } from "./loadout-stats"
 import type { BuildCatalog } from "./use-build-catalog"
 
 /**
- * Reads what a set of items gives the build's hero at a level, beside the arcana page of the build, so the items on
- * the board and one the reader only points at are worked out alike.
+ * Reads what a set of items gives the build's hero at the last level, beside the arcana page of the build, so the items
+ * on the board and one the reader only points at are worked out alike.
  */
 export function useLoadout({
   hero,
   slots,
-  level,
   catalog,
 }: {
   hero: HeroListItem | undefined
   /** The arcana page as the address writes it. */
   slots: string | null
-  level: number
   catalog: BuildCatalog
 }) {
   const { region } = useWikiContext()
@@ -46,17 +45,17 @@ export function useLoadout({
   const read = useCallback(
     (codes: readonly (string | null)[]) =>
       loadoutStats({
-        level,
+        level: MAX_HERO_LEVEL,
         hero: heroCode && stats && shared ? { stats, magic: growsWithMagic(kit) } : undefined,
         rules: shared,
         items: itemsOf(codes),
         arcana,
       }),
-    [level, heroCode, stats, kit, shared, itemsOf, arcana],
+    [heroCode, stats, kit, shared, itemsOf, arcana],
   )
   const readMoments = useCallback(
-    (codes: readonly (string | null)[]) => loadoutMoments(itemsOf(codes), level),
-    [itemsOf, level],
+    (codes: readonly (string | null)[]) => loadoutMoments(itemsOf(codes), MAX_HERO_LEVEL),
+    [itemsOf],
   )
   return {
     read,

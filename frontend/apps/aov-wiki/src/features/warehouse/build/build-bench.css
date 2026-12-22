@@ -47,7 +47,7 @@
 }
 @media (min-width: 1180px) {
   .wiki-build-bench {
-    grid-template-columns: minmax(0, 1fr) 312px;
+    grid-template-columns: minmax(0, 1fr) 336px;
   }
 }
 @media (max-width: 899.98px) {

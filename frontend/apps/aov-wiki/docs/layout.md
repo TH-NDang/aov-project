@@ -381,8 +381,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - Trang Build (`/warehouse/builds/<tướng>`, thư mục `features/warehouse/build`): phần trưng bày chỉ có tướng, không vẽ
   lại đồ đang lắp. Bảng build (`build-board.tsx`) là chỗ duy nhất hiện đồ: bấm một ô để chọn, nút × ở góc ô bỏ đúng món
   đó (ô đang chọn luôn hiện nút, ô khác hiện khi rê chuột; bàn phím dùng Delete), bỏ xong cửa hàng mở sẵn cho ô vừa trống.
-  Cột "Chỉ số sau lắp" (`build-stats.tsx`) ở cạnh suốt lúc lắp: kéo cấp 1 đến 15, mỗi dòng bấm mở ra thấy từng nguồn
-  cộng vào; rê chuột vào một món trong cửa hàng thì dòng nào đổi hiện mức tăng (xanh) hoặc giảm (đỏ). Phần Tổng quan
+  Cột "Chỉ số sau lắp" (`build-stats.tsx`) ở cạnh suốt lúc lắp: tính ở cấp 15, dấu i cạnh tên
+  (`build-stat-hint.tsx`) mở mô tả ngắn và giới hạn của chỉ số, mỗi dòng bấm mở ra thấy từng nguồn cộng vào; rê chuột vào một món trong cửa hàng thì dòng nào đổi hiện mức tăng (xanh) hoặc giảm (đỏ). Phần Tổng quan
   (`part=overview`, `build-overview.tsx`) để đọc cả build: chỉ số và hiệu ứng của từng món, phù hiệu, thẻ bảng ngọc, phụ
   trợ, mỗi phần có nút Sửa; phù hiệu chia Nhánh chính (ba phù hiệu) và Nhánh phụ (hai phù hiệu) bên dưới. Mục "Trang bị
   kích hoạt" (`build-actives.tsx`) nằm ngay dưới bảng build ở mọi phần, chỉ hiện khi build có món phải bấm: tên, hồi

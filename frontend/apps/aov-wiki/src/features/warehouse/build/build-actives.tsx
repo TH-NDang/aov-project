@@ -51,18 +51,14 @@ export function BuildActives({
       <h2>{title}</h2>
       <ul>
         {actives.map(({ entry, name, seconds, text: effect }, at) => {
-          const head = (
-            <>
-              <WarehouseArtwork entry={entry} kind="items" />
-              <strong>{warehouseName(entry, locale)}</strong>
-              {seconds !== null && (
-                <span className="wiki-build-active-cooldown">
-                  <WikiIcon name="clock" size={14} />
-                  <span className="sr-only">{text("Hồi chiêu", "Cooldown")}</span>
-                  {text(`${formatGameNumber(seconds)} giây`, `${formatGameNumber(seconds)} s`)}
-                </span>
-              )}
-            </>
+          const art = <WarehouseArtwork entry={entry} kind="items" />
+          const label = <strong>{warehouseName(entry, locale)}</strong>
+          const cooldown = seconds !== null && (
+            <span className="wiki-build-active-cooldown">
+              <WikiIcon name="clock" size={14} />
+              <span className="sr-only">{text("Hồi chiêu", "Cooldown")}</span>
+              {text(`${formatGameNumber(seconds)} giây`, `${formatGameNumber(seconds)} s`)}
+            </span>
           )
           const body = (
             <p>
@@ -73,10 +69,16 @@ export function BuildActives({
           return (
             <li key={`${entry.id}|${at}`}>
               {folded ? (
-                <Fold head={head}>{body}</Fold>
+                <Fold icon={art} name={label} end={cooldown}>
+                  {body}
+                </Fold>
               ) : (
                 <>
-                  <div className="wiki-build-active-head">{head}</div>
+                  <div className="wiki-build-active-head">
+                    {art}
+                    {label}
+                    {cooldown}
+                  </div>
                   {body}
                 </>
               )}

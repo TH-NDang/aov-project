@@ -1,11 +1,18 @@
 import { useId, useState, type ReactNode } from "react"
 import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
-import { StatLevel, StatLevelValue } from "../../../components/stat-level"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiText } from "../../../context/wiki-context"
-import type { StatGroup } from "../../../lib/hero-stat-analysis"
+import { MAX_HERO_LEVEL, type StatGroup } from "../../../lib/hero-stat-analysis"
+import { StatHint } from "./build-stat-hint"
 import { StatConditions, StatMoments, StatSources } from "./build-stat-sources"
-import { loadoutChanges, loadoutReading, signedAmount, type LoadoutMoment, type LoadoutStat } from "./loadout-stats"
+import {
+  loadoutChanges,
+  loadoutReading,
+  signedAmount,
+  statAmount,
+  type LoadoutMoment,
+  type LoadoutStat,
+} from "./loadout-stats"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-stats.css"
 
@@ -24,28 +31,44 @@ export interface BuildStatsReading {
   /** The hero's own stats count in `stats`. */
   counted: boolean
   pending: boolean
-  level: number
-  onLevel: (level: number) => void
   /** The build has enchantments, which the sums leave out. */
   hasSet: boolean
 }
 
-/** A line of the panel that opens what stands behind its number. */
-export function Fold({ head, children }: { head: ReactNode; children: ReactNode }) {
+/** A line that opens what stands behind it. It takes a press anywhere but on its hint, a button of its own. */
+export function Fold({
+  icon,
+  name,
+  hint,
+  end,
+  children,
+}: {
+  icon: ReactNode
+  name: ReactNode
+  hint?: ReactNode
+  /** What the line says at its end, before the arrow. */
+  end: ReactNode
+  children: ReactNode
+}) {
   const [open, setOpen] = useState(false)
   const id = useId()
   return (
     <>
-      <button
-        type="button"
-        className="wiki-build-stat"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen(!open)}
-      >
-        {head}
+      <div className="wiki-build-stat" data-open={open || undefined}>
+        {icon}
+        <button
+          type="button"
+          className="wiki-build-stat-name"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(!open)}
+        >
+          {name}
+        </button>
+        {hint}
+        <span className="wiki-build-stat-end">{end}</span>
         <WikiIcon name="chevron" size={14} />
-      </button>
+      </div>
       <div id={id} hidden={!open}>
         {open && children}
       </div>
@@ -58,24 +81,23 @@ function StatLine({
   stat,
   change,
   heroName,
-  level,
   catalog,
 }: {
   stat: LoadoutStat
   /** What the pointed item would change. */
   change: { value: number; percent: number } | undefined
   heroName: string
-  level: number
   catalog: BuildCatalog
 }) {
   const text = useWikiText()
   const Icon = gameplayIcons[stat.icon]
   const gain = stat.base === null ? 0 : stat.value - stat.base
+  const full = stat.limit !== null && stat.value >= stat.limit
   const beside = change
     ? change.value
       ? signedAmount(change.value, stat.inPercent)
       : signedAmount(change.percent, true)
-    : stat.cap !== null
+    : full
       ? text("tối đa", "max")
       : gain
         ? signedAmount(gain, stat.inPercent)
@@ -83,25 +105,35 @@ function StatLine({
   return (
     <li data-change={change && ((change.value || change.percent) > 0 ? "up" : "down")}>
       <Fold
-        head={
+        icon={<Icon size={16} />}
+        name={text(stat.vi, stat.en)}
+        hint={<StatHint stat={stat} />}
+        end={
           <>
-            <Icon size={16} />
-            <span className="wiki-build-stat-name">{text(stat.vi, stat.en)}</span>
             {beside && <small>{beside}</small>}
             <strong>{loadoutReading(stat) || "0"}</strong>
           </>
         }
       >
-        <StatSources sources={stat.sources} heroName={heroName} level={level} catalog={catalog} />
+        <StatSources sources={stat.sources} heroName={heroName} catalog={catalog} />
       </Fold>
+      {stat.wasted > 0 && (
+        <p className="wiki-build-stat-condition" data-over>
+          {text(
+            `Giới hạn ${statAmount(stat.limit!, stat.inPercent)}, dư ${statAmount(stat.wasted, stat.inPercent)}`,
+            `Limit ${statAmount(stat.limit!, stat.inPercent)}, ${statAmount(stat.wasted, stat.inPercent)} wasted`,
+          )}
+        </p>
+      )}
       <StatConditions sources={stat.sources} catalog={catalog} />
     </li>
   )
 }
 
 /**
- * The hero's stats with the build on, at the level the reader picks. While an item of the shop is pointed at, the
- * panel reads as if it were in the open slot, and the lines that change say by how much.
+ * The hero's stats with the build on, at the last level: a build is whole late in a match, so its sum at an early level
+ * would show a hero no one meets. While an item of the shop is pointed at, the panel reads as if it were in the open
+ * slot, and the lines that change say by how much.
  */
 export function BuildStats({
   stats,
@@ -110,13 +142,10 @@ export function BuildStats({
   heroName,
   counted,
   pending,
-  level,
-  onLevel,
   hasSet,
   catalog,
 }: BuildStatsReading & { catalog: BuildCatalog }) {
   const text = useWikiText()
-  const levelId = useId()
   const title = text("Chỉ số sau lắp", "Stats with the build")
   const changes = after && loadoutChanges(stats, after)
   const shown = after ?? stats
@@ -126,16 +155,15 @@ export function BuildStats({
     ...shown.filter((stat) => stat.group === group),
     ...gone
       .filter((stat) => stat.group === group)
-      .map((stat) => ({ ...stat, value: stat.base ?? 0, percent: null, cap: null })),
+      .map((stat) => ({ ...stat, value: stat.base ?? 0, percent: null, wasted: 0 })),
   ]
 
   return (
     <section className="wiki-build-stats" aria-label={title}>
       <header className="wiki-build-stats-head">
         <h2>{title}</h2>
-        {counted && <StatLevelValue level={level} sliderId={levelId} />}
+        {counted && <span>{text(`Cấp ${MAX_HERO_LEVEL}`, `Level ${MAX_HERO_LEVEL}`)}</span>}
       </header>
-      {counted && <StatLevel id={levelId} level={level} onChange={onLevel} />}
       {pending ? (
         <div className="wiki-build-stats-waiting" aria-busy="true" />
       ) : (
@@ -160,7 +188,6 @@ export function BuildStats({
                         stat={stat}
                         change={changes?.get(stat.key)}
                         heroName={heroName ?? ""}
-                        level={level}
                         catalog={catalog}
                       />
                     ))}
@@ -172,15 +199,9 @@ export function BuildStats({
           {moments.length > 0 && (
             <div className="wiki-build-stats-group">
               <Fold
-                head={
-                  <>
-                    <WikiIcon name="spark" size={16} />
-                    <span className="wiki-build-stat-name">
-                      {text("Cộng dồn, có điều kiện", "Stacks and conditions")}
-                    </span>
-                    <strong>{moments.length}</strong>
-                  </>
-                }
+                icon={<WikiIcon name="spark" size={16} />}
+                name={text("Cộng dồn, có điều kiện", "Stacks and conditions")}
+                end={<strong>{moments.length}</strong>}
               >
                 <StatMoments moments={moments} catalog={catalog} />
               </Fold>

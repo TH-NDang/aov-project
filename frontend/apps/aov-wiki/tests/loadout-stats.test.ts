@@ -92,8 +92,8 @@ test("a stat stops at the most a hero reaches in a match and says so", () => {
   const items = [1, 2, 3].map((at) => item(`book-${at}`, [["cooldown-reduction", 20, "%"]]))
   const cooldown = read({ items }, "COOLDOWN_REDUCTION")!
   assert.equal(cooldown.value, 40)
-  assert.equal(cooldown.cap, 40)
-  assert.equal(read({ items: items.slice(0, 2) }, "COOLDOWN_REDUCTION")!.cap, null)
+  assert.deepEqual([cooldown.limit, cooldown.wasted], [40, 20])
+  assert.equal(read({ items: items.slice(0, 2) }, "COOLDOWN_REDUCTION")!.wasted, 0)
 })
 
 test("a unique effect carried by two items counts once, where it gives the most", () => {

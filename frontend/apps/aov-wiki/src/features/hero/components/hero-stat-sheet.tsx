@@ -6,7 +6,6 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { heroStatTerm } from "@aov/ui/lib/hero-stat-terms"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
-import { StatLevel, StatLevelValue } from "../../../components/stat-level"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { heroCatalogQuery, heroStatIndexQuery, heroStatRulesQuery, type HeroDetail } from "../../../lib/hero-api"
@@ -21,6 +20,7 @@ import {
   statReading,
   type StatGroup,
 } from "../../../lib/hero-stat-analysis"
+import { StatLevel, StatLevelValue } from "./hero-stat-panel"
 import "./hero-stat-sheet.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { HeroGlyph } from "../../../components/hero-glyph"

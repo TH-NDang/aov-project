@@ -73,8 +73,10 @@ export interface LoadoutStat {
   value: number
   /** The percent the game writes beside the value: the damage armor blocks, or the share of armor a pierce ignores. */
   percent: number | null
-  /** The most the stat reaches in a match, when the build goes past it; `value` stops there. */
-  cap: number | null
+  /** The most the stat reaches in a match, where the game has a limit for it; `value` stops there. */
+  limit: number | null
+  /** What the build gives past the limit, which does nothing. */
+  wasted: number
   sources: LoadoutSource[]
 }
 
@@ -269,8 +271,9 @@ export function loadoutStats({ level, hero, rules, items, arcana }: Loadout): Lo
     } else if (key === "CRITICAL_DAMAGE" && hero && !crits && !given) return []
     else if (!given && !base) return []
     const units = inPercent(key)
-    const limit = hero ? (rules?.find((rule) => rule.statKey === key)?.capValue ?? null) : null
-    const over = limit !== null && total > limit
+    const limit = rules?.find((rule) => rule.statKey === key)?.capValue ?? null
+    // Without a hero only a stat every hero starts at nothing with can be held to its limit.
+    const over = limit !== null && total > limit && (!!hero || units)
     const reached = over ? limit : total
     const value = units ? Math.round(reached * 10) / 10 : Math.floor(reached + 1e-6)
     const beside = APART.has(key) || !hero ? (stat?.percentValue ?? 0) + percent : 0
@@ -297,7 +300,8 @@ export function loadoutStats({ level, hero, rules, items, arcana }: Loadout): Lo
         base: hero ? base : null,
         value,
         percent: hero && BLOCKING.has(key) ? blockedShare(value) : beside ? Math.round(beside * 10) / 10 : null,
-        cap: over ? limit : null,
+        limit,
+        wasted: over ? tidy(total - limit) : 0,
         sources: sources.map(({ from, item, effect, count, amount, percent }) => ({
           from,
           item,
@@ -369,6 +373,10 @@ export function loadoutChanges(before: readonly LoadoutStat[], after: readonly L
 export const signedAmount = (value: number, percent: boolean) =>
   `${value < 0 ? "−" : "+"}${formatGameNumber(Math.abs(Math.round(value * 10) / 10))}${percent ? "%" : ""}`
 
+/** A figure of a stat with its unit, such as "800" or "40%". */
+export const statAmount = (value: number, percent: boolean) =>
+  `${formatGameNumber(Math.round(value * 10) / 10)}${percent ? "%" : ""}`
+
 /** The value as the game's attribute screen writes it, "441 | 42.3%"; without a hero, what the build adds to it. */
 export function loadoutReading(stat: LoadoutStat) {
   if (stat.base === null) {
@@ -378,6 +386,6 @@ export function loadoutReading(stat: LoadoutStat) {
     ]
     return added.filter(Boolean).join(" ")
   }
-  const value = `${formatGameNumber(stat.value)}${stat.inPercent ? "%" : ""}`
+  const value = statAmount(stat.value, stat.inPercent)
   return stat.percent === null ? value : `${value} | ${formatGameNumber(stat.percent)}%`
 }

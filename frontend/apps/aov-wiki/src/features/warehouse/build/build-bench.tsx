@@ -3,7 +3,6 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiText } from "../../../context/wiki-context"
 import { writeBuildItems, type BuildQuery } from "../../../lib/build-address"
 import type { HeroListItem } from "../../../lib/hero-api"
-import { MAX_HERO_LEVEL } from "../../../lib/hero-stat-analysis"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { BuildActives } from "./build-actives"
 import { BuildArcana } from "./build-arcana"
@@ -50,10 +49,9 @@ export function BuildBench({
   const panel = useRef<HTMLElement>(null)
   // The item slot the shop fills; a build opened from a link starts at its first free one.
   const [slot, setSlot] = useState(() => Math.max(0, items.indexOf(null)))
-  const [level, setLevel] = useState(MAX_HERO_LEVEL)
   // The item of the shop the reader points at.
   const [tried, setTried] = useState<string | null>(null)
-  const loadout = useLoadout({ hero, slots: query.slots, level, catalog })
+  const loadout = useLoadout({ hero, slots: query.slots, catalog })
   const { read, readMoments } = loadout
   const stats = useMemo(() => read(items), [read, items])
   const after = useMemo(() => (tried ? read(placeItem(items, tried, slot).items) : null), [read, items, tried, slot])
@@ -64,8 +62,6 @@ export function BuildBench({
     heroName: hero?.name,
     counted: loadout.counted,
     pending: loadout.pending,
-    level,
-    onLevel: setLevel,
     hasSet: !!setIdsOf(query.set, catalog.enchantmentEntries),
   }
 
