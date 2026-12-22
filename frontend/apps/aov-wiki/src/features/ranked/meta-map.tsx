@@ -9,7 +9,7 @@ import { RankedFace } from "./ranked-hero"
 import "./meta-map.css"
 
 const PRESENCE_TICKS = [0.1, 0.3, 1, 3, 10, 30, 100]
-const EDGE = { top: 14, right: 18, bottom: 42, left: 54 }
+const EDGE = { top: 14, right: 18, bottom: 50, left: 54 }
 
 /** How many matches of a hundred a hero shapes: those it is picked in and those it is banned from. */
 const presence = (values: RankingRow["now"]) =>
@@ -126,14 +126,14 @@ export function MetaMap({
                 </g>
               ))}
               {map.shareTicks.map((tick) => (
-                <text key={tick} className="wiki-meta-map-tick" x={map.x(tick)} y={height - 22} textAnchor="middle">
+                <text key={tick} className="wiki-meta-map-tick" x={map.x(tick)} y={height - 31} textAnchor="middle">
                   {tick.toLocaleString(locale)}%
                 </text>
               ))}
-              <text className="wiki-meta-map-axis" x={width - EDGE.right} y={height - 4} textAnchor="end">
+              <text className="wiki-meta-map-axis" x={width - EDGE.right} y={height - 12} textAnchor="end">
                 {text("Chọn + cấm", "Picked + banned")}
               </text>
-              <text className="wiki-meta-map-axis" x={EDGE.left} y={height - 4}>
+              <text className="wiki-meta-map-axis" x={EDGE.left} y={height - 12}>
                 {text("Dọc: tỷ lệ thắng", "Upward: win rate")}
               </text>
               <text className="wiki-meta-map-corner" x={EDGE.left + 8} y={EDGE.top + 20}>

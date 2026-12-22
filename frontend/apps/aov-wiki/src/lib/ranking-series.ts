@@ -31,11 +31,12 @@ export const MEASURE_NAMES: Record<RankingMeasure, { name: [string, string]; sho
 
 /**
  * A figure as the ranked pages write it, always with the same digits so a column lines up. Lists keep one digit, which
- * is as much as a reader compares; `exact` gives a rate as the board does, with two.
+ * is as much as a reader compares; `exact` gives a rate, kills and assists as the board does, with two, so that a small
+ * move beside them still shows in the numbers.
  */
 export function measureText(measure: RankingMeasure, value: number | null, locale: string, exact = false) {
   if (value === null) return "—"
-  const digits = isRate(measure) ? (exact ? 2 : 1) : measure === "kills" || measure === "assists" ? 1 : 0
+  const digits = isRate(measure) || measure === "kills" || measure === "assists" ? (exact ? 2 : 1) : 0
   const text = value.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits })
   return isRate(measure) ? `${text}%` : text
 }

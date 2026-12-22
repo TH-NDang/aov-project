@@ -180,5 +180,6 @@ test("a rate reads as a percentage and a figure as a plain number, with a dash f
   assert.equal(measureText("winRate", 49.42, "en-US", true), "49.42%")
   assert.equal(measureText("damageDealt", 89331.4, "vi-VN"), "89.331")
   assert.equal(measureText("kills", 7.04, "en-US"), "7.0")
+  assert.equal(measureText("kills", 7.04, "en-US", true), "7.04")
   assert.equal(measureText("banRate", null, "vi-VN"), "—")
 })
