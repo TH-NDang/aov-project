@@ -71,13 +71,10 @@ public final class HeroRankingViews {
     ) {
     }
 
-    /** {@code heroId}/{@code heroCode} name the hero a counter value points at. */
     public record Value(
             String metric,
             BigDecimal number,
             String tier,
-            UUID heroId,
-            String heroCode,
             String readText,
             boolean needsReview,
             String note,
@@ -128,12 +125,10 @@ public final class HeroRankingViews {
     public record PublishedEntry(
             UUID heroId,
             String heroCode,
-            String tier,
             BigDecimal winRate,
             BigDecimal pickRate,
             BigDecimal banRate,
-            List<Figure> figures,
-            List<Counter> counters
+            List<Figure> figures
     ) {
     }
 
@@ -148,11 +143,10 @@ public final class HeroRankingViews {
     ) {
     }
 
-    /** One hero's tier and rates on the board, as its single-hero entry shows them; values waiting for review are null. */
+    /** One hero's rates on the board, as its single-hero entry shows them; values waiting for review are null. */
     public record PublishedRates(
             UUID heroId,
             String heroCode,
-            String tier,
             BigDecimal winRate,
             BigDecimal pickRate,
             BigDecimal banRate
@@ -168,9 +162,56 @@ public final class HeroRankingViews {
     ) {
     }
 
-    public record Counter(
+    /**
+     * A market's confirmed snapshots of a mode in the order they were captured, with every hero's values across them
+     * (ADR-068), so readers can compare any two. {@code markets} names every market that has such snapshots.
+     */
+    public record PublishedSeries(
+            List<Market> markets,
+            List<PublishedSnapshot> snapshots,
+            List<HeroSeries> heroes
+    ) {
+    }
+
+    /** A market with confirmed snapshots of the mode: how many, and when the latest was captured. */
+    public record Market(
+            String regionCode,
+            int snapshots,
+            Instant latestAt
+    ) {
+    }
+
+    /**
+     * One hero across the snapshots of a series: every list has one place per snapshot, in the same order, and null
+     * where the snapshot lacks the hero or the value waits for review. The role is the one the latest snapshot that
+     * lists the hero shows.
+     */
+    public record HeroSeries(
             UUID heroId,
-            String heroCode
+            String heroCode,
+            String role,
+            List<BigDecimal> winRate,
+            List<BigDecimal> pickRate,
+            List<BigDecimal> banRate,
+            List<BigDecimal> damageDealt,
+            List<BigDecimal> kills,
+            List<BigDecimal> gold,
+            List<BigDecimal> damageTaken,
+            List<BigDecimal> assists
+    ) {
+    }
+
+    /** One hero in every market whose confirmed snapshots list it. */
+    public record HeroMarkets(
+            List<HeroMarket> markets
+    ) {
+    }
+
+    /** The hero's values across one market's snapshots, oldest first. */
+    public record HeroMarket(
+            String regionCode,
+            List<PublishedSnapshot> snapshots,
+            HeroSeries hero
     ) {
     }
 }

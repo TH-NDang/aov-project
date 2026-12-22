@@ -1,0 +1,8 @@
+/* The range of a rate over the markets (ranked-beside.tsx), in the lane a move has on one market's board. */
+.wiki-ranked-spread {
+  position: relative;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

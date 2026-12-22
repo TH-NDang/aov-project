@@ -1,6 +1,6 @@
 # ADR-025 — Bản chụp thống kê đấu hạng
 
-**Trạng thái:** Đề xuất, chờ người dùng duyệt  
+**Trạng thái:** Đang dùng; ADR-068 bỏ `COUNTER_1..3` và `hero_value`, cho xác nhận khi còn giá trị thiếu, thêm chuỗi theo thời gian
 **Ngày:** 2026-11-11
 
 ## Bối cảnh

@@ -259,7 +259,6 @@ const ranking: HeroRankingReading = {
   entry: {
     heroId: "h",
     heroCode: "test",
-    tier: "T1",
     winRate: 51.2,
     pickRate: 3,
     banRate: 1,
@@ -268,7 +267,6 @@ const ranking: HeroRankingReading = {
       { metric: "KILLS", value: 1.2, rank: 120, of: 128 },
       { metric: "ASSISTS", value: 4, rank: 60, of: 128 },
     ],
-    counters: [],
   },
 }
 
@@ -418,17 +416,8 @@ test("the evaluation shows saved traits and written notes, and its pencils wait 
   }
 })
 
-test("the evaluation shows the ranked figures as the Wiki's card, with the heroes it beats linked here", async () => {
-  const view = await createView({
-    ...ranking,
-    entry: {
-      ...ranking.entry!,
-      counters: [
-        { heroId: "zuka-id", heroCode: "zuka" },
-        { heroId: null, heroCode: "nobody" },
-      ],
-    },
-  })
+test("the evaluation shows the ranked figures as the game's board gives them, with where they come from", async () => {
+  const view = await createView(ranking)
   try {
     await view.render((HeroEvaluation) => (
       <HeroEvaluation heroId="hero" content={content([])} locale="vi-VN" editable={false} busy={false} locked={false} />
@@ -436,7 +425,7 @@ test("the evaluation shows the ranked figures as the Wiki's card, with the heroe
     const card = view.document.querySelector('article[aria-label="Số liệu đấu hạng"]')!
     const terms = [...card.querySelectorAll("dl > div")].map((row) => row.textContent)
     assert.deepEqual(terms, [
-      "Hạng sức mạnhT1",
+      "TierT3",
       "Tỷ lệ thắng51,2%",
       "Tỷ lệ chọn3%",
       "Tỷ lệ cấm1%",
@@ -444,10 +433,6 @@ test("the evaluation shows the ranked figures as the Wiki's card, with the heroe
       "Hạ gục1,2hạng 120/128",
       "Hỗ trợ4hạng 60/128",
     ])
-    const zuka = card.querySelector<HTMLAnchorElement>('a[href="/hero/zuka-id"]')!
-    assert.equal(zuka.textContent, "ZZuka", "A hero with no face shows its initial")
-    assert.equal(card.querySelector("a[href$='nobody']"), null, "A hero the board could not match is not a link")
-    assert.match(card.textContent ?? "", /nobody/)
     assert.match(card.textContent ?? "", /Đấu hạng Tinh anh.*Máy chủ Việt Nam.*Chụp ngày 11\/11\/2026/)
   } finally {
     await view.close()

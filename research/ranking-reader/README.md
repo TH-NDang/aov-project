@@ -1,0 +1,48 @@
+# Đọc bảng thống kê đấu hạng từ ảnh chụp
+
+Biến một lượt chụp **Bảng Phân Bậc Tướng** (Đấu hạng, Tinh Anh trở lên) của app
+[aov-mobile-collector](https://github.com/TH-NDang/aov-mobile-collector) thành tệp `ranking-manifest.json` để nhập ở
+Admin → Thống kê đấu hạng (ADR-025, ADR-068). Không dùng AI: chữ số so với mẫu chữ của game, tướng nhận ra bằng chân
+dung.
+
+## Các file
+
+| File | Việc |
+|---|---|
+| `board.py` | Đọc một ảnh: tìm các hàng, cắt chữ số, chân dung và chữ vai trò, bỏ hàng bị mờ ở mép bảng. |
+| `read_run.py` | Đọc cả lượt chụp: gộp các ảnh chồng nhau, giữ giá trị khi các ảnh đọc giống nhau, đánh dấu chờ duyệt khi không chắc, ghi tệp nhập. |
+| `learn.py` | Tạo lại các tệp mẫu từ một lượt đã có người kiểm tra. |
+| `glyphs.npz` | Mẫu chữ số và dấu của game. |
+| `faces.png`, `faces.json` | Chân dung nhỏ của từng tướng và mã tướng theo thứ tự. |
+| `roles/<khu vực>.npz` | Hình sáu chữ vai trò của khu vực đó. |
+| `test_ranking_reader.py`, `fixtures/` | Kiểm thử trên hai ảnh thật và các trường hợp gộp giá trị. |
+
+## Chạy
+
+```bash
+python3 read_run.py <thư-mục-hoặc-ZIP-của-lượt> --region VN --out ranking-manifest.json
+python3 -m unittest
+```
+
+Lệnh in số tướng, số ảnh, từng giá trị chờ duyệt (`?`) và mọi điều bất thường của cả bảng (`!`): tổng tỷ lệ chọn phải
+gần 1000% (10 tướng mỗi trận), tỷ lệ thắng bình quân theo lượt chọn phải gần 50%, bảng Chỉ số phải giảm dần theo sát
+thương. Có dòng `!` thì mã thoát là 1: xem lại trước khi nhập.
+
+`--names` là tệp JSON `{mã tướng: tên trên game}`; không có thì tên trên game ghi bằng mã tướng. `--captured` là thời
+điểm chụp khi lượt không có `run.json`.
+
+Ba chân dung "thắng nhiều khi gặp" và bậc T0–T4 game tự ghi ở bảng Tỷ lệ không vào tệp nhập (chủ dự án chọn bỏ ngày
+22/12/2026).
+
+## Khi có tướng mới hoặc thêm khu vực
+
+- **Tướng mới:** chân dung lạ được báo bằng dòng `!`. Nhập và sửa tay lượt đó trong Admin, rồi chạy
+  `python3 learn.py <lượt> <manifest đã sửa> --faces` để thêm chân dung.
+- **Khu vực mới:** chữ số dùng chung, chữ vai trò khác theo ngôn ngữ. Chạy `learn.py` với một lượt đã kiểm tra của khu
+  vực đó để tạo `roles/<khu vực>.npz`.
+
+## Độ đúng
+
+Lượt ngày 11/11/2026 (83 ảnh, 130 tướng): 1170 giá trị khớp cả với bản đọc và kiểm tra tay; 10 giá trị chờ duyệt là hai
+hàng Billow và Quillen của bảng Chỉ số, không có trên ảnh nào. Mẫu chữ và chân dung được tạo từ chính lượt này, nên lượt
+sau mới là phép thử thật.

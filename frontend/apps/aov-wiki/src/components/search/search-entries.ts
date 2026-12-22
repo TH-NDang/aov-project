@@ -159,6 +159,7 @@ const ARCANA_COLORS: Record<string, readonly [string, string]> = {
 const SECTION_ALIASES: Partial<Record<string, string[]>> = {
   heroes: ["hero", "tuong", "champion"],
   skins: ["skin"],
+  ranked: ["rank", "xep hang", "ti le thang", "ty le thang", "win rate", "meta", "tier list", "bang xep hang"],
   battlePass: ["battle pass", "ssm"],
   items: ["item", "do", "trang bi"],
   arcana: ["ngoc", "arcana"],

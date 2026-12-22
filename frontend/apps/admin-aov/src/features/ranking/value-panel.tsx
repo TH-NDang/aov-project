@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { Check, ChevronRight, Expand, Flag } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@aov/ui/components/dialog"
 import { Input } from "@aov/ui/components/input"
 import { Label } from "@aov/ui/components/label"
 import { LocalTime } from "@aov/ui/components/local-time"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@aov/ui/components/select"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
 import { Textarea } from "@aov/ui/components/textarea"
 import { errorMessage } from "@/lib/api/errors"
@@ -15,7 +14,6 @@ import { METRICS, ROLE_LABELS, editText, formatValue, parseNumber } from "./rank
 import { HeroFace } from "./ranking-table"
 import { useReviewValue } from "./use-ranking"
 
-const TIERS = ["T0", "T1", "T2", "T3", "T4", "T5"]
 const BOARD_LABELS = { RATES: "bảng Tỷ lệ", FIGURES: "bảng Chỉ số" } as const
 
 export interface OpenValue {
@@ -93,40 +91,22 @@ function ValueBody({
   const image = value.source && detail.images.find((entry) => entry.imageId === value.source!.imageId)
   const [full, setFull] = useState(false)
   const [text, setText] = useState(editText(value))
-  const [tier, setTier] = useState(value.tier ?? "")
-  const [counter, setCounter] = useState(value.heroId ?? "")
   const [note, setNote] = useState(value.note ?? "")
   const [saved, setSaved] = useState<"confirmed" | "flagged" | null>(null)
   const review = useReviewValue(detail.id)
-  const options = useMemo(
-    () => [...detail.heroes].sort((a, b) => a.nameOnScreen.localeCompare(b.nameOnScreen, "vi")),
-    [detail.heroes],
-  )
-  useEffect(() => setSaved(null), [text, tier, counter, note])
+  useEffect(() => setSaved(null), [text, note])
 
-  const number = info.kind === "PERCENT" || info.kind === "AMOUNT" ? parseNumber(text) : null
-  const typedInvalid = (info.kind === "PERCENT" || info.kind === "AMOUNT") && text.trim() !== "" && number == null
-  const content =
-    info.kind === "TIER"
-      ? { tier: tier || null }
-      : info.kind === "HERO"
-        ? { heroId: counter || null }
-        : { number: number }
-  const empty = Object.values(content).every((entry) => entry == null)
-  const changed =
-    info.kind === "TIER"
-      ? (tier || null) !== value.tier
-      : info.kind === "HERO"
-        ? (counter || null) !== value.heroId
-        : number !== value.number
-  const counterHero = detail.heroes.find((entry) => entry.heroId === value.heroId)
+  const number = parseNumber(text)
+  const typedInvalid = text.trim() !== "" && number == null
+  const empty = number == null
+  const changed = number !== value.number
 
   const save = (needsReview: boolean) =>
     review.mutate(
       {
         heroId: hero.heroId,
         metric: value.metric,
-        body: { expectedVersion: value.version, ...content, needsReview, note: note.trim() || null },
+        body: { expectedVersion: value.version, number, needsReview, note: note.trim() || null },
       },
       { onSuccess: () => setSaved(needsReview ? "flagged" : "confirmed") },
     )
@@ -148,8 +128,8 @@ function ValueBody({
       </SheetHeader>
 
       <section className="grid grid-cols-3 gap-3" aria-label="Giá trị">
-        <Fact label="Đang lưu">{info.kind === "HERO" ? (counterHero?.nameOnScreen ?? "—") : formatValue(value)}</Fact>
-        <Fact label="Chữ đọc trên ảnh">{value.readText ?? (info.kind === "HERO" ? "Chân dung" : "—")}</Fact>
+        <Fact label="Đang lưu">{formatValue(value)}</Fact>
+        <Fact label="Chữ đọc trên ảnh">{value.readText ?? "—"}</Fact>
         <Fact label="Trạng thái">
           {value.needsReview ? (
             <span className="text-[var(--aov-warning)]">Chờ duyệt</span>
@@ -212,19 +192,6 @@ function ValueBody({
                 />
                 <figcaption className="type-meta text-muted-foreground">Ô {info.short.toLowerCase()}</figcaption>
               </figure>
-              {info.kind === "HERO" && counterHero && (
-                <figure className="grid gap-1">
-                  <HeroFace
-                    code={counterHero.heroCode}
-                    name={counterHero.nameOnScreen}
-                    heads={heads}
-                    className="size-20 rounded-full"
-                  />
-                  <figcaption className="type-meta text-muted-foreground">
-                    {counterHero.nameOnScreen} trên Wiki
-                  </figcaption>
-                </figure>
-              )}
             </div>
             <p className="type-meta text-muted-foreground">
               Trang {image.pageNo}, {BOARD_LABELS[image.board]}, tệp {image.fileName}, ở x {value.source.x}, y{" "}
@@ -240,59 +207,25 @@ function ValueBody({
 
       <section className="grid gap-3 border-t pt-4" aria-label="Duyệt">
         <h3 className="type-label">Duyệt giá trị</h3>
-        {info.kind === "TIER" ? (
-          <div className="grid gap-1.5">
-            <Label htmlFor="ranking-tier">Tier</Label>
-            <Select value={tier} onValueChange={setTier} disabled={!canWrite}>
-              <SelectTrigger id="ranking-tier" className="w-32">
-                <SelectValue placeholder="Chưa có" />
-              </SelectTrigger>
-              <SelectContent>
-                {TIERS.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        ) : info.kind === "HERO" ? (
-          <div className="grid gap-1.5">
-            <Label htmlFor="ranking-counter">Tướng trên chân dung</Label>
-            <Select value={counter} onValueChange={setCounter} disabled={!canWrite}>
-              <SelectTrigger id="ranking-counter" className="w-full">
-                <SelectValue placeholder="Chọn tướng" />
-              </SelectTrigger>
-              <SelectContent>
-                {options.map((option) => (
-                  <SelectItem key={option.heroId} value={option.heroId}>
-                    {option.nameOnScreen} ({ROLE_LABELS[option.roleOnScreen]})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        ) : (
-          <div className="grid gap-1.5">
-            <Label htmlFor="ranking-number">
-              {info.label}
-              {info.kind === "PERCENT" ? " (%)" : ""}
-            </Label>
-            <Input
-              id="ranking-number"
-              inputMode="decimal"
-              value={text}
-              disabled={!canWrite}
-              aria-invalid={typedInvalid}
-              placeholder={info.kind === "PERCENT" ? "49,42" : "130.189,10"}
-              onChange={(event) => setText(event.target.value)}
-              className="w-48 tabular-nums"
-            />
-            {typedInvalid && (
-              <p className="type-meta text-destructive">Nhập số như trên game, tối đa hai chữ số sau dấu phẩy.</p>
-            )}
-          </div>
-        )}
+        <div className="grid gap-1.5">
+          <Label htmlFor="ranking-number">
+            {info.label}
+            {info.kind === "PERCENT" ? " (%)" : ""}
+          </Label>
+          <Input
+            id="ranking-number"
+            inputMode="decimal"
+            value={text}
+            disabled={!canWrite}
+            aria-invalid={typedInvalid}
+            placeholder={info.kind === "PERCENT" ? "49,42" : "130.189,10"}
+            onChange={(event) => setText(event.target.value)}
+            className="w-48 tabular-nums"
+          />
+          {typedInvalid && (
+            <p className="type-meta text-destructive">Nhập số như trên game, tối đa hai chữ số sau dấu phẩy.</p>
+          )}
+        </div>
         <div className="grid gap-1.5">
           <Label htmlFor="ranking-note">Ghi chú</Label>
           <Textarea

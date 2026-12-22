@@ -11,7 +11,7 @@ import {
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import { heroOptionShort } from "../../../lib/hero-classifications"
 import type { HeroSort } from "../../../lib/hero-order"
-import { HeroFilterTiles, type HeroFilterGroup } from "./hero-filter-tiles"
+import { HeroFilterTiles, type HeroFilterGroup } from "../../../components/hero-filter-tiles"
 import { HeroSortMark, sortName } from "./hero-sort-mark"
 
 const tiles = (group: HeroFilterGroup) => (
