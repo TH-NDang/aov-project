@@ -216,6 +216,10 @@ class TableTest(unittest.TestCase):
         self.assertEqual(end_stats.kda_gold_of("LNXFimAAR 0 5 / 3 / 9229"), ((0, 5, 3, 9229), "LNXFimAAR"))
         self.assertIsNone(end_stats.kda_gold_of("0 5 3 / 9229"))
 
+    def test_a_zero_run_into_the_next_count_is_two_counts(self):
+        self.assertEqual(end_stats.kda_gold_of("01/1/7020"), ((0, 1, 1, 7020), ""))
+        self.assertEqual(end_stats.kda_gold_of("10 / 0 / 5 / 6047"), ((10, 0, 5, 6047), ""))
+
     def test_a_read_that_starts_after_the_column_lost_its_first_number(self):
         y = TABLE_ROW + TABLE_PITCH * 3
         shifted = [line("1 1 / 6 / 8702", 1460, y - 4, 140, 26), line("1 1 / 6 / 8702", 1461, y - 4, 140, 26)]

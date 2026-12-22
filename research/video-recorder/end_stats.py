@@ -470,7 +470,9 @@ def is_banner(lines) -> bool:
 
 def kda_gold_of(text: str) -> tuple[tuple[int, int, int, int], str] | None:
     """A player's K/D/A and gold in a line of the first page, and what stands before them: the name, where the reader
-    ran the two together. Two of the three slashes at least must be read."""
+    ran the two together. Two of the three slashes at least must be read. No count starts with a zero, so a zero run
+    into the next digit ("01/1/7020") is two counts whose slash was lost."""
+    text = re.sub(r"(?<![0-9A-Za-z])0(?=[0-9])", "0 ", text)
     for m in KDA_GOLD.finditer(text):
         if (m.group(2), m.group(4), m.group(6)).count("/") >= 2:
             return tuple(int(m.group(i).translate(DIGITS)) for i in (1, 3, 5, 7)), text[:m.start()].strip()
