@@ -11,12 +11,14 @@ const OPENS = ["post"]
 
 /**
  * The kind of panel open over the statistics of a competition, or null on the statistics alone and on the other tabs:
- * every hero, one hero, one team, the search of the games, the games a link names or every player named the best of a
- * game. The games of one link are a page apart from those of another, though not from themselves in another order.
+ * every hero, one hero, one player, one team, the search of the games, the games a link names or every player named the
+ * best of a game. The games of one link are a page apart from those of another, though not from themselves in another
+ * order.
  */
 function statsPage(params: URLSearchParams): string | null {
   if (params.get("tab") !== "stats") return null
   if (params.get("hero")) return "hero"
+  if (params.get("profile")) return "player"
   const view = params.get("view")
   if (view === "teams") return params.get("club") ? "team" : null
   if (view === "found")
@@ -31,9 +33,9 @@ function statsPage(params: URLSearchParams): string | null {
 /**
  * Whether a step from `from` to `to` adds an entry to the history: it does for another page, for a view of its own
  * opened over the same one, and for a panel of the statistics of another kind than the one in view, so that Back from
- * a hero comes back to the statistics it was opened over. Another tab, filter, order or game of the page in view, and
- * another hero or team beside the one in view, take the place of its entry, so Back leaves the page in one step however
- * much was done on it.
+ * a hero comes back to the statistics it was opened over, and Back from a player to the hero they were opened from.
+ * Another tab, filter, order or game of the page in view, and another hero, player or team beside the one in view, take
+ * the place of its entry, so Back leaves the page in one step however much was done on it.
  */
 export function addsEntry(from: Address, to: Address): boolean {
   if ((to.pathname ?? from.pathname) !== from.pathname) return true
@@ -44,7 +46,7 @@ export function addsEntry(from: Address, to: Address): boolean {
 }
 
 /** Keys of the address that say which part of a page is open, down to a page of its own within it. */
-const PLACE_KEYS = ["tab", "view", "hero", "club"]
+const PLACE_KEYS = ["tab", "view", "hero", "profile", "club"]
 
 /** Whether the entry at `address` holds the part of a page that `to` leads to, whatever filter or order it had. */
 export function holdsPlace(address: string, to: string): boolean {

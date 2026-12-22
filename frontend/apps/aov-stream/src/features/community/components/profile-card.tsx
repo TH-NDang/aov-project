@@ -19,6 +19,7 @@ import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useFollowPage } from "../../../lib/community-queries"
+import { Tip } from "../../../components/stream-tip"
 import "./community.css"
 import "./profile-card.css"
 
@@ -56,9 +57,11 @@ export function ProfileCard({
       <Link className="pg-card-link" to={`/pages/${profile.code}`} aria-label={name} />
       <ProfileMark profile={profile} size={52} />
       <div className="pg-card-body">
-        <strong className="pg-card-name" title={name}>
-          <OfficialName name={name} official={community && profile.represented} />
-        </strong>
+        <Tip label={name} cut>
+          <strong className="pg-card-name">
+            <OfficialName name={name} official={community && profile.represented} />
+          </strong>
+        </Tip>
         {(what || where) && (
           <span className="pg-card-meta">
             <MetaFacts
@@ -78,20 +81,21 @@ export function ProfileCard({
         )}
       </div>
       {community && following && (
-        <button
-          type="button"
-          className={followed ? "cp-follow-chip" : "cp-follow-chip cp-follow-primary"}
-          aria-pressed={followed}
-          aria-label={text(`Theo dõi ${name}`, `Follow ${name}`)}
-          title={followed ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")}
-          disabled={follow.isPending}
-          onClick={() => follow.mutate({ pageId: profile.id, following: !followed })}
-        >
-          <StreamIcon name={followed ? "check" : "plus"} size={14} />
-          <span className="cp-follow-label">
-            {followed ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")}
-          </span>
-        </button>
+        <Tip label={followed ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")}>
+          <button
+            type="button"
+            className={followed ? "cp-follow-chip" : "cp-follow-chip cp-follow-primary"}
+            aria-pressed={followed}
+            aria-label={text(`Theo dõi ${name}`, `Follow ${name}`)}
+            disabled={follow.isPending}
+            onClick={() => follow.mutate({ pageId: profile.id, following: !followed })}
+          >
+            <StreamIcon name={followed ? "check" : "plus"} size={14} />
+            <span className="cp-follow-label">
+              {followed ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")}
+            </span>
+          </button>
+        </Tip>
       )}
     </article>
   )

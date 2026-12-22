@@ -13,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.wikiaov.DockerBacked;
 import com.wikiaov.TestcontainersConfiguration;
+import com.wikiaov.item.ItemShopQueries;
+import com.wikiaov.item.ItemShopQueries.ShopPlace;
 import com.wikiaov.media.MediaAssets;
 import com.wikiaov.media.MediaSemanticType;
 import com.wikiaov.media.MediaUsageProvider;
@@ -64,6 +66,8 @@ class WarehouseCatalogIntegrationTest {
     JdbcClient jdbc;
     @Autowired
     List<MediaUsageProvider> usageProviders;
+    @Autowired
+    ItemShopQueries shop;
     @MockitoBean
     MediaAssets media;
     @MockitoBean
@@ -516,6 +520,58 @@ class WarehouseCatalogIntegrationTest {
         }
     }
 
+    @Test
+    void aRecordedItemChangeShowsTheNameAndIconOfItsNewestCorrection() throws Exception {
+        warehouse.category();
+        var content = itemContent(null);
+        var added = addedInThePatch("redrawn-item", content);
+        UUID redrawn = icon(MediaSemanticType.ITEM_ICON);
+        content.put("iconAssetId", redrawn);
+        content.put("translations", List.of(text("vi-VN", "Kiếm mới", "Tăng công vật lý")));
+
+        var correction = correctionOf(added, content);
+        assertThat(map(catalogChanges("ITEM").getFirst())).containsEntry("name", "Kiếm")
+                .doesNotContainEntry("iconAssetId", redrawn.toString());
+        send(post(draftPath("items", correction) + "/publish"), Map.of("expectedVersion", 2), 200);
+
+        assertThat(catalogChanges("ITEM")).singleElement().satisfies(row -> assertThat(map(row))
+                .containsEntry("name", "Kiếm mới").containsEntry("iconAssetId", redrawn.toString())
+                .containsEntry("toRevisionId", map(added.get("revision")).get("id")).containsEntry("confirmed", true));
+    }
+
+    @Test
+    void theShopOfAPatchSellsAnItemWhereItsNewestCorrectionPutsIt() throws Exception {
+        warehouse.category();
+        var content = itemContent(null);
+        var added = addedInThePatch("moved-item", content);
+        content.put("shopPositions", List.of(Map.of("categoryCode", "attack", "row", 4, "column", 2)));
+
+        var correction = correctionOf(added, content);
+        send(post(draftPath("items", correction) + "/publish"), Map.of("expectedVersion", 2), 200);
+
+        assertThat(shop.ofPatch(RULESET, VARIANT)).containsExactly(Map.entry(
+                UUID.fromString(added.get("id").toString()), List.of(new ShopPlace("attack", 4, 2, null))));
+    }
+
+    /** A published item with a confirmed record that the patch added it. */
+    private Map<String, Object> addedInThePatch(String code, Map<String, Object> content) throws Exception {
+        var added = create("items", code, content);
+        warehouse.publish("items", added);
+        send(post(ROOT + "/items/" + added.get("id") + "/changes"), Map.of("patchVariantId", VARIANT, "toRevisionId",
+                map(added.get("revision")).get("id"), "kinds", List.of("ADDED"), "translations",
+                List.of(Map.of("locale", "vi-VN", "text", "Trang bị mới")), "sourceUrl",
+                "https://example.com/verified-patch"), 201);
+        return added;
+    }
+
+    /** A saved draft that corrects the published item to {@code content}, at version 2. */
+    private Map<String, Object> correctionOf(Map<String, Object> item, Map<String, Object> content) throws Exception {
+        var correction = send(post(ROOT + "/items/" + item.get("id") + "/drafts"), Map.of("rulesetId", RULESET,
+                "sourceRevisionId", map(item.get("revision")).get("id"), "cause", "CONTENT_CORRECTION"), 201);
+        send(put(draftPath("items", correction)), Map.of("expectedVersion", 1, "content", content), 200);
+        return correction;
+    }
+
     private void currentWarehouseContext() {
         warehouse.currentContext();
     }
@@ -788,6 +844,42 @@ class WarehouseCatalogIntegrationTest {
         assertThat(number(send(get("/api/wiki/v1/arcana"), null, 200), "totalElements")).isEqualTo(1);
         send(get(ROOT + "/arcana").param("rulesetId", RULESET.toString()).param("patchVariantId", VARIANT.toString()),
                 null, 200);
+    }
+
+    @Test
+    void anEntryTheGameRemovedStaysReadableWithThePatchThatRemovedIt() throws Exception {
+        var value = create("arcana", "retired-stone", arcanaContent());
+        var published = send(post(draftPath("arcana", value) + "/publish"), Map.of("expectedVersion", 1), 200);
+        UUID removalPatch = UUID.randomUUID();
+        UUID removalVariant = UUID.randomUUID();
+        jdbc.sql(
+                "INSERT INTO patch.game_patch(id,code,created_at,created_by_issuer,created_by_subject) VALUES(?,?,now(),'test','editor')")
+                .params(removalPatch, "removal-" + removalPatch).update();
+        jdbc.sql(
+                "INSERT INTO patch.patch_variant(id,patch_id,ruleset_id,variant_code,ruleset_ordinal,status,published_at,created_at) VALUES(?,?,?,'standard',98,'PUBLISHED',now(),now())")
+                .params(removalVariant, removalPatch, RULESET).update();
+        when(contexts.variant(removalVariant))
+                .thenReturn(new PatchVariantReference(removalVariant, removalPatch, RULESET, null, 98, true));
+        when(contexts.patchCode(removalVariant)).thenReturn("2021-07-06");
+        var removal = new HashMap<String, Object>();
+        removal.put("patchVariantId", removalVariant);
+        removal.put("toRevisionId", map(published.get("revision")).get("id"));
+        removal.put("kinds", List.of("REMOVED"));
+        removal.put("translations", List.of(Map.of("locale", "vi-VN", "text", "Bị loại khỏi game")));
+        removal.put("sourceUrl", "https://example.com/removal");
+        send(post(ROOT + "/arcana/" + value.get("id") + "/changes"), removal, 201);
+
+        when(contexts.resolve(eq("VN"), any())).thenReturn(new GameplayContext(UUID.randomUUID(), "VN", RULESET,
+                "warehouse-tests", removalPatch, "removal", removalVariant, 98, Instant.now()));
+        var rows = (List<?>) send(get("/api/wiki/v1/arcana/removed"), null, 200).get("items");
+        assertThat(rows).hasSize(1);
+        assertThat(map(rows.getFirst())).containsEntry("removedInPatchVariantId", removalVariant.toString())
+                .containsEntry("removedInPatchCode", "2021-07-06");
+        assertThat(map(map(rows.getFirst()).get("entry"))).containsEntry("code", "retired-stone");
+
+        when(contexts.resolve(eq("VN"), any())).thenReturn(new GameplayContext(UUID.randomUUID(), "VN", RULESET,
+                "warehouse-tests", PATCH, "baseline", VARIANT, 1, Instant.now()));
+        assertThat(number(send(get("/api/wiki/v1/arcana/removed"), null, 200), "totalElements")).isZero();
     }
 
     private Map<String, Object> orderNode(Map<String, Object> entry, long version) {

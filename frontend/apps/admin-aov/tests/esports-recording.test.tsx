@@ -203,6 +203,7 @@ test("the progress panel opens the step to fix and confirms only after a summary
       total: 5,
       state: "ready" as const,
       publishable: true,
+      lost: false,
       missing: [],
       steps: [
         {
@@ -262,6 +263,7 @@ test("the games of a match show each one's progress, those nobody recorded and o
       total: 6,
       state,
       publishable: done === 6,
+      lost: false,
       missing: [],
     })
     const opened: (string | undefined)[] = []
@@ -301,7 +303,15 @@ test("what every game of a match waits for is said once", async () => {
     const games = [1, 2].map((number) => ({
       id: `g${number}`,
       number,
-      progress: { steps: [], done: 6, total: 6, state: "confirmed" as const, publishable: true, missing: [] },
+      progress: {
+        steps: [],
+        done: 6,
+        total: 6,
+        state: "confirmed" as const,
+        publishable: true,
+        lost: false,
+        missing: [],
+      },
     }))
     await render(
       <MatchGamesList
@@ -336,7 +346,15 @@ test("games nobody recorded that follow each other read as one run", async () =>
             {
               id: "g3",
               number: 3,
-              progress: { steps: [], done: 6, total: 6, state: "confirmed", publishable: true, missing: [] },
+              progress: {
+                steps: [],
+                done: 6,
+                total: 6,
+                state: "confirmed",
+                publishable: true,
+                lost: false,
+                missing: [],
+              },
             },
           ],
           gaps: [],

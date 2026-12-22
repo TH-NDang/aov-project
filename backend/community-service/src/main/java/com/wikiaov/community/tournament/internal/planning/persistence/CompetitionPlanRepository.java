@@ -214,6 +214,15 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
 
     boolean existsByIdAndPublishedAtIsNotNull(UUID id);
 
+    @Query("select p.id from CompetitionPlanRecord p where p.id in :ids and p.publishedAt is not null")
+    List<UUID> publishedAmong(Collection<UUID> ids);
+
+    /** Changes with every publication and withdrawal of a competition. */
+    @Query(value = """
+        SELECT concat(count(*), '@', max(published_at)) FROM tournament.competition_plan WHERE published_at IS NOT NULL
+        """, nativeQuery = true)
+    String publications();
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from CompetitionPlanRecord p where p.id = :id")
     Optional<CompetitionPlanRecord> lock(UUID id);

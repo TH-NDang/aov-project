@@ -1,24 +1,15 @@
 import type { CSSProperties } from "react"
 import { Link } from "react-router"
-import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { gamesText } from "../../../lib/feed-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { mvpRecords, type MvpRecord } from "../../../lib/team-draft-model"
-import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 import "./club-mvps.css"
 
-/** Players the statistics show before the whole ranking opens in the panel. */
-const SHOWN = 6
-
-/**
- * Columns of the ranking on a wide screen and on a phone, the places running down each column and on to the next: two
- * short ones on the statistics, more in the panel, which has the room.
- */
+/** Columns of the ranking on a wide screen and on a phone, the places running down each column and on to the next. */
 type Columns = { wide: number; narrow: number }
-const SHORT: Columns = { wide: 2, narrow: 2 }
 const WHOLE: Columns = { wide: 3, narrow: 2 }
 
 /**
@@ -49,7 +40,7 @@ function Mvp({ data, record, rank }: { data: StatsData; record: MvpRecord; rank:
       {known ? (
         <Link
           className="tn-club-mvp"
-          to={statsHref(view.id, { question: { player: record.playerId, mvp: true }, scope: period?.key })}
+          to={statsHref(view.id, { player: record.playerId, scope: period?.key })}
           aria-label={text(
             `Hạng ${rank}, ${name}: ${gamesText(games, text, languageTag)} là MVP`,
             `Place ${rank}, ${name}: MVP of ${gamesText(games, text, languageTag)}`,
@@ -89,41 +80,12 @@ function MvpRanking({
   )
 }
 
-/** What the numbers of the ranking count, said once beside its title. */
-const useCounted = () => useStreamLocale().text("số ván MVP", "MVP games")
-
 /**
- * Who was named the best of a game most often, as a short ranking in columns, with the way to every one of them in the
- * panel over the statistics. A line opens the games that named the player. Nothing shows while no game names anyone.
+ * Every player named the best of a game, in the panel over the statistics, with what its numbers count said once; a
+ * line opens their games in it.
  */
-export function ClubMvps({ data }: { data: StatsData }) {
-  const { text } = useStreamLocale()
-  const counted = useCounted()
-  const records = mvpRecords(data.feed)
-  if (!records.length) return null
-  const all = records.length
-  return (
-    <Section
-      title={text("MVP nhiều nhất", "Most MVPs")}
-      note={counted}
-      rank="part"
-      control={
-        all > SHOWN && (
-          <Link to={statsHref(data.view.id, { part: "mvps", scope: data.period?.key })}>
-            {text(`Cả ${all} tuyển thủ`, `All ${all} players`)}
-            <StreamIcon name="chevronRight" size={15} />
-          </Link>
-        )
-      }
-    >
-      <MvpRanking data={data} records={records} shown={SHOWN} columns={SHORT} />
-    </Section>
-  )
-}
-
-/** Every player named the best of a game, in the panel over the statistics; a line opens their games in it. */
 export function MvpBoard({ data }: { data: StatsData }) {
-  const counted = useCounted()
+  const counted = useStreamLocale().text("số ván MVP", "MVP games")
   const records = mvpRecords(data.feed)
   return (
     <div className="tn-club-mvp-board">

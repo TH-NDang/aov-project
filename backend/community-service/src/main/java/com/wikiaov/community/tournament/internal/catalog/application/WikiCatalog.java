@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 /**
@@ -144,10 +145,12 @@ public class WikiCatalog {
             var resolved = new Key(region, locale, context.seasonId(), context.patchVariantId(), includeUnscoped);
             var borrowed = new ArrayList<BorrowedList>();
             var heroes = references("heroes", resolved, resolution.laterInSeason(), borrowed);
-            var items = references("items", resolved, resolution.later(), borrowed);
-            var arcana = references("arcana", resolved, resolution.later(), borrowed);
-            var enchantments = references("enchantments", resolved, resolution.later(), borrowed);
-            var spells = references("spells", resolved, resolution.later(), borrowed);
+            var items = withRemoved("items", resolved, references("items", resolved, resolution.later(), borrowed));
+            var arcana = withRemoved("arcana", resolved,
+                    references("arcana", resolved, resolution.later(), borrowed));
+            var enchantments = withRemoved("enchantments", resolved,
+                    references("enchantments", resolved, resolution.later(), borrowed));
+            var spells = withRemoved("spells", resolved, references("spells", resolved, resolution.later(), borrowed));
             return remember(key, new Catalog(heroes, items, arcana, enchantments, spells,
                     context.withBorrowed(borrowed), items.isEmpty() ? List.of() : source.itemCategories(locale)));
         } catch (WikiCatalogSource.Unavailable unavailable) {
@@ -315,6 +318,48 @@ public class WikiCatalog {
             }
         }
         return own;
+    }
+
+    /**
+     * A game without a patch is often an old one, so it may pick what the game has since removed (ADR-065): the list
+     * of today, then the removed entries it does not hold, each marked with the patch that removed it. A game with a
+     * patch keeps the list of that patch, which already holds what the game had then.
+     */
+    private List<Reference> withRemoved(String kind, Key key, List<Reference> current) {
+        if (key.patch() != null) {
+            return current;
+        }
+
+        var listKey = new ListKey(kind + "/removed", key);
+        var cached = lists.get(listKey);
+        List<Reference> removed;
+        if (cached != null && cached.expiresAt().isAfter(Instant.now())) {
+            removed = cached.references();
+        } else {
+            removed = readRemoved(kind, key);
+            lists.put(listKey, new CachedList(removed, Instant.now().plusSeconds(CACHE_SECONDS)));
+        }
+        if (removed.isEmpty()) {
+            return current;
+        }
+
+        var held = current.stream().map(Reference::id).collect(Collectors.toSet());
+        var merged = new ArrayList<>(current);
+        removed.stream().filter(entry -> !held.contains(entry.id())).forEach(merged::add);
+        return List.copyOf(merged);
+    }
+
+    private List<Reference> readRemoved(String kind, Key key) {
+        var result = new ArrayList<Reference>();
+        for (int page = 0; page < MAX_REFERENCE_PAGES; page++) {
+            var data = source.removed(kind, key.region(), key.locale(), page);
+            result.addAll(data.items());
+            if (data.items().isEmpty() || result.size() >= data.totalElements()) {
+                return List.copyOf(result);
+            }
+        }
+        throw new ApiException(TournamentErrorCode.TOURNAMENT_CATALOG_LIMIT,
+                "The wiki catalog exceeds the supported reference limit.");
     }
 
     private static Key at(Key key, LaterPatch next) {

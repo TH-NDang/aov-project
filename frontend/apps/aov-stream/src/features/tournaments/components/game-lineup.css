@@ -74,8 +74,8 @@
   border-radius: 2px;
   background: var(--side);
 }
-.tn-lineup-won {
-  --victory-size: 13px;
+.tn-lineup-result {
+  --result-mark-size: 13px;
 }
 /* The bans of a side in a tray of their own, behind the "no" sign and the word, said once for all its heroes. */
 .tn-bans {

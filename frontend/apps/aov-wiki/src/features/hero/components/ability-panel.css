@@ -36,7 +36,7 @@
     border-color 160ms,
     background 160ms;
 }
-.wiki-skill-options:has(> button:nth-child(5)) button {
+.wiki-skill-options[data-many] button {
   flex-direction: column;
   justify-content: center;
   gap: 4px;

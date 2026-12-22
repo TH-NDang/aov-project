@@ -35,6 +35,37 @@ export function warehouseCatalogQuery(kind: WarehouseKind, scope: WikiCatalogSco
   })
 }
 
+type RemovedRow = {
+  entry: Omit<PublishedWarehouseRecord, "kind">
+  removedInPatchVariantId: string
+  removedInPatchCode: string | null
+}
+
+/**
+ * The entries a recorded change took out of the game, each as it was when removed (ADR-065). Only the catalog of today
+ * has them: one of a past patch already holds what the game had then.
+ */
+export function warehouseRemovedQuery(kind: WarehouseKind, scope: WikiCatalogScope) {
+  return queryOptions({
+    queryKey: [...warehouseKeys.catalog(kind, scope), "removed"] as const,
+    queryFn: async ({ signal }) => {
+      const rows = await wikiGetAll<RemovedRow>(`/${kind}/removed`, wikiCatalogParameters(scope, false), signal)
+      return rows.map(
+        ({ entry, removedInPatchVariantId, removedInPatchCode }) =>
+          ({
+            ...entry,
+            kind,
+            removedIn: { patchVariantId: removedInPatchVariantId, patchCode: removedInPatchCode },
+          }) as PublishedWarehouseRecord,
+      )
+    },
+    enabled: !scope.seasonId && !scope.patchVariantId,
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: "always",
+    retry: 1,
+  })
+}
+
 export function warehouseGroupsQuery(kind: WarehouseKind, locale: string) {
   return queryOptions({
     queryKey: warehouseKeys.groups(kind, locale),

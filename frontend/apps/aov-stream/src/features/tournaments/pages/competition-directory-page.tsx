@@ -105,7 +105,7 @@ export function CompetitionDirectory() {
             )}
             {!own && !filters.searching && <DirectoryLead items={items} />}
             {seasons && (filters.years.length > 1 || filters.regions.length > 1 || filters.region !== "all") && (
-              <div className="tn-seasons-tools">
+              <div className="tn-seasons-tools" data-under-bar="">
                 <YearPills
                   years={filters.years}
                   value={filters.year}

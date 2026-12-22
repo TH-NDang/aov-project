@@ -14,6 +14,7 @@ import { EntityFollowButton } from "../../../components/entity-follow"
 import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { heroesRepeat } from "../../../lib/competition-model"
 import { freshTab, type CompetitionTab } from "../../../lib/competition-tabs"
 import { competitionMatches, type CompetitionMatch } from "../../../lib/match-model"
 import { shortCompetitionName } from "../../../lib/season-name"
@@ -222,8 +223,10 @@ export function PublicCompetitionPage() {
   // The circuit of a season is told in its head, so the way up goes straight to the tournaments.
   const places: Place[] = [tournaments]
   // Statistics count published games; a competition without any has no such tab. One that cannot tell yet keeps it.
-  const counted = statistics.data && statistics.data.games > 0 ? statistics.data : null
-  const opening = requested === "stats" && !statistics.data
+  // Neither has one whose teams could pick a hero again in a series: its heroes are not counted.
+  const counted =
+    statistics.data && statistics.data.games > 0 && !heroesRepeat(view.content.plan) ? statistics.data : null
+  const opening = requested === "stats" && !statistics.data && !heroesRepeat(view.content.plan)
   const tabs = TABS.filter(([key]) => key !== "stats" || counted || opening)
   const tab = requested === "stats" && !counted && !opening ? "overview" : requested
   const tabRow = <Tabs tab={tab} tabs={tabs} setTab={setTab} focus={focus} compact={compact} />
@@ -245,7 +248,9 @@ export function PublicCompetitionPage() {
               parts={family && <EventPartRow view={view} family={family} />}
             />
             {compact ? (
-              <div className="tn-sticky-tabs">{tabRow}</div>
+              <div className="tn-sticky-tabs" data-under-bar="">
+                {tabRow}
+              </div>
             ) : (
               <PlaceBar
                 head={head}

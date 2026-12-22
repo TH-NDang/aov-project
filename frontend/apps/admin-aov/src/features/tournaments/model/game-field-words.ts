@@ -90,8 +90,8 @@ const RULES: Record<string, string> = {
   "toSeconds.range": "lúc kết thúc phải sau lúc bắt đầu, trong ván và không quá 10 phút",
   place: "vùng không có trên bản đồ",
   "kills.range": "số mạng phải từ 0 đến 30",
-  "score.range": "tỉ số trên màn hình phải từ 0 đến 200",
-  "kills.score": "số mạng nhiều hơn tỉ số lúc kết thúc",
+  "score.range": "tỷ số trên màn hình phải từ 0 đến 200",
+  "kills.score": "số mạng nhiều hơn tỷ số lúc kết thúc",
   videoId: "link Short không hợp lệ",
   "victim.sameSide": "người hạ gục và người bị hạ cùng đội",
   "assists.maximum": "nhiều nhất bốn người hỗ trợ",
@@ -125,7 +125,7 @@ const RULES: Record<string, string> = {
   notBuilt: "phải là món đã lên trước đó",
   gone: "đã không còn giữ lúc đó",
   "from.maximum": "lên từ nhiều nhất 3 món",
-  tier: "chỉ ghi trang bị cấp 2 và 3",
+  tier: "là trang bị cấp 1; chỉ ghi trang bị cấp 2 và 3",
   same: "không thể lên từ chính nó",
   notLower: "phải cấp thấp hơn, trừ khi công thức có món đó",
 }
@@ -153,9 +153,9 @@ const PLACES: Record<string, string> = {
   fights: "giao tranh",
   assists: "người hỗ trợ",
   entries: "mục",
-  build: "trang bị đã lên, món",
-  from: "món ghép",
-  replaces: "món bán để lấy",
+  build: "món đã lên thứ",
+  from: "món ghép thứ",
+  replaces: "món bán đi thứ",
   equipmentSnapshots: "mốc trang bị",
   equipmentEvents: "lần mua bán",
   sourceCorrections: "điểm nguồn ghi sai",
@@ -163,6 +163,7 @@ const PLACES: Record<string, string> = {
   sourceUrl: "link trang ghi sai",
   note: "ghi chú hợp lệ",
   evidence: "mốc video hợp lệ",
+  unsettled: "lượt chưa xác minh hợp lệ",
 }
 /** Steps that only lead to others. */
 const GROUPS = new Set(["draft", "timeline", "selection", "item", "observedAtSeconds", "atSeconds"])

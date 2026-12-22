@@ -21,6 +21,10 @@ muốn lưu phần sai của nguồn và hiện nó gần link nguồn trên Str
   Nhờ vậy câu hiện ra viết được bằng cả tiếng Việt và tiếng Anh, tên tướng theo danh mục, và link mở đúng giây. Điều không vừa các loại thì
   dùng `OTHER` với một câu ghi chú.
 - **Không thay đội hình.** Điểm nguồn ghi sai không được áp vào ván hay vào thống kê; ván phải tự ghi điều đúng.
+- **Lượt chưa xác minh được** (bổ sung cùng ngày). Có ván trái luật của trận mà không còn video nào, nên không biết nguồn sai ở ván
+  nào; chủ dự án cũng không tìm ra và muốn có cách xử lý. Điểm đó mang `unsettled`: ván giữ như nguồn ghi, người xem thấy lượt nào
+  đáng ngờ, và thống kê không đếm tướng của lượt đó. Không đoán ván nào sai, không xoá tướng khỏi đội hình, và không bật cho chọn lại
+  cả trận, vì làm vậy sẽ che cả những lỗi khác của trận.
 - **Tổng hợp theo giải đi cùng `GET /competitions/{id}/statistics`**, vì trang giải đã đọc câu này và nó đã đọc mọi ván đã công bố.
 
 ## Đánh đổi
@@ -32,6 +36,8 @@ muốn lưu phần sai của nguồn và hiện nó gần link nguồn trên Str
 
 ## Kiểm chứng
 
+- `SeriesPickRuleTest`, `StatisticsTallyTest`, `CompetitionStatisticsApiIntegrationTest`: lượt chưa xác minh được không chặn việc lưu
+  và không được đếm cho tướng nào.
 - `SourceCorrectionsTest`: từng điều kiện báo đúng đường dẫn, điểm hợp lệ không bị báo.
 - `StatisticsTallyTest`, `CompetitionStatisticsApiIntegrationTest`: ván đã công bố có điểm sai xuất hiện trong câu trả lời của giải, với tên
   tướng theo danh mục của ván.

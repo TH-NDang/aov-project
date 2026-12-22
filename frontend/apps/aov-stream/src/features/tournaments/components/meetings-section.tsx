@@ -1,10 +1,18 @@
 import { useId, type ReactNode, type Ref } from "react"
+import { InfoPip } from "@aov/ui/components/info-pip"
+import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
 import "./meetings-section.css"
 
-/** The results of a group: what they are, how to read them, a way to read them otherwise, then the results. */
+/**
+ * The results of a group: what they are, how to read them, a way to read them otherwise, then the results. How to read
+ * a table (`help`) waits behind a small "i" by the heading, which says it when pointed at or tapped, so the line under
+ * the heading is left to what the reader chooses there (`note`).
+ */
 export function MeetingsSection({
   ref,
   title,
+  help,
   note,
   part,
   control,
@@ -13,7 +21,8 @@ export function MeetingsSection({
 }: {
   ref?: Ref<HTMLElement>
   title: string
-  note: ReactNode
+  help?: string
+  note?: ReactNode
   /** One of several groups of a stage, under whose name the heading stands back. */
   part: boolean
   control?: ReactNode
@@ -21,6 +30,7 @@ export function MeetingsSection({
   width?: number
   children: ReactNode
 }) {
+  const { text } = useStreamLocale()
   const id = useId()
   const Heading = part ? "h4" : "h3"
   return (
@@ -34,8 +44,17 @@ export function MeetingsSection({
       data-toc-level="2"
     >
       <div className="tn-meet-head" style={{ maxWidth: width && Math.max(480, width) }}>
-        <Heading id={id}>{title}</Heading>
-        <p>{note}</p>
+        <Heading>
+          <span id={id}>{title}</span>
+          {help && (
+            <Tip label={text("Cách đọc", "How to read it")} line={help}>
+              <span className="tn-meet-help" role="img" tabIndex={0} aria-label={help}>
+                <InfoPip size={14} />
+              </span>
+            </Tip>
+          )}
+        </Heading>
+        {note && <p>{note}</p>}
         {control}
       </div>
       {children}

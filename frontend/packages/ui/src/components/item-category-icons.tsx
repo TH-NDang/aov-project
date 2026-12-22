@@ -14,7 +14,7 @@ function tinted(Icon: LucideIcon, tone: string): CategoryIcon {
 /** Each shop group's own colour, from the status tokens; its icon is drawn in it and a page may mark the group with it. */
 const TONES: Record<string, string> = {
   cong: "var(--aov-warning)",
-  phep: "var(--aov-stream-lavender)",
+  phep: "var(--aov-game-magic)",
   thu: "var(--aov-info)",
   "toc-chay": "var(--aov-wiki-success)",
   "di-rung": "var(--aov-success)",

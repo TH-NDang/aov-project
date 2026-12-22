@@ -10,6 +10,8 @@ import com.wikiaov.community.tournament.internal.statistics.application.LineupVi
 import com.wikiaov.community.tournament.internal.statistics.application.LineupViews.LineupPlayer;
 import com.wikiaov.community.tournament.internal.statistics.application.LineupViews.LineupTeam;
 import com.wikiaov.community.tournament.internal.statistics.application.LineupViews.Lineups;
+import com.wikiaov.community.tournament.internal.statistics.application.LineupViews.PickStats;
+import com.wikiaov.community.tournament.internal.statistics.application.LineupViews.TeamStats;
 import com.wikiaov.community.tournament.internal.statistics.domain.PublishedLineup;
 import com.wikiaov.community.tournament.internal.statistics.domain.PublishedLineup.LineupSide;
 import java.util.Comparator;
@@ -71,14 +73,16 @@ final class LineupList {
 
     private @Nullable LineupTeam team(PublishedLineup game, Side side, Map<Turn, Integer> turns) {
         return game.sides().stream().filter(candidate -> candidate.side() == side).findFirst()
-                .map(found -> new LineupTeam(found.teamId(), picks(found, turns), bans(found, turns))).orElse(null);
+                .map(found -> new LineupTeam(found.teamId(), picks(found, turns), bans(found, turns),
+                        TeamStats.of(found.stats())))
+                .orElse(null);
     }
 
     private List<LineupPick> picks(LineupSide side, Map<Turn, Integer> turns) {
         return side.seats().stream().filter(seat -> HeroRoll.present(seat.hero())).map(seat -> {
             var hero = roll.hero(seat.hero());
             return new LineupPick(place(hero), seat.lane(), player(seat.playerId()),
-                    turns.get(new Turn(side.side(), DraftKind.PICK, hero)));
+                    turns.get(new Turn(side.side(), DraftKind.PICK, hero)), PickStats.of(seat.stats()));
         }).sorted(BY_LANE).toList();
     }
 

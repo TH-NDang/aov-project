@@ -120,7 +120,7 @@
 }
 @media (hover: hover) {
   .tn-meet-open:hover {
-    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--hub-accent) 70%, var(--hub-border));
+    box-shadow: inset 0 0 0 1.5px var(--hub-border-strong);
   }
 }
 .tn-meet-open:focus-visible {

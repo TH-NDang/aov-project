@@ -70,8 +70,8 @@ html {
   z-index: 45;
   top: auto;
   right: 20px;
-  /* Above the phone bar while it shows (phone-dock.css). */
-  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock, 0px)));
+  /* Above the phone bar, and down with it as it tucks away (phone-dock.css). */
+  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
   left: auto;
   height: 248px;
   overflow: hidden;
@@ -81,6 +81,10 @@ html {
   visibility: visible;
   pointer-events: auto;
   view-transition-name: stream-video;
+}
+/* Down with the phone bar while it is away (phone-dock.css). */
+:root[data-phone-dock-tucked] .hub-video[data-form="mini"] {
+  translate: 0 var(--phone-dock-drop);
 }
 .hub-video[data-form="mini"] > .hub-video-box {
   height: 200px;
@@ -95,8 +99,8 @@ html {
   margin: 8px;
   padding: 0 14px;
   border-radius: var(--aov-radius-pill);
-  background: var(--hub-accent);
-  color: var(--aov-stream-night);
+  background: var(--hub-action);
+  color: var(--hub-on-action);
   font-size: 14px;
   font-weight: 700;
   line-height: 20px;

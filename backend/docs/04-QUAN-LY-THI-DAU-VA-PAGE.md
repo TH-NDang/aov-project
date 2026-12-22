@@ -9,7 +9,8 @@ Admin chia một giải thành bốn tab: Trận đấu, Ghi ván, Đội, Thi�
 (xem "Không gian giải đấu trong Admin" bên dưới). Đội tham dự độc lập trận đấu. Page tổ chức, đội, tuyển thủ có thể được tạo trước. Tạo page TEAM/PLAYER
 không có entityId sẽ tạo danh tính thi đấu tương ứng; một danh tính chỉ gắn một page cùng loại.
 
-Trong phần thông tin giải, biên tập viên chọn hoặc tạo nhanh hồ sơ ORGANIZATION ngay tại chỗ.
+Trong phần thông tin giải, biên tập viên chọn hoặc tạo nhanh hồ sơ ORGANIZATION của kênh phát sóng ngay tại chỗ (xem
+"Kênh phát sóng của giải").
 Tạo nhanh lưu nháp hồ sơ và chọn vào bản nháp giải, không chuyển khỏi màn hình hay tự công bố.
 Tên tổ chức không nhập riêng: khi có organizerPageId, backend xác minh loại hồ sơ và lấy tên/logo
 từ hồ sơ tổ chức. Snapshot giải có organizer {id,code,name,logoUrl,published}. Lưu/đọc nháp dùng
@@ -138,7 +139,7 @@ việc và không liên kết được tới Wiki, nên được thay bằng cá
 
 | Trường | Giá trị |
 |---|---|
-| `draftRule` | `GLOBAL`: cấm chọn toàn cục, đội không chọn lại tướng đã dùng trong loạt (luật hiện có ở 01, kể cả ngoại lệ ván cuối). `STANDARD`: cấm chọn thường, đội được chọn lại tướng. Bỏ trống là chưa ghi |
+| `draftRule` | `GLOBAL`: cấm chọn toàn cục, đội không chọn lại tướng đã dùng trong loạt (luật hiện có ở 01, kể cả ngoại lệ ván 7 của BO7; BO3 và BO5 không có ngoại lệ). `STANDARD`: cấm chọn thường, đội được chọn lại tướng. Bỏ trống là chưa ghi |
 | `sideSelection` | `HOME_FIRST_THEN_LOSER`: đội đứng trước trong lịch đấu chọn bên ván 1, các ván sau đội thua ván trước chọn. `OTHER`: cách khác, ghi ở `rulesNote`. Bỏ trống là chưa ghi |
 | `rulesNote` | Luật khác của giai đoạn, tối đa 2000 ký tự |
 | `patches` | Tối đa 30 dòng phiên bản dùng trong giai đoạn, theo thứ tự thời gian |
@@ -246,6 +247,21 @@ nào, và bỏ `s3-2026-observed` vì nó chỉ là mốc ghi. Mốc này không
   Tướng giữ quy tắc cũ (cùng mùa).
 - **Kiểm tra lại:** với dữ liệu ngày 12/12/2026, 132.518 mục đã ghi trong các ván chỉ có phụ trợ Dịch chuyển ở 33 ván
   (tháng 2–7/2026) đứng trước patch nó ra (2026-09-29); có lẽ là đọc nhầm từ video, cần xem lại các ván đó.
+
+### Ván không gắn bản chọn được mục đã bị loại (21/12/2026) — ADR-065
+
+Người dùng đồng ý ngày 21/12/2026: phù hiệu Cả lợi và hại (bị loại ở bản 06/07/2021) có trong video ASL Spring 2021,
+nhưng ván năm 2021 không gắn được bản vì Wiki chỉ có mùa từ S3 2024. Ván không gắn bản đọc danh sách hôm nay, không còn
+phù hiệu này, nên xuất bản bị từ chối (`unavailableInPatch`).
+
+- **Quy tắc:** ván không gắn bản (không `seasonId`, không `patchVariantId`, không dòng phiên bản nào phủ) đọc danh
+  sách trang bị, ngọc, phù hiệu, phụ trợ của hôm nay, rồi thêm các mục đã bị loại mà danh sách chưa có (`GET
+  /{kind}/removed` của Wiki). Ván có bản giữ đúng danh sách của bản ấy. Tướng không đổi.
+- **Dữ liệu:** `Reference.removedInPatch` là mã bản đã loại mục; vắng với mục còn trong game. Bản chụp catalog của ván
+  đã xuất bản giữ trường này.
+- **Kiểm tra khi công bố:** dùng cùng catalog, nên mục đã bị loại hợp lệ cho ván không gắn bản.
+- **Không dùng:** mục đã bị loại không vào nhận diện ảnh và gợi ý build.
+- **Admin:** ô chọn ghi "Đã bị loại" dưới tên mục; di chuột vào thấy bản đã loại nó.
 
 ### Phù hiệu lộ qua biểu tượng (29/11/2026)
 
@@ -1052,8 +1068,10 @@ trang bị của một tướng trong giải", vì cả ba câu trả lời đi 
 lần đọc bắt đầu sau khi chúng tới, nên công bố hàng loạt không làm hàng chờ dài ra.
 
 Trên Stream, thống kê là một tab của trang giải và chỉ hiện khi `games` lớn hơn 0; tab Tổng quan nêu mười tướng có mặt nhiều
-nhất, hoặc được chọn nhiều nhất khi `withBans` nhỏ hơn `games`. Tab có bốn phần Tướng, Đội, Điểm nhấn, Tìm ván và trang
-riêng của một tướng, một đội; đếm cả giải, một giai đoạn hoặc một bản cập nhật trong giai đoạn. Con số trong tab được tính
+nhất, hoặc được chọn nhiều nhất khi `withBans` nhỏ hơn `games`. Tab là một trang gồm ba nhóm Tướng, Ván đấu, Đội và
+tuyển thủ; danh sách mọi tướng, mọi tuyển thủ, mọi MVP, phần tìm ván và trang riêng của một tướng, một đội mở trong bảng bên
+phải (trên điện thoại là một trang phủ lên). Tab đếm cả giải, một giai đoạn hoặc một bản cập nhật trong giai đoạn. Số liệu
+tuyển thủ và trang tướng dùng số liệu cuối ván (ADR-061, xem "Số liệu cuối ván trên Stream"). Con số trong tab được tính
 trên máy người xem từ "Đội hình của mọi ván" và "Bộ trang bị của một tướng trong giải" bên dưới, và dẫn tới các ván nó đếm.
 Trang liệt kê mọi ván (`/games`) bỏ, vì ván đã nằm trong trận của nó và trong thống kê; địa chỉ cũ chuyển hướng.
 
@@ -1070,10 +1088,13 @@ bản cập nhật, đội, bên và tìm ván ngay trên máy người xem: m�
 - `heroes` và `players` là hai danh sách; ván gọi tướng và tuyển thủ bằng vị trí trong danh sách. Tướng gộp như ở
   `statistics`; tướng không có `id` là tướng chỉ ghi tên. Mỗi `players` là `{id,name?}`: `name` là nickname trong ván công bố
   mới nhất có ghi, vì đội hình của giải không kể đủ người đã đấu.
-- Mỗi ván: `{id,seriesId,number,winner?,seconds?,mvp?,blue?,red?}`. Mỗi bên: `{teamId?,picks,bans}`. `picks` là
-  `{hero,lane?,player?,turn?}` xếp theo đường, `bans` là `{hero,turn?}` xếp theo lượt, một tướng cấm hai lần ở một bên tính một
-  lần. `turn` là thứ tự trong mọi lượt của ván, chỉ có khi ván ghi thứ tự cấm chọn. Điều chưa biết thì bỏ trống, không suy ra.
-  Ván mà hai bên đều không có `bans` nào là ván chưa ghi lượt cấm.
+- Mỗi ván: `{id,seriesId,number,winner?,seconds?,mvp?,blue?,red?}`. Mỗi bên: `{teamId?,picks,bans,stats?}`. `picks` là
+  `{hero,lane?,player?,turn?,stats?}` xếp theo đường, `bans` là `{hero,turn?}` xếp theo lượt, một tướng cấm hai lần ở một bên
+  tính một lần. `turn` là thứ tự trong mọi lượt của ván, chỉ có khi ván ghi thứ tự cấm chọn. Điều chưa biết thì bỏ trống, không
+  suy ra. Ván mà hai bên đều không có `bans` nào là ván chưa ghi lượt cấm.
+- `stats` là số liệu cuối ván (ADR-061): của tuyển thủ `{kills?,deaths?,assists?,gold?,damageDealt?,damageTaken?}`, của đội
+  `{kills?,deaths?,assists?,gold?,towers?,dragons?,slayers?,bosses?}`. Chỉ có số đã đọc; không đọc được số nào thì bỏ cả
+  `stats`. Từ 15/12/2026 câu trả lời có hình mới nên `ETag` đổi một lần.
 - Giai đoạn, vòng, ngày và đối thủ lấy từ snapshot giải qua `seriesId`.
 
 ### Bộ trang bị của một tướng trong giải
@@ -1091,6 +1112,40 @@ trang bị: `{spells,enchantments,items,builds}`. Ba danh sách đầu là `{id?
 
 Ba câu trả lời của một giải đi cùng một lần đọc: `Cache-Control`, cách giữ trong bộ nhớ và `ETag` như `statistics`, mỗi loại
 một `ETag` riêng. Đo trên laptop với 2.007 ván đã công bố: lần đọc đầu của một giải 0,8 giây, các lần sau 13 ms.
+
+### Số liệu của một tuyển thủ (15/12/2026)
+
+Chủ dự án muốn dùng số liệu cuối ván để có thống kê và KDA của tuyển thủ, sát thương trung bình theo tướng. Trong một giải,
+Stream tính từ "Đội hình của mọi ván". Qua mọi giải thì cần một câu trả lời riêng:
+
+`GET /players/{id}/statistics` trả `{total,heroes,competitions}` cộng mọi ván đã công bố của các giải đã công bố có tuyển thủ
+ngồi ở một vị trí. Không nhận tham số. Tuyển thủ chưa có ván nào trả các số 0 và hai danh sách rỗng, không phải 404.
+
+- Mỗi bộ số là `{games,wins,scored,kills,deaths,assists,dealtGames,damageDealt,takenGames,damageTaken}`. `games` và `wins`
+  đếm mọi ván; `scored` là số ván biết đủ hạ gục, chết và hỗ trợ, ba tổng đó chỉ cộng những ván này; `dealtGames`,
+  `takenGames` là số ván biết sát thương gây ra, nhận vào. Trung bình mỗi ván chia cho đúng số ván của nó, không chia cho
+  `games`.
+- `heroes` là `{id?,code?,name,iconUrl?,numbers}`, chơi nhiều trước; tướng gộp như ở `statistics`. `competitions` là
+  `{id,name?,numbers}`, giải có trận cuối cùng tuyển thủ đấu muộn hơn đứng trước (trận chưa có giờ thì tính lúc ván công bố).
+- Ván tìm bằng `@>` trên snapshot, không mở từng snapshot. Giải bị thu hồi thì ván của nó không còn được tính. Service giữ
+  bản đếm của 256 tuyển thủ gần nhất; bản đếm đổi khi có ván hoặc giải được công bố, thu hồi. `Cache-Control` và `ETag` như
+  `statistics`; `ETag` tính từ các ván được đếm.
+
+### Số liệu cuối ván trên Stream (15/12/2026)
+
+- Trang ván, và trang trận có video dưới khung video cho ván đang xem: phần "Số liệu cuối ván" khi ván có số liệu. Hai đội đặt
+  cạnh nhau theo từng số (hạ gục, vàng, trụ, Rồng, Tà thần, BOSS), mỗi số một thanh hai màu; dưới là thẻ của từng đội với
+  từng tuyển thủ: tướng, K/D/A, KDA, thanh sát thương gây ra và nhận vào so với người cao nhất ván.
+- Thống kê giải, nhóm "Đội và tuyển thủ": ba thẻ dẫn đầu (KDA, sát thương gây ra mỗi ván, chịu đòn mỗi ván), chỉ hiện khi có
+  ván đã đọc số liệu. "Cả N tuyển thủ" mở bảng mọi tuyển thủ (`view=players`): số ván, KDA, K/D/A mỗi ván, tham gia hạ gục, sát thương gây ra mỗi ván, phần sát thương của đội, sát thương nhận vào mỗi ván.
+  Xếp theo một trong các số đó. Tuyển thủ có ít ván có số liệu hơn ngưỡng (1 ván; 3 ván khi giải có từ 10 ván; 5 ván khi
+  từ 40 ván) đứng sau.
+- KDA là (tổng hạ gục + tổng hỗ trợ) / tổng chết, tổng chết bằng 0 thì chia cho 1. Tham gia hạ gục chỉ tính ván biết hạ gục
+  của đội. Phần sát thương của đội chỉ tính ván biết sát thương của đủ năm người.
+- Trang riêng của một tướng: các số trung bình mỗi ván của tướng và năm tuyển thủ chơi tướng nhiều nhất cùng số của họ.
+- Trang tuyển thủ (và trang công khai của tuyển thủ): "Thống kê thi đấu" từ `GET /players/{id}/statistics`: số ván đã ra sân,
+  tỉ lệ thắng, KDA, K/D/A và sát thương mỗi ván, tướng đã chơi, theo giải. Khác danh sách đăng ký, đây là ván tuyển thủ đã
+  thật sự ra sân.
 
 ## Trang bị đã lên (25/11/2026, sửa 28/11/2026)
 
@@ -1275,6 +1330,27 @@ của năm 2026 không lên được trang công khai. Người dùng muốn cô
   thiếu để bổ sung rồi xuất bản lại.
 - **Stream:** phần thiếu hiện là chưa rõ, không suy ra.
 
+## Giải thể thức cũ và giải mất video (18/12/2026)
+
+Người dùng chọn cách này ngày 18/12/2026, sau khi xem dữ liệu thật: nhiều giải cũ không đấu theo cấm chọn toàn cục bốn
+tướng cấm mỗi bên, và một số kênh chính thức đã ẩn hoặc xóa video phát sóng, nên không ghi được tướng, KDA hay trang bị.
+
+- **Mốc của dữ liệu thật:** 2017 hầu như không ghi lượt cấm; 2018 có giải 2, 3 hoặc 4 lượt cấm mỗi bên tùy giai đoạn; từ
+  2019 là 4. Cấm chọn toàn cục bắt đầu từ ĐTDV Mùa Xuân 2019, GCS Summer 2019 và AIC 2019. Vẫn có giải sau đó cho chọn
+  lại tướng, như APL 2020 và các trận giao hữu trước mùa của GCS.
+- **Luật của giải:** `draftRule` của từng giai đoạn (xem "Luật và phiên bản của giai đoạn") được ghi cho mọi giải đọc được
+  từ dữ liệu: `STANDARD` cho giải trước 2019 và giải có đội chọn lại tướng trong loạt ngoài ván cuối; `GLOBAL` cho giải
+  từ 2019 không có lần chọn lại nào; giải không đủ dữ liệu để biết thì để trống. `repeatPicksAllowed` của từng loạt được
+  sửa cho khớp với luật của giải.
+- **Thống kê:** giải mà mọi giai đoạn là `STANDARD` không có tab thống kê trên Stream; phần thể thức nói lý do. Kết quả,
+  lịch đấu và đội hình từng ván vẫn hiện như cũ.
+- **Mất video:** giải có thêm `videosLost` (chỉ giữ `true`): video phát sóng không còn trên kênh. Với ván không có video
+  riêng của giải đó, Admin không đòi những gì chỉ video mới cho thấy (lượt cấm chọn, tướng, tuyển thủ, phụ trợ, phù hiệu,
+  ngọc, trang bị, diễn biến). Ván còn thiếu tướng vẫn không công bố được như trước, nhưng được đếm riêng là "ván không
+  còn video" thay vì "chưa xuất bản được", không tính vào tiến độ xuất bản và không làm giải bị coi là thiếu tướng trong
+  danh sách giải. Admin sửa trường này trong thông tin giải ("Video phát sóng").
+- **Máy đọc video:** video của 2017–2019 và của các giải cho chọn lại tướng được rút khỏi hàng đợi.
+
 ## Ván đang cấm chọn của trận đang đấu (07/12/2026)
 
 Người xem muốn thấy từng lượt cấm chọn ngay khi Admin ghi, không phải chờ cả mười tướng. Từ nay:
@@ -1358,15 +1434,36 @@ cặp nào cùng ngồi trong một ván.
 Trả `{player, moved:{rosterLines,repeatedRosterLines,tournaments,series,games,plans,planRevisions}}`. Khôi phục hồ sơ bị gộp không trả
 lại các liên kết đã chuyển.
 
-## Tổ chức là kênh phát sóng (26/11/2026)
+## Kênh phát sóng của giải (26/11/2026, mở rộng 15/12/2026)
 
-Hồ sơ ORGANIZATION của một giải là kênh đã tổ chức và phát sóng giải, không phải công ty phát hành game. Liquipedia ghi
-"Organizer: Garena" cho nhiều giải mà phần Links trỏ tới kênh YouTube của từng khu vực, nên lần nhập 06/11/2026 gắn các
-giải đó vào một hồ sơ chung "Garena". Người dùng yêu cầu dùng kênh và bỏ hồ sơ chung này ngày 26/11/2026.
+`organizerPageId` của một giải trỏ tới hồ sơ ORGANIZATION của kênh YouTube đã phát sóng giải, không phải công ty phát
+hành game hay công ty đứng ra tổ chức. Giao diện gọi trường này là "Kênh phát sóng" (Stream tiếng Anh: "Broadcast
+channel"); trên hồ sơ kênh, danh sách giải là "Giải đã phát sóng". API và dữ liệu giữ tên `organizerPageId`,
+`organizer` để không đổi hợp đồng. Hồ sơ ORGANIZATION vẫn dùng cho đơn vị chủ quản của đội tuyển ("Tổ chức chủ quản").
 
-- Nguồn ghi nhà phát hành (Garena) làm tổ chức và link của giải có một kênh YouTube: tổ chức của giải là hồ sơ
-  ORGANIZATION có link tới đúng kênh đó. Kênh chưa có hồ sơ thì tạo hồ sơ cho kênh. Không tạo lại hồ sơ "Garena". Các lần
-  nhập sau theo cùng quy tắc.
+Mục "Organizers" của Liquipedia không dùng cho trường này. Lần nhập 06/11/2026 gắn các giải "Organizer: Garena" vào một
+hồ sơ chung "Garena" (người dùng bỏ ngày 26/11/2026); các giải cũ nhập sau đó lại lấy công ty trong mục này (Tencent
+Games, Level Infinite, OnGameNet, CJ ENM, Japan Competitive Gaming…), người dùng chỉ ra ngày 15/12/2026.
+
+- Giải quốc tế (AIC, APL, AWC) được nhiều kênh khu vực phát cùng lúc, mỗi kênh một thứ tiếng. Kênh phát sóng của giải
+  là kênh có nhiều người đăng ký nhất trong các kênh đã phát (người dùng chọn ngày 15/12/2026); phần còn lại của giải
+  (wild card, 1v1, show-match, bootcamp) theo kênh của giải chính. Link phát của từng khu vực lưu vào `links` của giải,
+  nhãn là tên kênh như YouTube ghi (đọc được ở cả hai thứ tiếng): danh sách phát của giải trên kênh đó; kênh không có
+  danh sách phát thì link tìm kiếm của kênh theo tên giải (`/@<handle>/search?query=AIC+2024`). Chỉ thêm khu vực khi kênh
+  có video phát giải đó; video tin tức hay phân tích không tính. Số người đăng ký đếm ngày 15/12/2026: Liên Quân Mobile
+  eSports-Garena 5,64 triệu, Garena RoV Thailand 3,92 triệu, Garena 傳說對決 819 nghìn, Arena of Valor 368 nghìn,
+  Garena AOV Indonesia 358 nghìn; các giải quốc tế từ 2017 đến 2026 vì vậy đều về kênh Việt Nam, trừ AWC 2022 chưa có
+  kênh nào có video phát.
+- Giải khác chọn kênh theo thứ tự: (1) nguồn của giải nêu đúng một kênh YouTube (phần Links của Liquipedia) thì lấy kênh
+  đó; (2) không có hoặc nêu nhiều kênh thì lấy kênh đã đăng phần lớn video ván đấu mà dự án dùng, bằng nhau thì ưu tiên
+  kênh esports Việt Nam như video chính; (3) giải phụ không có video và phát chung với giải chính (show-match, giải 1v1)
+  lấy kênh của giải chính (`parentTournamentId`). Vòng loại khu vực không có bằng chứng nào thì để trống, không đoán theo
+  giải chính, vì kênh khu vực phát riêng.
+- Kênh chưa có hồ sơ thì tạo hồ sơ cho kênh: tên như YouTube ghi, link kênh, nguồn là trang kênh. Không tạo hồ sơ cho
+  công ty. Các lần nhập sau theo cùng quy tắc.
+- Giải Việt Nam phát trên kênh "Liên Quân Mobile eSports-Garena" (`@LienQuanMobileSportsGarena`,
+  `channel/UCpnQwjzvDm1MOMtZV2zkVpA`), không phải kênh game "Garena Liên Quân Mobile". Liquipedia ghi mã kênh này với chữ
+  P hoa (`UCPnQ…`) nên link đó báo "kênh không tồn tại"; so mã kênh không phân biệt hoa thường như quy tắc dưới đây.
 - Hai địa chỉ là một kênh khi phần sau `youtube.com/` trùng nhau ở dạng `channel/<id>`, `@<tên>`, `c/<tên>` hoặc
   `user/<tên>`, không phân biệt hoa thường, bỏ qua tab (`/live`, `/videos`), dấu `/` cuối và query. Địa chỉ video không
   chỉ kênh nào. `@<tên>` và `channel/<id>` của cùng một kênh không so được với nhau, nên link của hồ sơ kênh dùng dạng mà
@@ -1814,26 +1911,41 @@ Trang mà ván được lấy về có lúc ghi sai: gán đội hình cho nhầ
 cấm. Ván trong hệ thống ghi theo điều đúng (thường xem từ video); `Game.sourceCorrections` ghi lại trang nào sai, sai điều gì,
 để người xem mở trang nguồn ra đối chiếu biết vì sao hai bên khác nhau.
 
-- Mô hình: danh sách `{sourceUrl, fault, teamId?, written?, correct?, evidenceUrl?, evidenceSecond?, checkedOn?, note?}`.
+- Mô hình: danh sách `{sourceUrl, fault, teamId?, written?, correct?, evidenceUrl?, evidenceSecond?, checkedOn?, note?,
+  unsettled?}`.
   `sourceUrl` là trang ghi sai. `fault` là `TEAMS_SWAPPED` (ngược đội hình của hai đội), `PICK` (lượt chọn), `BAN` (lượt cấm) hoặc
   `OTHER` (nói trong `note`). `written` là tướng trang ghi, `correct` là tướng đúng, cả hai là `{id, name}`. Chỉ có `correct` là
   trang bỏ sót lượt đó; chỉ có `written` là trang ghi thừa, hoặc chưa rõ tướng đúng. `evidenceUrl` và `evidenceSecond` là video và
   giây cho thấy điều đúng. `checkedOn` là ngày đối chiếu.
 - Điểm nguồn ghi sai chỉ là lời ghi bên cạnh. Nó không sửa đội hình của ván và không thống kê nào đếm theo nó; đội hình phải được sửa
-  ở chính ván.
+  ở chính ván. Ngoại lệ duy nhất là lượt chưa xác minh được.
+- **Lượt chưa xác minh được** (`unsettled: true`, người dùng yêu cầu ngày 19/12/2026): nguồn ghi một lượt trái luật của trận, nhưng
+  không còn video để biết điều đúng. Ví dụ hai ván của một loạt cấm chọn toàn cục đều ghi một đội chọn cùng một tướng. Ván giữ
+  nguyên như nguồn ghi, và điểm này nói lượt nào đáng ngờ, vì sao (`note`):
+  - Không thống kê nào của giải đếm tướng của lượt đó: lượt chọn, lượt cấm, tỉ lệ thắng, đội hình, lên đồ. Ván vẫn được tính.
+  - Luật không chọn lại tướng trong loạt bỏ qua tướng đó của đội đó, nên ván vẫn lưu và công bố lại được mà không phải bật cho
+    chọn lại cả trận.
+  - Loạt có hai ván đáng ngờ thì ghi ở cả hai ván, vì chưa biết ván nào sai.
+  - Khi có video: sửa ván sai, đổi điểm đó thành điểm nguồn ghi sai kèm video, và bỏ điểm ở ván còn lại.
 - Kiểm tra khi lưu: tối đa 20 điểm (`sourceCorrections.maximum`). Với điểm thứ `i`: `sourceUrl` là link http/https
   (`sourceCorrections[i].sourceUrl`); có `fault` (`.fault`); `note` tối đa 300 ký tự và bắt buộc khi `fault` là `OTHER` (`.note`);
   `PICK` và `BAN` cần một trong hai đội của ván (`.teamId`) và ít nhất một trong hai tướng, không trùng nhau (`.hero`); giây cần link
-  video đi kèm (`.evidence`).
+  video đi kèm (`.evidence`). `unsettled` chỉ dùng cho `PICK` và `BAN`, cần `written`, không có `correct` (`.unsettled`), và bắt
+  buộc có `note`.
 - Bản công bố giữ `sourceCorrections` như mọi trường khác, và danh mục chụp cùng ván có cả tướng nhắc trong đó. Sửa ván đã công bố thì
   phải công bố lại mới hiện.
 - `GET /competitions/{id}/statistics` trả thêm `sourceCorrections`: các ván đã công bố có điểm nguồn ghi sai, mỗi ván
   `{id, seriesId, number?, corrections}`. Trang giải đã gọi câu này nên không thêm lần gọi nào.
 - Stream: ô "Liquipedia ghi sai ở trận này" đứng ngay dưới link "Nguồn trận đấu" của trang trận, mỗi điểm một dòng kèm số ván và
   link mở video đúng giây. Trang ván có ô tương tự. Thẻ Thông tin của giải có mục mở ra được dưới các liên kết, mỗi dòng dẫn tới
-  trận. Trang nguồn khác Liquipedia được gọi bằng tên miền.
+  trận. Trang nguồn khác Liquipedia được gọi bằng tên miền. Lượt chưa xác minh được nằm trong ô riêng, "Liquipedia có chỗ chưa
+  xác minh được ở trận này", sau ô ghi sai.
 - Admin, bộ ghi ván: dòng "Nguồn ghi sai" liệt kê, thêm, bỏ từng điểm. Link trang điền sẵn từ nguồn kết quả của trận; mốc video lấy từ
-  lúc chốt đội hình (hoặc lúc bắt đầu cấm chọn) của ván, bỏ chọn được.
+  lúc chốt đội hình (hoặc lúc bắt đầu cấm chọn) của ván, bỏ chọn được. Lượt chọn và lượt cấm có ô "Chưa xác minh được"; chọn ô này
+  thì không có tướng đúng và phải viết lý do.
+- **Màn cấm chọn trên video của giải cũng có thể hiện sai**, và trang nguồn chép theo. Ví dụ FL vs BRU, AWC 2021, ván 1: màn hình hiện
+  Team Flash cấm Iggy trong khi Buriram chọn và chơi Iggy. Lượt chọn ghi theo tướng trong trận, lượt cấm đó để trống vì không biết
+  tướng nào bị cấm, và `note` nói rõ màn hình hiện sai.
 
 Câu chữ của từng loại sai nằm một chỗ ở `correctionWords` của community-contracts, Stream và Admin cùng dùng.
 
@@ -1846,9 +1958,10 @@ Người dùng yêu cầu ghi lại ngày 19/12/2026 để sau này không hiể
 - **Không chép đè.** Lần nhập lại hay công cụ nào cũng không được lấy đội hình, lượt cấm từ trang nguồn ghi đè lên ván có
   `sourceCorrections`. Trang nguồn được sửa sau thì chỉ bỏ điểm đã cũ, đội hình giữ nguyên.
 - **Điều gì đáng tin hơn:** màn cấm chọn và tên tuyển thủ trong video, rồi tới luật của giải, sau cùng là trang nguồn. Sửa theo luật mà
-  không có video thì nói rõ trong `note`. Không đủ căn cứ thì để nguyên và hỏi người dùng, không đoán.
+  không có video thì nói rõ trong `note`. Không đủ căn cứ thì để nguyên và hỏi người dùng, không đoán. Người
+  dùng cũng không tìm ra video thì ghi là lượt chưa xác minh được.
 - **Dấu hiệu trang nguồn ghi sai:** một tướng vừa được chọn vừa bị cấm, một tướng ở cả hai đội, hoặc một đội chọn lại tướng trong loạt ở
-  giải cấm chọn toàn cục (trừ ván cuối của loạt). Giải cũ và vài giải giao hữu cho phép những điều này, nên xem `draftRule` của giai
+  giải cấm chọn toàn cục (trừ ván 7 của BO7). Giải cũ và vài giải giao hữu cho phép những điều này, nên xem `draftRule` của giai
   đoạn trước.
 - **Một bên thiếu lượt cấm** thường do lần nhập đã bỏ lượt cấm trùng với tướng được chọn. Khi đó lượt cấm thường đúng, còn lượt chọn
   mới là chỗ sai.
@@ -2020,7 +2133,7 @@ V046 phục vụ "Chat trực tiếp": bảng `community.live_chat_message` (id 
 author_name, body 1–200 ký tự, created_at, hidden_at, hidden_by), index (room, created_at DESC, id) và (actor, created_at
 DESC); bảng `community.live_chat_mute` (actor PK, muted_until, reason, created_at, created_by). Tin của YouTube không lưu.
 
-V027 phục vụ "Tổ chức là kênh phát sóng", chạy một lần. Xét mọi giải (kể cả ở thùng rác) mà bản nháp kế hoạch, snapshot
+V027 phục vụ "Kênh phát sóng của giải", chạy một lần. Xét mọi giải (kể cả ở thùng rác) mà bản nháp kế hoạch, snapshot
 công bố hoặc lịch sử kế hoạch còn ghi hồ sơ ORGANIZATION mã `garena`. Khi link YouTube của giải trong sổ đăng ký chỉ
 đúng một hồ sơ ORGANIZATION khác theo quy tắc so kênh ở trên, giải đổi sang hồ sơ đó: bản nháp (`organizerPageId`,
 `organizer` lấy tên nháp, `version` tăng một), snapshot công bố và các snapshot trong `plan_revision` (`organizer`,
@@ -2129,6 +2242,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /competitions/{id}/statistics | {games,decided,blueWins,withBans,averageSeconds?,longest?,shortest?,heroes:[{id?,code?,name,iconUrl?,picks,wins,bans,bluePicks}],mvps:[{playerId,games}]} đếm trên ván đã công bố (xem "Thống kê tướng của giải") |
 | GET /competitions/{id}/lineups | {heroes:[{id?,code?,name,iconUrl?}],players:[{id,name?}],games:[{id,seriesId,number,winner?,seconds?,mvp?,blue?,red?}]}: cấm chọn của mọi ván đã công bố (xem "Đội hình của mọi ván") |
 | GET /competitions/{id}/heroes/{heroId}/builds | {spells,enchantments,items,builds:[{gameId,spell?,enchantment?,items,protective?,sold?}]} (xem "Bộ trang bị của một tướng trong giải") |
+| GET /players/{id}/statistics | {total,heroes:[{id?,code?,name,iconUrl?,numbers}],competitions:[{id,name?,numbers}]}: số liệu mọi ván đã công bố tuyển thủ ra sân (xem "Số liệu của một tuyển thủ") |
 | GET /games?tournamentId=&seriesId=&heroId=&page=&size= | Ván đã công bố, trận diễn ra sau đứng trước. `heroId` chỉ giữ ván có người chọn tướng đó. Ván đang cấm chọn (`drafting`) chỉ có khi hỏi theo `seriesId` (xem "Ván đang cấm chọn của trận đang đấu") |
 | GET /teams/{id}/former-logos | {items:[{url,label?,usedFrom?,usedUntil?,sourceUrl?}]}: logo cũ của đội, cũ trước (xem "Logo cũ của đội"). Đội không có hay đã xóa trả 404. `ETag`, giữ 5 phút |
 | GET /references, /references/people | {items:[{id,kind,name,shortName?,aliases?,path,circuitId?,teamIds?}]}: mọi tên văn bản có thể nhắc, không phân trang (xem "Tham chiếu trong văn bản") |

@@ -221,7 +221,7 @@ function VenueDrawer({
           />
         </label>
       </div>
-      <p className="type-meta">Ghi ngày khi một giai đoạn đá ở nhiều nơi, như chung kết sang nước khác.</p>
+      <p className="type-meta">Ghi ngày khi một giai đoạn diễn ra ở nhiều nơi, như chung kết sang nước khác.</p>
     </CompetitionEditSheet>
   )
 }

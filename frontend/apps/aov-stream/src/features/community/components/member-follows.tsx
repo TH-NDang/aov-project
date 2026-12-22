@@ -16,6 +16,7 @@ import { communityKeys, refreshPostLists } from "../../../lib/community-keys"
 import { useFollowedIds, useFollowPage } from "../../../lib/community-queries"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { AuthorMark } from "./post-comments"
+import { Tip } from "../../../components/stream-tip"
 import "./member-follows.css"
 
 /** Follows a member or stops, then reads again the counts and lists that name them. */
@@ -56,41 +57,42 @@ export function FollowMemberButton({
   const signedIn = useSignedInAction()
   const follow = useFollowMember()
   return (
-    <button
-      type="button"
-      className="cp-follow-button"
-      data-compact={compact || undefined}
-      data-plus={plus || undefined}
-      aria-pressed={followed}
-      aria-label={
-        plus
-          ? followed
-            ? text(`Đang theo dõi ${name}. Bấm để bỏ theo dõi`, `Following ${name}. Press to unfollow`)
-            : text(`Theo dõi ${name}`, `Follow ${name}`)
-          : undefined
-      }
-      title={plus ? (followed ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")) : undefined}
-      disabled={follow.isPending}
-      onClick={() =>
-        signedIn(text(`Đăng nhập để theo dõi ${name}.`, `Sign in to follow ${name}.`), () =>
-          follow.mutate({ memberId, following: !followed }),
-        )
-      }
-    >
-      {plus ? (
-        <StreamIcon name={followed ? "check" : "plus"} size={18} />
-      ) : followed ? (
-        <>
-          <StreamIcon name="check" size={16} />
-          {text("Đang theo dõi", "Following")}
-        </>
-      ) : (
-        <>
-          <StreamIcon name="plus" size={16} />
-          {text("Theo dõi", "Follow")}
-        </>
-      )}
-    </button>
+    <Tip label={plus ? (followed ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")) : undefined}>
+      <button
+        type="button"
+        className="cp-follow-button"
+        data-compact={compact || undefined}
+        data-plus={plus || undefined}
+        aria-pressed={followed}
+        aria-label={
+          plus
+            ? followed
+              ? text(`Đang theo dõi ${name}. Bấm để bỏ theo dõi`, `Following ${name}. Press to unfollow`)
+              : text(`Theo dõi ${name}`, `Follow ${name}`)
+            : undefined
+        }
+        disabled={follow.isPending}
+        onClick={() =>
+          signedIn(text(`Đăng nhập để theo dõi ${name}.`, `Sign in to follow ${name}.`), () =>
+            follow.mutate({ memberId, following: !followed }),
+          )
+        }
+      >
+        {plus ? (
+          <StreamIcon name={followed ? "check" : "plus"} size={18} />
+        ) : followed ? (
+          <>
+            <StreamIcon name="check" size={16} />
+            {text("Đang theo dõi", "Following")}
+          </>
+        ) : (
+          <>
+            <StreamIcon name="plus" size={16} />
+            {text("Theo dõi", "Follow")}
+          </>
+        )}
+      </button>
+    </Tip>
   )
 }
 
@@ -198,9 +200,11 @@ function MemberRow({ row, self, onOpen }: { row: MemberCard; self: string | null
         <AuthorMark name={row.name} profileKey={row.profileKey} small />
         <span className="cp-follows-name">{row.name}</span>
         {region && (
-          <span className="cp-follows-flag" title={region} role="img" aria-label={region}>
-            <RegionMark code={row.region} size={16} />
-          </span>
+          <Tip label={region}>
+            <span className="cp-follows-flag" role="img" aria-label={region}>
+              <RegionMark code={row.region} size={16} />
+            </span>
+          </Tip>
         )}
       </Link>
       {row.id !== self && (
@@ -246,9 +250,11 @@ function PageRow({ page, onOpen }: { page: CommunityProfile; onOpen: () => void 
         <PageMark kind={page.kind} code={page.code} name={name} url={page.content?.avatarUrl} size={32} />
         <span className="cp-follows-name">{name}</span>
         {region && (
-          <span className="cp-follows-flag" title={region} role="img" aria-label={region}>
-            <RegionMark code={regionKey(page.content?.country)} size={16} />
-          </span>
+          <Tip label={region}>
+            <span className="cp-follows-flag" role="img" aria-label={region}>
+              <RegionMark code={regionKey(page.content?.country)} size={16} />
+            </span>
+          </Tip>
         )}
       </Link>
       <button

@@ -105,8 +105,8 @@ function ShortPicker({ source, onPick }: { source: ShortSource; onPick: (videoId
   )
   if (pending) return say("Đang đọc kênh của giải…")
   if (error) return say("Không đọc được kênh của giải.", true)
-  if (noOrganizer) return say("Giải chưa có đơn vị tổ chức. Dán link Short ở trên.")
-  if (!channel) return say("Trang đơn vị tổ chức chưa có link kênh YouTube. Dán link Short ở trên.")
+  if (noOrganizer) return say("Giải chưa có kênh phát sóng. Dán link Short ở trên.")
+  if (!channel) return say("Hồ sơ kênh phát sóng chưa có link kênh YouTube. Dán link Short ở trên.")
   return (
     <div className="esp-short-pick">
       <p className="type-meta truncate">

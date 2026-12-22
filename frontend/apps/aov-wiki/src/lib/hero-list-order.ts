@@ -37,3 +37,19 @@ export function rankedHeroes<Hero extends { name: string }>(
   const none = heroes.filter((hero) => count(hero) <= 0).sort(byName)
   return { ranked, none }
 }
+
+/**
+ * The hero each form belongs to, by the form's code and any code it had before. A hero such as Flowborn has no skin of
+ * its own: each of its forms holds its skins, so a list of heroes counts those under the hero that holds them.
+ */
+export function formHolders(
+  heroes: readonly { code: string; forms?: readonly { code: string; formerCodes?: readonly string[] }[] }[],
+) {
+  return new Map(
+    heroes.flatMap((hero) =>
+      (hero.forms ?? []).flatMap((form) =>
+        [form.code, ...(form.formerCodes ?? [])].map((code) => [code, hero.code] as const),
+      ),
+    ),
+  )
+}

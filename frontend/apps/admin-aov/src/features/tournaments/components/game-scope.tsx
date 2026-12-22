@@ -129,8 +129,8 @@ export function GameScope({
         </label>
       )}
       <p className="tournament-scope-note">
-        Để trống thì ván theo patch của giai đoạn. Chỉ chọn riêng khi ván là ngoại lệ, ví dụ trận đá bù. Đổi mùa hoặc
-        patch giữ các lựa chọn đã nhập và sẽ kiểm tra lại khi xuất bản.
+        Để trống thì ván theo patch của giai đoạn. Chỉ chọn riêng khi ván là ngoại lệ, ví dụ trận thi đấu bù. Đổi mùa
+        hoặc patch giữ các lựa chọn đã nhập và sẽ kiểm tra lại khi xuất bản.
       </p>
     </section>
   )

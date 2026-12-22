@@ -1,9 +1,24 @@
-import type { CompetitionLineups, CompetitionView, Lane, LineupTeam, Side } from "@aov/community-contracts"
+import type {
+  CompetitionLineups,
+  CompetitionView,
+  Lane,
+  LineupTeam,
+  PlayerStats,
+  Side,
+  SideStats,
+} from "@aov/community-contracts"
 import { gameFeed, type GameFeed } from "../../src/lib/game-feed.ts"
 import { competition, on, stage, type TestMatch } from "./competition.ts"
 
-/** One side of a test game: heroes by name, the picks in lane order. */
-export type TestSide = { team: string; picks: string[]; bans?: string[]; players?: (string | null)[] }
+/** One side of a test game: heroes by name, the picks in lane order, and what was read when the game ended. */
+export type TestSide = {
+  team: string
+  picks: string[]
+  bans?: string[]
+  players?: (string | null)[]
+  stats?: (PlayerStats | null)[]
+  teamStats?: SideStats
+}
 /** A game of a test competition; its match is the one whose `seriesId` is `series`. */
 export type TestGame = {
   id: string
@@ -28,7 +43,14 @@ export function lineups(games: TestGame[]): CompetitionLineups {
     return list.indexOf(name)
   }
   const side = (game: TestGame, code: Side): LineupTeam => {
-    const { team, picks, bans = [], players: seats = [] } = code === "BLUE" ? game.blue : game.red
+    const {
+      team,
+      picks,
+      bans = [],
+      players: seats = [],
+      stats = [],
+      teamStats,
+    } = code === "BLUE" ? game.blue : game.red
     const turns = (kind: "B" | "P") =>
       (game.draft ?? []).flatMap((turn, index) => (turn === code[0]! + kind ? index + 1 : []))
     const [banTurns, pickTurns] = [turns("B"), turns("P")]
@@ -39,8 +61,10 @@ export function lineups(games: TestGame[]): CompetitionLineups {
         lane: LANES[index]!,
         player: seats[index] ? place(players, seats[index]) : null,
         turn: pickTurns[index] ?? null,
+        ...(stats[index] ? { stats: stats[index] } : {}),
       })),
       bans: bans.map((hero, index) => ({ hero: place(heroes, hero), turn: banTurns[index] ?? null })),
+      ...(teamStats ? { stats: teamStats } : {}),
     }
   }
   const listed = games.map((game) => ({

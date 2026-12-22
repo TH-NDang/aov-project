@@ -1,6 +1,7 @@
 import type { CompetitionView } from "@aov/community-contracts"
 import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
+import { Tip } from "../../../components/stream-tip"
 import "./team-tag.css"
 
 /**
@@ -14,7 +15,9 @@ export function TeamTag({ view, id, small = false }: { view: CompetitionView; id
     <span className="tn-tag" data-size={small ? "small" : undefined}>
       <EntityPageLink kind="TEAM" id={id} name={name} plain>
         <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
-        <span title={name}>{team?.shortName || name}</span>
+        <Tip label={name} cut>
+          <span>{team?.shortName || name}</span>
+        </Tip>
       </EntityPageLink>
     </span>
   )

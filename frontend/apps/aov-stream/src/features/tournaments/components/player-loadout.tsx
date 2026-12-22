@@ -6,6 +6,7 @@ import { ArcanaPeek } from "./arcana-peek"
 import { BuildItem } from "./build-item"
 import { EmblemCluster } from "./emblem-set"
 import { ReferenceArt } from "./reference-art"
+import { Tip } from "../../../components/stream-tip"
 import "./player-loadout.css"
 
 /**
@@ -22,12 +23,16 @@ export function LoadoutKit({ catalog, seat }: { catalog: Catalog; seat: Particip
       {present(seat.spell) ? (
         <ReferenceArt className="tn-loadout-spell" catalog={catalog} kind="spells" selection={seat.spell} />
       ) : (
-        <span className="tn-loadout-none" title={text("Chưa rõ phụ trợ", "Spell not known")} />
+        <Tip label={text("Chưa rõ phụ trợ", "Spell not known")}>
+          <span className="tn-loadout-none" />
+        </Tip>
       )}
       {set ? (
         <EmblemCluster catalog={catalog} set={set} />
       ) : (
-        <span className="tn-loadout-none" title={text("Chưa rõ phù hiệu", "Enchantment not known")} />
+        <Tip label={text("Chưa rõ phù hiệu", "Enchantment not known")}>
+          <span className="tn-loadout-none" />
+        </Tip>
       )}
       {stones.length > 0 && <ArcanaPeek catalog={catalog} stones={stones} />}
     </span>
@@ -53,7 +58,9 @@ export function LoadoutItems({ catalog, build }: { catalog: Catalog; build: Buil
             <BuildItem key={index} catalog={catalog} built={built} />
           ))}
           {Array.from({ length: unread }, (_, index) => (
-            <span key={`unread-${index}`} className="tn-build-place" title={text("Chưa rõ", "Not known")} />
+            <Tip key={`unread-${index}`} label={text("Chưa rõ", "Not known")}>
+              <span className="tn-build-place" />
+            </Tip>
           ))}
         </span>
       )}

@@ -34,6 +34,10 @@ trường mới trong hợp đồng.
   `sides[i].stats.<số>.range` hoặc `sides[i].participants[j].stats.<số>.range`. Thống kê không bắt buộc khi công bố.
 - **Không có trong lần này:** biểu đồ chênh lệch vàng, điểm và tỉ lệ tham gia giao tranh của TEPL, số lính. Admin và
   Stream chưa hiện các số này; ván giữ chúng qua mọi lần lưu vì Admin chép nội dung ván khi sửa.
+- **Cập nhật 15/12/2026:** chủ dự án muốn dùng các số này cho thống kê và KDA của tuyển thủ, sát thương trung bình theo
+  tướng. Stream hiện chúng ở trang ván, phần Tuyển thủ và trang tướng của thống kê giải, trang tuyển thủ;
+  `GET /competitions/{id}/lineups` mang `stats` của từng lượt chọn và từng bên, `GET /players/{id}/statistics` cộng mọi giải
+  (spec 04, "Số liệu của một tuyển thủ" và "Số liệu cuối ván trên Stream"). Admin vẫn chưa hiện.
 
 ## Đánh đổi
 

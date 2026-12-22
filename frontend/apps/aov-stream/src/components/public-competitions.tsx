@@ -11,12 +11,14 @@ import { FoldButton } from "./fold-button"
 import { matchWinner } from "../lib/competition-model"
 import { eventFamilies, partTitle } from "../lib/event-families"
 import { MatchCard } from "./match-card"
+import { PlayerNumbers } from "./player-numbers"
 import { competitionMatches, type CompetitionMatch } from "../lib/match-model"
 import { competitionsFeedQuery, dayRange, profileCompetitionFilter } from "./community-ui"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import "./public-competitions.css"
 import { useCompetitionName } from "../lib/use-competition-name"
 import { CompetitionLong } from "./competition-long"
+import { Tip } from "./stream-tip"
 
 /** The published competitions of an organizer, loading as the reader scrolls. */
 export function CompetitionList({ profile }: { profile: CommunityProfile }) {
@@ -43,8 +45,8 @@ export function CompetitionList({ profile }: { profile: CommunityProfile }) {
       ) : !competitions.length ? (
         <p className="pf-note">
           {text(
-            "Chưa có giải đấu nào của tổ chức được công bố.",
-            "No tournament of this organization has been published yet.",
+            "Chưa có giải nào kênh này phát sóng được công bố.",
+            "No tournament this channel broadcast has been published yet.",
           )}
         </p>
       ) : (
@@ -135,6 +137,18 @@ export function ProfileCompetitionSummary({ profile }: { profile: CommunityProfi
   const team = profile.kind === "TEAM" ? profile.entityId : null
   return (
     <>
+      {profile.kind === "PLAYER" && profile.entityId && (
+        <PlayerNumbers
+          playerId={profile.entityId}
+          heading={(title, note) => (
+            <div className="tn-heading">
+              <h2>
+                {title} <small>{note}</small>
+              </h2>
+            </div>
+          )}
+        />
+      )}
       {profile.kind === "PLAYER" && (
         <p className="pf-note">
           {text(
@@ -222,17 +236,17 @@ function CompetitionMatches({
     <div className={main ? "cp-event-part" : undefined}>
       {main ? (
         <h3 className="cp-event-part-head">
-          <Link to={`/competitions/${view.id}`} title={tournament.name}>
-            {partTitle(view, main)}
-          </Link>{" "}
+          <Tip label={tournament.name} cut>
+            <Link to={`/competitions/${view.id}`}>{partTitle(view, main)}</Link>
+          </Tip>{" "}
           <small>{facts}</small>
         </h3>
       ) : (
         <div className="tn-heading">
           <h2>
-            <Link to={`/competitions/${view.id}`} title={tournament.name}>
-              {named(view)}
-            </Link>{" "}
+            <Tip label={tournament.name} cut>
+              <Link to={`/competitions/${view.id}`}>{named(view)}</Link>
+            </Tip>{" "}
             <small>{facts}</small>
             <CompetitionLong view={view} />
           </h2>

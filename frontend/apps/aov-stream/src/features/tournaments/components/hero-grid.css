@@ -1,0 +1,173 @@
+/* The heroes as a grid of faces: one row a lane, its name on the left; words under every face. */
+.tn-hero-grid {
+  display: grid;
+  margin: 0;
+  padding: 4px 18px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  list-style: none;
+}
+.tn-hero-grid-row {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 12px 0;
+}
+.tn-hero-grid-row + .tn-hero-grid-row {
+  border-top: 1px solid var(--hub-border);
+}
+/*
+ * The head of a row stands level with its tiles: the name beside the faces, a gap as tall as a hero's name, then the
+ * name of each line of figures beside that line.
+ */
+.tn-hero-grid-head {
+  display: grid;
+}
+.tn-hero-grid-lane {
+  display: flex;
+  height: 60px;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 19px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-hero-grid-lane > span {
+  display: grid;
+}
+.tn-hero-grid-lane small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.tn-hero-grid-line {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.tn-hero-grid-row > ol {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-hero-tile {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  justify-items: center;
+}
+.tn-hero-tile-who,
+.tn-hero-tile-figures,
+.tn-hero-tile-more {
+  display: grid;
+  max-width: 100%;
+  min-width: 0;
+  justify-items: center;
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+.tn-hero-tile-who {
+  --portrait: 60px;
+  gap: 3px;
+}
+.tn-hero-tile-who > span,
+.tn-hero-tile-figures > span {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-hero-tile-who > span {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-hero-tile-who:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-hero-tile-figures {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 14px;
+}
+.tn-hero-tile-figures:hover {
+  color: var(--hub-text-soft);
+}
+.tn-hero-tile-figures > [data-tone="good"] {
+  color: var(--stat-won);
+}
+.tn-hero-tile-figures > [data-tone="bad"] {
+  color: var(--stat-lost);
+}
+.tn-hero-tile-figures[data-ban] {
+  color: var(--draft-ban);
+}
+/* The way to every hero of the lane, as large as a face, with no picture. */
+.tn-hero-tile-more {
+  gap: 3px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-hero-tile-more > b {
+  display: grid;
+  width: 60px;
+  height: 60px;
+  place-items: center;
+  border: 1px dashed var(--hub-border);
+  border-radius: var(--aov-radius-control);
+  font-size: 15px;
+  font-weight: 700;
+}
+.tn-hero-tile-more:hover > b {
+  border-color: var(--hub-border-strong);
+  color: var(--hub-text);
+}
+/* On a phone the lane's name heads its row, and the row slides sideways. */
+@media (max-width: 899.98px) {
+  .tn-hero-grid {
+    padding: 2px 12px;
+  }
+  .tn-hero-grid-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px 0;
+  }
+  .tn-hero-grid-lane {
+    height: auto;
+    margin: 0;
+  }
+  .tn-hero-grid-row > ol {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    margin-inline: -12px;
+    padding-inline: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tn-hero-tile {
+    width: 74px;
+    flex: none;
+  }
+  .tn-hero-tile-who {
+    --portrait: 54px;
+  }
+  .tn-hero-tile-more > b {
+    width: 54px;
+    height: 54px;
+  }
+}

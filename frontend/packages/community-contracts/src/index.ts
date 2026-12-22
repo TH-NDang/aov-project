@@ -245,6 +245,11 @@ export type TournamentContent = {
   broadcast?: CrewMember[]
   /** The staff of each team at this tournament. */
   staff?: StaffMember[]
+  /**
+   * The broadcasts are no longer online, hidden or deleted by the channel that streamed them: what only a video shows
+   * of a game without a video of its own stays unknown and is not asked for. Only `true` is kept.
+   */
+  videosLost?: boolean | null
 }
 /** A part of a main event as a tab or a list line shows it; opening the part reads its full record. */
 export type TournamentPart = {
@@ -293,6 +298,8 @@ export type SourceFault = "TEAMS_SWAPPED" | "PICK" | "BAN" | "OTHER"
  * A point on which a page the game was taken from, such as its Liquipedia page, is wrong; the game itself holds what is
  * right. For a pick or a ban of `teamId`, `written` is the hero the source names, absent when it leaves the turn out,
  * and `correct` the one of the game, absent when nobody knows it. `evidenceUrl` is the video that shows it.
+ * `unsettled` marks a pick or a ban that breaks the rules of the match while no video is left to tell what is right: the
+ * game keeps it as the source writes it, the note says why, and no statistic counts it.
  */
 export type SourceCorrection = {
   sourceUrl: string
@@ -305,6 +312,7 @@ export type SourceCorrection = {
   /** yyyy-mm-dd: the day somebody compared the source with the game. */
   checkedOn?: string | null
   note?: string | null
+  unsettled?: boolean | null
 }
 export type SeriesResult = {
   scoreA: number
@@ -647,6 +655,11 @@ export type Reference = {
    * else and in snapshots kept before 11/12/2026.
    */
   stats?: ReferenceStat[]
+  /**
+   * The code of the patch that took an item, arcana, emblem or spell out of the game (ADR-065). Only a game without a
+   * patch is offered such an entry; absent for everything still in the game.
+   */
+  removedInPatch?: string | null
 }
 /** What one arcana gives of a stat: the wiki's stat code, the figure, and its unit where the wiki gives one. */
 export type ReferenceStat = { key: string; value: number; unit?: string | null }

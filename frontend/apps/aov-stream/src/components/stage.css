@@ -1,16 +1,60 @@
 /*
- * The dark stage of a competition or a match, lit by the logos of whoever stands on it. It sets the dark colour scheme
- * for everything on it, so the theme tokens inside read as on a dark page in both themes.
+ * The stage of a competition or a match, lit by the logos of whoever stands on it. It follows the theme (owner
+ * 2026-12-20: a head in the page's own tone): white on the light page, the dusk a step above the night on the dark
+ * one, so the theme tokens on it read as they do on the page. Its colours are the page's (`--stage-*` in stream.css).
  */
-.tn-stage,
+.tn-stage {
+  --stage-hue: 240;
+  --stage-glow-lightness: 62%;
+  --stage-glow-alpha: 16%;
+  --stage-lit: 10%;
+  --stage-light-blend: multiply;
+  --stage-light-opacity: 0.16;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--stage-radius, var(--hub-radius));
+  background:
+    radial-gradient(
+      90% 120% at 50% -20%,
+      hsl(var(--stage-hue) 12% var(--stage-glow-lightness) / var(--stage-glow-alpha)),
+      transparent 62%
+    ),
+    var(--stage-ground);
+  color: var(--hub-text);
+}
+/* On the dark page a logo's light tints the stage by its colour alone, at more of its strength. */
+:root[data-theme="dark"] .tn-stage {
+  --stage-glow-lightness: 34%;
+  --stage-glow-alpha: 42%;
+  --stage-lit: 38%;
+  --stage-light-blend: color;
+  --stage-light-opacity: 0.62;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tn-stage {
+    --stage-glow-lightness: 34%;
+    --stage-glow-alpha: 42%;
+    --stage-lit: 38%;
+    --stage-light-blend: color;
+    --stage-light-opacity: 0.62;
+  }
+}
+/*
+ * What always stands on the dark, such as the player over a video: it sets the dark colour scheme for everything on
+ * it. The build turns light-dark() into values fixed at the root, so what it draws with is named dark again.
+ */
 .tn-night {
-  /* The build turns light-dark() into values fixed at the root, so what the stage draws with is named dark again. */
   --hub-accent: var(--aov-stream-lavender);
   --hub-accent-strong: var(--aov-stream-lavender-bright);
-  --hub-text: var(--aov-stream-cream);
+  --hub-accent-soft: color-mix(in srgb, var(--aov-stream-lavender) 13%, transparent);
+  --hub-action: var(--aov-stream-snow);
+  --hub-action-hover: var(--aov-stream-text-soft);
+  --hub-on-action: var(--aov-stream-night);
+  --hub-text: var(--aov-stream-snow);
   --hub-text-soft: var(--aov-stream-text-soft);
   --hub-muted: var(--aov-stream-text-muted);
-  --hub-hover: var(--aov-stream-indigo);
+  --hub-hover: var(--aov-stream-graphite);
   --hub-sunken: var(--aov-stream-night);
   --hub-blue: var(--aov-stream-blue);
   --hub-red: var(--aov-stream-red);
@@ -18,23 +62,12 @@
   --hub-danger: var(--aov-stream-rose);
   --hub-border: rgb(255 255 255 / 12%);
   --hub-border-strong: rgb(255 255 255 / 26%);
-  --hub-plate: var(--aov-stream-indigo);
+  --hub-plate: var(--aov-stream-graphite);
   --hub-on-plate: var(--aov-stream-text-muted);
   --hub-logo-light: none;
   --hub-logo-dark: inline-block;
-  --hub-logo-paper: color-mix(in srgb, var(--aov-stream-mist) 84%, var(--aov-stream-indigo));
+  --hub-logo-paper: color-mix(in srgb, var(--aov-stream-mist) 84%, var(--aov-stream-graphite));
   --hub-logo-night: transparent;
-}
-.tn-stage {
-  --stage-hue: 240;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: var(--stage-radius, var(--hub-radius));
-  background:
-    radial-gradient(90% 120% at 50% -20%, hsl(var(--stage-hue) 32% 34% / 42%), transparent 62%), var(--aov-stream-dusk);
-  color: var(--aov-stream-cream);
-  color-scheme: dark;
 }
 /* As wide as the window, with the page's column as its own; what stands on it keeps to --stage-side. */
 .tn-stage[data-bleeds] {
@@ -42,15 +75,15 @@
   --stage-radius: 0;
   margin: calc(-1 * var(--hub-layout-gap)) calc(50% - 50vw) 0;
 }
-/* A white logo has no colour to give, so the product's own light stands under the lights. */
+/* A white logo has no colour to give, so a plain grey light stands under the lights. */
 .tn-stage[data-lit] {
   background:
     radial-gradient(
       70% 140% at 8% 0%,
-      color-mix(in srgb, var(--aov-stream-periwinkle-deep) 46%, transparent),
+      color-mix(in srgb, var(--aov-stream-grey) var(--stage-lit), transparent),
       transparent 70%
     ),
-    var(--aov-stream-dusk);
+    var(--stage-ground);
 }
 .tn-stage-lights {
   position: absolute;
@@ -63,18 +96,30 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgb(18 18 32 / 22%), rgb(18 18 32 / 60%));
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--stage-floor) 22%, transparent),
+    color-mix(in srgb, var(--stage-floor) 60%, transparent)
+  );
 }
 /* A head carries the small words of the trail along its top, where that floor is thinnest. */
 .tn-stage[data-bleeds] > .tn-stage-lights::after {
   background:
-    linear-gradient(to bottom, color-mix(in srgb, var(--aov-stream-night) 44%, transparent), transparent 120px),
-    linear-gradient(to bottom, rgb(18 18 32 / 22%), rgb(18 18 32 / 60%));
+    linear-gradient(to bottom, color-mix(in srgb, var(--stage-floor) 44%, transparent), transparent 120px),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--stage-floor) 22%, transparent),
+      color-mix(in srgb, var(--stage-floor) 60%, transparent)
+    );
 }
 .tn-stage[data-shaded] > .tn-stage-lights::after {
   background:
-    linear-gradient(rgb(18 18 32 / 42%), rgb(18 18 32 / 42%)),
-    linear-gradient(to bottom, rgb(18 18 32 / 22%), rgb(18 18 32 / 60%));
+    linear-gradient(color-mix(in srgb, var(--stage-floor) 42%, transparent)),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--stage-floor) 22%, transparent),
+      color-mix(in srgb, var(--stage-floor) 60%, transparent)
+    );
 }
 /* A picture fills the stage and fades into it towards the foot, where the words stand; its top stays clear. */
 .tn-stage-picture {
@@ -88,9 +133,13 @@
 }
 .tn-stage[data-picture] > .tn-stage-lights::after {
   background:
-    linear-gradient(to bottom, color-mix(in srgb, var(--aov-stream-night) 50%, transparent), transparent 96px),
-    linear-gradient(to right, rgb(18 18 32 / 72%), rgb(18 18 32 / 18%) 70%),
-    linear-gradient(to bottom, transparent 35%, rgb(18 18 32 / 78%));
+    linear-gradient(to bottom, color-mix(in srgb, var(--stage-floor) 50%, transparent), transparent 96px),
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--stage-floor) 72%, transparent),
+      color-mix(in srgb, var(--stage-floor) 18%, transparent) 70%
+    ),
+    linear-gradient(to bottom, transparent 35%, color-mix(in srgb, var(--stage-floor) 78%, transparent));
 }
 /*
  * Drawn small and scaled up: the blur then costs a fraction of what it would at full size. The light keeps the logo's
@@ -101,8 +150,8 @@
   top: 50%;
   width: 120px;
   height: 120px;
-  opacity: 0.62;
-  mix-blend-mode: color;
+  opacity: var(--stage-light-opacity);
+  mix-blend-mode: var(--stage-light-blend);
   object-fit: contain;
   filter: blur(18px) saturate(1.25);
   transform: translate(-50%, -50%) scale(var(--stage-light-scale, 4.4));

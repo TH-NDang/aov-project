@@ -1,3 +1,4 @@
+import { MaybeLogos } from "./maybe-logos"
 import { Link } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Glanced } from "./match-glance"
@@ -14,6 +15,7 @@ import { shortCompetitionName } from "../lib/season-name"
 import { useNow } from "../lib/use-now"
 import "./match-card.css"
 import { BestOf } from "./abbr"
+import { Tip } from "./stream-tip"
 
 /** Where a match stands: on now, when it starts, or that its result is still to come. */
 export function MatchStatus({ entry, dayNamed }: { entry: CompetitionMatch; dayNamed?: boolean }) {
@@ -40,9 +42,11 @@ export function MatchCardSide({ team, line = false }: { team: MatchSide; line?: 
       {team.known ? (
         <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
       ) : (
-        <span className="tn-match-blank" aria-hidden="true" />
+        <MaybeLogos teams={team.maybe} className="tn-match-blank" />
       )}
-      <strong title={team.fullName}>{team.brief}</strong>
+      <Tip label={team.fullName} cut>
+        <strong>{team.brief}</strong>
+      </Tip>
       {!line && team.score != null && <b>{team.score}</b>}
     </span>
   )
@@ -120,9 +124,9 @@ export function MatchCard({
           <span className="tn-match-foot" data-context="">
             <CompetitionArt content={competition.content} />
             <span>
-              <span className="tn-match-competition" title={tournament.name}>
-                {shortCompetitionName(competition)}
-              </span>
+              <Tip label={tournament.name} cut>
+                <span className="tn-match-competition">{shortCompetitionName(competition)}</span>
+              </Tip>
               <RoundLabel entry={entry} label={round} />
             </span>
           </span>

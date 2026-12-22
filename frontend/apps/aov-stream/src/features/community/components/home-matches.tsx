@@ -6,6 +6,7 @@ import { aheadCompetitions } from "../../../lib/directory-model"
 import { competitionStatusLabels, dayRange, useFeaturedCompetitions } from "../../../components/community-ui"
 import { useCompetitionName } from "../../../lib/use-competition-name"
 import { CompetitionLong } from "../../../components/competition-long"
+import { Tip } from "../../../components/stream-tip"
 
 /** The side column's list of competitions that are on or about to start, so the home page always leads to them. */
 export function HomeCompetitions() {
@@ -38,7 +39,9 @@ export function HomeCompetitions() {
                   circuit={view.content.circuit}
                 />
                 <span>
-                  <strong title={tournament.name}>{named(view)}</strong>
+                  <Tip label={tournament.name} cut>
+                    <strong>{named(view)}</strong>
+                  </Tip>
                   <CompetitionLong view={view} />
                   <small>
                     {status && <b data-status={status}>{competitionStatusLabels()[status]}</b>}

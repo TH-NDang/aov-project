@@ -23,7 +23,7 @@
 .tn-fact-sides-bar > :last-child {
   border-radius: 2px 4px 4px 2px;
 }
-.tn-fact-sides > ul {
+.tn-fact-sides > ul:not(.tn-fact-sides-splits) {
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -45,6 +45,56 @@
 .tn-fact-sides a:hover > b {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* Each side's share as one large figure over its end of the bar. */
+.tn-fact-sides-shares {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 -4px;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  line-height: 34px;
+}
+.tn-fact-sides [data-side="BLUE"] {
+  color: var(--hub-blue);
+}
+.tn-fact-sides [data-side="RED"] {
+  color: var(--hub-red);
+}
+/* Stage by stage and in the deciding games, a thin bar a line with each side's share at its end. */
+.tn-fact-sides-splits {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-fact-sides-splits > li {
+  display: grid;
+  grid-template-columns: minmax(96px, 140px) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-fact-sides-split {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-fact-sides-split > b {
+  font-size: 13px;
+}
+.tn-fact-sides-split > b[data-side="RED"] {
+  text-align: right;
+}
+.tn-fact-sides-split > .tn-fact-sides-bar {
+  height: 8px;
 }
 @media (forced-colors: active) {
   .tn-fact-sides-bar > i {

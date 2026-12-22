@@ -95,6 +95,10 @@ export function MatchGames({ match }: { match: Match }) {
   // On a phone the board of the series under the games shows every pick, each under its player, so the games say only
   // who won them.
   const bare = usePageLayout() === "compact" && list.length > 1
+  const status = entry ? matchStatus(entry) : "FINISHED"
+  // Before a match is played there are no games to promise: what stands is where it comes from.
+  if (!list.length && !(linkedSeriesId && games.isPending) && (status === "UPCOMING" || status === "UNSCHEDULED"))
+    return <MatchNotes match={match} film={null} />
   return (
     <section className="tn-match-games" aria-labelledby="match-games">
       <div className="tn-heading" data-flush="">

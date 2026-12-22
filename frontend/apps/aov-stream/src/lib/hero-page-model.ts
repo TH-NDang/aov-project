@@ -15,7 +15,6 @@ import {
   type Fate,
   type HeroMate,
   type HeroRecord,
-  type HeroTeam,
 } from "./hero-model.ts"
 import { playWeeks } from "./play-weeks.ts"
 import { ENOUGH_FOR_SHARE, shareText } from "./shares.ts"
@@ -54,6 +53,12 @@ export const heroList = (
   list: StatsList | null | undefined,
   { picks, bans }: Pick<HeroFate, "picks" | "bans">,
 ): HeroList | null => ((list === "picks" && picks > 0) || (list === "bans" && bans > 0) ? list : null)
+
+/** Every hero that stood beside a hero, or against it, which an address opens on a page of its own. */
+export type HeroWing = "with" | "against"
+
+export const heroWing = (list: StatsList | null | undefined): HeroWing | null =>
+  list === "with" || list === "against" ? list : null
 
 /* ---------- The sentence about a hero ---------- */
 
@@ -217,13 +222,23 @@ export function verdict(fate: HeroFate, name: string, text: Say): Said[] {
 
 /* ---------- Who played it ---------- */
 
-/** Who played a hero for a team as far as the competition names them, and the games of which it does not. */
-export function namedPlayers(
-  { picks, players }: Pick<HeroTeam, "picks" | "players">,
-  known: Record<string, { nickname: string } | undefined>,
-) {
-  const named = players.filter(({ playerId }) => known[playerId]?.nickname)
-  return { named, unknown: picks.length - named.reduce((sum, { games }) => sum + games, 0) }
+/** One player of a hero: their games, wins and MVPs on it, and the team they played their last game of it for. */
+export type HeroPlayer = { playerId: string; teamId: string | null; games: number; wins: number; mvps: number }
+
+/** Who played a hero, those with most games first, then most wins; seats that name nobody are left out. */
+export function heroPlayers({ picks }: Pick<HeroRecord, "picks">): HeroPlayer[] {
+  const players = new Map<string, HeroPlayer>()
+  // The picks of a record run oldest first, so the team kept is that of the newest game.
+  for (const { game, side, pick, won } of picks) {
+    if (!pick.playerId) continue
+    const line = players.get(pick.playerId) ?? { playerId: pick.playerId, teamId: null, games: 0, wins: 0, mvps: 0 }
+    line.games += 1
+    if (won) line.wins += 1
+    if (game.mvpId === pick.playerId) line.mvps += 1
+    line.teamId = side.teamId
+    players.set(pick.playerId, line)
+  }
+  return [...players.values()].sort((x, y) => y.games - x.games || y.wins - x.wins)
 }
 
 /* ---------- Heroes beside and against it ---------- */
@@ -359,7 +374,8 @@ export const tellsSeason = (columns: HeroColumn[]) =>
 /* ---------- The turns of the draft ---------- */
 
 /** A turn of the draft: the games a hero was taken in at it, and what a question asks to find them. */
-export type StaffTurn = { turn: ShapeTurn; games: number; question: Partial<Question> }
+/** A turn of the draft and how often a hero was taken at it; of its picks, the games won and lost. */
+export type StaffTurn = { turn: ShapeTurn; games: number; wins: number; losses: number; question: Partial<Question> }
 
 /**
  * How often a hero was taken at each turn of a draft. A draft with a missed ban keeps the numbers of its other turns,
@@ -375,9 +391,11 @@ export function heroStaff(games: FeedGame[], shape: DraftShape, hero: FeedHero):
         turns.get(turn)?.kind === kind && turns.get(turn)?.side === side
       return own(picks).every(like("PICK")) && own(bans).every(like("BAN"))
     })
-  return heroTurns({ ...shape, games: games.filter(follows) }, hero).map(({ turn, games: taken }) => ({
+  return heroTurns({ ...shape, games: games.filter(follows) }, hero).map(({ turn, games: taken, wins, losses }) => ({
     turn,
     games: taken,
+    wins,
+    losses,
     question: { [turn.kind === "PICK" ? "pick" : "banA"]: [hero], side: turn.side, turn: turn.turn },
   }))
 }

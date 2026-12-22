@@ -117,6 +117,10 @@
 .tn-bracket-plan[data-follow] > :is(.tn-link, .tn-link-run) {
   opacity: 0.35;
 }
+/* Its way lies under the lines, along the ones it won: those give way so it is not striped through the middle. */
+.tn-bracket-plan[data-follow] > :is(.tn-link, .tn-link-run)[data-way] {
+  opacity: 0;
+}
 @media (max-width: 899.98px) {
   .tn-bracket {
     margin-inline: calc(-1 * var(--hub-gutter));

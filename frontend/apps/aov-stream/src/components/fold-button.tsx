@@ -1,4 +1,5 @@
 import type { Ref } from "react"
+import { Link, type To } from "react-router"
 import type { Fold } from "../lib/use-fold"
 import { useHeldPlace } from "../lib/use-held-place"
 import { StreamIcon } from "./stream-icon"
@@ -49,5 +50,15 @@ export function FoldTile({
       <span>+{rest}</span>
       <small>{unit}</small>
     </button>
+  )
+}
+
+/** The way to the whole of a long list, on a page of its own, where the first rows of it stand: `more` says what comes. */
+export function MoreLink({ to, more }: { to: To; more: string }) {
+  return (
+    <Link to={to} className="tn-more">
+      {more}
+      <StreamIcon name="chevronRight" size={14} />
+    </Link>
   )
 }

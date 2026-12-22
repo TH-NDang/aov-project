@@ -9,8 +9,22 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 
 - Mỗi màu dùng `light-dark()`, nên tự theo `color-scheme` mà từng app đang đặt: Wiki luôn tối, Stream và Admin theo lựa
   chọn của người xem hoặc hệ thống. Không viết lại bảng màu cho chế độ tối.
-- Màu nhấn là `--aov-accent`: vàng trên Wiki và Admin; Stream dùng xanh tím đậm của lông cú ở giao diện sáng và tím oải
-  hương ở giao diện tối; vàng mắt cú chỉ còn trong logo. Mỗi màn hình chỉ nên có một nút chính dùng màu này.
+- Màu nhấn là `--aov-accent`: vàng trên Wiki và Admin; Stream dùng oải hương dịu của lông cú (xanh tím đậm ở giao diện
+  sáng); vàng mắt cú chỉ còn trong logo. Mỗi màn hình chỉ nên có một nút chính dùng màu này; trên Stream nút chính là
+  màu mực (`--hub-action`), xem bên dưới.
+- Stream đơn sắc (chủ dự án, 20/12/2026: "không quá tím, dùng đơn sắc, chỗ cần nhất thì nhấn ở chữ, icon hoặc màu
+  nhẹ"): nền, thẻ, đường kẻ và chữ là xám trung tính không ánh màu (`--aov-stream-night`, `-dusk`, `-graphite`,
+  `-grey`, `-mist`, `-ink`, `-snow`). Màu nhấn chỉ mang nghĩa "đang chọn" (chip, tab, bộ lọc, mục đang ở) và vài dấu
+  cần nhất (ghim, đang cấm chọn, mốc giờ bấm được, theo dõi), dưới dạng màu chữ, icon, vạch mảnh, viền nhạt
+  `--hub-accent-border` hoặc nền nhạt `--hub-accent-soft`; không tô đặc khối màu nhấn. Nút chính duy nhất (gửi, theo dõi,
+  đăng, xem) tô đặc `--hub-action`: đen ở giao diện sáng, trắng ở giao diện tối, chữ `--hub-on-action`; thành phần dùng
+  chung của `@aov/ui` nhận nó qua `--public-action`. Liên kết và nút chữ là `--hub-text`; rê chuột thì chữ sáng hẳn và
+  gạch chân, nền rê chuột là `--hub-hover`, không đổi sang màu nhấn. Nhãn nhỏ là `--hub-text-soft`, icon nhỏ
+  `--hub-muted` (cả icon của `MetaFacts`). Màu trạng thái, màu hai phe, vàng của nhà vô địch và màu của dữ liệu game
+  vẫn giữ màu riêng; màu phép thuật của trang bị và chỉ số là `--aov-game-magic`, không lấy màu nhấn của Stream.
+  Sân khấu (`Stage`: đầu trang của giải, trận, đội, tuyển thủ) theo giao diện, không tối cố định: nền `--stage-ground`,
+  chữ trên đó là màu chữ của giao diện, dải và ô chìm `--stage-well`, kính trên ảnh `--stage-glass`. Chỉ thứ đứng trên
+  video (`.tn-night`: phòng xem, trình phát nhỏ, máy nghe nhạc) mới giữ nền tối ở cả hai giao diện.
 - Màu trạng thái (`--aov-success`, `--aov-danger`, `--aov-warning`, `--aov-info`, `--aov-live`) chỉ mang ý nghĩa trạng
   thái, không dùng để trang trí: xanh lá là tăng sức mạnh hoặc thắng, đỏ là giảm sức mạnh hoặc thua, xanh dương là điều
   chỉnh, cam là làm lại, `--aov-live` là đang phát trực tiếp.
@@ -54,11 +68,13 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 - Bộ màu Wiki "Đêm dịu": nền than chì gần như trung tính (không ánh xanh), thẻ sáng hơn nền một bậc, dấu nhấn vàng
   champagne dịu, luôn tối; màu mạnh để dành cho ảnh tướng và icon. `wiki.css` gán: nền trang `--aov-bg`, thẻ `--aov-surface`, rê chuột và điều khiển `--aov-raised`, ô chìm
   `--aov-sunken`, đường kẻ `--aov-line` và `--aov-line-strong`, chữ `--aov-text`, `--aov-text-soft`, `--aov-muted`, nhấn
-  `--aov-accent` và `--aov-accent-strong`. Bảng nổi (popover, menu, sheet, drawer) lấy `--aov-raised` làm nền, nên mục
-  được đánh dấu bên trong lên thêm một bậc (`--aov-wiki-panel-high`).
+  `--aov-accent` và `--aov-accent-strong`. Bảng nổi (popover, menu) lấy `--aov-raised` làm nền, nên mục được đánh dấu
+  bên trong lên thêm một bậc (`--aov-wiki-panel-high`). Bảng trượt (drawer, bảng mục lục, bảng tùy chọn) lấy bậc của thẻ
+  `--aov-surface`, để trên điện thoại nó đứng cùng thanh trên đặc và nền trang chứ không thành một mảng xám; ô chọn bên
+  trong lên một bậc `--aov-raised` (chủ dự án chọn ngày 20/12/2026).
 - Stream đặt tên lại các token chung thành `--hub-*` ở đầu `stream.css` và chạy được ở cả giao diện sáng lẫn tối. Thanh
-  trên và chân trang theo giao diện; thanh ngay dưới thanh trên dùng `--hub-subbar` (oải hương nhạt ở giao diện sáng). Logo đội và giải nằm trên ô `--hub-plate`, đổi theo giao diện: nhạt ở giao diện
-  sáng, chàm đêm ở giao diện tối. `ThemedLogo` chọn bản logo vẽ cho nền đó.
+  trên và chân trang theo giao diện; thanh ngay dưới thanh trên dùng `--hub-subbar` (trắng ngả xám ở giao diện sáng). Logo đội và giải nằm trên ô `--hub-plate`, đổi theo giao diện: nhạt ở giao diện
+  sáng, than chì ở giao diện tối. `ThemedLogo` chọn bản logo vẽ cho nền đó.
 - Chữ AOV WiKi và AOV Stream trong menu chuyển ứng dụng giữ màu riêng của từng sản phẩm ở mọi app: `--aov-brand-wiki-*`,
   `--aov-brand-stream-*` trong `tokens.css`. Các thành phần dùng chung trong `packages/ui` chỉ đọc token, không gõ màu.
 - Biểu đồ một chuỗi số liệu dùng `--chart-1` (lấy từ `--aov-chart`); các chuỗi tiếp theo lấy `--aov-chart-2` đến `--aov-chart-5`. Ở bảng màu gốc, màu này tối hơn màu nhấn vì màu
@@ -128,7 +144,7 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   còn biểu tượng, nhãn thu thành một chấm xanh dương và chú thích nói rõ thay đổi. Câu dưới đây vẫn áp dụng cho Stream và Admin.
 - Không dùng góc vàng, khung trang trí, vạch vàng trên đầu, họa tiết hay dải màu phía sau chữ và dữ liệu. Trên Stream,
   vàng dành cho nhà vô địch và chung kết tổng: viền huy hiệu đội (`Crest`), cờ của đương kim vô địch, cúp trên kệ
-  (`TitleShelf`; năm bậc vàng của `Trophy` pha từ `--aov-medal-gold`, thủy tinh và men pha từ oải hương và đêm), số lần vô địch ở đầu trang và vạch của trận chung kết tổng.
+  (`TitleShelf`; năm bậc vàng của `Trophy` pha từ `--aov-medal-gold`, thủy tinh và men pha từ xám và đêm), số lần vô địch ở đầu trang và vạch của trận chung kết tổng.
   Ngoài ra chỉ có hạng nhất của một bảng: huy chương và đường của cuộc đua.
 - Thanh trên và trang nằm trong cùng một cột: rộng tối đa `--aov-page-max` (1280px), lề `--aov-gutter` mỗi bên, nên logo
   và nội dung bắt đầu trên cùng một đường. Thanh trên cao `--aov-topbar` (56px), 48px trên compact. Đoạn văn dài có thể

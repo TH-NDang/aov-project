@@ -167,6 +167,8 @@ export const publishingKeys = {
   marketReleases: (region: string) => ["hero-releases", "market", region] as const,
   /** The start of every release read, hero and market alike, for one invalidation after a change. */
   allReleases: ["hero-releases"] as const,
+  /** The lines of the hero's skin panels in a market (ADR-064). */
+  skinFeatures: (heroId: string, region: string) => ["skin-features", heroId, region] as const,
   additionalNotes: (variantId: string, locale: string) => ["patch-additional-notes", variantId, locale] as const,
   patchSources: (variantId: string) => ["patch-sources", variantId] as const,
   sourceCoverage: ["source-coverage"] as const,
@@ -256,6 +258,41 @@ export interface HeroReleases {
 export interface MarketReleases {
   region: string
   items: ReleaseDate[]
+}
+/** The glyph in front of a line of a skin's panel in the game, as the backend names it (ADR-064). */
+export type SkinFeatureKindCode =
+  | "SKILL"
+  | "SOUND"
+  | "VOICE"
+  | "SCENE"
+  | "RECALL"
+  | "FRAME"
+  | "SPARKLE"
+  | "DANCER"
+  | "MASKS"
+  | "LOOK"
+  | "STAR"
+  | "SHADES"
+  | "BURST"
+  | "POSE"
+  | "WINGS"
+  | "MONSTER"
+/** One line of a skin's panel; a line without a kind is a heading the game writes without a glyph. */
+export interface SkinFeatureLine {
+  kind?: SkinFeatureKindCode | null
+  text: string
+}
+/** The lines recorded for one skin in a market, with the version to send back. */
+export interface SkinFeatures {
+  heroId: string
+  skinKey: string
+  lines: SkinFeatureLine[]
+  version: number
+  updatedAt: string
+}
+export interface HeroSkinFeatures {
+  region: string
+  skins: SkinFeatures[]
 }
 export interface SaveReleaseDate {
   releasedOn: string
@@ -350,6 +387,26 @@ export function createPublishingApi(request: Request) {
       }),
     deleteRelease: (heroId: string, skinKey: string | null, region: string, expectedVersion: number) =>
       send<void>(`${releasePath(heroId, skinKey)}?region=${region}&expectedVersion=${expectedVersion}`, "DELETE"),
+    skinFeatures: (heroId: string, region: string) =>
+      request<HeroSkinFeatures>(`/admin/heroes/${heroId}/skin-features?region=${region}`),
+    /** Replaces every line of a skin's panel; a first list sends no version. */
+    saveSkinFeatures: (
+      heroId: string,
+      skinKey: string,
+      region: string,
+      lines: SkinFeatureLine[],
+      expectedVersion: number | null,
+    ) =>
+      send<SkinFeatures>(
+        `/admin/heroes/${heroId}/skin-features/${encodeURIComponent(skinKey)}?region=${region}`,
+        "PUT",
+        { lines, expectedVersion },
+      ),
+    deleteSkinFeatures: (heroId: string, skinKey: string, region: string, expectedVersion: number) =>
+      send<void>(
+        `/admin/heroes/${heroId}/skin-features/${encodeURIComponent(skinKey)}?region=${region}&expectedVersion=${expectedVersion}`,
+        "DELETE",
+      ),
     deleteShopPrice: (heroId: string, region: string, capturedOn: string) =>
       send<void>(`/admin/heroes/${heroId}/shop/prices/${capturedOn}?region=${region}`, "DELETE"),
     deleteSkinAcquisition: (heroId: string, skinKey: string, region: string, capturedOn: string) =>

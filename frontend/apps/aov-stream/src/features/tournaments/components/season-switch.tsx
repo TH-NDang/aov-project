@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
@@ -17,6 +16,8 @@ import { competitionStatus } from "../../../lib/competition-model"
 import { circuitIdOf, seasonRows, type SeasonRow } from "../../../lib/directory-model"
 import { seasonName, shortCompetitionName } from "../../../lib/season-name"
 import { competitionCatalogQuery } from "../../../lib/tournament-api"
+import { useRestOpen } from "../../../lib/use-rest-open"
+import { Tip } from "../../../components/stream-tip"
 
 /**
  * The name of the competition being read, which opens the list of its circuit's seasons. Choosing one keeps the part of
@@ -26,36 +27,44 @@ export function SeasonSwitch({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [open, setOpen] = useState(false)
+  const rest = useRestOpen()
   // The seasons are read when they are asked for.
-  const catalog = useQuery({ ...competitionCatalogQuery, enabled: open })
+  const catalog = useQuery({ ...competitionCatalogQuery, enabled: rest.open })
   const circuit = circuitIdOf(view)
   const { tournament } = view.content
   // The page's head names it whole just below; the trail and the bars above it keep it short.
   const short = shortCompetitionName(view)
-  if (!circuit) return <span title={tournament.name}>{short}</span>
+  if (!circuit)
+    return (
+      <Tip label={tournament.name} cut>
+        <span>{short}</span>
+      </Tip>
+    )
   const name = view.content.circuit?.name
   const rows = seasonRows((catalog.data ?? []).filter((item) => circuitIdOf(item) === circuit))
   const tab = params.get("tab")
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className="wy-switch"
-          title={short !== tournament.name ? tournament.name : undefined}
-          aria-label={text(`${tournament.name}, chọn mùa khác`, `${tournament.name}, choose another season`)}
-        >
-          <span>{short}</span>
-          <StreamIcon name="chevronRight" size={14} />
-        </button>
-      </DropdownMenuTrigger>
+    <DropdownMenu modal={false} open={rest.open} onOpenChange={rest.onOpenChange}>
+      {/* The tip goes round the trigger: inside it, it would keep the press and the pointer from the menu. */}
+      <Tip label={short !== tournament.name ? tournament.name : undefined} disabled={rest.open}>
+        <DropdownMenuTrigger asChild {...rest.trigger}>
+          <button
+            type="button"
+            className="wy-switch"
+            aria-label={text(`${tournament.name}, chọn mùa khác`, `${tournament.name}, choose another season`)}
+          >
+            <span>{short}</span>
+            <StreamIcon name="chevronRight" size={14} />
+          </button>
+        </DropdownMenuTrigger>
+      </Tip>
       <DropdownMenuContent
         align="start"
         sideOffset={6}
         collisionPadding={12}
         className="hub-popover wy-menu"
         drawerTitle={text("Chọn mùa giải", "Choose a season")}
+        {...rest.content}
       >
         {rows.length ? (
           rows.map((row) => (

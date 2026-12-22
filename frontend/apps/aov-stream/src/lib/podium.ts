@@ -106,7 +106,7 @@ export const drawnAsBracket = (view: CompetitionView, stage: CompetitionStage) =
   view.content.plan.matches.some(({ stageCode, a, b }) => stageCode === stage.code && (a.matchKey || b.matchKey))
 
 /** The teams with a match in a stage. */
-function stageTeams(view: CompetitionView, stage: CompetitionStage): string[] {
+export function stageTeams(view: CompetitionView, stage: CompetitionStage): string[] {
   return competitionMatches([view])
     .filter(({ match }) => match.stageCode === stage.code)
     .flatMap(({ match, result }) => [result?.teamAId || match.a.teamId, result?.teamBId || match.b.teamId])

@@ -72,6 +72,10 @@ function StageNow({
             ? text(`sau lượt ${board.done}`, `after round ${board.done}`)
             : text("lượt 1 đang đấu", "round 1 under way")
         }
+        help={text(
+          `Mỗi cột là một thành tích thắng–thua. ${board.need} thắng thì đi tiếp, ${board.need} thua thì bị loại.`,
+          `Each column is a win–loss record. ${board.need} wins take a team through, ${board.need} losses put it out.`,
+        )}
         more={more}
       >
         <RecordBoard view={view} board={board} />

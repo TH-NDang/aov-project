@@ -42,7 +42,7 @@
   background: var(--hub-hover);
 }
 .tn-found-search > svg {
-  color: var(--hub-accent-strong);
+  color: var(--hub-muted);
 }
 @media (max-width: 899.98px) {
   .tn-found {

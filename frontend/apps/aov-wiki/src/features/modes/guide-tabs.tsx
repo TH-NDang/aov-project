@@ -39,7 +39,7 @@ export function GuideTabs({ code, active }: { code: string; active: GuideTab }) 
   }, [active])
 
   const tabs = (
-    <nav ref={row} className="wiki-guide-tabs" aria-label={label}>
+    <nav ref={row} className="wiki-guide-tabs" data-under-header aria-label={label}>
       {GUIDE_TABS.map((item) => (
         <Link
           key={item.key}
@@ -55,7 +55,7 @@ export function GuideTabs({ code, active }: { code: string; active: GuideTab }) 
   )
   if (!compact) return tabs
   return (
-    <div className="wiki-guide-tabs-bar">
+    <div className="wiki-guide-tabs-bar" data-under-header>
       {tabs}
       <button
         type="button"

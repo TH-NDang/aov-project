@@ -2,7 +2,6 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "rea
 import { flushSync } from "react-dom"
 import { Link, useLocation } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { useScrolled } from "@aov/ui/hooks/use-scrolled"
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
 import { StreamBrand } from "./stream-brand"
 import { StreamAppSwitcher } from "./stream-app-switcher"
@@ -71,7 +70,8 @@ const destinations: Destination[] = [
  * search and the account are in a bar at the bottom of the screen (stream-phone-dock.tsx), and the top bar scrolls
  * away with the page. A page with a list of its own passes `search`: on wide screens the bar's field then searches
  * that list as the reader types, so no page needs a second search; on a phone the search finds anything on Stream. A
- * page that stands on its own on a phone passes `bar` (a PageBar), which takes the top bar's place there.
+ * page that stands on its own on a phone passes `bar` (a PageBar), which takes the top bar's place there; one whose own
+ * first line already leads back up, as a match or a game does, passes `ownTop`, and that line stands at the top there.
  */
 export function StreamShell({
   children,
@@ -79,6 +79,7 @@ export function StreamShell({
   lead,
   search: listSearch,
   bar,
+  ownTop = false,
   listedAt,
 }: {
   children: ReactNode
@@ -86,6 +87,7 @@ export function StreamShell({
   lead?: ReactNode
   search?: PageSearch
   bar?: ReactNode
+  ownTop?: boolean
   /** Where the page is listed, when not where its address says: the phone bar lights that place (stream-phone-dock). */
   listedAt?: string
 }) {
@@ -102,7 +104,6 @@ export function StreamShell({
   const [searchOpen, setSearchOpen] = useState(pageSearch ? !!pageSearch.value : !!asked)
   const searchInput = useRef<HTMLInputElement>(null)
   const searchTrigger = useRef<HTMLButtonElement>(null)
-  const scrolled = useScrolled() && compact
   // On a compact layout the search, opened from the bar's button, is a screen of its own over the page.
   const [sheetOpen, setSheetOpen] = useState(!!asked && compact)
   useEffect(() => {
@@ -156,12 +157,12 @@ export function StreamShell({
   )
   return (
     <PageBarFrame>
-      <div className="hub-shell" data-scrolled={scrolled || undefined}>
+      <div className="hub-shell" data-own-top={(compact && ownTop && !bar && !searchOpen) || undefined}>
         <a href="#main" className="stream-skip">
           {text("Đến nội dung chính", "Skip to content")}
         </a>
-        {compact && bar && !searchOpen ? (
-          bar
+        {compact && (bar || ownTop) && !searchOpen ? (
+          (bar ?? null)
         ) : (
           <header
             className={`hub-topbar${searchOpen ? " hub-search-open" : ""}${searchOpen && sheetOpen ? " hub-search-sheet-open" : ""}`}

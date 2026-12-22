@@ -2,11 +2,15 @@ package com.wikiaov.community.tournament.internal.games.domain;
 
 import com.wikiaov.community.tournament.internal.domain.SourceUrls;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Game;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceCorrection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceFault;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /** What a game may say of the points on which a page it was taken from is wrong (ADR-063). */
 public final class SourceCorrections {
@@ -14,6 +18,25 @@ public final class SourceCorrections {
     public static final int MAX_NOTE = 300;
 
     private SourceCorrections() {
+    }
+
+    /**
+     * Whether the pick or the ban ({@code fault}) of a hero by a team is one nobody could verify. A hero matches by id,
+     * or by name where one of the two was recorded without an id.
+     */
+    public static boolean unsettled(List<SourceCorrection> corrections, SourceFault fault, @Nullable UUID teamId,
+            @Nullable Selection hero) {
+        return teamId != null && hero != null && corrections.stream()
+                .anyMatch(point -> point.unsettled() != null && point.fault() == fault && teamId.equals(point.teamId())
+                        && point.written() != null && same(point.written(), hero));
+    }
+
+    private static boolean same(Selection first, Selection second) {
+        if (first.id() != null && second.id() != null) {
+            return first.id().equals(second.id());
+        }
+        return first.name() != null && second.name() != null && first.name().strip().toLowerCase(Locale.ROOT)
+                .equals(second.name().strip().toLowerCase(Locale.ROOT));
     }
 
     /**
@@ -33,6 +56,9 @@ public final class SourceCorrections {
             source(correction, path, errors);
             if (correction.fault() == SourceFault.PICK || correction.fault() == SourceFault.BAN) {
                 turn(game, correction, path, errors);
+            }
+            if (correction.unsettled() != null) {
+                open(correction, path, errors);
             }
             evidence(correction, path, errors);
         }
@@ -60,6 +86,17 @@ public final class SourceCorrections {
         }
         if (Objects.equals(correction.written(), correction.correct())) {
             errors.add(path + ".hero");
+        }
+    }
+
+    /** A turn nobody could verify names the hero the source writes and says why it is in doubt. */
+    private static void open(SourceCorrection correction, String path, List<String> errors) {
+        boolean turn = correction.fault() == SourceFault.PICK || correction.fault() == SourceFault.BAN;
+        if (!turn || correction.written() == null || correction.correct() != null) {
+            errors.add(path + ".unsettled");
+        }
+        if (correction.note() == null) {
+            errors.add(path + ".note");
         }
     }
 

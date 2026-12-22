@@ -1,0 +1,261 @@
+/*
+ * The numbers of a game's end screen: the teams figure by figure across the width, then one card a team with its
+ * players. Two cards stand side by side where there is room for both.
+ */
+.tn-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 759.98px) {
+  .tn-numbers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.tn-numbers-teams,
+.tn-numbers-side {
+  min-width: 0;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-numbers-teams {
+  grid-column: 1 / -1;
+  padding: 14px 16px 16px;
+}
+.tn-numbers-names {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  --stream-image-size: 28px;
+  --stream-image-radius: var(--aov-radius-control);
+}
+.tn-numbers-names > span {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.tn-numbers-names > [data-slot="b"] {
+  flex-direction: row-reverse;
+}
+.tn-numbers-names strong {
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 16px;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-numbers-figures {
+  display: grid;
+  gap: 10px;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 720px;
+  list-style: none;
+}
+/* A figure: the two numbers at the ends, its name between them, and the bar both teams fill from their own side. */
+.tn-numbers-figure {
+  display: grid;
+  grid-template-areas:
+    "a name b"
+    "a tug b";
+  grid-template-columns: 72px minmax(0, 1fr) 72px;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 4px;
+}
+/* Each number stands next to its end of the bar. */
+.tn-numbers-figure > [data-slot] {
+  grid-area: a;
+  align-self: end;
+  color: var(--hub-text-soft);
+  font-size: 16px;
+  line-height: 22px;
+  text-align: right;
+}
+.tn-numbers-figure > [data-slot="b"] {
+  grid-area: b;
+  text-align: left;
+}
+.tn-numbers-figure[data-more="a"] > [data-slot="a"],
+.tn-numbers-figure[data-more="b"] > [data-slot="b"] {
+  color: var(--hub-text);
+  font-weight: 700;
+}
+.tn-numbers-figure-name {
+  grid-area: name;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+.tn-numbers-tug {
+  display: flex;
+  grid-area: tug;
+  height: 6px;
+  gap: 2px;
+}
+.tn-numbers-tug > span {
+  border-radius: 3px;
+  background: var(--hub-blue);
+}
+.tn-numbers-tug > [data-side="RED"] {
+  background: var(--hub-red);
+}
+.tn-numbers-tug > :first-child {
+  flex: var(--share) 1 0;
+}
+.tn-numbers-tug > :last-child {
+  flex: calc(1 - var(--share)) 1 0;
+}
+.tn-numbers-tug[data-empty] > span {
+  background: var(--hub-sunken);
+}
+/* A team's card, under a line of its side's colour, as the heads of the lineup are. */
+.tn-numbers-side {
+  --side: var(--hub-blue);
+  container-type: inline-size;
+  border-top: 2px solid var(--side);
+}
+.tn-numbers-side[data-side="RED"] {
+  --side: var(--hub-red);
+}
+.tn-numbers-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 12px 16px 4px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-numbers-legend strong {
+  margin-inline-end: auto;
+  color: var(--hub-text);
+  font-size: 15px;
+  line-height: 20px;
+}
+.tn-numbers-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tn-numbers-legend > span::before {
+  content: "";
+  width: 12px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--side);
+}
+.tn-numbers-legend > span:last-child::before {
+  background: var(--hub-muted);
+}
+.tn-numbers-players {
+  margin: 0;
+  padding: 4px 8px 8px;
+  list-style: none;
+}
+/* A player on a phone: the hero, the name and the score on one line, the two bars under them. */
+.tn-numbers-player {
+  --reference-size: 40px;
+  display: grid;
+  grid-template-areas:
+    "art who kda"
+    "art dealt taken";
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px;
+  border-bottom: 1px solid var(--hub-border);
+}
+.tn-numbers-player:last-child {
+  border-bottom: 0;
+}
+.tn-numbers-hero {
+  grid-area: art;
+}
+.tn-numbers-who {
+  display: grid;
+  min-width: 0;
+  grid-area: who;
+}
+.tn-numbers-who strong {
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-numbers-who small,
+.tn-numbers-kda small {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tn-numbers-kda {
+  display: grid;
+  grid-area: kda;
+  justify-items: end;
+}
+.tn-numbers-kda strong {
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tn-numbers-meter {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-numbers-meter:nth-last-child(2) {
+  grid-area: dealt;
+}
+.tn-numbers-meter:last-child {
+  grid-area: taken;
+}
+.tn-numbers-meter[data-empty] {
+  color: var(--hub-muted);
+}
+.tn-numbers-meter-bar {
+  display: flex;
+  height: 6px;
+  flex: 1;
+  border-radius: 3px;
+  background: var(--hub-sunken);
+}
+.tn-numbers-meter-bar > span {
+  border-radius: 3px;
+  background: var(--side);
+}
+.tn-numbers-meter:last-child .tn-numbers-meter-bar > span {
+  background: var(--hub-muted);
+}
+.tn-numbers-meter > :last-child {
+  min-width: 48px;
+  text-align: right;
+}
+/* With room, a player is one line: the bars stand after the score. */
+@container (min-width: 560px) {
+  .tn-numbers-player {
+    grid-template-areas: "art who kda dealt taken";
+    grid-template-columns: 40px minmax(0, 1.2fr) 88px minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

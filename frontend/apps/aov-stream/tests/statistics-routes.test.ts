@@ -17,6 +17,14 @@ test("every hero has a list of its own", () => {
   assert.equal(placeOf(statsHref("c", { part: "heroes" })).part, "heroes")
 })
 
+test("every player in numbers opens in a panel over the statistics", () => {
+  const href = statsHref("c", { part: "players", scope: "GROUP" })
+  assert.equal(href, "/competitions/c?tab=stats&view=players&in=GROUP")
+  const params = new URL(href, "http://x").searchParams
+  assert.equal(statsPanel(params), "players")
+  assert.equal(statsBehind("c", params), "/competitions/c?tab=stats&in=GROUP")
+})
+
 test("a part is named in the address and read back", () => {
   assert.equal(statsHref("c", { part: "teams" }), "/competitions/c?tab=stats&view=teams")
   assert.equal(placeOf(statsHref("c", { part: "teams" })).part, "teams")
@@ -49,6 +57,11 @@ test("the games of a hero or a team open in its place", () => {
   assert.deepEqual(placeOf(statsHref("c", { hero: star, list: "bans" })).list, "bans")
   assert.deepEqual(placeOf(statsHref("c", { part: "teams", team: "t", list: "games" })).list, "games")
   assert.equal(statsHref("c", { part: "teams", list: "games" }), "/competitions/c?tab=stats&view=teams")
+})
+
+test("every hero that stood beside a hero, or against it, opens on a page of the hero's own", () => {
+  assert.equal(statsHref("c", { hero: star, list: "with" }), "/competitions/c?tab=stats&hero=star&list=with")
+  assert.equal(placeOf(statsHref("c", { hero: star, list: "against" })).list, "against")
 })
 
 test("the game chosen in the season of a team stands in the address of the team", () => {
@@ -128,4 +141,12 @@ test("what is open over the statistics, and what stays behind it", () => {
   )
   assert.equal(statsBehind("c", at("tab=stats&view=found&team=t1&result=win&sort=long")), "/competitions/c?tab=stats")
   assert.equal(statsBehind("c", at("tab=stats&view=teams&club=t1&list=games")), "/competitions/c?tab=stats")
+})
+
+test("a player's page can open with one of its rows, which leaves with the page", () => {
+  const href = statsHref("c", { player: "ann", row: "hero-star" })
+  assert.equal(href, "/competitions/c?tab=stats&profile=ann&row=hero-star")
+  assert.deepEqual([placeOf(href).player, placeOf(href).row], ["ann", "hero-star"])
+  assert.equal(placeOf("/competitions/c?tab=stats&row=hero-star").row, null)
+  assert.equal(statsBehind("c", new URL(href, "http://x").searchParams), "/competitions/c?tab=stats")
 })

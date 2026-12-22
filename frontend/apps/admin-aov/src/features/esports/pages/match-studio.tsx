@@ -116,9 +116,11 @@ function useStudio(props: MatchStudioProps) {
   const { chapters, focused, playhead, seek } = recording
   const gameId = focused?.gameId ?? null
   const year = recordingYear(props.tournament.content, series.content)
+  const videosLost = !!props.tournament.content.videosLost
   const content = useMatchViews({
     tournamentId: series.content.tournamentId,
     year,
+    videosLost,
     games,
     teams: props.teams,
     players: props.players,
@@ -203,9 +205,11 @@ function useStudio(props: MatchStudioProps) {
     compact,
     savers,
     missing: editable ? openNumbers(series.content, games, addGame.allowed) : [],
-    waiting: publishRows(games, year).filter((row) => row.state === "ready").length,
+    waiting: publishRows(games, year, videosLost).filter((row) => row.state === "ready").length,
     /** The year whose rules the games follow. */
     year,
+    /** The tournament's broadcasts are gone. */
+    videosLost,
     publishing: games.length > 0 && (props.access.canWrite || props.access.canPublish),
     /** Every save is published as it is made, while the match is on. */
     inPlay,

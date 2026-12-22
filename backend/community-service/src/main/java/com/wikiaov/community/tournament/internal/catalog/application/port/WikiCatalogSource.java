@@ -19,6 +19,15 @@ public interface WikiCatalogSource {
     /** One page of a reference list: {@code heroes}, {@code items}, {@code arcana}, {@code enchantments}, ... */
     ReferencePage references(String kind, ReferenceScope scope, int page);
 
+    /**
+     * One page of the entries of a list ({@code items}, {@code arcana}, {@code enchantments}, {@code spells}) that a
+     * recorded change took out of the game by the market's current patch, each as it was when removed and marked with
+     * the patch that removed it (ADR-065); none where the wiki holds none.
+     */
+    default ReferencePage removed(String kind, String region, String locale, int page) {
+        return new ReferencePage(List.of(), 0);
+    }
+
     /** The groups of the game's shop in the wiki's order, named in the locale; none where the wiki holds none. */
     default List<ItemCategory> itemCategories(String locale) {
         return List.of();

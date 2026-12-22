@@ -1,6 +1,6 @@
 /*
  * The trophies of titles. Their gold is the medals' gold in five steps, from the shade of an edge to its highlight; the
- * glass and the enamel are the product's lavender and night. A trophy is as tall as --trophy says, the greater forms
+ * glass and the enamel are neutral greys and night. A trophy is as tall as --trophy says, the greater forms
  * taller than that.
  */
 .tr {
@@ -34,22 +34,22 @@
   stop-color: color-mix(in srgb, var(--aov-medal-gold) 34%, #fff8e0);
 }
 .tr-v1 {
-  stop-color: color-mix(in srgb, var(--aov-stream-periwinkle-deep) 44%, #06031f);
+  stop-color: color-mix(in srgb, var(--aov-stream-grey) 44%, #050506);
 }
 .tr-v2 {
-  stop-color: var(--aov-stream-periwinkle-deep);
+  stop-color: var(--aov-stream-grey);
 }
 .tr-v3 {
-  stop-color: var(--aov-stream-lavender);
+  stop-color: var(--aov-stream-grey-light);
 }
 .tr-v4 {
-  stop-color: color-mix(in srgb, var(--aov-stream-lavender) 14%, #fff);
+  stop-color: color-mix(in srgb, var(--aov-stream-grey-light) 14%, #fff);
 }
 .tr-e1 {
   stop-color: var(--aov-stream-night);
 }
 .tr-e2 {
-  stop-color: color-mix(in srgb, var(--aov-stream-indigo) 70%, var(--aov-stream-periwinkle-deep));
+  stop-color: color-mix(in srgb, var(--aov-stream-graphite) 70%, var(--aov-stream-grey));
 }
 .tr-hollow {
   fill: rgb(40 22 0 / 72%);

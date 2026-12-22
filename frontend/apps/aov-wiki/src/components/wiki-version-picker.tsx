@@ -171,6 +171,7 @@ export function WikiVersionPicker({
                     <DropdownMenuItem
                       key={patch.id}
                       className="wiki-version-option wiki-version-option-patch"
+                      data-chosen={patch.id === activePatch ? "" : undefined}
                       onSelect={() =>
                         setScope(
                           patch.isCurrent
@@ -198,6 +199,7 @@ export function WikiVersionPicker({
                   ))}
                 <DropdownMenuItem
                   className="wiki-version-option"
+                  data-chosen={seasonId === season.id && !patchVariantId ? "" : undefined}
                   onSelect={() => setScope({ seasonId: season.id, patchVariantId: "", includeUnscoped: false })}
                 >
                   <span className="wiki-version-option-name">

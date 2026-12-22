@@ -5,7 +5,9 @@ import type {
   Lane,
   LineupPlayer,
   LineupTeam,
+  PlayerStats,
   Side,
+  SideStats,
   StagePatch,
 } from "@aov/community-contracts"
 import { dayKeyInZone } from "@aov/ui/lib/time-zone"
@@ -15,10 +17,22 @@ import { labelWeeks, playWeeks } from "./play-weeks.ts"
 
 /** `key` is what an address calls the hero: its code, or its name while the games know it by that alone. */
 export type FeedHero = { key: string; id: string | null; code: string | null; name: string; iconUrl: string | null }
-/** `turn` counts all turns of a draft whose order is known. */
-export type FeedPick = { hero: FeedHero; lane: Lane | null; playerId: string | null; turn: number | null }
+/** `turn` counts all turns of a draft whose order is known; `stats` are the numbers read when the game ended. */
+export type FeedPick = {
+  hero: FeedHero
+  lane: Lane | null
+  playerId: string | null
+  turn: number | null
+  stats: PlayerStats | null
+}
 export type FeedBan = { hero: FeedHero; turn: number | null }
-export type FeedSide = { side: Side; teamId: string | null; picks: FeedPick[]; bans: FeedBan[] }
+export type FeedSide = {
+  side: Side
+  teamId: string | null
+  picks: FeedPick[]
+  bans: FeedBan[]
+  stats: SideStats | null
+}
 export type FeedGame = {
   id: string
   seriesId: string
@@ -68,13 +82,15 @@ function feedSide(
   return {
     side,
     teamId: team.teamId ?? null,
-    picks: team.picks.map(({ hero, lane, player, turn }) => ({
+    picks: team.picks.map(({ hero, lane, player, turn, stats }) => ({
       hero: heroes[hero]!,
       lane: lane ?? null,
       playerId: player == null ? null : (players[player]?.id ?? null),
       turn: turn ?? null,
+      stats: stats ?? null,
     })),
     bans: team.bans.map(({ hero, turn }) => ({ hero: heroes[hero]!, turn: turn ?? null })),
+    stats: team.stats ?? null,
   }
 }
 

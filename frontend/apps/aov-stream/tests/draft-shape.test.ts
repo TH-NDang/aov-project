@@ -133,6 +133,15 @@ test("the order is known once most of the games have it", () => {
   assert.equal(orderKnown(null, 0), false)
 })
 
+test("a pick turn tells how the games it was taken in ended; a ban turn tells none", () => {
+  const feed = feedOf([game("g1"), game("g2", { winner: "RED" }), game("g3", { winner: null })])
+  const shape = draftShape(feed.games)!
+  const [picked] = heroTurns(shape, heroByKey(feed, "a1")!).filter(({ games }) => games > 0)
+  assert.deepEqual([picked!.games, picked!.wins, picked!.losses], [3, 1, 1])
+  const [banned] = heroTurns(shape, heroByKey(feed, "feared")!).filter(({ games }) => games > 0)
+  assert.deepEqual([banned!.games, banned!.wins, banned!.losses], [3, 0, 0])
+})
+
 test("the turns of a hero count the games it was taken in", () => {
   const feed = feedOf([game("g1"), game("g2")])
   const shape = draftShape(feed.games)!

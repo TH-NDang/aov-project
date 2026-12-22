@@ -34,7 +34,7 @@
 }
 /* What stands in for a picture is seen on the night of the room. */
 .tn-room.tn-night {
-  --hub-sunken: var(--aov-stream-indigo);
+  --hub-sunken: var(--aov-stream-graphite);
 }
 /* It takes the focus when it opens, and is not a control. */
 .tn-room:focus-visible {
@@ -122,7 +122,7 @@
 .tn-room-over {
   min-width: 0;
   height: var(--room-top-h);
-  container: tn-room-over / inline-size;
+  container: tn-room-over team-names / inline-size;
   grid-area: over;
 }
 .tn-room[data-shape="bare"] > .tn-room-over {

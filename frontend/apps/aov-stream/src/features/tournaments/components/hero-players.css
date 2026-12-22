@@ -1,0 +1,29 @@
+/* The player of a line: the team's logo, the name, the team under it; the whole of it opens the player's page. */
+.tn-hero-players-who {
+  --stream-image-size: 30px;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-text);
+}
+.tn-hero-players-who > span {
+  display: grid;
+  min-width: 0;
+}
+.tn-hero-players-who b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+}
+.tn-hero-players-who:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-hero-players-who small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}

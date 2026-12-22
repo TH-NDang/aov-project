@@ -194,7 +194,7 @@
     justify-content: center;
     gap: 0 6px;
   }
-  .wiki-hero-card-body:has(.wiki-hero-card-price) .wiki-hero-card-lanes {
+  .wiki-hero-card-body[data-priced] .wiki-hero-card-lanes {
     display: none;
   }
   /* A loading card holds its line of marks as tall as one mark. */

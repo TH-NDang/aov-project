@@ -9,6 +9,7 @@ import {
   heroFate,
   heroList,
   heroStaff,
+  heroWing,
   seasonColumns,
   tellsDraft,
   tellsSeason,
@@ -21,10 +22,11 @@ import { useGameOrder } from "../../../lib/use-game-order"
 import { HeroBuildsPart } from "./hero-builds"
 import { HeroHead } from "./hero-head"
 import { HeroLists } from "./hero-lists"
+import { HeroNumbers } from "./hero-numbers"
 import { HeroTeams } from "./hero-teams"
-import { HeroTurns } from "./hero-turns"
+import { HeroTurnGrid } from "./hero-turn-grid"
 import { HeroWeeks } from "./hero-weeks"
-import { HeroWings } from "./hero-wings"
+import { HeroWingPage, HeroWings } from "./hero-wings"
 import type { StatsData } from "./stats-data"
 import { StatsWhole } from "./stats-whole"
 import "./stats-hero.css"
@@ -42,7 +44,12 @@ export function useHeroSteps(data: StatsData, record: HeroRecord | null, place: 
     if (!line) return null
     const list = heroList(place.list, line)
     return {
-      to: statsHref(data.view.id, { hero: line.hero, list, scope, sort: list ? sort : undefined }),
+      to: statsHref(data.view.id, {
+        hero: line.hero,
+        list: list ?? heroWing(place.list),
+        scope,
+        sort: list ? sort : undefined,
+      }),
       name: line.hero.name,
     }
   }
@@ -80,12 +87,13 @@ function Analysis({ data, record, fate }: Omit<Props, "place"> & { fate: HeroFat
   return (
     <div className="tn-hh-analysis">
       {fate.picks > 0 && teams}
+      {fate.picks > 0 && <HeroNumbers data={data} hero={hero} />}
       <HeroWings data={data} record={record} />
       {(weeks || turns || !fate.picks) && (
         <div className="tn-hh-times">
           {fate.picks === 0 && teams}
-          {weeks && <HeroWeeks data={data} hero={hero} columns={columns} alone={!turns && fate.picks > 0} />}
-          {turns && <HeroTurns data={data} hero={hero} acts={turns.acts} staff={staff} />}
+          {weeks && <HeroWeeks data={data} hero={hero} columns={columns} />}
+          {turns && <HeroTurnGrid data={data} hero={hero} acts={turns.acts} staff={staff} />}
         </div>
       )}
       <HeroBuildsPart key={hero.key} data={data} record={record} />
@@ -101,6 +109,7 @@ export function StatsHero({ data, record, place }: Props) {
   const { text, languageTag } = useStreamLocale()
   const fate = heroFate(record, data.counted)
   const list = heroList(place.list, fate)
+  const wing = fate.picks > 0 ? heroWing(place.list) : null
   const { name } = record.hero
   const competition = data.view.content.tournament.name
   const title = heroTitle(name, fate, list, (count) => gamesText(count, text, languageTag), text)
@@ -110,6 +119,8 @@ export function StatsHero({ data, record, place }: Props) {
       <HeroHead data={data} record={record} fate={fate} />
       {list ? (
         <HeroLists data={data} record={record} list={list} />
+      ) : wing ? (
+        <HeroWingPage data={data} record={record} wing={wing} />
       ) : fate.present > 0 ? (
         <Analysis data={data} record={record} fate={fate} />
       ) : (

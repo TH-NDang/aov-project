@@ -49,39 +49,27 @@
 }
 
 /*
- * Compact layout: the heading of the list, pinned under the header: its name, how many heroes it holds and, while
- * filtered, the way back to all of them. The filters and the order are in the dock at the bottom of the screen.
+ * Compact layout: the list's name and how many heroes it holds, on the page above the filter bar (wiki-filter-bar.css).
+ * It scrolls away under the header, which then names the list in its middle (wiki-header-title.ts).
  */
-.wiki-hero-list-heading {
-  position: sticky;
-  z-index: 15;
-  top: var(--wiki-sticky-top);
-  transition: top var(--wiki-tuck-motion);
+.wiki-hero-list-head {
   display: flex;
-  min-height: 56px;
+  min-height: 40px;
   align-items: center;
   gap: 8px;
-  margin: 0 calc(-1 * var(--wiki-gutter)) 4px;
-  padding: 8px var(--wiki-gutter);
 }
 .wiki-hero-list-marker {
   display: block;
   height: 0;
 }
-/* Once the list scrolls under it: the same glass as the bar above it, so the two read as one frosted band. */
-.wiki-hero-list-heading[data-stuck] {
-  background: color-mix(in srgb, var(--aov-wiki-bar) 58%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-}
-.wiki-hero-list-heading h2 {
+.wiki-hero-list-head h2 {
   min-width: 0;
   flex: none;
   color: var(--aov-text);
   font: var(--wiki-type-section);
   white-space: nowrap;
 }
-.wiki-hero-list-heading small {
+.wiki-hero-list-head small {
   min-width: 0;
   flex: 0 1 auto;
   overflow: hidden;

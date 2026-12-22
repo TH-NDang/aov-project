@@ -23,6 +23,7 @@ import com.wikiaov.platform.CatalogAggregates;
 import com.wikiaov.platform.CatalogCause;
 import com.wikiaov.platform.CatalogText.Translation;
 import com.wikiaov.platform.PageSlice;
+import com.wikiaov.platform.RemovedCatalogEntry;
 import com.wikiaov.platform.RevisionState;
 import java.time.Clock;
 import java.util.List;
@@ -202,6 +203,11 @@ public class ArcanaCatalog {
     public PageSlice<ArcanaView> published(String region, String locale, int page, int size,
             UUID seasonId, UUID patchVariantId, boolean includeUnscoped) {
         return queries.published(region, locale, page, size, seasonId, patchVariantId, includeUnscoped);
+    }
+
+    @Transactional(readOnly = true)
+    public PageSlice<RemovedCatalogEntry<ArcanaView>> removed(String region, String locale, int page, int size) {
+        return queries.removed(region, locale, page, size);
     }
 
     @Transactional(readOnly = true)

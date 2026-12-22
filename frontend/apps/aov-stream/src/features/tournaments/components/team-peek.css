@@ -17,7 +17,7 @@
 .tn-team-peek-head {
   --stream-image-size: 52px;
   --stream-image-plate: transparent;
-  --stream-image-ink: rgb(255 255 255 / 82%);
+  --stream-image-ink: color-mix(in srgb, var(--hub-text) 82%, transparent);
   --stream-image-initials: 16px;
   display: flex;
   min-width: 0;
@@ -114,7 +114,7 @@
   transition: border-color 120ms;
 }
 .tn-team-peek-next:is(:hover, :focus-visible) {
-  border-color: var(--hub-accent);
+  border-color: var(--hub-border-strong);
 }
 .tn-team-peek-next > small {
   grid-area: what;

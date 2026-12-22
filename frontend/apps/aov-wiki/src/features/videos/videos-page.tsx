@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useRef } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
 import { useContentTop } from "@aov/ui/hooks/use-content-top"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import {
   isLibraryCategory,
   LIBRARY_CATEGORIES,
@@ -14,6 +15,15 @@ import { OfficialVideoTheater } from "../../components/official-videos/official-
 import { ShortsPlayer } from "../../components/official-videos/shorts-player"
 import { useHeroFaces } from "../../components/official-videos/use-hero-faces"
 import { useOpenedVideo } from "../../components/official-videos/use-opened-video"
+import {
+  usePinnedFilterBar,
+  WikiFilterBar,
+  WikiFilterChoices,
+  WikiFilterClear,
+  WikiFilterField,
+  WikiFilterSheet,
+} from "../../components/wiki-filter-bar"
+import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { libraryListQuery, libraryOverviewQuery, libraryVideoQuery } from "../../lib/library-api"
 import { freshShelves, freshShorts } from "./fresh-shelves"
@@ -50,8 +60,10 @@ export function VideosPage() {
   const heroId = params.get("hero")
   const short = useOpenedVideo("short")
   const watch = useOpenedVideo("watch")
-  // The chips stay pinned under the header, so another kind or hero opens its list at the top, just under them.
-  const bar = useRef<HTMLDivElement>(null)
+  const compact = usePageLayout() === "compact"
+  const [kinds, setKinds] = useState(false)
+  // The filters stay pinned under the header, so another kind or hero opens its list at the top, just under them.
+  const { bar } = usePinnedFilterBar(compact)
   useContentTop(bar, `${show}|${heroId ?? ""}`, "after")
 
   const overview = useQuery(libraryOverviewQuery())
@@ -113,19 +125,70 @@ export function VideosPage() {
     })),
   ]
   const heroName = heroId ? faces.get(heroId)?.name : undefined
+  const kindLabel = text("Loại video", "Kind of video")
+  const kindCount = (key: Show) => {
+    const total = key === "shorts" ? overview.data?.shortCount : rows.find((row) => row.category === key)?.total
+    if (total === undefined) return undefined
+    const figure = total.toLocaleString(locale)
+    return text(`${figure} video`, `${figure} ${total === 1 ? "video" : "videos"}`)
+  }
   const listTotal = show === "shorts" ? overview.data?.shortCount : rows.find((row) => row.category === show)?.total
 
   return (
     <div className="wiki-vids">
       <VideosLead channels={overview.data?.channels ?? []} />
-      <div ref={bar} className="wiki-vids-bar">
-        <KindChips
-          chips={chips}
-          chosen={show}
-          onChoose={(key) => change("show", key === "all" ? null : key.toLowerCase())}
-        />
-        <HeroFilter faces={faces} chosen={heroId} onChoose={(id) => change("hero", id)} />
-      </div>
+      {compact ? (
+        <>
+          <WikiFilterBar ref={bar} label={text("Lọc video", "Filter videos")}>
+            <HeroFilter field faces={faces} chosen={heroId} onChoose={(id) => change("hero", id)} />
+            <WikiFilterField
+              mark={<WikiIcon name="video" size={16} />}
+              name={show === "all" ? kindLabel : (chips.find((chip) => chip.key === show)?.label ?? kindLabel)}
+              chosen={show !== "all"}
+              aria-label={
+                show === "all" ? undefined : `${kindLabel}: ${chips.find((chip) => chip.key === show)?.label}`
+              }
+              aria-expanded={kinds}
+              onClick={() => setKinds(true)}
+            />
+            {(show !== "all" || heroId) && (
+              <WikiFilterClear
+                onClick={() =>
+                  setParams(
+                    (previous) => {
+                      const next = new URLSearchParams(previous)
+                      next.delete("show")
+                      next.delete("hero")
+                      return next
+                    },
+                    { preventScrollReset: true },
+                  )
+                }
+              />
+            )}
+          </WikiFilterBar>
+          <WikiFilterSheet open={kinds} onOpenChange={setKinds} title={kindLabel}>
+            <WikiFilterChoices
+              label={kindLabel}
+              options={chips.map((chip) => ({ value: chip.key, label: chip.label, hint: kindCount(chip.key) }))}
+              value={show}
+              onChoose={(key) => {
+                change("show", key === "all" ? null : key.toLowerCase())
+                setKinds(false)
+              }}
+            />
+          </WikiFilterSheet>
+        </>
+      ) : (
+        <div ref={bar} className="wiki-vids-bar" data-under-header>
+          <KindChips
+            chips={chips}
+            chosen={show}
+            onChoose={(key) => change("show", key === "all" ? null : key.toLowerCase())}
+          />
+          <HeroFilter faces={faces} chosen={heroId} onChoose={(id) => change("hero", id)} />
+        </div>
+      )}
 
       {show === "all" && (
         <ShortsShelf

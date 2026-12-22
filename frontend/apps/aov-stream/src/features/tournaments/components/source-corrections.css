@@ -52,8 +52,10 @@
   outline-offset: 4px;
 }
 .tn-wrong-source a {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .tn-wrong-source a:hover {
   text-decoration: underline;

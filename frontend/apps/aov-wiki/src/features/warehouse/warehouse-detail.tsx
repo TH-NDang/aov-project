@@ -24,6 +24,7 @@ import { scrollFade } from "../../components/scroll-fade"
 import { WikiImageCredit } from "../../components/wiki-image-credit"
 import { WarehouseUpdates } from "./warehouse-updates"
 import { WarehouseArtwork } from "./warehouse-artwork"
+import { RemovedNotice } from "./warehouse-removed"
 import { FeedbackDialog } from "../../components/feedback-dialog"
 import { SubjectVideos } from "../../components/videos/subject-videos"
 import { useWikiReferences } from "../../lib/use-wiki-references"
@@ -273,6 +274,7 @@ function DetailContent({
             )}
           </div>
         </div>
+        {!editing && <RemovedNotice entry={entry} />}
         {editing ? (
           <FeedbackDialog
             onCloseInline={() => {

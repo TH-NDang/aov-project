@@ -55,7 +55,7 @@ final class HeroPatchChangeViews {
                 translation == null ? null : translation.getLocale(),
                 translation == null ? null : translation.getSummary(),
                 reason == null ? null : new Reason(reason.getReason(), reason.getLocale(), reason.getVersion()),
-                changes, null, null, null, null);
+                changes, null, null, null, null, null);
     }
 
     private static Line line(HeroChangeClassification change, Map<UUID, MechanicChangePrevious> previous) {

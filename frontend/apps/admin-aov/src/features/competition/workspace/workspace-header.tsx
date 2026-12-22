@@ -68,7 +68,7 @@ export function WorkspaceHeader({
     <>
       <StatusPill status={info.status} />
       <TierBadge tier={info.tier} compact />
-      {!entry.publishedAt && <Chip tone="warn">Chưa công bố</Chip>}
+      {!entry.publishedAt && <Chip tone="warn">Chưa xuất bản</Chip>}
     </>
   )
   if (compact)
@@ -198,10 +198,10 @@ export function WorkspaceToolbar({
         type="button"
         variant={unpublished && !dirty ? "default" : "outline"}
         aria-haspopup="dialog"
-        title="Việc còn lại, thay đổi chưa công bố và các ván chờ xuất bản"
+        title="Việc còn phải làm, thay đổi chưa xuất bản và các ván chờ xuất bản"
         onClick={actions.check}
       >
-        <Send aria-hidden /> {compact ? "Công bố" : "Kiểm tra và công bố"}
+        <Send aria-hidden /> {compact ? "Xuất bản" : "Kiểm tra và xuất bản"}
         {!!waiting && (
           <span
             aria-label={`${waiting} việc cần làm`}

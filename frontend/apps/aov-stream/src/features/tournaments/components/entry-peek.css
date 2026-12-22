@@ -67,7 +67,7 @@
   gap: 2px;
 }
 .tn-entry-words > small {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text-soft);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -111,6 +111,18 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   white-space: normal;
+}
+/* What the place the card opens from adds about the entry, such as in how many games it was used. */
+.tn-entry-extra {
+  margin: 0 14px 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  color: var(--hub-text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 18px;
 }
 /* The stats it gives, a line each: the amounts in a column of their own, so they read down like the game's list. */
 .tn-entry-stats {
@@ -162,7 +174,7 @@
 }
 /* The heading of a line, such as a passive's name, in the accent, so each effect is found at a glance. */
 .tn-entry-text b {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text-soft);
   font-weight: 700;
 }
 /* The place of the description while the Wiki's names are read. */
@@ -182,7 +194,7 @@
   gap: 9px;
   padding: 0 14px;
   border-top: 1px solid var(--hub-border);
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
@@ -197,7 +209,7 @@
   transition: translate 120ms;
 }
 .tn-entry-wiki:is(:hover, :focus-visible) {
-  background: var(--hub-accent-soft);
+  background: var(--hub-hover);
 }
 .tn-entry-wiki:is(:hover, :focus-visible) > svg {
   translate: 2px -2px;

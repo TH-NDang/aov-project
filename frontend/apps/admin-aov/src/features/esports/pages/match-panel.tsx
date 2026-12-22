@@ -159,6 +159,7 @@ export function PanelBody({ studio, panel, desk }: { studio: Studio; panel: Desk
           beforePublish={async () => studio.actions.current?.settled()}
           desk={desk}
           year={studio.year}
+          videosLost={studio.videosLost}
           onOpenStep={studio.openStep}
         />
       )}
