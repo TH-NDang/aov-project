@@ -227,7 +227,7 @@
 }
 .wiki-warehouse-chip[data-tone] .wiki-warehouse-chip-art {
   --wiki-warehouse-art-size: 28px;
-  border: 1.5px solid color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   border-radius: 50%;
   padding: 2px;
   background: radial-gradient(circle, color-mix(in srgb, var(--chip-tone) 30%, transparent), transparent 72%);

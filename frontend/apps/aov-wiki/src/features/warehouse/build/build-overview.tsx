@@ -6,7 +6,6 @@ import { arcanaPageLevel, arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
 import { PRIMARY_SLOTS } from "@aov/ui/lib/enchantment-set"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { itemReaderContent } from "@aov/ui/lib/item-description"
-import { spellCooldownText, spellSummary } from "@aov/ui/lib/spell-text"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { BuildQuery } from "../../../lib/build-address"
 import {
@@ -24,6 +23,7 @@ import { PART_NAMES } from "./build-board"
 import { ItemStats } from "./build-item-facts"
 import { buildGold, type BuildPart } from "./build-model"
 import { BuildRichText } from "./build-rich-text"
+import { BuildSpellCooldown, BuildSpellEffects } from "./build-spell"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-overview.css"
 
@@ -167,9 +167,7 @@ function EnchantmentSide({
 }
 
 function SpellReading({ entry }: { entry: WarehouseSpell }) {
-  const { locale } = useWikiContext()
   const text = useWikiText()
-  const copy = warehouseText(entry.content.translations, locale)
   return (
     <Reading
       entry={entry}
@@ -177,13 +175,11 @@ function SpellReading({ entry }: { entry: WarehouseSpell }) {
       beside={
         <small>
           <span className="sr-only">{text("Hồi chiêu", "Cooldown")} </span>
-          {spellCooldownText(entry.content.cooldownSeconds, locale)}
+          <BuildSpellCooldown entry={entry} />
         </small>
       }
     >
-      <p>
-        <BuildRichText text={spellSummary(copy?.description || copy?.summary, entry.content.cooldownSeconds)} />
-      </p>
+      <BuildSpellEffects entry={entry} />
     </Reading>
   )
 }

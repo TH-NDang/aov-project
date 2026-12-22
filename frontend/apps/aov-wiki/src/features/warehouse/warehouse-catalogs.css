@@ -766,13 +766,16 @@
 }
 /* A branch lit in its own colour from the top, as the game draws it, inside grey edges: a rounded frame, the emblem
    in a round rim, and a line from the emblem down through the tier marks, beside the enchantments. The emblem and the
-   marks share one column, 44px wide. The page sets --branch-color from the branch. */
+   marks share one column, 44px wide. The page sets --branch-color from the branch.
+   So many edges sit close together here that each is one faint pixel (owner, 22/12/2026): the rims of the emblem and
+   the tier marks a little clearer, the frames, the line and the rule quieter. */
 .wiki-enchantment-branch {
   --wiki-branch-tone: var(--branch-color, var(--aov-text-soft));
-  --wiki-branch-rail: color-mix(in srgb, var(--wiki-edge) 45%, transparent);
+  --wiki-branch-rim: color-mix(in srgb, var(--wiki-edge) 38%, transparent);
+  --wiki-branch-rail: color-mix(in srgb, var(--wiki-edge) 20%, transparent);
   /* Its enchantments light up in the branch's colour under the pointer; their edges stay grey, as every edge. */
   --wiki-entry-tone: var(--wiki-branch-tone);
-  --wiki-entry-hover-line: var(--wiki-edge);
+  --wiki-entry-hover-line: color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   --wiki-entry-hover-bg:
     radial-gradient(90% 80% at 50% 0%, color-mix(in srgb, var(--wiki-branch-tone) 26%, transparent), transparent 80%),
     color-mix(in srgb, var(--aov-bg) 55%, transparent);
@@ -780,7 +783,7 @@
   min-width: 0;
   align-content: start;
   gap: 8px;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 32%, var(--aov-line));
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 14%, transparent);
   border-radius: var(--aov-radius-card);
   padding: 14px 14px 16px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--wiki-branch-tone) 10%, transparent), transparent 160px);
@@ -792,7 +795,7 @@
   align-items: flex-start;
   gap: 12px;
   margin-bottom: 4px;
-  border-bottom: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--wiki-edge) 12%, transparent);
   padding-bottom: 10px;
 }
 /* From under the emblem's rim to the rule below the heading. */
@@ -801,17 +804,17 @@
   position: absolute;
   top: 44px;
   bottom: -1px;
-  left: 21px;
-  width: 2px;
+  left: 21.5px;
+  width: 1px;
   background: var(--wiki-branch-rail);
 }
 .wiki-enchantment-branch-art {
   width: 44px;
   height: 44px;
   flex: none;
-  border: 2px solid var(--wiki-edge);
+  border: 1px solid var(--wiki-branch-rim);
   border-radius: 50%;
-  padding: 4px;
+  padding: 5px;
   background: radial-gradient(circle, color-mix(in srgb, var(--wiki-branch-tone) 28%, transparent), transparent 72%);
   object-fit: contain;
 }
@@ -848,8 +851,8 @@
   position: absolute;
   top: -8px;
   bottom: 0;
-  left: 21px;
-  width: 2px;
+  left: 21.5px;
+  width: 1px;
   background: var(--wiki-branch-rail);
 }
 .wiki-enchantment-branch > header + .wiki-enchantment-tier::before {
@@ -866,7 +869,7 @@
   height: 28px;
   place-items: center;
   place-self: center;
-  border: 2px solid var(--wiki-edge);
+  border: 1px solid var(--wiki-branch-rim);
   border-radius: 50%;
   background: var(--aov-bg);
   color: color-mix(in srgb, var(--wiki-branch-tone) 75%, var(--aov-text));
@@ -893,7 +896,7 @@
   /* The picture keeps one height in every card of a row, whether the name below takes one line or two. */
   justify-content: flex-start;
   gap: 4px;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 22%, var(--aov-line));
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 12%, transparent);
   border-radius: var(--aov-radius-card);
   padding: 10px 6px 8px;
   background:
@@ -981,25 +984,29 @@
     gap: 12px;
   }
 }
+/* The picture, name and cooldown stand over what the talent does, which takes the whole width of the card. */
 .wiki-spell-card {
   --wiki-warehouse-art-size: 48px;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   min-width: 0;
-  align-items: flex-start;
-  gap: 12px;
+  align-content: start;
+  align-items: start;
+  gap: 10px 12px;
   border: 1px solid var(--wiki-entry-line);
   border-radius: var(--aov-radius-card);
-  padding: 12px 14px 12px 12px;
+  padding: 12px 14px 14px;
   background: var(--wiki-entry-bg);
   text-align: left;
   transition: var(--wiki-entry-transition);
 }
-.wiki-spell-card-text {
+.wiki-spell-card-head {
   display: grid;
   min-width: 0;
   gap: 2px;
+  padding-top: 3px;
 }
-.wiki-spell-card-text strong {
+.wiki-spell-card-head strong {
   font: var(--wiki-type-entry);
   color: var(--aov-text);
 }
@@ -1008,23 +1015,19 @@
   color: var(--aov-muted);
 }
 /* What the talent does, whole: the page holds a dozen talents, so nothing needs cutting short. */
-.wiki-spell-card-description {
+.wiki-spell-card-effects {
   font: var(--wiki-type-body);
-  margin-top: 4px;
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--wiki-entry-line);
+  padding-top: 10px;
   color: var(--aov-text-soft);
 }
-/* A talent that keeps charges: its pips, then how many it holds and how often one comes back. */
-.wiki-spell-card-charges,
+/* A talent that keeps charges, in its detail: its pips, then how many it holds. */
 .wiki-spell-charge-fact {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-}
-.wiki-spell-card-charges {
-  font: var(--wiki-type-meta);
-  margin-top: 2px;
-  color: var(--aov-text-soft);
 }
 /* One light pip a charge. */
 .wiki-spell-pips {
