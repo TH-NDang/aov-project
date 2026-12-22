@@ -25,6 +25,7 @@ import { entityPageQuery } from "../../../lib/community-queries"
 import { matchStrip } from "../../../lib/competition-model"
 import { eventFamilies } from "../../../lib/event-families"
 import { competitionLineup } from "../../../lib/lineup-model"
+import { nameTag } from "../../../lib/name-tag"
 import { isTitleSeason, teamProfile, type TeamProfile } from "../../../lib/participant-model"
 import { peopleListPath } from "../../../lib/people-lists"
 import { competitionQuery, teamCompetitionsQuery } from "../../../lib/tournament-api"
@@ -142,9 +143,10 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
             <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
           </span>
         }
-        kicker={team.shortName && team.shortName !== team.name ? team.shortName : text("Đội tuyển", "Team")}
+        kicker={text("Đội tuyển", "Team")}
         region={region && team.country ? { code: team.country, name: region } : null}
         title={team.name}
+        tag={nameTag(team.name, team.shortName)}
         smallMark={
           <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
         }

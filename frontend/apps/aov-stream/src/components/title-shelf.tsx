@@ -5,11 +5,11 @@ import { circuitsToAsk, titleList, titleShelves, type Shelf, type Title, type Ti
 import { circuitCompetitionsQuery } from "../lib/tournament-api"
 import { useNow } from "../lib/use-now"
 import { dayRange } from "./community-ui"
-import { RecordedCompetitionName } from "./competition-name"
 import { Stage } from "./stage"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
 import { TeamName } from "./team-name"
+import { TwoLengthName } from "./two-length-name"
 import { Trophy, TrophyPaints } from "./trophy"
 import { Tip } from "./stream-tip"
 import "./title-shelf.css"
@@ -84,15 +84,30 @@ export function TitleShelf({
 
 function Piece({ title, size, team }: { title: Title; size: Size; team: boolean }) {
   const { text } = useStreamLocale()
-  const { name, short, year, form, competition, competitionId, winner, final, record, unbeaten, streak, reigning } =
-    title
+  const {
+    name,
+    short,
+    tag,
+    year,
+    form,
+    competition,
+    competitionId,
+    winner,
+    final,
+    record,
+    unbeaten,
+    streak,
+    reigning,
+  } = title
   const notes = [
     reigning && text("Đương kim vô địch", "Reigning champion"),
     streak > 1 && text(`${streak} mùa liên tiếp`, `${streak} seasons in a row`),
     unbeaten && text(`Bất bại ${record!.won} trận`, `Unbeaten in ${record!.won}`),
   ].filter((note): note is string => !!note)
   const alone = size === "one"
-  const shown = alone ? <RecordedCompetitionName name={name} id={competitionId} /> : short
+  // Many trophies stand close together, with room for the short names only.
+  const close = size === "many"
+  const shown = close ? short : <TwoLengthName name={name} short={short} tag={tag} />
   return (
     <li className="ts-title">
       <span className="ts-piece">
@@ -121,13 +136,15 @@ function Piece({ title, size, team }: { title: Title; size: Size; team: boolean 
               logo
               name={winner.shortName || winner.name}
             />
-            {alone ? <TeamName team={winner} bare /> : winner.shortName || winner.name}
+            {close ? winner.shortName || winner.name : <TeamName team={winner} bare />}
           </span>
         )}
-        {final && size !== "many" && (
+        {final && !close && (
           <span className="ts-final">
             {final.score ? text(`Thắng ${final.score} trước`, `Won ${final.score} over`) : text("Á quân", "Runner-up")}
-            <b>{alone ? <TeamName team={final.opponent} bare /> : final.opponent.shortName || final.opponent.name}</b>
+            <b>
+              <TeamName team={final.opponent} bare />
+            </b>
           </span>
         )}
         {alone && record && !unbeaten && (

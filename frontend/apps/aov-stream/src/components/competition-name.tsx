@@ -21,15 +21,16 @@ type Look = {
  */
 export function CompetitionName({ view, ...look }: { view: CompetitionView } & Look) {
   const { tournament, circuit } = view.content
-  return <Written name={tournament.name} circuit={circuit} {...look} />
+  return <CircuitCompetitionName name={tournament.name} circuit={circuit} {...look} />
 }
 
 /** The same for a competition known by its name alone, or with its id where it is published here. */
 export function RecordedCompetitionName({ name, id, ...look }: { name: string; id?: string | null } & Look) {
-  return <Written name={name} circuit={useCompetitionCircuit(name, id)} {...look} />
+  return <CircuitCompetitionName name={name} circuit={useCompetitionCircuit(name, id)} {...look} />
 }
 
-function Written({
+/** The same for a name that comes with its circuit, such as the competition at the other end of a way in. */
+export function CircuitCompetitionName({
   name,
   circuit,
   whole,

@@ -69,7 +69,8 @@ Tên đội đi qua `TeamName`, tên giải đi qua `CompetitionName` (`src/comp
 nhỏ bên cạnh (Saigon Phantom SGP), trên compact chỉ còn tên viết tắt (SGP, AIC 2026). Trang hay thẻ xem nhanh của chính đội,
 chính giải đó giữ tên đủ trên cả hai (`whole`). Chỗ chỉ nhắc qua, như quanh tỷ số, trong nhánh đấu, trong câu hay dòng chữ nhỏ,
 thì bỏ phần viết tắt đi kèm (`bare`); tên viết tắt đã nằm trong tên đủ (GAM Esports) cũng không ghi lại. Giải chỉ biết tên thì
-dùng `RecordedCompetitionName`; tên đội trong câu thì `useTeamWord`. `pnpm lint` báo chỗ viết thẳng tên đội, tên giải vào markup.
+dùng `RecordedCompetitionName`; tên đội trong câu thì `useTeamWord`. Chỗ xếp sát nhau giữ tên viết tắt trên cả hai: nhánh đấu,
+ô đội của vòng Swiss, dải tỷ số, kệ có nhiều cúp, bảng tiền thưởng. `pnpm lint` báo chỗ viết thẳng tên đội, tên giải vào markup.
 Đổi tab, lọc, sắp xếp hay chọn ván trong cùng một trang không thêm bước vào lịch sử trình duyệt (`lib/page-history.ts`);
 bài viết mở trên Bảng tin vẫn là một bước. Nhờ vậy Back luôn về trang trước. Trang nằm dưới một trang khác
 chỉ có một lối về (`components/place-trail.tsx`), không có breadcrumb. Bấm lối về mà lượt xem đã đi xuống từ trang ấy thì

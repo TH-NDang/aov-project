@@ -45,11 +45,11 @@ export function TaggedName({
   write?: (words: string) => ReactNode
 }) {
   if (!tag) return <>{write ? write(name) : unbroken(name)}</>
-  const short = <abbr className="name-tag">{unbroken(tag)}</abbr>
   if (write)
     return (
       <>
-        {write(name)} {short}
+        {write(name)}
+        <NameTag>{tag}</NameTag>
       </>
     )
   const end = name.trimEnd().lastIndexOf(" ") + 1
@@ -57,8 +57,19 @@ export function TaggedName({
     <>
       {unbroken(name.slice(0, end))}
       <span className="name-end">
-        {unbroken(name.slice(end))} {short}
+        {unbroken(name.slice(end))}
+        <NameTag>{tag}</NameTag>
       </span>
+    </>
+  )
+}
+
+/** The short form of a name, beside it. */
+export function NameTag({ children }: { children: string }) {
+  return (
+    <>
+      {" "}
+      <abbr className="name-tag">{unbroken(children)}</abbr>
     </>
   )
 }

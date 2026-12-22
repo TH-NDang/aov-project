@@ -1117,7 +1117,9 @@ ngồi ở một vị trí. Không nhận tham số. Tuyển thủ chưa có vá
 - Trang riêng của một tướng: các số trung bình mỗi ván của tướng và năm tuyển thủ chơi tướng nhiều nhất cùng số của họ.
 - Trang tuyển thủ (và trang công khai của tuyển thủ): "Thống kê thi đấu" từ `GET /players/{id}/statistics`: số ván đã ra sân,
   tỉ lệ thắng, KDA, K/D/A và sát thương mỗi ván, tướng đã chơi, theo giải. Khác danh sách đăng ký, đây là ván tuyển thủ đã
-  thật sự ra sân.
+  thật sự ra sân. Từ 22/12/2026: có ván đã đọc số cuối ván thì K/D/A mỗi ván và KDA đứng đầu, ở cả Tổng quan lẫn Thi đấu,
+  kèm số ván dùng để tính khi ít hơn số ván đã ra sân; mỗi tướng và mỗi giải cũng ghi KDA. Chưa có ván nào như vậy thì không
+  hiện các số này. Thẻ của tuyển thủ mở trong tab Thống kê của giải ghi K/D/A mỗi ván của giải đó và K/D/A của từng ván.
 
 ## Trang bị đã lên (25/11/2026, sửa 28/11/2026)
 
@@ -1605,7 +1607,8 @@ thì gọn ba dòng với "Xem thêm"; nguồn mở từ ⋯ ("Nguồn thông ti
 
 Tổng quan của tuyển thủ (22/12/2026) có trận đấu, thống kê thi đấu với các tướng chơi nhiều, đồng đội, sự nghiệp theo đội
 và thành tích; mỗi khối dẫn sang tab có đủ dữ liệu. Đội đang thi đấu lấy từ giải gần nhất theo ngày thi đấu; tuyển thủ đã
-rời đội thì không có khối đồng đội. Thẻ Thành tích cũng hiện khi trang chỉ có giải cá nhân.
+rời đội thì không có khối đồng đội. Thẻ Thành tích cũng hiện khi trang chỉ có giải cá nhân;
+các giải trong thẻ này gom theo năm, giải cá nhân đứng dưới giải đấu nơi nó được trao.
 
 ## Kiểm chứng dữ liệu giải (28/11/2026)
 

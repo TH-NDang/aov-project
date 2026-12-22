@@ -15,7 +15,7 @@
 /* The ways of all rows share one column as wide as the longest, so the teams of every row start together after it. */
 .tn-routes {
   display: grid;
-  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  grid-template-columns: fit-content(58%) minmax(0, 1fr);
   column-gap: 28px;
   margin: 0;
   padding: 0;
@@ -83,7 +83,7 @@
 /* Each team takes a cell of one width, so the places of the rows stand in columns. */
 .tn-route-teams {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 112px);
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   align-items: center;
   gap: 6px 12px;
   min-width: 0;

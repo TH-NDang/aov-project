@@ -1,6 +1,10 @@
-/* A name written twice: the whole one shows on a wide screen, the short one on a phone. The form hidden stays hidden
-   whatever a host's own rules for its spans say, so the two never show together; the one shown is laid out as the host
-   lays out its spans. */
+/* A name written twice: the whole one shows on a wide screen, the short one on a phone. Neither a host's own rules for
+   its spans nor the tag's place may show the two together or break the name into blocks. */
+.name-long,
+.name-short,
+.name-end {
+  display: inline !important;
+}
 @media (min-width: 900px) {
   .name-short {
     display: none !important;

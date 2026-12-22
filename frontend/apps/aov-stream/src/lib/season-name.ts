@@ -26,19 +26,18 @@ export const shortCompetitionName = ({ content: { tournament, circuit } }: Compe
   circuitShortName(tournament.name, circuit)
 
 /**
- * A competition's name in short, from its circuit's short name and the season ("AIC 2026 Wildcard"), or the season alone
- * ("Winter 2026") where the circuit is named beside it already. A name that does not start with its circuit's, or
- * whose circuit has no short name, stays whole.
+ * A competition's name in short, from its circuit's short name and the season ("AIC 2026 Wildcard"). A name
+ * without a season is the short name alone; one that does not start with its circuit's stays whole.
  */
 export function circuitShortName(
   name: string,
   circuit: { name: string; shortName?: string | null } | null | undefined,
-  seasonOnly = false,
 ) {
-  const season = seasonName(name, circuit?.name)
-  if (!circuit?.shortName || season === name) return name
-  const tidy = season.replace(/\s+[-–—]\s+/g, " ")
-  return seasonOnly ? tidy : `${circuit.shortName} ${tidy}`
+  if (!circuit?.shortName) return name
+  if (name.toLowerCase() === circuit.name.toLowerCase()) return circuit.shortName
+  const season = seasonName(name, circuit.name)
+  if (season === name) return name
+  return `${circuit.shortName} ${season.replace(/\s+[-–—]\s+/g, " ")}`
 }
 
 /** The circuit a competition's name starts with, the longest where several do: "RoV Pro League" for its 2026 Winter. */

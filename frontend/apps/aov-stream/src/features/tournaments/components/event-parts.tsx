@@ -179,8 +179,10 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
               return (
                 <li key={teamId}>
                   <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
-                  <Tip label={name}>
-                    <b>{team?.shortName || name}</b>
+                  <Tip label={name} cut>
+                    <b>
+                      <TeamName team={team} fallback={name} bare />
+                    </b>
                   </Tip>
                   <PlaceWords place={place} placeTo={placeTo} className="tn-part-place" />
                 </li>
