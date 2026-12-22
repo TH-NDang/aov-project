@@ -3,8 +3,10 @@ import { useQuery } from "@tanstack/react-query"
 import { perGame, speaksFor } from "../lib/end-stats"
 import { gamesText } from "../lib/feed-words"
 import { kdaRule, scoreParts } from "../lib/score-words"
+import { peersText, type StandingFigure } from "../lib/standing"
 import { playerStatisticsQuery } from "../lib/tournament-api"
 import { Kda, useFigures } from "./score-per-game"
+import { StatLevel } from "./stat-level"
 import { StreamIcon } from "./stream-icon"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
@@ -23,6 +25,8 @@ type Figure = {
   rule?: string
   tip?: string
   lead?: boolean
+  /** What it is set against the others of the lane by. */
+  standing?: StandingFigure
 }
 
 /**
@@ -36,7 +40,7 @@ export function PlayerBrief({ playerId, more }: { playerId: string; more: () => 
   const { whole, percent } = useFigures()
   const statistics = useQuery(playerStatisticsQuery(playerId)).data
   if (!statistics?.total.games) return null
-  const { total, heroes, competitions } = statistics
+  const { total, heroes, competitions, peers } = statistics
   const number = (value: number) => value.toLocaleString(languageTag)
   const told = speaksFor(total.scored, total.games)
   const damage = gamesText(total.dealtGames, text, languageTag)
@@ -48,14 +52,22 @@ export function PlayerBrief({ playerId, more }: { playerId: string; more: () => 
   ]
   const figures: Figure[] = told
     ? [
-        ...scoreParts(total, text, languageTag).map(({ name, value, tip }): Figure => ({
+        ...scoreParts(total, text, languageTag).map(({ key, name, value, tip }): Figure => ({
           kind: "score",
           label: name,
+          standing: key,
           lead: true,
           value,
           tip,
         })),
-        { kind: "line", label: "KDA", rule: kdaRule(text), value: <Kda numbers={total} />, lead: true },
+        {
+          kind: "line",
+          label: "KDA",
+          standing: "kda",
+          rule: kdaRule(text),
+          value: <Kda numbers={total} />,
+          lead: true,
+        },
         ...(speaksFor(total.dealtGames, total.games)
           ? [
               {
@@ -73,12 +85,15 @@ export function PlayerBrief({ playerId, more }: { playerId: string; more: () => 
         { kind: "count", label: text("giải có số liệu", "tournaments counted"), value: number(competitions.length) },
       ]
   const read = gamesText(total.scored, text, languageTag)
+  const note = [
+    total.scored < total.games && text(`KDA từ ${read}`, `KDA from ${read}`),
+    peers && text(`so với ${peersText(peers, text)}`, `set against ${peersText(peers, text)}`),
+  ].filter(Boolean)
   return (
     <section aria-labelledby={`brief-${playerId}`}>
       <div className="tn-heading">
         <h2 id={`brief-${playerId}`}>
-          {text("Thống kê thi đấu", "Match statistics")}{" "}
-          {told && total.scored < total.games && <small>{text(`KDA từ ${read}`, `KDA from ${read}`)}</small>}
+          {text("Thống kê thi đấu", "Match statistics")} {told && note.length > 0 && <small>{note.join(", ")}</small>}
         </h2>
         <button type="button" onClick={more}>
           {text("Xem chi tiết", "See the details")}
@@ -87,7 +102,7 @@ export function PlayerBrief({ playerId, more }: { playerId: string; more: () => 
       </div>
       <div className="pb" data-told={told || undefined}>
         <dl className="pb-figures">
-          {figures.map(({ kind, label, rule, value, tip, lead }) => (
+          {figures.map(({ kind, label, rule, value, tip, lead, standing }) => (
             <Tip key={label} label={tip}>
               <div data-kind={kind} data-lead={lead || undefined}>
                 <dt>
@@ -95,6 +110,11 @@ export function PlayerBrief({ playerId, more }: { playerId: string; more: () => 
                   {rule && <small>{rule}</small>}
                 </dt>
                 <dd>{value}</dd>
+                {standing && peers && (
+                  <dd className="pb-level" data-level-row={kind === "line" || undefined}>
+                    <StatLevel peers={peers} figure={standing} />
+                  </dd>
+                )}
               </div>
             </Tip>
           ))}

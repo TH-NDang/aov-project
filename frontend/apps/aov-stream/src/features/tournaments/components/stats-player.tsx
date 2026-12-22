@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from "react"
 import { Link } from "react-router"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { EntityPageLink } from "../../../components/go-link"
-import { Kda, KdaWord } from "../../../components/score-per-game"
+import { Kda } from "../../../components/score-per-game"
 import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
@@ -20,7 +20,6 @@ import {
   type SeasonGame,
   type SeasonPart,
 } from "../../../lib/player-lines"
-import { scoreParts } from "../../../lib/score-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { GameCells } from "./game-marks"
@@ -30,19 +29,8 @@ import { PlayerHeroKit } from "./player-hero-kit"
 import { LaneFoes, SeasonGames } from "./season-games"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
+import { PlayerFigures } from "./stats-player-figures"
 import "./stats-player.css"
-
-/** One figure of the head: a large number, the word under it, and what it counts in a tip. */
-function Figure({ value, unit, tip }: { value: ReactNode; unit: string; tip: string }) {
-  return (
-    <Tip label={tip}>
-      <span className="tn-player-figure" tabIndex={0}>
-        <b>{value}</b>
-        <small>{unit}</small>
-      </span>
-    </Tip>
-  )
-}
 
 /** What a row is about, over the KDA of its games where any was read. */
 function RowName({ games, children }: { games: SeasonGame[]; children: ReactNode }) {
@@ -150,7 +138,7 @@ function OpenLinks({ links }: { links: { to: string; label: string }[] }) {
 
 /**
  * One player in the games counted, in a panel over the statistics like a hero's or a team's: their team's light behind
- * their name, their figures with the score of a game first where it was read, then the heroes they played with their games won and lost and their MVPs, their season by
+ * their name and their figures, then the heroes they played with their games won and lost and their MVPs, their season by
  * stage and the teams they met. Each row opens its games underneath, one row at a time; a hero's also tells the heroes
  * met in the lane. The games themselves open from the head.
  */
@@ -170,12 +158,9 @@ export function StatsPlayer({
   const person = view.content.players[line.playerId]
   const name = person?.nickname || text("Chưa rõ tên", "Name not known")
   const team = line.teamId ? view.content.teams[line.teamId] : undefined
-  const number = (value: number) => value.toLocaleString(languageTag)
   const games = (count: number) => gamesText(count, text, languageTag)
   const scope = period?.key
   const played = useMemo(() => seasonGames(feed, line.playerId), [feed, line.playerId])
-  const tally = useMemo(() => seasonTally(played), [played])
-  const told = speaksFor(tally.scored, tally.games)
   const [open, setOpen] = useEntryState<string | null>(`player-row:${line.playerId}`, first)
   const row = (key: string) => ({
     id: `player-row-${key}`,
@@ -219,50 +204,7 @@ export function StatsPlayer({
             </h2>
           </div>
         </div>
-        <div className="tn-player-figures" data-told={told || undefined}>
-          {told && (
-            <>
-              {scoreParts(tally, text, languageTag).map(({ key, name, value, tip }) => (
-                <Figure key={key} value={value} unit={name} tip={tip} />
-              ))}
-              <span className="tn-player-figure">
-                <b>
-                  <Kda numbers={tally} />
-                </b>
-                <small>
-                  <KdaWord />
-                </small>
-              </span>
-            </>
-          )}
-          <Figure
-            value={number(line.games)}
-            unit={text("ván", "games")}
-            tip={text(`Chơi ${number(line.games)} ván`, `Played ${number(line.games)} games`)}
-          />
-          <Figure
-            value={`${number(line.wins)}–${number(line.games - line.wins)}`}
-            unit={text("thắng–thua", "won–lost")}
-            tip={text(
-              `Thắng ${number(line.wins)}, thua ${number(line.games - line.wins)} ván`,
-              `Won ${number(line.wins)}, lost ${number(line.games - line.wins)} games`,
-            )}
-          />
-          <Figure
-            value={number(line.mvps)}
-            unit="MVP"
-            tip={text(`MVP ở ${number(line.mvps)} ván`, `MVP in ${number(line.mvps)} games`)}
-          />
-          <Figure
-            value={number(heroes.length)}
-            unit={text("tướng", "heroes")}
-            tip={text(`${number(heroes.length)} tướng khác nhau`, `${number(heroes.length)} different heroes`)}
-          />
-          <Link className="tn-player-games" to={statsHref(view.id, { question: { player: line.playerId }, scope })}>
-            {text(`Xem ${number(line.games)} ván`, `See ${number(line.games)} games`)}
-            <StreamIcon name="chevronRight" size={15} />
-          </Link>
-        </div>
+        <PlayerFigures data={data} season={season} games={played} />
         <PlayerForm games={played} />
       </Stage>
       <Section title={text("Tướng đã chơi", "Heroes played")} rank="part">

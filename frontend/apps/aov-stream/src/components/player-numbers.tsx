@@ -6,10 +6,12 @@ import { perGame, speaksFor } from "../lib/end-stats"
 import { gamesText } from "../lib/feed-words"
 import { kdaRule, scoreParts } from "../lib/score-words"
 import { statsHref } from "../lib/statistics-routes"
+import { peersText, type StandingFigure } from "../lib/standing"
 import { playerStatisticsQuery } from "../lib/tournament-api"
 import { FoldButton } from "./fold-button"
 import { RecordedCompetitionName } from "./competition-name"
 import { Kda, ScorePerGame, useFigures } from "./score-per-game"
+import { StatLevel } from "./stat-level"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
 import { Tip } from "./stream-tip"
@@ -28,7 +30,16 @@ function useOver() {
 }
 
 /** A figure of the whole; `rule` says how it is worked out, and one that is not `shown` is left out. */
-type Tile = { key: string; name: string; rule?: string; value: ReactNode; tip?: string; shown?: boolean }
+type Tile = {
+  key: string
+  name: string
+  rule?: string
+  value: ReactNode
+  tip?: string
+  shown?: boolean
+  /** What it is set against the others of the lane by. */
+  standing?: StandingFigure
+}
 
 /** Which figures the player's games tell: the lists keep a column for each of these. */
 type Told = { kda: boolean; dealt: boolean }
@@ -127,7 +138,7 @@ export function PlayerNumbers({
   const query = useQuery(playerStatisticsQuery(playerId))
   const statistics = query.data
   if (!statistics || !statistics.total.games) return null
-  const { total, heroes, competitions } = statistics
+  const { total, heroes, competitions, peers } = statistics
   const scored = speaksFor(total.scored, total.games)
   const dealt = speaksFor(total.dealtGames, total.games)
   const taken = speaksFor(total.takenGames, total.games)
@@ -135,8 +146,15 @@ export function PlayerNumbers({
   const say = (count: number) => gamesText(count, text, languageTag)
   // What the end screens tell comes first: it is what a player is weighed by.
   const tiles: Tile[] = [
-    ...scoreParts(total, text, languageTag).map((part) => ({ ...part, shown: scored })),
-    { key: "kda", name: "KDA", rule: kdaRule(text), value: <Kda numbers={total} />, shown: scored },
+    ...scoreParts(total, text, languageTag).map((part): Tile => ({ ...part, shown: scored, standing: part.key })),
+    {
+      key: "kda",
+      name: "KDA",
+      standing: "kda" as const,
+      rule: kdaRule(text),
+      value: <Kda numbers={total} />,
+      shown: scored,
+    },
     {
       key: "dealt",
       name: text("Sát thương gây ra / ván", "Damage dealt per game"),
@@ -160,6 +178,12 @@ export function PlayerNumbers({
       value: competitions.length.toLocaleString(languageTag),
     },
   ].filter((tile) => tile.shown !== false)
+  const note = [
+    (scored || dealt || taken) &&
+      read < total.games &&
+      text(`số cuối ván từ ${say(read)}`, `end of game numbers from ${say(read)}`),
+    scored && peers && text(`so với ${peersText(peers, text)}`, `set against ${peersText(peers, text)}`),
+  ].filter(Boolean)
   // Three numbers with strokes between them say nothing by themselves, so each list names them once over its lines.
   const head = (id: string, title: string) => (
     <div className="pn-head">
@@ -173,12 +197,7 @@ export function PlayerNumbers({
   )
   return (
     <section className={`pn ${className}`}>
-      {heading(
-        text("Thống kê thi đấu", "Match statistics"),
-        (scored || dealt || taken) && read < total.games
-          ? text(`số cuối ván từ ${say(read)}`, `end of game numbers from ${say(read)}`)
-          : null,
-      )}
+      {heading(text("Thống kê thi đấu", "Match statistics"), note.length ? note.join(", ") : null)}
       <dl className="pn-tiles" data-count={tiles.length}>
         {tiles.map((tile) => (
           <Tip key={tile.key} label={tile.tip}>
@@ -188,6 +207,11 @@ export function PlayerNumbers({
                 {tile.rule && <small>{tile.rule}</small>}
               </dt>
               <dd>{tile.value}</dd>
+              {tile.standing && peers && (
+                <dd className="pn-level" data-level-row={tile.key === "kda" || undefined}>
+                  <StatLevel peers={peers} figure={tile.standing} />
+                </dd>
+              )}
             </div>
           </Tip>
         ))}

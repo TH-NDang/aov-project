@@ -40,6 +40,10 @@
 .pn-tiles dt::first-letter {
   text-transform: uppercase;
 }
+.pn-tiles > div > .pn-level {
+  font-size: 12px;
+  line-height: 16px;
+}
 .pn-tiles small {
   margin-left: 8px;
   font-size: 12px;
@@ -81,10 +85,12 @@
   }
   /* A line of its own, with room for how it is worked out beside its number. */
   .pn-tiles > div[data-tile="kda"]:nth-child(n) {
-    display: flex;
     grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
+  }
+  .pn-tiles > [data-tile="kda"] > .pn-level {
+    grid-column: 1 / -1;
   }
 }
 .pn-lists {
