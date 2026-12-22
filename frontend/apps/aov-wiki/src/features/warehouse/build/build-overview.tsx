@@ -1,7 +1,6 @@
 import type { ReactNode } from "react"
 import { ArcanaPageCard } from "@aov/ui/components/arcana-page-card"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
-import { ARCANA_PAGE_SLOTS } from "@aov/ui/lib/arcana-page"
 import { arcanaPageLevel, arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
 import { PRIMARY_SLOTS } from "@aov/ui/lib/enchantment-set"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
@@ -15,7 +14,7 @@ import {
   type WarehouseEntry,
   type WarehouseKind,
 } from "../../../lib/warehouse-types"
-import { ARCANA_COLORS, type WarehouseEnchantment, type WarehouseItem, type WarehouseSpell } from "../use-item-catalog"
+import { type WarehouseEnchantment, type WarehouseItem, type WarehouseSpell } from "../use-item-catalog"
 import { arcanaStatName } from "../warehouse-arcana"
 import { WarehouseArtwork } from "../warehouse-artwork"
 import { byColor, readArcanaPage, statsOf } from "./arcana-page-model"
@@ -209,7 +208,6 @@ export function BuildOverview({
   const set = (query.set ?? "").split(",").flatMap((code) => catalog.enchantment.get(code) ?? [])
   const { arcana, pool, tier } = catalog.arcana
   const page = byColor(readArcanaPage(query.slots, arcana), arcana)
-  const placed = page.reduce((total, piece) => total + piece.count, 0)
   const spell = query.spell ? catalog.spell.get(query.spell) : undefined
 
   return (
@@ -239,18 +237,7 @@ export function BuildOverview({
         <EnchantmentSide side="secondary" entries={set.slice(PRIMARY_SLOTS.length)} branches={catalog.branches} />
       </Part>
       <div className="wiki-build-overview-pair">
-        <Part
-          part="arcana"
-          empty={!placed}
-          onEdit={onEdit}
-          tally={
-            placed > 0 && (
-              <small>
-                {placed}/{ARCANA_PAGE_SLOTS * ARCANA_COLORS.length}
-              </small>
-            )
-          }
-        >
+        <Part part="arcana" empty={!page.length} onEdit={onEdit}>
           <ArcanaPageCard
             level={arcanaPageLevel(page, () => tier)}
             totals={arcanaPageTotals(page, statsOf(arcana))}
