@@ -74,6 +74,24 @@ function DashedWire({ points, marker }: { points: Point[]; marker: string }) {
 }
 
 /**
+ * Where a card lies on the board as it is laid out, whatever moves it for the moment: a column that slides in is
+ * already measured at the place it comes to rest, so its wires never aim at a card in passing.
+ */
+function placeOnBoard(card: HTMLElement, board: HTMLElement): CardRect {
+  let left = 0
+  let top = 0
+  for (let part: HTMLElement | null = card; part && part !== board; part = part.offsetParent as HTMLElement | null) {
+    left += part.offsetLeft
+    top += part.offsetTop
+    if (part !== card) {
+      left += part.clientLeft
+      top += part.clientTop
+    }
+  }
+  return { left, right: left + card.offsetWidth, top, bottom: top + card.offsetHeight }
+}
+
+/**
  * The wires of the selected item's recipe, routed between the cards as the board lays them out, and measured again
  * when a card or the board changes size, or when the cards move. The wires from one card are routed as one tree in that
  * card's own lane, so they share one line that branches; wires into one card meet in its lane, a true merge. Different
@@ -111,15 +129,8 @@ export function useRecipeWires({
     let previousGeometry = ""
     function measure() {
       if (!element) return
-      const bounds = element.getBoundingClientRect(),
-        nodes = [...element.querySelectorAll<HTMLElement>("[data-item-node]")]
-      const rect = (r: DOMRect): CardRect => ({
-        left: r.left - bounds.left,
-        right: r.right - bounds.left,
-        top: r.top - bounds.top,
-        bottom: r.bottom - bounds.top,
-      })
-      const rects = nodes.map((node) => rect(node.getBoundingClientRect()))
+      const nodes = [...element.querySelectorAll<HTMLElement>("[data-item-node]")]
+      const rects = nodes.map((node) => placeOnBoard(node, element))
       const geometry = JSON.stringify(rects)
       if (geometry === previousGeometry) return
       previousGeometry = geometry
@@ -253,6 +264,8 @@ export function RecipeWires({
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   markerEnd={`url(#${marker})`}
+                  // One unit from end to end, so a page can draw a wire of any length in with one animation.
+                  pathLength={1}
                   data-recipe-line="direct"
                 />
               ) : (

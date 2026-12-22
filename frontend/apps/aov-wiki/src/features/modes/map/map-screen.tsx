@@ -1,91 +1,79 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { Link, useSearchParams } from "react-router"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import {
   CATEGORIES,
-  clock,
+  CATEGORY_NAMES,
   markers,
   objectsIn,
-  refOf,
+  placeCallouts,
   resolveRef,
   timelineEnd,
   type Category,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
-import { GameFrame } from "../../../components/game-frame"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { PublicMap } from "../mode-api"
 import { MapBoard } from "./map-board"
 import { MapCodex } from "./map-codex"
-import { goToPart, mapParts, MapContents, partId, partName, useReadPart } from "./map-contents"
 import { MapDetails } from "./map-details"
-import { AreasToggle, LaneChooser, MapReminder, PartTitle } from "./map-parts"
-import { TempoMomentCard, TempoRail } from "./map-tempo"
-import { readAutoShow, useMatchClock, writeAutoShow } from "./use-match-clock"
+import { MapFilter } from "./map-filter"
+import { MapMatch } from "./map-match"
+import { MapReminder } from "./map-parts"
+import { useMatchClock } from "./use-match-clock"
 import "./map-screen.css"
 
 const ALL = new Set<Category>(CATEGORIES)
 const STRUCTURES = new Set<Category>(["STRUCTURE"])
-/** How far down the window a part counts as read: under the header and the contents bar. */
-const READING_LINE = 150
-
-/** What the board shows: every place, the lanes, or where the chosen mark of the match happens. */
-type BoardView = "map" | "lanes" | "tempo"
 
 /**
- * The whole map on one page: a contents bar, the board, and the parts in order (the kinds of places, the lanes, the
- * match tempo). Wide screens keep the bar and the board in view beside the parts and let the board follow the part
- * being read; phones give the lanes and the tempo a board of their own.
+ * The whole map on one page with one scroll: what the board shows, the board, and beside it (under it on phones) the
+ * match by its marks or, in the same place, everything about the chosen place; then every kind of place over the whole
+ * width. Nothing lies over the page and nothing scrolls inside it.
  */
 export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const { href } = useWikiContext()
   const text = useWikiText()
-  const wide = usePageLayout() === "wide"
   const [params, setParams] = useSearchParams()
   const { content, images } = map
-  const at = params.get("at")
   const [showAreas, setShowAreas] = useState(false)
-  const [autoShow, setAutoShow] = useState(readAutoShow)
+  const [kind, setKind] = useState<Category | null>(null)
   const [reminder, setReminder] = useState<TempoMoment | null>(null)
   // The object the codex points at, lit on the board.
   const [glow, setGlow] = useState<string | null>(null)
   const end = timelineEnd(content.tempo)
-  const parts = useMemo(() => mapParts(content), [content])
-  const read = useReadPart(parts, READING_LINE)
 
-  const update = (changes: Record<string, string | null>) =>
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current)
-        for (const [key, value] of Object.entries(changes)) {
-          if (value == null) next.delete(key)
-          else next.set(key, value)
-        }
-        return next
-      },
-      { replace: true },
-    )
+  const at = params.get("at")
+  const chosen = resolveRef(content, at)
+  const moment = content.tempo.find((candidate) => String(candidate.seconds) === params.get("t")) ?? null
 
-  // Links from before the page was one page name a tab: land on its part, then drop the word from the address.
+  const update = useCallback(
+    (changes: Record<string, string | null>) =>
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          for (const [key, value] of Object.entries(changes)) {
+            if (value == null) next.delete(key)
+            else next.set(key, value)
+          }
+          return next
+        },
+        { replace: true },
+      ),
+    [setParams],
+  )
+
+  // Links from when the lanes had a choice of their own and the parts a name in the address.
+  const oldLane = params.get("lane")
   const oldTab = params.get("tab")
   useEffect(() => {
-    if (!oldTab) return
-    if (oldTab === "lanes" || oldTab === "tempo") goToPart(oldTab)
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current)
-        next.delete("tab")
-        return next
-      },
-      { replace: true },
-    )
-  }, [oldTab, setParams])
+    if (oldLane == null && oldTab == null) return
+    update({ tab: null, lane: null, ...(oldLane && !at ? { at: oldLane } : {}) })
+  }, [oldLane, oldTab, at, update])
 
-  const matchClock = useMatchClock(content.tempo, end, (moment) => {
-    if (!autoShow) return
-    setReminder(moment)
-    update({ t: String(moment.seconds) })
+  const matchClock = useMatchClock(content.tempo, end, (reached) => {
+    update({ t: String(reached.seconds) })
+    // The mark opens in its row by itself; while a place stands there instead, a note on the board says so.
+    setReminder(chosen ? reached : null)
   })
   useEffect(() => {
     if (!reminder) return
@@ -93,185 +81,160 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     return () => window.clearTimeout(timer)
   }, [reminder])
 
-  const chosen = resolveRef(content, at)
-  const pick = (ref: string) => update({ at: ref === at ? null : ref })
-  const close = () => update({ at: null })
-  const chosenMoment =
-    content.tempo.find((moment) => String(moment.seconds) === params.get("t")) ?? content.tempo[0] ?? null
-  const laneRef = resolveRef(content, params.get("lane"))
-  const chosenLane =
-    laneRef?.kind === "lane" ? laneRef.lane : chosen?.kind === "lane" ? chosen.lane : (content.lanes[0] ?? null)
-  const details =
-    chosen && chosen.kind !== "lane" ? (
-      <MapDetails content={content} images={images} chosen={chosen} onPick={pick} named={wide} />
-    ) : null
-
+  const stage = useRef<HTMLDivElement>(null)
+  const side = useRef<HTMLDivElement>(null)
+  const opener = useRef<Element | null>(null)
+  // How far down the page the reader was in the list when they opened a place from it; null when opened at the board.
+  const [readFrom, setReadFrom] = useState<number | null>(null)
+  const open = (ref: string) => {
+    if (!chosen) opener.current = document.activeElement
+    update({ at: ref })
+    // The place opens beside the board, which may have scrolled away above.
+    const top = stage.current
+    if (top && top.getBoundingClientRect().top < parseFloat(getComputedStyle(top).scrollMarginTop))
+      top.scrollIntoView({ block: "start" })
+  }
+  const openFromList = (ref: string) => {
+    setReadFrom(window.scrollY)
+    open(ref)
+  }
+  const returnTo = useRef<number | null>(null)
+  const close = () => {
+    returnTo.current = readFrom
+    setReadFrom(null)
+    update({ at: null })
+  }
+  const isOpen = !!chosen
+  const wasOpen = useRef(isOpen)
+  useLayoutEffect(() => {
+    if (wasOpen.current && !isOpen) {
+      if (returnTo.current != null) window.scrollTo(0, returnTo.current)
+      returnTo.current = null
+      const back = opener.current?.isConnected ? (opener.current as HTMLElement) : side.current
+      back?.focus({ preventScroll: true })
+    }
+    wasOpen.current = isOpen
+  }, [isOpen])
   useEffect(() => {
-    if (!wide || !details) return
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && close()
+    if (!isOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      // In the site's search the key belongs to the search.
+      const typing = event.target instanceof HTMLInputElement
+      if (event.key === "Escape" && !event.defaultPrevented && !typing) close()
+    }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   })
 
+  /** A place lights itself, a lane its road and an open mark the places it speaks of; otherwise the kinds decide. */
+  const view = chosen?.kind === "lane" ? "lanes" : !chosen && moment ? "tempo" : "map"
+  const lane = chosen?.kind === "lane" ? chosen.lane : null
+  const area = chosen?.kind === "area" ? chosen.area : null
+  // A later form has no place of its own: the board points at its family's.
+  const selected = chosen?.kind === "object" && !chosen.spot ? chosen.head.code : at
+  const shownMoment = view === "tempo" ? moment : null
+
   // Kept between renders, so the ticking match clock does not make the board place its names again.
+  const callouts = useMemo(() => placeCallouts(content, shownMoment?.callouts ?? []), [content, shownMoment])
   const everything = useMemo(() => markers(content, ALL), [content])
   const structures = useMemo(() => markers(content, STRUCTURES), [content])
-  const calloutRefs = new Set(
-    (chosenMoment?.callouts ?? []).flatMap((callout) =>
-      callout.objectCode ? [callout.objectCode, refOf(callout.objectCode, callout.spotKey)] : [],
-    ),
-  )
-  const inArea = chosen?.kind === "area" ? new Set(objectsIn(content, chosen.area).map((found) => found.code)) : null
-
-  const boardFor = (view: BoardView, overlay?: ReactNode) => {
-    const drawn = view === "lanes" ? structures : everything
-    const faint = (marker: (typeof drawn)[number]) =>
-      view === "lanes" ||
-      (view === "tempo"
-        ? !calloutRefs.has(marker.ref) && !calloutRefs.has(marker.object.code)
-        : !!inArea && !inArea.has(marker.object.code))
-    return (
-      <MapBoard
-        content={content}
-        images={images}
-        markers={drawn}
-        selected={view === "lanes" ? (chosenLane?.code ?? null) : view === "tempo" ? null : at}
-        onPick={(ref) => (resolveRef(content, ref)?.kind === "lane" ? update({ lane: ref }) : pick(ref))}
-        showAreas={view === "map" && showAreas}
-        highlightArea={view === "map" && chosen?.kind === "area" ? chosen.area : null}
-        highlightLane={view === "lanes" ? chosenLane : null}
-        laneMarks={view === "lanes"}
-        callouts={view === "tempo" ? (chosenMoment?.callouts ?? []) : []}
-        dimmed={new Set(drawn.filter(faint).map((marker) => marker.ref))}
-        glow={view === "map" ? glow : null}
-      >
-        {overlay}
-      </MapBoard>
-    )
+  const drawn = view === "lanes" ? structures : everything
+  const calledOut = new Set(callouts.map((callout) => callout.ref))
+  const inArea = area && new Set(objectsIn(content, area).map((found) => found.code))
+  const faint = ({ ref, object }: (typeof drawn)[number]) => {
+    if (view === "lanes") return true
+    if (view === "tempo") return !calledOut.has(ref)
+    if (inArea) return !inArea.has(object.code)
+    return !!kind && object.category !== kind && selected !== ref && selected !== object.code
   }
 
-  const reminderNote = reminder && (
-    <MapReminder
-      moment={reminder}
-      onOpen={() => {
-        update({ t: String(reminder.seconds) })
-        goToPart("tempo")
-        setReminder(null)
-      }}
-      onClose={() => setReminder(null)}
-    />
-  )
-  const areasToggle = content.areas.length > 0 && <AreasToggle on={showAreas} onChange={setShowAreas} />
-
-  const lanesPart = content.lanes.length > 0 && (
-    <section id={partId("lanes")} className="wiki-map-part" aria-labelledby={`${partId("lanes")}-title`}>
-      <PartTitle id={`${partId("lanes")}-title`}>{text(...partName("lanes"))}</PartTitle>
-      {!wide && <div className="wiki-map-compact-board">{boardFor("lanes")}</div>}
-      <LaneChooser
-        lanes={content.lanes}
-        chosen={chosenLane?.code ?? null}
-        onPick={(laneCode) => update({ lane: laneCode })}
-      />
-      {chosenLane && (
-        <MapDetails content={content} images={images} chosen={{ kind: "lane", lane: chosenLane }} onPick={pick} />
-      )}
-    </section>
-  )
-
-  const tempoPart = content.tempo.length > 0 && (
-    <section id={partId("tempo")} className="wiki-map-part" aria-labelledby={`${partId("tempo")}-title`}>
-      <PartTitle id={`${partId("tempo")}-title`}>{text(...partName("tempo"))}</PartTitle>
-      {!wide && <div className="wiki-map-compact-board">{boardFor("tempo", reminderNote)}</div>}
-      <TempoRail
-        tempo={content.tempo}
-        end={end}
-        chosen={chosenMoment}
-        onChoose={(moment) => update({ t: String(moment.seconds) })}
-        matchClock={matchClock}
-        autoShow={autoShow}
-        onAutoShow={(on) => {
-          setAutoShow(on)
-          writeAutoShow(on)
-        }}
-      />
-      {chosenMoment && <TempoMomentCard moment={chosenMoment} />}
-    </section>
-  )
-
-  const heading = (
-    <header className="wiki-map-heading">
-      <h1>{content.name || text("Bản đồ", "Map")}</h1>
-      <p>
-        <Link to={href(`/modes/${encodeURIComponent(code)}`)}>{map.modeName}</Link>
-        {matchClock.running && read !== "tempo" && (
-          <button type="button" className="wiki-map-heading-clock" onClick={() => goToPart("tempo")}>
-            {clock(matchClock.seconds)}
-          </button>
-        )}
-      </p>
-    </header>
-  )
-  const codex = <MapCodex content={content} images={images} onPick={pick} onHover={setGlow} />
-
-  if (wide) {
-    const view: BoardView = read === "lanes" ? "lanes" : read === "tempo" ? "tempo" : "map"
-    return (
-      <div className="wiki-map-page" data-layout="wide">
-        {heading}
-        <MapContents parts={parts} read={read} end={view === "map" && areasToggle} />
-        <div className="wiki-map-stage">
-          <div className="wiki-map-stage-board">{boardFor(view, reminderNote)}</div>
-          <div className="wiki-map-parts">
-            {details && (
-              <div className="wiki-map-sheet-anchor">
-                <div className="wiki-map-sheet">
-                  <GameFrame as="section" aria-label={text("Chi tiết", "Details")}>
-                    <div className="wiki-map-sheet-body">{details}</div>
-                  </GameFrame>
-                  <button
-                    type="button"
-                    className="wiki-map-sheet-close"
-                    aria-label={text("Đóng", "Close")}
-                    title={text("Đóng", "Close")}
-                    onClick={close}
-                  >
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="m6 6 12 12M18 6 6 18" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            )}
-            {codex}
-            {lanesPart}
-            {tempoPart}
-          </div>
-        </div>
-      </div>
-    )
+  /** Brings the board back to its places, when a lane, an area or a mark has lit it another way. */
+  const showPlaces = () => {
+    if (view !== "map" || area) update({ at: null, t: null })
   }
 
   return (
-    <div className="wiki-map-page" data-layout="compact">
-      {heading}
-      <div className="wiki-map-compact-board">{boardFor("map")}</div>
-      {areasToggle}
-      <MapContents parts={parts} read={read} />
-      <div className="wiki-map-parts">
-        {codex}
-        {lanesPart}
-        {tempoPart}
+    <div className="wiki-map-page">
+      <header className="wiki-map-heading">
+        <h1>{content.name || text("Bản đồ", "Map")}</h1>
+        <Link to={href(`/modes/${encodeURIComponent(code)}`)}>{map.modeName}</Link>
+      </header>
+      <MapFilter
+        content={content}
+        shown={view === "map" && !area ? kind : undefined}
+        onShow={(next) => {
+          setKind(next)
+          showPlaces()
+        }}
+        areas={showAreas && view === "map"}
+        onAreas={(on) => {
+          setShowAreas(on)
+          if (view !== "map") showPlaces()
+        }}
+      />
+      <div className="wiki-map-stage" ref={stage}>
+        <div className="wiki-map-stage-board">
+          <MapBoard
+            content={content}
+            images={images}
+            markers={drawn}
+            selected={view === "tempo" ? null : view === "lanes" ? (lane?.code ?? null) : selected}
+            onPick={(ref) => (ref === at || ref === selected ? close() : open(ref))}
+            showAreas={view === "map" && showAreas}
+            highlightArea={area}
+            highlightLane={lane}
+            laneMarks={view === "lanes"}
+            callouts={callouts}
+            dimmed={new Set(drawn.filter(faint).map((marker) => marker.ref))}
+            glow={view === "map" ? glow : null}
+          >
+            {reminder && chosen && (
+              <MapReminder
+                moment={reminder}
+                onOpen={() => {
+                  setReadFrom(null)
+                  update({ at: null, t: String(reminder.seconds) })
+                  setReminder(null)
+                }}
+                onClose={() => setReminder(null)}
+              />
+            )}
+          </MapBoard>
+        </div>
+        <div className="wiki-map-side" ref={side} tabIndex={-1}>
+          {chosen ? (
+            <MapDetails
+              content={content}
+              images={images}
+              chosen={chosen}
+              onPick={(ref) => ref !== at && open(ref)}
+              onClose={close}
+              wayBack={
+                readFrom != null && chosen.kind === "object"
+                  ? text(...CATEGORY_NAMES[chosen.object.category])
+                  : text("Diễn biến trận", "The match")
+              }
+            />
+          ) : (
+            <MapMatch
+              tempo={content.tempo}
+              lanes={content.lanes}
+              end={end}
+              open={moment}
+              onOpen={(next) => update({ t: next ? String(next.seconds) : null })}
+              matchClock={matchClock}
+              onLane={open}
+            />
+          )}
+        </div>
       </div>
-      <PublicDrawer open={!!details} onOpenChange={(open) => !open && close()}>
-        <PublicDrawerContent aria-describedby={undefined} title={chosenTitle(chosen)}>
-          {details}
-        </PublicDrawerContent>
-      </PublicDrawer>
+      <MapCodex
+        content={content}
+        images={images}
+        onPick={openFromList}
+        onHover={setGlow}
+        chosen={chosen?.kind === "object" ? chosen.object.code : null}
+      />
     </div>
   )
-}
-
-function chosenTitle(chosen: ReturnType<typeof resolveRef>) {
-  if (!chosen) return undefined
-  return chosen.kind === "object" ? chosen.object.name : chosen.kind === "area" ? chosen.area.name : chosen.lane.name
 }

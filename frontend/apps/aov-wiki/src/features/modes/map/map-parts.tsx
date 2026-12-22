@@ -4,7 +4,7 @@ import { LaneMark } from "@aov/ui/components/battle-map-glyph"
 import { clock, type MapLane, type TempoMoment } from "@aov/ui/lib/battle-map"
 import "./map-parts.css"
 
-/** The heading of a part of the page, with a gold line running out to the right. */
+/** The heading of a kind of places. */
 export function PartTitle({ id, children }: { id: string; children: ReactNode }) {
   return (
     <h2 id={id} className="wiki-map-part-title">
@@ -13,23 +13,19 @@ export function PartTitle({ id, children }: { id: string; children: ReactNode })
   )
 }
 
-/** The switch that draws every area's outline and name on the board. */
-export function AreasToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
-  const text = useWikiText()
-  return (
-    <button type="button" className="wiki-map-areas-toggle" aria-pressed={on} onClick={() => onChange(!on)}>
-      {text("Hiện khu vực", "Show areas")}
-    </button>
-  )
+/** A lane without the word for lane in front, which the row's heading already says. */
+const laneShort = (name: string) => {
+  const word = name.replace(/^Đường /, "")
+  return word.charAt(0).toUpperCase() + word.slice(1)
 }
 
-/** The lanes and roles as a row of plates. */
-export function LaneChooser({
+/** The lanes and roles, one plate each under its mark. */
+export function LaneRow({
   lanes,
   chosen,
   onPick,
 }: {
-  lanes: MapLane[]
+  lanes: readonly MapLane[]
   chosen: string | null
   onPick: (code: string) => void
 }) {
@@ -37,15 +33,9 @@ export function LaneChooser({
   return (
     <div className="wiki-map-lanes" role="group" aria-label={text("Đường và vai trò", "Lanes and roles")}>
       {lanes.map((lane) => (
-        <button
-          type="button"
-          key={lane.code}
-          className="wiki-map-lane-choice"
-          aria-pressed={lane.code === chosen}
-          onClick={() => onPick(lane.code)}
-        >
-          <LaneMark lane={lane} size={18} />
-          {lane.name}
+        <button type="button" key={lane.code} aria-pressed={lane.code === chosen} onClick={() => onPick(lane.code)}>
+          <LaneMark lane={lane} size={20} />
+          {laneShort(lane.name)}
         </button>
       ))}
     </div>

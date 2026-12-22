@@ -1,6 +1,6 @@
 /**
- * Where the names on the battlefield board go (map-board.tsx). A big monster's name sits beside its marker, an area's
- * name somewhere over its area; each name takes the place that covers the fewest markers and names already placed, so
+ * Where the names on the battlefield board go (map-board.tsx). A big monster's name sits under its marker, a note of the
+ * match beside what it points at, an area's name somewhere over its area; each name takes the place that covers the fewest markers and names already placed, so
  * no name hides another one or a marker. Everything here is in pixels of the board's ground, from its top left corner.
  */
 
@@ -16,7 +16,10 @@ export interface Box extends Point {
 
 /** A name to place, with its measured size. */
 export type LabelSpec = { id: string; width: number; height: number } & (
-  { kind: "marker"; centre: Point; radius: number } | { kind: "area"; outline: readonly Point[] }
+  | { kind: "marker"; centre: Point; radius: number }
+  /** `leftward` when the note would run off the board on the right, so it opens to the left first. */
+  | { kind: "callout"; centre: Point; radius: number; leftward: boolean }
+  | { kind: "area"; outline: readonly Point[] }
 )
 
 /** What one square pixel of a name costs over a marker, over another name and off the board. */
@@ -73,7 +76,29 @@ export function placeLabels(
 
 /** The places a name may take, cheapest first, so the search stops once a place costs more than the best found. */
 function candidates(label: LabelSpec, step: number): Candidate[] {
-  return label.kind === "marker" ? besideMarker(label) : overArea(label, step)
+  if (label.kind === "marker") return besideMarker(label)
+  return label.kind === "callout" ? besideRing(label) : overArea(label, step)
+}
+
+/** Level with the ring on the side with room first, then lower or higher on that side, then the other side. */
+function besideRing({ centre, radius, leftward, width, height }: LabelSpec & { kind: "callout" }): Candidate[] {
+  const right = centre.x + radius + GAP
+  const left = centre.x - radius - GAP - width
+  const [first, second] = leftward ? [left, right] : [right, left]
+  const level = centre.y - height / 2
+  const low = centre.y
+  const high = centre.y - height
+  const places: [number, number, number][] = [
+    [first, level, 0],
+    [first, low, 20],
+    [first, high, 20],
+    [second, level, 60],
+    [second, low, 80],
+    [second, high, 80],
+    [centre.x - width / 2, centre.y + radius + GAP, 100],
+    [centre.x - width / 2, centre.y - radius - GAP - height, 100],
+  ]
+  return places.map(([x, y, cost]) => ({ box: { x, y, width, height }, cost }))
 }
 
 /** Below the marker first, then above, then the same shifted to one side, then beside it. */

@@ -43,7 +43,7 @@ const NO_ENTRIES: PublishedWarehouseRecord[] = []
 const NO_GROUPS: WarehouseGroup[] = []
 /** The entry of the catalog that is open, in whichever catalog is on screen. */
 const OPEN_ENTRY =
-  '.shop-item-select[aria-pressed="true"], :is(.wiki-item-row, .wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card)[aria-current="true"]'
+  '.shop-item-select[aria-pressed="true"], :is(.wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card)[aria-current="true"]'
 
 /**
  * What one version did in a section, counted by kind: "Buff 2 · Nerf 1". It renders only while the version menu is
@@ -84,7 +84,10 @@ export default function WarehousePage() {
     meta: undefined,
     enabled: onTest,
   })
-  const reading = catalog.isPending || (onTest && today.isPending)
+  // The item board is drawn per shop group, so the items wait for the groups too and cannot be shown without them.
+  const shop = kind === "items" ? metadata : null
+  const reading = catalog.isPending || (onTest && today.isPending) || !!shop?.isPending
+  const failed = [catalog, shop].filter((query) => query?.isError && !query.data)
   const entries = useMemo(() => {
     const read = catalog.data ?? NO_ENTRIES
     if (!onTest || !today.data || !groups.length) return read
@@ -175,7 +178,7 @@ export default function WarehousePage() {
     const board = itemView.category
     const next = new URLSearchParams(params)
     // Keep the board on a category that shows the item, so its recipe lines stay visible.
-    if (kind === "items" && itemView.layout === "shop") {
+    if (kind === "items") {
       const onBoard = positions.some((position) => position.categoryCode === board)
       const home = onBoard ? board : (entry.content.categoryCode ?? positions[0]?.categoryCode)
       if (home) next.set("group", home)
@@ -194,7 +197,7 @@ export default function WarehousePage() {
     hold(open)
     // An item opened from a link chose the board; the board stays on it once the item closes.
     const next = new URLSearchParams(params)
-    if (kind === "items" && itemView.layout === "shop" && itemView.category) next.set("group", itemView.category)
+    if (kind === "items" && itemView.category) next.set("group", itemView.category)
     void navigate({ pathname: warehousePath(kind), search: `?${next}` }, { replace: true })
   }
 
@@ -277,7 +280,7 @@ export default function WarehousePage() {
           itemView={itemView}
           loading={reading || metadata.isPending}
         />
-        {metadata.isError && (
+        {metadata.isError && !shop && (
           <div className="wiki-warehouse-notice" role="status">
             {text("Chưa tải được bộ lọc nhóm.", "Group filters could not be loaded.")}
             <button type="button" onClick={() => void metadata.refetch()}>
@@ -300,12 +303,16 @@ export default function WarehousePage() {
         <div className="wiki-warehouse-body" data-detail={wide && selectedId ? "" : undefined}>
           <div ref={main} className="wiki-warehouse-main">
             {reading ? (
-              <WarehouseSkeleton kind={kind} layout={itemView.preferred} />
-            ) : catalog.isError && !catalog.data ? (
+              <WarehouseSkeleton kind={kind} />
+            ) : failed.length ? (
               <div className="wiki-warehouse-empty wiki-mascot-state" role="status">
                 <h2>{text("Chưa tải được dữ liệu", "Data could not be loaded")}</h2>
                 <p>{text("Kiểm tra kết nối rồi thử lại.", "Check your connection and try again.")}</p>
-                <button type="button" onClick={() => void catalog.refetch()} disabled={catalog.isFetching}>
+                <button
+                  type="button"
+                  onClick={() => failed.forEach((query) => void query?.refetch())}
+                  disabled={failed.some((query) => query?.isFetching)}
+                >
                   {wikiText(scope.locale, "Thử lại", "Retry")}
                 </button>
               </div>

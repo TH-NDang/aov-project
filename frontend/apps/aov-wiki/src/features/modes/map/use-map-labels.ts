@@ -1,15 +1,20 @@
 import { useLayoutEffect, useState, type RefObject } from "react"
-import type { Category, MapArea, MapLane, Marker } from "@aov/ui/lib/battle-map"
+import type { Category, MapArea, MapLane, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
 import { placeLabels, type Box, type LabelSpec, type Point } from "./map-labels"
 
 /** A marker's face as a share of the board's --marker, by category (see map-board.css). */
-const FACE: Partial<Record<Category, number>> = { EPIC: 1.35, MECHANIC: 0.82 }
+const FACE: Partial<Record<Category, number>> = { EPIC: 1.42, STRUCTURE: 0.92, MONSTER: 0.82, MECHANIC: 0.64 }
 /** How far markers on one place fan out, in --marker (see .wiki-map-marker in map-board.css). */
 const FAN = 1.25
 
-/** The element id of a big monster's name and of an area's name, read back from `data-label`. */
+/** The element id of a big monster's name, of an area's name and of a callout, read back from `data-label`. */
 export const markerLabelId = (ref: string) => `marker:${ref}`
 export const areaLabelId = (code: string) => `area:${code}`
+export const calloutLabelId = (index: number) => `callout:${index}`
+
+/** The ring around a callout's own spot, as a share of the ground (its r in map-board.tsx), and around a marker, in px. */
+const RING = 0.034
+const MARKER_RING = 7
 
 /**
  * Places the names drawn over the ground (`[data-label]` elements of the board's field) so they cover no marker and no
@@ -22,6 +27,7 @@ export function useMapLabels(
   markers: readonly Marker[],
   areas: readonly MapArea[],
   lanes: readonly MapLane[],
+  callouts: readonly PlacedCallout[],
 ) {
   const [corners, setCorners] = useState<ReadonlyMap<string, Point> | null>(null)
 
@@ -60,6 +66,33 @@ export function useMapLabels(
         const element = elements.get(id)
         return element && element.offsetWidth > 0 ? { width: element.offsetWidth, height: element.offsetHeight } : null
       }
+      const rim = marker * 0.6
+      const board = { x: -rim, y: -rim, width: width + 2 * rim, height: height + 2 * rim }
+
+      // The notes of a mark come first and only keep off each other and what they point at: the rest is faint then.
+      const rings = callouts.map((callout) => {
+        const on = callout.ref ? centres.get(callout.ref) : undefined
+        return on
+          ? { centre: on.centre, radius: on.size / 2 + MARKER_RING }
+          : { centre: at(callout.x, callout.y), radius: RING * width }
+      })
+      const notes = callouts.flatMap((callout, index): LabelSpec[] => {
+        const id = calloutLabelId(index)
+        const measured = size(id)
+        // A note may be 42% of the board wide (map-board.css), so one right of the middle opens to the left.
+        return measured ? [{ kind: "callout", id, ...rings[index]!, leftward: callout.x > 55, ...measured }] : []
+      })
+      const noted = placeLabels(
+        board,
+        rings.map(({ centre, radius }) => square(centre, radius * 2)),
+        notes,
+        1,
+      )
+      for (const note of notes) {
+        const corner = noted.get(note.id)
+        if (corner) obstacles.push({ ...corner, width: note.width, height: note.height })
+      }
+
       const labels: LabelSpec[] = []
       for (const drawn of markers) {
         const measured = size(markerLabelId(drawn.ref))
@@ -85,11 +118,12 @@ export function useMapLabels(
           })
       }
 
-      const rim = marker * 0.6
-      const board = { x: -rim, y: -rim, width: width + 2 * rim, height: height + 2 * rim }
       const placed = placeLabels(board, obstacles, labels, Math.max(4, width / 80))
       const next = new Map(
-        [...placed].map(([id, corner]) => [id, { x: (corner.x / width) * 100, y: (corner.y / height) * 100 }]),
+        [...noted, ...placed].map(([id, corner]) => [
+          id,
+          { x: (corner.x / width) * 100, y: (corner.y / height) * 100 },
+        ]),
       )
       setCorners((current) => (sameCorners(current, next) ? current : next))
     }
@@ -99,7 +133,7 @@ export function useMapLabels(
     observer.observe(field)
     for (const element of field.querySelectorAll("[data-label]")) observer.observe(element)
     return () => observer.disconnect()
-  }, [fieldRef, markers, areas, lanes])
+  }, [fieldRef, markers, areas, lanes, callouts])
 
   return corners
 }

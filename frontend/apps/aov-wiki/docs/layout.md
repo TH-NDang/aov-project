@@ -33,8 +33,8 @@
   trong tấm mục lục mở từ header.
 - Mỗi trang danh sách mở bằng `CatalogHeading` (`src/layout/catalog-heading.tsx`): tiêu đề (`title`), tối đa một dòng mờ
   (`lead`), tối đa một nút hoặc phiên bản dữ liệu bên phải (`action`), và liên kết lên mục cha (`up`) cho trang con, cùng
-  kiểu với trang tướng, chế độ và bản cập nhật. Trang Bản đồ là một mục của sidebar nên không có liên kết lên; dòng tên
-  chế độ dưới tiêu đề dẫn tới chế độ. Trên compact phần này không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
+  kiểu với trang tướng, chế độ và bản cập nhật. Trang Bản đồ là một mục của sidebar nên không có liên kết lên; tên
+  chế độ cạnh tiêu đề dẫn tới chế độ. Trên compact phần này không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
   truyền `compact` để giữ lại.
 - Sau đầu trang là bộ lọc; tìm theo tên là việc của ô tìm chung trên header (`docs/header.md`), trang danh sách không
   có ô tìm riêng (chủ dự án, 12/12/2026). Trên compact bộ lọc là thanh lọc ghim dưới header (`WikiFilterBar` trong
@@ -331,22 +331,30 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   phù hiệu đầu tiên mỗi bậc, ánh sáng lần lượt lướt qua từng dải (trên compact là bốn cột ánh sáng không viền, mỗi cột một biểu tượng hệ và ba phù hiệu); Bảng ngọc là vòng ngọc
   lớn hơn chiều cao banner ở bên phải, ba màu loang ra nền; Phụ trợ là thanh kỹ năng. Bên dưới là hàng bộ lọc (Phụ trợ không có bộ lọc). Trên compact,
   đầu trang ghi Kho trang bị và bốn phần Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ là dãy tab dính bên dưới; bộ lọc là
-  thanh lọc chung ghim dưới header (`warehouse-filter-bar.tsx`): Trang bị có ô Nhóm, Chỉ số, Xếp theo (chỉ ở Danh sách)
-  và Kiểu xem (Sơ đồ / Danh sách); Bảng ngọc có ô Màu và Chỉ số; mỗi ô mở bảng trượt của riêng nhóm đó, ô ✕ ở cuối bỏ
-  mọi lựa chọn. Phù hiệu giữ hàng chip bốn hệ.
+  thanh lọc chung ghim dưới header (`warehouse-filter-bar.tsx`): Trang bị có sáu tab nhóm (hình trên tên) và ô Chỉ số;
+  Bảng ngọc có ô Màu và Chỉ số; ô Màu và Chỉ số mở bảng trượt của riêng nó. Bảng ngọc có ô ✕ ở cuối để bỏ mọi lựa
+  chọn; Trang bị hiện chip các chỉ số đang lọc ngay dưới thanh, bấm chip nào bỏ chỉ số đó, nên các tab không đổi chỗ.
+  Phù hiệu giữ hàng chip bốn hệ.
 - Chỉ đọc dữ liệu công khai từ bốn API `/items`, `/enchantments`, `/arcana`, `/spells`; phụ trợ cũ đọc thêm `/spells/archived`. Không gọi API admin, không đưa bản nháp vào danh mục. Mục chưa xuất bản có trạng thái trống rõ ràng.
 - Trang bị/phụ trợ chưa biết patch gốc có thể được xuất bản như dữ liệu nền chưa rõ patch khi nội dung đã đủ. Chi tiết hiển thị rõ trạng thái này, không ghi nhận thành thay đổi mới của mùa hiện tại. Bản cập nhật gắn patch thật được ưu tiên hơn dữ liệu nền; mục còn thiếu nội dung vẫn giữ nháp.
 - TanStack Query giữ cache danh mục 60 giây, metadata nhóm 5 phút, hủy request khi không còn dùng. Danh mục hiện nhỏ nên tải tiếp các trang 100 mục rồi lọc ở client. Dữ liệu đã tải vẫn giữ nếu cập nhật nền lỗi; có nút thử lại. Metadata ảnh có ngay trong map `media` của từng mục; ảnh byte tiếp tục tải lười qua URL phiên bản CDN.
-- Trang bị có hai kiểu xem, đổi bằng nút Sơ đồ / Danh sách trên thanh công cụ và lưu ở `layout`. Sơ đồ (`layout=shop`,
-  mặc định khi đủ rộng) giữ bố cục cửa hàng trong game; Danh sách (`layout=list`, mặc định dưới 768px vì sơ đồ cần ba
-  cột) xếp theo cấp, có thể sắp theo giá hoặc tên (`sort`). Danh sách hiện 36 hàng mỗi lượt và tải thêm khi cuộn; món
-  đang mở luôn nằm trong phần đã hiện.
-- Trong Sơ đồ, vị trí cột/hàng lấy từ dữ liệu shop, độc lập cấp trang bị; không tự đưa món cấp III sang cột III. Các vùng món hoàn chỉnh và nguyên liệu thuộc nhóm khác giữ đúng cột, có tên nhóm nguồn. Bấm một món là đọc được ngay, không cần thêm bước mở: đường ghép hiện trên sơ đồ (nguyên liệu trực tiếp nét liền đậm, quan hệ gián tiếp và món có thể tạo thành nét đứt mảnh và nhạt hơn, có mũi tên, nhịp nét đứt căn theo vị trí trên sơ đồ nên các đường chồng nhau vẫn liền mạch; các đường đi ra từ một thẻ chung một trục rồi mới tách nhánh, mỗi thẻ một làn riêng) đồng thời chi tiết hiện ra. Bấm lại món đó, vùng trống hoặc Escape hủy chọn. Đây là giao diện chỉ đọc, không có chốt nối hoặc kéo sửa công thức như admin.
+- Trang bị chỉ có sơ đồ cửa hàng như trong game, trên mọi màn hình (`item-board.tsx`); kiểu xem danh sách đã bỏ
+  (22/12/2026), tham số `layout` và `sort` của link cũ không còn tác dụng. Mỗi lúc sơ đồ hiện một nhóm (`group`): nhóm trong
+  địa chỉ, không có thì nhóm của món đang mở, không có nữa thì nhóm đầu. Sơ đồ cần danh sách nhóm nên chờ cả hai; một
+  trong hai lỗi thì hiện ô thử lại.
+- Đổi nhóm có chuyển động: vạch của tab đang chọn (`GlideMark`) trượt sang tab mới và đổi sang màu của nhóm đó, ba cột
+  của sơ đồ mới chạy vào từ phía tab mới còn sơ đồ cũ chạy ra phía ngược lại, cột trước cột sau (`item-board-turn.ts`).
+  Chỉ các cột chuyển động, dòng hướng dẫn đứng yên. Đường ghép vẽ dần từ nguyên liệu tới món khi chọn, sau khi các cột
+  đã đứng yên; vị trí thẻ đo theo bố cục (`placeOnBoard`) nên không lệch khi cột đang chạy. Trên compact vuốt ngang sơ đồ
+  để sang nhóm bên cạnh. Người đọc chọn giảm chuyển động thì sơ đồ đổi ngay.
+- Chi tiết món theo thứ tự: chỉ số, nội tại, mô tả trong game, rồi mới tới Ghép từ và Nâng cấp thành, sau đó là thay đổi
+  theo phiên bản và video.
+- Trong sơ đồ, vị trí cột/hàng lấy từ dữ liệu shop, độc lập cấp trang bị; không tự đưa món cấp III sang cột III. Các vùng món hoàn chỉnh và nguyên liệu thuộc nhóm khác giữ đúng cột, có tên nhóm nguồn. Bấm một món là đọc được ngay, không cần thêm bước mở: đường ghép hiện trên sơ đồ (nguyên liệu trực tiếp nét liền đậm, quan hệ gián tiếp và món có thể tạo thành nét đứt mảnh và nhạt hơn, có mũi tên, nhịp nét đứt căn theo vị trí trên sơ đồ nên các đường chồng nhau vẫn liền mạch; các đường đi ra từ một thẻ chung một trục rồi mới tách nhánh, mỗi thẻ một làn riêng) đồng thời chi tiết hiện ra. Bấm lại món đó, vùng trống hoặc Escape hủy chọn. Đây là giao diện chỉ đọc, không có chốt nối hoặc kéo sửa công thức như admin.
 - Thẻ món hiện chỉ số thật bằng icon và số. Dữ liệu trang bị đang để chỉ số ở dạng chữ trong mô tả (`+60 Công vật lý`, `Hơi thở rồng: ...`), nên `packages/ui/src/lib/item-description.ts` tách mô tả thành chỉ số, nội tại và lời dẫn khi hiển thị, không đổi dữ liệu đã lưu. Chỉ số có cấu trúc (`content.stats`) được ưu tiên nếu có; dòng không nhận dạng được vẫn hiện nguyên văn thành hiệu ứng. Từ ADR-033, món có dữ liệu có cấu trúc chia hai phần: "Chỉ số" là các dòng "+N" của mô tả (`content.stats`), "Từ hiệu ứng" là chỉ số mà hiệu ứng cho thêm (`content.effects[].grants`), ghi tên hiệu ứng, cách tăng, trần, thời gian. Hiệu ứng thứ n ghép với hiệu ứng thứ n của mô tả; bản dịch viết số hiệu ứng khác thì ghép theo mã tên, không khớp thì vẫn liệt kê chỉ số nhưng không ghi tên hiệu ứng. Bộ lọc chỉ số tính cả hai phần; thẻ món hiện thêm chỉ số hiệu ứng chỉ khi đó là một số cố định (như "+60 Tốc chạy" của giày).
 - Chip chỉ số lọc theo thứ người đọc cần mua (`stats`, ví dụ `stats=physical,crit`): chọn nhiều chip nghĩa là món phải
   có đủ các chỉ số đó, mỗi chip có số món sẽ còn lại và chip không còn kết quả được ẩn. Trên wide chip nằm thành một hàng
-  riêng dưới thanh công cụ, trên compact nằm trong bảng của ô Chỉ số. Sơ đồ làm mờ món không khớp nhưng giữ bố cục, Danh sách ẩn
-  hẳn.
+  riêng dưới thanh công cụ, trên compact nằm trong bảng của ô Chỉ số. Sơ đồ làm mờ món không khớp nhưng giữ bố cục; số món trên
+  mỗi tab nhóm là số còn khớp, nhóm không còn món nào thì mờ đi.
 - Phù hiệu có màu/icon từng hệ, đường nối liên tục từ biểu tượng hệ qua I–III. Bảng ngọc lọc như Trang bị: nút "Chỉ số" (trên compact là ô Chỉ số
   của thanh lọc) dùng chung các nhóm chỉ số của Trang bị (`stats=`), chọn được nhiều nhóm, mỗi nhóm có số ngọc sẽ còn lại, và trên
   wide các nhóm đã chọn hiện thành chip dưới thanh công cụ, dưới nữa là các chip màu (trên compact là ô Màu). Không có bộ lọc bậc. Mỗi bậc chia cột theo
@@ -523,6 +531,20 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   luôn là video đầu tiên khi mở khung xem. Chế độ ít dữ
   liệu có thêm bốn chế độ khác cùng nhóm để đi tiếp. Mọi tab dùng địa chỉ của chế độ làm canonical; chỉ trang chế độ được
   prerender.
+- Bản đồ chiến trường (`/map/:code`, `src/features/modes/map/`, chủ dự án chọn 22/12/2026) là một trang với đúng một
+  thanh cuộn: không gì nằm đè lên danh sách, không khung nào tự cuộn bên trong. Từ trên xuống:
+  - Hàng "Hiện trên bản đồ" (`map-filter.tsx`): Tất cả, từng loại (loại khác mờ đi) và "Tên khu vực" ở cuối hàng.
+  - Sân khấu (`map-screen.tsx`): bản đồ bên trái, đứng yên khi phần bên cạnh dài hơn nó; bên cạnh là diễn biến trận
+    (`map-match.tsx`) hoặc, ở đúng chỗ đó, chi tiết của nơi đang chọn (`map-details.tsx`). Diễn biến trận gồm đồng hồ,
+    một vạch kéo được, các mốc mở ngay tại hàng của mình, rồi năm đường. Đồng hồ chạy tới mốc nào thì mốc đó tự mở; đang
+    đọc chi tiết thì mốc báo bằng một dòng trên bản đồ. Đồng hồ đang chạy thì đọc mốc khác không làm nó đổi giờ.
+  - Các loại dùng hết bề ngang trang (`map-codex.tsx`): quái to, quái rừng, rồi lính cạnh công trình và cơ chế.
+  - Chọn một nơi từ danh sách thì trang lên lại bản đồ; nút quay lại trên chi tiết (hay phím Esc) trả đúng chỗ đang cuộn.
+  - Nơi đang chọn nằm ở `?at=` (mã vật thể, khu vực, đường, hoặc `mã.key`), mốc đang mở ở `?t=` (giây). Liên kết cũ có
+    `?tab=` và `?lane=` được đổi sang hai tham số này.
+  - Nền bản đồ tối và ít màu để các nơi nổi lên: quái to lớn nhất, bãi quái, trụ và cơ chế nhỏ hơn; vàng chỉ dành cho nơi
+    đang chọn. Chú thích của mốc khoanh chính ký hiệu nó nói tới (`placeCallouts`), và tránh nhau khi bản đồ hẹp
+    (`map-labels.ts`).
 - Cẩm nang Cờ Liên quân có các tab Tổng quan, Quân cờ, Phe & Nghề, Trang bị, Chúc phúc, Nhiệm vụ, Đội hình, Xếp đội hình,
   Phân tích (`auto-chess-guide.tsx`, mỗi tab một file `guide-*.tsx`). Trong lúc cẩm nang tải, tab giữ khung gồm tiêu đề,
   hàng điều khiển và lưới mục. Trên điện thoại ba bước "Mỗi hiệp" của Tổng quan là một hàng vuốt ngang, dừng từng

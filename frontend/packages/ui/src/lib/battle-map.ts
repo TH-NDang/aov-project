@@ -311,6 +311,32 @@ export function momentAt(tempo: readonly TempoMoment[], seconds: number) {
 export const crossed = <Mark extends { seconds: number }>(marks: readonly Mark[], from: number, to: number) =>
   to <= from ? [] : marks.filter((mark) => mark.seconds > from && mark.seconds <= to)
 
+/** A callout as the board draws it, with the marker it stands on. */
+export interface PlacedCallout extends MapCallout {
+  ref: string | null
+}
+
+/** How far from a place its callout may stand and still be about that place, in percent of the map. */
+const CALLOUT_REACH = 8
+
+/**
+ * The callouts of a mark as the board draws them. One that names an object standing where it points moves onto that
+ * marker, whose reference is then `ref`, so the note and the monster are one thing to the eye; a later form points at
+ * its family's place. The others, such as the way a wave takes, stay where they are with no marker.
+ */
+export function placeCallouts(content: MapContent, callouts: readonly MapCallout[]): PlacedCallout[] {
+  return callouts.map((callout) => {
+    const named = resolveRef(content, callout.objectCode)
+    if (named?.kind !== "object") return { ...callout, ref: null }
+    const { code, positions } = named.head
+    const away = (spot: MapPoint) => Math.hypot(spot.x - callout.x, spot.y - callout.y)
+    const spot = callout.spotKey
+      ? positions.find((candidate) => candidate.key === callout.spotKey)
+      : positions.filter((candidate) => away(candidate) <= CALLOUT_REACH).sort((a, b) => away(a) - away(b))[0]
+    return spot ? { ...callout, x: spot.x, y: spot.y, ref: refOf(code, spot.key) } : { ...callout, ref: null }
+  })
+}
+
 /** A time of the match when big monsters appear or change: the game's own words for them, and the first one's symbol. */
 export interface EpicCall {
   seconds: number
@@ -336,16 +362,6 @@ export function epicCalls(content: MapContent): EpicCall[] {
       { seconds: moment.seconds, labels: named.map((entry) => entry.label), glyph: named[0]!.object.glyph ?? null },
     ]
   })
-}
-
-/** The timeline's phases: each mark with a phase starts one that runs to the next such mark. */
-export function phases(tempo: readonly TempoMoment[], end: number) {
-  const starts = tempo.filter((moment) => moment.phase)
-  return starts.map((moment, index) => ({
-    name: moment.phase!,
-    from: moment.seconds,
-    to: starts[index + 1]?.seconds ?? end,
-  }))
 }
 
 /**
