@@ -121,15 +121,15 @@
   object-fit: cover;
 }
 
-/* A phone has no room for a column of group names: each group's name heads its chips, which take the full width. */
+/* A phone keeps the group's name beside its chips in a narrower column, so a group of one trait is one line. */
 @media (max-width: 899.98px) {
   .wiki-trait-line {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 92px minmax(0, 1fr);
     gap: 6px;
-    padding: 10px 0;
+    padding: 6px 0;
   }
   .wiki-trait-line-head {
-    min-height: 0;
+    min-height: 40px;
   }
   .wiki-trait-chip {
     min-height: 40px;

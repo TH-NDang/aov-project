@@ -1,7 +1,8 @@
 /* The hero's main stats as the game's attribute screen lists them: three to a row, the name small over the value, a
    thin rule between rows. The comparison with other heroes opens from the link under them. */
 .wiki-stat-panel {
-  margin-block: 16px 4px;
+  container: wiki-stats / inline-size;
+  min-width: 0;
 }
 /* On the overview board the stats sit on a panel of their own, like the board's other cards. */
 .wiki-stat-panel[data-framed] {
@@ -35,6 +36,37 @@
   min-width: 0;
   padding: 8px 0 9px;
   border-top: 1px solid var(--aov-line);
+}
+/* With room the title, the slider and the level share a line, and the stats another. */
+@container wiki-stats (min-width: 560px) {
+  .wiki-stat-panel-head > .wiki-stat-level {
+    flex: 1;
+    max-width: 420px;
+    margin: 0 4px 0 auto;
+  }
+  /* The title and the level stand level with the slider's track, over its numbers. */
+  .wiki-stat-panel-head {
+    align-items: flex-start;
+  }
+  .wiki-stat-panel-head > :not(.wiki-stat-level) {
+    line-height: 28px;
+  }
+  .wiki-stat-grid {
+    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  }
+  .wiki-stat-grid > div dd small {
+    display: block;
+    margin-inline-start: 0;
+  }
+}
+@container wiki-stats (max-width: 559.98px) {
+  .wiki-stat-panel-head {
+    flex-wrap: wrap;
+  }
+  .wiki-stat-panel-head > .wiki-stat-level {
+    order: 1;
+    width: 100%;
+  }
 }
 .wiki-stat-grid dt {
   font: var(--wiki-type-meta);
@@ -70,6 +102,11 @@
   font: var(--wiki-type-meta);
   margin-inline-start: 6px;
   color: var(--aov-muted);
+}
+.wiki-stat-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
 }
 /* The way to the comparison reads as a link under the numbers, so the overview keeps the numbers first. */
 .wiki-stat-open {

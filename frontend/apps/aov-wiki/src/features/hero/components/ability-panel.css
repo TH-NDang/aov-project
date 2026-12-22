@@ -3,7 +3,7 @@
  * varies, and beside it once the card is wide enough for two columns of text and numbers.
  */
 .wiki-skillbook .wiki-skill-read {
-  padding: 20px 22px;
+  padding: 16px 20px 18px;
   border-radius: var(--aov-radius-card);
   background: var(--aov-surface);
 }
@@ -83,31 +83,83 @@
 }
 .wiki-skill-read {
   container: wiki-skill-read / inline-size;
-  padding-top: 16px;
-}
-.wiki-skill-read header > div > span {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
 }
 .wiki-skill-read h3 {
   font: var(--wiki-type-section);
-  margin: 2px 0 0;
+  margin: 0 0 8px;
+}
+/* Under the tabs of a wide page the name is read in the chosen tab, a finger's width above. */
+.wiki-handbook:not(.wiki-handbook-compact) .wiki-skill-read:not([data-named]) h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wiki-skill-read h3 > small {
+  font: var(--wiki-type-meta);
+  margin-right: 8px;
+  color: var(--aov-muted);
+}
+/* The cooldown, the cost and the traits: one line of short facts before the text. */
+.wiki-skill-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 .wiki-skill-meta {
   font: var(--wiki-type-meta);
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 12px;
 }
 .wiki-skill-meta:empty {
   display: none;
 }
 .wiki-skill-meta > span {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
   padding: 4px 9px;
   background: var(--aov-bg);
   border-radius: var(--aov-radius-control);
   color: var(--aov-text-soft);
+}
+/* The whole kit: one card, an ability a row, its picture on the left and its text beside it. */
+.wiki-skill-whole {
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-surface);
+}
+.wiki-skillbook .wiki-skill-whole > .wiki-skill-read {
+  border-radius: 0;
+  background: none;
+}
+.wiki-skill-whole > .wiki-skill-read + .wiki-skill-read {
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-skill-read:has(> .wiki-skill-title-icon) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+/* A phone has no room for a column of pictures: the picture stands beside the name and the text takes the full width. */
+.wiki-handbook-compact .wiki-skill-read:has(> .wiki-skill-title-icon) {
+  display: block;
+  position: relative;
+}
+.wiki-handbook-compact .wiki-skill-read > .wiki-skill-title-icon {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+}
+.wiki-handbook-compact .wiki-skill-read:has(> .wiki-skill-title-icon) h3 {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  padding-left: 42px;
 }
 .wiki-handbook-compact .wiki-skillbook .wiki-skill-read {
   padding: 16px;
@@ -121,20 +173,6 @@
 }
 .wiki-handbook-compact .wiki-skill-options strong {
   display: none;
-}
-/* The chosen ability shows its picture beside its name; a state swaps the picture. */
-.wiki-skill-title {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-}
-/* The slot over the name, and the form it is in on a plate beside it. */
-.wiki-skill-kicker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
 }
 .wiki-skill-title-icon {
   display: inline-flex;
