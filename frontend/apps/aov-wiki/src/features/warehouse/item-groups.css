@@ -1,0 +1,146 @@
+/*
+ * The shop's groups as tabs (item-groups.tsx): no fill of their own, the chosen one lit in its group's colour over a
+ * thick grey line, both on one mark that glides from tab to tab.
+ */
+.wiki-item-groups {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.wiki-item-groups[data-waiting] {
+  height: 46px;
+}
+.wiki-item-groups-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.wiki-item-groups-mark {
+  border-radius: var(--aov-radius-control) var(--aov-radius-control) 0 0;
+  background: linear-gradient(0deg, color-mix(in srgb, currentColor 16%, transparent), transparent 85%);
+  box-shadow: inset 0 -3px 0 var(--wiki-edge);
+}
+.wiki-item-group {
+  position: relative;
+  display: inline-flex;
+  height: 46px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--aov-radius-control) var(--aov-radius-control) 0 0;
+  padding: 0 10px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-body);
+  font-weight: 600;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition:
+    color 200ms,
+    background 140ms,
+    opacity 200ms;
+}
+.wiki-item-group[aria-pressed="true"] {
+  color: var(--aov-text);
+}
+/* The stat filter leaves nothing in it: the tab steps back, still there to be opened. */
+.wiki-item-group[data-empty] {
+  opacity: 0.45;
+}
+/* A ring drawn outside would be cut by the row, which scrolls sideways. */
+.wiki-item-group:focus-visible {
+  outline-offset: -2px;
+}
+/* The groups' pictures are painted in many colours; on a tile of one size and shape, quiet until their tab is
+   chosen, the row reads as one set. */
+.wiki-item-group-tile {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--aov-line);
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 35%, var(--aov-raised), var(--aov-sunken));
+  filter: saturate(0.55) brightness(0.88);
+  transition:
+    filter 200ms,
+    border-color 200ms;
+}
+.wiki-item-group[aria-pressed="true"] > .wiki-item-group-tile {
+  border-color: color-mix(in srgb, var(--wiki-edge) 75%, transparent);
+  background: radial-gradient(
+    circle at 50% 30%,
+    color-mix(in srgb, var(--group-tone, var(--aov-accent)) 34%, var(--aov-raised)),
+    color-mix(in srgb, var(--group-tone, var(--aov-accent)) 12%, var(--aov-sunken))
+  );
+  filter: none;
+}
+.wiki-item-group > small {
+  border-radius: var(--aov-radius-pill);
+  padding: 0 6px;
+  background: var(--aov-surface);
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-item-group[aria-pressed="true"] > small {
+  background: color-mix(in srgb, var(--group-tone, var(--aov-accent)) 26%, transparent);
+  color: var(--aov-text);
+}
+@media (hover: hover) {
+  .wiki-item-group:not([aria-pressed="true"]):hover {
+    background: var(--aov-raised);
+    color: var(--aov-text);
+  }
+  .wiki-item-group:hover > .wiki-item-group-tile {
+    filter: none;
+  }
+}
+
+/* On a phone every group is in view at once: the picture over the name, the tabs sharing the width of the bar. How
+   many items a group holds is told only while a filter narrows them, on the corner of its picture. */
+@media (max-width: 899.98px) {
+  .wiki-item-groups-row {
+    gap: 0;
+  }
+  .wiki-item-groups-mark {
+    border-radius: var(--aov-radius-control);
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    box-shadow: inset 0 -2px 0 var(--wiki-edge);
+  }
+  .wiki-item-group {
+    flex: 1 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    padding: 0 4px;
+    font: 500 0.75rem/1rem var(--wiki-font-reading);
+  }
+  .wiki-item-group-tile,
+  .wiki-item-group[aria-pressed="true"] > .wiki-item-group-tile {
+    width: 24px;
+    height: 24px;
+    border: 0;
+    background: none;
+  }
+  .wiki-item-group > small {
+    position: absolute;
+    top: 0;
+    left: calc(50% + 7px);
+    display: none;
+    padding: 0 4px;
+    background: var(--aov-raised);
+    color: var(--aov-text);
+    line-height: 1rem;
+  }
+  .wiki-item-groups-row[data-filtered] > .wiki-item-group > small {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wiki-item-group,
+  .wiki-item-group-tile {
+    transition: none;
+  }
+}
