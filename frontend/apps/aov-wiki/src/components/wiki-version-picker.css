@@ -127,6 +127,12 @@
   color: var(--aov-text);
   font: var(--wiki-type-category);
 }
+/* The test server heads its group with the flask that marks a test build everywhere else. */
+.wiki-version-test-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .wiki-version-menu .wiki-version-option {
   display: grid;
   width: 100%;

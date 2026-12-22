@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { cn } from "@aov/ui/lib/utils"
 import {
   DropdownMenu,
@@ -7,6 +8,8 @@ import {
   DropdownMenuTrigger,
 } from "@aov/ui/components/public-overlay"
 import { useWikiContext, type WikiPatch, useWikiText } from "../context/wiki-context"
+import { testBuildPatch } from "../lib/test-build"
+import { testServerQuery } from "../lib/updates-api"
 import { useMediaQuery } from "../lib/use-media-query"
 import { PatchName } from "./hero-patch-name"
 import { WikiIcon } from "./wiki-icon"
@@ -20,16 +23,17 @@ const HOVER_CLOSE_MS = 220
 /**
  * Says which game version the page shows. The whole line, label included, opens a menu of the versions that changed
  * what the page lists (`changedVariants` names them) with the version shown and the whole season, so a press on any
- * of its words always opens it, even where no other version changed the page. A patch still on the test server
- * (ADR-052) is named only while the page is read at it, since the menu is for what the market has had. With a mouse the menu opens as soon as
- * the pointer rests on the line and closes once it has left both the line and the menu; touch and the keyboard open it
- * with a press.
+ * of its words always opens it, even where no other version changed the page. Patches still on the test server
+ * (ADR-052) lead the menu, so a reader can open the test build from any page that reads it. With a mouse the menu
+ * opens as soon as the pointer rests on the line and closes once it has left both the line and the menu; touch and the
+ * keyboard open it with a press.
  */
 export function WikiVersionPicker({
   changedVariants,
   className,
   appearance = "line",
   optionDetail,
+  testBuilds = true,
 }: {
   changedVariants?: ReadonlySet<string>
   /** Places the picker in the row that holds it. */
@@ -38,8 +42,20 @@ export function WikiVersionPicker({
   appearance?: "line" | "pill"
   /** More to say about a version in the menu, beside its day, such as what it did to the page's subject. */
   optionDetail?: (patch: WikiPatch) => ReactNode
+  /** Offers the patches on the test server; off where the page cannot be read at them. */
+  testBuilds?: boolean
 }) {
-  const { options, optionsPending, seasonId, patchVariantId, setScope, shownPatch: selectedPatch } = useWikiContext()
+  const {
+    options,
+    optionsPending,
+    seasonId,
+    patchVariantId,
+    setScope,
+    shownPatch: selectedPatch,
+    region,
+    locale,
+  } = useWikiContext()
+  const testServer = useQuery({ ...testServerQuery({ region, locale }), enabled: testBuilds })
   const root = useRef<HTMLDivElement>(null)
   const [align, setAlign] = useState<"start" | "end">("start")
   const [open, setOpen] = useState(false)
@@ -73,6 +89,13 @@ export function WikiVersionPicker({
   const unknown = !!patchVariantId && !selectedPatch
   const seasonLabel = unknown ? undefined : options?.seasons.find((season) => season.id === activeSeason)?.displayName
   const onTest = !!selectedPatch?.onTest
+  // The test builds the menu offers: those on the server now, and the one the address names even if it has left.
+  const rulesetId = options?.currentRulesetId ?? ""
+  const offeredTests = (testBuilds ? (testServer.data ?? []) : []).map((release) => testBuildPatch(release, rulesetId))
+  const testPatches =
+    onTest && selectedPatch && !offeredTests.some((patch) => patch.id === selectedPatch.id)
+      ? [selectedPatch, ...offeredTests]
+      : offeredTests
   // A whole season is named as a season. The narrowest phones keep only the noun, so the value is never cut short.
   const label = (
     <span className="wiki-version-label">
@@ -162,18 +185,29 @@ export function WikiVersionPicker({
             {...hover}
             drawerTitle={text("Xem dữ liệu theo phiên bản", "Read the data of a version")}
           >
-            {onTest && selectedPatch && (
+            {testPatches.length > 0 && (
               <div className="wiki-version-season" role="group" aria-label={text("Máy chủ thử nghiệm", "Test server")}>
-                <div className="wiki-version-season-name" aria-hidden="true">
+                <div className="wiki-version-season-name wiki-version-test-name" aria-hidden="true">
+                  <WikiIcon className="wiki-version-flask" name="flask" size={16} />
                   {text("Máy chủ thử nghiệm", "Test server")}
                 </div>
-                <DropdownMenuItem className="wiki-version-option wiki-version-option-patch" data-chosen="">
-                  <span className="wiki-version-option-name">
-                    {selectedPatch.title || selectedPatch.code}
-                    {optionDetail?.(selectedPatch)}
-                  </span>
-                  {chosen}
-                </DropdownMenuItem>
+                {testPatches.map((patch) => (
+                  <DropdownMenuItem
+                    key={patch.id}
+                    className="wiki-version-option wiki-version-option-patch"
+                    data-chosen={patch.id === activePatch ? "" : undefined}
+                    onSelect={() => setScope({ seasonId: "", patchVariantId: patch.id, includeUnscoped: false })}
+                  >
+                    <span className="wiki-version-option-name">
+                      {patch.title || patch.code}
+                      {optionDetail?.(patch)}
+                    </span>
+                    {patch.id === activePatch && chosen}
+                    <span className="wiki-version-option-title">
+                      {text("Chưa ra mắt, số liệu có thể đổi", "Not released yet; numbers may change")}
+                    </span>
+                  </DropdownMenuItem>
+                ))}
               </div>
             )}
             {seasons.map((season) => (
