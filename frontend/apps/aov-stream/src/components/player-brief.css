@@ -58,6 +58,7 @@
 .pb-heroes > li {
   display: grid;
   min-width: 0;
+  align-content: start;
   justify-items: center;
   color: var(--hub-muted);
   font-size: 13px;

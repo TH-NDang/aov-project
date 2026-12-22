@@ -9,7 +9,7 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { TeamName } from "../../../components/team-name"
-import { kdaRatio } from "../../../lib/end-stats"
+import { kdaRatio, speaksFor } from "../../../lib/end-stats"
 import { gamesText, laneName } from "../../../lib/feed-words"
 import { stageName } from "../../../lib/match-labels"
 import {
@@ -46,11 +46,11 @@ function Figure({ value, unit, tip }: { value: ReactNode; unit: string; tip: str
 /** What a row is about, over the KDA of its games where any was read. */
 function RowName({ games, children }: { games: SeasonGame[]; children: ReactNode }) {
   const { tenths } = useFigures()
-  const kda = kdaRatio(seasonTally(games))
+  const tally = seasonTally(games)
   return (
     <span className="tn-player-word">
       <span>{children}</span>
-      {kda != null && <small>KDA {tenths(kda)}</small>}
+      {speaksFor(tally.scored, tally.games) && <small>KDA {tenths(kdaRatio(tally))}</small>}
     </span>
   )
 }
@@ -171,6 +171,7 @@ export function StatsPlayer({
   const scope = period?.key
   const played = useMemo(() => seasonGames(feed, line.playerId), [feed, line.playerId])
   const tally = useMemo(() => seasonTally(played), [played])
+  const told = speaksFor(tally.scored, tally.games)
   const { tenths } = useFigures()
   const [open, setOpen] = useEntryState<string | null>(`player-row:${line.playerId}`, first)
   const row = (key: string) => ({
@@ -215,8 +216,8 @@ export function StatsPlayer({
             </h2>
           </div>
         </div>
-        <div className="tn-player-figures" data-told={tally.scored > 0 || undefined}>
-          {tally.scored > 0 && (
+        <div className="tn-player-figures" data-told={told || undefined}>
+          {told && (
             <>
               <Figure
                 value={<ScorePerGame numbers={tally} />}
