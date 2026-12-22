@@ -25,7 +25,8 @@ import org.springframework.data.domain.Persistable;
 
 /**
  * The lines a skin's detail panel lists in one market's client, in the game's order (ADR-064). It follows the game
- * rather than a patch, so editors change it at once, without publishing the hero again.
+ * rather than a patch, so editors change it at once, without publishing the hero again. A list with no lines says the
+ * game shows no panel for the skin.
  */
 @Entity
 @Getter
