@@ -244,3 +244,23 @@ button.wiki-build-part-name:hover {
     margin-inline-start: 2px;
   }
 }
+
+/* A narrow phone. */
+@container wiki-build (max-width: 339.98px) {
+  .wiki-build-part {
+    padding-inline: 10px;
+  }
+}
+
+/* The narrowest phones: the enchantments and the arcana take a line each, their pieces beside their name. */
+@container wiki-build (max-width: 319.98px) {
+  .wiki-build-part:nth-child(-n + 2) {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    border-inline-start: 0;
+  }
+  .wiki-build-part:nth-child(2) {
+    border-top: 1px solid var(--aov-wiki-line);
+  }
+}
