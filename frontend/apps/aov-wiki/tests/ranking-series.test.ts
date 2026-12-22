@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import {
   measureText,
+  mixesVersions,
   capturedAfter,
   changeWay,
   daysOnPatch,
@@ -64,6 +65,11 @@ test("patches with no capture between them make one comparison", () => {
   assert.equal(only!.key, "2026-12-10")
   assert.equal(only!.patches.length, 3)
   assert.equal(daysOnPatch(only!, taken("2026-11-11", "2026-12-22")), 12)
+})
+
+test("a board of the first week after a patch still counts matches of the version before", () => {
+  assert.equal(mixesVersions(6), true)
+  assert.equal(mixesVersions(7), false)
 })
 
 test("the last two captures can be compared when no patch does so already", () => {

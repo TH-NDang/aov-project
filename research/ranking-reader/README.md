@@ -20,13 +20,17 @@ dung.
 ## Chạy
 
 ```bash
-python3 read_run.py <thư-mục-hoặc-ZIP-của-lượt> --region VN --out ranking-manifest.json
+python3 read_run.py <thư-mục-hoặc-ZIP-của-lượt> --region VN --updated 2026-12-20 --out ranking-manifest.json
 python3 -m unittest
 ```
 
 Lệnh in số tướng, số ảnh, từng giá trị chờ duyệt (`?`) và mọi điều bất thường của cả bảng (`!`): tổng tỷ lệ chọn phải
 gần 1000% (10 tướng mỗi trận), tỷ lệ thắng bình quân theo lượt chọn phải gần 50%, bảng Chỉ số phải giảm dần theo sát
 thương. Có dòng `!` thì mã thoát là 1: xem lại trước khi nhập.
+
+`--updated` là ngày ở dòng "Thời gian cập nhật" trên trang ngay trước bảng đầy đủ. Bảng cộng số liệu của **7 ngày trước
+ngày đó** (theo ô "?" của game), và có thể chậm hơn ngày chụp vài hôm, nên số liệu được ghi theo ngày này. Muốn so trước
+và sau một bản cập nhật cho rõ thì chụp vào đúng ngày ra bản, rồi chụp lại khi bảng đã cập nhật sau ngày đó ít nhất 7 ngày.
 
 `--names` là tệp JSON `{mã tướng: tên trên game}`; không có thì tên trên game ghi bằng mã tướng. `--captured` là thời
 điểm chụp khi lượt không có `run.json`.

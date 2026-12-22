@@ -156,6 +156,12 @@ export function daysOnPatch(
   return patch && calendarDaysBetween(patch.day, snapshots[comparison.after]!.capturedAt, patch.timeZone)
 }
 
+/** The board sums up the matches of the seven days before the day it was made, as the game's own "?" says. */
+export const BOARD_DAYS = 7
+
+/** Whether a board this many days after a patch still counts matches played before it. */
+export const mixesVersions = (days: number) => days < BOARD_DAYS
+
 export interface RankingRow {
   heroId: string
   heroCode: string

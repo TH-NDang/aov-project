@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -112,6 +113,11 @@ class ChecksTest(unittest.TestCase):
     def test_missing_heroes_and_a_wrong_order_are_reported(self):
         entries = [self.entry("a", 50, 10, 900, 1), self.entry("b", 60, 10, 950, 2)]
         self.assertEqual(len(read_run.checks(entries)), 3)
+
+
+class PeriodTest(unittest.TestCase):
+    def test_a_board_sums_up_the_seven_days_before_its_own(self):
+        self.assertEqual(read_run.period_before(date(2026, 12, 20)), "13/12/2026 đến 19/12/2026")
 
 
 class StoredFilesTest(unittest.TestCase):
