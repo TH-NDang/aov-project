@@ -120,7 +120,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   lục giác xám chứa dấu mục, tên mục chữ sáng trơn cùng cỡ và độ đậm với tiêu đề các phần (`--wiki-type-section`), số mục
   thành chip bên phải. Cả thẻ là một liên kết (bấm vào bất cứ đâu trên thẻ, một điểm dừng Tab). Mục bản đang áp dụng có
   thay đổi có nhãn "Mới" ở góc trên phải như sidebar. Wide bốn cột: Tướng và
-  Trang phục mỗi thẻ hai cột ở hàng đầu, bốn phần kho mỗi thẻ một cột ở hàng hai, Cập nhật và Đấu hạng mỗi thẻ hai cột ở
+  Trang phục mỗi thẻ hai cột ở hàng đầu, bốn phần kho mỗi thẻ một cột ở hàng hai, Cập nhật và Meta tướng mỗi thẻ hai cột ở
   hàng ba, Thuật ngữ và Video mỗi thẻ hai cột ở hàng bốn; các mục còn lại tự nối vào hàng cuối. Dưới 900px thẻ Tướng và Trang phục
   cùng một chiều cao (150–200px theo bề ngang, chủ dự án 29/11/2026): ảnh trang phục vốn cao không còn làm thẻ của nó cao
   gấp đôi thẻ Tướng. Mục không có ảnh (Chế độ chơi) hiện dấu
@@ -129,10 +129,10 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   phục ba ảnh trang phục từ một trang nhỏ của `GET /skins`; Trang bị bốn món cấp 3 (đồ hoàn chỉnh) từ danh mục trang bị;
   Phù hiệu biểu tượng của mọi hệ (`GET /enchantment-branches`); Bảng ngọc ba viên cấp 3, mỗi màu đỏ, tím, xanh một viên;
   Phụ trợ bốn biểu tượng; Cập nhật mặt các tướng đổi ở bản đang áp dụng, mỗi mặt có dấu loại thay đổi ở góc, và ở dòng
-  tên là các dấu kèm số tướng thay vì số mục; Đấu hạng mặt tám tướng mạnh nhất theo tier; Thuật ngữ vài thuật ngữ thành chip chữ nghiêng. Trang chủ không có hàng
+  tên là các dấu kèm số tướng thay vì số mục; Meta tướng mặt tám tướng mạnh nhất theo tier; Thuật ngữ vài thuật ngữ thành chip chữ nghiêng. Trang chủ không có hàng
   "Theo vai trò" (chủ dự án bỏ ngày 29/11/2026); lọc theo vai trò nằm ở thư viện Tướng. Số mục đọc từ tổng của một trang một dòng ở từng
   API danh mục (`sectionCountsQuery`). Thẻ Chế độ chơi chỉ hiện khi `GET /game-modes` đã có chế độ nào. Rê chuột thì viền
-  thẻ sáng hơn, thẻ đứng yên, tên giữ màu. Compact hai cột: Tướng, Trang phục, Cập nhật, Đấu hạng chiếm cả hàng, các
+  thẻ sáng hơn, thẻ đứng yên, tên giữ màu. Compact hai cột: Tướng, Trang phục, Cập nhật, Meta tướng chiếm cả hàng, các
   mục khác hai thẻ một hàng với dải ảnh thấp hơn.
 
 ## Thư viện Tướng
@@ -325,9 +325,9 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   để chuyển không bị nháy. Đóng bằng nút đóng hoặc Escape, focus về thẻ của trang phục xem sau cùng, không phải thẻ đã
   mở lúc đầu; hàng đang gấp tự mở nếu trang phục đó bị ẩn.
 
-## Đấu hạng
+## Meta tướng
 
-`/ranked` (`/vi/dau-hang`), thư mục `src/features/ranked/`. Trang đọc các lần chụp Bảng Phân Bậc Tướng trong game, lọc từ
+`/ranked` (`/vi/meta-tuong`), thư mục `src/features/ranked/`. Trang đọc các lần chụp Bảng Phân Bậc Tướng trong game, lọc từ
 Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: bản cập nhật vừa rồi làm tướng nào mạnh lên hay yếu đi.
 
 - **Đầu trang**: tên trang, ô chọn khu vực và "Tất cả" (chỉ hiện khi có từ hai khu vực có số liệu, tham số `board`), ô chọn mốc so
@@ -696,7 +696,7 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Đánh giá (`hero-evaluation.tsx`): thẻ số liệu đấu hạng (`HeroRankingCard`) rồi điểm mạnh, điểm yếu và cách khắc chế. Thẻ
   gồm tier và ba tỷ lệ kèm mức tăng giảm từ trước bản cập nhật gần nhất, đường xu hướng qua các bản (`RankingTrend`, bản
   nào đổi tướng này thì mang dấu loại thay đổi), bảng các khu vực khi có từ hai (`RankingMarketsTable`), năm chỉ số mỗi
-  trận kèm thứ hạng, và liên kết sang trang Đấu hạng. Mới có một lần chụp thì không có tăng giảm và đường xu hướng.
+  trận kèm thứ hạng, và liên kết sang trang Meta tướng. Mới có một lần chụp thì không có tăng giảm và đường xu hướng.
 - Dưới màn đầu là phiên bản dữ liệu. Bản không thay đổi tướng ghi rõ điều đó ngay dưới và dẫn tới lần thay đổi gần nhất.
   Menu của phiên bản dữ liệu liệt kê các bản đã thay đổi tướng, mỗi bản ghi ngày, tên bản cập nhật và một chữ cho loại
   thay đổi (Buff đỏ, Nerf xanh lá, Tweak, Fix, Rework, New) như thẻ trong thư viện Tướng; chọn một bản thì cả trang

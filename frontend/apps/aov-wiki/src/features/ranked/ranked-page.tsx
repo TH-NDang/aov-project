@@ -11,6 +11,7 @@ import { CatalogHeading } from "../../layout/catalog-heading"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { HERO_ROLES, type HeroRole } from "../../lib/hero-classifications"
 import { daysOnPatch, sortRankingRows, type RankingRow } from "../../lib/ranking-series"
+import { SECTION_NAMES } from "../../lib/wiki-sections"
 import { useHeroLinks } from "../../lib/use-hero-links"
 import { ComparePicker } from "./compare-picker"
 import { MetaMap } from "./meta-map"
@@ -44,7 +45,7 @@ export function RankedPage() {
   const titleId = useId()
   const [opened, setOpened] = useState<string | null>(null)
   const { params, set, series, comparison, comparisons, kinds, rows, region, markets, blend } = ranked
-  const title = text("Đấu hạng", "Ranked")
+  const title = text(...SECTION_NAMES.ranked!)
 
   if (ranked.pending)
     return (
@@ -168,7 +169,11 @@ export function RankedPage() {
           className="wiki-ranked-facts"
           label={text("Nguồn số liệu", "Where the figures come from")}
           facts={[
-            { key: "rank", icon: <WikiIcon name="stats" size={14} />, value: text("Tinh Anh trở lên", "Elite and up") },
+            {
+              key: "rank",
+              icon: <WikiIcon name="stats" size={14} />,
+              value: text("Đấu hạng Tinh Anh trở lên", "Ranked, Elite and up"),
+            },
             blend?.patch && {
               key: "version",
               icon: <WikiIcon name="patch" size={14} />,

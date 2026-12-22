@@ -27,7 +27,7 @@ không còn `counters`. Ảnh gốc vẫn nằm trong tệp nguồn (ADR-030) n�
 ### Bỏ bậc của game
 
 Bậc T0–T4 trên Bảng Phân Bậc Tướng gần như chỉ xếp theo tỷ lệ chọn và bỏ qua tỷ lệ thắng (Raz thắng 47,8% là T0, Omega
-thắng 55,1% là T4), nên chủ dự án chọn không hiện nó. Mọi nơi ghi tier (trang Đấu hạng, kho tướng, trang tướng, Admin) dùng
+thắng 55,1% là T4), nên chủ dự án chọn không hiện nó. Mọi nơi ghi tier (trang Meta tướng, kho tướng, trang tướng, Admin) dùng
 cách tính của ADR-069. API công khai không còn `tier`, tệp nhập mới không ghi `TIER`. Giá trị của lần chụp 11/11/2026 vẫn
 nằm trong database.
 

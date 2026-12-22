@@ -30,6 +30,7 @@ import {
   rankingComparisons,
   type RankingRate,
 } from "../../../lib/ranking-series"
+import { SECTION_NAMES } from "../../../lib/wiki-sections"
 import { patchReleasesQuery } from "../../../lib/updates-api"
 import { useHeroTrendPatches } from "../../../lib/use-trend-patches"
 
@@ -128,7 +129,7 @@ export function HeroRankingCard({ heroId, reading }: { heroId: string; reading: 
             {
               key: "board",
               icon: <WikiIcon name="stats" size={14} />,
-              value: text("Đấu hạng, Tinh Anh trở lên", "Ranked, Elite and up"),
+              value: text("Đấu hạng Tinh Anh trở lên", "Ranked, Elite and up"),
             },
             {
               key: "server",
@@ -151,7 +152,7 @@ export function HeroRankingCard({ heroId, reading }: { heroId: string; reading: 
           ]}
         />
         <Link to={href("/ranked")}>
-          {text("Cả bảng đấu hạng", "The whole ranked board")}
+          {text(...SECTION_NAMES.ranked!)}
           <WikiIcon name="arrow" size={16} />
         </Link>
       </footer>

@@ -92,7 +92,7 @@ export const SECTION_NAMES: Record<string, readonly [string, string]> = {
   characters: ["Sổ tay nhân vật", "Character handbook"],
   heroes: ["Tướng", "Heroes"],
   skins: ["Trang phục", "Skins"],
-  ranked: ["Đấu hạng", "Ranked"],
+  ranked: ["Meta tướng", "Hero Meta"],
   battlePass: ["Sổ sứ mệnh", "Battle Pass"],
   warehouse: ["Kho trang bị", "Armory"],
   items: ["Trang bị", "Equipment"],

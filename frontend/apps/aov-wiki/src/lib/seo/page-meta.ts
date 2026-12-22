@@ -254,10 +254,10 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
   },
   ranked: {
     path: "/ranked",
-    name: ["Đấu hạng", "Ranked"],
+    name: ["Meta tướng", "Hero Meta"],
     description: [
-      "Tỷ lệ thắng, chọn, cấm của từng tướng ở đấu hạng Liên Quân Mobile từ Tinh Anh trở lên, và tăng giảm sau mỗi bản cập nhật.",
-      "Win, pick and ban rates of every hero in Arena of Valor ranked, Elite and up, and how each patch moved them.",
+      "Tướng mạnh hiện nay: tier và tỷ lệ thắng, chọn, cấm của từng tướng ở đấu hạng Liên Quân Mobile từ Tinh Anh trở lên, và tăng giảm sau mỗi bản cập nhật.",
+      "The strongest heroes right now: tier, win, pick and ban rates of every hero in Arena of Valor ranked, Elite and up, and how each patch moved them.",
     ],
   },
   battlePass: {
