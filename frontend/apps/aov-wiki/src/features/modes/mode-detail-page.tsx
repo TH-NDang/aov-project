@@ -1,7 +1,5 @@
-import { type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link, Navigate, useLocation, useParams } from "react-router"
-import { LocalTime } from "@aov/ui/components/local-time"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
@@ -18,15 +16,15 @@ import { WikiApiError } from "../../lib/wiki-api"
 import { guideQuery, modeCardsQuery, modeQuery, type ModeContent } from "./mode-api"
 import { ModeCards } from "./mode-cards"
 import { modeMissingParts, type ModeMissingPart } from "@aov/ui/lib/game-mode"
-import { isOpen, ModeHeading, RuleList } from "./mode-ui"
+import { ModeHeading, RuleList } from "./mode-ui"
 import { ModeSpotlight, ModeVideos, useModeVideos } from "./mode-videos"
 import "./modes.css"
 import "./mode-pages.css"
 
 /**
- * One mode: the banner with its art and name, then what is recorded about it beside a framed panel of facts, then its
- * rules. A mode with a published guide keeps the guide's tabs right under the banner, so they stay in one place on
- * every tab.
+ * One mode: the banner with its art and name, then its introduction, then its rules. A mode with a published guide keeps
+ * the guide's tabs right under the banner, so they stay in one place on every tab. Whether the mode is open is not
+ * shown: that stays in Admin (the owner's choice, 2026-12-22).
  */
 export function ModeDetailPage() {
   const { code = "", tab } = useParams()
@@ -92,6 +90,7 @@ export function ModeDetailPage() {
   // A guide's rules repeat and extend the mode's, so the page shows one list: the longer one.
   const guideRules = guide.data?.content.rules ?? []
   const rules = guideRules.length > content.rules.length ? guideRules : content.rules
+  const edition = guide.data?.content.edition
 
   return (
     <div className="wiki-mode-page wiki-mode-detail">
@@ -111,12 +110,9 @@ export function ModeDetailPage() {
       {activeTab === "overview" ? (
         <div className="wiki-mode-overview">
           <section className="wiki-mode-intro" aria-label={text("Thông tin chế độ", "About this mode")}>
-            <div className="wiki-mode-intro-body">
-              {content.summary && <p className="wiki-mode-intro-lead">{content.summary}</p>}
-              <MissingNote content={content} art={art} hasGuide={hasGuide} />
-              {layout === "wide" && <Sources content={content} />}
-            </div>
-            <ModeFacts content={content} edition={guide.data?.content.edition} />
+            {content.summary && <p className="wiki-mode-intro-lead">{content.summary}</p>}
+            <MissingNote content={content} art={art} hasGuide={hasGuide} />
+            {layout === "wide" && <Sources content={content} edition={edition} />}
           </section>
 
           {mode.data.hasMap && (
@@ -206,7 +202,7 @@ export function ModeDetailPage() {
             </section>
           )}
 
-          {layout === "compact" && <Sources content={content} />}
+          {layout === "compact" && <Sources content={content} edition={edition} />}
           {!hasGuide && <OtherModes code={code} group={content.group} />}
         </div>
       ) : guide.isPending ? (
@@ -225,65 +221,12 @@ export function ModeDetailPage() {
   )
 }
 
-/**
- * What else is recorded about the mode, on a quiet panel: when it was seen, when it is open, the guide's
- * edition and a note. The banner already shows the group, the length, the players and whether it is open. A fact that
- * is not recorded has no row: the note beside the panel names it once. Short facts pair up where they are cells; long
- * ones take a whole row there.
- */
-function ModeFacts({ content, edition }: { content: ModeContent; edition?: string | null }) {
-  const { locale } = useWikiContext()
-  const text = useWikiText()
-  const availability = content.availability
-  // The schedule's days are calendar dates: they read as written, in the date format the reader chose.
-  const day = (value: string) => <LocalTime value={value} locale={locale} />
-  const short: [string, ReactNode][] = []
-  if (availability?.observedOn) short.push([text("Ghi nhận", "Recorded"), day(availability.observedOn)])
-  const long: [string, ReactNode][] = []
-  const { startsOn, endsOn } = availability ?? {}
-  if (startsOn && endsOn)
-    long.push([
-      text("Thời gian mở", "Open period"),
-      <>
-        {day(startsOn)} – {day(endsOn)}
-      </>,
-    ])
-  else if (startsOn)
-    long.push([
-      text("Thời gian mở", "Open period"),
-      <>
-        {text("Từ", "From")} {day(startsOn)}
-      </>,
-    ])
-  else if (endsOn)
-    long.push([
-      text("Thời gian mở", "Open period"),
-      <>
-        {text("Đến", "Until")} {day(endsOn)}
-      </>,
-    ])
-  if (edition) long.push([text("Cẩm nang", "Guide"), edition])
-  if (availability?.note) long.push([text("Ghi chú", "Note"), availability.note])
-  if (!short.length && !long.length) return null
-  return (
-    <dl className="wiki-mode-facts">
-      {[...short, ...long].map(([term, value], at) => (
-        <div key={term} data-wide={at >= short.length || undefined}>
-          <dt>{term}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
 /** One plain sentence naming everything the Wiki has not recorded for the mode yet. */
 function MissingNote({ content, art, hasGuide }: { content: ModeContent; art?: ModeImage | null; hasGuide: boolean }) {
   const text = useWikiText()
   const words: Record<ModeMissingPart, string> = {
     duration: text("thời lượng trận", "match length"),
     players: text("số người chơi", "player count"),
-    schedule: text("lịch mở", "schedule"),
     art: text("hình ảnh", "image"),
     summary: text("phần giới thiệu", "introduction"),
     rules: text("luật chơi", "rules"),
@@ -302,18 +245,20 @@ function MissingNote({ content, art, hasGuide }: { content: ModeContent; art?: M
   )
 }
 
-function Sources({ content }: { content: ModeContent }) {
+/** Where the page's words and pictures come from, and which edition of the guide it holds. */
+function Sources({ content, edition }: { content: ModeContent; edition?: string | null }) {
   const { locale } = useWikiContext()
   if (!content.sources.length) return null
   return (
     <p className="wiki-mode-sources">
+      {edition && `${wikiText(locale, "Cẩm nang", "Guide")}: ${edition}. `}
       {wikiText(locale, "Nguồn", "Sources")}: {content.sources.map((source) => source.label).join("; ")}.{" "}
       {wikiText(locale, "Hình ảnh: Garena / Liên Quân Mobile.", "Images: Garena / Arena of Valor.")}
     </p>
   )
 }
 
-/** A mode with little recorded still leads somewhere: four more modes of its group, the open ones first. */
+/** A mode with little recorded still leads somewhere: four more modes of its group, those with art first. */
 function OtherModes({ code, group }: { code: string; group: ModeContent["group"] }) {
   const text = useWikiText()
   const modes = useQuery(modeCardsQuery())
@@ -321,10 +266,7 @@ function OtherModes({ code, group }: { code: string; group: ModeContent["group"]
   const at = peers.findIndex((mode) => mode.code === code)
   // Starting after this mode and wrapping around gives every page different neighbours.
   const following = [...peers.slice(at + 1), ...peers.slice(0, Math.max(at, 0))]
-  const others = [
-    ...following.filter((mode) => isOpen(mode.availability)),
-    ...following.filter((mode) => !isOpen(mode.availability)),
-  ].slice(0, 4)
+  const others = [...following.filter((mode) => mode.art), ...following.filter((mode) => !mode.art)].slice(0, 4)
   if (!others.length) return null
   return (
     <section className="wiki-mode-section" aria-labelledby="mode-others">
@@ -373,11 +315,9 @@ function ModeDetailSkeleton({ wide }: { wide: boolean }) {
       {wide && <div className="wiki-mode-skeleton-trail" />}
       <ModeBannerSkeleton wide={wide} />
       <div className="wiki-mode-intro" data-skeleton="true">
-        <div className="wiki-mode-intro-body">
-          <span />
-          <span />
-          <span />
-        </div>
+        <span />
+        <span />
+        <span />
       </div>
     </div>
   )

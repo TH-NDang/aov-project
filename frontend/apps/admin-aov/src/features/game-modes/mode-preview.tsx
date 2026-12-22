@@ -1,16 +1,13 @@
 import type { ReactNode } from "react"
 import { Clock3, Gamepad2, Users } from "lucide-react"
-import { LocalTime } from "@aov/ui/components/local-time"
 import {
   groupedRules,
   MODE_GROUP_NAMES,
-  modeAvailability,
   modeMetaFacts,
   modeMissingParts,
   ruleBlocks,
   type ModeMissingPart,
 } from "@aov/ui/lib/game-mode"
-import { cn } from "@aov/ui/lib/utils"
 import { headsByCode, usePublicHeroes } from "@/lib/public-heroes"
 import type { AdminImage, ModeContent, RuleSection } from "./game-mode-api"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
@@ -18,23 +15,15 @@ import { MetaFacts } from "@aov/ui/components/meta-facts"
 const MISSING_WORDS: Record<ModeMissingPart, string> = {
   duration: "thời lượng trận",
   players: "số người chơi",
-  schedule: "lịch mở",
   art: "hình ảnh",
   summary: "phần giới thiệu",
   rules: "luật chơi",
 }
 
-/** The dot before whether the mode is open: green while it can be played, faint while it cannot. */
-const TONE_DOT = {
-  open: "before:bg-(--aov-success)",
-  closed: "before:bg-white/40",
-  unknown: "before:bg-white/40",
-}
-
 /**
  * The mode as the Wiki shows it on its page, drawn from the content being edited: the banner with the art, the group,
- * the name and what a reader decides by, then the introduction beside the recorded facts, the rules, the heroes and the
- * special items. A guide's own tabs stay in their editor.
+ * the name and what a reader decides by, then the introduction, the rules, the heroes and the special items. Whether the
+ * mode is open is left out as it is there. A guide's own tabs stay in their editor.
  */
 export function ModePreview({
   content,
@@ -47,29 +36,19 @@ export function ModePreview({
 }) {
   const art = content.artAssetId ? images[content.artAssetId] : undefined
   const missing = modeMissingParts(content, { art: !!art, hasGuide }).map((part) => MISSING_WORDS[part])
-  const facts = modeFacts(content)
   return (
     <article aria-label="Xem như trên Wiki" className="@container/mode grid min-w-0 gap-5">
       <ModeBanner content={content} art={art} />
-      <section
-        aria-label="Thông tin chế độ"
-        className={cn(
-          "grid items-start gap-4",
-          facts.length > 0 && "@min-[760px]/mode:grid-cols-[minmax(0,7fr)_minmax(240px,5fr)] @min-[760px]/mode:gap-8",
+      <section aria-label="Thông tin chế độ" className="grid max-w-[72ch] min-w-0 gap-2">
+        {content.summary && (
+          <p className="text-base leading-7 whitespace-pre-line text-foreground">{content.summary}</p>
         )}
-      >
-        <div className="grid max-w-[72ch] min-w-0 gap-2">
-          {content.summary && (
-            <p className="text-base leading-7 whitespace-pre-line text-foreground">{content.summary}</p>
-          )}
-          {missing.length > 0 && <p className="type-meta">Wiki chưa ghi nhận {listText(missing)} của chế độ này.</p>}
-          {content.sources.length > 0 && (
-            <p className="type-meta">
-              Nguồn: {content.sources.map((source) => source.label).join("; ")}. Hình ảnh: Garena / Liên Quân Mobile.
-            </p>
-          )}
-        </div>
-        {facts.length > 0 && <ModeFacts facts={facts} />}
+        {missing.length > 0 && <p className="type-meta">Wiki chưa ghi nhận {listText(missing)} của chế độ này.</p>}
+        {content.sources.length > 0 && (
+          <p className="type-meta">
+            Nguồn: {content.sources.map((source) => source.label).join("; ")}. Hình ảnh: Garena / Liên Quân Mobile.
+          </p>
+        )}
       </section>
       {content.rules.length > 0 && (
         <PreviewSection title={hasGuide ? "Luật chơi đầy đủ" : "Luật chơi"}>
@@ -115,8 +94,6 @@ function listText(parts: string[]) {
 /** The art as the scene, darkest where the text stands; without art, the mode emblem on the Wiki's dark gold. */
 function ModeBanner({ content, art }: { content: ModeContent; art?: AdminImage }) {
   const meta = modeMetaFacts(content, "vi-VN")
-  const availability = content.availability ? modeAvailability(content.availability) : null
-  const shownAvailability = availability && availability.tone !== "unknown"
   return (
     <section
       aria-label="Ảnh bìa"
@@ -147,7 +124,7 @@ function ModeBanner({ content, art }: { content: ModeContent; art?: AdminImage }
           </span>
         )}
         <h2 className="text-2xl leading-8 font-bold break-words">{content.name || "Chưa có tên"}</h2>
-        {(meta.length > 0 || shownAvailability) && (
+        {meta.length > 0 && (
           <p className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-sm font-semibold text-white/85 [--aov-facts-icon:var(--aov-game-gold)]">
             <MetaFacts
               facts={meta.map((fact) => ({
@@ -155,62 +132,10 @@ function ModeBanner({ content, art }: { content: ModeContent; art?: AdminImage }
                 icon: fact.key === "duration" ? <Clock3 className="size-3.5" /> : <Users className="size-3.5" />,
               }))}
             />
-            {shownAvailability && (
-              <span
-                title={content.availability?.gameLabel ? availability.label : undefined}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2 py-0.5 text-xs text-white [text-shadow:none] before:size-1.5 before:rounded-full",
-                  TONE_DOT[availability.tone],
-                )}
-              >
-                {content.availability?.gameLabel || availability.label}
-              </span>
-            )}
           </p>
         )}
       </div>
     </section>
-  )
-}
-
-/** What else is recorded: when the mode was seen, when it is open, and a note. The banner shows the rest. */
-function modeFacts(content: ModeContent) {
-  const availability = content.availability
-  const facts: [string, ReactNode][] = []
-  if (availability?.observedOn) facts.push(["Ghi nhận", <LocalTime key="seen" value={availability.observedOn} />])
-  const { startsOn, endsOn } = availability ?? {}
-  if (startsOn || endsOn)
-    facts.push([
-      "Thời gian mở",
-      startsOn && endsOn ? (
-        <>
-          <LocalTime value={startsOn} /> – <LocalTime value={endsOn} />
-        </>
-      ) : startsOn ? (
-        <>
-          Từ <LocalTime value={startsOn} />
-        </>
-      ) : (
-        <>
-          Đến <LocalTime value={endsOn!} />
-        </>
-      ),
-    ])
-  if (availability?.note) facts.push(["Ghi chú", availability.note])
-  return facts
-}
-
-/** The recorded facts on a quiet panel beside the introduction. */
-function ModeFacts({ facts }: { facts: [string, ReactNode][] }) {
-  return (
-    <dl className="grid gap-2.5 rounded-xl border bg-muted/30 p-4">
-      {facts.map(([term, value]) => (
-        <div key={term} className="grid gap-0.5">
-          <dt className="type-meta">{term}</dt>
-          <dd className="text-sm font-semibold">{value}</dd>
-        </div>
-      ))}
-    </dl>
   )
 }
 
