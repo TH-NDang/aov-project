@@ -1,9 +1,10 @@
 import type { ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { kdaRatio, perGame, speaksFor } from "../lib/end-stats"
+import { perGame, speaksFor } from "../lib/end-stats"
 import { gamesText } from "../lib/feed-words"
+import { kdaRule, scoreParts } from "../lib/score-words"
 import { playerStatisticsQuery } from "../lib/tournament-api"
-import { ScorePerGame, useFigures } from "./score-per-game"
+import { Kda, useFigures } from "./score-per-game"
 import { StreamIcon } from "./stream-icon"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
@@ -13,6 +14,17 @@ import "./player-brief.css"
 /** Heroes shown: one row of them on a computer, two rows of three on a phone. */
 const HEROES = 6
 
+/** One figure; those that `lead` are written large. */
+type Figure = {
+  kind: "score" | "line" | "count"
+  label: string
+  value: ReactNode
+  /** How it is worked out. */
+  rule?: string
+  tip?: string
+  lead?: boolean
+}
+
 /**
  * A player's numbers at a glance: kills, deaths and assists first where end screens were read, then the games they sat
  * in, how many were won, and the heroes they played most, each with its own. A figure read in too few of the games is
@@ -21,48 +33,52 @@ const HEROES = 6
  */
 export function PlayerBrief({ playerId, more }: { playerId: string; more: () => void }) {
   const { text, languageTag } = useStreamLocale()
-  const { tenths, whole, percent } = useFigures()
+  const { whole, percent } = useFigures()
   const statistics = useQuery(playerStatisticsQuery(playerId)).data
   if (!statistics?.total.games) return null
   const { total, heroes, competitions } = statistics
   const number = (value: number) => value.toLocaleString(languageTag)
-  const over = (count: number) => {
-    const read = gamesText(count, text, languageTag)
-    return text(`Tính trên ${read} có số cuối ván`, `Over the ${read} with end of game numbers`)
-  }
   const told = speaksFor(total.scored, total.games)
-  const played: { label: string; value: ReactNode; tip?: string }[] = [
-    { label: text("ván đã chơi", "games played"), value: number(total.games) },
-    { label: text("tỉ lệ thắng", "win rate"), value: percent(total.wins / total.games) },
-    { label: text("tướng đã dùng", "heroes used"), value: number(heroes.length) },
+  const damage = gamesText(total.dealtGames, text, languageTag)
+  // On a phone a `score` or a `count` is a cell three to a line, and a `line` keeps its words beside its number.
+  const counts: Figure[] = [
+    { kind: "count", label: text("ván đã chơi", "games played"), value: number(total.games), lead: !told },
+    { kind: "count", label: text("tỉ lệ thắng", "win rate"), value: percent(total.wins / total.games), lead: !told },
+    { kind: "count", label: text("tướng đã dùng", "heroes used"), value: number(heroes.length) },
   ]
-  const figures = told
+  const figures: Figure[] = told
     ? [
-        {
-          label: text("K/D/A mỗi ván", "K/D/A per game"),
-          value: <ScorePerGame numbers={total} />,
-          tip: over(total.scored),
-        },
-        { label: "KDA", value: tenths(kdaRatio(total)), tip: over(total.scored) },
+        ...scoreParts(total, text, languageTag).map(({ name, value, tip }): Figure => ({
+          kind: "score",
+          label: name,
+          lead: true,
+          value,
+          tip,
+        })),
+        { kind: "line", label: "KDA", rule: kdaRule(text), value: <Kda numbers={total} />, lead: true },
         ...(speaksFor(total.dealtGames, total.games)
           ? [
               {
+                kind: "line" as const,
                 label: text("sát thương / ván", "damage / game"),
                 value: whole(perGame(total.damageDealt, total.dealtGames)),
-                tip: over(total.dealtGames),
+                tip: text(`Tính trên ${damage} có số cuối ván`, `Over the ${damage} with end of game numbers`),
               },
             ]
           : []),
-        ...played,
+        ...counts,
       ]
-    : [...played, { label: text("giải có số liệu", "tournaments counted"), value: number(competitions.length) }]
+    : [
+        ...counts,
+        { kind: "count", label: text("giải có số liệu", "tournaments counted"), value: number(competitions.length) },
+      ]
   const read = gamesText(total.scored, text, languageTag)
   return (
     <section aria-labelledby={`brief-${playerId}`}>
       <div className="tn-heading">
         <h2 id={`brief-${playerId}`}>
           {text("Thống kê thi đấu", "Match statistics")}{" "}
-          {told && total.scored < total.games && <small>{text(`K/D/A từ ${read}`, `K/D/A from ${read}`)}</small>}
+          {told && total.scored < total.games && <small>{text(`KDA từ ${read}`, `KDA from ${read}`)}</small>}
         </h2>
         <button type="button" onClick={more}>
           {text("Xem chi tiết", "See the details")}
@@ -71,10 +87,13 @@ export function PlayerBrief({ playerId, more }: { playerId: string; more: () => 
       </div>
       <div className="pb" data-told={told || undefined}>
         <dl className="pb-figures">
-          {figures.map(({ label, value, tip }) => (
+          {figures.map(({ kind, label, rule, value, tip, lead }) => (
             <Tip key={label} label={tip}>
-              <div>
-                <dt>{label}</dt>
+              <div data-kind={kind} data-lead={lead || undefined}>
+                <dt>
+                  {label}
+                  {rule && <small>{rule}</small>}
+                </dt>
                 <dd>{value}</dd>
               </div>
             </Tip>
@@ -93,9 +112,9 @@ export function PlayerBrief({ playerId, more }: { playerId: string; more: () => 
                 )}
               </span>
               {speaksFor(hero.numbers.scored, hero.numbers.games) && (
-                <Tip label={over(hero.numbers.scored)}>
-                  <b>KDA {tenths(kdaRatio(hero.numbers))}</b>
-                </Tip>
+                <b>
+                  <Kda numbers={hero.numbers} named />
+                </b>
               )}
             </li>
           ))}

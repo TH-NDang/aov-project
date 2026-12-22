@@ -1,9 +1,10 @@
 import { useMemo } from "react"
+import { Abbr } from "../../../components/abbr"
 import { EntityPageLink } from "../../../components/go-link"
-import { ScorePerGame, useFigures } from "../../../components/score-per-game"
+import { Kda, KdaWord, ScorePerGame, useFigures } from "../../../components/score-per-game"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { damageShareOf, heroTally, kdaRatio, perGame, playerLines, sortPlayers } from "../../../lib/end-stats"
+import { damageShareOf, heroTally, perGame, playerLines, sortPlayers } from "../../../lib/end-stats"
 import { gamesText } from "../../../lib/feed-words"
 import type { FeedHero } from "../../../lib/game-feed"
 import { Section } from "./section"
@@ -38,11 +39,11 @@ export function HeroNumbers({ data, hero }: { data: StatsData; hero: FeedHero })
   const tiles = [
     {
       key: "score",
-      name: text("K/D/A mỗi ván", "K/D/A per game"),
+      name: text("Hạ gục / chết / hỗ trợ mỗi ván", "Kills / deaths / assists per game"),
       value: <ScorePerGame numbers={tally} />,
       games: tally.scored,
     },
-    { key: "kda", name: "KDA", value: figures.tenths(kdaRatio(tally)), games: tally.scored },
+    { key: "kda", name: <KdaWord />, value: <Kda numbers={tally} />, games: tally.scored },
     {
       key: "dealt",
       name: text("Sát thương gây ra mỗi ván", "Damage dealt per game"),
@@ -81,7 +82,12 @@ export function HeroNumbers({ data, hero }: { data: StatsData; hero: FeedHero })
             <tr>
               <th scope="col">{text("Tuyển thủ", "Player")}</th>
               <th scope="col">{text("Ván", "Games")}</th>
-              <th scope="col">K/D/A</th>
+              <th scope="col">
+                <Abbr
+                  short="K/D/A"
+                  long={text("Hạ gục / Chết / Hỗ trợ mỗi ván", "Kills / Deaths / Assists per game")}
+                />
+              </th>
               <th scope="col">{text("Gây ra", "Dealt")}</th>
             </tr>
           </thead>

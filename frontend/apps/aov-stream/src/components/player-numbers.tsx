@@ -2,13 +2,14 @@ import { useState, type ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { PlayerNumbers as Numbers } from "@aov/community-contracts"
-import { kdaRatio, perGame, speaksFor } from "../lib/end-stats"
+import { perGame, speaksFor } from "../lib/end-stats"
 import { gamesText } from "../lib/feed-words"
+import { kdaRule, scoreParts } from "../lib/score-words"
 import { statsHref } from "../lib/statistics-routes"
 import { playerStatisticsQuery } from "../lib/tournament-api"
 import { FoldButton } from "./fold-button"
 import { RecordedCompetitionName } from "./competition-name"
-import { ScorePerGame, useFigures } from "./score-per-game"
+import { Kda, ScorePerGame, useFigures } from "./score-per-game"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
 import { Tip } from "./stream-tip"
@@ -25,6 +26,9 @@ function useOver() {
     return text(`Tính trên ${read} có số cuối ván`, `Over the ${read} with end of game numbers`)
   }
 }
+
+/** A figure of the whole; `rule` says how it is worked out, and one that is not `shown` is left out. */
+type Tile = { key: string; name: string; rule?: string; value: ReactNode; tip?: string; shown?: boolean }
 
 /** Which figures the player's games tell: the lists keep a column for each of these. */
 type Told = { kda: boolean; dealt: boolean }
@@ -49,18 +53,20 @@ function Line({ head, numbers, told }: { head: ReactNode; numbers: Numbers; told
         <small>{text(`thắng ${won}`, `${won} won`)}</small>
       </span>
       {told.kda && (
-        <Tip label={kda ? over(numbers.scored) : null}>
-          <span className="pn-line-kda">
-            {kda && (
-              <>
+        <span className="pn-line-kda">
+          {kda && (
+            <>
+              <Tip label={over(numbers.scored)}>
                 <b>
                   <ScorePerGame numbers={numbers} />
                 </b>
-                <small>KDA {figures.tenths(kdaRatio(numbers))}</small>
-              </>
-            )}
-          </span>
-        </Tip>
+              </Tip>
+              <small>
+                <Kda numbers={numbers} named />
+              </small>
+            </>
+          )}
+        </span>
       )}
       {told.dealt && (
         <Tip label={dealt ? over(numbers.dealtGames) : null}>
@@ -128,28 +134,22 @@ export function PlayerNumbers({
   const read = Math.max(total.scored, total.dealtGames, total.takenGames)
   const say = (count: number) => gamesText(count, text, languageTag)
   // What the end screens tell comes first: it is what a player is weighed by.
-  const tiles = [
-    {
-      key: "score",
-      name: text("K/D/A mỗi ván", "K/D/A per game"),
-      value: <ScorePerGame numbers={total} />,
-      shown: scored,
-      over: total.scored,
-    },
-    { key: "kda", name: "KDA", value: figures.tenths(kdaRatio(total)), shown: scored, over: total.scored },
+  const tiles: Tile[] = [
+    ...scoreParts(total, text, languageTag).map((part) => ({ ...part, shown: scored })),
+    { key: "kda", name: "KDA", rule: kdaRule(text), value: <Kda numbers={total} />, shown: scored },
     {
       key: "dealt",
       name: text("Sát thương gây ra / ván", "Damage dealt per game"),
       value: figures.whole(perGame(total.damageDealt, total.dealtGames)),
       shown: dealt,
-      over: total.dealtGames,
+      tip: over(total.dealtGames),
     },
     {
       key: "taken",
       name: text("Sát thương nhận / ván", "Damage taken per game"),
       value: figures.whole(perGame(total.damageTaken, total.takenGames)),
       shown: taken,
-      over: total.takenGames,
+      tip: over(total.takenGames),
     },
     { key: "games", name: text("Ván đã chơi", "Games played"), value: total.games.toLocaleString(languageTag) },
     { key: "wins", name: text("Tỉ lệ thắng", "Win rate"), value: figures.percent(total.wins / total.games) },
@@ -160,6 +160,17 @@ export function PlayerNumbers({
       value: competitions.length.toLocaleString(languageTag),
     },
   ].filter((tile) => tile.shown !== false)
+  // Three numbers with strokes between them say nothing by themselves, so each list names them once over its lines.
+  const head = (id: string, title: string) => (
+    <div className="pn-head">
+      <h3 id={id}>{title}</h3>
+      {scored && (
+        <span data-dealt={dealt || undefined}>
+          {text("hạ gục / chết / hỗ trợ mỗi ván", "kills / deaths / assists per game")}
+        </span>
+      )}
+    </div>
+  )
   return (
     <section className={`pn ${className}`}>
       {heading(
@@ -170,9 +181,12 @@ export function PlayerNumbers({
       )}
       <dl className="pn-tiles" data-count={tiles.length}>
         {tiles.map((tile) => (
-          <Tip key={tile.key} label={tile.over ? over(tile.over) : null}>
-            <div>
-              <dt>{tile.name}</dt>
+          <Tip key={tile.key} label={tile.tip}>
+            <div data-tile={tile.key}>
+              <dt>
+                {tile.name}
+                {tile.rule && <small>{tile.rule}</small>}
+              </dt>
               <dd>{tile.value}</dd>
             </div>
           </Tip>
@@ -180,7 +194,7 @@ export function PlayerNumbers({
       </dl>
       <div className="pn-lists">
         <section aria-labelledby={`pn-heroes-${playerId}`}>
-          <h3 id={`pn-heroes-${playerId}`}>{text("Tướng đã chơi", "Heroes played")}</h3>
+          {head(`pn-heroes-${playerId}`, text("Tướng đã chơi", "Heroes played"))}
           <Folded
             items={heroes}
             more={(rest) => text(`Xem thêm ${rest} tướng`, `Show ${rest} more heroes`)}
@@ -200,7 +214,7 @@ export function PlayerNumbers({
           />
         </section>
         <section aria-labelledby={`pn-competitions-${playerId}`}>
-          <h3 id={`pn-competitions-${playerId}`}>{text("Theo giải", "By tournament")}</h3>
+          {head(`pn-competitions-${playerId}`, text("Theo giải", "By tournament"))}
           <Folded
             items={competitions}
             more={(rest) => text(`Xem thêm ${rest} giải`, `Show ${rest} more tournaments`)}

@@ -2,6 +2,7 @@ import type { CSSProperties } from "react"
 import type { GameSide, Participant, PlayerStats, PublishedGame } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { EntityPageLink } from "../../../components/go-link"
+import { Kda } from "../../../components/score-per-game"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
@@ -102,14 +103,12 @@ function PlayerRow({
   seat: Participant
   most: { dealt: number; taken: number }
 }) {
-  const { text, languageTag } = useStreamLocale()
+  const { text } = useStreamLocale()
   const nickname = nicknameOf(game, seat)
   const hero = referenceName(game.catalog, "heroes", seat.hero, text("Chưa rõ tướng", "Hero not known"))
   const { stats } = seat
-  const ratio =
-    known(stats?.kills) && known(stats?.deaths) && known(stats?.assists)
-      ? (stats.kills + stats.assists) / Math.max(1, stats.deaths)
-      : null
+  const { kills, deaths, assists } = stats ?? {}
+  const scored = known(kills) && known(deaths) && known(assists) ? { scored: 1, kills, deaths, assists } : null
   return (
     <li className="tn-numbers-player" data-side={side.side}>
       <ReferenceArt catalog={game.catalog} kind="heroes" selection={seat.hero} className="tn-numbers-hero" />
@@ -130,10 +129,10 @@ function PlayerRow({
         <Tip label={text("Hạ gục / Chết / Hỗ trợ", "Kills / Deaths / Assists")}>
           <strong>{kdaText(stats)}</strong>
         </Tip>
-        {ratio != null && (
-          <Tip label="KDA" line={text("(Hạ gục + Hỗ trợ) / Chết", "(Kills + Assists) / Deaths")}>
-            <small>KDA {ratio.toLocaleString(languageTag, { maximumFractionDigits: 1 })}</small>
-          </Tip>
+        {scored && (
+          <small>
+            <Kda numbers={scored} named />
+          </small>
         )}
       </span>
       <Meter value={stats?.damageDealt} most={most.dealt} label={text("Sát thương gây ra", "Damage dealt")} />

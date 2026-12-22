@@ -12,8 +12,10 @@
 .pb[data-told] {
   grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
 }
+/* Kills, deaths and assists side by side over the KDA they make; every other figure has a line of its own. */
 .pb-figures {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-content: center;
   gap: 8px;
   margin: 0;
@@ -22,15 +24,26 @@
 }
 .pb-figures > div {
   display: flex;
+  grid-column: 1 / -1;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+}
+.pb-figures > [data-kind="score"] {
+  flex-direction: column-reverse;
+  grid-column: auto;
+  align-items: flex-start;
+  gap: 0;
 }
 .pb-figures dt {
   color: var(--hub-muted);
   font-size: 13px;
   line-height: 20px;
   white-space: nowrap;
+}
+.pb-figures small {
+  margin-left: 8px;
+  font-size: 12px;
 }
 .pb-figures dd {
   margin: 0;
@@ -39,8 +52,8 @@
   font-weight: 700;
   line-height: 22px;
 }
-/* The first two say the most: the score of a game where it was read, else the games and how many were won. */
-.pb-figures > div:nth-child(-n + 2) dd {
+/* What says the most: the score of a game and the KDA where they were read, else the games and how many were won. */
+.pb-figures > [data-lead] dd {
   font-size: 24px;
   line-height: 30px;
 }
@@ -87,17 +100,14 @@
   }
   /* The figures three to a line over the heroes, the number above its words. */
   .pb-figures {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     padding: 12px 14px;
     border-right: 0;
     border-bottom: 1px solid var(--hub-border);
   }
-  .pb[data-told] .pb-figures {
-    grid-template-columns: minmax(max-content, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 16px;
-  }
-  .pb-figures > div {
+  .pb-figures > [data-kind="count"] {
     flex-direction: column-reverse;
+    grid-column: auto;
+    align-items: flex-start;
     justify-content: flex-end;
     gap: 0;
   }
@@ -106,7 +116,7 @@
     line-height: 16px;
   }
   .pb-figures dd,
-  .pb-figures > div:nth-child(-n + 2) dd {
+  .pb-figures > [data-lead] dd {
     font-size: 18px;
     line-height: 24px;
   }

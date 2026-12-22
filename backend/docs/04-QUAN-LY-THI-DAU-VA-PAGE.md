@@ -1112,12 +1112,15 @@ ngồi ở một vị trí. Không nhận tham số. Tuyển thủ chưa có vá
   ván đã đọc số liệu. "Cả N tuyển thủ" mở bảng mọi tuyển thủ (`view=players`): số ván, KDA, K/D/A mỗi ván, tham gia hạ gục, sát thương gây ra mỗi ván, phần sát thương của đội, sát thương nhận vào mỗi ván.
   Xếp theo một trong các số đó. Tuyển thủ có ít ván có số liệu hơn ngưỡng (1 ván; 3 ván khi giải có từ 10 ván; 5 ván khi
   từ 40 ván) đứng sau.
-- KDA là (tổng hạ gục + tổng hỗ trợ) / tổng chết, tổng chết bằng 0 thì chia cho 1. Tham gia hạ gục chỉ tính ván biết hạ gục
+- KDA là (tổng hạ gục + tổng hỗ trợ) / tổng chết, tổng chết bằng 0 thì chia cho 1. Từ 22/12/2026, vì chủ dự án thấy "K/D/A"
+  và "KDA" đứng cạnh nhau khó hiểu, trang tuyển thủ và thẻ tuyển thủ trong giải tách hạ gục, chết, hỗ trợ thành ba số có tên,
+  và trang tuyển thủ ghi công thức ngay cạnh chữ KDA. Rê chuột hay chạm vào một số KDA bất kỳ thì thấy nghĩa của nó và phép tính bằng
+  chính số của tuyển thủ đó (`score-words.ts`, `Kda`, `KdaWord`). Tham gia hạ gục chỉ tính ván biết hạ gục
   của đội. Phần sát thương của đội chỉ tính ván biết sát thương của đủ năm người.
 - Trang riêng của một tướng: các số trung bình mỗi ván của tướng và năm tuyển thủ chơi tướng nhiều nhất cùng số của họ.
 - Trang tuyển thủ (và trang công khai của tuyển thủ): "Thống kê thi đấu" từ `GET /players/{id}/statistics`: số ván đã ra sân,
   tỉ lệ thắng, KDA, K/D/A và sát thương mỗi ván, tướng đã chơi, theo giải. Khác danh sách đăng ký, đây là ván tuyển thủ đã
-  thật sự ra sân. Từ 22/12/2026: có ván đã đọc số cuối ván thì K/D/A mỗi ván và KDA đứng đầu, ở cả Tổng quan lẫn Thi đấu,
+  thật sự ra sân. Từ 22/12/2026: có ván đã đọc số cuối ván thì hạ gục, chết, hỗ trợ mỗi ván và KDA đứng đầu, ở cả Tổng quan lẫn Thi đấu,
   kèm số ván dùng để tính khi ít hơn số ván đã ra sân; mỗi tướng và mỗi giải cũng ghi KDA. Số nào mới đọc được
   ở quá ít ván so với số ván đã chơi (cùng ngưỡng với bảng tuyển thủ của giải: 1, 3 hoặc 5 ván) thì không hiện; rê chuột hay
   chạm vào số thì thấy số ván dùng để tính. Thẻ của tuyển thủ mở trong tab Thống kê của giải ghi K/D/A mỗi ván của giải đó và K/D/A của từng ván.

@@ -4,7 +4,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Abbr } from "../../../components/abbr"
 import { EntityPageLink } from "../../../components/go-link"
-import { useFigures } from "../../../components/score-per-game"
+import { Kda, KdaWord, useFigures } from "../../../components/score-per-game"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -12,7 +12,6 @@ import { Tip } from "../../../components/stream-tip"
 import {
   damageShareOf,
   enoughGames,
-  kdaRatio,
   killShare,
   orderValue,
   perGame,
@@ -37,7 +36,7 @@ const PLAYERS = 30
 const ORDER_NAMES: Record<PlayerOrder, { name: readonly [string, string]; counts: readonly [string, string] }> = {
   kda: {
     name: ["KDA", "KDA"],
-    counts: ["(Hạ gục + Hỗ trợ) / Chết, cộng mọi ván", "(Kills + Assists) / Deaths over all games"],
+    counts: ["(hạ gục + hỗ trợ) ÷ chết, cộng mọi ván", "(kills + assists) ÷ deaths over all games"],
   },
   kills: { name: ["Hạ gục", "Kills"], counts: ["Hạ gục mỗi ván", "Kills per game"] },
   deaths: { name: ["Chết", "Deaths"], counts: ["Số lần chết mỗi ván, ít nhất trước", "Deaths per game, fewest first"] },
@@ -91,7 +90,7 @@ function Who({ data, line }: { data: StatsData; line: PlayerLine }) {
   )
 }
 
-type LeaderCard = { order: PlayerOrder; title: string; value: (line: PlayerLine) => string; top: PlayerLine[] }
+type LeaderCard = { order: PlayerOrder; title: string; value: (line: PlayerLine) => ReactNode; top: PlayerLine[] }
 
 /**
  * The cards of the players with the highest of a figure, each the leader and the two after; only players with enough
@@ -103,7 +102,7 @@ export function usePlayerLeaders(data: StatsData): { cards: LeaderCard[]; player
   const least = enoughGames(data.feed.games.length)
   const figures = useFigures()
   const cards: Omit<LeaderCard, "top">[] = [
-    { order: "kda", title: text("KDA cao nhất", "Best KDA"), value: (line) => figures.tenths(kdaRatio(line.tally)) },
+    { order: "kda", title: text("KDA cao nhất", "Best KDA"), value: (line) => <Kda numbers={line.tally} /> },
     {
       order: "dealt",
       title: text("Sát thương mỗi ván", "Damage per game"),
@@ -176,7 +175,7 @@ function Head({ column, by }: { column: Column; by: PlayerOrder }) {
   const { text } = useStreamLocale()
   const names: Record<Column, ReactNode> = {
     games: text("Ván", "Games"),
-    kda: "KDA",
+    kda: <KdaWord />,
     score: <Abbr short="K/D/A" long={text("Hạ gục / Chết / Hỗ trợ mỗi ván", "Kills / Deaths / Assists per game")} />,
     kp: (
       <Abbr
@@ -219,7 +218,11 @@ function Row({ data, line, columns }: { data: StatsData; line: PlayerLine; colum
     ) : (
       tally.games.toLocaleString(languageTag)
     ),
-    kda: <b>{figures.tenths(kdaRatio(tally))}</b>,
+    kda: (
+      <b>
+        <Kda numbers={tally} />
+      </b>
+    ),
     score: tally.scored ? (
       <span className="tn-ptable-score">
         {[tally.kills, tally.deaths, tally.assists].map((total, index) => (

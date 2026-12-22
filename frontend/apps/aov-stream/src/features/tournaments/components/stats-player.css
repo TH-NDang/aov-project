@@ -51,7 +51,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 12px 36px;
+  gap: 12px 28px;
 }
 .tn-player-figure {
   display: grid;
@@ -230,11 +230,6 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px 8px;
-  }
-  /* Six figures, the score of a game the widest of them. */
-  .tn-player-figures[data-told] {
-    grid-template-columns: minmax(max-content, 1.4fr) repeat(2, minmax(0, 1fr));
-    column-gap: 18px;
   }
   .tn-player-figure > b {
     font-size: 20px;

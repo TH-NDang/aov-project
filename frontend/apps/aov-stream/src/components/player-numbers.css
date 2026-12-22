@@ -5,15 +5,16 @@
   gap: 16px;
   font-variant-numeric: tabular-nums;
 }
-/* Four in a row: what the end screens tell over what the games count. */
+/* What the games count, four in a row; after what the end screens tell, where they were read. */
 .pn-tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
 }
-.pn-tiles[data-count="6"] {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+/* Kills, deaths and assists are short, and the KDA says how they make it. */
+.pn-tiles[data-count="8"] {
+  grid-template-columns: repeat(3, minmax(0, 0.8fr)) minmax(max-content, 1.5fr) repeat(4, minmax(0, 1fr));
 }
 .pn-tiles > div {
   display: grid;
@@ -35,15 +36,55 @@
   font-weight: 700;
   line-height: 28px;
 }
+/* The same words stand in small letters under the numbers of the overview. */
+.pn-tiles dt::first-letter {
+  text-transform: uppercase;
+}
+.pn-tiles small {
+  margin-left: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pn-tiles > :is([data-tile="dealt"], [data-tile="taken"]) {
+  grid-column: span 2;
+}
+/* With the damage, what the end screens tell fills one line and what the games count the next. */
+@media (min-width: 900px) {
+  .pn-tiles[data-count="10"] {
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+  }
+  .pn-tiles[data-count="10"] > div {
+    grid-column: span 6;
+  }
+  .pn-tiles[data-count="10"] > :nth-child(-n + 6) {
+    grid-column: span 5;
+  }
+  .pn-tiles[data-count="10"] > :nth-child(-n + 3) {
+    grid-column: span 3;
+  }
+}
 @media (max-width: 899.98px) {
-  .pn-tiles[data-count="6"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .pn-tiles[data-count="8"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @media (max-width: 599.98px) {
   .pn-tiles,
-  .pn-tiles[data-count="6"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .pn-tiles[data-count="8"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .pn-tiles > div:nth-child(n) {
+    grid-column: span 3;
+  }
+  .pn-tiles > div:is([data-tile="kills"], [data-tile="deaths"], [data-tile="assists"]):nth-child(n) {
+    grid-column: span 2;
+  }
+  /* A line of its own, with room for how it is worked out beside its number. */
+  .pn-tiles > div[data-tile="kda"]:nth-child(n) {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
   }
 }
 .pn-lists {
@@ -51,8 +92,24 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
   gap: 16px 28px;
 }
+.pn-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+/* Over the column it names, which the damage stands after where that was read. */
+.pn-head > span {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.pn-head > [data-dealt] {
+  padding-right: 86px;
+}
 .pn-lists h3 {
-  margin: 0 0 4px;
+  margin: 0;
   color: var(--hub-text);
   font-size: 15px;
   font-weight: 700;
@@ -124,5 +181,8 @@
   }
   .pn-line[data-kda] > span.pn-line-dealt {
     display: none;
+  }
+  .pn-head > [data-dealt] {
+    padding-right: 0;
   }
 }

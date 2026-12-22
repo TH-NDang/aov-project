@@ -2,14 +2,14 @@ import { useMemo, type ReactNode } from "react"
 import { Link } from "react-router"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { EntityPageLink } from "../../../components/go-link"
-import { ScorePerGame, useFigures } from "../../../components/score-per-game"
+import { Kda, KdaWord } from "../../../components/score-per-game"
 import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { TeamName } from "../../../components/team-name"
-import { kdaRatio, speaksFor } from "../../../lib/end-stats"
+import { speaksFor } from "../../../lib/end-stats"
 import { gamesText, laneName } from "../../../lib/feed-words"
 import { stageName } from "../../../lib/match-labels"
 import {
@@ -20,6 +20,7 @@ import {
   type SeasonGame,
   type SeasonPart,
 } from "../../../lib/player-lines"
+import { scoreParts } from "../../../lib/score-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { GameCells } from "./game-marks"
@@ -45,12 +46,15 @@ function Figure({ value, unit, tip }: { value: ReactNode; unit: string; tip: str
 
 /** What a row is about, over the KDA of its games where any was read. */
 function RowName({ games, children }: { games: SeasonGame[]; children: ReactNode }) {
-  const { tenths } = useFigures()
   const tally = seasonTally(games)
   return (
     <span className="tn-player-word">
       <span>{children}</span>
-      {speaksFor(tally.scored, tally.games) && <small>KDA {tenths(kdaRatio(tally))}</small>}
+      {speaksFor(tally.scored, tally.games) && (
+        <small>
+          <Kda numbers={tally} named />
+        </small>
+      )}
     </span>
   )
 }
@@ -172,7 +176,6 @@ export function StatsPlayer({
   const played = useMemo(() => seasonGames(feed, line.playerId), [feed, line.playerId])
   const tally = useMemo(() => seasonTally(played), [played])
   const told = speaksFor(tally.scored, tally.games)
-  const { tenths } = useFigures()
   const [open, setOpen] = useEntryState<string | null>(`player-row:${line.playerId}`, first)
   const row = (key: string) => ({
     id: `player-row-${key}`,
@@ -219,19 +222,17 @@ export function StatsPlayer({
         <div className="tn-player-figures" data-told={told || undefined}>
           {told && (
             <>
-              <Figure
-                value={<ScorePerGame numbers={tally} />}
-                unit={text("K/D/A mỗi ván", "K/D/A per game")}
-                tip={text(
-                  `Hạ gục / Chết / Hỗ trợ, trung bình ${games(tally.scored)} có số liệu`,
-                  `Kills / Deaths / Assists, on average over the ${games(tally.scored)} read`,
-                )}
-              />
-              <Figure
-                value={tenths(kdaRatio(tally))}
-                unit="KDA"
-                tip={text("(Hạ gục + Hỗ trợ) / Chết", "(Kills + Assists) / Deaths")}
-              />
+              {scoreParts(tally, text, languageTag).map(({ key, name, value, tip }) => (
+                <Figure key={key} value={value} unit={name} tip={tip} />
+              ))}
+              <span className="tn-player-figure">
+                <b>
+                  <Kda numbers={tally} />
+                </b>
+                <small>
+                  <KdaWord />
+                </small>
+              </span>
             </>
           )}
           <Figure
