@@ -30,3 +30,19 @@ export function shopRole(variant: string | null | undefined): ShopRole | undefin
   const value = variant && LIST_ROLES[variant]
   return value ? ROLES.find((role) => role.role === value) : undefined
 }
+
+/**
+ * The name the versions of one item share: the words their names start with, such as "Light Badge" for "Light Badge
+ * (assassin)" and "Light Badge (marksman)". Names with no word in common give the first one.
+ */
+export function sharedItemName(names: readonly string[]) {
+  const [first = [], ...rest] = names.map((name) => name.trim().split(/\s+/))
+  let length = first.length
+  for (const words of rest) {
+    let same = 0
+    while (same < Math.min(length, words.length) && words[same].toLocaleLowerCase() === first[same].toLocaleLowerCase())
+      same++
+    length = same
+  }
+  return first.slice(0, length || first.length).join(" ")
+}
