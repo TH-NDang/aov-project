@@ -1,0 +1,84 @@
+/* The individual awards of a player: a chip a kind in the overview, and each kind with its competitions in the tab. */
+.pf-award-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-award-chips > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-surface);
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 20px;
+}
+.pf-award-chips b {
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+.pf-awards,
+.pf-awards ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Kinds side by side where they fit, each as tall as it needs to be. */
+.pf-awards {
+  columns: 2 380px;
+  column-gap: 32px;
+}
+.pf-awards > li {
+  padding-bottom: 20px;
+  break-inside: avoid;
+}
+.pf-awards h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hub-border);
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.pf-awards h3 > small {
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.pf-awards > li > ul > li {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0 2px 14px;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.pf-awards > li > ul > li > a:hover {
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pf-award-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pf-award-times > li {
+  padding: 2px 8px;
+  border-radius: var(--aov-radius-control);
+  background: var(--hub-surface);
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 18px;
+}

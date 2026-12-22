@@ -183,7 +183,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
         heading={(title, note) => (
           <div className="tn-heading" data-flush="">
             <h2>
-              {title} <small>{note}</small>
+              {title} {note && <small>{note}</small>}
             </h2>
           </div>
         )}

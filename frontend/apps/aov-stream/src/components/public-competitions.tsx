@@ -8,6 +8,7 @@ import { useStreamLocale } from "./stream-locale"
 import { StreamIcon } from "./stream-icon"
 import { CompetitionCard } from "./competition-card"
 import { FoldButton } from "./fold-button"
+import { HeadingHelp } from "./heading-help"
 import { matchWinner } from "../lib/competition-model"
 import { eventFamilies, partTitle } from "../lib/event-families"
 import { MatchCard } from "./match-card"
@@ -135,42 +136,54 @@ export function ProfileCompetitionSummary({ profile }: { profile: CommunityProfi
   if (!views.length)
     return <p className="pf-note">{text("Trang này chưa có giải đấu nào.", "This page has no tournaments yet.")}</p>
   const team = profile.kind === "TEAM" ? profile.entityId : null
+  const player = profile.kind === "PLAYER"
+  const events = played.map(({ head, parts }) => (
+    <section key={head.view.id}>
+      <CompetitionMatches view={head.view} entries={head.entries} team={team} nested={player} />
+      {parts.map((part) => (
+        <CompetitionMatches
+          key={part.view.id}
+          view={part.view}
+          entries={part.entries}
+          team={team}
+          main={head.view}
+          nested={player}
+        />
+      ))}
+    </section>
+  ))
   return (
     <>
-      {profile.kind === "PLAYER" && profile.entityId && (
+      {player && profile.entityId && (
         <PlayerNumbers
           playerId={profile.entityId}
           heading={(title, note) => (
-            <div className="tn-heading">
+            <div className="tn-heading" data-flush="">
               <h2>
-                {title} <small>{note}</small>
+                {title} {note && <small>{note}</small>}
               </h2>
             </div>
           )}
         />
       )}
-      {profile.kind === "PLAYER" && (
-        <p className="pf-note">
-          {text(
-            "Các trận của đội có tuyển thủ trong danh sách đăng ký mùa giải. Danh sách này không khẳng định tuyển thủ đã ra sân từng trận.",
-            "Matches of the teams that registered the player for the season. This list does not confirm that the player played in each match.",
-          )}
-        </p>
-      )}
-      {played.map(({ head, parts }) => (
-        <section key={head.view.id}>
-          <CompetitionMatches view={head.view} entries={head.entries} team={team} />
-          {parts.map((part) => (
-            <CompetitionMatches
-              key={part.view.id}
-              view={part.view}
-              entries={part.entries}
-              team={team}
-              main={head.view}
-            />
-          ))}
+      {player && played.length > 0 ? (
+        <section className="cp-team-matches" aria-labelledby="profile-team-matches">
+          <div className="tn-heading" data-flush="">
+            <h2 id="profile-team-matches">
+              {text("Các trận của đội", "Team matches")}
+              <HeadingHelp>
+                {text(
+                  "Mọi trận của đội đã đăng ký tuyển thủ này trong giải. Tuyển thủ có thể không ra sân ở một số trận.",
+                  "Every match of the team that registered this player. The player may have sat some of them out.",
+                )}
+              </HeadingHelp>
+            </h2>
+          </div>
+          {events}
         </section>
-      ))}
+      ) : (
+        events
+      )}
       {idle.length > 0 && (
         <section aria-labelledby="profile-idle">
           <div className="tn-heading">
@@ -207,18 +220,25 @@ function CompetitionMatches({
   entries,
   team,
   main,
+  nested = false,
 }: {
   view: CompetitionView
   entries: CompetitionMatch[]
   team?: string | null
   main?: CompetitionView
+  /** Whether a heading above names all of these matches, so that each competition's stands a step below it. */
+  nested?: boolean
 }) {
   const { text } = useStreamLocale()
   const [open, setOpen] = useState(false)
   const preview = usePageLayout() === "compact" ? 2 : 4
   const named = useCompetitionName()
   const { tournament } = view.content
+  const Heading = nested ? "h3" : "h2"
+  const PartHeading = nested ? "h4" : "h3"
   const record = team ? matchRecord(entries, team) : null
+  const recordWords =
+    record && text(`${record.won} thắng – ${record.lost} thua`, `${record.won} won – ${record.lost} lost`)
   const shown = open ? entries : entries.slice(0, preview)
   const facts = (
     <MetaFacts
@@ -228,28 +248,28 @@ function CompetitionMatches({
           icon: <StreamIcon name="calendar" size={13} />,
           value: dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled")),
         },
-        record && { key: "record", icon: <StreamIcon name="trophy" size={13} />, value: record },
+        recordWords && { key: "record", icon: <StreamIcon name="trophy" size={13} />, value: recordWords },
       ]}
     />
   )
   return (
     <div className={main ? "cp-event-part" : undefined}>
       {main ? (
-        <h3 className="cp-event-part-head">
+        <PartHeading className="cp-event-part-head">
           <Tip label={tournament.name} cut>
             <Link to={`/competitions/${view.id}`}>{partTitle(view, main)}</Link>
           </Tip>{" "}
           <small>{facts}</small>
-        </h3>
+        </PartHeading>
       ) : (
-        <div className="tn-heading">
-          <h2>
+        <div className="tn-heading" data-rank={nested ? "part" : undefined}>
+          <Heading>
             <Tip label={tournament.name} cut>
               <Link to={`/competitions/${view.id}`}>{named(view)}</Link>
             </Tip>{" "}
             <small>{facts}</small>
             <CompetitionLong view={view} />
-          </h2>
+          </Heading>
         </div>
       )}
       {entries.length > 0 && (
@@ -280,5 +300,5 @@ function matchRecord(entries: CompetitionMatch[], team: string) {
     if (sides(entry)[winner] === team) won += 1
     else lost += 1
   }
-  return won + lost ? `${won} thắng – ${lost} thua` : null
+  return won + lost ? { won, lost } : null
 }

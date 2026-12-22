@@ -1,5 +1,10 @@
-import type { CompetitionView, ProfileAchievement, ProfileHistory } from "@aov/community-contracts"
-import { achievementRank, readStanding, type AchievementRank } from "@aov/community-contracts/achievements"
+import type { CompetitionView, ProfileAchievement, ProfileHistory, ReferenceName } from "@aov/community-contracts"
+import {
+  achievementRank,
+  compareAchievementRanks,
+  readStanding,
+  type AchievementStanding,
+} from "@aov/community-contracts/achievements"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 
 const fold = (value: string) => foldSearchText(value).trim()
@@ -7,11 +12,16 @@ const fold = (value: string) => foldSearchText(value).trim()
 /**
  * Finds the published competition a record of a page speaks of, so its name can open it. Records carry a competition's
  * id only sometimes; a career step names it, and is matched by that name or by sharing both its dates with exactly
- * one competition the page took part in.
+ * one competition the page took part in. `published` names every competition the site has, so that a record opens one
+ * the page's own answers do not hold.
  */
-export function competitionLinks(views: CompetitionView[]) {
-  const names = new Map(views.map((view) => [view.id, view.content.tournament.name]))
-  const byName = new Map(views.map((view) => [fold(view.content.tournament.name), view.id]))
+export function competitionLinks(views: CompetitionView[], published: readonly ReferenceName[] = []) {
+  const named = [
+    ...published.flatMap(({ kind, id, name }) => (kind === "COMPETITION" ? [{ id, name }] : [])),
+    ...views.map(({ id, content }) => ({ id, name: content.tournament.name })),
+  ]
+  const names = new Map(named.map(({ id, name }) => [id, name]))
+  const byName = new Map(named.map(({ id, name }) => [fold(name), id]))
   const byDates = new Map<string, string | null>()
   for (const view of views) {
     const { startsOn, endsOn } = view.content.tournament
@@ -20,7 +30,7 @@ export function competitionLinks(views: CompetitionView[]) {
     byDates.set(key, byDates.has(key) ? null : view.id)
   }
   return {
-    /** The published name of a competition, when it is one of these. */
+    /** The published name of a competition, when it is published. */
     name: (id?: string | null) => (id ? names.get(id) : undefined),
     find: (title: string, startsOn?: string | null, endsOn?: string | null) =>
       byName.get(fold(title)) ??
@@ -35,10 +45,19 @@ export type AchievementGroup = {
   title: string
   competitionId?: string
   date?: string | null
+  /** The places taken in it, as the record words them. */
   placements: string[]
-  /** The rank of every result in the group, stored or read from its wording. */
-  ranks: AchievementRank[]
+  /** The rank of every place in the group, stored or read from its wording. */
+  ranks: AchievementStanding[]
+  /** The individual awards won in it, titled as the record titles them. */
+  awards: string[]
   sourceUrl?: string | null
+}
+
+/** The best place among those taken, as a badge writes it: "1", or "5–8" where it is shared; null without one. */
+export function bestPlace(ranks: readonly AchievementStanding[]) {
+  const best = [...ranks].sort(compareAchievementRanks)[0]
+  return best ? (best.placeTo ? `${best.place}–${best.placeTo}` : String(best.place)) : null
 }
 
 const newestFirst = (groups: AchievementGroup[]) =>
@@ -48,9 +67,7 @@ const newestFirst = (groups: AchievementGroup[]) =>
 const sameResult = (one: AchievementGroup, other: AchievementGroup) =>
   !!one.date &&
   one.date.slice(0, 10) === other.date?.slice(0, 10) &&
-  one.ranks.some(
-    (rank) => rank !== "AWARD" && other.ranks.some((another) => another !== "AWARD" && another.place === rank.place),
-  )
+  one.ranks.some((rank) => other.ranks.some((another) => another.place === rank.place))
 
 /**
  * A page's placements and awards, one entry per competition and newest first. Sources often list the same result
@@ -68,10 +85,13 @@ export function achievementGroups(items: ProfileAchievement[], links: Competitio
       date: item.date,
       placements: [],
       ranks: [],
+      awards: [],
       sourceUrl: item.sourceUrl,
     }
-    if (!group.placements.includes(item.placement)) group.placements.push(item.placement)
-    group.ranks.push(achievementRank(item))
+    const rank = achievementRank(item)
+    const told = rank === "AWARD" ? group.awards : group.placements
+    if (!told.includes(item.placement)) told.push(item.placement)
+    if (rank !== "AWARD") group.ranks.push(rank)
     if ((item.date || "") > (group.date || "")) group.date = item.date
     groups.set(key, group)
   }
@@ -116,13 +136,16 @@ export function withPublishedPlaces(
         group.competitionId === view.id ||
         group.key === view.id ||
         wordsOf(group.title) === wordsOf(tournament.name) ||
-        (!!endsOn &&
-          group.date?.slice(0, 10) === endsOn &&
-          group.ranks.some((rank) => rank !== "AWARD" && rank.place === standing.place)),
+        (!!endsOn && group.date?.slice(0, 10) === endsOn && group.ranks.some((rank) => rank.place === standing.place)),
     )
     if (known) {
       known.competitionId ??= view.id
       known.title = tournament.name
+      // A record that keeps only the awards won there lacks the place the team took.
+      if (!known.ranks.length) {
+        known.ranks = [standing]
+        known.placements = [word(place!)]
+      }
     } else
       merged.push({
         key: view.id,
@@ -131,6 +154,7 @@ export function withPublishedPlaces(
         date: endsOn ?? null,
         placements: [word(place!)],
         ranks: [standing],
+        awards: [],
       })
   }
   return newestFirst(merged)
@@ -139,14 +163,21 @@ export function withPublishedPlaces(
 /** A competition whose name says it only leads to another one. */
 const QUALIFIER = /\b(qualifiers?|road to|vong loai|vong thang hang)\b/
 
-/** Whether a group holds a title: a first place nobody shares, and not of a qualifier. */
-export const isTitle = (group: AchievementGroup) =>
-  !QUALIFIER.test(fold(group.title)) &&
-  group.ranks.some((rank) => rank !== "AWARD" && rank.place === 1 && !rank.placeTo)
+/** Whether a competition only leads to another one, so that a place in it is no honour. */
+export const isQualifier = (title: string) => QUALIFIER.test(fold(title))
 
-/** How many distinct results the groups hold, which is what the page counts as its achievements. */
-export const achievementCount = (groups: AchievementGroup[]) =>
-  groups.reduce((sum, group) => sum + group.placements.length, 0)
+/** Whether a group holds a place nobody shares, and not of a qualifier. */
+const holdsPlace = (group: AchievementGroup, place: number) =>
+  !isQualifier(group.title) && group.ranks.some((rank) => rank.place === place && !rank.placeTo)
+
+/** Whether a group holds a title. */
+export const isTitle = (group: AchievementGroup) => holdsPlace(group, 1)
+
+/** How many titles, second and third places the groups hold, qualifiers aside, and how many awards. */
+export const honourTally = (groups: AchievementGroup[]) => ({
+  medals: [1, 2, 3].map((place) => groups.filter((group) => holdsPlace(group, place)).length),
+  awards: groups.reduce((sum, group) => sum + group.awards.length, 0),
+})
 
 /**
  * A page's history without the steps its sources repeat: the same dates and the same role under a competition's

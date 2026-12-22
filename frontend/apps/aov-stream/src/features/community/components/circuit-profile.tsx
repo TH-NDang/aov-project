@@ -6,6 +6,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { usePagePictures } from "../../../lib/page-pictures"
+import { referenceNamesQuery } from "../../../lib/reference-api"
 import { pageReferenceKey, plainReferences } from "../../../lib/reference-model"
 import { pageSummary } from "../../../lib/stream-head"
 import { regionKey, regionName } from "../../../components/community-ui"
@@ -16,7 +17,7 @@ import { LiveBlock } from "./profile-home"
 import { PageFollowButton } from "./page-follow"
 import { ProfileOptions } from "./profile-options"
 import { HistoryRows } from "./profile-records"
-import { distinctHistory } from "../model/profile-records-model"
+import { competitionLinks, distinctHistory } from "../model/profile-records-model"
 import { ProfileSocials } from "./profile-socials"
 import { championBanners } from "../../../lib/season-map"
 import { competitionChampion } from "../../../lib/champion-model"
@@ -44,6 +45,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
   const tab = params.get("tab") === "history" && history.length ? "history" : "overview"
   const catalog = useQuery(competitionCatalogQuery)
   const views = (catalog.data ?? []).filter((view) => circuitIdOf(view) === profile.id)
+  const published = useQuery(referenceNamesQuery).data?.items
   const seasonCount = views.filter((view) => !view.content.tournament.parentTournamentId).length
   const region = regionName(content.country, languageTag)
   const selectTab = (value: "overview" | "history") =>
@@ -125,7 +127,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
       {tabRow}
       {tab === "history" ? (
         <section aria-label={text("Lịch sử hệ thống giải", "Tournament circuit history")}>
-          <HistoryRows items={history} about={pageReferenceKey(profile)} />
+          <HistoryRows items={history} links={competitionLinks(views, published)} about={pageReferenceKey(profile)} />
         </section>
       ) : (
         <div className="pf-main">

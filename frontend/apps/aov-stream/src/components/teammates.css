@@ -1,0 +1,73 @@
+/* The starters beside a player: a jersey each with the name and the lane at its side, under it on a phone. */
+.tm {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tm > li {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  transition: background-color 120ms;
+}
+.tm > li:hover {
+  background: var(--hub-hover);
+}
+.tm > li > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.tm strong {
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The whole place opens the player. */
+.tm strong > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.tm small {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+/* Beside a substitute stand all five starters. */
+.tm:has(> :nth-child(5)) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 899.98px) {
+  .tm {
+    gap: 4px;
+  }
+  .tm:has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tm > li {
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 4px;
+    text-align: center;
+  }
+  .tm strong {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .tm small {
+    font-size: 11px;
+    line-height: 14px;
+  }
+}

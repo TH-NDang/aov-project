@@ -1,8 +1,11 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import type { ReferenceName } from "@aov/community-contracts"
 import {
   achievementGroups,
+  bestPlace,
   competitionLinks,
+  honourTally,
   isTitle,
   withPublishedPlaces,
 } from "../src/features/community/model/profile-records-model.ts"
@@ -121,4 +124,48 @@ test("only a first place nobody shares is a title", () => {
   ]
 
   assert.deepEqual([isTitle(champion), isTitle(shared), isTitle(award)], [true, false, false])
+})
+
+test("an entry that holds only awards takes the place its competition published", () => {
+  const [entry, ...rest] = withPublishedPlaces(
+    groups(record("Spring 2025", "Week 3 Best Line-up", "2025-03-20")),
+    [{ view: season("s", "Spring 2025", "2025-05-11"), place: "3" }],
+    word,
+  )
+
+  assert.deepEqual([entry!.awards, entry!.placements, rest.length], [["Week 3 Best Line-up"], ["place 3"], 0])
+})
+
+test("the best of several places is the one shown, a shared one with both its ends", () => {
+  const [both] = groups(record("A", "Champion", "2026-01-01"), record("A", "Top 4", "2026-01-01"))
+
+  assert.equal(bestPlace(both!.ranks), "1")
+  assert.equal(bestPlace(groups(record("B", "5-8", "2026-01-01"))[0]!.ranks), "5–8")
+  assert.equal(bestPlace([]), null)
+})
+
+test("the tally counts titles, second and third places and awards, qualifiers aside", () => {
+  const tally = honourTally(
+    groups(
+      record("Spring", "Champion", "2026-01-01"),
+      record("Spring", "Finals MVP", "2026-01-01"),
+      record("Winter", "Runner-up", "2025-01-01"),
+      record("Winter Qualifier", "Champion", "2024-01-01"),
+      record("World Cup", "3-4", "2023-01-01"),
+    ),
+  )
+
+  assert.deepEqual(tally, { medals: [1, 1, 0], awards: 1 })
+})
+
+test("a record opens any competition the site publishes, not only those read with the page", () => {
+  const links = competitionLinks([], [
+    { id: "c", kind: "COMPETITION", name: "Spring 2024" },
+    { id: "t", kind: "TEAM", name: "Winter 2024" },
+  ] as ReferenceName[])
+
+  assert.deepEqual(
+    [links.find("spring 2024"), links.name("c"), links.find("Winter 2024")],
+    ["c", "Spring 2024", undefined],
+  )
 })

@@ -41,12 +41,15 @@ function Score({ numbers }: { numbers: Numbers }) {
   )
 }
 
-/** One line of a list: what it is about, then its games, wins, KDA and damage per game. */
-function Line({ head, numbers }: { head: ReactNode; numbers: Numbers }) {
+/**
+ * One line of a list: what it is about, then its games and wins, and the KDA and damage per game where any game of the
+ * player tells them.
+ */
+function Line({ head, numbers, told }: { head: ReactNode; numbers: Numbers; told: boolean }) {
   const { text, languageTag } = useStreamLocale()
   const figures = useFigures()
   return (
-    <li className="pn-line">
+    <li className="pn-line" data-told={told || undefined}>
       <span className="pn-line-head">{head}</span>
       <span className="pn-line-games">
         {gamesText(numbers.games, text, languageTag)}
@@ -57,16 +60,20 @@ function Line({ head, numbers }: { head: ReactNode; numbers: Numbers }) {
           )}
         </small>
       </span>
-      <span className="pn-line-kda">
-        <b>
-          <Score numbers={numbers} />
-        </b>
-        <small>KDA {figures.tenths(kdaRatio(numbers))}</small>
-      </span>
-      <span className="pn-line-dealt">
-        <b>{figures.whole(perGame(numbers.damageDealt, numbers.dealtGames))}</b>
-        <small>{text("gây ra / ván", "dealt / game")}</small>
-      </span>
+      {told && (
+        <>
+          <span className="pn-line-kda">
+            <b>
+              <Score numbers={numbers} />
+            </b>
+            <small>KDA {figures.tenths(kdaRatio(numbers))}</small>
+          </span>
+          <span className="pn-line-dealt">
+            <b>{figures.whole(perGame(numbers.damageDealt, numbers.dealtGames))}</b>
+            <small>{text("gây ra / ván", "dealt / game")}</small>
+          </span>
+        </>
+      )}
     </li>
   )
 }
@@ -106,7 +113,7 @@ export function PlayerNumbers({
   playerId: string
   /** Places the part on its page. */
   className?: string
-  heading: (title: string, note: string) => ReactNode
+  heading: (title: string, note: string | null) => ReactNode
 }) {
   const { text, languageTag } = useStreamLocale()
   const figures = useFigures()
@@ -115,10 +122,21 @@ export function PlayerNumbers({
   if (!statistics || !statistics.total.games) return null
   const { total, heroes, competitions } = statistics
   const read = Math.max(total.scored, total.dealtGames, total.takenGames)
+  const told = total.scored + total.dealtGames > 0
   const say = (count: number) => gamesText(count, text, languageTag)
   const tiles = [
     { key: "games", name: text("Ván đã chơi", "Games played"), value: total.games.toLocaleString(languageTag) },
     { key: "wins", name: text("Tỉ lệ thắng", "Win rate"), value: figures.percent(total.wins, total.games) },
+    {
+      key: "heroes",
+      name: text("Tướng đã dùng", "Heroes used"),
+      value: heroes.length.toLocaleString(languageTag),
+    },
+    {
+      key: "competitions",
+      name: text("Giải có số liệu", "Tournaments counted"),
+      value: competitions.length.toLocaleString(languageTag),
+    },
     { key: "kda", name: "KDA", value: figures.tenths(kdaRatio(total)), shown: total.scored },
     {
       key: "score",
@@ -148,7 +166,7 @@ export function PlayerNumbers({
               `${say(total.games)} đã ra sân, ${say(read)} có số liệu cuối trận`,
               `${say(total.games)} played, ${say(read)} with end of game numbers`,
             )
-          : text(`${say(total.games)} đã ra sân`, `${say(total.games)} played`),
+          : null,
       )}
       <dl className="pn-tiles">
         {tiles.map((tile) => (
@@ -167,6 +185,7 @@ export function PlayerNumbers({
             line={(hero) => (
               <Line
                 key={hero.id ?? hero.name}
+                told={told}
                 numbers={hero.numbers}
                 head={
                   <>
@@ -186,6 +205,7 @@ export function PlayerNumbers({
             line={(competition) => (
               <Line
                 key={competition.id}
+                told={told}
                 numbers={competition.numbers}
                 head={
                   <Link to={`/competitions/${encodeURIComponent(competition.id)}?tab=stats&view=players`}>

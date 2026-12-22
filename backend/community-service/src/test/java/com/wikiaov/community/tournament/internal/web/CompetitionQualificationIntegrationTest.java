@@ -139,6 +139,28 @@ class CompetitionQualificationIntegrationTest {
         }
     }
 
+    @Test
+    void theCompetitionsOfATeamComeByWhenTheyStartWhateverWasPublishedLast() throws Exception {
+        var marker = marker();
+        var first = team(marker, "first");
+        var second = team(marker, "second");
+        var spring = tournament(marker, "spring", LocalDate.of(2025, 2, 22));
+        var winter = tournament(marker, "winter", LocalDate.of(2026, 8, 29));
+        var archive = tournament(marker, "archive", LocalDate.of(2020, 8, 22));
+        var entrants = List.<Map<String, ?>>of(Map.of("teamId", first), Map.of("teamId", second));
+        for (var tournament : List.of(winter, spring, archive)) {
+            publish(tournament, plan(entrants, List.of()));
+        }
+
+        for (var detail : List.of("FULL", "LIST")) {
+            var played = read(get(ROOT + "/competitions").param("teamId", first.toString()).param("detail", detail)
+                    .param("size", "2"));
+            assertThat(played.path("items")).as(detail).extracting(item -> item.path("id").asText())
+                    .containsExactly(winter.toString(), spring.toString());
+            assertThat(played.path("totalElements").asInt()).as(detail).isEqualTo(3);
+        }
+    }
+
     private static String marker() {
         return "qualify" + UUID.randomUUID().toString().substring(0, 8);
     }

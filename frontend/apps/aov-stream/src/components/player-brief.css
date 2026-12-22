@@ -1,0 +1,117 @@
+/* A player's numbers at a glance: the figures down one side, the heroes played most beside them. */
+.pb {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  font-variant-numeric: tabular-nums;
+}
+.pb-figures {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 18px 22px;
+  border-right: 1px solid var(--hub-border);
+}
+.pb-figures > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pb-figures dt {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.pb-figures dd {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+/* The first two say the most: how much they played and how much of it they won. */
+.pb-figures > div:nth-child(-n + 2) dd {
+  font-size: 24px;
+  line-height: 30px;
+}
+.pb-heroes {
+  --stream-image-size: 60px;
+  --stream-image-radius: 50%;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  gap: 16px 8px;
+  margin: 0;
+  padding: 20px 16px;
+  list-style: none;
+}
+.pb-heroes > li {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+.pb-heroes strong {
+  max-width: 100%;
+  overflow: hidden;
+  margin-top: 8px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 899.98px) {
+  .pb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The figures in one line over the heroes, the number above its words. */
+  .pb-figures {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding: 12px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--hub-border);
+  }
+  .pb-figures > div {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0;
+  }
+  .pb-figures dt {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .pb-figures dd,
+  .pb-figures > div:nth-child(-n + 2) dd {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  /* The number of tournaments is what the statistics tab opens with. */
+  .pb-figures > div:nth-child(n + 4) {
+    display: none;
+  }
+  .pb-heroes {
+    --stream-image-size: 48px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 14px 10px;
+  }
+  .pb-heroes > li {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .pb-heroes strong {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+}

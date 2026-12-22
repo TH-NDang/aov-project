@@ -1566,6 +1566,9 @@ bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (
   dưới bài đã đăng, mới nhất trước, mỗi bình luận kèm một dòng về bài) và "Yêu thích" (bài đã đăng mà họ thả biểu cảm,
   mới thả trước). Đầu trang có số bài, số bình luận và số lượt được thích (biểu cảm nhận được ở bài và bình luận của họ).
   Mục Yêu thích công khai như các mục khác; ẩn trang thành viên thì ẩn cả ba.
+- Trên các mục có hàng "Trang đang theo dõi" (22/12/2026): những page thành viên đó theo dõi, cùng dữ liệu với danh sách
+  Đang theo dõi, không theo dõi page nào thì không có hàng này. Trang mở ở Bài viết; chưa có bài mà có bình luận thì mở ở
+  Bình luận.
 - Mỗi bài đã đăng có trang riêng `/posts/{id}` trên Stream, mở từ mục Bình luận, đọc được khi chưa đăng nhập.
 - Khu vực: thành viên chọn quốc gia của mình (mã ISO 3166 hai chữ, như `VN`, `TH`) trong Cài đặt, hoặc bỏ trống. Có khu
   vực thì cờ hiện sau tên ở đầu bài và trong bình luận, và ở đầu trang thành viên kèm tên nước.
@@ -1599,6 +1602,10 @@ Thẻ của page cộng đồng: Tổng quan; Bài viết chỉ khi page đã c�
 vẫn thấy thẻ này để đăng bài đầu); các thẻ hồ sơ như trước (Giải đấu hoặc Thi đấu, Đội tuyển, Thành tích, Sự nghiệp hoặc
 Lịch sử). Không có thẻ Giới thiệu hay cột tham khảo: lời giới thiệu nằm ngay dưới tên ở đầu trang như trang thành viên, dài
 thì gọn ba dòng với "Xem thêm"; nguồn mở từ ⋯ ("Nguồn thông tin"); hệ thống giải ghi tổ chức dùng chung kênh ngay dưới tên.
+
+Tổng quan của tuyển thủ (22/12/2026) có trận đấu, thống kê thi đấu với các tướng chơi nhiều, đồng đội, sự nghiệp theo đội
+và thành tích; mỗi khối dẫn sang tab có đủ dữ liệu. Đội đang thi đấu lấy từ giải gần nhất theo ngày thi đấu; tuyển thủ đã
+rời đội thì không có khối đồng đội. Thẻ Thành tích cũng hiện khi trang chỉ có giải cá nhân.
 
 ## Kiểm chứng dữ liệu giải (28/11/2026)
 
@@ -2201,7 +2208,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /admin/community-reports; POST /admin/community-reports/{id}/resolve | Hàng chờ; {resolution,hide} |
 | GET /me/notifications; POST /me/notifications/{id}/read | Hộp thông báo riêng, mỗi dòng {id,pageId,kind,parameters,message?,createdAt,read} (xem "Nội dung thông báo"); đánh dấu đọc |
 | GET /me/notifications/unread; POST /me/notifications/read-all | {unread} số chưa đọc / đánh dấu tất cả đã đọc |
-| GET /competitions?teamId=&playerId=&personPageId=&organizerPageId=&detail=&page=&size= | Snapshot công bố với bộ lọc tham gia/tổ chức. `detail=LIST` để trống `series`, `rosters`, `players`, `people` cho trang danh sách; mặc định FULL. Cache: xem "Cache đọc công khai" |
+| GET /competitions?teamId=&playerId=&personPageId=&organizerPageId=&detail=&page=&size= | Snapshot công bố với bộ lọc tham gia/tổ chức. Lọc theo một đội, tuyển thủ, nhân sự, đơn vị tổ chức hay hệ thống giải thì xếp theo ngày khởi tranh, mới nhất trước; không lọc thì theo lúc công bố. `detail=LIST` để trống `series`, `rosters`, `players`, `people` cho trang danh sách; mặc định FULL. Cache: xem "Cache đọc công khai" |
 | GET /competitions/participants?kind=&q=&country=&page=&size= | Đội (`kind=TEAM`), tuyển thủ (`PLAYER`) hoặc nhân sự (`PERSON`) của các giải đã công bố: [{id,kind,name,shortName,country,imageUrl,imageDarkUrl,competitions,competitionId,competitionName,team,roles}] |
 | GET /competitions/{id} | Snapshot giải, cộng `qualification` {sources,onward} (xem "Khu vực đội và suất dự giải quốc tế") |
 | GET /competitions/{id}/statistics | {games,decided,blueWins,withBans,averageSeconds?,longest?,shortest?,heroes:[{id?,code?,name,iconUrl?,picks,wins,bans,bluePicks}],mvps:[{playerId,games}]} đếm trên ván đã công bố (xem "Thống kê tướng của giải") |

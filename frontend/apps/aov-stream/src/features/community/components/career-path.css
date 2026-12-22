@@ -1,0 +1,245 @@
+/* A career: its teams on one line in the overview, and the whole of it down a line in its own tab. */
+
+/* ---------- The teams on a line: logos left to right, the latest first ---------- */
+.pf-journey {
+  --stream-image-size: 52px;
+  --stream-image-radius: var(--hub-radius-sm);
+  display: grid;
+  min-width: 0;
+  grid-auto-columns: minmax(0, 200px);
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-journey > li {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  padding-right: 16px;
+}
+/* From one logo to the next. */
+.pf-journey > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 26px;
+  right: 10px;
+  left: 62px;
+  height: 1px;
+  background: var(--hub-border-strong);
+}
+.pf-journey-words {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+}
+.pf-journey-words > strong {
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+/* The whole place opens the team. */
+.pf-journey-words > strong > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.pf-journey > li:hover > .pf-journey-words > strong > a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pf-journey-words > span {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- The whole career down a line ---------- */
+.pf-runs {
+  --run-mark: 48px;
+  --stream-image-size: var(--run-mark);
+  --stream-image-radius: var(--hub-radius-sm);
+  display: grid;
+  min-width: 0;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-run {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+/* The line the competitions hang from, under the middle of the logo, down to the last of them. */
+.pf-run::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 22px;
+  left: calc(var(--run-mark) / 2);
+  width: 1px;
+  background: var(--hub-border-strong);
+}
+.pf-run-head {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+}
+.pf-run-head > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.pf-run-head h3 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+.pf-run-head h3 > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pf-run-head > :last-child:not(div) {
+  margin-left: auto;
+}
+.pf-steps {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-steps > li {
+  display: grid;
+  min-width: 0;
+  min-height: 44px;
+  grid-template-columns: var(--run-mark) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+.pf-step-place {
+  display: grid;
+  place-items: center;
+}
+/* A place and the dot of a step without one stand on the line, over the ground of the page. */
+.pf-step-place > span {
+  display: grid;
+  min-width: 30px;
+  min-height: 30px;
+  place-items: center;
+  background: var(--hub-bg);
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pf-step-place > i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hub-border-strong);
+  box-shadow: 0 0 0 4px var(--hub-bg);
+}
+.pf-step-words {
+  display: grid;
+  min-width: 0;
+  padding-block: 6px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.pf-step-words > small {
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+}
+.pf-step-words a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pf-step-days {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 899.98px) {
+  /* On a phone the line of teams runs down: a smaller logo, the words beside it, the medals at the far end. */
+  .pf-journey {
+    --stream-image-size: 40px;
+    grid-auto-columns: auto;
+    grid-auto-flow: row;
+    gap: 14px;
+  }
+  .pf-journey > li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding-right: 0;
+  }
+  .pf-journey > li:not(:last-child)::before {
+    top: 42px;
+    right: auto;
+    bottom: -12px;
+    left: 20px;
+    width: 1px;
+    height: auto;
+  }
+  .pf-runs {
+    --run-mark: 40px;
+    gap: 24px;
+  }
+  .pf-run-head,
+  .pf-steps > li {
+    gap: 12px;
+  }
+  .pf-run-head h3 {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  /* The days go under the competition, where they leave its name the whole width. */
+  .pf-steps > li {
+    min-height: 48px;
+    grid-template-columns: var(--run-mark) minmax(0, 1fr);
+    grid-template-areas:
+      "place words"
+      "place days";
+    row-gap: 0;
+  }
+  .pf-step-place {
+    grid-area: place;
+  }
+  .pf-step-words {
+    grid-area: words;
+    padding-block: 6px 0;
+  }
+  .pf-step-days {
+    grid-area: days;
+    padding-bottom: 6px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+}

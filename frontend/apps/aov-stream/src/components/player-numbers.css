@@ -59,12 +59,12 @@
   padding: 0;
   list-style: none;
 }
-/* A line: what it is about, then three figures each with the words under it. */
+/* A line: what it is about, then its figures each with the words under it: the games, and what end screens tell. */
 .pn-line {
   --stream-image-size: 32px;
   --stream-image-radius: var(--aov-radius-control);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 76px 104px 76px;
+  grid-template-columns: minmax(0, 1fr) 76px;
   align-items: center;
   gap: 10px;
   min-height: 52px;
@@ -73,6 +73,9 @@
   color: var(--hub-text);
   font-size: 14px;
   line-height: 20px;
+}
+.pn-line[data-told] {
+  grid-template-columns: minmax(0, 1fr) 76px 104px 76px;
 }
 .pn-line-head {
   display: inline-flex;
@@ -105,7 +108,7 @@
   line-height: 16px;
 }
 @media (max-width: 479.98px) {
-  .pn-line {
+  .pn-line[data-told] {
     grid-template-columns: minmax(0, 1fr) 64px 104px;
   }
   .pn-line > span.pn-line-dealt {
