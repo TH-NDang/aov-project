@@ -29,3 +29,15 @@
   background: var(--hub-tip-ground);
   fill: var(--hub-tip-ground);
 }
+/*
+ * A number, or a word for one, that a tip explains: dashes under it say so before it is pointed at, and darken while it
+ * is. Names and short forms carry no line at rest (`abbr.css`), so the dashes stay a sign that something was worked out.
+ */
+.hub-told {
+  text-decoration: underline dashed color-mix(in srgb, currentColor 38%, transparent) 1px;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+.hub-told:is(:hover, [data-state$="open"]) {
+  text-decoration-color: currentColor;
+}

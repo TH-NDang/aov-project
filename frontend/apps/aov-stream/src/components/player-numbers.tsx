@@ -207,7 +207,7 @@ export function PlayerNumbers({
         {tiles.map((tile) => (
           <div key={tile.key} data-tile={tile.key}>
             <dt>
-              <Explained told={tile.told}>
+              <Explained told={tile.told} name>
                 {tile.name}
                 {tile.rule && <small>{tile.rule}</small>}
               </Explained>

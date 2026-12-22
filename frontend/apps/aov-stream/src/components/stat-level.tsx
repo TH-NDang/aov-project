@@ -29,7 +29,7 @@ export function StatLevel({ peers, figure }: { peers: PlayerPeers; figure: Stand
             <i key={index} data-on={index < step || undefined} />
           ))}
         </span>
-        {word}
+        <span className="hub-told">{word}</span>
       </span>
     </Tip>
   )

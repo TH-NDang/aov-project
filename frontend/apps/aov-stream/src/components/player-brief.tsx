@@ -118,7 +118,7 @@ export function PlayerBrief({ playerId, more }: { playerId: string; more: () => 
           {figures.map(({ kind, label, rule, value, told, lead, standing }) => (
             <div key={label} data-kind={kind} data-lead={lead || undefined}>
               <dt>
-                <Explained told={told}>
+                <Explained told={told} name>
                   {label}
                   {rule && <small>{rule}</small>}
                 </Explained>

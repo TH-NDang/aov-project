@@ -1,13 +1,14 @@
 import { useMemo } from "react"
 import { Link } from "react-router"
 import { StatLevel } from "../../../components/stat-level"
+import { PeersCount } from "../../../components/stat-note"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { speaksFor } from "../../../lib/end-stats"
 import { seasonTally, type PlayerSeason, type SeasonGame } from "../../../lib/player-lines"
 import { scoreParts, winsTold } from "../../../lib/score-words"
-import { lanePeers, peersText, peersTold } from "../../../lib/standing"
+import { lanePeers } from "../../../lib/standing"
 import { statsHref } from "../../../lib/statistics-routes"
 import type { StatsData } from "./stats-data"
 
@@ -16,7 +17,7 @@ function Figure({ value, unit, tip, line }: { value: string; unit: string; tip: 
   return (
     <Tip label={tip} line={line}>
       <span className="tn-player-figure" tabIndex={0}>
-        <b>{value}</b>
+        <b className="hub-told">{value}</b>
         <small>{unit}</small>
       </span>
     </Tip>
@@ -81,14 +82,9 @@ export function PlayerFigures({
       </Link>
       {scored && peers && (
         <p className="tn-player-peers">
-          <Tip {...peersTold(peers, text)}>
-            <span>
-              {text(
-                `Mức so với ${peersText(peers, text)} trong giải`,
-                `Set against the ${peersText(peers, text)} here`,
-              )}
-            </span>
-          </Tip>
+          {text("Mức so với ", "Set against the ")}
+          <PeersCount peers={peers} />
+          {text(" trong giải", " here")}
         </p>
       )}
     </div>

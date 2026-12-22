@@ -1133,6 +1133,8 @@ ngồi ở một vị trí. Không nhận tham số. Tuyển thủ chưa có vá
   ("Trung bình hạ gục 1,7 lần mỗi ván"), dòng sau là phép tính bằng chính số đã cộng ("78 hạ gục ÷ 47 ván có số cuối ván").
   Tỉ lệ thắng, tham gia hạ gục, phần sát thương và các số đếm cũng vậy. Ở trang tuyển thủ, rê vào tên của số hay vào số đều
   được. Chữ viết ở một chỗ (`score-words.ts`), giao diện dùng `Explained`, `ScorePerGame`, `DamagePerGame`, `WonShare`, `Kda`.
+  Số có lời giải thích thì có gạch đứt mờ bên dưới để người xem biết (`hub-told`), chỉ dưới con số hay chữ chỉ mức, không
+  dưới tên của số; chữ viết tắt vẫn không có gạch khi chưa rê vào.
 - Trang riêng của một tướng: các số trung bình mỗi ván của tướng và năm tuyển thủ chơi tướng nhiều nhất cùng số của họ.
 - Trang tuyển thủ (và trang công khai của tuyển thủ): "Thống kê thi đấu" từ `GET /players/{id}/statistics`: số ván đã ra sân,
   tỉ lệ thắng, KDA, K/D/A và sát thương mỗi ván, tướng đã chơi, theo giải. Khác danh sách đăng ký, đây là ván tuyển thủ đã

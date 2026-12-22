@@ -243,11 +243,14 @@
   .tn-player-figures {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px 8px;
+    gap: 12px 4px;
   }
   .tn-player-figure > b {
     font-size: 20px;
     line-height: 26px;
+  }
+  .tn-player-figure > small {
+    font-size: 11px;
   }
   .tn-player-games {
     order: 1;

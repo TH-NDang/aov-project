@@ -19,21 +19,26 @@ export function useFigures() {
 }
 
 /**
- * A figure, or its name, that says what it means and how it comes from the counts when it is pointed at or tapped.
- * `focus` lets the keyboard reach it too, for the few that lead a page.
+ * A figure that says what it means and how it comes from the counts when it is pointed at or tapped, which the dashes
+ * under it (`hub-told`) give away. `name` is for the words that name a figure, or that hold one: they answer alike,
+ * but the dashes stay under the figure. `focus` lets the keyboard reach it too, for the few that lead a page.
  */
 export function Explained({
   told,
+  name = false,
   focus = false,
   children,
 }: {
   told: Told | null
+  name?: boolean
   focus?: boolean
   children: ReactNode
 }) {
   return (
     <Tip label={told?.label} line={told?.line}>
-      <span tabIndex={told && focus ? 0 : undefined}>{children}</span>
+      <span className={told && !name ? "hub-told" : undefined} tabIndex={told && focus ? 0 : undefined}>
+        {children}
+      </span>
     </Tip>
   )
 }
@@ -73,7 +78,14 @@ export function WonShare({ numbers }: { numbers: { wins: number; games: number }
   const { text, languageTag } = useStreamLocale()
   const { percent } = useFigures()
   const share = percent(numbers.games ? numbers.wins / numbers.games : null)
-  return <Explained told={winsTold(numbers, text, languageTag)}>{text(`thắng ${share}`, `${share} won`)}</Explained>
+  const [before, after] = text("thắng %s", "%s won").split("%s")
+  return (
+    <Explained told={winsTold(numbers, text, languageTag)} name>
+      {before}
+      <span className="hub-told">{share}</span>
+      {after}
+    </Explained>
+  )
 }
 
 /**
@@ -83,10 +95,11 @@ export function WonShare({ numbers }: { numbers: { wins: number; games: number }
 export function Kda({ numbers, named = false }: { numbers: Scored; named?: boolean }) {
   const { text, languageTag } = useStreamLocale()
   const { tenths } = useFigures()
+  const value = tenths(kdaRatio(numbers))
   return (
-    <Explained told={kdaTold(numbers, text, languageTag)}>
+    <Explained told={kdaTold(numbers, text, languageTag)} name={named}>
       {named && "KDA "}
-      {tenths(kdaRatio(numbers))}
+      {named ? <span className="hub-told">{value}</span> : value}
     </Explained>
   )
 }
