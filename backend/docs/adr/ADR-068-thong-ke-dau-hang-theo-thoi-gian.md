@@ -40,8 +40,8 @@ không còn `counters`. Ảnh gốc vẫn nằm trong tệp nguồn (ADR-030) n�
 - Tỷ lệ thắng, chọn, cấm so bằng **điểm phần trăm** (49,4% thành 51,0% là +1,6), chỉ số mỗi trận so bằng **phần trăm**.
 - Game không ghi số trận, nên không tính được sai số. Danh sách "tăng giảm nhiều nhất" của tỷ lệ thắng chỉ lấy tướng có
   tỷ lệ chọn từ 1% ở cả hai lần chụp, và thay đổi dưới 0,1 không tô màu.
-- Lần chụp "sau" cách ngày cập nhật dưới 3 ngày thì trang ghi rõ số liệu còn sớm.
-- Người đọc đổi được mốc so sánh: tuần trước, hoặc một lần chụp bất kỳ.
+- Trang luôn ghi số liệu "sau" cách ngày cập nhật bao nhiêu ngày, vì vài ngày đầu số còn đổi nhiều.
+- Người đọc đổi được mốc so sánh: một bản cập nhật trước đó, hoặc lần chụp ngay trước.
 
 ### Xác nhận được khi còn giá trị thiếu
 

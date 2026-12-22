@@ -66,6 +66,7 @@ tóm tắt.
 | Kỹ năng | Tên mục. Trong câu viết theo game: chiêu 1, chiêu cuối, tung chiêu |
 | Nội tại | Cả kỹ năng nội tại của tướng lẫn hiệu ứng nội tại của trang bị |
 | Trang phục | Không dùng "skin" |
+| Đấu hạng | Tên mục số liệu xếp hạng. Bậc của tướng viết "Tier", "T0" đến "T4" |
 | Trang bị | Không dùng "item", "đồ" |
 | Phù hiệu | |
 | Bảng ngọc (tên mục), ngọc (một viên) | |

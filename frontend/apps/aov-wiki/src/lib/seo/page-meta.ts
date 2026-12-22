@@ -104,7 +104,17 @@ export interface PatchLike {
 
 export type WarehouseTab = (typeof WAREHOUSE_TABS)[number]
 export type SectionKey =
-  "heroes" | "skins" | WarehouseTab | "builds" | "updates" | "terms" | "modes" | "map" | "videos" | "battlePass"
+  | "heroes"
+  | "skins"
+  | WarehouseTab
+  | "builds"
+  | "updates"
+  | "terms"
+  | "modes"
+  | "map"
+  | "videos"
+  | "ranked"
+  | "battlePass"
 
 const pick = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
@@ -242,6 +252,14 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
       "Highlights, hero guides and Shorts from the official Arena of Valor channels.",
     ],
   },
+  ranked: {
+    path: "/ranked",
+    name: ["Đấu hạng", "Ranked"],
+    description: [
+      "Tỷ lệ thắng, chọn, cấm của từng tướng ở đấu hạng Liên Quân Mobile từ Tinh Anh trở lên, và tăng giảm sau mỗi bản cập nhật.",
+      "Win, pick and ban rates of every hero in Arena of Valor ranked, Elite and up, and how each patch moved them.",
+    ],
+  },
   battlePass: {
     path: "/battle-pass",
     name: ["Sổ sứ mệnh", "Battle Pass"],
@@ -357,6 +375,7 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "modes" && !tab) return sectionMeta("modes", locale)
   if (root === "videos") return sectionMeta("videos", locale)
   if (root === "battle-pass") return sectionMeta("battlePass", locale)
+  if (root === "ranked") return sectionMeta("ranked", locale)
   if (root === "warehouse" && tab === BUILD_TAB) return entry ? null : sectionMeta("builds", locale)
   if (root === "warehouse" && !entry) {
     const section = WAREHOUSE_TABS.find((candidate) => candidate === tab) ?? "items"

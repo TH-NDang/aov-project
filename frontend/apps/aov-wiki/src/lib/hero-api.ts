@@ -5,6 +5,7 @@ import type { HeroPosition, HeroRole } from "./hero-classifications"
 import { wikiCatalogParameters, wikiScopeKey, type WikiCatalogScope } from "./wiki-catalog"
 import { FocalPoint } from "@aov/ui/lib/focal-point"
 import type { HeroRankingReading } from "@aov/ui/lib/hero-ranking"
+import type { HeroRankingMarkets, RankingSeries } from "./ranking-series"
 import type { HeroKitIndex } from "@aov/ui/lib/build-fit"
 import { wikiGet, wikiGetPages } from "./wiki-api"
 import type { Release } from "./skin-release"
@@ -15,6 +16,8 @@ export const heroKeys = {
   detail: (heroId: string, scope: WikiCatalogScope) => ["wiki", "hero", heroId, ...wikiScopeKey(scope)] as const,
   ranking: (heroId: string, region: string) => ["wiki", "hero-ranking", heroId, region] as const,
   rankings: (region: string) => ["wiki", "hero-rankings", region] as const,
+  rankingSeries: (region: string) => ["wiki", "hero-ranking-series", region] as const,
+  rankingMarkets: (heroId: string) => ["wiki", "hero-ranking-markets", heroId] as const,
   traits: (region: string) => ["wiki", "hero-traits", region] as const,
   stats: (region: string) => ["wiki", "hero-stats", region] as const,
   kits: (region: string) => ["wiki", "hero-kits", region] as const,
@@ -282,6 +285,37 @@ export function heroRankingBoardQuery(region: string) {
   return queryOptions({
     queryKey: heroKeys.rankings(region),
     queryFn: ({ signal }) => wikiGet<HeroRankingBoard>(`/hero-rankings?region=${encodeURIComponent(region)}`, signal),
+    staleTime: 300_000,
+    retry: false,
+  })
+}
+
+/** How many weekly captures the ranked page reads: about a season, so its patches can be told apart. */
+const RANKING_CAPTURES = "16"
+
+/** A market's ranked board capture by capture (ADR-068), with every market that has one. */
+export function rankingSeriesQuery(region: string) {
+  return queryOptions({
+    queryKey: heroKeys.rankingSeries(region),
+    queryFn: ({ signal }) =>
+      wikiGet<RankingSeries>(
+        `/hero-ranking-series?${new URLSearchParams({ region, snapshots: RANKING_CAPTURES })}`,
+        signal,
+      ),
+    staleTime: 300_000,
+    retry: 1,
+  })
+}
+
+/** One hero capture by capture in every market that lists it (ADR-068). */
+export function heroRankingMarketsQuery(heroId: string) {
+  return queryOptions({
+    queryKey: heroKeys.rankingMarkets(heroId),
+    queryFn: ({ signal }) =>
+      wikiGet<HeroRankingMarkets>(
+        `/heroes/${encodeURIComponent(heroId)}/ranking/series?${new URLSearchParams({ snapshots: RANKING_CAPTURES })}`,
+        signal,
+      ),
     staleTime: 300_000,
     retry: false,
   })

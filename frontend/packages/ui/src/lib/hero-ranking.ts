@@ -19,7 +19,6 @@ export interface HeroRankingReading {
     banRate: number | null
     /** Per-match figures with their rank among the snapshot's heroes, the largest first. */
     figures: { metric: string; value: number | null; rank: number | null; of: number }[]
-    counters: { heroId: string | null; heroCode: string }[]
   } | null
 }
 
