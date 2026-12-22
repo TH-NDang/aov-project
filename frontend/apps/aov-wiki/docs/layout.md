@@ -37,8 +37,7 @@
   tướng, chế độ và bản cập nhật; cần thì có tối đa một dòng mờ bên dưới (`lead`). Không còn banner minh họa trên đầu
   các trang danh sách (chủ dự án, 22/12/2026): nó chiếm một phần ba màn hình để nhắc lại thứ nằm ngay bên dưới. Trang
   nào có hình đáng đứng đầu thì hình đó là một phần của nội dung: bảng tướng đổi ở Tướng, trang phục mới nhất ở Trang
-  phục, ảnh phần thưởng cấp cao nhất ở Sổ sứ mệnh, thẻ Cờ Liên Quân ở Chế độ chơi, thẻ bản đang áp dụng ở Ghi chú cập nhật. Build
-  còn banner riêng (`BuildHead`) cho tới khi trang đó được làm lại.
+  phục, ảnh phần thưởng cấp cao nhất ở Sổ sứ mệnh, thẻ Cờ Liên Quân ở Chế độ chơi, thẻ bản đang áp dụng ở Ghi chú cập nhật.
 - Trang Bản đồ là một mục của sidebar nên không có liên kết lên; tên chế độ cạnh tiêu đề dẫn tới chế độ. Trên
   compact `CatalogHeading` không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
   truyền `compact` để giữ lại. Trang có phiên bản dữ liệu (Tướng, bốn phần kho) khi đó mở bằng dòng phiên bản
@@ -378,6 +377,17 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   mỗi lần hồi N giây"; khung chi tiết tách thành "Giữa hai lần dùng", "Tích trữ" (có các hạt) và "Mỗi lần tích hồi sau",
   Mô tả hiện đầy đủ (không cắt dòng).
   Cấp mở khóa vẫn nằm trong dữ liệu nhưng không hiện ở trang công khai (thẻ, khung chi tiết).
+- Trang Build (`/warehouse/builds/<tướng>`, thư mục `features/warehouse/build`): đầu trang (`BuildHead`) là dòng tiêu đề chung với
+  nút chọn tướng ngay sau tên, các nút của build và phiên bản ở cuối dòng; trên compact là dòng phiên bản
+  (`VersionHead`) rồi một dòng gồm nút chọn tướng và các nút của build. Không có tranh tướng, không vẽ lại đồ đang lắp. Bảng build (`build-board.tsx`) là chỗ duy nhất hiện đồ: bấm một ô để chọn, nút × ở góc ô bỏ đúng món
+  đó (ô đang chọn luôn hiện nút, ô khác hiện khi rê chuột; bàn phím dùng Delete), bỏ xong cửa hàng mở sẵn cho ô vừa trống.
+  Cột "Chỉ số sau lắp" (`build-stats.tsx`) ở cạnh suốt lúc lắp: tính ở cấp 15, dấu i cạnh tên
+  (`build-stat-hint.tsx`) mở mô tả ngắn và giới hạn của chỉ số, mỗi dòng bấm mở ra thấy từng nguồn cộng vào; rê chuột vào một món trong cửa hàng thì dòng nào đổi hiện mức tăng (xanh) hoặc giảm (đỏ). Phần Tổng quan
+  (`part=overview`, `build-overview.tsx`) để đọc cả build: chỉ số và hiệu ứng của từng món, phù hiệu, thẻ bảng ngọc, phụ
+  trợ, mỗi phần có nút Sửa; phù hiệu chia Nhánh chính (ba phù hiệu) và Nhánh phụ (hai phù hiệu) bên dưới. Mục "Trang bị
+  kích hoạt" (`build-actives.tsx`) nằm ngay dưới bảng build ở mọi phần, chỉ hiện khi build có món phải bấm: tên, hồi
+  chiêu, hiệu ứng; trên điện thoại hiệu ứng nằm sau từng dòng. Cách cộng chỉ số ở `frontend/docs/LUAT-BUILD.md`.
+
 - Bảng ngọc có nút chuyển "Danh sách / Lắp ngọc" (`view=page`). Lắp ngọc giống màn bảng ngọc trong game: ba hàng
   Đỏ, Tím, Xanh, mỗi hàng 10 ô, chỉ dùng ngọc bậc cao nhất. Bảng ô là một "sân khấu" tối có ánh vàng ở góc; mỗi hàng
   được thắp bằng chính ảnh viên ngọc của màu đó (phóng to, làm nhòe thành quầng sáng bên trái, mờ và nghiêng ở mép

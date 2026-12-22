@@ -1,0 +1,213 @@
+/*
+ * The hero's stats with the build on: a line per stat with its mark and name, what the build adds small beside the
+ * value, and the parts it is made of behind the line. While an item is pointed at in the shop, the lines it changes
+ * turn green or red.
+ */
+.wiki-build-stats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+.wiki-build-stats-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wiki-build-stats-head > h2 {
+  margin: 0;
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+}
+.wiki-build-stats-head > span {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-build-stats-group > h3 {
+  margin: 0 0 2px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-build-stats-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-build-stat {
+  position: relative;
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--aov-line);
+  padding: 3px 0;
+  color: var(--aov-text);
+  font: var(--wiki-type-meta);
+}
+.wiki-build-stat > svg {
+  flex: none;
+  color: var(--aov-text-soft);
+}
+.wiki-build-stat > svg:last-child {
+  color: var(--aov-muted);
+  transition: rotate 160ms;
+}
+.wiki-build-stat[data-open] > svg:last-child {
+  rotate: 180deg;
+}
+.wiki-build-stat:hover > :is(.wiki-build-stat-name, svg) {
+  color: var(--aov-text);
+}
+.wiki-build-stat-name {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--aov-text-soft);
+  font: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* The whole line opens the stat, but for its hint, which stands above this. */
+.wiki-build-stat-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+/* The "i" beside the name: a small mark with a larger place to press. */
+.wiki-build-stat-hint {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  margin-inline-start: -5px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: none;
+  color: var(--aov-muted);
+  cursor: help;
+}
+.wiki-build-stat-hint::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.wiki-build-stat-hint:hover {
+  color: var(--aov-text);
+}
+.wiki-build-stat-hint-text {
+  display: grid;
+  gap: 4px;
+}
+.wiki-build-stat-hint-text > b {
+  font-weight: 600;
+  color: var(--aov-text);
+}
+.wiki-build-stat-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.wiki-build-stat-end > small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-build-stat-end > strong {
+  font: var(--wiki-type-category);
+  font-variant-numeric: tabular-nums;
+}
+li[data-change="up"] .wiki-build-stat-end > :is(small, strong) {
+  color: var(--aov-success);
+}
+li[data-change="down"] .wiki-build-stat-end > :is(small, strong) {
+  color: var(--aov-danger);
+}
+/* What the number leaves out, such as a share that doubles for ranged heroes, right under its line. */
+.wiki-build-stat-condition {
+  margin: 0;
+  padding: 2px 0 4px 24px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+
+.wiki-build-stat-condition[data-over] {
+  color: var(--aov-warning);
+}
+
+/* What a number is made of: a line per source, its picture small before its name. */
+.wiki-build-stat-sources {
+  --wiki-warehouse-art-size: 22px;
+  display: grid;
+  border-bottom: 1px solid var(--aov-line);
+  background: var(--aov-sunken);
+}
+.wiki-build-stat-sources > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+}
+.wiki-build-stat-sources > li > :first-child {
+  flex: none;
+}
+.wiki-build-stat-sources > li > svg {
+  width: 22px;
+}
+.wiki-build-stat-sources > li > span:not(.wiki-warehouse-art) {
+  flex: 1;
+  min-width: 0;
+}
+.wiki-build-stat-sources small {
+  display: block;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-build-stat-sources b {
+  font-weight: 600;
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wiki-build-stats-note {
+  margin: 0;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-build-stats-waiting {
+  height: 320px;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-raised);
+  opacity: 0.6;
+}
+
+/* Phones: lines a finger can press. */
+@media (max-width: 899.98px) {
+  .wiki-build-stat {
+    min-height: 40px;
+  }
+  .wiki-build-stat-hint::after {
+    inset: -10px;
+  }
+  .wiki-build-stat-sources > li {
+    padding-block: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-build-stat > svg:last-child {
+    transition: none;
+  }
+}

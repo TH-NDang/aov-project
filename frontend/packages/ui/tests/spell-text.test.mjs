@@ -67,6 +67,17 @@ test("a line break inside a sentence does not start a new effect", () => {
   )
 })
 
+test("Thai text, without capitals or full stops, keeps one effect a line", () => {
+  assert.deepEqual(
+    spellEffectLines("ได้รับโล่ 280\nมีผลเป็นเวลา 4 วินาที\nคูลดาวน์: 90 วินาที", { cooldownSeconds: 90 }),
+    ["ได้รับโล่ 280", "มีผลเป็นเวลา 4 วินาที"],
+  )
+  assert.deepEqual(
+    spellTextParts("มีผลเป็นเวลา 4 วินาที").map((part) => part.kind),
+    ["text", "figure"],
+  )
+})
+
 test("figures keep their unit and what stands in brackets is told apart", () => {
   assert.deepEqual(
     spellTextParts("Giảm 28 (+2 mỗi cấp tướng) giáp trong 2.5 giây.").map(({ kind, text }) => [kind, text]),

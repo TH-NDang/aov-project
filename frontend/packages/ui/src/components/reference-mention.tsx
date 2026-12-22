@@ -1,6 +1,7 @@
 import * as React from "react"
 import { defaultEntityColor, entityKindLabel } from "../lib/entity-rich-text"
 import { skillReferenceContext } from "../lib/skill-reference-context"
+import { cn } from "../lib/utils"
 import { EntityReferenceArtwork, type EntityIconResolver } from "./entity-reference-icon"
 import { safeTextColor, type RichTextReference } from "./rich-text-nodes"
 
@@ -32,13 +33,18 @@ export function ReferenceMention({
       role="button"
       tabIndex={0}
       aria-label={`${kind}: ${skill && node.manual ? `${skill.ownerName} · ` : ""}${node.label}${skill?.detail ? ` · ${skill.detail}` : ""}`}
-      className="cursor-pointer rounded-sm hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className={cn(
+        "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        // Square corners: a rounded one bends the ends of the line up.
+        entity.display?.underline === true
+          ? "border-b border-dotted border-current hover:border-solid focus-visible:border-solid"
+          : "rounded-sm hover:underline focus-visible:underline",
+      )}
       style={{
         fontWeight: "inherit",
         fontStyle: "inherit",
         textAlign: "inherit",
         color: safeTextColor(color ?? entity.display?.color) ?? defaultEntityColor(entity) ?? "var(--primary)",
-        ...(entity.display?.underline === true ? { borderBottom: "1px dotted currentColor" } : {}),
       }}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
