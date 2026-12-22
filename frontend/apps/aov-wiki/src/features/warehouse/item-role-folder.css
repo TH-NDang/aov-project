@@ -30,8 +30,8 @@
 /* When the versions changed apart, each small picture carries its own change in a corner, as a phone marks an app. */
 .wiki-role-folder-badge {
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: -4px;
+  right: -4px;
   display: grid;
   place-items: center;
   border-radius: 999px;

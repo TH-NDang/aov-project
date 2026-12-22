@@ -80,7 +80,7 @@ export function ItemRoleFolder({ placements, selectedId, related, dimmed, onChoo
                   <ItemIcon item={version.item} />
                   {changes.apart && version.kinds[0] && (
                     <span className="wiki-role-folder-badge">
-                      <ChangeKindMark kind={version.kinds[0]} size={16} />
+                      <ChangeKindMark kind={version.kinds[0]} size={12} />
                     </span>
                   )}
                 </span>
