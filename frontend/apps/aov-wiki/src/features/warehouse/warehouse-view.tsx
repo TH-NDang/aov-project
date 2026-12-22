@@ -1,11 +1,24 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react"
 import { TooltipProvider } from "@aov/ui/components/tooltip"
 import { WarehouseViewProvider, type WarehouseImageProps } from "@aov/ui/components/warehouse/warehouse-view"
+import type { CatalogBadgeKind } from "@aov/ui/lib/warehouse-content"
+import { ChangeTag } from "../../components/change-tag"
 import { useWikiContext } from "../../context/wiki-context"
 import { WikiImage } from "../../components/wiki-image"
 import type { HeroMedia } from "../../lib/hero-api"
 import { WarehouseIcon } from "./warehouse-icon"
 import type { WarehouseEntry, WarehouseGroup, WarehouseKind } from "../../lib/warehouse-types"
+
+/** What the version being read did to an entry, on its card, as the same tag the version menu counts. */
+function ChangeBadges({ kinds }: { kinds: readonly CatalogBadgeKind[] }) {
+  return (
+    <span className="wiki-card-change">
+      {kinds.map((kind) => (
+        <ChangeTag key={kind} kind={kind} />
+      ))}
+    </span>
+  )
+}
 
 const MediaContext = createContext<{ assets: Map<string, HeroMedia>; kind: WarehouseKind } | null>(null)
 
@@ -49,7 +62,7 @@ export function PublishedWarehouseView({
   }, [entries, groups, kind])
   return (
     <MediaContext.Provider value={value}>
-      <WarehouseViewProvider Asset={PublishedAsset} language={locale}>
+      <WarehouseViewProvider Asset={PublishedAsset} Badges={ChangeBadges} language={locale}>
         <TooltipProvider>{children}</TooltipProvider>
       </WarehouseViewProvider>
     </MediaContext.Provider>

@@ -1,0 +1,75 @@
+/* Each version's recipe lines end at the card: their marks take its place, unseen and out of the pointer's way. */
+.wiki-role-folder-node {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The versions drawn small in the place of one picture, as a phone draws the apps of a folder. */
+.wiki-role-folder-art {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--aov-radius-control);
+  background: color-mix(in srgb, var(--aov-text) 16%, var(--aov-raised));
+  outline: 1px solid var(--aov-line-strong);
+}
+.wiki-role-folder-version {
+  position: relative;
+  display: block;
+}
+.wiki-role-folder-version > :first-child {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+/* When the versions changed apart, each small picture carries its own change in a corner, as a phone marks an app. */
+.wiki-role-folder-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--aov-raised);
+  box-shadow: 0 0 0 1px var(--aov-line-strong);
+}
+
+/* What the card opens: each version with the role it is for. */
+.wiki-role-folder-option {
+  --wiki-hero-glyph-size: 14px;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.wiki-role-folder-option > :first-child {
+  width: 36px;
+  height: 36px;
+}
+.wiki-role-folder-option-text {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+.wiki-role-folder-option-name {
+  font-weight: 600;
+  color: var(--aov-text);
+}
+.wiki-role-folder-option-same {
+  color: var(--aov-muted);
+}
+.wiki-role-folder-option-role {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--aov-muted);
+}
+.wiki-role-folder-option[data-chosen] .wiki-role-folder-option-name {
+  color: var(--aov-wiki-gold);
+}

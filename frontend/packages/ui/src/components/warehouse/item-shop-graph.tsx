@@ -29,6 +29,19 @@ import { columnWidth, positioned, type CardRegion, type Entry } from "./item-sho
 import { useShopConnections } from "./item-shop/use-shop-connections"
 import { useClearOnEmptyClick } from "./item-shop/use-clear-on-empty-click"
 
+/** A cell holding one item's versions for several hero roles, each at a place of its own role (`variant`). */
+export interface ShopVariantCell {
+  placements: ItemShopPlacement[]
+  selectedId: string | null
+  /** The versions the chosen item's recipe passes through. */
+  related: ReadonlySet<string>
+  /** None of the versions matches the page search. */
+  dimmed: boolean
+  region: CardRegion
+  /** Chooses one version, as a press on its own card would. */
+  onChoose: (id: string) => void
+}
+
 interface Props {
   items: Entry[]
   categories: WarehouseMetadata[]
@@ -52,6 +65,11 @@ interface Props {
   columnLabels?: readonly string[]
   /** A tool at the end of the group row, such as a filter. */
   toolbar?: ReactNode
+  /**
+   * Draws a cell of role versions as one card, so the row keeps the height of a single card. Left out, each version
+   * has a card of its own, as Admin needs to move and link them one by one.
+   */
+  renderVariants?: (cell: ShopVariantCell) => ReactNode
 }
 
 /**
@@ -76,6 +94,7 @@ export function ItemShopGraph({
   showOpenButton = true,
   columnLabels,
   toolbar,
+  renderVariants,
 }: Props) {
   const t = useWarehouseText()
   const [variant, setVariant] = useState("")
@@ -248,6 +267,20 @@ export function ItemShopGraph({
                     selectedId={selectedId}
                     locale={locale}
                     renderCard={(placement, region) => card(placement, region, column)}
+                    renderCell={
+                      renderVariants &&
+                      ((cell, region) =>
+                        cell.length > 1 && cell.every((placement) => placement.position.variant)
+                          ? renderVariants({
+                              placements: cell,
+                              selectedId,
+                              related,
+                              dimmed: !!matches && !cell.some((placement) => matches.has(placement.item.id)),
+                              region,
+                              onChoose: onFocus,
+                            })
+                          : undefined)
+                    }
                   />
                 ))}
               </div>

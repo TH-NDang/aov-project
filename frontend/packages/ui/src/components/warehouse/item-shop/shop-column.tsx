@@ -23,6 +23,7 @@ export function ShopColumn({
   selectedId,
   locale,
   renderCard,
+  renderCell,
 }: {
   column: number
   /** The column's name; its number when left out. */
@@ -37,6 +38,8 @@ export function ShopColumn({
   selectedId: string | null
   locale: string
   renderCard: (placement: ItemShopPlacement, region: CardRegion) => ReactNode
+  /** Draws a whole cell in its own way; undefined leaves it a card for each item. */
+  renderCell?: (placements: ItemShopPlacement[], region: CardRegion) => ReactNode
 }) {
   const t = useWarehouseText()
   const lastTrack = rowTracks.at(-1)!
@@ -67,7 +70,8 @@ export function ShopColumn({
             column={column}
             track={section.terminal ? rowTracks[row] - rowTracks[firstRow] + 2 : rowTracks[row]}
           >
-            {placements.map((placement) => renderCard(placement, section.terminal ? "completed" : "standard"))}
+            {renderCell?.(placements, section.terminal ? "completed" : "standard") ??
+              placements.map((placement) => renderCard(placement, section.terminal ? "completed" : "standard"))}
           </GraphCell>
         ))
         return section.terminal ? (

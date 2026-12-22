@@ -4,6 +4,8 @@ import { warehouseCatalogQuery } from "./warehouse-api"
 import { warehouseName } from "./warehouse-types"
 import { wikiCatalogParameters, type WikiCatalogScope } from "./wiki-catalog"
 import { changeKind, changedSubjects, type PublishedChange } from "./published-change-subjects"
+import { testBuildPatch } from "./test-build"
+import { testServerQuery } from "./updates-api"
 import type { WarehouseKind } from "./warehouse-types"
 import { wikiGet, wikiGetAll, wikiGetPage, type WikiPage } from "./wiki-api"
 
@@ -75,8 +77,23 @@ export function useHeroChangedVariants(heroId: string) {
   })
 }
 
-/** Which versions to read: the ones the page shows, every one that changed the domain, or a single version. */
-export type ChangeVersions = "shown" | "changed" | { variantId: string }
+/**
+ * The patches on the test server that change the domain, or one subject of it, each with its changes: the version menu
+ * offers a test build only where it has something to show.
+ */
+export function useChangedTestBuilds(domain: ChangeDomain, subjectId?: string) {
+  const { patches } = usePublishedChanges(domain, "test")
+  return patches.filter(({ rows }) => {
+    const subjects = changedSubjects(rows)
+    return subjectId ? subjects.has(subjectId) : subjects.size > 0
+  })
+}
+
+/**
+ * Which versions to read: the ones the page shows, every one that changed the domain, the patches on the test server, or
+ * a single version, which may be one on the test server.
+ */
+export type ChangeVersions = "shown" | "changed" | "test" | { variantId: string }
 
 /**
  * The published changes of the versions `versions` names. One small list names the versions that changed the domain,
@@ -87,7 +104,18 @@ export function usePublishedChanges(domain: ChangeDomain, versions: ChangeVersio
   const scope = useWikiContext()
   const client = useQueryClient()
   const testBuild = scope.shownPatch?.onTest ? scope.shownPatch : undefined
-  const variants = [...(testBuild ? [testBuild] : []), ...(scope.options?.patches ?? [])]
+  // The test server's patches are read only when asked for, by name or all of them; the menu offers them.
+  const wantsTests =
+    versions === "test" ||
+    (typeof versions === "object" &&
+      !!scope.options &&
+      versions.variantId !== testBuild?.id &&
+      !scope.options.patches.some((patch) => patch.id === versions.variantId))
+  const testServer = useQuery({ ...testServerQuery(scope), enabled: wantsTests })
+  const tests = (wantsTests ? (testServer.data ?? []) : [])
+    .filter((release) => release.variantId !== testBuild?.id)
+    .map((release) => testBuildPatch(release, scope.options?.currentRulesetId ?? ""))
+  const variants = [...(testBuild ? [testBuild] : []), ...tests, ...(scope.options?.patches ?? [])]
   const params = wikiCatalogParameters(scope, false)
   const marks = useQuery(changedVariantsQuery(scope, domain))
   const marked = marks.data ? new Set(marks.data.variantIds) : undefined
@@ -105,7 +133,9 @@ export function usePublishedChanges(domain: ChangeDomain, versions: ChangeVersio
         : marks.isError || !!variant.onTest
       : versions === "shown"
         ? shown(variant)
-        : variant.id === versions.variantId,
+        : versions === "test"
+          ? !!variant.onTest
+          : variant.id === versions.variantId,
   )
   const needsReleases = (domain === "HERO" || domain === "SPELL") && selected.some((patch) => !patch.patchId)
   const releases = useQuery({
@@ -193,6 +223,7 @@ export function usePublishedChanges(domain: ChangeDomain, versions: ChangeVersio
     pending:
       scope.optionsPending ||
       (versions === "changed" && marks.isPending) ||
+      (wantsTests && testServer.isPending) ||
       (needsReleases && releases.isPending) ||
       [...first, ...remainder].some((q) => q.isPending && !q.isError && q.fetchStatus !== "idle"),
     // Without the list, only the versions read here can be marked.

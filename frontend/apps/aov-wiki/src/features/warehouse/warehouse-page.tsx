@@ -1,6 +1,6 @@
 import { SECTION_NAMES } from "../../lib/wiki-sections"
 import { PatchChangesRow, type ChangedSubject } from "../../components/patch-changes-row"
-import { usePublishedChanges, warehouseChangeDomain } from "../../lib/wiki-patch-changes"
+import { useChangedTestBuilds, usePublishedChanges, warehouseChangeDomain } from "../../lib/wiki-patch-changes"
 import { changedSubjects } from "../../lib/published-change-subjects"
 import { ChangeTally } from "../../components/change-tag"
 import { PublishedWarehouseView } from "./warehouse-view"
@@ -8,6 +8,7 @@ import { WarehouseHeading } from "./warehouse-heading"
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
+import type { CatalogBadgeKind } from "@aov/ui/lib/warehouse-content"
 import { warehouseCatalogQuery, warehouseGroupsQuery, warehouseRemovedQuery } from "../../lib/warehouse-api"
 import { RemovedEntries } from "./warehouse-removed"
 import { WarehouseCatalog } from "./warehouse-catalogs"
@@ -63,6 +64,7 @@ export default function WarehousePage() {
   const { tab, entryCode } = useParams()
   const kind = warehouseKind(tab ?? null)
   const changes = usePublishedChanges(warehouseChangeDomain[kind])
+  const tests = useChangedTestBuilds(warehouseChangeDomain[kind])
   const sectionName = wikiText(scope.locale, ...SECTION_NAMES[kind])
   const group = params.get("group") ?? ""
   const selectedId = entryCode ?? null
@@ -85,15 +87,25 @@ export default function WarehousePage() {
   const shop = kind === "items" ? metadata : null
   const reading = catalog.isPending || (onTest && today.isPending) || !!shop?.isPending
   const failed = [catalog, shop].filter((query) => query?.isError && !query.data)
+  // Each card carries what the version being read did to it, so the list itself shows what changed.
+  const changeMarks = [...changes.subjects.values()].map((subject) => `${subject.id}=${subject.kind}`).join()
   const entries = useMemo(() => {
     const read = catalog.data ?? NO_ENTRIES
-    if (!onTest || !today.data || !groups.length) return read
-    return shelvedByUpdate(
-      read.filter((entry) => entry.kind === "items"),
-      today.data.filter((entry) => entry.kind === "items"),
-      groups.map((entry) => entry.code),
-    )
-  }, [catalog.data, groups, onTest, today.data])
+    const listed =
+      !onTest || !today.data || !groups.length
+        ? read
+        : shelvedByUpdate(
+            read.filter((entry) => entry.kind === "items"),
+            today.data.filter((entry) => entry.kind === "items"),
+            groups.map((entry) => entry.code),
+          )
+    if (!changeMarks) return listed
+    const marks = new Map(changeMarks.split(",").map((mark) => mark.split("=") as [string, string]))
+    return listed.map((entry) => {
+      const kind = marks.get(entry.id)
+      return kind ? { ...entry, changeKinds: [kind as CatalogBadgeKind] } : entry
+    })
+  }, [catalog.data, groups, onTest, today.data, changeMarks])
   // What the game has removed keeps its page; it is read beside the catalog and never holds the catalog up.
   const removedQuery = useQuery(warehouseRemovedQuery(kind, scope))
   const removedData = removedQuery.data ?? NO_ENTRIES
@@ -239,6 +251,7 @@ export default function WarehousePage() {
 
   const versions = {
     changedVariants: changes.changedVariants,
+    testBuilds: tests.map((test) => test.variant),
     optionDetail: (patch: WikiPatch) => <VersionTally kind={kind} variantId={patch.id} />,
   }
   const scoped = !!(scope.seasonId || scope.patchVariantId) && !scope.includeUnscoped

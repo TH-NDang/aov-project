@@ -18,8 +18,8 @@ export function VersionHead({
 }: {
   changedVariants?: ReadonlySet<string>
   optionDetail?: (patch: WikiPatch) => ReactNode
-  /** False on a page that has nothing at a test build, whose menu then leaves them out. */
-  testBuilds?: boolean
+  /** The patches on the test server that change what the page lists, which the menu offers. */
+  testBuilds?: readonly WikiPatch[]
 }) {
   const { href } = useWikiContext()
   const text = useWikiText()

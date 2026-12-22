@@ -839,3 +839,11 @@
     padding: 2px 16px max(20px, env(safe-area-inset-bottom));
   }
 }
+
+/* What the version being read did to an entry, under the card's stats. */
+.wiki-card-change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 2px;
+}
