@@ -93,6 +93,7 @@ test("where the names have no room they open over the page, until a page is pick
   assert.equal(menu().dataset.narrow, "true")
   await ctrlB()
   const names = await waitFor(overlay)
+  await waitFor(() => dom.document.activeElement === link("Tướng", names), "It starts at the page being read")
   assert.match(dom.document.cookie, /sidebar_state=true/, "The choice of wider screens stays")
   await click(link("Kho trang bị", names), "armory page")
   await waitFor(() => !overlay())

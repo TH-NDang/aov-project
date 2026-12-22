@@ -93,6 +93,14 @@ function MenuBody({ narrow, onToggle }: { narrow: boolean; onToggle: () => void 
   )
 }
 
+/** The menu that opens over the page starts at the page being read, not at the button that puts it away. */
+function focusOpenPage(event: Event) {
+  const open = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('[aria-current="page"]')
+  if (!open) return
+  event.preventDefault()
+  open.focus()
+}
+
 /**
  * The menu of wide screens: every page in one column. Ctrl B leaves only the marks; where the names have no room beside
  * the page they open over it.
@@ -105,7 +113,12 @@ export function SideMenu() {
         <MenuBody narrow={!docked} onToggle={toggle} />
       </aside>
       <Sheet open={overlay && !docked} onOpenChange={setOverlay}>
-        <SheetContent side="left" className="sdm w-66 gap-0 sm:max-w-none" showCloseButton={false}>
+        <SheetContent
+          side="left"
+          className="sdm w-66 gap-0 sm:max-w-none"
+          showCloseButton={false}
+          onOpenAutoFocus={focusOpenPage}
+        >
           <SheetTitle className="sr-only">Trang Admin</SheetTitle>
           <SheetDescription className="sr-only">Mọi trang của Admin</SheetDescription>
           <MenuBody narrow={false} onToggle={() => setOverlay(false)} />
