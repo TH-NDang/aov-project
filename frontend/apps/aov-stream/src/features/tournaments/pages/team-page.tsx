@@ -18,6 +18,7 @@ import { StreamShell } from "../../../components/stream-shell"
 import { PageBar } from "../../../components/page-bar"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
+import { StreamShareButton } from "../../../components/stream-share-button"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamLineup } from "../../../components/team-lineup"
 import { TitleShelf } from "../../../components/title-shelf"
@@ -159,7 +160,12 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
           )
         }
         figures={figures}
-        actions={<EntityFollowButton kind="teams" id={id} name={team.name} />}
+        actions={
+          <>
+            <StreamShareButton />
+            <EntityFollowButton kind="teams" id={id} name={team.name} />
+          </>
+        }
       />
       <TeamSquad id={id} profile={profile} />
       <ShelfPart titles={seasons.filter(isTitleSeason)}>

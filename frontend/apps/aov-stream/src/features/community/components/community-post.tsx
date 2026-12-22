@@ -11,11 +11,13 @@ import { ReferenceText } from "../../../components/reference-text"
 import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { StreamShareButton, streamLink } from "../../../components/stream-share-button"
 import { communityApi } from "../../../lib/community-api"
 import { refreshPostLists } from "../../../lib/community-keys"
 import { focusesFoldedLink } from "../../../lib/folded-text"
 import { useSignedInAction } from "../../../components/community-signin"
 import { postForm } from "../model/post-form"
+import { postLink } from "../model/post-link"
 import { replacesWords } from "../model/post-translation"
 import { reactionLabels, reactionState, withReaction, type ReactionState } from "../model/reactions"
 import { ReactionLabel, ReactionPicker, ReactionSummary } from "./reaction-picker"
@@ -237,6 +239,13 @@ export function PostCard({
               <StreamIcon name="message" size={20} />
               {post.comments > 0 && <span>{post.comments.toLocaleString(languageTag)}</span>}
             </button>
+            {published && (
+              <StreamShareButton
+                className="ps-action"
+                size={20}
+                link={() => postLink(post, streamLink(`/posts/${post.id}`))}
+              />
+            )}
           </div>
         )}
         {error && (
