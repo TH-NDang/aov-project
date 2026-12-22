@@ -81,22 +81,27 @@ YouTube trên Stream (ADR-034) đã có khóa Data API, ngân sách lượt gọ
 ## Bổ sung 22/12/2026 — tên tướng trùng từ khác, và video có nội dung cũ
 
 Chủ dự án thấy tướng Max có video quảng cáo iPhone ("Pro Max", "Xs Max"), và muốn video tâm điểm, video về kỹ năng đăng
-trước khi tướng đổi cơ chế, chiêu hoặc ngoại hình được nói rõ là nội dung cũ, không còn được gợi ý ở phần tâm điểm.
+trước khi tướng đổi cơ chế hoặc chiêu được nói rõ là nội dung cũ, không còn được gợi ý ở phần tâm điểm. Chủ dự án chốt
+thêm: đổi ngoại hình hay đổi ảnh không làm video cũ đi, thay đổi từ các bản cập nhật mới là phần ảnh hưởng nhiều.
 
 - **Cụm từ không phải tướng** (`NOT_HEROES` trong `TitleReading`): cụm có tên tướng nhưng chỉ thứ khác, như "pro max",
   "max tầm", tuyển thủ "DCG Yue", đội The Flash. Cụm được che trước khi tìm tên tướng; tên tướng đứng riêng trong cùng
   tiêu đề vẫn được nhận. Gặp cụm mới thì thêm vào danh sách, video đã lưu tự đúng ở lần khởi động sau.
 - **Video từng chiêu là Hướng dẫn:** "Tướng Max | Kỹ năng | …", "Giới thiệu kỹ năng", "Bộ chiêu thức | …" trước đây vào
-  loại Khác.
-- **Mốc thay đổi của tướng** (`lastTurn` trong `src/lib/hero-turn.ts` của Wiki): lần gần nhất tướng được làm lại, đổi
-  tên, thay tướng cũ hoặc đổi ngoại hình. Làm lại đọc từ thay đổi của patch (cả bộ hoặc một dòng ghi là làm lại; tăng,
-  giảm chỉ số không tính); ba loại sau là dấu ấn có ngày trong mục Lịch sử (ADR-044). Xem trang ở bản cũ thì chỉ tính
-  các mốc tới bản đó.
+  loại Khác. Ngược lại, "Hướng dẫn nhận …", "Hướng dẫn tham gia sự kiện …" là Sự kiện và "Hướng dẫn tiến hóa …" là Trang
+  phục, vì chúng không dạy chơi tướng.
+- **Mốc thay đổi của tướng** (`lastTurn` trong `src/lib/hero-turn.ts` của Wiki): lần gần nhất một bản cập nhật
+  làm lại tướng hoặc đổi cách một chiêu hoạt động, hay tướng đổi tên, thay tướng cũ kèm bộ chiêu mới (dấu ấn có ngày trong
+  mục Lịch sử, ADR-044). Xem trang ở bản cũ thì chỉ tính các mốc tới bản đó.
+- **Đổi cách chiêu hoạt động** (`changesAbility` trong `src/lib/ability-changes.ts`): dòng "cơ chế" của patch nói một hiệu
+  ứng được thêm, bỏ hoặc xảy ra theo cách khác. Dòng chỉ đổi con số (sát thương, hồi chiêu, tầm đánh), chỉ số cơ bản, vị
+  trí, sửa lỗi không tính. Một số dòng cơ chế thực ra chỉ ghi con số bằng chữ ("Tầm đánh 7m → 6.75m"), nên phân biệt bằng
+  từ ngữ; ghi chú patch luôn viết bằng tiếng Việt. Chỉ số đổi thì để ở dòng thông số của chiêu, đừng ghi vào dòng cơ chế.
 - **Nội dung cũ:** video giới thiệu tướng hoặc dạy chơi (loại Tướng mới, Hướng dẫn; video Wiki chọn thuộc nhóm giới
   thiệu, cách chơi, minh họa kỹ năng, thay đổi theo bản) đăng trước mốc. Kênh hay đăng tâm điểm của bản mới vài ngày
   trước khi patch ra, nên video đăng trong 14 ngày trước mốc vẫn là nội dung mới. Video Wiki gắn patch thì so theo patch.
 - **Chỗ hiện:** thẻ "Tâm điểm tướng" trên ảnh chỉ lấy tâm điểm còn đúng, không có thì không hiện thẻ. Tab "Tâm điểm & hướng
   dẫn" chỉ còn video đúng; video cũ sang tab cuối "Nội dung cũ" có dòng nói tướng đã đổi gì, ngày nào. Trình phát và trang
   Video khi lọc theo tướng cũng ghi "Nội dung cũ".
-- Dấu này tính khi đọc, không lưu: thêm patch làm lại hoặc điền ngày cho một "Ảnh cũ" trong Admin thì video tự đổi theo.
-  Patch trước 01/2021 chưa có trong dữ liệu và "Ảnh cũ" chưa rõ ngày thì chưa đánh dấu được.
+- Dấu này tính khi đọc, không lưu: thêm patch đổi chiêu trong Admin thì video tự đổi theo. Patch trước 01/2021 chưa có
+  trong dữ liệu nên thay đổi chiêu trước đó chưa đánh dấu được.

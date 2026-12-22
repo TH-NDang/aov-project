@@ -33,17 +33,17 @@ const REASONS: Record<HeroTurnKind, readonly [string, string]> = {
     "Đăng trước khi tướng được làm lại ({when}). Chiêu trong video có thể không còn đúng.",
     "Published before the hero's rework ({when}). The abilities shown may no longer be right.",
   ],
+  ABILITY: [
+    "Đăng trước bản cập nhật đổi chiêu của tướng ({when}). Chiêu trong video có thể không còn đúng.",
+    "Published before an update changed the hero's abilities ({when}). The abilities shown may no longer be right.",
+  ],
   RENAMED: [
-    "Đăng trước khi tướng đổi tên ({when}). Tên, hình và chiêu trong video có thể không còn đúng.",
-    "Published before the hero was renamed ({when}). The name, look and abilities shown may no longer be right.",
+    "Đăng trước khi tướng đổi tên ({when}). Tên và chiêu trong video có thể không còn đúng.",
+    "Published before the hero was renamed ({when}). The name and abilities shown may no longer be right.",
   ],
   REPLACED: [
-    "Đăng trước khi tướng này thay tướng cũ ({when}). Hình và chiêu trong video có thể không còn đúng.",
-    "Published before this hero replaced an older one ({when}). The look and abilities shown may no longer be right.",
-  ],
-  NEW_LOOK: [
-    "Đăng trước khi tướng đổi ngoại hình ({when}). Hình trong video có thể không còn đúng.",
-    "Published before the hero's new look ({when}). The look shown may no longer be right.",
+    "Đăng trước khi tướng này thay tướng cũ ({when}). Chiêu trong video có thể không còn đúng.",
+    "Published before this hero replaced an older one ({when}). The abilities shown may no longer be right.",
   ],
 }
 

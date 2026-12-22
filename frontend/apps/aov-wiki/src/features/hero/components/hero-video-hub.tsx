@@ -84,8 +84,8 @@ function Rail({
 /**
  * Every video of the hero in one section: the official channels' spotlights and guides first, then their Shorts and
  * other videos, then the videos the Wiki's editors picked, one tab each, and last the spotlights and guides that show
- * the hero as it was before a rework, a new name or a new look. Every player stays mounted, so a shortcut
- * elsewhere on the page or a shared link opens its video whichever tab is showing.
+ * the hero as it was before its abilities changed. Every player stays mounted, so a shortcut elsewhere on the page or a
+ * shared link opens its video whichever tab is showing.
  */
 export function HeroVideoHub({
   heroId,
@@ -263,7 +263,7 @@ function goToVideos() {
 /**
  * The channel's spotlight on the hero, on the hero's artwork (owner's choice, 06/12/2026): a framed still that plays it
  * where the reader is, under it its name and the count of every video, which leads to the video section. A spotlight
- * from before the hero's last rework, new name or new look is not offered here.
+ * from before the hero's abilities last changed is not offered here.
  */
 export function HeroSpotlight({ heroId, holderId }: { heroId: string; holderId?: string }) {
   const text = useWikiText()

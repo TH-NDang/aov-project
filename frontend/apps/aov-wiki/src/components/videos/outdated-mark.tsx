@@ -3,7 +3,7 @@ import { WikiIcon } from "../wiki-icon"
 import { OUTDATED_NAME } from "./outdated-videos"
 import "./outdated-mark.css"
 
-/** Says that a video shows a hero as it was before a rework, a new name or a new look. */
+/** Says that a video shows a hero as it was before its abilities changed. */
 export function OutdatedMark() {
   const text = useWikiText()
   return (

@@ -54,6 +54,10 @@ public final class TitleReading {
      * guide's word in a title without a match is a guide.
      */
     private static final List<Map.Entry<LibraryCategory, List<String>>> RULES = List.of(
+            // How to get a skin or join an event is no guide to playing the hero it names.
+            Map.entry(LibraryCategory.EVENT, List.of("huong dan nhan", "huong dan tham gia", "huong dan su kien",
+                    "huong dan mua", "huong dan ve bua", "bi kip nhan", "su kien free")),
+            Map.entry(LibraryCategory.SKIN, List.of("huong dan tien hoa", "hoc vien quai vat")),
             Map.entry(LibraryCategory.GUIDE, List.of("huong dan", "cach choi", "meo choi", "bi kip", "bi quyet",
                     "tips", "combo", "len do", "cach len", "bang ngoc", "phu hieu", "hoc vien", "tutorial", "guide",
                     "kinh nghiem", "cam nang", "giai thich chieu thuc", "giai thich ky nang",

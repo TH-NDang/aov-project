@@ -5,6 +5,7 @@ import {
   isOutdatedWikiVideo,
   outdatedReason,
 } from "../src/components/videos/outdated-videos.ts"
+import { changesAbility } from "../src/lib/ability-changes.ts"
 import { beforeTurn, lastTurn, type HeroTurn } from "../src/lib/hero-turn.ts"
 import type { PatchChangeRow } from "../src/lib/updates-api.ts"
 
@@ -31,17 +32,61 @@ test("a reworked ability inside a general adjustment is a turn, changed numbers 
   assert.equal(lastTurn([row("2025-04-23", "REWORK", ["REWORK"], { introducesHero: true })], [], []), null)
 })
 
-test("a dated new name or look turns the hero too, a look without a date tells nothing", () => {
+const line = (mechanicKey: string, description: string, changeKind = "BUFF") => ({
+  type: "HERO_MECHANIC_CHANGE",
+  changeKind,
+  mechanicKey,
+  description,
+})
+
+test("a line of the notes that adds, drops or redoes an effect changes the ability", () => {
+  for (const change of [
+    line("Nội tại", "Hiệu ứng mới: Dấu ấn giảm dần từng tầng cộng dồn, cứ 1 giây giảm một tầng."),
+    line("Chiêu 3", "Bỏ hiệu ứng chặn đánh thường.", "NERF"),
+    line("Chiêu 1", "Hồi chiêu tính từ lúc tung chiêu, không còn chờ đến khi chiêu kết thúc.", "ADJUSTMENT"),
+    line("Chiêu 2", "Đi qua kết giới gây thêm 125 (+25 mỗi cấp chiêu) (+40% công vật lý) sát thương."),
+    line("Đánh thường", "Đánh xa → đánh gần, đòn thứ ba trúng mọi kẻ địch xung quanh.", "ADJUSTMENT"),
+  ])
+    assert.equal(changesAbility(change), true, change.description)
+})
+
+test("a line that only moves figures, a base stat, a lane or a repaired bug leaves the abilities as they were", () => {
+  for (const change of [
+    line("Đánh thường cường hóa", "Tầm đánh thường cường hóa: 7m → 6.75m.", "NERF"),
+    line("Chiêu 2", "Hồi máu: 27 (+5 mỗi cấp chiêu) (+0.12 công vật lý) → 70 (+14 mỗi cấp chiêu) (+1% máu cộng thêm)."),
+    line("Chiêu 1", "Độ trễ kích hoạt giảm 0.066 giây."),
+    line("Chiêu 1", "Hồi chiêu: 8–6 giây.", "ADJUSTMENT"),
+    line("Chiêu 1", "Tầm bay tối đa tăng thêm 0.5m."),
+    line("Chỉ số cơ bản", "Bỏ cơ chế năng lượng."),
+    line("Vị trí", "Vị trí chính: đường Caesar → đi rừng.", "OTHER"),
+    line("Chiêu 1", "Sửa lỗi không trúng được tướng địch ở cự ly gần.", "FIX"),
+    { type: "HERO_SKILL_CHANGE", changeKind: "BUFF", description: null },
+  ])
+    assert.equal(changesAbility(change), false, change.description ?? change.type)
+})
+
+test("a patch that changes how an ability works is a turn, a later one that moves figures is not", () => {
+  const changed = row("2026-03-11", "BUFF", [], {
+    changes: [line("Chiêu 2", "Bỏ hiệu ứng làm chậm.")] as PatchChangeRow["changes"],
+  })
+  const figures = row("2026-07-22", "NERF", [], {
+    changes: [line("Đánh thường", "Tầm đánh 2.8m → 2.5m.")] as PatchChangeRow["changes"],
+  })
+  const turn = { kind: "ABILITY", date: "2026-03-11", precision: "DAY" }
+  assert.deepEqual(lastTurn([row("2024-05-22", "REWORK"), changed, figures], [], []), turn)
+})
+
+test("a dated new name turns the hero too, a new look does not", () => {
   const renamed = { kind: "RENAMED", happenedOn: "2023-07-19", datePrecision: "DAY" } as const
-  const look = { kind: "NEW_LOOK", happenedOn: "2022-01-01", datePrecision: "YEAR" } as const
-  const undated = { kind: "NEW_LOOK", happenedOn: null, datePrecision: null } as const
+  const look = { kind: "NEW_LOOK", happenedOn: "2024-01-01", datePrecision: "YEAR" } as const
+  const undated = { kind: "RENAMED", happenedOn: null, datePrecision: null } as const
   const moment = { kind: "MOMENT", happenedOn: "2025-01-01", datePrecision: "DAY" } as const
   assert.deepEqual(lastTurn([], [look, undated, moment, renamed], []), {
     kind: "RENAMED",
     date: "2023-07-19",
     precision: "DAY",
   })
-  assert.equal(lastTurn([], [undated], []), null)
+  assert.equal(lastTurn([], [look, undated], []), null)
 })
 
 test("an older version being read knows nothing of a later rework", () => {
@@ -77,6 +122,7 @@ test("a Wiki video tagged with a patch is judged by that patch, not by the day i
 
 test("the reason names the day, month or year that is known", () => {
   assert.match(outdatedReason(REWORK, "vi-VN"), /làm lại \(29\/05\/2024\)/)
-  assert.match(outdatedReason({ kind: "NEW_LOOK", date: "2018-12-01", precision: "MONTH" }, "vi-VN"), /12.{1,2}2018\)/)
-  assert.match(outdatedReason({ kind: "NEW_LOOK", date: "2022-01-01", precision: "YEAR" }, "en-US"), /look \(2022\)/)
+  assert.match(outdatedReason({ ...REWORK, kind: "ABILITY" }, "vi-VN"), /cập nhật đổi chiêu của tướng \(29\/05\/2024\)/)
+  assert.match(outdatedReason({ kind: "RENAMED", date: "2018-12-01", precision: "MONTH" }, "vi-VN"), /12.{1,2}2018\)/)
+  assert.match(outdatedReason({ kind: "REPLACED", date: "2022-01-01", precision: "YEAR" }, "en-US"), /one \(2022\)/)
 })

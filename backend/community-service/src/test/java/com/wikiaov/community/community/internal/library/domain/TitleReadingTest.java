@@ -99,6 +99,18 @@ class TitleReadingTest {
     }
 
     @Test
+    void howToGetASkinOrJoinAnEventIsNotAGuideToPlaying() {
+        assertThat(TitleReading.category("Hướng dẫn nhận Nakroth - Producer Tia Chớp"))
+                .isEqualTo(LibraryCategory.EVENT);
+        assertThat(TitleReading.category("NHẬN NGAY LAURIEL TINH VÂN SỨ | Hướng dẫn tham gia sự kiện Vòng Quay Sư Tử"))
+                .isEqualTo(LibraryCategory.EVENT);
+        assertThat(TitleReading.category("Bí kíp nhận FREE Annette Băng Kỳ Lâm")).isEqualTo(LibraryCategory.EVENT);
+        assertThat(TitleReading.category("Hướng dẫn tiến hóa Nakroth siêu việt")).isEqualTo(LibraryCategory.SKIN);
+        assertThat(TitleReading.category("Hướng dẫn nâng cao tướng Marja, thông thạo ngay khi ra mắt"))
+                .isEqualTo(LibraryCategory.GUIDE);
+    }
+
+    @Test
     void theBirthdayFestivalIsAnEventEvenWhereItNamesItsMoments() {
         assertThat(TitleReading.category("🔥 NHỮNG KHOẢNH KHẮC ĐÁNG NHỚ TẠI LIÊN QUÂN 10FEST NGÀY 2"))
                 .isEqualTo(LibraryCategory.EVENT);

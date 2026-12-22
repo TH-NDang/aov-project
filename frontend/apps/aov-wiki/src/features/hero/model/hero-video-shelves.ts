@@ -35,7 +35,7 @@ const SHELVED = new Set<LibraryVideo["category"]>(["HERO", "GUIDE"])
  * video of its kind the channels hold, so the tabs add up to the section's total. The spotlights on the hero lead the
  * guides; other videos are the long ones of any other category. The Wiki's own picks are counted as they are.
  *
- * A spotlight or guide from before the hero's last rework, new name or new look (`isOld`) shows a hero that is gone: it
+ * A spotlight or guide from before the hero's abilities last changed (`isOld`) no longer teaches the hero right: it
  * leaves the guides for a shelf of its own at the end, and is never the spotlight on the hero's artwork.
  */
 export function heroShelves(

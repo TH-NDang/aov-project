@@ -10,7 +10,7 @@ import { isOutdatedLibraryVideo, isOutdatedWikiVideo, outdatedReason } from "./o
 import type { PublicVideo } from "./video-model"
 
 /**
- * Tells which videos of a hero are from before its last rework, new name or new look, as of the version being read.
+ * Tells which videos of a hero are from before its abilities last changed, as of the version being read.
  * `library` and `wiki` answer with the reason, or null for a video that still holds. Without a hero none is old; a
  * record that fails to load marks none.
  */
