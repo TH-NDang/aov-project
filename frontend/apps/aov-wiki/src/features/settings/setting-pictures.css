@@ -71,19 +71,19 @@
   position: relative;
   border-radius: var(--aov-radius-media);
   padding: 7px 12px;
-  background: linear-gradient(180deg, var(--aov-wiki-panel-high), var(--aov-wiki-panel-deep));
+  background: var(--aov-wiki-panel-high);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 30%, transparent),
+    inset 0 0 0 1px var(--aov-wiki-line),
     0 6px 14px rgb(0 0 0 / 35%);
 }
 .wiki-picture-plates li[data-default] .wiki-picture-plate {
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent),
+    inset 0 0 0 1px var(--aov-text-soft),
     0 6px 14px rgb(0 0 0 / 35%);
 }
 .wiki-picture-plate strong {
   font: var(--wiki-type-entry);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
 }
 .wiki-picture-plate-note {
   font: var(--wiki-type-meta);

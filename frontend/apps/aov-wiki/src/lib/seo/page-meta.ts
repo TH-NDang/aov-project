@@ -266,8 +266,8 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
     path: "/settings",
     name: ["Cài đặt game", "Game settings"],
     description: [
-      "Từng mục trong Cài đặt của Liên Quân Mobile: đồ họa, điều khiển, giao diện, âm thanh, mạng; mỗi mục làm gì, kèm ảnh trong game.",
-      "Every part of the Arena of Valor settings menu: graphics, controls, interface, sound and network; what each one does, with pictures from the game.",
+      "Cài đặt Liên Quân Mobile nên chỉnh gì: mục ai cũng nên đổi, mục hợp vài tướng, mục theo máy và mạng; mỗi mục làm gì, kèm ảnh trong game.",
+      "What to set in Arena of Valor: settings worth changing for everyone, for some heroes, or for your phone and network; what each one does, with pictures from the game.",
     ],
   },
 }

@@ -1,7 +1,10 @@
-import { useWikiText } from "../../context/wiki-context"
+import { isEnglishLocale } from "@aov/ui/lib/locale-text"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { TabExhibits } from "../../lib/game-settings/settings-arrange"
+import { exhibitSummary } from "../../lib/game-settings/settings-share"
 import type { Setting } from "../../lib/game-settings/settings-types"
 import { ExhibitActions } from "./exhibit-actions"
+import { NeedTag } from "./need-tag"
 import { OptionChips } from "./setting-glance"
 import "./setting-index.css"
 
@@ -17,6 +20,7 @@ function IndexLine({
   under?: boolean
 }) {
   const text = useWikiText()
+  const { locale } = useWikiContext()
   const name = text(...setting.name)
   return (
     <div className="wiki-setting-line" id={setting.key} data-current={target === setting.key || undefined}>
@@ -26,8 +30,9 @@ function IndexLine({
         {import.meta.env.DEV && setting.hintUnread && (
           <small className="wiki-setting-line-unread">{text("? chưa chép", "? not copied")}</small>
         )}
+        <NeedTag settingKey={setting.key} />
       </span>
-      <ExhibitActions name={name} address={address} />
+      <ExhibitActions name={name} address={address} summary={exhibitSummary(setting, isEnglishLocale(locale))} />
       {setting.kind !== "toggle" && (
         <div className="wiki-setting-line-options">
           <OptionChips setting={setting} />

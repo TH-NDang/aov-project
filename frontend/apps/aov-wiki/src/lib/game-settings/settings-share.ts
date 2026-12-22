@@ -1,4 +1,4 @@
-import type { Setting, SettingOption, SettingsPanel, SettingsTab, Words } from "./settings-types.ts"
+import type { Setting, SettingOption, SettingsPanel, Words } from "./settings-types.ts"
 
 /** The marks the game puts on an option, in words. */
 function optionMarks(option: SettingOption, say: (words: Words) => string) {
@@ -17,29 +17,16 @@ export function optionLine(option: SettingOption, say: (words: Words) => string)
 }
 
 /**
- * One setting or panel as plain text to paste in a chat: its name and where it is in the game, its options, what it
- * does or what the game says of it, the tip, and the address of its place on the Wiki when one is given (a share sheet
- * takes the address apart from the text).
+ * One setting or panel in a line, for the preview of its shared link: what it does in the Wiki's words, else the
+ * game's first line about it, else its options.
  */
-export function exhibitText(
-  entry: Setting | SettingsPanel,
-  tab: SettingsTab,
-  english: boolean,
-  address?: string,
-): string {
+export function exhibitSummary(entry: Setting | SettingsPanel, english: boolean): string {
   const say = (words: Words) => (english ? words[1] : words[0])
-  const lines = [
-    say(entry.name),
-    say([`Cài đặt Liên Quân, mục ${tab.name[0]}`, `Arena of Valor settings, ${tab.name[1]} tab`]),
-  ]
-  if (entry.kind === "panel") lines.push(...entry.lines.map(say))
-  else {
-    if ("options" in entry) lines.push(...entry.options.map((option) => `- ${optionLine(option, say)}`))
-    if (entry.kind === "level") lines.push(`- ${say(entry.low)} – ${say(entry.high)}`)
-    if (entry.explain) lines.push(say(entry.explain))
-    else if (entry.hint) lines.push(...entry.hint.lines.map(say))
-    if (entry.tip) lines.push(`${say(["Mẹo", "Tip"])}: ${say(entry.tip)}`)
-  }
-  if (address) lines.push(address)
-  return lines.join("\n")
+  if (entry.kind === "panel") return entry.lines.map(say).join(" ")
+  if (entry.explain) return say(entry.explain)
+  const gameLine = entry.hint?.lines[0]
+  if (gameLine) return say(gameLine)
+  if (entry.kind === "level") return `${say(entry.low)} – ${say(entry.high)}`
+  if (entry.kind === "toggle") return say(["Bật hoặc tắt.", "On or off."])
+  return entry.options.map((option) => optionLine(option, say)).join("; ")
 }

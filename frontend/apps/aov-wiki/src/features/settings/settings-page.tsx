@@ -12,9 +12,9 @@ import { SettingsTabView } from "./settings-tab-view"
 import "./settings-page.css"
 
 /**
- * The game's Settings menu shown as an exhibition (`/settings`, `/settings/controls`): every tab as the game orders
- * it, each setting with what it does, its pictures and the game's own words, to read rather than to set. Every piece
- * has its own address to copy or share.
+ * The game's Settings menu shown as an exhibition, to read rather than to set: first sorted by what the reader needs
+ * (`/settings`), then tab by tab as the game orders it (`/settings/controls`), each setting with what it does, its
+ * pictures and the game's own words. Every piece has its own address to share.
  */
 export function SettingsPage() {
   const { tab: segment } = useParams()
@@ -27,7 +27,7 @@ export function SettingsPage() {
 
   const target = hash ? decodeURIComponent(hash.slice(1)) : undefined
   useEffect(() => {
-    if (!target || !tab) return
+    if (!target) return
     // The app returns to the top of the page on every new address after this runs; the piece is shown once it has.
     const frame = requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: "center" }))
     return () => cancelAnimationFrame(frame)
@@ -45,7 +45,7 @@ export function SettingsPage() {
           )}
         </p>
       )}
-      {tab ? <SettingsTabView key={tab.key} tab={tab} target={target} /> : <SettingsOverview />}
+      {tab ? <SettingsTabView key={tab.key} tab={tab} target={target} /> : <SettingsOverview target={target} />}
     </div>
   )
 }

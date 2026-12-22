@@ -1,91 +1,78 @@
 /*
- * The overview. Each tab is a card in the steel frame's colours: its cover picture fills the card under a dark fade
- * (or, while it has none, its drawing stands large and faint), its number in a top corner, and a small metal plate at
- * the bottom holds the tab's drawing in a socket, its name and line. Under them, the settings with pictures as small
- * picture cards, four to a row; on phones a row to swipe through.
+ * The settings sorted by need. Each need is a section under a plain titled rule, with its count and a muted line;
+ * its cards fill two columns on wide screens, each card under the one before, and line up in a row to swipe through
+ * on phones. The game's menu closes the page as a list of its tabs, three to a row: each a flat row with the tab's
+ * drawing in a socket, its name and line, and how many settings it holds.
  */
+.wiki-settings-need {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 36px;
+  scroll-margin-top: calc(var(--wiki-header-height) + 64px);
+}
+.wiki-settings-need-head {
+  display: grid;
+  gap: 4px;
+}
+.wiki-settings-need-head h2 {
+  font: var(--wiki-type-section);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding-bottom: 8px;
+  background: var(--wiki-section-rule);
+  color: var(--aov-text);
+}
+.wiki-settings-need-head h2 small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-settings-need-head p {
+  font: var(--wiki-type-meta);
+  margin: 0;
+  color: var(--aov-muted);
+}
+.wiki-settings-need-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: 12px;
+}
+.wiki-settings-need-cards > li {
+  break-inside: avoid;
+  margin-bottom: 12px;
+}
+
 .wiki-settings-chapters {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0 0 28px;
+  gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .wiki-settings-chapter {
-  display: grid;
-  position: relative;
-  overflow: hidden;
-  min-height: 176px;
-  align-content: end;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 12px;
   border-radius: var(--aov-radius-card);
-  padding: 10px;
-  background:
-    radial-gradient(90% 80% at 80% 10%, color-mix(in srgb, var(--aov-wiki-gold) 10%, transparent), transparent 70%),
-    linear-gradient(160deg, var(--aov-wiki-panel-high), var(--aov-wiki-panel-deep));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 22%, transparent);
+  padding: 10px 14px 10px 10px;
+  background: var(--aov-wiki-panel-high);
+  box-shadow: inset 0 0 0 1px var(--aov-wiki-line);
   color: inherit;
-  isolation: isolate;
   text-decoration: none;
-  transition: box-shadow 160ms ease-out;
-}
-.wiki-settings-chapter::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 30%, rgb(8 10 14 / 82%));
-  pointer-events: none;
 }
 .wiki-settings-chapter:hover {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge-bright) 60%, transparent);
+  box-shadow: inset 0 0 0 1px var(--wiki-edge-bright);
 }
 .wiki-settings-chapter:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
-}
-.wiki-settings-chapter-art {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: scale 300ms ease-out;
-}
-.wiki-settings-chapter:hover .wiki-settings-chapter-art {
-  scale: 1.04;
-}
-.wiki-settings-chapter-glyph {
-  position: absolute;
-  z-index: -2;
-  top: 14px;
-  right: 18px;
-  width: 92px;
-  height: 92px;
-  color: color-mix(in srgb, var(--aov-wiki-gold) 22%, transparent);
-  stroke-width: 1;
-}
-.wiki-settings-chapter-number {
-  font: 700 1rem/1 var(--wiki-font-display);
-  position: absolute;
-  top: 12px;
-  left: 14px;
-  color: color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent);
-  font-variant-numeric: tabular-nums;
-}
-.wiki-settings-chapter-plate {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border-radius: var(--aov-radius-media);
-  padding: 8px 10px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--aov-wiki-panel-high) 92%, transparent),
-    var(--aov-wiki-panel-deep)
-  );
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 30%, transparent);
 }
 .wiki-settings-chapter-mark {
   width: 20px;
@@ -93,112 +80,51 @@
 }
 .wiki-settings-chapter-words {
   display: grid;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .wiki-settings-chapter-words strong {
   font: var(--wiki-type-entry);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
 }
 .wiki-settings-chapter-words small {
   font: var(--wiki-type-meta);
   overflow: hidden;
-  color: var(--aov-text-soft);
+  color: var(--aov-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-.wiki-settings-worth {
-  display: grid;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.wiki-settings-worth h2 {
-  font: var(--wiki-type-section);
-  margin: 0;
-  padding-bottom: 8px;
-  background: var(--wiki-section-rule);
-  color: var(--aov-text);
-}
-.wiki-settings-worth ul {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-settings-worth a {
-  display: grid;
-  gap: 2px;
-  border-radius: var(--aov-radius-card);
-  padding: 6px 6px 10px;
-  background: color-mix(in srgb, var(--aov-surface) 88%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 14%, transparent);
-  color: inherit;
-  text-decoration: none;
-}
-.wiki-settings-worth a:hover {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge-bright) 50%, transparent);
-}
-.wiki-settings-worth a:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: 2px;
-}
-.wiki-settings-worth img {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  margin-bottom: 6px;
-  border-radius: var(--aov-radius-media);
-  object-fit: cover;
-}
-.wiki-settings-worth img[data-shape="tall"] {
-  object-position: center 30%;
-}
-.wiki-settings-worth strong {
-  font: var(--wiki-type-entry);
-  padding: 0 6px;
-  color: var(--aov-text);
-}
-.wiki-settings-worth small {
+.wiki-settings-chapter-count {
   font: var(--wiki-type-meta);
-  padding: 0 6px;
+  flex: none;
   color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 899.98px) {
-  .wiki-settings-chapters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+  .wiki-settings-need {
+    margin-bottom: 28px;
   }
-  .wiki-settings-chapter {
-    min-height: 150px;
-    padding: 8px;
-  }
-  .wiki-settings-chapter-glyph {
-    top: 12px;
-    right: 12px;
-    width: 64px;
-    height: 64px;
-  }
-  .wiki-settings-chapter-plate {
-    display: grid;
-    gap: 6px;
-    padding: 8px;
-  }
-  .wiki-settings-chapter-words small {
-    white-space: normal;
-  }
-  .wiki-settings-worth ul {
+  .wiki-settings-need-cards {
     display: flex;
+    align-items: stretch;
+    gap: 10px;
     margin: 0 calc(-1 * var(--wiki-gutter));
     overflow-x: auto;
     padding: 0 var(--wiki-gutter) 4px;
+    columns: auto;
     scroll-padding-inline: var(--wiki-gutter);
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
-  .wiki-settings-worth li {
-    flex: 0 0 62%;
+  .wiki-settings-need-cards > li {
+    display: grid;
+    flex: 0 0 86%;
+    margin: 0;
     scroll-snap-align: start;
+  }
+  .wiki-settings-chapters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
   }
 }

@@ -19,7 +19,7 @@
   0%,
   40% {
     box-shadow:
-      inset 0 0 0 2px var(--aov-wiki-gold),
-      0 0 0 4px color-mix(in srgb, var(--aov-wiki-gold) 25%, transparent);
+      inset 0 0 0 2px var(--aov-text-soft),
+      0 0 0 4px color-mix(in srgb, var(--aov-text) 12%, transparent);
   }
 }

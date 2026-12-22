@@ -66,7 +66,7 @@
   height: 7px;
   flex: none;
   margin-left: 6px;
-  background: var(--aov-wiki-gold);
+  background: var(--aov-muted);
   rotate: 45deg;
 }
 .wiki-setting-line-options {

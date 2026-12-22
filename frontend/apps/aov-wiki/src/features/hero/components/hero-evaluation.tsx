@@ -15,7 +15,7 @@ import {
   rankingFigures,
   rankingPercent,
 } from "@aov/ui/lib/hero-ranking"
-import { useHeroLinks, type HeroLink } from "./hero-trait-heroes"
+import { useHeroLinks, type HeroLink } from "../../../components/use-hero-links"
 import "./hero-evaluation.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 

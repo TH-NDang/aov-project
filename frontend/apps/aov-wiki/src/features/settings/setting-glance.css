@@ -1,6 +1,6 @@
 /*
  * A setting's options at a glance, drawn to be read, never pressed: plates side by side (the default one ringed in
- * gold all round), bars that grow step by step for a named slider, a wedge for a slider without named steps, and
+ * grey all round), bars that grow step by step for a named slider, a wedge for a slider without named steps, and
  * small chips for the closing list.
  */
 .wiki-option-plates {
@@ -25,7 +25,7 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 16%, transparent);
 }
 .wiki-option-plates li[data-default] {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent);
+  box-shadow: inset 0 0 0 1px var(--aov-text-soft);
 }
 .wiki-option-plates strong {
   font: var(--wiki-type-entry);
@@ -50,8 +50,8 @@
   font: 600 0.75rem/1.125rem var(--wiki-font-reading);
   border-radius: var(--aov-radius-pill);
   padding: 0 8px;
-  background: color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent);
-  color: var(--aov-wiki-gold-bright);
+  background: var(--aov-raised);
+  color: var(--aov-text);
   white-space: nowrap;
 }
 .wiki-option-marks span[data-mark="suggested"] {
@@ -81,15 +81,10 @@
   height: var(--height);
   min-height: 6px;
   border-radius: 3px 3px 1px 1px;
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--aov-wiki-gold) 28%, transparent),
-    color-mix(in srgb, var(--aov-wiki-gold) 58%, transparent)
-  );
+  background: color-mix(in srgb, var(--aov-text) 22%, transparent);
 }
 .wiki-scale-steps li[data-default] .wiki-scale-bar {
-  background: linear-gradient(to top, var(--aov-wiki-gold), var(--aov-wiki-gold-bright));
-  box-shadow: 0 0 10px color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+  background: var(--aov-text-soft);
 }
 .wiki-scale-name {
   font: 400 0.75rem/1rem var(--wiki-font-reading);
@@ -99,7 +94,7 @@
 }
 .wiki-scale-steps li[data-default] .wiki-scale-name {
   font-weight: 600;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
 }
 
 /* A slider without named steps: its two ends either side of a wedge that widens towards the high end. */
@@ -122,8 +117,8 @@
   min-width: 60px;
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--aov-wiki-gold) 18%, transparent),
-    var(--aov-wiki-gold-bright)
+    color-mix(in srgb, var(--aov-text) 12%, transparent),
+    color-mix(in srgb, var(--aov-text) 45%, transparent)
   );
   clip-path: polygon(0 82%, 100% 0, 100% 100%, 0 100%);
 }
@@ -148,8 +143,8 @@
   color: var(--aov-text-soft);
 }
 .wiki-option-chips li[data-default] {
-  background: color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent);
-  color: var(--aov-wiki-gold-bright);
+  box-shadow: inset 0 0 0 1px var(--aov-line);
+  color: var(--aov-text);
 }
 .wiki-option-chips small {
   font: 400 0.75rem/1.125rem var(--wiki-font-reading);

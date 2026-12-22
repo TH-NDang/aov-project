@@ -1,6 +1,6 @@
 /*
  * A piece's name, a small grey chip naming its kind of control, and its two buttons, on one line; the name of a stage
- * piece is larger and gold.
+ * piece is larger.
  */
 .wiki-exhibit-head {
   display: flex;
@@ -17,7 +17,6 @@
 }
 .wiki-exhibit-head[data-size="stage"] h3 {
   font: 700 1.25rem/1.75rem var(--wiki-font-reading);
-  color: var(--aov-wiki-gold-bright);
 }
 .wiki-exhibit-kind {
   font: 500 0.75rem/1.125rem var(--wiki-font-reading);

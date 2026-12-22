@@ -1,6 +1,6 @@
 /*
  * The game's words and the Wiki's tip on a piece. The game's "?" card is a soft quote panel with even corners and a
- * round "?" by its title; the tip opens with a small gold bulb label.
+ * round "?" by its title; the tip opens with a small grey bulb label.
  */
 .wiki-setting-notes {
   display: grid;
@@ -54,7 +54,7 @@
   margin-right: 8px;
   border-radius: var(--aov-radius-pill);
   padding: 0 8px 0 6px;
-  background: color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent);
-  color: var(--aov-wiki-gold-bright);
+  background: var(--aov-raised);
+  color: var(--aov-text);
   vertical-align: 1px;
 }

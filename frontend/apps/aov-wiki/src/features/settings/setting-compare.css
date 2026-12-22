@@ -30,7 +30,7 @@
   left: var(--cut);
   width: 2px;
   translate: -1px 0;
-  background: var(--aov-wiki-gold-bright);
+  background: var(--aov-text);
   box-shadow: 0 0 8px rgb(0 0 0 / 50%);
   pointer-events: none;
 }
@@ -51,7 +51,7 @@
       var(--aov-wiki-panel-deep) 17px 19px,
       transparent 19px
     ),
-    var(--aov-wiki-gold-bright);
+    var(--aov-text);
   box-shadow: 0 2px 8px rgb(0 0 0 / 50%);
 }
 .wiki-picture-compare-name {
@@ -63,7 +63,7 @@
   border-radius: var(--aov-radius-pill);
   padding: 2px 9px;
   background: rgb(10 12 16 / 72%);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;

@@ -8,7 +8,8 @@ import {
   tabBySegment,
   tabSegment,
 } from "../src/lib/game-settings/settings-catalog.ts"
-import { exhibitText } from "../src/lib/game-settings/settings-share.ts"
+import { needOfSetting, SETTING_NEEDS } from "../src/lib/game-settings/settings-needs.ts"
+import { exhibitSummary } from "../src/lib/game-settings/settings-share.ts"
 import { isSetting, type Setting, type SettingsTabKey } from "../src/lib/game-settings/settings-types.ts"
 
 const tabOf = (key: SettingsTabKey) => SETTINGS_TABS.find((tab) => tab.key === key)!
@@ -84,32 +85,17 @@ test("the plain list keeps the game's headings in order", () => {
   assert.deepEqual(headings, ["Teams", "Profile", "Interaction", "Other", "Friend suggestions", "Suggest me to others"])
 })
 
-test("a piece copies as its name, place, options, what it does and its address", () => {
-  const address = "https://athahub.com/en/settings/controls#attack-mode"
+test("a piece's link preview says what it does in the Wiki's words", () => {
   assert.equal(
-    exhibitText(settingOf("attack-mode"), tabOf("controls"), true, address),
-    [
-      "Attack buttons",
-      "Arena of Valor settings, Controls tab",
-      "- Auto attack (default)",
-      "- Minions + towers",
-      "- Pick the target",
-      "Minions + towers adds two small buttons by the attack button: one hits only minions, one only towers. Pick the target adds a minion button and a hero button.",
-      address,
-    ].join("\n"),
+    exhibitSummary(settingOf("attack-mode"), true),
+    "Minions and Towers adds two small buttons by the attack button: one hits only minions, one only towers. Pick the target adds a minion button and a hero button.",
   )
 })
 
-test("a piece without words of the Wiki copies the game's words and its tip", () => {
-  const lines = exhibitText(settingOf("chase-while-moving"), tabOf("controls"), false).split("\n")
-  assert.deepEqual(lines.slice(0, 4), [
-    "Ưu tiên công kích địch khi di chuyển",
-    "Cài đặt Liên Quân, mục Điều khiển",
-    "- Mở (mặc định)",
-    "- Đóng",
-  ])
-  assert.ok(lines[4]?.startsWith("Khi chọn mở"))
-  assert.ok(lines.at(-1)?.startsWith("Mẹo: "))
+test("a piece without words of the Wiki previews the game's first line, else its options", () => {
+  assert.ok(exhibitSummary(settingOf("chase-while-moving"), false).startsWith("Khi chọn mở"))
+  assert.equal(exhibitSummary(settingOf("minimap-ping"), false), "Ấn gửi; Ấn lâu gửi")
+  assert.equal(exhibitSummary(settingOf("auto-share"), true), "On or off.")
 })
 
 test("a tab's path segment leads back to it", () => {
@@ -117,4 +103,33 @@ test("a tab's path segment leads back to it", () => {
   assert.equal(settingsPath("networkCheck"), "/settings/network-check")
   for (const tab of SETTINGS_TABS) assert.equal(tabBySegment(tabSegment(tab.key)), tab)
   assert.equal(tabBySegment("nothing"), undefined)
+})
+
+test("every setting sorted by need is in the catalog, under one need only", () => {
+  const keys = SETTING_NEEDS.flatMap((need) => need.advice.map((advice) => advice.setting))
+  assert.equal(new Set(keys).size, keys.length)
+  for (const key of keys) assert.ok(settingOf(key), key)
+})
+
+test("a suggestion names a choice the setting has", () => {
+  for (const need of SETTING_NEEDS)
+    for (const advice of need.advice) {
+      const setting = settingOf(advice.setting)
+      for (const pick of [advice.pick, ...(advice.cases ?? []).map((each) => each.pick)]) {
+        if (!pick) continue
+        if ("options" in pick) {
+          assert.ok("options" in setting, advice.setting)
+          for (const place of pick.options) assert.ok(place < setting.options.length, advice.setting)
+        }
+        if ("end" in pick) assert.equal(setting.kind, "level", advice.setting)
+        if ("on" in pick) assert.equal(setting.kind, "toggle", advice.setting)
+      }
+    }
+})
+
+test("a setting for some heroes says whom it suits", () => {
+  const heroes = SETTING_NEEDS.find((need) => need.key === "heroes")!
+  for (const advice of heroes.advice) assert.ok(advice.fit, advice.setting)
+  assert.equal(needOfSetting("collision-hint")?.key, "heroes")
+  assert.equal(needOfSetting("vibration"), undefined)
 })

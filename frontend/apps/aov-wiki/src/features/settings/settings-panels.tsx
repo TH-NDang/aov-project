@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { useWikiText } from "../../context/wiki-context"
-import type { SettingsPanel, SettingsTab, Words } from "../../lib/game-settings/settings-types"
+import type { SettingsPanel, Words } from "../../lib/game-settings/settings-types"
 import { ExhibitHead } from "./exhibit-head"
 import { SettingNotes } from "./setting-notes"
 import { SettingPictures } from "./setting-pictures"
@@ -113,12 +113,10 @@ function NetworkCheck() {
 /** A part of a tab that is not a setting: what it holds, drawn like the game where the page knows how. */
 export function SettingsPanelView({
   panel,
-  tab,
   address,
   current,
 }: {
   panel: SettingsPanel
-  tab: SettingsTab
   address: string
   current: boolean
 }) {
@@ -130,7 +128,7 @@ export function SettingsPanelView({
       data-current={current || undefined}
       aria-labelledby={`${panel.key}-name`}
     >
-      <ExhibitHead entry={panel} tab={tab} address={address} size="stage" />
+      <ExhibitHead entry={panel} address={address} size="stage" />
       {panel.view === "quickChat" && <QuickChat />}
       {panel.view === "networkCheck" && <NetworkCheck />}
       {panel.lines.map((line, index) => (

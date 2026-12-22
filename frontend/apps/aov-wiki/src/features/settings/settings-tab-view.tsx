@@ -53,7 +53,6 @@ export function SettingsTabView({ tab, target }: { tab: SettingsTab; target: str
         <SettingsPanelView
           key={panel.key}
           panel={panel}
-          tab={tab}
           address={addressOf(panel.key)}
           current={target === panel.key}
         />
@@ -63,7 +62,6 @@ export function SettingsTabView({ tab, target }: { tab: SettingsTab; target: str
         <SettingStage
           key={setting.key}
           setting={setting}
-          tab={tab}
           inside={insideOf(setting.key)}
           address={addressOf(setting.key)}
           target={target}
@@ -77,7 +75,6 @@ export function SettingsTabView({ tab, target }: { tab: SettingsTab; target: str
             <SettingIdea
               key={setting.key}
               setting={setting}
-              tab={tab}
               inside={insideOf(setting.key)}
               address={addressOf(setting.key)}
               target={target}

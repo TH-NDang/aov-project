@@ -1,14 +1,10 @@
-/*
- * Two round buttons at the end of a piece's head: copy its link, share it (or copy it as text). Muted until the
- * pointer is on one; a pressed one turns gold with a tick for a moment.
- */
+/* The round share button at the end of a piece's head: muted until the pointer is on it. */
 .wiki-exhibit-actions {
   display: inline-flex;
   flex: none;
-  gap: 2px;
   margin-left: auto;
 }
-.wiki-exhibit-actions button {
+.wiki-exhibit-share {
   display: grid;
   width: 32px;
   height: 32px;
@@ -22,14 +18,12 @@
     background 140ms ease-out,
     color 140ms ease-out;
 }
-.wiki-exhibit-actions button:hover {
+.wiki-exhibit-share:hover,
+.wiki-exhibit-share[data-state="open"] {
   background: color-mix(in srgb, var(--aov-raised) 80%, transparent);
   color: var(--aov-text);
 }
-.wiki-exhibit-actions button:focus-visible {
+.wiki-exhibit-share:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 1px;
-}
-.wiki-exhibit-actions button[data-done] {
-  color: var(--aov-wiki-gold-bright);
 }

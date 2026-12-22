@@ -1,6 +1,6 @@
 /*
  * The bar of the settings tabs, in the game's order: it stays under the header while a tab scrolls. The tab being read
- * is lit like a chosen frame. Phones scroll it sideways.
+ * is gold, as anything chosen on the Wiki. Phones scroll it sideways.
  */
 .wiki-settings-strip {
   position: sticky;
@@ -44,11 +44,8 @@
   color: var(--aov-text);
 }
 .wiki-settings-strip a[aria-current] {
-  background:
-    radial-gradient(100% 100% at 50% 0%, color-mix(in srgb, var(--aov-accent) 18%, transparent), transparent 75%),
-    var(--aov-raised);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 55%, transparent);
-  color: var(--aov-text);
+  background: color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent);
+  color: var(--aov-wiki-gold-bright);
 }
 .wiki-settings-strip a:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);

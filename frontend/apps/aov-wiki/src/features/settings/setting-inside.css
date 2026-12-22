@@ -1,5 +1,5 @@
 /*
- * The settings inside a piece: a small heading, then a grid of small soft cards, each name after the game's gold
+ * The settings inside a piece: a small heading, then a grid of small soft cards, each name after the game's
  * diamond.
  */
 .wiki-setting-inside {
@@ -44,7 +44,7 @@
   width: 7px;
   height: 7px;
   flex: none;
-  background: var(--aov-wiki-gold);
+  background: var(--aov-muted);
   rotate: 45deg;
 }
 .wiki-setting-inside-explain {

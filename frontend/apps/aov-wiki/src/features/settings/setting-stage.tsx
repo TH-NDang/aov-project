@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { GameFrame } from "../../components/game-frame"
 import { useWikiText } from "../../context/wiki-context"
-import type { Setting, SettingOption, SettingPicture, SettingsTab } from "../../lib/game-settings/settings-types"
+import type { Setting, SettingOption, SettingPicture } from "../../lib/game-settings/settings-types"
 import { ExhibitHead } from "./exhibit-head"
 import { canCompare, PictureCompare, type ComparePart } from "./setting-compare"
 import { OptionPlates, SettingGlance } from "./setting-glance"
@@ -76,14 +76,12 @@ function stageMedia(setting: Setting): { media: ReactNode; layout: "spread" | "g
  */
 export function SettingStage({
   setting,
-  tab,
   inside,
   address,
   target,
   flip,
 }: {
   setting: Setting
-  tab: SettingsTab
   inside: readonly Setting[]
   address: string
   target: string | undefined
@@ -102,7 +100,7 @@ export function SettingStage({
       aria-labelledby={`${setting.key}-name`}
     >
       <div className="wiki-setting-stage-head">
-        <ExhibitHead entry={setting} tab={tab} address={address} size="stage" />
+        <ExhibitHead entry={setting} address={address} size="stage" />
         {setting.explain && <p>{text(...setting.explain)}</p>}
       </div>
       <div className="wiki-setting-stage-media">{media}</div>

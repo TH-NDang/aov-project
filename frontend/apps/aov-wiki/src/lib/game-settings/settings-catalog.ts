@@ -12,7 +12,9 @@ import {
 /*
  * The Settings menu of the VN game, read from the owner's screenshots of 13/12/2026, tab by tab in the game's order.
  * Names, options and the "?" cards are as the game writes them; `explain` and `tip` are the Wiki's own words, written
- * only where what the setting does is certain.
+ * only where what the setting does is certain. English names follow the game's English client where a source quotes
+ * it (samurai-gamers.com/arena-of-valor, the 2017 to 2018 global client): Attack Mode, Targeting Priority, Ability
+ * Cancellation, Camera Distance and the like; the others are the Wiki's translation.
  */
 
 /** A plain on/off setting. */
@@ -113,7 +115,7 @@ const graphics: SettingsTab = {
     },
     {
       key: "hd-resolution",
-      name: ["Độ phân giải HD", "HD resolution"],
+      name: ["Độ phân giải HD", "HD Display"],
       under: "graphics-mode",
       kind: "scale",
       options: [{ label: ["Mượt", "Smooth"] }, { label: ["Cao", "High"] }, { label: ["Tối cao", "Ultra"] }],
@@ -145,7 +147,7 @@ const controls: SettingsTab = {
     },
     {
       key: "aim-sensitivity",
-      name: ["Độ nhạy xoay chiêu", "Aiming sensitivity"],
+      name: ["Độ nhạy xoay chiêu", "Ability Wheel Sensitivity"],
       kind: "level",
       low: ["Chậm", "Slow"],
       high: ["Cao", "High"],
@@ -156,13 +158,13 @@ const controls: SettingsTab = {
     },
     {
       key: "camera",
-      name: ["Camera", "Camera"],
+      name: ["Camera", "Camera Movement"],
       kind: "scale",
       options: [{ label: ["Tắt", "Off"] }, { label: ["Giữ", "Hold"] }, { label: ["Trượt", "Slide"] }],
     },
     {
       key: "camera-speed",
-      name: ["Tốc độ camera", "Camera speed"],
+      name: ["Tốc độ camera", "Camera Sensitivity"],
       under: "camera",
       kind: "level",
       low: ["Thấp", "Low"],
@@ -170,7 +172,7 @@ const controls: SettingsTab = {
     },
     {
       key: "attack-mode",
-      name: ["Chế độ công chỉ định", "Attack buttons"],
+      name: ["Chế độ công chỉ định", "Attack Mode"],
       kind: "choice",
       options: [
         {
@@ -179,7 +181,7 @@ const controls: SettingsTab = {
           picture: picture("attack-mode-auto", ["Chỉ có nút đánh thường", "Only the attack button"], { shape: "tall" }),
         },
         {
-          label: ["Ăn lính + Đẩy trụ", "Minions + towers"],
+          label: ["Ăn lính + Đẩy trụ", "Minions and Towers"],
           picture: picture(
             "attack-mode-minion-tower",
             ["Thêm nút đánh lính và nút đánh trụ", "Extra minion and tower buttons"],
@@ -201,12 +203,12 @@ const controls: SettingsTab = {
       ],
       explain: [
         "Ăn lính + Đẩy trụ thêm hai nút nhỏ cạnh nút đánh thường: một nút chỉ đánh lính, một nút chỉ đánh trụ. Tự chọn mục tiêu thêm nút đánh lính và nút đánh tướng.",
-        "Minions + towers adds two small buttons by the attack button: one hits only minions, one only towers. Pick the target adds a minion button and a hero button.",
+        "Minions and Towers adds two small buttons by the attack button: one hits only minions, one only towers. Pick the target adds a minion button and a hero button.",
       ],
     },
     {
       key: "cancel-skill",
-      name: ["Hủy chiêu", "Cancel a skill"],
+      name: ["Hủy chiêu", "Ability Cancellation"],
       kind: "choice",
       options: [
         {
@@ -243,7 +245,7 @@ const controls: SettingsTab = {
     },
     {
       key: "target-select",
-      name: ["Cách chọn mục tiêu", "Choosing a target"],
+      name: ["Cách chọn mục tiêu", "Target Lock Mode"],
       kind: "choice",
       options: [
         {
@@ -292,11 +294,11 @@ const controls: SettingsTab = {
     },
     {
       key: "auto-target",
-      name: ["Phương pháp lựa chọn mục tiêu", "Auto targeting"],
+      name: ["Phương pháp lựa chọn mục tiêu", "Targeting Priority"],
       kind: "choice",
       options: [
-        { label: ["% máu thấp nhất", "Lowest health %"], isDefault: true },
-        { label: ["Máu thấp nhất", "Lowest health"] },
+        { label: ["% máu thấp nhất", "Lowest HP %"], isDefault: true },
+        { label: ["Máu thấp nhất", "Lowest HP amount"] },
         { label: ["Gần nhất", "Closest"] },
       ],
       explain: [
@@ -305,12 +307,12 @@ const controls: SettingsTab = {
       ],
       tip: [
         "% máu thấp nhất có thể nhắm vào đỡ đòn còn nhiều máu; Máu thấp nhất dễ kết liễu hơn.",
-        "Lowest health % may go for a tank with lots of health left; Lowest health finishes kills more easily.",
+        "Lowest HP % may go for a tank with lots of health left; Lowest HP amount finishes kills more easily.",
       ],
     },
     {
       key: "cast-mode",
-      name: ["Phương pháp tung chiêu", "Casting"],
+      name: ["Phương pháp tung chiêu", "Ability Targeting"],
       kind: "choice",
       options: [
         { label: ["Hỗ trợ xoay chiêu", "Aim assist"], isDefault: true },
@@ -319,7 +321,7 @@ const controls: SettingsTab = {
     },
     {
       key: "aim-anchor",
-      name: ["Vị trí xoay chiêu", "Aim anchor"],
+      name: ["Vị trí xoay chiêu", "Ability Wheel Placement"],
       under: "cast-mode",
       kind: "choice",
       options: [
@@ -413,7 +415,7 @@ const interfaceTab: SettingsTab = {
     },
     {
       key: "minimap-zoom-side",
-      name: ["Phóng to vị trí bản đồ nhỏ", "Enlarged minimap"],
+      name: ["Phóng to vị trí bản đồ nhỏ", "Expanded Mini-Map Placement"],
       kind: "choice",
       options: [
         { label: ["Hiện bên trái", "On the left"], isDefault: true },
@@ -422,7 +424,7 @@ const interfaceTab: SettingsTab = {
     },
     {
       key: "shop-side",
-      name: ["Vị trí shop", "Shop button"],
+      name: ["Vị trí shop", "Quick-Buy Placement"],
       kind: "choice",
       options: [{ label: ["Trái", "Left"] }, { label: ["Phải", "Right"] }],
     },
@@ -436,12 +438,12 @@ const interfaceTab: SettingsTab = {
       ],
     },
     toggle("item-descriptions", ["Ẩn/Hiện mô tả trang bị", "Item descriptions"]),
-    toggle("target-stats", ["Thông số mục tiêu", "Target stats"], {
+    toggle("target-stats", ["Thông số mục tiêu", "Target Info"], {
       hint: hint([["Có thể thiết lập hiện/tắt thông tin mục tiêu", "Shows or hides the target's information"]]),
       pictures: [picture("target-stats", ["Bảng thông số của mục tiêu", "The target's stats panel"])],
     }),
     toggle("camera-frame", ["Khung camera", "Camera frame"]),
-    toggle("chat", ["Trò chuyện", "Chat"]),
+    toggle("chat", ["Trò chuyện", "Chat Room"]),
     toggle("chat-ban-button", ["Đóng mở cấm chat", "Mute chat button"]),
     toggle("minimap-avatar", ["Avatar mẫu", "Your face on the minimap"], {
       hint: hint([["Vị trí của bạn, nhìn bản đồ nhỏ là thấy ngay", "Your position, seen at a glance on the minimap"]]),
@@ -489,7 +491,7 @@ const display: SettingsTab = {
   entries: [
     {
       key: "camera-angle",
-      name: ["Góc Camera", "Camera angle"],
+      name: ["Góc Camera", "Camera Distance"],
       kind: "choice",
       options: [
         { label: ["Gần", "Near"], picture: picture("camera-near", ["Góc camera gần", "Near camera"]) },
@@ -510,7 +512,7 @@ const display: SettingsTab = {
       ],
       hintUnread: true,
     },
-    toggle("outline", ["Viền", "Outline"]),
+    toggle("outline", ["Viền", "Outlines"]),
     toggle("chase-indicator", ["Bật/tắt chỉ báo truy kích", "Chase indicator"]),
     toggle("guardian-effect", ["Hiện hiệu ứng Vệ thần không?", "Guardian effect"]),
     toggle("notice-effects", ["Dùng hiệu ứng thông báo", "Notice effects"], { hintUnread: true }),
@@ -532,7 +534,7 @@ const privacy: SettingsTab = {
   name: ["Ẩn", "Privacy"],
   blurb: ["Ai được mời, xem và tìm thấy bạn", "Who can invite, see and find you"],
   entries: [
-    toggle("team-invites", ["Mở mời đội", "Team invites"], { group: TEAM }),
+    toggle("team-invites", ["Mở mời đội", "Allow Invitations"], { group: TEAM }),
     toggle("invite-to-team", ["Mời nhập đội", "Invite to team"], { under: "team-invites", hintUnread: true }),
     toggle("recent-teammates", ["Đánh cùng gần đây", "Played with recently"], {
       under: "team-invites",
@@ -542,7 +544,7 @@ const privacy: SettingsTab = {
     toggle("join", ["Gia nhập", "Join"], { hintUnread: true }),
     toggle("outside-invite-popup", ["Hiện cửa sổ khi nhận lời mời ngoài phòng", "Invite pop-up outside a room"]),
     toggle("team-suggestions", ["Đề cử người để lập đội", "Teammate suggestions"]),
-    toggle("recent-heroes", ["Tướng dùng gần đây", "Recently played heroes"], { hintUnread: true }),
+    toggle("recent-heroes", ["Tướng dùng gần đây", "Display Recent Heroes"], { hintUnread: true }),
     toggle("private-chat", ["Đóng mở chat riêng", "Private chat"]),
     toggle("offline-invites", ["Nhận thông báo mời khi offline", "Invites while offline"], { hintUnread: true }),
     toggle("match-history", ["Lịch sử chiến tích", "Match history"], { group: RECORDS, hintUnread: true }),
@@ -587,7 +589,7 @@ const sound: SettingsTab = {
       low: ["0", "0"],
       high: ["Tối đa", "Max"],
     },
-    toggle("sound-effects", ["Hiệu ứng âm thanh", "Sound effects"]),
+    toggle("sound-effects", ["Hiệu ứng âm thanh", "Sound Effects"]),
     {
       key: "effects-volume",
       name: ["Âm lượng", "Volume"],

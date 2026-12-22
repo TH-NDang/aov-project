@@ -1,5 +1,5 @@
 import { useWikiText } from "../../context/wiki-context"
-import type { Setting, SettingsTab } from "../../lib/game-settings/settings-types"
+import type { Setting } from "../../lib/game-settings/settings-types"
 import { ExhibitHead } from "./exhibit-head"
 import { SettingGlance } from "./setting-glance"
 import { SettingInside } from "./setting-inside"
@@ -12,13 +12,11 @@ import "./setting-idea.css"
  */
 export function SettingIdea({
   setting,
-  tab,
   inside,
   address,
   target,
 }: {
   setting: Setting
-  tab: SettingsTab
   inside: readonly Setting[]
   address: string
   target: string | undefined
@@ -31,7 +29,7 @@ export function SettingIdea({
       data-current={target === setting.key || undefined}
       aria-labelledby={`${setting.key}-name`}
     >
-      <ExhibitHead entry={setting} tab={tab} address={address} />
+      <ExhibitHead entry={setting} address={address} />
       {setting.explain && <p className="wiki-setting-idea-lede">{text(...setting.explain)}</p>}
       <SettingGlance setting={setting} />
       <SettingNotes hint={setting.hint} tip={setting.tip} />
