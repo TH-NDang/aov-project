@@ -30,6 +30,10 @@ test("each line of the text is one effect, without the cooldown the clock alread
   assert.deepEqual(spellEffectLines("Chỉ có trong S1/2026. 90 giây hồi chiêu: Tạo lá chắn.", { cooldownSeconds: 90 }), [
     "Chỉ có trong S1/2026. Tạo lá chắn.",
   ])
+  assert.deepEqual(
+    spellEffectLines("60-second cooldown: Disables a structure for 5 seconds.", { cooldownSeconds: 60 }),
+    ["Disables a structure for 5 seconds."],
+  )
   assert.deepEqual(spellEffectLines(null, { cooldownSeconds: null }), [])
 })
 
@@ -47,6 +51,10 @@ test("the charges leave the text only when the entry records the same numbers", 
   assert.deepEqual(spellEffectLines(text, { cooldownSeconds: 10, maxCharges: 2, chargeRechargeSeconds: 40 }), [
     "Làm choáng trong 1 giây.",
     "Mỗi 45 giây dự trữ 1 lần, tối đa dự trữ 2 lần.",
+  ])
+  const english = "Stuns them for 1 second.\nStores a charge every 45 seconds, up to 2 charges."
+  assert.deepEqual(spellEffectLines(english, { cooldownSeconds: 10, maxCharges: 2, chargeRechargeSeconds: 45 }), [
+    "Stuns them for 1 second.",
   ])
 })
 

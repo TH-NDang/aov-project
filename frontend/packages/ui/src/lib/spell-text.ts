@@ -22,7 +22,7 @@ function withoutCooldown(text: string, seconds: number | null | undefined) {
   if (seconds == null) return text
   const amount = String(seconds).replace(".", "\\.")
   const opened = text.replace(
-    new RegExp(`(^|[.!?]\\s+)${amount}\\s*giây hồi chiêu\\s*:\\s*(\\S)`, "iu"),
+    new RegExp(`(^|[.!?]\\s+)${amount}(?:\\s*giây hồi chiêu|-second cooldown)\\s*:\\s*(\\S)`, "iu"),
     (_, before, first) => {
       return `${before}${first.toLocaleUpperCase("vi")}`
     },
@@ -38,7 +38,8 @@ function withoutCharges(text: string, content: SpellCharges) {
   if (!spellKeepsCharges(content) || content.chargeRechargeSeconds == null) return text
   return text.replace(
     new RegExp(
-      `\\s*Mỗi ${content.chargeRechargeSeconds} giây dự trữ 1 lần, tối đa dự trữ ${content.maxCharges} lần\\.`,
+      `\\s*(?:Mỗi ${content.chargeRechargeSeconds} giây dự trữ 1 lần, tối đa dự trữ ${content.maxCharges} lần` +
+        `|Stores a charge every ${content.chargeRechargeSeconds} seconds, up to ${content.maxCharges} charges)\\.`,
       "iu",
     ),
     "",
