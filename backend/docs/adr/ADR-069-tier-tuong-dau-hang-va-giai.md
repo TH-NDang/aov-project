@@ -42,8 +42,8 @@ Số liệu đang có:
   dưới nữa là T4. Mốc cố định thì tier đọc được thành lời ("có mặt từ khoảng 60% số ván") và so được giữa hai giải hay
   hai tuần; số tướng mỗi tier thay đổi theo thực tế.
 - **Đổi tier chỉ được báo khi hơn mức ngẫu nhiên** (`draftTierMove`): tier khác nhau, và có mặt lệch ít nhất 2,5 lần
-  sai số chuẩn, cùng mức `trends` đang dùng. Ở đấu hạng (`rankedTierMove`) bảng của game đếm rất nhiều ván, nên chỉ bỏ
-  những tướng vừa chạm mốc (điểm lệch dưới 0,1).
+  sai số chuẩn, cùng mức `trends` đang dùng. Ở đấu hạng (`rankedTierMove`) bảng của game không ghi số ván, nên mức ngẫu
+  nhiên được đo từ hai lần chụp: điểm phải lệch ít nhất 0,4.
 - **Tên tier nói đúng điều nó đo**: ở giải là mức các đội ưu tiên (Ưu tiên hàng đầu, Rất được ưu tiên, Thường gặp,
   Thỉnh thoảng gặp, Ít gặp), ở đấu hạng là sức mạnh (Mạnh nhất, Rất mạnh, Mạnh, Trung bình, Yếu hoặc ít người chơi).
 - **Hiện ở Stream**: "Bảng tier" trong Thống kê của giải, xem riêng từng đường và từng phần của giải; cột Tier và thứ
@@ -64,8 +64,8 @@ Số liệu đang có:
 
 - Tier ở giải nói các đội ưu tiên tướng nào, không nói tướng nào dễ thắng; tướng thắng nhiều nhưng ít ai chọn vẫn ở
   tier thấp.
-- Trọng số đấu hạng được chọn trên một bản chụp duy nhất (11/11/2026). Khi có vài tuần số liệu, cần đo lại trọng số và
-  ngưỡng 0,1 của `rankedTierMove`.
+- Trọng số và ngưỡng đấu hạng mới đo trên hai lần chụp của Việt Nam, cách nhau ba bản cập nhật, với 5 tướng bị giảm và 14
+  tướng được tăng. Khi có vài tuần liền nhau không có bản cập nhật, hoặc khu vực khác, thì đo lại.
 - Một tướng nhiều đường có một tier chung cho cả giải; lọc theo đường chỉ chọn tướng, không tính lại tier.
 
 ## Kiểm chứng
@@ -74,4 +74,11 @@ Số liệu đang có:
   vẫn là T0 hoặc T1 ở nửa sau.
 - Xáo ngẫu nhiên các ván: dưới 1% tướng bị báo đổi tier nhầm ở mọi cỡ mẫu đã thử. Giữa hai phần thật liền nhau: 2,5%
   tướng ở 50 ván, 6% ở 80 ván, 12% ở 120 ván.
+- Đấu hạng, hai lần chụp của Việt Nam (11/11/2026 và 13/12–19/12/2026, 130 tướng):
+  - Tỷ lệ thắng của một tướng ở hai lần tương quan 0,88 (ở giải chỉ 0,11), nên phần thắng đáng được tính nặng hơn ở giải.
+  - Ba bản 17/11, 26/11, 10/12 giảm sức mạnh 5 tướng và tăng 14 tướng. Điểm của lần chụp trước đó tách hai nhóm gần như
+    hoàn toàn (AUC 1,00 với trọng số từ 0,5 đến 2/3); chỉ dùng có mặt 0,93, chỉ dùng tỷ lệ thắng 0,91, tier của game 0,89.
+  - Trong 100 tướng không bị đổi, 76% giữ nguyên tier và tất cả lệch không quá một tier.
+  - Tỷ lệ thắng của các tướng ít người chơi nhất cho cận trên của phần ngẫu nhiên. Với cận đó, ngưỡng 0,4 báo nhầm dưới 1%
+    số tướng (ngưỡng 0,1 báo nhầm tới 6%), mà 12 trong 20 tướng có đổi sức mạnh vẫn được báo.
 - `packages/ui/tests/hero-tier.test.mjs`, `apps/aov-stream/tests/hero-tiers.test.ts`.
