@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { marketsAwaitingPatch } from "../src/features/dashboard/dashboard-model"
+import { marketsAwaitingPatch } from "../src/features/today/markets-awaiting"
 
 type Overview = Parameters<typeof marketsAwaitingPatch>[0]
 type Release = Overview["releases"][number]

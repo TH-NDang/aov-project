@@ -10,7 +10,7 @@ test("only the most specific navigation item is active", () => {
   assert.equal(activeNavItem("/files")?.title, "Quản lý tệp")
   assert.equal(activeNavItem("/hero")?.title, "Tướng")
   assert.equal(activeNavItem("/hero/fixture-hero")?.title, "Tướng")
-  assert.equal(activeNavItem("/")?.title, "Bảng điều khiển")
+  assert.equal(activeNavItem("/")?.title, "Hôm nay")
   assert.equal(activeNavItem("/unknown"), undefined)
 })
 

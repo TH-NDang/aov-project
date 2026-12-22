@@ -78,6 +78,14 @@ export function HotkeyHelp({
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [enabled, open, onOpenChange])
   const pageKeys: Hotkey[] = []
+  if (pathname === "/")
+    pageKeys.push(
+      { keys: ["↑", "↓"], action: "Mở việc trước / việc sau" },
+      { keys: ["Enter"], action: "Làm xong việc đang mở", context: "Nút chính ở cuối khung bên phải." },
+      { keys: ["X"], action: "Bỏ qua hoặc để sau" },
+      { keys: ["Space"], action: "Chọn nhiều việc", context: "Ở Video và Ngày ra mắt." },
+      { keys: ["Ctrl / ⌘", "Z"], action: "Hoàn tác việc vừa làm" },
+    )
   if (pathname === "/items")
     pageKeys.push({
       keys: ["Ctrl / ⌘", "Z"],

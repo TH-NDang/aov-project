@@ -23,7 +23,7 @@ export function areaCount(area: NavArea, counts: NavCounts): number {
     .reduce((sum, item) => sum + ((item.badge && counts[item.badge]) || 0), 0)
 }
 
-/** Puts a page first among the recent ones; the dashboard is the overview itself, so it is never listed. */
+/** Puts a page first among the recent ones; the page of today is the overview itself, so it is never listed. */
 export function rememberRecent(recent: readonly string[], to: string): string[] {
   if (to === "/") return [...recent]
   return [to, ...recent.filter((entry) => entry !== to)].slice(0, RECENT_LIMIT)

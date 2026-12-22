@@ -65,8 +65,8 @@ const routes: RouteObject[] = [
         children: [
           {
             index: true,
-            handle: title("Bảng điều khiển"),
-            lazy: async () => ({ Component: (await import("@/features/dashboard/dashboard-page")).DashboardPage }),
+            handle: title("Hôm nay"),
+            lazy: async () => ({ Component: (await import("@/features/today/today-page")).TodayPage }),
           },
           {
             path: "game-configuration",

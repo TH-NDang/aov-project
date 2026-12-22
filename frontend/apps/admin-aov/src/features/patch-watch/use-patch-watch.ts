@@ -20,7 +20,7 @@ export function usePatchWatchOverview(enabled = true) {
   })
 }
 
-/** Posts waiting in the inbox, for the navigation badge and the dashboard; nothing for an account that cannot read. */
+/** Posts waiting in the inbox, for the navigation badge and the queue of today; nothing for an account that cannot read. */
 export function useNewPatchNoteCount() {
   const { canRead } = usePatchWatchAccess()
   return usePatchWatchOverview(canRead).data?.newCount

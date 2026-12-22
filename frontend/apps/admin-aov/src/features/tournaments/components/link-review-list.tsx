@@ -7,9 +7,9 @@ import { Button } from "@aov/ui/components/button"
 import { confirmAction } from "@/components/confirm-dialog"
 import { ThemedAvatarImage } from "@/components/themed-logo-img"
 import { CircuitMarkTile } from "@/components/circuit-mark-tile"
-import { competitionKeys } from "@/features/competition/competition-api"
 import { useCircuitMarks } from "@/features/competition/use-circuit-marks"
-import { tournamentApi, tournamentError, tournamentKeys, type RecordKind } from "../api/tournament-api"
+import { tournamentApi, tournamentError, tournamentKeys } from "../api/tournament-api"
+import { refreshLinkReview } from "../api/refresh-link-review"
 import { useLinkSuggestions } from "../api/use-link-suggestions"
 import { mentionPlace, mentionsByTournament } from "../model/link-review-model"
 import { LinkTakenError, runLinks, undoLinks, type LinkJob, type LinkRun } from "../model/link-review-runner"
@@ -19,14 +19,6 @@ import { LinkReviewRow } from "./link-review-row"
 
 /** How long a link can be taken back with one click. */
 const UNDO_MS = 8000
-
-const RECORDS: Record<LinkMentionKind, RecordKind> = {
-  GAME_MVP: "games",
-  SERIES_MVP: "series",
-  SERIES_BROADCAST: "series",
-  AWARD_PLAYER: "tournaments",
-  AWARD_TEAM: "tournaments",
-}
 
 type Pages = InfiniteData<PageSlice<LinkMention>, number>
 type Undoable = { id: number; text: string; run: LinkRun }
@@ -69,13 +61,7 @@ export function LinkReviewList({
   const [problem, setProblem] = useState("")
   const [step, setStep] = useState<{ done: number; total: number } | null>(null)
 
-  const refresh = () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: tournamentKeys.linkReview(actorKey, kind) }),
-      client.invalidateQueries({ queryKey: tournamentKeys.linkReviewFacets(actorKey) }),
-      client.invalidateQueries({ queryKey: tournamentKeys.kind(RECORDS[kind]) }),
-      client.invalidateQueries({ queryKey: competitionKeys.all }),
-    ])
+  const refresh = () => refreshLinkReview(client, actorKey, [kind])
   /** Linked rows leave at once; the read that follows settles the pages behind them. */
   const drop = (linked: ReadonlySet<LinkMention>) => {
     client.setQueryData<Pages>(tournamentKeys.linkReview(actorKey, kind), (data) =>

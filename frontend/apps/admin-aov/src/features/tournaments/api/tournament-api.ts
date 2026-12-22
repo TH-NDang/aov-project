@@ -159,6 +159,8 @@ export const tournamentKeys = {
   pickerSelected: (kind: RankedKind, id: string | null | undefined) => [...all, "picker-selected", kind, id] as const,
   /** Text that names someone no link names yet, one kind per tab; read again after every tournament write. */
   linkReview: (actorKey: string, kind: LinkMentionKind) => [...all, "link-review", actorKey, kind] as const,
+  /** Every row of a kind at once, read again with its pages. */
+  linkReviewAll: (actorKey: string, kind: LinkMentionKind) => [...all, "link-review", actorKey, kind, "all"] as const,
   linkReviewFacets: (actorKey: string) => [...all, "link-review-facets", actorKey] as const,
   trash: (actorKey: string, kind: RecordKind) => [...all, "trash", actorKey, kind] as const,
   /** Rows of every state that name the parents of what sits in the trash. */
@@ -345,6 +347,17 @@ export function createTournamentApi(request: Request = communityRequest) {
     /** One page of the text still waiting for a link, of one kind, in the order the server keeps. */
     linkReview: (kind: LinkMentionKind, page = 0, signal?: AbortSignal) =>
       request<PageSlice<LinkMention>>(withQuery("/admin/link-review", { kind, page, size: 50 }), { signal }),
+    /** Every row of a kind, for work that gathers them by name. */
+    linkReviewAll: async (kind: LinkMentionKind, signal?: AbortSignal) => {
+      const rows: LinkMention[] = []
+      for (let page = 0; ; page++) {
+        const slice = await request<PageSlice<LinkMention>>(withQuery("/admin/link-review", { kind, page, size: 50 }), {
+          signal,
+        })
+        rows.push(...slice.items)
+        if (!slice.items.length || rows.length >= slice.totalElements) return rows
+      }
+    },
     /** How many rows each kind has, those with none included. */
     linkReviewFacets: (signal?: AbortSignal) => request<LinkMentionCount[]>("/admin/link-review/facets", { signal }),
     /** The role last recorded for each item, for the hero first and else for any hero. */

@@ -11,8 +11,8 @@ import {
   type ReviewBuild,
 } from "./builds-api"
 
-export function useBuildCaptures() {
-  return useQuery({ queryKey: buildKeys.list, queryFn: ({ signal }) => buildsApi.list(signal) })
+export function useBuildCaptures(enabled = true) {
+  return useQuery({ queryKey: buildKeys.list, queryFn: ({ signal }) => buildsApi.list(signal), enabled })
 }
 
 export function useBuildCapture(id: string | null | undefined) {

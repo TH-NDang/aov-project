@@ -7,23 +7,17 @@ import { Button } from "@aov/ui/components/button"
 import { cn } from "@aov/ui/lib/utils"
 import { pageKeys } from "@/features/community/api/page-api"
 import { PageSearchDialog } from "@/features/community/components/page-search-dialog"
-import { PlayerPhoto, TeamLogo } from "@/features/esports/components/primitives"
-import { initials, type TeamView } from "@/features/esports/model/game-view"
-import { matchPath, tournamentPath } from "@/features/esports/pages/esports-shell"
-import { LINK_MENTION_ACTIONS, mentionPlace, mentionTarget } from "../model/link-review-model"
+import { TeamLogo } from "@/features/esports/components/primitives"
+import type { TeamView } from "@/features/esports/model/game-view"
+import { LINK_MENTION_ACTIONS, mentionPlace } from "../model/link-review-model"
 import type { LinkChoice } from "../model/link-review-runner"
 import type { LinkCandidate, NameSuggestion, RowSuggestion } from "../model/link-suggestion-model"
+import { CandidatePicture } from "./candidate-picture"
+import { mentionPath } from "./mention-path"
 import { RecordPicker } from "./record-picker"
 
 const CHIP =
   "inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border bg-card py-0.5 pr-3 pl-0.5 hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
-
-const targetPath = (mention: LinkMention) => {
-  const target = mentionTarget(mention)
-  return target.screen === "match"
-    ? `${matchPath(target.tournamentId, target.seriesId)}?${target.search}`
-    : `${tournamentPath(target.tournamentId)}?${target.search}`
-}
 
 /**
  * One name waiting for a link: where it is written, the name itself, and the records it may stand for. A click on a
@@ -84,28 +78,11 @@ export function LinkReviewRow({
         )}
       </span>
       <Button asChild variant="ghost" size="sm" className="justify-self-start @4xl:justify-self-end">
-        <Link to={targetPath(mention)}>
+        <Link to={mentionPath(mention)}>
           {LINK_MENTION_ACTIONS[mention.kind]} <ArrowRight aria-hidden />
         </Link>
       </Button>
     </li>
-  )
-}
-
-function CandidatePicture({ candidate, team }: { candidate: LinkCandidate; team: boolean }) {
-  return team ? (
-    <TeamLogo
-      team={{
-        id: candidate.id,
-        name: candidate.name,
-        shortName: initials(candidate.name),
-        logoUrl: candidate.imageUrl ?? undefined,
-        logoDarkUrl: candidate.imageDarkUrl,
-      }}
-      size={24}
-    />
-  ) : (
-    <PlayerPhoto name={candidate.name} url={candidate.imageUrl ?? undefined} size={24} />
   )
 }
 

@@ -41,10 +41,10 @@ export const NAV_AREAS: NavArea[] = [
       {
         items: [
           {
-            title: "Bảng điều khiển",
+            title: "Hôm nay",
             icon: "dashboard",
             to: "/",
-            description: "Số liệu và việc cần xử lý",
+            description: "Việc đang chờ, làm ngay tại chỗ",
           },
         ],
       },

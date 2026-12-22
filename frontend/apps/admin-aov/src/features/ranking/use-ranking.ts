@@ -10,8 +10,8 @@ import {
   type ReviewValue,
 } from "./ranking-api"
 
-export function useRankingSnapshots() {
-  return useQuery({ queryKey: rankingKeys.list, queryFn: ({ signal }) => rankingApi.list(signal) })
+export function useRankingSnapshots(enabled = true) {
+  return useQuery({ queryKey: rankingKeys.list, queryFn: ({ signal }) => rankingApi.list(signal), enabled })
 }
 
 export function useRankingDetail(id: string | null | undefined) {
