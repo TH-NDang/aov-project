@@ -85,7 +85,7 @@ export const HeroPatchBoard = memo(function HeroPatchBoard({
                           )}
                         </span>
                         <span className="wiki-hero-patch-mark" aria-hidden="true">
-                          {changeShortWord(kind, tone)}
+                          {changeShortWord(kind, locale)}
                         </span>
                         <span className="wiki-hero-patch-name">{entry.name}</span>
                         <span className="sr-only">, {label}</span>

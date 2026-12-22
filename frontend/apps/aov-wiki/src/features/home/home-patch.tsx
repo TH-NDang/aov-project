@@ -69,7 +69,7 @@ export function HomePatch() {
         {current?.title && <p className="wiki-home-patch-name">{current.title}</p>}
         {heroes.length > 0 && (
           <span className="wiki-home-patch-tally">
-            <ChangeTally kinds={kindTally(heroes)} />
+            <ChangeTally explain kinds={kindTally(heroes)} />
           </span>
         )}
         {current && (

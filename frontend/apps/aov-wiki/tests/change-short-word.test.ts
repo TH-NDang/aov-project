@@ -1,38 +1,46 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { changeShortWord, countsByTag } from "../src/lib/change-short-word.ts"
+import { changeKindMeaning, changeShortWord, countTags } from "../src/lib/change-short-word.ts"
 
-test("a change is tagged with the word players use for its tone", () => {
-  assert.equal(changeShortWord("BUFF", "up"), "Buff")
-  assert.equal(changeShortWord("NERF", "down"), "Nerf")
-  assert.equal(changeShortWord("ADJUSTMENT", "adjust"), "Tweak")
+test("a change is tagged in the reader's language, never in the other one", () => {
+  assert.equal(changeShortWord("BUFF", "vi-VN"), "Tăng")
+  assert.equal(changeShortWord("NERF", "vi-VN"), "Giảm")
+  assert.equal(changeShortWord("BUFF", "en-US"), "Buff")
+  assert.equal(changeShortWord("ADJUSTMENT", "en-US"), "Tweak")
 })
 
-test("a fix keeps its own word rather than reading as a tweak", () => {
-  assert.equal(changeShortWord("FIX", "adjust"), "Fix")
-  assert.equal(changeShortWord("BUG_FIX", "adjust"), "Fix")
+test("a kind with a short name is tagged with that name, so a list and its cards agree", () => {
+  assert.equal(changeShortWord("BALANCE", "vi-VN"), "Cân bằng")
+  assert.equal(changeShortWord("ADJUSTMENT", "vi-VN"), "Điều chỉnh")
+  assert.equal(changeShortWord("ADDED", "vi-VN"), "Mới")
 })
 
-test("an unknown tone reads as a tweak", () => {
-  assert.equal(changeShortWord("SOMETHING", "elsewhere"), "Tweak")
+test("a fix and a removal keep their own tags", () => {
+  assert.equal(changeShortWord("BUG_FIX", "en-US"), "Fix")
+  assert.equal(changeShortWord("REMOVED", "vi-VN"), "Đã gỡ")
+})
+
+test("a kind the Wiki does not know reads as an update", () => {
+  assert.equal(changeShortWord("SOMETHING", "vi-VN"), "Cập nhật")
+  assert.equal(changeKindMeaning("SOMETHING", "en-US"), "Changed in this version.")
 })
 
 test("kinds that share a tag are counted together, in the order of the change lists", () => {
-  const tones: Record<string, string> = { BALANCE: "adjust", ADJUSTMENT: "adjust", ADDED: "new", REWORK: "rework" }
-  const ranks: Record<string, number> = { ADDED: 0, REWORK: 1, BALANCE: 2, ADJUSTMENT: 3 }
-  const counted = countsByTag(
+  const ranks: Record<string, number> = { ADDED: 0, BALANCE: 1, ADJUSTMENT: 2, FIX: 3, BUG_FIX: 4 }
+  const counted = countTags(
     new Map([
+      ["BUG_FIX", 2],
       ["BALANCE", 68],
       ["ADDED", 14],
+      ["FIX", 1],
       ["ADJUSTMENT", 3],
-      ["REWORK", 3],
     ]),
-    (kind) => tones[kind]!,
     (kind) => ranks[kind]!,
   )
   assert.deepEqual(counted, [
-    ["ADDED", 14],
-    ["REWORK", 3],
-    ["BALANCE", 71],
+    { kind: "ADDED", count: 14, kinds: ["ADDED"] },
+    { kind: "BALANCE", count: 68, kinds: ["BALANCE"] },
+    { kind: "ADJUSTMENT", count: 3, kinds: ["ADJUSTMENT"] },
+    { kind: "FIX", count: 3, kinds: ["FIX", "BUG_FIX"] },
   ])
 })
