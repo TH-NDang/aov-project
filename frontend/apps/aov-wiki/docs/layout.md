@@ -430,30 +430,31 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   wide, năm dưới phần chữ trên compact); thẻ này thay phần tâm điểm trên banner chọn ngày 10/12/2026. Bản đầu mùa là thẻ ảnh "Mở mùa" với ảnh nền của tướng ra mắt (không có thì tướng đầu tiên); bản đổi tối
   đa hai thứ và không có tóm tắt thu thành một dòng nét đứt. Hàng hiện dần khi cuộn.
 - `/updates/:code` hiển thị thay đổi của một bản (`PatchContent`, dữ liệu gom trong `use-patch-notes.ts`). Nguồn lấy từ
-  `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Đầu trang (`PatchBanner`) là khung game: ảnh
-  nền mờ của tướng đầu tiên, bên trái liên kết lên “‹ Ghi chú cập nhật” (chỉ wide), nhãn trạng thái, tên bản, mùa và ngày, hàng chip thị trường
-  (`PatchMarketChips`: cờ, tên, ngày, "sớm/muộn N ngày", liên kết nguồn trong chip; nguồn không thuộc thị trường thành
-  chip riêng); bên phải các thẻ ảnh dọc của tướng (mạnh nhất trước, tướng chưa có ảnh thành thẻ "?"), thẻ cuối đếm tất
-  cả tướng; khung hẹp giấu bớt thẻ. Trên compact các thẻ ở trên, cuộn ngang. Dưới đầu trang là tóm tắt, rồi
-  `PatchOverview`: các ô đếm Tướng (dấu loại kèm số), từng phần kho ("7 mới, 3 bị gỡ, 71 thay đổi"), Sửa lỗi, Video, bấm
-  để tới phần đó; và mỗi loại thay đổi một khối có ảnh và tên tướng, rộng theo số tướng, màu loại chỉ ở dấu, chữ và nền
-  nhạt. Sau dải video là thanh mục dính dưới header (`PatchSectionBar`): một thẻ cho mỗi phần kèm số, sáng phần đang đọc,
-  và trên wide hàng ảnh tướng để nhảy tới từng tướng. Thanh này thay mục lục dài bên phải trước đây. Nhảy tới một mục ghi
-  vị trí đó vào địa chỉ để chia sẻ được.
+  `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Đầu trang (`PatchHead`) đặt thẳng trên nền, không có
+  tranh hay thẻ tướng: liên kết lên “‹ Ghi chú cập nhật” (chỉ wide), tên bản với nhãn trạng thái, mùa và ngày, hàng chip thị
+  trường (`PatchMarketChips`: cờ, tên, ngày, "sớm/muộn N ngày", liên kết nguồn trong chip; nguồn không thuộc thị trường
+  thành chip riêng). Dưới tóm tắt là danh sách tướng duy nhất trước phần ghi chú (`PatchKinds`): mỗi loại thay đổi một
+  dòng, dấu và chữ của loại bên trái, ảnh và tên tướng bên phải, bấm để tới ghi chú của tướng. Rồi tới thanh mục dính dưới
+  header (`PatchSectionBar`): một thẻ cho mỗi phần kèm số (Tướng, từng phần kho, Sửa lỗi, Video), sáng phần đang đọc, và
+  trên wide hàng ảnh tướng để nhảy tới từng tướng. Dải video đứng cuối trang, sau ghi chú. Nhảy tới một mục ghi vị trí đó
+  vào địa chỉ để chia sẻ được.
 - Máy chủ thử nghiệm (ADR-052, 10/12/2026): khi có bản ở máy chủ thử nghiệm (`GET /patches/test-server`), phần trưng
   bày có nút "Thử nghiệm" viền nét đứt màu cảnh báo ở góc (cạnh số bản cập nhật trên điện thoại), và dòng thời gian mở
   đầu bằng thẻ của bản đó (`PatchRow` với `testServer`): nền sọc, viền nét đứt, nhãn Máy chủ thử nghiệm, ngày mở thử
   nghiệm ở cột ngày, đếm cả tướng và kho. Cả hai mở `/updates/test-server` (`TestServerPage`), trang dùng lại thân của
   trang một bản (`PatchContent` với `testServer`): nhãn ở trên tên bản, dưới
-  tên là ngày mở và ngày dự kiến, đầu nội dung có lời nhắc "Có thể thay đổi trước khi ra mắt." trên nền sọc, dải video
+  tên là ngày mở và ngày dự kiến, đầu nội dung có lời nhắc "Có thể thay đổi trước khi ra mắt." trên nền sọc, dải video cuối trang
   tên "Video trải nghiệm" với cổng "Dự kiến" nét đứt ở ngày ra mắt; tướng và kho vẽ theo hiện tại vì bản chưa ra. Nhiều
   bản cùng thử nghiệm thì có hàng chọn bản (`?patch=`); không có bản nào thì trang nói vậy và dẫn về Ghi chú cập nhật.
 - Mọi nhãn loại thay đổi (Tăng sức mạnh, Giảm sức mạnh, Làm lại, Sửa lỗi…) đi kèm hình vẽ riêng, trên Wiki và Admin.
 - Mỗi tướng là một thẻ trên nền bề mặt, không có viền màu bên cạnh (`patch-hero-notes.tsx`): đầu thẻ có ảnh nền của
   tướng mờ dần từ trái, ảnh mặt, tên, loại thay đổi và số thay đổi (trên wide thêm "Trang tướng →"), bên dưới là tóm tắt
-  và các thay đổi trải hết bề ngang. Phía trên các thẻ là hàng chip lọc theo loại ("Tất cả" rồi mỗi loại có trong bản kèm số tướng, dạng thẻ chữ
-  Buff, Nerf, Tweak, Fix, Rework, New); chọn một chip chỉ giữ các tướng loại đó, chọn lại để bỏ lọc. Trên compact hàng chip
-  cuộn ngang tới mép màn hình.
+  và các thay đổi trải hết bề ngang. Tóm tắt được bỏ khi lý do của nhà phát triển đã nói đủ mọi chữ trong đó
+  (`reasonCovers`). Tiêu đề kỹ năng là liên kết tới mô tả đầy đủ. Trên wide mỗi thay đổi là một dòng: tên thông số, rồi
+  "cũ → mới", cuối dòng là nút bảng theo cấp; không đủ chỗ thì giá trị mới xuống dòng cùng mũi tên. Bản có trên tám tướng
+  có hàng chip lọc theo loại ("Tất cả" rồi mỗi loại có trong bản kèm số tướng, dạng thẻ chữ Buff, Nerf, Tweak, Fix, Rework,
+  New) phía trên các thẻ; chọn một chip chỉ giữ các tướng loại đó, chọn lại để bỏ lọc. Trên compact hàng chip cuộn ngang
+  tới mép màn hình.
 - Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ (`PatchArmory`, `patch-armory.tsx`): món mới thành hàng thẻ khung góc vát có
   nhãn "Mới", món bị gỡ thành ô nét đứt gạch tên, còn lại chia theo nhóm cửa hàng (`GET /item-categories`, thứ tự của
   cửa hàng; món không rõ nhóm ở "Khác") thành thẻ hai cột. Ghi chú của mỗi món được đọc thành dòng
@@ -618,13 +619,13 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   biến thể `hero` nằm trên ảnh tướng, trong suốt ở đầu trang. Thứ tự các phần trên hai bố cục nằm ở
   `frontend/docs/RESPONSIVE.md`.
 - Mã tướng trên URL được đối chiếu với danh sách đã xuất bản; chi tiết đọc từ `GET /api/wiki/v1/heroes/{id}?region=VN&locale=vi-VN`. URL ảnh dùng phiên bản Media mà backend trả về.
-- Màn đầu trên wide: ảnh tướng phủ khoảng hai phần ba bên phải, mờ dần vào nền ở mép trái và mép dưới; bên trái đặt thẳng
-  trên nền là liên kết "Thư viện Tướng" quay về danh sách (giữ bộ lọc), ảnh nhỏ của tướng (cũng là nút đổi tướng
-  nhanh), tên tướng với danh hiệu nhỏ ngay dưới, nút chuyển dạng khi tướng có nhiều dạng, một dòng vai trò và vị trí (dấu và
-  chữ, không khung, các nhóm ngăn bằng đường mảnh) và giá trên cùng dòng; dưới đó là Tổng quan. Trên ảnh, ở góc dưới
+- Màn đầu trên wide cao khoảng 430px: ảnh tướng rõ gần hết bề ngang, chỉ mờ vào nền ở mép trái và mép dưới; chữ dài không
+  đặt trên ảnh. Ở chân ảnh bên trái là liên kết về danh sách (giữ bộ lọc), ảnh nhỏ của tướng (cũng là nút đổi tướng nhanh),
+  tên tướng với danh hiệu nhỏ ngay dưới, nút chuyển dạng khi tướng có nhiều dạng, một dòng vai trò và vị trí (dấu và chữ,
+  không khung, các nhóm ngăn bằng đường mảnh) và giá trên cùng dòng, rồi bốn điểm đánh giá trên một hàng không có nền. Trên ảnh, ở góc dưới
   bên phải, là thẻ **Tâm điểm tướng** (chủ dự án chọn, 06/12/2026): ảnh của video Tâm điểm tướng mới nhất có dấu phát,
   bấm là phát ngay tại trang; dưới ảnh là tên và dòng `N video` đưa xuống phần Video. Khi khung ảnh hẹp (600–960px) thẻ
-  lên góc trên bên phải, cạnh tên tướng, để không đè Tổng quan; trên compact thẻ nhỏ (136px) đứng bên phải ngay trên tên,
+  lên góc trên bên phải, để không đè tên tướng; trên compact thẻ nhỏ (136px) đứng bên phải ngay trên tên,
   không có dòng số video. Tướng chưa có video Tâm điểm thì không có thẻ. Ảnh dọc
   `PORTRAIT` đứng ở mép phải cột trang thay vì bị kéo giãn. Trên compact ảnh nằm trên cùng dưới header trong suốt, cao
   khoảng 60% màn hình (380–520px) để thấy rõ tướng, tên và các chip ở chân ảnh, nút nguồn ảnh lên góc trên.
@@ -651,26 +652,27 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   dùng, cho nút đổi tướng nhanh. Tướng chưa có cấu hình dùng màu trung tính. Đây là lựa chọn biên tập tại frontend,
   không phải màu suy ra từ vai trò hoặc lấy bằng canvas trên trình duyệt: CDN hiện không cung cấp CORS để đọc pixel ảnh.
 - Khi thay ảnh gốc cần rà soát và cập nhật bảng màu tương ứng; về sau có thể chuyển các màu này thành metadata do backend cung cấp để đi cùng phiên bản ảnh.
-- Tổng quan gồm mẹo chơi, điểm đánh giá lấy từ `overviewRatings` theo thang của dữ liệu, chỉ số và cốt truyện (gấp
-  lại). Câu giới thiệu của game là lời khuyên cách chơi, nên hiện dưới nhãn "Mẹo chơi" có icon bóng đèn, trong một ô nền
-  sáng hơn trang một bậc, không có vạch bên trái (chủ dự án, 29/11/2026). Bốn điểm đánh giá nằm chung một dải: mỗi ô ghi icon và tên, dưới là các vạch nghiêng của game, không ghi số (rê
-  chuột hiện điểm, ví dụ 3/5); Độ khó ghi thêm chữ (Rất dễ, Dễ, Trung bình, Khó, Rất khó) vì điểm cao không có nghĩa là
-  tốt hơn. Trên wide bốn ô nằm một hàng, ngăn bằng đường mảnh và tiêu đề Tổng
-  quan chỉ còn cho trình đọc màn hình và mục lục, nút góp ý đứng ở góc phải mẹo chơi. Trên compact Tổng quan là một thẻ
-  giữa phần thay đổi và Bộ kỹ năng, bốn ô chia hai hàng, giới thiệu dài được rút gọn.
+- Tổng quan (`OverviewSection`) đứng sau Bộ kỹ năng và Đặc tính, đặt thẳng trên nền: mẹo chơi sau icon bóng đèn (câu giới
+  thiệu của game là lời khuyên cách chơi), chỉ số với thanh chọn cấp trên cùng dòng tiêu đề khi đủ chỗ, liên kết so với
+  tướng khác và video cốt truyện chung một dòng, cốt truyện gấp lại. Bốn điểm đánh giá lấy từ `overviewRatings` theo thang
+  của dữ liệu: trên wide nằm ở chân ảnh, trên compact nằm trong Tổng quan, hai hàng. Mỗi điểm ghi icon và tên, dưới là các
+  vạch nghiêng của game, không ghi số (rê chuột hiện điểm, ví dụ 3/5); Độ khó ghi thêm chữ (Rất dễ, Dễ, Trung bình, Khó,
+  Rất khó) vì điểm cao không có nghĩa là tốt hơn. Mẹo chơi dài được rút gọn trên compact.
 - Dưới màn đầu là phiên bản dữ liệu. Bản không thay đổi tướng ghi rõ điều đó ngay dưới và dẫn tới lần thay đổi gần nhất.
   Menu của phiên bản dữ liệu liệt kê các bản đã thay đổi tướng, mỗi bản ghi ngày, tên bản cập nhật và một chữ cho loại
   thay đổi (Buff đỏ, Nerf xanh lá, Tweak, Fix, Rework, New) như thẻ trong thư viện Tướng; chọn một bản thì cả trang
   chuyển sang bản đó. Dưới phiên bản dữ liệu chỉ có thay đổi của bản đang xem (`hero-version-notes.tsx`), phía trên Bộ
   kỹ năng: một bề mặt viền xám mảnh quanh, không có vạch bên trái (chủ dự án, 29/11/2026); đầu khối là dấu loại thay đổi
-  trong đĩa màu của loại, tiêu đề "Thay đổi ở bản <ngày>" với dòng so với bản nào ngay dưới, chữ loại thay đổi bên phải; tóm tắt, từng thay đổi theo kỹ năng (`ChangeList`, mỗi thay đổi mang chữ loại riêng của nó, kể cả khi trùng loại chung) với nút "Xem kỹ năng đầy đủ" mở đúng kỹ năng, nguồn công bố và
+  trong đĩa màu của loại, tiêu đề "Thay đổi ở bản <ngày>" với dòng so với bản nào ngay dưới, chữ loại thay đổi bên phải; tóm tắt, từng thay đổi theo kỹ năng (`ChangeList`, mỗi thay đổi mang chữ loại riêng của nó, kể cả khi trùng loại chung) với tiêu đề kỹ năng bấm được để mở đúng kỹ năng, nguồn công bố và
   ghi chú đầy đủ trên một đường kẻ mảnh ở chân khối. Trên compact bề mặt này gấp thành một dòng, bấm để mở xuống. Bản đang xem không thay đổi tướng thì
   không có bề mặt này, chỉ một dòng "Bản này không thay đổi <tướng>." dưới phiên bản dữ liệu.
 - Phần thay đổi chỉ lấy từ ghi chú đã công bố (`GET /heroes/{id}/changes`). Hai bản nội dung của tướng có thể khác nhau cả
   về câu chữ; việc so sánh đó thuộc Admin, trang công khai không hiện. Bản so sánh là bản liền trước cùng ruleset, không
   phải bản được chọn trong phiên bản dữ liệu.
 - Bộ kỹ năng là một hàng thẻ kỹ năng chia đều bề ngang, không bao giờ rớt dòng (tướng từ năm kỹ năng trở lên thì ảnh nằm
-  trên chữ như trên điện thoại); kỹ năng đang chọn có viền xám sáng và nền vàng nhạt, chi tiết viết đầy đủ bên dưới. Thẻ
+  trên chữ như trên điện thoại); kỹ năng đang chọn có viền xám sáng và nền vàng nhạt, chi tiết viết đầy đủ bên dưới. Trên
+  wide phần chi tiết không lặp lại ảnh, vị trí và tên đã có trên thẻ; trên compact nó mở đầu bằng tên. Nút "Đọc cả bộ" ở
+  đầu phần thay hàng thẻ bằng mọi kỹ năng của dạng đang xem viết nối nhau, mỗi kỹ năng có ảnh, vị trí và tên. Thẻ
   kỹ năng có dấu khi kỹ năng đó đổi ở bản đang xem; menu phiên bản dữ liệu chỉ liệt kê các bản có thay đổi.
 - Bảng thông số theo cấp (`skill-rank-table.tsx`) cuộn ngang khi không đủ chỗ, cột tên thông số đứng yên bên trái. Khi
   còn cột ở bên phải, mép phải mờ dần dưới một mũi tên tròn nhỏ (chỉ để báo, không chặn chạm vào ô); cuộn tới cột cuối

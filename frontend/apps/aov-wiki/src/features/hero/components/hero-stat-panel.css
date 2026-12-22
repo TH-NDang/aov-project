@@ -61,11 +61,13 @@
 }
 @container wiki-stats (max-width: 559.98px) {
   .wiki-stat-panel-head {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
   }
   .wiki-stat-panel-head > .wiki-stat-level {
-    order: 1;
-    width: 100%;
+    grid-row: 2;
+    grid-column: 1 / -1;
   }
 }
 .wiki-stat-grid dt {
