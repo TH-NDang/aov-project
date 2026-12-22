@@ -8,7 +8,8 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { gamesText } from "../../../lib/feed-words"
 import { enoughPicks, sortLines, type HeroLine, type HeroOrder } from "../../../lib/hero-model"
-import { fewPicksTitle, type HeroesView } from "../../../lib/heroes-view"
+import { hasTiers, heroTier, tierHelp } from "../../../lib/hero-tiers"
+import { fewPicksTitle, ORDER_WORDS, type HeroesView } from "../../../lib/heroes-view"
 import { LANE_WORDS } from "../../../lib/question-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { useKeptRows } from "../../../lib/use-kept-rows"
@@ -16,6 +17,7 @@ import type { Figure } from "./figure-table"
 import { DID, HEADS, WANTED, figures, heroMvps, type Column } from "./hero-figures"
 import { HeroGlanced } from "./hero-glances"
 import { HeroPortrait } from "./hero-portrait"
+import { HeroTierTip } from "./hero-tier-tip"
 import { useSideways } from "./sideways-strip"
 import type { StatsData } from "./stats-data"
 import "./hero-board.css"
@@ -77,6 +79,24 @@ function Head({ column, view, href, first }: { column: Column; view: HeroesView;
   )
 }
 
+/** The head of the tiers, which orders the list from T0 down. */
+function TierColumn({ view, href }: { view: HeroesView; href: Href }) {
+  const { text } = useStreamLocale()
+  return (
+    <th scope="col" className="tn-hb-tier" aria-sort={view.by === "tier" ? "descending" : "none"}>
+      <Tip label={text(...ORDER_WORDS.tier.counts)} line={tierHelp(text)}>
+        {href ? (
+          <Link replace to={href({ by: "tier" })}>
+            Tier
+          </Link>
+        ) : (
+          <span tabIndex={0}>Tier</span>
+        )}
+      </Tip>
+    </th>
+  )
+}
+
 type Href = ((next: Partial<HeroesView>) => string) | null
 
 /** The games a hero was played in one lane. */
@@ -90,10 +110,13 @@ function Row({
   mvps,
   lane,
   marked,
+  tiers,
 }: {
   data: StatsData
   line: HeroLine
   place: number
+  /** Whether the heroes have tiers, in a column of their own after the names. */
+  tiers: boolean
   columns: Column[]
   mvps: number
   lane: Lane | null
@@ -101,6 +124,7 @@ function Row({
 }) {
   const { text, languageTag } = useStreamLocale()
   const { hero } = line
+  const tier = tiers ? heroTier(line, data.counted) : undefined
   const narrow = usePageLayout() === "compact"
   const told = figures(data, line, mvps, narrow, text, languageTag)
   const to = statsHref(data.view.id, { hero, scope: data.period?.key })
@@ -138,6 +162,9 @@ function Row({
           </Link>
         </HeroGlanced>
       </th>
+      {tier !== undefined && (
+        <td className="tn-hb-tier">{tier && <HeroTierTip reading={tier} size={narrow ? 20 : 22} />}</td>
+      )}
       {columns.map((column) => (
         <Cell key={column} column={column} figure={told[column]} first={column === "wins"} />
       ))}
@@ -146,7 +173,7 @@ function Row({
 }
 
 /** The width of the columns where the table slides sideways under a head that stays in view. */
-const NARROW = { place: 26, face: 46, hero: 100, figure: 72 }
+const NARROW = { place: 26, face: 46, hero: 100, tier: 44, figure: 72 }
 
 /**
  * Where the table is wider than its room: the head in a strip of its own that follows the body sideways, so it can
@@ -188,14 +215,16 @@ export function HeroBoard({
   const { text } = useStreamLocale()
   const compact = usePageLayout() === "compact"
   const games = data.feed.games.length
-  const sorted = useMemo(() => sortLines(lines, view.by, games), [lines, view.by, games])
+  const { shown } = data.counted
+  const sorted = useMemo(() => sortLines(lines, view.by, games, shown), [lines, view.by, games, shown])
   const mvps = useMemo(() => heroMvps(data.feed.games), [data.feed.games])
   const { rows, loader } = useKeptRows(sorted, name, HEROES)
   const [marked, mark] = useState<string | null>(null)
   const body = useRef<HTMLDivElement>(null)
   const head = useRef<HTMLDivElement>(null)
   useFollowedHead(body, head, compact)
-  const bans = data.counted.shown > 0
+  const bans = shown > 0
+  const tiers = hasTiers(data.counted)
   const wanted = WANTED.filter((column) => bans || column === "picks")
   const did = DID.filter((column) => column !== "mvp" || mvps.size > 0)
   const columns: Column[] = [...wanted, ...did]
@@ -212,6 +241,7 @@ export function HeroBoard({
       mvps={mvps.get(line.hero.key) ?? 0}
       lane={view.lane}
       marked={marked === line.hero.key}
+      tiers={tiers}
     />
   )
   // A finger lights the line it lands on, and the line stays lit while the table slides under it.
@@ -220,21 +250,26 @@ export function HeroBoard({
     const key = (event.target as Element).closest<HTMLElement>("tr[data-hero]")?.dataset.hero
     if (key) mark(key)
   }
-  const width = compact ? NARROW.place + NARROW.face + NARROW.hero + columns.length * NARROW.figure : undefined
+  const width = compact
+    ? NARROW.place + NARROW.face + NARROW.hero + (tiers ? NARROW.tier : 0) + columns.length * NARROW.figure
+    : undefined
   const cols = compact && (
     <colgroup>
       <col style={{ width: NARROW.place }} />
       <col style={{ width: NARROW.face }} />
       <col style={{ width: NARROW.hero }} />
+      {tiers && <col style={{ width: NARROW.tier }} />}
       {columns.map((column) => (
         <col key={column} style={{ width: NARROW.figure }} />
       ))}
     </colgroup>
   )
+  // The columns before the figures: the place, the face where it stands alone, the name and the tier.
+  const named = 2 + Number(compact) + Number(tiers)
   const heads = (
     <thead>
       <tr className="tn-hb-groups">
-        <th colSpan={compact ? 3 : 2} aria-hidden="true" />
+        <th colSpan={named} aria-hidden="true" />
         <th scope="colgroup" colSpan={wanted.length}>
           {compact ? text("Cấm chọn", "Draft") : text("Ưu tiên ở cấm chọn", "Wanted in the draft")}
         </th>
@@ -248,6 +283,7 @@ export function HeroBoard({
         </th>
         {compact && <th className="tn-hb-face" aria-hidden="true" />}
         <th scope="col">{text("Tướng", "Hero")}</th>
+        {tiers && <TierColumn view={view} href={compact ? null : href} />}
         {columns.map((column) => (
           <Head key={column} column={column} view={view} href={compact ? null : href} first={column === "wins"} />
         ))}
@@ -272,7 +308,7 @@ export function HeroBoard({
       {few.length > 0 && (
         <tbody>
           <tr className="tn-hb-rest">
-            <th scope="rowgroup" colSpan={columns.length + (compact ? 3 : 2)}>
+            <th scope="rowgroup" colSpan={columns.length + named}>
               {fewPicksTitle(data.counted, text)}
             </th>
           </tr>

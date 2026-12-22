@@ -53,8 +53,12 @@ const PARTLY = { games: 100, shown: 40 }
 const UNSHOWN = { games: 100, shown: 0 }
 
 test("heroes are ordered by presence and bans while some game shows its bans", () => {
-  assert.deepEqual(heroOrders(PARTLY), ["presence", "picks", "wins", "bans"])
+  assert.deepEqual(heroOrders(PARTLY), ["presence", "tier", "picks", "wins", "bans"])
   assert.deepEqual(heroOrders(UNSHOWN), ["picks", "wins"])
+})
+
+test("heroes are ordered by tier once enough games show their bans", () => {
+  assert.deepEqual(heroOrders({ games: 100, shown: 9 }), ["presence", "picks", "wins", "bans"])
 })
 
 test("without an order by presence the heroes open by picks, also where the address asks for bans", () => {

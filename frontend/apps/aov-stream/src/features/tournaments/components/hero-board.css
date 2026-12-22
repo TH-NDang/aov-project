@@ -125,6 +125,9 @@
   width: 100%;
   text-align: left;
 }
+.tn-hb-table .tn-hb-tier {
+  text-align: center;
+}
 .tn-hb-hero {
   --portrait: 36px;
   display: flex;

@@ -1,4 +1,5 @@
 import type { Lane, Side } from "@aov/community-contracts"
+import { draftTier } from "@aov/ui/lib/hero-tier"
 import {
   facing,
   showsBans,
@@ -135,25 +136,29 @@ export type Fate = {
 export const unknownGames = ({ games, shown }: Counted, { presence, seen }: Pick<HeroLine, "presence" | "seen">) =>
   games - shown - (presence - seen)
 
-export type HeroOrder = "presence" | "picks" | "wins" | "bans"
+export type HeroOrder = "presence" | "tier" | "picks" | "wins" | "bans"
 
 /** Whether an order is by something that only games that show their bans tell. */
-export const needsBans = (by: HeroOrder) => by === "presence" || by === "bans"
+export const needsBans = (by: HeroOrder) => by === "presence" || by === "bans" || by === "tier"
 
-const FIGURE: Record<HeroOrder, (line: HeroLine) => number> = {
+const FIGURE: Record<HeroOrder, (line: HeroLine, shown: number) => number> = {
+  tier: ({ seen, wins, losses }, shown) => draftTier({ games: shown, present: seen, wins, losses })?.score ?? 0,
   presence: (line) => line.seen,
   picks: (line) => line.picks,
   wins: (line) => (line.wins + line.losses ? line.wins / (line.wins + line.losses) : -1),
   bans: (line) => line.bans,
 }
 
-/** Heroes from the most to the fewest; by win rate, those with too few picks for one come after the others. */
-export function sortLines(lines: HeroLine[], by: HeroOrder, games: number): HeroLine[] {
+/**
+ * Heroes from the most to the fewest; by win rate, those with too few picks for one come after the others. `shown` of
+ * the games show their bans, which the tiers are counted over.
+ */
+export function sortLines(lines: HeroLine[], by: HeroOrder, games: number, shown = games): HeroLine[] {
   const enough = (line: HeroLine) => Number(by !== "wins" || line.picks >= enoughPicks(games))
   return [...lines].sort(
     (x, y) =>
       enough(y) - enough(x) ||
-      (by === "wins" && !enough(x) ? 0 : FIGURE[by](y) - FIGURE[by](x)) ||
+      (by === "wins" && !enough(x) ? 0 : FIGURE[by](y, shown) - FIGURE[by](x, shown)) ||
       y.presence - x.presence ||
       y.picks - x.picks ||
       x.hero.name.localeCompare(y.hero.name),

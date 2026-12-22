@@ -3,12 +3,11 @@ import { useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { countGames, feedScope, gameFeed } from "../../../lib/game-feed"
-import { heroRecords } from "../../../lib/hero-model"
+import { gameFeed } from "../../../lib/game-feed"
 import { statsBehind, statsPanel } from "../../../lib/statistics-routes"
 import { lineupsQuery } from "../../../lib/tournament-api"
 import { HeroGlances } from "./hero-glances"
-import type { StatsData } from "./stats-data"
+import { statsOf, type StatsData } from "./stats-data"
 import { StatsOverview } from "./stats-overview"
 import { StatsPanel } from "./stats-panel"
 import { usePanelPage } from "./stats-panel-page"
@@ -18,26 +17,9 @@ import "./competition-statistics.css"
 function useStatsData(view: CompetitionView, scope: string | null | undefined) {
   const lineups = useQuery(lineupsQuery(view.id))
   const whole = useMemo(() => (lineups.data ? gameFeed(view, lineups.data) : null), [view, lineups.data])
-  const data = useMemo((): StatsData | null => {
-    if (!whole) return null
-    const { feed, period } = feedScope(whole, scope ?? null)
-    return { view: whole.view, whole, feed, period, counted: countGames(feed.games), records: heroRecords(feed) }
-  }, [whole, scope])
+  const data = useMemo(() => (whole ? statsOf(whole, scope ?? null) : null), [whole, scope])
   // The page under the panels always counts the whole competition; a panel may count one part of it.
-  const overview = useMemo(
-    (): StatsData | null =>
-      data?.period && whole
-        ? {
-            view: whole.view,
-            whole,
-            feed: whole,
-            period: null,
-            counted: countGames(whole.games),
-            records: heroRecords(whole),
-          }
-        : data,
-    [data, whole],
-  )
+  const overview = useMemo(() => (data?.period && whole ? statsOf(whole, null) : data), [data, whole])
   return { data, overview, lineups }
 }
 
