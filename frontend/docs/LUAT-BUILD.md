@@ -66,7 +66,7 @@ hiệu ứng luôn có và bảng ngọc. Chưa chọn tướng thì chỉ hiệ
   chưa công bố công thức.
 - **Hiệu ứng luôn có** mới được cộng: không phải kích hoạt, không cộng dồn, không có thời gian hay hồi chiêu. Ba hiệu ứng
   chỉ có lúc giao tranh hay rời giao tranh mà dữ liệu không ghi rõ nằm ở `PASSING_EFFECTS`. Phần còn lại liệt kê riêng ở
-  "Kích hoạt, cộng dồn", mức ghi là mức khi đủ cộng dồn.
+  "Cộng dồn, có điều kiện", mức ghi là mức khi đủ cộng dồn. Hiệu ứng kích hoạt nằm ở mục "Trang bị kích hoạt".
 - **Hiệu ứng duy nhất** chỉ tính một lần dù có ở nhiều món, lấy mức cao nhất.
 - **Tăng theo cấp**: từ mức cấp 1 đến mức cấp 15, chia đều.
 - **Tăng theo chỉ số khác** (như công phép theo máu) tính trên chỉ số đã lắp, dừng ở trần của hiệu ứng.

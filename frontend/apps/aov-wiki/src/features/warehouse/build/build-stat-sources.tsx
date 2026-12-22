@@ -92,11 +92,9 @@ export function StatMoments({ moments, catalog }: { moments: LoadoutMoment[]; ca
   const text = useWikiText()
   const when = (moment: LoadoutMoment) => {
     const from =
-      moment.when === "ACTIVE"
-        ? text("Kích hoạt", "Active")
-        : moment.when === "STACKS"
-          ? text(`Đủ ${moment.stacks} cộng dồn`, `At ${moment.stacks} stacks`)
-          : text("Có điều kiện", "On condition")
+      moment.when === "STACKS"
+        ? text(`Đủ ${moment.stacks} cộng dồn`, `At ${moment.stacks} stacks`)
+        : text("Có điều kiện", "On condition")
     if (!moment.seconds) return from
     const seconds = formatGameNumber(moment.seconds)
     return `${from}, ${text(`trong ${seconds} giây`, `for ${seconds} s`)}`

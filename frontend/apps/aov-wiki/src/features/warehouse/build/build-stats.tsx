@@ -31,7 +31,7 @@ export interface BuildStatsReading {
 }
 
 /** A line of the panel that opens what stands behind its number. */
-function Fold({ head, children }: { head: ReactNode; children: ReactNode }) {
+export function Fold({ head, children }: { head: ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const id = useId()
   return (
@@ -175,7 +175,9 @@ export function BuildStats({
                 head={
                   <>
                     <WikiIcon name="spark" size={16} />
-                    <span className="wiki-build-stat-name">{text("Kích hoạt, cộng dồn", "Actives and stacks")}</span>
+                    <span className="wiki-build-stat-name">
+                      {text("Cộng dồn, có điều kiện", "Stacks and conditions")}
+                    </span>
                     <strong>{moments.length}</strong>
                   </>
                 }

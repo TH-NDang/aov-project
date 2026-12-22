@@ -78,7 +78,7 @@ export interface LoadoutStat {
   sources: LoadoutSource[]
 }
 
-/** A stat an effect gives only for a while: once an active is used, after a trigger, or as stacks build up. */
+/** A stat an effect gives only for a while: after a trigger, or as stacks build up. */
 export interface LoadoutMoment {
   item: string
   effect: string
@@ -87,7 +87,7 @@ export interface LoadoutMoment {
   /** With every stack, for an effect that stacks. */
   amount: number
   percent: boolean
-  when: "ACTIVE" | "STACKS" | "TRIGGER"
+  when: "STACKS" | "TRIGGER"
   stacks: number | null
   seconds: number | null
 }
@@ -311,13 +311,16 @@ export function loadoutStats({ level, hero, rules, items, arcana }: Loadout): Lo
   })
 }
 
-/** The stats the build's effects give only for a while, which the sums above leave out. */
+/**
+ * The stats the build's effects give only for a while, which the sums above leave out. What an active gives is not
+ * among them: the page lists the active items apart, each with its whole effect.
+ */
 export function loadoutMoments(items: readonly (LoadoutItem | null | undefined)[], level: number): LoadoutMoment[] {
   const held = items.filter((item): item is LoadoutItem => !!item)
   const seen = new Set<string>()
   return effectsAtWork(held, level).flatMap(({ item, effect }) =>
     (effect.grants ?? []).flatMap((grant): LoadoutMoment[] => {
-      if (alwaysHolds(effect, grant)) return []
+      if (effect.activation === "ACTIVE" || alwaysHolds(effect, grant)) return []
       const id = `${item}|${effect.key}|${grant.stat}`
       if (seen.has(id)) return []
       seen.add(id)
@@ -329,7 +332,7 @@ export function loadoutMoments(items: readonly (LoadoutItem | null | undefined)[
           stat: grant.stat,
           amount: tidy((grant.maxValue ?? grant.value ?? 0) * (stacks ?? 1)),
           percent: isPercent(grant.unit),
-          when: effect.activation === "ACTIVE" ? "ACTIVE" : stacks ? "STACKS" : "TRIGGER",
+          when: stacks ? "STACKS" : "TRIGGER",
           stacks,
           seconds: grant.durationSeconds ?? null,
         },

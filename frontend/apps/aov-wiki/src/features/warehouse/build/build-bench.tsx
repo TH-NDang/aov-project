@@ -5,6 +5,7 @@ import { writeBuildItems, type BuildQuery } from "../../../lib/build-address"
 import type { HeroListItem } from "../../../lib/hero-api"
 import { MAX_HERO_LEVEL } from "../../../lib/hero-stat-analysis"
 import { useMediaQuery } from "../../../lib/use-media-query"
+import { BuildActives } from "./build-actives"
 import { BuildArcana } from "./build-arcana"
 import { BUILD_PANEL_ID, BuildBoard, PART_NAMES } from "./build-board"
 import { BuildEnchantments } from "./build-enchantments"
@@ -116,6 +117,7 @@ export function BuildBench({
           onRemove={remove}
           catalog={catalog}
         />
+        <BuildActives items={items} catalog={catalog} folded={!wide} />
         <BuildFit hero={hero} query={query} items={items} catalog={catalog} />
         <section
           ref={panel}

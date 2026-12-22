@@ -161,7 +161,7 @@ test("an effect that grows with another stat reads it with the whole build on, u
   assert.equal(read({ items: [ring, crown, crown] }, "ARMOR")!.value, 380 + 230)
 })
 
-test("what an effect gives for a while stays out of the sums and is listed apart, stacks in full", () => {
+test("what an effect gives for a while stays out of the sums and is listed apart, stacks in full, actives not at all", () => {
   const items = [
     item(
       "bow",
@@ -191,10 +191,10 @@ test("what an effect gives for a while stays out of the sums and is listed apart
   ]
   assert.equal(read({ items }, "HP")!.value, 5800)
   assert.equal(read({ items }, "MOVEMENT_SPEED")!.value, 360)
+  assert.equal(read({ items }, "PHYSICAL_LIFESTEAL")?.value ?? 0, 0)
   assert.deepEqual(
     loadoutMoments(items, 15).map(({ item, stat, amount, when, seconds }) => [item, stat, amount, when, seconds]),
     [
-      ["bow", "physical-lifesteal", 60, "ACTIVE", 3],
       ["orb", "max-health", 1200, "STACKS", null],
       ["orb", "movement-speed", 10, "TRIGGER", null],
     ],
