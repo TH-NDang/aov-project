@@ -1,4 +1,3 @@
-import { RankingChange } from "../../components/ranking-change"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import {
   MEASURE_NAMES,
@@ -9,12 +8,13 @@ import {
   type RankingSort,
 } from "../../lib/ranking-series"
 import type { HeroLink } from "../../lib/use-hero-links"
+import { RankedBeside } from "./ranked-beside"
 import { RankedFace, RankedKinds, RankedTier } from "./ranked-hero"
 import "./ranked-rows.css"
 
 /**
  * Every hero of the board on a phone: one press-wide row a hero, the figure the list is in the order of large at the
- * end with its move, and the other rates in small print under the name. A press opens the hero in a sheet.
+ * end with its move or its range over the markets, and the other rates in small print under the name. A press opens the hero in a sheet.
  */
 export function RankedRows({
   rows,
@@ -56,7 +56,7 @@ export function RankedRows({
             </span>
             <span className="wiki-ranked-rows-lead">
               <b>{measureText(lead, row.now[lead], locale)}</b>
-              <RankingChange measure={lead} change={row.change[lead]} />
+              <RankedBeside row={row} measure={lead} />
             </span>
           </button>
         </li>

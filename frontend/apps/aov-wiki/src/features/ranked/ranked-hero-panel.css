@@ -55,17 +55,6 @@
   content: "→";
   margin-left: 8px;
 }
-.wiki-ranked-panel-game {
-  display: flex;
-  min-height: 32px;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid var(--aov-line);
-  padding-right: 70px;
-  margin-top: 4px;
-  color: var(--aov-text-soft);
-  font: var(--wiki-type-meta);
-}
 .wiki-ranked-panel-more {
   display: inline-flex;
   min-height: 36px;

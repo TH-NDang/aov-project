@@ -1,10 +1,10 @@
 import { useMemo, useState, type PointerEvent } from "react"
-import { RankingChange } from "../../components/ranking-change"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { niceTicks } from "../../lib/chart-scale"
 import { MEASURE_NAMES, measureText, type RankingRow } from "../../lib/ranking-series"
 import { useElementWidth } from "../../lib/use-element-width"
 import type { HeroLink } from "../../lib/use-hero-links"
+import { RankedBeside } from "./ranked-beside"
 import { RankedFace } from "./ranked-hero"
 import "./meta-map.css"
 
@@ -209,7 +209,7 @@ function MapReading({ row, name }: { row: RankingRow; name: string }) {
         <span key={rate} className="wiki-meta-map-rate">
           <span>{text(...MEASURE_NAMES[rate].short)}</span>
           <b>{measureText(rate, row.now[rate], locale)}</b>
-          <RankingChange measure={rate} change={row.change[rate]} />
+          <RankedBeside row={row} measure={rate} />
         </span>
       ))}
     </>

@@ -34,6 +34,8 @@
 @media (max-width: 899.98px) {
   .wiki-view-switch {
     display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   .wiki-view-switch button {
     min-height: 36px;

@@ -330,7 +330,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 `/ranked` (`/vi/dau-hang`), thư mục `src/features/ranked/`. Trang đọc các lần chụp Bảng Phân Bậc Tướng trong game, lọc từ
 Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: bản cập nhật vừa rồi làm tướng nào mạnh lên hay yếu đi.
 
-- **Đầu trang**: tên trang, ô chọn khu vực (chỉ hiện khi có từ hai khu vực có số liệu, tham số `board`), ô chọn mốc so
+- **Đầu trang**: tên trang, ô chọn khu vực và "Tất cả" (chỉ hiện khi có từ hai khu vực có số liệu, tham số `board`), ô chọn mốc so
   sánh ở cuối dòng (`ComparePicker`, tham số `vs`). Dưới đó là thứ hạng, ngày số liệu, ngày được so và số ngày sau bản cập
   nhật. Compact: khu vực là một thanh chuyển, mốc so sánh là dòng lớn "Sau bản 10/12" như dòng phiên bản của trang Tướng.
 - **Mốc so sánh** (`rankingComparisons`): mỗi bản cập nhật có lần chụp ở cả hai phía là một mốc: lần chụp cuối trước ngày
@@ -340,15 +340,21 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   N tướng", compact một hàng vuốt ngang.
 - **Tăng giảm mạnh nhất** (`rankingMovers`): thắng, chọn, cấm; năm tướng tăng và năm tướng giảm mỗi cột, compact ba tướng
   và một thanh chuyển. Tỷ lệ thắng chỉ xét tướng có tỷ lệ chọn từ 1% ở cả hai lần, vì số trận quá ít thì tỷ lệ nhảy.
-- **Tất cả tướng**: bộ lọc vai trò và "Đổi ở bản này", rồi bốn cách xem (`view`): Tỷ lệ (tier, ba tỷ lệ, đường xu hướng),
-  Mỗi trận (năm chỉ số), Biểu đồ (`MetaMap`: tỷ lệ thắng theo chọn + cấm, trục ngang theo thang log) và Khu vực (một tỷ lệ
-  ở mọi khu vực, chỉ khi có từ hai khu vực). Cột sắp xếp nằm trong `sort`, `by=change` là xếp theo mức tăng giảm.
+- **Tất cả tướng**: bộ lọc vai trò và "Đổi ở bản này", rồi các cách xem (`view`): Tỷ lệ (tier, ba tỷ lệ, đường xu hướng),
+  Mỗi trận (năm chỉ số), Biểu đồ (`MetaMap`: tỷ lệ thắng theo chọn + cấm, trục ngang theo thang log). Cột sắp xếp nằm trong `sort`, `by=change` là xếp theo mức tăng giảm.
 - Bấm một tướng ở bất cứ đâu mở `RankedHeroPanel` (hộp thoại trên wide, tấm trượt trên compact): đường của một tỷ lệ qua mọi
   lần chụp với các bản cập nhật kẻ dọc (bản nào đổi tướng này thì mang dấu loại thay đổi), mọi chỉ số trước và sau, các khu
-  vực khác, bậc mà game ghi.
+  vực khác.
+- **Tất cả khu vực** (`board=ALL`, `lib/ranking-blend.ts`): một bảng gộp từ lần chụp cuối của mỗi khu vực ở phiên bản mới
+  nhất mà ít nhất hai khu vực cùng có; khu vực chưa có số liệu của bản đó được ghi tên ở đầu trang và không tính vào. Game
+  không ghi số trận nên mỗi khu vực tính như có số trận bằng nhau: chọn và cấm là trung bình cộng, thắng và chỉ số mỗi trận
+  nặng hơn ở nơi tướng được chọn nhiều hơn, tier tính lại từ ba tỷ lệ gộp. Không có mốc so sánh và tăng giảm, vì mỗi nơi nhận
+  bản cập nhật một ngày khác nhau. Thay vào đó: "Mạnh ở mọi khu vực" (T0 hoặc T1 ở mọi nơi), "Mỗi nơi một khác" (T0 hoặc T1
+  ở một nơi, thấp hơn từ hai bậc ở nơi khác), tier của từng khu vực và khoảng thấp nhất đến cao nhất cạnh mỗi tỷ lệ, thêm
+  cách xem Khu vực (một tỷ lệ ở mọi khu vực, xếp theo mức chênh). Bấm một tướng thấy mọi chỉ số, mỗi khu vực một cột.
 - **Màu**: tăng là đỏ, giảm là xanh lá, như dấu Tăng và Giảm của ghi chú cập nhật; màu nằm ở mũi tên, con số giữ màu chữ. Tỷ
   lệ so bằng điểm phần trăm, chỉ số mỗi trận so bằng phần trăm; dưới 0,1 điểm hoặc 0,5% là "=".
-- **Tier** là của `@aov/ui/lib/hero-tier` (ADR-069), không phải bậc game ghi. Tier đổi so với mốc thì có mũi tên và tier cũ.
+- **Tier** là của `@aov/ui/lib/hero-tier` (ADR-069), ở mọi nơi của Wiki và Admin. Bậc mà game tự ghi không hiện ở đâu. Tier đổi so với mốc thì có mũi tên và tier cũ.
 
 ## Kho trang bị
 

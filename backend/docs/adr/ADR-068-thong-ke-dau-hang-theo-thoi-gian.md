@@ -24,6 +24,13 @@ liệu nào.
 `COUNTER_1..3` không còn là chỉ số. V120 xóa các dòng đã lưu, bỏ cột `hero_value`, API nhập từ chối chúng và API công khai
 không còn `counters`. Ảnh gốc vẫn nằm trong tệp nguồn (ADR-030) nên đọc lại được nếu đổi ý.
 
+### Bỏ bậc của game
+
+Bậc T0–T4 trên Bảng Phân Bậc Tướng gần như chỉ xếp theo tỷ lệ chọn và bỏ qua tỷ lệ thắng (Raz thắng 47,8% là T0, Omega
+thắng 55,1% là T4), nên chủ dự án chọn không hiện nó. Mọi nơi ghi tier (trang Đấu hạng, kho tướng, trang tướng, Admin) dùng
+cách tính của ADR-069. API công khai không còn `tier`, tệp nhập mới không ghi `TIER`. Giá trị của lần chụp 11/11/2026 vẫn
+nằm trong database.
+
 ### Mỗi lần chụp là một điểm của chuỗi
 
 - Không thêm bảng. Chuỗi là các lần chụp đã xác nhận của cùng thị trường và chế độ, xếp theo `captured_at`.
@@ -42,6 +49,14 @@ không còn `counters`. Ảnh gốc vẫn nằm trong tệp nguồn (ADR-030) n�
   tỷ lệ chọn từ 1% ở cả hai lần chụp, và thay đổi dưới 0,1 không tô màu.
 - Trang luôn ghi số liệu "sau" cách ngày cập nhật bao nhiêu ngày, vì vài ngày đầu số còn đổi nhiều.
 - Người đọc đổi được mốc so sánh: một bản cập nhật trước đó, hoặc lần chụp ngay trước.
+
+### Gộp các khu vực
+
+Wiki gộp ngay trên máy người đọc từ chuỗi của từng thị trường, không thêm endpoint. Chỉ gộp những lần chụp cùng một phiên
+bản: bản mới nhất mà ít nhất hai thị trường đã có số liệu. Game không ghi số trận của mỗi thị trường nên mỗi nơi tính như có
+số trận bằng nhau: tỷ lệ chọn và cấm là trung bình cộng; tỷ lệ thắng và chỉ số mỗi trận lấy tỷ lệ chọn làm trọng số, để nơi
+hầu như không ai chọn tướng đó không kéo lệch kết quả; tier tính lại từ ba tỷ lệ gộp (ADR-069). Tăng giảm vẫn chỉ đọc theo
+từng thị trường, vì mỗi nơi nhận bản cập nhật một ngày khác nhau.
 
 ### Xác nhận được khi còn giá trị thiếu
 

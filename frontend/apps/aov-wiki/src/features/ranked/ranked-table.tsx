@@ -1,18 +1,21 @@
-import { RankingChange } from "../../components/ranking-change"
+import { HeroTierMark } from "@aov/ui/components/hero-tier-mark"
+import { marketName } from "@aov/ui/lib/locale-text"
 import { RankingSpark } from "../../components/ranking-trend"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { MEASURE_NAMES, measureText, type RankingRow, type RankingSort } from "../../lib/ranking-series"
 import type { HeroLink } from "../../lib/use-hero-links"
 import { RankedFace, RankedKinds, RankedTier } from "./ranked-hero"
+import { RankedBeside } from "./ranked-beside"
 import { viewMeasures, type RankedView } from "./ranked-list"
 import type { Ranked } from "./use-ranked"
 import "./ranked-table.css"
 
 /**
- * Every hero of the board as a table on a wide page: the rates with the game's tier and the win rate's trend, or what a
- * hero does in a match. Each cell holds the value and how much it moved over the comparison. A heading sorts by its
- * column, a second press turns the order round. A row opens the hero in full.
+ * Every hero of the board as a table on a wide page: the rates with the hero's tier and the win rate's trend, or what a
+ * hero does in a match. Each cell holds the value and how much it moved over the comparison; over all markets, the tier
+ * of each market and how far apart they are instead. A heading sorts by its column, a second press turns the order
+ * round. A row opens the hero in full.
  */
 export function RankedTable({
   rows,
@@ -40,7 +43,8 @@ export function RankedTable({
   const measures = viewMeasures(view)
   const rates = view !== "figures"
   const history = new Map(ranked.series?.heroes.map((hero) => [hero.heroId, hero.winRate]))
-  const trend = rates && (ranked.series?.snapshots.length ?? 0) > 2
+  const own = (rates && ranked.blend?.markets) || []
+  const trend = rates && !ranked.blend && (ranked.series?.snapshots.length ?? 0) > 2
   const heading = (key: RankingSort, label: string) => (
     <th
       key={key}
@@ -55,7 +59,11 @@ export function RankedTable({
     </th>
   )
   return (
-    <table className="wiki-ranked-table" data-by-change={byChange || undefined}>
+    <table
+      className="wiki-ranked-table"
+      data-by-change={byChange || undefined}
+      data-blend={own.length ? "" : undefined}
+    >
       <thead>
         <tr>
           <th scope="col" className="wiki-ranked-place">
@@ -65,6 +73,11 @@ export function RankedTable({
             {text("Tướng", "Hero")}
           </th>
           {rates && heading("tier", text("Tier", "Tier"))}
+          {own.map(({ regionCode }) => (
+            <th key={regionCode} scope="col" className="wiki-ranked-own">
+              {marketName(regionCode, locale)}
+            </th>
+          ))}
           {measures.map((key) => heading(key, text(...MEASURE_NAMES[key].short)))}
           {trend && (
             <th scope="col" className="wiki-ranked-spark">
@@ -99,11 +112,19 @@ export function RankedTable({
                   <RankedTier row={row} />
                 </td>
               )}
+              {own.map(({ regionCode }) => {
+                const tier = row.markets?.get(regionCode)?.tier
+                return (
+                  <td key={regionCode} className="wiki-ranked-own">
+                    {tier ? <HeroTierMark tier={tier.tier} size={18} /> : "—"}
+                  </td>
+                )
+              })}
               {measures.map((key) => (
                 <td key={key} data-sorted={key === sort || undefined}>
                   <span className="wiki-ranked-cell">
                     <b>{measureText(key, row.now[key], locale)}</b>
-                    <RankingChange measure={key} change={row.change[key]} strong={byChange && key === sort} />
+                    <RankedBeside row={row} measure={key} strong={byChange && key === sort} />
                   </span>
                 </td>
               ))}

@@ -81,12 +81,6 @@ export function RankedHeroPanel({
             </button>
           </li>
         ))}
-        {row.gameTier && (
-          <li className="wiki-ranked-panel-game">
-            <span>{text("Bậc trong game", "The game's own tier")}</span>
-            <b>{row.gameTier}</b>
-          </li>
-        )}
       </ul>
       {several && markets.data && <RankingMarketsTable markets={markets.data.markets} region={region} />}
       {path && (

@@ -1,18 +1,9 @@
-import { useQueries } from "@tanstack/react-query"
 import { marketName } from "@aov/ui/lib/locale-text"
 import { useState } from "react"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { rankingSeriesQuery } from "../../lib/hero-api"
-import {
-  MEASURE_NAMES,
-  measureText,
-  RANKING_RATES,
-  rankingRows,
-  type RankingMarket,
-  type RankingRate,
-  type RankingRow,
-} from "../../lib/ranking-series"
+import { marketSpread, type BlendedMarket } from "../../lib/ranking-blend"
+import { MEASURE_NAMES, measureText, RANKING_RATES, type RankingRate, type RankingRow } from "../../lib/ranking-series"
 import type { HeroLink } from "../../lib/use-hero-links"
 import { captureDay } from "./compare-picker"
 import { RankedFace } from "./ranked-hero"
@@ -20,20 +11,18 @@ import { ViewSwitch } from "../../components/view-switch"
 import "./ranked-markets.css"
 
 /**
- * One rate of every hero in each market's newest capture, side by side, with the widest gap between two markets. The
- * captures can be days apart, so each market's heading carries its own day.
+ * One rate of every hero in each blended market, side by side, with the widest gap between two of them. The captures
+ * can be days apart, so each market's heading carries its own day.
  */
 export function RankedMarkets({
   rows,
-  region,
   markets,
   links,
   compact,
   onOpen,
 }: {
   rows: readonly RankingRow[]
-  region: string
-  markets: readonly RankingMarket[]
+  markets: readonly BlendedMarket[]
   links: ReadonlyMap<string, HeroLink>
   compact: boolean
   onOpen: (heroId: string) => void
@@ -41,15 +30,14 @@ export function RankedMarkets({
   const { locale } = useWikiContext()
   const text = useWikiText()
   const [rate, setRate] = useState<RankingRate>("winRate")
-  const [sort, setSort] = useState<string>(region)
-  const boards = useQueries({ queries: markets.map((market) => rankingSeriesQuery(market.regionCode)) })
-  const values = boards.map(
-    (board) => new Map((board.data ? rankingRows(board.data) : []).map((row) => [row.heroId, row.now[rate]])),
-  )
+  const [sort, setSort] = useState("gap")
   const lines = rows.map((row) => {
-    const each = values.map((market) => market.get(row.heroId) ?? null)
-    const known = each.filter((value) => value !== null)
-    return { row, each, gap: known.length > 1 ? Math.max(...known) - Math.min(...known) : null }
+    const spread = marketSpread(row, rate)
+    return {
+      row,
+      each: markets.map(({ regionCode }) => row.markets?.get(regionCode)?.now[rate] ?? null),
+      gap: spread && spread.high - spread.low,
+    }
   })
   const place = markets.findIndex((market) => market.regionCode === sort)
   const key = (line: (typeof lines)[number]) => (place < 0 ? line.gap : line.each[place]) ?? -1
@@ -77,10 +65,9 @@ export function RankedMarkets({
         <thead>
           <tr>
             <th scope="col">{text("Tướng", "Hero")}</th>
-            {markets.map((market, at) => {
-              const latest = boards[at]!.data?.snapshots.at(-1)
-              return heading(market.regionCode, marketName(market.regionCode, locale), latest && captureDay(latest))
-            })}
+            {markets.map(({ regionCode, capture }) =>
+              heading(regionCode, marketName(regionCode, locale), captureDay(capture)),
+            )}
             {heading("gap", text("Chênh", "Gap"))}
           </tr>
         </thead>

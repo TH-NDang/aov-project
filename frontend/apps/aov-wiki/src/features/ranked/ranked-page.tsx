@@ -8,11 +8,14 @@ import { useId, useRef, useState } from "react"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { CatalogHeading } from "../../layout/catalog-heading"
+import { patchDayLabel } from "../../lib/patch-day-label"
 import { HERO_ROLES, type HeroRole } from "../../lib/hero-classifications"
 import { daysOnPatch, sortRankingRows, type RankingRow } from "../../lib/ranking-series"
 import { useHeroLinks } from "../../lib/use-hero-links"
 import { ComparePicker } from "./compare-picker"
 import { MetaMap } from "./meta-map"
+import { RankedAgreement } from "./ranked-agreement"
+import { RankedBlendPanel } from "./ranked-blend-panel"
 import { PatchedHeroes } from "./patched-heroes"
 import { RankedFace, RankedKinds, RankedTier } from "./ranked-hero"
 import { RankedFilterBar, RankedToolbar } from "./ranked-filters"
@@ -23,13 +26,13 @@ import { RankedMovers } from "./ranked-movers"
 import { RankedRows } from "./ranked-rows"
 import { ViewSwitch } from "../../components/view-switch"
 import { RankedTable } from "./ranked-table"
-import { useRanked } from "./use-ranked"
+import { ALL_MARKETS, useRanked } from "./use-ranked"
 import "./ranked-page.css"
 
 /**
  * The game's ranked board from Elite up (ADR-068): what a patch did to every hero's figures. The page reads from the
- * choice of the patch to what the patch changed, then to what moved most, then to the whole list. Everything chosen is in the
- * address, so a view can be shared.
+ * choice of the patch to what the patch changed, then to what moved most, then to the whole list. All regions together
+ * tell where they agree and where they do not instead. Everything chosen is in the address, so a view can be shared.
  */
 export function RankedPage() {
   const { locale } = useWikiContext()
@@ -40,7 +43,7 @@ export function RankedPage() {
   const list = useRef<HTMLElement>(null)
   const titleId = useId()
   const [opened, setOpened] = useState<string | null>(null)
-  const { params, set, series, comparison, comparisons, kinds, rows, region, markets } = ranked
+  const { params, set, series, comparison, comparisons, kinds, rows, region, markets, blend } = ranked
   const title = text("Đấu hạng", "Ranked")
 
   if (ranked.pending)
@@ -52,11 +55,23 @@ export function RankedPage() {
         <span className="wiki-skeleton wiki-ranked-waiting" />
       </div>
     )
+  const regions = markets.length > 1 && (
+    <ViewSwitch
+      label={text("Khu vực", "Region")}
+      options={[
+        ...markets.map((market) => ({ value: market.regionCode, label: marketName(market.regionCode, locale) })),
+        { value: ALL_MARKETS, label: text("Tất cả", "All") },
+      ]}
+      value={region}
+      onChange={(value) => set({ board: value, vs: null })}
+    />
+  )
   const latest = series?.snapshots[comparison?.after ?? series.snapshots.length - 1]
-  if (!series || !latest)
+  if (!series || !latest || (region === ALL_MARKETS && !blend))
     return (
       <div className="wiki-ranked">
-        <CatalogHeading title={title} />
+        <CatalogHeading title={title} tools={regions} />
+        {compact && regions}
         <div className="wiki-ranked-state wiki-mascot-state" role="status">
           <h2>
             {ranked.failed
@@ -69,17 +84,22 @@ export function RankedPage() {
             </button>
           ) : (
             <p>
-              {text(
-                "Số liệu sẽ hiện ở đây khi có lần cập nhật đầu tiên.",
-                "They will show here after the first update.",
-              )}
+              {region === ALL_MARKETS
+                ? text(
+                    "Các khu vực chưa có số liệu của cùng một phiên bản.",
+                    "The regions have no figures of the same version yet.",
+                  )
+                : text(
+                    "Số liệu sẽ hiện ở đây khi có lần cập nhật đầu tiên.",
+                    "They will show here after the first update.",
+                  )}
             </p>
           )}
         </div>
       </div>
     )
 
-  const views = RANKED_VIEWS.filter((view) => view !== "markets" || markets.length > 1)
+  const views = RANKED_VIEWS.filter((view) => view !== "markets" || blend)
   const view: RankedView = views.find((entry) => entry === params.get("view")) ?? "rates"
   const { sort, ascending } = readSort(params.get("sort"), view)
   const byChange = !!comparison && sort !== "tier" && params.get("by") === "change"
@@ -102,14 +122,6 @@ export function RankedPage() {
       snapshots={series.snapshots}
       titled={compact}
       onChoose={(key) => set({ vs: key === comparisons[0]!.key ? null : key })}
-    />
-  )
-  const regions = markets.length > 1 && (
-    <ViewSwitch
-      label={text("Khu vực", "Region")}
-      options={markets.map((market) => ({ value: market.regionCode, label: marketName(market.regionCode, locale) }))}
-      value={region}
-      onChange={(value) => set({ board: value, vs: null })}
     />
   )
   const filters = {
@@ -157,13 +169,37 @@ export function RankedPage() {
           label={text("Nguồn số liệu", "Where the figures come from")}
           facts={[
             { key: "rank", icon: <WikiIcon name="stats" size={14} />, value: text("Tinh Anh trở lên", "Elite and up") },
-            // On a phone the two days stand under the comparison already.
-            !(compact && comparison) && {
-              key: "captured",
-              icon: <WikiIcon name="season" size={14} />,
-              label: text("Số liệu ngày", "Figures of"),
-              value: day(latest),
+            blend?.patch && {
+              key: "version",
+              icon: <WikiIcon name="patch" size={14} />,
+              label: text("Phiên bản", "Version"),
+              value: text(
+                `Bản ${patchDayLabel(blend.patch.day, blend.patch.timeZone)}`,
+                `Version ${patchDayLabel(blend.patch.day, blend.patch.timeZone)}`,
+              ),
             },
+            blend && {
+              key: "blend",
+              value: text(
+                `Trung bình ${blend.markets.length} khu vực, mỗi nơi tính như nhau`,
+                `Average of ${blend.markets.length} regions, each counted alike`,
+              ),
+            },
+            !!blend?.behind.length && {
+              key: "behind",
+              value: text(
+                `${blend.behind.map((code) => marketName(code, locale)).join(", ")} chưa có số liệu của bản này`,
+                `No figures of this version yet: ${blend.behind.map((code) => marketName(code, locale)).join(", ")}`,
+              ),
+            },
+            // On a phone the two days stand under the comparison already.
+            !blend &&
+              !(compact && comparison) && {
+                key: "captured",
+                icon: <WikiIcon name="season" size={14} />,
+                label: text("Số liệu ngày", "Figures of"),
+                value: day(latest),
+              },
             !compact &&
               before && {
                 key: "before",
@@ -204,6 +240,7 @@ export function RankedPage() {
           }}
         />
       )}
+      {blend && <RankedAgreement blend={blend} links={links} compact={compact} onOpen={setOpened} />}
       <section ref={list} className="wiki-ranked-list" aria-labelledby={titleId}>
         <header className="wiki-ranked-head">
           <h2 id={titleId}>{text("Tất cả tướng", "All heroes")}</h2>
@@ -218,15 +255,8 @@ export function RankedPage() {
             compact={compact}
             onOpen={setOpened}
           />
-        ) : view === "markets" ? (
-          <RankedMarkets
-            rows={shown}
-            region={region}
-            markets={markets}
-            links={links}
-            compact={compact}
-            onOpen={setOpened}
-          />
+        ) : view === "markets" && blend ? (
+          <RankedMarkets rows={shown} markets={blend.markets} links={links} compact={compact} onOpen={setOpened} />
         ) : compact ? (
           <RankedRows rows={shown} sort={sort} links={links} kinds={kinds} onOpen={setOpened} />
         ) : (
@@ -253,7 +283,11 @@ export function RankedPage() {
                 <RankedTier row={hero} size={22} />
                 <RankedKinds kinds={kinds.get(hero.heroId)} />
               </header>
-              <RankedHeroPanel row={hero} ranked={ranked} compact={compact} path={links.get(hero.heroId)?.path} />
+              {blend ? (
+                <RankedBlendPanel row={hero} blend={blend} path={links.get(hero.heroId)?.path} />
+              ) : (
+                <RankedHeroPanel row={hero} ranked={ranked} compact={compact} path={links.get(hero.heroId)?.path} />
+              )}
             </>
           )}
         </DialogContent>

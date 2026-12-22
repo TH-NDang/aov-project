@@ -51,7 +51,6 @@ export interface RankingSeriesHero extends Record<RankingMeasure, Values> {
   heroId: string
   heroCode: string
   role: string | null
-  tier: (string | null)[]
 }
 
 export interface RankingMarket {
@@ -164,12 +163,12 @@ export interface RankingRow {
   /** Worked out from the three rates of the later capture, the same way in every market (ADR-069). */
   tier: TierReading | null
   tierMove: TierMove | null
-  /** The tier the game itself gives the hero, such as T0. */
-  gameTier: string | null
   now: Record<RankingMeasure, number | null>
   before: Record<RankingMeasure, number | null>
   /** Rates in percentage points, figures in percent of what they were; null when either capture lacks the value. */
   change: Record<RankingMeasure, number | null>
+  /** On a row that blends several markets (ranking-blend.ts), the hero's own row in each. */
+  markets?: ReadonlyMap<string, RankingRow>
 }
 
 const round = (value: number, digits: number) => Number(value.toFixed(digits))
@@ -180,33 +179,30 @@ export function measureChange(measure: RankingMeasure, before: number | null, no
   return before ? round(((now - before) / before) * 100, 1) : null
 }
 
-const measures = <T>(read: (measure: RankingMeasure) => T) =>
+/** Something for every measure. */
+export const measuresOf = <T>(read: (measure: RankingMeasure) => T) =>
   Object.fromEntries([...RANKING_RATES, ...RANKING_FIGURE_KEYS].map((key) => [key, read(key)])) as Record<
     RankingMeasure,
     T
   >
 
 /** Every hero on the later capture's board with what changed since the earlier one, if any. */
-export function rankingRows(
-  series: RankingSeries,
-  comparison?: Pick<RankingComparison, "before" | "after">,
-): RankingRow[] {
+export function rankingRows(series: RankingSeries, comparison?: { before?: number; after: number }): RankingRow[] {
   const after = comparison?.after ?? series.snapshots.length - 1
   const at = (values: Values, place: number | undefined) => (place === undefined ? null : (values[place] ?? null))
   return series.heroes
     .map((hero) => {
-      const now = measures((key) => at(hero[key], after))
-      const before = measures((key) => at(hero[key], comparison?.before))
+      const now = measuresOf((key) => at(hero[key], after))
+      const before = measuresOf((key) => at(hero[key], comparison?.before))
       return {
         heroId: hero.heroId,
         heroCode: hero.heroCode,
         role: hero.role,
         tier: rankedTier(now),
         tierMove: rankedTierMove(before, now),
-        gameTier: hero.tier[after] ?? null,
         now,
         before,
-        change: measures((key) => measureChange(key, before[key], now[key])),
+        change: measuresOf((key) => measureChange(key, before[key], now[key])),
       }
     })
     .filter((row) => RANKING_RATES.some((key) => row.now[key] !== null))

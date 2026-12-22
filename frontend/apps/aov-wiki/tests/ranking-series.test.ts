@@ -93,7 +93,6 @@ const hero = (heroCode: string, values: Partial<RankingSeriesHero>): RankingSeri
     heroId: `id-${heroCode}`,
     heroCode,
     role: null,
-    tier: none,
     winRate: none,
     pickRate: none,
     banRate: none,
@@ -109,10 +108,10 @@ const series = {
   markets: [],
   snapshots: taken("2026-12-09", "2026-12-16") as RankingSeries["snapshots"],
   heroes: [
-    hero("airi", { tier: ["T2", "T1"], winRate: [48, 51], pickRate: [5, 6], banRate: [1, 1.05] }),
-    hero("butterfly", { tier: ["T0", "T0"], winRate: [52, 50], pickRate: [9, 7], banRate: [30, 24] }),
-    hero("yan", { tier: ["T3", "T4"], winRate: [50, 40], pickRate: [0.2, 0.1], banRate: [0, 0] }),
-    hero("new", { tier: [null, "T1"], winRate: [null, 53], pickRate: [null, 4], banRate: [null, 60] }),
+    hero("airi", { winRate: [48, 51], pickRate: [5, 6], banRate: [1, 1.05] }),
+    hero("butterfly", { winRate: [52, 50], pickRate: [9, 7], banRate: [30, 24] }),
+    hero("yan", { winRate: [50, 40], pickRate: [0.2, 0.1], banRate: [0, 0] }),
+    hero("new", { winRate: [null, 53], pickRate: [null, 4], banRate: [null, 60] }),
     hero("gone", { winRate: [50, null] }),
   ],
 } satisfies RankingSeries
@@ -140,10 +139,10 @@ test("a hero hardly picked is no win rate mover, and small moves are none at all
   assert.deepEqual([codes(ban.up), codes(ban.down)], [[], ["butterfly"]])
 })
 
-test("a row carries the tier its rates give, its move, and the game's own tier beside it", () => {
+test("a row carries the tier its rates give and its move", () => {
   const [airi, butterfly, , joined] = rankingRows(series, { before: 0, after: 1 })
-  assert.deepEqual([airi!.tier?.tier, airi!.tierMove, airi!.gameTier], [3, { from: 4, to: 3 }, "T1"])
-  assert.deepEqual([butterfly!.tier?.tier, butterfly!.gameTier], [2, "T0"])
+  assert.deepEqual([airi!.tier?.tier, airi!.tierMove], [3, { from: 4, to: 3 }])
+  assert.equal(butterfly!.tier?.tier, 2)
   assert.equal(joined!.tierMove, null)
 })
 
