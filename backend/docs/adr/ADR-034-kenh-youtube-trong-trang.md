@@ -61,3 +61,13 @@ mỗi lần gọi danh sách là 1 đơn vị).
   cũ; bản mới thay vào khi đọc xong. Bản cũ chỉ được dùng tối đa 7 ngày (thông tin kênh) và 1 ngày (video); quá thời
   gian đó người xem đầu tiên phải chờ YouTube như trước. Đọc lại hỏng thì giữ bản cũ. Số đơn vị Data API không đổi vì
   việc đọc lại chỉ xảy ra khi có người xem.
+
+## Bổ sung 22/12/2026: danh sách trang cũng mượn ảnh của kênh
+
+- Trang chi tiết của một hồ sơ chưa có ảnh riêng đã mượn ảnh đại diện và ảnh bìa của kênh YouTube (14/12/2026), nhưng các
+  danh sách thì không, nên cùng một kênh có ảnh ở trang của nó mà chỉ hiện chữ cái đầu ở tab Trang của Bảng tin, ô tìm
+  kiếm, gợi ý theo dõi và danh sách đang theo dõi.
+- Giờ mọi chỗ vẽ hình của một hồ sơ (`ProfileMark`, thẻ tổ chức) dùng chung `usePagePictures`: ảnh riêng trước, thiếu thì
+  lấy của kênh. Các hồ sơ thiếu ảnh trên một màn hình gộp vào một lần gọi `GET /pages/youtube-channels?ids=`, và kênh nhận
+  được giữ làm lời đáp của khung kênh. Đang chờ thì ô hình để trơn; kênh không đọc được thì hiện chữ cái đầu như cũ.
+- Chỉ tổ chức, nhân sự và đội mượn ảnh; tuyển thủ vẫn vẽ áo đấu, hệ thống giải vẫn vẽ dấu của mình.

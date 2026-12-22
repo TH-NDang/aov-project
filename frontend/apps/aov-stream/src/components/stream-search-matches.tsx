@@ -13,6 +13,7 @@ import { useStreamLocale } from "./stream-locale"
 import { competitionStatus } from "../lib/competition-model"
 import { pageRoleOf } from "../lib/people-lists"
 import { videoThumbnail } from "../lib/post-media-model"
+import { usePagePictures } from "../lib/page-pictures"
 import { markMatch } from "../lib/search-model"
 import type { KindSection, SearchTab } from "../lib/use-search-kind-list"
 import type { Suggestion, SuggestionGroup, SuggestionKey, useSearchSuggestions } from "../lib/use-search-suggestions"
@@ -157,14 +158,14 @@ function SuggestionMeta({ suggestion, named }: { suggestion: Suggestion; named?:
 }
 
 /** The picture a card washes its back with: the logo, blurred, or for those without one the colour of the name. */
-function washOf(suggestion: Suggestion) {
+function washOf(suggestion: Suggestion, pageAvatar: string | null) {
   switch (suggestion.kind) {
     case "TEAM":
       return suggestion.item.imageUrl || suggestion.item.imageDarkUrl
     case "COMPETITION":
       return suggestion.entry.content.tournament.logoUrl || suggestion.entry.content.tournament.logoDarkUrl
     case "PAGE":
-      return suggestion.profile.content?.avatarUrl
+      return pageAvatar
     case "POST":
       return null
     default:
@@ -189,7 +190,8 @@ function TopMatch({
   onHover,
 }: { suggestion: Suggestion; search: string } & OptionProps) {
   const { text } = useStreamLocale()
-  const wash = washOf(suggestion)
+  const page = usePagePictures(suggestion.kind === "PAGE" ? suggestion.profile : null)
+  const wash = washOf(suggestion, page.avatarUrl)
   const kind = suggestion.kind === "PAGE" ? suggestion.profile.kind : suggestion.kind
   const role = suggestion.kind === "PAGE" ? pageRoleOf(suggestion.profile) : null
   const kindName =

@@ -9,6 +9,7 @@ import { ApiError } from "../../../lib/api-client"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { useFollowedIds } from "../../../lib/community-queries"
+import { usePagePictures } from "../../../lib/page-pictures"
 import { ProfileCard } from "./profile-card"
 
 /** Teams an organization owns, read a page at a time. */
@@ -37,6 +38,7 @@ export function TeamOrganization({ organizationId }: { organizationId: string })
     queryFn: () => communityApi.pageByAddress(organizationId),
     retry: false,
   })
+  const { avatarUrl } = usePagePictures(query.data)
   if (query.isError && !(query.error instanceof ApiError && query.error.status === 404))
     return (
       <p className="cp-meta" role="alert">
@@ -52,7 +54,7 @@ export function TeamOrganization({ organizationId }: { organizationId: string })
     <ul className="pf-teams" aria-label={text("Tổ chức chủ quản", "Parent organization")}>
       <li>
         <Link to={`/pages/${organization.code}`}>
-          {organization.content.avatarUrl && <img src={organization.content.avatarUrl} alt="" />}
+          {avatarUrl && <img src={avatarUrl} alt="" />}
           {organization.content.name}
         </Link>
         <span>{text("Tổ chức chủ quản", "Parent organization")}</span>

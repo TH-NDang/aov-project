@@ -5,6 +5,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
+import { usePagePictures } from "../../../lib/page-pictures"
 import { pageReferenceKey, plainReferences } from "../../../lib/reference-model"
 import { pageSummary } from "../../../lib/stream-head"
 import { regionKey, regionName } from "../../../components/community-ui"
@@ -194,13 +195,14 @@ function CircuitChannelOrganization({ id }: { id: string }) {
     queryKey: communityKeys.publicPage(id),
     queryFn: () => communityApi.page(id),
   })
+  const { avatarUrl } = usePagePictures(organization.data)
   if (organization.isPending) return <span role="status">{text("Đang tải…", "Loading…")}</span>
   if (organization.isError || organization.data.kind !== "ORGANIZATION")
     return <span>{text("Chưa được công bố", "Not published yet")}</span>
   const profile = organization.data
   return (
     <Link className="cp-organizer" to={`/pages/${profile.code}`}>
-      {profile.content?.avatarUrl && <img src={profile.content.avatarUrl} alt="" />}
+      {avatarUrl && <img src={avatarUrl} alt="" />}
       {profile.content?.name || profile.code}
     </Link>
   )
