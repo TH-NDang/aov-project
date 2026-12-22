@@ -115,7 +115,8 @@ export default function BuildPage() {
   const intro = {
     title: text(...SECTION_NAMES.builds!),
     count: hero?.name,
-    corner: <WikiVersionPicker appearance="pill" />,
+    // Builds are recorded at released versions only.
+    corner: <WikiVersionPicker appearance="pill" testBuilds={false} />,
     wide,
   }
 
