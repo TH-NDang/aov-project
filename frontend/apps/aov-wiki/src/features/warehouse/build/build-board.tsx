@@ -95,7 +95,8 @@ function ItemSlot({
 
 /**
  * The build at a glance, as the game's loadout lays it out, and the way into each of its parts: the item slots
- * themselves, then enchantments, arcana, talent and the overview of it all. A part opens under the board.
+ * themselves, then enchantments, arcana and talent. A part opens under the board. The overview reads them all, so its way
+ * in stands at the head of the board, not among the parts.
  */
 export function BuildBoard({
   query,
@@ -151,15 +152,33 @@ export function BuildBoard({
   return (
     <div className="wiki-build-board" role="group" aria-label={text("Các phần của build", "Parts of the build")}>
       <div className="wiki-build-board-items" data-open={part === "items" || undefined} data-under-header>
-        <button
-          type="button"
-          className="wiki-build-part-name"
-          aria-pressed={part === "items"}
-          aria-controls={BUILD_PANEL_ID}
-          onClick={() => onPart("items")}
-        >
-          {label("items", `${filled}/${items.length}`)}
-        </button>
+        <div className="wiki-build-board-head">
+          <button
+            type="button"
+            className="wiki-build-part-name"
+            aria-pressed={part === "items"}
+            aria-controls={BUILD_PANEL_ID}
+            onClick={() => onPart("items")}
+          >
+            {label("items", `${filled}/${items.length}`)}
+          </button>
+          {gold > 0 && (
+            <span className="wiki-build-gold">
+              <GameCurrencyIcon currency="gold" size={18} />
+              {formatGameNumber(gold)}
+              <span className="sr-only">{text(" vàng", " gold")}</span>
+            </span>
+          )}
+          <button
+            type="button"
+            className="wiki-build-whole"
+            aria-pressed={part === "overview"}
+            aria-controls={BUILD_PANEL_ID}
+            onClick={() => onPart("overview")}
+          >
+            {text(...PART_NAMES.overview)}
+          </button>
+        </div>
         <ol className="wiki-build-slots" aria-label={text("Sáu ô đồ", "Six item slots")}>
           {items.map((code, at) => (
             <ItemSlot
@@ -197,17 +216,6 @@ export function BuildBoard({
             <Socket entry={spell} kind="spells" />
             <span className="wiki-build-part-word">
               {spell ? warehouseName(spell, locale) : text("Chưa chọn", "None")}
-            </span>
-          </>,
-        )}
-        {cell(
-          "overview",
-          undefined,
-          <>
-            <GameCurrencyIcon currency="gold" size={20} />
-            <span className="wiki-build-part-gold">
-              {formatGameNumber(gold)}
-              <span className="sr-only">{text(" vàng", " gold")}</span>
             </span>
           </>,
         )}
