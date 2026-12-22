@@ -716,7 +716,9 @@ class Screen:
     def _team(self, c: int) -> dict:
         out = {}
         for key in WORDS:
-            value = _settled([f["teams"][c].get(key) for f in self.frames if key in f.get("shows", KEYS)])
+            # Towers and objectives stand on every frame that shows team rows; only a page's own fields vary.
+            value = _settled([f["teams"][c].get(key) for f in self.frames
+                              if key not in KEYS or key in f.get("shows", KEYS)])
             if value is not None:
                 out[key] = value
         return out

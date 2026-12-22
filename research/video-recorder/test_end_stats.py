@@ -115,6 +115,11 @@ class ScreenTest(unittest.TestCase):
         zet = next(p for p in result["players"] if p["playerId"] == "r2")
         self.assertEqual((zet["side"], zet["kills"], zet["assists"], zet["damageDealt"]), ("RED", 0, 8, 112000))
 
+    def test_the_frames_give_each_side_its_towers_and_objectives(self):
+        result = self.settle(screen(), screen())
+        self.assertEqual((result["sides"]["BLUE"]["towers"], result["sides"]["RED"]["towers"]), (5, 8))
+        self.assertEqual(result["sides"]["BLUE"]["dragons"], 2)
+
     def test_one_name_read_badly_names_the_one_seated_player_left(self):
         left = [("ADONIS", (0, 3, 4), "27k", "54k"), ("VXQQW", (5, 1, 2), "81k", "94k")] + LEFT[2:]
         s = end_stats.Screen(PEOPLE, {"BLUE": [f"b{i}" for i in range(5)]})
