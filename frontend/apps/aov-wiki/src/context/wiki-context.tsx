@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query"
 import { warehouseListPath, wikiScopeHref, wikiSection } from "../lib/wiki-catalog"
 import { readBrowsingPreferences, saveBrowsingPreferences } from "../lib/browsing-preferences"
 import { isWikiLocale } from "@aov/ui/lib/wiki-routes"
+import { testBuildPatch } from "../lib/test-build"
+import { testServerQuery } from "../lib/updates-api"
 import { catalogContextQuery, regionsQuery } from "./wiki-context-api"
 import { useWikiAddress } from "./wiki-address"
 import { localeText, marketName } from "@aov/ui/lib/locale-text"
@@ -34,6 +36,8 @@ export interface WikiPatch {
   regionalDate?: string | null
   unknownDate?: boolean
   isCurrent: boolean
+  /** Set for a patch still on the game's test server, which no list of released versions holds (ADR-052). */
+  onTest?: boolean
 }
 export interface WikiSeason {
   id: string
@@ -133,6 +137,14 @@ function useWikiState() {
   }, [locale])
   const markets = useQuery(regionsQuery)
   const context = useQuery({ ...catalogContextQuery(region, locale), select: normalizeOptions })
+  // An address can name a patch that is still on the test server; the list of released versions does not hold it.
+  const released = context.data?.patches.find((patch) => patch.id === patchVariantId)
+  const seeksTestBuild = !!patchVariantId && context.isSuccess && !released
+  const testServer = useQuery({ ...testServerQuery({ region, locale }), enabled: seeksTestBuild })
+  const testBuild = useMemo(() => {
+    const release = seeksTestBuild ? testServer.data?.find((patch) => patch.variantId === patchVariantId) : undefined
+    return release && testBuildPatch(release, context.data?.currentRulesetId ?? "")
+  }, [seeksTestBuild, testServer.data, patchVariantId, context.data?.currentRulesetId])
   // The language is kept even before the markets arrive: it decides where `/` and older addresses lead. A market is kept
   // only once the API offers it.
   useEffect(() => {
@@ -223,7 +235,16 @@ function useWikiState() {
     href,
     link,
     options: context.data,
-    optionsPending: context.isPending,
+    /**
+     * The one version the page is read at: the version its address names, released or still on the test server, or the
+     * version in force. None while a whole season is read, or when the address names a version the market does not have.
+     */
+    shownPatch: patchVariantId
+      ? (released ?? testBuild)
+      : seasonId
+        ? undefined
+        : context.data?.patches.find((patch) => patch.isCurrent),
+    optionsPending: context.isPending || (seeksTestBuild && testServer.isPending),
     optionsError: context.error,
     retryOptions: context.refetch,
     regions,

@@ -5,6 +5,7 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiContext, wikiText } from "../context/wiki-context"
 import { patchDayLabel } from "../lib/patch-day-label"
+import { patchNotesPath } from "../lib/test-build"
 import { ChangeKindMark } from "./change-tag"
 import { WikiIcon } from "./wiki-icon"
 import { WikiImage } from "./wiki-image"
@@ -32,14 +33,17 @@ export function groupedChanges<T extends ChangedSubject>(entries: readonly T[], 
  * a season is read without a version. `short` names only the version or the season, for a line that adds its count.
  */
 export function PatchChangesTitle({ short = false }: { short?: boolean }) {
-  const { locale, patchVariantId, seasonId, options, region, regions } = useWikiContext()
+  const { locale, patchVariantId, seasonId, options, region, regions, shownPatch: patch } = useWikiContext()
   const wholeSeason = !!seasonId && !patchVariantId
-  const patch = options?.patches.find((item) => (patchVariantId ? item.id === patchVariantId : item.isCurrent))
   const season = options?.seasons.find((item) => item.id === seasonId)?.displayName
   const day = patch?.regionalDate
   if (wholeSeason && short)
     return season ? wikiText(locale, `Mùa ${season}`, `Season ${season}`) : wikiText(locale, "Mùa này", "This season")
   if (wholeSeason) return wikiText(locale, `Thay đổi trong mùa ${season ?? ""}`, `Changed in ${season ?? "the season"}`)
+  if (patch?.onTest)
+    return short
+      ? wikiText(locale, "Bản thử nghiệm", "Test build")
+      : wikiText(locale, "Thay đổi ở bản thử nghiệm", "Changed in the test build")
   if (!day && short) return wikiText(locale, "Bản này", "This version")
   if (!day) return wikiText(locale, "Thay đổi ở bản này", "Changed in this version")
   return (
@@ -56,10 +60,9 @@ export function PatchChangesTitle({ short = false }: { short?: boolean }) {
 
 /** Where the full notes of the changes on screen are: the season's list of versions, or the version's own notes. */
 export function usePatchNotesPath() {
-  const { patchVariantId, seasonId, options } = useWikiContext()
+  const { patchVariantId, seasonId, shownPatch } = useWikiContext()
   if (seasonId && !patchVariantId) return "/updates"
-  const patch = options?.patches.find((item) => (patchVariantId ? item.id === patchVariantId : item.isCurrent))
-  return patch ? `/updates/${patch.code}` : undefined
+  return shownPatch && patchNotesPath(shownPatch)
 }
 
 /** A change kind as readers see it: its mark and its name. */
