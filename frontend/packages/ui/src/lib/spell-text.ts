@@ -35,15 +35,13 @@ function withoutCooldown(text: string, seconds: number | null | undefined) {
 
 /** The sentence on how a talent keeps its charges, dropped only when it says the very numbers the entry records. */
 function withoutCharges(text: string, content: SpellCharges) {
-  if (!spellKeepsCharges(content) || content.chargeRechargeSeconds == null) return text
-  return text.replace(
-    new RegExp(
-      `\\s*(?:Mỗi ${content.chargeRechargeSeconds} giây dự trữ 1 lần, tối đa dự trữ ${content.maxCharges} lần` +
-        `|Stores a charge every ${content.chargeRechargeSeconds} seconds, up to ${content.maxCharges} charges)\\.`,
-      "iu",
-    ),
-    "",
-  )
+  const { chargeRechargeSeconds: seconds, maxCharges } = content
+  if (!spellKeepsCharges(content) || seconds == null) return text
+  const sentences = [
+    `Mỗi ${seconds} giây dự trữ 1 lần, tối đa dự trữ ${maxCharges} lần`,
+    `Stores a charge every ${seconds} seconds, up to ${maxCharges} charges`,
+  ]
+  return text.replace(new RegExp(`\\s*(?:${sentences.join("|")})\\.`, "iu"), "")
 }
 
 /**
