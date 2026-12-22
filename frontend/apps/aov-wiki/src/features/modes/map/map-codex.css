@@ -84,9 +84,10 @@
     grid-template-columns: repeat(var(--half), minmax(0, 1fr));
   }
 }
+/* A monster without later forms gets a taller picture instead of a hole under it. */
 .wiki-map-codex-epics > li {
   display: grid;
-  align-content: start;
+  grid-template-rows: 1fr;
   gap: 4px;
 }
 .wiki-map-codex-epic,
@@ -101,6 +102,7 @@
   transition: border-color 160ms ease-out;
 }
 .wiki-map-codex-epic {
+  align-self: stretch;
   aspect-ratio: 5 / 4;
 }
 .wiki-map-codex-tile {
