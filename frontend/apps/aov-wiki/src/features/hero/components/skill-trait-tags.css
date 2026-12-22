@@ -1,11 +1,10 @@
 /*
- * The traits of the ability being read: small tags in the colour of their group, each opening the heroes that share
- * it.
+ * What the ability being read gives: words after the trait's mark, each opening the heroes that share it.
  */
 .wiki-skill-traits {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 6px 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -14,28 +13,23 @@
   display: contents;
 }
 .wiki-skill-traits button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 32px;
-  padding: 3px 9px;
-  border: 1px solid color-mix(in srgb, var(--wiki-trait-colour) 38%, transparent);
-  border-radius: var(--aov-radius-control);
-  background: color-mix(in srgb, var(--wiki-trait-colour) 9%, var(--aov-surface));
   font: var(--wiki-type-meta);
   color: var(--aov-text);
   cursor: pointer;
 }
+/* The words are a line tall; a finger gets the usual room round them. */
+.wiki-skill-traits button::after {
+  content: "";
+  position: absolute;
+  inset: -8px -6px;
+}
 .wiki-skill-traits button > svg {
   flex: none;
-  color: var(--wiki-trait-colour);
-}
-.wiki-skill-traits button:hover {
-  border-color: var(--wiki-trait-colour);
-}
-.wiki-skill-traits button:focus-visible {
-  outline: 2px solid var(--wiki-trait-colour);
-  outline-offset: 2px;
+  color: var(--aov-muted);
 }
 .wiki-skill-trait-name {
   font-weight: 600;
@@ -43,8 +37,8 @@
 .wiki-skill-trait-note {
   color: var(--aov-muted);
 }
-@media (max-width: 899.98px) {
-  .wiki-skill-traits button {
-    min-height: 40px;
+@media (hover: hover) {
+  .wiki-skill-traits button:hover > svg {
+    color: var(--aov-text);
   }
 }

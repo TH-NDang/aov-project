@@ -25,7 +25,7 @@
 .wiki-change-groups {
   display: grid;
   min-width: 0;
-  gap: 20px;
+  gap: 12px;
 }
 .wiki-change-group {
   min-width: 0;
@@ -67,16 +67,22 @@
   height: 100%;
   object-fit: cover;
 }
+/* The heading is the way to the whole ability: the chevron says so, a line only while pointed at. */
 .wiki-change-skill-link {
-  font: var(--wiki-type-meta);
   display: inline-flex;
+  min-width: 0;
   min-height: 36px;
-  flex: none;
   align-items: center;
-  gap: 4px;
-  color: var(--aov-text);
+  gap: 10px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   text-decoration: none;
-  white-space: nowrap;
+}
+.wiki-change-skill-link > svg {
+  flex: none;
+  margin-left: -4px;
+  color: var(--aov-muted);
 }
 .wiki-change-skill-link:is(:hover, :focus-visible) {
   text-decoration: underline;
@@ -85,10 +91,10 @@
 .wiki-change-list {
   display: grid;
   min-width: 0;
-  gap: 14px;
+  gap: 8px;
 }
 .wiki-change-group-head + .wiki-change-list {
-  margin-top: 8px;
+  margin-top: 2px;
 }
 .wiki-change-list > li {
   display: grid;
@@ -120,27 +126,6 @@
   margin-right: 10px;
   vertical-align: -3px;
 }
-/* Before is quiet and after is strong; neither row is filled or coloured. */
-.wiki-change-compare {
-  display: grid;
-  gap: 2px;
-}
-.wiki-change-compare > div {
-  font: var(--wiki-type-body);
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  align-items: baseline;
-  gap: 8px;
-}
-.wiki-change-compare dt {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-change-compare dd {
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
 /* One term of a formula keeps its words together; the line breaks before the next operator instead. */
 .wiki-change-term {
   display: inline-block;
@@ -150,21 +135,25 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 8px;
+  gap: 0 8px;
   font-variant-numeric: tabular-nums;
 }
 .wiki-change-list .wiki-change-values {
+  max-width: none;
   color: var(--aov-text);
 }
-.wiki-change-compare [data-side="before"] dd,
 .wiki-change-old,
 .wiki-change-arrow {
   color: var(--aov-muted);
 }
-.wiki-change-compare [data-side="after"] dd,
 .wiki-change-new {
+  display: flex;
+  gap: 8px;
   color: var(--aov-text);
   font-weight: 600;
+}
+.wiki-change-arrow {
+  font-weight: 400;
 }
 .wiki-rank-toggle {
   font: var(--wiki-type-meta);
@@ -236,12 +225,10 @@
  * change marks read, so a shorter cooldown is red like more damage.
  */
 .wiki-change-rank-table tr[data-side="after"] td[data-effect="BUFF"],
-.wiki-change-compare dd[data-effect="BUFF"],
 .wiki-change-new[data-effect="BUFF"] {
   color: var(--aov-danger);
 }
 .wiki-change-rank-table tr[data-side="after"] td[data-effect="NERF"],
-.wiki-change-compare dd[data-effect="NERF"],
 .wiki-change-new[data-effect="NERF"] {
   color: var(--aov-success);
 }
@@ -310,6 +297,29 @@
   .wiki-change-group-head + .wiki-change-list {
     padding-left: 42px;
   }
+  /* A field and its change on one line: the name in a column of its own, so the numbers start under each other. */
+  .wiki-change-list > li[data-pair] {
+    grid-template-columns: 208px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 2px 12px;
+  }
+  .wiki-change-list > li[data-pair] > .wiki-change-head {
+    display: contents;
+  }
+  /* Its mark alone, so a formula and what it became keep to one line. */
+  .wiki-change-list > li[data-pair] .wiki-rank-toggle {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: start;
+    margin-block: -7px;
+    padding-inline: 8px;
+    font-size: 0;
+    gap: 0;
+  }
+  .wiki-change-list > li[data-pair] > .wiki-change-values {
+    grid-row: 1;
+    grid-column: 2;
+  }
 }
 @media (max-width: 899.98px) {
   .wiki-change-skill-art {
@@ -319,7 +329,6 @@
   .wiki-change-group-head h4 {
     gap: 8px;
   }
-  .wiki-change-skill-link,
   .wiki-rank-toggle {
     min-height: 36px;
   }

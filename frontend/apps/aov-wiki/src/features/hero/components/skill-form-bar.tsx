@@ -52,11 +52,7 @@ export function SkillFormBar({
           </button>
         ))}
       </div>
-      {condition && (
-        <VariantCondition kind="FORM" lead={text("Vào dạng", "Enter")}>
-          {rich(condition)}
-        </VariantCondition>
-      )}
+      {condition && <VariantCondition lead={text("Vào dạng", "Enter")}>{rich(condition)}</VariantCondition>}
     </div>
   )
 }

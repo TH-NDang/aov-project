@@ -131,7 +131,8 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   bằng vàng trong game. Mọi thứ khác là xám: liên kết và nút chữ dùng chữ sáng (`--aov-text`, gạch chân khi rê chuột),
   biểu tượng nhỏ `--aov-muted`, nhãn `--aov-text-soft`, số liệu `--aov-text`, vòng focus `--wiki-edge-bright`. Không có
   quầng sáng, vệt sáng mờ hay nền loang vàng; tia lửa bay trên ảnh tướng đã bỏ. Màu là dữ liệu game vẫn giữ màu riêng
-  (loại thay đổi, nhóm đặc tính, phe, màu đá, nền bản đồ); loại "mới" của bản cập nhật nay là chữ sáng chứ không vàng.
+  (loại thay đổi, phe, màu đá, nền bản đồ); loại "mới" của bản cập nhật nay là chữ sáng chứ không vàng. Icon của
+  đặc tính không có màu riêng (chủ dự án, 22/12/2026).
 - Ngoại lệ của Wiki (quyết định của chủ dự án, 26/11/2026, làm đơn giản ngày 19/12/2026): Wiki dùng khung vát góc kiểu
   game (`apps/aov-wiki/src/styles/game-frame.css`, component `GameFrame`), nhưng từ 19/12/2026 khung chỉ còn hình vát góc,
   một đường viền xám mảnh 1px và nền phẳng: không còn đường viền trong thứ hai, viên đá giữa cạnh, vành chuyển màu hay
@@ -222,14 +223,25 @@ Tên symbol giữ nguyên, nên chỉ số của tướng, đánh giá tướng 
 đừng vẽ thêm bản có màu. `termIcon(term)` chọn hình cho một thuật ngữ: hình đã chọn lưu dạng `glyph:<tên>` trong trường
 `icon`, không chọn thì theo mặc định của thuật ngữ đó.
 
+Đặc tính của tướng (Lướt, Hồi máu, Khống chế cứng…) mỗi cái một hình riêng trong `heroTraitIcons`
+(`packages/ui/src/components/hero-trait-icons.tsx`), dùng ở Wiki và Admin. Đặc tính trùng với một thuật ngữ hay chỉ số thì
+lấy đúng hình của nó (sát thương chuẩn, hồi máu, hút máu, lá chắn, choáng, kháng hiệu ứng); không đặc tính nào mượn hình
+của một chỉ số nghĩa khác, như giáp cho hồi máu hay tốc chạy cho lướt (chủ dự án, 22/12/2026). Các hình còn lại nằm trong
+sprite `packages/ui/src/assets/trait-art.svg`, chép từ Game Icons theo tên; bốn hình ghép từ bộ đó (`over-wall`,
+`team-heal`, `team-shield`, `team-boost`) và `no-mana` tự vẽ. `heroTraitGroupIcons` chỉ còn cho tiêu đề nhóm ở Admin.
+
 Loại thay đổi của một phiên bản dùng chung `changeKindIcons` (`packages/ui/src/components/change-kind-icons.tsx`) ở Wiki
 và Admin: icon nét của Lucide, riêng "mới" là ngôi sao rơi `falling-star` của Game Icons. Tăng sức mạnh `TrendingUp`,
 giảm `TrendingDown`, điều chỉnh `SlidersVertical`, cân bằng `Scale`, làm lại `Hammer`, sửa lỗi `BugOff`, gỡ bỏ `Minus`;
 Admin thêm `PencilLine` cho chỉnh sửa và `Database` cho lần nhập dữ liệu. Wiki đặt dấu trong một vòng tròn nền nhạt cùng
 màu (`ChangeKindMark` trong `apps/aov-wiki/src/components/change-tag.tsx`): đỏ cho tăng, xanh lá cho giảm, cam cho làm
 lại, vàng cho mới (Wiki từ 19/12/2026: chữ sáng, vì vàng chỉ dành cho thứ đang chọn), xanh dương cho điều chỉnh, đỏ cho gỡ bỏ. Icon lấy cỡ tròn số điểm ảnh để nét không nhòe. `ChangeTag`
-đặt dấu đó trước một chữ ngắn người chơi dùng (Buff, Nerf, Tweak, Fix, Rework, New), `ChangeTally` ghi nhiều loại kèm số
-lượng. Màu theo `patchChangeTone` trong `lib/change-kinds.ts`.
+đặt dấu đó trước một chữ ngắn theo ngôn ngữ người đọc (từ 22/12/2026), không lẫn hai thứ tiếng trên một trang: tiếng Việt
+là tên loại theo bảng thuật ngữ (Mới, Làm lại, Cân bằng, Điều chỉnh, Sửa lỗi, Đã gỡ), riêng tăng và giảm sức mạnh rút
+thành Tăng, Giảm; tiếng Anh là chữ người chơi dùng (New, Rework, Buff, Nerf, Balance, Tweak, Fix, Removed). Chữ và
+lời giải thích nằm ở `apps/aov-wiki/src/lib/change-short-word.ts`. Rê chuột lên nhãn hiện tên đầy đủ và một câu nói
+nghĩa. `ChangeTally` ghi nhiều loại kèm số lượng; ở tiêu đề dải thay đổi (trên điện thoại là dòng ngay trên dải) nó là
+một nút có dấu (i), bấm vào hiện nghĩa của mọi nhãn trong đó. Màu theo `patchChangeTone` trong `lib/change-kinds.ts`.
 
 Ảnh của trang bị, phù hiệu, ngọc và phụ trợ luôn nằm trong ổ của loại đó, `GearFrame`
 (`@aov/ui/components/gear-frame`, `GearReferenceIcon` cho một tham chiếu), ở cả Wiki, Stream và Admin: trang bị là ô

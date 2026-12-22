@@ -11,6 +11,9 @@ import { shelfState, type FirstLoad } from "./shelf-state"
 import { SideSteps } from "./side-steps"
 import { useSideScroll, type SideScroll } from "./use-side-scroll"
 
+/** Why a video shows the chosen hero as it no longer is; null for one that still holds. */
+type Outdated = (video: LibraryVideo) => string | null
+
 /** A shelf's heading: its name, how many it holds, the buttons of its row and the way to all of them. */
 function ShelfHead({
   title,
@@ -153,6 +156,7 @@ export function ShortsShelf({
   shorts,
   load,
   faces,
+  outdated,
   onAll,
   onOpen,
 }: {
@@ -161,6 +165,7 @@ export function ShortsShelf({
   shorts: readonly LibraryVideo[]
   load: FirstLoad
   faces: Map<string, HeroFace>
+  outdated: Outdated
   onAll?: () => void
   onOpen: (video: LibraryVideo) => void
 }) {
@@ -182,7 +187,12 @@ export function ShortsShelf({
     <Rail title={title} total={total} shape="tall" onAll={onAll}>
       {shorts.map((video) => (
         <li key={video.id}>
-          <OfficialShortCard video={video} faces={facesOf(faces, video.heroIds)} onOpen={onOpen} />
+          <OfficialShortCard
+            video={video}
+            faces={facesOf(faces, video.heroIds)}
+            outdated={!!outdated(video)}
+            onOpen={onOpen}
+          />
         </li>
       ))}
     </Rail>
@@ -282,6 +292,7 @@ export function VideoGrid({
   shape,
   faces,
   query,
+  outdated,
   showCategory,
   empty,
   onOpen,
@@ -290,6 +301,7 @@ export function VideoGrid({
   shape: "tall" | "wide"
   faces: Map<string, HeroFace>
   query: PagedList
+  outdated: Outdated
   showCategory?: boolean
   empty: ReactNode
   onOpen: (video: LibraryVideo) => void
@@ -335,12 +347,18 @@ export function VideoGrid({
             {part.videos.map((video) => (
               <li key={video.id}>
                 {shape === "tall" ? (
-                  <OfficialShortCard video={video} faces={facesOf(faces, video.heroIds)} onOpen={onOpen} />
+                  <OfficialShortCard
+                    video={video}
+                    faces={facesOf(faces, video.heroIds)}
+                    outdated={!!outdated(video)}
+                    onOpen={onOpen}
+                  />
                 ) : (
                   <OfficialVideoCard
                     video={video}
                     faces={facesOf(faces, video.heroIds)}
                     showCategory={showCategory}
+                    outdated={!!outdated(video)}
                     layout={wide ? "card" : "row"}
                     onOpen={onOpen}
                   />

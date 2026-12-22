@@ -5,6 +5,8 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { WikiIcon } from "../wiki-icon"
 import { scrollFade } from "../scroll-fade"
+import { OutdatedMark } from "./outdated-mark"
+import { OUTDATED_NAME } from "./outdated-videos"
 import { VideoPlayer, VideoThumbnail } from "./video-player"
 import {
   formatDuration,
@@ -89,6 +91,7 @@ export function VideoTheater({
   heading,
   patchName,
   label,
+  outdated,
   onSelect,
   onClose,
 }: {
@@ -98,6 +101,8 @@ export function VideoTheater({
   patchName?: (video: PublicVideo) => ReactNode
   /** What kind of video a row is; the purpose an editor gave it when left out. */
   label?: (video: PublicVideo) => string
+  /** Why a video shows its hero as it no longer is, or null; those are gathered under a heading of their own. */
+  outdated?: (video: PublicVideo) => string | null
   onSelect: (video: PublicVideo) => void
   onClose: () => void
 }) {
@@ -114,8 +119,11 @@ export function VideoTheater({
 
   // The list is shown gathered by kind and played in that order, so the steps follow the rows on screen.
   const groups = useMemo(
-    () => kindGroups(playlist, (row) => label?.(row) ?? purposeLabel(row.purpose, locale)),
-    [playlist, label, locale],
+    () =>
+      kindGroups(playlist, (row) =>
+        outdated?.(row) ? text(...OUTDATED_NAME) : (label?.(row) ?? purposeLabel(row.purpose, locale)),
+      ),
+    [playlist, label, outdated, locale, text],
   )
   const ordered = useMemo(() => groups.flatMap((group) => group.videos), [groups])
   const { index, previous, next } = neighbours(ordered, shown?.id)
@@ -155,6 +163,7 @@ export function VideoTheater({
       <WikiIcon name={forward ? "chevronRight" : "chevronLeft"} size={16} />
     </button>
   )
+  const reason = shown ? outdated?.(shown) : null
   const shownKind = shown ? (label?.(shown) ?? purposeLabel(shown.purpose, locale)) : ""
 
   return (
@@ -251,6 +260,12 @@ export function VideoTheater({
                   />
                 </div>
               </DialogDescription>
+              {reason && (
+                <p className="wiki-video-theater-old">
+                  <OutdatedMark />
+                  <span>{reason}</span>
+                </p>
+              )}
               {shown.note && <p className="wiki-video-theater-note">{shown.note}</p>}
               <a className="wiki-video-theater-open" href={videoWatchUrl(shown)} target="_blank" rel="noreferrer">
                 <WikiIcon name="external" size={14} />

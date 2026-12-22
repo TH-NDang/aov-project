@@ -25,6 +25,8 @@ interface FeedbackProps {
   revision?: string
   /** `link` draws the trigger as one more link of a list of links, with its name: the footer's. */
   variant?: "icon" | "link"
+  /** Where the icon stands: in the `corner` of a card with the text running round it, or in the `head` of a section. */
+  place?: "corner" | "head"
   fields?: { label: string; value: string; multiline?: boolean }[]
   onCloseInline?: () => void
 }
@@ -71,6 +73,7 @@ function Feedback({
   identity,
   revision,
   variant = "icon",
+  place,
   fields = [],
   onCloseInline,
   path,
@@ -339,6 +342,7 @@ function Feedback({
             type="button"
             className="wiki-feedback-trigger"
             data-variant={variant}
+            data-place={place}
             aria-label={target ? `${title}: ${target}` : title}
           >
             <WikiIcon name="feedback" size={17} />

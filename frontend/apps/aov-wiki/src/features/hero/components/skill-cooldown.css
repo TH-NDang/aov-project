@@ -1,36 +1,38 @@
 /*
- * The cooldown chip among the ability's facts: it looks like its neighbours with a slider mark at its end, which says
- * it opens. A reduction in use shows as a small accent badge with the percentage.
+ * The cooldown among the ability's facts: words like its neighbours with a slider mark at their end, which says they
+ * open. A reduction in use shows as a small accent badge with the percentage.
  */
 .wiki-cooldown-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 7px 4px 9px;
-  border: 1px solid transparent;
-  border-radius: var(--aov-radius-control);
-  background: var(--aov-bg);
-  color: var(--aov-text-soft);
+  color: var(--aov-text);
   font: inherit;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition:
-    border-color 0.15s,
-    color 0.15s;
+}
+/* The words are a line tall; a finger gets the usual room round them. */
+.wiki-cooldown-chip::after {
+  content: "";
+  position: absolute;
+  inset: -10px -8px;
+}
+.wiki-cooldown-chip > small {
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--aov-muted);
 }
 .wiki-cooldown-chip > svg {
   flex: none;
   color: var(--aov-muted);
+  transition: color 0.15s;
 }
 @media (hover: hover) {
-  .wiki-cooldown-chip:hover {
-    border-color: var(--aov-line-strong);
+  .wiki-cooldown-chip:hover > svg {
     color: var(--aov-text);
   }
-}
-.wiki-cooldown-chip[data-state="open"] {
-  border-color: var(--wiki-edge-bright);
-  color: var(--aov-text);
 }
 .wiki-cooldown-chip[data-state="open"] > svg,
 .wiki-cooldown-chip[data-reduced] > svg {

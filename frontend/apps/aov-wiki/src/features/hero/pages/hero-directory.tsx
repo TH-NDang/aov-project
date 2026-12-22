@@ -16,6 +16,7 @@ import {
 import { heroFormPath } from "../../../lib/hero-forms"
 import { changedHeroArt } from "../../../lib/published-change-subjects"
 import { testNotesPlace } from "../../../lib/test-build"
+import { useChangedTestBuilds } from "../../../lib/wiki-patch-changes"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { HeroFilterChips } from "../../../components/hero-filter-chips"
 import { CatalogHeading } from "../../../layout/catalog-heading"
@@ -44,6 +45,7 @@ export function HeroDirectory() {
   const library = useHeroDirectory()
   const onTest = !!scope.shownPatch?.onTest
   const { query, changes, heroes, selected, counts, visibleHeroes, hasFilters, toggleFilter, clearFilters } = library
+  const testBuilds = useChangedTestBuilds("HERO").map((test) => test.variant)
   // The list's name stands right above the bar, so it is under the header by the time the bar pins: it rises into it.
   const pinned = usePinnedFilterBar(layout === "compact", raiseHeaderTitle)
   const finder = useRef<HTMLDivElement>(null)
@@ -166,11 +168,13 @@ export function HeroDirectory() {
   return (
     <div className="wiki-hero-directory">
       {layout === "compact" ? (
-        <VersionHead changedVariants={changes.changedVariants} />
+        <VersionHead changedVariants={changes.changedVariants} testBuilds={testBuilds} />
       ) : (
         <CatalogHeading
           title={wikiText(locale, "Tướng", "Heroes")}
-          action={<WikiVersionPicker changedVariants={changes.changedVariants} appearance="pill" />}
+          action={
+            <WikiVersionPicker changedVariants={changes.changedVariants} testBuilds={testBuilds} appearance="pill" />
+          }
         />
       )}
       {/*

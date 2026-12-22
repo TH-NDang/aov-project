@@ -1,0 +1,148 @@
+/*
+ * The kit's tabs (`AbilityTabs`): one row of equal shares whatever the width, so none drops to a line of its own (owner,
+ * 29/11/2026). No box round each: the chosen picture is at full strength over a gold line, the others step back.
+ */
+.wiki-kit-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--wiki-kit-count), minmax(0, 1fr));
+}
+.wiki-kit-tabs > button {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 10px;
+  color: var(--aov-muted);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.wiki-kit-tabs > button:focus-visible {
+  outline-offset: -3px;
+}
+.wiki-kit-tabs > button[aria-pressed="true"] {
+  color: var(--aov-text);
+}
+.wiki-kit-tabs[data-many] > button {
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+.wiki-kit-tab-art {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  transition: scale 180ms ease-out;
+}
+.wiki-kit-tab-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--aov-radius-pill);
+  transition: opacity 180ms ease-out;
+}
+.wiki-kit-tabs > button:not([aria-pressed="true"]) .wiki-kit-tab-art {
+  scale: 0.86;
+}
+.wiki-kit-tabs > button:not([aria-pressed="true"]) .wiki-kit-tab-icon {
+  opacity: 0.6;
+}
+@media (hover: hover) {
+  .wiki-kit-tabs > button:not([aria-pressed="true"]):hover {
+    color: var(--aov-text);
+  }
+  .wiki-kit-tabs > button:not([aria-pressed="true"]):hover .wiki-kit-tab-icon {
+    opacity: 1;
+  }
+}
+.wiki-kit-tabs small,
+.wiki-kit-tabs strong {
+  display: block;
+}
+.wiki-kit-tabs small {
+  font: var(--wiki-type-meta);
+}
+.wiki-kit-tabs strong {
+  font: var(--wiki-type-category);
+}
+/* The line under the row: a share wide, moved by where the row of abilities stands. */
+.wiki-kit-marker {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: calc(100% / var(--wiki-kit-count));
+  height: 2px;
+  pointer-events: none;
+  transform: translateX(calc(var(--wiki-kit-at, 0) * 100%));
+  transition: transform 200ms ease-out;
+}
+.wiki-kit-marker[data-follows] {
+  transition: none;
+}
+.wiki-kit-marker::before {
+  content: "";
+  position: absolute;
+  inset: 0 18%;
+  border-radius: 1px;
+  background: var(--aov-accent);
+}
+/* A slot with an enhanced version or a recast shows its mark on the picture's corner, in the kind's colour. */
+.wiki-kit-tab-extra {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-bg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 40%, transparent);
+  color: var(--aov-text-soft);
+}
+.wiki-kit-tab-extra[data-kind="ENHANCED"] {
+  color: var(--wiki-variant-enhanced);
+}
+.wiki-kit-tab-extra[data-kind="RECAST"] {
+  color: var(--wiki-variant-recast);
+}
+.wiki-kit-tab-changed {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--aov-info);
+  box-shadow: 0 0 0 2px var(--aov-bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-kit-marker,
+  .wiki-kit-tab-art,
+  .wiki-kit-tab-icon {
+    transition: none;
+  }
+}
+/* A phone has no room for names in the row: the picture stands over its slot, the name opens the ability below. */
+@media (max-width: 899.98px) {
+  .wiki-kit-tabs {
+    padding-inline: calc(var(--wiki-gutter) - 8px);
+  }
+  .wiki-kit-tabs > button {
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px 4px 10px;
+    text-align: center;
+  }
+  .wiki-kit-tabs strong {
+    display: none;
+  }
+  .wiki-kit-tab-icon {
+    width: 52px;
+    height: 52px;
+  }
+  .wiki-kit-marker {
+    left: calc(var(--wiki-gutter) - 8px);
+    width: calc((100% - 2 * (var(--wiki-gutter) - 8px)) / var(--wiki-kit-count));
+  }
+}

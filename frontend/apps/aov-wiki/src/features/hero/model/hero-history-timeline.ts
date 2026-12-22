@@ -6,6 +6,7 @@ import {
   type HeroHistoryKind,
 } from "@aov/ui/lib/hero-history"
 import type { WikiPatch } from "../../../context/wiki-context"
+import { patchDay } from "../../../lib/history-days.ts"
 import type { HeroHistoryEntry, HeroMedia } from "../../../lib/hero-api"
 import type { Release } from "../../../lib/skin-release"
 import type { PatchChangeRow } from "../../../lib/updates-api"
@@ -35,16 +36,6 @@ export function momentHeading(title: string, kind: MomentKind): string | null {
   const heading = title.trim()
   const same = (words: string) => words.localeCompare(heading, undefined, { sensitivity: "base" }) === 0
   return heading && !KIND_WORDS[kind].some(same) ? heading : null
-}
-
-const DAY = /^\d{4}-\d{2}-\d{2}$/u
-
-/** The day a patch came out in the reader's market; a patch named after its day stands in when none is set. */
-function patchDay(patch: WikiPatch | undefined, row: PatchChangeRow) {
-  const day = patch?.regionalDate?.slice(0, 10)
-  if (day && DAY.test(day)) return day
-  const code = row.patch?.code ?? patch?.code
-  return code && DAY.test(code) ? code : null
 }
 
 /** Further apart than this, the recorded release and the patch that names it are two events, not one told twice. */
@@ -102,7 +93,7 @@ export function heroTimeline(
       {
         key: row.id ?? row.changeSetId ?? `${row.patchVariantId}:${kind}`,
         kind,
-        date: patchDay(patch, row),
+        date: patchDay(patch, row.patch?.code ?? patch?.code),
         precision: "DAY",
         title: "",
         body: row.summary ?? undefined,

@@ -14,6 +14,9 @@ class TitleReadingTest {
     private static final UUID FLOWBORN = UUID.randomUUID();
     private static final UUID FLOWBORN_MAGE = UUID.randomUUID();
     private static final UUID MAX = UUID.randomUUID();
+    private static final UUID YUE = UUID.randomUUID();
+    private static final UUID ZILL = UUID.randomUUID();
+    private static final UUID THE_FLASH = UUID.randomUUID();
 
     private final TitleReading reading = TitleReading.of(List.of(
             new HeroName(NAKROTH, List.of("Nakroth", "Nak")),
@@ -21,7 +24,10 @@ class TitleReadingTest {
             new HeroName(NGO_KHONG, List.of("Ngộ Không", "Wukong")),
             new HeroName(FLOWBORN, List.of("Flowborn")),
             new HeroName(FLOWBORN_MAGE, List.of("Flowborn Mage")),
-            new HeroName(MAX, List.of("Max", "", "X"))));
+            new HeroName(MAX, List.of("Max", "", "X")),
+            new HeroName(YUE, List.of("Yue")),
+            new HeroName(ZILL, List.of("Zill")),
+            new HeroName(THE_FLASH, List.of("The Flash"))));
 
     @Test
     void theFirstCategoryWhoseWordsATitleHoldsWins() {
@@ -75,6 +81,36 @@ class TitleReadingTest {
     }
 
     @Test
+    void clipsOfAHerosAbilitiesAreGuidesAndAPlayersSkillIsNot() {
+        assertThat(TitleReading.category("Tướng Max | Kỹ năng | Điện tích - Garena Liên Quân Mobile"))
+                .isEqualTo(LibraryCategory.GUIDE);
+        assertThat(TitleReading.category("Tướng Astrid | Kỹ Năng |Bạt Kiếm- Garena Liên Quân Mobile"))
+                .isEqualTo(LibraryCategory.GUIDE);
+        assertThat(TitleReading.category("Giới thiệu kỹ năng| Bijan: Thần hành truy tung"))
+                .isEqualTo(LibraryCategory.GUIDE);
+        assertThat(TitleReading.category("🦈 BỘ CHIÊU THỨC | BILLOW - THÍCH KHÁCH BIỂN SÂU 🦈"))
+                .isEqualTo(LibraryCategory.GUIDE);
+        assertThat(TitleReading.category("✨ BỘ CHIÊU THỨC - GOVERRA BÔNG HỒNG THIẾT GIÁP ✨"))
+                .isEqualTo(LibraryCategory.GUIDE);
+        assertThat(TitleReading.category("Khoa thể hiện kỹ năng với con bài Bolt Baron !!!"))
+                .isEqualTo(LibraryCategory.OTHER);
+        assertThat(TitleReading.category("Elsu Sứ giả tận thế | Mãn nhãn với bộ chiêu thức"))
+                .isEqualTo(LibraryCategory.OTHER);
+    }
+
+    @Test
+    void howToGetASkinOrJoinAnEventIsNotAGuideToPlaying() {
+        assertThat(TitleReading.category("Hướng dẫn nhận Nakroth - Producer Tia Chớp"))
+                .isEqualTo(LibraryCategory.EVENT);
+        assertThat(TitleReading.category("NHẬN NGAY LAURIEL TINH VÂN SỨ | Hướng dẫn tham gia sự kiện Vòng Quay Sư Tử"))
+                .isEqualTo(LibraryCategory.EVENT);
+        assertThat(TitleReading.category("Bí kíp nhận FREE Annette Băng Kỳ Lâm")).isEqualTo(LibraryCategory.EVENT);
+        assertThat(TitleReading.category("Hướng dẫn tiến hóa Nakroth siêu việt")).isEqualTo(LibraryCategory.SKIN);
+        assertThat(TitleReading.category("Hướng dẫn nâng cao tướng Marja, thông thạo ngay khi ra mắt"))
+                .isEqualTo(LibraryCategory.GUIDE);
+    }
+
+    @Test
     void theBirthdayFestivalIsAnEventEvenWhereItNamesItsMoments() {
         assertThat(TitleReading.category("🔥 NHỮNG KHOẢNH KHẮC ĐÁNG NHỚ TẠI LIÊN QUÂN 10FEST NGÀY 2"))
                 .isEqualTo(LibraryCategory.EVENT);
@@ -121,5 +157,22 @@ class TitleReadingTest {
         assertThat(reading.heroes("Ngo Khong")).isEmpty();
         assertThat(reading.heroes("X")).isEmpty();
         assertThat(reading.heroes(null)).isEmpty();
+    }
+
+    @Test
+    void aHerosNameThatMeansSomethingElseIsNotTheHero() {
+        assertThat(reading.heroes("Cách sở hữu IPhone 11 Pro Max và Airpods 2 cực nhanh")).isEmpty();
+        assertThat(reading.heroes("Cùng An Japan trải nghiệm ngay Iphone Xs Max Vàng")).isEmpty();
+        assertThat(reading.heroes("Căn góc đấm max tầm, NaiLiu bỏ túi Acacia")).isEmpty();
+        assertThat(reading.heroes("DCG YUE MÚA ZILL SĂN 4 LỤM QUADKILL")).containsExactly(ZILL);
+        assertThat(reading.heroes("[Teaser] Trận đấu đầy ân oán giữa GameTv vs The Flash")).isEmpty();
+    }
+
+    @Test
+    void aHeroNamedBesideSuchAPhraseIsStillFound() {
+        assertThat(reading.heroes("Max tặng iPhone 11 Pro Max")).containsExactly(MAX);
+        assertThat(reading.heroes("Max đi rừng quá khó chịu")).containsExactly(MAX);
+        assertThat(reading.heroes("Yue lên tiếng, DCG thắng")).containsExactly(YUE);
+        assertThat(reading.heroes("TOP PLAYS #6 | The Flash - Quá nhanh quá nguy hiểm!")).containsExactly(THE_FLASH);
     }
 }

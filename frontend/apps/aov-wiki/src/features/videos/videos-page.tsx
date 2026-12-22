@@ -15,6 +15,7 @@ import { OfficialVideoTheater } from "../../components/official-videos/official-
 import { ShortsPlayer } from "../../components/official-videos/shorts-player"
 import { useHeroFaces } from "../../components/official-videos/use-hero-faces"
 import { useOpenedVideo } from "../../components/official-videos/use-opened-video"
+import { useOutdatedVideos } from "../../components/videos/use-outdated-videos"
 import {
   usePinnedFilterBar,
   WikiFilterBar,
@@ -48,7 +49,7 @@ function readShow(value: string | null): Show {
 /**
  * Videos and Shorts of the official channels (ADR-047). It opens on shelves: the Shorts of the last month, then the
  * videos of each category that are still news for it (`LIBRARY_FRESH_DAYS`). A chip lists the Shorts or one category in
- * full, and a hero narrows everything to the videos that name the hero. Shorts play one screen each; long videos play
+ * full, and a hero narrows everything to the videos that name the hero, the outdated ones marked. Shorts play one screen each; long videos play
  * in the Wiki's theater.
  */
 export function VideosPage() {
@@ -58,6 +59,7 @@ export function VideosPage() {
   const [params, setParams] = useSearchParams()
   const show = readShow(params.get("show"))
   const heroId = params.get("hero")
+  const outdated = useOutdatedVideos(heroId)
   const short = useOpenedVideo("short")
   const watch = useOpenedVideo("watch")
   const compact = usePageLayout() === "compact"
@@ -197,6 +199,7 @@ export function VideosPage() {
           shorts={shelfShorts}
           load={shorts}
           faces={faces}
+          outdated={outdated.library}
           onAll={() => change("show", "shorts")}
           onOpen={openShort}
         />
@@ -237,6 +240,7 @@ export function VideosPage() {
           shape="tall"
           faces={faces}
           query={shorts}
+          outdated={outdated.library}
           empty={text("Chưa có Shorts.", "No Shorts yet.")}
           onOpen={openShort}
         />
@@ -249,6 +253,7 @@ export function VideosPage() {
             shape="wide"
             faces={faces}
             query={videos}
+            outdated={outdated.library}
             showCategory={show === "all"}
             empty={text("Chưa có video.", "No videos yet.")}
             onOpen={openVideo}
@@ -269,6 +274,7 @@ export function VideosPage() {
         videos={playlist}
         openId={watch.id}
         heading={text("Kênh chính thức", "Official channels")}
+        outdated={outdated.library}
         onSelect={watch.select}
         onClose={watch.close}
       />

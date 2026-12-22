@@ -7,13 +7,13 @@ export interface HeroSection {
 
 /** Every section a hero page can have, in the wide layout's order. Those missing from a given hero are left out. */
 export const HERO_SECTIONS: readonly HeroSection[] = [
-  { id: "wiki-hero-overview", vi: "Tổng quan", en: "Overview" },
-  { id: "wiki-hero-stats", vi: "Chỉ số", en: "Stats" },
-  { id: "wiki-hero-lore", vi: "Cốt truyện", en: "Lore" },
   // Shorter than the section's own title, so the entry keeps to one line in the side column.
   { id: "wiki-version-changes", vi: "Thay đổi", en: "Changes" },
   { id: "wiki-kit-title", vi: "Bộ kỹ năng", en: "Abilities" },
   { id: "wiki-hero-traits", vi: "Đặc tính", en: "Traits" },
+  { id: "wiki-hero-overview", vi: "Tổng quan", en: "Overview" },
+  { id: "wiki-hero-stats", vi: "Chỉ số", en: "Stats" },
+  { id: "wiki-hero-lore", vi: "Cốt truyện", en: "Lore" },
   { id: "wiki-hero-evaluation", vi: "Đánh giá", en: "Assessment" },
   { id: "wiki-hero-builds", vi: "Build đề cử", en: "Recommended builds" },
   { id: "wiki-hero-skins", vi: "Trang phục", en: "Skins" },

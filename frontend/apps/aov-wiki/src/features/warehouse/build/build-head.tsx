@@ -29,14 +29,14 @@ export function BuildHead({
         action={
           <>
             {tools}
-            <WikiVersionPicker appearance="pill" testBuilds={false} />
+            <WikiVersionPicker appearance="pill" />
           </>
         }
       />
     )
   return (
     <div className="wiki-build-head">
-      <VersionHead testBuilds={false} />
+      <VersionHead />
       <div className="wiki-build-head-row">
         {picker}
         {tools}

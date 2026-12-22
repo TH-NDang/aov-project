@@ -151,7 +151,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
     const path = formed ? forms.pathOf(row) : look.hero ? `/hero/${look.hero.code}` : null
     return {
       ...look,
-      ...(shared ? { image: undefined, portrait: undefined, splash: undefined } : {}),
+      ...(shared ? { image: undefined, splash: undefined } : {}),
       name: formed ? forms.nameOf(row) || look.name : look.name,
       key: String(row.id ?? index),
       id: place(`patch-hero-${row.heroCode ?? index}`),

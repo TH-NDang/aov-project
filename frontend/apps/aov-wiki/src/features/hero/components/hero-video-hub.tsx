@@ -13,15 +13,19 @@ import { ShortsPlayer } from "../../../components/official-videos/shorts-player"
 import { facesOf, useHeroFaces, type HeroFace } from "../../../components/official-videos/use-hero-faces"
 import { useOpenedVideo } from "../../../components/official-videos/use-opened-video"
 import { ArtVideoCard } from "../../../components/videos/art-video-card"
+import { useOutdatedVideos, type OutdatedVideos } from "../../../components/videos/use-outdated-videos"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { filledShelves, heroShelves, SHELF_NAMES, type VideoShelf } from "../model/hero-video-shelves"
 import type { Handbook } from "./hero-handbook"
 import "./hero-video-hub.css"
 
-/** The hero's videos by shelf: the official channels' newest of each kind, and how many each shelf stands for. */
-function useHeroLibrary(heroId: string, wikiCount: number, holderId?: string) {
+/**
+ * The hero's videos by shelf: the official channels' newest of each kind, and how many each shelf stands for. They wait
+ * for the hero's history, so an old spotlight never shows for a moment before it moves away.
+ */
+function useHeroLibrary(heroId: string, wikiCount: number, outdated: OutdatedVideos, holderId?: string) {
   const query = useQuery(libraryHeroQuery(heroId, holderId))
-  return heroShelves(query.data, wikiCount)
+  return heroShelves(outdated.pending ? undefined : query.data, wikiCount, (video) => !!outdated.library(video))
 }
 
 /** A row of cards; when the channels hold more than it shows, its last tile leads to the rest in the video library. */
@@ -32,6 +36,7 @@ function Rail({
   shape,
   label,
   faces,
+  showCategory = true,
   onOpen,
 }: {
   videos: readonly LibraryVideo[]
@@ -40,6 +45,7 @@ function Rail({
   shape: "wide" | "tall"
   label: string
   faces: Map<string, HeroFace>
+  showCategory?: boolean
   onOpen: (video: LibraryVideo) => void
 }) {
   const text = useWikiText()
@@ -51,7 +57,12 @@ function Rail({
           {shape === "tall" ? (
             <OfficialShortCard video={video} faces={facesOf(faces, video.heroIds)} onOpen={onOpen} />
           ) : (
-            <OfficialVideoCard video={video} faces={facesOf(faces, video.heroIds)} showCategory onOpen={onOpen} />
+            <OfficialVideoCard
+              video={video}
+              faces={facesOf(faces, video.heroIds)}
+              showCategory={showCategory}
+              onOpen={onOpen}
+            />
           )}
         </li>
       ))}
@@ -72,8 +83,9 @@ function Rail({
 
 /**
  * Every video of the hero in one section: the official channels' spotlights and guides first, then their Shorts and
- * other videos, then the videos the Wiki's editors picked, one tab each. Every player stays mounted, so a shortcut
- * elsewhere on the page or a shared link opens its video whichever tab is showing.
+ * other videos, then the videos the Wiki's editors picked, one tab each, and last the spotlights and guides that show
+ * the hero as it was before its abilities changed. Every player stays mounted, so a shortcut elsewhere on the page or a
+ * shared link opens its video whichever tab is showing.
  */
 export function HeroVideoHub({
   heroId,
@@ -92,7 +104,8 @@ export function HeroVideoHub({
   const ids = useId()
   const faces = useHeroFaces()
   const wiki = handbook.videos.general
-  const library = useHeroLibrary(heroId, wiki.length, holderId)
+  const { outdated } = handbook
+  const library = useHeroLibrary(heroId, wiki.length, outdated, holderId)
   const short = useOpenedVideo("short")
   const watch = useOpenedVideo("watch")
   const { counts } = library
@@ -102,7 +115,7 @@ export function HeroVideoHub({
   const [chosen, setChosen] = useState<VideoShelf | null>(null)
   if (!shelves.length) return null
   const shown = chosen && shelves.includes(chosen) ? chosen : shelves[0]!
-  const official = [...library.guides, ...library.more]
+  const official = [...library.guides, ...library.more, ...library.old]
   const tabId = (shelf: VideoShelf) => `${ids}-tab-${shelf}`
   const panelId = (shelf: VideoShelf) => `${ids}-panel-${shelf}`
   const panel = (shelf: VideoShelf) => ({
@@ -200,6 +213,22 @@ export function HeroVideoHub({
             headingLevel={3}
             headless
             patchName={handbook.videos.patchName}
+            outdated={outdated.wiki}
+          />
+        </div>
+      )}
+      {counts.OLD > 0 && (
+        <div {...panel("OLD")}>
+          <p className="wiki-hero-vh-old">{outdated.reason}</p>
+          <Rail
+            videos={library.old}
+            count={counts.OLD}
+            rest={libraryPath()}
+            shape="wide"
+            label={`${text(...SHELF_NAMES.OLD)} · ${heroName}`}
+            faces={faces}
+            showCategory={false}
+            onOpen={(video) => watch.open(video.id)}
           />
         </div>
       )}
@@ -216,6 +245,7 @@ export function HeroVideoHub({
         videos={official}
         openId={watch.id}
         heading={heroName}
+        outdated={outdated.library}
         onSelect={watch.select}
         onClose={watch.close}
       />
@@ -232,13 +262,14 @@ function goToVideos() {
 
 /**
  * The channel's spotlight on the hero, on the hero's artwork (owner's choice, 06/12/2026): a framed still that plays it
- * where the reader is, under it its name and the count of every video, which leads to the video section.
+ * where the reader is, under it its name and the count of every video, which leads to the video section. A spotlight
+ * from before the hero's abilities last changed is not offered here.
  */
 export function HeroSpotlight({ heroId, holderId }: { heroId: string; holderId?: string }) {
   const text = useWikiText()
   const compact = usePageLayout() === "compact"
   const { general } = useHeroVideos(heroId)
-  const library = useHeroLibrary(heroId, general.length, holderId)
+  const library = useHeroLibrary(heroId, general.length, useOutdatedVideos(heroId), holderId)
   const watch = useOpenedVideo("watch")
   const spotlight = library.spotlight
   if (!spotlight) return null
