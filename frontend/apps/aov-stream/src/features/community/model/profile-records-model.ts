@@ -179,6 +179,24 @@ export const honourTally = (groups: AchievementGroup[]) => ({
   awards: groups.reduce((sum, group) => sum + group.awards.length, 0),
 })
 
+/** What a page won in one year; no year for results nobody dated. */
+export type AchievementYear = { year: string | null; groups: AchievementGroup[] }
+
+/**
+ * Achievements by the year they were won, the latest first and undated ones last. A result without a day takes the year
+ * its competition is named by.
+ */
+export function achievementYears(groups: readonly AchievementGroup[]): AchievementYear[] {
+  const years = new Map<string, AchievementGroup[]>()
+  for (const group of groups) {
+    const year = group.date?.slice(0, 4) || /\b20\d\d\b/.exec(group.title)?.[0] || ""
+    years.set(year, [...(years.get(year) ?? []), group])
+  }
+  return [...years]
+    .sort(([one], [other]) => other.localeCompare(one))
+    .map(([year, held]) => ({ year: year || null, groups: held }))
+}
+
 /**
  * A page's history without the steps its sources repeat: the same dates and the same role under a competition's
  * English and Vietnamese names are one step, kept in the form that names its page.

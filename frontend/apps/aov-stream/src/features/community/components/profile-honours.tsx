@@ -3,9 +3,10 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TitleShelf } from "../../../components/title-shelf"
 import { awardKinds } from "../model/award-kinds"
-import { honourTally, isTitle, type AchievementGroup } from "../model/profile-records-model"
-import { AwardChips, AwardList } from "./award-list"
+import { achievementYears, honourTally, isTitle, type AchievementGroup } from "../model/profile-records-model"
+import { AwardChips } from "./award-chips"
 import { HonourTally } from "./honour-tally"
+import { HonourYears } from "./honour-years"
 import { AchievementRows } from "./profile-records"
 
 /** Places the overview lists where no title stands on the shelf. */
@@ -59,32 +60,15 @@ export function HonoursPreview({
   )
 }
 
-/** The whole record in its own tab: the tally, every place taken, then the individual awards by kind. */
+/** The whole record in its own tab: the tally with the kinds of award, then every place and award year by year. */
 export function HonoursTab({ achievements }: { achievements: AchievementGroup[] }) {
-  const { text } = useStreamLocale()
-  const places = achievements.filter(placed)
-  const kinds = awardKinds(achievements)
   return (
     <>
-      <HonourTally {...honourTally(achievements)} />
-      {places.length > 0 && (
-        <section aria-labelledby="profile-places">
-          <div className="tn-heading">
-            <h2 id="profile-places">
-              {text("Thứ hạng", "Places")} <small>{text(`${places.length} giải`, `${places.length} events`)}</small>
-            </h2>
-          </div>
-          <AchievementRows groups={places} />
-        </section>
-      )}
-      {kinds.length > 0 && (
-        <section aria-labelledby="profile-awards">
-          <div className="tn-heading">
-            <h2 id="profile-awards">{text("Giải cá nhân", "Individual awards")}</h2>
-          </div>
-          <AwardList kinds={kinds} />
-        </section>
-      )}
+      <div className="pf-honours">
+        <HonourTally {...honourTally(achievements)} />
+        <AwardChips kinds={awardKinds(achievements)} />
+      </div>
+      <HonourYears years={achievementYears(achievements)} />
     </>
   )
 }

@@ -122,7 +122,7 @@
 .tn-room-over {
   min-width: 0;
   height: var(--room-top-h);
-  container: tn-room-over team-names / inline-size;
+  container: tn-room-over short-names / inline-size;
   grid-area: over;
 }
 .tn-room[data-shape="bare"] > .tn-room-over {

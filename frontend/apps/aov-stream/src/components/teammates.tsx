@@ -26,7 +26,7 @@ export function Teammates({ view, teamId, playerId }: { view: CompetitionView; t
           {text("Đồng đội", "Teammates")}{" "}
           <small>
             <Link to={`/teams/${teamId}`}>
-              <TeamName team={team} />
+              <TeamName team={team} bare />
             </Link>
           </small>
         </h2>

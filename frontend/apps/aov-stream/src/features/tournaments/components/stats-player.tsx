@@ -2,15 +2,24 @@ import { useMemo, type ReactNode } from "react"
 import { Link } from "react-router"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { EntityPageLink } from "../../../components/go-link"
+import { ScorePerGame, useFigures } from "../../../components/score-per-game"
 import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { TeamName } from "../../../components/team-name"
+import { kdaRatio } from "../../../lib/end-stats"
 import { gamesText, laneName } from "../../../lib/feed-words"
 import { stageName } from "../../../lib/match-labels"
-import { laneFoes, seasonGames, type PlayerSeason, type SeasonPart } from "../../../lib/player-lines"
+import {
+  laneFoes,
+  seasonGames,
+  seasonTally,
+  type PlayerSeason,
+  type SeasonGame,
+  type SeasonPart,
+} from "../../../lib/player-lines"
 import { statsHref } from "../../../lib/statistics-routes"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { GameCells } from "./game-marks"
@@ -23,7 +32,7 @@ import type { StatsData } from "./stats-data"
 import "./stats-player.css"
 
 /** One figure of the head: a large number, the word under it, and what it counts in a tip. */
-function Figure({ value, unit, tip }: { value: string; unit: string; tip: string }) {
+function Figure({ value, unit, tip }: { value: ReactNode; unit: string; tip: string }) {
   return (
     <Tip label={tip}>
       <span className="tn-player-figure" tabIndex={0}>
@@ -31,6 +40,18 @@ function Figure({ value, unit, tip }: { value: string; unit: string; tip: string
         <small>{unit}</small>
       </span>
     </Tip>
+  )
+}
+
+/** What a row is about, over the KDA of its games where any was read. */
+function RowName({ games, children }: { games: SeasonGame[]; children: ReactNode }) {
+  const { tenths } = useFigures()
+  const kda = kdaRatio(seasonTally(games))
+  return (
+    <span className="tn-player-word">
+      <span>{children}</span>
+      {kda != null && <small>KDA {tenths(kda)}</small>}
+    </span>
   )
 }
 
@@ -125,7 +146,7 @@ function OpenLinks({ links }: { links: { to: string; label: string }[] }) {
 
 /**
  * One player in the games counted, in a panel over the statistics like a hero's or a team's: their team's light behind
- * their name, four figures, then the heroes they played with their games won and lost and their MVPs, their season by
+ * their name, their figures with the score of a game first where it was read, then the heroes they played with their games won and lost and their MVPs, their season by
  * stage and the teams they met. Each row opens its games underneath, one row at a time; a hero's also tells the heroes
  * met in the lane. The games themselves open from the head.
  */
@@ -149,6 +170,8 @@ export function StatsPlayer({
   const games = (count: number) => gamesText(count, text, languageTag)
   const scope = period?.key
   const played = useMemo(() => seasonGames(feed, line.playerId), [feed, line.playerId])
+  const tally = useMemo(() => seasonTally(played), [played])
+  const { tenths } = useFigures()
   const [open, setOpen] = useEntryState<string | null>(`player-row:${line.playerId}`, first)
   const row = (key: string) => ({
     id: `player-row-${key}`,
@@ -181,14 +204,35 @@ export function StatsPlayer({
                   {laneName(line.lane, text)}
                 </span>
               )}
-              {team && line.teamId && <EntityPageLink kind="TEAM" id={line.teamId} name={team.name} />}
+              {team && line.teamId && (
+                <EntityPageLink kind="TEAM" id={line.teamId} name={team.name}>
+                  <TeamName team={team} />
+                </EntityPageLink>
+              )}
             </p>
             <h2>
               <EntityPageLink kind="PLAYER" id={line.playerId} name={name} still />
             </h2>
           </div>
         </div>
-        <div className="tn-player-figures">
+        <div className="tn-player-figures" data-told={tally.scored > 0 || undefined}>
+          {tally.scored > 0 && (
+            <>
+              <Figure
+                value={<ScorePerGame numbers={tally} />}
+                unit={text("K/D/A mỗi ván", "K/D/A per game")}
+                tip={text(
+                  `Hạ gục / Chết / Hỗ trợ, trung bình ${games(tally.scored)} có số liệu`,
+                  `Kills / Deaths / Assists, on average over the ${games(tally.scored)} read`,
+                )}
+              />
+              <Figure
+                value={tenths(kdaRatio(tally))}
+                unit="KDA"
+                tip={text("(Hạ gục + Hỗ trợ) / Chết", "(Kills + Assists) / Deaths")}
+              />
+            </>
+          )}
           <Figure
             value={number(line.games)}
             unit={text("ván", "games")}
@@ -230,7 +274,7 @@ export function StatsPlayer({
                 name={
                   <span className="tn-player-hero">
                     <HeroPortrait hero={part.hero} />
-                    <span>{part.hero.name}</span>
+                    <RowName games={mine}>{part.hero.name}</RowName>
                   </span>
                 }
                 part={part}
@@ -271,7 +315,7 @@ export function StatsPlayer({
                 <OpenRow
                   key={part.key}
                   {...row(`stage-${part.key}`)}
-                  name={<span className="tn-player-word">{stage ? stageName(stage.name) : text("Khác", "Other")}</span>}
+                  name={<RowName games={mine}>{stage ? stageName(stage.name) : text("Khác", "Other")}</RowName>}
                   part={part}
                   most={mostStage}
                 >
@@ -295,9 +339,9 @@ export function StatsPlayer({
                 name={
                   <span className="tn-player-rival">
                     <StreamImage src={rival?.logoUrl} darkSrc={rival?.logoDarkUrl} logo name={short} />
-                    <span>
+                    <RowName games={mine}>
                       <TeamName team={rival} fallback={short} />
-                    </span>
+                    </RowName>
                   </span>
                 }
                 part={part}

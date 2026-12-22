@@ -1,7 +1,6 @@
 import { Link } from "react-router"
 import { FoldButton } from "../../../components/fold-button"
 import { StreamImage } from "../../../components/stream-image"
-import { TeamName } from "../../../components/team-name"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { gamesText } from "../../../lib/feed-words"
@@ -45,9 +44,7 @@ function TeamLine({ data, hero, team }: { data: StatsData; hero: HeroRecord["her
             aria-label={name}
           >
             <StreamImage src={known?.logoUrl} darkSrc={known?.logoDarkUrl} logo name={short} />
-            <b>
-              <TeamName wide={short} compact={short} />
-            </b>
+            <b>{short}</b>
           </Link>
         </Tip>
       </th>

@@ -121,7 +121,7 @@ function PeekPlayers({ data, record }: { data: StatsData; record: HeroRecord }) 
                 <span className="tn-hero-peek-who">
                   <b>{name}</b>
                   <small>
-                    <TeamName team={team} />
+                    <TeamName team={team} bare />
                   </small>
                 </span>
                 <span className="tn-hero-peek-games">{played}</span>

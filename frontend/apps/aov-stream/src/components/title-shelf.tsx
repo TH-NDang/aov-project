@@ -5,9 +5,11 @@ import { circuitsToAsk, titleList, titleShelves, type Shelf, type Title, type Ti
 import { circuitCompetitionsQuery } from "../lib/tournament-api"
 import { useNow } from "../lib/use-now"
 import { dayRange } from "./community-ui"
+import { RecordedCompetitionName } from "./competition-name"
 import { Stage } from "./stage"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
+import { TeamName } from "./team-name"
 import { Trophy, TrophyPaints } from "./trophy"
 import { Tip } from "./stream-tip"
 import "./title-shelf.css"
@@ -90,7 +92,7 @@ function Piece({ title, size, team }: { title: Title; size: Size; team: boolean 
     unbeaten && text(`Bất bại ${record!.won} trận`, `Unbeaten in ${record!.won}`),
   ].filter((note): note is string => !!note)
   const alone = size === "one"
-  const shown = alone ? name : short
+  const shown = alone ? <RecordedCompetitionName name={name} id={competitionId} /> : short
   return (
     <li className="ts-title">
       <span className="ts-piece">
@@ -119,13 +121,13 @@ function Piece({ title, size, team }: { title: Title; size: Size; team: boolean 
               logo
               name={winner.shortName || winner.name}
             />
-            {alone ? winner.name : winner.shortName || winner.name}
+            {alone ? <TeamName team={winner} bare /> : winner.shortName || winner.name}
           </span>
         )}
         {final && size !== "many" && (
           <span className="ts-final">
             {final.score ? text(`Thắng ${final.score} trước`, `Won ${final.score} over`) : text("Á quân", "Runner-up")}
-            <b>{alone ? final.opponent.name : final.opponent.shortName || final.opponent.name}</b>
+            <b>{alone ? <TeamName team={final.opponent} bare /> : final.opponent.shortName || final.opponent.name}</b>
           </span>
         )}
         {alone && record && !unbeaten && (

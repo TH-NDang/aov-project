@@ -3,7 +3,7 @@ import type { CommunityProfile, CompetitionView } from "@aov/community-contracts
 import { TeamLineup } from "../../../components/team-lineup"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionLineup, isRecentRoster, rosterLineup } from "../../../lib/lineup-model"
-import { useCompetitionName } from "../../../lib/use-competition-name"
+import { CompetitionName } from "../../../components/competition-name"
 import { useNow } from "../../../lib/use-now"
 import { rosterGroups } from "../model/team-roster-model"
 import { TeamRoster } from "./team-roster"
@@ -15,7 +15,6 @@ import { TeamRoster } from "./team-roster"
  */
 export function TeamSquad({ profile, views }: { profile: CommunityProfile; views: CompetitionView[] }) {
   const { text } = useStreamLocale()
-  const named = useCompetitionName()
   const now = useNow()
   const { roster, avatarUrl } = profile.content!
   const { season, groups } = rosterGroups(roster)
@@ -37,7 +36,11 @@ export function TeamSquad({ profile, views }: { profile: CommunityProfile; views
       seats={registered.seats}
       logoUrl={team?.logoUrl ?? avatarUrl}
       logoDarkUrl={team?.logoDarkUrl}
-      note={<Link to={`/competitions/${view.id}?tab=teams`}>{named(view)}</Link>}
+      note={
+        <Link to={`/competitions/${view.id}?tab=teams`}>
+          <CompetitionName view={view} bare />
+        </Link>
+      }
     />
   )
 }

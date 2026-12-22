@@ -21,15 +21,9 @@ export function seasonOfYear(name: string, year: number) {
     .replace(/\s{2,}/g, " ")
 }
 
-/**
- * A competition's name in short, such as "AIC 2026": its circuit's short name and the season. A competition whose
- * circuit has none, or whose name does not start with the circuit's, keeps its whole name.
- */
-export function shortCompetitionName(view: CompetitionView) {
-  const { tournament, circuit } = view.content
-  const season = seasonName(tournament.name, circuit?.name)
-  return circuit?.shortName && season !== tournament.name ? `${circuit.shortName} ${season}` : tournament.name
-}
+/** A competition's name in short, such as "AIC 2026": its circuit's short name and the season. */
+export const shortCompetitionName = ({ content: { tournament, circuit } }: CompetitionView) =>
+  circuitShortName(tournament.name, circuit)
 
 /**
  * A competition's name in short, from its circuit's short name and the season ("AIC 2026 Wildcard"), or the season alone
@@ -45,4 +39,11 @@ export function circuitShortName(
   if (!circuit?.shortName || season === name) return name
   const tidy = season.replace(/\s+[-–—]\s+/g, " ")
   return seasonOnly ? tidy : `${circuit.shortName} ${tidy}`
+}
+
+/** The circuit a competition's name starts with, the longest where several do: "RoV Pro League" for its 2026 Winter. */
+export function circuitNamed<T extends { name: string }>(name: string, circuits: T[]) {
+  return circuits
+    .filter((circuit) => seasonName(name, circuit.name) !== name)
+    .sort((a, b) => b.name.length - a.name.length)[0]
 }

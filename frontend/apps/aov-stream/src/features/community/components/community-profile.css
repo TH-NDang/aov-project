@@ -371,7 +371,7 @@
   width: 28px;
   height: 28px;
   place-items: center;
-  margin: -6px 0 -6px 2px;
+  margin: -6px 0;
   vertical-align: middle;
   border-radius: var(--aov-radius-control);
   color: var(--hub-muted);

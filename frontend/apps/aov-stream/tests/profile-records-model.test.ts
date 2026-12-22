@@ -3,6 +3,7 @@ import { test } from "node:test"
 import type { ReferenceName } from "@aov/community-contracts"
 import {
   achievementGroups,
+  achievementYears,
   bestPlace,
   competitionLinks,
   honourTally,
@@ -156,6 +157,28 @@ test("the tally counts titles, second and third places and awards, qualifiers as
   )
 
   assert.deepEqual(tally, { medals: [1, 1, 0], awards: 1 })
+})
+
+test("achievements stand under the year they were won, the latest first and undated ones last", () => {
+  const years = achievementYears(
+    groups(
+      record("Spring", "Champion", "2025-05-01"),
+      record("World Cup", "Runner-up", "2026-07-01"),
+      record("Winter", "Runner-up", "2025-10-01"),
+      record("Open 2024", "Champion", ""),
+      record("City Cup", "Champion", ""),
+    ),
+  )
+
+  assert.deepEqual(
+    years.map(({ year, groups: held }) => [year, held.map(({ title }) => title)]),
+    [
+      ["2026", ["World Cup"]],
+      ["2025", ["Winter", "Spring"]],
+      ["2024", ["Open 2024"]],
+      [null, ["City Cup"]],
+    ],
+  )
 })
 
 test("a record opens any competition the site publishes, not only those read with the page", () => {

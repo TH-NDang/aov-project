@@ -5,6 +5,7 @@ import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { RankBadge } from "@aov/ui/components/rank-badge"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { dayRange } from "../../../components/community-ui"
+import { RecordedCompetitionName } from "../../../components/competition-name"
 import { ReferenceText } from "../../../components/reference-text"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
@@ -12,7 +13,6 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { TeamName } from "../../../components/team-name"
 import { referenceNamesQuery, referencePreviewQuery } from "../../../lib/reference-api"
-import { circuitShortName } from "../../../lib/season-name"
 import { medalsOf, teamReference, type CareerStep, type CareerStint, type CareerTeam } from "../model/career-model"
 import { MedalCounts } from "./honour-tally"
 import { SourceLink } from "./source-link"
@@ -51,6 +51,13 @@ export function CareerTeamLink({ team }: { team: NonNullable<ReturnType<typeof u
 /** The years of a run: one year, or the first and the last. */
 const yearsOf = ({ from, to }: CareerStint) => (from && to && from !== to ? `${from} – ${to}` : (to ?? from))
 
+/** Which of a career's teams share their short name: a club's two teams, say, which it then does not tell apart. */
+function useSharedShorts(stints: CareerStint[]) {
+  const names = useQuery(referenceNamesQuery).data?.items ?? []
+  const short = stints.map(({ team }) => team && (team.content?.shortName ?? teamReference(names, team)?.shortName))
+  return short.map((name, at) => !!name && short.some((other, i) => i !== at && other === name))
+}
+
 /** Teams of a career the overview shows before "See all". */
 const TEAMS = { compact: 4, wide: 7 }
 
@@ -60,14 +67,12 @@ const TEAMS = { compact: 4, wide: 7 }
  */
 export function CareerTeams({ stints }: { stints: CareerStint[] }) {
   const compact = usePageLayout() === "compact"
-  const names = useQuery(referenceNamesQuery).data?.items ?? []
   const shown = stints.slice(0, compact ? TEAMS.compact : TEAMS.wide)
-  const short = shown.map(({ team }) => team && (team.content?.shortName ?? teamReference(names, team)?.shortName))
+  const shared = useSharedShorts(shown)
   return (
     <ol className="pf-journey">
       {shown.map((stint, at) => (
-        // A club's two teams may share a short name, which then tells neither apart.
-        <JourneyTeam key={stint.key} stint={stint} whole={short.some((name, i) => i !== at && name === short[at])} />
+        <JourneyTeam key={stint.key} stint={stint} whole={shared[at]!} />
       ))}
     </ol>
   )
@@ -101,16 +106,17 @@ const Opens = ({ to, children }: { to: string | null | undefined; children: Reac
  * place taken, the latest first. Steps that name no team hang from the line alone.
  */
 export function CareerPath({ stints, about }: { stints: CareerStint[]; about?: string }) {
+  const shared = useSharedShorts(stints)
   return (
     <ol className="pf-runs">
-      {stints.map((stint) => (
-        <CareerRun key={stint.key} stint={stint} about={about} />
+      {stints.map((stint, at) => (
+        <CareerRun key={stint.key} stint={stint} whole={shared[at]!} about={about} />
       ))}
     </ol>
   )
 }
 
-function CareerRun({ stint, about }: { stint: CareerStint; about?: string }) {
+function CareerRun({ stint, whole, about }: { stint: CareerStint; whole: boolean; about?: string }) {
   const { text } = useStreamLocale()
   const team = useCareerTeam(stint.team)
   const { steps } = stint
@@ -125,7 +131,7 @@ function CareerRun({ stint, about }: { stint: CareerStint; about?: string }) {
           <div>
             <h3>
               <Opens to={team.to}>
-                <TeamName team={team} whole />
+                <TeamName team={team} whole={whole} />
               </Opens>
             </h3>
             <MetaFacts
@@ -155,8 +161,7 @@ function CareerRun({ stint, about }: { stint: CareerStint; about?: string }) {
 /** One competition of a run: the place taken on the line, the days, the competition, and the job where it changes. */
 function CareerLine({ step, role, about }: { step: CareerStep; role: string | null; about?: string }) {
   const { text } = useStreamLocale()
-  const name = useStepName(step)
-  const { place, competitionId, startsOn, endsOn, year } = step
+  const { name, place, competitionId, startsOn, endsOn, year } = step
   return (
     <li>
       <span className="pf-step-place">
@@ -173,12 +178,17 @@ function CareerLine({ step, role, about }: { step: CareerStep; role: string | nu
       </span>
       <span className="pf-step-words">
         {competitionId ? (
-          <Tip label={step.name} cut>
-            <Link to={`/competitions/${competitionId}`}>{name}</Link>
+          <Tip label={name} cut>
+            <Link to={`/competitions/${competitionId}`}>
+              <RecordedCompetitionName name={name} id={competitionId} />
+            </Link>
           </Tip>
         ) : (
           <span>
-            <ReferenceText text={name} about={about ? [about] : undefined} />
+            <RecordedCompetitionName
+              name={name}
+              write={(words) => <ReferenceText text={words} about={about ? [about] : undefined} />}
+            />
             {step.sourceUrl && <SourceLink url={step.sourceUrl} />}
           </span>
         )}
@@ -186,17 +196,5 @@ function CareerLine({ step, role, about }: { step: CareerStep; role: string | nu
       </span>
       <span className="pf-step-days">{startsOn || endsOn ? dayRange(startsOn, endsOn) : year}</span>
     </li>
-  )
-}
-
-/** A competition's name as lists give it: whole on a computer, in short on a phone ("AIC 2023"). */
-function useStepName({ name, competitionId }: CareerStep) {
-  const compact = usePageLayout() === "compact"
-  const names = useQuery({ ...referenceNamesQuery, enabled: compact && !!competitionId }).data?.items
-  if (!compact || !names) return name
-  const circuit = names.find((item) => item.kind === "COMPETITION" && item.id === competitionId)?.circuitId
-  return circuitShortName(
-    name,
-    names.find((item) => item.kind === "CIRCUIT" && item.id === circuit),
   )
 }

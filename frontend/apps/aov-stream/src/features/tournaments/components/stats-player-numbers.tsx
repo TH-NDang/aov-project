@@ -4,6 +4,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Abbr } from "../../../components/abbr"
 import { EntityPageLink } from "../../../components/go-link"
+import { useFigures } from "../../../components/score-per-game"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -67,18 +68,6 @@ const compactColumns = (by: PlayerOrder): Column[] => {
 
 const readOrder = (params: URLSearchParams): PlayerOrder =>
   PLAYER_ORDERS.find((order) => order === params.get("by")) ?? "kda"
-
-/** A figure for each game with one decimal, as the reader writes numbers; a dash where no game tells it. */
-function useFigures() {
-  const { languageTag } = useStreamLocale()
-  return {
-    tenths: (value: number | null) =>
-      value == null ? "–" : value.toLocaleString(languageTag, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
-    whole: (value: number | null) => (value == null ? "–" : Math.round(value).toLocaleString(languageTag)),
-    percent: (value: number | null) =>
-      value == null ? "–" : value.toLocaleString(languageTag, { style: "percent", maximumFractionDigits: 0 }),
-  }
-}
 
 /** The player of a line, with the team they played for last. */
 function Who({ data, line }: { data: StatsData; line: PlayerLine }) {

@@ -17,8 +17,7 @@ import { latestSeason } from "../../../lib/region-circuit"
 import { circuitCompetitionsQuery } from "../../../lib/tournament-api"
 import "../../../components/reference-link.css"
 import "./region-circuit.css"
-import { useCompetitionName } from "../../../lib/use-competition-name"
-import { CompetitionLong } from "../../../components/competition-long"
+import { CompetitionName } from "../../../components/competition-name"
 import { Tip } from "../../../components/stream-tip"
 
 /**
@@ -27,7 +26,6 @@ import { Tip } from "../../../components/stream-tip"
  */
 function LatestSeason({ view, circuit }: { view: CompetitionView; circuit: ReferenceName }) {
   const { text } = useStreamLocale()
-  const named = useCompetitionName()
   const seasons = useQuery(circuitCompetitionsQuery(circuit.id))
   if (seasons.isPending)
     return (
@@ -52,11 +50,10 @@ function LatestSeason({ view, circuit }: { view: CompetitionView; circuit: Refer
       </span>
       <Tip label={tournament.name} cut>
         <b>
-          {named(season)}
+          <CompetitionName view={season} />
           <StreamIcon name="chevronRight" size={16} />
         </b>
       </Tip>
-      <CompetitionLong view={season} />
       {places.length > 0 && (
         <ol className="tn-circuit-podium" aria-label={text("Thứ hạng", "Final places")}>
           {places.map(({ place, team }) => {

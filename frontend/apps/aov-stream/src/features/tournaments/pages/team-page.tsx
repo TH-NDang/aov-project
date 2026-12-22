@@ -12,6 +12,7 @@ import { useSections } from "../../../components/place-trail"
 import { PageHead, type HeadFigure } from "../../../components/page-head"
 import { PlayerMark } from "../../../components/player-mark"
 import { PostSpotlight } from "../../../components/post-spotlight"
+import { CompetitionName } from "../../../components/competition-name"
 import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
@@ -215,7 +216,11 @@ function TeamSquad({ id, profile }: { id: string; profile: TeamProfile }) {
   const { rosters, players, teams, tournament, people } = query.data.content
   const squad = rosters.filter((row) => row.teamId === id).sort((a, b) => order(a) - order(b))
   if (!squad.length) return null
-  const note = <Link to={`/competitions/${newest.id}?tab=teams`}>{tournament.name}</Link>
+  const note = (
+    <Link to={`/competitions/${newest.id}?tab=teams`}>
+      <CompetitionName view={newest} bare />
+    </Link>
+  )
   const lineup = competitionLineup([query.data], id)
   const others = lineup ? squad.filter((row) => !lineup.seats.some((seat) => seat.key === row.playerId)) : squad
   const list = others.length > 0 && (

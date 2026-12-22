@@ -3,6 +3,7 @@ import type { ProfileHistory } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { RankBadge } from "@aov/ui/components/rank-badge"
+import { RecordedCompetitionName } from "../../../components/competition-name"
 import { ReferenceText } from "../../../components/reference-text"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { dayRange, formatDay } from "../../../components/community-ui"
@@ -26,9 +27,11 @@ export function AchievementRows({ groups }: { groups: AchievementGroup[] }) {
           <div className="pf-row-text">
             <strong>
               {group.competitionId ? (
-                <Link to={`/competitions/${group.competitionId}`}>{group.title}</Link>
+                <Link to={`/competitions/${group.competitionId}`}>
+                  <RecordedCompetitionName name={group.title} id={group.competitionId} />
+                </Link>
               ) : (
-                group.title
+                <RecordedCompetitionName name={group.title} />
               )}
               {group.sourceUrl && !group.competitionId && <SourceLink url={group.sourceUrl} />}
             </strong>
@@ -88,10 +91,16 @@ export function HistoryRows({
             <li key={index}>
               <div className="pf-row-text">
                 <strong>
-                  <StepWords
-                    to={competition ? `/competitions/${competition}` : eventFallback}
-                    words={event}
-                    about={about}
+                  <RecordedCompetitionName
+                    name={event}
+                    id={competition}
+                    write={(words) => (
+                      <StepWords
+                        to={competition ? `/competitions/${competition}` : eventFallback}
+                        words={words}
+                        about={about}
+                      />
+                    )}
                   />
                   {item.sourceUrl && !competition && <SourceLink url={item.sourceUrl} />}
                 </strong>

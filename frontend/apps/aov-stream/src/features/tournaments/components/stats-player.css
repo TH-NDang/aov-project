@@ -157,15 +157,24 @@
   font-size: 14px;
   font-weight: 600;
 }
-.tn-player-hero > span:last-child,
-.tn-player-rival > span:last-child {
+.tn-player-word {
+  display: grid;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-player-word > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tn-player-word {
-  font-size: 14px;
-  font-weight: 600;
+.tn-player-word > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
 }
 .tn-player-mvp {
   justify-self: end;
@@ -221,6 +230,11 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px 8px;
+  }
+  /* Six figures, the score of a game the widest of them. */
+  .tn-player-figures[data-told] {
+    grid-template-columns: minmax(max-content, 1.4fr) repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
   }
   .tn-player-figure > b {
     font-size: 20px;

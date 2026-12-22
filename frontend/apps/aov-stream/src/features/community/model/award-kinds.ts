@@ -20,10 +20,8 @@ const KIND_NAMES = {
 export type AwardKindKey = keyof typeof KIND_NAMES
 const KIND_ORDER = Object.keys(KIND_NAMES) as AwardKindKey[]
 
-/** One competition that gave awards of a kind, and which of them each time, in both languages. */
-export type AwardLine = { key: string; title: string; competitionId?: string; date?: string | null; times: Words[] }
-
-export type AwardKind = { kind: AwardKindKey; name: Words; count: number; lines: AwardLine[] }
+/** Awards of one kind: how many, and which week, match or game each was for where its title tells, in both languages. */
+export type AwardKind = { kind: AwardKindKey; name: Words; count: number; times: Words[] }
 
 /** The lanes as award titles write them, folded. */
 const LANE_WORDS: [RegExp, Lane][] = [
@@ -71,23 +69,17 @@ function timeOf(kind: AwardKindKey, title: string, folded: string): Words {
   return [say(0) || "", say(1) || ""]
 }
 
-/** The awards of a page by kind, the kinds as a reader ranks them and the competitions of each the latest first. */
-export function awardKinds(groups: readonly AchievementGroup[]): AwardKind[] {
+/** The awards of some competitions by kind, the kinds as a reader ranks them. */
+export function awardKinds(groups: readonly Pick<AchievementGroup, "awards">[]): AwardKind[] {
   const kinds = new Map<AwardKindKey, AwardKind>()
-  for (const group of groups)
-    for (const title of group.awards) {
-      const folded = foldSearchText(title).trim()
-      const key = kindOf(folded)
-      const kind = kinds.get(key) ?? { kind: key, name: KIND_NAMES[key], count: 0, lines: [] }
-      kinds.set(key, kind)
-      kind.count += 1
-      let line = kind.lines.find((one) => one.key === group.key)
-      if (!line) {
-        const { key: competition, title: name, competitionId, date } = group
-        kind.lines.push((line = { key: competition, title: name, competitionId, date, times: [] }))
-      }
-      const time = timeOf(key, title, folded)
-      if (time[0]) line.times.push(time)
-    }
+  for (const title of groups.flatMap(({ awards }) => awards)) {
+    const folded = foldSearchText(title).trim()
+    const key = kindOf(folded)
+    const kind = kinds.get(key) ?? { kind: key, name: KIND_NAMES[key], count: 0, times: [] }
+    kinds.set(key, kind)
+    kind.count += 1
+    const time = timeOf(key, title, folded)
+    if (time[0]) kind.times.push(time)
+  }
   return KIND_ORDER.flatMap((key) => kinds.get(key) ?? [])
 }

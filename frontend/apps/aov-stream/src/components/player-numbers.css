@@ -5,9 +5,10 @@
   gap: 16px;
   font-variant-numeric: tabular-nums;
 }
+/* Four in a row: what the end screens tell over what the games count. */
 .pn-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
 }
@@ -35,12 +36,6 @@
   .pn-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-.pn-score i {
-  margin: 0 2px;
-  color: var(--hub-muted);
-  font-style: normal;
-  font-weight: 400;
 }
 .pn-lists {
   display: grid;

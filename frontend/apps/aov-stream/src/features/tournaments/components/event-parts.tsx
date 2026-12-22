@@ -205,7 +205,7 @@ function PartCard({ part, main }: { part: CompetitionView; main: CompetitionView
           />
           <span>
             <b>
-              <TeamName wide={won.winner.name} compact={won.winner.shortName || won.winner.name} />
+              <TeamName team={won.winner} bare />
             </b>{" "}
             {text("vô địch", "won it")}
           </span>

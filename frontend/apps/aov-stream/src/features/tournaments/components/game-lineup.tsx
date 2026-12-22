@@ -130,7 +130,7 @@ function SideHead({
         <h3>
           {team ? (
             <EntityPageLink kind="TEAM" id={side.teamId} name={name}>
-              <TeamName wide={name} compact={team.shortName || name} />
+              <TeamName team={team} fallback={name} />
             </EntityPageLink>
           ) : (
             name
