@@ -60,7 +60,7 @@ export function SkillRankTable({
           <caption className="sr-only">{label}</caption>
           <thead>
             <tr>
-              {/* "Cấp" once at the head of the row leaves the ranks their number, so six of them fit a phone. */}
+              {/* The word for a rank once at the head of the row leaves the ranks their number, so six fit a phone. */}
               <th scope="col">{ranked ? text("Cấp", "Level") : text("Thông số", "Stat")}</th>
               {columns.map((column, i) => (
                 <th scope="col" key={i}>

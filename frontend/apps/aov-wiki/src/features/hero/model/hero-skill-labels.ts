@@ -269,8 +269,8 @@ export function localizedSkillCost(display: string, locale: string) {
 }
 
 /**
- * A fact as the game lists it, such as "N.lượng: 60", as its label written out and its value; null for a fact without a
- * label, which is shown as it is.
+ * A fact as the game lists it, a short label and a value after a colon, as its label written out and its value; null for
+ * a fact without a label, which is shown as it is.
  */
 export function labelledFact(display: string, locale: string) {
   const [, label, value] = /^([^:]+):\s*(.+)$/s.exec(display.replace(/<[^>]*>/g, "").trim()) ?? []
