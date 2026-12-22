@@ -1,5 +1,7 @@
 import { useState, type CSSProperties } from "react"
-import { spellChargesText, spellCooldownText, spellKeepsCharges, spellSummary } from "@aov/ui/lib/spell-text"
+import { spellChargesText, spellCooldownText, spellEffectLines, spellKeepsCharges } from "@aov/ui/lib/spell-text"
+import { referenceInputPlainText } from "@aov/ui/lib/reference-input-dom"
+import { SpellEffects } from "@aov/ui/components/spell-effects"
 import { WikiIcon } from "../../components/wiki-icon"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
@@ -39,7 +41,7 @@ function SpellCard({
   const { content } = entry
   const name = warehouseName(entry, locale)
   const text = warehouseText(content.translations, locale)
-  const description = spellSummary(text?.description || text?.summary, content.cooldownSeconds)
+  const effects = spellEffectLines(referenceInputPlainText(text?.description || text?.summary || ""), content)
   const state = content.states.find((candidate) => candidate.key === content.defaultStateKey) ?? content.states[0]
   const charges = spellChargesText(content, locale)
   return (
@@ -53,7 +55,7 @@ function SpellCard({
       aria-label={wikiText(locale, `Xem ${name}`, `View ${name}`)}
     >
       <WarehouseArtwork entry={entry} kind="spells" assetId={state?.iconAssetId ?? content.iconAssetId} />
-      <span className="wiki-spell-card-text">
+      <span className="wiki-spell-card-head">
         <strong>{name}</strong>
         <MetaFacts
           className="wiki-spell-card-meta"
@@ -77,14 +79,13 @@ function SpellCard({
             },
           ]}
         />
-        {charges && content.maxCharges && (
-          <span className="wiki-spell-card-charges">
-            <SpellChargePips count={content.maxCharges} />
-            {charges}
-          </span>
-        )}
-        {description && <span className="wiki-spell-card-description">{description}</span>}
       </span>
+      <SpellEffects
+        className="wiki-spell-card-effects"
+        lines={effects}
+        charges={charges}
+        pips={content.maxCharges && <SpellChargePips count={content.maxCharges} />}
+      />
     </WarehouseEntryLink>
   )
 }
