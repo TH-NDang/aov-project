@@ -152,8 +152,8 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
     path: "/modes",
     name: ["Chế độ chơi", "Game modes"],
     description: [
-      "Các chế độ chơi Liên Quân Mobile: thời lượng, tình trạng mở, luật chơi và cẩm nang Cờ Liên quân.",
-      "Arena of Valor game modes: match length, availability, rules and the auto-chess guide.",
+      "Các chế độ chơi Liên Quân Mobile: thời lượng, luật chơi và cẩm nang Cờ Liên quân.",
+      "Arena of Valor game modes: match length, rules and the auto-chess guide.",
     ],
   },
   heroes: {
@@ -509,8 +509,8 @@ export function modeMeta(mode: ModeMetaSource, locale: string): PageMeta {
       details ||
         pick(
           locale,
-          `${mode.name}: chế độ chơi trong Liên Quân Mobile — thời lượng, tình trạng mở và luật chơi${mode.hasGuide ? ", cùng cẩm nang chi tiết" : ""}.`,
-          `${mode.name}: an Arena of Valor game mode — match length, availability and rules${mode.hasGuide ? ", with a detailed guide" : ""}.`,
+          `${mode.name}: chế độ chơi trong Liên Quân Mobile — thời lượng và luật chơi${mode.hasGuide ? ", cùng cẩm nang chi tiết" : ""}.`,
+          `${mode.name}: an Arena of Valor game mode — match length and rules${mode.hasGuide ? ", with a detailed guide" : ""}.`,
         ),
     ),
     path,

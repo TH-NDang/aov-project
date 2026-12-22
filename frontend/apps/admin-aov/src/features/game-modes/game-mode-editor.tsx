@@ -318,6 +318,7 @@ export function GameModeEditorPage() {
               <p className="type-meta">Ảnh đã gỡ chữ, nút và UID. Credit: Garena / Liên Quân Mobile.</p>
             </Section>
             <Section title="Tình trạng mở">
+              <p className="type-meta">Chỉ lưu trong Admin, Wiki không hiện.</p>
               <label className={field}>
                 <span className="type-label">Trạng thái</span>
                 <NativeSelect

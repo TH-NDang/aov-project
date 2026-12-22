@@ -3,7 +3,7 @@ import { useLocation, useSearchParams } from "react-router"
 import { EntityRichText } from "@aov/ui/components/entity-rich-text"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { createEntityIndex } from "@aov/ui/lib/entity-rich-text"
-import { useWikiContext, wikiText, useWikiText } from "../../../context/wiki-context"
+import { useWikiContext, wikiText, useWikiText, type WikiPatch } from "../../../context/wiki-context"
 import { FeedbackDialog } from "../../../components/feedback-dialog"
 import { useHeroVersion } from "./hero-version-changes"
 import { HeroVersionChanges, HeroVersionUnchanged } from "./hero-version-notes"
@@ -300,9 +300,14 @@ function HandbookParts({
 function VersionScope({ hero, handbook, note }: Pick<HandbookLayoutProps, "hero" | "handbook" | "note">) {
   const { version } = handbook
   const changed = new Set(version.rows.flatMap((row) => (row.patchVariantId ? [row.patchVariantId] : [])))
-  const kindOf = (patchId: string) =>
-    version.rows
-      .filter((row) => row.patchVariantId === patchId)
+  // What a patch on the test server changes is in its notes, not in the hero's history; they are read once it is open.
+  const kindOf = (patch: WikiPatch) =>
+    (patch.onTest
+      ? patch.id === version.selected?.id
+        ? version.notes
+        : []
+      : version.rows.filter((row) => row.patchVariantId === patch.id)
+    )
       .map((row) => changeSetKind(row))
       .find(Boolean)
   return (
@@ -310,7 +315,7 @@ function VersionScope({ hero, handbook, note }: Pick<HandbookLayoutProps, "hero"
       <WikiVersionPicker
         changedVariants={changed}
         className="wiki-hero-version-picker"
-        optionDetail={(patch) => <ChangeTag kind={kindOf(patch.id)} />}
+        optionDetail={(patch) => <ChangeTag kind={kindOf(patch)} />}
       />
       <HeroVersionUnchanged hero={hero} version={version} />
       {note}

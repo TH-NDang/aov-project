@@ -7,7 +7,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { useSignedInAction } from "../../../components/community-signin"
 import { regionKey, regionName } from "../../../components/community-ui"
-import { PageMark } from "../../../components/page-mark"
+import { ProfileMark } from "../../../components/page-mark"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -247,7 +247,7 @@ function PageRow({ page, onOpen }: { page: CommunityProfile; onOpen: () => void 
   return (
     <li className="cp-follows-row">
       <Link to={`/pages/${page.code}`} className="cp-follows-who" onClick={onOpen}>
-        <PageMark kind={page.kind} code={page.code} name={name} url={page.content?.avatarUrl} size={32} />
+        <ProfileMark profile={page} size={32} />
         <span className="cp-follows-name">{name}</span>
         {region && (
           <Tip label={region}>

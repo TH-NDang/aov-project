@@ -425,8 +425,10 @@ button.wiki-handbook-action svg:first-child {
   align-self: center;
   color: var(--aov-muted);
 }
+/* Leaves room for the icon (16px and the gap), so a long line wraps beside it rather than under it. */
 .wiki-hero-scope-note > span {
   min-width: 0;
+  max-width: calc(100% - 26px);
 }
 .wiki-hero-scope-note > button {
   display: inline-flex;

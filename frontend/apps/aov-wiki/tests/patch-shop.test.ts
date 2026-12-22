@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { updatedShop, type ShopPlace } from "../src/lib/patch-shop.ts"
+import { shelvedByUpdate, updatedShop, type ShopPlace } from "../src/lib/patch-shop.ts"
 
 const at = (categoryCode: string, column: number, row: number, variant: string | null = null): ShopPlace => ({
   categoryCode,
@@ -76,4 +76,32 @@ test("a new item recorded past the end of its column closes it", () => {
   const [group] = updatedShop(sold, [{ id: "spear", kind: "ADDED", places: [at("cong", 0, 9)] }], ORDER)
 
   assert.deepEqual(group?.columns[0], [["sword"], ["spear"]])
+})
+
+test("the items of an update stand at the rows its shop shows, whatever row their last record names", () => {
+  const item = (id: string, ...places: ShopPlace[]) => ({ id, content: { shopPositions: places } })
+  const today = sold.map(({ id, places }) => item(id, ...places))
+  const updated = [
+    ...today.filter(({ id }) => id !== "necklace"),
+    item("gem", at("phep", 0, 1)),
+    item("mage-badge", at("phep", 2, 0, "mage")),
+    item("support-badge", at("phep", 2, 0, "support")),
+  ]
+
+  const rows = shelvedByUpdate(updated, today, ORDER).map(({ id, content }) => [
+    id,
+    ...content.shopPositions.map(({ row, variant }) => (variant ? `${row} ${variant}` : row)),
+  ])
+
+  assert.deepEqual(rows, [
+    ["book", 0],
+    ["ring", 2],
+    ["tome", 3],
+    ["band", 4],
+    ["staff", 1],
+    ["sword", 0],
+    ["gem", 1],
+    ["mage-badge", "0 mage"],
+    ["support-badge", "0 support"],
+  ])
 })

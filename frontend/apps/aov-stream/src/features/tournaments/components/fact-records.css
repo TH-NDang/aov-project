@@ -1,7 +1,6 @@
 /*
- * The standout pairs in one list of short lines, their kind told by their words: the pictures, the words, then the games
- * won in the colour of a win and those lost in the colour of a loss. Every line keeps room for two pictures, so the words
- * of all of them start level.
+ * The standout pairs in short lines: the pictures, the words, then the share won. Every line keeps room for two
+ * pictures, so the words of all of them start level.
  */
 .tn-fact-records {
   --fact-row: 52px;
@@ -30,19 +29,53 @@
   border-radius: 8px;
   background: var(--hub-raised);
 }
+/* The share won over the games won and lost, at the end of the line; a share the table would tone is toned. */
 .tn-fact-record {
-  color: var(--hub-muted);
-  font-weight: 500;
+  display: grid;
+  justify-items: end;
+  color: var(--hub-text);
   white-space: nowrap;
 }
 .tn-fact-record > b {
+  font-size: 16px;
   font-weight: 700;
+  line-height: 22px;
 }
-.tn-fact-record > b:first-child {
+.tn-fact-record[data-tone="good"] > b {
   color: var(--stat-won);
 }
-.tn-fact-record > b:last-child {
+.tn-fact-record[data-tone="bad"] > b {
   color: var(--stat-lost);
+}
+.tn-fact-record > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+/* Kinds of pairs one under the other, each under its name; alone across its row, side by side. */
+.tn-fact-kinds {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+@media (min-width: 900px) {
+  .tn-fact-kinds[data-wide][data-kinds="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+  }
+}
+.tn-fact-kind {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.tn-fact-kind-name {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
 }
 @media (max-width: 899.98px) {
   .tn-fact-records {

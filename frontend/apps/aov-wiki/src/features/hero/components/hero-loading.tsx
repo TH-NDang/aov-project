@@ -25,7 +25,9 @@ export function HeroCardSkeleton() {
       <div className="wiki-hero-card" data-skeleton="">
         <span className="wiki-hero-card-portrait wiki-skeleton" />
         <span className="wiki-hero-card-body">
-          <span className="wiki-hero-card-name" />
+          <span className="wiki-hero-card-head">
+            <span className="wiki-hero-card-name" />
+          </span>
           <span className="wiki-hero-card-roles" />
         </span>
       </div>
