@@ -48,7 +48,7 @@ export function GameModesPage() {
     <Page>
       <PageHeader
         title="Chế độ chơi"
-        description="Danh mục chế độ trên Wiki: ảnh, thời lượng, tình trạng mở, luật chơi và cẩm nang chi tiết."
+        description="Danh mục chế độ trên Wiki: ảnh, thời lượng, luật chơi và cẩm nang chi tiết."
         actions={
           <>
             <Button variant="outline" disabled={!canWrite} onClick={() => setImporting(true)}>

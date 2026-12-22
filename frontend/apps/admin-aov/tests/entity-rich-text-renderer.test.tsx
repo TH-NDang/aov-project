@@ -192,9 +192,13 @@ test("entity rich text renders safely and supports focus, keyboard, touch and ro
     assert.ok(!description.textContent?.includes("<ref="))
     assert.ok(!description.textContent?.includes("<b>"))
     assert.ok(description.textContent?.includes("<script>alert(1)</script>"))
-    assert.equal(description.querySelectorAll("button, a, img, script").length, 0)
+    assert.equal(description.querySelectorAll("button, a, script").length, 0)
+    assert.deepEqual(
+      [...description.querySelectorAll('[role="button"]')].map((mention) => mention.textContent),
+      ["Ally"],
+      "Only an entry other than the card's own, linked on purpose, can be opened from the description",
+    )
     assert.equal(document.querySelectorAll('[role="dialog"]').length, 1)
-    assert.equal(document.querySelectorAll('[role="button"]').length, 1)
     const close = document.querySelector<HTMLButtonElement>(
       `[aria-label="Đóng thông tin ${entity.translations[0]!.name}"]`,
     )!
@@ -307,4 +311,101 @@ test("game text only recognizes the game by itself and never turns a number into
     autoRecognize: true,
   }).flatMap((node) => (node.type === "reference" ? [node.label] : []))
   assert.deepEqual(explicit, ["100"])
+})
+
+/** The glossary's own shape: a term whose explanation names an item, and an item whose effect names the term back. */
+const critChance: EntityReference = {
+  id: "ti-le-chi-mang",
+  kind: "term",
+  translations: [
+    {
+      locale: "vi-VN",
+      name: "Tỷ lệ chí mạng",
+      aliases: [],
+      description: "Có thêm từ <ref=item:thanh-kiem>Thánh kiếm</ref>.",
+    },
+  ],
+}
+const claves: EntityReference = {
+  id: "thanh-kiem",
+  kind: "item",
+  translations: [
+    {
+      locale: "vi-VN",
+      name: "Thánh kiếm",
+      aliases: [],
+      description: "Tăng <ref=term:ti-le-chi-mang>tỷ lệ chí mạng</ref>.",
+    },
+  ],
+  destinations: { wiki: "/vi/trang-bi/thanh-kiem" },
+}
+
+async function openCard(
+  run: (page: { document: Document; press: (target: Element) => Promise<void> }) => Promise<void>,
+) {
+  const dom = createWindow()
+  const restoreGlobals = installWindow(dom.window, {
+    requestAnimationFrame: (callback: FrameRequestCallback) => setTimeout(() => callback(0), 0),
+    cancelAnimationFrame: clearTimeout,
+    ResizeObserver: class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  })
+  const { EntityRichText } = await import("@aov/ui/components/entity-rich-text")
+  const { createRoot } = await import("react-dom/client")
+  const root = createRoot(dom.window.document.getElementById("root")!)
+  const document = dom.window.document as unknown as Document
+  const press = async (target: Element) => {
+    await act(async () => (target as HTMLElement).click())
+    await flush()
+  }
+  try {
+    await act(async () =>
+      root.render(
+        <EntityRichText text="Tỷ lệ chí mạng" entities={[critChance, claves]} locale="vi-VN" context="wiki" />,
+      ),
+    )
+    await press(document.querySelector('[role="button"]')!)
+    await run({ document, press })
+  } finally {
+    await act(async () => root.unmount())
+    await flush()
+    dom.window.close()
+    restoreGlobals()
+  }
+}
+
+const card = (document: Document) => document.querySelector('[role="dialog"]')!
+const cardTitle = (document: Document) =>
+  document.getElementById(card(document).getAttribute("aria-labelledby")!)?.textContent
+
+test("an item named in a term's card opens in the same card, with the link to its page", async () => {
+  await openCard(async ({ document, press }) => {
+    await press(card(document).querySelector('[data-reference="item:thanh-kiem"]')!)
+    assert.equal(document.querySelectorAll('[role="dialog"]').length, 1)
+    assert.equal(cardTitle(document), "Thánh kiếm")
+    assert.equal(card(document).querySelector("a")?.getAttribute("href"), "/vi/trang-bi/thanh-kiem")
+    assert.equal(document.activeElement?.getAttribute("aria-label"), "Mô tả Thánh kiếm", "The new text is read next")
+  })
+})
+
+test("the way back in a card returns to the entry it came from, at the name that was pressed", async () => {
+  await openCard(async ({ document, press }) => {
+    await press(card(document).querySelector('[data-reference="item:thanh-kiem"]')!)
+    await press(card(document).querySelector('[aria-label="Quay lại Tỷ lệ chí mạng"]')!)
+    assert.equal(cardTitle(document), "Tỷ lệ chí mạng")
+    assert.equal(document.activeElement?.getAttribute("data-reference"), "item:thanh-kiem")
+    assert.equal(card(document).querySelector('[aria-label^="Quay lại"]'), null)
+  })
+})
+
+test("a name that leads back to an entry already opened returns to it instead of adding a step", async () => {
+  await openCard(async ({ document, press }) => {
+    await press(card(document).querySelector('[data-reference="item:thanh-kiem"]')!)
+    await press(card(document).querySelector('[data-reference="term:ti-le-chi-mang"]')!)
+    assert.equal(cardTitle(document), "Tỷ lệ chí mạng")
+    assert.equal(card(document).querySelector('[aria-label^="Quay lại"]'), null)
+  })
 })

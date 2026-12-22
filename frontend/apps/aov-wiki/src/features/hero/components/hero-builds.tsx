@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
+import { EntityReferencePopover } from "@aov/ui/components/entity-reference-popover"
 import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
 import { gearKindOf } from "@aov/ui/components/gear-frame"
 import { LocalTime } from "@aov/ui/components/local-time"

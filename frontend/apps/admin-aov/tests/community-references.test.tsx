@@ -2,7 +2,8 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { readFileSync } from "node:fs"
 import { renderToStaticMarkup } from "react-dom/server"
-import { EntityRichText, EntityReferenceIcon } from "@aov/ui/components/entity-rich-text"
+import { EntityRichText } from "@aov/ui/components/entity-rich-text"
+import { EntityReferenceIcon } from "@aov/ui/components/entity-reference-icon"
 import {
   createEntityIndex,
   defaultEntityColor,

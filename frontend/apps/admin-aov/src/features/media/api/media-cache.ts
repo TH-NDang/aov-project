@@ -1,5 +1,5 @@
 import { QueryObserver, type QueryClient } from "@tanstack/react-query"
-import type { EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import type { EntityIconResolver } from "@aov/ui/components/entity-reference-icon"
 import type { AssetDetail } from "@/lib/hero-types"
 
 /** How a screen reads one image; each view caches its own payload shape under the image. */
