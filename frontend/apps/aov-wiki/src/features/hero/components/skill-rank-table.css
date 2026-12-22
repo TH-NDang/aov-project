@@ -3,7 +3,7 @@
 .wiki-rank-frame {
   position: relative;
   max-width: 100%;
-  margin: 20px 0;
+  margin: 12px 0 0;
 }
 /* Positioned, so the text only screen readers hear inside a cell stays inside the box and never widens the page. */
 .wiki-rank-scroll {
@@ -19,7 +19,7 @@
 .wiki-rank-more {
   position: absolute;
   z-index: 2;
-  top: calc(50% + 12px);
+  top: 50%;
   right: 2px;
   display: grid;
   width: 24px;
@@ -48,15 +48,6 @@
   width: 100%;
   font: var(--wiki-type-meta);
   font-variant-numeric: tabular-nums;
-}
-.wiki-rank-title {
-  position: sticky;
-  left: 0;
-  margin: 0;
-  padding: 0 0 8px;
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-  font-weight: 600;
 }
 .wiki-rank-scroll :is(th, td) {
   white-space: nowrap;
@@ -98,4 +89,12 @@
   margin-left: 6px;
   font-weight: 600;
   color: var(--aov-text);
+}
+@media (max-width: 899.98px) {
+  .wiki-rank-scroll :is(th, td) {
+    padding: 7px 3px;
+  }
+  .wiki-rank-scroll th:first-child {
+    padding: 7px 8px 7px 0;
+  }
 }

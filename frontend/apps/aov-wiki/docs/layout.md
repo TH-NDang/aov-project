@@ -672,26 +672,35 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Phần thay đổi chỉ lấy từ ghi chú đã công bố (`GET /heroes/{id}/changes`). Hai bản nội dung của tướng có thể khác nhau cả
   về câu chữ; việc so sánh đó thuộc Admin, trang công khai không hiện. Bản so sánh là bản liền trước cùng ruleset, không
   phải bản được chọn trong phiên bản dữ liệu.
-- Bộ kỹ năng là một hàng thẻ kỹ năng chia đều bề ngang, không bao giờ rớt dòng (tướng từ năm kỹ năng trở lên thì ảnh nằm
-  trên chữ như trên điện thoại); kỹ năng đang chọn có viền xám sáng và nền vàng nhạt, chi tiết viết đầy đủ bên dưới. Trên
-  wide phần chi tiết không lặp lại ảnh, vị trí và tên đã có trên thẻ; trên compact nó mở đầu bằng tên. Nút "Đọc cả bộ" ở
-  đầu phần thay hàng thẻ bằng mọi kỹ năng của dạng đang xem viết nối nhau, mỗi kỹ năng có ảnh, vị trí và tên. Thẻ
-  kỹ năng có dấu khi kỹ năng đó đổi ở bản đang xem; menu phiên bản dữ liệu chỉ liệt kê các bản có thay đổi.
-- Bảng thông số theo cấp (`skill-rank-table.tsx`) cuộn ngang khi không đủ chỗ, cột tên thông số đứng yên bên trái. Khi
-  còn cột ở bên phải, mép phải mờ dần dưới một mũi tên tròn nhỏ (chỉ để báo, không chặn chạm vào ô); cuộn tới cột cuối
-  thì cả hai mất, bảng vừa khung thì không có.
+- Bộ kỹ năng là một khối liền: hàng kỹ năng (`ability-tabs.tsx`) chia đều bề ngang, không có ô riêng, không bao giờ rớt
+  dòng; kỹ năng đang chọn có ảnh lớn hơn, chữ sáng và một vạch vàng ngay trên đường kẻ ngăn với phần chi tiết. Trên wide
+  phần chi tiết (`ability-reading.tsx`) không lặp lại ảnh, vị trí và tên đã có ở hàng trên; trên compact nó mở đầu bằng
+  tên và nằm sát hai mép màn hình, không có nền riêng. Nút "Đọc cả bộ" ở đầu phần thay hàng kỹ năng bằng mọi kỹ năng của
+  dạng đang xem viết nối nhau, mỗi kỹ năng có ảnh, vị trí và tên. Kỹ năng đổi ở bản đang xem có dấu ở góc ảnh; menu
+  phiên bản dữ liệu chỉ liệt kê các bản có thay đổi.
+- Trên compact các kỹ năng đứng cạnh nhau thành một hàng vuốt ngang (`ability-swipe.tsx`), mỗi kỹ năng một màn hình: vuốt
+  ở bất cứ đâu trên phần chi tiết là sang chiêu kế, vạch vàng đi theo ngón tay, thả ra thì địa chỉ (`?skill=`) đổi theo.
+  Hàng chỉ cao bằng kỹ năng đang thấy, nên chiêu ngắn không để lại khoảng trống. Đang đọc giữa một chiêu dài mà sang
+  chiêu khác thì trang đưa hàng kỹ năng về lại đầu màn hình. Các chiêu ngoài màn hình là `inert`. Bảng cấp vừa bề ngang
+  điện thoại nên không tranh cử chỉ vuốt; bảng nào vẫn phải cuộn ngang thì cuộn hết bảng rồi mới sang chiêu.
+- Hồi chiêu và năng lượng (`skill-cooldown.tsx`) là chữ thường trên một dòng; hồi chiêu có dấu thanh trượt vì bấm vào
+  thì mở phần tính giảm hồi chiêu.
+- Bảng thông số theo cấp (`skill-rank-table.tsx`) không có tiêu đề riêng, hàng đầu ghi "Cấp" rồi các số; sáu cấp vừa bề
+  ngang điện thoại. Khi vẫn không đủ chỗ thì bảng cuộn ngang, cột tên thông số đứng yên bên trái, mép phải mờ dần dưới một
+  mũi tên tròn nhỏ (chỉ để báo, không chặn chạm vào ô); cuộn tới cột cuối thì cả hai mất.
 - Biến thể của kỹ năng (`ability-panel.tsx`, mô hình chung `packages/ui/src/lib/skill-variants.ts`): tướng có dạng có
-  thanh dạng cả bộ (`skill-form-bar.tsx`) trên hàng kỹ năng, đổi dạng thì mọi thẻ kỹ năng có dạng đó đổi theo, dòng
-  "Vào dạng" ở dưới. Slot có cường hóa hoặc tái kích hoạt mang dấu loại nhỏ ở góc ảnh; chiêu gốc viết đầy đủ, mỗi biến
-  thể còn lại là một thẻ (`skill-upgrade-card.tsx`) ngay dưới, cạnh chiêu gốc khi khung đọc rộng từ 720px. Thẻ có nhãn
-  loại, dòng "Dùng được khi", chip số đổi, chữ khác chiêu gốc được tô (`<mark>`), bảng cấp gạch giá trị cũ và đánh dấu dòng
-  "mới"; mô tả dài trên điện thoại rút còn bốn dòng với nút "Xem đủ".
-- Trong Đánh giá, đặc điểm bộ kỹ năng chia theo nhóm (Sát thương, Di chuyển, Sống sót, Khống chế, Đồng đội), mỗi nhóm
-  một thẻ có icon và tên nhóm chữ sáng trơn, các thẻ chảy xuống hai cột nên thẻ ngắn không để lại khoảng trống; trong thẻ là các đặc điểm, ngăn bằng đường mảnh. Dưới tên đặc điểm, mỗi kỹ năng
-  tạo ra nó là một hàng: ảnh kỹ năng, vị trí (Nội tại, Chiêu 1…) và tên, bên phải là phần ghi chú của biên tập viên về
-  kỹ năng đó (ví dụ "hồi chiêu 6 giây"). Ghi chú được tách theo dấu chấm phẩy, mỗi phần bắt đầu bằng tên kỹ năng
-  (`model/hero-trait-skills.ts`); phần không gọi tên kỹ năng nào hiện thành một dòng bên dưới. Bấm một hàng thì kỹ năng
-  đó được chọn trong Bộ kỹ năng và trang cuộn tới đó.
+  thanh dạng cả bộ (`skill-form-bar.tsx`) trên hàng kỹ năng, đổi dạng thì mọi kỹ năng có dạng đó đổi theo, dòng "Vào
+  dạng" ở dưới. Slot có cường hóa hoặc tái kích hoạt mang dấu loại nhỏ ở góc ảnh; chiêu gốc viết đầy đủ, mỗi biến thể còn
+  lại (`skill-upgrade-card.tsx`) viết tiếp ngay dưới sau một đường kẻ mảnh, hoặc cạnh chiêu gốc khi khung đọc rộng từ
+  720px. Biến thể có nhãn loại, dòng "Dùng được khi", chip số đổi, chữ khác chiêu gốc được tô (`<mark>`); bảng cấp của nó chỉ có các
+  dòng khác chiêu gốc, giá trị cũ bị gạch, các thông số còn lại gộp thành một dòng "Giống: …".
+- Đặc tính trên từng chiêu (`skill-trait-tags.tsx`) là chữ sau icon của nhóm, không khung, không dấu chấm. Ghi chú của
+  biên tập viên chỉ đứng cạnh tên khi ngắn (tối đa 28 ký tự) và không nhắc lại hồi chiêu đã có ngay trên; ghi chú đầy đủ
+  nằm trong thẻ mở ra khi bấm, cùng các tướng có chung đặc tính.
+- Mục Đặc tính dưới bộ kỹ năng (`hero-trait-board.tsx`) là một bảng: mỗi đặc tính một hàng, mỗi kỹ năng một cột, ô có dấu
+  khi chiêu đó tạo ra đặc tính; đặc tính của cả bộ ghi "Cả bộ". Bấm tên đặc tính thì mở các tướng có chung nó, bấm một
+  dấu thì chiêu đó được chọn trong Bộ kỹ năng và trang cuộn tới đó. Ghi chú được tách theo dấu chấm phẩy, mỗi phần bắt đầu
+  bằng tên kỹ năng (`traitSkillNotes` trong `packages/ui/src/lib/hero-traits.ts`).
 - Cuối trang là **Tướng cùng vị trí** (`hero-related.tsx`, `model/hero-related.ts`): tối đa 8 tướng đi cùng đường với
   tướng đang xem, tướng có chung vai trò đứng trước, rồi theo tên. Dạng của tướng dùng đường và vai trò của dạng đó và
   không liệt kê chính tướng giữ dạng. Tướng chưa có vị trí thì lấy các tướng chung vai trò. Dữ liệu là danh sách tướng
@@ -700,9 +709,9 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   đã có build được ghi nhận cho tướng. Dòng nguồn chỉ ghi nguồn, thị trường, ngày chụp và bản (ví dụ "Đề cử Pro · Việt
   Nam · 11/11/2026 · bản 30/10/2026"); chỉ khi có từ hai bộ mới ghi "Bộ 1", "Bộ 2". Rê chuột lên một trang bị, phù hiệu
   hoặc phép thì thẻ của nó mở ra như một tên nhắc tới trong bài.
-- Trang tướng chỉ giữ phần cần đọc (chủ dự án, 29/11/2026): chỉ số công bằng 0 (Công phép của tướng vật lý) không hiện;
-  tiêu đề phụ "Đặc điểm bộ kỹ năng" chỉ hiện khi Đánh giá còn xếp hạng hoặc nhận xét ở trên. Các nút và dấu chỉ có hình
-  (đổi tướng, bút góp ý, dấu "Đổi ở bản đang xem" trên thẻ kỹ năng, ảnh nhỏ của trang phục) có thẻ tooltip của Wiki
+- Trang tướng chỉ giữ phần cần đọc (chủ dự án, 29/11/2026): chỉ số công bằng 0 (Công phép của tướng vật lý) không hiện.
+  Các nút và dấu chỉ có hình
+  (đổi tướng, bút góp ý, dấu "Đổi ở bản đang xem" trên hàng kỹ năng, ảnh nhỏ của trang phục) có thẻ tooltip của Wiki
   (`WikiTip`, `src/components/wiki-tip.tsx`) thay cho tooltip mặc định của trình duyệt; App bọc mọi trang trong một
   `TooltipProvider` chờ 0,12 giây.
 - Mục Trang phục nằm dưới bộ kỹ năng, lấy từ `GET /api/wiki/v1/skins?hero=<mã tướng>` theo đúng mốc dữ liệu đang xem, kèm

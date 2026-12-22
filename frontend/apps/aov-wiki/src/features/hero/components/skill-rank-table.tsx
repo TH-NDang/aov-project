@@ -47,7 +47,8 @@ export function SkillRankTable({
   const { columns, rows } = table
   const box = useRef<HTMLDivElement>(null)
   const more = useMoreToTheRight(box, table)
-  const label = columns.some((column) => RANK_LABEL.test(column))
+  const ranked = columns.some((column) => RANK_LABEL.test(column))
+  const label = ranked
     ? text("Thông số theo cấp chiêu", "Stats by ability level")
     : text("Thông số kỹ năng", "Ability stats")
   if (!columns.length || !rows.length) return null
@@ -55,18 +56,15 @@ export function SkillRankTable({
   return (
     <div className="wiki-rank-frame" data-more={more || undefined}>
       <div ref={box} className="wiki-rank-scroll" tabIndex={0} role="region" aria-label={label}>
-        {/* The title sits outside the table so it stays in view while a narrow screen scrolls the ranks. */}
-        <p className="wiki-rank-title" aria-hidden="true">
-          {label}
-        </p>
         <table>
           <caption className="sr-only">{label}</caption>
           <thead>
             <tr>
-              <th scope="col">{text("Thông số", "Stat")}</th>
+              {/* "Cấp" once at the head of the row leaves the ranks their number, so six of them fit a phone. */}
+              <th scope="col">{ranked ? text("Cấp", "Level") : text("Thông số", "Stat")}</th>
               {columns.map((column, i) => (
                 <th scope="col" key={i}>
-                  {column.replace(RANK_LABEL, text("Cấp $1", "Lv $1"))}
+                  {column.replace(RANK_LABEL, "$1")}
                 </th>
               ))}
             </tr>

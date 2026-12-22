@@ -268,6 +268,21 @@ export function localizedSkillCost(display: string, locale: string) {
   })
 }
 
+/**
+ * A fact as the game lists it, such as "N.lượng: 60", as its label written out and its value; null for a fact without a
+ * label, which is shown as it is.
+ */
+export function labelledFact(display: string, locale: string) {
+  const [, label, value] = /^([^:]+):\s*(.+)$/s.exec(display.replace(/<[^>]*>/g, "").trim()) ?? []
+  if (!label || !value) return null
+  return {
+    label: english(locale)
+      ? label
+      : label.replace(/^N\.\s?lượng$/i, "Năng lượng").replace(/^H\.\s?chiêu$/i, "Hồi chiêu"),
+    value,
+  }
+}
+
 /** The name of a skill's form, such as its enhanced form. */
 export function localizedFormName(name: string, locale: string) {
   return (english(locale) && FORM_NAMES[name.trim()]) || name

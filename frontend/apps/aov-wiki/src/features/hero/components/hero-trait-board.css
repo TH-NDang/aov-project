@@ -1,156 +1,111 @@
 /*
- * The hero's kit traits: one line per group, the group's mark and name on the left in its colour, its traits as chips
- * on the right. A short list the eye runs down, rather than a panel per group.
+ * What the kit gives (`HeroTraitBoard`): a trait a row, an ability a column under its picture, a mark where the two meet
+ * in the colour of the trait's group.
  */
 .wiki-trait-board {
   display: grid;
   min-width: 0;
-  gap: 12px;
+  gap: 4px;
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
 }
 #wiki-hero-traits:focus {
   outline: none;
 }
-.wiki-trait-lines {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.wiki-trait-table {
+  --wiki-trait-slot: 76px;
+  --wiki-trait-row: 36px;
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
 }
-.wiki-trait-line {
-  display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
-  align-items: start;
-  gap: 8px 14px;
+.wiki-trait-table :is(th, td) {
+  padding: 0;
+  text-align: center;
+  font-weight: 400;
+}
+.wiki-trait-table th[scope="row"] {
+  text-align: left;
+}
+.wiki-trait-slot {
+  width: var(--wiki-trait-slot);
+  vertical-align: bottom;
+}
+.wiki-trait-table .wiki-trait-slot {
   padding: 8px 0;
 }
-.wiki-trait-line + .wiki-trait-line {
+.wiki-trait-slot-icon {
+  width: 28px;
+  height: 28px;
+  margin-inline: auto;
+  border-radius: 50%;
+}
+.wiki-trait-slot > small {
+  display: block;
+  margin-top: 2px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  white-space: nowrap;
+}
+.wiki-trait-table tbody > tr {
   border-top: 1px solid color-mix(in srgb, var(--aov-line) 70%, transparent);
 }
-.wiki-trait-line-head {
-  font: var(--wiki-type-meta);
+.wiki-trait-open {
   display: flex;
+  width: 100%;
+  min-height: var(--wiki-trait-row);
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  font-weight: 600;
-  color: var(--aov-text-soft);
+  gap: 8px;
+  color: var(--aov-text);
+  text-align: left;
+  cursor: pointer;
 }
-.wiki-trait-line-head > svg {
+.wiki-trait-open > svg {
   flex: none;
   color: var(--wiki-trait-colour);
 }
-.wiki-trait-line > ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* A trait: a pill in the group's colour holding its name, how many heroes share it, then its abilities' pictures. */
-.wiki-trait-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 36px;
-  padding: 2px 4px 2px 2px;
-  border: 1px solid color-mix(in srgb, var(--wiki-trait-colour) 32%, var(--aov-line));
-  border-radius: var(--aov-radius-pill);
-  background: color-mix(in srgb, var(--wiki-trait-colour) 8%, var(--aov-surface));
-}
-.wiki-trait-chip-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 30px;
-  padding: 0 8px 0 10px;
-  border: 0;
-  border-radius: var(--aov-radius-pill);
-  background: none;
-  color: var(--aov-text);
-  cursor: pointer;
-}
-.wiki-trait-chip-open:hover {
-  background: color-mix(in srgb, var(--wiki-trait-colour) 14%, transparent);
-}
-.wiki-trait-chip-open:focus-visible {
-  outline: 2px solid var(--wiki-trait-colour);
-  outline-offset: -2px;
-}
-.wiki-trait-chip-name {
+.wiki-trait-name {
   font: var(--wiki-type-category);
-  white-space: nowrap;
 }
-.wiki-trait-chip-of {
+.wiki-trait-of {
+  margin-left: auto;
+  padding-right: 16px;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-/* A dot says the trait carries a note, read in what the chip opens. */
-.wiki-trait-chip-noted {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--wiki-trait-colour);
-}
-.wiki-trait-chip-skill {
+.wiki-trait-mark {
   display: grid;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  overflow: hidden;
+  width: 100%;
+  min-height: var(--wiki-trait-row);
   place-items: center;
-  border: 1px solid var(--aov-line-strong);
-  border-radius: 50%;
-  background: var(--aov-raised);
+  color: var(--wiki-trait-colour);
   cursor: pointer;
 }
-.wiki-trait-chip-skill:hover {
-  border-color: var(--wiki-trait-colour);
+.wiki-trait-whole {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
 }
-.wiki-trait-chip-skill:focus-visible {
-  outline: 2px solid var(--wiki-trait-colour);
-  outline-offset: 2px;
+@media (hover: hover) {
+  .wiki-trait-table tbody > tr:hover {
+    background: color-mix(in srgb, var(--aov-surface) 70%, transparent);
+  }
+  .wiki-trait-mark:hover {
+    background: color-mix(in srgb, var(--wiki-trait-colour) 14%, transparent);
+  }
 }
-.wiki-trait-chip-skill img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* A phone keeps the group's name beside its chips in a narrower column, so a group of one trait is one line. */
 @media (max-width: 899.98px) {
-  .wiki-trait-line {
-    grid-template-columns: 92px minmax(0, 1fr);
-    gap: 6px;
-    padding: 6px 0;
+  .wiki-trait-table {
+    --wiki-trait-slot: 46px;
+    --wiki-trait-row: 40px;
   }
-  .wiki-trait-line-head {
-    min-height: 40px;
+  .wiki-trait-table[data-many] {
+    --wiki-trait-slot: 38px;
   }
-  .wiki-trait-chip {
-    min-height: 40px;
+  .wiki-trait-slot > small {
+    font-size: 11px;
   }
-  .wiki-trait-chip-open {
-    min-height: 34px;
-  }
-  /* The picture keeps 30px; the target reaches the chip's full height for a fingertip, the picture rounding itself
-     since a clipped button could not be pressed outside its circle. */
-  .wiki-trait-chip-skill {
-    position: relative;
-    width: 30px;
-    height: 30px;
-    overflow: visible;
-  }
-  .wiki-trait-chip-skill::after {
-    content: "";
-    position: absolute;
-    inset: -6px -1px;
-  }
-  .wiki-trait-chip-skill img {
-    border-radius: 50%;
+  .wiki-trait-of {
+    display: none;
   }
 }

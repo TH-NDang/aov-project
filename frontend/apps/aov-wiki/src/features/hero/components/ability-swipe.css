@@ -1,0 +1,19 @@
+/* A phone's abilities side by side (`AbilitySwipe`); its height is set as they pass. */
+.wiki-kit-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.wiki-kit-row::-webkit-scrollbar {
+  display: none;
+}
+.wiki-kit-pane {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}

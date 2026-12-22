@@ -1,24 +1,16 @@
 /*
- * An enhanced version or a further cast of a skill (`SkillUpgradeCard`), in the Wiki's game frame: a flat panel with
- * a quiet grey edge, the kind's colour only in its tag. Changed numbers and the words that differ sit on a faint light
- * highlight, in bold, not in gold.
+ * An enhanced version or a further cast of a skill (`SkillUpgradeCard`): a part of the same reading, past a hairline and
+ * not in a box of its own, the kind's colour only in its tag. The words and numbers that differ sit on a faint light
+ * highlight, not in gold.
  */
 .wiki-skill-upgrade {
-  --wiki-variant: var(--aov-text-soft);
-  --wiki-frame-panel: var(--aov-surface);
-  --wiki-rank-ground: var(--aov-wiki-panel-deep);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
-  padding: 14px 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--aov-line);
   scroll-margin-top: calc(var(--wiki-header-height) + 16px);
-}
-.wiki-skill-upgrade[data-kind="ENHANCED"] {
-  --wiki-variant: var(--wiki-variant-enhanced);
-}
-.wiki-skill-upgrade[data-kind="RECAST"] {
-  --wiki-variant: var(--wiki-variant-recast);
 }
 .wiki-skill-upgrade-head {
   display: flex;
@@ -49,7 +41,6 @@
   height: 40px;
   overflow: hidden;
   border-radius: var(--aov-radius-pill);
-  box-shadow: 0 0 0 2px var(--wiki-edge);
 }
 .wiki-skill-upgrade-icon img {
   width: 100%;
@@ -68,31 +59,18 @@
 .wiki-skill-upgrade-diff > li {
   padding: 3px 8px;
   border-radius: var(--aov-radius-control);
-  background: var(--aov-bg);
-  color: var(--aov-muted);
-}
-.wiki-skill-upgrade-diff > li[data-changed] {
   background: var(--wiki-skill-mark);
   color: var(--aov-text);
   font-weight: 600;
+}
+.wiki-skill-upgrade-same {
+  margin: 0;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
 }
 .wiki-skill-upgrade-text mark {
   padding: 0 1px;
   border-radius: 3px;
   background: var(--wiki-skill-mark);
   color: inherit;
-}
-.wiki-skill-upgrade-text[data-clamped] {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-}
-.wiki-skill-upgrade-more {
-  justify-self: start;
-  min-height: 36px;
-  padding: 0;
-  color: var(--aov-text);
-  font: var(--wiki-type-meta);
-  font-weight: 600;
 }
