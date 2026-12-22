@@ -14,16 +14,24 @@ import "./version-head.css"
 export function VersionHead({
   changedVariants,
   optionDetail,
+  testBuilds,
 }: {
   changedVariants?: ReadonlySet<string>
   optionDetail?: (patch: WikiPatch) => ReactNode
+  /** False on a page that has nothing at a test build, whose menu then leaves them out. */
+  testBuilds?: boolean
 }) {
   const { href } = useWikiContext()
   const text = useWikiText()
   const notes = usePatchNotesPath()
   return (
     <div className="wiki-version-head">
-      <WikiVersionPicker changedVariants={changedVariants} appearance="title" optionDetail={optionDetail} />
+      <WikiVersionPicker
+        changedVariants={changedVariants}
+        appearance="title"
+        optionDetail={optionDetail}
+        testBuilds={testBuilds}
+      />
       {notes && (
         <Link className="wiki-version-head-notes" to={href(notes)}>
           {text("Ghi chú", "Notes")}

@@ -1,50 +1,8 @@
-/*
- * The Build page's scene: the hero's portrait as a colour wash over the whole banner, and the portrait itself between
- * the title and the tools, fading out on both sides so the crop has no edge.
- */
-.wiki-build-head-wash {
-  position: absolute;
-  inset: -40px;
-  width: calc(100% + 80px);
-  height: calc(100% + 80px);
-  object-fit: cover;
-  object-position: 50% 25%;
-  opacity: 0.5;
-  filter: blur(28px) saturate(1.15);
-}
-.wiki-build-head-hero {
-  position: absolute;
-  inset: 0 34% 0 auto;
-  width: 300px;
-  height: 100%;
-  object-fit: cover;
-  /* The face of a portrait sits in its upper part. */
-  object-position: 50% 12%;
-  mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent);
-}
-.wiki-build-head-mark {
-  position: absolute;
-  inset: 0 6% 0 auto;
-  display: grid;
-  place-items: center;
-  color: var(--aov-text);
-  opacity: 0.05;
-  rotate: -8deg;
-}
+/* Phones: the hero the build is for at one end of the line, the build's actions at the other. */
 .wiki-build-head-row {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-/* Phones: the hero stands on the right behind the bar; the switch and the tools share the line at the foot. */
-.wiki-catalog-showcase[data-layout="compact"] .wiki-build-head-hero {
-  right: -12px;
-  width: 230px;
-}
-.wiki-catalog-showcase[data-layout="compact"] .wiki-build-head-row {
-  width: 100%;
   justify-content: space-between;
+  gap: 8px;
 }

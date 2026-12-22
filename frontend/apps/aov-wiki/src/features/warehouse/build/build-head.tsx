@@ -1,49 +1,46 @@
 import type { ReactNode } from "react"
-import { CatalogShowcase, type ShowcaseIntro } from "../../../components/catalog-showcase"
-import { WikiIcon } from "../../../components/wiki-icon"
-import { WikiImage } from "../../../components/wiki-image"
-import type { HeroListItem } from "../../../lib/hero-api"
+import { VersionHead } from "../../../components/version-head"
+import { WikiVersionPicker } from "../../../components/wiki-version-picker"
+import { CatalogHeading } from "../../../layout/catalog-heading"
 import "./build-head.css"
 
 /**
- * The Build page's head: the hero the build is for as its scene, and under the title the switch that picks the hero.
- * What is equipped stays on the board alone, so nothing is drawn twice. Without a hero the page's own mark stands there.
+ * The Build page's head, one line so the board starts right under it: the title, the switch that picks the hero, then
+ * the build's own actions and the data version. Phones have the version line of every list first, then the hero and the
+ * actions on a line of their own. What is equipped stays on the board alone.
  */
 export function BuildHead({
-  intro,
-  hero,
+  title,
+  wide,
   picker,
   tools,
 }: {
-  intro: ShowcaseIntro
-  hero: HeroListItem | undefined
+  title: string
+  wide: boolean
   picker: ReactNode
   tools: ReactNode
 }) {
-  const picture = hero?.portrait?.currentVersion ?? hero?.head?.currentVersion
-
-  return (
-    <CatalogShowcase
-      {...intro}
-      short
-      note={tools}
-      scene={
-        picture ? (
+  // Builds are recorded at released versions only.
+  if (wide)
+    return (
+      <CatalogHeading
+        title={title}
+        tools={picker}
+        action={
           <>
-            <WikiImage className="wiki-build-head-wash" frameWidth={128} src={picture.url} alt="" decoding="async" />
-            <WikiImage className="wiki-build-head-hero" frameWidth={384} src={picture.url} alt="" decoding="async" />
+            {tools}
+            <WikiVersionPicker appearance="pill" testBuilds={false} />
           </>
-        ) : (
-          <span className="wiki-build-head-mark">
-            <WikiIcon name="builds" size={220} />
-          </span>
-        )
-      }
-    >
+        }
+      />
+    )
+  return (
+    <div className="wiki-build-head">
+      <VersionHead testBuilds={false} />
       <div className="wiki-build-head-row">
         {picker}
-        {!intro.wide && tools}
+        {tools}
       </div>
-    </CatalogShowcase>
+    </div>
   )
 }

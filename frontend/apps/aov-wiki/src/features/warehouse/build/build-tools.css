@@ -1,4 +1,4 @@
-/* Copy, paste and start over: quiet buttons beside the hero, as the armory's other tools are. */
+/* Copy, paste and start over: quiet buttons at the end of the head's line, as the armory's other tools are. */
 .wiki-build-tools {
   display: flex;
   flex-wrap: wrap;
@@ -84,18 +84,18 @@
   cursor: default;
   opacity: 0.5;
 }
-@media (max-width: 899.98px) {
+/* Where the title's line has no room for the words, the three are round icons; each still names itself, in a card under
+   the pointer and to assistive technology. */
+@media (max-width: 1023.98px) {
   .wiki-build-tools {
     flex-wrap: nowrap;
   }
   .wiki-build-tools > button,
   .wiki-build-tools-trigger {
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 36px;
     padding: 0;
   }
-  /* Phones keep the three as round icons beside the hero; each still names itself to assistive technology. */
   .wiki-build-tools-label {
     position: absolute;
     width: 1px;
@@ -103,6 +103,13 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-build-tools > button,
+  .wiki-build-tools-trigger {
+    width: 40px;
+    height: 40px;
   }
   .wiki-build-paste-form {
     padding: 0 4px 12px;
