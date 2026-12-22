@@ -6,7 +6,7 @@ import { EntityRichText } from "@aov/ui/components/entity-rich-text"
 import { termArt } from "@aov/ui/components/gameplay-icons"
 import { createEntityIndex, defaultEntityColor, referenceTranslation } from "@aov/ui/lib/entity-rich-text"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { TermsShowcase } from "./terms-showcase"
+import { CatalogHeading } from "../../layout/catalog-heading"
 import { inWikiGlossary, wikiReferencesQuery } from "../../lib/wiki-references"
 import { notFoundMeta, termMeta } from "../../lib/seo/page-meta"
 import { usePageHead } from "../../lib/seo/use-page-head"
@@ -66,7 +66,7 @@ export function TermsPage() {
 
   return (
     <>
-      <TermsShowcase terms={references.isSuccess ? terms.map(({ entity }) => entity) : undefined} />
+      <CatalogHeading title={text(...SECTION_NAMES.terms)} count={terms.length || undefined} />
 
       {references.isPending ? (
         <>

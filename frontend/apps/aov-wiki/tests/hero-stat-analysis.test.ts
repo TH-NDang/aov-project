@@ -9,7 +9,7 @@ import {
   statReading,
   valueAtLevel,
   type StatPeer,
-} from "../src/features/hero/model/hero-stat-analysis.ts"
+} from "../src/lib/hero-stat-analysis.ts"
 
 const hp = (baseValue: number | null, growthPerLevel: number | null = null) => ({
   statKey: "HP",

@@ -1,0 +1,47 @@
+/*
+ * What a talent does, one effect a line (spell-effects.tsx). The text keeps the font and colour of the place it sits in;
+ * the figures take the app's full text colour and what stands in brackets its muted one.
+ */
+.aov-spell-effects {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+.aov-spell-effect {
+  position: relative;
+  display: block;
+  min-width: 0;
+  padding-left: 14px;
+}
+.aov-spell-effect::before {
+  content: "";
+  position: absolute;
+  top: calc(0.5lh - 2.5px);
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--aov-muted);
+  transform: rotate(45deg);
+}
+/* A figure never parts from its unit at the end of a line. */
+.aov-spell-effect b,
+.aov-spell-effect strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--aov-text);
+}
+.aov-spell-aside {
+  color: var(--aov-muted);
+}
+/* The charges show their pips in the place of the mark; words too long for the line wrap beside the pips. */
+.aov-spell-effect[data-charges] {
+  display: flex;
+  align-items: first baseline;
+  gap: 8px;
+  padding-left: 0;
+}
+.aov-spell-effect[data-charges]::before {
+  content: none;
+}

@@ -1,24 +1,12 @@
 import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { WikiIcon, type WikiIconName } from "../../components/wiki-icon"
+import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { GUIDE_TABS, type GuideTab } from "./auto-chess-model"
+import { GUIDE_TAB_ICONS } from "./guide-tab-icons"
 import { ModeDialog } from "./mode-ui"
 import "./guide-tabs.css"
-
-/** The mark of each part of the guide on the phone's sheet of parts. */
-const TAB_ICONS: Record<GuideTab, WikiIconName> = {
-  overview: "info",
-  units: "hero",
-  traits: "badge",
-  items: "items",
-  blessings: "spark",
-  quests: "clipboard",
-  lineups: "chessboard",
-  builder: "board",
-  insights: "stats",
-}
 
 /**
  * The guide's parts as one row of tabs under the banner; a narrow row scrolls sideways and never wraps. On phones nine
@@ -77,7 +65,7 @@ export function GuideTabs({ code, active }: { code: string; active: GuideTab }) 
                 preventScrollReset
                 onClick={() => setSheet(false)}
               >
-                <WikiIcon name={TAB_ICONS[item.key]} size={24} />
+                <WikiIcon name={GUIDE_TAB_ICONS[item.key]} size={24} />
                 {wikiText(locale, item.label, item.english)}
               </Link>
             </li>

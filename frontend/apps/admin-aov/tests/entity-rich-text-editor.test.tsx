@@ -13,7 +13,7 @@ import {
   wrapSelection,
 } from "@aov/ui/lib/entity-rich-text-editor"
 import { createEntityIndex, parseRichText, type EntityReference } from "@aov/ui/lib/entity-rich-text"
-import type { EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import type { EntityIconResolver } from "@aov/ui/components/entity-reference-icon"
 import { passiveReferenceHighlights, paintPassiveReferences } from "@aov/ui/lib/reference-input-recognition"
 import {
   referenceInput,

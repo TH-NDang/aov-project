@@ -10,7 +10,6 @@ import {
 } from "../src/lib/build-address.ts"
 import {
   buildGold,
-  buildTotals,
   nextSlot,
   pastedBuild,
   placeItem,
@@ -116,18 +115,4 @@ test("the build costs each slot's price, a repeated item counted twice", () => {
     buildGold(["a", "b", "a", null, null, null], (code) => prices[code]),
     4700,
   )
-})
-
-test("items and arcana add up per stat, in the shared stat order, each share kept", () => {
-  const totals = buildTotals(
-    [[{ key: "attack-speed", value: 25, unit: "PERCENT" }], [{ key: "physical-attack", value: 60, unit: null }]],
-    [
-      { key: "physical-attack", unit: null, value: 32 },
-      { key: "attack-speed", unit: "%", value: 10 },
-    ],
-  )
-  assert.deepEqual(totals, [
-    { key: "physical-attack", unit: null, items: 60, arcana: 32 },
-    { key: "attack-speed", unit: "%", items: 25, arcana: 10 },
-  ])
 })

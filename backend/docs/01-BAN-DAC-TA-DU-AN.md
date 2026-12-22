@@ -2613,6 +2613,7 @@ tiết Cờ Liên quân và phần tương tác đội hình. Quyết định v�
 - Tình trạng mở gồm `status` (`ALWAYS_OPEN` thường trực, `LIMITED` mở hữu hạn, `SPECIAL` mở đặc biệt,
   `CLOSED` tạm đóng, `LOCKED` chưa mở khóa, `UNKNOWN`), nhãn đúng như trong game, ngày bắt đầu/kết thúc nếu
   biết và ngày quan sát. Không suy ra ngày từ nhãn tương đối. Ngày kết thúc không được trước ngày bắt đầu.
+  Tình trạng mở chỉ dùng trong Admin; Wiki không hiện và không lọc theo nó (22/12/2026).
 - Tạo chế độ mới chỉ cần mã, tên và nhóm; nháp được lưu thiếu dữ liệu và trả `missingFields`. Xuất bản cần
   tên, nhóm và tình trạng; ảnh, thời lượng, luật là tùy chọn để chế độ mới có thể xuất hiện sớm rồi bổ sung dần.
   Ảnh đã gắn phải là asset `GAME_MODE_ART` dùng được; vật phẩm riêng dùng `AUTO_CHESS_ICON` hoặc `OTHER`.
@@ -2731,8 +2732,8 @@ Dữ liệu ban đầu (V081) chép từ ảnh chụp và video màn Bách khoa 
 khung hình trung vị của bản đồ nhỏ trong video rồi làm đối xứng tâm (38 khối tường, 2 nhánh sông, 2 vùng rừng).
 V082 (28/11/2026, theo góp ý của chủ trang) đặt trụ, gói máu và nhà chính thẳng trên đường của chúng: đường biên cách
 mép 3,5, đường giữa trên đường chéo `x + y = 100`; tường quanh mỗi nhà chính thành hai cung đều (bản đồ nhỏ bị biểu
-tượng che nên dò ra các mảnh mỏng). Mã và `key` tham chiếu giữ nguyên. Khi có địa hình, Wiki vẽ viền bản đồ thành một
-bức tường bao quanh (cùng chất đá với tường bên trong), Admin vẽ mờ viền đó trên bản đồ nhỏ. V084 (28/11/2026) uốn
+tượng che nên dò ra các mảnh mỏng). Mã và `key` tham chiếu giữ nguyên. Khi có địa hình, Admin vẽ mờ một viền
+tường quanh bản đồ nhỏ; Wiki để viền trơn tối (từ 22/12/2026). V084 (28/11/2026) uốn
 hai đường biên quanh góc trên trái và dưới phải thay cho góc vuông, thêm một gờ tường cong ngoài mỗi khúc uốn chừa góc
 nhỏ cho Cổng dịch chuyển và Rồng tiểu lam, bo tròn hai góc nhà chính, và dời bốn Mắt tinh linh tới chỗ chủ trang đánh
 dấu, sát tường quanh nhà chính.

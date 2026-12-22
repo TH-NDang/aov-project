@@ -11,6 +11,8 @@ giao diện lẫn nội dung; khi thêm chuỗi mới hãy tra bảng này trư�
 - **Thuật ngữ chung** (chỉ số, vai trò, đường, hiệu ứng) dùng đúng chữ của bản tiếng Anh. Tên chỉ số viết hoa chữ đầu mỗi
   từ như trong game (`Attack Damage`), kể cả khi đứng trong mô tả.
 - **Mô tả dài** dịch từ nội dung tiếng Việt của dự án, giữ nguyên con số, cơ chế và thẻ định dạng (`<color=…>`, `<muted>`).
+- **Phụ trợ** theo cùng khuôn với bản tiếng Việt ([QUY-UOC-VIET.md](QUY-UOC-VIET.md), mục 5): mỗi tác dụng một dòng, rồi
+  `Stores a charge every 45 seconds, up to 2 charges.` nếu có dự trữ, cuối cùng là `Cooldown: 90 seconds.`
 - **Không dịch**: bài viết và bình luận của người dùng, tên đội, tên tuyển thủ, tên giải.
 - Nguồn đối chiếu là các trang tra cứu ghi lại bản tiếng Anh của game, chưa phải tài liệu của nhà phát hành:
   [danh sách trang bị](https://samurai-gamers.com/arena-of-valor/aov-items-list/),
@@ -147,6 +149,7 @@ Cột "Nguồn": **G** = có trong nguồn đối chiếu ở trên; **D** = cá
 | Tế đàn | Altar | D |
 | Hồi máu (nút hồi phục có sẵn của mọi tướng) | Restore | G |
 | Bụi cỏ | Brush | D |
+| Cổng dịch chuyển | Portal | D |
 | Vàng | Gold | G |
 | Giao tranh | Team fight | G |
 | Hạ gục / bị hạ / hỗ trợ | Kill / death / assist (K/D/A) | G |
@@ -184,8 +187,6 @@ Tên chế độ lấy từ dữ liệu nên giữ nguyên; bảng này chỉ d�
 | Tiếng Việt | Tiếng Anh |
 |---|---|
 | Chế độ giải trí | Casual mode |
-| Đang mở / tạm đóng / chưa mở khóa | Open / temporarily closed / locked |
-| Mở có thời hạn / mở đặc biệt | Limited-time / special opening |
 | Cẩm nang | Guide |
 | Bách khoa | Encyclopedia |
 | Quân cờ | Unit |

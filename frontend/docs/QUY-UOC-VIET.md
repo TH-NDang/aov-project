@@ -223,6 +223,23 @@ nhau, chỉ khác cấp. Mô tả liệt kê chỉ số theo đúng thứ tự t
 **Phù hiệu và phụ trợ.** Mô tả là câu văn bình thường, có dấu chấm cuối câu, không xuống dòng giữa câu (dữ liệu hiện
 bị ngắt theo khổ ảnh chụp). Hồi chiêu là câu cuối như trang bị. Tóm tắt viết như tóm tắt trang bị.
 
+**Mỗi tác dụng của phụ trợ một dòng.** Wiki và Admin hiện mỗi dòng thành một ý, in đậm số liệu, làm mờ phần trong ngoặc
+(`packages/ui/src/lib/spell-text.ts`):
+
+```text
+Giảm 20% sát thương kẻ địch lân cận gây ra.
+Tăng 20% miễn thương cho bản thân.
+Kéo dài 4 giây.
+Hồi chiêu: 90 giây.
+```
+
+- Mỗi dòng một câu ngắn, mở đầu bằng động từ. Không nối hai tác dụng bằng "đồng thời", "ngoài ra".
+- Thời gian chung cho mọi tác dụng là một dòng riêng: `Kéo dài 4 giây.` Thời gian của riêng một tác dụng nằm ngay trong
+  dòng đó: `Làm choáng chúng trong 1 giây.`
+- Điều kiện đứng đầu dòng, trước dấu hai chấm: `Rời giao tranh: tăng 20% tốc chạy.`
+- Dòng hồi chiêu và dòng số lần dự trữ vẫn ghi ở cuối, để bản văn đủ ý khi đứng một mình. Danh sách ẩn hai dòng này khi
+  số trong câu khớp với ô "Hồi chiêu" và ô dự trữ; số lệch nhau thì câu vẫn hiện để thấy chỗ sai.
+
 | Đúng | Sai |
 |---|---|
 | `Trở thành bất khả xâm phạm và bất động trong 1.5 giây. Hồi chiêu: 120 giây.` | `120 giây hồi chiêu: Trở thành bất⏎khả xâm phạm và bất động trong⏎1.5 giây.` |

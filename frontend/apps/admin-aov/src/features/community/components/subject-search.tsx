@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from "react"
 import { Search } from "lucide-react"
-import { EntityReferenceArtwork } from "@aov/ui/components/entity-rich-text"
+import { EntityReferenceArtwork } from "@aov/ui/components/entity-reference-icon"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@aov/ui/components/input-group"
 import { rankReferenceChoices, searchReferenceChoices } from "@aov/ui/lib/entity-rich-text-editor"
 import { entityKindLabel } from "@aov/ui/lib/entity-rich-text"

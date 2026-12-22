@@ -4,7 +4,7 @@ import { Link } from "react-router"
 import type { PublishedGame } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { EntityPageLink, EntityPicture } from "../../../components/go-link"
-import { PlaceBar, UpLink, usePassed, type Place } from "../../../components/place-trail"
+import { PhoneWayBack, PlaceBar, UpLink, usePassed, WayBack, type Place } from "../../../components/place-trail"
 import { Stage } from "../../../components/stage"
 import { RoundLabel } from "../../../components/round-label"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -98,8 +98,8 @@ function DuelTeam({ team, side, fades, won }: { team: HeadTeam; side: "a" | "b";
   )
 }
 
-/** The pages above, and beside, for the bar that stands in for the head once it is scrolled away. */
-type HeadBar = { places: Place[]; steps?: ReactNode }
+/** The page above and the ones beside, for the bar that stands in for the head once it is scrolled away. */
+type HeadBar = { up: Place; steps?: ReactNode }
 
 const isScored = ([a, b]: [HeadTeam, HeadTeam]) => a.score != null && b.score != null
 
@@ -119,8 +119,8 @@ function ScoreSide({ team, side, fades }: { team: HeadTeam; side: "a" | "b"; fad
 }
 
 /**
- * The head of a match once it has gone under the top of a phone's screen: the way up, the one the head's trail has,
- * then both teams around the score, which go back to the top. `fades` dims the side that lost, as the head does.
+ * The head of a match once it has gone under the top of a phone's screen: the way up the head
+ * has, then both teams around the score, which go back to the top. `fades` dims the side that lost, as the head does.
  */
 function PhoneBar({
   teams,
@@ -130,7 +130,7 @@ function PhoneBar({
 }: {
   teams: [HeadTeam, HeadTeam]
   at: RefObject<HTMLElement | null>
-  up?: Place
+  up: Place
   fades: boolean
 }) {
   const { text } = useStreamLocale()
@@ -138,16 +138,12 @@ function PhoneBar({
   const [a, b] = teams
   return (
     <div className="tn-scorebar" data-passed={passed || undefined} inert={!passed}>
-      {up ? (
-        <Tip label={up.name}>
-          <UpLink className="tn-scorebar-up" to={up.to} aria-label={up.name}>
-            <StreamIcon name="chevronLeft" size={20} />
-            {up.mark && <span className="tn-scorebar-mark">{up.mark}</span>}
-          </UpLink>
-        </Tip>
-      ) : (
-        <span />
-      )}
+      <Tip label={up.name}>
+        <UpLink className="tn-scorebar-up" to={up.to} aria-label={up.name}>
+          <StreamIcon name="chevronLeft" size={20} />
+          {up.mark && <span className="tn-scorebar-mark">{up.mark}</span>}
+        </UpLink>
+      </Tip>
       <Tip label={text("Về đầu trang", "Back to the top")}>
         <button
           type="button"
@@ -197,7 +193,7 @@ export function MatchBar({
   room?: boolean
 }): ReactNode | null {
   const wide = usePageLayout() === "wide"
-  if (!wide) return room ? null : <PhoneBar teams={teams} at={at} up={bar.places.at(-1)} fades={fades} />
+  if (!wide) return room ? null : <PhoneBar teams={teams} at={at} up={bar.up} fades={fades} />
   const [a, b] = teams
   return (
     <PlaceBar
@@ -227,15 +223,16 @@ function UnderBoard({ facts, more }: { facts?: ReactNode; more?: ReactNode }) {
 
 /**
  * The head a match shares with each of its games: both teams large around the score, on a stage lit by both.
- * `trail` says where the match stands, `round` and `bestOf` say what the match is, `center` takes the place of the
+ * `bar` leads to the page above and the ones beside, `round` and `bestOf` say what the match is, `center` takes the place of the
  * score while there is none, `scoreNote` says what the score counts when the page is about one game (there the side
  * that lost the match keeps its colour, as it may have won this game, and `gameWinner`, the team that won that game,
  * puts VICTORY under its name and DEFEAT under the other's). Under the board stand `facts` and `more`; `foot` closes it.
  */
 export function MatchHead({
   head,
-  trail,
   bar,
+  of,
+  besides = true,
   center,
   scoreNote,
   gameWinner: winner,
@@ -244,8 +241,11 @@ export function MatchHead({
   foot,
 }: {
   head: Head
-  trail: ReactNode
   bar: HeadBar
+  /** The competition, on a page whose way back leads to another one. */
+  of?: Place
+  /** False where the foot already leads to the pages beside this one. */
+  besides?: boolean
   center?: ReactNode
   scoreNote?: string
   gameWinner?: string | null
@@ -257,6 +257,21 @@ export function MatchHead({
   const [a, b] = teams
   const scored = isScored(teams)
   const at = useRef<HTMLDivElement>(null)
+  const compact = usePageLayout() === "compact"
+  const said = (
+    <p className="tn-duel-round">
+      {of && !compact && (
+        <UpLink className="tn-duel-of" to={of.to}>
+          {of.mark}
+          <span>{of.short || of.name}</span>
+        </UpLink>
+      )}
+      {round && <span>{round}</span>}
+      <span>
+        <BestOf games={bestOf} />
+      </span>
+    </p>
+  )
   const wonBy = (team: HeadTeam) => (winner ? team.teamId === winner : undefined)
   return (
     <>
@@ -270,14 +285,21 @@ export function MatchHead({
           bleeds
           className="tn-duel"
         >
-          <div className="tn-duel-trail">{trail}</div>
+          {compact && (
+            <div className="tn-duel-up">
+              <PhoneWayBack {...bar} />
+            </div>
+          )}
           <header className="tn-duel-main">
-            <p className="tn-duel-round">
-              {round && <span>{round}</span>}
-              <span>
-                <BestOf games={bestOf} />
-              </span>
-            </p>
+            {compact ? (
+              said
+            ) : (
+              <div className="tn-duel-line">
+                <WayBack up={bar.up} />
+                {said}
+                {(besides && bar.steps) || <span />}
+              </div>
+            )}
             <h1 className="tn-duel-board">
               <DuelTeam team={a} side="a" fades={!scoreNote} won={wonBy(a)} />
               <span className="tn-duel-score">

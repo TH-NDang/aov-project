@@ -31,7 +31,8 @@ import {
 import { inputAtomRange } from "../lib/reference-input-dom"
 import { isParagraphStyle, paragraphStyles } from "../lib/rich-text-blocks"
 import { ExampleTable } from "./rich-text-blocks"
-import { EntityReferenceArtwork, skillReferenceContext, type EntityIconResolver } from "./entity-rich-text"
+import { EntityReferenceArtwork, type EntityIconResolver } from "./entity-reference-icon"
+import { skillReferenceContext } from "../lib/skill-reference-context"
 
 export type EntityReferenceInputHandle = {
   readonly element: HTMLDivElement | null

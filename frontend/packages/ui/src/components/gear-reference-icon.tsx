@@ -1,4 +1,4 @@
-import { EntityReferenceIcon, type EntityIconResolver } from "./entity-rich-text"
+import { EntityReferenceIcon, type EntityIconResolver } from "./entity-reference-icon"
 import { GearFrame, type GearKind } from "./gear-frame"
 import type { EntityReference } from "@aov/ui/lib/entity-rich-text"
 

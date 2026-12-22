@@ -7,7 +7,9 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@aov/ui/com
 import { cn } from "@aov/ui/lib/utils"
 import { SpellArtwork } from "./spell-artwork"
 import { fillStyle } from "@aov/ui/lib/fill-grid"
-import { spellChargesText, spellCooldownText, spellKeepsCharges, spellSummary } from "@aov/ui/lib/spell-text"
+import { SpellEffects } from "@aov/ui/components/spell-effects"
+import { referenceInputPlainText } from "@aov/ui/lib/reference-input-dom"
+import { spellChargesText, spellCooldownText, spellEffectLines, spellKeepsCharges } from "@aov/ui/lib/spell-text"
 import { warehouseName, warehouseText, type SpellContent, type WarehouseEntry } from "@aov/ui/lib/warehouse-content"
 
 export const availabilityLabels = { AVAILABLE: "Đang có", REMOVED: "Đã gỡ", UNKNOWN: "Chưa xác định" }
@@ -98,8 +100,9 @@ function SpellChargePips({ count }: { count: number }) {
 }
 
 /**
- * A talent as the Wiki shows it: the art, then the name, the cooldown (and its minutes from one up), how many charges
- * it keeps and what it does. The editor's marks follow: a draft, a version without its patch, the changes.
+ * A talent as the Wiki shows it: the art beside the name and the cooldown (and its minutes from one up), then what it
+ * does, one effect a line, and how many charges it keeps. The editor's marks stand under the name: a draft, a version
+ * without its patch, the changes.
  */
 function SpellCard({
   entry,
@@ -116,7 +119,7 @@ function SpellCard({
   const { content } = entry
   const name = warehouseName(entry, locale)
   const text = warehouseText(content.translations, locale)
-  const description = spellSummary(text?.description || text?.summary, content.cooldownSeconds)
+  const effects = spellEffectLines(referenceInputPlainText(text?.description || text?.summary || ""), content)
   const charges = spellChargesText(content, locale)
   const changeKinds = cardChangeKinds(entry.changeKinds)
   const marks = [
@@ -134,7 +137,7 @@ function SpellCard({
     <div
       data-spell-card={entry.id}
       className={cn(
-        "group relative flex min-w-0 items-start gap-3 rounded-xl border border-border/60 bg-card py-3 pr-3.5 pl-3 text-left transition-colors hover:border-primary/40 hover:bg-accent/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+        "group relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)] content-start items-start gap-x-3 gap-y-2.5 rounded-xl border border-border/60 bg-card px-3.5 pt-3 pb-3.5 text-left transition-colors hover:border-primary/40 hover:bg-accent/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
         active && "border-primary/50 bg-primary/10 hover:bg-primary/10",
       )}
     >
@@ -153,7 +156,7 @@ function SpellCard({
         locale={locale}
         card
       />
-      <div className="grid min-w-0 flex-1 gap-0.5">
+      <div className="grid min-w-0 gap-0.5 pt-0.5">
         <strong className="truncate text-sm leading-5 font-semibold text-foreground">{name}</strong>
         <p className="flex flex-wrap items-center gap-x-1.5 text-xs leading-4 text-muted-foreground">
           <span className="inline-flex items-center gap-1 tabular-nums">
@@ -170,13 +173,6 @@ function SpellCard({
             </span>
           )}
         </p>
-        {charges && content.maxCharges && (
-          <p className="mt-0.5 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-4 text-primary">
-            <SpellChargePips count={content.maxCharges} />
-            {charges}
-          </p>
-        )}
-        {description && <p className="mt-1 text-sm leading-5 text-muted-foreground">{description}</p>}
         {(marks.length > 0 || changeKinds.length > 0) && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
             {marks.map((mark) => (
@@ -188,6 +184,15 @@ function SpellCard({
           </div>
         )}
       </div>
+      {(effects.length > 0 || charges) && (
+        <div className="col-span-full border-t border-border/60 pt-2.5 text-sm leading-5 text-foreground/80">
+          <SpellEffects
+            lines={effects}
+            charges={charges}
+            pips={content.maxCharges && <SpellChargePips count={content.maxCharges} />}
+          />
+        </div>
+      )}
     </div>
   )
 }

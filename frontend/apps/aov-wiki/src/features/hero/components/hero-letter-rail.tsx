@@ -23,7 +23,8 @@ const ARRIVAL_STEP_MS = 35
  * the pointer or the finger lights, and a small tip beside it points at it with how many heroes it holds. The column
  * itself stays still and straight. A mouse resting on the column only shows; a click jumps. A finger, or a pressed mouse, jumps to each letter it
  * slides over, and the run it lands on lights up a moment in the list, so the eye finds it. Between times the column
- * lights the letter being read. It stays out of sight until the grid `gridId` is on screen.
+ * lights the letter being read. It stays out of sight until the grid `gridId` has risen to where the column starts, so it
+ * never lies over what stands above the list.
  */
 export function HeroLetterRail({ letters, gridId }: { letters: Letter[]; gridId: string }) {
   const { locale } = useWikiContext()
@@ -39,11 +40,24 @@ export function HeroLetterRail({ letters, gridId }: { letters: Letter[]; gridId:
 
   useEffect(() => {
     const grid = document.getElementById(gridId)
-    if (!grid) return
-    const observer = new IntersectionObserver(([entry]) => setShown(!!entry?.isIntersecting))
-    observer.observe(grid)
-    return () => observer.disconnect()
-  }, [gridId])
+    const column = rail.current
+    if (!grid || !column) return
+    let observer: IntersectionObserver | undefined
+    const watch = () => {
+      observer?.disconnect()
+      const below = Math.max(0, Math.round(window.innerHeight - column.getBoundingClientRect().top))
+      observer = new IntersectionObserver(([entry]) => setShown(!!entry?.isIntersecting), {
+        rootMargin: `0px 0px -${below}px`,
+      })
+      observer.observe(grid)
+    }
+    watch()
+    window.addEventListener("resize", watch)
+    return () => {
+      window.removeEventListener("resize", watch)
+      observer?.disconnect()
+    }
+  }, [gridId, letters.length])
   useEffect(
     () => () => {
       window.clearTimeout(release.current)

@@ -1,53 +1,44 @@
 /*
- * The pass on the stage: a dark panel over the pass's own splash art, faded to the left where the plate and the title
- * stand. Its head holds the number plate, the theme, the days, a note and the steps to the passes beside it; its body
- * the rewards with their levels and the lead video side by side; then the picks and the wheel (pass-prizes.css), then
- * rows of the other videos and the Shorts.
+ * The pass being read. Its head is a picture of its highest reward, whole and at its own scale, with the number plate,
+ * the theme and the days at its foot and the steps to the passes beside it on top. Everything under the head stands on
+ * the plain page: the rewards with their levels and the lead video side by side, then the picks and the wheel
+ * (pass-prizes.css), then rows of the other videos and the Shorts.
  */
 .wiki-pass-stage {
-  position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  overflow: hidden;
-  padding: 22px 24px 24px;
-  border-radius: var(--aov-radius-card);
-  background: var(--aov-wiki-panel-deep);
-  box-shadow: inset 0 0 0 1px var(--wiki-edge-dark);
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
 }
-.wiki-pass-stage-backdrop {
+.wiki-pass-stage-head {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 18px;
+}
+.wiki-pass-stage-head[data-scene] {
+  min-height: 304px;
+  overflow: hidden;
+  padding: 20px 24px;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-wiki-panel-deep);
+}
+/* The art keeps to the right at its own shape, so the character stands whole beside the words, and melts into the
+   panel on their side. */
+.wiki-pass-scene {
   position: absolute;
   z-index: -1;
-  inset: 0;
+  inset: 0 0 0 auto;
+  width: 76%;
+  mask-image: linear-gradient(90deg, transparent 6%, #000 58%);
 }
-.wiki-pass-stage-backdrop img {
+.wiki-pass-scene img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 70% 22%;
-  opacity: 0.55;
-}
-/* An overlay on artwork: dark where the text stands, the art clear on the upper right. */
-.wiki-pass-stage-backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      var(--aov-wiki-panel-deep) 8%,
-      color-mix(in srgb, var(--aov-wiki-panel-deep) 30%, transparent) 62%
-    ),
-    linear-gradient(180deg, transparent 20%, var(--aov-wiki-panel-deep) 78%);
-}
-
-.wiki-pass-stage-head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px;
+  object-position: 50% 18%;
 }
 /* The number on a dark shield with one quiet grey edge. */
 .wiki-pass-plate {
@@ -109,6 +100,7 @@
 }
 .wiki-pass-steps {
   display: flex;
+  grid-area: 1 / 3;
   gap: 6px;
   align-self: start;
 }
@@ -150,8 +142,8 @@ span.wiki-pass-step {
   gap: 20px;
 }
 .wiki-pass-stage-body[data-lead] {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  align-items: end;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  align-items: start;
 }
 .wiki-pass-reward-row {
   display: grid;
@@ -317,16 +309,37 @@ a.wiki-pass-reward {
 @media (max-width: 899.98px) {
   .wiki-pass-stage {
     gap: 16px;
-    margin: 0 calc(var(--wiki-gutter) * -1);
-    padding: 18px var(--wiki-gutter) 20px;
-    border-radius: 0;
-    box-shadow:
-      inset 0 1px 0 var(--wiki-edge-dark),
-      inset 0 -1px 0 var(--wiki-edge-dark);
+    scroll-margin-top: 0;
   }
   .wiki-pass-stage-head {
     grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
     gap: 12px 14px;
+  }
+  /* The picture opens the page: it runs edge to edge up behind the clear header (wiki-library-layout.css pads the page
+     by 12px), and its foot darkens into the page under the words. */
+  .wiki-pass-stage-head[data-scene] {
+    --scene: min(69vw, 380px);
+    min-height: 0;
+    grid-template-rows: calc(var(--scene) - var(--wiki-header-height) - 50px) auto;
+    margin: calc((var(--wiki-header-height) + 12px) * -1) calc(var(--wiki-gutter) * -1) 0;
+    padding: calc(var(--wiki-header-height) + 12px) var(--wiki-gutter) 0;
+    border-radius: 0;
+    background: none;
+  }
+  .wiki-pass-scene {
+    inset: 0 0 auto;
+    width: 100%;
+    height: var(--scene);
+    mask-image: linear-gradient(180deg, #000 48%, transparent);
+  }
+  /* The header's title stands over the art here. */
+  .wiki-pass-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--wiki-header-height) + 24px);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--aov-bg) 78%, transparent), transparent);
   }
   .wiki-pass-plate {
     width: 64px;
@@ -339,12 +352,16 @@ a.wiki-pass-reward {
     font-size: 1.75rem;
     line-height: 2rem;
   }
+  /* One pill at each edge, so the character between them stays clear. */
   .wiki-pass-steps {
-    grid-column: 1 / -1;
+    grid-area: 1 / 1 / auto / -1;
     justify-content: space-between;
   }
   .wiki-pass-step {
-    flex: 1;
+    border-radius: var(--aov-radius-pill);
+  }
+  span.wiki-pass-step {
+    visibility: hidden;
   }
   .wiki-pass-stage-body[data-lead] {
     grid-template-columns: minmax(0, 1fr);
@@ -359,8 +376,12 @@ a.wiki-pass-reward {
   }
   /* Three whole cards and a peek of the next. */
   .wiki-pass-reward-row {
-    grid-auto-columns: calc((100vw - 2 * var(--wiki-gutter) - 24px) / 3.25);
+    grid-auto-columns: min(calc((100vw - 2 * var(--wiki-gutter) - 24px) / 3.25), 176px);
     gap: 8px;
+  }
+  /* The usual three fill the row. */
+  .wiki-pass-reward-row[data-count="3"] {
+    grid-auto-columns: min(calc((100vw - 2 * var(--wiki-gutter) - 16px) / 3), 176px);
   }
   /* A narrow card has no room for the words under the face: the face sits below the level tag, the dashed frame says
      the skin is missing. */

@@ -1,33 +1,26 @@
 import { useEffect, useState, type ReactNode, type RefObject } from "react"
 import { Link, type LinkProps } from "react-router"
-import { GameIcon, type GameIconName } from "@aov/ui/components/game-icons"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
 import { useWayUp } from "../lib/use-way-up"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
 import { Tip } from "./stream-tip"
 import "./place-trail.css"
 
-/** A page above the one being read, the nearest last. */
-export type Place = { to: string; name: string; short?: string | null; mark?: ReactNode }
+/** The page above the one being read. */
+export type Place = {
+  to: string
+  name: string
+  short?: string | null
+  mark?: ReactNode
+}
 
 /** A page beside the one being read. */
 export type Step = { to: string; name: string }
 
-/** The sections of the bar, which every trail starts from. */
-export function useSections() {
+/** The tournaments, the page above every competition and circuit. */
+export function useTournamentsPlace(): Place {
   const { text } = useStreamLocale()
-  const section = (to: string, name: string, icon: GameIconName): Place => ({
-    to,
-    name,
-    mark: <GameIcon name={icon} size={16} />,
-  })
-  return {
-    tournaments: section("/competitions", text("Giải đấu", "Tournaments"), "trophy-cup"),
-    feed: section("/", text("Bảng tin", "Feed"), "newspaper"),
-    people: section(lastPeopleList(), text(...PEOPLE_PLACE_NAME), "three-friends"),
-  }
+  return { to: "/competitions", name: text("Giải đấu", "Tournaments") }
 }
 
 /**
@@ -53,46 +46,62 @@ export function UpLink({ to, ...props }: Omit<LinkProps, "to" | "onClick"> & { t
 }
 
 /**
- * Where a page stands: the pages above it, each of which it leads to, back to where the reader left it if they came
- * from it, then the page itself when its head does not name it or another one can be chosen in its place. `steps` lead
- * to the pages beside it. A phone has no trail of places: one way back, "‹" and the page just above, as the bar of a
- * page of its own has.
+ * The one way back of a page on a computer: "‹", the mark and the name of the page above. It takes a place in a line
+ * the head has anyway (over the name, beside the round of a match), never a row of its own.
  */
-export function PlaceTrail({ places, current, steps }: { places: Place[]; current?: ReactNode; steps?: ReactNode }) {
+export function WayBack({ up }: { up: Place }) {
   const { text } = useStreamLocale()
-  const compact = usePageLayout() === "compact"
-  const up = places.at(-1)
-  if (compact)
-    return (
-      <nav className="wy" aria-label={text("Vị trí của trang", "Where this page is")}>
-        {up && (
-          <Tip label={up.name}>
-            <UpLink className="wy-back" to={up.to}>
-              <StreamIcon name="chevronLeft" size={20} />
-              {up.mark && <span className="wy-back-mark">{up.mark}</span>}
-              <span>{up.short || up.name}</span>
-            </UpLink>
-          </Tip>
-        )}
-        {current && <span className="wy-back-current">{current}</span>}
-        {steps}
-      </nav>
-    )
+  const name = up.short || up.name
+  return (
+    <Tip label={name !== up.name ? up.name : undefined}>
+      <UpLink className="wy-up" to={up.to} aria-label={text(`Về ${name}`, `Back to ${name}`)}>
+        <StreamIcon name="chevronLeft" size={16} />
+        {up.mark && <span className="wy-back-mark">{up.mark}</span>}
+        <span>{name}</span>
+      </UpLink>
+    </Tip>
+  )
+}
+
+/** The way back as "‹" alone, before the name of a page; where it leads is its tip. */
+export function BackButton({ up }: { up: Place }) {
+  const { text } = useStreamLocale()
+  const label = text(`Về ${up.name}`, `Back to ${up.name}`)
+  return (
+    <Tip label={label}>
+      <UpLink className="wy-round" to={up.to} aria-label={label}>
+        <StreamIcon name="chevronLeft" size={20} />
+      </UpLink>
+    </Tip>
+  )
+}
+
+/** The head of a list under a section, on a computer: the way back, its name and its first filters on one line. */
+export function PlaceTitle({ up, name, children }: { up: Place; name: string; children?: ReactNode }) {
+  return (
+    <div className="wy-titled">
+      <BackButton up={up} />
+      <h1>{name}</h1>
+      <div className="wy-titled-filters">{children}</div>
+    </div>
+  )
+}
+
+/**
+ * The line over the head on a phone: the one way back, "‹" and the page above, as the bar of a page of its own has.
+ * `steps` lead to the pages beside this one.
+ */
+export function PhoneWayBack({ up, steps }: { up: Place; steps?: ReactNode }) {
+  const { text } = useStreamLocale()
   return (
     <nav className="wy" aria-label={text("Vị trí của trang", "Where this page is")}>
-      <ol className="wy-trail">
-        {places.map((place, at) => (
-          <li key={at}>
-            <Tip label={place.short && place.short !== place.name ? place.name : undefined}>
-              <UpLink to={place.to}>
-                {place.mark}
-                <span>{place.short || place.name}</span>
-              </UpLink>
-            </Tip>
-          </li>
-        ))}
-        {current && <li aria-current="page">{current}</li>}
-      </ol>
+      <Tip label={up.name}>
+        <UpLink className="wy-back" to={up.to}>
+          <StreamIcon name="chevronLeft" size={20} />
+          {up.mark && <span className="wy-back-mark">{up.mark}</span>}
+          <span>{up.short || up.name}</span>
+        </UpLink>
+      </Tip>
       {steps}
     </nav>
   )
@@ -156,7 +165,7 @@ export function usePassed(head: RefObject<HTMLElement | null>, reach?: number) {
  */
 export function PlaceBar({
   head,
-  places,
+  up,
   name,
   whole,
   mark,
@@ -164,7 +173,7 @@ export function PlaceBar({
   steps,
 }: {
   head: RefObject<HTMLElement | null>
-  places: Place[]
+  up: Place
   name: string
   /** The whole name, when `name` is a short form of it. */
   whole?: string
@@ -174,7 +183,6 @@ export function PlaceBar({
 }) {
   const { text } = useStreamLocale()
   const passed = usePassed(head)
-  const up = places.at(-1)
   // The foot of the head while the head is in view, in the head's ground; on its own it takes the bar's.
   const foot = !!tabs && !passed
   return (
@@ -186,13 +194,7 @@ export function PlaceBar({
     >
       <div className="wy-bar-inner">
         <div className="wy-bar-place" inert={!passed}>
-          {up && (
-            <Tip label={up.name}>
-              <UpLink className="wy-bar-up" to={up.to} aria-label={up.name}>
-                {up.mark ?? (up.short || up.name)}
-              </UpLink>
-            </Tip>
-          )}
+          <BackButton up={up} />
           <Tip label={text("Về đầu trang", "Back to the top")}>
             <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
               {mark}

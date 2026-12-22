@@ -17,6 +17,8 @@ import { shortCompetitionName } from "../../../lib/season-name"
 import { PhaseMeter, type StageDoor } from "./phase-meter"
 import { RegionCircuit } from "./region-circuit"
 import { Tip } from "../../../components/stream-tip"
+import { WayBack, type Place } from "../../../components/place-trail"
+import { SeasonSwitch } from "./season-switch"
 import "./competition-head.css"
 
 /**
@@ -27,15 +29,15 @@ import "./competition-head.css"
  */
 export function CompetitionHead({
   view,
-  trail,
+  up,
   head,
   stages,
   actions,
   parts,
 }: {
   view: CompetitionView
-  /** Where the page stands; a phone has a bar of its own instead. */
-  trail?: ReactNode
+  /** The page above; a phone has a bar of its own with the way back instead. */
+  up: Place
   head: RefObject<HTMLDivElement | null>
   stages: StageDoor
   /** The competition's buttons, such as Follow. */
@@ -65,7 +67,6 @@ export function CompetitionHead({
         bleeds
         className="tn-head"
       >
-        {trail && <div className="tn-head-trail">{trail}</div>}
         <header className="tn-head-main">
           <span data-place-mark="">
             <CompetitionLogo
@@ -77,10 +78,11 @@ export function CompetitionHead({
             />
           </span>
           <div className="tn-head-title">
-            {circuit && (
+            {(circuit || !compact) && (
               <p className="tn-head-circuit">
-                <span>{text("Thuộc hệ thống giải", "A season of")}</span>
-                {circuit.published ? (
+                {!compact && <WayBack up={up} />}
+                {circuit && <span>{text("Thuộc hệ thống giải", "A season of")}</span>}
+                {!circuit ? null : circuit.published ? (
                   <RegionCircuit
                     view={view}
                     circuit={{
@@ -100,7 +102,7 @@ export function CompetitionHead({
             )}
             <div className="tn-head-name">
               <h1>{brief ? short : tournament.name}</h1>
-              {compact && actions}
+              {compact ? actions : <SeasonSwitch view={view} bare />}
             </div>
             {brief && <p className="tn-head-whole">{tournament.name}</p>}
             <div className="tn-head-facts">

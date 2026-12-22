@@ -7,7 +7,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { MoreRows } from "../../../components/more-rows"
 import { PageBar } from "../../../components/page-bar"
-import { PlaceTrail, useSections } from "../../../components/place-trail"
+import { PlaceTitle, useTournamentsPlace } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -42,7 +42,7 @@ export function CompetitionDirectory() {
   const whole = schedule.schedule
   // Every season of every circuit, a page of its own under the directory, which shows the main circuits only.
   const seasons = filters.tab === "seasons"
-  const { tournaments } = useSections()
+  const tournaments = useTournamentsPlace()
   const compact = usePageLayout() === "compact"
   const own = whole ? text("Lịch & kết quả", "Schedule & results") : seasons ? text("Các mùa giải", "Seasons") : null
   return (
@@ -80,8 +80,22 @@ export function CompetitionDirectory() {
         }
       />
       <div className="tn-directory cp-container">
-        <h1 className="sr-only">{own ?? text("Giải đấu", "Tournaments")}</h1>
-        {own && !compact && <PlaceTrail places={[tournaments]} current={own} />}
+        {own && !compact ? (
+          <PlaceTitle up={tournaments} name={own}>
+            {whole ? (
+              <ScheduleBar filters={filters} schedule={schedule} />
+            ) : (
+              <YearPills
+                years={filters.years}
+                value={filters.year}
+                all={filters.searching}
+                onChange={(year) => update("year", year)}
+              />
+            )}
+          </PlaceTitle>
+        ) : (
+          <h1 className="sr-only">{own ?? text("Giải đấu", "Tournaments")}</h1>
+        )}
         {query.isPending ? (
           <DirectorySkeleton schedule={whole} />
         ) : query.isError && !query.data ? (
@@ -111,12 +125,14 @@ export function CompetitionDirectory() {
             {!own && !filters.searching && <DirectoryLead items={items} />}
             {seasons && (filters.years.length > 1 || filters.regions.length > 1 || filters.region !== "all") && (
               <div className="tn-seasons-tools" data-under-bar="">
-                <YearPills
-                  years={filters.years}
-                  value={filters.year}
-                  all={filters.searching}
-                  onChange={(year) => update("year", year)}
-                />
+                {compact && (
+                  <YearPills
+                    years={filters.years}
+                    value={filters.year}
+                    all={filters.searching}
+                    onChange={(year) => update("year", year)}
+                  />
+                )}
                 <RegionChips
                   regions={filters.regions}
                   value={filters.region}
@@ -124,7 +140,7 @@ export function CompetitionDirectory() {
                 />
               </div>
             )}
-            {whole && <ScheduleBar filters={filters} schedule={schedule} />}
+            {whole && compact && <ScheduleBar filters={filters} schedule={schedule} />}
             {filters.search.trim() && (
               <Link className="tn-search-all" to="/" state={{ search: filters.search.trim() }}>
                 {text(

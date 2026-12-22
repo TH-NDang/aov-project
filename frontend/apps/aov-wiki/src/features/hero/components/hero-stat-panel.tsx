@@ -15,7 +15,7 @@ import {
   statGrowthText,
   statOf,
   statReading,
-} from "../model/hero-stat-analysis"
+} from "../../../lib/hero-stat-analysis"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { HeroStatSheet } from "./hero-stat-sheet"
 import "./hero-stat-panel.css"

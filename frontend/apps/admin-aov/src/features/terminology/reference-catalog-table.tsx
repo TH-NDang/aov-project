@@ -12,7 +12,7 @@ import {
   defaultEntityColor,
   type EntityReference,
 } from "@aov/ui/lib/entity-rich-text"
-import { EntityReferenceArtwork, type EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import { EntityReferenceArtwork, type EntityIconResolver } from "@aov/ui/components/entity-reference-icon"
 import { referenceInputPlainText } from "@aov/ui/lib/reference-input-dom"
 import { Skeleton } from "@aov/ui/components/skeleton"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"

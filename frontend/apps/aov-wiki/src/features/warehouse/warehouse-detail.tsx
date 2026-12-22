@@ -32,7 +32,8 @@ import { useWikiReferences } from "../../lib/use-wiki-references"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { arcanaTitle } from "./warehouse-arcana"
 import { romanTier } from "./warehouse-parts"
-import { spellCooldownText, spellKeepsCharges } from "@aov/ui/lib/spell-text"
+import { SpellEffects } from "@aov/ui/components/spell-effects"
+import { spellCooldownText, spellEffectLines, spellKeepsCharges, spellRichLine } from "@aov/ui/lib/spell-text"
 import { SpellChargePips } from "./warehouse-spells"
 import {
   arcanaDetailDescription,
@@ -366,7 +367,15 @@ function DetailContent({
                     <Facts rows={statRows.map((row) => ({ ...row, label: rich(row.label) }))} />
                   </section>
                 )}
-                {visibleDescription && <div className="wiki-warehouse-detail-prose">{rich(visibleDescription)}</div>}
+                {entry.kind === "spells" ? (
+                  <SpellEffects
+                    className="wiki-warehouse-detail-prose"
+                    lines={spellEffectLines(description, entry.content)}
+                    renderLine={(line) => rich(spellRichLine(line))}
+                  />
+                ) : (
+                  visibleDescription && <div className="wiki-warehouse-detail-prose">{rich(visibleDescription)}</div>
+                )}
                 {effects.length > 0 && (
                   <section>
                     <h3>{ui("Hiệu ứng", "Effects")}</h3>

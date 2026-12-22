@@ -1,4 +1,4 @@
-/* The head of a library page: the way up for nested pages, the title with one action, one muted line. */
+/* The head of a library page: the way up for nested pages, one line of title, tools and actions, one muted line. */
 .wiki-catalog-heading {
   display: grid;
   gap: 4px;
@@ -15,11 +15,40 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
+  /* As tall as its controls, so the line does not move when they arrive. */
+  min-height: 40px;
 }
-.wiki-catalog-title h1 {
+.wiki-catalog-name {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 10px;
+}
+.wiki-catalog-name > :is(h1, p) {
   font: var(--wiki-type-page);
   color: var(--aov-text);
   letter-spacing: -0.02em;
+}
+.wiki-catalog-name > small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* The choices stand by the title; what is left of the line parts them from the actions at its end. */
+.wiki-catalog-tools {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+}
+.wiki-catalog-action {
+  /* At the end of the line, also when a narrow page puts it on a line of its own. */
+  margin-left: auto;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
 }
 .wiki-catalog-heading > p {
   max-width: 72ch;

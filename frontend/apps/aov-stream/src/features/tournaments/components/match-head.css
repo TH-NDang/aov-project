@@ -4,14 +4,40 @@
   --stage-light-right: 70%;
   --stage-light-scale: 5.6;
 }
-.tn-duel-trail {
-  padding: 14px var(--stage-side) 6px;
+.tn-duel-up {
+  padding: 4px var(--stage-side);
+}
+/* On a computer one line over the board: the way back, the round in the middle, the matches beside. */
+.tn-duel-line {
+  display: grid;
+  width: 100%;
+  min-height: 36px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+.tn-duel-line > :first-child {
+  justify-self: start;
+}
+.tn-duel-line > :last-child {
+  justify-self: end;
+}
+.tn-duel-of {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--hub-text);
+  font-weight: 600;
+}
+.tn-duel-of:hover > span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .tn-duel-main {
   display: grid;
   justify-items: center;
   gap: 18px;
-  padding: 0 var(--stage-side) 34px;
+  padding: 14px var(--stage-side) 34px;
   text-align: center;
 }
 .tn-duel-round {
@@ -396,9 +422,6 @@ html[data-room] .tn-scorebar {
   }
 }
 @media (max-width: 899.98px) {
-  .tn-duel-trail {
-    padding-block: 4px;
-  }
   .tn-duel-main {
     gap: 14px;
     padding: 0 var(--stage-side) 18px;
