@@ -323,7 +323,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - Mỗi phần mở bằng phần trưng bày gọn như thư viện tướng (`WarehouseHeading`): chỉ tên phần, số mục và viên kính mờ
   phiên bản (`appearance="pill"`) ở góc trên phải (trên compact cạnh số mục), không câu giới thiệu hay chú thích. Mỗi
   phần có cảnh riêng phủ cả banner: Trang bị chỉ có bức tường icon mọi món nằm nghiêng như sàn cửa hàng dưới ánh
-  vàng, trôi chậm (không có khung sáu ô đổi liên tục); Phù hiệu là các hệ thành những dải cờ nghiêng cạnh nhau, mỗi dải một nền màu của hệ, không viền, với biểu tượng, tên và
+  vàng, trôi chậm (không có khung sáu ô đổi liên tục); Phù hiệu là các hệ thành những dải cờ nghiêng cạnh nhau, mỗi dải màu của hệ với biểu tượng, tên và
   phù hiệu đầu tiên mỗi bậc, ánh sáng lần lượt lướt qua từng dải (trên compact là bốn cột ánh sáng không viền, mỗi cột một biểu tượng hệ và ba phù hiệu); Bảng ngọc là vòng ngọc
   lớn hơn chiều cao banner ở bên phải, ba màu loang ra nền; Phụ trợ là thanh kỹ năng. Bên dưới là hàng bộ lọc (Phụ trợ không có bộ lọc). Trên compact,
   đầu trang ghi Kho trang bị và bốn phần Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ là dãy tab dính bên dưới; bộ lọc là
@@ -343,10 +343,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   có đủ các chỉ số đó, mỗi chip có số món sẽ còn lại và chip không còn kết quả được ẩn. Trên wide chip nằm thành một hàng
   riêng dưới thanh công cụ, trên compact nằm trong bảng của ô Chỉ số. Sơ đồ làm mờ món không khớp nhưng giữ bố cục, Danh sách ẩn
   hẳn.
-- Phù hiệu là bốn cột, mỗi hệ một cột nền màu của hệ, không khung, đường nối hay ô có viền bên trong; ba cấp thẳng hàng
-  giữa các hệ, mỗi phù hiệu một hàng gồm ảnh, tên và tóm tắt. Chỉ phù hiệu đang mở có viền. Hẹp hơn 820px (cả khi mở
-  chi tiết bên cạnh) là hai hệ một hàng; trên điện thoại mỗi hệ một khối, mỗi cấp ba ô ảnh trên tên. Lọc một hệ thì ba cấp nằm cạnh
-  nhau và có thêm dòng "Thích hợp". Bảng ngọc lọc như Trang bị: nút "Chỉ số" (trên compact là ô Chỉ số
+- Phù hiệu có màu/icon từng hệ, đường nối liên tục từ biểu tượng hệ qua I–III. Bảng ngọc lọc như Trang bị: nút "Chỉ số" (trên compact là ô Chỉ số
   của thanh lọc) dùng chung các nhóm chỉ số của Trang bị (`stats=`), chọn được nhiều nhóm, mỗi nhóm có số ngọc sẽ còn lại, và trên
   wide các nhóm đã chọn hiện thành chip dưới thanh công cụ, dưới nữa là các chip màu (trên compact là ô Màu). Không có bộ lọc bậc. Mỗi bậc chia cột theo
   màu (hoặc theo nhóm chỉ số khi đã chọn một màu). Mỗi hàng ngọc là các chỉ số của nó, mỗi chỉ số một dòng, tên chỉ số
