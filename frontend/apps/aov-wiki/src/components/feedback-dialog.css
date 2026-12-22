@@ -21,7 +21,16 @@
 .wiki-feedback-trigger:hover,
 .wiki-feedback-close:hover {
   background: var(--aov-raised);
-  color: var(--aov-accent);
+  color: var(--aov-text);
+}
+/* In a card's corner the text runs round it, so it takes no line of its own. */
+.wiki-feedback-trigger[data-place="corner"] {
+  float: right;
+  margin: -6px -10px 0 8px;
+}
+/* Beside a section's title it keeps its reach while the head stays as tall as the other sections'. */
+.wiki-feedback-trigger[data-place="head"] {
+  margin-block: -8px;
 }
 /* The close button sits at the dialog's edge, so its focus ring is drawn inside it. */
 .wiki-feedback-close:focus-visible {
@@ -45,7 +54,7 @@
 }
 .wiki-feedback-trigger[data-variant="link"]:is(:hover, :focus-visible) {
   background: none;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 
 /* The dialog: a floating surface with the title, one line about what happens, the form and one main action. */
@@ -146,7 +155,7 @@
 }
 .wiki-feedback-status {
   margin-top: 12px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-feedback-receipt {
   display: grid;
@@ -224,7 +233,7 @@
 }
 .wiki-feedback-upload:hover {
   border-color: color-mix(in srgb, var(--wiki-edge) 44%, transparent);
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-feedback-upload:focus-within {
   outline: 2px solid var(--ring);

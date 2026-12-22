@@ -14,6 +14,8 @@ export * from "./references"
 export * from "./translation"
 export * from "./live-chat"
 export * from "./broadcast-follow"
+export * from "./post-subjects"
+export * from "./source-corrections"
 export type Selection = { id?: string | null; name?: string | null }
 /** `PARTIAL`: the source showed part of a loadout, so entries may be incomplete or lack an exact name. */
 export type ObservationStatus = "UNKNOWN" | "NOT_SHOWN" | "PARTIAL" | "KNOWN"
@@ -30,6 +32,20 @@ export type TeamContent = {
   aliases?: string[]
   /** The region whose league the team plays in now, which it represents at international events (ADR-051). */
   region?: CompetitiveRegion | null
+  /** The logos the team used before, oldest first. A publication's copy of the team leaves them out. */
+  formerLogos?: FormerLogo[]
+}
+/**
+ * A logo a team used before. The dates are as exact as the source is: `2018`, `2018-10` or `2018-10-03`. `label` is the
+ * name the team went by under it, or what the logo was for, as the source writes it.
+ */
+export type FormerLogo = {
+  url: string
+  label?: string | null
+  usedFrom?: string | null
+  usedUntil?: string | null
+  /** Where the logo and its dates come from. */
+  sourceUrl?: string | null
 }
 export type CareerStatus = "ACTIVE" | "INACTIVE" | "RETIRED" | "UNKNOWN"
 export type PlayerContent = {
@@ -229,6 +245,11 @@ export type TournamentContent = {
   broadcast?: CrewMember[]
   /** The staff of each team at this tournament. */
   staff?: StaffMember[]
+  /**
+   * The broadcasts are no longer online, hidden or deleted by the channel that streamed them: what only a video shows
+   * of a game without a video of its own stays unknown and is not asked for. Only `true` is kept.
+   */
+  videosLost?: boolean | null
 }
 /** A part of a main event as a tab or a list line shows it; opening the part reads its full record. */
 export type TournamentPart = {
@@ -271,6 +292,28 @@ export type SeriesContent = {
  * `sourceUrl` stays the video of the organizer's own channel: every video second recorded for a game is a second of it.
  */
 export type VideoLink = { url: string; label?: string | null }
+/** `TEAMS_SWAPPED`: the heroes of the two teams stand under each other's name. `OTHER` is told by the note. */
+export type SourceFault = "TEAMS_SWAPPED" | "PICK" | "BAN" | "OTHER"
+/**
+ * A point on which a page the game was taken from, such as its Liquipedia page, is wrong; the game itself holds what is
+ * right. For a pick or a ban of `teamId`, `written` is the hero the source names, absent when it leaves the turn out,
+ * and `correct` the one of the game, absent when nobody knows it. `evidenceUrl` is the video that shows it.
+ * `unsettled` marks a pick or a ban that breaks the rules of the match while no video is left to tell what is right: the
+ * game keeps it as the source writes it, the note says why, and no statistic counts it.
+ */
+export type SourceCorrection = {
+  sourceUrl: string
+  fault: SourceFault
+  teamId?: string | null
+  written?: Selection | null
+  correct?: Selection | null
+  evidenceUrl?: string | null
+  evidenceSecond?: number | null
+  /** yyyy-mm-dd: the day somebody compared the source with the game. */
+  checkedOn?: string | null
+  note?: string | null
+  unsettled?: boolean | null
+}
 export type SeriesResult = {
   scoreA: number
   scoreB: number
@@ -381,6 +424,29 @@ export type PictureFind = {
 }
 /** What the image reader found in a picture; `missingIcons` counts icons of the catalogue it could not load. */
 export type PictureReading = { width: number; height: number; found: PictureFind[]; missingIcons: number }
+/**
+ * A player's numbers when the game ended, as the broadcast's stats screen showed them (ADR-061). Gold and damage are the
+ * screen's rounded figures (43.3k is 43300); a number is null where the screen did not show it or it was not read.
+ */
+export type PlayerStats = {
+  kills?: number | null
+  deaths?: number | null
+  assists?: number | null
+  gold?: number | null
+  damageDealt?: number | null
+  damageTaken?: number | null
+}
+/** A team's numbers when the game ended; the screens call the objectives DRAGON, SLAYER and BOSS (ADR-061). */
+export type SideStats = {
+  kills?: number | null
+  deaths?: number | null
+  assists?: number | null
+  gold?: number | null
+  towers?: number | null
+  dragons?: number | null
+  slayers?: number | null
+  bosses?: number | null
+}
 export type Participant = {
   playerId?: string | null
   lane: Lane
@@ -395,8 +461,17 @@ export type Participant = {
   spellObservedAtSeconds?: number | null
   /** The items the player built; empty while nobody wrote them down, so the last snapshot is read instead. */
   build?: BuildStep[]
+  /** The player's end-of-game numbers; absent until a stats screen was read. */
+  stats?: PlayerStats | null
 }
-export type GameSide = { side: Side; teamId: string; bans: Selection[]; participants: Participant[] }
+export type GameSide = {
+  side: Side
+  teamId: string
+  bans: Selection[]
+  participants: Participant[]
+  /** The team's end-of-game numbers; absent until a stats screen was read. */
+  stats?: SideStats | null
+}
 /** A participant position inside one game, independent of the player who filled it. */
 export type Seat = { side: Side; lane: Lane }
 /**
@@ -480,6 +555,8 @@ export type GameContent = {
   mvpPlayerId?: string | null
   /** Videos of the game besides `sourceUrl`; no time of the game refers to them. */
   otherVideos?: VideoLink[]
+  /** The points on which a page the game was taken from is wrong. */
+  sourceCorrections?: SourceCorrection[]
 }
 export type DocumentView<T> = {
   id: string
@@ -578,6 +655,11 @@ export type Reference = {
    * else and in snapshots kept before 11/12/2026.
    */
   stats?: ReferenceStat[]
+  /**
+   * The code of the patch that took an item, arcana, emblem or spell out of the game (ADR-065). Only a game without a
+   * patch is offered such an entry; absent for everything still in the game.
+   */
+  removedInPatch?: string | null
 }
 /** What one arcana gives of a stat: the wiki's stat code, the figure, and its unit where the wiki gives one. */
 export type ReferenceStat = { key: string; value: number; unit?: string | null }

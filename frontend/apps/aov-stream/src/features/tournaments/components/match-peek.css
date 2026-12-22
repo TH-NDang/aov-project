@@ -19,10 +19,23 @@
   box-shadow: var(--hub-shadow-lg);
   padding: 0;
 }
+/* The round, the teams and the score stay at the top and the way to the match at the foot; only the games scroll. */
 .tn-peek-card > .tn-peek {
+  display: flex;
   max-height: min(560px, calc(100vh - 24px));
-  overflow-y: auto;
+  flex-direction: column;
+  overflow: hidden;
   border-radius: inherit;
+}
+.tn-peek-card > .tn-peek > :is(.tn-peek-head, .tn-peek-foot) {
+  flex: none;
+}
+.tn-peek-card > .tn-peek > :is(.tn-peek-games, .tn-peek-empty) {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 /* The round and the hour, then the teams and the score, on the card itself. */
 .tn-peek-head {
@@ -124,46 +137,88 @@
   list-style: none;
 }
 /*
- * A game: one team's heroes, the game itself in the middle, the other team's heroes mirrored. A rule parts the games, as
- * on the match's page.
+ * A game: its number, length and MVP on a line over it, VICTORY at the end of the team that took it; then one team's
+ * heroes, the other's mirrored, and under each what it banned, the middle naming the two lines. A rule parts the games,
+ * as on the match's page.
  */
 .tn-peek-games > li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--peek-mid, 76px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
   align-items: center;
-  gap: 6px;
+  gap: 4px 8px;
 }
 .tn-peek-games > li + li {
   padding-top: 8px;
   border-top: 1px solid var(--hub-border);
 }
+/* The game's own line, over the middle of its heroes, leaving their outer ends to the mark of the game's winner. */
+.tn-peek-game {
+  display: flex;
+  max-width: calc(var(--face) * 10);
+  min-width: 0;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-items: center;
+  justify-self: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tn-peek-open {
+  color: var(--hub-text);
+  font-weight: 700;
+}
+.tn-peek-open:is(:hover, :focus-visible) {
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-peek-length {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--hub-muted);
+  font-variant-numeric: tabular-nums;
+}
+.tn-peek-mvp {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+.tn-peek-mvp > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /*
- * One team in one game, as wide as its heroes: they stand on a line in the colour of the side of the map it played, as on
- * the game's page; under them VICTORY at the outer end for the team that took it, its bans at the inner end.
+ * One team in one game. Its heroes stand on a line in the colour of the side of the map it played, as on the game's page;
+ * its parts take their places in the game's rows, the first team's against the middle from the left, the other's from
+ * the right.
  */
 .tn-peek-side {
   --side: var(--hub-blue);
-  display: grid;
-  min-width: 0;
-  justify-content: end;
-  gap: 4px;
+  display: contents;
 }
 .tn-peek-side[data-map="RED"] {
   --side: var(--hub-red);
 }
-.tn-peek-side[data-slot="b"] {
-  justify-content: start;
+/* Only a phone, which stacks the teams, names whose heroes a line holds. */
+.tn-peek-side-team {
+  display: none;
 }
-/* The line is as long as the heroes it stands under, VICTORY beside the bans may reach past it. */
 .tn-peek-faces {
   display: flex;
+  grid-column: 2;
+  grid-row: 2;
   justify-self: end;
   gap: 2px;
   padding-bottom: 4px;
   border-bottom: 2px solid var(--side);
-}
-.tn-peek-side[data-slot="b"] > .tn-peek-faces {
-  justify-self: start;
 }
 .tn-peek-face {
   --reference-size: var(--face);
@@ -181,76 +236,55 @@
   outline-offset: 1px;
   opacity: 1;
 }
-.tn-peek-under {
-  display: flex;
-  min-height: var(--ban);
-  align-items: center;
-  gap: 6px;
-}
-.tn-peek-side[data-slot="b"] > .tn-peek-under {
-  flex-direction: row-reverse;
-}
 .tn-peek-won {
-  --victory-size: 10px;
+  --result-mark-size: 10px;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
 }
-/* What the team banned, small and grey, the first one nearest the game and the "no" sign outside. */
+/* What the team banned, small and grey, the first one nearest the middle and the "no" sign outside. */
 .tn-peek-bans {
   --reference-size: var(--ban);
   --aov-ban-filter: grayscale(1) brightness(0.62);
   display: flex;
+  min-height: var(--ban);
   flex-direction: row-reverse;
+  grid-column: 2;
+  grid-row: 3;
   align-items: center;
+  justify-self: end;
   gap: 2px;
-  margin-left: auto;
 }
-.tn-peek-side[data-slot="b"] .tn-peek-bans {
+.tn-peek-side[data-slot="b"] > :is(.tn-peek-faces, .tn-peek-won, .tn-peek-bans) {
+  grid-column: 4;
+}
+.tn-peek-side[data-slot="b"] > .tn-peek-faces {
+  justify-self: start;
+}
+.tn-peek-side[data-slot="b"] > .tn-peek-won {
+  justify-self: end;
+}
+.tn-peek-side[data-slot="b"] > .tn-peek-bans {
   flex-direction: row;
-  margin-right: auto;
-  margin-left: 0;
+  justify-self: start;
 }
 .tn-peek-sign {
   margin-inline: 2px;
 }
-/* The game: its number opens it, then how long it lasted, then its MVP. */
-.tn-peek-mid {
-  display: grid;
-  min-width: 0;
-  justify-items: center;
-  gap: 1px;
-  font-size: 11px;
-  line-height: 15px;
-  text-align: center;
-}
-.tn-peek-open {
-  color: var(--hub-text);
-  font-size: 12px;
-  font-weight: 700;
-}
-.tn-peek-open:is(:hover, :focus-visible) {
-  color: var(--hub-accent-strong);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.tn-peek-length {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
+/* The names of the two lines between the teams: their heroes, then what they banned. */
+.tn-peek-label {
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: center;
+  padding-bottom: 6px;
   color: var(--hub-muted);
-  font-variant-numeric: tabular-nums;
-}
-.tn-peek-mvp {
-  display: inline-flex;
-  max-width: 100%;
-  min-width: 0;
-  align-items: center;
-  gap: 3px;
+  font-size: 11px;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 14px;
 }
-.tn-peek-mvp > span:last-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.tn-peek-label[data-row="bans"] {
+  grid-row: 3;
+  padding-bottom: 0;
 }
 .tn-peek-empty {
   margin: 0;
@@ -293,7 +327,7 @@
   align-items: center;
   gap: 2px;
   margin-left: auto;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -302,18 +336,127 @@
   text-underline-offset: 3px;
 }
 @media (max-width: 899.98px) {
-  /* The phone's sheet spans the screen: faces grow with it a little, the game's column stays tight. */
+  /* No text under 12px on a phone. */
+  .tn-peek-when > em {
+    font-size: 12px;
+  }
+  /*
+   * The phone's sheet spans the screen and has the room a finger needs: a game is its own block, the game and its length
+   * and MVP on a line, then each team on a line of its own with its logo, its heroes large enough to tap, and its bans.
+   */
   .tn-peek {
-    --face: clamp(18px, 5.6vw, 24px);
+    --face: clamp(30px, 9vw, 40px);
+    --ban: clamp(26px, 7.4vw, 32px);
   }
   .tn-peek-head {
     padding-inline: 2px;
   }
+  .tn-peek-line {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .tn-peek-team {
+    --stream-image-size: 36px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .tn-peek-score {
+    font-size: 24px;
+    line-height: 28px;
+  }
   .tn-peek-games {
-    padding-inline: 0;
+    gap: 0;
+    padding: 0;
   }
   .tn-peek-games > li {
-    --peek-mid: 70px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "game"
+      "a"
+      "b";
+    gap: 8px;
+    padding: 12px 0;
+  }
+  .tn-peek-games > li + li {
+    padding-top: 12px;
+  }
+  /* The team's logo, its heroes and its result on one line; its bans, small and grey, under the heroes. */
+  .tn-peek-side {
+    display: grid;
+    grid-template-columns: 28px auto minmax(0, 1fr);
+    grid-template-areas:
+      "team faces result"
+      ". bans bans";
+    align-items: center;
+    justify-content: stretch;
+    gap: 4px 10px;
+  }
+  .tn-peek-side[data-slot="a"] {
+    grid-area: a;
+  }
+  .tn-peek-side[data-slot="b"] {
+    grid-area: b;
+  }
+  .tn-peek-side-team {
+    --stream-image-size: 28px;
+    --stream-image-radius: 6px;
+    display: inline-flex;
+    grid-area: team;
+  }
+  .tn-peek-side[data-lost] > .tn-peek-side-team {
+    opacity: 0.62;
+  }
+  .tn-peek-faces,
+  .tn-peek-side[data-slot="b"] > .tn-peek-faces {
+    grid-area: faces;
+    justify-self: start;
+    gap: 3px;
+  }
+  .tn-peek-won,
+  .tn-peek-side[data-slot="b"] > .tn-peek-won {
+    --result-mark-size: 12px;
+    grid-area: won;
+    justify-self: start;
+  }
+  /* The team's logo starts each line here, so the two lines need no names. */
+  .tn-peek-label {
+    display: none;
+  }
+  /* Bans nearly as large as the picks, so each hero can be told and tapped; a touch lighter grey at this size. */
+  .tn-peek-bans,
+  .tn-peek-side[data-slot="b"] > .tn-peek-bans {
+    --aov-ban-filter: grayscale(1) brightness(0.72);
+    grid-area: bans;
+    flex-direction: row-reverse;
+    justify-self: start;
+    gap: 3px;
+  }
+  .tn-peek-sign {
+    width: 14px;
+    height: 14px;
+  }
+  .tn-peek-game {
+    max-width: none;
+    grid-area: game;
+    justify-self: stretch;
+    gap: 14px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  /* The game's number opens the game: a tap target, not a word. */
+  .tn-peek-open {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    gap: 4px;
+    padding: 0 10px;
+    border-radius: var(--aov-radius-control);
+    background: color-mix(in srgb, var(--hub-text) 7%, transparent);
+    font-size: 13px;
+  }
+  .tn-peek-mvp {
+    margin-left: auto;
   }
   /* The game's MVP by name alone, in the gold of the frame on their hero, so a long name keeps the room; the plate
      stays for a screen reader. */
@@ -329,6 +472,19 @@
     color: var(--aov-medal-gold);
   }
   .tn-peek-foot {
-    padding-inline: 2px;
+    padding: 10px 2px 4px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  /* The way on is a button under the thumb, pinned to the sheet's foot (data-sheet-foot). */
+  .tn-peek-more {
+    min-height: 40px;
+    gap: 4px;
+    padding-inline: 16px 12px;
+    border-radius: var(--aov-radius-pill);
+    background: var(--hub-accent-soft);
+  }
+  .tn-peek-more:hover {
+    text-decoration: none;
   }
 }

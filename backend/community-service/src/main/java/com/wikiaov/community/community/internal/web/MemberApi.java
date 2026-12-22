@@ -36,7 +36,8 @@ public interface MemberApi {
             @Nullable String body,
             @Nullable String videoUrl,
             @Nullable List<String> imageUrls,
-            boolean publish
+            boolean publish,
+            @Nullable List<String> subjects
     ) {
     }
 
@@ -53,10 +54,10 @@ public interface MemberApi {
     ) {
     }
 
-    @Operation(operationId = "memberApi_writePost", summary = "Write a post of one's own", description = "The post belongs to no page: it shows on the writer's member page and in the shared feed. `publish` false keeps it a draft only the writer sees.")
+    @Operation(operationId = "memberApi_writePost", summary = "Write a post of one's own", description = "The post belongs to no page: it shows on the writer's member page and in the shared feed. `publish` false keeps it a draft only the writer sees. `subjects` name what it is about, as on a page's post (ADR-058).")
     Post writePost(OwnPost body);
 
-    @Operation(operationId = "memberApi_updatePost", summary = "Change a post of one's own", description = "Only its writer changes it; a post hidden after a report cannot be published again.")
+    @Operation(operationId = "memberApi_updatePost", summary = "Change a post of one's own", description = "Only its writer changes it; a post hidden after a report cannot be published again. `subjects` null keeps what the post names.")
     Post updatePost(UUID id, OwnPost body);
 
     @Operation(operationId = "memberApi_reportPost", summary = "Report a member's post or a comment under it", description = "Goes to the administrators' review queue, since a member's post has no page moderators.")

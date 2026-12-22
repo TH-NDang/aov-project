@@ -3,14 +3,14 @@ import { test } from "node:test"
 import type { Side } from "@aov/community-contracts"
 import {
   byLength,
-  comebacks,
+  closeSeries,
   laneHeroes,
   leaders,
   lengthColumns,
   likelihood,
   pairRecords,
   periodLine,
-  pickedOnce,
+  sideSplits,
   sidesOf,
   strengths,
   teamHeroRecords,
@@ -244,23 +244,47 @@ test("games go by length, those of unknown length left out", () => {
 const match = (series: string, results: (Side | null)[]) =>
   results.map((winner, index) => game("BLUE", { series, number: index + 1, winner }))
 
-test("a match won after being two games behind is a comeback", () => {
+test("a match won after being two games behind is a close one, with the score it came back from", () => {
   const feed = feedOf([...match("s1", ["RED", "RED", "BLUE", "BLUE", "BLUE"]), ...match("s2", ["RED", "BLUE", "BLUE"])])
-  const [told, ...rest] = comebacks(feed)
+  const [told, ...rest] = closeSeries(feed)
   assert.equal(rest.length, 0)
   assert.deepEqual([told!.winnerId, told!.loserId, told!.marks], ["x", "y", [false, false, true, true, true]])
+  assert.deepEqual([told!.behind, told!.low], [2, [0, 2]])
+})
+
+test("a match that went to its last game is close, after those won from behind", () => {
+  const plan = [
+    { key: "m1", seriesId: "s1", a: "x", b: "y", bestOf: 3, scheduledAt: on(9) },
+    { key: "m2", seriesId: "s2", a: "x", b: "y", bestOf: 5, scheduledAt: on(1) },
+    { key: "m3", seriesId: "s3", a: "x", b: "y", bestOf: 5, scheduledAt: on(5) },
+  ]
+  const feed = feedOf(
+    [
+      ...match("s1", ["BLUE", "RED", "BLUE"]),
+      ...match("s2", ["RED", "RED", "BLUE", "BLUE", "BLUE"]),
+      ...match("s3", ["BLUE", "BLUE", "BLUE"]),
+    ],
+    roundRobinView(plan),
+  )
+  assert.deepEqual(
+    closeSeries(feed).map(({ seriesId, behind }) => [seriesId, behind]),
+    [
+      ["s2", 2],
+      ["s1", 0],
+    ],
+  )
 })
 
 test("a match that is still being played is no comeback yet", () => {
   const open = { key: "m1", seriesId: "s1", a: "x", b: "y", bestOf: 7, scheduledAt: on(1) }
   const feed = feedOf(match("s1", ["RED", "RED", "BLUE", "BLUE", "BLUE"]), roundRobinView([open]))
-  assert.deepEqual(comebacks(feed), [])
+  assert.deepEqual(closeSeries(feed), [])
 })
 
 test("a comeback is the winner's of the score, also while games of the match are missing", () => {
   const played = { key: "m1", seriesId: "s1", a: "x", b: "y", bestOf: 5, scheduledAt: on(1) }
   const told = (score: [number, number]) =>
-    comebacks(feedOf(match("s1", ["RED", "RED", "BLUE", "BLUE"]), roundRobinView([{ ...played, score }]))).map(
+    closeSeries(feedOf(match("s1", ["RED", "RED", "BLUE", "BLUE"]), roundRobinView([{ ...played, score }]))).map(
       ({ winnerId }) => winnerId,
     )
   assert.deepEqual(told([3, 2]), ["x"])
@@ -268,13 +292,13 @@ test("a comeback is the winner's of the score, also while games of the match are
 })
 
 test("a match with a game nobody knows the winner of is no comeback", () => {
-  assert.deepEqual(comebacks(feedOf(match("s1", ["RED", "RED", null, "BLUE", "BLUE", "BLUE"]))), [])
+  assert.deepEqual(closeSeries(feedOf(match("s1", ["RED", "RED", null, "BLUE", "BLUE", "BLUE"]))), [])
 })
 
 test("the comeback of the match played last is told first", () => {
   const results: Side[] = ["RED", "RED", "BLUE", "BLUE", "BLUE"]
   assert.deepEqual(
-    comebacks(feedOf([...match("s1", results), ...match("s2", results)])).map(({ seriesId }) => seriesId),
+    closeSeries(feedOf([...match("s1", results), ...match("s2", results)])).map(({ seriesId }) => seriesId),
     ["s2", "s1"],
   )
 })
@@ -287,7 +311,7 @@ test("a match the sides were swapped in is followed by its teams", () => {
     game("RED", { number: 4, teams: ["y", "x"] }),
     game("BLUE", { number: 5 }),
   ])
-  assert.deepEqual(comebacks(feed)[0]!.marks, [false, false, true, true, true])
+  assert.deepEqual(closeSeries(feed)[0]!.marks, [false, false, true, true, true])
 })
 
 /** What changed from the round robin to the knockout after it, where X picks one hero and then another. */
@@ -402,24 +426,36 @@ test("a stage with several patches is followed patch by patch", () => {
   )
 })
 
-test("a hero picked in a single game is told with that game", () => {
-  const feed = feedOf([game("RED", { a: ["once"] }), game("BLUE"), game("BLUE")])
+test("the sides' wins are split by stage, then told again for the games that decided a series", () => {
+  const splits = sideSplits(
+    feedOf(
+      [
+        ...times(3, () => game("BLUE")),
+        game("RED"),
+        game("RED", { series: "s2" }),
+        game("BLUE", { series: "s2", number: 5 }),
+      ],
+      twoStages(),
+    ),
+  )
   assert.deepEqual(
-    pickedOnce(heroRecords(feed))
-      .filter(({ hero }) => hero.key === "once")
-      .map(({ won, teamId }) => [won, teamId]),
-    [[false, "x"]],
+    splits.map(({ stage, blue, red }) => [stage?.code ?? "decider", blue, red]),
+    [
+      ["RR", 3, 1],
+      ["KO", 1, 1],
+      ["decider", 1, 0],
+    ],
   )
 })
 
-test("of the heroes picked in a single game the newest comes first", () => {
-  const feed = feedOf([
-    game("BLUE", { a: ["early"] }),
-    game("BLUE", { a: ["late"], series: "s3" }),
-    game("BLUE", { a: ["middle"], series: "s2" }),
-  ])
+test("games of one stage, none of them deciding a series, are not split", () => {
   assert.deepEqual(
-    pickedOnce(heroRecords(feed)).map(({ hero }) => hero.key),
-    ["late", "middle", "early"],
+    sideSplits(
+      feedOf(
+        times(4, () => game("BLUE")),
+        twoStages(),
+      ),
+    ),
+    [],
   )
 })

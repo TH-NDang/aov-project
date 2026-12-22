@@ -3,6 +3,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamName } from "../../../components/team-name"
 import type { Score, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { shortName } from "../../../lib/watch-words"
+import { Tip } from "../../../components/stream-tip"
 import "./watch-score.css"
 
 /** What became of a team in a match that is over: it won it, it lost it, or nothing is decided. */
@@ -19,10 +20,12 @@ function Team({ match, team, fate }: { match: WatchMatch; team: WatchTeam; fate:
       data-lost={fate === "LOST" || undefined}
     >
       <StreamImage className="tn-room-logo" src={logoUrl} darkSrc={logoDarkUrl} logo name={name} />
-      <b title={name}>
-        <TeamName wide={name} compact={shortName(match, team)} />
-        {fate === "WON" && <span className="sr-only">{text(", thắng trận", ", won the match")}</span>}
-      </b>
+      <Tip label={name} cut>
+        <b>
+          <TeamName team={{ name, shortName: shortName(match, team) }} bare />
+          {fate === "WON" && <span className="sr-only">{text(", thắng trận", ", won the match")}</span>}
+        </b>
+      </Tip>
     </span>
   )
 }

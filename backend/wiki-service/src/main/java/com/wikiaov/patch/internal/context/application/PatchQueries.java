@@ -22,8 +22,6 @@ import com.wikiaov.platform.PageSlice;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -41,11 +39,12 @@ public class PatchQueries implements PatchCatalog {
     private final Regions regions;
     private final GameplayContexts gameplay;
     private final PatchSources sources;
+    private final TestServerVariants testServer;
     private final Clock clock;
 
     public PatchQueries(GamePatchRepository patches, GamePatchTranslationRepository translations,
             PatchVariantRepository variants, GameplayContextRepository contexts, Regions regions,
-            GameplayContexts gameplay, PatchSources sources, Clock clock) {
+            GameplayContexts gameplay, PatchSources sources, TestServerVariants testServer, Clock clock) {
         this.patches = patches;
         this.translations = translations;
         this.variants = variants;
@@ -53,6 +52,7 @@ public class PatchQueries implements PatchCatalog {
         this.regions = regions;
         this.gameplay = gameplay;
         this.sources = sources;
+        this.testServer = testServer;
         this.clock = clock;
     }
 
@@ -68,10 +68,15 @@ public class PatchQueries implements PatchCatalog {
     @Override
     public PublishedPatch publishedVariant(UUID id, UUID variantId, String region, String locale) {
         validateLocale(locale);
-        var context = gameplay.resolveCatalog(region, clock.instant(), null, variantId);
+        Instant now = clock.instant();
+        var context = gameplay.resolveCatalog(region, now, null, variantId);
         if (!context.patchId().equals(id)) {
             throw new ApiException(PatchErrorCode.PATCH_NOT_FOUND,
                     "The requested variant does not belong to this patch.");
+        }
+        // The catalogs also answer for a patch on the test server; its notes have an address of their own.
+        if (context.rulesetOrdinal() > gameplay.resolve(region, now).rulesetOrdinal()) {
+            throw new ApiException(PatchErrorCode.PATCH_NOT_FOUND, "The market has not reached this patch.");
         }
 
         return view(id, region, locale, context.patchVariantId(), context.rulesetId(), context.effectiveAt());
@@ -124,10 +129,6 @@ public class PatchQueries implements PatchCatalog {
         return contexts.publishedReleases(region);
     }
 
-    /**
-     * Patches of the market's ruleset that come after the one in force and have a test server day that has come in the
-     * market's calendar. A patch the market already reached is in force or older, so the order alone leaves it out.
-     */
     @Override
     public List<PublishedPatch> testServer(String region, String locale) {
         validateLocale(locale);
@@ -138,17 +139,10 @@ public class PatchQueries implements PatchCatalog {
             return List.of();
         }
 
-        LocalDate today = LocalDate.ofInstant(now, ZoneId.of(market.timeZone()));
-        return variants.findByTestOpenedOnIsNotNull().stream()
-                .filter(variant -> variant.getRulesetId().equals(current.get().rulesetId())
-                        && variant.getRulesetOrdinal() > current.get().rulesetOrdinal()
-                        && !variant.getTestOpenedOn().isAfter(today))
-                .sorted(Comparator.comparingLong(PatchVariant::getRulesetOrdinal).reversed())
-                .flatMap(variant -> patches.findById(variant.getPatchId())
-                        .filter(patch -> patch.getStatus() != PatchStatus.ARCHIVED)
-                        .map(patch -> view(patch, region, locale, variant.getId(), variant.getRulesetId(),
-                                plannedRelease(variant.getId(), market.code()), variant.getTestOpenedOn()))
-                        .stream())
+        return testServer.ahead(current.get(), now).stream()
+                .map(entry -> view(entry.patch(), region, locale, entry.variant().getId(),
+                        entry.variant().getRulesetId(), plannedRelease(entry.variant().getId(), market.code()),
+                        entry.variant().getTestOpenedOn()))
                 .toList();
     }
 

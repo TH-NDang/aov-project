@@ -2,6 +2,7 @@ package com.wikiaov.community.tournament.internal.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.not;
@@ -35,6 +36,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Compet
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.DraftKind;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.DraftTurn;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Fight;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.FormerLogo;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Game;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.GameDraft;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.GameSide;
@@ -331,9 +333,13 @@ class TournamentApiIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.missingFields").value(hasItems("sides[1].participants[0].hero.usedInSeries")));
 
-        // Game 3 is the last game of this best-of-three, so every hero is open again.
-        create("games", new Game(base.seriesId(), 3, "VN", "vi-VN", null, null, null, null, null, null, null, null,
-                swapped, false));
+        // Game 3 is the last game of this best-of-three, but only a best-of-seven opens every hero again.
+        var last = new Game(base.seriesId(), 3, "VN", "vi-VN", null, null, null, null, null, null, null, null, swapped,
+                false);
+        mvc.perform(authorized(post(ADMIN + "/games")).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("content", last))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.missingFields").value(hasItems("sides[1].participants[0].hero.usedInSeries")));
     }
 
     @Test
@@ -660,9 +666,15 @@ class TournamentApiIntegrationTest {
                 .andExpect(jsonPath("$.items[0].id").value(first.seriesId().toString()))
                 .andExpect(jsonPath("$.items[0].gameCount").value(1));
         mvc.perform(get(PUBLIC + "/tournaments?page=0&size=1")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(1));
+                .andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(second.tournamentId().toString()))
+                .andExpect(jsonPath("$.items[0].gameCount").value(1))
+                .andExpect(jsonPath("$.totalElements").value(greaterThanOrEqualTo(2)));
+        mvc.perform(get(PUBLIC + "/tournaments?page=1&size=1")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].id").value(first.tournamentId().toString()));
         mvc.perform(get(PUBLIC + "/tournaments?page=999&size=1")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(0));
+                .andExpect(jsonPath("$.items.length()").value(0))
+                .andExpect(jsonPath("$.totalElements").value(greaterThanOrEqualTo(2)));
     }
 
     @Test
@@ -1553,6 +1565,75 @@ class TournamentApiIntegrationTest {
                 .andExpect(jsonPath("$[0].source").value("NONE"));
         mvc.perform(authorized(get(ADMIN + "/tournaments/" + fixture.tournamentId() + "/game-patches")
                 .param("page", "0"))).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void aTeamKeepsTheLogosItUsedBeforeShowsThemToAnyoneAndLeavesThemOutOfPublications() throws Exception {
+        var fixture = fixture();
+        UUID teamId = fixture.game().sides().getFirst().teamId();
+        UUID asset = UUID.randomUUID();
+        String first = "https://images.example/assets/" + asset + "/" + UUID.randomUUID() + ".png";
+        String second = "https://images.example/assets/" + UUID.randomUUID() + "/" + UUID.randomUUID() + ".png";
+        var logos = List.of(
+                new FormerLogo(first, " Monori Bacon ", "2017", "2018-10-03",
+                        "https://liquipedia.net/arenaofvalor/File:Monori_Bacon_2017.png"),
+                new FormerLogo(second, null, "2018-10", "2018", null));
+        write(put(ADMIN + "/teams/" + teamId), Map.of("version", 0,
+                "content", new Team("former-" + UUID.randomUUID(), "Bacon Time", "BAC", "VN", null, List.of(), null,
+                        null, logos)));
+
+        String tag = mvc.perform(get(PUBLIC + "/teams/" + teamId + "/former-logos")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(2))
+                .andExpect(jsonPath("$.items[0].url").value(first))
+                .andExpect(jsonPath("$.items[0].label").value("Monori Bacon"))
+                .andExpect(jsonPath("$.items[0].usedFrom").value("2017"))
+                .andExpect(jsonPath("$.items[0].usedUntil").value("2018-10-03"))
+                .andExpect(jsonPath("$.items[1].label").value(nullValue()))
+                .andExpect(header().exists("ETag")).andReturn().getResponse().getHeader("ETag");
+        mvc.perform(get(PUBLIC + "/teams/" + teamId + "/former-logos").header("If-None-Match", tag))
+                .andExpect(status().isNotModified());
+        mvc.perform(authorized(post(ADMIN + "/media-assets/" + asset + "/retire")))
+                .andExpect(status().isConflict());
+
+        var draft = create("games", fixture.game());
+        write(post(ADMIN + "/games/" + draft.get("id") + "/publish"), Map.of("version", version(draft)));
+        String body = mvc.perform(get(PUBLIC + "/games/" + draft.get("id"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.teams['" + teamId + "'].name").value("Bacon Time"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(body).doesNotContain(first, "Monori Bacon");
+
+        var gone = create("teams", new Team("gone-" + UUID.randomUUID(), "Gone", null, null, null));
+        write(post(ADMIN + "/teams/" + id(gone) + "/delete"), Map.of("version", version(gone)));
+        mvc.perform(get(PUBLIC + "/teams/" + id(gone) + "/former-logos")).andExpect(status().isNotFound());
+        mvc.perform(get(PUBLIC + "/teams/" + UUID.randomUUID() + "/former-logos")).andExpect(status().isNotFound());
+        mvc.perform(get(PUBLIC + "/teams/" + teamId + "/former-logos").param("page", "0"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void formerLogosAreRefusedWhenTheyRepeatAreUnsafeOrHaveDatesTheyCannotHave() throws Exception {
+        String image = "https://images.example/assets/" + UUID.randomUUID() + "/" + UUID.randomUUID() + ".png";
+        var tooMany = new ArrayList<FormerLogo>();
+        for (int index = 0; index < 13; index++) {
+            tooMany.add(new FormerLogo(
+                    "https://images.example/assets/" + UUID.randomUUID() + "/" + UUID.randomUUID() + ".png", null,
+                    null, null, null));
+        }
+        for (var logos : List.of(tooMany,
+                List.of(new FormerLogo(image, null, null, null, null),
+                        new FormerLogo(image, "Again", null, null, null)),
+                List.of(new FormerLogo("data:image/png,logo", null, null, null, null)),
+                List.of(new FormerLogo(image, null, null, null, "javascript:alert(1)")),
+                List.of(new FormerLogo(image, "x".repeat(101), null, null, null)),
+                List.of(new FormerLogo(image, null, "18", null, null)),
+                List.of(new FormerLogo(image, null, "2018-13", null, null)),
+                List.of(new FormerLogo(image, null, null, "2019-02-30", null)),
+                List.of(new FormerLogo(image, null, "2020", "2019-12", null)))) {
+            mvc.perform(authorized(post(ADMIN + "/teams")).contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("content", new Team("former-" + UUID.randomUUID(),
+                            "Team", null, null, null, List.of(), null, null, logos)))))
+                    .andExpect(status().isBadRequest());
+        }
     }
 
     @Test

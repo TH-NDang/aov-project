@@ -50,7 +50,9 @@
   text-decoration: none;
 }
 .tn-shortplayer-foot > a:hover {
-  color: var(--hub-accent);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 @media (min-width: 900px) {
   .tn-shortplayer {

@@ -1,0 +1,11 @@
+/* The mark of an old video takes the type and colour of the line or chip it stands in. */
+.wiki-outdated {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wiki-outdated svg {
+  flex: none;
+}

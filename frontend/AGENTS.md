@@ -60,7 +60,8 @@ An allow list in a lint rule holds only code that existed when the rule came, an
   that describe them in the same change.
 - A page under another one has a single way back to it, in its own head: no breadcrumb trail. It goes back through
   the history when the reader came down from that page, so a list returns with its filters and scroll
-  (`@aov/ui/lib/page-trail`; `WikiWayUp` in the Wiki, `WayBackLink` in Admin, `PlaceTrail` in Stream).
+  (`@aov/ui/lib/page-trail`; `WikiWayUp` in the Wiki, `WayBackLink` in Admin, `WayBack`, `BackButton` and
+  `PhoneWayBack` in Stream). In Stream it never takes a row of its own on a computer: it joins a line the head has.
 - Never branch on display text. Values are codes (`"OWN" | "CAPTURED"`); labels live in a lookup table.
 - Interface words of the Wiki, Stream and `packages/ui` keep their English beside the Vietnamese: `text("…", "…")`,
   a row `[vietnamese, english]` or an object `{ vi, en }` / `{ label, english }`, never in a second table elsewhere.
@@ -82,4 +83,11 @@ An allow list in a lint rule holds only code that existed when the rule came, an
   name or a ring around its logo; the current page of a menu with a tinted row and accent text; a quote or a note as a
   plain soft panel with even corners. `packages/ui/lint/side-stripes.ts` fails on a new stripe; lines that run
   through a drawing on purpose (timelines, arrows, today on a map) are listed there.
+- `:has()` only on the element the rule styles (`.a:has(.b) { … }`), never ahead of it (`.a:has(.b) .c`,
+  `:not(:has(+ .x)) > y`, Tailwind `group-has-*` / `peer-has-*`). Chrome cannot narrow a `:has()` placed ahead of
+  the styled element, so every change of an attribute or class named inside any `:has()` of the sheet (an image's
+  `data-state`, `aria-expanded`, `open`) restyles the whole page: 120-160ms per change on the Wiki hero list
+  (measured 2026-12-20), felt as stalls while scrolling a phone. Put the `:has()` on the element itself and hand the
+  value down as a custom property, or set a data attribute from React. `packages/ui/lint/has-ahead.ts` fails on a new
+  one; the ones that predate the rule are listed there.
 - Font weights are 400, 500, 600 or 700, in CSS and in Tailwind classes: the only ones the font files provide.

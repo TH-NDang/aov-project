@@ -28,7 +28,7 @@ class WikiCatalogTest {
             PART = UUID.randomUUID(), OTHER_PART = UUID.randomUUID(), EMBLEM = UUID.randomUUID(),
             ARCANA = UUID.randomUUID(), HOLDER = UUID.randomUUID(), NEXT_SEASON = UUID.randomUUID(),
             NEXT = UUID.randomUUID(), NEW_ITEM = UUID.randomUUID(), NEW_HERO = UUID.randomUUID(),
-            STRAY = UUID.randomUUID(), STRAY_ITEM = UUID.randomUUID();
+            STRAY = UUID.randomUUID(), STRAY_ITEM = UUID.randomUUID(), RETIRED_EMBLEM = UUID.randomUUID();
     /** Whether the wiki knows a season after the game's, with a patch of the same ruleset and one of another. */
     private static volatile boolean laterSeason;
     private HttpServer server;
@@ -139,6 +139,30 @@ class WikiCatalogTest {
         assertThat(lists).allMatch(value -> value.contains("includeUnscoped=true"));
         // Each list is read at the game's own patch first; only a list it holds nothing of goes on to a later one.
         assertThat(lists).filteredOn(value -> value.contains("patchVariantId=" + FIRST)).hasSize(5);
+    }
+
+    @Test
+    void aGameWithoutAPatchMayPickWhatTheGameHasSinceRemovedMarkedWithThePatchThatRemovedIt() {
+        var result = catalog.read("VN", "vi-VN", null, null, false);
+
+        assertThat(result.enchantments()).singleElement().satisfies(emblem -> {
+            assertThat(emblem.id()).isEqualTo(RETIRED_EMBLEM);
+            assertThat(emblem.branchCode()).isEqualTo("thanh-khoi-nguyen");
+            assertThat(emblem.removedInPatch()).isEqualTo("2021-07-06");
+        });
+        // An entry the list of today still holds is not added again.
+        assertThat(result.items()).extracting(reference -> reference.id()).containsExactly(ITEM);
+        assertThat(result.items().getFirst().removedInPatch()).isNull();
+        assertThat(requested).filteredOn(value -> value.contains("/removed?")).hasSize(4)
+                .allMatch(value -> value.contains("region=VN") && !value.contains("patchVariantId"));
+    }
+
+    @Test
+    void aGameWithAPatchKeepsTheListOfThatPatchAlone() {
+        var result = catalog.read("VN", "vi-VN", SEASON, LATEST, false);
+
+        assertThat(result.enchantments()).extracting(reference -> reference.id()).containsExactly(EMBLEM);
+        assertThat(requested).noneMatch(value -> value.contains("/removed"));
     }
 
     @Test
@@ -277,7 +301,8 @@ class WikiCatalogTest {
 
     /** A request for a reference list, which names the patch the game was played in. */
     private static boolean isList(String value) {
-        return !value.contains("catalog-context") && !value.endsWith("/regions") && !value.contains("item-categories");
+        return !value.contains("catalog-context") && !value.endsWith("/regions") && !value.contains("item-categories")
+                && !value.contains("/removed");
     }
 
     private static String items() {
@@ -334,6 +359,17 @@ class WikiCatalogTest {
         }
         if (path.endsWith("item-categories")) {
             return categories();
+        }
+        if (path.endsWith("enchantments/removed")) {
+            return "{\"items\":[{\"entry\":{\"id\":\"" + RETIRED_EMBLEM + "\",\"code\":\"ca-loi-va-hai\",\"content\":"
+                    + "{\"tier\":3,\"branchCode\":\"thanh-khoi-nguyen\",\"activation\":\"PASSIVE\"}},"
+                    + "\"removedInPatchVariantId\":\"" + UUID.randomUUID()
+                    + "\",\"removedInPatchCode\":\"2021-07-06\"}],"
+                    + "\"totalElements\":1}";
+        }
+        if (path.endsWith("items/removed")) {
+            return "{\"items\":[{\"entry\":{\"id\":\"" + ITEM + "\",\"code\":\"item\",\"content\":{\"tier\":3}},"
+                    + "\"removedInPatchCode\":\"2021-07-06\"}],\"totalElements\":1}";
         }
         if (path.endsWith("skins")) {
             return skins(query != null && query.contains("page=1") ? 60 : 0);

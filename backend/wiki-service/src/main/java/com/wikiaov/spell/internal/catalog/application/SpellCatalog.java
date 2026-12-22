@@ -12,6 +12,7 @@ import com.wikiaov.platform.CatalogCause;
 import com.wikiaov.platform.CatalogObservation;
 import com.wikiaov.platform.CatalogText.Translation;
 import com.wikiaov.platform.PageSlice;
+import com.wikiaov.platform.RemovedCatalogEntry;
 import com.wikiaov.platform.RevisionState;
 import com.wikiaov.spell.SpellChangeQueries;
 import com.wikiaov.spell.internal.application.SpellCommands.Create;
@@ -218,6 +219,11 @@ public class SpellCatalog implements SpellChangeQueries {
     public PageSlice<SpellView> published(String region, String locale, int page, int size,
             UUID seasonId, UUID patchVariantId, boolean includeUnscoped) {
         return queries.published(region, locale, page, size, seasonId, patchVariantId, includeUnscoped);
+    }
+
+    @Transactional(readOnly = true)
+    public PageSlice<RemovedCatalogEntry<SpellView>> removed(String region, String locale, int page, int size) {
+        return queries.removed(region, locale, page, size);
     }
 
     @Transactional(readOnly = true)

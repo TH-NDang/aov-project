@@ -88,6 +88,7 @@ export function MatchSheet({
                 games,
                 undefined,
                 recordingYear(ws.entry.content.tournament, record.content),
+                !!ws.entry.content.tournament.videosLost,
               )}
               onOpen={(gameId) => navigate(gameId ? `${desk}&game=${gameId}` : desk, { state: FROM_SCHEDULE })}
             />

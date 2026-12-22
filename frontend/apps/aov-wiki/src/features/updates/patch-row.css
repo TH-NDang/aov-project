@@ -1,8 +1,8 @@
 /*
  * One patch on the timeline of the list. Three columns: the day (large) with the year under it, a node on the line that
  * runs down the list, and the card. The node is a small diamond: lit for the patch in force, dashed for the test server.
- * A card is a regular card, a season opener with splash art behind its text, or a slim dashed line for a patch that
- * changed little. A card says what it changed as words with icons, then its heroes grouped by kind.
+ * A card is a regular card, a season opener with splash art behind its text, the larger card of the patch in force with
+ * its heroes at its right end (patch-cast.css), or a slim dashed line for a patch that changed little. A card says what it changed as words with icons, then its heroes grouped by kind.
  */
 .wiki-updates-entry {
   display: grid;
@@ -67,12 +67,11 @@
   width: 14px;
   height: 14px;
   border-color: var(--wiki-edge-bright);
-  background: var(--aov-accent);
+  background: var(--aov-text-soft);
 }
 .wiki-updates-entry[data-current] .wiki-updates-node::after {
   border-color: var(--wiki-edge-bright);
   background: var(--aov-success);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--aov-success) 60%, transparent);
 }
 .wiki-updates-entry[data-test] .wiki-updates-node::after {
   border: 1px dashed var(--aov-warning);
@@ -154,7 +153,7 @@
   white-space: nowrap;
 }
 .wiki-updates-word > svg {
-  color: var(--aov-accent);
+  color: var(--aov-muted);
 }
 /* The heroes by kind: a cluster per kind on a faint wash of its colour, its mark first. */
 .wiki-updates-clusters {
@@ -183,7 +182,7 @@
   --kind-color: var(--aov-warning);
 }
 .wiki-updates-cluster:is([data-kind="ADDED"], [data-kind="RELEASE"]) {
-  --kind-color: var(--aov-accent);
+  --kind-color: var(--aov-text);
 }
 .wiki-updates-cluster-mark {
   display: inline-grid;
@@ -213,9 +212,7 @@
   min-height: 172px;
   align-content: space-between;
   padding: 16px 20px;
-  background:
-    radial-gradient(70% 90% at 0% 0%, color-mix(in srgb, var(--aov-accent) 10%, transparent), transparent 70%),
-    var(--aov-surface);
+  background: var(--aov-surface);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 30%, transparent);
 }
 .wiki-updates-card-art {
@@ -232,9 +229,9 @@
 .wiki-updates-opener {
   font: 700 0.75rem/1rem var(--wiki-font-reading);
   padding: 4px 14px 4px 10px;
-  background: var(--aov-accent);
+  background: var(--aov-raised);
   clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%);
-  color: var(--aov-on-accent);
+  color: var(--aov-text);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -252,6 +249,25 @@
 }
 .wiki-updates-entry[data-shape="opener"] .wiki-updates-foot {
   justify-content: flex-start;
+}
+/* The patch in force: a taller card, what it changed at its foot on the left, its heroes on the right. */
+.wiki-updates-entry[data-shape="current"] .wiki-updates-card {
+  min-height: 148px;
+  align-content: space-between;
+  background: var(--aov-wiki-panel-high);
+}
+.wiki-updates-entry[data-shape="current"] .wiki-updates-title strong {
+  font: 700 1.25rem/1.625rem var(--wiki-font-display);
+}
+.wiki-updates-entry[data-shape="current"] .wiki-updates-foot {
+  justify-content: flex-start;
+}
+@media (min-width: 900px) {
+  .wiki-updates-entry[data-shape="current"] .wiki-updates-card[data-cast] {
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 450px);
+    column-gap: 16px;
+    padding-right: 0;
+  }
 }
 /* A patch that changed little: one dashed line with its name and faces. */
 .wiki-updates-entry[data-shape="slim"] .wiki-updates-card {
@@ -308,6 +324,14 @@
   .wiki-updates-entry[data-shape="opener"] .wiki-updates-card {
     min-height: 156px;
     padding: 14px;
+  }
+  .wiki-updates-entry[data-shape="current"] .wiki-updates-card {
+    min-height: 0;
+  }
+  .wiki-updates-entry[data-shape="current"] .wiki-updates-title strong {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+    text-wrap: balance;
   }
   .wiki-updates-card-art {
     inset: 0;

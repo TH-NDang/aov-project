@@ -3,7 +3,7 @@ import { useArrived } from "@aov/ui/hooks/use-arrived"
 import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { MatchTime } from "../../../components/match-time"
-import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../../../components/place-trail"
+import { PlaceSteps, type Place, type Step } from "../../../components/place-trail"
 import { competitionMark } from "../components/competition-mark"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageSkeleton } from "../../../components/page-skeleton"
@@ -17,13 +17,15 @@ import { matchSides } from "../../../lib/match-schedule"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { useNow } from "../../../lib/use-now"
 import { MatchCrew, MvpFact } from "../components/competition-people"
-import { MatchBar, MatchHead, SeriesTrack } from "../components/match-head"
+import { MatchBar, MatchHead } from "../components/match-head"
 import { matchStateLabels, matchStatus } from "../components/match-row"
+import { FilmNumbers } from "../components/film-numbers"
 import { MatchGames, MatchNotes } from "../components/match-games"
 import { MatchGlances } from "../components/match-glances"
 import { NameGlances } from "../components/name-glances"
 import { SeriesDraft } from "../components/series-draft"
 import { TeamsBefore } from "../components/teams-before"
+import { MatchWay } from "../components/match-way"
 import { useMatch } from "../components/use-match"
 import { useMatchWatch, useRoom } from "../components/use-match-watch"
 import { RoomStandIn, WatchRoom } from "../components/watch-room"
@@ -62,9 +64,8 @@ export function MatchPage() {
   const { entry, head, beside, list, series, scheduledAt, tournamentId, competitionName } = match
   // The competition names the MVP of each match; a match opened without it finds the player among its games.
   const mvp = mvpOf(series?.mvpPlayerId, entry?.competition.content.players, ...list.map((game) => game.players))
-  const honour = entry ? seriesHonour(entry) : "POM"
+  const honour = entry ? seriesHonour(entry) : "POTM"
   const scored = head?.teams.every((team) => team.score != null)
-  const { tournaments } = useSections()
   const competition = entry?.competition
   const up: Place = tournamentId
     ? {
@@ -74,7 +75,6 @@ export function MatchPage() {
         mark: competition && competitionMark(competition.content),
       }
     : { to: "/competitions?tab=schedule", name: text("Lịch & kết quả", "Schedule & results") }
-  const places = [tournaments, up]
   const { film, coming, facts, address } = useMatchWatch(match, { up, mvp, honour })
   const { room, none } = useRoom(film, address)
   // A match with a video is watched in its room, which stands in place of its head.
@@ -93,7 +93,7 @@ export function MatchPage() {
     />
   )
   return (
-    <StreamShell>
+    <StreamShell ownTop={match.loading || !!head}>
       <MatchGlances>
         <NameGlances view={entry?.competition}>
           <StreamHead
@@ -140,13 +140,12 @@ export function MatchPage() {
                           <RoomStandIn match={shown} />
                         )}
                       </div>
-                      <MatchBar head={head} at={place} bar={{ places, steps }} />
+                      <MatchBar head={head} at={place} bar={{ up, steps }} room />
                     </>
                   ) : (
                     <MatchHead
                       head={head}
-                      trail={<PlaceTrail places={places} steps={steps} />}
-                      bar={{ places, steps }}
+                      bar={{ up, steps }}
                       center={entry && <MatchClock entry={entry} />}
                       facts={
                         scored &&
@@ -162,17 +161,21 @@ export function MatchPage() {
                         )
                       }
                       more={scored && mvp && <MvpFact honour={honour} player={mvp} />}
-                      foot={list.length > 0 && <SeriesTrack games={list} />}
                     />
                   )}
                 </div>
                 {shown ? (
-                  // Beside the video stands the game it is in; under it, what is said of the whole match.
-                  <MatchNotes match={match} film={shown} />
+                  // Beside the video stands the game it is in, and under it its numbers; then what is said of the whole
+                  // match.
+                  <>
+                    <FilmNumbers match={shown} />
+                    <MatchNotes match={match} film={shown} />
+                  </>
                 ) : (
                   !coming && (
                     <>
                       {/* Before a match, how the teams came into it is what there is to read; after it, its games are. */}
+                      {entry && !scored && <MatchWay entry={entry} />}
                       {entry && !scored && <TeamsBefore entry={entry} />}
                       <MatchGames match={match} />
                       {list.length > 1 && (

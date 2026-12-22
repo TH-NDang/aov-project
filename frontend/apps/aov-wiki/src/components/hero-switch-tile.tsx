@@ -30,8 +30,11 @@ export const HeroSwitchTile = memo(function HeroSwitchTile({
   current: boolean
   /** What the update being read did to the hero, marked in the picture's corner. */
   kind?: string
-  /** A count at the picture's foot, such as the hero's skins, with the words a screen reader hears for it. */
-  note?: { value: string; label: string }
+  /**
+   * A count at the picture's foot, such as the hero's skins, with the words a screen reader hears for it; `empty` draws
+   * a count of none quieter, so the heroes with nothing yet stand out from the rest without leaving the list.
+   */
+  note?: { value: string; label: string; empty?: boolean }
   /** Told when the tile is picked, such as to close the list it sits in. */
   onPick?: () => void
 }) {
@@ -78,11 +81,11 @@ export const HeroSwitchTile = memo(function HeroSwitchTile({
         {/* The same tag the hero library's change board puts on its cards. */}
         {tone && (
           <span className="wiki-hero-tile-mark" data-tone={tone} aria-hidden="true">
-            {changeShortWord(kind!, tone)}
+            {changeShortWord(kind!, locale)}
           </span>
         )}
         {note && (
-          <span className="wiki-hero-tile-note" aria-hidden="true">
+          <span className="wiki-hero-tile-note" data-empty={note.empty || undefined} aria-hidden="true">
             {note.value}
           </span>
         )}

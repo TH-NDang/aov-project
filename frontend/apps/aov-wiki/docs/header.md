@@ -23,7 +23,8 @@
   "AOV Stream" dạng chữ thường, một dòng mô tả cắt bằng dấu ba chấm. Ứng dụng đang dùng có nền vàng nhạt và dấu tích;
   ứng dụng kia có mũi tên, sáng lên khi rê chuột. Chọn Stream mở frontend Stream trong cùng tab.
 - Giữa: ô tìm kiếm chung, cao 36px, rộng tối đa 420px, nằm giữa phần logo và phần tiện ích, hiện ở mọi bề rộng.
-- Phải: một nút tài khoản và cài đặt (`WikiUserMenu`, `src/components/wiki-user-menu.tsx`). Chủ dự án gộp nút thị
+- Phải: nút "Chia sẻ" tròn (`WikiShareButton`, cùng tấm chia sẻ như trên điện thoại, ADR-067), rồi một nút tài khoản
+  và cài đặt (`WikiUserMenu`, `src/components/wiki-user-menu.tsx`). Chủ dự án gộp nút thị
   trường, ngôn ngữ với nút tài khoản ngày 29/11/2026: nút tròn có ảnh, chữ cái đầu của tên hoặc hình người khi chưa đăng
   nhập, cờ thị trường dữ liệu nhỏ ở góc dưới phải. Bảng rộng 340px, canh mép phải với nút, là một danh sách hàng theo
   kiểu thiết lập trong game (hai ảnh mẫu của chủ dự án): các nhóm có tiêu đề đậm 16px, ngăn bằng đường mảnh; mỗi hàng cao
@@ -100,8 +101,10 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   khuất (prop `centre`); các trang khác ghi tên trang, bỏ chữ "Thư viện" ở đầu. Đây là `h1` của trang, trừ trang một chế độ và trang một bản cập nhật: hai
   trang này tự có `h1` mang tên riêng, nên header chỉ ghi tên mục (`pageTitleIsHeading`). Kho trang bị ghi chung "Kho
   trang bị", bốn phần là dãy tab dính ngay dưới header.
-- Phải: tìm kiếm, mục lục và "⋯". Trang riêng chỉ có "⋯" (`WikiPageMenu`, `src/components/wiki-page-menu.tsx`) với
-  "Chia sẻ" (khi trình duyệt hỗ trợ) và "Sao chép liên kết". Tài khoản và cài đặt ở lại "⋯" của các trang danh sách. Bấm tìm kiếm thì cả hàng thành ô nhập bo tròn (kính lúp bên trong, nút × khi đã gõ)
+- Phải: tìm kiếm, mục lục và "⋯". Trang riêng chỉ có nút "Chia sẻ" (`WikiShareButton`,
+  `src/components/wiki-share-button.tsx`, ADR-067): tấm chia sẻ dùng chung của `@aov/ui` hiện thẻ xem trước đúng như
+  ứng dụng chat sẽ hiện, rồi "Chép liên kết", Facebook và "Ứng dụng khác" (khi trình duyệt có bảng chia sẻ); trên điện
+  thoại tấm mở từ đáy màn hình. Tài khoản và cài đặt ở lại "⋯" của các trang danh sách. Bấm tìm kiếm thì cả hàng thành ô nhập bo tròn (kính lúp bên trong, nút × khi đã gõ)
   và nút chữ "Hủy" ("Cancel") cao 40px ở bên phải, và bên dưới header mở một màn tìm kiếm phủ kín trang: chưa gõ thì là
   bảng gợi ý có ảnh như trên wide (năm mặt tướng một hàng, các mục thành ô vuông dấu trên tên, ba ô một hàng); gõ chữ
   thì bảng kết quả chiếm cả màn, trang phục ba ô một hàng. Màn tìm kiếm là một mục riêng trong lịch sử trình duyệt: "Hủy",
@@ -114,10 +117,38 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   giác xám, tên, nhãn "Mới" cho mục bản đang áp dụng có đổi, như sidebar. Mục đang xem có viền xám sáng và dấu vàng như sidebar; chọn một mục
   thì tấm đóng.
 - Nền: trên wide các trang danh sách có nền đặc. Trên điện thoại, mọi trang thư viện trừ trang một chế độ (`clear`) để
-  thanh trong suốt, trên phần trưng bày hoặc trên chính trang, rồi phủ kính mờ dần (nền tối 58% và blur, vẫn thấy trang
-  bên dưới) trong 100px cuộn đầu tiên; phần ghim ngay dưới (đầu danh sách Tướng, bộ lọc Trang phục) dùng cùng lớp kính. Trang chủ, trang tướng, trang một chế độ và các trang không thuộc thư viện bắt
+  thanh trong suốt trên nền trang (ở Sổ sứ mệnh là trên ảnh sân khấu của sổ), rồi đặc dần trong 100px cuộn đầu tiên thành nền tối đặc,
+  không còn thấy trang bên dưới (chủ dự án 20/12/2026: lớp kính 58% trông mờ mờ); phần ghim ngay dưới (thanh lọc chung
+  của các trang danh sách) cũng đặc cùng màu. Trang chủ, trang tướng, trang một chế độ và các trang không thuộc thư viện bắt
   đầu trong suốt rồi đặc dần trong 100px cuộn đầu tiên; ảnh mở đầu của trang chủ và trang tướng nằm ngay dưới header.
   Ở biến thể `hero` (trang tướng, trang một chế độ) mỗi nút có đĩa nền mờ riêng.
+- Ẩn khi cuộn: header trượt lên khỏi màn hình khi người đọc cuộn trang xuống và hiện lại khi kéo lên một chút, khi về
+  gần đầu trang hoặc gần cuối trang (`useHeaderTuck` trong `wiki-header.tsx`, dùng `useScrollTuck` của `@aov/ui` với
+  `whileTyping: false`, nên gõ chữ trong trang không làm header ẩn). Header và thanh đáy đọc chung một lần cuộn
+  (`useScrollTuck` là một kho dùng chung), nên hai thanh ẩn và hiện cùng một khung hình. Header không ẩn khi màn tìm
+  kiếm đang mở, khi menu "⋯" hay menu của trang riêng đang mở, và hiện lại khi bàn phím đưa tiêu điểm vào nó
+  (`useKeyboardFocus` đọc tiêu điểm lúc nó vào hay rời header, không dùng `:has(:focus-visible)` trong CSS: luật đó
+  làm cả trang tính lại kiểu mỗi lần tiêu điểm đổi). Header đặt `data-wiki-header-tucked` lên thẻ gốc; các phần ghim
+  dưới header (thanh lọc chung của Tướng, Trang phục, Kho trang bị và Video, hàng chip Video trên wide, ô build, dãy tab chế độ, thanh mục bản cập
+  nhật) mang `data-under-header` và dính ở `--wiki-sticky-top`, nên lên sát mép trên khi header ẩn, không hở cũng không chồng. Giá trị lúc ẩn chỉ đặt trên các
+  phần mang `data-under-header` (`:root[data-wiki-header-tucked] [data-under-header]`), không đặt trên thẻ gốc: biến
+  CSS đổi ở thẻ gốc thì mọi phần tử của trang thừa hưởng, trình duyệt phải tính lại kiểu cả trang ở mỗi lần header ẩn
+  hay hiện, làm danh sách tướng khựng trên điện thoại (đo 20/12/2026: khoảng 85-250ms trên laptop mỗi lần). Thanh đáy
+  cũng vậy: nó chỉ đánh dấu `data-phone-dock-tucked` lên thẻ gốc, các nút nổi trượt theo bằng luật khớp đúng lớp của
+  chúng (`phone-dock.css`). `pnpm lint` (`lint/under-header.ts`) báo mọi phần dính ở `--wiki-sticky-top` mà thiếu
+  `data-under-header`: thiếu dấu thì phần đó vẫn chừa chỗ cho header đã ẩn, hở một dải trên đầu (thanh lọc Trang phục
+  trên điện thoại, 20/12/2026).
+- Chuyển động ẩn/hiện chỉ dùng `transform` (220ms): header trượt bằng `translateY(-100%)`, chỉ có transform khi đang
+  ẩn (transform lúc hiện sẽ giữ màn tìm kiếm `position: fixed` bên trong header); `--wiki-sticky-top` của các phần ghim
+  đổi ngay, rồi `turnHeader` cho từng phần mà nó dời một hoạt ảnh từ chỗ cũ về chỗ mới (FLIP, Web Animations,
+  `composite: "add"`). Không phần nào chuyển động bằng `top`/`bottom`: làm vậy thì trình duyệt phải dàn lại cả trang ở
+  mỗi khung hình và vẽ phần ghim chậm một khung so với cuộn, nên thanh rung giật trên điện thoại (chủ dự án báo
+  19/12/2026). Người đọc giảm chuyển động thì đổi ngay, không trượt. Wide không ẩn header.
+- Tiêu đề mượn: một trang có thể cho header mượn tên danh sách của nó (`useLendHeaderTitle` trong
+  `wiki-header-title.ts`). Khi tên danh sách trên trang đã cuộn khuất dưới header (`raiseHeaderTitle`), tên trang ở
+  giữa header chìm xuống và tên danh sách kèm số mục nổi lên thay chỗ (chỉ transform và độ mờ); cuộn lên lại thì đổi
+  ngược. Hiện dùng ở danh sách Tướng ("Tướng" thành "Tất cả tướng 130" hay "Kết quả 34/130 tướng") và Trang phục trên
+  điện thoại ("Tất cả trang phục" hay "Kết quả" kèm số).
 - Nút cao 40px, vòng nền hiện khi rê chuột hoặc khi tấm của nút đang mở.
 
 ### Menu "⋯"

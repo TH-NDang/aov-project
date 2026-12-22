@@ -17,6 +17,8 @@ import { latestSeason } from "../../../lib/region-circuit"
 import { circuitCompetitionsQuery } from "../../../lib/tournament-api"
 import "../../../components/reference-link.css"
 import "./region-circuit.css"
+import { CompetitionName } from "../../../components/competition-name"
+import { Tip } from "../../../components/stream-tip"
 
 /**
  * The newest season of the circuit a region is named after: its days, its name and, once it is over, its first four,
@@ -46,26 +48,28 @@ function LatestSeason({ view, circuit }: { view: CompetitionView; circuit: Refer
         </small>
         <time dateTime={tournament.startsOn ?? undefined}>{dayRange(tournament.startsOn, tournament.endsOn)}</time>
       </span>
-      <b>
-        {tournament.name}
-        <StreamIcon name="chevronRight" size={16} />
-      </b>
+      <Tip label={tournament.name} cut>
+        <b>
+          <CompetitionName view={season} />
+          <StreamIcon name="chevronRight" size={16} />
+        </b>
+      </Tip>
       {places.length > 0 && (
         <ol className="tn-circuit-podium" aria-label={text("Thứ hạng", "Final places")}>
           {places.map(({ place, team }) => {
             const name = team.shortName || team.name
             const present = team.id != null && here.has(team.id)
             return (
-              <li
+              <Tip
                 key={place}
-                data-place={place}
-                data-here={present || undefined}
-                title={present ? text(`${name} có mặt ở giải này`, `${name} is at this tournament`) : name}
+                label={present ? text(`${name} có mặt ở giải này`, `${name} is at this tournament`) : name}
               >
-                <b className="tn-circuit-place">{place}</b>
-                <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={name} />
-                <em>{name}</em>
-              </li>
+                <li data-place={place} data-here={present || undefined}>
+                  <b className="tn-circuit-place">{place}</b>
+                  <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={name} />
+                  <em>{name}</em>
+                </li>
+              </Tip>
             )
           })}
         </ol>

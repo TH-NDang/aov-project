@@ -1,10 +1,11 @@
 import { BUILD_ITEM_SLOTS, fitBuildSlots, type BuildItemGroup } from "@aov/ui/lib/build-items"
-import { ITEM_STATS } from "@aov/ui/lib/item-description"
 import { isEmptyBuild, readBuildQuery, type BuildQuery } from "../../../lib/build-address.ts"
-import type { ArcanaStat } from "@aov/ui/lib/arcana-totals"
 
-/** The parts of a build, in the order the game's Prepare screen lists them; the address names the open one (`part=`). */
-export const BUILD_PARTS = ["items", "enchantments", "arcana", "spell"] as const
+/**
+ * The parts of a build, in the order the game's Prepare screen lists them, then the overview of the whole; the address
+ * names the open one (`part=`).
+ */
+export const BUILD_PARTS = ["items", "enchantments", "arcana", "spell", "overview"] as const
 export type BuildPart = (typeof BUILD_PARTS)[number]
 
 export const isBuildPart = (value: string | null): value is BuildPart => BUILD_PARTS.some((part) => part === value)
@@ -81,35 +82,4 @@ export function pastedBuild(pasted: string): { hero: string | null; query: Build
   const tab = segments.findIndex((segment) => ["build", "builds"].includes(segment))
   const hero = tab >= 0 ? (segments[tab + 1] ?? null) : null
   return { hero: hero && decodeURIComponent(hero), query }
-}
-
-/** One stat of the whole build: what the items add and what the arcana page adds. */
-export interface BuildTotal {
-  key: string
-  unit: string | null
-  items: number
-  arcana: number
-}
-
-const STAT_ORDER = ITEM_STATS.map((stat) => stat.code)
-const unitOf = (unit: string | null) => (unit === "%" || unit === "PERCENT" ? "%" : unit)
-const rounded = (value: number) => Math.round(value * 1000) / 1000
-
-/** The stats of the items and of the arcana page added up, one line per stat and unit, in the shared stat order. */
-export function buildTotals(
-  itemStats: readonly (readonly { key: string; value: number; unit: string | null }[])[],
-  arcana: readonly ArcanaStat[],
-): BuildTotal[] {
-  const totals = new Map<string, BuildTotal>()
-  const add = (key: string, unit: string | null, value: number, from: "items" | "arcana") => {
-    const id = `${key}|${unitOf(unit) ?? ""}`
-    const total = totals.get(id) ?? { key, unit: unitOf(unit), items: 0, arcana: 0 }
-    totals.set(id, { ...total, [from]: total[from] + value })
-  }
-  for (const stats of itemStats) for (const stat of stats) add(stat.key, stat.unit, stat.value, "items")
-  for (const total of arcana) add(total.key, total.unit, total.value, "arcana")
-  const rank = (key: string) => (STAT_ORDER.includes(key) ? STAT_ORDER.indexOf(key) : STAT_ORDER.length)
-  return [...totals.values()]
-    .map((total) => ({ ...total, items: rounded(total.items), arcana: rounded(total.arcana) }))
-    .sort((a, b) => rank(a.key) - rank(b.key) || a.key.localeCompare(b.key) || (a.unit ? 1 : 0) - (b.unit ? 1 : 0))
 }

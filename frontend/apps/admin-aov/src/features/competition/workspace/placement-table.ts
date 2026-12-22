@@ -167,9 +167,9 @@ export function readTable(
 
   if (above.length > newcomers) {
     const names = above.map((id) => input.teams[id]?.name ?? "").join(", ")
-    return unreadable(exits, `${stages} không khớp với các đội đi tiếp: ${names} xếp trên mà không đá tiếp`)
+    return unreadable(exits, `${stages} không khớp với các đội đi tiếp: ${names} xếp trên mà không thi đấu tiếp`)
   }
-  for (const id of above) open.set(id, `Xếp trên một đội đi tiếp ở ${stages} mà không đá tiếp`)
+  for (const id of above) open.set(id, `Xếp trên một đội đi tiếp ở ${stages} mà không thi đấu tiếp`)
 
   // Every group takes a slot at each position it has, so the thirds of two groups share two slots.
   const slotsBefore = (position: number) =>

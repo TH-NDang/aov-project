@@ -3,12 +3,13 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useCallback, useState } from "react"
 import { Link } from "react-router"
 import { ChangeDisclosure, ChangeKind, ChangeList } from "../../components/change-list"
-import { ChangeReason } from "../../components/change-reason"
+import { ChangeReason, reasonCovers } from "../../components/change-reason"
 import { ChangeTag } from "../../components/change-tag"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { HeroDetail } from "../../lib/hero-api"
+import { pathAtVersion } from "../../lib/test-build"
 import type { PatchChangeRow } from "../../lib/updates-api"
 import { HeroPatchVideoButton } from "./patch-videos"
 import "./patch-hero-notes.css"
@@ -21,8 +22,6 @@ export interface HeroEntry {
   kind?: string | null
   /** The round head picture. */
   image?: string
-  /** The tall card picture, for the head of the page. */
-  portrait?: string
   /** The splash art, washed across the top of the hero's card. */
   splash?: string
   row: PatchChangeRow
@@ -30,7 +29,7 @@ export interface HeroEntry {
   summary: string
   /** How the change set brings its hero into the game, when it does: the hero's release, or a new form of it. */
   launch?: string | null
-  /** The page the card opens, when it is not the hero's own: a form's place on its hero's page. */
+  /** The page the card opens: the hero's own, or a form's place on its hero's page; none before the hero has one. */
   page?: string
   /** The change set of the part a hero's forms share, which has no pictures of its own. */
   shared?: boolean
@@ -38,6 +37,9 @@ export interface HeroEntry {
   holder?: string
   formOrder?: number
 }
+
+/** A patch of this many heroes or fewer is read through; a longer one offers to show one kind of change alone. */
+const READ_THROUGH = 8
 
 function HeroNotes({
   entry,
@@ -64,7 +66,13 @@ function HeroNotes({
   const { row, hero, name, kind } = entry
   const variant = scope.options?.patches.find((patch) => patch.id === variantId)
   const count = row.changes?.length ?? 0
-  const page = entry.page ?? (hero ? scope.href(`/hero/${hero.code}`) : null)
+  const page = entry.page
+  // The abilities are read as this update left them; a page of a patch on test already opens at that patch.
+  const abilities = (key: string) => {
+    const at = variant && !variant.isCurrent ? { seasonId: variant.seasonId, patchVariantId: variantId } : {}
+    const target = pathAtVersion(page ?? "", at)
+    return `${target}${target.includes("?") ? "&" : "?"}skill=${encodeURIComponent(key)}#wiki-kit-title`
+  }
   const nameId = `${entry.id}-name`
   const face = entry.image ? <WikiImage frameWidth={64} src={entry.image} alt="" /> : name.charAt(0)
   return (
@@ -115,7 +123,9 @@ function HeroNotes({
         )}
       </header>
       <div className="wiki-patch-hero-body">
-        {showSummary && entry.summary && <p lang={row.actualLocale ?? undefined}>{entry.summary}</p>}
+        {showSummary && entry.summary && !reasonCovers(row.reason, entry.summary) && (
+          <p lang={row.actualLocale ?? undefined}>{entry.summary}</p>
+        )}
         <ChangeReason reason={row.reason} />
         {count > 0 && (
           <ChangeDisclosure count={count} open={open} onToggle={onToggle} onLongChange={onLongChange}>
@@ -124,17 +134,12 @@ function HeroNotes({
               hero={hero}
               overallKind={kind}
               kindMark={(change) => <ChangeTag kind={change} />}
-              skillAction={
+              skillLink={
                 hero && page
-                  ? (key) => (
-                      <Link
-                        className="wiki-change-skill-link"
-                        to={`${page}?${variant && !variant.isCurrent ? `season=${variant.seasonId}&patch=${variantId}&` : ""}skill=${encodeURIComponent(key)}#wiki-kit-title`}
-                      >
-                        {layout === "compact"
-                          ? text("Xem kỹ năng", "See ability")
-                          : text("Xem kỹ năng đầy đủ", "See full ability")}
-                        <WikiIcon name="arrow" size={14} />
+                  ? (key, _skill, heading) => (
+                      <Link className="wiki-change-skill-link" to={abilities(key)}>
+                        {heading}
+                        <WikiIcon name="chevronRight" size={14} />
                       </Link>
                     )
                   : undefined
@@ -148,7 +153,7 @@ function HeroNotes({
 }
 
 /**
- * The heroes of a patch: a chip per kind of change that shows only those heroes, a way to open every long list of
+ * The heroes of a patch: in a long patch a chip per kind of change that shows only those heroes, a way to open every long list of
  * changes at once, and a card per hero with its splash art washed across its head.
  */
 export function PatchHeroes({
@@ -215,7 +220,7 @@ export function PatchHeroes({
           </button>
         )}
       </header>
-      {kinds.length > 1 && (
+      {kinds.length > 1 && heroes.length > READ_THROUGH && (
         <div className="wiki-patch-filter" role="group" aria-label={text("Lọc theo loại thay đổi", "Filter by kind")}>
           <button type="button" aria-pressed={!kindFilter} onClick={() => setKindFilter(null)}>
             {text("Tất cả", "All")} <b>{heroes.length}</b>

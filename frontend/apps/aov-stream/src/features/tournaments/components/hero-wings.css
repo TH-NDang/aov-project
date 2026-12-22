@@ -1,38 +1,22 @@
-/* Two wings on either side of a hero: whoever stood beside it on the left, whoever stood against it on the right. */
+/* Two tables side by side: the heroes that stood beside the hero, and those that stood against it. */
 .tn-wings {
-  --line: color-mix(in srgb, var(--hub-border-strong) 60%, transparent);
-  position: relative;
   display: grid;
   min-width: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
+  gap: 32px;
 }
-.tn-wings::before {
-  content: "";
-  position: absolute;
-  top: 60px;
-  bottom: 0;
-  left: 50%;
-  width: 1px;
-  background: var(--line);
-}
-.tn-wings-hero {
-  --portrait: 56px;
-  --portrait-radius: 10px;
-  position: absolute;
-  top: 2px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-.tn-wings-side {
+.tn-wings-side,
+.tn-wings-list {
   min-width: 0;
 }
 .tn-wings-head {
   display: flex;
-  height: 60px;
+  min-height: 40px;
   align-items: center;
-  gap: 24px;
-  padding-inline: 44px;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
 }
 .tn-wings-head > h3 {
   margin: 0;
@@ -41,93 +25,31 @@
   font-weight: 700;
   line-height: 20px;
 }
-.tn-wings-side[data-wing="with"] > .tn-wings-head {
-  flex-direction: row-reverse;
-}
-.tn-wings-list {
-  min-width: 0;
-}
-.tn-wings-list > ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tn-wings-row {
-  --portrait: 38px;
+/* The hero of a line: its face and its name. */
+.tn-wings-who {
+  --portrait: 32px;
   display: flex;
   min-width: 0;
-  height: 50px;
   align-items: center;
-  gap: 12px;
-  color: var(--hub-text);
-  font-size: 14px;
-  line-height: 20px;
+  gap: 10px;
 }
-.tn-wings-row > strong {
+.tn-wings-who > b {
   overflow: hidden;
-  width: 128px;
-  flex: none;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 20px;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: color 120ms;
 }
-.tn-wings-row:is(:hover, :focus-visible) > strong {
-  color: var(--hub-accent-strong);
-}
-.tn-wings-marks {
-  display: grid;
-  min-width: 0;
-  flex: none;
-}
-.tn-wings-record {
-  display: inline-flex;
-  flex: none;
-  align-items: baseline;
-  gap: 8px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.tn-wings-record > b {
-  font-size: 15px;
-  font-weight: 700;
-}
-.tn-wings-record > span {
+/* Heroes met too rarely to compare follow under a line that says so. */
+.tn-wings-list .tn-wings-few > th {
+  padding: 14px 10px 6px;
+  background: none;
   color: var(--hub-muted);
   font-size: 13px;
-}
-.tn-wings-few {
-  display: flex;
-  height: 34px;
-  align-items: end;
-  padding-bottom: 4px;
-  color: var(--hub-muted);
-  font-size: 13px;
-  line-height: 18px;
-}
-.tn-wings-side > .tn-wings-list {
-  padding-left: 20px;
-}
-/* The left wing is the mirror of the right one; its bars still read like every other, the games won first. */
-.tn-wings-side[data-wing="with"] > .tn-wings-list {
-  padding: 0 20px 0 0;
-}
-.tn-wings-side[data-wing="with"] .tn-wings-row {
-  flex-direction: row-reverse;
-}
-.tn-wings-side[data-wing="with"] .tn-wings-row > strong {
-  text-align: right;
-}
-.tn-wings-side[data-wing="with"] .tn-wings-record {
-  flex-direction: row-reverse;
-}
-.tn-wings-side[data-wing="with"] .tn-wings-few,
-.tn-wings-side[data-wing="with"] > .tn-wings-list {
-  justify-content: flex-end;
-  text-align: right;
+  font-weight: 500;
 }
 /*
- * On a compact layout there is one list; what orders it stands over it, in two groups of words. Where the longer
+ * On a compact layout there is one table; what orders it stands over it, in two groups of words. Where the longer
  * English ones leave no room, the second group goes under the first as a whole.
  */
 .tn-wings-orders {
@@ -136,44 +58,87 @@
   justify-content: space-between;
   gap: 8px 16px;
 }
-@media (max-width: 899.98px) {
-  .tn-wings-list {
-    container: tn-wings-list / inline-size;
-  }
-  .tn-wings-row {
-    --portrait: 36px;
-    border-bottom: 1px solid var(--hub-border);
-  }
-  .tn-wings-row > strong {
-    width: 152px;
-    font-size: 15px;
-  }
-  .tn-wings-record {
-    margin-left: auto;
-  }
+/* One button names the order and opens the choice; the lane filter is one chip that is on or off. */
+.tn-wings-order,
+.tn-wings-lane {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--hub-line);
+  border-radius: 999px;
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
 }
-@container tn-wings-list (max-width: 639.98px) {
-  .tn-wings-row {
-    display: grid;
-    height: 62px;
-    grid-template-columns: 36px minmax(0, 1fr) auto;
-    gap: 2px 12px;
-  }
-  .tn-wings-row > :first-child {
-    grid-row: 1 / 3;
-  }
-  .tn-wings-row > strong {
-    width: auto;
-    align-self: end;
-  }
-  .tn-wings-marks {
-    align-self: start;
-    grid-column: 2 / 4;
-    grid-row: 2;
-  }
-  .tn-wings-record {
-    align-self: end;
-    grid-column: 3;
-    grid-row: 1;
+.tn-wings-order > span {
+  color: var(--hub-muted);
+  font-weight: 500;
+}
+.tn-wings-lane[aria-pressed="true"] {
+  border-color: var(--hub-accent-line, var(--hub-line));
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong, var(--hub-text));
+}
+/* A wing on a page of its own: the field that finds a hero, then what narrows and orders them, over the whole table. */
+.tn-wing-page {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.tn-wing-page-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.tn-wing-page-bar > :last-child:not(:first-child) {
+  margin-left: auto;
+}
+.tn-wing-page-search {
+  display: flex;
+  width: 240px;
+  min-width: 0;
+  height: 40px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px;
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--hub-text) 7%, transparent);
+  color: var(--hub-muted);
+}
+.tn-wing-page-search:focus-within {
+  outline: 2px solid var(--hub-accent);
+}
+.tn-wing-page-search > svg {
+  flex: none;
+}
+.tn-wing-page-search > input {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--hub-text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  box-shadow: none;
+}
+.tn-wing-page-search > input::placeholder {
+  color: var(--hub-text-soft);
+  opacity: 1;
+}
+.tn-wing-page-none {
+  margin: 16px 0;
+  color: var(--hub-muted);
+  font-size: 14px;
+}
+@media (max-width: 899.98px) {
+  .tn-wing-page-search {
+    width: 100%;
   }
 }

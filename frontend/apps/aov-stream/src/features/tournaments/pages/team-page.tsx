@@ -6,16 +6,19 @@ import type { RosterMembershipContent } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { regionName } from "../../../components/community-ui"
 import { FoldButton } from "../../../components/fold-button"
+import { FormerLogos } from "../../../components/former-logos"
 import { MatchCard } from "../../../components/match-card"
-import { useSections } from "../../../components/place-trail"
 import { PageHead, type HeadFigure } from "../../../components/page-head"
 import { PlayerMark } from "../../../components/player-mark"
+import { PostSpotlight } from "../../../components/post-spotlight"
+import { CompetitionName } from "../../../components/competition-name"
 import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageBar } from "../../../components/page-bar"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
+import { StreamShareButton } from "../../../components/stream-share-button"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamLineup } from "../../../components/team-lineup"
 import { TitleShelf } from "../../../components/title-shelf"
@@ -23,7 +26,9 @@ import { entityPageQuery } from "../../../lib/community-queries"
 import { matchStrip } from "../../../lib/competition-model"
 import { eventFamilies } from "../../../lib/event-families"
 import { competitionLineup } from "../../../lib/lineup-model"
+import { nameTag } from "../../../lib/name-tag"
 import { isTitleSeason, teamProfile, type TeamProfile } from "../../../lib/participant-model"
+import { peopleListPath } from "../../../lib/people-lists"
 import { competitionQuery, teamCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES, LANES } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
@@ -53,7 +58,9 @@ export function TeamPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? teamProfile(competitions.data, id) : null
   return (
-    <StreamShell bar={<PageBar title={text("Đội tuyển", "Team")} />}>
+    <StreamShell
+      bar={<PageBar title={text("Đội tuyển", "Team")} name={profile?.team.name} up={peopleListPath("TEAM")} />}
+    >
       <MatchGlances>
         <StreamHead
           title={
@@ -99,7 +106,6 @@ export function TeamPage() {
 
 function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
   const { text, languageTag } = useStreamLocale()
-  const { tournaments } = useSections()
   const now = useNow()
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
@@ -132,16 +138,16 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
       <PageHead
         tint={team.name}
         lights={[{ src: team.logoUrl, darkSrc: team.logoDarkUrl, at: "left" }]}
-        places={[tournaments, { to: "/teams", name: text("Đội tuyển", "Teams") }]}
+        up={{ to: "/teams", name: text("Đội tuyển", "Teams") }}
         mark={
           <span className="pt-mark">
             <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
           </span>
         }
-        kicker={team.shortName && team.shortName !== team.name ? team.shortName : text("Đội tuyển", "Team")}
+        kicker={text("Đội tuyển", "Team")}
         region={region && team.country ? { code: team.country, name: region } : null}
-        name={team.name}
         title={team.name}
+        tag={nameTag(team.name, team.shortName)}
         smallMark={
           <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
         }
@@ -154,7 +160,12 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
           )
         }
         figures={figures}
-        actions={<EntityFollowButton kind="teams" id={id} name={team.name} />}
+        actions={
+          <>
+            <StreamShareButton />
+            <EntityFollowButton kind="teams" id={id} name={team.name} />
+          </>
+        }
       />
       <TeamSquad id={id} profile={profile} />
       <ShelfPart titles={seasons.filter(isTitleSeason)}>
@@ -177,6 +188,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
           </div>
         </Part>
       )}
+      <PostSpotlight about={`team:${id}`} name={team.shortName || team.name} />
       <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>
@@ -193,6 +205,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
           more={text(`Xem thêm ${events.length - SEASONS} giải`, `Show ${events.length - SEASONS} more`)}
         />
       </Part>
+      <FormerLogos teamId={id} name={team.name} />
     </>
   )
 }
@@ -209,7 +222,11 @@ function TeamSquad({ id, profile }: { id: string; profile: TeamProfile }) {
   const { rosters, players, teams, tournament, people } = query.data.content
   const squad = rosters.filter((row) => row.teamId === id).sort((a, b) => order(a) - order(b))
   if (!squad.length) return null
-  const note = <Link to={`/competitions/${newest.id}?tab=teams`}>{tournament.name}</Link>
+  const note = (
+    <Link to={`/competitions/${newest.id}?tab=teams`}>
+      <CompetitionName view={newest} bare />
+    </Link>
+  )
   const lineup = competitionLineup([query.data], id)
   const others = lineup ? squad.filter((row) => !lineup.seats.some((seat) => seat.key === row.playerId)) : squad
   const list = others.length > 0 && (

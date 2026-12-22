@@ -46,12 +46,13 @@ public class HeroHistoryEntry implements Persistable<UUID> {
     @Column(nullable = false, length = 16)
     private HeroHistoryKind kind;
 
-    @Column(name = "happened_on", nullable = false)
-    private LocalDate happenedOn;
+    /** Absent only for an old look whose day of change no source gives. */
+    @Column(name = "happened_on")
+    private @Nullable LocalDate happenedOn;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "date_precision", nullable = false, length = 8)
-    private HeroHistoryDatePrecision datePrecision;
+    @Column(name = "date_precision", length = 8)
+    private @Nullable HeroHistoryDatePrecision datePrecision;
 
     @Column(name = "patch_variant_id")
     private @Nullable UUID patchVariantId;
@@ -114,8 +115,10 @@ public class HeroHistoryEntry implements Persistable<UUID> {
 
     private void apply(Details details, Instant now) {
         kind = details.kind();
-        happenedOn = details.datePrecision().normalize(details.happenedOn());
-        datePrecision = details.datePrecision();
+        happenedOn = details.happenedOn() == null || details.datePrecision() == null
+                ? null
+                : details.datePrecision().normalize(details.happenedOn());
+        datePrecision = happenedOn == null ? null : details.datePrecision();
         patchVariantId = details.patchVariantId();
         formerName = details.formerName();
         sourceUrl = details.sourceUrl();
@@ -136,11 +139,11 @@ public class HeroHistoryEntry implements Persistable<UUID> {
         persisted = true;
     }
 
-    /** What an editor sets on an entry, already checked. */
+    /** What an editor sets on an entry, already checked; an undated old look has neither date nor precision. */
     public record Details(
             HeroHistoryKind kind,
-            LocalDate happenedOn,
-            HeroHistoryDatePrecision datePrecision,
+            @Nullable LocalDate happenedOn,
+            @Nullable HeroHistoryDatePrecision datePrecision,
             @Nullable UUID patchVariantId,
             @Nullable String formerName,
             @Nullable String sourceUrl,

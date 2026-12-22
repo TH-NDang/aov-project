@@ -298,7 +298,7 @@ test("a match without a time asks for its score once the tournament is over and 
 
   assert.deepEqual([results(false).detail, results(false).state], ["Chưa có trận nào tới giờ", "waiting"])
   // LF has both teams and no score; GF still waits for one.
-  assert.deepEqual([results(true).detail, results(true).state], ["6/7 trận", "todo"])
+  assert.deepEqual([results(true).detail, results(true).state], ["1/7 trận đã tới giờ chưa có tỷ số", "todo"])
 })
 
 test("a roster reads as five positions, then the bench, then who left", () => {

@@ -136,7 +136,7 @@
   padding: 0 6px;
   border: 0;
   background: none;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   cursor: pointer;
   position: relative;
 }
@@ -215,7 +215,8 @@ a.wiki-guide-trait-tag:hover {
   cursor: pointer;
 }
 .wiki-guide-name-button:hover {
-  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-guide-name-button > span {
   display: grid;

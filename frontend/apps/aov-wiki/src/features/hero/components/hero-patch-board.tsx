@@ -22,7 +22,9 @@ export type ChangedHero = ChangedSubject & { portrait?: string }
  * What the version on screen changed in the hero library: one group for each kind of change, named with its mark in
  * the colour readers know it by, and a portrait card for each hero with the same mark in the corner. The colour stays
  * in the marks and a thin line under each card, so the row reads calm. The groups sit side by side, parted by a hairline,
- * and scroll sideways when they do not fit. A hero without a profile yet is listed without a link.
+ * and scroll sideways when they do not fit. A hero without a profile yet is listed without a link, or opens in
+ * the notes of the test server. A phone shows the same groups in one row to swipe, open from the start (owner,
+ * 22/12/2026: the changes are news, so nobody should have to open them).
  */
 export const HeroPatchBoard = memo(function HeroPatchBoard({
   entries,
@@ -41,7 +43,7 @@ export const HeroPatchBoard = memo(function HeroPatchBoard({
   const notesPath = usePatchNotesPath()
   const compact = usePageLayout() === "compact"
   const groups = groupedChanges(entries, locale)
-  const notes = notesPath && (
+  const notes = !compact && notesPath && (
     <Link className="wiki-hero-patch-notes" to={href(notesPath)}>
       {wikiText(locale, "Xem ghi chú đầy đủ", "Read the full notes")}
       <WikiIcon name="arrow" size={16} />
@@ -51,12 +53,13 @@ export const HeroPatchBoard = memo(function HeroPatchBoard({
 
   return (
     <section className="wiki-hero-patch" aria-labelledby={titleId} aria-busy={pending || undefined}>
-      <header className="wiki-hero-patch-head">
+      {/* On a phone the version's own line stands right above (VersionHead), so the title is for screen readers. */}
+      <header className={compact ? "sr-only" : "wiki-hero-patch-head"}>
         <h2 id={titleId}>
           <PatchChangesTitle />
         </h2>
         {entries.length > 0 && <small>{entries.length}</small>}
-        {!compact && notes}
+        {notes}
       </header>
       {entries.length > 0 ? (
         <div className="wiki-hero-patch-lanes">
@@ -82,7 +85,7 @@ export const HeroPatchBoard = memo(function HeroPatchBoard({
                           )}
                         </span>
                         <span className="wiki-hero-patch-mark" aria-hidden="true">
-                          {changeShortWord(kind, tone)}
+                          {changeShortWord(kind, locale)}
                         </span>
                         <span className="wiki-hero-patch-name">{entry.name}</span>
                         <span className="sr-only">, {label}</span>
@@ -104,8 +107,6 @@ export const HeroPatchBoard = memo(function HeroPatchBoard({
               </section>
             )
           })}
-          {/* On a phone the way to the notes closes the board, where the thumb ends after reading it. */}
-          {compact && notes}
         </div>
       ) : (
         pending && (

@@ -14,16 +14,21 @@ import { seasonLanes, shareOfYear, topTier, type SeasonBar, type SeasonLane } fr
 import { seasonName, seasonOfYear, shortCompetitionName } from "../../../lib/season-name"
 import { useNow } from "../../../lib/use-now"
 import { Crest } from "../../../components/crest"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { SeasonCards } from "./season-cards"
+import { Tip } from "../../../components/stream-tip"
 import "./season-map.css"
 
 /**
  * A year of competitions as lanes, one per circuit: each season is a line over the weeks it was played, under the crest
- * of its champion and its name. On phones a lane is a list, and the line is a small picture of its place in the year.
+ * of its champion and its name. A phone has no room for the weeks: it shows the circuits as cards of seasons instead.
  */
 export function SeasonMap({ views, year }: { views: CompetitionView[]; year: number }) {
   const { text, languageTag } = useStreamLocale()
+  const compact = usePageLayout() === "compact"
   const now = useNow()
   const lanes = seasonLanes(views, year)
+  if (compact) return <SeasonCards lanes={lanes} year={year} />
   const today = new Date(now).getUTCFullYear() === year ? shareOfYear(now, year) : null
   const months = Array.from({ length: 12 }, (_, month) => {
     const at = Date.UTC(year, month, 1)
@@ -72,7 +77,15 @@ function Lane({ lane, year }: { lane: SeasonLane; year: number }) {
       <div className="tn-map-head">
         {!other && <CompetitionLogo name={name} url={drawn?.logoUrl} darkUrl={drawn?.logoDarkUrl} circuit={circuit} />}
         <div>
-          <h3>{circuit?.published && !other ? <GoLink to={`/pages/${circuit.code}`}>{name}</GoLink> : name}</h3>
+          <h3>
+            {circuit?.published && !other ? (
+              <GoLink to={`/pages/${circuit.code}`} onward>
+                {name}
+              </GoLink>
+            ) : (
+              name
+            )}
+          </h3>
           <p>
             {!other && tier && <TierEmblem tier={top} size={18} label={tier} />}
             {regions.length > 3 ? (
@@ -134,43 +147,47 @@ function Bar({ bar, circuit, year }: { bar: SeasonBar; circuit: string | null; y
         } as CSSProperties
       }
     >
-      <Link to={`/competitions/${view.id}`} title={inWords(view, champion)}>
-        {won && <Crest team={won.winner} />}
-        <span className="tn-map-bar-name">
-          <strong>
-            {seasonOfYear(season, year) || (view.content.circuit?.shortName ? shortCompetitionName(view) : season)}
-          </strong>
-          <span>
-            {won && (
-              <>
-                <span className="sr-only">{champion}: </span>
-                <b>{won.winner.shortName || won.winner.name}</b>
-              </>
-            )}
-            {status === "ONGOING" ? (
-              <StatusBadge status={status} size="small" />
-            ) : status && status !== "FINISHED" ? (
-              <CompetitionClock entry={view} />
-            ) : null}
-            {status !== "ONGOING" && <span className="tn-map-bar-days">{[...new Set(days)].join(" – ")}</span>}
+      <Tip label={inWords(view, champion)}>
+        <Link to={`/competitions/${view.id}`}>
+          {won && <Crest team={won.winner} />}
+          <span className="tn-map-bar-name">
+            <strong>
+              {seasonOfYear(season, year) || (view.content.circuit?.shortName ? shortCompetitionName(view) : season)}
+            </strong>
+            <span>
+              {won && (
+                <>
+                  <span className="sr-only">{champion}: </span>
+                  <b>{won.winner.shortName || won.winner.name}</b>
+                </>
+              )}
+              {status === "ONGOING" ? (
+                <StatusBadge status={status} size="small" />
+              ) : status && status !== "FINISHED" ? (
+                <CompetitionClock entry={view} />
+              ) : null}
+              {status !== "ONGOING" && <span className="tn-map-bar-days">{[...new Set(days)].join(" – ")}</span>}
+            </span>
           </span>
-        </span>
-        <span className="tn-map-bar-span" aria-hidden="true" />
-      </Link>
+          <span className="tn-map-bar-span" aria-hidden="true" />
+        </Link>
+      </Tip>
       {parts.length > 0 && (
         <ul className="tn-map-parts">
           {parts.map((part) => (
             <li key={part.view.id}>
-              <Link to={`/competitions/${part.view.id}`} title={inWords(part.view, champion)}>
-                {part.name}
-                {part.from != null && (
-                  <span
-                    className="tn-map-tick"
-                    style={{ "--from": part.from, "--to": part.to } as CSSProperties}
-                    aria-hidden="true"
-                  />
-                )}
-              </Link>
+              <Tip label={inWords(part.view, champion)}>
+                <Link to={`/competitions/${part.view.id}`}>
+                  {part.name}
+                  {part.from != null && (
+                    <span
+                      className="tn-map-tick"
+                      style={{ "--from": part.from, "--to": part.to } as CSSProperties}
+                      aria-hidden="true"
+                    />
+                  )}
+                </Link>
+              </Tip>
             </li>
           ))}
         </ul>

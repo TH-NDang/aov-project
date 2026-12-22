@@ -5,6 +5,8 @@ import { BUILD_TAB, buildPath } from "../build-address.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import { settingsPath, tabBySegment } from "../game-settings/settings-catalog.ts"
 import { isSetting, type SettingsTab } from "../game-settings/settings-types.ts"
+import { isWikiLocale, wikiPrefix } from "@aov/ui/lib/wiki-routes"
+import { entryCard, entryCardPath, SHARE_CARD, type EntryCardSource } from "../share-cards.ts"
 
 export const SITE_NAME = "AOV WiKi"
 const DESCRIPTION_LENGTH = 160
@@ -37,6 +39,11 @@ export interface PageMeta {
   alternates?: readonly { locale: string; path: string }[]
   type?: "website" | "article"
   image?: PageImage
+  /**
+   * The picture of the link's preview when it is not the page's own picture: one the share service draws from the
+   * page's content (ADR-067). The page's body, its structured data and the sitemap keep `image`.
+   */
+  card?: PageImage
   noindex?: boolean
   /** The way down from the home page to this one, this page last; it becomes the page's BreadcrumbList. */
   breadcrumbs?: readonly Crumb[]
@@ -82,9 +89,8 @@ export interface TranslationLike {
   description?: string | null
 }
 
-export interface WarehouseEntryLike {
-  code: string
-  content: { iconAssetId: string | null; translations: readonly TranslationLike[] }
+export interface WarehouseEntryLike extends EntryCardSource {
+  content: EntryCardSource["content"] & { translations: readonly TranslationLike[] }
   media?: Record<string, MediaLike | undefined> | null
 }
 
@@ -164,8 +170,8 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
     path: "/modes",
     name: ["Chế độ chơi", "Game modes"],
     description: [
-      "Các chế độ chơi Liên Quân Mobile: thời lượng, tình trạng mở, luật chơi và cẩm nang Cờ Liên quân.",
-      "Arena of Valor game modes: match length, availability, rules and the auto-chess guide.",
+      "Các chế độ chơi Liên Quân Mobile: thời lượng, luật chơi và cẩm nang Cờ Liên quân.",
+      "Arena of Valor game modes: match length, rules and the auto-chess guide.",
     ],
   },
   heroes: {
@@ -456,6 +462,12 @@ export function warehouseEntryMeta(tab: WarehouseTab, entry: WarehouseEntryLike,
     contentLocale: text?.locale,
     type: "article",
     image: pageImage(icon, name) ?? defaultImage(locale),
+    // An icon is a little square, smaller than the apps show; the card draws it large with what the entry gives.
+    card: {
+      url: entryCardPath(entryCard(tab, entry, locale), isWikiLocale(locale) ? wikiPrefix(locale) : "vi"),
+      ...SHARE_CARD,
+      alt: name,
+    },
     breadcrumbs: crumbs(locale, sectionCrumb(tab, locale), { name, path }),
   }
 }
@@ -533,8 +545,8 @@ export function modeMeta(mode: ModeMetaSource, locale: string): PageMeta {
       details ||
         pick(
           locale,
-          `${mode.name}: chế độ chơi trong Liên Quân Mobile — thời lượng, tình trạng mở và luật chơi${mode.hasGuide ? ", cùng cẩm nang chi tiết" : ""}.`,
-          `${mode.name}: an Arena of Valor game mode — match length, availability and rules${mode.hasGuide ? ", with a detailed guide" : ""}.`,
+          `${mode.name}: chế độ chơi trong Liên Quân Mobile — thời lượng và luật chơi${mode.hasGuide ? ", cùng cẩm nang chi tiết" : ""}.`,
+          `${mode.name}: an Arena of Valor game mode — match length and rules${mode.hasGuide ? ", with a detailed guide" : ""}.`,
         ),
     ),
     path,

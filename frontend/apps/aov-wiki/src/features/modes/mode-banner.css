@@ -15,10 +15,8 @@
   display: grid;
   overflow: hidden;
   place-items: center end;
-  background:
-    radial-gradient(70% 90% at 72% 46%, color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--aov-wiki-panel-deep), var(--aov-wiki-bar));
-  color: color-mix(in srgb, var(--aov-wiki-gold) 30%, transparent);
+  background: linear-gradient(180deg, var(--aov-wiki-panel-deep), var(--aov-wiki-bar));
+  color: color-mix(in srgb, var(--aov-text) 14%, transparent);
 }
 .wiki-mode-banner-scene > img {
   position: absolute;
@@ -108,8 +106,8 @@
 }
 
 /*
- * Phones: edge to edge and tall, the art running up behind the clear header to the top of the screen, ending on a grey
- * rule with a gem in its middle, as the game frames end.
+ * Phones: edge to edge and tall, the art running up behind the clear header to the top of the screen, ending on a plain
+ * grey rule.
  */
 .wiki-mode-banner[data-layout="compact"] {
   min-height: calc(var(--wiki-header-height) + 228px);
@@ -129,11 +127,8 @@
   position: absolute;
   z-index: 1;
   inset: auto 0 0;
-  height: 9px;
-  background:
-    linear-gradient(135deg, var(--wiki-edge-bright), var(--wiki-edge-dark)) center / 7px 7px no-repeat,
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--wiki-edge) 60%, transparent) 30% 70%, transparent)
-      center / 100% 1px no-repeat;
+  height: 1px;
+  background: var(--aov-line);
   pointer-events: none;
 }
 .wiki-mode-banner[data-layout="compact"] h1 {

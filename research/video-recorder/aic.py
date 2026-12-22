@@ -671,10 +671,10 @@ BOARD_HEADS = 4
 
 
 def read_board(frames, sides: dict[str, list[str]], people: dict[str, list[dict]], kit: observer_panel.PanelKit,
-               text_reader, with_icons: bool) -> dict | None:
+               text_reader, with_icons: bool, allowed: set[str] | None = None) -> dict | None:
     """What the board of each frame shows of every hero: its player, spell and main emblem, as observer_panel.read
     gives them; None when the board shows on fewer than two frames. frames: (second, frame) of play; sides: the heroes
-    of each team by lane."""
+    of each team by lane; allowed: the spells the game's patch has, None for every one."""
     heads, names = defaultdict(Counter), defaultdict(Counter)
     spells, emblems = defaultdict(Counter), defaultdict(Counter)
     looked = used = 0
@@ -711,7 +711,8 @@ def read_board(frames, sides: dict[str, list[str]], people: dict[str, list[dict]
             for side, k in rows:
                 for kind, x, votes in (("spells", BOARD_SPELL[side], spells), ("emblems", BOARD_EMBLEM[side], emblems)):
                     ranked = observer_panel._ranked(around(frame, x, BOARD_ROWS[k]), kit, kind,
-                                                    list(getattr(kit, kind)), BOARD_ICON_SIZES, ICON_EDGE)
+                                                    observer_panel.candidates(kit, kind, allowed), BOARD_ICON_SIZES,
+                                                    ICON_EDGE)
                     if ranked and ranked[0][0] >= ICON_SCORE and (
                             len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= ICON_MARGIN):
                         votes[(side, k)][ranked[0][3]] += 1

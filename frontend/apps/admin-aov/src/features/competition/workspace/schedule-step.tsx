@@ -8,7 +8,7 @@ import { filterCounts, matchFilterOf, matchPasses, type MatchFacts, type MatchFi
 import { playedOnRecords } from "../model/swiss-sheet"
 import { MatchSheet } from "../schedule/match-sheet"
 import { ScheduleEditor, type Editing, type StageEditing } from "../schedule/schedule-editor"
-import { LinkBracket, ScheduleSetup } from "../schedule/schedule-setup"
+import { LinkBracket, ScheduleSetup, scheduleToolsIdle } from "../schedule/schedule-setup"
 import { NeedFilter, TeamFilter } from "../schedule/schedule-toolbar"
 import { BracketMatches, LeagueMatches } from "../schedule/stage-matches"
 import { CheckMark } from "./content-check"
@@ -122,7 +122,7 @@ export function ScheduleStep({ ws, final }: { ws: Workspace; final: CheckState }
     matches.length > 2 &&
     !layoutBracket(matches).linked &&
     !playedOnRecords(stage, plan.matches, ws.resolved)
-  const setupButton = ws.canEdit && !bare && (
+  const setupButton = ws.canEdit && !bare && !scheduleToolsIdle(ws, stage) && (
     <Button
       type="button"
       variant={compact ? "ghost" : "outline"}

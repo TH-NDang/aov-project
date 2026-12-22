@@ -6,28 +6,22 @@
   position: relative;
   display: grid;
   max-width: 72ch;
-  gap: 4px;
   margin: 0;
   border-radius: var(--aov-radius-control);
-  padding: 10px 14px 12px 36px;
-  background: color-mix(in srgb, var(--change-tone, var(--aov-accent)) 7%, transparent);
+  padding: 8px 14px 8px 34px;
+  background: color-mix(in srgb, var(--change-tone, var(--aov-muted)) 7%, transparent);
 }
 .wiki-change-reason::before {
   position: absolute;
   top: 2px;
   left: 10px;
-  color: var(--change-tone, var(--aov-accent));
+  color: var(--change-tone, var(--aov-muted));
   content: "\201C";
   font:
     700 32px/1 Georgia,
     "Times New Roman",
     serif;
   opacity: 0.8;
-}
-.wiki-change-reason > figcaption {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-  font-weight: 600;
 }
 .wiki-change-reason > blockquote {
   margin: 0;

@@ -3,15 +3,6 @@
   min-width: 0;
   gap: 36px;
 }
-/* The way up and the scope, the stage and its tabs: the head of the page. */
-.tn-hh-top {
-  display: grid;
-  min-width: 0;
-  gap: 18px;
-}
-.tn-hh-top > :first-child {
-  margin-bottom: -6px;
-}
 .tn-hh-analysis {
   display: grid;
   min-width: 0;
@@ -31,12 +22,6 @@
 @media (max-width: 899.98px) {
   .tn-hh-page {
     gap: 24px;
-  }
-  .tn-hh-top {
-    gap: 10px;
-  }
-  .tn-hh-top > :first-child {
-    margin-bottom: -4px;
   }
   .tn-hh-analysis {
     gap: 34px;

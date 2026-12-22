@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { addsEntry } from "../src/lib/page-steps.ts"
+import { addsEntry, holdsPlace } from "../src/lib/page-steps.ts"
 
 const page = (pathname: string, search = "") => ({ pathname, search })
 
@@ -29,4 +29,47 @@ test("a post opened over the page adds an entry, so Back closes it", () => {
   assert.equal(addsEntry(page("/", "?post=p1"), page("/", "?post=p2")), true)
   assert.equal(addsEntry(page("/", "?post=p1"), page("/", "?post=p1&sort=new")), false)
   assert.equal(addsEntry(page("/", "?post=p1"), page("/")), false)
+})
+
+test("a panel opened over the statistics adds an entry, so Back closes it", () => {
+  const stats = (search: string) => page("/competitions/aog", `?tab=stats${search}`)
+  assert.equal(addsEntry(stats(""), stats("&hero=rouie")), true)
+  assert.equal(addsEntry(stats(""), stats("&view=heroes")), true)
+  assert.equal(addsEntry(stats(""), stats("&view=mvps")), true)
+  assert.equal(addsEntry(stats("&view=heroes&lane=MID"), stats("&hero=rouie")), true)
+  assert.equal(addsEntry(stats(""), stats("&view=games")), true)
+  assert.equal(addsEntry(stats("&hero=rouie"), stats("&view=found&pick=rouie")), true)
+  assert.equal(addsEntry(stats("&view=found&pick=rouie"), stats("&view=games&pick=rouie")), true)
+  assert.equal(addsEntry(stats("&hero=rouie"), stats("&view=teams&club=fl")), true)
+  assert.equal(addsEntry(stats("&hero=rouie"), stats("&profile=p1&row=hero-rouie")), true)
+  assert.equal(addsEntry(stats("&view=teams&club=fl"), stats("&profile=p1")), true)
+  assert.equal(addsEntry(page("/competitions/aog", "?tab=matches"), stats("&hero=rouie")), true)
+})
+
+test("the games of one link are a page apart from those of another, not from themselves in another order", () => {
+  const stats = (search: string) => page("/competitions/aog", `?tab=stats${search}`)
+  assert.equal(addsEntry(stats("&view=found&player=p1"), stats("&view=found&player=p1&mvp=1")), true)
+  assert.equal(addsEntry(stats("&view=found&player=p1"), stats("&view=found&player=p1&sort=long")), false)
+})
+
+test("another hero, player, team or filter beside the page of the statistics in view takes the place of its entry", () => {
+  const stats = (search: string) => page("/competitions/aog", `?tab=stats${search}`)
+  assert.equal(addsEntry(stats("&hero=rouie"), stats("&hero=tamyn")), false)
+  assert.equal(addsEntry(stats("&profile=p1"), stats("&profile=p2")), false)
+  assert.equal(addsEntry(stats("&hero=rouie"), stats("&hero=rouie&list=bans")), false)
+  assert.equal(addsEntry(stats("&view=games"), stats("&view=games&win=fl")), false)
+  assert.equal(addsEntry(stats("&hero=rouie"), stats("")), false)
+  assert.equal(addsEntry(stats("&view=heroes"), stats("&view=heroes&lane=MID&by=bans")), false)
+  assert.equal(addsEntry(page("/competitions/aog", "?tab=matches&hero=rouie"), page("/competitions/aog")), false)
+})
+
+test("an entry holds the part of a page an address leads to, whatever filter or order it had", () => {
+  assert.equal(
+    holdsPlace("/competitions/aog?tab=stats&view=heroes&order=bans", "/competitions/aog?tab=stats&view=heroes"),
+    true,
+  )
+  assert.equal(holdsPlace("/competitions/aog?tab=stats&in=s1", "/competitions/aog?tab=stats"), true)
+  assert.equal(holdsPlace("/competitions/aog?tab=stats&hero=rouie", "/competitions/aog?tab=stats"), false)
+  assert.equal(holdsPlace("/competitions/aog?tab=stats&profile=p1", "/competitions/aog?tab=stats"), false)
+  assert.equal(holdsPlace("/competitions/aog?tab=stats", "/competitions/apl?tab=stats"), false)
 })

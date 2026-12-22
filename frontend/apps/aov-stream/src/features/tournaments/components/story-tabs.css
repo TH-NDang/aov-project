@@ -37,10 +37,19 @@
 .tn-story-tabs > button:focus-visible {
   outline-offset: -3px;
 }
-.tn-story-tabs > button > span:last-child {
+.tn-story-tabs > button > span:not(.tn-result-face) {
   display: grid;
 }
+/* A game whose result is shown has both teams around its number, and is never narrower than they are. */
+.tn-story-tabs > button:has(> .tn-result-face) {
+  min-width: max-content;
+  gap: 12px;
+  padding-inline: 16px;
+}
 .tn-story-tabs small {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   color: var(--hub-muted);
   font-size: 12px;
   font-weight: 400;
@@ -69,6 +78,12 @@
   min-width: 84px;
   gap: 8px;
   padding: 0 8px;
+}
+.tn-story-tabs[data-phone] > button:has(> .tn-result-face) {
+  --result-face-mark: 10px;
+  min-width: max-content;
+  gap: 8px;
+  padding-inline: 14px;
 }
 @media (forced-colors: active) {
   .tn-story-tabs > button[aria-selected="true"]::after {

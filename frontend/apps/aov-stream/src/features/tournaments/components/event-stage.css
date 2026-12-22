@@ -38,7 +38,7 @@ svg.tn-coming-logo {
 }
 .tn-event-text > h3 {
   margin: 4px 0 0;
-  color: #fff;
+  color: var(--hub-text);
   font-size: 30px;
   font-weight: 700;
   line-height: 36px;
@@ -62,7 +62,7 @@ svg.tn-coming-logo {
   flex-wrap: wrap;
   gap: 2px 18px;
   margin: 0;
-  color: rgb(255 255 255 / 82%);
+  color: color-mix(in srgb, var(--hub-text) 82%, transparent);
   font-size: 14px;
   line-height: 20px;
 }
@@ -71,7 +71,7 @@ svg.tn-coming-logo {
   width: min(100%, 320px);
   gap: 6px;
   margin-top: 6px;
-  color: rgb(255 255 255 / 80%);
+  color: color-mix(in srgb, var(--hub-text) 80%, transparent);
   font-size: 13px;
   line-height: 18px;
 }
@@ -80,12 +80,12 @@ svg.tn-coming-logo {
   height: 4px;
   border: 0;
   border-radius: 2px;
-  background: rgb(255 255 255 / 20%);
+  background: color-mix(in srgb, var(--hub-text) 20%, transparent);
   appearance: none;
 }
 .tn-event-progress > progress::-webkit-progress-bar {
   border-radius: 2px;
-  background: rgb(255 255 255 / 20%);
+  background: color-mix(in srgb, var(--hub-text) 20%, transparent);
 }
 .tn-event-progress > progress::-webkit-progress-value {
   border-radius: 2px;
@@ -101,37 +101,49 @@ svg.tn-coming-logo {
   min-width: 0;
   overflow: hidden;
   border-radius: var(--hub-radius-sm);
-  background: rgb(18 18 32 / 62%);
+  background: var(--stage-glass);
 }
 .tn-event-match {
   position: relative;
   display: grid;
   grid-template-columns: 108px minmax(0, 1fr) 64px minmax(0, 1fr);
-  grid-template-areas: "when a score b";
+  grid-template-areas: "when a score b" "when round round round";
   align-items: center;
   gap: 8px;
   min-height: 56px;
   padding: 8px 16px;
-  color: #fff;
+  color: var(--hub-text);
   font-size: 14px;
   line-height: 20px;
   transition: background-color 120ms;
 }
 .tn-event-match + .tn-event-match {
-  border-top: 1px solid rgb(255 255 255 / 10%);
+  border-top: 1px solid color-mix(in srgb, var(--hub-text) 10%, transparent);
 }
 .tn-event-match:hover,
 .tn-event-match:focus-visible {
-  background: rgb(255 255 255 / 8%);
+  background: color-mix(in srgb, var(--hub-text) 8%, transparent);
 }
 .tn-event-match:focus-visible {
   outline-offset: -2px;
 }
 .tn-event-when {
   grid-area: when;
-  color: rgb(255 255 255 / 80%);
+  color: color-mix(in srgb, var(--hub-text) 80%, transparent);
   font-size: 12px;
   line-height: 16px;
+}
+/* The round under the two teams, on one line, which says what the match is while its teams are still to come. */
+.tn-event-round {
+  grid-area: round;
+  margin-top: -4px;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--hub-text) 62%, transparent);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tn-event-side {
   --stream-image-size: 32px;
@@ -151,18 +163,29 @@ svg.tn-coming-logo {
   grid-area: b;
 }
 .tn-event-side:is([data-open], [data-lost]) {
-  color: rgb(255 255 255 / 72%);
+  color: color-mix(in srgb, var(--hub-text) 72%, transparent);
   font-size: 13px;
   font-weight: 500;
   line-height: 18px;
+}
+.tn-event-maybe {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px dashed color-mix(in srgb, var(--hub-text) 36%, transparent);
+  border-radius: var(--aov-radius-control);
 }
 .tn-event-side > span:last-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* The teams that may come to an open slot break evenly over two lines where one is too short for them. */
+.tn-event-side[data-open] > span:last-child {
+  text-wrap: balance;
+}
 .tn-event-score {
   grid-area: score;
-  color: rgb(255 255 255 / 84%);
+  color: color-mix(in srgb, var(--hub-text) 84%, transparent);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -190,7 +213,7 @@ svg.tn-coming-logo {
   transition: outline-color 160ms;
 }
 .tn-coming:hover > .tn-coming-stage {
-  outline-color: rgb(255 255 255 / 34%);
+  outline-color: color-mix(in srgb, var(--hub-text) 34%, transparent);
 }
 .tn-coming-logo {
   width: 88px;
@@ -234,7 +257,7 @@ svg.tn-coming-logo {
 .tn-coming-teams > li > span:last-child {
   overflow: hidden;
   max-width: 100%;
-  color: rgb(255 255 255 / 82%);
+  color: color-mix(in srgb, var(--hub-text) 82%, transparent);
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;
@@ -247,13 +270,13 @@ svg.tn-coming-logo {
   gap: 4px;
 }
 .tn-coming-text > b {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text-soft);
   font-size: 13px;
   font-weight: 700;
   line-height: 18px;
 }
 .tn-coming-text > strong {
-  color: #fff;
+  color: var(--hub-text);
   font-size: 17px;
   font-weight: 700;
   line-height: 22px;
@@ -263,7 +286,7 @@ svg.tn-coming-logo {
   display: flex;
   flex-wrap: wrap;
   gap: 0 14px;
-  color: rgb(255 255 255 / 80%);
+  color: color-mix(in srgb, var(--hub-text) 80%, transparent);
   font-size: 13px;
   line-height: 18px;
 }
@@ -295,12 +318,21 @@ svg.tn-coming-logo {
     line-height: 18px;
   }
   .tn-event-match {
-    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
     grid-template-areas:
       "when when when"
-      "a score b";
+      "a score b"
+      "round round round";
     gap: 4px 6px;
     padding: 8px 10px 10px;
+  }
+  /* The teams that may come to an open slot get the room of a smaller logo plate. */
+  .tn-event-side[data-open] {
+    gap: 6px;
+  }
+  .tn-event-maybe {
+    width: 26px;
+    height: 26px;
   }
   .tn-event-when {
     text-align: center;

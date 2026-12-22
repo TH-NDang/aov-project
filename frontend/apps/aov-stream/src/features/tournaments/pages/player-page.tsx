@@ -5,9 +5,9 @@ import { useArrived } from "@aov/ui/hooks/use-arrived"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { regionName } from "../../../components/community-ui"
 import { FoldButton } from "../../../components/fold-button"
+import { PostSpotlight } from "../../../components/post-spotlight"
 import { GoLink } from "../../../components/go-link"
 import { Jersey } from "../../../components/jersey"
-import { useSections } from "../../../components/place-trail"
 import { PageHead } from "../../../components/page-head"
 import { HonourBadge } from "../../../components/mvp-badge"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -16,17 +16,21 @@ import { StreamShell } from "../../../components/stream-shell"
 import { PageBar } from "../../../components/page-bar"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
+import { StreamShareButton } from "../../../components/stream-share-button"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TitleShelf } from "../../../components/title-shelf"
 import { entityPageQuery } from "../../../lib/community-queries"
 import { eventFamilies } from "../../../lib/event-families"
 import { isTitleSeason, playerProfile, playerStints, type PlayerProfile } from "../../../lib/participant-model"
+import { peopleListPath } from "../../../lib/people-lists"
 import { playerCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
+import { PlayerNumbers } from "../../../components/player-numbers"
 import "../../../components/participant-list.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { TeamName } from "../../../components/team-name"
 
 /** Seasons shown before the rest unfold. */
 const SEASONS = 12
@@ -46,7 +50,11 @@ export function PlayerPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? playerProfile(competitions.data, id) : null
   return (
-    <StreamShell bar={<PageBar title={text("Tuyển thủ", "Player")} />}>
+    <StreamShell
+      bar={
+        <PageBar title={text("Tuyển thủ", "Player")} name={profile?.player.nickname} up={peopleListPath("PLAYER")} />
+      }
+    >
       <StreamHead
         title={
           profile
@@ -93,7 +101,6 @@ export function PlayerPage() {
 
 function PlayerBody({ profile }: { profile: PlayerProfile }) {
   const { text, languageTag } = useStreamLocale()
-  const { tournaments } = useSections()
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
   const { player, lane, seasons, titles, mvps, awards } = profile
@@ -117,7 +124,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
       <PageHead
         tint={player.nickname}
         lights={now ? [{ src: now.team.logoUrl, darkSrc: now.team.logoDarkUrl, at: "left" }] : []}
-        places={[tournaments, { to: "/players", name: text("Tuyển thủ", "Players") }]}
+        up={{ to: "/players", name: text("Tuyển thủ", "Players") }}
         mark={
           <Jersey
             name={player.nickname}
@@ -129,7 +136,6 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
         }
         kicker={lane ? text(LANE_NAMES[lane][0], LANE_NAMES[lane][1]) : text("Tuyển thủ", "Player")}
         region={region && player.country ? { code: player.country, name: region } : null}
-        name={player.nickname}
         title={player.nickname}
         smallMark={
           <Jersey
@@ -150,13 +156,18 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
                   logo
                   name={now.team.shortName || now.team.name}
                 />
-                {now.team.name}
+                <TeamName team={now.team} />
               </GoLink>
             </p>
           )
         }
         figures={figures}
-        actions={<EntityFollowButton kind="players" id={id} name={player.nickname} />}
+        actions={
+          <>
+            <StreamShareButton />
+            <EntityFollowButton kind="players" id={id} name={player.nickname} />
+          </>
+        }
       />
       <ShelfPart titles={seasons.filter(isTitleSeason)}>
         {(shelf) => (
@@ -170,6 +181,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
           />
         )}
       </ShelfPart>
+      <PlayerNumbers playerId={id} className="pt-part" />
       {stints.length > 0 && (
         <Part title={text("Các đội đã thi đấu", "Teams")}>
           <ul className="pt-cards">
@@ -182,7 +194,9 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
                   name={stint.team.shortName || stint.team.name}
                 />
                 <span className="pt-card-text">
-                  <Link to={`/teams/${stint.teamId}`}>{stint.team.name}</Link>
+                  <Link to={`/teams/${stint.teamId}`}>
+                    <TeamName team={stint.team} />
+                  </Link>
                   <small>
                     <MetaFacts
                       facts={[
@@ -208,6 +222,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
           </ul>
         </Part>
       )}
+      <PostSpotlight about={`player:${id}`} name={player.nickname} />
       <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
           {shown.flatMap(({ head, parts }) =>
@@ -221,7 +236,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
                 ))}
                 {best > 0 && (
                   <span className="pt-award">
-                    <HonourBadge honour="POM" />
+                    <HonourBadge honour="POTM" />
                     {`×${best}`}
                   </span>
                 )}

@@ -25,9 +25,6 @@
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
 }
-.tn-club-splits > li {
-  border-bottom: 1px solid var(--hub-border);
-}
 .tn-club-splits > li > a {
   min-height: 52px;
   align-items: center;

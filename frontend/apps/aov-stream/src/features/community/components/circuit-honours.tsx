@@ -5,9 +5,12 @@ import { CompetitionClock, StatusBadge } from "../../../components/competition-c
 import { Crest } from "../../../components/crest"
 import { EntityPageLink } from "../../../components/go-link"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { TeamName } from "../../../components/team-name"
 import { circuitHonours, type HonourSeason } from "../../../lib/circuit-honours"
 import { competitionStatus } from "../../../lib/competition-model"
 import { seasonName, seasonOfYear, shortCompetitionName } from "../../../lib/season-name"
+import { useTeamWord } from "../../../lib/use-team-word"
+import { Tip } from "../../../components/stream-tip"
 import "./circuit-honours.css"
 
 /** Teams named by their titles; those after them have their seasons below. */
@@ -78,6 +81,7 @@ function HonourLine({
   year: number | null
 }) {
   const { text } = useStreamLocale()
+  const worded = useTeamWord()
   const { tournament } = view.content
   const status = competitionStatus(view.content)
   const named = seasonName(tournament.name, circuit)
@@ -94,16 +98,16 @@ function HonourLine({
             <>
               <strong>
                 <span className="sr-only">{text("Nhà vô địch:", "Champion:")} </span>
-                {champion.winner.name}
+                <TeamName team={champion.winner} />
               </strong>
               <span>
                 {champion.runnerUp
                   ? champion.score
                     ? text(
-                        `thắng ${champion.score} ${champion.runnerUp.name}`,
-                        `beat ${champion.runnerUp.name} ${champion.score}`,
+                        `thắng ${champion.score} ${worded(champion.runnerUp)}`,
+                        `beat ${worded(champion.runnerUp)} ${champion.score}`,
                       )
-                    : text(`á quân ${champion.runnerUp.name}`, `runner-up ${champion.runnerUp.name}`)
+                    : text(`á quân ${worded(champion.runnerUp)}`, `runner-up ${worded(champion.runnerUp)}`)
                   : days}
               </span>
             </>
@@ -123,9 +127,9 @@ function HonourLine({
       {parts.length > 0 && (
         <p>
           {parts.map((part) => (
-            <Link key={part.id} to={`/competitions/${part.id}`} title={part.content.tournament.name}>
-              {seasonName(part.content.tournament.name, tournament.name)}
-            </Link>
+            <Tip key={part.id} label={part.content.tournament.name} cut>
+              <Link to={`/competitions/${part.id}`}>{seasonName(part.content.tournament.name, tournament.name)}</Link>
+            </Tip>
           ))}
         </p>
       )}

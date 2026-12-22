@@ -6,7 +6,7 @@ import type { ModeCard } from "./mode-api"
 import { modeMetaFacts } from "@aov/ui/lib/game-mode"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { WikiIcon } from "../../components/wiki-icon"
-import { AvailabilityState, isClosed, isOpen, ModeArt } from "./mode-ui"
+import { ModeArt } from "./mode-ui"
 
 /**
  * How many cards go in a row when a row holds at most `max`: rows as even as possible, so a group fills its rows
@@ -44,29 +44,27 @@ export function ModeMeta({ mode }: { mode: Parameters<typeof modeMetaFacts>[0] }
   )
 }
 
-function ModeTags({ mode }: { mode: ModeCard }) {
+/** Marks a mode that has a guide. */
+function GuideTag() {
   const { locale } = useWikiContext()
-  return (
-    <>
-      <AvailabilityState availability={mode.availability} quiet />
-      {mode.hasGuide && <span className="wiki-mode-tag">{wikiText(locale, "Cẩm nang", "Guide")}</span>}
-    </>
-  )
+  return <span className="wiki-mode-tag">{wikiText(locale, "Cẩm nang", "Guide")}</span>
 }
 
 /**
- * A poster card: the art fills the card, the name and length stand on its dark foot, the status on a pill above; a gold
- * line grows along the foot under the pointer.
+ * A poster card: the art fills the card, the name and length stand on its dark foot, a guide's mark on a pill above; a
+ * light line grows along the foot under the pointer.
  */
 function ModeTile({ mode, to }: { mode: ModeCard; to: string }) {
   const { locale } = useWikiContext()
   const meta = modeMetaFacts(mode, locale).length > 0
   return (
-    <Link className="wiki-mode-card" to={to} data-closed={isClosed(mode.availability) || undefined}>
+    <Link className="wiki-mode-card" to={to}>
       <ModeArt className="wiki-mode-card-art" image={mode.art} name={mode.name} inCard>
-        <span className="wiki-mode-badges">
-          <ModeTags mode={mode} />
-        </span>
+        {mode.hasGuide && (
+          <span className="wiki-mode-badges">
+            <GuideTag />
+          </span>
+        )}
       </ModeArt>
       <div className="wiki-mode-card-body">
         <h3>{mode.name}</h3>
@@ -81,19 +79,14 @@ function ModeTile({ mode, to }: { mode: ModeCard; to: string }) {
 }
 
 /**
- * Phones scan a list faster than a grid of tall cards: a strip with the name, the length and the status on the left
- * and the art fading in from the right.
+ * Phones scan a list faster than a grid of tall cards: a strip with the name and the length on the left and the art
+ * fading in from the right.
  */
 function ModeRow({ mode, to }: { mode: ModeCard; to: string }) {
   const { locale } = useWikiContext()
   const meta = modeMetaFacts(mode, locale).length > 0
   return (
-    <Link
-      className="wiki-mode-row"
-      to={to}
-      data-closed={isClosed(mode.availability) || undefined}
-      data-open={isOpen(mode.availability) || undefined}
-    >
+    <Link className="wiki-mode-row" to={to}>
       <ModeArt className="wiki-mode-row-art" image={mode.art} name={mode.name} inCard />
       <div className="wiki-mode-row-body">
         <h3>{mode.name}</h3>
@@ -102,9 +95,11 @@ function ModeRow({ mode, to }: { mode: ModeCard; to: string }) {
             <ModeMeta mode={mode} />
           </p>
         )}
-        <p className="wiki-mode-row-tags">
-          <ModeTags mode={mode} />
-        </p>
+        {mode.hasGuide && (
+          <p>
+            <GuideTag />
+          </p>
+        )}
       </div>
     </Link>
   )

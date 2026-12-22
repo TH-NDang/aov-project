@@ -1,0 +1,24 @@
+/* The share button of the wide header: the same soft round fill as the account button beside it. */
+.wiki-share-header {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+  color: var(--aov-text-soft);
+}
+.wiki-share-header:hover,
+.wiki-share-header[data-state="open"] {
+  background: color-mix(in srgb, var(--aov-text) 12%, transparent);
+  color: var(--aov-text);
+}
+.wiki-share-header:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+/* Over artwork it takes a darker fill until the bar has filled in, as the search and the account button do. */
+.wiki-header[data-variant="hero"] .wiki-share-header {
+  background: color-mix(in srgb, var(--aov-wiki-bar) 72%, transparent);
+}

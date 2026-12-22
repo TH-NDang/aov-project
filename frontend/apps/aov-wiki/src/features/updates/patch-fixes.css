@@ -61,7 +61,8 @@ a.wiki-patch-fix-art:hover {
   text-decoration: none;
 }
 .wiki-patch-fix-body h3 a:hover {
-  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-patch-fix-body h3 span {
   font: var(--wiki-type-meta);

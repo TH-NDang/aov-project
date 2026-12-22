@@ -1,0 +1,104 @@
+/*
+ * The pinned finder of a wide page: a room of no height pinned under the header, from which a frosted plate with cut
+ * corners slides down once the finder has scrolled away. The plate holds the count, the marks of every filter, the way
+ * back to all heroes and the order, on one line.
+ */
+.wiki-hero-pin-room {
+  position: sticky;
+  z-index: 15;
+  top: var(--wiki-header-height);
+  height: 0;
+}
+.wiki-hero-pin {
+  --pin-cut: 8px;
+  position: absolute;
+  top: 8px;
+  right: 0;
+  left: 0;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 6px 8px 6px 14px;
+  background: color-mix(in srgb, var(--wiki-edge) 45%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+  clip-path: polygon(
+    var(--pin-cut) 0,
+    calc(100% - var(--pin-cut)) 0,
+    100% var(--pin-cut),
+    100% calc(100% - var(--pin-cut)),
+    calc(100% - var(--pin-cut)) 100%,
+    var(--pin-cut) 100%,
+    0 calc(100% - var(--pin-cut)),
+    0 var(--pin-cut)
+  );
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
+}
+/* The plate 1px inside the pin: the pin's own background shows around it as the rim. */
+.wiki-hero-pin::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  background: color-mix(in srgb, var(--aov-wiki-bar) 88%, transparent);
+  clip-path: inherit;
+  pointer-events: none;
+}
+.wiki-hero-pin[data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+.wiki-hero-pin-count {
+  flex: none;
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* The groups take the room left and stand apart by a gap; a chosen mark spells out its name. */
+.wiki-hero-pin-groups {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.wiki-hero-pin-clear {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--aov-radius-control);
+  color: var(--aov-text);
+}
+.wiki-hero-pin-clear:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-hero-pin-clear:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}
+
+/* A narrow wide page keeps the marks on one line; the cross still says a filter is on. */
+@media (max-width: 1179.98px) {
+  .wiki-hero-pin-count {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wiki-hero-pin {
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,18 +1,8 @@
-.tn-clubs-part {
-  display: grid;
-  min-width: 0;
-  gap: 48px;
-}
+/* Each team on a ground of its own, apart from the next by room rather than by a rule. */
 .tn-clubs {
+  display: grid;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.tn-clubs > li {
-  border-bottom: 1px solid var(--hub-border);
-}
-@media (max-width: 899.98px) {
-  .tn-clubs-part {
-    gap: 36px;
-  }
 }

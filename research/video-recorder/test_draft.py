@@ -1,6 +1,6 @@
 import unittest
 
-from draft import TURNS, Seen, agree, drop_out_of_order, match_name, read
+from draft import TURNS, Seen, agree, began, drop_out_of_order, match_name, passed, reached, read
 
 BAN_Y, PICK_Y = 740, 860
 BAN_SIDE, PICK_SIDE = 80, 160
@@ -69,6 +69,93 @@ class DraftReadTest(unittest.TestCase):
         blue = [c["hero"] for c in d.cards if c["side"] == "BLUE"]
         picks = [HEROES[n] for n, (kind, side) in enumerate(TURNS) if (kind, side) == ("PICK", "BLUE")]
         self.assertEqual(blue, [picks[LANE_PLACE.index(place)] for place in range(5)])
+
+
+class DraftEndTest(unittest.TestCase):
+    """The draft read on its last frames only, from a little before its last turn to after the lock."""
+
+    def end_of_draft(self):
+        frames = draft_frames(HEROES)
+        return read([(t, seen) for t, seen in frames if t >= len(TURNS) * 10 - 24], 1920)
+
+    def test_each_team_gets_its_bans_and_picks(self):
+        d = self.end_of_draft()
+
+        for kind, side in set(TURNS):
+            expected = {HEROES[n] for n, turn in enumerate(TURNS) if turn == (kind, side)}
+            self.assertEqual({t["hero"] for t in d.turns if (t["kind"], t["side"]) == (kind, side)}, expected)
+
+    def test_the_cards_at_the_lock_are_in_lane_order(self):
+        d = self.end_of_draft()
+
+        red = [c["hero"] for c in sorted((c for c in d.cards if c["side"] == "RED"), key=lambda c: c["place"])]
+        picks = [HEROES[n] for n, (kind, side) in enumerate(TURNS) if (kind, side) == ("PICK", "RED")]
+        self.assertEqual(red, [picks[LANE_PLACE.index(place)] for place in range(5)])
+
+
+    def test_camera_frames_after_the_lock_do_not_move_it(self):
+        frames = draft_frames(HEROES)
+        last = frames[-1][0]
+        shapes = [Seen("hero-1", box(x, 735, 70), True, 0.85) for x in (700, 780, 980)]
+
+        d = read(frames + [(last + 2 * n, shapes) for n in range(1, 4)], 1920)
+
+        self.assertEqual(d.lockedSecond, last)
+
+    def test_a_camera_frame_with_more_grey_shapes_than_the_bans_found_does_not_set_the_rows(self):
+        # Only three bans are found on the draft; the camera frame shows six grey shapes and no picks.
+        frames = [(t, [s for s in seen if not s.grey or s.box[0] < 200])
+                  for t, seen in draft_frames(HEROES) if t >= len(TURNS) * 10 - 24]
+        shapes = [Seen("hero-1", box(x, 700, 40), True, 0.85) for x in (700, 760, 820, 980, 1040)]
+        shapes.append(Seen("hero-2", box(1800, 950, 45), True, 0.85))
+
+        d = read(frames + [(frames[-1][0] + 2, shapes)], 1920)
+
+        picks = {HEROES[n] for n, (kind, _) in enumerate(TURNS) if kind == "PICK"}
+        self.assertEqual({t["hero"] for t in d.turns if t["kind"] == "PICK"}, picks)
+
+class BeganTest(unittest.TestCase):
+    def test_the_draft_began_at_the_first_frame_with_heroes_before_two_without(self):
+        coarse = [(0.0, 0), (20.0, 0), (40.0, 3), (60.0, 0), (80.0, 7), (100.0, 8)]
+
+        self.assertEqual(began(coarse, 80.0), 40.0)
+
+    def test_a_single_hero_found_before_the_draft_is_not_its_start(self):
+        coarse = [(0.0, 0), (20.0, 1), (40.0, 0), (60.0, 3), (80.0, 7)]
+
+        self.assertEqual(began(coarse, 80.0), 60.0)
+
+
+class PassedTest(unittest.TestCase):
+    def test_a_look_back_that_has_seen_only_the_draft_goes_on(self):
+        self.assertFalse(passed([(100.0, 7), (120.0, 8)], 20))
+
+    def test_a_look_back_past_the_draft_and_two_frames_without_heroes_stops(self):
+        coarse = [(0.0, 0), (20.0, 0), (40.0, 0), (60.0, 0), (80.0, 0), (100.0, 7), (120.0, 8)]
+
+        self.assertTrue(passed(coarse, 20))
+
+    def test_heroes_up_to_the_earliest_frame_looked_at_keep_the_look_going(self):
+        coarse = [(0.0, 3), (20.0, 3), (40.0, 4), (60.0, 5), (80.0, 2), (100.0, 7), (120.0, 8)]
+
+        self.assertFalse(passed(coarse, 20))
+
+    def test_no_frame_with_six_heroes_keeps_the_look_going(self):
+        self.assertFalse(passed([(0.0, 0), (20.0, 2)], 20))
+
+
+class ReachedTest(unittest.TestCase):
+    def test_two_frames_of_the_draft_close_together_are_its_end(self):
+        self.assertTrue(reached([100.0, 120.0]))
+
+    def test_one_frame_alone_may_be_heroes_on_another_screen(self):
+        self.assertFalse(reached([120.0]))
+
+    def test_frames_far_apart_are_not_one_draft(self):
+        self.assertFalse(reached([0.0, 300.0]))
+
+    def test_no_frame_is_no_draft(self):
+        self.assertFalse(reached([]))
 
 
 def texture(seed):
@@ -154,6 +241,28 @@ class CamPicksTest(unittest.TestCase):
         frames = [(t, s, last) for t, s, _ in frames]
 
         found, notes = cam_picks(frames, cam_record())
+
+        self.assertEqual(found, {})
+
+
+    def test_the_end_of_the_draft_after_a_frame_of_its_start_is_read(self):
+        from draft import cam_picks
+        end = len(TURNS) * 10
+        frames = [f for f in cam_frames() if f[0] in (40.0, 60.0) or f[0] >= end - 24]
+
+        found, _ = cam_picks(frames, cam_record(), from_start=False)
+        d = read([(t, s + found.get(t, [])) for t, s, _ in frames], 1920)
+
+        blue = {HEROES[n] for n, turn in enumerate(TURNS) if turn == ("PICK", "BLUE")}
+        self.assertEqual({t["hero"] for t in d.turns if (t["kind"], t["side"]) == ("PICK", "BLUE")}, blue)
+
+    def test_cards_that_never_change_are_not_read_from_the_end_of_the_draft(self):
+        from draft import cam_picks
+        frames = cam_frames()
+        last = frames[-1][2]
+        frames = [(t, s, last) for t, s, _ in frames if t in (40.0, 60.0) or t >= len(TURNS) * 10 - 24]
+
+        found, notes = cam_picks(frames, cam_record(), from_start=False)
 
         self.assertEqual(found, {})
 

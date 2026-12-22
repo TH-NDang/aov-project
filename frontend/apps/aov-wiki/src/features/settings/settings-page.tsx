@@ -4,8 +4,9 @@ import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { ALL_SETTINGS, tabBySegment } from "../../lib/game-settings/settings-catalog"
 import { notFoundMeta } from "../../lib/seo/page-meta"
 import { usePageHead } from "../../lib/seo/use-page-head"
+import { CatalogHeading } from "../../layout/catalog-heading"
+import { SECTION_NAMES } from "../../lib/wiki-sections"
 import { SettingsOverview } from "./settings-overview"
-import { SettingsShowcase } from "./settings-showcase"
 import { SettingsStrip } from "./settings-strip"
 import { SettingsTabView } from "./settings-tab-view"
 import "./settings-page.css"
@@ -34,7 +35,7 @@ export function SettingsPage() {
 
   return (
     <div className="wiki-settings-page">
-      <SettingsShowcase count={ALL_SETTINGS.length} />
+      <CatalogHeading title={text(...SECTION_NAMES.settings)} count={ALL_SETTINGS.length} />
       <SettingsStrip current={tab?.key} />
       {unknown && (
         <p role="status" className="wiki-settings-notice">

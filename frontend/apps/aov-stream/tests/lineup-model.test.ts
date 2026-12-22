@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { ProfileMember, RosterMembershipContent } from "@aov/community-contracts"
-import { competitionLineup, rosterLineup } from "../src/lib/lineup-model.ts"
+import { competitionLineup, isRecentRoster, rosterLineup, teammates } from "../src/lib/lineup-model.ts"
 import { competition } from "./fixtures/competition.ts"
 
 const member = (name: string, lane: ProfileMember["lane"], extra: Partial<ProfileMember> = {}): ProfileMember => ({
@@ -81,4 +81,24 @@ test("the captain a competition's roster marks keeps the mark in the lineup draw
       ["DRAGON", false],
     ],
   )
+})
+
+test("a player's teammates are the other starters, and nobody once they left the team", () => {
+  const view = registered("season", ["TOP", "MID", "DRAGON"])
+
+  assert.deepEqual(
+    teammates(view, "team", "season-1").map(({ lane }) => lane),
+    ["TOP", "DRAGON"],
+  )
+  view.content.rosters[1]!.status = "INACTIVE"
+  assert.deepEqual(teammates(view, "team", "season-1"), [])
+  assert.deepEqual(teammates(view, "team", "stranger"), [])
+})
+
+test("a roster is of today for a year after its competition", () => {
+  const view = registered("season", [])
+  view.content.tournament.endsOn = "2025-11-02"
+
+  assert.equal(isRecentRoster(view, Date.parse("2026-10-01")), true)
+  assert.equal(isRecentRoster(view, Date.parse("2026-12-01")), false)
 })

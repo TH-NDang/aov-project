@@ -70,7 +70,7 @@
   text-wrap: balance;
 }
 .wiki-home-intro h1 em {
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
   font-style: normal;
   white-space: nowrap;
 }
@@ -106,8 +106,8 @@
     padding: calc(var(--wiki-header-height) + 96px) var(--wiki-gutter) 32px;
   }
   .wiki-home-intro h1 {
-    font-size: 1.75rem;
-    line-height: 2.25rem;
+    font-size: 1.5rem;
+    line-height: 1.875rem;
   }
   .wiki-home-art-credit {
     top: calc(var(--wiki-header-height) + 8px);

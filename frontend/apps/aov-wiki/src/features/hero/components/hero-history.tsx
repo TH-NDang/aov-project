@@ -1,25 +1,24 @@
 import { useMemo, useState, type CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { HERO_HISTORY_TONES, heroHistoryFilled } from "@aov/ui/lib/hero-history"
-import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@aov/ui/components/public-overlay"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiImage } from "../../../components/wiki-image"
 import { heroHistoryQuery, type HeroDetail } from "../../../lib/hero-api"
+import { currentScope } from "../../../lib/hero-forms"
+import { historyDay } from "../../../lib/history-days"
+import { heroSkinsQuery } from "../../../lib/skin-api"
 import { usePatchOpener, type HeroVersion } from "./hero-version-changes"
-import { heroTimeline, KIND_WORDS, momentImageShape, type Moment } from "../model/hero-history-timeline"
+import {
+  heroTimeline,
+  historyImageCaption,
+  KIND_WORDS,
+  momentHeading,
+  momentImageShape,
+  type Moment,
+} from "../model/hero-history-timeline"
 import "./hero-history.css"
-
-function momentDate(moment: Moment, locale: string) {
-  if (!moment.date) return null
-  if (moment.precision === "YEAR") return moment.date.slice(0, 4)
-  const options: Intl.DateTimeFormatOptions =
-    moment.precision === "MONTH"
-      ? { month: "2-digit", year: "numeric" }
-      : { day: "2-digit", month: "2-digit", year: "numeric" }
-  return formatCalendarDate(moment.date, options, locale)
-}
 
 function HistoryImages({ moment, onOpen }: { moment: Moment; onOpen: (index: number) => void }) {
   const text = useWikiText()
@@ -124,10 +123,25 @@ export function HeroHistory({ hero, version }: { hero: HeroDetail; version: Hero
   const openPatch = usePatchOpener()
   const history = useQuery(heroHistoryQuery(hero.id, scope.locale, scope.region))
   const patches = useMemo(() => scope.options?.patches ?? [], [scope.options])
-  const moments = useMemo(
-    () => heroTimeline(version.rows, history.data?.items ?? [], patches, history.data?.release),
-    [version.rows, history.data, patches],
-  )
+  // An old look that names a skin is called by that skin's name in the reader's language, from the same catalog
+  // the Skins section reads, so it is asked for only when a picture names one.
+  const namesSkin = !!history.data?.items.some((item) => item.images.some((image) => image.skinKey))
+  const skins = useQuery({ ...heroSkinsQuery(currentScope(scope), hero.code), enabled: namesSkin })
+  const moments = useMemo(() => {
+    const names = new Map((skins.data?.items ?? []).map((skin) => [skin.skinKey, skin.name] as const))
+    const defaultName = text("Mặc định", "Default")
+    return heroTimeline(version.rows, history.data?.items ?? [], patches, history.data?.release).map((moment) =>
+      moment.images.some((image) => image.skinKey)
+        ? {
+            ...moment,
+            images: moment.images.map((image) => ({
+              ...image,
+              label: historyImageCaption(image, hero.code, names, defaultName),
+            })),
+          }
+        : moment,
+    )
+  }, [version.rows, history.data, patches, skins.data, text, hero.code])
   const [viewing, setViewing] = useState<{ key: string; index: number } | null>(null)
   const name = hero.content.profile?.name ?? hero.code
 
@@ -150,7 +164,10 @@ export function HeroHistory({ hero, version }: { hero: HeroDetail; version: Hero
       <ol className="wiki-history-line">
         {moments.map((moment) => {
           const [vi, en] = KIND_WORDS[moment.kind]
-          const date = momentDate(moment, scope.locale)
+          const date = moment.date && historyDay(moment.date, moment.precision, scope.locale)
+          // An old look kept without its date says so, rather than leave the stop looking unfinished.
+          const undated = !date && !moment.patch ? text("Chưa rõ ngày", "Date unknown") : null
+          const heading = momentHeading(moment.title, moment.kind)
           return (
             <li
               key={moment.key}
@@ -164,10 +181,16 @@ export function HeroHistory({ hero, version }: { hero: HeroDetail; version: Hero
                   {date}
                 </time>
               )}
+              {undated && (
+                <span className="wiki-history-date" data-undated>
+                  {undated}
+                </span>
+              )}
               <span className="wiki-history-node" aria-hidden="true" />
               <div className="wiki-history-card">
                 <p className="wiki-history-meta">
                   {date && <time dateTime={moment.date ?? undefined}>{date}</time>}
+                  {undated && <span className="wiki-history-meta-date">{undated}</span>}
                   <span className="wiki-history-kind">{text(vi, en)}</span>
                 </p>
                 {moment.formerName && (
@@ -177,7 +200,7 @@ export function HeroHistory({ hero, version }: { hero: HeroDetail; version: Hero
                     <strong>{name}</strong>
                   </p>
                 )}
-                {moment.title && <h3>{moment.title}</h3>}
+                {heading && <h3>{heading}</h3>}
                 {moment.body && <p className="wiki-history-body">{moment.body}</p>}
                 {moment.images.length > 0 && (
                   <HistoryImages moment={moment} onOpen={(index) => setViewing({ key: moment.key, index })} />

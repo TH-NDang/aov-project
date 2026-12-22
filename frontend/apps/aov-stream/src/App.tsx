@@ -9,7 +9,7 @@ import { Travel } from "./components/travel"
 import { MusicDeck } from "./components/music-deck"
 import { MUSIC_SHOWN } from "./lib/music-switch"
 import { useTrail } from "./lib/use-way-up"
-import { exploreTarget } from "./lib/people-lists"
+import { exploreTarget, peopleListPath } from "./lib/people-lists"
 import { VideoFrame } from "./components/video-frame"
 import { OnDemandPage, pageFile, usePagesAhead, type PageFile } from "./components/page-files"
 import { PageSkeleton, type PageShape } from "./components/page-skeleton"
@@ -39,6 +39,7 @@ const pages = {
   player: pageFile(() => import("./features/tournaments/pages/player-page"), "PlayerPage"),
   person: pageFile(() => import("./features/tournaments/pages/person-page"), "PersonPage"),
   people: pageFile(() => import("./features/tournaments/pages/people-page"), "PeoplePage"),
+  creators: pageFile(() => import("./features/community/pages/creators-page"), "CreatorsPage"),
   credits: pageFile(() => import("./features/tournaments/pages/credits-page"), "CreditsPage"),
 }
 
@@ -51,6 +52,7 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
   ["/teams", pages.people],
   ["/players", pages.people],
   ["/people", pages.people],
+  ["/creators", pages.creators],
   ["/teams/:id", pages.team],
   ["/players/:id", pages.player],
   ["/people/:id", pages.person],
@@ -67,14 +69,17 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
 /** The pages most opened from the feed and from each other: tournaments, matches and profiles. */
 const WARM = [pages.directory, pages.competition, pages.match, pages.profile, pages.team, pages.people]
 
-/** The skeleton of each kind of page, and the bar a phone shows over the ones that stand on their own. */
-const SHAPES: readonly (readonly [string, PageShape, [string, string]?])[] = [
+/**
+ * The skeleton of each kind of page, and the bar a phone shows over the ones that stand on their own, with the page
+ * its Back opens when there is none before.
+ */
+const SHAPES: readonly (readonly [string, PageShape, [string, string]?, string?])[] = [
   ["/competitions/:id", "competition"],
   ["/competitions/:id/matches/:matchKey", "match"],
   ["/matches/:seriesId", "match"],
-  ["/teams/:id", "profile", ["Đội tuyển", "Team"]],
-  ["/players/:id", "profile", ["Tuyển thủ", "Player"]],
-  ["/people/:id", "profile", ["Nhân sự", "Staff"]],
+  ["/teams/:id", "profile", ["Đội tuyển", "Team"], peopleListPath("TEAM")],
+  ["/players/:id", "profile", ["Tuyển thủ", "Player"], peopleListPath("PLAYER")],
+  ["/people/:id", "profile", ["Nhân sự", "Staff"], peopleListPath("PERSON")],
   ["/pages/:code", "profile", ["Trang", "Page"]],
 ]
 
@@ -94,9 +99,9 @@ export default function App() {
 /** What a page shows while its code is loaded for the first time: the skeleton its own data loads under. */
 function PageLoading({ pathname }: { pathname: string }) {
   const { text } = useStreamLocale()
-  const [, shape = "page", bar] = SHAPES.find(([path]) => matchPath(path, pathname)) ?? []
+  const [, shape = "page", bar, up] = SHAPES.find(([path]) => matchPath(path, pathname)) ?? []
   return (
-    <StreamShell bar={bar && <PageBar title={text(...bar)} />}>
+    <StreamShell bar={bar && <PageBar title={text(...bar)} up={up} />}>
       <div className="cp-container">
         <PageSkeleton shape={shape} />
       </div>

@@ -3,7 +3,6 @@ import { test } from "node:test"
 import type { SkinEntry } from "../src/lib/skin-api.ts"
 import {
   firstSectionOf,
-  newestSkins,
   recentSkins,
   releaseSection,
   releaseYears,
@@ -58,20 +57,6 @@ test("months run newest first, a year alone after its months, and skins with no 
 test("within a month the finest rank comes first", () => {
   const skins = [skin("A tier", month("2026-11-01"), "a"), skin("SS tier", month("2026-11-01"), "ss")]
   assert.deepEqual(sectionsOf(skinsByRelease(skins, "vi-VN")), [["2026-11", ["SS tier", "A tier"]]])
-})
-
-test("the cover shows the newest dated skins with a picture", () => {
-  const skins = [
-    skin("Undated"),
-    skin("Unpictured", month("2026-12-01"), undefined, false),
-    skin("November", month("2026-11-01")),
-    skin("March", month("2026-03-01")),
-  ]
-  assert.deepEqual(
-    newestSkins(skins, 5, "vi-VN").map((entry) => entry.name),
-    ["November", "March"],
-  )
-  assert.deepEqual(newestSkins([skin("Undated")], 5, "vi-VN"), [])
 })
 
 test("the recent row takes whole months until it holds enough, and stops at its most", () => {

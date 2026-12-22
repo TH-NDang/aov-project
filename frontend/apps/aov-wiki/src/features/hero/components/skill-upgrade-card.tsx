@@ -1,18 +1,18 @@
-import { useState, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import type { SkillVariantKind } from "@aov/ui/lib/skill-kit"
 import { markChangedWords } from "@aov/ui/lib/rich-text-diff"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
-import { GameFrame } from "../../../components/game-frame"
 import { SkillIcon } from "../../../components/hero-skill-icon"
 import type { HeroDetail, PublicSkill } from "../../../lib/hero-api"
 import { localizedFormName, localizedRankLabel } from "../model/hero-skill-labels"
 import type { HeroTrait } from "../model/hero-trait-list"
 import {
   levelTable,
+  rowKey,
   variantChangeText,
   variantDifferences,
   variantSameText,
+  type LevelTable,
   type VariantChange,
   type VariantSame,
 } from "@aov/ui/lib/skill-variants"
@@ -23,13 +23,22 @@ import { VariantCondition, VariantKindTag, kindValue, useVariantKindName } from 
 import "./skill-upgrade-card.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
-/** Past this length a phone shows the first lines of a variant's text and a button for the rest. */
-const LONG_TEXT = 220
+/** The rows that differ from the base skill's or are new to it; what stays the same is named in one line instead. */
+function changedRows(table: LevelTable, base: LevelTable): LevelTable {
+  const known = new Map(base.rows.map((row) => [rowKey(row.label), row.values]))
+  return {
+    columns: table.columns,
+    rows: table.rows.filter((row) => {
+      const old = known.get(rowKey(row.label))
+      return !old || row.values.some((value, n) => String(value ?? "").trim() !== String(old[n] ?? "").trim())
+    }),
+  }
+}
 
 /**
- * An enhanced version or a further cast of a skill, under the skill it varies (beside it on a wide screen): what unlocks
- * it, what it changes in numbers, its own text with the words that differ highlighted, and its table with the cells that
- * differ marked.
+ * An enhanced version or a further cast of a skill, read on from the skill it varies (beside it on a wide screen): what
+ * unlocks it, what it changes in numbers, its own text with the words that differ highlighted, and the rows of its table
+ * that differ.
  */
 export function SkillUpgradeCard({
   hero,
@@ -54,21 +63,17 @@ export function SkillUpgradeCard({
   const { locale } = useWikiContext()
   const text = useWikiText()
   const kindName = useVariantKindName()
-  const compact = usePageLayout() === "compact"
-  const [open, setOpen] = useState(false)
   const form = skill.formKey?.trim() ? localizedFormName(skill.formKey.trim(), locale) : ""
   const formPart = form.toLocaleLowerCase() !== kindName(kind).toLocaleLowerCase() ? form : ""
   const namePart = skill.name && skill.name !== base.name ? skill.name : ""
   const title = [formPart, namePart].filter(Boolean)
   const description = skill.description ?? ""
   const marked = description && base.description ? markChangedWords(description, base.description) : null
-  const clamped = compact && description.length > LONG_TEXT
+  const { changes, same } = variantDifferences(base, skill)
   return (
-    <GameFrame
-      as="section"
-      plain
-      selected={focused}
+    <section
       className="wiki-skill-upgrade"
+      data-focused={focused || undefined}
       data-kind={kindValue(kind)}
       aria-label={[kindName(kind), ...title].join(" · ")}
     >
@@ -86,51 +91,45 @@ export function SkillUpgradeCard({
         </div>
       </header>
       {skill.condition?.trim() && (
-        <VariantCondition kind={kind} lead={text("Dùng được khi", "When")}>
-          {rich(skill.condition.trim())}
-        </VariantCondition>
+        <VariantCondition lead={text("Dùng được khi", "When")}>{rich(skill.condition.trim())}</VariantCondition>
       )}
-      <Differences {...variantDifferences(base, skill)} />
+      <Changes changes={changes} />
       <SkillTraitTags heroId={hero.id} skill={skill} kit={kit} traits={traits} />
       <SkillSummary summary={skill.summary} locale={locale} render={rich} />
       {description ? (
-        <>
-          <div className="wiki-skill-prose wiki-skill-upgrade-text" data-clamped={(clamped && !open) || undefined}>
-            {marked ? rich(marked, { marks: true }) : rich(description)}
-          </div>
-          {clamped && (
-            <button
-              type="button"
-              className="wiki-skill-upgrade-more"
-              aria-expanded={open}
-              onClick={() => setOpen(!open)}
-            >
-              {open ? text("Thu gọn", "Show less") : text("Xem đủ", "Show all")}
-            </button>
-          )}
-        </>
+        <div className="wiki-skill-prose wiki-skill-upgrade-text">
+          {marked ? rich(marked, { marks: true }) : rich(description)}
+        </div>
       ) : (
         <p>{text("Chưa có mô tả được công bố.", "No description has been published.")}</p>
       )}
-      <SkillRankTable table={levelTable(skill)} base={levelTable(base)} rich={rich} />
-    </GameFrame>
+      <SkillRankTable table={changedRows(levelTable(skill), levelTable(base))} base={levelTable(base)} rich={rich} />
+      <Kept same={same} />
+    </section>
   )
 }
 
-/** What the variant changes in numbers, as short chips, then what it keeps. */
-function Differences({ changes, same }: { changes: VariantChange[]; same: VariantSame[] }) {
+function useWording() {
   const { locale } = useWikiContext()
-  const text = useWikiText()
-  if (!changes.length && !same.length) return null
-  const wording = { say: text, rankLabel: (label: string) => localizedRankLabel(label, locale) }
+  const say = useWikiText()
+  return { say, rankLabel: (label: string) => localizedRankLabel(label, locale) }
+}
+
+/** What the variant changes in numbers, a short chip each. */
+function Changes({ changes }: { changes: VariantChange[] }) {
+  const wording = useWording()
+  if (!changes.length) return null
   return (
-    <ul className="wiki-skill-upgrade-diff" aria-label={text("So với bản gốc", "Against the base ability")}>
+    <ul className="wiki-skill-upgrade-diff" aria-label={wording.say("So với bản gốc", "Against the base ability")}>
       {changes.map((change, n) => (
-        <li key={n} data-changed>
-          {variantChangeText(change, wording)}
-        </li>
+        <li key={n}>{variantChangeText(change, wording)}</li>
       ))}
-      {same.length > 0 && <li>{variantSameText(same, wording)}</li>}
     </ul>
   )
+}
+
+/** What it keeps, in place of the rows that would only say the same again. */
+function Kept({ same }: { same: VariantSame[] }) {
+  const wording = useWording()
+  return same.length ? <p className="wiki-skill-upgrade-same">{variantSameText(same, wording)}</p> : null
 }

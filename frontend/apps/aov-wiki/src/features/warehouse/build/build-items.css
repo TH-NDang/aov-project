@@ -1,95 +1,33 @@
 /*
- * The item editor: six big numbered slots in a row, each an item's socket, the open one lit gold; a line about the item
- * in it; then the shop by group, each item a tile with its picture, name and price.
+ * The item shop of the open slot: a line about the item in it, then the items by group, each a tile with its picture,
+ * name and price.
  */
 .wiki-build-items {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
-.wiki-build-slots {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 72px));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-/* The slot is the socket it holds (GearFrame), which draws its rim, lights it when open and brightens it when pointed at. */
-.wiki-build-slot {
-  --wiki-warehouse-art-size: 100%;
-  position: relative;
-  display: grid;
-  width: 100%;
-  aspect-ratio: 1;
-  border: 0;
-  border-radius: 22%;
-  padding: 0;
-  background: none;
-  color: var(--aov-muted);
-  cursor: pointer;
-}
-.wiki-build-slot[aria-pressed="true"] {
-  color: var(--aov-wiki-gold);
-}
-.wiki-build-slot-number {
-  position: absolute;
-  z-index: 1;
-  top: -7px;
-  left: -7px;
-  display: grid;
-  place-items: center;
-  min-width: 20px;
-  height: 20px;
-  border-radius: 999px;
-  padding: 0 5px;
-  background: var(--aov-wiki-bar);
-  box-shadow: 0 0 0 1px var(--aov-line-strong);
-  color: var(--aov-text-soft);
-  font: 600 0.75rem/1 var(--wiki-font-reading);
-}
-.wiki-build-slot[aria-pressed="true"] .wiki-build-slot-number {
-  background: var(--aov-wiki-gold);
-  box-shadow: none;
-  color: var(--aov-wiki-bar);
-}
-
-.wiki-build-slot-line {
+.wiki-build-chosen {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  min-height: 36px;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-height: 24px;
   font: var(--wiki-type-meta);
   color: var(--aov-text-soft);
 }
-.wiki-build-slot-line > strong {
+.wiki-build-chosen > strong {
   font: var(--wiki-type-entry);
   color: var(--aov-text);
 }
-.wiki-build-slot-price {
+.wiki-build-chosen-price {
   display: inline-flex;
+  align-self: center;
   align-items: center;
   gap: 4px;
+  color: var(--aov-accent);
+  font-variant-numeric: tabular-nums;
 }
-.wiki-build-slot-line > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-inline-start: auto;
-  border: 1px solid var(--aov-line);
-  border-radius: 999px;
-  padding: 4px 10px;
-  background: none;
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-  cursor: pointer;
-}
-.wiki-build-slot-line > button:hover {
-  border-color: var(--aov-line-strong);
-  color: var(--aov-text);
-}
-
 .wiki-build-shop-bar {
   display: flex;
   flex-wrap: wrap;
@@ -119,7 +57,7 @@
   color: var(--aov-text);
 }
 .wiki-build-shop-groups > button[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background: var(--aov-accent-soft);
   color: var(--aov-text);
 }
@@ -127,7 +65,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  width: min(240px, 100%);
+  flex: 1 1 130px;
+  min-width: 0;
+  max-width: 240px;
   border: 1px solid var(--aov-line);
   border-radius: 999px;
   padding: 0 12px;
@@ -135,7 +75,7 @@
   color: var(--aov-muted);
 }
 .wiki-build-shop-search:focus-within {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge-bright);
 }
 .wiki-build-shop-search > input {
   flex: 1;
@@ -187,7 +127,7 @@
   border-color: var(--aov-line-strong);
 }
 .wiki-build-ware[data-in] {
-  border-color: color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 60%, transparent);
 }
 .wiki-build-ware-count {
   position: absolute;
@@ -195,8 +135,8 @@
   right: 6px;
   border-radius: 999px;
   padding: 1px 6px;
-  background: var(--aov-wiki-gold);
-  color: var(--aov-wiki-bar);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
   font: 600 0.75rem/1.2 var(--wiki-font-reading);
 }
 .wiki-build-ware-name {
@@ -218,15 +158,8 @@
   color: var(--aov-muted);
 }
 
-/* Phones: the slots fill the width, the groups slide sideways and the search takes its own line. */
+/* Phones: the groups slide sideways and the search takes its own line. */
 @media (max-width: 899.98px) {
-  .wiki-build-slots {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .wiki-build-slot-line > button {
-    margin-inline-start: 0;
-  }
   .wiki-build-shop-groups {
     flex: 1 1 100%;
     flex-wrap: nowrap;
@@ -241,10 +174,11 @@
     flex-shrink: 0;
   }
   .wiki-build-shop-search {
-    width: 100%;
+    max-width: none;
   }
+  /* Tiles keep about their phone size on a wider screen: more of them to a row, not four stretched ones. */
   .wiki-build-shop > ul {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
     gap: 6px;
   }
   .wiki-build-ware {

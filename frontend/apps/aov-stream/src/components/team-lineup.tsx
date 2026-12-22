@@ -10,15 +10,17 @@ import "./team-lineup.css"
 
 /**
  * A team's starters as their jerseys, hung on the rail of the locker room lane by lane. `children` are the members who
- * do not start, under it; `note` says which roster it is.
+ * do not start, under it; `note` says which roster it is, and `title` names one that is not the team's lineup now.
  */
 export function TeamLineup({
+  title,
   seats,
   logoUrl,
   logoDarkUrl,
   note,
   children,
 }: {
+  title?: string
   seats: LineupSeat[]
   logoUrl?: string | null
   logoDarkUrl?: string | null
@@ -31,7 +33,7 @@ export function TeamLineup({
     <section className="ln" aria-labelledby="profile-lineup">
       <div className="tn-heading">
         <h2 id="profile-lineup">
-          {text("Đội hình", "Lineup")} {note && <small>{note}</small>}
+          {title ?? text("Đội hình", "Lineup")} {note && <small>{note}</small>}
         </h2>
       </div>
       <div className="ln-room">

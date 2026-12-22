@@ -1,0 +1,122 @@
+/*
+ * One ability written out (`AbilityReading`): the name, one line of facts, what it gives, its text and its numbers. An
+ * enhanced version or a further cast sits under the ability it varies, and beside it once there is room for two columns.
+ */
+.wiki-skill-read {
+  container: wiki-skill-read / inline-size;
+  padding: 16px 20px 18px;
+}
+.wiki-skill-read h3 {
+  font: var(--wiki-type-section);
+  margin: 0 0 6px;
+}
+/* Under the tabs of a wide page the name is read in the chosen tab, a finger's width above. */
+.wiki-handbook:not(.wiki-handbook-compact) .wiki-skill-read:not([data-named]) h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wiki-skill-read h3 > small {
+  font: var(--wiki-type-meta);
+  margin-right: 8px;
+  color: var(--aov-muted);
+}
+/* The cooldown and the cost, then what the ability gives: words on the ground itself, no box round any. */
+.wiki-skill-facts {
+  display: grid;
+  gap: 8px;
+}
+.wiki-skill-meta {
+  font: var(--wiki-type-meta);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-skill-meta:empty {
+  display: none;
+}
+.wiki-skill-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.wiki-skill-fact > small {
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--aov-muted);
+}
+.wiki-skill-read[data-pictured] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+.wiki-skill-title-icon {
+  display: inline-flex;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  overflow: hidden;
+  border-radius: var(--aov-radius-pill);
+}
+.wiki-skill-title-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-skill-read [data-slot="skill-state-toggle"] {
+  margin-top: 0.75rem;
+}
+.wiki-skill-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.wiki-skill-base,
+.wiki-skill-upgrades {
+  min-width: 0;
+}
+/* The text keeps its distance from the short facts only when an ability has any. */
+.wiki-skill-base:has(> .wiki-skill-facts > :not(:empty)) {
+  --wiki-prose-gap: 10px;
+}
+.wiki-skill-upgrades {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+}
+@container wiki-skill-read (min-width: 720px) {
+  .wiki-skill-pair:has(> .wiki-skill-upgrades) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+/* A phone has no room for a column of pictures: the picture stands beside the name and the text takes the full width. */
+@media (max-width: 899.98px) {
+  .wiki-skill-read {
+    padding: 14px var(--wiki-gutter) 16px;
+  }
+  .wiki-skill-read[data-pictured] {
+    display: block;
+    position: relative;
+  }
+  .wiki-skill-read > .wiki-skill-title-icon {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+  }
+  .wiki-skill-read[data-pictured] h3 {
+    display: flex;
+    min-height: 32px;
+    align-items: center;
+    padding-left: 42px;
+  }
+}

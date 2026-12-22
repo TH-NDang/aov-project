@@ -95,6 +95,17 @@ public class WikiCatalogClient implements WikiCatalogSource {
     }
 
     @Override
+    public ReferencePage removed(String kind, String region, String locale, int page) {
+        var data = read(builder -> builder.path("/api/wiki/v1/" + kind + "/removed").queryParam("region", region)
+                .queryParam("locale", locale).queryParam("page", page).queryParam("size", REFERENCE_PAGE_SIZE)
+                .build());
+        var items = maps(data.get("items")).stream()
+                .map(row -> reference(map(row.get("entry")), kind).asRemovedIn(string(row.get("removedInPatchCode"))))
+                .toList();
+        return new ReferencePage(items, number(data.get("totalElements")));
+    }
+
+    @Override
     public List<ItemCategory> itemCategories(String locale) {
         List<?> values = call(() -> client.get()
                 .uri(builder -> builder.path("/api/wiki/v1/item-categories").queryParam("locale", locale).build())

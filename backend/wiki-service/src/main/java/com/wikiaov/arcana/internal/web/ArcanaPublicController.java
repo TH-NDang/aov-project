@@ -6,6 +6,7 @@ import com.wikiaov.platform.ApiPaths;
 import com.wikiaov.platform.CatalogLocales;
 import com.wikiaov.platform.PageSlice;
 import com.wikiaov.platform.QueryParameters;
+import com.wikiaov.platform.RemovedCatalogEntry;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Set;
 import java.util.UUID;
@@ -38,6 +39,16 @@ public class ArcanaPublicController implements ArcanaPublicApi {
             return catalog.published(region, locale, page, size);
         }
         return catalog.published(region, locale, page, size, seasonId, patchVariantId, includeUnscoped);
+    }
+
+    @Override
+    @GetMapping(path = "/removed", version = "1")
+    public PageSlice<RemovedCatalogEntry<ArcanaView>> removed(@RequestParam(defaultValue = "VN") String region,
+            @RequestParam(defaultValue = CatalogLocales.DEFAULT) String locale,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
+            HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("region", "locale", "page", "size"));
+        return catalog.removed(region, locale, page, size);
     }
 
     @Override

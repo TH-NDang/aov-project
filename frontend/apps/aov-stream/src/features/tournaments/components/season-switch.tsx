@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
@@ -15,44 +14,65 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionChampion } from "../../../lib/champion-model"
 import { competitionStatus } from "../../../lib/competition-model"
 import { circuitIdOf, seasonRows, type SeasonRow } from "../../../lib/directory-model"
-import { seasonName } from "../../../lib/season-name"
+import { seasonName, shortCompetitionName } from "../../../lib/season-name"
 import { competitionCatalogQuery } from "../../../lib/tournament-api"
+import { useRestOpen } from "../../../lib/use-rest-open"
+import { useTeamWord } from "../../../lib/use-team-word"
+import { Tip } from "../../../components/stream-tip"
+
+/** Keeps the chevron on the line of the last word before it. */
+const WORD_JOINER = "\u2060"
 
 /**
  * The name of the competition being read, which opens the list of its circuit's seasons. Choosing one keeps the part of
- * the page that is open. A competition outside any circuit has nothing to choose: its name stands alone.
+ * the page that is open. A competition outside any circuit has nothing to choose: its name stands alone. `bare` is the
+ * way to the list alone, a chevron after a name written out already, on the line that name ends on.
  */
-export function SeasonSwitch({ view }: { view: CompetitionView }) {
+export function SeasonSwitch({ view, bare = false }: { view: CompetitionView; bare?: boolean }) {
   const { text } = useStreamLocale()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [open, setOpen] = useState(false)
+  const rest = useRestOpen()
   // The seasons are read when they are asked for.
-  const catalog = useQuery({ ...competitionCatalogQuery, enabled: open })
+  const catalog = useQuery({ ...competitionCatalogQuery, enabled: rest.open })
   const circuit = circuitIdOf(view)
   const { tournament } = view.content
-  if (!circuit) return <span>{tournament.name}</span>
+  // The page's head names it whole just below; the bar above it keeps it short.
+  const short = shortCompetitionName(view)
+  if (!circuit)
+    return bare ? null : (
+      <Tip label={tournament.name} cut>
+        <span>{short}</span>
+      </Tip>
+    )
   const name = view.content.circuit?.name
   const rows = seasonRows((catalog.data ?? []).filter((item) => circuitIdOf(item) === circuit))
   const tab = params.get("tab")
-  return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className="wy-switch"
-          aria-label={text(`${tournament.name}, chọn mùa khác`, `${tournament.name}, choose another season`)}
-        >
-          <span>{tournament.name}</span>
-          <StreamIcon name="chevronRight" size={14} />
-        </button>
-      </DropdownMenuTrigger>
+  const menu = (
+    <DropdownMenu modal={false} open={rest.open} onOpenChange={rest.onOpenChange}>
+      {/* The tip goes round the trigger: inside it, it would keep the press and the pointer from the menu. */}
+      <Tip
+        label={bare ? text("Chọn mùa khác", "Another season") : short !== tournament.name ? tournament.name : undefined}
+        disabled={rest.open}
+      >
+        <DropdownMenuTrigger asChild {...rest.trigger}>
+          <button
+            type="button"
+            className={bare ? "wy-season" : "wy-switch"}
+            aria-label={text(`${tournament.name}, chọn mùa khác`, `${tournament.name}, choose another season`)}
+          >
+            {!bare && <span>{short}</span>}
+            <StreamIcon name="chevronRight" size={bare ? 16 : 14} />
+          </button>
+        </DropdownMenuTrigger>
+      </Tip>
       <DropdownMenuContent
         align="start"
         sideOffset={6}
         collisionPadding={12}
         className="hub-popover wy-menu"
         drawerTitle={text("Chọn mùa giải", "Choose a season")}
+        {...rest.content}
       >
         {rows.length ? (
           rows.map((row) => (
@@ -74,6 +94,13 @@ export function SeasonSwitch({ view }: { view: CompetitionView }) {
       </DropdownMenuContent>
     </DropdownMenu>
   )
+  if (!bare) return menu
+  return (
+    <span className="wy-season-tail">
+      {WORD_JOINER}
+      {menu}
+    </span>
+  )
 }
 
 /** A season in the list: its champion's logo, its name and who won it or when it is. */
@@ -87,6 +114,7 @@ function SeasonChoice({
   current: boolean
 }) {
   const { text } = useStreamLocale()
+  const worded = useTeamWord()
   const { tournament } = view.content
   const status = competitionStatus(view.content)
   const won = status === "FINISHED" && !part ? competitionChampion(view) : null
@@ -104,7 +132,7 @@ function SeasonChoice({
         {!part && (
           <small>
             {won
-              ? text(`${won.winner.name} vô địch`, `Won by ${won.winner.name}`)
+              ? text(`${worded(won.winner)} vô địch`, `Won by ${worded(won.winner)}`)
               : status && status !== "FINISHED"
                 ? `${competitionStatusLabels()[status]}, ${days}`
                 : days}

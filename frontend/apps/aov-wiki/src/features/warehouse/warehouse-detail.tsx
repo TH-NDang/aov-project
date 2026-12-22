@@ -20,17 +20,20 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@aov/ui/compo
 import { EntityRichText } from "@aov/ui/components/entity-rich-text"
 import { MetaFacts, type MetaFact } from "@aov/ui/components/meta-facts"
 import { WikiIcon } from "../../components/wiki-icon"
+import { TestServerMark } from "../../components/wiki-marks"
 import { scrollFade } from "../../components/scroll-fade"
 import { WikiImageCredit } from "../../components/wiki-image-credit"
 import { WarehouseUpdates } from "./warehouse-updates"
 import { WarehouseArtwork } from "./warehouse-artwork"
+import { RemovedNotice } from "./warehouse-removed"
 import { FeedbackDialog } from "../../components/feedback-dialog"
 import { SubjectVideos } from "../../components/videos/subject-videos"
 import { useWikiReferences } from "../../lib/use-wiki-references"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { arcanaTitle } from "./warehouse-arcana"
 import { romanTier } from "./warehouse-parts"
-import { spellCooldownText, spellKeepsCharges } from "@aov/ui/lib/spell-text"
+import { SpellEffects } from "@aov/ui/components/spell-effects"
+import { spellCooldownText, spellEffectLines, spellKeepsCharges, spellRichLine } from "@aov/ui/lib/spell-text"
 import { SpellChargePips } from "./warehouse-spells"
 import {
   arcanaDetailDescription,
@@ -44,6 +47,7 @@ import {
   type WarehouseKind,
 } from "../../lib/warehouse-types"
 import { WikiTip } from "../../components/wiki-tip"
+import { WikiShareButton } from "../../components/wiki-share-button"
 
 /** The panel shows the entry the address names, so its name is the page's h1; the section above is only context. */
 function PanelTitle(props: ComponentProps<"h1">) {
@@ -124,6 +128,7 @@ function DetailContent({
   const [editing, setEditing] = useState(false)
   const pencil = useRef<HTMLButtonElement>(null)
   const scope = useWikiContext()
+  const onTest = !!scope.shownPatch?.onTest
   const ui = (vi: string, en: string) => wikiText(scope.locale, vi, en)
   const references = useWikiReferences(scope)
   const states = content.states ?? []
@@ -246,6 +251,8 @@ function DetailContent({
             contactHref={`/contact?assetId=${encodeURIComponent(artwork.assetId)}&versionId=${encodeURIComponent(artwork.currentVersion.versionId)}`}
           />
         )}
+        {/* The page's head describes the entry, with the card drawn of it (ADR-067). */}
+        {!editing && <WikiShareButton className="wiki-warehouse-detail-tool" />}
         {!editing && (
           <WikiTip title={ui("Đề xuất chỉnh sửa", "Suggest an edit")}>
             <button
@@ -266,13 +273,16 @@ function DetailContent({
           <WarehouseArtwork entry={entry} kind={kind} assetId={artworkId} />
           <div>
             <Title>{entryTitle(entry, scope.locale)}</Title>
-            {entry.kind === "items" && (
+            {(entry.kind === "items" || onTest) && (
               <div className="wiki-warehouse-detail-price">
-                <ItemPrice amount={entry.content.price} />
+                {entry.kind === "items" && <ItemPrice amount={entry.content.price} />}
+                {/* On a phone the detail covers the version picker, so it says for itself that nothing here is final. */}
+                {onTest && <TestServerMark className="wiki-warehouse-detail-test" />}
               </div>
             )}
           </div>
         </div>
+        {!editing && <RemovedNotice entry={entry} />}
         {editing ? (
           <FeedbackDialog
             onCloseInline={() => {
@@ -360,7 +370,15 @@ function DetailContent({
                     <Facts rows={statRows.map((row) => ({ ...row, label: rich(row.label) }))} />
                   </section>
                 )}
-                {visibleDescription && <div className="wiki-warehouse-detail-prose">{rich(visibleDescription)}</div>}
+                {entry.kind === "spells" ? (
+                  <SpellEffects
+                    className="wiki-warehouse-detail-prose"
+                    lines={spellEffectLines(description, entry.content)}
+                    renderLine={(line) => rich(spellRichLine(line))}
+                  />
+                ) : (
+                  visibleDescription && <div className="wiki-warehouse-detail-prose">{rich(visibleDescription)}</div>
+                )}
                 {effects.length > 0 && (
                   <section>
                     <h3>{ui("Hiệu ứng", "Effects")}</h3>

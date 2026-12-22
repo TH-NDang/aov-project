@@ -5,6 +5,7 @@ import { LiveChatComposer } from "./live-chat-composer"
 import { LiveChatLine } from "./live-chat-line"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
+import { Tip } from "./stream-tip"
 import "./live-chat.css"
 
 /** How close to the end of the list still counts as reading the newest messages. */
@@ -63,10 +64,12 @@ export function LiveChat({ video }: { video: string }) {
       <header className="hub-chat-head">
         <h2>{text("Chat", "Chat")}</h2>
         {youtube && (
-          <span className="hub-chat-youtube" data-state={view.youtube} title={text(youtube[2], youtube[3])}>
-            <StreamIcon name="play" size={12} />
-            {text(youtube[0], youtube[1])}
-          </span>
+          <Tip label={text(youtube[2], youtube[3])}>
+            <span className="hub-chat-youtube" data-state={view.youtube}>
+              <StreamIcon name="play" size={12} />
+              {text(youtube[0], youtube[1])}
+            </span>
+          </Tip>
         )}
       </header>
       <ol

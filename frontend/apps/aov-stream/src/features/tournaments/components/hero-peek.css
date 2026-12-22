@@ -1,4 +1,4 @@
-/* A hero at a glance: its face and name, a bar of what became of it, three figures, then the ways on. */
+/* A hero at a glance: its face and name, four figures, the players who played it most, then the ways on. */
 .tn-hero-peek {
   display: grid;
   min-width: 0;
@@ -57,60 +57,145 @@
   color: var(--hub-muted);
 }
 .tn-hero-peek-lanes > a:is(:hover, :focus-visible) {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.tn-hero-peek-fate {
-  --fate-height: 20px;
-  padding: 0 14px;
-}
-/* Three figures side by side, their labels above them. */
+/* Figures side by side, each its name over the number and what it counts under it. */
 .tn-hero-peek-figures {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(var(--peek-columns, 3), minmax(0, 1fr));
+  gap: 10px;
   margin: 0;
-  padding: 12px 14px 14px;
+  padding: 0 14px 12px;
 }
-.tn-hero-peek-figures > div {
+.tn-hero-peek-figures[data-count="4"] {
+  --peek-columns: 4;
+}
+.tn-hero-peek-figures[data-count="1"] {
+  --peek-columns: 1;
+}
+.tn-hero-peek-figure {
   display: grid;
   min-width: 0;
+  align-content: start;
   gap: 1px;
 }
-.tn-hero-peek-figures dt {
+.tn-hero-peek-figure > dt {
+  overflow: hidden;
   color: var(--hub-muted);
   font-size: 12px;
   line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.tn-hero-peek-figures dd {
+.tn-hero-peek-figure > dd {
+  display: grid;
+  min-width: 0;
   margin: 0;
-  font-size: 16px;
+}
+.tn-hero-peek-figure b {
+  font-size: 17px;
   font-weight: 700;
   line-height: 22px;
   white-space: nowrap;
 }
-.tn-hero-peek-figures dd > small {
-  color: var(--hub-text-soft);
-  font-size: 13px;
-  font-weight: 500;
+.tn-hero-peek-figure[data-tone="good"] b {
+  color: var(--stat-won);
 }
-.tn-hero-peek-figures a {
+.tn-hero-peek-figure[data-tone="bad"] b {
+  color: var(--stat-lost);
+}
+.tn-hero-peek-figure b > a {
   position: relative;
-  text-decoration: underline;
-  text-decoration-color: var(--hub-border-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
 }
 /* A figure is pressed on a height of 40px. */
-.tn-hero-peek-figures a::after {
+.tn-hero-peek-figure b > a::after {
   content: "";
   position: absolute;
   inset: -9px -6px;
 }
-.tn-hero-peek-figures a:is(:hover, :focus-visible) {
-  color: var(--hub-accent-strong);
-  text-decoration-color: currentColor;
+.tn-hero-peek-figure b > a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-hero-peek-figure small {
+  overflow: hidden;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The players who played it most, a whole line each: team logo, name over team, games, share won. */
+.tn-hero-peek-players {
+  padding-bottom: 8px;
+}
+.tn-hero-peek-players > h4 {
+  margin: 0;
+  padding: 0 14px 6px;
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.tn-hero-peek-players > ul {
+  display: grid;
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+}
+.tn-hero-peek-players a {
+  display: grid;
+  min-height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  border-radius: var(--hub-radius-sm);
+  grid-template-columns: 22px minmax(0, 1fr) auto auto;
+}
+.tn-hero-peek-players a:is(:hover, :focus-visible) {
+  background: var(--hub-hover);
+}
+.tn-hero-peek-players a > :first-child {
+  width: 22px;
+  height: 22px;
+}
+.tn-hero-peek-who {
+  display: grid;
+  min-width: 0;
+}
+.tn-hero-peek-who > b {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-hero-peek-who > small {
+  overflow: hidden;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-hero-peek-games {
+  color: var(--hub-text-soft);
+  font-size: 13px;
+}
+.tn-hero-peek-won {
+  min-width: 40px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+}
+.tn-hero-peek-won[data-tone="good"] {
+  color: var(--stat-won);
+}
+.tn-hero-peek-won[data-tone="bad"] {
+  color: var(--stat-lost);
 }
 /* The ways on: the hero's page here, then the Wiki, along the foot of the card. */
 .tn-hero-peek-foot {
@@ -129,7 +214,7 @@
   align-items: center;
   gap: 7px;
   padding: 0 14px;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-size: 13px;
   font-weight: 700;
   line-height: 18px;
@@ -145,7 +230,7 @@
   border-radius: 5px;
 }
 .tn-hero-peek-foot > a:is(:hover, :focus-visible) {
-  background: var(--hub-accent-soft);
+  background: var(--hub-hover);
 }
 .tn-hero-peek-foot > a:focus-visible {
   outline-offset: -2px;
@@ -184,13 +269,18 @@
   .tn-hero-peek-lanes > a:is(:hover, :focus-visible) > span {
     color: inherit;
   }
-  .tn-hero-peek-fate {
-    padding: 0 2px;
-  }
   .tn-hero-peek-figures {
-    justify-content: flex-start;
-    gap: 28px;
-    padding: 14px 2px 16px;
+    padding: 4px 2px 14px;
+  }
+  .tn-hero-peek-players > h4 {
+    padding: 0 2px 6px;
+  }
+  .tn-hero-peek-players > ul {
+    padding: 0;
+  }
+  .tn-hero-peek-players a {
+    min-height: 48px;
+    padding: 0 2px;
   }
   .tn-hero-peek-foot {
     border-radius: var(--hub-radius-sm);

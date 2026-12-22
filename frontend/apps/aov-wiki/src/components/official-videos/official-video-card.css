@@ -31,7 +31,7 @@
   transform: scale(1.04);
 }
 .wiki-ov-card:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 3px;
   border-radius: var(--aov-radius-card);
 }
@@ -47,7 +47,7 @@
 .wiki-ov-card-kind {
   top: 6px;
   left: 6px;
-  color: var(--aov-wiki-gold-bright);
+  color: #fff;
 }
 .wiki-ov-card-length {
   right: 6px;
@@ -124,7 +124,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 2px solid var(--aov-wiki-gold);
+  border: 2px solid var(--aov-wiki-panel-high);
   background: var(--aov-sunken);
   object-fit: cover;
 }
@@ -165,7 +165,7 @@
   transform: scale(1.04);
 }
 .wiki-ov-short:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 3px;
 }
 .wiki-ov-short .wiki-ov-faces {
@@ -187,6 +187,9 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+.wiki-ov-short-old {
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
 }
 .wiki-ov-short-views {
   font: 400 0.75rem/1rem var(--wiki-font-reading);

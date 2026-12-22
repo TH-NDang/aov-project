@@ -2,7 +2,7 @@ import { useQueries } from "@tanstack/react-query"
 import { useWikiContext } from "../../context/wiki-context"
 import { patchChangesQuery, testServerChangesQuery, type PatchRelease } from "../../lib/updates-api"
 import { changedVariantsQuery, type ChangeDomain } from "../../lib/wiki-patch-changes"
-import type { HeroRow } from "./updates-showcase"
+import type { HeroRow } from "./hero-rows"
 
 /** The parts of the armory a patch can change, in the order a row counts them. */
 export const ARMORY_DOMAINS = ["ITEM", "ENCHANTMENT", "ARCANA", "SPELL"] as const satisfies readonly ChangeDomain[]

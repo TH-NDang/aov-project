@@ -20,6 +20,7 @@ import { shopGroups, type ShopTab } from "../../model/item-shop"
 import { nameKey } from "../../model/name-key"
 import { takenTimes, type Suggested } from "../../model/suggestions"
 import { ChosenMark, ItemIcon } from "./build-item"
+import { RemovedMark } from "./loadout-fields"
 
 /** An item that is recorded already: what became of it, and whether it is one of those being chosen. */
 export type ItemMark = { label: string; here: boolean }
@@ -541,6 +542,7 @@ function OptionTile({
         {mark?.here && <ChosenMark />}
       </span>
       <span className="line-clamp-2 w-full text-balance">{option.item.name}</span>
+      <RemovedMark reference={option.item} />
       {(mark || option.atSeconds != null || option.note) && (
         <span className={cn("esp-num w-full truncate", !mark?.here && "text-muted-foreground")}>
           {mark ? mark.label : option.atSeconds != null ? formatClock(option.atSeconds) : option.note}

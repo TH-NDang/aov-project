@@ -1,3 +1,9 @@
+/* The matches of a player's teams under one heading, a competition after another. */
+.cp-team-matches {
+  display: grid;
+  min-width: 0;
+  gap: 28px;
+}
 /*
  * A part of an event (its wildcard, a qualifier, a show match) inside the event's block of a page's matches, headed by
  * its short name behind a branch from the event above, as on the team and player pages.
@@ -28,7 +34,9 @@
   border-bottom-left-radius: 6px;
 }
 .cp-event-part-head > a:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .cp-event-part-head > small {
   color: var(--hub-muted);
@@ -37,6 +45,9 @@
   line-height: 20px;
 }
 @media (max-width: 899.98px) {
+  .cp-team-matches {
+    gap: 22px;
+  }
   .cp-event-part {
     margin-top: 18px;
   }

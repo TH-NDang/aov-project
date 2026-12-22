@@ -76,7 +76,7 @@ function PickCard({
 
 /**
  * The builds the game recommends for the hero, as the hero page lists them (ADR-026), each ready to put on the board.
- * The one on the board is marked, so a reader sees which build they changed.
+ * The one on the board is marked, so a reader sees which build they changed. A hero without any takes no room.
  */
 export function BuildPicks({
   heroCode,
@@ -101,15 +101,7 @@ export function BuildPicks({
         <span className="wiki-build-pick-loading" />
       </div>
     )
-  if (!sources.length)
-    return (
-      <p className="wiki-build-picks-none">
-        {text(
-          "Tướng này chưa có build đề cử. Tự lên build bên dưới.",
-          "No recommended build for this hero yet. Make your own below.",
-        )}
-      </p>
-    )
+  if (!sources.length) return null
   return (
     <ol className="wiki-build-picks" aria-label={text("Build đề cử", "Recommended builds")}>
       {sources.flatMap((source) =>

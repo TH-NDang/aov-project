@@ -92,7 +92,8 @@ export function SkillCooldown({
           setHeld(true)
         }}
       >
-        <span>{reduction > 0 || !listed ? `${text("Hồi chiêu", "Cooldown")}: ${reading}` : listed}</span>
+        <small>{text("Hồi chiêu", "Cooldown")}</small>
+        <span>{reduction > 0 || !listed ? reading : listed}</span>
         {reduction > 0 && <span className="wiki-cooldown-chip-cut">−{reduction}%</span>}
         <WikiIcon name="settings" size={14} />
       </PopoverTrigger>

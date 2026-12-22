@@ -84,26 +84,14 @@
   font: var(--wiki-type-meta);
   color: var(--aov-text-soft);
 }
-.wiki-modes-tile-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-}
-.wiki-modes-tile-tags:empty {
-  display: none;
-}
 
-/* A small tile: the mark on top, the name under it; a closed mode keeps a faint, drained trace of its art. */
+/* A small tile: the mark on top, the name under it. */
 .wiki-modes-tile[data-size="small"] {
   grid-template-rows: auto 1fr;
   min-height: 120px;
 }
 .wiki-modes-tile[data-size="small"]:hover {
   background: var(--aov-raised);
-}
-.wiki-modes-tile[data-size="small"] .wiki-modes-tile-art {
-  opacity: 0.22;
-  filter: grayscale(1);
 }
 .wiki-modes-tile-mark {
   display: grid;
@@ -119,7 +107,30 @@
   padding-top: 8px;
 }
 
+/* The places of the leading card and of the tiles while the modes load. */
+.wiki-modes-blank {
+  grid-column: span 2;
+  border-radius: var(--aov-radius-card);
+  aspect-ratio: 2 / 1;
+  background: var(--aov-surface);
+}
+.wiki-modes-blank[data-lead] {
+  grid-column: 1 / -1;
+  height: 196px;
+  margin-bottom: 14px;
+  aspect-ratio: auto;
+}
+
 @media (max-width: 899.98px) {
+  .wiki-modes-blank {
+    grid-column: auto;
+    height: 120px;
+    aspect-ratio: auto;
+  }
+  .wiki-modes-blank[data-lead] {
+    height: 204px;
+    margin-bottom: 12px;
+  }
   /*
    * Phones: a gallery two tiles wide. Every tile takes one column, so a screen shows eight modes; the art darkens from
    * the foot, where the name stands, instead of from the side.

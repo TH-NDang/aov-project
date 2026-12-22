@@ -3,19 +3,19 @@ import type { ModeImage } from "../auto-chess-model"
 import { LaneMark, MapGlyph } from "@aov/ui/components/battle-map-glyph"
 import {
   centre,
-  frameWallPath,
   pathOf,
   roundedPath,
   terrainOf,
   type MapArea,
-  type MapCallout,
   type MapContent,
   type MapLane,
   type MapObject,
   type Marker,
+  type PlacedCallout,
   type TerrainKind,
 } from "@aov/ui/lib/battle-map"
-import { areaLabelId, markerLabelId, useMapLabels } from "./use-map-labels"
+import { WikiTip } from "../../../components/wiki-tip"
+import { areaLabelId, calloutLabelId, markerLabelId, useMapLabels } from "./use-map-labels"
 import "./map-board.css"
 
 /** A marker's icon: the uploaded one when Admin set it, otherwise the Wiki's drawing. */
@@ -36,6 +36,9 @@ export function ObjectIcon({
   )
 }
 
+/** How far along the fan a marker sits when several share a place, 0 for one alone. */
+const spreadOf = (marker: Marker) => marker.stack - (marker.stackSize - 1) / 2
+
 /** No areas or lanes to keep names off. */
 const NONE: never[] = []
 
@@ -55,12 +58,9 @@ const UNNAMED_AREAS = new Set([
 /** How far each kind of terrain rounds its corners, in percent of the map: rock and water are soft, the floor less. */
 const ROUNDING: Record<TerrainKind, number> = { JUNGLE: 2.5, RIVER: 3, BUSH: 1.5, WALL: 1.2 }
 
-/** The wall around the whole map, drawn as part of the board's rim (see .wiki-map-board[data-walled]). */
-const FRAME = frameWallPath()
-
 /**
  * The traced ground of the map: the jungle floor with a faint grass grain, the river, bushes, and walls raised off the
- * floor by a cast shadow and a lit top edge, the wall around the map among them.
+ * floor by a cast shadow and a lit top edge.
  */
 function Terrain({ content }: { content: MapContent }) {
   const paths = (kind: TerrainKind) =>
@@ -81,19 +81,16 @@ function Terrain({ content }: { content: MapContent }) {
         <path key={index} className="wiki-map-bush" d={d} />
       ))}
       <g className="wiki-map-wall-shadow" transform="translate(0.45 0.75)">
-        <path d={FRAME} fillRule="evenodd" />
         {walls.map((d, index) => (
           <path key={index} d={d} />
         ))}
       </g>
       <g className="wiki-map-wall-rim" transform="translate(-0.2 -0.3)">
-        <path d={FRAME} fillRule="evenodd" />
         {walls.map((d, index) => (
           <path key={index} d={d} />
         ))}
       </g>
       <g className="wiki-map-wall">
-        <path className="wiki-map-frame" d={FRAME} fillRule="evenodd" />
         {walls.map((d, index) => (
           <path key={index} d={d} />
         ))}
@@ -117,7 +114,7 @@ export function MapBoard({
   highlightArea,
   highlightLane,
   laneMarks,
-  callouts = [],
+  callouts = NONE,
   dimmed,
   glow,
   children,
@@ -133,7 +130,8 @@ export function MapBoard({
   highlightLane?: MapLane | null
   /** The lanes tab marks each lane's role on the reader's side. */
   laneMarks?: boolean
-  callouts?: MapCallout[]
+  /** The notes of a mark, those on a marker ringing it. */
+  callouts?: PlacedCallout[]
   /** Markers drawn faint, such as those outside a chosen area. */
   dimmed?: ReadonlySet<string>
   /** An object whose every place is lit, such as the one a list entry under the pointer names. */
@@ -152,7 +150,7 @@ export function MapBoard({
     () => (showAreas ? content.areas.filter((area) => !UNNAMED_AREAS.has(area.code)) : NONE),
     [showAreas, content.areas],
   )
-  const corners = useMapLabels(fieldRef, markers, namedAreas, laneMarks ? content.lanes : NONE)
+  const corners = useMapLabels(fieldRef, markers, namedAreas, laneMarks ? content.lanes : NONE, callouts)
   /** A name at its placed corner, or at its own place until the board has measured it. */
   const labelAt = (id: string, fallback: { x: number; y: number }): CSSProperties => {
     const corner = corners?.get(id)
@@ -161,8 +159,10 @@ export function MapBoard({
       : { left: `${fallback.x}%`, top: `${fallback.y}%` }
   }
 
+  const calledOut = new Set(callouts.map((callout) => callout.ref))
+
   return (
-    <div className="wiki-map-board" data-art={background ? "" : undefined} data-walled={terrain || undefined}>
+    <div className="wiki-map-board" data-art={background ? "" : undefined}>
       <div className="wiki-map-field" ref={fieldRef}>
         <svg
           className="wiki-map-ground"
@@ -223,12 +223,14 @@ export function MapBoard({
                 data-faint={(lanesLit && highlightLane && highlightLane.code !== lane.code) || undefined}
               >
                 <path className="wiki-map-lane-bed" d={pathOf(lane.path)} />
-                <path className="wiki-map-lane-line" d={pathOf(lane.path)} />
+                {highlightLane?.code === lane.code && <path className="wiki-map-lane-line" d={pathOf(lane.path)} />}
               </g>
             ))}
-          {callouts.map((callout, index) => (
-            <circle key={index} className="wiki-map-callout-ring" cx={callout.x} cy={callout.y} r="3.4" />
-          ))}
+          {callouts
+            .filter((callout) => !callout.ref)
+            .map((callout, index) => (
+              <circle key={index} className="wiki-map-callout-ring" cx={callout.x} cy={callout.y} r="3.4" />
+            ))}
         </svg>
 
         {namedAreas.map((area) => {
@@ -252,44 +254,45 @@ export function MapBoard({
         {laneMarks &&
           content.lanes.flatMap((lane) =>
             lane.positions.map((point, index) => (
-              <button
-                type="button"
-                key={`${lane.code}-${index}`}
-                className="wiki-map-lane-mark"
-                aria-pressed={selected === lane.code}
-                aria-label={lane.name}
-                title={lane.name}
-                style={{ left: `${point.x}%`, top: `${point.y}%` }}
-                onClick={() => onPick(lane.code)}
-              >
-                <LaneMark lane={lane} size={18} />
-              </button>
+              <WikiTip key={`${lane.code}-${index}`} title={lane.name}>
+                <button
+                  type="button"
+                  className="wiki-map-lane-mark"
+                  aria-pressed={selected === lane.code}
+                  aria-label={lane.name}
+                  style={{ left: `${point.x}%`, top: `${point.y}%` }}
+                  onClick={() => onPick(lane.code)}
+                >
+                  <LaneMark lane={lane} size={18} />
+                </button>
+              </WikiTip>
             )),
           )}
 
         {markers.map((marker) => {
           const { object, spot } = marker
-          const spread = marker.stack - (marker.stackSize - 1) / 2
-          const name = spot.label ? `${object.name} · ${spot.label}` : object.name
+          const name = spot.label ? `${object.name}, ${spot.label}` : object.name
           return (
-            <button
-              type="button"
-              key={marker.ref}
-              className="wiki-map-marker"
-              data-category={object.category}
-              data-side={spot.side ?? undefined}
-              data-dim={dimmed?.has(marker.ref) || undefined}
-              data-glow={glow === object.code || undefined}
-              aria-pressed={selected === marker.ref || selected === object.code}
-              aria-label={name}
-              title={name}
-              style={{ left: `${spot.x}%`, top: `${spot.y}%`, "--spread": spread } as CSSProperties}
-              onClick={() => onPick(marker.ref)}
-            >
-              <span className="wiki-map-marker-face">
-                <ObjectIcon object={object} images={images} size={16} />
-              </span>
-            </button>
+            // A big monster's name is already written beside it.
+            <WikiTip key={marker.ref} title={object.name} line={spot.label} disabled={object.category === "EPIC"}>
+              <button
+                type="button"
+                className="wiki-map-marker"
+                data-category={object.category}
+                data-side={spot.side ?? undefined}
+                data-dim={dimmed?.has(marker.ref) || undefined}
+                data-glow={glow === object.code || undefined}
+                data-called={calledOut.has(marker.ref) || undefined}
+                aria-pressed={selected === marker.ref || selected === object.code}
+                aria-label={name}
+                style={{ left: `${spot.x}%`, top: `${spot.y}%`, "--spread": spreadOf(marker) } as CSSProperties}
+                onClick={() => onPick(marker.ref)}
+              >
+                <span className="wiki-map-marker-face">
+                  <ObjectIcon object={object} images={images} size={16} />
+                </span>
+              </button>
+            </WikiTip>
           )
         })}
 
@@ -310,9 +313,8 @@ export function MapBoard({
           <span
             key={index}
             className="wiki-map-callout"
-            // A name may be 42% of the board wide (map-board.css), so one right of the middle opens to the left.
-            data-flip={callout.x > 55 || undefined}
-            style={{ left: `${callout.x}%`, top: `${callout.y}%` }}
+            data-label={calloutLabelId(index)}
+            style={labelAt(calloutLabelId(index), callout)}
           >
             {callout.label}
           </span>

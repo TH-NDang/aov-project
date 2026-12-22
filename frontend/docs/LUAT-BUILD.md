@@ -31,8 +31,8 @@ bấm phím vào vòng thì mở thẻ (`ArcanaPagePeek`). Bảng ngọc trong g
 không có bảng ghi nửa chừng; chưa ghi thì vòng hiện "?" mờ.
 
 Nơi dùng: Build đề cử trên Wiki và thẻ bộ của "Bộ đề cử" trong Admin đặt vòng trước các viên ngọc, rê vào vòng thì
-hiện thẻ; lúc sửa bảng, Admin hiện vòng cạnh dòng "Tổng" luôn mở; trang Build của Wiki đặt tổng ngọc trong bảng tổng
-của cả build. Phần ghi trận của Admin (ô tuyển thủ ở đội hình và đầu ô: vòng, rê vào hiện thẻ; ô sửa bảng ngọc có
+hiện thẻ; lúc sửa bảng, Admin hiện vòng cạnh dòng "Tổng" luôn mở; trang Build của Wiki hiện thẻ
+này ở phần Tổng quan và cộng ngọc vào chỉ số của tướng (xem "Chỉ số tướng sau khi lắp"). Phần ghi trận của Admin (ô tuyển thủ ở đội hình và đầu ô: vòng, rê vào hiện thẻ; ô sửa bảng ngọc có
 dòng tổng `ArcanaSum`) và Stream (đội hình của ván: vòng, `ArcanaPeek`; thẻ tuyển thủ của ván: thẻ đầy đủ) đọc `tier`
 và `stats` của mục ngọc trong danh mục giải đấu (`arcanaPageOf` ở Stream).
 
@@ -55,6 +55,32 @@ Bằng chứng cho luật một món: 154 bộ "Đề cử" của game (lấy ng
 - Ô phụ thứ hai chỉ mở khi ô đầu đã có phù hiệu.
 
 Hàm chính: `secondaryOffer` (ô phụ đưa ra nhánh nào, cấp nào), `pairsWith` (hai ô phụ có đi với nhau không), `slotChoices`.
+
+## Chỉ số tướng sau khi lắp: `loadout-stats.ts` của Wiki
+
+Trang Build của Wiki cộng chỉ số gốc của tướng (`GET /hero-stats` và `GET /hero-stat-rules`) với trang bị, hiệu ứng luôn
+có và bảng ngọc. Luôn tính ở cấp 15: build đủ đồ là lúc trận đã muộn, tướng cấp thấp không có vàng để lắp hết. Chưa chọn
+tướng thì chỉ hiện phần build cho thêm.
+
+- **Chỉ số cộng thẳng**: gốc theo cấp + trang bị + hiệu ứng + ngọc. Phần trăm trên một chỉ số tính bằng điểm (như "+35%
+  Công phép") nhân sau cùng: (gốc + cộng thêm) × (1 + tổng %). Tốc chạy cũng tính như vậy; đây là cách tính tạm, game
+  chưa công bố công thức.
+- **Hiệu ứng luôn có** mới được cộng: không phải kích hoạt, không cộng dồn, không có thời gian hay hồi chiêu. Ba hiệu ứng
+  chỉ có lúc giao tranh hay rời giao tranh mà dữ liệu không ghi rõ nằm ở `PASSING_EFFECTS`. Phần còn lại liệt kê riêng ở
+  "Cộng dồn, có điều kiện", mức ghi là mức khi đủ cộng dồn. Hiệu ứng kích hoạt nằm ở mục "Trang bị kích hoạt".
+- **Hiệu ứng duy nhất** chỉ tính một lần dù có ở nhiều món, lấy mức cao nhất.
+- **Tăng theo cấp**: từ mức cấp 1 đến mức cấp 15, chia đều.
+- **Tăng theo chỉ số khác** (như công phép theo máu) tính trên chỉ số đã lắp, dừng ở trần của hiệu ứng.
+- **Thuộc tính chủ đạo**: 1 điểm là 1 Công vật lý hoặc 2 Công phép, theo loại công mà chiêu của tướng tăng theo nhiều hơn.
+- **Xuyên giáp, xuyên giáp phép** có hai số riêng như bảng thuộc tính trong game: điểm và phần trăm, "85 | 20%".
+- **Giáp, giáp phép** ghi kèm phần trăm sát thương chặn được, như trang tướng.
+- **Trần** lấy từ `GET /hero-stat-rules` (tốc đánh, giảm hồi chiêu, tỷ lệ chí mạng, tốc chạy); chạm trần thì ghi "tối đa",
+  vượt trần thì ghi thêm "Giới hạn 200%, dư 22%". Dấu i cạnh tên chỉ số nói chỉ số đó làm gì (câu đầu của thuật ngữ) và
+  trần; chỉ số chưa có trần trong dữ liệu ghi "Chưa ghi nhận giới hạn" (điền thêm ở Admin, phần giới hạn chỉ số).
+- **Chưa tính**: phù hiệu (dữ liệu chỉ có chữ) và phần riêng cho tướng đánh xa hay đánh gần (dữ liệu tướng chưa ghi tầm
+  đánh). Trang ghi rõ hai điều này ngay tại chỗ.
+
+Đổi cách tính thì sửa `loadout-stats.ts` và `tests/loadout-stats.test.ts`.
 
 ## Cảnh báo build không hợp tướng: `@aov/ui/lib/build-fit`
 
@@ -86,7 +112,7 @@ hiện lại. Đổi ngưỡng hay thêm luật thì sửa `build-fit.ts` và `p
 
 | Nơi | Ngọc | Trang bị | Phù hiệu | Cảnh báo |
 |---|---|---|---|---|
-| Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-model.ts` | `EnchantmentSetBuilder` (dùng chung) | `build-fit.tsx` |
+| Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-bench.tsx`, `build-model.ts` | `EnchantmentSetBuilder` (dùng chung) | `build-fit.tsx` |
 | Admin, "Bộ đề cử" | `build-arcana-page.tsx` | `build-card.tsx` | `EnchantmentSetBuilder` (dùng chung) | `build-card.tsx`, `use-build-fit.ts` |
 | Admin, phần ghi trận | `arcana-editor.tsx`, `model/loadout.ts` | `item-picker.tsx`, `build-path.tsx`, `model/build.ts` | `enchantment-editor.tsx` | `pages/tools/seat-fit.tsx` |
 | Stream, xem build | `lib/build-view.ts` | `lib/build-view.ts` | | |

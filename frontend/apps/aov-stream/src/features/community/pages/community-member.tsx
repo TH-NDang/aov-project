@@ -25,6 +25,8 @@ import { useProfileCard } from "../../../lib/profile-cards"
 import { initials, type ProfileCard } from "../../../lib/profile-model"
 import { FollowMemberButton, FollowsSheet, type FollowSide } from "../components/member-follows"
 import { MemberComments, MemberLikes, MemberPosts } from "../components/member-lists"
+import { MemberPages } from "../components/member-pages"
+import { Tip } from "../../../components/stream-tip"
 import "../components/community.css"
 import "./community-member.css"
 
@@ -48,8 +50,6 @@ export function CommunityMemberPage() {
   const { id = "" } = useParams()
   const { text } = useStreamLocale()
   const [params, setParams] = useSearchParams()
-  const requested = params.get("tab") as MemberTab | null
-  const tab = memberTabs.some(([value]) => value === requested) ? requested! : "posts"
   const session = useCommunitySession()
   const signedIn = session.status === "authenticated"
   const member = useQuery({
@@ -59,6 +59,9 @@ export function CommunityMemberPage() {
   })
   const name = member.data?.name
   const mine = useOwnMemberPage(member.data?.id)
+  // Someone who only comments opens at their comments; an empty list of posts says nothing about them.
+  const first: MemberTab = !mine && member.data?.posts === 0 && member.data.comments > 0 ? "comments" : "posts"
+  const tab = memberTabs.find(([value]) => value === params.get("tab"))?.[0] ?? first
   // On a phone the page stands on its own: back, the title the owner chose ("personal centre"), and the page's menu.
   const bar = (
     <PageBar
@@ -106,7 +109,7 @@ export function CommunityMemberPage() {
                     key={value}
                     type="button"
                     aria-current={tab === value ? "page" : undefined}
-                    onClick={() => setParams(value === "posts" ? {} : { tab: value }, { replace: true })}
+                    onClick={() => setParams(value === first ? {} : { tab: value }, { replace: true })}
                   >
                     <StreamIcon name={icon} size={16} />
                     {text(...label)}
@@ -114,11 +117,11 @@ export function CommunityMemberPage() {
                 ))}
               </nav>
               {tab === "comments" ? (
-                <MemberComments member={member.data} />
+                <MemberComments member={member.data} mine={mine} />
               ) : tab === "likes" ? (
-                <MemberLikes member={member.data} />
+                <MemberLikes member={member.data} mine={mine} />
               ) : (
-                <MemberPosts member={member.data} />
+                <MemberPosts member={member.data} mine={mine} />
               )}
             </MemberBody>
           )}
@@ -140,13 +143,16 @@ function useOwnMemberPage(memberId: string | undefined) {
   return !!memberId && own.data?.id === memberId
 }
 
-/** The head, then the tabs and their list. */
+/** The head and the pages the member follows, then the tabs and their list. */
 function MemberBody({ member, mine, children }: { member: CommunityMember; mine: boolean; children: ReactNode }) {
   const card = useProfileCard(member.profileKey)
+  const [follows, setFollows] = useState<FollowSide | null>(null)
   return (
     <>
-      <MemberHead member={member} card={card.data ?? null} mine={mine} />
+      <MemberHead member={member} card={card.data ?? null} mine={mine} openFollows={setFollows} />
+      <MemberPages member={member} more={() => setFollows("pages")} />
       {children}
+      <FollowsSheet member={member} side={follows} onClose={() => setFollows(null)} />
     </>
   )
 }
@@ -158,8 +164,17 @@ function MemberBody({ member, mine, children }: { member: CommunityMember; mine:
  * open their lists. On their own page Follow becomes "Edit profile" and the cover offers to change it. On a phone ⋯ is
  * in the page's bar and Follow is a small flat plus.
  */
-function MemberHead({ member, card, mine }: { member: CommunityMember; card: ProfileCard | null; mine: boolean }) {
-  const [lists, setLists] = useState<FollowSide | null>(null)
+function MemberHead({
+  member,
+  card,
+  mine,
+  openFollows,
+}: {
+  member: CommunityMember
+  card: ProfileCard | null
+  mine: boolean
+  openFollows: (side: FollowSide) => void
+}) {
   const { text, languageTag } = useStreamLocale()
   const timeZone = useUserTimeZone()
   const compact = usePageLayout() === "compact"
@@ -183,9 +198,11 @@ function MemberHead({ member, card, mine }: { member: CommunityMember; card: Pro
           <h1 className="cp-member-name">
             <span>{member.name}</span>
             {region && (
-              <span className="cp-member-flag" title={region} role="img" aria-label={region}>
-                <RegionMark code={member.region} size={22} />
-              </span>
+              <Tip label={region}>
+                <span className="cp-member-flag" role="img" aria-label={region}>
+                  <RegionMark code={member.region} size={22} />
+                </span>
+              </Tip>
             )}
           </h1>
           {biography ? (
@@ -225,7 +242,7 @@ function MemberHead({ member, card, mine }: { member: CommunityMember; card: Pro
             <dt>{text(...label)}</dt>
             <dd>
               {side ? (
-                <button type="button" aria-haspopup="dialog" onClick={() => setLists(side)}>
+                <button type="button" aria-haspopup="dialog" onClick={() => openFollows(side)}>
                   {value.toLocaleString(languageTag)}
                 </button>
               ) : (
@@ -235,7 +252,6 @@ function MemberHead({ member, card, mine }: { member: CommunityMember; card: Pro
           </div>
         ))}
       </dl>
-      <FollowsSheet member={member} side={lists} onClose={() => setLists(null)} />
     </header>
   )
 }

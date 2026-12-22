@@ -3,6 +3,7 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { BanSign } from "@aov/ui/components/draft-marks"
 import { MvpBadge } from "../../../components/mvp-badge"
 import { StreamImage } from "../../../components/stream-image"
+import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { FoundGame } from "../../../lib/finder-model"
 import { wonBy, type FeedBan, type FeedGame, type FeedHero, type FeedSide } from "../../../lib/game-feed"
@@ -11,7 +12,8 @@ import { matchRound } from "../../../lib/match-schedule"
 import { dayMonth } from "../../../lib/match-time"
 import { clock, unbroken } from "../../../lib/tournament-model"
 import { HeroPortrait } from "./hero-portrait"
-import { VictoryMark } from "./victory-mark"
+import { ResultMark } from "./result-mark"
+import { Tip } from "../../../components/stream-tip"
 import "./game-line.css"
 
 type Slot = "a" | "b"
@@ -32,14 +34,12 @@ function Picks({ game, side, slot, marked }: { game: FeedGame; side: FeedSide; s
       {side.picks.map(({ hero, playerId }) => {
         const mvp = !!playerId && playerId === game.mvpId
         return (
-          <span
-            key={hero.key}
-            title={mvp ? `${hero.name}, MVP` : hero.name}
-            data-marked={marked.some(({ key }) => key === hero.key) || undefined}
-          >
-            <HeroPortrait hero={hero} />
-            {mvp && <MvpBadge className="tn-line-mvp" label={text("MVP ván", "Game MVP")} />}
-          </span>
+          <Tip key={hero.key} label={mvp ? `${hero.name}, MVP` : hero.name}>
+            <span data-marked={marked.some(({ key }) => key === hero.key) || undefined}>
+              <HeroPortrait hero={hero} />
+              {mvp && <MvpBadge className="tn-line-mvp" label={text("MVP ván", "Game MVP")} compact inside />}
+            </span>
+          </Tip>
         )
       })}
       {Array.from({ length: blank }, (_, index) => (
@@ -60,9 +60,11 @@ function Bans({ bans, slot }: { bans: FeedBan[]; slot: Slot }) {
     >
       <BanSign className="tn-line-ban-sign" />
       {bans.map(({ hero }) => (
-        <span key={hero.key} title={hero.name}>
-          <HeroPortrait hero={hero} banned />
-        </span>
+        <Tip key={hero.key} label={hero.name} cut>
+          <span>
+            <HeroPortrait hero={hero} banned />
+          </span>
+        </Tip>
       ))}
     </span>
   )
@@ -96,10 +98,16 @@ function Team({
       <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
       <span className="tn-line-name">
         <span>
-          <strong title={team?.name}>{unbroken(name)}</strong>
-          {won && <VictoryMark className="tn-line-win" />}
+          <Tip label={team?.name} cut>
+            <strong>{unbroken(name)}</strong>
+          </Tip>
+          {won != null && <ResultMark won={won} className="tn-line-result" inside />}
         </span>
-        {note && <small title={note}>{note}</small>}
+        {note && (
+          <Tip label={note}>
+            <small>{note}</small>
+          </Tip>
+        )}
       </span>
     </span>
   )
@@ -107,8 +115,8 @@ function Team({
 
 /**
  * One game of a competition on a line, the side a list is about on the left: when it was played, both teams with their
- * picks, the game with its length. The team that won says so beside its name, with the cup, and the other steps back;
- * nothing else on the line tells the result. The heroes of a question stand out and the line says who played the one
+ * picks, the game with its length. Beside each name VICTORY or DEFEAT says how the team came out, and the loser steps
+ * back; nothing else on the line tells the result. The heroes of a question stand out and the line says who played the one
  * asked about; one ban asked
  * about is told under the team that made it, with its turn, and several are drawn at the sides that made them, so the
  * line says why it is here. The whole line opens the game. A line is as wide as the column it stands in: where both
@@ -158,7 +166,10 @@ export function GameLine({
           {!one && <Bans slot="a" bans={bans.a} />}
           <span className="tn-line-clock">
             <span>{text(`Ván ${game.number}`, `Game ${game.number}`)}</span>
-            <b>{game.seconds ? clock(game.seconds) : "–"}</b>
+            <b>
+              {game.seconds && <StreamIcon name="timer" size={13} />}
+              {game.seconds ? clock(game.seconds) : "–"}
+            </b>
           </span>
           {!one && <Bans slot="b" bans={bans.b} />}
         </span>

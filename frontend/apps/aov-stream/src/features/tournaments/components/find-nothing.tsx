@@ -48,7 +48,7 @@ export function FindNothing({ finder }: { finder: Finder }) {
       })}
       {anywhere > 0 && (
         <li>
-          <Link to={statsHref(data.view.id, { question, sort: order })} onClick={finder.follow}>
+          <Link to={statsHref(data.view.id, { part: "games", question, sort: order })} onClick={finder.follow}>
             {text(
               `Tính cả giải, có ${gamesText(anywhere, text, languageTag)}`,
               `In the whole tournament: ${gamesText(anywhere, text, languageTag)}`,

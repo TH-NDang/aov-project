@@ -3,21 +3,25 @@ import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { heroDetailQuery } from "../../lib/hero-api"
 import { useHeroForms } from "../../lib/hero-form-index"
 import { FIX_KIND, isCatalogFix, splitHeroFixes } from "../../lib/patch-fixes"
-import { changeKind } from "../../lib/published-change-subjects"
+import { updatedShop } from "../../lib/patch-shop"
+import { changedHeroArt, changeKind } from "../../lib/published-change-subjects"
+import { shopRole } from "../../lib/shop-roles"
 import {
   patchChangesQuery,
   testServerChangesQuery,
   type PatchChangeRow,
   type PatchRelease,
 } from "../../lib/updates-api"
-import { warehouseCatalogQuery, warehouseGroupsQuery } from "../../lib/warehouse-api"
-import { warehouseImage, type WarehouseKind } from "../../lib/warehouse-types"
+import { warehouseCatalogQuery, warehouseGroupsQuery, warehouseRemovedQuery } from "../../lib/warehouse-api"
+import { warehouseImage, warehouseName, type WarehouseEntry, type WarehouseKind } from "../../lib/warehouse-types"
+import { pathAtVersion } from "../../lib/test-build"
 import { warehousePath } from "../../lib/wiki-catalog"
 import { changeSetKind, parseChangeSummary } from "../../lib/wiki-change-format"
 import type { ChangeDomain } from "../../lib/wiki-patch-changes"
 import type { ArmoryEntry } from "./patch-armory"
 import type { FixEntry } from "./patch-fixes"
 import type { HeroEntry } from "./patch-hero-notes"
+import type { ShopMapGroup } from "./patch-shop-map"
 
 export const DOMAINS: { domain: ChangeDomain; title: [string, string]; tab?: WarehouseKind }[] = [
   { domain: "HERO", title: ["Tướng", "Heroes"] },
@@ -36,7 +40,8 @@ const shopGroupOf = (content: { categoryCode?: string | null; shopPositions?: { 
 /**
  * Everything the notes of one patch show, read from the patch's changes in each domain: its heroes as they were then
  * (as they are now for a patch still on test, ADR-052), its armory entries with their pictures, pages and shop groups,
- * and what it fixed. Each entry gets a place on the page of its own.
+ * and what it fixed. Each entry gets a place on the page of its own. The pages of a patch still on test open at that
+ * patch, so they show its numbers; what it takes out of the shop opens as it is today.
  */
 export function usePatchNotes(release: PatchRelease, testServer: boolean) {
   const scope = useWikiContext()
@@ -52,6 +57,8 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
   // A released patch draws its heroes and armory as they were then; a patch still on test, as they are today.
   const drawn = testServer || !!variant
   const asOf = testServer ? {} : { seasonId: variant?.seasonId, patchVariantId: release.variantId }
+  const pageOf = (path: string, removed = false) =>
+    href(testServer && !removed ? pathAtVersion(path, { patchVariantId: release.variantId }) : path)
   // Fixes are read apart from the balance changes: `rows` holds what the section shows, `fixes` what moves to the end.
   const sections = DOMAINS.map((domain, index) => {
     const all = results[index].data ?? []
@@ -74,25 +81,41 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       enabled: !!section.tab && drawn && section.all.length > 0,
     })),
   })
+  // An entry this update took out of the game is in no armory after it; the list of removed entries still draws it,
+  // as it stands today, also for an old patch the version picker does not offer.
+  const removedLists = useQueries({
+    queries: shelved.map((section) => ({
+      ...warehouseRemovedQuery(section.tab ?? "items", { region: scope.region, locale: scope.locale }),
+      enabled: !!section.tab && section.all.some((row) => changeKind(row) === "REMOVED"),
+    })),
+  })
   const itemSection = sections.find((section) => section.domain === "ITEM")
   const shopGroups = useQuery({ ...warehouseGroupsQuery("items", scope.locale), enabled: !!itemSection?.rows.length })
   const catalogEntry = (domain: ChangeDomain, row: PatchChangeRow) => {
     const id = row.subject?.id ?? row.spellId
     const index = shelved.findIndex((section) => section.domain === domain)
-    return id && index >= 0 ? catalogs[index]?.data?.find((item) => item.id === id) : undefined
+    if (!id || index < 0) return undefined
+    return (
+      catalogs[index]?.data?.find((item) => item.id === id) ?? removedLists[index]?.data?.find((item) => item.id === id)
+    )
   }
+  // An entry that is not out yet is in no armory, so its change brings the picture along.
+  const armoryImage = (row: PatchChangeRow, entry: WarehouseEntry | undefined) =>
+    (entry && warehouseImage(entry)) ?? row.subject?.icon?.currentVersion?.url
 
   const heroSection = sections.find((section) => section.domain === "HERO")
   const heroRows = heroSection?.all ?? []
   // The hero as of this update gives its name and pictures, names its skills and tells how many levels each has.
   // Each is read straight from the row's hero, without waiting for the whole hero list.
   const heroIds = [...new Set(heroRows.flatMap((row) => (row.heroId ? [row.heroId] : [])))]
+  // A hero the patch on test brings in can only be read at that patch, once its profile is published for it.
+  const introduced = new Set(heroRows.flatMap((row) => (testServer && row.introducesHero ? [row.heroId] : [])))
   const details = useQueries({
     queries: heroIds.map((heroId) => ({
       ...heroDetailQuery(heroId, {
         region: scope.region,
         locale: scope.locale,
-        ...asOf,
+        ...(introduced.has(heroId) ? { patchVariantId: release.variantId } : asOf),
         includeUnscoped: false,
       }),
       enabled: drawn,
@@ -114,9 +137,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       hero,
       settled: !read || !read.isPending,
       name: hero?.content.profile?.name ?? titleCase(row.heroCode ?? ""),
-      image: hero?.media.HEAD?.currentVersion?.url ?? hero?.media.PORTRAIT?.currentVersion?.url,
-      portrait: hero?.media.PORTRAIT?.currentVersion?.url,
-      splash: hero?.media.SPLASH?.currentVersion?.url,
+      ...changedHeroArt(row, hero?.media),
     }
   }
   // A hero with forms (ADR-024): each form is a card of its own under its full name and with its own pictures, as
@@ -127,10 +148,10 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
     const shared = forms.isHolder(row.heroId)
     const formed = !!forms.holderIdOf(row)
     const own = changeSetKind(row)
-    const path = formed ? forms.pathOf(row) : null
+    const path = formed ? forms.pathOf(row) : look.hero ? `/hero/${look.hero.code}` : null
     return {
       ...look,
-      ...(shared ? { image: undefined, portrait: undefined, splash: undefined } : {}),
+      ...(shared ? { image: undefined, splash: undefined } : {}),
       name: formed ? forms.nameOf(row) || look.name : look.name,
       key: String(row.id ?? index),
       id: place(`patch-hero-${row.heroCode ?? index}`),
@@ -138,7 +159,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       kind: own === "RELEASE" ? forms.kindOf(row) : own,
       launch: forms.launchOf(row),
       summary: parseChangeSummary(row.summary).text,
-      page: path ? href(path) : undefined,
+      page: path ? pageOf(path) : undefined,
       shared,
       holder: forms.holderIdOf(row),
       formOrder: forms.formOrderOf(row),
@@ -155,17 +176,54 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       entries: section.rows.map((row, index): ArmoryEntry => {
         const entry = catalogEntry(section.domain, row)
         const target = row.subject?.id ?? row.spellId
+        const kind = changeKind(row)
         return {
           id: place(`${section.id}-${row.subject?.code ?? row.code ?? index}`),
           name: row.subject?.displayName ?? row.name ?? row.subject?.code ?? row.code ?? "",
-          kind: changeKind(row),
-          image: entry && warehouseImage(entry),
-          page: target && section.tab ? href(warehousePath(section.tab, target)) : null,
-          category: entry?.kind === "items" ? shopGroupOf(entry.content) : null,
+          kind,
+          image: armoryImage(row, entry),
+          page: target && section.tab ? pageOf(warehousePath(section.tab, target), kind === "REMOVED") : null,
+          category:
+            entry?.kind === "items"
+              ? shopGroupOf(entry.content)
+              : (row.subject?.shopPositions?.[0]?.categoryCode ?? null),
+          place: row.subject?.shopPositions?.[0] ?? null,
           row,
         }
       }),
     }))
+
+  // The shop as this patch leaves it, drawn from today's: only a patch still on test says where its items stand.
+  const items = catalogs[shelved.findIndex((section) => section.domain === "ITEM")]?.data ?? []
+  const itemEntries = armory.find((section) => section.domain === "ITEM")?.entries ?? []
+  const entryOf = new Map(itemEntries.map((entry) => [entry.row.subject?.id, entry]))
+  const soldItem = new Map(items.map((item) => [item.id, item]))
+  const shop: ShopMapGroup[] = !items.length
+    ? []
+    : updatedShop(
+        items.map((item) => ({ id: item.id, places: item.kind === "items" ? (item.content.shopPositions ?? []) : [] })),
+        itemEntries.flatMap((entry) =>
+          entry.row.subject
+            ? [{ id: entry.row.subject.id, kind: entry.kind, places: entry.row.subject.shopPositions }]
+            : [],
+        ),
+        (shopGroups.data ?? []).map((group) => group.code),
+      ).map(({ category, columns, added }) => ({
+        category,
+        added: added.length,
+        columns: columns.map((cells) =>
+          cells.map((ids) =>
+            ids.map((id) => {
+              const item = soldItem.get(id)
+              const entry = entryOf.get(id)
+              const sold = entry?.row.subject?.shopPositions?.find((place) => place.categoryCode === category)
+              return added.includes(id) && entry
+                ? { id, name: entry.name, image: entry.image, entryId: entry.id, role: shopRole(sold?.variant) }
+                : { id, name: item ? warehouseName(item, scope.locale) : "", image: item && warehouseImage(item) }
+            }),
+          ),
+        ),
+      }))
 
   const fixes = sections.flatMap((section) =>
     section.fixes.map((row, index): FixEntry => {
@@ -175,7 +233,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
           ...look,
           id: place(`patch-fix-${row.heroCode ?? index}`),
           kind: FIX_KIND,
-          page: look.hero ? href(`/hero/${look.hero.code}`) : null,
+          page: look.hero ? pageOf(`/hero/${look.hero.code}`) : null,
           row,
         }
       }
@@ -185,8 +243,8 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
         id: place(`patch-fix-${row.subject?.code ?? row.code ?? index}`),
         name: row.subject?.displayName ?? row.name ?? row.subject?.code ?? row.code ?? "",
         kind: FIX_KIND,
-        image: entry && warehouseImage(entry),
-        page: target && section.tab ? href(warehousePath(section.tab, target)) : null,
+        image: armoryImage(row, entry),
+        page: target && section.tab ? pageOf(warehousePath(section.tab, target)) : null,
         domainLabel: text(...section.title),
         row,
       }
@@ -206,6 +264,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
     heroes,
     sharedSummary,
     armory,
+    shop,
     shopGroups: shopGroups.data ?? [],
     fixes,
     recordedSource,

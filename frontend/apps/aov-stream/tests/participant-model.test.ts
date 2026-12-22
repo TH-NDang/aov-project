@@ -1,7 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionView } from "@aov/community-contracts"
-import { personProfile, playerProfile, playerStints, teamPlace, teamProfile } from "../src/lib/participant-model.ts"
+import {
+  listedShortNames,
+  personProfile,
+  playerProfile,
+  playerStints,
+  teamPlace,
+  teamProfile,
+} from "../src/lib/participant-model.ts"
 import { competition, loserOf, on, stage, winnerOf } from "./fixtures/competition.ts"
 
 const season = (id: string, year: number, tournament: object = {}) =>
@@ -108,4 +115,21 @@ test("a person's roles come from the staff of a team and from the broadcast", ()
   assert.deepEqual(profile.roles, ["COACH", "GUEST_ANALYST"])
   assert.deepEqual(profile.seasons[0]!.roles[0], { role: "COACH", title: "Assistant coach" })
   assert.equal(profile.seasons[0]!.team?.shortName, "A")
+})
+
+test("a list of teams goes by short names, telling apart two that share one by the words one adds", () => {
+  const names = listedShortNames([
+    { id: "dcg", name: "Deep Cross Gaming", shortName: "DCG" },
+    { id: "dcg-w", name: "Deep Cross Gaming Nữ", shortName: "DCG" },
+    { id: "sgp", name: "Saigon Phantom", shortName: "SGP" },
+    { id: "other", name: "Some Other Team", shortName: "SGP" },
+    { id: "one", name: "ONE Team", shortName: null },
+  ])
+  assert.deepEqual(Object.fromEntries(names), {
+    dcg: "DCG",
+    "dcg-w": "DCG Nữ",
+    sgp: "SGP",
+    other: "Some Other Team",
+    one: "ONE Team",
+  })
 })

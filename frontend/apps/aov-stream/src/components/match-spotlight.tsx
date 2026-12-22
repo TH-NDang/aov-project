@@ -1,3 +1,4 @@
+import { MaybeLogos } from "./maybe-logos"
 import { Link } from "react-router"
 import { MatchTime } from "./match-time"
 import { Stage } from "./stage"
@@ -11,6 +12,7 @@ import { matchRound, matchSides, type MatchSide } from "../lib/match-schedule"
 import { useNow } from "../lib/use-now"
 import "./match-spotlight.css"
 import { BestOf } from "./abbr"
+import { Tip } from "./stream-tip"
 
 function Side({ team }: { team: MatchSide }) {
   return (
@@ -18,11 +20,13 @@ function Side({ team }: { team: MatchSide }) {
       {team.known ? (
         <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
       ) : (
-        <span className="tn-spot-blank" aria-hidden="true" />
+        <MaybeLogos teams={team.maybe} className="tn-spot-blank" />
       )}
-      <strong title={team.fullName}>
-        {team.known ? <TeamName wide={team.fullName} compact={team.brief} /> : team.brief}
-      </strong>
+      <Tip label={team.fullName} cut>
+        <strong>
+          {team.known ? <TeamName team={{ name: team.fullName, shortName: team.brief }} bare /> : team.brief}
+        </strong>
+      </Tip>
     </span>
   )
 }

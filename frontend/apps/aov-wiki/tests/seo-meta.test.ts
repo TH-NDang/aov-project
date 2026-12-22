@@ -105,15 +105,24 @@ test("hero artwork prefers the widest image and falls back to the site logo only
   assert.equal(image({}), DEFAULT_IMAGE.url)
 })
 
-test("an item page previews the item's own icon with its real size on a small card", () => {
+test("an item page previews a card drawn of the item, which the apps show large", () => {
   const meta = warehouseEntryMeta("items", item, "vi-VN")
   assert.equal(meta.title, "Áo choàng — Trang bị Liên Quân | AOV WiKi")
   assert.equal(meta.path, "/warehouse/items/ao-choang")
   assert.equal(meta.description, "Áo choàng: Trang bị trong Liên Quân Mobile. Làm chậm. +200 Giáp +800 Máu")
   const tags = headTags(meta, SITE)
-  assert.equal(attribute(tags, "og:image"), "https://cdn.test/ao.png")
-  assert.equal(attribute(tags, "og:image:width"), "100")
-  assert.equal(attribute(tags, "twitter:card"), "summary")
+  assert.match(
+    attribute(tags, "og:image") ?? "",
+    /^https:\/\/wiki\.example\.test\/share\/entry\/items\/vi\/ao-choang\.jpg\?v=\w+$/,
+  )
+  assert.equal(attribute(tags, "og:image:width"), "1200")
+  assert.equal(attribute(tags, "og:image:height"), "630")
+  assert.equal(attribute(tags, "twitter:card"), "summary_large_image")
+})
+
+test("an item page keeps the item's own icon as the picture of its structured data", () => {
+  const meta = warehouseEntryMeta("items", item, "vi-VN")
+  assert.equal(meta.image?.url, "https://cdn.test/ao.png")
 })
 
 test("a page names its internal path whatever the language, and browsing scope never changes it", () => {

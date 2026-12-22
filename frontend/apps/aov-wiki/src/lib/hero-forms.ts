@@ -1,6 +1,7 @@
 import { keepFormsTogether } from "@aov/ui/lib/hero-form-changes"
 import type { HeroDetail, HeroFormDetail, HeroListForm, HeroListItem } from "./hero-api"
 import type { HeroRole } from "./hero-classifications"
+import { heroRuns, type HeroSort, type OrderedHero } from "./hero-order.ts"
 import type { WikiCatalogScope } from "./wiki-catalog"
 
 /**
@@ -90,12 +91,18 @@ export function heroAtPatch(current: HeroDetail, past: HeroDetail): HeroDetail {
     ...current,
     ...skillsOf(current, past),
     context: past.context,
-    laterObservation: past.laterObservation,
+    ...notesOf(past),
     forms: current.forms?.map((form) => {
       const old = pastForms.get(form.formKey)
-      return old ? { ...form, ...skillsOf(form, old), laterObservation: old.laterObservation } : form
+      return old ? { ...form, ...skillsOf(form, old), ...notesOf(old) } : form
     }),
   }
+}
+
+/** What the answer says of its own ability text at the version read: worked back from the notes, or behind them. */
+function notesOf(past: Pick<HeroDetail, "laterObservation" | "derivedSkillText" | "skillTextBehind">) {
+  const { laterObservation, derivedSkillText, skillTextBehind } = past
+  return { laterObservation, derivedSkillText, skillTextBehind }
 }
 
 function skillsOf<T extends Pick<HeroDetail, "content" | "skillMedia" | "skillStateMedia">>(current: T, past: T) {
@@ -153,6 +160,16 @@ export function libraryHeroes(heroes: readonly HeroListItem[]): HeroListItem[] {
 }
 
 /**
+ * The hero an address of the Build page names. A build is for one form of a hero with forms (ADR-024), so the code of
+ * the hero holding them names its first form.
+ */
+export function buildHeroOf(heroes: readonly HeroListItem[], name?: string): HeroListItem | undefined {
+  const library = libraryHeroes(heroes)
+  const holder = heroes.find((hero) => hero.forms?.length && (hero.code === name || hero.id === name))
+  return library.find((hero) => (holder ? hero.id === holder.forms![0]!.id : namesHero(hero, name)))
+}
+
+/**
  * A list of heroes, some of them forms standing on their own, with each hero's forms next to each other in the game's
  * order, where the first of them stands (owner 11/12/2026).
  */
@@ -162,4 +179,25 @@ export function formsTogether<T extends Pick<HeroListItem, "holderId" | "formOrd
     (hero) => hero.holderId,
     (hero) => hero.formOrder ?? 0,
   )
+}
+
+/**
+ * The orders where each form keeps its own place instead of standing next to the other forms: the ones that rank heroes
+ * by strength, and the release order, whose dates must read newest first (Flowborn's mage form came out after its
+ * marksman form, owner 14/12/2026).
+ */
+const OWN_PLACE_SORTS: readonly HeroSort[] = ["tier", "winRate", "release"]
+
+/**
+ * The runs of the library, with a hero's forms next to each other inside a run where the first of them stands, except in
+ * the orders above.
+ */
+export function libraryRuns<Hero extends OrderedHero & Pick<HeroListItem, "holderId" | "formOrder">>(
+  heroes: readonly Hero[],
+  sort: HeroSort,
+  options: Parameters<typeof heroRuns>[2],
+) {
+  const runs = heroRuns(heroes, sort, options)
+  if (OWN_PLACE_SORTS.includes(sort)) return runs
+  return runs.map((run) => ({ ...run, heroes: formsTogether(run.heroes) }))
 }

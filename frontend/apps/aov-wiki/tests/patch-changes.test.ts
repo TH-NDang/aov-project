@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { changedSubjects, publishedNotesForSubject } from "../src/lib/published-change-subjects.ts"
+import { changedHeroArt, changedSubjects, publishedNotesForSubject } from "../src/lib/published-change-subjects.ts"
 
 test("catalog baselines do not create a changed patch or a row above the catalog", () => {
   const item = { id: "blade", code: "blade", displayName: "Blade" }
@@ -46,4 +46,16 @@ test("entry updates show only its published gameplay notes and sourced legacy re
     ),
     [note, removal],
   )
+})
+
+test("a hero that is not out yet is drawn with the pictures its change carries", () => {
+  const picture = (url: string) => ({ currentVersion: { url } })
+  const row = { media: { HEAD: picture("draft-head"), PORTRAIT: picture("draft-card"), SPLASH: picture("draft-art") } }
+  assert.deepEqual(changedHeroArt(row), { image: "draft-head", portrait: "draft-card", splash: "draft-art" })
+  assert.deepEqual(changedHeroArt(row, { PORTRAIT: picture("card") }), {
+    image: "card",
+    portrait: "card",
+    splash: undefined,
+  })
+  assert.deepEqual(changedHeroArt({}), { image: undefined, portrait: undefined, splash: undefined })
 })

@@ -15,7 +15,7 @@ import {
   momentAt,
   objectiveIcons,
   objectsIn,
-  phases,
+  placeCallouts,
   railAt,
   railTime,
   resolveRef,
@@ -136,10 +136,22 @@ test("the clock passes each mark of the timeline once and never going back", () 
   )
   assert.deepEqual(crossed(map.tempo, 260, 100), [])
   assert.equal(momentAt(map.tempo, 200)?.seconds, 120)
-  assert.deepEqual(phases(map.tempo, 540), [
-    { name: "Đầu trận", from: 0, to: 240 },
-    { name: "Giữa trận", from: 240, to: 540 },
-  ])
+})
+
+test("a callout stands on the marker it names, and stays where it is when none is near", () => {
+  const near = { label: "Caesar tiến hóa", objectCode: "caesar-hac-am", x: 30, y: 31 }
+  const far = { label: "Caesar", objectCode: "caesar", x: 60, y: 80 }
+  const keyed = { label: "Trụ", objectCode: "tru-ngoai", spotKey: "do-giua", x: 40, y: 58 }
+  const free = { label: "Kết thúc bảo hộ rừng", x: 20, y: 28 }
+  assert.deepEqual(
+    placeCallouts(map, [near, far, keyed, free]).map(({ x, y, ref }) => [x, y, ref]),
+    [
+      [32.9, 28.1, "caesar"],
+      [60, 80, null],
+      [60.9, 41.7, "tru-ngoai.do-giua"],
+      [20, 28, null],
+    ],
+  )
 })
 
 test("a lane named after a hero lane wears that lane's mark", () => {

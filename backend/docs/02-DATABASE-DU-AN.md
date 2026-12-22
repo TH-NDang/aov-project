@@ -791,8 +791,8 @@ lưu ở đây.
 | id | UUID PK |
 | hero_id | UUID NOT NULL, FK → `hero.hero(id)` |
 | kind | VARCHAR(16): `RELEASE`, `REPLACED`, `RENAMED`, `NEW_LOOK`, `MOMENT` |
-| happened_on | DATE NOT NULL — ngày 1 của tháng hoặc năm khi chỉ biết tới tháng, năm |
-| date_precision | VARCHAR(8): `DAY`, `MONTH`, `YEAR` |
+| happened_on | DATE NULL — ngày 1 của tháng hoặc năm khi chỉ biết tới tháng, năm; chỉ `NEW_LOOK` được để trống (migration `V116`) |
+| date_precision | VARCHAR(8) NULL: `DAY`, `MONTH`, `YEAR`; trống khi và chỉ khi `happened_on` trống |
 | patch_variant_id | UUID NULL — patch của dấu ấn, logical ref |
 | former_name | VARCHAR(80) NULL — bắt buộc với `REPLACED`, `RENAMED` và chỉ với hai loại này |
 | source_url | TEXT NULL, tối đa 2048 ký tự |
@@ -803,7 +803,8 @@ lưu ở đây.
 
 `hero.hero_history_text`: lời của dấu ấn, một dòng mỗi ngôn ngữ, PK `(entry_id, locale)`, `title` 1–120 ký tự, `body`
 tối đa 2000 ký tự. `hero.hero_history_image`: ảnh của dấu ấn theo thứ tự `position`, `asset_id` (logical ref tới
-`media.media_asset`, không trùng trong một dấu ấn) và `label` tối đa 80 ký tự. Hai bảng xóa theo dấu ấn
+`media.media_asset`, không trùng trong một dấu ấn), `label` tối đa 80 ký tự và `skin_key` tối đa 64 ký tự, là trang
+phục của chính tướng mà ảnh thể hiện (ứng dụng kiểm tra với `hero.hero_skin`, `V117`). Hai bảng xóa theo dấu ấn
 (`ON DELETE CASCADE`).
 
 ### Ngày ra mắt của tướng và trang phục
@@ -845,6 +846,38 @@ sau).
 PK `(release_id, position)`. Wiki chỉ hiện nguồn đầu tiên không phải `CROSS_CHECK`.
 
 `UNIQUE(hero_id, asset_id)`. Sửa và xóa được; xóa chỉ bỏ liên kết, ảnh vẫn ở media.
+
+### Dòng hiệu ứng của trang phục
+
+`hero.hero_skin_feature_list` (migration `V118`, [ADR-064](adr/ADR-064-dong-hieu-ung-trang-phuc.md)): các dòng mà bảng
+chi tiết trang phục trong game liệt kê (hiệu ứng chiêu, âm thanh, lồng tiếng, bối cảnh, biến về, khung viền…), mỗi
+trang phục một danh sách cho mỗi thị trường. Giống ngày ra mắt, đây là dữ liệu biên tập theo game: sửa là có hiệu lực
+ngay, không đi theo patch.
+
+| Column | Type |
+|---|---|
+| id | UUID PK |
+| hero_id, skin_key | UUID, VARCHAR(64) NOT NULL — FK `(hero_id, skin_key)` → `hero.hero_skin` |
+| region_code | VARCHAR(16) NOT NULL — mã thị trường (`VN`, `TW`…), chữ in hoa (CHECK) |
+| lock_version | BIGINT NOT NULL — client thấy là `version` / `expectedVersion` |
+| created_at, updated_at | TIMESTAMPTZ |
+| updated_by_issuer, updated_by_subject | TEXT |
+
+`UNIQUE (hero_id, region_code, skin_key)`: một danh sách cho mỗi trang phục và thị trường; Wiki đọc mọi danh sách của
+một tướng trong một thị trường qua chính ràng buộc này. Sửa ghi audit `HERO_SKIN_FEATURES_*` (aggregate
+`HERO_SKIN_FEATURES`, làm mới cache danh mục).
+
+`hero.hero_skin_feature_line`: các dòng theo thứ tự game hiện, xóa theo danh sách (`ON DELETE CASCADE`).
+
+| Column | Type |
+|---|---|
+| list_id | UUID NOT NULL, FK → `hero.hero_skin_feature_list(id)` |
+| position | INTEGER NOT NULL ≥ 0 |
+| kind | VARCHAR(16) NULL — icon trước dòng: `SKILL`, `SOUND`, `VOICE`, `SCENE`, `RECALL`, `FRAME`, `SPARKLE`, `DANCER`, `MASKS`, `LOOK`, `STAR`, `SHADES`, `BURST`, `POSE`, `WINGS`, `MONSTER`; null là dòng tiêu đề game viết không kèm icon (tên trang phục Quán quân) |
+| text | VARCHAR(200) NOT NULL — chữ của dòng, không rỗng (CHECK) |
+
+PK `(list_id, position)`. `V119` nạp sẵn dòng của 327 trang phục Việt Nam đọc từ ảnh chụp game ngày 17/12/2026; chỉ
+nạp cho trang phục có thật và chưa có danh sách.
 
 ---
 

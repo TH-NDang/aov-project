@@ -21,6 +21,9 @@
   padding: 9%;
   object-fit: contain;
 }
+.pm[data-pending] {
+  background: var(--hub-raised);
+}
 .pm[data-initials] {
   background: linear-gradient(
     160deg,

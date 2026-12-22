@@ -112,6 +112,31 @@ class MergedTest(unittest.TestCase):
         self.assertEqual(content["sides"][1]["bans"], [{"id": "b1", "name": "Keera"}])
         self.assertNotIn("bans", content["sides"][0])
 
+    def test_end_of_game_stats_fill_a_side_and_the_seat_of_the_player_named(self):
+        fills = {"sideStats": [{"side": "BLUE", "stats": {"kills": 8, "gold": 47942, "bosses": None}}],
+                 "playerStats": [{"side": "BLUE", "playerId": "p2", "stats": {"kills": 2, "damageDealt": None}},
+                                 {"side": "RED", "playerId": "p2", "stats": {"kills": 5}}]}
+
+        content, done = merged(game(), fills)
+
+        self.assertEqual(done, ["sideStats", "playerStats"])
+        self.assertEqual(content["sides"][0]["stats"], {"kills": 8, "gold": 47942})
+        self.assertEqual(content["sides"][0]["participants"][1]["stats"], {"kills": 2})
+        self.assertNotIn("stats", content["sides"][1]["participants"][0])
+
+    def test_stats_already_recorded_stay(self):
+        recorded = game()
+        recorded["sides"][0]["stats"] = {"kills": 9}
+        recorded["sides"][0]["participants"][1]["stats"] = {"deaths": 1}
+        fills = {"sideStats": [{"side": "BLUE", "stats": {"kills": 8}}],
+                 "playerStats": [{"side": "BLUE", "playerId": "p2", "stats": {"kills": 2}}]}
+
+        content, done = merged(recorded, fills)
+
+        self.assertEqual(done, [])
+        self.assertEqual(content["sides"][0]["stats"], {"kills": 9})
+        self.assertEqual(content["sides"][0]["participants"][1]["stats"], {"deaths": 1})
+
 
 def step(item, at, replaces=None, parts=None):
     return {"item": {"id": item}, "atSeconds": at, "replaces": [{"id": r} for r in replaces or []],
@@ -160,6 +185,12 @@ class FitDraftTest(unittest.TestCase):
 
         self.assertEqual([t["atSecond"] for t in fitted["turns"]], [110, 140, None])
 
+    def test_a_lock_without_a_start_stays_and_clears_the_seconds(self):
+        fitted = fit_draft(draft(110, 120, 130, start=None, locked=400), 1200, game()["sides"])
+
+        self.assertEqual((fitted["startSecond"], fitted["lockedSecond"]), (None, 400))
+        self.assertEqual([t["atSecond"] for t in fitted["turns"]], [None, None, None])
+
     def test_marks_after_the_game_start_clear_the_seconds(self):
         fitted = fit_draft(draft(110, 120, 130, start=1300, locked=1400), 1200, game()["sides"])
 
@@ -177,3 +208,52 @@ class FitDraftTest(unittest.TestCase):
         d["turns"][1]["hero"] = None
 
         self.assertIsNone(fit_draft(d, 1200, game()["sides"]))
+
+
+SPAN = {"startSecond": 100, "lockedSecond": 300, "turns": []}
+
+
+class DraftReadAtItsEndTest(unittest.TestCase):
+    def test_its_span_fills_a_draft_without_marks(self):
+        content, done = merged(game(sourceTimestampSeconds=1200), {"draft": SPAN})
+
+        self.assertEqual(done, ["draftSpan"])
+        self.assertEqual(content["draft"], SPAN)
+
+    def test_its_span_leaves_marks_already_recorded(self):
+        recorded = game(draft={"startSecond": 50, "lockedSecond": 90, "turns": []})
+
+        content, done = merged(recorded, {"draft": SPAN})
+
+        self.assertEqual(done, [])
+        self.assertEqual(content, recorded)
+
+    def test_a_span_locked_after_the_game_starts_is_not_filled(self):
+        content, done = merged(game(sourceTimestampSeconds=250), {"draft": SPAN})
+
+        self.assertEqual(done, [])
+
+    def test_a_lock_without_its_start_fills_a_draft_without_marks(self):
+        lock = {"startSecond": None, "lockedSecond": 300, "turns": []}
+
+        content, done = merged(game(sourceTimestampSeconds=1200), {"draft": lock})
+
+        self.assertEqual(done, ["draftSpan"])
+        self.assertEqual(content["draft"], lock)
+
+    def test_its_bans_fill_a_side_without_bans_but_no_hero_of_the_game(self):
+        bans = [{"side": "RED", "heroes": [{"id": "h1"}, {"id": "b1"}, {"id": "b2"}]}]
+
+        content, done = merged(game(), {"bans": bans})
+
+        self.assertEqual(done, ["readBans"])
+        self.assertEqual(content["sides"][1]["bans"], [{"id": "b1"}, {"id": "b2"}])
+
+    def test_its_bans_leave_a_side_with_bans(self):
+        recorded = game()
+        recorded["sides"][1]["bans"] = [{"id": "b9"}]
+
+        content, done = merged(recorded, {"bans": [{"side": "RED", "heroes": [{"id": "b1"}]}]})
+
+        self.assertEqual(done, [])
+        self.assertEqual(content["sides"][1]["bans"], [{"id": "b9"}])

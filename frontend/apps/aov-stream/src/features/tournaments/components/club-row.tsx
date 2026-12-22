@@ -1,17 +1,15 @@
 import { Link } from "react-router"
-import type { CompetitionView } from "@aov/community-contracts"
 import { BanSign } from "@aov/ui/components/draft-marks"
 import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { clubBans, clubHeroes, seasonMarks, seasonStages } from "../../../lib/club-model"
-import { gamesText, ofMatches, recordText, score } from "../../../lib/feed-words"
-import { stageName } from "../../../lib/match-labels"
-import { ENOUGH_FOR_SHARE, shareWords } from "../../../lib/shares"
+import { Tip } from "../../../components/stream-tip"
+import { TeamName } from "../../../components/team-name"
+import { clubBans, clubHeroes } from "../../../lib/club-model"
+import { gamesText, ofMatches, recordText } from "../../../lib/feed-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { teamMatches, teamTally, type TeamRecord } from "../../../lib/team-draft-model"
-import { GameMarks } from "./game-marks"
+import { ClubStages } from "./club-stages"
 import { HeroPortrait } from "./hero-portrait"
 import type { StatsData } from "./stats-data"
 import "./club-row.css"
@@ -19,9 +17,6 @@ import "./club-row.css"
 /** Heroes a line shows of those a team picks, and of those it bans more than the others. */
 const PICKS = 5
 const BANS = 3
-
-/** How tall the mark of a game won is. */
-const HEIGHT = { wide: 26, compact: 22 }
 
 /** The room the places of a list take before the crests: one for places such as "5–6", more for "13–16". */
 export type PlaceRoom = "narrow" | "wide"
@@ -32,78 +27,78 @@ export const placeRoom = (places: Iterable<string>): PlaceRoom | undefined => {
   return all.length ? (all.some((place) => place.length > 3) ? "wide" : "narrow") : undefined
 }
 
-/** What the columns of the list hold, over its first line. */
+/**
+ * What the columns of the list hold, once over its first line, so that no line repeats it. On a narrower page, where
+ * the lines stack their parts, the words for the heroes stand in one key over the list.
+ */
 export function ClubRowHead({ heroes, room }: { heroes: boolean; room?: PlaceRoom }) {
   const { text } = useStreamLocale()
+  const picks = text("Hay chọn (trận)", "Usual picks (matches)")
+  const bans = text("Hay cấm (ván)", "Usual bans (games)")
   return (
-    <div className="tn-club-row-head" data-heroes={heroes || undefined} data-placed={room} aria-hidden="true">
-      <span>{text("Đội", "Team")}</span>
-      <span>{text("Từng ván", "Game by game")}</span>
+    <>
+      <div className="tn-club-row-head" data-heroes={heroes || undefined} data-placed={room} aria-hidden="true">
+        <span>
+          {room && <span className="tn-club-row-head-place">{text("Hạng", "Place")}</span>}
+          {text("Đội", "Team")}
+        </span>
+        <span>{text("Thắng–thua theo vòng (ván)", "Won–lost by stage (games)")}</span>
+        {heroes && (
+          <>
+            <span>{picks}</span>
+            <span>{bans}</span>
+          </>
+        )}
+      </div>
       {heroes && (
-        <>
-          <span>{text("Hay chọn, số trận", "Usual picks, in matches")}</span>
-          <span>{text("Cấm hơn đội khác", "Bans more often")}</span>
-        </>
-      )}
-    </div>
-  )
-}
-
-/** The stages of a season under its marks, each named from where its first game stands. */
-function Stages({ view, record }: { view: CompetitionView; record: TeamRecord }) {
-  return (
-    <span className="tn-club-row-stages" aria-hidden="true">
-      {seasonStages(record).map(({ code, games }, index) => {
-        const stage = view.content.plan.stages.find((item) => item.code === code)
-        return (
-          <span key={index} style={{ flexBasis: `${(games / record.games.length) * 100}%` }}>
-            {stage && stageName(stage.name)}
+        <p className="tn-club-row-key" aria-hidden="true">
+          <span>{picks}</span>
+          <span>
+            <BanSign className="tn-club-row-sign" />
+            {bans}
           </span>
-        )
-      })}
-    </span>
+        </p>
+      )}
+    </>
   )
 }
 
 /**
- * One team of the list on a line: the place it finished in, its record, every game it played in order, the heroes it
- * picks in most of its matches and those it bans more than the others do. The marks are as long as the team's share of
- * the longest season, so that the seasons compare, and where the list runs through stages each is named under them.
- * The whole line opens the team.
+ * One team of the list: the place it finished in, its name (its short name on a phone), its games won and lost stage
+ * by stage with the numbers on the bars, the heroes it picks in most of its matches and those it bans more than the
+ * others do, each number on its hero and said in words when pointed at; what the columns hold is said once over the
+ * list. The bars of all lines are measured against the same games, so that the seasons compare. The whole line opens
+ * the team.
  */
 export function ClubRow({
   data: { view, feed, period },
   record,
   most,
+  named,
   heroes,
-  staged,
   place,
   room,
 }: {
   data: StatsData
   record: TeamRecord
-  /** The games of the team that played most of them. */
+  /** The games the bars of the list are measured against: the most one team played in one stage. */
   most: number
+  /** Whether the list runs over more than one stage, so that every line names its stages. */
+  named: boolean
   /** Whether the games of the competition name their heroes. */
   heroes: boolean
-  /** Whether the games of the list run through more than one stage. */
-  staged: boolean
   /** The place the team finished in, as the table writes it, such as "5–6". */
   place?: string
   /** The room of the places, while the list knows any; a line without a place of its own keeps it empty. */
   room?: PlaceRoom
 }) {
   const { text, languageTag } = useStreamLocale()
-  const height = HEIGHT[usePageLayout()]
   const team = view.content.teams[record.teamId]
   const name = team?.name || text("Đội chưa có thông tin", "No team information yet")
   const { wins, losses } = teamTally(record)
-  const decided = wins + losses
-  const rate = decided >= ENOUGH_FOR_SHARE ? shareWords(wins / decided, text) : null
   const matches = teamMatches(record)
   const picks = clubHeroes(record).slice(0, PICKS)
   const bans = clubBans(feed, record, "own", BANS)
-  const marks = seasonMarks(record)
   const placed = place ? text(`, hạng ${place}`, `, place ${place}`) : ""
   const said = [
     `${name}${placed}: ${recordText({ wins, losses }, text)}`,
@@ -134,38 +129,55 @@ export function ClubRow({
         )}
         <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
       </span>
-      <strong className="tn-club-row-name">{name}</strong>
-      <span className="tn-club-row-record">
-        <b>{score({ wins, losses })}</b>
-        {rate && <small>{text(`, thắng ${rate}`, `, ${rate} won`)}</small>}
-      </span>
+      <strong className="tn-club-row-name">
+        <TeamName team={team} fallback={name} />
+      </strong>
       <span className="tn-club-row-season">
-        <span style={{ width: `${(marks.length / most) * 100}%` }}>
-          <GameMarks marks={marks} height={height} fill />
-          {staged && <Stages view={view} record={record} />}
-        </span>
+        <ClubStages view={view} record={record} most={most} named={named} />
       </span>
       {heroes && (
         <>
-          <span className="tn-club-row-faces" data-kind="picks">
-            {picks.map((pick) => (
-              <span key={pick.hero.key} title={pick.hero.name}>
-                <HeroPortrait hero={pick.hero} />
-                <small>
-                  {pick.matches}/{matches}
-                </small>
+          {picks.length > 0 && (
+            <span className="tn-club-row-faces" data-kind="picks">
+              <span className="tn-club-row-face-list">
+                {picks.map((pick) => (
+                  <Tip
+                    key={pick.hero.key}
+                    label={text(
+                      `${pick.hero.name}: chọn ở ${ofMatches(pick.matches, matches, text)}`,
+                      `${pick.hero.name}: picked in ${ofMatches(pick.matches, matches, text)}`,
+                    )}
+                  >
+                    <span className="tn-club-row-face">
+                      <HeroPortrait hero={pick.hero} />
+                      <small>{pick.matches}</small>
+                    </span>
+                  </Tip>
+                ))}
               </span>
-            ))}
-          </span>
-          <span className="tn-club-row-faces" data-kind="bans">
-            {bans.length > 0 && <BanSign className="tn-club-row-sign" />}
-            {bans.map((ban) => (
-              <span key={ban.hero.key} title={ban.hero.name}>
-                <HeroPortrait hero={ban.hero} banned />
-                <small>{ban.games}</small>
+            </span>
+          )}
+          {bans.length > 0 && (
+            <span className="tn-club-row-faces" data-kind="bans">
+              <span className="tn-club-row-face-list">
+                <BanSign className="tn-club-row-sign" />
+                {bans.map((ban) => (
+                  <Tip
+                    key={ban.hero.key}
+                    label={text(
+                      `${ban.hero.name}: ${team?.shortName || name} cấm ở ${gamesText(ban.games, text, languageTag)}`,
+                      `${ban.hero.name}: banned by ${team?.shortName || name} in ${gamesText(ban.games, text, languageTag)}`,
+                    )}
+                  >
+                    <span className="tn-club-row-face">
+                      <HeroPortrait hero={ban.hero} banned />
+                      <small>{ban.games}</small>
+                    </span>
+                  </Tip>
+                ))}
               </span>
-            ))}
-          </span>
+            </span>
+          )}
         </>
       )}
     </Link>

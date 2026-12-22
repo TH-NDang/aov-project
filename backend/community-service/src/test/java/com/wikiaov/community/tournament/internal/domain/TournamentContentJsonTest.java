@@ -42,6 +42,18 @@ class TournamentContentJsonTest {
     }
 
     @Test
+    void aTournamentKeepsLostVideosOnlyWhenTheyAreLost() {
+        var lost = json.readValue("{\"code\":\"c\",\"name\":\"N\",\"region\":\"VN\",\"videosLost\":true}",
+                TournamentContent.Tournament.class);
+        var online = json.readValue("{\"code\":\"c\",\"name\":\"N\",\"region\":\"VN\",\"videosLost\":false}",
+                TournamentContent.Tournament.class);
+
+        assertThat(lost.videosLost()).isTrue();
+        assertThat(online.videosLost()).isNull();
+        assertThat(json.readTree(json.writeValueAsString(online)).has("videosLost")).isFalse();
+    }
+
+    @Test
     void explicitFlagsAreKept() {
         var game = json.readValue("{\"includeUnscoped\":true}", TournamentContent.Game.class);
         var allocation = json.readValue("{\"primary\":true}", TournamentContent.EnchantmentAllocation.class);
@@ -60,6 +72,22 @@ class TournamentContentJsonTest {
 
         assertThat(json.readTree(written).has("build")).isFalse();
         assertThat(json.readValue(written, TournamentContent.Participant.class).build()).isEmpty();
+    }
+
+    @Test
+    void aPlayersEndOfGameStatsAreReadBack() {
+        var participant = json.readValue("""
+                {"stats":{"kills":4,"deaths":0,"assists":4,"gold":7038,"damageDealt":43428,"damageTaken":22919}}""",
+                TournamentContent.Participant.class);
+
+        assertThat(participant.stats()).isEqualTo(new TournamentContent.PlayerStats(4, 0, 4, 7038, 43428, 22919));
+    }
+
+    @Test
+    void aTeamWithoutStatsIsWrittenWithoutTheKey() {
+        var side = new TournamentContent.GameSide(null, null, null, null);
+
+        assertThat(json.readTree(json.writeValueAsString(side)).has("stats")).isFalse();
     }
 
     @Test

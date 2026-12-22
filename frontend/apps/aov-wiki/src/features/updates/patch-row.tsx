@@ -13,8 +13,9 @@ import { patchDayLabel } from "../../lib/patch-day-label"
 import { releaseSummary } from "../../lib/patch-summary"
 import { releaseDateValue, type PatchRelease } from "../../lib/updates-api"
 import { useHeroForms } from "../../lib/hero-form-index"
-import { TestServerTag } from "./test-server-lead"
-import type { HeroFace } from "./updates-showcase"
+import { TestServerMark } from "../../components/wiki-marks"
+import type { HeroFace } from "./hero-rows"
+import { castOf, KindTally, PatchCast } from "./patch-cast"
 import { usePatchTally, type ArmoryDomain } from "./use-patch-tally"
 import "./patch-row.css"
 
@@ -24,8 +25,11 @@ const FACES = { wide: 12, compact: 7 }
 /** A patch that changed at most this many things and says nothing of its own reads as one slim line. */
 const SLIM = 2
 
-/** How a row weighs on the timeline: a season's first patch is an art card; the rest are cards or, once read, lines. */
-export type RowWeight = "opener" | "regular"
+/**
+ * How a row weighs on the timeline: a season's first patch is an art card, the patch in force a larger card with its
+ * heroes; the rest are cards or, once read, lines.
+ */
+export type RowWeight = "opener" | "current" | "regular"
 
 const ARMORY_WORDS: Record<ArmoryDomain, { icon: WikiIconName; vi: string; en: string; single: string }> = {
   ITEM: { icon: "items", vi: "trang bị", en: "items", single: "item" },
@@ -93,8 +97,8 @@ function KindClusters({ heroes, room }: { heroes: ClusterHero[]; room: number })
 
 /**
  * One patch on the timeline: its day beside a node on the line, then its card. A season's first patch is an art card
- * with the splash of the hero it brought (or of its first hero) and a "Season opener" plate; a patch that changed little
- * and says nothing of its own shrinks to a slim line once its notes are read; a patch on the game's test server has a
+ * with the splash of the hero it brought (or of its first hero) and a "Season opener" plate; the patch in force stands
+ * larger, its heroes as tall cards and its kinds counted; a patch that changed little and says nothing of its own shrinks to a slim line once its notes are read; a patch on the game's test server has a
  * dashed card with its mark (ADR-052). A card names the patch, says its summary, counts what it changed in heroes and
  * in each part of the armory, and shows its heroes grouped by kind.
  */
@@ -114,7 +118,7 @@ export function PatchRow({
   const scope = useWikiContext()
   const { href } = scope
   const text = useWikiText()
-  const room = FACES[usePageLayout()]
+  const layout = usePageLayout()
   const tally = usePatchTally(release, testServer)
   const forms = useHeroForms()
   const zone = scope.regions.find((market) => market.code === scope.region)?.timeZone ?? "Asia/Ho_Chi_Minh"
@@ -131,6 +135,8 @@ export function PatchRow({
       kind: forms.kindOf(row),
       heroId: row.heroId,
       introduces: !!forms.launchOf(row),
+      holder: forms.holderIdOf(row),
+      formOrder: forms.formOrderOf(row),
       hero: faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? ""),
     }))
     .sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind))
@@ -143,11 +149,12 @@ export function PatchRow({
   const splash = art.data?.media.SPLASH?.currentVersion?.url
   const changed = heroes.length + tally.counts.reduce((total, { count }) => total + count, 0)
   const shape =
-    weight === "opener"
-      ? "opener"
+    weight !== "regular"
+      ? weight
       : !testServer && !tally.pending && !tally.failed && !summary && changed > 0 && changed <= SLIM
         ? "slim"
         : "regular"
+  const cast = shape === "current" ? castOf(heroes) : []
   const words = [
     heroes.length > 0 && {
       key: "HERO",
@@ -185,6 +192,7 @@ export function PatchRow({
       <Link
         to={href(testServer ? "/updates/test-server" : `/updates/${release.code}`)}
         className="wiki-updates-card"
+        data-cast={cast.length > 0 || (shape === "current" && tally.pending) || undefined}
         aria-busy={tally.pending || undefined}
       >
         {shape === "opener" && (
@@ -194,7 +202,7 @@ export function PatchRow({
         )}
         <span className="wiki-updates-card-text">
           {shape === "opener" && <span className="wiki-updates-opener">{text("Mở mùa", "Season opener")}</span>}
-          {testServer && <TestServerTag />}
+          {testServer && <TestServerMark inside />}
           <span className="wiki-updates-title">
             <strong>{release.title || release.code}</strong>
             {variant?.isCurrent && <span className="wiki-updates-current">{text("Đang áp dụng", "Current")}</span>}
@@ -218,7 +226,11 @@ export function PatchRow({
                 ))}
               </span>
             )}
-            {heroes.length > 0 && <KindClusters heroes={heroes} room={room} />}
+            {shape === "current" ? (
+              <KindTally kinds={heroes.map(({ kind }) => kind)} />
+            ) : (
+              heroes.length > 0 && <KindClusters heroes={heroes} room={FACES[layout]} />
+            )}
             {shape === "slim" && tally.counts.length > 0 && (
               <span className="wiki-updates-words">
                 {words.slice(heroes.length ? 1 : 0).map((word) => (
@@ -230,6 +242,9 @@ export function PatchRow({
               </span>
             )}
           </span>
+        )}
+        {(cast.length > 0 || (shape === "current" && tally.pending)) && (
+          <PatchCast heroes={tally.pending ? undefined : cast} layout={layout} />
         )}
       </Link>
     </li>

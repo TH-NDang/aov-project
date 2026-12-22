@@ -3,11 +3,12 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { Link, Navigate, useParams } from "react-router"
 import type { PublishedGame } from "@aov/community-contracts"
 import { useAhead } from "../../../components/on-demand"
-import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../../../components/place-trail"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { PlaceSteps, type Place, type Step } from "../../../components/place-trail"
+import { shortCompetitionName } from "../../../lib/season-name"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import { StreamIcon } from "../../../components/stream-icon"
-import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { WatchLink } from "../../../components/watch-link"
 import { mvpOf } from "../../../lib/crew-model"
@@ -22,31 +23,16 @@ import { MvpFact } from "../components/competition-people"
 import { competitionMark } from "../components/competition-mark"
 import { EquipmentEvents } from "../components/equipment-events"
 import { GameLineup } from "../components/game-lineup"
+import { GameNumbers } from "../components/game-numbers"
 import { GamePatchName } from "../components/game-patch-name"
 import { GameTimeline } from "../components/game-timeline"
 import { MatchHead, SeriesTrack, matchHeadOf, seriesHeadOf } from "../components/match-head"
-import { TeamName } from "../../../components/team-name"
 import { roomInside } from "../components/room-inside"
-import { VictoryMark } from "../components/victory-mark"
+import { GameCorrections } from "../components/source-corrections"
 import { NameGlances } from "../components/name-glances"
 import { StreamHead } from "../../../components/stream-head"
+import { Tip } from "../../../components/stream-tip"
 import "./match-page.css"
-
-/** Who won the game, beside its number: the score above it is the match's. */
-function WinnerFact({ game }: { game: PublishedGame }) {
-  const id = gameWinner(game)
-  const team = id ? game.teams[id] : undefined
-  if (!team) return null
-  return (
-    <span className="tn-duel-won">
-      <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
-      <b>
-        <TeamName wide={team.name} compact={team.shortName || team.name} />
-      </b>
-      <VictoryMark />
-    </span>
-  )
-}
 
 /**
  * The way into the video of the match for a game whose place in it is not known; one whose place is known has its page
@@ -89,17 +75,20 @@ function PublishedGameView({
   const series = seriesHeadOf(game, languageTag)
   // The round as its match names it, with its weight, once the plan is read; the sides keep the order of the series.
   const head = planned ? { ...series, round: matchHeadOf(planned, languageTag).round } : series
-  const { tournaments } = useSections()
+  const compact = usePageLayout() === "compact"
   const [a, b] = head.teams
-  const places: Place[] = [
-    tournaments,
-    {
-      to: `/competitions/${game.series.tournamentId}?tab=matches`,
-      name: game.tournament.name,
-      mark: competitionMark({ tournament: game.tournament, circuit: competition.data?.content.circuit }),
-    },
-    { to: `/matches/${encodeURIComponent(seriesId)}`, name: `${a.shortName || a.name} – ${b.shortName || b.name}` },
-  ]
+  const of: Place = {
+    to: `/competitions/${game.series.tournamentId}?tab=matches`,
+    name: game.tournament.name,
+    short: competition.data && shortCompetitionName(competition.data),
+    mark: competitionMark({ tournament: game.tournament, circuit: competition.data?.content.circuit }),
+  }
+  // Both teams stand large under it on a computer, so there it says what it leads to rather than their names again.
+  const up: Place = {
+    to: `/matches/${encodeURIComponent(seriesId)}`,
+    name: `${a.shortName || a.name} – ${b.shortName || b.name}`,
+    short: compact ? null : text("Cả trận", "The match"),
+  }
   const near = beside(
     siblings,
     siblings.findIndex((item) => item.id === game.id),
@@ -115,7 +104,7 @@ function PublishedGameView({
   )
   const mvp = mvpOf(game.content.mvpPlayerId, game.players)
   return (
-    <StreamShell>
+    <StreamShell ownTop>
       <StreamHead
         title={`${head.teams[0].name} vs ${head.teams[1].name} · ${text(`Ván ${number}`, `Game ${number}`)} — AOV Stream`}
         description={text(
@@ -128,17 +117,20 @@ function PublishedGameView({
           <div className="tn-match-top">
             <MatchHead
               head={head}
-              trail={<PlaceTrail places={places} steps={steps} />}
-              bar={{ places, steps }}
+              bar={{ up, steps }}
+              of={of}
+              besides={false}
               scoreNote={text("Tỷ số trận", "Match score")}
+              gameWinner={gameWinner(game)}
               facts={
                 <>
                   <strong>{text(`Ván ${number}`, `Game ${number}`)}</strong>
-                  <WinnerFact game={game} />
-                  <span title={text("Thời lượng ván đấu", "Game length")}>
-                    <StreamIcon name="clock" size={15} />
-                    {durationSeconds ? clock(durationSeconds) : text("Chưa rõ thời lượng", "Unknown duration")}
-                  </span>
+                  <Tip label={text("Thời lượng ván đấu", "Game length")}>
+                    <span>
+                      <StreamIcon name="timer" size={15} />
+                      {durationSeconds ? clock(durationSeconds) : text("Chưa rõ thời lượng", "Unknown duration")}
+                    </span>
+                  </Tip>
                   {mvp && <MvpFact label={text("MVP ván", "Game MVP")} player={mvp} />}
                   <GamePatchName game={game} />
                   <WatchFact game={game} siblings={siblings} />
@@ -148,8 +140,10 @@ function PublishedGameView({
             />
           </div>
           <GameLineup game={game} />
+          <GameNumbers game={game} />
           <GameTimeline game={game} />
           <EquipmentEvents game={game} />
+          <GameCorrections games={[game]} scope="game" />
         </div>
       </NameGlances>
     </StreamShell>
@@ -174,7 +168,7 @@ export function GamePage() {
     return <Navigate to={watchHref(game.content.seriesId, { game: game.content.number })} replace />
   if (game && sorted) return <PublishedGameView game={game} siblings={siblings} busy={game.id !== id} key={game.id} />
   return (
-    <StreamShell>
+    <StreamShell ownTop={query.isPending || !!game}>
       <div className="tn-match-page">
         {query.isPending || game ? (
           <PageSkeleton shape="match" label={text("Đang mở ván đấu", "Opening the game")} />

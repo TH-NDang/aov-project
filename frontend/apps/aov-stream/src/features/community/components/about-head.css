@@ -1,0 +1,18 @@
+/* The head of the feed of one subject, where the filter pills of the whole feed stand otherwise. */
+.ps-about-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding-inline: var(--hub-gutter);
+}
+
+.ps-about-head-words {
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ps-about-clear {
+  margin-left: auto;
+}

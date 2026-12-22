@@ -1,6 +1,6 @@
 /*
  * A year as a map: the months along the top, a lane per circuit, a line per season under its label. The lanes share one
- * scale, so what was played side by side stands side by side. Compact lanes are lists; see the end.
+ * scale, so what was played side by side stands side by side. Phones get season-cards.css instead.
  */
 .tn-map {
   --lane-head: 252px;
@@ -231,81 +231,6 @@
     --lane-head: 190px;
   }
   .tn-map-bar[data-won] .tn-map-bar-days {
-    display: none;
-  }
-}
-/* Compact: each lane is its circuit's name and a list of seasons, newest at the top, with a small map in each line. */
-@media (max-width: 899.98px) {
-  .tn-map-months,
-  .tn-map-today {
-    display: none;
-  }
-  .tn-map-lane {
-    min-height: 0;
-    grid-template-columns: minmax(0, 1fr);
-    padding-bottom: 10px;
-  }
-  .tn-map-head {
-    padding: 14px 0 8px;
-  }
-  .tn-map-head h3 {
-    font-size: 16px;
-  }
-  .tn-map-lane-track {
-    display: flex;
-    flex-direction: column-reverse;
-    background: none;
-  }
-  .tn-map-bar {
-    position: static;
-    width: 100%;
-  }
-  .tn-map-bar > a {
-    height: auto;
-    min-height: 60px;
-    gap: 12px;
-    padding: 8px 0;
-  }
-  .tn-map-bar:not([data-won]) .tn-map-bar-name,
-  .tn-map-bar-name {
-    flex: 1;
-    padding: 0;
-    background: none;
-  }
-  .tn-map-bar-span {
-    position: relative;
-    inset: auto;
-    width: 52px;
-    height: 5px;
-    flex: none;
-    border: 0;
-    background: var(--hub-raised);
-  }
-  .tn-map-bar-span::after {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    left: calc(var(--from) * 100%);
-    width: max(3px, calc((var(--to) - var(--from)) * 100%));
-    border-radius: inherit;
-    background: var(--hub-accent);
-  }
-  .tn-map-parts {
-    width: auto;
-    gap: 6px;
-    margin: 2px 0 10px 46px;
-  }
-  .tn-map-bar:not([data-won]) > .tn-map-parts {
-    margin-left: 0;
-  }
-  .tn-map-parts a {
-    display: block;
-    padding: 5px 10px;
-    border-radius: var(--aov-radius-pill);
-    background: var(--hub-surface);
-    font-size: 13px;
-  }
-  .tn-map-tick {
     display: none;
   }
 }

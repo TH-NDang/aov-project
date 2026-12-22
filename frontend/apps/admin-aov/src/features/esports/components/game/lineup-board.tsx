@@ -22,6 +22,7 @@ import { DockMenuContent } from "./dock-menu"
 import { earlierUse } from "./draft-board"
 import { LineupSeat } from "./lineup-seat"
 import type { DropZone } from "./picture-drop"
+import { ResultMark } from "../result-mark"
 import "./lineup.css"
 
 /** Items bought this many seconds before the playhead are outlined. */
@@ -107,7 +108,8 @@ export function LineupBoard({
     return (
       <span className="esp-lineup-team" data-side={side}>
         <TeamLogo team={team} size={22} />
-        <span>{team.shortName}</span>
+        <span className="esp-lineup-name">{team.shortName}</span>
+        {game.winner && <ResultMark won={game.winner === side} compact />}
         {teamActions && (
           <TeamMenu team={team.shortName} align={side === "BLUE" ? "start" : "end"} actions={teamActions(side)} />
         )}

@@ -1,11 +1,14 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 import type {
+  Catalog,
   CompetitionLineups,
   CompetitionStatistics,
   CompetitionView,
   CompetitionParticipant,
+  FormerLogo,
   HeroBuilds,
   PageSlice,
+  PlayerStatistics,
   PublishedGame,
 } from "@aov/community-contracts"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
@@ -17,6 +20,8 @@ import {
   lineupsPlayerNames,
   participantsPlayerNames,
 } from "./player-names"
+import { ApiError } from "./api-client"
+import { itemShops } from "./usual-build"
 import { communityGetAll, communityRequest } from "./stream-api"
 
 /** Every query key of tournaments; reads and invalidation both use these. */
@@ -24,6 +29,7 @@ export const tournamentKeys = {
   catalog: ["competition-catalog"] as const,
   competition: (id: string) => ["competition", id] as const,
   teamCompetitions: (id: string) => ["team-competitions", id] as const,
+  teamFormerLogos: (id: string) => ["team-former-logos", id] as const,
   playerCompetitions: (id: string) => ["player-competitions", id] as const,
   personCompetitions: (id: string) => ["person-competitions", id] as const,
   circuitCompetitions: (id: string) => ["circuit-competitions", id] as const,
@@ -34,6 +40,8 @@ export const tournamentKeys = {
   statistics: (id: string) => ["competition-statistics", id] as const,
   lineups: (id: string) => ["competition-lineups", id] as const,
   heroBuilds: (id: string, heroId: string) => ["competition-hero-builds", id, heroId] as const,
+  playerStatistics: (id: string) => ["player-statistics", id] as const,
+  itemShops: ["community", "item-shops"] as const,
 }
 
 const read = <T>(path: string, signal: AbortSignal) => communityRequest<T>(path, { signal })
@@ -64,6 +72,22 @@ export const competitionQuery = (id: string) =>
   })
 
 /** Every published competition of a team, as the lists show it. */
+/** The logos a team used before, oldest first; a team that is gone, or was never there, has none. */
+export const teamFormerLogosQuery = (id: string) =>
+  queryOptions({
+    queryKey: tournamentKeys.teamFormerLogos(id),
+    queryFn: ({ signal }) =>
+      read<{ items: FormerLogo[] }>(`/teams/${encodeURIComponent(id)}/former-logos`, signal).then(
+        (answer) => answer.items,
+        (error: unknown) => {
+          if (error instanceof ApiError && error.status === 404) return []
+          throw error
+        },
+      ),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  })
+
 export const teamCompetitionsQuery = (id: string) =>
   queryOptions({
     queryKey: tournamentKeys.teamCompetitions(id),
@@ -172,6 +196,15 @@ export const lineupsQuery = (id: string) =>
     retry: 1,
   })
 
+/** What the published games a player sat in add up to, in every competition. */
+export const playerStatisticsQuery = (id: string) =>
+  queryOptions({
+    queryKey: tournamentKeys.playerStatistics(id),
+    queryFn: ({ signal }) => read<PlayerStatistics>(`/players/${encodeURIComponent(id)}/statistics`, signal),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  })
+
 /** What a hero was played with in a competition. */
 export const heroBuildsQuery = (id: string, heroId: string) =>
   queryOptions({
@@ -181,6 +214,20 @@ export const heroBuildsQuery = (id: string, heroId: string) =>
     staleTime: 5 * 60_000,
     retry: 1,
   })
+
+/**
+ * The shop group and the recipe of every item the game sells now, by which a build gathers its boots and puts an item
+ * it stopped short of under the one it becomes. Names are not read from it, so one language serves every reader.
+ */
+export const itemShopQuery = queryOptions({
+  queryKey: tournamentKeys.itemShops,
+  queryFn: ({ signal }) => read<Catalog>(`/catalog?${new URLSearchParams({ region: "VN", locale: "vi-VN" })}`, signal),
+  select: itemShops,
+  staleTime: 60 * 60_000,
+  gcTime: 60 * 60_000,
+  retry: 1,
+  meta: { storedAnswer: "stream-item-shops@1" },
+})
 
 export const gameQuery = (id: string) =>
   queryOptions({

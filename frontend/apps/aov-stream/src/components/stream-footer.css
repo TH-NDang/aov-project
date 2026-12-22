@@ -31,6 +31,9 @@
   font-weight: 500;
   line-height: 18px;
 }
+.hub-footer-top[hidden] {
+  display: none;
+}
 .hub-footer-top > span {
   padding-bottom: 16px;
 }

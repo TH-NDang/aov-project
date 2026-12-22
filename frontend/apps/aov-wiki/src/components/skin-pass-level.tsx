@@ -4,6 +4,7 @@ import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { badgePass } from "../lib/battle-pass"
 import { passRewardsQuery, type PassReward } from "../lib/pass-rewards"
 import type { SkinBadge } from "../lib/skin-api"
+import { PassLevelMark } from "./wiki-marks"
 import "./skin-pass-level.css"
 
 /** The season lists are the VN server's: another market numbers and fills its passes its own way. */
@@ -33,17 +34,6 @@ export function useSkinPassReward(
   const reward = usePassRewardIndex(!!skin)?.get(skin?.skinKey ?? "")
   if (!skin || !reward) return null
   return { ...reward, named: badgePass(skin.badge?.code) === reward.pass }
-}
-
-/** A pass level in a line of text: the word and the number on a small gold plate, "Lv 20" in English. */
-export function PassLevelChip({ level }: { level: number }) {
-  const text = useWikiText()
-  return (
-    <span className="wiki-pass-level-chip">
-      <small>{text("Cấp", "Lv")}</small>
-      <strong>{level}</strong>
-    </span>
-  )
 }
 
 /**
@@ -84,7 +74,7 @@ export function SkinPassName({
       ) : (
         <span>{name}</span>
       )}
-      <PassLevelChip level={reward.level} />
+      <PassLevelMark level={reward.level} pass={reward.pass} inside={!link} />
     </span>
   )
 }
@@ -94,7 +84,11 @@ export function SkinPassName({
  * the pass, the pass and its level otherwise.
  */
 export function SkinPassReward({ reward, replace }: { reward: SkinPassReward; replace?: boolean }) {
-  return reward.named ? <PassLevelChip level={reward.level} /> : <SkinPassName reward={reward} replace={replace} />
+  return reward.named ? (
+    <PassLevelMark level={reward.level} pass={reward.pass} />
+  ) : (
+    <SkinPassName reward={reward} replace={replace} />
+  )
 }
 
 /** The same in words, for a label read out by screen readers: "Battle Pass 70, level 20" in English. */

@@ -1,8 +1,11 @@
-/* The contents sheet of the compact header: a title, a close button, then every section. */
+/*
+ * The contents sheet of the compact header: a title, a close button, then every section. Like the other sheets it takes
+ * the cards' step (owner, 20/12/2026).
+ */
 .wiki-library-sheet[data-slot="sheet-content"] {
   gap: 0;
   border-color: var(--aov-line);
-  background: var(--aov-popover);
+  background: var(--aov-surface);
   color: var(--aov-text);
 }
 .wiki-library-sheet-heading {

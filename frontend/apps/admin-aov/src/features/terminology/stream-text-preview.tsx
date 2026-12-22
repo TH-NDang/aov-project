@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo } from "react"
 import { ExternalLink, PencilLine } from "lucide-react"
-import { EntityReferenceArtwork, type EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import { EntityReferenceArtwork, type EntityIconResolver } from "@aov/ui/components/entity-reference-icon"
 import { MentionInput } from "@aov/ui/components/mention-input"
 import { entityKindLabels, referenceTranslation, type EntityReference } from "@aov/ui/lib/entity-rich-text"
 import { DATA_LOCALE } from "@aov/ui/lib/running-text-names"

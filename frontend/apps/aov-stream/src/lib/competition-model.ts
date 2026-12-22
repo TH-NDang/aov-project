@@ -78,6 +78,13 @@ const ELIMINATION = ["SINGLE_ELIMINATION", "DOUBLE_ELIMINATION"]
 /** Whether a stage is a bracket. */
 export const isElimination = ({ format }: Pick<CompetitionStage, "format">) => ELIMINATION.includes(format)
 
+/**
+ * Whether every stage of a competition let a team pick a hero again within a series (the standard draft of the early
+ * years). Its heroes are not counted: picks repeated within a series say little about the game of the time.
+ */
+export const heroesRepeat = ({ stages }: { stages: readonly Pick<CompetitionStage, "draftRule">[] }) =>
+  stages.length > 0 && stages.every((stage) => stage.draftRule === "STANDARD")
+
 export const TIER_NAMES: CodeNames = {
   S: ["Hạng S", "S-Tier"],
   A: ["Hạng A", "A-Tier"],

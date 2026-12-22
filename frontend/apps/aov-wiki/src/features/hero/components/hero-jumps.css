@@ -1,0 +1,68 @@
+/*
+ * The jumps under a hero's name on a phone (hero-jumps.tsx): one row of plates with the cut corners of the game's frames,
+ * each a gold mark and a word on the frames' dark metal. The plates share the width when they fit; otherwise the row
+ * slides sideways from edge to edge and fades where more plates wait (SlideRow). Not pinned: it scrolls away with the
+ * page.
+ */
+.wiki-hero-jumps-bar {
+  width: min(100%, var(--aov-page-max));
+  margin: 0 auto;
+  padding-top: 12px;
+}
+.wiki-hero-jumps-bar[hidden] {
+  display: none;
+}
+.wiki-hero-jumps {
+  display: grid;
+  grid-auto-columns: minmax(max-content, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0 var(--wiki-gutter);
+  list-style: none;
+  scroll-padding-inline: var(--wiki-gutter);
+}
+.wiki-hero-jump {
+  font: var(--wiki-type-category);
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px 0 10px;
+  background: var(--wiki-frame-panel);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 30%, transparent);
+  clip-path: var(--aov-facts-chip-clip);
+  color: var(--aov-text-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 140ms ease-out,
+    box-shadow 140ms ease-out;
+}
+.wiki-hero-jump > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+/* A press lights the rim and the word, as a chosen frame does. */
+.wiki-hero-jump:active {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 75%, transparent);
+  color: var(--aov-text);
+}
+@media (hover: hover) {
+  .wiki-hero-jump:hover {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 55%, transparent);
+    color: var(--aov-text);
+  }
+}
+.wiki-hero-jump:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -3px;
+  color: var(--aov-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-hero-jump {
+    transition: none;
+  }
+}

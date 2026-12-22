@@ -1,4 +1,4 @@
-import type { Lane } from "@aov/community-contracts"
+import type { CompetitionStage, Lane } from "@aov/community-contracts"
 import { matchWinner } from "./competition-model.ts"
 import { countGames, feedScope, type FeedGame, type FeedHero, type FeedPeriod, type GameFeed } from "./game-feed.ts"
 import {
@@ -89,6 +89,31 @@ export function sidesOf(feed: Pick<GameFeed, "games">, whole: Pick<GameFeed, "ga
   const expected = odds.reduce((sum, value) => sum + value, 0)
   const spread = Math.sqrt(odds.reduce((sum, value) => sum + value * (1 - value), 0))
   return { blue, red, verdict: Math.abs(blue - expected) < TELLING * spread ? "TEAMS" : "SIDE" }
+}
+
+/** The games each side won in one part of the games counted: a stage, or (no stage) the games that decided a series. */
+export type SideSplit = { stage: CompetitionStage | null; blue: number; red: number }
+
+/**
+ * The sides' wins stage by stage in the order played, where the games counted span more than one, then in the games
+ * that decided a series: the last game a full series plays. A part without a decided game is left out.
+ */
+export function sideSplits(feed: Pick<GameFeed, "games" | "view">): SideSplit[] {
+  const splits = new Map<string, SideSplit>()
+  const decider: SideSplit = { stage: null, blue: 0, red: 0 }
+  // The games run from the last played, so the stages are walked from the first.
+  for (const game of [...feed.games].reverse()) {
+    if (!game.winner) continue
+    const stage = feed.view.content.plan.stages.find((item) => item.code === game.stage)
+    if (!stage) continue
+    const won = game.winner === "BLUE" ? "blue" : "red"
+    const split = splits.get(stage.code) ?? { stage, blue: 0, red: 0 }
+    split[won] += 1
+    splits.set(stage.code, split)
+    if (stage.bestOf > 1 && game.number === stage.bestOf) decider[won] += 1
+  }
+  const stages = splits.size > 1 ? [...splits.values()] : []
+  return decider.blue + decider.red > 0 ? [...stages, decider] : stages
 }
 
 /** How many games lasted each whole minute, from the shortest to the longest. */
@@ -210,8 +235,6 @@ export function laneHeroes(records: Iterable<HeroRecord>): Map<Lane, LaneHero[]>
   )
 }
 
-export type Comeback = { seriesId: string; game: FeedGame; winnerId: string; loserId: string; marks: boolean[] }
-
 /** Whether a team has won a match, by its score or by the games it has won of those it could be played over. */
 function takesMatch({ entry }: FeedGame, teamId: string, won: number, games: number): boolean {
   const winner = entry && matchWinner(entry)
@@ -219,30 +242,56 @@ function takesMatch({ entry }: FeedGame, teamId: string, won: number, games: num
   return won >= (entry ? Math.floor(entry.match.bestOf / 2) + 1 : Math.floor(games / 2) + 1)
 }
 
-/** Matches won after being two games behind, the newest first; `marks` are the games of the team that came back. */
-export function comebacks(feed: Pick<GameFeed, "games">): Comeback[] {
+/** A match that went to its last game or was won from two games behind; `behind` is the most the winner trailed by. */
+export type CloseSeries = {
+  seriesId: string
+  /** The game played last. */
+  game: FeedGame
+  winnerId: string
+  loserId: string
+  /** The games in the order played, true where the winner of the match won it. */
+  marks: boolean[]
+  behind: number
+  /** The score where the winner trailed by the most, its own games first. */
+  low: [number, number]
+  bestOf: number | null
+}
+
+/**
+ * Matches that went to their last possible game, or were won after being two games behind: those won from behind
+ * first, then the newest first. `marks` are the games of the winner.
+ */
+export function closeSeries(feed: Pick<GameFeed, "games">): CloseSeries[] {
   const series = new Map<string, FeedGame[]>()
   for (const game of feed.games) series.set(game.seriesId, [...(series.get(game.seriesId) ?? []), game])
   return [...series.values()]
-    .flatMap((games): Comeback[] => {
+    .flatMap((games): CloseSeries[] => {
       const played = [...games].sort((x, y) => x.number - y.number)
       const teams = [...new Set(played.flatMap((game) => game.sides.flatMap(({ teamId }) => teamId ?? [])))]
       if (teams.length !== 2 || played.some((game) => !game.winner)) return []
-      return teams.flatMap((winnerId): Comeback[] => {
+      const bestOf = played[0]!.entry?.match.bestOf ?? null
+      return teams.flatMap((winnerId): CloseSeries[] => {
         const marks = played.map((game) => game.sides.find((side) => side.teamId === winnerId)?.side === game.winner)
         const won = marks.filter(Boolean).length
+        // The score where the winner trailed by the most, its games first.
+        let low: [number, number] = [0, 0]
         let behind = 0
-        let worst = 0
+        const count: [number, number] = [0, 0]
         for (const mark of marks) {
-          behind += mark ? -1 : 1
-          worst = Math.max(worst, behind)
+          count[mark ? 0 : 1] += 1
+          if (count[1] - count[0] > behind) {
+            behind = count[1] - count[0]
+            low = [count[0], count[1]]
+          }
         }
-        if (worst < 2 || !takesMatch(played[0]!, winnerId, won, marks.length)) return []
+        if (!takesMatch(played[0]!, winnerId, won, marks.length)) return []
+        const full = bestOf != null && bestOf >= 3 && marks.length === bestOf
+        if (behind < 2 && !full) return []
         const loserId = teams.find((team) => team !== winnerId)!
-        return [{ seriesId: played[0]!.seriesId, game: played.at(-1)!, winnerId, loserId, marks }]
+        return [{ seriesId: played[0]!.seriesId, game: played.at(-1)!, winnerId, loserId, marks, behind, low, bestOf }]
       })
     })
-    .sort((x, y) => y.game.at - x.game.at)
+    .sort((x, y) => Number(y.behind >= 2) - Number(x.behind >= 2) || y.game.at - x.game.at)
 }
 
 export type Trend = { hero: FeedHero; shares: number[] }
@@ -296,12 +345,4 @@ export function trends(feed: GameFeed): Trends | null {
       .map(({ hero, shares }): Trend => ({ hero, shares }))
   const [up, down] = [told(1), told(-1)]
   return up.length || down.length ? { periods, up, down } : null
-}
-
-/** Heroes picked in a single game, with that game and its result, the newest first. */
-export function pickedOnce(records: Map<string, HeroRecord>) {
-  return [...records.values()]
-    .filter(({ picks }) => picks.length === 1)
-    .map(({ hero, picks }) => ({ hero, game: picks[0]!.game, won: picks[0]!.won, teamId: picks[0]!.side.teamId }))
-    .sort((x, y) => y.game.at - x.game.at)
 }

@@ -5,7 +5,7 @@
 .hub-music {
   position: fixed;
   z-index: 44;
-  bottom: calc(20px + env(safe-area-inset-bottom));
+  bottom: calc(20px + max(env(safe-area-inset-bottom), var(--phone-dock-space, 0px)));
   left: 20px;
   width: 356px;
   color: var(--hub-text);
@@ -27,13 +27,12 @@
     inset 0 0 0 1px rgb(255 255 255 / 8%);
 }
 
-/* The frame, with a line of light under it from lavender to gold. Its own box stays 200 pixels high. */
+/* The frame, with a plain line under it. Its own box stays 200 pixels high. */
 .hub-music-screen {
   position: relative;
   overflow: hidden;
   height: 202px;
-  border-bottom: 2px solid transparent;
-  border-image: linear-gradient(90deg, var(--aov-stream-lavender), var(--aov-stream-gold)) 1;
+  border-bottom: 2px solid rgb(255 255 255 / 14%);
   background: #000;
 }
 .hub-music[data-folded] .hub-music-screen {
@@ -65,10 +64,10 @@
   margin: auto;
   place-items: center;
   border-radius: 50%;
-  background: var(--aov-stream-lavender);
-  color: var(--aov-stream-night);
+  background: var(--hub-action);
+  color: var(--hub-on-action);
   box-shadow:
-    0 0 0 8px rgb(165 168 255 / 24%),
+    0 0 0 8px rgb(255 255 255 / 14%),
     0 10px 28px rgb(0 0 0 / 45%);
   transition: transform 160ms;
 }
@@ -82,7 +81,7 @@
 .hub-music-tap {
   margin: 0;
   padding: 8px 12px 0;
-  color: var(--aov-stream-tan);
+  color: var(--hub-text-soft);
   font-size: 13px;
   line-height: 18px;
 }
@@ -99,9 +98,15 @@ html {
   .hub-music,
   .hub-music[data-folded] {
     right: 0;
-    bottom: 0;
+    /* On the phone bar, and down to the foot of the screen with it as it tucks away (phone-dock.css). */
+    bottom: var(--phone-dock-space, 0px);
     left: 0;
     width: auto;
+    transition: translate var(--phone-dock-motion);
+  }
+  /* Down to the foot of the screen with the phone bar while it is away (phone-dock.css). */
+  :root[data-phone-dock-tucked] .hub-music {
+    translate: 0 var(--phone-dock-space, 0px);
   }
   .hub-music-card {
     padding-bottom: env(safe-area-inset-bottom);

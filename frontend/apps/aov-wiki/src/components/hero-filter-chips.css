@@ -98,6 +98,9 @@
 .wiki-hero-chips[data-layout="icons"] .wiki-hero-chip:not([aria-pressed="true"]) .wiki-hero-chip-name {
   display: none;
 }
+.wiki-hero-chips[data-layout="icons"][data-quiet] .wiki-hero-chip-name {
+  display: none;
+}
 .wiki-hero-chips[data-layout="icons"] .wiki-hero-chip::before {
   inset: 0;
 }

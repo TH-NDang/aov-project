@@ -565,12 +565,28 @@ class DomainCoreIntegrationTest {
         send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2023-07-19", "texts",
                 List.of(Map.of("locale", "vi-VN", "title", "x"), Map.of("locale", "vi-VN", "title", "y"))), 422);
         send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2023-07-19", "texts", List.of()), 400);
+        // Only an old look may leave out when it happened, when no source gives the day of the redraw.
+        send(post(history), Map.of("kind", "MOMENT", "texts", List.of(Map.of("locale", "vi-VN", "title", "x"))), 422);
+        // A picture may name the hero's skin it shows, so the Wiki calls it by that skin's name; it must be the hero's.
+        jdbc.sql("INSERT INTO hero.hero_skin (hero_id, skin_key, created_at) VALUES (?, ?, now())")
+                .params(hero, "nakroth-mac-dinh-1").update();
+        send(post(history), Map.of("kind", "NEW_LOOK", "texts", List.of(Map.of("locale", "vi-VN", "title", "x")),
+                "images", List.of(Map.of("assetId", oldArt, "skinKey", "airi-mac-dinh-1"))), 422);
+        UUID undated = id(send(post(history), Map.of("kind", "NEW_LOOK", "datePrecision", "YEAR", "sourceUrl",
+                "https://liquipedia.net/honorofkings/Airi", "texts",
+                List.of(Map.of("locale", "vi-VN", "title", "Ảnh trước khi vẽ lại")), "images",
+                List.of(Map.of("assetId", oldArt, "label", "2017–2018", "skinKey", " nakroth-mac-dinh-1 "))), 201));
         UUID moment = id(send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2024-05-20", "datePrecision",
                 "MONTH", "texts", List.of(Map.of("locale", "vi-VN", "title", "Giải đấu đầu tiên"))), 201));
         UUID entry = id(send(post(history), replaced, 201));
 
         var items = (List<Map<String, Object>>) send(get(history), null, 200).get("items");
-        assertThat(items).extracting(item -> item.get("id")).containsExactly(entry.toString(), moment.toString());
+        assertThat(items).extracting(item -> item.get("id"))
+                .containsExactly(entry.toString(), moment.toString(), undated.toString());
+        assertThat(items.get(2)).containsEntry("happenedOn", null).containsEntry("datePrecision", null);
+        assertThat((List<Map<String, Object>>) items.get(2).get("images")).singleElement()
+                .satisfies(image -> assertThat(image).containsEntry("label", "2017–2018")
+                        .containsEntry("skinKey", "nakroth-mac-dinh-1"));
         assertThat(items.getFirst()).containsEntry("kind", "REPLACED").containsEntry("formerName", "Batman")
                 .containsEntry("happenedOn", "2023-07-19").containsEntry("datePrecision", "DAY")
                 .containsEntry("patchVariantId", variant.toString()).containsEntry("version", 0);
@@ -579,6 +595,8 @@ class DomainCoreIntegrationTest {
         assertThat((List<Map<String, Object>>) items.getFirst().get("images"))
                 .extracting(image -> image.get("assetId"), image -> image.get("label"))
                 .containsExactly(tuple(oldArt.toString(), "Batman"), tuple(oldIcon.toString(), null));
+        assertThat((List<Map<String, Object>>) items.getFirst().get("images"))
+                .allSatisfy(image -> assertThat(image).containsEntry("skinKey", null));
         assertThat(items.get(1)).containsEntry("happenedOn", "2024-05-01").containsEntry("datePrecision", "MONTH");
         assertThat(usageProviders.stream().flatMap(p -> p.findUsages(oldIcon).stream()))
                 .anyMatch(usage -> usage.propertyRole().equals("HISTORY:REPLACED") && usage.ownerId().equals(hero));
@@ -596,6 +614,11 @@ class DomainCoreIntegrationTest {
                 .first().satisfies(image -> assertThat((Map<String, Object>) image.get("asset"))
                         .containsEntry("assetId", oldArt.toString()));
         assertThat(shown.get(1)).containsEntry("locale", "vi-VN").containsEntry("title", "Giải đấu đầu tiên");
+        assertThat(shown.get(2)).containsEntry("kind", "NEW_LOOK").doesNotContainKeys("happenedOn", "datePrecision");
+        assertThat((List<Map<String, Object>>) shown.get(2).get("images")).singleElement()
+                .satisfies(image -> assertThat(image).containsEntry("skinKey", "nakroth-mac-dinh-1"));
+        assertThat((List<Map<String, Object>>) shown.getFirst().get("images"))
+                .allSatisfy(image -> assertThat(image).containsEntry("skinKey", null));
         mvc.perform(get(publicHistory).param("unknown", "1")).andExpect(status().isBadRequest());
         mvc.perform(get(publicHistory).param("locale", "vietnamese")).andExpect(status().isBadRequest());
 
@@ -1389,6 +1412,66 @@ class DomainCoreIntegrationTest {
                 + "'PATCH_VARIANT_TEST_SERVER%' ORDER BY occurred_at,action").param(nextVariant).query(String.class)
                 .list()).containsExactly("PATCH_VARIANT_TEST_SERVER_SET", "PATCH_VARIANT_TEST_SERVER_SET",
                         "PATCH_VARIANT_TEST_SERVER_CLEARED");
+    }
+
+    @Test
+    void aHeroTheTestServerIntroducesCarriesTheUsablePicturesOfItsDraft() throws Exception {
+        var draft = create();
+        UUID hero = uuid(draft, "heroId");
+        complete(hero, id(draft), draft);
+        UUID head = assets.get(MediaSemanticType.HERO_HEAD);
+        UUID splash = assets.get(MediaSemanticType.HERO_SPLASH);
+        var blocked = new MediaAssetReference(splash, MediaSemanticType.HERO_SPLASH, MediaAssetState.BLOCKED,
+                media.find(splash).orElseThrow().currentVersion());
+        var found = Map.of(head, media.find(head).orElseThrow(), splash, blocked);
+        when(media.findAll(any())).thenReturn(found);
+        UUID next = id(send(post(ROOT + "/admin/patches"), Map.of("code", "next-hero", "translations",
+                List.of(Map.of("locale", "vi-VN", "title", "Next", "summary", "Coming"))), 201));
+        UUID nextVariant = id(send(post(ROOT + "/admin/patches/" + next + "/variants"),
+                Map.of("rulesetId", ruleset, "variantCode", "NEXT", "rulesetOrdinal", 2), 201));
+        shareSource(nextVariant);
+        var introduced = new HashMap<>(notes(hero, List.of(Map.of("type", "OTHER", "changeKind", "OTHER",
+                "description", "Tướng mới"))));
+        introduced.put("introducesHero", true);
+        send(post(ROOT + "/admin/patch-variants/" + nextVariant + "/hero-changes"), introduced, 201);
+        send(put(ROOT + "/admin/patch-variants/" + nextVariant + "/test-server"), Map.of("openedOn", "2026-10-14"),
+                204);
+
+        var entry = read(ROOT + "/patches/test-server/" + nextVariant + "/changes").path("items").get(0);
+
+        assertThat(entry.path("introducesHero").asBoolean()).isTrue();
+        assertThat(entry.path("media").propertyNames()).containsExactly("HEAD");
+        assertThat(entry.path("media").path("HEAD").path("currentVersion").path("url").asString())
+                .isEqualTo("/media/" + head + "/v1.webp");
+        mvc.perform(get(ROOT + "/heroes/" + hero)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aPatchOnTheTestServerIsReadOnlyByAskingForItAndItsNotesKeepTheirOwnAddress() throws Exception {
+        UUID next = id(send(post(ROOT + "/admin/patches"), Map.of("code", "next-scope", "translations",
+                List.of(Map.of("locale", "vi-VN", "title", "Next", "summary", "Coming"))), 201));
+        UUID nextVariant = id(send(post(ROOT + "/admin/patches/" + next + "/variants"),
+                Map.of("rulesetId", ruleset, "variantCode", "NEXT", "rulesetOrdinal", 2), 201));
+        send(post(ROOT + "/admin/patch-variants/" + nextVariant + "/publish"), null, 204);
+        var draft = create();
+        UUID hero = uuid(draft, "heroId");
+        draft = complete(hero, id(draft), draft);
+        jdbc.sql("UPDATE hero.hero_revision SET effective_from_patch_variant_id=? WHERE id=?")
+                .params(nextVariant, id(draft)).update();
+        send(post(path(hero, id(draft)) + "/publish"), Map.of("expectedVersion", draft.get("version")), 200);
+        String detail = ROOT + "/heroes/" + hero, scope = "?patchVariantId=" + nextVariant;
+        mvc.perform(get(detail + scope)).andExpect(status().isNotFound());
+
+        send(put(ROOT + "/admin/patch-variants/" + nextVariant + "/test-server"), Map.of("openedOn", "2026-10-14"),
+                204);
+
+        assertThat(read(detail + scope).path("context").path("patch").path("code").asString())
+                .isEqualTo("next-scope");
+        assertThat(read(ROOT + "/heroes" + scope).path("page").path("items").size()).isEqualTo(1);
+        mvc.perform(get(detail)).andExpect(status().isNotFound());
+        assertThat(read(ROOT + "/heroes").path("page").path("items").isEmpty()).isTrue();
+        mvc.perform(get(ROOT + "/patches/" + next + "/changes" + scope + "&domain=HERO"))
+                .andExpect(status().isNotFound());
     }
 
     private Map<String, Object> notes(UUID hero, List<Map<String, Object>> changes) {

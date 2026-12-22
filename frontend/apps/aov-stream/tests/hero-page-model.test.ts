@@ -15,7 +15,7 @@ import {
   heroList,
   heroStaff,
   mateRows,
-  namedPlayers,
+  heroPlayers,
   orderedGames,
   seasonColumns,
   tellsDraft,
@@ -261,27 +261,28 @@ test("games without a recorded result are told beside those won and lost", () =>
 
 /* ---------- Who played it ---------- */
 
-const playedBy = (player: string | null) =>
-  game("s1", { blue: { team: "x", picks: ["star", ...five("a").slice(1)], players: [player] } })
-const ofX = (...players: (string | null)[]) => heroTeams(heroRecords(feedOf(players.map(playedBy))).get("star")!)[0]!
+test("a hero's players come with most games first, their wins, MVPs and the team of their newest game", () => {
+  const played = (team: string, player: string | null, winner: "BLUE" | "RED", mvp?: string) =>
+    game("s1", { blue: { team, picks: ["star", ...five("a").slice(1)], players: [player] }, winner, mvp })
+  const record = heroRecords(
+    feedOf([
+      played("x", "ann", "BLUE", "ann"),
+      played("x", "bo", "RED"),
+      played("z", "ann", "RED"),
+      played("x", "bo", "BLUE"),
+      played("x", "cy", "BLUE"),
+      played("x", null, "BLUE"),
+    ]),
+  ).get("star")!
 
-test("the players of a team are named with their games, and the games without one are counted apart", () => {
-  const known = { ann: { nickname: "Ann" }, bo: { nickname: "Bo" } }
-  assert.deepEqual(namedPlayers(ofX("ann", "bo", "ann", null), known), {
-    named: [
-      { playerId: "ann", games: 2 },
-      { playerId: "bo", games: 1 },
+  assert.deepEqual(
+    heroPlayers(record).map(({ playerId, teamId, games, wins, mvps }) => [playerId, teamId, games, wins, mvps]),
+    [
+      ["ann", "z", 2, 1, 1],
+      ["bo", "x", 2, 1, 0],
+      ["cy", "x", 1, 1, 0],
     ],
-    unknown: 1,
-  })
-})
-
-test("a player the competition does not name is as unknown as a seat without one", () => {
-  assert.deepEqual(namedPlayers(ofX("ann", "ghost", "ghost", null), { ann: { nickname: "Ann" } }), {
-    named: [{ playerId: "ann", games: 1 }],
-    unknown: 3,
-  })
-  assert.deepEqual(namedPlayers(ofX("ann"), { ann: { nickname: "" } }), { named: [], unknown: 1 })
+  )
 })
 
 /* ---------- Mates ---------- */

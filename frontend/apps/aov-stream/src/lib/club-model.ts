@@ -2,7 +2,6 @@ import type { CompetitionView, Lane } from "@aov/community-contracts"
 import { playedOrder } from "@aov/community-contracts/match-honours"
 import { bracketTeams, journeyEnd, teamJourney } from "./bracket-journey.ts"
 import { stageBracket } from "./bracket-model.ts"
-import { capital } from "./capital.ts"
 import { finalTable } from "./champion-model.ts"
 import { isElimination, matchWinner } from "./competition-model.ts"
 import { findGames, NOTHING_ASKED } from "./finder-model.ts"
@@ -10,8 +9,6 @@ import { foundTally, LENGTHS } from "./found-model.ts"
 import type { FeedGame, FeedPeriod, GameFeed } from "./game-feed.ts"
 import type { HeroMate, Tally } from "./hero-model.ts"
 import { competitionMatches } from "./match-model.ts"
-import { matchRound } from "./match-schedule.ts"
-import { namesOf } from "./question-words.ts"
 import { standingGroups } from "./standings-model.ts"
 import {
   banHabits,
@@ -21,12 +18,10 @@ import {
   teamHeroes,
   type BanHabit,
   type PlayerPool,
-  type TeamGame,
   type TeamRecord,
 } from "./team-draft-model.ts"
-import { clock, LANES } from "./tournament-model.ts"
+import { LANES } from "./tournament-model.ts"
 
-type Say = (vi: string, en: string) => string
 type Games = Pick<TeamRecord, "games">
 
 /**
@@ -91,78 +86,54 @@ export function clubOrder(view: CompetitionView, records: TeamRecord[], period: 
   })
 }
 
-const startsMatch = (games: TeamGame[], index: number) =>
-  index > 0 && games[index]!.game.seriesId !== games[index - 1]!.game.seriesId
+/** A stage of a season: its games in a row, and how many of them were won and lost. */
+export type SeasonStage = { code: string | null; games: number; wins: number; losses: number }
 
-/** The games of a season as marks; the first game of another match stands apart from the one before. */
-export const seasonMarks = ({ games }: Games) =>
-  games.map(({ won }, index) => ({ won, gap: startsMatch(games, index) }))
-
-/** The steps of space before another match, and before another stage. */
-const MATCH_STEPS = 1
-const STAGE_STEPS = 4
-
-/** How many steps of space stand before each game of a season, those before the earlier games included. */
-export function seasonSteps({ games }: Games): number[] {
-  let steps = 0
-  return games.map(({ game }, index) => {
-    if (startsMatch(games, index)) steps += games[index - 1]!.game.stage === game.stage ? MATCH_STEPS : STAGE_STEPS
-    return steps
+/** The stages a season ran through, in the order it played them, each with its games won and lost. */
+export function seasonStages({ games }: Games): SeasonStage[] {
+  const stages: SeasonStage[] = []
+  games.forEach(({ game, won }, index) => {
+    if (index === 0 || games[index - 1]!.game.stage !== game.stage)
+      stages.push({ code: game.stage, games: 0, wins: 0, losses: 0 })
+    const stage = stages.at(-1)!
+    stage.games++
+    if (won === true) stage.wins++
+    if (won === false) stage.losses++
   })
+  return stages
 }
 
-/** The game whose bar stands nearest to `x` in a season `width` wide, where a step of space is `step` wide. */
-export function barAt(steps: number[], x: number, width: number, step: number): number {
-  const bar = (width - (steps.at(-1) ?? 0) * step) / steps.length
-  const away = steps.map((before, index) => Math.abs((index + 0.5) * bar + before * step - x))
-  return Math.max(0, away.indexOf(Math.min(...away)))
+/**
+ * A match of a season: whom it was against, the games each side won, and how it ended for the team, `null` while
+ * nobody knows (a match not finished, or one whose games have no result).
+ */
+export type SeasonMatch = {
+  seriesId: string
+  stage: string | null
+  otherId: string | null
+  wins: number
+  losses: number
+  won: boolean | null
 }
 
-/** A stage of a season: how many games it holds, and how many steps of space stand from its first one to the next stage. */
-export type SeasonStage = { code: string | null; games: number; steps: number }
-
-export function seasonStages(record: Games): SeasonStage[] {
-  const steps = seasonSteps(record)
-  const starts = record.games.flatMap(({ game }, index) =>
-    index > 0 && record.games[index - 1]!.game.stage === game.stage ? [] : [index],
-  )
-  return starts.map((start, index) => {
-    const next = starts[index + 1] ?? record.games.length
-    return {
-      code: record.games[start]!.game.stage,
-      games: next - start,
-      steps: (steps[next] ?? steps.at(-1)!) - steps[start]!,
+/** The matches of a season in the order they were played, each counted from its games. */
+export function seasonMatches({ games }: Games): SeasonMatch[] {
+  const matches = new Map<string, SeasonMatch>()
+  for (const { game, other, won } of games) {
+    const match = matches.get(game.seriesId) ?? {
+      seriesId: game.seriesId,
+      stage: game.stage,
+      otherId: other?.teamId ?? null,
+      wins: 0,
+      losses: 0,
+      won: null,
     }
-  })
-}
-
-/** A name inside a sentence: its first letter is small, unless the name is an abbreviation. */
-export const inSentence = (name: string, languageTag: string) =>
-  /^\p{Lu}\p{Ll}/u.test(name) ? name[0]!.toLocaleLowerCase(languageTag) + name.slice(1) : name
-
-/** One game of a team as a sentence: "Game 3, round 12, beat ME, 17:50". */
-export function gameWords(
-  { game, other, won }: TeamGame,
-  view: CompetitionView,
-  text: Say,
-  languageTag: string,
-): string {
-  const rival = other?.teamId ? namesOf(view, text).team(other.teamId) : text("đối thủ chưa rõ", "an unknown team")
-  // A label may end in the number its match has within the round, which a sentence has no use for.
-  const round = game.entry && matchRound(game.entry, languageTag)?.split(", ")[0]
-  const result =
-    won == null
-      ? text(`gặp ${rival}`, `against ${rival}`)
-      : won
-        ? text(`thắng ${rival}`, `beat ${rival}`)
-        : text(`thua ${rival}`, `lost to ${rival}`)
-  const words = [
-    game.number > 0 && text(`ván ${game.number}`, `game ${game.number}`),
-    round && inSentence(round, languageTag),
-    result,
-    game.seconds && clock(game.seconds),
-  ]
-  return capital(words.filter(Boolean).join(", "))
+    if (won === true) match.wins++
+    if (won === false) match.losses++
+    match.won = match.wins === match.losses ? null : match.wins > match.losses
+    matches.set(game.seriesId, match)
+  }
+  return [...matches.values()]
 }
 
 /** A hero of a team with the matches it was picked in, which say more than games: a team takes it once in a match. */

@@ -167,7 +167,7 @@
   min-height: 48px;
   align-items: center;
   justify-content: space-between;
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-weight: 600;
 }
 .tn-loadout-doors > a + a {

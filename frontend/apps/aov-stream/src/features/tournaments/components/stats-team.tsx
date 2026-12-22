@@ -1,25 +1,23 @@
 import { useMemo } from "react"
+import { Link } from "react-router"
 import type { Step } from "../../../components/place-trail"
+import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { clubOrder } from "../../../lib/club-model"
 import { gamesText } from "../../../lib/feed-words"
-import { feedScope, sideOf } from "../../../lib/game-feed"
 import { beside } from "../../../lib/neighbours"
 import { namesOf } from "../../../lib/question-words"
 import { statsHref, type StatsList, type StatsPlace } from "../../../lib/statistics-routes"
 import { teamRecords, type TeamRecord } from "../../../lib/team-draft-model"
 import { useGameOrder } from "../../../lib/use-game-order"
 import { ClubBans } from "./club-bans"
-import { ClubCrests } from "./club-crests"
 import { ClubGames } from "./club-games"
 import { ClubHead } from "./club-head"
 import { ClubPicks } from "./club-picks"
 import { ClubPools } from "./club-pools"
 import { ClubScript } from "./club-script"
 import { ClubSplits } from "./club-splits"
-import { StageTabs } from "./stage-tabs"
 import type { StatsData } from "./stats-data"
-import { StatsTrail } from "./stats-trail"
 import { StatsWhole } from "./stats-whole"
 import "./stats-team.css"
 
@@ -43,31 +41,39 @@ function Analysis({ data, record }: { data: StatsData; record: TeamRecord }) {
   )
 }
 
-/**
- * One team in the games counted: its season on a stage, then what it picks and bans and how it won and lost, or the list
- * of its games. The other teams are one press away.
- */
-export function StatsTeam({ data, record, place }: { data: StatsData; record: TeamRecord; place: StatsPlace }) {
-  const { text, languageTag } = useStreamLocale()
-  const { view, whole, feed, period } = data
-  const { teamId } = record
-  const scope = period?.key
+/** The teams before and after this one in their order, which the team's panel steps to; none without one. */
+export function useTeamSteps(data: StatsData, record: TeamRecord | null, place: StatsPlace) {
+  const { text } = useStreamLocale()
+  const { view, feed, period } = data
   const teams = useMemo(
     () => clubOrder(view, teamRecords(feed), period).map((other) => other.teamId),
     [view, feed, period],
-  )
-  const periods = useMemo(
-    () => whole.periods.filter(({ key }) => feedScope(whole, key).feed.games.some((game) => sideOf(game, teamId))),
-    [whole, teamId],
   )
   const names = namesOf(view, text)
   const list: StatsList | null = place.list === "games" ? "games" : null
   // The list of another team keeps the order of this one, as the list of another hero does.
   const { order: sort } = useGameOrder()
-  const hrefOf = (team: string, opened = list) =>
-    statsHref(view.id, { part: "teams", team, list: opened, scope, sort: opened ? sort : undefined })
-  const near = beside(teams, teams.indexOf(teamId))
-  const step = (team: string | null): Step | null => (team ? { to: hrefOf(team), name: names.team(team) } : null)
+  const near = beside(teams, record ? teams.indexOf(record.teamId) : -1)
+  const step = (team: string | null): Step | null =>
+    team
+      ? {
+          to: statsHref(view.id, { part: "teams", team, list, scope: period?.key, sort: list ? sort : undefined }),
+          name: names.team(team),
+        }
+      : null
+  return { before: step(near.before), after: step(near.after) }
+}
+
+/**
+ * One team in the games counted, in its panel over the statistics: its season on a stage, then what it picks and bans
+ * and how it won and lost; or the list of its games, which the button under its head opens.
+ */
+export function StatsTeam({ data, record, place }: { data: StatsData; record: TeamRecord; place: StatsPlace }) {
+  const { text, languageTag } = useStreamLocale()
+  const { view, feed, period } = data
+  const { teamId } = record
+  const names = namesOf(view, text)
+  const list: StatsList | null = place.list === "games" ? "games" : null
   const name = view.content.teams[teamId]?.name ?? names.team(teamId)
   const played = record.games.length > 0
   const games = gamesText(record.games.length, text, languageTag)
@@ -76,28 +82,24 @@ export function StatsTeam({ data, record, place }: { data: StatsData; record: Te
   return (
     <div className="tn-club-page">
       <title>{`${title}, ${view.content.tournament.name} — AOV Stream`}</title>
-      <StatsTrail
-        data={data}
-        periods={periods}
-        part="teams"
-        current={names.team(teamId)}
-        label={text("Đội liền kề", "Teams before and after")}
-        before={step(near.before)}
-        after={step(near.after)}
-      />
-      <ClubCrests view={view} teams={teams} current={teamId} hrefOf={hrefOf} />
       {played ? (
         <>
           <ClubHead data={data} record={record} />
-          <StageTabs
-            label={text("Nội dung về đội", "About the team")}
-            open={list}
-            tabs={[
-              { key: null, name: text("Phân tích", "Analysis"), to: hrefOf(teamId, null) },
-              { key: "games", name: games, to: hrefOf(teamId, "games") },
-            ]}
-          />
-          {list ? <ClubGames data={data} teamId={teamId} /> : <Analysis data={data} record={record} />}
+          {list ? (
+            <ClubGames data={data} teamId={teamId} />
+          ) : (
+            <>
+              <Link
+                className="tn-club-games-way"
+                to={statsHref(view.id, { part: "teams", team: teamId, list: "games", scope: period?.key })}
+                preventScrollReset
+              >
+                {text(`Xem ${games} của ${names.team(teamId)}`, `See the ${games} of ${names.team(teamId)}`)}
+                <StreamIcon name="chevronRight" size={16} />
+              </Link>
+              <Analysis data={data} record={record} />
+            </>
+          )}
         </>
       ) : (
         <div>

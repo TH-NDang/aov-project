@@ -10,7 +10,7 @@ import { countsAt, teamsDown } from "../../../lib/watch-place"
 import type { Chapter, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { shortName } from "../../../lib/watch-words"
 import { ReferenceArt } from "./reference-art"
-import { VictoryMark } from "./victory-mark"
+import { ResultMark } from "./result-mark"
 import { WatchSeat, type SeatParts } from "./watch-seat"
 import { WatchVersus } from "./watch-versus"
 import "./watch-result.css"
@@ -21,18 +21,28 @@ type Turns = ReturnType<typeof draftTurns>
 const sideOf = ({ game, sides }: Chapter, team: WatchTeam): GameSide | undefined =>
   game.content.sides.find(({ side }) => side === sides[team])
 
-/** A team and the side of the map it played; the team that won wears the word of the game's own banner. */
+/**
+ * A team and the side of the map it played, as a square of the side's colour that names it when pointed at or tapped;
+ * once the game has a winner, VICTORY or DEFEAT says how it came out. The words of the side are left to the square:
+ * beside a narrow video they would fit on one side and not the other.
+ */
 function Head({ match, chapter, team }: { match: WatchMatch; chapter: Chapter; team: WatchTeam }) {
   const { text } = useStreamLocale()
   const side = chapter.sides[team]
   const name = side && (side === "BLUE" ? text("Bên xanh", "Blue side") : text("Bên đỏ", "Red side"))
   return (
     <div className="tn-room-head" data-side={side ?? undefined}>
+      {name && (
+        <Tip label={name}>
+          <span className="tn-room-sign" role="img" aria-label={name} tabIndex={0} />
+        </Tip>
+      )}
       <p>
-        <b title={match.teams[team].name}>{shortName(match, team)}</b>
-        {name && <span>{name}</span>}
+        <Tip label={match.teams[team].name} cut>
+          <b>{shortName(match, team)}</b>
+        </Tip>
       </p>
-      {chapter.winner === team && <VictoryMark className="tn-room-won" />}
+      {chapter.winner && <ResultMark won={chapter.winner === team} className="tn-room-result" />}
     </div>
   )
 }

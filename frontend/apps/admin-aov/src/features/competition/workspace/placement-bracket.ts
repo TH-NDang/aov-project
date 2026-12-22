@@ -121,7 +121,7 @@ function readPlaces(
     )
   } else {
     for (const { winner } of bracket.ends)
-      if (winner && exits.has(winner)) open.set(winner, `Thắng trận cuối ở ${stage} mà không đá tiếp`)
+      if (winner && exits.has(winner)) open.set(winner, `Thắng trận cuối ở ${stage} mà không thi đấu tiếp`)
   }
 
   const farthest = Math.max(0, ...bracket.matches.map((item) => item.toEnd ?? 0))

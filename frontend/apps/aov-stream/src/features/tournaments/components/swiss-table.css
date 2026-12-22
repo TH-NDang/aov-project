@@ -302,7 +302,7 @@ td.tn-swt-ahead::before {
   }
   .tn-swt-table thead th {
     padding: 0 4px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .tn-swt-table .tn-swt-record {
     width: 44px;
@@ -311,7 +311,7 @@ td.tn-swt-ahead::before {
     display: none;
   }
   td.tn-swt-place {
-    font-size: 11px;
+    font-size: 12px;
   }
   .tn-swt-who {
     --stream-image-size: 20px;

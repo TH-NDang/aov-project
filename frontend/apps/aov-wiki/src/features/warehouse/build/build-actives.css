@@ -1,0 +1,79 @@
+/*
+ * The build's active items, in a frame of their own under the board: the picture, the name and the cooldown on a line,
+ * what it does under it, two items to a row where there is room.
+ */
+.wiki-build-actives {
+  --wiki-warehouse-art-size: 26px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 12px 16px 14px;
+  background: var(--aov-wiki-bar);
+}
+.wiki-build-actives > h2 {
+  margin: 0;
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+}
+.wiki-build-actives > ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-build-active-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wiki-build-actives strong {
+  flex: 1;
+  min-width: 0;
+  font: var(--wiki-type-category);
+  color: var(--aov-text);
+  text-align: start;
+}
+.wiki-build-active-cooldown {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-build-active-cooldown > svg {
+  color: var(--aov-muted);
+}
+.wiki-build-actives p {
+  margin: 4px 0 0;
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+}
+.wiki-build-actives p > b {
+  font-weight: 600;
+  color: var(--aov-text);
+}
+
+/* On a phone each effect opens from its line, and the rule under the last line falls on the frame's own edge. */
+.wiki-build-actives[data-folded] {
+  gap: 2px;
+  overflow: hidden;
+  padding: 10px 12px 0;
+}
+.wiki-build-actives[data-folded] > ul {
+  gap: 0;
+  margin-bottom: -1px;
+}
+.wiki-build-actives[data-folded] p {
+  margin: 6px 0 10px;
+}
+@container wiki-build (min-width: 520px) {
+  .wiki-build-actives:not([data-folded]) > ul {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
+}

@@ -105,6 +105,23 @@ class CompetitionLineupsApiIntegrationTest {
     }
 
     @Test
+    void theNumbersReadWhenTheGameEndedComeWithTheirPickAndTheirTeam() throws Exception {
+        var competition = CompetitionFixture.published(api);
+        competition.game().seen("BLUE", 2, Map.of("stats", Map.of("kills", 7, "deaths", 1, "assists", 4,
+                "damageDealt", 43300))).sideStats("BLUE", Map.of("kills", 15, "towers", 9, "dragons", 2)).publish();
+
+        var blue = lineups(competition).path("games").get(0).path("blue");
+
+        var numbers = blue.path("picks").get(2).path("stats");
+        assertThat(numbers.path("kills").asInt()).isEqualTo(7);
+        assertThat(numbers.path("damageDealt").asInt()).isEqualTo(43300);
+        assertThat(numbers.has("gold")).isFalse();
+        assertThat(blue.path("picks").get(0).has("stats")).isFalse();
+        assertThat(blue.path("stats").path("towers").asInt()).isEqualTo(9);
+        assertThat(blue.path("stats").has("bosses")).isFalse();
+    }
+
+    @Test
     void whatIsNotKnownOfAGameIsLeftOut() throws Exception {
         var competition = CompetitionFixture.published(api);
         competition.game().publish();

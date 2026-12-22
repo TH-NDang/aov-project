@@ -11,7 +11,6 @@
 .wiki-change-tag-word {
   font: italic 700 0.75rem/1 var(--wiki-font-display);
   letter-spacing: 0.02em;
-  text-shadow: 0 0 8px color-mix(in srgb, var(--change-tone) 45%, transparent);
 }
 /* The mark of a kind: a glyph in a soft disc of the kind's colour; the glyph sets its own whole-pixel size. */
 .wiki-change-mark {
@@ -44,7 +43,7 @@
 }
 .wiki-change-tag[data-tone="new"],
 .wiki-change-mark[data-tone="new"] {
-  --change-tone: var(--aov-accent);
+  --change-tone: var(--aov-text);
 }
 /* Several kinds side by side, each with how many entries it covers. */
 .wiki-change-tally {
@@ -62,4 +61,39 @@
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
+}
+/* A tally that opens the key of its tags: a quiet button, its info mark telling a reader it says more. */
+.wiki-change-tally[data-explain] {
+  border: 0;
+  border-radius: var(--aov-radius-control);
+  padding: 2px 4px;
+  margin: -2px -4px;
+  background: none;
+  color: inherit;
+  cursor: help;
+}
+.wiki-change-tally[data-explain] > svg {
+  color: var(--aov-muted);
+}
+.wiki-change-tally[data-explain]:is(:hover, [data-state$="open"]) {
+  background: var(--aov-wiki-panel-high);
+}
+.wiki-change-tally[data-explain]:focus-visible {
+  outline: 2px solid var(--aov-text);
+  outline-offset: 2px;
+}
+/* The key of a tally's tags: each tag over the line that says what it means. */
+.wiki-change-key {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+.wiki-change-key-row {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+/* A compact tally keeps to one line of a phone: the words alone carry the colours. */
+.wiki-change-tally[data-compact] .wiki-change-mark {
+  display: none;
 }

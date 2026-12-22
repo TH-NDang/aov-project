@@ -17,10 +17,12 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Loadout;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ObservationStatus;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Participant;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.PlayerStats;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Reference;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Seat;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Side;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SideStats;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.TimelineEvent;
 import com.wikiaov.community.tournament.internal.domain.VideoLinks;
 import java.util.ArrayList;
@@ -179,6 +181,7 @@ public final class GameRules {
             errors.add("sourceUrl.invalid");
         }
         errors.addAll(VideoLinks.problems(game.sourceUrl(), game.otherVideos()));
+        errors.addAll(SourceCorrections.problems(game));
         if (game.number() != null && (game.number() < 1 || game.number() > MAX_GAME_NUMBER)) {
             errors.add("number.range");
         }
@@ -243,6 +246,7 @@ public final class GameRules {
             }
             participant(participant, field, game.durationSeconds(), publication, catalog, seen, errors);
         }
+        sideStats(side.stats(), path + ".stats", errors);
     }
 
     private static void participant(Participant participant, String field, Integer duration, boolean publication,
@@ -264,10 +268,52 @@ public final class GameRules {
         observed(participant.enchantments().observedAtSeconds(), duration, field + ".enchantments.observedAtSeconds",
                 errors);
         equipment(participant, field, publication, duration, catalog, errors);
+        playerStats(participant.stats(), field + ".stats", errors);
+    }
+
+    /** Most of one kind a team or a player can count in a game: kills, deaths, assists, towers, objectives. */
+    private static final int MAX_STAT_COUNT = 200;
+
+    /** Most gold a team can hold in a game, ten times what a long one gives. */
+    private static final int MAX_STAT_GOLD = 1_000_000;
+
+    /** Most damage a player can deal or take in a game, ten times what a long one shows. */
+    private static final int MAX_STAT_DAMAGE = 10_000_000;
+
+    private static void playerStats(PlayerStats stats, String path, List<String> errors) {
+        if (stats == null) {
+            return;
+        }
+        statRange(stats.kills(), MAX_STAT_COUNT, path + ".kills", errors);
+        statRange(stats.deaths(), MAX_STAT_COUNT, path + ".deaths", errors);
+        statRange(stats.assists(), MAX_STAT_COUNT, path + ".assists", errors);
+        statRange(stats.gold(), MAX_STAT_GOLD, path + ".gold", errors);
+        statRange(stats.damageDealt(), MAX_STAT_DAMAGE, path + ".damageDealt", errors);
+        statRange(stats.damageTaken(), MAX_STAT_DAMAGE, path + ".damageTaken", errors);
+    }
+
+    private static void sideStats(SideStats stats, String path, List<String> errors) {
+        if (stats == null) {
+            return;
+        }
+        statRange(stats.kills(), MAX_STAT_COUNT, path + ".kills", errors);
+        statRange(stats.deaths(), MAX_STAT_COUNT, path + ".deaths", errors);
+        statRange(stats.assists(), MAX_STAT_COUNT, path + ".assists", errors);
+        statRange(stats.gold(), MAX_STAT_GOLD, path + ".gold", errors);
+        statRange(stats.towers(), MAX_STAT_COUNT, path + ".towers", errors);
+        statRange(stats.dragons(), MAX_STAT_COUNT, path + ".dragons", errors);
+        statRange(stats.slayers(), MAX_STAT_COUNT, path + ".slayers", errors);
+        statRange(stats.bosses(), MAX_STAT_COUNT, path + ".bosses", errors);
+    }
+
+    private static void statRange(Integer value, int maximum, String path, List<String> errors) {
+        if (value != null && (value < 0 || value > maximum)) {
+            errors.add(path + ".range");
+        }
     }
 
     /** Longest video position accepted for draft marks, matching a two-day live stream. */
-    private static final int MAX_VIDEO_SECOND = 172_800;
+    static final int MAX_VIDEO_SECOND = 172_800;
 
     private static void draft(Game game, boolean publication, List<String> errors) {
         var draft = game.draft();
@@ -293,14 +339,17 @@ public final class GameRules {
         }
     }
 
-    /** The marks of the draft phase on the video: it starts, then locks, both before the game starts. */
+    /**
+     * The marks of the draft phase on the video: it starts, then locks, both before the game starts. The lock may stand
+     * alone: games read from videos before 2026 carry only the end of their draft (ADR-059).
+     */
     private static void draftMarks(GameDraft draft, Integer live, List<String> errors) {
         Integer start = draft.startSecond();
         Integer locked = draft.lockedSecond();
         if (start != null && (start < 0 || start > MAX_VIDEO_SECOND)) {
             errors.add("draft.startSecond.range");
         }
-        if (locked != null && (start == null || locked < start || locked > MAX_VIDEO_SECOND)) {
+        if (locked != null && (locked < 0 || locked > MAX_VIDEO_SECOND || start != null && locked < start)) {
             errors.add("draft.lockedSecond.range");
         }
         if (live != null && start != null && start > live) {

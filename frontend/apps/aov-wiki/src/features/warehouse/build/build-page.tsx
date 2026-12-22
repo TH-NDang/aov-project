@@ -1,44 +1,29 @@
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
-import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
-import { libraryHeroes, namesHero } from "../../../lib/hero-forms"
-import {
-  BUILD_KEYS,
-  buildHref,
-  buildPath,
-  isEmptyBuild,
-  readBuildQuery,
-  writeBuildItems,
-  type BuildQuery,
-} from "../../../lib/build-address"
+import { buildHeroOf } from "../../../lib/hero-forms"
+import { BUILD_KEYS, buildHref, buildPath, isEmptyBuild, readBuildQuery } from "../../../lib/build-address"
 import { buildMeta, notFoundMeta } from "../../../lib/seo/page-meta"
 import { usePageHead } from "../../../lib/seo/use-page-head"
 import { SECTION_NAMES } from "../../../lib/wiki-sections"
-import { BuildArcana } from "./build-arcana"
-import { BuildEnchantments } from "./build-enchantments"
-import { BuildFit } from "./build-fit"
+import { BuildBench, type BuildChange } from "./build-bench"
 import { BuildHead } from "./build-head"
-import { BuildItems } from "./build-items"
-import { isBuildPart, readBuildItems, type BuildPart } from "./build-model"
+import { isBuildPart, readBuildItems } from "./build-model"
 import { BuildPicks } from "./build-picks"
-import { BUILD_PANEL_ID, BuildPlate, buildTabId } from "./build-plate"
-import { BuildSpell } from "./build-spell"
 import { BuildTools } from "./build-tools"
-import { BuildTotals } from "./build-totals"
+import { readSharedBuild, sharedBuildMeta, type SharedCatalog } from "./shared-build"
 import { useBuildCatalog } from "./use-build-catalog"
 import "./build-page.css"
-
-type Change = Partial<Record<keyof BuildQuery | "part", string | null>>
 
 /**
  * The armory's Build page: a whole build (six items, enchantments, an arcana page and a talent) made on one board,
  * kept in the address so a link shares it. A hero is optional; picking one offers its recommended builds to start
- * from.
+ * from and counts the hero's own stats in what the build adds up to.
  */
 export default function BuildPage() {
   const scope = useWikiContext()
@@ -50,18 +35,10 @@ export default function BuildPage() {
   const [params, setParams] = useSearchParams()
   const catalog = useBuildCatalog()
   const heroes = useQuery(heroCatalogQuery(scope))
-  // A build is for one form of a hero with forms (ADR-024); the hero's own code opens its first form.
-  const library = useMemo(() => libraryHeroes(heroes.data?.items ?? []), [heroes.data])
-  const holder = heroes.data?.items.find(
-    (entry) => entry.forms?.length && (entry.code === heroCode || entry.id === heroCode),
-  )
-  const hero = holder
-    ? library.find((entry) => entry.id === holder.forms![0]!.id)
-    : library.find((entry) => namesHero(entry, heroCode))
+  const hero = useMemo(() => buildHeroOf(heroes.data?.items ?? [], heroCode), [heroes.data, heroCode])
   const query = readBuildQuery(params)
   const requested = params.get("part")
-  const part: BuildPart = isBuildPart(requested) ? requested : "items"
-  const panel = useRef<HTMLDivElement>(null)
+  const part = isBuildPart(requested) ? requested : "items"
   const known = catalog.item
   const items = useMemo(
     () =>
@@ -72,12 +49,28 @@ export default function BuildPage() {
     [query.items, known],
   )
 
+  // A build on the board is described as its link is, so the share panel previews what a chat app will get (ADR-066).
+  const shared = useMemo(() => {
+    if (catalog.loading || isEmptyBuild(query) || (heroCode && !hero)) return null
+    const entries = {
+      items: catalog.items,
+      enchantments: [...catalog.enchantment.values()],
+      arcana: catalog.arcanaEntries,
+      spells: [...catalog.spell.values()],
+    } as unknown as SharedCatalog
+    const owner = hero ? { code: hero.code, name: hero.name, art: hero.portrait?.currentVersion?.url } : null
+    const build = readSharedBuild(query, entries, owner, locale)
+    return isEmptyBuild(build.query) ? null : sharedBuildMeta(build, locale, wikiPrefix(locale))
+    // The query is read anew on every render, so its parts stand for it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the four parts of the query are its whole value
+  }, [catalog, hero, heroCode, locale, query.items, query.set, query.slots, query.spell])
   usePageHead(
-    hero
-      ? buildMeta(hero, locale)
-      : heroCode && heroes.isSuccess
-        ? notFoundMeta(locale, buildPath(heroCode), "builds")
-        : null,
+    shared ??
+      (hero
+        ? buildMeta(hero, locale)
+        : heroCode && heroes.isSuccess
+          ? notFoundMeta(locale, buildPath(heroCode), "builds")
+          : null),
   )
 
   // A hero named by id, by an earlier code or by the code of the hero holding it moves to the address of its code.
@@ -86,7 +79,7 @@ export default function BuildPage() {
       void navigate({ pathname: buildPath(hero.code), search: window.location.search }, { replace: true })
   }, [hero, heroCode, navigate])
 
-  function change(values: Change) {
+  function change(values: BuildChange) {
     setParams(
       (current) => {
         const next = new URLSearchParams(current)
@@ -100,31 +93,20 @@ export default function BuildPage() {
     )
   }
 
-  function openPart(next: BuildPart) {
-    change({ part: next === "items" ? null : next })
-    // On a phone the editor sits under the board; it comes into view.
-    if (!wide) requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "start", behavior: "smooth" }))
-  }
-
   // Another hero keeps the build and the open part: only the path changes.
   const search = params.size ? `?${params}` : ""
   const heroHead = (hero?.head ?? hero?.portrait)?.currentVersion?.url
 
   const empty = isEmptyBuild(query)
   const share = scope.link(buildHref(hero?.code ?? heroCode, query))
-  const intro = {
-    title: text(...SECTION_NAMES.builds!),
-    count: hero?.name,
-    corner: <WikiVersionPicker appearance="pill" />,
-    wide,
-  }
 
   return (
     <div className="wiki-build-page">
-      <BuildHead intro={intro} hero={hero} items={items} catalog={catalog} />
-      <section className="wiki-build-start" aria-label={text("Tướng và build đề cử", "Hero and recommended builds")}>
-        <div className="wiki-build-start-row">
-          {/* The same switch as the hero page, opening this page for the hero picked. */}
+      <BuildHead
+        title={text(...SECTION_NAMES.builds!)}
+        wide={wide}
+        picker={
+          // The same switch as the hero page, opening this page for the hero picked.
           <HeroQuickSwitch
             currentHeroId={hero?.id}
             named={
@@ -134,29 +116,24 @@ export default function BuildPage() {
             heroPath={(code) => `${buildPath(code)}${search}`}
             clearPath={`${buildPath()}${search}`}
           />
+        }
+        tools={
           <BuildTools
             link={new URL(share, window.location.origin).href}
             empty={empty}
             onReset={() => change(Object.fromEntries(BUILD_KEYS.map((key) => [key, null])))}
             onPaste={(build) => void navigate(scope.href(buildHref(build.hero ?? hero?.code ?? heroCode, build.query)))}
           />
-        </div>
-        {heroCode ? (
-          <BuildPicks
-            heroCode={hero?.code ?? heroCode}
-            current={query}
-            catalog={catalog}
-            onApply={(next) => change({ ...next })}
-          />
-        ) : (
-          <p className="wiki-build-start-hint">
-            {text(
-              "Chọn tướng để lấy build đề cử, hoặc tự lên build bên dưới.",
-              "Pick a hero to start from a recommended build, or make your own below.",
-            )}
-          </p>
-        )}
-      </section>
+        }
+      />
+      {heroCode && (
+        <BuildPicks
+          heroCode={hero?.code ?? heroCode}
+          current={query}
+          catalog={catalog}
+          onApply={(next) => change({ ...next })}
+        />
+      )}
       {catalog.failed ? (
         <div className="wiki-build-state" role="status">
           <p>{text("Chưa tải được kho trang bị.", "The armory could not be loaded.")}</p>
@@ -170,44 +147,7 @@ export default function BuildPage() {
           <span className="wiki-build-state-panel" />
         </div>
       ) : (
-        <>
-          <div className="wiki-build-board">
-            <BuildPlate query={query} items={items} part={part} onPart={openPart} catalog={catalog} />
-            <BuildTotals query={query} items={items} catalog={catalog} />
-            <BuildFit hero={hero} query={query} items={items} catalog={catalog} />
-          </div>
-          <div
-            ref={panel}
-            id={BUILD_PANEL_ID}
-            role="tabpanel"
-            aria-labelledby={buildTabId(part)}
-            className="wiki-build-panel"
-            data-part={part}
-          >
-            {part === "items" ? (
-              <BuildItems
-                items={items}
-                catalog={catalog}
-                onChange={(next) => change({ items: writeBuildItems(next) })}
-              />
-            ) : part === "enchantments" ? (
-              <BuildEnchantments
-                entries={catalog.enchantmentEntries}
-                groups={catalog.branches}
-                value={query.set}
-                onChange={(set) => change({ set })}
-              />
-            ) : part === "arcana" ? (
-              <BuildArcana
-                entries={catalog.arcanaEntries}
-                value={query.slots}
-                onChange={(slots) => change({ slots })}
-              />
-            ) : (
-              <BuildSpell value={query.spell} catalog={catalog} onChange={(spell) => change({ spell })} />
-            )}
-          </div>
-        </>
+        <BuildBench hero={hero} query={query} items={items} part={part} catalog={catalog} onChange={change} />
       )}
     </div>
   )

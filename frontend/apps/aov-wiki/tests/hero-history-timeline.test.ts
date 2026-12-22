@@ -3,7 +3,12 @@ import test from "node:test"
 import type { WikiPatch } from "../src/context/wiki-context.tsx"
 import type { HeroHistoryEntry } from "../src/lib/hero-api.ts"
 import type { PatchChangeRow } from "../src/lib/updates-api.ts"
-import { heroTimeline, momentImageShape } from "../src/features/hero/model/hero-history-timeline.ts"
+import {
+  heroTimeline,
+  historyImageCaption,
+  momentHeading,
+  momentImageShape,
+} from "../src/features/hero/model/hero-history-timeline.ts"
 
 const patch = (id: string, regionalDate: string | null, code = id) =>
   ({ id, code, regionalDate, published: true }) as unknown as WikiPatch
@@ -84,6 +89,26 @@ test("a patch named after its day stands in for a missing date, and a moment wit
   )
 })
 
+test("an old look kept without its date goes after the dated stops, with no date of its own", () => {
+  const rows: PatchChangeRow[] = [{ id: "release", patchVariantId: "p1", introducesHero: true, summary: "Ra mắt" }]
+  const moments = heroTimeline(
+    rows,
+    [
+      entry({ id: "old-art", kind: "NEW_LOOK", happenedOn: undefined, datePrecision: undefined }),
+      entry({ id: "redraw", kind: "NEW_LOOK", happenedOn: "2022-01-01", datePrecision: "YEAR" }),
+    ],
+    [patch("p1", "2017-06-01")],
+  )
+  assert.deepEqual(
+    moments.map((moment) => [moment.key, moment.date, moment.precision]),
+    [
+      ["release", "2017-06-01", "DAY"],
+      ["redraw", "2022-01-01", "YEAR"],
+      ["old-art", null, null],
+    ],
+  )
+})
+
 test("the market's recorded release dates the release told by the patch changes", () => {
   const rows: PatchChangeRow[] = [{ id: "release", patchVariantId: "p1", introducesHero: true, summary: "Ra mắt" }]
   const moments = heroTimeline(rows, [], [patch("p1", "2023-06-20")], {
@@ -155,4 +180,29 @@ test("wide art keeps its shape, icons stay square", () => {
   assert.equal(momentImageShape(media(1920, 1080)), "wide")
   assert.equal(momentImageShape(media(128, 128)), "square")
   assert.equal(momentImageShape(media(600, 900)), "tall")
+})
+
+test("an old picture that names a skin takes the skin's name in the reader's language", () => {
+  const names = new Map([["lauriel-doa-lac-thien-su-1", "Blackwing"]])
+  const caption = (image: { label?: string | null; skinKey?: string | null }) =>
+    historyImageCaption(image, "lauriel", names, "Default")
+
+  assert.equal(caption({ skinKey: "lauriel-doa-lac-thien-su-1" }), "Blackwing")
+  // The hero's own appearance is not in the skin catalog; its years stay beside the name.
+  assert.equal(caption({ skinKey: "lauriel-mac-dinh-1", label: "2017–2018" }), "Default · 2017–2018")
+  assert.equal(caption({ skinKey: "default" }), "Default")
+  // A skin the catalog does not show, or another hero's default, leaves the label as it is.
+  assert.equal(caption({ skinKey: "lauriel-an-1", label: "Old art" }), "Old art")
+  assert.equal(caption({ skinKey: "arthur-mac-dinh-1" }), null)
+  // A picture that names no skin keeps its label.
+  assert.equal(caption({ label: " Old icon " }), "Old icon")
+  assert.equal(caption({}), null)
+})
+
+test("an old art moment titled with its kind's name shows that name once, beside its date", () => {
+  assert.equal(momentHeading("Ảnh cũ", "NEW_LOOK"), null)
+  assert.equal(momentHeading(" old art ", "NEW_LOOK"), null)
+  assert.equal(momentHeading("Ảnh cũ trước khi đổi tên", "NEW_LOOK"), "Ảnh cũ trước khi đổi tên")
+  assert.equal(momentHeading("Ảnh cũ", "MOMENT"), "Ảnh cũ")
+  assert.equal(momentHeading("  ", "MOMENT"), null)
 })

@@ -72,7 +72,7 @@ public class PublicReferenceCatalogLoader {
             }
             var copies = new LinkedHashMap<String, Translation>();
             if (original.kind().equals("hero")) {
-                HeroReferenceAliases.overlay(original.translations(), custom.translations())
+                HeroReferenceAliases.overlay(original.translations(), custom.translations(), locale)
                         .forEach(t -> copies.put(t.locale().toLowerCase(Locale.ROOT), t));
             } else {
                 original.translations().forEach(t -> copies.put(t.locale().toLowerCase(Locale.ROOT), t));

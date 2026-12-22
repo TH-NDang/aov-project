@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useQuery } from "@tanstack/react-query"
 import { useParams } from "react-router"
 import type { LibraryVideo } from "@aov/ui/lib/video-library"
@@ -15,7 +16,6 @@ import { PASS_SEASONS } from "../../lib/battle-pass-seasons"
 import { battlePassVideosQuery } from "../../lib/library-api"
 import { skinCatalogQuery, type SkinEntry } from "../../lib/skin-api"
 import { PassIndex } from "./pass-index"
-import { PassShowcase } from "./pass-showcase"
 import { PassStage } from "./pass-stage"
 import "./battle-pass-page.css"
 
@@ -43,6 +43,7 @@ function showStage() {
 export function BattlePassPage() {
   const scope = useWikiContext()
   const text = useWikiText()
+  const wide = usePageLayout() === "wide"
   const { pass: named } = useParams()
   const faces = useHeroFaces()
   const watch = useOpenedVideo("watch")
@@ -91,7 +92,8 @@ export function BattlePassPage() {
 
   return (
     <div className="wiki-pass-page" aria-busy={!ready}>
-      <PassShowcase passes={ready ? book.passes : undefined} />
+      {/* The stage opens the page and its plate names it; the header does on a phone. */}
+      {wide && <h1 className="sr-only">{text("Sổ sứ mệnh", "Battle Pass")}</h1>}
 
       {videos.isError && !videos.data ? (
         <div className="wiki-pass-error" role="alert">

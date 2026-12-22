@@ -16,6 +16,9 @@ import { prizeMoney } from "../../../lib/prize-model"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { PhaseMeter, type StageDoor } from "./phase-meter"
 import { RegionCircuit } from "./region-circuit"
+import { Tip } from "../../../components/stream-tip"
+import { WayBack, type Place } from "../../../components/place-trail"
+import { SeasonSwitch } from "./season-switch"
 import "./competition-head.css"
 
 /**
@@ -26,14 +29,15 @@ import "./competition-head.css"
  */
 export function CompetitionHead({
   view,
-  trail,
+  up,
   head,
   stages,
   actions,
   parts,
 }: {
   view: CompetitionView
-  trail: ReactNode
+  /** The page above; a phone has a bar of its own with the way back instead. */
+  up: Place
   head: RefObject<HTMLDivElement | null>
   stages: StageDoor
   /** The competition's buttons, such as Follow. */
@@ -63,7 +67,6 @@ export function CompetitionHead({
         bleeds
         className="tn-head"
       >
-        <div className="tn-head-trail">{trail}</div>
         <header className="tn-head-main">
           <span data-place-mark="">
             <CompetitionLogo
@@ -75,10 +78,11 @@ export function CompetitionHead({
             />
           </span>
           <div className="tn-head-title">
-            {circuit && (
+            {(circuit || !compact) && (
               <p className="tn-head-circuit">
-                <span>{text("Thuộc hệ thống giải", "A season of")}</span>
-                {circuit.published ? (
+                {!compact && <WayBack up={up} />}
+                {circuit && <span>{text("Thuộc hệ thống giải", "A season of")}</span>}
+                {!circuit ? null : circuit.published ? (
                   <RegionCircuit
                     view={view}
                     circuit={{
@@ -98,35 +102,47 @@ export function CompetitionHead({
             )}
             <div className="tn-head-name">
               <h1>{brief ? short : tournament.name}</h1>
-              {compact && actions}
+              {compact ? (
+                actions && <div className="tn-head-actions">{actions}</div>
+              ) : (
+                <SeasonSwitch view={view} bare />
+              )}
             </div>
             {brief && <p className="tn-head-whole">{tournament.name}</p>}
             <div className="tn-head-facts">
               <StatusBadge status={status} tone="banner" />
-              <span>
-                <StreamIcon name="calendar" size={15} />
-                {dayRange(tournament.startsOn, tournament.endsOn)}
-              </span>
-              {plan.entrants.length > 0 && (
+              <Tip label={text("Ngày diễn ra", "Dates")}>
                 <span>
-                  <StreamIcon name="users" size={15} />
-                  {text(
-                    `${plan.entrants.length} đội`,
-                    `${plan.entrants.length} ${plan.entrants.length === 1 ? "team" : "teams"}`,
-                  )}
+                  <StreamIcon name="calendar" size={15} />
+                  {dayRange(tournament.startsOn, tournament.endsOn)}
                 </span>
+              </Tip>
+              {plan.entrants.length > 0 && (
+                <Tip label={text("Số đội tham dự", "Teams taking part")}>
+                  <span>
+                    <StreamIcon name="users" size={15} />
+                    {text(
+                      `${plan.entrants.length} đội`,
+                      `${plan.entrants.length} ${plan.entrants.length === 1 ? "team" : "teams"}`,
+                    )}
+                  </span>
+                </Tip>
               )}
               {tournament.region && (
-                <span>
-                  <RegionMark code={tournament.region} />
-                  {competitionRegionName(tournament.region, languageTag)}
-                </span>
+                <Tip label={text("Khu vực", "Region")}>
+                  <span>
+                    <RegionMark code={tournament.region} />
+                    {competitionRegionName(tournament.region, languageTag)}
+                  </span>
+                </Tip>
               )}
               {tier && (
-                <span>
-                  <TierEmblem tier={tournament.tier} size={20} label={tier} />
-                  <span aria-hidden="true">{tier}</span>
-                </span>
+                <Tip label={text("Cấp của giải đấu", "Tournament tier")}>
+                  <span>
+                    <TierEmblem tier={tournament.tier} size={20} label={tier} />
+                    <span aria-hidden="true">{tier}</span>
+                  </span>
+                </Tip>
               )}
               {plan.prizePool ? (
                 <span>

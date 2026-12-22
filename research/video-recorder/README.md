@@ -41,9 +41,11 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python scan.py <videoId>` | Đọc đồng hồ trận mỗi 60 giây video, tìm các ván, giờ bắt đầu (đồng hồ 0:00) và tạm dừng, ghép với ván trong cơ sở dữ liệu theo thời lượng |
 | `python run_build.py <videoId> [--games=id,...]` | Đọc lối đi trang bị của các ván đã có giờ bắt đầu |
 | `python run_many.py "<tên giải>" ... [--rest=20]` | Như trên cho mọi ván có giờ bắt đầu của các giải; chạy lại thì bỏ qua ván đã đọc |
-| `python run_unread.py <videoId> [--games=id,...] [--parts=draft,build,panel]` | Ván chưa ghi: tìm giờ bắt đầu, đọc cấm chọn có thứ tự, tên tuyển thủ trên thẻ, lối đi trang bị và bảng người chơi trong trận; `--parts` chỉ đọc lại các phần đó, giữ các phần khác của lần trước. Chạy lại một video dừng giữa chừng (hết bộ nhớ, YouTube từ chối) thì bỏ qua các ván đã đọc xong |
+| `python run_unread.py <videoId> [--games=id,...] [--parts=draft,build,panel]` | Ván chưa ghi: tìm giờ bắt đầu, đọc cuối lượt cấm chọn (`RECORDER_DRAFT=turns` để đọc cả thứ tự), tên tuyển thủ trên thẻ, lối đi trang bị và bảng người chơi trong trận; `--parts` chỉ đọc lại các phần đó, giữ các phần khác của lần trước. Chạy lại một video dừng giữa chừng (hết bộ nhớ, YouTube từ chối) thì bỏ qua các ván đã đọc xong |
 | `python run_panel.py "<tên giải>" ... [--rest=20] [--limit=N]` | Ván đã có giờ bắt đầu và thời lượng (ghi tay hay lần đọc trước): chỉ đọc bảng người chơi trong trận, ra `out/panel/<ván>.json`; chạy lại thì bỏ qua ván đã đọc |
-| `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội, cho `RECORDER_GAMES` |
+| `python run_band.py <videoId> [--games=id,...] [--again]` | Đấu Trường Danh Vọng từ nửa sau mùa Đông 2026: đọc bảng ngọc chiếu ở đáy hình đầu ván (`arcana_band.py`), giữ các khung có bảng trong `out/band/frames/<ván>/` và ra `out/band/<ván>.json`; chạy lại thì bỏ qua ván đã đọc. `--kept` đọc lại các khung đã giữ, không tải video |
+| `python run_stats.py <videoId> [--games=id,...] [--again]` | Ván 2026: tìm bảng thống kê chiếu sau khi ván kết thúc (`end_stats.py`, ADR-061), đọc số của hai đội và của từng tuyển thủ, giữ các khung có bảng cùng chữ đã đọc trong `out/stats/frames/<ván>/` và ra `out/stats/<ván>.json`; chạy lại thì bỏ qua ván đã đọc. `--kept` đọc lại các khung đã giữ (dùng chữ đã lưu, không đọc chữ lại), không tải video |
+| `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội (cả người ngồi trong ván mà đội hình của giải bỏ sót), cho `RECORDER_GAMES` |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
 | `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền. Ô tuyển thủ mà dữ liệu ván ghi cho người khác với video được liệt kê vào `out/seat_conflicts.jsonl` (kèm nguồn: thẻ chọn hay bảng trong trận) để người quản trị xem, không sửa. Ván tìm thấy trong video được ghép với ván trong dữ liệu theo thời lượng nên có thể ghép nhầm: khi phần lớn tướng đọc được trên thẻ chọn (ít nhất 6) không có trong lượt chọn của ván ghi, ván đó không được điền gì và được liệt kê vào `out/wrong_records.jsonl`; riêng khi bảng trong trận vẫn thấy từ 6 tuyển thủ của hai đội trên đúng tướng của ván ghi thì chỉ bỏ phần cấm chọn |
@@ -71,6 +73,27 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   thẻ; cách đọc giống hệt, chỉ khác chỗ đặt thẻ (`CAM_LAYOUTS` trong `draft.py`), và tên dọc được đọc để ghi tuyển thủ.
   Vì thẻ không có biểu tượng tướng, cấm chọn kiểu này chỉ được nhận ra nhờ hàng cấm: nếu khung đầu tiên đã có tướng bị
   cấm, bộ đọc lùi thêm từng 2 phút (tối đa ba lần) để không mất các lượt đầu.
+- **Chỉ đọc cuối cấm chọn (mặc định của `run_unread.py` từ 13/12/2026)**: đọc từng lượt tốn khoảng 100 khung mỗi ván,
+  gần 80% thời gian đọc một ván, chỉ để biết thứ tự và giây của từng lượt; người quản trị tự kéo thứ tự. Nay lượt nhìn
+  thô đi ngược từ giờ bắt đầu, mỗi lần 6 khung, và dừng khi đã qua cấm chọn (đã qua 80 giây không có 6 tướng trước
+  khung đầu của nó, và hai khung không thấy từ 2 tướng). Khung mịn, mỗi 6 giây, chỉ đọc từ 96 giây trước khung thô cuối
+  có cấm chọn tới khi khoá (khoảng 25 khung): đủ để thấy lượt chọn cuối và lúc thẻ được xếp theo đường, điều cấm chọn
+  đè camera cần để biết đường. Nếu các khung đó thấy dưới 12 tướng của ván, cấm chọn đã xong sớm hơn lượt nhìn thô
+  cho biết: đọc thêm từng 60 giây trước đó, tối đa bốn lần. Kết quả có `"turnOrder": "cards"`: các lượt giữ tướng lúc
+  khoá (tướng cấm theo chỗ, tướng chọn theo thẻ), không đúng thứ tự chọn và không có giây; thẻ và tên tuyển thủ như
+  trước; giờ bắt đầu cấm chọn là khung thô đầu tiên thấy từ 2 tướng, và lượt nhìn thô được giữ (`coarse`) để tính
+  lại. Khi ghi, ván chỉ nhận vùng cấm chọn (bắt đầu, khoá, không lượt) nếu chưa có gì, và
+  đội chưa có danh sách cấm thì lấy tướng cấm đọc được (bỏ tướng đã có trong ván, tối đa 4). Cấm chọn đè camera vẫn kiểm
+  tra thẻ lúc bắt đầu cấm, trên các khung thô từ giờ bắt đầu tới khung mịn đầu: thẻ đã đủ năm tướng từ khung đầu là
+  hình đứng yên, không phải cấm chọn. Có phát sóng mà hình thẻ khớp kiểu camera nhưng lệch một ô (thẻ nằm theo hàng
+  tướng): cách đọc camera thấy nhiều tướng hơn mà ghép tướng và tên sai người. Vì vậy khi cách đọc camera thắng, bộ đọc
+  đọc tên ở khung khoá theo cả hai cách (camera, hàng tướng) và giữ cách nêu được nhiều tuyển thủ hơn; ghi chú
+  `players named: …` cho biết hai con số.
+- **Ván trước 2026 chỉ có mốc khoá (ADR-059, từ 13/12/2026)**: với ván trước 2026, lượt nhìn thô dừng ngay khi gặp
+  cuối cấm chọn (hai khung từ 6 tướng cách nhau không quá 80 giây, hay hai khung của cấm chọn hai cột), không đi tiếp qua
+  cả cấm chọn để tìm giờ bắt đầu; bớt khoảng 20 khung mỗi ván. Kết quả không có `startSecond`, chỉ có `lockedSecond`, và
+  khi ghi ván chỉ nhận mốc khoá. Việc đọc thêm từng 60 giây trước khung mịn đầu vẫn như trên. Ván từ 2026 vẫn đọc cả
+  hai mốc.
 - **Cấm chọn hai cột (2020–2021)**: phát sóng ĐTDV 2020 và RPL 2021 vẽ cấm chọn thành hai cột dọc hai mép hình, đội
   xanh bên trái. Mỗi cột có năm hàng chọn, lấp từ trên xuống theo thứ tự chọn: trước lượt là tên tuyển thủ, sau lượt là
   ảnh tướng ở mép ngoài và tên tướng viết trên tên tuyển thủ. Tướng cấm là ảnh tròn cạnh nhãn "BAN" (giai đoạn 1 ở
@@ -104,8 +127,16 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   và nửa phút cuối, cộng thêm các lần tạm dừng), đọc chữ trên cả dải bảng một lượt (cắt riêng từng tên thì quá nhỏ),
   rồi so ảnh dưới mỗi tên với 5 tướng của đội đó. Tướng mặc trang phục có thể không khớp ảnh nào: khi bốn tướng kia của
   đội đã rõ và chỉ còn một dòng tên là tuyển thủ của đội, tướng còn lại thuộc dòng đó. Tên được so với danh sách tuyển
-  thủ của đội trong giải, bỏ tên đội phía trước, và thử lại khi bộ đọc chữ lẫn số với chữ ("NT22" là NTzz). Phù hiệu và
-  phép bổ trợ được so qua phần trong suốt của biểu tượng (phù hiệu là hình vẽ trên nền bảng, phép bổ trợ hình tròn).
+  thủ của đội trong giải, bỏ tên đội phía trước, và thử lại khi bộ đọc chữ lẫn số với chữ ("NT22" là NTzz).
+  Phát sóng năm 2020 và đầu 2021 lật ngang ảnh tướng của đội đỏ, nên với đội đỏ bộ đọc so cả ảnh đã lật và giữ chiều hợp
+  hơn cho cả bảng.
+  Phù hiệu được so qua phần trong suốt của biểu tượng (hình vẽ trên nền bảng). Phép bổ trợ là biểu tượng tròn ở chỗ cố định
+  cạnh mặt tướng nên chỉ so phần trong vòng tròn tại chỗ đó, nhờ vậy đọc được cả khi phép đang hồi (biểu tượng tối đi dưới
+  một vòng mảnh). Không suy phép từ vị trí: người đi rừng không phải lúc nào cũng cầm Trừng trị, một đội có thể có hai
+  người cầm, và hai tuyển thủ có thể đổi vai trò cho nhau trong một ván. Không đọc được thì để trống.
+  Phép bổ trợ chỉ so với các phép Wiki có ở bản cập nhật đang áp dụng trong khu vực của ván vào ngày ván đấu: Thanh tẩy
+  trên sóng có nền xanh đậm, khác ảnh nền xanh lá của Wiki, nên khi so với mọi phép nó hay bị nhận là Dịch chuyển, phép
+  chỉ có từ bản 29/09/2026. Không biết ngày, bản hay không đọc được Wiki thì so với mọi phép.
   Mỗi khung bỏ một phiếu; cần ít nhất 2 khung và 60% số phiếu của tướng đó đồng ý. Một tuyển thủ đọc được trên hai
   tướng cùng đội thì bỏ cả hai. Tuyển thủ chỉ điền vào ô chưa có ai (ô đã có người khác được liệt kê để xem); phép bổ
   trợ và phù hiệu chính chỉ từ 2021, điền vào ô còn trống, phù hiệu ghi là một phần của bộ (`PARTIAL`) với ghi chú
@@ -120,6 +151,36 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   cộng lại đủ 10 và khớp rõ nhất với mẫu số trong `aic_digits.png`. Đủ năm phù hiệu hoặc đủ ba màu 10 viên thì ghi là
   `KNOWN`, thiếu thì `PARTIAL`. Trong ván, bảng tuyển thủ nằm sát đáy hình, mỗi đội năm hàng theo đường: phép bổ trợ,
   phù hiệu chính, trang bị, tên và ảnh tướng ở giữa.
+
+- **Bảng ngọc Đấu Trường Danh Vọng** (`arcana_band.py`): từ nửa sau mùa Đông 2026, khoảng 20 đến 45 giây sau khi ván
+  bắt đầu, một dải ở đáy hình hiện bảng ngọc của một đội rồi của đội kia, mỗi người một cột theo đường: ảnh tướng,
+  đường, tên, rồi ba hàng đỏ, tím, xanh. Khung có dải được nhận ra nhờ phần nền giống nhau ở mọi dải
+  (`arcana_band.png`, kênh alpha đánh dấu các điểm đó). Mỗi hàng có một hoặc hai loại ngọc, mỗi loại ghi tên các chỉ
+  số bằng tiếng Việt: chữ đọc được (bỏ dấu) được so với tên các ngọc cấp 3 cùng màu trong kho, kể cả cách viết tắt của
+  dải ("Tỉ lệ chí mạng", "ST chí mạng", "Máu"), và số dòng phải đúng số chỉ số của loại đó, đứng giữa hàng. Số viên
+  trên chấm xanh quá nhỏ cho bộ đọc chữ, nên hàng có hai loại được chia sao cho cộng lại đủ 10 và khớp rõ nhất với mẫu
+  số trong `arcana_band_digits.png`. Đội là đội có ít nhất ba tên tuyển thủ trên dải; tướng theo ảnh, còn lại theo
+  đường của dữ liệu ván. Danh sách ngọc được tải lại mỗi ngày (`catalog.arcana`), vì bản lưu của danh mục không cập
+  nhật ngọc mới. `patches.py` lấy các ngọc này làm phần điền `arcana`, chỉ vào ô còn trống.
+
+- **Bảng thống kê cuối ván** (`end_stats.py`, ADR-061): mọi giải 2026 chiếu một bảng sau khi ván kết thúc, ngay lập tức
+  (RPL) hoặc sau phần chiếu lại và bình luận (tới khoảng 350 giây). `run_stats.py` xem các khung khoá từ 10 giây trước
+  giờ kết thúc tới 480 giây sau, đọc chữ ở giữa hình thu nhỏ một nửa; khung nào có cột chữ K/D/A, GOLD và ít nhất bốn
+  chữ (TOWER, DRAGON, SLAYER, BOSS) là bảng. Ván sau trong cùng video được xem từ 40 giây trước chỗ bảng của ván trước.
+  Mỗi khung bảng được đọc cả hình và bốn phần tư phóng to; tối đa bốn khung. Số của đội đứng cùng hàng với chữ, đội trái
+  bên trái, đội phải bên phải; vàng ghi đủ (`47,942`, `28.337`) hoặc theo nghìn (`46.2k`). Tuyển thủ là các dòng ba số
+  K/D/A, chia hai cột năm hàng; sát thương gây ra và nhận vào là hai số theo nghìn đứng cùng một khoảng cách với hàng
+  của mọi tuyển thủ (trên hàng ở bảng này, dưới ở bảng khác). Một số được đọc nhiều lần (hai cỡ, các phần tư): chỉ lần
+  đọc có chữ k hoặc dấu thập phân được tính, vì bộ đọc hay nhầm chữ k thành số 1, và các lần đọc phải khớp nhau. Ở bảng
+  mà số đứng cuối thanh, chỗ của số phải theo độ lớn của nó. Khung đọc được dưới 60% số sát thương thì bỏ cả sát thương
+  của khung đó: chữ số nghiêng của Đấu Trường Danh Vọng Mùa Xuân 2026 bị đọc sai (112k thành 12k) mà các khung vẫn khớp
+  nhau. Các khung bỏ phiếu: một số chỉ được giữ khi quá nửa số khung đọc ra nó và ít nhất hai khung. K/D/A của hai đội
+  phải đối nhau (hạ gục bên này là số chết bên kia), K/D/A năm tuyển thủ phải cộng đúng của đội; khi chỉ một hàng có
+  cách đọc khác (ở một khung nào đó) làm tổng khớp thì lấy cách đọc đó, không thì bỏ. Đội và tuyển thủ theo tên trong
+  đội hình; một tên đọc sai thì lấy người còn lại trong năm người ván ghi; đội không có đội hình trong dữ liệu vẫn được
+  số của đội. Bộ đọc chữ không thấy một chữ số đứng riêng ở một số bảng (trụ, Rồng, Tà thần của Mùa Xuân), các ô đó để
+  trống. TEPL chiếu hai trang kết quả trong trò chơi, không có các chữ trên, chưa đọc. `apply_fills.py` điền `sideStats`
+  và `playerStats` vào đội và ghế của tuyển thủ chưa có thống kê.
 
 ## Kiểm thử
 

@@ -1,12 +1,10 @@
-import { useState } from "react"
 import { Link } from "react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
-import { personRoleLabels, type CommunityProfile } from "@aov/community-contracts"
-import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
+import type { CommunityProfile } from "@aov/community-contracts"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
-import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
+import { SocialPlatformIcon } from "@aov/ui/components/social-platform-icon"
 import { useSignedInAction } from "../../../components/community-signin"
-import { followersLabel, personRoleEnglish, regionKey, regionName } from "../../../components/community-ui"
+import { followersLabel, regionKey, regionName } from "../../../components/community-ui"
 import { OfficialName } from "../../../components/official-name"
 import { ProfileMark } from "../../../components/page-mark"
 import { RegionMark } from "../../../components/region-mark"
@@ -14,11 +12,10 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { Tip } from "../../../components/stream-tip"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useFollowedIds, useFollowPage } from "../../../lib/community-queries"
+import { CREATORS_PATH } from "../../../lib/people-lists"
+import { usePagePictures } from "../../../lib/page-pictures"
 import { PAGE_SCOPES, pageListQuery, type PageScope } from "../../../lib/search-queries"
 import "./feed-pages.css"
-
-/** Creators shown before the reader asks for more: whole rows of the widest grid. */
-const CREATORS = 12
 
 /** Every page of one scope, read whole: they are few (organizations, circuits, a few dozen creators). */
 function useAllPages(scope: PageScope) {
@@ -27,8 +24,8 @@ function useAllPages(scope: PageScope) {
 }
 
 /**
- * The pages the feed's posts come from, to follow: who organizes, the circuits, and the creators. Each kind is drawn
- * its own way: organizations on their cover, circuits as their mark, creators as a list narrowed by region.
+ * The pages the feed's posts come from, to follow: who organizes and the circuits, organizations on their cover and
+ * circuits as their mark. The creators have their own list, which this one points to.
  */
 export function FeedPages() {
   const { text } = useStreamLocale()
@@ -69,13 +66,15 @@ export function FeedPages() {
           </ul>
         </section>
       )}
-      {creators.items.length > 0 && <Creators pages={creators.items} />}
+      {creators.items.length > 0 && (
+        <CreatorsLink count={creators.query.data?.pages[0]?.totalElements ?? creators.items.length} />
+      )}
     </div>
   )
 }
 
 /** Follow or stop following; a visitor is asked to sign in first. */
-function FollowChip({
+export function FollowChip({
   profile,
   compact = false,
   overPicture = false,
@@ -131,10 +130,12 @@ function Where({ profile }: { profile: CommunityProfile }) {
   )
 }
 
-/** An organization on its own cover, its picture standing on the cover's edge. */
+/** An organization on its cover (its YouTube channel's when it has none), its picture standing on the cover's edge. */
 function OrganizationCard({ profile }: { profile: CommunityProfile }) {
   const name = profile.content?.name || profile.code
-  const cover = profile.content?.coverUrl || profile.content?.avatarUrl
+  const { avatarUrl, coverUrl, pending } = usePagePictures(profile, { cover: true })
+  // The picture stands in for a cover only once no banner can come, so the cover is not drawn twice.
+  const cover = coverUrl || (pending ? null : avatarUrl)
   return (
     <li className="fp-org">
       <span className="fp-org-cover">{cover && <img src={cover} alt="" loading="lazy" />}</span>
@@ -168,73 +169,25 @@ function CircuitTile({ profile }: { profile: CommunityProfile }) {
   )
 }
 
-/** The creators, the most first in the reader's region list, narrowed by region and shown a few rows at a time. */
-function Creators({ pages }: { pages: CommunityProfile[] }) {
+/** The creators have a list of their own beside the teams and players; the pages to follow point to it. */
+function CreatorsLink({ count }: { count: number }) {
   const { text, languageTag } = useStreamLocale()
-  const [region, setRegion] = useState("")
-  const counts = new Map<string, number>()
-  for (const page of pages) {
-    const key = regionKey(page.content?.country)
-    if (key) counts.set(key, (counts.get(key) || 0) + 1)
-  }
-  const regions = [...counts].sort((a, b) => b[1] - a[1])
-  const rows = region ? pages.filter((page) => regionKey(page.content?.country) === region) : pages
-  const revealed = useRevealedRows(rows, region, CREATORS)
+  const shown = count.toLocaleString(languageTag)
   return (
     <section aria-labelledby="fp-creators">
-      <div className="fp-creators-head">
-        <h2 id="fp-creators" className="fp-title">
-          {text("Nhà sáng tạo", "Creators")} <small>{pages.length.toLocaleString(languageTag)}</small>
-        </h2>
-        {regions.length > 1 && (
-          <div className="hub-pills fp-regions" role="group" aria-label={text("Khu vực", "Region")}>
-            <button type="button" aria-pressed={!region} onClick={() => setRegion("")}>
-              {text("Tất cả", "All")}
-            </button>
-            {regions.map(([key, count]) => (
-              <button key={key} type="button" aria-pressed={region === key} onClick={() => setRegion(key)}>
-                <RegionMark code={key} size={16} />
-                {regionName(key, languageTag)}
-                <small>{count}</small>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      <ul className="fp-creators">
-        {revealed.rows.map((profile) => {
-          const name = profile.content?.name || profile.code
-          const roles = (profile.content?.personRoles || []).filter((role) => role !== "CREATOR")
-          return (
-            <li key={profile.id} className="fp-creator">
-              <ProfileMark profile={profile} size={44} />
-              <span className="fp-creator-text">
-                <Link to={`/pages/${profile.code}`}>{name}</Link>
-                <MetaFacts
-                  oneLine
-                  facts={[
-                    roles.length > 0 && {
-                      key: "roles",
-                      value: roles.map((role) => text(personRoleLabels[role], personRoleEnglish[role])).join(", "),
-                    },
-                    profile.content?.country && {
-                      key: "region",
-                      icon: <RegionMark code={regionKey(profile.content.country)} size={14} />,
-                      value: regionName(profile.content.country, languageTag),
-                    },
-                  ]}
-                />
-              </span>
-              <FollowChip profile={profile} compact />
-            </li>
-          )
-        })}
-      </ul>
-      <InfiniteScroll
-        query={revealed.loader}
-        label={text("Đang tải thêm", "Loading more")}
-        retryLabel={text("Tải lại phần tiếp theo", "Load the next part again")}
-      />
+      <h2 id="fp-creators" className="fp-title">
+        {text("Nhà sáng tạo", "Creators")}
+      </h2>
+      <Link className="fp-creators-link" to={CREATORS_PATH}>
+        <SocialPlatformIcon url="https://www.youtube.com/" size={22} />
+        <span>
+          <b>{text(`${shown} kênh YouTube Liên Quân`, `${shown} Arena of Valor YouTube channels`)}</b>
+          <small>
+            {text("Video mới và số người đăng ký của từng kênh", "Each channel's newest videos and subscribers")}
+          </small>
+        </span>
+        <StreamIcon name="chevronRight" size={18} />
+      </Link>
     </section>
   )
 }

@@ -1,7 +1,8 @@
 import { FoldButton } from "../../../components/fold-button"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import type { Comeback } from "../../../lib/facts-model"
+import { WatchLink } from "../../../components/watch-link"
+import type { CloseSeries } from "../../../lib/facts-model"
 import { score } from "../../../lib/feed-words"
 import { tally } from "../../../lib/hero-model"
 import { competitionMatchHref } from "../../../lib/match-model"
@@ -10,7 +11,7 @@ import { dayMonth } from "../../../lib/match-time"
 import { namesOf } from "../../../lib/question-words"
 import { useFold } from "../../../lib/use-fold"
 import { FactRow } from "./fact-row"
-import { GameMarks } from "./game-marks"
+import { FactTeams } from "./fact-teams"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 import "./fact-comebacks.css"
@@ -19,40 +20,70 @@ import "./fact-comebacks.css"
 export const COMEBACKS = 4
 
 /**
- * Matches won after being two games behind, with their games in order; each shows its match at a glance. The winner
- * stands bold with a green score and the loser steps back, as a result does everywhere.
+ * The matches that kept the reader waiting: those that went to their last game and those won from two games behind,
+ * which come first and say so. Each line names the two teams, each leading to its page, and the score, and shows who
+ * won each game as that team's logo, in the order played, so a comeback reads at a glance; each logo plays its game.
+ * The rest of the line opens the match, which it shows at a glance first.
  */
-export function FactComebacks({ data, comebacks }: { data: StatsData; comebacks: Comeback[] }) {
+export function FactComebacks({ data, comebacks }: { data: StatsData; comebacks: CloseSeries[] }) {
   const { text, languageTag } = useStreamLocale()
   const names = namesOf(data.view, text)
   const { teams } = data.view.content
   const fold = useFold(comebacks, COMEBACKS, "comebacks")
   const { rest } = fold
   return (
-    <Section title={text("Lội ngược dòng", "Comebacks")} note={text("từ chỗ kém hai ván", "from two games down")}>
+    <Section
+      title={text("Trận kịch tính", "Close matches")}
+      help={text(
+        "Các trận đấu tới ván cuối cùng, hoặc thắng sau khi bị dẫn hai ván. Mỗi ô là đội thắng ván đó, theo thứ tự.",
+        "Matches that went to their last game, or were won from two games behind. Each square is the team that won that game, in order.",
+      )}
+      rank="part"
+    >
       <ol className="tn-fact-comebacks">
-        {fold.rows.map(({ seriesId, game: { entry, day }, winnerId, loserId, marks }) => {
-          const team = teams[winnerId]
+        {fold.rows.map(({ seriesId, game: { entry, day }, winnerId, loserId, marks, behind, low }) => {
           const result = score(tally(marks))
           const [winner, loser] = [names.team(winnerId), names.team(loserId)]
-          const beat = text("thắng ngược", "came back to beat")
           const place = [entry && matchRound(entry, languageTag), day && dayMonth(day, languageTag)]
             .filter(Boolean)
             .join(", ")
+          const from =
+            behind >= 2 ? text(`ngược dòng từ ${low[0]}–${low[1]}`, `came back from ${low[0]}–${low[1]}`) : null
           return (
             <FactRow
               key={seriesId}
               to={entry ? competitionMatchHref(data.view.id, entry.match.key) : `/matches/${seriesId}`}
               entry={entry}
-              art={<StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={winner} />}
-              figure={<GameMarks marks={marks} height={18} />}
-              said={[`${winner} ${beat} ${loser} ${result}`, place].filter(Boolean).join(", ")}
+              wide
+              nested
+              figure={
+                <span className="tn-fact-close-games">
+                  {marks.map((won, index) => {
+                    const teamId = won ? winnerId : loserId
+                    const team = teams[teamId]
+                    const name = won ? winner : loser
+                    return (
+                      <WatchLink
+                        key={index}
+                        seriesId={seriesId}
+                        game={index + 1}
+                        label={text(`Xem ván ${index + 1}: ${name} thắng`, `Watch game ${index + 1}: ${name} won`)}
+                        className={won ? "tn-fact-close-game tn-fact-close-won" : "tn-fact-close-game"}
+                      >
+                        <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
+                      </WatchLink>
+                    )
+                  })}
+                </span>
+              }
+              said={[text(`${winner} thắng ${loser} ${result}`, `${winner} beat ${loser} ${result}`), from, place]
+                .filter(Boolean)
+                .join(", ")}
             >
-              <span>
-                <b>{winner}</b> {beat} <span className="tn-fact-comeback-loser">{loser}</span>{" "}
+              <FactTeams view={data.view} teams={{ first: winnerId, second: loserId, won: true }}>
                 <span className="tn-fact-comeback-score">{result}</span>
-              </span>
-              {place && <small>{place}</small>}
+                {from && <span className="tn-fact-comeback-from">{text("ngược dòng", "comeback")}</span>}
+              </FactTeams>
             </FactRow>
           )
         })}

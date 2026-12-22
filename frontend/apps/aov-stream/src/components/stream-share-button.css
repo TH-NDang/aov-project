@@ -1,0 +1,5 @@
+/* The share button stays lit while its panel is open, as the menus of the bar do. */
+.hub-share[aria-expanded="true"] {
+  background: var(--hub-hover);
+  color: var(--hub-text);
+}

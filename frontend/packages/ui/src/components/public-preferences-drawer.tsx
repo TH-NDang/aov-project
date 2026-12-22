@@ -1,6 +1,7 @@
 import { useState, type ComponentProps, type ReactNode } from "react"
 import { DrawerClose, DrawerContent, DrawerHandle, DrawerTitle, DrawerDescription, DrawerTrigger } from "./drawer"
 import { PublicDrawer as Drawer } from "./public-overlay"
+import { SheetPages } from "./sheet-pages"
 import { localeText } from "@aov/ui/lib/locale-text"
 import "./public-account-menu.css"
 import "./public-preferences-drawer.css"
@@ -33,15 +34,17 @@ export function PublicPreferencesDrawer({
           if ((event.target as Element).closest("a")) setOpen(false)
         }}
       >
-        <div className="public-preferences-header">
-          <DrawerTitle>{text("Tùy chọn", "Preferences")}</DrawerTitle>
-          <DrawerDescription className="sr-only">
-            {text("Tài khoản, ứng dụng và cài đặt", "Account, applications and settings")}
-          </DrawerDescription>
-          {/* It closes by a tap above it or a drag down; this button is for screen readers. */}
-          <DrawerClose className="sr-only">{text("Đóng", "Close")}</DrawerClose>
-        </div>
-        <div className="public-preferences-body">{children}</div>
+        <SheetPages>
+          <div className="public-preferences-header">
+            <DrawerTitle>{text("Tùy chọn", "Preferences")}</DrawerTitle>
+            <DrawerDescription className="sr-only">
+              {text("Tài khoản, ứng dụng và cài đặt", "Account, applications and settings")}
+            </DrawerDescription>
+            {/* It closes by a tap above it or a drag down; this button is for screen readers. */}
+            <DrawerClose className="sr-only">{text("Đóng", "Close")}</DrawerClose>
+          </div>
+          <div className="public-preferences-body">{children}</div>
+        </SheetPages>
       </DrawerContent>
     </Drawer>
   )

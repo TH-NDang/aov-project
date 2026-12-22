@@ -4,6 +4,7 @@ import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { RecordBoard as Board, RecordLane } from "../../../lib/record-board"
+import { Tip } from "../../../components/stream-tip"
 import "./record-board.css"
 
 /** Which way a record leans: more wins than losses, more losses than wins, or even. */
@@ -16,19 +17,16 @@ const leaning = ({ won, lost }: RecordLane) => (won > lost ? "up" : won < lost ?
 export function RecordBoard({ view, board }: { view: CompetitionView; board: Board }) {
   const { text } = useStreamLocale()
   const { teams } = view.content
-  const { need } = board
   return (
     <div className="tn-records">
-      <p className="tn-records-key">
-        <span data-ends="ON">{text(`${need} thắng: đi tiếp`, `${need} wins: through`)}</span>
-        <span data-ends="OUT">{text(`${need} thua: bị loại`, `${need} losses: out`)}</span>
-      </p>
       <ol className="tn-records-lanes">
         {board.lanes.map((lane) => (
           <li key={`${lane.won}-${lane.lost}`} data-lean={leaning(lane)} data-ends={lane.ends ?? undefined}>
             <header>
               <strong>
+                {/* The "i" by the heading says how to read the lanes, so a record carries none of its own. */}
                 <Abbr
+                  plain
                   short={`${lane.won}–${lane.lost}`}
                   long={text(`${lane.won} thắng, ${lane.lost} thua`, `${lane.won} won, ${lane.lost} lost`)}
                   more={
@@ -52,7 +50,9 @@ export function RecordBoard({ view, board }: { view: CompetitionView; board: Boa
                   <li key={id} data-playing={playing || undefined}>
                     <EntityPageLink kind="TEAM" id={id} name={name} plain>
                       <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
-                      <span title={name}>{team?.shortName || name}</span>
+                      <Tip label={name} cut>
+                        <span>{team?.shortName || name}</span>
+                      </Tip>
                     </EntityPageLink>
                     {playing && (
                       <span className="tn-records-live">

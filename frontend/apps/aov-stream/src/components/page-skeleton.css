@@ -10,7 +10,7 @@
   align-content: start;
   gap: 20px;
 }
-.hub-sk-trail {
+.hub-sk-line {
   width: min(100%, 260px);
   height: 16px;
 }
@@ -114,6 +114,14 @@
   height: 360px;
 }
 
+@media (min-width: 900px) {
+  /* The head of a profile hangs from the bar of the app. */
+  .hub-sk-card {
+    margin-top: calc(-1 * var(--hub-layout-gap));
+    border-top: 0;
+    border-radius: 0 0 var(--hub-radius) var(--hub-radius);
+  }
+}
 @media (max-width: 899.98px) {
   .hub-sk-parts {
     gap: 14px;

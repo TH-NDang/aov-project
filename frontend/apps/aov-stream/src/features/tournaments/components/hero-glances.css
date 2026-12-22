@@ -1,6 +1,6 @@
 /* A hero's card over its face on a wide screen. Its point stands outside its edge, so the card itself does not clip. */
 .tn-hero-glance {
-  width: 288px;
+  width: 328px;
   max-width: calc(100vw - 24px);
   overflow: visible;
   padding: 0;

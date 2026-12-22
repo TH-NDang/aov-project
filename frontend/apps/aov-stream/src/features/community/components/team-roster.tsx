@@ -9,6 +9,7 @@ import { LANE_NAMES } from "../../../lib/tournament-model"
 import { memberName, memberWords, STANDING_NAMES, type RosterGroup } from "../model/team-roster-model"
 import "./team-roster.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { Tip } from "../../../components/stream-tip"
 
 /**
  * Members of a team by their standing, a row each: lane, name, role. `titled` gives the list a heading of its own where
@@ -68,7 +69,9 @@ export function TeamRoster({
                         {captain && <CaptainBadge />}
                         {detail && <small>{detail}</small>}
                       </span>
-                      <small title={member.role}>{role}</small>
+                      <Tip label={member.role}>
+                        <small>{role}</small>
+                      </Tip>
                     </li>
                   )
                 })}

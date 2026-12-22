@@ -48,10 +48,11 @@ function draftStartRefusal(content: GameContent, second: number) {
   return passed ? `Cấm chọn phải bắt đầu trước ${passed[1]} (${atVideo(passed[0]!)}).` : null
 }
 
+/** The lock may stand without the start of the draft: games read from videos before 2026 carry only the lock. */
 function lockRefusal(content: GameContent, second: number) {
   const draft = readDraft(content)
-  if (draft.startSecond == null) return "Đặt lúc bắt đầu cấm chọn trước."
-  if (second < draft.startSecond) return `Chốt đội hình phải sau lúc bắt đầu cấm chọn (${atVideo(draft.startSecond)}).`
+  if (draft.startSecond != null && second < draft.startSecond)
+    return `Chốt đội hình phải sau lúc bắt đầu cấm chọn (${atVideo(draft.startSecond)}).`
   const live = content.sourceTimestampSeconds
   return live != null && second > live ? `Chốt đội hình phải trước lúc vào trận (${atVideo(live)}).` : null
 }
@@ -195,12 +196,6 @@ export function winnerChange(content: GameContent, winner: Side | null, name: Si
     apply: (current) => ({ ...current, winner }),
     revert: (current) => ({ ...current, winner: before }),
   }
-}
-
-/** Why a mark cannot be taken away: other marks hang on it. */
-export function clearRefusal(content: GameContent, time: GameTime): string | null {
-  if (time !== "draftStart") return null
-  return readDraft(content).lockedSecond != null ? "Bỏ mốc chốt đội hình trước." : null
 }
 
 const CLEARED: Record<GameTime, string> = {

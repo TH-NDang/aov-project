@@ -1,9 +1,12 @@
+import type { CSSProperties } from "react"
 import { HERO_TRAIT_GROUPS, heroTraitInfo, traitSkillNotes } from "@aov/ui/lib/hero-traits"
-import { heroTraitGroupIcons } from "@aov/ui/components/hero-trait-icons"
+import { heroTraitIcons } from "@aov/ui/components/hero-trait-icons"
+import { kitEntries } from "@aov/ui/lib/skill-variants"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { SkillIcon } from "../../../components/hero-skill-icon"
-import type { HeroDetail, PublicSkill } from "../../../lib/hero-api"
-import { traitGroups, type HeroTrait } from "../model/hero-trait-list"
+import { WikiIcon } from "../../../components/wiki-icon"
+import type { HeroDetail } from "../../../lib/hero-api"
+import { traitGroups } from "../model/hero-trait-list"
 import { skillLabel } from "./skill-slot-label"
 import { TraitHeroes } from "./hero-trait-heroes"
 import { useHeroTraits } from "./use-hero-traits"
@@ -15,49 +18,18 @@ interface BoardProps {
   onOpenSkill: (skillKey: string) => void
 }
 
-/** One trait as a chip: its name and how many heroes share it open those heroes, its abilities open the ability. */
-function TraitChip({ hero, trait, onOpenSkill }: BoardProps & { trait: HeroTrait }) {
-  const { locale } = useWikiContext()
-  const text = useWikiText()
-  const info = heroTraitInfo(trait.code)!
-  const kit = hero.content.skills?.skills ?? []
-  const named = trait.skillKeys.flatMap((key) => kit.filter((skill: PublicSkill) => skill.skillKey === key))
-  // The parts of the note that name no ability say something of the whole kit, such as what it spends instead of mana.
-  const note = traitSkillNotes(trait.detail, named).rest
-  return (
-    <li className="wiki-trait-chip">
-      <TraitHeroes code={trait.code} heroId={hero.id} of={trait.of} note={note}>
-        <button type="button" className="wiki-trait-chip-open">
-          <span className="wiki-trait-chip-name">{text(info.shortVi, info.shortEn)}</span>
-          <span className="wiki-trait-chip-of" aria-label={text(`${trait.of} tướng`, `${trait.of} heroes`)}>
-            {trait.of}
-          </span>
-          {note && <span className="wiki-trait-chip-noted" aria-hidden="true" />}
-        </button>
-      </TraitHeroes>
-      {named.map((skill) => (
-        <button
-          key={skill.skillKey}
-          type="button"
-          className="wiki-trait-chip-skill"
-          aria-label={`${skillLabel(skill, locale)} · ${skill.name ?? ""}. ${text("Xem kỹ năng", "Open the ability")}`}
-          onClick={() => onOpenSkill(skill.skillKey)}
-        >
-          <SkillIcon hero={hero} skill={skill} locale={locale} />
-        </button>
-      ))}
-    </li>
-  )
-}
-
 /**
- * The hero's kit traits gathered from its abilities, one line per group: the group's mark and name, then its traits as
- * chips. A chip opens the heroes that share the trait; the small ability pictures open the ability.
+ * What the kit gives, a trait a row against the abilities as columns, so the eye reads across for one trait and down
+ * for one ability. The trait opens the heroes that share it, a mark opens the ability.
  */
 export function HeroTraitBoard({ hero, onOpenSkill }: BoardProps) {
+  const { locale } = useWikiContext()
   const text = useWikiText()
   const traits = useHeroTraits(hero)
   if (!traits.length) return null
+  const kit = [...(hero.content.skills?.skills ?? [])].sort((a, b) => a.displayOrder - b.displayOrder)
+  const slots = kitEntries(kit)
+  const rows = traitGroups(traits).flatMap((group) => group.traits)
   return (
     <section className="wiki-trait-board" aria-labelledby="wiki-hero-traits">
       <header className="wiki-hero-section-head">
@@ -65,25 +37,71 @@ export function HeroTraitBoard({ hero, onOpenSkill }: BoardProps) {
           {text("Đặc tính", "Traits")} <small>{traits.length}</small>
         </h2>
       </header>
-      <ul className="wiki-trait-lines">
-        {traitGroups(traits).map(({ group, traits: rows }) => {
-          const label = HERO_TRAIT_GROUPS.find((entry) => entry.key === group)!
-          const Icon = heroTraitGroupIcons[group]
-          return (
-            <li key={group} className="wiki-trait-line" data-trait-group={group}>
-              <span className="wiki-trait-line-head">
-                <Icon size={16} />
-                {text(label.vi, label.en)}
-              </span>
-              <ul>
-                {rows.map((trait) => (
-                  <TraitChip key={trait.code} hero={hero} trait={trait} onOpenSkill={onOpenSkill} />
-                ))}
-              </ul>
-            </li>
-          )
-        })}
-      </ul>
+      <table
+        className="wiki-trait-table"
+        data-many={slots.length >= 5 ? "" : undefined}
+        style={{ "--wiki-trait-slots": slots.length } as CSSProperties}
+      >
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className="sr-only">{text("Đặc tính", "Trait")}</span>
+            </th>
+            {slots.map((slot) => (
+              <th scope="col" key={slot.key} className="wiki-trait-slot">
+                <SkillIcon hero={hero} skill={slot.skills[0]!} locale={locale} className="wiki-trait-slot-icon" />
+                <small>{skillLabel(slot.skills[0]!, locale)}</small>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((trait) => {
+            const info = heroTraitInfo(trait.code)!
+            const group = HERO_TRAIT_GROUPS.find((entry) => entry.key === trait.group)!
+            const Icon = heroTraitIcons[info.code]
+            const named = trait.skillKeys.flatMap((key) => kit.filter((skill) => skill.skillKey === key))
+            // The parts of the note that name no ability say something of the whole kit, such as what it spends.
+            const note = traitSkillNotes(trait.detail, named).rest
+            return (
+              <tr key={trait.code}>
+                <th scope="row">
+                  <TraitHeroes code={trait.code} heroId={hero.id} of={trait.of} note={note}>
+                    <button type="button" className="wiki-trait-open">
+                      <Icon size={22} />
+                      <span className="sr-only">{text(group.vi, group.en)}: </span>
+                      <span className="wiki-trait-name">{text(info.shortVi, info.shortEn)}</span>
+                    </button>
+                  </TraitHeroes>
+                </th>
+                {named.length ? (
+                  slots.map((slot) => {
+                    const skill = slot.skills.find((candidate) => trait.skillKeys.includes(candidate.skillKey))
+                    return (
+                      <td key={slot.key}>
+                        {skill && (
+                          <button
+                            type="button"
+                            className="wiki-trait-mark"
+                            aria-label={`${skillLabel(skill, locale)} · ${skill.name ?? ""}. ${text("Xem kỹ năng", "Open the ability")}`}
+                            onClick={() => onOpenSkill(skill.skillKey)}
+                          >
+                            <WikiIcon name="check" size={18} weight="bold" />
+                          </button>
+                        )}
+                      </td>
+                    )
+                  })
+                ) : (
+                  <td colSpan={slots.length} className="wiki-trait-whole">
+                    {text("Cả bộ", "Whole kit")}
+                  </td>
+                )}
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
     </section>
   )
 }

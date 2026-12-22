@@ -3,8 +3,9 @@ import { createRoot } from "react-dom/client"
 import { relaySilentLogin } from "@aov/ui/lib/public-auth"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { connectStoredAnswers } from "@aov/ui/lib/stored-answers"
+import { connectSheetHistory } from "@aov/ui/lib/sheet-history"
 import { SheetPhoneSideProvider } from "@aov/ui/components/sheet"
-import { sizeReferenceIcons } from "@aov/ui/components/entity-rich-text"
+import { sizeReferenceIcons } from "@aov/ui/components/entity-reference-icon"
 import "./wiki.css"
 import App from "./App"
 import { WikiContextProvider } from "./context/wiki-context"
@@ -21,6 +22,8 @@ capturePrerenderedPage()
 sizeReferenceIcons((url) => resizedImageUrl(url, 96))
 
 if (!relaySilentLogin()) {
+  // Before the router is made: Back from a sheet open on a phone closes the sheet, and the router never hears it.
+  connectSheetHistory()
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>

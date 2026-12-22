@@ -14,7 +14,7 @@
   min-width: 0;
   gap: 12px;
 }
-/* A mark, the name, how much the section holds, then a gold rule fading to the edge. */
+/* A mark, the name, how much the section holds, then a plain grey rule to the edge. */
 .wiki-skin-section-head {
   display: flex;
   min-width: 0;
@@ -27,40 +27,34 @@
   height: 1px;
   min-width: 24px;
   flex: 1;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent),
-    color-mix(in srgb, var(--wiki-edge) 30%, transparent) 40%,
-    transparent
-  );
+  background: var(--aov-line);
 }
 .wiki-skin-section-head > svg {
   flex: none;
   filter: drop-shadow(0 2px 6px rgb(0 0 0 / 45%));
 }
-/* A letter in a hexagonal socket, in the gold of the game's own lettering. */
+/* A letter in a hexagonal socket. */
 .wiki-skin-section-socket {
   --socket-size: 38px;
   font: 700 1.125rem/1 var(--wiki-font-display);
   text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
 }
-/* A month as a leaf of a wall calendar: the year on a gold band, the month's number large beneath. */
+/* A month as a leaf of a wall calendar: the year on a grey band, the month's number large beneath. */
 .wiki-skin-section-leaf {
   display: grid;
   width: 40px;
   flex: none;
   grid-template-rows: auto 1fr;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 45%, var(--aov-line));
+  border: 1px solid var(--aov-line-strong);
   border-radius: 6px;
   background: var(--aov-raised);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
   text-align: center;
 }
 .wiki-skin-section-leaf > small {
   padding: 1px 0;
-  background: color-mix(in srgb, var(--aov-wiki-gold) 80%, transparent);
-  color: var(--aov-bg);
+  background: var(--aov-line-strong);
+  color: var(--aov-text-soft);
   font: 700 0.75rem/1rem var(--wiki-font-reading);
   font-variant-numeric: tabular-nums;
 }
@@ -144,16 +138,11 @@
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 1px;
 }
-/* The section on screen: lit gold, as the game lights the tab it is on. */
+/* The section on screen: gold on a faint gold fill, the Wiki's one sign of where you are. */
 .wiki-skin-jump-key[aria-current="true"] {
-  border-color: color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--aov-wiki-gold) 26%, transparent),
-    color-mix(in srgb, var(--aov-wiki-gold) 8%, transparent)
-  );
-  box-shadow: 0 0 10px color-mix(in srgb, var(--aov-wiki-gold) 30%, transparent);
-  color: var(--aov-wiki-gold-bright);
+  border-color: var(--wiki-edge-bright);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
 }
 @media (hover: hover) and (pointer: fine) {
   .wiki-skin-jump-key:not(:disabled, [aria-current="true"]):hover {

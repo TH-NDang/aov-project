@@ -1,4 +1,4 @@
-/* The battle pass page: the banner, the pass on the stage, every pass by year, then the videos about passes. */
+/* The battle pass page: the pass on the stage, every pass by year, then the videos about passes. */
 .wiki-pass-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

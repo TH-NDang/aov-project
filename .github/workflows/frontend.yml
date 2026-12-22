@@ -44,6 +44,8 @@ jobs:
       # Rules about the source itself (text size, confirm boxes, module boundaries); they read files, so they are not tests.
       - run: pnpm lint
       # Every package runs all of its tests/*.test.* files, so a new test file is picked up without editing a list.
+      # Admin's script turns off two background compilers of V8: a test process that exits while one of them waits for a
+      # garbage collection never ends (nodejs/node#54918), and the step then stood still until the job's time limit.
       - run: pnpm test
       - run: pnpm build
       - uses: actions/upload-artifact@v4

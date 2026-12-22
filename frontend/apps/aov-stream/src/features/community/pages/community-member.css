@@ -139,8 +139,10 @@
   -webkit-line-clamp: 3;
 }
 .cp-member-bio[data-empty] > a {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* Since when the member writes. */
 .cp-member-since {
@@ -182,8 +184,8 @@
   text-decoration: none;
 }
 .cp-member-edit:hover {
-  border-color: var(--hub-accent-strong);
-  color: var(--hub-accent-strong);
+  border-color: var(--hub-border-strong);
+  color: var(--hub-text);
 }
 /* Four figures in a row under a thin line, each its number large with its meaning after it. */
 .cp-member-facts {
@@ -232,7 +234,7 @@
   cursor: pointer;
 }
 .cp-member-facts dd > button:hover {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
 }
 /* The tabs: words side by side, the open one underlined in the accent. */
 .cp-member-tabs {
@@ -313,9 +315,10 @@
   .cp-member-bio {
     -webkit-line-clamp: 4;
   }
+  /* Each figure is as wide as its words, so that four of them keep to one line. */
   .cp-member-facts {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex-wrap: nowrap;
+    justify-content: space-between;
     margin-inline: 16px;
   }
   .cp-member-facts > div {
@@ -323,7 +326,10 @@
     align-items: flex-start;
     justify-content: flex-end;
     gap: 0;
-    padding: 0 10px;
+    padding: 0 8px;
+  }
+  .cp-member-facts > div:last-child {
+    padding-right: 0;
   }
   .cp-member-facts dt {
     font-size: 12px;

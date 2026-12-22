@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
+import { EntityReferencePopover } from "@aov/ui/components/entity-reference-popover"
 import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
 import { gearKindOf } from "@aov/ui/components/gear-frame"
 import { LocalTime } from "@aov/ui/components/local-time"
@@ -192,7 +192,7 @@ function BuildRow({
         {build.positions.length > 1 && <span>{text(...chosenTogether(build.positions.length))}</span>}
         {/* The armory's Build page takes the build as it is, to change an item or two. */}
         <Link className="wiki-build-open" to={href(buildHref(heroCode, buildQueryOf(build)))}>
-          <WikiIcon name="share" size={14} />
+          <WikiIcon name="carry" size={14} />
           {text("Mở trong Build", "Open in Build")}
         </Link>
       </div>

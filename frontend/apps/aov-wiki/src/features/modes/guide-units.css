@@ -277,7 +277,7 @@
 }
 .wiki-guide-skill .wiki-guide-values {
   font: var(--wiki-type-category);
-  color: var(--aov-accent-strong);
+  color: var(--aov-text);
 }
 @media (max-width: 1179.98px) {
   .wiki-guide-unit-grid {

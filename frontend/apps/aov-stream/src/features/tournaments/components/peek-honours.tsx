@@ -149,7 +149,7 @@ export function PlayerHonours({ view, row }: { view: CompetitionView; row: Roste
           </Line>
         ))}
       {matches > 0 && (
-        <Line kind="POM" mark={<HonourBadge honour="POM" />}>
+        <Line kind="POTM" mark={<HonourBadge honour="POTM" />}>
           {text(`${count} trận`, `${count} ${matches === 1 ? "match" : "matches"}`)}
         </Line>
       )}

@@ -9,10 +9,13 @@ import { FoldButton } from "../../../components/fold-button"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { TeamName } from "../../../components/team-name"
 import { competitionChampion, mostTitles } from "../../../lib/champion-model"
 import { codeName, competitionStatus, TIER_NAMES } from "../../../lib/competition-model"
 import type { CircuitGroup, SeasonRow } from "../../../lib/directory-model"
 import { seasonName } from "../../../lib/season-name"
+import { useTeamWord } from "../../../lib/use-team-word"
+import { Tip } from "../../../components/stream-tip"
 import "./circuit-section.css"
 
 /** Seasons a circuit shows before the rest fold away. */
@@ -21,6 +24,7 @@ const PREVIEW = { wide: 6, compact: 4 }
 /** One season on a line: what it was, who won it and against whom; a season not over yet says where it stands. */
 function Season({ row, within }: { row: SeasonRow; within: string | null }) {
   const { text } = useStreamLocale()
+  const worded = useTeamWord()
   const { view, part } = row
   const { tournament, plan } = view.content
   const won = competitionChampion(view)
@@ -35,10 +39,12 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
         circuit={view.content.circuit}
       />
       <span className="tn-season-name">
-        <strong title={tournament.name}>
-          {seasonName(tournament.name, within)}
-          {tier && <TierEmblem tier={tournament.tier} size={18} label={tier} />}
-        </strong>
+        <Tip label={tournament.name} cut>
+          <strong>
+            {seasonName(tournament.name, within)}
+            {tier && <TierEmblem tier={tournament.tier} size={18} label={tier} />}
+          </strong>
+        </Tip>
         <span>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</span>
       </span>
       {won ? (
@@ -46,12 +52,14 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
           <StreamImage src={won.winner.logoUrl} darkSrc={won.winner.logoDarkUrl} logo name={won.winner.name} />
           <span>
             <span className="sr-only">{text("Nhà vô địch:", "Champion:")} </span>
-            <b>{won.winner.name}</b>
+            <b>
+              <TeamName team={won.winner} bare />
+            </b>
             {won.runnerUp && (
               <small>
                 {won.score
-                  ? text(`thắng ${won.score} ${won.runnerUp.name}`, `beat ${won.runnerUp.name} ${won.score}`)
-                  : text(`á quân ${won.runnerUp.name}`, `runner-up ${won.runnerUp.name}`)}
+                  ? text(`thắng ${won.score} ${worded(won.runnerUp)}`, `beat ${worded(won.runnerUp)} ${won.score}`)
+                  : text(`á quân ${worded(won.runnerUp)}`, `runner-up ${worded(won.runnerUp)}`)}
               </small>
             )}
           </span>

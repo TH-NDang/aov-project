@@ -47,8 +47,8 @@
 .tn-room-head[data-side="RED"] {
   --side: var(--hub-red);
 }
-.tn-room-head[data-side]::before {
-  content: "";
+/* The side of the map is its colour alone; the square names it when pointed at. */
+.tn-room-sign {
   width: 9px;
   height: 9px;
   flex: none;
@@ -56,7 +56,7 @@
   background: var(--side);
   forced-color-adjust: none;
 }
-/* The side of the map gives way whole: what does not fit wraps under the one line that is seen. */
+/* What does not fit wraps under the one line that is seen. */
 .tn-room-head > p {
   display: flex;
   min-width: 0;
@@ -87,16 +87,16 @@
 [data-mirrored] > .tn-room-head > p {
   justify-content: flex-end;
 }
-.tn-room-won {
-  --victory-size: 13px;
+.tn-room-result {
+  --result-mark-size: 13px;
 }
-.tn-room[data-density="tight"] .tn-room-won {
-  --victory-size: 11px;
+.tn-room[data-density="tight"] .tn-room-result {
+  --result-mark-size: 11px;
 }
-/* Beside a narrow video the word of the win is smaller, so that the name of the team keeps its room. */
+/* Beside a narrow video the word of the result is smaller, so that the name of the team keeps its room. */
 @container tn-room-side (max-width: 300px) {
-  .tn-room-won {
-    --victory-size: 11px;
+  .tn-room-result {
+    --result-mark-size: 11px;
   }
 }
 /* The bans keep to the outer edge of their column, its first turn farthest from the middle. */

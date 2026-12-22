@@ -10,11 +10,13 @@ import { MeetingsCrest } from "./meetings-crest"
 import { useCellFocus } from "./meetings-focus"
 import { useMeetingsPanel } from "./meetings-panel"
 import type { MeetingsView } from "./stage-meetings"
+import { Tip } from "../../../components/stream-tip"
 import "./meetings-table.css"
 
 /**
- * Every pair of a group as a table: a row is a team, a column whom it met. A cell opens the matches of its two teams;
- * the row and the column of the followed team are tinted, and so are those pointed at.
+ * Every pair of a group as a table: a row is a team, a column whom it met. A cell is a tile that opens the matches of
+ * its two teams, pressed or, on a wide screen, pointed at; the row and the column of the followed team are tinted, and
+ * so are those pointed at.
  */
 export function MeetingsTable({
   view,
@@ -35,7 +37,7 @@ export function MeetingsTable({
     lists.map((row) => row.map((list) => list.length > 0)),
     Math.max(0, teams.indexOf(followed ?? "")),
   )
-  const { isOpen, toggle, panel } = useMeetingsPanel(view, meetings, feed)
+  const { isOpen, toggle, point, panel } = useMeetingsPanel(view, meetings, feed)
   const fullName = (id: string) => view.content.teams[id]?.name ?? names.team(id)
   return (
     <div className="tn-meet-wrap">
@@ -62,22 +64,26 @@ export function MeetingsTable({
           <tr>
             <td />
             {teams.map((team) => (
-              <th key={team} scope="col" title={fullName(team)} data-followed={team === followed || undefined}>
-                <MeetingsCrest view={view} teamId={team} />
-                <span className={room.crests ? "sr-only" : undefined}>{names.team(team)}</span>
-              </th>
+              <Tip key={team} label={fullName(team)} cut>
+                <th scope="col" data-followed={team === followed || undefined}>
+                  <MeetingsCrest view={view} teamId={team} />
+                  <span className={room.crests ? "sr-only" : undefined}>{names.team(team)}</span>
+                </th>
+              </Tip>
             ))}
           </tr>
         </thead>
         <tbody>
           {teams.map((team, row) => (
             <tr key={team} data-followed={team === followed || undefined}>
-              <th scope="row" title={fullName(team)}>
-                <span className="tn-meet-name">
-                  <MeetingsCrest view={view} teamId={team} />
-                  <span>{names.team(team)}</span>
-                </span>
-              </th>
+              <Tip label={fullName(team)} cut>
+                <th scope="row">
+                  <span className="tn-meet-name">
+                    <MeetingsCrest view={view} teamId={team} />
+                    <span>{names.team(team)}</span>
+                  </span>
+                </th>
+              </Tip>
               {teams.map((opponent, column) => {
                 const list = lists[row]![column]!
                 const pair = { team, opponent }
@@ -95,6 +101,7 @@ export function MeetingsTable({
                         aria-expanded={isOpen(pair)}
                         aria-label={pairWords(team, list, { names, text, timeZone, languageTag })}
                         onClick={(event) => toggle(pair, event.currentTarget)}
+                        {...point(pair)}
                         {...focus.cell(row, column)}
                       >
                         <MeetingsCell list={list} mode={mode} look={room} />

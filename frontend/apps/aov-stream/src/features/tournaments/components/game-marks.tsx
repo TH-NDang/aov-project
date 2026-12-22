@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
 import "./game-marks.css"
 
 /** One game of a row of marks; `gap` starts another match. */
@@ -53,16 +54,49 @@ export function GameMarks({
   )
 }
 
-/** Games won, then games lost, as one bar of two parts as long as the games are many. */
-function Tally({ wins, losses, length, height }: { wins: number; losses: number; length: string; height: number }) {
+/** What the two parts of a bar say in words when pointed at, such as "Group stage: won 46 games". */
+export type TallyWords = { won: string; lost: string }
+
+/**
+ * Games won, then games lost, as one bar of two parts as long as the games are many. A bar given `told` writes each
+ * number on its own part, and says in words what it counts when the part is pointed at.
+ */
+function Tally({
+  wins,
+  losses,
+  length,
+  height,
+  told,
+}: {
+  wins: number
+  losses: number
+  length: string
+  height: number
+  told?: TallyWords
+}) {
+  const part = (won: boolean, count: number) => {
+    const mark = (
+      <i key={won ? "won" : "lost"} data-won={won ? "" : undefined} style={{ "--part": count } as CSSProperties}>
+        {told && <b>{count}</b>}
+      </i>
+    )
+    return told ? (
+      <Tip key={won ? "won" : "lost"} label={won ? told.won : told.lost}>
+        {mark}
+      </Tip>
+    ) : (
+      mark
+    )
+  }
   return (
     <span
       className="tn-marks-tally"
+      data-told={told ? "" : undefined}
       style={{ "--tally-length": length, "--mark-height": `${height}px` } as CSSProperties}
       aria-hidden="true"
     >
-      {wins > 0 && <i data-won="" style={{ "--part": wins } as CSSProperties} />}
-      {losses > 0 && <i style={{ "--part": losses } as CSSProperties} />}
+      {wins > 0 && part(true, wins)}
+      {losses > 0 && part(false, losses)}
     </span>
   )
 }
@@ -78,16 +112,19 @@ export function GameCells({
   unit,
   whole,
   height = 12,
+  told,
 }: {
   wins: number
   losses: number
   unit: number
   whole: number
   height?: number
+  /** Writes the numbers on the bar, and what each counts for a pointer. */
+  told?: TallyWords
 }) {
   const games = wins + losses
   const length = unit < 3 ? `${(games / (whole || 1)) * 100}%` : `${games * (unit + 1.5)}px`
-  return <Tally wins={wins} losses={losses} length={length} height={height} />
+  return <Tally wins={wins} losses={losses} length={length} height={height} told={told} />
 }
 
 /** The words for the bars of two parts: the colour of the games won and of those lost, by `who` where it is said. */
@@ -103,27 +140,6 @@ export function GameTallyLegend({ who }: { who?: string }) {
         <i />
         {who ? text(`${who} thua`, `${who} lost`) : text("thua", "lost")}
       </span>
-    </span>
-  )
-}
-
-/**
- * The words for the marks, once a list: a mark above the line beside "won", one below it beside "lost", and which way
- * the games run.
- */
-export function GameMarksLegend() {
-  const { text } = useStreamLocale()
-  return (
-    <span className="tn-marks-legend" aria-hidden="true">
-      <span>
-        <i data-won="" />
-        {text("thắng", "won")}
-      </span>
-      <span>
-        <i />
-        {text("thua", "lost")}
-      </span>
-      <span>{text("ván đầu → ván cuối", "first game → last")}</span>
     </span>
   )
 }

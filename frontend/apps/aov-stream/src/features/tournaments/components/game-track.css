@@ -194,3 +194,9 @@ a.tn-objectives-mark:is(:hover, :focus-visible) > time {
 .tn-objectives-fight:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--side) 52%, var(--hub-surface));
 }
+/* A phone reads no text under 12px. */
+@media (max-width: 899.98px) {
+  .tn-objectives-fight {
+    font-size: 12px;
+  }
+}

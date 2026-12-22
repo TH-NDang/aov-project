@@ -1,0 +1,174 @@
+/*
+ * The shop groups that gain an item, side by side and laid out as the game's shop: three columns read from top to
+ * bottom. The items that were there already stand back, so the ringed new ones are found at a glance.
+ */
+.wiki-shop-map {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wiki-shop-map-group {
+  width: 168px;
+  border-radius: var(--aov-radius-card);
+  padding: 12px;
+  background: var(--aov-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 10%, transparent);
+}
+.wiki-shop-map-group h4 {
+  font: var(--wiki-type-category);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  color: var(--aov-text);
+}
+.wiki-shop-map-group h4 small {
+  font: var(--wiki-type-meta);
+  margin-left: auto;
+  color: var(--aov-mark-jade);
+}
+.wiki-shop-map-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 8px;
+}
+.wiki-shop-map-columns > ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-shop-map-cell {
+  position: relative;
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-raised);
+  color: var(--aov-muted);
+}
+.wiki-shop-map-cell img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.wiki-shop-map-cell:not([data-new]) {
+  opacity: 0.42;
+}
+.wiki-shop-map-cell[data-new] > a {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: inherit;
+  color: inherit;
+  outline: 2px solid var(--aov-mark-jade);
+  outline-offset: 1px;
+  text-decoration: none;
+}
+.wiki-shop-map-cell[data-new] > a:hover {
+  outline-color: var(--aov-mark-jade-top);
+}
+.wiki-shop-map-cell[data-new] > a:focus-visible {
+  outline-width: 3px;
+  outline-color: var(--aov-text);
+}
+/* A folder as a phone draws one: the items of the cell small on a lighter ground, two abreast. */
+.wiki-shop-folder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: color-mix(in srgb, var(--aov-text) 16%, var(--aov-raised));
+  color: inherit;
+  cursor: help;
+  outline: 2px solid var(--aov-mark-jade);
+  outline-offset: 1px;
+}
+.wiki-shop-folder:is(:hover, [data-state$="open"]) {
+  background: color-mix(in srgb, var(--aov-text) 26%, var(--aov-raised));
+  outline-color: var(--aov-mark-jade-top);
+}
+.wiki-shop-folder:focus-visible {
+  outline-width: 3px;
+  outline-color: var(--aov-text);
+}
+.wiki-shop-folder:not([data-only]) > span {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+.wiki-shop-folder[data-only] {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+}
+.wiki-shop-folder-role {
+  --wiki-hero-glyph-size: 10px;
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-mark-jade);
+  color: var(--aov-mark-jade-ink);
+}
+/* What the folder opens: each item with the role that finds it. */
+.wiki-shop-roles {
+  --wiki-hero-glyph-size: 14px;
+  display: grid;
+  gap: 8px;
+}
+.wiki-shop-role {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.wiki-shop-role-art img {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--aov-radius-control);
+  object-fit: cover;
+}
+.wiki-shop-role b {
+  font: var(--wiki-type-category);
+  color: var(--aov-text);
+}
+.wiki-shop-role-who {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+@media (max-width: 599.98px) {
+  /* The groups share the width of the phone, three abreast at most. */
+  .wiki-shop-map {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: 8px;
+  }
+  .wiki-shop-map-group {
+    width: auto;
+    max-width: 168px;
+    padding: 10px 8px;
+  }
+  .wiki-shop-map-group h4 {
+    gap: 4px;
+  }
+  .wiki-shop-map-columns {
+    gap: 6px;
+  }
+}

@@ -1,6 +1,7 @@
 package com.wikiaov.community.tournament.internal.statistics.application;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.SourceCorrection;
 import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -13,7 +14,8 @@ public final class StatisticsViews {
     /**
      * What the published games of a competition add up to. {@code decided} are the games with a winner, of which the
      * blue side won {@code blueWins}. {@code withBans} are the games that show who was banned: a hero's bans are out of
-     * these, not out of all games. The lengths are left out while no game has one.
+     * these, not out of all games. The lengths are left out while no game has one. {@code sourceCorrections} are the
+     * points on which the pages the games were taken from are wrong (ADR-063).
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record GameStatistics(
@@ -25,7 +27,18 @@ public final class StatisticsViews {
             @Nullable GameLength longest,
             @Nullable GameLength shortest,
             List<HeroCount> heroes,
-            List<MvpCount> mvps
+            List<MvpCount> mvps,
+            List<CorrectedGame> sourceCorrections
+    ) {
+    }
+
+    /** A published game whose source is wrong; the heroes carry the names the game shows for them. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record CorrectedGame(
+            UUID id,
+            UUID seriesId,
+            @Nullable Integer number,
+            List<SourceCorrection> corrections
     ) {
     }
 

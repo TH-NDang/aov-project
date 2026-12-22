@@ -9,6 +9,7 @@ import {
   heroWithForm,
   formsTogether,
   libraryHeroes,
+  libraryRuns,
   resolveHeroRoute,
   selectedForm,
 } from "../src/lib/hero-forms.ts"
@@ -263,6 +264,23 @@ test("a past patch changes only the abilities and keeps the rest of today's hero
   )
 })
 
+test("a hero read at another version keeps what that version says of its ability text", () => {
+  const hero = {
+    context: {},
+    media: {},
+    content: {},
+    forms: [{ formKey: "main", content: {} }],
+  } as unknown as HeroDetail
+  const behind = { patchVariantId: "beta", patchCode: "2027-s1" }
+  const derived = { applied: 2, unapplied: 0, mechanics: 1 }
+
+  const later = heroAtPatch(hero, { ...hero, skillTextBehind: behind })
+  const earlier = heroAtPatch(hero, { ...hero, forms: [{ ...hero.forms![0]!, derivedSkillText: derived }] })
+
+  assert.deepEqual(later.skillTextBehind, behind)
+  assert.deepEqual(earlier.forms?.[0]?.derivedSkillText, derived)
+})
+
 test("the library shows each form as a hero of its own, side by side, opening its place on the hero's page", () => {
   const listed = libraryHeroes(items)
   assert.deepEqual(
@@ -287,4 +305,28 @@ test("a list keeps a hero's forms next to each other, in the game's order, where
     formsTogether([formMid!, airi!, zata, formAd!]).map((hero) => hero.id),
     ["form-ad", "form-mid", "hero-airi", "hero-zata"],
   )
+})
+
+test("the release order puts each form at its own date, newest first, while A-Z keeps the forms together", () => {
+  const [airi, formAd, formMid] = libraryHeroes(items)
+  // Neither form's place is next to the other in the release order: Airi came out between them.
+  const releases = new Map(
+    [
+      ["form-ad", "2026-04-08"],
+      ["hero-airi", "2026-04-15"],
+      ["form-mid", "2026-04-23"],
+    ].map(([id, releasedOn]) => [id!, { releasedOn: releasedOn!, datePrecision: "DAY" as const }]),
+  )
+  const options = {
+    standings: new Map(),
+    difficultyMaximum: 10,
+    bandLabel: (band: string) => band,
+    unplaced: "none",
+    locale: "vi-VN",
+    releases,
+  }
+  const order = (sort: "release" | "name") =>
+    libraryRuns([airi!, formAd!, formMid!], sort, options).flatMap((run) => run.heroes.map((hero) => hero.id))
+  assert.deepEqual(order("release"), ["form-mid", "hero-airi", "form-ad"])
+  assert.deepEqual(order("name"), ["hero-airi", "form-ad", "form-mid"])
 })

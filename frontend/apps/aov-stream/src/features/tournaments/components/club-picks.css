@@ -12,9 +12,6 @@
   padding: 0;
   list-style: none;
 }
-.tn-club-picks li {
-  border-bottom: 1px solid var(--hub-border);
-}
 .tn-club-pick {
   --portrait: 40px;
   --portrait-radius: 7px;
@@ -64,7 +61,7 @@
   white-space: nowrap;
 }
 a.tn-club-pick:is(:hover, :focus-visible) > strong {
-  color: var(--hub-accent-strong);
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
