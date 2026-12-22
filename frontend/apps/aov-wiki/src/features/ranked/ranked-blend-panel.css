@@ -1,0 +1,68 @@
+/* One hero over all markets (ranked-blend-panel.tsx): the blend in the page's own ink, the markets quieter after it. */
+.wiki-ranked-blend-panel {
+  display: grid;
+  gap: 16px;
+}
+.wiki-ranked-blend-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-body);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-ranked-blend-panel :is(td, th) {
+  height: 38px;
+  border: 0;
+  border-top: 1px solid var(--aov-line);
+  padding: 0 0 0 8px;
+  font-weight: 400;
+  text-align: right;
+}
+.wiki-ranked-blend-panel thead :is(td, th) {
+  border-top: 0;
+  padding-bottom: 6px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  vertical-align: top;
+}
+.wiki-ranked-blend-panel small {
+  display: block;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-ranked-blend-panel tbody th {
+  padding: 0;
+  text-align: left;
+}
+.wiki-ranked-blend-panel :is(thead th, tbody td):nth-child(2) {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-ranked-blend-panel > a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-self: end;
+  gap: 4px;
+  color: var(--aov-text);
+  font: var(--wiki-type-meta);
+  font-weight: 600;
+  text-decoration: none;
+}
+.wiki-ranked-blend-panel > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-ranked-blend-panel table {
+    font: var(--wiki-type-meta);
+  }
+  .wiki-ranked-blend-panel > a {
+    min-height: 44px;
+    justify-content: center;
+    justify-self: stretch;
+    border: 1px solid var(--aov-line-strong);
+    border-radius: var(--aov-radius-control);
+  }
+}

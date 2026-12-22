@@ -12,6 +12,8 @@ public interface RankingSnapshotHeroRepository
             JpaRepository<RankingSnapshotHeroRow, RankingSnapshotHeroRow.Key> {
     List<RankingSnapshotHeroRow> findBySnapshotId(UUID snapshotId);
 
+    List<RankingSnapshotHeroRow> findBySnapshotIdIn(Collection<UUID> snapshotIds);
+
     @Query("select h.snapshotId as snapshotId, count(h) as total from RankingSnapshotHeroRow h "
             + "where h.snapshotId in :snapshotIds group by h.snapshotId")
     List<HeroCount> countBySnapshot(Collection<UUID> snapshotIds);

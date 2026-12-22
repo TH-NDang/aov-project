@@ -1,8 +1,9 @@
 import type { RankingDetail, RankingHero, RankingMetric, RankingRole, RankingValue } from "./ranking-api"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
+import { rankedTier, rankedTierMove, type RankedFigures } from "@aov/ui/lib/hero-tier"
 import { formatNumber, normalize, readerLocale } from "@/lib/text"
 
-export type MetricKind = "TIER" | "PERCENT" | "AMOUNT" | "HERO"
+export type MetricKind = "PERCENT" | "AMOUNT"
 
 export interface MetricInfo {
   metric: RankingMetric
@@ -16,7 +17,6 @@ export interface MetricInfo {
 }
 
 export const METRICS: Record<RankingMetric, MetricInfo> = {
-  TIER: { metric: "TIER", label: "Tier", short: "Tier", kind: "TIER", board: "RATES" },
   WIN_RATE: {
     metric: "WIN_RATE",
     label: "Tỷ lệ thắng",
@@ -27,27 +27,6 @@ export const METRICS: Record<RankingMetric, MetricInfo> = {
   },
   PICK_RATE: { metric: "PICK_RATE", label: "Tỷ lệ chọn", short: "Chọn", kind: "PERCENT", board: "RATES" },
   BAN_RATE: { metric: "BAN_RATE", label: "Tỷ lệ cấm", short: "Cấm", kind: "PERCENT", board: "RATES" },
-  COUNTER_1: {
-    metric: "COUNTER_1",
-    label: "Thắng nhiều khi gặp (1)",
-    short: "Khắc chế 1",
-    kind: "HERO",
-    board: "RATES",
-  },
-  COUNTER_2: {
-    metric: "COUNTER_2",
-    label: "Thắng nhiều khi gặp (2)",
-    short: "Khắc chế 2",
-    kind: "HERO",
-    board: "RATES",
-  },
-  COUNTER_3: {
-    metric: "COUNTER_3",
-    label: "Thắng nhiều khi gặp (3)",
-    short: "Khắc chế 3",
-    kind: "HERO",
-    board: "RATES",
-  },
   DAMAGE_DEALT: {
     metric: "DAMAGE_DEALT",
     label: "Sát thương mỗi trận",
@@ -67,7 +46,7 @@ export const METRICS: Record<RankingMetric, MetricInfo> = {
   ASSISTS: { metric: "ASSISTS", label: "Phụ", short: "Phụ", kind: "AMOUNT", board: "FIGURES" },
 }
 
-export const COUNTERS: RankingMetric[] = ["COUNTER_1", "COUNTER_2", "COUNTER_3"]
+const METRIC_ORDER = Object.keys(METRICS) as RankingMetric[]
 export const RATE_COLUMNS: RankingMetric[] = ["WIN_RATE", "PICK_RATE", "BAN_RATE"]
 export const FIGURE_COLUMNS: RankingMetric[] = ["DAMAGE_DEALT", "KILLS", "GOLD", "DAMAGE_TAKEN", "ASSISTS"]
 
@@ -81,17 +60,13 @@ export const ROLE_LABELS: Record<RankingRole, string> = {
 }
 export const ROLE_ORDER = Object.keys(ROLE_LABELS) as RankingRole[]
 
-/** A statistic in the reader's locale with two decimals, such as `49,42%` in Vietnamese; a tier as read: `T0`. */
+/** A statistic in the reader's locale with two decimals, such as `49,42%` in Vietnamese. */
 export function formatValue(value: RankingValue | undefined, locale = readerLocale()): string {
   if (!value) return "—"
-  if (value.tier) return value.tier
   if (value.number == null) return "—"
   const number = formatNumber(value.number, { minimumFractionDigits: 2, maximumFractionDigits: 2 }, locale)
   return METRICS[value.metric].kind === "PERCENT" ? `${number}%` : number
 }
-
-/** Lower is stronger: T0 is the top tier. Unknown tiers sort last. */
-export const tierRank = (tier: string | null | undefined) => (tier && /^T\d$/.test(tier) ? Number(tier[1]) : 99)
 
 export interface RankingRow {
   hero: RankingHero
@@ -128,12 +103,16 @@ export function change(row: RankingRow, metric: RankingMetric): number | null {
   return now == null || then == null ? null : Math.round((now - then) * 100) / 100
 }
 
-/** Positive when the hero climbed tiers. */
-export function tierChange(row: RankingRow): number | null {
-  const now = row.values.TIER?.tier
-  const then = row.previous?.TIER?.tier
-  return now && then ? tierRank(then) - tierRank(now) : null
-}
+const ratesOf = (values: RankingRow["values"] | undefined): RankedFigures => ({
+  winRate: values?.WIN_RATE?.number ?? null,
+  pickRate: values?.PICK_RATE?.number ?? null,
+  banRate: values?.BAN_RATE?.number ?? null,
+})
+
+/** The tier the hero's rates give, as the Wiki shows it (ADR-069). */
+export const tierOf = (row: RankingRow) => rankedTier(ratesOf(row.values))
+
+export const tierMove = (row: RankingRow) => rankedTierMove(ratesOf(row.previous), ratesOf(row.values))
 
 export function formatChange(metric: RankingMetric, delta: number, locale = readerLocale()): string {
   const sign = delta > 0 ? "+" : delta < 0 ? "−" : "±"
@@ -145,7 +124,7 @@ export function fold(text: string): string {
   return normalize(text.replace(/[’‘`]/g, "'"))
 }
 
-export type SortKey = "POSITION" | RankingMetric
+export type SortKey = "POSITION" | "TIER" | RankingMetric
 export interface RankingView {
   role: RankingRole | "ALL"
   reviewOnly: boolean
@@ -165,8 +144,16 @@ export const DEFAULT_VIEW: RankingView = {
   byChange: false,
 }
 
-/** Larger numbers come first by default; the game's own order and tiers read from the top. */
-export const defaultDescending = (key: SortKey) => key !== "POSITION" && key !== "TIER" && METRICS[key]?.kind !== "HERO"
+/** Larger numbers and stronger tiers come first by default; the game's own order reads from the top. */
+export const defaultDescending = (key: SortKey) => key !== "POSITION"
+
+/** The heroes with values still waiting for review, each with those values in column order. */
+export function waitingValues(detail: RankingDetail): { hero: RankingHero; metrics: RankingMetric[] }[] {
+  return detail.heroes.flatMap((hero) => {
+    const waiting = new Set(hero.values.filter((value) => value.needsReview).map((value) => value.metric))
+    return waiting.size ? [{ hero, metrics: METRIC_ORDER.filter((metric) => waiting.has(metric)) }] : []
+  })
+}
 
 export const needsReview = (row: RankingRow) => Object.values(row.values).some((value) => value?.needsReview)
 
@@ -182,9 +169,10 @@ export function viewRows(rows: RankingRow[], view: RankingView): RankingRow[] {
   const key = (row: RankingRow): number | null => {
     if (view.sort === "POSITION") return position(row)
     if (view.sort === "TIER") {
-      if (view.byChange && row.comparing) return tierChange(row)
-      const tier = row.values.TIER?.tier
-      return tier ? tierRank(tier) * 1000 + position(row) : null
+      const score = tierOf(row)?.score ?? null
+      const before = rankedTier(ratesOf(row.previous))?.score ?? null
+      if (!view.byChange || !row.comparing) return score
+      return score === null || before === null ? null : score - before
     }
     if (view.byChange && row.comparing) return change(row, view.sort)
     return row.values[view.sort]?.number ?? null
@@ -211,7 +199,6 @@ export function roleCounts(rows: RankingRow[]): Record<RankingRole | "ALL", numb
 
 /** The text an editor corrects for a value: a plain number with a decimal dot, which parseNumber reads back. */
 export function editText(value: RankingValue): string {
-  if (value.tier) return value.tier
   if (value.number == null) return ""
   return formatGameNumber(value.number, 2)
 }
@@ -224,8 +211,6 @@ export function parseNumber(text: string): number | null {
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null
   return Number(normalized)
 }
-
-const METRIC_ORDER = Object.keys(METRICS) as RankingMetric[]
 
 /**
  * The value an editor reviews after `current`: the next one still waiting, in the game's row order and column order,

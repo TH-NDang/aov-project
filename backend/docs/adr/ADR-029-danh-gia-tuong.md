@@ -71,13 +71,11 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
 - API công khai `GET /heroes/{heroId}/ranking?region=VN&mode=RANKED_ELITE` (hai tham số có mặc định như trên) trả
   `{snapshot, entry}` của bản chụp **đã xác nhận** mới nhất của thị trường và chế độ đó. `snapshot` có mã, thị trường,
   chế độ và nhãn, nhãn kỳ, thời điểm chụp, múi giờ nguồn, số tướng; `entry` có bậc, tỷ lệ thắng, chọn, cấm, năm chỉ số
-  (`figures`: `metric`, `value`, `rank`, `of`) và tối đa ba tướng "thắng nhiều khi gặp" (`counters`). Thứ hạng tính
+  (`figures`: `metric`, `value`, `rank`, `of`). Ba tướng "thắng nhiều khi gặp" đã bỏ (ADR-068). Thứ hạng tính
   trong số tướng có giá trị của chỉ số đó, lớn nhất là hạng 1, hòa thì cùng hạng. Giá trị còn cờ chờ duyệt trả `null`
   và không được xếp hạng. Không trả `readText`, ghi chú, dẫn chứng. Chưa có bản chụp xác nhận thì cả hai là `null`;
   bản chụp không có tướng thì `entry` là `null`. Dạng của tướng (ADR-024) đọc theo id của dạng.
-- Wiki: thẻ số liệu ghi nguồn "Bảng xếp hạng trong game · {nhãn chế độ} · máy chủ Việt Nam · chụp ngày …". Danh sách
-  "thắng nhiều hơn khi gặp" ghi là số của game; ở giải đấu nó chỉ khớp nhẹ (đội cầm tướng đó thắng hơn kỳ vọng 0,7
-  điểm trên 22.013 lượt gặp).
+- Wiki: thẻ số liệu ghi nguồn "Bảng xếp hạng trong game · {nhãn chế độ} · máy chủ Việt Nam · chụp ngày …".
 - Trước khi mở cho người đọc: duyệt 22 giá trị còn chờ và xác nhận bản chụp; xem lại đơn vị của chỉ số vàng (giá trị
   570–740 chỉ có thể là vàng mỗi phút, ADR-025 đang ghi "trung bình mỗi trận"). Bản nháp nhận định ở Admin đang viết
   "vàng mỗi phút".

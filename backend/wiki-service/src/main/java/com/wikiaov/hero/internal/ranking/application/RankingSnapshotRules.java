@@ -105,10 +105,9 @@ final class RankingSnapshotRules {
             if (!seen.add(metric)) {
                 throw invalid(hero.heroCode() + " lists " + metric + " twice.");
             }
-            metric.problem(value.number(), blankToNull(value.tier()), blankToNull(value.heroCode()) != null,
-                    value.needsReview()).ifPresent(problem -> {
-                        throw invalid(hero.heroCode() + ": " + problem);
-                    });
+            metric.problem(value.number(), blankToNull(value.tier()), value.needsReview()).ifPresent(problem -> {
+                throw invalid(hero.heroCode() + ": " + problem);
+            });
             if (value.source() != null) {
                 validateSource(hero.heroCode(), metric, value.source(), imageSizes);
             }

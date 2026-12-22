@@ -27,7 +27,7 @@ import { HeroPatchBoard, type ChangedHero } from "../components/hero-patch-board
 import { HeroSortSelect } from "../components/hero-sort-select"
 import { HeroSortBar } from "../components/hero-sort-bar"
 import { HeroFinderPin } from "../components/hero-finder-pin"
-import type { HeroFilterGroup } from "../components/hero-filter-tiles"
+import type { HeroFilterGroup } from "../../../components/hero-filter-tiles"
 import { HeroFilterBar } from "../components/hero-filter-bar"
 import { raiseHeaderTitle, useLendHeaderTitle } from "../../../components/wiki-header-title"
 import { usePinnedFilterBar } from "../../../components/wiki-filter-bar"

@@ -39,6 +39,7 @@ const SECTION_WORDS = {
   hero: words("tuong", "hero"),
   skins: words("trang-phuc", "skins"),
   "battle-pass": words("so-su-menh", "battle-pass"),
+  ranked: words("meta-tuong", "hero-meta"),
   warehouse: words("kho", "armory"),
   terms: words("thuat-ngu", "glossary"),
   modes: words("che-do", "modes"),
