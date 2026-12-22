@@ -56,6 +56,10 @@ class WordsTest(unittest.TestCase):
         self.assertEqual(end_stats.gold_of("28.337"), 28337)
         self.assertEqual(end_stats.gold_of("46.2k"), 46200)
 
+    def test_gold_no_team_ends_a_game_with_is_a_misread(self):
+        for text in ("0", "500", "5000", "8.8k", "646,257"):
+            self.assertIsNone(end_stats.gold_of(text), text)
+
     def test_a_player_s_kda_is_read_with_the_letters_a_screen_s_digits_are_taken_for(self):
         self.assertEqual(end_stats.kda_of("VILLING S/1/2"), ((5, 1, 2), "VILLING"))
 

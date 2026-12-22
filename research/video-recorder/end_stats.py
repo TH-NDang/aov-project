@@ -47,6 +47,9 @@ GOLD = re.compile(r"^(\d{1,3})(?:[.,](\d{3}))$|^(\d{1,3}(?:[.,]\d{1,2})?)[kK]$|^
 # be: a read below it lost a digit.
 MOST_DAMAGE = 400_000
 LEAST_DAMAGE = 3_000
+# The least and the most gold a team ends a game of 2026 with, with room to spare: a team ends a game of six minutes
+# near 16,000 and one of 47 minutes near 172,000.
+LEAST_TEAM_GOLD, MOST_TEAM_GOLD = 10_000, 250_000
 # A short read that ends in k: a number in thousands, whatever its digits were read as.
 NUMBERISH = re.compile(r"^\W*[0-9A-Za-z]{1,4}(?:[.,][0-9A-Za-z]{1,2})?\s*[kK]\W*$")
 # Share of a frame's damage numbers that must read for any of them to be kept.
@@ -136,7 +139,13 @@ def thousands_of(text: str) -> int | None:
 
 
 def gold_of(text: str) -> int | None:
-    """A team's gold as a screen writes it: 47,942 or 28.337 in full, or 46.2k."""
+    """A team's gold as a screen writes it: 47,942 or 28.337 in full, or 46.2k; a number no team ends a game with is a
+    misread (a lost digit, a stray 0)."""
+    value = _gold_of(text)
+    return value if value is not None and LEAST_TEAM_GOLD <= value <= MOST_TEAM_GOLD else None
+
+
+def _gold_of(text: str) -> int | None:
     if not text.isascii():
         return None
     clean = re.sub(r"[^0-9.,kK]", "", text.translate(DIGITS))
