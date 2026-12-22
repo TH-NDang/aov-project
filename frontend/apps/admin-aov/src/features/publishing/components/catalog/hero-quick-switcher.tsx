@@ -3,7 +3,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { ArrowLeftRight, Check, LoaderCircle, Search } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
-import { EntityReferenceIcon } from "@aov/ui/components/entity-rich-text"
+import { EntityReferenceIcon } from "@aov/ui/components/entity-reference-icon"
 import { cn } from "@aov/ui/lib/utils"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { backendRequest, getSession, subscribeSession } from "@/app/auth/session"

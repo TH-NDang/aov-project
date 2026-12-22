@@ -9,7 +9,7 @@ import {
 } from "../lib/entity-rich-text"
 import { insertReference, referenceReplacementRange, type EntityReferenceSearch } from "../lib/entity-rich-text-editor"
 import { EntityReferenceInput, type EntityReferenceInputHandle } from "./entity-reference-input"
-import type { EntityIconResolver } from "./entity-rich-text"
+import type { EntityIconResolver } from "./entity-reference-icon"
 import { ReferenceOptionRow, ReferenceSuggestions, useCaretAnchor } from "./rich-text-editor/reference-suggestions"
 import { useEditorHistory } from "./rich-text-editor/use-editor-history"
 import { useReferenceSuggestions } from "./rich-text-editor/use-reference-suggestions"

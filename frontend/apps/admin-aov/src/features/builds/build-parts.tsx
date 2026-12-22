@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
+import { EntityReferencePopover } from "@aov/ui/components/entity-reference-popover"
 import { ArcanaPagePeek } from "@aov/ui/components/arcana-page-card"
 import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
 import { arcanaPageLevel, arcanaPageTotals } from "@aov/ui/lib/arcana-totals"

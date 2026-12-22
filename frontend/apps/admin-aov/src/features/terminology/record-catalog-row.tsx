@@ -1,6 +1,6 @@
 import { Link } from "react-router"
 import { ArrowUpRight } from "lucide-react"
-import { EntityReferenceArtwork } from "@aov/ui/components/entity-rich-text"
+import { EntityReferenceArtwork } from "@aov/ui/components/entity-reference-icon"
 import { entityKindLabels } from "@aov/ui/lib/entity-rich-text"
 import { ThemedLogoImg } from "@/components/themed-logo-img"
 import { CircuitMarkTile } from "@/components/circuit-mark-tile"
