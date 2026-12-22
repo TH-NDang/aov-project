@@ -8,9 +8,9 @@ import { teamRecords } from "../../../lib/team-draft-model"
 import { useFold } from "../../../lib/use-fold"
 import { ClubRow, ClubRowHead, placeRoom } from "./club-row"
 import { GameTallyLegend } from "./game-marks"
-import { Section } from "./section"
 import { StatsGroup } from "./stats-group"
 import type { StatsData } from "./stats-data"
+import { STATS_PLACES } from "./stats-summary"
 import "./stats-teams.css"
 
 /** Teams a phone shows before the button that brings the rest: each stands about as tall as a third of its screen. */
@@ -46,12 +46,8 @@ export function StatsTeams({ data }: { data: StatsData }) {
       </div>
     )
   return (
-    <StatsGroup title={text("Thành tích", "Results")}>
-      <Section
-        title={period ? text("Các đội", "Teams") : text("Xếp hạng các đội", "Team ranking")}
-        note={<GameTallyLegend />}
-        rank="part"
-      >
+    <StatsGroup id={STATS_PLACES.teams} title={text("Các đội", "Teams")} note={<GameTallyLegend />}>
+      <div className="tn-clubs-list">
         {!heroes && (
           <p className="tn-quiet">
             {text("Giải này chưa ghi tướng của các ván.", "The heroes of these games are not recorded yet.")}
@@ -77,7 +73,7 @@ export function StatsTeams({ data }: { data: StatsData }) {
           fold={fold}
           more={text(`Xem thêm ${fold.rest} đội`, `Show ${fold.rest} more ${fold.rest === 1 ? "team" : "teams"}`)}
         />
-      </Section>
+      </div>
     </StatsGroup>
   )
 }

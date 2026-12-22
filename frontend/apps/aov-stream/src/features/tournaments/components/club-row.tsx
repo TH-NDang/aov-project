@@ -33,8 +33,8 @@ export const placeRoom = (places: Iterable<string>): PlaceRoom | undefined => {
  */
 export function ClubRowHead({ heroes, room }: { heroes: boolean; room?: PlaceRoom }) {
   const { text } = useStreamLocale()
-  const picks = text("Hay chọn (số trận)", "Usual picks (matches)")
-  const bans = text("Cấm hơn đội khác (ván)", "Banned more than others (games)")
+  const picks = text("Hay chọn (trận)", "Usual picks (matches)")
+  const bans = text("Hay cấm (ván)", "Usual bans (games)")
   return (
     <>
       <div className="tn-club-row-head" data-heroes={heroes || undefined} data-placed={room} aria-hidden="true">

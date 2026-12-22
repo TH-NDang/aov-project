@@ -23,7 +23,22 @@ function useStatsData(view: CompetitionView, scope: string | null | undefined) {
     const { feed, period } = feedScope(whole, scope ?? null)
     return { view: whole.view, whole, feed, period, counted: countGames(feed.games), records: heroRecords(feed) }
   }, [whole, scope])
-  return { data, lineups }
+  // The page under the panels always counts the whole competition; a panel may count one part of it.
+  const overview = useMemo(
+    (): StatsData | null =>
+      data?.period && whole
+        ? {
+            view: whole.view,
+            whole,
+            feed: whole,
+            period: null,
+            counted: countGames(whole.games),
+            records: heroRecords(whole),
+          }
+        : data,
+    [data, whole],
+  )
+  return { data, overview, lineups }
 }
 
 /**
@@ -55,9 +70,9 @@ function useBehind(view: CompetitionView, params: URLSearchParams) {
 export function CompetitionStatisticsTab({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
   const [params] = useSearchParams()
-  const { data, lineups } = useStatsData(view, params.get("in"))
+  const { data, overview, lineups } = useStatsData(view, params.get("in"))
   const behind = useBehind(view, params)
-  if (!data)
+  if (!data || !overview)
     return lineups.isError ? (
       <div className="hub-state" role="alert">
         <h2>{text("Chưa tải được thống kê", "The statistics could not be loaded")}</h2>
@@ -70,18 +85,28 @@ export function CompetitionStatisticsTab({ view }: { view: CompetitionView }) {
         <span className="hub-skeleton" data-shape="rows" />
       </div>
     )
-  return <StatsPage data={data} params={params} behind={behind} />
+  return <StatsPage data={data} overview={overview} params={params} behind={behind} />
 }
 
 // The statistics stay as they are while panels open and close over them.
 const Overview = memo(StatsOverview)
 
-function StatsPage({ data, params, behind }: { data: StatsData; params: URLSearchParams; behind: string }) {
+function StatsPage({
+  data,
+  overview,
+  params,
+  behind,
+}: {
+  data: StatsData
+  overview: StatsData
+  params: URLSearchParams
+  behind: string
+}) {
   const page = usePanelPage(data, params)
   return (
     <HeroGlances data={data}>
       <div className="tn-stats">
-        <Overview data={data} />
+        <Overview data={overview} />
       </div>
       <StatsPanel data={data} page={page} behind={behind} />
     </HeroGlances>
