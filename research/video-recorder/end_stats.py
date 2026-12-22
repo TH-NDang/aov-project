@@ -26,8 +26,8 @@ import observer_panel
 
 NAME = "end-stats-2026"
 # The words of the team rows, as a screen writes them once folded to small letters. The K of K/D/A in the type of the
-# Taiwanese league of spring 2026 reads as an R.
-WORDS = {"kda": ("kda", "rda"), "gold": ("gold",), "towers": ("tower", "towers"), "dragons": ("dragon", "dragons"),
+# Taiwanese league of spring 2026 reads as an R or a W.
+WORDS = {"kda": ("kda", "rda", "wda"), "gold": ("gold",), "towers": ("tower", "towers"), "dragons": ("dragon", "dragons"),
          "slayers": ("slayer", "slayers"), "bosses": ("boss", "bosses")}
 WORD_SCORE = 0.75
 # The words of one screen stand in one column: their centres differ by at most this many pixels across.

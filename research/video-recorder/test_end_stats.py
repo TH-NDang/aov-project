@@ -62,8 +62,9 @@ class WordsTest(unittest.TestCase):
     def test_a_frame_without_the_words_is_no_screen(self):
         self.assertIsNone(end_stats.read([line("ADONIS 0/3/4", 250, 300)]))
 
-    def test_the_k_of_k_d_a_read_as_an_r_still_makes_the_word(self):
+    def test_the_k_of_k_d_a_read_as_an_r_or_a_w_still_makes_the_word(self):
         self.assertEqual(end_stats.word_of("R/D/A"), "kda")
+        self.assertEqual(end_stats.word_of("W/D/A"), "kda")
 
 
 class ReadTest(unittest.TestCase):
