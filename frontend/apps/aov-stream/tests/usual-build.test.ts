@@ -75,18 +75,27 @@ test("an item some builds stopped short of sits under the item made of it alone,
   ])
 })
 
-test("a lesser item that goes into several items, none made of it alone, stands alone", () => {
-  const mixed = itemShops({
-    items: recipes.map(([id, category, components]) => ({
-      id,
-      code: id,
-      name: id,
-      components: id === "sky-sword" ? [...components, "lance"] : components,
-      shop: { category, row: 0, column: 0 },
-    })),
-  })
-  const usual = usualBuild({ builds, items }, ["g1", "g2", "g3", "g4"], mixed)
-  assert.deepEqual(names(usual.steps).slice(3), [[["sky-sword"]], [["long-blade"]]])
+/** The shop with a sky sword made of the long blade and the lance, so that no item is made of the long blade alone. */
+const mixed = itemShops({
+  items: recipes.map(([id, category, components]) => ({
+    id,
+    code: id,
+    name: id,
+    components: id === "sky-sword" ? [...components, "lance"] : components,
+    shop: { category, row: 0, column: 0 },
+  })),
+})
+
+test("a lesser item that goes into several items sits under the most built of them", () => {
+  const most = [build("h1", [6, 3, 5]), build("h2", [6, 5]), build("h3", [6, 4])]
+  const usual = usualBuild({ builds: most, items }, ["h1", "h2", "h3"], mixed)
+  assert.deepEqual(names(usual.steps).slice(1), [[["soul-sword"]], [["sky-sword", "<long-blade"]]])
+})
+
+test("a lesser item sits under an item its builds did not hold yet", () => {
+  const held = [build("h1", [3]), build("h2", [5]), build("h3", [5]), build("h4", [5, 4])]
+  const usual = usualBuild({ builds: held, items }, ["h1", "h2", "h3", "h4"], mixed)
+  assert.deepEqual(names(usual.steps), [[["sky-sword"]], [["soul-sword", "<long-blade"]]])
 })
 
 test("stops come by the mean of their first place in the builds that show them", () => {
@@ -97,7 +106,7 @@ test("stops come by the mean of their first place in the builds that show them",
   )
 })
 
-test("a lesser item built more often than anything it goes into stays a stop of its own", () => {
+test("a lesser item none of whose items are built stays a stop of its own", () => {
   const usual = usualBuild({ builds, items }, ["g3"], shops)
   assert.deepEqual(names(usual.steps), [[["mage-boots"]], [["hunter-blade"]], [["lance"]], [["long-blade"]]])
 })
