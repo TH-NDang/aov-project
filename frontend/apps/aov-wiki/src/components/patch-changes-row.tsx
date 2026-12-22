@@ -6,7 +6,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiContext, wikiText, type WikiPatch } from "../context/wiki-context"
 import { patchAgo, patchDayLabel } from "../lib/patch-day-label"
 import { patchNotesPath } from "../lib/test-build"
-import { ChangeKindMark } from "./change-tag"
+import { ChangeKindMark, ChangeTally } from "./change-tag"
 import { WikiIcon } from "./wiki-icon"
 import { WikiImage } from "./wiki-image"
 import "./patch-changes-row.css"
@@ -176,6 +176,10 @@ export function PatchChangesRow({
           <PatchChangesTitle />
         </h2>
         {chips.length > 0 && <small>{chips.length}</small>}
+        {/* Every kind with its count, so the row's whole content is told even when its chips do not all fit. */}
+        <ChangeTally
+          kinds={new Map(groups.flatMap(({ kind, list }) => (kind ? [[kind, list.length] as const] : [])))}
+        />
       </header>
       {chips.length > 0 ? (
         <div ref={row} className="wiki-changes-row">

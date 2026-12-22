@@ -1,6 +1,6 @@
-import { changeKindLabel, changeKindTone } from "@aov/ui/lib/change-kinds"
+import { changeKindLabel, changeKindRank, changeKindTone } from "@aov/ui/lib/change-kinds"
 import { changeKindIcon, changeKindIcons } from "@aov/ui/components/change-kind-icons"
-import { changeShortWord } from "../lib/change-short-word"
+import { changeShortWord, countsByTag } from "../lib/change-short-word"
 import { useWikiContext } from "../context/wiki-context"
 import "./change-tag.css"
 
@@ -19,14 +19,18 @@ export function ChangeTag({ kind }: { kind?: string | null }) {
   )
 }
 
-/** How many entries a version changed in each way, as tags with counts: "Buff 2 · Nerf 1". */
+/**
+ * How many entries a version changed in each way, as tags with counts: "Buff 2 · Nerf 1". Kinds that share a tag, such
+ * as a balance and an adjustment (both "Tweak"), are counted together, in the order the change lists use.
+ */
 export function ChangeTally({ kinds }: { kinds: ReadonlyMap<string, number> }) {
   const { locale } = useWikiContext()
-  if (!kinds.size) return null
-  const label = [...kinds].map(([kind, count]) => `${count} ${changeKindLabel(kind, locale)}`).join(", ")
+  const counted = countsByTag(kinds, changeKindTone, changeKindRank)
+  if (!counted.length) return null
+  const label = counted.map(([kind, count]) => `${count} ${changeKindLabel(kind, locale)}`).join(", ")
   return (
     <span className="wiki-change-tally" aria-label={label}>
-      {[...kinds].map(([kind, count]) => (
+      {counted.map(([kind, count]) => (
         <span key={kind} aria-hidden="true">
           <ChangeTag kind={kind} />
           <span className="wiki-change-tally-count">{count}</span>

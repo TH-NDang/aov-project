@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
-import { useQuery } from "@tanstack/react-query"
 import { cn } from "@aov/ui/lib/utils"
 import {
   DropdownMenu,
@@ -8,8 +7,6 @@ import {
   DropdownMenuTrigger,
 } from "@aov/ui/components/public-overlay"
 import { useWikiContext, type WikiPatch, useWikiText } from "../context/wiki-context"
-import { testBuildPatch } from "../lib/test-build"
-import { testServerQuery } from "../lib/updates-api"
 import { useMediaQuery } from "../lib/use-media-query"
 import { PatchName } from "./hero-patch-name"
 import { PatchAgo, PatchChangesTitle } from "./patch-changes-row"
@@ -20,12 +17,14 @@ import { WikiTip } from "./wiki-tip"
 /** How long a mouse rests on the version before its menu opens, and how long it may wander off before it closes. */
 const HOVER_OPEN_MS = 120
 const HOVER_CLOSE_MS = 220
+const NO_TESTS: readonly WikiPatch[] = []
 
 /**
  * Says which game version the page shows. The whole line, label included, opens a menu of the versions that changed
  * what the page lists (`changedVariants` names them) with the version shown and the whole season, so a press on any
  * of its words always opens it, even where no other version changed the page. Patches still on the test server
- * (ADR-052) lead the menu, so a reader can open the test build from any page that reads it. With a mouse the menu
+ * (ADR-052) that change what the page shows (`testBuilds`) lead the menu, so a reader can open the test build where it
+ * has something to show; the one being read stays there. With a mouse the menu
  * opens as soon as the pointer rests on the line and closes once it has left both the line and the menu; touch and the
  * keyboard open it with a press.
  */
@@ -34,7 +33,7 @@ export function WikiVersionPicker({
   className,
   appearance = "line",
   optionDetail,
-  testBuilds = true,
+  testBuilds = NO_TESTS,
 }: {
   changedVariants?: ReadonlySet<string>
   /** Places the picker in the row that holds it. */
@@ -47,20 +46,10 @@ export function WikiVersionPicker({
   appearance?: "line" | "pill" | "title"
   /** More to say about a version in the menu, beside its day, such as what it did to the page's subject. */
   optionDetail?: (patch: WikiPatch) => ReactNode
-  /** Offers the patches on the test server; off where the page cannot be read at them. */
-  testBuilds?: boolean
+  /** The patches on the test server that change what the page shows (useChangedTestBuilds); none by default. */
+  testBuilds?: readonly WikiPatch[]
 }) {
-  const {
-    options,
-    optionsPending,
-    seasonId,
-    patchVariantId,
-    setScope,
-    shownPatch: selectedPatch,
-    region,
-    locale,
-  } = useWikiContext()
-  const testServer = useQuery({ ...testServerQuery({ region, locale }), enabled: testBuilds })
+  const { options, optionsPending, seasonId, patchVariantId, setScope, shownPatch: selectedPatch } = useWikiContext()
   const root = useRef<HTMLDivElement>(null)
   const [align, setAlign] = useState<"start" | "end">("start")
   const [open, setOpen] = useState(false)
@@ -95,13 +84,11 @@ export function WikiVersionPicker({
   const unknown = !!patchVariantId && !selectedPatch
   const seasonLabel = unknown ? undefined : options?.seasons.find((season) => season.id === activeSeason)?.displayName
   const onTest = !!selectedPatch?.onTest
-  // The test builds the menu offers: those on the server now, and the one the address names even if it has left.
-  const rulesetId = options?.currentRulesetId ?? ""
-  const offeredTests = (testBuilds ? (testServer.data ?? []) : []).map((release) => testBuildPatch(release, rulesetId))
+  // The test builds the menu offers: those that change the page, and the one being read even where it changes nothing.
   const testPatches =
-    onTest && selectedPatch && !offeredTests.some((patch) => patch.id === selectedPatch.id)
-      ? [selectedPatch, ...offeredTests]
-      : offeredTests
+    onTest && selectedPatch && !testBuilds.some((patch) => patch.id === selectedPatch.id)
+      ? [selectedPatch, ...testBuilds]
+      : testBuilds
   // A whole season is named as a season. The narrowest phones keep only the noun, so the value is never cut short.
   const label = (
     <span className="wiki-version-label">
