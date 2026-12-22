@@ -1,0 +1,55 @@
+/* Under the tally of an arcana version: a switch that narrows the board to what changed, then the key of its figures. */
+.wiki-arcana-changes {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.wiki-arcana-changes-switch {
+  display: inline-flex;
+  min-height: 40px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--wiki-entry-line);
+  border-radius: var(--aov-radius-card);
+  padding: 0 14px 0 12px;
+  background: var(--aov-surface);
+  color: var(--aov-text);
+  font: var(--wiki-type-category);
+  white-space: nowrap;
+}
+.wiki-arcana-changes-switch[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  background: var(--aov-raised);
+}
+@media (hover: hover) {
+  .wiki-arcana-changes-switch:hover {
+    border-color: var(--wiki-entry-hover-line);
+    background: var(--aov-raised);
+  }
+}
+/* A box like a form's, ticked while the board shows only the changed arcana. */
+.wiki-arcana-changes-box {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--aov-muted);
+  border-radius: 4px;
+  color: var(--aov-text);
+}
+.wiki-arcana-changes-switch[aria-pressed="true"] .wiki-arcana-changes-box {
+  border-color: var(--aov-text);
+}
+.wiki-arcana-changes-key {
+  min-width: 0;
+  margin: 0;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+.wiki-arcana-changes-key s {
+  color: var(--aov-muted);
+}

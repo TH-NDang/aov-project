@@ -15,6 +15,8 @@ import { WarehouseCatalog } from "./warehouse-catalogs"
 import { ArcanaColors, ArcanaStatFilter, WarehouseControls } from "./warehouse-controls"
 import { WarehouseDetail } from "./warehouse-detail"
 import { WarehouseSkeleton } from "./warehouse-loading"
+import { ArcanaChangesSwitch } from "./arcana-changes-switch"
+import { lowerTierChanges } from "./arcana-change-model"
 import { useItemCatalog, warehouseReadingOrder, type WarehouseItem } from "./use-item-catalog"
 import {
   warehouseImage,
@@ -249,6 +251,19 @@ export default function WarehousePage() {
     })
   }
 
+  // An arcana changes in every tier at once; the row counts the tier builds use, the folded lower tiers count theirs.
+  const lowerChanges =
+    kind === "arcana"
+      ? lowerTierChanges(
+          entries.flatMap((entry) =>
+            entry.kind === "arcana"
+              ? [{ id: entry.id, tier: entry.content.tier, changed: changes.subjects.has(entry.id) }]
+              : [],
+          ),
+        )
+      : undefined
+  const listedChanges = [...subjects.values()].filter((subject) => !lowerChanges?.has(subject.id))
+
   const versions = {
     changedVariants: changes.changedVariants,
     testBuilds: tests.map((test) => test.variant),
@@ -277,11 +292,14 @@ export default function WarehousePage() {
         )}
         {/* The version leads, what it changed follows, then the filters right above the list they narrow. */}
         <PatchChangesRow
-          entries={[...subjects.values()]}
+          entries={listedChanges}
           pending={changes.pending && !!scope.shownPatch && !!changes.changedVariants?.has(scope.shownPatch.id)}
           failed={changes.failed}
           retry={changes.retry}
-        />
+        >
+          {/* The arcana board marks its changed rows itself, so the row only narrows the board to them. */}
+          {kind === "arcana" && <ArcanaChangesSwitch params={params} onFilters={changeFilters} />}
+        </PatchChangesRow>
         <WarehouseControls
           kind={kind}
           entries={entries}

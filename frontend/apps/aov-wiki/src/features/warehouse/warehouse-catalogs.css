@@ -255,6 +255,51 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+/* The picture carries the mark of what the version on screen did to the arcana, at its corner on a plate of the row. */
+.wiki-arcana-row-art {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+.wiki-arcana-row-change {
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
+  display: grid;
+  padding: 1px;
+  border-radius: 50%;
+  background: var(--wiki-entry-bg);
+}
+/* A figure the version changed: the old one struck through and quiet, the new one in the colour of the change. */
+.wiki-arcana-row-stats b s {
+  margin-right: 6px;
+  color: var(--aov-muted);
+  font-weight: 500;
+}
+.wiki-arcana-row-stats > [data-shift="up"] b {
+  color: var(--aov-danger);
+}
+.wiki-arcana-row-stats > [data-shift="down"] b {
+  color: var(--aov-success);
+}
+/* A stat the version took off stays as a struck line above the one that replaced it, which is marked new. */
+.wiki-arcana-row-stats > [data-shift="removed"] > span {
+  color: var(--aov-muted);
+  text-decoration: line-through;
+}
+.wiki-arcana-row-stats > [data-shift="removed"] b s {
+  margin-right: 0;
+}
+.wiki-arcana-row-stats em {
+  margin-left: 6px;
+  border-radius: 4px;
+  padding: 1px 5px;
+  background: color-mix(in srgb, var(--aov-info) 16%, transparent);
+  color: var(--aov-info);
+  font: var(--wiki-type-meta);
+  font-style: normal;
+  font-weight: 600;
+}
 /* With a stat chosen, the other stats step back and the compared one stays bright. */
 .wiki-arcana-row-stats[data-comparing] > span:not([data-chosen]),
 .wiki-arcana-row-stats[data-comparing] > span:not([data-chosen]) b {
