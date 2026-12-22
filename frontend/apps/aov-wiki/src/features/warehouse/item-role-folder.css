@@ -17,11 +17,26 @@
   background: color-mix(in srgb, var(--aov-text) 16%, var(--aov-raised));
   outline: 1px solid var(--aov-line-strong);
 }
-.wiki-role-folder-art > * {
+.wiki-role-folder-version {
+  position: relative;
+  display: block;
+}
+.wiki-role-folder-version > :first-child {
   width: 100%;
   height: auto;
   aspect-ratio: 1;
   border-radius: 3px;
+}
+/* When the versions changed apart, each small picture carries its own change in a corner, as a phone marks an app. */
+.wiki-role-folder-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--aov-raised);
+  box-shadow: 0 0 0 1px var(--aov-line-strong);
 }
 
 /* What the card opens: each version with the role it is for. */
@@ -36,9 +51,18 @@
   width: 36px;
   height: 36px;
 }
+.wiki-role-folder-option-text {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+}
 .wiki-role-folder-option-name {
   font-weight: 600;
   color: var(--aov-text);
+}
+.wiki-role-folder-option-same {
+  color: var(--aov-muted);
 }
 .wiki-role-folder-option-role {
   display: flex;

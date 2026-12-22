@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { sharedItemName, shopRole } from "../src/lib/shop-roles.ts"
+import { roleVersionChanges, sharedItemName, shopRole } from "../src/lib/shop-roles.ts"
 
 test("a place in one role's list names that role as the hero library does", () => {
   assert.equal(shopRole("assassin")?.label, "Sát thủ")
@@ -24,4 +24,29 @@ test("the versions of one item go by the words their names share", () => {
 
 test("versions whose names share no word go by the first name", () => {
   assert.equal(sharedItemName(["Khiên", "Giáp"]), "Khiên")
+})
+
+test("versions that changed alike share one tag", () => {
+  const changes = roleVersionChanges([["BUFF"], ["BUFF"], ["BUFF"]])
+  assert.equal(changes.apart, false)
+  assert.deepEqual(changes.shared, ["BUFF"])
+})
+
+test("versions that changed apart are counted by kind", () => {
+  const changes = roleVersionChanges([["BUFF"], ["NERF"], ["BUFF"]])
+  assert.equal(changes.apart, true)
+  assert.deepEqual(changes.shared, [])
+  assert.deepEqual(
+    [...changes.counts],
+    [
+      ["BUFF", 2],
+      ["NERF", 1],
+    ],
+  )
+})
+
+test("one changed version among unchanged ones sets the versions apart", () => {
+  const changes = roleVersionChanges([[], ["NERF"], []])
+  assert.equal(changes.apart, true)
+  assert.deepEqual([...changes.counts], [["NERF", 1]])
 })
