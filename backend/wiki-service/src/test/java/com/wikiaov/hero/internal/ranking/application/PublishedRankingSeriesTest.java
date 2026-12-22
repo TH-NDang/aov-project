@@ -50,15 +50,13 @@ class PublishedRankingSeriesTest {
         when(entries.findBySnapshotIdIn(anyCollection())).thenReturn(List.of(listed(before, AIRI, "ASSASSIN"),
                 listed(after, AIRI, "MAGE")));
         when(values.reviewed(anyCollection())).thenReturn(List.of(rate(after, AIRI, RankingMetric.WIN_RATE, "52"),
-                rate(before, AIRI, RankingMetric.WIN_RATE, "49"), tier(after, AIRI, "T1")));
+                rate(before, AIRI, RankingMetric.WIN_RATE, "49")));
 
         var read = series.market("VN", "RANKED_ELITE", 8);
 
         assertThat(read.snapshots()).extracting(snapshot -> snapshot.code()).containsExactly("vn-1111", "vn-1118");
-        assertThat(read.heroes()).singleElement().satisfies(hero -> {
-            assertThat(hero.winRate()).containsExactly(new BigDecimal("49"), new BigDecimal("52"));
-            assertThat(hero.tier()).containsExactly(null, "T1");
-        });
+        assertThat(read.heroes()).singleElement().satisfies(hero -> assertThat(hero.winRate())
+                .containsExactly(new BigDecimal("49"), new BigDecimal("52")));
     }
 
     @Test
@@ -137,11 +135,7 @@ class PublishedRankingSeriesTest {
     }
 
     private static ReviewedValue rate(RankingSnapshotRow snapshot, UUID heroId, RankingMetric metric, String number) {
-        return new Reviewed(snapshot.getId(), heroId, metric.name(), new BigDecimal(number), null);
-    }
-
-    private static ReviewedValue tier(RankingSnapshotRow snapshot, UUID heroId, String tier) {
-        return new Reviewed(snapshot.getId(), heroId, RankingMetric.TIER.name(), null, tier);
+        return new Reviewed(snapshot.getId(), heroId, metric.name(), new BigDecimal(number));
     }
 
     private static HeroIdentity identity(UUID id, String code) {
@@ -155,8 +149,7 @@ class PublishedRankingSeriesTest {
             UUID getSnapshotId,
             UUID getHeroId,
             String getMetric,
-            BigDecimal getNumberValue,
-            String getTierValue
+            BigDecimal getNumberValue
     ) implements ReviewedValue {
     }
 }

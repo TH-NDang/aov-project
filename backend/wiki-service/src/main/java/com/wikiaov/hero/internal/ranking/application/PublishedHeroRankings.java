@@ -71,7 +71,7 @@ public class PublishedHeroRankings {
 
     /**
      * Every hero of the snapshot that the single-hero read gives an entry, in the order of the rates board, with the
-     * same tier and rates. No snapshot and no rows when none is confirmed.
+     * same rates. No snapshot and no rows when none is confirmed.
      */
     public HeroRankingViews.PublishedBoard board(String region, String mode) {
         var found = latest(region, mode);
@@ -124,16 +124,15 @@ public class PublishedHeroRankings {
                 .map(metric -> figure(metric, own.get(metric), all)).toList();
 
         var rates = rates(heroId, codes(List.of(heroId)).get(heroId), own);
-        return new HeroRankingViews.PublishedEntry(heroId, rates.heroCode(), rates.tier(), rates.winRate(),
+        return new HeroRankingViews.PublishedEntry(heroId, rates.heroCode(), rates.winRate(),
                 rates.pickRate(), rates.banRate(), figures);
     }
 
-    /** The tier and rates of one hero, shared by the single-hero read and the board. */
+    /** The rates of one hero, shared by the single-hero read and the board. */
     private static HeroRankingViews.PublishedRates rates(UUID heroId, @Nullable String heroCode,
             Map<RankingMetric, RankingSnapshotValueRow> own) {
-        return new HeroRankingViews.PublishedRates(heroId, heroCode, tier(own.get(RankingMetric.TIER)),
-                number(own.get(RankingMetric.WIN_RATE)), number(own.get(RankingMetric.PICK_RATE)),
-                number(own.get(RankingMetric.BAN_RATE)));
+        return new HeroRankingViews.PublishedRates(heroId, heroCode, number(own.get(RankingMetric.WIN_RATE)),
+                number(own.get(RankingMetric.PICK_RATE)), number(own.get(RankingMetric.BAN_RATE)));
     }
 
     /** A hero's amount with its place among every hero that has one; no place when the hero has none. */
@@ -153,10 +152,6 @@ public class PublishedHeroRankings {
     private Map<UUID, String> codes(Collection<UUID> ids) {
         return heroes.findAllById(ids).stream()
                 .collect(Collectors.toMap(HeroIdentity::getId, HeroIdentity::getCode, (a, b) -> a));
-    }
-
-    private static @Nullable String tier(@Nullable RankingSnapshotValueRow row) {
-        return row == null ? null : row.getTierValue();
     }
 
     private static @Nullable BigDecimal number(@Nullable RankingSnapshotValueRow row) {

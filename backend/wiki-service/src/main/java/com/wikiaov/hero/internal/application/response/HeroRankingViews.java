@@ -125,7 +125,6 @@ public final class HeroRankingViews {
     public record PublishedEntry(
             UUID heroId,
             String heroCode,
-            String tier,
             BigDecimal winRate,
             BigDecimal pickRate,
             BigDecimal banRate,
@@ -144,11 +143,10 @@ public final class HeroRankingViews {
     ) {
     }
 
-    /** One hero's tier and rates on the board, as its single-hero entry shows them; values waiting for review are null. */
+    /** One hero's rates on the board, as its single-hero entry shows them; values waiting for review are null. */
     public record PublishedRates(
             UUID heroId,
             String heroCode,
-            String tier,
             BigDecimal winRate,
             BigDecimal pickRate,
             BigDecimal banRate
@@ -192,7 +190,6 @@ public final class HeroRankingViews {
             UUID heroId,
             String heroCode,
             String role,
-            List<String> tier,
             List<BigDecimal> winRate,
             List<BigDecimal> pickRate,
             List<BigDecimal> banRate,

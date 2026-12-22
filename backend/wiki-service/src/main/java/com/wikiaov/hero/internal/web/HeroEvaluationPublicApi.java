@@ -16,7 +16,7 @@ import java.util.UUID;
 
 @Tag(name = "hero")
 public interface HeroEvaluationPublicApi {
-    @Operation(operationId = "heroEvaluationPublicApi_ranking", summary = "Read a hero's ranked figures", description = "The hero in the latest confirmed snapshot of the game's ranking boards for a market and mode (ADR-025, ADR-029): tier, win, pick and ban rates and per-match figures with their rank among the snapshot's heroes. Values waiting for review are null. Both parts are null when no snapshot is confirmed; the entry is null when the snapshot lacks the hero.", responses = {
+    @Operation(operationId = "heroEvaluationPublicApi_ranking", summary = "Read a hero's ranked figures", description = "The hero in the latest confirmed snapshot of the game's ranking boards for a market and mode (ADR-025, ADR-029): win, pick and ban rates and per-match figures with their rank among the snapshot's heroes. Values waiting for review are null. Both parts are null when no snapshot is confirmed; the entry is null when the snapshot lacks the hero.", responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     HeroRankingViews.Published ranking(@Parameter(description = "Hero or hero form identifier.") UUID heroId,
@@ -24,13 +24,13 @@ public interface HeroEvaluationPublicApi {
             @Parameter(description = "Mode code, default RANKED_ELITE.") String mode,
             @Parameter(hidden = true) HttpServletRequest request);
 
-    @Operation(operationId = "heroEvaluationPublicApi_rankings", summary = "Read every hero's ranked rates", description = "The latest confirmed snapshot of the game's ranking boards for a market in the RANKED_ELITE mode (ADR-025, ADR-029), the same snapshot the single-hero read shows: tier, win, pick and ban rates of every hero or form that read gives an entry, in the order of the game's rates board. Values waiting for review are null. The snapshot is null and the entries empty when no snapshot is confirmed. Not paged: one entry per hero of the game at most.", responses = {
+    @Operation(operationId = "heroEvaluationPublicApi_rankings", summary = "Read every hero's ranked rates", description = "The latest confirmed snapshot of the game's ranking boards for a market in the RANKED_ELITE mode (ADR-025, ADR-029), the same snapshot the single-hero read shows: win, pick and ban rates of every hero or form that read gives an entry, in the order of the game's rates board. Values waiting for review are null. The snapshot is null and the entries empty when no snapshot is confirmed. Not paged: one entry per hero of the game at most.", responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     HeroRankingViews.PublishedBoard rankings(@Parameter(description = "Market code, default VN.") String region,
             @Parameter(hidden = true) HttpServletRequest request);
 
-    @Operation(operationId = "heroEvaluationPublicApi_rankingSeries", summary = "Read a market's ranked figures over time", description = "The latest confirmed snapshots of the game's ranking boards for a market in the RANKED_ELITE mode, oldest first (ADR-068), and every hero or form they list, in the order of the hero codes. Each value list of a hero has one place per snapshot, in the same order: tier, win, pick and ban rates, and the averages per match. A place is null when the snapshot lacks the hero or the value waits for review. The markets that have confirmed snapshots are named whatever market is asked for. Not paged: one entry per hero of the game at most.", responses = {
+    @Operation(operationId = "heroEvaluationPublicApi_rankingSeries", summary = "Read a market's ranked figures over time", description = "The latest confirmed snapshots of the game's ranking boards for a market in the RANKED_ELITE mode, oldest first (ADR-068), and every hero or form they list, in the order of the hero codes. Each value list of a hero has one place per snapshot, in the same order: win, pick and ban rates, and the averages per match. A place is null when the snapshot lacks the hero or the value waits for review. The markets that have confirmed snapshots are named whatever market is asked for. Not paged: one entry per hero of the game at most.", responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     HeroRankingViews.PublishedSeries rankingSeries(@Parameter(description = "Market code, default VN.") String region,

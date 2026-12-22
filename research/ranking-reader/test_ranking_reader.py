@@ -77,7 +77,6 @@ class NumberTest(unittest.TestCase):
         for metric, text in [("WIN_RATE", "49,42"), ("KILLS", "4,63%"), ("GOLD", "1.234.50"), ("GOLD", "669,3")]:
             self.assertIsNone(read_run.number_of(metric, text), text)
         self.assertFalse(read_run.fits("WIN_RATE", "149,42%"))
-        self.assertFalse(read_run.fits("TIER", "T%"))
 
 
 class SettleTest(unittest.TestCase):

@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Limit;
@@ -142,20 +141,16 @@ public class PublishedRankingSeries {
             ReviewedValue[][] values
     ) {
         HeroSeries view(String role) {
-            return new HeroSeries(heroId, code, role, list(RankingMetric.TIER, ReviewedValue::getTierValue),
-                    numbers(RankingMetric.WIN_RATE), numbers(RankingMetric.PICK_RATE), numbers(RankingMetric.BAN_RATE),
+            return new HeroSeries(heroId, code, role, numbers(RankingMetric.WIN_RATE), numbers(RankingMetric.PICK_RATE),
+                    numbers(RankingMetric.BAN_RATE),
                     numbers(RankingMetric.DAMAGE_DEALT), numbers(RankingMetric.KILLS), numbers(RankingMetric.GOLD),
                     numbers(RankingMetric.DAMAGE_TAKEN), numbers(RankingMetric.ASSISTS));
         }
 
         private List<@Nullable BigDecimal> numbers(RankingMetric metric) {
-            return list(metric, ReviewedValue::getNumberValue);
-        }
-
-        private <T> List<@Nullable T> list(RankingMetric metric, Function<ReviewedValue, T> read) {
-            List<@Nullable T> list = new ArrayList<>();
+            List<@Nullable BigDecimal> list = new ArrayList<>();
             for (var value : values[metric.ordinal()]) {
-                list.add(value == null ? null : read.apply(value));
+                list.add(value == null ? null : value.getNumberValue());
             }
             return list;
         }

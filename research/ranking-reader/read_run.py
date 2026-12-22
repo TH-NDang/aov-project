@@ -125,8 +125,6 @@ def number_of(metric: str, text: str) -> float | None:
 
 
 def fits(metric: str, text: str) -> bool:
-    if metric == "TIER":
-        return re.fullmatch(r"T\d", text) is not None
     value = number_of(metric, text)
     return value is not None and (not metric.endswith("_RATE") or value <= 100)
 
@@ -189,8 +187,7 @@ def value_of(metric: str, readings: list[Reading], ids: dict[Path, str]) -> dict
         source = {"imageId": ids[kept.picture.path], "x": left, "y": top, "width": right - left, "height": bottom - top}
     return {
         "metric": metric,
-        "number": number_of(metric, text) if text and metric != "TIER" else None,
-        "tier": text if metric == "TIER" else None,
+        "number": number_of(metric, text) if text else None,
         "readText": kept.number.text[:40] if kept else None,
         "needsReview": doubt is not None or text is None,
         "note": doubt or (None if text else "Không có trên ảnh nào."),
@@ -265,6 +262,7 @@ def snapshot_of(
                     value_of(metric, hero.readings[metric], ids)
                     for metrics in board.COLUMNS.values()
                     for metric in metrics
+                    if metric != "TIER"
                 ],
             }
         )

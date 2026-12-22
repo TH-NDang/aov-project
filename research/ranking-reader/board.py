@@ -41,6 +41,7 @@ CLEAR_FACE = 1.35
 """How much farther the second nearest portrait must be for a match to count."""
 
 COLUMNS = {
+    # The game's own tier is read only to lay a line onto its columns; the site works tiers out itself (ADR-068).
     "RATES": ("TIER", "WIN_RATE", "PICK_RATE", "BAN_RATE"),
     "FIGURES": ("DAMAGE_DEALT", "KILLS", "GOLD", "DAMAGE_TAKEN", "ASSISTS"),
 }

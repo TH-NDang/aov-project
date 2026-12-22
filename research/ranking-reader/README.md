@@ -31,7 +31,8 @@ thương. Có dòng `!` thì mã thoát là 1: xem lại trước khi nhập.
 `--names` là tệp JSON `{mã tướng: tên trên game}`; không có thì tên trên game ghi bằng mã tướng. `--captured` là thời
 điểm chụp khi lượt không có `run.json`.
 
-Ba chân dung "thắng nhiều khi gặp" ở bảng Tỷ lệ không đọc (chủ dự án chọn bỏ ngày 22/12/2026).
+Ba chân dung "thắng nhiều khi gặp" và bậc T0–T4 game tự ghi ở bảng Tỷ lệ không vào tệp nhập (chủ dự án chọn bỏ ngày
+22/12/2026).
 
 ## Khi có tướng mới hoặc thêm khu vực
 

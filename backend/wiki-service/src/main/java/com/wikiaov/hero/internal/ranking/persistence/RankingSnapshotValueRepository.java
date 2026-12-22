@@ -16,14 +16,14 @@ public interface RankingSnapshotValueRepository
     long countBySnapshotIdAndNeedsReviewTrue(UUID snapshotId);
 
     /** The values readers may see in these snapshots, without their evidence. */
-    @Query("select v.snapshotId as snapshotId, v.heroId as heroId, v.metric as metric, v.numberValue as numberValue, "
-            + "v.tierValue as tierValue from RankingSnapshotValueRow v "
+    @Query("select v.snapshotId as snapshotId, v.heroId as heroId, v.metric as metric, v.numberValue as numberValue "
+            + "from RankingSnapshotValueRow v "
             + "where v.snapshotId in :snapshotIds and v.needsReview = false")
     List<ReviewedValue> reviewed(Collection<UUID> snapshotIds);
 
     /** The same for one hero or form. */
-    @Query("select v.snapshotId as snapshotId, v.heroId as heroId, v.metric as metric, v.numberValue as numberValue, "
-            + "v.tierValue as tierValue from RankingSnapshotValueRow v "
+    @Query("select v.snapshotId as snapshotId, v.heroId as heroId, v.metric as metric, v.numberValue as numberValue "
+            + "from RankingSnapshotValueRow v "
             + "where v.heroId = :heroId and v.snapshotId in :snapshotIds and v.needsReview = false")
     List<ReviewedValue> reviewedOf(UUID heroId, Collection<UUID> snapshotIds);
 
@@ -40,8 +40,6 @@ public interface RankingSnapshotValueRepository
         String getMetric();
 
         BigDecimal getNumberValue();
-
-        String getTierValue();
     }
 
     interface ValueCount {

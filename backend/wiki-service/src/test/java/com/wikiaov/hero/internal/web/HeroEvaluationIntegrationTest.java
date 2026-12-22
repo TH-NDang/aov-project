@@ -257,7 +257,7 @@ class HeroEvaluationIntegrationTest {
         assertThat((Map<String, Object>) ranking.get("snapshot")).containsEntry("code", "vn-evaluation")
                 .containsEntry("modeLabel", "Đấu hạng (Tinh Anh trở lên)").containsEntry("heroes", 3);
         var entry = (Map<String, Object>) ranking.get("entry");
-        assertThat(entry).containsEntry("heroCode", "toro").containsEntry("tier", "T0").containsEntry("winRate", 49.42)
+        assertThat(entry).containsEntry("heroCode", "toro").containsEntry("winRate", 49.42)
                 .containsEntry("pickRate", null);
         assertThat((List<Map<String, Object>>) entry.get("figures")).filteredOn(f -> f.get("metric")
                 .equals("DAMAGE_TAKEN")).singleElement().satisfies(f -> assertThat(f).containsEntry("rank", 1)
@@ -265,7 +265,7 @@ class HeroEvaluationIntegrationTest {
         assertThat((List<Map<String, Object>>) entry.get("figures")).filteredOn(f -> f.get("metric")
                 .equals("DAMAGE_DEALT")).singleElement().satisfies(f -> assertThat(f).containsEntry("rank", 3)
                         .containsEntry("of", 3));
-        assertThat(entry).doesNotContainKey("counters");
+        assertThat(entry).doesNotContainKeys("counters", "tier");
         assertThat(ranking.toString()).doesNotContain("readText").doesNotContain("imageId");
 
         assertThat(send(get(ROOT + "/heroes/" + UUID.randomUUID() + "/ranking"), null, 200)).containsEntry("entry",
@@ -300,10 +300,10 @@ class HeroEvaluationIntegrationTest {
         var entries = (List<Map<String, Object>>) board.get("entries");
         assertThat(entries).extracting(entry -> entry.get("heroCode")).containsExactly("toro", "gildur", "violet");
         var entry = (Map<String, Object>) single.get("entry");
-        assertThat(entries.getFirst()).containsOnlyKeys("heroId", "heroCode", "tier", "winRate", "pickRate", "banRate")
-                .containsEntry("heroId", toro.toString()).containsEntry("tier", "T0")
+        assertThat(entries.getFirst()).containsOnlyKeys("heroId", "heroCode", "winRate", "pickRate", "banRate")
+                .containsEntry("heroId", toro.toString())
                 .containsEntry("winRate", 49.42).containsEntry("pickRate", null).containsEntry("banRate", null);
-        for (var key : List.of("heroId", "heroCode", "tier", "winRate", "pickRate", "banRate")) {
+        for (var key : List.of("heroId", "heroCode", "winRate", "pickRate", "banRate")) {
             assertThat(entries.getFirst().get(key)).as(key).isEqualTo(entry.get(key));
         }
 
@@ -340,7 +340,7 @@ class HeroEvaluationIntegrationTest {
                 .containsExactly(tuple("vn-1111", 2), tuple("vn-1122", 2));
         var heroes = (List<Map<String, Object>>) series.get("heroes");
         assertThat(heroes).extracting(hero -> hero.get("heroCode")).containsExactly("gildur", "toro", "violet");
-        assertThat(heroes.get(1)).containsEntry("role", "WARRIOR").containsEntry("tier", List.of("T0", "T1"))
+        assertThat(heroes.get(1)).containsEntry("role", "WARRIOR").doesNotContainKey("tier")
                 .containsEntry("winRate", List.of(49.42, 51.02)).containsEntry("kills", Arrays.asList(3.1, null));
         assertThat(heroes.getFirst()).containsEntry("winRate", Arrays.asList(null, 47.3));
 
