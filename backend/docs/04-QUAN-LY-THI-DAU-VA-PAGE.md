@@ -1828,7 +1828,8 @@ eSports-Garena". Chủ dự án chọn video mới lên Wiki ngay; Admin ẩn, �
   theo từ khóa và tên tướng của Wiki. Thứ biên tập viên sửa được giữ khi đọc lại.
 - Kênh tắt "Tự hiện" thì video mới của nó thành nháp; kênh tắt "Đọc kênh" thì không đọc nữa, video đã có vẫn hiện.
 - Wiki: mục "Video" (Tin tức), trình xem Shorts dọc; trang tướng gom video của kênh và của Wiki vào một mục "Video" chia tab,
-  mỗi tab đếm mọi video cùng loại (06/12/2026).
+  mỗi tab đếm mọi video cùng loại (06/12/2026). Tâm điểm và hướng dẫn đăng trước lần gần nhất tướng được
+  làm lại, đổi chiêu hoặc đổi tên nằm ở tab "Nội dung cũ" và không lên thẻ Tâm điểm tướng (22/12/2026).
 - Admin: trang "Kênh chính thức" trong Quản lý game.
 
 ## Tự cập nhật giải đang diễn ra (04/12/2026, ADR-049)

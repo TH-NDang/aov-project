@@ -220,6 +220,18 @@
   font: var(--wiki-type-meta);
   color: var(--aov-wiki-text-soft);
 }
+/* Why the video is old: a soft panel, so a reader sees it before trusting what the video shows. */
+.wiki-video-theater-old {
+  font: var(--wiki-type-meta);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 2px 0;
+  padding: 8px 12px;
+  color: var(--aov-wiki-text-soft);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--aov-text) 8%, transparent);
+}
 .wiki-video-theater-note {
   font: var(--wiki-type-meta);
   margin: 0;

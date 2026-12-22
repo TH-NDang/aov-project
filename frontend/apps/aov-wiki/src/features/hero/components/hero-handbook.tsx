@@ -29,6 +29,7 @@ import { AbilityPanel } from "./ability-panel"
 import { HeroRelated } from "./hero-related"
 import { HeroPosts } from "./hero-posts"
 import { HeroVideoHub } from "./hero-video-hub"
+import { useOutdatedVideos } from "../../../components/videos/use-outdated-videos"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { SkillVideoShortcut, SkillVideoStrip } from "../../../components/videos/skill-videos"
 import { MetaCount } from "@aov/ui/components/meta-facts"
@@ -68,6 +69,7 @@ function useHandbook(hero: HeroDetail) {
   const active = skills.find((skill) => skill.skillKey === params.get("skill")) ?? skills[0]
   const version = useHeroVersion(hero)
   const videos = useHeroVideos(hero.id, version.selected?.id)
+  const outdated = useOutdatedVideos(hero.id)
   const videoParam = useVideoParam()
   const selectSkill = (skillKey: string) =>
     setParams(
@@ -116,6 +118,7 @@ function useHandbook(hero: HeroDetail) {
     active,
     version,
     videos,
+    outdated,
     videoParam,
     selectSkill,
     rich,
@@ -273,7 +276,11 @@ function AbilitiesSection({ hero, handbook }: { hero: HeroDetail; handbook: Hand
         )}
       </header>
       <AbilityPanel hero={hero} handbook={handbook} whole={whole} />
-      <SkillVideoStrip videos={handbook.videos.skills} patchName={handbook.videos.patchName} />
+      <SkillVideoStrip
+        videos={handbook.videos.skills}
+        patchName={handbook.videos.patchName}
+        outdated={handbook.outdated.wiki}
+      />
     </section>
   )
 }

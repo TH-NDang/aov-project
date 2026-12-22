@@ -263,6 +263,7 @@ Tên chế độ lấy từ dữ liệu nên giữ nguyên; bảng này chỉ d�
 | Thông báo | Notifications |
 | Chính thức | Official |
 | Kênh chính thức | Official channel |
+| Nội dung cũ (video đăng trước khi tướng đổi chiêu) | Outdated |
 | Phát trực tiếp | Go live |
 | Quản lý trang | Manage page |
 | Đại diện (của trang) | Representative |
