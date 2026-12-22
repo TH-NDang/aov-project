@@ -39,7 +39,7 @@
   nào có hình đáng đứng đầu thì hình đó là một phần của nội dung: bảng tướng đổi ở Tướng, trang phục mới nhất ở Trang
   phục, sân khấu của sổ ở Sổ sứ mệnh, thẻ Cờ Liên Quân ở Chế độ chơi, thẻ bản đang áp dụng ở Ghi chú cập nhật. Build
   còn banner riêng (`BuildHead`) cho tới khi trang đó được làm lại.
-- Trang Bản đồ là một mục của sidebar nên không có liên kết lên; dòng tên chế độ dưới tiêu đề dẫn tới chế độ. Trên
+- Trang Bản đồ là một mục của sidebar nên không có liên kết lên; tên chế độ cạnh tiêu đề dẫn tới chế độ. Trên
   compact `CatalogHeading` không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
   truyền `compact` để giữ lại. Số mục và phiên bản dữ liệu khi đó nằm ở dòng đầu của danh sách.
 - Sau đầu trang là bộ lọc; tìm theo tên là việc của ô tìm chung trên header (`docs/header.md`), trang danh sách không
@@ -497,6 +497,20 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   luôn là video đầu tiên khi mở khung xem. Chế độ ít dữ
   liệu có thêm bốn chế độ khác cùng nhóm để đi tiếp. Mọi tab dùng địa chỉ của chế độ làm canonical; chỉ trang chế độ được
   prerender.
+- Bản đồ chiến trường (`/map/:code`, `src/features/modes/map/`, chủ dự án chọn 22/12/2026) là một trang với đúng một
+  thanh cuộn: không gì nằm đè lên danh sách, không khung nào tự cuộn bên trong. Từ trên xuống:
+  - Hàng "Hiện trên bản đồ" (`map-filter.tsx`): Tất cả, từng loại (loại khác mờ đi) và "Tên khu vực" ở cuối hàng.
+  - Sân khấu (`map-screen.tsx`): bản đồ bên trái, đứng yên khi phần bên cạnh dài hơn nó; bên cạnh là diễn biến trận
+    (`map-match.tsx`) hoặc, ở đúng chỗ đó, chi tiết của nơi đang chọn (`map-details.tsx`). Diễn biến trận gồm đồng hồ,
+    một vạch kéo được, các mốc mở ngay tại hàng của mình, rồi năm đường. Đồng hồ chạy tới mốc nào thì mốc đó tự mở; đang
+    đọc chi tiết thì mốc báo bằng một dòng trên bản đồ. Đồng hồ đang chạy thì đọc mốc khác không làm nó đổi giờ.
+  - Các loại dùng hết bề ngang trang (`map-codex.tsx`): quái to, quái rừng, rồi lính cạnh công trình và cơ chế.
+  - Chọn một nơi từ danh sách thì trang lên lại bản đồ; nút quay lại trên chi tiết (hay phím Esc) trả đúng chỗ đang cuộn.
+  - Nơi đang chọn nằm ở `?at=` (mã vật thể, khu vực, đường, hoặc `mã.key`), mốc đang mở ở `?t=` (giây). Liên kết cũ có
+    `?tab=` và `?lane=` được đổi sang hai tham số này.
+  - Nền bản đồ tối và ít màu để các nơi nổi lên: quái to lớn nhất, bãi quái, trụ và cơ chế nhỏ hơn; vàng chỉ dành cho nơi
+    đang chọn. Chú thích của mốc khoanh chính ký hiệu nó nói tới (`placeCallouts`), và tránh nhau khi bản đồ hẹp
+    (`map-labels.ts`).
 - Cẩm nang Cờ Liên quân có các tab Tổng quan, Quân cờ, Phe & Nghề, Trang bị, Chúc phúc, Nhiệm vụ, Đội hình, Xếp đội hình,
   Phân tích (`auto-chess-guide.tsx`, mỗi tab một file `guide-*.tsx`). Trong lúc cẩm nang tải, tab giữ khung gồm tiêu đề,
   hàng điều khiển và lưới mục. Trên điện thoại ba bước "Mỗi hiệp" của Tổng quan là một hàng vuốt ngang, dừng từng

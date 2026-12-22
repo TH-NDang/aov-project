@@ -1,17 +1,24 @@
 /*
- * The codex of the map (map-codex.tsx): one look per kind. Big monsters are picture cards with their later forms under
- * them, minions a track of waves, structures a chain from the base out, the jungle picture tiles and the mechanics
- * small plates, each kind a part of the page. Times are dark plates on the pictures. Phones keep the same layout,
- * which fits their width.
+ * The codex of the map (map-codex.tsx), under the board over the whole width of the page: one look per kind. Big
+ * monsters are picture cards with their later forms under them, the jungle picture tiles, minions a track of waves,
+ * structures a chain from the base out and the mechanics small plates. Times are dark plates on the pictures. The entry
+ * being read is gold.
  */
 .wiki-map-codex {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 40px;
+  margin-top: 28px;
 }
-/* A part reached from the contents settles under the header and the contents bar. */
 .wiki-map-codex > section {
-  scroll-margin-top: calc(var(--wiki-header-height, 64px) + 64px);
+  min-width: 0;
+}
+.wiki-map-codex > :is([data-kind="EPIC"], [data-kind="MONSTER"]) {
+  grid-column: 1 / -1;
+}
+/* Structures and mechanics are short, so they share the column beside the minions. */
+.wiki-map-codex > [data-kind="MINION"] {
+  grid-row: span 2;
 }
 .wiki-map-codex :where(ul, ol) {
   margin: 0;
@@ -40,11 +47,10 @@
   z-index: 2;
   top: 6px;
   left: 6px;
-  padding: 4px 6px;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 50%, transparent);
-  border-radius: 3px;
+  padding: 5px 6px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--aov-wiki-bar) 84%, transparent);
-  color: var(--aov-wiki-text);
+  color: var(--aov-text);
   font-variant-numeric: tabular-nums;
 }
 /* A picture fills its card; a card without one shows the icon on the dark panel. */
@@ -57,50 +63,69 @@
 .wiki-map-codex-art[data-empty] {
   display: grid;
   place-items: center;
-  background: linear-gradient(170deg, var(--aov-wiki-panel-high), var(--aov-wiki-bar));
+  background: var(--aov-raised);
 }
 
-/* ---------- Big monsters ---------- */
-.wiki-map-codex-epics {
+/* ---------- Pictures: big monsters and the jungle ---------- */
+.wiki-map-codex-epics,
+.wiki-map-codex-tiles {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.wiki-map-codex-epics {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.wiki-map-codex-tiles {
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
   gap: 8px;
 }
+@media (max-width: 1179.98px) {
+  .wiki-map-codex-tiles {
+    grid-template-columns: repeat(var(--half), minmax(0, 1fr));
+  }
+}
+/* A monster without later forms gets a taller picture instead of a hole under it. */
 .wiki-map-codex-epics > li {
   display: grid;
-  align-content: start;
+  grid-template-rows: 1fr;
   gap: 4px;
 }
-/* An odd last card takes the whole row. */
-.wiki-map-codex-epics > li:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-.wiki-map-codex-epic {
+.wiki-map-codex-epic,
+.wiki-map-codex-tile {
   position: relative;
   isolation: isolate;
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 11;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 55%, transparent);
-  border-radius: 6px;
-  transition:
-    border-color 160ms ease-out,
-    box-shadow 160ms ease-out;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition: border-color 160ms ease-out;
 }
-.wiki-map-codex-epics > li:last-child:nth-child(odd) .wiki-map-codex-epic {
-  aspect-ratio: 16 / 7;
+.wiki-map-codex-epic {
+  align-self: stretch;
+  aspect-ratio: 5 / 4;
 }
-.wiki-map-codex-epic::after {
+.wiki-map-codex-tile {
+  aspect-ratio: 5 / 6;
+}
+@media (max-width: 1179.98px) {
+  .wiki-map-codex-tile {
+    aspect-ratio: 4 / 3;
+  }
+}
+.wiki-map-codex-epic::after,
+.wiki-map-codex-tile::after {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
   background: linear-gradient(180deg, transparent 35%, rgb(8 10 14 / 0.92));
 }
-.wiki-map-codex-epic:hover,
-.wiki-map-codex-tile:hover {
+.wiki-map-codex :is(.wiki-map-codex-epic, .wiki-map-codex-tile):hover {
   border-color: color-mix(in srgb, var(--wiki-edge) 60%, transparent);
+}
+.wiki-map-codex :is(.wiki-map-codex-epic, .wiki-map-codex-tile)[aria-current] {
+  border-color: var(--aov-accent);
 }
 .wiki-map-codex-epic-name {
   position: absolute;
@@ -113,35 +138,46 @@
 }
 .wiki-map-codex-epic-name strong {
   font: 700 0.875rem/1.2 var(--wiki-font-reading);
-  color: var(--aov-wiki-text);
+  color: var(--aov-text);
 }
 .wiki-map-codex-epic-name small {
   font: 500 0.75rem/1.3 var(--wiki-font-reading);
   overflow: hidden;
-  color: var(--aov-wiki-text-soft);
+  color: var(--aov-text-soft);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.wiki-map-codex-tile-name {
+  font: 600 0.75rem/1.2 var(--wiki-font-reading);
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  color: var(--aov-text);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
+}
 .wiki-map-codex-forms {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 4px;
 }
 .wiki-map-codex-form {
   font: 600 0.75rem/1.2 var(--wiki-font-reading);
   display: flex;
-  gap: 5px;
+  gap: 4px;
   align-items: center;
+  width: 100%;
   min-height: 28px;
-  padding: 3px 7px 3px 4px;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 35%, transparent);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--aov-wiki-bar) 70%, transparent);
-  color: var(--aov-wiki-text-soft);
+  padding: 3px 6px 3px 4px;
+  border-radius: 6px;
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
+}
+.wiki-map-codex-form span {
+  flex: 1;
 }
 .wiki-map-codex-form em {
+  color: var(--aov-text);
   font-style: normal;
-  color: var(--aov-wiki-text);
   font-variant-numeric: tabular-nums;
 }
 
@@ -179,13 +215,13 @@
 }
 .wiki-map-codex-waves em {
   font: 700 0.8125rem/1 var(--wiki-font-reading);
-  color: var(--aov-wiki-text);
+  color: var(--aov-text);
   font-style: normal;
   font-variant-numeric: tabular-nums;
 }
 .wiki-map-codex-waves small {
   font: 500 0.75rem/1.25 var(--wiki-font-reading);
-  color: var(--aov-wiki-text-soft);
+  color: var(--aov-text-soft);
 }
 .wiki-map-codex-earned {
   display: grid;
@@ -194,7 +230,7 @@
 }
 .wiki-map-codex-earned > span {
   font: var(--wiki-type-meta);
-  color: var(--aov-wiki-text-muted);
+  color: var(--aov-muted);
 }
 .wiki-map-codex-earned ul {
   display: flex;
@@ -232,50 +268,21 @@
   justify-items: center;
   gap: 5px;
   width: 100%;
-  color: var(--aov-wiki-text-soft);
+  color: var(--aov-text-soft);
   text-align: center;
 }
-
-/* ---------- Jungle ---------- */
-.wiki-map-codex-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+.wiki-map-codex-link:hover {
+  color: var(--aov-text);
 }
-.wiki-map-codex-tile {
-  position: relative;
-  isolation: isolate;
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
-  border-radius: 5px;
-  transition:
-    border-color 160ms ease-out,
-    box-shadow 160ms ease-out;
-}
-.wiki-map-codex-tile::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 40%, rgb(8 10 14 / 0.9));
-}
-.wiki-map-codex-tile-name {
-  font: 600 0.75rem/1.2 var(--wiki-font-reading);
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  left: 6px;
-  color: var(--aov-wiki-text);
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
+.wiki-map-codex-link[aria-current],
+.wiki-map-codex :is(.wiki-map-codex-link, .wiki-map-codex-face)[aria-current] .wiki-map-codex-socket {
+  color: var(--aov-accent);
 }
 
 /* ---------- Mechanics and earned minions ---------- */
 .wiki-map-codex-plates {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
   gap: 6px;
 }
 .wiki-map-codex-plate {
@@ -284,12 +291,11 @@
   gap: 8px;
   align-items: center;
   width: 100%;
-  min-height: 36px;
-  padding: 6px 8px;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--aov-wiki-bar) 60%, transparent);
-  color: var(--aov-wiki-text);
+  min-height: 40px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 6px;
+  background: var(--aov-raised);
+  color: var(--aov-text);
 }
 .wiki-map-codex-plate span {
   flex: 1;
@@ -297,16 +303,57 @@
 }
 .wiki-map-codex-plate em {
   font: 700 0.75rem/1 var(--wiki-font-reading);
-  color: var(--aov-wiki-text);
+  color: var(--aov-text);
   font-style: normal;
   font-variant-numeric: tabular-nums;
 }
 .wiki-map-codex-earned .wiki-map-codex-plate {
   width: auto;
 }
-.wiki-map-codex-form:hover,
-.wiki-map-codex-plate:hover {
-  border-color: var(--wiki-edge-bright);
+.wiki-map-codex :is(.wiki-map-codex-form, .wiki-map-codex-plate):hover {
+  background: color-mix(in srgb, var(--aov-text) 6%, var(--aov-raised));
+}
+.wiki-map-codex :is(.wiki-map-codex-form, .wiki-map-codex-plate)[aria-current] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+}
+
+/* ---------- Phones: the pictures swipe sideways, so every kind is one short row ---------- */
+@media (max-width: 899.98px) {
+  .wiki-map-codex {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 12px;
+  }
+  .wiki-map-codex > [data-kind="MINION"] {
+    grid-row: auto;
+  }
+  .wiki-map-codex :is(.wiki-map-codex-epics, .wiki-map-codex-tiles) {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    padding-inline: var(--wiki-gutter);
+    scroll-padding-inline: var(--wiki-gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .wiki-map-codex :is(.wiki-map-codex-epics, .wiki-map-codex-tiles)::-webkit-scrollbar {
+    display: none;
+  }
+  .wiki-map-codex :is(.wiki-map-codex-epics, .wiki-map-codex-tiles) > li {
+    flex: 0 0 104px;
+    scroll-snap-align: start;
+  }
+  .wiki-map-codex .wiki-map-codex-epics > li {
+    flex-basis: 156px;
+  }
+  .wiki-map-codex-tile {
+    aspect-ratio: 1;
+  }
+  .wiki-map-codex-plates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

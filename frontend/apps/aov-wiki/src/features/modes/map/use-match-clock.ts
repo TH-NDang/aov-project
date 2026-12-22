@@ -29,7 +29,8 @@ export function useMatchClock(tempo: readonly TempoMoment[], end: number, onCros
       previous = now
       const passed = crossed(tempo, at.current, next)
       at.current = next
-      setSeconds(next)
+      // Whole seconds are all the page shows, so at x1 it draws once a second and not at every tick.
+      setSeconds(Math.floor(next))
       const last = passed.at(-1)
       if (last) listener.current(last)
       if (next >= end) setRunning(false)
@@ -52,28 +53,7 @@ export function useMatchClock(tempo: readonly TempoMoment[], end: number, onCros
       if (!running && at.current >= end) seek(0)
       setRunning((value) => !value)
     },
-    reset: () => {
-      setRunning(false)
-      seek(0)
-    },
   }
 }
 
-const AUTO_SHOW_KEY = "wiki-map-auto-show"
-
-/** Whether the timeline shows each mark by itself when the clock reaches it; kept in this browser only. */
-export function readAutoShow() {
-  try {
-    return window.localStorage.getItem(AUTO_SHOW_KEY) !== "off"
-  } catch {
-    return true
-  }
-}
-
-export function writeAutoShow(on: boolean) {
-  try {
-    window.localStorage.setItem(AUTO_SHOW_KEY, on ? "on" : "off")
-  } catch {
-    // Without storage the choice lasts for this visit only.
-  }
-}
+export type MatchClock = ReturnType<typeof useMatchClock>
