@@ -1,15 +1,17 @@
 import type { CSSProperties, ReactNode } from "react"
 import { WikiImage } from "../../../components/wiki-image"
+import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
 import { ObjectIcon } from "./map-board"
-import { partId, PLACE_PARTS } from "./map-contents"
+import { KINDS } from "./map-kinds"
 import { PartTitle } from "./map-parts"
 import {
   CATEGORY_NAMES,
   familyOf,
   spawnClock,
   timingText,
+  type Category,
   type MapContent,
   type MapObject,
 } from "@aov/ui/lib/battle-map"
@@ -20,31 +22,36 @@ interface EntryProps {
   onPick: (ref: string) => void
   /** The object under the pointer, so the board can light its places; null when the pointer leaves. */
   onHover: (code: string | null) => void
+  /** The object being read, marked in its kind. */
+  chosen: string | null
 }
 
+/** The id of a kind's heading. */
+const titleId = (kind: Category) => `wiki-map-kind-${kind.toLowerCase()}`
+
 /**
- * Every object of the map by kind, each kind a part of the page in a look of its own: the big monsters as picture
- * cards with their later forms, the minions as the waves of the match, the structures as the chain from the base out,
- * the jungle as picture tiles and the mechanics as small plates.
+ * Every object of the map by kind over the whole width of the page, each kind in a look of its own: the big monsters as
+ * picture cards with their later forms, the jungle as picture tiles, the minions as the waves of the match, the
+ * structures as the chain from the base out and the mechanics as small plates.
  */
 export function MapCodex({ content, ...entry }: EntryProps & { content: MapContent }) {
   const text = useWikiText()
-  const sections = PLACE_PARTS.map((category) => ({
-    category,
-    objects: content.objects.filter((object) => object.category === category),
-  })).filter((section) => section.objects.length > 0)
+  const kinds = KINDS.map((kind) => ({
+    kind,
+    objects: content.objects.filter((object) => object.category === kind),
+  })).filter(({ objects }) => objects.length > 0)
   return (
     <div className="wiki-map-codex">
-      {sections.map(({ category, objects }) => (
-        <section key={category} id={partId(category)} aria-labelledby={`${partId(category)}-title`}>
-          <PartTitle id={`${partId(category)}-title`}>{text(...CATEGORY_NAMES[category])}</PartTitle>
-          {category === "EPIC" ? (
+      {kinds.map(({ kind, objects }) => (
+        <section key={kind} data-kind={kind} aria-labelledby={titleId(kind)}>
+          <PartTitle id={titleId(kind)}>{text(...CATEGORY_NAMES[kind])}</PartTitle>
+          {kind === "EPIC" ? (
             <EpicCards content={content} objects={objects} {...entry} />
-          ) : category === "MINION" ? (
+          ) : kind === "MINION" ? (
             <Waves objects={objects} {...entry} />
-          ) : category === "STRUCTURE" ? (
+          ) : kind === "STRUCTURE" ? (
             <Chain objects={objects.filter((object) => !object.family)} {...entry} />
-          ) : category === "MONSTER" ? (
+          ) : kind === "MONSTER" ? (
             <Tiles objects={objects} {...entry} />
           ) : (
             <Plates objects={objects} {...entry} />
@@ -61,21 +68,33 @@ function Entry({
   className,
   onPick,
   onHover,
+  chosen,
+  tip,
   children,
-}: Omit<EntryProps, "images"> & { object: MapObject; className: string; children: ReactNode }) {
+}: Omit<EntryProps, "images"> & {
+  object: MapObject
+  className: string
+  /** What the entry itself does not say, on a card while the pointer rests on it. */
+  tip?: { title: string; line?: string | null }
+  children: ReactNode
+}) {
   return (
-    <button
-      type="button"
-      className={className}
-      title={object.name}
-      onClick={() => onPick(object.code)}
-      onPointerEnter={(event) => event.pointerType === "mouse" && onHover(object.family ?? object.code)}
-      onPointerLeave={() => onHover(null)}
-      onFocus={() => onHover(object.family ?? object.code)}
-      onBlur={() => onHover(null)}
-    >
-      {children}
-    </button>
+    <WikiTip title={tip?.title} line={tip?.line} disabled={!tip}>
+      <button
+        type="button"
+        className={className}
+        aria-label={tip ? object.name : undefined}
+        aria-current={chosen === object.code || undefined}
+        onClick={() => onPick(object.code)}
+        onPointerEnter={(event) => event.pointerType === "mouse" && onHover(object.family ?? object.code)}
+        onPointerLeave={() => onHover(null)}
+        // Only for the keyboard: a press with the mouse leaves the focus here, and the board would stay lit.
+        onFocus={(event) => event.target.matches(":focus-visible") && onHover(object.family ?? object.code)}
+        onBlur={() => onHover(null)}
+      >
+        {children}
+      </button>
+    </WikiTip>
   )
 }
 
@@ -164,7 +183,13 @@ function Waves({ objects, ...entry }: EntryProps & { objects: MapObject[] }) {
             <li key={at}>
               <span className="wiki-map-codex-wave-faces">
                 {joining.map((object) => (
-                  <Entry key={object.code} object={object} className="wiki-map-codex-face" {...entry}>
+                  <Entry
+                    key={object.code}
+                    object={object}
+                    className="wiki-map-codex-face"
+                    tip={{ title: object.name }}
+                    {...entry}
+                  >
                     <Socket object={object} images={entry.images} />
                   </Entry>
                 ))}
@@ -181,9 +206,14 @@ function Waves({ objects, ...entry }: EntryProps & { objects: MapObject[] }) {
           <ul>
             {earned.map((object) => (
               <li key={object.code}>
-                <Entry object={object} className="wiki-map-codex-plate" {...entry}>
+                <Entry
+                  object={object}
+                  className="wiki-map-codex-plate"
+                  tip={{ title: object.name, line: timingText(object.firstSpawn) }}
+                  {...entry}
+                >
                   <ObjectIcon object={object} images={entry.images} size={18} />
-                  <span title={timingText(object.firstSpawn) ?? undefined}>{object.name}</span>
+                  <span>{object.name}</span>
                 </Entry>
               </li>
             ))}
@@ -210,10 +240,21 @@ function Chain({ objects, ...entry }: EntryProps & { objects: MapObject[] }) {
   )
 }
 
-/** Jungle monsters as picture tiles with the time they first come. */
+/** The most tiles one row still shows at a readable size. */
+const TILES_A_ROW = 10
+
+/** Jungle monsters as picture tiles with the time they first come: one row, or two even ones where the page is narrow. */
 function Tiles({ objects, ...entry }: EntryProps & { objects: MapObject[] }) {
   return (
-    <ul className="wiki-map-codex-tiles">
+    <ul
+      className="wiki-map-codex-tiles"
+      style={
+        {
+          "--count": Math.min(objects.length, TILES_A_ROW),
+          "--half": Math.ceil(Math.min(objects.length, TILES_A_ROW) / 2),
+        } as CSSProperties
+      }
+    >
       {objects.map((object) => {
         const first = spawnClock(object.firstSpawn)
         return (

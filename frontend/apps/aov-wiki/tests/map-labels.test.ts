@@ -80,3 +80,16 @@ test("an area's name never covers a monster's name placed before it", () => {
 
   assert.ok(!overlaps(boxOf(placed.get("giant"), giant), boxOf(placed.get("jungle"), area)))
 })
+
+test("a note of the match opens beside what it points at, and moves up or down to leave another note readable", () => {
+  const notes: LabelSpec[] = [
+    { kind: "callout", id: "dragon", centre: { x: 230, y: 275 }, radius: 22, leftward: true, width: 100, height: 24 },
+    { kind: "callout", id: "wave", centre: { x: 56, y: 296 }, radius: 12, leftward: false, width: 150, height: 38 },
+  ]
+  const corners = placeLabels({ ...board, width: 364, height: 364 }, [], notes, 1)
+  const [dragon, wave] = notes.map((note) => boxOf(corners.get(note.id), note))
+  assert.equal(dragon!.y + dragon!.height / 2, 275)
+  assert.ok(dragon!.x + dragon!.width <= 230 - 22)
+  assert.ok(wave!.x >= 56 + 12)
+  assert.ok(!overlaps(dragon!, wave!))
+})
