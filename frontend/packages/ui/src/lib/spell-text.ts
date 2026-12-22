@@ -28,7 +28,7 @@ function withoutCooldown(text: string, seconds: number | null | undefined) {
     },
   )
   return opened.replace(
-    new RegExp(`\\s*(?:hồi chiêu|cooldown)\\s*:\\s*${amount}\\s*(?:giây|seconds|s)\\.?\\s*$`, "iu"),
+    new RegExp(`\\s*(?:hồi chiêu|cooldown|คูลดาวน์)\\s*:\\s*${amount}\\s*(?:giây|seconds|s|วินาที)\\.?\\s*$`, "iu"),
     "",
   )
 }
@@ -47,7 +47,8 @@ function withoutCharges(text: string, content: SpellCharges) {
 /**
  * What the talent does, one effect a line, as its text is written. The cooldown and the charges are left out: every
  * place that lists the effects states them beside the clock and the pips. A line break inside a sentence, left by text
- * copied from a narrow screenshot, does not start a new effect.
+ * copied from a narrow screenshot, does not start a new effect; Thai has no capitals or full stops, so there every line
+ * is one.
  */
 export function spellEffectLines(
   description: string | null | undefined,
@@ -55,7 +56,7 @@ export function spellEffectLines(
 ) {
   const text = withoutCooldown(withoutCharges((description ?? "").trim(), content), content.cooldownSeconds)
   return text
-    .split(/\n\s*\n|(?<=[.!?])[^\S\n]*\n|\n(?=\s*\p{Lu})/u)
+    .split(/\n\s*\n|(?<=[.!?])[^\S\n]*\n|\n(?=\s*[\p{Lu}\p{Lo}])/u)
     .map((line) => line.replace(/\s+/g, " ").trim())
     .filter(Boolean)
 }
@@ -64,7 +65,7 @@ export type SpellTextPart = { kind: "text" | "figure" | "aside"; text: string }
 
 // A number inside a word or a code, such as the season S1/2026, is not a figure of the effect.
 const FIGURE_OR_ASIDE =
-  /(\([^()]*\))|(?<![\p{L}\d./])[+−-]?\d+(?:\.\d+)?%?(?:[–-]\d+(?:\.\d+)?%?)?(?:m|\s(?:giây|phút|seconds?|s))?(?![\p{L}\d/])/gu
+  /(\([^()]*\))|(?<![\p{L}\d./])[+−-]?\d+(?:\.\d+)?%?(?:[–-]\d+(?:\.\d+)?%?)?(?:m|\s(?:giây|phút|seconds?|s|วินาที))?(?![\p{L}\d/])/gu
 
 /** A line of an effect told apart into its figures (with their unit), what it adds in brackets and the words between. */
 export function spellTextParts(line: string): SpellTextPart[] {
