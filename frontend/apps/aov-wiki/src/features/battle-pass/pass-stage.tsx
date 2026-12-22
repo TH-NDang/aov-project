@@ -201,6 +201,11 @@ export function PassStage({
         {backdrop && <WikiImage key={backdrop} frameWidth={1100} src={backdrop} alt="" placeholder={false} />}
       </div>
       <header className="wiki-pass-stage-head">
+        {/* Which pass is read comes before the pass itself: over it on a phone, at the end of its line on a wide page. */}
+        <nav className="wiki-pass-steps" aria-label={text("Mùa trước và sau", "Previous and next pass")}>
+          {step(older, text("Sổ sứ mệnh", "Battle Pass"), "chevronLeft")}
+          {step(newer, text("Sổ sứ mệnh", "Battle Pass"), "chevronRight")}
+        </nav>
         <span className="wiki-pass-plate" aria-hidden="true">
           <small>{text("Sổ sứ mệnh", "Battle Pass")}</small>
           <strong>{pass.number}</strong>
@@ -245,10 +250,6 @@ export function PassStage({
             </p>
           )}
         </div>
-        <nav className="wiki-pass-steps" aria-label={text("Mùa trước và sau", "Previous and next pass")}>
-          {step(older, text("Sổ sứ mệnh", "Battle Pass"), "chevronLeft")}
-          {step(newer, text("Sổ sứ mệnh", "Battle Pass"), "chevronRight")}
-        </nav>
       </header>
 
       <div className="wiki-pass-stage-body" data-lead={lead && rewards.length ? "video" : undefined}>

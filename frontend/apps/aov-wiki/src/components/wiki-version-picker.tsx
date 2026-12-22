@@ -269,10 +269,14 @@ export function WikiVersionPicker({
         <button
           type="button"
           className="wiki-version-reset"
+          aria-label={text("Về bản hiện tại", "Back to current")}
           onClick={() => setScope({ seasonId: "", patchVariantId: "", includeUnscoped: false })}
         >
           <WikiIcon name="reset" size={14} />
-          {text("Về bản hiện tại", "Back to current")}
+          <span className="wiki-version-reset-text">
+            <span>{text("Về bản ", "Back to ")}</span>
+            {text("hiện tại", "current")}
+          </span>
         </button>
       )}
     </div>

@@ -41,7 +41,12 @@
   còn banner riêng (`BuildHead`) cho tới khi trang đó được làm lại.
 - Trang Bản đồ là một mục của sidebar nên không có liên kết lên; tên chế độ cạnh tiêu đề dẫn tới chế độ. Trên
   compact `CatalogHeading` không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
-  truyền `compact` để giữ lại. Số mục và phiên bản dữ liệu khi đó nằm ở dòng đầu của danh sách.
+  truyền `compact` để giữ lại. Số mục và phiên bản dữ liệu khi đó là dòng đầu của trang (`CatalogCount` trong
+  `src/layout/catalog-count.tsx`: "130 tướng" bên trái, viên phiên bản bên phải).
+- Thứ tự trong trang đi từ thứ quyết định tới thứ bị quyết định (chủ dự án, 22/12/2026), giống nhau trên wide và compact:
+  chỗ chọn bản, rồi thay đổi của bản đó, rồi bộ lọc, rồi danh sách thường. Không đặt chỗ chọn bản dưới phần thay đổi mà
+  nó điều khiển, cũng không đặt bộ lọc của danh sách trên phần thay đổi mà nó không lọc. Trang chọn theo mùa hay theo sổ
+  cũng vậy: các mùa đứng trên dòng thời gian, nút sang sổ khác đứng trên sổ đang xem.
 - Sau đầu trang là bộ lọc; tìm theo tên là việc của ô tìm chung trên header (`docs/header.md`), trang danh sách không
   có ô tìm riêng (chủ dự án, 12/12/2026). Trên compact bộ lọc là thanh lọc ghim dưới header (`WikiFilterBar` trong
   `src/components/wiki-filter-bar.tsx`, chủ dự án 20/12/2026): một hàng ô có khung, mỗi ô một nhóm và bấm thì mở bảng
@@ -125,8 +130,9 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 ## Thư viện Tướng
 
-- `/hero` mở bằng dòng tiêu đề chung (`CatalogHeading`) với phiên bản dữ liệu ở cuối dòng. Trên compact phiên bản nằm
-  cuối dòng tên danh sách ("Tất cả tướng", số tướng), ngay trên thanh lọc; nhãn của viên rút còn "Bản".
+- `/hero` mở bằng dòng tiêu đề chung (`CatalogHeading`) với phiên bản dữ liệu ở cuối dòng. Trên compact dòng đầu
+  trang là số tướng và phiên bản (`CatalogCount`), đứng trên bảng thay đổi; nhãn của viên rút còn "Bản". Tên danh sách
+  ("Tất cả tướng") nằm sau bảng, ngay trên thanh lọc, và chỉ kèm số khi đang lọc ("Kết quả 40/130 tướng").
 - Ngay sau tiêu đề là bảng thay đổi ở bản đang xem (`HeroPatchBoard`): một khung nền tối nhạt chia thành các nhóm theo loại
   thay đổi, ngăn bằng một đường mảnh. Mỗi nhóm ghi tên loại và số tướng, kèm dấu theo màu của loại: hai mũi tên lên
   (tăng, đỏ), hai mũi tên xuống (giảm, xanh lá), mũi tên vòng (làm lại, cam), dấu lấp lánh (mới, vàng), thanh chỉnh (điều
@@ -134,7 +140,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   một nhãn chữ ngắn mà người chơi hay dùng: Buff, Nerf, Rework, New, Tweak; chữ đậm, nghiêng, màu của
   loại, có quầng sáng nhẹ, trên nền tối. Màu chỉ nằm ở các chi tiết này để khối không chói. Ở mọi chỗ trong Wiki (hàng thay đổi ở trang chủ, trang kho, trang tướng), tăng sức mạnh là màu đỏ và giảm sức mạnh là màu xanh lá. Các nhóm nằm cạnh nhau và
   cuộn ngang khi không đủ chỗ. Liên kết "Xem ghi chú đầy đủ" nằm bên phải tiêu đề. Tướng chưa có hồ sơ vẫn được liệt kê
-  nhưng không có liên kết. Trên compact bảng mở đầu trang và luôn hiện sẵn, không phải bấm để mở (chủ dự án, 22/12/2026; trước đó gập thành một
+  nhưng không có liên kết. Trên compact bảng nằm ngay dưới dòng phiên bản và luôn hiện sẵn, không phải bấm để mở (chủ dự án, 22/12/2026; trước đó gập thành một
   dòng): tiêu đề "Thay đổi ở bản <ngày>" kèm số tướng và "Xem ghi chú", rồi một hàng thẻ duy nhất vuốt ngang sát hai mép
   màn hình, các nhóm nối nhau, tên nhóm bám mép trái cho tới khi nhóm trôi qua. Nhờ đó mọi loại thay đổi nằm trong một
   hàng cao khoảng 160px và danh sách tướng vẫn lộ ra ở màn đầu. Lúc đang tải là các thẻ chờ cùng cỡ. Các trang kho vẫn dùng hàng chip `PatchChangesRow`.
@@ -320,8 +326,9 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   kết cũ dạng `?tab=&item=` tự chuyển sang địa chỉ mới. Các phần không có ô tìm riêng: ô tìm chung trên header tìm không
   dấu cả theo tên, tóm tắt, mô tả, tên hiệu ứng và tên chỉ số, và đưa loại của phần đang xem lên đầu.
 - Mỗi phần mở bằng dòng tiêu đề chung (`WarehouseHeading` dùng `CatalogHeading`): tên phần, số mục, phiên bản dữ liệu ở
-  cuối dòng; Bảng ngọc thêm bốn chip màu ngay sau tên và nút "Chỉ số" trước phiên bản. Bên dưới là hàng bộ lọc của phần
-  đó (Phụ trợ không có bộ lọc) rồi tới danh mục. Trên compact dòng này chỉ còn số mục ("114 trang bị") và phiên bản. Cũng trên compact,
+  cuối dòng; Bảng ngọc thêm bốn chip màu ngay sau tên và nút "Chỉ số" trước phiên bản. Bên dưới là thay đổi của bản
+  đang xem (`PatchChangesRow`, không hiện khi bản không đổi phần này), rồi hàng bộ lọc của phần đó (Phụ trợ không có bộ
+  lọc), rồi tới danh mục. Trên compact dòng này chỉ còn số mục ("114 trang bị") và phiên bản. Cũng trên compact,
   đầu trang ghi Kho trang bị và bốn phần Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ là dãy tab dính bên dưới; bộ lọc là
   thanh lọc chung ghim dưới header (`warehouse-filter-bar.tsx`): Trang bị có sáu tab nhóm (hình trên tên) và ô Chỉ số;
   Bảng ngọc có ô Màu và Chỉ số; ô Màu và Chỉ số mở bảng trượt của riêng nó. Bảng ngọc có ô ✕ ở cuối để bỏ mọi lựa
@@ -576,13 +583,14 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Cache TanStack Query tách theo thị trường, locale, mùa, patch và tùy chọn dữ liệu chưa rõ mốc; API tham chiếu cũng nhận cùng phạm vi. Điều hướng giữa các danh mục và mở liên kết tham chiếu giữ phạm vi hiện tại. Trang chủ vẫn hiển thị cập nhật mùa đang hiệu lực, không biến thành bảng tin lịch sử khi duyệt một mùa cũ.
 - Phiên bản dữ liệu (`WikiVersionPicker` trong `src/components/wiki-version-picker.tsx`) là một dòng "Dữ liệu bản
   <ngày>" kèm nhãn Đang áp dụng; bản chưa có ngày thì ghi tên bản, xem cả mùa thì ghi tên mùa. Dòng này nằm bên phải tiêu
-  đề trên wide và trong phần trưng bày trên compact (thư viện Tướng, Trang phục, Kho trang bị), dưới màn đầu trên trang tướng. Khi
+  đề trên wide và ở dòng đầu trang trên compact (thư viện Tướng, Kho trang bị), dưới màn đầu trên trang tướng. Khi
   có bản khác thay đổi trang đang xem, giá trị mở menu chỉ liệt kê các bản đó theo mùa, mới nhất trước, các bản thụt vào một chút so với tên mùa, cùng lựa chọn
   "Cả mùa …" ngang hàng tên mùa, không có câu giải thích ở đầu menu; không có thì chỉ là chữ. Trang có thể ghi thêm cạnh ngày của mỗi bản (`optionDetail`): trang tướng ghi một
   chữ cho việc bản đó làm với tướng (`ChangeTag`: Buff, Nerf, Tweak, Fix…), Kho trang bị đếm số mục đổi theo loại
   (`ChangeTally`, ví dụ "Buff 2 · Nerf 1"). Với chuột, menu mở ngay khi rê lên giá trị (sau khoảng 0,1 giây) và đóng khi
-  chuột rời cả giá trị lẫn menu; cảm ứng và bàn phím mở bằng cách bấm. Đang xem bản cũ thì có nút "Về bản hiện tại".
-  Dạng viên kính mờ (`appearance="pill"`, dùng ở thư viện Tướng) gom nhãn, ngày và mũi tên vào một viên nền mờ trên
+  chuột rời cả giá trị lẫn menu; cảm ứng và bàn phím mở bằng cách bấm. Đang xem bản cũ thì có nút "Về bản hiện tại"
+  (viên trên compact rút còn "Hiện tại" để ngày của bản không bị cắt).
+  Dạng viên kính mờ (`appearance="pill"`, dùng ở thư viện Tướng và Kho trang bị) gom nhãn, ngày và mũi tên vào một viên nền mờ trên
   ảnh; bản đang áp dụng chỉ hiện chấm xanh thở nhẹ, chữ "Đang áp dụng" để lại cho trình đọc màn hình và khi rê chuột;
   đang xem bản cũ thì viên chuyển viền vàng như một bộ lọc đang bật.
 

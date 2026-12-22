@@ -261,6 +261,13 @@ export default function WarehousePage() {
             )
           }
         />
+        {/* The version leads, what it changed follows, then the filters right above the list they narrow. */}
+        <PatchChangesRow
+          entries={[...subjects.values()]}
+          pending={changes.pending && !!scope.shownPatch && !!changes.changedVariants?.has(scope.shownPatch.id)}
+          failed={changes.failed}
+          retry={changes.retry}
+        />
         <WarehouseControls
           kind={kind}
           entries={entries}
@@ -290,7 +297,6 @@ export default function WarehousePage() {
             </button>
           </div>
         )}
-        <PatchChangesRow entries={[...subjects.values()]} failed={changes.failed} retry={changes.retry} />
         <div className="wiki-warehouse-body" data-detail={wide && selectedId ? "" : undefined}>
           <div ref={main} className="wiki-warehouse-main">
             {reading ? (

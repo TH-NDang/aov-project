@@ -2,8 +2,8 @@ import type { ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiText } from "../../context/wiki-context"
 import type { WarehouseKind } from "../../lib/warehouse-types"
+import { CatalogCount } from "../../layout/catalog-count"
 import { CatalogHeading } from "../../layout/catalog-heading"
-import "./warehouse-heading.css"
 
 /** The word that counts the entries of each part of the armory. */
 const UNITS: Record<WarehouseKind, [string, string]> = {
@@ -16,7 +16,7 @@ const UNITS: Record<WarehouseKind, [string, string]> = {
 /**
  * The head of an armory page: the part's name, how many entries it holds, the part's own choices where it has few, and
  * the data version at the end of the line. A phone's header already names the part, so there the line holds the count
- * and the version, above the filters.
+ * and the version, above what the version changed and the filters.
  */
 export function WarehouseHeading({
   kind,
@@ -41,17 +41,7 @@ export function WarehouseHeading({
 }) {
   const text = useWikiText()
   const wide = usePageLayout() === "wide"
-  if (!wide)
-    return (
-      <div className="wiki-warehouse-count">
-        {!!count && (
-          <span>
-            <b>{count}</b> {text(...UNITS[kind])}
-          </span>
-        )}
-        {version}
-      </div>
-    )
+  if (!wide) return <CatalogCount count={count} unit={text(...UNITS[kind])} version={version} />
   return (
     <CatalogHeading
       title={title}

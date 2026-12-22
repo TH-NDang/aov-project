@@ -4,6 +4,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiFilterBarWaiting } from "../../../components/wiki-filter-bar"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
+import { CatalogCount } from "../../../layout/catalog-count"
 import { CatalogHeading } from "../../../layout/catalog-heading"
 import { HeroDetailLayout } from "../../../layout/wiki-library-layout"
 import { heroAppearance } from "../model/hero-appearance"
@@ -83,16 +84,16 @@ export function HeroDirectoryLoading() {
   )
   return (
     <div className="wiki-hero-directory">
-      <CatalogHeading title={wikiText(locale, "Tướng", "Heroes")} action={picker} />
+      {compact ? (
+        <CatalogCount unit={wikiText(locale, "tướng", "heroes")} version={picker} />
+      ) : (
+        <CatalogHeading title={wikiText(locale, "Tướng", "Heroes")} action={picker} />
+      )}
       <HeroPatchBoard entries={[]} pending />
       <section className="wiki-hero-library">
         {compact ? (
           <>
-            <header className="wiki-hero-list-head">
-              {heading}
-              <span className="wiki-hero-heading-gap" aria-hidden="true" />
-              {picker}
-            </header>
+            <header className="wiki-hero-list-head">{heading}</header>
             <WikiFilterBarWaiting fields={4} />
           </>
         ) : (
