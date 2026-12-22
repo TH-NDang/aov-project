@@ -138,8 +138,8 @@ export function SharePanel({ link }: { link: SharedLink }) {
 const GLYPHS = {
   copy: <path d="M9 9h10v11H9zM6 15H5V4h10v1" />,
   check: <path d="m5 12 5 5 9-10" />,
-  // An arrow out of a tray, as the share buttons of both apps draw it.
-  more: <path d="M4 13v6h16v-6M12 3v12M7.5 7.5 12 3l4.5 4.5" />,
+  // The device's own list of apps: three dots, read as "more" on every system.
+  more: <path d="M6 12h.01M12 12h.01M18 12h.01" strokeWidth="3" />,
   facebook: (
     <path
       d="M14 8.5V6.8c0-.8.5-1 1-1h2V2.5h-2.8C11.1 2.5 10 4.6 10 6.6v1.9H7.5V12H10v9.5h4V12h2.7l.4-3.5Z"
