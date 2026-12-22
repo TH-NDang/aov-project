@@ -220,17 +220,14 @@
 .wiki-warehouse-chip[aria-pressed="true"] small {
   color: inherit;
 }
-/* A chip with a colour of its own (an enchantment branch) lights its picture in it and is tinted in it once chosen. */
+/* A chip with a colour of its own (an enchantment branch) shows its picture bare and is tinted in it once chosen. */
 .wiki-warehouse-chip[data-tone] {
   height: 36px;
   padding: 0 12px 0 4px;
 }
 .wiki-warehouse-chip[data-tone] .wiki-warehouse-chip-art {
   --wiki-warehouse-art-size: 28px;
-  border: 1.5px solid color-mix(in srgb, var(--wiki-edge) 70%, transparent);
-  border-radius: 50%;
-  padding: 2px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--chip-tone) 30%, transparent), transparent 72%);
+  --wiki-warehouse-art-radius: 0;
 }
 /* On a phone a branch chip is its emblem alone, so the four branches and "all" fit one line. */
 @media (max-width: 899.98px) {
@@ -516,10 +513,23 @@
 }
 .wiki-warehouse-skeleton[data-kind="enchantments"] {
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  gap: 12px;
 }
 .wiki-warehouse-skeleton[data-kind="enchantments"] > span {
-  height: 400px;
+  height: 340px;
+}
+@container wiki-warehouse (min-width: 520px) {
+  .wiki-warehouse-skeleton[data-kind="enchantments"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wiki-warehouse-skeleton[data-kind="enchantments"] > span {
+    height: 744px;
+  }
+}
+@container wiki-warehouse (min-width: 820px) {
+  .wiki-warehouse-skeleton[data-kind="enchantments"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 @container wiki-warehouse (min-width: 640px) {
   .wiki-warehouse-skeleton[data-kind="arcana"] {
@@ -535,13 +545,6 @@
   .wiki-warehouse-skeleton[data-kind="spells"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
-  }
-  .wiki-warehouse-skeleton[data-kind="enchantments"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
-  }
-  .wiki-warehouse-skeleton[data-kind="enchantments"] > span {
-    height: 280px;
   }
 }
 @container wiki-warehouse (min-width: 1040px) {

@@ -37,7 +37,8 @@ function EnchantmentNode({
         selected={selected}
         onOpen={onOpen}
         className="wiki-enchantment-node"
-        style={{ gridColumn: enchantmentColumn(entry.content.position) ?? undefined }}
+        // On a phone a tier is three places in a row, each enchantment in the one the game gives it.
+        style={{ "--wiki-place": enchantmentColumn(entry.content.position) ?? undefined } as CSSProperties}
         aria-label={wikiText(locale, `Xem ${name}`, `View ${name}`)}
       >
         <WarehouseArtwork entry={entry} kind="enchantments" />
@@ -50,7 +51,10 @@ function EnchantmentNode({
   )
 }
 
-/** Each branch as the game draws it: three tiers, and in a tier the enchantments a player chooses between. */
+/**
+ * The branches side by side, each a column of its three tiers, and in a tier the enchantments a player chooses between.
+ * Who a branch suits is written only once it is read on its own.
+ */
 export function EnchantmentCatalog({
   entries,
   groups,
@@ -67,9 +71,10 @@ export function EnchantmentCatalog({
   const { locale } = useWikiContext()
   const rows = enchantmentRows(entries, group, groups, locale)
   const branches = [...new Set(rows.map((entry) => entry.content.branchCode))]
+  const single = branches.length === 1
   if (!rows.length) return <EmptyGroup />
   return (
-    <div className="wiki-enchantments" data-single={branches.length === 1 || undefined}>
+    <div className="wiki-enchantments" data-single={single || undefined}>
       {branches.map((code) => {
         const branch = groups.find((candidate) => candidate.code === code)
         const text = branch && warehouseText(branch.translations, locale)
@@ -87,24 +92,32 @@ export function EnchantmentCatalog({
             }
           >
             <header>
-              {icon && <WikiImage className="wiki-enchantment-branch-art" src={icon} alt="" width="44" height="44" />}
+              {icon && <WikiImage className="wiki-enchantment-branch-art" src={icon} alt="" width="56" height="56" />}
               <div>
                 <h2>
                   {name}
                   <small>{members.length}</small>
                 </h2>
-                {text?.description && <p>{text.description}</p>}
+                {single && text?.description && <p>{text.description}</p>}
               </div>
             </header>
             {tiers.map((tier) => {
               const nodes = members.filter((entry) => entry.content.tier === tier)
-              const label = `${wikiText(locale, "Cấp", "Tier")} ${romanTier(tier)}`
+              const word = wikiText(locale, "Cấp", "Tier")
+              const label = `${word} ${romanTier(tier)}`
               return (
-                <div key={tier} className="wiki-enchantment-tier" role="group" aria-label={label}>
-                  <WikiTip title={label}>
-                    <span aria-hidden="true">{romanTier(tier)}</span>
-                  </WikiTip>
-                  {/* Three places in every tier, each enchantment in its own, so the columns line up down the branch. */}
+                <div
+                  key={tier}
+                  className="wiki-enchantment-tier"
+                  role="group"
+                  aria-label={label}
+                  style={{ "--wiki-tier": tier } as CSSProperties}
+                >
+                  {/* A phone keeps the numeral alone. */}
+                  <span aria-hidden="true">
+                    <span>{word} </span>
+                    {romanTier(tier)}
+                  </span>
                   <div>
                     {nodes.map((entry) => (
                       <EnchantmentNode

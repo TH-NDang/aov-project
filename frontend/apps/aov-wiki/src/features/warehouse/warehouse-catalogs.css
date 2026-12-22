@@ -754,215 +754,221 @@
 }
 
 /* ---------- Enchantments ---------- */
-/* Two branches side by side stand as tall as each other. */
+/* Four branches as four columns, each one surface in its own colour with no frame inside it: the only line left is the
+   socket's rim around each picture, and the light outline of the chosen enchantment. The rows are shared (subgrid), so
+   a tier starts at the same height in every branch, also where a branch has fewer enchantments in it. */
 .wiki-enchantments {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 32px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
 }
-.wiki-enchantments[data-single] {
-  grid-template-columns: minmax(0, 1fr);
-}
-/* A branch lit in its own colour from the top, as the game draws it, inside grey edges: a rounded frame, the emblem
-   in a round rim, and a line from the emblem down through the tier marks, beside the enchantments. The emblem and the
-   marks share one column, 44px wide. The page sets --branch-color from the branch. */
+/* The page sets --branch-color from the branch. */
 .wiki-enchantment-branch {
   --wiki-branch-tone: var(--branch-color, var(--aov-text-soft));
-  --wiki-branch-rail: color-mix(in srgb, var(--wiki-edge) 45%, transparent);
-  /* Its enchantments light up in the branch's colour under the pointer; their edges stay grey, as every edge. */
   --wiki-entry-tone: var(--wiki-branch-tone);
-  --wiki-entry-hover-line: var(--wiki-edge);
-  --wiki-entry-hover-bg:
-    radial-gradient(90% 80% at 50% 0%, color-mix(in srgb, var(--wiki-branch-tone) 26%, transparent), transparent 80%),
-    color-mix(in srgb, var(--aov-bg) 55%, transparent);
+  --wiki-entry-hover-line: transparent;
+  --wiki-entry-hover-bg: color-mix(in srgb, var(--wiki-branch-tone) 13%, transparent);
+  --wiki-entry-glow: none;
   display: grid;
   min-width: 0;
-  align-content: start;
-  gap: 8px;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 32%, var(--aov-line));
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   border-radius: var(--aov-radius-card);
-  padding: 14px 14px 16px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--wiki-branch-tone) 10%, transparent), transparent 160px);
-  container: wiki-branch / inline-size;
+  padding: 14px 8px 8px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--wiki-branch-tone) 20%, transparent),
+      color-mix(in srgb, var(--wiki-branch-tone) 4%, transparent) 170px
+    ),
+    var(--aov-surface);
 }
 .wiki-enchantment-branch > header {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
-  padding-bottom: 10px;
-}
-/* From under the emblem's rim to the rule below the heading. */
-.wiki-enchantment-branch > header::after {
-  content: "";
-  position: absolute;
-  top: 44px;
-  bottom: -1px;
-  left: 21px;
-  width: 2px;
-  background: var(--wiki-branch-rail);
+  display: grid;
+  grid-row: 1;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
 }
 .wiki-enchantment-branch-art {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border: 2px solid var(--wiki-edge);
-  border-radius: 50%;
-  padding: 4px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--wiki-branch-tone) 28%, transparent), transparent 72%);
+  width: 56px;
+  height: 56px;
   object-fit: contain;
 }
 .wiki-enchantment-branch > header > div {
   min-width: 0;
-  padding-top: 2px;
 }
 .wiki-enchantment-branch h2 {
   font: var(--wiki-type-section);
+  font-size: 1.0625rem;
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
   margin: 0;
   color: color-mix(in srgb, var(--wiki-branch-tone) 70%, var(--aov-text));
 }
 .wiki-enchantment-branch h2 small {
   font: var(--wiki-type-meta);
-  color: var(--aov-muted);
+  color: var(--aov-text-soft);
   font-variant-numeric: tabular-nums;
 }
 .wiki-enchantment-branch > header p {
   font: var(--wiki-type-meta);
-  color: var(--aov-muted);
+  color: var(--aov-text-soft);
 }
+/* The tier stands in the same row in every branch, whatever tiers a branch lacks. */
 .wiki-enchantment-tier {
-  position: relative;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 8px;
+  min-width: 0;
+  grid-row: calc(var(--wiki-tier) + 1);
+  align-content: start;
+  gap: 2px;
+  padding-top: 12px;
 }
-/* The line through the tier column, bridging the gap above; the last tier ends it at its mark. */
-.wiki-enchantment-tier::before {
-  content: "";
-  position: absolute;
-  top: -8px;
-  bottom: 0;
-  left: 21px;
-  width: 2px;
-  background: var(--wiki-branch-rail);
-}
-.wiki-enchantment-branch > header + .wiki-enchantment-tier::before {
-  top: -12px;
-}
-.wiki-enchantment-tier:last-child::before {
-  bottom: 50%;
-}
-/* The tier, as the game numbers it, a mark on the line beside the enchantments a player chooses between. */
 .wiki-enchantment-tier > span {
-  position: relative;
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  place-self: center;
-  border: 2px solid var(--wiki-edge);
-  border-radius: 50%;
-  background: var(--aov-bg);
+  padding-left: 9px;
   color: color-mix(in srgb, var(--wiki-branch-tone) 75%, var(--aov-text));
-  font: 700 0.75rem/1rem var(--wiki-font-reading);
-  letter-spacing: 0.02em;
+  font: 600 0.75rem/1.25rem var(--wiki-font-reading);
 }
 .wiki-enchantment-tier > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
 }
-/* A narrow branch stacks the picture over the name; a wide one sets them side by side. */
-/* Every enchantment of every branch is the same size, so the tiers line up from branch to branch: the name keeps one
-   line, the note under it one line, and the whole text opens with the entry. Its surface takes a glow of the branch's
-   colour from the top instead of a grey card. */
+/* The picture with its name and note beside it. The edge is there only to be lit once the enchantment is chosen. */
 .wiki-enchantment-node {
-  --wiki-warehouse-art-size: 40px;
-  position: relative;
+  --wiki-warehouse-art-size: 44px;
   display: flex;
   min-width: 0;
-  height: 96px;
-  flex-direction: column;
+  min-height: 58px;
   align-items: center;
-  /* The picture keeps one height in every card of a row, whether the name below takes one line or two. */
-  justify-content: flex-start;
-  gap: 4px;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 22%, var(--aov-line));
+  gap: 10px;
+  border: 1px solid transparent;
   border-radius: var(--aov-radius-card);
-  padding: 10px 6px 8px;
-  background:
-    radial-gradient(
-      90% 70% at 50% 0%,
-      color-mix(in srgb, var(--wiki-branch-tone, var(--aov-text-soft)) 14%, transparent),
-      transparent 75%
-    ),
-    color-mix(in srgb, var(--aov-bg) 55%, transparent);
-  text-align: center;
+  padding: 6px 8px;
   transition: var(--wiki-entry-transition);
 }
-.wiki-enchantment-node > span {
+.wiki-enchantment-node > span:last-child {
   display: grid;
   min-width: 0;
+  flex: 1;
   gap: 1px;
 }
-/* The text takes the rest of the card, so a long name ends in an ellipsis instead of widening it. */
-.wiki-enchantment-node > span:last-child {
-  width: 100%;
+/* A name too long for a narrow column takes a second line; the note keeps to one. */
+.wiki-enchantment-node strong {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--aov-text);
+  font: 600 0.875rem/1.25rem var(--wiki-font-reading);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
-.wiki-enchantment-node :is(strong, small) {
+.wiki-enchantment-node small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-/* On a phone the cards are narrow: the name gets two lines and the note is left to the detail. */
-@media (max-width: 899.98px) {
-  .wiki-enchantment-node {
-    height: 100px;
-  }
-  .wiki-enchantment-node strong {
-    display: -webkit-box;
-    white-space: normal;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-  .wiki-enchantment-node small {
-    display: none;
-  }
-}
-.wiki-enchantment-node strong {
-  color: var(--aov-text);
-  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
-}
-.wiki-enchantment-node small {
   color: var(--aov-muted);
   font: 400 0.75rem/1rem var(--wiki-font-reading);
 }
-@container wiki-branch (min-width: 500px) {
-  .wiki-enchantment-node {
-    height: 64px;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 10px;
-    padding: 8px 12px 8px 8px;
-    text-align: left;
-  }
-  .wiki-enchantment-node strong {
-    font: var(--wiki-type-category);
-  }
-  .wiki-enchantment-node small {
-    font: var(--wiki-type-meta);
+/* One branch on its own: its three tiers side by side under its name and who it suits. */
+.wiki-enchantments[data-single] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wiki-enchantments[data-single] > .wiki-enchantment-branch {
+  grid-row: auto;
+  grid-template: auto auto / repeat(3, minmax(0, 1fr));
+  column-gap: 12px;
+  padding: 16px 12px 12px;
+}
+.wiki-enchantments[data-single] > .wiki-enchantment-branch > header {
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: 12px;
+  padding-inline: 4px;
+  text-align: left;
+}
+.wiki-enchantments[data-single] h2 {
+  font-size: 1.25rem;
+  justify-content: flex-start;
+}
+.wiki-enchantments[data-single] .wiki-enchantment-tier {
+  grid-row: 2;
+}
+/* Beside an open entry, or on a tablet: two branches a row. */
+@container wiki-warehouse (max-width: 819.98px) {
+  .wiki-enchantments:not([data-single]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@container wiki-warehouse (max-width: 719.98px) {
-  .wiki-enchantments {
+/* Phones: a branch is as wide as the page, its emblem beside its name. A tier is one row of three places, as the game
+   sets them, with the picture over the name; the note is left to the entry. */
+@container wiki-warehouse (max-width: 519.98px) {
+  .wiki-enchantments:not([data-single]) {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+  }
+  .wiki-enchantments > .wiki-enchantment-branch,
+  .wiki-enchantments[data-single] > .wiki-enchantment-branch {
+    grid-row: auto;
+    grid-template: none / minmax(0, 1fr);
+    padding: 12px 8px 8px;
+  }
+  .wiki-enchantments > .wiki-enchantment-branch > header,
+  .wiki-enchantments[data-single] > .wiki-enchantment-branch > header {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: 10px;
+    padding: 0 4px;
+    text-align: left;
+  }
+  .wiki-enchantment-branch-art {
+    width: 44px;
+    height: 44px;
+  }
+  .wiki-enchantment-branch h2 {
+    justify-content: flex-start;
+  }
+  .wiki-enchantment-tier,
+  .wiki-enchantments[data-single] .wiki-enchantment-tier {
+    grid-row: auto;
+    grid-template-columns: 24px minmax(0, 1fr);
+    padding-top: 4px;
+  }
+  /* The numeral alone, level with the pictures. */
+  .wiki-enchantment-tier > span {
+    padding: 22px 0 0;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+  .wiki-enchantment-tier > span > span {
+    display: none;
+  }
+  .wiki-enchantment-tier > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .wiki-enchantment-node {
+    --wiki-warehouse-art-size: 48px;
+    grid-column: var(--wiki-place, auto);
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 2px;
+    text-align: center;
+  }
+  .wiki-enchantment-node > span:last-child {
+    width: 100%;
+    flex: none;
+  }
+  .wiki-enchantment-node strong {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+  .wiki-enchantment-node small {
+    display: none;
   }
 }
 
