@@ -46,7 +46,7 @@ export function ItemOverview<E extends WarehouseEntry<ItemContent>>({
       item.content.components.some((part) => part.itemId === entry.id),
   )
   // A reader sees the summary as the item's tags; the editor keeps it as the line it edits.
-  const tags = readerView ? (text?.summary ?? "").split(/s*[,;]s*/).filter(Boolean) : []
+  const tags = readerView ? (text?.summary ?? "").split(/\s*[,;]\s*/).filter(Boolean) : []
   const description = text?.description?.trim()
   return (
     <>
@@ -98,15 +98,6 @@ export function ItemOverview<E extends WarehouseEntry<ItemContent>>({
           <ItemPassiveList content={reading} renderText={renderText} language={language} />
         </section>
       )}
-      <ItemRecipeView
-        content={content}
-        items={items}
-        upgrades={upgrades}
-        locale={locale}
-        onView={onView}
-        showStatus={!readerView}
-        action={pencil?.("recipe")}
-      />
       {/* The game's own wording, line for line, so nothing is lost to the split into stats and effects above. */}
       {readerView && description && (
         <section className="space-y-2">
@@ -116,6 +107,16 @@ export function ItemOverview<E extends WarehouseEntry<ItemContent>>({
           </div>
         </section>
       )}
+      {/* What it builds from and into follows everything it does, which a reader opens it for. */}
+      <ItemRecipeView
+        content={content}
+        items={items}
+        upgrades={upgrades}
+        locale={locale}
+        onView={onView}
+        showStatus={!readerView}
+        action={pencil?.("recipe")}
+      />
       {!readerView && (content.shopPositions.length > 0 || pencil) && (
         <section className="space-y-2">
           <div className="flex items-center justify-between">
