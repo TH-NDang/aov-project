@@ -1,6 +1,7 @@
 /*
- * The whole build to read: a part per section on its own rule, the items and enchantments two to a row where there is
- * room, the arcana page and the talent side by side. The page's `wiki-build` container gives the width.
+ * The whole build to read: a part per section on its own rule, the items two to a row where there is room, the primary
+ * branch's three enchantments one under the other with the two secondary ones side by side below, the arcana page and
+ * the talent side by side. The page's `wiki-build` container gives the width.
  */
 .wiki-build-overview {
   --wiki-warehouse-art-size: 44px;
@@ -60,8 +61,31 @@
   padding: 0;
   list-style: none;
 }
-.wiki-build-overview-pair .wiki-build-overview-list {
+.wiki-build-overview-pair .wiki-build-overview-list,
+.wiki-build-overview-side[data-side="primary"] .wiki-build-overview-list {
   grid-template-columns: minmax(0, 1fr);
+}
+.wiki-build-overview-side {
+  display: grid;
+  gap: 10px;
+}
+.wiki-build-overview-side + .wiki-build-overview-side {
+  margin-top: 4px;
+  border-top: 1px solid var(--aov-line);
+  padding-top: 14px;
+}
+.wiki-build-overview-side > h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 0;
+  font: var(--wiki-type-category);
+  color: var(--aov-text-soft);
+}
+.wiki-build-overview-side > h3 > span {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
 }
 .wiki-build-overview-list > li {
   display: flex;

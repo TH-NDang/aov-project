@@ -3,6 +3,7 @@ import { ArcanaPageCard } from "@aov/ui/components/arcana-page-card"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { ARCANA_PAGE_SLOTS } from "@aov/ui/lib/arcana-page"
 import { arcanaPageLevel, arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
+import { PRIMARY_SLOTS } from "@aov/ui/lib/enchantment-set"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { itemReaderContent } from "@aov/ui/lib/item-description"
 import { spellCooldownText, spellSummary } from "@aov/ui/lib/spell-text"
@@ -133,6 +134,38 @@ function EnchantmentReading({ entry }: { entry: WarehouseEnchantment }) {
   )
 }
 
+/** One side of the enchantment set, primary or secondary: what it is, the branches it comes from, its enchantments. */
+function EnchantmentSide({
+  side,
+  entries,
+  branches,
+}: {
+  side: "primary" | "secondary"
+  entries: readonly WarehouseEnchantment[]
+  branches: BuildCatalog["branches"]
+}) {
+  const { locale } = useWikiContext()
+  const text = useWikiText()
+  const label = side === "primary" ? text("Nhánh chính", "Primary branch") : text("Nhánh phụ", "Secondary branch")
+  const names = [...new Set(entries.map((entry) => entry.content.branchCode))].flatMap((code) => {
+    const branch = branches.find((candidate) => candidate.code === code)
+    return (branch && warehouseText(branch.translations, locale)?.name) || []
+  })
+  return (
+    <section className="wiki-build-overview-side" data-side={side} aria-label={label}>
+      <h3>
+        {label}
+        {names.length > 0 && <span>{names.join(", ")}</span>}
+      </h3>
+      <ul className="wiki-build-overview-list">
+        {entries.map((entry) => (
+          <EnchantmentReading key={entry.id} entry={entry} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 function SpellReading({ entry }: { entry: WarehouseSpell }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
@@ -206,11 +239,8 @@ export function BuildOverview({
         </ul>
       </Part>
       <Part part="enchantments" empty={set.length !== 5} onEdit={onEdit}>
-        <ul className="wiki-build-overview-list">
-          {set.map((entry) => (
-            <EnchantmentReading key={entry.id} entry={entry} />
-          ))}
-        </ul>
+        <EnchantmentSide side="primary" entries={set.slice(0, PRIMARY_SLOTS.length)} branches={catalog.branches} />
+        <EnchantmentSide side="secondary" entries={set.slice(PRIMARY_SLOTS.length)} branches={catalog.branches} />
       </Part>
       <div className="wiki-build-overview-pair">
         <Part
