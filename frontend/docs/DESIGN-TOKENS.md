@@ -228,8 +228,12 @@ giảm `TrendingDown`, điều chỉnh `SlidersVertical`, cân bằng `Scale`, l
 Admin thêm `PencilLine` cho chỉnh sửa và `Database` cho lần nhập dữ liệu. Wiki đặt dấu trong một vòng tròn nền nhạt cùng
 màu (`ChangeKindMark` trong `apps/aov-wiki/src/components/change-tag.tsx`): đỏ cho tăng, xanh lá cho giảm, cam cho làm
 lại, vàng cho mới (Wiki từ 19/12/2026: chữ sáng, vì vàng chỉ dành cho thứ đang chọn), xanh dương cho điều chỉnh, đỏ cho gỡ bỏ. Icon lấy cỡ tròn số điểm ảnh để nét không nhòe. `ChangeTag`
-đặt dấu đó trước một chữ ngắn người chơi dùng (Buff, Nerf, Tweak, Fix, Rework, New), `ChangeTally` ghi nhiều loại kèm số
-lượng. Màu theo `patchChangeTone` trong `lib/change-kinds.ts`.
+đặt dấu đó trước một chữ ngắn theo ngôn ngữ người đọc (từ 22/12/2026), không lẫn hai thứ tiếng trên một trang: tiếng Việt
+là tên loại theo bảng thuật ngữ (Mới, Làm lại, Cân bằng, Điều chỉnh, Sửa lỗi, Đã gỡ), riêng tăng và giảm sức mạnh rút
+thành Tăng, Giảm; tiếng Anh là chữ người chơi dùng (New, Rework, Buff, Nerf, Balance, Tweak, Fix, Removed). Chữ và
+lời giải thích nằm ở `apps/aov-wiki/src/lib/change-short-word.ts`. Rê chuột lên nhãn hiện tên đầy đủ và một câu nói
+nghĩa. `ChangeTally` ghi nhiều loại kèm số lượng; ở tiêu đề dải thay đổi (trên điện thoại là dòng ngay trên dải) nó là
+một nút có dấu (i), bấm vào hiện nghĩa của mọi nhãn trong đó. Màu theo `patchChangeTone` trong `lib/change-kinds.ts`.
 
 Ảnh của trang bị, phù hiệu, ngọc và phụ trợ luôn nằm trong ổ của loại đó, `GearFrame`
 (`@aov/ui/components/gear-frame`, `GearReferenceIcon` cho một tham chiếu), ở cả Wiki, Stream và Admin: trang bị là ô

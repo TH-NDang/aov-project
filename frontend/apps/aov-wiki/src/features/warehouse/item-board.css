@@ -134,7 +134,7 @@
   .wiki-item-board .shop-item-select > span:last-child > .shop-item-summary {
     display: none;
   }
-  .wiki-item-board [data-item-node] {
+  .wiki-item-board :is([data-item-node], .wiki-role-folder) {
     padding: 8px 4px;
   }
 }
@@ -203,14 +203,14 @@
 /* Below the shared utilities, so the outline of the chosen item and of its ingredients still shows. A finished item,
    in the last column or the finished band of the middle one, has a lighter edge; a basic one sits quieter. */
 @layer components {
-  .wiki-item-board [data-item-node] {
+  .wiki-item-board :is([data-item-node], .wiki-role-folder) {
     border-color: var(--wiki-entry-line);
     background: var(--wiki-entry-bg);
   }
-  .wiki-item-board [data-shop-column="0"] [data-item-node] {
+  .wiki-item-board [data-shop-column="0"] :is([data-item-node], .wiki-role-folder) {
     background: color-mix(in srgb, var(--aov-surface) 70%, transparent);
   }
-  .wiki-item-board :is([data-shop-column="2"], section > section) [data-item-node] {
+  .wiki-item-board :is([data-shop-column="2"], section > section) :is([data-item-node], .wiki-role-folder) {
     border-color: color-mix(in srgb, var(--wiki-edge) 26%, var(--aov-line));
     background: var(--wiki-entry-bg);
   }
@@ -218,7 +218,8 @@
 .wiki-item-board :is([data-shop-column="2"], section > section) .shop-item-art > :first-child {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 55%, transparent);
 }
-.wiki-item-board [data-item-node] {
+/* A cell of role versions is one card of the board too (item-role-folder.tsx). */
+.wiki-item-board :is([data-item-node], .wiki-role-folder) {
   min-height: 60px;
   border-radius: var(--aov-radius-card);
   padding: 6px 10px 6px 8px;
@@ -229,7 +230,7 @@
     opacity 220ms ease-out,
     filter 220ms ease-out;
 }
-.wiki-item-board [data-item-node]:has(> .shop-item-select[aria-pressed="true"]) {
+.wiki-item-board :is([data-item-node]:has(> .shop-item-select[aria-pressed="true"]), .wiki-role-folder[data-chosen]) {
   border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background: color-mix(in srgb, var(--aov-accent) 10%, var(--aov-surface));
 }
@@ -237,7 +238,11 @@
   color: var(--aov-text-soft);
 }
 @media (hover: hover) {
-  .wiki-item-board [data-item-node]:not(:has(> .shop-item-select[aria-pressed="true"])):hover {
+  .wiki-item-board
+    :is(
+      [data-item-node]:not(:has(> .shop-item-select[aria-pressed="true"])),
+      .wiki-role-folder:not([data-chosen])
+    ):hover {
     border-color: var(--wiki-entry-hover-line);
     background: var(--aov-raised);
     box-shadow: var(--wiki-entry-glow);

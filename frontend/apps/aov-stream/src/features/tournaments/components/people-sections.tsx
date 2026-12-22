@@ -77,7 +77,7 @@ export function GroupHead({ group, kind }: { group: PeopleGroup; kind: "PLAYER" 
       <h2>
         {team ? (
           <GoLink to={participantPath({ kind: "TEAM", id: team.id })} onward>
-            <TeamName wide={team.name} compact={team.shortName || team.name} />
+            <TeamName team={team} />
           </GoLink>
         ) : role ? (
           text(personRoleLabels[role], personRoleEnglish[role])

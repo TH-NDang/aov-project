@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { Link, useNavigate } from "react-router"
 import { StreamImage } from "../../../components/stream-image"
-import { TeamName } from "../../../components/team-name"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { capital } from "../../../lib/capital"
 import { lengthColumns } from "../../../lib/facts-model"
@@ -247,7 +246,7 @@ function MinuteCard({
     return (
       <span className="tn-fact-minute-team" data-lost={lost || undefined}>
         <StreamImage src={found?.logoUrl} darkSrc={found?.logoDarkUrl} logo name={name} />
-        <TeamName wide={name} compact={name} />
+        {name}
       </span>
     )
   }

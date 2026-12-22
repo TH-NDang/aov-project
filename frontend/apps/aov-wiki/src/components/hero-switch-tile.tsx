@@ -81,7 +81,7 @@ export const HeroSwitchTile = memo(function HeroSwitchTile({
         {/* The same tag the hero library's change board puts on its cards. */}
         {tone && (
           <span className="wiki-hero-tile-mark" data-tone={tone} aria-hidden="true">
-            {changeShortWord(kind!, tone)}
+            {changeShortWord(kind!, locale)}
           </span>
         )}
         {note && (

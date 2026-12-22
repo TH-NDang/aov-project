@@ -1,8 +1,6 @@
 import type { ReactNode } from "react"
-import { InfoPip } from "@aov/ui/components/info-pip"
+import { HeadingHelp } from "../../../components/heading-help"
 import { StreamIcon } from "../../../components/stream-icon"
-import { useStreamLocale } from "../../../components/stream-locale"
-import { Tip } from "../../../components/stream-tip"
 
 /**
  * A section of a page: a title, at its end what orders the list or a link to the place that has all of it, then the
@@ -36,7 +34,6 @@ export function Section({
   rank?: "group" | "part"
   children: ReactNode
 }) {
-  const { text } = useStreamLocale()
   const Heading = rank === "part" ? "h3" : "h2"
   return (
     <section
@@ -48,13 +45,7 @@ export function Section({
       <div className="tn-heading" data-rank={rank}>
         <Heading id={id}>
           {title} {note && <small>{note}</small>}
-          {help && (
-            <Tip label={text("Cách đọc", "How to read it")} line={help}>
-              <span className="tn-heading-help" role="img" tabIndex={0} aria-label={help}>
-                <InfoPip size={14} />
-              </span>
-            </Tip>
-          )}
+          {help && <HeadingHelp>{help}</HeadingHelp>}
         </Heading>
         {control}
         {more && (

@@ -7,6 +7,7 @@ import {
   playerLines,
   playerSeason,
   seasonGames,
+  seasonTally,
   widestPools,
 } from "../src/lib/player-lines.ts"
 import { feedOf, five, type TestGame } from "./fixtures/lineups.ts"
@@ -142,6 +143,15 @@ test("a player's games come last played first, each with the hero met in their l
     ],
   )
   assert.deepEqual(seasonGames(feedOf(games), "nobody"), [])
+})
+
+test("a player's games add up only what their end screens told", () => {
+  const [first, ...others] = games
+  const told = { ...first!, blue: { ...first!.blue, stats: [{ kills: 4, deaths: 1, assists: 6 }] } }
+  const all = seasonGames(feedOf([told, ...others]), "ann")
+  const { scored, kills, deaths, assists } = seasonTally(all)
+  assert.deepEqual([scored, kills, deaths, assists], [1, 4, 1, 6])
+  assert.equal(seasonTally(all.filter(({ pick }) => pick.hero.name === "OTHER")).scored, 0)
 })
 
 test("a player's run is the result of their last game and how many games in a row ended so", () => {

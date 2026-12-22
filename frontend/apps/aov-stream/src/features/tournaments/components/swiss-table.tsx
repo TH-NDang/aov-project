@@ -223,7 +223,7 @@ export function SwissTable({
                         <MeetingsCrest view={view} teamId={row.team} />
                         <span>
                           <EntityPageLink kind="TEAM" id={row.team} name={name} plain>
-                            <TeamName wide={name} compact={names.team(row.team)} />
+                            <TeamName team={{ name, shortName: names.team(row.team) }} bare />
                           </EntityPageLink>
                         </span>
                         {row.playing && (

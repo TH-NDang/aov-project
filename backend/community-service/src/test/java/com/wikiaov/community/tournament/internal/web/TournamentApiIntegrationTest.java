@@ -2,6 +2,7 @@ package com.wikiaov.community.tournament.internal.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.not;
@@ -665,9 +666,15 @@ class TournamentApiIntegrationTest {
                 .andExpect(jsonPath("$.items[0].id").value(first.seriesId().toString()))
                 .andExpect(jsonPath("$.items[0].gameCount").value(1));
         mvc.perform(get(PUBLIC + "/tournaments?page=0&size=1")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(1));
+                .andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(second.tournamentId().toString()))
+                .andExpect(jsonPath("$.items[0].gameCount").value(1))
+                .andExpect(jsonPath("$.totalElements").value(greaterThanOrEqualTo(2)));
+        mvc.perform(get(PUBLIC + "/tournaments?page=1&size=1")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].id").value(first.tournamentId().toString()));
         mvc.perform(get(PUBLIC + "/tournaments?page=999&size=1")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(0));
+                .andExpect(jsonPath("$.items.length()").value(0))
+                .andExpect(jsonPath("$.totalElements").value(greaterThanOrEqualTo(2)));
     }
 
     @Test

@@ -8,10 +8,12 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Tourna
 import com.wikiaov.community.tournament.internal.games.persistence.GameRecord;
 import com.wikiaov.community.tournament.internal.games.persistence.GameRepository;
 import com.wikiaov.community.tournament.internal.games.persistence.PublishedOverviewRepository;
+import com.wikiaov.community.tournament.internal.games.persistence.PublishedOverviewRepository.SummaryRow;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.LongSupplier;
 import org.jspecify.annotations.Nullable;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,17 +62,30 @@ public class PublicTournamentQueries {
 
     @Transactional(readOnly = true)
     public PageSlice<Summary<Tournament>> tournaments(Pageable page) {
-        var rows = overview.tournaments(PageRequest.of(page.getPageNumber(), page.getPageSize()));
-        return PageSlice.from(rows.map(row -> new Summary<>(row.getId(),
-                tournaments.<Tournament>readValue(row.getContentJson()), row.getGameCount())));
+        var rows = overview.tournaments(page.getPageSize(), page.getOffset());
+
+        return summaries(rows, page, overview::countTournaments, tournaments);
     }
 
     @Transactional(readOnly = true)
-    public PageSlice<Summary<Series>> series(UUID tournamentId, Pageable page) {
-        var rows = overview.series(tournamentId == null ? null : tournamentId.toString(),
-                PageRequest.of(page.getPageNumber(), page.getPageSize()));
-        return PageSlice.from(rows.map(row -> new Summary<>(row.getId(),
-                series.<Series>readValue(row.getContentJson()), row.getGameCount())));
+    public PageSlice<Summary<Series>> series(@Nullable UUID tournamentId, Pageable page) {
+        var tournament = text(tournamentId);
+        var rows = overview.series(tournament, page.getPageSize(), page.getOffset());
+
+        return summaries(rows, page, () -> overview.countSeries(tournament), series);
+    }
+
+    /** Every row tells how many there are over all pages; only a page past the last one has to count them. */
+    private static <T> PageSlice<Summary<T>> summaries(List<SummaryRow> rows, Pageable page, LongSupplier count,
+            ObjectReader content) {
+        var total = rows.isEmpty() && page.getOffset() > 0
+                ? count.getAsLong()
+                : rows.stream().mapToLong(SummaryRow::getTotal).findFirst().orElse(0);
+        var items = rows.stream().map(
+                row -> new Summary<>(row.getId(), content.<T>readValue(row.getContentJson()), row.getGameCount()))
+                .toList();
+
+        return new PageSlice<>(items, page.getPageNumber(), page.getPageSize(), total);
     }
 
     /** Ids stand as text in the snapshots. */

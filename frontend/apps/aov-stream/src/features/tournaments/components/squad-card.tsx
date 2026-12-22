@@ -297,7 +297,7 @@ export function Squad({
           <h2>
             {/* The card is the team's own: a glance at it would show what the card shows. */}
             <EntityPageLink kind="TEAM" id={teamId} name={name} still>
-              <TeamName wide={name} compact={team?.shortName || name} />
+              <TeamName team={team} fallback={name} />
             </EntityPageLink>
           </h2>
           <SquadPlace place={place} end={end} finished={finished} of={tournament.name} />

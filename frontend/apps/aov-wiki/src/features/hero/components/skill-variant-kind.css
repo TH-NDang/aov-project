@@ -34,9 +34,6 @@
   align-items: flex-start;
   gap: 8px;
   margin: 0;
-  padding: 8px 10px;
-  border-radius: var(--aov-radius-control);
-  background: color-mix(in srgb, var(--wiki-variant) 8%, var(--aov-bg));
   color: var(--aov-text-soft);
   font: var(--wiki-type-body);
 }

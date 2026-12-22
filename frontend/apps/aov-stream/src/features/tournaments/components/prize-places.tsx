@@ -148,7 +148,7 @@ export function PlaceGoes({ targets, inline = false }: { targets: QualificationC
       <span className="sr-only">{text("Đi tiếp", "Goes on to")} </span>
       {targets.map((competition) => (
         <span key={competition.id}>
-          <QualificationName competition={competition} form="short" />
+          <QualificationName competition={competition} short />
         </span>
       ))}
     </span>

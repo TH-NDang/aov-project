@@ -51,6 +51,8 @@ Cột "Nguồn": **G** = có trong nguồn đối chiếu ở trên; **D** = cá
 | Thị trường dữ liệu | Game market | D |
 | Tăng sức mạnh / Giảm sức mạnh | Buff / Nerf | D |
 | Điều chỉnh / Làm lại / Sửa lỗi | Adjustment / Rework / Fix | D |
+| Cân bằng / Mới / Đã gỡ | Balance / New / Removed | D |
+| Nhãn ngắn trên thẻ: Tăng / Giảm / Điều chỉnh | Buff / Nerf / Tweak | D |
 
 ## Vai trò và vị trí
 

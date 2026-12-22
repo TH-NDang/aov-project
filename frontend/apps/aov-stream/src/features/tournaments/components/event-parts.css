@@ -158,12 +158,10 @@ a.tn-part-pill:hover {
   grid-row: span 2;
 }
 .tn-part-crests b {
-  overflow: hidden;
+  min-width: 0;
   font-size: 14px;
   font-weight: 600;
   line-height: 18px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .tn-part-place {
   color: var(--hub-text-soft);

@@ -103,11 +103,7 @@ function Banner({ banner: { view, titles, next }, at }: { banner: ChampionBanner
       {winner && <Titles count={titles} />}
       <h3>
         <Link to={`/competitions/${view.id}`}>
-          {winner ? (
-            <TeamName wide={winner.name} compact={winner.shortName || winner.name} />
-          ) : (
-            text("Chưa có nhà vô địch", "No champion yet")
-          )}
+          {winner ? <TeamName team={winner} /> : text("Chưa có nhà vô địch", "No champion yet")}
         </Link>
       </h3>
       <p className="tn-banner-season">{seasonName(tournament.name, name)}</p>

@@ -5,7 +5,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
-import { libraryHeroes, namesHero } from "../../../lib/hero-forms"
+import { buildHeroOf } from "../../../lib/hero-forms"
 import { BUILD_KEYS, buildHref, buildPath, isEmptyBuild, readBuildQuery } from "../../../lib/build-address"
 import { buildMeta, notFoundMeta } from "../../../lib/seo/page-meta"
 import { usePageHead } from "../../../lib/seo/use-page-head"
@@ -33,14 +33,7 @@ export default function BuildPage() {
   const [params, setParams] = useSearchParams()
   const catalog = useBuildCatalog()
   const heroes = useQuery(heroCatalogQuery(scope))
-  // A build is for one form of a hero with forms (ADR-024); the hero's own code opens its first form.
-  const library = useMemo(() => libraryHeroes(heroes.data?.items ?? []), [heroes.data])
-  const holder = heroes.data?.items.find(
-    (entry) => entry.forms?.length && (entry.code === heroCode || entry.id === heroCode),
-  )
-  const hero = holder
-    ? library.find((entry) => entry.id === holder.forms![0]!.id)
-    : library.find((entry) => namesHero(entry, heroCode))
+  const hero = useMemo(() => buildHeroOf(heroes.data?.items ?? [], heroCode), [heroes.data, heroCode])
   const query = readBuildQuery(params)
   const requested = params.get("part")
   const part = isBuildPart(requested) ? requested : "items"

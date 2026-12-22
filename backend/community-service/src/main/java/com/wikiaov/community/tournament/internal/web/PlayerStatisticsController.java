@@ -18,7 +18,7 @@ import org.springframework.web.context.request.WebRequest;
 @RequestMapping(path = ApiPaths.ROOT + "/players")
 public class PlayerStatisticsController implements PlayerStatisticsApi {
     /** Part of every tag: a release that answers in another shape must not leave browsers with the old one. */
-    private static final String SHAPE = "player-statistics-1";
+    private static final String SHAPE = "player-statistics-2";
 
     private final PlayerStatisticsReader statistics;
 

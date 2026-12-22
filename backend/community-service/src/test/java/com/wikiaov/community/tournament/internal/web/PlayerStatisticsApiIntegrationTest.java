@@ -14,7 +14,10 @@ import com.wikiaov.community.testsupport.CommunityApplicationTest;
 import com.wikiaov.community.testsupport.CompetitionFixture;
 import com.wikiaov.community.tournament.internal.catalog.application.WikiCatalog;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ResolvedContext;
+import com.wikiaov.community.tournament.internal.statistics.domain.LaneScore;
+import com.wikiaov.community.tournament.internal.statistics.persistence.PublishedScores;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +38,8 @@ class PlayerStatisticsApiIntegrationTest {
     MockMvc mvc;
     @Autowired
     JsonMapper json;
+    @Autowired
+    PublishedScores scores;
     @MockitoBean
     WikiCatalog catalog;
     @MockitoBean
@@ -93,6 +98,32 @@ class PlayerStatisticsApiIntegrationTest {
         assertThat(statistics.path("total").path("games").asInt()).isZero();
         assertThat(statistics.path("heroes")).isEmpty();
         assertThat(statistics.path("competitions")).isEmpty();
+    }
+
+    @Test
+    void theScoresOfEveryPlayerAddUpByLaneOverTheGamesThatKnowThem() throws Exception {
+        var competition = CompetitionFixture.published(api);
+        competition.game().seen("BLUE", 1, Map.of("stats", Map.of("kills", 7, "deaths", 1, "assists", 4))).publish();
+        competition.game().seen("BLUE", 1, Map.of("stats", Map.of("kills", 2, "deaths", 3, "assists", 5))).publish();
+        competition.game().seen("BLUE", 1, Map.of("stats", Map.of("kills", 9))).publish();
+        competition.game().publish();
+        competition.game().seen("BLUE", 1, Map.of("stats", Map.of("kills", 5, "deaths", 5, "assists", 5))).save();
+        var jungler = UUID.fromString(competition.player("BLUE", 1));
+
+        assertThat(scores.all()).filteredOn(score -> score.playerId().equals(jungler))
+                .containsExactly(new LaneScore(jungler, Lane.JUNGLE, 2, 9, 4, 9));
+
+        competition.withdraw();
+
+        assertThat(scores.all()).noneMatch(score -> score.playerId().equals(jungler));
+    }
+
+    @Test
+    void aPlayerReadInTooFewGamesIsSetAgainstNobody() throws Exception {
+        var competition = CompetitionFixture.published(api);
+        competition.game().seen("BLUE", 1, Map.of("stats", Map.of("kills", 7, "deaths", 1, "assists", 4))).publish();
+
+        assertThat(statistics(competition.player("BLUE", 1)).has("peers")).isFalse();
     }
 
     private JsonNode statistics(String player) throws Exception {

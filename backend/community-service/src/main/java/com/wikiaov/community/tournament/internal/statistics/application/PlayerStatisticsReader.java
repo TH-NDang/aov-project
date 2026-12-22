@@ -1,9 +1,11 @@
 package com.wikiaov.community.tournament.internal.statistics.application;
 
 import com.wikiaov.community.tournament.internal.planning.persistence.CompetitionPlanRepository;
+import com.wikiaov.community.tournament.internal.statistics.application.PlayerStatisticsViews.Peers;
 import com.wikiaov.community.tournament.internal.statistics.application.PlayerStatisticsViews.PlayerStatistics;
 import com.wikiaov.community.tournament.internal.statistics.domain.PublishedLineup;
 import com.wikiaov.community.tournament.internal.statistics.persistence.PublishedLineups;
+import com.wikiaov.community.tournament.internal.statistics.persistence.PublishedScores;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashSet;
@@ -13,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -21,7 +24,8 @@ import org.springframework.util.DigestUtils;
 /**
  * What the published games of published competitions tell about one player, in every competition. Finding the games a
  * player sat in opens every snapshot, so the last reading of each player is kept until a game or a competition is
- * published or withdrawn anywhere, which two queries that open none of them tell on each request.
+ * published or withdrawn anywhere, which two queries that open none of them tell on each request. The averages of all
+ * players, which each player is set against, are read once for as long.
  */
 @Service
 public class PlayerStatisticsReader {
@@ -30,18 +34,21 @@ public class PlayerStatisticsReader {
 
     private final CompetitionPlanRepository plans;
     private final PublishedLineups games;
+    private final PublishedScores scores;
     private final TransactionTemplate reads;
     private final Map<UUID, Reading> readings = Collections.synchronizedMap(new RecentReadings());
+    private volatile Field field = new Field("", LaneField.EMPTY);
 
     public PlayerStatisticsReader(CompetitionPlanRepository plans, PublishedLineups games,
-            PlatformTransactionManager transactions) {
+            PublishedScores scores, PlatformTransactionManager transactions) {
         this.plans = plans;
         this.games = games;
+        this.scores = scores;
         this.reads = new TransactionTemplate(transactions);
         this.reads.setReadOnly(true);
     }
 
-    /** The same revision means the same games, published at the same moments, and so the same answer. */
+    /** The same revision means the same games, published at the same moments, and the same standing among the peers. */
     public record Counted(
             String revision,
             PlayerStatistics statistics
@@ -56,12 +63,12 @@ public class PlayerStatisticsReader {
             return kept.counted;
         }
 
-        var counted = Objects.requireNonNull(reads.execute(status -> count(playerId)));
+        var counted = Objects.requireNonNull(reads.execute(status -> count(playerId, publications)));
         readings.put(playerId, new Reading(publications, counted));
         return counted;
     }
 
-    private Counted count(UUID playerId) {
+    private Counted count(UUID playerId, String publications) {
         var seated = games.ofPlayer(playerId);
         var competitions = seated.stream().map(PublishedLineup::competitionId).filter(Objects::nonNull)
                 .collect(Collectors.toSet());
@@ -71,19 +78,37 @@ public class PlayerStatisticsReader {
         var counted = seated.stream()
                 .filter(game -> game.competitionId() != null && published.contains(game.competitionId())).toList();
 
-        return new Counted(revision(counted), PlayerTally.of(playerId, counted));
+        var peers = field(publications).peersOf(playerId);
+
+        return new Counted(revision(counted, peers), PlayerTally.of(playerId, counted).among(peers));
     }
 
-    private static String revision(List<PublishedLineup> games) {
+    private LaneField field(String publications) {
+        var kept = field;
+        if (!kept.publications.equals(publications)) {
+            kept = new Field(publications, LaneField.of(scores.all()));
+            field = kept;
+        }
+
+        return kept.players;
+    }
+
+    private static String revision(List<PublishedLineup> games, @Nullable Peers peers) {
         var published = games.stream().map(game -> game.id() + "@" + game.publishedAt())
                 .collect(Collectors.joining(","));
 
-        return DigestUtils.md5DigestAsHex(published.getBytes(StandardCharsets.UTF_8));
+        return DigestUtils.md5DigestAsHex((published + "|" + peers).getBytes(StandardCharsets.UTF_8));
     }
 
     private record Reading(
             String publications,
             Counted counted
+    ) {
+    }
+
+    private record Field(
+            String publications,
+            LaneField players
     ) {
     }
 

@@ -59,8 +59,8 @@ docker compose down -v
 ## Thứ tự khi khởi động
 
 `preflight` → `postgres` → `db-backup` → `keycloak`, `wiki-service`, `community-service` → `web-publish`, `wiki-prerender` →
-`reverse-proxy`. `redis` chạy trước `wiki-service`; tài khoản thử được tạo sau `keycloak`. `page-reader` và `image-reader` chạy
-riêng, không service nào chờ chúng. `web-publish` đưa bản build của Stream
+`reverse-proxy`. `redis` chạy trước `wiki-service`; tài khoản thử được tạo sau `keycloak`. `page-reader`, `image-reader` và
+`share-cards` chạy riêng, không service nào chờ chúng. `web-publish` đưa bản build của Stream
 và Admin vào volume `web-apps`, `wiki-prerender` đưa Wiki vào `wiki-site`; Caddy phục vụ hai volume đó.
 
 - **`preflight`** kiểm tra cấu hình R2 trên mọi origin: thiếu biến, còn giá trị mẫu, endpoint không phải HTTPS,
@@ -162,7 +162,7 @@ Mọi giá trị nằm trong `.env`; Git chỉ theo dõi `.env.example`. Secret 
 | `ANTHROPIC_API_KEY` | Khóa Claude API của `community-service`, dùng để dịch bài đăng Stream (ADR-037). Tạo trong một workspace riêng của Claude Console và đặt giới hạn chi tiêu ở đó. Để trống thì ẩn nút Dịch |
 | `COMMUNITY_TRANSLATION_MONTHLY_BUDGET_USD`, `COMMUNITY_TRANSLATION_HOURLY` | Tùy chọn: số USD tối đa cho việc dịch trong một tháng (UTC), mặc định 5; số bài mới một tài khoản hoặc địa chỉ được dịch trong một giờ, mặc định 30 |
 | `IMAGE_READER_THREADS` | Tùy chọn: số luồng CPU `image-reader` dùng cho một lần đọc ảnh, mặc định 2 |
-| `IMAGE_TAG`, `WIKI_MEM_LIMIT`, `COMMUNITY_MEM_LIMIT`, `KEYCLOAK_MEM_LIMIT`, `PAGE_READER_MEM_LIMIT`, `IMAGE_READER_MEM_LIMIT` | Tùy chọn: nhãn image, giới hạn RAM |
+| `IMAGE_TAG`, `WIKI_MEM_LIMIT`, `COMMUNITY_MEM_LIMIT`, `KEYCLOAK_MEM_LIMIT`, `PAGE_READER_MEM_LIMIT`, `IMAGE_READER_MEM_LIMIT`, `SHARE_CARDS_MEM_LIMIT` | Tùy chọn: nhãn image, giới hạn RAM |
 
 Hai điều dễ nhầm khi đổi `.env` sau lần chạy đầu:
 
@@ -326,6 +326,8 @@ Trên máy chủ, `scripts/deploy.sh` đưa stack lên một commit mới mà si
   container của nó. Không lên được thì lần cập nhật vẫn đi tiếp, chỉ trang tin Indonesia chưa được đọc.
 - **`image-reader`**: như `page-reader`, thay thẳng khi `image-reader/` hoặc `compose.yaml` đổi. Không lên được thì trình ghi trận
   báo chưa đọc được ảnh, phần còn lại vẫn chạy.
+- **`share-cards`**: chạy từ image `web` nên thay cùng frontend, sau `wiki-prerender`, và được dựng ở bất kỳ lần cập nhật nào khi
+  máy chưa có container của nó. Không lên được thì link build hiện xem trước chung của Wiki.
 - Trước khi container backend mới chạy migration, `db-backup` dump database như với `up`.
 
 Migration phải để bản cũ vẫn chạy được, vì hai bản cùng chạy một lúc trên schema mới. Xóa hay đổi tên cột, bảng thì làm qua hai lần
@@ -595,6 +597,17 @@ khi doanh thu và vốn dưới 5 triệu USD, xem `image-reader/README.md`). Kh
 
 ```bash
 docker compose logs --tail 20 image-reader
+```
+
+## Xem trước của link build
+
+Ứng dụng chat đọc một link build thì Caddy hỏi `share-cards` thay vì file tĩnh, để xem trước hiện đúng tướng, trang bị, phù hiệu,
+ngọc và phụ trợ của build đó (ADR-066). Người mở trang bằng trình duyệt vẫn nhận file tĩnh. `share-cards` đọc API công khai, ảnh
+công khai và volume `wiki-site`, không ghi gì. Xem thử như một ứng dụng chat:
+
+```bash
+curl -s "$PUBLIC_ORIGIN/vi/kho/build/violet?items=quy-kiem&spell=toc-bien" | grep og:
+docker compose logs --tail 20 share-cards
 ```
 
 ## Còn lại cho máy chủ thật

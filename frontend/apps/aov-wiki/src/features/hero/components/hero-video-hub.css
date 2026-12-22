@@ -146,8 +146,8 @@
   position: absolute;
   z-index: 2;
   right: 28px;
-  bottom: 72px;
-  width: 208px;
+  bottom: 56px;
+  width: 192px;
 }
 /* A narrow stage has the overview right up to its edge, so the spotlight goes up beside the hero's name. */
 @container wiki-hero-art (min-width: 600px) and (max-width: 959.98px) {
