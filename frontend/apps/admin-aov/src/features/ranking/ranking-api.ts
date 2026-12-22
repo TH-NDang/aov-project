@@ -5,18 +5,7 @@ import type { Request } from "@/lib/api/publishing-api"
 export type RankingBoard = "RATES" | "FIGURES"
 export type RankingRole = "TANK" | "WARRIOR" | "ASSASSIN" | "MAGE" | "MARKSMAN" | "SUPPORT"
 export type RankingMetric =
-  | "TIER"
-  | "WIN_RATE"
-  | "PICK_RATE"
-  | "BAN_RATE"
-  | "COUNTER_1"
-  | "COUNTER_2"
-  | "COUNTER_3"
-  | "DAMAGE_DEALT"
-  | "KILLS"
-  | "GOLD"
-  | "DAMAGE_TAKEN"
-  | "ASSISTS"
+  "TIER" | "WIN_RATE" | "PICK_RATE" | "BAN_RATE" | "DAMAGE_DEALT" | "KILLS" | "GOLD" | "DAMAGE_TAKEN" | "ASSISTS"
 
 /** An area of a screenshot, in the screenshot's own pixels. */
 export interface RankingSource {
@@ -31,9 +20,6 @@ export interface RankingValue {
   metric: RankingMetric
   number: number | null
   tier: string | null
-  /** The hero a counter value points at. */
-  heroId: string | null
-  heroCode: string | null
   readText: string | null
   needsReview: boolean
   note: string | null
@@ -96,7 +82,6 @@ export interface ReviewValue {
   expectedVersion: number
   number?: number | null
   tier?: string | null
-  heroId?: string | null
   needsReview: boolean
   note?: string | null
 }
@@ -141,10 +126,14 @@ export function createRankingApi(request: Request = backendRequest) {
         method: "PUT",
         body: JSON.stringify(body),
       }),
+    /** Signs a snapshot off; the values it still waits for stay open, and readers see a gap in their place. */
     confirm: (snapshot: RankingSummary) =>
       request<RankingSummary>(`/admin/ranking-snapshots/${snapshot.id}/confirm`, {
         method: "POST",
-        body: JSON.stringify({ expectedVersion: snapshot.version }),
+        body: JSON.stringify({
+          expectedVersion: snapshot.version,
+          ...(snapshot.needsReviewCount && { openValues: snapshot.needsReviewCount }),
+        }),
       }),
     remove: (snapshot: RankingSummary) =>
       request<void>(`/admin/ranking-snapshots/${snapshot.id}?expectedVersion=${snapshot.version}`, {

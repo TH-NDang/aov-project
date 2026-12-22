@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { Check, ChevronRight, Expand, Flag } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@aov/ui/components/dialog"
@@ -94,32 +94,16 @@ function ValueBody({
   const [full, setFull] = useState(false)
   const [text, setText] = useState(editText(value))
   const [tier, setTier] = useState(value.tier ?? "")
-  const [counter, setCounter] = useState(value.heroId ?? "")
   const [note, setNote] = useState(value.note ?? "")
   const [saved, setSaved] = useState<"confirmed" | "flagged" | null>(null)
   const review = useReviewValue(detail.id)
-  const options = useMemo(
-    () => [...detail.heroes].sort((a, b) => a.nameOnScreen.localeCompare(b.nameOnScreen, "vi")),
-    [detail.heroes],
-  )
-  useEffect(() => setSaved(null), [text, tier, counter, note])
+  useEffect(() => setSaved(null), [text, tier, note])
 
-  const number = info.kind === "PERCENT" || info.kind === "AMOUNT" ? parseNumber(text) : null
-  const typedInvalid = (info.kind === "PERCENT" || info.kind === "AMOUNT") && text.trim() !== "" && number == null
-  const content =
-    info.kind === "TIER"
-      ? { tier: tier || null }
-      : info.kind === "HERO"
-        ? { heroId: counter || null }
-        : { number: number }
+  const number = info.kind === "TIER" ? null : parseNumber(text)
+  const typedInvalid = info.kind !== "TIER" && text.trim() !== "" && number == null
+  const content = info.kind === "TIER" ? { tier: tier || null } : { number }
   const empty = Object.values(content).every((entry) => entry == null)
-  const changed =
-    info.kind === "TIER"
-      ? (tier || null) !== value.tier
-      : info.kind === "HERO"
-        ? (counter || null) !== value.heroId
-        : number !== value.number
-  const counterHero = detail.heroes.find((entry) => entry.heroId === value.heroId)
+  const changed = info.kind === "TIER" ? (tier || null) !== value.tier : number !== value.number
 
   const save = (needsReview: boolean) =>
     review.mutate(
@@ -148,8 +132,8 @@ function ValueBody({
       </SheetHeader>
 
       <section className="grid grid-cols-3 gap-3" aria-label="Giá trị">
-        <Fact label="Đang lưu">{info.kind === "HERO" ? (counterHero?.nameOnScreen ?? "—") : formatValue(value)}</Fact>
-        <Fact label="Chữ đọc trên ảnh">{value.readText ?? (info.kind === "HERO" ? "Chân dung" : "—")}</Fact>
+        <Fact label="Đang lưu">{formatValue(value)}</Fact>
+        <Fact label="Chữ đọc trên ảnh">{value.readText ?? "—"}</Fact>
         <Fact label="Trạng thái">
           {value.needsReview ? (
             <span className="text-[var(--aov-warning)]">Chờ duyệt</span>
@@ -212,19 +196,6 @@ function ValueBody({
                 />
                 <figcaption className="type-meta text-muted-foreground">Ô {info.short.toLowerCase()}</figcaption>
               </figure>
-              {info.kind === "HERO" && counterHero && (
-                <figure className="grid gap-1">
-                  <HeroFace
-                    code={counterHero.heroCode}
-                    name={counterHero.nameOnScreen}
-                    heads={heads}
-                    className="size-20 rounded-full"
-                  />
-                  <figcaption className="type-meta text-muted-foreground">
-                    {counterHero.nameOnScreen} trên Wiki
-                  </figcaption>
-                </figure>
-              )}
             </div>
             <p className="type-meta text-muted-foreground">
               Trang {image.pageNo}, {BOARD_LABELS[image.board]}, tệp {image.fileName}, ở x {value.source.x}, y{" "}
@@ -251,22 +222,6 @@ function ValueBody({
                 {TIERS.map((option) => (
                   <SelectItem key={option} value={option}>
                     {option}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        ) : info.kind === "HERO" ? (
-          <div className="grid gap-1.5">
-            <Label htmlFor="ranking-counter">Tướng trên chân dung</Label>
-            <Select value={counter} onValueChange={setCounter} disabled={!canWrite}>
-              <SelectTrigger id="ranking-counter" className="w-full">
-                <SelectValue placeholder="Chọn tướng" />
-              </SelectTrigger>
-              <SelectContent>
-                {options.map((option) => (
-                  <SelectItem key={option.heroId} value={option.heroId}>
-                    {option.nameOnScreen} ({ROLE_LABELS[option.roleOnScreen]})
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -2,9 +2,8 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Check, Flag } from "lucide-react"
 import { cn } from "@aov/ui/lib/utils"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
-import type { RankingDetail, RankingMetric, RankingValue } from "./ranking-api"
+import type { RankingMetric, RankingValue } from "./ranking-api"
 import {
-  COUNTERS,
   FIGURE_COLUMNS,
   METRICS,
   RATE_COLUMNS,
@@ -163,7 +162,6 @@ function SortHeader({
  * flag marks values that wait for review and a tick those an editor already checked.
  */
 export function RankingTable({
-  detail,
   rows,
   view,
   heads,
@@ -172,7 +170,6 @@ export function RankingTable({
   onSort,
   onOpen,
 }: {
-  detail: RankingDetail
   rows: RankingRow[]
   view: RankingView
   heads: Map<string, string> | undefined
@@ -182,7 +179,6 @@ export function RankingTable({
   onOpen: (value: OpenValue) => void
 }) {
   const revealed = useRevealedRows(rows, scope, 40)
-  const names = new Map(detail.heroes.map((hero) => [hero.heroId, hero]))
   const isOpen = (heroId: string, metric: RankingMetric) => open?.heroId === heroId && open.metric === metric
   const comparing = rows[0]?.comparing ?? false
 
@@ -195,7 +191,6 @@ export function RankingTable({
             <th colSpan={4} className="border-l px-2 pt-2 text-left">
               Bảng Tỷ lệ
             </th>
-            <th className="border-l px-2 pt-2 text-left">Thắng nhiều khi gặp</th>
             <th colSpan={5} className="border-l px-2 pt-2 text-left">
               Bảng Chỉ số (trung bình mỗi trận)
             </th>
@@ -218,9 +213,6 @@ export function RankingTable({
                 {METRICS[metric].short} %
               </SortHeader>
             ))}
-            <th scope="col" className="border-l px-2 py-2 text-left type-label text-muted-foreground">
-              Chân dung
-            </th>
             {FIGURE_COLUMNS.map((metric) => (
               <SortHeader key={metric} sortKey={metric} view={view} onSort={onSort}>
                 {METRICS[metric].short}
@@ -283,37 +275,6 @@ export function RankingTable({
                     </ValueButton>
                   </td>
                 ))}
-                <td className="border-l px-2 py-1">
-                  <div className="flex items-center gap-1">
-                    {COUNTERS.map((metric) => {
-                      const value = row.values[metric]
-                      const counter = value?.heroId ? names.get(value.heroId) : undefined
-                      return (
-                        <button
-                          key={metric}
-                          type="button"
-                          disabled={!value}
-                          aria-pressed={isOpen(hero.heroId, metric)}
-                          aria-label={`${hero.nameOnScreen} thắng nhiều khi gặp ${counter?.nameOnScreen ?? "chưa rõ"}`}
-                          title={counter?.nameOnScreen ?? "Chưa rõ"}
-                          onClick={() => onOpen({ heroId: hero.heroId, metric })}
-                          className={cn(
-                            "relative rounded-full p-0.5 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
-                            value?.needsReview && "ring-2 ring-[var(--aov-warning)]",
-                            isOpen(hero.heroId, metric) && "outline-2 outline-[var(--aov-accent)]",
-                          )}
-                        >
-                          <HeroFace
-                            code={counter?.heroCode ?? ""}
-                            name={counter?.nameOnScreen ?? "?"}
-                            heads={heads}
-                            className="size-7 rounded-full"
-                          />
-                        </button>
-                      )
-                    })}
-                  </div>
-                </td>
                 {FIGURE_COLUMNS.map((metric, index) => (
                   <td key={metric} className={cn("px-1 py-1", index === 0 && "border-l")}>
                     <ValueButton

@@ -6,7 +6,13 @@ import { join } from "node:path"
 import { test } from "node:test"
 import { missingPictures } from "../server/capture-sets"
 import { captureSetFromFolder, collectFolder } from "../server/source-sync"
-import type { RankingDetail, RankingHero, RankingMetric, RankingValue } from "../src/features/ranking/ranking-api"
+import {
+  createRankingApi,
+  type RankingDetail,
+  type RankingHero,
+  type RankingMetric,
+  type RankingValue,
+} from "../src/features/ranking/ranking-api"
 import {
   DEFAULT_VIEW,
   change,
@@ -20,14 +26,13 @@ import {
   roleCounts,
   tierChange,
   viewRows,
+  waitingValues,
 } from "../src/features/ranking/ranking-model"
 
 const value = (metric: RankingMetric, number: number | null, extra: Partial<RankingValue> = {}): RankingValue => ({
   metric,
   number,
   tier: null,
-  heroId: null,
-  heroCode: null,
   readText: null,
   needsReview: false,
   note: null,
@@ -143,14 +148,36 @@ test("comparing shows how each hero moved and who appeared or left", () => {
 test("review walks through waiting values in the game's order and wraps", () => {
   const detail = snapshot("now", [
     hero("a", "A", "TANK", 1, "T0", 50, [value("KILLS", null, { needsReview: true })]),
-    hero("b", "B", "MAGE", 2, "T0", 50, [value("COUNTER_1", null, { needsReview: true })]),
+    hero("b", "B", "MAGE", 2, "T0", 50, [value("ASSISTS", null, { needsReview: true })]),
   ])
   assert.deepEqual(nextToReview(detail, null), { heroId: "a", metric: "KILLS" })
-  assert.deepEqual(nextToReview(detail, { heroId: "a", metric: "KILLS" }), { heroId: "b", metric: "COUNTER_1" })
-  assert.deepEqual(nextToReview(detail, { heroId: "b", metric: "COUNTER_1" }), { heroId: "a", metric: "KILLS" })
+  assert.deepEqual(nextToReview(detail, { heroId: "a", metric: "KILLS" }), { heroId: "b", metric: "ASSISTS" })
+  assert.deepEqual(nextToReview(detail, { heroId: "b", metric: "ASSISTS" }), { heroId: "a", metric: "KILLS" })
   assert.deepEqual(nextToReview(detail, { heroId: "a", metric: "WIN_RATE" }), { heroId: "a", metric: "KILLS" })
   const single = snapshot("one", [hero("a", "A", "TANK", 1, "T0", 50, [value("KILLS", null, { needsReview: true })])])
   assert.equal(nextToReview(single, { heroId: "a", metric: "KILLS" }), null, "nothing else waits")
+})
+
+test("confirming names the values left open, and only when there are some", async () => {
+  const sent: unknown[] = []
+  const api = createRankingApi((async (_path: string, init?: RequestInit) => {
+    sent.push(JSON.parse(String(init?.body)))
+  }) as Parameters<typeof createRankingApi>[0])
+  const detail = snapshot("now", [
+    hero("a", "A", "TANK", 1, "T0", 50),
+    hero("b", "B", "MAGE", 2, "T0", 50, [
+      value("GOLD", null, { needsReview: true }),
+      value("KILLS", null, { needsReview: true }),
+    ]),
+  ])
+  await api.confirm({ ...detail, version: 3 })
+  await api.confirm({ ...detail, version: 4, needsReviewCount: 2 })
+  assert.deepEqual(sent, [{ expectedVersion: 3 }, { expectedVersion: 4, openValues: 2 }])
+  assert.deepEqual(
+    waitingValues(detail).map((entry) => [entry.hero.heroId, entry.metrics]),
+    [["b", ["KILLS", "GOLD"]]],
+    "in the order of the board's columns",
+  )
 })
 
 test("a published set offers its import body, and a screenshot that changed is never published", async () => {

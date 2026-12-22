@@ -34,8 +34,6 @@ import {
   type HeroRankingReading,
 } from "@aov/ui/lib/hero-ranking"
 import { marketName } from "@aov/ui/lib/locale-text"
-import { usePublicHeroes, type PublicHero } from "@/lib/public-heroes"
-import { HeroFace } from "@/features/ranking/ranking-table"
 import { selectSkillTranslation, skillLabel } from "../../model/skills/hero-skills"
 import { draftHeroNotes } from "../../model/assessment/hero-notes-draft"
 import { HeroTraitsView } from "./hero-traits-view"
@@ -123,40 +121,10 @@ function useHeroRanking(heroId: string | undefined, enabled = true) {
   })
 }
 
-/** Another hero named by the figures, as a chip with its face that opens its page here. */
-function CounterChip({ heroId, code, hero }: { heroId: string | null; code: string; hero?: PublicHero }) {
-  const name = hero?.name ?? code
-  const body = (
-    <>
-      <HeroFace
-        code={code}
-        name={name}
-        heads={hero?.head ? new Map([[code, hero.head]]) : undefined}
-        className="size-7 rounded-full"
-      />
-      {name}
-    </>
-  )
-  const chip = "inline-flex min-h-9 items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-0.5 text-sm"
-  if (!heroId) return <span className={chip}>{body}</span>
-  return (
-    <Link
-      to={`/hero/${heroId}`}
-      className={cn(
-        chip,
-        "transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring outline-none",
-      )}
-    >
-      {body}
-    </Link>
-  )
-}
-
-/** The hero's row on the in-game ranking board, laid out as the Wiki's card: rates, figures, matchups and source. */
+/** The hero's row on the in-game ranking board as it was read: the game's own tier, rates, figures and source. */
 function RankingCard({ reading }: { reading: HeroRankingReading }) {
   const snapshot = reading.snapshot!
   const entry = reading.entry!
-  const heroes = usePublicHeroes((list) => new Map(list.map((hero) => [hero.code, hero])), !!entry.counters.length)
   const figures = rankingFigures(entry)
   const rates: [string, ReactNode][] = [
     ["Tỷ lệ thắng", rankingPercent(entry.winRate, "vi-VN")],
@@ -164,7 +132,7 @@ function RankingCard({ reading }: { reading: HeroRankingReading }) {
     ["Tỷ lệ cấm", rankingPercent(entry.banRate, "vi-VN")],
   ]
   // The tier leads, in the accent colour, when the board gives one.
-  if (entry.tier) rates.unshift(["Hạng sức mạnh", <span className="text-primary">{entry.tier}</span>])
+  if (entry.tier) rates.unshift(["Bậc trong game", <span className="text-primary">{entry.tier}</span>])
   // Two figures a row on a phone, as many as fit from there.
   const list = "grid grid-cols-2 gap-x-4 gap-y-2.5 @min-[560px]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]"
   return (
@@ -193,21 +161,6 @@ function RankingCard({ reading }: { reading: HeroRankingReading }) {
             </div>
           ))}
         </dl>
-      )}
-      {entry.counters.length > 0 && (
-        <div className="grid gap-2">
-          <p className="type-meta">Thắng nhiều hơn khi gặp</p>
-          <div className="flex flex-wrap gap-1.5">
-            {entry.counters.map((counter) => (
-              <CounterChip
-                key={counter.heroCode}
-                heroId={counter.heroId}
-                code={counter.heroCode}
-                hero={heroes.data?.get(counter.heroCode)}
-              />
-            ))}
-          </div>
-        </div>
       )}
       <p className="type-meta">
         <MetaFacts

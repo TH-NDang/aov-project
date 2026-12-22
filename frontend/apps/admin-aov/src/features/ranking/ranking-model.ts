@@ -2,7 +2,7 @@ import type { RankingDetail, RankingHero, RankingMetric, RankingRole, RankingVal
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { formatNumber, normalize, readerLocale } from "@/lib/text"
 
-export type MetricKind = "TIER" | "PERCENT" | "AMOUNT" | "HERO"
+export type MetricKind = "TIER" | "PERCENT" | "AMOUNT"
 
 export interface MetricInfo {
   metric: RankingMetric
@@ -27,27 +27,6 @@ export const METRICS: Record<RankingMetric, MetricInfo> = {
   },
   PICK_RATE: { metric: "PICK_RATE", label: "Tỷ lệ chọn", short: "Chọn", kind: "PERCENT", board: "RATES" },
   BAN_RATE: { metric: "BAN_RATE", label: "Tỷ lệ cấm", short: "Cấm", kind: "PERCENT", board: "RATES" },
-  COUNTER_1: {
-    metric: "COUNTER_1",
-    label: "Thắng nhiều khi gặp (1)",
-    short: "Khắc chế 1",
-    kind: "HERO",
-    board: "RATES",
-  },
-  COUNTER_2: {
-    metric: "COUNTER_2",
-    label: "Thắng nhiều khi gặp (2)",
-    short: "Khắc chế 2",
-    kind: "HERO",
-    board: "RATES",
-  },
-  COUNTER_3: {
-    metric: "COUNTER_3",
-    label: "Thắng nhiều khi gặp (3)",
-    short: "Khắc chế 3",
-    kind: "HERO",
-    board: "RATES",
-  },
   DAMAGE_DEALT: {
     metric: "DAMAGE_DEALT",
     label: "Sát thương mỗi trận",
@@ -67,7 +46,7 @@ export const METRICS: Record<RankingMetric, MetricInfo> = {
   ASSISTS: { metric: "ASSISTS", label: "Phụ", short: "Phụ", kind: "AMOUNT", board: "FIGURES" },
 }
 
-export const COUNTERS: RankingMetric[] = ["COUNTER_1", "COUNTER_2", "COUNTER_3"]
+const METRIC_ORDER = Object.keys(METRICS) as RankingMetric[]
 export const RATE_COLUMNS: RankingMetric[] = ["WIN_RATE", "PICK_RATE", "BAN_RATE"]
 export const FIGURE_COLUMNS: RankingMetric[] = ["DAMAGE_DEALT", "KILLS", "GOLD", "DAMAGE_TAKEN", "ASSISTS"]
 
@@ -166,7 +145,15 @@ export const DEFAULT_VIEW: RankingView = {
 }
 
 /** Larger numbers come first by default; the game's own order and tiers read from the top. */
-export const defaultDescending = (key: SortKey) => key !== "POSITION" && key !== "TIER" && METRICS[key]?.kind !== "HERO"
+export const defaultDescending = (key: SortKey) => key !== "POSITION" && key !== "TIER"
+
+/** The heroes with values still waiting for review, each with those values in column order. */
+export function waitingValues(detail: RankingDetail): { hero: RankingHero; metrics: RankingMetric[] }[] {
+  return detail.heroes.flatMap((hero) => {
+    const waiting = new Set(hero.values.filter((value) => value.needsReview).map((value) => value.metric))
+    return waiting.size ? [{ hero, metrics: METRIC_ORDER.filter((metric) => waiting.has(metric)) }] : []
+  })
+}
 
 export const needsReview = (row: RankingRow) => Object.values(row.values).some((value) => value?.needsReview)
 
@@ -224,8 +211,6 @@ export function parseNumber(text: string): number | null {
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null
   return Number(normalized)
 }
-
-const METRIC_ORDER = Object.keys(METRICS) as RankingMetric[]
 
 /**
  * The value an editor reviews after `current`: the next one still waiting, in the game's row order and column order,
