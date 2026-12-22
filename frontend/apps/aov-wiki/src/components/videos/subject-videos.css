@@ -122,6 +122,18 @@
   clip-path: var(--wiki-video-thumb-shape, none);
   transition: box-shadow 140ms;
 }
+/* TikTok gives no still: its dark tile with the two-colour mark in the corner, clear of the play mark. */
+.wiki-video-thumb-tiktok {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  padding: 6px;
+  background:
+    radial-gradient(circle at 20% 20%, rgb(37 244 238 / 0.2), transparent 50%),
+    radial-gradient(circle at 85% 80%, rgb(254 44 85 / 0.2), transparent 55%), #0b0b0f;
+  color: #fff;
+}
 .wiki-video-thumb[data-playing] .wiki-video-thumb-action {
   display: none;
 }

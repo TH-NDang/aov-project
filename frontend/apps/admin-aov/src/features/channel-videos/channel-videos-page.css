@@ -24,6 +24,14 @@
     align-content: start;
     min-width: 0;
   }
+  .cv-channels-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    min-width: 0;
+  }
   .cv-channels {
     display: grid;
     grid-auto-flow: column;
@@ -81,16 +89,24 @@
       grid-template-areas: "videos channels";
       align-items: start;
     }
+    /* With creators the channels outgrow the screen: the column keeps its place and its list scrolls. */
     .cv-layout-channels {
       position: sticky;
       top: 72px;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100dvh - 88px);
     }
     .cv-channels {
       grid-auto-flow: row;
       grid-auto-columns: auto;
-      margin-inline: 0;
-      padding: 0;
-      overflow: visible;
+      min-height: 0;
+      margin: -2px;
+      padding: 2px;
+      overflow-x: visible;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      scroll-snap-type: none;
     }
   }
 }

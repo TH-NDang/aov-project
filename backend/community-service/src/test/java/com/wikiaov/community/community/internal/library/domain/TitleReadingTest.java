@@ -122,4 +122,31 @@ class TitleReadingTest {
         assertThat(reading.heroes("X")).isEmpty();
         assertThat(reading.heroes(null)).isEmpty();
     }
+
+    @Test
+    void aCreatorsTitleIsATipWhenItTeachesHowToPlay() {
+        assertThat(TitleReading.tip("[Liên Quân] Mẹo Múa Veres Giỏi 🏆 Bí Kíp Đi Top Giúp Bạn Chơi Veres")).isTrue();
+        assertThat(TitleReading.tip("Dừng Ngay 3 Sai Lầm Này Nếu Bạn Không Muốn Nakroth Yếu Như 1 Con Lính !!!"))
+                .isTrue();
+        assertThat(TitleReading.tip("Tulen S2-2026 Liên Quân Mobile | Cách Chơi, Lên Đồ, Phù Hiệu, Bảng Ngọc"))
+                .isTrue();
+        assertThat(TitleReading.tip("Tại Sao Murad Là Sát Thủ Duy Nhất Không Cần Xuyên Giáp ?")).isTrue();
+        assertThat(TitleReading.tip("TOP.1 YENA | HƯỚNG DẪN COMBO CHUẨN JOYSTICK ĐÚNG CÁCH CHO YENA")).isTrue();
+
+        assertThat(TitleReading.tip("Bá Khí Vs Milkyway | Siêu Sao Đại Chiến")).isFalse();
+        assertThat(TitleReading.tip("Live 483: Kéo Rank S4-2026 Miễn Phí Ở Mọi Bậc Rank")).isFalse();
+        assertThat(TitleReading.tip("Tôi đánh giá Skin Tulen Thiên Cơ Bạch Trạch")).isFalse();
+        assertThat(TitleReading.tip("VUX MỘT NGÀY LEO RANK VỚI TẤT CẢ SKIN MURAD COMBO ẢO ẢNH TRẢM")).isFalse();
+        assertThat(TitleReading.tip("Highlight BME vs FW | AIC 2026 - Nhánh 2-1")).isFalse();
+        assertThat(TitleReading.tip("Zephys đi rừng và trận đấu khó khăn #lienquanmobile")).isFalse();
+    }
+
+    @Test
+    void aCreatorsTipIsAGuideWhileAnOfficialTitleKeepsItsWords() {
+        var title = "[Liên Quân] Mẹo Múa Flo Giỏi 🏅 Bí Kíp Đi Top";
+        assertThat(TitleReading.category(title, ChannelKind.CREATOR)).isEqualTo(LibraryCategory.GUIDE);
+        assertThat(TitleReading.category(title, ChannelKind.OFFICIAL)).isEqualTo(TitleReading.category(title));
+        assertThat(TitleReading.category("Bá Khí Vs Milkyway | Siêu Sao Đại Chiến", ChannelKind.CREATOR))
+                .isEqualTo(LibraryCategory.ESPORTS);
+    }
 }

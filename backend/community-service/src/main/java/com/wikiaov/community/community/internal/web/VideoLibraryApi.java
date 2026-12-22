@@ -11,6 +11,7 @@ import com.wikiaov.community.community.internal.library.application.LibraryViews
 import com.wikiaov.community.community.internal.library.application.LibraryViews.Overview;
 import com.wikiaov.community.community.internal.library.application.LibraryViews.RetagResult;
 import com.wikiaov.community.community.internal.library.application.LibraryViews.SyncReport;
+import com.wikiaov.community.community.internal.library.domain.ChannelKind;
 import com.wikiaov.community.community.internal.library.domain.LibraryCategory;
 import com.wikiaov.community.community.internal.library.domain.LibraryStatus;
 import com.wikiaov.community.community.internal.library.domain.VideoForm;
@@ -30,10 +31,12 @@ public interface VideoLibraryApi {
     /** The largest page of the Wiki's list. */
     int MAX_PUBLIC_SIZE = 48;
 
-    @Operation(operationId = "videoLibraryApi_videos", summary = "Videos of official channels", description = "Public. Published long videos and Shorts of the official channels the library reads (ADR-047), newest first. `form` is `VIDEO` or `SHORT`; `heroId` keeps the videos tagged with that hero; with a form of a hero as `heroId`, `holderId` (the hero holding it, ADR-024) also keeps the videos tagged with that hero, which do not say which form; `channel` is a YouTube channel id; `q` searches titles.")
+    @Operation(operationId = "videoLibraryApi_videos", summary = "Videos of the library", description = "Public. Published long videos and Shorts of the channels the library reads (ADR-047), newest first. `form` is `VIDEO` or `SHORT`; `heroId` keeps the videos tagged with that hero; with a form of a hero as `heroId`, `holderId` (the hero holding it, ADR-024) also keeps the videos tagged with that hero, which do not say which form; `channel` is a YouTube channel id; `kind` is `OFFICIAL` or `CREATOR` (creators' tips, ADR-057), and without `kind` or `channel` only official channels are listed; `q` searches titles.")
     ResponseEntity<PageSlice<LibraryVideo>> videos(VideoForm form, LibraryCategory category, UUID heroId,
             @Parameter(description = "With `heroId` a form: the hero holding it, whose videos are kept too.") UUID holderId,
-            String channel, @Parameter(description = "Words of the title.") String q, @Min(0) int page,
+            String channel,
+            @Parameter(description = "Kind of channel; official only when left out without a channel.") ChannelKind kind,
+            @Parameter(description = "Words of the title.") String q, @Min(0) int page,
             @Min(1) @Max(MAX_PUBLIC_SIZE) int size);
 
     @Operation(operationId = "videoLibraryApi_overview", summary = "Start of the video library", description = "Public. The channels, the 12 newest Shorts and the 8 newest long videos of every category that has some, with totals. Kept two minutes.")
@@ -44,7 +47,8 @@ public interface VideoLibraryApi {
 
     @Operation(operationId = "videoLibraryApi_adminVideos", summary = "Videos of the library for editors", description = "Admin (`tournament:read`). Every video whatever its status; recordings of live broadcasts only with `form=LIVE`. `untagged=true` keeps those with no hero.")
     PageSlice<AdminVideo> adminVideos(LibraryStatus status, VideoForm form, LibraryCategory category, UUID heroId,
-            boolean untagged, String channel, String q, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+            boolean untagged, String channel, ChannelKind kind, String q, @Min(0) int page,
+            @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
     @Operation(operationId = "videoLibraryApi_update", summary = "Change a video of the library", description = "Admin (`tournament:write`; changing `status` also `tournament:publish`). A field left out stays; a category or heroes set here are kept when titles are read again, `automatic: true` hands both back to the title. `LIBRARY_CONFLICT` when `expectedVersion` is old.")
     AdminVideo update(UUID id, VideoEdit edit);
@@ -58,10 +62,10 @@ public interface VideoLibraryApi {
     @Operation(operationId = "videoLibraryApi_channels", summary = "Channels the library reads", description = "Admin (`tournament:read`). Each channel with how far reading it got, its last error and how many of its videos are in each state.")
     List<AdminChannel> channels();
 
-    @Operation(operationId = "videoLibraryApi_addChannel", summary = "Read another channel", description = "Admin (`tournament:publish`). Any link YouTube gives a channel; a handle costs one Data API unit. Its videos come in with the next run.")
+    @Operation(operationId = "videoLibraryApi_addChannel", summary = "Read another channel", description = "Admin (`tournament:publish`). Any link YouTube gives a channel; a handle costs one Data API unit. Its videos come in with the next run. `kind` `CREATOR` reads a creator's channel for its tips on heroes, which wait as drafts (ADR-057); official by default.")
     AdminChannel addChannel(NewChannel input);
 
-    @Operation(operationId = "videoLibraryApi_updateChannel", summary = "Turn a channel on or off", description = "Admin (`tournament:publish`). `enabled` says whether the channel is read; `autoPublish` whether its new videos go on the Wiki at once or wait as drafts.")
+    @Operation(operationId = "videoLibraryApi_updateChannel", summary = "Turn a channel on or off", description = "Admin (`tournament:publish`). `enabled` says whether the channel is read; `autoPublish` whether its new videos go on the Wiki at once or wait as drafts; `kind`, when given, whether it is official or a creator's.")
     AdminChannel updateChannel(UUID id, ChannelEdit edit);
 
     @Operation(operationId = "videoLibraryApi_sync", summary = "Read a channel now", description = "Admin (`tournament:publish`). New uploads and the next pages of the back catalogue, as the background run does. `LIBRARY_UNAVAILABLE` when the Data API is off.")

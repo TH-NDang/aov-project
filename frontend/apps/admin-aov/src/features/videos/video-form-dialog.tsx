@@ -20,7 +20,7 @@ import { errorMessage } from "@/lib/api/errors"
 import { usePublicationOverview } from "../publishing/api/publication-overview"
 import { SubjectPicker } from "./subject-picker"
 import { VideoPlayerDialog } from "./video-player-dialog"
-import { lookupYoutubeVideo, videoApi, videoKeys } from "./video-api"
+import { lookupTikTokVideo, lookupYoutubeVideo, videoApi, videoKeys } from "./video-api"
 import {
   capabilityFor,
   isWebLink,
@@ -46,6 +46,7 @@ export function VideoFormDialog({
   initialSubject,
   onClose,
   showHero = false,
+  tikTok = false,
 }: {
   open: boolean
   video: AdminVideo | null
@@ -53,6 +54,8 @@ export function VideoFormDialog({
   initialSubject: VideoSubject | null
   onClose: () => void
   showHero?: boolean
+  /** Words for adding a hero's TikTok tip (ADR-057): the form itself is the same. */
+  tikTok?: boolean
 }) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -64,6 +67,7 @@ export function VideoFormDialog({
           initialSubject={initialSubject}
           onClose={onClose}
           showHero={showHero}
+          tikTok={tikTok}
         />
       </DialogContent>
     </Dialog>
@@ -76,12 +80,14 @@ function VideoForm({
   initialSubject,
   onClose,
   showHero,
+  tikTok,
 }: {
   video: AdminVideo | null
   subjects: readonly VideoSubject[]
   initialSubject: VideoSubject | null
   onClose: () => void
   showHero: boolean
+  tikTok: boolean
 }) {
   const cache = useQueryClient()
   const actor = useSession().actor
@@ -125,6 +131,22 @@ function VideoForm({
     })
     return () => controller.abort()
   }, [preview.videoId, titleEdited])
+
+  // A full TikTok link fills them the same way from TikTok's own answer.
+  const tikTokLink = preview.source?.provider === "TIKTOK" && preview.playable ? preview.source.url : null
+  useEffect(() => {
+    if (!tikTokLink) return
+    const controller = new AbortController()
+    setLookingUp(true)
+    void lookupTikTokVideo(tikTokLink, controller.signal).then((found) => {
+      if (controller.signal.aborted) return
+      setLookingUp(false)
+      if (!found) return
+      setTitle((current) => (titleEdited ? current : found.title.slice(0, 300)))
+      setChannelName((current) => current || found.channelName.slice(0, 120))
+    })
+    return () => controller.abort()
+  }, [tikTokLink, titleEdited])
 
   useEffect(() => {
     if (preview.startSeconds) setStart(formatClock(preview.startSeconds))
@@ -171,10 +193,11 @@ function VideoForm({
   return (
     <form onSubmit={submit} className="grid gap-4">
       <DialogHeader>
-        <DialogTitle>{video ? "Sửa video" : "Thêm video"}</DialogTitle>
+        <DialogTitle>{video ? "Sửa video" : tikTok ? "Thêm video TikTok" : "Thêm video"}</DialogTitle>
         <DialogDescription>
-          Dán liên kết YouTube, Facebook, TikTok, Twitch hoặc tệp video để phát ngay trên wiki. Trang khác sẽ mở ở tab
-          mới.
+          {tikTok
+            ? "Dán liên kết video mẹo trên TikTok rồi chọn tướng. Loại Cách chơi cơ bản và Combo & nâng cao hiện ở tab Mẹo hay."
+            : "Dán liên kết YouTube, Facebook, TikTok, Twitch hoặc tệp video để phát ngay trên wiki. Trang khác sẽ mở ở tab mới."}
         </DialogDescription>
       </DialogHeader>
 
@@ -184,7 +207,7 @@ function VideoForm({
           <Input
             autoFocus={!video}
             inputMode="url"
-            placeholder="https://www.youtube.com/watch?v=…"
+            placeholder={tikTok ? "https://www.tiktok.com/@kenh/video/…" : "https://www.youtube.com/watch?v=…"}
             value={url}
             onChange={(event) => setUrl(event.target.value)}
             aria-invalid={!!url.trim() && !validLink}
@@ -204,7 +227,8 @@ function VideoForm({
           )}
           {lookingUp && (
             <span className="type-meta flex items-center gap-1">
-              <Loader2 className="size-3.5 animate-spin" /> Đang lấy tiêu đề từ YouTube…
+              <Loader2 className="size-3.5 animate-spin" /> Đang lấy tiêu đề từ{" "}
+              {preview.source?.provider === "TIKTOK" ? "TikTok" : "YouTube"}…
             </span>
           )}
         </label>

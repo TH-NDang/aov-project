@@ -1,8 +1,12 @@
-import type { LibraryForm, LibraryStatus } from "@aov/ui/lib/video-library"
+import type { LibraryChannelKind, LibraryForm, LibraryStatus } from "@aov/ui/lib/video-library"
 
 export const STATUS_NAMES: Record<LibraryStatus, string> = { PUBLISHED: "Đang hiện", HIDDEN: "Đã ẩn", DRAFT: "Nháp" }
 
 export const FORM_NAMES: Record<LibraryForm, string> = { VIDEO: "Video", SHORT: "Shorts", LIVE: "Phát trực tiếp" }
+
+export const KIND_NAMES: Record<LibraryChannelKind, string> = { OFFICIAL: "Chính thức", CREATOR: "Nhà sáng tạo" }
+
+export const CHANNEL_KINDS: LibraryChannelKind[] = ["OFFICIAL", "CREATOR"]
 
 /** The reason a channel's last reading stopped, in the editors' words where the server's is a known one. */
 export function readingError(text: string) {

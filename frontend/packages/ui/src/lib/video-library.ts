@@ -8,6 +8,9 @@ export type LibraryStatus = "PUBLISHED" | "DRAFT" | "HIDDEN"
 export type LibraryCategory =
   "HIGHLIGHT" | "GUIDE" | "HERO" | "SKIN" | "LORE" | "UPDATE" | "ESPORTS" | "EVENT" | "OTHER"
 
+/** Who runs a channel: the game's own channels, or a creator whose tips on heroes the Wiki shows apart (ADR-057). */
+export type LibraryChannelKind = "OFFICIAL" | "CREATOR"
+
 /** A channel the library reads; `pageCode` names its published Stream page, when it has one. */
 export interface LibraryChannel {
   id: string
@@ -16,6 +19,7 @@ export interface LibraryChannel {
   avatarUrl: string | null
   pageCode: string | null
   url: string
+  kind: LibraryChannelKind
 }
 
 /** A video the Wiki shows; `id` is its YouTube id. */

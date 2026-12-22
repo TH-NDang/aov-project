@@ -17,7 +17,7 @@ import "./official-video-card.css"
 /** At most this many hero faces sit on a picture; more would cover it. */
 const FACES = 3
 
-function Faces({ faces }: { faces: HeroFace[] }) {
+export function Faces({ faces }: { faces: HeroFace[] }) {
   if (!faces.length) return null
   return (
     <span className="wiki-ov-faces" aria-hidden="true">
@@ -99,10 +99,13 @@ export function OfficialVideoCard({
 export function OfficialShortCard({
   video,
   faces,
+  showChannel,
   onOpen,
 }: {
   video: LibraryVideo
   faces: HeroFace[]
+  /** Names the channel above the views, where the Shorts come from many creators (ADR-057). */
+  showChannel?: boolean
   onOpen: (video: LibraryVideo) => void
 }) {
   const { locale } = useWikiContext()
@@ -127,6 +130,7 @@ export function OfficialShortCard({
       <Faces faces={faces} />
       <span className="wiki-ov-short-text">
         <span className="wiki-ov-short-title">{libraryTitle(video)}</span>
+        {showChannel && <span className="wiki-ov-short-channel">{video.channel.title}</span>}
         {views && <span className="wiki-ov-short-views">{views}</span>}
       </span>
     </button>

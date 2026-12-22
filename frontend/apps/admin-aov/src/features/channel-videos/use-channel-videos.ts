@@ -16,6 +16,7 @@ import {
   channelVideoApi,
   channelVideoKeys,
   type ChannelVideo,
+  type ChannelEdit,
   type ChannelVideoEdit,
   type ChannelVideoFilter,
   type LibraryChannelState,
@@ -106,17 +107,15 @@ export function useChannelVideoActions() {
     meta: { silent: true },
   })
   const setChannel = useMutation({
-    mutationFn: ({
-      channel,
-      edit,
-    }: {
-      channel: LibraryChannelState
-      edit: { enabled: boolean; autoPublish: boolean }
-    }) => channelVideoApi.updateChannel(channel, edit),
-    onSuccess: (saved) =>
+    mutationFn: ({ channel, edit }: { channel: LibraryChannelState; edit: ChannelEdit }) =>
+      channelVideoApi.updateChannel(channel, edit),
+    onSuccess: (saved, { channel }) => {
       cache.setQueryData<LibraryChannelState[]>(channelVideoKeys.channels, (channels) =>
-        channels?.map((channel) => (channel.id === saved.id ? saved : channel)),
-      ),
+        channels?.map((item) => (item.id === saved.id ? saved : item)),
+      )
+      // The list may be filtered by the kind of channel.
+      if (saved.kind !== channel.kind) void cache.invalidateQueries({ queryKey: channelVideoKeys.lists })
+    },
     meta: { silent: true },
   })
 

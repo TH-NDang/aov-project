@@ -6,22 +6,56 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { SlideRow } from "../../../components/slide-row"
 import { libraryHeroQuery } from "../../../lib/library-api"
-import { useHeroVideos, VideoGallery } from "../../../components/videos/subject-videos"
-import { OfficialShortCard, OfficialVideoCard } from "../../../components/official-videos/official-video-card"
+import { useHeroVideos, useVideoParam, VideoGallery } from "../../../components/videos/subject-videos"
+import { canPlayHere } from "../../../components/videos/video-player"
+import { VideoTheater } from "../../../components/videos/video-theater"
+import type { PublicVideo } from "../../../components/videos/video-model"
+import { SocialPlatformIcon } from "@aov/ui/components/social-platform-icon"
+import { Faces, OfficialShortCard, OfficialVideoCard } from "../../../components/official-videos/official-video-card"
 import { OfficialVideoTheater } from "../../../components/official-videos/official-theater"
 import { ShortsPlayer } from "../../../components/official-videos/shorts-player"
 import { facesOf, useHeroFaces, type HeroFace } from "../../../components/official-videos/use-hero-faces"
 import { useOpenedVideo } from "../../../components/official-videos/use-opened-video"
 import { ArtVideoCard } from "../../../components/videos/art-video-card"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { filledShelves, heroShelves, SHELF_NAMES, type VideoShelf } from "../model/hero-video-shelves"
+import { filledShelves, heroShelves, isTikTokTip, SHELF_NAMES, type VideoShelf } from "../model/hero-video-shelves"
 import type { Handbook } from "./hero-handbook"
 import "./hero-video-hub.css"
 
 /** The hero's videos by shelf: the official channels' newest of each kind, and how many each shelf stands for. */
-function useHeroLibrary(heroId: string, wikiCount: number, holderId?: string) {
+function useHeroLibrary(heroId: string, wikiCount: number, tikTokCount: number, holderId?: string) {
   const query = useQuery(libraryHeroQuery(heroId, holderId))
-  return heroShelves(query.data, wikiCount)
+  return heroShelves(query.data, wikiCount, tikTokCount)
+}
+
+/**
+ * A TikTok tip an editor pasted (ADR-057). TikTok gives no still to keep, so the card shows its mark, the title and the
+ * channel; a link TikTok does not let the page play opens on TikTok.
+ */
+function TikTokTipCard({ video, faces, onOpen }: { video: PublicVideo; faces: HeroFace[]; onOpen: () => void }) {
+  const playable = canPlayHere(video)
+  const body = (
+    <>
+      <span className="wiki-hero-vh-tiktok-mark" aria-hidden="true">
+        <SocialPlatformIcon url={video.url} size={40} />
+      </span>
+      <Faces faces={faces} />
+      <span className="wiki-ov-short-text">
+        <span className="wiki-ov-short-title">{video.title}</span>
+        {video.channelName && <span className="wiki-ov-short-channel">{video.channelName}</span>}
+        <span className="wiki-ov-short-views">TikTok</span>
+      </span>
+    </>
+  )
+  return playable ? (
+    <button type="button" className="wiki-ov-short wiki-hero-vh-tiktok" data-video-card={video.id} onClick={onOpen}>
+      {body}
+    </button>
+  ) : (
+    <a className="wiki-ov-short wiki-hero-vh-tiktok" href={video.url} target="_blank" rel="noreferrer">
+      {body}
+    </a>
+  )
 }
 
 /** A row of cards; when the channels hold more than it shows, its last tile leads to the rest in the video library. */
@@ -32,6 +66,7 @@ function Rail({
   shape,
   label,
   faces,
+  showCategory = true,
   onOpen,
 }: {
   videos: readonly LibraryVideo[]
@@ -40,6 +75,8 @@ function Rail({
   shape: "wide" | "tall"
   label: string
   faces: Map<string, HeroFace>
+  /** Off where every card is of one category, such as the creators' tips; their Shorts then name the channel. */
+  showCategory?: boolean
   onOpen: (video: LibraryVideo) => void
 }) {
   const text = useWikiText()
@@ -49,9 +86,19 @@ function Rail({
       {videos.map((video) => (
         <li key={video.id}>
           {shape === "tall" ? (
-            <OfficialShortCard video={video} faces={facesOf(faces, video.heroIds)} onOpen={onOpen} />
+            <OfficialShortCard
+              video={video}
+              faces={facesOf(faces, video.heroIds)}
+              showChannel={!showCategory}
+              onOpen={onOpen}
+            />
           ) : (
-            <OfficialVideoCard video={video} faces={facesOf(faces, video.heroIds)} showCategory onOpen={onOpen} />
+            <OfficialVideoCard
+              video={video}
+              faces={facesOf(faces, video.heroIds)}
+              showCategory={showCategory}
+              onOpen={onOpen}
+            />
           )}
         </li>
       ))}
@@ -71,9 +118,9 @@ function Rail({
 }
 
 /**
- * Every video of the hero in one section: the official channels' spotlights and guides first, then their Shorts and
- * other videos, then the videos the Wiki's editors picked, one tab each. Every player stays mounted, so a shortcut
- * elsewhere on the page or a shared link opens its video whichever tab is showing.
+ * Every video of the hero in one section: the official channels' spotlights and guides first, then the creators' tips
+ * (ADR-057), then the official Shorts and other videos, then the videos the Wiki's editors picked, one tab each. Every
+ * player stays mounted, so a shortcut elsewhere on the page or a shared link opens its video whichever tab is showing.
  */
 export function HeroVideoHub({
   heroId,
@@ -91,8 +138,12 @@ export function HeroVideoHub({
   const text = useWikiText()
   const ids = useId()
   const faces = useHeroFaces()
-  const wiki = handbook.videos.general
-  const library = useHeroLibrary(heroId, wiki.length, holderId)
+  const wiki = handbook.videos.general.filter((video) => !isTikTokTip(video))
+  const tikToks = handbook.videos.general.filter(isTikTokTip)
+  const library = useHeroLibrary(heroId, wiki.length, tikToks.length, holderId)
+  const videoParam = useVideoParam()
+  const tikTokPlaylist = tikToks.filter(canPlayHere)
+  const tikTokPlaying = tikTokPlaylist.find((video) => video.id === videoParam.id) ?? null
   const short = useOpenedVideo("short")
   const watch = useOpenedVideo("watch")
   const { counts } = library
@@ -119,7 +170,7 @@ export function HeroVideoHub({
         <h2 id="hero-videos-title">
           {text("Video", "Videos")} <small>{library.total}</small>
         </h2>
-        {library.total > counts.WIKI && (
+        {library.total - counts.TIPS > counts.WIKI && (
           <Link className="wiki-hero-vh-all" to={libraryPath()}>
             {text("Thư viện video", "Video library")}
             <WikiIcon name="chevronRight" size={14} />
@@ -163,6 +214,49 @@ export function HeroVideoHub({
             faces={faces}
             onOpen={(video) => watch.open(video.id)}
           />
+        </div>
+      )}
+      {counts.TIPS > 0 && (
+        <div {...panel("TIPS")}>
+          {library.tips.length > 0 && (
+            <Rail
+              videos={library.tips}
+              count={library.tips.length}
+              rest={libraryPath()}
+              shape="wide"
+              label={`${text(...SHELF_NAMES.TIPS)}: ${heroName}`}
+              faces={faces}
+              showCategory={false}
+              onOpen={(video) => watch.open(video.id)}
+            />
+          )}
+          {/* Shorts and TikTok videos share one row of tall cards; each plays in its own player. */}
+          {library.tipShorts.length + tikToks.length > 0 && (
+            <SlideRow
+              as="ul"
+              row={{
+                className: "wiki-hero-vh-rail",
+                "data-shape": "tall",
+                "aria-label": `${text("Shorts và TikTok mẹo", "Tip Shorts and TikToks")}: ${heroName}`,
+              }}
+            >
+              {library.tipShorts.map((video) => (
+                <li key={video.id}>
+                  <OfficialShortCard
+                    video={video}
+                    faces={facesOf(faces, video.heroIds)}
+                    showChannel
+                    onOpen={() => short.open(video.id)}
+                  />
+                </li>
+              ))}
+              {tikToks.map((video) => (
+                <li key={video.id}>
+                  <TikTokTipCard video={video} faces={facesOf(faces, [heroId])} onOpen={() => videoParam.open(video)} />
+                </li>
+              ))}
+            </SlideRow>
+          )}
         </div>
       )}
       {counts.SHORTS > 0 && (
@@ -219,6 +313,32 @@ export function HeroVideoHub({
         onSelect={watch.select}
         onClose={watch.close}
       />
+      {/* The tips play apart from the official videos: each player opens only the videos of its own list. */}
+      <ShortsPlayer
+        shorts={library.tipShorts}
+        openId={short.id}
+        faces={faces}
+        hasMore={false}
+        onMore={() => undefined}
+        onSelect={short.select}
+        onClose={short.close}
+      />
+      <OfficialVideoTheater
+        videos={library.tips}
+        openId={watch.id}
+        heading={heroName}
+        byChannel
+        onSelect={watch.select}
+        onClose={watch.close}
+      />
+      <VideoTheater
+        video={tikTokPlaying}
+        playlist={tikTokPlaylist}
+        heading={heroName}
+        label={(video) => video.channelName ?? "TikTok"}
+        onSelect={videoParam.select}
+        onClose={videoParam.close}
+      />
     </section>
   )
 }
@@ -238,7 +358,8 @@ export function HeroSpotlight({ heroId, holderId }: { heroId: string; holderId?:
   const text = useWikiText()
   const compact = usePageLayout() === "compact"
   const { general } = useHeroVideos(heroId)
-  const library = useHeroLibrary(heroId, general.length, holderId)
+  const tikToks = general.filter(isTikTokTip).length
+  const library = useHeroLibrary(heroId, general.length - tikToks, tikToks, holderId)
   const watch = useOpenedVideo("watch")
   const spotlight = library.spotlight
   if (!spotlight) return null

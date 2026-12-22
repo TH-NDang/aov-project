@@ -188,6 +188,13 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
+.wiki-ov-short-channel {
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  color: rgb(255 255 255 / 0.92);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .wiki-ov-short-views {
   font: 400 0.75rem/1rem var(--wiki-font-reading);
   color: rgb(255 255 255 / 0.8);

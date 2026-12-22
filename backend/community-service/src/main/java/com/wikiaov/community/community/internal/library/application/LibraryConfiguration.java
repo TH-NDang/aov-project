@@ -35,9 +35,10 @@ class LibraryConfiguration {
     }
 
     @Bean
-    TitleRereading titleRereading(LibraryVideoRepository videos, HeroNames heroNames,
-            PlatformTransactionManager transactions, LibraryCache cache) {
-        return new TitleRereading(videos, heroNames, new TransactionTemplate(transactions), cache, Clock.systemUTC());
+    TitleRereading titleRereading(LibraryVideoRepository videos, VideoChannelRepository channels,
+            HeroNames heroNames, PlatformTransactionManager transactions, LibraryCache cache) {
+        return new TitleRereading(videos, channels, heroNames, new TransactionTemplate(transactions), cache,
+                Clock.systemUTC());
     }
 
     @Bean

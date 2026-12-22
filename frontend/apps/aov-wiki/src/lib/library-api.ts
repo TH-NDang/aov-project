@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
-import type { LibraryCategory, LibraryOverview, LibraryVideo } from "@aov/ui/lib/video-library"
+import type { LibraryCategory, LibraryChannelKind, LibraryOverview, LibraryVideo } from "@aov/ui/lib/video-library"
 import { communityGet, type WikiPage } from "./wiki-api"
 
 /** What the reader narrowed the library to; an absent field keeps every video. */
@@ -10,6 +10,8 @@ export interface LibraryFilter {
   heroId?: string
   /** With a form as the hero, the hero holding it: its videos name the hero without the form (ADR-024). */
   holderId?: string
+  /** Creators' tips instead of the official channels, which the library lists when this is left out (ADR-057). */
+  kind?: LibraryChannelKind
 }
 
 export interface LibraryPage extends WikiPage<LibraryVideo> {
@@ -29,6 +31,7 @@ export const libraryKeys = {
       filter.category ?? "",
       filter.heroId ?? "",
       filter.holderId ?? "",
+      filter.kind ?? "",
     ] as const,
   hero: (heroId: string, holderId?: string) => [...libraryKeys.all, "hero", heroId, holderId ?? ""] as const,
   one: (youtubeId: string) => [...libraryKeys.all, "one", youtubeId] as const,
@@ -52,6 +55,7 @@ function listPath(filter: LibraryFilter, page: number, size: number) {
   if (filter.category) query.set("category", filter.category)
   if (filter.heroId) query.set("heroId", filter.heroId)
   if (filter.heroId && filter.holderId) query.set("holderId", filter.holderId)
+  if (filter.kind) query.set("kind", filter.kind)
   return `/videos?${query}`
 }
 
@@ -66,21 +70,26 @@ export const libraryListQuery = (filter: LibraryFilter) =>
     retry: 1,
   })
 
+/** How many of the creators' tips on one hero its page reads, long videos and Shorts together. */
+export const HERO_TIPS = 24
+
 /**
  * What the hero's page shows of the library for one hero: the newest Shorts and videos, and apart from them the
- * channel's videos about the hero itself (spotlights, new hero videos) and its guides, which the newest ones can bury.
+ * channel's videos about the hero itself (spotlights, new hero videos) and its guides, which the newest ones can bury;
+ * and the creators' tips on the hero (ADR-057).
  */
 export const libraryHeroQuery = (heroId: string, holderId?: string) =>
   queryOptions({
     queryKey: libraryKeys.hero(heroId, holderId),
     queryFn: async ({ signal }) => {
-      const [shorts, videos, spotlights, guides] = await Promise.all([
+      const [shorts, videos, spotlights, guides, tips] = await Promise.all([
         communityGet<LibraryPage>(listPath({ form: "SHORT", heroId, holderId }, 0, 12), signal),
         communityGet<LibraryPage>(listPath({ form: "VIDEO", heroId, holderId }, 0, 8), signal),
         communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "HERO", heroId, holderId }, 0, 4), signal),
         communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "GUIDE", heroId, holderId }, 0, 8), signal),
+        communityGet<LibraryPage>(listPath({ kind: "CREATOR", heroId, holderId }, 0, HERO_TIPS), signal),
       ])
-      return { shorts, videos, spotlights, guides }
+      return { shorts, videos, spotlights, guides, tips }
     },
     staleTime: 120_000,
     retry: 1,

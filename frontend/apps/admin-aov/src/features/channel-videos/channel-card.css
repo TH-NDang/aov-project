@@ -35,6 +35,23 @@
     background: var(--aov-sunken);
     color: var(--muted-foreground);
   }
+  /* Whose channel it is, quieter than how its reading goes. */
+  .cv-channel-kind {
+    flex: none;
+    height: 18px;
+    padding: 0 7px;
+    border-radius: var(--aov-radius-pill);
+    background: var(--aov-sunken);
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+  .cv-channel-kind[data-kind="creator"] {
+    background: var(--aov-accent-soft);
+    color: var(--aov-accent);
+  }
   .cv-channel[data-filtering] {
     box-shadow: 0 0 0 2px var(--aov-accent-soft);
   }
