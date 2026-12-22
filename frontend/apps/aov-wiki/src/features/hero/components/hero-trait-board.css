@@ -1,6 +1,6 @@
 /*
- * What the kit gives (`HeroTraitBoard`): a trait a row, an ability a column under its picture, a mark where the two meet
- * in the colour of the trait's group.
+ * What the kit gives (`HeroTraitBoard`): a trait a row, an ability a column under its picture, a mark where the two meet.
+ * Icons and marks carry no colour of their own, so the words lead.
  */
 .wiki-trait-board {
   display: grid;
@@ -61,7 +61,7 @@
 }
 .wiki-trait-open > svg {
   flex: none;
-  color: var(--wiki-trait-colour);
+  color: var(--aov-muted);
 }
 .wiki-trait-name {
   font: var(--wiki-type-category);
@@ -79,7 +79,7 @@
   width: 100%;
   min-height: var(--wiki-trait-row);
   place-items: center;
-  color: var(--wiki-trait-colour);
+  color: var(--aov-text-soft);
   cursor: pointer;
 }
 .wiki-trait-whole {
@@ -91,7 +91,8 @@
     background: color-mix(in srgb, var(--aov-surface) 70%, transparent);
   }
   .wiki-trait-mark:hover {
-    background: color-mix(in srgb, var(--wiki-trait-colour) 14%, transparent);
+    background: color-mix(in srgb, var(--aov-text) 8%, transparent);
+    color: var(--aov-text);
   }
 }
 @media (max-width: 899.98px) {

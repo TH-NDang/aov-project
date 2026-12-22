@@ -694,7 +694,7 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   lại (`skill-upgrade-card.tsx`) viết tiếp ngay dưới sau một đường kẻ mảnh, hoặc cạnh chiêu gốc khi khung đọc rộng từ
   720px. Biến thể có nhãn loại, dòng "Dùng được khi", chip số đổi, chữ khác chiêu gốc được tô (`<mark>`); bảng cấp của nó chỉ có các
   dòng khác chiêu gốc, giá trị cũ bị gạch, các thông số còn lại gộp thành một dòng "Giống: …".
-- Đặc tính trên từng chiêu (`skill-trait-tags.tsx`) là chữ sau icon của nhóm, không khung, không dấu chấm. Ghi chú của
+- Đặc tính trên từng chiêu (`skill-trait-tags.tsx`) là chữ sau icon của nhóm, icon màu xám như mọi biểu tượng nhỏ, không khung, không dấu chấm. Ghi chú của
   biên tập viên chỉ đứng cạnh tên khi ngắn (tối đa 28 ký tự) và không nhắc lại hồi chiêu đã có ngay trên; ghi chú đầy đủ
   nằm trong thẻ mở ra khi bấm, cùng các tướng có chung đặc tính.
 - Mục Đặc tính dưới bộ kỹ năng (`hero-trait-board.tsx`) là một bảng: mỗi đặc tính một hàng, mỗi kỹ năng một cột, ô có dấu

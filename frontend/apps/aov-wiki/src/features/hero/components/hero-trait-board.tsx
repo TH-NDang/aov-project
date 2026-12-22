@@ -64,7 +64,7 @@ export function HeroTraitBoard({ hero, onOpenSkill }: BoardProps) {
             // The parts of the note that name no ability say something of the whole kit, such as what it spends.
             const note = traitSkillNotes(trait.detail, named).rest
             return (
-              <tr key={trait.code} data-trait-group={trait.group}>
+              <tr key={trait.code}>
                 <th scope="row">
                   <TraitHeroes code={trait.code} heroId={hero.id} of={trait.of} note={note}>
                     <button type="button" className="wiki-trait-open">

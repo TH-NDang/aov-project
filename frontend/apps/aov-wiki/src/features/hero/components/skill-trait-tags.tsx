@@ -49,7 +49,7 @@ export function SkillTraitTags({
         const full = traitSkillNotes(tag.detail, named).skills.find((entry) => entry.skillKey === skill.skillKey)?.note
         const note = shortNote(name, full)
         return (
-          <li key={tag.code} data-trait-group={tag.group}>
+          <li key={tag.code}>
             <TraitHeroes code={tag.code} heroId={heroId} of={tag.of} note={full}>
               <button type="button">
                 <Icon size={16} />

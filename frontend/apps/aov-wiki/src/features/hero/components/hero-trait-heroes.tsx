@@ -118,7 +118,6 @@ export function TraitHeroes({
       <PopoverContent
         drawerTitle={name}
         className="wiki-trait-heroes"
-        data-trait-group={info.group}
         align="start"
         sideOffset={8}
         collisionPadding={12}
