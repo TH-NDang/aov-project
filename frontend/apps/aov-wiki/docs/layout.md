@@ -206,8 +206,12 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - Trạng thái lọc lưu trên URL: `role`, `position`, `difficulty` (`EASY`, `MEDIUM`, `HARD`) và `changed` (`CHANGED`) là các giá trị phân cách bằng dấu phẩy, ví dụ `/hero?role=WARRIOR&position=TOP,JUNGLE`. Trong cùng nhóm chỉ cần khớp một lựa chọn; giữa các nhóm phải đồng thời khớp. Địa chỉ cũ có `q` mở ô tìm chung với từ khóa đó.
 - Thẻ tướng (`hero-card.tsx`) ưu tiên ảnh `PORTRAIT` thật, dùng `HEAD` nếu thiếu hoặc lỗi chân dung, rồi mới dùng chỗ giữ
   chỗ. Ảnh dọc tỉ lệ 4:5 trên nền thẻ, không viền; tên, vai trò và vị trí nằm dưới ảnh: vai trò ghi chữ khi thẻ đủ rộng,
-  chỉ còn icon khi hẹp; vị trí luôn là icon. Lưới 7 cột, 6 cột dưới 1100px, 5 cột trên compact, 4 cột dưới 720px, 3 cột
-  dưới 480px. Toàn bộ thẻ mở chi tiết và giữ đường dẫn bộ lọc để quay về; nguồn ảnh mở từ nút nhỏ trên thẻ.
+  chỉ còn icon khi hẹp; vị trí luôn là icon. Tên không bao giờ ngắt giữa chữ và nằm trên một dòng: icon vị trí đứng cạnh
+  tên khi đủ chỗ, không đủ thì xuống cuối dòng vai trò (Superman, The Flash); tên dài hơn cả thẻ (Wonder Woman, hai dạng
+  Flowborn) thu nhỏ theo số chữ cái, không dưới 12px, chỉ thẻ rất hẹp trên điện thoại mới xuống dòng giữa hai từ. Khi
+  dòng dưới là giá hay ngày ra mắt thì icon vị trí không đủ chỗ sẽ ẩn. Lưới 7 cột, 6 cột dưới 1100px, 5 cột trên
+  compact, 4 cột dưới 720px, 3 cột dưới 480px. Toàn bộ thẻ mở chi tiết và giữ đường dẫn bộ lọc để quay về; nguồn ảnh mở
+  từ nút nhỏ trên thẻ.
 - Tướng có vẻ ngoài nhiều trạng thái (hai bản nam, nữ của mỗi dạng Flowborn) hiện lần lượt các trạng thái trên thẻ, cả thẻ
   trang phục có trạng thái (`components/art-states.tsx`, ADR-056): giữ 4,3 giây với vạch đầy dần và tên trạng thái ở góc
   trên bên trái, rồi lau chéo 1,4 giây sau một mép vàng. Dừng khi trỏ chuột hay focus, khi thẻ ra khỏi màn hình, khi tab

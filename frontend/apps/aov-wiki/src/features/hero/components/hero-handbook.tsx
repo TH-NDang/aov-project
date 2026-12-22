@@ -300,9 +300,14 @@ function HandbookParts({
 function VersionScope({ hero, handbook, note }: Pick<HandbookLayoutProps, "hero" | "handbook" | "note">) {
   const { version } = handbook
   const changed = new Set(version.rows.flatMap((row) => (row.patchVariantId ? [row.patchVariantId] : [])))
-  // What a patch on the test server changes is in its notes, not in the hero's history.
+  // What a patch on the test server changes is in its notes, not in the hero's history; they are read once it is open.
   const kindOf = (patch: WikiPatch) =>
-    (patch.onTest ? version.notes : version.rows.filter((row) => row.patchVariantId === patch.id))
+    (patch.onTest
+      ? patch.id === version.selected?.id
+        ? version.notes
+        : []
+      : version.rows.filter((row) => row.patchVariantId === patch.id)
+    )
       .map((row) => changeSetKind(row))
       .find(Boolean)
   return (
