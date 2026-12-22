@@ -1,63 +1,49 @@
-import { useMemo, type CSSProperties } from "react"
+import type { ReactNode } from "react"
 import { CatalogShowcase, type ShowcaseIntro } from "../../../components/catalog-showcase"
+import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiImage } from "../../../components/wiki-image"
 import type { HeroListItem } from "../../../lib/hero-api"
-import { BUILD_ITEM_SLOTS } from "@aov/ui/lib/build-items"
-import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
-import type { WarehouseItem } from "../use-item-catalog"
-import type { BuildCatalog } from "./use-build-catalog"
 import "./build-head.css"
 
 /**
- * The Build page's head: the six item slots of the build on a rack, as the game's loadout shows them, with the hero the
- * build is for looking on from the right. Before any item is chosen the rack holds the dearest items of the shop.
+ * The Build page's head: the hero the build is for as its scene, and under the title the switch that picks the hero.
+ * What is equipped stays on the board alone, so nothing is drawn twice. Without a hero the page's own mark stands there.
  */
 export function BuildHead({
   intro,
   hero,
-  items,
-  catalog,
+  picker,
+  tools,
 }: {
   intro: ShowcaseIntro
   hero: HeroListItem | undefined
-  items: readonly (string | null)[]
-  catalog: BuildCatalog
+  picker: ReactNode
+  tools: ReactNode
 }) {
-  const chosen = items.some(Boolean)
-  const shown = useMemo((): (WarehouseItem | undefined)[] => {
-    if (chosen) return items.map((code) => (code ? catalog.item.get(code) : undefined))
-    return [...catalog.items].sort((a, b) => (b.content.price ?? 0) - (a.content.price ?? 0)).slice(0, BUILD_ITEM_SLOTS)
-  }, [chosen, items, catalog])
   const picture = hero?.portrait?.currentVersion ?? hero?.head?.currentVersion
 
   return (
     <CatalogShowcase
       {...intro}
       short
+      note={tools}
       scene={
-        <>
-          {picture && (
-            <WikiImage
-              className="wiki-build-head-hero"
-              frameWidth={360}
-              src={picture.url}
-              focus={picture.focalPoint}
-              alt=""
-              decoding="async"
-            />
-          )}
-          <div className="wiki-build-head-rack" data-hero={picture ? "" : undefined} data-sample={!chosen || undefined}>
-            {Array.from({ length: BUILD_ITEM_SLOTS }, (_, at) => {
-              const entry = shown[at]
-              return (
-                <span key={at} className="wiki-build-head-slot" style={{ "--i": at } as CSSProperties}>
-                  {entry ? <WarehouseArtwork entry={entry} kind="items" /> : <EmptyArtwork kind="items" />}
-                </span>
-              )
-            })}
-          </div>
-        </>
+        picture ? (
+          <>
+            <WikiImage className="wiki-build-head-wash" frameWidth={128} src={picture.url} alt="" decoding="async" />
+            <WikiImage className="wiki-build-head-hero" frameWidth={384} src={picture.url} alt="" decoding="async" />
+          </>
+        ) : (
+          <span className="wiki-build-head-mark">
+            <WikiIcon name="builds" size={220} />
+          </span>
+        )
       }
-    />
+    >
+      <div className="wiki-build-head-row">
+        {picker}
+        {!intro.wide && tools}
+      </div>
+    </CatalogShowcase>
   )
 }

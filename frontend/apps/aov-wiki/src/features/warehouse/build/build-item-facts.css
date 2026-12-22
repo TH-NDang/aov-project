@@ -1,0 +1,10 @@
+/* The stats of one item on a line that wraps; their numbers stay in light text, so they stand out of their names. */
+.wiki-build-item-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.wiki-build-item-facts b {
+  font-weight: 600;
+  color: var(--aov-text);
+}
