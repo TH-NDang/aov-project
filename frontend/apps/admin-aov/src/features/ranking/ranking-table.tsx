@@ -1,10 +1,11 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, Flag } from "lucide-react"
 import { cn } from "@aov/ui/lib/utils"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
+import { HeroTierMark } from "@aov/ui/components/hero-tier-mark"
+import { tierName } from "@aov/ui/lib/hero-tier"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
-import type { RankingDetail, RankingMetric, RankingValue } from "./ranking-api"
+import type { RankingMetric, RankingValue } from "./ranking-api"
 import {
-  COUNTERS,
   FIGURE_COLUMNS,
   METRICS,
   RATE_COLUMNS,
@@ -12,7 +13,8 @@ import {
   change,
   formatChange,
   formatValue,
-  tierChange,
+  tierMove,
+  tierOf,
   type RankingRow,
   type RankingView,
   type SortKey,
@@ -39,25 +41,6 @@ export function HeroFace({
       className={cn("grid shrink-0 place-items-center rounded-md bg-muted text-xs text-muted-foreground", className)}
     >
       {name.slice(0, 1)}
-    </span>
-  )
-}
-
-const TIER_STYLES: Record<string, string> = {
-  T0: "bg-primary text-primary-foreground",
-  T1: "bg-secondary text-foreground ring-1 ring-primary/60",
-}
-
-function TierBadge({ tier }: { tier: string | null }) {
-  if (!tier) return <span className="text-muted-foreground">—</span>
-  return (
-    <span
-      className={cn(
-        "inline-grid h-6 min-w-9 place-items-center rounded-md px-1.5 text-xs font-semibold tabular-nums",
-        TIER_STYLES[tier] ?? "border border-border text-muted-foreground",
-      )}
-    >
-      {tier}
     </span>
   )
 }
@@ -163,7 +146,6 @@ function SortHeader({
  * flag marks values that wait for review and a tick those an editor already checked.
  */
 export function RankingTable({
-  detail,
   rows,
   view,
   heads,
@@ -172,7 +154,6 @@ export function RankingTable({
   onSort,
   onOpen,
 }: {
-  detail: RankingDetail
   rows: RankingRow[]
   view: RankingView
   heads: Map<string, string> | undefined
@@ -182,7 +163,6 @@ export function RankingTable({
   onOpen: (value: OpenValue) => void
 }) {
   const revealed = useRevealedRows(rows, scope, 40)
-  const names = new Map(detail.heroes.map((hero) => [hero.heroId, hero]))
   const isOpen = (heroId: string, metric: RankingMetric) => open?.heroId === heroId && open.metric === metric
   const comparing = rows[0]?.comparing ?? false
 
@@ -195,7 +175,6 @@ export function RankingTable({
             <th colSpan={4} className="border-l px-2 pt-2 text-left">
               Bảng Tỷ lệ
             </th>
-            <th className="border-l px-2 pt-2 text-left">Thắng nhiều khi gặp</th>
             <th colSpan={5} className="border-l px-2 pt-2 text-left">
               Bảng Chỉ số (trung bình mỗi trận)
             </th>
@@ -218,9 +197,6 @@ export function RankingTable({
                 {METRICS[metric].short} %
               </SortHeader>
             ))}
-            <th scope="col" className="border-l px-2 py-2 text-left type-label text-muted-foreground">
-              Chân dung
-            </th>
             {FIGURE_COLUMNS.map((metric) => (
               <SortHeader key={metric} sortKey={metric} view={view} onSort={onSort}>
                 {METRICS[metric].short}
@@ -231,7 +207,8 @@ export function RankingTable({
         <tbody>
           {revealed.rows.map((row) => {
             const { hero } = row
-            const tierDelta = tierChange(row)
+            const tier = tierOf(row)
+            const moved = comparing ? tierMove(row) : null
             return (
               <tr key={hero.heroId} className="group [&>td]:border-b [&>td]:border-border/60">
                 <td className="sticky left-0 z-10 bg-background px-2 py-1.5 group-hover:bg-muted">
@@ -250,25 +227,17 @@ export function RankingTable({
                   </div>
                 </td>
                 <td className="border-l px-1 py-1 text-center">
-                  <ValueButton
-                    value={row.values.TIER}
-                    label={`${hero.nameOnScreen}, tier ${formatValue(row.values.TIER)}`}
-                    active={isOpen(hero.heroId, "TIER")}
-                    onOpen={() => onOpen({ heroId: hero.heroId, metric: "TIER" })}
-                    className="text-center"
-                  >
-                    <TierBadge tier={row.values.TIER?.tier ?? null} />
-                    {tierDelta ? (
-                      <span
-                        className={cn(
-                          "block text-xs",
-                          tierDelta > 0 ? "text-[var(--aov-success)]" : "text-[var(--aov-danger)]",
-                        )}
-                      >
-                        {tierDelta > 0 ? "▲" : "▼"} từ {row.previous?.TIER?.tier}
-                      </span>
-                    ) : null}
-                  </ValueButton>
+                  {tier ? <HeroTierMark tier={tier.tier} /> : <span className="text-muted-foreground">—</span>}
+                  {moved && (
+                    <span
+                      className={cn(
+                        "block text-xs",
+                        moved.to < moved.from ? "text-[var(--aov-success)]" : "text-[var(--aov-danger)]",
+                      )}
+                    >
+                      {moved.to < moved.from ? "▲" : "▼"} từ {tierName(moved.from)}
+                    </span>
+                  )}
                 </td>
                 {RATE_COLUMNS.map((metric) => (
                   <td key={metric} className="px-1 py-1">
@@ -283,37 +252,6 @@ export function RankingTable({
                     </ValueButton>
                   </td>
                 ))}
-                <td className="border-l px-2 py-1">
-                  <div className="flex items-center gap-1">
-                    {COUNTERS.map((metric) => {
-                      const value = row.values[metric]
-                      const counter = value?.heroId ? names.get(value.heroId) : undefined
-                      return (
-                        <button
-                          key={metric}
-                          type="button"
-                          disabled={!value}
-                          aria-pressed={isOpen(hero.heroId, metric)}
-                          aria-label={`${hero.nameOnScreen} thắng nhiều khi gặp ${counter?.nameOnScreen ?? "chưa rõ"}`}
-                          title={counter?.nameOnScreen ?? "Chưa rõ"}
-                          onClick={() => onOpen({ heroId: hero.heroId, metric })}
-                          className={cn(
-                            "relative rounded-full p-0.5 hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
-                            value?.needsReview && "ring-2 ring-[var(--aov-warning)]",
-                            isOpen(hero.heroId, metric) && "outline-2 outline-[var(--aov-accent)]",
-                          )}
-                        >
-                          <HeroFace
-                            code={counter?.heroCode ?? ""}
-                            name={counter?.nameOnScreen ?? "?"}
-                            heads={heads}
-                            className="size-7 rounded-full"
-                          />
-                        </button>
-                      )
-                    })}
-                  </div>
-                </td>
                 {FIGURE_COLUMNS.map((metric, index) => (
                   <td key={metric} className={cn("px-1 py-1", index === 0 && "border-l")}>
                     <ValueButton

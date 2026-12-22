@@ -4,19 +4,17 @@ import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
- * A value shown on the game's hero ranking boards (ADR-025) and the kind of value it holds. Rates are percentages,
- * the per-match figures are averages, the counters name the heroes this hero wins against more often.
+ * A value kept from the game's hero ranking boards (ADR-025, ADR-068) and the kind of value it holds. Rates are
+ * percentages, the per-match figures are averages.
  */
 public enum RankingMetric {
     TIER(Kind.TIER),
     WIN_RATE(Kind.PERCENT),
     PICK_RATE(Kind.PERCENT),
     BAN_RATE(Kind.PERCENT),
-    COUNTER_1(Kind.HERO),
-    COUNTER_2(Kind.HERO),
-    COUNTER_3(Kind.HERO),
     DAMAGE_DEALT(Kind.AMOUNT),
     KILLS(Kind.AMOUNT),
     GOLD(Kind.AMOUNT),
@@ -45,13 +43,12 @@ public enum RankingMetric {
      * Why the given content does not fit this metric, or empty when it does. Only the field of the metric's kind may be
      * set; an empty value is allowed only while it waits for review.
      */
-    public Optional<String> problem(BigDecimal number, String tier, boolean hasHero, boolean needsReview) {
+    public Optional<String> problem(@Nullable BigDecimal number, @Nullable String tier, boolean needsReview) {
         boolean numberSet = number != null, tierSet = tier != null;
-        if ((kind != Kind.PERCENT && kind != Kind.AMOUNT && numberSet) || (kind != Kind.TIER && tierSet)
-                || (kind != Kind.HERO && hasHero)) {
+        if (kind == Kind.TIER ? numberSet : tierSet) {
             return Optional.of(name() + " takes only a " + kind.field + ".");
         }
-        if (!numberSet && !tierSet && !hasHero) {
+        if (!numberSet && !tierSet) {
             return needsReview ? Optional.empty() : Optional.of(name() + " without a value must wait for review.");
         }
 
@@ -73,8 +70,7 @@ public enum RankingMetric {
     public enum Kind {
         TIER("tier"),
         PERCENT("number"),
-        AMOUNT("number"),
-        HERO("hero");
+        AMOUNT("number");
 
         private final String field;
 

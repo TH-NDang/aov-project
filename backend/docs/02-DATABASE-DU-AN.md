@@ -2426,7 +2426,7 @@ trang bị được kiểm tra ở ứng dụng. Chỉ mục theo `hero_id`, `ar
 
 `build.build_item (build_id, slot)`: `slot` 1–6, `item_id`. Chỉ mục `item_id` phục vụ tra “bộ nào dùng trang bị này”.
 
-## Thống kê đấu hạng — V068 (ADR-025)
+## Thống kê đấu hạng — V068, V120 (ADR-025, ADR-068)
 
 Migration V068 tạo bốn bảng trong schema `hero`, thuộc capability `ranking` của module `hero`. Một bản chụp là một
 lần chụp Bảng Phân Bậc Tướng của game; mọi giá trị giữ nơi nó được đọc trên ảnh.
@@ -2446,7 +2446,8 @@ lần chụp Bảng Phân Bậc Tướng của game; mọi giá trị giữ nơi
 | `version` | Optimistic version của bản (xác nhận, bỏ xác nhận) |
 | `created_at`, `created_by_*`, `updated_at` | Người nhập và thời điểm |
 
-Chỉ mục `(captured_at DESC, id)` phục vụ danh sách mới nhất trước.
+Chỉ mục `(captured_at DESC, id)` phục vụ danh sách mới nhất trước; chỉ mục một phần `(mode_code, region_code, captured_at
+DESC) WHERE confirmed_at IS NOT NULL` (V120) phục vụ chuỗi bản chụp đã xác nhận của một thị trường.
 
 `hero.ranking_snapshot_image` — ảnh của bản chụp: `snapshot_id` (FK, xóa theo bản), `image_id` (SHA-256 hex của tệp),
 `board` (`RATES`, `FIGURES`), `page_no` (≥ 1), `file_name`, `width`, `height`. Khóa chính `(snapshot_id, image_id)`,
@@ -2462,11 +2463,10 @@ duy nhất trong mỗi bảng của một bản (chỉ mục duy nhất một ph
 | Cột | Ý nghĩa |
 |---|---|
 | `snapshot_id`, `hero_id`, `metric` | Khóa chính; `(snapshot_id, hero_id)` FK `ranking_snapshot_hero`, xóa theo |
-| `metric` | `TIER`, `WIN_RATE`, `PICK_RATE`, `BAN_RATE`, `COUNTER_1`, `COUNTER_2`, `COUNTER_3`, `DAMAGE_DEALT`, `KILLS`, `GOLD`, `DAMAGE_TAKEN`, `ASSISTS` |
+| `metric` | `TIER`, `WIN_RATE`, `PICK_RATE`, `BAN_RATE`, `DAMAGE_DEALT`, `KILLS`, `GOLD`, `DAMAGE_TAKEN`, `ASSISTS` |
 | `number_value` | `NUMERIC(12,2)` cho tỷ lệ (phần trăm) và chỉ số mỗi trận |
 | `tier_value` | `T0`–`T9` cho `TIER` |
-| `hero_value` | FK `hero.hero` cho `COUNTER_*` |
-| `read_text` | Chữ đọc được trên ảnh, giữ nguyên khi biên tập viên sửa; null khi không đọc được hoặc giá trị suy từ ảnh chân dung |
+| `read_text` | Chữ đọc được trên ảnh, giữ nguyên khi biên tập viên sửa; null khi không đọc được |
 | `needs_review`, `note` | Chờ duyệt và lý do/ghi chú (≤ 1000 ký tự) |
 | `image_id`, `box_x`, `box_y`, `box_width`, `box_height` | Ảnh dẫn chứng (FK `(snapshot_id, image_id)` `ranking_snapshot_image`) và vùng theo pixel ảnh; cùng null hoặc cùng có |
 | `reviewed_at`, `reviewed_by_issuer`, `reviewed_by_subject` | Lần xác nhận/sửa gần nhất; xóa khi đánh dấu chờ duyệt lại |
@@ -2475,6 +2475,8 @@ duy nhất trong mỗi bảng của một bản (chỉ mục duy nhất một ph
 Ràng buộc: mỗi chỉ số chỉ dùng đúng một cột giá trị theo loại; giá trị rỗng phải `needs_review = true` (chỉ bỏ cờ được
 bằng cách nhập giá trị). Chỉ mục một phần `(snapshot_id) WHERE needs_review` phục vụ đếm giá trị chờ duyệt. Thao tác
 ghi khóa dòng `ranking_snapshot` bằng `SELECT … FOR UPDATE` trước khi sửa giá trị hoặc xác nhận bản.
+
+V120 xóa các dòng `COUNTER_1..3` (ba tướng "thắng nhiều khi gặp") và bỏ cột `hero_value` chỉ dùng cho chúng (ADR-068).
 
 ## Tệp nguồn riêng tư — V071 (ADR-030)
 

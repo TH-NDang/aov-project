@@ -10,7 +10,6 @@ import com.wikiaov.hero.internal.ranking.persistence.entity.RankingSnapshotImage
 import com.wikiaov.hero.internal.ranking.persistence.entity.RankingSnapshotRow;
 import com.wikiaov.hero.internal.ranking.persistence.entity.RankingSnapshotValueRow;
 import java.time.Instant;
-import java.util.Map;
 import java.util.UUID;
 
 /** The rows an imported ranking snapshot is stored as (ADR-025), built from a request the rules accepted. */
@@ -63,15 +62,13 @@ final class RankingSnapshotRows {
     }
 
     static RankingSnapshotValueRow valueRow(UUID snapshotId, UUID heroId, HeroRankingCommands.Value value,
-            Map<String, UUID> heroIds, Instant now) {
+            Instant now) {
         var row = new RankingSnapshotValueRow();
         row.setSnapshotId(snapshotId);
         row.setHeroId(heroId);
         row.setMetric(value.metric());
         row.setNumberValue(value.number());
         row.setTierValue(blankToNull(value.tier()));
-        String counter = blankToNull(value.heroCode());
-        row.setHeroValue(counter == null ? null : heroIds.get(counter));
         row.setReadText(blankToNull(value.readText()));
         row.setNeedsReview(value.needsReview());
         row.setNote(blankToNull(value.note()));

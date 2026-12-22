@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 import { referenceTranslation, type EntityReference } from "@aov/ui/lib/entity-rich-text"
+import { rankedTier } from "@aov/ui/lib/hero-tier"
 import type { WikiIconName } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { dailySpread } from "../../lib/daily-spread"
-import { heroCatalogQuery } from "../../lib/hero-api"
+import { heroCatalogQuery, heroRankingBoardQuery } from "../../lib/hero-api"
 import { libraryHeroes } from "../../lib/hero-forms"
 import { SECTION_NAMES, wikiSections, type WikiSectionKey } from "../../lib/wiki-sections"
 import { warehouseCatalogQuery, warehouseGroupsQuery } from "../../lib/warehouse-api"
@@ -50,7 +51,8 @@ function dayNumber() {
 /**
  * Every section of the Wiki with its name, its count and real pictures from its catalog: hero portraits, skin cards,
  * finished (tier 3) equipment, the emblem of every enchantment branch, a tier-3 arcana of each colour, talent icons,
- * the faces of the heroes the version in force changed with the kind of their change, and a few glossary terms.
+ * the faces of the strongest ranked heroes and of the heroes the version in force changed with the kind of their change,
+ * and a few glossary terms.
  */
 export function useHomeSections(): HomeSection[] {
   const scope = useWikiContext()
@@ -64,6 +66,7 @@ export function useHomeSections(): HomeSection[] {
   const items = useQuery(warehouseCatalogQuery("items", scope))
   const arcana = useQuery(warehouseCatalogQuery("arcana", scope))
   const branches = useQuery(warehouseGroupsQuery("enchantments", locale))
+  const board = useQuery(heroRankingBoardQuery(scope.region))
   const changed = useChangedHeroes()
   const day = dayNumber()
   const pick = <T>(pool: T[], count: number) => dailySpread(pool.length, day, count).map((index) => pool[index]!)
@@ -87,6 +90,10 @@ export function useHomeSections(): HomeSection[] {
     ),
   )
 
+  const strongest = (board.data?.entries ?? [])
+    .map((entry) => ({ heroId: entry.heroId, score: rankedTier(entry)?.score ?? -Infinity }))
+    .sort((first, second) => second.score - first.score)
+
   const pictures: Partial<Record<WikiSectionKey, SectionPicture[]>> = {
     heroes: asPictures(
       pick(
@@ -95,6 +102,11 @@ export function useHomeSections(): HomeSection[] {
       ),
     ),
     skins: asPictures(skinCards.length >= 3 ? pick(skinCards, 6) : HOME_BANNERS.map((banner) => banner.image)),
+    ranked: asPictures(
+      strongest
+        .flatMap((entry) => heroList.find((hero) => hero.id === entry.heroId)?.head?.currentVersion?.url ?? [])
+        .slice(0, 8),
+    ),
     items: asPictures(pick(finishedItems, 8)),
     enchantments: asPictures(
       [...(branches.data ?? [])]
@@ -132,7 +144,11 @@ export function useHomeSections(): HomeSection[] {
       name: section.key === "updates" ? t(...SECTION_NAMES.updatesShort!) : t(...SECTION_NAMES[section.key]!),
       count: countOf(section.key),
       shape:
-        section.key === "heroes" || section.key === "skins" ? "photo" : section.key === "updates" ? "face" : "icon",
+        section.key === "heroes" || section.key === "skins"
+          ? "photo"
+          : section.key === "updates" || section.key === "ranked"
+            ? "face"
+            : "icon",
       pictures: pictures[section.key] ?? [],
       words: section.key === "terms" ? words : [],
       tally: section.key === "updates" ? [...kindTally(changed.heroes)] : [],

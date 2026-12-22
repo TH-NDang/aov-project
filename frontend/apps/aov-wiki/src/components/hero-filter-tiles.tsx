@@ -1,6 +1,6 @@
-import { useWikiContext, wikiText } from "../../../context/wiki-context"
-import type { HeroFilterOption } from "../../../lib/hero-classifications"
-import { HeroGlyph } from "../../../components/hero-glyph"
+import { useWikiContext, wikiText } from "../context/wiki-context"
+import type { HeroFilterOption } from "../lib/hero-classifications"
+import { HeroGlyph } from "./hero-glyph"
 import "./hero-filter-tiles.css"
 
 /** One group of filters as the library hands it to its finders. */

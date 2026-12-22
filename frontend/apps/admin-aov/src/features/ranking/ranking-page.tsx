@@ -17,6 +17,7 @@ import { ImportDialog } from "./import-dialog"
 import type { RankingMetric, RankingRole, RankingSummary } from "./ranking-api"
 import {
   DEFAULT_VIEW,
+  METRICS,
   ROLE_LABELS,
   ROLE_ORDER,
   defaultDescending,
@@ -26,6 +27,7 @@ import {
   rankingRows,
   roleCounts,
   viewRows,
+  waitingValues,
   type RankingView,
   type SortKey,
 } from "./ranking-model"
@@ -123,7 +125,27 @@ export function RankingPage() {
         : { ...current, sort: key, descending: defaultDescending(key) },
     )
   const confirmSnapshot = async () => {
-    if (!selected) return
+    if (!selected || !detail.data) return
+    const open = selected.needsReviewCount
+    if (open) {
+      const accepted = await confirmAction({
+        title: `Xác nhận khi còn ${open} giá trị chờ duyệt?`,
+        description: "Những giá trị này để trống trên Wiki. Duyệt sau vẫn được, Wiki sẽ hiện ngay.",
+        details: (
+          <ul className="grid max-h-60 gap-1 overflow-y-auto type-body">
+            {waitingValues(detail.data).map(({ hero, metrics }) => (
+              <li key={hero.heroId}>
+                <strong className="font-medium">{hero.nameOnScreen}</strong>:{" "}
+                {metrics.map((metric) => METRICS[metric].label.toLowerCase()).join(", ")}
+              </li>
+            ))}
+          </ul>
+        ),
+        confirmLabel: "Xác nhận và để trống",
+        tone: "publish",
+      })
+      if (!accepted) return
+    }
     setActionError(null)
     actions.confirm.mutate(selected, { onError: (error) => setActionError(errorMessage(error)) })
   }
@@ -229,6 +251,11 @@ export function RankingPage() {
                 <span className="inline-flex items-center gap-1.5 type-body text-[var(--aov-success)]">
                   <BadgeCheck className="size-4" /> Đã xác nhận{" "}
                   <LocalTime value={selected.confirmedAt} format={{ dateStyle: "short" }} />
+                  {selected.needsReviewCount > 0 && (
+                    <span className="text-[var(--aov-warning)]">
+                      (còn {selected.needsReviewCount} giá trị để trống)
+                    </span>
+                  )}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 type-body text-[var(--aov-warning)]">
@@ -241,8 +268,7 @@ export function RankingPage() {
               {!selected.confirmedAt && (
                 <Button
                   type="button"
-                  disabled={!canWrite || selected.needsReviewCount > 0 || actions.confirm.isPending}
-                  title={selected.needsReviewCount ? "Duyệt hết các giá trị chờ duyệt trước" : undefined}
+                  disabled={!canWrite || !detail.data || actions.confirm.isPending}
                   onClick={confirmSnapshot}
                 >
                   <BadgeCheck className="size-4" /> Xác nhận bản chụp
@@ -316,7 +342,6 @@ export function RankingPage() {
           ) : (
             <>
               <RankingTable
-                detail={detail.data}
                 rows={shown}
                 view={view}
                 heads={heads.data}

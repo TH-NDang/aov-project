@@ -15,11 +15,8 @@ import com.wikiaov.hero.internal.ranking.persistence.entity.RankingSnapshotValue
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -46,10 +43,7 @@ class RankingSnapshotViews {
         var heroRows = entries.findBySnapshotId(snapshot.getId());
         var valueRows = values.findBySnapshotId(snapshot.getId());
 
-        Set<UUID> ids = new HashSet<>();
-        heroRows.forEach(row -> ids.add(row.getHeroId()));
-        valueRows.stream().map(RankingSnapshotValueRow::getHeroValue).filter(Objects::nonNull).forEach(ids::add);
-        var codes = codes(ids);
+        var codes = codes(heroRows.stream().map(RankingSnapshotHeroRow::getHeroId).toList());
         Map<UUID, List<RankingSnapshotValueRow>> byHero = valueRows.stream()
                 .collect(Collectors.groupingBy(RankingSnapshotValueRow::getHeroId));
         var heroViews = heroRows.stream()
@@ -57,7 +51,7 @@ class RankingSnapshotViews {
                         Comparator.nullsLast(Comparator.naturalOrder()))
                         .thenComparing(RankingSnapshotHeroRow::getFiguresPosition,
                                 Comparator.nullsLast(Comparator.naturalOrder())))
-                .map(row -> heroEntry(row, byHero.getOrDefault(row.getHeroId(), List.of()), codes))
+                .map(row -> heroEntry(row, byHero.getOrDefault(row.getHeroId(), List.of()), codes.get(row.getHeroId())))
                 .toList();
         int open = (int) valueRows.stream().filter(RankingSnapshotValueRow::isNeedsReview).count();
 
@@ -71,11 +65,11 @@ class RankingSnapshotViews {
     }
 
     private static HeroRankingViews.HeroEntry heroEntry(RankingSnapshotHeroRow row,
-            List<RankingSnapshotValueRow> heroValues, Map<UUID, String> codes) {
-        return new HeroRankingViews.HeroEntry(row.getHeroId(), codes.get(row.getHeroId()), row.getNameOnScreen(),
+            List<RankingSnapshotValueRow> heroValues, @Nullable String heroCode) {
+        return new HeroRankingViews.HeroEntry(row.getHeroId(), heroCode, row.getNameOnScreen(),
                 row.getRoleOnScreen(), row.getRatesPosition(), row.getFiguresPosition(),
                 heroValues.stream().sorted(Comparator.comparing(value -> RankingMetric.valueOf(value.getMetric())))
-                        .map(value -> value(value, codes)).toList());
+                        .map(RankingSnapshotViews::value).toList());
     }
 
     Summary summary(RankingSnapshotRow snapshot) {
@@ -106,20 +100,19 @@ class RankingSnapshotViews {
         return counts;
     }
 
-    Map<UUID, String> codes(Collection<UUID> ids) {
+    private Map<UUID, String> codes(Collection<UUID> ids) {
         return ids.isEmpty()
                 ? Map.of()
                 : heroes.findAllById(ids).stream()
                         .collect(Collectors.toMap(HeroIdentity::getId, HeroIdentity::getCode, (a, b) -> a));
     }
 
-    static HeroRankingViews.Value value(RankingSnapshotValueRow row, Map<UUID, String> codes) {
+    static HeroRankingViews.Value value(RankingSnapshotValueRow row) {
         var source = row.getImageId() == null
                 ? null
                 : new HeroRankingViews.Source(row.getImageId(), row.getBoxX(), row.getBoxY(), row.getBoxWidth(),
                         row.getBoxHeight());
         return new HeroRankingViews.Value(row.getMetric(), row.getNumberValue(), row.getTierValue(),
-                row.getHeroValue(), row.getHeroValue() == null ? null : codes.get(row.getHeroValue()),
                 row.getReadText(), row.isNeedsReview(), row.getNote(), source, row.getReviewedAt(), row.getVersion());
     }
 }

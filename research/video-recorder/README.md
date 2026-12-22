@@ -166,7 +166,8 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 - **Bảng thống kê cuối ván** (`end_stats.py`, ADR-061): mọi giải 2026 chiếu một bảng sau khi ván kết thúc, ngay lập tức
   (RPL) hoặc sau phần chiếu lại và bình luận (tới khoảng 350 giây). `run_stats.py` xem các khung khoá từ 10 giây trước
   giờ kết thúc tới 480 giây sau, đọc chữ ở giữa hình thu nhỏ một nửa; khung nào có cột chữ K/D/A, GOLD và ít nhất bốn
-  chữ (TOWER, DRAGON, SLAYER, BOSS) là bảng. Ván sau trong cùng video được xem từ 40 giây trước chỗ bảng của ván trước.
+  chữ (TOWER, DRAGON, SLAYER, BOSS) là bảng. Kiểu chữ của GCS Mùa Xuân 2026 làm bộ đọc thấy K/D/A thành R/D/A, nên cách
+  đọc đó cũng được tính. Ván sau trong cùng video được xem từ 40 giây trước chỗ bảng của ván trước.
   Mỗi khung bảng được đọc cả hình và bốn phần tư phóng to; tối đa bốn khung. Số của đội đứng cùng hàng với chữ, đội trái
   bên trái, đội phải bên phải; vàng ghi đủ (`47,942`, `28.337`) hoặc theo nghìn (`46.2k`). Tuyển thủ là các dòng ba số
   K/D/A, chia hai cột năm hàng; sát thương gây ra và nhận vào là hai số theo nghìn đứng cùng một khoảng cách với hàng
@@ -179,8 +180,16 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   cách đọc khác (ở một khung nào đó) làm tổng khớp thì lấy cách đọc đó, không thì bỏ. Đội và tuyển thủ theo tên trong
   đội hình; một tên đọc sai thì lấy người còn lại trong năm người ván ghi; đội không có đội hình trong dữ liệu vẫn được
   số của đội. Bộ đọc chữ không thấy một chữ số đứng riêng ở một số bảng (trụ, Rồng, Tà thần của Mùa Xuân), các ô đó để
-  trống. TEPL chiếu hai trang kết quả trong trò chơi, không có các chữ trên, chưa đọc. `apply_fills.py` điền `sideStats`
-  và `playerStats` vào đội và ghế của tuyển thủ chưa có thống kê.
+  trống.
+
+  TEPL chiếu bảng riêng của đài thay cho bảng trên: dải VICTORY và DEFEAT ở trên cùng (nhận ra ở dải đó, thu nhỏ một
+  nửa), dưới là hai cột năm tuyển thủ. Trang đầu ghi K/D/A và vàng của từng người (`0 / 4 / 4 / 4692`, đôi khi bộ đọc
+  mất một dấu gạch), trang sau ghi sát thương gây ra và nhận vào đủ số (`41870`), cột trái là gây ra. Một số của hàng
+  phải được ít nhất hai lần đọc trong khung cho ra; lần đọc K/D/A bắt đầu xa chỗ bắt đầu của cột là đã mất số đầu nên
+  bị bỏ. Mỗi trang được bỏ phiếu trên các khung của chính trang đó, và khung được đọc tới khi cả hai trang đã hiện
+  (tối đa tám khung). Bảng không có hàng của đội: K/D/A của đội là tổng của năm người và K/D/A hai đội phải đối nhau,
+  vàng của đội để trống; vàng của từng người vào `gold` của tuyển thủ. `apply_fills.py` điền `sideStats` và
+  `playerStats` vào đội và ghế của tuyển thủ chưa có thống kê.
 
 ## Kiểm thử
 

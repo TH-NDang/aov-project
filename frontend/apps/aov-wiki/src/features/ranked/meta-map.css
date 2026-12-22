@@ -1,0 +1,123 @@
+/* The board as a map (meta-map.tsx): hero faces placed by presence and win rate over a quiet grid. */
+.wiki-meta-map {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-wiki-panel-deep);
+  touch-action: pan-y;
+}
+.wiki-meta-map[data-reading] {
+  cursor: pointer;
+}
+.wiki-meta-map > svg {
+  position: absolute;
+  inset: 0;
+}
+.wiki-meta-map-grid {
+  stroke: var(--aov-line);
+}
+/* Half of all matches: over this line a hero wins more than it loses. */
+.wiki-meta-map-grid[data-half] {
+  stroke: var(--aov-muted);
+}
+.wiki-meta-map-tick,
+.wiki-meta-map-corner,
+.wiki-meta-map-axis {
+  fill: var(--aov-muted);
+  font: 400 0.75rem/1 var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-meta-map-axis {
+  fill: var(--aov-text-soft);
+}
+.wiki-meta-map-hero {
+  position: absolute;
+  display: grid;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--aov-wiki-panel-deep);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: opacity 160ms;
+}
+.wiki-meta-map-hero[data-dim] {
+  opacity: 0.16;
+}
+.wiki-meta-map[data-reading] .wiki-meta-map-hero:not([data-read], [data-dim]) {
+  opacity: 0.45;
+}
+.wiki-meta-map-hero[data-read] {
+  z-index: 2;
+  box-shadow: 0 0 0 2px var(--aov-text);
+}
+.wiki-meta-map-move line {
+  stroke: var(--aov-text);
+  stroke-width: 2;
+}
+.wiki-meta-map-move circle {
+  fill: var(--aov-wiki-panel-deep);
+  stroke: var(--aov-text);
+  stroke-width: 2;
+}
+.wiki-meta-map-card {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-control);
+  padding: 8px 12px;
+  margin-left: 26px;
+  background: var(--aov-popover);
+  color: var(--aov-text);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.wiki-meta-map-card[data-side="left"] {
+  margin-left: -26px;
+  transform: translateX(-100%);
+}
+.wiki-meta-map-card strong,
+.wiki-meta-map-line strong {
+  font: var(--wiki-type-entry);
+}
+.wiki-meta-map-rate {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 44px 56px auto;
+  gap: 8px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-meta-map-rate b {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-meta-map-line {
+    display: grid;
+    width: 100%;
+    min-height: 92px;
+    align-content: center;
+    gap: 2px;
+    border: 1px solid var(--aov-line);
+    border-radius: var(--aov-radius-control);
+    padding: 8px 12px;
+    margin-top: 8px;
+    background: var(--aov-surface);
+    color: var(--aov-text);
+    font: var(--wiki-type-meta);
+    text-align: left;
+  }
+  .wiki-meta-map-line:disabled {
+    color: var(--aov-muted);
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-meta-map-hero {
+    transition: none;
+  }
+}

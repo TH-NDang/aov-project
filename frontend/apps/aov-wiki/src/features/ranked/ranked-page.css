@@ -1,0 +1,135 @@
+/* The ranked page (ranked-page.tsx): its parts one under the other, each under a plain title. */
+.wiki-ranked {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+/* The head and the line on where its figures come from. */
+.wiki-ranked-top {
+  display: grid;
+  min-width: 0;
+  margin-bottom: -10px;
+}
+.wiki-ranked-facts {
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+.wiki-ranked-head {
+  display: flex;
+  min-height: 32px;
+  align-items: baseline;
+  gap: 8px;
+}
+.wiki-ranked-head h2 {
+  margin: 0;
+  font: var(--wiki-type-section);
+}
+.wiki-ranked-head small {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-ranked-patched {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.wiki-ranked-list {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  scroll-margin-top: calc(var(--wiki-header-height) + 8px);
+}
+.wiki-ranked-toolbar {
+  display: grid;
+  gap: 12px;
+}
+.wiki-ranked-toolbar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.wiki-ranked-toolbar-views {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.wiki-ranked-waiting {
+  display: block;
+  height: 220px;
+  border-radius: var(--aov-radius-card);
+}
+.wiki-ranked-state {
+  display: grid;
+  max-width: 420px;
+  justify-items: center;
+  gap: 8px;
+  padding: 48px 0;
+  margin-inline: auto;
+  color: var(--aov-muted);
+  font: var(--wiki-type-body);
+  text-align: center;
+}
+.wiki-ranked-state h2 {
+  color: var(--aov-text);
+  font: var(--wiki-type-section);
+}
+.wiki-ranked-state p {
+  margin: 0;
+}
+.wiki-ranked-state button {
+  min-height: 40px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-control);
+  padding: 0 16px;
+  color: var(--aov-text);
+}
+
+.wiki-ranked-dialog[data-slot="dialog-content"] {
+  width: min(940px, calc(100vw - 48px));
+  max-width: none;
+  gap: 18px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-card);
+  padding: 20px 24px 22px;
+  background: var(--aov-popover);
+  color: var(--aov-text);
+  --ranking-trend-ground: var(--aov-popover);
+}
+.wiki-ranked-dialog-head {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-right: 36px;
+}
+.wiki-ranked-dialog-head h2 {
+  font: var(--wiki-type-section);
+}
+
+@media (max-width: 899.98px) {
+  .wiki-ranked {
+    gap: 22px;
+  }
+  .wiki-ranked-lead {
+    display: grid;
+    min-width: 0;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .wiki-ranked-top {
+    margin-bottom: -4px;
+  }
+  .wiki-ranked-list {
+    gap: 2px;
+  }
+  .wiki-ranked-dialog-head {
+    padding-right: 0;
+    margin-bottom: 16px;
+  }
+}
