@@ -1,6 +1,5 @@
 /*
- * Where a page stands. The trail is a path of names with a stroke between two of them; it takes the colours of what it
- * stands on, a stage or the page.
+ * The ways back to the page above. They take the colours of what they stand on, a stage or the page.
  */
 .wy {
   display: flex;
@@ -8,58 +7,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-}
-.wy-trail {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wy-trail > li {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  color: var(--hub-text);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  white-space: nowrap;
-}
-.wy-trail > li + li::before {
-  content: "";
-  width: 1.5px;
-  height: 15px;
-  flex: none;
-  margin-inline: 13px;
-  background: color-mix(in srgb, currentColor 34%, transparent);
-  transform: rotate(18deg);
-}
-.wy-trail > li > a {
-  display: inline-flex;
-  min-width: 0;
-  min-height: 36px;
-  align-items: center;
-  gap: 8px;
-  color: var(--hub-text-soft);
-  transition: color 120ms;
-}
-.wy-trail > li > a > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.wy-trail > li > a > :is(svg, img, span:not(:last-child)) {
-  flex: none;
-}
-.wy-trail > li > a:is(:hover, :focus-visible) {
-  color: var(--hub-text);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-/* The section gives way last; a long competition in the middle of the trail is cut first. */
-.wy-trail > li:first-child {
-  flex: none;
 }
 /* A phone's one way back: "‹", the mark and the short name of the page above, on a finger's height. */
 .wy-back {
@@ -87,10 +34,96 @@
 .wy-back:active {
   color: var(--hub-text);
 }
-.wy-back-current {
+/* On a computer: "‹" and the name of the page above, in a line the head has anyway. */
+.wy-up {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
+  align-items: center;
+  gap: 5px;
+  margin-left: -5px;
+  padding: 0 10px 0 3px;
+  border-radius: var(--aov-radius-pill);
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: background-color 120ms;
+}
+.wy-up > :is(svg, .wy-back-mark) {
+  display: inline-flex;
+  flex: none;
+}
+.wy-up > svg:first-child {
+  transition: translate 160ms;
+}
+.wy-up > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wy-up:is(:hover, :focus-visible),
+.wy-round:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--hub-text) 12%, transparent);
+}
+.wy-up:is(:hover, :focus-visible) > svg:first-child {
+  translate: -2px 0;
+}
+/* "‹" alone; its box reaches into the margin, so the arrow stands on the edge of the page. */
+.wy-round {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  margin-left: -10px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--hub-text);
+  transition: background-color 120ms;
+}
+/* After the name of a season, a round chevron that opens the others. It never wraps to a line of its own. */
+.wy-season-tail {
+  white-space: nowrap;
+}
+.wy-season {
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  margin-left: 10px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--hub-text);
+  vertical-align: 0.12em;
+}
+.wy-season:is(:hover, [data-state="open"]) {
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+.wy-season > svg {
+  transform: rotate(90deg);
+}
+/* A list under a section: the way back, its name and its first filters on one line. */
+.wy-titled {
   display: flex;
   min-width: 0;
-  margin-right: auto;
+  align-items: center;
+  gap: 4px;
+}
+.wy-titled > h1 {
+  flex: none;
+  margin: 0 20px 0 0;
+  color: var(--hub-text);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+}
+.wy-titled-filters {
+  min-width: 0;
+  flex: 1;
 }
 
 /* Another page in the place of this one: its name opens the list of them. */
@@ -290,28 +323,6 @@
 /* On one line with the tabs beside it. */
 .wy-bar[data-tabs] .wy-bar-place {
   height: 40px;
-}
-.wy-bar-up {
-  display: inline-flex;
-  min-height: 36px;
-  flex: none;
-  align-items: center;
-  color: var(--hub-text-soft);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  white-space: nowrap;
-}
-.wy-bar-up::after {
-  content: "";
-  width: 1.5px;
-  height: 15px;
-  margin-inline: 13px 9px;
-  background: color-mix(in srgb, currentColor 34%, transparent);
-  transform: rotate(18deg);
-}
-.wy-bar-up:is(:hover, :focus-visible) {
-  color: var(--hub-text);
 }
 .wy-bar-place > button {
   --stream-image-size: 28px;
