@@ -8,7 +8,7 @@ Menu có mười hai trang (`src/app/nav.ts`). Việc cùng loại nằm chung m
 | ---------------- | --------------------------------------------------------------------------------------------- |
 | Hôm nay          | Việc đang chờ của mọi trang, làm tại chỗ                                                      |
 | Patch            | Không có; bài cập nhật và nguồn theo dõi (`/patch-watch`) mở từ menu ba chấm                  |
-| Tướng            | Danh sách, Build đề cử, Đấu hạng, Ngày ra mắt                                                 |
+| Tướng            | Danh sách, Build đề cử, Meta tướng, Ngày ra mắt                                               |
 | Kho trang bị     | Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ                                                        |
 | Chế độ chơi      | Không có                                                                                      |
 | Video            | Video trên Wiki, Kênh chính thức                                                              |

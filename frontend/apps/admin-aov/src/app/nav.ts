@@ -65,7 +65,7 @@ export const NAV_GROUPS: NavGroup[] = [
       parted({
         title: "Tướng",
         icon: "heroes",
-        description: "Hồ sơ, build, đấu hạng và ngày ra mắt",
+        description: "Hồ sơ, build, meta và ngày ra mắt",
         phone: true,
         tabs: [
           {
@@ -83,7 +83,7 @@ export const NAV_GROUPS: NavGroup[] = [
             capability: catalog,
           },
           {
-            title: "Đấu hạng",
+            title: "Meta tướng",
             icon: "ranking",
             to: "/ranking",
             description: "Thống kê tỷ lệ thắng, chọn, cấm và chỉ số mỗi trận đọc từ ảnh game",
