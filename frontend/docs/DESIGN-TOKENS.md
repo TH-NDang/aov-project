@@ -131,7 +131,7 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   bằng vàng trong game. Mọi thứ khác là xám: liên kết và nút chữ dùng chữ sáng (`--aov-text`, gạch chân khi rê chuột),
   biểu tượng nhỏ `--aov-muted`, nhãn `--aov-text-soft`, số liệu `--aov-text`, vòng focus `--wiki-edge-bright`. Không có
   quầng sáng, vệt sáng mờ hay nền loang vàng; tia lửa bay trên ảnh tướng đã bỏ. Màu là dữ liệu game vẫn giữ màu riêng
-  (loại thay đổi, phe, màu đá, nền bản đồ); loại "mới" của bản cập nhật nay là chữ sáng chứ không vàng. Icon của nhóm
+  (loại thay đổi, phe, màu đá, nền bản đồ); loại "mới" của bản cập nhật nay là chữ sáng chứ không vàng. Icon của
   đặc tính không có màu riêng (chủ dự án, 22/12/2026).
 - Ngoại lệ của Wiki (quyết định của chủ dự án, 26/11/2026, làm đơn giản ngày 19/12/2026): Wiki dùng khung vát góc kiểu
   game (`apps/aov-wiki/src/styles/game-frame.css`, component `GameFrame`), nhưng từ 19/12/2026 khung chỉ còn hình vát góc,
@@ -222,6 +222,13 @@ chậm `sticky-boot`, choáng `stoned-skull`, giảm hồi chiêu `extra-time`, 
 Tên symbol giữ nguyên, nên chỉ số của tướng, đánh giá tướng và hình đã chọn của thuật ngữ đổi theo. Hình đơn sắc lấy màu chữ xung quanh (`currentColor`), nên muốn đổi màu chỉ cần đặt `color` ở nơi dùng;
 đừng vẽ thêm bản có màu. `termIcon(term)` chọn hình cho một thuật ngữ: hình đã chọn lưu dạng `glyph:<tên>` trong trường
 `icon`, không chọn thì theo mặc định của thuật ngữ đó.
+
+Đặc tính của tướng (Lướt, Hồi máu, Khống chế cứng…) mỗi cái một hình riêng trong `heroTraitIcons`
+(`packages/ui/src/components/hero-trait-icons.tsx`), dùng ở Wiki và Admin. Đặc tính trùng với một thuật ngữ hay chỉ số thì
+lấy đúng hình của nó (sát thương chuẩn, hồi máu, hút máu, lá chắn, choáng, kháng hiệu ứng); không đặc tính nào mượn hình
+của một chỉ số nghĩa khác, như giáp cho hồi máu hay tốc chạy cho lướt (chủ dự án, 22/12/2026). Các hình còn lại nằm trong
+sprite `packages/ui/src/assets/trait-art.svg`, chép từ Game Icons theo tên; bốn hình ghép từ bộ đó (`over-wall`,
+`team-heal`, `team-shield`, `team-boost`) và `no-mana` tự vẽ. `heroTraitGroupIcons` chỉ còn cho tiêu đề nhóm ở Admin.
 
 Loại thay đổi của một phiên bản dùng chung `changeKindIcons` (`packages/ui/src/components/change-kind-icons.tsx`) ở Wiki
 và Admin: icon nét của Lucide, riêng "mới" là ngôi sao rơi `falling-star` của Game Icons. Tăng sức mạnh `TrendingUp`,
