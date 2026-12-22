@@ -3,9 +3,9 @@ import { Link } from "react-router"
 import { useQueries, useQueryClient } from "@tanstack/react-query"
 import type { CommunityProfile, ProfileLink, YouTubeChannel, YouTubeVideo } from "@aov/community-contracts"
 import { StreamImage } from "../../../components/stream-image"
+import { channelLinkOf } from "../../../lib/channel-links"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
-import { isYouTubeChannel } from "../model/channel-model"
 import { ChannelVideoCard } from "./channel-video-card"
 import { ChannelViewer } from "./channel-viewer"
 import "./creator-shelf.css"
@@ -42,14 +42,7 @@ export const creatorName = (page: CommunityProfile) => page.content?.name || pag
  */
 export function useCreators(pages: CommunityProfile[]) {
   const queryClient = useQueryClient()
-  const listed = useMemo(
-    () =>
-      pages.map((page) => ({
-        page,
-        link: page.content?.links.find((link) => isYouTubeChannel(link.url)) ?? null,
-      })),
-    [pages],
-  )
+  const listed = useMemo(() => pages.map((page) => ({ page, link: channelLinkOf(page) })), [pages])
   const parts = useMemo(() => {
     const ids = listed.filter(({ link }) => link).map(({ page }) => page.id)
     return Array.from({ length: Math.ceil(ids.length / LIST_SIZE) }, (_, at) =>

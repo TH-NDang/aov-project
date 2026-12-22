@@ -7,9 +7,9 @@ import { SocialPlatformIcon } from "@aov/ui/components/social-platform-icon"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { isYouTubeChannel } from "../../../lib/channel-links"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
-import { isYouTubeChannel } from "../model/channel-model"
 import { ChannelViewer } from "./channel-viewer"
 
 /** The page's channels and website. A YouTube channel opens inside the site; any other link in a small card first. */

@@ -13,6 +13,7 @@ import { Tip } from "../../../components/stream-tip"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useFollowedIds, useFollowPage } from "../../../lib/community-queries"
 import { CREATORS_PATH } from "../../../lib/people-lists"
+import { usePagePictures } from "../../../lib/page-pictures"
 import { PAGE_SCOPES, pageListQuery, type PageScope } from "../../../lib/search-queries"
 import "./feed-pages.css"
 
@@ -129,10 +130,12 @@ function Where({ profile }: { profile: CommunityProfile }) {
   )
 }
 
-/** An organization on its own cover, its picture standing on the cover's edge. */
+/** An organization on its cover (its YouTube channel's when it has none), its picture standing on the cover's edge. */
 function OrganizationCard({ profile }: { profile: CommunityProfile }) {
   const name = profile.content?.name || profile.code
-  const cover = profile.content?.coverUrl || profile.content?.avatarUrl
+  const { avatarUrl, coverUrl, pending } = usePagePictures(profile, { cover: true })
+  // The picture stands in for a cover only once no banner can come, so the cover is not drawn twice.
+  const cover = coverUrl || (pending ? null : avatarUrl)
   return (
     <li className="fp-org">
       <span className="fp-org-cover">{cover && <img src={cover} alt="" loading="lazy" />}</span>
