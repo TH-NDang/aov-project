@@ -2,6 +2,7 @@ package com.wikiaov.community.community.internal.library.domain;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -31,6 +32,13 @@ public final class TitleReading {
             "playoffs", "tu ket", "ban ket", "chung ket", "wildcard");
 
     /**
+     * Phrases that hold a hero's name and mean something else: a phone, the everyday word for "at most", a player of
+     * that name, the team Flash. Written with their accents, like the names.
+     */
+    private static final List<String> NOT_HEROES = List.of("pro max", "xs max", "max tầm", "max cấp", "max level",
+            "max ping", "max sát thương", "max damage", "max dame", "dcg yue", "gametv vs the flash");
+
+    /**
      * Read before a match: a skin's effects video of an esports battle pass is a skin video, a story film of one a story,
      * and the festival of the game's birthday is an event even where it names its moments.
      */
@@ -48,7 +56,9 @@ public final class TitleReading {
     private static final List<Map.Entry<LibraryCategory, List<String>>> RULES = List.of(
             Map.entry(LibraryCategory.GUIDE, List.of("huong dan", "cach choi", "meo choi", "bi kip", "bi quyet",
                     "tips", "combo", "len do", "cach len", "bang ngoc", "phu hieu", "hoc vien", "tutorial", "guide",
-                    "kinh nghiem", "cam nang", "giai thich chieu thuc", "giai thich ky nang")),
+                    "kinh nghiem", "cam nang", "giai thich chieu thuc", "giai thich ky nang",
+                    // The channels' clips of one ability ("Tuong Max | Ky nang | ...") and of a new hero's whole kit.
+                    "| ky nang", "gioi thieu ky nang", "bo chieu thuc |", "bo chieu thuc -")),
             // The update word keeps its accents: without them it also matches the Vietnamese for "the most skilful".
             Map.entry(LibraryCategory.UPDATE, List.of("cập nhật", "phien ban", "can bang", "patch", "update",
                     "dieu chinh", "q&a", "may chu thu nghiem")),
@@ -149,25 +159,28 @@ public final class TitleReading {
     public List<UUID> heroes(String title) {
         var text = lower(title);
         var taken = new boolean[text.length()];
+        NOT_HEROES.forEach(phrase -> take(text, phrase, taken));
+
         var found = new ArrayList<Hit>();
         for (var candidate : candidates) {
-            int from = 0;
-            while (true) {
-                int at = text.indexOf(candidate.spelling(), from);
-                if (at < 0) {
-                    break;
-                }
-                int end = at + candidate.spelling().length();
-                if (bounded(text, at, end) && free(taken, at, end)) {
-                    for (int index = at; index < end; index++) {
-                        taken[index] = true;
-                    }
-                    found.add(new Hit(candidate.heroId(), at));
-                }
-                from = at + 1;
+            for (int at : take(text, candidate.spelling(), taken)) {
+                found.add(new Hit(candidate.heroId(), at));
             }
         }
         return found.stream().sorted(Comparator.comparingInt(Hit::at)).map(Hit::heroId).distinct().toList();
+    }
+
+    /** Where a title holds the words as whole words that nothing read earlier has taken; takes them. */
+    private static List<Integer> take(String text, String words, boolean[] taken) {
+        var starts = new ArrayList<Integer>();
+        for (int at = text.indexOf(words); at >= 0; at = text.indexOf(words, at + 1)) {
+            int end = at + words.length();
+            if (bounded(text, at, end) && free(taken, at, end)) {
+                Arrays.fill(taken, at, end, true);
+                starts.add(at);
+            }
+        }
+        return starts;
     }
 
     /** Lower case with one kind of apostrophe; accents stay, so a Vietnamese word never reads as a hero's name. */

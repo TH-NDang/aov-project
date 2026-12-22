@@ -602,7 +602,8 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   bên phải, là thẻ **Tâm điểm tướng** (chủ dự án chọn, 06/12/2026): ảnh của video Tâm điểm tướng mới nhất có dấu phát,
   bấm là phát ngay tại trang; dưới ảnh là tên và dòng `N video` đưa xuống phần Video. Khi khung ảnh hẹp (600–960px) thẻ
   lên góc trên bên phải, cạnh tên tướng, để không đè Tổng quan; trên compact thẻ nhỏ (136px) đứng bên phải ngay trên tên,
-  không có dòng số video. Tướng chưa có video Tâm điểm thì không có thẻ. Ảnh dọc
+  không có dòng số video. Video Tâm điểm đăng trước khi tướng được làm lại, đổi tên hoặc đổi ngoại hình không lên thẻ
+  (ADR-047, 22/12/2026); không còn video Tâm điểm nào thì không có thẻ. Ảnh dọc
   `PORTRAIT` đứng ở mép phải cột trang thay vì bị kéo giãn. Trên compact ảnh nằm trên cùng dưới header trong suốt, cao
   khoảng 60% màn hình (380–520px) để thấy rõ tướng, tên và các chip ở chân ảnh, nút nguồn ảnh lên góc trên.
 - Hiển thị ảnh nền `SPLASH` độ phân giải cao; chỉ dùng `PORTRAIT` dự phòng nếu thiếu hoặc lỗi ảnh nền. Không có nút chuyển loại ảnh và không phóng `HEAD` thành ảnh lớn. Nếu cả hai ảnh lớn đều không dùng được, giao diện hiển thị trạng thái thiếu ảnh.

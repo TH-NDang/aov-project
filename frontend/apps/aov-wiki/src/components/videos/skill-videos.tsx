@@ -4,6 +4,7 @@ import { WikiIcon } from "../wiki-icon"
 import { SlideRow } from "../slide-row"
 import { useVideoParam } from "./subject-videos"
 import { videoWatchUrl, type PublicVideo } from "./video-model"
+import { OutdatedMark } from "./outdated-mark"
 import { canPlayHere, VideoThumbnail } from "./video-player"
 import { VideoTheater } from "./video-theater"
 import "./skill-videos.css"
@@ -18,9 +19,12 @@ export const SKILL_VIDEOS_ID = "wiki-skill-videos"
 export function SkillVideoStrip({
   videos,
   patchName,
+  outdated,
 }: {
   videos: readonly PublicVideo[]
   patchName?: (video: PublicVideo) => ReactNode
+  /** Why a video shows the hero as it no longer is; null for one that still holds. */
+  outdated?: (video: PublicVideo) => string | null
 }) {
   const text = useWikiText()
   const videoParam = useVideoParam()
@@ -39,14 +43,16 @@ export function SkillVideoStrip({
       <SlideRow as="ul" row={{ className: "wiki-skill-video-strip" }}>
         {videos.map((video) => {
           const patch = patchName?.(video)
+          const old = !!outdated?.(video)
           const content = (
             <>
               <span className="wiki-skill-video-frame">
                 <VideoThumbnail video={video} />
               </span>
               <span className="wiki-video-title">{video.title}</span>
-              {(patch || video.channelName) && (
+              {(old || patch || video.channelName) && (
                 <span className="wiki-video-meta">
+                  {old && <OutdatedMark />}
                   {patch && (
                     <span className="wiki-video-patch">
                       {text("Từ bản", "From")} {patch}
@@ -87,6 +93,7 @@ export function SkillVideoStrip({
         playlist={playable}
         heading={heading}
         patchName={patchName}
+        outdated={outdated}
         onSelect={videoParam.select}
         onClose={videoParam.close}
       />

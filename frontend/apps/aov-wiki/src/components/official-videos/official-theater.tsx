@@ -31,22 +31,26 @@ export function OfficialVideoTheater({
   videos,
   openId,
   heading,
+  outdated,
   onSelect,
   onClose,
 }: {
   videos: readonly LibraryVideo[]
   openId: string | null
   heading: string
+  /** Why a video shows its hero as it no longer is; null for one that still holds. */
+  outdated?: (video: LibraryVideo) => string | null
   onSelect: (id: string) => void
   onClose: () => void
 }) {
   const { locale } = useWikiContext()
-  const { playlist, categories } = useMemo(
+  const { playlist, categories, reasons } = useMemo(
     () => ({
       playlist: videos.map(asPublicVideo),
       categories: new Map(videos.map((video) => [video.id, libraryCategoryName(video.category, locale)])),
+      reasons: new Map(videos.map((video) => [video.id, outdated?.(video) ?? null])),
     }),
-    [videos, locale],
+    [videos, locale, outdated],
   )
   const video = playlist.find((row) => row.id === openId) ?? null
   return (
@@ -55,6 +59,7 @@ export function OfficialVideoTheater({
       playlist={playlist}
       heading={heading}
       label={(row) => categories.get(row.id) ?? ""}
+      outdated={(row) => reasons.get(row.id) ?? null}
       onSelect={(row) => onSelect(row.id)}
       onClose={onClose}
     />

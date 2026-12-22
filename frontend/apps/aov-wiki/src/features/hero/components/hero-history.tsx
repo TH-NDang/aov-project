@@ -1,13 +1,13 @@
 import { useMemo, useState, type CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { HERO_HISTORY_TONES, heroHistoryFilled } from "@aov/ui/lib/hero-history"
-import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@aov/ui/components/public-overlay"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiImage } from "../../../components/wiki-image"
 import { heroHistoryQuery, type HeroDetail } from "../../../lib/hero-api"
 import { currentScope } from "../../../lib/hero-forms"
+import { historyDay } from "../../../lib/history-days"
 import { heroSkinsQuery } from "../../../lib/skin-api"
 import { usePatchOpener, type HeroVersion } from "./hero-version-changes"
 import {
@@ -19,16 +19,6 @@ import {
   type Moment,
 } from "../model/hero-history-timeline"
 import "./hero-history.css"
-
-function momentDate(moment: Moment, locale: string) {
-  if (!moment.date) return null
-  if (moment.precision === "YEAR") return moment.date.slice(0, 4)
-  const options: Intl.DateTimeFormatOptions =
-    moment.precision === "MONTH"
-      ? { month: "2-digit", year: "numeric" }
-      : { day: "2-digit", month: "2-digit", year: "numeric" }
-  return formatCalendarDate(moment.date, options, locale)
-}
 
 function HistoryImages({ moment, onOpen }: { moment: Moment; onOpen: (index: number) => void }) {
   const text = useWikiText()
@@ -174,7 +164,7 @@ export function HeroHistory({ hero, version }: { hero: HeroDetail; version: Hero
       <ol className="wiki-history-line">
         {moments.map((moment) => {
           const [vi, en] = KIND_WORDS[moment.kind]
-          const date = momentDate(moment, scope.locale)
+          const date = moment.date && historyDay(moment.date, moment.precision, scope.locale)
           // An old look kept without its date says so, rather than leave the stop looking unfinished.
           const undated = !date && !moment.patch ? text("Chưa rõ ngày", "Date unknown") : null
           const heading = momentHeading(moment.title, moment.kind)

@@ -21,6 +21,7 @@ import {
   type VideoPurpose,
   type VideoSubjectKind,
 } from "./video-model"
+import { OutdatedMark } from "./outdated-mark"
 import { canPlayHere, VideoThumbnail } from "./video-player"
 import { VideoTheater } from "./video-theater"
 import "./subject-videos.css"
@@ -99,11 +100,13 @@ function videoColumns(count: number) {
 function VideoCard({
   video,
   patchName,
+  outdated,
   showPurpose,
   onOpen,
 }: {
   video: PublicVideo
   patchName?: ReactNode
+  outdated: boolean
   showPurpose: boolean
   onOpen: () => void
 }) {
@@ -115,6 +118,7 @@ function VideoCard({
       <VideoThumbnail video={video} />
       <span className="wiki-video-title">{video.title}</span>
       <span className="wiki-video-meta">
+        {outdated && <OutdatedMark />}
         {showPurpose && <span>{purposeLabel(video.purpose, locale)}</span>}
         {patchName && (
           <span className="wiki-video-patch">
@@ -159,6 +163,7 @@ export function VideoGallery({
   videos,
   heading,
   patchName,
+  outdated,
   limit: wideLimit = 6,
   filters = true,
   headingLevel = 2,
@@ -169,6 +174,8 @@ export function VideoGallery({
   videos: readonly PublicVideo[]
   heading: string
   patchName?: (video: PublicVideo) => ReactNode
+  /** Why a video shows its hero as it no longer is; null for one that still holds. */
+  outdated?: (video: PublicVideo) => string | null
   limit?: number
   filters?: boolean
   headingLevel?: 2 | 3
@@ -229,6 +236,7 @@ export function VideoGallery({
             key={video.id}
             video={video}
             patchName={patchName?.(video)}
+            outdated={!!outdated?.(video)}
             showPurpose={purposes.length > 1}
             onOpen={() => videoParam.open(video)}
           />
@@ -250,6 +258,7 @@ export function VideoGallery({
         playlist={playlist}
         heading={filtered && listed ? purposeLabel(listed, locale) : heading}
         patchName={patchName}
+        outdated={outdated}
         onSelect={videoParam.select}
         onClose={videoParam.close}
       />
