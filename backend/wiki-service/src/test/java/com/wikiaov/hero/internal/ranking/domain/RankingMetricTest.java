@@ -9,32 +9,32 @@ class RankingMetricTest {
 
     @Test
     void aPercentageAboveOneHundredIsRefused() {
-        assertThat(RankingMetric.WIN_RATE.problem(new BigDecimal("100.01"), null, false, false)).isPresent();
-        assertThat(RankingMetric.WIN_RATE.problem(new BigDecimal("100"), null, false, false)).isEmpty();
+        assertThat(RankingMetric.WIN_RATE.problem(new BigDecimal("100.01"), null, false)).isPresent();
+        assertThat(RankingMetric.WIN_RATE.problem(new BigDecimal("100"), null, false)).isEmpty();
     }
 
     @Test
     void aNumberKeepsAtMostTwoDecimals() {
-        assertThat(RankingMetric.KILLS.problem(new BigDecimal("7.125"), null, false, false)).isPresent();
-        assertThat(RankingMetric.KILLS.problem(new BigDecimal("7.10"), null, false, false)).isEmpty();
+        assertThat(RankingMetric.KILLS.problem(new BigDecimal("7.125"), null, false)).isPresent();
+        assertThat(RankingMetric.KILLS.problem(new BigDecimal("7.10"), null, false)).isEmpty();
     }
 
     @Test
     void aTierIsT0ToT9() {
-        assertThat(RankingMetric.TIER.problem(null, "T10", false, false)).isPresent();
-        assertThat(RankingMetric.TIER.problem(null, "T1", false, false)).isEmpty();
+        assertThat(RankingMetric.TIER.problem(null, "T10", false)).isPresent();
+        assertThat(RankingMetric.TIER.problem(null, "T1", false)).isEmpty();
     }
 
     @Test
     void aMetricTakesOnlyTheFieldOfItsKind() {
-        assertThat(RankingMetric.TIER.problem(BigDecimal.ONE, null, false, false)).isPresent();
-        assertThat(RankingMetric.COUNTER_1.problem(null, "T1", true, false)).isPresent();
+        assertThat(RankingMetric.TIER.problem(BigDecimal.ONE, null, false)).isPresent();
+        assertThat(RankingMetric.WIN_RATE.problem(null, "T1", false)).isPresent();
     }
 
     @Test
     void aMetricWithoutAValueMustWaitForReview() {
-        assertThat(RankingMetric.GOLD.problem(null, null, false, false)).isPresent();
-        assertThat(RankingMetric.GOLD.problem(null, null, false, true)).isEmpty();
+        assertThat(RankingMetric.GOLD.problem(null, null, false)).isPresent();
+        assertThat(RankingMetric.GOLD.problem(null, null, true)).isEmpty();
     }
 
     @Test

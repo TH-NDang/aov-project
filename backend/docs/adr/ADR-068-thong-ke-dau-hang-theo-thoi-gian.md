@@ -1,0 +1,72 @@
+# ADR-068 — Thống kê đấu hạng theo thời gian và theo khu vực
+
+**Trạng thái:** Đề xuất  
+**Ngày:** 2026-12-22
+
+## Bối cảnh
+
+ADR-025 lưu từng lần chụp Bảng Phân Bậc Tướng, nhưng người đọc chỉ thấy lần chụp xác nhận mới nhất của một thị trường.
+Ngày 22/12/2026 chủ dự án yêu cầu phần thống kê Đấu hạng (Tinh Anh trở lên):
+
+1. không lấy phần "thắng nhiều khi gặp";
+2. có nhiều khu vực game;
+3. sau mỗi bản cập nhật biết được từng chỉ số tăng hay giảm so với trước bản đó;
+4. cập nhật khoảng 7 ngày một lần.
+
+Lần chụp 11/11/2026 chưa từng được xác nhận: 12 giá trị chờ duyệt thuộc phần "thắng nhiều khi gặp", 10 giá trị thuộc hai
+hàng không có trên ảnh nào. Giá trị rỗng không bỏ cờ được, nên lần chụp đó không bao giờ xác nhận được và Wiki chưa có số
+liệu nào.
+
+## Quyết định
+
+### Bỏ "thắng nhiều khi gặp"
+
+`COUNTER_1..3` không còn là chỉ số. V120 xóa các dòng đã lưu, bỏ cột `hero_value`, API nhập từ chối chúng và API công khai
+không còn `counters`. Ảnh gốc vẫn nằm trong tệp nguồn (ADR-030) nên đọc lại được nếu đổi ý.
+
+### Mỗi lần chụp là một điểm của chuỗi
+
+- Không thêm bảng. Chuỗi là các lần chụp đã xác nhận của cùng thị trường và chế độ, xếp theo `captured_at`.
+- Một endpoint trả cả chuỗi của một thị trường (`GET /hero-ranking-series`), một endpoint trả một tướng ở mọi thị trường
+  (`GET /heroes/{heroId}/ranking/series`). Mỗi chỉ số là một mảng có đúng một chỗ cho mỗi lần chụp, `null` khi thiếu.
+  130 tướng × 16 lần × 9 chỉ số là khoảng 19 nghìn số, gửi một lần rồi mọi phép so sánh chạy ngay trên máy người đọc.
+- Backend không biết bản cập nhật nào đổi gì. Wiki ghép chuỗi với danh sách bản cập nhật đã có, theo ngày phát hành
+  **ở chính thị trường đó** (ADR-038).
+
+### So sánh trước và sau một bản cập nhật
+
+- **Trước** là lần chụp cuối cùng trước ngày bản cập nhật tới thị trường. **Sau** là lần chụp mới nhất trước khi có bản kế
+  tiếp. Vì vậy số "sau" tự đổi mỗi tuần cho tới bản kế tiếp, còn số "trước" đứng yên.
+- Tỷ lệ thắng, chọn, cấm so bằng **điểm phần trăm** (49,4% thành 51,0% là +1,6), chỉ số mỗi trận so bằng **phần trăm**.
+- Game không ghi số trận, nên không tính được sai số. Danh sách "tăng giảm nhiều nhất" của tỷ lệ thắng chỉ lấy tướng có
+  tỷ lệ chọn từ 1% ở cả hai lần chụp, và thay đổi dưới 0,1 không tô màu.
+- Lần chụp "sau" cách ngày cập nhật dưới 3 ngày thì trang ghi rõ số liệu còn sớm.
+- Người đọc đổi được mốc so sánh: tuần trước, hoặc một lần chụp bất kỳ.
+
+### Xác nhận được khi còn giá trị thiếu
+
+`POST …/confirm` nhận thêm `openValues`: số giá trị chờ duyệt mà biên tập viên đã thấy và chấp nhận để trống. Khớp với số
+đang chờ thì xác nhận được, giá trị đó vẫn chờ duyệt và người đọc thấy "—". Không gửi thì luật cũ giữ nguyên. Nhờ vậy một
+hàng bị ảnh che không chặn cả tuần số liệu.
+
+### Đọc ảnh
+
+`research/ranking-reader` đọc một lượt chụp của app collector thành tệp nhập trong khoảng 10 giây, không dùng AI, và tự
+kiểm tra cả bảng (tổng tỷ lệ chọn gần 1000%, tỷ lệ thắng bình quân gần 50%). Mỗi khu vực cần thêm hình sáu chữ vai trò của
+ngôn ngữ đó.
+
+## Phương án khác
+
+- **Chỉ trả hai lần chụp cần so sánh**: nhẹ hơn, nhưng mỗi lần đổi mốc là một lần tải, và không vẽ được đường biến động.
+- **Tính sẵn chênh lệch theo bản cập nhật ở backend**: module `hero` phải biết lịch phát hành của `patch`, và mốc so sánh
+  là lựa chọn của người đọc.
+- **Bảng rộng cho chuỗi**: đọc nhanh hơn nhưng trùng dữ liệu với `ranking_snapshot_value`. Chưa cần ở cỡ này.
+- **Giữ `COUNTER_*` nhưng ẩn**: vẫn phải duyệt ba chân dung mỗi tướng mỗi tuần cho dữ liệu không ai đọc.
+
+## Hệ quả
+
+- Tệp nhập cũ có `COUNTER_*` không nhập được nữa; đọc lại lượt chụp bằng `research/ranking-reader`.
+- Xóa dòng `COUNTER_*` không hoàn tác được trong database.
+- Kỳ thống kê của bảng vẫn chưa rõ. Nếu game cộng dồn cả mùa thì số "sau" pha lẫn các ngày trước bản cập nhật và chênh
+  lệch thật lớn hơn số hiện ra; `period_label` chờ thông tin từ nút "?" trên bảng.
+- Giới hạn 52 lần chụp mỗi lần đọc, đủ một năm chụp hằng tuần.

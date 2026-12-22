@@ -19,6 +19,7 @@ import com.wikiaov.media.MediaAssets;
 import com.wikiaov.media.MediaSemanticType;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -264,8 +265,7 @@ class HeroEvaluationIntegrationTest {
         assertThat((List<Map<String, Object>>) entry.get("figures")).filteredOn(f -> f.get("metric")
                 .equals("DAMAGE_DEALT")).singleElement().satisfies(f -> assertThat(f).containsEntry("rank", 3)
                         .containsEntry("of", 3));
-        assertThat((List<Map<String, Object>>) entry.get("counters")).extracting(c -> c.get("heroCode"))
-                .containsExactly("gildur");
+        assertThat(entry).doesNotContainKey("counters");
         assertThat(ranking.toString()).doesNotContain("readText").doesNotContain("imageId");
 
         assertThat(send(get(ROOT + "/heroes/" + UUID.randomUUID() + "/ranking"), null, 200)).containsEntry("entry",
@@ -315,6 +315,52 @@ class HeroEvaluationIntegrationTest {
     }
 
     @Test
+    void readersFollowEveryHeroAcrossTheConfirmedSnapshotsOfAMarket() throws Exception {
+        UUID toro = rankedHero("toro");
+        rankedHero("gildur");
+        rankedHero("violet");
+        captured("vn-1111", "VN", "2026-11-11T00:07:49Z", List.of(
+                rankedRow("toro", "TANK", 1, List.of(tier("T0"), number("WIN_RATE", 49.42), number("KILLS", 3.1))),
+                rankedRow("violet", "MARKSMAN", 2, List.of(tier("T1"), number("WIN_RATE", 50.1)))));
+        captured("vn-1122", "VN", "2026-11-22T00:00:00Z", List.of(
+                rankedRow("toro", "WARRIOR", 1, List.of(tier("T1"), number("WIN_RATE", 51.02))),
+                rankedRow("gildur", "MAGE", 2, List.of(tier("T2"), number("WIN_RATE", 47.3)))));
+        captured("th-1120", "TH", "2026-11-20T00:00:00Z",
+                List.of(rankedRow("toro", "TANK", 1, List.of(tier("T2"), number("WIN_RATE", 48)))));
+        send(post(ROOT + "/admin/ranking-snapshots"), snapshot("vn-open", "VN", "2026-12-01T00:00:00Z", List.of(
+                rankedRow("toro", "TANK", 1, List.of(tier("T3"))))), 201);
+
+        var series = send(get(ROOT + "/hero-ranking-series"), null, 200);
+        assertThat((List<Map<String, Object>>) series.get("markets"))
+                .extracting(market -> market.get("regionCode"), market -> market.get("snapshots"),
+                        market -> market.get("latestAt"))
+                .containsExactly(tuple("TH", 1, "2026-11-20T00:00:00Z"), tuple("VN", 2, "2026-11-22T00:00:00Z"));
+        assertThat((List<Map<String, Object>>) series.get("snapshots"))
+                .extracting(snapshot -> snapshot.get("code"), snapshot -> snapshot.get("heroes"))
+                .containsExactly(tuple("vn-1111", 2), tuple("vn-1122", 2));
+        var heroes = (List<Map<String, Object>>) series.get("heroes");
+        assertThat(heroes).extracting(hero -> hero.get("heroCode")).containsExactly("gildur", "toro", "violet");
+        assertThat(heroes.get(1)).containsEntry("role", "WARRIOR").containsEntry("tier", List.of("T0", "T1"))
+                .containsEntry("winRate", List.of(49.42, 51.02)).containsEntry("kills", Arrays.asList(3.1, null));
+        assertThat(heroes.getFirst()).containsEntry("winRate", Arrays.asList(null, 47.3));
+
+        assertThat((List<?>) send(get(ROOT + "/hero-ranking-series").param("snapshots", "1"), null, 200)
+                .get("snapshots")).hasSize(1);
+        assertThat(send(get(ROOT + "/hero-ranking-series").param("region", "ID"), null, 200))
+                .containsEntry("snapshots", List.of()).containsEntry("heroes", List.of());
+        send(get(ROOT + "/hero-ranking-series").param("region", "vn"), null, 400);
+        send(get(ROOT + "/hero-ranking-series").param("snapshots", "53"), null, 400);
+
+        var own = (List<Map<String, Object>>) send(get(ROOT + "/heroes/" + toro + "/ranking/series"), null, 200)
+                .get("markets");
+        assertThat(own).extracting(market -> market.get("regionCode")).containsExactly("TH", "VN");
+        assertThat((Map<String, Object>) own.getLast().get("hero")).isEqualTo(heroes.get(1));
+        assertThat(own.getLast().get("snapshots")).isEqualTo(series.get("snapshots"));
+        assertThat(send(get(ROOT + "/heroes/" + UUID.randomUUID() + "/ranking/series"), null, 200))
+                .containsEntry("markets", List.of());
+    }
+
+    @Test
     void theHeroListCarriesTheDifficultyTheDetailShows() throws Exception {
         var draft = draft("florentino", "Florentino");
         UUID hero = uuid(draft, "heroId");
@@ -337,24 +383,35 @@ class HeroEvaluationIntegrationTest {
         return id;
     }
 
+    private void captured(String code, String region, String at, List<Map<String, Object>> heroes) throws Exception {
+        var snapshot = send(post(ROOT + "/admin/ranking-snapshots"), snapshot(code, region, at, heroes), 201);
+        send(post(ROOT + "/admin/ranking-snapshots/" + snapshot.get("id") + "/confirm"),
+                Map.of("expectedVersion", 1), 200);
+    }
+
     private static Map<String, Object> snapshot() {
-        var snapshot = new LinkedHashMap<String, Object>();
-        snapshot.put("code", "vn-evaluation");
-        snapshot.put("regionCode", "VN");
-        snapshot.put("modeCode", "RANKED_ELITE");
-        snapshot.put("modeLabel", "Đấu hạng (Tinh Anh trở lên)");
-        snapshot.put("capturedAt", "2026-11-11T00:07:49Z");
-        snapshot.put("sourceTimeZone", "Asia/Ho_Chi_Minh");
-        snapshot.put("sourceRun", "ranking-test");
-        snapshot.put("images", List.of(Map.of("imageId", PAGE, "board", "RATES", "pageNo", 1, "fileName", "r.png",
-                "width", 2400, "height", 1080)));
-        snapshot.put("heroes", List.of(
+        return snapshot("vn-evaluation", "VN", "2026-11-11T00:07:49Z", List.of(
                 rankedRow("toro", "TANK", 1, List.of(tier("T0"), number("WIN_RATE", 49.42),
-                        number("DAMAGE_DEALT", 62434.26), number("DAMAGE_TAKEN", 32452.0), counter("gildur"))),
+                        number("DAMAGE_DEALT", 62434.26), number("DAMAGE_TAKEN", 32452.0))),
                 rankedRow("gildur", "MAGE", 2, List.of(tier("T0"), number("DAMAGE_DEALT", 80000),
                         number("DAMAGE_TAKEN", 14000))),
                 rankedRow("violet", "MARKSMAN", 3, List.of(tier("T0"), number("DAMAGE_DEALT", 95931.4),
                         number("DAMAGE_TAKEN", 13613)))));
+    }
+
+    private static Map<String, Object> snapshot(String code, String region, String at,
+            List<Map<String, Object>> heroes) {
+        var snapshot = new LinkedHashMap<String, Object>();
+        snapshot.put("code", code);
+        snapshot.put("regionCode", region);
+        snapshot.put("modeCode", "RANKED_ELITE");
+        snapshot.put("modeLabel", "Đấu hạng (Tinh Anh trở lên)");
+        snapshot.put("capturedAt", at);
+        snapshot.put("sourceTimeZone", "Asia/Ho_Chi_Minh");
+        snapshot.put("sourceRun", "ranking-test");
+        snapshot.put("images", List.of(Map.of("imageId", PAGE, "board", "RATES", "pageNo", 1, "fileName", "r.png",
+                "width", 2400, "height", 1080)));
+        snapshot.put("heroes", heroes);
         return snapshot;
     }
 
@@ -371,23 +428,18 @@ class HeroEvaluationIntegrationTest {
     }
 
     private static Map<String, Object> tier(String tier) {
-        return rankedValue("TIER", null, tier, null);
+        return rankedValue("TIER", null, tier);
     }
 
     private static Map<String, Object> number(String metric, Number value) {
-        return rankedValue(metric, value, null, null);
+        return rankedValue(metric, value, null);
     }
 
-    private static Map<String, Object> counter(String hero) {
-        return rankedValue("COUNTER_1", null, null, hero);
-    }
-
-    private static Map<String, Object> rankedValue(String metric, Number number, String tier, String hero) {
+    private static Map<String, Object> rankedValue(String metric, Number number, String tier) {
         var value = new HashMap<String, Object>();
         value.put("metric", metric);
         value.put("number", number);
         value.put("tier", tier);
-        value.put("heroCode", hero);
         value.put("needsReview", false);
         return value;
     }

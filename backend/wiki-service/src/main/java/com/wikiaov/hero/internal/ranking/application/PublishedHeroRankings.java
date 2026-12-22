@@ -8,6 +8,7 @@ import com.wikiaov.hero.internal.ranking.persistence.RankingSnapshotHeroReposito
 import com.wikiaov.hero.internal.ranking.persistence.RankingSnapshotRepository;
 import com.wikiaov.hero.internal.ranking.persistence.RankingSnapshotValueRepository;
 import com.wikiaov.hero.internal.ranking.persistence.entity.RankingSnapshotHeroRow;
+import com.wikiaov.hero.internal.ranking.persistence.entity.RankingSnapshotRow;
 import com.wikiaov.hero.internal.ranking.persistence.entity.RankingSnapshotValueRow;
 import com.wikiaov.platform.ApiException;
 import com.wikiaov.platform.PlatformErrorCode;
@@ -15,15 +16,11 @@ import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -91,12 +88,16 @@ public class PublishedHeroRankings {
         return new HeroRankingViews.PublishedBoard(latest.view(), rows);
     }
 
-    /** The latest confirmed snapshot of a market and mode, with its heroes and only its reviewed values. */
-    private Optional<LatestSnapshot> latest(String region, String mode) {
+    static void requireMarketAndMode(String region, String mode) {
         if (!RankingSnapshotRules.marketAndMode(region, mode)) {
             throw new ApiException(PlatformErrorCode.INVALID_QUERY_PARAMETER,
                     "Use an upper-case market and mode code.");
         }
+    }
+
+    /** The latest confirmed snapshot of a market and mode, with its heroes and only its reviewed values. */
+    private Optional<LatestSnapshot> latest(String region, String mode) {
+        requireMarketAndMode(region, mode);
 
         var found = snapshots.findFirstByRegionCodeAndModeCodeAndConfirmedAtIsNotNullOrderByCapturedAtDescIdAsc(region,
                 mode);
@@ -107,10 +108,14 @@ public class PublishedHeroRankings {
         var rows = values.findBySnapshotId(snapshot.getId()).stream().filter(row -> !row.isNeedsReview()).toList();
         var listed = entries.findBySnapshotId(snapshot.getId());
 
-        var view = new HeroRankingViews.PublishedSnapshot(snapshot.getCode(), snapshot.getRegionCode(),
+        return Optional.of(new LatestSnapshot(snapshot(snapshot, listed.size()), listed, rows));
+    }
+
+    /** A confirmed snapshot as readers see it, without its source run and notes. */
+    static HeroRankingViews.PublishedSnapshot snapshot(RankingSnapshotRow snapshot, int heroes) {
+        return new HeroRankingViews.PublishedSnapshot(snapshot.getCode(), snapshot.getRegionCode(),
                 snapshot.getModeCode(), snapshot.getModeLabel(), snapshot.getPeriodLabel(), snapshot.getCapturedAt(),
-                snapshot.getSourceTimeZone(), listed.size());
-        return Optional.of(new LatestSnapshot(view, listed, rows));
+                snapshot.getSourceTimeZone(), heroes);
     }
 
     private HeroRankingViews.PublishedEntry entry(UUID heroId, Map<RankingMetric, RankingSnapshotValueRow> own,
@@ -118,17 +123,9 @@ public class PublishedHeroRankings {
         var figures = Arrays.stream(RankingMetric.values()).filter(metric -> metric.kind() == RankingMetric.Kind.AMOUNT)
                 .map(metric -> figure(metric, own.get(metric), all)).toList();
 
-        var counterIds = Stream.of(RankingMetric.COUNTER_1, RankingMetric.COUNTER_2, RankingMetric.COUNTER_3)
-                .map(own::get).filter(Objects::nonNull)
-                .map(RankingSnapshotValueRow::getHeroValue).filter(Objects::nonNull).toList();
-        Set<UUID> ids = new HashSet<>(counterIds);
-        ids.add(heroId);
-        var codes = codes(ids);
-
-        var rates = rates(heroId, codes.get(heroId), own);
+        var rates = rates(heroId, codes(List.of(heroId)).get(heroId), own);
         return new HeroRankingViews.PublishedEntry(heroId, rates.heroCode(), rates.tier(), rates.winRate(),
-                rates.pickRate(), rates.banRate(), figures,
-                counterIds.stream().map(id -> new HeroRankingViews.Counter(id, codes.get(id))).toList());
+                rates.pickRate(), rates.banRate(), figures);
     }
 
     /** The tier and rates of one hero, shared by the single-hero read and the board. */

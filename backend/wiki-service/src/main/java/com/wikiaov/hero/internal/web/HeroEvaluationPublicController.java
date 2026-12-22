@@ -8,6 +8,7 @@ import com.wikiaov.hero.internal.catalog.application.HeroKitIndex;
 import com.wikiaov.hero.internal.catalog.application.HeroStatIndex;
 import com.wikiaov.hero.internal.catalog.application.HeroTraitIndex;
 import com.wikiaov.hero.internal.ranking.application.PublishedHeroRankings;
+import com.wikiaov.hero.internal.ranking.application.PublishedRankingSeries;
 import com.wikiaov.platform.ApiPaths;
 import com.wikiaov.platform.QueryParameters;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,13 +24,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(ApiPaths.ROOT)
 public class HeroEvaluationPublicController implements HeroEvaluationPublicApi {
     private final PublishedHeroRankings rankings;
+    private final PublishedRankingSeries series;
     private final HeroTraitIndex traits;
     private final HeroStatIndex stats;
     private final HeroKitIndex kits;
 
-    public HeroEvaluationPublicController(PublishedHeroRankings rankings, HeroTraitIndex traits,
+    public HeroEvaluationPublicController(PublishedHeroRankings rankings, PublishedRankingSeries series,
+            HeroTraitIndex traits,
             HeroStatIndex stats, HeroKitIndex kits) {
         this.rankings = rankings;
+        this.series = series;
         this.traits = traits;
         this.stats = stats;
         this.kits = kits;
@@ -50,6 +54,22 @@ public class HeroEvaluationPublicController implements HeroEvaluationPublicApi {
             HttpServletRequest request) {
         QueryParameters.requireOnly(request, Set.of("region"));
         return rankings.board(region, PublishedHeroRankings.DEFAULT_MODE);
+    }
+
+    @Override
+    @GetMapping(path = "/hero-ranking-series", version = "1")
+    public HeroRankingViews.PublishedSeries rankingSeries(@RequestParam(defaultValue = "VN") String region,
+            @RequestParam(defaultValue = "16") int snapshots, HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("region", "snapshots"));
+        return series.market(region, PublishedHeroRankings.DEFAULT_MODE, snapshots);
+    }
+
+    @Override
+    @GetMapping(path = "/heroes/{heroId}/ranking/series", version = "1")
+    public HeroRankingViews.HeroMarkets heroRankingSeries(@PathVariable UUID heroId,
+            @RequestParam(defaultValue = "16") int snapshots, HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("snapshots"));
+        return series.hero(heroId, PublishedHeroRankings.DEFAULT_MODE, snapshots);
     }
 
     @Override
