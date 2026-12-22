@@ -68,12 +68,9 @@ export async function drawEntry(card: EntryCard, picture: PictureReader, mark: I
     context.fillText(line, WORDS.x, y)
   }
   y += 24
-  context.font = font(600, 36)
   for (const line of card.lines) {
     y += 54
-    plate(context, WORDS.x, y)
-    context.fillStyle = TEXT
-    context.fillText(line, WORDS.x + 26, y)
+    statLine(context, line, WORDS.x, y)
   }
   context.font = font(600, 32)
   context.fillStyle = SOFT
@@ -90,10 +87,15 @@ export async function drawEntry(card: EntryCard, picture: PictureReader, mark: I
   return canvas.encode("jpeg", JPEG_QUALITY)
 }
 
-/** The small dot that leads a stat line. */
-function plate(context: SKRSContext2D, x: number, y: number) {
-  context.beginPath()
-  context.arc(x + 6, y - 12, 5, 0, Math.PI * 2)
+/** A stat line as the Wiki writes it: the amount bright and bold, the stat's name after it in the soft color. */
+function statLine(context: SKRSContext2D, line: string, x: number, y: number) {
+  const [, amount, stat] = line.match(/^([+\-\u2212]?[\d.,]+%?)\s+(.+)$/) ?? []
+  context.fillStyle = TEXT
+  context.font = font(700, 36)
+  if (!amount || !stat) return context.fillText(line, x, y)
+  context.fillText(amount, x, y)
+  const after = x + context.measureText(`${amount} `).width
   context.fillStyle = SOFT
-  context.fill()
+  context.font = font(600, 36)
+  context.fillText(stat, after, y)
 }
