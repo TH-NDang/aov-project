@@ -17,6 +17,7 @@ import { circuitIdOf, seasonRows, type SeasonRow } from "../../../lib/directory-
 import { seasonName, shortCompetitionName } from "../../../lib/season-name"
 import { competitionCatalogQuery } from "../../../lib/tournament-api"
 import { useRestOpen } from "../../../lib/use-rest-open"
+import { useTeamWord } from "../../../lib/use-team-word"
 import { Tip } from "../../../components/stream-tip"
 
 /** Keeps the chevron on the line of the last word before it. */
@@ -113,6 +114,7 @@ function SeasonChoice({
   current: boolean
 }) {
   const { text } = useStreamLocale()
+  const worded = useTeamWord()
   const { tournament } = view.content
   const status = competitionStatus(view.content)
   const won = status === "FINISHED" && !part ? competitionChampion(view) : null
@@ -130,7 +132,7 @@ function SeasonChoice({
         {!part && (
           <small>
             {won
-              ? text(`${won.winner.name} vô địch`, `Won by ${won.winner.name}`)
+              ? text(`${worded(won.winner)} vô địch`, `Won by ${worded(won.winner)}`)
               : status && status !== "FINISHED"
                 ? `${competitionStatusLabels()[status]}, ${days}`
                 : days}

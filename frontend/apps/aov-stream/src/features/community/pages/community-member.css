@@ -315,9 +315,10 @@
   .cp-member-bio {
     -webkit-line-clamp: 4;
   }
+  /* Each figure is as wide as its words, so that four of them keep to one line. */
   .cp-member-facts {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex-wrap: nowrap;
+    justify-content: space-between;
     margin-inline: 16px;
   }
   .cp-member-facts > div {
@@ -325,7 +326,10 @@
     align-items: flex-start;
     justify-content: flex-end;
     gap: 0;
-    padding: 0 10px;
+    padding: 0 8px;
+  }
+  .cp-member-facts > div:last-child {
+    padding-right: 0;
   }
   .cp-member-facts dt {
     font-size: 12px;

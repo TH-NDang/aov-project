@@ -46,7 +46,7 @@ export function ParticipantCard({
         <Tip label={item.name} cut>
           <Link to={participantPath(item)}>
             {item.kind === "TEAM" ? (
-              <TeamName wide={item.name} compact={short || item.shortName || item.name} />
+              <TeamName team={{ name: item.name, shortName: short || item.shortName }} />
             ) : (
               item.name
             )}
@@ -66,7 +66,7 @@ export function ParticipantCard({
                     item.team && {
                       key: "team",
                       icon: <StreamIcon name="shield" size={13} />,
-                      value: item.team.shortName || item.team.name,
+                      value: <TeamName team={item.team} bare />,
                     },
                 ]}
               />
@@ -74,7 +74,7 @@ export function ParticipantCard({
               count
             )
           ) : item.kind === "PLAYER" && item.team && !inTeam ? (
-            item.team.shortName || item.team.name
+            <TeamName team={item.team} bare />
           ) : (
             count
           )}

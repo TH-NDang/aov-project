@@ -100,15 +100,7 @@ export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: stri
             <b>
               <TeamName team={team} fallback={name} whole />
             </b>
-            {(team?.shortName || entrant?.via) && (
-              <MetaFacts
-                look="chips"
-                facts={[
-                  team?.shortName && { key: "short", tone: "accent", value: team.shortName },
-                  entrant?.via && { key: "via", value: entrant.via },
-                ]}
-              />
-            )}
+            {entrant?.via && <MetaFacts look="chips" facts={[{ key: "via", value: entrant.via }]} />}
             <SquadPlace
               place={place}
               // A finished competition says where a team ended, not that it once went on.

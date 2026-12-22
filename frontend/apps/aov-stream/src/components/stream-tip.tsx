@@ -9,12 +9,19 @@ const PRESSABLE = "a, button, [role='button'], [role='link'], label, input, sele
 /** Words as a reader compares them: spaces of any kind and number count as one. */
 const flat = (words: string | null | undefined) => (words ?? "").replace(/\s+/g, " ").trim()
 
+/** The words an element shows, without the tag a name may have after it. */
+function shownWords(element: HTMLElement) {
+  const words = flat(element.innerText)
+  const tag = flat(element.querySelector<HTMLElement>(".name-tag")?.innerText)
+  return tag && words.endsWith(` ${tag}`) ? words.slice(0, -tag.length - 1) : words
+}
+
 /**
  * Whether an element already shows a name whole: the words it shows are the name, and neither it nor any part of it is cut
  * short to fit, by an ellipsis, by lines left out or by being left out itself.
  */
 function showsWhole(element: HTMLElement | null, name: ReactNode) {
-  if (!element || typeof name !== "string" || flat(element.innerText) !== flat(name)) return false
+  if (!element || typeof name !== "string" || shownWords(element) !== flat(name)) return false
   if (isCutShort(element)) return false
   return ![element, ...element.querySelectorAll<HTMLElement>("*")].some(
     (part) =>

@@ -147,15 +147,6 @@
 .tn-ptable td > b {
   font-weight: 700;
 }
-.tn-ptable-score {
-  display: inline-flex;
-  gap: 2px;
-}
-.tn-ptable-score > span + span::before {
-  content: "/";
-  margin-right: 2px;
-  color: var(--hub-muted);
-}
 .tn-ptable-count {
   display: inline-flex;
   min-width: 40px;

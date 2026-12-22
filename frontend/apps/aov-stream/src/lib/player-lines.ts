@@ -1,4 +1,5 @@
 import type { Lane } from "@aov/community-contracts"
+import { addGame, emptyTally, type EndTally } from "./end-stats.ts"
 import {
   facing,
   wonBy,
@@ -160,6 +161,13 @@ export function seasonGames(feed: Pick<GameFeed, "games">, playerId: string): Se
     const foe = (pick.lane && rival?.picks.find((item) => item.lane === pick.lane)) || null
     return [{ game, side, pick, rival, foe, won: wonBy(game, side), mvp: game.mvpId === playerId }]
   })
+}
+
+/** What the end screens of some games of a player add up to. */
+export function seasonTally(games: Pick<SeasonGame, "game" | "side" | "pick">[]): EndTally {
+  const tally = emptyTally()
+  for (const { game, side, pick } of games) addGame(tally, game, side, pick)
+  return tally
 }
 
 /** A hero met in a player's lane, with the games against it and those the player won. */

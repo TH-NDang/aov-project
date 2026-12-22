@@ -99,7 +99,7 @@ export function PostHead({
                   <img src={page.team.logoUrl} alt="" />
                 ) : (
                   <span>
-                    <TeamName team={page.team} />
+                    <TeamName team={page.team} bare />
                   </span>
                 )}
               </Link>

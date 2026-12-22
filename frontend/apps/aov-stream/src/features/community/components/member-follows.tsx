@@ -15,6 +15,7 @@ import { communityApi } from "../../../lib/community-api"
 import { communityKeys, refreshPostLists } from "../../../lib/community-keys"
 import { useFollowedIds, useFollowPage } from "../../../lib/community-queries"
 import { useCommunitySession } from "../../../lib/stream-auth"
+import { useFollowedPages } from "./member-pages"
 import { AuthorMark } from "./post-comments"
 import { Tip } from "../../../components/stream-tip"
 import "./member-follows.css"
@@ -96,7 +97,8 @@ export function FollowMemberButton({
   )
 }
 
-export type FollowSide = "followers" | "following"
+/** Which list of follows is open; `pages` is whom the member follows, open at the pages. */
+export type FollowSide = "followers" | "following" | "pages"
 
 /**
  * Who follows a member, or whom they follow, in a sheet (a panel on a computer). Whom they follow is split between
@@ -112,10 +114,15 @@ export function FollowsSheet({
   onClose: () => void
 }) {
   const { text, languageTag } = useStreamLocale()
-  const [kind, setKind] = useState<"members" | "pages">("members")
+  const [picked, setPicked] = useState<"members" | "pages" | null>(null)
+  const kind = picked ?? (side === "pages" ? "pages" : "members")
+  const close = () => {
+    setPicked(null)
+    onClose()
+  }
   const count = side === "followers" ? member.followers : member.following
   return (
-    <Dialog open={side !== null} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={side !== null} onOpenChange={(open) => !open && close()}>
       <DialogContent className="cp-follows-sheet" showCloseButton={false} aria-describedby={undefined}>
         <div className="cp-follows-head">
           <DialogTitle className="cp-follows-title">
@@ -128,23 +135,23 @@ export function FollowsSheet({
             </button>
           </DialogClose>
         </div>
-        {side === "following" && (
+        {side && side !== "followers" && (
           <div className="hub-pills cp-follows-kinds" role="group" aria-label={text("Loại", "Kind")}>
-            <button type="button" aria-pressed={kind === "members"} onClick={() => setKind("members")}>
+            <button type="button" aria-pressed={kind === "members"} onClick={() => setPicked("members")}>
               {text("Thành viên", "Members")}
             </button>
-            <button type="button" aria-pressed={kind === "pages"} onClick={() => setKind("pages")}>
+            <button type="button" aria-pressed={kind === "pages"} onClick={() => setPicked("pages")}>
               {text("Trang", "Pages")}
             </button>
           </div>
         )}
         <div className="cp-follows-body">
           {side === "followers" ? (
-            <MemberRows memberId={member.id} kind="followers" onOpen={onClose} />
-          ) : side === "following" && kind === "members" ? (
-            <MemberRows memberId={member.id} kind="following/members" onOpen={onClose} />
-          ) : side === "following" ? (
-            <PageRows memberId={member.id} onOpen={onClose} />
+            <MemberRows memberId={member.id} kind="followers" onOpen={close} />
+          ) : side && kind === "members" ? (
+            <MemberRows memberId={member.id} kind="following/members" onOpen={close} />
+          ) : side ? (
+            <PageRows memberId={member.id} onOpen={close} />
           ) : null}
         </div>
       </DialogContent>
@@ -216,12 +223,7 @@ function MemberRow({ row, self, onOpen }: { row: MemberCard; self: string | null
 
 function PageRows({ memberId, onOpen }: { memberId: string; onOpen: () => void }) {
   const { text } = useStreamLocale()
-  const rows = useInfiniteQuery({
-    queryKey: communityKeys.memberFollows(memberId, "following/pages", 0),
-    initialPageParam: 0,
-    queryFn: ({ pageParam }) => communityApi.memberFollowedPages(memberId, pageParam),
-    getNextPageParam: nextPageOf,
-  })
+  const rows = useFollowedPages(memberId)
   const items = rows.data?.pages.flatMap((page) => page.items) ?? []
   if (rows.isPending) return <div className="hub-skeleton cp-follows-skeleton" role="status" />
   if (!items.length)

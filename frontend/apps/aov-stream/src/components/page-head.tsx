@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { OfficialName } from "./official-name"
+import { NameTag } from "./two-length-name"
 import { useBarName } from "./page-bar"
 import { PlaceBar, WayBack, type Place } from "./place-trail"
 import { RegionMark } from "./region-mark"
@@ -28,6 +29,7 @@ export function PageHead({
   mark,
   smallMark,
   title,
+  tag,
   live = false,
   kicker,
   official = false,
@@ -50,6 +52,8 @@ export function PageHead({
   smallMark?: ReactNode
   /** The page's name. */
   title: string
+  /** The short name it goes by, beside the name. */
+  tag?: string | null
   live?: boolean
   /** What the page is and where it is from; left out where the page's bar already says it. */
   kicker?: ReactNode
@@ -74,7 +78,7 @@ export function PageHead({
   const head = useRef<HTMLElement>(null)
   const barName = useBarName()
   // On a computer the way back stands over the name and says what kind of page it is.
-  const repeats = !compact && kicker === up.name
+  const repeats = !compact && typeof kicker === "string" && up.name.startsWith(kicker)
   return (
     <>
       <header ref={head} className="ph" data-place-head="" data-cover={coverUrl ? "" : undefined}>
@@ -99,12 +103,17 @@ export function PageHead({
                 name={title}
                 official={official}
                 tail={
-                  region && (
-                    <Tip label={region.name} cut>
-                      <span className="ph-flag" role="img" aria-label={region.name}>
-                        <RegionMark code={region.code} size={compact ? 18 : 22} />
-                      </span>
-                    </Tip>
+                  (tag || region) && (
+                    <>
+                      {tag && <NameTag>{tag}</NameTag>}
+                      {region && (
+                        <Tip label={region.name} cut>
+                          <span className="ph-flag" role="img" aria-label={region.name}>
+                            <RegionMark code={region.code} size={compact ? 18 : 22} />
+                          </span>
+                        </Tip>
+                      )}
+                    </>
                   )
                 }
               />

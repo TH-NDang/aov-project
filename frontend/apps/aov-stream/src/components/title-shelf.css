@@ -154,9 +154,9 @@
   justify-content: center;
   gap: 6px;
 }
-/* A few trophies keep together at the start of their shelf, larger and with their finals. */
+/* A few trophies keep together at the start of their shelf, larger, with whole names and their finals. */
 .ts-row[data-size="few"] .ts-shelf {
-  grid-template-columns: repeat(auto-fill, minmax(min(50%, 152px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
 }
 /* A single one has the cabinet to itself and tells its whole story beside it. */
 .ts-row[data-size="one"] .ts-shelf {

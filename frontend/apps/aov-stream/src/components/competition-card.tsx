@@ -16,8 +16,7 @@ import { daysUntil } from "../lib/countdown"
 import { competitionProgress } from "../lib/stage-phases"
 import { useNow } from "../lib/use-now"
 import "./competition-card.css"
-import { useCompetitionName } from "../lib/use-competition-name"
-import { CompetitionLong } from "./competition-long"
+import { CompetitionName } from "./competition-name"
 import { Tip } from "./stream-tip"
 
 const monogram = (name: string) =>
@@ -107,7 +106,6 @@ export function CompetitionClock({ entry }: { entry: CompetitionView }) {
  */
 export function CompetitionCard({ entry }: { entry: CompetitionView }) {
   const { text } = useStreamLocale()
-  const named = useCompetitionName()
   const { tournament } = entry.content
   const status = competitionStatus(entry.content)
   const won = competitionChampion(entry)
@@ -123,9 +121,10 @@ export function CompetitionCard({ entry }: { entry: CompetitionView }) {
       />
       <span className="tn-card-body">
         <Tip label={tournament.name} cut>
-          <strong>{named(entry)}</strong>
+          <strong>
+            <CompetitionName view={entry} />
+          </strong>
         </Tip>
-        <CompetitionLong view={entry} />
         <span className="tn-card-meta">
           {tier && <TierEmblem tier={tournament.tier} size={18} label={tier} />}
           {dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}
@@ -133,7 +132,7 @@ export function CompetitionCard({ entry }: { entry: CompetitionView }) {
         {won ? (
           <span className="tn-card-champion">
             <StreamImage src={won.winner.logoUrl} darkSrc={won.winner.logoDarkUrl} logo name={won.winner.name} />
-            <TeamName team={won.winner} />
+            <TeamName team={won.winner} bare />
             <StreamIcon name="trophy" size={14} />
           </span>
         ) : (

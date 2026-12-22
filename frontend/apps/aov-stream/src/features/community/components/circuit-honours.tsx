@@ -9,6 +9,7 @@ import { TeamName } from "../../../components/team-name"
 import { circuitHonours, type HonourSeason } from "../../../lib/circuit-honours"
 import { competitionStatus } from "../../../lib/competition-model"
 import { seasonName, seasonOfYear, shortCompetitionName } from "../../../lib/season-name"
+import { useTeamWord } from "../../../lib/use-team-word"
 import { Tip } from "../../../components/stream-tip"
 import "./circuit-honours.css"
 
@@ -80,6 +81,7 @@ function HonourLine({
   year: number | null
 }) {
   const { text } = useStreamLocale()
+  const worded = useTeamWord()
   const { tournament } = view.content
   const status = competitionStatus(view.content)
   const named = seasonName(tournament.name, circuit)
@@ -102,10 +104,10 @@ function HonourLine({
                 {champion.runnerUp
                   ? champion.score
                     ? text(
-                        `thắng ${champion.score} ${champion.runnerUp.name}`,
-                        `beat ${champion.runnerUp.name} ${champion.score}`,
+                        `thắng ${champion.score} ${worded(champion.runnerUp)}`,
+                        `beat ${worded(champion.runnerUp)} ${champion.score}`,
                       )
-                    : text(`á quân ${champion.runnerUp.name}`, `runner-up ${champion.runnerUp.name}`)
+                    : text(`á quân ${worded(champion.runnerUp)}`, `runner-up ${worded(champion.runnerUp)}`)
                   : days}
               </span>
             </>

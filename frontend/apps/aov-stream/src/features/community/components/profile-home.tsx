@@ -7,6 +7,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { matchStrip } from "../../../lib/competition-model"
+import { CompetitionName } from "../../../components/competition-name"
 import { MatchCard } from "../../../components/match-card"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
@@ -66,7 +67,7 @@ export function ProfileMatches({
   const shown = matchStrip(profileMatches(profile, views), Date.now(), count, count).slice(0, count)
   if (!shown.length) return null
   const single = shown.every((entry) => entry.competition.id === shown[0]!.competition.id)
-  const competition = single ? shown[0]!.competition.content.tournament.name : null
+  const competition = single && <CompetitionName view={shown[0]!.competition} bare />
   return (
     <section aria-labelledby="profile-matches">
       <div className="tn-heading">

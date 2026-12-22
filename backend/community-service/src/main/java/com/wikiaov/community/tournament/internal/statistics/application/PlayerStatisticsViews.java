@@ -1,6 +1,7 @@
 package com.wikiaov.community.tournament.internal.statistics.application;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -12,11 +13,40 @@ public final class PlayerStatisticsViews {
 
     /**
      * The games of a player in all, by hero (the most played first) and by competition (the one played in last first).
+     * {@code peers} tells where their averages stand among the players of their lane; it is absent while too few games
+     * or players were read for that.
      */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record PlayerStatistics(
             Numbers total,
             List<HeroNumbers> heroes,
-            List<CompetitionNumbers> competitions
+            List<CompetitionNumbers> competitions,
+            @Nullable Peers peers
+    ) {
+        PlayerStatistics among(@Nullable Peers peers) {
+            return new PlayerStatistics(total, heroes, competitions, peers);
+        }
+    }
+
+    /**
+     * Where a player stands among the {@code players} who play mostly the same {@code lane}, one of whom they are:
+     * by kills, deaths and assists per game, and by the KDA, (kills + assists) / deaths over all of the games.
+     */
+    public record Peers(
+            Lane lane,
+            int players,
+            Standing kills,
+            Standing deaths,
+            Standing assists,
+            Standing kda
+    ) {
+    }
+
+    /** How many of the peers have a lower and a higher number than the player, and the number in the middle of all. */
+    public record Standing(
+            int below,
+            int above,
+            double middle
     ) {
     }
 

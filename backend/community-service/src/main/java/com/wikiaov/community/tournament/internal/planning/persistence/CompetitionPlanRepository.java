@@ -314,7 +314,9 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
 
     /**
      * Native: filters by ids inside the jsonb published snapshot. A main event brings its parts along, which the
-     * tournament list names, so a part attached after it was published still comes.
+     * tournament list names, so a part attached after it was published still comes. The competitions of one page come by
+     * when they start, the latest first, so its first slice says where the page is now however late an older one was
+     * entered; the whole list comes by when each was published.
      */
     @Query(value = """
         SELECT * FROM tournament.competition_plan WHERE published_at IS NOT NULL
@@ -326,13 +328,16 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
           AND (:mainEvent = '' OR id = CAST(NULLIF(:mainEvent, '') AS uuid)
                OR id IN (SELECT part.id FROM tournament.tournament part
                           WHERE part.parent_id = CAST(NULLIF(:mainEvent, '') AS uuid) AND part.deleted_at IS NULL))
-        ORDER BY published_at DESC, id
+        ORDER BY CASE WHEN :team = '' AND :player = '' AND :person = '' AND :organizer = '' AND :circuit = '' THEN NULL
+                      ELSE tournament.document_date(published_snapshot->'tournament'->'startsOn') END DESC NULLS LAST,
+                 published_at DESC, id
         """, nativeQuery = true)
     Page<CompetitionPlanRecord> published(String team, String player, String person, String organizer, String circuit,
             String mainEvent, Pageable pageable);
 
     /**
-     * The same competitions without series, rosters, players and people, which make up two thirds of a snapshot. Native:
+     * The same competitions, in the same order, without series, rosters, players and people, which make up two thirds
+     * of a snapshot. Native:
      * filters and cuts the jsonb published snapshot.
      */
     @Query(value = """
@@ -350,7 +355,9 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
            AND (:mainEvent = '' OR id = CAST(NULLIF(:mainEvent, '') AS uuid)
                 OR id IN (SELECT part.id FROM tournament.tournament part
                            WHERE part.parent_id = CAST(NULLIF(:mainEvent, '') AS uuid) AND part.deleted_at IS NULL))
-         ORDER BY published_at DESC, id
+         ORDER BY CASE WHEN :team = '' AND :player = '' AND :person = '' AND :organizer = '' AND :circuit = '' THEN NULL
+                       ELSE tournament.document_date(published_snapshot->'tournament'->'startsOn') END DESC NULLS LAST,
+                  published_at DESC, id
         """, countQuery = """
         SELECT count(*) FROM tournament.competition_plan WHERE published_at IS NOT NULL
           AND (:team = '' OR jsonb_exists(published_snapshot->'teams', :team))
