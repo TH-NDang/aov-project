@@ -1,7 +1,8 @@
 import { useId, type CSSProperties, type ReactNode } from "react"
 import { Pencil } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
-import { EntityRichText, type EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import { EntityRichText } from "@aov/ui/components/entity-rich-text"
+import type { EntityIconResolver } from "@aov/ui/components/entity-reference-icon"
 import { termArt } from "@aov/ui/components/gameplay-icons"
 import {
   defaultEntityColor,

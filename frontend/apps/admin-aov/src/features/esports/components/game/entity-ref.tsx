@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react"
-import { EntityReferencePopover, type EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import { EntityReferencePopover } from "@aov/ui/components/entity-reference-popover"
+import type { EntityIconResolver } from "@aov/ui/components/entity-reference-icon"
 import { createEntityIndex, entityKindLabels, type EntityReference } from "@aov/ui/lib/entity-rich-text"
 import type { IconRef } from "../../model/game-view"
 

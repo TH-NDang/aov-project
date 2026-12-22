@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import type { EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import type { EntityIconResolver } from "@aov/ui/components/entity-reference-icon"
 import { createReferenceSearchIndex, type ReferenceSearchIndex } from "@aov/ui/lib/entity-rich-text-editor"
 import { referenceTranslation, type EntityReference } from "@aov/ui/lib/entity-rich-text"
 import type { RunningTextReferences } from "@aov/ui/lib/running-text"

@@ -21,7 +21,8 @@ import { useIsWide } from "@/hooks/use-media-query"
 import { languageOptions } from "../users/profile-preference-picker"
 import { memo, useEffect, useMemo, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
-import { EntityRichText, EntityReferenceArtwork } from "@aov/ui/components/entity-rich-text"
+import { EntityRichText } from "@aov/ui/components/entity-rich-text"
+import { EntityReferenceArtwork } from "@aov/ui/components/entity-reference-icon"
 import {
   createEntityIndex,
   managedCommunityReference,
