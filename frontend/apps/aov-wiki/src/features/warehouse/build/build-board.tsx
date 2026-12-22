@@ -1,6 +1,5 @@
 import { useRef, type ReactNode } from "react"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
-import { ARCANA_PAGE_SLOTS, arcanaPlaced } from "@aov/ui/lib/arcana-page"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { BUILD_PART_NAMES } from "@aov/ui/lib/hero-builds"
 import { WikiIcon } from "../../../components/wiki-icon"
@@ -10,8 +9,7 @@ import type { BuildQuery } from "../../../lib/build-address"
 import { warehouseName, type WarehouseEntry, type WarehouseKind } from "../../../lib/warehouse-types"
 import { ARCANA_COLORS } from "../use-item-catalog"
 import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
-import { ArcanaColorArt, arcanaColorName } from "../warehouse-parts"
-import { colorsOf, readArcanaPage } from "./arcana-page-model"
+import { byColor, readArcanaPage } from "./arcana-page-model"
 import { buildGold, type BuildPart } from "./build-model"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-board.css"
@@ -122,20 +120,12 @@ export function BuildBoard({
   const text = useWikiText()
   const set = (query.set ?? "").split(",").map((code) => catalog.enchantment.get(code))
   const hasSet = set.length === 5 && set.every(Boolean)
-  const page = readArcanaPage(query.slots, catalog.arcana.arcana)
-  const colorOf = colorsOf(catalog.arcana.arcana)
+  const page = byColor(readArcanaPage(query.slots, catalog.arcana.arcana), catalog.arcana.arcana)
   const spell = query.spell ? catalog.spell.get(query.spell) : undefined
   const filled = items.filter(Boolean).length
-  const placed = page.reduce((total, piece) => total + piece.count, 0)
   const gold = buildGold(items, (code) => catalog.item.get(code)?.content.price)
 
-  const label = (key: BuildPart, tally?: string) => (
-    <>
-      {text(...PART_NAMES[key])}
-      {tally && <small>{tally}</small>}
-    </>
-  )
-  const cell = (key: BuildPart, tally: string | undefined, body: ReactNode) => (
+  const cell = (key: BuildPart, body: ReactNode) => (
     <button
       type="button"
       className="wiki-build-part"
@@ -144,7 +134,7 @@ export function BuildBoard({
       aria-controls={BUILD_PANEL_ID}
       onClick={() => onPart(key)}
     >
-      <span className="wiki-build-part-name">{label(key, tally)}</span>
+      <span className="wiki-build-part-name">{text(...PART_NAMES[key])}</span>
       <span className="wiki-build-part-body">{body}</span>
     </button>
   )
@@ -160,7 +150,10 @@ export function BuildBoard({
             aria-controls={BUILD_PANEL_ID}
             onClick={() => onPart("items")}
           >
-            {label("items", `${filled}/${items.length}`)}
+            {text(...PART_NAMES.items)}
+            <small>
+              {filled}/{items.length}
+            </small>
           </button>
           {gold > 0 && (
             <span className="wiki-build-gold">
@@ -195,23 +188,27 @@ export function BuildBoard({
       <div className="wiki-build-board-rest">
         {cell(
           "enchantments",
-          undefined,
           [0, 1, 2, 3, 4].map((at) => <Socket key={at} entry={hasSet ? set[at] : undefined} kind="enchantments" />),
         )}
         {cell(
           "arcana",
-          `${placed}/${ARCANA_PAGE_SLOTS * ARCANA_COLORS.length}`,
-          ARCANA_COLORS.map((color) => (
-            <span key={color} className="wiki-build-gem">
-              <ArcanaColorArt color={color} />
-              <span className="sr-only">{arcanaColorName(color, locale)}</span>
-              {arcanaPlaced(page, colorOf, color)}
-            </span>
-          )),
+          page.length
+            ? page.map(({ id, count }) => {
+                const entry = catalog.arcana.pool.find((arcana) => arcana.code === id)
+                return (
+                  entry && (
+                    <span key={id} className="wiki-build-gem">
+                      <Socket entry={entry} kind="arcana" />
+                      <span className="sr-only">{warehouseName(entry, locale)}</span>
+                      <small>×{count}</small>
+                    </span>
+                  )
+                )
+              })
+            : ARCANA_COLORS.map((color) => <Socket key={color} entry={undefined} kind="arcana" />),
         )}
         {cell(
           "spell",
-          undefined,
           <>
             <Socket entry={spell} kind="spells" />
             <span className="wiki-build-part-word">

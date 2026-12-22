@@ -141,7 +141,7 @@ button.wiki-build-part-name:hover {
 
 .wiki-build-board-rest {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, auto) minmax(124px, 1fr);
   border-top: 1px solid var(--aov-wiki-line);
 }
 .wiki-build-part {
@@ -183,6 +183,11 @@ button.wiki-build-part-name:hover {
   min-width: 0;
   min-height: 32px;
 }
+/* A page of many kinds goes on to a second line rather than past its cell. */
+.wiki-build-part[data-part="arcana"] .wiki-build-part-body {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
 /* The place of one piece: its socket (GearFrame) fills it, an empty one too. */
 .wiki-build-socket {
   display: grid;
@@ -194,17 +199,23 @@ button.wiki-build-part-name:hover {
 .wiki-build-part[data-part="enchantments"] .wiki-build-socket:nth-child(3) {
   margin-inline-end: 6px;
 }
+/* One kind of arcana as the game shows it: the stone, and small under it how many of it the page holds. */
 .wiki-build-gem {
-  --wiki-warehouse-art-size: 22px;
-  --wiki-warehouse-art-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font: var(--wiki-type-entry);
-  font-variant-numeric: tabular-nums;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
 }
-.wiki-build-gem + .wiki-build-gem {
-  margin-inline-start: 4px;
+/* A stone's picture leaves a wide rim around its symbol, so it stands a little larger than the other pieces. */
+.wiki-build-part[data-part="arcana"] .wiki-build-socket {
+  width: 30px;
+  height: 30px;
+}
+.wiki-build-gem > small {
+  font: var(--wiki-type-meta);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
 }
 .wiki-build-part-word {
   overflow: hidden;
@@ -266,18 +277,12 @@ button.wiki-build-part-name:hover {
   .wiki-build-part[data-part="enchantments"] .wiki-build-socket:nth-child(3) {
     margin-inline-end: 4px;
   }
-  .wiki-build-gem {
-    --wiki-warehouse-art-size: 18px;
-  }
-  .wiki-build-gem + .wiki-build-gem {
-    margin-inline-start: 2px;
-  }
 }
 
 /* A phone: the enchantments on one line beside their name, the arcana and the talent together under them. */
 @container wiki-build (max-width: 479.98px) {
   .wiki-build-board-rest {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, auto) minmax(124px, 1fr);
   }
   .wiki-build-part[data-part="enchantments"] {
     grid-column: 1 / -1;

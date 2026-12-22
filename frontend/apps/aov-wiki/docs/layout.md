@@ -383,6 +383,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   đó (ô đang chọn luôn hiện nút, ô khác hiện khi rê chuột; bàn phím dùng Delete), bỏ xong cửa hàng mở sẵn cho ô vừa trống.
   Đầu bảng có tổng vàng và nút Tổng quan (đọc cả build nên không nằm chung với các phần lắp); dưới sáu ô đồ là Phù
   hiệu, Bảng ngọc, Phụ trợ trên một hàng, trên điện thoại Phù hiệu một dòng, Bảng ngọc và Phụ trợ chung hàng dưới.
+  Bảng ngọc hiện ảnh từng loại ngọc đang lắp, số viên nhỏ bên dưới như trong game; nhiều loại thì xuống dòng thứ hai.
   Cột "Chỉ số sau lắp" (`build-stats.tsx`) ở cạnh suốt lúc lắp: tính ở cấp 15, dấu i cạnh tên
   (`build-stat-hint.tsx`) mở mô tả ngắn và giới hạn của chỉ số, mỗi dòng bấm mở ra thấy từng nguồn cộng vào; rê chuột vào một món trong cửa hàng thì dòng nào đổi hiện mức tăng (xanh) hoặc giảm (đỏ). Phần Tổng quan
   (`part=overview`, `build-overview.tsx`) để đọc cả build: chỉ số và hiệu ứng của từng món, phù hiệu, thẻ bảng ngọc, phụ
