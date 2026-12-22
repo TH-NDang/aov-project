@@ -4,7 +4,7 @@
 export const knownNativeTitles: Record<string, number> = {
   "components/videos/video-player.tsx": 1,
   "features/modes/builder-parts.tsx": 6,
-  "features/modes/guide-builder.tsx": 8,
+  "features/modes/guide-builder.tsx": 7,
   "features/modes/guide-filters.tsx": 1,
   "features/modes/guide-lineups.tsx": 8,
   "features/modes/guide-traits.tsx": 2,

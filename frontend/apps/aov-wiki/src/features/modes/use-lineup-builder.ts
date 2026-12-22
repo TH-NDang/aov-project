@@ -33,7 +33,6 @@ export function useLineupBuilder(index: GuideIndex, compact: boolean) {
   const [selected, setSelected] = useState<string | null>(null)
   const [target, setTarget] = useState<Cell | null>(null)
   const [emblemPicking, setEmblemPicking] = useState(false)
-  const [copied, setCopied] = useState(false)
   const [posting, setPosting] = useState(false)
   const [pasting, setPasting] = useState<{ open: boolean; text: string; message: string }>({
     open: false,
@@ -176,13 +175,11 @@ export function useLineupBuilder(index: GuideIndex, compact: boolean) {
   const selectedUnit = selected ? units.find((unit) => unit.unitCode === selected) : undefined
   const selectedInfo = selectedUnit ? index.units.get(selectedUnit.unitCode) : undefined
 
-  async function copyLink() {
+  function shareUrl() {
     // The shared lineup keeps the version it was built on, not the pool filter or the open unit.
     const link = new URL(window.location.href)
     for (const key of [...UNIT_FILTER_KEYS, "unit"]) link.searchParams.delete(key)
-    await navigator.clipboard?.writeText(link.toString())
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 2000)
+    return link.toString()
   }
 
   return {
@@ -199,8 +196,6 @@ export function useLineupBuilder(index: GuideIndex, compact: boolean) {
     setTarget,
     emblemPicking,
     setEmblemPicking,
-    copied,
-    setCopied,
     posting,
     setPosting,
     pasting,
@@ -222,6 +217,6 @@ export function useLineupBuilder(index: GuideIndex, compact: boolean) {
     chooseCell,
     selectedUnit,
     selectedInfo,
-    copyLink,
+    shareUrl,
   }
 }
