@@ -224,6 +224,12 @@ class TableTest(unittest.TestCase):
         reading = end_stats.read(lines + shifted)
         self.assertIsNone(reading["players"][8]["kda"])
 
+    def test_a_read_that_starts_a_little_before_the_column_still_counts(self):
+        y = TABLE_ROW + TABLE_PITCH * 4
+        lines = [l for l in kda_page() if not (l.box[0] in (648, 650) and abs(l.box[1] - (y - 4)) < 3)]
+        early = [line("3 3 / 0 / 7120", 625, y - 4, 180, 26), line("IB.Tennz 3 / 3 / 0 / 7120", 463, y - 4, 330, 26)]
+        self.assertEqual(end_stats.read(lines + early)["players"][4]["kda"], (3, 3, 0))
+
     def test_the_second_page_gives_the_damage_dealt_left_of_the_damage_taken(self):
         reading = end_stats.read(damage_page())
         self.assertEqual(reading["shows"], ("dealt", "taken"))

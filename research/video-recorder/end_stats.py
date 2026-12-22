@@ -67,8 +67,9 @@ KDA_GOLD = re.compile(rf"(?<![0-9A-Za-z])({_N})\s*(/|\s)\s*({_N})\s*(/|\s)\s*({_
                       rf"(?![0-9A-Za-z])")
 # A number in full on the second page (41870).
 WHOLE = re.compile(rf"^\W*({_D}{{4,6}})\W*$")
-# A read of a row's K/D/A starting further than this (in pixels) from where the column's start lost its first number.
-ROW_START = 12
+# A read of a row's K/D/A starting further in than this (in pixels) from where the column's start lost its first
+# number; one starting a little before it (by up to ROW_BEFORE) read a mark in front of it.
+ROW_START, ROW_BEFORE = 12, 40
 # Reads of one row stand this close in height.
 ROW_REACH = 25
 # The two columns of the table stand at least this far apart, and a page's columns of numbers this far.
@@ -544,7 +545,7 @@ def _kda_page(lines) -> list[list[dict]] | None:
         if not bare:
             return None
         start = statistics.median(r["left"] for r in bare)
-        kept.append((start, named + [r for r in bare if abs(r["left"] - start) <= ROW_START]))
+        kept.append((start, named + [r for r in bare if -ROW_BEFORE <= r["left"] - start <= ROW_START]))
     slots = _slots([r for _, column in kept for r in column])
     if slots is None:
         return None
