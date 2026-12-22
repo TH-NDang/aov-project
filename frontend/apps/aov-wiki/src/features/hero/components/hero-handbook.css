@@ -240,12 +240,10 @@
 .wiki-skill-prose {
   font: var(--wiki-type-prose);
   max-width: 68ch;
+  margin-top: var(--wiki-prose-gap, 0);
   white-space: pre-line;
   overflow-wrap: anywhere;
   color: var(--aov-text);
-}
-.wiki-skill-facts:has(> :not(:empty)) ~ .wiki-skill-prose {
-  margin-top: 10px;
 }
 /* The game's advice, straight on the page beside its bulb. */
 .wiki-hero-tip {

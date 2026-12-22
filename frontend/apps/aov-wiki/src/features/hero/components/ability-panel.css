@@ -139,14 +139,14 @@
 .wiki-skill-whole > .wiki-skill-read + .wiki-skill-read {
   border-top: 1px solid var(--aov-line);
 }
-.wiki-skill-read:has(> .wiki-skill-title-icon) {
+.wiki-skill-read[data-pictured] {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: 14px;
 }
 /* A phone has no room for a column of pictures: the picture stands beside the name and the text takes the full width. */
-.wiki-handbook-compact .wiki-skill-read:has(> .wiki-skill-title-icon) {
+.wiki-handbook-compact .wiki-skill-read[data-pictured] {
   display: block;
   position: relative;
 }
@@ -155,7 +155,7 @@
   width: 32px;
   height: 32px;
 }
-.wiki-handbook-compact .wiki-skill-read:has(> .wiki-skill-title-icon) h3 {
+.wiki-handbook-compact .wiki-skill-read[data-pictured] h3 {
   display: flex;
   min-height: 32px;
   align-items: center;
@@ -223,6 +223,10 @@
 .wiki-skill-base,
 .wiki-skill-upgrades {
   min-width: 0;
+}
+/* The text keeps its distance from the short facts only when an ability has any. */
+.wiki-skill-base:has(> .wiki-skill-facts > :not(:empty)) {
+  --wiki-prose-gap: 10px;
 }
 .wiki-skill-upgrades {
   display: grid;

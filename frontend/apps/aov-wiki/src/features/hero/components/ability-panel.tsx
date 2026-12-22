@@ -93,6 +93,7 @@ function AbilityReading({
     <article
       className="wiki-skill-read"
       data-named={named || undefined}
+      data-pictured={pictured || undefined}
       aria-label={shown.name ?? skillLabel(shown, locale)}
     >
       {pictured && (
