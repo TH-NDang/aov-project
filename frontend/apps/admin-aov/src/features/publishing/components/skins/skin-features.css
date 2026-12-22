@@ -53,6 +53,10 @@
   gap: 0.5rem;
 }
 
+.sf-rows[hidden] {
+  display: none;
+}
+
 .sf-row {
   display: grid;
   grid-template-columns: 1.15rem minmax(9rem, 11rem) minmax(0, 1fr) auto;
