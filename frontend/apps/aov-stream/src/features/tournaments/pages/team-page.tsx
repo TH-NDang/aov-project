@@ -8,7 +8,6 @@ import { regionName } from "../../../components/community-ui"
 import { FoldButton } from "../../../components/fold-button"
 import { FormerLogos } from "../../../components/former-logos"
 import { MatchCard } from "../../../components/match-card"
-import { useSections } from "../../../components/place-trail"
 import { PageHead, type HeadFigure } from "../../../components/page-head"
 import { PlayerMark } from "../../../components/player-mark"
 import { PostSpotlight } from "../../../components/post-spotlight"
@@ -105,7 +104,6 @@ export function TeamPage() {
 
 function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
   const { text, languageTag } = useStreamLocale()
-  const { people } = useSections()
   const now = useNow()
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
@@ -138,7 +136,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
       <PageHead
         tint={team.name}
         lights={[{ src: team.logoUrl, darkSrc: team.logoDarkUrl, at: "left" }]}
-        places={[people, { to: "/teams", name: text("Đội tuyển", "Teams") }]}
+        up={{ to: "/teams", name: text("Đội tuyển", "Teams") }}
         mark={
           <span className="pt-mark">
             <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />

@@ -10,6 +10,7 @@ import {
   type PageViewer,
   type ProfilePresentation,
 } from "@aov/community-contracts"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import {
   DropdownMenu,
@@ -19,7 +20,7 @@ import {
 } from "@aov/ui/components/public-overlay"
 import { SOCIAL_PLATFORM_NAMES, SocialPlatformIcon, socialPlatformName } from "@aov/ui/components/social-platform-icon"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
-import { PlaceTrail } from "../../../components/place-trail"
+import { BackButton, PhoneWayBack, type Place } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
 import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -582,18 +583,16 @@ const managerTabs: [ManagerTab, readonly [string, string]][] = [
 function Manager({ profile, viewer }: { profile: CommunityProfile; viewer: PageViewer }) {
   const { text } = useStreamLocale()
   const [tab, setTab] = useState<ManagerTab>("presentation")
+  const compact = usePageLayout() === "compact"
   const name = profile.content?.name || profile.code
+  const up: Place = { to: "/account?tab=pages", name: text("Trang bạn quản lý", "Pages you manage") }
   return (
     <>
       <StreamHead title={text(`Quản lý ${name} — AOV Stream`, `Manage ${name} — AOV Stream`)} noindex />
-      <PlaceTrail
-        places={[
-          { to: "/account", name: text("Tài khoản", "Account") },
-          { to: "/account?tab=pages", name: text("Trang bạn quản lý", "Pages you manage") },
-        ]}
-      />
+      {compact && <PhoneWayBack up={up} />}
       <header className="tn-page-head cp-manage-head">
         <div className="cp-manage-identity">
+          {!compact && <BackButton up={up} />}
           <ProfileMark profile={profile} size={56} />
           <div>
             <h1>{name}</h1>

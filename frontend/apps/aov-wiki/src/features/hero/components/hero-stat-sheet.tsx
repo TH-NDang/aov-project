@@ -19,7 +19,7 @@ import {
   statOf,
   statReading,
   type StatGroup,
-} from "../model/hero-stat-analysis"
+} from "../../../lib/hero-stat-analysis"
 import { StatLevel, StatLevelValue } from "./hero-stat-panel"
 import "./hero-stat-sheet.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"

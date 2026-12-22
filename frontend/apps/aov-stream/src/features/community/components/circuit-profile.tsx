@@ -11,7 +11,7 @@ import { pageReferenceKey, plainReferences } from "../../../lib/reference-model"
 import { pageSummary } from "../../../lib/stream-head"
 import { regionKey, regionName } from "../../../components/community-ui"
 import { ReferenceText } from "../../../components/reference-text"
-import { useSections } from "../../../components/place-trail"
+import { useTournamentsPlace } from "../../../components/place-trail"
 import { ProfileHead } from "./profile-head"
 import { LiveBlock } from "./profile-home"
 import { PageFollowButton } from "./page-follow"
@@ -56,7 +56,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
       return next
     })
   const compact = usePageLayout() === "compact"
-  const { tournaments } = useSections()
+  const tournaments = useTournamentsPlace()
   const tabRow = history.length > 0 && (
     <nav className="cp-tabs" data-card="" aria-label={text("Nội dung hệ thống giải", "Tournament circuit content")}>
       <button
@@ -88,7 +88,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
       />
       <ProfileHead
         profile={profile}
-        places={[tournaments]}
+        up={tournaments}
         kicker={!compact && text("Hệ thống giải", "Tournament circuit")}
         region={region ? { code: regionKey(content.country)!, name: region } : null}
         figures={[

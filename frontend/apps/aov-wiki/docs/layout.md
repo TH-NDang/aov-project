@@ -378,6 +378,15 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   bày đầu trang là một thanh kỹ năng: mọi phép là nút tròn viền thép, xếp hai hàng so le chạy ngang banner; một vệt
   sáng lần lượt đi từ trái sang phải, nút nào nó qua thì sáng lên, to ra một chút rồi lắng lại, như phép vừa sẵn sàng.
   Bốn phần của kho đều có phần trưng bày riêng.
+- Trang Build (`/warehouse/builds/<tướng>`, thư mục `features/warehouse/build`): phần trưng bày chỉ có tướng, không vẽ
+  lại đồ đang lắp. Bảng build (`build-board.tsx`) là chỗ duy nhất hiện đồ: bấm một ô để chọn, nút × ở góc ô bỏ đúng món
+  đó (ô đang chọn luôn hiện nút, ô khác hiện khi rê chuột; bàn phím dùng Delete), bỏ xong cửa hàng mở sẵn cho ô vừa trống.
+  Cột "Chỉ số sau lắp" (`build-stats.tsx`) ở cạnh suốt lúc lắp: tính ở cấp 15, dấu i cạnh tên
+  (`build-stat-hint.tsx`) mở mô tả ngắn và giới hạn của chỉ số, mỗi dòng bấm mở ra thấy từng nguồn cộng vào; rê chuột vào một món trong cửa hàng thì dòng nào đổi hiện mức tăng (xanh) hoặc giảm (đỏ). Phần Tổng quan
+  (`part=overview`, `build-overview.tsx`) để đọc cả build: chỉ số và hiệu ứng của từng món, phù hiệu, thẻ bảng ngọc, phụ
+  trợ, mỗi phần có nút Sửa; phù hiệu chia Nhánh chính (ba phù hiệu) và Nhánh phụ (hai phù hiệu) bên dưới. Mục "Trang bị
+  kích hoạt" (`build-actives.tsx`) nằm ngay dưới bảng build ở mọi phần, chỉ hiện khi build có món phải bấm: tên, hồi
+  chiêu, hiệu ứng; trên điện thoại hiệu ứng nằm sau từng dòng. Cách cộng chỉ số ở `frontend/docs/LUAT-BUILD.md`.
 - Bảng ngọc có nút chuyển "Danh sách / Lắp ngọc" (`view=page`). Lắp ngọc giống màn bảng ngọc trong game: ba hàng
   Đỏ, Tím, Xanh, mỗi hàng 10 ô, chỉ dùng ngọc bậc cao nhất. Bảng ô là một "sân khấu" tối có ánh vàng ở góc; mỗi hàng
   được thắp bằng chính ảnh viên ngọc của màu đó (phóng to, làm nhòe thành quầng sáng bên trái, mờ và nghiêng ở mép

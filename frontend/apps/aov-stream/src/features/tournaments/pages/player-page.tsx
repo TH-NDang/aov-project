@@ -8,7 +8,6 @@ import { FoldButton } from "../../../components/fold-button"
 import { PostSpotlight } from "../../../components/post-spotlight"
 import { GoLink } from "../../../components/go-link"
 import { Jersey } from "../../../components/jersey"
-import { useSections } from "../../../components/place-trail"
 import { PageHead } from "../../../components/page-head"
 import { HonourBadge } from "../../../components/mvp-badge"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -101,7 +100,6 @@ export function PlayerPage() {
 
 function PlayerBody({ profile }: { profile: PlayerProfile }) {
   const { text, languageTag } = useStreamLocale()
-  const { people } = useSections()
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
   const { player, lane, seasons, titles, mvps, awards } = profile
@@ -125,7 +123,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
       <PageHead
         tint={player.nickname}
         lights={now ? [{ src: now.team.logoUrl, darkSrc: now.team.logoDarkUrl, at: "left" }] : []}
-        places={[people, { to: "/players", name: text("Tuyển thủ", "Players") }]}
+        up={{ to: "/players", name: text("Tuyển thủ", "Players") }}
         mark={
           <Jersey
             name={player.nickname}
