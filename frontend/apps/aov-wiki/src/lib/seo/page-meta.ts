@@ -3,6 +3,8 @@ import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../hero-classi
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { BUILD_TAB, buildPath } from "../build-address.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
+import { isWikiLocale, wikiPrefix } from "@aov/ui/lib/wiki-routes"
+import { entryCard, entryCardPath, SHARE_CARD, type EntryCardSource } from "../share-cards.ts"
 
 export const SITE_NAME = "AOV WiKi"
 const DESCRIPTION_LENGTH = 160
@@ -35,6 +37,11 @@ export interface PageMeta {
   alternates?: readonly { locale: string; path: string }[]
   type?: "website" | "article"
   image?: PageImage
+  /**
+   * The picture of the link's preview when it is not the page's own picture: one the share service draws from the
+   * page's content (ADR-067). The page's body, its structured data and the sitemap keep `image`.
+   */
+  card?: PageImage
   noindex?: boolean
   /** The way down from the home page to this one, this page last; it becomes the page's BreadcrumbList. */
   breadcrumbs?: readonly Crumb[]
@@ -80,9 +87,8 @@ export interface TranslationLike {
   description?: string | null
 }
 
-export interface WarehouseEntryLike {
-  code: string
-  content: { iconAssetId: string | null; translations: readonly TranslationLike[] }
+export interface WarehouseEntryLike extends EntryCardSource {
+  content: EntryCardSource["content"] & { translations: readonly TranslationLike[] }
   media?: Record<string, MediaLike | undefined> | null
 }
 
@@ -432,6 +438,12 @@ export function warehouseEntryMeta(tab: WarehouseTab, entry: WarehouseEntryLike,
     contentLocale: text?.locale,
     type: "article",
     image: pageImage(icon, name) ?? defaultImage(locale),
+    // An icon is a little square, smaller than the apps show; the card draws it large with what the entry gives.
+    card: {
+      url: entryCardPath(entryCard(tab, entry, locale), isWikiLocale(locale) ? wikiPrefix(locale) : "vi"),
+      ...SHARE_CARD,
+      alt: name,
+    },
     breadcrumbs: crumbs(locale, sectionCrumb(tab, locale), { name, path }),
   }
 }

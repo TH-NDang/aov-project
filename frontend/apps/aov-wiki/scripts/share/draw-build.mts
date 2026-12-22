@@ -4,7 +4,7 @@
  * the names are in the preview's text (`sharedBuildMeta`). What the items cost is left out of both: it is only the sum
  * the page works out for the player buying them, not a part of the build.
  */
-import { createCanvas, GlobalFonts, type Image, type SKRSContext2D } from "@napi-rs/canvas"
+import { createCanvas, type Image, type SKRSContext2D } from "@napi-rs/canvas"
 import { BUILD_ITEM_SLOTS } from "@aov/ui/lib/build-items"
 import { localeText } from "@aov/ui/lib/locale-text"
 import {
@@ -13,18 +13,10 @@ import {
   type SharedPiece,
 } from "../../src/features/warehouse/build/shared-build.ts"
 import { SITE_NAME } from "../../src/lib/seo/page-meta.ts"
+import { circle, fitText, font, JPEG_QUALITY, label, LINE, NIGHT, SOFT, TEXT, tile } from "./canvas.mts"
 import type { PictureReader } from "./pictures.mts"
 
-/** The Wiki's own palette (packages/ui/src/styles/tokens.css); a canvas cannot read the stylesheet. */
-const NIGHT = "#121419"
-const PANEL = "#20242d"
-const LINE = "#363d4a"
-const TEXT = "#edeff2"
-const SOFT = "#a4adba"
-
 const { width: WIDTH, height: HEIGHT } = SHARED_BUILD_CARD
-const FAMILY = "Be Vietnam Pro"
-const JPEG_QUALITY = 88
 
 /** The hero's portrait fills the left of the card and fades into the page's color before the build starts. */
 const ART = { width: 402, fadeFrom: 270 }
@@ -40,18 +32,6 @@ const ITEM = { size: 152, gap: 12, columns: 3 }
 const ENCHANTMENT = { y: 438, size: 84, gap: 10, branch: 3, between: 30 }
 const TALENT = 112
 const ARCANA_Y = 232
-
-/** The font of the Wiki, one file for each script it is split into; the canvas falls through them letter by letter. */
-export function registerFonts(directory: string) {
-  for (const weight of [600, 700])
-    for (const script of ["latin", "vietnamese", "latin-ext"]) {
-      const file = `${directory}/be-vietnam-pro-${script}-${weight}-normal.woff2`
-      if (!GlobalFonts.registerFromPath(file, `${FAMILY} ${script}`)) throw new Error(`No font at ${file}.`)
-    }
-}
-
-const font = (weight: 600 | 700, size: number) =>
-  `${weight} ${size}px "${FAMILY} latin", "${FAMILY} vietnamese", "${FAMILY} latin-ext"`
 
 /** Draws the card as a JPEG; `mark` is the Wiki's own mark, which stands where a build of no hero has no artwork. */
 export async function drawBuild(
@@ -120,55 +100,6 @@ function fade(context: SKRSContext2D, gradient: CanvasGradient, end: string) {
   gradient.addColorStop(1, `rgb(18 20 25 / ${end})`)
   context.fillStyle = gradient
   context.fillRect(0, 0, ART.width, HEIGHT)
-}
-
-/** Sets the largest size, from `size` down, at which the words fit the width. */
-function fitText(context: SKRSContext2D, words: string, weight: 600 | 700, size: number, width: number) {
-  for (let at = size; at >= 24; at -= 2) {
-    context.font = font(weight, at)
-    if (context.measureText(words).width <= width) return
-  }
-}
-
-function label(context: SKRSContext2D, words: string, x: number, y: number) {
-  context.textAlign = "left"
-  context.fillStyle = SOFT
-  context.font = font(600, 24)
-  context.fillText(words, x, y + 20)
-}
-
-/** A square picture in a rounded frame; an empty slot keeps the frame. */
-function tile(context: SKRSContext2D, image: Image | null, x: number, y: number, size: number, radius: number) {
-  context.save()
-  context.beginPath()
-  context.roundRect(x, y, size, size, radius)
-  context.fillStyle = PANEL
-  context.fill()
-  context.clip()
-  if (image) context.drawImage(image, x, y, size, size)
-  context.restore()
-  frame(context, () => context.roundRect(x, y, size, size, radius))
-}
-
-function circle(context: SKRSContext2D, image: Image | null, x: number, y: number, size: number) {
-  const path = () => context.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2)
-  context.save()
-  context.beginPath()
-  path()
-  context.fillStyle = PANEL
-  context.fill()
-  context.clip()
-  if (image) context.drawImage(image, x, y, size, size)
-  context.restore()
-  frame(context, path)
-}
-
-function frame(context: SKRSContext2D, path: () => void) {
-  context.beginPath()
-  path()
-  context.lineWidth = 2
-  context.strokeStyle = LINE
-  context.stroke()
 }
 
 /** Three of the primary branch, a dashed rule, two of the secondary one, as on the Build page's board. */

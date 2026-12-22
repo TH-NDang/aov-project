@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link, Navigate, useLocation, useParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
 import { WikiWayUp } from "../../components/wiki-way-up"
@@ -18,6 +19,7 @@ import { ModeCards } from "./mode-cards"
 import { modeMissingParts, type ModeMissingPart } from "@aov/ui/lib/game-mode"
 import { ModeHeading, RuleList } from "./mode-ui"
 import { ModeSpotlight, ModeVideos, useModeVideos } from "./mode-videos"
+import { BUILDER_TAB, readSharedLineup, sharedLineupMeta } from "./shared-lineup"
 import "./modes.css"
 import "./mode-pages.css"
 
@@ -38,21 +40,28 @@ export function ModeDetailPage() {
   const videos = useModeVideos(mode.data?.id)
   // Every tab shares the mode's address as canonical: only the mode page itself is prerendered.
   const headArt = mode.data?.content.artAssetId ? mode.data.images[mode.data.content.artAssetId] : null
+  // A lineup on the builder is described as its link is, so the share panel previews what a chat app will get.
+  const lineup =
+    tab === BUILDER_TAB && guide.data && new URLSearchParams(location.search).has("u")
+      ? readSharedLineup(location.search, guide.data)
+      : null
   usePageHead(
-    mode.data
-      ? modeMeta(
-          {
-            code: mode.data.code,
-            name: mode.data.content.name,
-            summary: mode.data.content.summary,
-            hasGuide,
-            art: headArt,
-          },
-          locale,
-        )
-      : mode.error instanceof WikiApiError && mode.error.status === 404
-        ? notFoundMeta(locale, `/modes/${encodeURIComponent(code)}`, "modes")
-        : null,
+    lineup?.units.length
+      ? sharedLineupMeta(lineup, locale, wikiPrefix(locale))
+      : mode.data
+        ? modeMeta(
+            {
+              code: mode.data.code,
+              name: mode.data.content.name,
+              summary: mode.data.content.summary,
+              hasGuide,
+              art: headArt,
+            },
+            locale,
+          )
+        : mode.error instanceof WikiApiError && mode.error.status === 404
+          ? notFoundMeta(locale, `/modes/${encodeURIComponent(code)}`, "modes")
+          : null,
   )
 
   const listHref = href("/modes")

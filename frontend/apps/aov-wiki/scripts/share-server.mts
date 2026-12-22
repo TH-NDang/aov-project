@@ -1,12 +1,14 @@
 /**
- * Entry point of the share-cards container (infra/compose.yaml, ADR-066): it describes and draws shared builds.
+ * Entry point of the share-cards container (infra/compose.yaml, ADR-066, ADR-067): it describes and draws shared builds
+ * and lineups, and draws the pictures of the armory's pages.
  * `node … scripts/share-server.mts --self-check` draws one card with nothing in it and exits, so an image without the
  * drawing library or its fonts fails its build check instead of the first shared link.
  */
 import { fileURLToPath } from "node:url"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
-import { shareCatalogs } from "./share/catalog.mts"
-import { drawBuild, registerFonts } from "./share/draw-build.mts"
+import { shareCatalogs, shareGuides } from "./share/catalog.mts"
+import { registerFonts } from "./share/canvas.mts"
+import { drawBuild } from "./share/draw-build.mts"
 import { pictureReader } from "./share/pictures.mts"
 import { createShareServer } from "./share/server.mts"
 
@@ -33,6 +35,7 @@ const server = createShareServer({
   siteDir,
   siteUrl,
   catalogOf: shareCatalogs(apiBase),
+  guideOf: shareGuides(apiBase),
   picture: pictureReader(mediaBase),
 })
 server.listen(port, () => console.log(`share-cards listens on ${port} for ${siteUrl}`))
