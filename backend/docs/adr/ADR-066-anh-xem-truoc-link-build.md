@@ -18,8 +18,9 @@ không ghi sẵn được. Ứng dụng chat không chạy JavaScript của tran
   Nó trả lời hai địa chỉ:
   - Trang Build có build trong địa chỉ: đúng file HTML mà Caddy sẽ gửi, chỉ thay phần thẻ mô tả. Tiêu đề là
     "Build Violet", mô tả kể tên từng món, `og:url` giữ cả build vì Facebook đọc lại xem trước từ địa chỉ đó.
-  - `/share/build/<ngôn ngữ>/<tướng>.jpg` cùng query: ảnh 1200×630 vẽ từ build, gồm tướng, 6 trang bị kèm tổng vàng,
-    phù hiệu, ngọc kèm số viên và phụ trợ. Ảnh không ghi tên món, vì ứng dụng chat hiện ảnh rộng khoảng 300 điểm ảnh.
+  - `/share/build/<ngôn ngữ>/<tướng>.jpg` cùng query: ảnh 1200×630 vẽ từ build, gồm tướng, 6 trang bị, phù hiệu,
+    ngọc kèm số viên và phụ trợ. Ảnh không ghi tên món, vì ứng dụng chat hiện ảnh rộng khoảng 300 điểm ảnh. Tổng vàng
+    không có trong ảnh lẫn phần chữ: đó là chi phí dự tính khi mua, không phải một phần của build.
 - **Người đọc không đi qua service này.** Trình duyệt mở trang gửi `Sec-Fetch-Mode: navigate`, và Caddy trả file tĩnh như
   trước. Chỉ yêu cầu không có header đó (ứng dụng chat, máy tìm kiếm, trình duyệt cũ) hoặc tự xưng là bot mới tới
   `share-cards`. Cách này không cần danh sách tên các ứng dụng chat, nên ứng dụng lạ cũng có xem trước đúng.

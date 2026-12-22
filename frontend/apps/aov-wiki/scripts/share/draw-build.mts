@@ -1,11 +1,11 @@
 /**
  * Draws a shared build as the picture of its link preview: the hero's artwork on the left, then the whole build in the
  * order the Build page reads it. Chat apps show the picture about 300 pixels wide, so it holds pictures and counts;
- * the names are in the preview's text (`sharedBuildMeta`).
+ * the names are in the preview's text (`sharedBuildMeta`). What the items cost is left out of both: it is only the sum
+ * the page works out for the player buying them, not a part of the build.
  */
 import { createCanvas, GlobalFonts, type Image, type SKRSContext2D } from "@napi-rs/canvas"
 import { BUILD_ITEM_SLOTS } from "@aov/ui/lib/build-items"
-import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { localeText } from "@aov/ui/lib/locale-text"
 import {
   SHARED_BUILD_CARD,
@@ -21,7 +21,6 @@ const PANEL = "#20242d"
 const LINE = "#363d4a"
 const TEXT = "#edeff2"
 const SOFT = "#a4adba"
-const GOLD = "#e0d2b4"
 
 const { width: WIDTH, height: HEIGHT } = SHARED_BUILD_CARD
 const FAMILY = "Be Vietnam Pro"
@@ -84,7 +83,6 @@ export async function drawBuild(
   drawHero(context, build, art, text("Build", "Build"))
 
   label(context, text("Trang bị", "Items"), LEFT, TOP)
-  if (build.gold > 0) drawGold(context, build.gold, LEFT + 3 * ITEM.size + 2 * ITEM.gap, TOP)
   for (let at = 0; at < BUILD_ITEM_SLOTS; at++) {
     const x = LEFT + (at % ITEM.columns) * (ITEM.size + ITEM.gap)
     const y = TOP + LABEL_HEIGHT + Math.floor(at / ITEM.columns) * (ITEM.size + ITEM.gap)
@@ -137,33 +135,6 @@ function label(context: SKRSContext2D, words: string, x: number, y: number) {
   context.fillStyle = SOFT
   context.font = font(600, 24)
   context.fillText(words, x, y + 20)
-}
-
-/** The build's price beside the items it buys, with the game's coin reduced to its ring and star. */
-function drawGold(context: SKRSContext2D, gold: number, right: number, y: number) {
-  context.textAlign = "right"
-  context.fillStyle = GOLD
-  context.font = font(700, 26)
-  const words = formatGameNumber(gold)
-  context.fillText(words, right, y + 20)
-  const x = right - context.measureText(words).width - 22
-  const middle = y + 11
-  context.beginPath()
-  context.arc(x, middle, 12, 0, Math.PI * 2)
-  context.fillStyle = "#f5e4ba"
-  context.fill()
-  context.lineWidth = 3
-  context.strokeStyle = "#452c1e"
-  context.stroke()
-  context.beginPath()
-  for (let point = 0; point < 8; point++) {
-    const reach = point % 2 ? 2.6 : 8
-    const angle = (point * Math.PI) / 4 - Math.PI / 2
-    context.lineTo(x + Math.cos(angle) * reach, middle + Math.sin(angle) * reach)
-  }
-  context.closePath()
-  context.fillStyle = "#a9742c"
-  context.fill()
 }
 
 /** A square picture in a rounded frame; an empty slot keeps the frame. */

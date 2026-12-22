@@ -101,7 +101,6 @@ test("a shared build keeps what the catalog and the game's rules allow", () => {
     build.items.map((item) => item?.name ?? null),
     ["Giày <du mục>", null, "Quỷ kiếm", null, null, null],
   )
-  assert.equal(build.gold, 2710)
   assert.deepEqual(build.enchantments, [])
   assert.deepEqual(
     build.arcana.map((piece) => [piece.name, piece.count]),

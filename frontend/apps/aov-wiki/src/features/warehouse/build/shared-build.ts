@@ -4,7 +4,7 @@ import { warehouseName, type WarehouseContents } from "@aov/ui/lib/warehouse-con
 import { buildHref, buildPath, writeBuildItems, type BuildQuery } from "../../../lib/build-address.ts"
 import { buildMeta, sectionMeta, type PageMeta } from "../../../lib/seo/page-meta.ts"
 import { byColor, readArcanaPage, writeArcanaPage, type PageArcana } from "./arcana-page-model.ts"
-import { buildGold, readBuildItems, setIdsOf } from "./build-model.ts"
+import { readBuildItems, setIdsOf } from "./build-model.ts"
 
 /**
  * A build as the preview of its link tells it: names in the page's language and pictures, nothing to click. The share
@@ -16,8 +16,6 @@ export interface SharedBuild {
   hero: SharedHero | null
   /** The six slots in buying order. */
   items: (SharedPiece | null)[]
-  /** What the items cost together. */
-  gold: number
   /** The three of the primary branch, then the two of the secondary one; none unless the link names all five. */
   enchantments: SharedPiece[]
   arcana: (SharedPiece & { count: number })[]
@@ -88,10 +86,6 @@ export function readSharedBuild(
     },
     hero,
     items: items.map((entry) => entry && piece(entry)),
-    gold: buildGold(
-      items.map((entry) => entry?.code ?? null),
-      (code) => itemOf(code)?.content.price,
-    ),
     enchantments: enchantments.map((id) => piece(catalog.enchantments.find((entry) => entry.id === id)!)),
     arcana: arcana.map(({ id, count }) => ({
       ...piece(pool.find((entry) => entry.code === id)!),
