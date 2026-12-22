@@ -215,14 +215,22 @@
   line-height: 20px;
 }
 .tn-players-count {
+  display: grid;
   min-width: 32px;
+  justify-items: end;
   border-radius: 6px;
+}
+.tn-players-count > b {
   color: var(--hub-text);
   font-size: 20px;
   font-weight: 700;
   line-height: 24px;
-  text-align: right;
   font-variant-numeric: tabular-nums;
+}
+.tn-players-count > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
 }
 @media (max-width: 899.98px) {
   .tn-players-lanes {

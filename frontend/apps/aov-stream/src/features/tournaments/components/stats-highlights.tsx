@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react"
-import { comebacks, pairRecords, sidesOf, teamHeroRecords, trends } from "../../../lib/facts-model"
+import { closeSeries, pairRecords, sidesOf, teamHeroRecords, trends } from "../../../lib/facts-model"
 import { factRoom, isTelling, splitStacks, type FactRoom } from "../../../lib/highlights"
 import { useWidth } from "../../../lib/use-width"
 import { COMEBACKS, FactComebacks } from "./fact-comebacks"
@@ -42,13 +42,14 @@ function heroFacts(data: StatsData): (Fact | false)[] {
   return [
     groups.length > 0 && {
       key: "records",
-      height: tall(sum(groups), 56),
+      // Each kind of pair stands under its name where there is more than one.
+      height: tall(sum(groups), 56) + (groups.length > 1 ? groups.length * 30 : 0),
       node: <FactRecords data={data} records={told} />,
       alone: <FactRecords data={data} records={told} wide />,
     },
     !!changes && {
       key: "trends",
-      height: tall(sum(ways), 53) + ways.length * 40 + 36,
+      height: tall(sum(ways), 48) + ways.length * 38 + 46,
       node: <FactTrends data={data} trends={changes} />,
     },
   ]
@@ -58,18 +59,18 @@ function heroFacts(data: StatsData): (Fact | false)[] {
 function gameFacts(data: StatsData, room: FactRoom): (Fact | false)[] {
   const { feed, whole } = data
   const sides = sidesOf(feed, whole)
-  const turned = comebacks(feed)
+  const turned = closeSeries(feed)
   return [
-    sides.blue + sides.red > 0 && { key: "sides", height: 240, node: <FactSides data={data} sides={sides} /> },
+    sides.blue + sides.red > 0 && { key: "sides", height: 290, node: <FactSides data={data} sides={sides} /> },
     feed.games.some((game) => game.seconds) && {
       key: "lengths",
-      height: room === "wide" ? 467 : 666,
+      height: room === "wide" ? 430 : 600,
       node: <FactLengths data={data} />,
     },
     turned.length > 0 && {
       key: "comebacks",
       // Folded to its first lines and the button, unless one more line is all it holds.
-      height: turned.length > COMEBACKS + 1 ? tall(COMEBACKS, 57) + 40 : tall(turned.length, 57),
+      height: turned.length > COMEBACKS + 1 ? tall(COMEBACKS, 45) + 40 : tall(turned.length, 45),
       node: <FactComebacks data={data} comebacks={turned} />,
     },
   ]
