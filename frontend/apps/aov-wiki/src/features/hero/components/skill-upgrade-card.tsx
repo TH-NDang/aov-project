@@ -91,9 +91,7 @@ export function SkillUpgradeCard({
         </div>
       </header>
       {skill.condition?.trim() && (
-        <VariantCondition kind={kind} lead={text("Dùng được khi", "When")}>
-          {rich(skill.condition.trim())}
-        </VariantCondition>
+        <VariantCondition lead={text("Dùng được khi", "When")}>{rich(skill.condition.trim())}</VariantCondition>
       )}
       <Changes changes={changes} />
       <SkillTraitTags heroId={hero.id} skill={skill} kit={kit} traits={traits} />

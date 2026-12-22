@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 import { HERO_TRAIT_GROUPS, heroTraitInfo, traitSkillNotes } from "@aov/ui/lib/hero-traits"
-import { heroTraitGroupIcons } from "@aov/ui/components/hero-trait-icons"
+import { heroTraitIcons } from "@aov/ui/components/hero-trait-icons"
 import { kitEntries } from "@aov/ui/lib/skill-variants"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { SkillIcon } from "../../../components/hero-skill-icon"
@@ -59,19 +59,18 @@ export function HeroTraitBoard({ hero, onOpenSkill }: BoardProps) {
           {rows.map((trait) => {
             const info = heroTraitInfo(trait.code)!
             const group = HERO_TRAIT_GROUPS.find((entry) => entry.key === trait.group)!
-            const Icon = heroTraitGroupIcons[trait.group]
+            const Icon = heroTraitIcons[info.code]
             const named = trait.skillKeys.flatMap((key) => kit.filter((skill) => skill.skillKey === key))
             // The parts of the note that name no ability say something of the whole kit, such as what it spends.
             const note = traitSkillNotes(trait.detail, named).rest
             return (
-              <tr key={trait.code} data-trait-group={trait.group}>
+              <tr key={trait.code}>
                 <th scope="row">
                   <TraitHeroes code={trait.code} heroId={hero.id} of={trait.of} note={note}>
                     <button type="button" className="wiki-trait-open">
-                      <Icon size={18} />
+                      <Icon size={22} />
                       <span className="sr-only">{text(group.vi, group.en)}: </span>
                       <span className="wiki-trait-name">{text(info.shortVi, info.shortEn)}</span>
-                      <span className="wiki-trait-of">{text(`${trait.of} tướng`, `${trait.of} heroes`)}</span>
                     </button>
                   </TraitHeroes>
                 </th>

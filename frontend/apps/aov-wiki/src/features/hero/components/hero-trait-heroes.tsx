@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
-import { heroTraitGroupIcons } from "@aov/ui/components/hero-trait-icons"
+import { heroTraitIcons } from "@aov/ui/components/hero-trait-icons"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { heroTraitInfo } from "@aov/ui/lib/hero-traits"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
@@ -110,7 +110,7 @@ export function TraitHeroes({
   const [open, setOpen] = useState(false)
   const info = heroTraitInfo(code)
   if (!info) return <>{children}</>
-  const Icon = heroTraitGroupIcons[info.group]
+  const Icon = heroTraitIcons[info.code]
   const name = text(info.vi, info.en)
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -118,7 +118,6 @@ export function TraitHeroes({
       <PopoverContent
         drawerTitle={name}
         className="wiki-trait-heroes"
-        data-trait-group={info.group}
         align="start"
         sideOffset={8}
         collisionPadding={12}

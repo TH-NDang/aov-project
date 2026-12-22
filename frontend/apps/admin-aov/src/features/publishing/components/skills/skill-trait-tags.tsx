@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react"
-import { heroTraitGroupIcons } from "@aov/ui/components/hero-trait-icons"
+import { heroTraitIcons } from "@aov/ui/components/hero-trait-icons"
 import { heroTraitInfo, heroTraitOrder, traitSkillNotes, type HeroTraitGroup } from "@aov/ui/lib/hero-traits"
 import { pickTranslation } from "@aov/ui/lib/translation-fallback"
 import type { Skill, Trait } from "@/lib/hero-types"
@@ -44,7 +44,7 @@ export function SkillTraitTags({
   return (
     <ul aria-label="Đặc điểm của chiêu" className="flex flex-wrap gap-1.5">
       {tags.map(({ trait, info }) => {
-        const Icon = heroTraitGroupIcons[info.group]
+        const Icon = heroTraitIcons[info.code]
         const named = kit
           .filter((entry) => trait.skillKeys.includes(entry.skillKey))
           .map((entry) => ({ skillKey: entry.skillKey, name: selectSkillTranslation(entry, locale)?.name }))
