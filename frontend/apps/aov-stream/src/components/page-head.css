@@ -9,8 +9,9 @@
   display: grid;
   min-width: 0;
   overflow: hidden;
+  margin-top: calc(-1 * var(--hub-layout-gap));
   padding-bottom: 16px;
-  border-radius: var(--hub-radius);
+  border-radius: 0 0 var(--hub-radius) var(--hub-radius);
   background: var(--hub-surface);
   color: var(--hub-text);
 }
@@ -21,7 +22,7 @@
 }
 /* Without a picture of its own the cover is only a band of the logo's light, so it stays low. */
 .ph:not([data-cover]) > .ph-cover {
-  height: clamp(84px, 7vw, 104px);
+  height: 72px;
 }
 .ph[data-cover] .ph-channels {
   --hub-surface: rgb(0 0 0 / 52%);

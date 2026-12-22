@@ -3,7 +3,7 @@ import { useArrived } from "@aov/ui/hooks/use-arrived"
 import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { MatchTime } from "../../../components/match-time"
-import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../../../components/place-trail"
+import { PlaceSteps, type Place, type Step } from "../../../components/place-trail"
 import { competitionMark } from "../components/competition-mark"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageSkeleton } from "../../../components/page-skeleton"
@@ -66,7 +66,6 @@ export function MatchPage() {
   const mvp = mvpOf(series?.mvpPlayerId, entry?.competition.content.players, ...list.map((game) => game.players))
   const honour = entry ? seriesHonour(entry) : "POTM"
   const scored = head?.teams.every((team) => team.score != null)
-  const { tournaments } = useSections()
   const competition = entry?.competition
   const up: Place = tournamentId
     ? {
@@ -76,7 +75,6 @@ export function MatchPage() {
         mark: competition && competitionMark(competition.content),
       }
     : { to: "/competitions?tab=schedule", name: text("Lịch & kết quả", "Schedule & results") }
-  const places = [tournaments, up]
   const { film, coming, facts, address } = useMatchWatch(match, { up, mvp, honour })
   const { room, none } = useRoom(film, address)
   // A match with a video is watched in its room, which stands in place of its head.
@@ -142,13 +140,12 @@ export function MatchPage() {
                           <RoomStandIn match={shown} />
                         )}
                       </div>
-                      <MatchBar head={head} at={place} bar={{ places, steps }} room />
+                      <MatchBar head={head} at={place} bar={{ up, steps }} room />
                     </>
                   ) : (
                     <MatchHead
                       head={head}
-                      trail={<PlaceTrail places={places} steps={steps} />}
-                      bar={{ places, steps }}
+                      bar={{ up, steps }}
                       center={entry && <MatchClock entry={entry} />}
                       facts={
                         scored &&

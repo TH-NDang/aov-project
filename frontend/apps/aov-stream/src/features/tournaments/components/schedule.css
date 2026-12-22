@@ -21,6 +21,7 @@
 }
 /* The regions take the rest of the row, or a row of their own where it is short. */
 .tn-schedule-bar > .tn-schedule-regions {
+  position: relative;
   min-width: 0;
   flex: 1 1 340px;
 }
