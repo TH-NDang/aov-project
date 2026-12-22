@@ -11,9 +11,10 @@ export function patchDayLabel(value: string, timeZone: string, part: "day" | "ye
 }
 
 /**
- * How long ago a version came out, in whole calendar days of the market: "Hôm nay", "12 ngày trước", then weeks from the
- * second one on, months from the second one on, and years. Nothing for a day still to come. It stands beside the day and
- * never instead of it: readers name a version by its day, and two versions of one month would read the same.
+ * How long ago a version came out, in whole calendar days of the market (today, yesterday, 12 days ago), then in weeks
+ * from the second one on, in months from the second one on, and in years. Nothing for a day still to come. It stands
+ * beside the day and never instead of it: readers name a version by its day, and two versions of one month would read
+ * the same.
  */
 export function patchAgo(value: string, timeZone: string, locale: string, now: Date = new Date()) {
   const days = calendarDaysBetween(value, now, timeZone)
