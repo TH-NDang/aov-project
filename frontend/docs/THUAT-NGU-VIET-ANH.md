@@ -184,8 +184,6 @@ Tên chế độ lấy từ dữ liệu nên giữ nguyên; bảng này chỉ d�
 | Tiếng Việt | Tiếng Anh |
 |---|---|
 | Chế độ giải trí | Casual mode |
-| Đang mở / tạm đóng / chưa mở khóa | Open / temporarily closed / locked |
-| Mở có thời hạn / mở đặc biệt | Limited-time / special opening |
 | Cẩm nang | Guide |
 | Bách khoa | Encyclopedia |
 | Quân cờ | Unit |

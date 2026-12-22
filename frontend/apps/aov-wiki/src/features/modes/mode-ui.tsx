@@ -4,44 +4,12 @@ import { Link } from "react-router"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImageCredit } from "../../components/wiki-image-credit"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
-import { groupedRules, modeAvailability, ruleBlocks } from "@aov/ui/lib/game-mode"
+import { groupedRules, ruleBlocks } from "@aov/ui/lib/game-mode"
 import type { ModeImage, RuleSection } from "./auto-chess-model"
-import type { ModeAvailability } from "./mode-api"
 import { WikiTip } from "../../components/wiki-tip"
 
 export { MODE_GROUP_NAMES as GROUP_NAMES } from "@aov/ui/lib/game-mode"
-export {
-  hasModeSchedule as hasSchedule,
-  isModeClosed as isClosed,
-  isModeOpen as isOpen,
-  modeDurationText as durationText,
-} from "@aov/ui/lib/game-mode"
-
-/**
- * Whether the mode is open, as a dot and the game's own wording. `quiet` leaves out an unrecorded schedule, which
- * only adds noise to a list.
- */
-export function AvailabilityState({
-  availability,
-  quiet,
-}: {
-  availability?: ModeAvailability | null
-  quiet?: boolean
-}) {
-  const { locale } = useWikiContext()
-  if (!availability) return null
-  const known = modeAvailability(availability)
-  if (quiet && known.tone === "unknown") return null
-  const label = wikiText(locale, known.label, known.english)
-  // The game's own word for the state is shown as it is; the Wiki's plain word for it comes on the tip card.
-  return (
-    <WikiTip disabled={!availability.gameLabel} title={label}>
-      <span className="wiki-mode-state" data-tone={known.tone}>
-        {availability.gameLabel || label}
-      </span>
-    </WikiTip>
-  )
-}
+export { modeDurationText as durationText } from "@aov/ui/lib/game-mode"
 
 /**
  * Mode art with the image credit, or the section's emblem on a quiet tone while no art is published yet. Inside a

@@ -3,11 +3,11 @@ import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { wikiAccessToken } from "../../lib/wiki-auth"
 import type { GuideContent, LineupUnit, ModeImage, RuleSection } from "./auto-chess-model"
-import { MODE_CARDS_KEY, type ModeAvailability, type ModeDuration } from "../../lib/mode-cards"
+import { MODE_CARDS_KEY, type ModeDuration } from "../../lib/mode-cards"
 import type { MapContent } from "@aov/ui/lib/battle-map"
 import { WikiApiError, wikiGet, wikiRequest, type WikiRequest } from "../../lib/wiki-api"
 
-export { modeCardsQuery, type ModeAvailability, type ModeCard, type ModeDuration } from "../../lib/mode-cards"
+export { modeCardsQuery, type ModeCard, type ModeDuration } from "../../lib/mode-cards"
 
 export interface ModeContent {
   name: string
@@ -16,7 +16,6 @@ export interface ModeContent {
   summary?: string | null
   playersLabel?: string | null
   duration?: ModeDuration | null
-  availability?: ModeAvailability | null
   artAssetId?: string | null
   guideKind: "NONE" | "AUTO_CHESS"
   rules: RuleSection[]

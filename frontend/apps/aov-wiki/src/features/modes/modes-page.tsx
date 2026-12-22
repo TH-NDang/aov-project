@@ -5,18 +5,16 @@ import { useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiText } from "../../context/wiki-context"
 import { modeCardsQuery, type ModeCard } from "./mode-api"
-import { GROUP_NAMES, hasSchedule, isOpen, ModeHeading } from "./mode-ui"
-import { scheduleNote } from "./mode-lead"
+import { GROUP_NAMES, ModeHeading } from "./mode-ui"
 import { ModesShowcase } from "./modes-showcase"
 import { ModesWall } from "./modes-wall"
 import "./modes.css"
 import "./mode-pages.css"
 
-type Filter = "all" | "PVP" | "ENTERTAINMENT" | "open" | "guide"
+type Filter = "all" | "PVP" | "ENTERTAINMENT" | "guide"
 
 const FILTERS: { key: Filter; label: string; english: string }[] = [
   { key: "all", label: "Tất cả", english: "All" },
-  { key: "open", label: "Đang mở", english: "Open" },
   { key: "PVP", label: "PVP", english: "PVP" },
   { key: "ENTERTAINMENT", label: "Giải trí", english: "Casual" },
   { key: "guide", label: "Có cẩm nang", english: "Has a guide" },
@@ -26,14 +24,9 @@ const GROUPS = ["PVP", "ENTERTAINMENT"] as const
 /** The modes until they load; one array, so the filtered list is not worked out again on every render. */
 const NO_MODES: ModeCard[] = []
 
-/** The mode in the head's scene: the first one with a guide, else the first open one with art, else the first with art. */
+/** The mode in the head's scene: the first one with a guide, else the first with art. */
 function featuredMode(modes: ModeCard[]) {
-  return (
-    modes.find((mode) => mode.hasGuide) ??
-    modes.find((mode) => mode.art && isOpen(mode.availability)) ??
-    modes.find((mode) => mode.art) ??
-    modes[0]
-  )
+  return modes.find((mode) => mode.hasGuide) ?? modes.find((mode) => mode.art) ?? modes[0]
 }
 
 /**
@@ -52,14 +45,11 @@ export function ModesPage() {
   const visible = useMemo(() => {
     return all.filter((mode) => {
       if (filter === "PVP" || filter === "ENTERTAINMENT") return mode.group === filter
-      if (filter === "open") return isOpen(mode.availability)
       if (filter === "guide") return mode.hasGuide
       return true
     })
   }, [all, filter])
   const featured = featuredMode(all)
-  // A mode without a recorded schedule shows no status, so the page counts those once, in words.
-  const unknownShown = visible.filter((mode) => !hasSchedule(mode.availability)).length
   const chips = useRef<HTMLDivElement>(null)
   // On a narrow row the chosen chip may sit past the edge: bring it into view without moving the page.
   useEffect(() => {
@@ -153,17 +143,6 @@ export function ModesPage() {
           })
         )}
       </section>
-
-      {visible.length > 0 && (
-        <p className="wiki-mode-footnote">
-          {unknownShown > 0 &&
-            text(
-              `${unknownShown} chế độ chưa rõ lịch mở. `,
-              `${unknownShown} ${unknownShown === 1 ? "mode has" : "modes have"} no known schedule. `,
-            )}
-          {scheduleNote(text)}
-        </p>
-      )}
     </div>
   )
 }
