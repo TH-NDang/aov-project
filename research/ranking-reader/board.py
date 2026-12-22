@@ -23,6 +23,8 @@ BASE_HEIGHT = 1080
 LIST_TOP = 0.36
 FADE_BOTTOM = 0.385
 FIGURES_LEFT, FIGURES_RIGHT = 0.30, 0.905
+# Columns of both boards that the collector's floating button at the page's side leaves free.
+LINE_LEFT, LINE_RIGHT = 0.40, 0.68
 
 # From the top of a row's figures to its portrait, and the portrait's side.
 PORTRAIT_SIDE = 88
@@ -102,13 +104,17 @@ def bands(mask: np.ndarray) -> list[tuple[int, int]]:
     """Top and bottom of every line of figures that is whole; a line cut by the picture's edge is left out."""
     height, width = mask.shape
     unit = height / BASE_HEIGHT
+    left, right = int(LINE_LEFT * width), int(LINE_RIGHT * width)
     # The rightmost columns may lie under a floating button, so they do not decide where a line is.
-    lines = runs(np.where(mask[:, : int(0.68 * width)].sum(1) > 2)[0], gap=int(4 * unit))
-    return [
-        (int(line[0]), int(line[-1]) + 1)
-        for line in lines
-        if 38 * unit <= len(line) <= 62 * unit and line[-1] + 1 < height - 2
-    ]
+    lines = runs(np.where(mask[:, :right].sum(1) > 2)[0], gap=int(4 * unit))
+    found = []
+    for line in lines:
+        if len(line) > 62 * unit:
+            # The button lies left of the figures and its letters run on above or below them.
+            line = line[mask[line, left:right].sum(1) > 2]
+        if 38 * unit <= len(line) <= 62 * unit and line[-1] + 1 < height - 2:
+            found.append((int(line[0]), int(line[-1]) + 1))
+    return found
 
 
 def glyph_boxes(mask: np.ndarray, band: tuple[int, int]) -> list[list[tuple[int, int, int, int]]]:

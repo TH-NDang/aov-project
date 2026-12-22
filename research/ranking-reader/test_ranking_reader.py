@@ -48,6 +48,11 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(rows[0][1], ["130.189,10", "4,63", "669,37", "12.387,69", "7,63"])
         self.assertEqual(rows[4][1], ["118.335,94", "2,89", "626,23", "27.878,33", "7,41"])
 
+    def test_figures_under_a_button_left_of_the_columns(self):
+        rows = dict(self.rows("figures-button.jpg"))
+        self.assertEqual(rows["astrid"], ["82.399,25", "6,15", "676,94", "14.936,94", "5,82"])
+        self.assertEqual(rows["aoi"], ["80.835,96", "6,86", "685,45", "14.455,25", "5,07"])
+
     def test_page_moved_sideways_reads_the_same(self):
         picture = board.load(FIXTURES / "rates.jpg")
         moved = np.roll(picture, 40, axis=1)

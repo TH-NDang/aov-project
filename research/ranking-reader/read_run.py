@@ -137,6 +137,8 @@ def read(
     """Every hero of the run with all its readings, and what went wrong on the way."""
     heroes: dict[str, Hero] = {}
     problems = []
+    known: set[str] = set()
+    unknown: list[tuple[str, str]] = []
     for picture in pictures:
         rows = board.read_board(board.load(picture.path), glyphs)
         if not rows:
@@ -153,7 +155,7 @@ def read(
                 if not row.sure:
                     continue
                 figures = " ".join(number.text for number in row.numbers)
-                problems.append(f"{picture.path.name}, row {position + 1}: unknown portrait ({far:.3f}): {figures}")
+                unknown.append((figures, f"{picture.path.name}, row {position + 1}: unknown portrait ({far:.3f})"))
                 continue
             hero = heroes.setdefault(code, Hero(code))
             if role:
@@ -161,8 +163,11 @@ def read(
             hero.places[row.board].append((picture.page, position))
             # A line with a covered or cut figure cannot be laid onto the columns, so none of it is used.
             if row.whole:
+                known.add(" ".join(number.text for number in row.numbers))
                 for metric, number in zip(board.COLUMNS[row.board], row.numbers):
                     hero.readings[metric].append(Reading(number, picture))
+    # A portrait half faded at the top of one picture is no loss when another picture shows the same line in full.
+    problems += [f"{where}: {figures}" for figures, where in unknown if figures not in known]
     return heroes, problems
 
 
