@@ -192,7 +192,7 @@ function BuildRow({
         {build.positions.length > 1 && <span>{text(...chosenTogether(build.positions.length))}</span>}
         {/* The armory's Build page takes the build as it is, to change an item or two. */}
         <Link className="wiki-build-open" to={href(buildHref(heroCode, buildQueryOf(build)))}>
-          <WikiIcon name="share" size={14} />
+          <WikiIcon name="carry" size={14} />
           {text("Mở trong Build", "Open in Build")}
         </Link>
       </div>

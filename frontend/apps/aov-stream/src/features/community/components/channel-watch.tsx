@@ -8,7 +8,8 @@ import { openYouTube, type YouTubeFailure, type YouTubePlayer, type YouTubeState
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { compactCount, subscribeUrl, watchUrl } from "../model/channel-model"
+import { StreamShareButton } from "../../../components/stream-share-button"
+import { compactCount, subscribeUrl, videoPicture, watchUrl } from "../model/channel-model"
 import { ShortCard, VideoRow, useVideoFacts } from "./channel-video-card"
 import { canFloat, floatVideo } from "./video-float"
 import "./channel-watch.css"
@@ -280,6 +281,14 @@ export function upNext(list: YouTubeVideo[], video: YouTubeVideo) {
   return [...list.slice(at + 1), ...list.slice(0, at)]
 }
 
+/** A video is shared by its YouTube address, so the apps show YouTube's own card for it: its title and picture. */
+const videoLink = (video: YouTubeVideo) => ({
+  url: watchUrl(video.id),
+  title: video.title,
+  image: videoPicture(video.id, "hq720"),
+  site: "YouTube",
+})
+
 /**
  * Tools for the open video: share its link, float it in a window of its own (over other apps, or onto another
  * screen) where the browser can, play the next one by itself, or open it in YouTube's app.
@@ -296,30 +305,9 @@ function WatchTools({
   onAutoplay: (on: boolean) => void
 }) {
   const { text } = useStreamLocale()
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(false), 2000)
-    return () => clearTimeout(timer)
-  }, [copied])
-
-  async function share() {
-    const url = watchUrl(video.id)
-    if (navigator.share) {
-      // A share the reader called off is not a failure.
-      await navigator.share({ title: video.title, url }).catch(() => undefined)
-      return
-    }
-    await navigator.clipboard?.writeText(url)
-    setCopied(true)
-  }
-
   return (
     <div className="pf-watch-tools" role="group" aria-label={text("Tiện ích video", "Video tools")}>
-      <button type="button" onClick={() => void share()}>
-        <StreamIcon name={copied ? "check" : "share"} size={16} />
-        {copied ? text("Đã chép liên kết", "Link copied") : text("Chia sẻ", "Share")}
-      </button>
+      <StreamShareButton className="pf-watch-share" worded link={() => videoLink(video)} />
       {canFloat() && (
         <button type="button" onClick={() => void floatVideo(video, player.current)}>
           <StreamIcon name="shrink" size={16} />

@@ -1,7 +1,10 @@
-/* A post opened on a phone: the whole screen, a bar with the way back and the menu, then the post. */
+/*
+ * A post opened on a phone: the whole screen, a bar with the way back and the menu, then the post. It covers the bars,
+ * the mini player and the music (up to 45) but stays under the sheets and menus it opens (50 and up).
+ */
 .ps-detail {
   position: fixed;
-  z-index: 70;
+  z-index: 48;
   inset: 0;
   display: flex;
   flex-direction: column;

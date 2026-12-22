@@ -169,6 +169,18 @@ export interface GuideContent {
   sources: { label: string; url?: string | null; observedOn?: string | null }[]
 }
 
+/**
+ * The game's price colors. They frame the game's own unit icons, so they are part of the artwork and stay with the
+ * other game rules rather than in the stylesheet; the share service draws them too.
+ */
+export const UNIT_COST_COLORS: Readonly<Record<number, string>> = {
+  1: "#9aa4b2",
+  2: "#4fbf7a",
+  3: "#4f9be0",
+  4: "#b46cff",
+  5: "#f2b440",
+}
+
 /** Slots on the board. */
 export const BOARD_SLOTS = 10
 /** The board's slots plus the one an item opens. */

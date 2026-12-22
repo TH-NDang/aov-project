@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
@@ -15,6 +16,7 @@ import { BuildHead } from "./build-head"
 import { isBuildPart, readBuildItems } from "./build-model"
 import { BuildPicks } from "./build-picks"
 import { BuildTools } from "./build-tools"
+import { readSharedBuild, sharedBuildMeta, type SharedCatalog } from "./shared-build"
 import { useBuildCatalog } from "./use-build-catalog"
 import "./build-page.css"
 
@@ -47,12 +49,28 @@ export default function BuildPage() {
     [query.items, known],
   )
 
+  // A build on the board is described as its link is, so the share panel previews what a chat app will get (ADR-066).
+  const shared = useMemo(() => {
+    if (catalog.loading || isEmptyBuild(query) || (heroCode && !hero)) return null
+    const entries = {
+      items: catalog.items,
+      enchantments: [...catalog.enchantment.values()],
+      arcana: catalog.arcanaEntries,
+      spells: [...catalog.spell.values()],
+    } as unknown as SharedCatalog
+    const owner = hero ? { code: hero.code, name: hero.name, art: hero.portrait?.currentVersion?.url } : null
+    const build = readSharedBuild(query, entries, owner, locale)
+    return isEmptyBuild(build.query) ? null : sharedBuildMeta(build, locale, wikiPrefix(locale))
+    // The query is read anew on every render, so its parts stand for it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the four parts of the query are its whole value
+  }, [catalog, hero, heroCode, locale, query.items, query.set, query.slots, query.spell])
   usePageHead(
-    hero
-      ? buildMeta(hero, locale)
-      : heroCode && heroes.isSuccess
-        ? notFoundMeta(locale, buildPath(heroCode), "builds")
-        : null,
+    shared ??
+      (hero
+        ? buildMeta(hero, locale)
+        : heroCode && heroes.isSuccess
+          ? notFoundMeta(locale, buildPath(heroCode), "builds")
+          : null),
   )
 
   // A hero named by id, by an earlier code or by the code of the hero holding it moves to the address of its code.

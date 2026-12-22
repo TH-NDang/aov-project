@@ -116,7 +116,6 @@ function alternateTags(meta: PageMeta, siteUrl: string): HeadTag[] {
 /** One list for the static pages and for the browser, so the two cannot describe a page differently. */
 export function headTags(meta: PageMeta, siteUrl: string | null): HeadTag[] {
   const canonical = siteUrl && `${siteUrl}${meta.path}`
-  const image = meta.image && absoluteUrl(meta.image.url, siteUrl)
   // Without a public address nothing here could be canonical, so such a build must never be indexed.
   const hidden = meta.noindex || !siteUrl
   const tags: HeadTag[] = [
@@ -133,16 +132,19 @@ export function headTags(meta: PageMeta, siteUrl: string | null): HeadTag[] {
   if (canonical && !meta.noindex) tags.push({ tag: "link", attrs: { rel: "canonical", href: canonical } })
   if (siteUrl && !hidden) tags.push(...alternateTags(meta, siteUrl))
   if (canonical) tags.push(property("og:url", canonical))
-  if (image) {
-    tags.push(property("og:image", image), named("twitter:image", image))
-    if (meta.image?.alt) tags.push(property("og:image:alt", meta.image.alt), named("twitter:image:alt", meta.image.alt))
-    if (meta.image?.width) tags.push(property("og:image:width", String(meta.image.width)))
-    if (meta.image?.height) tags.push(property("og:image:height", String(meta.image.height)))
-    if (meta.image?.type) tags.push(property("og:image:type", meta.image.type))
+  // A preview shows the card drawn for it where there is one, else the page's own picture.
+  const shown = meta.card ?? meta.image
+  const preview = shown && absoluteUrl(shown.url, siteUrl)
+  if (preview) {
+    tags.push(property("og:image", preview), named("twitter:image", preview))
+    if (shown.alt) tags.push(property("og:image:alt", shown.alt), named("twitter:image:alt", shown.alt))
+    if (shown.width) tags.push(property("og:image:width", String(shown.width)))
+    if (shown.height) tags.push(property("og:image:height", String(shown.height)))
+    if (shown.type) tags.push(property("og:image:type", shown.type))
   }
   // Large cards crop to a wide image, which suits hero artwork but not icons or the square logo.
-  const { width = 0, height = 0 } = meta.image ?? {}
-  tags.push(named("twitter:card", image && width >= 600 && width > height ? "summary_large_image" : "summary"))
+  const { width = 0, height = 0 } = shown ?? {}
+  tags.push(named("twitter:card", preview && width >= 600 && width > height ? "summary_large_image" : "summary"))
   const data = structuredData(meta, siteUrl)
   if (data) tags.push({ tag: "script", attrs: { type: "application/ld+json" }, text: data })
   return tags

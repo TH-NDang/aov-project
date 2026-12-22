@@ -9,12 +9,14 @@ import { fileURLToPath } from "node:url"
 import { loadImage } from "@napi-rs/canvas"
 import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
 import { shareCatalogs, type ShareCatalog } from "../scripts/share/catalog.mts"
-import { registerFonts } from "../scripts/share/draw-build.mts"
+import { registerFonts } from "../scripts/share/canvas.mts"
 import { pictureReader } from "../scripts/share/pictures.mts"
 import { Recent } from "../scripts/share/recent.mts"
 import { createShareServer, type ShareServerOptions } from "../scripts/share/server.mts"
+import { readSharedLineup, sharedLineupMeta, type SharedGuide } from "../src/features/modes/shared-lineup.ts"
 import { readSharedBuild, sharedBuildMeta } from "../src/features/warehouse/build/shared-build.ts"
 import { readBuildQuery } from "../src/lib/build-address.ts"
+import { cardStamp, entryCard, entryCardPath } from "../src/lib/share-cards.ts"
 
 const SITE = "https://wiki.example.test"
 const TEMPLATE = `<!doctype html>
@@ -67,10 +69,42 @@ const catalog = {
   ],
   lookup: wikiSlugLookup([
     { kind: "hero", id: "hero-1", code: "wukong", slugs: { "vi-VN": "ngo-khong", "en-US": "wukong" } },
+    { kind: "mode", id: "mode-1", code: "co-lien-quan", slugs: { "vi-VN": "co-lien-quan", "en-US": "auto-chess" } },
   ]),
 } as unknown as ShareCatalog
 
+const unit = (code: string, name: string, cost: number, traitCodes: string[]) => ({
+  code,
+  name,
+  cost,
+  traitCodes,
+  portraitAssetId: `portrait-${code}`,
+  complete: true,
+})
+const guide: SharedGuide = {
+  modeCode: "co-lien-quan",
+  modeName: "Cờ Liên Quân",
+  content: {
+    units: [
+      unit("violet", "Violet", 3, ["xa-thu", "phe-a"]),
+      unit("yorn", "Yorn", 2, ["xa-thu"]),
+      unit("thane", "Thane", 1, ["phe-a"]),
+    ],
+    traits: [
+      { code: "xa-thu", kind: "CLASS", name: "Xạ thủ", iconAssetId: "trait-xa-thu", tiers: [{ count: 2, effect: "" }] },
+      { code: "phe-a", kind: "FACTION", name: "Phe A", tiers: [{ count: 3, effect: "" }] },
+    ],
+  },
+  images: {
+    "portrait-violet": { url: "https://img.test/violet.png" },
+    "trait-xa-thu": { url: "https://img.test/xa-thu.png" },
+  },
+}
+
 const FULL = "items=giay,,kiem&set=a,b,c,d,e&slots=xanh*10,do*4&spell=toc-bien"
+/** A 1×1 PNG, standing for any picture of the catalog. */
+const TEMPLATE_PICTURE =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 
 async function serve(t: TestContext, options: Partial<ShareServerOptions> = {}) {
   const siteDir = await mkdtemp(path.join(tmpdir(), "share-"))
@@ -80,6 +114,7 @@ async function serve(t: TestContext, options: Partial<ShareServerOptions> = {}) 
     siteDir,
     siteUrl: SITE,
     catalogOf: () => Promise.resolve(catalog),
+    guideOf: (code) => Promise.resolve(code === guide.modeCode ? guide : null),
     picture: () => Promise.resolve(null),
     ...options,
   })
@@ -245,6 +280,109 @@ test("the catalog is read once for callers at the same time, and an old one serv
   broken = true
   await new Promise((resolve) => setTimeout(resolve, 5))
   assert.equal(await catalogOf("vi-VN"), first)
+})
+
+test("an armory entry's card shows its stats, or its effect in words, and its address changes with them", () => {
+  const sword = { ...catalog.items[2]!, content: { ...catalog.items[2]!.content, stats: [] } }
+  const armed = {
+    ...sword,
+    content: {
+      ...sword.content,
+      stats: [
+        { key: "physical-attack", value: 60, unit: null },
+        { key: "attack-speed", value: 30, unit: "%" },
+      ],
+    },
+  }
+  const card = entryCard("items", armed, "vi-VN")
+  assert.equal(card.name, "Quỷ kiếm")
+  assert.equal(card.part, "Trang bị")
+  assert.deepEqual(card.lines, ["+60 Công vật lý", "+30% Tốc đánh"])
+  assert.equal(card.icon, "https://img.test/kiem.png")
+  assert.equal(entryCard("items", armed, "en-US").part, "Item")
+
+  const talent = {
+    ...catalog.spells[0]!,
+    content: {
+      ...catalog.spells[0]!.content,
+      cooldownSeconds: 120,
+      translations: [{ locale: "vi-VN", name: "Tốc biến", description: "Lướt <b>một đoạn</b>. Hồi chiêu: 120 giây." }],
+    },
+  }
+  assert.deepEqual(entryCard("spells", talent, "vi-VN").lines, [])
+  assert.equal(entryCard("spells", talent, "vi-VN").summary, "Lướt một đoạn . Hồi chiêu: 120 giây.")
+
+  assert.match(entryCardPath(card, "vi"), /^\/share\/entry\/items\/vi\/kiem\.jpg\?v=\w+$/)
+  assert.notEqual(entryCardPath(card, "vi"), entryCardPath(entryCard("items", sword, "vi-VN"), "vi"))
+})
+
+test("an armory entry's picture is kept a day only when the page names the current one", async (t) => {
+  const asked: string[] = []
+  const { get } = await serve(t, {
+    picture: (url) => (asked.push(url), loadImage(Buffer.from(TEMPLATE_PICTURE, "base64"))),
+  })
+  const card = entryCard("items", catalog.items[2]!, "vi-VN")
+  const current = await get(entryCardPath(card, "vi"))
+  assert.equal(current.status, 200)
+  assert.equal(current.headers.get("content-type"), "image/jpeg")
+  assert.match(current.headers.get("cache-control")!, /max-age=86400/)
+  const picture = await loadImage(Buffer.from(await current.arrayBuffer()))
+  assert.deepEqual([picture.width, picture.height], [1200, 630])
+  assert.deepEqual(asked, ["https://img.test/kiem.png"])
+  assert.equal((await get("/share/entry/items/vi/kiem.jpg?v=old")).headers.get("cache-control"), "no-store")
+  assert.equal(cardStamp(card), entryCardPath(card, "vi").split("v=")[1])
+  for (const address of [
+    "/share/entry/items/vi/la.jpg",
+    "/share/entry/heroes/vi/kiem.jpg",
+    "/share/entry/items/fr/kiem.jpg",
+  ])
+    assert.equal((await get(address)).status, 404, address)
+})
+
+test("a shared lineup keeps the units and emblems the guide knows, and its text names them", () => {
+  const lineup = readSharedLineup("?u=violet*@f1,la,yorn,violet&e=phe-a,khac", guide)
+  assert.equal(lineup.query, "u=violet*%40f1%2Cyorn&e=phe-a")
+  assert.deepEqual(
+    lineup.units.map((row) => [row.name, row.cost, row.carry, row.portrait ?? null]),
+    [
+      ["Violet", 3, true, "https://img.test/violet.png"],
+      ["Yorn", 2, false, null],
+    ],
+  )
+  assert.deepEqual(
+    lineup.traits.map((row) => [row.name, row.count, row.reached]),
+    [
+      ["Xạ thủ", 2, true],
+      ["Phe A", 2, false],
+    ],
+  )
+  const meta = sharedLineupMeta(lineup, "vi-VN", "vi")
+  assert.equal(meta.heading, "Đội hình Cờ Liên Quân")
+  assert.equal(meta.description, "Quân cờ: Violet (chủ lực), Yorn. Phe & Nghề: Xạ thủ 2.")
+  assert.equal(meta.image!.url, `/share/lineup/vi/co-lien-quan.jpg?${lineup.query}`)
+  assert.equal(meta.noindex, true)
+})
+
+test("the lineup builder with a lineup in its address is served describing it, with its picture", async (t) => {
+  const { get } = await serve(t)
+  const html = await (await get("/vi/che-do/co-lien-quan/builder?u=violet*,yorn&unit=yorn")).text()
+  assert.equal(content(html, "og:title"), "Đội hình Cờ Liên Quân")
+  assert.equal(content(html, "og:url"), `${SITE}/vi/che-do/co-lien-quan/builder?u=violet*%2Cyorn`)
+  assert.equal(content(html, "og:image"), `${SITE}/share/lineup/vi/co-lien-quan.jpg?u=violet*%2Cyorn`)
+  assert.equal(content(html, "robots"), "noindex")
+
+  const picture = await get("/share/lineup/vi/co-lien-quan.jpg?u=violet*%2Cyorn")
+  assert.equal(picture.headers.get("content-type"), "image/jpeg")
+  const card = await loadImage(Buffer.from(await picture.arrayBuffer()))
+  assert.deepEqual([card.width, card.height], [1200, 630])
+  for (const address of [
+    "/share/lineup/vi/co-lien-quan.jpg?u=la",
+    "/share/lineup/vi/khac.jpg?u=violet",
+    "/share/lineup/vi/co-lien-quan.jpg",
+    "/vi/che-do/co-lien-quan/builder",
+  ])
+    assert.equal((await get(address)).status, 404, address)
+  assert.equal(await (await get("/vi/che-do/co-lien-quan/builder?u=la")).text(), TEMPLATE)
 })
 
 test("the value unused for longest leaves first", () => {
