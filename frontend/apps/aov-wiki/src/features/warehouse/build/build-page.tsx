@@ -3,7 +3,6 @@ import { useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
-import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
 import { libraryHeroes, namesHero } from "../../../lib/hero-forms"
@@ -89,18 +88,12 @@ export default function BuildPage() {
 
   const empty = isEmptyBuild(query)
   const share = scope.link(buildHref(hero?.code ?? heroCode, query))
-  const intro = {
-    title: text(...SECTION_NAMES.builds!),
-    // Builds are recorded at released versions only.
-    corner: <WikiVersionPicker appearance="pill" testBuilds={false} />,
-    wide,
-  }
 
   return (
     <div className="wiki-build-page">
       <BuildHead
-        intro={intro}
-        hero={hero}
+        title={text(...SECTION_NAMES.builds!)}
+        wide={wide}
         picker={
           // The same switch as the hero page, opening this page for the hero picked.
           <HeroQuickSwitch

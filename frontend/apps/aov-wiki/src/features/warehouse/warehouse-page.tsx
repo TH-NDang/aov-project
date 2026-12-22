@@ -1,5 +1,3 @@
-import { ArcanaShowcase } from "./warehouse-showcase-arcana"
-import { SpellShowcase } from "./warehouse-showcase-spells"
 import { SECTION_NAMES } from "../../lib/wiki-sections"
 import { PatchChangesRow, type ChangedSubject } from "../../components/patch-changes-row"
 import { usePublishedChanges, warehouseChangeDomain } from "../../lib/wiki-patch-changes"
@@ -7,15 +5,13 @@ import { changedSubjects } from "../../lib/published-change-subjects"
 import { ChangeTally } from "../../components/change-tag"
 import { PublishedWarehouseView } from "./warehouse-view"
 import { WarehouseHeading } from "./warehouse-heading"
-import { EnchantmentShowcase } from "./warehouse-showcase-enchantments"
-import { ItemShowcase } from "./warehouse-showcase-items"
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { warehouseCatalogQuery, warehouseGroupsQuery, warehouseRemovedQuery } from "../../lib/warehouse-api"
 import { RemovedEntries } from "./warehouse-removed"
 import { WarehouseCatalog } from "./warehouse-catalogs"
-import { WarehouseControls } from "./warehouse-controls"
+import { ArcanaColors, ArcanaStatFilter, WarehouseControls } from "./warehouse-controls"
 import { WarehouseDetail } from "./warehouse-detail"
 import { WarehouseSkeleton } from "./warehouse-loading"
 import { useItemCatalog, warehouseReadingOrder, type WarehouseItem } from "./use-item-catalog"
@@ -29,7 +25,8 @@ import {
   type WarehouseKind,
 } from "../../lib/warehouse-types"
 import "./warehouse-page.css"
-import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
+import { useWikiContext, useWikiText, wikiText, type WikiPatch } from "../../context/wiki-context"
+import { VersionHead } from "../../components/version-head"
 import { WikiVersionPicker } from "../../components/wiki-version-picker"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { notFoundMeta, warehouseEntryMeta } from "../../lib/seo/page-meta"
@@ -240,35 +237,37 @@ export default function WarehousePage() {
     })
   }
 
-  const version = (
-    <WikiVersionPicker
-      changedVariants={changes.changedVariants}
-      appearance="pill"
-      optionDetail={(patch) => <VersionTally kind={kind} variantId={patch.id} />}
-    />
-  )
+  const versions = {
+    changedVariants: changes.changedVariants,
+    optionDetail: (patch: WikiPatch) => <VersionTally kind={kind} variantId={patch.id} />,
+  }
   const scoped = !!(scope.seasonId || scope.patchVariantId) && !scope.includeUnscoped
 
   return (
     <PublishedWarehouseView entries={entries} groups={groups} kind={kind}>
       <div className={`wiki-warehouse-page wiki-warehouse-${kind}`}>
-        <WarehouseHeading
-          kind={kind}
-          title={sectionName}
-          entryOpen={!!selectedEntry}
-          count={reading ? undefined : entries.length}
-          version={version}
-          showcase={(intro) =>
-            kind === "enchantments" ? (
-              <EnchantmentShowcase intro={intro} entries={entries} groups={groups} />
-            ) : kind === "items" ? (
-              <ItemShowcase intro={intro} entries={entries} />
-            ) : kind === "arcana" ? (
-              <ArcanaShowcase intro={intro} entries={entries} />
-            ) : (
-              <SpellShowcase intro={intro} entries={entries} />
-            )
-          }
+        {wide ? (
+          <WarehouseHeading
+            title={sectionName}
+            entryOpen={!!selectedEntry}
+            count={reading ? undefined : entries.length}
+            version={<WikiVersionPicker {...versions} appearance="pill" />}
+            tools={kind === "arcana" && <ArcanaColors group={group} params={params} onFilters={changeFilters} />}
+            filter={
+              kind === "arcana" && (
+                <ArcanaStatFilter entries={entries} group={group} params={params} onFilters={changeFilters} />
+              )
+            }
+          />
+        ) : (
+          <VersionHead {...versions} />
+        )}
+        {/* The version leads, what it changed follows, then the filters right above the list they narrow. */}
+        <PatchChangesRow
+          entries={[...subjects.values()]}
+          pending={changes.pending && !!scope.shownPatch && !!changes.changedVariants?.has(scope.shownPatch.id)}
+          failed={changes.failed}
+          retry={changes.retry}
         />
         <WarehouseControls
           kind={kind}
@@ -299,7 +298,6 @@ export default function WarehousePage() {
             </button>
           </div>
         )}
-        <PatchChangesRow entries={[...subjects.values()]} failed={changes.failed} retry={changes.retry} />
         <div className="wiki-warehouse-body" data-detail={wide && selectedId ? "" : undefined}>
           <div ref={main} className="wiki-warehouse-main">
             {reading ? (

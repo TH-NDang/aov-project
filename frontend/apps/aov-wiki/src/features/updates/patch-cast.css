@@ -1,0 +1,72 @@
+/*
+ * The heroes of the update in force, in its row on the timeline: tall cards at the row's right end on wide screens, over
+ * its whole height and fading at their feet; a line of cards under the words on phones.
+ */
+.wiki-updates-cast {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+}
+.wiki-updates-cast-card {
+  position: relative;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--aov-raised);
+}
+.wiki-updates-cast-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 16%;
+}
+.wiki-updates-cast-mark {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  display: grid;
+  padding: 3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--aov-bg) 88%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 45%, transparent);
+  transform: translateX(-50%);
+}
+.wiki-updates-tally {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-updates-tally-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+@media (min-width: 900px) {
+  .wiki-updates-cast {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-content: flex-end;
+    /* Over the row's own padding, so the cards reach its edges. */
+    margin: -14px 0;
+    padding-right: 12px;
+  }
+  .wiki-updates-cast-card {
+    flex: 0 1 68px;
+    mask-image: linear-gradient(180deg, #000 66%, transparent);
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-updates-cast-card {
+    flex: 0 1 calc((100% - 24px) / 5);
+    aspect-ratio: 3 / 4;
+    border-radius: var(--aov-radius-control);
+  }
+  .wiki-updates-cast-mark {
+    bottom: 5px;
+    padding: 2px;
+  }
+}

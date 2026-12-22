@@ -98,64 +98,77 @@ function ItemControls({ groups, onFilters, itemView: view, loading }: ControlsPr
   )
 }
 
-/**
- * The arcana controls work as the item ones do: the same stat filter with how many arcana each stat would leave, at
- * the end of the colors' row as it is at the end of the item groups' row.
- */
-function ArcanaControls({ entries, group, params, onFilters }: ControlsProps) {
+/** The arcana's colors, few enough to stand beside the page's name on a wide screen. */
+export function ArcanaColors({ group, params, onFilters }: Pick<ControlsProps, "group" | "params" | "onFilters">) {
   const { locale } = useWikiContext()
-  const compact = usePageLayout() === "compact"
   const text = useWikiText()
-  const filters = arcanaFilters(params, group)
-  const counts = arcanaStatCounts(entries, filters)
-  const statView: StatFilterState = {
-    stats: filters.stats,
-    counts,
-    setStats: (stats) => onFilters({ stats: stats.join(",") || null }),
-  }
-  const options = ITEM_STAT_FILTERS.filter((filter) => counts[filter.key] || filters.stats.includes(filter.key))
-  const colors = (
+  const { color: chosen } = arcanaFilters(params, group)
+  return (
     <ChipGroup label={text("Màu ngọc", "Arcana color")}>
-      <Chip pressed={!filters.color} onClick={() => onFilters({ color: null, group: null })}>
-        {/* Shorter on a phone, where the colors share their row with the filter. */}
-        {compact ? text("Tất cả", "All") : text("Tất cả màu", "All colors")}
+      <Chip pressed={!chosen} onClick={() => onFilters({ color: null, group: null })}>
+        {text("Tất cả màu", "All colors")}
       </Chip>
       {ARCANA_COLORS.map((color) => (
-        <Chip key={color} pressed={filters.color === color} onClick={() => onFilters({ color, group: null })}>
+        <Chip key={color} pressed={chosen === color} onClick={() => onFilters({ color, group: null })}>
           <ArcanaColorArt color={color} />
           {arcanaColorName(color, locale)}
         </Chip>
       ))}
     </ChipGroup>
   )
+}
 
+type ArcanaFilterProps = Pick<ControlsProps, "entries" | "group" | "params" | "onFilters">
+
+/** The arcana's stat filter, the same as the items': the stats to offer and how many arcana each would leave. */
+function arcanaStatView({ entries, group, params, onFilters }: ArcanaFilterProps) {
+  const filters = arcanaFilters(params, group)
+  const counts = arcanaStatCounts(entries, filters)
+  const view: StatFilterState = {
+    stats: filters.stats,
+    counts,
+    setStats: (stats) => onFilters({ stats: stats.join(",") || null }),
+  }
+  const options = ITEM_STAT_FILTERS.filter((filter) => counts[filter.key] || filters.stats.includes(filter.key))
+  return { filters, view, options }
+}
+
+/** The button of the arcana's stat filter, before the version at the end of the page's first line. */
+export function ArcanaStatFilter(props: ArcanaFilterProps) {
+  const text = useWikiText()
+  const { view, options } = arcanaStatView(props)
+  if (!options.length) return null
+  return (
+    <StatFilterButton
+      view={view}
+      options={options}
+      hint={text("Chỉ giữ ngọc có đủ các chỉ số đã chọn.", "Keeps arcana that have every stat chosen.")}
+    />
+  )
+}
+
+/**
+ * The filters above the arcana: a phone's filter bar; on a wide screen the colors and the stat filter stand on the
+ * page's first line (warehouse-heading.tsx), so only the stats being filtered on are left to show.
+ */
+function ArcanaControls(props: ControlsProps) {
+  const { locale } = useWikiContext()
+  const compact = usePageLayout() === "compact"
+  const { filters, view, options } = arcanaStatView(props)
   if (compact)
     return (
       <ArcanaFilterBar
         color={filters.color}
-        stats={statView}
+        stats={view}
         options={options}
-        shown={arcanaRows(entries, filters, locale).length}
-        onColor={(color) => onFilters({ color, group: null })}
+        shown={arcanaRows(props.entries, filters, locale).length}
+        onColor={(color) => props.onFilters({ color, group: null })}
       />
     )
-
-  // The colors and, at the end of their row, the stat filter; the stats being filtered on follow.
+  if (!view.stats.length) return null
   return (
     <div className="wiki-warehouse-controls">
-      <div className="wiki-warehouse-toolbar">
-        {colors}
-        {options.length > 0 && (
-          <div className="wiki-warehouse-toolbar-end">
-            <StatFilterButton
-              view={statView}
-              options={options}
-              hint={text("Chỉ giữ ngọc có đủ các chỉ số đã chọn.", "Keeps arcana that have every stat chosen.")}
-            />
-          </div>
-        )}
-      </div>
-      <ChosenStats view={statView} options={options} />
+      <ChosenStats view={view} options={options} />
     </div>
   )
 }

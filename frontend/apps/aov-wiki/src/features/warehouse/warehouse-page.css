@@ -26,12 +26,6 @@
   gap: 10px;
   margin-bottom: 20px;
 }
-.wiki-warehouse-toolbar {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 12px;
-}
 .wiki-warehouse-toolbar-end {
   display: flex;
   flex: none;
@@ -383,11 +377,6 @@
   .wiki-warehouse-skeleton[data-kind="enchantments"] > span {
     height: 280px;
   }
-}
-.wiki-warehouse-tool-skeleton {
-  width: 96px;
-  height: 40px;
-  border-radius: var(--aov-radius-control);
 }
 /* ---------- Catalog and detail side by side ---------- */
 .wiki-warehouse-body {

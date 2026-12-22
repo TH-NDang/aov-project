@@ -114,7 +114,7 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   giác xám, tên, nhãn "Mới" cho mục bản đang áp dụng có đổi, như sidebar. Mục đang xem có viền xám sáng và dấu vàng như sidebar; chọn một mục
   thì tấm đóng.
 - Nền: trên wide các trang danh sách có nền đặc. Trên điện thoại, mọi trang thư viện trừ trang một chế độ (`clear`) để
-  thanh trong suốt, trên phần trưng bày hoặc trên chính trang, rồi đặc dần trong 100px cuộn đầu tiên thành nền tối đặc,
+  thanh trong suốt trên nền trang (ở Sổ sứ mệnh là trên ảnh sân khấu của sổ), rồi đặc dần trong 100px cuộn đầu tiên thành nền tối đặc,
   không còn thấy trang bên dưới (chủ dự án 20/12/2026: lớp kính 58% trông mờ mờ); phần ghim ngay dưới (thanh lọc chung
   của các trang danh sách) cũng đặc cùng màu. Trang chủ, trang tướng, trang một chế độ và các trang không thuộc thư viện bắt
   đầu trong suốt rồi đặc dần trong 100px cuộn đầu tiên; ảnh mở đầu của trang chủ và trang tướng nằm ngay dưới header.

@@ -3,8 +3,8 @@ import { Fragment, useId, useLayoutEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { useWikiContext, wikiText } from "../context/wiki-context"
-import { patchDayLabel } from "../lib/patch-day-label"
+import { useWikiContext, wikiText, type WikiPatch } from "../context/wiki-context"
+import { patchAgo, patchDayLabel } from "../lib/patch-day-label"
 import { patchNotesPath } from "../lib/test-build"
 import { ChangeKindMark } from "./change-tag"
 import { WikiIcon } from "./wiki-icon"
@@ -52,10 +52,21 @@ export function PatchChangesTitle({ short = false }: { short?: boolean }) {
       <LocalTime
         value={day}
         sourceTimeZone={regions.find((market) => market.code === region)?.timeZone}
-        label={(zone) => patchDayLabel(day, zone)}
+        label={(zone) => {
+          const year = patchDayLabel(day, zone, "year")
+          // Alone on its line the day of another year needs its year.
+          return patchDayLabel(day, zone) + (short && year !== String(new Date().getFullYear()) ? `/${year}` : "")
+        }}
       />
     </>
   )
+}
+
+/** How long ago the version on screen came out, on the market's calendar; nothing for a season or a test build. */
+export function PatchAgo({ patch }: { patch?: Pick<WikiPatch, "regionalDate" | "onTest"> }) {
+  const { locale, region, regions } = useWikiContext()
+  if (!patch?.regionalDate || patch.onTest) return null
+  return patchAgo(patch.regionalDate, regions.find((market) => market.code === region)?.timeZone ?? "UTC", locale)
 }
 
 /** Where the full notes of the changes on screen are: the season's list of versions, or the version's own notes. */
@@ -120,7 +131,7 @@ function useFittingChips(enabled: boolean, total: number, signature: string) {
 /**
  * What the version on screen changed in this list, grouped by kind of change, with the link to the notes closing the
  * row. A wide page shows the chips that fit one row and counts the rest in that link; a compact page scrolls the row
- * sideways.
+ * sideways under the version's own line, which holds the link to the notes.
  */
 export function PatchChangesRow({
   entries,
@@ -146,14 +157,12 @@ export function PatchChangesRow({
 
   const left = chips.length - fit
   // A season gathers the changes of several versions, so its notes are the whole list of them.
-  const notes = notesPath && (
+  const notes = wide && notesPath && (
     <Link className="wiki-changes-notes" to={href(notesPath)} data-tail="">
       {/* Kept measurable while unused, so the row knows how long the link gets before it has to cut a chip. */}
-      {wide && (
-        <span data-rest={left ? "shown" : "spare"} aria-hidden={!left || undefined}>
-          {wikiText(locale, `+${left || chips.length} khác`, `+${left || chips.length} more`)}
-        </span>
-      )}
+      <span data-rest={left ? "shown" : "spare"} aria-hidden={!left || undefined}>
+        {wikiText(locale, `+${left || chips.length} khác`, `+${left || chips.length} more`)}
+      </span>
       {wikiText(locale, "Xem ghi chú đầy đủ", "Read the full notes")}
       <WikiIcon name="arrow" size={16} />
     </Link>
@@ -161,7 +170,8 @@ export function PatchChangesRow({
 
   return (
     <section className="wiki-changes" aria-labelledby={titleId} aria-busy={pending || undefined}>
-      <header className="wiki-changes-heading">
+      {/* On a phone the version's own line stands right above (VersionHead), so the title is for screen readers. */}
+      <header className={wide ? "wiki-changes-heading" : "sr-only"}>
         <h2 id={titleId}>
           <PatchChangesTitle />
         </h2>
@@ -226,15 +236,13 @@ export function PatchChangesRow({
                 </Fragment>
               )
             })}
-            {!wide && notes}
           </div>
-          {wide &&
-            (notes ||
-              (left > 0 && (
-                <span className="wiki-changes-rest" data-tail="">
-                  <span data-rest="shown">{wikiText(locale, `+${left} khác`, `+${left} more`)}</span>
-                </span>
-              )))}
+          {notes ||
+            (wide && left > 0 && (
+              <span className="wiki-changes-rest" data-tail="">
+                <span data-rest="shown">{wikiText(locale, `+${left} khác`, `+${left} more`)}</span>
+              </span>
+            ))}
         </div>
       ) : (
         pending && (

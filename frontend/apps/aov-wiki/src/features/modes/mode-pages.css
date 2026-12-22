@@ -2,12 +2,6 @@
  * The list of game modes, one mode's page and the overview of the auto-chess guide. What these share with the guide's
  * tabs (the page stack, section headings, chips, the tab row) lives in modes.css, which is loaded first.
  */
-.wiki-mode-group {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  min-width: 0;
-}
 .wiki-mode-clamp {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -255,13 +249,9 @@ a.wiki-mode-row:active {
   }
 }
 
-/* The list of modes: the stage, then the wall by the game's groups. */
+/* The list of modes under the title's line: the card of a mode with a guide, then the wall by the game's groups. */
 .wiki-mode-page.wiki-mode-index {
-  gap: 36px;
-}
-/* The wall's heading sits closer under the stage than sections sit under each other. */
-.wiki-mode-index > .wiki-catalog-showcase + .wiki-mode-group {
-  margin-top: -16px;
+  gap: 24px;
 }
 /* A group of the wall: its name in grey small capitals over a rule that fades out, then its tiles. */
 .wiki-modes-wall-group {
@@ -270,7 +260,7 @@ a.wiki-mode-row:active {
   gap: 10px;
   min-width: 0;
 }
-.wiki-modes-wall-group > h3 {
+.wiki-modes-wall-group > h2 {
   font: 700 0.8125rem/1.25rem var(--wiki-font-reading);
   display: flex;
   align-items: baseline;
@@ -281,7 +271,7 @@ a.wiki-mode-row:active {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.wiki-modes-wall-group > h3 small {
+.wiki-modes-wall-group > h2 small {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
   letter-spacing: 0;
@@ -529,16 +519,12 @@ a.wiki-mode-row:active {
 @media (max-width: 899.98px) {
   /* The list's chips scroll out to the screen's edges. */
   .wiki-mode-page.wiki-mode-index {
-    gap: 28px;
+    gap: 18px;
   }
   .wiki-mode-index .wiki-mode-filter-bar > .wiki-mode-chip-row {
     max-width: none;
     margin-inline: calc(-1 * var(--wiki-gutter));
     padding-inline: var(--wiki-gutter);
-  }
-  /* Rows of a group sit closer than the cards of the wide grid. */
-  .wiki-mode-group {
-    gap: 12px;
   }
   .wiki-mode-overview {
     gap: 28px;

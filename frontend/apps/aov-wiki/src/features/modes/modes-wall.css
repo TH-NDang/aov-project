@@ -107,7 +107,30 @@
   padding-top: 8px;
 }
 
+/* The places of the leading card and of the tiles while the modes load. */
+.wiki-modes-blank {
+  grid-column: span 2;
+  border-radius: var(--aov-radius-card);
+  aspect-ratio: 2 / 1;
+  background: var(--aov-surface);
+}
+.wiki-modes-blank[data-lead] {
+  grid-column: 1 / -1;
+  height: 196px;
+  margin-bottom: 14px;
+  aspect-ratio: auto;
+}
+
 @media (max-width: 899.98px) {
+  .wiki-modes-blank {
+    grid-column: auto;
+    height: 120px;
+    aspect-ratio: auto;
+  }
+  .wiki-modes-blank[data-lead] {
+    height: 204px;
+    margin-bottom: 12px;
+  }
   /*
    * Phones: a gallery two tiles wide. Every tile takes one column, so a screen shows eight modes; the art darkens from
    * the foot, where the name stands, instead of from the side.

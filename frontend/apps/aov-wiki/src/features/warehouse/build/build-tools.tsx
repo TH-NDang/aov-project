@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { BuildQuery } from "../../../lib/build-address"
 import { pastedBuild } from "./build-model"
@@ -54,18 +55,25 @@ export function BuildTools({
     setPasted("")
   }
 
+  const copyLabel =
+    copied === "done"
+      ? text("Đã chép", "Copied")
+      : copied === "failed"
+        ? text("Không chép được", "Could not copy")
+        : text("Chép link", "Copy link")
+  const pasteLabel = text("Dán link", "Paste link")
+  const resetLabel = text("Làm lại", "Start over")
+
   return (
     <div className="wiki-build-tools">
-      <button type="button" onClick={() => void copy()} disabled={empty} aria-live="polite">
-        <WikiIcon name={copied === "done" ? "check" : "copy"} size={16} />
-        <span className="wiki-build-tools-label">
-          {copied === "done"
-            ? text("Đã chép", "Copied")
-            : copied === "failed"
-              ? text("Không chép được", "Could not copy")
-              : text("Chép link", "Copy link")}
-        </span>
-      </button>
+      <WikiTip title={copyLabel} side="bottom" cut>
+        <button type="button" onClick={() => void copy()} disabled={empty} aria-live="polite">
+          <WikiIcon name={copied === "done" ? "check" : "copy"} size={16} />
+          <span className="wiki-build-tools-label" data-cut>
+            {copyLabel}
+          </span>
+        </button>
+      </WikiTip>
       <Popover
         open={pasting}
         onOpenChange={(next) => {
@@ -73,10 +81,14 @@ export function BuildTools({
           setWrong(false)
         }}
       >
-        <PopoverTrigger className="wiki-build-tools-trigger">
-          <WikiIcon name="paste" size={16} />
-          <span className="wiki-build-tools-label">{text("Dán link", "Paste link")}</span>
-        </PopoverTrigger>
+        <WikiTip title={pasteLabel} side="bottom" cut disabled={pasting}>
+          <PopoverTrigger className="wiki-build-tools-trigger">
+            <WikiIcon name="paste" size={16} />
+            <span className="wiki-build-tools-label" data-cut>
+              {pasteLabel}
+            </span>
+          </PopoverTrigger>
+        </WikiTip>
         <PopoverContent
           className="wiki-build-paste"
           drawerTitle={text("Dán link build", "Paste a build link")}
@@ -107,10 +119,14 @@ export function BuildTools({
           </form>
         </PopoverContent>
       </Popover>
-      <button type="button" onClick={onReset} disabled={empty}>
-        <WikiIcon name="broom" size={16} />
-        <span className="wiki-build-tools-label">{text("Làm lại", "Start over")}</span>
-      </button>
+      <WikiTip title={resetLabel} side="bottom" cut>
+        <button type="button" onClick={onReset} disabled={empty}>
+          <WikiIcon name="broom" size={16} />
+          <span className="wiki-build-tools-label" data-cut>
+            {resetLabel}
+          </span>
+        </button>
+      </WikiTip>
     </div>
   )
 }

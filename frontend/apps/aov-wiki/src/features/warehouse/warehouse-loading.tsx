@@ -6,6 +6,7 @@ import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { warehouseKind, type WarehouseKind } from "../../lib/warehouse-types"
 import { SECTION_NAMES } from "../../lib/wiki-sections"
 import { ItemGroupsWaiting } from "./item-groups"
+import { VersionHead } from "../../components/version-head"
 import { WarehouseHeading } from "./warehouse-heading"
 
 /** How many placeholders stand in for each catalog, close to what its first screen holds. */
@@ -43,21 +44,17 @@ function ControlsWaiting({ kind }: { kind: WarehouseKind }) {
       </WikiFilterBar>
     )
   if (!wide && kind === "arcana") return <WikiFilterBarWaiting fields={2} />
+  // On a wide screen the arcana's filters stand on the head's line; the talents have none.
+  if (kind === "arcana" || kind === "spells") return null
   return (
     <div className="wiki-warehouse-controls">
-      {kind === "items" && (
+      {kind === "items" ? (
         <div className="wiki-item-controls-line">
           <ItemGroupsWaiting />
         </div>
+      ) : (
+        <div className="wiki-warehouse-subbar" />
       )}
-      {kind === "arcana" && (
-        <div className="wiki-warehouse-toolbar">
-          <div className="wiki-warehouse-toolbar-end">
-            <span className="wiki-warehouse-tool-skeleton wiki-skeleton" />
-          </div>
-        </div>
-      )}
-      {kind === "enchantments" && <div className="wiki-warehouse-subbar" />}
     </div>
   )
 }
@@ -66,10 +63,10 @@ function ControlsWaiting({ kind }: { kind: WarehouseKind }) {
 export function WarehouseRouteLoading() {
   const kind = warehouseKind(useParams().tab ?? null)
   const { locale } = useWikiContext()
+  const wide = usePageLayout() === "wide"
   return (
     <div className={`wiki-warehouse-page wiki-warehouse-${kind}`} aria-busy="true">
-      {/* The head's own scene without its pictures, the size the page's head will take. */}
-      <WarehouseHeading kind={kind} title={wikiText(locale, ...SECTION_NAMES[kind]!)} />
+      {wide ? <WarehouseHeading title={wikiText(locale, ...SECTION_NAMES[kind]!)} /> : <VersionHead />}
       <ControlsWaiting kind={kind} />
       <div className="wiki-warehouse-main">
         <WarehouseSkeleton kind={kind} />
