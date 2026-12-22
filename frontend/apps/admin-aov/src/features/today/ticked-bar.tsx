@@ -14,7 +14,7 @@ export function TickedBar({
   shown: number
   onAll: () => void
   onNone: () => void
-  /** The steps for the ticked entries; only drawn when there are some. */
+  /** The steps for the ticked entries, drawn when there are some; the gold one stays with the open entry. */
   children: ReactNode
 }) {
   const all = ticked > 0 && ticked >= shown

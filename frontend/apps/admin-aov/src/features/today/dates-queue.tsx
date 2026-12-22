@@ -72,7 +72,7 @@ export function DatesQueue() {
               onAll={() => queue.tickAll(shown)}
               onNone={queue.untick}
             >
-              <Button type="button" size="sm" onClick={() => queue.run(approve(queue.ticked))}>
+              <Button type="button" size="sm" variant="outline" onClick={() => queue.run(approve(queue.ticked))}>
                 Duyệt {formatNumber(queue.ticked.length)}
               </Button>
             </TickedBar>

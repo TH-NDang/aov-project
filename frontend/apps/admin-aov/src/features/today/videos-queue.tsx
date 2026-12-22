@@ -86,6 +86,7 @@ export function VideosQueue() {
             <Button
               type="button"
               size="sm"
+              variant="outline"
               disabled={!queue.ticked.every((video) => can(video, "publish"))}
               onClick={() => queue.run(publish(queue.ticked))}
             >
