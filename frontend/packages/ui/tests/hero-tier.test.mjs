@@ -49,7 +49,9 @@ test("a change of tier is told only when presence moved by more than chance", ()
 test("a ranked hero that barely crosses a cut has not moved", () => {
   const board = (pickRate, winRate = 50) => ({ winRate, pickRate, banRate: 0 })
   assert.equal(rankedTierMove(board(14.8), board(15.1)), null)
-  assert.deepEqual(rankedTierMove(board(12), board(18)), { from: 3, to: 2 })
+  // Half a point of win rate is what chance can make of a hero few play.
+  assert.equal(rankedTierMove(board(14, 50), board(14, 50.5)), null)
+  assert.deepEqual(rankedTierMove(board(12), board(19)), { from: 3, to: 2 })
   // Winning more is enough on its own.
   assert.deepEqual(rankedTierMove(board(20, 50), board(20, 52)), { from: 2, to: 1 })
   assert.equal(rankedTierMove(board(null), board(18)), null)

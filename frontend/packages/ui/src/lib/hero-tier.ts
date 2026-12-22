@@ -107,12 +107,15 @@ export function draftTierMove(before: DraftFigures, after: DraftFigures): TierMo
   return spread > 0 && change >= TELLING_SHIFT * spread ? { from, to } : null
 }
 
-/** A step of the ranked score too small to tell: a hero that sits on a cut would cross it back and forth every week. */
-const RANKED_SHIFT = 0.1
+/**
+ * A step of the ranked score too small to tell. A board gives no count of its games, so how far chance moves it was
+ * read off the heroes played least, on two captures: under this step it marks fewer than one hero in a hundred.
+ */
+const RANKED_SHIFT = 0.4
 
 /**
- * Whether a hero changed tier from one capture of the ranked board to a later one of the same region. A board counts so
- * many games that chance hardly moves it, so only a hero that barely crossed a cut is left out.
+ * Whether a hero changed tier from one capture of the ranked board to a later one of the same region by more than
+ * chance: its tier is another, and it did not just cross a cut it was sitting on.
  */
 export function rankedTierMove(before: RankedFigures, after: RankedFigures): TierMove | null {
   const from = rankedTier(before)
