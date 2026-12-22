@@ -4,13 +4,13 @@ import { useLocation, useNavigate } from "react-router"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedCount } from "@aov/ui/hooks/use-revealed-rows"
-import { SkinReleases } from "./skin-releases"
+import { CatalogHeading } from "../../layout/catalog-heading"
+import { SkinMonthsLink, SkinReleases, SkinReleasesLoading } from "./skin-releases"
 import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
 import { skinCatalogQuery, type SkinEntry } from "../../lib/skin-api"
 import { heroCatalogQuery } from "../../lib/hero-api"
 import { libraryHeroes } from "../../lib/hero-forms"
 import { formHolders } from "../../lib/hero-list-order"
-import { SkinShowcase } from "./skin-showcase"
 import { useSkinColumns } from "./skin-columns"
 import { groupSkins } from "../../lib/skin-groups"
 import { heroesByName, sectionStarts, skinsByName, skinsByPassLevel, skinsByTier } from "../../lib/skin-sections"
@@ -252,21 +252,28 @@ export function SkinDirectory() {
   // A hero picked with no skin at all says so, rather than asking the reader to loosen filters that are not the cause.
   const bareHero =
     hero && query.data && !heroCounts.get(hero) ? (heroes.find((option) => option.code === hero)?.name ?? hero) : ""
-  const freshHeroes = useMemo(
-    () => [...new Set(recentSkins(query.data?.items ?? [], scope.locale).map((skin) => skin.heroCode))],
-    [query.data, scope.locale],
-  )
+  const recent = useMemo(() => recentSkins(query.data?.items ?? [], scope.locale), [query.data, scope.locale])
+  const freshHeroes = useMemo(() => [...new Set(recent.map((skin) => skin.heroCode))], [recent])
+  // The view by release opens on the same newest months, so the row would only repeat them there.
+  const showRecent = view !== "release"
+  const showMonths = () => filters.setView("release")
   return (
     <div
       className="wiki-skin-directory"
       style={{ "--skin-columns": columns } as CSSProperties}
       aria-busy={query.isPending}
     >
-      <SkinShowcase skins={query.data?.items} count={query.data?.items.length} onOpen={open} />
-      {/* The view by release opens on the same newest months, so the row would only repeat them there. */}
-      {view !== "release" && (
-        <SkinReleases skins={query.data?.items ?? []} onOpen={open} onShowMonths={() => filters.setView("release")} />
-      )}
+      <CatalogHeading
+        title={text("Trang phục", "Skins")}
+        count={query.data && count(query.data.items.length)}
+        action={showRecent && recent.length > 0 && <SkinMonthsLink onClick={showMonths} />}
+      />
+      {showRecent &&
+        (query.isPending ? (
+          <SkinReleasesLoading />
+        ) : (
+          <SkinReleases skins={recent} onOpen={open} onShowMonths={showMonths} />
+        ))}
       <SkinToolbar
         layout={layout}
         filters={filters}
@@ -284,7 +291,7 @@ export function SkinDirectory() {
         }
         onFiltersCleared={focusFilters}
       />
-      {/* The count under the filters was dropped (owner, 29/11/2026): the scene above already says how many skins there
+      {/* The count under the filters was dropped (owner, 29/11/2026): the title above already says how many skins there
           are, and on a phone the header names the list with its count once the filters pin. Screen readers still hear
           what the filters keep. */}
       <p className="sr-only" role="status" aria-live="polite">

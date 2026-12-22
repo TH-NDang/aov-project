@@ -1,6 +1,6 @@
 import { Link } from "react-router"
 import { WikiIcon } from "../../components/wiki-icon"
-import { useWikiContext, wikiText } from "../../context/wiki-context"
+import { useWikiContext } from "../../context/wiki-context"
 import type { ModeCard } from "./mode-api"
 import { ModeMeta } from "./mode-cards"
 import { modeMetaFacts } from "@aov/ui/lib/game-mode"
@@ -10,7 +10,8 @@ import "./modes-wall.css"
 /**
  * A group of modes as a wall of tiles of two sizes: a mode with art takes a wide tile with its art, one without takes a
  * small square with a mark. The grid fills its gaps, so small tiles slot in beside wide ones. Whether a mode is open is
- * not shown: that stays in Admin (the owner's choice, 2026-12-22).
+ * not shown: that stays in Admin (the owner's choice, 2026-12-22). A mode with a guide is not here: it leads the page
+ * (mode-lead.tsx).
  */
 export function ModesWall({ modes }: { modes: ModeCard[] }) {
   return (
@@ -47,8 +48,19 @@ function WallTile({ mode }: { mode: ModeCard }) {
             <ModeMeta mode={mode} />
           </small>
         )}
-        {mode.hasGuide && <span className="wiki-mode-tag">{wikiText(locale, "Cẩm nang", "Guide")}</span>}
       </span>
     </Link>
+  )
+}
+
+/** The wall while the modes load: the leading card's place, then a screen of wide tiles. */
+export function ModesWallSkeleton() {
+  return (
+    <div className="wiki-modes-wall" aria-hidden="true">
+      <span className="wiki-modes-blank" data-lead="" />
+      {Array.from({ length: 6 }, (_, at) => (
+        <span key={at} className="wiki-modes-blank" />
+      ))}
+    </div>
   )
 }

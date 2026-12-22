@@ -1,0 +1,18 @@
+/* A phone's head of an armory page: how many entries on the left, the data version on the right. */
+.wiki-warehouse-count {
+  font: var(--wiki-type-meta);
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--aov-muted);
+}
+.wiki-warehouse-count > span > b {
+  color: var(--aov-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-warehouse-count > :last-child:not(span) {
+  margin-left: auto;
+}

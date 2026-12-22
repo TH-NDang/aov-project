@@ -29,7 +29,7 @@
   object-position: 70% 22%;
   opacity: 0.55;
 }
-/* An overlay on artwork: dark where the text stands, the art clear on the upper right. */
+/* An overlay on artwork: dark where the text stands, the art clearest on the upper right. */
 .wiki-pass-stage-backdrop::after {
   content: "";
   position: absolute;
@@ -38,9 +38,9 @@
     linear-gradient(
       90deg,
       var(--aov-wiki-panel-deep) 8%,
-      color-mix(in srgb, var(--aov-wiki-panel-deep) 30%, transparent) 62%
+      color-mix(in srgb, var(--aov-wiki-panel-deep) 48%, transparent) 62%
     ),
-    linear-gradient(180deg, transparent 20%, var(--aov-wiki-panel-deep) 78%);
+    linear-gradient(180deg, transparent 14%, var(--aov-wiki-panel-deep) 62%);
 }
 
 .wiki-pass-stage-head {
@@ -315,14 +315,23 @@ a.wiki-pass-reward {
 
 /* Phones: the stage runs edge to edge; the plate shrinks beside the title, rows swipe from edge to edge. */
 @media (max-width: 899.98px) {
+  /* The stage opens the page: its art runs up behind the clear header (wiki-library-layout.css pads the page by 12px). */
   .wiki-pass-stage {
     gap: 16px;
-    margin: 0 calc(var(--wiki-gutter) * -1);
-    padding: 18px var(--wiki-gutter) 20px;
+    margin: calc((var(--wiki-header-height) + 12px) * -1) calc(var(--wiki-gutter) * -1) 0;
+    padding: calc(var(--wiki-header-height) + 14px) var(--wiki-gutter) 20px;
     border-radius: 0;
-    box-shadow:
-      inset 0 1px 0 var(--wiki-edge-dark),
-      inset 0 -1px 0 var(--wiki-edge-dark);
+    box-shadow: inset 0 -1px 0 var(--wiki-edge-dark);
+    scroll-margin-top: 0;
+  }
+  /* The words of the head stand over the art's whole width here, so the shade is even instead of clearing on a side. */
+  .wiki-pass-stage-backdrop::after {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--aov-wiki-panel-deep) 62%, transparent),
+      color-mix(in srgb, var(--aov-wiki-panel-deep) 80%, transparent) 220px,
+      var(--aov-wiki-panel-deep) 78%
+    );
   }
   .wiki-pass-stage-head {
     grid-template-columns: auto minmax(0, 1fr);

@@ -68,12 +68,6 @@ export function skinsByRelease(skins: readonly SkinEntry[], locale: string) {
   return sections
 }
 
-/** The skins that came out last, newest first, with a picture to show; none while no date is recorded. */
-export function newestSkins(skins: readonly SkinEntry[], count: number, locale: string) {
-  const dated = skins.filter((skin) => skin.release && skin.portrait?.currentVersion?.url)
-  return byRelease(dated, locale).slice(0, count)
-}
-
 /**
  * The skins of the latest months that brought any, newest first: at least `least` of them where the latest month
  * brought fewer, and never more than `most`.

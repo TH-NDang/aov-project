@@ -38,7 +38,7 @@ export function WikiVersionPicker({
   changedVariants?: ReadonlySet<string>
   /** Places the picker in the row that holds it. */
   className?: string
-  /** `pill` draws it as a frosted pill, for a picker that stands over artwork such as a page's showcase. */
+  /** `pill` draws it as a frosted pill, for a picker that stands over artwork such as the head of the Build page. */
   appearance?: "line" | "pill"
   /** More to say about a version in the menu, beside its day, such as what it did to the page's subject. */
   optionDetail?: (patch: WikiPatch) => ReactNode

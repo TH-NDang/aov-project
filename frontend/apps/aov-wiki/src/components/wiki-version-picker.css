@@ -244,6 +244,15 @@
   border-color: var(--wiki-edge);
   background: color-mix(in srgb, var(--aov-accent) 14%, color-mix(in srgb, var(--aov-bg) 70%, transparent));
 }
+/* On a phone the pill ends a line that also names the list, so its label keeps only its noun. */
+@media (max-width: 899.98px) {
+  .wiki-version-picker[data-appearance="pill"] .wiki-version-label {
+    text-transform: capitalize;
+  }
+  .wiki-version-picker[data-appearance="pill"] .wiki-version-label > span {
+    display: none;
+  }
+}
 
 /* The pill shows the live version by its dot alone, breathing slowly; the word is kept for screen readers. */
 .wiki-version-picker[data-appearance="pill"] .wiki-version-live-word {

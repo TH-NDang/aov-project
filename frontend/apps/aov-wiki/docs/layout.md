@@ -31,11 +31,17 @@
   này thì liên kết quay lại đúng bước đó của lịch sử, danh sách đứng như lúc rời (bộ lọc, vị trí cuộn); không thì mở
   danh sách mới (`src/lib/use-way-up.ts`, bộ nhớ chung `@aov/ui/lib/page-trail` như Stream). Trên compact các mục nằm
   trong tấm mục lục mở từ header.
-- Mỗi trang danh sách mở bằng `CatalogHeading` (`src/layout/catalog-heading.tsx`): tiêu đề (`title`), tối đa một dòng mờ
-  (`lead`), tối đa một nút hoặc phiên bản dữ liệu bên phải (`action`), và liên kết lên mục cha (`up`) cho trang con, cùng
-  kiểu với trang tướng, chế độ và bản cập nhật. Trang Bản đồ là một mục của sidebar nên không có liên kết lên; dòng tên
-  chế độ dưới tiêu đề dẫn tới chế độ. Trên compact phần này không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
-  truyền `compact` để giữ lại.
+- Mỗi trang danh sách mở bằng `CatalogHeading` (`src/layout/catalog-heading.tsx`), một dòng rồi vào ngay nội dung: tiêu
+  đề (`title`) kèm số mục mờ (`count`), vài lựa chọn ngay sau tên (`tools`, như màu ngọc) và ở cuối dòng là một nút,
+  chip lọc hoặc phiên bản dữ liệu (`action`). Trang con thêm liên kết lên mục cha (`up`) phía trên, cùng kiểu với trang
+  tướng, chế độ và bản cập nhật; cần thì có tối đa một dòng mờ bên dưới (`lead`). Không còn banner minh họa trên đầu
+  các trang danh sách (chủ dự án, 22/12/2026): nó chiếm một phần ba màn hình để nhắc lại thứ nằm ngay bên dưới. Trang
+  nào có hình đáng đứng đầu thì hình đó là một phần của nội dung: bảng tướng đổi ở Tướng, trang phục mới nhất ở Trang
+  phục, sân khấu của sổ ở Sổ sứ mệnh, thẻ Cờ Liên Quân ở Chế độ chơi, thẻ bản đang áp dụng ở Ghi chú cập nhật. Build
+  còn banner riêng (`BuildHead`) cho tới khi trang đó được làm lại.
+- Trang Bản đồ là một mục của sidebar nên không có liên kết lên; dòng tên chế độ dưới tiêu đề dẫn tới chế độ. Trên
+  compact `CatalogHeading` không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
+  truyền `compact` để giữ lại. Số mục và phiên bản dữ liệu khi đó nằm ở dòng đầu của danh sách.
 - Sau đầu trang là bộ lọc; tìm theo tên là việc của ô tìm chung trên header (`docs/header.md`), trang danh sách không
   có ô tìm riêng (chủ dự án, 12/12/2026). Trên compact bộ lọc là thanh lọc ghim dưới header (`WikiFilterBar` trong
   `src/components/wiki-filter-bar.tsx`, chủ dự án 20/12/2026): một hàng ô có khung, mỗi ô một nhóm và bấm thì mở bảng
@@ -119,28 +125,19 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 ## Thư viện Tướng
 
-- `/hero` mở bằng phần trưng bày (`HeroShowcase` trong `src/features/hero/components/hero-showcase.tsx`, dựng trên
-  `CatalogShowcase` của `src/components/catalog-showcase.tsx`, khung chung của mọi trang danh sách: Trang phục, bốn phần
-  kho, Ghi chú cập nhật, Thuật ngữ). Khung chỉ lo tiêu đề, số mục, viên phiên bản và lớp tối; cảnh luôn phủ cả banner
-  và mỗi trang tự dựng cảnh của mình, không lặp khuôn. Trên wide, `align` đặt chữ theo cảnh: giữa mép trái (Tướng, kho, Ghi chú cập nhật),
-  góc dưới trái (Trang phục) hoặc chính giữa (Thuật ngữ), lớp tối đi theo chỗ chữ. Trên
-  compact, banner cao (thanh đầu trang cộng 236px) và cảnh chạy lên tận mép trên màn hình, sau thanh trong suốt; chữ ở
-  chân banner. Trang nào cần thêm phần bấm được (Ghi chú cập nhật) đặt nó dưới tiêu đề, trong cột chữ, vì cảnh bị trình
-  đọc màn hình bỏ qua; `tall` cho banner cao hơn (300px trên wide, thanh đầu trang cộng 368px trên compact). Chữ chỉ có tiêu đề và số tướng
-  (trên compact header đã ghi tên trang nên chỉ còn số tướng). Phiên bản dữ liệu là một viên kính mờ (`appearance="pill"`
-  của `WikiVersionPicker`) ghim ở góc trên phải banner trên wide, cạnh số tướng trên compact. Phía sau là một bức tường chân dung phủ
-  cả banner, kể cả sau chữ: 16 dải ảnh dọc cắt từ ảnh `PORTRAIT` để thấy mặt tướng, mỗi dải bắt đầu ở một độ cao khác nhau
-  và chạy quá chân banner, nơi có lớp sương mờ. Bức tường trôi rất chậm sang trái rồi lặp lại không có chỗ nối (tắt khi
-  người đọc giảm chuyển động). Lớp tối bên trái giữ chữ rõ. Tướng trên tường đổi theo ngày (`dailySpread` trong
-  `src/lib/daily-spread.ts`), rải đều khắp danh sách. Trên compact header trong suốt đè lên bức tường.
-- Ngay sau phần trưng bày là bảng thay đổi ở bản đang xem (`HeroPatchBoard`): một khung nền tối nhạt chia thành các nhóm theo loại
+- `/hero` mở bằng dòng tiêu đề chung (`CatalogHeading`) với phiên bản dữ liệu ở cuối dòng. Trên compact phiên bản nằm
+  cuối dòng tên danh sách ("Tất cả tướng", số tướng), ngay trên thanh lọc; nhãn của viên rút còn "Bản".
+- Ngay sau tiêu đề là bảng thay đổi ở bản đang xem (`HeroPatchBoard`): một khung nền tối nhạt chia thành các nhóm theo loại
   thay đổi, ngăn bằng một đường mảnh. Mỗi nhóm ghi tên loại và số tướng, kèm dấu theo màu của loại: hai mũi tên lên
   (tăng, đỏ), hai mũi tên xuống (giảm, xanh lá), mũi tên vòng (làm lại, cam), dấu lấp lánh (mới, vàng), thanh chỉnh (điều
   chỉnh, xanh dương). Mỗi tướng là một thẻ chân dung có tên ở chân và một vạch mảnh xám dưới thẻ. Góc thẻ có
   một nhãn chữ ngắn mà người chơi hay dùng: Buff, Nerf, Rework, New, Tweak; chữ đậm, nghiêng, màu của
   loại, có quầng sáng nhẹ, trên nền tối. Màu chỉ nằm ở các chi tiết này để khối không chói. Ở mọi chỗ trong Wiki (hàng thay đổi ở trang chủ, trang kho, trang tướng), tăng sức mạnh là màu đỏ và giảm sức mạnh là màu xanh lá. Các nhóm nằm cạnh nhau và
   cuộn ngang khi không đủ chỗ. Liên kết "Xem ghi chú đầy đủ" nằm bên phải tiêu đề. Tướng chưa có hồ sơ vẫn được liệt kê
-  nhưng không có liên kết. Trên compact cả bảng gập thành một dòng có khung, "Bản <ngày>: N tướng đổi" (cả mùa thì "Mùa …"), đóng sẵn để danh sách tướng lên trước; bấm dòng (nút cao 44px, `aria-expanded`) thì bảng mở ngay dưới, lúc đang tải chỉ có một vạch xám giữ chỗ của dòng. Khi mở, các nhóm xếp dọc, mỗi nhóm một hàng, để mọi loại thay đổi hiện ngay từ cái nhìn đầu; thẻ trong một hàng vuốt ngang riêng, có chặn theo từng thẻ, và mép phải mờ dần khi còn thẻ phía sau. Liên kết ghi chú chuyển xuống thành một hàng rộng ở cuối khung. Các trang kho vẫn dùng hàng chip `PatchChangesRow`.
+  nhưng không có liên kết. Trên compact bảng mở đầu trang và luôn hiện sẵn, không phải bấm để mở (chủ dự án, 22/12/2026; trước đó gập thành một
+  dòng): tiêu đề "Thay đổi ở bản <ngày>" kèm số tướng và "Xem ghi chú", rồi một hàng thẻ duy nhất vuốt ngang sát hai mép
+  màn hình, các nhóm nối nhau, tên nhóm bám mép trái cho tới khi nhóm trôi qua. Nhờ đó mọi loại thay đổi nằm trong một
+  hàng cao khoảng 160px và danh sách tướng vẫn lộ ra ở màn đầu. Lúc đang tải là các thẻ chờ cùng cỡ. Các trang kho vẫn dùng hàng chip `PatchChangesRow`.
 - Bảng thay đổi luôn hiện đủ mọi tướng đổi ở bản đó, không theo bộ lọc: đó là tin của bản, đọc trước khi tra cứu. Bộ
   lọc nằm sau, ngay trên lưới tướng mà chúng thu hẹp. Thư viện không có ô tìm riêng: tìm một tướng theo tên là việc của
   ô tìm chung trên header, nơi tướng đứng đầu khi đang ở trang này. Trên wide bộ lọc gom vào một khung tra cứu
@@ -242,17 +239,15 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 ## Thư viện Trang phục
 
-- `/skins` mở bằng phần trưng bày (`SkinShowcase` trong `src/features/skins/skin-showcase.tsx`) gọn như thư viện tướng:
-  tiêu đề và tổng số trang phục, không có viên chọn phiên bản: thư viện luôn đọc danh mục hiện tại và xếp theo ngày ra
-  mắt thay vì theo patch (chủ dự án 09/12/2026, ADR-053). Cảnh dựng như bìa tạp chí: ảnh `art` (splash ngang) của trang
-  phục mới ra mắt nhất phủ banner, nhân vật bên phải, tiến lại rất chậm; chữ ở góc dưới trái. Trên wide thêm bốn thẻ
-  `portrait` của bốn trang phục mới tiếp theo ở bên phải và một dòng kính mờ ở chân banner "Mới ra mắt · Tháng 11/2026 ·
-  tên · tướng", bấm mở xem trước trang phục đó (`newestSkins` trong `src/lib/skin-release.ts`: tháng mới trước, trong
-  tháng bậc cao trước). Khi chưa có trang phục nào có ngày, cảnh trở về "Nổi bật hôm nay": trang phục từ hai bậc cao
-  nhất, đổi theo ngày (`dailySpread`). Chuyển động tắt khi giảm chuyển động. Dưới thanh công cụ trên wide không có dòng
-  đếm (chủ dự án bỏ dòng "1.101 trang phục của 123 tướng" ngày 29/11/2026, vì cảnh phía trên đã ghi tổng số); số kết
-  quả chỉ đọc cho trình đọc
-  màn hình. Trên compact số kết quả đi cùng các chip bộ lọc và chỉ hiện khi đã lọc. Trang dùng hết cột trang.
+- `/skins` mở bằng dòng tiêu đề chung với tổng số trang phục và "Xem theo tháng" ở cuối dòng, rồi hàng trang phục mới ra
+  mắt (`SkinReleases` trong `src/features/skins/skin-releases.tsx`): trang phục mới nhất là thẻ ngang rộng bằng ảnh `art`
+  (380px trên wide, 236px trên compact), các trang phục tiếp theo là thẻ `portrait` cùng chiều cao, tháng ra mắt ở góc
+  ảnh. Trên wide thẻ đầu ghi "Mới ra mắt" cạnh tháng; trên compact hàng có tiêu đề "Mới ra mắt" riêng vì header chỉ ghi
+  tên trang. Không có viên chọn phiên bản: thư viện luôn đọc danh mục hiện tại và xếp theo ngày ra mắt thay vì theo
+  patch (chủ dự án 09/12/2026, ADR-053). Chưa có trang phục nào có ngày thì không có hàng này. Dưới thanh công cụ trên
+  wide không có dòng đếm (chủ dự án bỏ dòng "1.101 trang phục của 123 tướng" ngày 29/11/2026, vì tiêu đề đã ghi tổng
+  số); số kết quả chỉ đọc cho trình đọc màn hình. Trên compact số kết quả đi cùng các chip bộ lọc và chỉ hiện khi đã
+  lọc. Trang dùng hết cột trang.
 - Dữ liệu lấy từ API public `GET /api/wiki/v1/skins?region=VN&locale=vi-VN&page=0&size=60`; chương trình đọc hết các
   trang (ba trang một lượt) rồi lọc, sắp xếp ở client. API chọn bản tướng đã xuất bản theo gameplay context hiện hành, trả
   trang phục, tên tướng, ảnh và nhãn bậc đã bản địa hóa. Không gọi API admin hay tải detail riêng của từng tướng để dựng
@@ -324,12 +319,9 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   mục có trang và xem trước riêng; bộ lọc nhóm (`group`) lưu trong query. Tất cả đều chia sẻ hoặc mở lại được; liên
   kết cũ dạng `?tab=&item=` tự chuyển sang địa chỉ mới. Các phần không có ô tìm riêng: ô tìm chung trên header tìm không
   dấu cả theo tên, tóm tắt, mô tả, tên hiệu ứng và tên chỉ số, và đưa loại của phần đang xem lên đầu.
-- Mỗi phần mở bằng phần trưng bày gọn như thư viện tướng (`WarehouseHeading`): chỉ tên phần, số mục và viên kính mờ
-  phiên bản (`appearance="pill"`) ở góc trên phải (trên compact cạnh số mục), không câu giới thiệu hay chú thích. Mỗi
-  phần có cảnh riêng phủ cả banner: Trang bị chỉ có bức tường icon mọi món nằm nghiêng như sàn cửa hàng dưới ánh
-  vàng, trôi chậm (không có khung sáu ô đổi liên tục); Phù hiệu là các hệ thành những dải cờ nghiêng cạnh nhau, mỗi dải màu của hệ với biểu tượng, tên và
-  phù hiệu đầu tiên mỗi bậc, ánh sáng lần lượt lướt qua từng dải (trên compact là bốn cột ánh sáng không viền, mỗi cột một biểu tượng hệ và ba phù hiệu); Bảng ngọc là vòng ngọc
-  lớn hơn chiều cao banner ở bên phải, ba màu loang ra nền; Phụ trợ là thanh kỹ năng. Bên dưới là hàng bộ lọc (Phụ trợ không có bộ lọc). Trên compact,
+- Mỗi phần mở bằng dòng tiêu đề chung (`WarehouseHeading` dùng `CatalogHeading`): tên phần, số mục, phiên bản dữ liệu ở
+  cuối dòng; Bảng ngọc thêm bốn chip màu ngay sau tên và nút "Chỉ số" trước phiên bản. Bên dưới là hàng bộ lọc của phần
+  đó (Phụ trợ không có bộ lọc) rồi tới danh mục. Trên compact dòng này chỉ còn số mục ("114 trang bị") và phiên bản. Cũng trên compact,
   đầu trang ghi Kho trang bị và bốn phần Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ là dãy tab dính bên dưới; bộ lọc là
   thanh lọc chung ghim dưới header (`warehouse-filter-bar.tsx`): Trang bị có sáu tab nhóm (hình trên tên) và ô Chỉ số;
   Bảng ngọc có ô Màu và Chỉ số; ô Màu và Chỉ số mở bảng trượt của riêng nó. Bảng ngọc có ô ✕ ở cuối để bỏ mọi lựa
@@ -357,27 +349,20 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   mỗi tab nhóm là số còn khớp, nhóm không còn món nào thì mờ đi.
 - Phù hiệu có màu/icon từng hệ, đường nối liên tục từ biểu tượng hệ qua I–III. Bảng ngọc lọc như Trang bị: nút "Chỉ số" (trên compact là ô Chỉ số
   của thanh lọc) dùng chung các nhóm chỉ số của Trang bị (`stats=`), chọn được nhiều nhóm, mỗi nhóm có số ngọc sẽ còn lại, và trên
-  wide các nhóm đã chọn hiện thành chip dưới thanh công cụ, dưới nữa là các chip màu (trên compact là ô Màu). Không có bộ lọc bậc. Mỗi bậc chia cột theo
+  wide các nhóm đã chọn hiện thành chip dưới dòng tiêu đề, nơi có các chip màu (trên compact là ô Màu). Không có bộ lọc bậc. Mỗi bậc chia cột theo
   màu (hoặc theo nhóm chỉ số khi đã chọn một màu). Mỗi hàng ngọc là các chỉ số của nó, mỗi chỉ số một dòng, tên chỉ số
   lấy từ danh sách chỉ số chung, con số canh phải; tên ngọc chỉ hiện ở chi tiết. Đầu bậc cao nhất có nút "1 viên / 10
   viên" (10 viên là lắp kín một màu). Như sơ đồ Trang bị, lọc chỉ số không ẩn ngọc mà làm mờ những viên không
   khớp (độ đậm 35%, rê chuột vào thì rõ lại), nên các cột giữ nguyên chỗ; chỉ bộ lọc màu mới bỏ ngọc khỏi trang. Chỉ số
   thuộc những nhóm đã chọn sáng hơn. Khi lọc, phần bậc thấp vẫn thu gọn và dòng của nó ghi số viên khớp. Bậc cao nhất
   mở sẵn; các bậc dưới gộp thành một dòng "Ngọc bậc I và II" thu gọn, mở ra có một câu giải thích. Cột hẹp (cạnh khung
-  chi tiết) bỏ hình ngọc để giữ chỗ cho chỉ số. Phần trưng bày đầu trang Bảng ngọc vẽ một bảng ngọc như vòng tròn trong
-  game: vành thép kép có vạch chia quay chậm, mỗi màu một phần ba (Đỏ trên, Tím dưới phải, Xanh dưới trái; 6 ô vòng
-  ngoài rồi 4 ô vòng trong), ba nan chia có hạt kim cương ở đầu, quầng sáng mỗi phần ba lấy từ ảnh viên ngọc, và lõi
-  giữa ghi cấp của bảng (tổng bậc các viên, 90 khi đủ 30 viên bậc III). Ở danh sách nó lần lượt đổi giữa ba bộ mẫu (Công
-  vật lý, Phép, Trung tính); ở Lắp ngọc có bảng đang lắp thì vẽ đúng bảng đó.
+  chi tiết) bỏ hình ngọc để giữ chỗ cho chỉ số.
 - Phụ trợ dùng ảnh tròn, xếp lớp ảnh khi có nhiều trạng thái; mục cũ thu gọn. Hồi chiêu ghi theo giây như game; từ 60
   giây trở lên có thêm số phút gần bằng ("90 giây ≈ 1.5 phút"), ở thẻ và khung chi tiết. Phép tích trữ
   (như Trừng trị) ghi hồi chiêu là "giữa hai lần dùng" và có một hạt vàng cho mỗi lần tích trữ, kèm "Tích trữ N lần ·
   mỗi lần hồi N giây"; khung chi tiết tách thành "Giữa hai lần dùng", "Tích trữ" (có các hạt) và "Mỗi lần tích hồi sau",
   Mô tả hiện đầy đủ (không cắt dòng).
-  Cấp mở khóa vẫn nằm trong dữ liệu nhưng không hiện ở trang công khai (thẻ, khung chi tiết, phần trưng bày). Phần trưng
-  bày đầu trang là một thanh kỹ năng: mọi phép là nút tròn viền thép, xếp hai hàng so le chạy ngang banner; một vệt
-  sáng lần lượt đi từ trái sang phải, nút nào nó qua thì sáng lên, to ra một chút rồi lắng lại, như phép vừa sẵn sàng.
-  Bốn phần của kho đều có phần trưng bày riêng.
+  Cấp mở khóa vẫn nằm trong dữ liệu nhưng không hiện ở trang công khai (thẻ, khung chi tiết).
 - Bảng ngọc có nút chuyển "Danh sách / Lắp ngọc" (`view=page`). Lắp ngọc giống màn bảng ngọc trong game: ba hàng
   Đỏ, Tím, Xanh, mỗi hàng 10 ô, chỉ dùng ngọc bậc cao nhất. Bảng ô là một "sân khấu" tối có ánh vàng ở góc; mỗi hàng
   được thắp bằng chính ảnh viên ngọc của màu đó (phóng to, làm nhòe thành quầng sáng bên trái, mờ và nghiêng ở mép
@@ -406,24 +391,18 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 ## Ghi chú cập nhật
 
-- `/updates` mở bằng phần trưng bày (`UpdatesShowcase` trong `src/features/updates/updates-showcase.tsx`), một tâm điểm
-  về bản đang áp dụng (bản mới nhất khi chưa bản nào được đánh dấu; chủ dự án chọn hướng A ngày 10/12/2026): các tướng
-  bản đó thay đổi đứng thành thẻ ảnh dọc ở phần banner không có chữ (sáu trên wide, năm trên máy tính bảng và
-  compact, bốn khi cửa sổ chỉ rộng khoảng 900px, thay đổi mạnh nhất trước),
-  so le chiều cao, mờ dần như sương ở chân, mỗi thẻ có dấu loại thay đổi trên nền tối có viền xám (trên wide đặt cao hơn lớp tối ở
-  chân banner); dưới tiêu đề và số bản
-  cập nhật là một thẻ khung góc vát (viền xám chạy cả qua hai góc vát) ghi trạng thái (Đang áp dụng / Mới nhất) cạnh nhãn mùa, tên bản, ngày, số tướng và mỗi loại thay đổi thành một
-  dấu kèm số, và "Xem chi tiết"; bấm thẻ mở bản đó. Trên điện thoại các thẻ ảnh chiếm phần trên banner sau header trong
-  suốt (tối bớt chỗ chữ của header) và dừng trên số bản cập nhật, thẻ khung rộng hết bề ngang bên dưới. Ghi chú dùng đúng truy vấn của hàng bản đó bên dưới nên không tốn
-  thêm request; lúc đang tải thẻ khung chỉ có tên và ngày. Các thẻ ảnh lần lượt hiện lên (tắt khi giảm chuyển động).
-- Dưới phần trưng bày là dòng thời gian theo mùa (chủ dự án yêu cầu làm lại trang 10/12/2026, hướng A): hàng chip mùa
-  (Tất cả và từng mùa, lưu ở `?season=`), rồi mỗi mùa một tấm biển góc vát ghi tên mùa, ngày bản đầu và bản cuối, số
+- `/updates` mở bằng dòng tiêu đề chung với tổng số bản cập nhật, rồi hàng chip mùa trên một dòng cuộn ngang.
+- Dưới hàng chip là dòng thời gian theo mùa (chủ dự án yêu cầu làm lại trang 10/12/2026, hướng A): mỗi mùa (chip
+  đang chọn lưu ở `?season=`) một tấm biển góc vát ghi tên mùa, ngày bản đầu và bản cuối, số
   bản cập nhật và các tướng mới mùa đó. Mỗi bản (`PatchRow`, `patch-row.tsx`) có ngày lớn (dd/mm) và năm bên trái, một
   mốc hình thoi trên đường dọc (sáng cho bản đang áp dụng, nét đứt cho máy chủ thử nghiệm), rồi một thẻ: tên bản, nhãn
   Đang áp dụng, tóm tắt của bản (bỏ dòng "Nguồn đối chiếu"), các chữ kèm biểu tượng đếm số tướng và số mục mỗi phần
   kho đã đổi ("81 trang bị", "2 phù hiệu"; đọc từ `GET /patches/changed-variants` nên chỉ bản có thay đổi mới tải ghi
   chú phần đó), và các cụm tướng theo loại (dấu loại rồi ảnh, mỗi cụm có nền nhạt màu loại, chia chỗ theo số tướng, "+N"
-  khi nhiều). Bản đầu mùa là thẻ ảnh "Mở mùa" với ảnh nền của tướng ra mắt (không có thì tướng đầu tiên); bản đổi tối
+  khi nhiều). Bản đang áp dụng (bản mới nhất khi chưa bản nào được đánh dấu)
+  là thẻ lớn hơn, nền sáng một bậc: tên bản cỡ lớn, số tướng, mỗi loại thay đổi một dấu kèm số (`KindTally`), và các
+  tướng đổi mạnh nhất đứng thành thẻ ảnh dọc có dấu loại ở chân (`PatchCast` trong `patch-cast.tsx`: sáu ở bên phải trên
+  wide, năm dưới phần chữ trên compact); thẻ này thay phần tâm điểm trên banner chọn ngày 10/12/2026. Bản đầu mùa là thẻ ảnh "Mở mùa" với ảnh nền của tướng ra mắt (không có thì tướng đầu tiên); bản đổi tối
   đa hai thứ và không có tóm tắt thu thành một dòng nét đứt. Hàng hiện dần khi cuộn.
 - `/updates/:code` hiển thị thay đổi của một bản (`PatchContent`, dữ liệu gom trong `use-patch-notes.ts`). Nguồn lấy từ
   `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Đầu trang (`PatchBanner`) là khung game: ảnh
@@ -474,9 +453,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 ## Thuật ngữ
 
-- `/terms` mở bằng phần trưng bày (`TermsShowcase` trong `src/features/terms/terms-showcase.tsx`): tiêu đề và tổng
-  số thuật ngữ ở chính giữa, quanh đó là một bầu trời ký hiệu: ký hiệu của chính các thuật ngữ, mỗi cái trên một con dấu
-  tròn nhuộm màu thuật ngữ, ở ba độ xa (gần thì to và rõ, xa thì nhỏ, mờ), nhấp nhô lệch nhịp (tắt khi giảm chuyển động). Bên dưới là danh sách, không có ô tìm riêng
+- `/terms` mở bằng dòng tiêu đề chung với tổng số thuật ngữ, rồi ngay danh sách, không có ô tìm riêng
   (thuật ngữ tìm bằng ô tìm chung trên header, theo tên, tên khác và nội dung). Danh sách lấy thuật
   ngữ công khai từ `GET /reference-catalog`, sắp theo tên. Các mục
   xếp lưới 1, 2 hoặc 3 cột theo độ rộng, mục dài trải hết một hàng ở cuối. Mô tả có thể liên kết sang thuật ngữ khác.
@@ -488,18 +465,16 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   `/api/wiki/v1/users/me/game-modes`. Thứ tự từng phần trên hai bố cục nằm ở `frontend/docs/RESPONSIVE.md`.
 - Tiêu đề từng phần là chữ sáng trơn cỡ tiêu đề mục (`--wiki-type-section`) trên một đường kẻ xám mờ dần sang phải. Mỗi
   khối có kiểu thẻ riêng, không lặp một khung ở mọi chỗ; mọi viền màu xám, rê chuột chỉ đổi nền hoặc viền, không phóng ảnh.
-- `/modes` mở bằng đầu trang chung của các trang danh sách (`ModesShowcase`, `modes-showcase.tsx` dùng `CatalogShowcase`),
-  như Trang phục: tiêu đề và số chế độ ở chân banner, cảnh là ảnh của chế độ nổi bật (chế độ có cẩm nang trước, không có
-  thì chế độ đang mở có ảnh) phủ bên phải, bên trái tan vào trang. Trên wide chân phải có một dòng nhỏ trên nền mờ ghi
-  "Có cẩm nang" và tên chế độ, bấm vào thì mở chế độ đó. Trên điện thoại banner trải sát hai mép dưới thanh đầu trang
-  trong suốt, thanh đã ghi tên trang.
-- Rồi đến "Tất cả chế độ": chip lọc (`filter`, địa chỉ cũ `loc`: Đang mở, PVP, Giải trí, Có cẩm nang) trên một hàng (tìm
-  một chế độ bằng ô tìm chung trên header), rồi các
-  nhóm PVP và Chế độ giải trí (tên nhóm chữ hoa nhỏ màu xám) dạng tường ghép (`ModesWall`, `modes-wall.tsx`). Chế độ có
-  ảnh và không tạm đóng là ô rộng hai cột, ảnh tối dần từ bên trái, tên, thời lượng, tình trạng; chế độ tạm đóng, chưa mở
-  khóa hoặc chưa có ảnh là ô vuông nhỏ một cột với dấu tròn (ổ khóa khi chưa mở khóa), bóng ảnh nhạt màu nếu có. Lưới 6
-  cột (4 dưới 1180px) tự lấp chỗ trống bằng ô nhỏ. Trên điện thoại tường là bộ sưu tập hai cột, mọi ô một cột, ảnh tối
-  dần từ chân. Cuối trang ghi số chế độ chưa rõ lịch mở và lịch mở là lịch ghi nhận từ sảnh game.
+- `/modes` mở bằng dòng tiêu đề chung với số chế độ, chip lọc (`filter`, địa chỉ cũ `loc`: PVP, Giải trí, Có cẩm nang) ở
+  cuối dòng; trên compact chip là hàng đầu tiên của trang. Tìm một chế độ bằng ô tìm chung trên header.
+- Rồi đến thẻ của chế độ có cẩm nang (`ModeLead`, `mode-lead.tsx`), hiện là Cờ Liên Quân (chủ dự án yêu cầu giữ chỗ nổi
+  bật, 22/12/2026): thẻ rộng hết cột, ảnh bên phải tan vào nền thẻ, tên, thời lượng và số người bên trái, dưới chân là
+  tám phần của cẩm nang (Quân cờ, Phe & Nghề, Trang bị…, `GUIDE_TAB_ICONS`) mỗi phần một nút mở thẳng phần đó. Bấm chỗ
+  còn lại của thẻ thì mở trang chế độ. Trên compact ảnh ở trên, tên ở chân ảnh, các phần là một hàng vuốt ngang.
+- Rồi các nhóm PVP và Chế độ giải trí (tên nhóm chữ hoa nhỏ màu xám kèm số chế độ, không có tiêu đề "Tất cả chế độ")
+  dạng tường ghép (`ModesWall`, `modes-wall.tsx`). Chế độ có ảnh là ô rộng hai cột, ảnh tối dần từ chân, tên và thời
+  lượng hoặc số người; chế độ chưa có ảnh là ô vuông nhỏ một cột với dấu tròn. Lưới 6 cột (4 dưới 1180px) tự lấp chỗ
+  trống bằng ô nhỏ. Trên điện thoại tường là bộ sưu tập hai cột, mọi ô một cột.
 - `/modes/:code` trên wide mở bằng liên kết lên “‹ Chế độ chơi”, rồi banner (`ModeBanner`,
   `mode-banner.tsx`): cao 300px, viền mảnh bo góc như banner các trang danh sách, ảnh chế độ làm nền, góc dưới trái là tấm biển nhóm,
   tên lớn chữ sáng và thời lượng · số người · tình trạng; nút nguồn ảnh ở góc dưới phải. Trên điện thoại banner trải sát

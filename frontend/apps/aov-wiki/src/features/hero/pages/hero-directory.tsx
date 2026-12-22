@@ -17,11 +17,11 @@ import { changedHeroArt } from "../../../lib/published-change-subjects"
 import { testNotesPlace } from "../../../lib/test-build"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { HeroFilterChips } from "../../../components/hero-filter-chips"
+import { CatalogHeading } from "../../../layout/catalog-heading"
 import { HeroGridSkeleton } from "../components/hero-loading"
 import { HeroLetterRail } from "../components/hero-letter-rail"
 import { HeroLibraryGrid } from "../components/hero-library-grid"
 import { HeroPatchBoard, type ChangedHero } from "../components/hero-patch-board"
-import { HeroShowcase } from "../components/hero-showcase"
 import { HeroSortSelect } from "../components/hero-sort-select"
 import { HeroSortBar } from "../components/hero-sort-bar"
 import { HeroFinderPin } from "../components/hero-finder-pin"
@@ -165,7 +165,7 @@ export function HeroDirectory() {
 
   return (
     <div className="wiki-hero-directory">
-      <HeroShowcase heroes={query.data ? heroes : undefined} version={picker} />
+      <CatalogHeading title={wikiText(locale, "Tướng", "Heroes")} action={picker} />
       {/*
        * What the version changed comes first and stays whole: it is the version's news, read before looking anything up.
        * The finder follows, right above the list it narrows: on a wide page a box of chips, on a phone a bar of four
@@ -181,10 +181,12 @@ export function HeroDirectory() {
       <section id={LIBRARY_ID} className="wiki-hero-library" aria-labelledby="wiki-hero-list-title">
         {layout === "compact" ? (
           <>
-            {/* The name and the count; the way back to every hero and the orders are in the bar under it. */}
+            {/* The name, the count and the version; the way back to every hero and the orders are in the bar under it. */}
             <header className="wiki-hero-list-head">
               <h2 id="wiki-hero-list-title">{title}</h2>
               {count !== undefined && count !== null && <small role="status">{count}</small>}
+              <span className="wiki-hero-heading-gap" aria-hidden="true" />
+              {picker}
             </header>
             <span ref={pinned.marker} className="wiki-hero-list-marker" aria-hidden="true" />
             <HeroFilterBar

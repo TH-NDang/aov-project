@@ -62,15 +62,17 @@
   color: var(--aov-muted);
 }
 /* ---------- The list of patches: a timeline by season ---------- */
-/* Season chips: one season at a time, or all of them. */
+/* Season chips, one season at a time or all of them, on one line that slides sideways. */
 .wiki-updates-seasons {
+  margin: 0 0 16px;
+}
+.wiki-updates-seasons-row {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
-  margin: 0 0 18px;
 }
 .wiki-updates-seasons button {
   font: var(--wiki-type-category);
+  flex: none;
   min-height: 34px;
   border-radius: var(--aov-radius-control);
   padding: 0 12px;
@@ -90,7 +92,7 @@
 }
 .wiki-updates-seasons button:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .wiki-updates-test {
   margin: 0 0 22px;
@@ -234,16 +236,12 @@
     height: 140px;
   }
   .wiki-updates-seasons {
-    flex-wrap: nowrap;
     margin-inline: calc(var(--wiki-gutter) * -1);
+  }
+  .wiki-updates-seasons-row {
     padding-inline: var(--wiki-gutter);
-    overflow-x: auto;
-    /* Holds its screen-reader words (absolutely placed), or they widen the page past the row's clip. */
-    position: relative;
-    scrollbar-width: none;
   }
   .wiki-updates-seasons button {
-    flex: none;
     min-height: 38px;
   }
   .wiki-updates-plate {

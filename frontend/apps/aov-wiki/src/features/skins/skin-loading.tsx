@@ -2,7 +2,8 @@ import type { CSSProperties } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiFilterBarWaiting } from "../../components/wiki-filter-bar"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
-import { SkinShowcase } from "./skin-showcase"
+import { CatalogHeading } from "../../layout/catalog-heading"
+import { SkinReleasesLoading } from "./skin-releases"
 import { useSkinColumns } from "./skin-columns"
 import "./skin-directory.css"
 import "./skin-loading.css"
@@ -67,7 +68,8 @@ export function SkinDirectoryLoading() {
   const message = wikiText(locale, "Đang tải trang phục…", "Loading skins…")
   return (
     <div className="wiki-skin-directory" style={{ "--skin-columns": columns } as CSSProperties} aria-busy="true">
-      <SkinShowcase />
+      <CatalogHeading title={wikiText(locale, "Trang phục", "Skins")} />
+      <SkinReleasesLoading />
       <p className="sr-only">{message}</p>
       {compact ? (
         <WikiFilterBarWaiting fields={4} />

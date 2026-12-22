@@ -1,5 +1,3 @@
-import { ArcanaShowcase } from "./warehouse-showcase-arcana"
-import { SpellShowcase } from "./warehouse-showcase-spells"
 import { SECTION_NAMES } from "../../lib/wiki-sections"
 import { PatchChangesRow, type ChangedSubject } from "../../components/patch-changes-row"
 import { usePublishedChanges, warehouseChangeDomain } from "../../lib/wiki-patch-changes"
@@ -7,15 +5,13 @@ import { changedSubjects } from "../../lib/published-change-subjects"
 import { ChangeTally } from "../../components/change-tag"
 import { PublishedWarehouseView } from "./warehouse-view"
 import { WarehouseHeading } from "./warehouse-heading"
-import { EnchantmentShowcase } from "./warehouse-showcase-enchantments"
-import { ItemShowcase } from "./warehouse-showcase-items"
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { warehouseCatalogQuery, warehouseGroupsQuery, warehouseRemovedQuery } from "../../lib/warehouse-api"
 import { RemovedEntries } from "./warehouse-removed"
 import { WarehouseCatalog } from "./warehouse-catalogs"
-import { WarehouseControls } from "./warehouse-controls"
+import { ArcanaColors, ArcanaStatFilter, WarehouseControls } from "./warehouse-controls"
 import { WarehouseDetail } from "./warehouse-detail"
 import { WarehouseSkeleton } from "./warehouse-loading"
 import { useItemCatalog, warehouseReadingOrder, type WarehouseItem } from "./use-item-catalog"
@@ -258,15 +254,10 @@ export default function WarehousePage() {
           entryOpen={!!selectedEntry}
           count={reading ? undefined : entries.length}
           version={version}
-          showcase={(intro) =>
-            kind === "enchantments" ? (
-              <EnchantmentShowcase intro={intro} entries={entries} groups={groups} />
-            ) : kind === "items" ? (
-              <ItemShowcase intro={intro} entries={entries} />
-            ) : kind === "arcana" ? (
-              <ArcanaShowcase intro={intro} entries={entries} />
-            ) : (
-              <SpellShowcase intro={intro} entries={entries} />
+          tools={kind === "arcana" && <ArcanaColors group={group} params={params} onFilters={changeFilters} />}
+          filter={
+            kind === "arcana" && (
+              <ArcanaStatFilter entries={entries} group={group} params={params} onFilters={changeFilters} />
             )
           }
         />

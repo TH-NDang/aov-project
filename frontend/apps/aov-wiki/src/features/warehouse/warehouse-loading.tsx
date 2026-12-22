@@ -43,21 +43,17 @@ function ControlsWaiting({ kind }: { kind: WarehouseKind }) {
       </WikiFilterBar>
     )
   if (!wide && kind === "arcana") return <WikiFilterBarWaiting fields={2} />
+  // On a wide screen the arcana's filters stand on the head's line; the talents have none.
+  if (kind === "arcana" || kind === "spells") return null
   return (
     <div className="wiki-warehouse-controls">
-      {kind === "items" && (
+      {kind === "items" ? (
         <div className="wiki-item-controls-line">
           <ItemGroupsWaiting />
         </div>
+      ) : (
+        <div className="wiki-warehouse-subbar" />
       )}
-      {kind === "arcana" && (
-        <div className="wiki-warehouse-toolbar">
-          <div className="wiki-warehouse-toolbar-end">
-            <span className="wiki-warehouse-tool-skeleton wiki-skeleton" />
-          </div>
-        </div>
-      )}
-      {kind === "enchantments" && <div className="wiki-warehouse-subbar" />}
     </div>
   )
 }
@@ -68,7 +64,6 @@ export function WarehouseRouteLoading() {
   const { locale } = useWikiContext()
   return (
     <div className={`wiki-warehouse-page wiki-warehouse-${kind}`} aria-busy="true">
-      {/* The head's own scene without its pictures, the size the page's head will take. */}
       <WarehouseHeading kind={kind} title={wikiText(locale, ...SECTION_NAMES[kind]!)} />
       <ControlsWaiting kind={kind} />
       <div className="wiki-warehouse-main">

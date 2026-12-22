@@ -2,7 +2,8 @@ import type { ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiText } from "../../context/wiki-context"
 import type { WarehouseKind } from "../../lib/warehouse-types"
-import { CatalogShowcase, type ShowcaseIntro } from "../../components/catalog-showcase"
+import { CatalogHeading } from "../../layout/catalog-heading"
+import "./warehouse-heading.css"
 
 /** The word that counts the entries of each part of the armory. */
 const UNITS: Record<WarehouseKind, [string, string]> = {
@@ -13,16 +14,17 @@ const UNITS: Record<WarehouseKind, [string, string]> = {
 }
 
 /**
- * The head of an armory page, as clean as the hero library's: the part's name and count, the data version in the
- * corner, and a scene of the part's own pictures, drawn by {@link CatalogShowcase}. The page passes `showcase` to give
- * the part its scene.
+ * The head of an armory page: the part's name, how many entries it holds, the part's own choices where it has few, and
+ * the data version at the end of the line. A phone's header already names the part, so there the line holds the count
+ * and the version, above the filters.
  */
 export function WarehouseHeading({
   kind,
   title,
   count,
   version,
-  showcase,
+  tools,
+  filter,
   entryOpen = false,
 }: {
   kind: WarehouseKind
@@ -32,16 +34,36 @@ export function WarehouseHeading({
   /** Entries on screen; left out while the catalog loads. */
   count?: number
   version?: ReactNode
-  /** Draws the head from its text, with the part's own scene. */
-  showcase?: (intro: ShowcaseIntro) => ReactNode
+  /** A short row of choices beside the name, on wide screens only. */
+  tools?: ReactNode
+  /** The button of a filter, before the version, on wide screens only. */
+  filter?: ReactNode
 }) {
   const text = useWikiText()
-  const intro: ShowcaseIntro = {
-    title,
-    count: count !== undefined && count > 0 ? `${count} ${text(...UNITS[kind])}` : undefined,
-    corner: version,
-    wide: usePageLayout() === "wide",
-    titleIsHeading: !entryOpen,
-  }
-  return showcase ? showcase(intro) : <CatalogShowcase {...intro} />
+  const wide = usePageLayout() === "wide"
+  if (!wide)
+    return (
+      <div className="wiki-warehouse-count">
+        {!!count && (
+          <span>
+            <b>{count}</b> {text(...UNITS[kind])}
+          </span>
+        )}
+        {version}
+      </div>
+    )
+  return (
+    <CatalogHeading
+      title={title}
+      count={count || undefined}
+      tools={tools}
+      action={
+        <>
+          {filter}
+          {version}
+        </>
+      }
+      titleIsHeading={!entryOpen}
+    />
+  )
 }
