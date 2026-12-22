@@ -168,8 +168,11 @@
 .wiki-version-option[data-chosen] .wiki-version-option-name {
   color: var(--aov-accent);
 }
-.wiki-version-option-name .wiki-version-live {
+.wiki-version-option-name :is(.wiki-version-live, .wiki-version-ago) {
   font: var(--wiki-type-meta);
+}
+.wiki-version-ago {
+  color: var(--aov-muted);
 }
 .wiki-version-option-check {
   position: relative;
@@ -250,13 +253,14 @@
   .wiki-version-picker[data-appearance="pill"] .wiki-version-label {
     text-transform: capitalize;
   }
-  .wiki-version-picker[data-appearance="pill"] :is(.wiki-version-label, .wiki-version-reset-text) > span {
+  .wiki-version-picker[data-appearance="pill"] .wiki-version-label > span,
+  .wiki-version-picker:is([data-appearance="pill"], [data-appearance="title"]) .wiki-version-reset-text > span {
     display: none;
   }
-  .wiki-version-picker[data-appearance="pill"] .wiki-version-reset-text {
+  .wiki-version-picker:is([data-appearance="pill"], [data-appearance="title"]) .wiki-version-reset-text {
     display: inline-block;
   }
-  .wiki-version-picker[data-appearance="pill"] .wiki-version-reset-text::first-letter {
+  .wiki-version-picker:is([data-appearance="pill"], [data-appearance="title"]) .wiki-version-reset-text::first-letter {
     text-transform: uppercase;
   }
 }
@@ -264,6 +268,62 @@
   .wiki-version-picker[data-appearance="pill"][data-historical] .wiki-version-label {
     display: none;
   }
+}
+
+/*
+ * The title: the version as the title of what it changed, for the first line of a phone's page. Its day is large with
+ * the chevron right after it, and how long ago it came out is small under it, behind the live dot for the version in
+ * force. The way back stands at the end of the line.
+ */
+.wiki-version-picker[data-appearance="title"] {
+  min-height: 48px;
+  flex: 1;
+  justify-content: space-between;
+}
+.wiki-version-picker[data-appearance="title"] :is(.wiki-version-trigger, .wiki-version-static) {
+  display: grid;
+  height: auto;
+  min-height: 48px;
+  align-content: center;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.wiki-version-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  font: var(--wiki-type-page);
+}
+.wiki-version-title > .wiki-version-value {
+  font-weight: inherit;
+}
+.wiki-version-title > svg {
+  flex: none;
+  color: var(--aov-muted);
+  transition: transform 160ms ease-out;
+}
+.wiki-version-trigger[data-state="open"] .wiki-version-title > svg:last-child {
+  transform: rotate(180deg);
+}
+.wiki-version-since {
+  display: flex;
+  min-height: 1rem;
+  align-items: center;
+  gap: 6px;
+  color: var(--aov-muted);
+}
+.wiki-version-since[data-live]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--aov-success);
 }
 
 /* The pill shows the live version by its dot alone, breathing slowly; the word is kept for screen readers. */

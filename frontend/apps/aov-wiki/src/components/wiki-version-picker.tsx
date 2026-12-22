@@ -12,6 +12,7 @@ import { testBuildPatch } from "../lib/test-build"
 import { testServerQuery } from "../lib/updates-api"
 import { useMediaQuery } from "../lib/use-media-query"
 import { PatchName } from "./hero-patch-name"
+import { PatchAgo, PatchChangesTitle } from "./patch-changes-row"
 import { WikiIcon } from "./wiki-icon"
 import "./wiki-version-picker.css"
 import { WikiTip } from "./wiki-tip"
@@ -38,8 +39,12 @@ export function WikiVersionPicker({
   changedVariants?: ReadonlySet<string>
   /** Places the picker in the row that holds it. */
   className?: string
-  /** `pill` draws it as a frosted pill, for a picker that stands over artwork such as the head of the Build page. */
-  appearance?: "line" | "pill"
+  /**
+   * `pill` draws it as a frosted pill, for a picker at the end of a page's title or over artwork such as the head of
+   * the Build page. `title` makes the version the title of what follows, its day large with how long ago it was under
+   * it, for the first line of a phone's page.
+   */
+  appearance?: "line" | "pill" | "title"
   /** More to say about a version in the menu, beside its day, such as what it did to the page's subject. */
   optionDetail?: (patch: WikiPatch) => ReactNode
   /** Offers the patches on the test server; off where the page cannot be read at them. */
@@ -82,6 +87,7 @@ export function WikiVersionPicker({
     },
   }
   const text = useWikiText()
+  const titled = appearance === "title"
   const historical = !!(seasonId || patchVariantId)
   const activePatch = patchVariantId || (!seasonId && options?.currentPatchVariantId) || ""
   const activeSeason = selectedPatch?.seasonId || seasonId || options?.currentSeasonId
@@ -147,6 +153,28 @@ export function WikiVersionPicker({
     </>
   )
 
+  const title = (
+    <>
+      <span className="wiki-version-title">
+        {onTest && <WikiIcon className="wiki-version-flask" name="flask" size={16} />}
+        <span className="wiki-version-value">
+          <PatchChangesTitle short />
+        </span>
+        {seasons.length > 0 && <WikiIcon name="chevron" size={18} />}
+      </span>
+      <span className="wiki-version-since" data-live={selectedPatch?.isCurrent || undefined}>
+        {selectedPatch?.isCurrent && <span className="sr-only">{current}, </span>}
+        {onTest
+          ? text("Chưa ra mắt", "Not released yet")
+          : unknown
+            ? text("Không còn", "Not found")
+            : !patchVariantId && seasonId
+              ? text("Cả mùa", "The whole season")
+              : selectedPatch && <PatchAgo patch={selectedPatch} />}
+      </span>
+    </>
+  )
+
   return (
     <div
       ref={root}
@@ -156,7 +184,7 @@ export function WikiVersionPicker({
       aria-label={text("Phiên bản dữ liệu", "Data version")}
       data-historical={historical || undefined}
     >
-      {seasons.length ? null : label}
+      {seasons.length || titled ? null : label}
       {seasons.length ? (
         <DropdownMenu
           modal={false}
@@ -174,9 +202,15 @@ export function WikiVersionPicker({
               if (open && byMouse(event)) event.preventDefault()
             }}
           >
-            {label}
-            {value}
-            <WikiIcon name="chevron" size={16} />
+            {titled ? (
+              title
+            ) : (
+              <>
+                {label}
+                {value}
+                <WikiIcon name="chevron" size={16} />
+              </>
+            )}
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align={align}
@@ -233,7 +267,13 @@ export function WikiVersionPicker({
                     >
                       <span className="wiki-version-option-name">
                         <PatchName patch={patch} />
-                        {patch.isCurrent && <span className="wiki-version-live">{current}</span>}
+                        {patch.isCurrent ? (
+                          <span className="wiki-version-live">{current}</span>
+                        ) : (
+                          <span className="wiki-version-ago">
+                            <PatchAgo patch={patch} />
+                          </span>
+                        )}
                         {optionDetail?.(patch)}
                       </span>
                       {patch.id === activePatch && chosen}
@@ -263,7 +303,7 @@ export function WikiVersionPicker({
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
-        <span className="wiki-version-static">{value}</span>
+        <span className="wiki-version-static">{titled ? title : value}</span>
       )}
       {historical && (
         <button

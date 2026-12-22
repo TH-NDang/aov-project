@@ -43,11 +43,9 @@ export const HeroPatchBoard = memo(function HeroPatchBoard({
   const notesPath = usePatchNotesPath()
   const compact = usePageLayout() === "compact"
   const groups = groupedChanges(entries, locale)
-  const notes = notesPath && (
+  const notes = !compact && notesPath && (
     <Link className="wiki-hero-patch-notes" to={href(notesPath)}>
-      {compact
-        ? wikiText(locale, "Xem ghi chú", "Read the notes")
-        : wikiText(locale, "Xem ghi chú đầy đủ", "Read the full notes")}
+      {wikiText(locale, "Xem ghi chú đầy đủ", "Read the full notes")}
       <WikiIcon name="arrow" size={16} />
     </Link>
   )
@@ -55,7 +53,8 @@ export const HeroPatchBoard = memo(function HeroPatchBoard({
 
   return (
     <section className="wiki-hero-patch" aria-labelledby={titleId} aria-busy={pending || undefined}>
-      <header className="wiki-hero-patch-head">
+      {/* On a phone the version's own line stands right above (VersionHead), so the title is for screen readers. */}
+      <header className={compact ? "sr-only" : "wiki-hero-patch-head"}>
         <h2 id={titleId}>
           <PatchChangesTitle />
         </h2>

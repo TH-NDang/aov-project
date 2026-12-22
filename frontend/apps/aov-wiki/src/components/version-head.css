@@ -1,0 +1,19 @@
+.wiki-version-head {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.wiki-version-head-notes {
+  display: inline-flex;
+  min-height: 40px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--aov-text);
+  font: var(--wiki-type-meta);
+  font-weight: 600;
+  text-decoration: none;
+}

@@ -2,9 +2,9 @@ import { type CSSProperties } from "react"
 import { useLocation, useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiFilterBarWaiting } from "../../../components/wiki-filter-bar"
+import { VersionHead } from "../../../components/version-head"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
-import { CatalogCount } from "../../../layout/catalog-count"
 import { CatalogHeading } from "../../../layout/catalog-heading"
 import { HeroDetailLayout } from "../../../layout/wiki-library-layout"
 import { heroAppearance } from "../model/hero-appearance"
@@ -62,7 +62,6 @@ export function HeroDirectoryLoading() {
   const [searchParams] = useSearchParams()
   const compact = usePageLayout() === "compact"
   const filtered = ["role", "position", "difficulty", "changed"].some((key) => searchParams.has(key))
-  const picker = <WikiVersionPicker appearance="pill" />
   const heading = (
     <h2>{filtered ? wikiText(locale, "Kết quả", "Results") : wikiText(locale, "Tất cả tướng", "All heroes")}</h2>
   )
@@ -85,9 +84,9 @@ export function HeroDirectoryLoading() {
   return (
     <div className="wiki-hero-directory">
       {compact ? (
-        <CatalogCount unit={wikiText(locale, "tướng", "heroes")} version={picker} />
+        <VersionHead />
       ) : (
-        <CatalogHeading title={wikiText(locale, "Tướng", "Heroes")} action={picker} />
+        <CatalogHeading title={wikiText(locale, "Tướng", "Heroes")} action={<WikiVersionPicker appearance="pill" />} />
       )}
       <HeroPatchBoard entries={[]} pending />
       <section className="wiki-hero-library">

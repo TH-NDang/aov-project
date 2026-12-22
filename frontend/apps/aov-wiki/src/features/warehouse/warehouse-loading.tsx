@@ -6,6 +6,7 @@ import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { warehouseKind, type WarehouseKind } from "../../lib/warehouse-types"
 import { SECTION_NAMES } from "../../lib/wiki-sections"
 import { ItemGroupsWaiting } from "./item-groups"
+import { VersionHead } from "../../components/version-head"
 import { WarehouseHeading } from "./warehouse-heading"
 
 /** How many placeholders stand in for each catalog, close to what its first screen holds. */
@@ -62,9 +63,10 @@ function ControlsWaiting({ kind }: { kind: WarehouseKind }) {
 export function WarehouseRouteLoading() {
   const kind = warehouseKind(useParams().tab ?? null)
   const { locale } = useWikiContext()
+  const wide = usePageLayout() === "wide"
   return (
     <div className={`wiki-warehouse-page wiki-warehouse-${kind}`} aria-busy="true">
-      <WarehouseHeading kind={kind} title={wikiText(locale, ...SECTION_NAMES[kind]!)} />
+      {wide ? <WarehouseHeading title={wikiText(locale, ...SECTION_NAMES[kind]!)} /> : <VersionHead />}
       <ControlsWaiting kind={kind} />
       <div className="wiki-warehouse-main">
         <WarehouseSkeleton kind={kind} />

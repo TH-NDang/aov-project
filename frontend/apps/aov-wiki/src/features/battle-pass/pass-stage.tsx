@@ -39,6 +39,14 @@ function rewardsOf(pass: BattlePass<SkinEntry>): Reward[] {
   return [...season, ...others.map((skin) => ({ level: null, prize: { kind: "skin" as const, skin } }))]
 }
 
+/** The artwork the pass opens on: its highest reward's, the one the pass is bought for, else that of any of its skins. */
+function sceneOf(rewards: Reward[], skins: readonly SkinEntry[]) {
+  const art = (skin: SkinEntry) => skin.art?.currentVersion?.url
+  const byLevel = [...rewards].sort((a, b) => (b.level ?? 0) - (a.level ?? 0))
+  const rewarded = byLevel.flatMap(({ prize }) => (prize.kind === "skin" ? [prize.skin] : []))
+  return [...rewarded, ...skins].map(art).find(Boolean)
+}
+
 /**
  * One reward of a pass as a tall card: a skin's portrait with its name over its foot and the hero under it, opening the
  * skin viewer. A hero given as a reward links to its page; a skin the Wiki does not have yet shows its hero's face in a
@@ -135,10 +143,10 @@ function RewardCard({
 }
 
 /** A row that scrolls sideways: drags with the mouse, snaps to its cards. */
-function Rail({ className, children }: { className: string; children: ReactNode }) {
+function Rail({ className, count, children }: { className: string; count?: number; children: ReactNode }) {
   const drag = useDragScroll<HTMLElement>("horizontal")
   return (
-    <SlideRow as="ul" trackRef={drag.ref} row={{ className, ...drag.handlers }}>
+    <SlideRow as="ul" trackRef={drag.ref} row={{ className, "data-count": count === undefined ? undefined : String(count), ...drag.handlers }}>
       {children}
     </SlideRow>
   )
@@ -174,8 +182,7 @@ export function PassStage({
   const rewards = rewardsOf(pass)
   const note = PASS_NOTES[pass.number]
   const [lead, ...rest] = pass.videos
-  const backdrop = pass.skins.find((skin) => skin.art?.currentVersion?.url)?.art?.currentVersion?.url
-  const count = pass.videos.length + pass.shorts.length
+  const scene = sceneOf(rewards, pass.skins)
   const step = (to: BattlePass<SkinEntry> | undefined, label: string, icon: "chevronLeft" | "chevronRight") =>
     to === undefined ? (
       <span className="wiki-pass-step" aria-hidden="true">
@@ -197,10 +204,12 @@ export function PassStage({
 
   return (
     <section className="wiki-pass-stage" aria-labelledby="wiki-pass-stage-title" data-pass={pass.number}>
-      <div className="wiki-pass-stage-backdrop" aria-hidden="true">
-        {backdrop && <WikiImage key={backdrop} frameWidth={1100} src={backdrop} alt="" placeholder={false} />}
-      </div>
-      <header className="wiki-pass-stage-head">
+      <header className="wiki-pass-stage-head" data-scene={scene ? "" : undefined}>
+        {scene && (
+          <div className="wiki-pass-scene" aria-hidden="true">
+            <WikiImage key={scene} frameWidth={768} src={scene} alt="" placeholder={false} />
+          </div>
+        )}
         {/* Which pass is read comes before the pass itself: over it on a phone, at the end of its line on a wide page. */}
         <nav className="wiki-pass-steps" aria-label={text("Mùa trước và sau", "Previous and next pass")}>
           {step(older, text("Sổ sứ mệnh", "Battle Pass"), "chevronLeft")}
@@ -239,8 +248,6 @@ export function PassStage({
                     </WikiTip>
                   ),
                 },
-              count > 0 && { key: "videos", label: text("Video", "Videos"), value: count },
-              pass.skins.length > 0 && { key: "skins", label: text("Trang phục", "Skins"), value: pass.skins.length },
             ]}
           />
           {note && <p className="wiki-pass-note">{text(note[0], note[1])}</p>}
@@ -255,7 +262,7 @@ export function PassStage({
       <div className="wiki-pass-stage-body" data-lead={lead && rewards.length ? "video" : undefined}>
         {rewards.length > 0 && (
           <div className="wiki-pass-rewards">
-            <Rail className="wiki-pass-reward-row">
+            <Rail className="wiki-pass-reward-row" count={rewards.length}>
               {rewards.map((reward, index) => (
                 <li key={index}>
                   <RewardCard

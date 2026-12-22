@@ -170,9 +170,4 @@
   .wiki-changes-track::-webkit-scrollbar {
     display: none;
   }
-  /* The link to the notes closes the row, after the last chip. */
-  .wiki-changes-notes {
-    min-height: 40px;
-    margin-left: 8px;
-  }
 }

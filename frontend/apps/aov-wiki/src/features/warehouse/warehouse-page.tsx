@@ -25,7 +25,8 @@ import {
   type WarehouseKind,
 } from "../../lib/warehouse-types"
 import "./warehouse-page.css"
-import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
+import { useWikiContext, useWikiText, wikiText, type WikiPatch } from "../../context/wiki-context"
+import { VersionHead } from "../../components/version-head"
 import { WikiVersionPicker } from "../../components/wiki-version-picker"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { notFoundMeta, warehouseEntryMeta } from "../../lib/seo/page-meta"
@@ -236,31 +237,31 @@ export default function WarehousePage() {
     })
   }
 
-  const version = (
-    <WikiVersionPicker
-      changedVariants={changes.changedVariants}
-      appearance="pill"
-      optionDetail={(patch) => <VersionTally kind={kind} variantId={patch.id} />}
-    />
-  )
+  const versions = {
+    changedVariants: changes.changedVariants,
+    optionDetail: (patch: WikiPatch) => <VersionTally kind={kind} variantId={patch.id} />,
+  }
   const scoped = !!(scope.seasonId || scope.patchVariantId) && !scope.includeUnscoped
 
   return (
     <PublishedWarehouseView entries={entries} groups={groups} kind={kind}>
       <div className={`wiki-warehouse-page wiki-warehouse-${kind}`}>
-        <WarehouseHeading
-          kind={kind}
-          title={sectionName}
-          entryOpen={!!selectedEntry}
-          count={reading ? undefined : entries.length}
-          version={version}
-          tools={kind === "arcana" && <ArcanaColors group={group} params={params} onFilters={changeFilters} />}
-          filter={
-            kind === "arcana" && (
-              <ArcanaStatFilter entries={entries} group={group} params={params} onFilters={changeFilters} />
-            )
-          }
-        />
+        {wide ? (
+          <WarehouseHeading
+            title={sectionName}
+            entryOpen={!!selectedEntry}
+            count={reading ? undefined : entries.length}
+            version={<WikiVersionPicker {...versions} appearance="pill" />}
+            tools={kind === "arcana" && <ArcanaColors group={group} params={params} onFilters={changeFilters} />}
+            filter={
+              kind === "arcana" && (
+                <ArcanaStatFilter entries={entries} group={group} params={params} onFilters={changeFilters} />
+              )
+            }
+          />
+        ) : (
+          <VersionHead {...versions} />
+        )}
         {/* The version leads, what it changed follows, then the filters right above the list they narrow. */}
         <PatchChangesRow
           entries={[...subjects.values()]}

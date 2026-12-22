@@ -3,6 +3,7 @@ import { useMemo, useRef } from "react"
 import { useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { VersionHead } from "../../../components/version-head"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import {
@@ -17,7 +18,6 @@ import { changedHeroArt } from "../../../lib/published-change-subjects"
 import { testNotesPlace } from "../../../lib/test-build"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { HeroFilterChips } from "../../../components/hero-filter-chips"
-import { CatalogCount } from "../../../layout/catalog-count"
 import { CatalogHeading } from "../../../layout/catalog-heading"
 import { HeroGridSkeleton } from "../components/hero-loading"
 import { HeroLetterRail } from "../components/hero-letter-rail"
@@ -135,7 +135,6 @@ export function HeroDirectory() {
     toggle: (value: string) => toggleFilter(group.key, value, group.selected as readonly string[]),
   }))
   const filtersLabel = wikiText(locale, "Bộ lọc tướng", "Hero filters")
-  const picker = <WikiVersionPicker changedVariants={changes.changedVariants} appearance="pill" />
   const found = visibleHeroes.length
   const letters =
     layout === "compact" && library.sort === "name" && !hasFilters
@@ -167,9 +166,12 @@ export function HeroDirectory() {
   return (
     <div className="wiki-hero-directory">
       {layout === "compact" ? (
-        <CatalogCount count={heroes.length} unit={wikiText(locale, "tướng", "heroes")} version={picker} />
+        <VersionHead changedVariants={changes.changedVariants} />
       ) : (
-        <CatalogHeading title={wikiText(locale, "Tướng", "Heroes")} action={picker} />
+        <CatalogHeading
+          title={wikiText(locale, "Tướng", "Heroes")}
+          action={<WikiVersionPicker changedVariants={changes.changedVariants} appearance="pill" />}
+        />
       )}
       {/*
        * The version leads, on the page's first line. What it changed comes next and stays whole: it is the version's
@@ -187,11 +189,10 @@ export function HeroDirectory() {
       <section id={LIBRARY_ID} className="wiki-hero-library" aria-labelledby="wiki-hero-list-title">
         {layout === "compact" ? (
           <>
-            {/* The page's first line counts every hero, so only a filtered list counts its own; the way back to every
-                hero and the orders are in the bar under it. */}
+            {/* The way back to every hero and the orders are in the bar under it. */}
             <header className="wiki-hero-list-head">
               <h2 id="wiki-hero-list-title">{title}</h2>
-              {hasFilters && count && <small role="status">{count}</small>}
+              {count !== undefined && count !== null && <small role="status">{count}</small>}
             </header>
             <span ref={pinned.marker} className="wiki-hero-list-marker" aria-hidden="true" />
             <HeroFilterBar
