@@ -1,6 +1,7 @@
 /*
  * Two pictures of one scene laid one over the other. The top one is cut at `--cut` from the left; a light line with a
- * round grip marks the cut. A see-through range input over the whole picture takes the drag and the arrow keys.
+ * round grip marks the cut. A see-through range input over the whole picture takes the drag and the arrow keys. The
+ * two names stand under the picture, left and right, never on it.
  */
 .wiki-picture-compare {
   display: grid;
@@ -54,25 +55,16 @@
     var(--aov-text);
   box-shadow: 0 2px 8px rgb(0 0 0 / 50%);
 }
-.wiki-picture-compare-name {
+.wiki-picture-compare-names {
   font: 600 0.75rem/1.125rem var(--wiki-font-reading);
-  position: absolute;
-  bottom: 8px;
-  max-width: 45%;
-  overflow: hidden;
-  border-radius: var(--aov-radius-pill);
-  padding: 2px 9px;
-  background: rgb(10 12 16 / 72%);
-  color: var(--aov-text);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px;
+  color: var(--aov-text-soft);
 }
-.wiki-picture-compare-name[data-at="start"] {
-  left: 8px;
-}
-.wiki-picture-compare-name[data-at="end"] {
-  right: 8px;
+.wiki-picture-compare-names span:last-child {
+  text-align: right;
 }
 .wiki-picture-compare-stage input {
   position: absolute;

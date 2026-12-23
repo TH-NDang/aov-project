@@ -1,6 +1,6 @@
 /*
  * The pictures of a setting: the game's screens in a dark well with the game's words under them, and the options
- * that have a picture as museum pieces, each picture over a small label plate. On phones the option pictures line up
+ * that have a picture as museum pieces, each picture with a small label plate under it, never on it. On phones the option pictures line up
  * in a row to swipe through.
  */
 .wiki-setting-art {
@@ -67,19 +67,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 8px;
-  margin: -22px 10px 0;
-  position: relative;
   border-radius: var(--aov-radius-media);
   padding: 7px 12px;
   background: var(--aov-wiki-panel-high);
-  box-shadow:
-    inset 0 0 0 1px var(--aov-wiki-line),
-    0 6px 14px rgb(0 0 0 / 35%);
+  box-shadow: inset 0 0 0 1px var(--aov-wiki-line);
 }
 .wiki-picture-plates li[data-default] .wiki-picture-plate {
-  box-shadow:
-    inset 0 0 0 1px var(--aov-text-soft),
-    0 6px 14px rgb(0 0 0 / 35%);
+  box-shadow: inset 0 0 0 1px var(--aov-text-soft);
 }
 .wiki-picture-plate strong {
   font: var(--wiki-type-entry);

@@ -46,8 +46,8 @@ export function SettingPictures({ pictures }: { pictures: readonly SettingPictur
 }
 
 /**
- * Options that have a picture, each as a picture over a label plate with the option's name, the game's small line
- * and marks, then what the game says of it.
+ * Options that have a picture, each as the picture with a label plate under it (the option's name, the game's small
+ * line and marks), then what the game says of it.
  */
 export function PicturePlates({ options }: { options: readonly (SettingOption & { picture: SettingPicture })[] }) {
   const text = useWikiText()

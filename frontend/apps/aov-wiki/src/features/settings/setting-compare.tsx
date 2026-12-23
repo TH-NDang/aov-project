@@ -15,8 +15,8 @@ export const canCompare = (pair: readonly ComparePart[]) =>
 
 /**
  * Two pictures of the same scene, one over the other, with a line between them: the first shows left of the line,
- * the second right of it. Dragging anywhere on the pictures, or the arrow keys, moves the line; each side keeps its
- * name in a corner.
+ * the second right of it. Dragging anywhere on the pictures, or the arrow keys, moves the line. The two names sit in
+ * a row under the pictures, each under its side, so nothing covers the game's screen.
  */
 export function PictureCompare({ pair, caption }: { pair: readonly [ComparePart, ComparePart]; caption?: Words }) {
   const text = useWikiText()
@@ -37,12 +37,6 @@ export function PictureCompare({ pair, caption }: { pair: readonly [ComparePart,
         <span className="wiki-picture-compare-line" aria-hidden="true">
           <i />
         </span>
-        <span className="wiki-picture-compare-name" data-at="start" aria-hidden="true">
-          {firstName}
-        </span>
-        <span className="wiki-picture-compare-name" data-at="end" aria-hidden="true">
-          {secondName}
-        </span>
         <input
           type="range"
           min={0}
@@ -52,6 +46,10 @@ export function PictureCompare({ pair, caption }: { pair: readonly [ComparePart,
           aria-label={text(`So sánh ${firstName} với ${secondName}`, `Compare ${firstName} with ${secondName}`)}
           aria-valuetext={`${cut}% ${firstName}`}
         />
+      </div>
+      <div className="wiki-picture-compare-names" aria-hidden="true">
+        <span>{firstName}</span>
+        <span>{secondName}</span>
       </div>
       {caption && <figcaption>{text(...caption)}</figcaption>}
     </figure>
