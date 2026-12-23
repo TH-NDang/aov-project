@@ -2,7 +2,7 @@
 // them), about as large as in the game. Sizes are in percent of the map.
 
 import { bead, crystal } from "./masonry.ts"
-import { bent, newMesh, PAINT, sheet, spike, spun, web, type Color, type Look, type Mesh, type Vec } from "./mesh.ts"
+import { bent, newMesh, PAINT, sheet, spike, web, type Color, type Look, type Mesh, type Vec } from "./mesh.ts"
 import { crab, firefly, frog, lizard, monkey, plated, rabbit } from "./beasts.ts"
 import { GIANTS } from "./giants.ts"
 import { blueGolem, nest, redGolem } from "./golems.ts"
@@ -125,120 +125,6 @@ function rosette(mesh: Mesh, wide: number, color: Color, count: number) {
   }
 }
 
-/** The soldiers of a wave: with a shield, with a gun, and on the cart that breaks towers. */
-function soldier(kind: "shield" | "gun" | "cart", side: "blue" | "red") {
-  const mesh = newMesh()
-  const cloth: Color = side === "blue" ? [78, 160, 236] : [232, 88, 66]
-  const deep: Color = side === "blue" ? [46, 108, 186] : [172, 54, 48]
-  const metal: Color = [212, 214, 216]
-  const y = kind === "cart" ? -0.35 : 0
-  sculpt(
-    mesh,
-    [
-      { from: [0, y, 0.2], to: [0, y, 0.72], size: [0.3, 0.2], color: deep },
-      { from: [0, y + 0.03, 0.98], size: 0.21, color: cloth },
-      { from: [0, y - 0.12, 1.12], to: [0, y - 0.24, 1.3], size: [0.13, 0.03], color: cloth },
-      ...pair({ from: [0.22, y + 0.03, 0.68], to: [0.32, y + 0.26, 0.52], size: [0.09, 0.08], color: cloth }),
-    ],
-    { melt: 0.09, cell: 0.06 },
-  )
-  bead(mesh, [0, y + 0.17, 0.97], [0.13, 0.09, 0.1], { color: [40, 34, 44] }, 1)
-  // The pale edge of the hood and the straps over the chest.
-  bent(
-    mesh,
-    [
-      [-0.17, y + 0.12, 0.82],
-      [-0.19, y + 0.16, 1.02],
-      [0, y + 0.17, 1.17],
-      [0.19, y + 0.16, 1.02],
-      [0.17, y + 0.12, 0.82],
-    ],
-    () => 0.035,
-    { color: metal },
-    5,
-    12,
-  )
-  bent(
-    mesh,
-    [
-      [-0.24, y + 0.06, 0.74],
-      [0, y + 0.25, 0.62],
-      [0.25, y + 0.1, 0.42],
-    ],
-    () => 0.045,
-    { color: [236, 226, 206] },
-    5,
-    8,
-  )
-  eyes(mesh, [0.055, y + 0.25, 0.98], 0.028, side === "blue" ? [150, 226, 255] : [255, 206, 120], 1)
-  if (kind === "shield") {
-    spun(
-      mesh,
-      [-0.3, 0.32, 0.36],
-      [
-        [0.02, 0],
-        [0.24, 0.12],
-        [0.26, 0.3],
-        [0.02, 0.52],
-      ],
-      9,
-      { color: metal, paint: flat },
-    )
-    bead(mesh, [-0.3, 0.52, 0.62], 0.09, { color: cloth, glow: 0.3 }, 1)
-    spike(mesh, [0.34, 0.28, 0.5], [0.42, 0.82, 0.86], 0.08, { color: metal, paint: flat }, 4)
-  } else if (kind === "gun") {
-    bent(
-      mesh,
-      [
-        [0.12, 0.2, 0.58],
-        [0.12, 0.62, 0.58],
-      ],
-      () => 0.12,
-      { color: cloth },
-      8,
-      3,
-    )
-    bent(
-      mesh,
-      [
-        [0.12, 0.6, 0.58],
-        [0.12, 0.82, 0.58],
-      ],
-      (share) => 0.09 + share * 0.03,
-      { color: metal },
-      8,
-      3,
-    )
-  } else {
-    sheet(
-      mesh,
-      [
-        [0, -0.75, 0.3],
-        [0, 0.1, 0.42],
-        [0, 1.15, 0.34],
-      ],
-      (share) => 0.4 * (1 - share ** 2.4) + 0.02,
-      [1, 0, 0],
-      { color: metal, paint: flat },
-      { steps: 7, cup: 0.45, thick: 0.1 },
-    )
-    sheet(
-      mesh,
-      [
-        [0, -0.1, 0.62],
-        [0, 0.6, 0.6],
-        [0, 1.25, 0.46],
-      ],
-      (share) => 0.24 * (1 - share) + 0.01,
-      [1, 0, 0],
-      { color: cloth, paint: flat },
-      { steps: 5, cup: -0.6 },
-    )
-    for (const x of [-0.36, 0.36]) bead(mesh, [x, 0, 0.2], [0.07, 0.2, 0.2], { color: [92, 84, 88] }, 1)
-  }
-  return mesh
-}
-
 export const CREATURES = {
   ...GIANTS,
   blueGiant: blueGolem,
@@ -257,10 +143,4 @@ export const CREATURES = {
   spiritLight: () => spiritEye(null),
   heal: () => heal([34, 116, 112]),
   healLight: () => heal(null),
-  blueShield: () => soldier("shield", "blue"),
-  blueGun: () => soldier("gun", "blue"),
-  blueCart: () => soldier("cart", "blue"),
-  redShield: () => soldier("shield", "red"),
-  redGun: () => soldier("gun", "red"),
-  redCart: () => soldier("cart", "red"),
 }

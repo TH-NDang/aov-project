@@ -5,6 +5,7 @@ import { buildModel } from "../src/features/modes/map/relief/model/build-model.t
 import { castOf, giantOf, isModelled } from "../src/features/modes/map/relief/model/cast.ts"
 import { BUILDINGS } from "../src/features/modes/map/relief/model/buildings.ts"
 import { CREATURES } from "../src/features/modes/map/relief/model/creatures.ts"
+import { buildSoldiers } from "../src/features/modes/map/relief/model/soldiers.ts"
 import { buildFields, readField } from "../src/features/modes/map/relief/model/fields.ts"
 import { heightAt, levelled } from "../src/features/modes/map/relief/relief-ground.ts"
 
@@ -106,19 +107,56 @@ test("the model puts a figure on every place and packs it for the graphics card"
       ],
     }),
   )
-  const added = ["blueTower", "redTower"] as const
+  // The ground is the same: what can come and go is packed apart from it, each round its own foot.
+  assert.equal(full.things.triangles.length, bare.things.triangles.length)
   const figures = { ...BUILDINGS, ...CREATURES }
-  const expected = added.reduce((sum, name) => sum + figures[name]().triangles.length, 0)
-  assert.equal(full.things.triangles.length - bare.things.triangles.length, expected)
-  assert.equal(full.things.points.byteLength % 20, 0)
-  const count = full.things.points.byteLength / 20
-  assert.ok(full.things.triangles.every((at) => at < count))
-  // The monsters of the pits change through the match, so they are packed apart from what stays.
+  const packed = new Map(full.figures.map(({ key, things }) => [key, things]))
+  assert.equal(packed.get("caesar")!.triangles.length, figures.caesar().triangles.length)
   assert.deepEqual(
-    full.giants.map(({ code, things }) => [code, things.triangles.length]),
-    [["caesar", figures.caesar().triangles.length]],
+    full.settled.map(({ ref, tower, key }) => [ref, tower, packed.get(key)!.triangles.length]),
+    [
+      ["tru-ngoai.xanh-giua", true, figures.blueTower().triangles.length],
+      ["tru-ngoai.do-giua", true, figures.redTower().triangles.length],
+    ],
   )
-  assert.deepEqual(bare.giants, [])
+  for (const { points, triangles } of packed.values()) {
+    assert.equal(points.byteLength % 20, 0)
+    assert.ok(triangles.every((at) => at < points.byteLength / 20))
+  }
+  assert.deepEqual(bare.figures, [])
+})
+
+test("the towers of a side share one figure", () => {
+  const { figures, settled } = buildModel(
+    map({
+      objects: [
+        object("tru-ngoai", {
+          category: "STRUCTURE",
+          glyph: "TOWER",
+          positions: [
+            { key: "a", side: "BLUE", x: 39, y: 58 },
+            { key: "b", side: "BLUE", x: 20, y: 80 },
+          ],
+        }),
+      ],
+    }),
+  )
+  assert.equal(settled.length, 2)
+  assert.equal(figures.length, 1)
+})
+
+test("both sides have a figure for every kind of soldier and for a fallen tower", () => {
+  const soldiers = buildSoldiers()
+  const kinds = (side: string) => soldiers.filter(({ key }) => key.endsWith(side)).map(({ key }) => key.split(".")[0])
+  assert.deepEqual(kinds(".blue"), kinds(".red"))
+  assert.ok(kinds(".blue").includes("linh-sieu-cap-cuong-hoa"))
+  assert.ok(kinds(".blue").includes("ruin"))
+  for (const { key, things } of soldiers) {
+    const count = things.points.byteLength / 20
+    assert.ok(things.triangles.length > 0 && things.triangles.every((at) => at < count), key)
+    // Up to two hundred of them are drawn at once.
+    assert.ok(things.triangles.length / 3 < 2600, `${key} is light: ${things.triangles.length / 3}`)
+  }
 })
 
 test("a model on the pictured ground of the game builds only what stands on it", () => {
@@ -136,9 +174,14 @@ test("a model on the pictured ground of the game builds only what stands on it",
   ]
   const terrain = [{ kind: "WALL" as const, outline: square(30, 30, 3) }]
   const heights = { size: 2, margin: 9, values: new Float32Array([1, 1, 1, 1]) }
-  const { drawn, things } = buildModel(map({ terrain, objects }), heights)
+  const { drawn, things, settled, figures } = buildModel(map({ terrain, objects }), heights)
   assert.equal(drawn, null)
-  assert.equal(things.triangles.length, BUILDINGS.blueTower().triangles.length)
+  assert.equal(things.triangles.length, 0)
+  assert.deepEqual(
+    settled.map(({ ref }) => ref),
+    ["tru-ngoai.xanh"],
+  )
+  assert.equal(figures[0]!.things.triangles.length, BUILDINGS.blueTower().triangles.length)
 })
 
 test("the ground under a building of our own lies flat where the picture had one", () => {

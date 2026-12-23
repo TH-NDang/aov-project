@@ -24,6 +24,10 @@ export interface Cast {
 /** Which way the lane runs from a building of the red side towards the blue base, in degrees round its foot. */
 export const laneFrom = (x: number, y: number) => (x > 92 ? 90 : y < 8 ? 180 : 135)
 
+/**
+ * The monsters of a camp are turned as the game's own close shots show them. The two halves of the map mirror each other,
+ * but their monsters do not: each side has an angle of its own.
+ */
 const STAGE: Record<string, (red: boolean) => Cast[]> = {
   "tru-trong": (red) => [red ? { figure: "redTower", down: "lane", size: 1.08 } : { figure: "blueTower" }],
   "tru-giua": (red) => [red ? { figure: "redTower", down: "lane", size: 1.08 } : { figure: "blueTower" }],
@@ -33,18 +37,18 @@ const STAGE: Record<string, (red: boolean) => Cast[]> = {
 
   "khong-lo-thuat-si": (red) => [
     { figure: "blueNest", turn: red ? 180 : 0, painted: true },
-    { figure: "blueGiant", turn: red ? -122 : 58, size: 0.8 },
+    { figure: "blueGiant", turn: red ? -55 : 58, size: 0.8 },
   ],
   "khong-lo-luc-si": (red) => [
     { figure: "redNest", turn: red ? 180 : 0, painted: true },
-    { figure: "redGiant", turn: red ? -145 : 35, size: 0.86 },
+    { figure: "redGiant", turn: red ? -138 : 40, size: 0.86 },
   ],
-  "khi-ba-tieu": (red) => [{ figure: "monkey", size: 0.62, turn: red ? -68 : 112 }],
-  "tho-nhay-nhot": (red) => [{ figure: "rabbit", size: 0.7, turn: red ? 142 : -38 }],
-  "ech-xanh": (red) => [{ figure: "frog", size: 0.8, turn: red ? -125 : 55 }],
-  "than-lan-da-quang": (red) => [{ figure: "lizard", size: 0.66, turn: red ? 145 : -35 }],
-  "cua-ky-cuc": (red) => [{ figure: "crab", size: 0.62, turn: red ? 68 : -112 }],
-  "linh-quy": (red) => [{ figure: "plated", size: 0.8, turn: red ? -128 : 52 }],
+  "khi-ba-tieu": (red) => [{ figure: "monkey", size: 0.62, turn: red ? -38 : 95 }],
+  "tho-nhay-nhot": (red) => [{ figure: "rabbit", size: 0.7, turn: red ? 146 : -42 }],
+  "ech-xanh": (red) => [{ figure: "frog", size: 0.8, turn: red ? -80 : 76 }],
+  "than-lan-da-quang": (red) => [{ figure: "lizard", size: 0.66, turn: red ? 171 : -43 }],
+  "cua-ky-cuc": (red) => [{ figure: "crab", size: 0.62, turn: red ? 42 : -64 }],
+  "linh-quy": (red) => [{ figure: "plated", size: 0.8, turn: red ? -93 : 52 }],
   "bo-anh-sang": (red) => [{ figure: "firefly", size: 0.62, turn: red ? -110 : 70 }],
   "rong-tieu-lam": () => [{ figure: "hatchling", painted: true }],
   "cong-dich-chuyen": () => [{ figure: "gate", size: 1.2, turn: -45, painted: true }],

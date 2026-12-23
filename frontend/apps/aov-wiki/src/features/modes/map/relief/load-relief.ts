@@ -52,6 +52,8 @@ async function readBare(code: string, content: MapContent, signal: AbortSignal) 
   return { relief, heights, ground: buildGround(heights, relief.pictures[0]!.camera), pictures }
 }
 
+const loadSoldiers = () => import("./model/soldiers").then(({ buildSoldiers }) => buildSoldiers())
+
 /**
  * Loads what a look needs and sets it up on the canvas; null when this browser cannot draw it. `changed` hears that a
  * picture which was still on its way has come, so the board draws again.
@@ -66,8 +68,9 @@ export async function loadRelief(
 ): Promise<ReliefRenderer | null> {
   if (look === "photo" && content.relief) {
     const { relief } = content
-    const [{ createPhotoRenderer }, { buildGround, readHeights }, ...pictures] = await Promise.all([
+    const [{ createPhotoRenderer }, soldiers, { buildGround, readHeights }, ...pictures] = await Promise.all([
       import("./photo-gl"),
+      loadSoldiers(),
       import("./relief-ground"),
       ...relief.pictures.slice(0, 2).flatMap(({ assetId }) => (assetId ? [readPicture(code, assetId, signal)] : [])),
     ])
@@ -75,16 +78,17 @@ export async function loadRelief(
     if (!heights || signal.aborted) return null
     const ground = buildGround(heights, relief.pictures[0]!.camera)
     const readFigure = (assetId: string) => readPicture(code, assetId, signal)
-    return createPhotoRenderer(canvas, content, relief, heights, ground, pictures, readFigure, changed)
+    return createPhotoRenderer(canvas, content, relief, heights, ground, pictures, soldiers, readFigure, changed)
   }
   if (look === "model") {
-    const [{ createModelRenderer }, { loadModel }, bare] = await Promise.all([
+    const [{ createModelRenderer }, soldiers, { loadModel }, bare] = await Promise.all([
       import("./model/model-gl"),
+      loadSoldiers(),
       import("./model/load-model"),
       readBare(code, content, signal).catch(() => null),
     ])
     const model = await loadModel(content, bare?.heights ?? null, signal)
-    return model && !signal.aborted ? createModelRenderer(canvas, content, model, bare) : null
+    return model && !signal.aborted ? createModelRenderer(canvas, content, model, soldiers, bare) : null
   }
   return null
 }

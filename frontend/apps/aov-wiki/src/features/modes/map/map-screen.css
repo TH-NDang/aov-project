@@ -38,6 +38,15 @@
   position: relative;
   --board-height: max(420px, min(64vw, 820px, calc(100dvh - 268px)));
 }
+/* The soldiers take a row of their own under it, and the stage keeps its height. */
+@media (min-width: 900px) {
+  .wiki-map-stage[data-waves] {
+    --waves-height: 54px;
+  }
+  .wiki-map-stage[data-waves] .wiki-map-stage-board {
+    --board-height: max(420px, min(64vw, 820px, calc(100dvh - 268px)) - var(--waves-height));
+  }
+}
 
 /* ---------- How the board is drawn, at the end of the page's name; and the words of an open mark ---------- */
 .wiki-map-looks {

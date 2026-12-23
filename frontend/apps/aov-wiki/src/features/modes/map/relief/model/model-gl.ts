@@ -11,11 +11,14 @@ import {
   type ReliefRenderer,
   type StandingFigure,
 } from "../gl-kit"
+import { createCrowd } from "../crowd-gl"
 import { heightAt, type Ground, type Heights } from "../relief-ground"
 import { eyeOf, type Matrix } from "../relief-view"
 import { groundHeight, MARGIN, readField } from "./fields"
-import type { Model, Things } from "./build-model"
+import type { Model, Settled } from "./build-model"
 import { unit, type Vec } from "./mesh"
+import type { SoldierFigure } from "./soldiers"
+import type { Things } from "./things"
 import {
   LAND_FRAGMENT,
   LAND_VERTEX,
@@ -33,6 +36,14 @@ const SUN: Vec = unit([-0.62, 0.16, 0.92])
 const SHADOW_SIDE = 4096
 /** How far a big monster of the model reaches up the screen from its spot, in map units, from any side. */
 const GIANT_HEAD = 6.5
+
+/** How far down a tower goes when it falls, in map units: its whole height. */
+const TOWER = 7
+
+/** A figure of the model in its place, named by its key. */
+interface Upright extends StandingFigure {
+  sunk?: number
+}
 
 /** Where the river's water stands. */
 const WATER = -0.24
@@ -59,7 +70,6 @@ export interface Pictured {
   relief: MapRelief
   heights: Heights
   ground: Ground
-
   pictures: readonly TexImageSource[]
 }
 
@@ -70,7 +80,8 @@ export interface Pictured {
 export function createModelRenderer(
   canvas: HTMLCanvasElement,
   content: MapContent,
-  { drawn, things, giants }: Model,
+  { drawn, things, figures, settled }: Model,
+  soldiers: readonly SoldierFigure[],
   pictured?: Pictured | null,
 ): ReliefRenderer | null {
   const gl = openCanvas(canvas)
@@ -129,15 +140,12 @@ export function createModelRenderer(
     return { lit, dark, count: triangles.length }
   }
   const fixed = upload(things)
-  const monsters = new Map(giants.map((giant) => [giant.code, upload(giant.things)]))
-  const footOf = ({ x, y }: StandingFigure): Vec => {
-    const high = pictured
-      ? heightAt(pictured.heights, x, y)
-      : drawn
-        ? groundHeight(readField(drawn.fields, "ground", 0, x, y))
-        : 0
-    return [x, y, Math.max(-0.25, high)]
-  }
+  const uploaded = new Map(figures.map((figure) => [figure.key, upload(figure.things)]))
+  const highAt = (x: number, y: number) =>
+    pictured ? heightAt(pictured.heights, x, y) : drawn ? groundHeight(readField(drawn.fields, "ground", 0, x, y)) : 0
+  /** Where a figure stands; a tower that falls goes down into the ground. */
+  const footOf = ({ x, y, sunk = 0 }: Upright): Vec => [x, y, Math.max(-0.25, highAt(x, y)) - sunk]
+  const crowd = createCrowd(gl, content, soldiers, highAt)
 
   const field = (unitAt: number, size: number, values: Float32Array) => {
     gl.activeTexture(gl.TEXTURE0 + unitAt)
@@ -156,8 +164,7 @@ export function createModelRenderer(
   }
   const lit = pictureTexture(gl, 2, null)
 
-  // The shadows are drawn again only when another monster comes to stand.
-
+  // The shadows are drawn again only when a tower or a monster comes or goes.
   const fromSun = sunMatrix()
   const side = Math.min(SHADOW_SIDE, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number)
   gl.activeTexture(gl.TEXTURE3)
@@ -176,9 +183,14 @@ export function createModelRenderer(
   gl.uniformMatrix4fv(gl.getUniformLocation(shadowProgram, "fromSun"), true, fromSun as number[])
   const shadowFoot = gl.getUniformLocation(shadowProgram, "foot")
   let standing: readonly StandingFigure[] = []
+  let left: ReadonlyMap<string, number> = new Map()
   let cast: string | null = null
-  const castShadows = () => {
-    const throwing = standing.filter(({ shown }) => shown > 0.3)
+  const upright = ({ key, x, y, ref, tower }: Settled): Upright => {
+    const shown = left.get(ref) ?? 1
+    return tower ? { code: key, x, y, shown: Math.ceil(shown), sunk: (1 - shown) * TOWER } : { code: key, x, y, shown }
+  }
+  const castShadows = (there: readonly Upright[]) => {
+    const throwing = there.filter(({ shown, sunk = 0 }) => shown > 0.3 && sunk < TOWER / 2)
     const now = throwing.map(({ code, x, y }) => `${code} ${x} ${y}`).join()
     if (now === cast) return
     cast = now
@@ -192,9 +204,9 @@ export function createModelRenderer(
     gl.bindVertexArray(fixed.dark)
     gl.drawElements(gl.TRIANGLES, fixed.count, gl.UNSIGNED_INT, 0)
     for (const figure of throwing) {
-      const monster = monsters.get(figure.code)
+      const monster = uploaded.get(figure.code)
       if (!monster) continue
-      gl.uniform3fv(shadowFoot, footOf(figure))
+      gl.uniform3fv(shadowFoot, footOf({ ...figure, sunk: 0 }))
       gl.bindVertexArray(monster.dark)
       gl.drawElements(gl.TRIANGLES, monster.count, gl.UNSIGNED_INT, 0)
     }
@@ -235,31 +247,32 @@ export function createModelRenderer(
   gl.clearColor(0, 0, 0, 0)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
-  const drawMonster = (figure: StandingFigure) => {
-    const monster = monsters.get(figure.code)
+  const drawFigure = (figure: Upright) => {
+    const monster = uploaded.get(figure.code)
     if (!monster) return
     gl.uniform3fv(at(thingProgram, "foot"), footOf(figure))
     gl.bindVertexArray(monster.lit)
     gl.drawElements(gl.TRIANGLES, monster.count, gl.UNSIGNED_INT, 0)
   }
   /** A monster that is not there for certain lets the ground through, but never its own far side. */
-  const drawFaint = (figure: StandingFigure) => {
+  const drawFaint = (figure: Upright) => {
     gl.useProgram(thingProgram)
     gl.colorMask(false, false, false, false)
-    drawMonster(figure)
+    drawFigure(figure)
     gl.colorMask(true, true, true, true)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA)
     gl.blendColor(0, 0, 0, figure.shown)
     gl.depthFunc(gl.LEQUAL)
-    drawMonster(figure)
+    drawFigure(figure)
     gl.depthFunc(gl.LESS)
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     gl.disable(gl.BLEND)
   }
 
-  const paint = (view: Matrix, behind: number, fade: number, figures: readonly StandingFigure[]) => {
-    castShadows()
+  const paint = (view: Matrix, behind: number, fade: number, monsters: readonly StandingFigure[]) => {
+    const there = [...settled.map(upright), ...monsters]
+    castShadows(there)
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     // What stands on the ground first: the ground behind it then costs nothing.
@@ -270,7 +283,7 @@ export function createModelRenderer(
     gl.uniform3f(at(thingProgram, "foot"), 0, 0, 0)
     gl.bindVertexArray(fixed.lit)
     gl.drawElements(gl.TRIANGLES, fixed.count, gl.UNSIGNED_INT, 0)
-    for (const figure of figures) if (figure.shown >= 1) drawMonster(figure)
+    for (const figure of there) if (figure.shown >= 1) drawFigure(figure)
     gl.useProgram(landProgram)
     gl.uniformMatrix4fv(at(landProgram, "view"), true, view as number[])
     gl.uniform1f(at(landProgram, "fade"), fade)
@@ -285,15 +298,21 @@ export function createModelRenderer(
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       gl.disable(gl.BLEND)
     }
-    for (const figure of figures) if (figure.shown > 0 && figure.shown < 1) drawFaint(figure)
+    crowd?.paint(view)
+    for (const figure of there) if (figure.shown > 0 && figure.shown < 1) drawFaint(figure)
   }
   return {
     margin,
     draw: (view, behind) => paint(view, behind, margin * (pictured ? 0.55 : 0.86), standing),
     headAt: () => GIANT_HEAD,
-    stand: (figures) => {
-      standing = figures
+    stand: (monsters) => {
+      standing = monsters
     },
+    thin: (next) => {
+      left = next
+      crowd?.fell(next)
+    },
+    march: (walkers, seconds) => crowd?.march(walkers, seconds),
     light: (picture) => lit && fillTexture(gl, 2, lit, picture),
     plan: (view, size) => snapshot(canvas, size, () => paint(view, 0, margin, [])),
     dispose: () => release(gl),

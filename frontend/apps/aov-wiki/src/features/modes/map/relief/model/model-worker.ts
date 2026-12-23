@@ -6,12 +6,17 @@ import { buildModel } from "./build-model"
 
 self.onmessage = ({ data }: MessageEvent<{ content: MapContent; heights: Heights | null }>) => {
   const model = buildModel(data.content, data.heights)
-  const { drawn, things, giants } = model
+  const { drawn, things, figures } = model
   const ground = drawn
     ? [drawn.fields.ground.buffer, drawn.fields.places.buffer, drawn.land.points.buffer, drawn.land.triangles.buffer]
     : []
-  const figures = [things, ...giants.map((giant) => giant.things)]
   self.postMessage(model, {
-    transfer: [...ground, ...figures.flatMap(({ points, triangles }) => [points, triangles.buffer])],
+    transfer: [
+      ...ground,
+      ...[things, ...figures.map((figure) => figure.things)].flatMap(({ points, triangles }) => [
+        points,
+        triangles.buffer,
+      ]),
+    ],
   })
 }

@@ -1,0 +1,247 @@
+/*
+ * The soldiers under the line of the match (map-waves.tsx): one row on wide screens, for which the board gives up as much
+ * of its height (map-screen.css). Phones add a line for each lane, its towers as hexagons, a cross where the two sides
+ * meet and under it what each side sends.
+ */
+.wiki-map-waves {
+  --blue: var(--aov-wiki-info);
+  --red: var(--aov-wiki-danger);
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-top: 1px solid var(--aov-line);
+  background: #10151f;
+  color: var(--aov-text);
+  cursor: auto;
+}
+.wiki-map-waves button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.wiki-map-waves button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}
+
+/* ---------- The ready situations ---------- */
+.wiki-map-waves-lost {
+  font: var(--wiki-type-category);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.wiki-map-waves-lost > div {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--aov-raised);
+}
+.wiki-map-waves-lost button {
+  min-width: 32px;
+  min-height: 30px;
+  border-radius: 6px;
+  color: var(--aov-text-soft);
+}
+.wiki-map-waves-lost button:hover {
+  color: var(--aov-text);
+}
+.wiki-map-waves-lost button[aria-pressed="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+}
+
+/* ---------- The lanes ---------- */
+.wiki-map-waves ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-map-waves-lane {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.wiki-map-waves-mark {
+  display: grid;
+  flex: none;
+  width: 20px;
+  place-items: center;
+  color: var(--aov-text-soft);
+}
+.wiki-map-waves-line {
+  position: relative;
+  flex: 1;
+  height: 28px;
+  margin-inline: 4px;
+}
+.wiki-map-waves-line::before {
+  content: "";
+  position: absolute;
+  inset: 13px 0;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--blue), var(--aov-line-strong) 45% 55%, var(--red));
+}
+.wiki-map-waves-line > * {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--along) * 100%);
+  translate: -50% -50%;
+  transition: left 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.wiki-map-waves-line > button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  place-items: center;
+}
+.wiki-map-waves-line > button::before {
+  content: "";
+  width: 16px;
+  height: 14px;
+  background: var(--blue);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+.wiki-map-waves-line > button[data-side="RED"]::before {
+  background: var(--red);
+}
+.wiki-map-waves-line > button:hover::before {
+  scale: 1.2;
+}
+/* A fallen tower is an empty place on the line. */
+.wiki-map-waves-line > button[aria-pressed="true"]::before {
+  width: 10px;
+  height: 10px;
+  border: 1.5px dashed var(--aov-text-soft);
+  border-radius: 50%;
+  background: #10151f;
+  clip-path: none;
+}
+/* Where the soldiers meet: two crossed strokes on a plate that cuts the line. */
+.wiki-map-waves-line > i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--aov-text), var(--aov-text)) center / 14px 2px no-repeat,
+    linear-gradient(var(--aov-text), var(--aov-text)) center / 2px 14px no-repeat,
+    #10151f;
+  rotate: 45deg;
+  pointer-events: none;
+}
+
+/* ---------- What each side sends ---------- */
+.wiki-map-waves-ranks {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding-left: 30px;
+}
+.wiki-map-waves-ranks > div {
+  display: flex;
+  gap: 2px;
+}
+.wiki-map-waves-ranks button {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 3px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-map-waves-ranks button:hover {
+  background: var(--aov-raised);
+}
+.wiki-map-waves-ranks :is(img, svg) {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.wiki-map-waves-ranks [data-side="BLUE"] svg {
+  color: var(--blue);
+}
+.wiki-map-waves-ranks [data-side="RED"] svg {
+  color: var(--red);
+}
+
+/* ---------- What comes of it, and who walks in a wave ---------- */
+.wiki-map-waves p {
+  font: var(--wiki-type-category);
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-map-waves p span {
+  display: block;
+}
+.wiki-map-waves p strong {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-map-waves dl {
+  font: var(--wiki-type-category);
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.wiki-map-waves dl > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.wiki-map-waves dt {
+  color: var(--aov-text-soft);
+}
+.wiki-map-waves dd {
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 900px) {
+  .wiki-map-waves {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    align-items: center;
+    min-height: var(--waves-height);
+    padding: 6px 16px;
+  }
+  .wiki-map-waves dl {
+    display: flex;
+    gap: 16px;
+  }
+  .wiki-map-waves p {
+    margin-left: auto;
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-map-waves-lost button {
+    min-width: 44px;
+    min-height: 38px;
+  }
+  .wiki-map-waves-line {
+    height: 40px;
+  }
+  .wiki-map-waves-line::before {
+    inset-block: 19px;
+  }
+  .wiki-map-waves-line > button {
+    width: 36px;
+    height: 40px;
+  }
+  .wiki-map-waves-ranks button {
+    min-height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-map-waves-line > * {
+    transition: none;
+  }
+}

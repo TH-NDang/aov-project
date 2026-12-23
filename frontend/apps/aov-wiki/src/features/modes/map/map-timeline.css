@@ -4,10 +4,10 @@
  */
 .wiki-map-timeline {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
-  padding: 8px 34px 8px 12px;
+  padding: 8px 12px;
   background: #10151f;
 }
 .wiki-map-timeline-play {
@@ -56,6 +56,50 @@
 .wiki-map-timeline button:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
+}
+
+/* The words over the switch, so the line keeps its room. */
+.wiki-map-timeline-all {
+  font: var(--wiki-type-meta);
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  margin-left: 26px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--aov-text-soft);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wiki-map-timeline-all:hover {
+  color: var(--aov-text);
+}
+.wiki-map-timeline-all i {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--aov-line-strong);
+  transition: background 160ms ease-out;
+}
+.wiki-map-timeline-all i::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--aov-text);
+  transition: translate 160ms ease-out;
+}
+.wiki-map-timeline-all[aria-checked="true"] i {
+  background: var(--aov-accent);
+}
+.wiki-map-timeline-all[aria-checked="true"] i::after {
+  translate: 12px 0;
 }
 
 /* The line is drawn by the rail, so the input over it is only its thumb and its keys. */
@@ -171,9 +215,9 @@
 }
 @media (max-width: 899.98px) {
   .wiki-map-timeline {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 2px 12px;
-    padding: 8px 24px 6px 12px;
+    padding: 8px 12px 6px;
   }
   .wiki-map-timeline-clock {
     display: flex;
@@ -182,7 +226,15 @@
   }
   .wiki-map-timeline-rail {
     grid-column: 1 / -1;
-    margin: 4px 0 0 6px;
+    margin: 4px 12px 0 6px;
+  }
+  .wiki-map-timeline-all {
+    display: flex;
+    grid-area: 1 / 3;
+    gap: 8px;
+    align-items: center;
+    min-height: 40px;
+    margin: 0;
   }
 }
 /* On a phone the last names run into each other, so only the mark being read keeps its own. */

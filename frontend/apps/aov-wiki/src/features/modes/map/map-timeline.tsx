@@ -17,7 +17,7 @@ const SPEED_NAMES: Record<ClockSpeed, { name: readonly [string, string]; hint: r
 
 /**
  * The match as one line under the board, as in the game: run it, read the time, drag along it, or press one of its
- * marks to light on the board what comes then.
+ * marks to light on the board what comes then. At its end is the switch for what has not come by the time shown.
  */
 export function MapTimeline({
   tempo,
@@ -25,6 +25,8 @@ export function MapTimeline({
   open,
   onOpen,
   matchClock,
+  everything,
+  onEverything,
 }: {
   tempo: readonly TempoMoment[]
   end: number
@@ -32,6 +34,9 @@ export function MapTimeline({
   open: TempoMoment | null
   onOpen: (moment: TempoMoment | null) => void
   matchClock: MatchClock
+  /** Whether the board shows monsters and soldiers before their time too. */
+  everything: boolean
+  onEverything: (on: boolean) => void
 }) {
   const text = useWikiText()
   const { seconds, running, speed } = matchClock
@@ -97,6 +102,21 @@ export function MapTimeline({
           })}
         </ol>
       </div>
+      <WikiTip
+        title={text("Hiện tất cả quái và lính", "Show every monster and minion")}
+        line={text("Tắt đi thì chỉ hiện khi tới giờ ra", "Off, each shows once its time has come")}
+      >
+        <button
+          type="button"
+          role="switch"
+          className="wiki-map-timeline-all"
+          aria-checked={everything}
+          onClick={() => onEverything(!everything)}
+        >
+          {text("Hiện tất cả", "Show all")}
+          <i />
+        </button>
+      </WikiTip>
     </section>
   )
 }

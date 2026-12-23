@@ -1,4 +1,4 @@
-import type { MapContent, MapReliefFigure } from "@aov/ui/lib/battle-map"
+import { refOf, type MapContent, type MapReliefFigure } from "@aov/ui/lib/battle-map"
 import { buildProgram, pictureTexture, type StandingFigure } from "./gl-kit"
 import { giantOf } from "./model/cast"
 import { along, eyeOf, type Matrix } from "./relief-view"
@@ -30,6 +30,8 @@ interface Placed {
   x: number
   y: number
   shown: number
+  /** The place of the map it belongs to, for what stays in one. */
+  ref?: string
 }
 
 /** The towers, bases and small monsters that stay in their places through the match. */
@@ -37,9 +39,9 @@ const settled = (content: Pick<MapContent, "objects">, figures: readonly MapReli
   content.objects.flatMap((object) =>
     giantOf(object)
       ? []
-      : object.positions.flatMap(({ x, y, side }) => {
+      : object.positions.flatMap(({ x, y, side, key }) => {
           const figure = figures.find((one) => one.objectCode === object.code && (!one.side || one.side === side))
-          return figure ? [{ figure, x, y, shown: 1 }] : []
+          return figure ? [{ figure, x, y, shown: 1, ref: refOf(object.code, key) }] : []
         }),
   )
 
@@ -77,7 +79,7 @@ export function createFigures(
     picture.close()
     changed()
   }
-  const still = settled(content, figures)
+  let still = settled(content, figures)
   for (const { figure } of still) void load(figure)
   let standing: Placed[] = []
 
@@ -96,6 +98,10 @@ export function createFigures(
         return figure ? [{ figure, ...at }] : []
       })
       for (const { figure } of standing) void load(figure)
+    },
+    /** How much of the towers and the monsters of the jungle is left, by their places. */
+    thin(left: ReadonlyMap<string, number>) {
+      still = still.map((one) => ({ ...one, shown: left.get(one.ref!) ?? 1 }))
     },
     paint(view: Matrix) {
       const eye = eyeOf(view)

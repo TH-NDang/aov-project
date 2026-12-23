@@ -1,5 +1,7 @@
 // The few steps of WebGL2 both looks of the relief map share: programs, vertex data and pictures.
 
+import type { Soldier } from "@aov/ui/lib/map-waves"
+
 /** A big monster where the board has it stand: which one, where, and how much of it shows from 0 to 1. */
 export interface StandingFigure {
   code: string
@@ -17,9 +19,12 @@ export interface ReliefRenderer {
   light: (picture: HTMLCanvasElement | null) => void
   /** Puts the big monsters of a time of the match in their places; the next drawing shows them. */
   stand: (figures: readonly StandingFigure[]) => void
+  /** How much of each tower and jungle monster is left, from 0 to 1, by its place; what is not named stands. */
+  thin: (left: ReadonlyMap<string, number>) => void
+  /** Puts the soldiers of a time of the match on the lanes. */
+  march: (soldiers: readonly Soldier[], seconds: number) => void
   /** How far the big monster standing at a spot reaches up the screen from it, in map units; 0 where none is drawn. */
   headAt: (x: number, y: number) => number
-
   /** The map from straight above as a picture of its own, for the small map. */
   plan: (view: readonly number[], side: number) => string | null
   dispose: () => void

@@ -33,7 +33,10 @@ import { isModelled } from "./relief/model/cast"
 import { paintLight } from "./relief/relief-light"
 import { PLAN, planeTransform, project, viewWith, type Matrix, type ReliefView } from "./relief/relief-view"
 import { useReliefCamera } from "./relief/use-relief-camera"
+import type { March } from "./use-battle"
+import { useMarch } from "./use-march"
 import { useStanding } from "./use-standing"
+import { useThinned } from "./use-thinned"
 import { areaLabelId, calloutLabelId, markerLabelId, placeNames, raisedAt } from "./map-names"
 import "./map-board.css"
 
@@ -119,6 +122,8 @@ export function MapBoard({
   images,
   markers,
   standings = NONE,
+  absent,
+  march,
   selected,
   onPick,
   onGround,
@@ -126,7 +131,6 @@ export function MapBoard({
   highlightArea = null,
   highlightLane = null,
   route = null,
-
   laneMarks,
   callouts = NONE,
   dimmed,
@@ -145,6 +149,9 @@ export function MapBoard({
   markers: Marker[]
   /** The big monsters as they stand at the time shown, for the looks that can draw them. */
   standings?: readonly Standing[]
+  /** The towers that have fallen and the monsters that are still to come, by their places. */
+  absent: ReadonlySet<string>
+  march: March
   selected: string | null
   onPick: (ref: string) => void
   /** A press on the ground beside every place. */
@@ -155,7 +162,6 @@ export function MapBoard({
   highlightLane?: MapLane | null
   /** The way of a monster that walks the map at the time shown. */
   route?: readonly MapPoint[] | null
-
   /** The lanes tab marks each lane's role on the reader's side. */
   laneMarks?: boolean
   /** The notes of a mark, those on a marker ringing it. */
@@ -294,6 +300,8 @@ export function MapBoard({
   }, [look, code, content, redraw])
 
   useStanding(stage, renderer, drawn, standings, redraw)
+  useThinned(renderer, drawn, absent, redraw)
+  useMarch(stage, renderer, drawn, march, redraw)
 
   const lightAreas = showAreas ? content.areas : NONE
   useEffect(() => {
@@ -342,7 +350,6 @@ export function MapBoard({
             highlightArea={highlightArea}
             highlightLane={highlightLane}
             route={route}
-
             laneMarks={laneMarks}
             callouts={callouts}
           />
@@ -403,6 +410,7 @@ export function MapBoard({
               data-bare={(figures && quiet && object.category !== "EPIC" && isModelled(object)) || undefined}
               data-called={calledOut.has(marker.ref) || undefined}
               data-ref={marker.ref}
+              data-fallen={(object.category === "STRUCTURE" && absent.has(marker.ref)) || undefined}
               aria-pressed={selected === marker.ref || selected === object.code}
               aria-label={name}
               style={{ "--spread": spreadOf(marker) } as CSSProperties}

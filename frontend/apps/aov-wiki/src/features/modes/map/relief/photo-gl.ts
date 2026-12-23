@@ -10,7 +10,9 @@ import {
   snapshot,
   type ReliefRenderer,
 } from "./gl-kit"
+import { createCrowd } from "./crowd-gl"
 import { createFigures } from "./figures-gl"
+import type { SoldierFigure } from "./model/soldiers"
 import { heightAt, type Ground, type Heights } from "./relief-ground"
 import type { Matrix } from "./relief-view"
 
@@ -68,6 +70,7 @@ export function createPhotoRenderer(
   heights: Heights,
   ground: Ground,
   pictures: readonly TexImageSource[],
+  soldiers: readonly SoldierFigure[],
   readFigure: (assetId: string) => Promise<ImageBitmap>,
   changed: () => void,
 ): ReliefRenderer | null {
@@ -110,6 +113,8 @@ export function createPhotoRenderer(
     changed,
   )
 
+  const crowd = createCrowd(gl, content, soldiers, (x, y) => heightAt(heights, x, y))
+
   const paint = (view: Matrix, behind: number, fade: number) => {
     gl.useProgram(program)
     gl.bindVertexArray(field)
@@ -124,11 +129,16 @@ export function createPhotoRenderer(
     margin: relief.margin,
     draw: (view, behind) => {
       paint(view, behind, relief.margin * 0.55)
+      crowd?.paint(view)
       figures?.paint(view)
     },
     stand: (standing) => figures?.stand(standing),
+    thin: (left) => {
+      figures?.thin(left)
+      crowd?.fell(left)
+    },
+    march: (walkers, seconds) => crowd?.march(walkers, seconds),
     headAt: (x, y) => figures?.headAt(x, y) ?? 0,
-
     light: (picture) => lit && fillTexture(gl, 2, lit, picture),
     plan: (view, side) => snapshot(canvas, side, () => paint(view, 0, relief.margin)),
     dispose: () => release(gl),
