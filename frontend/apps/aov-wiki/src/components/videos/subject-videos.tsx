@@ -21,7 +21,7 @@ import {
   type VideoPurpose,
   type VideoSubjectKind,
 } from "./video-model"
-import { OutdatedMark } from "./outdated-mark"
+import { OutdatedMark, OutdatedNotice } from "./outdated-mark"
 import { useOutdatedVideos } from "./use-outdated-videos"
 import { canPlayHere, VideoThumbnail } from "./video-player"
 import { VideoTheater } from "./video-theater"
@@ -354,11 +354,11 @@ export function SkinVideoList({
       <h3>
         {text("Video trang phục", "Skin videos")} <span>{videos.length}</span>
       </h3>
-      {reasons.length > 0 && (
-        <p className="wiki-skin-videos-old">
-          <OutdatedMark /> {reasons.length < videos.length && `(${reasons.length}/${videos.length}) `}
-          {reasons[0]}
-        </p>
+      {reasons[0] && (
+        <OutdatedNotice
+          reason={reasons[0]}
+          count={reasons.length < videos.length && `${reasons.length}/${videos.length} video`}
+        />
       )}
       <ul>
         {videos.map((video) => {
