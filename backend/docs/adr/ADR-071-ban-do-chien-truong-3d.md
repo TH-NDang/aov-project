@@ -17,9 +17,15 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 
 - **Tự viết phần vẽ bằng WebGL2, không thêm thư viện 3D.** Trang chỉ cần một máy quay, một ánh sáng có bóng đổ và một mẻ
   tam giác; mã nằm trong `apps/aov-wiki/src/features/modes/map/relief/` và chỉ tải khi mở trang bản đồ.
-- **Mô hình 3D dựng hoàn toàn bằng mã** (`relief/model/`), từ chính dữ liệu bản đồ đã xuất bản: địa hình, đường, vị trí
-  đối tượng. Không có mô hình hay ảnh nào của game. Đối tượng có hình riêng theo mã; mã lạ thì theo ký hiệu (`glyph`);
-  không có cả hai thì giữ biểu tượng trên bản đồ. Việc dựng chạy trong Web Worker, khoảng một giây.
+- **Các đối tượng 3D dựng hoàn toàn bằng mã** (`relief/model/`), từ chính dữ liệu bản đồ đã xuất bản. Không có mô hình nào
+  của game. Đối tượng có hình riêng theo mã; mã lạ thì theo ký hiệu (`glyph`); không có cả hai thì giữ biểu tượng trên bản
+  đồ. Việc dựng chạy trong Web Worker, khoảng một giây.
+- **Nền đất của mô hình là ảnh trong game đã xóa đồ vật** (`bareAssetId` của từng ảnh phủ). Bản đầu dựng cả nền đất bằng mã
+  nhưng sai và thiếu chi tiết ở vách đá, hang và lòng sông (chủ dự án nhận xét 23/12/2026). Bản đồ chưa có ảnh nền trống thì
+  nền đất vẫn dựng bằng mã như cũ.
+- **Quái to đổi theo giờ trận.** Hang hiện con quái của thời điểm đang xem: dạng phút 8 thay dạng đầu trận, từ phút 15 là
+  các boss ngẫu nhiên thay nhau hiện. Mô hình có hình cho từng dạng; kiểu ảnh trong game dùng ảnh tách nền của từng con
+  (`relief.figures`), luôn quay mặt về người xem và đứng đúng chỗ chân trên bản đồ.
 - **Ảnh phủ là nội dung, không phải mã.** Bản đồ có thêm `relief`: tối đa hai ảnh chụp trong game (mỗi ảnh kèm ma trận
   máy ảnh 12 số) và một lưới độ cao một byte mỗi điểm, nén base64. Admin chọn tệp địa hình rồi tải ảnh; script đo góc máy
   và độ cao chạy ngoài ứng dụng. Ảnh thứ hai chụp từ phía đối diện, tô những mặt ảnh đầu không thấy.
@@ -34,6 +40,8 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - Mô hình do mã vẽ nên giống về hình khối, vị trí và màu, không giống từng nét như tài nguyên gốc của game. Kiểu ảnh phủ bù
   phần đó nhưng mờ khi phóng rất gần và chỉ đẹp ở góc nhìn gần góc chụp.
 - Vẽ hình một quái mới cần sửa mã. Trước khi có hình, quái đó vẫn hiện bằng biểu tượng.
+- Ảnh tách nền là ảnh phẳng: xoay bản đồ thì con quái vẫn giữ mặt đã chụp. Muốn xem quái có khối thì dùng mô hình.
+- Ảnh nền trống làm từ nhiều ảnh chụp bằng script ngoài ứng dụng; chỗ bị che ở mọi ảnh thì tô theo đất xung quanh.
 - Lưới 320×320 làm nội dung bản đồ lớn thêm khoảng 137 KB trước khi nén. Lưới nằm trong nội dung chứ không thành tệp riêng để
   nháp, xuất bản và lịch sử luôn đi cùng nhau.
 - Thêm cho Wiki một đường trả ảnh qua ứng dụng; ảnh được trình duyệt giữ một ngày và có ETag theo phiên bản của tệp.

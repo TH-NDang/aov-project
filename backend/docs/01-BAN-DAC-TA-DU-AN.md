@@ -2716,7 +2716,13 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
 - Ảnh phủ 3D (`relief`, tùy chọn, 23/12/2026, ADR-071): 1–2 ảnh chụp trong game (`assetId` loại `GAME_MODE_ART` hoặc `OTHER`,
   `camera` là ma trận 12 số đưa một điểm của bản đồ về chỗ của nó trên ảnh) và lưới độ cao vuông `size`×`size` (tối đa 400), một
   byte mỗi điểm, base64 trong `heights`, từ `low` tới `high`, phủ thêm `margin` phần trăm quanh bản đồ. Có `relief` thì Wiki có
-  thêm kiểu “Ảnh trong game” bên cạnh mô hình 3D dựng từ địa hình. Nháp được thiếu ảnh; xuất bản thì không.
+  thêm kiểu “Ảnh trong game” bên cạnh mô hình 3D dựng từ địa hình. Mỗi ảnh có thể kèm `bareAssetId`: cùng ảnh đó nhưng đã
+  xóa trụ, quái, bụi cỏ, để mô hình 3D đứng trên nền đất thật. `figures` (tối đa 16) là ảnh tách nền của từng quái lớn cho
+  kiểu ảnh trong game: `objectCode`, `assetId`, bề ngang `width` tính theo đơn vị bản đồ (tối đa 40) và điểm chân
+  `footX`, `footY` (0–1) trên ảnh. Nháp được thiếu ảnh; xuất bản thì không.
+- Quái trong hang theo giờ trận (23/12/2026): ở mỗi vị trí, Wiki hiện quái to (`EPIC`) có giờ ra gần nhất trước thời điểm đang
+  xem, ở dạng mới nhất của nó; nhiều vật thể cùng giờ ra ở cùng chỗ là một nhóm ngẫu nhiên, thay nhau hiện và mang tên
+  “Boss ngẫu nhiên”.
 - Nhịp điệu (`tempo`, tối đa 20 mốc): giây (tăng dần, không trùng), nhãn giai đoạn bắt đầu tại mốc (“Giữa trận”),
   tối đa 8 điểm chú thích trên bản đồ (có thể trỏ tới vật thể và một vị trí của nó qua `spotKey`) và tối đa 10 đoạn
   chữ theo thứ tự của game.
