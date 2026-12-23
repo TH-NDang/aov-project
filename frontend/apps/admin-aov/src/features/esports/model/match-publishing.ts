@@ -1,6 +1,6 @@
 import type { DocumentView, GameContent, SeriesContent } from "@aov/community-contracts"
 import { matchInPlay as inPlay } from "@aov/ui/lib/match-in-play"
-import { recordingProgress, type ProgressStep, type RecordingProgress } from "./recording-progress"
+import { bansPerSide, recordingProgress, type ProgressStep, type RecordingProgress } from "./recording-progress"
 
 /**
  * `published`: the public copy is this draft; `ready`: complete, can be published; `partial`: can be published, with
@@ -53,10 +53,11 @@ export function publishRows(
   year?: number | null,
   videosLost = false,
 ): PublishRow[] {
+  const banLimit = bansPerSide(year, games)
   return [...games]
     .sort((a, b) => a.content.number - b.content.number)
     .map((entry) => {
-      const progress = recordingProgress(entry, year, videosLost)
+      const progress = recordingProgress(entry, year, videosLost, banLimit)
       const complete = progress.done === progress.total
       const lost = progress.state !== "confirmed" && !progress.publishable && progress.lost
       return {

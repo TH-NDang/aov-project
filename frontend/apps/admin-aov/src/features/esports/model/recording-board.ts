@@ -1,7 +1,13 @@
 import type { DocumentView, GameContent, SeriesContent } from "@aov/community-contracts"
 import type { SeriesRecord } from "./competition"
 import { recordingYear } from "./recording-eras"
-import { recordingProgress, type ProgressStep, type RecordingState, type StepStatus } from "./recording-progress"
+import {
+  bansPerSide,
+  recordingProgress,
+  type ProgressStep,
+  type RecordingState,
+  type StepStatus,
+} from "./recording-progress"
 import { gameWinner, missingGameNumbers, type MatchTeam } from "./series-score"
 
 /** The parts of a game the board has a column for, in the order they are recorded. */
@@ -132,7 +138,8 @@ export function recordingBoard({
       const { content } = record
       if (!own.length && !content.result && startOf(record) > now) return []
       const rules = year ?? recordingYear(null, content)
-      const rows = own.map((entry) => boardGame(content, entry, rules, videosLost))
+      const banLimit = bansPerSide(rules, own)
+      const rows = own.map((entry) => boardGame(content, entry, rules, videosLost, banLimit))
       const missing = missingGameNumbers(content, own)
       return rows.length || missing.length ? [{ record, games: rows, missing }] : []
     })
@@ -143,8 +150,9 @@ function boardGame(
   entry: DocumentView<GameContent>,
   year: number | null,
   videosLost: boolean,
+  banLimit: number,
 ): BoardGame {
-  const progress = recordingProgress(entry, year, videosLost)
+  const progress = recordingProgress(entry, year, videosLost, banLimit)
   const need = progress.steps.find((step) => step.required && step.status !== "done") ?? null
   return {
     id: entry.id,
