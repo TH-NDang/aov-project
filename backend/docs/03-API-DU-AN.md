@@ -3877,6 +3877,11 @@ GET `/api/wiki/v1/game-modes/{code}/map`
   images}`; `content` theo mục “Bản đồ chiến trường” ở 01, `images` là ảnh nền đã hydrate theo `assetId`.
   404 `GAME_MODE_MAP_NOT_FOUND` khi chế độ chưa xuất bản hoặc chưa có bản đồ xuất bản.
 
+GET `/api/wiki/v1/game-modes/{code}/map/relief-pictures/{assetId}` (23/12/2026, ADR-071)
+- Trả nguyên tệp ảnh phủ 3D của bản đồ, đúng `Content-Type` của ảnh, để trang đọc được bằng WebGL (kho ảnh không có
+  CORS). Giữ một ngày (`Cache-Control: public`), `ETag` theo phiên bản của tệp, `If-None-Match` trùng thì `304`.
+  404 `GAME_MODE_MAP_NOT_FOUND` khi chế độ không có bản đồ xuất bản hoặc `assetId` không nằm trong `content.relief`.
+
 GET `/api/wiki/v1/game-modes/{code}/auto-chess`
 - Trả cẩm nang đã xuất bản: nội dung ở 01, ảnh đã hydrate, mỗi đội hình đề xuất có `likes`, `recentLikes`.
   404 `GAME_MODE_GUIDE_NOT_FOUND` khi chế độ không có cẩm nang xuất bản.

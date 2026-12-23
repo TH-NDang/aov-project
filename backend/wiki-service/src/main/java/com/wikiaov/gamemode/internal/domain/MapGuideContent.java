@@ -19,6 +19,8 @@ import java.util.UUID;
  * @param backgroundAssetId optional map art shown under the markers instead of the drawn map
  * @param terrain           shapes of the drawn ground under the markers, such as walls and the river; not shown over
  *                          map art
+ * @param relief            optional ground in three dimensions, coloured by pictures of the game; the Wiki offers it as a
+ *                          second look of the map
  */
 public record MapGuideContent(
         String name,
@@ -30,7 +32,8 @@ public record MapGuideContent(
         List<Lane> lanes,
         List<TempoMoment> tempo,
         List<Source> sources,
-        List<Terrain> terrain
+        List<Terrain> terrain,
+        Relief relief
 ) {
 
     public MapGuideContent {
@@ -43,7 +46,7 @@ public record MapGuideContent(
     }
 
     public static MapGuideContent empty() {
-        return new MapGuideContent(null, null, null, null, null, null, null, null, null, null);
+        return new MapGuideContent(null, null, null, null, null, null, null, null, null, null, null);
     }
 
     private static <T> List<T> copy(List<T> values) {
@@ -217,6 +220,44 @@ public record MapGuideContent(
 
         public Terrain {
             outline = copy(outline);
+        }
+    }
+
+    /**
+     * The ground as heights over a square grid, with the pictures laid over it from where they were taken.
+     *
+     * @param pictures one or two pictures; the second shows the ground from the opposite side
+     * @param margin   how far the grid reaches past every edge of the map, in percent of the map
+     * @param size     points along one side of the grid
+     * @param low      height of the lowest byte, in percent of the map
+     * @param high     height of the highest byte
+     * @param heights  one byte a point, row by row from the top left, in base64
+     */
+    public record Relief(
+            List<ReliefPicture> pictures,
+            Double margin,
+            Integer size,
+            Double low,
+            Double high,
+            String heights
+    ) {
+
+        public Relief {
+            pictures = copy(pictures);
+        }
+    }
+
+    /**
+     * @param camera the camera that took the picture as a 3 by 4 matrix, row by row: it takes {@code (x, y, height, 1)}
+     *               to the place in the picture, from 0 to 1 across and down once divided by the third value
+     */
+    public record ReliefPicture(
+            UUID assetId,
+            List<Double> camera
+    ) {
+
+        public ReliefPicture {
+            camera = copy(camera);
         }
     }
 }

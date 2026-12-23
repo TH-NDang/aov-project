@@ -7,6 +7,7 @@ import com.wikiaov.gamemode.internal.domain.MapGuideContent.Area;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Lane;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.MapObject;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Point;
+import com.wikiaov.gamemode.internal.domain.MapGuideContent.Relief;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Section;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Spot;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.TempoMoment;
@@ -14,6 +15,7 @@ import com.wikiaov.gamemode.internal.domain.MapGuideContent.Terrain;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Timing;
 import com.wikiaov.platform.ApiFieldError;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -50,6 +52,12 @@ public final class MapGuideContentRules {
 
     public static final int MAX_TERRAIN_OUTLINE = 64;
 
+    /** Points along one side of the grid of heights; more only makes the page heavier. */
+    public static final int MAX_RELIEF_SIZE = 400;
+
+    /** A camera is a 3 by 4 matrix. */
+    private static final int CAMERA_VALUES = 12;
+
     /** Spawn times and the timeline stop at two hours, well past any real match. */
     public static final int MAX_SECONDS = 7200;
 
@@ -68,6 +76,7 @@ public final class MapGuideContentRules {
         lanes(checks, content.lanes(), taken);
         tempo(checks, content.tempo(), spots);
         terrain(checks, content.terrain());
+        relief(checks, content.relief());
         GameModeContentRules.sources(checks, "sources", content.sources());
 
         return checks.errors();
@@ -100,6 +109,14 @@ public final class MapGuideContentRules {
                 missing.add("terrain[" + i + "].outline");
             }
         }
+        if (content.relief() != null) {
+            for (int i = 0; i < content.relief().pictures().size(); i++) {
+                var picture = content.relief().pictures().get(i);
+                if (picture != null && picture.assetId() == null) {
+                    missing.add("relief.pictures[" + i + "].assetId");
+                }
+            }
+        }
         return missing;
     }
 
@@ -111,6 +128,7 @@ public final class MapGuideContentRules {
         }
         ids.addAll(icons(content));
         ids.addAll(pictures(content));
+        ids.addAll(reliefPictures(content));
         return ids;
     }
 
@@ -127,6 +145,16 @@ public final class MapGuideContentRules {
         var ids = new LinkedHashSet<UUID>();
         content.objects().stream().filter(o -> o != null && o.pictureAssetId() != null)
                 .forEach(o -> ids.add(o.pictureAssetId()));
+        return ids;
+    }
+
+    /** Pictures laid over the ground in three dimensions. */
+    public static Set<UUID> reliefPictures(MapGuideContent content) {
+        var ids = new LinkedHashSet<UUID>();
+        if (content.relief() != null) {
+            content.relief().pictures().stream().filter(p -> p != null && p.assetId() != null)
+                    .forEach(p -> ids.add(p.assetId()));
+        }
         return ids;
     }
 
@@ -339,6 +367,59 @@ public final class MapGuideContentRules {
             }
             checks.oneOf(at + ".kind", shape.kind(), TERRAIN_KINDS, true);
             points(checks, at + ".outline", shape.outline(), MAX_TERRAIN_OUTLINE);
+        }
+    }
+
+    private static void relief(ContentChecks checks, Relief relief) {
+        if (relief == null) {
+            return;
+        }
+        if (relief.pictures().isEmpty()) {
+            checks.fail("relief.pictures", "REQUIRED", "Give at least one picture.");
+        }
+        checks.size("relief.pictures", relief.pictures(), 2);
+        for (int i = 0; i < relief.pictures().size(); i++) {
+            var picture = relief.pictures().get(i);
+            String at = "relief.pictures[" + i + "]";
+            if (picture == null) {
+                checks.fail(at, "REQUIRED", "A picture entry is required.");
+                continue;
+            }
+            if (picture.camera().size() != CAMERA_VALUES || picture.camera().stream().anyMatch(v -> !finite(v))) {
+                checks.fail(at + ".camera", "INVALID_VALUE", "Give the camera as " + CAMERA_VALUES + " numbers.");
+            }
+        }
+        between(checks, "relief.margin", relief.margin(), 0, 20);
+        between(checks, "relief.low", relief.low(), -20, 40);
+        between(checks, "relief.high", relief.high(), -20, 40);
+        if (finite(relief.low()) && finite(relief.high()) && relief.low() >= relief.high()) {
+            checks.fail("relief.high", "OUT_OF_ORDER", "The highest point must be above the lowest.");
+        }
+        checks.range("relief.size", relief.size(), 2, MAX_RELIEF_SIZE, true);
+        if (relief.size() != null && relief.size() <= MAX_RELIEF_SIZE
+                && byteCount(relief.heights()) != relief.size() * relief.size()) {
+            checks.fail("relief.heights", "INVALID_VALUE", "Give one height for every point of the grid.");
+        }
+    }
+
+    private static void between(ContentChecks checks, String path, Double value, int min, int max) {
+        if (value == null) {
+            checks.fail(path, "REQUIRED", "A value is required.");
+        } else if (!finite(value) || value < min || value > max) {
+            checks.fail(path, "OUT_OF_RANGE", "Use a value from " + min + " to " + max + ".");
+        }
+    }
+
+    private static boolean finite(Double value) {
+        return value != null && Double.isFinite(value);
+    }
+
+    /** How many bytes a base64 text holds, or -1 when it is not one. */
+    private static int byteCount(String text) {
+        try {
+            return text == null ? -1 : Base64.getDecoder().decode(text).length;
+        } catch (IllegalArgumentException notBase64) {
+            return -1;
         }
     }
 

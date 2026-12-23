@@ -2713,6 +2713,10 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
 - Địa hình (`terrain`, tối đa 200 hình): loại `JUNGLE` (nền rừng), `RIVER` (sông), `BUSH` (bụi cỏ) hoặc `WALL`
   (tường) và đa giác 3–64 điểm. Wiki vẽ lần lượt nền rừng, sông, bụi cỏ rồi tường nổi khối, bo tròn góc, và bỏ qua
   địa hình khi bản đồ có ảnh nền. Địa hình chỉ để vẽ; nội dung khác tham chiếu khu vực chứ không tham chiếu địa hình.
+- Ảnh phủ 3D (`relief`, tùy chọn, 23/12/2026, ADR-071): 1–2 ảnh chụp trong game (`assetId` loại `GAME_MODE_ART` hoặc `OTHER`,
+  `camera` là ma trận 12 số đưa một điểm của bản đồ về chỗ của nó trên ảnh) và lưới độ cao vuông `size`×`size` (tối đa 400), một
+  byte mỗi điểm, base64 trong `heights`, từ `low` tới `high`, phủ thêm `margin` phần trăm quanh bản đồ. Có `relief` thì Wiki có
+  thêm kiểu “Ảnh trong game” bên cạnh mô hình 3D dựng từ địa hình. Nháp được thiếu ảnh; xuất bản thì không.
 - Nhịp điệu (`tempo`, tối đa 20 mốc): giây (tăng dần, không trùng), nhãn giai đoạn bắt đầu tại mốc (“Giữa trận”),
   tối đa 8 điểm chú thích trên bản đồ (có thể trỏ tới vật thể và một vị trí của nó qua `spotKey`) và tối đa 10 đoạn
   chữ theo thứ tự của game.
@@ -2744,7 +2748,8 @@ Admin sửa bản đồ ở trang riêng của chế độ (Chế độ → “M
 Địa hình, Đường, Nhịp điệu và JSON. Vị trí, góc khu vực và tuyến đường đặt bằng cách chạm lên bản đồ nhỏ và kéo để dời;
 nút đối xứng thêm điểm ở phe kia tại `(100 − x, 100 − y)` và đổi phe, `key`, nhãn theo cặp từ xanh↔đỏ, Caesar↔Rồng
 (`xanh-caesar` thành `do-rong`); khu vực và hình địa hình cũng tạo được bản đối xứng. Ảnh tải lên thay ký hiệu vẽ; bỏ
-ảnh thì Wiki dùng lại ký hiệu. Đổi mã một vật thể thì các dạng trong họ và nhãn nhịp điệu trỏ tới nó đổi theo; đổi `key`
+ảnh thì Wiki dùng lại ký hiệu. Ảnh phủ 3D ở tab Giới thiệu: chọn tệp địa hình (JSON do script đo góc máy và độ cao ghi ra),
+rồi tải ảnh của từng góc chụp; đổi tệp địa hình giữ ảnh đã tải. Đổi mã một vật thể thì các dạng trong họ và nhãn nhịp điệu trỏ tới nó đổi theo; đổi `key`
 một vị trí thì nhãn nhịp điệu trỏ tới vị trí đó đổi theo. Khi lưu, mốc nhịp điệu được xếp theo thời gian. Chế độ chưa có
 bản đồ thì bắt đầu từ nháp trống hoặc nhập tệp JSON (ví dụ bản tải xuống từ tab JSON của chế độ khác).
 

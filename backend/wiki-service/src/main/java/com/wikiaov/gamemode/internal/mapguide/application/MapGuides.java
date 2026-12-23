@@ -166,6 +166,17 @@ public class MapGuides {
                 images.hydrate(MapGuideContentRules.assets(content)));
     }
 
+    /** Rejects a picture the published map does not lay over its ground. */
+    @Transactional(readOnly = true)
+    public void requireReliefPicture(String modeCode, UUID assetId) {
+        var mode = catalog.requireModeByCode(modeCode);
+        catalog.latestPublished(mode.getId()).orElseThrow(MapGuides::mapNotFound);
+        var content = latestPublished(mode.getId()).orElseThrow(MapGuides::mapNotFound).getContent();
+        if (!MapGuideContentRules.reliefPictures(content).contains(assetId)) {
+            throw new ApiException(GameModeErrorCode.GAME_MODE_MAP_NOT_FOUND, "The map has no such picture.");
+        }
+    }
+
     public List<MediaUsage> usages(UUID assetId) {
         return allUsages().getOrDefault(assetId, List.of());
     }
@@ -187,6 +198,8 @@ public class MapGuides {
             if (content.backgroundAssetId() != null) {
                 use(usages, content.backgroundAssetId(), revision, "MAP_BACKGROUND", scope, content.name());
             }
+            MapGuideContentRules.reliefPictures(content)
+                    .forEach(id -> use(usages, id, revision, "MAP_RELIEF", scope, content.name()));
             for (var object : content.objects()) {
                 if (object == null) {
                     continue;
@@ -216,6 +229,7 @@ public class MapGuides {
     private static Map<UUID, Set<MediaSemanticType>> expectedImages(MapGuideContent content) {
         var expected = new HashMap<UUID, Set<MediaSemanticType>>();
         var art = new HashSet<>(MapGuideContentRules.pictures(content));
+        art.addAll(MapGuideContentRules.reliefPictures(content));
         if (content.backgroundAssetId() != null) {
             art.add(content.backgroundAssetId());
         }
