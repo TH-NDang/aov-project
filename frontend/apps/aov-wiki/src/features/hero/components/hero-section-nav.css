@@ -182,11 +182,20 @@ body:has(.wiki-hero-nav-fab) {
   body:has(.wiki-hero-nav-fab) {
     --wiki-floating-button-space: 0;
   }
+  /* The hero's named button, which gives up its name's end first, then the share button at the line's end. */
   .wiki-hero-nav-lead {
     display: flex;
+    align-items: center;
+    gap: 8px;
     margin-bottom: 16px;
     padding-bottom: 16px;
     border-bottom: 1px solid var(--aov-line);
+  }
+  .wiki-hero-nav-lead > :first-child {
+    min-width: 0;
+  }
+  .wiki-hero-nav-share {
+    margin-left: auto;
   }
   .wiki-handbook .wiki-hero-nav h2 {
     font: 600 0.75rem/1rem var(--wiki-font-reading);
