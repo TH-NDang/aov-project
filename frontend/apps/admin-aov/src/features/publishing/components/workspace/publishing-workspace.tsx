@@ -6,6 +6,7 @@ import { ArrowLeft, Check, ChevronDown, ExternalLink, Layers, MoreHorizontal, Sp
 import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import { Button } from "@aov/ui/components/button"
 import { useHeroCode } from "@/features/publishing/api/use-hero-list"
+import { useComingPatch } from "@/features/patch/use-coming-patch"
 import { HeroAiTemplateSheet } from "../ai-template/hero-ai-template-sheet"
 import {
   DropdownMenu,
@@ -33,6 +34,7 @@ import { HeroPatchTimeline } from "@/features/publishing/components/patch-change
 import { HeroLanguagePicker } from "@/features/publishing/components/editing/hero-language-picker"
 import { LanguageMenuItem, LanguageSheet, type LanguageRow } from "@/components/language-sheet"
 import { HeroReviewNotice } from "@/features/publishing/components/workspace/hero-review-notice"
+import { HeroComing } from "@/features/publishing/components/workspace/hero-coming"
 import { HeroSkillTextNotice } from "@/features/publishing/components/workspace/hero-skill-text-notice"
 import { reviewTab, type HeroReviewItem } from "@/features/publishing/model/import/hero-source-review"
 import {
@@ -288,18 +290,23 @@ export function PublishingWorkspace({
     setEditing(false)
     setError("")
   }, [heroId, requestedRevision])
+  const { order: patches } = useComingPatch()
+  const patchesKnown = !overview.isPending
   useEffect(() => {
-    if (!selectedId && !requestedRevision && revisions.data?.length) {
+    if (!selectedId && !requestedRevision && revisions.data?.length && patchesKnown) {
+      const published = revisions.data.filter((row) => row.state === "PUBLISHED")
+      // What players have now, before a version already published for a patch still to come.
       const chosen =
         revisions.data.find((row) => row.state === "DRAFT") ??
-        revisions.data.find((row) => row.state === "PUBLISHED") ??
+        published.find((row) => !patches?.isLater(row.effectiveFromPatchVariantId)) ??
+        published[0] ??
         revisions.data[0]
       if (chosen) {
         setSelectedId(chosen.id)
         updateLocation({ revision: chosen.id })
       }
     }
-  }, [revisions.data, selectedId, requestedRevision, updateLocation])
+  }, [revisions.data, selectedId, requestedRevision, patches, patchesKnown, updateLocation])
   // An editor takes the place of what was read, so it is brought to the top of the page when it opened out of sight, and
   // what was clicked gets the caret.
   const clicked = useEffectEvent(() =>
@@ -1024,6 +1031,16 @@ export function PublishingWorkspace({
           )}
         </header>
       </div>
+      {preview && revision && !editing && !translating && (
+        <HeroComing
+          heroId={heroId}
+          holderId={formHolder?.id}
+          revision={revision}
+          revisions={revisions.data ?? []}
+          locale={location.readLocale}
+          onOpen={(id) => !busy && chooseRevision(id)}
+        />
+      )}
       {[rulesets.error, regions.error, revisions.error, read.error].filter(Boolean).map((failure, index) => (
         <p key={index} role="alert" className="rounded-xl border border-destructive/30 p-4 text-sm text-destructive">
           {errorMessage(failure)}

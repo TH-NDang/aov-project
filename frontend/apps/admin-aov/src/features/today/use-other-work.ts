@@ -126,7 +126,12 @@ function useItemWork(canRead: boolean): OtherWork {
   if (!canRead) return NOTHING
   const incomplete = items.data?.filter((item) => item.missingFields?.length) ?? []
   const unverified = items.data?.filter((item) => item.content.recipeStatus === "UNKNOWN") ?? []
-  const first = (rows: typeof incomplete) => (rows[0] ? `/items?item=${rows[0].id}` : "/items")
+  // Each item is listed at its newest version, so the address names the patch that version is of.
+  const first = ([item]: typeof incomplete) => {
+    if (!item) return "/items"
+    const patch = item.revision.effectiveFromPatchVariantId
+    return `/items?${new URLSearchParams({ item: item.id, ...(patch && { patch }) })}`
+  }
   return settled(
     [
       { key: "items", title: "Trang bị còn thiếu dữ liệu", count: incomplete.length, to: first(incomplete) },

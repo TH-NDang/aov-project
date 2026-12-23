@@ -63,12 +63,20 @@ export function ItemDetailsForm({
   )
 }
 
-export function ItemStatsView({ content, locale }: Omit<ItemFormProps, "onChange">) {
+export function ItemStatsView({
+  content,
+  before,
+  locale,
+}: Omit<ItemFormProps, "onChange"> & {
+  /** The version compared with. */
+  before?: ItemContent
+}) {
   const reading = itemReaderContent(content, warehouseText(content.translations, locale))
+  const earlier = before && itemReaderContent(before, warehouseText(before.translations, locale)).stats
   return (
     <div className="space-y-2">
-      {reading.stats.length ? (
-        <ItemStatList stats={reading.stats} locale={locale} />
+      {reading.stats.length || earlier?.length ? (
+        <ItemStatList stats={reading.stats} before={earlier} locale={locale} />
       ) : (
         <p className="type-meta">Chưa có chỉ số.</p>
       )}

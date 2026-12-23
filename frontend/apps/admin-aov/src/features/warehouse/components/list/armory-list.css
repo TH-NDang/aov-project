@@ -10,17 +10,6 @@
   background: var(--background);
 }
 
-.arm-scopes {
-  width: 100%;
-  border-bottom: 0;
-  padding: 0;
-}
-
-/* The strip lies on the page itself, so the open group needs a surface of its own to stand out. */
-.arm-scopes > [aria-pressed="true"] {
-  background: var(--aov-raised);
-}
-
 .arm-state {
   padding: 1.5rem;
 }
@@ -72,6 +61,19 @@
   text-align: center;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* One line that sets a row apart, or two where it says what a patch changes. */
+.arm-note {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.arm-note[data-lines="2"] {
   -webkit-line-clamp: 2;
 }
 

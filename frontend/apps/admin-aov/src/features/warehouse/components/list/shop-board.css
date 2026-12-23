@@ -8,12 +8,20 @@
 }
 
 .shb-head {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 3rem;
   border-bottom: 1px solid var(--border);
   padding-inline: 1.5rem;
+}
+
+.shb-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: auto;
 }
 
 /* Three columns share the width; under 232px each they scroll sideways instead. */
@@ -29,8 +37,15 @@
 }
 
 @media (max-width: 899.98px) {
+  /* The switch between two versions takes a line of its own under the name. */
   .shb-head {
-    padding-inline: 0.5rem 1rem;
+    flex-wrap: wrap;
+    padding: 0.25rem 1rem 0.25rem 0.5rem;
+  }
+
+  .shb-head > [role="group"] {
+    order: 1;
+    margin: 0 0 0.25rem 0.5rem;
   }
 
   .shb-body {

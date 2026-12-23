@@ -29,7 +29,7 @@
 
 .spl-page[data-split] .spl-list {
   flex: none;
-  width: 20rem;
+  width: 22rem;
   border-right: 1px solid var(--border);
 }
 

@@ -1,4 +1,5 @@
 import { ItemPrice } from "@aov/ui/components/warehouse/item-price"
+import { Shifted } from "@aov/ui/components/warehouse/shifted"
 import { MetaFacts, type MetaFact } from "@aov/ui/components/meta-facts"
 import { enchantmentUseFacts } from "@aov/ui/lib/enchantment-use"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
@@ -23,24 +24,42 @@ const vietnamese = (vi: string) => vi
 export function EntryFacts({
   kind,
   content,
+  before,
   metadata,
   locale,
 }: {
   kind: WarehouseKind
   content: WarehouseContent
+  /** The version compared with: a fact that differs stands beside what it was there. */
+  before?: WarehouseContent
   metadata: readonly WarehouseMetadata[]
   locale: string
 }) {
   const nameOf = (group?: WarehouseMetadata) => group && (warehouseText(group.translations, locale)?.name || group.code)
-  return <MetaFacts look="pairs" facts={facts(kind, content, metadata, nameOf)} />
+  const read = (version: WarehouseContent) => facts(kind, version, metadata, nameOf)
+  const earlier = new Map(before && read(before).map((fact) => [fact.key, fact]))
+  return (
+    <MetaFacts
+      look="pairs"
+      facts={read(content).map((fact) => {
+        const was = earlier.get(fact.key)
+        return was && was.is !== fact.is
+          ? { ...fact, value: <Shifted was={was.plain ?? was.value}>{fact.value}</Shifted> }
+          : fact
+      })}
+    />
+  )
 }
+
+/** A fact with the bare value behind it, by which two versions are told apart, and its text where it is drawn richer. */
+type Fact = MetaFact & { is: unknown; plain?: string }
 
 function facts(
   kind: WarehouseKind,
   content: WarehouseContent,
   metadata: readonly WarehouseMetadata[],
   nameOf: (group?: WarehouseMetadata) => string | undefined,
-): (MetaFact | false)[] {
+): Fact[] {
   if (kind === "items") {
     const { categoryCode, tier, price } = content as ItemContent
     const group = metadata.find((entry) => entry.code === categoryCode)
@@ -48,6 +67,8 @@ function facts(
       {
         key: "group",
         label: "Nhóm",
+        is: categoryCode,
+        plain: nameOf(group),
         value: (
           <span className="inline-flex items-center gap-1.5">
             {group && <ItemCategoryIcon category={group} />}
@@ -55,10 +76,25 @@ function facts(
           </span>
         ),
       },
-      { key: "tier", label: "Cấp", value: tier ?? "Chưa rõ" },
-      { key: "price", label: "Giá", value: price == null ? "Chưa rõ" : <ItemPrice amount={price} /> },
+      { key: "tier", label: "Cấp", is: tier, value: tier ?? "Chưa rõ" },
+      {
+        key: "price",
+        label: "Giá",
+        is: price,
+        plain: price == null ? undefined : formatGameNumber(price),
+        value: price == null ? "Chưa rõ" : <ItemPrice amount={price} />,
+      },
     ]
   }
+  return secondaryFacts(kind, content, metadata, nameOf).flatMap((fact) => (fact ? { ...fact, is: fact.value } : []))
+}
+
+function secondaryFacts(
+  kind: WarehouseKind,
+  content: WarehouseContent,
+  metadata: readonly WarehouseMetadata[],
+  nameOf: (group?: WarehouseMetadata) => string | undefined,
+): (MetaFact | false)[] {
   if (kind === "enchantments") {
     const enchantment = content as EnchantmentContent
     const branch = metadata.find((entry) => entry.code === enchantment.branchCode)
