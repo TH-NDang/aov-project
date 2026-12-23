@@ -89,7 +89,7 @@ const namedKinds: ReadonlySet<EntityKind> = new Set([
   "mode",
 ])
 
-export function managedCommunityReference(kind: EntityKind) {
+function managedCommunityReference(kind: EntityKind) {
   return communityKinds.has(kind) || kind === "country"
 }
 

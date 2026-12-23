@@ -3,6 +3,7 @@ package com.wikiaov.community.community.internal.social.persistence;
 import com.wikiaov.community.community.internal.domain.PostStatus;
 import com.wikiaov.community.community.internal.domain.PostSubject;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface CommunityPostRepository extends JpaRepository<CommunityPost, UUID> {
@@ -86,19 +88,26 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
 
     /**
      * Posts as Admin staff go through them, newest first: published and hidden ones of published pages and of members,
-     * never a draft. {@code status} keeps one state, {@code untagged} only posts that name no subject.
+     * never a draft. {@code status} keeps one state, {@code untagged} only posts that name no subject and that staff have
+     * not settled as being about nothing in particular.
      */
     @Query("""
             select p from CommunityPost p left join PageRecord g on g.id = p.pageId
             where p.status <> DRAFT and (p.pageId is null or g.publishedContent is not null)
               and (:status is null or p.status = :status)
-              and (:untagged = false or not exists (select 1 from PostSubjectRecord s where s.postId = p.id))
+              and (:untagged = false or (p.subjectsSettledAt is null
+                and not exists (select 1 from PostSubjectRecord s where s.postId = p.id)))
               and (:pattern is null or p.body ilike :pattern escape '\\' or p.title ilike :pattern escape '\\'
                 or p.authorName ilike :pattern escape '\\')
             order by p.createdAt desc, p.id
             """)
     Page<CommunityPost> forStaff(@Nullable PostStatus status, boolean untagged, @Nullable String pattern,
             Pageable pageable);
+
+    /** Marks when staff settled what a post is about, null for not yet; the post's version stays as it is. */
+    @Modifying(flushAutomatically = true)
+    @Query("update CommunityPost p set p.subjectsSettledAt = :at where p.id = :id")
+    void settleSubjects(UUID id, @Nullable Instant at);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from CommunityPost p where p.id = :id")

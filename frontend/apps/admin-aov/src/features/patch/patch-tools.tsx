@@ -22,7 +22,7 @@ import { PatchTitleForm } from "@/features/publishing/components/setup/patch-tit
 import { PatchVideos } from "@/features/publishing/components/setup/patch-videos"
 import { ReleasePlanEditor } from "@/features/publishing/components/setup/release-plan"
 import { patchName } from "./patch-names"
-import { ToolSheet } from "./tool-sheet"
+import { ToolSheet } from "@/components/tool-sheet"
 
 const TOOLS = {
   schedule: { label: "Lịch phát hành", Icon: CalendarClock },

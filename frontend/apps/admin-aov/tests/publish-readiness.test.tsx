@@ -13,14 +13,8 @@ import {
   readinessRows,
   readinessSummary,
 } from "../src/features/publishing/model/publish-readiness"
-import {
-  closeHeroLocation,
-  heroFixLocation,
-  heroSourceLocation,
-  readHeroLocation,
-} from "../src/features/publishing/model/hero-location"
+import { heroFixLocation, readHeroLocation } from "../src/features/publishing/model/hero-location"
 import type { Revision } from "@/lib/hero-types"
-import { createHeroFixture, fixtureRevision } from "./fixtures/hero-workspace-data"
 import { intersectionHarness } from "./fixtures/intersection-observer"
 import { createWindow, installWindow, waitFor } from "./fixtures/dom"
 import { type HeroPublishReadiness } from "@/lib/api/publishing-api"
@@ -220,8 +214,7 @@ test("the summary counts each state and ranks the most common blockers first", (
   )
 })
 
-test("a blocker opens its hero on the matching tab and section, and closing clears all of it", () => {
-  const current = new URLSearchParams("published=false&draft=blocked")
+test("a blocker opens its hero on the matching tab and section", () => {
   for (const [key, tab] of [
     ["PROFILE", "overview"],
     ["OVERVIEW_RATINGS", "overview"],
@@ -230,28 +223,12 @@ test("a blocker opens its hero on the matching tab and section, and closing clea
     ["SKINS", "skins"],
     ["MEDIA_BINDINGS", "media"],
   ] as const) {
-    const next = heroFixLocation(current, "hero-id", "draft-id", key)
-    const location = readHeroLocation(next)
-    assert.equal(next.get("hero"), "hero-id")
-    assert.equal(next.get("revision"), "draft-id")
-    assert.equal(next.get("fix"), key)
-    assert.equal(location.tab, tab, key)
-    assert.equal(location.section, key)
-    assert.equal(location.view, "overview")
-    assert.equal(closeHeroLocation(next).toString(), current.toString(), "the list's own filters survive")
+    const { pathname, searchParams } = new URL(heroFixLocation("hero-id", "draft-id", key), "http://localhost")
+    const location = readHeroLocation(searchParams)
+    assert.equal(pathname, "/hero/hero-id")
+    assert.equal(searchParams.get("fix"), key)
+    assert.deepEqual([location.view, location.tab, location.section], ["overview", tab, key])
   }
-  const patch = heroFixLocation(current, "hero-id", "draft-id", "PATCH")
-  assert.equal(patch.get("fix"), "PATCH")
-  assert.equal(patch.get("section"), null)
-})
-
-test("a missing source image opens its hero where that data is shown", () => {
-  const current = new URLSearchParams("captures=missing")
-  const skill = heroSourceLocation(current, "hero-id", "draft-id", { area: "SKILL", skillKey: "skill-0-1" })
-  assert.deepEqual([skill.get("tab"), skill.get("skill"), skill.get("revision")], ["skills", "skill-0-1", "draft-id"])
-  const stats = heroSourceLocation(current, "hero-id", undefined, { area: "STATS" })
-  assert.deepEqual([stats.get("tab"), stats.get("skill"), stats.get("revision")], ["overview", null, null])
-  assert.equal(closeHeroLocation(stats).toString(), current.toString())
 })
 
 // The session client keeps the first fetch it is loaded with, so every test answers through this one.
@@ -269,6 +246,8 @@ async function withDocument(
     waitFor: (condition: () => boolean, message: string) => Promise<void>
     click: (element: HTMLElement) => Promise<void>
     search: () => string
+    /** Where the page went last, with its path. */
+    address: () => string
   }) => Promise<void>,
 ) {
   answer = fetcher
@@ -285,9 +264,9 @@ async function withDocument(
   const { verifySession, logout } = await import("../src/app/auth/session")
   const reactRoot = createRoot(dom.window.document.getElementById("root")!)
   const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
-  let search = ""
+  let location = { pathname: "", search: "" }
   function ShowLocation() {
-    search = useLocation().search
+    location = useLocation()
     return null
   }
   try {
@@ -311,7 +290,8 @@ async function withDocument(
         await waitFor(condition, { message, timeout: 5000 })
       },
       click: (element) => act(async () => element.click()),
-      search: () => search,
+      search: () => location.search,
+      address: () => location.pathname + location.search,
     })
   } finally {
     await act(async () => reactRoot.unmount())
@@ -363,7 +343,7 @@ test("the overview page loads once, keeps filters in the address, reveals rows o
     if (path === "/users/me") return Response.json({ locale: "vi-VN" })
     return Response.json({ code: "NOT_FOUND", detail: "Not in this test" }, { status: 404 })
   }
-  await withDocument(fetcher, intersections.Observer, async ({ document, show, waitFor, click, search }) => {
+  await withDocument(fetcher, intersections.Observer, async ({ document, show, waitFor, click, search, address }) => {
     const { PublishReadinessPage } = await import("../src/features/publishing/pages/publish-readiness-page")
     const rendered = () =>
       [...document.querySelectorAll('tbody button[aria-label^="Xem tướng "]')].map((button) =>
@@ -409,58 +389,12 @@ test("the overview page loads once, keeps filters in the address, reveals rows o
         /Head, Portrait/.test(button.textContent ?? ""),
       )!,
     )
-    for (const part of [
-      "hero=capheny",
-      "revision=capheny-1",
-      "tab=media",
-      "section=MEDIA_BINDINGS",
-      "fix=MEDIA_BINDINGS",
-    ])
-      assert.ok(search().includes(part), part)
-    assert.match(search(), /draft=blocked/, "the list's filters stay for coming back")
+    assert.equal(
+      address(),
+      "/hero/capheny?revision=capheny-1&view=overview&tab=media&section=MEDIA_BINDINGS&fix=MEDIA_BINDINGS",
+    )
   })
 })
-
-for (const canWrite of [true, false])
-  test(`the workspace lands on the section a blocker points at, ${canWrite ? "open to edit" : "read only"}`, async () => {
-    const fixture = createHeroFixture()
-    const fetcher: typeof fetch = async (input, init) => {
-      const path = new URL(String(input), "http://localhost").pathname.replace("/api/wiki/v1", "")
-      if (path === "/admin/me")
-        return Response.json({
-          issuer: "fixture",
-          subject: "editor",
-          type: "HUMAN",
-          displayName: "Editor",
-          capabilities: canWrite ? ["catalog:read", "hero:write", "hero:publish"] : ["catalog:read"],
-        })
-      return fixture.fetcher(input, init)
-    }
-    await withDocument(fetcher, intersectionHarness().Observer, async ({ document, show, waitFor, search }) => {
-      const { PublishingWorkspace } =
-        await import("../src/features/publishing/components/workspace/publishing-workspace")
-      const editor = () => document.querySelector('[role="region"][aria-label="Chỉnh sửa nội dung"]')
-      await show(
-        <PublishingWorkspace heroId="fixture-hero" onUnsavedChange={() => undefined} />,
-        `/hero/fixture-hero?revision=${fixtureRevision.id}&view=overview&section=OVERVIEW_RATINGS&fix=OVERVIEW_RATINGS`,
-      )
-      await waitFor(
-        () => !search().includes("fix="),
-        `the workspace reads the fix once and drops it: ${search()} ${document.body.textContent?.slice(0, 300)}`,
-      )
-      assert.match(search(), /section=OVERVIEW_RATINGS/)
-      if (canWrite) {
-        await waitFor(() => !!editor(), "the editor opens")
-        // The editor takes the place of the overview it changes, whose heading names the part being edited.
-        const overview = document.getElementById("hero-content-overview")!
-        assert.ok(overview.contains(editor()))
-        assert.match(overview.textContent ?? "", /Đang sửa: Đánh giá/)
-      } else {
-        await waitFor(() => document.activeElement?.id === "hero-OVERVIEW_RATINGS", "the section takes the focus")
-        assert.equal(editor(), null)
-      }
-    })
-  })
 
 test("source images still to capture show per hero, rank the list, open the skill and follow new captures", async () => {
   const { SOURCE_COVERAGE_REFRESH_MS } = await import("../src/features/publishing/api/use-source-coverage")
@@ -594,7 +528,7 @@ test("source images still to capture show per hero, rank the list, open the skil
   await withDocument(
     fetcher,
     intersectionHarness().Observer,
-    async ({ document, cache, show, waitFor, click, search }) => {
+    async ({ document, cache, show, waitFor, click, search, address }) => {
       const { PublishReadinessPage } = await import("../src/features/publishing/pages/publish-readiness-page")
       const rendered = () =>
         [...document.querySelectorAll('tbody button[aria-label^="Xem tướng "]')].map((button) =>
@@ -626,9 +560,6 @@ test("source images still to capture show per hero, rank the list, open the skil
         /Nội tại/.test(button.textContent ?? ""),
       )!
       assert.match(passive.textContent ?? "", /Mở biểu tượng nội tại, chọn Chi tiết\./)
-      await click(passive)
-      for (const part of ["hero=liliana", "revision=liliana-1", "tab=skills", "skill=skill-0-1", "captures=missing"])
-        assert.ok(search().includes(part), part)
 
       // The sets are read again on a timer; here the reviewer has just recorded Bijan's new attributes image.
       const queries = cache.getQueryCache().findAll({ queryKey: publishingKeys.sourceCoverage })
@@ -643,6 +574,9 @@ test("source images still to capture show per hero, rank the list, open the skil
       assert.ok(captureRequests.length > before)
       await waitFor(() => !rendered().includes("bijan"), "a hero whose capture arrived leaves the list")
       assert.deepEqual(rendered(), ["liliana"])
+
+      await click(passive)
+      assert.equal(address(), "/hero/liliana?revision=liliana-1&view=overview&tab=skills&skill=skill-0-1")
     },
   )
 })

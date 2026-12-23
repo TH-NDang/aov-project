@@ -1,32 +1,21 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { DocumentView, GameContent } from "@aov/community-contracts"
 import { ChevronRight, ShieldCheck } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
-import { confirmAction } from "@/components/confirm-dialog"
-import { publishGames } from "@/features/esports/data/match-publishing"
-import { commonBlocks, commonGaps, publishRows, type PublishRow } from "@/features/esports/model/match-publishing"
-import { recordingYear } from "@/features/esports/model/recording-eras"
+import { commonBlocks, commonGaps, type PublishRow } from "@/features/esports/model/match-publishing"
 import { seriesLabel } from "@/features/esports/model/series-label"
 import { matchPath } from "@/features/esports/pages/esports-shell"
-import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
+import { tournamentError } from "@/features/tournaments/api/tournament-api"
 import { gameFieldWords } from "@/features/tournaments/model/game-field-words"
 import { Progress, type Workspace } from "./parts"
-import { publishRunOf, updatePublishRun, usePublishRun, type PublishBatch, type PublishFailure } from "./publish-run"
 import { SheetSection } from "./side-sheet"
+import { inSentence, useGamePublishing } from "./use-game-publishing"
 
 /** How many gaps of a list of games are named. */
 const SHOWN_GAPS = 5
 /** How many of the games that cannot be published yet are listed, each with the way to it. */
 const SHOWN_BLOCKED = 5
-
-/** A bulk publication: the tournament it belongs to, its group and its games in the order they go out. */
-type PublishOrder = { owner: string; batch: PublishBatch; entries: DocumentView<GameContent>[] }
-
-/** A label inside a sentence: its first letter small, unless it is a short form such as MVP. */
-const inSentence = (label: string) =>
-  /^\p{Lu}\p{Ll}/u.test(label) ? label.charAt(0).toLocaleLowerCase("vi") + label.slice(1) : label
 
 /** What a list of games misses in a line, the gap of most games first. */
 const gapLine = (gaps: ReturnType<typeof commonGaps>) =>
@@ -67,83 +56,16 @@ function GameGroup({ title, gaps, children }: { title: string; gaps?: string; ch
 /**
  * Every game of the tournament: how many are public, how many could be now, and the actions that publish those. A game
  * that lacks what nobody saw is published by its own action, which says what readers will find unknown. A game whose
- * heroes were only in a broadcast that is gone is counted apart and asks for nothing. A run goes on while another step
- * is open; its progress stands on the action that started it.
+ * heroes were only in a broadcast that is gone is counted apart and asks for nothing.
  */
 export function PublishGames({ ws }: { ws: Workspace }) {
-  const client = useQueryClient()
-  const tournamentId = ws.entry.id
-  const run = usePublishRun(tournamentId)
-  const games = ws.games
-  const year = recordingYear(ws.entry.content.tournament)
-  const rows = games ? publishRows(games, year, !!ws.entry.content.tournament.videosLost) : []
-  const ready = rows.filter((row) => row.state === "ready")
-  const partial = rows.filter((row) => row.state === "partial")
-  const blocked = rows.filter((row) => row.state === "blocked")
-  const lost = rows.filter((row) => row.state === "lost")
-  const published = rows.length - ready.length - partial.length - blocked.length - lost.length
-  // A game that can never be published is not counted against the tournament.
-  const publishable = rows.length - lost.length
-  // A game published since it was refused, here or on its match, is no failure any more.
-  const failures = run.failures.filter(
-    ({ game }) => rows.find((row) => row.entry.id === game.id)?.state !== "published",
-  )
+  const { games, ready, partial, blocked, lost, published, publishable, run, failures, busy, error, start, label } =
+    useGamePublishing(ws)
   const seriesOf = (game: DocumentView<GameContent>) => ws.series.find((row) => row.id === game.content.seriesId)
   const placeOf = (game: DocumentView<GameContent>) => {
     const series = seriesOf(game)
     return `${series ? seriesLabel(series.content) || `${ws.team(series.content.teamAId).name} gặp ${ws.team(series.content.teamBId).name}` : "Trận"}, Ván ${game.content.number}`
   }
-  const publish = useMutation({
-    mutationFn: async ({ owner, batch, entries }: PublishOrder) => {
-      const refused: PublishFailure[] = []
-      for (const [at, game] of entries.entries()) {
-        const [result] = await publishGames(tournamentApi, [game])
-        if (result && !result.ok)
-          refused.push({
-            game,
-            reason: result.fields.length
-              ? result.fields.map((field) => gameFieldWords(field, game.content)).join("; ")
-              : result.message,
-          })
-        updatePublishRun(owner, () => ({
-          running: { batch, done: at + 1, total: entries.length },
-          failures: [...refused],
-        }))
-      }
-      return refused
-    },
-    meta: { silent: true },
-    // A pending run takes the callbacks of the latest render, which may show another tournament by then: the run ends
-    // for the tournament it was started for.
-    onSettled: async (_refused, _error, { owner }) => {
-      updatePublishRun(owner, ({ failures: refused }) => ({ failures: refused }))
-      await client.invalidateQueries({ queryKey: tournamentKeys.all })
-    },
-  })
-  const busy = !!run.running || publish.isPending
-  const start = async (batch: PublishBatch, chosen: PublishRow[]) => {
-    const matches = new Set(chosen.map((row) => row.entry.content.seriesId)).size
-    const replaced = chosen.filter((row) => row.progress.state === "changed").length
-    const gaps = commonGaps(chosen)
-    const confirmed = await confirmAction({
-      title: `Xuất bản ${chosen.length} ván của ${matches} trận?`,
-      description: `Mỗi ván được chốt và hiện ở trang công khai.${replaced ? ` ${replaced} ván thay bản đã xuất bản.` : ""}${
-        gaps.length
-          ? ` Phần còn thiếu hiện là chưa rõ: ${gaps.map(({ label, games: count }) => `${inSentence(label)} (${count} ván)`).join(", ")}. Bổ sung sau thì xuất bản lại.`
-          : ""
-      }`,
-      confirmLabel: `Xuất bản ${chosen.length} ván`,
-      tone: "publish",
-    })
-    // Another run may have started while the question was open.
-    if (!confirmed || publishRunOf(tournamentId).running) return
-    updatePublishRun(tournamentId, () => ({ running: { batch, done: 0, total: chosen.length }, failures: [] }))
-    publish.mutate({ owner: tournamentId, batch, entries: chosen.map((row) => row.entry) })
-  }
-  /** The words of the action of a group: its progress while it runs. */
-  const label = (batch: PublishBatch, idle: string) =>
-    run.running?.batch === batch ? `Đang xuất bản ${run.running.done}/${run.running.total}…` : idle
-
   return (
     <SheetSection
       title="Ván đấu"
@@ -235,9 +157,9 @@ export function PublishGames({ ws }: { ws: Workspace }) {
             )}
           </ul>
         )}
-        {publish.error && (
+        {error && (
           <p className="type-body text-destructive" role="alert">
-            {tournamentError(publish.error)}
+            {tournamentError(error)}
           </p>
         )}
         {failures.length > 0 && (

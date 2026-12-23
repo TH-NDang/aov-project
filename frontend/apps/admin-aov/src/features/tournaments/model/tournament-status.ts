@@ -43,3 +43,8 @@ export function statusConflict(
   if (status !== "UPCOMING" && status !== "ANNOUNCED") return null
   return { status: "ONGOING", reason: untilStart ? `Lịch đã bắt đầu ${-untilStart} ngày` : "Lịch bắt đầu hôm nay" }
 }
+
+/** The champion a finished tournament has on record. Its final table decides, as on the public pages. */
+export function championName({ result, placements }: Pick<TournamentContent, "result" | "placements">) {
+  return placements?.find((line) => line.place?.trim() === "1")?.teamName || result?.winnerName || null
+}

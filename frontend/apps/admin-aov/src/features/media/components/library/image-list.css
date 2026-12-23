@@ -1,0 +1,85 @@
+.iml-lead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem;
+  background: var(--background);
+}
+
+.iml-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.iml-search {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+/* A dozen kinds: they wrap, so none is out of sight. */
+.iml-kinds {
+  flex-wrap: wrap;
+  width: 100%;
+  border-bottom: 0;
+  padding: 0;
+}
+
+/* The strip lies on the page itself, so the open kind needs a surface of its own to stand out. */
+.iml-kinds > [aria-pressed="true"] {
+  background: var(--aov-raised);
+}
+
+.iml-all {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-self: start;
+  padding: 0.25rem 0.375rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.iml-all > input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--aov-accent);
+}
+
+.iml-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1.5rem 1.125rem;
+}
+
+@media (max-width: 899.98px) {
+  .iml-tools {
+    flex-wrap: wrap;
+  }
+
+  .iml-search {
+    flex-basis: 100%;
+  }
+
+  .iml-tools > [role="group"] {
+    flex: 1 1 auto;
+  }
+
+  .iml-tools > [role="group"] > button {
+    flex: 1 1 auto;
+  }
+
+  /* On a phone the kinds scroll sideways to the edge of the screen. */
+  .iml-kinds {
+    flex-wrap: nowrap;
+    width: calc(100% + 1.5rem);
+    max-width: none;
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+  }
+}

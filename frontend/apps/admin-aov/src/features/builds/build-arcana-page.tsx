@@ -16,8 +16,9 @@ import {
 } from "@aov/ui/lib/arcana-page"
 import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
 import { arcanaPageLevel, arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
-import { ReferenceIcon, ReferencePicker, referenceName, type BuildReferences } from "./build-references"
+import { referenceName, type BuildReferences } from "./build-references"
 import type { BuildDraft } from "./builds-model"
+import { ReferenceIcon, ReferencePicker } from "./reference-picker"
 
 type Entry = BuildDraft["arcana"][number]
 

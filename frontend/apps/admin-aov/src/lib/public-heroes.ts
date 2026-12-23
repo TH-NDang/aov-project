@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { backendRequest } from "@/app/auth/session"
+import type { Position, Role } from "@/lib/hero-types"
 
 /** A hero as the public Wiki lists it: its code, its name and the face shown next to it. */
 export interface PublicHero {
@@ -16,6 +17,8 @@ export interface PublicHero {
    * its forms instead.
    */
   shared?: boolean
+  roles?: Role[]
+  positions?: Position[]
 }
 
 type ListedHero = {
@@ -24,6 +27,8 @@ type ListedHero = {
   name: string
   head?: { currentVersion?: { url?: string } | null } | null
   formerCodes?: string[] | null
+  roles?: Role[] | null
+  positions?: Position[] | null
 }
 
 type HeroList = {
@@ -44,6 +49,8 @@ function publicHeroes(hero: HeroList["page"]["items"][number]): PublicHero[] {
     head: entry.head?.currentVersion?.url,
     ...(holderId ? { holderId } : {}),
     ...(entry.formerCodes?.length ? { formerCodes: entry.formerCodes } : {}),
+    ...(entry.roles?.length ? { roles: entry.roles } : {}),
+    ...(entry.positions?.length ? { positions: entry.positions } : {}),
   })
   const forms = hero.forms ?? []
   if (!forms.length) return [own(hero)]

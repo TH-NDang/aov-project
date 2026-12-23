@@ -1,0 +1,113 @@
+/* The entries of one kind beside the one being edited. They fill the page under its tabs, each scrolling on its own. */
+.etp-scroll:has(.gmd) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.etp-body:has(.gmd) {
+  flex: 1 1 auto;
+  grid-template-rows: minmax(0, 1fr);
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+}
+
+.gmd {
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 1fr);
+  min-height: 0;
+}
+
+.gmd-list,
+.gmd-entry {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.gmd-list {
+  border-right: 1px solid var(--border);
+  padding-bottom: 1rem;
+}
+
+.gmd-tools {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--background);
+}
+
+.gmd-group-name {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.75rem 1rem 0.25rem;
+}
+
+.gmd-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+  text-align: start;
+}
+
+.gmd-row:hover {
+  background: var(--card);
+}
+
+.gmd-row[aria-current] {
+  background: var(--aov-raised);
+}
+
+.gmd-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.gmd-form {
+  display: grid;
+  gap: 1.75rem;
+  max-width: 64rem;
+  padding: 1.25rem 1.5rem 2rem;
+}
+
+.gmd-back {
+  display: none;
+}
+
+@container entry-page (max-width: 52rem) {
+  .gmd {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gmd-list {
+    border-right: 0;
+  }
+
+  .gmd-back {
+    display: inline-flex;
+    margin: 0.5rem 0.5rem 0;
+  }
+
+  .gmd-form {
+    padding: 0.75rem 1rem 1.5rem;
+  }
+
+  /* An open entry has the screen to itself. */
+  .etp-head:has(+ .etp-body .gmd[data-open]) {
+    --etp-tabs: none;
+  }
+
+  .gmd[data-open] > .gmd-list,
+  .gmd:not([data-open]) > .gmd-entry {
+    display: none;
+  }
+}

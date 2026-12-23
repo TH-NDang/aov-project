@@ -11,7 +11,7 @@ import { normalize } from "@/lib/text"
 const CHANGE_WORDS: Partial<Record<BroadcastEventKind, string>> = {
   FILLED: "điền đội",
   TIMED: "thêm giờ",
-  OPENED: "mở nhập kết quả",
+  OPENED: "tạo trận",
   VIDEO_ADDED: "thêm video",
   VIDEO_UPGRADED: "đổi sang video riêng của trận",
   VIDEO_TIMED: "video mở đúng lúc trận bắt đầu",

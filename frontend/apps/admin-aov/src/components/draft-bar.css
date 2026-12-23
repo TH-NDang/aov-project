@@ -1,0 +1,108 @@
+/* What is not on the Wiki yet, in one bar under the entry it belongs to. */
+.dbr {
+  container: draft-bar / inline-size;
+  flex: none;
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--background);
+}
+
+/* Two rows on a narrow bar: what changed and why, then what to do with it. */
+.dbr-row {
+  display: grid;
+  grid-template: "details why" "drop actions" / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.dbr-drop {
+  grid-area: drop;
+  justify-self: start;
+  margin-left: -0.75rem;
+}
+
+.dbr-details {
+  display: flex;
+  grid-area: details;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  border-radius: var(--aov-radius-control);
+}
+
+button.dbr-details {
+  cursor: pointer;
+}
+
+button.dbr-details:hover > span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.dbr-details:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+.dbr-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-warning);
+}
+
+.dbr-dot[data-warning] {
+  background: var(--destructive);
+}
+
+.dbr-why {
+  display: flex;
+  grid-area: why;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  color: var(--muted-foreground);
+}
+
+/* On a narrow bar the note gives way: it is optional, and the rest has to stay within reach. */
+.dbr-note {
+  display: none;
+}
+
+.dbr-why select {
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.dbr-actions {
+  display: flex;
+  grid-area: actions;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@container draft-bar (min-width: 40rem) {
+  .dbr-row {
+    grid-template: "details drop why note actions" / auto auto auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding-inline: 1.5rem;
+  }
+
+  .dbr-drop {
+    margin-left: 0;
+  }
+
+  .dbr-note {
+    display: flex;
+    grid-area: note;
+    visibility: hidden;
+  }
+}
+
+@container draft-bar (min-width: 52rem) {
+  .dbr-note {
+    visibility: visible;
+  }
+}

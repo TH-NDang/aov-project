@@ -1,0 +1,67 @@
+.crf {
+  display: grid;
+  gap: 1rem;
+}
+
+.crf-choices {
+  display: grid;
+}
+
+.crf-choices > legend {
+  margin-bottom: 0.25rem;
+}
+
+.crf-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.625rem 0.25rem;
+  cursor: pointer;
+}
+
+.crf-choice:hover {
+  background: var(--card);
+}
+
+.crf-choice > input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.125rem;
+  accent-color: var(--aov-accent);
+}
+
+.crf-fields {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.crf-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.crf-key {
+  margin-left: 0.25rem;
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  background: transparent;
+  color: inherit;
+}
+
+@media (max-width: 899.98px) {
+  .crf-choice {
+    padding-block: 0.75rem;
+  }
+
+  .crf-foot > [type="submit"] {
+    flex: 1 1 auto;
+    min-height: 2.75rem;
+  }
+
+  .crf-key {
+    display: none;
+  }
+}

@@ -20,7 +20,7 @@ test("every view of a changed image refreshes, including views nobody listed", a
 
 test("saving a community profile refreshes the directory lists", async () => {
   const client = new QueryClient()
-  const teams = pageKeys.directory.teams("actor", "", "", "NAME")
+  const teams = pageKeys.directory.teams("actor", { q: "", sort: "NAME" })
   client.setQueryData(teams, { items: [] })
 
   await client.invalidateQueries({ queryKey: pageKeys.all })

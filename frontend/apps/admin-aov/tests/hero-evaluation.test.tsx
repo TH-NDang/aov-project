@@ -381,9 +381,8 @@ const content = (traits: Trait[]): Content => ({
   MEDIA_BINDINGS: null,
 })
 
-test("the evaluation shows saved traits and written notes, and its pencils wait for a draft", async () => {
+test("the evaluation shows saved traits and written notes", async () => {
   const view = await createView()
-  let asked = 0
   try {
     await view.render((HeroEvaluation) => (
       <HeroEvaluation
@@ -394,8 +393,6 @@ test("the evaluation shows saved traits and written notes, and its pencils wait 
         locale="vi-VN"
         editable={false}
         busy={false}
-        locked={false}
-        onNeedsDraft={() => asked++}
       />
     ))
     const text = view.document.body.textContent ?? ""
@@ -406,11 +403,37 @@ test("the evaluation shows saved traits and written notes, and its pencils wait 
     assert.ok(items.includes("Gây nhiều sát thương."), "Each line of a note reads as one point")
     assert.match(text, /Chưa viết: Điểm yếu, Cách khắc chế\./, "Notes not written yet are named under the cards")
     assert.match(text, /Chưa có bảng đấu hạng đã xác nhận/)
+    assert.equal(view.document.querySelector('button[aria-label^="Chỉnh sửa đặc điểm"]'), null)
+  } finally {
+    await view.close()
+  }
+})
 
-    const pencil = view.document.querySelector<HTMLButtonElement>('button[aria-label^="Chỉnh sửa đặc điểm"]')!
-    assert.match(pencil.getAttribute("aria-label")!, /tạo bản nháp trước/)
-    await act(async () => pencil.click())
-    assert.equal(asked, 1, "A published version asks for a draft instead of opening the editor")
+test("the traits' pencil asks for a draft and opens the editor only once there is one", async () => {
+  const view = await createView()
+  let made = false
+  let asked = 0
+  try {
+    await view.render((HeroEvaluation) => (
+      <HeroEvaluation
+        heroId="hero"
+        content={content([])}
+        locale="vi-VN"
+        editable
+        busy={false}
+        onPrepareDraft={async () => {
+          asked++
+          return made
+        }}
+      />
+    ))
+    const pencil = () => view.document.querySelector<HTMLButtonElement>('button[aria-label="Chỉnh sửa đặc điểm"]')!
+    const editing = () => /Lưu đặc điểm/.test(view.document.body.textContent ?? "")
+    await act(async () => pencil().click())
+    assert.deepEqual([asked, editing()], [1, false])
+    made = true
+    await act(async () => pencil().click())
+    assert.deepEqual([asked, editing()], [2, true])
   } finally {
     await view.close()
   }
@@ -420,7 +443,7 @@ test("the evaluation shows the ranked figures as the game's board gives them, wi
   const view = await createView(ranking)
   try {
     await view.render((HeroEvaluation) => (
-      <HeroEvaluation heroId="hero" content={content([])} locale="vi-VN" editable={false} busy={false} locked={false} />
+      <HeroEvaluation heroId="hero" content={content([])} locale="vi-VN" editable={false} busy={false} />
     ))
     const card = view.document.querySelector('article[aria-label="Số liệu đấu hạng"]')!
     const terms = [...card.querySelectorAll("dl > div")].map((row) => row.textContent)
@@ -458,7 +481,6 @@ test("a trait lists each skill once with the note on it, and a skill opens in th
         locale="vi-VN"
         editable={false}
         busy={false}
-        locked={false}
         onOpenSkill={(skillKey) => opened.push(skillKey)}
       />
     ))
@@ -498,7 +520,6 @@ test("checking a suggested trait fills in its skills and detail, and only change
         locale="vi-VN"
         editable
         busy={false}
-        locked={false}
       />
     ))
     assert.match(view.document.body.textContent ?? "", /gợi ý 4 đặc điểm/)

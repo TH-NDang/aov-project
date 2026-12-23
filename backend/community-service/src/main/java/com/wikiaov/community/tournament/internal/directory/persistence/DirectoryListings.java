@@ -133,6 +133,7 @@ public class DirectoryListings {
         AND (:country = '' OR p.content->>'country' = :country)
         AND (:lane = '' OR coalesce(p.content->>'lane', l.lane) = :lane)
         AND (:status = '' OR coalesce(p.content->>'careerStatus', 'UNKNOWN') = :status)
+        AND (:ids = '' OR CAST(p.id AS text) = ANY(string_to_array(:ids, ',')))
         """;
 
     private static final String PLAYERS = "WITH " + PLACEMENTS + ", " + PLAYER_LINES + """
@@ -191,6 +192,14 @@ public class DirectoryListings {
          WHERE
         """ + PLAYER_FILTER;
 
+    private static final String TEAM_FILTER = """
+        t.deleted_at IS NULL
+        AND t.reference_search LIKE '%' || tournament.normalize_reference_search(:query) || '%' ESCAPE '\\'
+        AND (:country = '' OR t.content->>'country' = :country)
+        AND (:missing = '' OR (coalesce(t.content->>'logoUrl', '') = '' AND coalesce(t.content->>'logoDarkUrl', '') = ''))
+        AND (:ids = '' OR CAST(t.id AS text) = ANY(string_to_array(:ids, ',')))
+        """;
+
     private static final String TEAMS = "WITH " + PLACEMENTS + """
         ,
         sides AS (
@@ -244,9 +253,8 @@ public class DirectoryListings {
           LEFT JOIN records r ON r.team_id = t.id
           LEFT JOIN honours h ON h.team_id = t.id
           LEFT JOIN latest x ON x.team_id = t.id
-         WHERE t.deleted_at IS NULL
-           AND t.reference_search LIKE '%' || tournament.normalize_reference_search(:query) || '%' ESCAPE '\\'
-           AND (:country = '' OR t.content->>'country' = :country)
+         WHERE
+        """ + TEAM_FILTER + """
          ORDER BY CASE WHEN :sort = 'NAME' THEN lower(t.content->>'name') END,
                   CASE WHEN :sort = 'PRIZE' THEN coalesce(h.prize, 0) END DESC,
                   CASE WHEN :sort = 'TITLES' THEN coalesce(h.titles, 0) END DESC,
@@ -260,10 +268,8 @@ public class DirectoryListings {
     private static final String TEAM_COUNT = """
         SELECT count(*)
           FROM tournament.team t
-         WHERE t.deleted_at IS NULL
-           AND t.reference_search LIKE '%' || tournament.normalize_reference_search(:query) || '%' ESCAPE '\\'
-           AND (:country = '' OR t.content->>'country' = :country)
-        """;
+         WHERE
+        """ + TEAM_FILTER;
 
     private static final String RANKED_TEAMS = """
         SELECT t.id AS id, a.active_on AS lastActiveOn,
@@ -476,17 +482,21 @@ public class DirectoryListings {
         this.entities = entities;
     }
 
+    /** {@code ids} lists identities separated by commas; empty keeps every player. */
     public Page<PlayerRow> players(String query, String wanted, String country, String lane, String status,
-            String sort, Pageable page) {
+            String ids, String sort, Pageable page) {
         var parameters = Map.<String, Object>of("query", query, "wanted", wanted, "country", country, "lane", lane,
-                "status", status, "sort", sort);
+                "status", status, "ids", ids, "sort", sort);
         return page(PLAYERS, PLAYER_COUNT, parameters, page,
                 row -> new PlayerRow(uuid(row[0]), count(row[1]), count(row[2]), text(row[3]), uuid(row[4]),
                         uuid(row[5]), date(row[6])));
     }
 
-    public Page<TeamRow> teams(String query, String wanted, String country, String sort, Pageable page) {
-        var parameters = Map.<String, Object>of("query", query, "wanted", wanted, "country", country, "sort", sort);
+    /** {@code missing} keeps the teams without any logo; {@code ids} works as in {@link #players}. */
+    public Page<TeamRow> teams(String query, String wanted, String country, String missing, String ids, String sort,
+            Pageable page) {
+        var parameters = Map.<String, Object>of("query", query, "wanted", wanted, "country", country, "missing",
+                missing, "ids", ids, "sort", sort);
         return page(TEAMS, TEAM_COUNT, parameters, page,
                 row -> new TeamRow(uuid(row[0]), count(row[1]), count(row[2]), count(row[3]), count(row[4]),
                         count(row[5]), decimal(row[6]), uuid(row[7]), date(row[8])));

@@ -102,18 +102,17 @@ test("where the names have no room they open over the page, until a page is pick
 
 test("a part shows its page's name with its neighbours", async () => {
   await show(
-    "/page-requests?view=reports",
+    "/community?kind=report",
     <Page>
-      <PageHeader tabCounts={{ "/posts": 1200 }} />
+      <PageHeader tabCounts={{ "/community/posts": 1200 }} />
     </Page>,
   )
   assert.equal(dom.document.querySelector("h1")?.textContent, "Cộng đồng")
   const tabs = dom.document.querySelector('nav[aria-label="Cộng đồng"]')!
-  assert.equal(read(tabs), "Báo cáo")
+  assert.equal(read(tabs), "Chờ trả lời")
   assert.deepEqual(
     [...tabs.querySelectorAll("a")].map((entry) => entry.textContent),
-    ["Bài viết1,200", "Nhận trang", "Báo cáo", "Chat trực tiếp"],
-    "Feedback needs media:write",
+    ["Chờ trả lời", "Bài viết1,200", "Chat trực tiếp"],
   )
 })
 
@@ -125,7 +124,7 @@ test("on a narrow screen the open part is scrolled into the middle of its strip"
     offsetLeft: { configurable: true, get: () => 600 },
   })
   try {
-    await show("/circuits", <PageHeader />)
+    await show("/organizations", <PageHeader />)
     assert.equal(dom.document.querySelector('nav[aria-label="Đội và tuyển thủ"]')?.scrollLeft, 500)
   } finally {
     for (const name of ["clientWidth", "offsetWidth", "offsetLeft"]) Reflect.deleteProperty(strip, name)

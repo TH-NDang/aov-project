@@ -6,6 +6,8 @@ export type TranslationArea =
 
 export interface CoverageField {
   key: string
+  /** The text to translate from: the Vietnamese one, else that of the first locale it is written in. */
+  source: string
   /** The locales with text of their own, Vietnamese included. */
   written: string[]
   /** The locales whose text repeats the Vietnamese word for word: still to translate. */
@@ -28,25 +30,17 @@ export interface TranslationCoverage {
   entries: CoverageEntry[]
 }
 
-export const TRANSLATION_AREAS: readonly {
-  key: TranslationArea
-  label: string
-  group: "hero" | "armory" | "glossary"
-  icon: GameIconName
-}[] = [
-  { key: "HERO_PROFILE", label: "Hồ sơ tướng", group: "hero", icon: "samurai-helmet" },
-  { key: "HERO_SKILL", label: "Kỹ năng", group: "hero", icon: "skills" },
-  { key: "HERO_SKIN", label: "Trang phục", group: "hero", icon: "robe" },
-  { key: "ITEM", label: "Trang bị", group: "armory", icon: "battle-gear" },
-  { key: "ARCANA", label: "Bảng ngọc", group: "armory", icon: "gem-pendant" },
-  { key: "ENCHANTMENT", label: "Phù hiệu", group: "armory", icon: "winged-emblem" },
-  { key: "SPELL", label: "Phụ trợ", group: "armory", icon: "magic-swirl" },
-  { key: "TERM", label: "Thuật ngữ", group: "glossary", icon: "spell-book" },
+/** The parts of the catalogs in the order they are worked through: a hero's profile needs its skills first. */
+export const TRANSLATION_AREAS: readonly { key: TranslationArea; label: string; icon: GameIconName }[] = [
+  { key: "HERO_SKIN", label: "Trang phục", icon: "robe" },
+  { key: "HERO_SKILL", label: "Kỹ năng", icon: "skills" },
+  { key: "HERO_PROFILE", label: "Hồ sơ tướng", icon: "samurai-helmet" },
+  { key: "ITEM", label: "Trang bị", icon: "battle-gear" },
+  { key: "ENCHANTMENT", label: "Phù hiệu", icon: "winged-emblem" },
+  { key: "ARCANA", label: "Bảng ngọc", icon: "gem-pendant" },
+  { key: "SPELL", label: "Phụ trợ", icon: "magic-swirl" },
+  { key: "TERM", label: "Thuật ngữ", icon: "spell-book" },
 ]
-
-export const areaOf = (key: TranslationArea) => TRANSLATION_AREAS.find((area) => area.key === key)!
-
-export const AREA_GROUPS = { hero: "Tướng", armory: "Kho đồ", glossary: "Thuật ngữ" } as const
 
 const FIELD_LABELS: Record<string, string> = {
   name: "Tên",
@@ -70,50 +64,27 @@ export function coverageLocales(offered: readonly string[], coverage: Translatio
 }
 
 /** A field exists once some language has text for it; then every language needs its own. */
-const missingIn = (field: CoverageField, locale: string) => !field.written.includes(locale)
-
-export interface AreaProgress {
-  done: number
-  total: number
-}
-
-/** How many fields of the area's entries are written in `locale`, out of those some language has. */
-export function areaProgress(entries: readonly CoverageEntry[], area: TranslationArea | null, locale: string) {
-  const progress: AreaProgress = { done: 0, total: 0 }
-  for (const entry of entries) {
-    if (area && entry.area !== area) continue
-    for (const field of entry.fields) {
-      progress.total++
-      if (!missingIn(field, locale)) progress.done++
-    }
-  }
-  return progress
-}
-
-/** A share as a whole percentage, rounded down so that 100 means every field: 99.6 reads 99. */
-export const percent = ({ done, total }: AreaProgress) => (total === 0 ? 100 : Math.floor((done / total) * 100))
+export const isMissing = (field: CoverageField, locale: string) => !field.written.includes(locale)
 
 export interface MissingEntry {
   entry: CoverageEntry
-  fields: { key: string; copied: boolean }[]
+  fields: CoverageField[]
 }
 
 /** The entries of the area still missing a field in `locale`, each with the fields it misses, in catalog order. */
 export function missingEntries(entries: readonly CoverageEntry[], area: TranslationArea | null, locale: string) {
   return entries.flatMap((entry): MissingEntry[] => {
     if (area && entry.area !== area) return []
-    const fields = entry.fields
-      .filter((field) => missingIn(field, locale))
-      .map((field) => ({ key: field.key, copied: field.copied.includes(locale) }))
+    const fields = entry.fields.filter((field) => isMissing(field, locale))
     return fields.length ? [{ entry, fields }] : []
   })
 }
 
-/** Whether the entry matches a search: its name, code or part key, ignoring case and accents. */
-export const matchesEntry = (entry: CoverageEntry, query: string) =>
-  matchesQuery(query, entry.name, entry.ownerCode, entry.partKey)
+/** Whether the entry matches a search: its name, code or part key, ignoring case and accents, or whose it is. */
+export const matchesEntry = (entry: CoverageEntry, query: string, context?: string | null) =>
+  matchesQuery(query, entry.name, entry.ownerCode, entry.partKey, context)
 
-/** The Admin page that edits the entry, opened in `locale`. */
+/** The Admin page of the entry, opened in `locale` where it can be. */
 export function editorLink(entry: CoverageEntry, locale: string) {
   const language = encodeURIComponent(locale)
   switch (entry.area) {

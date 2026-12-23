@@ -25,6 +25,22 @@ public interface LiveChatMessageRepository extends JpaRepository<LiveChatMessage
             """)
     List<LiveChatMessageRecord> since(String room, Instant since);
 
+    /** How much was written in a room, and when last. */
+    interface RoomActivity {
+        String getRoom();
+
+        long getMessages();
+
+        Instant getLastAt();
+    }
+
+    /** Rooms written in after {@code since}, hidden messages counted too. */
+    @Query("""
+            select m.room as room, count(m) as messages, max(m.createdAt) as lastAt from LiveChatMessageRecord m
+            where m.createdAt > :since group by m.room
+            """)
+    List<RoomActivity> writtenIn(Instant since);
+
     /** Messages of a room hidden after {@code since}. */
     @Query("select m.id from LiveChatMessageRecord m where m.room = :room and m.hiddenAt > :since")
     List<UUID> hiddenSince(String room, Instant since);

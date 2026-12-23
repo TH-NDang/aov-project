@@ -29,7 +29,6 @@ public final class GameModeContentRules {
 
         checks.text("name", content.name(), 120, false);
         checks.oneOf("group", content.group(), GROUPS, false);
-        checks.range("order", content.order(), 0, 999, false);
         checks.text("summary", content.summary(), 1000, false);
         checks.text("playersLabel", content.playersLabel(), 40, false);
         checks.oneOf("guideKind", content.guideKind(), GUIDE_KINDS, true);

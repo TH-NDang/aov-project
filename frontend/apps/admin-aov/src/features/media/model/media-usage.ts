@@ -10,6 +10,8 @@ export interface MediaUsageSummary {
   stored: number
   /** Competition and community records naming the image; null when that could not be checked. */
   competition: number | null
+  /** The strongest use, for naming the image; null when no module uses it. */
+  place: MediaUsageItem | null
 }
 
 export interface MediaUsageTotals {
@@ -53,26 +55,6 @@ export const usageStateHints: Record<MediaUsageState, string> = {
   NONE: "Không còn tham chiếu nào, có thể xóa ảnh.",
 }
 
-/** A short line for a list row. */
-export function usageSummaryLabel(summary: MediaUsageSummary) {
-  const shown = summary.current + (summary.competition ?? 0)
-  if (summary.state === "SHOWN") return `${shown} nơi`
-  if (summary.state === "DRAFT_ONLY") return `${summary.draft} nơi trong bản nháp`
-  if (summary.state === "HISTORY_ONLY") return `${summary.historical} nơi ở bản cũ`
-  if (summary.state === "STORED_ONLY") return `Chỉ còn lưu mã ở ${summary.stored} nơi`
-  return usageStateLabels.NONE
-}
-
-/** What else the row's count leaves out, such as places found only in drafts. */
-export function usageSummaryExtra(summary: MediaUsageSummary) {
-  const extras: string[] = []
-  if (summary.state === "SHOWN" && summary.draft) extras.push(`${summary.draft} bản nháp`)
-  if ((summary.state === "SHOWN" || summary.state === "DRAFT_ONLY") && summary.historical)
-    extras.push(`${summary.historical} bản cũ`)
-  if (summary.state !== "STORED_ONLY" && summary.stored) extras.push(`${summary.stored} chỉ lưu mã`)
-  return extras.length ? `+ ${extras.join(", ")}` : null
-}
-
 const usageOwners: Record<string, string> = {
   HERO: "Tướng",
   HERO_IMPORT: "Phiên nhập tướng",
@@ -109,7 +91,7 @@ const catalogPages: Record<string, string> = {
 const sharedPages: Record<string, string> = {
   ITEM_METADATA: "/items",
   ENCHANTMENT_METADATA: "/enchantments",
-  SKIN_BADGE: "/files?tab=badges",
+  SKIN_BADGE: "/skins/badges",
 }
 
 const scopeRank: Record<MediaUsageScope, number> = { CURRENT: 0, DRAFT: 1, HISTORICAL: 2 }
@@ -128,7 +110,8 @@ export interface UsagePlace {
   historical: number
 }
 
-function describe(item: MediaUsageItem) {
+/** What a use is called and where it is changed. */
+export function placeOf(item: MediaUsageItem) {
   const colon = item.propertyRole.indexOf(":")
   const kind = colon < 0 ? item.propertyRole : item.propertyRole.slice(0, colon)
   const key = colon < 0 ? null : item.propertyRole.slice(colon + 1)
@@ -167,9 +150,10 @@ function describe(item: MediaUsageItem) {
       detail: item.propertyRole === "Pending import" ? "Đang chờ nhập" : item.propertyRole,
       href: null,
     }
+  const role = kind === "BADGE_ICON" ? `Icon ${key}` : (roleLabels[kind] ?? kind)
   return {
-    title: item.ownerName ? `${owner} › ${item.ownerName}` : owner,
-    detail: kind === "BADGE_ICON" ? `Icon ${key}` : (roleLabels[kind] ?? kind),
+    title: item.ownerName ?? owner,
+    detail: item.ownerName ? `${owner} › ${role}` : role,
     href: catalogPages[item.ownerType]
       ? `${catalogPages[item.ownerType]}?item=${item.ownerId}`
       : (sharedPages[item.ownerType] ?? null),
@@ -209,7 +193,7 @@ export function usagePlaces(items: readonly MediaUsageItem[]): UsagePlace[] {
             : "HISTORY_ONLY"
       return {
         key,
-        ...describe(strongest),
+        ...placeOf(strongest),
         note: fallback
           ? "Wiki đang dùng ảnh này vì trang phục chưa có chân dung."
           : shownItems.length
@@ -222,10 +206,4 @@ export function usagePlaces(items: readonly MediaUsageItem[]): UsagePlace[] {
       }
     })
     .sort((left, right) => usageStates.indexOf(left.state) - usageStates.indexOf(right.state))
-}
-
-/** The verdict shown on an image's own sheet, from its places plus records elsewhere. */
-export function usageStateOf(places: readonly UsagePlace[], competition: number): MediaUsageState {
-  if (competition > 0) return "SHOWN"
-  return usageStates.find((state) => places.some((place) => place.state === state)) ?? ("NONE" as const)
 }

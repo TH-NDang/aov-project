@@ -1,11 +1,15 @@
 package com.wikiaov.community.tournament.internal.directory.application;
 
-/** What the player directory is narrowed and ordered by; an empty text leaves its filter out. */
+import java.util.List;
+import java.util.UUID;
+
+/** What the player directory is narrowed and ordered by; an empty text or list leaves its filter out. */
 public record PlayerFilter(
         String q,
         String country,
         String lane,
         String status,
+        List<UUID> ids,
         String sort
 ) {
 }

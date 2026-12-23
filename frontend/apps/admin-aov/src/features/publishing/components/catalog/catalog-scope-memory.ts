@@ -21,21 +21,14 @@ function subscribe(listener: () => void) {
   }
 }
 
-export function useSavedCatalogScope() {
-  return useSyncExternalStore(subscribe, read, () => "")
-}
-
-export function useCatalogScopePreference(
-  data: PublicationOverview | undefined,
-  requested: CatalogFilter,
-  enabled = true,
-) {
-  const saved = new URLSearchParams(useSavedCatalogScope())
+/** The season or patch the address asks for, else the one last looked at, which it remembers. */
+export function useCatalogScopePreference(data: PublicationOverview | undefined, requested: CatalogFilter) {
+  const saved = new URLSearchParams(useSyncExternalStore(subscribe, read, () => ""))
   const patch = data?.variants.find((v) => v.id === requested.variantId)
   const season = data?.seasons.find((s) => s.id === requested.seasonId)
   // Only the saved fields are read, so a new copy of the same overview saves nothing.
   useEffect(() => {
-    if (!enabled || (requested.variantId ? !patch?.id : !season?.id)) return
+    if (requested.variantId ? !patch?.id : !season?.id) return
     const next = new URLSearchParams()
     if (patch?.id) {
       next.set("patch", patch.id)
@@ -51,8 +44,8 @@ export function useCatalogScopePreference(
     } catch {
       // Explicit URLs still work when the browser disables storage.
     }
-  }, [enabled, requested.variantId, patch?.id, patch?.rulesetId, patch?.seasonId, season?.id])
-  if (!enabled || requested.variantId || requested.seasonId || !data) return requested
+  }, [requested.variantId, patch?.id, patch?.rulesetId, patch?.seasonId, season?.id])
+  if (requested.variantId || requested.seasonId || !data) return requested
   if (saved.has("patch")) {
     const variant = data.variants.find((v) => v.id === saved.get("patch"))
     return variant ? { seasonId: variant.seasonId ?? "", variantId: variant.id } : requested

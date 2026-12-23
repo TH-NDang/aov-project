@@ -8,6 +8,7 @@ import type { WarehouseContents, WarehouseKind, EnchantmentContent } from "@aov/
 
 export const warehouseKeys = {
   all: ["warehouse"] as const,
+  ruleset: (kind: WarehouseKind, rulesetId: string) => ["warehouse", kind, rulesetId] as const,
   catalog: (kind: WarehouseKind, rulesetId: string, locale: string) => ["warehouse", kind, rulesetId, locale] as const,
   metadata: (kind: "items" | "enchantments") => ["warehouse", "metadata", kind] as const,
   drafts: (kind: WarehouseKind, rulesetId: string, locale: string) =>
@@ -29,6 +30,12 @@ export const warehouseKeys = {
 }
 export function invalidateWarehouseCatalogs(client: QueryClient) {
   return Promise.all([client.invalidateQueries({ queryKey: warehouseKeys.all }), invalidateReferenceCatalog(client)])
+}
+/** Puts a version the server just returned in the place of the one the catalogs hold, until they are read again. */
+export function storeWarehouseEntry(client: QueryClient, kind: WarehouseKind, entry: WarehouseEntry) {
+  client.setQueriesData<WarehouseEntry[]>({ queryKey: warehouseKeys.ruleset(kind, entry.revision.rulesetId) }, (rows) =>
+    rows?.map((row) => (row.id === entry.id ? entry : row)),
+  )
 }
 export interface WarehouseScope {
   draftsOnly?: boolean

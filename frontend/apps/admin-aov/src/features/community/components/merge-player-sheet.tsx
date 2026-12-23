@@ -8,6 +8,7 @@ import { confirmAction } from "@/components/confirm-dialog"
 import { RecordPicker } from "@/features/tournaments/components/record-picker"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { pageKeys } from "../api/page-api"
+import { PART_PATHS } from "../model/profile-lists"
 
 /**
  * Folds this player into another profile of the same person (spec 04, merging players): roster lines, seats, MVPs
@@ -30,7 +31,7 @@ export function MergePlayerSheet({ playerId, name, onClose }: { playerId: string
         `Đã gộp vào ${result.player.content.nickname}: ${rosterLines + repeatedRosterLines} dòng đội hình, ${games} ván.`,
       )
       onClose()
-      void navigate(`/players?q=${encodeURIComponent(result.player.content.nickname)}`)
+      void navigate(`${PART_PATHS.people}?record=${result.player.id}`)
     },
   })
   async function submit() {

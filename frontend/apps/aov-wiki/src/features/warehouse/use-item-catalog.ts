@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react"
 import { useSearchParams } from "react-router"
-import { arcanaCombatGroup } from "@aov/ui/lib/arcana-stat-colors"
+import { arcanaCombatGroup } from "@aov/ui/lib/arcana-combat-group"
 import { arcanaSymbol, arcanaSymbolOrder } from "@aov/ui/lib/arcana-symbols"
 import {
   ITEM_STAT_FILTERS,

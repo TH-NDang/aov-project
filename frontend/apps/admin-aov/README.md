@@ -4,20 +4,20 @@
 
 Menu có mười hai trang (`src/app/nav.ts`). Việc cùng loại nằm chung một trang và là các thẻ dưới tên trang:
 
-| Trang            | Thẻ                                                                                           |
-| ---------------- | --------------------------------------------------------------------------------------------- |
-| Hôm nay          | Việc đang chờ của mọi trang, làm tại chỗ                                                      |
-| Patch            | Không có; bài cập nhật và nguồn theo dõi (`/patch-watch`) mở từ menu ba chấm                  |
-| Tướng            | Danh sách, Build đề cử, Meta tướng, Ngày ra mắt                                               |
-| Kho trang bị     | Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ                                                        |
-| Chế độ chơi      | Không có                                                                                      |
-| Video            | Video trên Wiki, Kênh chính thức                                                              |
-| Ảnh và tệp       | Ảnh công khai, Ảnh tướng, Bậc trang phục, Tệp nguồn, Dung lượng R2                            |
-| Ngôn ngữ         | Thuật ngữ, Tham chiếu danh mục, Dịch nội dung, Dịch giao diện                                 |
-| Giải đấu         | Các giải, Thể thức                                                                            |
-| Đội và tuyển thủ | Đội tuyển, Tuyển thủ, Ban huấn luyện, Broadcast, Nhà sáng tạo, Tổ chức, Hệ thống giải         |
-| Cộng đồng        | Bài viết, Nhận trang, Báo cáo, Góp ý, Chat trực tiếp                                          |
-| Người dùng       | Không có                                                                                      |
+| Trang            | Thẻ                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| Hôm nay          | Việc đang chờ của mọi trang, làm tại chỗ                                              |
+| Patch            | Không có; bài cập nhật và nguồn theo dõi (`/patch-watch`) mở từ menu ba chấm          |
+| Tướng            | Danh sách, Trang phục, Build đề cử, Meta tướng                                        |
+| Kho trang bị     | Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ                                                |
+| Chế độ chơi      | Không có                                                                              |
+| Video            | Chờ duyệt, Đang hiện                                                                  |
+| Ảnh và tệp       | Ảnh, Tệp nguồn                                                                        |
+| Ngôn ngữ         | Dịch, Thuật ngữ                                                                       |
+| Giải đấu         | Không có; Thể thức và Thùng rác mở từ menu ba chấm                                    |
+| Đội và tuyển thủ | Đội, Người, Đơn vị                                                                    |
+| Cộng đồng        | Chờ trả lời, Bài viết, Chat trực tiếp                                                 |
+| Hệ thống         | Không có                                                                              |
 
 - Mỗi thẻ giữ địa chỉ nó vốn có, nên link và dấu trang cũ mở đúng chỗ. Hai trang đã bỏ thì chuyển hướng: `/link-review`
   về hàng Nối tên của Hôm nay, `/streams` về Hôm nay.
@@ -26,18 +26,62 @@ Menu có mười hai trang (`src/app/nav.ts`). Việc cùng loại nằm chung m
 - Thêm một phần vào trang: khai báo thẻ trong `NAV_GROUPS` và đường dẫn trong `router.tsx`. Menu, hàng thẻ và tìm kiếm
   (Ctrl K) đều đọc từ đó.
 
-## Trang tướng và biên dịch
+## Trang Tướng
 
-`/hero` mở danh sách có cột tên cố định, bản dịch dạng biểu tượng ngôn ngữ kèm số ngôn ngữ có nội dung thật (không tính fallback). Bấm tên/mũi tên để mở drawer trên desktop hoặc bottom sheet trên mobile; có thể mở toàn trang.
+`/hero` có danh sách tướng bên trái, tướng đang mở bên phải (`/hero/:heroId`). Trang đủ rộng (từ 960px) thì hiện cả hai và tự mở tướng đầu danh sách; hẹp hơn thì hai bên thay nhau, nút lùi về danh sách.
+
+- **Danh sách** (`components/library/hero-list.tsx`): Tất cả, Patch này (tướng patch đang chạy có đổi), Đang sửa (có bản nháp, hoặc có phần chưa gửi trên thiết bị này). Lọc theo vai trò, đường, còn cảnh báo chưa đối chiếu. Bộ lọc nằm trên địa chỉ và giữ nguyên khi đổi tướng; đổi tướng vẫn ở phần đang xem. `↑` `↓` trong danh sách mở tướng kế bên.
+- **Sửa ngay, không cần tạo bản nháp trước.** Bấm vào tên, danh hiệu, vai trò, mẹo chơi hay ô đánh giá là mở đúng ô đó; bút của từng phần mở cả phần. Chữ đang sửa giữ trên thiết bị (xem [docs/ADMIN-STATE-AND-DRAFTS.md](../../docs/ADMIN-STATE-AND-DRAFTS.md)); đổi tướng hay tải lại trang không mất.
+- **Một thanh ở cuối trang** cho cả tướng: số phần chưa lưu (bấm để xem thay đổi), Bỏ (hoàn tác được), lý do, ghi chú, Lưu nháp, Xuất bản (`Ctrl Enter`). Lúc gửi mới tạo bản nháp trên máy chủ, rồi lưu từng phần đã đổi (`api/send-hero-draft.ts`). Còn thiếu gì thì nút Xuất bản kể ra và mở đúng phần để sửa.
+- Riêng đặc điểm và mẹo (ADR-029) ghi thẳng vào bản nháp nên bút ở đó tạo bản nháp nếu chưa có.
+- Tướng nhiều dạng: danh sách chỉ có các dạng, phần chung nằm ở đầu trang của từng dạng.
 
 `/hero/publish-readiness` cho biết với mọi tướng: đã xuất bản chưa, có bản nháp không và bản nháp còn thiếu gì. Lọc theo chưa xuất bản, sẵn sàng xuất bản hoặc còn thiếu. Bấm một mục còn thiếu để mở tướng đúng phần cần sửa; đợi patch thì mở patch đó. Trang dùng chung điều kiện với nút Xuất bản (`publish-rules.ts`) và không xuất bản hàng loạt; máy chủ vẫn kiểm tra lại khi xuất bản.
 
-`/hero/:heroId` ưu tiên đọc hồ sơ, kỹ năng, chỉ số, trang phục và ảnh. Bút trên từng nhóm mở trình sửa nhóm đó; Lưu gọi API draft thật với version, Hủy chỉ bỏ thay đổi của nhóm đang sửa. Metadata, nhập tài nguyên và xuất bản nằm trong các mục mở rộng. Đóng drawer/tab có thay đổi cần xác nhận; thao tác lưu đang chạy chặn đóng. Đổi tab vẫn giữ bản đang sửa; tải lại trình duyệt không tự lưu nội dung chưa gửi.
-
-`/hero/:heroId/translations?revision=...&locale=en-US` đối chiếu nguồn–đích cho hồ sơ, kỹ năng và trang phục. Chỉ cập nhật văn bản locale đích, giữ nguyên ngôn ngữ khác, ảnh và gameplay; cần quyền `hero:write` và revision DRAFT. Bản published cần tạo draft (lý do Bản dịch) trong phần thao tác nâng cao. Đây là dịch nội dung, không phải dịch giao diện; chưa có quy trình duyệt bản dịch riêng hay dịch tự động.
+**Bản dịch** mở từ menu ngôn ngữ của tướng (`view=translations`), đối chiếu nguồn và đích cho hồ sơ, kỹ năng, trang phục. Chỉ đổi chữ của ngôn ngữ đích, giữ nguyên ngôn ngữ khác, ảnh và gameplay; lưu qua cùng thanh cuối trang, lý do mặc định là Bản dịch. Đây là dịch nội dung, không phải dịch giao diện.
 
 Fixture kiểm tra trực quan: `/tests/fixtures/hero-workspace.html` khi Vite dev đang chạy. Trang chỉ dùng dữ liệu tổng hợp và chặn toàn bộ fetch; không gọi hay sửa API thật, không nằm trong entry build production. Kiểm thử: `pnpm --filter @aov/admin-aov test` chạy mọi tệp trong `tests/`. Chạy riêng một tệp với cùng cờ:
 `pnpm --filter @aov/admin-aov exec tsx --tsconfig tests/tsconfig.json --import ./tests/fixtures/css-loader.mjs --test tests/<tệp>`.
+
+## Trang Trang phục
+
+`/skins` (`src/features/skins`) là một bảng cho mọi trang phục đã xuất bản, gom theo tướng: ngày ra mắt ở Việt Nam, bậc và tên tiếng Anh, điền ngay trong ô. Bảng đọc `GET /admin/skins`, các ngày đã ghi và danh sách tướng, mỗi thứ một lần. Ngày của chính tướng nằm ở dòng tên tướng; tướng nhiều dạng thì mỗi dạng một dòng.
+
+- **Lọc theo phần còn thiếu** (`show`): Chưa có ngày, Chờ duyệt ngày, Chưa có tên Anh, Chưa có bậc, Tất cả. Tên tiếng Anh giữ nguyên chữ Việt vẫn tính là thiếu. Trên điện thoại mỗi bộ lọc chỉ hiện ô nó nói tới.
+- **Ngày gõ như nói**: `8/4/2026`, `4/2026` hoặc `2026`, độ chính xác suy ra từ đó; bỏ dấu gạch cũng được (`08042026`). Có link nguồn thì ngày coi như đã đối chiếu, không có thì chờ duyệt. Bấm một ngày đã ghi để mở form đủ (nhiều nguồn, ghi chú, xóa).
+- **Duyệt** từng ngày hoặc cả tướng một lượt, có Hoàn tác. Hàng Ngày ra mắt của Hôm nay là cùng dữ liệu, xem từng ngày cạnh nguồn của nó.
+- `Enter` xuống ô kế trong cùng cột. **Lưu một lần cho mọi ô đã gõ** (`Ctrl Enter`): ngày ghi thẳng, không cần bản nháp; tên và bậc của một tướng vào chung một phiên bản và xuất bản luôn. Tướng có người đang sửa dở thì chữ vào bản nháp đó và chờ đăng cùng (`publishing/api/write-hero.ts`, dùng chung với trang Dịch).
+- Link cũ `/release-dates` mở bộ lọc Chờ duyệt ngày.
+
+## Trang Build đề cử
+
+`/builds` (`src/features/builds`, ADR-026) là một lần chụp build game đề cử: danh sách tướng bên trái, mọi bộ của tướng đang mở bên phải. Có nhiều lần chụp thì chọn ở đầu trang; giờ chụp, nguồn và ghi chú nằm ở "Về lần chụp này" trong menu ⋯.
+
+- **Bấm món nào đổi món đó**, lưu ngay, có Hoàn tác. Danh sách trang bị xếp theo nhóm của cửa hàng, bỏ món không còn vừa (luật chung ở [docs/LUAT-BUILD.md](../../docs/LUAT-BUILD.md)); chọn món đang ở ô khác thì hai ô đổi chỗ. Phù hiệu và bảng ngọc mở tấm riêng, đóng tấm là lưu.
+- **Bộ giống hệt nhau gộp một** ("Bộ 1, 3") như trên Wiki, đổi một lần cho cả nhóm. Bộ chờ duyệt đứng riêng.
+- **Duyệt** xong một bộ thì con trỏ sang bộ chờ duyệt kế tiếp, hết bộ của tướng thì mở tướng kế tiếp. Bộ còn thiếu ô nói rõ thiếu gì và chưa duyệt được. `?show=review` chỉ hiện tướng còn bộ chờ duyệt, và mở lần chụp có bộ chờ; Hôm nay dẫn tới đây.
+- **Đưa lên Wiki** hiện khi mọi bộ đã duyệt. Lần chụp đang trên Wiki mà có bộ phải duyệt lại thì cả lần chụp rời Wiki, nên trang hỏi trước.
+- **Ảnh gốc** mở cạnh bộ, đã cắt sẵn phần build. Lần chụp chỉ ghi ảnh bằng SHA-256; ảnh chưa có trong Tệp nguồn thì "Thêm ảnh gốc" (menu ⋯ của trang hoặc của bộ) nhận cả thư mục một lượt và tự tìm bộ theo nội dung ảnh. Chọn hoặc thả đúng một ảnh lạ vào một bộ thì ảnh đó thay ảnh của bộ.
+
+## Trang Meta tướng
+
+`/ranking` (`src/features/ranking`, ADR-025, ADR-068) là số liệu Bảng Phân Bậc Tướng của game trong một bảng: mỗi tướng một dòng, đủ ba tỷ lệ và năm chỉ số. Đầu trang chọn ngày cập nhật và máy chủ (khi có từ hai); xếp theo tier, tier tính bằng công thức chung (ADR-069).
+
+- **Gõ thẳng vào ô** để sửa một số, `Enter` xuống tướng kế trong cùng cột. Số đã gõ giữ ở trang tới khi lưu; **lưu một lần cho mọi số** (`Ctrl Enter`). Số nào lưu hỏng thì còn nguyên chữ đã gõ. Có ảnh gốc thì phần ảnh chứa số đang gõ hiện ở chân trang, bấm để xem cả ảnh.
+- **Số chưa có hoặc chưa chắc** được gọi tên ở một dải trên bảng; "Nhập tay" lọc còn các tướng đó và đặt con trỏ vào ô đầu tiên. Không nhập thì Wiki để trống số đó, không cần thao tác riêng.
+- **Đưa lên Wiki** nói rõ bao nhiêu số của ai để trống. Xóa trắng một số của bản đang trên Wiki thì Wiki để trống số đó, các số khác vẫn hiện: lưu xong trang tự xác nhận lại bản chụp với số giá trị để trống mới.
+- **Số liệu | Thay đổi** so với lần chụp trước của cùng máy chủ; tướng mới và tướng không còn trên bảng được ghi rõ.
+- Nhập bộ đã đọc, về số liệu này (nguồn, giờ chụp, ghi chú) và xóa nằm trong menu ⋯. Hôm nay dẫn tới bản chưa lên Wiki.
+- Địa chỉ giữ `snapshot`, `role`, `sort`, `order`, `q`, `view=change`, `compare`, `show=open`. Dưới 760px mỗi tướng là một dòng ngắn, chạm để mở đủ tám số trong tấm trượt.
+
+## Trang Chế độ chơi
+
+`/game-modes/:modeId?` (`src/features/game-modes`, ADR-023) có danh sách chế độ bên trái và chế độ đang mở bên phải; chỗ hẹp thì lần lượt danh sách rồi trang của chế độ.
+
+- **Danh sách** xếp đúng thứ tự người đọc thấy, theo nhóm. Kéo một dòng (hoặc phím cách và mũi tên) để đổi thứ tự: Wiki đổi ngay, không qua bản nháp, có Hoàn tác. Cần quyền `gamemode:publish`. Lọc nhanh các chế độ thiếu ảnh và đang có bản nháp.
+- **Trang chế độ** đọc như trên Wiki, bấm vào chữ nào thì sửa chữ đó; luật chơi sửa, chuyển nhóm và đổi tên nhóm tại chỗ. Phần chưa có gì là một nút ở cuối trang. Sửa bản đã xuất bản thì tự mở bản nháp khi lưu; bỏ, lưu nháp, ghi chú và xuất bản nằm trên thanh dưới trang (`useRevisionDraft`, `RevisionBar`). Dòng thêm mà không điền thì không gửi.
+- Phiên bản cũ mở từ menu ⋯, chỉ để đọc. Chế độ đang mở hay đóng chỉ ghi trong Admin, Wiki không hiện.
+- **Cẩm nang Cờ Liên Quân** (`/game-modes/:modeId/auto-chess`) và **Bản đồ chiến trường** (`/game-modes/:modeId/map`) là trang riêng, mỗi phần một tab (`?part=`), dùng chung khung `RevisionPage`: lưu và xuất bản cả trang một lần, phần còn thiếu bấm vào là tới đúng mục, xem và sửa bằng JSON trong menu ⋯. Đội hình người đọc chia sẻ ẩn được ở tab Cộng đồng, phải ghi lý do.
 
 ## Trang Patch
 
@@ -48,6 +92,101 @@ Fixture kiểm tra trực quan: `/tests/fixtures/hero-workspace.html` khi Vite d
 - **Nhãn của một dòng** tự lấy theo số liệu khi chưa chọn; chọn ngược số liệu thì có nhắc dưới dòng.
 - **Địa chỉ.** `season`, `patch`, `domain`, `hero` chỉ đúng chỗ đang mở (`hero` có thể là tướng patch chưa có, như link từ trang tướng); `tab=markets` mở bảng thị trường; `open` là tướng đang mở trên điện thoại.
 - Trên điện thoại danh sách và tướng thay nhau chiếm màn hình; nút lùi của máy trở về danh sách.
+
+## Trang Ngôn ngữ
+
+**Dịch** (`/translations`, `src/features/translations`) là bảng những chữ đã xuất bản mà một ngôn ngữ còn thiếu, đếm bằng `GET /admin/translation-coverage`. Bên trái chọn ngôn ngữ và phần (trang phục, kỹ năng, trang bị…); mỗi dòng có tiếng Việt và ô gõ bản dịch ngay cạnh, `Enter` sang ô kế tiếp.
+
+- **Lưu một lần cho mọi thứ đã gõ** (`Ctrl Enter`). Chữ của cùng một tướng vào chung một bản, không phải mỗi tên một bản (`save-texts.ts`). Mục không có bản nháp thì bản dịch được xuất bản luôn; mục có người đang sửa dở thì chữ vào bản nháp đó và chờ đăng cùng, vì các thay đổi khác trong bản nháp không thuộc trang này. Một mục lỗi không chặn các mục khác, chữ của nó còn nguyên.
+- Kỹ năng cần đủ tên và mô tả; hồ sơ tướng chờ mọi kỹ năng của tướng có bản dịch. Chữ chưa đủ thì thanh cuối trang kể số lượng và giữ lại.
+- Giữ nguyên tiếng Việt không tính là đã dịch. Tên viết giống nhau ở mọi ngôn ngữ (Airi, Nakroth) chép được bằng một nút.
+- Hiệu ứng (`effects`) gắn với số liệu nên dịch ở trang của mục.
+
+**Thuật ngữ** (`/terminology`, `src/features/terminology`) có danh sách bên trái, mục đang mở bên phải, sửa tại chỗ như Kho trang bị. Danh sách có thuật ngữ và các tướng, trang bị đã chỉnh cách gọi; ô tìm kiếm tìm được mọi tướng, trang bị, phù hiệu, ngọc, phụ trợ để thêm tên gọi khác hoặc cách hiển thị riêng.
+
+- Tất cả nằm trong một tài liệu có phiên bản. Mỗi mục lưu riêng vào bản mới nhất đang có; người khác vừa lưu trước thì trang tải bản mới, giữ chữ đang gõ và chờ đăng lại (`use-glossary.ts`).
+- Menu ba chấm: Tạo thuật ngữ, Thử hiển thị (`tab=preview`), Thiết lập nhận diện (`tab=settings`). `entry=term:<id>` hoặc `term=<id>` mở đúng mục, `locale` mở ô của ngôn ngữ đó.
+
+## Trang Video
+
+`src/features/videos` và `src/features/channel-videos`. Bên trái là tường ảnh, bên phải là video đang mở, xem ngay tại chỗ. Hai thẻ dùng chung khung hàng đợi với Hôm nay (`src/components/work-queue`): mũi tên để chọn, `Enter` làm bước chính, `X` làm bước còn lại, `Space` chọn nhiều, `Ctrl Z` hoàn tác.
+
+- **Chờ duyệt** (`/videos`): video tìm được cho Wiki, Đăng hoặc Bỏ. Hàng Video của Hôm nay là chính màn này.
+- **Đang hiện** (`/videos/live`): thứ người xem thấy, mỗi lần một nguồn: Của Wiki, Kênh chính thức (`source=channels`), Chưa gắn tướng (thêm `untagged=1`). Trạng thái, dạng, loại, kênh và tướng nằm trong nút lọc và trên địa chỉ. Đổi loại hay gắn tướng lưu ngay và video ở yên tại chỗ.
+- **Chưa gắn tướng** gợi ý tướng theo tên trang phục có trong tiêu đề (`skin-heroes.ts`): tên nhiều tướng cùng có và tên một chữ thì không gợi ý. `Enter` gắn, `X` đánh dấu video không nói về tướng nào; cả hai đều rời danh sách. Chọn nhiều rồi "Gắn theo gợi ý" để làm một lượt.
+- **Kênh** mở bảng các kênh đang đọc: bật tắt, lấy video mới, đọc lại tiêu đề, thêm kênh.
+- Link cũ `/channel-videos` và `/videos?status=…` tự chuyển, giữ bộ lọc.
+
+## Trang Đội và tuyển thủ
+
+`/teams` (Đội), `/players` (Người: tuyển thủ và mọi vai trò khác) và `/organizations` (Đơn vị: tổ chức và hệ thống giải)
+dùng chung `ProfilesPage` trong `src/features/community/profiles/`: danh sách bên trái, hồ sơ bên phải.
+
+- `?open=<id trang>` mở một hồ sơ. `?record=<id thi đấu>` mở theo bản ghi đội hoặc tuyển thủ rồi tự đổi sang `open`; bản
+  ghi chưa có trang thì có nút tạo. `/pages/:id` chỉ biết mã trang nên đọc loại hồ sơ rồi chuyển tới danh sách của nó,
+  giữ `tab=roster|tournaments` và lối về giải đã mở nó.
+- Ô "Đủ và thiếu" (`show=logo|links|career`) lọc hồ sơ còn thiếu logo, mạng xã hội hoặc trạng thái thi đấu. Đầu hồ sơ
+  cũng ghi còn thiếu gì, bấm vào là tới đúng chỗ để điền.
+- Đội và tuyển thủ được lưu ở hai nơi: trang công khai và bản ghi mà các giải đọc. Tên, tên viết tắt, quốc gia và logo chỉ
+  hiện một lần và một lần lưu ghi cả hai (`model/profile-draft-model.ts`).
+- Bấm vào chữ để sửa. Thanh cuối hồ sơ hiện khi có thay đổi: "Xuất bản" lưu rồi đưa lên Stream, "Lưu nháp" chỉ lưu. Thứ
+  chỉ bản ghi có, như vị trí hay tên khác, chỉ cần "Lưu". `Ctrl Enter` bấm nút chính.
+- Đội chưa có đội hình riêng thì hiện đội hình ở giải gần nhất, "Dùng làm đội hình" chép lại để sửa tiếp.
+- Địa chỉ cũ `/coaches`, `/broadcast`, `/creators` chuyển về `/players?role=…`, `/circuits` về `/organizations?kind=CIRCUIT`.
+
+## Trang Giải đấu
+
+`/tournaments` (`src/features/tournaments/hub/`) là một trang, không có tab. Spec đầy đủ ở
+[04-QUAN-LY-THI-DAU-VA-PAGE.md](../../../backend/docs/04-QUAN-LY-THI-DAU-VA-PAGE.md), mục "Trang danh sách giải".
+
+- **Đầu trang là giải đang diễn ra** (`active-events.tsx`): "Ghi ván tiếp theo" mở thẳng ván đầu tiên còn thiếu. Dưới đó là
+  giải có trạng thái sai lịch, đổi bằng một lần bấm và có Hoàn tác, rồi giải sắp diễn ra.
+- **Một bảng cho mọi mùa giải** (`season-matrix.tsx`): hàng là hệ thống giải, cột là năm, ô là phần trăm đã ghi. Trỏ vào một
+  mùa thì hiện các phần còn thiếu, bấm thì mở giải; điện thoại chạm để xem rồi "Mở giải".
+- Trang đọc mọi giải chính một lần (`use-tournament-hub.ts`), nên ô tìm và ô "Đang xem" lọc ngay trên máy
+  (`model/tournament-search.ts`, `model/tournament-work.ts`). Có tìm hoặc chọn một loại việc thì bảng đổi thành danh sách
+  chọn được nhiều giải (`tournament-results.tsx`).
+
+`/tournaments/:id` (`src/features/competition/`) có bốn tab Trận đấu, Ghi ván, Đội, Thiết lập.
+
+- **Dòng "Việc đang chờ"** trên mọi tab (`workspace/waiting-strip.tsx`) và mục "Cần làm" trong tấm Xuất bản đọc chung
+  `useWaitingWork`: mỗi việc có một câu và một nút làm ngay hoặc đưa tới đúng chỗ. Thêm một loại việc thì khai báo ở
+  `workspaceChecks` hoặc `data-checks.ts`.
+- **Lịch đấu và danh sách đội** có một hàng nút (`schedule/schedule-toolbar.tsx`, `ListBar`): giai đoạn, lọc, rồi các bảng
+  nhập. Khung dưới 78rem thì nút còn biểu tượng.
+- **Nhập tỷ số không cần tạo trận trước**: cặp đủ hai đội có sẵn trong bảng nhập, lúc lưu mới tạo trận
+  (`Workspace.openMatches`).
+
+## Trang Cộng đồng
+
+`/community` (`src/features/community/`) có ba phần, cùng khung danh sách bên trái và mục đang mở bên phải
+(`QueuePanes`). Cách xử lý từng loại nằm ở
+[04-QUAN-LY-THI-DAU-VA-PAGE.md](../../../backend/docs/04-QUAN-LY-THI-DAU-VA-PAGE.md), mục "Cộng đồng trong Admin".
+
+- **Chờ trả lời** (`inbox/`): yêu cầu nhận page, báo cáo và góp ý chung một danh sách, lọc bằng `?kind=`. `use-inbox.ts` đọc
+  những loại người đọc có quyền (duyệt nội dung cho hai loại đầu, `media:write` cho góp ý) và cũng là số việc ở Hôm nay.
+  Lý do có sẵn khai báo ở `answers.ts`; thêm một lý do là thêm một dòng ở đó.
+- **Góp ý** là chữ mà Wiki ghép lại (`feedback-dialog.tsx` của aov-wiki); `feedback-text.ts` đọc ngược thành mục và từng
+  chỗ sửa. Đổi cách Wiki ghép chữ thì đổi cả tệp này.
+- **Bài viết** (`posts/`): mở ở Chưa gắn, tên có trong bài được chọn sẵn. `Enter` gắn, `X` không gắn, `Ctrl Z` hoàn tác; ở
+  Tất cả và Đã ẩn thì thêm hay bỏ một thẻ là lưu ngay.
+- **Chat trực tiếp** (`chat/`): phòng đang mở và phòng có tin trong 12 giờ qua, ẩn tin và khóa chat ngay trên dòng.
+- Địa chỉ cũ `/page-requests`, `/posts`, `/live-chats`, `/media-contact-requests` chuyển về đây.
+
+## Trang Hệ thống
+
+`/system` (`src/features/system/`) là một trang, không có thẻ: danh sách bên trái có Dung lượng ở đầu rồi tới người dùng,
+mục đang mở ở bên phải. Khung hẹp thì danh sách và mục đang mở thay phiên nhau.
+
+- **Dung lượng** (`/system/storage`): còn trong mức miễn phí không, tháng này tốn bao nhiêu, thứ gì chiếm nhiều nhất. Mọi
+  con số tính từ `GET /admin/storage/summary` ở `storage-figures.ts` (ADR-030 mục 9). Mở trang từ khung rộng thì phần này tự
+  mở.
+- **Tệp không còn dùng** mở ngay trên trang: xóa từng tệp hoặc xóa một lượt sau một lần xác nhận. Tệp nào không xóa được
+  thì ở lại kèm lý do.
+- **Người dùng** (`/system/users/:id`): tên, ảnh, giới thiệu sửa tại chỗ và lưu bằng `Ctrl Enter`. Danh sách cần quyền
+  `wiki-service:user:read`, sửa cần `user:write`; thiếu quyền sửa thì chỉ đọc. Ô tìm chỉ hiện khi có hơn 10 người.
+- `useProfileDraft` (`src/features/users/`) giữ chữ đang nhập cho cả trang này và trang Tài khoản.
+- Địa chỉ cũ `/users`, `/users/:id`, `/storage/usage` chuyển về đây. `/storage` vẫn là trang dữ liệu JSON.
 
 ## Đóng thông báo import
 
@@ -155,6 +294,7 @@ tới trình duyệt, nên bản build triển khai dùng được như Vite dev
 
   Lệnh từ chối khi còn ảnh chưa có trong bộ, hoặc có nhưng khác bytes. Sửa bản rà soát thì chạy lại: manifest chỉ được thay
   khi nội dung đổi. Bỏ `--apply` để xem trước mà không ghi gì.
+
 - Lượt chụp bổ sung cho cùng patch được ghi vào `supplements` của `source-manifest.json` (tên ZIP trong `resources/raw/`,
   SHA-256 và danh sách ZIP con). Ảnh của ZIP con có tên trong danh sách đó nằm dưới thư mục của ZIP bổ sung; hai lượt không
   được trùng tên ZIP con.
@@ -188,7 +328,7 @@ tính theo tỉ lệ của ảnh. Ảnh có tỉ lệ khác, ảnh cửa hàng v
   - Tên tướng, dòng giới thiệu → thẻ tướng.
   - Bảng thuộc tính → Thuộc tính chiến đấu.
   - Khung mô tả → kỹ năng của ảnh.
-  Khi đang phóng to, kéo để di chuyển vẫn dùng được; chỉ một lần bấm không di chuyển mới tính là chọn vùng.
+    Khi đang phóng to, kéo để di chuyển vẫn dùng được; chỉ một lần bấm không di chuyển mới tính là chọn vùng.
 - **Điều hướng hai chiều:** trang tướng đổi mục thì khung ảnh theo, như trước. Ngược lại, chọn nhóm ảnh (Tổng quan, Chỉ số,
   Giá tướng, từng kỹ năng, Trang phục), dùng mũi tên sang nhóm khác hoặc sang trang phục khác thì trang tướng mở đúng tab, đúng
   kỹ năng hoặc trang phục, và cuộn tới phần đó (một viền sáng ngắn chỉ ra phần vừa mở). Ảnh khác của cùng một mục không làm
@@ -232,8 +372,8 @@ thẻ đó: phần còn lại của ảnh được làm tối, **Vừa khung** �
 - Ảnh nằm ở `resources/raw/shop/<ngày chụp>/{tuong,trang-phuc}/`, kết quả đọc và bảng nối nằm ở
   `resources/extracted/shop/<ngày chụp>/` (`shop-manifest.json`). Hai thư mục này không commit: đẩy chúng lên bộ
   `shop-<ngày chụp>` rồi chạy `pnpm sources:sync publish-captures ../../../resources/extracted/shop/<ngày chụp>
-  --collection shop-<ngày chụp> --apply`. Build đề cử và thống kê đấu hạng làm y như vậy với `extracted/builds/<ngày>` và
-  `extracted/ranking/<ngày>`; hộp **Nhập** của hai trang đó liệt kê các bộ đã công bố.
+--collection shop-<ngày chụp> --apply`. Build đề cử và Meta tướng làm y như vậy với `extracted/builds/<ngày>` và
+  `extracted/ranking/<ngày>`; mục **Nhập** trong menu ⋯ của hai trang đó liệt kê các bộ đã công bố.
 - Sau một lần chụp mới, chạy trong `apps/admin-aov`:
 
   ```powershell
@@ -289,8 +429,8 @@ Chọn thị trường không đổi locale/múi giờ hồ sơ. Chưa triển k
   Đây là thông tin hồ sơ, chưa tự đổi ngôn ngữ toàn bộ giao diện admin.
   Backend dùng `USER_DEFAULT_LOCALE` (mặc định `vi-VN`) và `USER_DEFAULT_TIME_ZONE`
   (mặc định `Asia/Ho_Chi_Minh`) khi khởi tạo hồ sơ; frontend giữ giá trị dự phòng nếu không đọc được thiết lập trình duyệt.
-- Menu **Người dùng** (`/users`) chỉ hiện khi token có client role `wiki-service:user:read`.
-  Sửa hồ sơ người khác cần thêm `user:write`. Admin API vẫn cần `catalog:read`.
+- Hồ sơ người khác nằm ở trang Hệ thống, cần client role `wiki-service:user:read`; sửa cần thêm `user:write`. Admin API
+  vẫn cần `catalog:read`.
 - Có thể tự động áp dụng quyền cho admin bằng `./scripts/sync-user-roles.ps1` từ `backend/wiki-service`.
   Script hỏi tài khoản quản trị Keycloak, bổ sung quyền còn thiếu và kiểm tra lại; chạy lại không tạo trùng.
 - Với realm đã tồn tại, thêm hai client role `user:read`, `user:write` vào `wiki-service`, thêm chúng vào composite
@@ -314,10 +454,10 @@ Kiểm tra: `pnpm --filter @aov/admin-aov test`. Backend: `./mvnw.cmd verify`
 ## Biên tập Hero với backend
 
 - `/heroes`, `/heroes/:slug`, `/skins` và `/reference/skins`: đường dẫn cũ chuyển về `/hero`. Không còn trang quản lý tướng/trang phục riêng từ tài nguyên; slug tài nguyên không được chuyển thẳng thành UUID backend.
-- `/hero`: danh mục backend, tạo Hero, chọn ruleset, mở draft/revision.
-- `/hero/:heroId`: sửa từng section, lưu với optimistic version, fork/publish/discard; trang phục nằm trong tab **Trang phục** của phiên bản tướng.
-- `/files` (Ảnh và tệp): ảnh công khai (MediaAsset, phiên bản ảnh và nơi sử dụng), ảnh tướng, bậc trang phục, tệp
-  nguồn riêng tư và dung lượng R2; đường dẫn `/image-management`, `/publishing-media` và `/hero/media` cũ chuyển về đây.
+- `/hero`: danh sách tướng; tạo tướng, nhập tướng và Sẵn sàng xuất bản nằm trong menu ba chấm.
+- `/hero/:heroId`: sửa từng phần, lưu với optimistic version, fork/publish/discard; trang phục nằm trong tab **Trang phục** của phiên bản tướng.
+- `/files` (Ảnh và tệp): ảnh công khai (MediaAsset) với nguồn, nơi dùng và phiên bản; `/files/sources` là tệp nguồn riêng
+  tư. Bậc trang phục ở `/skins/badges`, dung lượng R2 ở `/system/storage`. Đường dẫn cũ tự chuyển.
 
 Từ `/hero`, mở **Gameplay context** để tạo ruleset, gán timeline vùng, tạo patch/variant,
 publish variant và nhập lịch phát hành có URL nguồn. Các danh mục này đọc lại được sau khi tải trang.
@@ -330,21 +470,19 @@ Khi mở phần ảnh, có thể chọn asset đã có hoặc upload file.
 HEAD/PORTRAIT/SPLASH là ba asset riêng; icon chiêu và artwork trang phục có semantic type riêng.
 Trong tab **Ảnh tướng** của tướng, **Nguồn ảnh** dưới mỗi ảnh hiển thị link và ghi chú từ Media provenance.
 
-Trong **Ảnh và tệp**, cột **Nguồn ảnh** đánh dấu **Cần bổ sung nguồn / credit** nếu phiên bản
-đang dùng chưa có nguồn kèm tên chủ sở hữu / credit. Bấm nhãn để mở chi tiết và bổ sung sau khi
-xác minh. Nguồn và URL đã biết vẫn được giữ lại; ảnh chụp game đã xác nhận không bắt buộc có URL.
-Sau khi bổ sung một nguồn đầy đủ, nhãn chuyển thành **Đã có nguồn & credit**.
-Bật **Chỉ ảnh thiếu nguồn hoặc credit** để lọc toàn bộ kho, kết hợp được với loại ảnh. Danh sách
-tự tải thêm khi cuộn gần cuối, hiển thị số ảnh đã tải / tổng ảnh khớp. Nếu tải thêm lỗi, các ảnh
-đã xem vẫn giữ trên màn hình và có nút thử lại. Ảnh vừa bổ sung đủ credit tự rời danh sách đang lọc.
+**Ảnh và tệp** (`/files`) mở ở những ảnh **Thiếu nguồn**: phiên bản đang dùng chưa có một nguồn đã xác minh kèm tên chủ
+sở hữu. Lưới ảnh đứng bên trái, ảnh đang mở ở bên phải với nguồn, nơi dùng và phiên bản. Khi không còn ảnh nào thiếu,
+hoặc link đã tìm sẵn một thứ, trang mở ở **Tất cả**.
 
-Người có quyền `media:write` có thể đánh dấu nhiều ảnh rồi chọn **Bổ sung nguồn / credit hàng loạt**.
-Ô chọn ở đầu bảng chỉ chọn các ảnh đang hoạt động, đã hoàn tất upload và đã tải trong danh sách;
-cuộn thêm giữ lựa chọn cũ, đổi bộ lọc bỏ lựa chọn. Biểu mẫu hiển thị danh sách ảnh và áp dụng cùng
-thông tin nguồn/credit, giữ lại nguồn đã có. Mỗi ảnh có kết quả riêng; có thể thử lại các ảnh lỗi
-hoặc tiếp tục sau khi dừng, không gửi lại ảnh đã thành công. Ảnh đổi phiên bản hoặc ngừng hoạt động
-trước lúc ghi được bỏ qua để chọn lại. Khi đang lưu, giữ trang mở; **Dừng xử lý** cho phép các ảnh
-đang ghi hoàn tất rồi ngừng phần còn lại.
+- Tìm theo tên tướng, trang phục, kỹ năng, trang bị đang dùng ảnh; lọc theo loại ảnh và nơi dùng.
+- Ghi nguồn: chọn một nguồn từng ghi cho loại ảnh đó, hoặc **Nguồn khác** để gõ. `Enter` ghi rồi mở ảnh kế tiếp, vẫn
+  giữ nguồn vừa chọn.
+- Ghi cho nhiều ảnh: tick từng ảnh, giữ `Shift` để lấy cả đoạn, hoặc **Chọn cả** để lấy mọi ảnh của bộ lọc, kể cả
+  ảnh chưa cuộn tới. Khi đang chọn, bấm ảnh là chọn chứ không mở.
+- Ảnh đã ghi nơi lấy thì giữ nguyên nơi lấy, chỉ thêm chủ sở hữu. Ảnh vừa đổi phiên bản hoặc ngừng hoạt động thì bị bỏ
+  qua và vẫn được chọn để xem lại.
+- Cần `media:write` để ghi nguồn. Thêm ảnh và danh sách chủ sở hữu nằm trong menu ba chấm.
+
 Chỉ nguồn gắn với toàn bộ asset hoặc phiên bản ảnh hiện tại được hiển thị; nguồn của phiên bản ảnh cũ
 không được trộn vào ảnh đang xem. Đây là nguồn của ảnh đã upload, không phải danh sách ảnh từ tài nguyên.
 Ảnh LFS pointer phải tải bằng `git lfs pull` trước khi import.
@@ -402,7 +540,7 @@ Dữ liệu tổng hợp trong các test chỉ nằm trong database/container te
 - Import ghi draft, không publish. Mỗi tướng nguyên tử; tướng lỗi không hủy các tướng đã nhập thành công. Xung đột phiên bản yêu cầu xem trước lại.
 - Cột ảnh dùng link HTTPS trực tiếp; sau xác nhận frontend tải và upload qua Media API rồi mới gắn UUID. Có thể upload/chọn ảnh ngay trong từng section. Nguồn chặn CORS hoặc chuyển hướng cần tải file về máy trước. Không có worker tải URL phía server.
 - **Patch** (`/game-configuration`) ghi mọi thay đổi của một patch, kèm lịch phát hành, mùa và thị trường (xem mục "Trang Patch"). Mùa có tên linh hoạt (S21, S1 2026) nhưng mã ổn định; có thể gắn mùa khi đặt lịch phát hành, backend kiểm tra vùng và khoảng thời gian.
-- **Ảnh và tệp** (`/files`) giữ ảnh công khai, ảnh tướng, bậc trang phục, tệp nguồn và dung lượng R2. Lưu trữ cũ bị gỡ khỏi menu; `/storage` và file dữ liệu vẫn giữ để xuất/chuyển dữ liệu.
+- **Ảnh và tệp** (`/files`) giữ ảnh công khai và tệp nguồn. Lưu trữ cũ bị gỡ khỏi menu; `/storage` và file dữ liệu vẫn giữ để xuất/chuyển dữ liệu.
 - Khởi động lại backend để áp dụng V009. Không reset database. Frontend dùng `pnpm generate:hero-api` từ thư mục `frontend` để cập nhật type từ OpenAPI; CI kiểm tra file sinh.
 
 ### Nhập dữ liệu khi chưa có lịch sử
@@ -428,9 +566,6 @@ Trang Import chuẩn bị dữ liệu/ảnh rồi gửi một tác vụ có UUID
 ### Tổng quan phiên bản và bảng tướng
 
 - `/game-configuration`: trang Patch, mở ở patch đang áp dụng hoặc patch xem lần trước.
-- `/hero`: không chọn mùa/patch thì hiển thị toàn bộ tướng cùng thay đổi gameplay gần nhất đã biên tập trong từng ruleset. Chọn mùa chỉ giữ tướng có change set trong mùa đó; chọn thêm patch thu hẹp tới patch. Mỗi tướng/ruleset có một dòng, gom mọi loại thay đổi của phạm vi và mở được từng patch. Baseline, sửa bản dịch hoặc bản nháp GAME_PATCH chưa có change set không được coi là thay đổi gameplay. Mã tướng được ghim; nút xem nhanh mở bên phải hoặc từ dưới lên theo kích thước màn hình.
-- Tìm theo tên/mã và sắp xếp chỉnh sửa gần nhất được xử lý trước phân trang ở backend; tải thêm chỉ nối các kết quả thuộc cùng bộ lọc. TanStack Query phân biệt mùa, patch, ruleset, chuỗi tìm, locale và cách sắp xếp. URL giữ `q`/`sort` cùng `season`/`patch`; nhập tìm kiếm chờ 300 ms trước khi gửi. Chỉnh sửa gần nhất dùng timestamp đã lưu của hồ sơ/revision, hiển thị theo múi giờ người dùng; không thay bằng ngày patch hoặc giờ hiện tại khi thiếu.
-- Biểu tượng BUFF, NERF, ADJUSTMENT, REWORK, FIX và OTHER lấy từ change set đã biên tập, có nhãn/tooltip và chú giải trên đầu cột. Mùa có cả buff và nerf giữ cả hai, không tự suy thành điều chỉnh. Fixture `tests/fixtures/hero-catalog-filtering.html?theme=dark` phục vụ kiểm tra riêng bằng dữ liệu trong bộ nhớ; không gọi API dữ liệu thật.
 - Icon thị trường chỉ là nhãn, không mở popup. Trong bảng tổng quan, hover tên thị trường hiện nút mở lịch mùa/patch (nút luôn hiện trên thiết bị cảm ứng). Cột thị trường ở bảng tướng chỉ đánh dấu nơi bản đã xuất bản đang thực sự áp dụng. Bản dịch đếm nội dung theo các ngôn ngữ được hỗ trợ; bấm để xem tiến độ từng ngôn ngữ và mở đúng bản cần sửa. Chỉ số này chưa phải trạng thái duyệt hay kiểm chứng bản dịch.
 - Ngôn ngữ hiển thị nội dung lấy từ locale hồ sơ người dùng; thiếu bản dịch sẽ có nhãn ngôn ngữ dự phòng. Tạo/sửa/import vẫn có ngôn ngữ nhập liệu riêng.
 - Các luồng đọc dùng TanStack Query; dữ liệu tổng quan dùng chung cache giữa hai trang, tự kiểm tra lại mỗi 60 giây. Bảng thay đổi chỉ truy vấn khi mở patch. Mutations mùa/patch/changelog làm mất hiệu lực cache liên quan.
@@ -507,16 +642,15 @@ Upload dừng khi trình duyệt đóng; tác vụ nhập chỉ chạy tự đ�
 
 ## Liên kết tới vị trí đang xem của tướng
 
-- Xem bên cạnh bảng: `/hero?hero=<hero-id>&revision=<revision-id>&tab=skills`.
-- Trang đầy đủ: `/hero/<hero-id>?revision=<revision-id>&tab=media`.
+- Một tướng: `/hero/<hero-id>?revision=<revision-id>&tab=media`. Link cũ `/hero?hero=<hero-id>&…` tự chuyển sang địa chỉ này.
 - Biên dịch: thêm `view=translations&section=SKILLS&target=en-US&source=vi-VN`; `readLocale` lưu riêng ngôn ngữ xem.
 - So sánh: thêm `view=history&compare=<revision-id>&diff=split&changes=skills`.
 
-URL giữ bộ lọc `season`/`patch` của danh sách, trạng thái mở khung chi tiết và các lựa chọn trên. Tải lại hoặc mở liên kết trực tiếp vẫn đọc đúng tướng, kể cả khi tướng chưa nằm trong các hàng đã tải. Chuyển tab/cột ngôn ngữ dùng replace để không tạo hàng loạt bước trong lịch sử; mở tướng từ bảng tạo một bước để Back đóng khung, Forward mở lại. Nút mở toàn trang mang theo trạng thái xem. Back/Forward có cảnh báo khi còn chỉnh sửa chưa lưu; URL chỉ lưu vị trí, không chứa nội dung đang sửa. Liên kết `/translations?locale=…` cũ tiếp tục đặt ngôn ngữ đích.
+Địa chỉ giữ bộ lọc của danh sách (`list`, `q`, `role`, `position`, `hasWarnings`) và phần đang xem của tướng. Đổi tab hay ngôn ngữ dùng replace để không tạo hàng loạt bước trong lịch sử; mở một tướng tạo một bước, Back về tướng trước. Địa chỉ chỉ lưu vị trí, không chứa nội dung đang sửa. Liên kết `/translations?locale=…` cũ tiếp tục đặt ngôn ngữ đích.
 
 # Thuật ngữ và tham chiếu nội dung
 
-Trang `/terminology` quản lý tên/alias theo locale, mô tả ngắn, icon, màu HEX, gạch dưới và đường dẫn admin/wiki; có preview trước khi lưu. Tướng được đọc từ bản dữ liệu mới nhất chưa hủy của backend để biên tập trong admin (chỉ lấy thông tin giới thiệu), trang bị từ adapter bộ tài nguyên hiện có. Đây không phải catalog công khai của Wiki. Alias trùng giữa các thực thể sẽ không tự nhận diện. Bản dịch thiếu dùng locale dự phòng và thẻ thông tin ghi rõ locale thực tế.
+Trang `/terminology` quản lý tên/alias theo locale, mô tả ngắn, icon, màu HEX, gạch dưới và đường dẫn admin/wiki (thao tác trên trang: xem [Trang Ngôn ngữ](#trang-ngôn-ngữ)). Tướng được đọc từ bản dữ liệu mới nhất chưa hủy của backend để biên tập trong admin (chỉ lấy thông tin giới thiệu), trang bị từ adapter bộ tài nguyên hiện có. Đây không phải catalog công khai của Wiki. Alias trùng giữa các thực thể sẽ không tự nhận diện. Bản dịch thiếu dùng locale dự phòng và thẻ thông tin ghi rõ locale thực tế.
 
 Tham chiếu tướng dùng ảnh head đã gắn qua media; trang bị dùng ảnh Media trong backend. Chỉ phân giải ảnh khi tham chiếu hoặc dòng danh mục hiển thị. Trang bị mặc định chèn bằng `@`/`<ref>` để tránh nhận nhầm từ thường trong mô tả như “ném phi tiêu”; có thể bật tự nhận diện riêng từng trang bị. Tướng và thuật ngữ tiếp tục tự nhận diện. Backend tạo bộ thuật ngữ khởi đầu qua V029; các chỉnh sửa được lưu có phân quyền và kiểm tra phiên bản.
 
@@ -537,15 +671,15 @@ Mọi ô mô tả của Admin dùng chung một ô `AdminDescriptionField` (xem 
 
 Gõ `@` ở đầu nội dung/sau khoảng trắng hoặc dấu phân cách sẽ mở gợi ý từ danh mục thật và alias theo locale/dự phòng (tìm kiếm có thể không dấu). Email không kích hoạt; Esc đóng và giữ nguyên text, nội dung không tự biến thành ref nếu chưa chọn. Mũi tên/Enter chọn, click/chạm có cùng hành vi. Tạm dừng gợi ý và phím chọn khi IME đang composition. Bộ chọn toolbar cho phép chèn vào vị trí caret hoặc dùng nhãn văn bản đang bôi chọn. Danh sách tối đa 8 gợi ý cùng số kết quả; không có kết quả thì Enter vẫn là xuống dòng. Undo/redo lưu tối đa 100 trạng thái trong phiên của mỗi ô, gom phiên IME, có nút thao tác và hỗ trợ beforeinput history trên mobile; không lưu lịch sử qua reload. Paste lấy text/plain, giữ nguyên nguồn; không chạy HTML/script. Khi mở lại/switch locale, chuỗi nguồn không bị parse rồi serialize lại. Giới hạn nội dung chung 100.000 ký tự, mô tả glossary 4.000 ký tự; backend vẫn kiểm tra giới hạn trường riêng khi lưu.
 
-Bảng danh mục luôn hiện ở `/terminology`: tìm tên/alias/ID, lọc loại tham chiếu và thiếu bản dịch theo ngôn ngữ đang xem, đếm kết quả, phân trang 25 dòng, chọn tên để chỉnh sửa; có nguồn backend/thuật ngữ chung, alias, locale, ID ổn định và đích resolver. Mục mất nguồn được ghi rõ, không coi đó là target backend hợp lệ. Mô tả hover hiển thị b/i/color; ref hợp lệ trong mô tả hover được đổi thành nhãn thuần và không tự nhận diện để tránh card lồng/đệ quy. Ref tại phần nội dung chính vẫn tương tác bình thường. Fixture `tests/fixtures/hero-workspace.html?annotations=1` chỉ dùng dữ liệu tổng hợp riêng cùng fetch in-memory, không gọi API tài khoản/storage thật.
+Mục mất nguồn được ghi rõ ở `/terminology`, không coi đó là target backend hợp lệ. Mô tả hover hiển thị b/i/color; ref hợp lệ trong mô tả hover được đổi thành nhãn thuần và không tự nhận diện để tránh card lồng/đệ quy. Ref tại phần nội dung chính vẫn tương tác bình thường. Fixture `tests/fixtures/hero-workspace.html?annotations=1` chỉ dùng dữ liệu tổng hợp riêng cùng fetch in-memory, không gọi API tài khoản/storage thật.
 
 Tham chiếu thủ công ưu tiên hơn tự nhận diện; không lồng liên kết. Parser không chạy HTML, kiểm tra URL/màu, giới hạn 100.000 ký tự, độ sâu 8 và 500 tham chiếu mỗi nội dung. Danh mục được cache dùng chung, tải tối đa 4 hồ sơ tướng đồng thời; không gọi API theo từ. `pnpm --filter @aov/admin-aov test` kiểm tra lõi, renderer và lưu thiết lập.
 
 Thiết lập dùng chung lưu trong PostgreSQL qua `/admin/reference-settings`, đọc công khai qua `/reference-settings`
 và `/reference-catalog?region&locale`. Bản dịch thuật ngữ tách bảng; quyền `hero:write` cho biên tập,
 `catalog:read` cho truy cập admin. `expectedVersion` ngăn ghi đè; bản lưu được dùng ngay bởi admin và wiki.
-JSON Vite chỉ còn là nguồn chuyển đổi tùy chọn trong tab Thiết lập. Tab **Thử hiển thị** là một ô mô tả dùng chung (vừa
-viết vừa hiện như bản công khai), có chọn ngôn ngữ, nút Ví dụ và Xóa/Khôi phục; nội dung thử không lưu vào dữ liệu game.
+**Thử hiển thị** là một ô mô tả dùng chung (vừa viết vừa hiện như bản công khai) cho mô tả game hoặc bài trên Stream, có
+chọn ngôn ngữ và nút Dùng ví dụ; nội dung thử không lưu vào dữ liệu game.
 
 ## Ô mô tả dùng chung
 
@@ -558,15 +692,15 @@ editor trong `@aov/ui`).
 
 Trang cần ít công cụ hơn thì tắt bằng prop, không dùng editor khác:
 
-| Prop | Mặc định | Ý nghĩa |
-|---|---|---|
-| `paragraphStyles` | bật | Chọn loại đoạn |
-| `exampleTables` | bật | Nút chèn bảng ví dụ và sửa bảng ngay trong ô |
-| `toolbar` | bật | Thanh công cụ phía trên; tắt thì dùng thanh nổi khi bôi đen và gõ `@` |
-| `size` | `regular` | `short` giữ ô cao một dòng, cho nhãn hoặc dòng trong danh sách |
-| `livePreview` | tắt | Hiện kết quả công khai bên cạnh, cho nội dung ngắn sửa ở bước riêng |
-| `hideLabel` | tắt | Ẩn tiêu đề khi khối bao quanh đã ghi tên ô (nhãn vẫn còn cho trình đọc màn hình) |
-| `references` | danh mục đã lưu | Nhận diện theo danh mục khác, như bản nháp ở trang thuật ngữ |
+| Prop              | Mặc định        | Ý nghĩa                                                                          |
+| ----------------- | --------------- | -------------------------------------------------------------------------------- |
+| `paragraphStyles` | bật             | Chọn loại đoạn                                                                   |
+| `exampleTables`   | bật             | Nút chèn bảng ví dụ và sửa bảng ngay trong ô                                     |
+| `toolbar`         | bật             | Thanh công cụ phía trên; tắt thì dùng thanh nổi khi bôi đen và gõ `@`            |
+| `size`            | `regular`       | `short` giữ ô cao một dòng, cho nhãn hoặc dòng trong danh sách                   |
+| `livePreview`     | tắt             | Hiện kết quả công khai bên cạnh, cho nội dung ngắn sửa ở bước riêng              |
+| `hideLabel`       | tắt             | Ẩn tiêu đề khi khối bao quanh đã ghi tên ô (nhãn vẫn còn cho trình đọc màn hình) |
+| `references`      | danh mục đã lưu | Nhận diện theo danh mục khác, như bản nháp ở trang thuật ngữ                     |
 
 Nơi đang dùng:
 
@@ -602,10 +736,6 @@ tên trong game vẫn được nhận diện.
 - Backend cấp API công khai để wiki tích hợp cùng renderer `EntityRichText`, chỉ có dữ liệu đã
   xuất bản theo thị trường. Frontend wiki chỉ được dùng kiểm tra kết nối trong đợt này và đã gỡ
   phần thử nghiệm theo yêu cầu; chưa tích hợp cố định vào trang wiki.
-- JSON Vite cũ không còn là nơi lưu thuật ngữ. Trong Thiết lập có thao tác đọc cấu hình cũ vào bản nháp,
-  hợp nhất theo `(kind,id)`, kiểm tra rồi lưu lên backend. File cũ không bị xóa hoặc sửa tự động.
-- Bộ lọc gồm tìm kiếm, loại Tướng/Trang bị/Phù hiệu/Ngọc/Phụ trợ cho tab tham chiếu và Thiếu bản dịch theo ngôn ngữ đang xem.
-  Tab Thuật ngữ bỏ lọc loại/trạng thái không phù hợp và link lặp tới chính định nghĩa.
 
 Đặc tả chi tiết nằm trong backend/docs 01/02/03 và ADR-011. Kiểm tra renderer/editor/lưu thiết lập:
 `pnpm --filter @aov/admin-aov test`; API đọc công khai được kiểm tra bằng kiểm thử tích hợp backend; renderer kiểm tra cả ngữ cảnh admin/wiki. Kiểm tra backend: `ReferenceSettingsTest`, `ReferenceSettingsIntegrationTest`,
@@ -633,30 +763,17 @@ Nút **Màu thay đổi** cho chọn riêng màu tăng/giảm và lưu trên tr�
 
 Link thư mục và ảnh chụp kỹ năng gốc được giữ để mở đối chiếu. Ghi chú nội dung tính theo review_index của bộ nguồn, gồm mô tả bị cắt và dạng chưa thu thập; các ghi chú đo màu/thanh đánh giá không làm tăng số tướng cần rà soát. Thông tin nguồn lặp trong mỗi kỹ năng không tạo chênh lệch kỹ năng khi chỉ đổi chỉ số tướng hoặc tên file ảnh. Ngôn ngữ đang xem và ngôn ngữ đích biên dịch được giữ độc lập khi chuyển tab.
 
-## Ảnh tướng và bậc trang phục trong Ảnh và tệp
+## Ảnh tướng và bậc trang phục
 
-Trang **Không gian ảnh** (`/hero/media`) đã bỏ; hai phần của nó nằm trong **Ảnh và tệp** (`/files`), cạnh Ảnh công
-khai, Tệp nguồn và Dung lượng R2. `/hero/media`, `/portraits`, `/media/head`, `/media/cover`, `/media/head-cover` chuyển
-về `/files?tab=heroes`; `?tab=badges` và `/media/badges` chuyển về `/files?tab=badges`. Tìm kiếm (`q`) và ruleset đi theo.
+Ảnh của một tướng và trang phục của tướng đó sửa ngay trong trang tướng. Các trang gom riêng đã bỏ: `/hero/media`,
+`/portraits`, `/media/head`, `/media/cover` và `/media/head-cover` chuyển về `/files`; `/media/badges` và
+`/files?tab=badges` chuyển về `/skins/badges`; `/files?tab=sources` và `/files?tab=storage` chuyển về trang của chúng.
+Tìm kiếm (`q`) đi theo.
 
-**Ảnh tướng** (`?tab=heroes`): mỗi tướng là một thẻ có Head, Portrait và Cover chính đặt cạnh nhau. Mỗi trang tướng gọi
-`GET /admin/hero-media` cho cả ba vai trò cùng lúc rồi ghép theo tướng (dịch vụ xếp trang giống nhau cho mọi vai trò).
-Ảnh chính còn thiếu là khung nét đứt màu cảnh báo đúng tỷ lệ của vai trò; số ảnh bổ sung là chấm "+N" ở góc. Dòng tên
-ghi "Thiếu N ảnh" trên tướng và mọi trang phục, hoặc "Đủ ảnh". Mở thẻ hiện trang phục dạng thẻ nhỏ: cover ở trên, portrait
-gắn vào góc dưới, tên và bậc/nhãn. Head của trang phục không còn quản lý ở đây; dữ liệu cũ vẫn hiện trong nơi dùng ảnh.
-Đang tìm thì các thẻ mở sẵn. Thanh tên được ghim khi cuộn trong thẻ đang mở, thu gọn giữ thanh ở chỗ cũ trên màn hình.
-Danh sách cuộn theo trang, tự tải tiếp khi gần cuối.
-
-Bấm ảnh nào cũng mở viewer tại chỗ (bên phải trên máy tính, từ dưới lên trên điện thoại). Viewer có dải "các ảnh của vai
-trò này" (ảnh chính trước, ảnh bổ sung sau) để mở ảnh bổ sung, đặt làm ảnh chính hoặc gỡ khỏi bản nháp; dải ba vai trò
-Head/Portrait/Cover; dải ảnh chính của tướng và các trang phục; nút **Tệp ảnh** mở ảnh trong Ảnh công khai, nơi xem nguồn,
-nơi dùng và xóa tệp. Thêm ảnh hoặc đổi ảnh chính ghi section bản nháp có expectedDraftVersion, giữ mọi ảnh cũ, trường
-của vai trò khác, nguồn và bản dịch. Snapshot đã xuất bản chỉ đọc; viewer có đường mở trang tướng để tạo bản nháp.
-
-**Bậc trang phục** (`?tab=badges`): danh mục backend, nhóm RANK/THEME; mở nhóm mới tải từng trang nhãn, mở nhãn mới tải
-trang phục. Mỗi ngôn ngữ có tên và icon SKIN_BADGE riêng, mã nhãn dùng chung; hiển thị ghi ngôn ngữ dự phòng, bản dịch
-thiếu icon giữ ô trống, không mượn icon ngôn ngữ khác. Tạo/sửa nhãn và nhóm, chuyển nhãn giữa các nhóm từ menu của
-trang. Nhóm chưa phân loại là read model riêng. Danh sách cuộn theo trang như các phần khác của Ảnh và tệp.
+**Bậc trang phục** (`/skins/badges`, mở từ nút cùng tên ở trang **Trang phục**): mọi nhãn xếp theo nhóm, bấm một nhãn thì
+bên phải hiện hình, nhóm và các trang phục đang dùng. Đổi nhóm ở ô chọn là lưu ngay; bút chì cạnh tên nhóm sửa nhóm, dấu
+cộng thêm nhãn vào nhóm đó. Mỗi ngôn ngữ có tên và icon SKIN_BADGE riêng, mã nhãn dùng chung; hiển thị ghi ngôn ngữ dự
+phòng, bản dịch thiếu icon giữ ô trống, không mượn icon của ngôn ngữ khác.
 
 Nhập tài nguyên hiện có bằng `research/character-images/import-images.py` với preview, apply,
 verify và checkpoint cục bộ. Lưu vào bản nháp, không tự xuất bản. Xem README cùng thư mục để chạy lại.
@@ -666,25 +783,24 @@ nhận alias cũ trước khi ghép dữ liệu; không đổi UUID hoặc uploa
 
 ## Kho trang bị dùng backend
 
-Các route `/items`, `/enchantments`, `/arcana`, `/spells` quản lý revision từ backend qua
-TanStack Query, không ghi catalog JSON tài nguyên. Nội dung gameplay dùng ruleset; tên, mô tả,
-hiệu ứng dạng chữ, nhãn chỉ số và biến thể shop nằm trong từng bản dịch. Trang bị có hai cách xem:
-bảng và sơ đồ shop theo nhóm/cột. Công thức chỉ lấy quan hệ đã xác nhận; đường nối tránh các ô,
-có hướng từ nguyên liệu đến món đích. Nối hai chấm hoặc kéo chấm để thêm nguyên liệu, kéo tay
-nắm để đổi vị trí; form chi tiết cho nhập vị trí/số lượng trên màn hình nhỏ. Các thay đổi này
-được lưu sau khi bấm **Lưu thay đổi**, có hoàn tác và cảnh báo rời trang khi còn dữ liệu chưa lưu.
+Bốn thẻ `/items`, `/enchantments`, `/arcana`, `/spells` dùng chung một trang (`ArmoryPage`): danh sách bên trái, mục đang
+mở bên phải; điện thoại xem danh sách rồi mở từng mục. Dữ liệu lấy từ backend qua TanStack Query. Nội dung gameplay theo
+ruleset; tên, mô tả, hiệu ứng dạng chữ và nhãn chỉ số nằm trong từng bản dịch.
 
-Phù hiệu có bốn hệ, ba tầng I–III và công cụ sửa hệ/bản dịch. Ngọc lọc theo màu/cấp/chỉ số;
-phụ trợ giữ khả dụng, hồi chiêu, điều kiện mở khóa, trạng thái và ảnh riêng. Form chi tiết mở
-bên phải trên desktop hoặc từ dưới trên mobile; bản dịch và ảnh có khu vực riêng. Mục đã xuất
-bản chỉ đọc, muốn sửa phải tạo bản nháp. Thiếu dữ liệu vẫn lưu nháp.
+- **Danh sách.** Mục đang sửa dở và mục patch hiện tại thay đổi đứng thành nhóm riêng ở trên, còn lại theo nhóm cửa hàng,
+  hệ, màu hoặc loại. Bộ lọc và mục đang mở nằm trên địa chỉ (`?item=` nhận UUID hoặc mã).
+- **Sửa tại chỗ.** Bấm bút của từng phần (phân loại, chữ, chỉ số, công thức, vị trí…), sửa rồi Xong. Phần sửa dở giữ trong
+  trình duyệt khi sang mục khác. Thanh dưới cùng nói mục đang ở bản nào, hỏi lý do một lần, rồi **Lưu nháp** hoặc
+  **Xuất bản**; mục đã xuất bản tự có bản nháp, không phải tạo trước. Bấm tên bản để xem bản đó đổi những gì.
+- **Lý do.** Chỉ sửa chữ thì mặc định là bản dịch, còn lại là sửa dữ liệu; thay đổi trong game thì chọn patch.
+- **Bảng cửa hàng** (`?view=board`): kéo món để xếp chỗ, nối hai chấm để ghép công thức, có Hoàn tác, lưu một lần cho cả
+  bảng. Công thức chỉ lấy quan hệ đã xác nhận; đường nối tránh các ô và đi từ nguyên liệu tới món ghép ra.
+- **Menu của trang**: tạo mục mới (mã lấy từ tên), sửa nhóm cửa hàng hoặc hệ phù hiệu, xếp thứ tự các hệ.
 
-Trang bị và phụ trợ có thể xuất bản **Dữ liệu nền · chưa xác định patch** khi đủ nội dung còn lại;
-không tự coi ngày nhập dữ liệu là ngày cập nhật hoặc coi các mục vừa được thêm ở mùa hiện tại.
-Bản sửa nội dung/bản dịch kế thừa nền chưa rõ patch vẫn giữ ngữ cảnh này. Khi có nguồn xác nhận,
-tạo nháp `GAME_PATCH` tại patch phù hợp rồi chọn bản nền đã xuất bản trong **Bản trước để đối chiếu**.
-Danh sách đối chiếu loại bản nháp, snapshot tương lai, chính bản đang ghi nhận và phụ trợ lưu trữ.
-Thay đổi `GAME_PATCH` luôn cần patch cụ thể; phù hiệu và ngọc vẫn dùng quy tắc patch hiện có.
+Trang bị và phụ trợ có thể xuất bản dữ liệu nền **chưa rõ patch** khi đủ nội dung còn lại; không coi ngày nhập dữ liệu là
+ngày cập nhật. Bản sửa nội dung hoặc bản dịch của dữ liệu nền giữ ngữ cảnh này. Khi có nguồn xác nhận, sửa với lý do là
+patch đó rồi chọn bản nền đã xuất bản trong **Bản trước để đối chiếu**. Danh sách đối chiếu loại bản nháp, bản của patch sau,
+chính bản đang ghi nhận và phụ trợ lưu trữ. Thay đổi trong game luôn cần patch cụ thể.
 
 Importer `research/warehouse/import-warehouse.py` nhập tài nguyên hiện có và ảnh qua Media
 presigned upload, giữ nguồn và checkpoint cục bộ. Bộ nguồn gồm 112 trang bị, 31 phù hiệu,
@@ -693,46 +809,29 @@ viên ngọc thiếu chỉ số không được điền giả. Lần nhập đ�
 chưa tự gán patch theo ngày thu thập. Chạy lại không upload lại ảnh đã hoàn tất hoặc ghi đè
 bản nháp đã được chỉnh ngoài importer. Xem README cùng thư mục để kiểm chứng bằng `--verify`.
 
-### Ngọc cấp thấp và phụ trợ lưu trữ
+### Phụ trợ lưu trữ
 
-- Bảng ngọc hiển thị theo thứ tự III → II → I; bậc II/I có nhóm thu gọn riêng. Tìm kiếm hoặc
-  lọc bậc I/II tự mở nhóm phù hợp. Icon ngọc dùng khung tròn cả danh sách và chi tiết.
-- Phụ trợ có “Phụ trợ cũ” và “Đã gỡ” được xuất bản không rõ patch khi đủ các nội dung
-  bắt buộc khác. Mốc này là hồ sơ lưu trữ, không được coi là gameplay hiện hành.
-- Tab Lịch sử cho người có quyền xuất bản ghi patch loại bỏ cùng link nguồn xác nhận.
-  Sự kiện hiển thị ở patch tương ứng, không sửa lại snapshot đã xuất bản.
+- Phụ trợ vừa "cũ" vừa "đã gỡ" được xuất bản không rõ patch khi đủ các nội dung bắt buộc khác. Đây là hồ sơ lưu trữ, không
+  coi là gameplay hiện hành.
+- Người có quyền xuất bản ghi patch loại bỏ kèm link nguồn trong phần Lịch sử. Sự kiện hiện ở patch tương ứng, không sửa lại
+  bản đã xuất bản.
 
-### Thao tác trên sơ đồ trang bị và phù hiệu
+### Bảng cửa hàng và thứ tự phù hiệu
 
-- Chọn thẻ trang bị để chỉ hiện nhánh ghép liên quan; nút mở chi tiết nằm bên phải.
-  Nguyên liệu trực tiếp dùng nét liền đậm, nguyên liệu gián tiếp/nâng cấp dùng nét đứt mảnh,
-  nhạt hơn, có mũi tên; các đường ra từ một thẻ chung một trục rồi mới tách nhánh. Cột đầu chỉ có cổng ra, cột cuối chỉ có cổng vào. Thẻ giữ chiều rộng tối
-  thiểu 220 px; màn hình hẹp cuộn ngang sơ đồ. Bỏ chọn hoặc Esc để ẩn đường nối.
-- Phù hiệu dùng trục liên tục từ icon hệ qua I–II–III, chia các hàng bằng đường ngang.
-  Không bao từng hệ/node bằng khung; icon chi tiết và kho chọn ảnh dùng khung tròn.
-- Bộ lọc bậc ngọc hiển thị các nút Tất cả bậc/III/II/I, đồng bộ query `tier`.
-- Thứ tự hệ và thứ tự phù hiệu trong cùng cấp được chỉnh bằng popup kéo thả có ảnh/tên
-  để đối chiếu, có nút lên/xuống và hỗ trợ bàn phím. Chỉ lưu khi bấm Lưu thứ tự; backend
-  kiểm tra version và ghi cả nhóm trong một transaction. Phù hiệu đã xuất bản cần tạo
-  nháp nội dung trước, bản dịch không dùng để đổi bố cục. Lưu nội dung đang sửa trước
-  khi mở sắp xếp; mục mới được thêm cuối nhóm. Vai trò phù hợp không còn hiển thị/nhập.
-- Phù hiệu có bộ lọc mùa/patch đồng bộ query `season`/`patch`, dùng TanStack Query với
-  cache riêng từng scope. Backend lọc lịch sử trước khi chọn snapshot và phân trang.
-  Bỏ lọc trả toàn bộ danh mục; S3 là mốc nền, S4/29-09-2026 hiện hai mục mới. Khi đổi
-  mùa/patch, bỏ giới hạn hệ trước đó để hiện các hệ có kết quả; các cấp trống được ẩn.
+- Chọn thẻ trang bị để chỉ hiện nhánh ghép liên quan. Nguyên liệu trực tiếp dùng nét liền đậm, nguyên liệu gián tiếp và món
+  ghép lên dùng nét đứt mảnh có mũi tên; các đường ra từ một thẻ chung một trục rồi mới tách. Cột đầu chỉ có cổng ra, cột
+  cuối chỉ có cổng vào. Thẻ rộng tối thiểu 220 px; màn hình hẹp cuộn ngang. Esc để ẩn đường nối.
+- Thứ tự các hệ và thứ tự phù hiệu trong cùng cấp chỉnh bằng hộp kéo thả có ảnh và tên, có nút lên xuống và dùng được bằng
+  bàn phím. Chỉ lưu khi bấm Lưu thứ tự; backend kiểm tra version và ghi cả nhóm trong một transaction. Mục mới đứng cuối nhóm.
 
-### Timeline và đường dẫn tướng
+### Lịch sử và đường dẫn tướng
 
-Các trang kho dùng bộ lọc mùa/patch và timeline kéo ngang; scope lưu ở query.
-Dữ liệu nền tách Thêm mới; patch trống không tạo lịch sử giả. Chi tiết có lịch sử, tạo nháp GAME_PATCH
-và xác nhận phân loại/nguồn sau xuất bản. Tóm tắt lịch sử theo locale riêng với gameplay.
+Dữ liệu nền tách Thêm mới; patch trống không tạo lịch sử giả. Phần Lịch sử của mỗi mục có các bản theo patch và xác nhận
+phân loại, nguồn sau xuất bản. Tóm tắt lịch sử theo locale riêng với gameplay.
 Đánh giá tổng thể tướng được lưu riêng, không suy từ nhãn của kỹ năng/chỉ số.
-URL chuẩn: /hero, /hero/new, /hero/import, /hero/:id, /hero/:id/translations; /hero/media chuyển về /files?tab=heroes.
+URL chuẩn: /hero, /hero/new, /hero/import, /hero/:id, /hero/:id/translations; /hero/media chuyển về /files.
 /publishing/* chuyển tiếp giữ query/hash. Trang phiên bản tách xem thay đổi khỏi form lịch thị trường.
-Thuật ngữ và tham chiếu có tab và biên tập bên phải/bottom. Cấu hình tooltip dùng backend chung; JSON cũ chỉ dùng để chuyển đổi
-của môi trường phát triển, không thay thế snapshot gameplay trong backend.
-
-Timeline danh mục là một hàng các mùa, chỉ mùa đang xem mở ra thành các patch của nó (xem "Đầu trang và dòng thời gian patch" trong `frontend/docs/RESPONSIVE.md`). `show=all` giữ chế độ toàn bộ dữ liệu tại mốc trong URL; bỏ tham số để chỉ xem thay đổi. Mục kế thừa có nhãn riêng, chỉ ghi không thay đổi khi patch đã hoàn tất rà soát.
+Cấu hình tooltip của thuật ngữ và tham chiếu dùng backend chung, không thay thế snapshot gameplay trong backend.
 
 ### Chèn tham chiếu theo nhóm (tiếng Việt)
 
@@ -781,16 +880,15 @@ ván, không gán một patch cố định cho cả giải. Đổi phạm vi gi�
 lại tham chiếu khi xuất bản. Tham chiếu chưa có trong Wiki được ghi bằng tên thủ công và đánh dấu
 chưa liên kết, không tự xuất bản dữ liệu Wiki để tạo ảnh.
 
-Đội tuyển dùng trường quốc gia/khu vực hiện có để chọn, nhóm và lọc; bộ lọc nằm trong query `country`.
+Danh sách đội và tuyển thủ lọc theo quốc gia bằng query `country`.
 Logo có thể tải trực tiếp bằng quyền `media:write`: Media cấp URL ký, trình duyệt tải byte thẳng lên kho,
 hoàn tất kiểm tra rồi lưu URL CDN bất biến vào hồ sơ đội. URL nguồn trước đó được giữ trong nguồn gốc ảnh.
 Giải đấu dùng cùng luồng tải logo. Tên khác của đội được nhập cách nhau bằng dấu phẩy, tìm kiếm chung
-với tên và mã nhưng không thay tên chính. Liên kết tham chiếu mở hồ sơ đội/tuyển thủ có sẵn ngay trong trang.
+với tên và mã nhưng không thay tên chính.
 Hồ sơ tuyển thủ có tên khác, quốc gia và ảnh tùy chọn; ảnh dùng cùng luồng Media, không thay ảnh đại diện
 của tài khoản quản trị. Tìm kiếm hỗ trợ tên thi đấu, họ tên, tên cũ và cách nhập không dấu.
 
-Mỗi thẻ đội có nút Đội hình, mở ngay tại trang qua query `roster=<teamId>`. Chọn giải để xem hoặc sửa
-thành viên; dữ liệu thuộc bộ ba giải/đội/tuyển thủ, không có trường đội hiện tại toàn cục. Vị trí chưa
+Đội hình của một đội ở từng giải được sửa trong bước Đội & đội hình của giải đó; dữ liệu thuộc bộ ba giải/đội/tuyển thủ, không có trường đội hiện tại toàn cục. Vị trí chưa
 có nguồn giữ `null`, trạng thái chưa rõ giữ `UNKNOWN`; dự bị và không tham dự được ghi riêng. Nguồn và
 mức kiểm chứng tách khỏi vị trí, ngày tham gia có thể chưa biết. Đổi phạm vi hoặc đóng phần chỉnh sửa
 khi còn thay đổi chưa lưu có cảnh báo; nội dung được ghi qua `/admin/roster-memberships`.
@@ -866,15 +964,15 @@ Sau khi xuất bản, trận vẫn nêu mục còn thiếu để bổ sung rồi
 
 ## Giải đấu và dòng thời gian ván
 
-- `/tournaments`: danh sách giải (lọc trạng thái/hạng, tìm kiếm). `/tournaments/:id`: không gian làm việc sáu bước của
-  giải (Tổng quan, Đội & đội hình, Thể thức, Lịch & kết quả, Chung cuộc, Công bố). `/tournaments/trash`: thùng rác để
-  khôi phục bản ghi đã xóa.
-  Hồ sơ cộng đồng của đội và tuyển thủ nằm ở `/teams` và `/players`; đường dẫn `/tournaments/registry` cũ chuyển về đó.
-  Bản ghi thi đấu của một đội và các tuyển thủ trong đội hình của giải được sửa từ biểu tượng bút ở dòng đội trong bước
-  Đội & đội hình: bảng mở ra hiển thị logo, ảnh và thông tin chỉ đọc, mỗi mục có bút riêng mở form với Lưu/Hủy, rời form
+- `/tournaments` và `/tournaments/:id`: xem [Trang Giải đấu](#trang-giải-đấu). `/tournaments/trash`: thùng rác để khôi phục
+  bản ghi đã xóa.
+  Hồ sơ của đội và tuyển thủ nằm ở trang Đội và tuyển thủ (`/teams`, `/players`); đường dẫn `/tournaments/registry` cũ
+  chuyển về đó.
+  Bản ghi thi đấu của một đội và các tuyển thủ trong đội hình của giải được sửa từ biểu tượng bút ở dòng đội trong tab
+  Đội: bảng mở ra hiển thị logo, ảnh và thông tin chỉ đọc, mỗi mục có bút riêng mở form với Lưu/Hủy, rời form
   còn thay đổi thì hỏi trước khi bỏ.
-- Bước Chung cuộc đặt kết quả và thứ hạng đã ghi cạnh điều các trận cho biết (`src/features/competition/workspace/`,
-  `final-state.ts` và `placements.ts`). Nhãn của bước, cũng là mục "Thứ hạng chung cuộc" ở bước Công bố: "Đã đủ n đội",
+- Phần Chung cuộc của tab Trận đấu đặt kết quả và thứ hạng đã ghi cạnh điều các trận cho biết (`src/features/competition/workspace/`,
+  `final-state.ts` và `placements.ts`). Nhãn của phần này: "Đã đủ n đội",
   "n gợi ý chưa điền", "Kết quả chưa khớp", "x/y đội có hạng", "Có kết quả, chưa có thứ hạng", "Có giải thưởng, chưa có
   thứ hạng", "Giao hữu, không xếp hạng", "Chờ giải kết thúc" hoặc "Chưa có".
 - Thứ hạng gợi ý đọc từ giai đoạn cuối mà mỗi đội đã đá. Ở nhánh đấu là vòng của trận thua cuối, kèm đối thủ và tỷ số

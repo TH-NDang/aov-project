@@ -7,6 +7,7 @@ import com.wikiaov.media.internal.application.MediaErrorCode;
 import com.wikiaov.media.internal.application.response.MediaContactView;
 import com.wikiaov.media.internal.asset.application.MediaAssetAccess;
 import com.wikiaov.media.internal.asset.persistence.MediaAssetVersionRepository;
+import com.wikiaov.media.internal.contact.domain.MediaContactStatus;
 import com.wikiaov.media.internal.contact.persistence.MediaContactRepository;
 import com.wikiaov.media.internal.contact.persistence.entity.MediaContactRequest;
 import com.wikiaov.media.internal.shared.application.MediaWritePolicy;
@@ -60,9 +61,9 @@ public class MediaContacts {
 
     @PreAuthorize(MediaWritePolicy.CAN_WRITE_MEDIA)
     @Transactional(readOnly = true)
-    public PageSlice<MediaContactView> list(int page, int size) {
-        var result = contacts
-                .findAll(PageRequest.of(page, size, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"))));
+    public PageSlice<MediaContactView> list(@Nullable MediaContactStatus status, int page, int size) {
+        var paging = PageRequest.of(page, size, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
+        var result = status == null ? contacts.findAll(paging) : contacts.findAllByStatus(status, paging);
         return new PageSlice<>(result.getContent().stream().map(MediaContacts::view).toList(), page, size,
                 result.getTotalElements());
     }
@@ -70,14 +71,33 @@ public class MediaContacts {
     @PreAuthorize(MediaWritePolicy.CAN_WRITE_MEDIA)
     @Transactional
     public MediaContactView resolve(UUID id) {
-        var entry = contacts.findById(id).orElseThrow(() -> new ApiException(MediaErrorCode.MEDIA_CONTACT_NOT_FOUND,
-                "Contact request does not exist."));
+        var entry = existing(id);
         if (entry.getResolvedAt() == null) {
             entry.resolve(clock.instant());
-            audit.record(new AuditEntry(actors.require(), "MEDIA_CONTACT_RESOLVED", "MEDIA_CONTACT", id,
-                    null, null, null, null, Map.of()));
+            recordChange("MEDIA_CONTACT_RESOLVED", id);
         }
         return view(entry);
+    }
+
+    /** Puts a resolved request back among those that wait. */
+    @PreAuthorize(MediaWritePolicy.CAN_WRITE_MEDIA)
+    @Transactional
+    public MediaContactView reopen(UUID id) {
+        var entry = existing(id);
+        if (entry.getResolvedAt() != null) {
+            entry.reopen();
+            recordChange("MEDIA_CONTACT_REOPENED", id);
+        }
+        return view(entry);
+    }
+
+    private MediaContactRequest existing(UUID id) {
+        return contacts.findById(id).orElseThrow(() -> new ApiException(MediaErrorCode.MEDIA_CONTACT_NOT_FOUND,
+                "Contact request does not exist."));
+    }
+
+    private void recordChange(String action, UUID id) {
+        audit.record(new AuditEntry(actors.require(), action, "MEDIA_CONTACT", id, null, null, null, null, Map.of()));
     }
 
     private static MediaContactView view(MediaContactRequest entry) {

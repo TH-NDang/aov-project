@@ -12,7 +12,7 @@ export function OtherWorkList({ work }: { work: OtherWork }) {
       {work.failed && <ErrorState message="Chưa đếm được hết việc, danh sách có thể còn thiếu." />}
       {!work.rows.length && work.pending && <LoadingState />}
       {!work.rows.length && !work.pending && !work.failed && (
-        <p role="status" className="tdy-empty type-body">
+        <p role="status" className="que-empty type-body">
           <CircleCheck aria-hidden className="size-7" />
           Hết việc khác
         </p>
@@ -22,7 +22,7 @@ export function OtherWorkList({ work }: { work: OtherWork }) {
           <li key={row.key}>
             <Link to={row.to} className="tdy-other-link">
               <span className="min-w-0 flex-1">
-                <span className="type-body tdy-name">{row.title}</span>
+                <span className="type-body que-name">{row.title}</span>
                 {row.note && <span className="type-meta block">{row.note}</span>}
               </span>
               <span className="type-section-title tabular-nums">{formatNumber(row.count)}</span>

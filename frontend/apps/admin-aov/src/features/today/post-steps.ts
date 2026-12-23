@@ -7,7 +7,7 @@ import {
   sourcesToSave,
 } from "@/features/publishing/model/patch-changes/patch-source-model"
 import { createPublishingApi } from "@/lib/api/publishing-api"
-import { writeEach } from "./write-each"
+import { writeEach } from "@/components/work-queue/write-each"
 
 const publishing = createPublishingApi(backendRequest)
 

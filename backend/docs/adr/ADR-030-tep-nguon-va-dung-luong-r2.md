@@ -173,6 +173,9 @@ không định nghĩa và cách này cảnh báo sớm hơn. Tháng tính theo l
   đấu hạng), nhưng lấy qua API thay vì middleware dev. Các middleware `/__patch-captures`, `/__shop-captures`,
   `/__build-captures`, `/__ranking-captures` và `/__resources` bị bỏ khi màn hình tương ứng đã chuyển xong.
 
+Từ 22/12/2026 mục này tách thành hai trang: "Ảnh và tệp" có ảnh công khai và tệp nguồn, số liệu dung lượng nằm ở
+"Hệ thống", cùng nút xóa một lượt các bytes mồ côi (Admin gọi là "Tệp không còn dùng").
+
 ### 13. Bỏ `resources/` khỏi git
 
 - Mỗi giai đoạn đã kiểm chứng thì bỏ phần tương ứng bằng commit mới. Không viết lại lịch sử.

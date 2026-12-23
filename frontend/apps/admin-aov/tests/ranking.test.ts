@@ -6,188 +6,193 @@ import { join } from "node:path"
 import { test } from "node:test"
 import { missingPictures } from "../server/capture-sets"
 import { captureSetFromFolder, collectFolder } from "../server/source-sync"
+import { createRankingApi } from "../src/features/ranking/ranking-api"
 import {
-  createRankingApi,
-  type RankingDetail,
-  type RankingHero,
-  type RankingMetric,
-  type RankingValue,
-} from "../src/features/ranking/ranking-api"
-import {
-  DEFAULT_VIEW,
   change,
+  compareWith,
   droppedHeroes,
   editText,
   formatChange,
   formatValue,
-  nextToReview,
+  namesOf,
+  openNumbers,
   parseNumber,
   rankingRows,
-  roleCounts,
+  sameBoard,
   tierMove,
   tierOf,
   viewRows,
-  waitingValues,
+  type RankingView,
 } from "../src/features/ranking/ranking-model"
+import { problemOf, readyValues, withText } from "../src/features/ranking/typed-values"
+import { hero, snapshot, value } from "./fixtures/ranking-data"
 
-const value = (metric: RankingMetric, number: number | null, extra: Partial<RankingValue> = {}): RankingValue => ({
-  metric,
-  number,
-  readText: null,
-  needsReview: false,
-  note: null,
-  source: null,
-  reviewedAt: null,
-  version: 1,
-  ...extra,
+const VIEW: RankingView = { role: "", openOnly: false, query: "", sort: "TIER", ascending: false, byChange: false }
+
+test("a number is written with the unit and the decimals of its column", () => {
+  assert.equal(formatValue("WIN_RATE", 49.42, { locale: "vi-VN" }), "49,42%")
+  assert.equal(formatValue("WIN_RATE", 49.42, { locale: "en-US" }), "49.42%")
+  assert.equal(formatValue("DAMAGE_DEALT", 130189.1, { locale: "vi-VN" }), "130.189")
+  assert.equal(formatValue("DAMAGE_DEALT", 130189.1, { locale: "vi-VN", digits: 2 }), "130.189,10")
+  assert.equal(formatValue("KILLS", null), "—")
 })
 
-const hero = (
-  heroId: string,
-  name: string,
-  role: RankingHero["roleOnScreen"],
-  ratesPosition: number,
-  winRate: number | null,
-  extra: RankingValue[] = [],
-): RankingHero => ({
-  heroId,
-  heroCode: heroId,
-  nameOnScreen: name,
-  roleOnScreen: role,
-  ratesPosition,
-  figuresPosition: null,
-  values: [value("WIN_RATE", winRate), ...extra],
+test("a change carries its sign, and none when it is too small to show", () => {
+  assert.equal(formatChange("WIN_RATE", 0.52, "vi-VN"), "+0,52")
+  assert.equal(formatChange("KILLS", -1.5, "vi-VN"), "−1,50")
+  assert.equal(formatChange("GOLD", -0.3, "vi-VN"), "0")
 })
 
-const snapshot = (id: string, heroes: RankingHero[]): RankingDetail => ({
-  id,
-  code: id,
-  regionCode: "VN",
-  modeCode: "RANKED_ELITE",
-  modeLabel: "Đấu hạng (Tinh Anh trở lên)",
-  periodLabel: null,
-  capturedAt: "2026-11-11T00:07:49Z",
-  sourceTimeZone: "Asia/Ho_Chi_Minh",
-  confirmedAt: null,
-  heroCount: heroes.length,
-  valueCount: 0,
-  needsReviewCount: 0,
-  version: 1,
-  sourceRun: "run",
-  sourceNote: null,
-  createdAt: "2026-11-11T02:00:00Z",
-  images: [],
-  heroes,
-})
-
-test("statistics read in the reader's locale, and typed values read back", () => {
-  assert.equal(formatValue(value("WIN_RATE", 49.42), "vi-VN"), "49,42%")
-  assert.equal(formatValue(value("WIN_RATE", 49.42), "en-US"), "49.42%")
-  assert.equal(formatValue(value("DAMAGE_DEALT", 130189.1), "vi-VN"), "130.189,10")
-  assert.equal(formatValue(value("KILLS", null)), "—")
+test("a typed number is read with either decimal mark, and refused when it could be two numbers", () => {
   assert.equal(parseNumber("130.189,10"), 130189.1)
   assert.equal(parseNumber("49,42%"), 49.42)
   assert.equal(parseNumber("49.42"), 49.42)
-  assert.equal(parseNumber("1.000"), null, "a dot alone is ambiguous, so it is refused")
+  assert.equal(parseNumber("1.000"), null, "one thousand or one")
   assert.equal(parseNumber("4,567"), null)
   assert.equal(parseNumber(""), null)
-  assert.equal(formatChange("WIN_RATE", 0.52, "vi-VN"), "+0,52 điểm")
-  assert.equal(formatChange("GOLD", -12.5, "vi-VN"), "−12,50")
-  assert.equal(editText(value("DAMAGE_DEALT", 130189.1)), "130189.1", "The field holds a plain number")
-  assert.equal(parseNumber(editText(value("WIN_RATE", 49.42))), 49.42)
 })
 
-test("the table filters by role, search and review, and sorts with gaps last", () => {
-  const detail = snapshot("now", [
-    hero("toro", "Toro", "TANK", 1, 49.42, [value("PICK_RATE", 21), value("BAN_RATE", 2)]),
-    hero("zanis", "Triệu Vân", "WARRIOR", 2, 55.39, [value("PICK_RATE", 34.17), value("BAN_RATE", 13.47)]),
-    hero("krixi", "Krixi", "MAGE", 3, null, [value("KILLS", null, { needsReview: true })]),
-    hero("omega", "Omega", "TANK", 4, 55.09),
-  ])
-  const rows = rankingRows(detail)
-  const names = (view: Partial<typeof DEFAULT_VIEW>) =>
-    viewRows(rows, { ...DEFAULT_VIEW, ...view }).map((row) => row.hero.heroId)
-
-  assert.deepEqual(names({}), ["toro", "zanis", "krixi", "omega"])
-  assert.deepEqual(names({ role: "TANK" }), ["toro", "omega"])
-  assert.deepEqual(names({ query: "trieu van" }), ["zanis"], "search ignores Vietnamese marks")
-  assert.deepEqual(names({ reviewOnly: true }), ["krixi"])
-  assert.deepEqual(names({ sort: "WIN_RATE", descending: true }), ["zanis", "omega", "toro", "krixi"])
-  assert.deepEqual(names({ sort: "WIN_RATE", descending: false }), ["toro", "omega", "zanis", "krixi"])
-  assert.deepEqual(
-    names({ sort: "TIER", descending: true }),
-    ["zanis", "toro", "krixi", "omega"],
-    "the tier comes from the rates, so a hero without them sorts last",
-  )
-  assert.deepEqual(
-    rows.map((row) => tierOf(row)?.tier),
-    [2, 0, undefined, undefined],
-  )
-  assert.equal(roleCounts(rows).TANK, 2)
-  assert.equal(roleCounts(rows).ALL, 4)
+test("the text a number is typed over reads back as the same number", () => {
+  assert.equal(editText(130189.1, "vi-VN"), "130189,10")
+  assert.equal(parseNumber(editText(49.42, "vi-VN")), 49.42)
+  assert.equal(parseNumber(editText(49.42, "en-US")), 49.42)
+  assert.equal(editText(null), "")
 })
 
-test("comparing shows how each hero moved and who appeared or left", () => {
-  const before = snapshot("before", [
-    hero("toro", "Toro", "TANK", 1, 48.9, [value("PICK_RATE", 6), value("BAN_RATE", 1)]),
-    hero("gone", "Gone", "MAGE", 2, 50),
-  ])
-  const now = snapshot("now", [
-    hero("toro", "Toro", "TANK", 1, 49.42, [value("PICK_RATE", 30), value("BAN_RATE", 10)]),
-    hero("new", "New", "MAGE", 2, 51),
-  ])
-  const rows = rankingRows(now, before)
+const board = () =>
+  rankingRows(
+    snapshot("now", [
+      hero("toro", "Toro", [49.42, 21, 2]),
+      hero("zanis", "Triệu Vân", [55.39, 34.17, 13.47], [], "WARRIOR"),
+      hero("krixi", "Krixi", [null, 5, 1], [], "MAGE"),
+      hero("omega", "Omega", [55.09, 3, 1]),
+    ]),
+  )
+const listed = (view: Partial<RankingView>) => viewRows(board(), { ...VIEW, ...view }).map((row) => row.hero.heroId)
 
-  assert.equal(change(rows[0]!, "WIN_RATE"), 0.52)
-  assert.deepEqual(tierMove(rows[0]!), { from: 4, to: 2 })
-  assert.equal(tierMove(rows[1]!), null, "a new hero has no tier to come from")
-  assert.equal(rows[1]!.previous, undefined)
-  assert.equal(change(rows[1]!, "WIN_RATE"), null)
+test("the table narrows to a role, to a name typed without marks and to what is open", () => {
+  assert.deepEqual(listed({ role: "WARRIOR" }), ["zanis"])
+  assert.deepEqual(listed({ query: "trieu van" }), ["zanis"])
+  assert.deepEqual(listed({ openOnly: true }), ["krixi"])
+})
+
+test("a hero without the number sorted by comes last either way", () => {
+  assert.deepEqual(listed({ sort: "WIN_RATE" }), ["zanis", "omega", "toro", "krixi"])
+  assert.deepEqual(listed({ sort: "WIN_RATE", ascending: true }), ["toro", "omega", "zanis", "krixi"])
+})
+
+test("the tier comes from the rates, so a hero without one of them has none", () => {
+  const tiers = Object.fromEntries(board().map((row) => [row.hero.heroId, tierOf(row)?.tier]))
+
+  assert.deepEqual([tiers.toro, tiers.zanis, tiers.krixi], [2, 0, undefined])
+})
+
+const moved = () => {
+  const before = snapshot("before", [hero("toro", "Toro", [48.9, 6, 1]), hero("gone", "Gone", [50, 5, 1])])
+  const now = snapshot("now", [hero("toro", "Toro", [49.42, 30, 10]), hero("new", "New", [51, 5, 1])])
+  return { before, now, rows: rankingRows(now, before) }
+}
+
+test("a hero is held against itself in the snapshot before", () => {
+  const [toro, fresh] = moved().rows
+
+  assert.equal(change(toro!, "WIN_RATE"), 0.52)
+  assert.deepEqual(tierMove(toro!), { from: 4, to: 2 })
+  assert.equal(change(fresh!, "WIN_RATE"), null)
+  assert.equal(tierMove(fresh!), null, "a new hero has no tier to come from")
+})
+
+test("a hero that left the board is named", () => {
+  const { now, before } = moved()
+
   assert.deepEqual(
     droppedHeroes(now, before).map((entry) => entry.heroId),
     ["gone"],
   )
-  const byChange = viewRows(rows, { ...DEFAULT_VIEW, sort: "WIN_RATE", descending: true, byChange: true })
+})
+
+test("by change, a hero that has none comes last", () => {
+  const rows = viewRows(moved().rows, { ...VIEW, sort: "WIN_RATE", byChange: true, ascending: true })
+
   assert.deepEqual(
-    byChange.map((row) => row.hero.heroId),
+    rows.map((row) => row.hero.heroId),
     ["toro", "new"],
-    "a hero without a change sorts last",
   )
 })
 
-test("review walks through waiting values in the game's order and wraps", () => {
+test("open numbers are counted apart from those missing altogether", () => {
   const detail = snapshot("now", [
-    hero("a", "A", "TANK", 1, 50, [value("KILLS", null, { needsReview: true })]),
-    hero("b", "B", "MAGE", 2, 50, [value("ASSISTS", null, { needsReview: true })]),
+    hero("a", "A", [50, 5, 1], [value("KILLS", 7, { needsReview: true }), value("GOLD", null)]),
+    hero("b", "B", [50, 5, 1]),
   ])
-  assert.deepEqual(nextToReview(detail, null), { heroId: "a", metric: "KILLS" })
-  assert.deepEqual(nextToReview(detail, { heroId: "a", metric: "KILLS" }), { heroId: "b", metric: "ASSISTS" })
-  assert.deepEqual(nextToReview(detail, { heroId: "b", metric: "ASSISTS" }), { heroId: "a", metric: "KILLS" })
-  assert.deepEqual(nextToReview(detail, { heroId: "a", metric: "WIN_RATE" }), { heroId: "a", metric: "KILLS" })
-  const single = snapshot("one", [hero("a", "A", "TANK", 1, 50, [value("KILLS", null, { needsReview: true })])])
-  assert.equal(nextToReview(single, { heroId: "a", metric: "KILLS" }), null, "nothing else waits")
+  const { heroes, count, missing } = openNumbers(detail)
+
+  assert.deepEqual([heroes.map((entry) => entry.heroId), count, missing], [["a"], 2, 1])
 })
 
-test("confirming names the values left open, and only when there are some", async () => {
+test("a long list of heroes is cut to two names and a count", () => {
+  const some = (count: number) => ["A", "B", "C", "D"].slice(0, count).map((name) => hero(name, name, [50, 5, 1]))
+
+  assert.equal(namesOf(some(1)), "A")
+  assert.equal(namesOf(some(3)), "A, B và C")
+  assert.equal(namesOf(some(4)), "A, B và 2 tướng khác")
+})
+
+test("a snapshot is compared with the last one of its board before it", () => {
+  const at = (id: string, day: string, regionCode = "VN") =>
+    snapshot(id, [], { capturedAt: `2026-${day}T00:00:00Z`, regionCode })
+  const newest = at("newest", "12-20")
+  const list = [newest, at("middle", "12-13"), at("oldest", "11-11"), at("thai", "12-19", "TH")]
+  const others = sameBoard(list, newest)
+
+  assert.equal(compareWith(others, newest, null)?.id, "middle")
+  assert.equal(compareWith(others, newest, "oldest")?.id, "oldest")
+  assert.equal(compareWith(sameBoard(list, list[2]!), list[2]!, null)?.id, "middle", "the first after the oldest")
+  assert.equal(compareWith(sameBoard(list, list[3]!), list[3]!, null), null, "another server is another board")
+})
+
+test("only what differs from the recorded number is kept as typed", () => {
+  const toro = hero("toro", "Toro", [49.42, 21, 2], [value("KILLS", 3, { needsReview: true })])
+  const typed = withText(new Map(), toro, "WIN_RATE", "50")
+
+  assert.deepEqual(typed.get("toro"), { WIN_RATE: "50" })
+  assert.equal(withText(typed, toro, "WIN_RATE", "49,42").size, 0)
+  assert.deepEqual(withText(new Map(), toro, "KILLS", "3").get("toro"), { KILLS: "3" }, "a doubt is settled by typing")
+})
+
+test("a text that is no number waits while the others can be saved", () => {
+  const heroes = [hero("a", "A", [50, 5, 1]), hero("b", "B", [50, 5, 1])]
+  let typed = withText(new Map(), heroes[0]!, "WIN_RATE", "5o")
+  typed = withText(typed, heroes[0]!, "BAN_RATE", "")
+  typed = withText(typed, heroes[1]!, "WIN_RATE", "51,5")
+  const { ready, count, waiting } = readyValues(heroes, typed)
+
+  assert.deepEqual([count, waiting], [3, 1])
+  assert.deepEqual(
+    ready.map(({ heroId, value: { metric }, number }) => [heroId, metric, number]),
+    [
+      ["a", "BAN_RATE", null],
+      ["b", "WIN_RATE", 51.5],
+    ],
+  )
+})
+
+test("a rate stops at one hundred, any other number does not", () => {
+  assert.equal(problemOf("WIN_RATE", "101"), "Tối đa 100%")
+  assert.equal(problemOf("GOLD", "790,15"), undefined)
+  assert.equal(problemOf("WIN_RATE", ""), undefined, "an empty box leaves the number out")
+})
+
+test("confirming names how many numbers stay open, and only when there are some", async () => {
   const sent: unknown[] = []
   const api = createRankingApi((async (_path: string, init?: RequestInit) => {
     sent.push(JSON.parse(String(init?.body)))
   }) as Parameters<typeof createRankingApi>[0])
-  const detail = snapshot("now", [
-    hero("a", "A", "TANK", 1, 50),
-    hero("b", "B", "MAGE", 2, 50, [
-      value("GOLD", null, { needsReview: true }),
-      value("KILLS", null, { needsReview: true }),
-    ]),
-  ])
-  await api.confirm({ ...detail, version: 3 })
-  await api.confirm({ ...detail, version: 4, needsReviewCount: 2 })
+
+  await api.confirm(snapshot("now", [], { version: 3 }))
+  await api.confirm(snapshot("now", [], { version: 4, needsReviewCount: 2 }))
+
   assert.deepEqual(sent, [{ expectedVersion: 3 }, { expectedVersion: 4, openValues: 2 }])
-  assert.deepEqual(
-    waitingValues(detail).map((entry) => [entry.hero.heroId, entry.metrics]),
-    [["b", ["KILLS", "GOLD"]]],
-    "in the order of the board's columns",
-  )
 })
 
 test("a published set offers its import body, and a screenshot that changed is never published", async () => {

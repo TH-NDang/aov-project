@@ -1,279 +1,149 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, Flag } from "lucide-react"
-import { cn } from "@aov/ui/lib/utils"
-import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
+import { memo } from "react"
+import { ChevronDown } from "lucide-react"
 import { HeroTierMark } from "@aov/ui/components/hero-tier-mark"
 import { tierName } from "@aov/ui/lib/hero-tier"
-import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
-import type { RankingMetric, RankingValue } from "./ranking-api"
+import { HeroFace } from "@/components/hero-line"
+import { NumberBox } from "./number-box"
+import type { RankingHero, RankingMetric } from "./ranking-api"
 import {
-  FIGURE_COLUMNS,
   METRICS,
-  RATE_COLUMNS,
-  ROLE_LABELS,
+  METRIC_ORDER,
   change,
   formatChange,
-  formatValue,
   tierMove,
   tierOf,
   type RankingRow,
   type RankingView,
   type SortKey,
 } from "./ranking-model"
-import type { OpenValue } from "./value-panel"
+import type { TypedCells, TypedValues } from "./typed-values"
+import "./ranking-table.css"
 
-export function HeroFace({
-  code,
-  name,
-  heads,
-  className,
-}: {
-  code: string
-  name: string
-  heads: Map<string, string> | undefined
-  className?: string
-}) {
-  const url = heads?.get(code)
-  return url ? (
-    <img src={url} alt="" loading="lazy" className={cn("shrink-0 rounded-md bg-muted object-cover", className)} />
-  ) : (
-    <span
-      aria-hidden
-      className={cn("grid shrink-0 place-items-center rounded-md bg-muted text-xs text-muted-foreground", className)}
-    >
-      {name.slice(0, 1)}
-    </span>
-  )
-}
-
-function Change({ metric, delta }: { metric: RankingMetric; delta: number | null }) {
-  if (delta == null) return null
-  const good = METRICS[metric].higherIsBetter
-  const tone =
-    delta === 0
-      ? "text-muted-foreground"
-      : good
-        ? delta > 0
-          ? "text-[var(--aov-success)]"
-          : "text-[var(--aov-danger)]"
-        : "text-muted-foreground"
-  return <span className={cn("block text-xs tabular-nums", tone)}>{formatChange(metric, delta)}</span>
-}
-
-function ValueButton({
-  value,
-  label,
-  active,
-  onOpen,
-  children,
-  className,
-}: {
-  value: RankingValue | undefined
-  label: string
-  active: boolean
-  onOpen: () => void
-  children: React.ReactNode
-  className?: string
-}) {
-  const flagged = value?.needsReview
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={active}
-      disabled={!value}
-      onClick={onOpen}
-      className={cn(
-        "relative w-full rounded-md px-2 py-1 text-right tabular-nums transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:hover:bg-transparent",
-        flagged && "bg-[var(--aov-warning-soft)] hover:bg-[var(--aov-warning-soft)]",
-        active && "outline-2 outline-[var(--aov-accent)]",
-        className,
-      )}
-    >
-      {children}
-      {flagged ? (
-        <Flag aria-hidden className="absolute top-1 left-1 size-3 text-[var(--aov-warning)]" />
-      ) : value?.reviewedAt ? (
-        <Check aria-hidden className="absolute top-1 left-1 size-3 text-[var(--aov-success)]" />
-      ) : null}
-    </button>
-  )
-}
-
-function SortHeader({
-  sortKey,
-  view,
-  onSort,
-  children,
-  align = "right",
-  className,
-}: {
-  sortKey: SortKey
-  view: RankingView
-  onSort: (key: SortKey) => void
-  children: React.ReactNode
-  align?: "left" | "right" | "center"
-  className?: string
-}) {
-  const active = view.sort === sortKey
-  const Icon = !active ? ArrowUpDown : view.descending ? ArrowDown : ArrowUp
-  return (
-    <th
-      scope="col"
-      aria-sort={active ? (view.descending ? "descending" : "ascending") : "none"}
-      className={cn(
-        "px-1 py-2 whitespace-nowrap",
-        align === "right" ? "text-right" : align === "center" && "text-center",
-        className,
-      )}
-    >
-      <button
-        type="button"
-        onClick={() => onSort(sortKey)}
-        className={cn(
-          "inline-flex items-center gap-1 rounded-md px-1 py-0.5 type-label hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
-          active ? "text-foreground" : "text-muted-foreground",
-        )}
-      >
-        {children}
-        <Icon aria-hidden className="size-3.5" />
-      </button>
-    </th>
-  )
-}
+type OnType = (hero: RankingHero, metric: RankingMetric, text: string) => void
 
 /**
- * Every hero of a snapshot in one table, as the two game boards side by side. Each number opens its screenshot; a
- * flag marks values that wait for review and a tick those an editor already checked.
+ * Every hero of a snapshot with its numbers, each a box to type over, or by how much each number moved since another
+ * snapshot. A heading sorts by its column, a second press turns the order round.
  */
 export function RankingTable({
   rows,
   view,
   heads,
-  open,
-  scope,
+  typed,
+  canWrite,
   onSort,
-  onOpen,
+  onType,
 }: {
-  rows: RankingRow[]
-  view: RankingView
+  rows: readonly RankingRow[]
+  view: Pick<RankingView, "sort" | "ascending" | "byChange">
   heads: Map<string, string> | undefined
-  open: OpenValue | null
-  scope: string
+  typed: TypedValues
+  canWrite: boolean
   onSort: (key: SortKey) => void
-  onOpen: (value: OpenValue) => void
+  onType: OnType
 }) {
-  const revealed = useRevealedRows(rows, scope, 40)
-  const isOpen = (heroId: string, metric: RankingMetric) => open?.heroId === heroId && open.metric === metric
-  const comparing = rows[0]?.comparing ?? false
-
+  const { sort, ascending, byChange } = view
+  const heading = (key: SortKey, label: string, title?: string) => (
+    <th
+      key={key}
+      scope="col"
+      data-key={key}
+      aria-sort={key === sort ? (ascending ? "ascending" : "descending") : undefined}
+    >
+      <button type="button" title={title} onClick={() => onSort(key)}>
+        <ChevronDown aria-hidden />
+        {label}
+      </button>
+    </th>
+  )
   return (
-    <div className="max-h-[calc(100dvh-17rem)] min-h-80 overflow-auto rounded-lg border">
-      <table className="w-full min-w-[1080px] border-separate border-spacing-0 type-body">
-        <thead className="sticky top-0 z-20 bg-background">
-          <tr className="type-meta text-muted-foreground">
-            <th className="sticky left-0 z-30 bg-background" />
-            <th colSpan={4} className="border-l px-2 pt-2 text-left">
-              Bảng Tỷ lệ
-            </th>
-            <th colSpan={5} className="border-l px-2 pt-2 text-left">
-              Bảng Chỉ số (trung bình mỗi trận)
-            </th>
-          </tr>
-          <tr className="[&>th]:border-b">
-            <SortHeader
-              sortKey="POSITION"
-              view={view}
-              onSort={onSort}
-              align="left"
-              className="sticky left-0 z-30 bg-background px-2"
-            >
-              Tướng (thứ tự trên game)
-            </SortHeader>
-            <SortHeader sortKey="TIER" view={view} onSort={onSort} align="center">
-              Tier
-            </SortHeader>
-            {RATE_COLUMNS.map((metric) => (
-              <SortHeader key={metric} sortKey={metric} view={view} onSort={onSort}>
-                {METRICS[metric].short} %
-              </SortHeader>
-            ))}
-            {FIGURE_COLUMNS.map((metric) => (
-              <SortHeader key={metric} sortKey={metric} view={view} onSort={onSort}>
-                {METRICS[metric].short}
-              </SortHeader>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {revealed.rows.map((row) => {
-            const { hero } = row
-            const tier = tierOf(row)
-            const moved = comparing ? tierMove(row) : null
-            return (
-              <tr key={hero.heroId} className="group [&>td]:border-b [&>td]:border-border/60">
-                <td className="sticky left-0 z-10 bg-background px-2 py-1.5 group-hover:bg-muted">
-                  <div className="flex min-w-48 items-center gap-2">
-                    <span className="w-7 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
-                      {hero.ratesPosition ?? "—"}
-                    </span>
-                    <HeroFace code={hero.heroCode} name={hero.nameOnScreen} heads={heads} className="size-8" />
-                    <div className="min-w-0 leading-tight">
-                      <div className="truncate text-sm font-medium">{hero.nameOnScreen}</div>
-                      <div className="type-meta text-muted-foreground">
-                        {ROLE_LABELS[hero.roleOnScreen]}
-                        {comparing && !row.previous && <span className="ml-1 text-[var(--aov-info)]">(mới)</span>}
-                      </div>
-                    </div>
-                  </div>
-                </td>
-                <td className="border-l px-1 py-1 text-center">
-                  {tier ? <HeroTierMark tier={tier.tier} /> : <span className="text-muted-foreground">—</span>}
-                  {moved && (
-                    <span
-                      className={cn(
-                        "block text-xs",
-                        moved.to < moved.from ? "text-[var(--aov-success)]" : "text-[var(--aov-danger)]",
-                      )}
-                    >
-                      {moved.to < moved.from ? "▲" : "▼"} từ {tierName(moved.from)}
-                    </span>
-                  )}
-                </td>
-                {RATE_COLUMNS.map((metric) => (
-                  <td key={metric} className="px-1 py-1">
-                    <ValueButton
-                      value={row.values[metric]}
-                      label={`${hero.nameOnScreen}, ${METRICS[metric].label} ${formatValue(row.values[metric])}`}
-                      active={isOpen(hero.heroId, metric)}
-                      onOpen={() => onOpen({ heroId: hero.heroId, metric })}
-                    >
-                      {formatValue(row.values[metric])}
-                      {comparing && <Change metric={metric} delta={change(row, metric)} />}
-                    </ValueButton>
-                  </td>
-                ))}
-                {FIGURE_COLUMNS.map((metric, index) => (
-                  <td key={metric} className={cn("px-1 py-1", index === 0 && "border-l")}>
-                    <ValueButton
-                      value={row.values[metric]}
-                      label={`${hero.nameOnScreen}, ${METRICS[metric].label} ${formatValue(row.values[metric])}`}
-                      active={isOpen(hero.heroId, metric)}
-                      onOpen={() => onOpen({ heroId: hero.heroId, metric })}
-                    >
-                      {formatValue(row.values[metric])}
-                      {comparing && <Change metric={metric} delta={change(row, metric)} />}
-                    </ValueButton>
-                  </td>
-                ))}
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-      {!rows.length && (
-        <p className="p-6 text-center type-body text-muted-foreground">Không có tướng nào khớp bộ lọc.</p>
-      )}
-      <InfiniteScroll query={revealed.loader} label="Đang hiện thêm tướng" />
-    </div>
+    <table className="rkt type-body">
+      <colgroup>
+        <col className="rkt-who-column" />
+        <col className="rkt-tier-column" />
+        <col span={METRIC_ORDER.length} />
+      </colgroup>
+      <thead className="type-meta">
+        <tr>
+          <th scope="col">Tướng</th>
+          {heading("TIER", "Tier")}
+          {METRIC_ORDER.map((metric) => heading(metric, METRICS[metric].short, METRICS[metric].label))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <Row
+            key={row.hero.heroId}
+            row={row}
+            face={heads?.get(row.hero.heroCode)}
+            typed={typed.get(row.hero.heroId)}
+            sort={sort}
+            byChange={byChange}
+            canWrite={canWrite}
+            onType={onType}
+          />
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+const Row = memo(function Row({
+  row,
+  face,
+  typed,
+  sort,
+  byChange,
+  canWrite,
+  onType,
+}: {
+  row: RankingRow
+  face: string | undefined
+  typed: TypedCells | undefined
+  sort: SortKey
+  byChange: boolean
+  canWrite: boolean
+  onType: OnType
+}) {
+  const { hero } = row
+  const tier = tierOf(row)
+  const moved = byChange ? tierMove(row) : null
+  return (
+    <tr>
+      <th scope="row">
+        <span className="rkt-who">
+          <HeroFace url={face} />
+          <span className="type-label truncate">{hero.nameOnScreen}</span>
+          {byChange && !row.previous && <span className="type-meta">mới</span>}
+        </span>
+      </th>
+      <td data-key="TIER">
+        <span className="rkt-tier">
+          {moved && <span className="type-meta">{tierName(moved.from)} →</span>}
+          {tier ? <HeroTierMark tier={tier.tier} /> : "—"}
+        </span>
+      </td>
+      {METRIC_ORDER.map((metric) => (
+        <td key={metric} data-sorted={metric === sort || undefined}>
+          {byChange ? (
+            <Move metric={metric} delta={change(row, metric)} />
+          ) : (
+            <span className="rkt-cell">
+              <NumberBox hero={hero} metric={metric} typed={typed?.[metric]} disabled={!canWrite} onType={onType} />
+            </span>
+          )}
+        </td>
+      ))}
+    </tr>
+  )
+})
+
+/** By how much a number moved; only a win rate has a good and a bad way to go. */
+export function Move({ metric, delta }: { metric: RankingMetric; delta: number | null }) {
+  const way = METRICS[metric].higherIsBetter && delta ? (delta > 0 ? "up" : "down") : undefined
+  return (
+    <span className="rkt-move" data-way={way}>
+      {delta == null ? "—" : formatChange(metric, delta)}
+    </span>
   )
 }

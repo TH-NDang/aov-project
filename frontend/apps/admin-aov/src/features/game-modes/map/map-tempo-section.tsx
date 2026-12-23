@@ -7,7 +7,7 @@ import { Textarea } from "@aov/ui/components/textarea"
 import { confirmAction } from "@/components/confirm-dialog"
 import { NativeSelect } from "@/components/native-select"
 import { FormBlock } from "../auto-chess/guide-fields"
-import { MasterDetail } from "../auto-chess/master-detail"
+import { MasterDetail, useEntry } from "../auto-chess/master-detail"
 import { MapCanvas } from "./map-canvas"
 import { placeOptions } from "./map-edit-model"
 import { ClockInput } from "./map-object-texts"
@@ -21,7 +21,7 @@ export function MapTempoSection({
   setContent,
   image,
 }: Pick<MapSectionProps, "content" | "setContent" | "image">) {
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useEntry()
   const [callout, setCallout] = useState<number | null>(null)
   const moment = content.tempo[selected]
   const places = placeOptions(content)
@@ -53,7 +53,7 @@ export function MapTempoSection({
           rows: order.map(({ entry, index }) => ({
             key: `${entry.seconds}-${index}`,
             index,
-            title: `${clock(entry.seconds)}${entry.phase ? ` · ${entry.phase}` : ""}`,
+            title: `${clock(entry.seconds)}${entry.phase ? ` ${entry.phase}` : ""}`,
             meta: entry.callouts.map((row) => row.label).join(", ") || undefined,
             warn: entry.steps.length === 0,
           })),
@@ -87,7 +87,7 @@ export function MapTempoSection({
                   if (
                     await confirmAction({
                       title: `Xóa mốc ${clock(moment.seconds)}?`,
-                      description: "Mốc sẽ bị xóa khỏi bản nháp. Bạn vẫn có thể bỏ nháp để lấy lại.",
+                      description: "Bản đã lưu chỉ đổi khi bạn lưu.",
                       confirmLabel: "Xóa",
                     })
                   ) {

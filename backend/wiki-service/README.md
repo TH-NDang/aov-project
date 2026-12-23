@@ -204,7 +204,7 @@ OpenAPI được sinh từ interface `*Api` cạnh controller:
   lưu artifact. `hero-authoring.openapi.json` là hợp đồng authoring riêng, không thay thế toàn bộ OpenAPI.
 
 Admin hiện dùng các trang `/hero`, `/items`, `/enchantments`, `/arcana`, `/spells`,
-`/game-configuration`, `/files`, `/terminology`, `/profile`, `/users`. Đây là route
+`/game-configuration`, `/files`, `/terminology`, `/account`, `/system`. Đây là route
 frontend, tách khỏi path HTTP API.
 
 Các catalog quản lý identity, bản nháp/revision và bản dịch; gameplay và văn bản dịch tách biệt.

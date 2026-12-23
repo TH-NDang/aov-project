@@ -6,7 +6,7 @@ import { errorMessage } from "@/lib/api/errors"
 import { Field, control } from "../../../publishing/components/editing/fields"
 import { usePublicationOverview } from "../../../publishing/api/publication-overview"
 import { warehouseApi, warehouseKeys, invalidateWarehouseCatalogs } from "../../api/warehouse-api"
-import { WarehousePatchContext } from "../history/warehouse-patch-context"
+import { PatchSelect } from "../history/patch-select"
 
 export function SpellRemovalHistory({
   id,
@@ -114,14 +114,19 @@ export function SpellRemovalHistory({
       })}
       {adding && (
         <fieldset disabled={mutation.isPending} className="space-y-4 rounded-xl border p-4">
-          <WarehousePatchContext
-            rulesetId={rulesetId}
-            value={patchId}
-            onChange={setPatchId}
-            label="Patch loại bỏ"
-            emptyLabel="Chọn patch đã xác nhận"
-            hint="Chọn patch theo nguồn, không dùng ngày nhập dữ liệu làm ngày loại bỏ."
-          />
+          <label className="grid gap-1.5 text-sm">
+            Patch loại bỏ
+            <PatchSelect
+              label="Patch loại bỏ"
+              empty="Chọn patch"
+              className="w-full"
+              rulesetId={rulesetId}
+              variants={overview.data?.variants ?? []}
+              value={patchId}
+              onChange={setPatchId}
+            />
+            <span className="type-meta">Theo nguồn, không theo ngày nhập dữ liệu.</span>
+          </label>
           <Field
             label="Liên kết nguồn xác nhận"
             type="url"

@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { X } from "lucide-react"
 import { CATEGORIES, type MapContent, type MapObject } from "@aov/ui/lib/battle-map"
 import { Button } from "@aov/ui/components/button"
@@ -8,7 +7,7 @@ import { NativeSelect } from "@/components/native-select"
 import { named } from "../guide-codes"
 import { duplicateAt } from "../auto-chess/guide-model"
 import { FormBlock, IconUpload, Segmented } from "../auto-chess/guide-fields"
-import { DetailHeader, MasterDetail } from "../auto-chess/master-detail"
+import { DetailHeader, MasterDetail, useEntry } from "../auto-chess/master-detail"
 import { CATEGORY_LABEL, emptyObject, fixedMapCodes, renameObject } from "./map-edit-model"
 import { ObjectPlaces } from "./map-object-places"
 import { ObjectChange, ObjectSections, ObjectTimings } from "./map-object-texts"
@@ -57,7 +56,7 @@ function PictureField({
 
 /** The objects of the map by kind; the selected one is edited beside the list, its places on a small map. */
 export function MapObjectsSection({ content, saved, setContent, image, upload }: MapSectionProps) {
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useEntry()
   const fixed = fixedMapCodes(saved, content)
   const object = content.objects[selected]
   const update = (next: MapObject) =>
@@ -151,7 +150,7 @@ export function MapObjectsSection({ content, saved, setContent, image, upload }:
               <GlyphPicker value={object.glyph} onChange={(glyph) => update({ ...object, glyph })} />
             </div>
           </FormBlock>
-          <FormBlock title="Thông tin">
+          <FormBlock>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="grid gap-1">
                 <span className="type-label">Tên</span>

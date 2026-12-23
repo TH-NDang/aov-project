@@ -57,15 +57,15 @@ async function edit(Section: ComponentType<SectionProps>) {
   return Object.assign(draft, { unmount: view.unmount })
 }
 
-const heading = () => document.querySelector("h2")?.textContent?.replace(/\s+/g, " ").trim()
-const detailTitle = () => document.querySelectorAll("h2")[1]?.textContent?.trim()
+const listName = () => document.querySelector(".gmd-list")?.getAttribute("aria-label")
+const detailTitle = () => document.querySelector(".gmd-form h2")?.textContent?.trim()
 const row = (name: string) =>
   [...document.querySelectorAll<HTMLButtonElement>("li > button")].find((entry) => entry.textContent?.includes(name))
 
 test("the units list groups the pieces by cost and the one picked opens beside it", async () => {
   const draft = await edit(sections.UnitsSection)
 
-  assert.equal(heading(), `Quân cờ ${draft.current.units.length}`)
+  assert.equal(document.querySelectorAll("li > button").length, draft.current.units.length)
   const [first, second] = draft.current.units
   assert.equal(detailTitle(), first!.name, "the first piece opens first")
   await click(row(second!.name), "second unit row")
@@ -77,7 +77,7 @@ test("adding a unit appends an empty piece and opens it", async () => {
   const draft = await edit(sections.UnitsSection)
   const before = draft.current.units.length
 
-  await click(button("Thêm"), "add button")
+  await click(button("Thêm quân cờ"), "add button")
 
   assert.equal(draft.current.units.length, before + 1)
   assert.deepEqual(draft.current.units.at(-1), {
@@ -95,7 +95,7 @@ test("adding a unit appends an empty piece and opens it", async () => {
 
 test("renaming a new unit names its code too, and a cost moves it to that cost group", async () => {
   const draft = await edit(sections.UnitsSection)
-  await click(button("Thêm"), "add button")
+  await click(button("Thêm quân cờ"), "add button")
   const name = [...document.querySelectorAll<HTMLLabelElement>("label")]
     .find((label) => label.textContent?.trim() === "Tên")!
     .querySelector("input")!
@@ -141,9 +141,9 @@ test("the traits, items and blessings lists each add an entry of their own kind"
   for (const [Section, title, count] of kinds) {
     const draft = await edit(Section)
     const before = count(draft.current)
-    assert.equal(heading(), `${title} ${before}`)
+    assert.equal(listName(), title)
 
-    await click(button("Thêm"), `add ${title}`)
+    await click(button(`Thêm ${title === "Phe/Nghề" ? title : title.toLowerCase()}`), `add ${title}`)
 
     assert.equal(count(draft.current), before + 1, title)
     await draft.unmount()
@@ -162,11 +162,11 @@ test("the quests list adds a quest at the end", async () => {
 test("the lineups list opens the first lineup on its board and adds a new one", async () => {
   const draft = await edit(sections.LineupsSection as ComponentType<SectionProps>)
   const before = draft.current.lineups.length
-  assert.equal(heading(), `Đội hình đề xuất ${before}`)
+  assert.equal(listName(), "Đội hình đề xuất")
   assert.equal(detailTitle(), draft.current.lineups[0]!.name)
   assert.match(document.body.textContent ?? "", /Bàn cờ/)
 
-  await click(button("Thêm"), "add lineup")
+  await click(button("Thêm đội hình"), "add lineup")
 
   assert.equal(draft.current.lineups.length, before + 1)
 })

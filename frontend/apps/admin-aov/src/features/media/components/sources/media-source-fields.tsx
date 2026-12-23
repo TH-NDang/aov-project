@@ -48,7 +48,6 @@ export function MediaSourceFields({
           Tên nguồn
           <Input
             form={form}
-
             required
             maxLength={200}
             value={value.label}
@@ -87,59 +86,63 @@ export function MediaSourceFields({
           </span>
         )}
       </div>
-      <label className="grid gap-1 text-sm">
-        URL nguồn ảnh
-        <Input
-          form={form}
-
-          type="url"
-          maxLength={2048}
-          value={value.url ?? ""}
-          onChange={(event) => onChange({ ...value, url: event.target.value || null })}
-          placeholder="https://…"
-        />
-      </label>
-      {access.canRead && (
-        <div className="space-y-3">
-          <PageReferencePicker
-            label="Hồ sơ chủ sở hữu"
-            value={value.ownerPageId}
-            actorKey={access.actorKey}
-            canWrite={!disabled}
-            canCreate={access.canWrite && !disabled}
-            onSelect={(profile) =>
-              onChange({
-                ...value,
-                ownerPageId: profile?.id || null,
-                ownerName: value.ownerName?.trim() || profile?.content?.name || null,
-              })
-            }
-          />
-          <PageReferencePicker
-            label="Nội dung liên quan"
-            value={value.relatedPageId}
-            actorKey={access.actorKey}
-            canWrite={!disabled}
-            canCreate={access.canWrite && !disabled}
-            onSelect={(profile) => onChange({ ...value, relatedPageId: profile?.id || null })}
-          />
+      {/* An upload needs only the owner; the rest can wait. */}
+      <details open={!ownerRequired}>
+        <summary className="type-label w-fit cursor-pointer">Liên kết và hồ sơ</summary>
+        <div className="mt-3 grid gap-3">
+          <label className="grid gap-1 text-sm">
+            URL nguồn ảnh
+            <Input
+              form={form}
+              type="url"
+              maxLength={2048}
+              value={value.url ?? ""}
+              onChange={(event) => onChange({ ...value, url: event.target.value || null })}
+              placeholder="https://…"
+            />
+          </label>
+          {access.canRead && (
+            <div className="space-y-3">
+              <PageReferencePicker
+                label="Hồ sơ chủ sở hữu"
+                value={value.ownerPageId}
+                actorKey={access.actorKey}
+                canWrite={!disabled}
+                canCreate={access.canWrite && !disabled}
+                onSelect={(profile) =>
+                  onChange({
+                    ...value,
+                    ownerPageId: profile?.id || null,
+                    ownerName: value.ownerName?.trim() || profile?.content?.name || null,
+                  })
+                }
+              />
+              <PageReferencePicker
+                label="Nội dung liên quan"
+                value={value.relatedPageId}
+                actorKey={access.actorKey}
+                canWrite={!disabled}
+                canCreate={access.canWrite && !disabled}
+                onSelect={(profile) => onChange({ ...value, relatedPageId: profile?.id || null })}
+              />
+            </div>
+          )}
+          <label className="grid gap-1 text-sm">
+            Trang liên hệ của bên cung cấp (nếu có)
+            <Input
+              form={form}
+              type="url"
+              maxLength={2048}
+              value={value.contactUrl ?? ""}
+              onChange={(event) => onChange({ ...value, contactUrl: event.target.value || null })}
+              placeholder="https://…"
+            />
+          </label>
+          <p className="text-xs text-muted-foreground">
+            Giữ tên nơi lấy ảnh riêng với chủ sở hữu. Mục Liên hệ của Wiki luôn có trên khung nguồn ảnh.
+          </p>
         </div>
-      )}
-      <label className="grid gap-1 text-sm">
-        Trang liên hệ của bên cung cấp (nếu có)
-        <Input
-          form={form}
-
-          type="url"
-          maxLength={2048}
-          value={value.contactUrl ?? ""}
-          onChange={(event) => onChange({ ...value, contactUrl: event.target.value || null })}
-          placeholder="https://…"
-        />
-      </label>
-      <p className="text-xs text-muted-foreground">
-        Giữ tên nơi lấy ảnh riêng với chủ sở hữu. Mục Liên hệ của Wiki luôn có trên khung nguồn ảnh.
-      </p>
+      </details>
     </fieldset>
   )
 }

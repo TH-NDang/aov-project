@@ -16,7 +16,7 @@ import {
 import type { Content } from "@/lib/hero-types"
 import type { PatchEntry } from "./entry-picker"
 import type { HeroDraftEntry } from "./use-hero-drafts"
-import { usePatchKeys } from "./use-patch-keys"
+import { useFormKeys } from "@/hooks/use-form-keys"
 import "./hero-editor.css"
 
 const KINDS = ["BUFF", "NERF", "ADJUSTMENT", "REWORK", "FIX"]
@@ -95,7 +95,7 @@ export function HeroEditor({
     if (problems || unsourced) return setTries((count) => count + 1)
     onSave()
   }
-  usePatchKeys({ submit, move: onMove })
+  useFormKeys({ submit, move: onMove })
 
   const nextStep = next ? `sang ${next.name}` : change ? null : "thêm tướng"
   const main = dirty ? ["Lưu", nextStep].filter(Boolean).join(", ") : next ? `Sang ${next.name}` : "Thêm tướng"

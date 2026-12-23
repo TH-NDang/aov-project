@@ -2,11 +2,13 @@ package com.wikiaov.media.internal.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -724,6 +726,88 @@ class MediaAdminApiIntegrationTest {
     }
 
     @Test
+    void listIsSearchedByTheNameOfWhatUsesTheImageAndNamesIt() throws Exception {
+        UUID named = UUID.fromString(createAsset("OTHER"));
+        UUID other = UUID.fromString(createAsset("OTHER"));
+        var place = new MediaUsage("HERO", "HERO", UUID.randomUUID(), UUID.randomUUID(), "SKIN_ART:a",
+                MediaUsageScope.CURRENT);
+        usages.byAsset.put(named, List.of(place.named("Đát Kỷ", "Thỏ ngọc")));
+        usages.byAsset.put(other, List.of(place.named("Airi", "Ninja Xanh Lá")));
+
+        for (var words : List.of("dat ky", "THỎ")) {
+            mvc.perform(get(BASE + "/assets").param("q", words).param("size", "100").with(reader()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items[*].id").value(contains(named.toString())))
+                    .andExpect(jsonPath("$.items[0].usage.place.ownerName").value("Đát Kỷ"))
+                    .andExpect(jsonPath("$.items[0].usage.place.partName").value("Thỏ ngọc"));
+        }
+
+        usages.byAsset.remove(named);
+        usages.byAsset.remove(other);
+    }
+
+    @Test
+    void oneCreditIsGivenToManyImagesAndAnImageKeepsItsOwnSource() throws Exception {
+        int before = stickers("total");
+        int lacking = stickers("needsCredit");
+        String bare = createAsset("CHIBI_STICKER");
+        String bareVersion = JsonPath.read(uploadVersion(bare, TestImages.png(41, 41), "image/png"), "$.versionId");
+        String sourced = createAsset("CHIBI_STICKER");
+        String sourcedVersion = JsonPath.read(uploadVersion(sourced, TestImages.png(42, 42), "image/png"),
+                "$.versionId");
+        mvc.perform(post(BASE + "/assets/" + sourced + "/versions/" + sourcedVersion + "/sources").with(editor())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"type\":\"COMMUNITY\",\"label\":\"Fan page\",\"url\":\"https://example.com/sticker\"}"))
+                .andExpect(status().isOk());
+        String credit = """
+                {"images":[{"assetId":"%s","versionId":"%s"},{"assetId":"%s","versionId":"%s"},
+                    {"assetId":"%s","versionId":"%s"}],
+                 "source":{"type":"GAME_CLIENT","label":"Game capture","ownerName":"Garena"}}
+                """.formatted(bare, bareVersion, sourced, sourcedVersion, createAsset("CHIBI_STICKER"),
+                UUID.randomUUID());
+
+        mvc.perform(post(BASE + "/credits").with(reader()).contentType(MediaType.APPLICATION_JSON).content(credit))
+                .andExpect(status().isForbidden());
+        assertThat(stickers("needsCredit")).isEqualTo(lacking + 2);
+        mvc.perform(post(BASE + "/credits").with(editor()).contentType(MediaType.APPLICATION_JSON).content(credit))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.saved").value(containsInAnyOrder(bare, sourced)))
+                .andExpect(jsonPath("$.changed.length()").value(1));
+
+        mvc.perform(get(BASE + "/assets/" + bare).with(reader()))
+                .andExpect(jsonPath("$.provenance[*].label", hasItem("Game capture")));
+        mvc.perform(get(BASE + "/assets/" + sourced).with(reader()))
+                .andExpect(jsonPath("$.provenance[?(@.ownerName == 'Garena')].label").value(contains("Fan page")))
+                .andExpect(jsonPath("$.provenance[?(@.ownerName == 'Garena')].url")
+                        .value(contains("https://example.com/sticker")));
+        assertThat(stickers("total")).isEqualTo(before + 3);
+        assertThat(stickers("needsCredit")).isEqualTo(lacking);
+        mvc.perform(get(BASE + "/recorded-sources").param("semanticType", "CHIBI_STICKER").with(reader()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0:2].label").value(containsInAnyOrder("Game capture", "Fan page")))
+                .andExpect(jsonPath("$[0].ownerName").value("Garena"))
+                .andExpect(jsonPath("$[0].images").isNumber());
+    }
+
+    /** A number of the asset counts for stickers, 0 while there are none. */
+    private int stickers(String count) throws Exception {
+        String answer = mvc.perform(get(BASE + "/asset-counts").with(reader())).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        Map<String, Map<String, Integer>> types = JsonPath.read(answer, "$.types");
+        return types.getOrDefault("CHIBI_STICKER", Map.of()).getOrDefault(count, 0);
+    }
+
+    @Test
+    void aCreditForManyImagesNamesTheirOwner() throws Exception {
+        String id = createAsset("CHIBI_STICKER");
+
+        mvc.perform(post(BASE + "/credits").with(editor()).contentType(MediaType.APPLICATION_JSON).content("""
+                {"images":[{"assetId":"%s","versionId":"%s"}],"source":{"label":"Game capture"}}
+                """.formatted(id, UUID.randomUUID())))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void usageReportSaysWhetherAPlaceReallyShowsTheImage() throws Exception {
         String assetId = createAsset("HERO_SKIN_ART");
         var stored = new MediaUsage("HERO", "HERO", UUID.randomUUID(), UUID.randomUUID(), "SKIN_HEAD:a",
@@ -1083,6 +1167,12 @@ class MediaAdminApiIntegrationTest {
                 .andExpect(jsonPath("$.items[*].id", hasItem(id)));
         mvc.perform(post(BASE + "/contact-requests/" + id + "/resolve").with(editor()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("RESOLVED"));
+        mvc.perform(get(BASE + "/contact-requests").queryParam("status", "OPEN").with(editor()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[*].id", not(hasItem(id))));
+        mvc.perform(post(BASE + "/contact-requests/" + id + "/reopen").with(editor())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("OPEN")).andExpect(jsonPath("$.resolvedAt").value(nullValue()));
+        mvc.perform(get(BASE + "/contact-requests").queryParam("status", "OPEN").with(editor()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[*].id", hasItem(id)));
         mvc.perform(post("/api/wiki/v1/media/contact-requests").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"A\",\"email\":\"invalid\",\"topic\":\"SOURCE\",\"message\":\"hello\"}"))
                 .andExpect(status().isBadRequest());

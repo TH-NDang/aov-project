@@ -301,6 +301,13 @@ export function readClock(text: string): number | null {
   return /^\d{1,4}$/.test(value) ? Number(value) : null
 }
 
+/** What is sent of a map: tags without stray blanks and the timeline in time order, as the server expects it. */
+export const tidyMap = (content: MapContent): MapContent => ({
+  ...content,
+  objects: content.objects.map((object) => ({ ...object, tags: object.tags.map((tag) => tag.trim()).filter(Boolean) })),
+  tempo: [...content.tempo].sort((a, b) => a.seconds - b.seconds),
+})
+
 /** The server's names of missing fields, said for the editor. */
 export function missingMapLabel(path: string, content: MapContent) {
   if (path === "name") return "tên bản đồ"

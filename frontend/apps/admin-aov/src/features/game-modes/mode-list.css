@@ -1,0 +1,131 @@
+/* The game modes, one narrow row each with its picture, in the order readers get them. */
+.gml-lead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem;
+  background: var(--background);
+}
+
+.gml-lead > [role="group"] > button {
+  flex: 1 1 auto;
+}
+
+.gml-state {
+  padding: 1.5rem;
+}
+
+.gml-groups {
+  padding-bottom: 1rem;
+}
+
+.gml-title {
+  padding: 0.875rem 1rem 0.25rem;
+  color: var(--muted-foreground);
+}
+
+.gml-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  scroll-margin-block: 5rem 1rem;
+}
+
+.gml-row:hover {
+  background: var(--card);
+}
+
+.gml-row[data-open] {
+  background: var(--aov-raised);
+}
+
+.gml-row[data-dragging] {
+  z-index: 2;
+  background: var(--aov-raised);
+  box-shadow: 0 0 0 1px var(--aov-line-strong);
+}
+
+.gml-grip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  color: var(--muted-foreground);
+  cursor: grab;
+  touch-action: none;
+}
+
+.gml-grip > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.gml-grip:hover {
+  color: var(--foreground);
+}
+
+.gml-row[data-dragging] .gml-grip {
+  cursor: grabbing;
+}
+
+.gml-link {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.375rem 1rem 0.375rem 0;
+}
+
+.gml-link:first-child {
+  padding-inline-start: 1rem;
+}
+
+:is(.gml-grip, .gml-link):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.gml-art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.75rem;
+  height: 2.125rem;
+  border-radius: var(--aov-radius-control);
+  overflow: hidden;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.gml-art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gml-art > svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (max-width: 899.98px) {
+  .gml-lead {
+    padding: 0.5rem 1rem;
+  }
+
+  .gml-grip {
+    width: 2.75rem;
+  }
+
+  .gml-link {
+    min-height: 3.75rem;
+  }
+
+  .gml-art {
+    width: 5rem;
+    height: 2.8125rem;
+  }
+}

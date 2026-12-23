@@ -121,7 +121,7 @@ function Choice({
     <label className="tdy-choice" data-checked={checked || undefined}>
       <input type="radio" name={name} checked={checked} onChange={onChoose} />
       <span className="min-w-0">
-        <span className="type-body tdy-name">{title}</span>
+        <span className="type-body que-name">{title}</span>
         {note && <span className="type-meta block">{note}</span>}
       </span>
     </label>

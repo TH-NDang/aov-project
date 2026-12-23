@@ -1,0 +1,85 @@
+.wst {
+  container: waiting-strip / inline-size;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  border-radius: var(--aov-radius-control);
+  padding: 0.375rem 0.375rem 0.375rem 0.875rem;
+  background: var(--aov-raised);
+}
+
+.wst-sign {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--aov-warning);
+}
+
+.wst > ul {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  min-width: 0;
+}
+
+.wst li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.wst li > span {
+  min-width: 0;
+}
+
+.wst :is(button, a) {
+  flex: none;
+}
+
+.wst-more {
+  display: none;
+}
+
+@container waiting-strip (max-width: 62rem) {
+  .wst li:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@container waiting-strip (max-width: 44rem) {
+  .wst li:nth-child(n + 2) {
+    display: none;
+  }
+
+  .wst li {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+
+  .wst-all {
+    display: none;
+  }
+
+  .wst-more {
+    display: inline;
+  }
+
+  .wst > button {
+    gap: 0.125rem;
+    padding-inline: 0.375rem;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .wst {
+    gap: 0.5rem;
+    padding-left: 0.625rem;
+  }
+
+  .wst li {
+    gap: 0.5rem;
+  }
+}

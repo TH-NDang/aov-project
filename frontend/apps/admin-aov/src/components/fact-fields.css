@@ -1,0 +1,112 @@
+/* The facts of an entry, each on a line of its own, read and changed in the same place. */
+.fct-list {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.fct {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+/* Beside the first line of a value, whatever the value is drawn as. */
+.fct-label {
+  padding-block: 0.375rem;
+  color: var(--muted-foreground);
+}
+
+.fct-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  overflow-wrap: anywhere;
+}
+
+/* Value, list and field start on the same edge, so nothing moves when one becomes the other. */
+.fct-edit {
+  max-width: 100%;
+  margin-inline-start: -0.5rem;
+  border-radius: var(--aov-radius-control);
+  padding: 0.25rem 0.5rem;
+  text-align: start;
+  cursor: text;
+}
+
+.fct-edit:hover {
+  outline: 1px solid var(--border);
+}
+
+.fct-value > [data-slot="input"] {
+  max-width: 28rem;
+  margin-inline-start: -0.5rem;
+  padding-inline: 0.5rem;
+}
+
+.fct-value > .fct-select {
+  max-width: 100%;
+  margin-inline-start: -0.5rem;
+  border-color: transparent;
+  padding-inline-start: calc(0.5rem - 1px);
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.fct-value > .fct-select:hover {
+  border-color: var(--border);
+}
+
+.fct-value > .fct-select[data-empty] {
+  color: var(--muted-foreground);
+}
+
+.fct-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px dashed var(--aov-line-strong);
+  border-radius: var(--aov-radius-control);
+  padding: 0.125rem 0.625rem;
+  color: var(--muted-foreground);
+}
+
+.fct-add:hover {
+  color: var(--foreground);
+}
+
+.fct-add > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+:is(.fct-edit, .fct-add):focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+@container entry-page (max-width: 34rem) {
+  .fct {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .fct-label {
+    padding-block: 0.625rem;
+  }
+
+  .fct-value {
+    min-height: 2.75rem;
+  }
+}
+
+/* A field is written larger on a phone, so what stands in its place is too. */
+@media (max-width: 899.98px) {
+  .fct-value.type-body,
+  .fct-value :is(.fct-edit, .fct-add, [role="combobox"]) {
+    font-size: 1rem;
+  }
+}

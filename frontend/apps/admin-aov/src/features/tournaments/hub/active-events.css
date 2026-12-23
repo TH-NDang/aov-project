@@ -1,0 +1,148 @@
+.tac-now {
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+}
+
+.tac-event {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.tac-live {
+  color: var(--aov-success);
+}
+
+.tac-event a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.tac-bar {
+  display: block;
+  max-width: 24rem;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-raised);
+}
+
+.tac-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--aov-success);
+}
+
+.tac-do {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tac-next {
+  height: auto;
+  padding-block: 0.375rem;
+}
+
+.tac-next > span {
+  display: grid;
+  text-align: left;
+}
+
+.tac-next .type-meta {
+  color: inherit;
+}
+
+.tac-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 1.5rem;
+  background: var(--aov-warning-soft);
+  text-align: left;
+}
+
+.tac-strip > svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--aov-warning);
+}
+
+.tac-strip > svg:last-child {
+  margin-left: auto;
+  color: var(--muted-foreground);
+}
+
+.tac-coming {
+  background: none;
+}
+
+.tac-coming > svg:first-child {
+  color: var(--muted-foreground);
+}
+
+:is(.tac-coming, .tac-more):hover {
+  background: var(--aov-raised);
+}
+
+:is(.tac-coming, .tac-more):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.tac-words {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  min-width: 0;
+}
+
+.tac-words > span {
+  color: var(--muted-foreground);
+}
+
+.tac-strip:not(.tac-coming) .tac-words > span {
+  color: var(--aov-text-soft);
+}
+
+.tac-words a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+@media (max-width: 899.98px) {
+  .tac-now {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.75rem 1rem 1rem;
+  }
+
+  .tac-bar {
+    max-width: none;
+  }
+
+  .tac-next {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+
+  .tac-do > :last-child {
+    height: auto;
+    min-height: 2.75rem;
+  }
+
+  .tac-strip {
+    padding-inline: 1rem;
+  }
+}

@@ -104,6 +104,11 @@
 `PUT /admin/ranking-snapshots/{id}/heroes/{heroId}/values/{metric}`, `POST /admin/ranking-snapshots/{id}/confirm`.
 Đọc cần `catalog:read`, ghi cần `hero:write`. Chi tiết ở 03.
 
+**Duyệt trên Admin (22/12/2026).** Trang Meta tướng không còn khung duyệt từng giá trị. Biên tập viên gõ thẳng vào bảng và
+lưu nhiều số một lần; mỗi số vẫn là một `PUT`. Gõ số vào một giá trị đang chờ là duyệt giá trị đó (`needsReview: false`),
+xóa trắng một ô là bỏ giá trị (`number: null, needsReview: true`). Việc bỏ giá trị của bản đã xác nhận làm bản đó trở về
+đang duyệt, nên Admin xác nhận lại ngay với `openValues` mới. Giá trị còn trống không chặn việc đưa lên Wiki (ADR-068).
+
 ### So sánh
 
 Admin đọc chi tiết hai lần chụp và khớp theo `heroId`; hiện chênh lệch từng chỉ số và đổi tier. Không cần endpoint

@@ -1,6 +1,6 @@
 # Luật chọn build: trang bị, phù hiệu, bảng ngọc
 
-Mọi chỗ cho chọn một phần của build (trang Build của Wiki, "Bộ đề cử" trong Admin, phần ghi trận) đọc luật từ một chỗ chung trong `packages/ui/src/lib`. Đổi luật ở đó thì mọi nơi đổi theo. Chỗ chọn mới sau này cũng phải gọi các hàm này, không tự viết lại.
+Mọi chỗ cho chọn một phần của build (trang Build của Wiki, trang Build đề cử của Admin, phần ghi trận) đọc luật từ một chỗ chung trong `packages/ui/src/lib`. Đổi luật ở đó thì mọi nơi đổi theo. Chỗ chọn mới sau này cũng phải gọi các hàm này, không tự viết lại.
 
 Nguyên tắc chung: **bộ chọn chỉ đưa ra thứ còn lắp được**. Thứ không lắp được thì không hiện, để mắt người dùng đi thẳng vào chỗ còn trống. Cái đã lắp vẫn hiện để gỡ ra được.
 
@@ -30,7 +30,7 @@ nút "Mở trang"). App nào không đưa thẻ thì viên ngọc chỉ hiện t
 bấm phím vào vòng thì mở thẻ (`ArcanaPagePeek`). Bảng ngọc trong giải chỉ có hai trạng thái: **đã ghi hoặc chưa ghi**,
 không có bảng ghi nửa chừng; chưa ghi thì vòng hiện "?" mờ.
 
-Nơi dùng: Build đề cử trên Wiki và thẻ bộ của "Bộ đề cử" trong Admin đặt vòng trước các viên ngọc, rê vào vòng thì
+Nơi dùng: Build đề cử trên Wiki và trong Admin đặt vòng trước các viên ngọc, rê vào vòng thì
 hiện thẻ; lúc sửa bảng, Admin hiện vòng cạnh dòng "Tổng" luôn mở; trang Build của Wiki hiện thẻ
 này ở phần Tổng quan và cộng ngọc vào chỉ số của tướng (xem "Chỉ số tướng sau khi lắp"). Phần ghi trận của Admin (ô tuyển thủ ở đội hình và đầu ô: vòng, rê vào hiện thẻ; ô sửa bảng ngọc có
 dòng tổng `ArcanaSum`) và Stream (đội hình của ván: vòng, `ArcanaPeek`; thẻ tuyển thủ của ván: thẻ đầy đủ) đọc `tier`
@@ -113,7 +113,7 @@ hiện lại. Đổi ngưỡng hay thêm luật thì sửa `build-fit.ts` và `p
 | Nơi | Ngọc | Trang bị | Phù hiệu | Cảnh báo |
 |---|---|---|---|---|
 | Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-bench.tsx`, `build-model.ts` | `EnchantmentSetBuilder` (dùng chung) | `build-fit.tsx` |
-| Admin, "Bộ đề cử" | `build-arcana-page.tsx` | `build-card.tsx` | `EnchantmentSetBuilder` (dùng chung) | `build-card.tsx`, `use-build-fit.ts` |
+| Admin, Build đề cử | `build-arcana-page.tsx` | `build-pieces.tsx` | `EnchantmentSetBuilder` (dùng chung) | `build-set.tsx`, `use-build-fit.ts` |
 | Admin, phần ghi trận | `arcana-editor.tsx`, `model/loadout.ts` | `item-picker.tsx`, `build-path.tsx`, `model/build.ts` | `enchantment-editor.tsx` | `pages/tools/seat-fit.tsx` |
 | Stream, xem build | `lib/build-view.ts` | `lib/build-view.ts` | | |
 

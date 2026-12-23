@@ -15,7 +15,7 @@ import { useSession } from "@/app/auth/auth-gate"
 import { errorMessage } from "@/lib/api/errors"
 import { useTournamentAccess } from "../../../esports/data/use-esports-data"
 import type { Asset } from "@/lib/hero-types"
-import { LibraryImage } from "./image-library-presentation"
+import { MediaImage } from "@/components/media-image"
 import { invalidateMediaAsset, mediaKeys } from "../../api/media-cache"
 import { deleteMediaAsset, readDeletionReferences, readMediaDeletion } from "../../model/media-deletion"
 
@@ -173,7 +173,7 @@ export function ImageDeleteAction({
             </DialogDescription>
           </DialogHeader>
           <div className="flex min-w-0 items-center gap-3 rounded-lg border p-3">
-            <LibraryImage url={asset.currentUrl} className="size-14" />
+            <MediaImage path={asset.currentUrl} className="size-14 shrink-0 rounded-md object-contain" />
             <div className="min-w-0">
               <p className="type-body break-words">{label}</p>
               <p className="type-meta">

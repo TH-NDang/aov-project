@@ -8,7 +8,7 @@ import { normalize } from "@/lib/text"
 import { type SectionProps, COST_COLOR, swapAt, duplicateAt } from "./guide-model"
 import { TIER_COLOR, TIER_LABEL, BlessingThumb } from "./blessings-section"
 import { FormBlock, Segmented, Thumb } from "./guide-fields"
-import { MasterDetail, DetailHeader } from "./master-detail"
+import { MasterDetail, DetailHeader, useEntry } from "./master-detail"
 import { TraitPicker } from "./units-section"
 import { stoneColor } from "./items-section"
 import { CodePicker, OrderedChips } from "./lineup-pickers"
@@ -24,7 +24,7 @@ const tierRank = (tier?: string | null) => (tier ? "SABC".indexOf(tier) : 9)
 // Lineup extras: picking items and blessings, in order
 
 export function LineupsSection({ content, saved, setContent, image }: Omit<SectionProps, "upload">) {
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useEntry()
   const fixed = fixedCodes(saved, content)
   const [search, setSearch] = useState("")
   const lineup = content.lineups[selected]
@@ -154,7 +154,7 @@ export function LineupsSection({ content, saved, setContent, image }: Omit<Secti
               setSelected(0)
             }}
           />
-          <FormBlock title="Thông tin" hint="Hạng là đánh giá biên tập; để trống nếu chưa kiểm chứng trong trận.">
+          <FormBlock hint="Hạng là đánh giá biên tập; để trống nếu chưa kiểm chứng trong trận.">
             <label className="grid gap-1">
               <span className="type-label">Tên</span>
               <Input value={lineup.name} onChange={(event) => update(named(lineup, event.target.value, fixed))} />
@@ -196,7 +196,7 @@ export function LineupsSection({ content, saved, setContent, image }: Omit<Secti
             </div>
           </FormBlock>
           <FormBlock
-            title={`Quân cờ · ${Math.min(lineup.units.length, 10)}/10${lineup.units.length > 10 ? " + ô thêm" : ""}`}
+            title={`Quân cờ ${Math.min(lineup.units.length, 10)}/10${lineup.units.length > 10 ? " + ô thêm" : ""}`}
             hint="Bấm M để đánh dấu chủ lực, + để thêm trang bị cho quân (tối đa 3), bấm quân cờ bên dưới để thêm hoặc bỏ."
           >
             <div className="flex min-h-20 flex-wrap gap-2 rounded-lg border border-dashed p-2">

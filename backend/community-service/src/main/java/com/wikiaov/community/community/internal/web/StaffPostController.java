@@ -47,7 +47,7 @@ class StaffPostController implements StaffPostApi {
     @PutMapping(path = ApiPaths.ROOT + "/admin/posts/{id}/subjects", version = "1")
     public FeedPost subjects(@PathVariable UUID id, @RequestBody SubjectsWrite body) {
         QueryParameters.requireOnly(request, Set.of());
-        return posts.subjects(id, body.subjects());
+        return posts.subjects(id, body.subjects(), !Boolean.FALSE.equals(body.settled()));
     }
 
     @Override

@@ -1,19 +1,15 @@
 import { useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
-import { SearchField } from "@/components/search-field"
-import { createPortal } from "react-dom"
-import { cn } from "@aov/ui/lib/utils"
 import { backendRequest } from "@/app/auth/session"
-import { createCharacterImageApi } from "../../api/character-image-api"
-import { defaultRulesetId, hasRulesetChoice } from "@/lib/default-ruleset"
+import { createSkinBadgesApi } from "../../api/skin-badges-api"
+import { defaultRulesetId } from "@/lib/default-ruleset"
 import { type Request, publishingKeys } from "@/lib/api/publishing-api"
-import { NativeSelect } from "@/components/native-select"
 
 export function useImageContext(request: Request = backendRequest) {
   const [params, setParams] = useSearchParams()
   const rulesets = useQuery({
     queryKey: publishingKeys.rulesets,
-    queryFn: () => createCharacterImageApi(request).rulesets(),
+    queryFn: () => createSkinBadgesApi(request).rulesets(),
   })
   const requested = params.get("ruleset") ?? ""
   const rulesetId = rulesets.data?.some((rule) => rule.id === requested) ? requested : defaultRulesetId(rulesets.data)
@@ -43,54 +39,4 @@ export function useImageContext(request: Request = backendRequest) {
         { preventScrollReset: true },
       ),
   }
-}
-
-/**
- * Search and ruleset controls of an image tab. `searchSlot` places the search in the workspace header: an element
- * while the tab is active, `null` while it is hidden; leave it out to keep the search in the toolbar.
- */
-export function ImageContextControls({
-  context,
-  placeholder,
-  searchSlot,
-  className,
-}: {
-  context: ReturnType<typeof useImageContext>
-  placeholder: string
-  searchSlot?: HTMLElement | null
-  className?: string
-}) {
-  const search = (
-    <SearchField
-      placement={searchSlot ? "header" : "inline"}
-      className={searchSlot ? undefined : "w-full sm:w-80"}
-      label={placeholder}
-      placeholder={placeholder}
-      shortcut
-      value={context.search}
-      onChange={context.setSearch}
-    />
-  )
-  const rulesetChoice = hasRulesetChoice(context.rulesets.data)
-  if (searchSlot !== undefined && !rulesetChoice) return searchSlot ? createPortal(search, searchSlot) : null
-  return (
-    <div className={cn("flex flex-wrap items-center gap-2", className)}>
-      {searchSlot === undefined ? search : searchSlot && createPortal(search, searchSlot)}
-      {rulesetChoice && (
-        <NativeSelect
-          aria-label="Bộ quy tắc"
-          className="max-w-52"
-          value={context.rulesetId}
-          disabled={context.rulesets.isPending}
-          onChange={(event) => context.setRuleset(event.target.value)}
-        >
-          {context.rulesets.data?.map((rule) => (
-            <option key={rule.id} value={rule.id}>
-              {rule.code}
-            </option>
-          ))}
-        </NativeSelect>
-      )}
-    </div>
-  )
 }

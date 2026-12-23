@@ -7,9 +7,9 @@ import { MediaImage } from "@/components/media-image"
 import { ReleaseSourceLinks } from "@/features/publishing/components/skins/hero-release"
 import { ReleaseForm } from "@/features/publishing/components/skins/release-form"
 import { precisionLabels, releaseText } from "@/features/publishing/model/release-dates"
-import { releaseEditorPath, type ReleaseRow } from "@/features/release-dates/release-dates-model"
-import { QueueFoot } from "./queue-foot"
-import { VideoStill } from "./video-still"
+import { editorPath, type SheetRow } from "@/features/skins/skins-model"
+import { QueueFoot } from "@/components/work-queue/queue-foot"
+import { VideoStill } from "@/features/videos/video-still"
 import "./date-detail.css"
 
 /** The date beside what it was read from; an official video plays here, so most dates need no other tab. */
@@ -19,7 +19,7 @@ export function DateDetail({
   onApprove,
   onLater,
 }: {
-  row: ReleaseRow
+  row: SheetRow
   canWrite: boolean
   onApprove: () => void
   /** Leaves the date waiting and opens the next one; none at the end of the list. */
@@ -33,12 +33,14 @@ export function DateDetail({
   })
   return (
     <>
-      <div className="tdy-detail-body">
+      <div className="que-detail-body">
         <div className="tdy-date-head">
           <MediaImage path={row.face} className="size-16 shrink-0 rounded-lg object-cover" />
           <div className="min-w-0">
             <h2 className="type-section-title">{row.title}</h2>
-            <p className="type-meta">{[row.skinKey ? row.heroName : "Tướng", row.badge].filter(Boolean).join(", ")}</p>
+            <p className="type-meta">
+              {[row.skinKey ? row.heroName : "Tướng", row.badge?.name].filter(Boolean).join(", ")}
+            </p>
           </div>
         </div>
         {editing ? (
@@ -69,7 +71,7 @@ export function DateDetail({
           skip={{ label: "Để sau", disabled: !onLater, onClick: () => onLater?.() }}
         >
           <Button asChild variant="ghost" size="icon">
-            <Link to={releaseEditorPath(row)} aria-label="Mở trang tướng" title="Mở trang tướng">
+            <Link to={editorPath(row)} aria-label="Mở trang tướng" title="Mở trang tướng">
               <ArrowUpRight aria-hidden />
             </Link>
           </Button>

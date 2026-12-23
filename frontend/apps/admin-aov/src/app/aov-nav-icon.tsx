@@ -13,8 +13,6 @@ export const NAV_ICONS = {
   users: gameIcon("three-friends"),
   heroes: gameIcon("samurai-helmet"),
   skins: gameIcon("robe"),
-  heroMedia: gameIcon("mona-lisa"),
-  badges: gameIcon("rank-3"),
   builds: gameIcon("anvil-impact"),
   ranking: gameIcon("podium-winner"),
   items: gameIcon("battle-gear"),
@@ -28,7 +26,6 @@ export const NAV_ICONS = {
   channelVideos: gameIcon("film-strip"),
   translations: gameIcon("talk"),
   tournaments: gameIcon("trophy-cup"),
-  formats: gameIcon("organigram"),
   page: gameIcon("papers"),
   moderation: gameIcon("gavel"),
   posts: gameIcon("scroll-quill"),
@@ -38,7 +35,6 @@ export const NAV_ICONS = {
   players: gameIcon("swordman"),
   coaches: gameIcon("teacher"),
   broadcast: gameIcon("microphone"),
-  creators: gameIcon("falling-star"),
 }
 
 export type AovNavIconName = keyof typeof NAV_ICONS

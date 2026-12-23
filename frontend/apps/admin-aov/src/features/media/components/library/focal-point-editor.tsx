@@ -87,7 +87,7 @@ export function FocalPointEditor({ assetId, writable }: { assetId: string; writa
   }
 
   return (
-    <section className="space-y-3 rounded-xl border p-3" aria-label="Điểm chính của ảnh">
+    <section className="space-y-3" aria-label="Điểm chính của ảnh">
       <div>
         <h3 className="type-label">Điểm chính của ảnh</h3>
         <p className="type-meta">

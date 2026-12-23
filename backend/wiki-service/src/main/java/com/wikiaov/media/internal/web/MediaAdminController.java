@@ -124,12 +124,15 @@ class MediaAdminController implements MediaAdminApi {
             @RequestParam(defaultValue = "false") boolean needsCredit,
             @RequestParam(required = false) @Nullable MediaUsageState usage,
             @RequestParam(defaultValue = "false") boolean withUsage,
+            @RequestParam(required = false) @Nullable String q,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        QueryParameters.requireOnly(http, Set.of("semanticType", "needsCredit", "usage", "withUsage", "page", "size"));
-        return usage == null && !withUsage
+        QueryParameters.requireOnly(http,
+                Set.of("semanticType", "needsCredit", "usage", "withUsage", "q", "page", "size"));
+        String name = q == null || q.isBlank() ? null : q;
+        return usage == null && name == null && !withUsage
                 ? queries.list(semanticType, needsCredit, page, size)
-                : usageOverview.list(semanticType, needsCredit, usage, page, size);
+                : usageOverview.list(semanticType, needsCredit, usage, name, page, size);
     }
 
     @Override

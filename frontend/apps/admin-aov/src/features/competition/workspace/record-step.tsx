@@ -33,7 +33,7 @@ import {
 import { recordingYear } from "@/features/esports/model/recording-eras"
 import type { RecordingState } from "@/features/esports/model/recording-progress"
 import { recordingPath } from "@/features/esports/pages/esports-shell"
-import { FilterChips, TeamFilter } from "../schedule/schedule-toolbar"
+import { CountedFilter, ListBar, TeamFilter } from "../schedule/schedule-toolbar"
 import { Notice, type Workspace } from "./parts"
 import "./record-board.css"
 
@@ -92,46 +92,38 @@ export function RecordStep({ ws }: { ws: Workspace }) {
     to: recordingPath(ws.entry.id, match.record.id, { game: game?.id, step, edit: write }),
     state: { fromSchedule: true, part },
   })
+  // The head of a column pressed again takes its filter off.
   const setFilter = (next: BoardFilter) => ws.keep({ show: next === "ALL" || next === filter ? undefined : next })
   const parts = BOARD_PARTS.filter((id) => totals.parts[id].total > 0)
   const next = write ? nextPlace(shown, part) : null
   const teamIds = plan.entrants.filter((entry) => entry.status !== "WITHDRAWN").map((entry) => entry.teamId)
+  const goOn = next && <GoOn ws={ws} place={next} part={part} open={open} board={own} />
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        {compact && next && <GoOn ws={ws} place={next} part={part} open={open} board={own} />}
-        <div className="flex w-full items-center gap-1 md:w-48">
-          <div className="min-w-0 flex-1">
+      {compact && goOn}
+      <ListBar
+        filters={
+          <>
             <TeamFilter ws={ws} teamIds={teamIds} teamId={teamId} onTeam={(id) => ws.keep({ team: id || undefined })} />
-          </div>
-          {compact && <RecordingGuideButton year={year} />}
-        </div>
-        <FilterChips
-          label="Lọc ván"
-          scroll={compact}
-          value={filter}
-          options={filterOptions(totals, filter, compact ? parts : [])}
-          onPick={setFilter}
-        />
-        {!compact && next && (
-          <div className="ml-auto">
-            <GoOn ws={ws} place={next} part={part} open={open} board={own} />
-          </div>
-        )}
-      </div>
+            <CountedFilter
+              label="Lọc ván"
+              value={filter}
+              options={filterOptions(totals, filter, compact ? parts : part ? [part] : [])}
+              onPick={setFilter}
+            />
+          </>
+        }
+      >
+        {!compact && shown.length > 0 && <Legend />}
+        <RecordingGuideButton year={year} />
+        {!compact && goOn}
+      </ListBar>
       {filter === "READY" && shown.length > 0 && (
         <ToPublish ws={ws}>Các ván này đã đủ mục cần ghi và chưa lên trang công khai.</ToPublish>
       )}
       {filter === "CHANGED" && shown.length > 0 && (
         <ToPublish ws={ws}>Trang công khai vẫn hiện bản cũ của các ván này cho tới khi xuất bản lại.</ToPublish>
-      )}
-
-      {!compact && shown.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <RecordingGuideButton year={year} />
-          <Legend />
-        </div>
       )}
 
       {!shown.length ? (
@@ -170,7 +162,7 @@ function filterOptions(totals: BoardTotals, filter: BoardFilter, parts: readonly
   return [...states, ...lacking].filter(({ value, count }) => value === "ALL" || value === filter || count > 0)
 }
 
-/** What the three looks of a cell say, and the number at the head of a column. */
+/** What the three looks of a cell say. */
 function Legend() {
   return (
     <ul className="type-meta flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Chú thích bảng">
@@ -188,12 +180,6 @@ function Legend() {
           {label}
         </li>
       ))}
-      <li className="flex items-center gap-1.5">
-        <span className="rec-part-count" data-left aria-hidden>
-          3
-        </span>
-        Số ván còn thiếu, bấm tên cột để lọc
-      </li>
     </ul>
   )
 }
@@ -203,7 +189,7 @@ function ToPublish({ ws, children }: { ws: Workspace; children: string }) {
     <Notice>
       {children}{" "}
       <button type="button" className="underline" onClick={() => ws.go("publish")}>
-        Mở “Kiểm tra và xuất bản”
+        Mở “Xuất bản”
       </button>
     </Notice>
   )

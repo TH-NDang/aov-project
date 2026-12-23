@@ -1,28 +1,22 @@
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
-import { join } from "node:path"
 import { test } from "node:test"
-import { readUiTextCatalog } from "../server/ui-text-catalog"
 import {
-  areaProgress,
   coverageLocales,
   editorLink,
   entryContext,
   heroNames,
   matchesEntry,
   missingEntries,
-  percent,
   type CoverageEntry,
+  type CoverageField,
 } from "../src/features/translations/translation-model"
-import {
-  matchesPhrase,
-  uiTextFileLabel,
-  uiTextPhrases,
-  uiTextSource,
-  uiTextSummary,
-} from "../src/features/translations/ui-text-model"
 
+const field = (key: string, written: string[], copied: string[] = []): CoverageField => ({
+  key,
+  source: `${key} in Vietnamese`,
+  written,
+  copied,
+})
 const entry = (overrides: Partial<CoverageEntry> = {}): CoverageEntry => ({
   area: "HERO_PROFILE",
   ownerId: "hero-1",
@@ -30,50 +24,32 @@ const entry = (overrides: Partial<CoverageEntry> = {}): CoverageEntry => ({
   partKey: null,
   name: "Ngộ Không",
   revisionId: "revision-1",
-  fields: [{ key: "name", written: ["vi-VN", "en-US"], copied: [] }],
+  fields: [field("name", ["vi-VN", "en-US"])],
   ...overrides,
 })
 
 const wukong = entry({
-  fields: [
-    { key: "name", written: ["vi-VN", "en-US"], copied: [] },
-    { key: "title", written: ["vi-VN"], copied: ["en-US"] },
-    { key: "lore", written: ["vi-VN"], copied: [] },
-  ],
+  fields: [field("name", ["vi-VN", "en-US"]), field("title", ["vi-VN"], ["en-US"]), field("lore", ["vi-VN"])],
 })
 const skill = entry({
   area: "HERO_SKILL",
   partKey: "skill-1",
   name: "Cân Đẩu Vân",
-  fields: [{ key: "name", written: ["vi-VN", "th-TH"], copied: [] }],
+  fields: [field("name", ["vi-VN", "th-TH"])],
 })
 const item = entry({ area: "ITEM", ownerId: "item-1", ownerCode: "kiem-ngan", name: "Kiếm ngắn", revisionId: "r-2" })
 
-test("a language's progress counts the fields some language has, and a copied one is not done", () => {
-  assert.deepEqual(areaProgress([wukong, skill], null, "en-US"), { done: 1, total: 4 })
-  assert.deepEqual(areaProgress([wukong, skill], "HERO_SKILL", "th-TH"), { done: 1, total: 1 })
-  assert.equal(percent({ done: 199, total: 200 }), 99, "Rounded down, so 100 means every field")
-  assert.equal(percent({ done: 0, total: 0 }), 100, "Nothing to translate is done")
-})
-
-test("each entry still missing a language lists the fields it misses, marking those that copy the Vietnamese", () => {
-  assert.deepEqual(
-    missingEntries([wukong, skill, item], null, "en-US").map(({ entry, fields }) => [entry.name, fields]),
-    [
-      [
-        "Ngộ Không",
-        [
-          { key: "title", copied: true },
-          { key: "lore", copied: false },
-        ],
-      ],
-      ["Cân Đẩu Vân", [{ key: "name", copied: false }]],
-    ],
-  )
-  assert.deepEqual(
-    missingEntries([wukong, skill, item], "ITEM", "en-US").map(({ entry }) => entry.name),
-    [],
-  )
+test("each entry still missing a language lists the fields it misses, a copy of the Vietnamese among them", () => {
+  const missing = (area: Parameters<typeof missingEntries>[1]) =>
+    missingEntries([wukong, skill, item], area, "en-US").map(({ entry, fields }) => [
+      entry.name,
+      fields.map(({ key }) => key),
+    ])
+  assert.deepEqual(missing(null), [
+    ["Ngộ Không", ["title", "lore"]],
+    ["Cân Đẩu Vân", ["name"]],
+  ])
+  assert.deepEqual(missing("ITEM"), [])
 })
 
 test("the languages are those Admin offers, then any other the content is written in", () => {
@@ -85,7 +61,7 @@ test("the languages are those Admin offers, then any other the content is writte
   assert.deepEqual(coverageLocales(["vi-VN"], undefined), ["vi-VN"])
 })
 
-test("each missing entry opens the editor of its kind in the language it misses", () => {
+test("each entry opens the editor of its kind in the language it misses", () => {
   assert.equal(editorLink(wukong, "en-US"), "/hero/hero-1/translations?revision=revision-1&locale=en-US")
   assert.equal(editorLink({ ...skill, revisionId: null }, "th-TH"), "/hero/hero-1/translations?locale=th-TH")
   assert.equal(editorLink(item, "zh-TW"), "/items?item=item-1&language=zh-TW")
@@ -98,66 +74,17 @@ test("each missing entry opens the editor of its kind in the language it misses"
   )
 })
 
-test("a skill or skin names its hero, a spell its target, and a search ignores accents", () => {
+test("a skill or skin names its hero, a spell its target", () => {
   const heroes = heroNames([wukong, skill])
   assert.equal(entryContext(skill, heroes), "Ngộ Không")
   assert.equal(entryContext(entry({ area: "HERO_SKIN", ownerId: "unknown", ownerCode: "airi" }), heroes), "airi")
   assert.equal(entryContext(entry({ area: "SPELL", partKey: "valhein" }), heroes), "valhein")
   assert.equal(entryContext(item, heroes), null)
+})
+
+test("a search ignores accents and also finds an entry by whose it is", () => {
   assert.ok(matchesEntry(skill, "can dau"))
+  assert.ok(matchesEntry(skill, "ngo khong", "Ngộ Không"))
   assert.ok(matchesEntry(item, "kiem-ngan"))
   assert.ok(!matchesEntry(item, "giap"))
-})
-
-test("interface phrases read by part, with their English, their file and their line on GitHub", () => {
-  const phrases = uiTextPhrases({
-    files: ["apps/aov-wiki/src/features/heroes/hero-card.tsx", "packages/ui/src/components/badge.tsx"],
-    phrases: [
-      ["wiki", 0, 12, "Đóng", "Close"],
-      ["wiki", 0, 20, "Mở rộng", null],
-      ["shared", 1, 3, "Mới", null],
-    ],
-  })
-  assert.deepEqual(
-    uiTextSummary(phrases).map(({ key, done, total }) => [key, done, total]),
-    [
-      ["wiki", 1, 2],
-      ["stream", 0, 0],
-      ["shared", 0, 1],
-    ],
-  )
-  assert.equal(
-    uiTextSource(phrases[1]!),
-    "https://github.com/TH-NDang/aov-project/blob/main/frontend/apps/aov-wiki/src/features/heroes/hero-card.tsx#L20",
-  )
-  assert.equal(uiTextFileLabel(phrases[2]!.file), "components/badge.tsx")
-  assert.ok(matchesPhrase(phrases[1]!, "mo rong"))
-  assert.ok(matchesPhrase(phrases[0]!, "close"))
-  assert.ok(matchesPhrase(phrases[0]!, "hero-card"))
-})
-
-test("the catalog reads each part's sources and leaves out declarations and generated code", () => {
-  const root = mkdtempSync(join(tmpdir(), "ui-text-"))
-  try {
-    const write = (path: string, text: string) => {
-      mkdirSync(join(root, path, ".."), { recursive: true })
-      writeFileSync(join(root, path), text)
-    }
-    write("apps/aov-wiki/src/a.tsx", 'export const label = text("Đóng", "Close")\nexport const tip = "Mở"')
-    write("apps/aov-wiki/src/generated/api.ts", 'export const generated = "Tự sinh"')
-    write("apps/aov-wiki/src/env.d.ts", 'declare const declared: "Khai báo"')
-    write("apps/aov-stream/src/b.ts", 'export const word = "Phát"')
-    write("packages/ui/src/c.ts", "export const none = 1")
-
-    assert.deepEqual(readUiTextCatalog(root), {
-      files: ["apps/aov-wiki/src/a.tsx", "apps/aov-stream/src/b.ts"],
-      phrases: [
-        ["wiki", 0, 1, "Đóng", "Close"],
-        ["wiki", 0, 2, "Mở", null],
-        ["stream", 1, 1, "Phát", null],
-      ],
-    })
-  } finally {
-    rmSync(root, { recursive: true, force: true })
-  }
 })

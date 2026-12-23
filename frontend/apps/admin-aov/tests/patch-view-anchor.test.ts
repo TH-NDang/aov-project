@@ -5,12 +5,7 @@ import {
   selectedPatchAnchor,
   patchViewRequest,
 } from "../src/features/publishing/model/patch-changes/patch-view-anchor"
-import {
-  closeHeroLocation,
-  heroPageLocation,
-  patchHeroLocation,
-  switchHeroLocation,
-} from "../src/features/publishing/model/hero-location"
+import { heroPageLocation, patchHeroLocation, switchHeroLocation } from "../src/features/publishing/model/hero-location"
 import type { Revision } from "@/lib/hero-types"
 import type { Variant } from "../src/features/publishing/api/publication-overview"
 
@@ -75,14 +70,13 @@ test("anchor identity reaches the request and separates cached views for the sam
   assert.equal(new URL(automatic.path, "http://localhost").searchParams.has("anchorRevisionId"), false)
 })
 
-test("patch navigation preserves the baseline, while changing or closing heroes clears it", () => {
-  const params = new URLSearchParams("hero=keera&atPatch=oct30&anchorRevision=baseline&ruleset=standard")
+test("patch navigation preserves the baseline, while changing heroes clears it", () => {
+  const params = new URLSearchParams("atPatch=oct30&anchorRevision=baseline&ruleset=standard")
   assert.equal(patchHeroLocation(params, { atPatch: "oct15" }).get("anchorRevision"), "baseline")
   assert.equal(
     new URL(heroPageLocation("keera", params), "http://localhost").searchParams.get("anchorRevision"),
     "baseline",
   )
-  assert.equal(switchHeroLocation(params, "erin").get("anchorRevision"), null)
-  assert.equal(closeHeroLocation(params).get("anchorRevision"), null)
+  assert.equal(switchHeroLocation(params).get("anchorRevision"), null)
   assert.equal(params.get("anchorRevision"), "baseline")
 })

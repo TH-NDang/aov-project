@@ -53,12 +53,12 @@ const { TerminologyPage } = await import("../../src/features/terminology/termino
 const { ConfirmDialogHost } = await import("../../src/components/confirm-dialog")
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <MemoryRouter initialEntries={["/hero"]}>
+    <MemoryRouter initialEntries={["/hero/fixture-hero"]}>
       <main className="min-h-svh bg-background text-foreground">
         <div className="border-b bg-muted/40 px-4 py-3 text-xs">
           Kiểm thử UI · dữ liệu giả lập riêng · không ghi dữ liệu thật{" "}
-          <Link className="ml-3 underline" to="/hero">
-            Danh sách
+          <Link className="ml-3 underline" to="/hero/fixture-hero">
+            Tướng
           </Link>
           <Link className="ml-3 underline" to="/terminology">
             Thuật ngữ
@@ -67,7 +67,6 @@ createRoot(document.getElementById("root")!).render(
         <div className="mx-auto max-w-6xl">
           <Routes>
             <Route path="/terminology" element={<TerminologyPage />} />
-            <Route path="/hero" element={<PublishingPage />} />
             <Route path="/hero/:heroId" element={<PublishingPage />} />
             <Route path="/hero/:heroId/translations" element={<PublishingPage translationMode />} />
           </Routes>

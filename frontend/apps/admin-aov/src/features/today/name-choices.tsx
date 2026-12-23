@@ -32,7 +32,7 @@ export function NameChoices({
           <input type="radio" name={name} checked={candidate.id === chosen?.id} onChange={() => onChoose(candidate)} />
           <CandidatePicture candidate={candidate} team={team} size={36} />
           <span className="min-w-0">
-            <span className="type-body tdy-name">{candidate.name}</span>
+            <span className="type-body que-name">{candidate.name}</span>
             <span className="type-meta block">{candidate.detail ?? "Bạn chọn"}</span>
           </span>
         </label>
