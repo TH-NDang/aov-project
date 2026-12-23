@@ -69,17 +69,19 @@ public interface GameRepository extends JpaRepository<GameRecord, UUID> {
     List<Object[]> buildRoles(String heroId);
 
     /**
-     * How much of each tournament's games is recorded, so a list of tournaments never loads a game. Each part is counted
-     * by how much of it a game holds: a game with nine players of ten counts 0.9 for the players, one with a winner and
-     * no duration 0.5 for the result. The picks weigh ten heroes and the bans a game should have: four a side from 2019,
-     * before that as many as the most any game of the match holds, since older stages banned two, three or four heroes
-     * and the 2017 sources hardly record any. Where a tournament's broadcasts are gone, a game without a video of its own
-     * is not asked for what only a video shows unless it holds it whole. `due` is how many games each part is counted
-     * of: the games there are and those only the score of a match tells of, which hold nothing. The database keeps what
-     * each game holds beside its content (V053), so the count opens no game's content. The bans each match holds are
-     * grouped once, not looked up per match, which scanned every game for each match. A game was changed after its
-     * publication when it was written more than two seconds later, since publishing writes it too. Native: reads the
-     * generated column and the jsonb content of series and tournaments.
+     * How much of each tournament's games is recorded, so a list of tournaments never loads a game. Each part is
+     * counted by how much of it a game holds: a game with nine players of ten counts 0.9 for the players, one with a
+     * winner and no duration 0.5 for the result. The picks weigh ten heroes and the bans a game should have: four a
+     * side from 2019, before that as many as the most any game of the match holds, since older stages banned two, three
+     * or four heroes and the 2017 sources hardly record any. Where a tournament's broadcasts are gone, a game without a
+     * video of its own is not asked for what only a video shows unless it holds it whole. A tournament is asked for its
+     * arcana only once a game of it holds arcana the broadcast showed, since only some broadcasts from 2026 show them
+     * (V054). `due` is how many games each part is counted of: the games there are and those only the score of a match
+     * tells of, which hold nothing. The database keeps what each game holds beside its content (V053), so the count
+     * opens no game's content. The bans each match holds are grouped once, not looked up per match, which scanned every
+     * game for each match. A game was changed after its publication when it was written more than two seconds later,
+     * since publishing writes it too. Native: reads the generated column and the jsonb content of series and
+     * tournaments.
      */
     @Query(nativeQuery = true, value = """
         WITH game AS (
@@ -112,7 +114,7 @@ public interface GameRepository extends JpaRepository<GameRecord, UUID> {
                    game.seats[4] / 10.0 AS players, game.seats[5] / 10.0 AS spells,
                    game.seats[6] / 10.0 AS enchantments, game.seats[7] / 10.0 AS arcana,
                    game.seats[8] / 10.0 AS items, (game.seats[9] + game.seats[10]) / 2.0 AS result,
-                   game.seats[11] * 1.0 AS mvp
+                   game.seats[11] * 1.0 AS mvp, game.seats[13] AS arcana_shown
               FROM match LEFT JOIN game ON game.series_id = match.id),
         counted AS (
             SELECT tournament_id, told, lost,
@@ -133,7 +135,8 @@ public interface GameRepository extends JpaRepository<GameRecord, UUID> {
                    coalesce(sum(floor(spells)) FILTER (WHERE unseen), 0) AS whole_spells,
                    coalesce(sum(floor(enchantments)) FILTER (WHERE unseen), 0) AS whole_enchantments,
                    coalesce(sum(floor(arcana)) FILTER (WHERE unseen), 0) AS whole_arcana,
-                   coalesce(sum(floor(items)) FILTER (WHERE unseen), 0) AS whole_items
+                   coalesce(sum(floor(items)) FILTER (WHERE unseen), 0) AS whole_items,
+                   coalesce(sum(arcana_shown), 0) AS arcana_shown
               FROM part
              GROUP BY id, tournament_id, told, lost),
         due AS (
@@ -159,7 +162,8 @@ public interface GameRepository extends JpaRepository<GameRecord, UUID> {
                CAST(sum(games + untold) AS double precision) AS dueMvp,
                CAST(sum(seen + whole_spells + unseen_untold) AS double precision) AS dueSpells,
                CAST(sum(seen + whole_enchantments + unseen_untold) AS double precision) AS dueEnchantments,
-               CAST(sum(seen + whole_arcana + unseen_untold) AS double precision) AS dueArcana,
+               CAST(CASE WHEN sum(arcana_shown) > 0 THEN sum(seen + whole_arcana + unseen_untold) ELSE 0 END
+                    AS double precision) AS dueArcana,
                CAST(sum(seen + whole_items + unseen_untold) AS double precision) AS dueItems
           FROM due
          GROUP BY tournament_id

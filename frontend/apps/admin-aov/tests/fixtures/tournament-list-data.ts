@@ -18,7 +18,8 @@ const PARTS = ["result", "picks", "players", "mvp", "spells", "enchantments", "a
 
 /**
  * How much of a tournament's games is recorded: nothing but what is named. Unless `due` names it, every part is counted
- * of all the games, those only a score tells of included.
+ * of all the games, those only a score tells of included; the arcana only where some are recorded, as the server asks
+ * for them only of a tournament whose broadcasts showed them.
  */
 export const recordingCounts = (
   tournamentId: string,
@@ -27,7 +28,9 @@ export const recordingCounts = (
   } = {},
 ): TournamentRecording => {
   const all = (counts.games ?? 0) + (counts.missing ?? 0)
-  const due = Object.fromEntries(PARTS.map((part) => [part, counts.due?.[part] ?? all])) as TournamentRecording["due"]
+  const due = Object.fromEntries(
+    PARTS.map((part) => [part, counts.due?.[part] ?? (part === "arcana" && !counts.arcana ? 0 : all)]),
+  ) as TournamentRecording["due"]
   return {
     tournamentId,
     games: 0,
