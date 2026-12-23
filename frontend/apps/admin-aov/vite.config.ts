@@ -47,11 +47,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: { include: ["@tanstack/react-table"] },
-  plugins: [
-    react(),
-    tailwindcss(),
-    jsonStorage(fileURLToPath(new URL("./storage", import.meta.url))),
-  ],
+  plugins: [react(), tailwindcss(), jsonStorage(fileURLToPath(new URL("./storage", import.meta.url)))],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   build: {
     rolldownOptions: {
