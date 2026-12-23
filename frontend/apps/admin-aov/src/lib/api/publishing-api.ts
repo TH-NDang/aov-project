@@ -102,7 +102,6 @@ export const publishingKeys = {
     ] as const,
   /** Sits under the catalog's key, so saving or publishing a hero refreshes it with the other lists. */
   publishReadiness: ["publishing-heroes", "publish-readiness"] as const,
-  dashboardHeroes: ["publishing-heroes", "dashboard"] as const,
   quickSwitch: (issuer: Maybe, subject: Maybe, rulesetId: string, locale: string, query: string) =>
     ["publishing-heroes", "quick-switch", issuer, subject, rulesetId, locale, query] as const,
   heroByCode: (code: string) => ["publishing-hero-code", code] as const,
@@ -171,6 +170,8 @@ export const publishingKeys = {
   skinFeatures: (heroId: string, region: string) => ["skin-features", heroId, region] as const,
   additionalNotes: (variantId: string, locale: string) => ["patch-additional-notes", variantId, locale] as const,
   patchSources: (variantId: string) => ["patch-sources", variantId] as const,
+  /** The sources of every patch, for a change that can touch several. */
+  allPatchSources: ["patch-sources"] as const,
   sourceCoverage: ["source-coverage"] as const,
   sourceCoverageSets: ["source-coverage", "sets"] as const,
   sourceCoveragePatch: (patchCode: string) => ["source-coverage", "patch", patchCode] as const,

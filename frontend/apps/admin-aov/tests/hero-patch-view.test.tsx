@@ -195,39 +195,6 @@ test("the timeline uses the new published baseline, preserves it across patches 
     })
     await waitFor(() => dom.window.document.body.textContent!.includes("8 seconds from old anchor"))
     assert.equal(requests.at(-1)!.searchParams.has("anchorRevisionId"), false)
-
-    const { PatchChangeEditor } =
-      await import("../src/features/publishing/components/patch-changes/patch-change-editor")
-    await act(async () =>
-      root.render(
-        <QueryClientProvider client={client}>
-          <PatchChangeEditor
-            source="PATCH_NOTES"
-            heroId={baseline.heroId}
-            variantId="oct15"
-            locale="vi-VN"
-            reference={fixture.content}
-            onSaved={() => {}}
-          />
-        </QueryClientProvider>,
-      ),
-    )
-    await act(async () =>
-      dom.window.document.querySelector<HTMLButtonElement>('[aria-label^="Thêm thay đổi · Nội tại"]')!.click(),
-    )
-    const skillGroup = dom.window.document.querySelector("section[aria-labelledby]")!
-    assert.match(skillGroup.querySelector("h4")!.textContent!, /Nội tại: Sắc lẻm/)
-    const addField = [...skillGroup.querySelectorAll("button")].find((node) =>
-      node.textContent?.includes("Thêm dòng trong nhóm"),
-    )!
-    await act(async () => addField.click())
-    assert.equal(skillGroup.querySelectorAll(":scope > ul > li").length, 2)
-    assert.equal(dom.window.document.querySelectorAll("section[aria-labelledby]").length, 1)
-    assert.equal(skillGroup.querySelector('select[aria-label$=": kỹ năng"]'), null)
-    await act(async () =>
-      [...skillGroup.querySelectorAll("button")].find((node) => node.textContent?.includes("Đổi mục"))!.click(),
-    )
-    assert.equal(skillGroup.querySelector<HTMLSelectElement>('select[aria-label$=": kỹ năng"]')?.value, "passive")
   } finally {
     await act(async () => root.unmount())
     client.clear()

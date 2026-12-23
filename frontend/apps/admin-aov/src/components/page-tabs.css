@@ -1,0 +1,60 @@
+/* The parts of one page, as a line of tabs under its title. */
+@layer components {
+  .ptb {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border-bottom: 1px solid var(--aov-line);
+    scrollbar-width: none;
+  }
+  .ptb::-webkit-scrollbar {
+    display: none;
+  }
+  .ptb-tab {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: var(--aov-radius-control);
+    color: var(--aov-muted);
+    font: 500 14px/20px var(--aov-font-sans);
+    outline: none;
+  }
+  .ptb-tab:hover {
+    color: var(--aov-text);
+  }
+  .ptb-tab[aria-current="page"] {
+    color: var(--aov-text);
+  }
+  .ptb-tab[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 8px 0;
+    height: 2px;
+    background: var(--aov-accent);
+  }
+  .ptb-tab:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--ring);
+  }
+  .ptb-count {
+    color: var(--aov-muted);
+    font: 400 12px/16px var(--aov-font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 899.98px) {
+    /* To the edges of the screen, so a cut tab says that there is more to the side. */
+    .ptb {
+      margin-inline: -16px;
+      padding-inline: 8px;
+    }
+    .ptb-tab {
+      height: 44px;
+    }
+  }
+}

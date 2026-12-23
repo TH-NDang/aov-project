@@ -39,6 +39,18 @@ export function skillLabel(skill: Skill) {
   return skill.kind === "ACTIVE" ? "Chủ động" : "Kỹ năng khác"
 }
 
+/** The slot and the variant a skill is called by, also for a key the hero's content no longer holds. */
+export function skillTitle(skillKey: string, skills: readonly Skill[]): { slot: string; form?: string } {
+  const skill = skills.find((item) => item.skillKey === skillKey)
+  if (skill) return { slot: skillLabel(skill), form: skill.formKey || skillVariantLabel(skill, skills) }
+  const match = /^(?:capture-)?skill-(\d+)(?:-(\d+))?$/.exec(skillKey)
+  const passive = /^(?:capture-)?passive$/.test(skillKey) || match?.[1] === "0"
+  return {
+    slot: passive ? "Nội tại" : match ? `Chiêu ${match[1]}` : "Kỹ năng chưa xác định",
+    form: match?.[2] && `Biến thể ${match[2]}`,
+  }
+}
+
 export const variantKindLabels: Record<SkillVariantKind, string> = {
   FORM: SKILL_VARIANT_KIND_NAMES.FORM.vi,
   ENHANCED: SKILL_VARIANT_KIND_NAMES.ENHANCED.vi,

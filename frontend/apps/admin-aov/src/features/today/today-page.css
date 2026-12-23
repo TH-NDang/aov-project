@@ -1,0 +1,65 @@
+/* The page fills the content region and never scrolls itself on a wide screen; its two panes do. */
+.tdy-page {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tdy-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem;
+}
+
+.tdy-head > h1 {
+  flex: none;
+}
+
+.tdy-queues {
+  border-bottom: 0;
+}
+
+/* The strip lies on the page itself, so the open queue needs a surface of its own to stand out. */
+.tdy-queues > [aria-pressed="true"] {
+  background: var(--aov-raised);
+}
+
+.tdy-keys {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: auto;
+}
+
+@media (max-width: 899.98px) {
+  .tdy-page {
+    flex: 1 0 auto;
+  }
+
+  .tdy-head {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 1rem 1rem 0.5rem;
+  }
+
+  /* The queues scroll sideways to the edge of the screen. */
+  .tdy-queues {
+    width: calc(100% + 2rem);
+    max-width: none;
+    margin-inline: -1rem;
+    padding-inline: 0.75rem;
+  }
+
+  .tdy-keys {
+    display: none;
+  }
+
+  /* The open entry has the screen to itself. */
+  .tdy-head[data-opened] {
+    display: none;
+  }
+}

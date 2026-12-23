@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useParams } from "react-router"
-import { WayBackLink } from "@/components/way-back-link"
-import { ArrowLeft, Download, FileUp, X } from "lucide-react"
+import { Download, FileUp, X } from "lucide-react"
 import type { MapContent } from "@aov/ui/lib/battle-map"
 import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import { Badge } from "@aov/ui/components/badge"
@@ -110,11 +109,12 @@ export function MapEditorPage() {
     meta: { silent: true },
   })
 
+  const back = { to: `/game-modes/${modeId}`, title: map.data?.modeCode ?? "Chế độ" }
   const missing = map.isError && map.error instanceof ApiError && map.error.status === 404
   if (missing)
     return (
       <Page>
-        <Back modeId={modeId} />
+        <PageHeader title="Bản đồ chiến trường" back={back} />
         <StartMap modeId={modeId} canWrite={canWrite} onCreated={(next) => apply(next, "Đã tạo nháp bản đồ.")} />
       </Page>
     )
@@ -138,10 +138,10 @@ export function MapEditorPage() {
   return (
     <Page>
       <PageHeader
-        title={`Bản đồ chiến trường · ${data.modeCode}`}
+        title="Bản đồ chiến trường"
+        back={back}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <Back modeId={modeId} />
             <Badge variant={draft ? "default" : "secondary"}>
               {draft ? `Nháp v${data.revision.version}` : "Đã xuất bản"}
             </Badge>
@@ -223,14 +223,6 @@ export function MapEditorPage() {
         </Section>
       </fieldset>
     </Page>
-  )
-}
-
-function Back({ modeId }: { modeId: string }) {
-  return (
-    <WayBackLink to={`/game-modes/${modeId}`} className="inline-flex items-center gap-1">
-      <ArrowLeft className="size-4" /> Chế độ
-    </WayBackLink>
   )
 }
 

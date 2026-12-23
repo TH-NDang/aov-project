@@ -242,7 +242,6 @@ function Hub({ access }: { access: Access }) {
   return (
     <EsportsPage>
       <PageHeader
-        title="Giải đấu"
         actions={
           <>
             {access.canWrite && (

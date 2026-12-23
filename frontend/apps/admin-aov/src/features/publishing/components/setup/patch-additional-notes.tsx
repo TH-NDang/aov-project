@@ -1,16 +1,23 @@
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Button } from "@aov/ui/components/button"
+import { Textarea } from "@aov/ui/components/textarea"
 import { backendRequest } from "@/app/auth/session"
+import { EmptyState, ErrorState, LoadingState } from "@/components/query-state"
 import { errorMessage, isApiError } from "@/lib/api/errors"
-import { control } from "../editing/fields"
 import { publishingKeys } from "@/lib/api/publishing-api"
 
 type Note = { body: string; version: number }
 const path = (variantId: string, locale: string) =>
   `/admin/patch-variants/${variantId}/notes/${encodeURIComponent(locale)}`
 
-function useAdditionalNotes(variantId: string, locale: string) {
+export const noteLines = (body = "") =>
+  body
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+export function useAdditionalNotes(variantId: string, locale: string) {
   return useQuery({
     queryKey: publishingKeys.additionalNotes(variantId, locale),
     queryFn: ({ signal }) => backendRequest<Note>(path(variantId, locale), { signal }),
@@ -18,60 +25,25 @@ function useAdditionalNotes(variantId: string, locale: string) {
   })
 }
 
-export function PatchAdditionalNotes({
-  variantId,
-  locale,
-  onEdit,
-}: {
-  variantId: string
-  locale: string
-  onEdit?: () => void
-}) {
+/** The notes of a patch that change nobody's gameplay, one a line, as readers see them. */
+export function PatchAdditionalNotes({ variantId, locale }: { variantId: string; locale: string }) {
   const query = useAdditionalNotes(variantId, locale)
-  if (query.isError)
-    return (
-      <p role="alert" className="type-meta py-2">
-        Không tải được ghi chú khác.{" "}
-        <Button size="sm" variant="ghost" onClick={() => void query.refetch()}>
-          Thử lại
-        </Button>
-      </p>
-    )
-  if (!query.data?.body) return null
-  const lines = query.data.body
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean)
+  if (query.isPending) return <LoadingState />
+  if (query.isLoadingError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+  const lines = noteLines(query.data?.body)
+  if (!lines.length) return <EmptyState>Patch này không có ghi chú khác.</EmptyState>
   return (
-    <section aria-label="Ghi chú khác" className="space-y-2 border-t py-3">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="type-section-title">Ghi chú khác</h3>
-        {onEdit && (
-          <Button variant="ghost" size="sm" onClick={onEdit}>
-            Sửa
-          </Button>
-        )}
-      </div>
-      <ul className="type-body list-disc space-y-1.5 pl-5">
-        {lines.map((line, i) => (
-          <li key={i} className="break-words">
-            {line}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <ul className="type-body list-disc space-y-1.5 pl-5">
+      {lines.map((line, index) => (
+        <li key={index} className="break-words">
+          {line}
+        </li>
+      ))}
+    </ul>
   )
 }
 
-export function PatchAdditionalEditor({
-  variantId,
-  locale,
-  onSaved,
-}: {
-  variantId: string
-  locale: string
-  onSaved: () => void
-}) {
+export function PatchAdditionalEditor({ variantId, locale }: { variantId: string; locale: string }) {
   const query = useAdditionalNotes(variantId, locale)
   const cache = useQueryClient()
   const [draft, setDraft] = useState<Note | null>(null)
@@ -84,25 +56,13 @@ export function PatchAdditionalEditor({
     onSuccess: (saved) => {
       cache.setQueryData(publishingKeys.additionalNotes(variantId, locale), saved)
       void cache.invalidateQueries({ queryKey: publishingKeys.overview })
-      onSaved()
+      setDraft(null)
     },
-    meta: { silent: true },
+    meta: { silent: true, successMessage: "Đã lưu ghi chú." },
   })
-  if (query.isPending)
-    return (
-      <p role="status" className="type-meta">
-        Đang tải ghi chú…
-      </p>
-    )
-  if (query.isError)
-    return (
-      <p role="alert">
-        {errorMessage(query.error)}{" "}
-        <Button variant="ghost" onClick={() => void query.refetch()}>
-          Thử lại
-        </Button>
-      </p>
-    )
+  if (query.isPending) return <LoadingState />
+  if (query.isLoadingError || !query.data)
+    return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
   const value = draft ?? query.data
   return (
     <form
@@ -112,10 +72,9 @@ export function PatchAdditionalEditor({
         if (draft) mutation.mutate(draft)
       }}
     >
-      <label className="grid gap-2 type-label">
-        Ghi chú khác ({locale})
-        <textarea
-          className={control}
+      <label className="grid gap-1.5">
+        <span className="type-label">Mỗi dòng một ghi chú</span>
+        <Textarea
           rows={7}
           maxLength={20000}
           value={value.body}
@@ -123,9 +82,6 @@ export function PatchAdditionalEditor({
           onChange={(e) => setDraft({ ...value, body: e.target.value })}
         />
       </label>
-      <p className="type-meta">
-        Mỗi dòng là một ghi chú. Để trống nếu không có. Các mục này không tính vào thay đổi gameplay.
-      </p>
       {mutation.isError && (
         <div role="alert" className="space-y-1 type-body">
           <p>

@@ -1,0 +1,90 @@
+/* The heroes of the patch under what it did to them. */
+.phl-lead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.625rem 0.75rem;
+  background: var(--background);
+}
+
+.phl-lead > button:first-child {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+}
+
+.phl-title {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.875rem 0.75rem 0.25rem 1.5rem;
+  color: var(--muted-foreground);
+}
+
+.phl-hero {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.375rem 0.75rem 0.375rem 1.5rem;
+  text-align: left;
+  cursor: pointer;
+  scroll-margin-block: 4rem 1rem;
+}
+
+.phl-hero:hover {
+  background: var(--card);
+}
+
+.phl-hero[aria-current] {
+  background: var(--aov-raised);
+}
+
+.phl-hero:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.phl-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A hero with something the server does not have yet. */
+.phl-unsaved {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-warning);
+}
+
+.phl-unsaved[data-failed] {
+  background: var(--destructive);
+}
+
+@media (max-width: 899.98px) {
+  .phl-lead {
+    padding: 0.625rem 1rem;
+  }
+
+  .phl-lead > button {
+    height: 2.75rem;
+  }
+
+  .phl-lead > button:not(:first-child) {
+    width: 2.75rem;
+  }
+
+  .phl-title,
+  .phl-hero {
+    padding-inline: 1rem;
+  }
+
+  .phl-hero {
+    min-height: 3.5rem;
+  }
+}

@@ -1116,7 +1116,6 @@ export function PublishingWorkspace({
       )}
       {!heroId ? (
         <PageHeader
-          title="Tướng"
           search={<div ref={setSearchSlot} className="contents" />}
           actions={
             canWrite ? (

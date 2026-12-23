@@ -30,7 +30,6 @@ export const characterImageKeys = {
     ["skin-badges", "skins", id, rulesetId, locale] as const,
   selectedBadge: (locale: string, code: string | null | undefined) =>
     ["skin-badges", "selected", locale, code] as const,
-  dashboardBadges: ["skin-badges", "dashboard"] as const,
 }
 export function createCharacterImageApi(request: Request) {
   const params = (values: Record<string, string | number>) => {

@@ -18,7 +18,7 @@ const SHOWN = 3
 const ORDER: Record<BackgroundTask["status"], number> = { running: 0, error: 1, review: 2, completed: 3 }
 
 interface StatusProps {
-  /** `list` names each task; `icon` keeps one mark for all of them, for the rail and the phone bar. */
+  /** `list` names each task; `icon` keeps one mark for all of them, for the menu without names and the phone bar. */
   variant?: "list" | "icon"
   /** Called when a task is opened, so a sheet holding the list can close. */
   onNavigate?: () => void
@@ -97,7 +97,7 @@ function TaskStatus({ storageKey, variant = "list", onNavigate }: StatusProps & 
     for (const task of finished.filter((task) => task.serverJob)) dismissal.mutate(task.id)
   }
 
-  // The rail and the phone bar keep one icon for all the work, with the summary in its tooltip.
+  // The narrow menu and the phone bar keep one icon for all the work, with the summary in its tooltip.
   if (variant === "icon") {
     const first = tasks[0]!
     const Icon = running.length ? LoaderCircle : failed ? CircleAlert : CheckCircle2
@@ -106,7 +106,7 @@ function TaskStatus({ storageKey, variant = "list", onNavigate }: StatusProps & 
         <TooltipTrigger asChild>
           <Link
             to={first.path}
-            className="adm-task-mark"
+            className="grid size-10 shrink-0 place-items-center rounded-lg outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
             aria-label={`Tác vụ dữ liệu: ${summary}`}
             onClick={onNavigate}
           >

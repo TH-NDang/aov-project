@@ -111,29 +111,3 @@ export function HeroOverallAssessment({ change }: { change: HeroAssessment }) {
     </section>
   )
 }
-
-/**
- * The overall assessment chosen straight from a patch's change table: picking a kind saves it, so a whole patch can
- * be assessed from the official reasons without opening each hero.
- */
-export function InlineAssessment({ change, heroName }: { change: HeroAssessment; heroName: string }) {
-  const mutation = useAssessment(change)
-  return (
-    <div className="grid min-w-40 gap-1">
-      <ChangeKindSelect
-        ariaLabel={`Đánh giá tổng thể ${heroName}`}
-        className="w-44"
-        placeholder="Chưa đánh giá"
-        options={optionsFor(change)}
-        value={(change.overallKind ?? "") as (typeof options)[number][0] | ""}
-        onChange={(kind) => kind && kind !== change.overallKind && mutation.mutate(kind)}
-        disabled={mutation.isPending}
-      />
-      {mutation.error && (
-        <p role="alert" className="type-meta text-destructive">
-          {assessmentError(mutation.error, mutation.variables, heroName)}
-        </p>
-      )}
-    </div>
-  )
-}

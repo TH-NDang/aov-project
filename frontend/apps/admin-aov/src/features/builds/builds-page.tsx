@@ -137,8 +137,6 @@ export function BuildsPage() {
   return (
     <Page>
       <PageHeader
-        title="Build đề cử"
-        description="Bộ đồ game đề cử cho từng tướng, đọc từ ảnh màn Chuẩn bị. Bộ chờ duyệt có ô chưa nhận ra."
         search={
           <SearchField
             placement="header"

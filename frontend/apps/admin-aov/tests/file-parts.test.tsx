@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { act } from "react"
 import { createMemoryRouter, Outlet, RouterProvider, useLocation } from "react-router"
-import { readFileTab } from "../src/features/files/file-tabs"
+import { readFileTab } from "../src/features/files/file-tab"
 import { legacyMediaLocation } from "../src/features/media/model/media-location"
 import { createWindow, flush, installWindow, waitFor } from "./fixtures/dom"
 

@@ -1,7 +1,7 @@
 import { setFetch } from "./fixtures/dispatch-fetch"
 import test from "node:test"
 import assert from "node:assert/strict"
-import { readFileTab } from "../src/features/files/file-tabs.tsx"
+import { readFileTab } from "../src/features/files/file-tab.ts"
 import { fileKind, formatMonth, formatShare, formatStorage, groupLabel } from "../src/features/files/files-format.ts"
 import { loadSourceLink } from "../src/features/files/source-links.ts"
 import { joinPath, safeFileName, sha256Hex, sourceContentType } from "../src/features/files/source-upload.ts"

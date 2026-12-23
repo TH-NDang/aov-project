@@ -88,6 +88,24 @@ test("catalog lists backend heroes, warehouse items and glossary; filters, menti
     [...document.querySelectorAll<HTMLButtonElement>("button")].find(
       (node) => (node.getAttribute("aria-label") || node.textContent?.trim()) === name,
     )!
+  const openPart = async (to: string) =>
+    act(async () => {
+      document
+        .querySelector(`nav a[href="${to}"]`)!
+        .dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }))
+    })
+  const pickAction = async (name: string) => {
+    await act(async () =>
+      document
+        .querySelector('[aria-label="Thêm thuật ngữ và thiết lập"]')!
+        .dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true })),
+    )
+    await act(async () =>
+      [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+        .find((item) => item.textContent?.includes(name))!
+        .click(),
+    )
+  }
   const fill = async (node: HTMLInputElement, value: string) =>
     act(async () => {
       Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(node, value)
@@ -106,9 +124,7 @@ test("catalog lists backend heroes, warehouse items and glossary; filters, menti
       ),
     )
     await waitFor(() => document.querySelectorAll("tbody tr").length === 1)
-    await act(async () =>
-      button("Tham chiếu danh mục").dispatchEvent(new dom.window.MouseEvent("mousedown", { bubbles: true, button: 0 })),
-    )
+    await openPart("/terminology?tab=references")
     await waitFor(() => !!document.querySelector('img[src="http://localhost:9000/head.png"]'))
     assert.match(document.querySelector("table")!.textContent!, /Airi/)
     assert.match(document.querySelector("table")!.textContent!, /Kiếm QA/)
@@ -252,9 +268,8 @@ test("catalog lists backend heroes, warehouse items and glossary; filters, menti
     assert.equal(autoItem.checked, false)
     assert.ok(document.body.textContent?.includes("Trang bị mặc định chỉ liên kết khi chọn @"))
     await act(async () => button("Close").click())
-    await act(async () =>
-      button("Thuật ngữ").dispatchEvent(new dom.window.MouseEvent("mousedown", { bubbles: true, button: 0 })),
-    )
+    await openPart("/terminology")
+    await act(async () => button("Bảng").click())
     await act(async () => document.querySelector<HTMLButtonElement>("tbody button")!.click())
     const area = referenceInput(document)
     await act(async () => fillReferenceInput(area, "@Airi"))
@@ -268,17 +283,7 @@ test("catalog lists backend heroes, warehouse items and glossary; filters, menti
     assert.equal(area.textContent?.includes("<ref="), false, "Raw reference syntax is hidden while editing")
     await act(async () => button("Lưu thay đổi").click())
     await waitFor(() => !!document.body.textContent?.includes("Đã lưu. Admin và wiki dùng chung thiết lập này."))
-    // Reloading lives in the page actions menu.
-    await act(async () =>
-      document
-        .querySelector<HTMLButtonElement>('[aria-label="Thêm và tải lại thuật ngữ"]')!
-        .dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true })),
-    )
-    await act(async () =>
-      [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
-        .find((item) => item.textContent?.includes("Tải lại thiết lập"))!
-        .click(),
-    )
+    await pickAction("Tải lại thiết lập")
     assert.equal(referenceInputValue(area), "<ref=hero:fixture-hero>Airi</ref>")
     const stored = await (await fixture.fetcher("/api/wiki/v1/admin/reference-settings")).json()
     assert.equal(stored.version, 4)
@@ -293,9 +298,7 @@ test("catalog lists backend heroes, warehouse items and glossary; filters, menti
       false,
       "Definition summaries display reference labels instead of serialized markup",
     )
-    await act(async () =>
-      button("Thử hiển thị").dispatchEvent(new dom.window.MouseEvent("mousedown", { bubbles: true, button: 0 })),
-    )
+    await pickAction("Thử hiển thị")
     assert.ok(document.querySelector('[role="toolbar"][aria-label="Định dạng Nội dung thử"]'))
     await act(async () => button("Ví dụ").click())
     assert.match(referenceInputValue(referenceInput(document)), /sát thương phép/)

@@ -1,0 +1,23 @@
+/* The changes of a hero in one frame, one under the other, with the ways to add another at its foot. */
+.chg-lines {
+  container: chg / inline-size;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--aov-radius-control);
+}
+
+.chg-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.5rem;
+}
+
+.chg-list:not(:empty) + .chg-add {
+  border-top: 1px solid var(--border);
+}
+
+.chg-art {
+  width: 1.5rem;
+  height: 1.5rem;
+}

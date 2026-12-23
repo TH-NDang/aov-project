@@ -4,8 +4,10 @@ import { Link } from "react-router"
 import { BookOpen, Download, ImageIcon, Map as MapIcon, Plus, Search } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@aov/ui/components/dialog"
+import { DropdownMenuItem } from "@aov/ui/components/dropdown-menu"
 import { Input } from "@aov/ui/components/input"
 import { useSession } from "@/app/auth/auth-gate"
+import { PageActionsMenu } from "@/components/page-actions-menu"
 import { Page, PageHeader } from "@/components/page-header"
 import { errorMessage } from "@/lib/api/errors"
 import { fetchSourceFile, openSourceCollection } from "../files/source-collection-files"
@@ -48,15 +50,16 @@ export function GameModesPage() {
     <Page>
       <PageHeader
         title="Chế độ chơi"
-        description="Danh mục chế độ trên Wiki: ảnh, thời lượng, luật chơi và cẩm nang chi tiết."
         actions={
           <>
-            <Button variant="outline" disabled={!canWrite} onClick={() => setImporting(true)}>
-              <Download /> Nhập từ tệp nguồn
-            </Button>
             <Button disabled={!canWrite} onClick={() => setCreating(true)}>
               <Plus /> Thêm chế độ
             </Button>
+            <PageActionsMenu label="Thao tác với chế độ">
+              <DropdownMenuItem disabled={!canWrite} onSelect={() => setImporting(true)}>
+                <Download className="size-4" /> Nhập từ tệp nguồn
+              </DropdownMenuItem>
+            </PageActionsMenu>
           </>
         }
       />
