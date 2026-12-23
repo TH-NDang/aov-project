@@ -55,9 +55,9 @@ public interface TournamentAdminApi {
             @Min(1) @Max(PageLimits.MAX_REGISTRY_SIZE) int size, @Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(operationId = "tournamentAdminApi_teamDirectory", summary = "List the team directory")
-    PageSlice<TeamEntry> teamDirectory(@Size(max = Parameters.MAX_SEARCH) String q, String country, String sort,
-            @Min(0) @Max(PageLimits.MAX_REGISTRY_PAGE) int page, @Min(1) @Max(PageLimits.MAX_REGISTRY_SIZE) int size,
-            @Parameter(hidden = true) HttpServletRequest request);
+    PageSlice<TeamEntry> teamDirectory(@Size(max = Parameters.MAX_SEARCH) String q, String country, String missing,
+            List<UUID> ids, String sort, @Min(0) @Max(PageLimits.MAX_REGISTRY_PAGE) int page,
+            @Min(1) @Max(PageLimits.MAX_REGISTRY_SIZE) int size, @Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(operationId = "tournamentAdminApi_getTeam", summary = "Read a team")
     View<Team> getTeam(UUID id);
@@ -83,7 +83,7 @@ public interface TournamentAdminApi {
 
     @Operation(operationId = "tournamentAdminApi_playerDirectory", summary = "List the player directory")
     PageSlice<PlayerEntry> playerDirectory(@Size(max = Parameters.MAX_SEARCH) String q, String country, String lane,
-            String status, String sort, @Min(0) @Max(PageLimits.MAX_REGISTRY_PAGE) int page,
+            String status, List<UUID> ids, String sort, @Min(0) @Max(PageLimits.MAX_REGISTRY_PAGE) int page,
             @Min(1) @Max(PageLimits.MAX_REGISTRY_SIZE) int size, @Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(operationId = "tournamentAdminApi_getPlayer", summary = "Read a player")

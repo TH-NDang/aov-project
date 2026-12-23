@@ -80,7 +80,7 @@ class YouTubeChatClient implements YouTubeChatSource {
         boolean live = item.snippet() != null && "live".equals(item.snippet().liveBroadcastContent());
         var details = item.liveStreamingDetails();
         String chatId = details == null || blank(details.activeLiveChatId()) ? null : details.activeLiveChatId();
-        return new Broadcast(item.id(), live, chatId);
+        return new Broadcast(item.id(), item.snippet() == null ? null : item.snippet().title(), live, chatId);
     }
 
     @Override
@@ -204,6 +204,7 @@ class YouTubeChatClient implements YouTubeChatSource {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record VideoSnippet(
+            String title,
             String liveBroadcastContent
     ) {
     }

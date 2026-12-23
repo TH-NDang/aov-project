@@ -15,7 +15,6 @@ import com.wikiaov.community.community.internal.domain.PostSubject;
 import com.wikiaov.community.community.internal.domain.Reaction;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
 import com.wikiaov.community.community.internal.pages.application.PageProfiles;
-import com.wikiaov.community.community.internal.social.persistence.CommunityComment;
 import com.wikiaov.community.community.internal.social.persistence.CommunityCommentRepository;
 import com.wikiaov.community.community.internal.social.persistence.CommunityPost;
 import com.wikiaov.community.community.internal.social.persistence.CommunityPostRepository;
@@ -309,14 +308,18 @@ public class PageCommunity {
     @Transactional(readOnly = true)
     public PageSlice<Report> reports(int page, int size) {
         return PageSlice.from(reports.findByResolvedFalseOrderByCreatedAtAsc(PageProfiles.paging(page, size))
-                .map(row -> new Report(row.getId(), row.getPageId(), row.getPostId(), row.getCommentId(),
-                        row.getReason(),
-                        row.getCommentId() != null
-                                ? comments.findById(row.getCommentId()).map(CommunityComment::getBody).orElse("")
-                                : row.getPostId() != null
-                                        ? posts.findById(row.getPostId()).map(CommunityPost::getBody).orElse("")
-                                        : "",
-                        row.getCreatedAt())));
+                .map(this::view));
+    }
+
+    private Report view(CommunityReport row) {
+        var comment = row.getCommentId() == null ? null : comments.findById(row.getCommentId()).orElse(null);
+        var post = comment != null || row.getPostId() == null ? null : posts.findById(row.getPostId()).orElse(null);
+        String author = comment != null ? comment.getAuthorName() : post != null ? post.getAuthorName() : null;
+        String content = comment != null ? comment.getBody() : post != null ? post.getBody() : "";
+
+        return new Report(row.getId(), row.getPageId(),
+                row.getPageId() == null ? null : access.read(row.getPageId()).getContent().name(), row.getPostId(),
+                row.getCommentId(), author, row.getReason(), content, row.getCreatedAt());
     }
 
     public void hide(UUID pageId, UUID postId, UUID commentId, boolean hidden) {

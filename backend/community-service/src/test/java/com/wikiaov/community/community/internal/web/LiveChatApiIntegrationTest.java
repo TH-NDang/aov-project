@@ -107,7 +107,8 @@ class LiveChatApiIntegrationTest {
     @Test
     void aBroadcastThatIsNotLiveIsReadOnly() throws Exception {
         when(youtube.enabled()).thenReturn(true);
-        when(youtube.broadcast(video)).thenReturn(Optional.of(new YouTubeChatSource.Broadcast(video, false, null)));
+        when(youtube.broadcast(video))
+                .thenReturn(Optional.of(new YouTubeChatSource.Broadcast(video, null, false, null)));
 
         var refused = api.send(as(post(ROOT + "/me/live-chats/youtube/" + video + "/messages"), viewer),
                 Map.of("text", "Còn ai không"), 409);
@@ -151,6 +152,23 @@ class LiveChatApiIntegrationTest {
         var refused = api.send(as(post(ROOT + "/me/live-chats/youtube/" + video + "/messages"), viewer),
                 Map.of("text", "Cho em nói với"), 403);
         assertThat(refused.path("code").asString()).isEqualTo("LIVE_CHAT_MUTED");
+    }
+
+    @Test
+    void aRoomWrittenInStaysWithTheModeratorsAfterItsViewersLeft() throws Exception {
+        when(youtube.enabled()).thenReturn(true);
+        when(youtube.broadcast(video))
+                .thenReturn(Optional.of(new YouTubeChatSource.Broadcast(video, "BOX vs FPL", true, null)));
+        api.send(as(post(ROOT + "/me/live-chats/youtube/" + video + "/messages"), viewer), Map.of("text", "Hay"), 200);
+
+        var rooms = api.send(as(get(ADMIN + "/live-chats"), "mod", MODERATOR), null, 200);
+
+        var room = rooms.valueStream().filter(entry -> entry.path("videoId").asString().equals(video)).findFirst()
+                .orElseThrow();
+        assertThat(room.path("title").asString()).isEqualTo("BOX vs FPL");
+        assertThat(room.path("viewers").asInt()).isZero();
+        assertThat(room.path("messages").asInt()).isEqualTo(1);
+        assertThat(room.path("lastAt").asString()).isNotBlank();
     }
 
     @Test

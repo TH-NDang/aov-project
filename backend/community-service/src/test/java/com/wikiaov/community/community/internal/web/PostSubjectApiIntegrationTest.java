@@ -167,6 +167,26 @@ class PostSubjectApiIntegrationTest {
     }
 
     @Test
+    void aPostSettledAsBeingAboutNothingStopsWaitingForASubject() throws Exception {
+        String word = "settled" + UUID.randomUUID().toString().substring(0, 8);
+        var written = write("chatty-" + UUID.randomUUID(), Map.of("body", word, "publish", true));
+        String subjects = ADMIN + "/posts/" + written.path("id").asString() + "/subjects";
+
+        var settled = api.send(as(put(subjects), "desk", STAFF), Map.of("subjects", List.of()), 200);
+        int waiting = untagged(word);
+        api.send(as(put(subjects), "desk", STAFF), Map.of("subjects", List.of(), "settled", false), 200);
+
+        assertThat(settled.path("post").path("version").asLong()).isEqualTo(written.path("version").asLong());
+        assertThat(waiting).isZero();
+        assertThat(untagged(word)).isEqualTo(1);
+    }
+
+    private int untagged(String word) throws Exception {
+        return api.send(as(get(ADMIN + "/posts/counts").param("q", word), "desk", STAFF), null, 200).path("untagged")
+                .asInt();
+    }
+
+    @Test
     void staffHideAMembersPostAndPutItBack() throws Exception {
         String word = "shown" + UUID.randomUUID().toString().substring(0, 8);
         var written = write("member-" + UUID.randomUUID(), Map.of("body", word, "publish", true));

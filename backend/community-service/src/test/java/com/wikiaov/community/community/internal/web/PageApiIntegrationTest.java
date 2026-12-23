@@ -82,6 +82,26 @@ class PageApiIntegrationTest {
     }
 
     @Test
+    void adminDirectoryKeepsThePagesWithoutSocialLinks() throws Exception {
+        String marker = "nolinks" + UUID.randomUUID().toString().substring(0, 8);
+        send(post(ROOT + "/admin/pages"), "editor", true, Map.of("kind", "PERSON", "code", marker + "-quiet",
+                "content", Map.of("name", marker + " Quiet", "personRoles", List.of("COACH"))));
+        send(post(ROOT + "/admin/pages"), "editor", true,
+                Map.of("kind", "PERSON", "code", marker + "-linked", "content",
+                        Map.of("name", marker + " Linked", "personRoles", List.of("COACH"), "links",
+                                List.of(Map.of("label", "YouTube", "url", "https://www.youtube.com/@linked")))));
+
+        for (var sort : List.of("ACTIVE", "NAME")) {
+            var found = send(get(ROOT + "/admin/pages").param("q", marker).param("missing", "LINKS")
+                    .param("sort", sort), "editor", true, null);
+            assertThat(found.path("totalElements").asInt()).isEqualTo(1);
+            assertThat(found.path("items").get(0).path("code").asText()).isEqualTo(marker + "-quiet");
+        }
+        mvc.perform(as(get(ROOT + "/admin/pages").param("missing", "NOPE"), "editor", true))
+                .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
     void teamAffiliationsFollowRosterEditsWithoutLeakingDraftsOrChangingPersonalHistory() throws Exception {
         var person = send(post(ROOT + "/admin/pages"), "editor", true,
                 Map.of("kind", "PLAYER", "code", "member-" + UUID.randomUUID(), "content",
@@ -1223,6 +1243,8 @@ class PageApiIntegrationTest {
         var queue = send(get(ROOT + "/admin/community-reports?size=100"), "moderator", true, null).path("items");
         for (var waiting : queue) {
             if (waiting.path("reason").asText().equals(report.get("reason"))) {
+                assertThat(waiting.path("authorName").asText()).as("who wrote what is reported").isNotBlank();
+                assertThat(waiting.path("pageName").isNull()).as("a member's post belongs to no page").isTrue();
                 send(post(ROOT + "/admin/community-reports/" + waiting.path("id").asText() + "/resolve"), "moderator",
                         true, Map.of("resolution", "Hidden after review", "hide", true));
             }
@@ -1870,6 +1892,8 @@ class PageApiIntegrationTest {
         send(post(ROOT + "/me/pages/" + id + "/follow"), "fan", false, Map.of("following", false));
         send(post(ROOT + "/me/pages/" + id + "/reports"), "fan", false,
                 Map.of("reason", "Please check the circuit introduction against https://example.com"));
+        mvc.perform(as(get(ROOT + "/admin/community-reports?size=100"), "publisher", true))
+                .andExpect(jsonPath("$.items[?(@.pageId == '" + id + "')].pageName").value("Circuit information"));
         var current = send(get(ROOT + "/admin/pages/" + id), "editor", true, null);
         send(put(ROOT + "/admin/pages/" + id), "editor", true,
                 Map.of("version", current.path("version").asLong(), "content", content));

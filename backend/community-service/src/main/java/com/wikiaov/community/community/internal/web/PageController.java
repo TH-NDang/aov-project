@@ -89,14 +89,14 @@ public class PageController implements PageApi {
             @RequestParam(defaultValue = "") String q, @RequestParam(required = false) String personRole,
             @RequestParam(defaultValue = "") String country, @RequestParam(defaultValue = "") List<UUID> entityIds,
             @RequestParam(defaultValue = "RECENT") String sort, @RequestParam(required = false) UUID relatedPageId,
-            @RequestParam(required = false) UUID organizationId, @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "24") int size) {
+            @RequestParam(required = false) UUID organizationId, @RequestParam(defaultValue = "") String missing,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "24") int size) {
         QueryParameters.requireOnly(request,
-                Set.of("kind", "q", "personRole", "country", "sort", "relatedPageId", "organizationId", "page",
-                        "size"),
+                Set.of("kind", "q", "personRole", "country", "sort", "relatedPageId", "organizationId", "missing",
+                        "page", "size"),
                 Set.of("entityIds"));
         var filter = new PageProfiles.DirectoryFilter(kind, q, personRole, country, entityIds, sort, relatedPageId,
-                organizationId);
+                organizationId, missing);
         return profiles.adminDirectory(filter, page, size);
     }
 

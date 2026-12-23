@@ -5,6 +5,7 @@ import com.wikiaov.community.community.internal.livechat.domain.ChatRoomKey;
 import com.wikiaov.community.community.internal.livechat.domain.ChatSource;
 import com.wikiaov.community.community.internal.livechat.persistence.LiveChatMessageRecord;
 import com.wikiaov.community.community.internal.livechat.persistence.LiveChatMessageRepository;
+import com.wikiaov.community.community.internal.livechat.persistence.LiveChatMessageRepository.RoomActivity;
 import com.wikiaov.community.community.internal.livechat.persistence.LiveChatMute;
 import com.wikiaov.community.community.internal.livechat.persistence.LiveChatMuteRepository;
 import com.wikiaov.community.community.internal.social.application.CommunityMembers;
@@ -53,6 +54,12 @@ class ChatStore {
     @Transactional(readOnly = true)
     public List<Stored> since(ChatRoomKey room, Instant since) {
         return views(messages.since(room.key(), since));
+    }
+
+    /** Rooms written in after {@code since}, hidden messages counted too. */
+    @Transactional(readOnly = true)
+    public List<RoomActivity> writtenIn(Instant since) {
+        return messages.writtenIn(since);
     }
 
     @Transactional(readOnly = true)

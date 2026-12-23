@@ -182,6 +182,24 @@ class VideoLibraryApiIntegrationTest {
     }
 
     @Test
+    void aVideoSaidToBeAboutNoHeroStopsWaitingForOne() throws Exception {
+        var office = video("Một ngày ở văn phòng", 120, false);
+        lists(List.of(office), List.of());
+        var id = addChannel();
+        api.send(as(post(ADMIN + "/video-channels/" + id + "/sync"), EDITOR, PUBLISHER), null, 200);
+        var row = adminRow(office);
+        assertThat(untagged(office)).isEqualTo(1);
+
+        var none = api.send(as(put(ADMIN + "/videos/" + row.path("id").asString()), EDITOR, WRITER), Map.of(
+                "expectedVersion", row.path("version").asLong(), "heroIds", List.of(), "automatic", false), 200);
+        assertThat(untagged(office)).isZero();
+
+        api.send(as(put(ADMIN + "/videos/" + row.path("id").asString()), EDITOR, WRITER), Map.of(
+                "expectedVersion", none.path("version").asLong(), "automatic", true), 200);
+        assertThat(untagged(office)).isEqualTo(1);
+    }
+
+    @Test
     void hidingAVideoNeedsAPublisherAndTakesItOffTheWiki() throws Exception {
         var first = video("Highlight Nakroth", 200, false);
         var second = video("Highlight Murad", 200, false);
@@ -298,6 +316,11 @@ class VideoLibraryApiIntegrationTest {
     private JsonNode adminRow(String youtubeId) throws Exception {
         return api.send(as(get(ADMIN + "/videos").param("q", youtubeId), EDITOR, WRITER), null, 200).path("items")
                 .get(0);
+    }
+
+    private int untagged(String youtubeId) throws Exception {
+        return api.send(as(get(ADMIN + "/videos").param("q", youtubeId).param("untagged", "true"), EDITOR, WRITER),
+                null, 200).path("totalElements").asInt();
     }
 
     private JsonNode channelRow(String id) throws Exception {

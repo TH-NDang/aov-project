@@ -42,7 +42,7 @@ public interface VideoLibraryApi {
     @Operation(operationId = "videoLibraryApi_video", summary = "One video of the library", description = "Public. A published video by its YouTube id; `LIBRARY_VIDEO_NOT_FOUND` when the library does not show it.")
     ResponseEntity<LibraryVideo> video(String youtubeId);
 
-    @Operation(operationId = "videoLibraryApi_adminVideos", summary = "Videos of the library for editors", description = "Admin (`tournament:read`). Every video whatever its status; recordings of live broadcasts only with `form=LIVE`. `untagged=true` keeps those with no hero.")
+    @Operation(operationId = "videoLibraryApi_adminVideos", summary = "Videos of the library for editors", description = "Admin (`tournament:read`). Every video whatever its status; recordings of live broadcasts only with `form=LIVE`. `untagged=true` keeps those with no hero, without the ones an editor said are about none.")
     PageSlice<AdminVideo> adminVideos(LibraryStatus status, VideoForm form, LibraryCategory category, UUID heroId,
             boolean untagged, String channel, String q, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
