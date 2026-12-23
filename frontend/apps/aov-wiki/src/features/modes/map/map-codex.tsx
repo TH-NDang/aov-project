@@ -5,7 +5,7 @@ import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
 import { ObjectIcon } from "./map-board"
 import { KINDS } from "./map-kinds"
-import { PartTitle } from "./map-parts"
+import { LaneRow, PartTitle } from "./map-parts"
 import {
   CATEGORY_NAMES,
   familyOf,
@@ -32,7 +32,7 @@ const titleId = (kind: Category) => `wiki-map-kind-${kind.toLowerCase()}`
 /**
  * Every object of the map by kind over the whole width of the page, each kind in a look of its own: the big monsters as
  * picture cards with their later forms, the jungle as picture tiles, the minions as the waves of the match, the
- * structures as the chain from the base out and the mechanics as small plates.
+ * structures as the chain from the base out, the mechanics as small plates and the lanes under their marks.
  */
 export function MapCodex({ content, ...entry }: EntryProps & { content: MapContent }) {
   const text = useWikiText()
@@ -58,6 +58,12 @@ export function MapCodex({ content, ...entry }: EntryProps & { content: MapConte
           )}
         </section>
       ))}
+      {content.lanes.length > 0 && (
+        <section data-kind="LANES" aria-labelledby="wiki-map-kind-lanes">
+          <PartTitle id="wiki-map-kind-lanes">{text("Đường và vai trò", "Lanes and roles")}</PartTitle>
+          <LaneRow lanes={content.lanes} chosen={entry.chosen} onPick={entry.onPick} />
+        </section>
+      )}
     </div>
   )
 }
@@ -114,14 +120,28 @@ function Socket({
   )
 }
 
-/** The game's picture of an object filling its card, or its icon on the dark panel when it has none. */
+/** The game's picture of an object in a frame of its own, or its icon on the dark panel when it has none. */
 function Art({ object, images, width }: { object: MapObject; images: Record<string, ModeImage>; width: number }) {
   const picture = object.pictureAssetId ? images[object.pictureAssetId] : undefined
-  return picture ? (
-    <WikiImage className="wiki-map-codex-art" src={picture.url} alt="" frameWidth={width} />
-  ) : (
-    <span className="wiki-map-codex-art" data-empty="">
-      <Socket object={object} images={images} size={30} />
+  return (
+    <span className="wiki-map-codex-art">
+      {picture ? (
+        <WikiImage src={picture.url} alt="" frameWidth={width} />
+      ) : (
+        <Socket object={object} images={images} size={30} />
+      )}
+    </span>
+  )
+}
+
+/** The words of a picture card, under the picture: the name with the time it first comes. */
+function Caption({ object, line }: { object: MapObject; line?: string | null }) {
+  const first = spawnClock(object.firstSpawn)
+  return (
+    <span className="wiki-map-codex-caption">
+      <strong>{object.name}</strong>
+      {first && <em>{first}</em>}
+      {line && <small>{line}</small>}
     </span>
   )
 }
@@ -135,17 +155,12 @@ function EpicCards({ content, objects, ...entry }: EntryProps & { content: MapCo
   return (
     <ul className="wiki-map-codex-epics">
       {cards.map((head) => {
-        const first = spawnClock(head.firstSpawn)
         const forms = familyOf(content, head).slice(1)
         return (
           <li key={head.code}>
             <Entry object={head} className="wiki-map-codex-epic" {...entry}>
-              <Art object={head} images={entry.images} width={256} />
-              {first && <span className="wiki-map-codex-clock">{first}</span>}
-              <span className="wiki-map-codex-epic-name">
-                <strong>{head.name}</strong>
-                {head.summary && <small>{head.summary}</small>}
-              </span>
+              <Art object={head} images={entry.images} width={320} />
+              <Caption object={head} line={head.summary} />
             </Entry>
             {forms.length > 0 && (
               <ul className="wiki-map-codex-forms">
@@ -240,33 +255,18 @@ function Chain({ objects, ...entry }: EntryProps & { objects: MapObject[] }) {
   )
 }
 
-/** The most tiles one row still shows at a readable size. */
-const TILES_A_ROW = 10
-
-/** Jungle monsters as picture tiles with the time they first come: one row, or two even ones where the page is narrow. */
+/** Jungle monsters as picture tiles with the time they first come. */
 function Tiles({ objects, ...entry }: EntryProps & { objects: MapObject[] }) {
   return (
-    <ul
-      className="wiki-map-codex-tiles"
-      style={
-        {
-          "--count": Math.min(objects.length, TILES_A_ROW),
-          "--half": Math.ceil(Math.min(objects.length, TILES_A_ROW) / 2),
-        } as CSSProperties
-      }
-    >
-      {objects.map((object) => {
-        const first = spawnClock(object.firstSpawn)
-        return (
-          <li key={object.code}>
-            <Entry object={object} className="wiki-map-codex-tile" {...entry}>
-              <Art object={object} images={entry.images} width={128} />
-              {first && <span className="wiki-map-codex-clock">{first}</span>}
-              <span className="wiki-map-codex-tile-name">{object.name}</span>
-            </Entry>
-          </li>
-        )
-      })}
+    <ul className="wiki-map-codex-tiles">
+      {objects.map((object) => (
+        <li key={object.code}>
+          <Entry object={object} className="wiki-map-codex-tile" {...entry}>
+            <Art object={object} images={entry.images} width={200} />
+            <Caption object={object} />
+          </Entry>
+        </li>
+      ))}
     </ul>
   )
 }

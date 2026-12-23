@@ -1,0 +1,85 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import {
+  between,
+  cameraOf,
+  clampView,
+  eyeOf,
+  groundAt,
+  homeView,
+  PLAN,
+  project,
+  viewWith,
+  type ReliefView,
+} from "../src/features/modes/map/relief/relief-view.ts"
+
+const near = (actual: number, expected: number, within = 0.01) =>
+  assert.ok(Math.abs(actual - expected) <= within, `${actual} is within ${within} of ${expected}`)
+const CORNERS = [
+  [0, 0],
+  [100, 0],
+  [100, 100],
+  [0, 100],
+] as const
+
+test("the whole map fits in the picture from every side, on a wide and on a narrow screen", () => {
+  for (const aspect of [0.8, 1, 1.75, 2.2])
+    for (const turn of [0, 45, 90, -130]) {
+      const camera = cameraOf({ ...homeView(aspect), turn }, aspect)
+      for (const [x, y] of CORNERS) {
+        const seen = project(camera, x, y)
+        assert.ok(seen.x >= 0 && seen.x <= 1 && seen.y >= 0 && seen.y <= 1, `${x},${y} at ${aspect} turned ${turn}`)
+      }
+    }
+})
+
+test("the blue base stands at the bottom left and the red base at the top right", () => {
+  const camera = cameraOf(homeView(1.6), 1.6)
+  const [blue, red] = [project(camera, 8, 92), project(camera, 92, 8)]
+  assert.ok(blue.x < 0.5 && blue.y > 0.5)
+  assert.ok(red.x > 0.5 && red.y < 0.5)
+})
+
+test("a point of the picture leads back to the place it shows", () => {
+  const camera = cameraOf({ turn: 30, tilt: 50, zoom: 2.5, x: 33, y: 28 }, 1.4)
+  const place = groundAt(camera, project(camera, 36, 25))!
+  near(place.x, 36)
+  near(place.y, 25)
+  const plan = project(PLAN, 25, 75)
+  near(plan.x, 0.25)
+  near(plan.y, 0.75)
+})
+
+test("zooming at the pointer keeps the place under it", () => {
+  const view: ReliefView = { turn: 15, tilt: 55, zoom: 2.4, x: 50, y: 50 }
+  const at = { x: 0.7, y: 0.4 }
+  const place = groundAt(cameraOf(view, 1.5), at)!
+  const seen = project(cameraOf(viewWith({ ...view, zoom: 3 }, place, at, 1.5), 1.5), place.x, place.y)
+  near(seen.x, at.x)
+  near(seen.y, at.y)
+})
+
+test("a view never leaves the map or goes under the ground", () => {
+  const view = clampView({ turn: 270, tilt: 5, zoom: 40, x: -30, y: 400 })
+  assert.equal(view.turn, -90)
+  assert.equal(view.tilt, 30)
+  assert.equal(view.zoom, 5)
+  assert.ok(view.x > 0 && view.y < 100)
+})
+
+test("moving between two views turns the short way round", () => {
+  const from: ReliefView = { turn: 170, tilt: 40, zoom: 1, x: 50, y: 50 }
+  const to: ReliefView = { turn: -170, tilt: 60, zoom: 4, x: 30, y: 70 }
+  assert.deepEqual(between(from, to, 0), from)
+  const half = between(from, to, 0.5)
+  near(half.turn, 180)
+  near(half.zoom, 2)
+  near(between(from, to, 1).turn, 190)
+})
+
+test("the camera stands over the side the reader looks from", () => {
+  const [x, y, height] = eyeOf(cameraOf(homeView(1.6), 1.6))
+  near(x, 50, 0.5)
+  assert.ok(y > 100, "south of the map")
+  assert.ok(height > 0)
+})

@@ -1,21 +1,38 @@
-import { useMemo, useRef, type CSSProperties, type ReactNode } from "react"
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+} from "react"
 import type { ModeImage } from "../auto-chess-model"
 import { LaneMark, MapGlyph } from "@aov/ui/components/battle-map-glyph"
 import {
   centre,
-  pathOf,
-  roundedPath,
-  terrainOf,
+  type Category,
   type MapArea,
   type MapContent,
   type MapLane,
   type MapObject,
+  type MapPoint,
   type Marker,
   type PlacedCallout,
-  type TerrainKind,
 } from "@aov/ui/lib/battle-map"
 import { WikiTip } from "../../../components/wiki-tip"
-import { areaLabelId, calloutLabelId, markerLabelId, useMapLabels } from "./use-map-labels"
+import { useWikiText } from "../../../context/wiki-context"
+import { MapGround } from "./map-ground"
+import type { ReliefRenderer } from "./relief/gl-kit"
+import { loadRelief, type MapLook } from "./relief/load-relief"
+import { isModelled } from "./relief/model/cast"
+import { paintLight } from "./relief/relief-light"
+import { PLAN, planeTransform, project, viewWith, type Matrix, type ReliefView } from "./relief/relief-view"
+import { useReliefCamera } from "./relief/use-relief-camera"
+import { areaLabelId, calloutLabelId, markerLabelId, placeNames } from "./map-names"
 import "./map-board.css"
 
 /** A marker's icon: the uploaded one when Admin set it, otherwise the Wiki's drawing. */
@@ -55,75 +72,75 @@ const UNNAMED_AREAS = new Set([
   "rung-do-rong",
 ])
 
-/** How far each kind of terrain rounds its corners, in percent of the map: rock and water are soft, the floor less. */
-const ROUNDING: Record<TerrainKind, number> = { JUNGLE: 2.5, RIVER: 3, BUSH: 1.5, WALL: 1.2 }
+/** How high over the ground each kind's marker floats, in percent of the map, so what stands there stays in view. */
+const PIN: Record<Category, number> = { STRUCTURE: 6.4, EPIC: 6.6, MONSTER: 3.6, MINION: 3, MECHANIC: 2.2 }
 
-/**
- * The traced ground of the map: the jungle floor with a faint grass grain, the river, bushes, and walls raised off the
- * floor by a cast shadow and a lit top edge.
- */
-function Terrain({ content }: { content: MapContent }) {
-  const paths = (kind: TerrainKind) =>
-    terrainOf(content, kind).map((shape) => roundedPath(shape.outline, ROUNDING[kind]))
-  const walls = paths("WALL")
-  return (
-    <g className="wiki-map-terrain">
-      {paths("JUNGLE").map((d, index) => (
-        <g key={index}>
-          <path className="wiki-map-jungle" d={d} />
-          <path className="wiki-map-jungle-grain" d={d} />
-        </g>
-      ))}
-      {paths("RIVER").map((d, index) => (
-        <path key={index} className="wiki-map-river" d={d} />
-      ))}
-      {paths("BUSH").map((d, index) => (
-        <path key={index} className="wiki-map-bush" d={d} />
-      ))}
-      <g className="wiki-map-wall-shadow" transform="translate(0.45 0.75)">
-        {walls.map((d, index) => (
-          <path key={index} d={d} />
-        ))}
-      </g>
-      <g className="wiki-map-wall-rim" transform="translate(-0.2 -0.3)">
-        {walls.map((d, index) => (
-          <path key={index} d={d} />
-        ))}
-      </g>
-      <g className="wiki-map-wall">
-        {walls.map((d, index) => (
-          <path key={index} d={d} />
-        ))}
-      </g>
-    </g>
-  )
+/** In the model the big monsters stand there themselves, so their icons float clear of them. */
+const PIN_MODEL: typeof PIN = { ...PIN, EPIC: 10.5 }
+
+/** The side the flat ground is drawn at before it is laid down in the picture; large, so a closer look stays sharp. */
+const PLANE = 1400
+
+/** The side of the picture for the small map, in pixels. */
+const PLAN_SIDE = 560
+
+/** How long the view must rest before the names look for new places, in milliseconds. */
+const REST = 140
+
+export interface MapBoardHandle {
+  /** Brings a place into the open part of the board, `at` across and down it. */
+  show: (place: MapPoint, at: MapPoint, zoom: number) => void
+  view: () => ReliefView | null
+  back: (view: ReliefView) => void
 }
 
+/** The numbers an element over the ground is placed by. */
+const placed = (point: MapPoint, height = 0) => ({
+  "data-map-place": "",
+  "data-x": point.x,
+  "data-y": point.y,
+  "data-h": height || undefined,
+})
+
 /**
- * The drawn battlefield, seen from above with the blue base at the bottom left: the ground and its areas, the lanes,
- * then a button for every place of every object shown. Markers keep their size in pixels whatever the size of the
- * board, so they stay easy to press on a phone; markers on one place fan out.
+ * The battlefield as a relief the reader turns, tilts and comes closer to, with the blue base at the bottom left when
+ * it opens. Over it stand a button for every place of every object shown, names and notes; they keep their size in
+ * pixels at any distance, so they stay easy to press on a phone. Where the browser cannot draw the relief the flat
+ * drawing lies on the same plane and moves the same way.
  */
 export function MapBoard({
+  ref,
+  code,
+  look,
   content,
   images,
   markers,
   selected,
   onPick,
+  onGround,
   showAreas,
-  highlightArea,
-  highlightLane,
+  highlightArea = null,
+  highlightLane = null,
   laneMarks,
   callouts = NONE,
   dimmed,
   glow,
+  quiet = false,
+  anchor,
+  onPlan,
+  tools,
   children,
 }: {
+  ref?: Ref<MapBoardHandle>
+  code: string
+  look: MapLook
   content: MapContent
   images: Record<string, ModeImage>
   markers: Marker[]
   selected: string | null
   onPick: (ref: string) => void
+  /** A press on the ground beside every place. */
+  onGround: () => void
   /** Draws every area's outline and name, as buttons. */
   showAreas: boolean
   highlightArea?: MapArea | null
@@ -136,192 +153,348 @@ export function MapBoard({
   dimmed?: ReadonlySet<string>
   /** An object whose every place is lit, such as the one a list entry under the pointer names. */
   glow?: string | null
+  /** Nothing is singled out, so a look with figures lets those speak and shows their icons only on pointing. */
+  quiet?: boolean
+  /** The place the reader's card points at, and what takes the element standing there. */
+  anchor?: { point: MapPoint; height: number; ref: Ref<HTMLSpanElement> } | null
+  /** Hears the ground from straight above as a picture, once this look is drawn. */
+  onPlan?: (picture: string | null) => void
+  /** Stands at the start of the row of view buttons, which phones have under the board. */
+  tools?: ReactNode
   /** Overlays such as the timeline's reminder. */
   children?: ReactNode
 }) {
-  const background = content.backgroundAssetId ? images[content.backgroundAssetId] : undefined
-  const lanesLit = laneMarks || !!highlightLane
-  // Traced terrain draws the river and the jungle itself, so areas only show when asked for or chosen.
-  const terrain = !background && (content.terrain ?? []).length > 0
-  const areas = terrain ? content.areas.filter((area) => showAreas || highlightArea?.code === area.code) : content.areas
-  const fieldRef = useRef<HTMLDivElement>(null)
+  const text = useWikiText()
+  const stage = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const plane = useRef<HTMLDivElement>(null)
+  const renderer = useRef<ReliefRenderer | null>(null)
+  const places = useRef<HTMLElement[]>([])
+  const names = useRef<ReadonlyMap<string, MapPoint>>(new Map())
+  const last = useRef<{ matrix: Matrix; view: ReliefView; width: number; height: number } | null>(null)
+  const rest = useRef(0)
+  const [drawn, setDrawn] = useState<MapLook | null>(null)
+  const [turn, setTurn] = useState(0)
+
   const named = markers.filter((marker) => marker.object.category === "EPIC" && marker.stack === 0)
   const namedAreas = useMemo(
     () => (showAreas ? content.areas.filter((area) => !UNNAMED_AREAS.has(area.code)) : NONE),
     [showAreas, content.areas],
   )
-  const corners = useMapLabels(fieldRef, markers, namedAreas, laneMarks ? content.lanes : NONE, callouts)
-  /** A name at its placed corner, or at its own place until the board has measured it. */
-  const labelAt = (id: string, fallback: { x: number; y: number }): CSSProperties => {
-    const corner = corners?.get(id)
-    return corner
-      ? { left: `${corner.x}%`, top: `${corner.y}%`, translate: "none" }
-      : { left: `${fallback.x}%`, top: `${fallback.y}%` }
-  }
+
+  const figures = drawn === "model"
+  const pin = figures ? PIN_MODEL : PIN
+
+  const settle = useRef(() => {})
+  const onFrame = useCallback((matrix: Matrix, view: ReliefView, width: number, height: number) => {
+    last.current = { matrix, view, width, height }
+    const picture = canvas.current
+    if (renderer.current && picture) {
+      const dense = Math.min(window.devicePixelRatio || 1, 2)
+      const across = Math.round(width * dense)
+      const down = Math.round(height * dense)
+      if (picture.width !== across || picture.height !== down) {
+        picture.width = across
+        picture.height = down
+      }
+      const away = Math.abs(view.turn)
+      renderer.current.draw(matrix, Math.min(1, Math.max(0, (away - 60) / 60)))
+    }
+    if (plane.current) plane.current.style.transform = planeTransform(matrix, PLANE, width, height)
+    for (const element of places.current) {
+      const x = Number(element.dataset.x)
+      const y = Number(element.dataset.y)
+      const foot = project(matrix, x, y)
+      const up = Number(element.dataset.h ?? 0)
+      const top = up ? project(matrix, x, y, up) : foot
+      const offset = element.dataset.label ? names.current.get(element.dataset.label) : undefined
+      const across = top.x * width + (offset?.x ?? 0)
+      const down = top.y * height + (offset?.y ?? 0)
+      element.style.transform = `translate3d(${across.toFixed(1)}px, ${down.toFixed(1)}px, 0)`
+      if (up) element.style.setProperty("--stem", `${Math.max(0, (foot.y - top.y) * height).toFixed(1)}px`)
+    }
+    setTurn(Math.round(view.turn))
+    window.clearTimeout(rest.current)
+    rest.current = window.setTimeout(() => settle.current(), REST)
+  }, [])
+  const camera = useReliefCamera(stage, onFrame)
+  const { redraw, fly } = camera
+  const planned = useRef(onPlan)
+  useEffect(() => {
+    planned.current = onPlan
+  })
+
+  // The names look for places where they cover nothing once the view rests, and keep them while it moves.
+  useEffect(() => {
+    settle.current = () => {
+      const field = stage.current
+      if (!field || !last.current) return
+      const next = placeNames(field, last.current, { markers, areas: namedAreas, callouts, pin, figures })
+      const same =
+        next.size === names.current.size &&
+        [...next].every(([id, at]) => {
+          const was = names.current.get(id)
+          return was && Math.abs(was.x - at.x) < 0.5 && Math.abs(was.y - at.y) < 0.5
+        })
+      if (same) return
+      names.current = next
+      field.dataset.named = ""
+      redraw()
+    }
+  })
+  useLayoutEffect(() => {
+    places.current = [...(stage.current?.querySelectorAll<HTMLElement>("[data-map-place]") ?? [])]
+    redraw()
+  })
+  useEffect(() => () => window.clearTimeout(rest.current), [])
+
+  useEffect(() => {
+    const picture = canvas.current
+    if (look === "flat" || !picture) return
+    const leave = new AbortController()
+    let made: ReliefRenderer | null = null
+    const lost = (event: Event) => {
+      event.preventDefault()
+      if (!leave.signal.aborted) setDrawn("flat")
+    }
+    picture.addEventListener("webglcontextlost", lost)
+    void loadRelief(look, picture, code, content, leave.signal)
+      .catch(() => null)
+      .then((ready) => {
+        if (leave.signal.aborted) return ready?.dispose()
+        made = ready
+        renderer.current = ready
+        setDrawn(ready ? look : "flat")
+        planned.current?.(ready?.plan(PLAN, PLAN_SIDE) ?? null)
+        redraw()
+      })
+    return () => {
+      leave.abort()
+      picture.removeEventListener("webglcontextlost", lost)
+      renderer.current = null
+      setDrawn(null)
+      made?.dispose()
+    }
+  }, [look, code, content, redraw])
+
+  const lightAreas = showAreas ? content.areas : NONE
+  useEffect(() => {
+    if (!drawn || !renderer.current || !stage.current) return
+    const gold = getComputedStyle(stage.current).getPropertyValue("--aov-accent").trim() || "#e8c977"
+    const { margin } = renderer.current
+    renderer.current.light(
+      paintLight({ areas: lightAreas, area: highlightArea, lane: highlightLane, callouts }, margin, gold),
+    )
+    redraw()
+  }, [drawn, lightAreas, highlightArea, highlightLane, callouts, redraw])
+
+  useImperativeHandle(ref, () => ({
+    show: (place, at, zoom) =>
+      fly((now) => {
+        const { width = 1, height = 1 } = last.current ?? {}
+        const closer = { ...now, zoom: Math.max(now.zoom, zoom) }
+        return viewWith(closer, place, at, width / height)
+      }),
+    view: () => last.current?.view ?? null,
+    back: (view) => fly(view),
+  }))
 
   const calledOut = new Set(callouts.map((callout) => callout.ref))
+  const flat = look === "flat" || drawn === "flat"
+  const above = () => fly((now) => ({ tilt: now.tilt > 80 ? 46 : 90 }))
 
-  return (
-    <div className="wiki-map-board" data-art={background ? "" : undefined}>
-      <div className="wiki-map-field" ref={fieldRef}>
-        <svg
-          className="wiki-map-ground"
-          data-terrain={terrain || undefined}
-          viewBox="0 0 100 100"
-          aria-hidden="true"
-          preserveAspectRatio="none"
+  const board = (
+    <div
+      className="wiki-map-board"
+      ref={stage}
+      data-close={camera.close || undefined}
+      data-ready={drawn || flat ? "" : undefined}
+      data-figures={figures || undefined}
+      onClick={(event) => (event.target as Element).hasAttribute("data-map-ground") && onGround()}
+    >
+      {flat ? (
+        <div className="wiki-map-plane" ref={plane} style={{ width: PLANE, height: PLANE }} data-map-ground="">
+          <MapGround
+            content={content}
+            images={images}
+            showAreas={showAreas}
+            highlightArea={highlightArea}
+            highlightLane={highlightLane}
+            laneMarks={laneMarks}
+            callouts={callouts}
+          />
+        </div>
+      ) : (
+        // A canvas keeps the kind of drawing it was first used for, so each look gets a new one.
+        <canvas key={look} ref={canvas} className="wiki-map-relief" data-map-ground="" aria-hidden="true" />
+      )}
+
+      {namedAreas.map((area) => (
+        <button
+          type="button"
+          key={area.code}
+          className="wiki-map-area-name"
+          data-label={areaLabelId(area.code)}
+          data-side={area.side ?? undefined}
+          aria-pressed={selected === area.code}
+          onClick={() => onPick(area.code)}
+          {...placed(centre(area.outline))}
         >
-          <defs>
-            <radialGradient id="wiki-map-blue" cx="0" cy="1" r="0.6">
-              <stop offset="0" stopColor="var(--aov-wiki-info)" stopOpacity="0.32" />
-              <stop offset="1" stopColor="var(--aov-wiki-info)" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="wiki-map-red" cx="1" cy="0" r="0.6">
-              <stop offset="0" stopColor="var(--aov-wiki-danger)" stopOpacity="0.3" />
-              <stop offset="1" stopColor="var(--aov-wiki-danger)" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id="wiki-map-rock" x1="0" y1="0" x2="0.4" y2="1">
-              <stop offset="0" className="wiki-map-rock-light" />
-              <stop offset="1" className="wiki-map-rock-dark" />
-            </linearGradient>
-            <pattern id="wiki-map-grass" width="7" height="7" patternUnits="userSpaceOnUse">
-              <path
-                className="wiki-map-grass-blade"
-                d="M0.8 1.6l0.25-0.6M1.3 1.7l-0.15-0.5M4.6 0.9l0.3-0.55M5.9 3.4l-0.2-0.6M2.7 4.2l0.3-0.6M3.1 4.3l-0.1-0.5M6.2 6.1l0.25-0.55M0.9 5.8l-0.2-0.5M4.1 6.6l0.2-0.5"
-              />
-            </pattern>
-            <filter id="wiki-map-soften" x="-10%" y="-10%" width="120%" height="120%">
-              <feGaussianBlur stdDeviation="0.35" />
-            </filter>
-          </defs>
-          {background ? (
-            <image href={background.url} x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice" />
-          ) : (
-            <rect className="wiki-map-earth" width="100" height="100" />
-          )}
-          {terrain && <Terrain content={content} />}
-          <rect width="100" height="100" fill="url(#wiki-map-blue)" />
-          <rect width="100" height="100" fill="url(#wiki-map-red)" />
-          {areas.map((area) => (
-            <path
-              key={area.code}
-              className="wiki-map-area"
-              data-kind={area.code === "song" ? "river" : area.side ? "side" : "neutral"}
-              data-side={area.side ?? undefined}
-              data-outlined={showAreas || undefined}
-              data-lit={highlightArea?.code === area.code || undefined}
-              d={pathOf(area.outline, true)}
-            />
-          ))}
-          {content.lanes
-            .filter((lane) => lane.path.length > 1)
-            .map((lane) => (
-              <g
-                key={lane.code}
-                className="wiki-map-lane"
-                data-lit={highlightLane?.code === lane.code || undefined}
-                data-faint={(lanesLit && highlightLane && highlightLane.code !== lane.code) || undefined}
-              >
-                <path className="wiki-map-lane-bed" d={pathOf(lane.path)} />
-                {highlightLane?.code === lane.code && <path className="wiki-map-lane-line" d={pathOf(lane.path)} />}
-              </g>
-            ))}
-          {callouts
-            .filter((callout) => !callout.ref)
-            .map((callout, index) => (
-              <circle key={index} className="wiki-map-callout-ring" cx={callout.x} cy={callout.y} r="3.4" />
-            ))}
-        </svg>
+          {area.name}
+        </button>
+      ))}
 
-        {namedAreas.map((area) => {
-          const middle = centre(area.outline)
-          return (
-            <button
-              type="button"
-              key={area.code}
-              className="wiki-map-area-name"
-              data-label={areaLabelId(area.code)}
-              data-side={area.side ?? undefined}
-              aria-pressed={selected === area.code}
-              style={labelAt(areaLabelId(area.code), middle)}
-              onClick={() => onPick(area.code)}
-            >
-              {area.name}
-            </button>
-          )
-        })}
-
-        {laneMarks &&
-          content.lanes.flatMap((lane) =>
-            lane.positions.map((point, index) => (
-              <WikiTip key={`${lane.code}-${index}`} title={lane.name}>
-                <button
-                  type="button"
-                  className="wiki-map-lane-mark"
-                  aria-pressed={selected === lane.code}
-                  aria-label={lane.name}
-                  style={{ left: `${point.x}%`, top: `${point.y}%` }}
-                  onClick={() => onPick(lane.code)}
-                >
-                  <LaneMark lane={lane} size={18} />
-                </button>
-              </WikiTip>
-            )),
-          )}
-
-        {markers.map((marker) => {
-          const { object, spot } = marker
-          const name = spot.label ? `${object.name}, ${spot.label}` : object.name
-          return (
-            // A big monster's name is already written beside it.
-            <WikiTip key={marker.ref} title={object.name} line={spot.label} disabled={object.category === "EPIC"}>
+      {laneMarks &&
+        content.lanes.flatMap((lane) =>
+          lane.positions.map((point, index) => (
+            <WikiTip key={`${lane.code}-${index}`} title={lane.name}>
               <button
                 type="button"
-                className="wiki-map-marker"
-                data-category={object.category}
-                data-side={spot.side ?? undefined}
-                data-dim={dimmed?.has(marker.ref) || undefined}
-                data-glow={glow === object.code || undefined}
-                data-called={calledOut.has(marker.ref) || undefined}
-                aria-pressed={selected === marker.ref || selected === object.code}
-                aria-label={name}
-                style={{ left: `${spot.x}%`, top: `${spot.y}%`, "--spread": spreadOf(marker) } as CSSProperties}
-                onClick={() => onPick(marker.ref)}
+                className="wiki-map-lane-mark"
+                aria-pressed={selected === lane.code}
+                aria-label={lane.name}
+                onClick={() => onPick(lane.code)}
+                {...placed(point, pin.MONSTER)}
               >
-                <span className="wiki-map-marker-face">
-                  <ObjectIcon object={object} images={images} size={16} />
-                </span>
+                <LaneMark lane={lane} size={18} />
               </button>
             </WikiTip>
-          )
-        })}
+          )),
+        )}
 
-        {named.map((marker) => (
-          <span
-            key={marker.ref}
-            className="wiki-map-marker-name"
-            data-label={markerLabelId(marker.ref)}
-            data-dim={dimmed?.has(marker.ref) || undefined}
-            aria-hidden="true"
-            style={labelAt(markerLabelId(marker.ref), marker.spot)}
-          >
-            {marker.object.name}
-          </span>
-        ))}
+      {markers.map((marker) => {
+        const { object, spot } = marker
+        const name = spot.label ? `${object.name}, ${spot.label}` : object.name
+        return (
+          // A big monster's name is already written beside it.
+          <WikiTip key={marker.ref} title={object.name} line={spot.label} disabled={object.category === "EPIC"}>
+            <button
+              type="button"
+              className="wiki-map-marker"
+              data-category={object.category}
+              data-side={spot.side ?? undefined}
+              data-dim={dimmed?.has(marker.ref) || undefined}
+              data-glow={glow === object.code || undefined}
+              data-bare={(figures && quiet && object.category !== "EPIC" && isModelled(object)) || undefined}
+              data-called={calledOut.has(marker.ref) || undefined}
+              data-ref={marker.ref}
+              aria-pressed={selected === marker.ref || selected === object.code}
+              aria-label={name}
+              style={{ "--spread": spreadOf(marker) } as CSSProperties}
+              onClick={() => onPick(marker.ref)}
+              {...placed(spot, pin[object.category])}
+            >
+              <i className="wiki-map-marker-stem" />
+              <span className="wiki-map-marker-face">
+                <ObjectIcon object={object} images={images} size={16} />
+              </span>
+            </button>
+          </WikiTip>
+        )
+      })}
 
-        {callouts.map((callout, index) => (
-          <span
-            key={index}
-            className="wiki-map-callout"
-            data-label={calloutLabelId(index)}
-            style={labelAt(calloutLabelId(index), callout)}
-          >
-            {callout.label}
-          </span>
-        ))}
-      </div>
+      {named.map((marker) => (
+        <span
+          key={marker.ref}
+          className="wiki-map-marker-name"
+          data-label={markerLabelId(marker.ref)}
+          data-dim={dimmed?.has(marker.ref) || undefined}
+          aria-hidden="true"
+          {...placed(marker.spot, pin.EPIC)}
+        >
+          {marker.object.name}
+        </span>
+      ))}
+
+      {callouts.map((callout, index) => (
+        <span
+          key={index}
+          className="wiki-map-callout"
+          data-label={calloutLabelId(index)}
+          {...placed(callout, callout.ref ? pin.EPIC : 0)}
+        >
+          {callout.label}
+        </span>
+      ))}
+
+      {anchor && (
+        <span
+          className="wiki-map-anchor"
+          ref={anchor.ref}
+          aria-hidden="true"
+          {...placed(anchor.point, anchor.height)}
+        />
+      )}
 
       {children}
     </div>
+  )
+  return (
+    <>
+      {board}
+      <div className="wiki-map-tools">
+        {tools}
+        <div className="wiki-map-controls" role="group" aria-label={text("Góc nhìn", "View")}>
+          <WikiTip title={text("Phóng to", "Zoom in")}>
+            <button
+              type="button"
+              data-zoom=""
+              aria-label={text("Phóng to", "Zoom in")}
+              onClick={() => fly((now) => ({ zoom: now.zoom * 1.5 }))}
+            >
+              <Mark d="M12 5v14M5 12h14" />
+            </button>
+          </WikiTip>
+          <WikiTip title={text("Thu nhỏ", "Zoom out")}>
+            <button
+              type="button"
+              data-zoom=""
+              aria-label={text("Thu nhỏ", "Zoom out")}
+              onClick={() => fly((now) => ({ zoom: now.zoom / 1.5 }))}
+            >
+              <Mark d="M5 12h14" />
+            </button>
+          </WikiTip>
+          <WikiTip title={text("Nhìn từ trên", "From above")}>
+            <button type="button" aria-label={text("Nhìn từ trên", "From above")} onClick={above}>
+              <Mark d="M12 3 20 7.5v9L12 21l-8-4.5v-9ZM4 7.5l8 4.5 8-4.5M12 12v9" />
+            </button>
+          </WikiTip>
+          <WikiTip title={text("Về góc ban đầu", "Reset the view")}>
+            <button
+              type="button"
+              aria-label={text("Về góc ban đầu", "Reset the view")}
+              disabled={!camera.moved}
+              onClick={camera.home}
+            >
+              <span className="wiki-map-compass" style={{ rotate: `${turn}deg` }}>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <path className="wiki-map-compass-near" d="M12 3.5 15.4 12H8.6Z" />
+                  <path className="wiki-map-compass-far" d="M12 20.5 8.6 12h6.8Z" />
+                </svg>
+              </span>
+            </button>
+          </WikiTip>
+        </div>
+      </div>
+    </>
+  )
+}
+
+function Mark({ d }: { d: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
   )
 }

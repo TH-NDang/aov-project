@@ -11,9 +11,6 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
 }
-.wiki-map-match .wiki-map-lanes {
-  margin-top: 10px;
-}
 .wiki-map-lanes button {
   font: var(--wiki-type-category);
   display: grid;

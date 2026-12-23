@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { LaneMark } from "@aov/ui/components/battle-map-glyph"
@@ -32,10 +32,16 @@ import "./map-details.css"
 type Images = Record<string, ModeImage>
 type Pick = (ref: string) => void
 
+/** The id of the name at the head of a text, for the card or the dialog around it. */
+export const DETAILS_NAME = "wiki-map-details-name"
+
+/** The game's picture of what a reference leads to; areas and lanes have none. */
+export const pictureOf = (chosen: Resolved, images: Images) =>
+  chosen.kind === "object" && chosen.object.pictureAssetId ? images[chosen.object.pictureAssetId] : undefined
+
 /**
- * Everything about the chosen place, in the flow of the page beside the board (under it on phones): it is as long as
- * its texts and never scrolls inside itself. The focus moves to it when it opens and when the button pressed inside it
- * went with the last place, so the keyboard and a screen reader follow.
+ * Everything about a place, for the card over the board and for the reader opened from the list: the game's picture
+ * with nothing over it, the name under it, a row of facts, the forms of its family and the game's texts.
  */
 export function MapDetails({
   content,
@@ -43,59 +49,108 @@ export function MapDetails({
   chosen,
   onPick,
   onClose,
-  wayBack,
+  aside,
+  others = false,
 }: {
   content: MapContent
   images: Images
   chosen: Resolved
   onPick: Pick
-  onClose: () => void
-  /** Where the way back leads, in a word or two. */
-  wayBack: string
+  /** Set where the frame around the text has no way of its own to close it. */
+  onClose?: () => void
+  /** Stands beside the texts on wide screens and beside the picture on phones, such as the small map. */
+  aside?: ReactNode
+  /** Ends with the other places of the same kind. */
+  others?: boolean
 }) {
-  const article = useRef<HTMLElement>(null)
   const reference =
     chosen.kind === "object"
       ? refOf(chosen.object.code, chosen.spot?.key)
       : chosen.kind === "area"
         ? chosen.area.code
         : chosen.lane.code
-  useEffect(() => article.current?.focus({ preventScroll: true }), [])
-  useEffect(() => {
-    if (document.activeElement === document.body) article.current?.focus({ preventScroll: true })
-  }, [reference])
+  const tools = (
+    <>
+      <CopyLink reference={reference} />
+      {onClose && <CloseButton onClose={onClose} />}
+    </>
+  )
+  const shared = { content, images, onPick, tools }
   return (
-    <article ref={article} className="wiki-map-details" tabIndex={-1} aria-labelledby="wiki-map-details-name">
-      <div className="wiki-map-details-bar">
-        <button type="button" className="wiki-map-details-back" onClick={onClose}>
-          <svg
-            viewBox="0 0 24 24"
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            aria-hidden="true"
-          >
-            <path d="m15 5-7 7 7 7" />
-          </svg>
-          {wayBack}
-        </button>
-        <CopyLink reference={reference} />
+    <article
+      className="wiki-map-details"
+      data-aside={aside ? (pictureOf(chosen, images) ? "picture" : "texts") : undefined}
+      aria-labelledby={DETAILS_NAME}
+    >
+      {aside && <div className="wiki-map-details-aside">{aside}</div>}
+      <div className="wiki-map-details-main">
+        {chosen.kind === "area" ? (
+          <AreaDetails {...shared} area={chosen.area} />
+        ) : chosen.kind === "lane" ? (
+          <LaneDetails {...shared} lane={chosen.lane} />
+        ) : (
+          <ObjectDetails {...shared} object={chosen.object} spot={chosen.spot} others={others} />
+        )}
       </div>
-      {chosen.kind === "area" ? (
-        <AreaDetails content={content} images={images} area={chosen.area} onPick={onPick} />
-      ) : chosen.kind === "lane" ? (
-        <LaneDetails content={content} lane={chosen.lane} onPick={onPick} />
-      ) : (
-        <ObjectDetails content={content} images={images} object={chosen.object} spot={chosen.spot} onPick={onPick} />
-      )}
     </article>
   )
 }
 
-function Name({ children }: { children: string }) {
-  return <h2 id="wiki-map-details-name">{children}</h2>
+/** What the head of every text needs. */
+interface TextProps {
+  content: MapContent
+  images: Images
+  onPick: Pick
+  tools: ReactNode
+}
+
+/** The name of a place with what can be done with the text at its end. */
+function Head({
+  mark,
+  name,
+  line,
+  tools,
+  credit,
+}: {
+  mark?: ReactNode
+  name: string
+  line?: string | null
+  tools: ReactNode
+  /** Where the picture comes from; beside the name, so nothing lies on the picture. */
+  credit?: ReactNode
+}) {
+  return (
+    <header className="wiki-map-details-head">
+      {mark}
+      <div>
+        <h2 id={DETAILS_NAME}>{name}</h2>
+        {line && <p>{line}</p>}
+      </div>
+      <span className="wiki-map-details-tools">
+        {credit}
+        {tools}
+      </span>
+    </header>
+  )
+}
+
+function CloseButton({ onClose }: { onClose: () => void }) {
+  const text = useWikiText()
+  return (
+    <button type="button" aria-label={text("Đóng", "Close")} onClick={onClose}>
+      <svg
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+      >
+        <path d="m6 6 12 12M18 6 6 18" />
+      </svg>
+    </button>
+  )
 }
 
 function Blocks({ body }: { body: string | null | undefined }) {
@@ -148,12 +203,12 @@ function ObjectDetails({
   object,
   spot,
   onPick,
-}: {
-  content: MapContent
-  images: Images
+  tools,
+  others: showOthers,
+}: TextProps & {
   object: MapObject
   spot: MapSpot | null
-  onPick: Pick
+  others: boolean
 }) {
   const text = useWikiText()
   const picture = object.pictureAssetId ? images[object.pictureAssetId] : undefined
@@ -182,18 +237,22 @@ function ObjectDetails({
 
   return (
     <>
-      <figure className="wiki-map-banner" data-plain={!picture || undefined}>
-        {picture ? (
-          <WikiImage className="wiki-map-banner-art" src={picture.url} alt="" frameWidth={480} />
-        ) : (
-          <ObjectIcon object={object} images={images} size={40} />
-        )}
-        <figcaption>
-          <Name>{object.name}</Name>
-          {object.summary && <p>{object.summary}</p>}
-        </figcaption>
-        {picture && <WikiImageCredit sources={picture.credits} className="wiki-map-banner-credit" />}
-      </figure>
+      {picture && (
+        <figure className="wiki-map-picture">
+          <WikiImage src={picture.url} alt="" frameWidth={480} />
+        </figure>
+      )}
+      <Head
+        mark={
+          <span className="wiki-map-details-icon">
+            <ObjectIcon object={object} images={images} size={30} />
+          </span>
+        }
+        name={object.name}
+        line={object.summary}
+        tools={tools}
+        credit={picture && <WikiImageCredit sources={picture.credits} />}
+      />
 
       {shown.length > 0 && (
         <dl className="wiki-map-facts">
@@ -245,7 +304,7 @@ function ObjectDetails({
         </section>
       ))}
 
-      {others.length > 0 && (
+      {showOthers && others.length > 0 && (
         <section className="wiki-map-others">
           <h3>{text(`${kind} khác`, `Other ${kind.toLowerCase()}`)}</h3>
           <PlaceChips objects={others} images={images} onPick={onPick} />
@@ -255,24 +314,12 @@ function ObjectDetails({
   )
 }
 
-function AreaDetails({
-  content,
-  images,
-  area,
-  onPick,
-}: {
-  content: MapContent
-  images: Images
-  area: MapArea
-  onPick: Pick
-}) {
+function AreaDetails({ content, images, area, onPick, tools }: TextProps & { area: MapArea }) {
   const text = useWikiText()
   const found = objectsIn(content, area)
   return (
     <>
-      <PlainHead>
-        <Name>{area.name}</Name>
-      </PlainHead>
+      <Head name={area.name} tools={tools} />
       {area.summary && <p className="wiki-map-note">{area.summary}</p>}
       {found.length > 0 && (
         <section className="wiki-map-section">
@@ -284,17 +331,22 @@ function AreaDetails({
   )
 }
 
-function LaneDetails({ content, lane, onPick }: { content: MapContent; lane: MapLane; onPick: Pick }) {
+function LaneDetails({ content, lane, onPick, tools }: TextProps & { lane: MapLane }) {
   const text = useWikiText()
   const scope = useWikiContext()
   const heroes = useQuery({ ...heroCatalogQuery(scope), enabled: lane.heroCodes.length > 0 })
   const byCode = new Map(libraryHeroes(heroes.data?.items ?? []).map((hero) => [hero.code, hero]))
   return (
     <>
-      <PlainHead>
-        <LaneMark lane={lane} size={26} />
-        <Name>{lane.name}</Name>
-      </PlainHead>
+      <Head
+        mark={
+          <span className="wiki-map-details-icon">
+            <LaneMark lane={lane} size={24} />
+          </span>
+        }
+        name={lane.name}
+        tools={tools}
+      />
       <div className="wiki-map-section">
         <Blocks body={lane.body} />
       </div>
@@ -322,10 +374,6 @@ function LaneDetails({ content, lane, onPick }: { content: MapContent; lane: Map
   )
 }
 
-function PlainHead({ children }: { children: ReactNode }) {
-  return <header className="wiki-map-plain-head">{children}</header>
-}
-
 /** Copies the address of this place, for notes and messages that point at it. */
 function CopyLink({ reference }: { reference: string }) {
   const text = useWikiText()
@@ -345,7 +393,7 @@ function CopyLink({ reference }: { reference: string }) {
   }
   return (
     <WikiTip title={label}>
-      <button type="button" className="wiki-map-details-copy" aria-label={label} onClick={() => void copy()}>
+      <button type="button" aria-label={label} onClick={() => void copy()}>
         <svg
           viewBox="0 0 24 24"
           width="16"

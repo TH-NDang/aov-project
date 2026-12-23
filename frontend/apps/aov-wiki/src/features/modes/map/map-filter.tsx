@@ -1,59 +1,65 @@
-import { MapGlyph } from "@aov/ui/components/battle-map-glyph"
+import type { ReactNode } from "react"
+import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { CATEGORY_NAMES, type Category, type MapContent } from "@aov/ui/lib/battle-map"
 import { useWikiText } from "../../../context/wiki-context"
-import { KIND_GLYPHS, KINDS } from "./map-kinds"
+import type { ModeImage } from "../auto-chess-model"
+import { ObjectIcon } from "./map-board"
+import { KINDS } from "./map-kinds"
 import "./map-filter.css"
 
+/** What the board shows: every place, one kind of them, or the lanes. */
+export type Shown = Category | "ALL" | "LANES"
+
 /**
- * What the board shows, as one row above it: every place, or one kind in full over the faint rest, and at the end the
- * switch for the names of the areas. A lane or a mark of the match lights the board its own way, so then no kind is lit.
+ * What the board shows, as one row above it: every place, one kind in full over the faint rest, or the lanes with their
+ * roles, and at the end the switch for the names of the areas. Each kind wears the icon the game gives it on the map,
+ * so the row reads as the key to what is drawn below. A place or a mark of the match lights the board its own way.
  */
 export function MapFilter({
   content,
+  images,
   shown,
   onShow,
   areas,
   onAreas,
 }: {
   content: MapContent
-  /** The kind shown, `null` for every place, `undefined` while the board shows something else. */
-  shown: Category | null | undefined
-  onShow: (kind: Category | null) => void
+  images: Record<string, ModeImage>
+  /** `null` while the board shows something else. */
+  shown: Shown | null
+  onShow: (shown: Shown) => void
   areas: boolean
   onAreas: (on: boolean) => void
 }) {
   const text = useWikiText()
-  const kinds = KINDS.filter((kind) => content.objects.some((object) => object.category === kind))
+  const kinds = KINDS.flatMap((kind) => {
+    const first = content.objects.find((object) => object.category === kind)
+    return first ? [{ kind, first }] : []
+  })
+  const tab = (value: Shown, name: string, icon?: ReactNode) => (
+    <button
+      type="button"
+      key={value}
+      aria-pressed={shown === value}
+      onClick={() => onShow(shown === value ? "ALL" : value)}
+    >
+      {icon}
+      {name}
+    </button>
+  )
   return (
-    <div className="wiki-map-filter" role="group" aria-label={text("Hiện trên bản đồ", "Shown on the map")}>
-      <button type="button" aria-pressed={shown === null} onClick={() => onShow(null)}>
-        {text("Tất cả", "All")}
-      </button>
-      {kinds.map((kind) => (
-        <button
-          type="button"
-          key={kind}
-          aria-pressed={shown === kind}
-          onClick={() => onShow(shown === kind ? null : kind)}
-        >
-          <MapGlyph glyph={KIND_GLYPHS[kind]} size={16} />
-          {text(...CATEGORY_NAMES[kind])}
-        </button>
-      ))}
+    <div className="wiki-map-filter">
+      <div role="group" aria-label={text("Hiện trên bản đồ", "Shown on the map")}>
+        {tab("ALL", text("Tất cả", "All"))}
+        {kinds.map(({ kind, first }) =>
+          tab(kind, text(...CATEGORY_NAMES[kind]), <ObjectIcon object={first} images={images} size={22} />),
+        )}
+        {content.lanes.length > 0 && tab("LANES", text("Đường", "Lanes"), <HeroLaneIcon lane="MID" size={20} />)}
+      </div>
       {content.areas.length > 0 && (
-        <button type="button" className="wiki-map-filter-areas" aria-pressed={areas} onClick={() => onAreas(!areas)}>
-          <svg
-            viewBox="0 0 24 24"
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            aria-hidden="true"
-          >
-            <path d="M4 7 9 4l6 3 5-3v13l-5 3-6-3-5 3ZM9 4v13M15 7v13" />
-          </svg>
+        <button type="button" role="switch" aria-checked={areas} onClick={() => onAreas(!areas)}>
           {text("Tên khu vực", "Area names")}
+          <i />
         </button>
       )}
     </div>

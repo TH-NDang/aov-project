@@ -1,50 +1,78 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link, useSearchParams } from "react-router"
 import {
   CATEGORIES,
-  CATEGORY_NAMES,
+  centre,
   markers,
   objectsIn,
   placeCallouts,
   resolveRef,
   timelineEnd,
   type Category,
+  type MapPoint,
+  type Resolved,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiShareButton } from "../../../components/wiki-share-button"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { PublicMap } from "../mode-api"
-import { MapBoard } from "./map-board"
+import { MapBoard, type MapBoardHandle } from "./map-board"
+import { MapCard } from "./map-card"
 import { MapCodex } from "./map-codex"
-import { MapDetails } from "./map-details"
-import { MapFilter } from "./map-filter"
-import { MapMatch } from "./map-match"
+import { DETAILS_NAME, MapDetails } from "./map-details"
+import { MapFilter, type Shown } from "./map-filter"
 import { MapReminder } from "./map-parts"
+import { MapReader, nameOf } from "./map-reader"
+import { MapTimeline, MomentText } from "./map-timeline"
+import { looksOf, type MapLook } from "./relief/load-relief"
+import type { ReliefView } from "./relief/relief-view"
 import { useMatchClock } from "./use-match-clock"
 import "./map-screen.css"
 
 const ALL = new Set<Category>(CATEGORIES)
 const STRUCTURES = new Set<Category>(["STRUCTURE"])
 
+/** The names of the looks the board can take. */
+const LOOK_NAMES: Record<MapLook, readonly [string, string]> = {
+  photo: ["Ảnh trong game", "In-game picture"],
+  model: ["Mô hình 3D", "3D model"],
+  flat: ["Bản vẽ", "Drawing"],
+}
+
+/** Where the board looks for a chosen place, or null when it stands nowhere. */
+function pointOf(chosen: Resolved): MapPoint | null {
+  if (chosen.kind === "area") return centre(chosen.area.outline)
+  if (chosen.kind === "lane") return chosen.lane.positions[0] ?? chosen.lane.path[0] ?? null
+  return chosen.spot ?? chosen.head.positions[0] ?? null
+}
+
 /**
- * The whole map on one page with one scroll: what the board shows, the board, and beside it (under it on phones) the
- * match by its marks or, in the same place, everything about the chosen place; then every kind of place over the whole
- * width. Nothing lies over the page and nothing scrolls inside it.
+ * The whole map on one page with one scroll: what the board shows, the board over the whole width with the match as a
+ * line under it, then every kind of place. A place pressed on the board opens over the board, beside it; an entry of
+ * the list opens over the list with a small map, so in both cases the page stays where the reader is.
  */
 export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const { href } = useWikiContext()
   const text = useWikiText()
+  const compact = usePageLayout() === "compact"
   const [params, setParams] = useSearchParams()
   const { content, images } = map
   const [showAreas, setShowAreas] = useState(false)
-  const [kind, setKind] = useState<Category | null>(null)
+  const [kind, setKind] = useState<Shown>("ALL")
   const [reminder, setReminder] = useState<TempoMoment | null>(null)
   // The object the codex points at, lit on the board.
   const [glow, setGlow] = useState<string | null>(null)
+  // Whether the open place was chosen in the list, so its text opens there and not over the board.
+  const [reading, setReading] = useState(false)
+  const looks = useMemo(() => looksOf(content), [content])
+  const [look, setLook] = useState<MapLook>(looks[0]!)
+  const [plan, setPlan] = useState<string | null>(null)
   const end = timelineEnd(content.tempo)
 
   const at = params.get("at")
   const chosen = resolveRef(content, at)
+  const onBoard = chosen && !reading ? chosen : null
   const moment = content.tempo.find((candidate) => String(candidate.seconds) === params.get("t")) ?? null
 
   const update = useCallback(
@@ -58,7 +86,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
           }
           return next
         },
-        { replace: true },
+        { replace: true, preventScrollReset: true },
       ),
     [setParams],
   )
@@ -73,7 +101,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
 
   const matchClock = useMatchClock(content.tempo, end, (reached) => {
     update({ t: String(reached.seconds) })
-    // The mark opens in its row by itself; while a place stands there instead, a note on the board says so.
+    // The mark opens by itself; while a place is being read instead, a note on the board says so.
     setReminder(chosen ? reached : null)
   })
   useEffect(() => {
@@ -82,57 +110,56 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     return () => window.clearTimeout(timer)
   }, [reminder])
 
-  const stage = useRef<HTMLDivElement>(null)
-  const side = useRef<HTMLDivElement>(null)
-  const opener = useRef<Element | null>(null)
-  // How far down the page the reader was in the list when they opened a place from it; null when opened at the board.
-  const [readFrom, setReadFrom] = useState<number | null>(null)
+  const board = useRef<MapBoardHandle>(null)
+  const anchor = useRef<HTMLSpanElement>(null)
+  const [stage, setStage] = useState<HTMLElement | null>(null)
+  const opener = useRef<HTMLElement | null>(null)
+  // How the reader looked at the map before a place brought it closer.
+  const before = useRef<ReliefView | null>(null)
+
+  const place = onBoard ? pointOf(onBoard) : null
+  const placeX = place?.x
+  const placeY = place?.y
+  useEffect(() => {
+    if (placeX == null || placeY == null) return
+    before.current ??= board.current?.view() ?? null
+    // Left of the middle on a wide screen, where the card opens to the right; high on a phone, above the drawer.
+    const spot = compact ? { x: 0.5, y: 0.42 } : { x: placeX > 70 ? 0.6 : 0.4, y: 0.52 }
+    board.current?.show({ x: placeX, y: placeY }, spot, compact ? 1.9 : 1.6)
+  }, [placeX, placeY, compact])
+
   const open = (ref: string) => {
-    if (!chosen) opener.current = document.activeElement
+    if (!chosen) opener.current = document.activeElement as HTMLElement | null
+    setReading(false)
     update({ at: ref })
-    // The place opens beside the board, which may have scrolled away above.
-    const top = stage.current
-    if (top && top.getBoundingClientRect().top < parseFloat(getComputedStyle(top).scrollMarginTop))
-      top.scrollIntoView({ block: "start" })
+    if (!compact || !stage) return
+    // The drawer covers the lower half of a phone, so the board moves up under the header.
+    stage.scrollIntoView({ block: "start", behavior: "smooth" })
+  }
+  const close = () => {
+    setReading(false)
+    update({ at: null })
+    if (before.current && !reading) board.current?.back(before.current)
+    before.current = null
+    if (opener.current?.isConnected) opener.current.focus({ preventScroll: true })
   }
   const openFromList = (ref: string) => {
-    setReadFrom(window.scrollY)
-    open(ref)
+    if (!chosen) opener.current = document.activeElement as HTMLElement | null
+    setReading(true)
+    update({ at: ref })
   }
-  const returnTo = useRef<number | null>(null)
-  const close = () => {
-    returnTo.current = readFrom
-    setReadFrom(null)
-    update({ at: null })
+  const showOnBoard = () => {
+    setReading(false)
+    stage?.scrollIntoView({ block: "start", behavior: "smooth" })
   }
-  const isOpen = !!chosen
-  const wasOpen = useRef(isOpen)
-  useLayoutEffect(() => {
-    if (wasOpen.current && !isOpen) {
-      if (returnTo.current != null) window.scrollTo(0, returnTo.current)
-      returnTo.current = null
-      const back = opener.current?.isConnected ? (opener.current as HTMLElement) : side.current
-      back?.focus({ preventScroll: true })
-    }
-    wasOpen.current = isOpen
-  }, [isOpen])
-  useEffect(() => {
-    if (!isOpen) return
-    const onKey = (event: KeyboardEvent) => {
-      // In the site's search the key belongs to the search.
-      const typing = event.target instanceof HTMLInputElement
-      if (event.key === "Escape" && !event.defaultPrevented && !typing) close()
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  })
+  const closeMoment = () => update({ t: null })
 
   /** A place lights itself, a lane its road and an open mark the places it speaks of; otherwise the kinds decide. */
-  const view = chosen?.kind === "lane" ? "lanes" : !chosen && moment ? "tempo" : "map"
-  const lane = chosen?.kind === "lane" ? chosen.lane : null
-  const area = chosen?.kind === "area" ? chosen.area : null
+  const lane = onBoard?.kind === "lane" ? onBoard.lane : null
+  const view = lane || (!onBoard && !moment && kind === "LANES") ? "lanes" : !onBoard && moment ? "tempo" : "map"
+  const area = onBoard?.kind === "area" ? onBoard.area : null
   // A later form has no place of its own: the board points at its family's.
-  const selected = chosen?.kind === "object" && !chosen.spot ? chosen.head.code : at
+  const selected = onBoard?.kind === "object" && !onBoard.spot ? onBoard.head.code : onBoard ? at : null
   const shownMoment = view === "tempo" ? moment : null
 
   // Kept between renders, so the ticking match clock does not make the board place its names again.
@@ -146,55 +173,74 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     if (view === "lanes") return true
     if (view === "tempo") return !calledOut.has(ref)
     if (inArea) return !inArea.has(object.code)
-    return !!kind && object.category !== kind && selected !== ref && selected !== object.code
+    return kind !== "ALL" && object.category !== kind && selected !== ref && selected !== object.code
   }
 
   /** Brings the board back to its places, when a lane, an area or a mark has lit it another way. */
   const showPlaces = () => {
-    if (view !== "map" || area) update({ at: null, t: null })
+    if (onBoard || moment) update({ at: null, t: null })
+    before.current = null
   }
 
+  const words = shownMoment && <MomentText moment={shownMoment} onClose={compact ? undefined : closeMoment} />
+  const lookSwitch = looks.length > 1 && (
+    <div className="wiki-map-looks" role="group" aria-label={text("Kiểu bản đồ", "Map style")}>
+      {looks.map((each) => (
+        <button type="button" key={each} aria-pressed={look === each} onClick={() => setLook(each)}>
+          {text(...LOOK_NAMES[each])}
+        </button>
+      ))}
+    </div>
+  )
   return (
     <div className="wiki-map-page">
       <header className="wiki-map-heading">
         <h1>{content.name || text("Bản đồ", "Map")}</h1>
         <Link to={href(`/modes/${encodeURIComponent(code)}`)}>{map.modeName}</Link>
         <WikiShareButton worded />
+        {!compact && lookSwitch}
       </header>
       <MapFilter
         content={content}
-        shown={view === "map" && !area ? kind : undefined}
+        images={images}
+        shown={lane ? "LANES" : area || view === "tempo" ? null : kind}
         onShow={(next) => {
           setKind(next)
           showPlaces()
         }}
-        areas={showAreas && view === "map"}
-        onAreas={(on) => {
-          setShowAreas(on)
-          if (view !== "map") showPlaces()
-        }}
+        areas={showAreas}
+        onAreas={setShowAreas}
       />
-      <div className="wiki-map-stage" ref={stage}>
+      <div className="wiki-map-stage" ref={setStage}>
         <div className="wiki-map-stage-board">
           <MapBoard
+            ref={board}
+            code={code}
+            look={look}
             content={content}
             images={images}
             markers={drawn}
-            selected={view === "tempo" ? null : view === "lanes" ? (lane?.code ?? null) : selected}
+            selected={lane ? lane.code : selected}
             onPick={(ref) => (ref === at || ref === selected ? close() : open(ref))}
-            showAreas={view === "map" && showAreas}
+            onGround={() => (onBoard ? close() : shownMoment && closeMoment())}
+            showAreas={showAreas && view === "map"}
             highlightArea={area}
             highlightLane={lane}
             laneMarks={view === "lanes"}
             callouts={callouts}
             dimmed={new Set(drawn.filter(faint).map((marker) => marker.ref))}
             glow={view === "map" ? glow : null}
+            quiet={kind === "ALL" && view === "map" && !area}
+            anchor={place && { point: place, height: 4, ref: anchor }}
+            onPlan={setPlan}
+            tools={compact && lookSwitch}
           >
+            {words && !compact && <div className="wiki-map-words">{words}</div>}
             {reminder && chosen && (
               <MapReminder
                 moment={reminder}
                 onOpen={() => {
-                  setReadFrom(null)
+                  close()
                   update({ at: null, t: String(reminder.seconds) })
                   setReminder(null)
                 }}
@@ -203,39 +249,67 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             )}
           </MapBoard>
         </div>
-        <div className="wiki-map-side" ref={side} tabIndex={-1}>
-          {chosen ? (
-            <MapDetails
-              content={content}
-              images={images}
-              chosen={chosen}
-              onPick={(ref) => ref !== at && open(ref)}
-              onClose={close}
-              wayBack={
-                readFrom != null && chosen.kind === "object"
-                  ? text(...CATEGORY_NAMES[chosen.object.category])
-                  : text("Diễn biến trận", "The match")
-              }
-            />
-          ) : (
-            <MapMatch
-              tempo={content.tempo}
-              lanes={content.lanes}
-              end={end}
-              open={moment}
-              onOpen={(next) => update({ t: next ? String(next.seconds) : null })}
-              matchClock={matchClock}
-              onLane={open}
-            />
-          )}
-        </div>
+        {content.tempo.length > 0 && (
+          <MapTimeline
+            tempo={content.tempo}
+            end={end}
+            open={moment}
+            onOpen={(next) => {
+              if (onBoard) close()
+              update({ at: null, t: next ? String(next.seconds) : null })
+            }}
+            matchClock={matchClock}
+          />
+        )}
       </div>
+      <MapCard
+        open={!!onBoard && (!!place || compact)}
+        onClose={close}
+        anchor={anchor}
+        clear={onBoard?.kind === "object" && onBoard.object.category === "EPIC" ? 84 : 30}
+        stage={stage}
+        title={onBoard ? nameOf(onBoard) : ""}
+        labelledBy={DETAILS_NAME}
+        subject={at ?? ""}
+      >
+        {onBoard && (
+          <MapDetails
+            content={content}
+            images={images}
+            chosen={onBoard}
+            onPick={(ref) => ref !== at && open(ref)}
+            onClose={compact ? undefined : close}
+          />
+        )}
+      </MapCard>
+      {compact && (
+        <MapCard
+          open={!!words}
+          onClose={closeMoment}
+          anchor={anchor}
+          stage={stage}
+          title={text("Diễn biến trận", "The match")}
+          labelledBy="wiki-map-moment-title"
+          subject={String(shownMoment?.seconds)}
+        >
+          {words}
+        </MapCard>
+      )}
+      <MapReader
+        content={content}
+        images={images}
+        chosen={reading ? chosen : null}
+        onPick={(ref) => ref !== at && openFromList(ref)}
+        onClose={close}
+        onShow={showOnBoard}
+        ground={plan ? <img src={plan} alt="" /> : undefined}
+      />
       <MapCodex
         content={content}
         images={images}
         onPick={openFromList}
         onHover={setGlow}
-        chosen={chosen?.kind === "object" ? chosen.object.code : null}
+        chosen={chosen?.kind === "object" ? chosen.object.code : chosen?.kind === "lane" ? chosen.lane.code : null}
       />
     </div>
   )

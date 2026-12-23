@@ -1,0 +1,112 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import type { MapContent, MapObject } from "@aov/ui/lib/battle-map"
+import { buildModel } from "../src/features/modes/map/relief/model/build-model.ts"
+import { castOf, isModelled } from "../src/features/modes/map/relief/model/cast.ts"
+import { BUILDINGS } from "../src/features/modes/map/relief/model/buildings.ts"
+import { CREATURES } from "../src/features/modes/map/relief/model/creatures.ts"
+import { buildFields, readField } from "../src/features/modes/map/relief/model/fields.ts"
+
+const object = (code: string, rest: Partial<MapObject> = {}): MapObject => ({
+  code,
+  name: code,
+  category: "MONSTER",
+  tags: [],
+  sections: [],
+  positions: [],
+  ...rest,
+})
+const map = (rest: Partial<MapContent> = {}): MapContent => ({
+  objects: [],
+  areas: [],
+  lanes: [],
+  tempo: [],
+  sources: [],
+  terrain: [],
+  ...rest,
+})
+const square = (x: number, y: number, half: number) => [
+  { x: x - half, y: y - half },
+  { x: x + half, y: y - half },
+  { x: x + half, y: y + half },
+  { x: x - half, y: y + half },
+]
+
+test("every figure is made of triangles over its own points", () => {
+  for (const [name, make] of Object.entries({ ...BUILDINGS, ...CREATURES })) {
+    const { points, normals, colors, paints, triangles } = make()
+    const count = paints.length
+    assert.ok(count > 0 && triangles.length > 0, `${name} has a shape`)
+    assert.equal(points.length, count * 3, name)
+    assert.equal(normals.length, count * 3, name)
+    assert.equal(colors.length, count * 4, name)
+    assert.equal(triangles.length % 3, 0, name)
+    assert.ok(
+      triangles.every((at) => at >= 0 && at < count),
+      `${name} names only its own points`,
+    )
+    assert.ok([...points, ...normals].every(Number.isFinite), `${name} has no broken number`)
+  }
+})
+
+test("an object is cast by its code, one with an unknown code by its symbol", () => {
+  assert.equal(castOf(object("caesar"), false)[0]!.figure, "caesar")
+  assert.equal(castOf(object("tru-ngoai"), true)[0]!.figure, "redTower")
+  assert.equal(castOf(object("tru-moi", { glyph: "TOWER" }), false)[0]!.figure, "blueTower")
+  assert.deepEqual(castOf(object("quai-moi", { glyph: "MONSTER" }), false), [])
+  assert.ok(isModelled(object("bui-co", { glyph: "BUSH" })))
+  assert.ok(!isModelled(object("quai-moi", { glyph: "MONSTER" })), "its icon stays on the board")
+})
+
+test("the ground knows how far it is from the water and from the lanes", () => {
+  const fields = buildFields(
+    map({
+      terrain: [{ kind: "RIVER", outline: square(50, 50, 10) }],
+      lanes: [
+        {
+          code: "duong-giua",
+          name: "Đường giữa",
+          sections: [],
+          heroSlugs: [],
+          positions: [],
+          path: [
+            { x: 10, y: 80 },
+            { x: 90, y: 80 },
+          ],
+        },
+      ],
+    }),
+  )
+  assert.ok(readField(fields, "ground", 0, 50, 50) < -8, "deep in the river")
+  assert.ok(readField(fields, "ground", 0, 65, 50) > 4, "on the bank")
+  assert.ok(readField(fields, "ground", 1, 50, 80) < 0.3, "on the lane")
+  assert.ok(Math.abs(readField(fields, "ground", 1, 50, 85) - 5) < 0.3, "five steps beside it")
+})
+
+test("the model puts a figure on every place and packs it for the graphics card", () => {
+  const terrain = [{ kind: "WALL" as const, outline: square(30, 30, 3) }]
+  const bare = buildModel(map({ terrain }))
+  const full = buildModel(
+    map({
+      terrain,
+      objects: [
+        object("caesar", { category: "EPIC", glyph: "CAESAR", positions: [{ x: 33, y: 28 }] }),
+        object("tru-ngoai", {
+          category: "STRUCTURE",
+          glyph: "TOWER",
+          positions: [
+            { key: "xanh-giua", side: "BLUE", x: 39, y: 58 },
+            { key: "do-giua", side: "RED", x: 61, y: 42 },
+          ],
+        }),
+      ],
+    }),
+  )
+  const added = ["caesar", "blueTower", "redTower"] as const
+  const figures = { ...BUILDINGS, ...CREATURES }
+  const expected = added.reduce((sum, name) => sum + figures[name]().triangles.length, 0)
+  assert.equal(full.things.triangles.length - bare.things.triangles.length, expected)
+  assert.equal(full.things.points.byteLength % 20, 0)
+  const count = full.things.points.byteLength / 20
+  assert.ok(full.things.triangles.every((at) => at < count))
+})

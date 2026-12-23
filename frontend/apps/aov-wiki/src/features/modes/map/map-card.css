@@ -1,0 +1,34 @@
+/*
+ * The card of a chosen place over the board (map-card.tsx). On wide screens it stands beside the place inside the
+ * board, never taller than it, with a scroll of its own for a long text; on phones it is a low drawer, so the place it
+ * speaks of stays in view above it.
+ */
+.wiki-map-card[data-slot="popover-content"] {
+  display: flex;
+  width: min(360px, 44vw);
+  max-height: min(var(--radix-popover-content-available-height), 620px);
+  padding: 0;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 12px;
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+}
+.wiki-map-card-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border-radius: inherit;
+  scrollbar-width: thin;
+}
+.wiki-map-card-arrow {
+  fill: var(--aov-line-strong);
+}
+.wiki-map-drawer.public-bottom-drawer[data-vaul-drawer] {
+  --public-bottom-body-padding: 4px 16px max(20px, env(safe-area-inset-bottom));
+  min-height: 0;
+  max-height: 54dvh;
+  box-shadow: 0 -12px 32px rgb(0 0 0 / 0.45);
+}

@@ -1,0 +1,115 @@
+import type { MapRelief } from "@aov/ui/lib/battle-map"
+import {
+  attribute,
+  buildProgram,
+  fillTexture,
+  openCanvas,
+  pictureTexture,
+  release,
+  snapshot,
+  type ReliefRenderer,
+} from "./gl-kit"
+import type { Ground } from "./relief-ground"
+import type { Matrix } from "./relief-view"
+
+const VERTEX = `#version 300 es
+in vec3 point;
+in float hidden;
+uniform mat4 view;
+uniform mat4x3 first;
+uniform mat4x3 second;
+out vec3 inFirst;
+out vec3 inSecond;
+out vec2 place;
+out float missed;
+void main() {
+  gl_Position = view * vec4(point, 1.);
+  inFirst = first * vec4(point, 1.);
+  inSecond = second * vec4(point, 1.);
+  place = point.xy;
+  missed = hidden;
+}`
+
+// The pictures are lit already, so the ground takes their colours as they are. Past the wall it fades into the page.
+const FRAGMENT = `#version 300 es
+precision highp float;
+in vec3 inFirst;
+in vec3 inSecond;
+in vec2 place;
+in float missed;
+uniform sampler2D firstPicture;
+uniform sampler2D secondPicture;
+uniform sampler2D lit;
+uniform float behind;
+uniform float margin;
+uniform float fade;
+out vec4 color;
+void main() {
+  vec3 a = texture(firstPicture, inFirst.xy / inFirst.z).rgb;
+  vec3 b = texture(secondPicture, inSecond.xy / inSecond.z).rgb;
+  vec3 ground = mix(a, b, max(missed, behind));
+  vec4 light = texture(lit, (place + margin) / (100. + 2. * margin));
+  ground = ground * (1. - light.a) + light.rgb;
+  float past = max(max(-place.x, place.x - 100.), max(-place.y, place.y - 100.));
+  float shown = 1. - smoothstep(0.6, fade, past);
+  color = vec4(ground * shown, shown);
+}`
+
+/** A 3 by 4 camera, row by row, in the column order the graphics card reads. */
+const columns = (camera: readonly number[]) =>
+  [0, 1, 2, 3].flatMap((column) => [camera[column]!, camera[4 + column]!, camera[8 + column]!])
+
+/**
+ * The look of the game itself: pictures of the map laid over its relief from where they were taken, so every point of
+ * the ground, a rock or a tower shows the pixel the game drew there. Null where the browser cannot draw it.
+ */
+export function createPhotoRenderer(
+  canvas: HTMLCanvasElement,
+  relief: MapRelief,
+  ground: Ground,
+  pictures: readonly TexImageSource[],
+): ReliefRenderer | null {
+  const gl = openCanvas(canvas)
+  const program = gl && pictures.length ? buildProgram(gl, VERTEX, FRAGMENT) : null
+  if (!gl || !program) return null
+  gl.useProgram(program)
+  attribute(gl, program, "point", ground.points, 3)
+  attribute(gl, program, "hidden", ground.hidden, 1)
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ground.triangles, gl.STATIC_DRAW)
+
+  const uniform = (name: string) => gl.getUniformLocation(program, name)
+  // A relief with one picture shows it from every side.
+  const first = relief.pictures[0]!
+  const second = relief.pictures[1] ?? first
+  pictureTexture(gl, 0, pictures[0]!)
+  pictureTexture(gl, 1, pictures[1] ?? pictures[0]!)
+  const lit = pictureTexture(gl, 2, null)
+  gl.uniform1i(uniform("firstPicture"), 0)
+  gl.uniform1i(uniform("secondPicture"), 1)
+  gl.uniform1i(uniform("lit"), 2)
+  gl.uniform1f(uniform("margin"), relief.margin)
+  gl.uniformMatrix4x3fv(uniform("first"), false, columns(first.camera))
+  gl.uniformMatrix4x3fv(uniform("second"), false, columns(second.camera))
+  const viewAt = uniform("view")
+  const behindAt = uniform("behind")
+  const fadeAt = uniform("fade")
+  gl.enable(gl.DEPTH_TEST)
+  gl.clearColor(0, 0, 0, 0)
+
+  const paint = (view: Matrix, behind: number, fade: number) => {
+    gl.viewport(0, 0, canvas.width, canvas.height)
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+    gl.uniformMatrix4fv(viewAt, true, view as number[])
+    gl.uniform1f(behindAt, behind)
+    gl.uniform1f(fadeAt, fade)
+    gl.drawElements(gl.TRIANGLES, ground.triangles.length, gl.UNSIGNED_INT, 0)
+  }
+  return {
+    margin: relief.margin,
+    draw: (view, behind) => paint(view, behind, relief.margin * 0.55),
+    light: (picture) => lit && fillTexture(gl, 2, lit, picture),
+    plan: (view, side) => snapshot(canvas, side, () => paint(view, 0, relief.margin)),
+    dispose: () => release(gl),
+  }
+}

@@ -1,0 +1,238 @@
+/*
+ * The match under the board (map-timeline.tsx): play, the time over the clock's speed, then the line itself with the
+ * marks of the match where they fall on it. Gold is the time already gone, the open mark and the one just reached.
+ */
+.wiki-map-timeline {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 8px 34px 8px 12px;
+  background: #10151f;
+}
+.wiki-map-timeline-play {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-map-timeline-play[data-running] {
+  background: var(--aov-accent);
+  color: var(--aov-on-accent);
+}
+.wiki-map-timeline-clock {
+  display: grid;
+  min-width: 78px;
+}
+.wiki-map-timeline-clock output {
+  font: 700 1.125rem/1.25rem var(--wiki-font-reading);
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-map-timeline-clock button {
+  font: var(--wiki-type-meta);
+  position: relative;
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--aov-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wiki-map-timeline-clock button::after {
+  content: "";
+  position: absolute;
+  inset: -4px -8px -10px;
+}
+.wiki-map-timeline-clock button:hover {
+  color: var(--aov-text);
+}
+.wiki-map-timeline button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+
+/* The line is drawn by the rail, so the input over it is only its thumb and its keys. */
+.wiki-map-timeline-rail {
+  position: relative;
+  height: 50px;
+}
+.wiki-map-timeline-rail::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    to right,
+    var(--aov-accent) calc(var(--at) * 100%),
+    var(--aov-line-strong) calc(var(--at) * 100%)
+  );
+}
+.wiki-map-timeline-rail input {
+  --thumb: 14px;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(var(--thumb) / -2);
+  width: calc(100% + var(--thumb));
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.wiki-map-timeline-rail input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 3px solid #10151f;
+  border-radius: 50%;
+  appearance: none;
+  background: var(--aov-accent);
+}
+.wiki-map-timeline-rail input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 3px solid #10151f;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--aov-accent);
+}
+.wiki-map-timeline-rail input:focus-visible {
+  outline: none;
+}
+.wiki-map-timeline-rail input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px var(--aov-accent-soft);
+}
+.wiki-map-timeline-rail input:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px var(--aov-accent-soft);
+}
+.wiki-map-timeline-rail ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-map-timeline-rail li {
+  position: absolute;
+  top: 6px;
+  left: calc(var(--mark) * 100%);
+}
+.wiki-map-timeline-rail li::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  width: 2px;
+  height: 8px;
+  background: var(--aov-muted);
+}
+.wiki-map-timeline-rail li button {
+  position: relative;
+  display: grid;
+  min-height: 34px;
+  margin-top: 10px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--aov-text-soft);
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  translate: -50% 0;
+}
+/* The first mark stands at the very start, so its words run on from there. */
+.wiki-map-timeline-rail li:first-child button {
+  text-align: left;
+  translate: -6px 0;
+}
+.wiki-map-timeline-rail li strong {
+  font: 700 0.875rem/1.0625rem var(--wiki-font-reading);
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-map-timeline-rail li span {
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  color: var(--aov-muted);
+}
+.wiki-map-timeline-rail li button:hover span {
+  color: var(--aov-text);
+}
+.wiki-map-timeline-rail li button:is([aria-pressed="true"], [data-now]) strong,
+.wiki-map-timeline-rail li button[aria-pressed="true"] span {
+  color: var(--aov-accent);
+}
+@media (max-width: 899.98px) {
+  .wiki-map-timeline {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 12px;
+    padding: 8px 24px 6px 12px;
+  }
+  .wiki-map-timeline-clock {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .wiki-map-timeline-rail {
+    grid-column: 1 / -1;
+    margin: 4px 0 0 6px;
+  }
+}
+
+/* ---------- The words of a mark ---------- */
+.wiki-map-moment header {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.wiki-map-moment h2 {
+  font: var(--wiki-type-entry);
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-map-moment h2 strong {
+  margin-right: 4px;
+  color: var(--aov-accent);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-map-moment header button {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: -6px -6px 0 0;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--aov-muted);
+  cursor: pointer;
+}
+.wiki-map-moment header button:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-map-moment ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-map-moment p {
+  font: var(--wiki-type-body);
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-map-moment li > p:first-child {
+  color: var(--aov-text);
+}

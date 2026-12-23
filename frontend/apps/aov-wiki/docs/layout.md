@@ -557,20 +557,24 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   luôn là video đầu tiên khi mở khung xem. Chế độ ít dữ
   liệu có thêm bốn chế độ khác cùng nhóm để đi tiếp. Mọi tab dùng địa chỉ của chế độ làm canonical; chỉ trang chế độ được
   prerender.
-- Bản đồ chiến trường (`/map/:code`, `src/features/modes/map/`, chủ dự án chọn 22/12/2026) là một trang với đúng một
-  thanh cuộn: không gì nằm đè lên danh sách, không khung nào tự cuộn bên trong. Từ trên xuống:
-  - Hàng "Hiện trên bản đồ" (`map-filter.tsx`): Tất cả, từng loại (loại khác mờ đi) và "Tên khu vực" ở cuối hàng.
-  - Sân khấu (`map-screen.tsx`): bản đồ bên trái, đứng yên khi phần bên cạnh dài hơn nó; bên cạnh là diễn biến trận
-    (`map-match.tsx`) hoặc, ở đúng chỗ đó, chi tiết của nơi đang chọn (`map-details.tsx`). Diễn biến trận gồm đồng hồ,
-    một vạch kéo được, các mốc mở ngay tại hàng của mình, rồi năm đường. Đồng hồ chạy tới mốc nào thì mốc đó tự mở; đang
-    đọc chi tiết thì mốc báo bằng một dòng trên bản đồ. Đồng hồ đang chạy thì đọc mốc khác không làm nó đổi giờ.
-  - Các loại dùng hết bề ngang trang (`map-codex.tsx`): quái to, quái rừng, rồi lính cạnh công trình và cơ chế.
-  - Chọn một nơi từ danh sách thì trang lên lại bản đồ; nút quay lại trên chi tiết (hay phím Esc) trả đúng chỗ đang cuộn.
+- Bản đồ chiến trường (`/map/:code`, `src/features/modes/map/`, bản 3D theo ý chủ dự án 23/12/2026,
+  [ADR-071](../../../../backend/docs/adr/ADR-071-ban-do-chien-truong-3d.md)) là một trang với đúng một thanh cuộn: không gì nằm đè lên
+  danh sách, không khung nào tự cuộn bên trong. Từ trên xuống:
+  - Hàng loại (`map-filter.tsx`): Tất cả, từng loại mang biểu tượng của game, Đường, và "Tên khu vực" ở cuối hàng. Chọn
+    một loại thì loại khác mờ đi.
+  - Bàn bản đồ (`map-board.tsx`) rộng hết trang: kéo để xoay hoặc dời, lăn chuột kèm Ctrl hoặc chụm hai ngón để tới gần, nút nhìn
+    từ trên xuống và về toàn cảnh ở góc. Công tắc "Mô hình 3D" / "Ảnh trong game" nằm cuối hàng tên trang, trên điện thoại
+    nằm trong bàn bản đồ. Trong mô hình, đối tượng đã có hình 3D thì biểu tượng của nó chỉ hiện khi trỏ vào, chọn, hoặc lọc theo loại.
+  - Diễn biến trận (`map-timeline.tsx`) là một vạch thời gian dưới bàn bản đồ; mốc đang mở ghi lời ngay trên bản đồ.
+  - Bấm một nơi trên bản đồ mở thẻ nổi cạnh nơi đó (`map-card.tsx`), trên điện thoại là ngăn kéo từ dưới lên. Thẻ không che vạch
+    thời gian, bản đồ vẫn dùng được, trang không dời chỗ.
+  - Các loại dùng hết bề ngang trang (`map-codex.tsx`): quái to, quái rừng, lính, công trình, cơ chế, đường. Bấm một mục mở phần
+    đọc (`map-reader.tsx`) với bản đồ thu nhỏ cạnh chữ, đóng lại thì vẫn ở chỗ đang cuộn; bấm bản đồ nhỏ để lên bàn bản đồ.
+  - Ảnh minh họa giữ nguyên khung 16:9, không có chữ nằm trên ảnh; nguồn ảnh là nút ⓘ cạnh nút chép liên kết.
   - Nơi đang chọn nằm ở `?at=` (mã vật thể, khu vực, đường, hoặc `mã.key`), mốc đang mở ở `?t=` (giây). Liên kết cũ có
     `?tab=` và `?lane=` được đổi sang hai tham số này.
-  - Nền bản đồ tối và ít màu để các nơi nổi lên: quái to lớn nhất, bãi quái, trụ và cơ chế nhỏ hơn; vàng chỉ dành cho nơi
-    đang chọn. Chú thích của mốc khoanh chính ký hiệu nó nói tới (`placeCallouts`), và tránh nhau khi bản đồ hẹp
-    (`map-labels.ts`).
+  - Vàng chỉ dành cho nơi đang chọn. Chú thích của mốc khoanh chính ký hiệu nó nói tới (`placeCallouts`), tên các nơi tránh nhau
+    khi bản đồ hẹp (`map-labels.ts`). Không vẽ được WebGL2 thì bàn bản đồ hiện bản vẽ phẳng (`map-ground.tsx`).
 - Cẩm nang Cờ Liên quân có các tab Tổng quan, Quân cờ, Phe & Nghề, Trang bị, Chúc phúc, Nhiệm vụ, Đội hình, Xếp đội hình,
   Phân tích (`auto-chess-guide.tsx`, mỗi tab một file `guide-*.tsx`). Trong lúc cẩm nang tải, tab giữ khung gồm tiêu đề,
   hàng điều khiển và lưới mục. Trên điện thoại ba bước "Mỗi hiệp" của Tổng quan là một hàng vuốt ngang, dừng từng

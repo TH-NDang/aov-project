@@ -1,0 +1,134 @@
+import type { Category, MapArea, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
+import { placeLabels, type Box, type LabelSpec, type Point } from "./map-labels"
+import { project, type Matrix } from "./relief/relief-view"
+
+/** A marker's face as a share of the board's --marker, by category (see map-board.css). */
+const FACE: Partial<Record<Category, number>> = { EPIC: 1.42, STRUCTURE: 0.92, MONSTER: 0.82, MECHANIC: 0.64 }
+/** A big monster's face in the model, where its figure is the larger sign. */
+const FACE_MODEL = { ...FACE, EPIC: 1.12 }
+/** How far markers on one place fan out, in --marker (see .wiki-map-marker in map-board.css). */
+const FAN = 1.25
+
+/** The element id of a big monster's name, of an area's name and of a callout, read back from `data-label`. */
+export const markerLabelId = (ref: string) => `marker:${ref}`
+export const areaLabelId = (code: string) => `area:${code}`
+export const calloutLabelId = (index: number) => `callout:${index}`
+
+/** The room a note leaves round what it points at, in pixels. */
+const MARKER_RING = 7
+const GROUND_RING = 16
+
+interface Shown {
+  matrix: Matrix
+  width: number
+  height: number
+}
+
+/**
+ * Places the names drawn over the relief (`[data-label]` elements of the board) for the view it rests in, so they cover
+ * no marker and no other name where the picture has room. Returns how far each name's top left corner lies from the
+ * point it belongs to, in pixels, so it can follow that point while the reader moves the map.
+ */
+export function placeNames(
+  field: HTMLElement,
+  { matrix, width, height }: Shown,
+  {
+    markers,
+    areas,
+    callouts,
+    pin,
+    figures,
+  }: {
+    markers: readonly Marker[]
+    areas: readonly MapArea[]
+    callouts: readonly PlacedCallout[]
+    pin: Record<Category, number>
+    /** The look with figures, whose icons are smaller. */
+    figures: boolean
+  },
+): Map<string, Point> {
+  const face = parseFloat(getComputedStyle(field).getPropertyValue("--marker")) || 22
+  const at = (x: number, y: number, up = 0): Point => {
+    const point = project(matrix, x, y, up)
+    return { x: point.x * width, y: point.y * height }
+  }
+  const square = (centre: Point, size: number): Box => ({
+    x: centre.x - size / 2,
+    y: centre.y - size / 2,
+    width: size,
+    height: size,
+  })
+  const elements = [...field.querySelectorAll<HTMLElement>("[data-label]")]
+  const sizes = new Map(elements.map((element) => [element.dataset.label!, element]))
+  const size = (id: string) => {
+    const element = sizes.get(id)
+    return element && element.offsetWidth > 0 ? { width: element.offsetWidth, height: element.offsetHeight } : null
+  }
+  const board = { x: 0, y: 0, width, height }
+
+  const shares: typeof FACE = figures ? FACE_MODEL : FACE
+  const faces = new Map<string, { centre: Point; size: number }>()
+  for (const marker of markers) {
+    const { x, y } = at(marker.spot.x, marker.spot.y, pin[marker.object.category])
+    const spread = (marker.stack - (marker.stackSize - 1) / 2) * face * FAN
+    faces.set(marker.ref, {
+      centre: { x: x + spread, y: y - spread },
+      size: face * (shares[marker.object.category] ?? 1),
+    })
+  }
+  const obstacles = [...faces.values()].map(({ centre, size: side }) => square(centre, side))
+  const origins = new Map<string, Point>()
+
+  // The notes of a mark come first and only keep off each other and what they point at: the rest is faint then.
+  const rings = callouts.map((callout, index) => {
+    const on = callout.ref ? faces.get(callout.ref) : undefined
+    origins.set(calloutLabelId(index), at(callout.x, callout.y, callout.ref ? pin.EPIC : 0))
+    return on
+      ? { centre: on.centre, radius: on.size / 2 + MARKER_RING }
+      : { centre: at(callout.x, callout.y), radius: GROUND_RING }
+  })
+  const notes = callouts.flatMap((_, index): LabelSpec[] => {
+    const id = calloutLabelId(index)
+    const measured = size(id)
+    const ring = rings[index]!
+    return measured
+      ? [{ kind: "callout", id, ...ring, leftward: ring.centre.x + ring.radius + measured.width > width, ...measured }]
+      : []
+  })
+  const noted = placeLabels(
+    board,
+    rings.map(({ centre, radius }) => square(centre, radius * 2)),
+    notes,
+    1,
+  )
+  for (const note of notes) {
+    const corner = noted.get(note.id)
+    if (corner) obstacles.push({ ...corner, width: note.width, height: note.height })
+  }
+
+  const labels: LabelSpec[] = []
+  for (const marker of markers) {
+    const id = markerLabelId(marker.ref)
+    const measured = size(id)
+    const found = faces.get(marker.ref)
+    if (!measured || !found) continue
+    origins.set(id, at(marker.spot.x, marker.spot.y, pin.EPIC))
+    labels.push({ kind: "marker", id, centre: found.centre, radius: found.size / 2, ...measured })
+  }
+  for (const area of areas) {
+    const id = areaLabelId(area.code)
+    const measured = size(id)
+    if (!measured || !area.outline.length) continue
+    const middle = area.outline.reduce((sum, point) => ({ x: sum.x + point.x, y: sum.y + point.y }), { x: 0, y: 0 })
+    origins.set(id, at(middle.x / area.outline.length, middle.y / area.outline.length))
+    labels.push({ kind: "area", id, outline: area.outline.map((point) => at(point.x, point.y)), ...measured })
+  }
+
+  const corners = new Map([...noted, ...placeLabels(board, obstacles, labels, Math.max(4, width / 80))])
+  return new Map(
+    [...corners].map(([id, corner]) => {
+      const origin = origins.get(id) ?? { x: 0, y: 0 }
+      return [id, { x: corner.x - origin.x, y: corner.y - origin.y }]
+    }),
+  )
+}

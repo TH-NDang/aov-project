@@ -24,33 +24,80 @@
   color: var(--aov-text);
 }
 
+/*
+ * The board over the whole column with the match under it. The first screen shows all of it: the header, the page's name
+ * and the kinds above the stage and the line of the match under the board take 268px.
+ */
 .wiki-map-stage {
-  --stage-top: calc(var(--wiki-header-height, 64px) + 14px);
+  --stage-top: calc(var(--wiki-header-height, 64px) + 12px);
   scroll-margin-top: var(--stage-top);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, min(440px, 44%));
-  gap: 24px;
-  align-items: start;
+  overflow: hidden;
+  border-radius: 12px;
 }
-/* The board never outgrows the window. */
 .wiki-map-stage-board {
-  position: sticky;
-  top: var(--stage-top);
-  max-width: min(760px, calc(100vh - var(--stage-top) - 16px));
+  position: relative;
+  --board-height: max(420px, min(64vw, 820px, calc(100dvh - 268px)));
 }
-.wiki-map-side {
-  min-width: 0;
-  outline: none;
+
+/* ---------- How the board is drawn, at the end of the page's name; and the words of an open mark ---------- */
+.wiki-map-looks {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--aov-raised);
+}
+.wiki-map-looks button {
+  font: var(--wiki-type-category);
+  min-height: 34px;
+  padding: 0 clamp(8px, 3vw, 12px);
+  border: 0;
+  border-radius: 6px;
+  white-space: nowrap;
+  background: none;
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-map-looks button:hover {
+  color: var(--aov-text);
+}
+.wiki-map-looks button[aria-pressed="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+}
+.wiki-map-looks button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-map-words {
+  position: absolute;
+  z-index: 5;
+  bottom: 12px;
+  left: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  width: 320px;
+  max-height: calc(100% - 80px);
+  padding: 14px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: 12px;
+  background: var(--aov-surface);
+  scrollbar-width: thin;
+  cursor: auto;
+  user-select: text;
 }
 
 @media (max-width: 899.98px) {
   .wiki-map-stage {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    --stage-top: var(--wiki-header-height, 56px);
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    border-radius: 0;
   }
   .wiki-map-stage-board {
-    position: static;
-    max-width: none;
-    margin-inline: calc(-1 * var(--wiki-gutter));
+    --board-height: max(300px, min(104vw, 62dvh));
+  }
+  .wiki-map-looks {
+    margin-left: 0;
   }
 }

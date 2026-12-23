@@ -1,55 +1,118 @@
 /*
- * The row above the board (map-filter.tsx): plain words with their kind's mark, the one the board shows in gold. Phones
- * swipe it edge to edge.
+ * The row above the board (map-filter.tsx): one tab per kind with the game's own icon for it, the one the board shows
+ * on a gold ground, then a switch for the names of the areas. Phones swipe the row edge to edge.
  */
 .wiki-map-filter {
   display: flex;
-  gap: 2px;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.wiki-map-filter > div {
+  display: flex;
+  gap: 4px;
   align-items: center;
 }
 .wiki-map-filter button {
   font: var(--wiki-type-category);
   display: inline-flex;
   flex: none;
-  gap: 6px;
+  gap: 7px;
   align-items: center;
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 12px 0 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   background: none;
   color: var(--aov-text-soft);
   white-space: nowrap;
   cursor: pointer;
 }
-.wiki-map-filter svg {
+.wiki-map-filter > div > button:first-child {
+  padding-left: 14px;
+}
+.wiki-map-filter button > svg {
   flex: none;
-  color: var(--aov-muted);
+  color: var(--aov-text-soft);
+}
+/* The game's icons keep their own colours, and wait a little faded until their kind is chosen. */
+.wiki-map-filter img {
+  width: 26px;
+  height: 26px;
+  border-radius: 0;
+  object-fit: contain;
+  opacity: 0.85;
 }
 .wiki-map-filter button:hover {
   background: var(--aov-raised);
   color: var(--aov-text);
 }
+.wiki-map-filter button:is(:hover, [aria-pressed="true"]) img {
+  opacity: 1;
+}
 .wiki-map-filter button:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
 }
+.wiki-map-filter button[aria-pressed="true"],
+.wiki-map-filter button[aria-pressed="true"] > svg {
+  color: var(--aov-accent);
+}
 .wiki-map-filter button[aria-pressed="true"] {
   background: var(--aov-accent-soft);
-  color: var(--aov-accent);
 }
-.wiki-map-filter button[aria-pressed="true"] svg {
-  color: var(--aov-accent);
+.wiki-map-filter [role="switch"] {
+  padding: 0 6px 0 10px;
 }
-.wiki-map-filter-areas {
-  margin-left: auto;
+.wiki-map-filter [role="switch"] i {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--aov-line-strong);
+  transition: background 160ms ease-out;
+}
+.wiki-map-filter [role="switch"] i::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--aov-text);
+  transition: translate 160ms ease-out;
+}
+.wiki-map-filter [aria-checked="true"] i {
+  background: var(--aov-accent);
+}
+.wiki-map-filter [aria-checked="true"] i::after {
+  translate: 12px 0;
+}
+/* Between a phone and a full column the tabs sit closer, so the switch still fits beside them. */
+@media (min-width: 900px) and (max-width: 1019.98px) {
+  .wiki-map-filter,
+  .wiki-map-filter > div {
+    gap: 0;
+  }
+  .wiki-map-filter button {
+    gap: 4px;
+    padding-inline: 5px 8px;
+  }
+  .wiki-map-filter img {
+    width: 22px;
+    height: 22px;
+  }
 }
 @media (max-width: 899.98px) {
   .wiki-map-filter {
     overflow-x: auto;
     margin-inline: calc(-1 * var(--wiki-gutter));
-    padding-inline: var(--wiki-gutter);
+    padding-inline: calc(var(--wiki-gutter) - 8px);
     scrollbar-width: none;
+  }
+  .wiki-map-filter > div {
+    flex: none;
   }
   .wiki-map-filter::-webkit-scrollbar {
     display: none;
