@@ -95,7 +95,7 @@ wiki:
       client-secret: ${WIKI_SERVICE_CLIENT_SECRET:}
     mail:
       from: ${MAIL_FROM:}
-      product-name: ${MAIL_PRODUCT_NAME:AOV}
+      product-name: ${MAIL_PRODUCT_NAME:AthaHub}
   user:
     profile-defaults:
       locale: ${USER_DEFAULT_LOCALE:vi-VN}

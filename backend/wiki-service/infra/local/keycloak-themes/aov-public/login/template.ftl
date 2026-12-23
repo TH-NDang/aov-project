@@ -1,6 +1,6 @@
 <#macro registrationLayout bodyClass="" displayInfo=false displayMessage=true displayRequiredFields=false>
 <#assign isWiki = (client.clientId!"") == "aov-wiki">
-<#assign product = isWiki?then("Wiki", "Stream")>
+<#assign product = isWiki?then("Wiki", "Live")>
 <#assign brand = isWiki?then("wiki", "stream")>
 <#assign logo = isWiki?then("mole.png", "owl.svg")>
 <!doctype html>
@@ -10,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="${isWiki?then('#211b15', '#171b2c')}">
-  <title>${msg("aovAccountTitle")} · AOV ${product}</title>
+  <title>${msg("aovAccountTitle")} · AthaHub ${product}</title>
   <link rel="icon" href="${url.resourcesPath}/img/${logo}">
   <link rel="stylesheet" href="${url.resourcesPath}/css/aov-login.css">
   <script type="importmap">{"imports":{"rfc4648":"${url.resourcesCommonPath}/vendor/rfc4648/rfc4648.js"}}</script>
@@ -21,10 +21,10 @@
       data-session-poll-url="${url.ssoLoginInOtherTabsUrl}"
       <#if authenticationSession??>data-auth-session="${authenticationSession.authSessionIdHash}"</#if>>
   <main class="aov-layout">
-    <aside class="aov-story" aria-label="AOV ${product}">
+    <aside class="aov-story" aria-label="AthaHub ${product}">
       <div class="aov-story-top">
         <span class="aov-brand"><img src="${url.resourcesPath}/img/${logo}" alt="" width="40" height="40">
-          <span class="aov-wordmark"><b>AOV</b><span>${product}</span></span>
+          <span class="aov-wordmark"><b>AthaHub</b><span>${product}</span></span>
         </span>
         <span class="aov-account-label">${msg("aovAccountTitle")}</span>
       </div>
@@ -34,7 +34,7 @@
         <h2>${msg(isWiki?then("aovWikiHeadline", "aovStreamHeadline"))}</h2>
         <p class="aov-story-description">${msg(isWiki?then("aovWikiDescription", "aovStreamDescription"))}</p>
       </div>
-      <div class="aov-story-footer"><span>AOV Wiki</span><i aria-hidden="true"></i><span>AOV Stream</span></div>
+      <div class="aov-story-footer"><span>AthaHub Wiki</span><i aria-hidden="true"></i><span>AthaHub Live</span></div>
     </aside>
     <section class="aov-form-panel" aria-labelledby="kc-page-title">
       <div class="aov-toolbar">
@@ -46,9 +46,9 @@
         </#if>
       </div>
       <div class="aov-form-card">
-        <div class="aov-mobile-brand aov-brand"><img src="${url.resourcesPath}/img/${logo}" alt="" width="44" height="44"><span class="aov-wordmark"><b>AOV</b><span>${product}</span></span></div>
+        <div class="aov-mobile-brand aov-brand"><img src="${url.resourcesPath}/img/${logo}" alt="" width="44" height="44"><span class="aov-wordmark"><b>AthaHub</b><span>${product}</span></span></div>
         <header class="aov-form-header">
-          <p class="aov-eyebrow">AOV ${product}</p>
+          <p class="aov-eyebrow">AthaHub ${product}</p>
           <h1 id="kc-page-title"><#nested "header"></h1>
           <p class="aov-form-intro">${msg("aovContinue", product)}</p>
           <#if displayRequiredFields><p class="aov-required"><span aria-hidden="true">*</span> ${msg("requiredFields")}</p></#if>

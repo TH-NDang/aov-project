@@ -18,7 +18,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
-    <title>Đăng nhập chưa hoàn tất · AOV Admin</title>
+    <title>Đăng nhập chưa hoàn tất · AthaHub Admin</title>
     <link rel="stylesheet" href="${url.resourcesPath}/css/aov-admin.css">
     <script src="${url.resourcesPath}/js/aov-admin-error.js" defer></script>
 </head>

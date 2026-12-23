@@ -10,7 +10,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#121215">
   <meta name="robots" content="noindex, nofollow">
-  <title>${msg("aovAdminTitle")} · AOV Admin</title>
+  <title>${msg("aovAdminTitle")} · AthaHub Admin</title>
   <link rel="icon" href="${url.resourcesPath}/img/aov-mark.svg">
   <link rel="stylesheet" href="${url.resourcesPath}/css/aov-admin.css">
   <script type="importmap">{"imports":{"rfc4648":"${url.resourcesCommonPath}/vendor/rfc4648/rfc4648.js"}}</script>
@@ -24,7 +24,7 @@
     <section class="aov-admin-card" aria-labelledby="kc-page-title">
       <div class="aov-admin-brand">
         <img src="${url.resourcesPath}/img/aov-mark.svg" alt="" width="44" height="44">
-        <span class="aov-admin-wordmark"><b>AOV</b> <span>Admin</span></span>
+        <span class="aov-admin-wordmark"><b>AthaHub</b> <span>Admin</span></span>
       </div>
       <header class="aov-admin-header">
         <#if page == "login-otp">

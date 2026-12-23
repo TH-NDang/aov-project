@@ -348,37 +348,23 @@ input[type="submit"] {
   border-radius: 11px;
   object-fit: cover;
 }
+/* The wordmark of the apps: the brand in the product's ink, then the product's name in its accent. */
 .aov-wordmark {
   display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  align-items: baseline;
+  gap: 0.22em;
+  font-size: 22px;
+  line-height: 1;
+  white-space: nowrap;
 }
 .aov-wordmark b {
-  position: relative;
-  font-family: "Arial Black", Arial, sans-serif;
-  font-size: 26px;
-  font-weight: 900;
-  font-style: italic;
-  letter-spacing: -1.8px;
-  transform: skewX(-5deg);
-}
-.aov-wordmark b::after {
-  position: absolute;
-  right: 1px;
-  bottom: -1px;
-  left: 2px;
-  height: 2px;
-  background: var(--gold);
-  clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%);
-  content: "";
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 .aov-wordmark > span {
-  padding-top: 2px;
   color: var(--accent);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .aov-account-label {
   padding: 6px 9px;

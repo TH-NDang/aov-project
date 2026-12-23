@@ -1,6 +1,6 @@
 {
   "realm": "wikiaov",
-  "displayName": "WikiAOV (local)",
+  "displayName": "AthaHub (local)",
   "enabled": true,
   "registrationAllowed": true,
   "internationalizationEnabled": true,
@@ -223,7 +223,7 @@
     {
       "clientId": "aov-wiki",
       "fullScopeAllowed": false,
-      "name": "AOV Wiki",
+      "name": "AthaHub Wiki",
       "enabled": true,
       "publicClient": true,
       "standardFlowEnabled": true,
@@ -259,7 +259,7 @@
     {
       "clientId": "aov-stream",
       "fullScopeAllowed": false,
-      "name": "AOV Stream",
+      "name": "AthaHub Live",
       "enabled": true,
       "publicClient": true,
       "standardFlowEnabled": true,
