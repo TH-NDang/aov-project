@@ -115,10 +115,10 @@ test("breaking a tower breaks those before it, and raising it raises those behin
   assert.deepEqual([...pressTower(lanes, broken, "inner.red-mid")], ["outer.red-mid"])
 })
 
-test("waves set out every 33 seconds from 0:10 and every 30 seconds from 4:00", () => {
+test("waves set out every 33 seconds from 0:10, and every 30 from the first one after 4:00", () => {
   assert.deepEqual(departures(content, 9, 5), [])
   assert.deepEqual(departures(content, 80, 5), [76, 43, 10])
-  assert.deepEqual(departures(content, 275, 3), [270, 240, 208])
+  assert.deepEqual(departures(content, 275, 4), [271, 241, 208, 175])
 })
 
 test("a wave has two shooters at first, and from 4:00 one of them gives way to a crossbow", () => {
@@ -133,6 +133,11 @@ test("each lane a side has lost brings the other side one super minion a wave th
   assert.deepEqual(strongest(lanes, "BLUE", 600, lanesLost(lanes, "RED", 1)), { common: 1, enhanced: 0 })
   assert.deepEqual(strongest(lanes, "BLUE", 600, lanesLost(lanes, "RED", 2)), { common: 2, enhanced: 0 })
   assert.deepEqual(strongest(lanes, "RED", 600, lanesLost(lanes, "RED", 2)), { common: 0, enhanced: 0 })
+})
+
+test("a super minion takes the place of the one that breaks towers", () => {
+  const codes = waveOf(lanes, top, "BLUE", 600, lanesLost(lanes, "RED", 1)).map(({ code }) => code)
+  assert.deepEqual(codes, ["linh-sieu-cap", "linh-can-chien", "linh-danh-xa"])
 })
 
 test("with all three lanes lost the middle one gets the enhanced super minion", () => {
@@ -169,8 +174,16 @@ test("soldiers walk from their base to the front and stop there", () => {
   const [later] = blue(20)
   assert.ok(later.stride > early.stride)
   assert.equal(early.fighting, false)
-  const arrived = blue(10 + mid.length)
+  const arrived = blue(40)
   assert.ok(arrived.every(({ stride }) => stride < mid.length / 2))
+})
+
+test("the first waves meet at 0:32 in every lane, however long it is", () => {
+  const meets = (lane, seconds) => soldiersAt(content, [lane], seconds, standing).some(({ fighting }) => fighting)
+  for (const lane of lanes) {
+    assert.equal(meets(lane, 30), false)
+    assert.equal(meets(lane, 33), true)
+  }
 })
 
 test("both sides walk alike, so the lane mirrors itself", () => {

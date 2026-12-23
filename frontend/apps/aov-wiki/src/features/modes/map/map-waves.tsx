@@ -197,8 +197,8 @@ function Outcome({ battle: { lanes, fallen }, seconds }: Pick<WavesProps, "battl
     <span key={side}>
       <strong>
         {side === "BLUE"
-          ? text("Phe xanh mỗi đợt thêm", "Each blue wave adds")
-          : text("Phe đỏ mỗi đợt thêm", "Each red wave adds")}
+          ? text("Phe xanh mỗi đợt có", "Each blue wave has")
+          : text("Phe đỏ mỗi đợt có", "Each red wave has")}
       </strong>{" "}
       {[
         common && text(`${common} siêu cấp`, `${common} super`),

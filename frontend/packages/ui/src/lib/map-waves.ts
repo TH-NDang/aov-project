@@ -20,14 +20,20 @@ const CANNON = "phao-cong-thanh"
 const SUPER = "linh-sieu-cap"
 const GRAND = "linh-sieu-cap-cuong-hoa"
 
-/** How fast a wave walks from each time of the match on, in percent of the map a second. */
-const PACE: readonly (readonly [from: number, speed: number])[] = [
-  [0, 2.3],
-  [240, 2.45],
-  [480, 2.6],
-  [720, 2.75],
-  [900, 2.9],
+/**
+ * How long a wave takes from its base to the middle of its lane, from each time of the match on, in seconds. It is the
+ * same for every lane, so the soldiers of the longer side lanes walk faster (seen in training mode, 23/12/2026).
+ */
+const HALF_WAY: readonly (readonly [from: number, seconds: number])[] = [
+  [0, 20.3],
+  [240, 19],
+  [480, 18],
+  [720, 17],
+  [900, 16],
 ]
+
+/** How long after its time a wave steps onto the lane, in seconds. */
+const MUSTER = 2
 
 /** How far apart the soldiers of a wave walk, and how near the front its first one stops, in percent of the map. */
 const GAP = 1.7
@@ -137,7 +143,10 @@ export interface Rank {
   count: number
 }
 
-/** The wave a side sends down a lane at a time of the match, the first to meet the enemy first. */
+/**
+ * The wave a side sends down a lane at a time of the match, the first to meet the enemy first. The strongest soldier
+ * takes the place of the one that breaks towers.
+ */
 export function waveOf(
   lanes: readonly WaveLane[],
   lane: WaveLane,
@@ -150,19 +159,24 @@ export function waveOf(
     { code: MELEE, count: lane.middle && !late ? 2 : 1 },
     { code: RANGED, count: late ? 1 : 2 },
   ]
+  if (opened(lane, other(side), fallen)) {
+    const all = lanes.every((each) => opened(each, other(side), fallen))
+    return [{ code: all && lane.middle ? GRAND : SUPER, count: 1 }, ...ranks]
+  }
   if (late) ranks.push({ code: seconds >= 480 ? CANNON : CROSSBOW, count: 1 })
-  if (!opened(lane, other(side), fallen)) return ranks
-  const all = lanes.every((each) => opened(each, other(side), fallen))
-  return [{ code: all && lane.middle ? GRAND : SUPER, count: 1 }, ...ranks]
+  return ranks
 }
 
-/** The times waves set out up to a time of the match, the last first and no more than `most`. */
+/**
+ * The times waves set out up to a time of the match, the last first and no more than `most`: one after the other from
+ * the first on, and closer together from the first of them that brings a crossbow.
+ */
 export function departures(content: Pick<MapContent, "objects">, seconds: number, most: number): number[] {
   const timing = (code: string) => content.objects.find((object) => object.code === code)
   const first = timing(MELEE)?.firstSpawn?.seconds ?? 10
   const early = timing(MELEE)?.respawn?.seconds ?? 33
-  const late = timing(CROSSBOW)?.firstSpawn?.seconds ?? 240
   const often = timing(CROSSBOW)?.respawn?.seconds ?? 30
+  const late = first + Math.ceil(((timing(CROSSBOW)?.firstSpawn?.seconds ?? 240) - first) / early) * early
   const times: number[] = []
   const every = (from: number, to: number, step: number) => {
     for (let at = from + Math.floor((to - from) / step) * step; at >= from && times.length < most; at -= step)
@@ -173,18 +187,18 @@ export function departures(content: Pick<MapContent, "objects">, seconds: number
   return times
 }
 
-/** How long after a wave has set out the lanes are fullest: it stands in the middle one, the wave before in the others. */
-const FULLEST = 27
+/** How long after a wave has set out it stands and fights in every lane, in seconds. */
+const FIGHTS = 26
 
 /** A time near this one at which every lane shows its fight, for a clock too fast to follow a wave by. */
 export const steadyTime = (content: Pick<MapContent, "objects">, seconds: number) =>
-  (departures(content, seconds, 1)[0] ?? 0) + FULLEST
+  (departures(content, seconds, 1)[0] ?? 0) + FIGHTS
 
-/** How far a wave walks between two times of the match. */
+/** How far a wave walks between two times of the match, as a share of half its lane. */
 export function walked(from: number, to: number) {
-  return PACE.reduce((sum, [start, speed], index) => {
-    const end = PACE[index + 1]?.[0] ?? Infinity
-    return sum + Math.max(0, Math.min(to, end) - Math.max(from, start)) * speed
+  return HALF_WAY.reduce((sum, [start, seconds], index) => {
+    const end = HALF_WAY[index + 1]?.[0] ?? Infinity
+    return sum + Math.max(0, Math.min(to, end) - Math.max(from, start)) / seconds
   }, 0)
 }
 
@@ -233,10 +247,10 @@ export function soldiersAt(
         const wave = waveOf(lanes, lane, side, start, fallen).flatMap(({ code, count }) =>
           Array.from({ length: count }, () => code),
         )
-        const come = walked(start, seconds)
+        const come = (walked(start + MUSTER, seconds) * lane.length) / 2
         const way = side === "BLUE" ? front : lane.length - front
         // A wave fights from when it has come to the front; the side that holds the other down lives longer.
-        const fought = Math.max(0, come - way + REACH) / (walked(seconds - 1, seconds) || 1)
+        const fought = Math.max(0, come - way + REACH) / ((walked(seconds, seconds + 1) * lane.length) / 2)
         const lasts = ahead === side ? FIGHT * 1.35 : ahead ? FIGHT * 0.5 : FIGHT
         return wave.flatMap((code, index): Soldier[] => {
           const behind = REACH + index * GAP
