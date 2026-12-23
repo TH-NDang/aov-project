@@ -218,6 +218,7 @@ public final class MapGuideContentRules {
             }
             timing(checks, at + ".firstSpawn", object.firstSpawn());
             timing(checks, at + ".respawn", object.respawn());
+            timing(checks, at + ".leaves", object.leaves());
             sections(checks, at + ".sections", object.sections());
             if (object.change() != null) {
                 section(checks, at + ".change", object.change());

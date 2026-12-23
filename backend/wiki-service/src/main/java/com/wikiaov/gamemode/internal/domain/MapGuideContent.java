@@ -63,8 +63,9 @@ public record MapGuideContent(
      * @param family    code of the object this one is a form of (the dark Caesar of Caesar); forms have no marker of
      *                  their own and are shown with their family head
      * @param tags      the game's labels, such as the big monster or vision tags
+     * @param leaves    optional time at which it goes away by itself when nobody has taken it
      * @param change    the game's latest change note, shown under its changes switch
-          * @param positions where the object stands; empty for forms and for objects without a fixed place
+     * @param positions where the object stands; empty for forms and for objects without a fixed place
      * @param patrol    optional way the object and its forms walk from some time on, when they leave their places
      */
     public record MapObject(
@@ -79,6 +80,7 @@ public record MapGuideContent(
             String summary,
             Timing firstSpawn,
             Timing respawn,
+            Timing leaves,
             List<Section> sections,
             Section change,
             List<Spot> positions,

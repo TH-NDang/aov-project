@@ -214,6 +214,7 @@ function ObjectDetails({
   const picture = object.pictureAssetId ? images[object.pictureAssetId] : undefined
   const first = timeParts(timingText(object.firstSpawn))
   const again = timeParts(timingText(object.respawn))
+  const away = timeParts(timingText(object.leaves))
   const kind = text(...CATEGORY_NAMES[object.category])
   const tags = object.tags.filter((tag) => tag !== kind)
   const family = familyOf(content, object)
@@ -223,6 +224,7 @@ function ObjectDetails({
   const facts: { key: string; name: string; value: string | null | undefined; side?: string }[] = [
     { key: "first", name: text("Xuất hiện", "Spawns"), value: first.fact },
     { key: "again", name: text("Làm mới", "Respawns"), value: again.fact },
+    { key: "away", name: text("Tự rời đi", "Leaves"), value: away.fact },
     {
       key: "side",
       name: text("Phe", "Side"),
@@ -264,7 +266,7 @@ function ObjectDetails({
           ))}
         </dl>
       )}
-      {[first.note, again.note, family[0]?.patrol?.note].map(
+      {[first.note, again.note, away.note, family[0]?.patrol?.note].map(
         (note, index) =>
           note && (
             <p key={index} className="wiki-map-note">

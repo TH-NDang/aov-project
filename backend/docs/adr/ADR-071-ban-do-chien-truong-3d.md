@@ -26,7 +26,7 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - **Quái to đổi theo giờ trận.** Hang hiện con quái của thời điểm đang xem: dạng phút 8 thay dạng đầu trận, từ phút 15 là
   các boss ngẫu nhiên thay nhau hiện. Mô hình có hình cho từng dạng; kiểu ảnh trong game dùng ảnh tách nền của từng con
   (`relief.figures`), luôn quay mặt về người xem và đứng đúng chỗ chân trên bản đồ. Quái có `patrol` thì từ giờ đó đứng trên
-  đường đi tuần của nó thay vì trong hang.
+  đường đi tuần của nó thay vì trong hang. Quái có `leaves` thì hang trống từ giờ đó.
 - **Ảnh phủ là nội dung, không phải mã.** Bản đồ có thêm `relief`: tối đa hai ảnh chụp trong game (mỗi ảnh kèm ma trận
   máy ảnh 12 số) và một lưới độ cao một byte mỗi điểm, nén base64. Admin chọn tệp địa hình rồi tải ảnh; script đo góc máy
   và độ cao chạy ngoài ứng dụng. Ảnh thứ hai chụp từ phía đối diện, tô những mặt ảnh đầu không thấy.

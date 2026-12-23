@@ -327,6 +327,21 @@ test("a chosen monster takes its places whatever the time is", () => {
   assert.deepEqual(shown(900, pits.objects[1])[0], ["caesar", ["caesar-hac-am"], true])
 })
 
+test("a pit is empty from the time its monster goes away by itself until the next one comes", () => {
+  const leaving = {
+    ...pits,
+    objects: pits.objects.map((object) =>
+      object.code === "caesar-hac-am" ? { ...object, leaves: { seconds: 840 } } : object,
+    ),
+  }
+  const refs = (seconds, chosen) => standingAt(leaving, seconds, chosen).map(({ ref }) => ref)
+  assert.deepEqual(standingTimes(leaving), [120, 480, 840, 900])
+  assert.deepEqual(refs(839), ["caesar", "rong"])
+  assert.deepEqual(refs(840), ["rong"])
+  assert.deepEqual(refs(900), ["caesar-bao-chua.caesar", "caesar-bao-chua.rong"])
+  assert.deepEqual(refs(840, leaving.objects[1]), ["caesar", "rong"], "a reader looks at it")
+})
+
 test("monsters on patrol leave their pits for one place on their way", () => {
   const path = [
     { x: 0, y: 0 },

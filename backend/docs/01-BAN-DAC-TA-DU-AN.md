@@ -2723,6 +2723,8 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
 - Quái trong hang theo giờ trận (23/12/2026): ở mỗi vị trí, Wiki hiện quái to (`EPIC`) có giờ ra gần nhất trước thời điểm đang
   xem, ở dạng mới nhất của nó; nhiều vật thể cùng giờ ra ở cùng chỗ là một nhóm ngẫu nhiên, thay nhau hiện và mang tên
   “Boss ngẫu nhiên”.
+- Giờ tự rời đi (`leaves`, tùy chọn, 23/12/2026) của một đối tượng: cùng dạng với `firstSpawn` và `respawn`. Tới giờ đó mà
+  chưa ai hạ thì chỗ đứng của nó để trống cho tới khi con kế tiếp ra; thẻ ghi thêm dòng "Tự rời đi".
 - Đường đi tuần (`patrol`, tùy chọn, 23/12/2026) của một quái to đứng đầu nhóm dạng: `seconds` là lúc nó và các dạng của nó
   rời hang, `path` là 2–24 điểm từ chỗ bước ra, `note` là lời ghi trong thẻ. Từ lúc đó hai hang trống, bản đồ vẽ đường nét đứt
   có mũi tên hai đầu và đặt con quái trên đường ấy. Dạng khác không có `patrol` riêng.

@@ -153,6 +153,7 @@ export function emptyObject(category: Category): MapObject {
     summary: null,
     firstSpawn: null,
     respawn: null,
+    leaves: null,
     sections: [],
     change: null,
     positions: [],

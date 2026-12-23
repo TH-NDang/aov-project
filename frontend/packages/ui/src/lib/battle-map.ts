@@ -59,6 +59,8 @@ export interface MapObject {
   summary?: string | null
   firstSpawn?: MapTiming | null
   respawn?: MapTiming | null
+  /** When it goes away by itself, if nobody has taken it. */
+  leaves?: MapTiming | null
   sections: MapSection[]
   change?: MapSection | null
   positions: MapSpot[]
@@ -260,7 +262,7 @@ const ON_PATROL = 0.3
 
 /**
  * The big monsters of every place at a time of the match: a pit belongs to whichever of its objects came last, in the
- * latest form it has by then. Monsters on patrol by then have left their places empty and stand on their way. Without a
+ * latest form it has by then, and is empty once that form has gone away. Monsters on patrol by then have left their places empty and stand on their way. Without a
  * time each place shows what comes to it first. A chosen monster takes its places whatever the time is, so a reader
  * looking at a form sees it stand there.
  */
@@ -280,6 +282,7 @@ export function standingAt(content: MapContent, seconds: number | null, chosen?:
     const from = come.length ? Math.max(...come.map((comer) => comer.from)) : Math.min(...comers.map((c) => c.from))
     const there = wanted ? [wanted] : comers.filter((comer) => comer.from === from)
     const { marker } = there[0]!
+    const gone = (form: MapObject) => seconds != null && form.leaves?.seconds != null && form.leaves.seconds <= seconds
     const forms = there.filter((comer) => comer.marker === marker).map(({ form }) => form)
     const alone = { ...marker, stack: 0, stackSize: 1, forms }
     const { patrol } = marker.object
@@ -289,6 +292,7 @@ export function standingAt(content: MapContent, seconds: number | null, chosen?:
       const spot = { key: null, ...alongPath(patrol.path, ON_PATROL) }
       return [{ ...alone, ref: marker.object.code, spot, certain: true, patrol }]
     }
+    if (!wanted && forms.every(gone)) return []
     return [{ ...alone, certain: forms.length === 1 && (!!wanted || seconds == null || come.length > 0) }]
   })
 }
@@ -299,7 +303,7 @@ export const standingTimes = (content: MapContent) =>
     ...new Set(
       content.objects
         .filter((object) => object.category === "EPIC")
-        .flatMap((object) => [object.firstSpawn?.seconds, object.patrol?.seconds])
+        .flatMap((object) => [object.firstSpawn?.seconds, object.leaves?.seconds, object.patrol?.seconds])
         .filter((at) => at != null),
     ),
   ].sort((a, b) => a - b)

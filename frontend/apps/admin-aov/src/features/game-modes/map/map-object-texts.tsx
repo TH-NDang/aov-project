@@ -78,7 +78,7 @@ export function TimingFields({
   )
 }
 
-/** When the object appears and comes back, as a time the clock can use and the game's own words. */
+/** When the object appears, comes back and goes away by itself, as a time the clock can use and the game's own words. */
 export function ObjectTimings({ object, onChange }: { object: MapObject; onChange: (object: MapObject) => void }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
@@ -88,6 +88,7 @@ export function ObjectTimings({ object, onChange }: { object: MapObject; onChang
         onChange={(firstSpawn) => onChange({ ...object, firstSpawn })}
       />
       <TimingFields title="Làm mới" timing={object.respawn} onChange={(respawn) => onChange({ ...object, respawn })} />
+      <TimingFields title="Tự rời đi" timing={object.leaves} onChange={(leaves) => onChange({ ...object, leaves })} />
     </div>
   )
 }
