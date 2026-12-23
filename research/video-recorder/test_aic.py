@@ -234,5 +234,21 @@ class ArcanaTest(unittest.TestCase):
             self.assertEqual(max(scores, key=scores.get), n + 1)
 
 
+def reading(players, icons=0):
+    return {"players": [{"playerId": str(k)} for k in range(players)], "spells": [{}] * icons, "emblems": []}
+
+
+class BestBoardTest(unittest.TestCase):
+    def test_a_board_naming_few_players_is_another_board(self):
+        self.assertIsNone(aic.best_board([reading(1, 10), None], rosters=True))
+
+    def test_the_board_naming_more_players_is_the_one_on_screen(self):
+        many = reading(10)
+        self.assertIs(aic.best_board([reading(4, 10), many], rosters=True), many)
+
+    def test_without_rosters_a_board_is_judged_by_its_icons(self):
+        icons = reading(0, 8)
+        self.assertIs(aic.best_board([icons, reading(0, 2)], rosters=False), icons)
+
 if __name__ == "__main__":
     unittest.main()

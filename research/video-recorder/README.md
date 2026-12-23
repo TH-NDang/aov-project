@@ -152,6 +152,14 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   `KNOWN`, thiếu thì `PARTIAL`. Trong ván, bảng tuyển thủ nằm sát đáy hình, mỗi đội năm hàng theo đường: phép bổ trợ,
   phù hiệu chính, trang bị, tên và ảnh tướng ở giữa.
 
+- **Bảng trong ván của Đấu Trường Danh Vọng mùa Đông 2026** (`aic.py`: `DTDV_BOARD`, `DTDV_MIDDLE_BOARD`,
+  `DTDV_BIG_BOARD`): mùa này vẽ ba kiểu bảng tuyển thủ sát đáy hình qua các vòng, đọc như bảng AIC ở chỗ cố định của
+  từng kiểu. Từ năm 2026 bộ đọc thử mọi kiểu bảng và lấy kiểu đọc ra nhiều tuyển thủ nhất; khi đã biết đội hình hai đội,
+  kiểu nào chỉ khớp dưới 3 tên là bảng khác (các kiểu có thể vẽ ảnh tướng ở cùng chỗ). Chưa đủ 10 người thì đọc cả bảng
+  bên hông và giữ bên cho nhiều hơn. Kiểu bảng có ảnh tướng ở giữa không đọc phép bổ trợ (biểu tượng quá nhỏ, Trừng trị
+  bị lẫn với Dịch chuyển); kiểu bảng lớn chỉ đọc tên tuyển thủ (Trừng trị bị lẫn với Cấp cứu, Trói buộc với Đấu khí hay
+  Thần quang).
+
 - **Bảng ngọc Đấu Trường Danh Vọng** (`arcana_band.py`): từ nửa sau mùa Đông 2026, khoảng 20 đến 45 giây sau khi ván
   bắt đầu, một dải ở đáy hình hiện bảng ngọc của một đội rồi của đội kia, mỗi người một cột theo đường: ảnh tướng,
   đường, tên, rồi ba hàng đỏ, tím, xanh. Khung có dải được nhận ra nhờ phần nền giống nhau ở mọi dải
