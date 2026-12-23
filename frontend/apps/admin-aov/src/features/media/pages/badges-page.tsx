@@ -27,7 +27,6 @@ import { Page, PageHeader } from "@/components/page-header"
 import { SearchField } from "@/components/search-field"
 import { NativeSelect } from "@/components/native-select"
 import { hasRulesetChoice } from "@/lib/default-ruleset"
-import { FileTabs } from "../../files/file-tabs"
 import { PageActionsMenu } from "@/components/page-actions-menu"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useCollapseScrollAnchor } from "@/hooks/use-collapse-scroll-anchor"
@@ -89,7 +88,6 @@ export function BadgesPage({ request = backendRequest }: { request?: Request }) 
   return (
     <Page>
       <PageHeader
-        title="Quản lý tệp"
         search={
           <SearchField
             placement="header"
@@ -114,9 +112,7 @@ export function BadgesPage({ request = backendRequest }: { request?: Request }) 
             </PageActionsMenu>
           )
         }
-      >
-        <FileTabs current="badges" />
-      </PageHeader>
+      />
       <div className="flex flex-wrap items-center gap-2">
         {hasRulesetChoice(context.rulesets.data) && (
           <NativeSelect

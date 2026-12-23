@@ -1,5 +1,7 @@
+import { pageLink } from "@aov/ui/components/share-link"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../components/wiki-icon"
+import { WikiShareButton } from "../../components/wiki-share-button"
 import { useWikiText } from "../../context/wiki-context"
 import { BOARD_SLOTS, cellOf, ROW_NAMES } from "./auto-chess-model"
 import { BuilderEmblems, BuilderPool, BuilderSlot, BuilderTraits, EmblemDialog, PasteLineup } from "./builder-parts"
@@ -187,7 +189,7 @@ export function BuilderTab({
 /** The card's head: how many units the lineup holds, the way to view it, and adding, sharing, pasting and clearing. */
 function BuilderToolbar({ builder, compact }: { builder: Builder; compact: boolean }) {
   const text = useWikiText()
-  const { units, view, setView, full, setPicking, copied, copyLink, paste, setSelected, write, setPosting } = builder
+  const { units, view, setView, full, setPicking, shareUrl, paste, setSelected, write, setPosting } = builder
   return (
     <header className="wiki-guide-builder-card-head">
       <span className="wiki-guide-builder-count">
@@ -211,19 +213,11 @@ function BuilderToolbar({ builder, compact }: { builder: Builder; compact: boole
             <WikiIcon name="plus" size={18} />
           </button>
         )}
-        <button
-          type="button"
+        <WikiShareButton
           className="wiki-guide-lineup-icon-button"
-          aria-label={
-            copied ? text("Đã chép đường dẫn", "Link copied") : text("Chép đường dẫn chia sẻ", "Copy share link")
-          }
-          title={copied ? text("Đã chép đường dẫn", "Link copied") : text("Chép đường dẫn chia sẻ", "Copy share link")}
-          data-done={copied || undefined}
+          link={() => pageLink(shareUrl())}
           disabled={!units.length}
-          onClick={() => void copyLink()}
-        >
-          <WikiIcon name={copied ? "check" : "share"} size={18} />
-        </button>
+        />
         <button
           type="button"
           className="wiki-guide-lineup-icon-button"

@@ -8,6 +8,7 @@ import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-contex
 import { wikiReferencesQuery } from "../../lib/wiki-references"
 import {
   TRAIT_KIND_NAMES,
+  UNIT_COST_COLORS,
   type Blessing,
   type GuideContent,
   type ModeImage,
@@ -17,18 +18,8 @@ import {
 import type { PublicGuide } from "./mode-api"
 import "./guide-ui.css"
 
-/**
- * The game's price colors. They frame the game's own unit icons, so they are part of the artwork and stay here with the
- * other game colors rather than in the stylesheet.
- */
-const COST_COLOR: Record<number, string> = {
-  1: "#9aa4b2",
-  2: "#4fbf7a",
-  3: "#4f9be0",
-  4: "#b46cff",
-  5: "#f2b440",
-  6: "var(--aov-wiki-danger)",
-}
+/** The game's price colors (UNIT_COST_COLORS); a price above the game's five takes the Wiki's own warning color. */
+const COST_COLOR: Record<number, string> = { ...UNIT_COST_COLORS, 6: "var(--aov-wiki-danger)" }
 
 export const costStyle = (cost: number) => ({ "--cost-color": COST_COLOR[cost] ?? "#9aa4b2" }) as CSSProperties
 

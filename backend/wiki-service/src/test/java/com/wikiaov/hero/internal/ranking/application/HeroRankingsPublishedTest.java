@@ -90,10 +90,7 @@ class HeroRankingsPublishedTest {
 
     @Test
     void theBoardListsTheHeroesWithAReviewedValueInTheOrderOfTheRatesBoard() {
-        var airiTier = value(AIRI, RankingMetric.TIER, "0", false);
-        airiTier.setNumberValue(null);
-        airiTier.setTierValue("T1");
-        confirmed(airiTier, value(AIRI, RankingMetric.WIN_RATE, "51.2", false),
+        confirmed(value(AIRI, RankingMetric.WIN_RATE, "51.2", false),
                 value(AIRI, RankingMetric.BAN_RATE, "8", true), value(BUTTERFLY, RankingMetric.PICK_RATE, "4.4", false),
                 value(ZATA, RankingMetric.WIN_RATE, "49", true));
         listed(listedHero(AIRI, null), listedHero(ZATA, 1), listedHero(BUTTERFLY, 2));
@@ -105,10 +102,10 @@ class HeroRankingsPublishedTest {
         assertThat(board.snapshot().code()).isEqualTo("vn-elite-2026-11-11");
         assertThat(board.snapshot().heroes()).isEqualTo(3);
         assertThat(board.entries())
-                .extracting(entry -> entry.heroCode(), entry -> entry.tier(), entry -> entry.winRate(),
-                        entry -> entry.pickRate(), entry -> entry.banRate())
-                .containsExactly(tuple("butterfly", null, null, new BigDecimal("4.4"), null),
-                        tuple("airi", "T1", new BigDecimal("51.2"), null, null));
+                .extracting(entry -> entry.heroCode(), entry -> entry.winRate(), entry -> entry.pickRate(),
+                        entry -> entry.banRate())
+                .containsExactly(tuple("butterfly", null, new BigDecimal("4.4"), null),
+                        tuple("airi", new BigDecimal("51.2"), null, null));
     }
 
     @Test
@@ -125,7 +122,6 @@ class HeroRankingsPublishedTest {
         assertThat(board.entries()).singleElement().satisfies(entry -> {
             assertThat(entry.heroId()).isEqualTo(single.entry().heroId());
             assertThat(entry.heroCode()).isEqualTo(single.entry().heroCode());
-            assertThat(entry.tier()).isEqualTo(single.entry().tier());
             assertThat(entry.winRate()).isEqualTo(single.entry().winRate());
             assertThat(entry.pickRate()).isEqualTo(single.entry().pickRate());
             assertThat(entry.banRate()).isEqualTo(single.entry().banRate());

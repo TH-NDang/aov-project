@@ -46,10 +46,8 @@ function Desk({ actorKey, canWrite, canPublish }: { actorKey: string; canWrite: 
   })
   const rows = list.data?.pages.flatMap((slice) => slice.items) ?? []
   return (
-    <Page className="max-w-[1200px] gap-4">
+    <Page className="max-w-[1200px]">
       <PageHeader
-        title="Bài viết"
-        description="Gắn bài với tướng, đội, tuyển thủ, giải để trang của họ hiện bài."
         search={
           <SearchField
             placement="header"

@@ -47,6 +47,7 @@ import {
   type WarehouseKind,
 } from "../../lib/warehouse-types"
 import { WikiTip } from "../../components/wiki-tip"
+import { WikiShareButton } from "../../components/wiki-share-button"
 
 /** The panel shows the entry the address names, so its name is the page's h1; the section above is only context. */
 function PanelTitle(props: ComponentProps<"h1">) {
@@ -250,6 +251,8 @@ function DetailContent({
             contactHref={`/contact?assetId=${encodeURIComponent(artwork.assetId)}&versionId=${encodeURIComponent(artwork.currentVersion.versionId)}`}
           />
         )}
+        {/* The page's head describes the entry, with the card drawn of it (ADR-067). */}
+        {!editing && <WikiShareButton className="wiki-warehouse-detail-tool" />}
         {!editing && (
           <WikiTip title={ui("Đề xuất chỉnh sửa", "Suggest an edit")}>
             <button

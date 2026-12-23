@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { afterEach, test } from "node:test"
 import { act } from "react"
+import { MemoryRouter } from "react-router"
 import type { LiveChatMessage, LiveChatModeratedMessage } from "@aov/community-contracts"
 import { answerConfirm, button, click, render, type, waitFor, withDom } from "./fixtures/dom"
 
@@ -42,7 +43,11 @@ const text = () => document.body.textContent ?? ""
 test("a reader who cannot publish is told why instead of seeing the rooms", async () => {
   allowed(["tournament:read"])
   liveChatApi.followed = async () => assert.fail("rooms are not asked for")
-  await render(<LiveChatModeration />)
+  await render(
+    <MemoryRouter>
+      <LiveChatModeration />
+    </MemoryRouter>,
+  )
   await waitFor(() => text().includes("Bạn cần quyền duyệt nội dung"), "the refusal shows")
 })
 
@@ -65,7 +70,11 @@ test("a moderator opens a followed room, hides a message and mutes its writer af
     calls.push(`mute ${id} ${hours} ${reason}`)
     return { until: null }
   }
-  await render(<LiveChatModeration />)
+  await render(
+    <MemoryRouter>
+      <LiveChatModeration />
+    </MemoryRouter>,
+  )
 
   await click(await waitFor(() => button(VIDEO)), "the followed room")
   const list = await waitFor(() => document.querySelector("ol"), "the room's messages show")
@@ -127,7 +136,11 @@ test("a typed link opens its room, and a muted writer can be let back", async ()
     calls.push(`mute ${id} ${hours}`)
     return { until: null }
   }
-  await render(<LiveChatModeration />)
+  await render(
+    <MemoryRouter>
+      <LiveChatModeration />
+    </MemoryRouter>,
+  )
   await waitFor(() => text().includes("Chưa có phòng nào đang mở"), "no room is followed")
 
   const field = document.querySelector<HTMLInputElement>('input[aria-label="Link hoặc mã video YouTube"]')

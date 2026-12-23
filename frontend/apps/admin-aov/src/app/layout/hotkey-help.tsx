@@ -15,7 +15,7 @@ const COMMON_KEYS: Hotkey[] = [
   { keys: ["Ctrl / ⌘", "/"], action: "Mở / đóng bảng phím tắt", context: "Khi không đang nhập nội dung." },
   { keys: ["Ctrl / ⌘", "K"], action: "Tìm trang và dữ liệu" },
   { keys: ["/"], action: "Tìm trong trang đang xem", context: "Trang có ô tìm kiếm; Esc để xóa." },
-  { keys: ["Ctrl / ⌘", "B"], action: "Thu gọn / mở danh sách trang" },
+  { keys: ["Ctrl / ⌘", "B"], action: "Thu gọn / mở rộng menu" },
   { keys: ["Esc"], action: "Đóng popup hoặc drawer" },
 ]
 
@@ -78,6 +78,19 @@ export function HotkeyHelp({
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [enabled, open, onOpenChange])
   const pageKeys: Hotkey[] = []
+  if (pathname === "/")
+    pageKeys.push(
+      { keys: ["↑", "↓"], action: "Mở việc trước / việc sau" },
+      { keys: ["Enter"], action: "Làm xong việc đang mở", context: "Nút chính ở cuối khung bên phải." },
+      { keys: ["X"], action: "Bỏ qua hoặc để sau" },
+      { keys: ["Space"], action: "Chọn nhiều việc", context: "Ở Video và Ngày ra mắt." },
+      { keys: ["Ctrl / ⌘", "Z"], action: "Hoàn tác việc vừa làm" },
+    )
+  if (pathname === "/game-configuration")
+    pageKeys.push(
+      { keys: ["Ctrl / ⌘", "Enter"], action: "Lưu tướng đang mở, sang tướng sau", context: "Cả khi đang gõ." },
+      { keys: ["↑", "↓"], action: "Mở tướng trước / tướng sau", context: "Khi không đang nhập nội dung." },
+    )
   if (pathname === "/items")
     pageKeys.push({
       keys: ["Ctrl / ⌘", "Z"],

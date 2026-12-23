@@ -1,8 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useParams } from "react-router"
-import { WayBackLink } from "@/components/way-back-link"
-import { ArrowDown, ArrowLeft, ArrowUp, Copy, Eye, ListPlus, Pencil, Plus, Trash2, Upload } from "lucide-react"
+import { ArrowDown, ArrowUp, Copy, Eye, ListPlus, Pencil, Plus, Trash2, Upload } from "lucide-react"
 import { Badge } from "@aov/ui/components/badge"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { Button } from "@aov/ui/components/button"
@@ -104,11 +103,9 @@ export function GameModeEditorPage() {
     <Page>
       <PageHeader
         title={content.name || data.code}
+        back={{ to: "/game-modes", title: "Chế độ chơi" }}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <WayBackLink to="/game-modes" className="inline-flex items-center gap-1">
-              <ArrowLeft className="size-4" /> Chế độ chơi
-            </WayBackLink>
             <span>{data.code}</span>
             <Badge variant={draft ? "default" : "secondary"}>
               {draft ? `Nháp v${data.revision.version}` : "Đã xuất bản"}

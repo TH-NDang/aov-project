@@ -13,7 +13,6 @@ import { errorMessage } from "@/lib/api/errors"
 import { hasRulesetChoice } from "@/lib/default-ruleset"
 import type { Request } from "@/lib/api/publishing-api"
 import type { MediaRole } from "@/lib/hero-types"
-import { FileTabs } from "../../files/file-tabs"
 import { useContentLocale } from "../../publishing/api/publication-overview"
 import { characterImageKeys, createCharacterImageApi, type CharacterImageEntry } from "../api/character-image-api"
 import { useImageContext } from "../components/characters/character-image-context"
@@ -50,7 +49,6 @@ export function HeroImagesPage({ request = backendRequest }: { request?: Request
   return (
     <Page>
       <PageHeader
-        title="Quản lý tệp"
         search={
           <SearchField
             placement="header"
@@ -72,9 +70,7 @@ export function HeroImagesPage({ request = backendRequest }: { request?: Request
             <RefreshCw aria-hidden className={images.isFetching ? "motion-safe:animate-spin" : undefined} />
           </Button>
         }
-      >
-        <FileTabs current="heroes" />
-      </PageHeader>
+      />
       <div className="flex flex-wrap items-center gap-2">
         {hasRulesetChoice(context.rulesets.data) && (
           <NativeSelect

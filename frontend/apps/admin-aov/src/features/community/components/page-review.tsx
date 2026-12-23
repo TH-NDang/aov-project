@@ -5,6 +5,7 @@ import type { CommunityReport, PageClaim } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { Textarea } from "@aov/ui/components/textarea"
 import { Page, PageHeader } from "@/components/page-header"
+import { useSearchParam } from "@/hooks/use-search-param"
 import { AccessGate } from "@/features/esports/pages/esports-shell"
 import { pageApi, pageError, pageKeys } from "../api/page-api"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
@@ -26,7 +27,8 @@ export function PageReview() {
   )
 }
 function Review({ actorKey }: { actorKey: string }) {
-  const [tab, setTab] = useState("claims")
+  const [view] = useSearchParam("view")
+  const tab = view === "reports" ? "reports" : "claims"
   const claims = useInfiniteQuery({
     queryKey: pageKeys.claims(actorKey),
     initialPageParam: 0,
@@ -45,16 +47,8 @@ function Review({ actorKey }: { actorKey: string }) {
   const claimRows = claims.data?.pages.flatMap((page) => page.items) ?? []
   const reportRows = reports.data?.pages.flatMap((page) => page.items) ?? []
   return (
-    <Page className="mx-auto w-full max-w-[1100px] gap-5">
-      <PageHeader title="Yêu cầu & kiểm duyệt" />
-      <div className="flex gap-2">
-        <Button variant={tab === "claims" ? "secondary" : "ghost"} onClick={() => setTab("claims")}>
-          Nhận quyền quản lý
-        </Button>
-        <Button variant={tab === "reports" ? "secondary" : "ghost"} onClick={() => setTab("reports")}>
-          Báo cáo nội dung
-        </Button>
-      </div>
+    <Page className="max-w-[1200px]">
+      <PageHeader />
       {active.isPending ? (
         <p className="type-body">Đang tải…</p>
       ) : active.isLoadingError ? (
@@ -63,8 +57,9 @@ function Review({ actorKey }: { actorKey: string }) {
         </p>
       ) : !(tab === "claims" ? claimRows : reportRows).length ? (
         <div className="rounded-xl border py-16 text-center">
-          <h2 className="type-section-title">Không có yêu cầu chờ xử lý</h2>
-          <p className="type-meta mt-2">Các yêu cầu mới sẽ xuất hiện tại đây.</p>
+          <h2 className="type-section-title">
+            {tab === "claims" ? "Không có yêu cầu chờ xử lý" : "Không có báo cáo chờ xử lý"}
+          </h2>
         </div>
       ) : tab === "claims" ? (
         claimRows.map((entry) => <ReviewCard key={entry.id} claim={entry} />)

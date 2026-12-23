@@ -1,46 +1,36 @@
 import type { RefObject } from "react"
-import { Link, useLocation } from "react-router"
-import { ChevronRight, LogOut } from "lucide-react"
+import { Link } from "react-router"
+import { ChevronRight, LayoutGrid, LogOut } from "lucide-react"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@aov/ui/components/drawer"
 import { AovNavIcon } from "@/app/aov-nav-icon"
-import { activeNavItem, type NavArea, type NavItem } from "@/app/nav"
-import { NavIcon } from "@/app/nav-icon"
+import type { NavPage } from "@/app/nav"
 import { logout } from "@/app/auth/session"
 import { useTheme } from "@/app/theme"
 import { useAttentionCounts } from "../use-attention-counts"
 import { AccountAvatar, IconCredit, THEME_CHOICES, useAccount } from "../user-menu"
 import { useAdminNav } from "./admin-nav"
-import { useAreaGroups } from "./area-pages"
-import { areaCount, type NavCounts } from "./nav-model"
 import { useBarHidden } from "./use-bar-hidden"
 import "./admin-nav.css"
 
-function Tile({ item, counts, onNavigate }: { item: NavItem; counts: NavCounts; onNavigate: () => void }) {
-  const { pathname } = useLocation()
-  const active = activeNavItem(pathname)?.to === item.to
-  const count = item.badge ? counts[item.badge] : undefined
+function Tile({ page, count, onNavigate }: { page: NavPage; count?: number; onNavigate: () => void }) {
+  const { current } = useAdminNav()
   return (
     <li>
       <Link
-        to={item.to}
+        to={page.to}
         className="adm-tile"
-        aria-current={active ? "page" : undefined}
-        data-soon={item.soon || undefined}
+        aria-current={current?.title === page.title ? "page" : undefined}
         onClick={onNavigate}
       >
-        <NavIcon item={item} className="size-7.5" />
-        <span className="adm-tile-title">{item.title}</span>
-        {item.soon ? (
-          <span className="adm-tile-note">Sắp có</span>
-        ) : count ? (
-          <span className="adm-tile-count">{count}</span>
-        ) : null}
+        <AovNavIcon name={page.icon} className="size-7" />
+        {page.title}
+        {!!count && <span className="adm-tile-count">{count}</span>}
       </Link>
     </li>
   )
 }
 
-/** Phones keep the account here, since they have no rail for it. */
+/** Phones keep the account here, since they have no menu at the side for it. */
 function AccountTiles({ onNavigate }: { onNavigate: () => void }) {
   const { displayName } = useAccount()
   const { theme, setTheme } = useTheme()
@@ -72,75 +62,78 @@ function AccountTiles({ onNavigate }: { onNavigate: () => void }) {
   )
 }
 
-function AreaSheet({ area, onNavigate }: { area: NavArea; onNavigate: () => void }) {
+function AllPages({ onNavigate }: { onNavigate: () => void }) {
+  const { groups } = useAdminNav()
   const counts = useAttentionCounts()
-  const groups = useAreaGroups(area)
   return (
     <div className="adm-sheet">
-      <div className="adm-sheet-head">
-        <span className="adm-sheet-socket">
-          <AovNavIcon name={area.icon} className="size-6.5" />
-        </span>
-        <DrawerTitle className="type-section-title">{area.title}</DrawerTitle>
-        <DrawerDescription className="sr-only">Các trang của {area.title}</DrawerDescription>
-      </div>
+      <DrawerTitle className="sr-only">Tất cả trang</DrawerTitle>
+      <DrawerDescription className="sr-only">Mọi trang của Admin và tài khoản</DrawerDescription>
       {groups.map((group) => (
-        <section key={group.key} className="adm-sheet-group" aria-label={group.title ?? area.title}>
+        <section key={group.title ?? "first"} className="adm-sheet-group" aria-label={group.title}>
           {group.title && <h3 className="adm-nav-heading">{group.title}</h3>}
           <ul className="adm-tiles">
-            {group.items.map((item) => (
-              <Tile key={item.to} item={item} counts={counts} onNavigate={onNavigate} />
+            {group.pages.map((page) => (
+              <Tile key={page.title} page={page} count={page.badge && counts[page.badge]} onNavigate={onNavigate} />
             ))}
           </ul>
         </section>
       ))}
-      {area.key === "system" && <AccountTiles onNavigate={onNavigate} />}
+      <AccountTiles onNavigate={onNavigate} />
     </div>
   )
 }
 
 /**
- * Compact screens: the five areas along the bottom, within reach of the thumb. Each opens its pages as a sheet of tiles
+ * Compact screens: the pages used most along the bottom, one tap away, and all pages behind the last button as a sheet
  * that closes when dragged down or tapped outside. The bar slides away while the page is read downwards and comes
  * back after a short scroll up.
  */
 export function NavTabBar({ content }: { content: RefObject<HTMLElement | null> }) {
-  const { areas, current, floating, setFloating } = useAdminNav()
+  const { groups, current, overlay, setOverlay } = useAdminNav()
   const counts = useAttentionCounts()
-  const open = areas.find((area) => area.key === floating)
-  const close = () => setFloating(null)
   const bar = useBarHidden(content, true)
+  const pages = groups.flatMap((group) => group.pages).filter((page) => page.phone)
+  const elsewhere = !pages.some((page) => page.title === current?.title)
   return (
     <>
       <nav
         className="adm-tabbar"
-        aria-label="Khu vực quản trị"
-        data-hidden={(bar.hidden && !open) || undefined}
-        style={{ gridTemplateColumns: `repeat(${areas.length}, 1fr)` }}
+        aria-label="Trang Admin"
+        data-hidden={(bar.hidden && !overlay) || undefined}
+        style={{ gridTemplateColumns: `repeat(${pages.length + 1}, 1fr)` }}
         onFocus={bar.show}
       >
-        {areas.map((area) => {
-          const count = areaCount(area, counts)
+        {pages.map((page) => {
+          const count = page.badge && counts[page.badge]
           return (
-            <button
-              key={area.key}
-              type="button"
+            <Link
+              key={page.title}
+              to={page.to}
               className="adm-tab"
-              data-current={current?.key === area.key || undefined}
-              aria-expanded={floating === area.key}
-              aria-label={count ? `${area.title}, ${count} mục mới` : area.title}
-              onClick={() => setFloating(floating === area.key ? null : area.key)}
+              aria-current={current?.title === page.title ? "page" : undefined}
+              aria-label={count ? `${page.title}, ${count} bài mới` : page.title}
             >
-              <AovNavIcon name={area.icon} className="size-6.5" />
-              <span>{area.short ?? area.title}</span>
+              <AovNavIcon name={page.icon} className="size-6" />
+              <span>{page.title}</span>
               {!!count && <span className="adm-tab-count">{count}</span>}
-            </button>
+            </Link>
           )
         })}
+        <button
+          type="button"
+          className="adm-tab"
+          data-current={elsewhere || undefined}
+          aria-expanded={overlay}
+          onClick={() => setOverlay(!overlay)}
+        >
+          <LayoutGrid aria-hidden="true" className="size-6" />
+          <span>Tất cả</span>
+        </button>
       </nav>
-      <Drawer open={!!open} onOpenChange={(next) => !next && close()}>
+      <Drawer open={overlay} onOpenChange={setOverlay}>
         <DrawerContent className="adm-sheet-content">
-          {open && <AreaSheet area={open} onNavigate={close} />}
+          <AllPages onNavigate={() => setOverlay(false)} />
         </DrawerContent>
       </Drawer>
     </>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { heroTraitIcons } from "@aov/ui/components/hero-trait-icons"
@@ -6,35 +6,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/publ
 import { heroTraitInfo } from "@aov/ui/lib/hero-traits"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiImage } from "../../../components/wiki-image"
-import { heroCatalogQuery, heroTraitIndexQuery, type HeroMedia } from "../../../lib/hero-api"
-import { heroFormPath } from "../../../lib/hero-forms"
+import { heroTraitIndexQuery } from "../../../lib/hero-api"
+import { useHeroLinks, type HeroLink } from "../../../lib/use-hero-links"
 import { alphabetical } from "../model/hero-trait-list"
 import "./hero-trait-heroes.css"
-
-export interface HeroLink {
-  name: string
-  path: string
-  head?: HeroMedia
-}
-
-/** Every hero and form readers can open, by id, so lists of other heroes can name and link them. */
-export function useHeroLinks() {
-  const scope = useWikiContext()
-  const catalog = useQuery(heroCatalogQuery(scope))
-  return useMemo(() => {
-    const links = new Map<string, HeroLink>()
-    for (const hero of catalog.data?.items ?? []) {
-      links.set(hero.id, { name: hero.name, path: `/hero/${hero.code}`, head: hero.head })
-      for (const form of hero.forms ?? [])
-        links.set(form.id, {
-          name: form.name,
-          path: heroFormPath(hero.code, form.formKey, hero.forms),
-          head: form.head ?? hero.head,
-        })
-    }
-    return links
-  }, [catalog.data])
-}
 
 function HeroHead({ link }: { link: HeroLink | undefined }) {
   const image = link?.head?.currentVersion?.url

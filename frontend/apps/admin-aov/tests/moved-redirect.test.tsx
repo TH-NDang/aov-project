@@ -10,7 +10,7 @@ test("an old address keeps its query and hash when it sends the reader to the mo
   const router = createMemoryRouter(
     [
       { path: "/image-management", element: <MovedRedirect to="/files" /> },
-      { path: "/files", element: <h1>Quản lý tệp</h1> },
+      { path: "/files", element: <h1>Ảnh và tệp</h1> },
     ],
     { initialEntries: ["/image-management?asset=a-1&tab=images#credit"] },
   )
@@ -39,4 +39,21 @@ test("an old page that became part of another lands on that part", async () => {
   await waitFor(() => router.state.location.pathname === "/account")
   assert.equal(router.state.location.hash, "#cai-dat")
   assert.equal(router.state.historyAction, "REPLACE", "Back does not return to the old address")
+})
+
+test("an old page that became one queue of another opens it, whatever else its address asked for", async () => {
+  const { createMemoryRouter, RouterProvider } = await import("react-router")
+  const { MovedRedirect } = await import("../src/app/moved-redirect")
+  const router = createMemoryRouter(
+    [
+      { path: "/link-review", element: <MovedRedirect to="/?queue=names" /> },
+      { path: "/", element: <h1>Hôm nay</h1> },
+    ],
+    { initialEntries: ["/link-review?kind=GAME_MVP"] },
+  )
+
+  await render(<RouterProvider router={router} />)
+
+  await waitFor(() => router.state.location.pathname === "/")
+  assert.equal(router.state.location.search, "?queue=names&kind=GAME_MVP")
 })

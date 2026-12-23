@@ -81,7 +81,7 @@ Trang quản trị cho biên tập viên, style mặc định của shadcn/ui, m
 
 | Trang | Đường dẫn | Từ mô phỏng | Phần nâng cao |
 |---|---|---|---|
-| Bảng điều khiển | `/` | `index.html` | Thẻ số liệu, độ phủ dữ liệu, danh sách việc cần xử lý dẫn tới đúng bộ lọc, biểu đồ trang bị theo nhóm, nhật ký thao tác |
+| Hôm nay | `/` | — | Việc đang chờ làm tại chỗ: bài cập nhật, video, ngày ra mắt, nối tên; bàn phím (↑ ↓, Enter, X, Space, Ctrl Z), hoàn tác; việc khác dẫn tới đúng trang |
 | Tướng | `/publishing`, `/publishing/:heroId` | — | Danh mục backend, bản nháp, kỹ năng, bản dịch, lịch sử và so sánh theo mùa/patch |
 | Trang phục của tướng | `/publishing/:heroId?tab=skins` | — | Quản lý trong phiên bản của từng tướng; không còn trang danh sách riêng |
 | Portrait | `/portraits` | `Xem-portrait.html`, `Quan-ly-portrait.html` | Tab có đếm số, gợi ý ghép kèm % khớp, xem trước các bước sẽ thực hiện, Lưu & ảnh tiếp (Ctrl+Enter / Ctrl+Shift+Enter) |
@@ -96,7 +96,7 @@ Thêm: tìm kiếm toàn cục Ctrl+K (không phân biệt dấu), giao diện s
 
 Danh mục tướng, phiên bản, bản dịch, trang phục của từng tướng và media đã upload đọc từ backend `wiki-service`. Các đường dẫn cũ `/heroes`, `/heroes/:slug`, `/skins` và `/reference/skins` chuyển về `/publishing`; mã tướng trong tài nguyên không được xem là UUID backend.
 
-Admin không còn đọc thư mục `resources/` (ADR-030). Ảnh công khai là Media. Ảnh đối chứng và dữ liệu nhập nằm trong **Quản lý tệp › Tệp nguồn**, đọc qua link ký sẵn nên bản build cũng dùng được. Hộp tìm Ctrl-K lấy trang bị và phù hiệu từ kho backend.
+Admin không còn đọc thư mục `resources/` (ADR-030). Ảnh công khai là Media. Ảnh đối chứng và dữ liệu nhập nằm trong **Ảnh và tệp › Tệp nguồn**, đọc qua link ký sẵn nên bản build cũng dùng được. Hộp tìm Ctrl-K lấy trang bị và phù hiệu từ kho backend.
 
 Script hoặc test cần bản cục bộ thì kéo bộ tệp nguồn về đúng chỗ cũ, ví dụ trong `apps/admin-aov`:
 
@@ -109,7 +109,7 @@ pnpm sources:sync pull --collection lien-quan-v3-data --to ../../../resources/Li
 ```text
 app/          router, providers, theme, layout (sidebar phải, header, command menu)
 components/   data-table, master-detail, media-image, image-lightbox, picker dùng chung
-features/     dashboard, heroes, skins, portraits, media, items, enchantments, placeholders
+features/     today, heroes, skins, portraits, media, items, enchantments, placeholders
 lib/api/      types, AdminApi, adapter dữ liệu mẫu, ApiError
 lib/domain/   quy tắc nghiệp vụ: kiểm tra danh mục trang bị, chuyển portrait
 ```

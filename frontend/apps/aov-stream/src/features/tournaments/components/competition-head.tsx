@@ -102,7 +102,11 @@ export function CompetitionHead({
             )}
             <div className="tn-head-name">
               <h1>{brief ? short : tournament.name}</h1>
-              {compact ? actions : <SeasonSwitch view={view} bare />}
+              {compact ? (
+                actions && <div className="tn-head-actions">{actions}</div>
+              ) : (
+                <SeasonSwitch view={view} bare />
+              )}
             </div>
             {brief && <p className="tn-head-whole">{tournament.name}</p>}
             <div className="tn-head-facts">

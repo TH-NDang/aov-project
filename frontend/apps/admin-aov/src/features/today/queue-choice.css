@@ -1,0 +1,44 @@
+/* One answer out of a few, each a row wide enough for a thumb; only the chosen one takes the accent. */
+.tdy-choices {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.tdy-choices > legend {
+  margin-bottom: 0.5rem;
+  color: var(--muted-foreground);
+}
+
+.tdy-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--aov-radius-control);
+  padding: 0.5rem 0.75rem;
+}
+
+label.tdy-choice {
+  cursor: pointer;
+}
+
+.tdy-choice:hover {
+  background: var(--card);
+}
+
+.tdy-choice[data-checked] {
+  border-color: var(--primary);
+}
+
+.tdy-choice > input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--primary);
+}
+
+.tdy-choice > select {
+  flex: 1 1 auto;
+}

@@ -3,9 +3,10 @@ out/stats.
 
 The screen comes a while after the game ends: at once on some broadcasts, after a replay of the last fight or a talk on
 others. Key frames from just before the end until UNTIL seconds after it are looked at for the screen's words in the
-middle of the picture; once the screen shows, its frames are read whole and in tiles, kept, and settled together. The
-games of one video come one after another on one broadcast, so the next game is looked at from a little before where
-the screen of the one before came.
+middle of the picture, or for the banner of a broadcast's own table at the top; once the screen shows, its frames are
+read whole and in tiles, kept, and settled together. A table shows its numbers on two pages, so its frames are read
+until both have shown. The games of one video come one after another on one broadcast, so the next game is looked at
+from a little before where the screen of the one before came.
 
 Usage: python run_stats.py <video> [--games=id,id] [--again]
        python run_stats.py --kept [--games=id,id]   reads the kept frames again, without fetching
@@ -42,19 +43,25 @@ FRAMES = os.path.join(OUT, "frames")
 # five or six seconds apart). Once the screen was seen, AFTER frames without it end the look; READ frames of it are
 # read at most. A later game of the video is first looked at from EARLIER seconds before where the last screen came.
 FROM, UNTIL, STEP, AFTER, READ, EARLIER = -10, 480, 5, 2, 4, 40
-# Where the words of the 2026 screens stand on a 1920 by 1080 frame: x from, y from, x to, y to.
+# Where the words of the 2026 screens stand on a 1920 by 1080 frame: x from, y from, x to, y to; and the banner of a
+# broadcast's table (VICTORY and DEFEAT).
 WORDS = (760, 260, 1640, 1000)
+BANNER = (200, 100, 1720, 200)
 # Seconds between two games, to go easy on YouTube.
 PAUSE = 5
 
 log = run_build.log
 
 
+def _half(frame: np.ndarray, area: tuple[int, int, int, int]) -> np.ndarray:
+    x0, y0, x1, y1 = area
+    return cv2.resize(frame[y0:y1, x0:x1], None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+
+
 def shows_screen(text: run_unread.TextReader, frame: np.ndarray) -> bool:
-    """Whether the frame shows a stats screen: its words, read on the middle of the frame at half size."""
-    x0, y0, x1, y1 = WORDS
-    small = cv2.resize(frame[y0:y1, x0:x1], None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
-    return end_stats.is_screen(text.lines(small))
+    """Whether the frame shows a stats screen: its words, read on the middle of the frame at half size, or the banner
+    of a table at the top."""
+    return end_stats.is_screen(text.lines(_half(frame, WORDS))) or end_stats.is_banner(text.lines(_half(frame, BANNER)))
 
 
 def tiled(text: run_unread.TextReader, frame: np.ndarray) -> list:
@@ -71,32 +78,34 @@ def tiled(text: run_unread.TextReader, frame: np.ndarray) -> list:
 
 def look(text: run_unread.TextReader, game: dict, frames) -> dict:
     """Reads the stats screen on frames (second, frame, lines) of a game, keeping the frames that show it and their
-    lines. A frame kept before comes with its lines, and was a screen."""
+    lines. A frame kept before comes with its lines. Only a frame that reads as a screen counts as one: READ of them,
+    and more until every page of a table has shown, twice as many at most."""
     content = game["content"]
     seated = {s["side"]: [p["playerId"] for p in s.get("participants") or [] if p.get("playerId")]
               for s in content.get("sides") or []}
     screen = end_stats.Screen(run_unread.people_by_side(content, games.roster(game["id"])), seated)
     kept, seen, without, first = os.path.join(FRAMES, game["id"]), 0, 0, None
     for t, f, lines in frames:
-        if lines is None and not shows_screen(text, f):
+        reading = None
+        if lines is not None or shows_screen(text, f):
+            if lines is None:
+                lines = tiled(text, f)
+                os.makedirs(kept, exist_ok=True)
+                cv2.imwrite(os.path.join(kept, f"{t:.1f}.jpg"), f, [cv2.IMWRITE_JPEG_QUALITY, 92])
+                with open(os.path.join(kept, f"{t:.1f}.lines.json"), "w", encoding="utf-8") as handle:
+                    json.dump([{"text": l.text, "box": [round(float(v)) for v in l.box],
+                                "confidence": round(l.confidence, 2)} for l in lines], handle, ensure_ascii=False)
+            reading = end_stats.read(lines)
+        if not reading:
             without += 1
             if seen and without >= AFTER:
                 break
             continue
         without, seen, first = 0, seen + 1, first if first is not None else t
-        if lines is None:
-            lines = tiled(text, f)
-            os.makedirs(kept, exist_ok=True)
-            cv2.imwrite(os.path.join(kept, f"{t:.1f}.jpg"), f, [cv2.IMWRITE_JPEG_QUALITY, 92])
-            with open(os.path.join(kept, f"{t:.1f}.lines.json"), "w", encoding="utf-8") as handle:
-                json.dump([{"text": l.text, "box": [round(float(v)) for v in l.box], "confidence": round(l.confidence, 2)}
-                           for l in lines], handle, ensure_ascii=False)
-        reading = end_stats.read(lines)
-        if reading:
-            screen.add(reading)
-        if seen >= READ:
+        screen.add(reading)
+        if seen >= READ and screen.whole() or seen >= 2 * READ:
             break
-    return {"frames": seen, "screenAt": first, **screen.result(), "layout": end_stats.NAME}
+    return {"frames": seen, "screenAt": first, **screen.result()}
 
 
 def kept_frames(game_id: str):

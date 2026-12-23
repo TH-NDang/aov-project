@@ -1,7 +1,6 @@
 import { LocalTime } from "@aov/ui/components/local-time"
 import { useState } from "react"
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
-import { Link } from "react-router"
 import { Button } from "@aov/ui/components/button"
 import { Page, PageHeader } from "@/components/page-header"
 import { backendRequest, getSession } from "@/app/auth/session"
@@ -52,15 +51,8 @@ export function MediaContactPage() {
     }
   }
   return (
-    <Page>
-      <PageHeader
-        title="Góp ý Wiki & liên hệ về ảnh"
-        actions={
-          <Button variant="outline" asChild>
-            <Link to="/files">Kho ảnh</Link>
-          </Button>
-        }
-      />
+    <Page className="max-w-[1200px]">
+      <PageHeader />
       {!allowed ? (
         <p>Bạn cần quyền quản lý ảnh để xem thông tin liên hệ.</p>
       ) : (

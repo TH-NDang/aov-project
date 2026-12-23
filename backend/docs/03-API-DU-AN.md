@@ -4022,10 +4022,10 @@ mọi lần chụp đã xác nhận. Bộ không có ngọc trả `arcanaPageId:
 thắng, ghi chú hay ảnh dẫn chứng.
 Tướng không có lần chụp xác nhận nào trả `sources: []`. Tên và icon lấy từ `reference-catalog` theo UUID.
 
-## Thống kê đấu hạng (ADR-025)
+## Thống kê đấu hạng (ADR-025, ADR-068)
 
-API admin ở mục này; người đọc xem bản chụp đã xác nhận qua `GET /heroes/{heroId}/ranking` và
-`GET /hero-rankings` ở mục Đánh giá tướng.
+API admin ở mục này; người đọc xem bản chụp đã xác nhận qua `GET /heroes/{heroId}/ranking`,
+`GET /hero-rankings`, `GET /hero-ranking-series` và `GET /heroes/{heroId}/ranking/series` ở mục Đánh giá tướng.
 Mapping dùng `ApiPaths.ADMIN` và `version="1"`. Đọc cần `catalog:read`; nhập, sửa giá trị, xác nhận,
 xóa cần `hero:write`. Audit `HERO_RANKING_SNAPSHOT_IMPORTED`, `HERO_RANKING_VALUE_REVIEWED`,
 `HERO_RANKING_SNAPSHOT_CONFIRMED`, `HERO_RANKING_SNAPSHOT_DELETED`. Mã lỗi thuộc `HeroErrorCode`:
@@ -4049,7 +4049,7 @@ POST   /api/wiki/v1/admin/ranking-snapshots/{snapshotId}/confirm
   "id": "…", "code": "vn-ranked-elite-20261111-0705", "regionCode": "VN",
   "modeCode": "RANKED_ELITE", "modeLabel": "Đấu hạng (Tinh Anh trở lên)", "periodLabel": null,
   "capturedAt": "2026-11-11T00:07:49Z", "sourceTimeZone": "Asia/Ho_Chi_Minh",
-  "confirmedAt": null, "heroCount": 130, "valueCount": 1560, "needsReviewCount": 22, "version": 1
+  "confirmedAt": null, "heroCount": 130, "valueCount": 1170, "needsReviewCount": 10, "version": 1
 }
 ```
 
@@ -4064,19 +4064,17 @@ POST   /api/wiki/v1/admin/ranking-snapshots/{snapshotId}/confirm
   "heroes": [{
     "heroCode": "toro", "nameOnScreen": "Toro", "roleOnScreen": "TANK", "ratesPosition": 1, "figuresPosition": 110,
     "values": [
-      { "metric": "WIN_RATE", "number": 49.42, "tier": null, "heroCode": null, "readText": "49,42%",
-        "needsReview": false, "note": null, "source": { "imageId": "<sha256>", "x": 955, "y": 410, "width": 190, "height": 112 } },
-      { "metric": "COUNTER_1", "number": null, "tier": null, "heroCode": "grakk", "readText": null,
-        "needsReview": false, "note": null, "source": { "imageId": "<sha256>", "x": 1825, "y": 422, "width": 88, "height": 88 } }
+      { "metric": "WIN_RATE", "number": 49.42, "tier": null, "readText": "49,42%",
+        "needsReview": false, "note": null, "source": { "imageId": "<sha256>", "x": 955, "y": 410, "width": 190, "height": 112 } }
     ]
   }]
 }
 ```
 
 Quy tắc: `code` slug; `regionCode` `^[A-Z]{2,16}$`; `modeCode` `^[A-Z][A-Z0-9_]*$`; `sourceTimeZone` là múi giờ IANA;
-ảnh không trùng `imageId` hay `(board, pageNo)`; tướng không trùng; mã tướng (kể cả `heroCode` của `COUNTER_*`) phải
+ảnh không trùng `imageId` hay `(board, pageNo)`; tướng không trùng; mã tướng phải
 tồn tại (mã cũ trong alias được chấp nhận và lưu theo UUID). Mỗi chỉ số tối đa một lần mỗi tướng và chỉ dùng trường của
-loại mình: `tier` (`T0`–`T9`) cho `TIER`, `heroCode` cho `COUNTER_*`, `number` cho phần còn lại; tỷ lệ trong 0–100,
+loại mình: `tier` (`T0`–`T9`) cho `TIER`, `number` cho phần còn lại (`COUNTER_*` đã bỏ, gửi lên là chỉ số lạ, 422); tỷ lệ trong 0–100,
 chỉ số mỗi trận ≥ 0. Giá trị rỗng phải có `needsReview: true`. `source` tùy chọn; nếu có, `imageId` phải nằm trong
 `images` và vùng nằm trong ảnh. Trùng `code` trả 409 `HERO_RANKING_SNAPSHOT_EXISTS`.
 
@@ -4088,7 +4086,7 @@ chỉ số mỗi trận ≥ 0. Giá trị rỗng phải có `needsReview: true`.
   "heroId": "…", "heroCode": "toro", "nameOnScreen": "Toro", "roleOnScreen": "TANK",
   "ratesPosition": 1, "figuresPosition": 110,
   "values": [{
-    "metric": "WIN_RATE", "number": 49.42, "tier": null, "heroId": null, "heroCode": null,
+    "metric": "WIN_RATE", "number": 49.42, "tier": null,
     "readText": "49,42%", "needsReview": false, "note": null,
     "source": { "imageId": "…", "x": 955, "y": 410, "width": 190, "height": 112 },
     "reviewedAt": null, "version": 1
@@ -4096,16 +4094,15 @@ chỉ số mỗi trận ≥ 0. Giá trị rỗng phải có `needsReview: true`.
 }
 ```
 
-Trong `values`, `heroId`/`heroCode` là tướng mà giá trị `COUNTER_*` chỉ tới.
-
-**Duyệt một giá trị** — body `{expectedVersion, number?, tier?, heroId?, needsReview, note?}`. Trường giá trị theo loại
-chỉ số như khi nhập (`heroId` thay cho `heroCode`); bỏ trống trường giá trị nghĩa là giá trị rỗng, chỉ được khi
+**Duyệt một giá trị** — body `{expectedVersion, number?, tier?, needsReview, note?}`. Trường giá trị theo loại
+chỉ số như khi nhập; bỏ trống trường giá trị nghĩa là giá trị rỗng, chỉ được khi
 `needsReview: true`. `needsReview: false` ghi `reviewedAt/_by` (xác nhận nếu giá trị không đổi, sửa nếu đổi);
 `needsReview: true` xóa thông tin duyệt và bỏ xác nhận của bản chụp nếu bản đã xác nhận. `note` thay ghi chú cũ.
 Trả `{value, snapshot}` với `snapshot` là mục danh sách sau khi lưu. Version cũ trả 409 `HERO_RANKING_VERSION_CONFLICT`.
 
-**Xác nhận bản chụp** — body `{expectedVersion}`; trả mục danh sách. Còn giá trị chờ duyệt trả 409
-`HERO_RANKING_REVIEW_OPEN`. Bản đã xác nhận thì không đổi gì và trả 200.
+**Xác nhận bản chụp** — body `{expectedVersion, openValues?}`; trả mục danh sách. Còn giá trị chờ duyệt trả 409
+`HERO_RANKING_REVIEW_OPEN`, trừ khi `openValues` bằng đúng số đang chờ: biên tập viên đã thấy và chấp nhận để trống, các
+giá trị đó vẫn chờ duyệt và người đọc nhận `null` (ADR-068). Bản đã xác nhận thì không đổi gì và trả 200.
 
 **Xóa** — `expectedVersion` bắt buộc; trả 204 và xóa mọi ảnh, tướng, giá trị của bản.
 
@@ -4122,6 +4119,8 @@ PUT    /api/wiki/v1/admin/heroes/{heroId}/drafts/{draftId}/traits
 PUT    /api/wiki/v1/admin/heroes/{heroId}/drafts/{draftId}/notes
 GET    /api/wiki/v1/heroes/{heroId}/ranking?region=VN&mode=RANKED_ELITE
 GET    /api/wiki/v1/hero-rankings?region=VN
+GET    /api/wiki/v1/hero-ranking-series?region=VN&snapshots=16
+GET    /api/wiki/v1/heroes/{heroId}/ranking/series?snapshots=16
 GET    /api/wiki/v1/hero-traits?region=VN
 ```
 
@@ -4174,14 +4173,13 @@ nhận** mới nhất của thị trường và chế độ:
   },
   "entry": {
     "heroId": "…", "heroCode": "toro", "tier": "T0", "winRate": 49.42, "pickRate": 24.1, "banRate": null,
-    "figures": [{ "metric": "DAMAGE_TAKEN", "value": 32452.0, "rank": 5, "of": 128 }],
-    "counters": [{ "heroId": "…", "heroCode": "grakk" }]
+    "figures": [{ "metric": "DAMAGE_TAKEN", "value": 32452.0, "rank": 5, "of": 128 }]
   }
 }
 ```
 
 Giá trị còn chờ duyệt trả `null`; chỉ số chờ duyệt có `value` và `rank` `null`. `rank` là 1 cộng số tướng có giá trị
-lớn hơn, `of` là số tướng có giá trị của chỉ số đó. `counters` theo `COUNTER_1..3`, bỏ ô chờ duyệt. Không trả
+lớn hơn, `of` là số tướng có giá trị của chỉ số đó. Không trả
 `readText`, ghi chú, ảnh dẫn chứng. Chưa có bản đã xác nhận thì `snapshot` và `entry` là `null`; bản không có tướng
 (hoặc id lạ) thì `entry` là `null`. Dạng của tướng (ADR-024) đọc theo id của dạng.
 
@@ -4206,9 +4204,35 @@ Wiki dùng nó để sắp xếp và lọc danh sách tướng theo bậc và t�
 `snapshot` giống hệt `snapshot` của endpoint một tướng. `entries` gồm mọi tướng mà endpoint một tướng trả `entry` khác
 `null` (tướng có ít nhất một giá trị đã duyệt), với `tier`, `winRate`, `pickRate`, `banRate` như `entry` đó; giá trị
 còn chờ duyệt là `null`. Thứ tự theo vị trí trên bảng tỉ lệ của game (`ratesPosition`), tướng không có vị trí ở cuối.
-Không trả chỉ số theo trận, khắc chế, `readText`, ghi chú hay ảnh dẫn chứng. Dạng của tướng (ADR-024) có mục riêng
+Không trả chỉ số theo trận, `readText`, ghi chú hay ảnh dẫn chứng. Dạng của tướng (ADR-024) có mục riêng
 theo id của dạng. Không phân trang: mỗi tướng của game có tối đa một mục. Chưa có bản đã xác nhận thì `snapshot` là
 `null` và `entries` rỗng.
+
+**Chuỗi theo thời gian của một thị trường** (ADR-068) — không cần đăng nhập; nhận `region` (mặc định `VN`) và `snapshots`
+(1–52, mặc định 16: số bản chụp mới nhất). Chế độ luôn là `RANKED_ELITE`; tham số sai trả 400.
+
+```json
+{
+  "markets": [{ "regionCode": "VN", "snapshots": 2, "latestAt": "2026-12-22T09:00:00Z" }],
+  "snapshots": [{ "code": "vn-ranked-elite-20261111-0705", "capturedAt": "2026-11-11T00:07:49Z", "heroes": 130 },
+                { "code": "vn-ranked-elite-20261222-1600", "capturedAt": "2026-12-22T09:00:00Z", "heroes": 131 }],
+  "heroes": [{
+    "heroId": "…", "heroCode": "airi", "role": "ASSASSIN",
+    "tier": ["T3", "T2"], "winRate": [49.42, 51.02], "pickRate": [3.1, 5.4], "banRate": [0.2, null],
+    "damageDealt": [62434.26, 64011.5], "kills": [6.1, 6.4], "gold": [702.4, 710.1],
+    "damageTaken": [32452, 31020], "assists": [7.2, 7.0]
+  }]
+}
+```
+
+`snapshots` xếp từ cũ đến mới và có đủ trường như `snapshot` ở trên (ví dụ đã lược bớt). Mỗi mảng của một tướng có đúng một
+chỗ cho mỗi bản chụp, cùng thứ tự; `null` khi bản chụp không có tướng hoặc giá trị còn chờ duyệt. `role` là vai trò trên
+bản chụp mới nhất có tướng. `heroes` theo mã tướng; dạng (ADR-024) có mục riêng. `markets` là mọi thị trường có bản chụp
+đã xác nhận, dù hỏi thị trường nào. Thị trường chưa có bản nào thì `snapshots` và `heroes` rỗng.
+
+**Chuỗi theo thời gian của một tướng** — không cần đăng nhập; chỉ nhận `snapshots` như trên, tính riêng cho từng thị
+trường. Trả `{markets: [{regionCode, snapshots, hero}]}` với `snapshots` và `hero` như endpoint trên, thị trường theo thứ
+tự chữ cái, chỉ gồm thị trường có tướng. Id lạ hoặc tướng chưa có số liệu trả `markets` rỗng.
 
 **Tướng theo đặc điểm** — không cần đăng nhập; chỉ nhận `region` (mặc định `VN`). Trả
 `{region, traits:[{code, heroes:[{id, code}]}]}` cho cả 34 mã theo thứ tự cố định, tính từ phiên bản người đọc đang

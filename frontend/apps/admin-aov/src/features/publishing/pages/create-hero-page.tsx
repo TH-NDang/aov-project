@@ -1,8 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router"
-import { WayBackLink } from "@/components/way-back-link"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeft, Plus } from "lucide-react"
+import { Plus } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Page, PageHeader } from "@/components/page-header"
 import { backendRequest } from "@/app/auth/session"
@@ -48,17 +47,7 @@ export function CreateHeroPage() {
   const canWrite = useSession().actor?.capabilities.includes("hero:write")
   return (
     <Page>
-      <PageHeader
-        title="Tạo tướng"
-        actions={
-          <Button variant="ghost" asChild>
-            <WayBackLink to="/hero">
-              <ArrowLeft className="size-4" />
-              Danh sách tướng
-            </WayBackLink>
-          </Button>
-        }
-      />
+      <PageHeader title="Tạo tướng" back={{ to: "/hero", title: "Tướng" }} />
       {!canWrite ? (
         <p>Bạn chưa có quyền tạo tướng.</p>
       ) : (

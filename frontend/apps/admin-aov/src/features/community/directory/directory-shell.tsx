@@ -1,5 +1,5 @@
 import { useState, type ComponentProps, type ReactNode } from "react"
-import { Link, useNavigate, useSearchParams } from "react-router"
+import { useNavigate, useSearchParams } from "react-router"
 import { useQueries } from "@tanstack/react-query"
 import { Plus } from "lucide-react"
 import type { PersonRole, PersonnelGroup, ProfileKind } from "@aov/community-contracts"
@@ -12,7 +12,6 @@ import { CreateProfileSheet } from "../components/create-profile-sheet"
 import { ProfileCountry } from "../components/profile-country"
 import { teamRegionName } from "@/features/tournaments/components/team-region"
 import { findProfileCountry } from "../model/profile-country-options"
-import { profileKindIcons, profileRoleIcons } from "../components/profile-icons"
 import { directoryApi } from "./directory-api"
 import { pageKeys } from "../api/page-api"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
@@ -21,27 +20,23 @@ import { formatNumber } from "@/lib/text"
 export type { PersonnelGroup }
 
 export const directorySections = [
-  { kind: "TEAM", path: "/teams", label: "Đội tuyển", create: "Tạo đội tuyển", group: undefined },
-  { kind: "PLAYER", path: "/players", label: "Tuyển thủ", create: "Tạo tuyển thủ", group: undefined },
-  { kind: "PERSON", path: "/coaches", label: "Ban huấn luyện", create: "Tạo thành viên", group: "COACHING" },
-  { kind: "PERSON", path: "/broadcast", label: "Broadcast", create: "Tạo thành viên", group: "BROADCAST" },
-  { kind: "PERSON", path: "/creators", label: "Nhà sáng tạo", create: "Tạo nhà sáng tạo", group: "CREATOR" },
-  { kind: "ORGANIZATION", path: "/organizations", label: "Tổ chức", create: "Tạo tổ chức", group: undefined },
-  { kind: "CIRCUIT", path: "/circuits", label: "Hệ thống giải", create: "Tạo hệ thống giải", group: undefined },
+  { kind: "TEAM", path: "/teams", create: "Tạo đội tuyển", group: undefined },
+  { kind: "PLAYER", path: "/players", create: "Tạo tuyển thủ", group: undefined },
+  { kind: "PERSON", path: "/coaches", create: "Tạo thành viên", group: "COACHING" },
+  { kind: "PERSON", path: "/broadcast", create: "Tạo thành viên", group: "BROADCAST" },
+  { kind: "PERSON", path: "/creators", create: "Tạo nhà sáng tạo", group: "CREATOR" },
+  { kind: "ORGANIZATION", path: "/organizations", create: "Tạo tổ chức", group: undefined },
+  { kind: "CIRCUIT", path: "/circuits", create: "Tạo hệ thống giải", group: undefined },
 ] as const satisfies readonly {
   kind: ProfileKind
   path: string
-  label: string
   create: string
   group?: PersonnelGroup
 }[]
 export type DirectorySection = (typeof directorySections)[number]
 
-const sectionIcon = (section: DirectorySection) =>
-  section.group ? profileRoleIcons[section.group] : profileKindIcons[section.kind]
-
-/** Navigation between the competition directories, each with how many records it holds. */
-function DirectoryNav({ current, actorKey }: { current: DirectorySection; actorKey: string }) {
+/** How many records each directory holds, by its address, for the tabs. */
+function useDirectoryCounts(actorKey: string) {
   const counts = useQueries({
     queries: directorySections.map((section) => ({
       queryKey: pageKeys.directory.count(actorKey, section.kind, section.group),
@@ -53,45 +48,19 @@ function DirectoryNav({ current, actorKey }: { current: DirectorySection; actorK
         ),
     })),
   })
-  return (
-    <nav
-      aria-label="Loại hồ sơ"
-      className="@container/directory-nav flex items-center gap-1 overflow-x-auto border-b pb-2 [scrollbar-width:thin]"
-    >
-      {directorySections.map((section, index) => {
-        const Icon = sectionIcon(section)
-        const active = section.path === current.path
-        const total = counts[index]?.data?.totalElements
-        return (
-          <Link
-            key={section.path}
-            to={section.path}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "type-body inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2 whitespace-nowrap transition hover:bg-muted @5xl/directory-nav:gap-2 @5xl/directory-nav:px-3",
-              active ? "bg-muted text-foreground" : "text-muted-foreground",
-            )}
-          >
-            <Icon aria-hidden="true" className="hidden size-5 shrink-0 @5xl/directory-nav:block" />
-            {section.label}
-            {total !== undefined && <span className="type-meta tabular-nums">{formatNumber(total)}</span>}
-          </Link>
-        )
-      })}
-    </nav>
+  return Object.fromEntries(
+    directorySections.map((section, index) => [section.path, counts[index]?.data?.totalElements]),
   )
 }
 
 export function DirectoryShell({
   section,
   access,
-  summary,
   initialRoles = [],
   children,
 }: {
   section: DirectorySection
   access: Access
-  summary?: ReactNode
   initialRoles?: PersonRole[]
   children: ReactNode
 }) {
@@ -100,8 +69,7 @@ export function DirectoryShell({
   return (
     <EsportsPage>
       <PageHeader
-        title={section.label}
-        description={summary}
+        tabCounts={useDirectoryCounts(access.actorKey)}
         actions={
           access.canWrite && (
             <Button onClick={() => setCreating(true)}>
@@ -111,7 +79,6 @@ export function DirectoryShell({
           )
         }
       />
-      <DirectoryNav current={section} actorKey={access.actorKey} />
       {children}
       {creating && (
         <CreateProfileSheet

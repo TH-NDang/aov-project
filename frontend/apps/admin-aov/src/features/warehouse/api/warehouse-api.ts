@@ -20,8 +20,6 @@ export const warehouseKeys = {
     variantId: string | undefined,
     showAll: boolean,
   ) => ["warehouse", kind, rulesetId, locale, "scope", seasonId, variantId, showAll] as const,
-  snapshot: (kind: WarehouseKind, rulesetId: string, locale: string, variantId: string | null | undefined) =>
-    ["warehouse", kind, rulesetId, locale, "snapshot", variantId] as const,
   changes: (kind: string, rulesetId: string, locale: string) =>
     ["warehouse", "changes", kind, rulesetId, locale] as const,
   history: (kind: string, entryId: string) => ["warehouse", "history", kind, entryId] as const,

@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react"
 import { useSearchParams } from "react-router"
 import { ImageManagementPage } from "../media/pages/image-management-page"
-import { readFileTab } from "./file-tabs"
+import { readFileTab } from "./file-tab"
 
 const HeroImagesPage = lazy(() =>
   import("../media/pages/hero-images-page").then((module) => ({ default: module.HeroImagesPage })),

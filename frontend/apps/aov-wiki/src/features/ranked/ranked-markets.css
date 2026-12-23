@@ -1,0 +1,115 @@
+/* One rate across the markets (ranked-markets.tsx): a column a market, its strongest value in the page's own ink. */
+.wiki-ranked-markets-frame {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 12px;
+}
+.wiki-ranked-markets {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-body);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-ranked-markets thead th {
+  height: 48px;
+  border-bottom: 1px solid var(--aov-line-strong);
+  padding: 0 10px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  text-align: right;
+}
+.wiki-ranked-markets th:first-child {
+  text-align: left;
+}
+.wiki-ranked-markets thead button {
+  display: inline-grid;
+  min-height: 40px;
+  align-content: center;
+  justify-items: end;
+}
+.wiki-ranked-markets thead button > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.wiki-ranked-markets thead button svg {
+  display: none;
+}
+.wiki-ranked-markets thead [aria-sort] {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-ranked-markets thead [aria-sort] svg {
+  display: block;
+}
+.wiki-ranked-markets small {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-ranked-markets tbody tr {
+  cursor: pointer;
+}
+.wiki-ranked-markets tbody tr:hover {
+  background: var(--aov-surface);
+}
+.wiki-ranked-markets tbody :is(td, th) {
+  height: 48px;
+  border-bottom: 1px solid var(--aov-line);
+  padding: 0 10px;
+  text-align: right;
+}
+.wiki-ranked-markets tbody th button {
+  display: inline-flex;
+  min-height: 44px;
+  max-width: 100%;
+  align-items: center;
+  gap: 10px;
+  color: var(--aov-text);
+  font: var(--wiki-type-entry);
+  text-align: left;
+}
+.wiki-ranked-markets tbody th button > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-ranked-markets td[data-top] {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-ranked-markets button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-ranked-markets-frame {
+    justify-items: stretch;
+  }
+  .wiki-ranked-markets {
+    font: var(--wiki-type-meta);
+    table-layout: fixed;
+  }
+  .wiki-ranked-markets :is(thead, tbody) :is(td, th) {
+    padding: 0 2px;
+  }
+  /* No room for the caret: the brighter name alone tells which market sorts the list. */
+  .wiki-ranked-markets thead [aria-sort] svg {
+    display: none;
+  }
+  .wiki-ranked-markets thead button > span {
+    white-space: nowrap;
+  }
+  .wiki-ranked-markets th:first-child {
+    width: 34%;
+  }
+  .wiki-ranked-markets tbody th button {
+    max-width: 100%;
+    gap: 6px;
+    font: var(--wiki-type-meta);
+    font-weight: 600;
+  }
+}

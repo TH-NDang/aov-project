@@ -10,8 +10,8 @@ import {
   type ReviewValue,
 } from "./ranking-api"
 
-export function useRankingSnapshots() {
-  return useQuery({ queryKey: rankingKeys.list, queryFn: ({ signal }) => rankingApi.list(signal) })
+export function useRankingSnapshots(enabled = true) {
+  return useQuery({ queryKey: rankingKeys.list, queryFn: ({ signal }) => rankingApi.list(signal), enabled })
 }
 
 export function useRankingDetail(id: string | null | undefined) {
@@ -76,10 +76,7 @@ export function useSnapshotActions() {
     mutationFn: (body: unknown) => rankingApi.importSnapshot(body),
     // The import dialog shows a failure next to the set; the shared toast stays quiet.
     meta: { silent: true },
-    onSuccess: (detail) => {
-      client.setQueryData(rankingKeys.detail(detail.id), detail)
-      return client.invalidateQueries({ queryKey: rankingKeys.list })
-    },
+    onSuccess: () => client.invalidateQueries({ queryKey: rankingKeys.list }),
   })
   return { confirm, remove, importSet }
 }

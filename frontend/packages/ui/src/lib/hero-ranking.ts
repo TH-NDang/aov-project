@@ -13,13 +13,11 @@ export interface HeroRankingReading {
   entry: {
     heroId: string
     heroCode: string
-    tier: string | null
     winRate: number | null
     pickRate: number | null
     banRate: number | null
     /** Per-match figures with their rank among the snapshot's heroes, the largest first. */
     figures: { metric: string; value: number | null; rank: number | null; of: number }[]
-    counters: { heroId: string | null; heroCode: string }[]
   } | null
 }
 

@@ -13,8 +13,8 @@ import {
   CommandSeparator,
 } from "@aov/ui/components/command"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@aov/ui/components/dialog"
-import { FILE_NAV, NAV_ITEMS } from "@/app/nav"
-import { NavIcon } from "@/app/nav-icon"
+import { AovNavIcon } from "@/app/aov-nav-icon"
+import { navPlaces } from "@/app/nav"
 import { backendRequest } from "@/app/auth/session"
 import { useSession } from "@/app/auth/auth-gate"
 import { defaultRulesetId } from "@/lib/default-ruleset"
@@ -77,19 +77,20 @@ export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
           <CommandList>
             <CommandEmpty>Không tìm thấy kết quả.</CommandEmpty>
             <CommandGroup heading="Trang">
-              {[...NAV_ITEMS, ...FILE_NAV]
-                .filter((item) => !item.capability || actor?.capabilities.includes(item.capability))
-                .map((item) => (
-                  <CommandItem
-                    key={`${item.to}:${item.title}`}
-                    value={`trang ${item.title} ${item.description}`}
-                    onSelect={() => run(() => void navigate(item.to))}
-                  >
-                    <NavIcon item={item} />
-                    <span>{item.title}</span>
-                    <span className="ml-auto truncate text-xs text-muted-foreground">{item.description}</span>
-                  </CommandItem>
-                ))}
+              {navPlaces(actor?.capabilities ?? []).map((place) => (
+                <CommandItem
+                  key={place.to}
+                  value={`trang ${place.page ?? ""} ${place.title} ${place.description}`}
+                  onSelect={() => run(() => void navigate(place.to))}
+                >
+                  <AovNavIcon name={place.icon} />
+                  <span className="shrink-0">
+                    {place.page && <span className="text-muted-foreground">{place.page}: </span>}
+                    {place.title}
+                  </span>
+                  <span className="ml-auto truncate text-xs text-muted-foreground">{place.description}</span>
+                </CommandItem>
+              ))}
             </CommandGroup>
             {search.trim().length > 1 && (
               <CommandGroup heading="Tìm nhanh">

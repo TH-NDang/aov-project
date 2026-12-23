@@ -66,6 +66,7 @@ tóm tắt.
 | Kỹ năng | Tên mục. Trong câu viết theo game: chiêu 1, chiêu cuối, tung chiêu |
 | Nội tại | Cả kỹ năng nội tại của tướng lẫn hiệu ứng nội tại của trang bị |
 | Trang phục | Không dùng "skin" |
+| Meta tướng | Tên mục số liệu tướng ở đấu hạng. "Đấu hạng" chỉ dùng cho chế độ chơi. Bậc của tướng viết "Tier", "T0" đến "T4" |
 | Trang bị | Không dùng "item", "đồ" |
 | Phù hiệu | |
 | Bảng ngọc (tên mục), ngọc (một viên) | |
@@ -101,7 +102,7 @@ tóm tắt.
 
 Từ tiếng Anh được giữ vì người chơi Việt dùng hằng ngày hoặc chưa có từ Việt gọn hơn: patch (chỉ trong Admin), build,
 video, logo, tab, menu, email, stream, livestream, meta, BO3/BO5, tên định dạng tệp (JSON, CSV, ZIP, PNG), URL khi nói
-về định dạng địa chỉ. Ba loại ảnh Portrait, Head và Cover trong phần "Ảnh tướng" của Quản lý tệp (Admin) là tên kỹ thuật của dự án.
+về định dạng địa chỉ. Ba loại ảnh Portrait, Head và Cover trong phần "Ảnh tướng" của Ảnh và tệp (Admin) là tên kỹ thuật của dự án.
 
 Ngày 15/11/2026 chọn "xuất bản" cho việc đưa nội dung lên trang. Admin đã đổi ở phần hồ sơ cộng đồng và video; phần giải
 đấu của Admin, Wiki và Stream còn "công bố" theo nghĩa này, danh sách chỗ cần đổi nằm trong ghi chú bàn giao.

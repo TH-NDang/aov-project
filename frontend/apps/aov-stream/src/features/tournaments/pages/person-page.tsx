@@ -15,6 +15,7 @@ import { StreamShell } from "../../../components/stream-shell"
 import { PageBar } from "../../../components/page-bar"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
+import { StreamShareButton } from "../../../components/stream-share-button"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { pageByIdQuery } from "../../../lib/community-queries"
 import { eventFamilies } from "../../../lib/event-families"
@@ -136,7 +137,12 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
               ]
             : []),
         ]}
-        actions={<EntityFollowButton kind="people" id={id} name={name} />}
+        actions={
+          <>
+            <StreamShareButton />
+            <EntityFollowButton kind="people" id={id} name={name} />
+          </>
+        }
       />
       <PostSpotlight about={`person:${id}`} name={name} />
       <Part title={text("Giải đã tham gia", "Tournaments")} note={events.length.toLocaleString(languageTag)}>

@@ -602,7 +602,9 @@ docker compose logs --tail 20 image-reader
 ## Xem trước của link build
 
 Ứng dụng chat đọc một link build thì Caddy hỏi `share-cards` thay vì file tĩnh, để xem trước hiện đúng tướng, trang bị, phù hiệu,
-ngọc và phụ trợ của build đó (ADR-066). Người mở trang bằng trình duyệt vẫn nhận file tĩnh. `share-cards` đọc API công khai, ảnh
+ngọc và phụ trợ của build đó (ADR-066). Link một đội hình Cờ Liên Quân (trang Xếp đội hình có `u=`) đi cùng đường, và
+ảnh xem trước của trang kho (`/share/entry/…`) cũng do service này vẽ (ADR-067). Người mở trang bằng trình duyệt vẫn
+nhận file tĩnh. `share-cards` đọc API công khai, ảnh
 công khai và volume `wiki-site`, không ghi gì. Xem thử như một ứng dụng chat:
 
 ```bash

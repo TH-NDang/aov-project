@@ -23,7 +23,7 @@ import { useAddressSearch, useSearchShortcut } from "./search/search-entry-point
 import { WikiAccountMenu } from "./wiki-account"
 import { WikiUserMenu } from "./wiki-user-menu"
 import { useWikiAccountPreferences } from "../lib/wiki-auth"
-import { WikiPageMenu } from "./wiki-page-menu"
+import { WikiShareButton } from "./wiki-share-button"
 import { useHeaderTitle } from "./wiki-header-title"
 
 type IconName = "chevron" | "check" | "chevronRight"
@@ -408,7 +408,7 @@ function WikiHeaderCompact({
       )}
       {backTo ? (
         <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
-          <WikiPageMenu />
+          <WikiShareButton className="wiki-compact-button" size={20} />
         </nav>
       ) : (
         <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
@@ -437,6 +437,7 @@ function WikiHeaderWide({ variant = "home" }: WikiHeaderProps) {
         </div>
         <WikiSearch shortcut />
         <nav className="wiki-header-tools" aria-label={t("Tiện ích", "Utilities")}>
+          <WikiShareButton />
           <WikiUserMenu />
         </nav>
       </div>

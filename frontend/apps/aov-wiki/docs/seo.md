@@ -99,6 +99,11 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
   `features/warehouse/build/shared-build.ts`, bố cục ảnh ở `scripts/share/draw-build.mts`. Chạy thử:
   `VITE_WIKI_URL=… WIKI_API_TARGET=… WIKI_SITE_DIR=dist MEDIA_PUBLIC_BASE_URL=… node --experimental-strip-types
   scripts/share-server.mts`, rồi mở địa chỉ ảnh ở cổng 8097.
+- Trang một trang bị, phù hiệu, ngọc, phụ trợ dùng ảnh vẽ riêng làm `og:image` (`card` của `PageMeta`, ADR-067):
+  `/share/entry/<phần>/<ngôn ngữ>/<mã>.jpg?v=<mã băm>`, chữ trên ảnh ở `src/lib/share-cards.ts`, bố cục ở
+  `scripts/share/draw-entry.mts`. JSON-LD và sitemap vẫn dùng icon (`image`). Link tới trang Xếp đội hình có `u=` có
+  thẻ và ảnh của đội hình (`features/modes/shared-lineup.ts`, `scripts/share/draw-lineup.mts`) theo cùng đường với link
+  build.
 - Sitemap ghi `image:image` cho ảnh của trang, và `lastmod` của trang danh sách theo mục mới nhất trong đó.
 
 ## Stream

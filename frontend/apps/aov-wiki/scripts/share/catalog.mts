@@ -1,8 +1,9 @@
 /** What the share service knows of the game: the public catalog of one language, read again every few minutes. */
 import { wikiSlugLookup, type WikiLocale, type WikiSlugEntry, type WikiSlugLookup } from "@aov/ui/lib/wiki-routes"
+import type { SharedGuide } from "../../src/features/modes/shared-lineup.ts"
 import type { SharedCatalog } from "../../src/features/warehouse/build/shared-build.ts"
 import type { HeroListItem } from "../../src/lib/hero-api.ts"
-import { apiReader, readPages, type Reader, type Slice } from "../public-api.mts"
+import { apiReader, NotPublic, readPages, type Reader, type Slice } from "../public-api.mts"
 
 export interface ShareCatalog extends SharedCatalog {
   heroes: readonly HeroListItem[]
@@ -62,5 +63,30 @@ export function shareCatalogs(apiBase: string, freshMs = FRESH_MS) {
     if (Date.now() - held.at > freshMs)
       renew(locale).catch((error: unknown) => console.error("The catalog could not be read again:", error))
     return held.catalog
+  }
+}
+
+/**
+ * The published guide of a mode with one (the auto-chess mode), read again every few minutes as the catalog is; null
+ * for a mode without one. Guides have no language variant.
+ */
+export function shareGuides(apiBase: string, freshMs = FRESH_MS) {
+  const read = apiReader(apiBase, RETRY_DELAY_MS, "vi-VN")
+  const known = new Map<string, { guide: Promise<SharedGuide | null>; at: number }>()
+  return (code: string): Promise<SharedGuide | null> => {
+    const held = known.get(code)
+    if (held && Date.now() - held.at <= freshMs) return held.guide
+    const guide = read<SharedGuide>(`/game-modes/${encodeURIComponent(code)}/auto-chess`, {}, false).catch(
+      (error: unknown) => {
+        if (error instanceof NotPublic) return null
+        // A failed reading keeps the last guide, and is tried again by the next asker.
+        if (held) known.set(code, held)
+        else known.delete(code)
+        if (held) return held.guide
+        throw error
+      },
+    )
+    known.set(code, { guide, at: Date.now() })
+    return guide
   }
 }
