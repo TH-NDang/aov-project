@@ -56,7 +56,7 @@ export function ComparePicker({
     )
   const face = (
     <>
-      <span className="wiki-compare-name">{name(comparison, true)}</span>
+      <span className="wiki-compare-name">{name(comparison, titled || comparisons.length > 1)}</span>
       {titled && <span className="wiki-compare-span">{span(comparison)}</span>}
     </>
   )

@@ -10,7 +10,7 @@ import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { CatalogHeading } from "../../layout/catalog-heading"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { HERO_ROLES, type HeroRole } from "../../lib/hero-classifications"
-import { daysOnPatch, sortRankingRows, type RankingRow } from "../../lib/ranking-series"
+import { BOARD_DAYS, daysOnPatch, mixesVersions, sortRankingRows, type RankingRow } from "../../lib/ranking-series"
 import { SECTION_NAMES } from "../../lib/wiki-sections"
 import { useHeroLinks } from "../../lib/use-hero-links"
 import { ComparePicker } from "./compare-picker"
@@ -202,8 +202,13 @@ export function RankedPage() {
               !(compact && comparison) && {
                 key: "captured",
                 icon: <WikiIcon name="season" size={14} />,
-                label: text("Số liệu ngày", "Figures of"),
-                value: day(latest),
+                label: text("Thời gian", "Time"),
+                value: (
+                  <>
+                    {text(`${BOARD_DAYS} ngày, tính đến `, `${BOARD_DAYS} days up to `)}
+                    {day(latest)}
+                  </>
+                ),
               },
             !compact &&
               before && {
@@ -218,7 +223,12 @@ export function RankedPage() {
             days != null && {
               key: "age",
               icon: <WikiIcon name="patch" size={14} />,
-              value: text(`${days} ngày sau bản cập nhật`, `${days} days into the version`),
+              value: mixesVersions(days)
+                ? text(
+                    `${days} ngày sau bản cập nhật, còn lẫn trận của bản trước`,
+                    `${days} days into the version, still counting matches of the one before`,
+                  )
+                : text(`${days} ngày sau bản cập nhật`, `${days} days into the version`),
             },
           ]}
         />

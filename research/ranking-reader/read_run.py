@@ -16,7 +16,7 @@ import tempfile
 import zipfile
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -28,7 +28,15 @@ FACES = board.HERE / "faces.png"
 ROLES = board.HERE / "roles"
 
 FOLDERS = {"ty-le-dau-hang-tinh-anh": "RATES", "chi-so-dau-hang-tinh-anh": "FIGURES"}
-MODE, MODE_LABEL = "RANKED_ELITE", "Đấu hạng (Tinh Anh trở lên)"
+MODE = "RANKED_ELITE"
+# The third mode of the board as each region's game writes it: the rank between Diamond and the one with stars alone.
+MODE_LABELS = {
+    "VN": "Đấu hạng (Tinh Anh trở lên)",
+    "TH": "โหมดจัดอันดับ (ระดับ Commander ขึ้นไป)",
+    "ID": "Ranked (Master dan atas)",
+}
+# The board sums up the seven days before the day it was updated, as its own "?" says.
+BOARD_DAYS = 7
 ZONES = {"VN": "Asia/Ho_Chi_Minh", "TH": "Asia/Bangkok", "TW": "Asia/Taipei", "ID": "Asia/Jakarta"}
 
 # Heroes whose forms share one portrait; the role under the name tells them apart (ADR-024).
@@ -129,12 +137,19 @@ def fits(metric: str, text: str) -> bool:
     return value is not None and (not metric.endswith("_RATE") or value <= 100)
 
 
+def readable(row: board.Row) -> bool:
+    """Whether every figure of a line can be one; a line fading out at the top of the list reads as loose glyphs."""
+    return all(m == "TIER" or fits(m, n.text) for m, n in zip(board.COLUMNS[row.board], row.numbers))
+
+
 def read(
     pictures: list[Picture], faces: Faces, roles: Roles, glyphs: board.Glyphs
 ) -> tuple[dict[str, Hero], list[str]]:
     """Every hero of the run with all its readings, and what went wrong on the way."""
     heroes: dict[str, Hero] = {}
     problems = []
+    known: set[str] = set()
+    unknown: list[tuple[str, str]] = []
     for picture in pictures:
         rows = board.read_board(board.load(picture.path), glyphs)
         if not rows:
@@ -148,10 +163,10 @@ def read(
             role = roles.read(row.role)
             code, far = faces.find(row.face, role)
             if code is None:
-                if not row.sure:
+                if not row.sure or not readable(row):
                     continue
                 figures = " ".join(number.text for number in row.numbers)
-                problems.append(f"{picture.path.name}, row {position + 1}: unknown portrait ({far:.3f}): {figures}")
+                unknown.append((figures, f"{picture.path.name}, row {position + 1}: unknown portrait ({far:.3f})"))
                 continue
             hero = heroes.setdefault(code, Hero(code))
             if role:
@@ -159,8 +174,11 @@ def read(
             hero.places[row.board].append((picture.page, position))
             # A line with a covered or cut figure cannot be laid onto the columns, so none of it is used.
             if row.whole:
+                known.add(" ".join(number.text for number in row.numbers))
                 for metric, number in zip(board.COLUMNS[row.board], row.numbers):
                     hero.readings[metric].append(Reading(number, picture))
+    # A portrait half faded at the top of one picture is no loss when another picture shows the same line in full.
+    problems += [f"{where}: {figures}" for figures, where in unknown if figures not in known]
     return heroes, problems
 
 
@@ -237,8 +255,18 @@ def started_at(folder: Path) -> datetime | None:
     return datetime.fromtimestamp(created / 1000, timezone.utc) if created else None
 
 
+def period_before(updated: date) -> str:
+    """The days a board updated on that day sums up, as Admin shows them."""
+    first, last = updated - timedelta(days=BOARD_DAYS), updated - timedelta(days=1)
+    return f"{first:%d/%m/%Y} đến {last:%d/%m/%Y}"
+
+
 def snapshot_of(
-    folder: Path, region: str, names: dict[str, str], captured: datetime | None = None
+    folder: Path,
+    region: str,
+    names: dict[str, str],
+    captured: datetime | None = None,
+    updated: date | None = None,
 ) -> tuple[dict, list[str]]:
     pictures = pictures_of(folder)
     if not pictures:
@@ -270,17 +298,24 @@ def snapshot_of(
     at = captured or started_at(folder)
     if at is None:
         raise SystemExit("The run has no run.json: pass the moment it was captured with --captured")
-    local = at + timedelta(hours=8 if region == "TW" else 7)
+    zone = timezone(timedelta(hours=8 if region == "TW" else 7))
+    local = at.astimezone(zone)
+    note = None
+    if updated:
+        # The figures belong to the day the game worked them out, which can be days before the pictures.
+        note = f"Chụp ngày {local:%d/%m/%Y}."
+        local = datetime.combine(updated, time(12), zone)
+        at = local.astimezone(timezone.utc)
     snapshot = {
         "code": f"{region.lower()}-ranked-elite-{local:%Y%m%d-%H%M}",
         "regionCode": region,
         "modeCode": MODE,
-        "modeLabel": MODE_LABEL,
-        "periodLabel": None,
+        "modeLabel": MODE_LABELS.get(region, MODE_LABELS["VN"]),
+        "periodLabel": period_before(updated) if updated else None,
         "capturedAt": at.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sourceTimeZone": ZONES[region],
         "sourceRun": folder.name,
-        "sourceNote": None,
+        "sourceNote": note,
         "images": [
             {
                 "imageId": ids[picture.path],
@@ -304,6 +339,7 @@ def main() -> None:
     arguments.add_argument("--out", type=Path, default=Path("ranking-manifest.json"))
     arguments.add_argument("--names", type=Path, help="JSON of {hero code: name in the game}")
     arguments.add_argument("--captured", type=datetime.fromisoformat, help="when the run has no run.json")
+    arguments.add_argument("--updated", type=date.fromisoformat, help="the day the game says it updated the board")
     options = arguments.parse_args()
 
     names = json.loads(options.names.read_text(encoding="utf-8")) if options.names else {}
@@ -313,7 +349,7 @@ def main() -> None:
             with zipfile.ZipFile(folder) as archive:
                 archive.extractall(unpacked)
             folder = Path(unpacked)
-        snapshot, problems = snapshot_of(folder, options.region, names, options.captured)
+        snapshot, problems = snapshot_of(folder, options.region, names, options.captured, options.updated)
         if folder != options.run:
             snapshot["sourceRun"] = options.run.stem
 
