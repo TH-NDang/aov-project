@@ -1,6 +1,6 @@
 import { HeroTierMark } from "@aov/ui/components/hero-tier-mark"
-import { marketName } from "@aov/ui/lib/locale-text"
 import { Link } from "react-router"
+import { MarketHeading } from "../../components/market-heading"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { RankingBlend } from "../../lib/ranking-blend"
@@ -22,7 +22,7 @@ export function RankedBlendPanel({ row, blend, path }: { row: RankingRow; blend:
     { key: "all", name: text("Tất cả", "All"), day: undefined, row },
     ...blend.markets.map(({ regionCode, capture }) => ({
       key: regionCode,
-      name: marketName(regionCode, locale),
+      name: <MarketHeading code={regionCode} />,
       day: captureDay(capture),
       row: row.markets?.get(regionCode),
     })),

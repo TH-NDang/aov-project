@@ -39,6 +39,10 @@
   }
   .wiki-view-switch button {
     min-height: 36px;
-    padding: 0 8px;
+    padding: 0 var(--wiki-view-pad, 8px);
+  }
+  /* Five words fill the width of a phone, so they stand closer. */
+  .wiki-view-switch:has(> :nth-child(5)) {
+    --wiki-view-pad: 4px;
   }
 }

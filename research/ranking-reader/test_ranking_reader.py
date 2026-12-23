@@ -69,6 +69,11 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(list(rows), ["yan", "ming", "dyadia", "flowborn-mage"])
         self.assertEqual(rows["flowborn-mage"], ["T4", "47,87%", "3,24%", "0,70%"])
 
+    def test_roles_in_chinese(self):
+        rows = self.rows("rates-tw.jpg", "TW")
+        self.assertEqual([code for code, _ in rows], ["violet", "zanis", "hayate", "valhein", "fennik"])
+        self.assertEqual(rows[4][1], ["T0", "55.01%", "18.44%", "46.67%"])
+
     def test_page_moved_sideways_reads_the_same(self):
         picture = board.load(FIXTURES / "rates.jpg")
         moved = np.roll(picture, 40, axis=1)

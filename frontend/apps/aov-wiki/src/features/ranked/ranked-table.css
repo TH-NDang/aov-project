@@ -126,12 +126,29 @@
   margin-right: 66px;
 }
 .wiki-ranked-table .wiki-ranked-own {
-  width: 84px;
+  width: 64px;
   color: var(--aov-muted);
   text-align: left;
 }
 .wiki-ranked-table[data-blend] [data-key="tier"] {
   width: 72px;
+}
+@media (max-width: 1279.98px) {
+  .wiki-ranked-table[data-blend] :is(td, th) {
+    padding: 0 6px;
+  }
+}
+/* The narrowest wide page has no room for the ranges; the hero's own panel has every market's figure. */
+@media (max-width: 1023.98px) {
+  .wiki-ranked-table[data-blend] .wiki-ranked-cell {
+    display: inline;
+  }
+  .wiki-ranked-table[data-blend] .wiki-ranked-cell > span {
+    display: none;
+  }
+  .wiki-ranked-table[data-blend] thead [data-key]:not([data-key="tier"]) button {
+    margin-right: 0;
+  }
 }
 /* The plates of the tiers stand in one line, a move after them. */
 .wiki-ranked-table [data-key="tier"] {
