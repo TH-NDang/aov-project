@@ -4,6 +4,7 @@ import { Search } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { AovMark, AovWordmark } from "@aov/ui/components/aov-brand"
 import { cn } from "@aov/ui/lib/utils"
+import { productName } from "@aov/ui/lib/product-names"
 import { pageSteps } from "./page-steps"
 import { useCommandSearch } from "./command-search"
 import { BackgroundTaskStatus } from "./background-task-status"
@@ -52,7 +53,7 @@ export function SiteHeader({ content }: { content: RefObject<HTMLElement | null>
   const compact = layout === "compact"
   const { open } = useCommandSearch()
   const { pathname } = useLocation()
-  const name = useMemo(() => pageSteps(pathname).at(-1)?.label ?? "AOV Admin", [pathname])
+  const name = useMemo(() => pageSteps(pathname).at(-1)?.label ?? productName("admin"), [pathname])
   const away = useTitleScrolledAway(content, compact)
   if (!compact) return null
   return (
@@ -70,7 +71,7 @@ export function SiteHeader({ content }: { content: RefObject<HTMLElement | null>
           <span className="flex size-7 items-center justify-center rounded-md bg-(--aov-wiki-night)">
             <AovMark className="size-5" />
           </span>
-          <AovWordmark product="Admin" className="text-base" />
+          <AovWordmark product="admin" className="text-base" />
         </Link>
         <p
           aria-hidden={!away}

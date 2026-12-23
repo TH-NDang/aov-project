@@ -1,4 +1,5 @@
 import type { WarehouseKind } from "@aov/ui/lib/warehouse-content"
+import { productName } from "@aov/ui/lib/product-names"
 import { createBrowserRouter, createMemoryRouter, Navigate, type RouteObject } from "react-router"
 import { LegacyHeroRedirect } from "./legacy-hero-redirect"
 import { AppShell } from "./layout/app-shell"
@@ -33,7 +34,7 @@ const routes: RouteObject[] = [
     element: <AppShell />,
     errorElement: <RouteError />,
     hydrateFallbackElement: <AppLoading />,
-    handle: title("AOV Admin"),
+    handle: title(productName("admin")),
     children: [
       {
         path: "terminology",

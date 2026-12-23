@@ -31,6 +31,7 @@ import { PlayerNumbers } from "../../../components/player-numbers"
 import "../../../components/participant-list.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { TeamName } from "../../../components/team-name"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 
 /** Seasons shown before the rest unfold. */
 const SEASONS = 12
@@ -59,10 +60,10 @@ export function PlayerPage() {
         title={
           profile
             ? text(
-                `${profile.player.nickname} — Tuyển thủ · AOV Stream`,
-                `${profile.player.nickname} — Player · AOV Stream`,
+                `${profile.player.nickname} — Tuyển thủ · ${STREAM_SITE_NAME}`,
+                `${profile.player.nickname} — Player · ${STREAM_SITE_NAME}`,
               )
-            : text("Tuyển thủ — AOV Stream", "Player — AOV Stream")
+            : text(`Tuyển thủ — ${STREAM_SITE_NAME}`, `Player — ${STREAM_SITE_NAME}`)
         }
         description={
           profile

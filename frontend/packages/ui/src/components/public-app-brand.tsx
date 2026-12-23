@@ -1,9 +1,10 @@
 import { cn } from "@aov/ui/lib/utils"
 import { useLocaleText } from "@aov/ui/hooks/use-locale-text"
+import { PRODUCT_ABOUT, PRODUCT_WORDS, productName, SITE_BRAND, type Product } from "@aov/ui/lib/product-names"
 import "./public-app-brand.css"
 
 /**
- * The app's name as its logo, drawn the same way for every product so the two sit at one size: "AOV" in the product's
+ * The app's name as its logo, drawn the same way for every product so the two sit at one size: the brand in the product's
  * ink, then the product's name in its accent with a soft sheen. `small` is the size of a phone's top bar.
  */
 export function PublicAppWordmark({
@@ -11,14 +12,14 @@ export function PublicAppWordmark({
   size,
   className,
 }: {
-  product: "Wiki" | "Stream"
+  product: Exclude<Product, "admin">
   size?: "small"
   className?: string
 }) {
   return (
-    <span className={cn("public-app-wordmark", className)} data-product={product.toLowerCase()} data-size={size}>
-      <span className="public-app-wordmark-prefix">AOV</span>
-      <span className="public-app-wordmark-product">{product}</span>
+    <span className={cn("public-app-wordmark", className)} data-product={product} data-size={size}>
+      <span className="public-app-wordmark-prefix">{SITE_BRAND}</span>
+      <span className="public-app-wordmark-product">{PRODUCT_WORDS[product]}</span>
     </span>
   )
 }
@@ -26,13 +27,11 @@ export function PublicAppWordmark({
 export function PublicAppOptionBody({
   product,
   image,
-  description,
   current = false,
   currentLabel,
 }: {
-  product: "Wiki" | "Stream"
+  product: Exclude<Product, "admin">
   image: string
-  description: string
   current?: boolean
   currentLabel?: string
 }) {
@@ -41,8 +40,8 @@ export function PublicAppOptionBody({
     <>
       <img className="public-app-option-image" src={image} alt="" width="36" height="36" />
       <span className="public-app-option-copy">
-        <span className="public-app-option-name">AOV {product}</span>
-        <span className="public-app-description">{description}</span>
+        <span className="public-app-option-name">{productName(product)}</span>
+        <span className="public-app-description">{t(...PRODUCT_ABOUT[product])}</span>
       </span>
       {current && <span className="sr-only">{currentLabel ?? t("Đang xem", "Current")}</span>}
       {/* The app in use carries a check; the other an arrow that lights up when pointed at. */}

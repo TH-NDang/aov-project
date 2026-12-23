@@ -28,6 +28,7 @@ import { useFollowedIds } from "../../../lib/community-queries"
 import { StreamHead } from "../../../components/stream-head"
 import { useScrollTuck } from "@aov/ui/hooks/use-scroll-tuck"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import "../components/community.css"
 
 type Tab = "latest" | "following" | "video" | "news" | "pages"
@@ -76,7 +77,7 @@ export function CommunityHome() {
       }
     >
       <StreamHead
-        title={text("AOV Stream — Giải đấu Liên Quân Mobile", "AOV Stream — Arena of Valor esports")}
+        title={text(`${STREAM_SITE_NAME} — Giải đấu Liên Quân Mobile`, `${STREAM_SITE_NAME} — Arena of Valor esports`)}
         description={text(
           "Lịch thi đấu, kết quả, bảng xếp hạng, đội tuyển và tuyển thủ các giải đấu Liên Quân Mobile.",
           "Schedule, results, standings, teams and players of Arena of Valor tournaments.",

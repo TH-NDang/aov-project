@@ -8,7 +8,7 @@ import { communityKeys } from "../../../lib/community-keys"
 import { usePagePictures } from "../../../lib/page-pictures"
 import { referenceNamesQuery } from "../../../lib/reference-api"
 import { pageReferenceKey, plainReferences } from "../../../lib/reference-model"
-import { pageSummary } from "../../../lib/stream-head"
+import { STREAM_SITE_NAME, pageSummary } from "../../../lib/stream-head"
 import { regionKey, regionName } from "../../../components/community-ui"
 import { ReferenceText } from "../../../components/reference-text"
 import { useTournamentsPlace } from "../../../components/place-trail"
@@ -75,8 +75,8 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
     <article className="cp-container pf-page">
       <StreamHead
         title={text(
-          `${content.name} — Hệ thống giải · AOV Stream`,
-          `${content.name} — Tournament circuit · AOV Stream`,
+          `${content.name} — Hệ thống giải · ${STREAM_SITE_NAME}`,
+          `${content.name} — Tournament circuit · ${STREAM_SITE_NAME}`,
         )}
         description={
           pageSummary(plainReferences(content.biography ?? "")) ||

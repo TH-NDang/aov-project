@@ -209,8 +209,8 @@ function ProfileEditor({
       </div>
       <p className="cp-section-lead">
         {text(
-          "Hiện trên Wiki, Stream và trong bình luận. Giới thiệu, ảnh đại diện và ảnh bìa hiện công khai trên trang thành viên của bạn. Mật khẩu và email đổi ở trang đăng nhập AOV.",
-          "Shown on Wiki, Stream and in comments. Your bio, avatar and cover are public on your member page. Change your password and email on the AOV sign-in page.",
+          "Hiện trên Wiki, Live và trong bình luận. Giới thiệu, ảnh đại diện và ảnh bìa hiện công khai trên trang thành viên của bạn. Mật khẩu và email đổi ở trang đăng nhập AOV.",
+          "Shown on Wiki, Live and in comments. Your bio, avatar and cover are public on your member page. Change your password and email on the AthaHub sign-in page.",
         )}
       </p>
       <div className="account-cover-field" id="account-cover">

@@ -6,11 +6,11 @@ import { absoluteUrl, headTags } from "./head-tags.ts"
 import { localizedPageMeta } from "./localized-meta.ts"
 import {
   contactMeta,
-  DEFAULT_IMAGE,
   heroMeta,
   heroPositionLabels,
   heroRoleLabels,
   homeMeta,
+  isDefaultImage,
   modeMeta,
   officialLinksMeta,
   patchMeta,
@@ -713,7 +713,7 @@ const sitemapDate = (value: string | null | undefined) =>
 /** A page's own art, for Google Images; the shared preview card is not the page's picture. */
 function sitemapImage(page: StaticPage, siteUrl: string) {
   const url = page.meta.image?.url
-  const image = url && url !== DEFAULT_IMAGE.url ? absoluteUrl(url, siteUrl) : null
+  const image = url && !isDefaultImage(url) ? absoluteUrl(url, siteUrl) : null
   return image ? `<image:image><image:loc>${escapeHtml(image)}</image:loc></image:image>` : ""
 }
 

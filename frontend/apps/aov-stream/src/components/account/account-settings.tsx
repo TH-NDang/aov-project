@@ -126,8 +126,8 @@ export function AccountSettings() {
       </div>
       <p className="cp-section-lead">
         {text(
-          "Lưu ngay khi đổi, dùng chung cho Wiki, Stream và Admin.",
-          "Saved as you change them, across Wiki, Stream and Admin.",
+          "Lưu ngay khi đổi, dùng chung cho Wiki, Live và Admin.",
+          "Saved as you change them, across Wiki, Live and Admin.",
         )}
       </p>
       <div className="account-prefs">
@@ -135,7 +135,7 @@ export function AccountSettings() {
           icon="globe"
           id={ids.language}
           label={text("Ngôn ngữ", "Language")}
-          hint={text("Chữ trên Wiki, Stream và Admin", "Text on Wiki, Stream and Admin")}
+          hint={text("Chữ trên Wiki, Live và Admin", "Text on Wiki, Live and Admin")}
         >
           <Select
             value={profile.data?.locale ?? ""}

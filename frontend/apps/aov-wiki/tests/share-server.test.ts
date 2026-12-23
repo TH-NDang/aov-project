@@ -21,7 +21,7 @@ import { cardStamp, entryCard, entryCardPath } from "../src/lib/share-cards.ts"
 const SITE = "https://wiki.example.test"
 const TEMPLATE = `<!doctype html>
 <html lang="vi"><head>
-<title>AOV WiKi</title>
+<title>AthaHub Wiki</title>
 <!-- seo:head --><meta data-seo property="og:image" content="${SITE}/images/og-default.jpg" /><!-- /seo:head -->
 </head><body><div id="root"><!-- seo:body --></div></body></html>`
 

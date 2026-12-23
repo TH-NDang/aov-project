@@ -12,6 +12,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 import { useRestOpen } from "../lib/use-rest-open"
 import { useStreamLocale } from "./stream-locale"
+import { STREAM_SITE_NAME } from "../lib/stream-head"
 import "./stream-app-switcher.css"
 
 export function StreamAppSwitcher({ wikiUrl }: { wikiUrl: string }) {
@@ -23,7 +24,7 @@ export function StreamAppSwitcher({ wikiUrl }: { wikiUrl: string }) {
   if (mobile)
     return (
       <span className="public-app-theme stream-brand-wordmark" data-product="stream">
-        <PublicAppWordmark product="Stream" size="small" />
+        <PublicAppWordmark product="stream" size="small" />
       </span>
     )
 
@@ -33,9 +34,9 @@ export function StreamAppSwitcher({ wikiUrl }: { wikiUrl: string }) {
         {...rest.trigger}
         className="public-app-theme public-app-trigger"
         data-product="stream"
-        aria-label={text("Chọn ứng dụng — AOV Stream", "Choose application — AOV Stream")}
+        aria-label={text(`Chọn ứng dụng — ${STREAM_SITE_NAME}`, `Choose application — ${STREAM_SITE_NAME}`)}
       >
-        <PublicAppWordmark product="Stream" />
+        <PublicAppWordmark product="stream" />
         <span className="public-app-chevron">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -61,22 +62,12 @@ export function StreamAppSwitcher({ wikiUrl }: { wikiUrl: string }) {
         </DropdownMenuTitle>
         <DropdownMenuItem asChild className="public-app-option" data-product="wiki">
           <a href={wikiPageUrl(wikiUrl, "/", languageTag)}>
-            <PublicAppOptionBody
-              product="Wiki"
-              image={wikiLogoUrl}
-              description={text("Tra cứu thông tin game", "Look up game information")}
-            />
+            <PublicAppOptionBody product="wiki" image={wikiLogoUrl} />
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild className="public-app-option" data-product="stream" data-current="true">
           <Link to="/" aria-current="true">
-            <PublicAppOptionBody
-              product="Stream"
-              image={owlMark}
-              description={text("Giải đấu, cộng đồng người chơi", "Tournaments and the player community")}
-              current
-              currentLabel={text("Đang xem", "Current")}
-            />
+            <PublicAppOptionBody product="stream" image={owlMark} current currentLabel={text("Đang xem", "Current")} />
           </Link>
         </DropdownMenuItem>
       </DropdownMenuContent>

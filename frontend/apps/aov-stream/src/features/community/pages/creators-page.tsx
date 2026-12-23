@@ -26,6 +26,7 @@ import {
 } from "../components/creator-shelf"
 import { FollowChip } from "../components/feed-pages"
 import { compactCount } from "../model/channel-model"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import "../components/community.css"
 import "./creators-page.css"
 
@@ -106,7 +107,7 @@ export function CreatorsPage() {
       }}
     >
       <StreamHead
-        title={text("Nhà sáng tạo — AOV Stream", "Creators — AOV Stream")}
+        title={text(`Nhà sáng tạo — ${STREAM_SITE_NAME}`, `Creators — ${STREAM_SITE_NAME}`)}
         description={text(
           "Các kênh YouTube Liên Quân Mobile: video mới và số người đăng ký của từng kênh.",
           "Arena of Valor YouTube channels: each channel's newest videos and subscribers.",

@@ -17,8 +17,8 @@ const YOUTUBE: Record<Exclude<LiveChatYouTube, "OFF">, [string, string, string, 
   PAUSED: [
     "YouTube tạm dừng",
     "YouTube paused",
-    "Chat YouTube tạm dừng, chat trên Stream vẫn chạy.",
-    "The YouTube chat is paused; the chat on Stream goes on.",
+    "Chat YouTube tạm dừng, chat trên AthaHub Live vẫn chạy.",
+    "The YouTube chat is paused; the chat on AthaHub Live goes on.",
   ],
   ENDED: [
     "YouTube đã đóng chat",

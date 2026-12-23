@@ -136,8 +136,8 @@ export function PostDetail({
               href={`${publicSite}/posts/${encodeURIComponent(post.id)}`}
               target="_blank"
               rel="noreferrer"
-              aria-label="Mở trên Stream"
-              title="Mở trên Stream"
+              aria-label="Mở trên Live"
+              title="Mở trên Live"
             >
               <ExternalLink aria-hidden />
             </a>

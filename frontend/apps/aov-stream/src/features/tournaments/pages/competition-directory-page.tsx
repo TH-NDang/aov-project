@@ -27,6 +27,7 @@ import { SeasonMap } from "../components/season-map"
 import { YearPills } from "../components/year-pills"
 import { ScheduleEmpty, ScheduleList, ScheduleNote } from "../components/schedule-list"
 import { StreamHead } from "../../../components/stream-head"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import "./competition-directory-page.css"
 
 /** Circuits listed before the reader scrolls for more, once a search leaves lists of seasons. */
@@ -62,10 +63,10 @@ export function CompetitionDirectory() {
       <StreamHead
         title={
           whole
-            ? text("Lịch thi đấu — AOV Stream", "Schedule — AOV Stream")
+            ? text(`Lịch thi đấu — ${STREAM_SITE_NAME}`, `Schedule — ${STREAM_SITE_NAME}`)
             : seasons
-              ? text("Các mùa giải — AOV Stream", "Seasons — AOV Stream")
-              : text("Giải đấu — AOV Stream", "Tournaments — AOV Stream")
+              ? text(`Các mùa giải — ${STREAM_SITE_NAME}`, `Seasons — ${STREAM_SITE_NAME}`)
+              : text(`Giải đấu — ${STREAM_SITE_NAME}`, `Tournaments — ${STREAM_SITE_NAME}`)
         }
         description={
           whole
@@ -144,8 +145,8 @@ export function CompetitionDirectory() {
             {filters.search.trim() && (
               <Link className="tn-search-all" to="/" state={{ search: filters.search.trim() }}>
                 {text(
-                  `Tìm “${filters.search.trim()}” trên toàn AOV Stream`,
-                  `Search all of AOV Stream for “${filters.search.trim()}”`,
+                  `Tìm “${filters.search.trim()}” trên toàn ${STREAM_SITE_NAME}`,
+                  `Search all of ${STREAM_SITE_NAME} for “${filters.search.trim()}”`,
                 )}
                 <StreamIcon name="arrow" size={15} />
               </Link>

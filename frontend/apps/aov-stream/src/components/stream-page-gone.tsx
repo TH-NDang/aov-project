@@ -1,6 +1,7 @@
 import { GoneFileBoundary } from "@aov/ui/components/gone-file-boundary"
 import type { ReactNode } from "react"
 import { STREAM_RELEASES } from "../lib/gone-file"
+import { STREAM_SITE_NAME } from "../lib/stream-head"
 import { useStreamLocale } from "./stream-locale"
 import { StreamShell } from "./stream-shell"
 import { watch } from "./watch-session"
@@ -43,8 +44,8 @@ function StreamPageGone({ loadPageAnew }: { loadPageAnew: () => void }) {
           <h1>{text("Không tải được trang", "The page did not load")}</h1>
           <p>
             {text(
-              "Stream vừa cập nhật hoặc mạng chập chờn. Tải lại trang để tiếp tục.",
-              "Stream was just updated, or the network dropped. Reload the page to go on.",
+              `${STREAM_SITE_NAME} vừa cập nhật hoặc mạng chập chờn. Tải lại trang để tiếp tục.`,
+              `${STREAM_SITE_NAME} was just updated, or the network dropped. Reload the page to go on.`,
             )}
           </p>
           <div className="hub-state-actions">

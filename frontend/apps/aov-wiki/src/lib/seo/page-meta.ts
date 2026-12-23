@@ -2,12 +2,13 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../hero-classifications.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { BUILD_TAB, buildPath } from "../build-address.ts"
+import { GAME_LOCAL_NAMES, productName } from "@aov/ui/lib/product-names"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import { isWikiLocale, wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { officialLinksPath } from "../official-links.ts"
 import { entryCard, entryCardPath, SHARE_CARD, type EntryCardSource } from "../share-cards.ts"
 
-export const SITE_NAME = "AOV WiKi"
+export const SITE_NAME = productName("wiki")
 const DESCRIPTION_LENGTH = 160
 
 export interface PageImage {
@@ -123,7 +124,7 @@ const titled = (heading: string) => `${heading} | ${SITE_NAME}`
 
 /** Readers search with the game's name, so every title carries it once. */
 const GAME = { short: ["Liên Quân", "Arena of Valor"], full: ["Liên Quân Mobile", "Arena of Valor"] } as const
-const namesGame = (text: string) => /li[eê]n qu[aâ]n|arena of valor|\baov\b/i.test(text.replace(SITE_NAME, ""))
+const namesGame = (text: string) => /li[eê]n qu[aâ]n|arena of valor|\baov\b/i.test(text)
 
 /** An entry named with its section and the game, such as "Cloak — Arena of Valor equipment". */
 const ofGame = (name: string, section: string, locale: string) =>
@@ -144,12 +145,18 @@ export const DEFAULT_IMAGE: PageImage = {
   width: 1200,
   height: 630,
   type: "image/jpeg",
-  alt: `${SITE_NAME} — Sổ tay Liên Quân Mobile`,
+  alt: `${SITE_NAME} — Cẩm nang Liên Quân Mobile`,
 }
 
-/** The wide card in the page's language. */
+const ENGLISH_DEFAULT_IMAGE_URL = "/images/og-default-en.jpg"
+
+/** Whether a picture is the site's own card rather than one of the page. */
+export const isDefaultImage = (url: string) => url === DEFAULT_IMAGE.url || url === ENGLISH_DEFAULT_IMAGE_URL
+
+/** The wide card in the page's language: its words are part of the picture. */
 const defaultImage = (locale: string): PageImage => ({
   ...DEFAULT_IMAGE,
+  url: pick(locale, DEFAULT_IMAGE.url, ENGLISH_DEFAULT_IMAGE_URL),
   alt: pick(locale, DEFAULT_IMAGE.alt!, `${SITE_NAME} — Arena of Valor handbook`),
 })
 
@@ -311,14 +318,14 @@ export function sectionMeta(key: SectionKey, locale: string): PageMeta {
 }
 
 export function homeMeta(locale: string): PageMeta {
-  const heading = pick(locale, `${SITE_NAME} — Sổ tay Liên Quân Mobile`, `${SITE_NAME} — Arena of Valor handbook`)
+  const heading = pick(locale, `${SITE_NAME} — Cẩm nang Liên Quân Mobile`, `${SITE_NAME} — Arena of Valor handbook`)
   return {
     title: heading,
     heading,
     description: pick(
       locale,
-      "Sổ tay Liên Quân Mobile: tướng, trang phục, trang bị, phù hiệu, bảng ngọc, phụ trợ và ghi chú cập nhật theo từng phiên bản.",
-      "An Arena of Valor handbook: heroes, skins, equipment, enchantments, arcana, talents and patch notes for each version.",
+      "Cẩm nang Liên Quân Mobile: tướng, trang phục, trang bị, phù hiệu, bảng ngọc, phụ trợ và ghi chú cập nhật theo từng phiên bản.",
+      `Arena of Valor (${GAME_LOCAL_NAMES.join(", ")}) handbook: heroes, skins, equipment, enchantments, arcana, talents and patch notes for each version.`,
     ),
     path: "/",
     locale,

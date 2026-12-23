@@ -20,13 +20,13 @@ test("a canonical address keeps the app's base path, and home ends with a slash"
 
 test("a public page names its canonical address, describes itself and is indexed", () => {
   const tags = streamHeadTags(
-    { title: "Saigon Phantom — AOV Stream", description: "Đội tuyển", path: "/teams/t1", locale: "vi-VN" },
+    { title: "Saigon Phantom — AthaHub Live", description: "Đội tuyển", path: "/teams/t1", locale: "vi-VN" },
     "https://athahub.com/stream/teams/t1",
   )
   const find = (key: string) => tags.find(({ attrs }) => (attrs.rel ?? attrs.name ?? attrs.property) === key)
   assert.equal(find("canonical")?.attrs.href, "https://athahub.com/stream/teams/t1")
   assert.equal(find("og:url")?.attrs.content, "https://athahub.com/stream/teams/t1")
-  assert.equal(find("og:title")?.attrs.content, "Saigon Phantom — AOV Stream")
+  assert.equal(find("og:title")?.attrs.content, "Saigon Phantom — AthaHub Live")
   assert.equal(find("og:locale")?.attrs.content, "vi_VN")
   assert.equal(find("description")?.attrs.content, "Đội tuyển")
   assert.equal(find("og:description")?.attrs.content, "Đội tuyển")
@@ -34,7 +34,7 @@ test("a public page names its canonical address, describes itself and is indexed
 })
 
 test("an account page, a missing page and a build without a public address are not indexed", () => {
-  const page = { title: "Tài khoản — AOV Stream", path: "/account", locale: "vi-VN", noindex: true }
+  const page = { title: "Tài khoản — AthaHub Live", path: "/account", locale: "vi-VN", noindex: true }
   for (const tags of [
     streamHeadTags(page, "https://athahub.com/stream/account"),
     streamHeadTags({ ...page, noindex: false }, null),

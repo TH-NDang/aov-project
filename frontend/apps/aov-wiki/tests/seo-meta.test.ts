@@ -71,7 +71,7 @@ test("the public address is an origin, so a path or a typo cannot produce wrong 
 
 test("a hero page names the hero, describes it and previews its own artwork", () => {
   const meta = heroMeta(hero, "vi-VN")
-  assert.equal(meta.title, "Airi Liên Quân: kỹ năng, trang phục | AOV WiKi")
+  assert.equal(meta.title, "Airi Liên Quân: kỹ năng, trang phục | AthaHub Wiki")
   assert.equal(meta.heading, "Airi — Ninja rồng")
   assert.equal(meta.path, "/hero/airi")
   assert.match(meta.description, /^Airi — Ninja rồng: tướng Sát thủ trong Liên Quân Mobile\. Xông vào$/)
@@ -87,13 +87,13 @@ test("a hero page names the hero, describes it and previews its own artwork", ()
 
 test("a hero with a published build is titled by what readers search for", () => {
   const meta = heroMeta({ ...hero, hasBuild: true }, "vi-VN")
-  assert.equal(meta.title, "Airi Liên Quân: lên đồ, bảng ngọc, kỹ năng | AOV WiKi")
+  assert.equal(meta.title, "Airi Liên Quân: lên đồ, bảng ngọc, kỹ năng | AthaHub Wiki")
   assert.ok(meta.title.length <= 60)
   assert.equal(heroMeta({ ...hero, hasBuild: true, summary: "" }, "vi-VN").description.includes("lên đồ"), true)
 })
 
 test("a preview card names the site as the style guide writes it", () => {
-  assert.equal(attribute(headTags(heroMeta(hero, "en-US"), SITE), "og:site_name"), "AOV WiKi")
+  assert.equal(attribute(headTags(heroMeta(hero, "en-US"), SITE), "og:site_name"), "AthaHub Wiki")
 })
 
 test("hero artwork prefers the widest image and falls back to the site logo only when there is none", () => {
@@ -107,7 +107,7 @@ test("hero artwork prefers the widest image and falls back to the site logo only
 
 test("an item page previews a card drawn of the item, which the apps show large", () => {
   const meta = warehouseEntryMeta("items", item, "vi-VN")
-  assert.equal(meta.title, "Áo choàng — Trang bị Liên Quân | AOV WiKi")
+  assert.equal(meta.title, "Áo choàng — Trang bị Liên Quân | AthaHub Wiki")
   assert.equal(meta.path, "/warehouse/items/ao-choang")
   assert.equal(meta.description, "Áo choàng: Trang bị trong Liên Quân Mobile. Làm chậm. +200 Giáp +800 Máu")
   const tags = headTags(meta, SITE)
@@ -155,10 +155,10 @@ test("a page that shows another language's text stays out of the index", () => {
 })
 
 test("library pages take their description from the address alone", () => {
-  assert.equal(libraryPageMeta("/hero", "vi-VN")?.title, "Tướng Liên Quân Mobile | AOV WiKi")
+  assert.equal(libraryPageMeta("/hero", "vi-VN")?.title, "Tướng Liên Quân Mobile | AthaHub Wiki")
   assert.equal(libraryPageMeta("/skins", "vi-VN")?.path, "/skins")
   assert.equal(libraryPageMeta("/warehouse", "vi-VN")?.path, "/warehouse/items")
-  assert.equal(libraryPageMeta("/warehouse/spells", "vi-VN")?.title, "Phụ trợ Liên Quân Mobile | AOV WiKi")
+  assert.equal(libraryPageMeta("/warehouse/spells", "vi-VN")?.title, "Phụ trợ Liên Quân Mobile | AthaHub Wiki")
   for (const detail of ["/hero/airi", "/warehouse/items/ao-choang", "/terms/giap", "/updates/2026-10-30", "/"])
     assert.equal(libraryPageMeta(detail, "vi-VN"), null)
 })
@@ -205,13 +205,13 @@ test("a patch without a written summary still gets its own description", () => {
 })
 
 test("titles name the game once, also when the patch title already does", () => {
-  assert.equal(homeMeta("vi-VN").title, "AOV WiKi — Sổ tay Liên Quân Mobile")
-  assert.equal(patchMeta({ code: "c", title: "Giữa mùa" }, "vi-VN").title, "Giữa mùa — Liên Quân Mobile | AOV WiKi")
+  assert.equal(homeMeta("vi-VN").title, "AthaHub Wiki — Cẩm nang Liên Quân Mobile")
+  assert.equal(patchMeta({ code: "c", title: "Giữa mùa" }, "vi-VN").title, "Giữa mùa — Liên Quân Mobile | AthaHub Wiki")
   assert.equal(
     patchMeta({ code: "c", title: "Liên Quân Mobile 30/10" }, "vi-VN").title,
-    "Liên Quân Mobile 30/10 | AOV WiKi",
+    "Liên Quân Mobile 30/10 | AthaHub Wiki",
   )
-  assert.equal(sectionMeta("arcana", "en-US").title, "Arena of Valor arcana | AOV WiKi")
+  assert.equal(sectionMeta("arcana", "en-US").title, "Arena of Valor arcana | AthaHub Wiki")
 })
 
 const structured = (meta: Parameters<typeof headTags>[0]) => {
@@ -222,6 +222,24 @@ const structured = (meta: Parameters<typeof headTags>[0]) => {
 test("the home page describes the site and its publisher for search results", () => {
   const types = structured(homeMeta("vi-VN")).map((node) => node["@type"])
   assert.deepEqual(types, ["WebSite", "Organization"])
+})
+
+test("search results name the domain by its brand, since the pages of Live share it", () => {
+  const [site, publisher] = structured(homeMeta("vi-VN"))
+  assert.equal(site.name, "AthaHub")
+  assert.deepEqual(site.alternateName, ["AthaHub Wiki", new URL(SITE).hostname])
+  assert.equal(publisher.name, "AthaHub")
+})
+
+test("the home page describes the game by the name readers of its language know", () => {
+  assert.match(homeMeta("vi-VN").description, /^Cẩm nang Liên Quân Mobile:/)
+  const english = homeMeta("en-US").description
+  for (const name of ["Arena of Valor", "Liên Quân Mobile", "RoV", "傳說對決"]) assert.ok(english.includes(name), name)
+})
+
+test("the site's own card is drawn in the language of the page", () => {
+  assert.equal(sectionMeta("heroes", "vi-VN").image?.url, "/images/og-default.jpg")
+  assert.equal(sectionMeta("heroes", "en-US").image?.url, "/images/og-default-en.jpg")
 })
 
 test("a page below the home page carries its breadcrumb trail with canonical addresses", () => {
@@ -310,7 +328,7 @@ test("client navigation replaces the static page's tags instead of adding to the
   applyPageHead(document as unknown as Document, heroMeta(hero, "vi-VN"), SITE)
   applyPageHead(document as unknown as Document, sectionMeta("skins", "vi-VN"), SITE)
 
-  assert.equal(document.title, "Trang phục Liên Quân Mobile | AOV WiKi")
+  assert.equal(document.title, "Trang phục Liên Quân Mobile | AthaHub Wiki")
   assert.equal(stale.removed, true)
   const live = appended.filter((element) => !element.removed)
   const contents = live.map((element) => element.attributes.get("content") ?? element.attributes.get("href"))

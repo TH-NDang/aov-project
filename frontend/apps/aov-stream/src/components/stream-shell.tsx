@@ -19,6 +19,7 @@ import { MusicButton } from "./music-button"
 import { MUSIC_SHOWN } from "../lib/music-switch"
 import { SignInDialog } from "./community-signin"
 import { CREATORS_PATH, inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
+import { STREAM_SITE_NAME } from "../lib/stream-head"
 
 /** Stands for the people's place in the list below; the link opens the list the reader saw last. */
 const PEOPLE_PLACE_PATH = CREATORS_PATH
@@ -169,7 +170,11 @@ export function StreamShell({
           >
             <div className="hub-topbar-inner">
               <div className="hub-brand-group">
-                <Link to="/" className="hub-brand-link" aria-label={text("AOV Stream — Bảng tin", "AOV Stream — Feed")}>
+                <Link
+                  to="/"
+                  className="hub-brand-link"
+                  aria-label={text(`${STREAM_SITE_NAME} — Bảng tin`, `${STREAM_SITE_NAME} — Feed`)}
+                >
                   <StreamBrand />
                 </Link>
                 <StreamAppSwitcher wikiUrl={WIKI_URL} />

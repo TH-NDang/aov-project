@@ -52,7 +52,7 @@ export function HeroPosts({ heroId }: { heroId: string }) {
           {text("Bài viết", "Posts")} <small>{posts.data!.totalElements}</small>
         </h2>
         <a className="wiki-hero-posts-all" href={streamPostsAboutPath(about)} target="_blank" rel="noreferrer">
-          {text("Xem trên Stream", "See on Stream")}
+          {text("Xem trên AthaHub Live", "See on AthaHub Live")}
           <WikiIcon name="external" size={14} />
         </a>
       </header>
@@ -109,7 +109,7 @@ function LeadPost({ item }: { item: StreamPost }) {
         <span className="wiki-hero-posts-lead-foot">
           <Byline item={item} />
           <span className="wiki-hero-posts-read">
-            {text("Đọc trên Stream", "Read on Stream")}
+            {text("Đọc trên AthaHub Live", "Read on AthaHub Live")}
             <WikiIcon name="external" size={14} />
           </span>
         </span>

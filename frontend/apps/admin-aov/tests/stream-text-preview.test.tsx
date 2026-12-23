@@ -31,13 +31,13 @@ async function preview() {
   await signIn()
   const { TextTrial } = await import("../src/features/terminology/text-trial")
   await render(<TextTrial />, { wrap: (node) => <MemoryRouter>{node}</MemoryRouter> })
-  await click(button("Bài trên Stream"))
+  await click(button("Bài trên Live"))
   await waitFor(() => !document.body.textContent?.includes("Đang tải danh sách tên"))
   return { write: (text: string) => act(async () => fillReferenceInput(input(), text)) }
 }
 
 const rows = () =>
-  [...document.querySelectorAll<HTMLAnchorElement>('[aria-label="Stream sẽ liên kết"] a')].map((link) => [
+  [...document.querySelectorAll<HTMLAnchorElement>('[aria-label="Live sẽ liên kết"] a')].map((link) => [
     link.querySelector(".type-body")?.textContent,
     new URL(link.href).pathname,
   ])
@@ -60,7 +60,7 @@ test("a record is listed with its own logo, and with the mark of its kind where 
   await write("AOG gọi tên Box Gaming")
 
   const logos = () =>
-    [...document.querySelectorAll('[aria-label="Stream sẽ liên kết"] li')].map((row) => row.querySelector("img")?.src)
+    [...document.querySelectorAll('[aria-label="Live sẽ liên kết"] li')].map((row) => row.querySelector("img")?.src)
   await waitFor(() => logos()[0])
   assert.deepEqual(logos(), ["https://img.example/aog.png", undefined])
 })
@@ -83,7 +83,7 @@ test("each kind of text keeps its own", async () => {
   await click(button("Mô tả game"))
   assert.equal(referenceInputValue(input()), "")
 
-  await click(button("Bài trên Stream"))
+  await click(button("Bài trên Live"))
   assert.equal(referenceInputValue(input()), "AOG")
 })
 

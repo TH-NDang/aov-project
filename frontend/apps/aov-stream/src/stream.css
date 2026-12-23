@@ -1,7 +1,7 @@
 @import "@aov/ui/styles.css";
 
 /*
- * The AOV Stream shell and the blocks every page shares. What one feature renders lives in that feature's stylesheet.
+ * The Stream shell and the blocks every page shares. What one feature renders lives in that feature's stylesheet.
  *
  * Light is the base theme; dark applies when the system asks for it (unless the viewer chose light) or when the viewer
  * chose dark. The top bar and the footer follow the theme: white over the grey mist, graphite night in the dark.

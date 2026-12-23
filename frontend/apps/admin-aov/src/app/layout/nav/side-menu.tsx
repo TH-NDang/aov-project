@@ -5,6 +5,7 @@ import { AovMark } from "@aov/ui/components/aov-brand"
 import { Kbd } from "@aov/ui/components/kbd"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@aov/ui/components/sheet"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
+import { productName } from "@aov/ui/lib/product-names"
 import { AovNavIcon } from "@/app/aov-nav-icon"
 import type { NavPage } from "@/app/nav"
 import { BackgroundTaskStatus } from "../background-task-status"
@@ -54,11 +55,11 @@ function MenuBody({ narrow, onToggle }: { narrow: boolean; onToggle: () => void 
   return (
     <>
       <div className="sdm-head">
-        <Link to="/" className="sdm-brand" aria-label="AOV Admin, về Hôm nay">
+        <Link to="/" className="sdm-brand" aria-label={`${productName("admin")}, về Hôm nay`}>
           <span className="sdm-mark">
             <AovMark />
           </span>
-          <span className="sdm-name">AOV Admin</span>
+          <span className="sdm-name">{productName("admin")}</span>
         </Link>
         <Named name={`${label} (Ctrl B)`} shown>
           <button type="button" className="sdm-tool" aria-label={label} aria-expanded={!narrow} onClick={onToggle}>

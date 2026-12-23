@@ -27,6 +27,7 @@ import { FollowMemberButton, FollowsSheet, type FollowSide } from "../components
 import { MemberComments, MemberLikes, MemberPosts } from "../components/member-lists"
 import { MemberPages } from "../components/member-pages"
 import { Tip } from "../../../components/stream-tip"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import "../components/community.css"
 import "./community-member.css"
 
@@ -72,7 +73,11 @@ export function CommunityMemberPage() {
   return (
     <StreamShell bar={bar}>
       <StreamHead
-        title={name ? `${name} — AOV Stream` : text("Thành viên — AOV Stream", "Member — AOV Stream")}
+        title={
+          name
+            ? `${name} — ${STREAM_SITE_NAME}`
+            : text(`Thành viên — ${STREAM_SITE_NAME}`, `Member — ${STREAM_SITE_NAME}`)
+        }
         noindex
       />
       <div className="cp-container">

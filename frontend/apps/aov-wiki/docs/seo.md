@@ -93,7 +93,9 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
 - `headTags` ghi một khối JSON-LD: `WebSite` và `Organization` ở mọi trang, `BreadcrumbList` khi meta có `breadcrumbs`,
   `Article` khi meta có `published` (bản cập nhật). Thêm `breadcrumbs` khi dựng meta cho trang chi tiết mới.
 - Trang tĩnh của tướng có mô tả mọi kỹ năng và bản lên đồ đầu tiên của từng nguồn, kèm liên kết tới trang bị.
-- Ảnh xem trước mặc định là `public/images/og-default.jpg` (1200×630). Trang có ảnh riêng thì dùng ảnh đó.
+- Tên trang web trong JSON-LD là `AthaHub`, không phải `AthaHub Wiki`: Google hiện một tên cho cả tên miền, gồm cả các
+  trang dưới `/stream/`. `about` ghi tên game ở từng thị trường.
+- Ảnh xem trước mặc định là `public/images/og-default.jpg`, trang tiếng Anh dùng `og-default-en.jpg` (1200×630). Trang có ảnh riêng thì dùng ảnh đó.
 - Link tới một build có xem trước riêng: service `share-cards` (`scripts/share-server.mts`, ADR-066) thay thẻ mô tả của trang
   Build bằng tên từng món và vẽ ảnh `/share/build/<ngôn ngữ>/<tướng>.jpg`. Chữ và luật đọc build nằm ở
   `features/warehouse/build/shared-build.ts`, bố cục ảnh ở `scripts/share/draw-build.mts`. Chạy thử:
@@ -108,6 +110,7 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
 
 ## Stream
 
-Stream không có trang tĩnh. Mỗi trang gọi `<StreamHead title description noindex>` (`components/stream-head.tsx`);
+Stream không có trang tĩnh và một địa chỉ dùng cho mọi ngôn ngữ, nên thẻ `og:` trong `index.html` (thứ duy nhất app nhắn tin
+đọc được) ghi cả tiếng Việt lẫn tiếng Anh. Mỗi trang gọi `<StreamHead title description noindex>` (`components/stream-head.tsx`);
 trang tài khoản, quản lý, lời mời, đăng nhập và địa chỉ không có trang đều `noindex`. Canonical lấy origin từ
 `VITE_WIKI_URL` cộng đường dẫn gốc của bản build (`/stream/`); thiếu biến này thì mọi trang `noindex`.

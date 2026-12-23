@@ -67,8 +67,8 @@ function Reading({
   resolveIcon: EntityIconResolver
 }) {
   return (
-    <section aria-label="Stream sẽ liên kết" className="min-w-0 space-y-2">
-      <h4 className="type-label">Stream sẽ liên kết</h4>
+    <section aria-label="Live sẽ liên kết" className="min-w-0 space-y-2">
+      <h4 className="type-label">Live sẽ liên kết</h4>
       {linked.length > 0 ? (
         <ul className="divide-y overflow-hidden admin-panel">
           {linked.map((name) => (

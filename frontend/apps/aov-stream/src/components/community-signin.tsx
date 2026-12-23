@@ -4,6 +4,7 @@ import owlMark from "../assets/stream-owl.svg"
 import { StreamIcon, type StreamIconName } from "./stream-icon"
 import { streamText, useStreamLocale } from "./stream-locale"
 import { signIn, useCommunitySession } from "../lib/stream-auth"
+import { STREAM_SITE_NAME } from "../lib/stream-head"
 
 /** Why the sign-in prompt is open; null while it is closed. One prompt serves the whole app. */
 let reason: string | null = null
@@ -46,7 +47,7 @@ export function SignInBenefits() {
   )
 }
 
-/** Opens the AOV sign-in page; `failed` receives the message to show when the page cannot be opened. */
+/** Opens the shared sign-in page; `failed` receives the message to show when the page cannot be opened. */
 export function openSignIn(register: boolean, failed: (message: string) => void) {
   failed("")
   void signIn(register).catch(() =>
@@ -103,8 +104,8 @@ export function SignInDialog() {
           )}
           <p className="cp-signin-note">
             {text(
-              "Đăng nhập qua trang tài khoản AOV; AOV Stream không lưu mật khẩu.",
-              "Sign in through the AOV account page; AOV Stream does not store passwords.",
+              `Đăng nhập qua trang tài khoản AthaHub; ${STREAM_SITE_NAME} không lưu mật khẩu.`,
+              `Sign in through the AthaHub account page; ${STREAM_SITE_NAME} does not store passwords.`,
             )}
           </p>
         </div>

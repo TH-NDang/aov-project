@@ -10,6 +10,7 @@ import { FindTally } from "./find-answer"
 import { useFinder } from "./find-question"
 import { GameList } from "./game-list"
 import type { StatsData } from "./stats-data"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import "./stats-found.css"
 
 /**
@@ -29,7 +30,7 @@ export function StatsFound({ data }: { data: StatsData }) {
   const title = foundTitle(question, found.length, names, text, languageTag)
   return (
     <div className="tn-found">
-      <title>{`${title}, ${data.view.content.tournament.name} — AOV Stream`}</title>
+      <title>{`${title}, ${data.view.content.tournament.name} — ${STREAM_SITE_NAME}`}</title>
       <div className="tn-found-head">
         <div className="tn-found-tally">
           {!found.length && <p className="tn-find-asked">{questionWords(question, names, text, languageTag)}</p>}

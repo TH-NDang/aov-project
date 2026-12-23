@@ -16,6 +16,7 @@ import { PEOPLE_LISTS } from "../../../lib/people-lists"
 import { peopleGroups, teamSections, useTeamsNow } from "../../../lib/teams-now"
 import { participantsQuery } from "../../../lib/tournament-api"
 import { GroupHead, PeopleSections, TeamSectionHead, type PeopleSection } from "../components/people-sections"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import "./people-page.css"
 
 /** Cards revealed at a time: whole rows at every column count the grid takes. */
@@ -109,10 +110,10 @@ export function PeoplePage() {
       }}
     >
       <StreamHead
-        title={`${title} — AOV Stream`}
+        title={`${title} — ${STREAM_SITE_NAME}`}
         description={text(
-          `${list.name[0]} các giải đấu Liên Quân Mobile trên AOV Stream.`,
-          `${list.name[1]} of Arena of Valor tournaments on AOV Stream.`,
+          `${list.name[0]} các giải đấu Liên Quân Mobile trên ${STREAM_SITE_NAME}.`,
+          `${list.name[1]} of Arena of Valor tournaments on ${STREAM_SITE_NAME}.`,
         )}
       />
       <div className="cp-container pp-page">

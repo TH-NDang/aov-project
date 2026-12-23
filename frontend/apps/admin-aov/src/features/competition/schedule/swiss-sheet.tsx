@@ -686,7 +686,7 @@ function DrawForm({
           </Button>
         )}
       </div>
-      <p className="type-meta">Ghi vào bản nháp; Stream hiện video sau khi cập nhật bản công bố.</p>
+      <p className="type-meta">Ghi vào bản nháp; Live hiện video sau khi cập nhật bản công bố.</p>
     </form>
   )
 }

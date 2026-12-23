@@ -17,10 +17,10 @@
 - Cao 56px (`--wiki-header-height`), dính ở đầu trang, nền màu thanh gần đặc (`--header-bg`) có blur, vạch xám mờ ở
   dưới (`--header-line`). Nội dung thanh nằm trong cùng cột với trang: rộng tối đa `--aov-page-max`, lề `--wiki-gutter`,
   nên logo thẳng hàng với mép nội dung.
-- Trái: logo chuột chũi 32px dẫn về trang chủ; chữ AOV WiKi kèm mũi tên mảnh (không có ô nền riêng) là nút mở menu
+- Trái: logo chuột chũi 32px dẫn về trang chủ; chữ AthaHub Wiki kèm mũi tên mảnh (không có ô nền riêng) là nút mở menu
   chuyển ứng dụng. Menu (`SECTIONS` trong `wiki-header.tsx`, kiểu chung `public-app-brand.css` của `@aov/ui`, Stream
-  dùng cùng kiểu) có tiêu đề nhỏ "Chọn ứng dụng" rồi mỗi ứng dụng một hàng cao 56px: logo 36px, tên "AOV Wiki" hoặc
-  "AOV Stream" dạng chữ thường, một dòng mô tả cắt bằng dấu ba chấm. Ứng dụng đang dùng có nền vàng nhạt và dấu tích;
+  dùng cùng kiểu) có tiêu đề nhỏ "Chọn ứng dụng" rồi mỗi ứng dụng một hàng cao 56px: logo 36px, tên "AthaHub Wiki" hoặc
+  "AthaHub Live" dạng chữ thường, một dòng mô tả cắt bằng dấu ba chấm. Ứng dụng đang dùng có nền vàng nhạt và dấu tích;
   ứng dụng kia có mũi tên, sáng lên khi rê chuột. Chọn Stream mở frontend Stream trong cùng tab.
 - Giữa: ô tìm kiếm chung, cao 36px, rộng tối đa 420px, nằm giữa phần logo và phần tiện ích, hiện ở mọi bề rộng.
 - Phải: một nút tài khoản và cài đặt (`WikiUserMenu`, `src/components/wiki-user-menu.tsx`). Nút "Chia sẻ" không nằm
@@ -96,7 +96,7 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   thay nút ngôi nhà. Một mục kho (trang bị, phù hiệu, ngọc, phép) vẫn mở trong tấm trượt trên danh mục, header giữ như
   trang danh sách (chủ dự án muốn giữ tấm trượt). Nút quay lại về trang trước nếu người đọc đến từ
   trong Wiki (giữ bộ lọc và chỗ đang cuộn), nếu không thì về trang danh sách của mục.
-- Giữa: chữ AOV WiKi (không có ảnh logo) ở trang chủ, Liên hệ, Link chính thức, Tài khoản và trang không tìm thấy; trang chi tiết tướng
+- Giữa: chữ AthaHub Wiki (không có ảnh logo) ở trang chủ, Liên hệ, Link chính thức, Tài khoản và trang không tìm thấy; trang chi tiết tướng
   để trống vì tên tướng đã lớn ngay trên ảnh bên dưới, rồi hiện nút ảnh, tên tướng và dấu đổi tướng khi tên đã cuộn
   khuất (prop `centre`); các trang khác ghi tên trang, bỏ chữ "Thư viện" ở đầu. Đây là `h1` của trang, trừ trang một chế độ và trang một bản cập nhật: hai
   trang này tự có `h1` mang tên riêng, nên header chỉ ghi tên mục (`pageTitleIsHeading`). Kho trang bị ghi chung "Kho
@@ -196,7 +196,7 @@ Wiki, nên chỗ nào dùng class Tailwind thì ghi bo góc bằng token hoặc 
 
 - Thanh rộng dùng menu cạnh logo; compact dùng hai ô Wiki/Stream trong menu "⋯". Stream có menu tương ứng cạnh logo cú
   để quay về Wiki.
-- Chữ logo và các dòng ứng dụng dùng chung `PublicAppWordmark`/`PublicAppOptionBody` từ `@aov/ui`: AOV nét dày nghiêng, gạch nhấn vát, tên sản phẩm chữ hoa giãn nhẹ. Wiki dùng màu kem/hổ phách của chuột chũi; Stream dùng kem/tím chàm và điểm vàng của cú. Menu Wiki dùng nền tối; menu Stream theo giao diện sáng/tối của trang.
+- Chữ logo và các dòng ứng dụng dùng chung `PublicAppWordmark`/`PublicAppOptionBody` từ `@aov/ui`: AthaHub nét dày nghiêng, gạch nhấn vát, tên sản phẩm chữ hoa giãn nhẹ. Wiki dùng màu kem/hổ phách của chuột chũi; Stream dùng kem/tím chàm và điểm vàng của cú. Menu Wiki dùng nền tối; menu Stream theo giao diện sáng/tối của trang.
 - Cấu hình `VITE_STREAM_URL` trong môi trường của `apps/aov-wiki` để đặt địa chỉ Stream. Nếu bỏ trống, dùng cùng giao thức và hostname với Wiki, cổng `5174`, hỗ trợ cả truy cập qua IP trong mạng LAN.
 - Khi triển khai, đặt URL công khai đầy đủ trước khi build, ví dụ `VITE_STREAM_URL=https://stream.example.com`; khởi động lại dev server khi thay biến môi trường. Chiều ngược lại dùng `VITE_WIKI_URL` trong `apps/aov-stream`.
 - Liên kết sang Stream không mang theo bộ lọc mùa/patch của Wiki. Các liên kết nội bộ Wiki vẫn giữ ngữ cảnh tra cứu.

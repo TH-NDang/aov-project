@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react"
+import { SITE_BRAND } from "@aov/ui/lib/product-names"
 
 /** Keycloak application-initiated actions used by account settings (ADR-028). */
 export type AccountAction = "CONFIGURE_TOTP" | "CONFIGURE_RECOVERY_AUTHN_CODES" | `delete_credential:${string}`
@@ -208,7 +209,7 @@ export function createPublicAuth(config: Config) {
     setMarker(true)
     publish({
       status: "authenticated",
-      name: typeof me[config.nameField] === "string" ? (me[config.nameField] as string) : "AOV",
+      name: typeof me[config.nameField] === "string" ? (me[config.nameField] as string) : SITE_BRAND,
       revision: session.revision + 1,
       error: undefined,
     })

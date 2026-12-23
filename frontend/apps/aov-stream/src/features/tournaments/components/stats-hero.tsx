@@ -29,6 +29,7 @@ import { HeroWeeks } from "./hero-weeks"
 import { HeroWingPage, HeroWings } from "./hero-wings"
 import type { StatsData } from "./stats-data"
 import { StatsWhole } from "./stats-whole"
+import { STREAM_SITE_NAME } from "../../../lib/stream-head"
 import "./stats-hero.css"
 
 type Props = { data: StatsData; record: HeroRecord; place: StatsPlace }
@@ -115,7 +116,7 @@ export function StatsHero({ data, record, place }: Props) {
   const title = heroTitle(name, fate, list, (count) => gamesText(count, text, languageTag), text)
   return (
     <div className="tn-hh-page">
-      <title>{`${title}, ${competition} — AOV Stream`}</title>
+      <title>{`${title}, ${competition} — ${STREAM_SITE_NAME}`}</title>
       <HeroHead data={data} record={record} fate={fate} />
       {list ? (
         <HeroLists data={data} record={record} list={list} />

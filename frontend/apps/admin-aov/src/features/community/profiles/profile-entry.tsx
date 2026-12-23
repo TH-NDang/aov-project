@@ -152,9 +152,9 @@ export function ProfileEntry({
           <>
             {published ? (
               <Button variant="outline" size="sm" asChild>
-                <a href={`${publicSite}/pages/${page.code}`} target="_blank" rel="noreferrer" title="Xem trên Stream">
+                <a href={`${publicSite}/pages/${page.code}`} target="_blank" rel="noreferrer" title="Xem trên Live">
                   <ExternalLink />
-                  <span className="etp-wide">Xem trên Stream</span>
+                  <span className="etp-wide">Xem trên Live</span>
                 </a>
               </Button>
             ) : (

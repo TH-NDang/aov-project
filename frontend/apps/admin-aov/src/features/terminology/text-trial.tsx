@@ -12,7 +12,7 @@ type TextKind = "GAME" | "STREAM"
 
 const KINDS = [
   ["GAME", "Mô tả game"],
-  ["STREAM", "Bài trên Stream"],
+  ["STREAM", "Bài trên Live"],
 ] as const
 
 const EXAMPLES: Record<TextKind, string> = {
