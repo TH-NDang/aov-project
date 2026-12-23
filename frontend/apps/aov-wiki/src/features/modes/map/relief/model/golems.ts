@@ -1,20 +1,7 @@
 // The two giants of stone in the jungle and the nests they rest in, built like the small monsters in `beasts.ts`.
 
 import { bead, crystal } from "./masonry.ts"
-import {
-  bent,
-  carve,
-  dice,
-  mix,
-  newMesh,
-  PAINT,
-  sheet,
-  spike,
-  stone,
-  type Color,
-  type Mesh,
-  type Vec,
-} from "./mesh.ts"
+import { bent, carve, dice, mix, newMesh, PAINT, sheet, spike, stone, type Color, type Mesh, type Vec } from "./mesh.ts"
 import { eyes } from "./sculpt.ts"
 
 const flat = PAINT.FACET
