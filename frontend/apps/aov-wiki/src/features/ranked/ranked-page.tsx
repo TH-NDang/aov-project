@@ -1,16 +1,13 @@
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Dialog, DialogContent, DialogTitle } from "@aov/ui/components/public-overlay"
-import { LocalTime } from "@aov/ui/components/local-time"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
-import { RANKING_CAPTURE_DAY } from "@aov/ui/lib/hero-ranking"
 import { marketName } from "@aov/ui/lib/locale-text"
 import { useId, useRef, useState } from "react"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { CatalogHeading } from "../../layout/catalog-heading"
-import { patchDayLabel } from "../../lib/patch-day-label"
 import { HERO_ROLES, type HeroRole } from "../../lib/hero-classifications"
-import { BOARD_DAYS, daysOnPatch, mixesVersions, sortRankingRows, type RankingRow } from "../../lib/ranking-series"
+import { capturedAfter, daysOnPatch, mixesVersions, sortRankingRows, type RankingRow } from "../../lib/ranking-series"
 import { SECTION_NAMES } from "../../lib/wiki-sections"
 import { useHeroLinks } from "../../lib/use-hero-links"
 import { ComparePicker } from "./compare-picker"
@@ -27,6 +24,7 @@ import { RankedMovers } from "./ranked-movers"
 import { RankedRows } from "./ranked-rows"
 import { ViewSwitch } from "../../components/view-switch"
 import { RankedTable } from "./ranked-table"
+import { RankedTimeline } from "./ranked-timeline"
 import { ALL_MARKETS, useRanked } from "./use-ranked"
 import "./ranked-page.css"
 
@@ -115,6 +113,12 @@ export function RankedPage() {
   const open = (row: RankingRow) => setOpened(row.heroId)
   const before = comparison && series.snapshots[comparison.before]
   const days = comparison && daysOnPatch(comparison, series.snapshots)
+  // One market with a single capture still tells which version its figures are of.
+  const passed = blend
+    ? blend.patch && [blend.patch]
+    : comparison?.patches.length
+      ? comparison.patches
+      : ranked.patches.filter((patch) => capturedAfter(latest.capturedAt, patch)).slice(-1)
 
   const picker = comparison && (
     <ComparePicker
@@ -146,14 +150,6 @@ export function RankedPage() {
       set({ sort: writeSort(key, false, view), by: change ? "change" : null }),
     onClear: () => set({ role: null, changed: null }),
   }
-  const day = (value: typeof latest) => (
-    <LocalTime
-      value={value.capturedAt}
-      sourceTimeZone={value.sourceTimeZone}
-      format={RANKING_CAPTURE_DAY}
-      locale={locale}
-    />
-  )
 
   return (
     <div className="wiki-ranked">
@@ -165,6 +161,11 @@ export function RankedPage() {
             {picker}
           </div>
         )}
+        <RankedTimeline
+          boards={blend ? blend.markets.map((market) => market.capture) : [latest]}
+          before={before}
+          patches={passed ?? []}
+        />
         <MetaFacts
           className="wiki-ranked-facts"
           label={text("Nguồn số liệu", "Where the figures come from")}
@@ -173,15 +174,6 @@ export function RankedPage() {
               key: "rank",
               icon: <WikiIcon name="stats" size={14} />,
               value: text("Đấu hạng Tinh Anh trở lên", "Ranked, Elite and up"),
-            },
-            blend?.patch && {
-              key: "version",
-              icon: <WikiIcon name="patch" size={14} />,
-              label: text("Phiên bản", "Version"),
-              value: text(
-                `Bản ${patchDayLabel(blend.patch.day, blend.patch.timeZone)}`,
-                `Version ${patchDayLabel(blend.patch.day, blend.patch.timeZone)}`,
-              ),
             },
             blend && {
               key: "blend",
@@ -197,39 +189,12 @@ export function RankedPage() {
                 `No figures of this version yet: ${blend.behind.map((code) => marketName(code, locale)).join(", ")}`,
               ),
             },
-            // On a phone the two days stand under the comparison already.
-            !blend &&
-              !(compact && comparison) && {
-                key: "captured",
-                icon: <WikiIcon name="season" size={14} />,
-                label: text("Thời gian", "Time"),
-                value: (
-                  <>
-                    {text(`${BOARD_DAYS} ngày, tính đến `, `${BOARD_DAYS} days up to `)}
-                    {day(latest)}
-                  </>
-                ),
+            days != null &&
+              mixesVersions(days) && {
+                key: "mixed",
+                icon: <WikiIcon name="patch" size={14} />,
+                value: text("Còn lẫn trận của bản trước", "Still counting matches of the version before"),
               },
-            !compact &&
-              before && {
-                key: "before",
-                value: (
-                  <>
-                    {text("so với ", "against ")}
-                    {day(before)}
-                  </>
-                ),
-              },
-            days != null && {
-              key: "age",
-              icon: <WikiIcon name="patch" size={14} />,
-              value: mixesVersions(days)
-                ? text(
-                    `${days} ngày sau bản cập nhật, còn lẫn trận của bản trước`,
-                    `${days} days into the version, still counting matches of the one before`,
-                  )
-                : text(`${days} ngày sau bản cập nhật`, `${days} days into the version`),
-            },
           ]}
         />
       </div>
@@ -299,7 +264,7 @@ export function RankedPage() {
                 <RankedKinds kinds={kinds.get(hero.heroId)} />
               </header>
               {blend ? (
-                <RankedBlendPanel row={hero} blend={blend} path={links.get(hero.heroId)?.path} />
+                <RankedBlendPanel row={hero} blend={blend} compact={compact} path={links.get(hero.heroId)?.path} />
               ) : (
                 <RankedHeroPanel row={hero} ranked={ranked} compact={compact} path={links.get(hero.heroId)?.path} />
               )}

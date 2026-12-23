@@ -7,13 +7,10 @@ import {
 import type { HeroRankingSnapshot } from "@aov/ui/lib/hero-ranking"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiText } from "../../context/wiki-context"
+import { captureSpan } from "../../lib/board-week"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import type { RankedComparison } from "./use-ranked"
 import "./compare-picker.css"
-
-/** The day a capture was made, on its own market's calendar. */
-export const captureDay = (snapshot: Pick<HeroRankingSnapshot, "capturedAt" | "sourceTimeZone">) =>
-  patchDayLabel(snapshot.capturedAt, snapshot.sourceTimeZone ?? "Asia/Ho_Chi_Minh")
 
 /** What a comparison measures: a patch by its day, several patches that no capture parts, or the last two captures. */
 export function useComparisonName() {
@@ -32,7 +29,7 @@ export function useComparisonName() {
 
 /**
  * Which change the page measures: a menu of the patches, newest first, each with the two captures it is measured
- * between. `titled` makes the choice the first line of a phone's page, large with its captures under it.
+ * between. `titled` makes the choice the first line of a phone's page, large.
  */
 export function ComparePicker({
   comparisons,
@@ -51,15 +48,10 @@ export function ComparePicker({
   const name = useComparisonName()
   const span = (entry: RankedComparison) =>
     text(
-      `${captureDay(snapshots[entry.after]!)} so với ${captureDay(snapshots[entry.before]!)}`,
-      `${captureDay(snapshots[entry.after]!)} against ${captureDay(snapshots[entry.before]!)}`,
+      `${captureSpan(snapshots[entry.after]!)} so với ${captureSpan(snapshots[entry.before]!)}`,
+      `${captureSpan(snapshots[entry.after]!)} against ${captureSpan(snapshots[entry.before]!)}`,
     )
-  const face = (
-    <>
-      <span className="wiki-compare-name">{name(comparison, titled || comparisons.length > 1)}</span>
-      {titled && <span className="wiki-compare-span">{span(comparison)}</span>}
-    </>
-  )
+  const face = <span className="wiki-compare-name">{name(comparison, titled || comparisons.length > 1)}</span>
   if (comparisons.length < 2)
     return (
       <span className="wiki-compare" data-titled={titled || undefined} data-fixed="">

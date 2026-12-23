@@ -1,8 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
-import { LocalTime } from "@aov/ui/components/local-time"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import {
-  RANKING_CAPTURE_DAY,
   RANKING_FIGURES,
   rankingAmount,
   rankingFigures,
@@ -20,6 +18,7 @@ import { RankingTrend } from "../../../components/ranking-trend"
 import { ViewSwitch } from "../../../components/view-switch"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
+import { captureSpan } from "../../../lib/board-week"
 import { heroRankingMarketsQuery } from "../../../lib/hero-api"
 import { patchDayLabel } from "../../../lib/patch-day-label"
 import {
@@ -139,15 +138,8 @@ export function HeroRankingCard({ heroId, reading }: { heroId: string; reading: 
             {
               key: "captured",
               icon: <WikiIcon name="season" size={14} />,
-              label: text("Số liệu ngày", "Figures of"),
-              value: (
-                <LocalTime
-                  value={snapshot.capturedAt}
-                  sourceTimeZone={snapshot.sourceTimeZone}
-                  format={RANKING_CAPTURE_DAY}
-                  locale={locale}
-                />
-              ),
+              label: text("Số liệu các trận", "Figures of the matches of"),
+              value: captureSpan(snapshot, true),
             },
           ]}
         />
