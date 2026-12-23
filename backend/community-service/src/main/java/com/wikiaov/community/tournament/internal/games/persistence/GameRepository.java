@@ -76,7 +76,8 @@ public interface GameRepository extends JpaRepository<GameRecord, UUID> {
      * and the 2017 sources hardly record any. Where a tournament's broadcasts are gone, a game without a video of its own
      * is not asked for what only a video shows unless it holds it whole. `due` is how many games each part is counted
      * of: the games there are and those only the score of a match tells of, which hold nothing. The database keeps what
-     * each game holds beside its content (V053), so the count opens no game's content. A game was changed after its
+     * each game holds beside its content (V053), so the count opens no game's content. The bans each match holds are
+     * grouped once, not looked up per match, which scanned every game for each match. A game was changed after its
      * publication when it was written more than two seconds later, since publishing writes it too. Native: reads the
      * generated column and the jsonb content of series and tournaments.
      */
@@ -94,10 +95,11 @@ public interface GameRepository extends JpaRepository<GameRecord, UUID> {
                    coalesce(CAST(t.content->>'videosLost' AS boolean), false) AS lost,
                    CASE WHEN coalesce(t.season_year, CAST(extract(year FROM t.starts_on) AS integer), 9999) >= 2019
                         THEN 4
-                        ELSE coalesce((SELECT max(greatest(game.seats[2], game.seats[3]))
-                                         FROM game WHERE game.series_id = s.id), 0) END AS bans
+                        ELSE coalesce(held.bans, 0) END AS bans
               FROM tournament.series s
               JOIN tournament.tournament t ON t.id = s.tournament_id
+              LEFT JOIN (SELECT series_id, max(greatest(seats[2], seats[3])) AS bans
+                           FROM game GROUP BY series_id) AS held ON held.series_id = s.id
              CROSS JOIN LATERAL (
                    SELECT CAST(s.content->'result'->>'scoreA' AS integer)
                             + CAST(s.content->'result'->>'scoreB' AS integer) AS games) AS score
