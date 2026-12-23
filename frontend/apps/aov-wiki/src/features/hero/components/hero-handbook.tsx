@@ -32,6 +32,7 @@ import { HeroVideoHub } from "./hero-video-hub"
 import { useOutdatedVideos } from "../../../components/videos/use-outdated-videos"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { SkillVideoShortcut, SkillVideoStrip } from "../../../components/videos/skill-videos"
+import { WikiShareButton } from "../../../components/wiki-share-button"
 import { MetaCount } from "@aov/ui/components/meta-facts"
 
 function scrollToAbilities() {
@@ -369,7 +370,15 @@ function HandbookWide({ hero, skinOwner, holderId, handbook, art, identity, note
             onOpenSkill={openSkill}
           />
         </div>
-        <HeroSectionNav lead={switcher} />
+        {/* The side column leads with the hero and the way to another, then sharing the page, beside its contents. */}
+        <HeroSectionNav
+          lead={
+            <>
+              {switcher}
+              <WikiShareButton className="wiki-share-pill wiki-hero-nav-share" />
+            </>
+          }
+        />
       </div>
     </>
   )

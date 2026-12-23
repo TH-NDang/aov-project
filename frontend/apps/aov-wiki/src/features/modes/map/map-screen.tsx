@@ -11,6 +11,7 @@ import {
   type Category,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
+import { WikiShareButton } from "../../../components/wiki-share-button"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { PublicMap } from "../mode-api"
 import { MapBoard } from "./map-board"
@@ -158,6 +159,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
       <header className="wiki-map-heading">
         <h1>{content.name || text("Bản đồ", "Map")}</h1>
         <Link to={href(`/modes/${encodeURIComponent(code)}`)}>{map.modeName}</Link>
+        <WikiShareButton worded />
       </header>
       <MapFilter
         content={content}

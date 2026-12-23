@@ -37,6 +37,8 @@ export function WarehouseHeading({
         </>
       }
       titleIsHeading={!entryOpen}
+      // An open entry shares itself from its own bar, so the list's line leaves the button out then.
+      share={!entryOpen}
     />
   )
 }
