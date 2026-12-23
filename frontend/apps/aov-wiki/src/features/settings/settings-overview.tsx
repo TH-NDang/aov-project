@@ -1,9 +1,8 @@
 import { Link } from "react-router"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { ALL_SETTINGS, SETTINGS_TABS, settingsPath, tabOfSetting } from "../../lib/game-settings/settings-catalog"
+import { ALL_SETTINGS, GAME_MENU } from "../../lib/game-settings/settings-catalog"
 import { SETTING_NEEDS, type SettingNeed } from "../../lib/game-settings/settings-needs"
-import { isSetting } from "../../lib/game-settings/settings-types"
-import { ChapterMark } from "./chapter-mark"
+import { isTopicEntry, settingAddress } from "../../lib/game-settings/settings-topics"
 import { SettingAdviceCard } from "./setting-advice"
 import { SettingTaste } from "./setting-taste"
 import "./settings-overview.css"
@@ -33,7 +32,7 @@ function NeedSection({ need, target }: { need: SettingNeed; target: string | und
         <ul className="wiki-settings-need-cards">
           {entries.map(({ advice, setting }) => (
             <li key={setting.key}>
-              <SettingAdviceCard advice={advice} setting={setting} tab={tabOfSetting(setting)} target={target} />
+              <SettingAdviceCard advice={advice} setting={setting} target={target} />
             </li>
           ))}
         </ul>
@@ -43,9 +42,9 @@ function NeedSection({ need, target }: { need: SettingNeed; target: string | und
 }
 
 /**
- * The settings page without a tab: the settings sorted by what the reader needs (what almost everyone should set,
- * what pays off with some heroes, what depends on the phone, what is down to habit), then every tab of the game's
- * menu, for the rest in the game's order.
+ * The settings page without a topic: the settings sorted by what the reader needs (what almost everyone should set,
+ * what pays off with some heroes, what depends on the phone, what is down to habit), then every setting by the tab of
+ * the game's menu that keeps it, for a reader who knows where it is in the game; each name leads to its topic.
  */
 export function SettingsOverview({ target }: { target: string | undefined }) {
   const text = useWikiText()
@@ -59,27 +58,24 @@ export function SettingsOverview({ target }: { target: string | undefined }) {
       <section className="wiki-settings-need" id="menu" aria-labelledby="menu-title">
         <header className="wiki-settings-need-head">
           <h2 id="menu-title">{text("Theo menu game", "By the game's menu")}</h2>
-          <p>{text("Mọi mục, đúng thứ tự trong game.", "Every setting, in the game's order.")}</p>
+          <p>{text("Mọi mục, theo tab và thứ tự trong game.", "Every setting, by the game's tabs and order.")}</p>
         </header>
-        <ol className="wiki-settings-chapters">
-          {SETTINGS_TABS.map((tab) => {
-            const count = tab.entries.filter(isSetting).length
-            return (
-              <li key={tab.key}>
-                <Link className="wiki-settings-chapter" to={href(settingsPath(tab.key))}>
-                  <span className="wiki-frame-socket" aria-hidden="true">
-                    <ChapterMark tab={tab.key} className="wiki-settings-chapter-mark" />
-                  </span>
-                  <span className="wiki-settings-chapter-words">
-                    <strong>{text(...tab.name)}</strong>
-                    <small>{text(...tab.blurb)}</small>
-                  </span>
-                  {count > 0 && <span className="wiki-settings-chapter-count">{count}</span>}
-                </Link>
-              </li>
-            )
-          })}
-        </ol>
+        <div className="wiki-settings-menu">
+          {GAME_MENU.map((tab) => (
+            <section key={tab.key} className="wiki-settings-menu-tab" aria-labelledby={`menu-${tab.key}`}>
+              <h3 id={`menu-${tab.key}`}>{text(...tab.name)}</h3>
+              <ul>
+                {tab.entries
+                  .filter((entry) => isTopicEntry(entry.key))
+                  .map((entry) => (
+                    <li key={entry.key}>
+                      <Link to={href(settingAddress(entry.key))}>{text(...entry.name)}</Link>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </section>
     </>
   )

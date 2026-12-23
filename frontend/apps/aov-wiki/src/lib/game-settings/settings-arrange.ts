@@ -1,10 +1,10 @@
-import type { Setting, SettingPicture, SettingsPanel, SettingsTab, Words } from "./settings-types.ts"
+import type { Setting, SettingPicture, SettingsEntry, SettingsPanel } from "./settings-types.ts"
 
 /**
- * How a setting is shown on its tab's page, by what there is to show of it:
- * - `stage`, a large framed piece, when it has pictures to show;
- * - `idea`, a card, when there are words to show: what it does, the game's "?" card, a tip, or a line per option;
- * - `index`, a line of the list closing the page, when all there is to show is its name and options.
+ * How a setting is shown in its topic, by what there is to show of it:
+ * - `stage`, a row with its pictures, when it has pictures to show;
+ * - `idea`, a row of words: what it does, the game's "?" card, a tip, or a line per option;
+ * - `index`, a short line with its name and options, when that is all there is.
  */
 export type ExhibitLook = "stage" | "idea" | "index"
 
@@ -21,43 +21,34 @@ export function exhibitLook(setting: Setting, shown: (picture: SettingPicture) =
   return "index"
 }
 
-export interface TabExhibits {
-  panels: SettingsPanel[]
-  stages: Setting[]
-  ideas: Setting[]
-  /** The plain settings, under the game's headings where it has some. */
-  index: { heading?: Words; settings: Setting[] }[]
-  /** The settings that belong to another, by the key of the one they belong to; they are shown inside it. */
-  inside: ReadonlyMap<string, Setting[]>
-}
+/** A part of a section: a setting or panel with room of its own, or a run of short lines that stand together. */
+export type SectionPart =
+  { kind: "row"; setting: Setting } | { kind: "panel"; panel: SettingsPanel } | { kind: "lines"; settings: Setting[] }
 
 /**
- * The entries of one tab as the page shows them: its panels, then the settings with pictures, then those with words,
- * then the plain ones in the game's order. A setting that belongs to another goes inside that one, unless it has
- * pictures of its own to show: then it is a piece of its own, so its pictures are seen. A setting is shown once.
+ * A section's entries in its order, with each run of plain settings (nothing to show but name and options) gathered
+ * into one block of short lines, so a handful of switches reads as one list rather than as many rows. A plain setting
+ * holding one with words of its own gets a row, so those words are seen.
  */
-export function arrangeTab(tab: SettingsTab, shown: (picture: SettingPicture) => boolean): TabExhibits {
-  const exhibits: TabExhibits = { panels: [], stages: [], ideas: [], index: [], inside: new Map() }
-  const inside = exhibits.inside as Map<string, Setting[]>
-  let heading: Words | undefined
-  for (const entry of tab.entries) {
+export function arrangeSection(
+  entries: readonly SettingsEntry[],
+  shown: (picture: SettingPicture) => boolean,
+  insideOf: (key: string) => readonly Setting[],
+): SectionPart[] {
+  const parts: SectionPart[] = []
+  for (const entry of entries) {
     if (entry.kind === "panel") {
-      exhibits.panels.push(entry)
+      parts.push({ kind: "panel", panel: entry })
       continue
     }
-    if (entry.group) heading = entry.group
-    const look = exhibitLook(entry, shown)
-    if (entry.under && look !== "stage") {
-      inside.set(entry.under, [...(inside.get(entry.under) ?? []), entry])
+    const plain = [entry, ...insideOf(entry.key)].every((setting) => exhibitLook(setting, shown) === "index")
+    if (!plain) {
+      parts.push({ kind: "row", setting: entry })
       continue
     }
-    if (look === "stage") exhibits.stages.push(entry)
-    else if (look === "idea") exhibits.ideas.push(entry)
-    else {
-      const last = exhibits.index[exhibits.index.length - 1]
-      if (last && last.heading === heading) last.settings.push(entry)
-      else exhibits.index.push({ heading, settings: [entry] })
-    }
+    const last = parts[parts.length - 1]
+    if (last?.kind === "lines") last.settings.push(entry)
+    else parts.push({ kind: "lines", settings: [entry] })
   }
-  return exhibits
+  return parts
 }

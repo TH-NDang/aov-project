@@ -1,30 +1,36 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { arrangeTab, exhibitLook, picturesOf } from "../src/lib/game-settings/settings-arrange.ts"
-import {
-  ALL_SETTINGS,
-  SETTINGS_TABS,
-  settingsPath,
-  tabBySegment,
-  tabSegment,
-} from "../src/lib/game-settings/settings-catalog.ts"
+import { arrangeSection, exhibitLook, picturesOf } from "../src/lib/game-settings/settings-arrange.ts"
+import { ALL_SETTINGS, GAME_MENU } from "../src/lib/game-settings/settings-catalog.ts"
 import { needOfSetting, SETTING_NEEDS } from "../src/lib/game-settings/settings-needs.ts"
 import { exhibitSummary } from "../src/lib/game-settings/settings-share.ts"
-import { isSetting, type Setting, type SettingsTabKey } from "../src/lib/game-settings/settings-types.ts"
+import {
+  menuTabOf,
+  settingAddress,
+  settingsInside,
+  settingsPath,
+  SETTINGS_TOPICS,
+  topicBySegment,
+  topicEntries,
+  topicOf,
+  topicSegment,
+  type SettingsTopicKey,
+} from "../src/lib/game-settings/settings-topics.ts"
+import { isSetting, type Setting } from "../src/lib/game-settings/settings-types.ts"
 
-const tabOf = (key: SettingsTabKey) => SETTINGS_TABS.find((tab) => tab.key === key)!
+const topicNamed = (key: SettingsTopicKey) => SETTINGS_TOPICS.find((topic) => topic.key === key)!
 const settingOf = (key: string) => ALL_SETTINGS.find((setting) => setting.key === key)!
 const everyPicture = () => true
 const noPicture = () => false
-const keys = (settings: readonly Setting[]) => settings.map((setting) => setting.key)
+const keys = (settings: readonly { key: string }[]) => settings.map((setting) => setting.key)
 
 test("every setting and panel has its own key", () => {
-  const all = SETTINGS_TABS.flatMap((tab) => tab.entries.map((entry) => entry.key))
+  const all = GAME_MENU.flatMap((tab) => tab.entries.map((entry) => entry.key))
   assert.equal(new Set(all).size, all.length)
 })
 
 test("a setting that belongs to another names one on the same tab", () => {
-  for (const tab of SETTINGS_TABS)
+  for (const tab of GAME_MENU)
     for (const entry of tab.entries.filter(isSetting))
       if (entry.under)
         assert.ok(
@@ -45,21 +51,33 @@ test("every card behind the game's question marks has been read", () => {
   assert.deepEqual(keys(ALL_SETTINGS.filter((setting) => setting.hintUnread)), [])
 })
 
-test("a tab shows each of its settings once, the ones that belong to another inside it", () => {
-  for (const tab of SETTINGS_TABS)
-    for (const shown of [everyPicture, noPicture]) {
-      const exhibits = arrangeTab(tab, shown)
-      const top = [...exhibits.stages, ...exhibits.ideas, ...exhibits.index.flatMap((group) => group.settings)]
-      const inside = [...exhibits.inside.values()].flat()
-      assert.deepEqual([...keys(top), ...keys(inside)].sort(), keys(tab.entries.filter(isSetting)).sort(), tab.key)
-      assert.ok(
-        inside.every((setting) => setting.under && keys(top).includes(setting.under)),
-        tab.key,
-      )
-    }
+test("the topics show every setting and panel of the game's menu once, listed or inside the one it belongs to", () => {
+  const listed = SETTINGS_TOPICS.flatMap((topic) => keys(topicEntries(topic)))
+  const inside = listed.flatMap((key) => keys(settingsInside(key)))
+  const every = GAME_MENU.flatMap((tab) => keys(tab.entries))
+  assert.deepEqual([...listed, ...inside].sort(), [...every].sort())
 })
 
-test("a setting with a picture to show is a stage piece, else a card when it has words", () => {
+test("a setting drawn inside another goes with it, unless its topic lists it", () => {
+  assert.deepEqual(keys(settingsInside("camera")), ["camera-speed"])
+  assert.deepEqual(keys(settingsInside("graphics-mode")), ["detail-quality", "frame-rate", "hd-resolution"])
+  assert.deepEqual(keys(settingsInside("cast-mode")), [])
+  assert.equal(topicOf("camera-speed").key, "camera")
+})
+
+test("settings that work together share a topic, wherever the game keeps them", () => {
+  for (const key of ["target-marker", "target-select", "skill-portraits", "target-stats"])
+    assert.equal(topicOf(key).key, "aim", key)
+  assert.equal(menuTabOf("target-select").key, "controls")
+  assert.equal(menuTabOf("skill-portraits").key, "interface")
+  for (const key of ["camera", "camera-angle", "camera-frame"]) assert.equal(topicOf(key).key, "camera", key)
+  assert.deepEqual(
+    [menuTabOf("camera").key, menuTabOf("camera-angle").key, menuTabOf("camera-frame").key],
+    ["controls", "display", "interface"],
+  )
+})
+
+test("a setting with a picture to show gets a picture row, else a row of words when it has words", () => {
   assert.equal(exhibitLook(settingOf("attack-mode"), everyPicture), "stage")
   assert.equal(exhibitLook(settingOf("attack-mode"), noPicture), "idea")
   assert.equal(exhibitLook(settingOf("target-select"), noPicture), "idea")
@@ -70,47 +88,23 @@ test("a setting with a picture to show is a stage piece, else a card when it has
   )
 })
 
-test("the controls tab puts pieces with pictures first, then cards, then the plain list", () => {
-  const exhibits = arrangeTab(tabOf("controls"), everyPicture)
-  assert.deepEqual(keys(exhibits.stages), [
-    "precise-attack",
-    "attack-mode",
-    "cancel-skill",
-    "target-marker",
-    "target-select",
-    "aim-anchor",
-    "joystick",
-    "camera-follow-aim",
-    "collision-hint",
-  ])
-  assert.deepEqual(keys(exhibits.ideas), [
-    "aim-sensitivity",
-    "camera",
-    "flicker-direction",
-    "auto-target",
-    "chase-while-moving",
-    "auto-decline-surrender",
-  ])
-  assert.deepEqual(keys(exhibits.inside.get("camera") ?? []), ["camera-speed"])
-  assert.deepEqual(keys(exhibits.inside.get("cast-mode") ?? []), [])
-  assert.deepEqual(keys(exhibits.index[0]?.settings ?? []), ["cast-mode", "minimap-ping"])
+test("a run of plain settings in a section reads as one block of short lines", () => {
+  const ping = topicNamed("talk").sections[0]
+  const parts = arrangeSection(ping.entries, everyPicture, settingsInside)
+  assert.deepEqual(
+    parts.map((part) => part.kind),
+    ["lines", "row", "row"],
+  )
+  const chat = arrangeSection(topicNamed("talk").sections[1].entries, everyPicture, settingsInside)
+  assert.deepEqual(
+    chat.map((part) => (part.kind === "lines" ? keys(part.settings) : part.kind)),
+    ["panel", ["chat", "chat-ban-button", "quick-reply", "microphone", "like", "apologize", "answer-apology"], "row"],
+  )
 })
 
-test("a setting that belongs to another but has pictures of its own is a piece of its own", () => {
-  const exhibits = arrangeTab(tabOf("graphics"), everyPicture)
-  assert.deepEqual(keys(exhibits.stages), ["graphics-mode", "picture-quality"])
-  assert.deepEqual(keys(exhibits.inside.get("graphics-mode") ?? []), ["detail-quality", "frame-rate", "hd-resolution"])
-  assert.deepEqual(keys(arrangeTab(tabOf("graphics"), noPicture).inside.get("graphics-mode") ?? []), [
-    "picture-quality",
-    "detail-quality",
-    "frame-rate",
-    "hd-resolution",
-  ])
-})
-
-test("the plain list keeps the game's headings in order", () => {
-  const headings = arrangeTab(tabOf("privacy"), everyPicture).index.map((group) => group.heading?.[1])
-  assert.deepEqual(headings, ["Teams", "Profile", "Interaction", "Other", "Friend suggestions", "Suggest me to others"])
+test("a plain setting holding settings with words of their own gets a row", () => {
+  const invites = arrangeSection(topicNamed("account").sections[1].entries, noPicture, settingsInside)
+  assert.deepEqual(invites[0], { kind: "row", setting: settingOf("team-invites") })
 })
 
 test("a piece's link preview says what it does in the Wiki's words", () => {
@@ -126,11 +120,12 @@ test("a piece without words of the Wiki previews the game's first line, else its
   assert.equal(exhibitSummary(settingOf("visitors"), true), "On or off.")
 })
 
-test("a tab's path segment leads back to it", () => {
-  assert.equal(tabSegment("quickChat"), "quick-chat")
-  assert.equal(settingsPath("networkCheck"), "/settings/network-check")
-  for (const tab of SETTINGS_TABS) assert.equal(tabBySegment(tabSegment(tab.key)), tab)
-  assert.equal(tabBySegment("nothing"), undefined)
+test("a topic's path segment leads back to it, and a setting's address to its row", () => {
+  assert.equal(topicSegment("pictureSound"), "picture-sound")
+  assert.equal(settingsPath("pictureSound"), "/settings/picture-sound")
+  for (const topic of SETTINGS_TOPICS) assert.equal(topicBySegment(topicSegment(topic.key)), topic)
+  assert.equal(topicBySegment("controls"), undefined)
+  assert.equal(settingAddress("camera-speed"), "/settings/camera#camera-speed")
 })
 
 test("every setting sorted by need is in the catalog, under one need only", () => {

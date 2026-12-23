@@ -1,0 +1,90 @@
+/*
+ * One topic: its head (name, line and a count chip), then its sections, each a small heading over one sheet: a flat
+ * panel with even corners and one grey line, its rows parted by thin lines. Then the ways to the topics beside it.
+ */
+.wiki-settings-topic {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+}
+.wiki-settings-topic-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.wiki-settings-topic-title {
+  display: grid;
+  gap: 2px;
+}
+.wiki-settings-topic-head h2 {
+  font: var(--wiki-type-page);
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-settings-topic-head p {
+  font: var(--wiki-type-subtitle);
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-settings-section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.wiki-settings-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.wiki-settings-section-head h3 {
+  font: var(--wiki-type-section);
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-settings-sheet {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-surface);
+  box-shadow: inset 0 0 0 1px var(--aov-wiki-line);
+}
+.wiki-settings-sheet > * + * {
+  border-top: 1px solid var(--aov-wiki-line);
+}
+.wiki-settings-steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wiki-settings-steps a {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 14px;
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
+  text-decoration: none;
+}
+.wiki-settings-steps a[data-way="back"] {
+  padding-left: 8px;
+}
+.wiki-settings-steps a[data-way="on"] {
+  padding-right: 8px;
+}
+.wiki-settings-steps a:hover {
+  color: var(--aov-text);
+}
+
+@media (max-width: 899.98px) {
+  .wiki-settings-topic {
+    gap: 22px;
+  }
+}

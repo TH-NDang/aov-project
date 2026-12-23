@@ -2,10 +2,10 @@ import { isEnglishLocale } from "@aov/ui/lib/locale-text"
 import { Link } from "react-router"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { settingsPath } from "../../lib/game-settings/settings-catalog"
+import { menuTabOf, settingAddress, settingsPath } from "../../lib/game-settings/settings-topics"
 import { picksOption, type SettingAdvice, type SettingPick } from "../../lib/game-settings/settings-needs"
 import { exhibitSummary } from "../../lib/game-settings/settings-share"
-import type { Setting, SettingPicture, SettingsTab, Words } from "../../lib/game-settings/settings-types"
+import type { Setting, SettingPicture, Words } from "../../lib/game-settings/settings-types"
 import { ExhibitActions } from "./exhibit-actions"
 import { firstArt } from "./exhibit-head"
 import { FitHeroes } from "./fit-heroes"
@@ -95,12 +95,10 @@ function adviceMedia(setting: Setting, advice: SettingAdvice) {
 export function SettingAdviceCard({
   advice,
   setting,
-  tab,
   target,
 }: {
   advice: SettingAdvice
   setting: Setting
-  tab: SettingsTab
   target: string | undefined
 }) {
   const text = useWikiText()
@@ -108,7 +106,7 @@ export function SettingAdviceCard({
   const name = text(...setting.name)
   const why = advice.why ? text(...advice.why) : undefined
   const media = adviceMedia(setting, advice)
-  const place = `${settingsPath(tab.key)}#${setting.key}`
+  const tab = menuTabOf(setting.key)
   return (
     <article
       id={setting.key}
@@ -127,7 +125,7 @@ export function SettingAdviceCard({
             picture={firstArt(setting)}
           />
         </header>
-        <Link className="wiki-setting-advice-where" to={href(place)}>
+        <Link className="wiki-setting-advice-where" to={href(settingAddress(setting.key))}>
           {text("Cài đặt", "Settings")}
           <WikiIcon name="chevronRight" size={12} />
           {text(...tab.name)}

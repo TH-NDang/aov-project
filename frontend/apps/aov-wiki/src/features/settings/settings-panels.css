@@ -1,15 +1,13 @@
 /*
- * A part of a tab that is not a setting: its name and what it holds. Quick chat is drawn like the game's two columns,
- * the lines to choose from and the six chosen; the network check like the game's four measures.
+ * A part of the game's menu that is not a setting, as a row of its topic's sheet with no frame of its own: its name
+ * and what it holds. Quick chat is drawn like the game's two columns, the lines to choose from and the six chosen; the
+ * network check like the game's four measures.
  */
 .wiki-settings-panel {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border-radius: var(--aov-radius-card);
-  padding: 16px;
-  background: color-mix(in srgb, var(--aov-surface) 88%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 14%, transparent);
+  padding: 20px 22px;
   scroll-margin-top: calc(var(--wiki-header-height) + 72px);
 }
 .wiki-settings-panel[data-current] {
@@ -170,7 +168,7 @@
 
 @media (max-width: 899.98px) {
   .wiki-settings-panel {
-    padding: 12px;
+    padding: 16px 14px;
   }
   .wiki-quick-chat {
     grid-template-columns: minmax(0, 1fr);

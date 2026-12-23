@@ -17,7 +17,7 @@ import {
   plainText,
   sectionMeta,
   SECTIONS,
-  settingsTabMeta,
+  settingsTopicMeta,
   SITE_NAME,
   termMeta,
   warehouseEntryMeta,
@@ -42,7 +42,7 @@ import {
 } from "@aov/ui/lib/wiki-routes"
 import { resizedImageUrl, sizedImageSources, type ImageResize } from "../sized-image.ts"
 import { HOME_BANNERS, HOME_BANNER_WIDTH } from "../home-banners.ts"
-import { SETTINGS_TABS, settingsPath } from "../game-settings/settings-catalog.ts"
+import { SETTINGS_TOPICS, settingsPath, topicEntries } from "../game-settings/settings-topics.ts"
 import { LINK_MARKETS, LINK_NEEDS, NEED_NAMES, OFFICIAL_LINKS, type LinkMarket } from "../official-links.ts"
 
 /**
@@ -513,12 +513,14 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
   pages.push(
     sectionPage(
       "settings",
-      list(SETTINGS_TABS.map((tab) => described(link(settingsPath(tab.key), t(...tab.name)), t(...tab.blurb)))),
+      list(
+        SETTINGS_TOPICS.map((topic) => described(link(settingsPath(topic.key), t(...topic.name)), t(...topic.blurb))),
+      ),
     ),
   )
-  for (const tab of SETTINGS_TABS) {
-    const meta = settingsTabMeta(tab, locale)
-    const rows = tab.entries.map((entry) => {
+  for (const topic of SETTINGS_TOPICS) {
+    const meta = settingsTopicMeta(topic, locale)
+    const rows = topicEntries(topic).map((entry) => {
       const about = entry.kind === "panel" ? entry.lines[0] : (entry.explain ?? entry.hint?.lines[0])
       return described(
         `<a href="${escapeHtml(`${meta.path}#${entry.key}`)}">${escapeHtml(t(...entry.name))}</a>`,

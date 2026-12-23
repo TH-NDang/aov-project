@@ -1,6 +1,6 @@
 import { Link } from "react-router"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { settingsPath } from "../../lib/game-settings/settings-catalog"
+import { settingsPath } from "../../lib/game-settings/settings-topics"
 import { needOfSetting, type NeedKey } from "../../lib/game-settings/settings-needs"
 import type { Words } from "../../lib/game-settings/settings-types"
 import "./need-tag.css"

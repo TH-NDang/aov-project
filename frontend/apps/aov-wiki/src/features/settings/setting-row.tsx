@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
-import { GameFrame } from "../../components/game-frame"
 import { useWikiText } from "../../context/wiki-context"
+import { picturesOf } from "../../lib/game-settings/settings-arrange"
 import type { Setting, SettingOption, SettingPicture } from "../../lib/game-settings/settings-types"
 import { ExhibitHead } from "./exhibit-head"
 import { canCompare, PictureCompare, type ComparePart } from "./setting-compare"
@@ -8,7 +8,7 @@ import { OptionPlates, SettingGlance } from "./setting-glance"
 import { SettingInside } from "./setting-inside"
 import { SettingNotes } from "./setting-notes"
 import { isPictureShown, PicturePlates, SettingPictures } from "./setting-pictures"
-import "./setting-stage.css"
+import "./setting-row.css"
 
 type PicturedOption = SettingOption & { picture: SettingPicture }
 
@@ -16,10 +16,10 @@ const isPictured = (option: SettingOption): option is PicturedOption =>
   option.picture !== undefined && isPictureShown(option.picture)
 
 /**
- * What a stage piece shows of its pictures, and how it is laid out: a single picture or comparison sits beside the
- * words ("spread"); option pictures, two comparisons or several pictures sit under the name ("gallery").
+ * What a row shows of its pictures, and how it is laid out: a single picture or comparison sits beside the words
+ * ("spread"); option pictures, two comparisons or several pictures sit under the name ("gallery").
  */
-function stageMedia(setting: Setting): { media: ReactNode; layout: "spread" | "gallery"; plates: ReactNode } {
+function rowMedia(setting: Setting): { media: ReactNode; layout: "spread" | "gallery"; plates: ReactNode } {
   const options = "options" in setting ? setting.options : []
   const ownPictures = setting.pictures ?? []
 
@@ -36,7 +36,7 @@ function stageMedia(setting: Setting): { media: ReactNode; layout: "spread" | "g
       return {
         layout: shownCount > 1 ? "gallery" : "spread",
         media: (
-          <div className="wiki-setting-stage-compares">
+          <div className="wiki-setting-row-compares">
             {optionsCompared && <PictureCompare pair={optionPair as [ComparePart, ComparePart]} />}
             {ownCompared ? (
               <PictureCompare pair={ownPair as [ComparePart, ComparePart]} />
@@ -73,46 +73,49 @@ function stageMedia(setting: Setting): { media: ReactNode; layout: "spread" | "g
 }
 
 /**
- * A setting with pictures, as a large framed piece: its name and what it does, then its pictures (each option's over
- * a label plate, or two pictures of one scene to compare with a dragged line), the options without pictures, the
- * game's own words, a tip and the settings inside it. A piece with one picture lays it beside the words, on
- * alternating sides down the page.
+ * One setting as a row of its topic, with no frame of its own: its name, where the game keeps it and what it does,
+ * then its pictures (each option's over its name, or two pictures of one scene to compare with a dragged line), its
+ * options, the game's own words, a tip and the settings inside it. A single picture or comparison stands beside the
+ * words on wide screens; a setting without pictures is words only.
  */
-export function SettingStage({
+export function SettingRow({
   setting,
   inside,
   address,
   target,
-  flip,
+  level,
+  place,
 }: {
   setting: Setting
   inside: readonly Setting[]
   address: string
   target: string | undefined
-  flip: boolean
+  level: 3 | 4
+  place: boolean
 }) {
   const text = useWikiText()
-  const { media, layout, plates } = stageMedia(setting)
+  const pictured = picturesOf(setting).some(isPictureShown)
+  const { media, layout, plates } = pictured
+    ? rowMedia(setting)
+    : { media: null, layout: "words" as const, plates: <SettingGlance setting={setting} /> }
   return (
-    <GameFrame
-      as="section"
+    <article
       id={setting.key}
-      className="wiki-setting-stage"
+      className="wiki-setting-row"
       data-layout={layout}
-      data-flip={(layout === "spread" && flip) || undefined}
       data-current={target === setting.key || undefined}
       aria-labelledby={`${setting.key}-name`}
     >
-      <div className="wiki-setting-stage-head">
-        <ExhibitHead entry={setting} address={address} size="stage" />
+      <div className="wiki-setting-row-head">
+        <ExhibitHead entry={setting} address={address} level={level} place={place} />
         {setting.explain && <p>{text(...setting.explain)}</p>}
       </div>
-      <div className="wiki-setting-stage-media">{media}</div>
-      <div className="wiki-setting-stage-words">
+      {media && <div className="wiki-setting-row-media">{media}</div>}
+      <div className="wiki-setting-row-words">
         {plates}
         <SettingNotes hint={setting.hint} tip={setting.tip} />
         <SettingInside settings={inside} target={target} />
       </div>
-    </GameFrame>
+    </article>
   )
 }

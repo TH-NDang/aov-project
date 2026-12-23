@@ -1,8 +1,10 @@
 import { isEnglishLocale } from "@aov/ui/lib/locale-text"
+import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { picturesOf } from "../../lib/game-settings/settings-arrange"
 import { settingArt } from "../../lib/game-settings/settings-art"
 import { exhibitSummary } from "../../lib/game-settings/settings-share"
+import { menuTabOf } from "../../lib/game-settings/settings-topics"
 import type { Setting, SettingsPanel, Words } from "../../lib/game-settings/settings-types"
 import { ExhibitActions } from "./exhibit-actions"
 import { NeedTag } from "./need-tag"
@@ -22,26 +24,45 @@ export const firstArt = (entry: Setting | SettingsPanel) =>
     .map((picture) => settingArt(picture.art))
     .find(Boolean)
 
+/** Where the game's menu keeps a setting or panel: Settings, then the tab. */
+export function MenuPlace({ entryKey }: { entryKey: string }) {
+  const text = useWikiText()
+  return (
+    <span className="wiki-exhibit-place">
+      {text("Cài đặt", "Settings")}
+      <WikiIcon name="chevronRight" size={12} />
+      {text(...menuTabOf(entryKey).name)}
+    </span>
+  )
+}
+
 /**
- * The head of a piece of the settings page: its name, large on a stage piece, what kind of control it is, the tag
- * that leads to it among the settings sorted by need, and its share button. While developing, a setting whose "?"
- * card is still to be read says so.
+ * The head of a setting or panel in its topic: its name, what kind of control it is, the tag that leads to it among
+ * the settings sorted by need and its share button, then where the game's menu keeps it, unless its section already
+ * says so. While developing, a setting whose "?" card is still to be read says so.
  */
 export function ExhibitHead({
   entry,
   address,
-  size = "card",
+  level,
+  place,
 }: {
   entry: Setting | SettingsPanel
   address: string
-  size?: "stage" | "card"
+  /** The heading level of the name: 4 under a section's heading, else 3. */
+  level: 3 | 4
+  /** Whether to say where the game's menu keeps it. */
+  place: boolean
 }) {
   const text = useWikiText()
   const { locale } = useWikiContext()
   const name = text(...entry.name)
+  const Name = level === 4 ? "h4" : "h3"
   return (
-    <header className="wiki-exhibit-head" data-size={size}>
-      <h3 id={`${entry.key}-name`}>{name}</h3>
+    <header className="wiki-exhibit-head">
+      <Name id={`${entry.key}-name`} className="wiki-exhibit-name">
+        {name}
+      </Name>
       {entry.kind !== "panel" && <span className="wiki-exhibit-kind">{text(...kindWords(entry))}</span>}
       {entry.kind !== "panel" && <NeedTag settingKey={entry.key} />}
       {import.meta.env.DEV && entry.kind !== "panel" && entry.hintUnread && (
@@ -53,6 +74,7 @@ export function ExhibitHead({
         summary={exhibitSummary(entry, isEnglishLocale(locale))}
         picture={firstArt(entry)}
       />
+      {place && <MenuPlace entryKey={entry.key} />}
     </header>
   )
 }

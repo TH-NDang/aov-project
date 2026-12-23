@@ -4,7 +4,6 @@ import {
   type Setting,
   type SettingPicture,
   type SettingsTab,
-  type SettingsTabKey,
   type ToggleSetting,
   type Words,
 } from "./settings-types.ts"
@@ -1160,7 +1159,8 @@ const networkCheck: SettingsTab = {
   ],
 }
 
-export const SETTINGS_TABS: readonly SettingsTab[] = [
+/** The tabs of the game's Settings menu, in its order. The page gathers their settings by topic (settings-topics.ts). */
+export const GAME_MENU: readonly SettingsTab[] = [
   general,
   graphics,
   controls,
@@ -1174,17 +1174,4 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
 ]
 
 /** Every setting of every tab, in the game's order. */
-export const ALL_SETTINGS: readonly Setting[] = SETTINGS_TABS.flatMap((tab) => tab.entries.filter(isSetting))
-
-/** The tab a setting is on. */
-export const tabOfSetting = (setting: Setting) =>
-  SETTINGS_TABS.find((tab) => tab.entries.some((entry) => entry === setting))!
-
-/** A tab's segment in the internal path, as in `/settings/quick-chat`. */
-export const tabSegment = (key: SettingsTabKey) => key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
-
-export const tabBySegment = (segment: string | undefined) =>
-  SETTINGS_TABS.find((tab) => tabSegment(tab.key) === segment)
-
-/** The internal path of the settings page, or of one of its tabs. */
-export const settingsPath = (tab?: SettingsTabKey) => (tab ? `/settings/${tabSegment(tab)}` : "/settings")
+export const ALL_SETTINGS: readonly Setting[] = GAME_MENU.flatMap((tab) => tab.entries.filter(isSetting))

@@ -110,15 +110,22 @@ function NetworkCheck() {
   )
 }
 
-/** A part of a tab that is not a setting: what it holds, drawn like the game where the page knows how. */
+/**
+ * A part of the game's menu that is not a setting, as a row of its topic: what it holds, drawn like the game where
+ * the page knows how.
+ */
 export function SettingsPanelView({
   panel,
   address,
   current,
+  level,
+  place,
 }: {
   panel: SettingsPanel
   address: string
   current: boolean
+  level: 3 | 4
+  place: boolean
 }) {
   const text = useWikiText()
   return (
@@ -128,7 +135,7 @@ export function SettingsPanelView({
       data-current={current || undefined}
       aria-labelledby={`${panel.key}-name`}
     >
-      <ExhibitHead entry={panel} address={address} size="stage" />
+      <ExhibitHead entry={panel} address={address} level={level} place={place} />
       {panel.view === "quickChat" && <QuickChat />}
       {panel.view === "networkCheck" && <NetworkCheck />}
       {panel.lines.map((line, index) => (

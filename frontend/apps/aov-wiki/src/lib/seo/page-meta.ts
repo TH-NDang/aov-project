@@ -3,8 +3,7 @@ import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../hero-classi
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { BUILD_TAB, buildPath } from "../build-address.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
-import { settingsPath, tabBySegment } from "../game-settings/settings-catalog.ts"
-import { isSetting, type SettingsTab } from "../game-settings/settings-types.ts"
+import { settingsPath, topicBySegment, topicEntries, type SettingsTopic } from "../game-settings/settings-topics.ts"
 import { isWikiLocale, wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { officialLinksPath } from "../official-links.ts"
 import { entryCard, entryCardPath, SHARE_CARD, type EntryCardSource } from "../share-cards.ts"
@@ -407,8 +406,8 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "battle-pass") return sectionMeta("battlePass", locale)
   if (root === "ranked") return sectionMeta("ranked", locale)
   if (root === "settings") {
-    const opened = tabBySegment(tab)
-    return opened ? settingsTabMeta(opened, locale) : tab ? null : sectionMeta("settings", locale)
+    const opened = topicBySegment(tab)
+    return opened ? settingsTopicMeta(opened, locale) : tab ? null : sectionMeta("settings", locale)
   }
   if (root === "warehouse" && tab === BUILD_TAB) return entry ? null : sectionMeta("builds", locale)
   if (root === "warehouse" && !entry) {
@@ -621,21 +620,21 @@ export function mapMeta(map: MapMetaSource, locale: string): PageMeta {
   }
 }
 
-/** The page of the patches on the game's test server, under the patch notes (ADR-052). */
-/** One tab of the game's Settings menu: its name with the game's, and the settings it holds. */
-export function settingsTabMeta(tab: SettingsTab, locale: string): PageMeta {
-  const heading = pick(locale, ...tab.name)
-  const path = settingsPath(tab.key)
-  const names = tab.entries.filter(isSetting).map((setting) => pick(locale, ...setting.name))
-  const holds = names.length ? names.join(", ") : pick(locale, ...tab.blurb)
+/** One topic of the settings page: its name, and the settings and panels it gathers. */
+export function settingsTopicMeta(topic: SettingsTopic, locale: string): PageMeta {
+  const heading = pick(locale, ...topic.name)
+  const path = settingsPath(topic.key)
+  const holds = topicEntries(topic)
+    .map((entry) => pick(locale, ...entry.name))
+    .join(", ")
   return {
     title: titled(pick(locale, `${heading} — Cài đặt ${GAME.full[0]}`, `${heading} — ${GAME.full[1]} settings`)),
     heading,
     description: clampDescription(
       pick(
         locale,
-        `Mục ${heading} trong Cài đặt Liên Quân Mobile: ${holds}.`,
-        `${heading} in the Arena of Valor settings: ${holds}.`,
+        `Cài đặt Liên Quân Mobile cho ${heading.toLocaleLowerCase("vi")}: ${holds}.`,
+        `Arena of Valor settings for ${heading.toLowerCase()}: ${holds}.`,
       ),
     ),
     path,
@@ -647,6 +646,7 @@ export function settingsTabMeta(tab: SettingsTab, locale: string): PageMeta {
 
 export const TEST_SERVER_PAGE = "test-server"
 
+/** The page of the patches on the game's test server, under the patch notes (ADR-052). */
 export function testServerMeta(locale: string): PageMeta {
   const heading = pick(locale, "Máy chủ thử nghiệm", "Test server")
   const path = `/updates/${TEST_SERVER_PAGE}`
