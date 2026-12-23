@@ -49,8 +49,6 @@ export function ReleaseDatesPage() {
   return (
     <Page>
       <PageHeader
-        title="Ngày ra mắt"
-        description="Ngày tướng và trang phục ra mắt ở Việt Nam. Mở nguồn để đối chiếu rồi bấm Duyệt."
         search={
           <SearchField
             placement="header"

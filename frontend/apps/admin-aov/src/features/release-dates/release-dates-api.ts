@@ -85,10 +85,11 @@ export function useReleaseCatalog() {
 }
 
 /** Every recorded release of the market with its sources and review mark. */
-export function useMarketReleases() {
+export function useMarketReleases(enabled = true) {
   return useQuery({
     queryKey: publishingKeys.marketReleases(RELEASE_REGION),
     queryFn: ({ signal }) => publishing.marketReleases(RELEASE_REGION, signal),
+    enabled,
     staleTime: 30_000,
   })
 }

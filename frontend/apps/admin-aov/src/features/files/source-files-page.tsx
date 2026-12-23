@@ -31,7 +31,6 @@ import { PageActionsMenu } from "@/components/page-actions-menu"
 import { Page, PageHeader } from "@/components/page-header"
 import { SearchField } from "@/components/search-field"
 import { CollectionFormSheet } from "./collection-form-sheet"
-import { FileTabs } from "./file-tabs"
 import {
   refreshSourceFiles,
   SOURCE_CATEGORIES,
@@ -97,7 +96,6 @@ export function SourceFilesPage() {
   return (
     <Page className="min-h-0 gap-3 pb-0">
       <PageHeader
-        title="Quản lý tệp"
         actions={
           <PageActionsMenu label="Tùy chọn tệp nguồn">
             {writable && (
@@ -119,9 +117,7 @@ export function SourceFilesPage() {
             </DropdownMenuItem>
           </PageActionsMenu>
         }
-      >
-        <FileTabs current="sources" />
-      </PageHeader>
+      />
 
       <div className="flex flex-wrap items-center gap-2" role="region" aria-label="Bộ lọc tệp nguồn">
         <label className="flex items-center gap-2">

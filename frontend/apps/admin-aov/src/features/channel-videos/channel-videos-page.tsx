@@ -130,8 +130,6 @@ export function ChannelVideosPage() {
   return (
     <Page>
       <PageHeader
-        title="Kênh chính thức"
-        description="Video, Shorts tự lấy từ YouTube và lên Wiki ngay."
         search={
           <SearchField
             placement="header"

@@ -1,8 +1,5 @@
 import { useCallback, useState } from "react"
-import { WayBackLink } from "@/components/way-back-link"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowLeft } from "lucide-react"
-import { Button } from "@aov/ui/components/button"
 import { Page, PageHeader } from "@/components/page-header"
 import { backendRequest } from "@/app/auth/session"
 import { useSession } from "@/app/auth/auth-gate"
@@ -37,17 +34,7 @@ export function ImportHeroWorkspace() {
   )
   return (
     <Page>
-      <PageHeader
-        title="Nhập tướng"
-        actions={
-          <Button asChild variant="outline">
-            <WayBackLink to="/hero">
-              <ArrowLeft className="size-4" />
-              Danh sách tướng
-            </WayBackLink>
-          </Button>
-        }
-      />
+      <PageHeader title="Nhập tướng" back={{ to: "/hero", title: "Tướng" }} />
       {!canWrite ? (
         <p>Bạn chưa có quyền nhập tướng.</p>
       ) : (

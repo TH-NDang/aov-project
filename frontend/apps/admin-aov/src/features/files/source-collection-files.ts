@@ -27,7 +27,7 @@ export function fetchSourceFile(url: string) {
 /** One collection's files, for the importers that read source data in place of the old resources folder. */
 export async function openSourceCollection(code: string) {
   const collection = await findSourceCollection(code)
-  if (!collection) throw new Error(`Chưa có bộ tệp nguồn ${code} trong Quản lý tệp.`)
+  if (!collection) throw new Error(`Chưa có bộ tệp nguồn ${code} trong Ảnh và tệp.`)
   return {
     collection,
     links: (paths: readonly string[]) => sourceFileLinks(collection.id, paths),

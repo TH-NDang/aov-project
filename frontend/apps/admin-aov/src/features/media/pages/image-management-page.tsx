@@ -13,7 +13,6 @@ import {
   ImageIcon,
   LayoutGrid,
   List,
-  Mail,
   Plus,
   RefreshCw,
   X,
@@ -30,7 +29,6 @@ import { useSession } from "@/app/auth/auth-gate"
 import { backendRequest } from "@/app/auth/session"
 import { errorMessage } from "@/lib/api/errors"
 import { AssetPicker } from "../../publishing/components/assets/asset-picker"
-import { FileTabs } from "../../files/file-tabs"
 import type { Asset, PageSlice } from "@/lib/hero-types"
 import {
   LibraryImage,
@@ -54,7 +52,7 @@ import { creditSummary, needsNoCredit, ownerCandidate, sourceGap, sourceGapLabel
 import { MediaOwnerBulkEditor, type OwnerTarget } from "../components/owners/media-owner-bulk-editor"
 import { MediaOwnersSheet } from "../components/owners/media-owners-sheet"
 import type { MediaSourceTarget } from "../model/bulk-media-sources"
-import { Link, useSearchParams } from "react-router"
+import { useSearchParams } from "react-router"
 import { formatNumber } from "@/lib/text"
 import { mediaKeys } from "../api/media-cache"
 import { NativeSelect } from "@/components/native-select"
@@ -350,7 +348,6 @@ export function ImageManagementPage() {
   return (
     <Page>
       <PageHeader
-        title="Quản lý tệp"
         actions={
           <PageActionsMenu label="Thêm ảnh và tùy chọn thư viện">
             {writable && (
@@ -358,12 +355,6 @@ export function ImageManagementPage() {
                 <DropdownMenuItem onSelect={() => setUpload(true)}>
                   <Plus />
                   Thêm ảnh
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/media-contact-requests">
-                    <Mail />
-                    Góp ý Wiki &amp; liên hệ về ảnh
-                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
               </>
@@ -378,9 +369,7 @@ export function ImageManagementPage() {
             </DropdownMenuItem>
           </PageActionsMenu>
         }
-      >
-        <FileTabs current="images" />
-      </PageHeader>
+      />
       <div className="flex flex-wrap items-center gap-2" role="region" aria-label="Bộ lọc thư viện ảnh">
         {/* One control for the credit filter; its count replaces a separate reminder. */}
         <FilterTabs label="Lọc theo nguồn">

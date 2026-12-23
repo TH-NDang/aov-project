@@ -64,13 +64,13 @@ function Moderation() {
     if (typed) setVideo(typed)
   }
   return (
-    <Page className="mx-auto w-full max-w-[1100px] gap-5">
-      <PageHeader
-        title="Chat trực tiếp"
-        description="Tin của người xem trên Stream trong 12 giờ qua. Tin YouTube kiểm duyệt trên YouTube."
-      />
-      <section className="admin-section grid gap-3 py-4">
-        <h2 className="type-section-title">Phòng đang có người xem</h2>
+    <Page className="max-w-[1200px]">
+      <PageHeader />
+      <section className="grid gap-3">
+        <div>
+          <h2 className="type-section-title">Phòng đang có người xem</h2>
+          <p className="type-meta">Tin gửi trên Stream trong 12 giờ qua. Tin YouTube kiểm duyệt trên YouTube.</p>
+        </div>
         {followed.isPending ? (
           <p className="type-meta">Đang tải…</p>
         ) : followed.isError ? (

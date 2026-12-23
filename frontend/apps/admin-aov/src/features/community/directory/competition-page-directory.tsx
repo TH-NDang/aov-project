@@ -58,7 +58,6 @@ function useCompetitionPages(kind: "ORGANIZATION" | "CIRCUIT", access: Access) {
     sort,
     pages,
     rows,
-    totalTournaments: rows.reduce((sum, row) => sum + (row.stats?.tournaments ?? 0), 0),
   }
 }
 
@@ -127,15 +126,11 @@ function CompetitionPageSortSelect({
 
 /** Organizations: the channels that broadcast tournaments and the owners of teams, and how to reach them. */
 export function OrganizationDirectory({ access }: { access: Access }) {
-  const { filters, sort, pages, rows, totalTournaments } = useCompetitionPages("ORGANIZATION", access)
+  const { filters, sort, pages, rows } = useCompetitionPages("ORGANIZATION", access)
   const [editing, setEditing] = useState<CommunityProfile | null>(null)
   const marks = useCircuitMarks()
   return (
-    <DirectoryShell
-      section={directorySections[5]}
-      access={access}
-      summary={rows.length ? `${rows.length} tổ chức, ${totalTournaments} giải đã gắn kênh phát sóng` : undefined}
-    >
+    <DirectoryShell section={directorySections[5]} access={access}>
       <DirectoryBody
         query={pages}
         empty={{
@@ -229,14 +224,10 @@ export function OrganizationDirectory({ access }: { access: Access }) {
 
 /** Circuits: a brand that returns season after season, so the seasons and the latest one lead. */
 export function CircuitDirectory({ access }: { access: Access }) {
-  const { filters, sort, pages, rows, totalTournaments } = useCompetitionPages("CIRCUIT", access)
+  const { filters, sort, pages, rows } = useCompetitionPages("CIRCUIT", access)
   const [editing, setEditing] = useState<CommunityProfile | null>(null)
   return (
-    <DirectoryShell
-      section={directorySections[6]}
-      access={access}
-      summary={rows.length ? `${rows.length} hệ thống giải, ${totalTournaments} mùa giải` : undefined}
-    >
+    <DirectoryShell section={directorySections[6]} access={access}>
       <DirectoryBody
         query={pages}
         empty={{

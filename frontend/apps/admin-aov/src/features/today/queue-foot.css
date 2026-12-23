@@ -1,0 +1,52 @@
+/* The steps of the open entry, always in reach: under the detail on a wide screen, above the phone's bar. */
+.tdy-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 1.5rem;
+  background: var(--background);
+}
+
+.tdy-foot-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.tdy-key {
+  border: 1px solid var(--aov-line-strong);
+  background: none;
+}
+
+.tdy-key-main {
+  border-color: color-mix(in srgb, currentcolor 35%, transparent);
+  color: inherit;
+}
+
+@media (max-width: 899.98px) {
+  .tdy-foot {
+    padding: 0.625rem 1rem;
+  }
+
+  /* No keyboard to name, and a thumb needs the width. */
+  .tdy-key {
+    display: none;
+  }
+
+  .tdy-foot > button[data-queue-main] {
+    flex: 1 1 auto;
+    height: 2.75rem;
+  }
+
+  .tdy-foot > button[data-queue-skip] {
+    height: 2.75rem;
+  }
+}

@@ -157,7 +157,7 @@ export const tournamentKeys = {
   picker: (kind: RankedKind, search: string, context?: PickerContext) =>
     [...all, "picker", kind, search, context ?? null] as const,
   pickerSelected: (kind: RankedKind, id: string | null | undefined) => [...all, "picker-selected", kind, id] as const,
-  /** Text that names someone no link names yet, one kind per tab; read again after every tournament write. */
+  /** Text that names someone no link names yet, by kind; read again after every tournament write. */
   linkReview: (actorKey: string, kind: LinkMentionKind) => [...all, "link-review", actorKey, kind] as const,
   linkReviewFacets: (actorKey: string) => [...all, "link-review-facets", actorKey] as const,
   trash: (actorKey: string, kind: RecordKind) => [...all, "trash", actorKey, kind] as const,
@@ -342,9 +342,17 @@ export function createTournamentApi(request: Request = communityRequest) {
       send<DocumentView<GameContent>>(`/admin/games/${entry.id}/publish`, "POST", { version: entry.version }),
     withdraw: (entry: DocumentView<GameContent>) =>
       send<DocumentView<GameContent>>(`/admin/games/${entry.id}/withdraw`, "POST", { version: entry.version }),
-    /** One page of the text still waiting for a link, of one kind, in the order the server keeps. */
-    linkReview: (kind: LinkMentionKind, page = 0, signal?: AbortSignal) =>
-      request<PageSlice<LinkMention>>(withQuery("/admin/link-review", { kind, page, size: 50 }), { signal }),
+    /** Every text of a kind still waiting for a link, for the work that gathers them by name. */
+    linkReview: async (kind: LinkMentionKind, signal?: AbortSignal) => {
+      const rows: LinkMention[] = []
+      for (let page = 0; ; page++) {
+        const slice = await request<PageSlice<LinkMention>>(withQuery("/admin/link-review", { kind, page, size: 50 }), {
+          signal,
+        })
+        rows.push(...slice.items)
+        if (!slice.items.length || rows.length >= slice.totalElements) return rows
+      }
+    },
     /** How many rows each kind has, those with none included. */
     linkReviewFacets: (signal?: AbortSignal) => request<LinkMentionCount[]>("/admin/link-review/facets", { signal }),
     /** The role last recorded for each item, for the hero first and else for any hero. */

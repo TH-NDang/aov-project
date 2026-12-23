@@ -464,7 +464,6 @@ export function BackendItemsPage() {
   return (
     <Page className="min-h-0 min-w-0 gap-4" data-item-selection-surface>
       <PageHeader
-        title="Trang bị"
         search={
           <ItemSearch
             items={rows}

@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useParams } from "react-router"
-import { WayBackLink } from "@/components/way-back-link"
-import { ArrowLeft, Download } from "lucide-react"
+import { Download } from "lucide-react"
 import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import { Badge } from "@aov/ui/components/badge"
 import { Button } from "@aov/ui/components/button"
@@ -128,11 +127,12 @@ export function AutoChessEditorPage() {
     meta: { silent: true },
   })
 
+  const back = { to: `/game-modes/${modeId}`, title: guide.data?.modeCode ?? "Chế độ" }
   const missing = guide.isError && guide.error instanceof ApiError && guide.error.status === 404
   if (missing)
     return (
       <Page>
-        <Back modeId={modeId} />
+        <PageHeader title="Cẩm nang Cờ Liên Quân" back={back} />
         <StartGuide modeId={modeId} canWrite={canWrite} onCreated={(next) => apply(next, "Đã tạo nháp cẩm nang.")} />
       </Page>
     )
@@ -155,10 +155,10 @@ export function AutoChessEditorPage() {
   return (
     <Page>
       <PageHeader
-        title={`Cẩm nang Cờ Liên Quân · ${data.modeCode}`}
+        title="Cẩm nang Cờ Liên Quân"
+        back={back}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <Back modeId={modeId} />
             <Badge variant={draft ? "default" : "secondary"}>
               {draft ? `Nháp v${data.revision.version}` : "Đã xuất bản"}
             </Badge>
@@ -278,14 +278,6 @@ export function AutoChessEditorPage() {
       </fieldset>
       {tab === "community" && <CommunityModeration modeId={modeId} canPublish={canPublish} content={content} />}
     </Page>
-  )
-}
-
-function Back({ modeId }: { modeId: string }) {
-  return (
-    <WayBackLink to={`/game-modes/${modeId}`} className="inline-flex items-center gap-1">
-      <ArrowLeft className="size-4" /> Chế độ
-    </WayBackLink>
   )
 }
 

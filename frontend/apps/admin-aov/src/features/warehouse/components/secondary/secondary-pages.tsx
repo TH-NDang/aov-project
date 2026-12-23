@@ -44,7 +44,6 @@ import {
 import { publishingKeys } from "@/lib/api/publishing-api"
 
 type SecondaryEntry = WarehouseEntry<WarehouseContents[SecondaryKind]>
-const titles: Record<SecondaryKind, string> = { enchantments: "Phù hiệu", arcana: "Bảng ngọc", spells: "Phụ trợ" }
 const permissionNames: Record<SecondaryKind, string> = {
   enchantments: "enchantment",
   arcana: "arcana",
@@ -244,7 +243,6 @@ function SecondaryPage({ kind }: { kind: SecondaryKind }) {
   return (
     <Page className="min-h-0 min-w-0 gap-4">
       <PageHeader
-        title={titles[kind]}
         search={
           <SearchField
             placement="header"

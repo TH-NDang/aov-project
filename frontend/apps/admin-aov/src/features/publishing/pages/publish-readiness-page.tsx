@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowLeft, ChevronRight, FilePenLine, UserRound } from "lucide-react"
+import { ChevronRight, FilePenLine, UserRound } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
-import { WayBackLink } from "@/components/way-back-link"
 import { Badge } from "@aov/ui/components/badge"
 import { Button } from "@aov/ui/components/button"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
@@ -97,6 +96,7 @@ export function PublishReadinessPage() {
     <Page className="@container min-w-0">
       <PageHeader
         title="Sẵn sàng xuất bản"
+        back={{ to: "/hero", title: "Tướng" }}
         search={
           <SearchField
             placement="header"
@@ -106,13 +106,6 @@ export function PublishReadinessPage() {
             value={filter.q}
             onChange={(q) => update({ q })}
           />
-        }
-        actions={
-          <Button asChild variant="outline" size="sm">
-            <WayBackLink to="/hero">
-              <ArrowLeft className="size-4" /> Danh sách tướng
-            </WayBackLink>
-          </Button>
         }
       />
       <section className="@container/readiness admin-panel min-w-0 overflow-hidden">

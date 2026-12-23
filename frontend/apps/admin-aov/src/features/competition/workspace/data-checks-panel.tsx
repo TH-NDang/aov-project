@@ -178,7 +178,7 @@ export function DataChecksPanel({
         return {
           title: "MVP chưa gắn với hồ sơ tuyển thủ",
           detail: `${issue.games} ván có tên MVP trong ghi chú nhưng chưa chọn tuyển thủ đó, nên trang tuyển thủ chưa đếm các lần MVP này.`,
-          jumps: [{ label: "Mở “Liên kết cần xem”", to: "/link-review" }],
+          jumps: [{ label: "Nối tên ở Hôm nay", to: "/?queue=names" }],
         }
       case "SCORE_DIFFERS":
         return {

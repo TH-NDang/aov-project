@@ -1,0 +1,25 @@
+.tdy-places {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tdy-places > h3 {
+  color: var(--muted-foreground);
+}
+
+.tdy-places li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  min-height: 2.75rem;
+}
+
+.tdy-places label {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding-block: 0.5rem;
+}
