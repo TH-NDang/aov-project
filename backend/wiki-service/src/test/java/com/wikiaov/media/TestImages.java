@@ -10,7 +10,7 @@ import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import javax.imageio.ImageIO;
 
-/** Image bytes for tests. PNG and JPEG are real encoder output; WebP files carry a valid header only. */
+/** File bytes for tests. PNG and JPEG are real encoder output; WebP and MP4 files carry a valid header only. */
 public final class TestImages {
 
     private TestImages() {
@@ -43,6 +43,32 @@ public final class TestImages {
         put24(chunk, width - 1);
         put24(chunk, height - 1);
         return riff("VP8X", chunk.array());
+    }
+
+    /** MP4 with a sound track before the video track, whose size the header keeps as 16.16 fixed point. */
+    public static byte[] mp4(int width, int height) {
+        byte[] type = box("ftyp", "isom".getBytes(StandardCharsets.US_ASCII), new byte[4]);
+        byte[] movie = box("moov", box("mvhd", new byte[100]), box("trak", trackHeader(0, 0)),
+                box("trak", trackHeader(width, height), box("mdia", new byte[8])));
+        return join(type, movie, box("mdat", new byte[64]));
+    }
+
+    private static byte[] trackHeader(int width, int height) {
+        return box("tkhd", ByteBuffer.allocate(84).putInt(76, width << 16).putInt(80, height << 16).array());
+    }
+
+    private static byte[] box(String type, byte[]... parts) {
+        byte[] body = join(parts);
+        return ByteBuffer.allocate(8 + body.length).putInt(8 + body.length)
+                .put(type.getBytes(StandardCharsets.US_ASCII)).put(body).array();
+    }
+
+    private static byte[] join(byte[]... parts) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        for (byte[] part : parts) {
+            out.writeBytes(part);
+        }
+        return out.toByteArray();
     }
 
     private static byte[] riff(String chunkType, byte[] chunkData) {
