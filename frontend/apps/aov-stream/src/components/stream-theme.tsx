@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { settleTheme } from "@aov/ui/lib/dark-reader"
+import { settleTheme } from "@aov/ui/lib/forced-dark"
 
 type Theme = "light" | "dark"
 
@@ -7,7 +7,7 @@ type Theme = "light" | "dark"
 const STORAGE_KEY = "aov-stream-theme"
 const systemDark = () => window.matchMedia("(prefers-color-scheme: dark)")
 
-function appliedTheme(): Theme {
+export function appliedTheme(): Theme {
   const chosen = document.documentElement.dataset.theme
   if (chosen === "light" || chosen === "dark") return chosen
   return systemDark().matches ? "dark" : "light"
