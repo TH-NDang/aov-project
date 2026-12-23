@@ -1,10 +1,12 @@
 import type { ReactNode } from "react"
+import { WikiShareButton } from "../../components/wiki-share-button"
 import { WikiWayUp } from "../../components/wiki-way-up"
 import "./patch-head.css"
 
 /**
- * The head of a patch page: the way back, the patch's name with its state beside it, then its facts and when each
- * market got it. It carries no heroes and no art: the heroes stand right under it, sorted by what the patch did to them.
+ * The head of a patch page: the way back, the patch's name with its state and the share button beside it, then its
+ * facts and when each market got it. It carries no heroes and no art: the heroes stand right under it, sorted by what
+ * the patch did to them.
  */
 export function PatchHead({
   title,
@@ -29,6 +31,7 @@ export function PatchHead({
       <div className="wiki-patch-head-title">
         <h1>{title}</h1>
         {tag}
+        <WikiShareButton worded />
       </div>
       <div className="wiki-patch-head-facts">
         {facts}

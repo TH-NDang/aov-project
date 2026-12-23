@@ -23,7 +23,6 @@ import { useAddressSearch, useSearchShortcut } from "./search/search-entry-point
 import { WikiAccountMenu } from "./wiki-account"
 import { WikiUserMenu } from "./wiki-user-menu"
 import { useWikiAccountPreferences } from "../lib/wiki-auth"
-import { WikiShareButton } from "./wiki-share-button"
 import { useHeaderTitle } from "./wiki-header-title"
 
 type IconName = "chevron" | "check" | "chevronRight"
@@ -406,15 +405,10 @@ function WikiHeaderCompact({
       ) : (
         <PublicAppWordmark product="Wiki" size="small" className="wiki-compact-wordmark" />
       )}
-      {backTo ? (
-        <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
-          <WikiShareButton className="wiki-compact-button" size={20} />
-        </nav>
-      ) : (
-        <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
-          <MoreMenu />
-        </nav>
-      )}
+      {/* The share button stands beside the name of what it shares, in the page, so the bar keeps only its menu. */}
+      <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
+        <MoreMenu />
+      </nav>
     </header>
   )
 }
@@ -437,7 +431,6 @@ function WikiHeaderWide({ variant = "home" }: WikiHeaderProps) {
         </div>
         <WikiSearch shortcut />
         <nav className="wiki-header-tools" aria-label={t("Tiện ích", "Utilities")}>
-          <WikiShareButton />
           <WikiUserMenu />
         </nav>
       </div>

@@ -1,24 +1,33 @@
-/* The share button of the wide header: the same soft round fill as the account button beside it. */
-.wiki-share-header {
-  display: grid;
-  width: 36px;
+/*
+ * The share button on a title line: one grey line around the mark (and its word, where there is room), soft until it
+ * is pointed at or open. Round when it carries only the mark.
+ */
+.wiki-share-pill {
+  display: inline-flex;
   height: 36px;
+  min-width: 36px;
   flex: none;
-  place-items: center;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 9px;
+  border: 1px solid var(--wiki-edge);
   border-radius: var(--aov-radius-pill);
-  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+  background: color-mix(in srgb, var(--aov-surface) 72%, transparent);
   color: var(--aov-text-soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
 }
-.wiki-share-header:hover,
-.wiki-share-header[data-state="open"] {
-  background: color-mix(in srgb, var(--aov-text) 12%, transparent);
+.wiki-share-pill:has(span) {
+  padding: 0 14px 0 11px;
+}
+.wiki-share-pill:hover,
+.wiki-share-pill[data-state="open"] {
+  border-color: var(--wiki-edge-bright);
   color: var(--aov-text);
 }
-.wiki-share-header:focus-visible {
+.wiki-share-pill:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
-}
-/* Over artwork it takes a darker fill until the bar has filled in, as the search and the account button do. */
-.wiki-header[data-variant="hero"] .wiki-share-header {
-  background: color-mix(in srgb, var(--aov-wiki-bar) 72%, transparent);
 }

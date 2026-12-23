@@ -3,6 +3,7 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { useEffect, useState, type CSSProperties } from "react"
 import { Link, Navigate, useLocation, useParams } from "react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { WikiShareButton } from "../../../components/wiki-share-button"
 import { HeroDetailLayout } from "../../../layout/wiki-library-layout"
 import { prerenderedHeroId } from "../../../lib/prerendered-page"
 import {
@@ -144,6 +145,8 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
         <div className="wiki-hero-profile-names">
           <div className="wiki-hero-profile-heading">
             <h1 id="hero-profile-title">{hero.name}</h1>
+            {/* Sharing the hero sits by its name; a phone keeps the mark alone so a long name keeps its line. */}
+            <WikiShareButton worded={layout !== "compact"} />
           </div>
           {detail?.content.profile?.title && <p className="wiki-hero-epithet">{detail.content.profile.title}</p>}
         </div>
