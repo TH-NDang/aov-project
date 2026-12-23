@@ -13,9 +13,10 @@ import {
 } from "@aov/ui/components/dialog"
 import { Progress } from "@aov/ui/components/progress"
 import { errorMessage } from "@/lib/api/errors"
+import { formatNumber } from "@/lib/text"
 import { batches, planCrawlImport, readCrawlFile, type CrawlFiles } from "./crawl-import"
 import { videoApi, videoKeys } from "./video-api"
-import type { VideoSubject } from "./video-model"
+import type { VideoSubject, VideoSubjectKind } from "./video-model"
 
 const BATCH_SIZE = 200
 
@@ -33,14 +34,13 @@ export function CrawlImportDialog({
   open,
   onClose,
   subjects,
-  subjectSummary,
 }: {
   open: boolean
   onClose: () => void
   subjects: readonly VideoSubject[]
-  subjectSummary: string
 }) {
   const cache = useQueryClient()
+  const countOf = (kind: VideoSubjectKind) => formatNumber(subjects.filter((subject) => subject.kind === kind).length)
   const [files, setFiles] = useState<CrawlFiles>({})
   const [names, setNames] = useState<string[]>([])
   const [fileError, setFileError] = useState("")
@@ -110,7 +110,8 @@ export function CrawlImportDialog({
           <DialogTitle>Nhập dữ liệu thu thập</DialogTitle>
           <DialogDescription>
             Chọn các tệp skins.json, stories.json và (không bắt buộc) hero-videos.json trong analysis/results/catalog
-            của repo lienquan-youtube-crawl. Dữ liệu được so khớp với {subjectSummary} rồi mới gửi đi.
+            của repo lienquan-youtube-crawl. Dữ liệu được so khớp với {countOf("HERO")} tướng và {countOf("SKIN")} trang
+            phục rồi mới gửi đi.
           </DialogDescription>
         </DialogHeader>
 

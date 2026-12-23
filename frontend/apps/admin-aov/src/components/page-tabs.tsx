@@ -5,9 +5,13 @@ import { useSession } from "@/app/auth/auth-gate"
 import { formatNumber } from "@/lib/text"
 import "./page-tabs.css"
 
-/** The page made of parts whose part is being read, as this reader may open it, or null on every other page. */
-export function usePageTabs() {
-  const { pathname, search } = useLocation()
+/**
+ * The page made of parts whose part is being read, as this reader may open it, or null on every other page. An entry
+ * opened beside its list names the part it is `within`.
+ */
+export function usePageTabs(within?: string) {
+  const location = useLocation()
+  const { pathname, search } = within ? { pathname: within, search: "" } : location
   const { actor } = useSession()
   const page = activeNavPage(pathname)
   const shown = page && navPageFor(page, actor?.capabilities ?? [])
@@ -23,8 +27,8 @@ export function PageTabs({
   counts,
 }: {
   title: string
-  tabs: NavTab[]
-  active: NavTab
+  tabs: readonly Pick<NavTab, "title" | "to">[]
+  active: Pick<NavTab, "to">
   /** How many entries a part holds, by its address. */
   counts?: Record<string, number | undefined>
 }) {

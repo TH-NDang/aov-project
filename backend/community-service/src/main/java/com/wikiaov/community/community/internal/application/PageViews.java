@@ -309,12 +309,17 @@ public final class PageViews {
     ) {
     }
 
-    /** A report waiting for review; {@code pageId} is null for one on a member's own post. */
+    /**
+     * A report waiting for review; {@code pageId} and {@code pageName} are null for one on a member's own post.
+     * {@code authorName} wrote what is reported, null when the report is about the page itself.
+     */
     public record Report(
             UUID id,
             @Nullable UUID pageId,
-            UUID postId,
-            UUID commentId,
+            @Nullable String pageName,
+            @Nullable UUID postId,
+            @Nullable UUID commentId,
+            @Nullable String authorName,
             String reason,
             String reportedContent,
             Instant createdAt

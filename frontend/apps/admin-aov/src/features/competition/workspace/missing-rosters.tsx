@@ -14,7 +14,7 @@ async function latestRoster(teamId: string, tournamentId: string): Promise<Propo
   const rows = rosterContents(await tournamentApi.list("roster-memberships", undefined, { teamId }))
   const played = new Set(rows.map((row) => row.tournamentId))
   // The server lists a team's own tournaments before the others, the most recent first.
-  const page = await tournamentApi.searchTournaments({ teamId })
+  const page = await tournamentApi.tournamentsOfTeam(teamId)
   const latest = page.items.find((row) => played.has(row.id) && row.id !== tournamentId)
   if (!latest) return null
   const lines = copiedRoster(

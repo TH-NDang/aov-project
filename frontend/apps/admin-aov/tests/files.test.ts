@@ -1,7 +1,6 @@
 import { setFetch } from "./fixtures/dispatch-fetch"
 import test from "node:test"
 import assert from "node:assert/strict"
-import { readFileTab } from "../src/features/files/file-tab.ts"
 import { fileKind, formatMonth, formatShare, formatStorage, groupLabel } from "../src/features/files/files-format.ts"
 import { loadSourceLink } from "../src/features/files/source-links.ts"
 import { joinPath, safeFileName, sha256Hex, sourceContentType } from "../src/features/files/source-upload.ts"
@@ -49,13 +48,6 @@ test("hashes are lower-case hex SHA-256 of the bytes", async () => {
   const hash = await sha256Hex(new Blob(["hello source files"]))
   assert.match(hash, /^[0-9a-f]{64}$/)
   assert.equal(hash, await sha256Hex(new Blob([new TextEncoder().encode("hello source files")])))
-})
-
-test("the file management tab comes from the address, public images by default", () => {
-  assert.equal(readFileTab(new URLSearchParams("tab=storage")), "storage")
-  assert.equal(readFileTab(new URLSearchParams("tab=sources&collection=x")), "sources")
-  assert.equal(readFileTab(new URLSearchParams("asset=123")), "images")
-  assert.equal(readFileTab(new URLSearchParams("tab=unknown")), "images")
 })
 
 test("links asked for in the same moment leave as one request per 200 pictures, and missing bytes read as none", async () => {

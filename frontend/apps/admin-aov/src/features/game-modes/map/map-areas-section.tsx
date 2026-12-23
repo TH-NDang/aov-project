@@ -8,7 +8,7 @@ import { CopyButton } from "@/components/copy-button"
 import { named } from "../guide-codes"
 import { duplicateAt } from "../auto-chess/guide-model"
 import { FormBlock, Segmented } from "../auto-chess/guide-fields"
-import { DetailHeader, MasterDetail } from "../auto-chess/master-detail"
+import { DetailHeader, MasterDetail, useEntry } from "../auto-chess/master-detail"
 import { MapCanvas } from "./map-canvas"
 import { emptyArea, fixedMapCodes, mirrorArea, percent, SIDE_LABEL, takenCodes } from "./map-edit-model"
 import type { MapSectionProps } from "./map-objects-section"
@@ -24,7 +24,7 @@ const SIDES: { value: Side | "NONE"; label: string; color: string }[] = [
  * area by its code, and the Wiki lists the objects standing inside it.
  */
 export function MapAreasSection({ content, saved, setContent, image }: Omit<MapSectionProps, "upload">) {
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useEntry()
   const [corner, setCorner] = useState<number | null>(null)
   const fixed = fixedMapCodes(saved, content)
   const area = content.areas[selected]
@@ -59,7 +59,7 @@ export function MapAreasSection({ content, saved, setContent, image }: Omit<MapS
             key: `${entry.code}-${index}`,
             index,
             title: entry.name,
-            meta: entry.code,
+            meta: `${entry.outline.length} góc`,
             warn: entry.outline.length < 3,
           })),
       }))}
@@ -81,7 +81,7 @@ export function MapAreasSection({ content, saved, setContent, image }: Omit<MapS
               setSelected(0)
             }}
           />
-          <FormBlock title="Thông tin">
+          <FormBlock>
             <label className="grid gap-1">
               <span className="type-label">Tên</span>
               <Input

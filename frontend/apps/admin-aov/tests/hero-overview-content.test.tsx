@@ -31,7 +31,10 @@ test("hero overview shows the hero's positions and five-point ratings without ch
     assert.doesNotMatch(document.body.textContent!, /\/10/)
     // The ratings read as the Wiki's tiles: four meters, and difficulty also as its word.
     assert.equal(document.querySelectorAll('[aria-label="Đánh giá trên thang 5"] [role=meter]').length, 4)
-    assert.match(document.querySelector('[data-rating="difficulty"]')!.textContent!, /^Độ khóKhó4\/5$/)
+    assert.match(
+      document.querySelector('[aria-label="Đánh giá trên thang 5"] > :nth-child(4)')!.textContent!,
+      /^Độ khóKhó4\/5$/,
+    )
     assert.match(document.body.textContent!, /Mẹo chơiGiới thiệu dài/)
     const expand = document.querySelector<HTMLButtonElement>('button[aria-controls][aria-expanded="false"]')!
     assert.ok(expand)
@@ -58,6 +61,31 @@ test("hero overview shows the hero's positions and five-point ratings without ch
     )
     assert.equal(document.querySelector('button[aria-label="Đọc cốt truyện"]'), null)
     assert.equal(document.querySelector('button[aria-label^="Cốt truyện"]'), null)
+  })
+})
+
+test("clicking a text of the overview opens its own field, and a reader who cannot edit gets plain text", async () => {
+  await withView(async ({ document, render, click }) => {
+    const { HeroContent } = await import("../src/features/publishing/components/workspace/hero-content")
+    const asked: unknown[] = []
+    const show = (editable: boolean) =>
+      render(
+        <MemoryRouter>
+          <HeroContent
+            content={structuredClone(fixtureContent)}
+            locale="vi-VN"
+            editable={editable}
+            busy={false}
+            onEdit={(...asking) => asked.push(asking)}
+          />
+        </MemoryRouter>,
+      )
+    const texts = () => [...document.querySelectorAll<HTMLElement>("[data-edit-on-click]")]
+    await show(true)
+    await click(texts().find((text) => text.textContent === "Ninja rồng")!)
+    assert.deepEqual(asked, [["PROFILE", "information", "title"]])
+    await show(false)
+    assert.deepEqual(texts(), [])
   })
 })
 

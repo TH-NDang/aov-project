@@ -139,3 +139,16 @@ test("successful rebasing removes only a clean draft and malformed persisted val
   assert.throws(() => repository.put(key, null, new Blob(["file bytes"]) as never, 1))
   await repository.remove(other)
 })
+
+test("what an earlier visit left on the device is listed without reading it", async () => {
+  const storage = indexedDraftStorage(`draft-test-${crypto.randomUUID()}`)
+  const first = createDraftRepository(storage)
+  first.put(key, { name: "Airi" }, { name: "Airi new" }, 1)
+  await first.flush(key)
+
+  const reopened = createDraftRepository(storage)
+  await reopened.list()
+
+  assert.deepEqual(reopened.store.getState().onDevice, [key])
+  assert.deepEqual(reopened.store.getState().slots, {})
+})

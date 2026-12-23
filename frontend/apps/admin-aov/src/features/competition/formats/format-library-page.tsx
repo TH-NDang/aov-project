@@ -51,6 +51,8 @@ function FormatLibrary({ access }: { access: Access }) {
   return (
     <EsportsPage>
       <PageHeader
+        title="Thể thức"
+        back={{ to: "/tournaments", title: "Giải đấu" }}
         actions={
           access.canWrite && (
             <DropdownMenu>

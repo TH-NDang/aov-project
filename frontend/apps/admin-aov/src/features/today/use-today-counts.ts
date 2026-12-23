@@ -2,14 +2,12 @@ import { useQuery } from "@tanstack/react-query"
 import { useSession } from "@/app/auth/auth-gate"
 import type { Access } from "@/features/esports/pages/esports-shell"
 import { useNewPatchNoteCount } from "@/features/patch-watch/use-patch-watch"
-import { useMarketReleases } from "@/features/release-dates/release-dates-api"
+import { useMarketReleases } from "@/features/skins/skins-api"
 import { tournamentApi, tournamentKeys } from "@/features/tournaments/api/tournament-api"
-import { videoApi, videoKeys, type VideoFilter } from "@/features/videos/video-api"
+import { videoApi, videoKeys, WAITING_VIDEOS } from "@/features/videos/video-api"
 import { useOtherWork } from "./use-other-work"
 
 export type QueueKey = "posts" | "videos" | "dates" | "names" | "other"
-
-const WAITING_VIDEOS: VideoFilter = { status: "DRAFT", size: 1 }
 
 /** How much waits in each queue the account may open; a count stays undefined while it is on its way. */
 export function useTodayCounts(access: Access) {

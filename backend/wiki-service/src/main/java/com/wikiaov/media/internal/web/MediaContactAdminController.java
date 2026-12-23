@@ -2,6 +2,7 @@ package com.wikiaov.media.internal.web;
 
 import com.wikiaov.media.internal.application.response.MediaContactView;
 import com.wikiaov.media.internal.contact.application.MediaContacts;
+import com.wikiaov.media.internal.contact.domain.MediaContactStatus;
 import com.wikiaov.platform.ApiPaths;
 import com.wikiaov.platform.PageSlice;
 import com.wikiaov.platform.QueryParameters;
@@ -26,15 +27,22 @@ class MediaContactAdminController implements MediaContactAdminApi {
 
     @Override
     @GetMapping(version = "1")
-    public PageSlice<MediaContactView> list(HttpServletRequest http, @RequestParam(defaultValue = "0") int page,
+    public PageSlice<MediaContactView> list(HttpServletRequest http,
+            @RequestParam(required = false) MediaContactStatus status, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        QueryParameters.requireOnly(http, Set.of("page", "size"));
-        return contacts.list(page, size);
+        QueryParameters.requireOnly(http, Set.of("status", "page", "size"));
+        return contacts.list(status, page, size);
     }
 
     @Override
     @PostMapping(path = "/{id}/resolve", version = "1")
     public MediaContactView resolve(@PathVariable UUID id) {
         return contacts.resolve(id);
+    }
+
+    @Override
+    @PostMapping(path = "/{id}/reopen", version = "1")
+    public MediaContactView reopen(@PathVariable UUID id) {
+        return contacts.reopen(id);
     }
 }

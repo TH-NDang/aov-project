@@ -22,6 +22,3 @@ export const entityKindIcons = {
   country: gameIcon("world"),
   term: gameIcon("spell-book"),
 } satisfies Record<EntityKind, ReturnType<typeof gameIcon>>
-
-/** The mark of a list that holds every kind at once. */
-export const AllEntityKindsIcon = gameIcon("stack")

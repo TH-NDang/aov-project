@@ -15,7 +15,7 @@ export function NotFoundPage() {
       </EmptyHeader>
       <EmptyContent>
         <Button asChild>
-          <Link to="/">Về bảng điều khiển</Link>
+          <Link to="/">Về Hôm nay</Link>
         </Button>
       </EmptyContent>
     </Empty>

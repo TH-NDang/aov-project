@@ -55,7 +55,6 @@ export function modeContentFromManifest(entry: ModeManifestEntry, artAssetId: st
   return {
     name: entry.name,
     group: entry.group,
-    order: entry.order,
     summary: entry.summary ?? null,
     playersLabel: entry.playersLabel ?? null,
     duration: entry.duration ?? null,
@@ -166,9 +165,9 @@ export const AVAILABILITY_LABEL = {
 } as const
 
 export const MISSING_LABEL: Record<string, string> = {
-  name: "Tên chế độ",
+  name: "Tên",
   group: "Nhóm",
-  "availability.status": "Tình trạng mở",
+  "availability.status": "Mở khi nào",
   units: "Quân cờ",
   traits: "Phe/Nghề",
 }

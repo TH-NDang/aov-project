@@ -1,0 +1,67 @@
+.sgl {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sgl-facts {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.sgl-parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+
+.sgl-parts a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-radius: var(--aov-radius-control);
+  margin-inline: -0.375rem;
+  padding: 0.25rem 0.375rem;
+}
+
+.sgl-parts a:hover {
+  background: var(--aov-raised);
+}
+
+.sgl-parts svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--aov-success);
+}
+
+.sgl-share {
+  font-variant-numeric: tabular-nums;
+}
+
+.sgl-changed {
+  width: fit-content;
+  color: var(--aov-warning);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.sgl-do {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sgl-do > :last-child:is([aria-haspopup]) {
+  margin-left: auto;
+}
+
+@media (max-width: 899.98px) {
+  .sgl-parts a {
+    padding-block: 0.5rem;
+  }
+
+  .sgl-do > a {
+    flex: 1 1 0;
+    padding-inline: 0.5rem;
+  }
+}

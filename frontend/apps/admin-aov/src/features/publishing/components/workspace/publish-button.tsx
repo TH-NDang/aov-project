@@ -1,34 +1,38 @@
-import { useState } from "react"
-import { AlertTriangle, Send } from "lucide-react"
+import { useEffect, useState } from "react"
+import { AlertTriangle, ChevronRight } from "lucide-react"
 import { Link } from "react-router"
 import { Button } from "@aov/ui/components/button"
+import { Kbd } from "@aov/ui/components/kbd"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
+import { useFormKeys } from "@/hooks/use-form-keys"
+
+/** What stands in the way of publishing. `PATCH` is put right beside the button, every other key names a part to open. */
+interface Blocker {
+  key: string
+  message: string
+}
 
 /**
  * Publishes at once when nothing stands in the way. When something does, or the server refused, the reason and the way
  * to fix it open right beside the button rather than a step away.
  */
-export function PublishButton({
+export function PublishButton<B extends Blocker>({
   busy,
   publishing,
-  issues,
-  unsaved,
+  blockers,
+  onFix,
   patch,
   onReloadPatch,
   reloadingPatch = false,
   failure,
   onDismissFailure,
-  onOpenSection,
   onPublish,
-  open: requestedOpen,
-  onOpenChange,
-  triggerClassName,
-  compact = false,
 }: {
   busy: boolean
   publishing: boolean
-  issues: string[]
-  unsaved: { key: string; label: string }[]
+  blockers: readonly B[]
+  /** Opens the part a blocker is about; the draft's patch is reached through its own link. */
+  onFix: (blocker: B) => void
   /** The draft's patch when that patch has to be published first. */
   patch?: { to: string; code: string; canPublish: boolean }
   /** Set while the state of the draft's patch is unknown. */
@@ -36,23 +40,20 @@ export function PublishButton({
   reloadingPatch?: boolean
   failure: string
   onDismissFailure: () => void
-  onOpenSection: (key: string) => void
   onPublish: () => void
-  /** Opened from elsewhere, such as a menu that holds the action on a narrow header. */
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
-  /** A narrow header hides the button and keeps it only as the anchor of its popover. */
-  triggerClassName?: string
-  /** A phone's header shows the icon alone; the name stays for screen readers and in the tooltip. */
-  compact?: boolean
 }) {
-  const [localOpen, setLocalOpen] = useState(false)
-  const open = requestedOpen ?? localOpen
-  const setOpen = (next: boolean) => {
-    setLocalOpen(next)
-    onOpenChange?.(next)
+  const [open, setOpen] = useState(false)
+  const blocked = blockers.length > 0
+  useEffect(() => {
+    if (!blocked) setOpen(false)
+  }, [blocked])
+  const publish = () => {
+    if (busy) return
+    if (blocked) return setOpen(true)
+    onDismissFailure()
+    onPublish()
   }
-  const blocked = issues.length > 0 || unsaved.length > 0
+  useFormKeys({ submit: publish })
   return (
     <Popover
       open={open || !!failure}
@@ -66,20 +67,17 @@ export function PublishButton({
           type="button"
           variant={blocked ? "outline" : "default"}
           disabled={busy}
-          className={triggerClassName}
-          size={compact ? "icon-sm" : "default"}
-          title={compact ? "Xuất bản" : undefined}
-          aria-label={blocked ? "Xuất bản · xem mục còn thiếu" : undefined}
+          aria-label={blocked ? `Xuất bản, còn thiếu ${blockers.length} mục` : undefined}
           onClick={(event) => {
             if (blocked) return
             // With nothing to show, this click publishes instead of opening the popover.
             event.preventDefault()
-            onDismissFailure()
-            onPublish()
+            publish()
           }}
         >
-          {blocked ? <AlertTriangle className="size-4 text-(--aov-warning)" /> : <Send className="size-4" />}
-          <span className={compact ? "sr-only" : undefined}>{publishing ? "Đang xuất bản…" : "Xuất bản"}</span>
+          {blocked && <AlertTriangle className="text-(--aov-warning)" />}
+          {publishing ? "Đang xuất bản…" : "Xuất bản"}
+          {!blocked && <Kbd className="hidden @min-[52rem]/draft-bar:inline-flex">Ctrl Enter</Kbd>}
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -88,18 +86,31 @@ export function PublishButton({
         aria-label="Điều kiện xuất bản"
         className="w-80 max-w-[calc(100vw-1.5rem)] space-y-3"
       >
-        <p className="type-section-title">{failure ? "Chưa xuất bản được" : "Chưa thể xuất bản"}</p>
+        <p className="type-section-title">{failure ? "Chưa xuất bản được" : "Còn thiếu"}</p>
         {failure && (
           <p role="alert" className="type-body text-destructive">
             {failure}
           </p>
         )}
-        {issues.length > 0 && (
-          <ul className="space-y-2">
-            {issues.map((issue) => (
-              <li key={issue} className="type-body flex gap-2">
-                <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-(--aov-warning)" />
-                {issue}
+        {blocked && (
+          <ul className="grid gap-1">
+            {blockers.map((blocker) => (
+              <li key={blocker.message}>
+                {blocker.key === "PATCH" ? (
+                  <p className="type-body py-1.5">{blocker.message}</p>
+                ) : (
+                  <button
+                    type="button"
+                    className="type-body -mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => {
+                      setOpen(false)
+                      onFix(blocker)
+                    }}
+                  >
+                    <span className="min-w-0 flex-1">{blocker.message}</span>
+                    <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -116,27 +127,6 @@ export function PublishButton({
           <Button type="button" variant="outline" size="sm" disabled={reloadingPatch} onClick={onReloadPatch}>
             Tải lại trạng thái patch
           </Button>
-        )}
-        {unsaved.length > 0 && (
-          <div className="space-y-2">
-            <p className="type-body">Còn thay đổi chưa lưu. Mở từng phần để lưu hoặc hủy trước khi xuất bản.</p>
-            <div className="flex flex-wrap gap-2">
-              {unsaved.map(({ key, label }) => (
-                <Button
-                  key={key}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setOpen(false)
-                    onOpenSection(key)
-                  }}
-                >
-                  Mở {label}
-                </Button>
-              ))}
-            </div>
-          </div>
         )}
       </PopoverContent>
     </Popover>

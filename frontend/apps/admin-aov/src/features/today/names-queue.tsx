@@ -17,9 +17,9 @@ import { formatNumber } from "@/lib/text"
 import { NameDetail } from "./name-detail"
 import { groupNames, nameSlots, sureChoices, type NameGroup } from "./name-groups"
 import { linkNames, nameError } from "./name-steps"
-import { QueuePanes } from "./queue-panes"
+import { QueuePanes } from "@/components/work-queue/queue-panes"
 import { useDetailOpen } from "@/hooks/use-detail-open"
-import { useWorkQueue } from "./use-work-queue"
+import { useWorkQueue } from "@/components/work-queue/use-work-queue"
 
 /** How many names are drawn at a time: each one asks for the line-ups of its tournaments. */
 const STEP = 20
@@ -111,9 +111,9 @@ export function NamesQueue({ access }: { access: Access }) {
         return (
           <>
             <span className="min-w-0 flex-1">
-              <span className="type-body tdy-name">{group.name}</span>
+              <span className="type-body que-name">{group.name}</span>
               {choices && (
-                <span className="type-meta tdy-line">
+                <span className="type-meta que-line">
                   {choices.map((choice) => (
                     <span key={choice.id} className="inline-flex items-center gap-1.5">
                       <CandidatePicture candidate={choice} team={kind === "AWARD_TEAM"} size={20} />

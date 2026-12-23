@@ -41,7 +41,7 @@ Cách A được chọn: nó theo chiêu của từng tướng nên tự đúng 
   - đồ đi rừng mà phụ trợ không phải Trừng trị, Trừng trị mà build đủ 6 món không có đồ đi rừng, đồ đi rừng cùng đồ trợ thủ.
 - Chỉ xét món đã hoàn chỉnh (cấp III, hoặc giày): món cấp thấp là đồ mua trên đường lên món khác. Quả cầu băng sương và
   Liềm đoạt mệnh được mua vì hiệu ứng nên không xét chỉ số (`BOUGHT_FOR_EFFECT`).
-- **Nơi hiện**: Admin "Bộ đề cử" (xem và sửa bộ), phần ghi trận (dưới bảng build của tuyển thủ), Wiki trang Build. Admin
+- **Nơi hiện**: Admin Build đề cử (xem và sửa bộ), phần ghi trận (dưới bảng build của tuyển thủ), Wiki trang Build. Admin
   có nút "Giữ nguyên" ẩn một cảnh báo; trình duyệt nhớ (`localStorage`, theo bộ hoặc theo ghế của ván), không lưu lên máy
   chủ. Wiki chỉ hiện.
 

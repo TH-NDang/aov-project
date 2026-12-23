@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react"
-import { WayBackLink } from "@/components/way-back-link"
 import {
-  ChevronLeft,
+  ArrowLeft,
   ChevronRight,
   CopyPlus,
   Ellipsis,
@@ -28,87 +27,67 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { CircuitMarkTile } from "@/components/circuit-mark-tile"
 import { ThemedAvatarImage } from "@/components/themed-logo-img"
+import { WayBackLink } from "@/components/way-back-link"
 import { publicSite } from "@/features/community/api/page-api"
 import { StatusPill, TierBadge } from "@/features/esports/components/primitives"
 import { tournamentDates } from "@/features/tournaments/components/tournament-metadata"
 import type { DraftChange } from "../model/plan-draft"
 import { STEP_LABELS, type WorkspaceStep } from "./model"
 import { Chip, type Workspace } from "./parts"
+import "./workspace-head.css"
 
 /** Where the way back leads: the list, the main event of a part, or the profile the tournament was opened from. */
 export type WorkspaceBack = { label: string; to: string }
 
-/**
- * The tournament's name and how it stands, on one line. A phone has no room for that: the name, then how it stands with
- * `actions` beside it.
- */
+/** The tournament's name with how it stands, and the event and parts it belongs with. */
 export function WorkspaceHeader({
   entry,
   back,
   actions,
+  parts,
 }: {
   entry: CompetitionView
   back: WorkspaceBack
   /** What acts on the tournament, on a phone; on a wider screen it stands beside the tabs. */
   actions?: ReactNode
+  parts?: ReactNode
 }) {
   const info = entry.content.tournament
   // A season of a circuit with a drawn mark shows that mark, as everywhere else its logo stood.
   const mark = circuitMarkOf(entry.content.circuit?.code)
-  const dates = tournamentDates(info)
   const compact = usePageLayout() === "compact"
-  const wayBack = (
-    <Button asChild variant="ghost" size="icon" className="-ml-2 shrink-0">
-      <WayBackLink to={back.to} aria-label={`Về ${back.label}`} title={`Về ${back.label}`}>
-        <ChevronLeft aria-hidden />
-      </WayBackLink>
-    </Button>
-  )
-  const standing = (
-    <>
-      <StatusPill status={info.status} />
-      <TierBadge tier={info.tier} compact />
-      {!entry.publishedAt && <Chip tone="warn">Chưa xuất bản</Chip>}
-    </>
-  )
-  if (compact)
-    return (
-      <header className="space-y-1">
-        <div className="flex min-w-0 items-center gap-1">
-          {wayBack}
-          <h1 className="type-section-title min-w-0">{info.name}</h1>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            {standing}
-            {dates && <span className="type-meta w-full">{dates}</span>}
-          </span>
-          {actions}
-        </div>
-      </header>
-    )
   return (
-    <header className="flex min-w-0 items-center gap-3">
-      {wayBack}
-      <Avatar className="size-11 rounded-lg border bg-background">
-        {mark ? (
-          <CircuitMarkTile mark={mark} className="size-full" />
-        ) : (
-          <>
-            <ThemedAvatarImage url={info.logoUrl} darkUrl={info.logoDarkUrl} />
-            <AvatarFallback className="rounded-lg">
-              <Trophy className="size-5" />
-            </AvatarFallback>
-          </>
-        )}
-      </Avatar>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 className="type-page-title min-w-0">{info.name}</h1>
-        <span className="flex flex-wrap items-center gap-2">
-          {standing}
-          {dates && <span className="type-meta">{dates}</span>}
+    <header className="wsh">
+      <Button asChild variant="ghost" size="icon" className="-ml-2 shrink-0">
+        <WayBackLink to={back.to} aria-label={`Về ${back.label}`} title={`Về ${back.label}`}>
+          <ArrowLeft aria-hidden />
+        </WayBackLink>
+      </Button>
+      {!compact && (
+        <Avatar className="wsh-logo">
+          {mark ? (
+            <CircuitMarkTile mark={mark} className="size-full" />
+          ) : (
+            <>
+              <ThemedAvatarImage url={info.logoUrl} darkUrl={info.logoDarkUrl} />
+              <AvatarFallback className="rounded-(--aov-radius-control)">
+                <Trophy className="size-5" />
+              </AvatarFallback>
+            </>
+          )}
+        </Avatar>
+      )}
+      <div className="wsh-name">
+        <h1 className="type-section-title">{info.name}</h1>
+        <span className="wsh-facts">
+          <StatusPill status={info.status} />
+          <TierBadge tier={info.tier} compact />
+          <span className="type-meta">{tournamentDates(info)}</span>
+          {!entry.publishedAt && <Chip tone="warn">Chưa xuất bản</Chip>}
         </span>
       </div>
+      {actions}
+      {parts}
     </header>
   )
 }
@@ -130,7 +109,6 @@ export function WorkspaceToolbar({
   notice,
   changes,
   pending,
-  waiting,
   canUndo,
   canRedo,
   actions,
@@ -141,8 +119,6 @@ export function WorkspaceToolbar({
   changes: DraftChange[]
   /** How many changes readers do not see yet. */
   pending: number
-  /** How many faults and gaps wait, unknown until they were looked for. */
-  waiting?: number
   canUndo: boolean
   canRedo: boolean
   actions: WorkspaceActions
@@ -201,15 +177,7 @@ export function WorkspaceToolbar({
         title="Việc còn phải làm, thay đổi chưa xuất bản và các ván chờ xuất bản"
         onClick={actions.check}
       >
-        <Send aria-hidden /> {compact ? "Xuất bản" : "Kiểm tra và xuất bản"}
-        {!!waiting && (
-          <span
-            aria-label={`${waiting} việc cần làm`}
-            className="type-label -mr-1 grid h-5 min-w-5 place-items-center rounded-full bg-(--aov-warning-soft) px-1.5 text-(--aov-warning) tabular-nums"
-          >
-            {waiting}
-          </span>
-        )}
+        <Send aria-hidden /> Xuất bản
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

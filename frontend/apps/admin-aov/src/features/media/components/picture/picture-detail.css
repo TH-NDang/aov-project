@@ -1,0 +1,147 @@
+.pcd {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 1rem 1.25rem 1.5rem;
+}
+
+.pcd > * {
+  flex: none;
+}
+
+.pcd-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pcd-picture {
+  display: grid;
+  place-items: center;
+  border-radius: var(--aov-radius-card);
+  padding: 0.75rem;
+  background: var(--aov-sunken);
+}
+
+.pcd-picture > img {
+  max-width: 100%;
+  max-height: 15rem;
+  border-radius: var(--aov-radius-control);
+  object-fit: contain;
+}
+
+/* A small icon is shown larger, but not blown up to the width of the pane. */
+.pcd-picture > :not(img) {
+  width: 8rem;
+  height: 8rem;
+}
+
+.pcd-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pcd-part {
+  display: grid;
+  gap: 0.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+
+.pcd-part-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2rem;
+}
+
+.pcd-source {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 0.375rem 0.75rem;
+  align-items: baseline;
+}
+
+.pcd-source + .pcd-source {
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+}
+
+.pcd-source > dd {
+  overflow-wrap: anywhere;
+}
+
+.pcd-source-tools {
+  grid-column: 2;
+}
+
+.pcd-link {
+  text-decoration: underline;
+  text-decoration-color: var(--aov-line-strong);
+  text-underline-offset: 0.2em;
+}
+
+.pcd-link:hover {
+  text-decoration-color: currentcolor;
+}
+
+.pcd-link > svg {
+  display: inline;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.pcd-place {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: var(--aov-radius-control);
+  margin-inline: -0.5rem;
+  padding: 0.375rem 0.5rem;
+}
+
+a.pcd-place:hover {
+  background: var(--card);
+}
+
+.pcd-place > svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+}
+
+.pcd-version {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.pcd-version > img {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--aov-radius-control);
+  object-fit: contain;
+}
+
+.pcd-foot {
+  display: grid;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+
+@media (max-width: 899.98px) {
+  .pcd {
+    padding-inline: 1rem;
+  }
+}

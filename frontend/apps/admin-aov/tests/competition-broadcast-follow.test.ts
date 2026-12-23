@@ -40,7 +40,7 @@ test("the changes of one match in one run read as one line in the order they hap
   ])
 
   assert.equal(lines.length, 1)
-  assert.deepEqual(lines[0].changes, ["điền đội", "thêm giờ", "mở nhập kết quả", "thêm video"])
+  assert.deepEqual(lines[0].changes, ["điền đội", "thêm giờ", "tạo trận", "thêm video"])
   assert.equal(lines[0].url, "https://www.youtube.com/watch?v=VIDEO_ADDED")
 })
 

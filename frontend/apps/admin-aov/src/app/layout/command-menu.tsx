@@ -105,13 +105,11 @@ export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
                 )}
                 {canReadCatalog && (
                   <CommandItem
-                    value={`tim anh tuong portrait ${search}`}
-                    onSelect={() =>
-                      run(() => void navigate(`/files?tab=heroes&q=${encodeURIComponent(search.trim())}`))
-                    }
+                    value={`tim anh ${search}`}
+                    onSelect={() => run(() => void navigate(`/files?q=${encodeURIComponent(search.trim())}`))}
                   >
                     <Search />
-                    Tìm ảnh tướng “{search.trim()}”
+                    Tìm ảnh “{search.trim()}”
                   </CommandItem>
                 )}
               </CommandGroup>

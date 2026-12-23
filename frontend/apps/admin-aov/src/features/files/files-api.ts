@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { backendRequest } from "@/app/auth/session"
+import { writeEach } from "@/components/work-queue/write-each"
 import type { PageSlice } from "@/lib/hero-types"
 
 /** Functions a collection of private source files serves (ADR-030); the order is the browsing order. */
@@ -74,7 +75,7 @@ export interface SourceOrphan {
 export type CapacityLevel = "OK" | "WARNING" | "CRITICAL" | "OVER"
 export type BucketRole = "MEDIA_ASSETS" | "SOURCES" | "STAGING"
 
-export interface StorageBucket {
+interface StorageBucket {
   role: BucketRole
   bucket: string
   files: number
@@ -148,8 +149,7 @@ export interface StorageEstimate {
 export const fileKeys = {
   summary: ["storage", "summary"] as const,
   sizedCopies: ["storage", "sized-copies"] as const,
-  collections: (category: SourceCategory | null, query: string) =>
-    ["source-collections", category ?? "ALL", query] as const,
+  collections: (query: string) => ["source-collections", "list", query] as const,
   allCollections: ["source-collections"] as const,
   collection: (id: string) => ["source-collection", id] as const,
   anyCollection: ["source-collection"] as const,
@@ -157,6 +157,7 @@ export const fileKeys = {
   allFiles: ["source-files"] as const,
   file: (id: string) => ["source-file", id] as const,
   link: (sha256: string) => ["source-link", sha256] as const,
+  anyLink: ["source-link"] as const,
   anyFile: ["source-file"] as const,
   orphans: ["source-orphans"] as const,
   links: (sha256s: readonly string[]) => ["source-links", ...sha256s] as const,
@@ -240,13 +241,12 @@ export function useSizedCopyProgress() {
   })
 }
 
-export function useSourceCollections(category: SourceCategory | null, query: string) {
+export function useSourceCollections(query: string) {
   return useInfiniteQuery({
-    queryKey: fileKeys.collections(category, query),
+    queryKey: fileKeys.collections(query),
     initialPageParam: 0,
     queryFn: ({ pageParam, signal }) => {
       const params = new URLSearchParams({ page: String(pageParam), size: String(PAGE) })
-      if (category) params.set("category", category)
       if (query.trim()) params.set("q", query.trim())
       return listCollections(params, signal)
     },
@@ -365,9 +365,12 @@ export async function deleteSourceFile(file: Pick<SourceFile, "id" | "version">)
   })
 }
 
-export async function deleteOrphan(sha256: string) {
-  await backendRequest<void>(`/admin/source-objects/${sha256}/delete`, { method: "POST" })
-}
+/** Deletes stored bytes for good, one file after another; what did not go is said, the rest is gone. */
+const deleteOrphans = (sha256s: readonly string[]) =>
+  writeEach(sha256s, async (sha256) => {
+    await backendRequest<void>(`/admin/source-objects/${sha256}/delete`, { method: "POST" })
+    return async () => {}
+  })
 
 export async function estimateUpload(target: "MEDIA" | "SOURCES", files: { sha256?: string; sizeBytes: number }[]) {
   return backendRequest<StorageEstimate>("/admin/storage/estimates", {
@@ -389,7 +392,7 @@ export const useDeleteCollection = () => useFilesMutation(deleteCollection)
 export const useDeleteSourceFile = () => useFilesMutation(deleteSourceFile)
 
 /** The sheet lists every orphan and says inline which one could not be removed. */
-export const useDeleteOrphan = () => useFilesMutation(deleteOrphan, { silent: true })
+export const useDeleteOrphans = () => useFilesMutation(deleteOrphans, { silent: true })
 
 /** The collection form shows its error next to the fields. */
 export const useSaveCollection = (collection: SourceCollection | null) =>

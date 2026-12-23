@@ -19,7 +19,7 @@ import type { LinkChoice, LinkJob } from "@/features/tournaments/model/link-revi
 import { formatNumber } from "@/lib/text"
 import { NameChoices } from "./name-choices"
 import { sureCandidate, type NameGroup, type NameSlot } from "./name-groups"
-import { QueueFoot } from "./queue-foot"
+import { QueueFoot } from "@/components/work-queue/queue-foot"
 import "./name-detail.css"
 
 /**
@@ -60,7 +60,7 @@ export function NameDetail({
 
   return (
     <>
-      <div className="tdy-detail-body">
+      <div className="que-detail-body">
         <h2 className="type-page-title break-words">{group.name}</h2>
         {canWrite &&
           slots.map((slot, at) => (

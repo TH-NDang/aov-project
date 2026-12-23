@@ -13,8 +13,8 @@ class TranslationCoverageTest {
         var texts = TranslationCoverage.texts("name").put("zh-TW", "name", "治癒").put("en-US", "name", "Heal")
                 .put("vi-VN", "name", "Cấp cứu").put("th-TH", "name", "ฮีล");
 
-        assertThat(texts.fields()).containsExactly(new Field("name", List.of("vi-VN", "en-US", "th-TH", "zh-TW"),
-                List.of()));
+        assertThat(texts.fields()).containsExactly(new Field("name", "Cấp cứu",
+                List.of("vi-VN", "en-US", "th-TH", "zh-TW"), List.of()));
     }
 
     @Test
@@ -22,14 +22,16 @@ class TranslationCoverageTest {
         var texts = TranslationCoverage.texts("name").put("vi-VN", "name", "Kiếm Ngắn").put("en-US", "name",
                 " Kiếm Ngắn ");
 
-        assertThat(texts.fields()).containsExactly(new Field("name", List.of("vi-VN"), List.of("en-US")));
+        assertThat(texts.fields()).containsExactly(new Field("name", "Kiếm Ngắn", List.of("vi-VN"),
+                List.of("en-US")));
     }
 
     @Test
     void aNameWrittenAlikeInEveryLanguageCountsAsWritten() {
         var texts = TranslationCoverage.texts("name").put("vi-VN", "name", "Airi").put("en-US", "name", "Airi");
 
-        assertThat(texts.fields()).containsExactly(new Field("name", List.of("vi-VN", "en-US"), List.of()));
+        assertThat(texts.fields()).containsExactly(new Field("name", "Airi", List.of("vi-VN", "en-US"),
+                List.of()));
     }
 
     @Test
@@ -38,6 +40,13 @@ class TranslationCoverageTest {
                 .put("en-US", "lore", null);
 
         assertThat(texts.fields()).extracting(Field::key).containsExactly("name");
+    }
+
+    @Test
+    void aFieldWithoutVietnameseIsTranslatedFromTheFirstLocaleThatHasIt() {
+        var texts = TranslationCoverage.texts("name").put("th-TH", "name", "ฮีล").put("en-US", "name", "Heal");
+
+        assertThat(texts.fields()).extracting(Field::source).containsExactly("Heal");
     }
 
     @Test

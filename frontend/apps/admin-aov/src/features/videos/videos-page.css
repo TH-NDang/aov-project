@@ -1,0 +1,72 @@
+/* The page fills the content region and never scrolls itself on a wide screen; its two panes do. */
+.vdp {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.vdp-search {
+  flex: 0 1 16rem;
+}
+
+.vdp > .pth {
+  gap: 0.5rem;
+}
+
+.vdp > .pth > h1 {
+  margin-right: 1rem;
+}
+
+.vdp-sources {
+  border-bottom: 0;
+  padding: 0;
+}
+
+/* The strip lies on the page itself, so the open source needs a surface of its own to stand out. */
+.vdp-sources > [aria-pressed="true"] {
+  background: var(--aov-raised);
+}
+
+@media (max-width: 899.98px) {
+  .vdp {
+    flex: 1 0 auto;
+  }
+
+  .vdp > .pth {
+    gap: 0.5rem;
+  }
+
+  .vdp > .pth > h1 {
+    margin-right: 0;
+  }
+
+  .vdp-search {
+    order: 2;
+    flex: 1 0 100%;
+    padding-bottom: 0.5rem;
+  }
+
+  /* The sources take a line of their own and scroll sideways to the edge of the screen. */
+  .vdp-sources {
+    order: -1;
+    width: calc(100% + 2rem);
+    max-width: none;
+    margin-inline: -1rem;
+    padding-inline: 0.5rem;
+  }
+
+  .vdp-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The open video has the screen to itself. */
+  .vdp[data-open] > .pth {
+    display: none;
+  }
+}

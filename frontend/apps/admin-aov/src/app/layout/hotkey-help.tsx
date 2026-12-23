@@ -78,7 +78,7 @@ export function HotkeyHelp({
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [enabled, open, onOpenChange])
   const pageKeys: Hotkey[] = []
-  if (pathname === "/")
+  if (["/", "/videos", "/videos/live"].includes(pathname))
     pageKeys.push(
       { keys: ["↑", "↓"], action: "Mở việc trước / việc sau" },
       { keys: ["Enter"], action: "Làm xong việc đang mở", context: "Nút chính ở cuối khung bên phải." },
@@ -91,20 +91,22 @@ export function HotkeyHelp({
       { keys: ["Ctrl / ⌘", "Enter"], action: "Lưu tướng đang mở, sang tướng sau", context: "Cả khi đang gõ." },
       { keys: ["↑", "↓"], action: "Mở tướng trước / tướng sau", context: "Khi không đang nhập nội dung." },
     )
-  if (pathname === "/items")
-    pageKeys.push({
-      keys: ["Ctrl / ⌘", "Z"],
-      action: "Hoàn tác sửa trang bị",
-      context: "Khi không đang gõ trong ô nhập liệu.",
-    })
-  if (["/hero", "/items"].includes(pathname))
-    pageKeys.push({
-      keys: ["Enter / Space"],
-      action: "Mở chi tiết dòng đang focus",
-      context: "Dùng Tab để đưa focus đến dòng trong bảng.",
-    })
+  if (["/items", "/enchantments", "/arcana", "/spells"].includes(pathname))
+    pageKeys.push(
+      { keys: ["↑", "↓"], action: "Mở mục trên / mục dưới", context: "Khi đang ở trong danh sách." },
+      { keys: ["Ctrl / ⌘", "Enter"], action: "Xuất bản mục đang mở", context: "Cả khi đang gõ." },
+    )
+  if (["/skins", "/translations"].includes(pathname))
+    pageKeys.push(
+      { keys: ["Enter"], action: "Xuống ô kế tiếp", context: "Shift Enter để lên ô trước." },
+      { keys: ["Ctrl / ⌘", "Enter"], action: "Lưu mọi ô đã gõ", context: "Cả khi đang gõ." },
+    )
   if (pathname.startsWith("/hero/"))
-    pageKeys.push({ keys: ["←", "→"], action: "Ảnh trước / ảnh tiếp theo", context: "Khi đang mở ảnh lớn." })
+    pageKeys.push(
+      { keys: ["Ctrl / ⌘", "Enter"], action: "Xuất bản tướng đang mở", context: "Cả khi đang gõ." },
+      { keys: ["↑", "↓"], action: "Mở tướng trên / tướng dưới", context: "Khi đang ở trong danh sách tướng." },
+      { keys: ["←", "→"], action: "Ảnh trước / ảnh tiếp theo", context: "Khi đang mở ảnh lớn." },
+    )
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -1,8 +1,10 @@
 import { personRoleLabels, type PersonRole } from "@aov/community-contracts"
 import { Checkbox } from "@aov/ui/components/checkbox"
 import { Button } from "@aov/ui/components/button"
+import { cn } from "@aov/ui/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 import { Pencil, Plus } from "lucide-react"
+import { AddFact } from "@/components/fact-fields"
 import { ProfileRoleIcon } from "./profile-icons"
 
 export function ProfilePersonRoles({
@@ -10,37 +12,44 @@ export function ProfilePersonRoles({
   onChange,
   disabled,
   required,
+  bare = false,
 }: {
   value?: PersonRole[]
   onChange: (roles: PersonRole[]) => void
   disabled?: boolean
   required?: boolean
+  /** On a line that names it already. */
+  bare?: boolean
 }) {
   return (
     <fieldset disabled={disabled} className="space-y-2">
-      <legend className="type-label">{required ? "Vai trò *" : "Vai trò kiêm nhiệm"}</legend>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      <legend className={bare ? "sr-only" : "type-label"}>{required ? "Vai trò *" : "Vai trò kiêm nhiệm"}</legend>
+      <div className={cn("flex flex-wrap items-center gap-2", !bare && "mt-2")}>
         {value.map((role) => (
           <span key={role} className="type-meta flex items-center gap-1.5 rounded-md bg-muted px-2 py-1">
             <ProfileRoleIcon role={role} className="size-4" />
             {personRoleLabels[role]}
           </span>
         ))}
-        {!value.length && (
+        {!value.length && !bare && (
           <span className="type-meta">{required ? "Chưa chọn vai trò" : "Chưa có vai trò kiêm nhiệm"}</span>
         )}
         <Popover>
           <PopoverTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={disabled}
-              aria-label={required ? "Thiết lập vai trò" : "Thiết lập vai trò kiêm nhiệm"}
-            >
-              {value.length ? <Pencil className="size-4" /> : <Plus className="size-4" />}
-              {value.length ? "Sửa" : "Thêm vai trò"}
-            </Button>
+            {bare && !value.length ? (
+              <AddFact label={required ? "vai trò" : "vai trò kiêm nhiệm"} disabled={disabled} />
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={disabled}
+                aria-label={required ? "Thiết lập vai trò" : "Thiết lập vai trò kiêm nhiệm"}
+              >
+                {value.length ? <Pencil className="size-4" /> : <Plus className="size-4" />}
+                {value.length ? "Sửa" : "Thêm vai trò"}
+              </Button>
+            )}
           </PopoverTrigger>
           <PopoverContent align="start" className="w-80 space-y-3">
             <p className="type-label">{required ? "Vai trò chuyên môn" : "Vai trò kiêm nhiệm ngoài tuyển thủ"}</p>
@@ -63,11 +72,6 @@ export function ProfilePersonRoles({
                 </label>
               ))}
             </div>
-            <p className="type-meta">
-              {required
-                ? "Có thể chọn nhiều vai trò trên cùng một hồ sơ."
-                : "Vị trí thi đấu được chọn khi thêm vào đội tuyển."}
-            </p>
           </PopoverContent>
         </Popover>
       </div>

@@ -3,7 +3,7 @@ import { test } from "node:test"
 import type { PatchNotePost } from "../src/features/patch-watch/patch-watch-api"
 import type { PatchSource } from "../src/lib/api/publishing-api"
 import { recordPosts } from "../src/features/today/post-steps"
-import { writeEach } from "../src/features/today/write-each"
+import { writeEach } from "../src/components/work-queue/write-each"
 
 const post = (id: string) =>
   ({ id, url: `https://example.test/${id}`, region: "VN", channel: "OFFICIAL", version: 0 }) as PatchNotePost

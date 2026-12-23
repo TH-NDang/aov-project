@@ -3,7 +3,7 @@ import { publishingKeys } from "@/lib/api/publishing-api"
 import type { PublicationOverview, Variant } from "@/features/publishing/api/publication-overview"
 import { SeasonSetup } from "@/features/publishing/components/setup/season-setup"
 import { SharedPatchSetup } from "@/features/publishing/components/setup/shared-version-setup"
-import { ToolSheet } from "./tool-sheet"
+import { ToolSheet } from "@/components/tool-sheet"
 
 export type Creating = "patch" | "season" | null
 

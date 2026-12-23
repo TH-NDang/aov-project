@@ -298,8 +298,13 @@ export type CommunityReport = {
   id: string
   /** Null for a report on a member's own post, which belongs to no page. */
   pageId: string | null
-  postId?: string
-  commentId?: string
+  pageName?: string | null
+  /** Null for a report on the page itself. */
+  postId?: string | null
+  /** The comment under `postId` it is about; null when it is about the post. */
+  commentId?: string | null
+  /** Who wrote the reported post or comment. */
+  authorName?: string | null
   reason: string
   reportedContent: string
   createdAt: string

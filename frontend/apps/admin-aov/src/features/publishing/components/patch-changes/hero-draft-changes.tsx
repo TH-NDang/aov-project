@@ -1,7 +1,5 @@
-import { GitCompareArrows } from "lucide-react"
-import { Button } from "@aov/ui/components/button"
-import { LocalTime } from "@aov/ui/components/local-time"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@aov/ui/components/sheet"
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
+import { DraftStatus } from "@/app/drafts/draft-status"
 import { sameDraftValue } from "@/app/drafts/draft-store"
 import { AdminEntityText } from "../../../terminology/catalog"
 import { comparisonFieldLabels, comparisonImages, comparisonValue } from "../../model/assessment/hero-comparison"
@@ -148,20 +146,6 @@ function sectionRows(before: SectionValues, after: SectionValues, locale: string
   }))
 }
 
-function unsavedRows(before: HeroWorkingCopy, after: HeroWorkingCopy, locale: string): SectionRows[] {
-  const sections = sectionRows(before.content, after.content, locale)
-  for (const item of sections)
-    for (const key of item.section === "PROFILE" ? (["PROFILE", "PROFILE_LORE"] as const) : ([item.section] as const))
-      if (before.notes[key] !== after.notes[key])
-        item.rows.push({
-          label: key === "PROFILE_LORE" ? "Ghi chú thay đổi cốt truyện" : "Ghi chú thay đổi",
-          field: "note",
-          before: before.notes[key],
-          after: after.notes[key],
-        })
-  return sections
-}
-
 /** Which sections the saved draft has changed. */
 export function savedHeroSections(changes: { before: SectionValues; after: SectionValues }): Section[] {
   return SECTIONS.map(([key]) => key).filter(
@@ -221,97 +205,69 @@ export function ChangeSections({
     ))
 }
 
-const namesOf = (sections: SectionRows[]) =>
-  sections
-    .filter(({ rows }) => rows.length > 0)
-    .map(({ name }) => name)
-    .join(", ")
-
-/** Everything this draft has changed: what is still only on this device, and what is already saved to the draft. */
-export function HeroDraftChanges({
+/**
+ * Everything the Wiki does not show yet about a hero: what is only on this device, then what its draft already holds. A
+ * problem with the copy on this device is said, and settled, above them.
+ */
+export function HeroChangesSheet({
+  open,
+  onOpenChange,
+  draft,
+  disabled,
   before,
   after,
   saved,
-  savedFailed,
   locale,
-  name,
-  revisionNo,
 }: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  draft: Parameters<typeof DraftStatus>[0]["draft"]
+  disabled: boolean
   before: HeroWorkingCopy
   after: HeroWorkingCopy
-  saved?: HeroDraftChangeSet
-  savedFailed: boolean
+  /** What the draft on the server has changed; left out while there is no draft. */
+  saved?: { changes?: HeroDraftChangeSet; failed: boolean }
   locale: string
-  name: string
-  revisionNo: number
 }) {
-  const unsaved = unsavedRows(before, after, locale)
-  const stored = saved ? sectionRows(saved.before, saved.after, locale) : []
+  const unsaved = sectionRows(before.content, after.content, locale)
+  const stored = saved?.changes ? sectionRows(saved.changes.before, saved.changes.after, locale) : []
   const hasUnsaved = unsaved.some(({ rows }) => rows.length > 0)
   const hasStored = stored.some(({ rows }) => rows.length > 0)
   return (
-    <div className="mt-2 space-y-2">
-      <p className="type-meta px-1">
-        {savedFailed
-          ? "Chưa tải được phần đã lưu của bản nháp."
-          : !saved
-            ? "Đang đọc phần đã lưu của bản nháp…"
-            : hasStored
-              ? `Đã lưu trong bản nháp: ${namesOf(stored)}.`
-              : "Bản nháp chưa có thay đổi đã lưu."}
-      </p>
-      <Sheet>
-        <SheetTrigger asChild>
-          <Button type="button" variant="outline" size="sm" className="w-full">
-            <GitCompareArrows />
-            Xem thay đổi
-          </Button>
-        </SheetTrigger>
-        <SheetContent className="@container w-full gap-0 sm:max-w-2xl">
-          <SheetHeader className="shrink-0 border-b pr-12">
-            <SheetTitle>Thay đổi trong nháp: {name}</SheetTitle>
-            <SheetDescription>Bản #{revisionNo}</SheetDescription>
-          </SheetHeader>
-          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4">
-            {hasUnsaved && (
-              <section className="space-y-3" aria-label="Chưa lưu">
-                <div>
-                  <h3 className="type-section-title">Chưa lưu</h3>
-                  <p className="type-meta">Trước là dữ liệu đã lưu trên máy chủ. Sau là nội dung trên thiết bị này.</p>
-                </div>
-                <ChangeSections sections={unsaved} locale={locale} />
-              </section>
-            )}
-            {hasStored && saved && (
-              <section className="space-y-3" aria-label="Đã lưu vào bản nháp">
-                <div>
-                  <h3 className="type-section-title">Đã lưu vào bản nháp</h3>
-                  <p className="type-meta">
-                    {saved.source ? (
-                      `So với bản #${saved.source.revisionNo}, bản dùng để tạo bản nháp này.`
-                    ) : (
-                      <>
-                        So với nội dung lúc bắt đầu bản nháp,{" "}
-                        <LocalTime value={saved.startedAt} format={{ dateStyle: "short", timeStyle: "short" }} />.
-                      </>
-                    )}
-                  </p>
-                </div>
-                <ChangeSections sections={stored} locale={locale} />
-              </section>
-            )}
-            {!hasUnsaved && !hasStored && (
-              <p role="status" className="type-body text-muted-foreground">
-                {savedFailed
-                  ? "Chưa tải được phần đã lưu của bản nháp. Hãy thử lại sau."
-                  : saved
-                    ? "Bản nháp này chưa có thay đổi nào."
-                    : "Đang đọc phần đã lưu của bản nháp…"}
-              </p>
-            )}
-          </div>
-        </SheetContent>
-      </Sheet>
-    </div>
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="right" className="@container w-full gap-0 sm:max-w-2xl">
+        <SheetHeader className="shrink-0 border-b pr-12">
+          <SheetTitle>Thay đổi chưa xuất bản</SheetTitle>
+          <SheetDescription className="sr-only">Những gì Wiki chưa hiện, trước và sau khi sửa.</SheetDescription>
+        </SheetHeader>
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4 pb-6">
+          {(draft.error || draft.conflict || draft.invalid) && (
+            <DraftStatus draft={draft} disabled={disabled} discardLabel="Bỏ thay đổi chưa lưu" />
+          )}
+          {hasUnsaved && (
+            <section className="space-y-3" aria-label="Chưa lưu">
+              <h3 className="type-section-title">Chưa lưu</h3>
+              <ChangeSections sections={unsaved} locale={locale} />
+            </section>
+          )}
+          {hasStored && (
+            <section className="space-y-3" aria-label="Đã lưu nháp">
+              <h3 className="type-section-title">Đã lưu nháp</h3>
+              <ChangeSections sections={stored} locale={locale} />
+            </section>
+          )}
+          {saved && !saved.changes && (
+            <p role="status" className="type-meta">
+              {saved.failed ? "Chưa tải được phần đã lưu nháp." : "Đang tải phần đã lưu nháp…"}
+            </p>
+          )}
+          {saved?.changes && !hasUnsaved && !hasStored && (
+            <p role="status" className="type-body text-muted-foreground">
+              Bản nháp này chưa đổi gì.
+            </p>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
-import { arcanaGroupLabel } from "@aov/ui/components/warehouse/arcana-cards"
+import { arcanaGroupLabel } from "@aov/ui/lib/arcana-names"
 import { ArcanaMark } from "@aov/ui/components/arcana-mark"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
 import { WikiIcon } from "../../../components/wiki-icon"

@@ -73,6 +73,9 @@ tập viên viết hoặc thống kê “tướng hay dùng trang bị này”.
   (lệch tối đa 3%), vì Admin cắt phần build theo bố cục cố định. Admin tải ảnh lên Tệp nguồn của lần chụp
   (`raw/builds/<ngày>/thay-anh/`), hoặc bộ `build-anh-thay` khi không tìm thấy bộ của lần chụp. Lần chụp giữ mọi ảnh
   từng có nên bỏ ảnh không mất gì và hoàn tác được; nội dung và trạng thái duyệt của bộ không đổi.
+- Bổ sung 22/12/2026: lần chụp nhập qua API chỉ ghi SHA-256 của ảnh, nên ảnh có thể chưa có trong kho. Admin nhận cả thư
+  mục ảnh một lượt ("Thêm ảnh gốc"), nhận ra ảnh của lần chụp bằng SHA-256 và tải những ảnh còn thiếu lên
+  `raw/builds/<ngày>/anh-goc/` (hoặc bộ `build-anh-thay`). Ảnh lạ không được tải lên.
 - Tên người chơi, chiến lực, tỷ lệ thắng là cột tùy chọn; lần chụp đầu để trống.
 - Bộ đọc thiếu hoặc khớp yếu được nhập với `needs_review`. Biên tập viên sửa nội dung hoặc xác nhận. Xác nhận cả lần chụp
   khi không còn bộ chờ duyệt; đánh dấu chờ duyệt lại một bộ thì bỏ xác nhận. Xóa lần chụp xóa mọi bộ của nó.

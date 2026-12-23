@@ -8,9 +8,9 @@ import { usePatchNotePosts } from "@/features/patch-watch/use-patch-watch"
 import { publishingKeys } from "@/lib/api/publishing-api"
 import { PostDetail } from "./post-detail"
 import { groupPosts, groupPostedAt, groupRegions, type PostGroup } from "./post-groups"
-import { QueuePanes } from "./queue-panes"
+import { QueuePanes } from "@/components/work-queue/queue-panes"
 import { useDetailOpen } from "@/hooks/use-detail-open"
-import { useWorkQueue } from "./use-work-queue"
+import { useWorkQueue } from "@/components/work-queue/use-work-queue"
 
 const SHORT_DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "numeric" }
 const keyOf = (group: PostGroup) => group.key
@@ -48,8 +48,8 @@ export function PostsQueue() {
       row={(group) => (
         <>
           <span className="min-w-0 flex-1">
-            <span className="type-body tdy-name">{groupName(group)}</span>
-            <span className="type-meta tdy-line">
+            <span className="type-body que-name">{groupName(group)}</span>
+            <span className="type-meta que-line">
               {groupRegions(group).map((region) => (
                 <b key={region}>{REGION_CODES[region]}</b>
               ))}

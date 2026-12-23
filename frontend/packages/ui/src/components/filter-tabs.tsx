@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react"
+import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react"
 import { cn } from "@aov/ui/lib/utils"
 
 /**
@@ -20,16 +20,28 @@ export function FilterTabs({ label, className, children }: { label: string; clas
   )
 }
 
-/** One option of `FilterTabs`; `count` shows how many entries the option holds. */
+/**
+ * One option of `FilterTabs`; `count` shows how many entries the option holds. The one chosen comes into view in a
+ * strip too narrow for all of them, without moving the page.
+ */
 export function FilterTab({
   active,
   count,
   className,
   children,
   ...props
-}: ComponentProps<"button"> & { active: boolean; count?: number }) {
+}: Omit<ComponentProps<"button">, "ref"> & { active: boolean; count?: number }) {
+  const tab = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => {
+    const strip = active && tab.current?.parentElement
+    if (!strip || strip.scrollWidth <= strip.clientWidth) return
+    const at = tab.current!.getBoundingClientRect()
+    const shown = strip.getBoundingClientRect()
+    strip.scrollLeft += at.left - shown.left - (shown.width - at.width) / 2
+  }, [active])
   return (
     <button
+      ref={tab}
       type="button"
       aria-pressed={active}
       className={cn(

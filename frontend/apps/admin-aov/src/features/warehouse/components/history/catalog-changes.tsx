@@ -5,11 +5,8 @@ import { changeKindLabel, changeKindRank } from "@aov/ui/lib/change-kinds"
 import { backendRequest } from "@/app/auth/session"
 import { cn } from "@aov/ui/lib/utils"
 import { changeTone, useChangeColors } from "../../../publishing/components/patch-changes/change-color-preferences"
-import type { PublicationOverview } from "../../../publishing/api/publication-overview"
-import type { TimelineCount } from "../../../publishing/components/catalog/timeline-model"
 import type { WarehouseKind } from "@aov/ui/lib/warehouse-content"
 import { warehouseKeys } from "../../api/warehouse-api"
-import { type CatalogFilter } from "@/lib/catalog-scope"
 
 /** The kinds a catalog change is filed under, named as the Wiki names them; only the data import is Admin's own. */
 export const catalogChangeKinds = {
@@ -63,16 +60,6 @@ export const catalogChangesOptions = (kind: WarehouseKind, rulesetId: string, lo
   })
 export const useCatalogChanges = (kind: WarehouseKind, rulesetId: string, locale: string) =>
   useQuery(catalogChangesOptions(kind, rulesetId, locale))
-export function scopedChanges(changes: CatalogChange[], data: PublicationOverview | undefined, scope: CatalogFilter) {
-  const variants = new Set(
-    data?.variants
-      .filter(
-        (v) => (!scope.seasonId || v.seasonId === scope.seasonId) && (!scope.variantId || v.id === scope.variantId),
-      )
-      .map((v) => v.id) ?? [],
-  )
-  return changes.filter((c) => variants.has(c.patchVariantId))
-}
 export function isGameplayChange(change: Pick<CatalogChange, "kinds">) {
   return change.kinds.some((kind) => kind !== "DATA_BASELINE")
 }
@@ -80,20 +67,6 @@ export function isGameplayChange(change: Pick<CatalogChange, "kinds">) {
 /** Where a change stands in the order readers look for: by the first of its kinds in that order. */
 export function catalogChangeRank(change: { kinds: readonly string[] }) {
   return Math.min(99, ...change.kinds.map(changeKindRank))
-}
-export function changeCounts(changes: CatalogChange[]) {
-  const result = new Map<string, TimelineCount>()
-  const seen = new Set<string>()
-  for (const change of changes) {
-    const key = `${change.patchVariantId}/${change.ownerId}`
-    if (seen.has(key)) continue
-    seen.add(key)
-    const count = result.get(change.patchVariantId) ?? { changes: 0, baseline: 0 }
-    if (change.kinds.includes("DATA_BASELINE")) count.baseline++
-    else count.changes++
-    result.set(change.patchVariantId, count)
-  }
-  return result
 }
 export function CatalogChangeBadges({
   kinds,

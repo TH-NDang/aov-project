@@ -1,4 +1,4 @@
-import { needsMediaCredit, type MediaCredit } from "@aov/ui/lib/media-credit"
+import { needsMediaCredit, type MediaCredit, type MediaSourceInput } from "@aov/ui/lib/media-credit"
 
 /**
  * What keeps an image from counting as credited. A credited image needs one verified source that names both where the
@@ -46,6 +46,20 @@ export function primarySource<T extends MediaCredit>(sources: readonly T[]): T |
     sources.find((source) => source.label.trim() && !unverified(source))
   )
 }
+
+/**
+ * A recorded source as the start of a new one. It also carries fields the server sends but never accepts, such as
+ * `unverified`, so only those of a request are copied.
+ */
+export const sourceInput = (source: MediaSourceInput): MediaSourceInput => ({
+  type: source.type ?? "OTHER",
+  label: source.label,
+  ownerName: source.ownerName ?? null,
+  url: source.url ?? null,
+  contactUrl: source.contactUrl ?? null,
+  ownerPageId: source.ownerPageId ?? null,
+  relatedPageId: source.relatedPageId ?? null,
+})
 
 const sameOrigin = (a: MediaCredit, b: MediaCredit) =>
   (a.type ?? "") === (b.type ?? "") && a.label.trim() === b.label.trim() && (a.url ?? "") === (b.url ?? "")

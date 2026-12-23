@@ -1,4 +1,13 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
+import {
+  Fragment,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react"
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, CircleHelp, Pencil } from "lucide-react"
@@ -13,7 +22,7 @@ import { AdminEntityText } from "../../../terminology/catalog"
 import { ImageCreditPanel } from "../../../media/components/library/image-credit-panel"
 import { MediaCode } from "../../../media/components/library/media-code"
 import { visibleSources } from "../../../media/model/media-source-gaps"
-import { useSkinBadge } from "../../../media/components/badges/skin-badge-label"
+import { useSkinBadge } from "../../../media/components/badges/use-skin-badge"
 import { HeroAsset } from "../editing/hero-asset"
 import { heroContentAssetQuery } from "../../model/assets/hero-content-asset"
 import { patchHeroLocation } from "../../model/hero-location"
@@ -269,10 +278,10 @@ export function HeroSkinsView({
           <MediaCode value={selected.skinKey} label="Mã trang phục" plain />
           <SkinTier code={selected.rarityCode} locale={locale} className="type-meta flex" />
           {heroId && (
-            <ReleaseDateEditor key={selected.skinKey} heroId={heroId} skinKey={selected.skinKey} canWrite={canWrite} />
-          )}
-          {heroId && (
-            <SkinFeatureEditor key={selected.skinKey} heroId={heroId} skinKey={selected.skinKey} canWrite={canWrite} />
+            <Fragment key={selected.skinKey}>
+              <ReleaseDateEditor heroId={heroId} skinKey={selected.skinKey} canWrite={canWrite} />
+              <SkinFeatureEditor heroId={heroId} skinKey={selected.skinKey} canWrite={canWrite} />
+            </Fragment>
           )}
           {missing.length > 0 && (
             <p className="type-meta flex items-center gap-1 text-(--aov-warning)">

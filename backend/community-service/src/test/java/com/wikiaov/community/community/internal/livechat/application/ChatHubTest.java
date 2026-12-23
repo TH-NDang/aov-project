@@ -188,7 +188,7 @@ class ChatHubTest {
 
         @Override
         public Optional<Broadcast> broadcast(String videoId) {
-            return Optional.of(new Broadcast(videoId, true, "chat"));
+            return Optional.of(new Broadcast(videoId, null, true, "chat"));
         }
 
         @Override

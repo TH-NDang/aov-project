@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { backendRequest } from "@/app/auth/session"
 import { useBuildCaptures } from "@/features/builds/use-builds"
-import { pageApi, pageKeys } from "@/features/community/api/page-api"
+import { useInbox } from "@/features/community/inbox/use-inbox"
 import { competitionApi, competitionKeys } from "@/features/competition/competition-api"
 import { useTournamentAccess } from "@/features/esports/data/use-esports-data"
 import { useContentLocale, usePublicationOverview } from "@/features/publishing/api/publication-overview"
@@ -92,10 +92,22 @@ function useReadingWork(canRead: boolean): OtherWork {
   if (!canRead) return NOTHING
   const waiting = (rows: readonly { needsReviewCount: number }[] = []) =>
     rows.reduce((sum, row) => sum + row.needsReviewCount, 0)
+  const boards = rankings.data?.items.filter((board) => !board.confirmedAt) ?? []
+  const [board] = boards
   return settled(
     [
-      { key: "ranking", title: "Số liệu đấu hạng chờ duyệt", count: waiting(rankings.data?.items), to: "/ranking" },
-      { key: "builds", title: "Build đọc từ ảnh chờ duyệt", count: waiting(builds.data?.items), to: "/builds" },
+      {
+        key: "ranking",
+        title: "Số liệu Meta tướng chờ đưa lên Wiki",
+        count: boards.length,
+        to: board ? `/ranking?snapshot=${board.id}` : "/ranking",
+      },
+      {
+        key: "builds",
+        title: "Build đọc từ ảnh chờ duyệt",
+        count: waiting(builds.data?.items),
+        to: "/builds?show=review",
+      },
     ],
     [rankings, builds],
   )
@@ -124,27 +136,25 @@ function useItemWork(canRead: boolean): OtherWork {
   )
 }
 
-/** Requests to answer and tournaments not yet public, from the community service. */
+/** What people wait to hear back about, and tournaments not yet public. */
 function useTournamentWork(): OtherWork {
   const { actorKey, canRead, me } = useTournamentAccess()
-  const read = { enabled: canRead, staleTime: 60_000 }
-  const claims = useQuery({ queryKey: pageKeys.claimsCount(actorKey), queryFn: () => pageApi.claims(0), ...read })
-  const reports = useQuery({ queryKey: pageKeys.reportsCount(actorKey), queryFn: () => pageApi.reports(0), ...read })
+  const inbox = useInbox()
   const plans = useQuery({
     queryKey: competitionKeys.summaries(actorKey),
     queryFn: competitionApi.summaries,
-    ...read,
+    enabled: canRead,
+    staleTime: 60_000,
   })
-  if (!canRead) return { ...NOTHING, pending: me.isPending }
   const drafts = plans.data?.filter((plan) => !plan.publishedAt) ?? []
   const recorded = drafts.filter((plan) => plan.matches > 0).length
   return settled(
     [
       {
         key: "requests",
-        title: "Yêu cầu và báo cáo cần trả lời",
-        count: (claims.data?.totalElements ?? 0) + (reports.data?.totalElements ?? 0),
-        to: "/page-requests",
+        title: "Yêu cầu, báo cáo và góp ý chờ trả lời",
+        count: inbox.total ?? inbox.entries.length,
+        to: "/community",
       },
       {
         key: "plans",
@@ -154,7 +164,7 @@ function useTournamentWork(): OtherWork {
         to: "/tournaments?work=DRAFT",
       },
     ],
-    [claims, reports, plans],
+    [inbox, canRead ? plans : { isPending: me.isPending, isError: false }],
   )
 }
 

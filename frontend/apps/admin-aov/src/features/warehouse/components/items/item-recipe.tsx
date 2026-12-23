@@ -144,8 +144,7 @@ export function ItemRecipe({
   )
   return (
     <section className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="type-section-title">Công thức trực tiếp</h3>
+      <div className="flex">
         <NativeSelect
           aria-label="Trạng thái công thức"
           value={content.recipeStatus}

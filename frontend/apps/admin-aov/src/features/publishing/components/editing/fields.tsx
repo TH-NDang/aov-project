@@ -19,6 +19,8 @@ export function Field({
   onChange: (value: string) => void
   multiline?: boolean
   richTextLocale?: string
+  /** What a click on the text it holds asks for. */
+  "data-edit-field"?: string
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) {
   // A rich text is written in the shared description box; a locked one stays readable in the same box.
   if (multiline && richTextLocale !== undefined)

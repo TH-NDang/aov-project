@@ -14,23 +14,26 @@ test("an address marks the page it belongs to, by the most specific address abov
   assert.equal(page("/patch-watch"), "Patch")
   assert.equal(page("/hero/fixture-hero"), "Tướng")
   assert.equal(page("/builds"), "Tướng")
+  assert.equal(page("/skins/badges"), "Tướng")
   assert.equal(page("/spells"), "Kho trang bị")
-  assert.equal(page("/channel-videos"), "Video")
+  assert.equal(page("/videos/live"), "Video")
   assert.equal(page("/tournaments/formats"), "Giải đấu")
   assert.equal(page("/pages/some-team"), "Đội và tuyển thủ")
-  assert.equal(page("/live-chats"), "Cộng đồng")
+  assert.equal(page("/community/chat"), "Cộng đồng")
+  assert.equal(page("/system/users/someone"), "Hệ thống")
+  assert.equal(page("/storage"), "Hệ thống")
   assert.equal(page("/account"), undefined)
   assert.equal(page("/unknown"), undefined)
 })
 
 test("the part of a page follows the query that tells it from its neighbours", () => {
   const tab = (pathname: string, search = "") => activeNavTab(activeNavPage(pathname)!, pathname, search)?.title
-  assert.equal(tab("/files"), "Ảnh công khai")
-  assert.equal(tab("/files", "?q=dolia"), "Ảnh công khai")
-  assert.equal(tab("/files", "?q=dolia&tab=heroes"), "Ảnh tướng")
-  assert.equal(tab("/translations", "?view=ui"), "Dịch giao diện")
-  assert.equal(tab("/page-requests", "?view=reports"), "Báo cáo")
-  assert.equal(tab("/tournaments/formats"), "Thể thức")
+  assert.equal(tab("/files"), "Ảnh")
+  assert.equal(tab("/files", "?q=dolia"), "Ảnh")
+  assert.equal(tab("/files/sources", "?q=patch"), "Tệp nguồn")
+  assert.equal(tab("/translations", "?view=ui"), "Dịch", "An address of a part that is gone opens the one that stayed")
+  assert.equal(tab("/terminology", "?tab=references"), "Thuật ngữ")
+  assert.equal(tab("/community", "?kind=report"), "Chờ trả lời")
   assert.equal(tab("/hero/fixture-hero"), undefined, "Something opened from a part has a head of its own")
 })
 
@@ -59,11 +62,7 @@ test("a reader sees only the pages they may open, and no group left empty", () =
 test("a page opens at the first part its reader may open", () => {
   const video = pages.find((page) => page.title === "Video")!
   assert.equal(navPageFor(video, ["catalog:read"])?.to, "/videos")
-  assert.equal(navPageFor(video, [])?.to, "/channel-videos")
-  const community = pages.find((page) => page.title === "Cộng đồng")!
-  const parts = (capabilities: string[]) => navPageFor(community, capabilities)?.tabs?.map((tab) => tab.title)
-  assert.ok(!parts([])?.includes("Góp ý"))
-  assert.ok(parts(["media:write"])?.includes("Góp ý"))
+  assert.equal(navPageFor(video, [])?.to, "/videos/live")
 })
 
 test("the command menu lists every part once, with the page it is in, and the account", () => {

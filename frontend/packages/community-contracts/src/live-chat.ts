@@ -43,8 +43,19 @@ export type LiveChatEvent =
   | { type: "messages"; messages: LiveChatMessage[]; spreadMillis: number }
   | { type: "hidden"; ids: string[] }
 
-/** A room followed now on one process of the service, with how many follow it. */
-export type LiveChatFollowedRoom = { platform: string; videoId: string; viewers: number }
+/**
+ * A room a moderator may have to look at: followed now, or written in during the last 12 hours. `title` is the
+ * broadcast's name on YouTube, once the service has read it.
+ */
+export type LiveChatModeratedRoom = {
+  platform: string
+  videoId: string
+  title: string | null
+  viewers: number
+  /** The site's own messages of the last 12 hours, taken-down ones included, and when the newest was written. */
+  messages: number
+  lastAt: string | null
+}
 
 /** A message of the site's chat as a moderator reads it: when it was taken down and until when its writer is muted. */
 export type LiveChatModeratedMessage = {

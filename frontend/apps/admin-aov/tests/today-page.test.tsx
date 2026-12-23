@@ -2,9 +2,11 @@ import assert from "node:assert/strict"
 import { before, beforeEach, test } from "node:test"
 import { act } from "react"
 import type { PatchNotePost } from "../src/features/patch-watch/patch-watch-api"
+import type { RankingDetail } from "../src/features/ranking/ranking-api"
 import type { AdminVideo } from "../src/features/videos/video-model"
 import { button, click, flush, QuietResizeObserver, render, waitFor, withDom } from "./fixtures/dom"
 import { fakeBackend, json, page } from "./fixtures/network"
+import { snapshot } from "./fixtures/ranking-data"
 import { sessionRoutes, signIn } from "./fixtures/session"
 
 const post = (id: string, title: string): PatchNotePost => ({
@@ -39,10 +41,12 @@ const video = (id: string) =>
 let posts: PatchNotePost[]
 let videos: AdminVideo[]
 let refuseVideos: boolean
+let snapshots: RankingDetail[]
 beforeEach(() => {
   posts = [post("first", "Thông báo A"), post("second", "Thông báo B"), post("third", "Thông báo C")]
   videos = [video("one"), video("two"), video("three")]
   refuseVideos = false
+  snapshots = []
 })
 
 const waiting = <T extends { state?: string; status?: string }>(rows: T[]) =>
@@ -55,6 +59,7 @@ const backend = fakeBackend(sessionRoutes({ capabilities }), (request) => {
   if (pathname === "/admin/patch-watch/posts") return page(waiting(posts))
   if (pathname === "/admin/publication-overview")
     return json({ asOf: "2026-12-22T00:00:00Z", rulesets: [], markets: [], seasons: [], variants: [], releases: [] })
+  if (pathname === "/admin/ranking-snapshots") return page(snapshots)
   if (pathname === "/admin/videos") return page(waiting(videos))
   const id = pathname.split("/")[pathname.startsWith("/admin/videos/") ? 3 : 4]
   if (method === "PUT" && pathname.startsWith("/admin/patch-watch/posts/")) {
@@ -149,4 +154,16 @@ test("a key pressed in a field is not a step of the queue", async () => {
   await flush()
   assert.equal(waiting(videos).length, 3)
   assert.equal(rows().length, 3)
+})
+
+test("only a snapshot that is not on the Wiki yet is work, with the way to it", async () => {
+  snapshots = [snapshot("live", [], { confirmedAt: "2026-12-21T00:00:00Z", needsReviewCount: 4 }), snapshot("new", [])]
+  await openPage()
+  await click(button("Việc khác"))
+  const row = await waitFor(() =>
+    [...document.querySelectorAll("a")].find((link) => link.textContent?.includes("Meta tướng")),
+  )
+
+  assert.equal(row.getAttribute("href"), "/ranking?snapshot=new")
+  assert.match(row.textContent!, /1/)
 })

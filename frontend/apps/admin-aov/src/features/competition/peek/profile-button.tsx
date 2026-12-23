@@ -3,6 +3,7 @@ import type { UseQueryResult } from "@tanstack/react-query"
 import { ArrowUpRight, ChevronLeft } from "lucide-react"
 import type { CommunityProfile } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
+import { profilePath } from "@/features/community/model/profile-lists"
 
 /** The way to a record's profile page; it says so while the record has none, rather than leading nowhere. */
 export function ProfileButton({ page, state }: { page: UseQueryResult<CommunityProfile | null>; state: unknown }) {
@@ -20,7 +21,7 @@ export function ProfileButton({ page, state }: { page: UseQueryResult<CommunityP
     )
   return (
     <Button asChild size="sm" className="ml-auto">
-      <Link to={`/pages/${page.data.id}`} state={state}>
+      <Link to={profilePath(page.data.kind, page.data.id)} state={state}>
         Hồ sơ <ArrowUpRight aria-hidden />
       </Link>
     </Button>
