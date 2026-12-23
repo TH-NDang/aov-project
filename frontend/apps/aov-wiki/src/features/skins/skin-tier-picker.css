@@ -46,6 +46,10 @@
   box-shadow: var(--aov-shadow-lg);
   color: var(--aov-text);
 }
+/* A panel of one or two phrases is only as wide as they need. */
+.wiki-tier-panel[data-slot="popover-content"]:has(.wiki-market-marks) {
+  width: 244px;
+}
 
 .wiki-tier-choices {
   display: grid;
