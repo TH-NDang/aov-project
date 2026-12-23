@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArrowDown, ArrowUp, Pencil, Plus, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import { Checkbox } from "@aov/ui/components/checkbox"
 import { Input } from "@aov/ui/components/input"
 import { SkinFeatureIcon } from "@aov/ui/components/skin-feature-icon"
 import type { SkinFeatureKind } from "@aov/ui/lib/skin-features"
@@ -78,7 +79,8 @@ function FeatureLines({ lines }: { lines: readonly SkinFeatureLine[] }) {
 
 /**
  * The lines the skin's panel lists in the Vietnamese game, each with its glyph, or the form to change them. They
- * follow the game rather than a patch, so saving needs no draft and the Wiki's skin card shows them at once.
+ * follow the game rather than a patch, so saving needs no draft and the Wiki's skin card shows them at once. A skin the
+ * game shows without a panel reads apart from one nobody has recorded.
  */
 export function SkinFeatureEditor({
   heroId,
@@ -111,7 +113,10 @@ export function SkinFeatureEditor({
     <div className={cn("sf-block", className)}>
       <div className="sf-head">
         <span className="type-label">Hiệu ứng trong game</span>
-        {!value && <span className="type-meta">{features.isError ? "Chưa tải được." : "Chưa có."}</span>}
+        {!value && !features.isPending && (
+          <span className="type-meta">{features.isError ? "Chưa tải được." : "Chưa ghi."}</span>
+        )}
+        {value && !value.lines.length && <span className="type-meta">Không có hiệu ứng.</span>}
         {canWrite && (
           <Button
             type="button"
@@ -128,7 +133,7 @@ export function SkinFeatureEditor({
           </Button>
         )}
       </div>
-      {value && <FeatureLines lines={value.lines} />}
+      {!!value?.lines.length && <FeatureLines lines={value.lines} />}
     </div>
   )
 }
@@ -160,6 +165,8 @@ function SkinFeatureForm({
       ? lines.map((line) => ({ kind: line.kind ?? HEADING, text: line.text }))
       : [{ kind: "LOOK", text: "" }],
   )
+  /** The game shows no panel for the skin: the rows stay as typed, but an empty list is what gets saved. */
+  const [none, setNone] = useState(version !== null && !lines.length)
   const [problem, setProblem] = useState<string | null>(null)
   const refresh = () => client.invalidateQueries({ queryKey: publishingKeys.skinFeatures(heroId, RELEASE_REGION) })
   const save = useMutation({
@@ -191,8 +198,9 @@ function SkinFeatureForm({
     })
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    if (none) return save.mutate([])
     const kept = rows.map((row) => ({ ...row, text: row.text.trim() })).filter((row) => row.text)
-    if (!kept.length) return setProblem("Cần ít nhất một dòng.")
+    if (!kept.length) return setProblem("Cần ít nhất một dòng, hoặc chọn không có mục hiệu ứng.")
     setProblem(null)
     save.mutate(kept.map((row) => ({ kind: row.kind || null, text: row.text })))
   }
@@ -200,7 +208,17 @@ function SkinFeatureForm({
   return (
     <form className={cn("sf-form", className)} aria-label="Hiệu ứng trong game" onSubmit={submit}>
       <p className="type-label">Hiệu ứng trong game</p>
-      <ol className="sf-rows">
+      <label className="type-body flex w-fit items-center gap-2">
+        <Checkbox
+          checked={none}
+          onCheckedChange={(checked) => {
+            setNone(checked === true)
+            setProblem(null)
+          }}
+        />
+        Trong game không có mục hiệu ứng
+      </label>
+      <ol className="sf-rows" hidden={none}>
         {rows.map((row, index) => (
           <li key={index} className="sf-row">
             <span className="sf-row-glyph" aria-hidden="true">
@@ -261,7 +279,7 @@ function SkinFeatureForm({
           </li>
         ))}
       </ol>
-      {rows.length < MAX_LINES && (
+      {!none && rows.length < MAX_LINES && (
         <Button
           type="button"
           variant="outline"
@@ -289,7 +307,7 @@ function SkinFeatureForm({
             onClick={async () => {
               const accepted = await confirmAction({
                 title: "Xóa hiệu ứng trong game?",
-                description: "Wiki sẽ không còn hiện các dòng này ở trang phục.",
+                description: "Trang phục sẽ trở lại là chưa ghi trên Wiki.",
                 confirmLabel: "Xóa",
               })
               if (accepted) remove.mutate(version)
