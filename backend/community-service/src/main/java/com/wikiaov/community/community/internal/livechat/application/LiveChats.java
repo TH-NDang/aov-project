@@ -65,9 +65,9 @@ public class LiveChats {
                 snapshot.messages());
     }
 
-    /** Follows a room for as long as the subscription is open. */
-    public Subscription follow(String platform, String videoId, Listener listener) {
-        return hub.subscribe(rooms.room(key(platform, videoId)), listener);
+    /** Follows a room from a network address for as long as the subscription is open. */
+    public Subscription follow(String platform, String videoId, String address, Listener listener) {
+        return hub.subscribe(rooms.room(key(platform, videoId)), address, listener);
     }
 
     /** Writes in a room as the account signed in. */

@@ -54,7 +54,7 @@ function ClipStage({ clip, still }: { clip: ClipReading; still: boolean }) {
       {half !== "right" && <ClipPace speed={clip.speed} />}
       {paused && (
         <span className="wiki-term-view-play" aria-hidden="true">
-          <WikiIcon name="play" size={26} />
+          <WikiIcon name="play" size={44} />
         </span>
       )}
     </button>

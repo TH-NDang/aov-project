@@ -59,17 +59,18 @@
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
+/* The bare mark, as on the card. */
 .wiki-term-view-play {
   position: absolute;
   inset: 0;
-  display: grid;
-  width: 56px;
-  height: 56px;
-  place-items: center;
+  width: 44px;
+  height: 44px;
   margin: auto;
-  border-radius: 50%;
-  background: rgb(10 14 20 / 78%);
   color: #fff;
+  filter: drop-shadow(0 0 1px rgb(10 14 20)) drop-shadow(0 0 4px rgb(10 14 20 / 80%));
+}
+.wiki-term-view-play > svg {
+  fill: currentColor;
 }
 .wiki-term-view figcaption {
   display: grid;

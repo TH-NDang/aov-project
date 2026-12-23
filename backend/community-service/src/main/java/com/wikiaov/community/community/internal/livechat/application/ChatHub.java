@@ -53,6 +53,8 @@ public class ChatHub implements AutoCloseable {
     /** Rooms that read their YouTube chat; at most {@code maxRelays}, the first to ask keep their place. */
     private final Set<ChatRoomKey> relays = ConcurrentHashMap.newKeySet();
     private final AtomicInteger listeners = new AtomicInteger();
+    /** How many viewers follow rooms from each network address; an address nobody follows from is not kept. */
+    private final Map<String, Integer> addresses = new ConcurrentHashMap<>();
 
     public ChatHub(LiveChatSettings settings, ChatStore store, ChatRooms rooms, YouTubeChatSource youtube,
             ChatQuota quota, Executor executor, Clock clock) {
@@ -122,11 +124,13 @@ public class ChatHub implements AutoCloseable {
     public final class Subscription implements AutoCloseable {
         private final LiveRoom room;
         private final Listener listener;
+        private final String address;
         private boolean closed;
 
-        private Subscription(LiveRoom room, Listener listener) {
+        private Subscription(LiveRoom room, Listener listener, String address) {
             this.room = room;
             this.listener = listener;
+            this.address = address;
         }
 
         @Override
@@ -143,17 +147,23 @@ public class ChatHub implements AutoCloseable {
                     room.emptySince = clock.instant();
                 }
             }
-            listeners.decrementAndGet();
+            release(address);
         }
     }
 
-    /** Follows a room: the viewer first gets how it stands and its latest messages, then everything new. */
-    public Subscription subscribe(ChatRooms.Room state, Listener listener) {
-        if (listeners.incrementAndGet() > settings.maxListeners()) {
-            listeners.decrementAndGet();
-            throw new ApiException(LiveChatErrorCode.LIVE_CHAT_FULL, "Too many viewers follow the chat now.");
+    /**
+     * Follows a room: the viewer first gets how it stands and its latest messages, then everything new. The viewers of
+     * one network address take a bounded share of the places, so one machine cannot hold them all.
+     */
+    public Subscription subscribe(ChatRooms.Room state, String address, Listener listener) {
+        admit(address);
+        LiveRoom room;
+        try {
+            room = room(state);
+        } catch (RuntimeException failure) {
+            release(address);
+            throw failure;
         }
-        var room = room(state);
         List<ChatMessage> recent;
         State now;
         synchronized (room) {
@@ -164,7 +174,21 @@ public class ChatHub implements AutoCloseable {
         }
         listener.deliver(now);
         listener.deliver(new Messages(recent, 0));
-        return new Subscription(room, listener);
+        return new Subscription(room, listener, address);
+    }
+
+    private void admit(String address) {
+        int all = listeners.incrementAndGet();
+        int ofAddress = addresses.merge(address, 1, Integer::sum);
+        if (all > settings.maxListeners() || ofAddress > settings.maxListenersPerAddress()) {
+            release(address);
+            throw new ApiException(LiveChatErrorCode.LIVE_CHAT_FULL, "Too many viewers follow the chat now.");
+        }
+    }
+
+    private void release(String address) {
+        listeners.decrementAndGet();
+        addresses.computeIfPresent(address, (key, held) -> held == 1 ? null : held - 1);
     }
 
     /** The latest messages of a room and how its YouTube chat stands, for a viewer who reads it once. */
