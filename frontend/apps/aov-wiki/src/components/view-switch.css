@@ -41,4 +41,8 @@
     min-height: 36px;
     padding: 0 8px;
   }
+  /* Five words fill the width of a phone, so they stand closer. */
+  .wiki-view-switch:has(> :nth-child(5)) button {
+    padding: 0 4px;
+  }
 }

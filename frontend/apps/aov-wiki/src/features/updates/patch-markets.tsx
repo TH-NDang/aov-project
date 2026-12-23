@@ -2,6 +2,7 @@ import { countryReferenceFlag } from "@aov/ui/lib/country-references"
 import { marketName } from "@aov/ui/lib/locale-text"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { marketRank } from "../../lib/market-order"
 import { sourceName, sourcesByMarket, type PatchSourceLink } from "../../lib/patch-sources"
 import type { PatchMarketRelease } from "../../lib/updates-api"
 import "./patch-markets.css"
@@ -13,9 +14,6 @@ const LANGUAGE_NAMES: Record<string, readonly [string, string]> = {
   zh: ["Tiếng Trung phồn thể", "Traditional Chinese"],
   id: ["Tiếng Indonesia", "Indonesian"],
 }
-
-/** The order markets are listed in after the reader's own. */
-const MARKET_ORDER = ["VN", "TH", "TW", "ID"]
 
 /** A market's release on its own clock: the day, and the hour when it is known. */
 function localParts(release: PatchMarketRelease, locale: string) {
@@ -81,8 +79,7 @@ export function PatchMarketChips({
     ]),
   ]
   const own = region && codes.includes(region) ? region : null
-  const rank = (code: string) => (MARKET_ORDER.indexOf(code) === -1 ? 99 : MARKET_ORDER.indexOf(code))
-  codes.sort((a, b) => Number(b === own) - Number(a === own) || rank(a) - rank(b))
+  codes.sort((a, b) => marketRank(a, own) - marketRank(b, own))
   const anchor = markets.find((release) => release.region === (own ?? "VN")) ?? markets[0]
   const anchorDay = anchor ? dayOf(anchor) : null
   const other = groups.find((group) => group.region === null)?.links ?? []

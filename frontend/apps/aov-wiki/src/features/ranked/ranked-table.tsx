@@ -1,5 +1,5 @@
 import { HeroTierMark } from "@aov/ui/components/hero-tier-mark"
-import { marketName } from "@aov/ui/lib/locale-text"
+import { MarketHeading } from "../../components/market-heading"
 import { RankingSpark } from "../../components/ranking-trend"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
@@ -75,7 +75,7 @@ export function RankedTable({
           {rates && heading("tier", text("Tier", "Tier"))}
           {own.map(({ regionCode }) => (
             <th key={regionCode} scope="col" className="wiki-ranked-own">
-              {marketName(regionCode, locale)}
+              <MarketHeading code={regionCode} short />
             </th>
           ))}
           {measures.map((key) => heading(key, text(...MEASURE_NAMES[key].short)))}

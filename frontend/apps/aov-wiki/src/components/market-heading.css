@@ -1,0 +1,36 @@
+/* A market over its column (market-heading.tsx): one of the two shows, and the name is what is read aloud. */
+.wiki-market-heading {
+  position: relative;
+  white-space: nowrap;
+}
+.wiki-market-code {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+.wiki-market-code > img {
+  width: 16px;
+  height: 11px;
+}
+.wiki-market-heading[data-short] > .wiki-market-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.wiki-market-heading[data-short] > .wiki-market-code {
+  display: inline-flex;
+}
+@media (max-width: 899.98px) {
+  .wiki-market-heading > .wiki-market-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .wiki-market-heading > .wiki-market-code {
+    display: inline-flex;
+  }
+}
