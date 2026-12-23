@@ -5,9 +5,10 @@ import type { Setting, SettingsEntry, SettingsTab, Words } from "./settings-type
  * The page's own tabs: the settings gathered by what the player wants to change, wherever the game's menu keeps them
  * (owner, 23/12/2026: the game's tabs split related settings apart). Each setting still says where it is in the game.
  * Names are the words players use (owner, 23/12/2026: no made-up pairs like "aim and skills", no tab for a handful
- * of camera settings): the camera goes with the rest of the controls.
+ * of camera settings): the camera goes with the rest of the controls. Settings whose game words are enough are not
+ * on the page at all (see the catalog), which leaves two groups.
  */
-export type SettingsTopicKey = "controls" | "onScreen" | "device" | "team" | "friends"
+export type SettingsTopicKey = "controls" | "pictureNetwork"
 
 export interface SettingsTopicSection {
   /** The section's heading; a topic with one section needs none. */
@@ -82,42 +83,18 @@ export const SETTINGS_TOPICS: readonly SettingsTopic[] = [
           "shop-side",
           "item-panel-side",
           "minimap-zoom-side",
-          "button-effects",
-        ),
-      },
-    ],
-  },
-  {
-    key: "onScreen",
-    name: ["Hiển thị", "On screen"],
-    blurb: [
-      "Bật tắt những thông tin và hiệu ứng hiện lên trong trận",
-      "Turn on or off the info and effects that show in battle",
-    ],
-    sections: [
-      {
-        name: ["Thông tin", "Info"],
-        entries: pick(
-          "hero-info",
-          "item-descriptions",
-          "skill-text-in-battle",
-          "skill-button-text",
           "cooldown-decimals",
-          "power-rating",
-          "health-bar-colors",
-          "beginner-tips",
-          "close-guide",
         ),
       },
       {
-        name: ["Hiệu ứng", "Effects"],
-        entries: pick("outline", "fog", "chase-indicator", "guardian-effect", "notice-effects", "highlight"),
+        name: ["Ping và chat lẹ", "Pings and quick chat"],
+        entries: pick("minimap-ping", "tap-to-ping", "limit-pings", "quick-chat"),
       },
     ],
   },
   {
-    key: "device",
-    name: ["Máy và mạng", "Phone and network"],
+    key: "pictureNetwork",
+    name: ["Hình ảnh và mạng", "Picture and network"],
     blurb: [
       "Máy nóng, giật, hao pin hay mạng lag thì chỉnh ở đây",
       "Hot phone, stutters, battery or lag: change it here",
@@ -128,85 +105,12 @@ export const SETTINGS_TOPICS: readonly SettingsTopic[] = [
         entries: pick("graphics-mode", "picture-quality", "fps-counter", "brightness"),
       },
       {
-        name: ["Âm thanh", "Sound"],
-        entries: pick("music", "sound-effects", "vibration"),
+        name: ["Hiện trong trận", "Shown in battle"],
+        entries: pick("outline", "health-bar-colors", "notice-effects", "beginner-tips"),
       },
       {
         name: ["Mạng", "Network"],
-        entries: pick("data-saver", "network-boost", "wifi-and-4g", "network-check"),
-      },
-    ],
-  },
-  {
-    key: "team",
-    name: ["Đồng đội", "Teammates"],
-    blurb: [
-      "Ping, chat và mic: nói chuyện với đồng đội trong trận",
-      "Pings, chat and mic: talking to your team in battle",
-    ],
-    sections: [
-      {
-        name: ["Ping", "Pings"],
-        entries: pick("minimap-ping", "tap-to-ping", "limit-pings"),
-      },
-      {
-        name: ["Chat và mic", "Chat and mic"],
-        entries: pick("quick-chat", "chat", "chat-ban-button", "quick-reply", "microphone"),
-      },
-      {
-        name: ["Like, nhận lỗi và đầu hàng", "Likes, apologies and surrender"],
-        entries: pick("like", "apologize", "answer-apology", "auto-decline-surrender"),
-      },
-    ],
-  },
-  {
-    key: "friends",
-    name: ["Bạn bè và riêng tư", "Friends and privacy"],
-    blurb: [
-      "Ai được mời bạn, xem hồ sơ và biết bạn đang online",
-      "Who can invite you, see your profile and know you are online",
-    ],
-    sections: [
-      {
-        name: ["Lời mời", "Invites"],
-        entries: pick(
-          "team-invites",
-          "match-requests",
-          "join",
-          "outside-invite-popup",
-          "offline-invites",
-          "team-suggestions",
-          "private-chat",
-        ),
-      },
-      {
-        name: ["Hồ sơ hiện gì", "What your profile shows"],
-        entries: pick(
-          "match-history",
-          "recent-heroes",
-          "favourite-heroes",
-          "match-data",
-          "power-board",
-          "visitors",
-          "auto-share",
-          "allow-forwarding",
-        ),
-      },
-      {
-        name: ["Bạn bè", "Friends"],
-        entries: pick(
-          "close-friends-online",
-          "tell-friends-online",
-          "soulmate-online",
-          "friends-back-online",
-          "intimacy",
-          "suggest-friends",
-          "suggested-to",
-        ),
-      },
-      {
-        name: ["Tài khoản", "Account"],
-        entries: pick("account", "language-and-tools"),
+        entries: pick("data-saver", "network-boost", "wifi-and-4g"),
       },
     ],
   },
@@ -245,7 +149,7 @@ export function topicOf(key: string): SettingsTopic {
 /** The tab of the game's menu that holds a setting or panel. */
 export const menuTabOf = (key: string): SettingsTab => GAME_MENU.find((tab) => tab.entries.some((e) => e.key === key))!
 
-/** A topic's segment in the internal path, as in `/settings/on-screen`. */
+/** A topic's segment in the internal path, as in `/settings/picture-network`. */
 export const topicSegment = (key: SettingsTopicKey) => key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
 
 export const topicBySegment = (segment: string | undefined) =>

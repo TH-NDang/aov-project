@@ -89,22 +89,35 @@ test("a setting with a picture to show gets a picture row, else a row of words w
 })
 
 test("a run of plain settings in a section reads as one block of short lines", () => {
-  const ping = topicNamed("team").sections[0]
-  const parts = arrangeSection(ping.entries, everyPicture, settingsInside)
+  const casting = topicNamed("controls").sections[1].entries
+  const parts = (shown: () => boolean) =>
+    arrangeSection(casting, shown, settingsInside).map((part) =>
+      part.kind === "lines" ? keys(part.settings) : part.kind,
+    )
+  assert.deepEqual(parts(everyPicture), [["cast-mode"], "row", "row", "row", "row", "row"])
+  assert.deepEqual(parts(noPicture), [["cast-mode", "aim-anchor"], "row", "row", "row", "row"])
+  const pings = arrangeSection(topicNamed("controls").sections[4].entries, everyPicture, settingsInside)
   assert.deepEqual(
-    parts.map((part) => part.kind),
-    ["lines", "row", "row"],
-  )
-  const chat = arrangeSection(topicNamed("team").sections[1].entries, everyPicture, settingsInside)
-  assert.deepEqual(
-    chat.map((part) => (part.kind === "lines" ? keys(part.settings) : part.kind)),
-    ["panel", ["chat", "chat-ban-button", "quick-reply", "microphone"]],
+    pings.map((part) => part.kind),
+    ["lines", "row", "row", "panel"],
   )
 })
 
 test("a plain setting holding settings with words of their own gets a row", () => {
-  const invites = arrangeSection(topicNamed("friends").sections[0].entries, noPicture, settingsInside)
-  assert.deepEqual(invites[0], { kind: "row", setting: settingOf("team-invites") })
+  const parent: Setting = { kind: "toggle", key: "parent", name: ["Cha", "Parent"] }
+  const child: Setting = {
+    kind: "toggle",
+    key: "child",
+    name: ["Con", "Child"],
+    under: "parent",
+    explain: ["Lời", "Words"],
+  }
+  const insideOf = (key: string) => (key === "parent" ? [child] : [])
+  assert.deepEqual(arrangeSection([parent], noPicture, insideOf), [{ kind: "row", setting: parent }])
+  assert.deepEqual(
+    arrangeSection([parent], noPicture, () => []),
+    [{ kind: "lines", settings: [parent] }],
+  )
 })
 
 test("a piece's link preview says what it does in the Wiki's words", () => {
@@ -117,12 +130,12 @@ test("a piece's link preview says what it does in the Wiki's words", () => {
 test("a piece without words of the Wiki previews the game's first line, else its options", () => {
   assert.ok(exhibitSummary(settingOf("chase-while-moving"), false).startsWith("Khi chọn mở"))
   assert.equal(exhibitSummary(settingOf("minimap-ping"), false), "Ấn gửi; Ấn lâu gửi")
-  assert.equal(exhibitSummary(settingOf("visitors"), true), "On or off.")
+  assert.equal(exhibitSummary(settingOf("wifi-and-4g"), true), "On or off.")
 })
 
 test("a topic's path segment leads back to it, and a setting's address to its row", () => {
-  assert.equal(topicSegment("onScreen"), "on-screen")
-  assert.equal(settingsPath("onScreen"), "/settings/on-screen")
+  assert.equal(topicSegment("pictureNetwork"), "picture-network")
+  assert.equal(settingsPath("pictureNetwork"), "/settings/picture-network")
   for (const topic of SETTINGS_TOPICS) assert.equal(topicBySegment(topicSegment(topic.key)), topic)
   assert.equal(topicBySegment("aim"), undefined)
   assert.equal(settingAddress("camera-speed"), "/settings/controls#camera-speed")

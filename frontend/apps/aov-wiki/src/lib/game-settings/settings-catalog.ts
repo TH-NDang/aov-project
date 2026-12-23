@@ -10,6 +10,8 @@ import {
 
 /*
  * The Settings menu of the VN game, read from the owner's screenshots of 13/12/2026, tab by tab in the game's order.
+ * Only settings the page has something to add to are kept (owner, 23/12/2026): sound, the chat and like switches, what
+ * shows in battle that its name says, privacy, the account and the network check are left to the game's own words.
  * Names, options and the "?" cards are as the game writes them (the cards left unread then were read on 23/12/2026);
  * `explain` and `tip` are the Wiki's own words, written only where what the setting does is certain: the in-battle
  * pictures and what they show come from the training ground on 23/12/2026, one setting changed between two shots.
@@ -32,46 +34,9 @@ const picture = (art: string, alt: Words, more: Partial<SettingPicture> = {}): S
 
 const hint = (lines: readonly Words[], title?: Words): GameHint => ({ title, lines })
 
-const general: SettingsTab = {
-  key: "general",
-  name: ["Chung", "General"],
-  blurb: ["Tài khoản, ngôn ngữ và đăng xuất", "Account, language and log out"],
-  entries: [
-    {
-      kind: "panel",
-      key: "account",
-      name: ["Tài khoản", "Account"],
-      lines: [
-        ["Tên kiện tướng của bạn, kèm nút OpenID.", "Your player name, with an OpenID button."],
-        [
-          "Nối tài khoản Garena, Facebook, Google; game ghi: liên kết tài khoản mạng xã hội để nhận thưởng thêm.",
-          "Link a Garena, Facebook or Google account; the game says linking a social account earns extra rewards.",
-        ],
-        [
-          "Cấp quyền Google Play Games, mục Xóa TK, và nút Đăng xuất ở cuối tab.",
-          "Google Play Games access, the account deletion row, and Log out at the bottom.",
-        ],
-      ],
-    },
-    {
-      kind: "panel",
-      key: "language-and-tools",
-      name: ["Ngôn ngữ và công cụ", "Language and tools"],
-      lines: [
-        ["Ngôn ngữ: đổi ngôn ngữ của game.", "Language: switches the game's language."],
-        [
-          "Hỗ trợ khác › Công cụ có nút Khôi phục; cạnh Ngôn ngữ là Gói dọn dẹp tài nguyên.",
-          "Other support › Tools has a Restore button; Resource cleanup sits beside Language.",
-        ],
-      ],
-    },
-  ],
-}
-
 const graphics: SettingsTab = {
   key: "graphics",
   name: ["Đồ họa", "Graphics"],
-  blurb: ["Độ nét, hiệu ứng và FPS", "Sharpness, effects and frame rate"],
   entries: [
     {
       key: "graphics-mode",
@@ -195,7 +160,6 @@ const graphics: SettingsTab = {
 const controls: SettingsTab = {
   key: "controls",
   name: ["Điều khiển", "Controls"],
-  blurb: ["Nhắm chiêu, chọn mục tiêu, camera", "Aiming, targeting and camera"],
   entries: [
     {
       key: "precise-attack",
@@ -520,22 +484,6 @@ const controls: SettingsTab = {
         "Follows the aim: when a skill's aim point leaves the screen, the view moves to show the whole aimed area. Aiming on screen looks the same.",
       ],
     },
-    toggle("auto-decline-surrender", ["Tự động từ chối đầu hàng", "Decline surrender votes"], {
-      hint: hint([
-        [
-          "1. Mở tự động từ chối đầu hàng sẽ tự động từ chối kêu gọi đầu hàng từ đồng đội nhưng bản thân có thể gửi đầu hàng.",
-          "1. When on, it turns down your teammates' surrender calls for you, but you can still call one yourself.",
-        ],
-        [
-          "2. Trong thiết lập chung sẽ có nút đóng mở tự động từ chối đầu hàng.",
-          "2. The general settings have a switch for it.",
-        ],
-        [
-          "3. Sau khi đồng đội phát tín hiệu đầu hàng, bạn có thể ấn từ chối đầu hàng trong hiệp này. Tính năng này sẽ không ảnh hưởng đến công năng tự động từ chối đầu hàng vào hiệp khác.",
-          "3. When a teammate calls a surrender you can turn it down for that vote; that does not change the setting for later votes.",
-        ],
-      ]),
-    }),
     toggle("collision-hint", ["Chú ý va chạm", "Collision hint"], {
       hint: hint(
         [["Bật tính năng chú ý va chạm để hiển thị điểm rơi thực tế", "Turn it on to see where a dash really lands"]],
@@ -569,7 +517,6 @@ const controls: SettingsTab = {
 const interfaceTab: SettingsTab = {
   key: "interface",
   name: ["Giao diện", "Interface"],
-  blurb: ["Nút, bản đồ nhỏ, shop và những gì hiện trên màn hình", "Buttons, minimap, shop and what the screen shows"],
   entries: [
     {
       kind: "panel",
@@ -660,7 +607,6 @@ const interfaceTab: SettingsTab = {
         ],
       ]),
     },
-    toggle("item-descriptions", ["Ẩn/Hiện mô tả trang bị", "Item descriptions"]),
     toggle("target-stats", ["Thông số mục tiêu", "Target Info"], {
       hint: hint([["Có thể thiết lập hiện/tắt thông tin mục tiêu", "Shows or hides the target's information"]]),
       explain: [
@@ -694,8 +640,6 @@ const interfaceTab: SettingsTab = {
         picture("camera-frame-off", ["Tắt: không có khung", "Off: no frame"], { caption: ["Tắt", "Off"] }),
       ],
     }),
-    toggle("chat", ["Trò chuyện", "Chat Room"]),
-    toggle("chat-ban-button", ["Đóng mở cấm chat", "Mute chat button"]),
     toggle("beginner-tips", ["Mẹo tân thủ", "Beginner tips"], {
       hint: hint(
         [["Giúp bạn nhanh chóng làm quen thao tác trong game", "Helps you get used to the controls quickly"]],
@@ -737,12 +681,6 @@ const interfaceTab: SettingsTab = {
         ),
       ],
     }),
-    toggle("hero-info", ["Xem thông tin Tướng", "Hero info"]),
-    toggle("power-rating", ["Chiến lực", "Power rating"]),
-    toggle("like", ["Like trong trận", "Likes in battle"]),
-    toggle("apologize", ["Nhận lỗi trong trận", "Apologise in battle"]),
-    toggle("answer-apology", ["Đáp lỗi trong trận", "Answer an apology"]),
-    toggle("quick-reply", ["Trả lời nhanh", "Quick replies"]),
     toggle("enemy-edge", ["Vị trí tướng địch rìa màn hình", "Enemies at the screen edge"], {
       compare: true,
       pictures: [
@@ -763,18 +701,12 @@ const interfaceTab: SettingsTab = {
     toggle("fps-counter", ["FPS", "FPS counter"], {
       explain: ["Hiện số khung hình mỗi giây ở góc màn hình.", "Shows the frames per second in a corner."],
     }),
-    toggle("close-guide", ["Đóng hướng dẫn", "Hide guides"]),
-    toggle("skill-text-in-battle", ["Miêu tả chiêu trong trận", "Skill text in battle"]),
-    toggle("highlight", ["HighLight", "Highlight"]),
-    toggle("skill-button-text", ["Miêu tả nút chiêu", "Skill button labels"]),
-    toggle("button-effects", ["Hiệu ứng nút bấm", "Button effects"]),
   ],
 }
 
 const display: SettingsTab = {
   key: "display",
   name: ["Thiết lập", "Display"],
-  blurb: ["Góc camera, độ sáng, viền và ping", "Camera angle, brightness, outlines and pings"],
   entries: [
     {
       key: "camera-angle",
@@ -824,8 +756,6 @@ const display: SettingsTab = {
         picture("outline-on", ["Tướng có viền", "Heroes with outlines"], { caption: ["Bật", "On"] }),
       ],
     }),
-    toggle("chase-indicator", ["Bật/tắt chỉ báo truy kích", "Chase indicator"]),
-    toggle("guardian-effect", ["Hiện hiệu ứng Vệ thần không?", "Guardian effect"]),
     toggle("notice-effects", ["Dùng hiệu ứng thông báo", "Notice effects"], {
       hint: hint(
         [
@@ -849,7 +779,6 @@ const display: SettingsTab = {
         "The button sits on the scoreboard, beside each player.",
       ],
     }),
-    toggle("fog", ["Hiệu ứng sương mù", "Fog effect"]),
     toggle("tap-to-ping", ["Ấn để gửi ping nhanh", "Tap to ping"], {
       hint: hint(
         [
@@ -870,199 +799,13 @@ const display: SettingsTab = {
   ],
 }
 
-const TEAM: Words = ["Đội ngũ", "Teams"]
-const RECORDS: Words = ["Tư liệu", "Profile"]
-const SOCIAL: Words = ["Tương tác", "Interaction"]
-const OTHER: Words = ["Khác", "Other"]
-const SUGGEST_FRIENDS: Words = ["Đề cử bạn bè", "Friend suggestions"]
-const SUGGESTED_TO: Words = ["Bạn đề cử", "Suggest me to others"]
-
 /** The "?" card each switch of the friend suggestions opens. */
-const SUGGEST_FRIENDS_HINT = hint([
-  [
-    "Mặc định mở. Bạn sẽ nhận được lời mời vào phòng đội tương tự, nếu đóng sẽ không nhận được nữa",
-    "On by default: you get invites to similar team rooms; turn it off to stop them",
-  ],
-])
 
 /** The "?" card each switch of "suggest me to others" opens. */
-const SUGGESTED_TO_HINT = hint([
-  [
-    "Mặc định mở. Khi bạn đang trong phòng đội, danh sách của người khác sẽ đề cử bạn. Đóng để không bị đề cử nữa.",
-    "On by default: while you are in a team room, other players' lists suggest you. Turn it off to stop that.",
-  ],
-])
-
-const privacy: SettingsTab = {
-  key: "privacy",
-  name: ["Ẩn", "Privacy"],
-  blurb: ["Ai được mời, xem và tìm thấy bạn", "Who can invite, see and find you"],
-  entries: [
-    toggle("team-invites", ["Mở mời đội", "Allow Invitations"], { group: TEAM }),
-    toggle("invite-to-team", ["Mời nhập đội", "Invite to team"], {
-      under: "team-invites",
-      hint: hint(
-        [
-          [
-            "Mở mặc định - khi bạn đang tìm đội thì nhận được lời mời tổ đội. Đóng để không nhận lời mời nữa",
-            "On by default: you get team invites while looking for a team. Turn it off to stop them.",
-          ],
-        ],
-        ["Mời nhập đội", "Invite to team"],
-      ),
-    }),
-    toggle("recent-teammates", ["Đánh cùng gần đây", "Played with recently"], {
-      under: "team-invites",
-      hint: hint(
-        [
-          [
-            "Sau khi tắt sẽ không nhận lời mời vào đội của bạn bè",
-            "Once off, you get no team invites from these friends",
-          ],
-        ],
-        ["Đội đấu cùng gần nhất", "Recent teammates"],
-      ),
-    }),
-    toggle("match-requests", ["Hẹn đấu", "Match requests"]),
-    toggle("join", ["Gia nhập", "Join"], {
-      hint: hint(
-        [
-          [
-            "Mở mặc định - có người xin gia nhập khi bạn đang tổ đội. Đóng để không nhận tin nữa",
-            "On by default: players can ask to join while you are in a team. Turn it off to stop the requests.",
-          ],
-        ],
-        ["Gia nhập", "Join"],
-      ),
-    }),
-    toggle("outside-invite-popup", ["Hiện cửa sổ khi nhận lời mời ngoài phòng", "Invite pop-up outside a room"]),
-    toggle("team-suggestions", ["Đề cử người để lập đội", "Teammate suggestions"]),
-    toggle("recent-heroes", ["Tướng dùng gần đây", "Display Recent Heroes"], {
-      hint: hint(
-        [
-          [
-            "Hiện tướng dùng gần đây để đồng đội hiểu hơn về lối chơi của bạn",
-            "Shows your recent heroes so teammates understand how you play",
-          ],
-        ],
-        ["Tướng dùng gần đây", "Recent heroes"],
-      ),
-    }),
-    toggle("private-chat", ["Đóng mở chat riêng", "Private chat"]),
-    toggle("offline-invites", ["Nhận thông báo mời khi offline", "Invites while offline"], {
-      hint: hint([
-        [
-          "Mặc định mở, nếu bật chế độ này, bạn sẽ nhận được thông báo khi chưa đăng nhập game mà được bạn bè mời",
-          "On by default: you get a notification when a friend invites you while you are not in the game",
-        ],
-      ]),
-    }),
-    toggle("match-history", ["Lịch sử chiến tích", "Match history"], {
-      group: RECORDS,
-      hint: hint(
-        [
-          [
-            "Sau khi đóng, lịch sử đấu của người chơi sẽ không hiện lên cho người khác nhìn thấy.",
-            "Once off, others can no longer see your match history.",
-          ],
-        ],
-        ["Hiện Lịch sử đấu", "Show match history"],
-      ),
-    }),
-    toggle("favourite-heroes", ["Tướng hay dùng", "Most played heroes"]),
-    toggle("match-data", ["Hiện dữ liệu trận", "Match data"]),
-    toggle("power-board", ["Vào sẽ hiện BXH lực chiến cá nhân", "Power ranking on entry"]),
-    toggle("intimacy", ["Độ thân mật", "Intimacy"], { group: SOCIAL }),
-    toggle("close-friends-online", ["Bạn thân online", "Close friends online"]),
-    toggle("tell-friends-online", ["Gửi đến bạn bè online", "Tell friends I am online"]),
-    toggle("soulmate-online", ["Nhắc bạn tri kỷ online (offline)", "Soulmate online alerts (offline)"], {
-      hint: hint(
-        [
-          [
-            "Khi bạn và bạn bè đều bật tính năng này và quyền thông báo của ứng dụng này đã được mở thì:",
-            "When you and your friend both turn this on, and the app may send notifications:",
-          ],
-          [
-            "Khi bạn thân online, bạn sẽ nhận được thông báo ngoài ứng dụng",
-            "you get a notification outside the app when your close friend comes online",
-          ],
-        ],
-        ["Bạn tri kỷ online, thông báo ngoài trò chơi", "Soulmate online, notified outside the game"],
-      ),
-    }),
-    toggle("friends-back-online", ["Thông báo bạn bè trở lại online (offline)", "Friends back online (offline)"], {
-      hint: hint(
-        [
-          [
-            "Khi bạn và bạn bè bật tính năng này và quyền thông báo của ứng dụng này được mở thì: Nếu bạn bè trở lại đăng nhập vào game, bạn sẽ nhận được thông báo ngay cả khi đang ở bên ngoài ứng dụng.",
-            "When you and your friend turn this on, and the app may send notifications: if the friend logs back into the game, you are told even while outside the app.",
-          ],
-        ],
-        ["Thông báo bạn bè trở lại online", "Friends back online"],
-      ),
-    }),
-    toggle("auto-share", ["Tự chia sẻ", "Auto share"], {
-      group: OTHER,
-      hint: hint([
-        [
-          "Mở sẽ tự động chia sẻ thành tựu vào Khoảnh khắc",
-          "When on, your achievements are shared to Moments automatically",
-        ],
-      ]),
-    }),
-    toggle("allow-forwarding", ["Cho phép chuyển tiếp", "Allow forwarding"], {
-      hint: hint([["Nếu đóng thì người khác không chuyển tin được", "When off, others cannot forward your messages"]]),
-    }),
-    toggle("visitors", ["Hiện khách", "Show visitors"]),
-    toggle("suggest-friends", ["Đề cử bạn bè", "Friend suggestions"], { group: SUGGEST_FRIENDS }),
-    toggle("suggest-school", ["Đề cử trường", "Same school"], { under: "suggest-friends", hint: SUGGEST_FRIENDS_HINT }),
-    toggle("suggest-city", ["Đề cử cùng thành phố", "Same city"], {
-      under: "suggest-friends",
-      hint: SUGGEST_FRIENDS_HINT,
-    }),
-    toggle("suggest-best", ["Đề cử tốt nhất", "Best matches"], {
-      under: "suggest-friends",
-      hint: SUGGEST_FRIENDS_HINT,
-    }),
-    toggle("suggested-to", ["Bạn đề cử", "Suggest me"], { group: SUGGESTED_TO }),
-    toggle("suggested-school", ["Đề cử trường", "Same school"], { under: "suggested-to", hint: SUGGESTED_TO_HINT }),
-    toggle("suggested-city", ["Đề cử cùng thành phố", "Same city"], { under: "suggested-to", hint: SUGGESTED_TO_HINT }),
-    toggle("suggested-best", ["Đề cử tốt nhất", "Best matches"], { under: "suggested-to", hint: SUGGESTED_TO_HINT }),
-  ],
-}
-
-const sound: SettingsTab = {
-  key: "sound",
-  name: ["SFX", "Sound"],
-  blurb: ["Rung, nhạc, hiệu ứng âm thanh, mic", "Vibration, music, sound effects, mic"],
-  entries: [
-    toggle("vibration", ["Rung", "Vibration"]),
-    toggle("music", ["Âm thanh", "Music"]),
-    {
-      key: "music-volume",
-      name: ["Âm lượng", "Volume"],
-      under: "music",
-      kind: "level",
-      low: ["0", "0"],
-      high: ["Tối đa", "Max"],
-    },
-    toggle("sound-effects", ["Hiệu ứng âm thanh", "Sound Effects"]),
-    {
-      key: "effects-volume",
-      name: ["Âm lượng", "Volume"],
-      under: "sound-effects",
-      kind: "level",
-      low: ["0", "0"],
-      high: ["Tối đa", "Max"],
-    },
-    toggle("microphone", ["Bật/Tắt mic", "Microphone"]),
-  ],
-}
 
 const quickChat: SettingsTab = {
   key: "quickChat",
   name: ["Chat lẹ", "Quick chat"],
-  blurb: ["Sáu câu ping nhanh mang vào trận", "The six quick messages you take into battle"],
   entries: [
     {
       kind: "panel",
@@ -1094,7 +837,6 @@ const quickChat: SettingsTab = {
 const network: SettingsTab = {
   key: "network",
   name: ["Mạng", "Network"],
-  blurb: ["Tối ưu mạng và dùng cùng lúc WIFI với 4G", "Network boosts and Wi-Fi with 4G together"],
   entries: [
     toggle("data-saver", ["Tối ưu dữ liệu", "Data optimisation"], {
       hint: hint(
@@ -1139,39 +881,8 @@ const network: SettingsTab = {
   ],
 }
 
-const networkCheck: SettingsTab = {
-  key: "networkCheck",
-  name: ["Kiểm tra mạng", "Network check"],
-  blurb: ["Đo độ trễ mạng và router", "Measures network and router latency"],
-  entries: [
-    {
-      kind: "panel",
-      key: "network-check",
-      name: ["Kiểm tra mạng", "Network check"],
-      view: "networkCheck",
-      lines: [
-        [
-          "Mạng có thể biến động, vui lòng kiểm tra thường xuyên để đảm bảo",
-          "The network can change, so check it often to be sure",
-        ],
-      ],
-    },
-  ],
-}
-
 /** The tabs of the game's Settings menu, in its order. The page gathers their settings by topic (settings-topics.ts). */
-export const GAME_MENU: readonly SettingsTab[] = [
-  general,
-  graphics,
-  controls,
-  interfaceTab,
-  display,
-  privacy,
-  sound,
-  quickChat,
-  network,
-  networkCheck,
-]
+export const GAME_MENU: readonly SettingsTab[] = [graphics, controls, interfaceTab, display, quickChat, network]
 
 /** Every setting of every tab, in the game's order. */
 export const ALL_SETTINGS: readonly Setting[] = GAME_MENU.flatMap((tab) => tab.entries.filter(isSetting))

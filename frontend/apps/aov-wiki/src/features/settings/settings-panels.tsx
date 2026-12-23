@@ -1,4 +1,3 @@
-import type { ReactNode } from "react"
 import { useWikiText } from "../../context/wiki-context"
 import type { SettingsPanel, Words } from "../../lib/game-settings/settings-types"
 import { ExhibitHead } from "./exhibit-head"
@@ -66,50 +65,6 @@ function QuickChat() {
   )
 }
 
-const MARKS: Record<string, ReactNode> = {
-  wifi: <path d="M3 9.5a13 13 0 0 1 18 0M6 13a8.5 8.5 0 0 1 12 0M9 16.5a4 4 0 0 1 6 0M12 20h.01" />,
-  dish: <path d="M5 5a10 10 0 0 0 14 14L5 5Zm7 7 5-5m0 0h.01M9 20h6" />,
-  phone: <path d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 15h2" />,
-  router: (
-    <path d="M4 14h16v5H4zM8 14l-1-6m10 6 1-6M8 16.5h.01M12 16.5h.01M9.5 6.5a4 4 0 0 1 5 0M7.5 4.5a7 7 0 0 1 9 0" />
-  ),
-}
-
-const MEASURES: readonly { mark: keyof typeof MARKS; value: string; label: Words }[] = [
-  { mark: "wifi", value: "ms", label: ["Đang chờ mạng", "Network latency"] },
-  { mark: "dish", value: "ms", label: ["Đang chờ băng thông", "Bandwidth latency"] },
-  { mark: "phone", value: "#", label: ["Số lượng thiết bị chia sẻ Wi-Fi", "Devices sharing the Wi-Fi"] },
-  { mark: "router", value: "ms", label: ["Đang chờ router", "Router latency"] },
-]
-
-function NetworkCheck() {
-  const text = useWikiText()
-  return (
-    <div className="wiki-network-check">
-      <p className="wiki-network-check-type">
-        {text("Loại internet", "Connection")} <strong>Wi-Fi / 4G</strong>
-      </p>
-      <ul>
-        {MEASURES.map((measure) => (
-          <li key={measure.mark}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {MARKS[measure.mark]}
-            </svg>
-            <strong>{measure.value}</strong>
-            <span>{text(...measure.label)}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="wiki-network-check-note">
-        {text(
-          "Bấm Kiểm tra mạng trong game để đo; số ms càng thấp càng tốt.",
-          "Press Network check in the game to measure; the lower the ms, the better.",
-        )}
-      </p>
-    </div>
-  )
-}
-
 /**
  * A part of the game's menu that is not a setting, as a row of its topic: what it holds, drawn like the game where
  * the page knows how.
@@ -137,7 +92,6 @@ export function SettingsPanelView({
     >
       <ExhibitHead entry={panel} address={address} level={level} place={place} />
       {panel.view === "quickChat" && <QuickChat />}
-      {panel.view === "networkCheck" && <NetworkCheck />}
       {panel.lines.map((line, index) => (
         <p key={index} className="wiki-settings-panel-line">
           {text(...line)}

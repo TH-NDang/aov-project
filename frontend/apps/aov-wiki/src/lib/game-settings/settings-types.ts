@@ -1,18 +1,11 @@
 /** Words in the Wiki's two languages: Vietnamese as the VN game writes it, then English. */
 export type Words = readonly [vi: string, en: string]
 
-/** The game's Settings menu, one tab per entry, in the game's order. */
-export type SettingsTabKey =
-  | "general"
-  | "graphics"
-  | "controls"
-  | "interface"
-  | "display"
-  | "privacy"
-  | "sound"
-  | "quickChat"
-  | "network"
-  | "networkCheck"
+/**
+ * The tabs of the game's Settings menu that hold a setting the page shows, in the game's order. General, Privacy,
+ * Sound and Network check are left to the game's own words (owner, 23/12/2026).
+ */
+export type SettingsTabKey = "graphics" | "controls" | "interface" | "display" | "quickChat" | "network"
 
 /**
  * A picture of a setting or of one of its options. `art` names it in `SETTING_ART`, which holds the Media address once
@@ -52,8 +45,6 @@ interface SettingBase {
   name: Words
   /** The key of the setting this one belongs to, which the game draws with a small diamond under it. */
   under?: string
-  /** A heading the game writes over this setting and the ones after it, within the tab. */
-  group?: Words
   /** The card behind the game's "?", where it has been read. */
   hint?: GameHint
   /** The game has a "?" beside the setting whose card has not been read yet. */
@@ -101,12 +92,11 @@ export interface SettingsPanel {
   kind: "panel"
   key: string
   name: Words
-  group?: Words
   lines: readonly Words[]
   hint?: GameHint
   pictures?: readonly SettingPicture[]
   /** A panel the page draws in its own way. */
-  view?: "quickChat" | "networkCheck"
+  view?: "quickChat"
 }
 
 export type SettingsEntry = Setting | SettingsPanel
@@ -115,8 +105,6 @@ export interface SettingsTab {
   key: SettingsTabKey
   /** The name in the game's menu. */
   name: Words
-  /** What the tab is for, in one short line. */
-  blurb: Words
   entries: readonly SettingsEntry[]
 }
 

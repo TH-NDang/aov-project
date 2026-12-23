@@ -43,8 +43,9 @@ function NeedSection({ need, target }: { need: SettingNeed; target: string | und
 
 /**
  * The settings page without a topic: the settings sorted by what the reader needs (what almost everyone should set,
- * what pays off with some heroes, what depends on the phone, what is down to habit), then every setting by the tab of
- * the game's menu that keeps it, for a reader who knows where it is in the game; each name leads to its topic.
+ * what pays off with some heroes, what depends on the phone, what is down to habit), then each setting on the page by
+ * the tab of the game's menu that keeps it, for a reader who knows where it is in the game; each name leads to its
+ * topic.
  */
 export function SettingsOverview({ target }: { target: string | undefined }) {
   const text = useWikiText()
@@ -58,7 +59,12 @@ export function SettingsOverview({ target }: { target: string | undefined }) {
       <section className="wiki-settings-need" id="menu" aria-labelledby="menu-title">
         <header className="wiki-settings-need-head">
           <h2 id="menu-title">{text("Tìm theo menu game", "Find by the game's menu")}</h2>
-          <p>{text("Mọi mục, theo tab và thứ tự trong game.", "Every setting, by the game's tabs and order.")}</p>
+          <p>
+            {text(
+              "Các mục trên trang, theo tab và thứ tự trong game.",
+              "The settings on this page, by the game's tabs and order.",
+            )}
+          </p>
         </header>
         <div className="wiki-settings-menu">
           {GAME_MENU.map((tab) => (

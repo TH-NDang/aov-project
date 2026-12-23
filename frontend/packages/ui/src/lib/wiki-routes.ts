@@ -68,10 +68,7 @@ const PAGE_WORDS: Partial<Record<keyof typeof SECTION_WORDS, Record<string, Reco
   // The topics of the settings page, which gathers the game's Settings menu by what the player wants to change.
   settings: {
     controls: words("dieu-khien", "controls"),
-    "on-screen": words("hien-thi", "on-screen"),
-    device: words("may-va-mang", "phone-and-network"),
-    team: words("dong-doi", "teammates"),
-    friends: words("ban-be-va-rieng-tu", "friends-and-privacy"),
+    "picture-network": words("hinh-anh-va-mang", "picture-and-network"),
   },
 }
 
