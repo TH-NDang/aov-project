@@ -80,8 +80,8 @@ function FeatureLines({ lines }: { lines: readonly SkinFeatureLine[] }) {
 /**
  * The lines the skin's panel lists in the Vietnamese game, each with its glyph, or the form to change them. They
  * follow the game rather than a patch, so saving needs no draft and the Wiki's skin card shows them at once. A skin the
- * game shows without a panel reads apart from one nobody has recorded, and one with almost no effects says so above the
- * lines the Wiki leaves out.
+ * game shows without a panel reads apart from one nobody has recorded, and one with almost no effects says so above its
+ * lines, as on the Wiki.
  */
 export function SkinFeatureEditor({
   heroId,
@@ -172,7 +172,7 @@ function SkinFeatureForm({
   )
   /** The game shows no panel for the skin: the rows stay as typed, but an empty list is what gets saved. */
   const [none, setNone] = useState(version !== null && !lines.length)
-  /** The lines are kept, but the Wiki says the skin has almost no effects. */
+  /** The Wiki says above the lines that the skin has almost no effects. */
   const [almost, setAlmost] = useState(almostNone)
   const [problem, setProblem] = useState<string | null>(null)
   const refresh = () => client.invalidateQueries({ queryKey: publishingKeys.skinFeatures(heroId, RELEASE_REGION) })
@@ -229,7 +229,7 @@ function SkinFeatureForm({
       {!none && (
         <label className="type-body flex w-fit items-center gap-2">
           <Checkbox checked={almost} onCheckedChange={(checked) => setAlmost(checked === true)} />
-          Gần như không có hiệu ứng (Wiki không liệt kê các dòng)
+          Gần như không có hiệu ứng (Wiki ghi câu này trên các dòng)
         </label>
       )}
       <ol className="sf-rows" hidden={none}>

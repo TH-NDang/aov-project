@@ -36,7 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
  * The lines a skin's detail panel lists in the game, each with its glyph (ADR-064). Like the shop and release dates, it
  * follows the game rather than a patch, so a change applies at once without a draft. The Wiki shows them in the skin
  * card. A list without lines records that the game shows no panel for the skin, which differs from a skin nobody has
- * recorded yet. A list marked almost none keeps its lines for editors while the Wiki says the skin has almost no effects.
+ * recorded yet. A list marked almost none tells readers, above its lines, that the skin has almost no effects.
  */
 @Service
 @Transactional(readOnly = true)

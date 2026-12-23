@@ -258,7 +258,7 @@ export interface SkinFeatures {
   heroId: string
   skinKey: string
   lines: SkinFeatureLine[]
-  /** The Wiki says the skin has almost no effects instead of its lines, which stay recorded here. */
+  /** The Wiki says above the lines that the skin has almost no effects. */
   almostNone?: boolean
   version: number
   updatedAt: string

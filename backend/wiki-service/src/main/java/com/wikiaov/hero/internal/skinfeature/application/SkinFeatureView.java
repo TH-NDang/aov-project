@@ -14,7 +14,7 @@ public final class SkinFeatureView {
 
     /**
      * Each skin of a hero recorded in the market. One without lines was checked and has no panel in the game; one not
-     * recorded yet has no entry. One marked almost none keeps its lines, but the Wiki does not list them.
+     * recorded yet has no entry. One marked almost none has lines that change next to nothing.
      */
     public record Admin(
             String region,
@@ -50,7 +50,7 @@ public final class SkinFeatureView {
     }
 
     /**
-     * @param almostNone whether the skin's lines are so few that the Wiki says it has almost no effects instead
+     * @param almostNone whether the Wiki says above the lines that the skin has almost no effects
      */
     public record PublicSkin(
             String skinKey,
