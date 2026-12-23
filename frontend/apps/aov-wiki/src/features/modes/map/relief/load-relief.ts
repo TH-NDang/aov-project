@@ -13,6 +13,9 @@ export function looksOf(content: MapContent): MapLook[] {
   return looks.length ? looks : ["flat"]
 }
 
+/** The widest a relief picture is kept: a phone's board is small and its memory short, and 4096 is the most every device takes. */
+const widest = () => (window.matchMedia("(pointer: coarse)").matches ? 3072 : 4096)
+
 /** The pictures of a relief come through the Wiki's own API: a canvas may not read them from the picture host. */
 async function readPicture(code: string, assetId: string, signal: AbortSignal) {
   const response = await fetch(
@@ -20,7 +23,11 @@ async function readPicture(code: string, assetId: string, signal: AbortSignal) {
     { signal },
   )
   if (!response.ok) throw new Error(`Relief picture ${response.status}`)
-  return createImageBitmap(await response.blob())
+  const picture = await createImageBitmap(await response.blob())
+  const resizeWidth = widest()
+  return picture.width > resizeWidth
+    ? createImageBitmap(picture, { resizeWidth, resizeQuality: "high" }).finally(() => picture.close())
+    : picture
 }
 
 /** Loads what a look needs and sets it up on the canvas; null when this browser cannot draw it. */
