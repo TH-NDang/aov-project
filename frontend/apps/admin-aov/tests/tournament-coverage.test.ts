@@ -42,10 +42,17 @@ test("every seat a game holds counts toward its part", () => {
   assert.equal(coverage.shares.result, 75)
 })
 
-test("the whole is the mean of the parts, the arcana aside", () => {
-  const all = { result: 8, picks: 8, players: 8, mvp: 8, spells: 8, enchantments: 8, items: 8 }
+test("the whole is the mean of the parts the games are due", () => {
+  const all = { result: 8, picks: 8, players: 8, mvp: 8, spells: 8, enchantments: 8, items: 8, arcana: 8 }
   assert.equal(shareOf(coverageOf({ year: 2026 }, counts({ games: 8, ...all })), "ALL"), 100)
-  assert.equal(shareOf(coverageOf({ year: 2026 }, counts({ games: 8, ...all, items: 1 })), "ALL"), 88)
+  assert.equal(shareOf(coverageOf({ year: 2026 }, counts({ games: 8, ...all, items: 0 })), "ALL"), 88)
+})
+
+test("a tournament whose broadcasts never showed the arcana is not measured by them", () => {
+  const all = { result: 8, picks: 8, players: 8, mvp: 8, spells: 8, enchantments: 8, items: 8 }
+  const coverage = coverageOf({ year: 2026 }, counts({ games: 8, ...all, due: { arcana: 0 } }))
+  assert.equal(coverage.shares.arcana, null)
+  assert.equal(coverage.whole, 100)
 })
 
 test("a tournament without games has nothing to measure", () => {

@@ -15,9 +15,6 @@ export const COVERED_PARTS = [
 ] as const satisfies readonly BoardPart[]
 export type CoveredPart = (typeof COVERED_PARTS)[number]
 
-/** Broadcasts rarely show the arcana, so a tournament without them is not behind. */
-const LEFT_OUT: ReadonlySet<CoveredPart> = new Set(["arcana"])
-
 /** What a tournament is measured by: one part, or all its parts together. */
 export type CoverageMeasure = "ALL" | CoveredPart
 export const coverageMeasureOf = (value: string | null): CoverageMeasure =>
@@ -27,8 +24,9 @@ export const coverageMeasureOf = (value: string | null): CoverageMeasure =>
  * How far the recording of a tournament's games goes. A share is the whole percentage of a part the games hold of what
  * they are due: every seat counts, so nine players of ten count 90% of a game, and the games only the score of a match
  * tells of count as holding nothing. The server says what each part is due (`due`): where the tournament's broadcasts
- * are gone, a game without a video of its own is not asked for what only a video shows. A part the tournament's period
- * does not record has no share, and neither has a part nothing is due of.
+ * are gone, a game without a video of its own is not asked for what only a video shows, and the arcana are asked only of
+ * a tournament whose broadcasts showed them. A part the tournament's period does not record has no share, and neither
+ * has a part nothing is due of.
  */
 export type Coverage = {
   games: number
@@ -62,7 +60,6 @@ export function coverageOf(
   const skipped = new Set(year == null ? [] : eraOf(year).skippedSteps)
   const expected = counts.games + counts.missing
   const measured = COVERED_PARTS.filter((part) => !skipped.has(part) && counts.due[part] > 0)
-  const counted = measured.filter((part) => !LEFT_OUT.has(part))
   const ratio = (part: CoveredPart) => counts[part] / counts.due[part]
   const shares = Object.fromEntries(
     COVERED_PARTS.map((part) => [part, expected && measured.includes(part) ? percent(ratio(part)) : null]),
@@ -73,7 +70,9 @@ export function coverageOf(
     changed: counts.changed,
     shares,
     whole:
-      expected && counted.length ? percent(counted.reduce((sum, part) => sum + ratio(part), 0) / counted.length) : null,
+      expected && measured.length
+        ? percent(measured.reduce((sum, part) => sum + ratio(part), 0) / measured.length)
+        : null,
   }
 }
 
