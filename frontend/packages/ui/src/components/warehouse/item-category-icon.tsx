@@ -1,9 +1,7 @@
-import { itemCategoryFallback } from "@aov/ui/components/item-category-icons"
+import { ItemCategoryArtwork } from "@aov/ui/components/item-category-icons"
 import { cn } from "@aov/ui/lib/utils"
 import { WarehouseAsset as HeroAsset } from "./warehouse-view"
 import { type WarehouseMetadata } from "@aov/ui/lib/warehouse-content"
-
-export { itemCategoryFallback } from "@aov/ui/components/item-category-icons"
 
 export function ItemCategoryIcon({
   category,
@@ -24,12 +22,5 @@ export function ItemCategoryIcon({
         className={cn("size-5 shrink-0 rounded-sm border-0 bg-transparent", className)}
       />
     )
-  const Icon = itemCategoryFallback(category?.code)
-  return (
-    <Icon
-      aria-hidden
-      className={cn("size-5 shrink-0", className)}
-      style={plain ? { color: "currentColor" } : undefined}
-    />
-  )
+  return <ItemCategoryArtwork code={category?.code} plain={plain} className={cn("size-5 shrink-0", className)} />
 }

@@ -5,13 +5,13 @@ import { itemCardStats, itemReaderContent } from "@aov/ui/lib/item-description"
 import { cn } from "@aov/ui/lib/utils"
 import { warehouseName, warehouseText } from "@aov/ui/lib/warehouse-content"
 import { Button } from "@aov/ui/components/button"
+import { ItemCategoryArtwork } from "@aov/ui/components/item-category-icons"
 import {
   cardChangeKinds,
   useWarehouseText,
   WarehouseAsset as HeroAsset,
   WarehouseBadges as CatalogChangeBadges,
 } from "../warehouse-view"
-import { itemCategoryFallback } from "../item-category-icon"
 import { ItemStatChips } from "../item-facts"
 import { ItemPrice } from "../item-price"
 import { columnWidth, type CardRegion, type Entry, type Port } from "./shop-geometry"
@@ -53,18 +53,17 @@ function ShopCardText({ text, summary = false }: { text: string; summary?: boole
   )
 }
 
-/** An item's picture; one still without its icon shows its group's drawing in a dashed amber frame instead. */
+/** An item's picture; one still without its icon shows its group's drawing in a dashed frame instead. */
 export function ItemIcon({ item }: { item: Pick<Entry, "content"> }) {
   const t = useWarehouseText()
   if (item.content.iconAssetId)
     return <HeroAsset id={item.content.iconAssetId} alt="" className="size-11 rounded-lg" frameAspectRatio={1} />
-  const Fallback = itemCategoryFallback(item.content.categoryCode)
   return (
     <span
-      className="relative flex size-11 items-center justify-center rounded-lg border border-dashed border-amber-500/50 bg-amber-500/5 text-amber-600"
+      className="relative flex size-11 items-center justify-center rounded-lg border border-dashed bg-muted/40 text-muted-foreground"
       title={t("Chưa có biểu tượng", "No icon yet")}
     >
-      <Fallback aria-hidden className="size-5 opacity-70" />
+      <ItemCategoryArtwork plain code={item.content.categoryCode} />
       <ImageOff
         aria-label={t("Chưa có biểu tượng", "No icon yet")}
         className="absolute -top-1 -left-1 size-3.5 rounded-full bg-card"

@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Link, MemoryRouter, Route, Routes } from "react-router"
 import "@aov/ui/styles.css"
+import { TooltipProvider } from "@aov/ui/components/tooltip"
 import type { Catalog, DocumentView, GameContent, PictureFind, PictureReading } from "@aov/community-contracts"
 import { EDITOR, matchBackend } from "./esports-backend"
 import * as data from "./esports-data"
@@ -134,27 +135,29 @@ const start = options.get("start") ?? `${matchPage}${options.has("view") ? "" : 
 
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <MemoryRouter initialEntries={[start]}>
-      <main className="flex h-svh flex-col overflow-hidden bg-background text-foreground">
-        <div className="border-b bg-muted/40 px-4 py-2 text-xs">
-          Kiểm thử UI · dữ liệu giả lập · không ghi dữ liệu thật
-          <Link className="ml-3 underline" to="/tournaments">
-            Giải đấu
-          </Link>
-          <Link className="ml-3 underline" to={matchPage}>
-            Trang trận
-          </Link>
-        </div>
-        {/* The same region Admin gives its pages. */}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-auto">
-          <Routes>
-            <Route path="/tournaments" element={<TournamentHubPage />} />
-            <Route path="/tournaments/:tournamentId/matches/:seriesId" element={<MatchPage />} />
-            <Route path="/tournaments/:tournamentId/matches/:seriesId/games/:gameId" element={<GamePage />} />
-          </Routes>
-        </div>
-      </main>
-      <ConfirmDialogHost />
-    </MemoryRouter>
+    <TooltipProvider>
+      <MemoryRouter initialEntries={[start]}>
+        <main className="flex h-svh flex-col overflow-hidden bg-background text-foreground">
+          <div className="border-b bg-muted/40 px-4 py-2 text-xs">
+            Kiểm thử UI · dữ liệu giả lập · không ghi dữ liệu thật
+            <Link className="ml-3 underline" to="/tournaments">
+              Giải đấu
+            </Link>
+            <Link className="ml-3 underline" to={matchPage}>
+              Trang trận
+            </Link>
+          </div>
+          {/* The same region Admin gives its pages. */}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-auto">
+            <Routes>
+              <Route path="/tournaments" element={<TournamentHubPage />} />
+              <Route path="/tournaments/:tournamentId/matches/:seriesId" element={<MatchPage />} />
+              <Route path="/tournaments/:tournamentId/matches/:seriesId/games/:gameId" element={<GamePage />} />
+            </Routes>
+          </div>
+        </main>
+        <ConfirmDialogHost />
+      </MemoryRouter>
+    </TooltipProvider>
   </QueryClientProvider>,
 )

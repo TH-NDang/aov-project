@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type R
 import type { Reference, Selection } from "@aov/community-contracts"
 import { Search, X } from "lucide-react"
 import { Input } from "@aov/ui/components/input"
-import { ItemCategoryArtwork, itemCategoryTone } from "@aov/ui/components/item-category-icons"
+import { ItemCategoryArtwork } from "@aov/ui/components/item-category-icons"
 import { cn } from "@aov/ui/lib/utils"
 import { formatClock } from "@/lib/clock"
 import { matchesQuery } from "@/lib/text"
@@ -431,7 +431,7 @@ export function ItemPicker({
   )
 }
 
-/** The groups of the shop, each with its picture in its own colour, and the way into the search after them. */
+/** The groups of the shop, each with its picture in the colour of its name, and the way into the search after them. */
 function ShopTabs({
   tabs,
   tab,
@@ -452,7 +452,6 @@ function ShopTabs({
       >
         {tabs.map((entry) => {
           const on = entry.code === tab
-          const tone = itemCategoryTone(entry.code) ?? "var(--foreground)"
           return (
             <button
               key={entry.code}
@@ -464,24 +463,16 @@ function ShopTabs({
               // The pictures keep the focus, so a letter typed next still searches.
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onTab(entry.code)}
-              style={
-                on
-                  ? {
-                      borderColor: tone,
-                      background: `linear-gradient(to top, color-mix(in srgb, ${tone} 20%, transparent), transparent 85%)`,
-                    }
-                  : undefined
-              }
               className={cn(
                 "flex shrink-0 grow basis-auto flex-col items-center gap-1 border-b-2 border-transparent px-1.5 pt-2 pb-1.5 text-xs leading-none font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-                on && "text-foreground",
+                on && "border-foreground text-foreground",
               )}
             >
               {entry.iconUrl ? (
                 <img src={entry.iconUrl} alt="" className="size-[18px] object-contain" />
               ) : (
                 // The items of no group take the plain picture of an unknown one.
-                <ItemCategoryArtwork code={entry.code} size={18} />
+                <ItemCategoryArtwork plain code={entry.code} size={18} />
               )}
               <span className="whitespace-nowrap">{entry.name}</span>
             </button>
