@@ -11,6 +11,7 @@ dung.
 |---|---|
 | `board.py` | Đọc một ảnh: tìm các hàng, cắt chữ số, chân dung và chữ vai trò, bỏ hàng bị mờ ở mép bảng. |
 | `read_run.py` | Đọc cả lượt chụp: gộp các ảnh chồng nhau, giữ giá trị khi các ảnh đọc giống nhau, đánh dấu chờ duyệt khi không chắc, ghi tệp nhập. |
+| `capture.py` | Chụp cả hai bảng qua adb khi điện thoại nối với máy tính, cho bản game của mọi khu vực. |
 | `learn.py` | Tạo lại các tệp mẫu từ một lượt đã có người kiểm tra. |
 | `glyphs.npz` | Mẫu chữ số và dấu của game. |
 | `faces.png`, `faces.json` | Chân dung nhỏ của từng tướng và mã tướng theo thứ tự. |
@@ -37,6 +38,20 @@ và sau một bản cập nhật cho rõ thì chụp vào đúng ngày ra bản,
 
 Ba chân dung "thắng nhiều khi gặp" và bậc T0–T4 game tự ghi ở bảng Tỷ lệ không vào tệp nhập (chủ dự án chọn bỏ ngày
 22/12/2026).
+
+## Chụp qua adb
+
+App aov-mobile-collector chỉ đọc được chữ của bản Việt Nam. Với các bản khác (và cả bản Việt Nam khi điện thoại nối với
+máy tính), mở bảng rồi để `capture.py` cuộn và chụp:
+
+```bash
+python3 capture.py <thư-mục-mới> --serial <mã-điện-thoại>
+```
+
+Đường tới bảng giống nhau ở mọi bản (vị trí tính theo phần của màn hình ngang): nút cạnh Túi đồ ở sảnh (0,084; 0,89) →
+Cộng đồng (0,33; 0,38) → mũ tướng ở thanh bên (0,08; 0,35, bản Thái Lan là 0,48 vì có thêm một mục) → ghi lại ngày cập
+nhật → bảng đầy đủ (0,52; 0,08) → ô chế độ (0,56; 0,20), chọn dòng thứ ba. Script không bấm gì ngoài nút đổi bảng, kéo lùi
+lại khi cuộn quá tay, và dừng khi màn hình không phải bảng này.
 
 ## Khi có tướng mới hoặc thêm khu vực
 

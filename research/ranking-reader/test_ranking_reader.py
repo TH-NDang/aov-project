@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 import board
+import capture
 import read_run
 from board import Number
 from read_run import Faces, Picture, Reading, Roles
@@ -138,6 +139,53 @@ class ChecksTest(unittest.TestCase):
 class PeriodTest(unittest.TestCase):
     def test_a_board_sums_up_the_seven_days_before_its_own(self):
         self.assertEqual(read_run.period_before(date(2026, 12, 20)), "13/12/2026 đến 19/12/2026")
+
+
+class ListOnAPhone:
+    """A phone whose board is a list of numbered rows, four to a picture; `skips` are the drags that run too far."""
+
+    def __init__(self, rows: int, at: int, skips: dict[int, int] | None = None, which: str = "RATES"):
+        self.last, self.at, self.skips, self.which, self.drags = rows - 4, at, skips or {}, which, 0
+
+    def look(self):
+        def row(place: int) -> board.Row:
+            numbers = [Number(f"{place}{column}", (0, 0, 1, 1), 0.1) for column in board.COLUMNS[self.which]]
+            return board.Row(self.which, 400 + 133 * (place - self.at), numbers)
+
+        return [row(place) for place in range(self.at, self.at + 4)]
+
+    def move(self, by: int) -> None:
+        self.at = min(max(self.at + by, 0), self.last)
+
+    def forward(self) -> None:
+        self.drags += 1
+        self.move(self.skips.get(self.drags, 3))
+
+    def back(self) -> None:
+        self.move(-1)
+
+    def rewind(self) -> None:
+        self.move(-5)
+
+
+class CaptureTest(unittest.TestCase):
+    @staticmethod
+    def places(phone) -> list[int]:
+        return [phone.at for _ in capture.walk(phone, "RATES")]
+
+    def test_starts_at_the_top_and_stops_at_the_end(self):
+        self.assertEqual(self.places(ListOnAPhone(rows=15, at=7)), [0, 3, 6, 9, 11])
+
+    def test_a_drag_that_ran_too_far_is_taken_back(self):
+        self.assertEqual(self.places(ListOnAPhone(rows=20, at=0, skips={2: 6})), [0, 3, 6, 9, 12, 15, 16])
+
+    def test_rows_out_of_reach_stop_the_capture(self):
+        with self.assertRaises(SystemExit):
+            self.places(ListOnAPhone(rows=60, at=0, skips={1: 30}))
+
+    def test_another_screen_stops_the_capture(self):
+        with self.assertRaises(SystemExit):
+            self.places(ListOnAPhone(rows=15, at=0, which="FIGURES"))
 
 
 class StoredFilesTest(unittest.TestCase):
