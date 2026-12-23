@@ -17,13 +17,15 @@ const { ThemeProvider, useTheme } = await import("../src/app/theme")
 const root = () => dom.document.documentElement
 const marks = (document: Document) => document.querySelectorAll('meta[name="darkreader-lock"]').length
 
-/** What the extension writes on a page once it recolours it. */
-async function darkReaderPaints(scheme: "dark" | "dimmed") {
-  await act(async () => {
-    root().dataset.darkreaderMode = "dynamic"
-    root().dataset.darkreaderScheme = scheme
-  })
+/** Paints the words of the page in `color` from a sheet that sits outside the app, the way an extension does. */
+function paintWords(color: string) {
+  const sheet = dom.document.createElement("style")
+  sheet.className = "extension"
+  sheet.textContent = `body { color: ${color} !important }`
+  dom.document.head.append(sheet)
 }
+const LIGHT = "rgb(232, 230, 227)"
+const DARK = "rgb(20, 24, 31)"
 
 function Choice() {
   const { theme, setTheme } = useTheme()
@@ -40,16 +42,14 @@ const page = () =>
 beforeEach(() => {
   localStorage.clear()
   localStorage.setItem("aov-admin-theme", "light")
-  delete root().dataset.darkreaderMode
-  delete root().dataset.darkreaderScheme
-  dom.document.querySelector('meta[name="darkreader-lock"]')?.remove()
+  for (const node of dom.document.querySelectorAll('.extension, meta[name="darkreader-lock"]')) node.remove()
 })
 
-test("a light page that Dark Reader darkens shows Admin's own dark theme and keeps the extension off", async () => {
+test("a light page darkened from outside shows Admin's own dark theme and closes the page to Dark Reader", async () => {
   await page()
   assert.equal(root().classList.contains("dark"), false)
 
-  await darkReaderPaints("dark")
+  await act(async () => paintWords(LIGHT))
 
   assert.equal(root().classList.contains("dark"), true)
   assert.equal(marks(dom.document), 1)
@@ -57,16 +57,29 @@ test("a light page that Dark Reader darkens shows Admin's own dark theme and kee
 })
 
 test("a page darkened before Admin starts is handed over too", async () => {
-  await darkReaderPaints("dark")
+  paintWords(LIGHT)
   await page()
 
   assert.equal(root().classList.contains("dark"), true)
-  assert.equal(marks(dom.document), 1)
 })
 
-test("Dark Reader that only dims a light page keeps the page light", async () => {
+test("a sheet the page is not told about is noticed when the reader comes back to it", async () => {
+  paintWords(DARK)
   await page()
-  await darkReaderPaints("dimmed")
+  await act(async () => {
+    const sheet = dom.document.querySelector<HTMLStyleElement>(".extension")!.sheet!
+    sheet.insertRule(`body { color: ${LIGHT} !important }`, 1)
+  })
+  assert.equal(root().classList.contains("dark"), false)
+
+  await act(async () => void dom.window.dispatchEvent(new dom.window.Event("focus")))
+
+  assert.equal(root().classList.contains("dark"), true)
+})
+
+test("an extension that keeps the words dark leaves the page light", async () => {
+  await page()
+  await act(async () => paintWords(DARK))
 
   assert.equal(root().classList.contains("dark"), false)
   assert.equal(marks(dom.document), 0)
@@ -74,11 +87,11 @@ test("Dark Reader that only dims a light page keeps the page light", async () =>
 
 test("a light theme chosen after the handover stays light", async () => {
   await page()
-  await darkReaderPaints("dark")
+  await act(async () => paintWords(LIGHT))
   await act(async () => dom.document.querySelector("button")!.click())
+  await act(async () => void dom.window.dispatchEvent(new dom.window.Event("focus")))
 
   assert.equal(root().classList.contains("dark"), false)
-  assert.equal(marks(dom.document), 1)
   assert.equal(localStorage.getItem("aov-admin-theme"), "light")
 })
 

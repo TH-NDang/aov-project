@@ -4,7 +4,7 @@ try {
   const theme = localStorage.getItem("aov-stream-theme")
   const chosen = theme === "light" || theme === "dark"
   if (chosen) document.documentElement.dataset.theme = theme
-  // Keeps the extension Dark Reader off a page that is dark already or whose theme was chosen here (@aov/ui/lib/dark-reader).
+  // Keeps the extension Dark Reader off a page that is dark already or whose theme was chosen here (@aov/ui/lib/forced-dark).
   const dark = chosen ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
   if (dark || localStorage.getItem("aov-stream-theme-settled")) {
     const mark = document.createElement("meta")

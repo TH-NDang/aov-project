@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
-import { onDarkReader, settleTheme } from "@aov/ui/lib/dark-reader"
+import { onForcedDark, settleTheme } from "@aov/ui/lib/forced-dark"
 
 export type Theme = "light" | "dark" | "system"
 
@@ -56,7 +56,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  useEffect(() => onDarkReader(() => setTheme("dark")), [setTheme])
+  useEffect(
+    () =>
+      onForcedDark(
+        () => !document.documentElement.classList.contains("dark"),
+        () => setTheme("dark"),
+      ),
+    [setTheme],
+  )
 
   const value = useMemo(() => ({ theme, resolvedTheme, setTheme }), [theme, resolvedTheme, setTheme])
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

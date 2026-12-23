@@ -4,7 +4,7 @@ try {
   var t = localStorage.getItem("aov-admin-theme")
   var dark = t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
   if (dark) document.documentElement.classList.add("dark")
-  // Keeps the extension Dark Reader off a page that is dark already or whose theme was chosen here (@aov/ui/lib/dark-reader).
+  // Keeps the extension Dark Reader off a page that is dark already or whose theme was chosen here (@aov/ui/lib/forced-dark).
   if (dark || localStorage.getItem("aov-admin-theme-settled")) {
     var mark = document.createElement("meta")
     mark.name = "darkreader-lock"
