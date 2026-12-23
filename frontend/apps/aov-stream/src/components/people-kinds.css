@@ -1,6 +1,7 @@
 /*
- * The head of the scene's people: the four lists as the title, then the chips that narrow the open one. A phone shows
- * the lists as a switch of four parts, the open part raised, and the chips in one row that swipes.
+ * The head of the scene's people: the four lists as the title, then the chips that narrow the open one. The names are
+ * one size, below that of a page's own name, and the open one is told by its colour. A phone shows the lists as a switch
+ * of four parts, the open part raised, and the chips in one row that swipes.
  */
 .pp-head {
   display: grid;
@@ -17,9 +18,9 @@
   align-items: baseline;
   gap: 8px;
   color: var(--hub-muted);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
-  line-height: 32px;
+  line-height: 28px;
   letter-spacing: -0.015em;
 }
 .pp-kinds > a:hover {
@@ -30,13 +31,12 @@
 }
 .pp-kinds h1 {
   margin: 0;
-  font-size: 30px;
-  line-height: 36px;
-  letter-spacing: -0.02em;
+  font: inherit;
+  letter-spacing: inherit;
 }
 .pp-kinds small {
   color: var(--hub-muted);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -71,10 +71,6 @@
   .pp-kinds > a[aria-current] {
     background: var(--hub-raised);
     box-shadow: 0 1px 2px color-mix(in srgb, var(--hub-bg) 60%, transparent);
-  }
-  .pp-kinds h1 {
-    font: inherit;
-    letter-spacing: inherit;
   }
   /* The open list's count stands in its "all" chip on a phone. */
   .pp-kinds small {
