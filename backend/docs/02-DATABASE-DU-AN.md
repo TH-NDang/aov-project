@@ -867,6 +867,9 @@ ngay, không đi theo patch.
 một tướng trong một thị trường qua chính ràng buộc này. Sửa ghi audit `HERO_SKIN_FEATURES_*` (aggregate
 `HERO_SKIN_FEATURES`, làm mới cache danh mục).
 
+Danh sách không có dòng nào nghĩa là đã xem trong game và trang phục không có mục hiệu ứng; trang phục chưa ai ghi thì
+không có danh sách.
+
 `hero.hero_skin_feature_line`: các dòng theo thứ tự game hiện, xóa theo danh sách (`ON DELETE CASCADE`).
 
 | Column | Type |

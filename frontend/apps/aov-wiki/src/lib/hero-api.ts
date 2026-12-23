@@ -478,7 +478,10 @@ export interface SkinFeatureLine {
   text: string
 }
 
-/** The lines of a hero's skin panels in a market, by skin; a skin with none recorded has no entry (ADR-064). */
+/**
+ * The lines of a hero's skin panels in a market, by skin (ADR-064). A skin without lines was checked and has no panel in
+ * the game; one not recorded yet has no entry.
+ */
 export interface HeroSkinFeatures {
   region: string
   skins: { skinKey: string; lines: SkinFeatureLine[] }[]

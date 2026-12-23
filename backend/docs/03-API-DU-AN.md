@@ -2246,8 +2246,8 @@ tướng rồi thứ tự ở trang tướng; hình dáng mặc định của t�
 GET /api/wiki/v1/heroes/{heroId}/skin-features?region=VN
 ```
 
-Công khai. Trả `{region, skins: [{skinKey, lines: [Line]}]}` theo `skinKey`, dòng theo thứ tự game hiện; trang phục chưa
-ghi dòng nào không có mục. Tướng chưa xuất bản trả 404 `HERO_NOT_FOUND`; chỉ nhận `region`, tham số lạ hay mã thị
+Công khai. Trả `{region, skins: [{skinKey, lines: [Line]}]}` theo `skinKey`, dòng theo thứ tự game hiện. `lines` rỗng
+nghĩa là đã xem trong game và trang phục không có mục hiệu ứng; trang phục chưa ghi thì không có mục. Tướng chưa xuất bản trả 404 `HERO_NOT_FOUND`; chỉ nhận `region`, tham số lạ hay mã thị
 trường sai trả 400.
 
 ```http
@@ -2264,7 +2264,7 @@ DELETE /api/wiki/v1/admin/heroes/{heroId}/skin-features/{skinKey}?region=VN&expe
 Quyền `hero:write`, có hiệu lực ngay. PUT nhận `{lines: [{kind?, text}], expectedVersion?}`, thay cả danh sách và trả
 `Item`: lần ghi đầu không gửi `expectedVersion`, lần sửa gửi đúng `version` đã đọc. DELETE trả 204.
 
-- 1–16 dòng; `text` bỏ khoảng trắng hai đầu, gộp khoảng trắng liền nhau, dài 1–200 ký tự; sai trả 422
+- 0–16 dòng, danh sách rỗng ghi rằng trong game trang phục không có mục hiệu ứng; `text` bỏ khoảng trắng hai đầu, gộp khoảng trắng liền nhau, dài 1–200 ký tự; sai trả 422
   `HERO_INVALID_CONTENT`. `region` phải là 2–16 chữ in hoa, sai trả 400 `INVALID_QUERY_PARAMETER` (cả ở các GET).
 - Đã có danh sách mà không gửi hoặc gửi sai `expectedVersion` trả 409 `HERO_SKIN_FEATURES_CONFLICT`; chưa có mà gửi
   `expectedVersion`, hoặc DELETE danh sách chưa có, trả 404 `HERO_SKIN_FEATURES_NOT_FOUND`. Tướng không tồn tại trả 404
@@ -2276,7 +2276,7 @@ POST /api/wiki/v1/admin/skin-features/import?region=VN
 ```
 
 Quyền `hero:write`. Nhận `{replace, skins: [{heroId, skinKey, lines}]}`, 1–500 trang phục của một thị trường, ghi
-trong một transaction. Danh sách chưa có thì tạo; giống hệt thì tính là không đổi; khác thì chỉ thay khi `replace` là
+trong một transaction; `lines` rỗng cũng là một danh sách, ghi rằng trang phục không có mục hiệu ứng. Danh sách chưa có thì tạo; giống hệt thì tính là không đổi; khác thì chỉ thay khi `replace` là
 `true`, nếu không thì bỏ qua. Trả `{created, updated, unchanged, skipped}`. Một trang phục xuất hiện hai lần trả 422;
 trang phục không có thật trả 404 và không ghi gì. Mỗi tướng có danh sách được ghi có một audit
 `HERO_SKIN_FEATURES_IMPORTED` `{region, skins}`.

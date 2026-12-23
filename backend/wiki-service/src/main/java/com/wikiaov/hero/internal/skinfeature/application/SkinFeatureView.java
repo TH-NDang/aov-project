@@ -12,7 +12,10 @@ public final class SkinFeatureView {
     private SkinFeatureView() {
     }
 
-    /** Each skin of a hero that has lines recorded in the market; a skin with none has no entry. */
+    /**
+     * Each skin of a hero recorded in the market. One without lines was checked and has no panel in the game; one not
+     * recorded yet has no entry.
+     */
     public record Admin(
             String region,
             List<Item> skins
@@ -38,7 +41,7 @@ public final class SkinFeatureView {
     ) {
     }
 
-    /** What readers see: each skin of the hero that has lines in the market, by skin key. */
+    /** What readers see: each skin of the hero recorded in the market, by skin key, with or without lines. */
     public record Public(
             String region,
             List<PublicSkin> skins
