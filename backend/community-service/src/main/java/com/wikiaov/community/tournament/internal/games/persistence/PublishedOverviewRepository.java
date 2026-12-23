@@ -7,10 +7,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
 /**
- * Counts the published games; one whose draft is under way waits until every hero is picked. Native: groups by parts of
- * the jsonb snapshots with window functions. A snapshot is large and {@code jsonb_to_record} unpacks it once for all
- * its parts, where one {@code ->} per part would unpack it again every time; so each list also counts its own total,
- * and reads the content it shows only for the rows of its page.
+ * Counts the published games; one whose draft is under way waits until every hero is picked. Native: groups with window
+ * functions by the facts the database keeps beside each snapshot (V055), so a list opens only the snapshots of the rows
+ * it shows, not those of every published game.
  */
 public interface PublishedOverviewRepository extends Repository<GameRecord, UUID> {
     interface SummaryRow {
@@ -26,13 +25,11 @@ public interface PublishedOverviewRepository extends Repository<GameRecord, UUID
 
     String PUBLISHED = """
           FROM tournament.game g
-         CROSS JOIN LATERAL jsonb_to_record(g.published_snapshot)
-               AS part(content jsonb, series jsonb, drafting boolean)
-         WHERE g.published_at IS NOT NULL AND g.published_snapshot IS NOT NULL AND part.drafting IS NOT TRUE
+         WHERE g.published_at IS NOT NULL AND g.published_facts->>'drafting' = 'false'
         """;
 
     String OF_TOURNAMENT = """
-           AND (CAST(:tournamentId AS text) IS NULL OR part.series->>'tournamentId' = CAST(:tournamentId AS text))
+           AND (CAST(:tournamentId AS text) IS NULL OR g.published_facts->>'tournamentId' = CAST(:tournamentId AS text))
         """;
 
     /** The game published last of each group stands for it; the group whose game was published last comes first. */
@@ -53,7 +50,7 @@ public interface PublishedOverviewRepository extends Repository<GameRecord, UUID
     /** The published tournaments, the one with the game published last first. */
     @Query(value = """
         WITH observation AS (
-            SELECT g.id, g.published_at, part.series->>'tournamentId' AS group_id
+            SELECT g.id, g.published_at, g.published_facts->>'tournamentId' AS group_id
         """ + PUBLISHED + "), " + LATEST_OF_EACH + """
         SELECT CAST(page.group_id AS uuid) AS id, CAST(g.published_snapshot->'tournament' AS text) AS "contentJson",
                page.game_count AS "gameCount", page.total AS "total"
@@ -62,13 +59,13 @@ public interface PublishedOverviewRepository extends Repository<GameRecord, UUID
         """, nativeQuery = true)
     List<SummaryRow> tournaments(int size, long start);
 
-    @Query(value = "SELECT COUNT(DISTINCT part.series->>'tournamentId') " + PUBLISHED, nativeQuery = true)
+    @Query(value = "SELECT COUNT(DISTINCT g.published_facts->>'tournamentId') " + PUBLISHED, nativeQuery = true)
     long countTournaments();
 
     /** The published matches of a tournament, or of all of them when it is null. */
     @Query(value = """
         WITH observation AS (
-            SELECT g.id, g.published_at, part.content->>'seriesId' AS group_id
+            SELECT g.id, g.published_at, g.published_facts->>'seriesId' AS group_id
         """ + PUBLISHED + OF_TOURNAMENT + "), " + LATEST_OF_EACH + """
         SELECT CAST(page.group_id AS uuid) AS id, CAST(g.published_snapshot->'series' AS text) AS "contentJson",
                page.game_count AS "gameCount", page.total AS "total"
@@ -77,6 +74,7 @@ public interface PublishedOverviewRepository extends Repository<GameRecord, UUID
         """, nativeQuery = true)
     List<SummaryRow> series(@Nullable String tournamentId, int size, long start);
 
-    @Query(value = "SELECT COUNT(DISTINCT part.content->>'seriesId') " + PUBLISHED + OF_TOURNAMENT, nativeQuery = true)
+    @Query(value = "SELECT COUNT(DISTINCT g.published_facts->>'seriesId') " + PUBLISHED
+            + OF_TOURNAMENT, nativeQuery = true)
     long countSeries(@Nullable String tournamentId);
 }

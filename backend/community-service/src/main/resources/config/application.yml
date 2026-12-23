@@ -79,6 +79,8 @@ community:
     youtube-interval: ${COMMUNITY_LIVE_CHAT_YOUTUBE_INTERVAL:PT12S}
     recent: 60
     max-listeners: 3000
+    # People share addresses: internet cafes, homes and mobile networks. This only keeps one machine from taking all places.
+    max-listeners-per-address: 200
     max-relays: 3
     heartbeat: PT20S
     stream-timeout: PT30M
