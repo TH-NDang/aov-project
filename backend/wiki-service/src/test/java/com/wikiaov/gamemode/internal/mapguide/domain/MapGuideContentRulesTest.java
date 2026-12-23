@@ -227,8 +227,9 @@ class MapGuideContentRulesTest {
         var waiting = with(relief(List.of(new ReliefPicture(null, null, CAMERA)), 3, heights(9)));
         assertThat(errors(waiting)).isEmpty();
         assertThat(MapGuideContentRules.missingFields(waiting)).containsExactly("relief.pictures[0].assetId");
-        assertThat(errors(with(new Relief(List.of(new ReliefPicture(UUID.randomUUID(), null, CAMERA)), null, 30.0, 401, 4.0,
-                4.0, null))))
+        assertThat(errors(
+                with(new Relief(List.of(new ReliefPicture(UUID.randomUUID(), null, CAMERA)), null, 30.0, 401, 4.0,
+                        4.0, null))))
                 .containsExactly("relief.margin OUT_OF_RANGE", "relief.high OUT_OF_ORDER", "relief.size OUT_OF_RANGE");
     }
 
