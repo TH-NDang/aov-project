@@ -13,7 +13,9 @@ import { useDragScroll } from "../../lib/use-drag-scroll"
 import type { SkinEntry, SkinGroup } from "../../lib/skin-api"
 import { skinPlace } from "../../lib/skin-groups"
 import { SkinIcon } from "../../components/skin-icon"
+import { marketMarkName, SkinMarketMark } from "../../components/skin-markets"
 import { WikiTip } from "../../components/wiki-tip"
+import { marketMark } from "../../lib/skin-markets"
 import { ArtStates, useArtStates } from "../../components/art-states"
 import { HeroHead, SkinArtwork, SkinBadgeImage, skinId } from "../../components/skin-preview"
 import { passRewardWords, useSkinPassReward } from "../../components/skin-pass-level"
@@ -90,9 +92,10 @@ export function SkinCard({
   estimate?: { theme: string; line: string }
   onOpen: (skin: SkinEntry) => void
 }) {
-  const { locale } = useWikiContext()
+  const { locale, region } = useWikiContext()
   const text = useWikiText()
   const reward = useSkinPassReward(skin)
+  const market = marketMark(skin.markets, region)
   // What the card does not write over its picture: the battle pass level that gave the skin, its estimated rank.
   const more = [reward && passRewardWords(reward, text), estimate?.line].filter((line) => !!line)
   const card = (
@@ -106,6 +109,7 @@ export function SkinCard({
         skin.badge?.name,
         reward && passRewardWords(reward, text),
         estimate?.line,
+        market && marketMarkName(market, region, text),
       ]
         .filter(Boolean)
         .join(" — ")}
@@ -118,6 +122,7 @@ export function SkinCard({
         <span className="wiki-skin-card-name" data-cut="">
           {skin.name}
         </span>
+        <SkinMarketMark skin={skin} />
         {skin.unscopedBaseline && <small>{wikiText(locale, "Chưa rõ mốc", "Undated baseline")}</small>}
       </span>
       {estimate && (

@@ -76,6 +76,11 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+/* The market marks are whole phrases, so each takes a line of its own. */
+.wiki-market-marks {
+  display: grid;
+  gap: 6px;
+}
 @media (min-width: 520px) {
   .wiki-tier-choices[data-layout="compact"] .wiki-tier-themes {
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -1,0 +1,28 @@
+/*
+ * What sets a skin apart by market: the flags of the markets that have it, small and side by side, then the words. It
+ * takes the type of the line it stands in, which is a card's caption or the hero page's line of facts.
+ */
+.wiki-skin-market-mark {
+  display: inline-flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+.wiki-skin-market-flags {
+  display: inline-flex;
+  --wiki-flag-width: 17px;
+  flex: none;
+  gap: 3px;
+}
+/* The markets of a fact row, each its flag and name; they wrap whole. */
+.wiki-skin-preview-facts .wiki-skin-market-names {
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.wiki-skin-market-names > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}

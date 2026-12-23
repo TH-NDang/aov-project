@@ -2,8 +2,11 @@ import { useRef, useState, type ReactNode } from "react"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { SKIN_RANK_LETTERS, SkinObtainMedal, SkinRankPlate, SkinThemeMedal } from "@aov/ui/components/skin-tier-marks"
+import { marketMarkName } from "../../components/skin-markets"
 import { WikiIcon } from "../../components/wiki-icon"
-import { useWikiText } from "../../context/wiki-context"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { MarketFlag } from "../../context/wiki-preferences"
+import type { MarketMark } from "../../lib/skin-markets"
 import type { ObtainWay, TierOption } from "../../lib/skin-tiers"
 import "./skin-tier-picker.css"
 import { WikiTip } from "../../components/wiki-tip"
@@ -160,6 +163,45 @@ export function ObtainChoices({
             onPress={() => onChange(way === value ? "" : way)}
           >
             <ObtainMark way={way} size={24} />
+          </Choice>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** The picture of a market mark: the reader's own flag, or a globe for what only the others have. */
+export function MarketMarkIcon({ mark, size }: { mark: MarketMark; size: number }) {
+  const { region } = useWikiContext()
+  return mark === "only-here" ? <MarketFlag code={region} /> : <WikiIcon name="globe" size={size} />
+}
+
+/** What sets a skin apart by market: the ones the reader's market never got, and the ones only it has. */
+export function MarketChoices({
+  options,
+  value,
+  onChange,
+  layout,
+}: {
+  options: MarketMark[]
+  value: string
+  onChange: (value: string) => void
+  layout: "wide" | "compact"
+}) {
+  const text = useWikiText()
+  const { region } = useWikiContext()
+  return (
+    <div className="wiki-tier-choices" data-layout={layout}>
+      <div className="wiki-market-marks" role="group" aria-label={text("Khu vực", "Region")}>
+        {options.map((mark) => (
+          <Choice
+            key={mark}
+            pressed={mark === value}
+            label={marketMarkName(mark, region, text)}
+            showLabel
+            onPress={() => onChange(mark === value ? "" : mark)}
+          >
+            <MarketMarkIcon mark={mark} size={18} />
           </Choice>
         ))}
       </div>
