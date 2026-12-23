@@ -46,17 +46,16 @@ muốn thấy rõ hai trường hợp này.
 
 ### Bổ sung 23/12/2026: trang phục gần như không có hiệu ứng
 
-Vài trang phục bậc A và trang phục thưởng hạng có mục hiệu ứng trong game, nhưng phần lớn chỉ là một dòng tạo hình.
-Chủ dự án quyết định Wiki ghi các trang phục này là "Gần như không có hiệu ứng", vẫn liệt kê các dòng của game và không
-gắn video hiệu ứng.
+Vài trang phục bậc A có mục hiệu ứng trong game, nhưng mục đó chỉ có một dòng tạo hình. Chủ dự án quyết định Wiki ghi
+các trang phục này là "Gần như không có hiệu ứng", vẫn liệt kê các dòng của game và không gắn video hiệu ứng.
 
 - Thêm cột `almost_none` vào `hero.hero_skin_feature_list` (`V122`). Các dòng của game không đổi. Đánh dấu do người biên
   tập chọn, không tính từ mã bậc, vì mã bậc là nhãn tự do.
 - Wiki và Admin hiện "Gần như không có hiệu ứng" phía trên các dòng; Admin có ô chọn trong biểu mẫu sửa.
 - Lưu và nhập hàng loạt nhận `almostNone`; không gửi thì giữ như đã ghi, để một lượt chụp lại không xóa mất đánh dấu.
   Danh sách không có dòng nào không được đánh dấu.
-- Quy ước: trang phục bậc A (kể cả A Hữu hạn) và thưởng hạng có dòng hiệu ứng thì đánh dấu. Lúc quyết định có 20 trang
-  phục như vậy.
+- Quy ước: đánh dấu trang phục bậc A (kể cả A Hữu hạn) và thưởng hạng mà game chỉ ghi dòng tạo hình (`LOOK`). Trang
+  phục cùng bậc có dòng hiệu ứng chiêu (`SKILL`) vẫn là có hiệu ứng. Lúc quyết định có 13 trang phục được đánh dấu.
 
 ## Hệ quả
 
