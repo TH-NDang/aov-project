@@ -3,7 +3,7 @@ import { test } from "node:test"
 import type { HeroPublishReadiness } from "@/lib/api/publishing-api"
 import type { Revision } from "@/lib/hero-types"
 import type { PublicHero } from "@/lib/public-heroes"
-import { countScopes, filterHeroRows, heroListRows } from "../src/features/publishing/model/hero-list"
+import { countScopes, filterHeroRows, groupHeroRows, heroListRows } from "../src/features/publishing/model/hero-list"
 
 const revision = (heroId: string, id: string, state: Revision["state"], rulesetId = "rules"): Revision => ({
   id,
@@ -90,10 +90,47 @@ test("edits count for the version that is worked on, not for one left behind", (
 test("the groups count what the patch changed and what is being edited", () => {
   const heroes = [hero("a", "Airi", draft("a")), hero("b", "Batman"), hero("c", "Capheny")]
   const rows = rowsOf({ heroes, changes: [change("c")], unsaved: ["b:b-1"] })
-  assert.deepEqual(countScopes(rows), { patch: 1, editing: 2 })
+  assert.deepEqual(countScopes(rows), { patch: 1, coming: 0, editing: 2 })
   assert.deepEqual(
     filterHeroRows(rows, { ...everyone, scope: "editing" }, "").map(({ id }) => id),
     ["a", "b"],
+  )
+})
+
+test("what the next patch does is filed by kind, the heroes it brings first", () => {
+  const onTest = { ...revision("o", "o-1", "DRAFT"), effectiveFromPatchVariantId: "test" }
+  const heroes = [
+    hero("a", "Airi"),
+    hero("b", "Batman"),
+    hero("c", "Capheny"),
+    hero("o", "Oswin", { revisions: [onTest] }),
+  ]
+  const rows = rowsOf({
+    heroes,
+    comingChanges: [change("a", "NERF"), change("c", "BUFF")],
+    isLater: (patchId) => patchId === "test",
+  })
+  const coming = filterHeroRows(rows, { ...everyone, scope: "coming" }, "")
+  assert.deepEqual(
+    groupHeroRows(coming, "coming").map(({ label, rows }) => [label, ...rows.map(({ name }) => name)]),
+    [
+      ["Ra mắt", "Oswin"],
+      ["Tăng sức mạnh", "Capheny"],
+      ["Giảm sức mạnh", "Airi"],
+    ],
+  )
+})
+
+test("a hero with a version players have is not one only the next patch brings", () => {
+  const later = { ...revision("a", "a-2", "PUBLISHED"), effectiveFromPatchVariantId: "test" }
+  const heroes = [
+    hero("a", "Airi", { revisions: [later, revision("a", "a-1", "PUBLISHED")] }),
+    hero("o", "Oswin", { revisions: [{ ...later, heroId: "o", id: "o-1" }] }),
+  ]
+  const rows = rowsOf({ heroes, isLater: (patchId) => patchId === "test" })
+  assert.deepEqual(
+    rows.map(({ onlyComing }) => onlyComing),
+    [false, true],
   )
 })
 
