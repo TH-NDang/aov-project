@@ -26,8 +26,8 @@ import observer_panel
 
 NAME = "end-stats-2026"
 # The words of the team rows, as a screen writes them once folded to small letters. The K of K/D/A in the type of the
-# Taiwanese league of spring 2026 reads as an R.
-WORDS = {"kda": ("kda", "rda"), "gold": ("gold",), "towers": ("tower", "towers"), "dragons": ("dragon", "dragons"),
+# Taiwanese league of spring 2026 reads as an R or a W.
+WORDS = {"kda": ("kda", "rda", "wda"), "gold": ("gold",), "towers": ("tower", "towers"), "dragons": ("dragon", "dragons"),
          "slayers": ("slayer", "slayers"), "bosses": ("boss", "bosses")}
 WORD_SCORE = 0.75
 # The words of one screen stand in one column: their centres differ by at most this many pixels across.
@@ -47,6 +47,9 @@ GOLD = re.compile(r"^(\d{1,3})(?:[.,](\d{3}))$|^(\d{1,3}(?:[.,]\d{1,2})?)[kK]$|^
 # be: a read below it lost a digit.
 MOST_DAMAGE = 400_000
 LEAST_DAMAGE = 3_000
+# The least and the most gold a team ends a game of 2026 with, with room to spare: a team ends a game of six minutes
+# near 16,000 and one of 47 minutes near 172,000.
+LEAST_TEAM_GOLD, MOST_TEAM_GOLD = 10_000, 250_000
 # A short read that ends in k: a number in thousands, whatever its digits were read as.
 NUMBERISH = re.compile(r"^\W*[0-9A-Za-z]{1,4}(?:[.,][0-9A-Za-z]{1,2})?\s*[kK]\W*$")
 # Share of a frame's damage numbers that must read for any of them to be kept.
@@ -136,7 +139,13 @@ def thousands_of(text: str) -> int | None:
 
 
 def gold_of(text: str) -> int | None:
-    """A team's gold as a screen writes it: 47,942 or 28.337 in full, or 46.2k."""
+    """A team's gold as a screen writes it: 47,942 or 28.337 in full, or 46.2k; a number no team ends a game with is a
+    misread (a lost digit, a stray 0)."""
+    value = _gold_of(text)
+    return value if value is not None and LEAST_TEAM_GOLD <= value <= MOST_TEAM_GOLD else None
+
+
+def _gold_of(text: str) -> int | None:
     if not text.isascii():
         return None
     clean = re.sub(r"[^0-9.,kK]", "", text.translate(DIGITS))
@@ -716,7 +725,9 @@ class Screen:
     def _team(self, c: int) -> dict:
         out = {}
         for key in WORDS:
-            value = _settled([f["teams"][c].get(key) for f in self.frames if key in f.get("shows", KEYS)])
+            # Towers and objectives stand on every frame that shows team rows; only a page's own fields vary.
+            value = _settled([f["teams"][c].get(key) for f in self.frames
+                              if key not in KEYS or key in f.get("shows", KEYS)])
             if value is not None:
                 out[key] = value
         return out

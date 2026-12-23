@@ -56,14 +56,19 @@ class WordsTest(unittest.TestCase):
         self.assertEqual(end_stats.gold_of("28.337"), 28337)
         self.assertEqual(end_stats.gold_of("46.2k"), 46200)
 
+    def test_gold_no_team_ends_a_game_with_is_a_misread(self):
+        for text in ("0", "500", "5000", "8.8k", "646,257"):
+            self.assertIsNone(end_stats.gold_of(text), text)
+
     def test_a_player_s_kda_is_read_with_the_letters_a_screen_s_digits_are_taken_for(self):
         self.assertEqual(end_stats.kda_of("VILLING S/1/2"), ((5, 1, 2), "VILLING"))
 
     def test_a_frame_without_the_words_is_no_screen(self):
         self.assertIsNone(end_stats.read([line("ADONIS 0/3/4", 250, 300)]))
 
-    def test_the_k_of_k_d_a_read_as_an_r_still_makes_the_word(self):
+    def test_the_k_of_k_d_a_read_as_an_r_or_a_w_still_makes_the_word(self):
         self.assertEqual(end_stats.word_of("R/D/A"), "kda")
+        self.assertEqual(end_stats.word_of("W/D/A"), "kda")
 
 
 class ReadTest(unittest.TestCase):
@@ -113,6 +118,11 @@ class ScreenTest(unittest.TestCase):
         self.assertEqual(result["sides"]["RED"]["gold"], 52868)
         zet = next(p for p in result["players"] if p["playerId"] == "r2")
         self.assertEqual((zet["side"], zet["kills"], zet["assists"], zet["damageDealt"]), ("RED", 0, 8, 112000))
+
+    def test_the_frames_give_each_side_its_towers_and_objectives(self):
+        result = self.settle(screen(), screen())
+        self.assertEqual((result["sides"]["BLUE"]["towers"], result["sides"]["RED"]["towers"]), (5, 8))
+        self.assertEqual(result["sides"]["BLUE"]["dragons"], 2)
 
     def test_one_name_read_badly_names_the_one_seated_player_left(self):
         left = [("ADONIS", (0, 3, 4), "27k", "54k"), ("VXQQW", (5, 1, 2), "81k", "94k")] + LEFT[2:]
