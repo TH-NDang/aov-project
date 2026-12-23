@@ -1275,13 +1275,15 @@ góp từ 0 đến 1:
 
 `due` cho biết mỗi phần được tính trên bao nhiêu ván: các ván đã ghi và các ván chỉ có trong tỷ số, trừ những ván không bị
 đòi phần đó. Phần trăm của một phần là tổng đã có chia `due`; phần không còn ván nào phải ghi thì không có phần trăm. "Tất
-cả" là trung bình các phần còn được tính. Giải trước 2021 không tính phụ trợ, phù hiệu, bảng ngọc và trang bị. Bảng ngọc chỉ
-được đòi ở giải có ít nhất một ván đã đọc được bảng ngọc (`PARTIAL` hay `KNOWN`): chủ dự án lưu ý ngày 23/12/2026 rằng
-phát sóng chỉ hiện chi tiết bảng ngọc từ 2026 và chỉ ở một số giải, nên giải không hiện thì bảng ngọc không có phần trăm
-thay vì 0% (V054). Ghế ghi `NOT_SHOWN` (phát sóng không hiện) vẫn tính là đã ghi. Phù hiệu chỉ có phù hiệu chính cấp 3
-(`PARTIAL`) đã tính đủ ghế đó, vì đa số phát sóng chỉ hiện phù hiệu chính. `changed` là ván ghi lại sau khi xuất bản hơn 2 giây. Những gì mỗi ván đã có được lưu sẵn trong cột sinh ra
-`recorded_seats` (V053, thay `recorded_parts` của V050), nên máy chủ đếm mà không mở nội dung ván nào. Admin vẫn đọc riêng
-và không chờ nó mới hiện bảng.
+cả" là trung bình các phần còn được tính. Giải trước 2021 không tính phụ trợ, phù hiệu, bảng ngọc và trang bị; giải
+2021–2025 không tính bảng ngọc. Chủ dự án lưu ý ngày 23/12/2026 rằng phát sóng chỉ hiện chi tiết bảng ngọc từ 2026 và
+chỉ ở một số giải (AIC 2026, ĐTDV Mùa Đông 2026, trong đó vài trận có thể không hiện), và giải sau này có thể có. Nên từ
+2026 bảng ngọc chỉ được đòi ở giải có ít nhất một ván đã đọc được bảng ngọc (`PARTIAL` hay `KNOWN`, V054); giải khác
+không có phần trăm bảng ngọc thay vì 0%. Ghế ghi `NOT_SHOWN` (phát sóng không hiện) vẫn tính là đã ghi. Ghế chỉ có phù
+hiệu chính cấp 3 (`PARTIAL`) đã tính đủ, vì đa số phát sóng chỉ hiện phù hiệu chính. Trang bị tính từ 2021. `changed` là
+ván ghi lại sau khi xuất bản hơn 2 giây. Những gì mỗi ván đã có được lưu sẵn trong cột sinh ra `recorded_seats` (V053,
+thay `recorded_parts` của V050), nên máy chủ đếm mà không mở nội dung ván nào. Admin vẫn đọc riêng và không chờ nó mới
+hiện bảng.
 
 ## Theo dõi và ghi ván (10/12/2026)
 
