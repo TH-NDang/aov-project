@@ -51,6 +51,7 @@
 }
 .wiki-ranked-rows-rest {
   display: flex;
+  align-items: baseline;
   min-width: 0;
   gap: 10px;
   overflow: hidden;

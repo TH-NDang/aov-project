@@ -4,9 +4,9 @@ import { tierName, type HeroTier } from "@aov/ui/lib/hero-tier"
 import "./hero-tier-mark.css"
 
 /**
- * The tier of a hero as a small plate, T0 to T4, in the ink of the page alone: the higher the tier, the more solid the
- * plate, so a column of them reads at a glance and none leans on a colour that means something else. `size` is its
- * height in pixels.
+ * The tier of a hero as a small mark, T0 to T4, in the ink of the page alone, so it leans on no colour that means
+ * something else: T0 wears a crown and stands out by its shape, the tiers under it a hexagon that fades, T4 nothing.
+ * `size` is the height of its text line in pixels; the mark takes a quarter more, which the crown's points need.
  */
 export function HeroTierMark({
   tier,
