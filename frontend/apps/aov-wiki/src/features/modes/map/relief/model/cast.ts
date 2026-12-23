@@ -44,20 +44,22 @@ const STAGE: Record<string, (red: boolean) => Cast[]> = {
   "goi-mau": () => [{ figure: "heal" }],
 }
 
-const CAESAR: Cast = { figure: "caesar", turn: 30 }
-const DRAGON: Cast = { figure: "dragon", size: 1.12, turn: -122 }
-
 /** The big monsters that share a pit through the match, each with a figure of its own. */
 const GIANTS: Record<string, Cast> = {
-  caesar: CAESAR,
-  "caesar-hac-am": CAESAR,
-  rong: DRAGON,
-  "rong-anh-sang": DRAGON,
-  "caesar-bao-chua": CAESAR,
-  "rong-bao-chua": DRAGON,
-  "king-kong": { figure: "redGiant", size: 1.6 },
+  caesar: { figure: "caesar", turn: 30 },
+  "caesar-hac-am": { figure: "darkCaesar", turn: 45, size: 0.92 },
+  rong: { figure: "dragon", size: 1.12, turn: -122 },
+  "rong-anh-sang": { figure: "lightDragon", size: 1.12, turn: -122 },
+  "caesar-bao-chua": { figure: "tyrantCaesar", turn: 48, size: 0.95 },
+  "rong-bao-chua": { figure: "tyrantDragon", turn: 30 },
+  "king-kong": { figure: "kong", turn: 30 },
 }
-const GIANT_BY_GLYPH: Partial<Record<string, Cast>> = { CAESAR, DRAGON, BOSS: CAESAR }
+const GIANT_BY_GLYPH: Partial<Record<string, Cast>> = {
+  CAESAR: GIANTS.caesar,
+  DRAGON: GIANTS.rong,
+  KONG: GIANTS["king-kong"],
+  BOSS: GIANTS["caesar-bao-chua"],
+}
 
 export const giantOf = (object: Pick<MapObject, "code" | "glyph">): Cast | null =>
   GIANTS[object.code] ?? GIANT_BY_GLYPH[object.glyph ?? ""] ?? null

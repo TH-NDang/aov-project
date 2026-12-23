@@ -1,5 +1,6 @@
 // Soft bodies for the creatures of the map: a few round masses melted into one skin. No DOM and no drawing.
 
+import { bead } from "./buildings.ts"
 import { add, dot, length, mix, scale, sub, unit, vertex, type Color, type Mesh, type Vec } from "./mesh.ts"
 
 /** One mass of a body: from `from` to `to` with a radius at each end, squeezed by `flat` across the map's axes. */
@@ -129,4 +130,24 @@ export function sculpt(mesh: Mesh, masses: readonly Mass[], { melt = 0.25, cell 
           mesh.triangles.push(a, b, c, a, c, d)
         }
       }
+}
+
+/** The same mass on both sides of the body. */
+export const pair = (mass: Mass): Mass[] => {
+  const flip = (at: Vec): Vec => [-at[0], at[1], at[2]]
+  return [mass, { ...mass, from: flip(mass.from), ...(mass.to ? { to: flip(mass.to) } : null) }]
+}
+/** Two eyes, a dark bead each with a small light in it. */
+export function eyes(mesh: Mesh, at: Vec, size: number, color: Color = [24, 20, 30], glow = 0) {
+  for (const side of [-1, 1]) {
+    bead(mesh, [at[0] * side, at[1], at[2]], size, { color, glow }, 1)
+    if (!glow)
+      bead(
+        mesh,
+        [at[0] * side + size * 0.3, at[1] + size * 0.75, at[2] + size * 0.45],
+        size * 0.3,
+        { color: [255, 255, 255], glow: 1 },
+        1,
+      )
+  }
 }
