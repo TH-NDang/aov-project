@@ -1,0 +1,47 @@
+# Trang Link chính thức
+
+`/official-links` (`/vi/link-chinh-thuc`, `/en/official-links`) liệt kê các trang chính thức của game ở Việt Nam, Thái Lan,
+Đài Loan và Indonesia, xếp theo việc người đọc cần làm. Trang chỉ mở từ chân trang, không có trong mục lục (chủ dự án,
+23/12/2026).
+
+## Danh sách link
+
+- Danh sách nằm trong `src/lib/official-links.ts`, theo khu vực rồi theo nhu cầu. Không có bảng trong database và không
+  có trang Admin: danh sách đổi vài lần một năm, và mỗi lần đổi cần người kiểm tra.
+- **Chỉ thêm trang mà chính Garena dẫn tới**: có liên kết từ trang chủ game của khu vực, từ kênh mạng xã hội chính thức,
+  hoặc từ trang hỗ trợ của Garena. Kết quả tìm kiếm và bài của báo không đủ. Mở trang bằng trình duyệt rồi mới ghi ngày.
+- Khu vực thiếu trang cho một việc chính (tải, nạp, nhập giftcode, hỗ trợ) thì ô đó ghi "Chưa tìm thấy trang chính thức",
+  không đặt link thay thế. Các mục khác không có link thì không hiện.
+- Thêm một link: thêm dòng `link(url, tên tiếng Việt, tên tiếng Anh, ngày mở)`; ngày mặc định là ngày của cả danh sách.
+
+Những trang đã xem và không đưa vào (23/12/2026):
+
+| Trang | Lý do |
+|---|---|
+| `www.termgame.com` | Chứng chỉ không khớp tên miền; `termgame.com` thì đúng |
+| `covqualifier.aov.garena.co.id` | Trang chủ Indonesia có dẫn tới, nhưng chứng chỉ không hợp lệ |
+| `skin.lienquan.garena.vn`, `esports.moba.garena.tw` | Nội dung đã dừng từ 2024 và 2021 |
+| Trang nhập giftcode của Thái Lan, Indonesia | Không tìm thấy trang chính thức nào |
+
+## Trên trang
+
+- Đầu trang là bộ chọn khu vực, mỗi khu vực có địa chỉ riêng (`/official-links/th`). Không có khu vực trong địa chỉ thì
+  dùng thị trường người đọc đang xem, rồi tới Việt Nam. Địa chỉ chuẩn cho máy tìm kiếm luôn là trang không có khu vực.
+- Tên miền gốc được viết sáng, phần còn lại mờ (`site-address.ts`), như thanh địa chỉ của trình duyệt, vì đó là chỗ phân
+  biệt trang thật với trang giả. Với mạng xã hội thì tên tài khoản được viết sáng.
+- Máy tính: bốn ô việc chính, một hàng tài khoản mạng xã hội, rồi ba danh sách để đọc. Điện thoại: hai nút cửa hàng, các
+  việc còn lại là một nhóm dòng bấm được, mạng xã hội là hàng nút biểu tượng.
+- Ngày cạnh dấu ✓ là ngày gần nhất trang đó còn mở được; ô có nhiều link ghi ngày cũ nhất trong nhóm.
+
+## Kiểm tra mỗi ngày
+
+- `infra/scripts/scheduled.sh pages` chạy `scripts/official-links-check.mts` một lần mỗi ngày, sau lượt prerender. Script mở
+  từng link và ghi `official-links-status.json` vào thư mục site; trang đọc file đó để đổi ngày và báo link hỏng. Chưa có
+  file (máy dev, trước lượt đầu tiên) thì trang dùng ngày ghi trong danh sách.
+- Link bị coi là hỏng ngay khi: tên miền mất, chứng chỉ sai hoặc hết hạn, trả 404/410, hoặc dẫn sang tên miền không phải
+  của Garena. Máy chủ không trả lời hoặc trả 5xx thì sau ba ngày liền mới coi là hỏng.
+- Máy chủ từ chối chương trình (403, 429…) không nói gì về trang, nên ngày cũ được giữ nguyên.
+- Link hỏng không còn bấm được, vì tên miền có thể đã thuộc về người khác; trang ghi "Không mở được từ …". Chủ dự án nhận
+  email khi danh sách link hỏng thay đổi và khi tất cả mở lại được (`infra/README.md`, Cảnh báo qua email).
+- Không link nào mở được trong một lượt thì lỗi ở mạng của máy chủ: không ghi gì, lượt sau thử lại.
+- Xem thử kết quả mà không ghi file: `node --experimental-strip-types scripts/official-links-check.mts`.

@@ -37,7 +37,7 @@ Không dùng `order` trong CSS hay để `flex-wrap` tự quyết định thứ 
 |---|---|
 | `PublicFilterSheet` | Trên compact: một nút "Lọc" (trên Wiki cạnh ô chọn tướng), toàn bộ bộ lọc nằm trong drawer dưới và hiện số kết quả |
 | `PublicTabBar` | Dãy tab dính dưới đầu trang, cuộn ngang |
-| `CatalogHeading` (Wiki, `apps/aov-wiki/src/layout/catalog-heading.tsx`) | Đầu trang danh sách trên wide: tiêu đề, một dòng mờ, tối đa một nút hoặc phiên bản dữ liệu bên phải, đường quay lại cho trang con. Trên compact không hiện, vì header đã ghi tên trang; trang không có tên trên header (Liên hệ, Tài khoản) bật `compact` để giữ lại |
+| `CatalogHeading` (Wiki, `apps/aov-wiki/src/layout/catalog-heading.tsx`) | Đầu trang danh sách trên wide: tiêu đề, một dòng mờ, tối đa một nút hoặc phiên bản dữ liệu bên phải, đường quay lại cho trang con. Trên compact không hiện, vì header đã ghi tên trang; trang không có tên trên header (Liên hệ, Link chính thức, Tài khoản) bật `compact` để giữ lại |
 
 ## AOV Wiki
 

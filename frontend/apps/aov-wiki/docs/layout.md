@@ -4,8 +4,8 @@
 
 - Mọi trang có thanh đầu trang `WikiHeader` (xem `header.md`) và chân trang `WikiFooter`. Các trang danh sách và tham
   khảo (`/hero`, `/skins`, `/warehouse/*`, `/modes/*`, `/updates/*`, `/terms/*`) dùng `WikiLibraryLayout` trong
-  `src/layout/wiki-library-layout.tsx`; chi tiết tướng dùng `HeroDetailLayout` trong cùng file. Trang chủ, Liên hệ, Tài
-  khoản và trang không tìm thấy tự đặt header của mình.
+  `src/layout/wiki-library-layout.tsx`; chi tiết tướng dùng `HeroDetailLayout` trong cùng file. Trang chủ, Liên hệ, Link
+  chính thức, Tài khoản và trang không tìm thấy tự đặt header của mình.
 - Trang nằm trong cột `--aov-page-max` (1280px), lề `--wiki-gutter` mỗi bên, cùng cột với thanh đầu trang nên logo và
   nội dung bắt đầu trên cùng một đường.
 - Trên wide, `WikiLibraryLayout` đặt sidebar các mục (`LibraryNavigation layout="sidebar"` trong
@@ -39,7 +39,7 @@
   nào có hình đáng đứng đầu thì hình đó là một phần của nội dung: bảng tướng đổi ở Tướng, trang phục mới nhất ở Trang
   phục, ảnh phần thưởng cấp cao nhất ở Sổ sứ mệnh, thẻ Cờ Liên Quân ở Chế độ chơi, thẻ bản đang áp dụng ở Ghi chú cập nhật.
 - Trang Bản đồ là một mục của sidebar nên không có liên kết lên; tên chế độ cạnh tiêu đề dẫn tới chế độ. Trên
-  compact `CatalogHeading` không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
+  compact `CatalogHeading` không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Link chính thức, Tài khoản)
   truyền `compact` để giữ lại. Trang có phiên bản dữ liệu (Tướng, bốn phần kho) khi đó mở bằng dòng phiên bản
   (`VersionHead` trong `src/components/version-head.tsx`): ngày của bản là tiêu đề, bấm để chọn bản khác ("Bản 10/12"),
   ngay dưới là bản đó ra đã bao lâu ("12 ngày trước", có chấm xanh khi đang áp dụng), cuối dòng là "Ghi chú" và nút
@@ -584,6 +584,7 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
 
 - `/contact` (`src/features/contact`) và `/account` (`src/features/account`) mở bằng `CatalogHeading` có bật `compact`,
   vì header không ghi tên hai trang này. Biểu mẫu dùng ô nhập và nút chung trong `src/styles/controls.css`.
+- `/official-links` (`src/features/official-links`) cũng vậy; xem [official-links.md](official-links.md).
 - Địa chỉ không có trên Wiki mở trang không tìm thấy (`src/features/not-found`): linh vật, một câu giải thích, ô tìm lớn và
   chín ô mục của trang chủ.
 
@@ -789,9 +790,9 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 ## Chân trang
 
 - `WikiFooter` (`src/components/wiki-footer.tsx`) dùng chung cho mọi trang, nằm trong cùng cột với trang trên nền màu
-  thanh: bên trái logo, tên AOV Wiki và một câu giới thiệu; bên phải ba liên kết hỗ trợ: Góp ý trang này (mở
-  `FeedbackDialog`), Liên hệ & nguồn ảnh (`/contact`), AOV Stream. Chân trang không lặp lại các mục của Wiki.
+  thanh: bên trái logo, tên AOV Wiki và một câu giới thiệu; bên phải bốn liên kết hỗ trợ: Góp ý trang này (mở
+  `FeedbackDialog`), Link chính thức (`/official-links`), Liên hệ & nguồn ảnh (`/contact`), AOV Stream. Chân trang không lặp lại các mục của Wiki.
 - Dòng cuối ghi thuộc về Garena / Liên Quân Mobile và nguồn biểu tượng các mục (Game Icons, CC BY 3.0); chân trang không
   ghi mốc dữ liệu hay thị trường.
-- Trên compact ba liên kết thành danh sách dưới phần giới thiệu, mỗi liên kết là một vùng bấm cao 40px. Trang có nút mục
+- Trên compact bốn liên kết thành danh sách dưới phần giới thiệu, mỗi liên kết là một vùng bấm cao 40px. Trang có nút mục
   lục nổi (trang tướng dưới 1180px) chừa thêm khoảng trống cuối chân trang để nút không che liên kết.

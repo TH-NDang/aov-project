@@ -4,6 +4,7 @@ import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { BUILD_TAB, buildPath } from "../build-address.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 import { isWikiLocale, wikiPrefix } from "@aov/ui/lib/wiki-routes"
+import { officialLinksPath } from "../official-links.ts"
 import { entryCard, entryCardPath, SHARE_CARD, type EntryCardSource } from "../share-cards.ts"
 
 export const SITE_NAME = "AOV WiKi"
@@ -340,6 +341,24 @@ export function contactMeta(locale: string): PageMeta {
     locale,
     image: defaultImage(locale),
     breadcrumbs: crumbs(locale, { name: heading, path: "/contact" }),
+  }
+}
+
+export function officialLinksMeta(locale: string): PageMeta {
+  const heading = pick(locale, "Link chính thức", "Official links")
+  const path = officialLinksPath()
+  return {
+    title: titled(pick(locale, `${heading} của Liên Quân Mobile`, `Arena of Valor ${heading.toLowerCase()}`)),
+    heading,
+    description: pick(
+      locale,
+      "Trang chính thức của Liên Quân Mobile ở Việt Nam, Thái Lan, Đài Loan và Indonesia: tải game, nạp quân huy, nhập giftcode, hỗ trợ, tin tức và giải đấu.",
+      "The official pages of Arena of Valor in Vietnam, Thailand, Taiwan and Indonesia: downloads, top-up, gift codes, support, news and esports.",
+    ),
+    path,
+    locale,
+    image: defaultImage(locale),
+    breadcrumbs: crumbs(locale, { name: heading, path }),
   }
 }
 
