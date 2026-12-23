@@ -36,7 +36,7 @@ send() {
         return 0
     fi
 
-    # MAIL_FROM may carry a display name: "AOV <no-reply@example.com>".
+    # MAIL_FROM may carry a display name: "AthaHub <no-reply@example.com>".
     address=${from##*<}
     address=${address%%>*}
     # The password goes through a config file descriptor, never the command line that other processes can read.

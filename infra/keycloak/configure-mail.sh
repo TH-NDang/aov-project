@@ -8,7 +8,7 @@ set -euo pipefail
 : "${MAIL_PASSWORD:?is missing in .env}"
 : "${MAIL_FROM:?is missing in .env}"
 
-# MAIL_FROM may carry a display name: "AOV <no-reply@example.com>".
+# MAIL_FROM may carry a display name: "AthaHub <no-reply@example.com>".
 address=${MAIL_FROM##*<}
 address=${address%%>*}
 name=""
