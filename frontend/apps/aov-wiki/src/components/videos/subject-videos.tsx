@@ -21,7 +21,8 @@ import {
   type VideoPurpose,
   type VideoSubjectKind,
 } from "./video-model"
-import { OutdatedMark } from "./outdated-mark"
+import { OutdatedMark, OutdatedNotice } from "./outdated-mark"
+import { useOutdatedVideos } from "./use-outdated-videos"
 import { canPlayHere, VideoThumbnail } from "./video-player"
 import { VideoTheater } from "./video-theater"
 import "./subject-videos.css"
@@ -307,13 +308,21 @@ export function useSkinVideos(skin: { heroId: string; skinKey: string } | null) 
     ...subjectVideosQuery("SKIN", skin?.heroId ?? "", skin?.skinKey),
     enabled: !!skin,
   })
-  const { videos } = useVersionedVideos(query.data)
+  const { videos: versioned } = useVersionedVideos(query.data)
+  // The hero's record is only read for a skin that has a video to judge.
+  const { skin: outdated } = useOutdatedVideos(skin && versioned.length ? skin.heroId : null)
+  // A video that still shows the skin right plays first; an old one stays for when there is nothing newer.
+  const videos = useMemo(
+    () => [...versioned.filter((video) => !outdated(video)), ...versioned.filter(outdated)],
+    [versioned, outdated],
+  )
   const current = skin ? `${skin.heroId}:${skin.skinKey}` : ""
   const [choice, setChoice] = useState<{ skin: string; video: string } | null>(null)
   const playing = choice?.skin === current ? (videos.find((video) => video.id === choice.video) ?? null) : null
   const { next } = neighbours(videos.filter(canPlayHere), playing?.id)
   return {
     videos,
+    outdated,
     playing,
     play: (video: PublicVideo) => setChoice({ skin: current, video: video.id }),
     stop: () => setChoice(null),
@@ -324,11 +333,14 @@ export function useSkinVideos(skin: { heroId: string; skinKey: string } | null) 
 
 export function SkinVideoList({
   videos,
+  outdated,
   playing,
   onPlay,
   onStop,
 }: {
   videos: readonly PublicVideo[]
+  /** Why a video may no longer show the skin right; null for one that still holds. */
+  outdated: (video: PublicVideo) => string | null
   playing: PublicVideo | null
   onPlay: (video: PublicVideo) => void
   onStop: () => void
@@ -336,11 +348,18 @@ export function SkinVideoList({
   const { locale } = useWikiContext()
   const text = useWikiText()
   if (!videos.length) return null
+  const reasons = videos.map(outdated).filter(Boolean)
   return (
     <section className="wiki-skin-videos" aria-label={text("Video trang phục", "Skin videos")}>
       <h3>
         {text("Video trang phục", "Skin videos")} <span>{videos.length}</span>
       </h3>
+      {reasons[0] && (
+        <OutdatedNotice
+          reason={reasons[0]}
+          count={reasons.length < videos.length && `${reasons.length}/${videos.length} video`}
+        />
+      )}
       <ul>
         {videos.map((video) => {
           const active = playing?.id === video.id
@@ -351,6 +370,7 @@ export function SkinVideoList({
                 <span className="wiki-video-title">{video.title}</span>
                 <span className="wiki-video-meta">
                   <span>{active ? text("Đang phát", "Playing") : purposeLabel(video.purpose, locale)}</span>
+                  {outdated(video) && <OutdatedMark />}
                   {video.durationSeconds && <span>{formatDuration(video.durationSeconds)}</span>}
                 </span>
               </span>

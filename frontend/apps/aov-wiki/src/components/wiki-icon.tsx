@@ -87,6 +87,18 @@ const PATHS = {
   play: <path d="m8 5 11 7-11 7Z" />,
   external: <path d="M14 4h6v6m0-6-9 9m7 1v6H4V6h6" />,
   arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
+  /** An arrow coming down into a tray. */
+  download: <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 15v5h16v-5" />,
+  /** A wrapped box: a code that gives something in the game. */
+  gift: (
+    <>
+      <path d="M3.5 7.5h17V11h-17zM5 11v9h14v-9M12 7.5V20" />
+      <path d="M12 7.5C10.6 4 7 3.4 7 5.6c0 1.5 2.2 1.9 5 1.9 2.8 0 5-.4 5-1.9 0-2.2-3.6-1.6-5 1.9Z" />
+    </>
+  ),
+  headset: (
+    <path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2M4.5 13h3v5.5H6A1.5 1.5 0 0 1 4.5 17ZM19.5 13h-3v5.5H18a1.5 1.5 0 0 0 1.5-1.5ZM17.8 18.5c-.3 1.3-1.6 2-3.3 2H13" />
+  ),
   open: (
     <>
       <path d="M14 4h6v6m0-6-9 9M9 4H4v16h16v-5" />
@@ -161,8 +173,8 @@ const PATHS = {
   ),
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
-  /** Passing a link on: an arrow that curves forward, as chat and video apps draw it, unlike an upload's arrow. */
-  share: <path d="M14.5 6.5 20 12l-5.5 5.5M20 12H9.5A5.5 5.5 0 0 0 4 17.5V19" />,
+  /** Passing a link on: a hollow arrow whose tail curves up into its head, as Facebook draws its share button. */
+  share: <path d="M12.5 4 21 12l-8.5 8v-4.5c-3.8 0-6.6 1-8.5 3 .4-5.3 3.6-9 8.5-9.5Z" />,
   /** Taking something to another page of the Wiki: an arrow out of a tray. */
   carry: <path d="M4 13v6h16v-6M12 3v12M7.5 7.5 12 3l4.5 4.5" />,
   /** A broom, tilted as if sweeping: handle, binding, a fanned head with bristles. Clears without deleting. */

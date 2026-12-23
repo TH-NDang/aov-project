@@ -10,17 +10,6 @@
   background: var(--background);
 }
 
-.hls-scopes {
-  width: 100%;
-  border-bottom: 0;
-  padding: 0;
-}
-
-/* The strip lies on the page itself, so the open group needs a surface of its own to stand out. */
-.hls-scopes > [aria-pressed="true"] {
-  background: var(--aov-raised);
-}
-
 .hls-state {
   padding: 1.5rem;
 }
@@ -28,6 +17,14 @@
 .hls-rows {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+}
+
+/* What a patch does to the heroes under it. */
+.hls-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 0.25rem;
 }
 
 /* A hero with something the server does not have yet. */

@@ -859,6 +859,7 @@ ngay, không đi theo patch.
 | id | UUID PK |
 | hero_id, skin_key | UUID, VARCHAR(64) NOT NULL — FK `(hero_id, skin_key)` → `hero.hero_skin` |
 | region_code | VARCHAR(16) NOT NULL — mã thị trường (`VN`, `TW`…), chữ in hoa (CHECK) |
+| almost_none | BOOLEAN NOT NULL mặc định false (`V122`) — Wiki hiện "Gần như không có hiệu ứng" phía trên các dòng |
 | lock_version | BIGINT NOT NULL — client thấy là `version` / `expectedVersion` |
 | created_at, updated_at | TIMESTAMPTZ |
 | updated_by_issuer, updated_by_subject | TEXT |
@@ -919,10 +920,14 @@ SPELL_ICON
 ENCHANTMENT_ICON
 PATCH_ART
 CHIBI_STICKER
+TERM_CLIP
 OTHER
 ```
 
 `CHIBI_STICKER` là sticker chibi do AI tạo cho tướng hoặc trang phục; tướng, trang phục, biểu cảm và ảnh tham chiếu được ghi trong nguồn của ảnh.
+
+`TERM_CLIP` là clip minh họa thuật ngữ hoặc ảnh đứng thay clip đó (ADR-070). Đây là loại duy nhất có version `video/mp4`;
+version video không có bản thu nhỏ nên không vào hàng chờ `copy_*`.
 
 Semantic type không chứa owner ID. Không đặt CHECK cho cột này: thêm loại mới chỉ cần sửa enum `MediaSemanticType`.
 
@@ -2140,6 +2145,11 @@ Schema `terminology` gồm:
   trigger `trg_term_slug_guard` (`terminology.guard_term_slug()`) chặn DELETE và UPDATE ngoài `retired_at`, `version`.
   Chỉ `entry` có `kind = 'term'` và `in_glossary = true` mới được tạo slug. Thuật ngữ bị bỏ khỏi cấu hình vẫn giữ dòng
   và slug của nó không giao cho thuật ngữ khác.
+- `term_clip` (V123, ADR-070): clip minh họa của một thuật ngữ. `reference_key` VARCHAR(128) unique, không có khóa ngoại
+  (cùng lý do như `term_slug`); `video_asset_id`, `still_asset_id` là tham chiếu mềm tới asset `TERM_CLIP` của Media, Media
+  hỏi module này trước khi xóa asset; `speed` NUMERIC(4,2) > 0 là tốc độ so với game (4 là tua nhanh 4 lần, 0,6 là phát
+  chậm); `captions` JSONB `[{locale, sides:[{title, detail?, value, unit?}]}]`, một hoặc hai `sides`, mọi ngôn ngữ cùng số
+  `sides`; `lock_version`, `updated_at`, `updated_by_issuer`, `updated_by_subject`.
 
 V029 tạo 16 thuật ngữ tiếng Việt từ danh mục khởi đầu hiện có. Không thay migration đã áp dụng.
 Cập nhật toàn bộ cấu hình trong một transaction, khóa cấu hình chung và kiểm tra version. Audit không

@@ -2,11 +2,13 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import {
   isOutdatedLibraryVideo,
+  isOutdatedSkinVideo,
   isOutdatedWikiVideo,
+  outdatedEffectReason,
   outdatedReason,
 } from "../src/components/videos/outdated-videos.ts"
 import { changesAbility } from "../src/lib/ability-changes.ts"
-import { beforeTurn, lastTurn, type HeroTurn } from "../src/lib/hero-turn.ts"
+import { beforeTurn, lastEffectTurn, lastTurn, type HeroTurn } from "../src/lib/hero-turn.ts"
 import type { PatchChangeRow } from "../src/lib/updates-api.ts"
 
 const row = (code: string, overallKind: string, lines: string[] = [], more: Partial<PatchChangeRow> = {}) =>
@@ -126,4 +128,54 @@ test("the reason names the day, month or year that is known", () => {
   assert.match(outdatedReason({ ...REWORK, kind: "ABILITY" }, "vi-VN"), /cập nhật đổi chiêu của tướng \(29\/05\/2024\)/)
   assert.match(outdatedReason({ kind: "RENAMED", date: "2018-12-01", precision: "MONTH" }, "vi-VN"), /12.{1,2}2018\)/)
   assert.match(outdatedReason({ kind: "REPLACED", date: "2022-01-01", precision: "YEAR" }, "en-US"), /one \(2022\)/)
+})
+
+test("a rework or a new name turns a skin's effects, an ability that works in another way does not", () => {
+  const changed = row("2026-03-11", "BUFF", [], {
+    changes: [line("Chiêu 2", "Bỏ hiệu ứng làm chậm.")] as PatchChangeRow["changes"],
+  })
+  const renamed = { kind: "RENAMED", happenedOn: "2025-04-23", datePrecision: "DAY" } as const
+  assert.equal(lastEffectTurn("a-1", [changed], [], []), null)
+  assert.equal(lastEffectTurn("a-1", [row("2024-05-29", "REWORK"), changed], [], [])?.date, "2024-05-29")
+  assert.equal(lastEffectTurn("a-1", [row("2024-05-29", "REWORK"), changed], [renamed], [])?.kind, "RENAMED")
+})
+
+test("an old picture turns only the skin it names, a new look of the hero turns every skin", () => {
+  const picture = {
+    kind: "NEW_LOOK",
+    happenedOn: "2022-01-01",
+    datePrecision: "YEAR",
+    images: [{ skinKey: "a-1" }],
+  } as const
+  const hero = {
+    kind: "NEW_LOOK",
+    happenedOn: "2018-12-01",
+    datePrecision: "MONTH",
+    images: [{ skinKey: null }],
+  } as const
+  assert.equal(lastEffectTurn("a-1", [], [picture, hero], [])?.date, "2022-01-01")
+  assert.equal(lastEffectTurn("b-1", [], [picture, hero], [])?.date, "2018-12-01")
+  assert.equal(lastEffectTurn("b-1", [], [picture], []), null)
+  assert.equal(lastEffectTurn("a-1", [], [{ ...picture, happenedOn: null }], []), null)
+})
+
+test("only the video of a skin's effects grows old, and one without a date never does", () => {
+  const publishedOn = "2020-01-29"
+  assert.equal(isOutdatedSkinVideo({ purpose: "SKIN_SHOWCASE", publishedOn }, REWORK, null), true)
+  assert.equal(isOutdatedSkinVideo({ purpose: "SKIN_SHOWCASE", publishedOn }, REWORK, "2024-05-29"), false)
+  assert.equal(isOutdatedSkinVideo({ purpose: "SKIN_TRAILER", publishedOn }, REWORK, null), false)
+  assert.equal(isOutdatedSkinVideo({ purpose: "SKIN_SHOWCASE", publishedOn: null }, REWORK, null), false)
+  assert.equal(
+    isOutdatedSkinVideo(
+      { purpose: "SKIN_SHOWCASE", publishedOn: null, publishedAt: "2020-01-29T03:00:00Z" },
+      REWORK,
+      null,
+    ),
+    true,
+  )
+})
+
+test("the reason for a skin's video speaks of its effects", () => {
+  assert.match(outdatedEffectReason(REWORK, "vi-VN"), /làm lại \(29\/05\/2024\)\. Hiệu ứng chiêu/)
+  assert.match(outdatedEffectReason({ ...REWORK, kind: "NEW_LOOK" }, "vi-VN"), /đổi ngoại hình \(29\/05\/2024\)/)
 })

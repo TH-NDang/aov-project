@@ -47,6 +47,7 @@ const SECTION_WORDS = {
   settings: words("cai-dat", "settings"),
   updates: words("cap-nhat", "updates"),
   videos: words("video", "videos"),
+  "official-links": words("link-chinh-thuc", "official-links"),
   contact: words("lien-he", "contact"),
   account: words("tai-khoan", "account"),
 } as const

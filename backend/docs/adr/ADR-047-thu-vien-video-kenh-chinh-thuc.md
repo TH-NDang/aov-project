@@ -105,3 +105,24 @@ thêm: đổi ngoại hình hay đổi ảnh không làm video cũ đi, thay đ�
   Video khi lọc theo tướng cũng ghi "Nội dung cũ".
 - Dấu này tính khi đọc, không lưu: thêm patch đổi chiêu trong Admin thì video tự đổi theo. Patch trước 01/2021 chưa có
   trong dữ liệu nên thay đổi chiêu trước đó chưa đánh dấu được.
+
+## Bổ sung 23/12/2026 — nội dung cũ của video hiệu ứng trang phục
+
+Chủ dự án muốn video hiệu ứng trang phục đăng trước khi tướng đổi kỹ năng hoặc ngoại hình rõ cũng có nhãn cũ, để biết
+trang phục nào nên có video mới. Quy tắc của video tướng (mục 22/12) giữ nguyên, trong đó đổi ngoại hình không tính.
+
+- **Mốc của hiệu ứng** (`lastEffectTurn` trong `src/lib/hero-turn.ts` của Wiki): lần gần nhất tướng hoặc một chiêu được
+  làm lại (`REWORK`), tướng đổi tên hay thay tướng cũ kèm bộ chiêu mới, hoặc tướng đổi ngoại hình có ngày. Dòng cơ chế
+  chỉ đổi cách chiêu hoạt động không tính, vì hiệu ứng nhìn vẫn như cũ.
+- **Đổi ngoại hình** là dấu ấn `NEW_LOOK` có ngày trong mục Lịch sử (ADR-044). Dấu ấn có ảnh gắn `skinKey` là ảnh cũ của
+  riêng trang phục đó nên chỉ tính cho trang phục đó; dấu ấn không gắn trang phục nào là ngoại hình của tướng và tính cho
+  mọi trang phục.
+- **Video được xét:** chỉ video hiệu ứng (`SKIN_SHOWCASE`); trailer không cũ đi. Cách so ngày như video Wiki: gắn patch thì
+  so theo patch, không thì so ngày đăng, và 14 ngày trước mốc vẫn là nội dung mới. Video không có ngày đăng thì không xét
+  được, nên không có nhãn: nhập video trang phục phải kèm ngày đăng.
+- **Video cũ vẫn hiện và vẫn xem được.** Danh sách video trong khung xem trang phục ghi "Nội dung cũ" ở từng video cũ và
+  xếp video còn đúng lên trước. Thẻ video trên ảnh trang phục ở trang tướng ghi "Nội dung cũ" khi trang phục không còn
+  video nào mới hơn.
+- **Lời báo cho người xem** (`OutdatedNotice`): khung "Nội dung có thể đã cũ" kèm lý do và ngày tướng thay đổi, đặt trên
+  danh sách video, và ngay dưới trình phát khi đang xem một video cũ. Lời báo không che lên video.
+- Nhãn tính khi đọc, không lưu: thêm video mới, thêm patch làm lại hay ghi ngày cho dấu ấn thì nhãn tự đổi theo.

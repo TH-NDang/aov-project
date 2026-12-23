@@ -1,7 +1,7 @@
 import { HeroTierMark } from "@aov/ui/components/hero-tier-mark"
-import { marketName } from "@aov/ui/lib/locale-text"
 import { useId } from "react"
-import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { MarketHeading } from "../../components/market-heading"
+import { useWikiText } from "../../context/wiki-context"
 import { strongEverywhere, tierGaps, type RankingBlend } from "../../lib/ranking-blend"
 import type { RankingRow } from "../../lib/ranking-series"
 import type { HeroLink } from "../../lib/use-hero-links"
@@ -57,7 +57,6 @@ function TierList({
   links: ReadonlyMap<string, HeroLink>
   onOpen: (heroId: string) => void
 }) {
-  const { locale } = useWikiContext()
   const text = useWikiText()
   const titleId = useId()
   if (!rows.length) return null
@@ -74,7 +73,7 @@ function TierList({
             </th>
             {blend.markets.map(({ regionCode }) => (
               <th key={regionCode} scope="col">
-                {marketName(regionCode, locale)}
+                <MarketHeading code={regionCode} />
               </th>
             ))}
           </tr>

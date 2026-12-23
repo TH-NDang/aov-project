@@ -5,7 +5,7 @@ import {
   itemReaderContent,
 } from "@aov/ui/lib/item-description"
 import { warehouseText, type ArcanaContent, type ItemContent, type WarehouseKind } from "@aov/ui/lib/warehouse-content"
-import type { ArmoryEntry, ArmoryScope } from "./armory-list"
+import { ARMORY_SCOPES, type ArmoryEntry, type ArmoryScope } from "./armory-list"
 
 /** What narrows a catalog, kept in the address. An entry has to have every stat asked for. */
 interface ArmoryFilter {
@@ -21,10 +21,8 @@ export const readArmoryFilter = (params: URLSearchParams): ArmoryFilter => ({
   stats: params.get("stats")?.split(",").filter(Boolean) ?? [],
 })
 
-export function readArmoryScope(params: URLSearchParams): ArmoryScope {
-  const scope = params.get("list")
-  return scope === "patch" || scope === "editing" ? scope : "all"
-}
+export const readArmoryScope = (params: URLSearchParams): ArmoryScope =>
+  ARMORY_SCOPES.find((scope) => scope === params.get("list")) ?? "all"
 
 export function armoryAccepts(kind: WarehouseKind, { tier, stats }: ArmoryFilter, locale: string) {
   return ({ entry }: { entry: ArmoryEntry }) => {

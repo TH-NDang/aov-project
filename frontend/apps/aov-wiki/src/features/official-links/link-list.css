@@ -1,0 +1,37 @@
+/* Official pages to read: no surface, a hairline over each row. */
+.wiki-link-list {
+  min-width: 0;
+}
+.wiki-link-list h2 {
+  padding-bottom: 8px;
+  color: var(--aov-text);
+  font: var(--wiki-type-section);
+}
+.wiki-link-list li {
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-link-list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding-block: 10px;
+  text-decoration: none;
+}
+.wiki-link-list-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wiki-link-list-line > b {
+  color: var(--aov-text);
+  font: var(--wiki-type-entry);
+}
+a.wiki-link-list-row:hover .wiki-link-list-line > b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wiki-link-list-row:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}

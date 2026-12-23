@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Copy, ExternalLink, MoreHorizontal } from "lucide-react"
+import { Copy, ExternalLink, GitCompareArrows, MoreHorizontal } from "lucide-react"
 import { useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { Button } from "@aov/ui/components/button"
@@ -23,8 +23,11 @@ import type { ArmoryEdits } from "../../api/use-armory-edits"
 import { useWarehouseRevisions, warehouseApi, warehouseKeys } from "../../api/warehouse-api"
 import type { ArmoryPart } from "../../model/armory-check"
 import { WIKI_KINDS } from "../../model/armory-kinds"
-import type { ArmoryRow } from "../../model/armory-list"
+import { isOnlyComing, type ArmoryRow } from "../../model/armory-list"
 import { armoryLink } from "../../model/armory-location"
+import { ComingStrip } from "../../../patch/coming-strip"
+import { isAhead } from "../../model/catalog-versions"
+import { CatalogChangeBadges } from "../history/catalog-changes"
 import { WarehouseDraftChanges } from "../history/warehouse-draft-changes"
 import { EntryBar } from "./entry-bar"
 import { EntryContent } from "./entry-content"
@@ -48,7 +51,7 @@ export function ArmoryEntry<K extends WarehouseKind>({
   edits: ArmoryEdits<K>
   onBack: () => void
 }) {
-  const { kind, locale, variants } = armory
+  const { kind, locale, variants, coming } = armory
   const { id, code } = row.entry
   const [params, setParams] = useSearchParams()
   const capabilities = useSession().actor?.capabilities ?? []
@@ -57,6 +60,8 @@ export function ArmoryEntry<K extends WarehouseKind>({
   const [part, setPart] = useState<ArmoryPart | null>(null)
   const [versionsOpen, setVersionsOpen] = useState(false)
   const [changesOpen, setChangesOpen] = useState(false)
+  // The version players have beside the one a later patch brings, read change by change.
+  const [comparing, setComparing] = useState(false)
   // Another version than the one being worked on, opened to read.
   const [older, setOlder] = useState("")
   const versions = useWarehouseRevisions(kind, id)
@@ -69,12 +74,18 @@ export function ArmoryEntry<K extends WarehouseKind>({
   const stored = edits.edits.get(id)?.entry ?? row.entry
   const shown = older ? past.data : row.entry
   const { revision } = shown ?? row.entry
-  const canWrite = may("write") && !older && !edits.busy
+  const canWrite = may("write") && !older && !edits.busy && !row.locked
   const change = (patch: Partial<WarehouseContents[K]>) =>
     edits.change(stored, { content: { ...row.entry.content, ...patch } })
   const openRevision = (next: string) => {
     setPart(null)
     setOlder(next === row.entry.revision.id ? "" : next)
+  }
+  /** Reads the entry as a later patch leaves it; with no patch named, as players have it now. */
+  const openAt = (patch: string) => {
+    setPart(null)
+    setOlder("")
+    setParams((now) => armoryLink(now, { patch }), { replace: true })
   }
   const draft = stored.revision.state === "DRAFT"
   // A first draft has no page on the Wiki yet.
@@ -119,6 +130,7 @@ export function ArmoryEntry<K extends WarehouseKind>({
         part={part}
         onPart={setPart}
         onChange={canWrite ? change : undefined}
+        before={row.ahead && !older ? row.other?.content : undefined}
         unsaved={row.unsaved}
         language={params.get("language") ?? ""}
         onLanguage={(language) => setParams((now) => armoryLink(now, { language }), { replace: true })}
@@ -163,6 +175,30 @@ export function ArmoryEntry<K extends WarehouseKind>({
             </DropdownMenu>
           </>
         }
+        strip={
+          coming &&
+          row.coming && (
+            <ComingStrip
+              patch={coming}
+              title={isOnlyComing(row) ? `Chỉ có ở ${coming.noun}` : `Ở ${coming.noun}`}
+              ahead={row.ahead}
+              onAhead={row.other ? (ahead) => !edits.busy && openAt(ahead ? coming.id : "") : undefined}
+              badges={<CatalogChangeBadges kinds={row.coming.kinds} />}
+              summary={row.coming.summary}
+              locale={row.coming.locale}
+              note={
+                row.locked &&
+                `Đang sửa ở ${row.ahead ? "bản đang chơi" : coming.noun}. Xong bản đó mới sửa được bản này.`
+              }
+            >
+              {row.other && (
+                <Button type="button" variant="ghost" size="sm" onClick={() => setComparing(true)}>
+                  <GitCompareArrows /> So hai bản
+                </Button>
+              )}
+            </ComingStrip>
+          )
+        }
         notice={
           older && (
             <>
@@ -175,6 +211,7 @@ export function ArmoryEntry<K extends WarehouseKind>({
         }
         bar={
           !older &&
+          !row.locked &&
           may("write") && (
             <EntryBar
               kind={kind}
@@ -188,6 +225,11 @@ export function ArmoryEntry<K extends WarehouseKind>({
                 setPart(next)
               }}
               onDetails={() => setChangesOpen(true)}
+              onSent={(sent) => {
+                // A change made for a later patch leaves what players have as it is, so the page follows the change.
+                const ahead = !!armory.order && isAhead(sent, armory.order)
+                if (ahead !== row.ahead) openAt((ahead && sent.revision.effectiveFromPatchVariantId) || "")
+              }}
             />
           )
         }
@@ -214,6 +256,19 @@ export function ArmoryEntry<K extends WarehouseKind>({
         content={row.entry.content}
         locale={locale}
       />
+      {coming && row.other && (
+        <WarehouseDraftChanges
+          open={comparing}
+          onOpenChange={setComparing}
+          kind={kind}
+          entryId={id}
+          name={row.name}
+          against={`Từ bản đang chơi sang ${coming.noun}.`}
+          sourceRevisionId={(row.ahead ? row.other : row.entry).revision.id}
+          content={(row.ahead ? row.entry : row.other).content}
+          locale={locale}
+        />
+      )}
     </>
   )
 }

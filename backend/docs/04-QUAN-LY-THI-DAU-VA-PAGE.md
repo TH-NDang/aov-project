@@ -1258,13 +1258,27 @@ Chủ dự án yêu cầu ngày 11/12/2026: sửa trang danh sách giải của 
   lịch, chưa công khai. Loại không còn giải nào thì không hiện.
 - Thể thức, Nhập dữ liệu và Thùng rác nằm trong menu ⋯.
 
-**Cách tính.** `GET /admin/tournaments/recording` đếm cho mỗi giải số ván đã ghi và số ván có đủ từng phần: cấm chọn (10
-tướng và 8 lượt cấm), tuyển thủ, phụ trợ, phù hiệu, bảng ngọc, trang bị (đủ 10 người), MVP, kết quả (đội thắng và thời
-lượng). `missing` là số ván mà tỷ số của các trận đếm nhưng chưa ai ghi; phần trăm tính trên cả các ván đó. "Tất cả" là
-trung bình các phần, trừ bảng ngọc vì ít nguồn chiếu. Giải trước 2021 không tính phụ trợ, phù hiệu, bảng ngọc và trang bị.
-`changed` là ván ghi lại sau khi xuất bản hơn 2 giây. Các phần đã đủ của mỗi ván được lưu sẵn trong cột sinh ra
-`recorded_parts` (V050), nên máy chủ đếm mà không mở nội dung ván nào (khoảng 0,2 giây với 19.500 ván, trước đó khoảng
-5 giây). Admin vẫn đọc riêng và không chờ nó mới hiện bảng.
+**Cách tính.** `GET /admin/tournaments/recording` đếm cho mỗi giải số ván đã ghi, số ván mà tỷ số của các trận đếm nhưng
+chưa ai ghi (`missing`), và với từng phần là ván đã có bao nhiêu phần đó. Chủ dự án hỏi ngày 23/12/2026 vì sao rất ít giải
+gần 100%: trước đó một phần chỉ được tính khi đủ cả mười ghế, nên ván thiếu một tuyển thủ cũng tính 0. Từ V053 mỗi ván
+góp từ 0 đến 1:
+
+- **Tuyển thủ, phụ trợ, phù hiệu, bảng ngọc, trang bị:** số ghế đã có chia mười; chín người có tuyển thủ là 0,9 ván.
+- **Cấm chọn:** mười tướng cộng các lượt cấm mà ván phải có, mỗi thứ một phần bằng nhau. Từ 2019 mỗi bên cấm bốn tướng.
+  Trước 2019 mỗi bên cấm bằng số lượt nhiều nhất mà một ván của cùng trận đã ghi (tối đa bốn), vì năm 2018 có giai đoạn
+  cấm 2, 3 hay 4 tướng, còn nguồn của 2017 hầu như không ghi lượt cấm (xem "Giải thể thức cũ và giải mất video"); trận
+  không ván nào ghi lượt cấm thì chỉ cần mười tướng. Bảng Ghi ván và màn ghi trận đếm lượt cấm theo cùng cách này.
+- **Kết quả:** đội thắng và thời lượng, mỗi thứ nửa ván. **MVP:** có hay không.
+- **Giải mất video** (`videosLost`): ván không có video riêng không bị đòi phần chỉ video mới cho thấy (cấm chọn, tuyển thủ,
+  phụ trợ, phù hiệu, bảng ngọc, trang bị); phần nào ván đã có đủ thì vẫn được tính. Ván chỉ có trong tỷ số của giải đó
+  cũng chỉ bị đòi kết quả và MVP.
+
+`due` cho biết mỗi phần được tính trên bao nhiêu ván: các ván đã ghi và các ván chỉ có trong tỷ số, trừ những ván không bị
+đòi phần đó. Phần trăm của một phần là tổng đã có chia `due`; phần không còn ván nào phải ghi thì không có phần trăm. "Tất
+cả" là trung bình các phần, trừ bảng ngọc vì ít nguồn chiếu. Giải trước 2021 không tính phụ trợ, phù hiệu, bảng ngọc và
+trang bị. `changed` là ván ghi lại sau khi xuất bản hơn 2 giây. Những gì mỗi ván đã có được lưu sẵn trong cột sinh ra
+`recorded_seats` (V053, thay `recorded_parts` của V050), nên máy chủ đếm mà không mở nội dung ván nào. Admin vẫn đọc riêng
+và không chờ nó mới hiện bảng.
 
 ## Theo dõi và ghi ván (10/12/2026)
 
@@ -2141,11 +2155,13 @@ bật và tự hiện, nối với page Stream của kênh khi có.
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
 
-V050 phục vụ "Trang danh sách giải": cột sinh ra `tournament.game.recorded_parts` (text[]) liệt kê các phần đã đủ
-của ván theo cách tính ở đó (`result`, `picks`, `players`, `mvp`, `spells`, `enchantments`, `arcana`, `items`), do hàm
-`tournament.game_recorded_parts(content)` tính mỗi khi ván được ghi. `GET /admin/tournaments/recording` đếm theo cột này
-thay vì mở nội dung jsonb của mọi ván. Đổi cách tính một phần thì đổi hàm và tính lại cột bằng
-`ALTER TABLE ... ALTER COLUMN recorded_parts SET EXPRESSION` trong một migration mới.
+V053 phục vụ "Trang danh sách giải": cột sinh ra `tournament.game.recorded_seats` (smallint[]) ghi ván đã có bao nhiêu
+của từng phần, theo thứ tự: số ghế có tướng, số lượt cấm của bên thứ nhất và bên thứ hai, số ghế có tuyển thủ, phụ trợ,
+phù hiệu, bảng ngọc, trang bị, rồi 1 hay 0 cho đội thắng, thời lượng, MVP và video riêng của ván. Hàm
+`tournament.game_recorded_seats(content)` tính mỗi khi ván được ghi. `GET /admin/tournaments/recording` đếm theo cột này
+thay vì mở nội dung jsonb của mọi ván; số lượt cấm phải có tùy năm của giải và trận nên câu truy vấn mới tính. V053 bỏ cột
+`recorded_parts` và hàm `game_recorded_parts` của V050 (chỉ ghi phần đã đủ, không còn gì đọc). Đổi cách tính một phần thì
+đổi hàm và tính lại cột bằng `ALTER TABLE ... ALTER COLUMN recorded_seats SET EXPRESSION` trong một migration mới.
 
 V049 phục vụ "Khu vực đội và suất dự giải quốc tế" (ADR-051): hai cột sinh ra của `tournament.competition_plan`,
 `source_ids` (bản nháp) và `published_source_ids` (bản công bố), kiểu uuid[], là các giải mà `berths` và
@@ -2211,7 +2227,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /admin/image-readings?region=&locale=&seasonId=&patchVariantId=&includeUnscoped=&text=                          | Thân là ảnh (`image/png`, `image/jpeg`, `image/webp`, tối đa 8 MB). {width,height,found [{kind HERO \| ITEM \| ENCHANTMENT \| SPELL \| ARCANA, id, box {x,y,width,height}, score, sure, alternatives [{kind,id}], source ICON \| TEXT, text?, count?}], missingIcons}; 400 `TOURNAMENT_IMAGE_UNREADABLE`, 503 `TOURNAMENT_IMAGE_READER_UNAVAILABLE` (xem "Lấy thông tin từ ảnh khi ghi ván", ADR-045)                                                                                                                           |
 | GET /admin/series?q=&tournamentId=, /admin/games?tournamentId=                                                       | Trận/ván; trong một giải theo lịch, xuyên giải theo độ khớp rồi mới nhất                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | GET /admin/tournaments/stats                                                                                         | [{tournamentId,teams,matches,played}], không tải từng trận                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| GET /admin/tournaments/recording                                                                                     | [{tournamentId,games,missing,published,changed,result,picks,players,mvp,spells,enchantments,arcana,items}]: số ván có đủ từng phần (xem "Trang danh sách giải")                                                                                                                                                                                                                                                                                                                                                                 |
+| GET /admin/tournaments/recording                                                                                     | [{tournamentId,games,missing,published,changed,result,picks,players,mvp,spells,enchantments,arcana,items,due{…}}]: mỗi phần là tổng phần ván đã có (0 đến 1 mỗi ván), `due` là số ván phần đó được tính trên (xem "Trang danh sách giải")                                                                                                                                                                                                                                                                                       |
 | GET /admin/link-review?kind=&page=&size=, /admin/link-review/facets                                                  | Chỗ còn chữ chưa có liên kết / số đếm theo `kind` (xem "Liên kết cần xem")                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | GET /admin/teams/directory?q=&country=&missing=&ids=&sort=&page=&size=                                                             | Danh bạ đội: số giải, trận, thắng-thua, chức vô địch, tiền thưởng, giải gần nhất, `lastActiveOn` và đội hình gần nhất có trên hồ sơ. sort: RECENT, TOURNAMENTS, TITLES, PRIZE, NAME. missing=LOGO: chỉ đội chưa có logo nào. ids: tối đa 100 đội                                                                                                                                                                                                                                                                                                                                             |
 | GET /admin/players/directory?q=&country=&lane=&status=&ids=&sort=&page=&size=                                             | Danh bạ tuyển thủ: vị trí, đội và giải của dòng đội hình gần nhất, `lastActiveOn`, số giải, chức vô địch, tướng tủ. sort: RECENT, TOURNAMENTS, TITLES, NAME. ids: tối đa 100 tuyển thủ                                                                                                                                                                                                                                                                                                                                                                     |

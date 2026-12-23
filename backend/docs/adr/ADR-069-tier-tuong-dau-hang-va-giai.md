@@ -48,8 +48,10 @@ Số liệu đang có:
   Thỉnh thoảng gặp, Ít gặp), ở đấu hạng là sức mạnh (Mạnh nhất, Rất mạnh, Mạnh, Trung bình, Yếu hoặc ít người chơi).
 - **Hiện ở Stream**: Thống kê của giải chỉ có hai tier cao nhất, bảng đủ T0 đến T4 có trang riêng (`view=tiers`), xem
   riêng từng đường và từng phần của giải; cột Tier và thứ tự "Tier" trong danh sách tướng; nhãn tier cạnh tên ở trang
-  tướng và thẻ xem nhanh. Chỉ khi có từ 10 ván ghi cấm; so hai phần khi mỗi phần có từ 20 ván. Nhãn chỉ dùng màu mực của
-  trang (`HeroTierMark`), không thêm màu mới.
+  tướng và thẻ xem nhanh. Chỉ khi có từ 10 ván ghi cấm; so hai phần khi mỗi phần có từ 20 ván.
+- **Nhãn nhận ra bằng hình, không bằng màu** (`HeroTierMark`, dùng chung cho Wiki, Stream và Admin; chủ dự án chọn ngày
+  23/12/2026): T0 là vương miện, T1 đến T3 là hình lục giác nhạt dần (đặc, mờ, rỗng), T4 chỉ còn chữ. Nhãn chỉ dùng màu
+  mực của trang, vì vàng, đỏ, xanh ở đây đều đã có nghĩa khác.
 - **Tính ở giao diện, không lưu**: tier là một hàm của số liệu đã có, nên đổi trọng số không cần migration và mọi giải
   cũ cũng có tier.
 

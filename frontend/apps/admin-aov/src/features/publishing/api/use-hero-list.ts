@@ -5,6 +5,7 @@ import { backendRequest } from "@/app/auth/session"
 import { useUnsavedForms } from "@/app/drafts/use-unsaved-forms"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { currentCatalogScope } from "@/lib/catalog-scope"
+import { useComingPatch } from "@/features/patch/use-coming-patch"
 import { usePublicHeroes } from "@/lib/public-heroes"
 import { readHeroListLocation } from "../model/hero-location"
 import { countScopes, filterHeroRows, heroListRows, type HeroListRow } from "../model/hero-list"
@@ -34,6 +35,8 @@ export function useHeroList(search: string) {
   const published = usePublicHeroes()
   const patchId = overview.data ? currentCatalogScope(overview.data).variantId : ""
   const changes = useQuery(heroChangesOptions(patchId, locale))
+  const { coming, order } = useComingPatch()
+  const comingChanges = useQuery(heroChangesOptions(coming?.id ?? "", locale))
   const unsaved = useUnsavedForms(FORM)
   const { warnings, ...filter } = readHeroListLocation(params)
   const warned = useQuery({
@@ -50,15 +53,19 @@ export function useHeroList(search: string) {
             locale,
             published: published.data,
             changes: changes.data,
+            comingChanges: comingChanges.data,
+            isLater: order?.isLater,
             unsaved: unsaved.map((form) => form.slice(FORM.length)),
           })
         : NO_ROWS,
-    [heroes.data, overview.data, locale, published.data, changes.data, unsaved],
+    [heroes.data, overview.data, locale, published.data, changes.data, comingChanges.data, order, unsaved],
   )
   const reads = [heroes, overview, ...(warnings ? [warned] : [])]
   const failed = reads.find((read) => read.isLoadingError)
   return {
     rows,
+    /** The patch still to come, such as the one on the test server. */
+    coming,
     shown: filterHeroRows(rows, { ...filter, warned: warnings ? warned.data : undefined }, search),
     counts: countScopes(rows),
     scope: filter.scope,

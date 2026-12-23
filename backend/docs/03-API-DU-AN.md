@@ -1530,7 +1530,7 @@ Caller upload trực tiếp object storage bằng `method`, gửi **đúng** `he
 
 Không xem request content type là trusted final MIME; đây chỉ là bước lọc sớm:
 
-- `contentType` ngoài PNG/JPEG/WebP → `422 INVALID_MEDIA_OBJECT`, `context.reason = UNSUPPORTED_FORMAT`, `errors[0].path = contentType`.
+- `contentType` ngoài PNG/JPEG/WebP, hoặc `video/mp4` trên asset không phải `TERM_CLIP` (ADR-070) → `422 INVALID_MEDIA_OBJECT`, `context.reason = UNSUPPORTED_FORMAT`, `errors[0].path = contentType`.
 - `sizeBytes` vượt giới hạn → `422 INVALID_MEDIA_OBJECT`, `context.reason = TOO_LARGE`, `context.maxBytes`.
 - Asset không `ACTIVE` → `409 MEDIA_ASSET_NOT_ACTIVE`.
 
@@ -1565,7 +1565,8 @@ Backend:
    `/media/{assetId}/{versionId}/w{width}.webp`. Bản không bao giờ rộng hơn ảnh gốc: bề rộng từ cỡ ảnh trở lên là ảnh ở cỡ
    gốc (WebP gốc giữ nguyên bytes; PNG/JPEG chuyển WebP nếu nhẹ hơn, không thì giữ bytes gốc). Ảnh không giải mã được ở
    máy chủ (JPEG CMYK, WebP động) thì mọi bề rộng là bytes gốc. Lỗi chỉ ghi log và ghi lên version, không ảnh hưởng
-   upload; worker thử lại sau. Wiki lấy ảnh đúng cỡ từ các bản này, không dùng Cloudflare Image Transformations.
+   upload; worker thử lại sau. Wiki lấy ảnh đúng cỡ từ các bản này, không dùng Cloudflare Image Transformations. Video
+   (`TERM_CLIP`) không có bản thu nhỏ.
 
 `200 OK`:
 
@@ -2246,36 +2247,39 @@ tướng rồi thứ tự ở trang tướng; hình dáng mặc định của t�
 GET /api/wiki/v1/heroes/{heroId}/skin-features?region=VN
 ```
 
-Công khai. Trả `{region, skins: [{skinKey, lines: [Line]}]}` theo `skinKey`, dòng theo thứ tự game hiện. `lines` rỗng
-nghĩa là đã xem trong game và trang phục không có mục hiệu ứng; trang phục chưa ghi thì không có mục. Tướng chưa xuất bản trả 404 `HERO_NOT_FOUND`; chỉ nhận `region`, tham số lạ hay mã thị
+Công khai. Trả `{region, skins: [{skinKey, lines: [Line], almostNone}]}` theo `skinKey`, dòng theo thứ tự game hiện. `lines` rỗng
+nghĩa là đã xem trong game và trang phục không có mục hiệu ứng; trang phục chưa ghi thì không có mục. `almostNone` là `true` thì trang hiện "Gần như không có hiệu ứng" phía trên
+các dòng. Tướng chưa xuất bản trả 404 `HERO_NOT_FOUND`; chỉ nhận `region`, tham số lạ hay mã thị
 trường sai trả 400.
 
 ```http
 GET /api/wiki/v1/admin/heroes/{heroId}/skin-features?region=VN
 ```
 
-Quyền `catalog:read`. Trả `{region, items: [Item]}`, `Item = {heroId, skinKey, lines: [Line], version, updatedAt}`.
+Quyền `catalog:read`. Trả `{region, items: [Item]}`, `Item = {heroId, skinKey, lines: [Line], almostNone, version,
+updatedAt}`.
 
 ```http
 PUT    /api/wiki/v1/admin/heroes/{heroId}/skin-features/{skinKey}?region=VN
 DELETE /api/wiki/v1/admin/heroes/{heroId}/skin-features/{skinKey}?region=VN&expectedVersion=N
 ```
 
-Quyền `hero:write`, có hiệu lực ngay. PUT nhận `{lines: [{kind?, text}], expectedVersion?}`, thay cả danh sách và trả
-`Item`: lần ghi đầu không gửi `expectedVersion`, lần sửa gửi đúng `version` đã đọc. DELETE trả 204.
+Quyền `hero:write`, có hiệu lực ngay. PUT nhận `{lines: [{kind?, text}], almostNone?, expectedVersion?}`, thay cả danh sách
+và trả `Item`: lần ghi đầu không gửi `expectedVersion`, lần sửa gửi đúng `version` đã đọc. DELETE trả 204.
 
 - 0–16 dòng, danh sách rỗng ghi rằng trong game trang phục không có mục hiệu ứng; `text` bỏ khoảng trắng hai đầu, gộp khoảng trắng liền nhau, dài 1–200 ký tự; sai trả 422
   `HERO_INVALID_CONTENT`. `region` phải là 2–16 chữ in hoa, sai trả 400 `INVALID_QUERY_PARAMETER` (cả ở các GET).
+- Không gửi `almostNone` thì giữ như đã ghi; gửi `true` với danh sách rỗng trả 422 `HERO_INVALID_CONTENT`.
 - Đã có danh sách mà không gửi hoặc gửi sai `expectedVersion` trả 409 `HERO_SKIN_FEATURES_CONFLICT`; chưa có mà gửi
   `expectedVersion`, hoặc DELETE danh sách chưa có, trả 404 `HERO_SKIN_FEATURES_NOT_FOUND`. Tướng không tồn tại trả 404
   `HERO_NOT_FOUND`; trang phục không thuộc tướng trả 404 `HERO_SKIN_NOT_FOUND`.
-- Audit `HERO_SKIN_FEATURES_SAVED` `{region, skinKey, lines}`, `HERO_SKIN_FEATURES_REMOVED`.
+- Audit `HERO_SKIN_FEATURES_SAVED` `{region, skinKey, lines, almostNone}`, `HERO_SKIN_FEATURES_REMOVED`.
 
 ```http
 POST /api/wiki/v1/admin/skin-features/import?region=VN
 ```
 
-Quyền `hero:write`. Nhận `{replace, skins: [{heroId, skinKey, lines}]}`, 1–500 trang phục của một thị trường, ghi
+Quyền `hero:write`. Nhận `{replace, skins: [{heroId, skinKey, lines, almostNone?}]}`, 1–500 trang phục của một thị trường, ghi
 trong một transaction; `lines` rỗng cũng là một danh sách, ghi rằng trang phục không có mục hiệu ứng. Danh sách chưa có thì tạo; giống hệt thì tính là không đổi; khác thì chỉ thay khi `replace` là
 `true`, nếu không thì bỏ qua. Trả `{created, updated, unchanged, skipped}`. Một trang phục xuất hiện hai lần trả 422;
 trang phục không có thật trả 404 và không ghi gì. Mỗi tướng có danh sách được ghi có một audit
@@ -3537,6 +3541,28 @@ không phân biệt hoa thường; các tùy chỉnh icon/hiển thị/nhận di
 Version cũ: `409 REFERENCE_VERSION_CONFLICT`; nội dung không hợp lệ:
 `422 REFERENCE_INVALID_SETTINGS`. GET kiểm tra whitelist query. Admin trả `Cache-Control: no-store`;
 public yêu cầu revalidate. Không tự ghi dữ liệu khi GET hoặc khi mở tab thử hiển thị.
+
+
+### Clip minh họa thuật ngữ — V123 (ADR-070)
+
+| Endpoint | Quyền | Kết quả |
+|---|---|---|
+| `GET /term-clips` | Công khai | `{items}`: clip của các thuật ngữ trang Thuật ngữ liệt kê, theo thứ tự của cấu hình; thuật ngữ không có clip, hoặc clip mất tệp, thì không có mục. Có `ETag` |
+| `PUT /admin/reference-terms/{key}/clip` | `hero:write` | Gắn hoặc thay clip, có hiệu lực ngay; trả mục vừa lưu |
+| `DELETE /admin/reference-terms/{key}/clip?expectedVersion=N` | `hero:write` | `204`; hai tệp vẫn còn trong Media, không còn nơi dùng |
+
+Một mục: `{referenceKey, video, still, speed, captions, version}`. `video` và `still` là tham chiếu ảnh như mọi API công khai
+(`assetId, semanticType, state, currentVersion{versionId,mimeType,width,height,url}`), không kèm nguồn. `speed` là tốc độ so
+với game: 1 là đúng tốc độ, 4 là tua nhanh 4 lần, 0,6 là phát chậm. `captions`: `[{locale, sides:[{title, detail?, value, unit?}]}]`;
+một `side` là clip một hình, hai `side` là clip so sánh, hình bên trái trước.
+
+Body của `PUT`: `{expectedVersion?, videoAssetId, stillAssetId, speed, captions}`; bỏ `expectedVersion` khi thuật ngữ chưa có
+clip. `title` tối đa 80 ký tự, `detail` 120, `value` 40, `unit` 80; `title` và `value` bắt buộc.
+
+- `404 REFERENCE_TERM_NOT_FOUND`: cấu hình không có thuật ngữ này. `404 REFERENCE_CLIP_NOT_FOUND`: xóa khi không có clip.
+- `409 REFERENCE_VERSION_CONFLICT`: clip đã đổi từ lúc đọc.
+- `422 REFERENCE_CLIP_INVALID`: tệp không dùng được hoặc sai loại (`videoAssetId` phải là MP4, `stillAssetId` phải là ảnh, cả
+  hai loại `TERM_CLIP`), một locale có hai chú thích, hoặc các locale không cùng số `sides`.
 
 
 ### Bổ sung nhóm tham chiếu — V030

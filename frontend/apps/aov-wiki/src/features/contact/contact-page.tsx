@@ -68,7 +68,7 @@ export function ContactPage() {
     <>
       <WikiHeader />
       <main id="main" tabIndex={-1} className="wiki-contact-page">
-        <CatalogHeading title={title} lead={lead} compact />
+        <CatalogHeading title={title} lead={lead} compact share={false} />
         <div className="wiki-contact-body">
           {hasImage && (
             <p className="wiki-contact-note">

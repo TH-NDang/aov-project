@@ -1,0 +1,16 @@
+/* The day beside an official link: quiet while the page opens, a warning once it does not. */
+.wiki-link-day,
+.wiki-link-broken {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-link-day {
+  color: var(--aov-muted);
+}
+.wiki-link-broken {
+  color: var(--aov-warning);
+}

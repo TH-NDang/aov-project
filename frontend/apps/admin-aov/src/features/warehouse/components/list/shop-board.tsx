@@ -6,6 +6,7 @@ import { Button } from "@aov/ui/components/button"
 import { recipeConnectionError } from "@aov/ui/lib/item-graph"
 import type { ItemContent } from "@aov/ui/lib/warehouse-content"
 import { DraftBar } from "@/components/draft-bar"
+import { Segmented } from "@/components/segmented"
 import { errorMessage } from "@/lib/api/errors"
 import { DraftReasonSelect } from "../../../publishing/components/workspace/draft-reason-select"
 import type { Armory } from "../../api/use-armory"
@@ -33,19 +34,24 @@ export function ShopBoard({
   narrowed: boolean
   onBack: () => void
 }) {
-  const { metadata: categories, locale, rows, groups } = armory
+  const { metadata: categories, locale, rows, groups, coming, ahead } = armory
   const [params, setParams] = useSearchParams()
   const from = useLocation().state as { focus?: string } | null
   const [focus, setFocus] = useState<string | null>(from?.focus ?? null)
   const [extraRows, setExtraRows] = useState(0)
   const asked = params.get("group")
   const category = categories.some(({ code }) => code === asked) ? asked! : (categories[0]?.code ?? "")
-  const items = rows.map((row) => row.entry)
+  // What a patch took out of the game keeps its old place on record, but is not on the board any more.
+  const sold = rows.filter((row) => !row.removed)
+  const items = sold.map(({ entry, coming: change }) =>
+    ahead && change ? { ...entry, changeKinds: change.kinds } : entry,
+  )
   const open = (id: string) =>
     setParams((now) => armoryLink(now, { item: id, view: "" }), { state: { fromList: true } })
   const change = (id: string, next: (content: ItemContent) => Partial<ItemContent>) => {
-    const item = items.find((entry) => entry.id === id)
-    if (item) edits.step(item, { ...item.content, ...next(item.content) })
+    const row = sold.find(({ entry }) => entry.id === id)
+    if (row?.locked) return void toast.error(`${row.name} đang được sửa ở ${ahead ? "bản đang chơi" : "bản tới"}.`)
+    if (row) edits.step(row.entry, { ...row.entry.content, ...next(row.entry.content) })
   }
 
   function connect(part: string, whole: string) {
@@ -73,7 +79,20 @@ export function ShopBoard({
           <ArrowLeft />
         </Button>
         <h2 className="type-label">Bảng cửa hàng</h2>
-        <div className="ml-auto flex items-center gap-1.5">
+        {coming && (
+          <Segmented
+            label="Bản đang xem"
+            value={ahead ? "coming" : "live"}
+            options={[
+              ["live", "Đang chơi"],
+              ["coming", coming.tab],
+            ]}
+            onChange={(next) =>
+              setParams((now) => armoryLink(now, { patch: next === "coming" ? coming.id : "" }), { replace: true })
+            }
+          />
+        )}
+        <div className="shb-tools">
           {editable && (
             <Button type="button" variant="outline" size="sm" onClick={() => setExtraRows((count) => count + 2)}>
               <Rows3 /> Thêm hàng

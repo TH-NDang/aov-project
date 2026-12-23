@@ -11,6 +11,7 @@ import { FeedbackDialog } from "./feedback-dialog"
 import type { HeroMedia } from "../lib/hero-api"
 import { SkinAcquisitionText } from "./hero-shop"
 import { SkinFeatureLines } from "./skin-features"
+import { OutdatedNotice } from "./videos/outdated-mark"
 import { SkinVideoList, useSkinVideos } from "./videos/subject-videos"
 import { VideoPlayer } from "./videos/video-player"
 import type { SkinBadge, SkinEntry } from "../lib/skin-api"
@@ -218,6 +219,9 @@ export function SkinPreview({
   const oneHero = list.every((entry) => entry.heroId === skin?.heroId)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   const skinVideos = useSkinVideos(skin)
+  // On a phone the list and its notice are a scroll away from the player; on a wide screen they stand beside it.
+  const wide = usePageLayout() === "wide"
+  const outdated = !wide && skinVideos.playing ? skinVideos.outdated(skinVideos.playing) : null
   const passReward = useSkinPassReward(skin)
   const [shown, setShown] = useState<{ skin: string; media?: HeroMedia }>()
   const reportShown = useCallback((media: HeroMedia | undefined) => setShown({ skin: current, media }), [current])
@@ -228,7 +232,6 @@ export function SkinPreview({
     .map((source) => source.ownerName?.trim() || source.label.trim())
     .find(Boolean)
 
-  const wide = usePageLayout() === "wide"
   const rail = useDragScroll<HTMLDivElement>("horizontal")
 
   // The open viewer is an entry of its own in the history, so the back button or gesture closes it.
@@ -421,6 +424,7 @@ export function SkinPreview({
               </div>
             )}
             <div className="wiki-skin-preview-info">
+              {outdated && <OutdatedNotice reason={outdated} />}
               <div className="wiki-edit-heading wiki-skin-preview-heading">
                 <div className="wiki-skin-preview-title">
                   <DialogTitle>{skin.name}</DialogTitle>
@@ -531,6 +535,7 @@ export function SkinPreview({
               )}
               <SkinVideoList
                 videos={skinVideos.videos}
+                outdated={skinVideos.outdated}
                 playing={skinVideos.playing}
                 onPlay={(video) => {
                   skinVideos.play(video)

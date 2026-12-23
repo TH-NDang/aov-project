@@ -4,6 +4,7 @@ import com.wikiaov.community.platform.ApiException;
 import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.tournament.internal.application.TournamentErrorCode;
 import com.wikiaov.community.tournament.internal.application.TournamentErrors;
+import com.wikiaov.community.tournament.internal.application.TournamentViews.RecordingDue;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.TournamentRecording;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.View;
 import com.wikiaov.community.tournament.internal.archive.application.RecordLifecycleViews.Action;
@@ -79,7 +80,10 @@ public class GameRecords {
         return games.recording().stream()
                 .map(row -> new TournamentRecording(row.getTournamentId(), row.getGames(), row.getMissing(),
                         row.getPublished(), row.getChanged(), row.getResult(), row.getPicks(), row.getPlayers(),
-                        row.getMvp(), row.getSpells(), row.getEnchantments(), row.getArcana(), row.getItems()))
+                        row.getMvp(), row.getSpells(), row.getEnchantments(), row.getArcana(), row.getItems(),
+                        new RecordingDue(row.getDueResult(), row.getDuePicks(), row.getDuePlayers(), row.getDueMvp(),
+                                row.getDueSpells(), row.getDueEnchantments(), row.getDueArcana(),
+                                row.getDueItems())))
                 .toList();
     }
 

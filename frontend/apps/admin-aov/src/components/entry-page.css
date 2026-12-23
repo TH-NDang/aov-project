@@ -40,6 +40,11 @@
   white-space: nowrap;
 }
 
+.etp-strip {
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1.5rem;
+}
+
 .etp-notice {
   display: flex;
   flex-wrap: wrap;
@@ -70,6 +75,7 @@
     padding: 1rem;
   }
 
+  .etp-strip,
   .etp-notice {
     padding-inline: 1rem;
   }

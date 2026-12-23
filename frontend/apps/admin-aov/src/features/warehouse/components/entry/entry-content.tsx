@@ -31,6 +31,8 @@ import { WarehouseStatsEditor } from "./warehouse-stats-editor"
 interface EntryContentProps<K extends WarehouseKind> {
   armory: Armory<K>
   entry: ArmoryEntry<K>
+  /** The same entry as players have it now, where the one shown is of a later patch: what differs stands beside it. */
+  before?: WarehouseContents[K]
   name: string
   /** The part open for editing; one at a time. */
   part: ArmoryPart | null
@@ -46,7 +48,7 @@ interface EntryContentProps<K extends WarehouseKind> {
 
 /** What an entry is: its picture and facts, then its parts, those read most often on the left. */
 export function EntryContent<K extends WarehouseKind>(props: EntryContentProps<K>) {
-  const { armory, entry, name, part, onPart, onChange } = props
+  const { armory, entry, before, name, part, onPart, onChange } = props
   const { kind } = armory
   const { content } = entry
   // A draft that only translates keeps everything but its words as published.
@@ -81,7 +83,13 @@ export function EntryContent<K extends WarehouseKind>(props: EntryContentProps<K
         />
         <div className="min-w-0 flex-1">
           <EntryPart name="Phân loại" {...partProps("details")} form={() => detailsForm(parts)}>
-            <EntryFacts kind={kind} content={content} metadata={armory.metadata} locale={armory.locale} />
+            <EntryFacts
+              kind={kind}
+              content={content}
+              before={before}
+              metadata={armory.metadata}
+              locale={armory.locale}
+            />
           </EntryPart>
         </div>
       </div>
@@ -130,7 +138,7 @@ function detailsForm({ armory, entry, change, unsaved }: PartProps) {
   )
 }
 
-function itemParts({ armory, entry, change, partProps }: PartProps): { main: ReactNode; side: ReactNode } {
+function itemParts({ armory, entry, before, change, partProps }: PartProps): { main: ReactNode; side: ReactNode } {
   const { metadata: categories, locale } = armory
   const content = entry.content as ItemContent
   const items = armory.rows.map((row) => row.entry as ArmoryEntry<"items">)
@@ -138,7 +146,7 @@ function itemParts({ armory, entry, change, partProps }: PartProps): { main: Rea
   return {
     main: (
       <EntryPart title="Chỉ số" {...partProps("stats")} form={() => <ItemStatsForm {...form} items={items} />}>
-        <ItemStatsView content={content} locale={locale} />
+        <ItemStatsView content={content} before={before as ItemContent | undefined} locale={locale} />
       </EntryPart>
     ),
     side: (
@@ -192,7 +200,7 @@ function Recipe({
 }
 
 function secondaryParts(props: PartProps): { main: ReactNode; side: ReactNode } {
-  const { armory, entry, change, partProps, language } = props
+  const { armory, entry, before, change, partProps, language } = props
   const { kind, metadata: branches, locale } = armory
   const content = entry.content as SecondaryContent
   const view = { kind: kind as "arcana" | "spells", content: content as never, branches, locale }
@@ -211,7 +219,7 @@ function secondaryParts(props: PartProps): { main: ReactNode; side: ReactNode } 
             />
           )}
         >
-          <SecondaryAttributes {...view} part="stats" />
+          <SecondaryAttributes {...view} before={before as SecondaryContent | undefined} part="stats" />
         </EntryPart>
       ),
       side: null,

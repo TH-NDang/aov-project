@@ -1,26 +1,38 @@
 import { useEffect, useRef, type KeyboardEvent } from "react"
 import { FilePenLine } from "lucide-react"
 import { useSearchParams } from "react-router"
-import { FilterTab, FilterTabs } from "@aov/ui/components/filter-tabs"
 import { changeKindLabel } from "@aov/ui/lib/change-kinds"
 import { HeroLine } from "@/components/hero-line"
 import { EmptyState, ErrorState, LoadingState } from "@/components/query-state"
+import { ListScopes } from "@/components/list-scopes"
 import { SearchField } from "@/components/search-field"
 import { ROLES } from "@/lib/hero-types"
 import type { useHeroList } from "../../api/use-hero-list"
-import type { HeroListRow } from "../../model/hero-list"
-import { heroPageLocation, patchHeroLocation, switchHeroLocation, type HeroScope } from "../../model/hero-location"
+import { groupHeroRows, type HeroListRow } from "../../model/hero-list"
+import {
+  HERO_SCOPES,
+  heroPageLocation,
+  patchHeroLocation,
+  switchHeroLocation,
+  type HeroScope,
+} from "../../model/hero-location"
 import { HeroListFilters } from "./hero-list-filters"
 import "./hero-list.css"
 
-const SCOPES: Record<HeroScope, string> = { all: "Tất cả", patch: "Patch này", editing: "Đang sửa" }
+const SCOPES: Record<HeroScope, string> = {
+  all: "Tất cả",
+  patch: "Patch này",
+  coming: "Bản tới",
+  editing: "Đang sửa",
+}
 const EMPTY: Record<HeroScope, string> = {
   all: "Không có tướng nào",
   patch: "Patch này chưa đổi tướng nào",
+  coming: "Chưa ghi tướng nào cho bản tới",
   editing: "Không có tướng nào đang sửa",
 }
 
-/** The heroes to work on: found by name, by what the patch in play changed, or by what is still being edited. */
+/** The heroes to work on: found by name, by what a patch changes, or by what is still being edited. */
 export function HeroList({
   list,
   current,
@@ -33,8 +45,11 @@ export function HeroList({
   onSearch: (search: string) => void
 }) {
   const [params, setParams] = useSearchParams()
-  const { shown, scope } = list
-  const rows = useRef<HTMLUListElement>(null)
+  const { shown, scope, coming, counts } = list
+  const hasComing = counts.coming > 0 || scope === "coming"
+  const groups = groupHeroRows(shown, scope)
+  const order = groups.flatMap((group) => group.rows)
+  const rows = useRef<HTMLDivElement>(null)
   const rowOf = (id?: string) =>
     [...(rows.current?.querySelectorAll<HTMLElement>("[data-hero]") ?? [])].find((row) => row.dataset.hero === id)
 
@@ -48,8 +63,8 @@ export function HeroList({
   const step = (event: KeyboardEvent) => {
     const by = { ArrowDown: 1, ArrowUp: -1 }[event.key]
     if (!by || event.ctrlKey || event.metaKey || event.altKey) return
-    const at = shown.findIndex((row) => row.id === (event.target as HTMLElement).dataset.hero)
-    const row = rowOf(shown[at < 0 ? 0 : at + by]?.id)
+    const at = order.findIndex((row) => row.id === (event.target as HTMLElement).dataset.hero)
+    const row = rowOf(order[at < 0 ? 0 : at + by]?.id)
     event.preventDefault()
     row?.focus()
     if (current) row?.click()
@@ -70,20 +85,19 @@ export function HeroList({
           />
           <HeroListFilters />
         </div>
-        <FilterTabs label="Nhóm tướng" className="hls-scopes">
-          {(Object.keys(SCOPES) as HeroScope[]).map((key) => (
-            <FilterTab
-              key={key}
-              active={key === scope}
-              count={key === "all" ? undefined : list.counts[key]}
-              onClick={() =>
-                setParams((now) => patchHeroLocation(now, { list: key === "all" ? "" : key }), { replace: true })
-              }
-            >
-              {SCOPES[key]}
-            </FilterTab>
-          ))}
-        </FilterTabs>
+        <ListScopes
+          label="Nhóm tướng"
+          scopes={HERO_SCOPES.filter((key) => key !== "coming" || hasComing).map((key) => ({
+            key,
+            label: (key === "coming" && coming?.tab) || SCOPES[key],
+            count: key === "all" || list.pending ? undefined : counts[key],
+            icon: key === "editing" && hasComing && <FilePenLine aria-hidden />,
+          }))}
+          value={scope}
+          onChange={(key) =>
+            setParams((now) => patchHeroLocation(now, { list: key === "all" ? "" : key }), { replace: true })
+          }
+        />
       </div>
       {list.error ? (
         <ErrorState className="hls-state" error={list.error} onRetry={list.retry} />
@@ -92,33 +106,47 @@ export function HeroList({
       ) : (
         !shown.length && <EmptyState className="hls-state">{search ? EMPTY.all : EMPTY[scope]}</EmptyState>
       )}
-      <ul ref={rows} className="hls-rows" onKeyDown={step}>
-        {shown.map((row) => (
-          <li key={row.id}>
-            <HeroLine
-              to={heroPageLocation(row.id, switchHeroLocation(params))}
-              data-hero={row.id}
-              current={row.id === current}
-              faceUrl={row.headUrl}
-              name={row.name}
-              note={note(row, scope)}
-            >
-              <Mark row={row} />
-            </HeroLine>
-          </li>
+      <div ref={rows} onKeyDown={step}>
+        {groups.map((group) => (
+          <section key={group.key} aria-label={group.label || undefined}>
+            {group.label && (
+              <h2 className="hls-group type-label">
+                {group.label}
+                <span className="type-meta tabular-nums">{group.rows.length}</span>
+              </h2>
+            )}
+            <ul className="hls-rows">
+              {group.rows.map((row) => (
+                <li key={row.id}>
+                  <HeroLine
+                    to={heroPageLocation(row.id, switchHeroLocation(params))}
+                    data-hero={row.id}
+                    current={row.id === current}
+                    faceUrl={row.headUrl}
+                    name={row.name}
+                    note={note(row, list)}
+                  >
+                    <Mark row={row} />
+                  </HeroLine>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
+      </div>
     </>
   )
 }
 
 /** The line under a name says why the hero is in the group being read. */
-function note(row: HeroListRow, scope: HeroScope) {
+function note(row: HeroListRow, { scope, coming }: ReturnType<typeof useHeroList>) {
   if (scope === "patch" && row.changed) return changeKindLabel(row.changed, "vi-VN")
+  if (scope === "coming" && row.coming?.summary) return row.coming.summary
   if (scope === "editing") {
     if (!row.draft) return "Chưa lưu lên máy chủ"
     return row.draft.missing ? `Còn thiếu ${row.draft.missing} mục` : "Sẵn sàng xuất bản"
   }
+  if (row.onlyComing) return `Chỉ có ở ${coming?.noun ?? "bản tới"}`
   if (!row.published) return "Chưa xuất bản"
   return row.roles.map((role) => ROLES[role]).join(", ")
 }

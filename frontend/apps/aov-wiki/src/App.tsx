@@ -45,6 +45,7 @@ const pages = {
   ranked: pageFile(() => import("./features/ranked/ranked-page"), "RankedPage"),
   battlePass: pageFile(() => import("./features/battle-pass/battle-pass-page"), "BattlePassPage"),
   settings: pageFile(() => import("./features/settings/settings-page"), "SettingsPage"),
+  officialLinks: pageFile(() => import("./features/official-links/official-links-page"), "OfficialLinksPage"),
   account: pageFile(() => import("./features/account/account-settings-page"), "AccountSettingsPage"),
 }
 
@@ -66,6 +67,7 @@ const PAGES_AHEAD: readonly (readonly [string, PageFile])[] = [
   ["/updates", pages.updates],
   ["/updates/test-server", pages.testServer],
   ["/updates/:patchCode", pages.patch],
+  ["/official-links/*", pages.officialLinks],
   ["/account", pages.account],
 ]
 
@@ -142,6 +144,14 @@ export default function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route
+              path="/official-links/:market?"
+              element={
+                <Suspense fallback={<WikiHeader />}>
+                  <OnDemandPage file={pages.officialLinks} />
+                </Suspense>
+              }
+            />
             <Route path="/auth/callback" element={<WikiLoginCallback />} />
             <Route
               path="/account"

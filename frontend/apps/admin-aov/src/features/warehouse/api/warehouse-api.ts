@@ -13,14 +13,8 @@ export const warehouseKeys = {
   metadata: (kind: "items" | "enchantments") => ["warehouse", "metadata", kind] as const,
   drafts: (kind: WarehouseKind, rulesetId: string, locale: string) =>
     ["warehouse", kind, rulesetId, locale, "drafts"] as const,
-  scope: (
-    kind: WarehouseKind,
-    rulesetId: string,
-    locale: string,
-    seasonId: string | undefined,
-    variantId: string | undefined,
-    showAll: boolean,
-  ) => ["warehouse", kind, rulesetId, locale, "scope", seasonId, variantId, showAll] as const,
+  inForce: (kind: WarehouseKind, rulesetId: string, locale: string, patchId: string) =>
+    ["warehouse", kind, rulesetId, locale, "patch", patchId] as const,
   changes: (kind: string, rulesetId: string, locale: string) =>
     ["warehouse", "changes", kind, rulesetId, locale] as const,
   history: (kind: string, entryId: string) => ["warehouse", "history", kind, entryId] as const,
@@ -31,10 +25,19 @@ export const warehouseKeys = {
 export function invalidateWarehouseCatalogs(client: QueryClient) {
   return Promise.all([client.invalidateQueries({ queryKey: warehouseKeys.all }), invalidateReferenceCatalog(client)])
 }
-/** Puts a version the server just returned in the place of the one the catalogs hold, until they are read again. */
+/**
+ * Puts a version the server just returned in the place of itself, or of the one it was made from, until the catalog is
+ * read again. A version of the patch in play leaves the one a later patch holds alone.
+ */
 export function storeWarehouseEntry(client: QueryClient, kind: WarehouseKind, entry: WarehouseEntry) {
-  client.setQueriesData<WarehouseEntry[]>({ queryKey: warehouseKeys.ruleset(kind, entry.revision.rulesetId) }, (rows) =>
-    rows?.map((row) => (row.id === entry.id ? entry : row)),
+  const { id, sourceRevisionId, rulesetId } = entry.revision
+  const catalogKey = warehouseKeys.catalog(kind, rulesetId, "").length
+  client.setQueriesData<WarehouseEntry[]>(
+    {
+      queryKey: warehouseKeys.ruleset(kind, rulesetId),
+      predicate: ({ queryKey }) => queryKey.length === catalogKey,
+    },
+    (rows) => rows?.map((row) => ([id, sourceRevisionId].includes(row.revision.id) ? entry : row)),
   )
 }
 export interface WarehouseScope {
@@ -174,6 +177,7 @@ export function createWarehouseApi(request: Request = backendRequest) {
   }
 }
 export const warehouseApi = createWarehouseApi()
+/** Every entry at its newest version, which may be one of a patch that is not live yet: see `useCatalogVersions`. */
 export function useWarehouseCatalog<K extends WarehouseKind>(kind: K, rulesetId: string, locale: string) {
   return useQuery({
     queryKey: warehouseKeys.catalog(kind, rulesetId, locale),

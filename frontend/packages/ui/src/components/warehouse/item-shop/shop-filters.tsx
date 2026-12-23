@@ -1,6 +1,5 @@
-import type { CSSProperties, ReactNode } from "react"
-import { ImageOff, LayoutGrid } from "lucide-react"
-import { itemCategoryTone } from "@aov/ui/components/item-category-icons"
+import type { ReactNode } from "react"
+import { ImageOff } from "lucide-react"
 import { cn } from "@aov/ui/lib/utils"
 import { warehouseText, type WarehouseMetadata } from "@aov/ui/lib/warehouse-content"
 import { Button } from "@aov/ui/components/button"
@@ -10,8 +9,8 @@ import { ItemCategoryIcon } from "../item-category-icon"
 import type { Entry } from "./shop-geometry"
 
 /**
- * The item groups as tabs, each with how many items it holds (of those a search leaves). The list adds a first tab
- * for every group at once; the board always shows one group.
+ * The item groups as tabs, each with how many items it holds (of those a search leaves). They are drawn in the colour
+ * of the text alone: the board under them already has the colours of the game.
  */
 function ShopCategoryTabs({
   categories,
@@ -19,68 +18,43 @@ function ShopCategoryTabs({
   category,
   searching,
   count,
-  allTab,
   onCategory,
 }: {
   categories: WarehouseMetadata[]
   locale: string
-  /** The chosen group; empty for every group, when there is a tab for that. */
   category: string
   searching: boolean
-  /** How many items a group holds, or, for null, all the groups together. */
-  count: (code: string | null) => number
-  /** Adds a first tab that shows every group, chosen when `category` is empty. */
-  allTab?: boolean
+  count: (code: string) => number
   onCategory: (code: string) => void
 }) {
   const t = useWarehouseText()
-  function tab(code: string, label: ReactNode, tone?: string) {
-    const total = count(code || null)
-    const active = category === code
-    return (
-      <FilterTab
-        key={code || "all"}
-        active={active}
-        count={total}
-        title={
-          searching
-            ? t(`${total} món khớp tìm kiếm`, `${total} ${total === 1 ? "item matches" : "items match"} the search`)
-            : undefined
-        }
-        // The chosen group is underlined in its own colour, or in the page's edge colour where it sets
-        // --warehouse-edge (the Wiki draws every edge grey).
-        style={{ "--tab-tone": tone ?? "var(--primary)" } as CSSProperties}
-        className={cn(
-          "[&_svg]:size-5",
-          active && "shadow-[inset_0_-2px_0_var(--warehouse-edge,var(--tab-tone))]",
-          searching && !total && !active && "opacity-50",
-        )}
-        onClick={() => onCategory(code)}
-      >
-        {label}
-      </FilterTab>
-    )
-  }
   return (
-    <FilterTabs label={t("Nhóm trang bị", "Item categories")}>
-      {allTab &&
-        tab(
-          "",
-          <>
-            <LayoutGrid aria-hidden />
-            {t("Tất cả", "All")}
-          </>,
-        )}
-      {categories.map((group) =>
-        tab(
-          group.code,
-          <>
-            <ItemCategoryIcon category={group} />
+    <FilterTabs label={t("Nhóm trang bị", "Item categories")} className="p-0">
+      {categories.map((group) => {
+        const total = count(group.code)
+        const active = category === group.code
+        return (
+          <FilterTab
+            key={group.code}
+            active={active}
+            count={total}
+            title={
+              searching
+                ? t(`${total} món khớp tìm kiếm`, `${total} ${total === 1 ? "item matches" : "items match"} the search`)
+                : undefined
+            }
+            className={cn(
+              "h-10 rounded-none bg-transparent shadow-none hover:bg-transparent [&_svg]:size-5",
+              active && "tab-line",
+              searching && !total && !active && "opacity-50",
+            )}
+            onClick={() => onCategory(group.code)}
+          >
+            <ItemCategoryIcon category={group} plain />
             {warehouseText(group.translations, locale)?.name || group.code}
-          </>,
-          itemCategoryTone(group.code),
-        ),
-      )}
+          </FilterTab>
+        )
+      })}
     </FilterTabs>
   )
 }
@@ -139,7 +113,7 @@ export function ShopFilters({
         <Button
           variant="ghost"
           size="sm"
-          className="h-8 gap-1.5 text-amber-700 dark:text-amber-300"
+          className="h-8 gap-1.5 text-muted-foreground"
           title={t("Mở món đầu tiên chưa có biểu tượng", "Open the first item without an icon")}
           onClick={() => onSelect(missingIcons[0].id)}
         >

@@ -9,6 +9,11 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 
 - Mỗi màu dùng `light-dark()`, nên tự theo `color-scheme` mà từng app đang đặt: Wiki luôn tối, Stream và Admin theo lựa
   chọn của người xem hoặc hệ thống. Không viết lại bảng màu cho chế độ tối.
+- Tiện ích hoặc trình duyệt tự làm tối trang tô lại nền sáng theo cách riêng, làm mất đường kẻ, nền nút và màu logo.
+  Khi giao diện sáng mà chữ của trang bị đổi thành sáng, Stream và Admin tự chuyển sang giao diện tối của mình
+  (`@aov/ui/lib/forced-dark`), không cần biết tiện ích nào, rồi đặt thẻ `darkreader-lock` để Dark Reader đứng ngoài;
+  sau đó nút đổi giao diện của trang quyết định. Wiki luôn tối nên có sẵn thẻ này trong `index.html`. Không chỉnh từng
+  màu cho hợp một tiện ích.
 - Màu nhấn là `--aov-accent`: vàng trên Wiki và Admin; Stream dùng oải hương dịu của lông cú (xanh tím đậm ở giao diện
   sáng); vàng mắt cú chỉ còn trong logo. Mỗi màn hình chỉ nên có một nút chính dùng màu này; trên Stream nút chính là
   màu mực (`--hub-action`), xem bên dưới.
@@ -253,7 +258,7 @@ chọn viền vàng và không có quầng sáng; Stream và Admin giữ viền 
 của loại, nên ảnh lưu kèm nền (phụ trợ trên nền trắng hay khung vuông tối) không lộ góc. Ô trống là ổ viền xám (`empty`),
 ô đang chọn sáng viền (`lit`). Nơi dùng chỉ đặt cỡ; đừng vẽ thêm viền, nền hay bo góc quanh ảnh.
 
-Nhóm trang bị trong cửa hàng, khi nhóm chưa có ảnh tải lên, dùng icon nét của Lucide tô theo màu riêng của nhóm (token trạng thái), qua `ItemCategoryArtwork`.
+Nhóm trang bị trong cửa hàng, khi nhóm chưa có ảnh tải lên, dùng icon nét của Lucide tô theo màu riêng của nhóm (token trạng thái), qua `ItemCategoryArtwork`. Admin vẽ icon này theo màu chữ bên cạnh (`plain`), không dùng màu nhóm (chủ dự án, 23/12/2026).
 
 Chỉ số của trang bị (bộ lọc, thẻ và hàng trang bị) dùng một bộ icon nét Lucide riêng, `ItemStatIcon` trong `components/warehouse/item-stat-icons.tsx`, theo nhóm chỉ số của `ITEM_STAT_FILTERS`; màu của mỗi nhóm do trang đặt qua `data-stat`.
 

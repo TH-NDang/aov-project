@@ -1,30 +1,31 @@
 import { localeText } from "@aov/ui/lib/locale-text"
-import { useEffect, useMemo, useRef, type CSSProperties } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Link, useParams } from "react-router"
-import { EntityRichText } from "@aov/ui/components/entity-rich-text"
-import { termArt } from "@aov/ui/components/gameplay-icons"
-import { createEntityIndex, defaultEntityColor, referenceTranslation } from "@aov/ui/lib/entity-rich-text"
+import { useParams } from "react-router"
+import { createEntityIndex, referenceTranslation } from "@aov/ui/lib/entity-rich-text"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { CatalogHeading } from "../../layout/catalog-heading"
 import { inWikiGlossary, wikiReferencesQuery } from "../../lib/wiki-references"
 import { notFoundMeta, termMeta } from "../../lib/seo/page-meta"
 import { usePageHead } from "../../lib/seo/use-page-head"
 import "./terms.css"
-import { TERM_ITEM_FILTERS } from "@aov/ui/lib/hero-stat-terms"
-import { warehousePath } from "../../lib/wiki-catalog"
-import { lastRowShare, readsInParts, readsWide } from "@aov/ui/lib/term-layout"
-import { FeedbackDialog } from "../../components/feedback-dialog"
+import { readsWide } from "@aov/ui/lib/term-layout"
 import { SECTION_NAMES } from "../../lib/wiki-sections"
+import { clipsByTerm } from "./term-clip-model"
+import { termClipsQuery } from "./term-clips-api"
+import { TermCard } from "./term-card"
 
 /** The public glossary. Term mentions anywhere in the wiki link to /terms/{id}. */
 export function TermsPage() {
   const scope = useWikiContext()
-  const { locale, href } = scope
+  const { locale } = scope
   const t = localeText(locale)
   const text = useWikiText()
   const { termId } = useParams()
   const references = useQuery(wikiReferencesQuery(scope))
+  // The clips illustrate the terms: when they cannot be had, the page shows the explanations without them.
+  const clips = useQuery(termClipsQuery())
+  const pictured = useMemo(() => clipsByTerm(clips.data, locale), [clips.data, locale])
   const settings = references.data
   const fallback = settings?.fallbackLocale ?? "vi-VN"
   const index = useMemo(
@@ -45,7 +46,7 @@ export function TermsPage() {
         ),
     [settings, locale, fallback],
   )
-  // Short terms come first; the styles need their number to fill the last row of the grid instead of leaving one alone.
+  // Short terms come first, two to a row; the last one of an odd number takes its row alone.
   const short = terms.filter(({ wide }) => !wide).length
   const target = useRef<HTMLLIElement>(null)
   const known = !termId || terms.some(({ entity }) => entity.id === termId)
@@ -58,17 +59,17 @@ export function TermsPage() {
         : null,
   )
   useEffect(() => {
-    if (!termId || !terms.length) return
+    if (!termId || !terms.length || clips.isPending) return
     // The app returns to the top of the page on every new address after this runs; the term is shown once it has.
     const frame = requestAnimationFrame(() => target.current?.scrollIntoView({ block: "center" }))
     return () => cancelAnimationFrame(frame)
-  }, [termId, terms.length])
+  }, [termId, terms.length, clips.isPending])
 
   return (
     <>
       <CatalogHeading title={text(...SECTION_NAMES.terms)} count={terms.length || undefined} />
 
-      {references.isPending ? (
+      {references.isPending || clips.isPending ? (
         <>
           <p className="sr-only" role="status">
             {t("Đang tải…", "Loading…")}
@@ -98,80 +99,19 @@ export function TermsPage() {
           )}
           {terms.length ? (
             <ul className="wiki-terms-list">
-              {terms.map(({ entity, translation, wide }, position) => {
-                const current = entity.id === termId
-                const color = entity.display?.color ?? defaultEntityColor(entity)
-                const Art = termArt(entity)
-                const share = wide ? undefined : lastRowShare(short, short - position)
-                return (
-                  <li
-                    key={entity.id}
-                    id={`term-${entity.id}`}
-                    ref={current ? target : undefined}
-                    data-wide={wide ? "" : undefined}
-                    data-parts={wide && readsInParts(translation.description) ? "" : undefined}
-                    data-two={share?.two}
-                    data-three={share?.three}
-                  >
-                    <article
-                      className="wiki-term"
-                      aria-current={current ? "true" : undefined}
-                      style={color ? ({ "--term-color": color } as CSSProperties) : undefined}
-                    >
-                      <Art size={40} className="wiki-term-art" />
-                      {/* The page already shows every term, so the name is a heading, not a link to its own card. */}
-                      <div className="wiki-term-head">
-                        <h2>{translation.name}</h2>
-                        <span className="wiki-term-edit">
-                          <FeedbackDialog
-                            target={[text(...SECTION_NAMES.terms), translation.name]}
-                            identity={`terms/${entity.id}`}
-                            fields={[
-                              {
-                                label: text("Giải thích", "Explanation"),
-                                value: translation.description,
-                                multiline: true,
-                              },
-                              { label: text("Tên thuật ngữ", "Term name"), value: translation.name },
-                              { label: text("Tên gọi khác", "Other names"), value: translation.aliases.join(", ") },
-                            ]}
-                          />
-                        </span>
-                        {translation.aliases.length > 0 && (
-                          <p className="wiki-term-aliases">
-                            {text("Còn gọi là", "Also called")} {translation.aliases.join(", ")}
-                          </p>
-                        )}
-                      </div>
-                      <div className="wiki-term-body">
-                        {translation.description ? (
-                          <EntityRichText
-                            text={translation.description}
-                            index={index}
-                            locale={locale}
-                            fallbackLocale={fallback}
-                            autoRecognize={false}
-                            context="wiki"
-                          />
-                        ) : (
-                          text("Chưa có giải thích cho thuật ngữ này.", "This term has no explanation yet.")
-                        )}
-                        {/* The shop changes each patch, so a stat's items are read from the item catalog itself. */}
-                        {TERM_ITEM_FILTERS[entity.id] && (
-                          <Link
-                            className="wiki-term-items"
-                            to={href(
-                              `${warehousePath("items")}?${new URLSearchParams({ stats: TERM_ITEM_FILTERS[entity.id]! })}`,
-                            )}
-                          >
-                            {text("Mọi trang bị có chỉ số này", "Every item with this stat")}
-                          </Link>
-                        )}
-                      </div>
-                    </article>
-                  </li>
-                )
-              })}
+              {terms.map(({ entity, translation, wide }, position) => (
+                <TermCard
+                  key={entity.id}
+                  ref={entity.id === termId ? target : undefined}
+                  entity={entity}
+                  translation={translation}
+                  clip={pictured.get(entity.id)}
+                  row={wide || (short % 2 === 1 && position === short - 1)}
+                  current={entity.id === termId}
+                  index={index}
+                  fallbackLocale={fallback}
+                />
+              ))}
             </ul>
           ) : (
             <p role="status" className="wiki-terms-state wiki-mascot-state">

@@ -11,7 +11,8 @@ import { defaultRulesetId } from "@/lib/default-ruleset"
 import { useContentLocale } from "@/features/publishing/api/publication-overview"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { useReferenceCatalog } from "@/features/terminology/catalog"
-import { useWarehouseCatalog, useWarehouseMetadata } from "@/features/warehouse/api/warehouse-api"
+import { useLiveCatalog } from "@/features/warehouse/api/use-catalog-versions"
+import { useWarehouseMetadata } from "@/features/warehouse/api/warehouse-api"
 
 export type BuildKind = "item" | "enchantment" | "arcana" | "spell"
 
@@ -43,16 +44,17 @@ export const referenceName = (entity: EntityReference | undefined, fallback = "C
 const publishing = createPublishingApi(backendRequest)
 
 /**
- * What the build rules and icons read of the warehouse, by identifier: each arcana's tier, color and stat keys, each
- * item's shop group, the shop itself and each enchantment's branch colour. Each map is undefined until its warehouse has loaded.
+ * What the build rules and icons read of the warehouse, by identifier, as players have it now: each arcana's tier, color
+ * and stat keys, each item's shop group, the shop itself and each enchantment's branch colour. Each map is undefined
+ * until its warehouse has loaded.
  */
 function useBuildFacts() {
   const locale = useContentLocale()
   const rulesets = useQuery({ queryKey: publishingKeys.rulesets, queryFn: publishing.rulesets, staleTime: 60000 })
   const ruleset = defaultRulesetId(rulesets.data)
-  const arcana = useWarehouseCatalog("arcana", ruleset, locale)
-  const items = useWarehouseCatalog("items", ruleset, locale)
-  const enchantments = useWarehouseCatalog("enchantments", ruleset, locale)
+  const arcana = useLiveCatalog("arcana", ruleset, locale)
+  const items = useLiveCatalog("items", ruleset, locale)
+  const enchantments = useLiveCatalog("enchantments", ruleset, locale)
   const branches = useWarehouseMetadata("enchantments")
   const groups = useWarehouseMetadata("items")
   return useMemo(

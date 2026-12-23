@@ -1,0 +1,39 @@
+/* What a patch still to come does to the entry on screen, between its head and its parts. */
+.cms-strip {
+  container: coming-strip / inline-size;
+}
+
+.cms-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.cms-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.cms-summary,
+.cms-note {
+  grid-column: 1 / -1;
+  max-width: 68ch;
+}
+
+/* On a phone the way to the figures stands at the end of the words about them, not on a line of its own. */
+@container coming-strip (max-width: 30rem) {
+  .cms-lead {
+    grid-column: 1 / -1;
+  }
+
+  .cms-more[data-beside] {
+    grid-area: 2 / 2;
+  }
+
+  .cms-more[data-beside] ~ .cms-summary {
+    grid-column: 1;
+  }
+}

@@ -361,3 +361,10 @@
     transform: translateY(44px) scale(1.05);
   }
 }
+
+/* The side column of the contents carries the share button once it shows, so the name keeps its line alone. */
+@media (min-width: 1180px) {
+  .wiki-hero-name-share {
+    display: none;
+  }
+}

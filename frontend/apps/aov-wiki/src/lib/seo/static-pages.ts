@@ -12,6 +12,7 @@ import {
   heroRoleLabels,
   homeMeta,
   modeMeta,
+  officialLinksMeta,
   patchMeta,
   plainText,
   sectionMeta,
@@ -30,7 +31,7 @@ import {
   type WarehouseTab,
 } from "./page-meta.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
-import { localeText } from "@aov/ui/lib/locale-text"
+import { localeText, marketName } from "@aov/ui/lib/locale-text"
 import {
   DEFAULT_WIKI_LOCALE,
   localizeWikiPath,
@@ -42,6 +43,7 @@ import {
 import { resizedImageUrl, sizedImageSources, type ImageResize } from "../sized-image.ts"
 import { HOME_BANNERS, HOME_BANNER_WIDTH } from "../home-banners.ts"
 import { SETTINGS_TABS, settingsPath } from "../game-settings/settings-catalog.ts"
+import { LINK_MARKETS, LINK_NEEDS, NEED_NAMES, OFFICIAL_LINKS, type LinkMarket } from "../official-links.ts"
 
 /**
  * Static pages describe the default market, once per language of the Wiki, each at its own address (ADR-039). The
@@ -372,6 +374,16 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     }
   }
 
+  /** The official pages of one market, need by need. */
+  function marketLinks(market: LinkMarket) {
+    const rows = LINK_NEEDS.flatMap((need) =>
+      (OFFICIAL_LINKS[market][need] ?? []).map(
+        (official) => `${escapeHtml(t(...NEED_NAMES[need]))}: ${link(official.url, t(...official.name))}`,
+      ),
+    )
+    return `<h2>${escapeHtml(marketName(market, locale))}</h2>${list(rows)}`
+  }
+
   function skinsPage(): DraftPage {
     const byHero = new Map<string, { name: string; skins: string[] }>()
     for (const skin of catalog.skins) {
@@ -410,6 +422,18 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     path: contact.path,
     meta: contact,
     body: page(contact.heading, paragraph(contact.description), contact.path),
+    listed: true,
+  })
+
+  const officialLinks = officialLinksMeta(locale)
+  pages.push({
+    path: officialLinks.path,
+    meta: officialLinks,
+    body: page(
+      officialLinks.heading,
+      paragraph(officialLinks.description) + LINK_MARKETS.map(marketLinks).join(""),
+      officialLinks.path,
+    ),
     listed: true,
   })
 

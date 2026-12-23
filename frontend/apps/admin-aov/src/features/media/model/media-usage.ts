@@ -68,6 +68,7 @@ const usageOwners: Record<string, string> = {
   ARCANA: "Ngọc",
   SPELL: "Phụ trợ",
   USER_PROFILE: "Hồ sơ người dùng",
+  TERM: "Thuật ngữ",
 }
 
 const roleLabels: Record<string, string> = {
@@ -80,6 +81,8 @@ const roleLabels: Record<string, string> = {
   ICON: "Icon",
   BACKGROUND: "Ảnh nền",
   AVATAR: "Ảnh đại diện",
+  CLIP: "Clip",
+  CLIP_STILL: "Ảnh chờ của clip",
 }
 
 const catalogPages: Record<string, string> = {
@@ -149,6 +152,12 @@ export function placeOf(item: MediaUsageItem) {
       title: owner,
       detail: item.propertyRole === "Pending import" ? "Đang chờ nhập" : item.propertyRole,
       href: null,
+    }
+  if (item.ownerType === "TERM")
+    return {
+      title: item.ownerName ?? owner,
+      detail: `${owner} › ${roleLabels[kind] ?? kind}`,
+      href: `/terminology?${new URLSearchParams({ term: key ?? "" })}`,
     }
   const role = kind === "BADGE_ICON" ? `Icon ${key}` : (roleLabels[kind] ?? kind)
   return {

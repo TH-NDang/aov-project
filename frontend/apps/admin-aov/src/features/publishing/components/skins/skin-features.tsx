@@ -80,7 +80,8 @@ function FeatureLines({ lines }: { lines: readonly SkinFeatureLine[] }) {
 /**
  * The lines the skin's panel lists in the Vietnamese game, each with its glyph, or the form to change them. They
  * follow the game rather than a patch, so saving needs no draft and the Wiki's skin card shows them at once. A skin the
- * game shows without a panel reads apart from one nobody has recorded.
+ * game shows without a panel reads apart from one nobody has recorded, and one with almost no effects says so above its
+ * lines, as on the Wiki.
  */
 export function SkinFeatureEditor({
   heroId,
@@ -104,6 +105,7 @@ export function SkinFeatureEditor({
         heroId={heroId}
         skinKey={skinKey}
         lines={value?.lines ?? []}
+        almostNone={value?.almostNone ?? false}
         version={value?.version ?? null}
         onClose={() => setEditing(false)}
       />
@@ -117,6 +119,7 @@ export function SkinFeatureEditor({
           <span className="type-meta">{features.isError ? "Chưa tải được." : "Chưa ghi."}</span>
         )}
         {value && !value.lines.length && <span className="type-meta">Không có hiệu ứng.</span>}
+        {value?.almostNone && <span className="type-meta">Gần như không có hiệu ứng.</span>}
         {canWrite && (
           <Button
             type="button"
@@ -147,6 +150,7 @@ function SkinFeatureForm({
   heroId,
   skinKey,
   lines,
+  almostNone,
   version,
   onClose,
   className,
@@ -154,6 +158,7 @@ function SkinFeatureForm({
   heroId: string
   skinKey: string
   lines: readonly SkinFeatureLine[]
+  almostNone: boolean
   /** The version recorded now; none for a first list. */
   version: number | null
   onClose: () => void
@@ -167,10 +172,13 @@ function SkinFeatureForm({
   )
   /** The game shows no panel for the skin: the rows stay as typed, but an empty list is what gets saved. */
   const [none, setNone] = useState(version !== null && !lines.length)
+  /** The Wiki says above the lines that the skin has almost no effects. */
+  const [almost, setAlmost] = useState(almostNone)
   const [problem, setProblem] = useState<string | null>(null)
   const refresh = () => client.invalidateQueries({ queryKey: publishingKeys.skinFeatures(heroId, RELEASE_REGION) })
   const save = useMutation({
-    mutationFn: (body: SkinFeatureLine[]) => api.saveSkinFeatures(heroId, skinKey, RELEASE_REGION, body, version),
+    mutationFn: (body: SkinFeatureLine[]) =>
+      api.saveSkinFeatures(heroId, skinKey, RELEASE_REGION, body, almost && body.length > 0, version),
     meta: { silent: true, successMessage: "Đã lưu hiệu ứng trong game." },
     onSuccess: async () => {
       await refresh()
@@ -218,6 +226,12 @@ function SkinFeatureForm({
         />
         Trong game không có mục hiệu ứng
       </label>
+      {!none && (
+        <label className="type-body flex w-fit items-center gap-2">
+          <Checkbox checked={almost} onCheckedChange={(checked) => setAlmost(checked === true)} />
+          Gần như không có hiệu ứng (Wiki ghi câu này trên các dòng)
+        </label>
+      )}
       <ol className="sf-rows" hidden={none}>
         {rows.map((row, index) => (
           <li key={index} className="sf-row">

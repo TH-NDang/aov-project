@@ -384,7 +384,7 @@ Ba timer systemd nữa chạy `scripts/scheduled.sh` giữa các lần cập nh�
 
 | Timer | Khi nào | Làm gì |
 |---|---|---|
-| `aov-wiki-pages.timer` | 15 phút một lần | `scheduled.sh pages`: chạy lại `wiki-prerender` trên bản đang chạy, để nội dung vừa xuất bản có trang riêng và có trong `sitemap.xml`. Lỗi thì site giữ trang cũ |
+| `aov-wiki-pages.timer` | 15 phút một lần | `scheduled.sh pages`: chạy lại `wiki-prerender` trên bản đang chạy, để nội dung vừa xuất bản có trang riêng và có trong `sitemap.xml`. Lỗi thì site giữ trang cũ. Mỗi ngày một lần còn mở thử các link của trang [Link chính thức](../frontend/apps/aov-wiki/docs/official-links.md) |
 | `aov-backup.timer` | 03:00 giờ Việt Nam mỗi ngày | `scheduled.sh backup`: `db-backup` với nhãn `daily`, `db-offsite` (khi có `OFFSITE_BUCKET`), rồi `media-backup` |
 | `aov-watch.timer` | 5 phút một lần | `scheduled.sh watch`: kiểm tra sức khỏe, gửi email khi có vấn đề và khi hết (xem [Cảnh báo qua email](#cảnh-báo-qua-email)) |
 
@@ -426,6 +426,8 @@ Máy chủ gửi email tới `ALERT_EMAIL` qua SMTP của `MAIL_*` (ADR-021, b�
 - **Kiểm tra sức khỏe** năm phút một lần (`aov-watch.timer`): các địa chỉ công khai trả lời qua Caddy, các service chạy và không
   `unhealthy`, đĩa dưới 85%, bản backup `daily` mới nhất chưa quá 26 giờ. Lỗi được thử lại sau 30 giây rồi mới gửi; danh sách
   đổi thì gửi ngay, giữ nguyên thì sáu giờ một lần, hết lỗi thì có một email báo đã ổn.
+- **Link chính thức hỏng**: lượt kiểm tra mỗi ngày của `aov-wiki-pages` gửi danh sách link không còn mở được khi danh sách đó
+  đổi, và một email khi tất cả mở lại được. Kiểm tra không chạy được thì chỉ ghi vào journal, không gửi email.
 - Kiểm tra chạy trên chính VPS: máy tắt hẳn hay mất mạng thì không có email nào.
 - Chưa đặt `MAIL_HOST`, `MAIL_PASSWORD` hoặc `ALERT_EMAIL` thì không gửi gì; nội dung chỉ vào journal.
 

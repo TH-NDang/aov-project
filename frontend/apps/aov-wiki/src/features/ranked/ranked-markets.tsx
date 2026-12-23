@@ -1,18 +1,18 @@
-import { marketName } from "@aov/ui/lib/locale-text"
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
+import { MarketHeading } from "../../components/market-heading"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { captureSpan } from "../../lib/board-week"
 import { marketSpread, type BlendedMarket } from "../../lib/ranking-blend"
 import { MEASURE_NAMES, measureText, RANKING_RATES, type RankingRate, type RankingRow } from "../../lib/ranking-series"
 import type { HeroLink } from "../../lib/use-hero-links"
-import { captureDay } from "./compare-picker"
 import { RankedFace } from "./ranked-hero"
 import { ViewSwitch } from "../../components/view-switch"
 import "./ranked-markets.css"
 
 /**
  * One rate of every hero in each blended market, side by side, with the widest gap between two of them. The captures
- * can be days apart, so each market's heading carries its own day.
+ * can be days apart, so each market's heading carries its own days where there is room for them.
  */
 export function RankedMarkets({
   rows,
@@ -42,7 +42,7 @@ export function RankedMarkets({
   const place = markets.findIndex((market) => market.regionCode === sort)
   const key = (line: (typeof lines)[number]) => (place < 0 ? line.gap : line.each[place]) ?? -1
   lines.sort((a, b) => key(b) - key(a) || a.row.heroCode.localeCompare(b.row.heroCode))
-  const heading = (value: string, name: string, day?: string) => (
+  const heading = (value: string, name: ReactNode, day?: string) => (
     <th key={value} scope="col" aria-sort={sort === value ? "descending" : undefined}>
       <button type="button" onClick={() => setSort(value)}>
         <span>
@@ -66,7 +66,7 @@ export function RankedMarkets({
           <tr>
             <th scope="col">{text("Tướng", "Hero")}</th>
             {markets.map(({ regionCode, capture }) =>
-              heading(regionCode, marketName(regionCode, locale), captureDay(capture)),
+              heading(regionCode, <MarketHeading code={regionCode} />, compact ? undefined : captureSpan(capture)),
             )}
             {heading("gap", text("Chênh", "Gap"))}
           </tr>

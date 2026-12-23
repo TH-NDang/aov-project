@@ -10,6 +10,7 @@ import { MediaImage } from "@/components/media-image"
 import { formatStorage } from "@/features/files/files-format"
 import { AssetUpload } from "@/features/publishing/components/assets/asset-upload"
 import { imageTypeLabel } from "@/lib/image-types"
+import { isVideoPath } from "@/lib/media"
 import type { LibraryImage } from "../../api/image-library-api"
 import { imageName, needsSource, type CreditDraft } from "../../model/image-library"
 import {
@@ -146,16 +147,19 @@ export function PictureDetail({
               <Crop /> Cắt lại từ ảnh nền
             </Button>
           )}
-          <Button
-            type="button"
-            size="sm"
-            variant={tool === "file" ? "secondary" : "outline"}
-            aria-pressed={tool === "file"}
-            title="Tệp nét hơn của cùng tấm ảnh, mọi nơi đang dùng đổi theo"
-            onClick={() => toggle("file")}
-          >
-            <ImageUp /> Thay tệp nét hơn
-          </Button>
+          {/* The upload takes pictures only; a clip is replaced by giving its term another one. */}
+          {!isVideoPath(url) && (
+            <Button
+              type="button"
+              size="sm"
+              variant={tool === "file" ? "secondary" : "outline"}
+              aria-pressed={tool === "file"}
+              title="Tệp nét hơn của cùng tấm ảnh, mọi nơi đang dùng đổi theo"
+              onClick={() => toggle("file")}
+            >
+              <ImageUp /> Thay tệp nét hơn
+            </Button>
+          )}
         </div>
       )}
       {tool === "file" && (

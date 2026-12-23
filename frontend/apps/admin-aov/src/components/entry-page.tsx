@@ -12,6 +12,7 @@ export function EntryPage({
   name,
   tabs,
   actions,
+  strip,
   notice,
   bar,
   back = "Về danh sách",
@@ -24,6 +25,8 @@ export function EntryPage({
   name: string
   tabs?: ReactNode
   actions?: ReactNode
+  /** A band right under the head, which scrolls away with the parts, such as what a later patch changes. */
+  strip?: ReactNode
   /** Said above the parts, such as that an older version is open. */
   notice?: ReactNode
   bar?: ReactNode
@@ -56,6 +59,7 @@ export function EntryPage({
           {tabs}
           <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div>
         </header>
+        {strip && <div className="etp-strip">{strip}</div>}
         {notice && (
           <p role="status" className="etp-notice type-body">
             {notice}

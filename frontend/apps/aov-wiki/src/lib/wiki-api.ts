@@ -80,6 +80,9 @@ export const wikiGet = <T>(path: string, signal?: AbortSignal) => wikiRequest<T>
 /** A public read of community-service. */
 export const communityGet = <T>(path: string, signal?: AbortSignal) => send<T>(COMMUNITY_API_ROOT, path, { signal })
 
+/** A JSON file the site's own jobs leave beside its pages, such as what the daily check of the official links found. */
+export const siteFile = <T>(name: string, signal?: AbortSignal) => send<T>("", `/${name}`, { signal })
+
 export interface WikiPage<T> {
   items: T[]
   totalElements: number

@@ -595,6 +595,31 @@ class MediaAdminApiIntegrationTest {
     }
 
     @Test
+    void onlyATermsClipMayBeAVideoAndAVideoGetsNoSizedCopies() throws Exception {
+        String clipId = createAsset("TERM_CLIP");
+        byte[] mp4 = TestImages.mp4(1600, 500);
+        long waiting = sizedCopyProgress("$.waiting");
+        String version = uploadVersion(clipId, mp4, "video/mp4");
+        String versionId = JsonPath.read(version, "$.versionId");
+
+        assertThat((String) JsonPath.read(version, "$.mimeType")).isEqualTo("video/mp4");
+        assertThat((String) JsonPath.read(version, "$.url")).isEqualTo("/media/" + clipId + "/" + versionId + ".mp4");
+        assertThat((Integer) JsonPath.read(version, "$.width")).isEqualTo(1600);
+        assertThat(sizedCopyProgress("$.waiting")).isEqualTo(waiting);
+        assertThat(sizedCopies.waiting()).doesNotContain(UUID.fromString(versionId));
+
+        String portraitId = createAsset("HERO_PORTRAIT");
+        uploadRequest(portraitId, "{\"contentType\": \"video/mp4\", \"sizeBytes\": " + mp4.length + "}")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.context.reason").value("UNSUPPORTED_FORMAT"));
+        // Declared as a picture, the bytes still say what they are.
+        String ticket = requestUpload(portraitId, "image/png", mp4.length);
+        putBytes(ticket, mp4);
+        complete(JsonPath.read(ticket, "$.uploadId")).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.context.reason").value("UNSUPPORTED_FORMAT"));
+    }
+
+    @Test
     void expiredUploadsCannotBeCompleted() throws Exception {
         String assetId = createAsset("PATCH_ART");
         byte[] png = TestImages.png(12, 12);

@@ -520,3 +520,31 @@ mỗi bổ sung được người dùng duyệt cùng ngày
   trong cùng bản, hay khi không có mạng, hiện nút tải lại; lỗi khác giữ thông báo cũ. `GoneFileBoundary` tải lại một lần, chờ
   người đọc khi `holds`, để lỗi khác đi lên, và vẽ lại khi sang trang khác.
 - `packages/ui/tests/new-release.test.mjs`: nhận đúng thông báo lỗi của các trình duyệt và Vite.
+
+## Bổ sung 23/12/2026: kiểm tra link chính thức mỗi ngày
+
+### Bối cảnh
+
+Trang Link chính thức của Wiki ghi ngày mỗi link còn mở được, và chủ dự án muốn được báo khi một link hỏng. Danh sách link
+nằm trong mã nguồn, nên cần một chỗ mở thử link đều đặn và đưa kết quả tới trang.
+
+### Quyết định
+
+- `scheduled.sh pages` chạy thêm `scripts/official-links-check.mts` từ image `aov/web`, mỗi ngày một lần, sau prerender. Kết
+  quả là `official-links-status.json` trong volume `wiki-site`; `publishSite` không xóa file này.
+- Script in một dòng cho mỗi link hỏng, `scheduled.sh` gửi chúng qua `alert.sh` khi các dòng đó đổi. Kiểm tra lỗi không làm
+  lượt `pages` lỗi.
+- Quy tắc nào là hỏng nằm trong `frontend/apps/aov-wiki/docs/official-links.md`.
+
+### Phương án đã cân nhắc
+
+| Phương án | Lý do không chọn |
+|---|---|
+| Bảng trong database và trang Admin | Danh sách đổi vài lần một năm, và mỗi lần đổi cần người kiểm tra nguồn |
+| Workflow theo lịch trên GitHub Actions | Báo được link hỏng nhưng không đổi được ngày trên trang |
+| Timer systemd riêng | Phải cài tay trên VPS; `aov-wiki-pages.timer` đã có sẵn |
+
+### Hệ quả
+
+- Mỗi ngày VPS gọi khoảng 55 trang bên ngoài, tối đa khoảng ba phút, trong lúc giữ khóa của `deploy.sh`.
+- Trang nào chặn chương trình từ máy chủ thì ngày của nó đứng yên ở lần mở gần nhất.

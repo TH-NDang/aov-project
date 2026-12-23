@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent, type PointerEvent } from "react"
 import type { HeroRankingSnapshot } from "@aov/ui/lib/hero-ranking"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { filledRuns, fittingLabels, niceTicks } from "../lib/chart-scale"
+import { captureSpan } from "../lib/board-week"
 import { patchDayLabel } from "../lib/patch-day-label"
 import { isRate, MEASURE_NAMES, measureChange, measureText, type RankingMeasure } from "../lib/ranking-series"
 import { useElementWidth } from "../lib/use-element-width"
@@ -35,7 +36,7 @@ export function RankingTrend({
 }: {
   measure: RankingMeasure
   /** Oldest first, one for each value. */
-  snapshots: readonly Pick<HeroRankingSnapshot, "capturedAt" | "sourceTimeZone">[]
+  snapshots: readonly Pick<HeroRankingSnapshot, "capturedAt" | "sourceTimeZone" | "periodLabel">[]
   values: readonly (number | null)[]
   patches: readonly TrendPatch[]
   height?: number
@@ -212,7 +213,7 @@ export function RankingTrend({
           >
             <strong>{write(values[read] ?? null)}</strong>
             <RankingChange measure={measure} change={measureChange(measure, previous, values[read] ?? null)} />
-            <span>{days[read]}</span>
+            <span>{captureSpan(snapshots[read]!)}</span>
           </span>
         )}
       </div>
@@ -222,7 +223,7 @@ export function RankingTrend({
           <tbody>
             {values.map((value, at) => (
               <tr key={at}>
-                <th scope="row">{days[at]}</th>
+                <th scope="row">{captureSpan(snapshots[at]!)}</th>
                 <td>{write(value)}</td>
               </tr>
             ))}

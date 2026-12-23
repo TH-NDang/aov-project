@@ -32,6 +32,8 @@ export function BuildHead({
             <WikiVersionPicker appearance="pill" />
           </>
         }
+        // The build's own tools carry the share button, as the link they share holds the build.
+        share={false}
       />
     )
   return (

@@ -51,7 +51,11 @@
   gap: 2rem 0.5rem;
 }
 
-.are-extras > /* One place on the shop board: its group, column and row, then the branch it is shown for. */
+.are-extras > .ent-part {
+  flex: 1 1 100%;
+}
+
+/* One place on the shop board: its group, column and row, then the branch it is shown for. */
 .are-position {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 6.5rem 2.25rem;

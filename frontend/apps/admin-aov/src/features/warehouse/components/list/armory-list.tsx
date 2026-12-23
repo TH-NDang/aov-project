@@ -2,24 +2,28 @@ import { useEffect } from "react"
 import { FilePenLine, LayoutGrid, Pencil } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 import { Button } from "@aov/ui/components/button"
-import { FilterTab, FilterTabs } from "@aov/ui/components/filter-tabs"
 import { changeKindLabel } from "@aov/ui/lib/change-kinds"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
-import { warehouseText, type ArcanaContent, type SpellContent, type WarehouseKind } from "@aov/ui/lib/warehouse-content"
+import { warehouseText, type ArcanaContent, type SpellContent } from "@aov/ui/lib/warehouse-content"
 import { EmptyState, ErrorState, LoadingState } from "@/components/query-state"
+import { ListScopes } from "@/components/list-scopes"
 import { SearchField } from "@/components/search-field"
 import { HeroAsset } from "@/features/publishing/components/editing/hero-asset"
 import { useListSteps } from "@/hooks/use-list-steps"
 import type { Armory } from "../../api/use-armory"
 import { hasFilters } from "../../model/armory-filter"
 import { KIND_NAMES } from "../../model/armory-kinds"
-import type { ArmoryGroup, ArmoryRow, ArmoryScope } from "../../model/armory-list"
-import { armoryLink, BOARD } from "../../model/armory-location"
+import { ARMORY_SCOPES, type ArmoryGroup, type ArmoryRow, type ArmoryScope } from "../../model/armory-list"
+import { armoryLink, BOARD, rowLink } from "../../model/armory-location"
 import type { WarehouseMetadata } from "../../model/warehouse-types"
 import { ArmoryFilters } from "./armory-filters"
 import "./armory-list.css"
 
-const SCOPES: Record<ArmoryScope, string> = { all: "Tất cả", patch: "Patch này", editing: "Đang sửa" }
+const SCOPES: Record<Exclude<ArmoryScope, "coming">, string> = {
+  all: "Tất cả",
+  patch: "Patch này",
+  editing: "Đang sửa",
+}
 
 /** One catalog as the shop files it: small pictures where players know them by their look, named rows elsewhere. */
 export function ArmoryList({
@@ -35,7 +39,7 @@ export function ArmoryList({
   beside: boolean
   onEditGroup?: (group: WarehouseMetadata) => void
 }) {
-  const { kind, scope, groups, context, counts } = armory
+  const { kind, scope, groups, context, counts, coming } = armory
   const [params, setParams] = useSearchParams()
   const { list, step, linkOf } = useListSteps<HTMLDivElement>(beside && !!current)
   const listed = groups.some((group) => group.rows.some((row) => row.entry.id === current))
@@ -51,9 +55,22 @@ export function ArmoryList({
     ? `Không có ${KIND_NAMES[kind]} nào khớp`
     : scope === "patch"
       ? `Patch này chưa đổi ${KIND_NAMES[kind]} nào`
-      : scope === "editing"
-        ? `Không có ${KIND_NAMES[kind]} nào đang sửa`
-        : `Chưa có ${KIND_NAMES[kind]} nào`
+      : scope === "coming"
+        ? `Chưa ghi ${KIND_NAMES[kind]} nào cho bản tới`
+        : scope === "editing"
+          ? `Không có ${KIND_NAMES[kind]} nào đang sửa`
+          : `Chưa có ${KIND_NAMES[kind]} nào`
+  const hasComing = !!coming || scope === "coming"
+  // The tab says which version the list is about, so what is open beside it follows.
+  const show = (next: ArmoryScope) =>
+    setParams(
+      (now) =>
+        armoryLink(now, {
+          list: next === "all" ? "" : next,
+          ...(next !== "editing" && { patch: next === "coming" ? (coming?.id ?? "") : "" }),
+        }),
+      { replace: true },
+    )
   return (
     <>
       <div className="arm-lead">
@@ -69,18 +86,17 @@ export function ArmoryList({
           />
           {hasFilters(kind) && <ArmoryFilters kind={kind} armory={armory} />}
         </div>
-        <FilterTabs label={`Nhóm ${KIND_NAMES[kind]}`} className="arm-scopes">
-          {(Object.keys(SCOPES) as ArmoryScope[]).map((key) => (
-            <FilterTab
-              key={key}
-              active={key === scope}
-              count={key === "all" ? undefined : counts[key]}
-              onClick={() => setParams((now) => armoryLink(now, { list: key === "all" ? "" : key }), { replace: true })}
-            >
-              {SCOPES[key]}
-            </FilterTab>
-          ))}
-        </FilterTabs>
+        <ListScopes
+          label={`Nhóm ${KIND_NAMES[kind]}`}
+          scopes={ARMORY_SCOPES.filter((key) => key !== "coming" || hasComing).map((key) => ({
+            key,
+            label: key === "coming" ? (coming?.tab ?? "Bản tới") : SCOPES[key],
+            count: key === "all" || armory.pending ? undefined : counts[key],
+            icon: key === "editing" && hasComing && <FilePenLine aria-hidden />,
+          }))}
+          value={scope}
+          onChange={show}
+        />
       </div>
       {armory.error ? (
         <ErrorState className="arm-state" error={armory.error} onRetry={armory.retry} />
@@ -90,9 +106,15 @@ export function ArmoryList({
         !groups.length && <EmptyState className="arm-state">{empty}</EmptyState>
       )}
       <div ref={list} className="arm-groups" onKeyDown={step}>
-        {kind === "items" && scope === "all" && !context.q && !armory.pending && (
+        {kind === "items" && (scope === "all" || scope === "coming") && !context.q && !armory.pending && (
           <Link
-            to={{ search: armoryLink(params, { item: "", view: BOARD }).toString() }}
+            to={{
+              search: armoryLink(params, {
+                item: "",
+                view: BOARD,
+                patch: scope === "coming" ? (coming?.id ?? "") : "",
+              }).toString(),
+            }}
             replace={beside}
             state={{ fromList: !beside }}
             data-entry={BOARD}
@@ -112,7 +134,7 @@ export function ArmoryList({
               {group.rows.map((row) => (
                 <li key={row.entry.id}>
                   <Link
-                    to={{ search: armoryLink(params, { item: row.entry.id, view: "" }).toString() }}
+                    to={{ search: rowLink(params, row, armory).toString() }}
                     replace={beside}
                     state={{ fromList: !beside }}
                     data-entry={row.entry.id}
@@ -127,7 +149,9 @@ export function ArmoryList({
                     <span className="min-w-0 flex-1">
                       <span className={tiles ? "arm-tile-name" : "type-label block truncate"}>{row.name}</span>
                       {!tiles && (
-                        <span className="type-meta block truncate">{note(row, kind, scope, armory.locale)}</span>
+                        <span className="type-meta arm-note" data-lines={scope === "coming" ? 2 : 1}>
+                          {note(row, armory)}
+                        </span>
                       )}
                     </span>
                     {!tiles && <Mark row={row} />}
@@ -174,12 +198,13 @@ function GroupHead({
 }
 
 /** The line under a name says why the entry is in the group being read, else what sets it apart from its neighbours. */
-function note({ entry, changed, unsaved }: ArmoryRow, kind: WarehouseKind, scope: ArmoryScope, locale: string) {
+function note({ entry, ahead, changed, coming, unsaved }: ArmoryRow, { kind, scope, locale, coming: patch }: Armory) {
   if (scope === "patch") return changed.map((name) => changeKindLabel(name, "vi-VN")).join(", ")
+  if (scope === "coming") return coming?.summary ?? "Chưa ghi tóm tắt"
   if (scope === "editing") {
-    if (unsaved) return "Chưa lưu"
     const missing = entry.missingFields?.length
-    return missing ? `Còn thiếu ${missing} mục` : "Sẵn sàng xuất bản"
+    const state = unsaved ? "Chưa lưu" : missing ? `Còn thiếu ${missing} mục` : "Sẵn sàng xuất bản"
+    return ahead && patch ? `${state}, ${patch.noun}` : state
   }
   if (kind === "arcana") {
     const { stats, translations } = entry.content as ArcanaContent
@@ -194,7 +219,8 @@ function note({ entry, changed, unsaved }: ArmoryRow, kind: WarehouseKind, scope
 
 function Mark({ row }: { row: ArmoryRow }) {
   if (row.unsaved) return <span role="img" aria-label="Chưa lưu" title="Chưa lưu" className="arm-unsaved" />
-  if (row.entry.revision.state !== "DRAFT") return null
+  // A draft of the other version is what the entry waits on too.
+  if (row.entry.revision.state !== "DRAFT" && !row.locked) return null
   return (
     <FilePenLine role="img" aria-label="Có bản nháp" className="arm-draft">
       <title>Có bản nháp</title>
