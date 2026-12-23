@@ -138,10 +138,10 @@ export const SETTING_NEEDS: readonly SettingNeed[] = [
         setting: "skill-portraits",
         pick: { on: true },
         why: [
-          "Kéo chiêu vào mặt tướng địch để khóa đúng người trước khi tung.",
-          "Drag the skill onto an enemy's face to lock the right one before casting.",
+          "Ảnh địch hiện trên nút chiêu trước khi giữ; kéo chiêu vào đó để khóa đúng người trước khi tung.",
+          "An enemy's portrait shows on the button before you hold it; drag the skill onto it to lock the right target first.",
         ],
-        fit: { who: ["Tướng có chiêu nhắm thẳng vào một tướng địch", "Heroes with skills aimed at one enemy"] },
+        fit: { who: ["Đã thử, thấy rõ với", "Tried and seen clearly with"], heroes: ["max"] },
       },
       {
         setting: "flicker-direction",

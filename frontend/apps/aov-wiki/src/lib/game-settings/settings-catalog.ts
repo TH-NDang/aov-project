@@ -13,8 +13,10 @@ import {
  * The Settings menu of the VN game, read from the owner's screenshots of 13/12/2026, tab by tab in the game's order.
  * Names, options and the "?" cards are as the game writes them (the cards left unread then were read on 23/12/2026);
  * `explain` and `tip` are the Wiki's own words, written only where what the setting does is certain: the in-battle
- * pictures and what they show come from the training ground on 23/12/2026, one setting changed between two shots. English names follow the game's English client where a source quotes
- * it (samurai-gamers.com/arena-of-valor, the 2017 to 2018 global client): Attack Mode, Targeting Priority, Ability
+ * pictures and what they show come from the training ground on 23/12/2026, one setting changed between two shots.
+ * Only the menu's own previews (graphics, network) are the game's art; its "?" card art shows an older battle screen,
+ * so those pictures were taken again. English names follow the game's English client where a source quotes it
+ * (samurai-gamers.com/arena-of-valor, the 2017 to 2018 global client): Attack Mode, Targeting Priority, Ability
  * Cancellation, Camera Distance and the like; the others are the Wiki's translation.
  */
 
@@ -291,24 +293,22 @@ const controls: SettingsTab = {
       options: [
         {
           label: ["Chọn vùng", "Cancel area"],
-          picture: picture("cancel-area", ["Kéo chiêu vào nút X để hủy", "Dragging the skill onto the X to cancel"], {
-            shape: "tall",
-          }),
+          picture: picture("cancel-area", [
+            "Đang kéo chiêu, nút X hiện phía trên",
+            "Dragging a skill, with the X shown above",
+          ]),
         },
         {
           label: ["Chọn cự ly", "Cancel distance"],
-          picture: picture(
-            "cancel-distance",
-            ["Kéo chiêu ra quá vạch cung để hủy", "Dragging the skill past the arc to cancel"],
-            {
-              shape: "tall",
-            },
-          ),
+          picture: picture("cancel-distance", [
+            "Kéo ngón ra xa nút chiêu, vòng ngắm chuyển đỏ",
+            "Dragging far from the skill button turns the aim red",
+          ]),
         },
       ],
       explain: [
-        "Chọn vùng: kéo chiêu vào nút X phía trên để hủy. Chọn cự ly: kéo ngón tay ra xa quá vạch cung để hủy.",
-        "Cancel area: drag the skill onto the X above to cancel it. Cancel distance: drag your finger out past the arc.",
+        "Chọn vùng: kéo chiêu vào nút X phía trên để hủy. Chọn cự ly: không có nút X; kéo ngón ra xa nút chiêu tới khi vòng ngắm chuyển đỏ rồi thả là hủy.",
+        "Cancel area: drag the skill onto the X above to cancel it. Cancel distance: there is no X; drag your finger away from the button until the aim turns red, then let go.",
       ],
     },
     {
@@ -347,8 +347,8 @@ const controls: SettingsTab = {
           label: ["Chọn theo hình địch", "Tap the enemy portrait"],
           hint: ["Ấn vào hoạt họa của tướng địch để công kích", "Tap an enemy hero's portrait to attack it"],
           picture: picture("target-tap-hero", [
-            "Ảnh tướng địch hiện cạnh nút đánh",
-            "Enemy portraits beside the attack button",
+            "Veera kéo chiêu vào ảnh tròn của Allain cạnh cụm chiêu",
+            "Veera dragging a skill onto Allain's round portrait by the skill buttons",
           ]),
         },
         {
@@ -358,11 +358,21 @@ const controls: SettingsTab = {
             "Drag the targeting button onto an enemy hero to lock it as your target",
           ],
           picture: picture("target-lock-ring", [
-            "Vòng khóa mục tiêu quanh tướng địch",
-            "The lock-on ring around an enemy",
+            "Veera kéo vòng khóa lên người Allain",
+            "Veera dragging the lock-on ring onto Allain",
           ]),
         },
-        { label: ["Chọn theo mặc định", "Default"] },
+        {
+          label: ["Chọn theo mặc định", "Default"],
+          picture: picture("target-default", [
+            "Veera giữ chiêu cuối, không có cách chọn riêng",
+            "Veera holding her ultimate, with no extra way to pick",
+          ]),
+        },
+      ],
+      explain: [
+        "Chọn theo hình địch chỉ chọn được khi Hiển thị mục tiêu chỉ định để Hiện; khi Ẩn thì lựa chọn này mờ đi.",
+        "Tap the enemy portrait can only be picked while Target portraits is set to Show; otherwise it is greyed out.",
       ],
     },
     {
@@ -532,9 +542,26 @@ const controls: SettingsTab = {
         [["Bật tính năng chú ý va chạm để hiển thị điểm rơi thực tế", "Turn it on to see where a dash really lands"]],
         ["Chú ý di chuyển va chạm", "Collision when moving"],
       ),
+      explain: [
+        "Bật thì khi hướng lướt bị tường hay đá chặn, một cột sáng hiện ở chỗ sát vật cản phía bạn. Tắt thì không có.",
+        "When on and a wall or rock blocks the dash, a beam of light shows at its near side. Off shows nothing.",
+      ],
+      compare: true,
       pictures: [
-        picture("collision-1", ["Điểm rơi khi lướt vào tường", "Where a dash into a wall lands"]),
-        picture("collision-2", ["Điểm rơi thực tế được vẽ ra", "The real landing point drawn"]),
+        picture(
+          "collision-1",
+          ["Nakroth kéo chiêu 1 qua tảng đá, khi Tắt", "Nakroth aiming skill 1 across a rock, off"],
+          {
+            caption: ["Tắt", "Off"],
+          },
+        ),
+        picture(
+          "collision-2",
+          ["Cùng hướng lướt khi Bật: cột sáng sát tảng đá", "The same dash when on: a beam by the rock"],
+          {
+            caption: ["Bật", "On"],
+          },
+        ),
       ],
     }),
   ],
@@ -637,14 +664,48 @@ const interfaceTab: SettingsTab = {
     toggle("item-descriptions", ["Ẩn/Hiện mô tả trang bị", "Item descriptions"]),
     toggle("target-stats", ["Thông số mục tiêu", "Target Info"], {
       hint: hint([["Có thể thiết lập hiện/tắt thông tin mục tiêu", "Shows or hides the target's information"]]),
-      pictures: [picture("target-stats", ["Bảng thông số của mục tiêu", "The target's stats panel"])],
+      explain: [
+        "Bật thì đầu màn hình hiện máu và bốn chỉ số của mục tiêu đang đánh: công vật lý, công phép, giáp, giáp phép.",
+        "When on, the top of the screen shows the health and four stats of what you are hitting: attack, magic, armour and magic defence.",
+      ],
+      compare: true,
+      pictures: [
+        picture("target-stats-off", ["Tắt: đầu màn hình trống", "Off: nothing at the top"], {
+          caption: ["Tắt", "Off"],
+        }),
+        picture("target-stats", ["Bật: máu và chỉ số của Allain", "On: Allain's health and stats"], {
+          caption: ["Bật", "On"],
+        }),
+      ],
     }),
-    toggle("camera-frame", ["Khung camera", "Camera frame"]),
+    toggle("camera-frame", ["Khung camera", "Camera frame"], {
+      hint: hint(
+        [["Vị trí của bạn, nhìn bản đồ nhỏ là thấy ngay", "Your position, seen at a glance on the minimap"]],
+        ["Avatar mẫu", "Your spot on the minimap"],
+      ),
+      explain: [
+        "Bật thì bản đồ nhỏ có khung trắng quanh chỗ màn hình đang nhìn.",
+        "When on, the minimap draws a white frame around the part of the map on your screen.",
+      ],
+      compare: true,
+      pictures: [
+        picture("camera-frame", ["Bật: khung trắng trên bản đồ nhỏ", "On: a white frame on the minimap"], {
+          caption: ["Bật", "On"],
+        }),
+        picture("camera-frame-off", ["Tắt: không có khung", "Off: no frame"], { caption: ["Tắt", "Off"] }),
+      ],
+    }),
     toggle("chat", ["Trò chuyện", "Chat Room"]),
     toggle("chat-ban-button", ["Đóng mở cấm chat", "Mute chat button"]),
-    toggle("minimap-avatar", ["Avatar mẫu", "Your face on the minimap"], {
-      hint: hint([["Vị trí của bạn, nhìn bản đồ nhỏ là thấy ngay", "Your position, seen at a glance on the minimap"]]),
-      pictures: [picture("minimap-avatar", ["Ảnh tướng của bạn trên bản đồ nhỏ", "Your hero's face on the minimap"])],
+    toggle("beginner-tips", ["Mẹo tân thủ", "Beginner tips"], {
+      hint: hint(
+        [["Giúp bạn nhanh chóng làm quen thao tác trong game", "Helps you get used to the controls quickly"]],
+        ["Gợi ý chiêu thức", "Skill tips"],
+      ),
+      explain: [
+        "Thẻ của game cho thấy ba kiểu nhắc trong trận: nhắc kỹ xảo, nguyên nhân bị hạ, nhắc tăng cấp chiêu.",
+        "The game's card shows three kinds of tips in battle: tricks, why you were killed, and which skill to level up.",
+      ],
     }),
     toggle("cooldown-decimals", ["Thời gian hồi số thập phân", "Cooldown decimals"], {
       explain: ["Hồi chiêu dưới vài giây hiện thêm số lẻ, như 1.5.", "Short cooldowns show a decimal, such as 1.5."],
@@ -659,8 +720,22 @@ const interfaceTab: SettingsTab = {
         ],
         ["Chiêu thức chuẩn xác khi chọn ảnh tướng địch", "Precise skills with enemy portraits"],
       ),
+      explain: [
+        "Bật thì trước khi bạn giữ nút, ảnh nhỏ của tướng địch ở gần hiện trên nút chiêu. Đang giữ nút thì ảnh hiện cả khi Tắt. Thấy rõ với chiêu cuối lần hai của Max; chiêu 2 của Veera và chiêu cuối của Tulen thì không khác.",
+        "When on, a small portrait of a nearby enemy sits on the skill button before you hold it. While held, portraits show even when off. Clearest with Max's second ultimate cast; Veera's second skill and Tulen's ultimate looked the same.",
+      ],
+      compare: true,
       pictures: [
-        picture("skill-portraits", ["Ảnh tướng địch hiện quanh nút chiêu", "Enemy faces around a skill button"]),
+        picture("skill-portraits-off", ["Tắt: nút chiêu không có ảnh địch", "Off: no enemy portrait on the button"], {
+          caption: ["Tắt", "Off"],
+        }),
+        picture(
+          "skill-portraits",
+          ["Bật: ảnh Allain trên nút chiêu cuối của Max", "On: Allain's portrait on Max's ultimate"],
+          {
+            caption: ["Bật", "On"],
+          },
+        ),
       ],
     }),
     toggle("hero-info", ["Xem thông tin Tướng", "Hero info"]),
