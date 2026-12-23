@@ -1,0 +1,42 @@
+/* The page of official links: what readers come to do first, then the game's accounts, then pages to read. */
+.wiki-links-page {
+  width: min(100%, var(--aov-page-max));
+  flex: 1;
+  margin-inline: auto;
+  padding: 20px var(--wiki-gutter) 56px;
+  outline: none;
+}
+.wiki-links-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.wiki-links-reading {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 32px;
+}
+@media (min-width: 900px) and (max-width: 1119.98px) {
+  .wiki-links-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The compact page is one column: buttons, then rows that share one surface, then the accounts and the lists. */
+@media (max-width: 899.98px) {
+  .wiki-links-page {
+    padding: 12px var(--wiki-gutter) 32px;
+  }
+  .wiki-links-rows {
+    margin-top: 12px;
+    overflow: clip;
+    border-radius: var(--aov-radius-card);
+    background: var(--aov-surface);
+  }
+  .wiki-links-reading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 24px;
+  }
+}

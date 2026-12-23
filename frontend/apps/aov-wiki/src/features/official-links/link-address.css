@@ -1,0 +1,14 @@
+/* The address of an official page: its owner's domain bright, the rest quiet, cut at the end when it is long. */
+.wiki-link-address {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-link-address b {
+  color: var(--aov-text);
+  font-weight: 600;
+}
