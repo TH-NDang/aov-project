@@ -12,6 +12,9 @@
   hoặc từ trang hỗ trợ của Garena. Kết quả tìm kiếm và bài của báo không đủ. Mở trang bằng trình duyệt rồi mới ghi ngày.
 - Khu vực thiếu trang cho một việc chính (tải, nạp, nhập giftcode, hỗ trợ) thì ô đó ghi "Chưa tìm thấy trang chính thức",
   không đặt link thay thế. Các mục khác không có link thì không hiện.
+- Chỉ tìm thấy một máy chủ thử nghiệm, do Garena Việt Nam mở (`mctn.lienquan.garena.vn`). Trang thử nghiệm của Đài Loan
+  dẫn người chơi tới đó, và Thái Lan đăng ghi chú thử nghiệm trong mục Patch Note. Nên khu vực nào cũng có mục Máy chủ
+  thử nghiệm (chủ dự án, 23/12/2026); ở Thái Lan và Indonesia, link ghi rõ đó là máy chủ của Việt Nam.
 - Thêm một link: thêm dòng `link(url, tên tiếng Việt, tên tiếng Anh, ngày mở)`; ngày mặc định là ngày của cả danh sách.
 
 Những trang đã xem và không đưa vào (23/12/2026):

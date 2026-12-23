@@ -42,6 +42,13 @@ const stores = (android: string, apple: string) => [
   link(`https://apps.apple.com/${apple}`, "App Store"),
 ]
 
+/** The only test server found is Vietnam's; Garena's Taiwanese test page sends its players there as well. */
+const vietnamTestServer = link(
+  "https://mctn.lienquan.garena.vn/",
+  "Máy chủ thử nghiệm Việt Nam",
+  "Vietnam's test server",
+)
+
 export const OFFICIAL_LINKS: Record<LinkMarket, Partial<Record<LinkNeed, readonly OfficialLink[]>>> = {
   VN: {
     download: stores("com.garena.game.kgvn", "vn/app/id1150288115"),
@@ -86,6 +93,11 @@ export const OFFICIAL_LINKS: Record<LinkMarket, Partial<Record<LinkNeed, readonl
       link("https://www.rov.in.th/patch-notes", "Ghi chú cập nhật", "Patch notes"),
     ],
     esports: [link("https://www.rov.in.th/esports-news", "Tin giải đấu", "Esports news")],
+    testServer: [
+      vietnamTestServer,
+      // The Thai site keeps the notes of the test server among its patch notes.
+      link("https://www.rov.in.th/patch-notes", "Ghi chú từng đợt thử nghiệm", "Notes of each test build"),
+    ],
   },
   TW: {
     download: stores("com.garena.game.kgtw", "tw/app/id1089079153"),
@@ -130,15 +142,18 @@ export const OFFICIAL_LINKS: Record<LinkMarket, Partial<Record<LinkNeed, readonl
       link("https://main.aov.garena.co.id/news/esports", "Tin giải đấu", "Esports news"),
       link("https://www.facebook.com/aovesportsid", "Facebook AOV Esports", "AOV Esports on Facebook"),
     ],
+    testServer: [vietnamTestServer],
   },
 }
 
 /** Needs every reader has, whose place says so when no official page of the market covers one. */
 export const MAIN_NEEDS = ["download", "topUp", "redeem", "support"] as const satisfies readonly LinkNeed[]
 
-/** Every listed page once, whatever the market. */
-export const allOfficialLinks = () =>
-  LINK_MARKETS.flatMap((market) => LINK_NEEDS.flatMap((need) => OFFICIAL_LINKS[market][need] ?? []))
+/** Every listed page once, whatever the market or the need. */
+export function allOfficialLinks() {
+  const links = LINK_MARKETS.flatMap((market) => LINK_NEEDS.flatMap((need) => OFFICIAL_LINKS[market][need] ?? []))
+  return [...new Map(links.map((official) => [official.url, official])).values()]
+}
 
 const marketOf = (value: string | null | undefined) => LINK_MARKETS.find((market) => market === value?.toUpperCase())
 

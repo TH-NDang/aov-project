@@ -18,19 +18,22 @@ const link: OfficialLink = {
 }
 const statusOf = (row: object) => ({ checkedAt: "2026-12-30T00:00:00Z", links: { [link.url]: row } }) as never
 
-test("every market has its app stores, top-up, support, news and social accounts", () => {
+test("every market has its app stores, top-up, support, news, social accounts and a test server", () => {
   for (const market of LINK_MARKETS)
-    for (const need of ["download", "topUp", "support", "social", "news"] as const)
+    for (const need of ["download", "topUp", "support", "social", "news", "testServer"] as const)
       assert.ok(OFFICIAL_LINKS[market][need]?.length, `${market} ${need}`)
 })
 
-test("each page is listed once, over https, with a name in both languages", () => {
-  const links = allOfficialLinks()
-  assert.equal(new Set(links.map(({ url }) => url)).size, links.length)
-  for (const { url, name } of links) {
+test("each page is listed over https, with a name in both languages", () => {
+  for (const { url, name } of allOfficialLinks()) {
     assert.equal(new URL(url).protocol, "https:", url)
     assert.ok(name[0] && name[1], url)
   }
+})
+
+test("a page two markets share is checked once", () => {
+  const urls = allOfficialLinks().map(({ url }) => url)
+  assert.equal(urls.filter((url) => url === "https://mctn.lienquan.garena.vn/").length, 1)
 })
 
 test("the registered domain leaves out subdomains and keeps a country's second level", () => {
