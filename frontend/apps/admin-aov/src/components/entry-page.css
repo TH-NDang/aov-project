@@ -20,6 +20,7 @@
   top: 0;
   z-index: 10;
   display: flex;
+  flex: none;
   align-items: center;
   gap: 0.5rem;
   min-height: 3rem;
@@ -29,6 +30,7 @@
 }
 
 .etp-name {
+  flex: var(--etp-name, 0 1 auto);
   min-width: 0;
   overflow: hidden;
   font-size: 1rem;

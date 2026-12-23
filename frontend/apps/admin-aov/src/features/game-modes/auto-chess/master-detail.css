@@ -5,11 +5,7 @@
   overflow: hidden;
 }
 
-.etp-scroll:has(.gmd) > .etp-head {
-  flex: none;
-}
-
-.etp-scroll:has(.gmd) > .etp-body {
+.etp-body:has(.gmd) {
   flex: 1 1 auto;
   grid-template-rows: minmax(0, 1fr);
   max-width: none;
@@ -106,7 +102,10 @@
   }
 
   /* An open entry has the screen to itself. */
-  .etp-head:has(+ .etp-body .gmd[data-open]) > .ptb,
+  .etp-head:has(+ .etp-body .gmd[data-open]) {
+    --etp-tabs: none;
+  }
+
   .gmd[data-open] > .gmd-list,
   .gmd:not([data-open]) > .gmd-entry {
     display: none;

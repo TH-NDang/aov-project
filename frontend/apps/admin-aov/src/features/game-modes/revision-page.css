@@ -1,5 +1,6 @@
 /* The parts of a guide or a map stand beside its name, and under it where they do not fit. */
 .etp-head > .ptb {
+  display: var(--etp-tabs, flex);
   align-self: stretch;
   align-items: center;
   margin-inline: 1rem 0;
@@ -14,13 +15,11 @@
 
 @container entry-page (max-width: 72rem) {
   .etp-head:has(> .ptb) {
+    --etp-name: 1 1 0;
+
     flex-wrap: wrap;
     row-gap: 0;
     padding-top: 0.375rem;
-  }
-
-  .etp-head:has(> .ptb) > .etp-name {
-    flex: 1 1 0;
   }
 
   .etp-head > .ptb {

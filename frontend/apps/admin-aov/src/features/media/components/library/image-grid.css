@@ -97,12 +97,15 @@
 
 /* The boxes stay out of the pictures until one is pointed at or the choosing has started. */
 @media (hover: hover) {
-  .img-tick {
-    opacity: 0;
+  .img-grid:has([data-picked]) {
+    --img-tick: 1;
   }
 
-  .img-tile:is(:hover, :focus-within, [data-picked]) .img-tick,
-  .img-grid:has([data-picked]) .img-tick {
+  .img-tick {
+    opacity: var(--img-tick, 0);
+  }
+
+  .img-tile:is(:hover, :focus-within, [data-picked]) .img-tick {
     opacity: 1;
   }
 }
