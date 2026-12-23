@@ -46,9 +46,10 @@ Số liệu đang có:
   nhiên được đo từ hai lần chụp: điểm phải lệch ít nhất 0,4.
 - **Tên tier nói đúng điều nó đo**: ở giải là mức các đội ưu tiên (Ưu tiên hàng đầu, Rất được ưu tiên, Thường gặp,
   Thỉnh thoảng gặp, Ít gặp), ở đấu hạng là sức mạnh (Mạnh nhất, Rất mạnh, Mạnh, Trung bình, Yếu hoặc ít người chơi).
-- **Hiện ở Stream**: "Bảng tier" trong Thống kê của giải, xem riêng từng đường và từng phần của giải; cột Tier và thứ
-  tự "Tier" trong danh sách tướng; nhãn tier cạnh tên ở trang tướng và thẻ xem nhanh. Chỉ khi có từ 10 ván ghi cấm; so
-  hai phần khi mỗi phần có từ 20 ván. Nhãn chỉ dùng màu mực của trang (`HeroTierMark`), không thêm màu mới.
+- **Hiện ở Stream**: Thống kê của giải chỉ có hai tier cao nhất, bảng đủ T0 đến T4 có trang riêng (`view=tiers`), xem
+  riêng từng đường và từng phần của giải; cột Tier và thứ tự "Tier" trong danh sách tướng; nhãn tier cạnh tên ở trang
+  tướng và thẻ xem nhanh. Chỉ khi có từ 10 ván ghi cấm; so hai phần khi mỗi phần có từ 20 ván. Nhãn chỉ dùng màu mực của
+  trang (`HeroTierMark`), không thêm màu mới.
 - **Tính ở giao diện, không lưu**: tier là một hàm của số liệu đã có, nên đổi trọng số không cần migration và mọi giải
   cũ cũng có tier.
 
