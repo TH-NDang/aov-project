@@ -9,7 +9,9 @@ public enum ReferenceErrorCode implements ApiErrorCode {
     REFERENCE_VERSION_CONFLICT(HttpStatus.CONFLICT),
     REFERENCE_TERM_NOT_FOUND(HttpStatus.NOT_FOUND),
     REFERENCE_SLUG_INVALID(HttpStatus.BAD_REQUEST),
-    REFERENCE_SLUG_TAKEN(HttpStatus.CONFLICT);
+    REFERENCE_SLUG_TAKEN(HttpStatus.CONFLICT),
+    REFERENCE_CLIP_INVALID(HttpStatus.UNPROCESSABLE_ENTITY),
+    REFERENCE_CLIP_NOT_FOUND(HttpStatus.NOT_FOUND);
 
     private final HttpStatus status;
 

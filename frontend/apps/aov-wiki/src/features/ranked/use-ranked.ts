@@ -3,6 +3,7 @@ import { useMemo } from "react"
 import { useSearchParams } from "react-router"
 import { useWikiContext } from "../../context/wiki-context"
 import { heroCatalogQuery, rankingSeriesQuery } from "../../lib/hero-api"
+import { inMarketOrder } from "../../lib/market-order"
 import { changeKind } from "../../lib/published-change-subjects"
 import { blendMarkets } from "../../lib/ranking-blend"
 import {
@@ -34,7 +35,7 @@ export function useRanked() {
   const board = params.get("board") ?? scope.region
   const asked = board === ALL_MARKETS ? scope.region : board
   const own = useQuery(rankingSeriesQuery(asked))
-  const markets = own.data?.markets ?? []
+  const markets = inMarketOrder(own.data?.markets ?? [], scope.region)
   // A market without captures, such as the catalog's own before its first one, gives way to one that has them.
   const region =
     markets.length && !markets.some((market) => market.regionCode === asked) ? markets[0]!.regionCode : asked

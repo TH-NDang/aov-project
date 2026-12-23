@@ -9,6 +9,10 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 
 - Mỗi màu dùng `light-dark()`, nên tự theo `color-scheme` mà từng app đang đặt: Wiki luôn tối, Stream và Admin theo lựa
   chọn của người xem hoặc hệ thống. Không viết lại bảng màu cho chế độ tối.
+- Tiện ích Dark Reader tô lại nền sáng theo cách riêng, làm mất đường kẻ, nền nút và màu logo. Khi thấy nó, Stream và
+  Admin tự chuyển sang giao diện tối của mình rồi đặt thẻ `darkreader-lock` để nó đứng ngoài
+  (`@aov/ui/lib/dark-reader`); sau đó nút đổi giao diện của trang quyết định. Wiki luôn tối nên có sẵn thẻ này trong
+  `index.html`. Không chỉnh từng màu cho hợp Dark Reader.
 - Màu nhấn là `--aov-accent`: vàng trên Wiki và Admin; Stream dùng oải hương dịu của lông cú (xanh tím đậm ở giao diện
   sáng); vàng mắt cú chỉ còn trong logo. Mỗi màn hình chỉ nên có một nút chính dùng màu này; trên Stream nút chính là
   màu mực (`--hub-action`), xem bên dưới.

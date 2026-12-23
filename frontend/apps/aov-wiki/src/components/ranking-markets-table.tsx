@@ -1,11 +1,12 @@
 import { marketName } from "@aov/ui/lib/locale-text"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
+import { inMarketOrder } from "../lib/market-order"
 import { MEASURE_NAMES, measureText, RANKING_RATES, type HeroRankingMarkets } from "../lib/ranking-series"
 import "./ranking-markets-table.css"
 
 /** One hero's rates in the newest capture of each market; nothing while a single market has any. */
 export function RankingMarketsTable({ markets, region }: { markets: HeroRankingMarkets["markets"]; region: string }) {
-  const { locale } = useWikiContext()
+  const { locale, region: home } = useWikiContext()
   const text = useWikiText()
   if (markets.length < 2) return null
   return (
@@ -22,7 +23,7 @@ export function RankingMarketsTable({ markets, region }: { markets: HeroRankingM
         </tr>
       </thead>
       <tbody>
-        {markets.map((market) => (
+        {inMarketOrder(markets, home).map((market) => (
           <tr key={market.regionCode} data-own={market.regionCode === region || undefined}>
             <th scope="row">{marketName(market.regionCode, locale)}</th>
             {RANKING_RATES.map((rate) => (

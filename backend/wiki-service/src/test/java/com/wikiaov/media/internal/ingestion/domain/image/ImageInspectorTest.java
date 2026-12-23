@@ -70,6 +70,31 @@ class ImageInspectorTest {
     }
 
     @Test
+    void readsTheSizeOfAnMp4FromItsVideoTrack() throws Exception {
+        byte[] mp4 = TestImages.mp4(1600, 500);
+
+        ImageInspection inspection = inspect(mp4, LIMITS);
+
+        assertThat(inspection.format()).isEqualTo(ImageFormat.MP4);
+        assertThat(inspection.width()).isEqualTo(1600);
+        assertThat(inspection.height()).isEqualTo(500);
+        assertThat(inspection.sizeBytes()).isEqualTo(mp4.length);
+        assertThat(inspection.sha256()).isEqualTo(sha256(mp4));
+    }
+
+    @Test
+    void refusesAnMp4CutOffAnywhereOrWithoutAVideoTrackAndPicturesInTheSameContainer() {
+        byte[] mp4 = TestImages.mp4(1600, 500);
+        assertReason(Arrays.copyOf(mp4, mp4.length - 1), InvalidMediaReason.CORRUPT_IMAGE);
+        assertReason(Arrays.copyOf(mp4, 120), InvalidMediaReason.CORRUPT_IMAGE);
+        assertReason(TestImages.mp4(0, 0), InvalidMediaReason.CORRUPT_IMAGE);
+
+        byte[] heic = mp4.clone();
+        System.arraycopy("heic".getBytes(StandardCharsets.US_ASCII), 0, heic, 8, 4);
+        assertReason(heic, InvalidMediaReason.UNSUPPORTED_FORMAT);
+    }
+
+    @Test
     void refusesEmptyShortAndUnsupportedFiles() {
         assertReason(new byte[0], InvalidMediaReason.EMPTY);
         assertReason(new byte[] {(byte) 0x89, 'P', 'N'}, InvalidMediaReason.CORRUPT_IMAGE);

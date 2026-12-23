@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
+import { onDarkReader, settleTheme } from "@aov/ui/lib/dark-reader"
 
 export type Theme = "light" | "dark" | "system"
 
-/** Must match the inline script in index.html that applies the class before first paint. */
+/** Must match `public/theme-init.js`, which applies the class before the first paint. */
 const STORAGE_KEY = "aov-admin-theme"
 
 interface ThemeContextValue {
@@ -46,6 +47,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setTheme = useCallback((next: Theme) => {
     setThemeState(next)
+    settleTheme(STORAGE_KEY)
     try {
       if (next === "system") localStorage.removeItem(STORAGE_KEY)
       else localStorage.setItem(STORAGE_KEY, next)
@@ -53,6 +55,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       // The choice then lasts for this session only.
     }
   }, [])
+
+  useEffect(() => onDarkReader(() => setTheme("dark")), [setTheme])
 
   const value = useMemo(() => ({ theme, resolvedTheme, setTheme }), [theme, resolvedTheme, setTheme])
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

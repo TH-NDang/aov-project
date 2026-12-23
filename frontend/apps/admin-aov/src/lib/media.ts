@@ -7,6 +7,9 @@ export function mediaUrl(path: string | null | undefined): string | undefined {
   return /^(https?:)?\/\//.test(path) || path.startsWith("/") ? path : undefined
 }
 
+/** Whether an address is a clip of the glossary, the only kind of Media file that is a video (ADR-070). */
+export const isVideoPath = (path: string | null | undefined) => !!path && /\.mp4$/i.test(path)
+
 export function fileName(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1)
 }

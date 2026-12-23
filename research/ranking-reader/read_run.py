@@ -34,6 +34,7 @@ MODE_LABELS = {
     "VN": "Đấu hạng (Tinh Anh trở lên)",
     "TH": "โหมดจัดอันดับ (ระดับ Commander ขึ้นไป)",
     "ID": "Ranked (Master dan atas)",
+    "TW": "排位賽（星耀以上）",
 }
 # The board sums up the seven days before the day it was updated, as its own "?" says.
 BOARD_DAYS = 7

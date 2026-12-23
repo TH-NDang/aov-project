@@ -1,0 +1,78 @@
+/* The parts a term's clip is drawn from, on its card and in the large view. */
+
+/* The still, with the clip over it. A half shows only its side of a comparison: the file holds both, one per half. */
+.wiki-term-clip-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: var(--aov-raised);
+}
+.wiki-term-clip-still,
+.wiki-term-clip-video {
+  object-fit: cover;
+  object-position: center;
+}
+.wiki-term-clip-picture[data-half="left"] > * {
+  object-position: left center;
+}
+.wiki-term-clip-picture[data-half="right"] > * {
+  object-position: right center;
+}
+.wiki-term-clip-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.wiki-term-clip-video[data-seen] {
+  opacity: 1;
+}
+/* The pace of a clip that does not run at the game's speed, on the corner where the clips show only ground. */
+.wiki-term-clip-pace {
+  font: var(--wiki-type-meta);
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  border-radius: 4px;
+  padding: 1px 7px;
+  background: rgb(10 14 20 / 78%);
+  color: #fff;
+}
+/*
+ * The case on top, then the figure read from the picture in the term's colour. Two captions beside each other share
+ * their rows, so the figures compared stand on one line.
+ */
+.wiki-term-clip-caption {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  align-content: start;
+  color: var(--aov-text-soft);
+}
+.wiki-term-clip-caption > b {
+  font: var(--wiki-type-category);
+  color: var(--aov-text);
+}
+.wiki-term-clip-caption > small {
+  grid-row: 2;
+}
+.wiki-term-clip-caption small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-term-clip-figure {
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin-top: 4px;
+}
+.wiki-term-clip-figure > strong {
+  font: var(--wiki-type-section);
+  color: var(--term-color, var(--aov-text));
+  font-variant-numeric: tabular-nums;
+}

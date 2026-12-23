@@ -1,7 +1,7 @@
 import { useState, type ComponentProps } from "react"
 import { ImageOff } from "lucide-react"
 import { cn } from "@aov/ui/lib/utils"
-import { mediaUrl } from "@/lib/media"
+import { isVideoPath, mediaUrl } from "@/lib/media"
 
 interface MediaImageProps extends Omit<ComponentProps<"img">, "src"> {
   path: string | null | undefined
@@ -9,7 +9,7 @@ interface MediaImageProps extends Omit<ComponentProps<"img">, "src"> {
   fallbackClassName?: string
 }
 
-/** Image from the media store with lazy loading and a neutral placeholder on failure. */
+/** Image from the media store with lazy loading and a neutral placeholder on failure; a clip shows its first frame. */
 export function MediaImage({ path, alt = "", className, fallbackClassName, ...props }: MediaImageProps) {
   const [failedPath, setFailedPath] = useState<string | null>(null)
   const src = mediaUrl(path)
@@ -24,6 +24,18 @@ export function MediaImage({ path, alt = "", className, fallbackClassName, ...pr
       </span>
     )
   }
+  if (isVideoPath(src))
+    return (
+      <video
+        src={`${src}#t=0.1`}
+        aria-label={alt || undefined}
+        muted
+        playsInline
+        preload="metadata"
+        onError={() => setFailedPath(path ?? null)}
+        className={className}
+      />
+    )
   return (
     <img
       src={src}
