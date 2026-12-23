@@ -133,6 +133,10 @@ public class MediaIngestion {
 
     private Optional<Outcome> findDuplicate(UUID assetId, ImageInspection image, InSameTransaction inSameTransaction) {
         MediaAsset asset = assetAccess.requireActiveAsset(assetId);
+        if (image.format().isVideo() && !asset.getSemanticType().acceptsVideo()) {
+            throw new InvalidMediaException(InvalidMediaReason.UNSUPPORTED_FORMAT,
+                    "A " + asset.getSemanticType() + " asset cannot be a video.");
+        }
         return versions.findByAssetIdAndSha256(assetId, image.sha256()).map(version -> {
             if (version.isBlocked()) {
                 throw new InvalidMediaException(InvalidMediaReason.DELETED,

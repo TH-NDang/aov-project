@@ -107,10 +107,7 @@
   color-scheme: dark;
 }
 
-/*
- * The straight line under the chosen tab, in the colour of its words. It is a painted box and not a border: the browser
- * extension Dark Reader, which recolours a light page, drops the style of two-pixel borders and the line with it.
- */
+/* The straight line under the chosen tab, in the colour of its words. */
 @utility tab-line {
   position: relative;
   &::after {

@@ -92,3 +92,18 @@ test("a place outside the heroes is called by its own name, not by its kind", ()
   assert.equal(unnamed!.title, "Trang bị")
   assert.equal(unnamed!.detail, "Icon")
 })
+
+test("a glossary clip and its still lead to the term they show", () => {
+  const term = { ownerDomain: "TERMINOLOGY", ownerType: "TERM", ownerId: "row", revisionId: null, partName: null }
+  const places = usagePlaces([
+    usage({ ...term, propertyRole: "CLIP:toc-danh", ownerName: "Tốc đánh" }),
+    usage({ ...term, propertyRole: "CLIP_STILL:toc-danh", ownerName: "Tốc đánh" }),
+  ])
+  assert.deepEqual(
+    places.map(({ title, detail, href, state }) => [title, detail, href, state]),
+    [
+      ["Tốc đánh", "Thuật ngữ › Clip", "/terminology?term=toc-danh", "SHOWN"],
+      ["Tốc đánh", "Thuật ngữ › Ảnh chờ của clip", "/terminology?term=toc-danh", "SHOWN"],
+    ],
+  )
+})

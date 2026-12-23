@@ -3,11 +3,12 @@ package com.wikiaov.media.internal.ingestion.domain.image;
 import java.util.Locale;
 import java.util.Optional;
 
-/** Image formats accepted for media versions. */
+/** File formats accepted for media versions: pictures, and MP4 for the types that may be a video. */
 public enum ImageFormat {
     PNG("image/png", "png"),
     JPEG("image/jpeg", "jpg"),
-    WEBP("image/webp", "webp");
+    WEBP("image/webp", "webp"),
+    MP4("video/mp4", "mp4");
 
     private final String mimeType;
     private final String extension;
@@ -19,6 +20,10 @@ public enum ImageFormat {
 
     public String mimeType() {
         return mimeType;
+    }
+
+    public boolean isVideo() {
+        return this == MP4;
     }
 
     /** File extension used in object keys and public URLs, without the dot. */

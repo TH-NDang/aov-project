@@ -86,6 +86,18 @@ const PATHS = {
   play: <path d="m8 5 11 7-11 7Z" />,
   external: <path d="M14 4h6v6m0-6-9 9m7 1v6H4V6h6" />,
   arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
+  /** An arrow coming down into a tray. */
+  download: <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 15v5h16v-5" />,
+  /** A wrapped box: a code that gives something in the game. */
+  gift: (
+    <>
+      <path d="M3.5 7.5h17V11h-17zM5 11v9h14v-9M12 7.5V20" />
+      <path d="M12 7.5C10.6 4 7 3.4 7 5.6c0 1.5 2.2 1.9 5 1.9 2.8 0 5-.4 5-1.9 0-2.2-3.6-1.6-5 1.9Z" />
+    </>
+  ),
+  headset: (
+    <path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2M4.5 13h3v5.5H6A1.5 1.5 0 0 1 4.5 17ZM19.5 13h-3v5.5H18a1.5 1.5 0 0 0 1.5-1.5ZM17.8 18.5c-.3 1.3-1.6 2-3.3 2H13" />
+  ),
   open: (
     <>
       <path d="M14 4h6v6m0-6-9 9M9 4H4v16h16v-5" />

@@ -91,12 +91,12 @@ Chủ dự án (12/12/2026): các ô tìm riêng trong từng trang là thừa; 
 
 Một hàng cao 48px (`WikiHeaderCompact`):
 
-- Trái: trang chủ để trống (`home`); Liên hệ, Tài khoản, trang không tìm thấy và các trang danh sách có nút ngôi nhà về
+- Trái: trang chủ để trống (`home`); Liên hệ, Link chính thức, Tài khoản, trang không tìm thấy và các trang danh sách có nút ngôi nhà về
   trang chủ. Một tướng, một chế độ và một bản cập nhật là trang riêng (`backTo`, chủ dự án 29/11/2026): nút quay lại
   thay nút ngôi nhà. Một mục kho (trang bị, phù hiệu, ngọc, phép) vẫn mở trong tấm trượt trên danh mục, header giữ như
   trang danh sách (chủ dự án muốn giữ tấm trượt). Nút quay lại về trang trước nếu người đọc đến từ
   trong Wiki (giữ bộ lọc và chỗ đang cuộn), nếu không thì về trang danh sách của mục.
-- Giữa: chữ AOV WiKi (không có ảnh logo) ở trang chủ, Liên hệ, Tài khoản và trang không tìm thấy; trang chi tiết tướng
+- Giữa: chữ AOV WiKi (không có ảnh logo) ở trang chủ, Liên hệ, Link chính thức, Tài khoản và trang không tìm thấy; trang chi tiết tướng
   để trống vì tên tướng đã lớn ngay trên ảnh bên dưới, rồi hiện nút ảnh, tên tướng và dấu đổi tướng khi tên đã cuộn
   khuất (prop `centre`); các trang khác ghi tên trang, bỏ chữ "Thư viện" ở đầu. Đây là `h1` của trang, trừ trang một chế độ và trang một bản cập nhật: hai
   trang này tự có `h1` mang tên riêng, nên header chỉ ghi tên mục (`pageTitleIsHeading`). Kho trang bị ghi chung "Kho

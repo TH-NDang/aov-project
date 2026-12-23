@@ -1285,7 +1285,7 @@ Upload thành công ở object storage không đồng nghĩa media version đã 
 
 | Quy tắc | Giá trị mặc định (`wiki.media.*`) |
 |---|---|
-| Định dạng | PNG, JPEG, WebP (nhận diện bằng chữ ký file, không tin `Content-Type` client gửi) |
+| Định dạng | PNG, JPEG, WebP; riêng loại `TERM_CLIP` nhận thêm MP4 (ADR-070). Nhận diện bằng chữ ký file, không tin `Content-Type` client gửi |
 | Dung lượng tối đa | `max-upload-size: 25MB` |
 | Số pixel tối đa | `max-pixels: 40000000` |
 | Cạnh dài tối đa | `max-dimension: 16384` |

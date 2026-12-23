@@ -68,6 +68,8 @@ export function legacyWarehouseTarget(search: string) {
 export function wikiScrollKey(pathname: string) {
   const [, root, entry] = pathname.split("/")
   if (root === "warehouse") return `/warehouse/${entry ?? ""}`
+  // Another market's links take the place of the ones in view.
+  if (root === "official-links") return "/official-links"
   return root === "hero" && entry ? `/hero/${entry}` : pathname
 }
 

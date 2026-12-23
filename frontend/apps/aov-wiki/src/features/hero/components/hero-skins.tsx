@@ -14,6 +14,8 @@ import { SkinAcquisitionLabel, useSkinAcquisition } from "../../../components/he
 import { SkinPassReward, useSkinPassReward } from "../../../components/skin-pass-level"
 import { SKIN_RANK_LETTERS, SkinRankPlate } from "@aov/ui/components/skin-tier-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { OutdatedNotice } from "../../../components/videos/outdated-mark"
+import { OUTDATED_NAME } from "../../../components/videos/outdated-videos"
 import { useSkinVideos } from "../../../components/videos/subject-videos"
 import { canPlayHere, VideoPlayer } from "../../../components/videos/video-player"
 import { videoThumbnail } from "../../../components/videos/video-model"
@@ -121,6 +123,7 @@ export function HeroSkins({ hero, owner }: { hero: HeroDetail; owner?: string })
   const compact = usePageLayout() === "compact"
   const skinVideos = useSkinVideos(selected ?? null)
   const playing = skinVideos.playing
+  const outdated = playing && skinVideos.outdated(playing)
   const firstVideo = skinVideos.videos.find(canPlayHere)
 
   useEffect(() => {
@@ -245,7 +248,13 @@ export function HeroSkins({ hero, owner }: { hero: HeroDetail; owner?: string })
                   <ArtVideoCard
                     className="wiki-hero-skin-video"
                     still={videoThumbnail(firstVideo, "mq")}
-                    label={compact ? "Video" : text("Video trang phục", "Skin video")}
+                    label={
+                      skinVideos.outdated(firstVideo)
+                        ? text(...OUTDATED_NAME)
+                        : compact
+                          ? "Video"
+                          : text("Video trang phục", "Skin video")
+                    }
                     title={firstVideo.title}
                     onPlay={() => skinVideos.play(firstVideo)}
                     // More than one video: the full viewer lists them all.
@@ -263,6 +272,7 @@ export function HeroSkins({ hero, owner }: { hero: HeroDetail; owner?: string })
               </>
             )}
           </div>
+          {outdated && <OutdatedNotice reason={outdated} />}
           <SkinCaption skin={selected} position={index + 1} total={skins.length} />
           {skins.length > 1 && (
             <HeroSkinRail

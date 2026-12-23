@@ -6,6 +6,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { test, type TestContext } from "node:test"
 import { ReleasedWithoutPages, runPrerenderJob } from "../scripts/prerender-job.mts"
+import { OFFICIAL_LINKS_STATUS } from "../src/lib/official-links.ts"
 import { BUNDLE_KEEP_MS, PUBLISHED_BUNDLE, pagesLast, publishSite } from "../scripts/publish-site.mts"
 import { prerender } from "../scripts/prerender.mts"
 import { renderRobots } from "../src/lib/seo/head-tags.ts"
@@ -138,6 +139,7 @@ const pageAt = (pagePath: string) => pages.find((page) => page.path === pagePath
 test("every public page exists in each language with one title and description of its own", () => {
   for (const expected of [
     "/vi/",
+    "/vi/link-chinh-thuc",
     "/vi/lien-he",
     "/vi/tuong",
     "/vi/tuong/airi",
@@ -158,6 +160,7 @@ test("every public page exists in each language with one title and description o
     "/vi/che-do/co-lien-quan",
     "/vi/che-do/dau-truong-ulti",
     "/en/",
+    "/en/official-links",
     "/en/contact",
     "/en/hero/airi",
     "/en/armory/items/cloak",
@@ -914,4 +917,13 @@ test("publishing again touches nothing that did not change and leaves no tempora
 
   assert.equal((await stat(path.join(siteDir, "200.html"))).mtimeMs, before.mtimeMs)
   assert.deepEqual((await readdir(siteDir)).sort(), [PUBLISHED_BUNDLE, "200.html"].sort())
+})
+
+test("a publish leaves what the daily check of the official links wrote", async (t) => {
+  const distDir = await builtSite(t)
+  const siteDir = await liveSite(t, { [OFFICIAL_LINKS_STATUS]: "{}" })
+
+  await publishSite(distDir, siteDir)
+
+  assert.equal(await exists(path.join(siteDir, OFFICIAL_LINKS_STATUS)), true)
 })

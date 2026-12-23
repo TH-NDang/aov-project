@@ -94,7 +94,12 @@ public class RequestMediaUpload {
         MediaAsset asset = assetAccess.requireActiveAsset(command.assetId());
         ImageFormat format = ImageFormat.fromMimeType(command.contentType())
                 .orElseThrow(() -> rejected(InvalidMediaReason.UNSUPPORTED_FORMAT, "contentType", "UNSUPPORTED_VALUE",
-                        "Only image/png, image/jpeg and image/webp can be uploaded.", Map.of()));
+                        "Only image/png, image/jpeg, image/webp and, for a term's clip, video/mp4 can be uploaded.",
+                        Map.of()));
+        if (format.isVideo() && !asset.getSemanticType().acceptsVideo()) {
+            throw rejected(InvalidMediaReason.UNSUPPORTED_FORMAT, "contentType", "UNSUPPORTED_VALUE",
+                    "A " + asset.getSemanticType() + " asset cannot be a video.", Map.of());
+        }
         long maxBytes = properties.maxUploadSize().toBytes();
         if (command.sizeBytes() > maxBytes) {
             throw rejected(InvalidMediaReason.TOO_LARGE, "sizeBytes", "TOO_LARGE",

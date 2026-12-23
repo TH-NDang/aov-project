@@ -5,7 +5,30 @@
   gap: 4px;
   font-weight: 600;
   white-space: nowrap;
+  /* Inside a sentence the icon would set the baseline and lift the mark off the line. */
+  vertical-align: top;
 }
 .wiki-outdated svg {
   flex: none;
+}
+
+/* The notice for a viewer: a soft panel, so it is read before the video is trusted. */
+.wiki-outdated-notice {
+  font: var(--wiki-type-meta);
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--aov-text-soft);
+  background: var(--aov-warning-soft);
+  border-radius: var(--aov-radius-control);
+}
+.wiki-outdated-notice > svg {
+  margin-top: 1px;
+  color: var(--aov-warning);
+}
+.wiki-outdated-notice strong {
+  display: block;
+  color: var(--aov-text);
 }

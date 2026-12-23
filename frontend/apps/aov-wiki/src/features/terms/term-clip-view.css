@@ -1,0 +1,91 @@
+/* A term's clip at a useful size. A comparison is over three times as wide as it is tall, so it takes the width. */
+.wiki-term-view[data-slot="dialog-content"] {
+  display: block;
+  width: min(1240px, calc(100vw - 48px));
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-media);
+  padding: 16px 20px 20px;
+  background: var(--aov-popover);
+  color: var(--aov-text);
+  box-shadow: var(--aov-shadow-lg);
+}
+.wiki-term-view[data-slot="dialog-content"][data-single] {
+  width: min(796px, calc(100vw - 48px), calc((100dvh - 230px) * 16 / 9));
+}
+.wiki-term-view.public-bottom-drawer {
+  --public-bottom-body-padding: 0 0 max(20px, env(safe-area-inset-bottom));
+}
+.wiki-term-view-head {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.wiki-term-view-head > h2 {
+  font: var(--wiki-type-section);
+}
+.wiki-term-view-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  margin-right: -8px;
+  border-radius: var(--aov-radius-control);
+  color: var(--aov-muted);
+}
+.wiki-term-view-close:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-term-view-stage {
+  display: grid;
+  gap: 14px;
+}
+.wiki-term-view-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--aov-radius-control);
+  cursor: pointer;
+}
+.wiki-term-view-picture:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-term-view-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  margin: auto;
+  border-radius: 50%;
+  background: rgb(10 14 20 / 78%);
+  color: #fff;
+}
+.wiki-term-view figcaption {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  column-gap: 20px;
+}
+/* In the drawer the pictures run from edge to edge, and each caption stands under its own. */
+.wiki-term-view.public-bottom-drawer .wiki-term-view-head {
+  min-height: 32px;
+  margin-bottom: 6px;
+  padding-inline: 16px;
+}
+.wiki-term-view.public-bottom-drawer .wiki-term-view-picture {
+  border-radius: 0;
+}
+.wiki-term-view.public-bottom-drawer figcaption {
+  padding: 10px 16px 0;
+}

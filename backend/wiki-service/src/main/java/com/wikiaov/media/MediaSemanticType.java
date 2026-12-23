@@ -22,5 +22,12 @@ public enum MediaSemanticType {
     AUTO_CHESS_ICON,
     /** Icon of an object of a battlefield map: a structure, minion, monster or mechanic. */
     MAP_ICON,
-    OTHER
+    /** Clip that shows what a glossary term means, or the still shown before it plays (ADR-070). */
+    TERM_CLIP,
+    OTHER;
+
+    /** Only a term's clip may be a video; every other place draws its asset as a picture. */
+    public boolean acceptsVideo() {
+        return this == TERM_CLIP;
+    }
 }

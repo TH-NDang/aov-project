@@ -19,6 +19,7 @@ export const IMAGE_KINDS: readonly (readonly [type: string, label: string])[] = 
   ["GAME_MODE_ART", "Chế độ chơi"],
   ["MAP_ICON", "Bản đồ"],
   ["AUTO_CHESS_ICON", "Cờ Liên Quân"],
+  ["TERM_CLIP", "Clip thuật ngữ"],
   ["PATCH_ART", "Bản cập nhật"],
   ["CHIBI_STICKER", "Sticker"],
   ["USER_AVATAR", "Người dùng"],
@@ -27,7 +28,7 @@ export const IMAGE_KINDS: readonly (readonly [type: string, label: string])[] = 
 
 /** How the tiles of a kind are cut: icons stand in squares, faces upright and covers lie down. */
 export const tileShape = (type: string) =>
-  type === "HERO_PORTRAIT" ? "tall" : type === "HERO_SPLASH" || type === "PATCH_ART" ? "wide" : "square"
+  type === "HERO_PORTRAIT" ? "tall" : ["HERO_SPLASH", "PATCH_ART", "TERM_CLIP"].includes(type) ? "wide" : "square"
 
 const count = (counts: TypeCount | undefined, missing: boolean) =>
   counts ? (missing ? counts.needsCredit : counts.total) : 0
