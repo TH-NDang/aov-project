@@ -7,6 +7,7 @@ const features = {
   skins: [
     { skinKey: "tel-annas-meo-sieu-dang-yeu-1", lines: [{ kind: "SKILL", text: "Hiệu ứng chiêu tuyệt vời" }] },
     { skinKey: "tel-annas-co-giao-1", lines: [] },
+    { skinKey: "krixi-than-thoai-hy-lap-1", lines: [{ kind: "LOOK", text: "Bảo Bình trí tuệ" }], almostNone: true },
   ],
 }
 
@@ -14,6 +15,15 @@ test("a skin with lines is read with them", () => {
   assert.deepEqual(skinFeatureReading(features, "tel-annas-meo-sieu-dang-yeu-1"), {
     state: "listed",
     lines: [{ kind: "SKILL", text: "Hiệu ứng chiêu tuyệt vời" }],
+    almostNone: false,
+  })
+})
+
+test("a skin marked as having almost no effects is read with the mark and its lines", () => {
+  assert.deepEqual(skinFeatureReading(features, "krixi-than-thoai-hy-lap-1"), {
+    state: "listed",
+    lines: [{ kind: "LOOK", text: "Bảo Bình trí tuệ" }],
+    almostNone: true,
   })
 })
 

@@ -16,14 +16,14 @@ import java.util.UUID;
 /** HTTP API documentation contract. Runtime mappings, binding and logic remain on the controller; validation is inherited from this interface. */
 @Tag(name = "hero admin")
 public interface SkinFeatureApi {
-    @Operation(operationId = "skinFeatureApi_read", summary = "Read the lines of a hero's skin panels", description = "Each skin of the hero recorded in a market: the lines in the game's order, each with its glyph kind (none for a heading), with the version to send back (ADR-064). An empty list says the game shows no panel for the skin; a skin not recorded yet has no entry. Requires catalog:read. Unrecognized query parameters are rejected.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+    @Operation(operationId = "skinFeatureApi_read", summary = "Read the lines of a hero's skin panels", description = "Each skin of the hero recorded in a market: the lines in the game's order, each with its glyph kind (none for a heading), with the version to send back (ADR-064). An empty list says the game shows no panel for the skin; a skin not recorded yet has no entry. almostNone marks a skin the Wiki says has almost no effects, above its lines. Requires catalog:read. Unrecognized query parameters are rejected.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     SkinFeatureView.Admin read(@Parameter(description = "Hero identifier.") UUID heroId,
             @Parameter(description = "Market code, default VN.") String region,
             @Parameter(hidden = true) HttpServletRequest request);
 
-    @Operation(operationId = "skinFeatureApi_save", summary = "Save the lines of a skin's panel", description = "Replaces every line of the skin in the market at once, without a draft. A correction sends the version it read; a first list sends none. 0-16 lines of 1-200 characters; an empty list records that the game shows no panel for the skin. Requires hero:write. Unrecognized query parameters are rejected.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+    @Operation(operationId = "skinFeatureApi_save", summary = "Save the lines of a skin's panel", description = "Replaces every line of the skin in the market at once, without a draft. A correction sends the version it read; a first list sends none. 0-16 lines of 1-200 characters; an empty list records that the game shows no panel for the skin. almostNone makes the Wiki say above the lines that the skin has almost no effects; without it the recorded mark stays. Requires hero:write. Unrecognized query parameters are rejected.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     SkinFeatureView.Item save(@Parameter(description = "Hero identifier.") UUID heroId,
@@ -41,7 +41,7 @@ public interface SkinFeatureApi {
             @Parameter(description = "Version the client last read.") long expectedVersion,
             @Parameter(hidden = true) HttpServletRequest request);
 
-    @Operation(operationId = "skinFeatureApi_import", summary = "Import the lines of many skin panels", description = "Records the lines of up to 500 skins of one market at once. A skin already recorded is rewritten only with replace; one that already says the same is counted as unchanged. A skin without lines is recorded as having no panel in the game. Requires hero:write. Unrecognized query parameters are rejected.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+    @Operation(operationId = "skinFeatureApi_import", summary = "Import the lines of many skin panels", description = "Records the lines of up to 500 skins of one market at once. A skin already recorded is rewritten only with replace; one that already says the same is counted as unchanged. A skin without lines is recorded as having no panel in the game. almostNone marks a skin as having almost no effects; without it the recorded mark stays. Requires hero:write. Unrecognized query parameters are rejected.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     SkinFeatureView.ImportResult importFeatures(@Parameter(description = "Market code, default VN.") String region,

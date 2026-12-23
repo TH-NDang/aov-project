@@ -15,8 +15,8 @@ function glyph(kind?: string): SkinFeatureKind | null {
 
 /**
  * What the skin's panel lists in the game, line by line with the game's glyph in front: skill effects, sounds, voice,
- * scene, recall, frame. A skin the game shows without a panel says so, and so does one not recorded yet, so a reader
- * never has to guess what an empty place means.
+ * scene, recall, frame. A skin with almost no effects says so above its lines. One the game shows without a panel says
+ * so, and so does one not recorded yet, so a reader never has to guess what an empty place means.
  */
 export function SkinFeatureLines({
   heroId,
@@ -37,6 +37,9 @@ export function SkinFeatureLines({
   return (
     <section className="wiki-skin-features" aria-label={label}>
       <h3>{label}</h3>
+      {reading.state === "listed" && reading.almostNone && (
+        <p>{text("Gần như không có hiệu ứng", "Almost no effects")}</p>
+      )}
       {reading.state === "listed" ? (
         <ul>
           {reading.lines.map((line, index) => {
