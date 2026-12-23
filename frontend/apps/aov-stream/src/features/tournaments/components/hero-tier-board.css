@@ -1,193 +1,23 @@
-/* The heroes in tiers: a row a tier, its faces larger and saying more the higher the tier. */
-.tn-tiers {
+/* The place after the faces of a tier not shown whole: how many more it has. */
+.tn-tier-more {
   display: grid;
-  margin: 0;
-  padding: 4px 18px;
-  border: 1px solid var(--hub-border);
-  border-radius: var(--hub-radius);
-  background: var(--hub-surface);
-  list-style: none;
-}
-.tn-tier {
-  display: grid;
-  grid-template-columns: 184px minmax(0, 1fr);
-  align-items: start;
-  gap: 12px;
-  padding: 14px 0;
-}
-.tn-tier + .tn-tier {
-  border-top: 1px solid var(--hub-border);
-}
-.tn-tier-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.tn-tier-head > span:last-child {
-  display: grid;
-}
-.tn-tier-head b {
-  color: var(--hub-text);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-}
-.tn-tier-head small {
-  color: var(--hub-muted);
-  font-size: 12px;
-  line-height: 16px;
-}
-.tn-tier > ol {
-  --tier-tile: 78px;
-  --portrait: 60px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--tier-tile), 1fr));
-  gap: 12px 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tn-tier[data-tier="2"] > ol {
-  --tier-tile: 72px;
-  --portrait: 46px;
-}
-.tn-tier:is([data-tier="3"], [data-tier="4"]) > ol {
-  --tier-tile: 64px;
-  --portrait: 36px;
-}
-.tn-tier > ol > li {
-  position: relative;
-  display: grid;
-  min-width: 0;
-  align-content: start;
-  justify-items: center;
-}
-.tn-tier-face {
-  display: grid;
-  max-width: 100%;
-  min-width: 0;
   justify-items: center;
   gap: 3px;
-  color: var(--hub-text);
-}
-.tn-tier-face > span:last-child:not(.tn-portrait) {
-  overflow: hidden;
-  max-width: 100%;
+  color: var(--hub-muted);
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.tn-tier:is([data-tier="3"], [data-tier="4"]) .tn-tier-face {
-  color: var(--hub-text-soft);
-}
-.tn-tier-face:hover > span:last-child {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.tn-tier-figures {
+.tn-tier-more > b {
   display: grid;
-  justify-items: center;
-  color: var(--hub-muted);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  line-height: 15px;
-  white-space: nowrap;
-}
-.tn-tier-figures > [data-tone="good"] {
-  color: var(--stat-won);
-}
-.tn-tier-figures > [data-tone="bad"] {
-  color: var(--stat-lost);
-}
-/* A tier that changed since the part before: a small round sign on the corner of the face. */
-.tn-tier-moved {
-  position: absolute;
-  top: -5px;
-  left: calc(50% + var(--portrait) / 2 - 12px);
-}
-.tn-tier-move {
-  display: inline-grid;
-  width: 18px;
-  height: 18px;
+  width: var(--portrait);
+  height: var(--portrait);
   place-items: center;
-  border-radius: 50%;
-  background: var(--hub-raised);
-  box-shadow: 0 0 0 1px var(--hub-border-strong);
-  color: var(--hub-text-soft);
-}
-.tn-tier-move[data-up] {
-  background: var(--hub-text);
-  color: var(--hub-bg);
-}
-.tn-tier-move[data-up] {
-  box-shadow: none;
-}
-.tn-tier-moved > .tn-tier-move {
-  box-shadow: 0 0 0 2px var(--hub-surface);
-}
-/* What the signs compare with, after the heading. */
-.tn-tier-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--hub-muted);
-  font-size: 14px;
-  line-height: 20px;
-  white-space: nowrap;
-}
-.tn-tier-rest {
-  grid-column: 2;
-  display: inline-flex;
-  min-height: 26px;
-  align-items: center;
-  align-self: center;
-  justify-self: start;
-  gap: 4px;
-  color: var(--hub-text-soft);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
-}
-.tn-tier-rest:hover {
+  border: 1px dashed var(--hub-border-strong);
+  border-radius: 8px;
   color: var(--hub-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-size: 14px;
 }
-@media (max-width: 899.98px) {
-  /* Between the heading and the tiers, where a phone's heading has no room for it. */
-  p.tn-tier-key {
-    margin: -6px 0 10px;
-  }
-  .tn-tier-rest {
-    grid-column: 1;
-  }
-  .tn-tiers {
-    padding: 2px 12px;
-  }
-  .tn-tier {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    padding: 12px 0;
-  }
-  .tn-tier-head > span:last-child {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-  }
-  .tn-tier > ol {
-    --tier-tile: 72px;
-    --portrait: 56px;
-    gap: 12px 6px;
-  }
-  .tn-tier[data-tier="2"] > ol {
-    --tier-tile: 58px;
-    --portrait: 44px;
-  }
-  .tn-tier:is([data-tier="3"], [data-tier="4"]) > ol {
-    --tier-tile: 50px;
-    --portrait: 36px;
-  }
+.tn-tier-more:hover {
+  color: var(--hub-text);
 }

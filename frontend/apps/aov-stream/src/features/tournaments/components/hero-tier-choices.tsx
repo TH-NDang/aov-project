@@ -98,7 +98,7 @@ function LanePick({
   )
 }
 
-/** What the board of tiers shows, beside its heading: the heroes of one lane, the games of one part. */
+/** What the list of tiers shows: the heroes of one lane, the games of one part. */
 export function TierChoices({
   lanes,
   lane,

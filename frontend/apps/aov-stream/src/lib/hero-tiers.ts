@@ -1,3 +1,4 @@
+import type { Lane } from "@aov/community-contracts"
 import {
   draftTier,
   draftTierMove,
@@ -12,6 +13,8 @@ import { periodLine } from "./facts-model.ts"
 import { countGames, feedScope, type Counted, type FeedPeriod, type GameFeed } from "./game-feed.ts"
 import { heroLine, type HeroLine, type HeroRecord } from "./hero-model.ts"
 import { ENOUGH_FOR_SHARE } from "./shares.ts"
+import { statsHref } from "./statistics-routes.ts"
+import { LANES } from "./tournament-model.ts"
 
 type Say = (vi: string, en: string) => string
 
@@ -61,6 +64,19 @@ export function tierRows({ records, counted }: TierPart, before: TierPart | null
 /** The parts of a competition tiers can be read of, in the order they were played. */
 export const tierPeriods = (feed: GameFeed): FeedPeriod[] =>
   periodLine(feed).filter((period) => hasTiers(countGames(feedScope(feed, period.key).feed.games)))
+
+/** The address of every hero in tiers, narrowed to a lane and to one part of the competition where it is. */
+export function tiersHref(
+  competitionId: string,
+  { lane = null, scope = null }: { lane?: Lane | null; scope?: string | null } = {},
+) {
+  const href = statsHref(competitionId, { part: "tiers", scope })
+  return lane ? `${href}&lane=${lane}` : href
+}
+
+/** The lane an address narrows the tiers to. */
+export const readTierLane = (params: URLSearchParams): Lane | null =>
+  LANES.find((lane) => lane === params.get("lane")) ?? null
 
 /** How much presence a tier takes, in words. */
 export function tierRule(tier: HeroTier, text: Say) {

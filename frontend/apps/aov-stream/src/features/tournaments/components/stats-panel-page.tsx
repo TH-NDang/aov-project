@@ -19,6 +19,7 @@ import type { PanelPage } from "./stats-panel"
 import { StatsPlayerNumbers } from "./stats-player-numbers"
 import { StatsTeam, useTeamSteps } from "./stats-team"
 import { StatsPlayer } from "./stats-player"
+import { StatsTiers } from "./stats-tiers"
 import { playerLines, playerSeason } from "../../../lib/player-lines"
 import { LANES } from "../../../lib/tournament-model"
 
@@ -29,7 +30,7 @@ function teamRecord({ feed, whole }: StatsData, teamId: string): TeamRecord | un
 }
 
 /**
- * What the panel over the statistics shows for the address in view: every hero, a hero, every player, a team, the search,
+ * What the panel over the statistics shows for the address in view: every hero, the heroes in tiers, a hero, every player, a team, the search,
  * the games a link names, every player named MVP, or nothing.
  */
 export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPage | null {
@@ -98,6 +99,13 @@ export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPag
       body: <StatsHeroes data={data} params={params} />,
     }
   }
+  if (panel === "tiers")
+    return {
+      key: "tiers",
+      title: text("Bảng tier", "Tier list"),
+      titled: true,
+      body: <StatsTiers data={data} params={params} />,
+    }
   if (panel === "players") {
     const count = numberLines(data.feed.games).length
     return {

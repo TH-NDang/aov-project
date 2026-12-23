@@ -5,10 +5,12 @@ import { heroRecords } from "../src/lib/hero-model.ts"
 import {
   hasTiers,
   heroTier,
+  readTierLane,
   tierPeriods,
   tierReason,
   tierRows,
   tierRule,
+  tiersHref,
   type TierPart,
   type TierRow,
 } from "../src/lib/hero-tiers.ts"
@@ -96,4 +98,15 @@ test("a hero its wins moved off the tier of its presence says so", () => {
   assert.equal(tierReason({ tier: 1, score: 3, byPresence: 1 }, vietnamese), null)
   assert.equal(tierReason({ tier: 0, score: 4, byPresence: 1 }, vietnamese), "Thắng nhiều nên lên từ T1")
   assert.equal(tierReason({ tier: 2, score: 2, byPresence: 1 }, vietnamese), "Thua nhiều nên xuống từ T1")
+})
+
+test("the tiers of a lane or a part have an address of their own", () => {
+  const href = tiersHref("c", { lane: "MID", scope: "GROUP" })
+  assert.equal(href, "/competitions/c?tab=stats&view=tiers&in=GROUP&lane=MID")
+  assert.equal(readTierLane(new URL(href, "http://x").searchParams), "MID")
+  assert.equal(tiersHref("c"), "/competitions/c?tab=stats&view=tiers")
+})
+
+test("a lane the address does not know narrows nothing", () => {
+  assert.equal(readTierLane(new URLSearchParams("lane=river")), null)
 })
