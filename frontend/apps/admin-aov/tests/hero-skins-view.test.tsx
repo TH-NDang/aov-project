@@ -38,6 +38,7 @@ const acquisition = (key: string, extra: Partial<SkinAcquisition> = {}): SkinAcq
   capturedOn: "2026-09-16",
   needsReview: false,
   note: null,
+  sourceUrl: null,
   ...extra,
 })
 
@@ -78,6 +79,7 @@ async function view(
     at: "2026-11-06T00:00:00Z",
     price: null,
     skins: [acquisition("a"), acquisition("b", { needsReview: true })],
+    otherMarkets: [],
     priceHistory: [],
     skinHistory: [acquisition("a"), acquisition("a", { capturedOn: "2026-01-01", voucherPrice: 20 })],
     ...options.shop,
@@ -122,7 +124,7 @@ async function view(
     if (path === "/admin/me")
       return Response.json({ issuer: "fixture", subject: "editor", type: "HUMAN", capabilities: ["hero:write"] })
     if (path === "/users/me") return Response.json({ locale: "vi-VN" })
-    const shopPath = /^\/admin\/heroes\/hero-1\/shop\/skins\/([^/?]+)\?region=VN$/.exec(path)
+    const shopPath = /^\/admin\/heroes\/hero-1\/shop\/skins\/([^/?]+)\?region=[A-Z]+$/.exec(path)
     if (shopPath && init?.method === "PUT") {
       const body = JSON.parse(String(init.body)) as Record<string, unknown>
       saves.push({ path, body })
@@ -130,7 +132,11 @@ async function view(
       shop = { ...shop, skins: [...shop.skins.filter((row) => row.skinKey !== shopPath[1]), saved] }
       return Response.json(saved)
     }
-    if (path.startsWith("/admin/heroes/hero-1/shop")) return Response.json(shop)
+    if (path === "/admin/heroes/hero-1/shop?region=VN") return Response.json(shop)
+    if (path === "/admin/heroes/hero-1/shop?region=TH")
+      return Response.json({ ...shop, region: "TH", skins: [acquisition("a", { method: "NOT_RELEASED" })] })
+    if (path.startsWith("/admin/heroes/hero-1/shop"))
+      return Response.json({ ...shop, region: path.slice(-2), skins: [], skinHistory: [] })
     const releasePath = /^\/admin\/heroes\/hero-1\/releases\/skins\/([^/?]+)\?region=VN$/.exec(path)
     if (releasePath && init?.method === "PUT") {
       const body = JSON.parse(String(init.body)) as Record<string, unknown>
@@ -373,6 +379,33 @@ test("the form is on the tab, keeps unsaved work across skins and saves what was
     assert.equal(ui.saves[0].body.capturedOn, "2026-09-16")
     await ui.waitFor(() => !!ui.button("Xem Trang phục A"), "Saving clears the unsaved mark")
   } finally {
+    await ui.close()
+  }
+})
+
+test("each market keeps its own way to get a skin and its own unsaved work", async () => {
+  const ui = await view()
+  const market = (name: string) =>
+    document.querySelector<HTMLButtonElement>(`[aria-label="Khu vực của cách nhận"] [aria-label^="${name}"]`)
+  try {
+    await ui.openPrice()
+    await ui.waitFor(() => ui.priceInput()?.value === "39")
+    await ui.waitFor(() => market("Thái Lan")?.getAttribute("aria-label") === "Thái Lan: Chưa ra mắt")
+    assert.equal(market("Indonesia")?.getAttribute("aria-label"), "Indonesia: chưa ghi")
+    await ui.type(ui.priceInput()!, "120")
+
+    await ui.click(market("Indonesia")!)
+    await ui.waitFor(() => ui.priceInput()?.value === "", "What was typed for Vietnam stays with Vietnam")
+    await ui.click(ui.button("Chưa ra mắt"))
+    await ui.click(ui.button("Lưu"))
+    await ui.waitFor(() => ui.saves.length === 1)
+    assert.equal(ui.saves[0].path, "/admin/heroes/hero-1/shop/skins/a?region=ID")
+    assert.equal(ui.saves[0].body.method, "NOT_RELEASED")
+
+    await ui.click(market("Việt Nam")!)
+    await ui.waitFor(() => ui.priceInput()?.value === "120")
+  } finally {
+    await ui.click(market("Việt Nam")!)
     await ui.close()
   }
 })
