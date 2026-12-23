@@ -26,9 +26,10 @@ class BoardTest(unittest.TestCase):
         cls.faces = Faces.load()
         cls.roles = Roles.load("VN")
 
-    def rows(self, name: str):
+    def rows(self, name: str, region: str = "VN"):
         rows = board.read_board(board.load(FIXTURES / name), self.glyphs)
-        named = [(self.faces.find(row.face, self.roles.read(row.role))[0], row) for row in rows if row.face is not None]
+        roles = self.roles if region == "VN" else Roles.load(region)
+        named = [(self.faces.find(row.face, roles.read(row.role))[0], row) for row in rows if row.face is not None]
         return [(code, [number.text for number in row.numbers]) for code, row in named]
 
     def test_rates_leave_out_the_faded_row_and_the_portraits_beside_them(self):
@@ -52,6 +53,20 @@ class BoardTest(unittest.TestCase):
         rows = dict(self.rows("figures-button.jpg"))
         self.assertEqual(rows["astrid"], ["82.399,25", "6,15", "676,94", "14.936,94", "5,82"])
         self.assertEqual(rows["aoi"], ["80.835,96", "6,86", "685,45", "14.455,25", "5,07"])
+
+    def test_first_row_under_titles_of_one_line(self):
+        rows = self.rows("rates-th.jpg", "TH")
+        self.assertEqual([code for code, _ in rows], ["violet", "hayate", "elsu", "florentino", "yue"])
+        self.assertEqual(rows[0][1], ["T0", "49.44%", "23.40%", "0.52%"])
+
+    def test_marks_are_written_as_the_region_writes_them(self):
+        rows = dict(self.rows("figures-th.jpg", "TH"))
+        self.assertEqual(rows["erin"], ["113,571.20", "4.74", "655.79", "14,577.58", "7.26"])
+
+    def test_bars_that_are_all_full(self):
+        rows = dict(self.rows("rates-id.jpg", "ID"))
+        self.assertEqual(list(rows), ["yan", "ming", "dyadia", "flowborn-mage"])
+        self.assertEqual(rows["flowborn-mage"], ["T4", "47,87%", "3,24%", "0,70%"])
 
     def test_page_moved_sideways_reads_the_same(self):
         picture = board.load(FIXTURES / "rates.jpg")

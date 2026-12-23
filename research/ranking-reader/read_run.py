@@ -28,7 +28,13 @@ FACES = board.HERE / "faces.png"
 ROLES = board.HERE / "roles"
 
 FOLDERS = {"ty-le-dau-hang-tinh-anh": "RATES", "chi-so-dau-hang-tinh-anh": "FIGURES"}
-MODE, MODE_LABEL = "RANKED_ELITE", "Đấu hạng (Tinh Anh trở lên)"
+MODE = "RANKED_ELITE"
+# The third mode of the board as each region's game writes it: the rank between Diamond and the one with stars alone.
+MODE_LABELS = {
+    "VN": "Đấu hạng (Tinh Anh trở lên)",
+    "TH": "โหมดจัดอันดับ (ระดับ Commander ขึ้นไป)",
+    "ID": "Ranked (Master dan atas)",
+}
 # The board sums up the seven days before the day it was updated, as its own "?" says.
 BOARD_DAYS = 7
 ZONES = {"VN": "Asia/Ho_Chi_Minh", "TH": "Asia/Bangkok", "TW": "Asia/Taipei", "ID": "Asia/Jakarta"}
@@ -131,6 +137,11 @@ def fits(metric: str, text: str) -> bool:
     return value is not None and (not metric.endswith("_RATE") or value <= 100)
 
 
+def readable(row: board.Row) -> bool:
+    """Whether every figure of a line can be one; a line fading out at the top of the list reads as loose glyphs."""
+    return all(m == "TIER" or fits(m, n.text) for m, n in zip(board.COLUMNS[row.board], row.numbers))
+
+
 def read(
     pictures: list[Picture], faces: Faces, roles: Roles, glyphs: board.Glyphs
 ) -> tuple[dict[str, Hero], list[str]]:
@@ -152,7 +163,7 @@ def read(
             role = roles.read(row.role)
             code, far = faces.find(row.face, role)
             if code is None:
-                if not row.sure:
+                if not row.sure or not readable(row):
                     continue
                 figures = " ".join(number.text for number in row.numbers)
                 unknown.append((figures, f"{picture.path.name}, row {position + 1}: unknown portrait ({far:.3f})"))
@@ -299,7 +310,7 @@ def snapshot_of(
         "code": f"{region.lower()}-ranked-elite-{local:%Y%m%d-%H%M}",
         "regionCode": region,
         "modeCode": MODE,
-        "modeLabel": MODE_LABEL,
+        "modeLabel": MODE_LABELS.get(region, MODE_LABELS["VN"]),
         "periodLabel": period_before(updated) if updated else None,
         "capturedAt": at.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sourceTimeZone": ZONES[region],

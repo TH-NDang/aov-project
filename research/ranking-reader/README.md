@@ -42,11 +42,28 @@ Ba chân dung "thắng nhiều khi gặp" và bậc T0–T4 game tự ghi ở b�
 
 - **Tướng mới:** chân dung lạ được báo bằng dòng `!`. Nhập và sửa tay lượt đó trong Admin, rồi chạy
   `python3 learn.py <lượt> <manifest đã sửa> --faces` để thêm chân dung.
-- **Khu vực mới:** chữ số dùng chung, chữ vai trò khác theo ngôn ngữ. Chạy `learn.py` với một lượt đã kiểm tra của khu
-  vực đó để tạo `roles/<khu vực>.npz`.
+- **Khu vực mới:** chữ số dùng chung, chữ vai trò khác theo ngôn ngữ. Chạy
+  `python3 learn.py <lượt đầu của khu vực> <manifest của khu vực khác> --roles TH` để tạo `roles/TH.npz`: tướng nhận ra
+  bằng chân dung, vai trò lấy theo manifest kia. Thêm chữ của chế độ thứ ba vào `MODE_LABELS` trong `read_run.py`.
+
+## Khác nhau giữa các khu vực
+
+| | Việt Nam | Thái Lan | Indonesia |
+|---|---|---|---|
+| Chế độ thứ ba | Đấu hạng (Tinh Anh trở lên) | โหมดจัดอันดับ (ระดับ Commander ขึ้นไป) | Ranked (Master dan atas) |
+| Bảng đầy đủ | Bảng xếp hạng đầy đủ | อันดับทั้งหมด | Daftar lengkap |
+| Đổi bảng | Đổi bảng xếp hạng | สลับอันดับ | Ganti daftar |
+| Ngày cập nhật | 20/12/2026 | 20/12/2569 (Phật lịch) | 20/12/2026 |
+| Số | 130.189,10 | 130,189.10 | 130.189,10 |
+
+Commander là bậc giữa Diamond và Conqueror, tức là Tinh Anh. Master của bản Indonesia cũng nằm dưới Conqueror nên coi là
+cùng bậc; game không ghi rõ. Bản Đài Loan chưa xem được (22/12/2026: game đòi cập nhật gói cài đặt).
 
 ## Độ đúng
 
 Lượt ngày 11/11/2026 (83 ảnh, 130 tướng): 1170 giá trị khớp cả với bản đọc và kiểm tra tay; 10 giá trị chờ duyệt là hai
 hàng Billow và Quillen của bảng Chỉ số, không có trên ảnh nào. Mẫu chữ và chân dung được tạo từ chính lượt này, nên lượt
 sau mới là phép thử thật.
+
+Lượt ngày 22/12/2026 (bảng ngày 20/12): Việt Nam, Thái Lan và Indonesia mỗi nơi 130 tướng, không giá trị nào chờ duyệt;
+tổng tỷ lệ chọn 1003,34%, 1002,17% và 1003,54%, tỷ lệ thắng bình quân 50,01%, 50,01% và 50,05%.
