@@ -102,10 +102,11 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   trang này tự có `h1` mang tên riêng, nên header chỉ ghi tên mục (`pageTitleIsHeading`). Kho trang bị ghi chung "Kho
   trang bị", bốn phần là dãy tab dính ngay dưới header.
 - Phải: tìm kiếm, mục lục và "⋯" (tài khoản, cài đặt), ở mọi trang. Nút "Chia sẻ" (`WikiShareButton`,
-  `src/components/wiki-share-button.tsx`, ADR-067) nằm trong trang, cạnh tên của thứ được chia sẻ, cùng một chỗ trên máy
-  tính và điện thoại (chủ dự án, 23/12/2026): cuối dòng tên của trang danh sách (`CatalogHeading`, trên máy tính), cạnh
-  tên tướng trên ảnh (điện thoại chỉ có dấu, không chữ), cạnh tên chế độ, tên bản cập nhật và tên bản đồ; trang một món
-  trong kho, Build và trang xếp đội hình dùng nút trên thanh công cụ của chúng. Dấu là mũi tên viền kín như nút chia sẻ
+  `src/components/wiki-share-button.tsx`, ADR-067) nằm trong trang, cạnh tên của thứ được chia sẻ (chủ dự án,
+  23/12/2026): cuối dòng tên của trang danh sách (`CatalogHeading`, trên máy tính), cạnh tên chế độ, tên bản cập nhật và
+  tên bản đồ. Trang tướng: điện thoại đặt nút tròn (chỉ có dấu) cạnh tên tướng trên ảnh; máy tính đặt nút ở đầu cột "Trên
+  trang này" bên phải, cạnh nút đổi tướng (chủ dự án không muốn nó sau tên tướng trên máy tính). Trang một món trong kho,
+  Build và trang xếp đội hình dùng nút trên thanh công cụ của chúng. Dấu là mũi tên viền kín như nút chia sẻ
   của Facebook. Tấm chia sẻ dùng chung của `@aov/ui` hiện thẻ xem trước đúng như ứng dụng chat sẽ hiện, rồi "Chép liên
   kết", Facebook và "Ứng dụng khác" (khi trình duyệt có bảng chia sẻ); trên điện thoại tấm mở từ đáy màn hình. Bấm tìm kiếm thì cả hàng thành ô nhập bo tròn (kính lúp bên trong, nút × khi đã gõ)
   và nút chữ "Hủy" ("Cancel") cao 40px ở bên phải, và bên dưới header mở một màn tìm kiếm phủ kín trang: chưa gõ thì là
