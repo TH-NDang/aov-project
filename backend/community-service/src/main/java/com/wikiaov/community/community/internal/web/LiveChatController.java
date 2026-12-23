@@ -61,7 +61,7 @@ class LiveChatController implements LiveChatApi {
         }
         var emitter = new SseEmitter(settings.streamTimeout().toMillis());
         var outbox = new SseOutbox(emitter);
-        ChatHub.Subscription subscription = chats.follow(platform, videoId, outbox);
+        ChatHub.Subscription subscription = chats.follow(platform, videoId, request.getRemoteAddr(), outbox);
         outbox.onClose(subscription::close);
         emitter.onCompletion(subscription::close);
         emitter.onTimeout(subscription::close);
