@@ -120,7 +120,9 @@ trang phục nào nên có video mới. Quy tắc của video tướng (mục 22
 - **Video được xét:** chỉ video hiệu ứng (`SKIN_SHOWCASE`); trailer không cũ đi. Cách so ngày như video Wiki: gắn patch thì
   so theo patch, không thì so ngày đăng, và 14 ngày trước mốc vẫn là nội dung mới. Video không có ngày đăng thì không xét
   được, nên không có nhãn: nhập video trang phục phải kèm ngày đăng.
-- **Chỗ hiện:** danh sách video trong khung xem trang phục ghi "Nội dung cũ" ở từng video cũ, kèm một dòng nói tướng đã đổi
-  gì, ngày nào. Video còn đúng đứng trước. Thẻ video trên ảnh trang phục ở trang tướng ghi "Nội dung cũ" khi trang phục
-  không còn video nào mới hơn.
+- **Video cũ vẫn hiện và vẫn xem được.** Danh sách video trong khung xem trang phục ghi "Nội dung cũ" ở từng video cũ và
+  xếp video còn đúng lên trước. Thẻ video trên ảnh trang phục ở trang tướng ghi "Nội dung cũ" khi trang phục không còn
+  video nào mới hơn.
+- **Lời báo cho người xem** (`OutdatedNotice`): khung "Nội dung có thể đã cũ" kèm lý do và ngày tướng thay đổi, đặt trên
+  danh sách video, và ngay dưới trình phát khi đang xem một video cũ. Lời báo không che lên video.
 - Nhãn tính khi đọc, không lưu: thêm video mới, thêm patch làm lại hay ghi ngày cho dấu ấn thì nhãn tự đổi theo.
