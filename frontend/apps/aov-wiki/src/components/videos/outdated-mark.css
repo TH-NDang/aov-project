@@ -5,6 +5,8 @@
   gap: 4px;
   font-weight: 600;
   white-space: nowrap;
+  /* Inside a sentence the icon would set the baseline and lift the mark off the line. */
+  vertical-align: top;
 }
 .wiki-outdated svg {
   flex: none;

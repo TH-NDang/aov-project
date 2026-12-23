@@ -531,6 +531,7 @@ export function SkinPreview({
               )}
               <SkinVideoList
                 videos={skinVideos.videos}
+                outdated={skinVideos.outdated}
                 playing={skinVideos.playing}
                 onPlay={(video) => {
                   skinVideos.play(video)
