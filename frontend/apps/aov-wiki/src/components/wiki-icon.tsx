@@ -156,8 +156,8 @@ const PATHS = {
   copy: <path d="M9 9h10v11H9zM6 15H5V4h10v1" />,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
-  /** Passing a link on: an arrow that curves forward, as chat and video apps draw it, unlike an upload's arrow. */
-  share: <path d="M14.5 6.5 20 12l-5.5 5.5M20 12H9.5A5.5 5.5 0 0 0 4 17.5V19" />,
+  /** Passing a link on: a hollow arrow whose tail curves up into its head, as Facebook draws its share button. */
+  share: <path d="M12.5 4 21 12l-8.5 8v-4.5c-3.8 0-6.6 1-8.5 3 .4-5.3 3.6-9 8.5-9.5Z" />,
   /** Taking something to another page of the Wiki: an arrow out of a tray. */
   carry: <path d="M4 13v6h16v-6M12 3v12M7.5 7.5 12 3l4.5 4.5" />,
   /** A broom, tilted as if sweeping: handle, binding, a fanned head with bristles. Clears without deleting. */
