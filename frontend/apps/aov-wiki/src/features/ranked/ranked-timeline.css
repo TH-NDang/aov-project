@@ -1,0 +1,64 @@
+/* When the ranked page's figures are from (ranked-timeline.tsx): a line of days, patches over it, weeks on and under it. */
+.wiki-ranked-timeline {
+  --timeline-line: 30px;
+  position: relative;
+  height: 82px;
+  margin: 4px 0 10px;
+  background: linear-gradient(var(--aov-line-strong), var(--aov-line-strong)) 0 var(--timeline-line) / 100% 2px
+    no-repeat;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-ranked-timeline-patch {
+  position: absolute;
+  top: 0;
+  height: calc(var(--timeline-line) + 6px);
+  border-left: 1px dashed var(--aov-muted);
+}
+.wiki-ranked-timeline-patch > span {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  color: var(--aov-text-soft);
+  white-space: nowrap;
+}
+.wiki-ranked-timeline-patch > [data-late] {
+  right: 6px;
+  left: auto;
+}
+.wiki-ranked-timeline-week {
+  position: absolute;
+  top: calc(var(--timeline-line) - 3px);
+  min-width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--aov-text);
+}
+.wiki-ranked-timeline-week[data-before] {
+  background: var(--aov-muted);
+}
+.wiki-ranked-timeline-week > span {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  display: grid;
+  white-space: nowrap;
+}
+.wiki-ranked-timeline-week > [data-late] {
+  right: 0;
+  left: auto;
+  justify-items: end;
+}
+.wiki-ranked-timeline-week b {
+  color: var(--aov-text);
+  font: var(--wiki-type-entry);
+}
+.wiki-ranked-timeline-week[data-before] b {
+  color: var(--aov-text-soft);
+}
+.wiki-ranked-timeline-today {
+  position: absolute;
+  top: 6px;
+  right: 0;
+}

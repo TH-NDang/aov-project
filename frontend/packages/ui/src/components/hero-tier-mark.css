@@ -1,24 +1,40 @@
-/* The tier of a hero: a plate of the page's ink, solid for T0 and thinner with every tier under it. */
+/*
+ * The tier of a hero in the page's ink: a crown for T0, then a hexagon that is solid, dim and hollow, then the bare
+ * name. The shape is a layer under the text, so it does not clip a focus ring; the crown fills the height of the mark.
+ */
 .aov-hero-tier {
-  --hero-tier-ink: var(--aov-text);
+  --hero-tier-hexagon: polygon(16% 0, 84% 0, 100% 50%, 84% 100%, 16% 100%, 0 50%);
+  position: relative;
   display: inline-grid;
-  min-width: calc(var(--hero-tier-size) * 1.4);
-  height: var(--hero-tier-size);
+  min-width: calc(var(--hero-tier-size) * 1.6);
+  height: calc(var(--hero-tier-size) * 1.25);
   flex: none;
+  isolation: isolate;
   place-items: center;
-  padding-inline: calc(var(--hero-tier-size) * 0.26);
-  border-radius: calc(var(--hero-tier-size) * 0.28);
-  background: color-mix(in srgb, var(--hero-tier-ink) var(--hero-tier-fill, 0%), var(--aov-bg));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hero-tier-ink) var(--hero-tier-ring, 0%), transparent);
-  color: var(--hero-tier-ink);
+  color: var(--aov-text);
   font-size: calc(var(--hero-tier-size) * 0.62);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   line-height: 1;
 }
+.aov-hero-tier::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--hero-tier-size) * 0.07) 0;
+  background: color-mix(in srgb, var(--aov-text) var(--hero-tier-fill, 0%), var(--aov-bg));
+  clip-path: var(--hero-tier-hexagon);
+}
+.aov-hero-tier:not([data-tier="4"])::before {
+  content: "";
+}
 .aov-hero-tier[data-tier="0"] {
   --hero-tier-fill: 100%;
+  padding-top: calc(var(--hero-tier-size) * 0.3);
   color: var(--aov-bg);
+}
+.aov-hero-tier[data-tier="0"]::before {
+  inset-block: 0;
+  clip-path: polygon(0 14%, 25% 35%, 50% 0, 75% 35%, 100% 14%, 92% 100%, 8% 100%);
 }
 .aov-hero-tier[data-tier="1"] {
   --hero-tier-fill: 66%;
@@ -28,11 +44,29 @@
   --hero-tier-fill: 26%;
 }
 .aov-hero-tier[data-tier="3"] {
-  --hero-tier-fill: 6%;
-  --hero-tier-ring: 34%;
+  --hero-tier-fill: 42%;
   color: var(--aov-text-soft);
 }
+/* The same hexagon with a smaller one cut out of it. */
+.aov-hero-tier[data-tier="3"]::before {
+  clip-path: polygon(
+    evenodd,
+    16% 0,
+    84% 0,
+    100% 50%,
+    84% 100%,
+    16% 100%,
+    0 50%,
+    16% 0,
+    calc(16% + 0.5px) 1.2px,
+    calc(84% - 0.5px) 1.2px,
+    calc(100% - 1.4px) 50%,
+    calc(84% - 0.5px) calc(100% - 1.2px),
+    calc(16% + 0.5px) calc(100% - 1.2px),
+    1.4px 50%,
+    calc(16% + 0.5px) 1.2px
+  );
+}
 .aov-hero-tier[data-tier="4"] {
-  --hero-tier-ring: 16%;
   color: var(--aov-muted);
 }
