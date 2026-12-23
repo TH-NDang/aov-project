@@ -7,9 +7,12 @@ export { itemCategoryFallback } from "@aov/ui/components/item-category-icons"
 
 export function ItemCategoryIcon({
   category,
+  plain,
   className,
 }: {
   category: Pick<WarehouseMetadata, "code" | "iconAssetId"> | undefined
+  /** Drawn in the colour of the text beside it instead of the group's own; uploaded artwork stays as it is. */
+  plain?: boolean
   className?: string
 }) {
   if (category?.iconAssetId)
@@ -22,5 +25,11 @@ export function ItemCategoryIcon({
       />
     )
   const Icon = itemCategoryFallback(category?.code)
-  return <Icon aria-hidden className={cn("size-5 shrink-0", className)} />
+  return (
+    <Icon
+      aria-hidden
+      className={cn("size-5 shrink-0", className)}
+      style={plain ? { color: "currentColor" } : undefined}
+    />
+  )
 }
