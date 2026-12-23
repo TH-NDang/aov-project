@@ -52,8 +52,9 @@ test("every figure is made of triangles over its own points", () => {
 
 test("an object is cast by its code, one with an unknown code by its symbol", () => {
   assert.equal(giantOf(object("caesar"))?.figure, "caesar")
+  assert.equal(giantOf(object("king-kong", { glyph: "KONG" }))?.figure, "kong")
   assert.equal(castOf(object("tru-ngoai"), true)[0]!.figure, "redTower")
-  assert.equal(giantOf(object("boss-moi", { glyph: "BOSS" }))?.figure, "caesar")
+  assert.equal(giantOf(object("boss-moi", { glyph: "BOSS" }))?.figure, "tyrantCaesar")
   assert.equal(giantOf(object("tru-ngoai", { glyph: "TOWER" })), null, "a tower stays through the match")
   assert.equal(castOf(object("tru-moi", { glyph: "TOWER" }), false)[0]!.figure, "blueTower")
   assert.deepEqual(castOf(object("quai-moi", { glyph: "MONSTER" }), false), [])
