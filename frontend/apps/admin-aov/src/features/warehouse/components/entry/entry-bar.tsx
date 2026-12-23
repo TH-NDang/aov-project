@@ -34,6 +34,7 @@ export function EntryBar<K extends WarehouseKind>({
   canPublish,
   onFix,
   onDetails,
+  onSent,
 }: {
   kind: K
   /** The version the page works on, as the server has it. */
@@ -44,6 +45,8 @@ export function EntryBar<K extends WarehouseKind>({
   canPublish: boolean
   onFix: (part: ArmoryPart) => void
   onDetails: () => void
+  /** The version the server now has, which may be one of a later patch when that was the reason given. */
+  onSent: (entry: ArmoryEntry<K>) => void
 }) {
   const [picked, setPicked] = useState<ArmoryReason | null>(null)
   const { id, revision } = entry
@@ -68,8 +71,9 @@ export function EntryBar<K extends WarehouseKind>({
     edits.send.mutate(
       { ids: [id], reason, publish },
       {
-        onSuccess: () => {
+        onSuccess: ([sent]) => {
           setPicked(null)
+          if (sent) onSent(sent)
           toast.success(publish ? "Đã xuất bản." : "Đã lưu nháp.")
         },
         // A publish that fails says so beside its button.

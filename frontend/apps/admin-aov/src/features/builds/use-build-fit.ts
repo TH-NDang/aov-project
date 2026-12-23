@@ -5,7 +5,7 @@ import { pickTranslation } from "@aov/ui/lib/translation-fallback"
 import { backendRequest } from "@/app/auth/session"
 import { defaultRulesetId } from "@/lib/default-ruleset"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
-import { useWarehouseCatalog } from "@/features/warehouse/api/warehouse-api"
+import { useLiveCatalog } from "@/features/warehouse/api/use-catalog-versions"
 import { buildKeys, buildsApi } from "./builds-api"
 
 /** The market whose published heroes the warnings read; builds are entered for the VN game. */
@@ -32,9 +32,9 @@ export interface BuildFitFacts {
 export function useBuildFit(): BuildFitFacts {
   const rulesets = useQuery({ queryKey: publishingKeys.rulesets, queryFn: publishing.rulesets, staleTime: 60000 })
   const ruleset = defaultRulesetId(rulesets.data)
-  const items = useWarehouseCatalog("items", ruleset, "vi-VN")
-  const arcana = useWarehouseCatalog("arcana", ruleset, "vi-VN")
-  const spells = useWarehouseCatalog("spells", ruleset, "vi-VN")
+  const items = useLiveCatalog("items", ruleset, "vi-VN")
+  const arcana = useLiveCatalog("arcana", ruleset, "vi-VN")
+  const spells = useLiveCatalog("spells", ruleset, "vi-VN")
   const kits = useQuery({
     queryKey: buildKeys.kits(KIT_REGION),
     queryFn: ({ signal }) => buildsApi.heroKits(KIT_REGION, signal),

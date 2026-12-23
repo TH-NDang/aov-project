@@ -56,6 +56,7 @@ export function useArmoryEdits<K extends WarehouseKind>(kind: K) {
       publish?: boolean
     }) => {
       const sent: ArmoryEntry<K>[] = []
+      const saved: string[] = []
       try {
         for (const id of ids) {
           const edit = edits.get(id)
@@ -68,9 +69,8 @@ export function useArmoryEdits<K extends WarehouseKind>(kind: K) {
           }
           const patchId = edit.entry.revision.state === "DRAFT" ? edit.patchId : patchOf(entry)
           entry = await warehouseApi.save(kind, entry, edit.content, patchId)
-          // The saved version takes the place of the edit at once, so the page never falls back to the old one.
+          saved.push(id)
           storeWarehouseEntry(client, kind, entry)
-          put(id)
           if (publish) {
             const missing = armoryMissing(kind, entry).map((field) => missingBlocker(field).message)
             if (missing.length) throw new Error(`Đã lưu nháp, chưa xuất bản được. ${missing.join(" ")}`)
@@ -81,6 +81,8 @@ export function useArmoryEdits<K extends WarehouseKind>(kind: K) {
         }
       } finally {
         await refresh()
+        // Only once the catalogs hold what was saved, so the page never falls back to the old version.
+        for (const id of saved) put(id)
       }
       return sent
     },

@@ -36,7 +36,8 @@ import "./warehouse-catalogs.css"
 import { WikiTip } from "../../components/wiki-tip"
 import { ChangeKindMark } from "../../components/change-tag"
 import { changeKindLabel } from "@aov/ui/lib/change-kinds"
-import { arcanaShiftTone, arcanaStatShifts } from "./arcana-change-model"
+import { shiftTone } from "@aov/ui/lib/stat-shifts"
+import { arcanaStatShifts } from "./arcana-change-model"
 import { changedOnly } from "./arcana-changes-switch"
 import { useArcanaBefore } from "./use-arcana-before"
 
@@ -130,7 +131,7 @@ export function ArcanaStatLines({
         <span
           key={`${line.stat.key}${line.removed ? "-was" : ""}`}
           data-chosen={chosen.has(line.stat.key) || undefined}
-          data-shift={line.removed ? "removed" : line.added ? "added" : arcanaShiftTone(line)}
+          data-shift={line.removed ? "removed" : line.added ? "added" : shiftTone(line)}
         >
           <span>
             {warehouseStatLabel(line.stat.key, text, locale)}

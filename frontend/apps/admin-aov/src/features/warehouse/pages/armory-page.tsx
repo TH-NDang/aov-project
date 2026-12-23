@@ -22,7 +22,7 @@ import { RulesetSelect } from "../components/list/ruleset-select"
 import { ShopBoard } from "../components/list/shop-board"
 import { readArmoryFilter } from "../model/armory-filter"
 import { KIND_NAMES, WIKI_KINDS } from "../model/armory-kinds"
-import { armoryLink, BOARD } from "../model/armory-location"
+import { armoryLink, BOARD, rowLink } from "../model/armory-location"
 import type { WarehouseMetadata } from "../model/warehouse-types"
 
 /** One catalog of the armory: its entries beside the one being worked on, or beside the shop board. */
@@ -41,16 +41,17 @@ export function ArmoryPage<K extends WarehouseKind>({ kind }: { kind: K }) {
   const row = armory.rows.find(({ entry }) => entry.id === asked || entry.code === asked)
 
   // Beside the list there is always an entry to read: the first one, until another is chosen.
-  const first = armory.groups[0]?.rows[0]?.entry.id
+  const first = armory.groups[0]?.rows[0]
+  const { scope, coming } = armory
   useEffect(() => {
     if (asked || board || !first || !fits()) return
-    setParams((now) => armoryLink(now, { item: first }), { replace: true })
-  }, [asked, board, first, fits, setParams])
+    setParams((now) => rowLink(now, first, { scope, coming }), { replace: true })
+  }, [asked, board, first, scope, coming, fits, setParams])
 
   const back = () =>
     from?.fromList
       ? void navigate(-1)
-      : setParams((now) => armoryLink(now, { item: "", view: "", language: "" }), { replace: true })
+      : setParams((now) => armoryLink(now, { item: "", view: "", language: "", patch: "" }), { replace: true })
 
   let opened: ReactNode = null
   if (board)
@@ -85,7 +86,9 @@ export function ArmoryPage<K extends WarehouseKind>({ kind }: { kind: K }) {
             <ArmoryActions
               armory={armory}
               onGroup={() => setGroup("new")}
-              onCreated={(id) => setParams((now) => armoryLink(now, { item: id, view: "", list: "", q: "" }))}
+              onCreated={(id) =>
+                setParams((now) => armoryLink(now, { item: id, view: "", list: "", q: "", patch: "" }))
+              }
             />
           )}
         </>

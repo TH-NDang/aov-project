@@ -30,7 +30,8 @@ Menu có mười hai trang (`src/app/nav.ts`). Việc cùng loại nằm chung m
 
 `/hero` có danh sách tướng bên trái, tướng đang mở bên phải (`/hero/:heroId`). Trang đủ rộng (từ 960px) thì hiện cả hai và tự mở tướng đầu danh sách; hẹp hơn thì hai bên thay nhau, nút lùi về danh sách.
 
-- **Danh sách** (`components/library/hero-list.tsx`): Tất cả, Patch này (tướng patch đang chạy có đổi), Đang sửa (có bản nháp, hoặc có phần chưa gửi trên thiết bị này). Lọc theo vai trò, đường, còn cảnh báo chưa đối chiếu. Bộ lọc nằm trên địa chỉ và giữ nguyên khi đổi tướng; đổi tướng vẫn ở phần đang xem. `↑` `↓` trong danh sách mở tướng kế bên.
+- **Danh sách** (`components/library/hero-list.tsx`): Tất cả, Patch này (tướng patch đang chạy có đổi), Thử nghiệm (tướng mà bản trên máy chủ thử nghiệm đổi hoặc thêm, xếp theo loại thay đổi), Đang sửa (có bản nháp, hoặc có phần chưa gửi trên thiết bị này). Lọc theo vai trò, đường, còn cảnh báo chưa đối chiếu. Bộ lọc nằm trên địa chỉ và giữ nguyên khi đổi tướng; đổi tướng vẫn ở phần đang xem. `↑` `↓` trong danh sách mở tướng kế bên.
+- **Bản thử nghiệm.** Tướng có thay đổi ở patch sau có một dải dưới tên: loại thay đổi, tóm tắt, đường tới patch đó. Có phiên bản riêng cho patch sau thì dải này chuyển qua lại giữa hai bản; mặc định mở bản nháp, không có thì bản đang chơi.
 - **Sửa ngay, không cần tạo bản nháp trước.** Bấm vào tên, danh hiệu, vai trò, mẹo chơi hay ô đánh giá là mở đúng ô đó; bút của từng phần mở cả phần. Chữ đang sửa giữ trên thiết bị (xem [docs/ADMIN-STATE-AND-DRAFTS.md](../../docs/ADMIN-STATE-AND-DRAFTS.md)); đổi tướng hay tải lại trang không mất.
 - **Một thanh ở cuối trang** cho cả tướng: số phần chưa lưu (bấm để xem thay đổi), Bỏ (hoàn tác được), lý do, ghi chú, Lưu nháp, Xuất bản (`Ctrl Enter`). Lúc gửi mới tạo bản nháp trên máy chủ, rồi lưu từng phần đã đổi (`api/send-hero-draft.ts`). Còn thiếu gì thì nút Xuất bản kể ra và mở đúng phần để sửa.
 - Riêng đặc điểm và mẹo (ADR-029) ghi thẳng vào bản nháp nên bút ở đó tạo bản nháp nếu chưa có.
@@ -787,8 +788,13 @@ Bốn thẻ `/items`, `/enchantments`, `/arcana`, `/spells` dùng chung một tr
 mở bên phải; điện thoại xem danh sách rồi mở từng mục. Dữ liệu lấy từ backend qua TanStack Query. Nội dung gameplay theo
 ruleset; tên, mô tả, hiệu ứng dạng chữ và nhãn chỉ số nằm trong từng bản dịch.
 
-- **Danh sách.** Mục đang sửa dở và mục patch hiện tại thay đổi đứng thành nhóm riêng ở trên, còn lại theo nhóm cửa hàng,
-  hệ, màu hoặc loại. Bộ lọc và mục đang mở nằm trên địa chỉ (`?item=` nhận UUID hoặc mã).
+- **Danh sách** theo nhóm cửa hàng, hệ, màu hoặc loại. Các mục phía trên thu hẹp nó: Patch này (patch đang chạy có đổi),
+  Thử nghiệm, Đang sửa. Bộ lọc và mục đang mở nằm trên địa chỉ (`?item=` nhận UUID hoặc mã).
+- **Bản đang chơi và bản thử nghiệm.** Trang luôn đọc bản đang chơi; bản của patch sau chỉ hiện khi được chọn. Mục Thử
+  nghiệm (`?list=coming`) gom mọi thứ patch đó làm: mới, làm lại, cân bằng, đã gỡ. Mở một mục từ đó thì địa chỉ có
+  `patch=`, số cũ gạch bên cạnh số mới, **So hai bản** kê từng dòng khác nhau; dải dưới tên chuyển qua lại giữa hai bản.
+  Patch sau chưa lên máy chủ thử nghiệm thì mục này tên là "Bản tới". Mỗi mục chỉ có một bản nháp, nên đang sửa bản này
+  thì bản kia chỉ xem được.
 - **Sửa tại chỗ.** Bấm bút của từng phần (phân loại, chữ, chỉ số, công thức, vị trí…), sửa rồi Xong. Phần sửa dở giữ trong
   trình duyệt khi sang mục khác. Thanh dưới cùng nói mục đang ở bản nào, hỏi lý do một lần, rồi **Lưu nháp** hoặc
   **Xuất bản**; mục đã xuất bản tự có bản nháp, không phải tạo trước. Bấm tên bản để xem bản đó đổi những gì.
@@ -796,6 +802,10 @@ ruleset; tên, mô tả, hiệu ứng dạng chữ và nhãn chỉ số nằm tr
 - **Bảng cửa hàng** (`?view=board`): kéo món để xếp chỗ, nối hai chấm để ghép công thức, có Hoàn tác, lưu một lần cho cả
   bảng. Công thức chỉ lấy quan hệ đã xác nhận; đường nối tránh các ô và đi từ nguyên liệu tới món ghép ra.
 - **Menu của trang**: tạo mục mới (mã lấy từ tên), sửa nhóm cửa hàng hoặc hệ phù hiệu, xếp thứ tự các hệ.
+
+Máy chủ trả mỗi mục ở phiên bản mới nhất, kể cả phiên bản của patch chưa ra. Chỗ nào cần dữ liệu người chơi đang có (danh
+sách, build đề cử, cảnh báo build) thì đọc qua `useCatalogVersions` hoặc `useLiveCatalog`, không dùng thẳng
+`useWarehouseCatalog`.
 
 Trang bị và phụ trợ có thể xuất bản dữ liệu nền **chưa rõ patch** khi đủ nội dung còn lại; không coi ngày nhập dữ liệu là
 ngày cập nhật. Bản sửa nội dung hoặc bản dịch của dữ liệu nền giữ ngữ cảnh này. Khi có nguồn xác nhận, sửa với lý do là

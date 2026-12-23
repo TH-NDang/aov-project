@@ -13,7 +13,7 @@ import { answerMediaQueries, flush, QuietResizeObserver, render, waitFor, withDo
 import { fakeBackend, json, page, type ApiRequest, type Handler } from "./network"
 import { sessionRoutes, signIn } from "./session"
 
-const patch = (id: string, patchCode: string, rulesetOrdinal: number) => ({
+const patch = (id: string, patchCode: string, rulesetOrdinal: number, testOpenedOn: string | null = null) => ({
   id,
   patchId: `patch-${id}`,
   seasonId: "season",
@@ -22,7 +22,10 @@ const patch = (id: string, patchCode: string, rulesetOrdinal: number) => ({
   rulesetId: "rules",
   rulesetOrdinal,
   status: "PUBLISHED",
+  testOpenedOn,
 })
+/** The patch after the one in play, open on the test server. */
+export const TEST_BUILD = patch("test", "2027-01-07", 3, "2026-12-03")
 const overview = {
   asOf: "2026-12-22T00:00:00Z",
   rulesets: [{ id: "rules", code: "Shared gameplay", description: null }],
@@ -30,7 +33,6 @@ const overview = {
   markets: [{ id: "vn", code: "VN", displayName: "Việt Nam", available: true, currentReleaseId: "release" }],
   seasonSchedules: [],
   seasons: [{ id: "season", regionId: "vn", code: "s4", displayName: "S4 2026", ordinal: 4 }],
-  variants: [patch("new", "2026-12-10", 2), patch("old", "2026-11-26", 1)],
   releases: [
     {
       id: "release",
@@ -64,7 +66,7 @@ export function revision(ownerId: string, change: Partial<WarehouseRevision> = {
 }
 
 type Entry<K extends WarehouseKind = WarehouseKind> = WarehouseEntry<WarehouseContents[K]>
-const entry = <C extends WarehouseContents[WarehouseKind]>(
+export const entry = <C extends WarehouseContents[WarehouseKind]>(
   id: string,
   content: C,
   change: Partial<WarehouseRevision> = {},
@@ -131,6 +133,7 @@ const metadata = (code: string, name: string, displayOrder: number) => ({
 
 export interface ArmoryState {
   capabilities: string[]
+  patches: (typeof TEST_BUILD)[]
   /** Every version of every entry, the newest last. */
   entries: Record<WarehouseKind, Entry[]>
   changes: Partial<CatalogChange>[]
@@ -139,6 +142,7 @@ export interface ArmoryState {
 }
 
 const fresh = (): ArmoryState => ({
+  patches: [patch("new", "2026-12-10", 2), patch("old", "2026-11-26", 1)],
   capabilities: ["item", "enchantment", "arcana", "spell"].flatMap((kind) => [`${kind}:write`, `${kind}:publish`]),
   entries: {
     items: [
@@ -174,10 +178,25 @@ export function armoryPageTests() {
   let state = fresh()
   let wide = true
 
+  /** Each entry at its newest version by the order of the patches, up to one patch or among the drafts when asked. */
+  const catalogOf = (all: Entry[], asked: URLSearchParams) => {
+    const at = (id?: string | null) => state.patches.find((variant) => variant.id === id)?.rulesetOrdinal ?? 0
+    const until = asked.get("patchVariantId")
+    const held = ({ revision }: Entry) => {
+      if (asked.get("draftsOnly")) return revision.state === "DRAFT"
+      if (until) return revision.state === "PUBLISHED" && at(revision.effectiveFromPatchVariantId) <= at(until)
+      return revision.state !== "DISCARDED"
+    }
+    const sorted = all
+      .filter(held)
+      .sort((a, b) => at(a.revision.effectiveFromPatchVariantId) - at(b.revision.effectiveFromPatchVariantId))
+    return [...new Map(sorted.map((version) => [version.id, version])).values()]
+  }
+
   const answer = ({ method, pathname, url, body }: ApiRequest) => {
     const [, , area, id, part, revisionId, verb] = pathname.split("/")
     const sent = body as Record<string, never>
-    if (pathname === "/admin/publication-overview") return json(overview)
+    if (pathname === "/admin/publication-overview") return json({ ...overview, variants: state.patches })
     if (pathname === "/admin/rulesets") return json(overview.rulesets)
     if (pathname === "/admin/item-categories") return json([metadata("cong", "Công", 0), metadata("thu", "Thủ", 1)])
     if (pathname === "/admin/enchantment-branches")
@@ -191,8 +210,7 @@ export function armoryPageTests() {
     const kind = area as WarehouseKind
     const all = state.entries[kind]
     const versions = all.filter((version) => version.id === id && version.revision.state !== "DISCARDED")
-    if (!id && method === "GET")
-      return page([...new Map(all.filter((v) => v.revision.state !== "DISCARDED").map((v) => [v.id, v])).values()])
+    if (!id && method === "GET") return page(catalogOf(all, url.searchParams))
     if (!id) {
       const code = sent.code as string
       const made = entry(
@@ -211,7 +229,7 @@ export function armoryPageTests() {
     if (part === "revisions") return json(all[at])
     if (part !== "drafts") return undefined
     if (!revisionId) {
-      const source = versions.at(-1)!
+      const source = versions.find((version) => version.revision.id === sent.sourceRevisionId)!
       const revisionNo = source.revision.revisionNo + 1
       const draft = {
         ...source,

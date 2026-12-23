@@ -1,5 +1,6 @@
 import { before, beforeEach } from "node:test"
 import type { Build, BuildHero, CaptureDetail, CaptureImage, ReviewBuild } from "../../src/features/builds/builds-api"
+import { catalogOverview } from "./catalog-overview"
 import { answerMediaQueries, flush, QuietResizeObserver, render, waitFor, withDom } from "./dom"
 import { fakeBackend, json, noContent, page, type ApiRequest, type Handler } from "./network"
 import { sessionRoutes, signIn } from "./session"
@@ -161,6 +162,7 @@ export function buildsPageTests() {
   const answer = ({ method, pathname, body }: ApiRequest) => {
     if (pathname === "/admin/build-captures") return page(state.captures.map(summaryOf))
     if (pathname === "/admin/rulesets") return json([{ id: "rules", code: "Shared gameplay", description: null }])
+    if (pathname === "/admin/publication-overview") return json(catalogOverview)
     if (pathname === "/admin/reference-catalog") return page(catalog)
     if (pathname === "/admin/reference-settings") return json({ version: 1, settings: { entities: [] } })
     if (pathname === "/admin/item-categories")

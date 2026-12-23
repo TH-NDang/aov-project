@@ -253,7 +253,7 @@ chọn viền vàng và không có quầng sáng; Stream và Admin giữ viền 
 của loại, nên ảnh lưu kèm nền (phụ trợ trên nền trắng hay khung vuông tối) không lộ góc. Ô trống là ổ viền xám (`empty`),
 ô đang chọn sáng viền (`lit`). Nơi dùng chỉ đặt cỡ; đừng vẽ thêm viền, nền hay bo góc quanh ảnh.
 
-Nhóm trang bị trong cửa hàng, khi nhóm chưa có ảnh tải lên, dùng icon nét của Lucide tô theo màu riêng của nhóm (token trạng thái), qua `ItemCategoryArtwork`.
+Nhóm trang bị trong cửa hàng, khi nhóm chưa có ảnh tải lên, dùng icon nét của Lucide tô theo màu riêng của nhóm (token trạng thái), qua `ItemCategoryArtwork`. Admin vẽ icon này theo màu chữ bên cạnh (`plain`), không dùng màu nhóm (chủ dự án, 23/12/2026).
 
 Chỉ số của trang bị (bộ lọc, thẻ và hàng trang bị) dùng một bộ icon nét Lucide riêng, `ItemStatIcon` trong `components/warehouse/item-stat-icons.tsx`, theo nhóm chỉ số của `ITEM_STAT_FILTERS`; màu của mỗi nhóm do trang đặt qua `data-stat`.
 

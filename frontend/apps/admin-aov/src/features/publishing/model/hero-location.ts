@@ -28,8 +28,8 @@ const heroParams = [
 ] as const
 /** What the list beside the hero is narrowed to; it stays while going from hero to hero. */
 const listParams = ["list", "q", "role", "position", "hasWarnings"] as const
-/** Every hero, those the patch in play changed, or those with something not published yet. */
-const HERO_SCOPES = ["all", "patch", "editing"] as const
+/** Every hero, those the patch in play changed, those a later patch will change, or those not published yet. */
+export const HERO_SCOPES = ["all", "patch", "coming", "editing"] as const
 export type HeroScope = (typeof HERO_SCOPES)[number]
 const contentTabs: HeroContentTab[] = ["overview", "skills", "evaluation", "skins", "media", "moments", "videos"]
 const sections: Section[] = ["PROFILE", "OVERVIEW_RATINGS", "COMBAT_STATS", "SKILLS", "SKINS", "MEDIA_BINDINGS"]

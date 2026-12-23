@@ -305,7 +305,8 @@ test("focused skill editing preserves forms, effects and translations while addi
       fileInput.dispatchEvent(new dom.window.Event("change", { bubbles: true }))
     })
     await waitFor(() => !!finishUpload)
-    assert.equal(uploadStates.at(-1), true)
+    // The request leaves a moment before the page hears that it is running.
+    await waitFor(() => uploadStates.at(-1) === true)
     const closeImage = imageSheet.querySelector<HTMLButtonElement>('[aria-label="Đóng chỉnh sửa ảnh"]')!
     assert.equal(closeImage.disabled, true)
     const firstSkill = document.querySelector<HTMLButtonElement>('[aria-label="Chọn kỹ năng"] button')!

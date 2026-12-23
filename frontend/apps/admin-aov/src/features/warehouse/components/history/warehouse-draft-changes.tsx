@@ -84,6 +84,7 @@ export function WarehouseDraftChanges({
   kind,
   entryId,
   name,
+  against,
   sourceRevisionId,
   content,
   locale,
@@ -93,6 +94,8 @@ export function WarehouseDraftChanges({
   kind: WarehouseKind
   entryId: string
   name: string
+  /** What is read against what, where it is not a draft against the version it was made from. */
+  against?: string
   /** The version the draft was made from; a first draft has none. */
   sourceRevisionId: string | null | undefined
   /** The draft as it reads now. */
@@ -114,7 +117,7 @@ export function WarehouseDraftChanges({
         <SheetHeader className="shrink-0 border-b pr-12">
           <SheetTitle>Thay đổi của {name}</SheetTitle>
           <SheetDescription>
-            {source.data ? `So với bản #${source.data.revision.revisionNo}.` : "Bản đang sửa."}
+            {against ?? (source.data ? `So với bản #${source.data.revision.revisionNo}.` : "Bản đang sửa.")}
           </SheetDescription>
         </SheetHeader>
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4">
@@ -124,15 +127,15 @@ export function WarehouseDraftChanges({
             </p>
           ) : source.isError ? (
             <p role="alert" className="type-body text-destructive">
-              Chưa tải được bản dùng để tạo bản nháp: {errorMessage(source.error)}
+              Chưa tải được bản để so: {errorMessage(source.error)}
             </p>
           ) : !source.data ? (
             <p role="status" className="type-body text-muted-foreground">
-              Đang đọc bản dùng để tạo bản nháp…
+              Đang đọc bản để so…
             </p>
           ) : !data.length && !texts.length ? (
             <p role="status" className="type-body text-muted-foreground">
-              Bản nháp này chưa có thay đổi nào.
+              Chưa có thay đổi nào.
             </p>
           ) : (
             <>
@@ -193,9 +196,9 @@ function LanguageTabs({ changes }: { changes: LanguageChange[] }) {
           <TabsContent key={change.locale} value={change.locale} className="space-y-2">
             <p className="type-meta">
               {change.kind === "added"
-                ? "Bản dịch mới, chưa có trong bản đã xuất bản."
+                ? "Bản dịch mới."
                 : change.kind === "removed"
-                  ? "Bản nháp bỏ bản dịch này. Nội dung cũ:"
+                  ? "Bản dịch này bị bỏ. Nội dung cũ:"
                   : "Chữ gạch đỏ bị bỏ, chữ nền xanh được thêm."}
             </p>
             <div className="divide-y rounded-lg border">
