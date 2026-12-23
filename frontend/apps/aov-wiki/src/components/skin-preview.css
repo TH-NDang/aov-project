@@ -449,6 +449,11 @@ a.wiki-skin-preview-hero:hover {
 .wiki-skin-feature-heading {
   font-weight: 600;
 }
+.wiki-skin-features > p {
+  margin: 0;
+  color: var(--aov-muted);
+  font: var(--wiki-type-body);
+}
 /* The source is written out; the button beside it opens the full record of where the picture comes from. */
 .wiki-skin-preview-credit {
   display: flex;

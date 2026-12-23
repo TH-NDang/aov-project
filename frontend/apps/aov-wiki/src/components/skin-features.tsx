@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
 import { SkinFeatureIcon } from "@aov/ui/components/skin-feature-icon"
 import { SKIN_FEATURE_KINDS, type SkinFeatureKind } from "@aov/ui/lib/skin-features"
-import { useWikiContext } from "../context/wiki-context"
+import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { heroSkinFeaturesQuery } from "../lib/hero-api"
+import { skinFeatureReading } from "../lib/skin-feature-reading"
 
 const KNOWN = new Set<string>(SKIN_FEATURE_KINDS)
 
@@ -14,7 +15,8 @@ function glyph(kind?: string): SkinFeatureKind | null {
 
 /**
  * What the skin's panel lists in the game, line by line with the game's glyph in front: skill effects, sounds, voice,
- * scene, recall, frame. Nothing shows while the market has no lines for the skin.
+ * scene, recall, frame. A skin the game shows without a panel says so, and so does one not recorded yet, so a reader
+ * never has to guess what an empty place means.
  */
 export function SkinFeatureLines({
   heroId,
@@ -27,24 +29,33 @@ export function SkinFeatureLines({
   label: string
 }) {
   const { region } = useWikiContext()
+  const text = useWikiText()
   const { data } = useQuery(heroSkinFeaturesQuery(heroId, region))
-  const lines = data?.skins.find((skin) => skin.skinKey === skinKey)?.lines
-  if (!lines?.length) return null
+  if (!data) return null
 
+  const reading = skinFeatureReading(data, skinKey)
   return (
     <section className="wiki-skin-features" aria-label={label}>
       <h3>{label}</h3>
-      <ul>
-        {lines.map((line, index) => {
-          const kind = glyph(line.kind)
-          return (
-            <li key={index} className={line.kind ? undefined : "wiki-skin-feature-heading"}>
-              {kind ? <SkinFeatureIcon kind={kind} size={18} /> : <span aria-hidden="true" />}
-              <span>{line.text}</span>
-            </li>
-          )
-        })}
-      </ul>
+      {reading.state === "listed" ? (
+        <ul>
+          {reading.lines.map((line, index) => {
+            const kind = glyph(line.kind)
+            return (
+              <li key={index} className={line.kind ? undefined : "wiki-skin-feature-heading"}>
+                {kind ? <SkinFeatureIcon kind={kind} size={18} /> : <span aria-hidden="true" />}
+                <span>{line.text}</span>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p>
+          {reading.state === "none"
+            ? text("Không có hiệu ứng", "No effects")
+            : text("Chưa ghi nhận", "Not recorded yet")}
+        </p>
+      )}
     </section>
   )
 }

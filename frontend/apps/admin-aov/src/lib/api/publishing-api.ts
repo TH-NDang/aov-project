@@ -283,7 +283,7 @@ export interface SkinFeatureLine {
   kind?: SkinFeatureKindCode | null
   text: string
 }
-/** The lines recorded for one skin in a market, with the version to send back. */
+/** The lines recorded for one skin in a market, none when the game shows no panel for it, with the version to send back. */
 export interface SkinFeatures {
   heroId: string
   skinKey: string
@@ -390,7 +390,7 @@ export function createPublishingApi(request: Request) {
       send<void>(`${releasePath(heroId, skinKey)}?region=${region}&expectedVersion=${expectedVersion}`, "DELETE"),
     skinFeatures: (heroId: string, region: string) =>
       request<HeroSkinFeatures>(`/admin/heroes/${heroId}/skin-features?region=${region}`),
-    /** Replaces every line of a skin's panel; a first list sends no version. */
+    /** Replaces every line of a skin's panel, or records that it has none; a first list sends no version. */
     saveSkinFeatures: (
       heroId: string,
       skinKey: string,

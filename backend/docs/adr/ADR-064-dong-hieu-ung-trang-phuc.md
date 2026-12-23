@@ -28,9 +28,21 @@ Lượt chụp game ngày 17/12/2026 có bảng chi tiết của 327 trang phụ
   theo từ điển âm tiết và tên trang phục), vài trang phục sửa tay. Chỉ nạp cho trang phục có thật và chưa có danh sách,
   nên chạy trên dữ liệu đã sửa tay không ghi đè.
 - Admin: trang Trang phục của tướng có phần "Hiệu ứng trong game" dưới từng trang phục để sửa, thêm, xếp lại, xóa dòng.
-  Wiki: khung xem trang phục hiện danh sách kèm icon đơn sắc dưới phần thông tin; trang phục chưa có dòng không hiện gì.
+  Wiki: khung xem trang phục hiện danh sách kèm icon đơn sắc dưới phần thông tin. Bản đầu không hiện gì khi trang phục
+  chưa có dòng; từ 22/12/2026 thì xem mục bổ sung dưới đây.
 - API: đọc công khai `GET /heroes/{heroId}/skin-features?region=`; Admin đọc, lưu, xóa từng trang phục và nhập hàng
   loạt tối đa 500 trang phục (`replace` mới thay danh sách đã có).
+
+### Bổ sung 22/12/2026: trang phục không có mục hiệu ứng
+
+Để trống thì không phân biệt được trang phục trong game không có mục hiệu ứng với trang phục chưa ai ghi. Chủ dự án
+muốn thấy rõ hai trường hợp này.
+
+- Danh sách **không có dòng nào** là một ghi nhận: đã xem trong game và trang phục không có mục hiệu ứng. Trang phục
+  chưa ghi thì không có danh sách. Không thêm cột và không cần migration.
+- Lưu và nhập hàng loạt nhận `lines` rỗng (0–16 dòng). Xóa danh sách đưa trang phục về trạng thái chưa ghi.
+- Wiki hiện "Không có hiệu ứng" hoặc "Chưa ghi nhận" thay cho khoảng trống. Admin cũng hiện hai trạng thái này và có ô
+  chọn "Trong game không có mục hiệu ứng" trong biểu mẫu sửa.
 
 ## Hệ quả
 
@@ -46,4 +58,6 @@ Lượt chụp game ngày 17/12/2026 có bảng chi tiết của 327 trang phụ
   nhiều, nhập giữ hoặc thay, nhập không đổi, trùng trang phục, đọc công khai theo thứ tự và tướng chưa xuất bản.
 - `V118` và `V119` chạy trên Postgres 16 với một trang phục cố ý bị thiếu: trang phục đó bị bỏ qua, các dòng còn lại
   đúng thứ tự.
-- Admin `hero-skins-view.test.tsx`: hiện dòng kèm icon và lưu cả danh sách theo thứ tự game.
+- Admin `hero-skins-view.test.tsx`: hiện dòng kèm icon và lưu cả danh sách theo thứ tự game; ghi trang phục không có mục
+  hiệu ứng.
+- Wiki `skin-feature-reading.test.ts`: phân biệt có dòng, không có mục hiệu ứng và chưa ghi.

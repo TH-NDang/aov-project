@@ -18,10 +18,11 @@ public final class SkinFeatureCommands {
     /**
      * Every line of one skin's panel, in the game's order, replacing what was recorded.
      *
-     * @param expectedVersion the version read before a correction; absent for a skin with no lines recorded yet
+     * @param lines           the lines; empty for a skin the game shows without a panel, which is a record of its own
+     * @param expectedVersion the version read before a correction; absent for a skin with nothing recorded yet
      */
     public record SaveFeaturesCommand(
-            @NotEmpty @Size(max = SkinFeatures.MAX_LINES) List<@Valid @NotNull LineInput> lines,
+            @NotNull @Size(max = SkinFeatures.MAX_LINES) List<@Valid @NotNull LineInput> lines,
             @Nullable Long expectedVersion
     ) {
     }
@@ -49,11 +50,11 @@ public final class SkinFeatureCommands {
     ) {
     }
 
-    /** The lines read for one skin. */
+    /** The lines read for one skin; none when the game shows it without a panel. */
     public record ImportedFeatures(
             @NotNull UUID heroId,
             @NotBlank @Size(max = 64) String skinKey,
-            @NotEmpty @Size(max = SkinFeatures.MAX_LINES) List<@Valid @NotNull LineInput> lines
+            @NotNull @Size(max = SkinFeatures.MAX_LINES) List<@Valid @NotNull LineInput> lines
     ) {
     }
 }
