@@ -44,8 +44,8 @@ function ShopCategoryTabs({
                 : undefined
             }
             className={cn(
-              "h-10 rounded-none border-b-2 border-transparent bg-transparent shadow-none hover:bg-transparent [&_svg]:size-5",
-              active && "border-foreground",
+              "h-10 rounded-none bg-transparent shadow-none hover:bg-transparent [&_svg]:size-5",
+              active && "tab-line",
               searching && !total && !active && "opacity-50",
             )}
             onClick={() => onCategory(group.code)}
