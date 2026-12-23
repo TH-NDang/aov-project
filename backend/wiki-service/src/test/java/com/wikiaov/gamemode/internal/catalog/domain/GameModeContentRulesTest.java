@@ -23,7 +23,7 @@ class GameModeContentRulesTest {
 
     @Test
     void rejectsUnknownValuesAndInvertedRanges() {
-        var content = new GameModeContent("Vua tốc độ", "CASUAL", 1, null, null, new Duration(9, 5),
+        var content = new GameModeContent("Vua tốc độ", "CASUAL", null, null, new Duration(9, 5),
                 new Availability("SOON", "Mở hữu hạn 14 giờ", LocalDate.of(2026, 11, 9), LocalDate.of(2026, 11, 8),
                         null, null),
                 null, "MOBA", null, null, null, null);
@@ -36,7 +36,7 @@ class GameModeContentRulesTest {
     @Test
     void keepsTheGameLabelWithoutDerivingDates() {
         var availability = new Availability("LIMITED", "Mở hữu hạn 14 giờ", null, null, null, null);
-        var content = new GameModeContent("Đấu móc", "ENTERTAINMENT", 5, null, null, new Duration(5, 9), availability,
+        var content = new GameModeContent("Đấu móc", "ENTERTAINMENT", null, null, new Duration(5, 9), availability,
                 null, null, List.of(), List.of(), List.of(), List.of());
 
         assertThat(GameModeContentRules.validate(content)).isEmpty();

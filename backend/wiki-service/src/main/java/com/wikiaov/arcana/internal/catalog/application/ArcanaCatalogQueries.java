@@ -200,16 +200,17 @@ class ArcanaCatalogQueries {
 
     Map<UUID, List<MediaUsage>> allUsages() {
         var active = contexts.active(clock.instant());
+        var kept = revisions.findAll().stream()
+                .filter(revision -> revision.getState() != RevisionState.DISCARDED).toList();
+        var names = usageNames(kept);
         Map<UUID, List<MediaUsage>> usages = new HashMap<>();
 
-        for (var revision : revisions.findAll()) {
-            var assets = revision.getState() == RevisionState.DISCARDED
-                    ? List.<UUID>of()
-                    : contentRules.assets(revision.getGameplay());
+        for (var revision : kept) {
+            var assets = contentRules.assets(revision.getGameplay());
             if (assets.isEmpty()) {
                 continue;
             }
-            var usage = usage(revision, active);
+            var usage = usage(revision, active).named(names.get(revision.getId()), null);
             assets.forEach(asset -> usages.computeIfAbsent(asset, ignored -> new ArrayList<>()).add(usage));
         }
 

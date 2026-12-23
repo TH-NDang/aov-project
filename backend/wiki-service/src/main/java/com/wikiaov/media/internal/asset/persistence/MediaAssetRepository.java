@@ -58,11 +58,12 @@ public interface MediaAssetRepository extends Repository<MediaAsset, UUID> {
             """)
     List<UUID> findIdsNewestFirst(@Nullable MediaSemanticType semanticType);
 
-    /** Match the current version's credits, falling back to asset-wide sources only when none exist. */
-    @Query("""
-            select a from MediaAsset a
-            where (:semanticType is null or a.semanticType = :semanticType)
-              and a.semanticType <> com.wikiaov.media.MediaSemanticType.USER_AVATAR
+    /**
+     * The images still without a complete credit. The current version's sources count, or the asset-wide ones when it
+     * has none. User avatars belong to their user and never need a credit (03, needsCredit).
+     */
+    String NEEDS_CREDIT = """
+            a.semanticType <> com.wikiaov.media.MediaSemanticType.USER_AVATAR
               and a.deletedAt is null
               and a.currentVersionId is not null
               and not exists (
@@ -79,7 +80,25 @@ public interface MediaAssetRepository extends Repository<MediaAsset, UUID> {
                   and p.unverified = false
                   and p.ownerName is not null and trim(p.ownerName) <> ''
               )
-            """)
-    /** User avatars belong to their user and never need a credit (03, needsCredit). */
+            """;
+
+    @Query("select a from MediaAsset a where (:semanticType is null or a.semanticType = :semanticType) and "
+            + NEEDS_CREDIT)
     Page<MediaAsset> findNeedingCredit(@Nullable MediaSemanticType semanticType, Pageable pageable);
+
+    interface TypeCount {
+        MediaSemanticType getSemanticType();
+
+        long getImages();
+    }
+
+    @Query("""
+            select a.semanticType as semanticType, count(a) as images from MediaAsset a
+            where a.deletedAt is null group by a.semanticType
+            """)
+    List<TypeCount> countByType();
+
+    @Query("select a.semanticType as semanticType, count(a) as images from MediaAsset a where " + NEEDS_CREDIT
+            + " group by a.semanticType")
+    List<TypeCount> countNeedingCreditByType();
 }

@@ -240,7 +240,8 @@ public class PublicSkinCatalog {
         }).sorted(Comparator.comparing(Group::code)).toList();
     }
 
-    private static boolean isBaseAppearance(String heroCode, String skinKey) {
+    /** The hero's own first look, imported as a skin; no reader looks for it among the skins. */
+    static boolean isBaseAppearance(String heroCode, String skinKey) {
         return skinKey.equals(heroCode + "-mac-dinh-1") || skinKey.equals(heroCode + "-heroskin-1")
                 || skinKey.equals(heroCode + "-default-1") || skinKey.equals("default");
     }

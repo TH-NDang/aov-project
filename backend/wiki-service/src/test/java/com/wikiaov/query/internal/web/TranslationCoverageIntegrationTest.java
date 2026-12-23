@@ -82,18 +82,21 @@ class TranslationCoverageIntegrationTest {
                 .extracting(entry -> entry.get("ownerCode")).containsExactly("airi", "wukong");
         assertThat(entry(entries, "HERO_PROFILE", "wukong")).containsEntry("ownerId", wukong.toString())
                 .containsEntry("name", "Ngộ Không").containsEntry("partKey", null)
-                .containsEntry("fields", List.of(Map.of("key", "name", "written", List.of("vi-VN"), "copied",
-                        List.of())));
+                .containsEntry("fields", List.of(Map.of("key", "name", "source", "Ngộ Không", "written",
+                        List.of("vi-VN"), "copied", List.of())));
         assertThat(entry(entries, "HERO_PROFILE", "airi")).containsEntry("fields", List.of(
-                Map.of("key", "name", "written", List.of("vi-VN", "en-US"), "copied", List.of()),
-                Map.of("key", "title", "written", List.of("vi-VN"), "copied", List.of("en-US"))));
+                Map.of("key", "name", "source", "Airi", "written", List.of("vi-VN", "en-US"), "copied", List.of()),
+                Map.of("key", "title", "source", "Nữ kiếm sĩ", "written", List.of("vi-VN"), "copied",
+                        List.of("en-US"))));
         assertThat(entry(entries, "HERO_SKILL", "airi")).containsEntry("fields", List.of(
-                Map.of("key", "name", "written", List.of("vi-VN", "en-US"), "copied", List.of()),
-                Map.of("key", "description", "written", List.of("vi-VN", "en-US"), "copied", List.of())));
+                Map.of("key", "name", "source", "Skill", "written", List.of("vi-VN", "en-US"), "copied", List.of()),
+                Map.of("key", "description", "source", "Text", "written", List.of("vi-VN", "en-US"), "copied",
+                        List.of())));
         assertThat(entry(entries, "HERO_SKILL", "wukong")).containsEntry("partKey", "skill-1-1")
                 .containsEntry("name", "Skill").containsEntry("fields", List.of(
-                        Map.of("key", "name", "written", List.of("vi-VN"), "copied", List.of()),
-                        Map.of("key", "description", "written", List.of("vi-VN"), "copied", List.of())));
+                        Map.of("key", "name", "source", "Skill", "written", List.of("vi-VN"), "copied", List.of()),
+                        Map.of("key", "description", "source", "Text", "written", List.of("vi-VN"), "copied",
+                                List.of())));
     }
 
     @Test

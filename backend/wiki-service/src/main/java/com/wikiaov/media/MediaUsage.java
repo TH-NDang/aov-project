@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
  * @param scope        current, draft or historical reference
  * @param shown        whether that place really draws the image; {@code false} means only the id is kept there, as for
  *                     an unchosen image option or a skin head that a portrait replaces
- * @param ownerName    readable owner name when the provider was asked about one asset; lists leave it out
+ * @param ownerName    readable owner name; an answer about every asset may leave it out for past revisions
  * @param partName     readable name of the part inside the owner, e.g. the skin or skill
  */
 public record MediaUsage(
