@@ -35,7 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * The lines a skin's detail panel lists in the game, each with its glyph (ADR-064). Like the shop and release dates, it
  * follows the game rather than a patch, so a change applies at once without a draft. The Wiki shows them in the skin
- * card.
+ * card. A list without lines records that the game shows no panel for the skin, which differs from a skin nobody has
+ * recorded yet.
  */
 @Service
 @Transactional(readOnly = true)
@@ -81,7 +82,7 @@ public class SkinFeatures {
         return new SkinFeatureView.Admin(region, items);
     }
 
-    /** What readers see for one published hero: each skin with lines recorded in the market. */
+    /** What readers see for one published hero: each skin recorded in the market. */
     public SkinFeatureView.Public published(UUID heroId, String region) {
         requireRegion(region);
         requireHero(heroId);

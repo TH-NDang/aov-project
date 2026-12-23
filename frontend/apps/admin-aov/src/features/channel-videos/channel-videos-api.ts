@@ -87,6 +87,7 @@ export const channelVideoKeys = {
   channels: ["channel-videos", "channels"] as const,
   lists: ["channel-videos", "list"] as const,
   list: (filter: ChannelVideoFilter) => ["channel-videos", "list", filter] as const,
+  count: (filter: ChannelVideoFilter) => ["channel-videos", "list", "count", filter] as const,
 }
 
 export function createChannelVideoApi(request: Request = communityRequest) {
@@ -107,7 +108,7 @@ export function createChannelVideoApi(request: Request = communityRequest) {
         method: "PUT",
         body: JSON.stringify({ expectedVersion: video.version, automatic: false, ...edit }),
       }),
-    bulk: (ids: string[], edit: { status?: LibraryStatus; category?: LibraryCategory }) =>
+    bulk: (ids: string[], edit: { status: LibraryStatus }) =>
       request<{ changed: number }>("/admin/videos/bulk", { method: "POST", body: JSON.stringify({ ids, ...edit }) }),
     retag: () => request<{ read: number; changed: number }>("/admin/videos/retag", { method: "POST" }),
     channels: (signal?: AbortSignal) => request<LibraryChannelState[]>("/admin/video-channels", { signal }),

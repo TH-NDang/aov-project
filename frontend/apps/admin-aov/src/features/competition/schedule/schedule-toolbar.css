@@ -1,0 +1,65 @@
+.lsb {
+  container: list-bar / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 0.75rem;
+}
+
+.lsb-filters,
+.lsb-end {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.lsb-filters > select {
+  max-width: 13rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lsb-end {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.lsb-end > button {
+  min-height: 2rem;
+  margin-left: 0;
+}
+
+.lsb-end:empty {
+  display: none;
+}
+
+/* With little room the icon says it; the button keeps its name for a pointer and a screen reader. */
+@container list-bar (max-width: 78rem) {
+  .lsb-end .lsb-words {
+    display: none;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .lsb {
+    gap: 0.625rem 0.5rem;
+  }
+
+  .lsb-filters {
+    flex: 1 1 0;
+  }
+
+  .lsb-filters > select {
+    flex: 1 1 0;
+    max-width: none;
+    padding-inline: 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  .lsb-end {
+    gap: 0.25rem;
+  }
+}

@@ -1,9 +1,9 @@
 import { useWarehouseText, WarehouseAsset } from "./warehouse-view"
-import { availabilityLabels } from "./spell-cards"
 import { SpellCooldown } from "./spell-cooldown"
 import { warehouseText, type WarehouseMetadata } from "@aov/ui/lib/warehouse-content"
 import type { WarehouseContents, WarehouseTranslation, WarehouseStat } from "@aov/ui/lib/warehouse-content"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
+
 type SecondaryKind = Exclude<keyof WarehouseContents, "items">
 type SecondaryContent = Partial<
   WarehouseContents["spells"] & WarehouseContents["enchantments"] & WarehouseContents["arcana"]
@@ -75,10 +75,7 @@ export function SecondaryAttributes({
     if (content.availability !== "AVAILABLE")
       rows.push([
         t("Khả dụng", "Availability"),
-        t(
-          availabilityLabels[content.availability ?? "UNKNOWN"],
-          content.availability === "REMOVED" ? "Retired" : "Unknown",
-        ),
+        content.availability === "REMOVED" ? t("Đã gỡ", "Retired") : t("Chưa xác định", "Unknown"),
       ])
     if (content.maxCharges != null) rows.push([t("Số lần tích trữ", "Maximum charges"), content.maxCharges])
     if (content.chargeRechargeSeconds != null)

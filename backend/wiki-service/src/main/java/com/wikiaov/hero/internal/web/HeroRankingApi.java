@@ -47,7 +47,7 @@ public interface HeroRankingApi {
             @Parameter(description = "Hero or hero form identifier.") UUID heroId,
             @Parameter(description = "Metric, e.g. WIN_RATE.") String metric, @Valid ReviewValue body);
 
-    @Operation(operationId = "heroRankingApi_confirm", summary = "Confirm a ranking snapshot", description = "Signs off the whole snapshot once no value waits for review. Requires hero:write.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+    @Operation(operationId = "heroRankingApi_confirm", summary = "Confirm a ranking snapshot", description = "Signs off the whole snapshot once no value waits for review, or with openValues naming how many still do: those stay in review and readers see a gap in their place. Requires hero:write.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     HeroRankingViews.Summary confirm(@Parameter(description = "Snapshot identifier.") UUID snapshotId,

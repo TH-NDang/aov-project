@@ -23,6 +23,12 @@ test("a watched post becomes a link named by its market, and a test server says 
   })
 })
 
+test("an Indonesian post takes the language its title is marked with", () => {
+  const post = { url: "https://aov.id/a", region: "ID", channel: "OFFICIAL" } as const
+  assert.equal(sourceFromPost({ ...post, title: "Patch Notes 10 December 2026 [EN]" }).locale, "en")
+  assert.equal(sourceFromPost({ ...post, title: "Patch Note 10 Desember 2026 [ID]" }).locale, "id-ID")
+})
+
 test("a link needs a label and a web address, and the same address is written once", () => {
   const first = { url: "https://lienquan.garena.vn/a", label: "Tiếng Việt", locale: "vi-VN" }
   const again = { url: " https://lienquan.garena.vn/a ", label: "Bản khác", locale: null }

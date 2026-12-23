@@ -1,0 +1,30 @@
+.rko {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 1.5rem;
+  background: var(--aov-warning-soft);
+}
+
+.rko > svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--aov-warning);
+}
+
+.rko > p {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rko strong {
+  font-weight: 600;
+}
+
+@media (max-width: 899.98px) {
+  .rko {
+    padding-inline: 1rem;
+  }
+}

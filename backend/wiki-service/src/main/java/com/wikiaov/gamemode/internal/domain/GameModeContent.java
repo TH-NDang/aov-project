@@ -8,14 +8,12 @@ import java.util.UUID;
  * Editorial content of one game mode revision, stored as JSON. Text is Vietnamese only for now.
  *
  * @param group        {@code PVP} or {@code ENTERTAINMENT}
- * @param order        display order inside the group, as in the game's mode menu
  * @param playersLabel team format as shown to readers, e.g. {@code 5v5} or eight players
  * @param guideKind    {@code NONE} or {@code AUTO_CHESS}; a detailed guide exists only for the matching kind
  */
 public record GameModeContent(
         String name,
         String group,
-        Integer order,
         String summary,
         String playersLabel,
         Duration duration,
@@ -38,7 +36,7 @@ public record GameModeContent(
 
     /** The initial content of a new mode: only what the editor typed when creating it. */
     public static GameModeContent initial(String name, String group) {
-        return new GameModeContent(name, group, null, null, null, null,
+        return new GameModeContent(name, group, null, null, null,
                 new Availability("UNKNOWN", null, null, null, null, null), null, "NONE", List.of(), List.of(),
                 List.of(), List.of());
     }

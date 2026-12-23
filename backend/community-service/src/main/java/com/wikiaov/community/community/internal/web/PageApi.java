@@ -158,7 +158,7 @@ public interface PageApi {
 
     @Operation(operationId = "pageApi_adminPages", summary = "List pages for editors")
     PageSlice<Profile> adminPages(String kind, String q, String personRole, String country, List<UUID> entityIds,
-            String sort, UUID relatedPageId, UUID organizationId, @Min(0) int page,
+            String sort, UUID relatedPageId, UUID organizationId, String missing, @Min(0) int page,
             @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
     @Operation(operationId = "pageApi_byEntity", summary = "Read the published page of a team or player")

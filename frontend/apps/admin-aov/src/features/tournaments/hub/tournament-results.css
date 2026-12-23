@@ -1,0 +1,158 @@
+.tre-head,
+.tre-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  padding-inline: 1.5rem;
+}
+
+.tre-head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  min-height: 2.25rem;
+  background: var(--background);
+}
+
+.tre-row {
+  position: relative;
+  padding-block: 0.625rem;
+}
+
+.tre-row:hover {
+  background: var(--card);
+}
+
+.tre-row[data-selected] {
+  background: var(--aov-accent-soft);
+}
+
+.tre-main {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.tre-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.tre-name > a {
+  font-weight: 600;
+}
+
+.tre-name > a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.tre-name > a:focus-visible {
+  outline: none;
+}
+
+.tre-name > a:focus-visible::after {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* Above the link of the row. */
+.tre-row > :is(button, .tre-wants),
+.tre-parts {
+  position: relative;
+  z-index: 1;
+}
+
+.tre-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.75rem;
+  width: fit-content;
+}
+
+.tre-parts > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.tre-parts > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.tre-parts > a:hover {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.tre-wants {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+.tre-share {
+  flex: none;
+  width: 3.5rem;
+  margin-left: auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Over the menus of the rows. */
+.tre-head > .tre-share {
+  margin-right: 3rem;
+}
+
+@media (max-width: 899.98px) {
+  .tre-head,
+  .tre-row {
+    padding-inline: 1rem;
+  }
+
+  .tre-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem 0.75rem;
+  }
+
+  /* Several are changed at once at a desk. */
+  .tre :is(.tre-head, .tre-row) > [role="checkbox"] {
+    display: none;
+  }
+
+  .tre-main {
+    flex: 1 1 0;
+  }
+
+  /* The flag says it; its name stays for a screen reader. */
+  .tre-main .tournament-region-badge > span:not(.tournament-region-code) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tre-wants {
+    order: 1;
+    flex-basis: 100%;
+    padding-left: 3.375rem;
+  }
+
+  .tre-head > .tre-share {
+    margin-right: 0;
+  }
+
+  .tre-row > .tre-share {
+    width: auto;
+  }
+}

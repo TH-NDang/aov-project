@@ -575,6 +575,26 @@ test("a skin's game lines show with their glyphs and are saved as one list in th
   }
 })
 
+test("a skin the game shows without a panel is saved with no lines and reads apart from one not recorded", async () => {
+  const ui = await view({ url: "/hero/hero-1?tab=skins&skin=b" })
+  try {
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Chưa ghi."))
+    await ui.click(ui.button("Chỉnh sửa hiệu ứng trong game"))
+    await ui.click(ui.document.querySelector('form[aria-label="Hiệu ứng trong game"] [role="checkbox"]')!)
+    await ui.click(ui.button("Lưu"))
+    await ui.waitFor(() => ui.saves.some((save) => save.path.includes("/skin-features/")))
+    assert.deepEqual(ui.saves.at(-1), {
+      path: "/admin/heroes/hero-1/skin-features/b?region=VN",
+      body: { lines: [], expectedVersion: null },
+    })
+
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Không có hiệu ứng."))
+    assert.ok(!ui.document.body.textContent?.includes("Chưa ghi."))
+  } finally {
+    await ui.close()
+  }
+})
+
 test("a skin's date waiting for review is marked checked in one press", async () => {
   const ui = await view()
   try {

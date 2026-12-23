@@ -13,31 +13,66 @@ test("legacy hero links preserve comparison filters, import state and anchors wi
   assert.equal(canonicalHeroUrl("/publishing-media"), "/publishing-media")
 })
 import {
-  closeHeroLocation,
+  heroFixLocation,
+  heroListLocation,
   heroLocationId,
   heroPageLocation,
-  openHeroLocation,
+  heroSourceLocation,
   patchHeroLocation,
+  readHeroListLocation,
   readHeroLocation,
   switchHeroLocation,
-} from "../src/features/publishing/model/hero-location.ts"
+} from "../src/features/publishing/model/hero-location"
 
-test("opening and closing a hero retain list filters without mutating the current URL", () => {
-  const original = new URLSearchParams(
-    "season=s3&patch=baseline&role=MAGE&position=mid&hasWarnings=true&hero=old&tab=media&skill=skill-1-1&skillLayout=flat&target=th-TH&compare=previous&translationKey=skill-1-1&translationField=description",
+test("the way back to the list keeps what it was narrowed to and drops the open hero", () => {
+  const params = new URLSearchParams(
+    "revision=revision-2&tab=skills&skill=skill-1&list=editing&q=air&role=MAGE&position=MID&hasWarnings=true",
   )
-  const next = openHeroLocation(original, "hero-42", "revision-2")
-  assert.equal(next.get("hero"), "hero-42")
-  assert.equal(next.get("revision"), "revision-2")
-  assert.equal(next.get("tab"), null)
-  assert.equal(next.get("skill"), null)
-  assert.equal(next.get("skillLayout"), null)
-  assert.equal(next.get("target"), null)
-  assert.equal(next.get("compare"), null)
-  assert.equal(next.get("translationKey"), null)
-  assert.equal(next.get("translationField"), null)
-  assert.equal(original.get("hero"), "old")
-  assert.equal(closeHeroLocation(next).toString(), "season=s3&patch=baseline&role=MAGE&position=mid&hasWarnings=true")
+  assert.equal(heroListLocation(params), "/hero?list=editing&q=air&role=MAGE&position=MID&hasWarnings=true")
+  assert.equal(heroListLocation(new URLSearchParams("revision=revision-2")), "/hero")
+})
+
+test("the filters of the list are read from the address, and unknown ones are ignored", () => {
+  assert.deepEqual(
+    readHeroListLocation(new URLSearchParams("list=patch&role=MAGE,NOBODY&position=MID,TOP&hasWarnings=true")),
+    { scope: "patch", roles: ["MAGE"], positions: ["TOP", "MID"], warnings: true },
+  )
+  assert.deepEqual(readHeroListLocation(new URLSearchParams("list=other")), {
+    scope: "all",
+    roles: [],
+    positions: [],
+    warnings: false,
+  })
+})
+
+test("a blocker opens its draft on the part to fix, and a patch blocker names no part", () => {
+  const skills = new URL(heroFixLocation("airi", "draft-1", "SKILLS"), "http://localhost")
+  assert.equal(skills.pathname, "/hero/airi")
+  assert.deepEqual(Object.fromEntries(skills.searchParams), {
+    revision: "draft-1",
+    view: "overview",
+    tab: "skills",
+    section: "SKILLS",
+    fix: "SKILLS",
+  })
+  assert.deepEqual(
+    Object.fromEntries(new URL(heroFixLocation("airi", "draft-1", "PATCH"), "http://localhost").searchParams),
+    { revision: "draft-1", view: "overview", fix: "PATCH" },
+  )
+})
+
+test("a missing source image opens its hero where that data is shown", () => {
+  const read = (address: string) => Object.fromEntries(new URL(address, "http://localhost").searchParams)
+  assert.deepEqual(read(heroSourceLocation("airi", "draft-1", { area: "SKILL", skillKey: "passive" })), {
+    revision: "draft-1",
+    view: "overview",
+    tab: "skills",
+    skill: "passive",
+  })
+  assert.deepEqual(read(heroSourceLocation("airi", undefined, { area: "STATS" })), {
+    view: "overview",
+    tab: "overview",
+  })
 })
 
 test("hero URL restores both tab levels and independent reading and translation languages", () => {
@@ -60,11 +95,11 @@ test("hero URL restores both tab levels and independent reading and translation 
   assert.equal(readHeroLocation(new URLSearchParams("locale=en-US"), true).readLocale, "vi-VN")
 })
 
-test("full-page links carry hero navigation and comparison state without list-only parameters", () => {
+test("a hero's address carries its own state and the list beside it, and nothing else", () => {
   const params = new URLSearchParams(
-    "hero=hero-42&season=s3&patch=baseline&ruleset=regional&view=history&tab=skills&skill=skill-2-1&skillLayout=flat&revision=revision-1&compare=revision-0&diff=split&changes=skills&unrelated=value&translationKey=skill-2-1&translationField=description",
+    "hero=hero-42&season=s3&patch=baseline&list=patch&ruleset=regional&view=history&tab=skills&skill=skill-2-1&skillLayout=flat&revision=revision-2&compare=revision-0&diff=split&changes=skills&unrelated=value&translationKey=skill-2-1&translationField=description",
   )
-  const url = new URL(heroPageLocation("hero-42", params, "revision-2"), "http://localhost")
+  const url = new URL(heroPageLocation("hero-42", params), "http://localhost")
   assert.equal(url.pathname, "/hero/hero-42")
   assert.equal(url.searchParams.get("revision"), "revision-2")
   assert.equal(url.searchParams.get("view"), "history")
@@ -75,6 +110,7 @@ test("full-page links carry hero navigation and comparison state without list-on
   assert.equal(url.searchParams.get("skillLayout"), "flat")
   assert.equal(url.searchParams.get("translationKey"), "skill-2-1")
   assert.equal(url.searchParams.get("translationField"), "description")
+  assert.equal(url.searchParams.get("list"), "patch")
   assert.equal(url.searchParams.get("hero"), null)
   assert.equal(url.searchParams.get("season"), null)
   assert.equal(url.searchParams.get("unrelated"), null)
@@ -95,48 +131,16 @@ test("unknown tabs and invalid identities are ignored safely", () => {
   }
 })
 
-test("switching heroes retains workspace and list context while dropping previous hero identities", () => {
+test("going to another hero keeps the part being worked on and drops what belonged to the hero before", () => {
   const original = new URLSearchParams(
-    "hero=old&revision=old-revision&compare=old-base&diff=split&changes=skills&skill=skill-2-1&view=translations&tab=skills&skillLayout=flat&section=SKILLS&readLocale=vi-VN&locale=en-US&target=th-TH&source=zh-TW&ruleset=shared&season=s3&patch=baseline&q=dragon&sort=edited-desc&show=all",
+    "revision=old-revision&compare=old-base&diff=split&changes=skills&skill=skill-2-1&skin=old-skin&fix=SKILLS&view=translations&tab=skills&section=SKILLS&readLocale=vi-VN&target=th-TH&source=zh-TW&list=editing&q=dragon",
   )
   const before = original.toString()
-  const switched = switchHeroLocation(original, "hero-42")
-  assert.equal(switched.get("hero"), "hero-42")
-  for (const key of ["revision", "compare", "diff", "changes", "skill"]) assert.equal(switched.get(key), null)
-  for (const key of [
-    "view",
-    "tab",
-    "skillLayout",
-    "section",
-    "readLocale",
-    "locale",
-    "target",
-    "source",
-    "ruleset",
-    "season",
-    "patch",
-    "q",
-    "sort",
-    "show",
-  ])
-    assert.equal(switched.get(key), original.get(key), `${key} must survive a hero switch`)
-  assert.equal(original.toString(), before)
-})
-
-test("switching heroes can select their own revision and produce a full-page URL without stale comparison state", () => {
-  const original = new URLSearchParams(
-    "hero=old&revision=old-revision&compare=old-base&view=history&tab=skills&skill=skill-1-1&skillLayout=flat&readLocale=en-US&ruleset=shared&season=s3",
+  assert.equal(
+    switchHeroLocation(original).toString(),
+    "view=translations&tab=skills&section=SKILLS&readLocale=vi-VN&target=th-TH&source=zh-TW&list=editing&q=dragon",
   )
-  const switched = switchHeroLocation(original, "hero-42", "new-revision")
-  assert.equal(switched.get("revision"), "new-revision")
-  const full = new URL(heroPageLocation("hero-42", switched), "http://localhost")
-  assert.equal(full.pathname, "/hero/hero-42")
-  assert.equal(full.searchParams.get("revision"), "new-revision")
-  assert.equal(full.searchParams.get("view"), "history")
-  assert.equal(full.searchParams.get("skillLayout"), "flat")
-  assert.equal(full.searchParams.get("readLocale"), "en-US")
-  assert.equal(full.searchParams.get("ruleset"), "shared")
-  for (const key of ["hero", "compare", "skill", "season"]) assert.equal(full.searchParams.get(key), null)
+  assert.equal(original.toString(), before)
 })
 
 test("content sections share one page, so a section named as a view opens that page on it", () => {

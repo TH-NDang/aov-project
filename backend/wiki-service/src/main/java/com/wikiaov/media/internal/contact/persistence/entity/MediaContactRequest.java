@@ -63,4 +63,9 @@ public class MediaContactRequest extends AssignedIdEntity {
             resolvedAt = now;
         }
     }
+
+    public void reopen() {
+        status = MediaContactStatus.OPEN;
+        resolvedAt = null;
+    }
 }

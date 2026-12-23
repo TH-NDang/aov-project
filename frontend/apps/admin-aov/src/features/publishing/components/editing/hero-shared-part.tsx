@@ -27,7 +27,7 @@ import {
   type CardImages,
   type SharedText,
 } from "../../model/hero-forms-model"
-import { heroPageLocation } from "../../model/hero-location"
+import { heroRevisionLocation } from "../../model/hero-location"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { invalidateHeroCatalogs } from "../../api/publishing-cache"
 import type { MediaRole } from "@/lib/hero-types"
@@ -141,7 +141,7 @@ export function HeroSharedPart({
   }
   async function openHolderPage(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault()
-    if (current && (await leave())) void navigate(heroPageLocation(holder.id, new URLSearchParams(), current.id))
+    if (current && (await leave())) void navigate(heroRevisionLocation(holder.id, current.id))
   }
 
   const summary = [saved.name, saved.title].filter(Boolean).join(", ")
@@ -256,7 +256,7 @@ export function HeroSharedPart({
           </form>
           <DialogFooter className="items-center gap-2 sm:justify-between">
             <Link
-              to={current ? heroPageLocation(holder.id, new URLSearchParams(), current.id) : "#"}
+              to={current ? heroRevisionLocation(holder.id, current.id) : "#"}
               onClick={(event) => void openHolderPage(event)}
               className="type-body text-primary underline-offset-4 hover:underline"
             >

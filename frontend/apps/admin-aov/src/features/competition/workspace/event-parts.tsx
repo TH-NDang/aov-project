@@ -1,8 +1,7 @@
 import { Link } from "react-router"
-import { CalendarDays, ChevronRight, Layers, Plus, Swords, Users } from "lucide-react"
+import { CalendarDays, ChevronRight, Plus, Swords, Users } from "lucide-react"
 import type { TournamentPart } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
-import { cn } from "@aov/ui/lib/utils"
 import { useTournamentStats } from "@/features/esports/data/use-esports-data"
 import { FORMAT_LABELS, dateRange } from "@/features/esports/model/labels"
 import { tournamentPath } from "@/features/esports/pages/esports-shell"
@@ -13,43 +12,19 @@ import { SideSheet } from "./side-sheet"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const partTitle = (part: TournamentPart) =>
-  `${part.name} · ${dateRange(part.startsOn ?? undefined, part.endsOn ?? undefined)}`
+  `${part.name}, ${dateRange(part.startsOn ?? undefined, part.endsOn ?? undefined)}`
 
-/**
- * The main event and its parts as one row of tabs, the way the source wiki shows them. Each tab opens that
- * tournament's own workspace; the row is only drawn for an event that has parts.
- */
-export function EventPartTabs({ family, currentId }: { family: EventFamily; currentId: string }) {
+/** The main event and its parts, each opening its own page; only drawn for an event that has parts. */
+export function EventPartLinks({ family, currentId }: { family: EventFamily; currentId: string }) {
   if (!family.isPart && !family.parts.length) return null
-  const tab = (active: boolean) =>
-    cn(
-      "type-body inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      active
-        ? "border-primary bg-primary text-primary-foreground"
-        : "bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
-    )
+  const current = (id: string) => (id === currentId ? "page" : undefined)
   return (
-    <nav className="flex items-center gap-1.5 overflow-x-auto pb-1" aria-label="Các phần của giải">
-      <span className="type-label inline-flex shrink-0 items-center gap-1.5 pr-1 text-muted-foreground">
-        <Layers className="size-4" aria-hidden />
-        Các phần
-      </span>
-      <Link
-        to={tournamentPath(family.mainEventId)}
-        aria-current={family.mainEventId === currentId ? "page" : undefined}
-        title={family.mainName}
-        className={tab(family.mainEventId === currentId)}
-      >
+    <nav className="wsh-parts type-body" aria-label="Các phần của giải">
+      <Link to={tournamentPath(family.mainEventId)} aria-current={current(family.mainEventId)} title={family.mainName}>
         Giải chính
       </Link>
       {family.parts.map((part) => (
-        <Link
-          key={part.id}
-          to={tournamentPath(part.id)}
-          aria-current={part.id === currentId ? "page" : undefined}
-          title={partTitle(part)}
-          className={tab(part.id === currentId)}
-        >
+        <Link key={part.id} to={tournamentPath(part.id)} aria-current={current(part.id)} title={partTitle(part)}>
           <PartPhaseDot phase={partPhase(part)} />
           {partLabel(part.name, family.mainName)}
         </Link>

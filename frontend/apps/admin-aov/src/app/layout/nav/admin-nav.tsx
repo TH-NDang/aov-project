@@ -10,14 +10,13 @@ import {
 } from "react"
 import { useLocation } from "react-router"
 import { usePageLayout, type PageLayout } from "@aov/ui/hooks/use-page-layout"
-import { NAV_AREAS, activeNavArea, activeNavItem, type NavArea, type NavAreaKey } from "@/app/nav"
+import { activeNavPage, navFor, type NavGroup, type NavPage } from "@/app/nav"
 import { useSession } from "@/app/auth/auth-gate"
 import { useHotkeys } from "@/app/hotkeys"
-import { areasFor, rememberRecent } from "./nav-model"
 
-const PANEL_COOKIE = "sidebar_state"
-const PANEL_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
-/** Below this width the pages of an area float beside the rail instead of taking a column from the page. */
+const MENU_COOKIE = "sidebar_state"
+const MENU_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
+/** Below this width the menu with names opens over the page instead of taking a column from it. */
 const DOCK_QUERY = "(min-width: 1200px)"
 
 const dockQuery = () => (typeof window.matchMedia === "function" ? window.matchMedia(DOCK_QUERY) : undefined)
@@ -38,66 +37,23 @@ function useRoomToDock() {
 
 interface AdminNav {
   layout: PageLayout
-  areas: NavArea[]
-  /** The area that lists the page being read. */
-  current?: NavArea
-  /** Whether the screen is wide enough for the list of pages to stand beside the rail. */
-  canDock: boolean
-  /** Wide screens: whether the list of pages stands beside the rail. */
-  panelOpen: boolean
-  togglePanel: () => void
-  /** The area whose pages the docked panel, the floating panel or the phone sheet shows. */
-  shown: NavAreaKey
-  /** The area the docked panel returns to once nothing points at another: the one picked, else the page's own. */
-  chosen: NavAreaKey
-  pick: (area: NavAreaKey) => void
-  /** Wide screens with the panel: the area pointed at or focused on the rail, shown in the panel until left. */
-  peek: NavAreaKey | null
-  setPeek: (area: NavAreaKey | null) => void
-  /** The area shown on its own, floating beside the rail (wide, panel closed) or as a sheet (compact). */
-  floating: NavAreaKey | null
-  setFloating: (area: NavAreaKey | null) => void
-  recent: string[]
+  groups: NavGroup[]
+  /** The page of the menu being read, or the one what is being read was opened from. */
+  current?: NavPage
+  /** Wide screens: whether the menu stands beside the page with its names, or as icons alone. */
+  docked: boolean
+  /** The menu opened over the page: with its names where it does not fit beside it, or all pages on a phone. */
+  overlay: boolean
+  setOverlay: (open: boolean) => void
+  /** Opens or puts away the names of the menu, beside the page or over it as the width allows. */
+  toggle: () => void
 }
 
 const AdminNavContext = createContext<AdminNav | null>(null)
 
-function readPanelCookie() {
+function readMenuCookie() {
   const match = document.cookie.match(/(?:^|;\s*)sidebar_state=(true|false)/)
   return match ? match[1] === "true" : true
-}
-
-function readRecent(key: string): string[] {
-  try {
-    const stored: unknown = JSON.parse(localStorage.getItem(key) ?? "[]")
-    return Array.isArray(stored) ? stored.filter((entry): entry is string => typeof entry === "string") : []
-  } catch {
-    return []
-  }
-}
-
-/** The pages this reader opened last, kept in this browser for each account. */
-function useRecentPages(pathname: string) {
-  const { actor } = useSession()
-  const key = `aov-admin:recent-pages:${actor?.issuer}:${actor?.subject}`
-  const [recent, setRecent] = useState(() => readRecent(key))
-  const [readKey, setReadKey] = useState(key)
-  if (readKey !== key) {
-    setReadKey(key)
-    setRecent(readRecent(key))
-  }
-  useEffect(() => {
-    const to = activeNavItem(pathname)?.to
-    if (to) setRecent((previous) => rememberRecent(previous, to))
-  }, [key, pathname])
-  useEffect(() => {
-    try {
-      localStorage.setItem(key, JSON.stringify(recent))
-    } catch {
-      /* The list still works for this visit. */
-    }
-  }, [key, recent])
-  return recent
 }
 
 export function AdminNavProvider({ children }: { children: ReactNode }) {
@@ -105,34 +61,26 @@ export function AdminNavProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const { actor } = useSession()
   const { enabled: hotkeys } = useHotkeys()
-  const [panelWanted, setPanelWanted] = useState(readPanelCookie)
+  const [wanted, setWanted] = useState(readMenuCookie)
+  const [overlay, setOverlay] = useState(false)
   const canDock = useRoomToDock()
-  const panelOpen = panelWanted && canDock
-  const [picked, setPicked] = useState<NavAreaKey | null>(null)
-  const [floating, setFloating] = useState<NavAreaKey | null>(null)
-  const [peek, setPeek] = useState<NavAreaKey | null>(null)
-  const recent = useRecentPages(pathname)
-  const areas = useMemo(() => areasFor(NAV_AREAS, actor?.capabilities ?? []), [actor?.capabilities])
-  const current = activeNavArea(pathname)
+  const docked = wanted && canDock
+  const groups = useMemo(() => navFor(actor?.capabilities ?? []), [actor?.capabilities])
+  const current = activeNavPage(pathname)
 
-  // Opening a page brings its own area back into view and puts away whatever floats.
-  useEffect(() => {
-    setPicked(null)
-    setFloating(null)
-    setPeek(null)
-  }, [pathname])
+  // Opening a page puts away the menu that stands over it.
+  useEffect(() => setOverlay(false), [pathname, canDock])
 
-  const togglePanel = useCallback(() => {
-    setFloating(null)
-    setPeek(null)
-    setPanelWanted((open) => {
-      document.cookie = `${PANEL_COOKIE}=${!open}; path=/; max-age=${PANEL_COOKIE_MAX_AGE}`
+  const toggle = useCallback(() => {
+    if (!canDock) return setOverlay((open) => !open)
+    setWanted((open) => {
+      document.cookie = `${MENU_COOKIE}=${!open}; path=/; max-age=${MENU_COOKIE_MAX_AGE}`
       return !open
     })
-  }, [])
+  }, [canDock])
 
   useEffect(() => {
-    if (layout !== "wide" || !canDock || !hotkeys) return
+    if (layout !== "wide" || !hotkeys) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.key.toLowerCase() !== "b" || !(event.metaKey || event.ctrlKey)) return
       if (
@@ -141,31 +89,15 @@ export function AdminNavProvider({ children }: { children: ReactNode }) {
       )
         return
       event.preventDefault()
-      togglePanel()
+      toggle()
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [layout, canDock, hotkeys, togglePanel])
+  }, [layout, hotkeys, toggle])
 
-  const chosen = picked ?? current?.key ?? "home"
   const value = useMemo<AdminNav>(
-    () => ({
-      layout,
-      areas,
-      current,
-      canDock,
-      panelOpen,
-      togglePanel,
-      shown: peek ?? chosen,
-      chosen,
-      pick: setPicked,
-      peek,
-      setPeek,
-      floating,
-      setFloating,
-      recent,
-    }),
-    [layout, areas, current, canDock, panelOpen, togglePanel, chosen, peek, floating, recent],
+    () => ({ layout, groups, current, docked, overlay, setOverlay, toggle }),
+    [layout, groups, current, docked, overlay, toggle],
   )
   return <AdminNavContext.Provider value={value}>{children}</AdminNavContext.Provider>
 }

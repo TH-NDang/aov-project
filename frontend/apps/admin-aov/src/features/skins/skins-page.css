@@ -1,0 +1,166 @@
+/* One sheet under the filters: the page never scrolls, the sheet does. */
+.sks {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sks > .pth {
+  gap: 0.75rem;
+}
+
+.sks > .pth > h1 {
+  margin-right: 0.75rem;
+}
+
+.sks-search {
+  flex: 0 100 16rem;
+  min-width: 11rem;
+}
+
+.sks-views {
+  width: auto;
+  padding: 0.5rem 1rem;
+}
+
+/* The strip lies on the page itself, so the open filter needs a surface of its own to stand out. */
+.sks-views > [aria-pressed="true"] {
+  background: var(--aov-raised);
+}
+
+.sks-sheet {
+  --sks-columns: [face] 2.75rem [name] minmax(0, 1.2fr) [badge] minmax(0, 1fr) [date] 15.5rem [english] minmax(0, 1.2fr)
+    [open] 2.25rem [end];
+  --sks-head: 2.25rem;
+
+  container: skins / inline-size;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.sks-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: var(--sks-columns);
+  gap: 1rem;
+  align-items: center;
+  height: var(--sks-head);
+  border-bottom: 1px solid var(--border);
+  padding-inline: 1.5rem;
+  background: var(--background);
+}
+
+.sks-head > :first-child {
+  grid-column: face / badge;
+}
+
+/* Every head stands over the text of its cells, not over the edge of their boxes. */
+.sks-head > :not(:first-child) {
+  padding-left: 0.75rem;
+}
+
+.sks-note {
+  padding: 1rem 1.5rem;
+}
+
+/* The full form of a date fills the sheet it opens in, so it needs no frame of its own there. */
+.sks-form.rel-form {
+  border: 0;
+  padding: 1rem 0 0;
+  background: none;
+}
+
+.sks-sheet [data-cell-of="badge"] {
+  grid-column: badge;
+}
+
+.sks-sheet [data-cell-of="date"] {
+  grid-column: date;
+}
+
+.sks-sheet [data-cell-of="english"] {
+  grid-column: english;
+}
+
+/* The columns can stand in another order than the cells are written in. */
+.sks-head,
+.skr {
+  grid-auto-flow: dense;
+}
+
+/* Beside the menu of a small screen the badge goes under the name; its own list trades the English name for it. */
+@container skins (max-width: 60rem) {
+  .sks-head,
+  .skg,
+  .skr {
+    --sks-columns: [face] 2.75rem [name] minmax(0, 1fr) [date] 15.5rem [badge english] minmax(0, 1fr) [open] 2.25rem
+      [end];
+  }
+
+  .sks-head > :first-child {
+    grid-column: face / date;
+  }
+
+  .sks-sheet:not([data-view="badge"]) [data-cell-of="badge"],
+  .sks-sheet[data-view="badge"] [data-cell-of="english"] {
+    display: none;
+  }
+
+  .sks-sheet:not([data-view="badge"]) .skr-under {
+    display: block;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .sks > .pth {
+    gap: 0 0.5rem;
+  }
+
+  .sks > .pth > h1 {
+    margin-right: 0;
+  }
+
+  .sks-search {
+    order: 2;
+    flex: 1 0 100%;
+    padding-top: 0.5rem;
+  }
+
+  .sks-views {
+    padding-inline: 0.5rem;
+  }
+
+  .sks-head {
+    display: none;
+  }
+
+  .sks-sheet {
+    --sks-head: 0px;
+  }
+
+  /* A phone shows the one thing the filter is about; the whole list shows the two that are typed. */
+  .sks-sheet .skr > [data-cell-of] {
+    grid-column: 2 / 4;
+  }
+
+  .sks-sheet .skg-date[data-cell-of] {
+    grid-row: 2;
+    grid-column: 2 / 4;
+  }
+
+  .sks-sheet:is([data-view="date"], [data-view="wait"]) :is([data-cell-of="badge"], [data-cell-of="english"]),
+  .sks-sheet[data-view="english"] :is([data-cell-of="badge"], [data-cell-of="date"]),
+  .sks-sheet[data-view="badge"] :is([data-cell-of="date"], [data-cell-of="english"]),
+  .sks-sheet[data-view="all"] [data-cell-of="badge"] {
+    display: none;
+  }
+
+  .sks-note {
+    padding-inline: 1rem;
+  }
+}

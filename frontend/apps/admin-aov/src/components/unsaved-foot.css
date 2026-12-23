@@ -1,0 +1,45 @@
+.usf {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  border-top: 1px solid var(--border);
+  padding: 0.5rem 1.5rem;
+}
+
+.usf-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-warning);
+}
+
+.usf-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.usf-key {
+  border: 1px solid var(--aov-line-strong);
+  background: none;
+}
+
+.usf-key-main {
+  border-color: color-mix(in srgb, currentcolor 35%, transparent);
+  color: inherit;
+}
+
+@media (max-width: 899.98px) {
+  .usf-hint,
+  .usf-key {
+    display: none;
+  }
+
+  .usf {
+    flex-wrap: wrap;
+    padding-inline: 1rem;
+  }
+}

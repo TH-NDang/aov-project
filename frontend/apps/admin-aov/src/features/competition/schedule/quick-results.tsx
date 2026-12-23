@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import type { ResultVerification } from "@aov/community-contracts"
+import type { CompetitionView, ResultVerification } from "@aov/community-contracts"
 import { Check, CircleAlert, Save, Swords } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
@@ -20,41 +20,46 @@ import {
   quickResultOf,
   quickResultProblem,
   scoreFromGames,
+  takesScore,
   type MatchFacts,
   type QuickResult,
 } from "../model/schedule-model"
 import type { Workspace } from "../workspace/parts"
 import { sideName } from "./match-names"
 
-type Row = MatchFacts & { series: NonNullable<MatchFacts["series"]> }
 type Cell = "scoreA" | "scoreB" | "video"
+
+/** The record a match got when its pair was opened. */
+function openedSeries(opened: CompetitionView | undefined, key: string) {
+  const id = opened?.content.plan.matches.find((match) => match.key === key)?.seriesId
+  if (!id) throw new Error("Chưa tạo được trận này.")
+  return tournamentApi.read("series", id)
+}
 
 /**
  * Scores and videos of many matches in one table. A typed digit moves on to the next score, Enter to the next match,
- * and pasted lines fill the rows below. Nothing is written before saving, which lists the scores it would replace.
+ * and pasted lines fill the rows below. Nothing is written before saving, which lists the scores it would replace. A
+ * match takes a score as soon as its two teams are known: saving makes the record it is kept in.
  */
 export function QuickResults({
   ws,
   rows: facts,
-  waiting,
   onDirtyChange,
 }: {
   ws: Workspace
   rows: MatchFacts[]
-  /** Matches with both teams known that have no series yet, so they take no result. */
-  waiting: number
   onDirtyChange: (dirty: boolean) => void
 }) {
   const client = useQueryClient()
   const table = useRef<HTMLDivElement>(null)
-  const rows = facts.filter((row): row is Row => !!row.series)
+  const rows = facts.filter(takesScore)
   const [lines, setLines] = useState<Record<string, QuickResult>>({})
   const [source, setSource] = useState(ws.plan.sourceUrl)
   const [verification, setVerification] = useState<ResultVerification>("UNVERIFIED")
   const [problems, setProblems] = useState<Record<string, string>>({})
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
-  const before = (row: Row) => quickResultOf(row.series.content)
-  const line = (row: Row) => lines[row.match.key] ?? before(row)
+  const before = (row: MatchFacts) => quickResultOf(row.series?.content)
+  const line = (row: MatchFacts) => lines[row.match.key] ?? before(row)
   const changed = rows.filter((row) => quickResultChanged(line(row), before(row)))
   const dirty = changed.length > 0
   useEffect(() => {
@@ -62,7 +67,7 @@ export function QuickResults({
     return () => onDirtyChange(false)
   }, [dirty, onDirtyChange])
 
-  const set = (row: Row, patch: Partial<QuickResult>) => {
+  const set = (row: MatchFacts, patch: Partial<QuickResult>) => {
     setLines((current) => ({ ...current, [row.match.key]: { ...(current[row.match.key] ?? before(row)), ...patch } }))
     setProblems(({ [row.match.key]: _, ...rest }) => rest)
   }
@@ -91,23 +96,25 @@ export function QuickResults({
   }
   // Scores the recorded games already decide, for matches nobody has entered a score for.
   const fromGames = rows.flatMap((row) => {
-    if (row.series.content.result || lines[row.match.key]?.scoreA) return []
+    if (!row.series || row.series.content.result || lines[row.match.key]?.scoreA) return []
     const score = scoreFromGames(row.series.content, row.games)
     return score && decidesSeries(row.match.bestOf, score) ? [{ row, score }] : []
   })
 
   const save = useMutation({
-    mutationFn: async (batch: Row[]) => {
+    mutationFn: async (batch: MatchFacts[]) => {
       const failed: Record<string, string> = {}
       const saved: string[] = []
+      const opened = batch.some((row) => !row.series) ? await ws.openMatches() : undefined
       for (const [at, row] of batch.entries()) {
         setProgress({ done: at, total: batch.length })
         const next = line(row)
         const was = before(row)
-        const content = row.series.content
         const scored = next.scoreA !== was.scoreA || next.scoreB !== was.scoreB
         try {
-          await tournamentApi.save("series", row.series, {
+          const series = row.series ?? (await openedSeries(opened, row.match.key))
+          const { content } = series
+          await tournamentApi.save("series", series, {
             ...content,
             sourceUrl: next.video.trim() || undefined,
             result: scored
@@ -148,7 +155,7 @@ export function QuickResults({
     const replaced = changed.filter((row) => {
       const was = before(row)
       const next = line(row)
-      return row.series.content.result && (was.scoreA !== next.scoreA || was.scoreB !== next.scoreB)
+      return row.series?.content.result && (was.scoreA !== next.scoreA || was.scoreB !== next.scoreB)
     })
     const videos = changed.filter((row) => before(row).video && before(row).video !== line(row).video.trim())
     if (replaced.length || videos.length) {
@@ -181,24 +188,17 @@ export function QuickResults({
   const failures = Object.keys(problems).length
   return (
     <>
-      {((waiting > 0 && ws.canEdit) || fromGames.length > 0) && (
-        <div className="flex flex-wrap items-center gap-2 border-b px-5 py-3">
-          {waiting > 0 && ws.canEdit && (
-            <Button type="button" variant="outline" disabled={ws.busy} onClick={() => ws.run("materialize")}>
-              Mở nhập kết quả cho {waiting} cặp
-            </Button>
-          )}
-          {fromGames.length > 0 && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() =>
-                fromGames.forEach(({ row, score }) => set(row, { scoreA: String(score.a), scoreB: String(score.b) }))
-              }
-            >
-              <Swords aria-hidden /> Điền {fromGames.length} tỷ số theo ván đã ghi
-            </Button>
-          )}
+      {fromGames.length > 0 && (
+        <div className="border-b px-5 py-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() =>
+              fromGames.forEach(({ row, score }) => set(row, { scoreA: String(score.a), scoreB: String(score.b) }))
+            }
+          >
+            <Swords aria-hidden /> Điền {fromGames.length} tỷ số theo ván đã ghi
+          </Button>
         </div>
       )}
       <div className="grid gap-4 border-b px-5 py-4 md:grid-cols-[minmax(0,1fr)_240px]">
@@ -265,7 +265,7 @@ export function QuickResults({
                   />
                 </span>
                 <span className="flex min-w-0 items-center gap-2 @4xl:flex-row-reverse @4xl:text-right">
-                  <TeamLogo team={ws.team(row.series.content.teamAId)} size={24} />
+                  <TeamLogo team={ws.team(row.series?.content.teamAId ?? row.row?.teamAId)} size={24} />
                   <span className="type-body truncate">{names[0]}</span>
                 </span>
                 <span className="flex items-center gap-1.5">
@@ -274,7 +274,7 @@ export function QuickResults({
                   {score("scoreB", names[1])}
                 </span>
                 <span className="flex min-w-0 items-center gap-2">
-                  <TeamLogo team={ws.team(row.series.content.teamBId)} size={24} />
+                  <TeamLogo team={ws.team(row.series?.content.teamBId ?? row.row?.teamBId)} size={24} />
                   <span className="type-body truncate">{names[1]}</span>
                 </span>
                 <Input
@@ -291,7 +291,7 @@ export function QuickResults({
                 />
                 {problem ? (
                   <CircleAlert className="size-4 text-destructive" aria-hidden />
-                ) : row.series.content.result && !touched ? (
+                ) : row.series?.content.result && !touched ? (
                   <Check className="size-4 text-(--aov-success)" role="img" aria-label="Đã có tỷ số" />
                 ) : (
                   <span />
@@ -302,7 +302,7 @@ export function QuickResults({
           )
         })}
         {!rows.length && (
-          <p className="type-body px-5 py-6 text-muted-foreground">Không có trận nào nhận được kết quả ở đây.</p>
+          <p className="type-body px-5 py-6 text-muted-foreground">Chưa trận nào ở đây biết đủ hai đội.</p>
         )}
       </div>
       <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t bg-background px-5 py-3">

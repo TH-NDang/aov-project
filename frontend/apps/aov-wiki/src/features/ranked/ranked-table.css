@@ -1,0 +1,140 @@
+/* Every hero of the ranked board on a wide page (ranked-table.tsx): numbers in columns, a hairline between rows. */
+.wiki-ranked-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: var(--wiki-type-body);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-ranked-table thead th {
+  position: sticky;
+  z-index: 2;
+  top: var(--wiki-sticky-top, var(--wiki-header-height));
+  height: 40px;
+  border-bottom: 1px solid var(--aov-line-strong);
+  padding: 0 10px;
+  background: var(--aov-bg);
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  text-align: right;
+}
+.wiki-ranked-table thead .wiki-ranked-who {
+  text-align: left;
+}
+.wiki-ranked-table thead button {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+}
+.wiki-ranked-table thead button:hover {
+  color: var(--aov-text);
+}
+.wiki-ranked-table thead button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-ranked-table thead button > svg {
+  opacity: 0;
+}
+.wiki-ranked-table thead [aria-sort] {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-ranked-table thead [aria-sort] button > svg {
+  opacity: 1;
+}
+.wiki-ranked-table thead [aria-sort="ascending"] button > svg {
+  transform: rotate(180deg);
+}
+.wiki-ranked-table tbody tr {
+  cursor: pointer;
+}
+.wiki-ranked-table tbody tr:hover {
+  background: var(--aov-surface);
+}
+.wiki-ranked-table tbody :is(td, th) {
+  height: 52px;
+  border-bottom: 1px solid var(--aov-line);
+  padding: 0 10px;
+  text-align: right;
+}
+.wiki-ranked-table .wiki-ranked-place {
+  width: 40px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-ranked-table tbody .wiki-ranked-who {
+  text-align: left;
+}
+.wiki-ranked-table tbody .wiki-ranked-who button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  margin-right: 10px;
+  color: var(--aov-text);
+  font: var(--wiki-type-entry);
+  text-align: left;
+  vertical-align: middle;
+}
+.wiki-ranked-table tbody .wiki-ranked-who button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+  border-radius: var(--aov-radius-control);
+}
+.wiki-ranked-who-kinds {
+  display: inline-flex;
+  gap: 8px;
+  vertical-align: middle;
+}
+/* The value, then its move in a lane of its own, so both line up down the column. */
+.wiki-ranked-cell {
+  display: inline-grid;
+  align-items: baseline;
+  grid-template-columns: auto 52px;
+  gap: 10px;
+}
+.wiki-ranked-cell b {
+  color: var(--aov-text-soft);
+  font-weight: 400;
+}
+.wiki-ranked-table td[data-sorted] b {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-ranked-table[data-by-change] td[data-sorted] b {
+  color: var(--aov-text-soft);
+  font-weight: 400;
+}
+/* A heading ends over the values, not over their moves. */
+.wiki-ranked-table thead [data-key]:not([data-key="tier"]) button {
+  margin-right: 44px;
+}
+.wiki-ranked-table .wiki-ranked-spark {
+  width: 112px;
+}
+.wiki-ranked-table td.wiki-ranked-spark > svg {
+  margin-left: auto;
+}
+/* Over all markets: the range beside a rate, and each market's tier after the tier they make together. */
+.wiki-ranked-table[data-blend] .wiki-ranked-cell {
+  grid-template-columns: auto 74px;
+}
+.wiki-ranked-table[data-blend] thead [data-key]:not([data-key="tier"]) button {
+  margin-right: 66px;
+}
+.wiki-ranked-table .wiki-ranked-own {
+  width: 84px;
+  color: var(--aov-muted);
+  text-align: left;
+}
+.wiki-ranked-table[data-blend] [data-key="tier"] {
+  width: 72px;
+}
+/* The plates of the tiers stand in one line, a move after them. */
+.wiki-ranked-table [data-key="tier"] {
+  width: 104px;
+  text-align: left;
+}

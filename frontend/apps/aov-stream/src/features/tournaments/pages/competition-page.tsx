@@ -11,6 +11,7 @@ import { PlaceBar, UpLink, useTournamentsPlace } from "../../../components/place
 import { StreamShell } from "../../../components/stream-shell"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import { EntityFollowButton } from "../../../components/entity-follow"
+import { StreamShareButton } from "../../../components/stream-share-button"
 import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -251,7 +252,12 @@ export function PublicCompetitionPage() {
               head={head}
               up={tournaments}
               stages={stages}
-              actions={<EntityFollowButton kind="competitions" id={view.id} name={tournament.name} />}
+              actions={
+                <>
+                  <StreamShareButton />
+                  <EntityFollowButton kind="competitions" id={view.id} name={tournament.name} />
+                </>
+              }
               parts={family && <EventPartRow view={view} family={family} />}
             />
             {compact ? (

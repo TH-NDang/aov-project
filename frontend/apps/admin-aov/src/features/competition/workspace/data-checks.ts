@@ -19,6 +19,7 @@ import { dayKeyInZone } from "@aov/ui/lib/time-zone"
 import { LANE_ORDER } from "@/lib/lanes"
 import { statusConflict } from "@/features/tournaments/model/tournament-status"
 import { decidesSeries, inferredLinks, matchPasses, scoreFromGames, stagesByDate } from "../model/schedule-model"
+import { playedOnRecords } from "../model/swiss-sheet"
 import { hasScore, isLeagueStage, layoutBracket } from "./model"
 import type { GamePatchScope } from "@/features/tournaments/api/tournament-api"
 
@@ -254,6 +255,8 @@ function scheduleIssues(input: DataCheckInput): DataIssue[] {
   for (const stage of stages) {
     const own = matches.filter((match) => match.stageCode === stage.code)
     if (isLeagueStage(stage) || own.length < 3 || layoutBracket(own).linked) continue
+    // Each round is drawn from the records of the one before, so there is nothing to join.
+    if (playedOnRecords(stage, matches, resolved)) continue
     const links = inferredLinks({ matches }, stage.code, resolved).length
     if (links)
       issues.push({

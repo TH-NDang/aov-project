@@ -1,5 +1,11 @@
 import type { WarehouseMetadata } from "./warehouse-types"
-import type { WarehouseContent, WarehouseStat, SpellContent } from "@aov/ui/lib/warehouse-content"
+import type {
+  ItemContent,
+  WarehouseContent,
+  WarehouseKind,
+  WarehouseStat,
+  SpellContent,
+} from "@aov/ui/lib/warehouse-content"
 import type { EnchantmentUse } from "@aov/ui/lib/enchantment-use"
 
 export type SecondaryKind = "arcana" | "spells" | "enchantments"
@@ -25,29 +31,29 @@ export interface SecondaryContent extends WarehouseContent, Omit<EnchantmentUse,
 
 export type SecondaryBranch = WarehouseMetadata
 
-export const secondaryNames: Record<SecondaryKind, string> = {
-  arcana: "ngọc",
-  spells: "phụ trợ",
-  enchantments: "phù hiệu",
-}
-
-export const semanticTypes: Record<SecondaryKind, string> = {
-  arcana: "ARCANA_ICON",
-  spells: "SPELL_ICON",
-  enchantments: "ENCHANTMENT_ICON",
-}
-
-export function newSecondaryContent(kind: SecondaryKind, locale: string, branchCode = ""): SecondaryContent {
+/** What a new entry starts from: its name, and nothing claimed about the rest. */
+export function newContent(kind: WarehouseKind, locale: string, name: string): SecondaryContent | ItemContent {
   const shared = {
     iconAssetId: null,
     notes: null,
-    translations: [{ locale, name: "", summary: null, description: null }],
+    translations: [{ locale, name, summary: null, description: null }],
   }
+  if (kind === "items")
+    return {
+      ...shared,
+      tier: null,
+      price: null,
+      categoryCode: null,
+      shopPositions: [],
+      recipeStatus: "UNKNOWN",
+      components: [],
+      stats: [],
+    }
   if (kind === "arcana") return { ...shared, color: "RED", tier: 3, stats: [] }
   if (kind === "enchantments")
     return {
       ...shared,
-      branchCode,
+      branchCode: "",
       tier: 1,
       position: 0,
       activation: "UNKNOWN",

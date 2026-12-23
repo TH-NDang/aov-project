@@ -40,17 +40,9 @@ export function VariantKindMark({ kind }: { kind: SkillVariantKind | null }) {
 }
 
 /** One line on what unlocks a variant or a form, as an editor wrote it; nothing when none is written. */
-export function VariantCondition({
-  kind,
-  lead,
-  children,
-}: {
-  kind: SkillVariantKind | null
-  lead: string
-  children: ReactNode
-}) {
+export function VariantCondition({ lead, children }: { lead: string; children: ReactNode }) {
   return (
-    <p className="wiki-variant-condition" data-kind={kindValue(kind)}>
+    <p className="wiki-variant-condition">
       <WikiIcon name="unlock" size={16} />
       <span>
         <b>{lead}:</b> {children}

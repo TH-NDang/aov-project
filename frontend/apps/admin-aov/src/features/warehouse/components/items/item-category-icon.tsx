@@ -19,7 +19,7 @@ export function ItemCategorySelect({
 }) {
   return (
     <div className="grid min-w-0 gap-1">
-      <span className="type-label">{label}</span>
+      <span className="text-sm">{label}</span>
       <Select
         value={value || (allowEmpty ? "__none__" : "")}
         onValueChange={(code) => onChange(code === "__none__" ? "" : code)}

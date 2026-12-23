@@ -2,6 +2,7 @@ import type { Lane } from "@aov/community-contracts"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import type { Counted, FeedHero } from "./game-feed.ts"
 import { enoughPicks, needsBans, type HeroLine, type HeroOrder } from "./hero-model.ts"
+import { hasTiers } from "./hero-tiers.ts"
 import { LANE_WORDS } from "./question-words.ts"
 import { ENOUGH_FOR_SHARE, shareText } from "./shares.ts"
 import { statsHref } from "./statistics-routes.ts"
@@ -16,6 +17,7 @@ export type HeroesView = { by: HeroOrder; lane: Lane | null }
 /** What the heroes can be ordered by, in Vietnamese and in English, and what each counts. */
 export const ORDER_WORDS: Record<HeroOrder, { name: Names; counts: Names }> = {
   presence: { name: ["Có mặt", "Presence"], counts: ["Ván được chọn hoặc bị cấm", "Games picked or banned in"] },
+  tier: { name: ["Tier", "Tier"], counts: ["Từ T0 đến T4", "From T0 to T4"] },
   picks: { name: ["Chọn", "Picked"], counts: ["Ván được chọn", "Games picked in"] },
   wins: { name: ["Thắng", "Won"], counts: ["Ván thắng trong các ván được chọn", "Games won of those picked in"] },
   bans: { name: ["Cấm", "Banned"], counts: ["Ván bị cấm", "Games banned in"] },
@@ -23,7 +25,8 @@ export const ORDER_WORDS: Record<HeroOrder, { name: Names; counts: Names }> = {
 const HERO_ORDERS = Object.keys(ORDER_WORDS) as HeroOrder[]
 
 /** What the heroes of some games can be ordered by; while none of the games shows its bans, not by those. */
-export const heroOrders = ({ shown }: Counted) => HERO_ORDERS.filter((order) => shown > 0 || !needsBans(order))
+export const heroOrders = (counted: Counted) =>
+  HERO_ORDERS.filter((order) => (order === "tier" ? hasTiers(counted) : counted.shown > 0 || !needsBans(order)))
 
 /** The view an address asks for, with the first of the orders there are while it asks for none of them. */
 export function readHeroesView(params: URLSearchParams, orders = HERO_ORDERS): HeroesView {

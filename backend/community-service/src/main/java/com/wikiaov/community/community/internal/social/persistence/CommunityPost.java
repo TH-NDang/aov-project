@@ -1,6 +1,7 @@
 package com.wikiaov.community.community.internal.social.persistence;
 
 import com.wikiaov.community.community.internal.domain.PostStatus;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(schema = "community", name = "post")
@@ -36,6 +38,9 @@ public class CommunityPost {
     @JdbcTypeCode(SqlTypes.JSON)
     private List<String> imageUrls = new ArrayList<>();
     private Instant pinnedAt;
+    /** Written by {@link CommunityPostRepository#settleSubjects} alone, so the mark never changes the post's version. */
+    @Column(insertable = false, updatable = false)
+    private @Nullable Instant subjectsSettledAt;
 
     public CommunityPost() {
         this.id = UUID.randomUUID();

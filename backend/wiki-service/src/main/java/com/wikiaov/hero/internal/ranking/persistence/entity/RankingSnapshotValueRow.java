@@ -35,7 +35,6 @@ public class RankingSnapshotValueRow extends AssignedIdentifierEntity<RankingSna
 
     private BigDecimal numberValue;
     private String tierValue;
-    private UUID heroValue;
     private String readText;
     private boolean needsReview;
     private String note;

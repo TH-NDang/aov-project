@@ -1,0 +1,62 @@
+/* The hero stays in sight while its skins are gone through. */
+.skg {
+  position: sticky;
+  top: var(--sks-head);
+  z-index: 2;
+  display: grid;
+  grid-template-columns: var(--sks-columns);
+  gap: 1rem;
+  align-items: center;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.25rem 1.5rem;
+  background: var(--card);
+}
+
+.skg-face {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--aov-radius-pill);
+  object-fit: cover;
+}
+
+.skg-name {
+  display: flex;
+  grid-column: name / date;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.skg-name > h2 {
+  font-size: 0.9375rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skg-name > span {
+  flex: none;
+}
+
+.skg-all {
+  grid-column: english / end;
+  justify-self: start;
+}
+
+@media (max-width: 899.98px) {
+  .skg {
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+    padding: 0.375rem 1rem;
+  }
+
+  .skg-name {
+    grid-column: 2;
+  }
+
+  .skg-all {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}

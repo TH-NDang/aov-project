@@ -10,7 +10,7 @@ import {
   type CaptureImage,
   type CaptureTarget,
 } from "../model/captures/patch-capture-model"
-import { createPublishingApi, type HeroCatalogQuery, publishingKeys } from "@/lib/api/publishing-api"
+import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import type { HeroRow, PageSlice, Skill } from "@/lib/hero-types"
 
 const api = createPublishingApi(backendRequest)
@@ -26,7 +26,7 @@ export type CaptureState =
   | { status: "error"; message: string }
   | { status: "ready"; heroCode: string; sourceFolder: string; images: CaptureImage[] }
 
-type ListHeroes = (page: number, query: HeroCatalogQuery) => Promise<PageSlice<HeroRow>>
+type ListHeroes = (page: number, query: { q?: string }) => Promise<PageSlice<HeroRow>>
 
 /**
  * The workspace only knows the hero's id; a capture set is keyed by the hero's code, or by a code it had before a

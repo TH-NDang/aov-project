@@ -20,6 +20,7 @@ import com.wikiaov.community.tournament.internal.directory.application.Directory
 import com.wikiaov.community.tournament.internal.directory.application.DirectoryViews.TournamentFacets;
 import com.wikiaov.community.tournament.internal.directory.application.DirectoryViews.TournamentPart;
 import com.wikiaov.community.tournament.internal.directory.application.PlayerFilter;
+import com.wikiaov.community.tournament.internal.directory.application.TeamFilter;
 import com.wikiaov.community.tournament.internal.directory.application.TournamentFilter;
 import com.wikiaov.community.tournament.internal.directory.application.TournamentLevel;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
@@ -103,11 +104,13 @@ public class TournamentAdminController implements TournamentAdminApi {
     @Override
     @GetMapping(path = ApiPaths.ADMIN + "/teams/directory", version = "1")
     public PageSlice<TeamEntry> teamDirectory(@RequestParam(defaultValue = "") String q,
-            @RequestParam(defaultValue = "") String country, @RequestParam(defaultValue = "RECENT") String sort,
+            @RequestParam(defaultValue = "") String country, @RequestParam(defaultValue = "") String missing,
+            @RequestParam(defaultValue = "") List<UUID> ids, @RequestParam(defaultValue = "RECENT") String sort,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "24") int size,
             HttpServletRequest request) {
-        QueryParameters.requireOnly(request, Set.of("q", "country", "sort", "page", "size"));
-        return administration.teamDirectory(q, country, sort, Parameters.pageable(page, size, "updatedAt"));
+        QueryParameters.requireOnly(request, Set.of("q", "country", "missing", "sort", "page", "size"), Set.of("ids"));
+        return administration.teamDirectory(new TeamFilter(q, country, missing, ids, sort),
+                Parameters.pageable(page, size, "updatedAt"));
     }
 
     @Override
@@ -123,18 +126,19 @@ public class TournamentAdminController implements TournamentAdminApi {
             @RequestParam(defaultValue = "") String country, @RequestParam(defaultValue = "") String lane,
             @RequestParam(defaultValue = "") String status, HttpServletRequest request) {
         QueryParameters.requireOnly(request, Set.of("q", "country", "lane", "status"));
-        return administration.playerFacets(new PlayerFilter(q, country, lane, status, "RECENT"));
+        return administration.playerFacets(new PlayerFilter(q, country, lane, status, List.of(), "RECENT"));
     }
 
     @Override
     @GetMapping(path = ApiPaths.ADMIN + "/players/directory", version = "1")
     public PageSlice<PlayerEntry> playerDirectory(@RequestParam(defaultValue = "") String q,
             @RequestParam(defaultValue = "") String country, @RequestParam(defaultValue = "") String lane,
-            @RequestParam(defaultValue = "") String status, @RequestParam(defaultValue = "RECENT") String sort,
-            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "24") int size,
-            HttpServletRequest request) {
-        QueryParameters.requireOnly(request, Set.of("q", "country", "lane", "status", "sort", "page", "size"));
-        return administration.playerDirectory(new PlayerFilter(q, country, lane, status, sort),
+            @RequestParam(defaultValue = "") String status, @RequestParam(defaultValue = "") List<UUID> ids,
+            @RequestParam(defaultValue = "RECENT") String sort, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "24") int size, HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("q", "country", "lane", "status", "sort", "page", "size"),
+                Set.of("ids"));
+        return administration.playerDirectory(new PlayerFilter(q, country, lane, status, ids, sort),
                 Parameters.pageable(page, size, "updatedAt"));
     }
 

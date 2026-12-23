@@ -4,6 +4,8 @@ import com.wikiaov.media.MediaSemanticType;
 import com.wikiaov.media.internal.application.MediaErrorCode;
 import com.wikiaov.media.internal.application.response.MediaAssetDetails;
 import com.wikiaov.media.internal.application.response.MediaAssetSummary;
+import com.wikiaov.media.internal.application.response.MediaTypeCounts;
+import com.wikiaov.media.internal.application.response.RecordedMediaSource;
 import com.wikiaov.media.internal.application.response.UploadStatus;
 import com.wikiaov.media.internal.asset.application.MediaAssetAccess;
 import com.wikiaov.media.internal.asset.persistence.MediaAssetRepository;
@@ -20,6 +22,7 @@ import com.wikiaov.platform.ApiException;
 import com.wikiaov.platform.PageSlice;
 import java.time.Clock;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -84,6 +87,26 @@ public class MediaAssetQueries {
             result = semanticType == null ? assets.findAll(request) : assets.findBySemanticType(semanticType, request);
         }
         return new PageSlice<>(summaries(result.getContent()), page, size, result.getTotalElements());
+    }
+
+    public MediaTypeCounts countsByType() {
+        var needing = assets.countNeedingCreditByType().stream()
+                .collect(Collectors.toMap(MediaAssetRepository.TypeCount::getSemanticType,
+                        MediaAssetRepository.TypeCount::getImages));
+        Map<MediaSemanticType, MediaTypeCounts.Count> types = new EnumMap<>(MediaSemanticType.class);
+        for (var row : assets.countByType()) {
+            types.put(row.getSemanticType(), new MediaTypeCounts.Count(row.getImages(),
+                    needing.getOrDefault(row.getSemanticType(), 0L)));
+        }
+
+        return new MediaTypeCounts(types);
+    }
+
+    public List<RecordedMediaSource> recordedSources(@Nullable MediaSemanticType semanticType, int size) {
+        return provenance.findRecorded(semanticType, PageRequest.of(0, size)).stream()
+                .map(row -> new RecordedMediaSource(row.getType(), row.getLabel(), row.getOwnerName(),
+                        row.getImages()))
+                .toList();
     }
 
     /** Ids of the assets a list with these filters would show, newest first. */

@@ -1,0 +1,21 @@
+.tn-tier-page {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 14px;
+}
+.tn-tier-bar {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.tn-tier-help {
+  display: inline-flex;
+  color: var(--hub-muted);
+  cursor: help;
+}
+.tn-tier-help:hover {
+  color: var(--hub-text);
+}

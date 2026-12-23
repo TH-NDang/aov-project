@@ -90,7 +90,7 @@ export function BulkTools({
         </Button>
         {open.length > 0 && (
           <NativeSelect
-            aria-label="Đổi BO của các trận chưa mở"
+            aria-label="Đổi BO của các cặp chưa tạo trận"
             value=""
             onChange={(event) =>
               event.target.value &&
@@ -136,7 +136,7 @@ export function BulkTools({
         )}
         {removable > 0 && (
           <Button type="button" variant="ghost" className="text-destructive" onClick={onRemove}>
-            <Trash2 aria-hidden /> Bỏ {removable} trận chưa mở
+            <Trash2 aria-hidden /> Bỏ {removable} cặp chưa tạo trận
           </Button>
         )}
       </div>

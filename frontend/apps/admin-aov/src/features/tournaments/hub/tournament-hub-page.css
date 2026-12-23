@@ -1,0 +1,63 @@
+/* The page never scrolls, what stands under its head does. */
+.thb {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.thb > .pth {
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.thb > .pth > h1 {
+  margin-right: auto;
+}
+
+.thb-search {
+  flex: 0 1 20rem;
+}
+
+.thb-pane {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.thb-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1.5rem 0.5rem;
+}
+
+.thb-note {
+  padding: 1rem 1.5rem;
+}
+
+@media (max-width: 899.98px) {
+  .thb > .pth {
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .thb-search {
+    order: 2;
+    flex: 1 0 100%;
+  }
+
+  .thb-view {
+    padding-inline: 1rem;
+  }
+
+  .thb-view > select {
+    flex: 1 1 auto;
+  }
+
+  .thb-note {
+    padding-inline: 1rem;
+  }
+}

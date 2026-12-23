@@ -3,7 +3,7 @@ import { HeroFilterChips } from "../../../components/hero-filter-chips"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
-import type { HeroFilterGroup } from "./hero-filter-tiles"
+import type { HeroFilterGroup } from "../../../components/hero-filter-tiles"
 import "./hero-finder-pin.css"
 
 /**

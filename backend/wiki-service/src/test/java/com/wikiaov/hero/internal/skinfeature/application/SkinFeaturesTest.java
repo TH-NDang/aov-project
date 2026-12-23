@@ -85,6 +85,41 @@ class SkinFeaturesTest {
     }
 
     @Test
+    void aSkinTheGameShowsWithoutAPanelIsRecordedWithNoLines() {
+        when(lists.findByHeroIdAndSkinKeyAndRegionCode(HERO, SKIN, "VN")).thenReturn(Optional.empty());
+
+        var saved = service.save(HERO, SKIN, "VN", new SaveFeaturesCommand(List.of(), null));
+
+        assertThat(saved.lines()).isEmpty();
+        assertThat(audited).singleElement().satisfies(entry -> {
+            assertThat(entry.action()).isEqualTo("HERO_SKIN_FEATURES_SAVED");
+            assertThat(entry.metadata()).containsEntry("skinKey", SKIN).containsEntry("lines", 0);
+        });
+    }
+
+    @Test
+    void anImportRecordsASkinWithoutAPanelOnce() {
+        var rows = List.of(new ImportedFeatures(HERO, SKIN, List.of()));
+        when(lists.findByHeroIdInAndRegionCode(List.of(HERO), "VN")).thenReturn(List.of(), List.of(list(List.of())));
+
+        var first = service.importFeatures("VN", new ImportFeaturesCommand(false, rows));
+        var again = service.importFeatures("VN", new ImportFeaturesCommand(false, rows));
+
+        assertThat(first).isEqualTo(new SkinFeatureView.ImportResult(1, 0, 0, 0));
+        assertThat(again).isEqualTo(new SkinFeatureView.ImportResult(0, 0, 1, 0));
+    }
+
+    @Test
+    void readersCanTellASkinWithoutAPanelFromOneNotRecordedYet() {
+        when(lists.findByHeroIdAndRegionCodeOrderBySkinKey(HERO, "VN")).thenReturn(List.of(list(List.of())));
+        when(queries.currentRevisionIds(Set.of(HERO), NOW)).thenReturn(Set.of(UUID.randomUUID()));
+
+        var published = service.published(HERO, "VN");
+
+        assertThat(published.skins()).containsExactly(new SkinFeatureView.PublicSkin(SKIN, List.of()));
+    }
+
+    @Test
     void aCorrectionMadeFromAnOlderReadIsRefused() {
         var recorded = list(List.of(new SkinFeatureLine(SkinFeatureKind.SKILL, "Hiệu ứng chiêu hoa lệ rực rỡ")));
         when(lists.findByHeroIdAndSkinKeyAndRegionCode(HERO, SKIN, "VN")).thenReturn(Optional.of(recorded));

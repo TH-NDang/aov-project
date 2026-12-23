@@ -67,6 +67,13 @@ nhập bằng client `aov-wiki`, token chỉ có audience `wiki-service`.
 - Công cụ xếp đội hình chạy ở trình duyệt từ dữ liệu cẩm nang công khai; đội hình chưa lưu chia sẻ được bằng
   đường dẫn chứa mã quân cờ, không cần đăng nhập.
 
+## Bổ sung 22/12/2026: thứ tự chế độ nằm ngoài revision
+
+Thứ tự trong nhóm trước đây là trường `order` của nội dung, nên đổi chỗ một chế độ phải tạo, sửa và xuất bản một nháp
+cho từng chế độ bị dịch. V121 chuyển nó thành `gamemode.game_mode.display_order` và gỡ `order` khỏi mọi revision. Admin
+kéo để đổi chỗ, gửi cả thứ tự bằng `PUT /admin/game-modes/order`, có hiệu lực ngay và ghi audit `GAME_MODE_PLACED` cho
+từng chế độ đổi chỗ. Vì có hiệu lực ngay trên Wiki, thao tác cần quyền `gamemode:publish`.
+
 ## Hệ quả
 
 - Realm đang chạy cần thêm hai quyền mới bằng `backend/wiki-service/scripts/sync-gamemode-roles.ps1`; realm

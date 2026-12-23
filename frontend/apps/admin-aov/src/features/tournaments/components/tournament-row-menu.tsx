@@ -18,7 +18,7 @@ import { STATUS_ORDER } from "../model/tournament-status"
 
 type Entry = DocumentView<TournamentContent>
 
-/** What an editor may do to a tournament from its row; a reader's list has none of it. */
+/** What an editor may do to a tournament without opening it; a reader is offered none of it. */
 export type TournamentRowActions = {
   duplicate: (entry: Entry) => void
   addPart: (entry: Entry) => void
@@ -27,10 +27,18 @@ export type TournamentRowActions = {
   trash: (entry: Entry) => void
 }
 
-export function TournamentRowMenu({ entry, actions }: { entry: Entry; actions: TournamentRowActions }) {
+export function TournamentRowMenu({
+  entry,
+  actions,
+  onOpenChange,
+}: {
+  entry: Entry
+  actions: TournamentRowActions
+  onOpenChange?: (open: boolean) => void
+}) {
   const { name, status } = entry.content
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <Button
           type="button"

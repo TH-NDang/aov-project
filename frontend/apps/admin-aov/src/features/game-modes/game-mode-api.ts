@@ -16,7 +16,6 @@ export interface RuleSection {
 export interface ModeContent {
   name: string
   group: ModeGroup | null
-  order?: number | null
   summary?: string | null
   playersLabel?: string | null
   duration?: { minMinutes?: number | null; maxMinutes?: number | null } | null
@@ -70,14 +69,18 @@ export interface AdminSummary {
   map?: { published?: Revision | null; draft?: Revision | null } | null
 }
 
-export interface AdminMode {
-  id: string
-  code: string
+/** One version of a mode, its guide or its map: what it says, what it still lacks and the pictures it names. */
+export interface Versioned<C> {
   revision: Revision
   hasPublished: boolean
-  content: ModeContent
+  content: C
   missingFields: string[]
   images: Record<string, AdminImage>
+}
+
+export interface AdminMode extends Versioned<ModeContent> {
+  id: string
+  code: string
 }
 
 export interface TraitTier {
@@ -162,25 +165,15 @@ export interface GuideLineup {
   priorityItemCodes?: string[]
 }
 
-export interface AdminGuide {
+export interface AdminGuide extends Versioned<GuideContent> {
   modeId: string
   modeCode: string
-  revision: Revision
-  hasPublished: boolean
-  content: GuideContent
-  missingFields: string[]
-  images: Record<string, AdminImage>
 }
 
 /** The battlefield map of a mode, saved and published as a whole like the auto-chess guide. */
-export interface AdminMap {
+export interface AdminMap extends Versioned<MapContent> {
   modeId: string
   modeCode: string
-  revision: Revision
-  hasPublished: boolean
-  content: MapContent
-  missingFields: string[]
-  images: Record<string, AdminImage>
 }
 
 export interface AdminLineup {
@@ -203,6 +196,7 @@ export const gameModeKeys = {
   list: ["admin-game-modes", "list"] as const,
   mode: (id: string) => ["admin-game-modes", "mode", id] as const,
   history: (id: string) => ["admin-game-modes", "history", id] as const,
+  revision: (id: string, revisionId: string) => ["admin-game-modes", "history", id, revisionId] as const,
   guide: (id: string) => ["admin-game-modes", "guide", id] as const,
   map: (id: string) => ["admin-game-modes", "map", id] as const,
   /** The game icons of the objectives a match records, taken from a mode's map (esports recorder). */
@@ -211,54 +205,46 @@ export const gameModeKeys = {
   communities: (id: string) => ["admin-game-modes", "community", id] as const,
 }
 
+/** The steps every versioned part of a mode goes through; the server answers each with the version it leads to. */
+export interface RevisionCalls<C, V extends Versioned<C>> {
+  createDraft: (changeNote?: string) => Promise<V>
+  update: (revisionId: string, expectedVersion: number, content: C, changeNote?: string) => Promise<V>
+  publish: (revisionId: string, expectedVersion: number, changeNote?: string) => Promise<V>
+  discard: (revisionId: string, expectedVersion: number) => Promise<V>
+}
+
 export function createGameModeApi(request: Request = backendRequest) {
   const send = <T>(path: string, method: string, body?: unknown) =>
     request<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) })
   const base = "/admin/game-modes"
+  const revisions = <C, V extends Versioned<C>>(path: string): RevisionCalls<C, V> => ({
+    createDraft: (changeNote) => send(`${path}/drafts`, "POST", { changeNote }),
+    update: (revisionId, expectedVersion, content, changeNote) =>
+      send(`${path}/drafts/${revisionId}`, "PUT", { expectedVersion, content, changeNote }),
+    publish: (revisionId, expectedVersion, changeNote) =>
+      send(`${path}/drafts/${revisionId}/publish`, "POST", { expectedVersion, changeNote }),
+    discard: (revisionId, expectedVersion) => send(`${path}/drafts/${revisionId}/discard`, "POST", { expectedVersion }),
+  })
   return {
     list: (signal?: AbortSignal) => request<AdminSummary[]>(base, { signal }),
     create: (body: { code: string; name: string; group: ModeGroup; content?: ModeContent }) =>
       send<AdminMode>(base, "POST", body),
+    /** Places the modes of a group in this order, for readers at once. */
+    reorder: (ids: string[]) => send<AdminSummary[]>(`${base}/order`, "PUT", { ids }),
     current: (id: string, signal?: AbortSignal) => request<AdminMode>(`${base}/${id}`, { signal }),
     history: (id: string, signal?: AbortSignal) => request<Revision[]>(`${base}/${id}/revisions`, { signal }),
-    createDraft: (id: string, changeNote?: string) => send<AdminMode>(`${base}/${id}/drafts`, "POST", { changeNote }),
-    update: (id: string, revisionId: string, expectedVersion: number, content: ModeContent, changeNote?: string) =>
-      send<AdminMode>(`${base}/${id}/drafts/${revisionId}`, "PUT", { expectedVersion, content, changeNote }),
-    publish: (id: string, revisionId: string, expectedVersion: number, changeNote?: string) =>
-      send<AdminMode>(`${base}/${id}/drafts/${revisionId}/publish`, "POST", { expectedVersion, changeNote }),
-    discard: (id: string, revisionId: string, expectedVersion: number) =>
-      send<AdminMode>(`${base}/${id}/drafts/${revisionId}/discard`, "POST", { expectedVersion }),
+    revision: (id: string, revisionId: string, signal?: AbortSignal) =>
+      request<AdminMode>(`${base}/${id}/revisions/${revisionId}`, { signal }),
+    modeRevisions: (id: string) => revisions<ModeContent, AdminMode>(`${base}/${id}`),
     guide: (id: string, signal?: AbortSignal) => request<AdminGuide>(`${base}/${id}/auto-chess`, { signal }),
-    createGuideDraft: (id: string, content?: GuideContent, changeNote?: string) =>
+    guideRevisions: (id: string) => revisions<GuideContent, AdminGuide>(`${base}/${id}/auto-chess`),
+    /** The first draft of a guide, which may come with its content. */
+    startGuide: (id: string, changeNote: string, content?: GuideContent) =>
       send<AdminGuide>(`${base}/${id}/auto-chess/drafts`, "POST", { content, changeNote }),
-    updateGuide: (
-      id: string,
-      revisionId: string,
-      expectedVersion: number,
-      content: GuideContent,
-      changeNote?: string,
-    ) =>
-      send<AdminGuide>(`${base}/${id}/auto-chess/drafts/${revisionId}`, "PUT", {
-        expectedVersion,
-        content,
-        changeNote,
-      }),
-    publishGuide: (id: string, revisionId: string, expectedVersion: number, changeNote?: string) =>
-      send<AdminGuide>(`${base}/${id}/auto-chess/drafts/${revisionId}/publish`, "POST", {
-        expectedVersion,
-        changeNote,
-      }),
-    discardGuide: (id: string, revisionId: string, expectedVersion: number) =>
-      send<AdminGuide>(`${base}/${id}/auto-chess/drafts/${revisionId}/discard`, "POST", { expectedVersion }),
     map: (id: string, signal?: AbortSignal) => request<AdminMap>(`${base}/${id}/map`, { signal }),
-    createMapDraft: (id: string, content?: MapContent, changeNote?: string) =>
+    mapRevisions: (id: string) => revisions<MapContent, AdminMap>(`${base}/${id}/map`),
+    startMap: (id: string, changeNote: string, content: MapContent) =>
       send<AdminMap>(`${base}/${id}/map/drafts`, "POST", { content, changeNote }),
-    updateMap: (id: string, revisionId: string, expectedVersion: number, content: MapContent, changeNote?: string) =>
-      send<AdminMap>(`${base}/${id}/map/drafts/${revisionId}`, "PUT", { expectedVersion, content, changeNote }),
-    publishMap: (id: string, revisionId: string, expectedVersion: number, changeNote?: string) =>
-      send<AdminMap>(`${base}/${id}/map/drafts/${revisionId}/publish`, "POST", { expectedVersion, changeNote }),
-    discardMap: (id: string, revisionId: string, expectedVersion: number) =>
-      send<AdminMap>(`${base}/${id}/map/drafts/${revisionId}/discard`, "POST", { expectedVersion }),
     community: (id: string, status: string | null, page: number, signal?: AbortSignal) => {
       const params = new URLSearchParams({ page: String(page), size: "30" })
       if (status) params.set("status", status)

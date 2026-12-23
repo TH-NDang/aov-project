@@ -1,0 +1,62 @@
+.rkl {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 4rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 1rem;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.rkl:hover {
+  background: var(--card);
+}
+
+.rkl:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.rkl > svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+}
+
+.rkl-who {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.rkl-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.rkl-rates {
+  display: flex;
+  gap: 0.625rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.rkl-open {
+  color: var(--aov-warning);
+}
+
+.rkl-number {
+  display: grid;
+  flex: none;
+  justify-items: end;
+}
+
+.rkl-number .rkt-move {
+  padding: 0;
+}

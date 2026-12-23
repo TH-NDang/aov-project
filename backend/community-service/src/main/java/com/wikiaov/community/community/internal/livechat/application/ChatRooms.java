@@ -87,6 +87,13 @@ class ChatRooms {
         return new Room(key, broadcast.live(), broadcast.live() ? broadcast.chatId() : null);
     }
 
+    /** What YouTube calls the video of a room; null when it cannot say now. */
+    @Nullable
+    String title(ChatRoomKey key) {
+        var broadcast = youtube.enabled() ? broadcast(key.videoId()) : null;
+        return broadcast == null ? null : broadcast.title();
+    }
+
     /** Whether the site shows the broadcast, kept a short while. */
     boolean shown(ChatRoomKey key) {
         return known.get(key.key(), ignored -> lives.playsVideo(key.videoId(),
@@ -118,7 +125,7 @@ class ChatRooms {
             broadcasts.put(videoId, new Kept(null, FAILURE_KEPT));
             return null;
         }
-        var broadcast = found.orElse(new Broadcast(videoId, false, null));
+        var broadcast = found.orElse(new Broadcast(videoId, null, false, null));
         broadcasts.put(videoId, new Kept(broadcast, broadcast.live() ? LIVE_KEPT : OFF_AIR_KEPT));
         return broadcast;
     }

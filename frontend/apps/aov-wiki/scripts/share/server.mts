@@ -14,8 +14,20 @@ import {
 import { BUILD_KEYS, buildPath, isEmptyBuild, readBuildQuery } from "../../src/lib/build-address.ts"
 import { buildHeroOf } from "../../src/lib/hero-forms.ts"
 import { describePage } from "../../src/lib/seo/static-pages.ts"
+import { cardStamp, ENTRY_CARD_PATH, entryCard, entryCardPath, isEntryTab } from "../../src/lib/share-cards.ts"
+import {
+  BUILDER_TAB,
+  readSharedLineup,
+  SHARED_LINEUP_PATH,
+  sharedLineupMeta,
+  sharedLineupPicture,
+  type SharedGuide,
+  type SharedLineup,
+} from "../../src/features/modes/shared-lineup.ts"
 import type { ShareCatalog } from "./catalog.mts"
 import { drawBuild } from "./draw-build.mts"
+import { drawEntry } from "./draw-entry.mts"
+import { drawLineup } from "./draw-lineup.mts"
 import type { PictureReader } from "./pictures.mts"
 import { Recent } from "./recent.mts"
 
@@ -31,6 +43,8 @@ export interface ShareServerOptions {
   siteDir: string
   siteUrl: string
   catalogOf: (locale: WikiLocale) => Promise<ShareCatalog>
+  /** The published guide of a mode, null for a mode without one. */
+  guideOf: (code: string) => Promise<SharedGuide | null>
   picture: PictureReader
 }
 
@@ -41,12 +55,17 @@ interface Card {
 }
 
 /**
- * The service behind links to a build (ADR-066). It answers two addresses, and nothing of it is needed to read the Wiki:
+ * The service behind link previews (ADR-066, ADR-067). It answers these addresses, and nothing of it is needed to read
+ * the Wiki:
  *
  * - the Build page itself with a build in its query: the page Caddy would serve, its head describing that build;
- * - `/share/build/<language>/<hero>.jpg` with the same query: the picture that head names.
+ * - `/share/build/<language>/<hero>.jpg` with the same query: the picture that head names;
+ * - `/share/entry/<armory part>/<language>/<code>.jpg`: the picture of an item's, enchantment's, arcana's or talent's
+ *   page, which the static page names itself;
+ * - the lineup builder of the auto-chess mode with a lineup in its query, and `/share/lineup/<language>/<mode>.jpg`
+ *   with the same query, as for a build.
  */
-export function createShareServer({ siteDir, siteUrl, catalogOf, picture }: ShareServerOptions) {
+export function createShareServer({ siteDir, siteUrl, catalogOf, guideOf, picture }: ShareServerOptions) {
   const cards = new Recent<Card>(KEPT_CARDS)
   const drawing = new Map<string, Promise<Card>>()
   let mark: Promise<Image | null> | undefined
@@ -56,8 +75,8 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, picture }: Shar
       .then(loadImage)
       .catch(() => null))
 
-  function cardOf(build: SharedBuild, locale: WikiLocale, prefix: string): Promise<Card> | null {
-    const key = sharedBuildPicture(build, prefix)
+  /** The card kept under its address, or the one being drawn; null when too many are being drawn already. */
+  function cardOf(key: string, draw: (picture: PictureReader, mark: Image | null) => Promise<Buffer>) {
     const held = cards.get(key)
     if (held) return Promise.resolve(held)
     const started = drawing.get(key)
@@ -70,7 +89,7 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, picture }: Shar
       return found
     }
     const next = readMark()
-      .then((own) => drawBuild(build, locale, pictureOrGap, own))
+      .then((own) => draw(pictureOrGap, own))
       .then((image) => {
         const card = { image, whole }
         if (whole) cards.set(key, card)
@@ -79,6 +98,24 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, picture }: Shar
       .finally(() => drawing.delete(key))
     drawing.set(key, next)
     return next
+  }
+
+  const buildCardOf = (build: SharedBuild, locale: WikiLocale, prefix: string) =>
+    cardOf(sharedBuildPicture(build, prefix), (pictures, own) => drawBuild(build, locale, pictures, own))
+  const lineupCardOf = (lineup: SharedLineup, locale: WikiLocale, prefix: string) =>
+    cardOf(sharedLineupPicture(lineup, prefix), (pictures, own) => drawLineup(lineup, locale, pictures, own))
+
+  /** A card kept a day where it is whole and current; one missing a picture, or older than the page, is drawn again. */
+  function sendCard(response: ServerResponse, card: Card, current = true) {
+    end(
+      response,
+      200,
+      {
+        "content-type": "image/jpeg",
+        "cache-control": card.whole && current ? "public, max-age=86400" : "no-store",
+      },
+      card.image,
+    )
   }
 
   async function answerPicture(url: URL, response: ServerResponse) {
@@ -90,17 +127,38 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, picture }: Shar
     const code = decodeURIComponent(file!)
     const build = readSharedBuild(query, catalog, code === NO_HERO ? null : heroOf(catalog, code), locale)
     if (isEmptyBuild(build.query)) return end(response, 404)
-    const card = await cardOf(build, locale, prefix!)
+    const card = await buildCardOf(build, locale, prefix!)
     if (!card) return end(response, 503, { "retry-after": "5" })
-    end(
-      response,
-      200,
-      {
-        "content-type": "image/jpeg",
-        "cache-control": card.whole ? "public, max-age=86400" : "no-store",
-      },
-      card.image,
-    )
+    sendCard(response, card)
+  }
+
+  async function answerLineup(url: URL, response: ServerResponse) {
+    const [, prefix, file] = url.pathname.slice(SHARED_LINEUP_PATH.length).match(/^\/([a-z]+)\/([^/]+)\.jpg$/) ?? []
+    const locale = WIKI_LOCALES.find((row) => row.prefix === prefix)?.locale
+    if (!locale || !url.searchParams.has("u")) return end(response, 404)
+    const guide = await guideOf(decodeURIComponent(file!))
+    if (!guide) return end(response, 404)
+    const lineup = readSharedLineup(url.search, guide)
+    if (!lineup.units.length) return end(response, 404)
+    const card = await lineupCardOf(lineup, locale, prefix!)
+    if (!card) return end(response, 503, { "retry-after": "5" })
+    sendCard(response, card)
+  }
+
+  async function answerEntry(url: URL, response: ServerResponse) {
+    const [, tab, prefix, file] =
+      url.pathname.slice(ENTRY_CARD_PATH.length).match(/^\/([a-z]+)\/([a-z]+)\/([^/]+)\.jpg$/) ?? []
+    const locale = WIKI_LOCALES.find((row) => row.prefix === prefix)?.locale
+    if (!locale || !tab || !isEntryTab(tab)) return end(response, 404)
+    const catalog = await catalogOf(locale)
+    const code = decodeURIComponent(file!)
+    const entry = catalog[tab].find((row) => row.code === code)
+    if (!entry) return end(response, 404)
+    const card = entryCard(tab, entry, locale)
+    const drawn = await cardOf(entryCardPath(card, prefix!), (pictures, own) => drawEntry(card, pictures, own))
+    if (!drawn) return end(response, 503, { "retry-after": "5" })
+    // The page names the card it was written with; a page newer than the catalog here gets no card to keep.
+    sendCard(response, drawn, url.searchParams.get("v") === cardStamp(card))
   }
 
   /** The page as Caddy looks for it: its own file, else the one for addresses without a file. */
@@ -119,6 +177,16 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, picture }: Shar
       const catalog = await catalogOf(locale)
       const address = readWikiAddress(url.pathname, catalog.lookup)
       if (address.kind !== "page") return html
+      const prefix = WIKI_LOCALES.find((row) => row.locale === locale)!.prefix
+      const mode = address.internalPath.match(LINEUP_PAGE)?.[1]
+      if (mode) {
+        const guide = await guideOf(decodeURIComponent(mode))
+        const lineup = guide && readSharedLineup(url.search, guide)
+        if (!lineup?.units.length) return html
+        lineupCardOf(lineup, locale, prefix)?.catch(() => {})
+        const meta = sharedLineupMeta(lineup, locale, prefix)
+        return describePage(html, { ...meta, path: `${address.canonical}?${lineup.query}` }, siteUrl)
+      }
       const code = address.internalPath.slice(buildPath().length + 1)
       const build = readSharedBuild(
         readBuildQuery(url.searchParams),
@@ -127,14 +195,13 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, picture }: Shar
         locale,
       )
       if (isEmptyBuild(build.query)) return html
-      const prefix = WIKI_LOCALES.find((row) => row.locale === locale)!.prefix
       const meta = sharedBuildMeta(build, locale, prefix)
       // Drawn already when the app asks for the picture right after the page.
-      cardOf(build, locale, prefix)?.catch(() => {})
+      buildCardOf(build, locale, prefix)?.catch(() => {})
       const search = meta.path.slice(meta.path.indexOf("?"))
       return describePage(html, { ...meta, path: `${address.canonical}${search}` }, siteUrl)
     } catch (error) {
-      console.error("A shared build could not be described:", error)
+      console.error("A shared link could not be described:", error)
       return html
     }
   }
@@ -145,7 +212,9 @@ export function createShareServer({ siteDir, siteUrl, catalogOf, picture }: Shar
     const url = URL.parse(request.url ?? "", siteUrl)
     if (!url || url.search.length > LONGEST_QUERY) return end(response, 400)
     if (url.pathname.startsWith(`${SHARED_BUILD_PATH}/`)) return answerPicture(url, response)
-    if (!isSharedBuild(url)) return end(response, 404)
+    if (url.pathname.startsWith(`${ENTRY_CARD_PATH}/`)) return answerEntry(url, response)
+    if (url.pathname.startsWith(`${SHARED_LINEUP_PATH}/`)) return answerLineup(url, response)
+    if (!isSharedBuild(url) && !isSharedLineup(url)) return end(response, 404)
     end(
       response,
       200,
@@ -178,6 +247,15 @@ function isSharedBuild(url: URL) {
     (address.internalPath === buildPath() || address.internalPath.startsWith(`${buildPath()}/`)) &&
     BUILD_KEYS.some((key) => url.searchParams.has(key))
   )
+}
+
+/** The lineup builder of a mode, by its internal path: `/modes/co-lien-quan/builder`. */
+const LINEUP_PAGE = new RegExp(`^/modes/([^/]+)/${BUILDER_TAB}/?$`)
+
+/** Whether an address is a mode's lineup builder, in a language, with a lineup in its query. */
+function isSharedLineup(url: URL) {
+  const address = readWikiAddress(url.pathname)
+  return address.kind === "page" && /^\/modes\/[^/]+\//.test(address.internalPath) && url.searchParams.has("u")
 }
 
 function end(response: ServerResponse, status: number, headers: Record<string, string> = {}, body?: Buffer | string) {

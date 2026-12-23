@@ -75,6 +75,7 @@ public interface MediaAdminApi {
             @Parameter(description = "Only uploaded images without a complete current source and owner credit. Defaults to false.") boolean needsCredit,
             @Parameter(description = "Only images in this usage state. Adds the usage summary to each row.") MediaUsageState usage,
             @Parameter(description = "Adds the usage summary to each row. Defaults to false.") boolean withUsage,
+            @Parameter(description = "Only images used by something called so, or by a part of it; accents do not matter. Adds the usage summary to each row.") @Size(max = 100) String q,
             @Parameter(description = "Zero-based page index.") @Min(0) int page,
             @Parameter(description = "Maximum number of entries in a page.") @Min(1) @Max(100) int size);
 

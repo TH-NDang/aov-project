@@ -22,6 +22,13 @@
 .tn-duel-line > :last-child {
   justify-self: end;
 }
+/* The matches beside, then the share button, at the end of the line over the board. */
+.tn-duel-tools {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
 .tn-duel-of {
   display: inline-flex;
   align-items: center;

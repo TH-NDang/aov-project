@@ -3,8 +3,8 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { useState } from "react"
 import { MemoryRouter } from "react-router"
-import type { WorkspaceCheck } from "../src/features/competition/workspace/model"
 import type { Workspace, WorkspaceFocus } from "../src/features/competition/workspace/parts"
+import type { WaitingRow } from "../src/features/competition/workspace/use-waiting-work"
 import { competition, stage } from "./fixtures/competition-plan"
 import { button, click, render, withDom } from "./fixtures/dom"
 
@@ -85,19 +85,17 @@ test("a stage is read in its sheet until the editor asks to change it", async ()
   assert.ok(sheet()!.querySelectorAll("input").length > 0)
 })
 
-const check = (id: string, label: string, required: boolean): WorkspaceCheck => ({
-  id,
-  label,
-  detail: "Chưa có",
-  state: "todo",
-  step: "overview",
+const waiting = (key: string, title: string, required = false): WaitingRow => ({
+  key,
+  title,
+  detail: "Mở để làm",
+  ways: [{ label: "Làm ngay", run: () => {} }],
   required,
 })
-const publishSheet = (checks: WorkspaceCheck[], upToDate = false) => (
+const publishSheet = (rows: WaitingRow[], upToDate = false) => (
   <PublishSheet
     ws={workspace({}, () => {})}
-    found={{ issues: [], checking: false, teamName: (id) => id, nickname: (id) => id }}
-    checks={checks}
+    work={{ rows, checking: false, busy: false, error: null }}
     pending={[]}
     upToDate={upToDate}
     onPublish={() => {}}
@@ -106,18 +104,24 @@ const publishSheet = (checks: WorkspaceCheck[], upToDate = false) => (
   />
 )
 
-test("what publishing waits for leads the list and holds the publication back", async () => {
-  await render(publishSheet([check("rosters", "Đội hình", false), check("source", "Nguồn kiểm chứng", true)]), {
-    wrap,
-  })
+test("what publishing waits for is marked in the list and holds the publication back", async () => {
+  await render(
+    publishSheet([waiting("source", "Chưa có trang nguồn", true), waiting("rosters", "2 đội chưa có đội hình")]),
+    {
+      wrap,
+    },
+  )
 
   const todo = sheet()!.querySelector('[aria-label="Cần làm"]')!
-  assert.match(todo.textContent!, /Nguồn kiểm chứng.*Đội hình/)
+  assert.deepEqual(
+    [...todo.querySelectorAll("li")].map((row) => /Cần để xuất bản/.test(row.textContent!)),
+    [true, false],
+  )
   assert.equal(button("Xuất bản giải đấu", sheet()!)?.disabled, true)
 })
 
 test("a tournament with only optional gaps can be published", async () => {
-  await render(publishSheet([check("rosters", "Đội hình", false)]), { wrap })
+  await render(publishSheet([waiting("rosters", "2 đội chưa có đội hình")]), { wrap })
 
   assert.equal(button("Xuất bản giải đấu", sheet()!)?.disabled, false)
 })

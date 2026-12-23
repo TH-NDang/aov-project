@@ -1,0 +1,128 @@
+/* A place of a build that opens the pictures it may hold. It takes the room of the icon and no more. */
+.rfp-place {
+  display: inline-flex;
+  flex: none;
+  border-radius: var(--aov-radius-control);
+  outline: none;
+  cursor: pointer;
+}
+
+.rfp-place:hover .rfp-held,
+.rfp-place[aria-expanded="true"] .rfp-held {
+  filter: brightness(1.2);
+}
+
+.rfp-place:focus-visible,
+.rfp-place[aria-expanded="true"] {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.rfp-held {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.rfp-card {
+  display: flex;
+  flex-direction: column;
+  width: min(24rem, calc(100vw - 1.5rem));
+  max-height: min(28rem, var(--radix-popover-content-available-height));
+  padding: 0;
+  overflow: hidden;
+}
+
+.rfp-lead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem;
+}
+
+.rfp-clear {
+  flex: none;
+  border-radius: var(--aov-radius-control);
+  padding: 0.5rem 0.625rem;
+  color: var(--muted-foreground);
+}
+
+.rfp-clear:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.rfp-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0.5rem 0.5rem;
+  scrollbar-width: thin;
+}
+
+.rfp-shelf {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.625rem 0.25rem 0.25rem;
+  background: var(--popover);
+}
+
+.rfp-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
+  gap: 0.25rem;
+  padding-top: 0.25rem;
+}
+
+.rfp-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  border-radius: var(--aov-radius-control);
+  padding: 0.375rem 0.25rem;
+  text-align: center;
+}
+
+.rfp-tile:hover {
+  background: var(--muted);
+}
+
+.rfp-tile[aria-selected="true"] {
+  background: var(--aov-raised);
+}
+
+.rfp-tile:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.rfp-name {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* An arcana is known by a whole line of words, so the pictures stand beside their names. */
+.rfp-tiles[data-names="long"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rfp-tiles[data-names="long"] > .rfp-tile {
+  flex-direction: row;
+  gap: 0.625rem;
+  text-align: left;
+}
+
+.rfp-tiles[data-names="long"] .rfp-name {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}

@@ -1,10 +1,13 @@
 package com.wikiaov.media.internal.provenance.persistence;
 
+import com.wikiaov.media.MediaSemanticType;
+import com.wikiaov.media.internal.domain.model.ProvenanceSourceType;
 import com.wikiaov.media.internal.provenance.persistence.entity.MediaProvenance;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
@@ -44,4 +47,30 @@ public interface MediaProvenanceRepository extends Repository<MediaProvenance, U
             where owner_id = :sourceId
             """, nativeQuery = true)
     int moveOwner(UUID sourceId, UUID targetId, String name);
+
+    interface RecordedSource {
+        ProvenanceSourceType getType();
+
+        String getLabel();
+
+        String getOwnerName();
+
+        long getImages();
+    }
+
+    /**
+     * The complete sources recorded so far, those last given to an image of {@code semanticType} first. Links differ
+     * from image to image, so they are left out.
+     */
+    @Query("""
+            select p.sourceType as type, p.sourceLabel as label, p.ownerName as ownerName,
+                count(distinct p.assetId) as images
+            from MediaProvenance p, MediaAsset a
+            where a.id = p.assetId and a.deletedAt is null and p.unverified = false
+              and trim(p.sourceLabel) <> '' and p.ownerName is not null and trim(p.ownerName) <> ''
+            group by p.sourceType, p.sourceLabel, p.ownerName
+            order by max(case when a.semanticType = :semanticType then p.createdAt end) desc nulls last,
+                max(p.createdAt) desc
+            """)
+    List<RecordedSource> findRecorded(@Nullable MediaSemanticType semanticType, Pageable page);
 }

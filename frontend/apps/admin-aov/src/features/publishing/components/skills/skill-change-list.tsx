@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react"
 import { Swords } from "lucide-react"
 import { cn } from "@aov/ui/lib/utils"
-import { selectSkillTranslation, skillLabel, skillVariantLabel } from "../../model/skills/hero-skills"
+import { selectSkillTranslation, skillTitle } from "../../model/skills/hero-skills"
 import { SkillArtwork } from "./skill-artwork"
 import type { Skill } from "@/lib/hero-types"
 
@@ -44,20 +44,8 @@ export function SkillChangeList<T>({
         if (!group.skillKey) return renderRow(group.entries[0])
         const key = group.skillKey
         const skill = skills.find((s) => s.skillKey === key)
-        const match = /^(?:capture-)?skill-(\d+)(?:-(\d+))?$/.exec(key)
-        const slot = skill
-          ? skillLabel(skill)
-          : key === "passive" || key === "capture-passive" || match?.[1] === "0"
-            ? "Nội tại"
-            : match
-              ? `Chiêu ${match[1]}`
-              : "Kỹ năng chưa xác định"
+        const { slot, form } = skillTitle(key, skills)
         const name = skill && selectSkillTranslation(skill, locale)?.name
-        const form = skill
-          ? skill.formKey || skillVariantLabel(skill, skills)
-          : match?.[2]
-            ? `Biến thể ${match[2]}`
-            : null
         const titleId = `${listId}-${encodeURIComponent(key)}`
         return (
           <li key={`skill:${key}`} className="min-w-0 overflow-hidden rounded-lg border">

@@ -1,11 +1,11 @@
 import { useDeferredValue, useState } from "react"
 import { useInfiniteQuery, useQueries, useQuery } from "@tanstack/react-query"
-import { CalendarDays, ClipboardList, Crown, Gamepad2, Plus, Search, UsersRound } from "lucide-react"
+import { CalendarDays, ClipboardList, Crown, Gamepad2, Plus, Search } from "lucide-react"
 import { personRoleLabels, type CommunityProfile, type ProfileMember } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { Checkbox } from "@aov/ui/components/checkbox"
 import { Input } from "@aov/ui/components/input"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
 import { useTournamentAccess } from "@/features/esports/data/use-esports-data"
 import { pageApi, pageKeys } from "../api/page-api"
 import { CreateProfileSheet } from "./create-profile-sheet"
@@ -23,8 +23,13 @@ export function ProfileRoster({
   pageId,
   onChange,
   disabled,
+  adding = false,
+  onCancel,
 }: {
   value: ProfileMember[]
+  /** Opens with the form of a new member, for a roster that is only now begun; `onCancel` when it stays empty. */
+  adding?: boolean
+  onCancel?: () => void
   /** The team page this roster belongs to: people who have worked with it come first when adding someone. */
   pageId?: string
   onChange: (value: ProfileMember[]) => void
@@ -39,11 +44,10 @@ export function ProfileRoster({
       staleTime: 60_000,
     })),
   })
-  const [editing, setEditing] = useState<number | null>(null)
+  const [editing, setEditing] = useState<number | null>(adding ? value.length : null)
   return (
     <Section
-      title="Đội hình & ban huấn luyện"
-      icon={UsersRound}
+      title="Đội hình"
       action={
         <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => setEditing(value.length)}>
           <Plus className="size-4" />
@@ -53,7 +57,7 @@ export function ProfileRoster({
     >
       {!value.length && (
         <p className="type-body rounded-lg border border-dashed p-5 text-center text-muted-foreground">
-          Chưa có thành viên. Thêm tuyển thủ hoặc ban huấn luyện để tạo đội hình.
+          Chưa có thành viên
         </p>
       )}
       {!!value.length && (
@@ -70,7 +74,10 @@ export function ProfileRoster({
           teamPageId={pageId}
           member={value[editing]}
           disabled={disabled}
-          onClose={() => setEditing(null)}
+          onClose={() => {
+            setEditing(null)
+            if (!value.length) onCancel?.()
+          }}
           onApply={(member) => {
             onChange(
               editing === value.length ? [...value, member] : value.map((row, i) => (i === editing ? member : row)),
@@ -143,10 +150,9 @@ function MemberSheet({
         if (!open) onClose()
       }}
     >
-      <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+      <SheetContent className="w-full overflow-y-auto sm:max-w-lg" aria-describedby={undefined}>
         <SheetHeader>
           <SheetTitle>{member ? "Chỉnh sửa thành viên" : "Thêm thành viên"}</SheetTitle>
-          <SheetDescription>Hồ sơ lưu thông tin cá nhân; đội tuyển lưu vị trí và thời gian tham gia.</SheetDescription>
         </SheetHeader>
         <div className="space-y-5 px-4 pb-6">
           {choosing ? (
@@ -215,7 +221,7 @@ function MemberSheet({
           )}
           {created && (
             <p role="status" className="type-meta">
-              Đã tạo hồ sơ riêng. Áp dụng rồi lưu nháp đội để hoàn tất liên kết.
+              Đã tạo hồ sơ riêng. Bấm Áp dụng để thêm vào đội hình.
             </p>
           )}
           {!choosing && (
@@ -278,7 +284,6 @@ function MemberSheet({
                   Hủy
                 </Button>
               </div>
-              <p className="type-meta">Thay đổi được ghi nhận sau khi bạn lưu nháp đội tuyển.</p>
             </form>
           )}
         </div>

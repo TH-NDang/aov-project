@@ -1,4 +1,10 @@
-import type { CommunityProfile, Lane, ProfileMember, RosterStanding } from "@aov/community-contracts"
+import type {
+  CommunityProfile,
+  DirectoryLineupMember,
+  Lane,
+  ProfileMember,
+  RosterStanding,
+} from "@aov/community-contracts"
 import { LANE_LABELS, LANE_ORDER } from "@/lib/lanes"
 
 export const rosterLaneLabels: Record<Lane, string> = Object.fromEntries(
@@ -114,3 +120,22 @@ export const writeStatusNote = <T extends Codes>(member: T, note: string): T => 
   ...member,
   status: statusOf(member.standing, note),
 })
+
+/** A roster begun from who played for the team last: their positions there, each tied to their own page. */
+export const rosterOfLineup = (
+  lineup: DirectoryLineupMember[],
+  pageOf: (playerId: string) => string | undefined,
+): ProfileMember[] =>
+  lineup
+    .filter((member) => member.status !== "INACTIVE")
+    .map(({ playerId, name, lane, status }) => {
+      const standing = status === "SUBSTITUTE" ? "SUBSTITUTE" : "ACTIVE"
+      return {
+        pageId: pageOf(playerId) ?? null,
+        name,
+        role: lane ? rosterLaneLabels[lane] : "Tuyển thủ",
+        lane: lane ?? null,
+        standing,
+        status: rosterStandingLabels[standing],
+      }
+    })

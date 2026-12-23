@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
-import { arcanaGroupLabel, compactArcanaName } from "@aov/ui/components/warehouse/arcana-cards"
+import { arcanaGroupLabel, compactArcanaName } from "@aov/ui/lib/arcana-names"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { ARCANA_SYMBOLS, arcanaSymbolLabel } from "@aov/ui/lib/arcana-symbols"
 import {

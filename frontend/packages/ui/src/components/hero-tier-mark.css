@@ -1,0 +1,38 @@
+/* The tier of a hero: a plate of the page's ink, solid for T0 and thinner with every tier under it. */
+.aov-hero-tier {
+  --hero-tier-ink: var(--aov-text);
+  display: inline-grid;
+  min-width: calc(var(--hero-tier-size) * 1.4);
+  height: var(--hero-tier-size);
+  flex: none;
+  place-items: center;
+  padding-inline: calc(var(--hero-tier-size) * 0.26);
+  border-radius: calc(var(--hero-tier-size) * 0.28);
+  background: color-mix(in srgb, var(--hero-tier-ink) var(--hero-tier-fill, 0%), var(--aov-bg));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hero-tier-ink) var(--hero-tier-ring, 0%), transparent);
+  color: var(--hero-tier-ink);
+  font-size: calc(var(--hero-tier-size) * 0.62);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+.aov-hero-tier[data-tier="0"] {
+  --hero-tier-fill: 100%;
+  color: var(--aov-bg);
+}
+.aov-hero-tier[data-tier="1"] {
+  --hero-tier-fill: 66%;
+  color: var(--aov-bg);
+}
+.aov-hero-tier[data-tier="2"] {
+  --hero-tier-fill: 26%;
+}
+.aov-hero-tier[data-tier="3"] {
+  --hero-tier-fill: 6%;
+  --hero-tier-ring: 34%;
+  color: var(--aov-text-soft);
+}
+.aov-hero-tier[data-tier="4"] {
+  --hero-tier-ring: 16%;
+  color: var(--aov-muted);
+}

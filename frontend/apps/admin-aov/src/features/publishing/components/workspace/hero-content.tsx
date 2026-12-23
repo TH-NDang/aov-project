@@ -34,9 +34,9 @@ export interface HeroSectionEditing {
   /** The part being changed, shown next to the section title, such as the profile details or the lore. */
   title: string
   node: ReactNode
+  /** What can be done with the part as a whole, beside its title. */
+  actions: ReactNode
 }
-
-const LOCKED = "lưu hoặc hủy phần đang sửa trước"
 
 /** Shows that a section is open in its editor; the editor itself says what can be changed. */
 function EditingStatus({ part }: { part?: string }) {
@@ -70,7 +70,7 @@ export function HeroContent(props: Parameters<typeof HeroContentBody>[0]) {
 
 /**
  * The hero's content on one page: the profile beside its ratings and attributes, then skills, skins, images and videos
- * in full. Each part keeps its own pencil while the version is a draft.
+ * in full. Each part has its own pencil, which opens its editor in its place.
  */
 function HeroContentBody({
   content,
@@ -82,11 +82,9 @@ function HeroContentBody({
   editable,
   busy,
   onEdit,
-  onNeedsDraft,
-  loreEditable = false,
+  onPrepareDraft,
   onTranslate,
   canWrite = false,
-  issues,
   heroId,
   selectedSkillKey,
   onSkillChange,
@@ -101,7 +99,7 @@ function HeroContentBody({
 }: {
   /** The hero is a form: its own title is not shown, since the shared one of the hero that holds it is. */
   sharedTitle?: boolean
-  /** The version on screen; the evaluation saves straight into it while it is a draft. */
+  /** The version on screen; the evaluation saves straight into it once it is a draft. */
   revision?: Revision
   /** The editor open on the page, if any. */
   editing?: HeroSectionEditing | null
@@ -117,14 +115,12 @@ function HeroContentBody({
   locale: string
   editable: boolean
   busy: boolean
-  /** `focus` names the one skin to open, when the pencil of a single skin was used. */
+  /** `focus` names the one skin or field to open, when that is what was clicked. */
   onEdit: (section: Section, profilePart?: "information" | "lore", focus?: string) => void
-  onNeedsDraft?: () => void
-  /** The lore window keeps its pencil on a draft while the page reads. */
-  loreEditable?: boolean
+  /** Opens the draft that what is saved outside the page's own editors goes into; false when there is none to use. */
+  onPrepareDraft?: () => Promise<boolean>
   /** Prices and skin acquisition follow the shop, so they only ask for the right to write. */
   canWrite?: boolean
-  issues?: string[]
   onTranslate?: (target: TranslationTarget) => void
   heroId?: string
   selectedSkillKey?: string
@@ -186,33 +182,21 @@ function HeroContentBody({
     })
   }, [reveal])
 
-  // The section open in an editor shows its state instead of the button; the others wait until it is saved or closed.
+  // The section open in an editor shows its state instead of the button; another one's button moves the editor there.
   const editAction = (section: Section) => {
-    // A published version is edited through the pencil in the header, which starts the draft first.
-    if (editing?.section === section || !editable) return null
-    const label = SECTIONS.find(([key]) => key === section)![2]
-    const buttonLabel = editing
-      ? `Chỉnh sửa ${label} · ${LOCKED}`
-      : editable
-        ? `Chỉnh sửa ${label}`
-        : onNeedsDraft
-          ? `Chỉnh sửa ${label} · tạo bản nháp trước`
-          : `Chỉnh sửa ${label} · cần bản nháp và quyền chỉnh sửa`
-    const disabled = (!editable && !onNeedsDraft) || busy || !!editing
+    if (editing?.section === section) return editing.actions
+    if (!editable) return null
+    const label = `Chỉnh sửa ${SECTIONS.find(([key]) => key === section)![2]}`
     return (
       <Button
         type="button"
         variant="ghost"
         size="icon"
-        aria-label={buttonLabel}
-        title={buttonLabel}
-        aria-disabled={disabled}
-        className="size-8 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-        onClick={() => {
-          if (disabled) return
-          if (editable) onEdit(section)
-          else onNeedsDraft?.()
-        }}
+        aria-label={label}
+        title={label}
+        disabled={busy}
+        className="size-8 shrink-0"
+        onClick={() => onEdit(section)}
       >
         <Pencil className="size-4" />
       </Button>
@@ -232,13 +216,9 @@ function HeroContentBody({
     locale,
     editable,
     busy,
-    locked: !!editing,
-    loreEditable,
     onEdit,
-    onNeedsDraft,
     onTranslate,
     canWrite,
-    issues,
   }
   const roles = ["HEAD", "PORTRAIT", "SPLASH"] as const
   const roleLabel = (role: (typeof roles)[number]) =>
@@ -247,8 +227,13 @@ function HeroContentBody({
   const panels: Record<HeroContentTab, () => ReactNode> = {
     overview: () =>
       editingTab === "overview" ? (
-        // An editor gets the whole tab; the previews come back once it is saved or closed.
-        <TabSection title="Tổng quan" icon={LayoutDashboard} status={sectionStatus("overview")}>
+        // An editor gets the whole tab; the previews come back once it is closed.
+        <TabSection
+          title="Tổng quan"
+          icon={LayoutDashboard}
+          status={sectionStatus("overview")}
+          actions={editing!.actions}
+        >
           {editing!.node}
         </TabSection>
       ) : (
@@ -304,8 +289,7 @@ function HeroContentBody({
         locale={locale}
         editable={editable && !!heroId && !!revision}
         busy={busy}
-        locked={!!editing}
-        onNeedsDraft={onNeedsDraft}
+        onPrepareDraft={onPrepareDraft}
         onOpenSkill={(skillKey) => {
           const choose = onSkillChange ?? setLocalSkill
           choose(skillKey)
@@ -331,22 +315,8 @@ function HeroContentBody({
                 canWrite={canWrite}
                 busy={busy}
                 onTranslate={onTranslate}
-                onEditSkin={
-                  editable || onNeedsDraft
-                    ? (key) => {
-                        if (editing) return
-                        if (editable) onEdit("SKINS", undefined, key)
-                        else onNeedsDraft?.()
-                      }
-                    : undefined
-                }
-                editSkinLabel={(skin) =>
-                  editing
-                    ? `Chỉnh sửa trang phục ${skin} · lưu hoặc hủy phần đang sửa trước`
-                    : editable
-                      ? `Chỉnh sửa trang phục ${skin}`
-                      : `Chỉnh sửa trang phục ${skin} · tạo bản nháp trước`
-                }
+                onEditSkin={editable ? (key) => onEdit("SKINS", undefined, key) : undefined}
+                editSkinLabel={(skin) => `Chỉnh sửa trang phục ${skin}`}
               />
             ) : (
               <Text>Chưa có trang phục trong bản dữ liệu này.</Text>
@@ -430,7 +400,7 @@ function HeroContentBody({
     >
       <div ref={contentRef} aria-label="Nội dung tướng" className="@container min-w-0 space-y-6">
         {tabs.map((key) => (
-          <div key={key} id={heroContentSectionId(key)} className="min-w-0 scroll-mt-28">
+          <div key={key} id={heroContentSectionId(key)} data-hero-part className="min-w-0 scroll-mt-20">
             {panels[key]()}
           </div>
         ))}

@@ -1,292 +1,138 @@
-import { useEffect, useRef, useState } from "react"
-import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Upload } from "lucide-react"
+import { useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { ImageOff, ImagePlus, Images, ImageUp } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import { cn } from "@aov/ui/lib/utils"
 import { backendRequest, getSession } from "@/app/auth/session"
-import { errorMessage } from "@/lib/api/errors"
-import { createPublishingApi, uploadHeroImage, upgradeHeroImage } from "@/lib/api/publishing-api"
-import { imageFromUrl } from "../../model/import/image-url"
-import { control, Field } from "../editing/fields"
-import { invalidateMediaAsset } from "../../../media/api/media-cache"
-import { MediaSourceFields } from "../../../media/components/sources/media-source-fields"
-import { creditHttpUrl, type MediaSourceInput } from "@aov/ui/lib/media-credit"
-import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
-import { nextPageOf } from "@aov/ui/lib/page-slice"
+import { createPublishingApi } from "@/lib/api/publishing-api"
 import { mediaKeys } from "@/features/media/api/media-cache"
+import { AssetShelf } from "./asset-shelf"
+import { AssetUpload } from "./asset-upload"
+
 const api = createPublishingApi(backendRequest)
+const ROUND = ["HERO_SKILL_ICON", "SPELL_ICON", "ARCANA_ICON", "ENCHANTMENT_ICON"]
+const quiet = () => {}
+
+/** The picture in a slot, and three ways to change it; the one that is pressed opens under the picture. */
 export function AssetPicker({
   semanticType,
   value,
   onChange,
   onUploaded,
-  onBusyChange,
-  directUpload = false,
+  onBusyChange = quiet,
 }: {
   semanticType: string
   value: string | null
   onChange: (value: string) => void
   onUploaded?: (assetId: string, fileName: string) => void
   onBusyChange?: (busy: boolean) => void
-  directUpload?: boolean
 }) {
-  const thumbnailShape = ["HERO_SKILL_ICON", "SPELL_ICON", "ARCANA_ICON", "ENCHANTMENT_ICON"].includes(semanticType)
-    ? "rounded-full"
-    : "rounded-md"
-  const queryClient = useQueryClient()
-  const alive = useRef(true)
-  const fileInput = useRef<HTMLInputElement>(null)
-  const change = useRef(onChange)
-  useEffect(() => {
-    change.current = onChange
-  }, [onChange])
-  useEffect(() => {
-    alive.current = true
-    return () => {
-      alive.current = false
-    }
-  }, [])
-  const [open, setOpen] = useState(false)
-  const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    onBusyChange?.(busy)
-    return () => onBusyChange?.(false)
-  }, [busy, onBusyChange])
-  const [error, setError] = useState("")
-  const [message, setMessage] = useState("")
-  const [source, setSource] = useState<MediaSourceInput>({
-    type: "OTHER",
-    label: "Ảnh do biên tập viên cung cấp",
-    url: null,
-  })
-  const [downloadUrl, setDownloadUrl] = useState("")
-  // A new image names its owner up front, so it never starts out missing credit.
-  const linkProblem = !source.label.trim()
-    ? "Điền tên nguồn trước khi tải ảnh."
-    : (source.url && !creditHttpUrl(source.url)) || (source.contactUrl && !creditHttpUrl(source.contactUrl))
-      ? "URL nguồn và liên hệ phải bắt đầu bằng http:// hoặc https://."
-      : ""
-  const sourceProblem = linkProblem || (source.ownerName?.trim() ? "" : "Điền chủ sở hữu trước khi tải ảnh.")
-  const validSource = !sourceProblem
+  const shape = ROUND.includes(semanticType) ? "rounded-full" : "rounded-md"
+  const [open, setOpen] = useState<"shelf" | "new" | "better" | null>(null)
+  const [improved, setImproved] = useState(false)
   const writable = getSession().actor?.capabilities.includes("media:write")
-  const assets = useInfiniteQuery({
-    queryKey: mediaKeys.list("picker", semanticType),
-    initialPageParam: 0,
-    queryFn: ({ pageParam }) => api.assets(semanticType, pageParam),
-    getNextPageParam: nextPageOf,
-    enabled: open,
+  const way = (key: NonNullable<typeof open>) => ({
+    type: "button" as const,
+    size: "sm" as const,
+    variant: open === key ? ("secondary" as const) : ("outline" as const),
+    "aria-expanded": open === key,
+    onClick: () => {
+      setImproved(false)
+      setOpen(open === key ? null : key)
+    },
   })
-  const selectedAsset = useQuery({
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-3">
+        <Picture value={value} shape={shape} />
+        <div className="flex min-w-0 flex-wrap gap-2">
+          <Button {...way("shelf")}>
+            <Images className="size-4" /> Chọn từ kho
+          </Button>
+          {writable && (
+            <Button {...way("new")}>
+              <ImagePlus className="size-4" /> Tải ảnh mới
+            </Button>
+          )}
+          {writable && value && (
+            <Button {...way("better")} title="Thay tệp nét hơn của cùng tấm ảnh, mọi nơi đang dùng đổi theo">
+              <ImageUp className="size-4" /> Thay tệp nét hơn
+            </Button>
+          )}
+        </div>
+      </div>
+      {open === "shelf" && (
+        <AssetShelf
+          semanticType={semanticType}
+          value={value}
+          shape={shape}
+          onPick={(assetId) => {
+            onChange(assetId)
+            setOpen(null)
+          }}
+        />
+      )}
+      {(open === "new" || open === "better") && (
+        <AssetUpload
+          key={open}
+          semanticType={semanticType}
+          replaces={open === "better" ? value! : undefined}
+          onBusyChange={onBusyChange}
+          onUploaded={(assetId, fileName) => {
+            setOpen(null)
+            if (open === "better") return setImproved(true)
+            onChange(assetId)
+            onUploaded?.(assetId, fileName)
+          }}
+        />
+      )}
+      {improved && (
+        <p role="status" className="type-meta">
+          Đã thay tệp. Không cần lưu hay xuất bản lại.
+        </p>
+      )}
+    </div>
+  )
+}
+
+function Picture({ value, shape }: { value: string | null; shape: string }) {
+  const asset = useQuery({
     queryKey: mediaKeys.assetView(value, "detail"),
     queryFn: () => api.asset(value!),
     enabled: !!value,
     staleTime: 60000,
   })
-  const [imageFailed, setImageFailed] = useState(false)
-  useEffect(() => setImageFailed(false), [selectedAsset.data?.currentUrl])
-  async function upgrade(file: File) {
-    if (!value) return
-    setBusy(true)
-    setError("")
-    setMessage("")
-    try {
-      if (sourceProblem) throw new Error(sourceProblem)
-      await upgradeHeroImage(backendRequest, value, file, fetch, source)
-      await invalidateMediaAsset(queryClient, value)
-      if (!alive.current) return
-      setMessage("Đã nâng chất lượng ngay trên ảnh này. Không cần sửa hoặc xuất bản lại tướng.")
-    } catch (error) {
-      setError(errorMessage(error))
-    } finally {
-      setBusy(false)
-    }
-  }
-  async function upload(file: File | Promise<File>) {
-    setBusy(true)
-    setError("")
-    try {
-      if (sourceProblem) throw new Error(sourceProblem)
-      const selectedFile = await file
-      const id = await uploadHeroImage(backendRequest, selectedFile, semanticType, {
-        ...source,
-        note: source.note ?? null,
-      })
-      await invalidateMediaAsset(queryClient, id)
-      if (!alive.current) return
-      change.current(id)
-      onUploaded?.(id, selectedFile.name)
-    } catch (error) {
-      setError(errorMessage(error))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const url = asset.data?.currentUrl
+  const [failed, setFailed] = useState(false)
+  useEffect(() => setFailed(false), [url])
+  const box = cn("size-16 shrink-0 border bg-muted", shape)
+  if (url && !failed)
+    return (
+      <img
+        src={url}
+        alt="Ảnh đang chọn"
+        className={cn(box, "object-contain")}
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+    )
+  const broken = failed || asset.isError
+  if (broken)
+    return (
+      <button
+        type="button"
+        className={cn(box, "grid place-items-center text-muted-foreground")}
+        title="Tải lại ảnh"
+        aria-label="Tải lại ảnh"
+        onClick={() => {
+          setFailed(false)
+          void asset.refetch()
+        }}
+      >
+        <ImageOff aria-hidden className="size-5" />
+      </button>
+    )
   return (
-    <div className="space-y-2 rounded-lg border p-3">
-      {writable && <MediaSourceFields form="" value={source} onChange={setSource} disabled={busy} ownerRequired />}
-      {value && (
-        <div className="flex min-h-16 items-center gap-3">
-          {selectedAsset.data?.currentUrl && !imageFailed ? (
-            <img
-              src={selectedAsset.data.currentUrl}
-              alt="Ảnh đã gắn"
-              className={`size-16 border bg-muted object-contain ${thumbnailShape}`}
-              loading="lazy"
-              onError={() => setImageFailed(true)}
-            />
-          ) : (
-            <span
-              className={`grid size-16 place-items-center bg-muted text-center text-xs text-muted-foreground ${thumbnailShape}`}
-            >
-              {selectedAsset.isPending ? "Đang tải…" : "Chưa xem được ảnh"}
-            </span>
-          )}
-          {(selectedAsset.error || imageFailed) && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setImageFailed(false)
-                void selectedAsset.refetch()
-              }}
-            >
-              Tải lại ảnh
-            </Button>
-          )}
-        </div>
-      )}
-      <p className="text-xs text-muted-foreground">{value ? `Asset đã chọn: ${value}` : "Chưa chọn ảnh"}</p>
-      {writable && sourceProblem && (
-        <p className="text-xs text-(--aov-warning)">{sourceProblem} Chọn ảnh có sẵn trong kho không cần điền.</p>
-      )}
-      <div className="flex flex-wrap gap-2">
-        {directUpload && writable && (
-          <>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={busy || !validSource}
-              title={sourceProblem || undefined}
-              onClick={() => fileInput.current?.click()}
-            >
-              <Upload className="size-4" /> Tải ảnh mới
-            </Button>
-            <input
-              ref={fileInput}
-              type="file"
-              aria-label="Tải ảnh mới"
-              hidden
-              disabled={busy}
-              accept="image/png,image/jpeg,image/webp"
-              onChange={(event) => {
-                const file = event.target.files?.[0]
-                if (file) void upload(file)
-                event.target.value = ""
-              }}
-            />
-          </>
-        )}
-        <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setOpen(!open)}>
-          {open ? "Đóng kho ảnh" : directUpload ? "Chọn từ kho ảnh" : "Chọn / tải ảnh"}
-        </Button>
-      </div>
-      {open && (
-        <div className="space-y-3">
-          {assets.isPending && <p role="status">Đang tải ảnh…</p>}
-          {assets.isError && <p role="alert">{errorMessage(assets.error)}</p>}
-          <div className="max-h-80 overflow-y-auto">
-            <div className="grid grid-cols-3 gap-2 p-0.5 sm:grid-cols-5">
-              {assets.data?.pages
-                .flatMap((page) => page.items)
-                .filter((a) => a.state === "ACTIVE" && a.currentVersionId)
-                .map((asset) => (
-                  <button
-                    type="button"
-                    key={asset.id}
-                    aria-label={`Chọn ảnh ${asset.id}`}
-                    aria-pressed={value === asset.id}
-                    className={
-                      "overflow-hidden rounded-md border p-1 " + (value === asset.id ? "ring-2 ring-primary" : "")
-                    }
-                    onClick={() => onChange(asset.id)}
-                  >
-                    {asset.currentUrl && (
-                      <img
-                        className={`aspect-square w-full object-cover ${thumbnailShape}`}
-                        src={asset.currentUrl}
-                        alt=""
-                        loading="lazy"
-                      />
-                    )}
-                    <span className="block truncate text-xs">{asset.id.slice(0, 8)}</span>
-                  </button>
-                ))}
-            </div>
-            <InfiniteScroll query={assets} label="Đang tải thêm ảnh" />
-          </div>
-          {writable && (
-            <fieldset disabled={busy} className="space-y-3 border-t pt-3">
-              <Field label="Liên kết tệp ảnh để tải" type="url" form="" value={downloadUrl} onChange={setDownloadUrl} />
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!downloadUrl || busy || !validSource}
-                onClick={() => void upload(imageFromUrl(downloadUrl))}
-              >
-                Tải ảnh từ liên kết và chọn
-              </Button>
-              <p className="text-xs text-muted-foreground">
-                Liên kết ảnh trực tiếp HTTPS. Nếu nguồn không cho tải, chọn tệp từ máy bên dưới.
-              </p>
-              <label className="grid gap-1 text-sm">
-                Tải ảnh mới
-                <input
-                  className={control}
-                  type="file"
-                  disabled={!validSource}
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0]
-                    if (file) void upload(file)
-                    e.target.value = ""
-                  }}
-                />
-              </label>
-            </fieldset>
-          )}
-        </div>
-      )}
-      {busy && <p role="status">Đang tải và kiểm tra ảnh…</p>}
-      {value && writable && (
-        <label className="grid gap-1 text-sm">
-          Nâng chất lượng ảnh đã chọn
-          <input
-            className={control}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            disabled={busy || !validSource}
-            onChange={(e) => {
-              const file = e.target.files?.[0]
-              if (file) void upgrade(file)
-              e.target.value = ""
-            }}
-          />
-          <span className="text-xs text-muted-foreground">
-            Chỉ dùng cho cùng artwork. Artwork khác cần tạo asset mới.
-          </span>
-        </label>
-      )}
-      {message && (
-        <p role="status" className="text-sm">
-          {message}
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-    </div>
+    <span className={cn(box, "type-meta grid place-items-center text-center")}>{value ? "Đang tải…" : "Chưa có"}</span>
   )
 }

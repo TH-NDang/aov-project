@@ -2,10 +2,10 @@ import { Globe } from "lucide-react"
 import { cn } from "@aov/ui/lib/utils"
 import { socialLogoPaths } from "../social-logos/paths"
 
-export type SocialPlatformId = keyof typeof socialLogoPaths | "website"
+type SocialPlatformId = keyof typeof socialLogoPaths | "website"
 type SocialPlatform = { id: SocialPlatformId; name: string; url: string; color: string; hosts: RegExp }
 
-export const socialPlatforms: SocialPlatform[] = [
+const socialPlatforms: SocialPlatform[] = [
   {
     id: "facebook",
     name: "Facebook",
@@ -40,10 +40,10 @@ export const socialPlatforms: SocialPlatform[] = [
   { id: "twitch", name: "Twitch", url: "https://www.twitch.tv/", color: "#9146FF", hosts: /(^|\.)twitch\.tv$/ },
   { id: "zalo", name: "Zalo", url: "https://zalo.me/", color: "#0068FF", hosts: /(^|\.)(zalo\.me|zalo\.com)$/ },
 ]
-export const popularSocialPlatforms = socialPlatforms.slice(0, 4)
-export const customSocialPlatform: SocialPlatform = {
+/** Any address of no brand known here. */
+const website: SocialPlatform = {
   id: "website",
-  name: "Tùy chỉnh",
+  name: "Website",
   url: "",
   color: "currentColor",
   hosts: /$^/,
@@ -53,9 +53,9 @@ export const customSocialPlatform: SocialPlatform = {
 export function platformOf(url: string): SocialPlatform {
   try {
     const host = new URL(url).hostname.toLowerCase()
-    return socialPlatforms.find((platform) => platform.hosts.test(host)) || customSocialPlatform
+    return socialPlatforms.find((platform) => platform.hosts.test(host)) || website
   } catch {
-    return customSocialPlatform
+    return website
   }
 }
 

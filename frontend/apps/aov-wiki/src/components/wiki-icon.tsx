@@ -9,6 +9,7 @@ const SECTION_ICONS = {
   home: "family-house",
   hero: "samurai-helmet",
   skin: "robe",
+  ranked: "podium-winner",
   battlePass: "book-cover",
   items: "battle-gear",
   enchantments: "winged-emblem",
@@ -155,7 +156,10 @@ const PATHS = {
   copy: <path d="M9 9h10v11H9zM6 15H5V4h10v1" />,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
-  share: <path d="M4 13v6h16v-6M12 3v12M7.5 7.5 12 3l4.5 4.5" />,
+  /** Passing a link on: an arrow that curves forward, as chat and video apps draw it, unlike an upload's arrow. */
+  share: <path d="M14.5 6.5 20 12l-5.5 5.5M20 12H9.5A5.5 5.5 0 0 0 4 17.5V19" />,
+  /** Taking something to another page of the Wiki: an arrow out of a tray. */
+  carry: <path d="M4 13v6h16v-6M12 3v12M7.5 7.5 12 3l4.5 4.5" />,
   /** A broom, tilted as if sweeping: handle, binding, a fanned head with bristles. Clears without deleting. */
   broom: (
     <g transform="translate(14.3 10.9) rotate(30) scale(0.9) translate(-12 -12)">

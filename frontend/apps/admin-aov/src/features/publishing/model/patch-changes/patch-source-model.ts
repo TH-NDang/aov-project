@@ -30,12 +30,18 @@ export interface SourceRow extends PatchSource {
   key: string
 }
 
+/** Indonesia writes each note twice and marks the language in the title: `Patch Notes 10 December 2026 [EN]`. */
+const TITLE_LANGUAGES: Record<string, string> = { EN: "en", ID: "id-ID" }
+const titleLanguage = (title?: string | null) => TITLE_LANGUAGES[/\[(EN|ID)\]/.exec(title ?? "")?.[1] ?? ""] ?? null
+
 /** A post the patch watch found, as a link the editor can add with one press. */
-export function sourceFromPost(post: Pick<PatchNotePost, "url" | "region" | "channel">): PatchSource {
+export function sourceFromPost(
+  post: Pick<PatchNotePost, "url" | "region" | "channel"> & { title?: string | null },
+): PatchSource {
   const label =
     REGION_LABELS[post.region] + (post.channel === "EXPERIMENTAL" ? ` (${CHANNEL_LABELS.EXPERIMENTAL})` : "")
   const region = post.region === "OTHER" ? null : post.region
-  return { url: post.url, label, locale: REGION_LOCALES[post.region] ?? null, region }
+  return { url: post.url, label, locale: titleLanguage(post.title) ?? REGION_LOCALES[post.region] ?? null, region }
 }
 
 /** What is wrong with a row, said so the editor knows what to change; null when it can be saved. */

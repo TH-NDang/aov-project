@@ -10,6 +10,7 @@ import { RoundLabel } from "../../../components/round-label"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { StreamShareButton } from "../../../components/stream-share-button"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import { matchRound, matchSides, type MatchSide, type MaybeTeam } from "../../../lib/match-schedule"
 import { gameWinner } from "../../../lib/series-model"
@@ -287,7 +288,15 @@ export function MatchHead({
         >
           {compact && (
             <div className="tn-duel-up">
-              <PhoneWayBack {...bar} />
+              <PhoneWayBack
+                up={bar.up}
+                steps={
+                  <span className="tn-duel-tools">
+                    {bar.steps}
+                    <StreamShareButton />
+                  </span>
+                }
+              />
             </div>
           )}
           <header className="tn-duel-main">
@@ -297,7 +306,10 @@ export function MatchHead({
               <div className="tn-duel-line">
                 <WayBack up={bar.up} />
                 {said}
-                {(besides && bar.steps) || <span />}
+                <span className="tn-duel-tools">
+                  {besides && bar.steps}
+                  <StreamShareButton />
+                </span>
               </div>
             )}
             <h1 className="tn-duel-board">

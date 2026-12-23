@@ -1,0 +1,26 @@
+/* A rise or a fall of a ranked figure: the arrow carries the colour, the number stays readable ink. */
+.wiki-ranking-change {
+  /* Holds its words for screen readers, which would otherwise stretch a row that slides sideways. */
+  position: relative;
+  display: inline-block;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wiki-ranking-change[data-way] {
+  color: var(--aov-text-soft);
+}
+.wiki-ranking-change[data-strong] {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-ranking-change > svg {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: 0.06em;
+  fill: var(--aov-danger);
+}
+.wiki-ranking-change[data-way="down"] > svg {
+  fill: var(--aov-success);
+}

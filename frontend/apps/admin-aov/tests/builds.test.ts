@@ -6,71 +6,18 @@ import { join } from "node:path"
 import { test } from "node:test"
 import { missingPictures } from "../server/capture-sets"
 import { captureSetFromFolder, collectFolder } from "../server/source-sync"
-import type { Build, BuildHero, CaptureDetail } from "../src/features/builds/builds-api"
 import {
-  confirmBodyOf,
+  buildSets,
   draftOf,
   heroRows,
   missingParts,
   nextHeroToReview,
   panelImageStyle,
   reviewBodyOf,
-  sameAs,
-  wikiBuilds,
+  setName,
+  withItem,
 } from "../src/features/builds/builds-model"
-
-const build = (id: string, position: number, extra: Partial<Build> = {}): Build => ({
-  id,
-  position,
-  imageId: null,
-  items: [1, 2, 3, 4, 5, 6].map((slot) => ({ slot, itemId: `item-${slot}`, code: `item-${slot}` })),
-  enchantmentSetId: "set",
-  enchantments: [1, 2, 3, 4, 5].map((slot) => ({ slot, enchantmentId: `ench-${slot}`, code: `ench-${slot}` })),
-  arcanaPageId: null,
-  arcana: [],
-  spellId: "flicker",
-  spellCode: "flicker",
-  contentKey: `key-${id}`,
-  playerName: null,
-  playerPower: null,
-  playerWinRate: null,
-  needsReview: false,
-  note: null,
-  reviewedAt: null,
-  version: 3,
-  ...extra,
-})
-
-const hero = (heroId: string, name: string, builds: Build[]): BuildHero => ({
-  heroId,
-  heroCode: heroId,
-  nameOnScreen: name,
-  captureOrder: 1,
-  result: "COLLECTED",
-  builds,
-})
-
-const capture = (heroes: BuildHero[]): CaptureDetail => ({
-  id: "capture",
-  code: "vn-pro-20261111",
-  regionCode: "VN",
-  sourceKind: "PRO",
-  sourceLabel: "Đề cử Pro",
-  capturedAt: "2026-11-11T05:02:43Z",
-  sourceTimeZone: "Asia/Ho_Chi_Minh",
-  patchVariantId: null,
-  patchCode: null,
-  confirmedAt: null,
-  heroCount: heroes.length,
-  buildCount: 0,
-  needsReviewCount: 0,
-  version: 1,
-  sourceRun: "run",
-  sourceNote: null,
-  createdAt: "2026-11-11T06:00:00Z",
-  images: [],
-  heroes,
-})
+import { build, capture, hero } from "./fixtures/builds-page"
 
 test("heroes narrow by accent-free name and to those with builds in review", () => {
   const detail = capture([
@@ -89,28 +36,30 @@ test("heroes narrow by accent-free name and to those with builds in review", () 
   assert.equal(nextHeroToReview(detail, "toro"), null)
 })
 
-test("a build equal to an earlier one of the same hero points at it", () => {
-  const builds = [build("a", 1, { contentKey: "same" }), build("b", 2), build("c", 3, { contentKey: "same" })]
-  assert.deepEqual([...sameAs(builds)], [["c", 1]])
-})
-
-test("the Wiki lists a build several players chose alike once, at its first place", () => {
-  const builds = [
+test("builds that hold the same are one set, at the first place they have", () => {
+  const sets = buildSets([
     build("c", 3, { contentKey: "same" }),
     build("a", 1, { contentKey: "same" }),
     build("b", 2),
     build("d", 4, { contentKey: null }),
     build("e", 5, { contentKey: null }),
-  ]
-  assert.deepEqual(
-    wikiBuilds(builds).map(({ build, positions }) => [build.id, positions]),
-    [
-      ["a", [1, 3]],
-      ["b", [2]],
-      ["d", [4]],
-      ["e", [5]],
-    ],
-  )
+  ])
+  assert.deepEqual(sets.map(setName), ["Bộ 1, 3", "Bộ 2", "Bộ 4", "Bộ 5"])
+})
+
+test("a build in review stands on its own even when it holds the same as another", () => {
+  const sets = buildSets([
+    build("a", 1, { contentKey: "same" }),
+    build("b", 2, { contentKey: "same", needsReview: true }),
+  ])
+  assert.deepEqual(sets.map(setName), ["Bộ 1", "Bộ 2"])
+})
+
+test("an item put in a slot trades places with the slot it stood in", () => {
+  const draft = draftOf(build("a", 1))
+  assert.deepEqual(withItem(draft, 0, "item-4").items, ["item-4", "item-2", "item-3", "item-1", "item-5", "item-6"])
+  assert.deepEqual(withItem(draft, 0, "other").items.slice(0, 2), ["other", "item-2"])
+  assert.deepEqual(withItem(draft, 1, null).items.slice(0, 2), ["item-1", null])
 })
 
 test("an unknown item slot keeps the build in review while arcana stay optional", () => {
@@ -128,7 +77,7 @@ test("an unknown item slot keeps the build in review while arcana stay optional"
   )
   assert.equal(body.note, "Ô 4 chưa có trong Kho")
   assert.deepEqual(body.arcana, [])
-  assert.equal(confirmBodyOf(build("c", 1, { needsReview: true })).needsReview, false)
+  assert.equal(reviewBodyOf(partial, { ...draft, needsReview: false }).needsReview, true)
 })
 
 test("the panel crop shows only the build part of a 2400 x 1080 screenshot", () => {

@@ -2295,7 +2295,7 @@ Portrait, Head và Cover được quản lý trên backend, nhóm theo tướng 
 Mỗi chủ thể/vai trò có một ảnh chính và nhiều ảnh ứng viên; giữ nguyên mọi file khác tên, gồm
 `-1`, `-2`, không tự bỏ ảnh vì bytes giống nhau. Chọn ảnh chính không làm mất ảnh cũ. Danh sách
 hiển thị cả trường hợp chưa có ảnh để biên tập viên bổ sung; nguồn và ghi chú đọc từ Media.
-Admin đặt phần này trong Quản lý tệp, tab Ảnh tướng (`/files?tab=heroes`): mỗi tướng một thẻ, trang phục mở ngay trong thẻ.
+Admin sửa các ảnh này ngay trong trang tướng; trang **Ảnh và tệp** (`/files`) giữ mọi ảnh của kho với nguồn và nơi dùng.
 
 Ảnh theo section revision của tướng, cùng quy tắc bản nháp/xuất bản hiện có. Chỉnh ảnh của snapshot
 đã xuất bản phải tạo bản nháp cập nhật hình ảnh, không sửa lịch sử. Thư viện chọn snapshot chưa hủy
@@ -2606,7 +2606,9 @@ tiết Cờ Liên quân và phần tương tác đội hình. Quyết định v�
 
 ### Danh mục chế độ
 
-- Mỗi chế độ có `code` (slug), nhóm `PVP` hoặc `ENTERTAINMENT` (giải trí), thứ tự hiển thị trong nhóm, tên,
+- Thứ tự hiển thị trong nhóm thuộc về chế độ, không thuộc revision: biên tập viên có `gamemode:publish` kéo để đổi
+  chỗ trong danh sách và Wiki đổi theo ngay (22/12/2026).
+- Mỗi chế độ có `code` (slug), nhóm `PVP` hoặc `ENTERTAINMENT` (giải trí), tên,
   mô tả ngắn, số người/đội hình (ví dụ `5v5`, `8 người`), thời lượng thường gặp tính bằng phút (từ–đến), ảnh
   chế độ (`GAME_MODE_ART`), các mục luật ngắn, tướng riêng của chế độ (liên kết tướng tùy chọn + tên + ghi chú),
   vật phẩm riêng (tên, mô tả, icon tùy chọn), nguồn quan sát và `guideKind` (`NONE` hoặc `AUTO_CHESS`).
@@ -2778,18 +2780,19 @@ tướng của Wiki. Module `build`, quyết định ở ADR-026.
 - Quyền: xem trong Admin cần `catalog:read`; nhập, sửa, xóa cần `hero:write`; xác nhận cần `hero:publish`. Mọi thao tác ghi
   có audit.
 
-## Thống kê đấu hạng (ADR-025)
+## Thống kê đấu hạng (ADR-025, ADR-068)
 
 Phạm vi theo yêu cầu ngày 11/11/2026: lưu số liệu của **Bảng Phân Bậc Tướng** trong game (Cộng đồng → Bảng Phân Bậc
-Tướng) đọc từ ảnh chụp, để biên tập viên duyệt và so sánh theo thời gian trong Admin. Wiki chỉ hiện bản chụp đã xác
-nhận mới nhất, trong mục Đánh giá của trang tướng (ADR-029).
+Tướng) đọc từ ảnh chụp, để biên tập viên duyệt và so sánh theo thời gian trong Admin. Từ 22/12/2026 (ADR-068) Wiki có
+trang **Thống kê đấu hạng** cho từng khu vực, cập nhật khoảng 7 ngày một lần, và trang tướng có biểu đồ theo thời gian
+(ADR-029). Người đọc chỉ thấy bản chụp đã xác nhận.
 
 - **Bản chụp** là một lần chụp hai bảng của game cho một bộ lọc: thị trường (`VN`), chế độ (`RANKED_ELITE` = “Đấu hạng
   (Tinh Anh trở lên)”, giữ đúng chữ trên game), thời điểm chụp kèm múi giờ của máy chụp, khoảng thời gian thống kê nếu
   game có ghi (hiện không ghi), tên lượt chụp của macro và ghi chú nguồn. Mỗi bản có mã slug duy nhất, ví dụ
   `vn-ranked-elite-20261111-0705`.
-- Bảng **Tỷ lệ**: tier (`T0`–`T4`), tỷ lệ thắng, tỷ lệ chọn, tỷ lệ cấm (phần trăm, hai chữ số thập phân) và ba tướng mà
-  tướng này thắng nhiều hơn khi gặp, theo thứ tự trên game. Bảng **Chỉ số**: sát thương gây ra, hạ, vàng, sát thương phải
+- Bảng **Tỷ lệ**: tier (`T0`–`T4`), tỷ lệ thắng, tỷ lệ chọn, tỷ lệ cấm (phần trăm, hai chữ số thập phân). Ba tướng "thắng
+  nhiều hơn khi gặp" của bảng này không lấy (chủ dự án, 22/12/2026). Bảng **Chỉ số**: sát thương gây ra, hạ, vàng, sát thương phải
   chịu, hỗ trợ — trung bình mỗi trận. Mỗi tướng còn giữ tên và vai trò đúng như trên game và vị trí trên từng bảng.
 - Thống kê theo **thực thể chơi được**: tướng thường và từng dạng (ADR-024). Hai dòng “Flowborn” là `flowborn-marksman` và
   `flowborn-mage` (trước V111: `flowborn-ad`, `flowborn-mid`), phân biệt bằng vai trò trên game.
@@ -2797,12 +2800,17 @@ nhận mới nhất, trong mục Đánh giá của trang tướng (ADR-029).
   (x, y, rộng, cao theo pixel của ảnh). Ảnh là tệp nguồn loại `RANKING_CAPTURE` trên R2 và không commit, như ảnh cửa
   hàng; Admin xem ảnh qua URL ký sẵn (ADR-030). Trước khi chuyển, ảnh nằm ở `resources/raw/ranking/<ngày>/`.
 - Giá trị đọc không chắc hoặc không có trên ảnh được đánh dấu **chờ duyệt** kèm lý do. Giá trị thiếu vẫn có dòng với
-  giá trị rỗng. Biên tập viên xác nhận (giữ giá trị) hoặc sửa (nhập giá trị mới, chữ đọc được giữ nguyên); có thể đánh
-  dấu chờ duyệt lại một giá trị đã duyệt.
-- Biên tập viên **xác nhận cả bản chụp** khi không còn giá trị chờ duyệt. Đánh dấu chờ duyệt lại một giá trị thì bản
+  giá trị rỗng. Biên tập viên xác nhận (giữ giá trị) hoặc sửa (nhập giá trị mới, chữ đọc được giữ nguyên) ngay trong bảng;
+  xóa trắng một ô đã duyệt thì giá trị đó trở về chờ duyệt và Wiki để trống.
+- Biên tập viên **xác nhận cả bản chụp** khi không còn giá trị chờ duyệt, hoặc khi chấp nhận để trống đúng số giá trị đang
+  chờ (người đọc thấy "—" ở đó). Đánh dấu chờ duyệt lại một giá trị thì bản
   chụp trở về trạng thái đang duyệt. Xóa bản chụp (nhập nhầm) xóa mọi giá trị của nó.
 - Admin so sánh hai bản chụp theo từng tướng: đổi tier, chênh lệch từng chỉ số; tướng chỉ có ở một bản được ghi rõ.
-- Nhập bản chụp qua API từ tệp `ranking-manifest.json` do script đọc ảnh tạo ra; không nhập bằng migration.
+- **Wiki, trang Thống kê đấu hạng:** chọn khu vực và mốc so sánh; mặc định so bản chụp mới nhất với bản chụp cuối cùng
+  trước bản cập nhật gần nhất của khu vực đó. Hiện tướng được chỉnh trong bản cập nhật trước và sau, tướng tăng và giảm
+  nhiều nhất theo tỷ lệ thắng, chọn, cấm, và bảng mọi tướng lọc theo vai trò, xếp theo từng cột. Tỷ lệ so bằng điểm phần
+  trăm, chỉ số mỗi trận so bằng phần trăm. Khu vực chưa có bản chụp xác nhận thì không hiện.
+- Nhập bản chụp qua API từ tệp `ranking-manifest.json` do `research/ranking-reader` tạo ra; không nhập bằng migration.
 - Quyền: xem cần `catalog:read`; nhập, duyệt, xác nhận, xóa cần `hero:write`. Mọi thao tác ghi có audit.
 
 ## Đánh giá tướng (ADR-029)
@@ -2810,8 +2818,7 @@ nhận mới nhất, trong mục Đánh giá của trang tướng (ADR-029).
 Phạm vi theo yêu cầu ngày 13–16/11/2026: trang tướng có mục **Đánh giá** dựa trên dữ liệu có căn cứ, không có điểm tự
 tính. Mục gồm ba khối, khối nào chưa có nội dung thì không hiện; không khối nào có thì không hiện cả mục.
 
-- **Số liệu trận thật:** bậc, tỷ lệ thắng, chọn, cấm, năm chỉ số mỗi trận kèm thứ hạng trong các tướng của bản chụp,
-  và tối đa ba tướng mà game ghi là tướng này thắng nhiều hơn khi gặp. Lấy từ bản chụp đấu hạng **đã xác nhận** mới
+- **Số liệu trận thật:** bậc, tỷ lệ thắng, chọn, cấm, năm chỉ số mỗi trận kèm thứ hạng trong các tướng của bản chụp. Lấy từ bản chụp đấu hạng **đã xác nhận** mới
   nhất (ADR-025) của thị trường đang đọc; giá trị còn chờ duyệt không hiện. Ghi rõ nguồn là bảng xếp hạng trong game,
   chế độ, máy chủ và ngày chụp.
 - **Đặc điểm bộ kỹ năng:** danh sách cố định 34 đặc điểm có hay không, chia bảy nhóm (Sát thương, Di chuyển, Sống

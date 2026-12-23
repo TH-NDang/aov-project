@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router"
 import { useQueries, useQuery } from "@tanstack/react-query"
 import type { RosterMembershipContent } from "@aov/community-contracts"
-import { ArrowRight, CalendarDays } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { RankBadge } from "@aov/ui/components/rank-badge"
 import { SeasonTile } from "@/components/circuit-mark-tile"
@@ -79,13 +79,8 @@ export function RecordTournaments({
 
   return (
     <Section
-      title="Giải đấu"
-      icon={CalendarDays}
-      description={
-        kind === "TEAM"
-          ? "Các giải có đội hình của đội, mới nhất trước."
-          : "Các giải có tuyển thủ trong đội hình, mới nhất trước."
-      }
+      title="Các giải đã dự"
+      action={!!tournamentIds.length && <span className="type-meta">{tournamentIds.length} giải</span>}
     >
       {lines.isPending ? (
         <p className="type-body" role="status">
@@ -99,66 +94,58 @@ export function RecordTournaments({
           </Button>
         </div>
       ) : !rows.length ? (
-        <div className="space-y-2 rounded-lg border border-dashed p-6">
-          <h3 className="type-section-title">Chưa có trong đội hình giải nào</h3>
-          <p className="type-body text-muted-foreground">
-            Thêm {kind === "TEAM" ? "đội hình của đội" : "tuyển thủ vào đội hình"} ở tab Đội của một giải.
-          </p>
-        </div>
+        <p className="type-meta">Chưa có trong đội hình giải nào</p>
       ) : (
-        <>
-          <p className="type-meta">{tournamentIds.length} giải</p>
-          <div className="divide-y rounded-lg border">
-            {rows.map(({ tournamentId, teamId, lines: own, tournament }) => {
-              const place = tournament?.placements?.find((row) => row.teamId === teamId)?.place
-              const team = teamOf(teamId)
-              const status = own[0]?.status ?? "UNKNOWN"
-              return (
-                <Link
-                  key={`${tournamentId}:${teamId}`}
-                  to={`/tournaments/${tournamentId}?step=teams&team=${teamId}`}
-                  state={back}
-                  className="flex items-center gap-4 p-4 hover:bg-muted/50"
-                >
-                  <SeasonTile
-                    mark={marks.get(tournamentId)}
-                    url={tournament?.logoUrl}
-                    darkUrl={tournament?.logoDarkUrl}
-                  />
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <h3 className="type-section-title break-words">{tournament?.name ?? "Đang tải giải…"}</h3>
-                    <p className="type-meta">
-                      <MetaFacts
-                        look="chips"
-                        facts={[
-                          { key: "days", value: dateRange(tournament?.startsOn, tournament?.endsOn) },
-                          tournament?.status &&
-                            tournament.status !== "UNKNOWN" && {
-                              key: "status",
-                              value: TOURNAMENT_STATUSES[tournament.status],
-                            },
-                        ]}
-                      />
-                    </p>
-                    <p className="type-meta flex min-w-0 items-center gap-1.5">
-                      {kind === "PLAYER" ? (
-                        <>
-                          <TeamLogo team={teamViewOf(teamId, team)} size={18} />
-                          <span className="truncate">{team?.name ?? "Đội"}</span>
-                          <MetaFacts look="chips" facts={[{ key: "status", value: LINE_STATUS_LABELS[status] }]} />
-                        </>
-                      ) : (
-                        `${own.length} tuyển thủ`
-                      )}
-                    </p>
-                  </div>
-                  {place && <RankBadge place={place.replace(/\s*-\s*/, "–")} size={32} />}
-                  <ArrowRight className="hidden size-4 shrink-0 text-muted-foreground sm:block" />
-                </Link>
-              )
-            })}
-          </div>
-        </>
+        <div className="divide-y rounded-lg border">
+          {rows.map(({ tournamentId, teamId, lines: own, tournament }) => {
+            const place = tournament?.placements?.find((row) => row.teamId === teamId)?.place
+            const team = teamOf(teamId)
+            const status = own[0]?.status ?? "UNKNOWN"
+            return (
+              <Link
+                key={`${tournamentId}:${teamId}`}
+                to={`/tournaments/${tournamentId}?step=teams&team=${teamId}`}
+                state={back}
+                className="flex items-center gap-3 px-3 py-2 hover:bg-muted/50"
+              >
+                <SeasonTile
+                  mark={marks.get(tournamentId)}
+                  url={tournament?.logoUrl}
+                  darkUrl={tournament?.logoDarkUrl}
+                />
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <h3 className="type-body break-words">{tournament?.name ?? "Đang tải giải…"}</h3>
+                  <p className="type-meta">
+                    <MetaFacts
+                      look="chips"
+                      facts={[
+                        { key: "days", value: dateRange(tournament?.startsOn, tournament?.endsOn) },
+                        tournament?.status &&
+                          tournament.status !== "UNKNOWN" && {
+                            key: "status",
+                            value: TOURNAMENT_STATUSES[tournament.status],
+                          },
+                      ]}
+                    />
+                  </p>
+                  <p className="type-meta flex min-w-0 items-center gap-1.5">
+                    {kind === "PLAYER" ? (
+                      <>
+                        <TeamLogo team={teamViewOf(teamId, team)} size={18} />
+                        <span className="truncate">{team?.name ?? "Đội"}</span>
+                        <MetaFacts look="chips" facts={[{ key: "status", value: LINE_STATUS_LABELS[status] }]} />
+                      </>
+                    ) : (
+                      `${own.length} tuyển thủ`
+                    )}
+                  </p>
+                </div>
+                {place && <RankBadge place={place.replace(/\s*-\s*/, "–")} size={32} />}
+                <ArrowRight className="hidden size-4 shrink-0 text-muted-foreground sm:block" />
+              </Link>
+            )
+          })}
+        </div>
       )}
     </Section>
   )

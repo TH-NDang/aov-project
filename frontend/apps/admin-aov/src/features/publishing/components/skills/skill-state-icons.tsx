@@ -143,7 +143,6 @@ export function SkillStateIconsEditor({
             semanticType="HERO_SKILL_ICON"
             value={null}
             onBusyChange={onBusyChange}
-            directUpload
             onChange={(assetId) => {
               if (!assetId || used.has(assetId)) return
               onChange([...icons, { assetId, label: suggestions[0] ?? "" }])

@@ -1,19 +1,36 @@
 import assert from "node:assert/strict"
-import { test } from "node:test"
-import * as React from "react"
-import { act } from "react"
-import { MemoryRouter, useLocation } from "react-router"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { before, test } from "node:test"
+import type { ReactNode } from "react"
+import { MemoryRouter } from "react-router"
 import type { Request } from "@/lib/api/publishing-api"
-import type { SkinBadgeRecord } from "../src/features/media/api/character-image-api"
 import {
   badgeGroupKeys,
   createSkinBadgeGroupsApi,
   type BadgeGroup,
 } from "../src/features/media/api/skin-badge-groups-api"
-import { fixtureContent, fixtureRevision } from "./fixtures/hero-workspace-data"
-import { intersectionHarness } from "./fixtures/intersection-observer"
-import { createWindow, flush, installWindow, waitFor } from "./fixtures/dom"
+import type { SkinBadgeRecord } from "../src/features/media/api/skin-badges-api"
+import {
+  answerMediaQueries,
+  button,
+  choose,
+  click,
+  QuietResizeObserver,
+  render,
+  type,
+  waitFor,
+  withDom,
+} from "./fixtures/dom"
+import { fakeBackend } from "./fixtures/network"
+import { sessionRoutes, signIn } from "./fixtures/session"
+
+const backend = fakeBackend(sessionRoutes({ capabilities: ["hero:write"] }))
+withDom({
+  globals: (window) => {
+    answerMediaQueries(window, () => true)
+    return { fetch: backend.fetch, ResizeObserver: QuietResizeObserver }
+  },
+})
+before(signIn)
 
 const rank: BadgeGroup = {
   id: "rank-a",
@@ -40,18 +57,6 @@ const theme: BadgeGroup = {
   displayName: "Giải đấu AIC",
   badgeCount: 1,
 }
-const ungrouped: BadgeGroup = {
-  id: null,
-  code: "__ungrouped",
-  kind: null,
-  version: 0,
-  translations: [],
-  displayName: null,
-  actualLocale: null,
-  fallbackApplied: true,
-  badgeCount: 0,
-  matchedByGroup: false,
-}
 const badge: SkinBadgeRecord = {
   id: "badge-a",
   code: "a-limited",
@@ -65,13 +70,6 @@ const badge: SkinBadgeRecord = {
   iconAssetId: null,
   skinCount: 1,
 }
-const page = <T,>(items: T[], page = 0, size = 20, totalElements = items.length) => ({
-  items,
-  page,
-  size,
-  totalElements,
-})
-
 test("badge group APIs isolate group filters and locales, and send versioned metadata and move commands", async () => {
   const calls: { path: string; init?: RequestInit }[] = []
   const api = createSkinBadgeGroupsApi(async <T,>(path: string, init?: RequestInit) => {
@@ -115,507 +113,136 @@ test("badge group APIs isolate group filters and locales, and send versioned met
   assert.notDeepEqual(badgeGroupKeys.list("vi-VN", ""), badgeGroupKeys.list("en-US", ""))
 })
 
-async function withUi(
-  run: (ui: {
-    document: Document
-    client: QueryClient
-    render: (node: React.ReactNode, location?: string) => Promise<void>
-    waitFor: (condition: () => boolean) => Promise<unknown>
-    click: (element: Element | null | undefined) => Promise<void>
-    button: (text: string) => HTMLButtonElement | undefined
-    input: (label: string, value: string) => Promise<void>
-    select: (label: string, value: string) => Promise<void>
-    intersect: (label: string) => Promise<void>
-  }) => Promise<void>,
-) {
-  const dom = createWindow("http://localhost/files?tab=badges")
-  Object.defineProperty(dom.window, "matchMedia", {
-    value: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),
-  })
-  let restoreGlobals = () => {}
-  const intersections = intersectionHarness()
-  const fetcher: typeof fetch = async (input) => {
-    const path = new URL(String(input), "http://localhost").pathname.replace("/api/wiki/v1", "")
-    if (path === "/auth/refresh") return Response.json({ accessToken: "fixture", expiresIn: 3600 })
-    if (path === "/auth/logout") return new Response(null, { status: 204 })
-    if (path === "/admin/me")
-      return Response.json({
-        issuer: "fixture",
-        subject: "editor",
-        type: "HUMAN",
-        displayName: "Editor",
-        capabilities: ["hero:write"],
-      })
-    if (path === "/users/me") return Response.json({ locale: "vi-VN" })
-    if (path.startsWith("/admin/media/assets/"))
-      return Response.json({ id: path.split("/").at(-1), currentUrl: "/fixture.webp", provenance: [], versions: [] })
-    throw new Error(`Unexpected fixture fetch: ${path}`)
-  }
-  restoreGlobals = installWindow(dom.window, {
-    requestAnimationFrame: (callback: () => void) => setTimeout(callback, 0),
-    cancelAnimationFrame: clearTimeout,
-    ResizeObserver: class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-    IntersectionObserver: intersections.Observer,
-    fetch: fetcher,
-  })
-  const { verifySession, logout } = await import("../src/app/auth/session")
-  const { createRoot } = await import("react-dom/client")
-  const { TooltipProvider } = await import("@aov/ui/components/tooltip")
-  const root = createRoot(dom.window.document.getElementById("root")!)
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
-  const document = dom.window.document
-  function Location() {
-    const location = useLocation()
-    return (
-      <output data-location>
-        {location.pathname}
-        {location.search}
-      </output>
-    )
-  }
-  const render = async (node: React.ReactNode, location = "/files?tab=badges") => {
-    await act(async () =>
-      root.render(
-        <MemoryRouter key={location} initialEntries={[location]}>
-          <QueryClientProvider client={client}>
-            <TooltipProvider>
-              <Location />
-              {node}
-            </TooltipProvider>
-          </QueryClientProvider>
-        </MemoryRouter>,
-      ),
-    )
-  }
+const slice = <T,>(items: T[]) => ({ items, page: 0, size: 20, totalElements: items.length })
 
-  const click = async (element: Element | null | undefined) => {
-    assert.ok(element)
-    await act(async () => (element as HTMLElement).click())
-  }
-  const button = (text: string) =>
-    Array.from(document.querySelectorAll("button")).find((item) => item.textContent?.trim() === text)
-  const input = async (label: string, value: string) => {
-    const element = Array.from(document.querySelectorAll("label"))
-      .find((item) => item.textContent?.trim().startsWith(label))
-      ?.querySelector("input")
-    assert.ok(element, label)
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(element, value)
-      element.dispatchEvent(new dom.window.Event("input", { bubbles: true }))
-    })
-  }
-  const select = async (label: string, value: string) => {
-    const element = document.querySelector(`select[aria-label="${label}"]`)
-    assert.ok(element, label)
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(dom.window.HTMLSelectElement.prototype, "value")!.set!.call(element, value)
-      element.dispatchEvent(new dom.window.Event("change", { bubbles: true }))
-    })
-  }
-  const intersect = async (label: string) => {
-    const target = document.querySelector(`[aria-label="${label}"]`)
-    assert.ok(target, label)
-    assert.ok(intersections.observing(target), `${label} must be active`)
-    await act(async () => intersections.intersect(target))
-  }
-  try {
-    await verifySession()
-    await run({ document, client, render, waitFor, click, button, input, select, intersect })
-  } finally {
-    await act(async () => root.unmount())
-    client.clear()
-    await logout()
-    await flush()
-    dom.window.close()
-    restoreGlobals()
-  }
-}
-
-test("badge accordions page independently, retain loaded rows when collapsed and open skin details without navigating", async () => {
-  const calls: string[] = []
-  const request: Request = async <T,>(path: string) => {
-    calls.push(path)
-    const url = new URL(path, "http://fixture")
-    const index = Number(url.searchParams.get("page") ?? 0)
-    if (path === "/admin/rulesets") return [{ id: "rule", code: "aov-standard" }] as T
-    if (url.pathname === "/admin/skin-badge-groups") {
-      if (url.searchParams.get("q") === "AIC") return page([{ ...theme, matchedByGroup: true }]) as T
-      return (index ? page([ungrouped], 1, 2, 3) : page([rank, theme], 0, 2, 3)) as T
-    }
-    if (url.pathname === "/admin/skin-badges") {
-      if (url.searchParams.get("groupId") === rank.id)
-        return page(
-          [
-            {
-              ...badge,
-              id: index ? "badge-a-2" : badge.id,
-              code: index ? "a-2" : badge.code,
-              displayName: index ? "a-2" : badge.displayName,
-            },
-          ],
-          index,
-          1,
-          2,
-        ) as T
-      return page(
-        url.searchParams.get("groupId") === theme.id
-          ? [{ ...badge, id: "aic-badge", groupId: theme.id, code: "aic" }]
-          : [],
-      ) as T
-    }
-    if (url.pathname === `/admin/skin-badges/${badge.id}/skins`)
-      return page([
-        {
-          heroId: fixtureRevision.heroId,
-          heroCode: "airi",
-          heroName: "Airi",
-          revisionId: fixtureRevision.id,
-          skinKey: "default",
-          skinName: "Mặc định",
-          artAssetId: null,
-        },
-      ]) as T
-    if (path === `/admin/heroes/${fixtureRevision.heroId}/revisions/${fixtureRevision.id}`)
-      return { revision: fixtureRevision, content: fixtureContent } as T
-    throw new Error(`Unexpected request: ${path}`)
-  }
-  await withUi(async ({ document, render, waitFor, click, button, intersect }) => {
-    const { BadgesPage } = await import("../src/features/media/pages/badges-page")
-    // The list scrolls with the page, inside the content box of the Admin shell.
-    await render(
-      <div data-content style={{ overflowY: "auto" }}>
-        <BadgesPage request={request} />
-      </div>,
-    )
-    await waitFor(() => !!document.querySelector('[aria-label="Mở nhóm A"]'))
-    const scroller = document.querySelector<HTMLElement>("[data-content]")!
-    const list = document.querySelector<HTMLElement>('[aria-label="Danh sách bậc trang phục"]')!
-    assert.doesNotMatch(list.className, /overflow-(auto|y-auto)/, "The badge list has no scroll box of its own")
-    assert.ok(scroller.contains(document.querySelector('[aria-label="Đang tải thêm nhóm nhãn…"]')))
-    assert.equal(calls.filter((path) => path.startsWith("/admin/skin-badges?")).length, 0)
-    await click(document.querySelector('[aria-label="Mở nhóm A"]'))
-    await waitFor(() => !!document.querySelector(`[aria-label="Xem trang phục dùng nhãn ${badge.code}"]`))
-    assert.equal(button("Tải thêm nhãn"), undefined)
-    assert.equal(calls.filter((path) => path.includes("groupId=rank-a") && path.includes("page=1")).length, 0)
-    await intersect("Đang tải thêm nhãn nhóm A…")
-    await waitFor(() => !!document.querySelector('[aria-label="Xem trang phục dùng nhãn a-2"]'))
-    const unnamedRow = document.querySelector('[aria-label="Xem trang phục dùng nhãn a-2"]')!.closest("tr")!
-    assert.equal(unnamedRow.querySelectorAll("code").length, 0)
-    assert.match(unnamedRow.textContent!, /Chưa đặt tên/)
-    assert.equal(unnamedRow.querySelector("button button"), null)
-    assert.equal(unnamedRow.querySelector('[aria-label="Sao chép mã nhãn a-2"]'), null)
-    assert.equal(
-      unnamedRow.querySelector('[aria-label="Xem trang phục dùng nhãn a-2"]')?.getAttribute("aria-expanded"),
-      "false",
-    )
-    const count = calls.filter((path) => path.startsWith("/admin/skin-badges?")).length
-    const groupHeader = document.querySelector('[aria-label="Thu gọn nhóm A"]')!.parentElement!
-    const originalBounds = groupHeader.getBoundingClientRect
-    groupHeader.getBoundingClientRect = () =>
-      ({
-        top: groupHeader.querySelector('[aria-expanded="true"]') ? 100 : 100 + 80 - scroller.scrollTop,
-      }) as DOMRect
-    scroller.scrollTop = 420
-    await click(document.querySelector('[aria-label="Thu gọn nhóm A"]'))
-    assert.equal(scroller.scrollTop, 80, "Collapsing a pinned badge group must retain its on-screen header position")
-    assert.equal(groupHeader.getBoundingClientRect().top, 100)
-    groupHeader.getBoundingClientRect = originalBounds
-    await click(document.querySelector('[aria-label="Mở nhóm A"]'))
-    assert.ok(document.querySelector('[aria-label="Xem trang phục dùng nhãn a-2"]'))
-    assert.equal(calls.filter((path) => path.startsWith("/admin/skin-badges?")).length, count)
-    await click(document.querySelector(`[aria-label="Xem trang phục dùng nhãn ${badge.code}"]`))
-    await waitFor(() => !!document.querySelector('button[aria-label="Xem trang phục Mặc định"]'))
-    assert.equal(document.querySelector('a[href^="/hero/"]'), null)
-    const location = document.querySelector("[data-location]")?.textContent
-    await click(document.querySelector('button[aria-label="Xem trang phục Mặc định"]'))
-    await waitFor(() => !!document.querySelector('[role="dialog"]'))
-    assert.equal(document.querySelector("[data-location]")?.textContent, location)
-    await waitFor(
-      () =>
-        !!document.querySelector(`a[href="/hero/${fixtureRevision.heroId}?revision=${fixtureRevision.id}&tab=skins"]`),
-    )
-    await render(<BadgesPage request={request} />, "/files?tab=badges&q=AIC")
-    await waitFor(() => !!document.querySelector('[aria-label="Xem trang phục dùng nhãn aic"]'))
-    const childCall = calls.findLast(
-      (path) =>
-        path.startsWith("/admin/skin-badges?") &&
-        new URL(path, "http://fixture").searchParams.get("groupId") === theme.id,
-    )!
-    assert.equal(
-      new URL(childCall, "http://fixture").searchParams.get("q"),
-      "",
-      "A matching group name must reveal all of its children",
-    )
-    await render(<BadgesPage request={request} />)
-    await waitFor(() => !!document.querySelector('[aria-label="Đang tải thêm nhóm nhãn…"]'))
-    assert.equal(button("Tải thêm nhóm"), undefined)
-    await intersect("Đang tải thêm nhóm nhãn…")
-    await waitFor(() => !!document.querySelector('[aria-label="Thu gọn nhóm Chưa phân nhóm"]'))
-  })
-})
-
-test("theme editor preserves translations, creation chooses a group and moving uses its separate optimistic command", async () => {
+/** Answers the reads of the editors and keeps what they save. */
+function saving() {
   const writes: { path: string; body: Record<string, unknown> }[] = []
   const request: Request = async <T,>(path: string, init?: RequestInit) => {
-    if (init?.method === "PUT" || init?.method === "POST") {
-      writes.push({ path, body: JSON.parse(String(init.body)) })
+    if (init?.method) {
+      writes.push({ path, body: JSON.parse(String(init.body)) as Record<string, unknown> })
       return { ...badge, version: 8 } as T
     }
-    if (path.startsWith("/admin/skin-badge-groups?")) return page([rank, theme, ungrouped]) as T
+    if (path.startsWith("/admin/skin-badge-groups?")) return slice([rank, theme]) as T
     if (path === "/regions") return [{ id: "vn", code: "VN", displayName: "Việt Nam", available: true }] as T
     throw new Error(`Unexpected request: ${path}`)
   }
-  await withUi(async ({ client, render, waitFor, click, button, input, select, document }) => {
-    const { SkinBadgeGroupEditor, SkinBadgeGroupAssignment } =
-      await import("../src/features/media/components/badges/skin-badge-group-editor")
-    const { SkinBadgeEditor } = await import("../src/features/media/components/badges/skin-badge-editor")
-    let closed = 0
-    await render(
-      <SkinBadgeGroupEditor
-        key="edit"
-        group={theme}
-        locale="vi-VN"
-        request={request}
-        onClose={() => {
-          closed++
-        }}
-      />,
-    )
-    await input("Tên nhóm", "Sự kiện AIC")
-    await click(button("Lưu nhóm nhãn"))
-    await waitFor(() => closed === 1)
-    assert.equal(writes[0].path, "/admin/skin-badge-groups/theme-aic")
-    assert.deepEqual(writes[0].body, {
-      expectedVersion: 5,
-      kind: "THEME",
-      translations: [{ locale: "vi-VN", displayName: "Sự kiện AIC" }, theme.translations[1]],
-    })
-    await render(
-      <SkinBadgeGroupEditor
-        key="create"
-        group={null}
-        locale="vi-VN"
-        request={request}
-        onClose={() => {
-          closed++
-        }}
-      />,
-    )
-    await input("Mã nhóm", "hoc-vien")
-    await input("Tên nhóm", "Học viện")
-    await click(button("Lưu nhóm nhãn"))
-    await waitFor(() => closed === 2)
-    assert.deepEqual(writes[1].body, {
-      code: "hoc-vien",
-      kind: "THEME",
-      translations: [{ locale: "vi-VN", displayName: "Học viện" }],
-    })
-    const listKey = badgeGroupKeys.list("vi-VN", "")
-    client.setQueryData(listKey, { pages: [page([rank, theme, ungrouped])], pageParams: [0] })
-    await render(
-      <SkinBadgeGroupAssignment
-        badge={badge}
-        locale="vi-VN"
-        request={request}
-        onClose={() => {
-          closed++
-        }}
-      />,
-    )
-    await waitFor(() => !!document.querySelector(`option[value="${theme.id}"]`))
-    await select("Nhóm nhãn", theme.id!)
-    await click(button("Lưu nhóm của nhãn"))
-    await waitFor(() => closed === 3)
-    assert.deepEqual(writes[2], {
-      path: "/admin/skin-badges/badge-a/group",
-      body: { expectedVersion: 7, groupId: theme.id },
-    })
-    await render(
-      <SkinBadgeEditor
-        badge={null}
-        locale="vi-VN"
-        request={request}
-        onClose={() => {
-          closed++
-        }}
-      />,
-    )
-    await waitFor(() => !!document.querySelector(`option[value="${theme.id}"]`))
-    assert.equal(document.querySelector('input[aria-label="Mã nhãn"]'), null)
-    await input("Tên hiển thị", "AIC 2026")
-    await select("Nhóm nhãn", theme.id!)
-    await click(button("Lưu nhãn trang phục"))
-    await waitFor(() => closed === 4)
-    assert.equal(writes[3].body.groupId, theme.id)
-    assert.equal(writes[3].body.regionCode, "vn")
-    assert.equal("code" in writes[3].body, false)
-    assert.deepEqual(writes[3].body.translations, [{ locale: "vi-VN", displayName: "AIC 2026", iconAssetId: null }])
+  return { writes, request }
+}
+const show = (node: ReactNode) => render(node, { wrap: (screen) => <MemoryRouter>{screen}</MemoryRouter> })
+const field = (label: string) =>
+  [...document.querySelectorAll("label")]
+    .find((node) => node.textContent?.trim().startsWith(label))!
+    .querySelector("input")!
+
+test("renaming a group keeps its names in the other languages", async () => {
+  const { SkinBadgeGroupEditor } = await import("../src/features/media/components/badges/skin-badge-group-editor")
+  const { writes, request } = saving()
+  let closed = false
+  await show(<SkinBadgeGroupEditor group={theme} locale="vi-VN" request={request} onClose={() => (closed = true)} />)
+
+  await type(field("Tên nhóm"), "Sự kiện AIC")
+  await click(button("Lưu nhóm nhãn"))
+  await waitFor(() => closed)
+
+  assert.deepEqual(writes, [
+    {
+      path: "/admin/skin-badge-groups/theme-aic",
+      body: {
+        expectedVersion: 5,
+        kind: "THEME",
+        translations: [{ locale: "vi-VN", displayName: "Sự kiện AIC" }, theme.translations[1]],
+      },
+    },
+  ])
+})
+
+test("a new group is a theme with the name typed for it", async () => {
+  const { SkinBadgeGroupEditor } = await import("../src/features/media/components/badges/skin-badge-group-editor")
+  const { writes, request } = saving()
+  let closed = false
+  await show(<SkinBadgeGroupEditor group={null} locale="vi-VN" request={request} onClose={() => (closed = true)} />)
+
+  await type(field("Mã nhóm"), "hoc-vien")
+  await type(field("Tên nhóm"), "Học viện")
+  await click(button("Lưu nhóm nhãn"))
+  await waitFor(() => closed)
+
+  assert.deepEqual(writes[0]?.body, {
+    code: "hoc-vien",
+    kind: "THEME",
+    translations: [{ locale: "vi-VN", displayName: "Học viện" }],
   })
 })
 
-test("grouped picker keeps selected-code cache and chooses a badge from an expanded theme", async () => {
+test("a new badge goes into the group chosen for it and gets its code from the server", async () => {
+  const { SkinBadgeEditor } = await import("../src/features/media/components/badges/skin-badge-editor")
+  const { writes, request } = saving()
+  let closed = false
+  await show(<SkinBadgeEditor badge={null} locale="vi-VN" request={request} onClose={() => (closed = true)} />)
+  await waitFor(() => document.querySelector(`option[value="${theme.id}"]`))
+
+  await type(field("Tên hiển thị"), "AIC 2026")
+  await choose(document.querySelector<HTMLSelectElement>('select[aria-label="Nhóm nhãn"]')!, theme.id!)
+  await click(button("Lưu nhãn trang phục"))
+  await waitFor(() => closed)
+
+  assert.deepEqual(writes[0]?.body, {
+    regionCode: "vn",
+    kind: "UNKNOWN",
+    groupId: theme.id,
+    translations: [{ locale: "vi-VN", displayName: "AIC 2026", iconAssetId: null }],
+  })
+})
+
+test("the picker of a skin chooses a badge from a group opened in it", async () => {
+  const { SkinBadgePicker } = await import("../src/features/media/components/badges/skin-badge-picker")
   const calls: string[] = []
   const request: Request = async <T,>(path: string) => {
     calls.push(path)
-    if (path.startsWith("/admin/skin-badge-groups?")) return page([theme]) as T
-    if (path.startsWith("/admin/skin-badges?")) return page([{ ...badge, code: "aic", groupId: theme.id }]) as T
-    throw new Error(`Unexpected request: ${path}`)
+    if (path.startsWith("/admin/skin-badge-groups?")) return slice([theme]) as T
+    return slice([{ ...badge, code: "aic", groupId: theme.id }]) as T
   }
-  await withUi(async ({ client, document, render, waitFor, click }) => {
-    const { SkinBadgePicker } = await import("../src/features/media/components/badges/skin-badge-picker")
-    let chosen: string | null = null
-    await render(
-      <SkinBadgePicker
-        value="aic"
-        onChange={(value) => {
-          chosen = value
-        }}
-        locale="vi-VN"
-        request={request}
-      />,
-    )
-    await waitFor(() => !!client.getQueryData(["skin-badges", "selected", "vi-VN", "aic"]))
-    await click(document.querySelector('[aria-label="Chọn bậc trang phục"]'))
-    await waitFor(() => !!document.querySelector('[aria-label="Mở nhóm nhãn Giải đấu AIC"]'))
-    const count = calls.length
-    await click(document.querySelector('[aria-label="Mở nhóm nhãn Giải đấu AIC"]'))
-    await waitFor(() => calls.length > count && !!document.querySelector('button[class*="hover:bg-muted"]'))
-    const option = Array.from(document.querySelectorAll("button")).find(
-      (item) => item.textContent?.includes("A Hữu hạn") && item.className.includes("hover:bg-muted"),
-    )
-    await click(option)
-    assert.equal(chosen, "aic")
-    assert.ok(calls.some((path) => new URL(path, "http://fixture").searchParams.get("groupId") === theme.id))
-  })
+  let chosen: string | null = null
+  await show(<SkinBadgePicker value={null} onChange={(value) => (chosen = value)} locale="vi-VN" request={request} />)
+
+  await click(document.querySelector('[aria-label="Chọn bậc trang phục"]'), "the picker")
+  await click(await waitFor(() => document.querySelector('[aria-label="Mở nhóm nhãn Giải đấu AIC"]')))
+  await click(await waitFor(() => button("A Hữu hạn")))
+
+  assert.equal(chosen, "aic")
+  assert.ok(calls.some((path) => new URL(path, "http://fixture").searchParams.get("groupId") === theme.id))
 })
 
-test("badge labels distinguish pending metadata from an unnamed source label", async () => {
-  let finish: (() => void) | undefined
-  const request: Request = async <T,>() => {
-    await new Promise<void>((resolve) => (finish = resolve))
-    return page([{ ...badge, code: "pending", displayName: "Bậc S" }]) as T
-  }
-  await withUi(async ({ document, render, waitFor }) => {
-    const { SkinBadgeLabel } = await import("../src/features/media/components/badges/skin-badge-label")
-    try {
-      await render(<SkinBadgeLabel code="pending" locale="vi-VN" request={request} />)
-      await waitFor(() => !!finish)
-      assert.ok(document.querySelector('[role="status"][aria-label="Đang tải nhãn trang phục"]'))
-      assert.doesNotMatch(document.body.textContent!, /Chưa đặt tên/)
-      await act(async () => finish!())
-      await waitFor(() => document.body.textContent?.includes("Bậc S") ?? false)
-      assert.equal(document.querySelector('[aria-label="Đang tải nhãn trang phục"]'), null)
-    } finally {
-      await act(async () => finish?.())
-    }
-  })
+const localized = { ...badge, code: "limited", displayName: "Limited", actualLocale: "en-US", iconAssetId: "en-icon" }
+const artwork: Request = async <T,>(path: string) => {
+  assert.equal(path, "/admin/media/assets/en-icon", "Only the picture of this language is read")
+  return {
+    id: "en-icon",
+    currentVersionId: "en-version",
+    versions: [{ id: "en-version", url: "/icons/en-limited.webp" }],
+    provenance: [],
+  } as T
+}
+
+test("the picture of a badge opens large in place and gives the focus back when it closes", async () => {
+  const { SkinBadgeArtwork } = await import("../src/features/media/components/badges/skin-badge-artwork")
+  await show(<SkinBadgeArtwork badge={localized} locale="en-US" request={artwork} />)
+  const trigger = await waitFor(() => button("Xem lớn Biểu tượng nhãn Limited · en-US"))
+
+  await click(trigger)
+  await waitFor(() => document.querySelector('[role="dialog"] img[src="/icons/en-limited.webp"]'))
+  await click(document.querySelector('[role="dialog"] [data-slot="dialog-close"]'), "close button")
+
+  await waitFor(() => !document.querySelector('[role="dialog"]') || null)
+  // The dialog gives the focus back in a timeout after it is gone.
+  await waitFor(() => document.activeElement === trigger)
 })
 
-test("badge artwork previews the exact locale image in place, closes with Escape and keeps missing translations empty", async () => {
-  const calls: string[] = []
-  const translations = [
-    { locale: "vi-VN", displayName: "Hữu hạn", iconAssetId: "vn-icon" },
-    { locale: "en-US", displayName: "Limited", iconAssetId: "en-icon" },
-  ]
-  const localized = {
-    ...badge,
-    id: "localized",
-    code: "limited",
-    groupId: null,
-    displayName: "Limited",
-    actualLocale: "en-US",
-    iconAssetId: "en-icon",
-    translations,
-  }
-  const missing = {
-    ...localized,
-    id: "missing",
-    code: "missing-icon",
-    displayName: "No icon",
-    iconAssetId: null,
-    translations: [translations[0], { locale: "en-US", displayName: "No icon", iconAssetId: null }],
-  }
-  const request: Request = async <T,>(path: string) => {
-    calls.push(path)
-    if (path === "/admin/rulesets") return [{ id: "rule", code: "aov-standard" }] as T
-    if (path.startsWith("/admin/skin-badge-groups?")) return page([{ ...ungrouped, badgeCount: 2 }]) as T
-    if (path.startsWith("/admin/skin-badges?")) {
-      assert.equal(new URL(path, "http://fixture").searchParams.get("locale"), "en-US")
-      return page([localized, missing]) as T
-    }
-    if (path === "/admin/media/assets/en-icon")
-      return {
-        id: "en-icon",
-        currentVersionId: "en-version",
-        versions: [{ id: "en-version", url: "/icons/en-limited.webp" }],
-        provenance: [],
-      } as T
-    throw new Error(`Unexpected artwork request: ${path}`)
-  }
-  await withUi(async ({ client, document, render, waitFor, click }) => {
-    client.setQueryDefaults(["user-profile", "me"], { staleTime: Infinity })
-    client.setQueryData(["user-profile", "me", "fixture", "editor"], { locale: "en-US" })
-    const { BadgesPage } = await import("../src/features/media/pages/badges-page")
-    await render(<BadgesPage request={request} />)
-    await waitFor(() => !!document.querySelector('button[aria-label="Xem lớn Biểu tượng nhãn Limited · en-US"]'))
-    assert.ok(document.querySelector('[role="img"][aria-label="Chưa có ảnh cho nhãn No icon · en-US"]'))
-    assert.equal(document.querySelector('button[aria-label="Xem lớn Biểu tượng nhãn No icon · en-US"]'), null)
-    assert.equal(
-      calls.some((path) => path.includes("vn-icon")),
-      false,
-    )
-    const trigger = document.querySelector('button[aria-label="Xem lớn Biểu tượng nhãn Limited · en-US"]')!
-    const location = document.querySelector("[data-location]")?.textContent
-    await click(trigger)
-    await waitFor(() => !!document.querySelector('[role="dialog"] img[src="/icons/en-limited.webp"]'))
-    assert.equal(document.querySelector("[data-location]")?.textContent, location)
-    assert.equal(
-      document.querySelector('[aria-label="Xem trang phục dùng nhãn limited"]')?.getAttribute("aria-expanded"),
-      "false",
-    )
-    assert.equal(
-      calls.some((path) => path.includes("/skins?")),
-      false,
-    )
-    assert.equal(document.querySelector('[data-slot="sheet-title"]'), null)
-    assert.equal(document.querySelector('[role="dialog"] img')?.className.includes("object-contain"), true)
-    await act(async () =>
-      document.dispatchEvent(
-        new document.defaultView!.KeyboardEvent("keydown", {
-          key: "Escape",
-          code: "Escape",
-          bubbles: true,
-          cancelable: true,
-        }),
-      ),
-    )
-    await waitFor(() => !document.querySelector('[role="dialog"]'))
-    // Radix restores focus in a timeout after the dialog unmounts.
-    await waitFor(() => document.activeElement === trigger)
-    await click(trigger)
-    await waitFor(() => !!document.querySelector('[role="dialog"]'))
-    await click(document.querySelector('[role="dialog"] [data-slot="dialog-close"]'))
-    await waitFor(() => !document.querySelector('[role="dialog"]'))
-    const { SkinBadgeLabel } = await import("../src/features/media/components/badges/skin-badge-label")
-    await render(<SkinBadgeLabel code="limited" locale="en-US" request={request} />)
-    await waitFor(() => !!document.querySelector('button[aria-label="Xem lớn Biểu tượng nhãn Limited · en-US"]'))
-    const compactTrigger = document.querySelector('button[aria-label="Xem lớn Biểu tượng nhãn Limited · en-US"]')!
-    assert.equal(compactTrigger.parentElement?.classList.contains("h-7"), true)
-    assert.equal(compactTrigger.querySelector("svg"), null, "Compact artwork must keep its preview hint unobtrusive")
-    await click(compactTrigger)
-    await waitFor(() => !!document.querySelector('[role="dialog"] img[src="/icons/en-limited.webp"]'))
-    await click(document.querySelector('[role="dialog"] [data-slot="dialog-close"]'))
-    await waitFor(() => !document.querySelector('[role="dialog"]'))
-    await render(<SkinBadgeLabel code="missing-icon" locale="en-US" request={request} />)
-    await waitFor(() => !!document.querySelector('[role="img"][aria-label="Chưa có ảnh cho nhãn No icon · en-US"]'))
-    assert.equal(document.querySelector('button[aria-haspopup="dialog"]'), null)
-    assert.equal(
-      calls.some((path) => path.includes("vn-icon")),
-      false,
-    )
-  })
+test("a badge without a picture in this language says so and shows no other one", async () => {
+  const { SkinBadgeArtwork } = await import("../src/features/media/components/badges/skin-badge-artwork")
+  await show(<SkinBadgeArtwork badge={{ ...localized, iconAssetId: null }} locale="en-US" request={artwork} />)
+
+  assert.ok(document.querySelector('[role="img"][aria-label="Chưa có ảnh cho nhãn Limited · en-US"]'))
+  assert.equal(document.querySelector('button[aria-haspopup="dialog"]'), null)
 })

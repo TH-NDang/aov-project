@@ -46,6 +46,17 @@ const rows = [
   fact("one"),
   fact("two", { scoreA: 3, scoreB: 0, sourceUrl: "https://example.org", verification: "UNVERIFIED" }),
 ]
+/** A pair whose two teams are known while nobody made a record for it. */
+const unopened = (): MatchFacts => {
+  const { row, ...pair } = fact("pair")
+  return {
+    ...pair,
+    match: { ...pair.match, seriesId: undefined },
+    row: { ...row!, seriesId: undefined },
+    series: undefined,
+  }
+}
+let opened = 0
 const ws = {
   plan: { sourceUrl: "https://example.org/results", timezone: "Asia/Ho_Chi_Minh", matches: [], playoffSeeds: {} },
   teams: {},
@@ -54,17 +65,22 @@ const ws = {
   canEdit: true,
   busy: false,
   run: () => {},
+  openMatches: async () => {
+    opened++
+    return { content: { plan: { matches: [{ key: "pair", seriesId: "made" }] } } }
+  },
 } as unknown as Workspace
 
 const saved: { id: string; content: SeriesContent }[] = []
-const original = tournamentApi.save
+const original = { save: tournamentApi.save, read: tournamentApi.read }
 tournamentApi.save = (async (_kind: string, entry: DocumentView<SeriesContent>, content: SeriesContent) => {
   saved.push({ id: entry.id, content })
   return { ...entry, content }
 }) as unknown as typeof tournamentApi.save
-after(() => Object.assign(tournamentApi, { save: original }))
+tournamentApi.read = (async (_kind: string, id: string) => series(id)) as unknown as typeof tournamentApi.read
+after(() => Object.assign(tournamentApi, original))
 
-const table = () => render(<QuickResults ws={ws} rows={rows} waiting={0} onDirtyChange={() => {}} />)
+const table = (facts = rows) => render(<QuickResults ws={ws} rows={facts} onDirtyChange={() => {}} />)
 const cell = (name: string) => document.querySelector<HTMLInputElement>(`[data-cell="${name}"]`)!
 
 test("typing a digit moves on to the next score and then to the next match", async () => {
@@ -136,5 +152,44 @@ test("pasted lines fill the rows from the cell they were pasted in", async () =>
     ["0:scoreA", "0:scoreB", "1:scoreA", "1:scoreB"].map((name) => cell(name).value),
     ["3", "1", "0", "3"],
   )
+  await rendered.unmount()
+})
+
+test("a pair nobody opened takes a score, and saving makes the record it is kept in", async () => {
+  saved.length = 0
+  opened = 0
+  const rendered = await table([unopened(), rows[1]!])
+
+  await type(cell("0:scoreA"), "3")
+  await type(cell("0:scoreB"), "1")
+  await click(button("Lưu 1 trận"), "save")
+  await waitFor(() => saved.length === 1, "The score is saved")
+
+  assert.equal(opened, 1)
+  assert.equal(saved[0]!.id, "made")
+  assert.deepEqual([saved[0]!.content.result?.scoreA, saved[0]!.content.result?.scoreB], [3, 1])
+  await rendered.unmount()
+})
+
+test("scores of matches that have their record open nothing", async () => {
+  saved.length = 0
+  opened = 0
+  const rendered = await table([rows[0]!, unopened()])
+
+  await type(cell("0:scoreA"), "3")
+  await type(cell("0:scoreB"), "1")
+  await click(button("Lưu 1 trận"), "save")
+  await waitFor(() => saved.length === 1, "The score is saved")
+
+  assert.equal(opened, 0)
+  await rendered.unmount()
+})
+
+test("a match one of whose teams is not known yet takes no score", async () => {
+  const waiting = unopened()
+  const rendered = await table([{ ...waiting, row: { ...waiting.row!, teamBId: null } }])
+
+  assert.equal(cell("0:scoreA"), null)
+  assert.match(document.body.textContent ?? "", /Chưa trận nào ở đây biết đủ hai đội/)
   await rendered.unmount()
 })

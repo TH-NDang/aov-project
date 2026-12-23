@@ -154,7 +154,7 @@ class GameModeSlugsIntegrationTest {
         String draft = ((Map<String, Object>) mode.get("revision")).get("id").toString();
         String path = ADMIN + "/" + mode.get("id") + "/drafts/" + draft;
         send(put(path), json.readValue("""
-                {"expectedVersion": 1, "content": {"name": "Cờ Liên quân", "group": "ENTERTAINMENT", "order": 4,
+                {"expectedVersion": 1, "content": {"name": "Cờ Liên quân", "group": "ENTERTAINMENT",
                  "playersLabel": "8 người", "duration": {"minMinutes": 20, "maxMinutes": 30},
                  "availability": {"status": "LIMITED", "gameLabel": null}, "guideKind": "NONE",
                  "rules": [{"group": "Quy trình cơ bản", "title": "Lối chơi",
