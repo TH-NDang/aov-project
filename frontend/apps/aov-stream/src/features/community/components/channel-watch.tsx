@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState, type RefObject } from "react"
+import { useEffect, useRef, type RefObject } from "react"
 import type { ProfileLink, YouTubeChannel, YouTubeVideo } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { OfficialBadge } from "@aov/ui/components/official-badge"
 import { SocialPlatformIcon } from "@aov/ui/components/social-platform-icon"
-import { openYouTube, type YouTubeFailure, type YouTubePlayer, type YouTubeState } from "@aov/ui/lib/youtube-player"
+import type { YouTubePlayer } from "@aov/ui/lib/youtube-player"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShareButton } from "../../../components/stream-share-button"
 import { compactCount, subscribeUrl, videoPicture, watchUrl } from "../model/channel-model"
 import { ShortCard, VideoRow, useVideoFacts } from "./channel-video-card"
+import { useVideoFrame } from "./use-video-frame"
+import { VideoFailure } from "./video-failure"
 import { canFloat, floatVideo } from "./video-float"
 import "./channel-watch.css"
 
@@ -38,48 +40,14 @@ export function WatchFrame({
   onExpand: () => void
   onClose: () => void
 }) {
-  const { text, languageTag } = useStreamLocale()
+  const { text } = useStreamLocale()
   const host = useRef<HTMLDivElement>(null)
-  const shown = useRef({ id: video.id, title: video.title })
-  const ended = useRef(onEnded)
-  const [state, setState] = useState<YouTubeState>("OPENING")
-  const [failure, setFailure] = useState<YouTubeFailure | null>(null)
-  useEffect(() => {
-    ended.current = onEnded
-  })
-  useEffect(() => {
-    if (!host.current) return
-    const opened = openYouTube(host.current, {
-      videoId: shown.current.id,
-      second: 0,
-      title: shown.current.title,
-      language: languageTag,
-      onState: (next) => {
-        setState(next)
-        if (next === "ENDED") ended.current()
-      },
-      onFailure: setFailure,
-      onAutoplayBlocked: () => setState("PAUSED"),
-    })
-    player.current = opened
-    return () => {
-      opened.destroy()
-      player.current = null
-    }
-  }, [languageTag, player])
-  useEffect(() => {
-    if (shown.current.id === video.id) return
-    shown.current = { id: video.id, title: video.title }
-    setFailure(null)
-    player.current?.load(video.id, 0)
-    host.current?.querySelector("iframe")?.setAttribute("aria-label", video.title)
-  }, [video.id, video.title, player])
-
+  const { state, failure } = useVideoFrame(host, video, player, onEnded)
   const playing = state === "PLAYING" || state === "WAITING"
   return (
     <div className="pf-watch-frame" data-mini={mini || undefined} data-short={video.shortForm || undefined}>
       <div className="pf-watch-video" ref={host} />
-      {failure && !mini && <WatchFailure video={video} failure={failure} />}
+      {failure && !mini && <VideoFailure videoId={video.id} failure={failure} />}
       {mini && (
         <>
           <button
@@ -109,26 +77,6 @@ export function WatchFrame({
           </button>
         </>
       )}
-    </div>
-  )
-}
-
-/** Why the video does not play here, and the way to it on YouTube. */
-function WatchFailure({ video, failure }: { video: YouTubeVideo; failure: YouTubeFailure }) {
-  const { text } = useStreamLocale()
-  return (
-    <div className="pf-watch-failure" role="alert">
-      <p>
-        {failure === "FORBIDDEN"
-          ? text("Kênh chỉ cho xem video này trên YouTube.", "The channel lets this video play only on YouTube.")
-          : failure === "GONE"
-            ? text("Video không còn trên YouTube.", "The video is no longer on YouTube.")
-            : text("Chưa phát được video ở đây.", "The video could not play here.")}
-      </p>
-      <a className="cp-button" href={watchUrl(video.id)} target="_blank" rel="noreferrer">
-        {text("Xem trên YouTube", "Watch on YouTube")}
-        <StreamIcon name="external" size={14} />
-      </a>
     </div>
   )
 }
@@ -177,7 +125,7 @@ export function WatchScreen({
 }) {
   const { text, languageTag } = useStreamLocale()
   const scroller = useRef<HTMLDivElement>(null)
-  const facts = useVideoFacts(video, true)
+  const facts = useVideoFacts(video, "exact")
   const name = channel?.title || link.label
   // A new video starts at the top of what stands under it.
   useEffect(() => {
@@ -250,28 +198,6 @@ export function WatchScreen({
       )}
     </div>
   )
-}
-
-const AUTOPLAY = "aov-stream-autoplay"
-
-/** Whether the next video plays by itself once one ends: on until the reader turns it off, kept in this browser. */
-export function useAutoplay() {
-  const [on, setOn] = useState(() => {
-    try {
-      return localStorage.getItem(AUTOPLAY) !== "off"
-    } catch {
-      return true
-    }
-  })
-  const set = (next: boolean) => {
-    setOn(next)
-    try {
-      localStorage.setItem(AUTOPLAY, next ? "on" : "off")
-    } catch {
-      // Without storage the choice holds until the page is left.
-    }
-  }
-  return [on, set] as const
 }
 
 /** The channel's other videos of a kind, the ones after this video first, then the newer ones. */
