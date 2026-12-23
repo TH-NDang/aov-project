@@ -5,11 +5,31 @@ import type { SkinEntry, SkinMarkets } from "../lib/skin-api"
 import { marketMark, namedMarkets, type MarketMark } from "../lib/skin-markets"
 import "./skin-markets.css"
 
-/** A mark in words: "not in Vietnam", "only in Vietnam". */
-export function marketMarkName(mark: MarketMark, region: string, text: LocaleText) {
-  return mark === "not-here"
-    ? text(`Chưa có ở ${marketName(region, "vi-VN")}`, `Not in ${marketName(region, "en-US")}`)
-    : text(`Chỉ có ở ${marketName(region, "vi-VN")}`, `Only in ${marketName(region, "en-US")}`)
+/** A mark in words: "not in Vietnam", "only in Vietnam". `short` writes the market's code, for a narrow card. */
+export function marketMarkName(mark: MarketMark, region: string, text: LocaleText, short = false) {
+  const [vi, en] = short ? [region, region] : [marketName(region, "vi-VN"), marketName(region, "en-US")]
+  return mark === "not-here" ? text(`Chưa có ở ${vi}`, `Not in ${en}`) : text(`Chỉ có ở ${vi}`, `Only in ${en}`)
+}
+
+/** The other markets known to have a skin this one never got, in words; empty when none is known. */
+export function foundElsewhere(skin: SkinEntry, region: string, locale: string, text: LocaleText) {
+  if (marketMark(skin.markets, region) !== "not-here") return ""
+  const names = (namedMarkets(skin.markets, region)?.released ?? []).map((code) => marketName(code, locale)).join(", ")
+  return names && text(`Có ở ${names}`, `Found in ${names}`)
+}
+
+/** The flags of the markets that have a skin which its market mark sets apart. */
+export function SkinMarketFlags({ skin }: { skin: SkinEntry }) {
+  const { region } = useWikiContext()
+  const released = marketMark(skin.markets, region) ? (namedMarkets(skin.markets, region)?.released ?? []) : []
+  if (!released.length) return null
+  return (
+    <span className="wiki-skin-market-flags">
+      {released.map((code) => (
+        <MarketFlag key={code} code={code} />
+      ))}
+    </span>
+  )
 }
 
 /**
@@ -21,22 +41,12 @@ export function SkinMarketMark({ skin }: { skin: SkinEntry }) {
   const text = useWikiText()
   const mark = marketMark(skin.markets, region)
   if (!mark) return null
-  const released = namedMarkets(skin.markets, region)?.released ?? []
+  const elsewhere = foundElsewhere(skin, region, locale, text)
   return (
-    <span className="wiki-skin-market-mark" data-mark={mark}>
-      {!!released.length && (
-        <span className="wiki-skin-market-flags">
-          {released.map((code) => (
-            <MarketFlag key={code} code={code} />
-          ))}
-        </span>
-      )}
-      <span>{marketMarkName(mark, region, text)}</span>
-      {mark === "not-here" && !!released.length && (
-        <span className="sr-only">
-          , {text("có ở", "found in")} {released.map((code) => marketName(code, locale)).join(", ")}
-        </span>
-      )}
+    <span className="wiki-skin-market-mark">
+      <SkinMarketFlags skin={skin} />
+      {marketMarkName(mark, region, text)}
+      {elsewhere && <span className="sr-only">. {elsewhere}</span>}
     </span>
   )
 }

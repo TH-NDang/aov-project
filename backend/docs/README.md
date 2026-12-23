@@ -80,6 +80,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [068](adr/ADR-068-thong-ke-dau-hang-theo-thoi-gian.md) | Thống kê đấu hạng theo thời gian và theo khu vực: chuỗi các lần chụp đã xác nhận, so sánh trước và sau mỗi bản cập nhật, bỏ "thắng nhiều khi gặp" (V120), xác nhận được khi còn giá trị thiếu, bộ đọc ảnh `research/ranking-reader` |
 | [069](adr/ADR-069-tier-tuong-dau-hang-va-giai.md) | Tier 0–4 của tướng tính từ số liệu bằng một công thức cho giải và đấu hạng (`@aov/ui/lib/hero-tier`): có mặt theo log cộng phần thắng, mốc cố định, chỉ báo đổi tier khi hơn mức ngẫu nhiên; bảng tier ở Thống kê của giải trên Stream |
 | [070](adr/ADR-070-clip-minh-hoa-thuat-ngu.md) | Clip quay trong game trên thẻ thuật ngữ: Media nhận MP4 cho riêng loại `TERM_CLIP`, bảng `terminology.term_clip` (V123) gắn video, ảnh đứng thay, tốc độ và chú thích theo ngôn ngữ; Wiki chạy clip khi trỏ vào thẻ hoặc khi clip ở giữa màn hình điện thoại, ghi rõ clip tua nhanh hay phát chậm |
+| [072](adr/ADR-072-gia-va-trang-phuc-theo-khu-vuc.md) | Giá tướng và trang phục theo khu vực: Wiki vẫn đọc theo Việt Nam, trang tướng kèm giá nơi khác và không bao giờ lấy giá nơi này cho nơi kia; trạng thái `NOT_RELEASED` và link nguồn (V124), 47 giá Đài Loan từ bài chính thức (V125); danh mục trang phục trả các thị trường đã có và chưa có, thị trường chưa kiểm tra không nằm ở danh sách nào |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.

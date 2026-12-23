@@ -1,6 +1,6 @@
 /*
- * What sets a skin apart by market: the flags of the markets that have it, small and side by side, then the words. It
- * takes the type of the line it stands in, which is a card's caption or the hero page's line of facts.
+ * What sets a skin apart by market: the flags of the markets that have it, small and side by side, then the words, in
+ * the type of the line they stand in. On a card the flags stand one under the other in a corner of the picture.
  */
 .wiki-skin-market-mark {
   display: inline-flex;
@@ -10,8 +10,9 @@
   gap: 2px 6px;
 }
 .wiki-skin-market-flags {
-  display: inline-flex;
   --wiki-flag-width: 17px;
+  display: inline-flex;
+  flex-direction: var(--wiki-market-flags-direction, row);
   flex: none;
   gap: 3px;
 }

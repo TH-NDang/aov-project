@@ -13,7 +13,7 @@ import { useDragScroll } from "../../lib/use-drag-scroll"
 import type { SkinEntry, SkinGroup } from "../../lib/skin-api"
 import { skinPlace } from "../../lib/skin-groups"
 import { SkinIcon } from "../../components/skin-icon"
-import { marketMarkName, SkinMarketMark } from "../../components/skin-markets"
+import { foundElsewhere, marketMarkName, SkinMarketFlags } from "../../components/skin-markets"
 import { WikiTip } from "../../components/wiki-tip"
 import { marketMark } from "../../lib/skin-markets"
 import { ArtStates, useArtStates } from "../../components/art-states"
@@ -96,8 +96,13 @@ export function SkinCard({
   const text = useWikiText()
   const reward = useSkinPassReward(skin)
   const market = marketMark(skin.markets, region)
-  // What the card does not write over its picture: the battle pass level that gave the skin, its estimated rank.
-  const more = [reward && passRewardWords(reward, text), estimate?.line].filter((line) => !!line)
+  // What the card does not write over its picture: the battle pass level that gave the skin, its estimated rank, the
+  // names of the markets whose flags it wears.
+  const more = [
+    reward && passRewardWords(reward, text),
+    estimate?.line,
+    foundElsewhere(skin, region, locale, text),
+  ].filter((line) => !!line)
   const card = (
     <button
       type="button"
@@ -107,9 +112,8 @@ export function SkinCard({
         `${wikiText(locale, "Xem", "View")} ${skin.name}`,
         skin.heroName,
         skin.badge?.name,
-        reward && passRewardWords(reward, text),
-        estimate?.line,
         market && marketMarkName(market, region, text),
+        ...more,
       ]
         .filter(Boolean)
         .join(" — ")}
@@ -122,7 +126,7 @@ export function SkinCard({
         <span className="wiki-skin-card-name" data-cut="">
           {skin.name}
         </span>
-        <SkinMarketMark skin={skin} />
+        {market && <span className="wiki-skin-card-market">{marketMarkName(market, region, text, true)}</span>}
         {skin.unscopedBaseline && <small>{wikiText(locale, "Chưa rõ mốc", "Undated baseline")}</small>}
       </span>
       {estimate && (
@@ -130,9 +134,14 @@ export function SkinCard({
           <SkinThemeMedal theme={estimate.theme} size={20} />
         </span>
       )}
+      {market && (
+        <span className="wiki-skin-card-flags" data-below={!!estimate || undefined} aria-hidden="true">
+          <SkinMarketFlags skin={skin} />
+        </span>
+      )}
     </button>
   )
-  // A card with more to say (the pass level that gave it, its estimated rank) says it on the tip card; any other card
+  // A card with more to say (the pass level that gave it, its estimated rank, where else it came out) says it on the tip card; any other card
   // gives its name there only when the name is cut short to fit.
   return (
     <WikiTip

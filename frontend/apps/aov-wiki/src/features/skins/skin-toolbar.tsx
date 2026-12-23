@@ -8,6 +8,7 @@ import {
   WikiFilterChoices,
   WikiFilterClear,
   WikiFilterField,
+  WikiFilterGroup,
   WikiFilterSheet,
 } from "../../components/wiki-filter-bar"
 import { raiseHeaderTitle, useLendHeaderTitle } from "../../components/wiki-header-title"
@@ -72,7 +73,7 @@ function skinViews(
 /**
  * The filters, pinned under the header: on wide screens the list's name, then the hero list, the tier,
  * way-to-obtain and region pickers, the view and a way to clear them all; on phones the Wiki's filter bar with the same ones, each
- * opening its own sheet, whose list name rises into the header once the bar pins. A view in sections adds a row of its
+ * opening its own sheet (the region shares the one of the ways to get a skin), whose list name rises into the header once the bar pins. A view in sections adds a row of its
  * letters or ranks under them. Finding a skin by name is the header search's job.
  */
 export function SkinToolbar({
@@ -109,7 +110,7 @@ export function SkinToolbar({
   const text = useWikiText()
   const { locale, region } = useWikiContext()
   const compact = layout === "compact"
-  const [sheet, setSheet] = useState<"tier" | "obtain" | "market" | "view" | null>(null)
+  const [sheet, setSheet] = useState<"tier" | "obtain" | "view" | null>(null)
   const pinned = usePinnedFilterBar(true, compact ? raiseHeaderTitle : undefined, layout)
   const { hero, tier, obtain, market, view, activeFilters, hasFilters, update, pathWith, setView, clear } = filters
   useLendHeaderTitle(
@@ -164,24 +165,23 @@ export function SkinToolbar({
                 onClick={() => setSheet("tier")}
               />
             )}
-            {!!ways.length && (
+            {/* The row has no room for a fifth name, so the region is chosen in the sheet of the ways to get a skin. */}
+            {!!(ways.length || marketMarks.length) && (
               <WikiFilterField
-                mark={obtain ? <ObtainMark way={obtain} size={18} /> : <WikiIcon name="coins" size={16} />}
-                name={obtain ? obtainName(obtain, text) : text("Sở hữu", "Get")}
-                chosen={!!obtain}
+                mark={
+                  obtain ? (
+                    <ObtainMark way={obtain} size={18} />
+                  ) : market ? (
+                    <MarketMarkIcon mark={market} size={16} />
+                  ) : (
+                    <WikiIcon name="coins" size={16} />
+                  )
+                }
+                name={obtain ? obtainName(obtain, text) : market ? marketLabel : text("Sở hữu", "Get")}
+                count={(obtain ? 1 : 0) + (market ? 1 : 0)}
+                chosen={!!(obtain || market)}
                 aria-expanded={sheet === "obtain"}
                 onClick={() => setSheet("obtain")}
-              />
-            )}
-            {/* Its picture alone: the row has no room for a fifth name. */}
-            {!!marketMarks.length && (
-              <WikiFilterField
-                mark={market ? <MarketMarkIcon mark={market} size={16} /> : <WikiIcon name="globe" size={16} />}
-                name={market ? marketMarkName(market, region, text) : marketLabel}
-                markOnly
-                chosen={!!market}
-                aria-expanded={sheet === "market"}
-                onClick={() => setSheet("market")}
               />
             )}
             <WikiFilterField
@@ -214,21 +214,16 @@ export function SkinToolbar({
             open={sheet === "obtain"}
             onOpenChange={close}
             title={obtainLabel}
-            onClear={() => update("obtain", "")}
-            canClear={!!obtain}
+            onClear={() => clear(["obtain", "market"])}
+            canClear={!!(obtain || market)}
             show={shown}
           >
             <ObtainChoices options={ways} value={obtain} onChange={choose("obtain")} layout="compact" />
-          </WikiFilterSheet>
-          <WikiFilterSheet
-            open={sheet === "market"}
-            onOpenChange={close}
-            title={marketLabel}
-            onClear={() => update("market", "")}
-            canClear={!!market}
-            show={shown}
-          >
-            <MarketChoices options={marketMarks} value={market} onChange={choose("market")} layout="compact" />
+            {!!marketMarks.length && (
+              <WikiFilterGroup label={marketLabel}>
+                <MarketChoices options={marketMarks} value={market} onChange={choose("market")} layout="compact" />
+              </WikiFilterGroup>
+            )}
           </WikiFilterSheet>
           <WikiFilterSheet open={sheet === "view"} onOpenChange={close} title={viewLabel}>
             <WikiFilterChoices

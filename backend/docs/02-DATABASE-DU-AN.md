@@ -605,10 +605,12 @@ Giá và cách nhận đi theo cửa hàng trong game, không đi theo patch, n�
 
 | Bảng | Cột |
 |---|---|
-| `hero_shop_price` | hero_id, region_code, captured_on (khóa chính); availability `ON_SALE`, `NOT_OPEN`, `COMING_SOON`, `UNKNOWN`; gold_price, voucher_price (quân huy); needs_review; note; updated_at |
-| `hero_skin_acquisition` | hero_id, skin_key, region_code, captured_on (khóa chính, FK `hero_skin`); method `VOUCHER`, `EVENT`, `NOT_OPEN`, `OTHER`, `UNKNOWN`; voucher_price (giá gốc, không tính giảm giá; chỉ có khi method là `VOUCHER`); event_name; needs_review; note; updated_at |
+| `hero_shop_price` | hero_id, region_code, captured_on (khóa chính); availability `ON_SALE`, `NOT_OPEN`, `COMING_SOON`, `NOT_RELEASED`, `UNKNOWN`; gold_price, voucher_price (quân huy; cả hai để trống khi `NOT_RELEASED`); needs_review; note; source_url; updated_at |
+| `hero_skin_acquisition` | hero_id, skin_key, region_code, captured_on (khóa chính, FK `hero_skin`); method `VOUCHER`, `EVENT`, `NOT_OPEN`, `OTHER`, `NOT_RELEASED`, `UNKNOWN`; voucher_price (giá gốc, không tính giảm giá; chỉ có khi method là `VOUCHER`); event_name; needs_review; note; source_url; updated_at |
 
 Dòng `needs_review = true` không hiện ra API public cho tới khi biên tập viên xác nhận. V052 nhập dữ liệu đọc từ ảnh cửa hàng ngày 2026-09-16.
+
+`NOT_RELEASED` (V124, [ADR-072](adr/ADR-072-gia-va-trang-phuc-theo-khu-vuc.md)) nói thị trường chưa từng có tướng hay trang phục đó. `NOT_OPEN` là hiện không bán, còn không có dòng là chưa ai kiểm tra; ba điều này không thay nhau. Với trang phục, `UNKNOWN` nghĩa là có ở thị trường đó nhưng chưa rõ cách nhận. `source_url` là trang mà mốc dựa vào. V125 nhập giá niêm yết của 47 tướng ở Đài Loan từ bài chính thức (một mốc còn chờ xem lại) và hai trang phục chưa có ở Việt Nam.
 
 ---
 
