@@ -12,7 +12,7 @@ import org.testcontainers.utility.DockerImageName;
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class PostgresTestConfiguration {
-    public static final String IMAGE = "postgres:17.6";
+    public static final String IMAGE = "postgres:17.12";
 
     public static PostgreSQLContainer create() {
         return new PostgreSQLContainer(DockerImageName.parse(IMAGE));
