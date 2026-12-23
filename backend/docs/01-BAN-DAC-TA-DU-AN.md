@@ -2714,12 +2714,13 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   (tường) và đa giác 3–64 điểm. Wiki vẽ lần lượt nền rừng, sông, bụi cỏ rồi tường nổi khối, bo tròn góc, và bỏ qua
   địa hình khi bản đồ có ảnh nền. Địa hình chỉ để vẽ; nội dung khác tham chiếu khu vực chứ không tham chiếu địa hình.
 - Ảnh phủ 3D (`relief`, tùy chọn, 23/12/2026, ADR-071): 1–2 ảnh chụp trong game (`assetId` loại `GAME_MODE_ART` hoặc `OTHER`,
-  `camera` là ma trận 12 số đưa một điểm của bản đồ về chỗ của nó trên ảnh) và lưới độ cao vuông `size`×`size` (tối đa 400), một
+  `camera` là ma trận 12 số đưa một điểm của bản đồ về chỗ của nó trên ảnh) và lưới độ cao vuông `size`×`size` (tối đa 640), một
   byte mỗi điểm, base64 trong `heights`, từ `low` tới `high`, phủ thêm `margin` phần trăm quanh bản đồ. Có `relief` thì Wiki có
   thêm kiểu “Ảnh trong game” bên cạnh mô hình 3D dựng từ địa hình. Mỗi ảnh có thể kèm `bareAssetId`: cùng ảnh đó nhưng đã
-  xóa trụ, quái, bụi cỏ, để mô hình 3D đứng trên nền đất thật. `figures` (tối đa 16) là ảnh tách nền của từng quái lớn cho
-  kiểu ảnh trong game: `objectCode`, `assetId`, bề ngang `width` tính theo đơn vị bản đồ (tối đa 40) và điểm chân
-  `footX`, `footY` (0–1) trên ảnh. Nháp được thiếu ảnh; xuất bản thì không.
+  xóa trụ, quái, bụi cỏ, để mô hình 3D đứng trên nền đất thật. `figures` (tối đa 64) là ảnh tách nền của trụ, nhà
+  chính và quái cho kiểu ảnh trong game: `objectCode`, `side` (`BLUE`, `RED` hoặc bỏ trống khi dùng cho mọi vị trí), `assetId`,
+  bề ngang `width` tính theo đơn vị bản đồ (tối đa 40) và điểm chân `footX`, `footY` (0–1) trên ảnh. Nhiều đối tượng được dùng
+  chung một ảnh. Nháp được thiếu ảnh; xuất bản thì không.
 - Quái trong hang theo giờ trận (23/12/2026): ở mỗi vị trí, Wiki hiện quái to (`EPIC`) có giờ ra gần nhất trước thời điểm đang
   xem, ở dạng mới nhất của nó; nhiều vật thể cùng giờ ra ở cùng chỗ là một nhóm ngẫu nhiên, thay nhau hiện và mang tên
   “Boss ngẫu nhiên”.

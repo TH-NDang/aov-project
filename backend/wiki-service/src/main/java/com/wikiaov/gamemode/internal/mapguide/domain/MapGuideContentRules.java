@@ -57,10 +57,10 @@ public final class MapGuideContentRules {
     public static final int MAX_TERRAIN_OUTLINE = 64;
 
     /** Points along one side of the grid of heights; more only makes the page heavier. */
-    public static final int MAX_RELIEF_SIZE = 400;
+    public static final int MAX_RELIEF_SIZE = 640;
 
-    /** Every form of the monsters of both pits fits well below this. */
-    public static final int MAX_RELIEF_FIGURES = 16;
+    /** The towers, bases and monsters of both sides and every form of the big monsters fit below this. */
+    public static final int MAX_RELIEF_FIGURES = 64;
 
     /** A camera is a 3 by 4 matrix. */
     private static final int CAMERA_VALUES = 12;
@@ -450,9 +450,10 @@ public final class MapGuideContentRules {
             }
             if (figure.objectCode() == null || !objects.contains(figure.objectCode())) {
                 checks.fail(at + ".objectCode", "UNKNOWN_REFERENCE", "No object has this code.");
-            } else if (!shown.add(figure.objectCode())) {
+            } else if (!shown.add(figure.objectCode() + " " + figure.side())) {
                 checks.fail(at + ".objectCode", "DUPLICATE_REFERENCE", "The object has a figure already.");
             }
+            checks.oneOf(at + ".side", figure.side(), SIDES, false);
             between(checks, at + ".width", figure.width(), 0, 40);
             between(checks, at + ".footX", figure.footX(), 0, 1);
             between(checks, at + ".footY", figure.footY(), 0, 1);

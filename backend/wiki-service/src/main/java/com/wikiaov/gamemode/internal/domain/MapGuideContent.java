@@ -289,15 +289,17 @@ public record MapGuideContent(
     }
 
     /**
-     * A monster cut out of a game picture, to stand on the photographed ground.
+     * A monster or a building cut out of a game picture, to stand on the photographed ground.
      *
      * @param objectCode the object it shows; it stands in the places of that object's family
+     * @param side       {@code BLUE} or {@code RED} when it stands only in that side's places, null for all of them
      * @param width      how wide the picture is where it stands, in percent of the map
      * @param footX      the point of the picture that touches the ground, from 0 to 1 across it
      * @param footY      the same from 0 to 1 down it
      */
     public record ReliefFigure(
             String objectCode,
+            String side,
             UUID assetId,
             Double width,
             Double footX,

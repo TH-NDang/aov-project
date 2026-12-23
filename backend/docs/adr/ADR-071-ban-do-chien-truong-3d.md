@@ -25,7 +25,9 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   nền đất vẫn dựng bằng mã như cũ.
 - **Quái to đổi theo giờ trận.** Hang hiện con quái của thời điểm đang xem: dạng phút 8 thay dạng đầu trận, từ phút 15 là
   các boss ngẫu nhiên thay nhau hiện. Mô hình có hình cho từng dạng; kiểu ảnh trong game dùng ảnh tách nền của từng con
-  (`relief.figures`), luôn quay mặt về người xem và đứng đúng chỗ chân trên bản đồ. Quái có `patrol` thì từ giờ đó đứng trên
+  (`relief.figures`), luôn quay mặt về người xem và đứng đúng chỗ chân trên bản đồ. Trụ, nhà chính và quái nhỏ cũng là ảnh
+  tách nền, riêng cho từng phe (`side`), đặt trên nền đã xóa đồ vật; để chúng nằm sẵn trong ảnh phủ thì xoay bản đồ là bị kéo
+  méo. Vách đá đứng trước vẫn che chúng. Quái có `patrol` thì từ giờ đó đứng trên
   đường đi tuần của nó thay vì trong hang. Quái có `leaves` thì hang trống từ giờ đó. Biểu tượng của quái to nằm trên đầu
   hình ở mọi góc nhìn, tên cũng tránh thân, để hình không bị che.
 - **Ảnh phủ là nội dung, không phải mã.** Bản đồ có thêm `relief`: tối đa hai ảnh chụp trong game (mỗi ảnh kèm ma trận
@@ -43,8 +45,10 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   phần đó nhưng mờ khi phóng rất gần và chỉ đẹp ở góc nhìn gần góc chụp.
 - Vẽ hình một quái mới cần sửa mã. Trước khi có hình, quái đó vẫn hiện bằng biểu tượng.
 - Ảnh tách nền là ảnh phẳng: xoay bản đồ thì con quái vẫn giữ mặt đã chụp. Muốn xem quái có khối thì dùng mô hình.
-- Ảnh nền trống làm từ nhiều ảnh chụp bằng script ngoài ứng dụng; chỗ bị che ở mọi ảnh thì tô theo đất xung quanh.
-- Lưới 320×320 làm nội dung bản đồ lớn thêm khoảng 137 KB trước khi nén. Lưới nằm trong nội dung chứ không thành tệp riêng để
+- Ảnh nền trống và lưới độ cao ghép từ khoảng 700 ảnh chụp gần trong thao trường, bằng script ngoài ứng dụng; chỗ bị che ở mọi
+  ảnh thì tô theo đất xung quanh.
+- Lưới độ cao được tới 640×640; bản 590×590 đang dùng làm nội dung bản đồ lớn thêm khoảng 464 KB trước khi nén. Lưới 320×320
+  của bản đầu (137 KB) làm mép vách đá và bụi cỏ bị nhòe. Lưới nằm trong nội dung chứ không thành tệp riêng để
   nháp, xuất bản và lịch sử luôn đi cùng nhau.
 - Thêm cho Wiki một đường trả ảnh qua ứng dụng; ảnh được trình duyệt giữ một ngày và có ETag theo phiên bản của tệp.
 

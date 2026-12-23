@@ -15,6 +15,8 @@ export const PAINT = {
   LEAF: 2,
   /** Hard facets in its own colour: crystals and plates. */
   FACET: 3,
+  /** The colours of the picture of the ground at the same place; its own colour only shades them, 128 being none. */
+  PICTURED: 4,
 } as const
 export type Paint = (typeof PAINT)[keyof typeof PAINT]
 

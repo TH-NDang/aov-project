@@ -10,6 +10,7 @@ import {
   type MapObject,
   type MapPoint,
   type MapRelief,
+  type MapReliefFigure,
   type MapSpot,
   type MapTerrain,
   type Side,
@@ -324,16 +325,18 @@ export function missingMapLabel(path: string, content: MapContent) {
   if (picture) return `ảnh phủ 3D nhìn từ ${reliefSide(Number(picture[1]))}`
   const figure = /^relief\.figures\[(\d+)]\.assetId$/.exec(path)
   const shown = figure && content.relief?.figures?.[Number(figure[1])]
-  if (shown) return `ảnh quái đứng trên nền 3D: ${figureName(content, shown.objectCode)}`
+  if (shown) return `ảnh đứng trên nền 3D: ${figureName(content, shown)}`
   return path
 }
 
 /** Whose side a picture of the relief was taken from: the first from the blue base, the second from the red. */
 export const reliefSide = (index: number) => (index ? "phía đỏ" : "phía xanh")
 
-/** The name of the monster a cut-out on the relief shows. */
-export const figureName = (content: Pick<MapContent, "objects">, code: string) =>
-  content.objects.find((object) => object.code === code)?.name || code
+/** The name of what a cut-out on the relief shows, with its side when it belongs to one. */
+export const figureName = (content: Pick<MapContent, "objects">, { objectCode, side }: MapReliefFigure) => {
+  const name = content.objects.find((object) => object.code === objectCode)?.name || objectCode
+  return side ? `${name}, ${SIDE_LABEL[side].toLowerCase()}` : name
+}
 
 /**
  * The ground in three dimensions from the file our script writes for a pair of game pictures: the heights, the cameras
@@ -352,9 +355,11 @@ export function readReliefJson(text: string, kept?: MapRelief | null): MapRelief
       bareAssetId: kept?.pictures[index]?.bareAssetId ?? null,
       camera,
     })),
-    figures: asList(figures, "figures").map(({ objectCode, width, footX, footY }) => ({
+    figures: asList(figures, "figures").map(({ objectCode, side = null, width, footX, footY }) => ({
       objectCode,
-      assetId: kept?.figures?.find((figure) => figure.objectCode === objectCode)?.assetId ?? null,
+      side,
+      assetId:
+        kept?.figures?.find((was) => was.objectCode === objectCode && (was.side ?? null) === side)?.assetId ?? null,
       width,
       footX,
       footY,

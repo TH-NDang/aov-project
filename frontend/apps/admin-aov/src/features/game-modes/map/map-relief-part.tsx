@@ -42,12 +42,13 @@ export function MapReliefPart({
         pictures: relief.pictures.map((picture, at) => (at === index ? { ...picture, [kind]: id } : picture)),
       })
   }
-  const pickFigure = async (code: string, file: File) => {
-    const assetId = await upload(file, `relief figure ${code}`)
+  const pickFigure = async (index: number, file: File) => {
+    const shown = relief?.figures?.[index]
+    const assetId = await upload(file, `relief figure ${shown?.objectCode} ${shown?.side ?? ""}`.trim())
     if (relief)
       onChange?.({
         ...relief,
-        figures: relief.figures?.map((figure) => (figure.objectCode === code ? { ...figure, assetId } : figure)),
+        figures: relief.figures?.map((figure, at) => (at === index ? { ...figure, assetId } : figure)),
       })
   }
   return (
@@ -81,14 +82,14 @@ export function MapReliefPart({
           </div>
         )}
         {!!relief?.figures?.length && (
-          <div className="flex flex-wrap gap-4" role="group" aria-label="Quái đứng trên ảnh">
-            {relief.figures.map(({ objectCode, assetId }) => (
+          <div className="flex flex-wrap gap-4" role="group" aria-label="Trụ và quái đứng trên ảnh">
+            {relief.figures.map((figure, index) => (
               <Slot
-                key={objectCode}
-                name={figureName(content, objectCode)}
-                label={`Tải ảnh tách nền: ${figureName(content, objectCode)}`}
-                src={image(assetId)}
-                onFile={(file) => pickFigure(objectCode, file)}
+                key={`${figure.objectCode} ${figure.side}`}
+                name={figureName(content, figure)}
+                label={`Tải ảnh tách nền: ${figureName(content, figure)}`}
+                src={image(figure.assetId)}
+                onFile={(file) => pickFigure(index, file)}
               />
             ))}
           </div>

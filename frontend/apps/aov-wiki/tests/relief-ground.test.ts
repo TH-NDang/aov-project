@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { buildGround, heightAt, readHeights, standOf } from "../src/features/modes/map/relief/relief-ground.ts"
+import { buildGround, heightAt, readHeights, towards } from "../src/features/modes/map/relief/relief-ground.ts"
 
 const relief = (size: number, bytes: number[], rest = {}) => ({
   pictures: [],
@@ -35,8 +35,12 @@ test("the first camera misses the back of a rock, so the second picture colours 
   // A camera south of the map looking north: 100 units past its near edge and 60 up.
   const eye = [50, 200, 60]
   const camera = [1, 0, 0, -eye[0]!, 0, 0, 1, -eye[2]!, 0, 1, 0, -eye[1]!]
-  const stand = standOf(camera)
-  stand.forEach((value, axis) => assert.ok(Math.abs(value - eye[axis]!) < 1e-6))
+  const long = Math.hypot(eye[0]! - 10, eye[1]! - 20, eye[2]! - 3)
+  const way = towards(camera)(10, 20, 3)
+  way.forEach((value, axis) => assert.ok(Math.abs(value - (eye[axis]! - [10, 20, 3][axis]!) / long) < 1e-6))
+  // A camera endlessly far away looks the same way at every point.
+  const level = towards([1, 0, 0, 0, 0, 1, -1, 0, 0, 0, 0, 1])
+  level(70, 5, 1).forEach((value, axis) => assert.ok(Math.abs(value - [0, Math.SQRT1_2, Math.SQRT1_2][axis]!) < 1e-6))
 
   const { hidden, triangles, points } = buildGround(readHeights(relief(size, bytes))!, camera)
   assert.equal(points.length, size * size * 3)

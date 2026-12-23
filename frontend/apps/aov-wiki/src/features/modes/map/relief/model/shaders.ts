@@ -326,6 +326,8 @@ in vec4 look;
 flat in int kind;
 uniform vec3 eye;
 uniform float fade;
+uniform mat4x3 first;
+uniform sampler2D firstPicture;
 out vec4 color;
 ${NOISE}
 ${SUN}
@@ -341,6 +343,16 @@ void main() {
   vec3 paint = look.rgb;
   float glow = look.a;
   float light = lightAt(inShadow);
+  float past = max(max(-place.x, place.x - 100.), max(-place.y, place.y - 100.));
+  float shown = 1. - smoothstep(3., fade, past);
+  // Read here for every kind, as a picture may only be read outside of a condition.
+  vec3 onPicture = first * vec4(place, 1.);
+  vec3 pictured = texture(firstPicture, onPicture.xy / onPicture.z).rgb;
+  if (kind == 4) {
+    // Lit already by the game: only what lies in the shadow of a tower or a monster gets darker.
+    color = vec4(pictured * paint * 2. * mix(vec3(.46, .52, .66), vec3(1.), light) * shown, shown);
+    return;
+  }
 
   if (kind == 1) {
     // Stone: grain and thin cracks from the side the face looks to, moss where it looks up.
@@ -374,9 +386,7 @@ void main() {
   seen = mix(seen, mix(paint * .92, min(vec3(1.), paint * 1.25 + .16), core), glow);
   // What stands close to the ground gets less of the sky.
   seen *= mix(.70, 1., smoothstep(-.1, .9, place.z + glow));
-  float past = max(max(-place.x, place.x - 100.), max(-place.y, place.y - 100.));
   seen *= mix(vec3(1.), vec3(.62, .68, .86), smoothstep(1.5, 6., past));
-  float shown = 1. - smoothstep(3., fade, past);
   color = vec4(seen * shown, shown);
 }`
 

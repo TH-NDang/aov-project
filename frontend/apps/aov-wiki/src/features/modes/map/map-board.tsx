@@ -193,9 +193,8 @@ export function MapBoard({
     [showAreas, content.areas],
   )
 
-  const figures = drawn === "model"
-  // A picture of the ground has the big monsters only where they were added to it.
-  const giants = figures || (drawn === "photo" && !!content.relief?.figures?.some(({ assetId }) => assetId))
+  // Over a picture of the ground stand only the figures that were added to it.
+  const figures = drawn === "model" || (drawn === "photo" && !!content.relief?.figures?.some(({ assetId }) => assetId))
   const raise = ({ category }: MapObject, { x, y }: MapPoint) => ({
     up: PIN[category],
     head: (category === "EPIC" && renderer.current?.headAt(x, y)) || 0,
@@ -246,7 +245,7 @@ export function MapBoard({
     settle.current = () => {
       const field = stage.current
       if (!field || !last.current) return
-      const next = placeNames(field, last.current, { markers, areas: namedAreas, callouts, raise, giants })
+      const next = placeNames(field, last.current, { markers, areas: namedAreas, callouts, raise, figures })
       const same =
         next.size === names.current.size &&
         [...next].every(([id, at]) => {
@@ -332,7 +331,6 @@ export function MapBoard({
       data-close={camera.close || undefined}
       data-ready={drawn || flat ? "" : undefined}
       data-figures={figures || undefined}
-      data-giants={giants || undefined}
       onClick={(event) => (event.target as Element).hasAttribute("data-map-ground") && onGround()}
     >
       {flat ? (

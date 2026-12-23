@@ -1,4 +1,4 @@
-import type { MapRelief } from "@aov/ui/lib/battle-map"
+import type { MapContent, MapRelief } from "@aov/ui/lib/battle-map"
 import {
   attribute,
   buildProgram,
@@ -63,6 +63,7 @@ void main() {
  */
 export function createPhotoRenderer(
   canvas: HTMLCanvasElement,
+  content: Pick<MapContent, "objects">,
   relief: MapRelief,
   heights: Heights,
   ground: Ground,
@@ -100,7 +101,14 @@ export function createPhotoRenderer(
   gl.enable(gl.DEPTH_TEST)
   gl.clearColor(0, 0, 0, 0)
 
-  const figures = createFigures(gl, relief.figures ?? [], (x, y) => heightAt(heights, x, y), readFigure, changed)
+  const figures = createFigures(
+    gl,
+    content,
+    relief.figures ?? [],
+    (x, y) => heightAt(heights, x, y),
+    readFigure,
+    changed,
+  )
 
   const paint = (view: Matrix, behind: number, fade: number) => {
     gl.useProgram(program)

@@ -65,19 +65,27 @@ export interface Ground {
   triangles: Uint32Array
 }
 
-/** Where a camera stands: the one point its matrix takes to nothing. */
-export function standOf(camera: readonly number[]): [number, number, number] {
+/**
+ * The way from a point of the map to a camera, upwards. A camera is the one point its matrix takes to nothing, here with
+ * its fourth number, so one that looks from endlessly far away works too.
+ */
+export function towards(camera: readonly number[]): (x: number, y: number, z: number) => [number, number, number] {
   const [a, b, c, d, e, f, g, h, i, j, k, l] = camera as number[]
   const det = (m: number[]) =>
     m[0]! * (m[4]! * m[8]! - m[5]! * m[7]!) -
     m[1]! * (m[3]! * m[8]! - m[5]! * m[6]!) +
     m[2]! * (m[3]! * m[7]! - m[4]! * m[6]!)
-  const whole = det([a!, b!, c!, e!, f!, g!, i!, j!, k!])
-  return [
-    -det([d!, b!, c!, h!, f!, g!, l!, j!, k!]) / whole,
-    -det([a!, d!, c!, e!, h!, g!, i!, l!, k!]) / whole,
-    -det([a!, b!, d!, e!, f!, h!, i!, j!, l!]) / whole,
+  const stand = [
+    -det([d!, b!, c!, h!, f!, g!, l!, j!, k!]),
+    -det([a!, d!, c!, e!, h!, g!, i!, l!, k!]),
+    -det([a!, b!, d!, e!, f!, h!, i!, j!, l!]),
   ]
+  const near = det([a!, b!, c!, e!, f!, g!, i!, j!, k!])
+  return (x, y, z) => {
+    const way: [number, number, number] = [stand[0]! - x * near, stand[1]! - y * near, stand[2]! - z * near]
+    const long = Math.hypot(...way) * (way[2] < 0 ? -1 : 1) || 1
+    return [way[0] / long, way[1] / long, way[2] / long]
+  }
 }
 
 /** How far a shadow of the camera's look is followed, in points of the grid: the highest rock hides no more ground. */
@@ -100,16 +108,15 @@ export function buildGround(heights: Heights, camera: readonly number[]): Ground
       points[at * 3 + 2] = values[at]!
     }
 
-  const [cx, cy, cz] = standOf(camera)
+  const wayTo = towards(camera)
   const raw = new Float32Array(count)
   for (let row = 1; row < size - 1; row++)
     for (let column = 1; column < size - 1; column++) {
       const at = row * size + column
       const z = values[at]!
-      const dx = cx - points[at * 3]!
-      const dy = cy - points[at * 3 + 1]!
-      const flat = Math.hypot(dx, dy) || 1
-      const rise = (cz - z) / flat
+      const [dx, dy, dz] = wayTo(points[at * 3]!, points[at * 3 + 1]!, z)
+      const flat = Math.hypot(dx, dy) || 1e-6
+      const rise = dz / flat
       // The slope along the way to the camera: ground that climbs towards it faces away from it.
       const slopeX = (values[at + 1]! - values[at - 1]!) / (2 * step)
       const slopeY = (values[at + size]! - values[at - size]!) / (2 * step)

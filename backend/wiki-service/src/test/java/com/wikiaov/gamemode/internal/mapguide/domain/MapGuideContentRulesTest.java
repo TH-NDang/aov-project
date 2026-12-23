@@ -200,7 +200,7 @@ class MapGuideContentRulesTest {
         var picture = UUID.randomUUID();
         var bare = UUID.randomUUID();
         var monster = UUID.randomUUID();
-        var figure = new ReliefFigure("caesar-hac-am", monster, 5.5, 0.4, 0.9);
+        var figure = new ReliefFigure("caesar-hac-am", null, monster, 5.5, 0.4, 0.9);
         var content = with(relief(List.of(new ReliefPicture(picture, bare, CAMERA)), List.of(figure), 3, heights(9)));
 
         assertThat(MapGuideContentRules.validate(content)).isEmpty();
@@ -212,15 +212,20 @@ class MapGuideContentRulesTest {
     @Test
     void aFigureOnTheReliefShowsOneObjectOfTheMap() {
         var pictures = List.of(new ReliefPicture(UUID.randomUUID(), null, CAMERA));
-        var figures = List.of(new ReliefFigure("caesar", null, 5.5, 0.4, 0.9),
-                new ReliefFigure("caesar", null, 5.5, 0.4, 0.9), new ReliefFigure("rong", null, 50.0, null, 1.2));
+        var figures = List.of(new ReliefFigure("caesar", null, null, 5.5, 0.4, 0.9),
+                new ReliefFigure("caesar", null, null, 5.5, 0.4, 0.9),
+                new ReliefFigure("rong", null, null, 50.0, null, 1.2),
+                new ReliefFigure("caesar", "BLUE", null, 5.5, 0.4, 0.9),
+                new ReliefFigure("caesar", "GREEN", null, 5.5, 0.4, 0.9));
         var content = with(relief(pictures, figures, 3, heights(9)));
 
         assertThat(errors(content)).containsExactly("relief.figures[1].objectCode DUPLICATE_REFERENCE",
                 "relief.figures[2].objectCode UNKNOWN_REFERENCE", "relief.figures[2].width OUT_OF_RANGE",
-                "relief.figures[2].footX REQUIRED", "relief.figures[2].footY OUT_OF_RANGE");
+                "relief.figures[2].footX REQUIRED", "relief.figures[2].footY OUT_OF_RANGE",
+                "relief.figures[4].side INVALID_VALUE");
         assertThat(MapGuideContentRules.missingFields(content)).containsExactly("relief.figures[0].assetId",
-                "relief.figures[1].assetId", "relief.figures[2].assetId");
+                "relief.figures[1].assetId", "relief.figures[2].assetId", "relief.figures[3].assetId",
+                "relief.figures[4].assetId");
     }
 
     @Test
@@ -234,7 +239,7 @@ class MapGuideContentRulesTest {
         assertThat(errors(waiting)).isEmpty();
         assertThat(MapGuideContentRules.missingFields(waiting)).containsExactly("relief.pictures[0].assetId");
         assertThat(errors(
-                with(new Relief(List.of(new ReliefPicture(UUID.randomUUID(), null, CAMERA)), null, 30.0, 401, 4.0,
+                with(new Relief(List.of(new ReliefPicture(UUID.randomUUID(), null, CAMERA)), null, 30.0, 641, 4.0,
                         4.0, null))))
                 .containsExactly("relief.margin OUT_OF_RANGE", "relief.high OUT_OF_ORDER", "relief.size OUT_OF_RANGE");
     }

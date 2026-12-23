@@ -4,7 +4,7 @@
 import type { MapContent } from "@aov/ui/lib/battle-map"
 import { BUILDINGS } from "./buildings.ts"
 import { heightAt, type Heights } from "../relief-ground.ts"
-import { castOf, giantOf, type Figure } from "./cast.ts"
+import { castOf, giantOf, laneFrom, type Figure } from "./cast.ts"
 import { CREATURES } from "./creatures.ts"
 import { buildFields, groundHeight, MARGIN, readField, type Fields } from "./fields.ts"
 import { buildGrass, buildLand } from "./land.ts"
@@ -131,9 +131,11 @@ export function buildModel(content: MapContent, heights?: Heights | null): Model
   for (const object of content.objects)
     for (const { x, y, side } of object.positions) {
       const red = side ? side === "RED" : x > y
-      for (const { figure, turn = 0, size = 1, painted } of castOf(object, red))
+      for (const { figure, turn = 0, size = 1, painted, down } of castOf(object, red)) {
         // What the pictures of the ground show already is not built a second time.
-        if (!heights || !painted) set(figure, x, y, turn, size)
+        const shown = heights && painted ? painted : figure
+        if (shown !== true) set(shown, x, y, down ? laneFrom(x, y) : turn, size)
+      }
     }
   placeWaves(set, content)
   const giants = content.objects.flatMap((object) => {

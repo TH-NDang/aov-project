@@ -1,7 +1,7 @@
 // The big monsters of the two pits in every form they take through a match. Each stands on its own foot in the middle of
 // its pit; y grows towards the reader. Sizes are in percent of the map.
 
-import { bead, crystal } from "./buildings.ts"
+import { bead, crystal } from "./masonry.ts"
 import { bent, carve, newMesh, PAINT, spike, web, type Color, type Look, type Mesh, type Vec } from "./mesh.ts"
 import { eyes, pair, sculpt } from "./sculpt.ts"
 

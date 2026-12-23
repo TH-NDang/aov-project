@@ -57,14 +57,14 @@ export function placeNames(
     areas,
     callouts,
     raise,
-    giants,
+    figures,
   }: {
     markers: readonly Marker[]
     areas: readonly MapArea[]
     callouts: readonly PlacedCallout[]
     raise: (object: MapObject, spot: Point) => Raised
     /** The big monsters stand on the map themselves: their icons are smaller, and names keep off their bodies. */
-    giants: boolean
+    figures: boolean
   },
 ): Map<string, Point> {
   const face = parseFloat(getComputedStyle(field).getPropertyValue("--marker")) || 22
@@ -84,7 +84,7 @@ export function placeNames(
   }
   const board = { x: 0, y: 0, width, height }
 
-  const shares: typeof FACE = giants ? FACE_GIANTS : FACE
+  const shares: typeof FACE = figures ? FACE_GIANTS : FACE
   const faces = new Map<string, { centre: Point; size: number }>()
   for (const marker of markers) {
     const { x, y } = at(marker.spot.x, marker.spot.y, raise(marker.object, marker.spot))
@@ -95,7 +95,7 @@ export function placeNames(
     })
   }
   const obstacles = [...faces.values()].map(({ centre, size: side }) => square(centre, side))
-  if (giants)
+  if (figures)
     for (const { ref, object, spot } of markers) {
       const icon = faces.get(ref)
       if (object.category !== "EPIC" || !icon) continue

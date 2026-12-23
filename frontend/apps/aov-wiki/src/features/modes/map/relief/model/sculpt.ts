@@ -1,6 +1,6 @@
 // Soft bodies for the creatures of the map: a few round masses melted into one skin. No DOM and no drawing.
 
-import { bead } from "./buildings.ts"
+import { bead } from "./masonry.ts"
 import { add, dot, length, mix, scale, sub, unit, vertex, type Color, type Mesh, type Vec } from "./mesh.ts"
 
 /** One mass of a body: from `from` to `to` with a radius at each end, squeezed by `flat` across the map's axes. */

@@ -110,10 +110,12 @@ export interface MapReliefPicture {
    */
   camera: number[]
 }
-/** A monster cut out of a game picture, to stand on the photographed ground and face the reader. */
+/** A monster or a building cut out of a game picture, to stand on the photographed ground and face the reader. */
 export interface MapReliefFigure {
   /** The object it shows; it stands in the places of that object's family. */
   objectCode: string
+  /** Missing when it stands in the places of both sides. */
+  side?: "BLUE" | "RED" | null
   /** Missing only in a draft whose picture is still to be uploaded. */
   assetId?: string | null
   /** How wide the picture is where it stands, in percent of the map. */
@@ -128,7 +130,7 @@ export interface MapReliefFigure {
  */
 export interface MapRelief {
   pictures: MapReliefPicture[]
-  /** The big monsters, which the pictures of the ground were taken without. */
+  /** What stands on the map, for ground whose pictures were taken without it. */
   figures?: MapReliefFigure[]
   margin: number
   /** Points along one side of the grid. */

@@ -256,15 +256,15 @@
   opacity: 0;
 }
 /* A big monster whose body stands on the map is its own sign, so its icon steps back (size also in map-names.ts). */
-.wiki-map-board[data-giants] .wiki-map-marker[data-category="EPIC"] .wiki-map-marker-face {
+.wiki-map-board[data-figures] .wiki-map-marker[data-category="EPIC"] .wiki-map-marker-face {
   width: calc(var(--marker) * 1.12);
   height: calc(var(--marker) * 1.12);
 }
 /* Its line ends at the head: the body shows the spot. */
-.wiki-map-board[data-giants] .wiki-map-marker[data-category="EPIC"] .wiki-map-marker-stem {
+.wiki-map-board[data-figures] .wiki-map-marker[data-category="EPIC"] .wiki-map-marker-stem {
   height: calc(var(--stem, 0px) * 0.5);
 }
-.wiki-map-board[data-giants] .wiki-map-marker[data-category="EPIC"] .wiki-map-marker-stem::after {
+.wiki-map-board[data-figures] .wiki-map-marker[data-category="EPIC"] .wiki-map-marker-stem::after {
   display: none;
 }
 .wiki-map-board[data-figures] .wiki-map-marker::after {

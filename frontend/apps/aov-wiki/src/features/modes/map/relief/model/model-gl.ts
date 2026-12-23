@@ -223,6 +223,10 @@ export function createModelRenderer(
     const [first, second = first] = pictured.relief.pictures
     gl.uniformMatrix4x3fv(at(landProgram, "first"), false, columns(first!.camera))
     gl.uniformMatrix4x3fv(at(landProgram, "second"), false, columns(second!.camera))
+    gl.useProgram(thingProgram)
+    gl.uniform1i(at(thingProgram, "firstPicture"), 0)
+    gl.uniformMatrix4x3fv(at(thingProgram, "first"), false, columns(first!.camera))
+    gl.useProgram(landProgram)
   }
   const base = (color: "BLUE" | "RED") =>
     content.objects.find((object) => object.glyph === "BASE")?.positions.find((spot) => spot.side === color)

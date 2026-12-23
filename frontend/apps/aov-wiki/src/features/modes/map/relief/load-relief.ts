@@ -75,7 +75,7 @@ export async function loadRelief(
     if (!heights || signal.aborted) return null
     const ground = buildGround(heights, relief.pictures[0]!.camera)
     const readFigure = (assetId: string) => readPicture(code, assetId, signal)
-    return createPhotoRenderer(canvas, relief, heights, ground, pictures, readFigure, changed)
+    return createPhotoRenderer(canvas, content, relief, heights, ground, pictures, readFigure, changed)
   }
   if (look === "model") {
     const [{ createModelRenderer }, { loadModel }, bare] = await Promise.all([

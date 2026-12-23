@@ -1,5 +1,6 @@
-import type { MapReliefFigure } from "@aov/ui/lib/battle-map"
+import type { MapContent, MapReliefFigure } from "@aov/ui/lib/battle-map"
 import { buildProgram, pictureTexture, type StandingFigure } from "./gl-kit"
+import { giantOf } from "./model/cast"
 import { along, eyeOf, type Matrix } from "./relief-view"
 
 const VERTEX = `#version 300 es
@@ -20,16 +21,37 @@ void main() {
   color = texture(picture, at) * shown;
 }`
 
-/** The first picture of a figure sits after those of the ground. */
-const FIRST_UNIT = 3
+/** The pictures of the figures take turns in the unit after those of the ground. */
+const UNIT = 3
+
+/** A figure in its place, and how much of it shows from 0 to 1. */
+interface Placed {
+  figure: MapReliefFigure
+  x: number
+  y: number
+  shown: number
+}
+
+/** The towers, bases and small monsters that stay in their places through the match. */
+const settled = (content: Pick<MapContent, "objects">, figures: readonly MapReliefFigure[]): Placed[] =>
+  content.objects.flatMap((object) =>
+    giantOf(object)
+      ? []
+      : object.positions.flatMap(({ x, y, side }) => {
+          const figure = figures.find((one) => one.objectCode === object.code && (!one.side || one.side === side))
+          return figure ? [{ figure, x, y, shown: 1 }] : []
+        }),
+  )
 
 /**
- * Monsters cut out of game pictures, each standing on its foot and turned to the reader. A picture is read when its
- * monster first stands somewhere; `changed` then asks for a new drawing. They are drawn over the ground without its
- * depth: a flat picture through the foot would sink into the floor in front of it.
+ * Towers and monsters cut out of game pictures, each standing on its foot and turned to the reader. A picture is read
+ * when what it shows first stands somewhere; `changed` then asks for a new drawing. A flat picture
+ * through the foot would sink into the floor in front of it, so all of it counts as standing a little nearer: only a
+ * wall well before it hides it.
  */
 export function createFigures(
   gl: WebGL2RenderingContext,
+  content: Pick<MapContent, "objects">,
   figures: readonly MapReliefFigure[],
   heightAt: (x: number, y: number) => number,
   read: (assetId: string) => Promise<ImageBitmap>,
@@ -42,70 +64,76 @@ export function createFigures(
   const cornersAt = gl.getUniformLocation(program, "corners")
   const pictureAt = gl.getUniformLocation(program, "picture")
   const shownAt = gl.getUniformLocation(program, "shown")
-  const ready = new Map<string, { unit: number; tall: number } | null>()
-  let standing: readonly StandingFigure[] = []
+  /** By picture: the towers of a side share one. */
+  const ready = new Map<string, { texture: WebGLTexture; tall: number } | null>()
+  const pictureOf = ({ assetId }: MapReliefFigure) => (assetId && ready.get(assetId)) || null
 
-  const load = async (figure: MapReliefFigure) => {
-    if (!figure.assetId || ready.has(figure.objectCode)) return
-    const unit = FIRST_UNIT + ready.size
-    ready.set(figure.objectCode, null)
-    const picture = await read(figure.assetId).catch(() => null)
+  const load = async ({ assetId }: MapReliefFigure) => {
+    if (!assetId || ready.has(assetId)) return
+    ready.set(assetId, null)
+    const picture = await read(assetId).catch(() => null)
     if (!picture || gl.isContextLost()) return
-    pictureTexture(gl, unit, picture)
-    ready.set(figure.objectCode, { unit, tall: picture.height / picture.width })
+    ready.set(assetId, { texture: pictureTexture(gl, UNIT, picture), tall: picture.height / picture.width })
     picture.close()
     changed()
   }
+  const still = settled(content, figures)
+  for (const { figure } of still) void load(figure)
+  let standing: Placed[] = []
 
   return {
     headAt(x: number, y: number) {
-      const heads = standing.map((figure) => {
-        const cutOut = figures.find(({ objectCode }) => objectCode === figure.code)
-        const picture = ready.get(figure.code)
-        const here = Math.hypot(figure.x - x, figure.y - y) < 0.5
-        return here && cutOut && picture ? cutOut.footY * cutOut.width * picture.tall : 0
+      const heads = [...still, ...standing].map(({ figure, ...at }) => {
+        const picture = pictureOf(figure)
+        const here = Math.hypot(at.x - x, at.y - y) < 0.5
+        return here && picture ? figure.footY * figure.width * picture.tall : 0
       })
       return Math.max(0, ...heads)
     },
     stand(next: readonly StandingFigure[]) {
-      standing = next
-      for (const { code } of next) {
+      standing = next.flatMap(({ code, ...at }) => {
         const figure = figures.find(({ objectCode }) => objectCode === code)
-        if (figure) void load(figure)
-      }
+        return figure ? [{ figure, ...at }] : []
+      })
+      for (const { figure } of standing) void load(figure)
     },
     paint(view: Matrix) {
-      const [ex, ey] = eyeOf(view)
+      const eye = eyeOf(view)
       const right = along(view, 0)
       const up = along(view, 4)
-      const far = ({ x, y }: StandingFigure) => Math.hypot(x - ex, y - ey)
-      const drawn = [...standing].sort((a, b) => far(b) - far(a))
+      const far = ({ x, y }: Placed) => Math.hypot(x - eye[0], y - eye[1])
+      const drawn = [...still, ...standing].sort((a, b) => far(b) - far(a))
       gl.useProgram(program)
       gl.bindVertexArray(nothing)
-      gl.disable(gl.DEPTH_TEST)
+      gl.depthMask(false)
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-      for (const { code, x, y, shown } of drawn) {
-        const figure = figures.find(({ objectCode }) => objectCode === code)
-        const picture = ready.get(code)
-        if (!figure || !picture || shown <= 0) continue
+      gl.activeTexture(gl.TEXTURE0 + UNIT)
+      gl.uniform1i(pictureAt, UNIT)
+      for (const { figure, x, y, shown } of drawn) {
+        const picture = pictureOf(figure)
+        if (!picture || shown <= 0) continue
         const { width, footX, footY } = figure
         const foot = [x, y, heightAt(x, y)] as const
+        const seen = (row: number, [px, py, pz]: readonly number[]) =>
+          view[row]! * px! + view[row + 1]! * py! + view[row + 2]! * pz! + view[row + 3]!
+        const nearer = Math.min(1, Math.max(width, 2) / Math.hypot(...foot.map((at, axis) => eye[axis]! - at)))
+        const front = foot.map((at, axis) => at + (eye[axis]! - at) * nearer)
+        const depth = seen(8, front) / seen(12, front)
         const corners = [0, 1, 2, 3].flatMap((corner) => {
           const across = ((corner & 1) - footX) * width
           const above = (footY - (corner >> 1)) * width * picture.tall
-          const [px, py, pz] = [0, 1, 2].map((axis) => foot[axis]! + right[axis]! * across + up[axis]! * above)
-          return [0, 4, 8, 12].map(
-            (row) => view[row]! * px! + view[row + 1]! * py! + view[row + 2]! * pz! + view[row + 3]!,
-          )
+          const point = foot.map((at, axis) => at + right[axis]! * across + up[axis]! * above)
+          const w = seen(12, point)
+          return [seen(0, point), seen(4, point), depth * w, w]
         })
         gl.uniformMatrix4fv(cornersAt, false, corners)
-        gl.uniform1i(pictureAt, picture.unit)
+        gl.bindTexture(gl.TEXTURE_2D, picture.texture)
         gl.uniform1f(shownAt, shown)
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       }
       gl.disable(gl.BLEND)
-      gl.enable(gl.DEPTH_TEST)
+      gl.depthMask(true)
       gl.bindVertexArray(null)
     },
   }

@@ -154,33 +154,47 @@ function buildBush(
       const dx = Math.cos(round) * lean
       const dy = Math.sin(round) * lean
       const bright = 0.8 + random() * 0.4
-      blade(mesh, [px, py, foot - 0.05], dx, dy, high, 0.085 + random() * 0.05, round, bright)
+      blade(mesh, [px, py, foot - 0.05], dx, dy, high, 0.085 + random() * 0.05, round, bright, painted)
     }
 }
 
 const ROOT: Color = [16, 74, 44]
 const TIP: Color = [84, 168, 74]
+/** What shades the colours of a picture not at all. */
+const PLAIN = 128
 
-function blade(mesh: Mesh, at: Vec, dx: number, dy: number, high: number, wide: number, round: number, bright: number) {
+function blade(
+  mesh: Mesh,
+  at: Vec,
+  dx: number,
+  dy: number,
+  high: number,
+  wide: number,
+  round: number,
+  bright: number,
+  painted: boolean,
+) {
   const start = mesh.paints.length
   const sx = -Math.sin(round) * wide
   const sy = Math.cos(round) * wide
   for (const share of [0, 0.5, 1]) {
     const bend = share * share
-    const color = shade(
-      [
-        ROOT[0] + (TIP[0] - ROOT[0]) * share,
-        ROOT[1] + (TIP[1] - ROOT[1]) * share,
-        ROOT[2] + (TIP[2] - ROOT[2]) * share,
-      ],
-      bright,
-    )
+    const color = painted
+      ? shade([PLAIN, PLAIN, PLAIN], 0.8 + share * 0.2 + bright * 0.12)
+      : shade(
+          [
+            ROOT[0] + (TIP[0] - ROOT[0]) * share,
+            ROOT[1] + (TIP[1] - ROOT[1]) * share,
+            ROOT[2] + (TIP[2] - ROOT[2]) * share,
+          ],
+          bright,
+        )
+    const paint = painted ? PAINT.PICTURED : PAINT.LEAF
     const middle: Vec = [at[0] + dx * bend, at[1] + dy * bend, at[2] + high * (share - bend * 0.12)]
     const half = share === 1 ? 0 : 1 - share * 0.35
     const normal: Vec = [Math.cos(round) * 0.5, Math.sin(round) * 0.5, 0.75]
-    vertex(mesh, [middle[0] - sx * half, middle[1] - sy * half, middle[2]], normal, { color, paint: PAINT.LEAF })
-    if (half)
-      vertex(mesh, [middle[0] + sx * half, middle[1] + sy * half, middle[2]], normal, { color, paint: PAINT.LEAF })
+    vertex(mesh, [middle[0] - sx * half, middle[1] - sy * half, middle[2]], normal, { color, paint })
+    if (half) vertex(mesh, [middle[0] + sx * half, middle[1] + sy * half, middle[2]], normal, { color, paint })
   }
   mesh.triangles.push(start, start + 1, start + 2, start + 1, start + 3, start + 2, start + 2, start + 3, start + 4)
 }
