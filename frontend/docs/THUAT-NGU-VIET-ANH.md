@@ -253,6 +253,11 @@ Tên chế độ lấy từ dữ liệu nên giữ nguyên; bảng này chỉ d�
 | Tiếng Việt | Tiếng Anh |
 |---|---|
 | Bảng tin | Feed |
+| Đang được nói tới | Talked about |
+| Xem tiếp | Up next |
+| Tự phát | Autoplay |
+| Nhà sáng tạo vừa đăng | New from creators |
+| Trang để theo dõi | Pages to follow |
 | Khám phá | Explore |
 | Trang (của tổ chức, đội, tuyển thủ) | Page |
 | Tổ chức | Organization |
