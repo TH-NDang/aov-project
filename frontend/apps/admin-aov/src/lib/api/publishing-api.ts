@@ -258,6 +258,8 @@ export interface SkinFeatures {
   heroId: string
   skinKey: string
   lines: SkinFeatureLine[]
+  /** The Wiki says the skin has almost no effects instead of its lines, which stay recorded here. */
+  almostNone?: boolean
   version: number
   updatedAt: string
 }
@@ -378,12 +380,13 @@ export function createPublishingApi(request: Request) {
       skinKey: string,
       region: string,
       lines: SkinFeatureLine[],
+      almostNone: boolean,
       expectedVersion: number | null,
     ) =>
       send<SkinFeatures>(
         `/admin/heroes/${heroId}/skin-features/${encodeURIComponent(skinKey)}?region=${region}`,
         "PUT",
-        { lines, expectedVersion },
+        { lines, almostNone, expectedVersion },
       ),
     deleteSkinFeatures: (heroId: string, skinKey: string, region: string, expectedVersion: number) =>
       send<void>(

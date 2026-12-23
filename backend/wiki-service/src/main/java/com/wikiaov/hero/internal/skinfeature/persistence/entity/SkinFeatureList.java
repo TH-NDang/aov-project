@@ -26,7 +26,8 @@ import org.springframework.data.domain.Persistable;
 /**
  * The lines a skin's detail panel lists in one market's client, in the game's order (ADR-064). It follows the game
  * rather than a patch, so editors change it at once, without publishing the hero again. A list with no lines says the
- * game shows no panel for the skin.
+ * game shows no panel for the skin. One marked almost none keeps the game's lines, but readers are told the skin has
+ * almost no effects.
  */
 @Entity
 @Getter
@@ -51,6 +52,9 @@ public class SkinFeatureList implements Persistable<UUID> {
     @Fetch(FetchMode.SUBSELECT)
     private List<SkinFeatureLine> lines = new ArrayList<>();
 
+    @Column(name = "almost_none", nullable = false)
+    private boolean almostNone;
+
     /** Optimistic lock, exposed to clients as {@code version} / {@code expectedVersion}. */
     @Version
     @Column(name = "lock_version", nullable = false)
@@ -72,28 +76,29 @@ public class SkinFeatureList implements Persistable<UUID> {
     private boolean persisted;
 
     public static SkinFeatureList record(UUID heroId, String skinKey, String regionCode, List<SkinFeatureLine> lines,
-            String issuer, String subject, Instant now) {
+            boolean almostNone, String issuer, String subject, Instant now) {
         var list = new SkinFeatureList();
         list.id = UUID.randomUUID();
         list.heroId = heroId;
         list.skinKey = skinKey;
         list.regionCode = regionCode;
         list.createdAt = now;
-        list.rewrite(lines, issuer, subject, now);
+        list.rewrite(lines, almostNone, issuer, subject, now);
         return list;
     }
 
-    /** Replaces every line with these, in this order; the skin and market stay. */
-    public void rewrite(List<SkinFeatureLine> lines, String issuer, String subject, Instant now) {
+    /** Replaces every line with these, in this order, and the mark; the skin and market stay. */
+    public void rewrite(List<SkinFeatureLine> lines, boolean almostNone, String issuer, String subject, Instant now) {
         this.lines = new ArrayList<>(lines);
+        this.almostNone = almostNone;
         updatedAt = now;
         updatedByIssuer = issuer;
         updatedBySubject = subject;
     }
 
-    /** Whether the list already holds exactly these lines, so a repeated import changes nothing. */
-    public boolean says(List<SkinFeatureLine> wanted) {
-        return lines.equals(wanted);
+    /** Whether the list already holds exactly these lines and this mark, so a repeated import changes nothing. */
+    public boolean says(List<SkinFeatureLine> wanted, boolean wantedAlmostNone) {
+        return almostNone == wantedAlmostNone && lines.equals(wanted);
     }
 
     @Override

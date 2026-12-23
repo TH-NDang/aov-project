@@ -480,11 +480,12 @@ export interface SkinFeatureLine {
 
 /**
  * The lines of a hero's skin panels in a market, by skin (ADR-064). A skin without lines was checked and has no panel in
- * the game; one not recorded yet has no entry.
+ * the game; one not recorded yet has no entry. One marked almost none keeps its lines, but a page says it has almost no
+ * effects instead of listing them.
  */
 export interface HeroSkinFeatures {
   region: string
-  skins: { skinKey: string; lines: SkinFeatureLine[] }[]
+  skins: { skinKey: string; lines: SkinFeatureLine[]; almostNone?: boolean }[]
 }
 
 export function heroSkinFeaturesQuery(heroId: string, region: string) {

@@ -36,7 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
  * The lines a skin's detail panel lists in the game, each with its glyph (ADR-064). Like the shop and release dates, it
  * follows the game rather than a patch, so a change applies at once without a draft. The Wiki shows them in the skin
  * card. A list without lines records that the game shows no panel for the skin, which differs from a skin nobody has
- * recorded yet.
+ * recorded yet. A list marked almost none keeps its lines for editors while the Wiki says the skin has almost no effects.
  */
 @Service
 @Transactional(readOnly = true)
@@ -91,7 +91,7 @@ public class SkinFeatures {
         }
 
         var entries = lists.findByHeroIdAndRegionCodeOrderBySkinKey(heroId, region).stream()
-                .map(list -> new SkinFeatureView.PublicSkin(list.getSkinKey(), lines(list)))
+                .map(list -> new SkinFeatureView.PublicSkin(list.getSkinKey(), lines(list), list.isAlmostNone()))
                 .toList();
         return new SkinFeatureView.Public(region, entries);
     }
@@ -102,6 +102,7 @@ public class SkinFeatures {
     public SkinFeatureView.Item save(UUID heroId, String skinKey, String region, SaveFeaturesCommand input) {
         requireRegion(region);
         var lines = lines(input.lines());
+        requireLinesToMark(lines, input.almostNone());
 
         lockHero(heroId);
         requireSkin(heroId, skinKey);
@@ -116,20 +117,22 @@ public class SkinFeatures {
                         "The skin's lines changed. Reload before saving.");
             }
             before = existing.getVersion();
-            existing.rewrite(lines, actor.issuer(), actor.subject(), clock.instant());
+            existing.rewrite(lines, almostNone(lines, input.almostNone(), existing), actor.issuer(), actor.subject(),
+                    clock.instant());
             list = existing;
         } else {
             if (input.expectedVersion() != null) {
                 throw new ApiException(HeroErrorCode.HERO_SKIN_FEATURES_NOT_FOUND,
                         "The skin's lines were removed. Reload before saving.");
             }
-            list = SkinFeatureList.record(heroId, skinKey, region, lines, actor.issuer(), actor.subject(),
-                    clock.instant());
+            list = SkinFeatureList.record(heroId, skinKey, region, lines, almostNone(lines, input.almostNone(), null),
+                    actor.issuer(), actor.subject(), clock.instant());
         }
         var saved = lists.saveAndFlush(list);
 
         audit.record(new AuditEntry(actor, "HERO_SKIN_FEATURES_SAVED", AGGREGATE, heroId, null, before,
-                saved.getVersion(), null, Map.of("region", region, "skinKey", skinKey, "lines", lines.size())));
+                saved.getVersion(), null, Map.of("region", region, "skinKey", skinKey, "lines", lines.size(),
+                        "almostNone", saved.isAlmostNone())));
         return item(saved);
     }
 
@@ -163,10 +166,12 @@ public class SkinFeatures {
     @PreAuthorize("hasAuthority('hero:write')")
     public SkinFeatureView.ImportResult importFeatures(String region, ImportFeaturesCommand input) {
         requireRegion(region);
-        Map<SkinIdentityRow.Key, List<SkinFeatureLine>> wanted = new LinkedHashMap<>();
+        Map<SkinIdentityRow.Key, WantedList> wanted = new LinkedHashMap<>();
         for (var row : input.skins()) {
             var key = new SkinIdentityRow.Key(row.heroId(), row.skinKey().strip());
-            if (wanted.put(key, lines(row.lines())) != null) {
+            var lines = lines(row.lines());
+            requireLinesToMark(lines, row.almostNone());
+            if (wanted.put(key, new WantedList(lines, row.almostNone())) != null) {
                 throw HeroValidation.invalid("Each skin appears once in an import.");
             }
         }
@@ -188,17 +193,18 @@ public class SkinFeatures {
         Map<UUID, Integer> touched = new TreeMap<>();
         for (var entry : wanted.entrySet()) {
             var key = entry.getKey();
-            var lines = entry.getValue();
+            var lines = entry.getValue().lines();
             var existing = recorded.get(key);
+            boolean almostNone = almostNone(lines, entry.getValue().almostNone(), existing);
             if (existing == null) {
-                changed.add(SkinFeatureList.record(key.heroId, key.skinKey, region, lines, actor.issuer(),
+                changed.add(SkinFeatureList.record(key.heroId, key.skinKey, region, lines, almostNone, actor.issuer(),
                         actor.subject(), now));
                 created++;
-            } else if (existing.says(lines)) {
+            } else if (existing.says(lines, almostNone)) {
                 unchanged++;
                 continue;
             } else if (input.replace()) {
-                existing.rewrite(lines, actor.issuer(), actor.subject(), now);
+                existing.rewrite(lines, almostNone, actor.issuer(), actor.subject(), now);
                 changed.add(existing);
                 updated++;
             } else {
@@ -212,6 +218,28 @@ public class SkinFeatures {
         touched.forEach((heroId, count) -> audit.record(new AuditEntry(actor, "HERO_SKIN_FEATURES_IMPORTED",
                 AGGREGATE, heroId, null, null, null, null, Map.of("region", region, "skins", count))));
         return new SkinFeatureView.ImportResult(created, updated, unchanged, skipped);
+    }
+
+    /** What an import asks for one skin: its lines and, unless it leaves the recorded one alone, the mark. */
+    private record WantedList(
+            List<SkinFeatureLine> lines,
+            @Nullable Boolean almostNone
+    ) {
+    }
+
+    /** The mark to store: what was asked, else what was recorded. A skin without lines has none, not almost none. */
+    private static boolean almostNone(List<SkinFeatureLine> lines, @Nullable Boolean asked,
+            @Nullable SkinFeatureList existing) {
+        if (lines.isEmpty()) {
+            return false;
+        }
+        return asked != null ? asked : existing != null && existing.isAlmostNone();
+    }
+
+    private static void requireLinesToMark(List<SkinFeatureLine> lines, @Nullable Boolean almostNone) {
+        if (lines.isEmpty() && Boolean.TRUE.equals(almostNone)) {
+            throw HeroValidation.invalid("A skin without lines has no effects, so it cannot have almost none.");
+        }
     }
 
     /** Lines as stored: words trimmed, inner runs of spaces made one. */
@@ -236,8 +264,8 @@ public class SkinFeatures {
     }
 
     private static SkinFeatureView.Item item(SkinFeatureList list) {
-        return new SkinFeatureView.Item(list.getHeroId(), list.getSkinKey(), lines(list), list.getVersion(),
-                list.getUpdatedAt());
+        return new SkinFeatureView.Item(list.getHeroId(), list.getSkinKey(), lines(list), list.isAlmostNone(),
+                list.getVersion(), list.getUpdatedAt());
     }
 
     /** Lists have no version of the hero's own: writers of one hero wait for each other on the hero row. */

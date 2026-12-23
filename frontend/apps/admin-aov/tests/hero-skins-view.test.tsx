@@ -153,7 +153,7 @@ async function view(
     if (featurePath && init?.method === "PUT") {
       const body = JSON.parse(String(init.body)) as Record<string, unknown>
       saves.push({ path, body })
-      const saved = { heroId: "hero-1", skinKey: featurePath[1], lines: body.lines, version: 3 } as SkinFeatures
+      const saved = { heroId: "hero-1", skinKey: featurePath[1], ...body, version: 3 } as SkinFeatures
       features = { ...features, skins: [...features.skins.filter((row) => row.skinKey !== featurePath[1]), saved] }
       return Response.json(saved)
     }
@@ -563,6 +563,7 @@ test("a skin's game lines show with their glyphs and are saved as one list in th
           { kind: "SKILL", text: "Âm hiệu rõ ràng" },
           { kind: "SKILL", text: "Hiệu ứng chiêu thức hoa lệ" },
         ],
+        almostNone: false,
         expectedVersion: 2,
       },
     })
@@ -570,6 +571,33 @@ test("a skin's game lines show with their glyphs and are saved as one list in th
     await ui.click(ui.button("Trang phục sau"))
     await ui.waitFor(() => ui.heading() === "Trang phục B")
     assert.ok(!ui.document.body.textContent?.includes("Thần binh xuất thế"))
+  } finally {
+    await ui.close()
+  }
+})
+
+test("a skin marked as having almost no effects says so and keeps the game's lines", async () => {
+  const ui = await view()
+  try {
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Thần binh xuất thế"))
+    await ui.click(ui.button("Chỉnh sửa hiệu ứng trong game"))
+    await ui.click(ui.document.querySelectorAll('form[aria-label="Hiệu ứng trong game"] [role="checkbox"]')[1]!)
+    await ui.click(ui.button("Lưu"))
+    await ui.waitFor(() => ui.saves.some((save) => save.path.includes("/skin-features/")))
+    assert.deepEqual(ui.saves.at(-1), {
+      path: "/admin/heroes/hero-1/skin-features/a?region=VN",
+      body: {
+        lines: [
+          { kind: "LOOK", text: "Thần binh xuất thế" },
+          { kind: "SKILL", text: "Hiệu ứng chiêu thức hoa lệ" },
+        ],
+        almostNone: true,
+        expectedVersion: 2,
+      },
+    })
+
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Gần như không có hiệu ứng."))
+    assert.ok(ui.document.body.textContent?.includes("Thần binh xuất thế"))
   } finally {
     await ui.close()
   }
@@ -585,7 +613,7 @@ test("a skin the game shows without a panel is saved with no lines and reads apa
     await ui.waitFor(() => ui.saves.some((save) => save.path.includes("/skin-features/")))
     assert.deepEqual(ui.saves.at(-1), {
       path: "/admin/heroes/hero-1/skin-features/b?region=VN",
-      body: { lines: [], expectedVersion: null },
+      body: { lines: [], almostNone: false, expectedVersion: null },
     })
 
     await ui.waitFor(() => !!ui.document.body.textContent?.includes("Không có hiệu ứng."))

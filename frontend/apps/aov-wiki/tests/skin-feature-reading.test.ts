@@ -7,6 +7,7 @@ const features = {
   skins: [
     { skinKey: "tel-annas-meo-sieu-dang-yeu-1", lines: [{ kind: "SKILL", text: "Hiệu ứng chiêu tuyệt vời" }] },
     { skinKey: "tel-annas-co-giao-1", lines: [] },
+    { skinKey: "krixi-than-thoai-hy-lap-1", lines: [{ kind: "LOOK", text: "Bảo Bình trí tuệ" }], almostNone: true },
   ],
 }
 
@@ -15,6 +16,10 @@ test("a skin with lines is read with them", () => {
     state: "listed",
     lines: [{ kind: "SKILL", text: "Hiệu ứng chiêu tuyệt vời" }],
   })
+})
+
+test("a skin marked as having almost no effects is read without its lines", () => {
+  assert.deepEqual(skinFeatureReading(features, "krixi-than-thoai-hy-lap-1"), { state: "almost-none" })
 })
 
 test("a skin the game shows without a panel differs from one nobody has recorded", () => {
