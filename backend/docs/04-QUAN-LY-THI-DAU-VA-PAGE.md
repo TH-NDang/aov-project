@@ -1275,8 +1275,11 @@ góp từ 0 đến 1:
 
 `due` cho biết mỗi phần được tính trên bao nhiêu ván: các ván đã ghi và các ván chỉ có trong tỷ số, trừ những ván không bị
 đòi phần đó. Phần trăm của một phần là tổng đã có chia `due`; phần không còn ván nào phải ghi thì không có phần trăm. "Tất
-cả" là trung bình các phần, trừ bảng ngọc vì ít nguồn chiếu. Giải trước 2021 không tính phụ trợ, phù hiệu, bảng ngọc và
-trang bị. `changed` là ván ghi lại sau khi xuất bản hơn 2 giây. Những gì mỗi ván đã có được lưu sẵn trong cột sinh ra
+cả" là trung bình các phần còn được tính. Giải trước 2021 không tính phụ trợ, phù hiệu, bảng ngọc và trang bị. Bảng ngọc chỉ
+được đòi ở giải có ít nhất một ván đã đọc được bảng ngọc (`PARTIAL` hay `KNOWN`): chủ dự án lưu ý ngày 23/12/2026 rằng
+phát sóng chỉ hiện chi tiết bảng ngọc từ 2026 và chỉ ở một số giải, nên giải không hiện thì bảng ngọc không có phần trăm
+thay vì 0% (V054). Ghế ghi `NOT_SHOWN` (phát sóng không hiện) vẫn tính là đã ghi. Phù hiệu chỉ có phù hiệu chính cấp 3
+(`PARTIAL`) đã tính đủ ghế đó, vì đa số phát sóng chỉ hiện phù hiệu chính. `changed` là ván ghi lại sau khi xuất bản hơn 2 giây. Những gì mỗi ván đã có được lưu sẵn trong cột sinh ra
 `recorded_seats` (V053, thay `recorded_parts` của V050), nên máy chủ đếm mà không mở nội dung ván nào. Admin vẫn đọc riêng
 và không chờ nó mới hiện bảng.
 
@@ -2162,6 +2165,10 @@ phù hiệu, bảng ngọc, trang bị, rồi 1 hay 0 cho đội thắng, thời
 thay vì mở nội dung jsonb của mọi ván; số lượt cấm phải có tùy năm của giải và trận nên câu truy vấn mới tính. V053 bỏ cột
 `recorded_parts` và hàm `game_recorded_parts` của V050 (chỉ ghi phần đã đủ, không còn gì đọc). Đổi cách tính một phần thì
 đổi hàm và tính lại cột bằng `ALTER TABLE ... ALTER COLUMN recorded_seats SET EXPRESSION` trong một migration mới.
+
+V054 thêm số thứ mười ba vào `recorded_seats`: số ghế có bảng ngọc mà phát sóng đã hiện (`PARTIAL` hay `KNOWN`), để
+`GET /admin/tournaments/recording` chỉ đòi bảng ngọc ở giải có ván như vậy (`due.arcana` là 0 ở giải khác). Hàm được
+thay và cột được tính lại cho mọi ván.
 
 V049 phục vụ "Khu vực đội và suất dự giải quốc tế" (ADR-051): hai cột sinh ra của `tournament.competition_plan`,
 `source_ids` (bản nháp) và `published_source_ids` (bản công bố), kiểu uuid[], là các giải mà `berths` và
