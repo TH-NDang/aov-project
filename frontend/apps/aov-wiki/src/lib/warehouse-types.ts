@@ -9,6 +9,7 @@ export type PublishedWarehouseRecord = {
 }[WarehouseKind]
 
 import type { HeroMedia } from "./hero-api"
+import type { CatalogBadgeKind } from "@aov/ui/lib/warehouse-content"
 
 export type WarehouseKind = "items" | "enchantments" | "arcana" | "spells"
 
@@ -80,6 +81,8 @@ export interface WarehouseEntry<C extends WarehouseContent = WarehouseContent> {
   media?: Record<string, HeroMedia>
   /** The patch that took the entry out of the game (ADR-065); absent for everything still in it. */
   removedIn?: { patchVariantId: string; patchCode: string | null }
+  /** What the version on screen did to the entry, set by the page that reads that version's changes. */
+  changeKinds?: CatalogBadgeKind[]
 }
 
 export interface WarehouseGroup {
