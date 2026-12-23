@@ -40,8 +40,8 @@ export function EntryTabs({
             size="sm"
             className={cn(
               // One height at every width: the icon beside the label, the chosen tab underlined in the accent.
-              "relative h-12 shrink-0 gap-1.5 rounded-b-none border-b-2 px-2.5",
-              selected ? "border-primary text-primary" : "border-transparent text-muted-foreground",
+              "h-12 shrink-0 gap-1.5 rounded-b-none px-2.5",
+              selected ? "tab-line text-primary" : "text-muted-foreground",
             )}
             onClick={() => onView(key)}
           >

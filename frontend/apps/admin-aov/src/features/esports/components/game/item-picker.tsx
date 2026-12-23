@@ -464,8 +464,8 @@ function ShopTabs({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onTab(entry.code)}
               className={cn(
-                "flex shrink-0 grow basis-auto flex-col items-center gap-1 border-b-2 border-transparent px-1.5 pt-2 pb-1.5 text-xs leading-none font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-                on && "border-foreground text-foreground",
+                "flex shrink-0 grow basis-auto flex-col items-center gap-1 px-1.5 py-2 text-xs leading-none font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                on && "tab-line text-foreground",
               )}
             >
               {entry.iconUrl ? (
