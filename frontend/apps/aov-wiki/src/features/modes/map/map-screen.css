@@ -47,6 +47,11 @@
     --board-height: max(420px, min(64vw, 820px, calc(100dvh - 268px)) - var(--waves-height));
   }
 }
+@media (min-width: 900px) and (max-width: 1279.98px) {
+  .wiki-map-stage[data-waves] {
+    --waves-height: 74px;
+  }
+}
 
 /* ---------- How the board is drawn, at the end of the page's name; and the words of an open mark ---------- */
 .wiki-map-looks {

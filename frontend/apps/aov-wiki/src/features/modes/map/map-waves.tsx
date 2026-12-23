@@ -195,11 +195,7 @@ function Outcome({ battle: { lanes, fallen }, seconds }: Pick<WavesProps, "battl
   if (!won.length) return text("Bấm vào trụ để phá", "Press a tower to break it")
   return won.map(({ side, common, enhanced }) => (
     <span key={side}>
-      <strong>
-        {side === "BLUE"
-          ? text("Phe xanh mỗi đợt có", "Each blue wave has")
-          : text("Phe đỏ mỗi đợt có", "Each red wave has")}
-      </strong>{" "}
+      <strong>{side === "BLUE" ? text("Đợt xanh có", "A blue wave has") : text("Đợt đỏ có", "A red wave has")}</strong>{" "}
       {[
         common && text(`${common} siêu cấp`, `${common} super`),
         enhanced && text(`${enhanced} cường hóa`, `${enhanced} enhanced`),

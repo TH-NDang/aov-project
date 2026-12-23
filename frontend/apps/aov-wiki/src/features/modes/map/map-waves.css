@@ -1,5 +1,5 @@
 /*
- * The soldiers under the line of the match (map-waves.tsx): one row on wide screens, for which the board gives up as much
+ * The soldiers under the line of the match (map-waves.tsx): a row or two on wide screens, for which the board gives up as much
  * of its height (map-screen.css). Phones add a line for each lane, its towers as hexagons, a cross where the two sides
  * meet and under it what each side sends.
  */
@@ -208,7 +208,7 @@
   .wiki-map-waves {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 24px;
+    gap: 4px 20px;
     align-items: center;
     min-height: var(--waves-height);
     padding: 6px 16px;
@@ -219,6 +219,14 @@
   }
   .wiki-map-waves p {
     margin-left: auto;
+  }
+}
+/* No room for all of it in one row: what comes of it has a second one, also while it is only a hint. */
+@media (min-width: 900px) and (max-width: 1279.98px) {
+  .wiki-map-waves p {
+    display: flex;
+    flex-basis: 100%;
+    gap: 16px;
   }
 }
 @media (max-width: 899.98px) {

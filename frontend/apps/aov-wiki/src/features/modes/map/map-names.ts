@@ -83,6 +83,13 @@ export function placeNames(
     return element && element.offsetWidth > 0 ? { width: element.offsetWidth, height: element.offsetHeight } : null
   }
   const board = { x: 0, y: 0, width, height }
+  // The buttons of the view lie over a corner of the board on wide screens and under it on a phone.
+  const tools = [...(field.parentElement?.querySelectorAll(":scope > .wiki-map-tools") ?? [])].map((element): Box => {
+    const [on, own] = [field.getBoundingClientRect(), element.getBoundingClientRect()]
+    return { x: own.x - on.x, y: own.y - on.y, width: own.width, height: own.height }
+  })
+  const reaches = (right: number, y: number) =>
+    right > width || tools.some((box) => right > box.x && y > box.y && y < box.y + box.height)
 
   const shares: typeof FACE = figures ? FACE_GIANTS : FACE
   const faces = new Map<string, { centre: Point; size: number }>()
@@ -94,7 +101,7 @@ export function placeNames(
       size: face * (shares[marker.object.category] ?? 1),
     })
   }
-  const obstacles = [...faces.values()].map(({ centre, size: side }) => square(centre, side))
+  const obstacles = [...faces.values()].map(({ centre, size: side }) => square(centre, side)).concat(tools)
   if (figures)
     for (const { ref, object, spot } of markers) {
       const icon = faces.get(ref)
@@ -119,12 +126,20 @@ export function placeNames(
     const measured = size(id)
     const ring = rings[index]!
     return measured
-      ? [{ kind: "callout", id, ...ring, leftward: ring.centre.x + ring.radius + measured.width > width, ...measured }]
+      ? [
+          {
+            kind: "callout",
+            id,
+            ...ring,
+            leftward: reaches(ring.centre.x + ring.radius + measured.width, ring.centre.y),
+            ...measured,
+          },
+        ]
       : []
   })
   const noted = placeLabels(
     board,
-    rings.map(({ centre, radius }) => square(centre, radius * 2)),
+    rings.map(({ centre, radius }) => square(centre, radius * 2)).concat(tools),
     notes,
     1,
   )
