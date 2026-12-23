@@ -30,13 +30,39 @@ async function readPicture(code: string, assetId: string, signal: AbortSignal) {
     : picture
 }
 
-/** Loads what a look needs and sets it up on the canvas; null when this browser cannot draw it. */
+/** The foot of a painted building in the heights of a relief, in percent of the map. */
+const FEET: Partial<Record<string, number>> = { TOWER: 1.3, BASE: 3.6 }
+
+/** The ground of the game without what stands on it; null when the map has no such pictures. */
+async function readBare(code: string, content: MapContent, signal: AbortSignal) {
+  const { relief } = content
+  const ids = relief?.pictures.slice(0, 2).flatMap(({ bareAssetId }) => bareAssetId ?? []) ?? []
+  if (!relief || !ids.length || ids.length < Math.min(2, relief.pictures.length)) return null
+  const [{ buildGround, levelled, readHeights }, ...pictures] = await Promise.all([
+    import("./relief-ground"),
+    ...ids.map((id) => readPicture(code, id, signal)),
+  ])
+  const painted = readHeights(relief)
+  if (!painted) return null
+  const feet = content.objects.flatMap(({ glyph, positions }) => {
+    const wide = FEET[glyph ?? ""]
+    return wide ? positions.map(({ x, y }) => ({ x, y, wide })) : []
+  })
+  const heights = levelled(painted, feet)
+  return { relief, heights, ground: buildGround(heights, relief.pictures[0]!.camera), pictures }
+}
+
+/**
+ * Loads what a look needs and sets it up on the canvas; null when this browser cannot draw it. `changed` hears that a
+ * picture which was still on its way has come, so the board draws again.
+ */
 export async function loadRelief(
   look: MapLook,
   canvas: HTMLCanvasElement,
   code: string,
   content: MapContent,
   signal: AbortSignal,
+  changed: () => void,
 ): Promise<ReliefRenderer | null> {
   if (look === "photo" && content.relief) {
     const { relief } = content
@@ -47,14 +73,18 @@ export async function loadRelief(
     ])
     const heights = readHeights(relief)
     if (!heights || signal.aborted) return null
-    return createPhotoRenderer(canvas, relief, buildGround(heights, relief.pictures[0]!.camera), pictures)
+    const ground = buildGround(heights, relief.pictures[0]!.camera)
+    const readFigure = (assetId: string) => readPicture(code, assetId, signal)
+    return createPhotoRenderer(canvas, relief, heights, ground, pictures, readFigure, changed)
   }
   if (look === "model") {
-    const [{ createModelRenderer }, model] = await Promise.all([
+    const [{ createModelRenderer }, { loadModel }, bare] = await Promise.all([
       import("./model/model-gl"),
-      import("./model/load-model").then(({ loadModel }) => loadModel(content, signal)),
+      import("./model/load-model"),
+      readBare(code, content, signal).catch(() => null),
     ])
-    return model && !signal.aborted ? createModelRenderer(canvas, content, model) : null
+    const model = await loadModel(content, bare?.heights ?? null, signal)
+    return model && !signal.aborted ? createModelRenderer(canvas, content, model, bare) : null
   }
   return null
 }

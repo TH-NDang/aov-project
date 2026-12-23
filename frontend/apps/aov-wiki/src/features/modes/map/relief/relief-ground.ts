@@ -40,6 +40,23 @@ export function heightAt({ size, margin, values }: Heights, x: number, y: number
   return above * (1 - v) + below * v
 }
 
+/**
+ * The heights without what stands on the map: a painted tower rises from the ground so its picture does too, but under a
+ * tower of its own the ground lies flat. `spots` are the feet, each as far as `wide` reaches.
+ */
+export function levelled(heights: Heights, spots: readonly { x: number; y: number; wide: number }[]): Heights {
+  const { size, margin } = heights
+  const step = (100 + 2 * margin) / size
+  const values = heights.values.slice()
+  const index = (value: number) => Math.min(size - 1, Math.max(0, Math.round((value + margin) / step - 0.5)))
+  for (const { x, y, wide } of spots)
+    for (let row = index(y - wide); row <= index(y + wide); row++)
+      for (let column = index(x - wide); column <= index(x + wide); column++)
+        if (Math.hypot((column + 0.5) * step - margin - x, (row + 0.5) * step - margin - y) <= wide)
+          values[row * size + column] = Math.min(values[row * size + column]!, 0)
+  return { ...heights, values }
+}
+
 export interface Ground {
   /** x, y and height of every point. */
   points: Float32Array

@@ -123,7 +123,11 @@ test("the photographed ground is a file and a picture for each camera, saved wit
   await click(button("Lưu nháp"))
   await waitFor(() => calls().some((call) => call.startsWith("PUT /5v5/map")), "The draft is sent")
 
-  assert.deepEqual(map().relief, { ...relief, pictures: [{ assetId: "new-art", camera }] })
+  assert.deepEqual(map().relief, {
+    ...relief,
+    pictures: [{ assetId: "new-art", bareAssetId: null, camera }],
+    figures: [],
+  })
 })
 
 test("someone who may only read opens every entry but cannot change one", async () => {

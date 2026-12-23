@@ -133,7 +133,7 @@ function BattleMap({
             onRemove={change && (() => change({ backgroundAssetId: null }))}
           />
           <MapReliefPart
-            relief={content.relief}
+            content={content}
             image={pictureOf}
             upload={(file, label) => section.upload(file, "GAME_MODE_ART", label)}
             onChange={change && ((relief) => change({ relief }))}

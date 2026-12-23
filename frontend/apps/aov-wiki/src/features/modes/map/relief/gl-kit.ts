@@ -1,5 +1,13 @@
 // The few steps of WebGL2 both looks of the relief map share: programs, vertex data and pictures.
 
+/** A big monster where the board has it stand: which one, where, and how much of it shows from 0 to 1. */
+export interface StandingFigure {
+  code: string
+  x: number
+  y: number
+  shown: number
+}
+
 export interface ReliefRenderer {
   /** How far the ground runs past the map, in percent of it; what is laid over it covers that too. */
   margin: number
@@ -7,6 +15,9 @@ export interface ReliefRenderer {
   draw: (view: readonly number[], behind: number) => void
   /** Lays a picture of lit lanes and areas over the ground, or takes it away. */
   light: (picture: HTMLCanvasElement | null) => void
+  /** Puts the big monsters of a time of the match in their places; the next drawing shows them. */
+  stand: (figures: readonly StandingFigure[]) => void
+
   /** The map from straight above as a picture of its own, for the small map. */
   plan: (view: readonly number[], side: number) => string | null
   dispose: () => void
@@ -52,6 +63,10 @@ export function attribute(
   gl.enableVertexAttribArray(at)
   gl.vertexAttribPointer(at, width, bytes ? gl.UNSIGNED_BYTE : gl.FLOAT, bytes, 0, 0)
 }
+
+/** A 3 by 4 camera, row by row, in the column order the graphics card reads. */
+export const columns = (camera: readonly number[]) =>
+  [0, 1, 2, 3].flatMap((column) => [camera[column]!, camera[4 + column]!, camera[8 + column]!])
 
 /** A picture on the graphics card, sharp at a slant and calm when small. */
 export function pictureTexture(gl: WebGL2RenderingContext, unit: number, picture: TexImageSource | null) {

@@ -1,18 +1,31 @@
-import type { MapContent } from "@aov/ui/lib/battle-map"
+import type { MapContent, MapRelief } from "@aov/ui/lib/battle-map"
 import {
+  attribute,
   buildProgram,
+  columns,
   fillTexture,
   openCanvas,
   pictureTexture,
   release,
   snapshot,
   type ReliefRenderer,
+  type StandingFigure,
 } from "../gl-kit"
+import { heightAt, type Ground, type Heights } from "../relief-ground"
 import { eyeOf, type Matrix } from "../relief-view"
-import { MARGIN } from "./fields"
-import type { Model } from "./build-model"
+import { groundHeight, MARGIN, readField } from "./fields"
+import type { Model, Things } from "./build-model"
 import { unit, type Vec } from "./mesh"
-import { LAND_FRAGMENT, LAND_VERTEX, SHADOW_FRAGMENT, SHADOW_VERTEX, THING_FRAGMENT, THING_VERTEX } from "./shaders"
+import {
+  LAND_FRAGMENT,
+  LAND_VERTEX,
+  PICTURED_FRAGMENT,
+  PICTURED_VERTEX,
+  SHADOW_FRAGMENT,
+  SHADOW_VERTEX,
+  THING_FRAGMENT,
+  THING_VERTEX,
+} from "./shaders"
 
 /** The sun stands over the left edge of the map, so shadows fall to the right as they do in the game. */
 const SUN: Vec = unit([-0.62, 0.16, 0.92])
@@ -38,15 +51,31 @@ function sunMatrix(): Matrix {
   return [...row(right, 1 / reach), ...row(up, 1 / reach), ...row(SUN, -1 / 70), 0, 0, 0, 1]
 }
 
-/** The look drawn by ourselves: ground, stones, grass, buildings and creatures as one lit model. */
+/** The ground of a map that has pictures of it with nothing standing on it, and those pictures. */
+export interface Pictured {
+  relief: MapRelief
+  heights: Heights
+  ground: Ground
+
+  pictures: readonly TexImageSource[]
+}
+
+/**
+ * The look drawn by ourselves: buildings and creatures as one lit model. They stand on the game's own ground where the
+ * map has bare pictures of it, else on ground, stones and grass drawn from its outlines.
+ */
 export function createModelRenderer(
   canvas: HTMLCanvasElement,
   content: MapContent,
-  { fields, land, things }: Model,
+  { drawn, things, giants }: Model,
+  pictured?: Pictured | null,
 ): ReliefRenderer | null {
   const gl = openCanvas(canvas)
   if (!gl) return null
-  const landProgram = buildProgram(gl, LAND_VERTEX, LAND_FRAGMENT)
+  const landProgram = pictured
+    ? buildProgram(gl, PICTURED_VERTEX, PICTURED_FRAGMENT)
+    : buildProgram(gl, LAND_VERTEX, LAND_FRAGMENT)
+  const margin = pictured?.relief.margin ?? MARGIN
   const thingProgram = buildProgram(gl, THING_VERTEX, THING_FRAGMENT)
   const shadowProgram = buildProgram(gl, SHADOW_VERTEX, SHADOW_FRAGMENT)
   if (!landProgram || !thingProgram || !shadowProgram) return null
@@ -64,8 +93,10 @@ export function createModelRenderer(
   // The ground, with a flat sheet of water as its last four points.
   const landArray = gl.createVertexArray()
   gl.bindVertexArray(landArray)
-  buffer(gl.ARRAY_BUFFER, land.points)
-  point(landProgram, "point", 3, gl.FLOAT, 0, 0)
+  const land = pictured?.ground ?? drawn?.land
+  if (!land) return null
+  attribute(gl, landProgram, "point", land.points, 3)
+  if (pictured) attribute(gl, landProgram, "hidden", pictured.ground.hidden, 1)
   buffer(gl.ELEMENT_ARRAY_BUFFER, land.triangles)
   const waterArray = gl.createVertexArray()
   gl.bindVertexArray(waterArray)
@@ -75,35 +106,55 @@ export function createModelRenderer(
     new Float32Array([-MARGIN, -MARGIN, WATER, far, -MARGIN, WATER, -MARGIN, far, WATER, far, far, WATER]),
   )
   point(landProgram, "point", 3, gl.FLOAT, 0, 0)
-  // Everything that stands on it: place, normal with the kind of paint, colour with its glow; 20 bytes a point.
-  const thingArray = gl.createVertexArray()
-  gl.bindVertexArray(thingArray)
-  buffer(gl.ARRAY_BUFFER, new Uint8Array(things.points))
-  point(thingProgram, "point", 3, gl.FLOAT, 20, 0)
-  point(thingProgram, "normal", 4, gl.BYTE, 20, 12)
-  point(thingProgram, "paint", 4, gl.UNSIGNED_BYTE, 20, 16)
-  buffer(gl.ELEMENT_ARRAY_BUFFER, things.triangles)
-  const shadowArray = gl.createVertexArray()
-  const thingPoints = gl.createBuffer()
-  gl.bindVertexArray(shadowArray)
-  gl.bindBuffer(gl.ARRAY_BUFFER, thingPoints)
-  gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(things.points), gl.STATIC_DRAW)
-  point(shadowProgram, "point", 3, gl.FLOAT, 20, 0)
-  buffer(gl.ELEMENT_ARRAY_BUFFER, things.triangles)
+  // Everything that stands on it: place, normal with the kind of paint, colour with its glow; 20 bytes a point. The
+  // second array reads only the places, for the shadow the figures throw.
+  const upload = ({ points, triangles }: Things) => {
+    const [corners, order] = [gl.createBuffer(), gl.createBuffer()]
+    const [lit, dark] = [gl.createVertexArray(), gl.createVertexArray()]
+    gl.bindVertexArray(lit)
+    gl.bindBuffer(gl.ARRAY_BUFFER, corners)
+    gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(points), gl.STATIC_DRAW)
+    point(thingProgram, "point", 3, gl.FLOAT, 20, 0)
+    point(thingProgram, "normal", 4, gl.BYTE, 20, 12)
+    point(thingProgram, "paint", 4, gl.UNSIGNED_BYTE, 20, 16)
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, order)
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, triangles, gl.STATIC_DRAW)
+    gl.bindVertexArray(dark)
+    gl.bindBuffer(gl.ARRAY_BUFFER, corners)
+    point(shadowProgram, "point", 3, gl.FLOAT, 20, 0)
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, order)
+    return { lit, dark, count: triangles.length }
+  }
+  const fixed = upload(things)
+  const monsters = new Map(giants.map((giant) => [giant.code, upload(giant.things)]))
+  const footOf = ({ x, y }: StandingFigure): Vec => {
+    const high = pictured
+      ? heightAt(pictured.heights, x, y)
+      : drawn
+        ? groundHeight(readField(drawn.fields, "ground", 0, x, y))
+        : 0
+    return [x, y, Math.max(-0.25, high)]
+  }
 
-  const field = (unitAt: number, values: Float32Array) => {
+  const field = (unitAt: number, size: number, values: Float32Array) => {
     gl.activeTexture(gl.TEXTURE0 + unitAt)
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, fields.size, fields.size, 0, gl.RGBA, gl.FLOAT, values)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, size, size, 0, gl.RGBA, gl.FLOAT, values)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
   }
-  field(0, fields.ground)
-  field(1, fields.places)
+  if (pictured) {
+    pictureTexture(gl, 0, pictured.pictures[0]!)
+    pictureTexture(gl, 1, pictured.pictures[1] ?? pictured.pictures[0]!)
+  } else if (drawn) {
+    field(0, drawn.fields.size, drawn.fields.ground)
+    field(1, drawn.fields.size, drawn.fields.places)
+  }
   const lit = pictureTexture(gl, 2, null)
 
-  // The shadows never move, so they are drawn once.
+  // The shadows are drawn again only when another monster comes to stand.
+
   const fromSun = sunMatrix()
   const side = Math.min(SHADOW_SIDE, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number)
   gl.activeTexture(gl.TEXTURE3)
@@ -116,18 +167,37 @@ export function createModelRenderer(
   const frame = gl.createFramebuffer()
   gl.bindFramebuffer(gl.FRAMEBUFFER, frame)
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadows, 0)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
   gl.enable(gl.DEPTH_TEST)
-  gl.viewport(0, 0, side, side)
-  gl.clear(gl.DEPTH_BUFFER_BIT)
   gl.useProgram(shadowProgram)
   gl.uniformMatrix4fv(gl.getUniformLocation(shadowProgram, "fromSun"), true, fromSun as number[])
-  gl.enable(gl.POLYGON_OFFSET_FILL)
-  gl.polygonOffset(1.5, 3)
-  gl.drawElements(gl.TRIANGLES, things.triangles.length, gl.UNSIGNED_INT, 0)
-  gl.disable(gl.POLYGON_OFFSET_FILL)
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-  gl.deleteFramebuffer(frame)
-  gl.deleteBuffer(thingPoints)
+  const shadowFoot = gl.getUniformLocation(shadowProgram, "foot")
+  let standing: readonly StandingFigure[] = []
+  let cast: string | null = null
+  const castShadows = () => {
+    const throwing = standing.filter(({ shown }) => shown > 0.3)
+    const now = throwing.map(({ code, x, y }) => `${code} ${x} ${y}`).join()
+    if (now === cast) return
+    cast = now
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame)
+    gl.viewport(0, 0, side, side)
+    gl.clear(gl.DEPTH_BUFFER_BIT)
+    gl.useProgram(shadowProgram)
+    gl.enable(gl.POLYGON_OFFSET_FILL)
+    gl.polygonOffset(1.5, 3)
+    gl.uniform3f(shadowFoot, 0, 0, 0)
+    gl.bindVertexArray(fixed.dark)
+    gl.drawElements(gl.TRIANGLES, fixed.count, gl.UNSIGNED_INT, 0)
+    for (const figure of throwing) {
+      const monster = monsters.get(figure.code)
+      if (!monster) continue
+      gl.uniform3fv(shadowFoot, footOf(figure))
+      gl.bindVertexArray(monster.dark)
+      gl.drawElements(gl.TRIANGLES, monster.count, gl.UNSIGNED_INT, 0)
+    }
+    gl.disable(gl.POLYGON_OFFSET_FILL)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  }
 
   const uniforms = new Map<string, WebGLUniformLocation | null>()
   const at = (program: WebGLProgram, name: string) => {
@@ -142,10 +212,15 @@ export function createModelRenderer(
     gl.uniform1i(at(program, "shadows"), 3)
   }
   gl.useProgram(landProgram)
-  gl.uniform1i(at(landProgram, "ground"), 0)
-  gl.uniform1i(at(landProgram, "places"), 1)
+  gl.uniform1i(at(landProgram, pictured ? "firstPicture" : "ground"), 0)
+  gl.uniform1i(at(landProgram, pictured ? "secondPicture" : "places"), 1)
   gl.uniform1i(at(landProgram, "lit"), 2)
-  gl.uniform1f(at(landProgram, "margin"), MARGIN)
+  gl.uniform1f(at(landProgram, "margin"), margin)
+  if (pictured) {
+    const [first, second = first] = pictured.relief.pictures
+    gl.uniformMatrix4x3fv(at(landProgram, "first"), false, columns(first!.camera))
+    gl.uniformMatrix4x3fv(at(landProgram, "second"), false, columns(second!.camera))
+  }
   const base = (color: "BLUE" | "RED") =>
     content.objects.find((object) => object.glyph === "BASE")?.positions.find((spot) => spot.side === color)
   const [blue, red] = [base("BLUE"), base("RED")]
@@ -153,7 +228,31 @@ export function createModelRenderer(
   gl.clearColor(0, 0, 0, 0)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
-  const paint = (view: Matrix, fade: number) => {
+  const drawMonster = (figure: StandingFigure) => {
+    const monster = monsters.get(figure.code)
+    if (!monster) return
+    gl.uniform3fv(at(thingProgram, "foot"), footOf(figure))
+    gl.bindVertexArray(monster.lit)
+    gl.drawElements(gl.TRIANGLES, monster.count, gl.UNSIGNED_INT, 0)
+  }
+  /** A monster that is not there for certain lets the ground through, but never its own far side. */
+  const drawFaint = (figure: StandingFigure) => {
+    gl.useProgram(thingProgram)
+    gl.colorMask(false, false, false, false)
+    drawMonster(figure)
+    gl.colorMask(true, true, true, true)
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA)
+    gl.blendColor(0, 0, 0, figure.shown)
+    gl.depthFunc(gl.LEQUAL)
+    drawMonster(figure)
+    gl.depthFunc(gl.LESS)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    gl.disable(gl.BLEND)
+  }
+
+  const paint = (view: Matrix, behind: number, fade: number, figures: readonly StandingFigure[]) => {
+    castShadows()
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     // What stands on the ground first: the ground behind it then costs nothing.
@@ -161,25 +260,34 @@ export function createModelRenderer(
     gl.uniformMatrix4fv(at(thingProgram, "view"), true, view as number[])
     gl.uniform3fv(at(thingProgram, "eye"), eyeOf(view))
     gl.uniform1f(at(thingProgram, "fade"), fade)
-    gl.bindVertexArray(thingArray)
-    gl.drawElements(gl.TRIANGLES, things.triangles.length, gl.UNSIGNED_INT, 0)
+    gl.uniform3f(at(thingProgram, "foot"), 0, 0, 0)
+    gl.bindVertexArray(fixed.lit)
+    gl.drawElements(gl.TRIANGLES, fixed.count, gl.UNSIGNED_INT, 0)
+    for (const figure of figures) if (figure.shown >= 1) drawMonster(figure)
     gl.useProgram(landProgram)
     gl.uniformMatrix4fv(at(landProgram, "view"), true, view as number[])
     gl.uniform1f(at(landProgram, "fade"), fade)
+    gl.uniform1f(at(landProgram, "behind"), behind)
     gl.uniform1i(at(landProgram, "water"), 0)
     gl.bindVertexArray(landArray)
     gl.drawElements(gl.TRIANGLES, land.triangles.length, gl.UNSIGNED_INT, 0)
-    gl.enable(gl.BLEND)
-    gl.uniform1i(at(landProgram, "water"), 1)
-    gl.bindVertexArray(waterArray)
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-    gl.disable(gl.BLEND)
+    if (!pictured) {
+      gl.enable(gl.BLEND)
+      gl.uniform1i(at(landProgram, "water"), 1)
+      gl.bindVertexArray(waterArray)
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      gl.disable(gl.BLEND)
+    }
+    for (const figure of figures) if (figure.shown > 0 && figure.shown < 1) drawFaint(figure)
   }
   return {
-    margin: MARGIN,
-    draw: (view) => paint(view, MARGIN * 0.86),
+    margin,
+    draw: (view, behind) => paint(view, behind, margin * (pictured ? 0.55 : 0.86), standing),
+    stand: (figures) => {
+      standing = figures
+    },
     light: (picture) => lit && fillTexture(gl, 2, lit, picture),
-    plan: (view, size) => snapshot(canvas, size, () => paint(view, MARGIN)),
+    plan: (view, size) => snapshot(canvas, size, () => paint(view, 0, margin, [])),
     dispose: () => release(gl),
   }
 }

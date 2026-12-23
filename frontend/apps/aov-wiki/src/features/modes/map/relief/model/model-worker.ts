@@ -1,19 +1,17 @@
 // Builds the 3D model away from the page, so the page keeps scrolling while the stones are cut.
 
 import type { MapContent } from "@aov/ui/lib/battle-map"
+import type { Heights } from "../relief-ground"
 import { buildModel } from "./build-model"
 
-self.onmessage = ({ data }: MessageEvent<MapContent>) => {
-  const model = buildModel(data)
-  const { fields, land, things } = model
+self.onmessage = ({ data }: MessageEvent<{ content: MapContent; heights: Heights | null }>) => {
+  const model = buildModel(data.content, data.heights)
+  const { drawn, things, giants } = model
+  const ground = drawn
+    ? [drawn.fields.ground.buffer, drawn.fields.places.buffer, drawn.land.points.buffer, drawn.land.triangles.buffer]
+    : []
+  const figures = [things, ...giants.map((giant) => giant.things)]
   self.postMessage(model, {
-    transfer: [
-      fields.ground.buffer,
-      fields.places.buffer,
-      land.points.buffer,
-      land.triangles.buffer,
-      things.points,
-      things.triangles.buffer,
-    ],
+    transfer: [...ground, ...figures.flatMap(({ points, triangles }) => [points, triangles.buffer])],
   })
 }

@@ -9,6 +9,7 @@ import com.wikiaov.gamemode.internal.domain.MapGuideContent.Lane;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.MapObject;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Point;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Relief;
+import com.wikiaov.gamemode.internal.domain.MapGuideContent.ReliefFigure;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.ReliefPicture;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Section;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Spot;
@@ -191,32 +192,54 @@ class MapGuideContentRulesTest {
     @Test
     void acceptsAReliefAndListsItsPicturesAsAssets() {
         var picture = UUID.randomUUID();
-        var content = with(relief(List.of(new ReliefPicture(picture, CAMERA)), 3, heights(9)));
+        var bare = UUID.randomUUID();
+        var monster = UUID.randomUUID();
+        var figure = new ReliefFigure("caesar-hac-am", monster, 5.5, 0.4, 0.9);
+        var content = with(relief(List.of(new ReliefPicture(picture, bare, CAMERA)), List.of(figure), 3, heights(9)));
 
         assertThat(MapGuideContentRules.validate(content)).isEmpty();
-        assertThat(MapGuideContentRules.reliefPictures(content)).containsExactly(picture);
-        assertThat(MapGuideContentRules.assets(content)).containsExactly(picture);
+        assertThat(MapGuideContentRules.missingFields(content)).isEmpty();
+        assertThat(MapGuideContentRules.reliefPictures(content)).containsExactly(picture, bare, monster);
+        assertThat(MapGuideContentRules.assets(content)).containsExactly(picture, bare, monster);
+    }
+
+    @Test
+    void aFigureOnTheReliefShowsOneObjectOfTheMap() {
+        var pictures = List.of(new ReliefPicture(UUID.randomUUID(), null, CAMERA));
+        var figures = List.of(new ReliefFigure("caesar", null, 5.5, 0.4, 0.9),
+                new ReliefFigure("caesar", null, 5.5, 0.4, 0.9), new ReliefFigure("rong", null, 50.0, null, 1.2));
+        var content = with(relief(pictures, figures, 3, heights(9)));
+
+        assertThat(errors(content)).containsExactly("relief.figures[1].objectCode DUPLICATE_REFERENCE",
+                "relief.figures[2].objectCode UNKNOWN_REFERENCE", "relief.figures[2].width OUT_OF_RANGE",
+                "relief.figures[2].footX REQUIRED", "relief.figures[2].footY OUT_OF_RANGE");
+        assertThat(MapGuideContentRules.missingFields(content)).containsExactly("relief.figures[0].assetId",
+                "relief.figures[1].assetId", "relief.figures[2].assetId");
     }
 
     @Test
     void aReliefNeedsAPictureItsCameraAndAHeightForEveryPoint() {
         assertThat(errors(with(relief(List.of(), 3, heights(8)))))
                 .containsExactly("relief.pictures REQUIRED", "relief.heights INVALID_VALUE");
-        assertThat(errors(with(relief(List.of(new ReliefPicture(UUID.randomUUID(), List.of(1.0))), 3,
+        assertThat(errors(with(relief(List.of(new ReliefPicture(UUID.randomUUID(), null, List.of(1.0))), 3,
                 "not base64!"))))
                 .containsExactly("relief.pictures[0].camera INVALID_VALUE", "relief.heights INVALID_VALUE");
-        var waiting = with(relief(List.of(new ReliefPicture(null, CAMERA)), 3, heights(9)));
+        var waiting = with(relief(List.of(new ReliefPicture(null, null, CAMERA)), 3, heights(9)));
         assertThat(errors(waiting)).isEmpty();
         assertThat(MapGuideContentRules.missingFields(waiting)).containsExactly("relief.pictures[0].assetId");
-        assertThat(errors(with(new Relief(List.of(new ReliefPicture(UUID.randomUUID(), CAMERA)), 30.0, 401, 4.0, 4.0,
-                null))))
+        assertThat(errors(with(new Relief(List.of(new ReliefPicture(UUID.randomUUID(), null, CAMERA)), null, 30.0, 401, 4.0,
+                4.0, null))))
                 .containsExactly("relief.margin OUT_OF_RANGE", "relief.high OUT_OF_ORDER", "relief.size OUT_OF_RANGE");
     }
 
     private static final List<Double> CAMERA = List.of(1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
 
     private static Relief relief(List<ReliefPicture> pictures, int size, String heights) {
-        return new Relief(pictures, 9.0, size, -0.5, 4.3, heights);
+        return relief(pictures, null, size, heights);
+    }
+
+    private static Relief relief(List<ReliefPicture> pictures, List<ReliefFigure> figures, int size, String heights) {
+        return new Relief(pictures, figures, 9.0, size, -0.5, 4.3, heights);
     }
 
     private static String heights(int points) {

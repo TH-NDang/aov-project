@@ -242,6 +242,56 @@ void main() {
   color = vec4(paint * shown, shown);
 }`
 
+/** The ground of a map that has pictures of it: their colours as they are, darker where a figure keeps the sun off. */
+export const PICTURED_VERTEX = `#version 300 es
+in vec3 point;
+in float hidden;
+uniform mat4 view;
+uniform mat4 fromSun;
+uniform mat4x3 first;
+uniform mat4x3 second;
+out vec3 inFirst;
+out vec3 inSecond;
+out vec4 inShadow;
+out vec3 place;
+out float missed;
+void main() {
+  gl_Position = view * vec4(point, 1.);
+  inFirst = first * vec4(point, 1.);
+  inSecond = second * vec4(point, 1.);
+  inShadow = fromSun * vec4(point, 1.);
+  place = point;
+  missed = hidden;
+}`
+
+export const PICTURED_FRAGMENT = `#version 300 es
+precision highp float;
+precision highp int;
+in vec3 inFirst;
+in vec3 inSecond;
+in vec4 inShadow;
+in vec3 place;
+in float missed;
+uniform sampler2D firstPicture;
+uniform sampler2D secondPicture;
+uniform sampler2D lit;
+uniform float behind;
+uniform float margin;
+uniform float fade;
+out vec4 color;
+${SUN}
+void main() {
+  vec3 a = texture(firstPicture, inFirst.xy / inFirst.z).rgb;
+  vec3 b = texture(secondPicture, inSecond.xy / inSecond.z).rgb;
+  vec3 ground = mix(a, b, max(missed, behind));
+  ground *= mix(vec3(.46, .52, .66), vec3(1.), lightAt(inShadow));
+  vec4 light = texture(lit, (place.xy + margin) / (100. + 2. * margin));
+  ground = ground * (1. - light.a) + light.rgb;
+  float past = max(max(-place.x, place.x - 100.), max(-place.y, place.y - 100.));
+  float shown = 1. - smoothstep(0.6, fade, past);
+  color = vec4(ground * shown, shown);
+}`
+
 export const THING_VERTEX = `#version 300 es
 in vec3 point;
 in vec4 normal;
@@ -249,18 +299,19 @@ in vec4 paint;
 uniform mat4 view;
 uniform mat4 fromSun;
 uniform vec3 sun;
+uniform vec3 foot;
 out vec3 place;
 out vec4 inShadow;
 out vec3 faces;
 out vec4 look;
 flat out int kind;
 void main() {
-  gl_Position = view * vec4(point, 1.);
+  place = point + foot;
+  gl_Position = view * vec4(place, 1.);
   faces = normal.xyz;
   // Read the shadow a little off the surface on its sunny side, so it does not lie on itself.
   vec3 out_ = normalize(normal.xyz + 1e-4);
-  inShadow = fromSun * vec4(point + (dot(out_, sun) < 0. ? -out_ : out_) * .09, 1.);
-  place = point;
+    inShadow = fromSun * vec4(place + (dot(out_, sun) < 0. ? -out_ : out_) * .09, 1.);
   look = paint;
   kind = int(normal.w * 127. + .5);
 }`
@@ -307,8 +358,10 @@ void main() {
   float facing = dot(n, sun);
   float sunny = max(0., facing) * light;
   if (kind == 2) sunny = (.30 + .70 * abs(facing)) * light;
-  vec3 sky = mix(vec3(.245, .300, .420), vec3(.500, .580, .720), n.z * .5 + .5);
-  vec3 seen = paint * (sky * .92 + vec3(1.10, 1.02, .88) * sunny * .82);
+  vec3 sky = mix(vec3(.340, .390, .500), vec3(.620, .680, .780), n.z * .5 + .5);
+  // The game lights its figures from the reader's side as well, so what faces them is never dark.
+  float front = max(0., dot(n, normalize(vec3(-.25, .8, .5))));
+  vec3 seen = paint * (sky * .92 + vec3(.22, .21, .20) * front + vec3(1.00, .94, .82) * sunny * .52);
   // Smooth things catch a soft light, cut ones a hard one.
   vec3 half_ = normalize(sun + toEye);
   if (kind == 0 || kind == 3) {
@@ -330,7 +383,8 @@ void main() {
 export const SHADOW_VERTEX = `#version 300 es
 in vec3 point;
 uniform mat4 fromSun;
-void main() { gl_Position = fromSun * vec4(point, 1.); }`
+uniform vec3 foot;
+void main() { gl_Position = fromSun * vec4(point + foot, 1.); }`
 
 export const SHADOW_FRAGMENT = `#version 300 es
 precision mediump float;

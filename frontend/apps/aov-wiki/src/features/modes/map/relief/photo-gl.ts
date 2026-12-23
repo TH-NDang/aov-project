@@ -2,6 +2,7 @@ import type { MapRelief } from "@aov/ui/lib/battle-map"
 import {
   attribute,
   buildProgram,
+  columns,
   fillTexture,
   openCanvas,
   pictureTexture,
@@ -9,7 +10,8 @@ import {
   snapshot,
   type ReliefRenderer,
 } from "./gl-kit"
-import type { Ground } from "./relief-ground"
+import { createFigures } from "./figures-gl"
+import { heightAt, type Ground, type Heights } from "./relief-ground"
 import type { Matrix } from "./relief-view"
 
 const VERTEX = `#version 300 es
@@ -55,10 +57,6 @@ void main() {
   color = vec4(ground * shown, shown);
 }`
 
-/** A 3 by 4 camera, row by row, in the column order the graphics card reads. */
-const columns = (camera: readonly number[]) =>
-  [0, 1, 2, 3].flatMap((column) => [camera[column]!, camera[4 + column]!, camera[8 + column]!])
-
 /**
  * The look of the game itself: pictures of the map laid over its relief from where they were taken, so every point of
  * the ground, a rock or a tower shows the pixel the game drew there. Null where the browser cannot draw it.
@@ -66,13 +64,18 @@ const columns = (camera: readonly number[]) =>
 export function createPhotoRenderer(
   canvas: HTMLCanvasElement,
   relief: MapRelief,
+  heights: Heights,
   ground: Ground,
   pictures: readonly TexImageSource[],
+  readFigure: (assetId: string) => Promise<ImageBitmap>,
+  changed: () => void,
 ): ReliefRenderer | null {
   const gl = openCanvas(canvas)
   const program = gl && pictures.length ? buildProgram(gl, VERTEX, FRAGMENT) : null
   if (!gl || !program) return null
   gl.useProgram(program)
+  const field = gl.createVertexArray()
+  gl.bindVertexArray(field)
   attribute(gl, program, "point", ground.points, 3)
   attribute(gl, program, "hidden", ground.hidden, 1)
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
@@ -97,7 +100,11 @@ export function createPhotoRenderer(
   gl.enable(gl.DEPTH_TEST)
   gl.clearColor(0, 0, 0, 0)
 
+  const figures = createFigures(gl, relief.figures ?? [], (x, y) => heightAt(heights, x, y), readFigure, changed)
+
   const paint = (view: Matrix, behind: number, fade: number) => {
+    gl.useProgram(program)
+    gl.bindVertexArray(field)
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.uniformMatrix4fv(viewAt, true, view as number[])
@@ -107,7 +114,12 @@ export function createPhotoRenderer(
   }
   return {
     margin: relief.margin,
-    draw: (view, behind) => paint(view, behind, relief.margin * 0.55),
+    draw: (view, behind) => {
+      paint(view, behind, relief.margin * 0.55)
+      figures?.paint(view)
+    },
+    stand: (standing) => figures?.stand(standing),
+
     light: (picture) => lit && fillTexture(gl, 2, lit, picture),
     plan: (view, side) => snapshot(canvas, side, () => paint(view, 0, relief.margin)),
     dispose: () => release(gl),

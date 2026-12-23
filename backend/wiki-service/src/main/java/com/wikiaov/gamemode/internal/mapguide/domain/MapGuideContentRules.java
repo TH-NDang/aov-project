@@ -8,6 +8,7 @@ import com.wikiaov.gamemode.internal.domain.MapGuideContent.Lane;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.MapObject;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Point;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Relief;
+import com.wikiaov.gamemode.internal.domain.MapGuideContent.ReliefFigure;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Section;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Spot;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.TempoMoment;
@@ -21,8 +22,10 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /** Structural and reference rules of a battlefield map snapshot (spec 01, game modes section). */
 public final class MapGuideContentRules {
@@ -55,6 +58,9 @@ public final class MapGuideContentRules {
     /** Points along one side of the grid of heights; more only makes the page heavier. */
     public static final int MAX_RELIEF_SIZE = 400;
 
+    /** Every form of the monsters of both pits fits well below this. */
+    public static final int MAX_RELIEF_FIGURES = 16;
+
     /** A camera is a 3 by 4 matrix. */
     private static final int CAMERA_VALUES = 12;
 
@@ -76,7 +82,7 @@ public final class MapGuideContentRules {
         lanes(checks, content.lanes(), taken);
         tempo(checks, content.tempo(), spots);
         terrain(checks, content.terrain());
-        relief(checks, content.relief());
+        relief(checks, content.relief(), spots.keySet());
         GameModeContentRules.sources(checks, "sources", content.sources());
 
         return checks.errors();
@@ -116,6 +122,12 @@ public final class MapGuideContentRules {
                     missing.add("relief.pictures[" + i + "].assetId");
                 }
             }
+            for (int i = 0; i < content.relief().figures().size(); i++) {
+                var figure = content.relief().figures().get(i);
+                if (figure != null && figure.assetId() == null) {
+                    missing.add("relief.figures[" + i + "].assetId");
+                }
+            }
         }
         return missing;
     }
@@ -148,12 +160,14 @@ public final class MapGuideContentRules {
         return ids;
     }
 
-    /** Pictures laid over the ground in three dimensions. */
+    /** Pictures of the map in three dimensions: those laid over its ground and the monsters standing on it. */
     public static Set<UUID> reliefPictures(MapGuideContent content) {
         var ids = new LinkedHashSet<UUID>();
         if (content.relief() != null) {
-            content.relief().pictures().stream().filter(p -> p != null && p.assetId() != null)
-                    .forEach(p -> ids.add(p.assetId()));
+            content.relief().pictures().stream().filter(Objects::nonNull)
+                    .flatMap(p -> Stream.of(p.assetId(), p.bareAssetId()).filter(Objects::nonNull)).forEach(ids::add);
+            content.relief().figures().stream().filter(f -> f != null && f.assetId() != null)
+                    .forEach(f -> ids.add(f.assetId()));
         }
         return ids;
     }
@@ -370,7 +384,7 @@ public final class MapGuideContentRules {
         }
     }
 
-    private static void relief(ContentChecks checks, Relief relief) {
+    private static void relief(ContentChecks checks, Relief relief, Set<String> objects) {
         if (relief == null) {
             return;
         }
@@ -389,6 +403,7 @@ public final class MapGuideContentRules {
                 checks.fail(at + ".camera", "INVALID_VALUE", "Give the camera as " + CAMERA_VALUES + " numbers.");
             }
         }
+        figures(checks, relief.figures(), objects);
         between(checks, "relief.margin", relief.margin(), 0, 20);
         between(checks, "relief.low", relief.low(), -20, 40);
         between(checks, "relief.high", relief.high(), -20, 40);
@@ -399,6 +414,27 @@ public final class MapGuideContentRules {
         if (relief.size() != null && relief.size() <= MAX_RELIEF_SIZE
                 && byteCount(relief.heights()) != relief.size() * relief.size()) {
             checks.fail("relief.heights", "INVALID_VALUE", "Give one height for every point of the grid.");
+        }
+    }
+
+    private static void figures(ContentChecks checks, List<ReliefFigure> figures, Set<String> objects) {
+        checks.size("relief.figures", figures, MAX_RELIEF_FIGURES);
+        var shown = new HashSet<String>();
+        for (int i = 0; i < figures.size(); i++) {
+            var figure = figures.get(i);
+            String at = "relief.figures[" + i + "]";
+            if (figure == null) {
+                checks.fail(at, "REQUIRED", "A figure entry is required.");
+                continue;
+            }
+            if (figure.objectCode() == null || !objects.contains(figure.objectCode())) {
+                checks.fail(at + ".objectCode", "UNKNOWN_REFERENCE", "No object has this code.");
+            } else if (!shown.add(figure.objectCode())) {
+                checks.fail(at + ".objectCode", "DUPLICATE_REFERENCE", "The object has a figure already.");
+            }
+            between(checks, at + ".width", figure.width(), 0, 40);
+            between(checks, at + ".footX", figure.footX(), 0, 1);
+            between(checks, at + ".footY", figure.footY(), 0, 1);
         }
     }
 

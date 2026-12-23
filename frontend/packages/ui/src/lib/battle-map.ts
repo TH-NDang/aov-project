@@ -89,11 +89,25 @@ export interface MapTerrain {
 export interface MapReliefPicture {
   /** Missing only in a draft whose picture is still to be uploaded. */
   assetId?: string | null
+  /** The same picture without what stands on the map, for the ground under a model of its towers and monsters. */
+  bareAssetId?: string | null
   /**
    * The camera as a 3 by 4 matrix, row by row: it takes (x, y, height, 1), all in percent of the map, to the place in
    * the picture, from 0 to 1 across and down once divided by the third value.
    */
   camera: number[]
+}
+/** A monster cut out of a game picture, to stand on the photographed ground and face the reader. */
+export interface MapReliefFigure {
+  /** The object it shows; it stands in the places of that object's family. */
+  objectCode: string
+  /** Missing only in a draft whose picture is still to be uploaded. */
+  assetId?: string | null
+  /** How wide the picture is where it stands, in percent of the map. */
+  width: number
+  /** The point of the picture that touches the ground, from 0 to 1 across and down it. */
+  footX: number
+  footY: number
 }
 /**
  * The ground of the map as a relief: how high it stands over a square grid, and the pictures that colour it. The grid
@@ -101,6 +115,8 @@ export interface MapReliefPicture {
  */
 export interface MapRelief {
   pictures: MapReliefPicture[]
+  /** The big monsters, which the pictures of the ground were taken without. */
+  figures?: MapReliefFigure[]
   margin: number
   /** Points along one side of the grid. */
   size: number
@@ -178,6 +194,8 @@ export interface Marker {
   /** Index within markers that stand on the same place, so they can be fanned out. */
   stack: number
   stackSize: number
+  /** What stands there at the time the board shows, when that time is told: see `standingAt`. */
+  forms?: MapObject[]
 }
 
 /** How close two places must be to count as one, in percent of the map. */
@@ -201,6 +219,55 @@ export function markers(content: MapContent, categories: ReadonlySet<Category>):
   }
   return groups.flatMap((group) => group.map((marker, index) => ({ ...marker, stack: index, stackSize: group.length })))
 }
+
+/** A place of the big monsters with what stands in it at one time of the match. */
+export interface Standing extends Marker {
+  /** One monster, or every one the game picks from at random. */
+  forms: MapObject[]
+  /** Whether it is there for certain: it has come by then, and nothing is left to chance. */
+  certain: boolean
+}
+
+/**
+ * The big monsters of every place at a time of the match: a pit belongs to whichever of its objects came last, in the
+ * latest form it has by then. Without a time each place shows what comes to it first. A chosen monster takes its places
+ * whatever the time is, so a reader looking at a form sees it stand there.
+ */
+export function standingAt(content: MapContent, seconds: number | null, chosen?: MapObject | null): Standing[] {
+  const places = new Map<string, Marker[]>()
+  for (const marker of markers(content, new Set<Category>(["EPIC"]))) {
+    const place = marker.stack ? [...places.keys()].at(-1)! : marker.ref
+    places.set(place, [...(places.get(place) ?? []), marker])
+  }
+  return [...places.values()].map((group) => {
+    const comers = group.flatMap((marker) =>
+      familyOf(content, marker.object).map((form) => ({ marker, form, from: form.firstSpawn?.seconds ?? 0 })),
+    )
+    const wanted = comers.find(({ form }) => form.code === chosen?.code)
+    const come = comers.filter(({ from }) => seconds != null && from <= seconds)
+    const from = come.length ? Math.max(...come.map((comer) => comer.from)) : Math.min(...comers.map((c) => c.from))
+    const there = wanted ? [wanted] : comers.filter((comer) => comer.from === from)
+    const { marker } = there[0]!
+    const forms = there.filter((comer) => comer.marker === marker).map(({ form }) => form)
+    return {
+      ...marker,
+      stack: 0,
+      stackSize: 1,
+      forms,
+      certain: forms.length === 1 && (!!wanted || seconds == null || come.length > 0),
+    }
+  })
+}
+
+/** The times at which what stands in the places of the big monsters changes, in order. */
+export const standingTimes = (content: MapContent) =>
+  [
+    ...new Set(
+      content.objects
+        .filter((object) => object.category === "EPIC")
+        .flatMap((object) => object.firstSpawn?.seconds ?? []),
+    ),
+  ].sort((a, b) => a - b)
 
 /** A reference other content uses for a place: an object, area or lane code, or `code.key` for one place of it. */
 export const refOf = (code: string, key?: string | null) => (key ? `${code}.${key}` : code)
@@ -228,7 +295,6 @@ export function resolveRef(content: MapContent, ref: string | null | undefined):
   return lane ? { kind: "lane", lane } : null
 }
 
-/** A time of the match as the game writes it: minutes and two-digit seconds. */
 /**
  * The hero lane whose mark a map lane wears. A side lane saved under the older `LANE` name is the Dark Slayer lane when
  * it stands above the middle diagonal (x + y = 100, blue base bottom left) and the Abyssal Dragon lane below it.
@@ -239,6 +305,7 @@ export function heroLaneOf(lane: Pick<MapLane, "glyph" | "positions" | "path">):
   return point && point.x + point.y > 100 ? "DRAGON" : "TOP"
 }
 
+/** A time of the match as the game writes it: minutes and two-digit seconds. */
 export function clock(seconds: number) {
   const whole = Math.max(0, Math.floor(seconds))
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`

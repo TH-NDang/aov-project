@@ -3,65 +3,78 @@
 
 import type { MapContent } from "@aov/ui/lib/battle-map"
 import { BUILDINGS } from "./buildings.ts"
-import { castOf, CREATURE, type Figure } from "./cast.ts"
+import { heightAt, type Heights } from "../relief-ground.ts"
+import { castOf, giantOf, type Figure } from "./cast.ts"
 import { CREATURES } from "./creatures.ts"
 import { buildFields, groundHeight, MARGIN, readField, type Fields } from "./fields.ts"
-import { buildLand } from "./land.ts"
+import { buildGrass, buildLand } from "./land.ts"
 import { newMesh, place, type Mesh } from "./mesh.ts"
 
 export interface Model {
-  fields: Fields
-  /** The ground itself, three numbers a point. */
-  land: { points: Float32Array; triangles: Uint32Array }
-  /** Everything on it, 20 bytes a point: place, normal with the kind of paint, colour with its glow. */
-  things: { points: ArrayBuffer; triangles: Uint32Array }
+  /** The ground drawn from the outlines of the map, three numbers a point; none where the map has pictures of it. */
+  drawn: { fields: Fields; land: { points: Float32Array; triangles: Uint32Array } } | null
+  /** What stays in its place through the match. */
+  things: Things
+  /** The big monsters of the pits by the object they show, each round its own foot: they come, grow and give way. */
+  giants: { code: string; things: Things }[]
+}
+
+/** Figures packed for the graphics card, 20 bytes a point: place, normal with the kind of paint, colour with its glow. */
+export interface Things {
+  points: ArrayBuffer
+  triangles: Uint32Array
 }
 
 const FIGURES = { ...BUILDINGS, ...CREATURES }
 
-/** Where the first waves meet: along each lane, how far from its middle, and who walks there. */
+/** The first wave waits by the outer tower of each lane: how far ahead of the tower each soldier stands. */
+const WAVE = [
+  ["Shield", 3.4],
+  ["Gun", -1.6],
+  ["Gun", -4.2],
+] as const
+
 function placeWaves(
   set: (figure: Figure, x: number, y: number, turn: number, size: number) => void,
   content: MapContent,
 ) {
-  const walkers = ["Shield", "Shield", "Gun", "Gun", "Cart"] as const
+  const towers = content.objects.filter(({ glyph }) => glyph === "TOWER").flatMap(({ positions }) => positions)
   for (const { path } of content.lanes) {
     if (path.length < 2) continue
-    const lengths = path.map((point, index) =>
-      index ? Math.hypot(point.x - path[index - 1]!.x, point.y - path[index - 1]!.y) : 0,
-    )
-    const whole = lengths.reduce((sum, value) => sum + value, 0)
-    const at = (far: number) => {
-      let left = far
-      for (let index = 1; index < path.length; index++) {
-        if (left <= lengths[index]! || index === path.length - 1) {
-          const [a, b] = [path[index - 1]!, path[index]!]
-          const share = left / (lengths[index]! || 1)
-          return {
-            x: a.x + (b.x - a.x) * share,
-            y: a.y + (b.y - a.y) * share,
-            dx: (b.x - a.x) / lengths[index]!,
-            dy: (b.y - a.y) / lengths[index]!,
-          }
-        }
-        left -= lengths[index]!
+    // The way of the lane in short steps, from the blue base to the red one.
+    const way = path.slice(1).flatMap((to, index) => {
+      const from = path[index]!
+      const steps = Math.max(1, Math.round(Math.hypot(to.x - from.x, to.y - from.y) / 0.2))
+      return Array.from({ length: steps }, (_, step) => ({
+        x: from.x + ((to.x - from.x) * step) / steps,
+        y: from.y + ((to.y - from.y) * step) / steps,
+      }))
+    })
+    for (const side of ["blue", "red"] as const) {
+      const ahead = side === "blue" ? 1 : -1
+      // The outer tower is the one that stands furthest along the lane from its own base.
+      const outer = towers
+        .filter((tower) => (tower.side === "BLUE") === (side === "blue"))
+        .map((tower) => {
+          const far = way.map(({ x, y }) => Math.hypot(x - tower.x, y - tower.y))
+          const near = Math.min(...far)
+          return { near, at: far.indexOf(near) }
+        })
+        .filter(({ near }) => near < 5)
+        .sort((a, b) => (b.at - a.at) * ahead)[0]
+      if (!outer) continue
+      for (const [walker, by] of WAVE) {
+        const at = Math.round(outer.at + (by * ahead) / 0.2)
+        const [spot, next] = [way[at], way[at + 5 * ahead]]
+        if (!spot || !next) continue
+        const turn = (Math.atan2(next.y - spot.y, next.x - spot.x) * 180) / Math.PI - 90
+        set(`${side}${walker}`, spot.x, spot.y, turn, 0.8)
       }
-      return null
     }
-    for (const side of ["blue", "red"] as const)
-      walkers.forEach((walker, index) => {
-        const far = 2.4 + Math.floor((index + 1) / 2) * 1.5 + (index % 2) * 0.3
-        const spot = at(whole / 2 + (side === "blue" ? -far : far))
-        if (!spot) return
-        const ahead = side === "blue" ? 1 : -1
-        const across = index === 0 || walker === "Cart" ? 0 : index % 2 ? 0.75 : -0.75
-        const turn = (Math.atan2(spot.dy * ahead, spot.dx * ahead) * 180) / Math.PI - 90
-        set(`${side}${walker}`, spot.x - spot.dy * across, spot.y + spot.dx * across, turn, CREATURE)
-      })
   }
 }
 
-function buildGround(fields: Fields): Model["land"] {
+function buildGround(fields: Fields): { points: Float32Array; triangles: Uint32Array } {
   const steps = 250
   const step = (100 + 2 * MARGIN) / steps
   const points = new Float32Array((steps + 1) ** 2 * 3)
@@ -84,7 +97,7 @@ function buildGround(fields: Fields): Model["land"] {
 }
 
 /** Packs a mesh the way the graphics card reads it. */
-function pack({ points, normals, colors, paints, triangles }: Mesh): Model["things"] {
+function pack({ points, normals, colors, paints, triangles }: Mesh): Things {
   const count = paints.length
   const packed = new ArrayBuffer(count * 20)
   const places = new Float32Array(packed)
@@ -101,21 +114,34 @@ function pack({ points, normals, colors, paints, triangles }: Mesh): Model["thin
   return { points: packed, triangles: new Uint32Array(triangles) }
 }
 
-export function buildModel(content: MapContent): Model {
-  const fields = buildFields(content)
+/** Builds the figures of a map, on the bare ground of its relief when `heights` are given, else with ground of our own. */
+export function buildModel(content: MapContent, heights?: Heights | null): Model {
+  const fields = heights ? null : buildFields(content)
   const mesh = newMesh()
-  buildLand(mesh, content, fields)
+  const high = (x: number, y: number) =>
+    heights ? heightAt(heights, x, y) : groundHeight(readField(fields!, "ground", 0, x, y))
+  if (fields) buildLand(mesh, content, fields)
+  else buildGrass(mesh, content, high)
   const made = new Map<Figure, Mesh>()
   const set = (figure: Figure, x: number, y: number, turn: number, size: number) => {
     let found = made.get(figure)
     if (!found) made.set(figure, (found = FIGURES[figure]()))
-    place(mesh, found, [x, y, Math.max(-0.25, groundHeight(readField(fields, "ground", 0, x, y)))], turn, size)
+    place(mesh, found, [x, y, Math.max(-0.25, high(x, y))], turn, size)
   }
   for (const object of content.objects)
     for (const { x, y, side } of object.positions) {
       const red = side ? side === "RED" : x > y
-      for (const { figure, turn = 0, size = 1 } of castOf(object, red)) set(figure, x, y, turn, size)
+      for (const { figure, turn = 0, size = 1, painted } of castOf(object, red))
+        // What the pictures of the ground show already is not built a second time.
+        if (!heights || !painted) set(figure, x, y, turn, size)
     }
   placeWaves(set, content)
-  return { fields, land: buildGround(fields), things: pack(mesh) }
+  const giants = content.objects.flatMap((object) => {
+    const cast = giantOf(object)
+    if (!cast) return []
+    const giant = newMesh()
+    place(giant, FIGURES[cast.figure](), [0, 0, 0], cast.turn ?? 0, cast.size ?? 1)
+    return [{ code: object.code, things: pack(giant) }]
+  })
+  return { drawn: fields && { fields, land: buildGround(fields) }, things: pack(mesh), giants }
 }

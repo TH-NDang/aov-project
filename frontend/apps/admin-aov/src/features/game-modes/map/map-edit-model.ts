@@ -321,26 +321,42 @@ export function missingMapLabel(path: string, content: MapContent) {
   if (shape) return `${terrainName(content, Number(shape[1])) || "Địa hình"}: cần ít nhất 3 điểm`
   const picture = /^relief\.pictures\[(\d+)]\.assetId$/.exec(path)
   if (picture) return `ảnh phủ 3D nhìn từ ${reliefSide(Number(picture[1]))}`
+  const figure = /^relief\.figures\[(\d+)]\.assetId$/.exec(path)
+  const shown = figure && content.relief?.figures?.[Number(figure[1])]
+  if (shown) return `ảnh quái đứng trên nền 3D: ${figureName(content, shown.objectCode)}`
   return path
 }
 
 /** Whose side a picture of the relief was taken from: the first from the blue base, the second from the red. */
 export const reliefSide = (index: number) => (index ? "phía đỏ" : "phía xanh")
 
+/** The name of the monster a cut-out on the relief shows. */
+export const figureName = (content: Pick<MapContent, "objects">, code: string) =>
+  content.objects.find((object) => object.code === code)?.name || code
+
 /**
- * The ground in three dimensions from the file our script writes for a pair of game pictures: the heights and the
- * cameras. The pictures already uploaded stay, so new heights do not ask for them again.
+ * The ground in three dimensions from the file our script writes for a pair of game pictures: the heights, the cameras
+ * and where each monster cut out of a picture stands on its foot. The pictures already uploaded stay, so new heights do
+ * not ask for them again.
  */
 export function readReliefJson(text: string, kept?: MapRelief | null): MapRelief {
   const value = JSON.parse(text) as Partial<MapRelief> | null
-  const { pictures, margin, size, low, high, heights } = value ?? {}
+  const { pictures, figures = [], margin, size, low, high, heights } = value ?? {}
   const whole = [margin, size, low, high].every((number) => typeof number === "number") && typeof heights === "string"
   if (!whole || !Array.isArray(pictures) || !pictures.length || pictures.some(({ camera }) => camera?.length !== 12))
     throw new Error("Tệp không phải địa hình 3D: thiếu độ cao hoặc góc máy ảnh.")
   return {
     pictures: pictures.slice(0, 2).map(({ camera }, index) => ({
       assetId: kept?.pictures[index]?.assetId ?? null,
+      bareAssetId: kept?.pictures[index]?.bareAssetId ?? null,
       camera,
+    })),
+    figures: asList(figures, "figures").map(({ objectCode, width, footX, footY }) => ({
+      objectCode,
+      assetId: kept?.figures?.find((figure) => figure.objectCode === objectCode)?.assetId ?? null,
+      width,
+      footX,
+      footY,
     })),
     margin: margin!,
     size: size!,

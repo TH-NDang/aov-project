@@ -227,6 +227,7 @@ public record MapGuideContent(
      * The ground as heights over a square grid, with the pictures laid over it from where they were taken.
      *
      * @param pictures one or two pictures; the second shows the ground from the opposite side
+     * @param figures  the big monsters, which the pictures were taken without
      * @param margin   how far the grid reaches past every edge of the map, in percent of the map
      * @param size     points along one side of the grid
      * @param low      height of the lowest byte, in percent of the map
@@ -235,6 +236,7 @@ public record MapGuideContent(
      */
     public record Relief(
             List<ReliefPicture> pictures,
+            List<ReliefFigure> figures,
             Double margin,
             Integer size,
             Double low,
@@ -244,20 +246,41 @@ public record MapGuideContent(
 
         public Relief {
             pictures = copy(pictures);
+            figures = copy(figures);
         }
     }
 
     /**
-     * @param camera the camera that took the picture as a 3 by 4 matrix, row by row: it takes {@code (x, y, height, 1)}
-     *               to the place in the picture, from 0 to 1 across and down once divided by the third value
+     * @param bareAssetId the same picture without what stands on the map, for the ground under a model of it
+     * @param camera      the camera that took the picture as a 3 by 4 matrix, row by row: it takes
+     *                    {@code (x, y, height, 1)} to the place in the picture, from 0 to 1 across and down once divided
+     *                    by the third value
      */
     public record ReliefPicture(
             UUID assetId,
+            UUID bareAssetId,
             List<Double> camera
     ) {
 
         public ReliefPicture {
             camera = copy(camera);
         }
+    }
+
+    /**
+     * A monster cut out of a game picture, to stand on the photographed ground.
+     *
+     * @param objectCode the object it shows; it stands in the places of that object's family
+     * @param width      how wide the picture is where it stands, in percent of the map
+     * @param footX      the point of the picture that touches the ground, from 0 to 1 across it
+     * @param footY      the same from 0 to 1 down it
+     */
+    public record ReliefFigure(
+            String objectCode,
+            UUID assetId,
+            Double width,
+            Double footX,
+            Double footY
+    ) {
     }
 }

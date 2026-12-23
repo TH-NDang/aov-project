@@ -2,15 +2,22 @@
 // set down wherever the map has one. They face the reader (y grows towards them) and measure in percent of the map.
 
 import {
+  add,
+  along,
   ball,
   bent,
+  carve,
+  cross,
   dice,
   newMesh,
   PAINT,
+  scale,
   sheet,
   spike,
   spun,
   stone,
+  sub,
+  unit,
   vertex,
   type Color,
   type Look,
@@ -18,14 +25,15 @@ import {
   type Vec,
 } from "./mesh.ts"
 
-const SILVER: Color = [204, 214, 228]
-const STEEL: Color = [132, 150, 194]
-const BLUE: Color = [58, 120, 226]
-const LIGHT_BLUE: Color = [120, 205, 255]
-const WARM_STONE: Color = [190, 166, 142]
-const BROWN: Color = [122, 92, 80]
-const FIRE: Color = [255, 92, 44]
-const GOLD_FIRE: Color = [255, 178, 84]
+const PETAL_EDGE: Color = [226, 236, 240]
+const BASIN: Color = [96, 118, 158]
+const BLUE: Color = [66, 134, 226]
+const LIGHT_BLUE: Color = [118, 208, 255]
+const BONE: Color = [206, 196, 188]
+const BONE_SHADE: Color = [164, 150, 146]
+const RUST: Color = [150, 98, 70]
+const EMBER: Color = [255, 98, 52]
+const LIGHT_EMBER: Color = [255, 170, 110]
 
 const round = (turn: number, far: number, high: number): Vec => [
   Math.cos((turn * Math.PI) / 180) * far,
@@ -59,366 +67,461 @@ export function crystal(mesh: Mesh, at: Vec, high: number, wide: number, look: L
   )
 }
 
-/** A tower of the blue side: four silver petals round a thin column of light. */
+/** A block with flat sides that narrows on its way: `side` is the direction across it, its size given at both ends. */
+function beam(
+  mesh: Mesh,
+  from: Vec,
+  to: Vec,
+  side: Vec,
+  [wideFrom, wideTo]: readonly [number, number],
+  [deepFrom, deepTo]: readonly [number, number],
+  look: Look | ((face: number) => Look),
+) {
+  const ahead = unit(sub(to, from))
+  const face = unit(cross(ahead, side))
+  const across = unit(cross(face, ahead))
+  const corner = (at: Vec, wide: number, deep: number, u: number, v: number) =>
+    add(at, add(scale(across, u * wide), scale(face, v * deep)))
+  const ring = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ] as const
+  ring.forEach(([u, v], index) => {
+    const [nextU, nextV] = ring[(index + 1) % 4]!
+    const out = unit(add(scale(across, u + nextU), scale(face, v + nextV)))
+    quad(
+      mesh,
+      [
+        corner(from, wideFrom, deepFrom, u, v),
+        corner(from, wideFrom, deepFrom, nextU, nextV),
+        corner(to, wideTo, deepTo, nextU, nextV),
+        corner(to, wideTo, deepTo, u, v),
+      ],
+      out,
+      typeof look === "function" ? look(index) : look,
+    )
+  })
+  quad(
+    mesh,
+    ring.map(([u, v]) => corner(to, wideTo, deepTo, u, v)),
+    ahead,
+    typeof look === "function" ? look(4) : look,
+  )
+}
+
+function quad(mesh: Mesh, corners: readonly Vec[], normal: Vec, look: Look) {
+  const [a, b, c, d] = corners.map((corner) => vertex(mesh, corner, normal, look)) as [number, number, number, number]
+  mesh.triangles.push(a, b, c, a, c, d)
+}
+
+/** A flat plate of any outline round the foot, its rim a little narrower at the top. */
+function plate(mesh: Mesh, outline: readonly Vec[], low: number, high: number, look: Look, rim = 0.94) {
+  const count = outline.length
+  const middle = vertex(mesh, [0, 0, high], [0, 0, 1], look)
+  outline.forEach((corner, index) => {
+    const next = outline[(index + 1) % count]!
+    const lower = ([x, y]: Vec): Vec => [x, y, low]
+    const upper = ([x, y]: Vec): Vec => [x * rim, y * rim, high]
+    quad(mesh, [lower(corner), lower(next), upper(next), upper(corner)], unit(add(corner, next)), look)
+    const a = vertex(mesh, upper(corner), [0, 0, 1], look)
+    const b = vertex(mesh, upper(next), [0, 0, 1], look)
+    mesh.triangles.push(a, b, middle)
+  })
+}
+
+/** A gem with two points, hanging in the air. */
+function gem(mesh: Mesh, at: Vec, wide: number, up: number, down: number, look: Look, twist = 0) {
+  spun(
+    mesh,
+    [at[0], at[1], at[2] - down],
+    [
+      [0.01, 0],
+      [wide, down],
+      [0.01, down + up],
+    ],
+    4,
+    look,
+    { twist },
+  )
+}
+
+/** A tower of the blue side: broad petals that wind up round a column of light, on a blue basin. */
 function blueTower() {
   const mesh = newMesh()
   spun(
     mesh,
     [0, 0, 0],
     [
-      [1.08, 0],
-      [1.1, 0.1],
-      [1.0, 0.16],
+      [1.16, 0],
+      [1.18, 0.1],
+      [1.1, 0.18],
+      [1.0, 0.2],
+      [0.92, 0.42],
+      [0.66, 0.62],
+      [0.52, 0.6],
+      [0.4, 0.42],
     ],
     40,
-    { color: [176, 186, 208] },
+    (share) => ({ color: share < 0.35 ? [122, 138, 164] : BASIN, glow: 0.06 }),
   )
-  spun(
-    mesh,
-    [0, 0, 0],
-    [
-      [0.98, 0.1],
-      [0.9, 0.34],
-      [0.66, 0.66],
-      [0.6, 0.74],
-      [0.5, 0.74],
-      [0.42, 0.56],
-    ],
-    40,
-    {
-      color: STEEL,
-    },
-  )
-  for (let index = 0; index < 7; index++) {
+  for (let index = 0; index < 6; index++) {
     const way = [0, 0.35, 0.7, 1].map((share) =>
-      round((index * 360) / 7 + share * 95, 1.0 - share * 0.37, 0.14 + share * 0.56),
+      round(index * 60 + share * 120, 1.06 - share * 0.5, 0.2 + share * 0.46),
     )
-    bent(mesh, way, (share) => 0.075 * Math.sin(Math.PI * (0.12 + share * 0.8)), { color: SILVER }, 6, 12)
+    sheet(
+      mesh,
+      way,
+      (share) => 0.2 * Math.sin(Math.PI * (0.1 + share * 0.8)) + 0.02,
+      [0, 0, 1],
+      (_, across) => ({ color: across > 0 ? [186, 206, 232] : [122, 152, 214], glow: 0.1 }),
+      { steps: 10, cup: 0.35, thick: 0.05 },
+    )
   }
-  bead(mesh, [0, 0, 0.58], [0.4, 0.4, 0.12], { color: LIGHT_BLUE, glow: 0.75 })
+  bead(mesh, [0, 0, 0.52], [0.42, 0.42, 0.14], { color: LIGHT_BLUE, glow: 0.8 })
   spun(
     mesh,
-    [0, 0, 0.6],
+    [0, 0, 0.55],
     [
-      [0.07, 0],
-      [0.1, 1.1],
-      [0.17, 2.1],
-      [0.2, 2.3],
+      [0.13, 0],
+      [0.12, 1.4],
+      [0.2, 2.6],
+      [0.26, 2.95],
     ],
     12,
-    (share) => ({
-      color: [70 + share * 50, 140 + share * 50, 255],
-      glow: 0.72,
-    }),
+    (share) => ({ color: [78 + share * 50, 158 + share * 50, 255], glow: 0.8 }),
   )
+  // The cup that holds the light, open to the top.
   spun(
     mesh,
-    [0, 0, 2.85],
+    [0, 0, 3.3],
     [
-      [0.18, 0],
-      [0.38, 0.22],
-      [0.46, 0.36],
-      [0.38, 0.4],
-      [0.28, 0.26],
+      [0.2, 0],
+      [0.44, 0.24],
+      [0.56, 0.46],
+      [0.47, 0.52],
+      [0.34, 0.32],
     ],
     24,
-    { color: SILVER },
+    { color: PETAL_EDGE, glow: 0.1 },
   )
-  bead(mesh, [0, 0, 3.16], [0.3, 0.3, 0.12], { color: [150, 225, 255], glow: 1 })
+  bead(mesh, [0, 0, 3.72], [0.36, 0.36, 0.12], { color: [140, 224, 255], glow: 1 })
   for (let index = 0; index < 4; index++) {
-    const turn = 40 + index * 90
-    const tall = index % 2 ? 1 : 0.93
+    const turn = 25 + index * 90
+    const tall = [1, 0.93, 1.05, 0.96][index]!
     const way = [
-      round(turn - 26, 0.36, 0.72),
-      round(turn - 8, 1.0, 1.35 * tall),
-      round(turn + 8, 1.3, 2.35 * tall),
-      round(turn + 26, 1.08, 3.4 * tall),
-      round(turn + 44, 0.42, 4.45 * tall),
+      round(turn - 40, 0.42, 0.6),
+      round(turn - 16, 1.0, 1.35 * tall),
+      round(turn + 6, 1.32, 2.5 * tall),
+      round(turn + 28, 1.16, 3.7 * tall),
+      round(turn + 50, 0.5, 4.75 * tall),
     ]
-    const wide = (share: number) => 0.6 * Math.sin(Math.PI * Math.min(1, 0.06 + share * 0.94)) ** 0.8 + 0.012
+    const wide = (share: number) => 0.66 * Math.sin(Math.PI * Math.min(1, 0.07 + share * 0.93)) ** 0.8 + 0.012
     const side = round(turn + 92, 1, 0)
-    sheet(
+    carve(
       mesh,
       way,
-      wide,
-      side,
-      (share, across) => ({
-        color: across > 0.5 ? [186, 200, 228] : across < -0.5 ? [226, 232, 242] : [244, 247, 250],
-        glow: share > 0.92 ? 0.35 : 0.14,
-      }),
-      { steps: 16, cup: 0.42, thick: 0.05 },
+      scale(side, -1),
+      (share) => {
+        const half = wide(share)
+        const thick = 0.03 + half * 0.14
+        return [
+          [-half, -thick],
+          [-half * 0.5, thick * 0.8],
+          [half * 0.35, thick * 1.4],
+          [half, -thick],
+          [0, -thick * 0.4],
+        ]
+      },
+      (share, strip) => {
+        // Paler towards the light at the top, a blue breath from the basin at the foot.
+        const tone = [138, 178, 204, 92, 80][strip]! * (0.86 + share * 0.16)
+        return { color: [tone, tone * 1.03, tone * 1.05 + (1 - share) * 14], glow: 0.05 }
+      },
+      18,
     )
     const inner = way.map((point): Vec => [point[0] * 0.93, point[1] * 0.93, point[2]])
-    sheet(mesh, inner, (share) => wide(share) * 0.9, side, { color: BLUE, glow: 0.28 }, { steps: 16, cup: 0.42 })
-    // A line of light down the back of each petal.
-    const vein = way.map((point): Vec => [point[0] * 1.045, point[1] * 1.045, point[2]])
-    bent(mesh, vein, (share) => 0.03 * Math.sin(Math.PI * share), { color: LIGHT_BLUE, glow: 0.9 }, 5, 14)
-  }
-  return mesh
-}
-
-/** A tower of the red side: a leaning stone spire with fire in its heart and at its tip. */
-function redTower() {
-  const mesh = newMesh()
-  const random = dice(21)
-  spun(
-    mesh,
-    [0, 0, 0],
-    [
-      [1.12, 0],
-      [1.12, 0.14],
-      [0.98, 0.24],
-      [0.9, 0.24],
-    ],
-    9,
-    { color: WARM_STONE, paint: PAINT.FACET },
-  )
-  spun(
-    mesh,
-    [0, 0, 0.2],
-    [
-      [0.9, 0],
-      [0.62, 0.5],
-      [0.4, 0.62],
-    ],
-    8,
-    { color: BROWN, paint: PAINT.FACET },
-    { wave: 0.08 },
-  )
-  // The burning heart.
-  spun(
-    mesh,
-    [0, 0, 0.5],
-    [
-      [0.34, 0],
-      [0.24, 1.3],
-      [0.14, 2.4],
-    ],
-    7,
-    { color: FIRE, glow: 0.8, paint: PAINT.FACET },
-  )
-  for (let index = 0; index < 5; index++) {
-    const turn = index * 72 + 18
-    const foot = round(turn, 0.72, 0.2)
-    const waist = round(turn + 9, 0.42, 1.5)
-    const top = round(turn + 22, 0.2 + random() * 0.1, 2.95 + random() * 0.5)
-    bent(
-      mesh,
-      [foot, waist, top],
-      (share) => 0.235 * (1 - share * 0.78),
-      (share) => ({
-        color: [212 - share * 30, 188 - share * 40, 162 - share * 40],
-        paint: PAINT.FACET,
-      }),
-      5,
-      7,
-    )
-    if (index % 2 === 0)
-      spike(
+    sheet(mesh, inner, (share) => wide(share) * 0.92, side, { color: BLUE, glow: 0.42 }, { steps: 18, cup: 0.42 })
+    for (const [away, size, light] of [
+      [-0.45, 0.05, false],
+      [0.3, 0.028, true],
+    ] as const) {
+      const vein = way.map((point): Vec => {
+        const [x, y] = [point[0] * 1.05, point[1] * 1.05]
+        return [x + side[0] * away * 0.5, y + side[1] * away * 0.5, point[2]]
+      })
+      bent(
         mesh,
-        round(turn + 6, 0.5, 1.1),
-        round(turn + 14, 1.0, 1.75),
-        0.12,
-        { color: WARM_STONE, paint: PAINT.FACET },
+        vein,
+        (share) => size * Math.sin(Math.PI * share),
+        light ? { color: LIGHT_BLUE, glow: 0.9 } : { color: [176, 170, 150] },
         5,
+        14,
       )
-  }
-  for (let index = 0; index < 5; index++) {
-    const turn = index * 72
-    spike(
-      mesh,
-      round(turn, 0.16, 3.05),
-      round(turn + 30, 0.42, 3.85 + (index % 2) * 0.2),
-      0.12,
-      (share) => ({
-        color: share > 0.6 ? GOLD_FIRE : FIRE,
-        glow: 0.85,
-        paint: PAINT.FACET,
-      }),
-      5,
-    )
-  }
-  crystal(mesh, [0, 0, 2.9], 1.6, 0.3, { color: [255, 122, 62], glow: 0.9, paint: PAINT.FACET }, [0, 0])
-  return mesh
-}
-
-/** The blue main building: silver bands woven round a well of light, and the orb floating over it. */
-function blueBase() {
-  const mesh = newMesh()
-  // A six-pointed plinth with channels of light.
-  const plinth = (outer: number, inner: number, high: number, look: Look) => {
-    const start = mesh.paints.length
-    for (const level of [0, 1])
-      for (let index = 0; index < 12; index++) {
-        const at = round(index * 30 + 15, index % 2 ? inner : outer, level ? high : 0)
-        vertex(mesh, at, level ? [0, 0, 1] : [at[0], at[1], 0], look)
-      }
-    const middle = vertex(mesh, [0, 0, high], [0, 0, 1], look)
-    for (let index = 0; index < 12; index++) {
-      const next = (index + 1) % 12
-      mesh.triangles.push(start + index, start + next, start + 12 + index)
-      mesh.triangles.push(start + next, start + 12 + next, start + 12 + index)
-      mesh.triangles.push(start + 12 + index, start + 12 + next, middle)
     }
   }
-  plinth(3.75, 3.0, 0.22, { color: [198, 196, 182], paint: PAINT.FACET })
-  plinth(3.35, 2.68, 0.3, { color: [70, 142, 232], glow: 0.55, paint: PAINT.FACET })
-  plinth(3.0, 2.35, 0.42, { color: [176, 186, 204], paint: PAINT.FACET })
-  bead(mesh, [0, 0, 0.5], [1.5, 1.5, 0.3], { color: [60, 130, 240], glow: 0.7 })
-  for (let index = 0; index < 6; index++) {
-    const turn = index * 60
-    const way = [
-      round(turn, 2.45, 0.35),
-      round(turn + 30, 2.35, 1.1),
-      round(turn + 62, 1.95, 1.85),
-      round(turn + 98, 1.45, 2.05),
-      round(turn + 130, 1.15, 1.55),
-      round(turn + 150, 1.25, 0.7),
-    ]
-    sheet(
-      mesh,
-      way,
-      (share) => 0.36 * Math.sin(Math.PI * (0.1 + share * 0.82)) + 0.03,
-      [0, 0, 1],
-      (share, across) => ({
-        color: across < 0 ? [240, 243, 247] : across > 0 ? [170, 184, 212] : [222, 229, 240],
-        glow: 0.16 + (share > 0.9 ? 0.1 : 0),
-      }),
-      { steps: 22, cup: 0.3, thick: 0.08 },
-    )
-  }
-  for (let index = 0; index < 6; index++) {
-    const turn = index * 60 + 34
-    const way = [
-      round(turn, 2.3, 0.4),
-      round(turn + 4, 2.55, 1.2),
-      round(turn + 10, 2.3, 2.1),
-      round(turn + 18, 1.85, 2.75),
-    ]
-    sheet(
-      mesh,
-      way,
-      (share) => 0.4 * (1 - share) ** 0.7 * (0.55 + share),
-      round(turn + 90, 1, 0),
-      (_, across) => ({
-        color: across > 0.5 ? [176, 188, 212] : [240, 242, 244],
-        glow: 0.14,
-      }),
-      { steps: 9, cup: 0.35, thick: 0.05 },
-    )
-  }
-  bead(mesh, [0, 0, 3.55], 0.66, { color: [92, 186, 255], glow: 0.9 }, 3)
+  return mesh
+}
+
+/** A plinth of the red side: a square with steps cut into its corners. */
+const stepped = (size: number, turn = 0): Vec[] =>
+  Array.from({ length: 16 }, (_, index) =>
+    round(index * 22.5 + turn, size * [1, 0.86, 0.98, 0.86][index % 4]! * (index % 8 < 4 ? 1 : 0.985), 0),
+  )
+
+/** A tower of the red side: four slabs of pale stone leaning to one point, a gem of fire over it. */
+function redTower() {
+  const mesh = newMesh()
+  plate(mesh, stepped(1.42, 11), 0, 0.16, { color: [190, 150, 132], paint: PAINT.FACET })
+  plate(mesh, stepped(1.24, 11), 0.16, 0.34, { color: [176, 162, 164], paint: PAINT.FACET })
+  // The core shows as a rusty groove between the slabs.
+  spun(
+    mesh,
+    [0, 0, 0.3],
+    [
+      [0.6, 0],
+      [0.36, 1.6],
+      [0.17, 3.7],
+      [0.2, 3.95],
+    ],
+    8,
+    (share) => ({ color: [RUST[0] - share * 20, RUST[1] - share * 14, RUST[2] - share * 8], paint: PAINT.FACET }),
+  )
   for (let index = 0; index < 4; index++) {
-    const turn = index * 90 + 20
-    const way = [
-      round(turn - 50, 0.3, 2.86),
-      round(turn - 10, 0.8, 3.2),
-      round(turn + 30, 0.84, 3.8),
-      round(turn + 70, 0.36, 4.35),
-    ]
+    const turn = index * 90 + 34
+    const across = round(turn + 90, 1, 0)
+    beam(mesh, round(turn, 0.8, 0.3), round(turn, 0.2, 4.15), across, [0.32, 0.13], [0.17, 0.1], (face) => ({
+      color: face === 1 || face === 4 ? [222, 212, 202] : face % 2 ? BONE : BONE_SHADE,
+      paint: PAINT.FACET,
+    }))
+    // A buttress at each foot.
+    beam(mesh, round(turn, 1.02, 0.3), round(turn, 0.72, 1.0), across, [0.24, 0.14], [0.16, 0.08], {
+      color: [196, 182, 176],
+      paint: PAINT.FACET,
+    })
+    beam(
+      mesh,
+      round(turn + 45, 0.86, 0.32),
+      round(turn + 45, 0.52, 1.1),
+      round(turn + 135, 1, 0),
+      [0.2, 0.1],
+      [0.1, 0.06],
+      {
+        color: RUST,
+        paint: PAINT.FACET,
+      },
+    )
+  }
+  // The clasp under the gem, and its light.
+  plate(
+    mesh,
+    Array.from({ length: 8 }, (_, index) => round(index * 45, index % 2 ? 0.42 : 0.34, 0)),
+    4.0,
+    4.3,
+    { color: [168, 108, 78], paint: PAINT.FACET },
+    0.7,
+  )
+  for (let index = 0; index < 4; index++) {
+    const turn = index * 90 + 34
+    spike(
+      mesh,
+      round(turn, 0.3, 4.15),
+      round(turn, 0.62, 4.75),
+      0.12,
+      { color: [255, 132, 74], glow: 0.7, paint: PAINT.FACET },
+      4,
+    )
+  }
+  gem(mesh, [0, 0, 4.9], 0.46, 0.5, 0.42, { color: [255, 138, 84], glow: 0.85, paint: PAINT.FACET }, 0.6)
+  gem(mesh, [0, 0, 4.9], 0.24, 0.62, 0.3, { color: [255, 226, 170], glow: 1, paint: PAINT.FACET }, 0.6)
+  return mesh
+}
+
+/** The blue main building: a flower of stone lying open in a pointed pool, and the orb that floats at its edge. */
+function blueBase() {
+  const mesh = newMesh()
+  const pool = (size: number): Vec[] =>
+    Array.from({ length: 36 }, (_, index) => {
+      const share = Math.abs(((index / 6) % 1) - 0.5) * 2
+      return round(index * 10 + 12, size * (0.86 + 0.16 * share ** 2.2), 0)
+    })
+  plate(mesh, pool(3.75), 0, 0.2, { color: [186, 184, 170], paint: PAINT.FACET }, 0.97)
+  plate(mesh, pool(3.5), 0.2, 0.3, { color: [138, 134, 122], paint: PAINT.FACET }, 0.98)
+  plate(mesh, pool(3.34), 0.3, 0.33, { color: [104, 190, 244], glow: 0.62 }, 0.99)
+  spun(
+    mesh,
+    [0, 0, 0.3],
+    [
+      [2.62, 0],
+      [2.2, 0.3],
+      [1.1, 0.12],
+      [0.05, 0.08],
+    ],
+    30,
+    (share) => ({ color: [96 - share * 50, 128 - share * 20, 158 + share * 60], glow: share * 0.75 }),
+  )
+  // Leaves of stone that wind up over the rim of a bowl and into it, each folded along its middle.
+  const bowl: Vec[] = [
+    [2.85, 0, 0.3],
+    [2.78, 0, 0.95],
+    [2.35, 0, 1.45],
+    [1.55, 0, 1.6],
+    [0.95, 0, 1.15],
+  ]
+  const leaves = 13
+  const shapes = [
+    { end: 1, rise: 0.05, wide: 17 },
+    { end: 0.8, rise: 0.75, wide: 15 },
+    { end: 0.66, rise: 0.3, wide: 16 },
+    { end: 0.9, rise: 0.5, wide: 14 },
+  ]
+  const slate = (tone: number): Look => ({ color: [tone, tone + 3, tone - 2], glow: 0.05 })
+  for (let index = 0; index < leaves; index++) {
+    const { end, rise, wide } = shapes[index % shapes.length]!
+    const turnAt = (share: number) => (index * 360) / leaves + share * 118
+    const way = [0, 0.2, 0.4, 0.6, 0.8, 1].map((share) => {
+      const [far, , high] = along(bowl, share * end)
+      return round(turnAt(share), far * 1.04, high + rise * share ** 3)
+    })
+    carve(
+      mesh,
+      way,
+      (share) => round(turnAt(share) - 90, 1, 0),
+      (share) => {
+        const half = (wide / 57.3) * 1.75 * Math.sin(Math.PI * (0.12 + share * 0.88)) ** 0.8 + 0.01
+        return [
+          [-half, -0.04],
+          [-half * 0.45, 0.07],
+          [half * 0.55, 0.16],
+          [half, 0.05],
+          [half * 0.5, -0.08],
+        ]
+      },
+      (_, strip) => slate([104, 142, 186, 62, 50][strip]! * (1 - (index % 3) * 0.07)),
+      18,
+    )
+  }
+  for (let index = 0; index < 4; index++)
+    spike(
+      mesh,
+      round(index * 90 + 20, 0.4, 0.4),
+      round(index * 90 + 20, 0.16, 1.0),
+      0.2,
+      { color: [92, 126, 176], glow: 0.2 },
+      6,
+    )
+  // The orb, in the arms of three crescents.
+  const orb: Vec = [-0.75, -1.35, 3.0]
+  bead(mesh, orb, 0.62, { color: [76, 206, 255], glow: 0.95 }, 3)
+  for (let index = 0; index < 3; index++) {
+    const turn = index * 120 + 30
+    const way = [-70, -25, 25, 75].map((bend): Vec => {
+      const [x, y] = round(turn + bend * 0.7, 0.86 * Math.cos((bend * Math.PI) / 220), 0)
+      return [orb[0] + x, orb[1] + y, orb[2] + Math.sin((bend * Math.PI) / 180) * 0.92]
+    })
     sheet(
       mesh,
       way,
-      (share) => 0.24 * Math.sin(Math.PI * (0.08 + share * 0.86)),
-      round(turn + 95, 1, 0),
-      {
-        color: [232, 236, 242],
-      },
-      { steps: 10, cup: 0.4, thick: 0.03 },
+      (share) => 0.34 * Math.sin(Math.PI * (0.06 + share * 0.9)),
+      round(turn + 92, 1, 0),
+      (_, across) => ({ color: across > 0.5 ? [150, 178, 226] : [232, 238, 246], glow: 0.16 }),
+      { steps: 10, cup: 0.45, thick: 0.04 },
     )
   }
   return mesh
 }
 
-/** The red main building: a burning mountain of cracked stone inside a ring of fangs. */
+/** The red main building: a crown of stone blades round a core of glowing blocks, broken gems hanging over it. */
 function redBase() {
   const mesh = newMesh()
   const random = dice(5)
+  const stepsOf = (size: number): Vec[] =>
+    Array.from({ length: 32 }, (_, index) => round(index * 11.25 + 4, size * [1, 1, 0.9, 0.9][index % 4]!, 0))
+  plate(mesh, stepsOf(3.62), 0, 0.2, { color: [188, 172, 158], paint: PAINT.FACET }, 0.97)
+  plate(mesh, stepsOf(3.36), 0.2, 0.26, { color: [118, 104, 98], paint: PAINT.FACET }, 0.98)
+  plate(mesh, stepsOf(3.2), 0.26, 0.42, { color: [206, 194, 182], paint: PAINT.FACET }, 0.97)
   spun(
     mesh,
-    [0, 0, 0],
+    [0, 0, 0.3],
     [
-      [3.5, 0],
-      [3.45, 0.2],
-      [3.1, 0.34],
-      [2.7, 0.34],
+      [2.7, 0],
+      [1.75, 1.5],
+      [1.5, 1.45],
+      [1.35, 0.5],
     ],
-    11,
-    { color: [204, 184, 160], paint: PAINT.FACET },
-    {
-      wave: 0.05,
-    },
+    18,
+    (share) => ({
+      color: share < 0.5 ? [156, 96, 64] : [226, 84, 44],
+      glow: share < 0.5 ? 0.12 : 0.5,
+      paint: PAINT.FACET,
+    }),
   )
-  spun(
-    mesh,
-    [0, 0, 0.16],
-    [
-      [2.85, 0],
-      [2.6, 0.22],
-    ],
-    22,
-    { color: FIRE, glow: 0.8 },
-  )
-  spun(
-    mesh,
-    [0, 0, 0.2],
-    [
-      [2.3, 0],
-      [1.75, 0.75],
-      [1.05, 1.75],
-      [0.62, 2.35],
-    ],
-    9,
-    { color: [168, 132, 112], paint: PAINT.FACET },
-    {
-      wave: 0.09,
-    },
-  )
-  for (let index = 0; index < 7; index++) {
-    const turn = index * 51.4 + random() * 10
-    const foot = round(turn, 2.3 + random() * 0.2, 0.2)
-    const bend = round(turn + 4, 1.75, 1.5 + random() * 0.3)
-    const tip = round(turn + 14, 0.95 + random() * 0.25, 2.7 + random() * 0.7)
-    bent(
+  const blades = 15
+  for (let index = 0; index < blades; index++) {
+    const turn = (index * 360) / blades + 6
+    const tall = 1.75 + [0.1, 0.34, 0, 0.5, 0.18][index % 5]! + random() * 0.12
+    beam(
       mesh,
-      [foot, bend, tip],
-      (share) => 0.62 * (1 - share) ** 0.8,
-      (share) => ({
-        color: [218 - share * 40, 194 - share * 56, 168 - share * 60],
+      round(turn, 2.78, 0.36),
+      round(turn, 1.52, tall),
+      round(turn + 90, 1, 0),
+      [0.47, 0.25],
+      [0.17, 0.09],
+      (face) => ({
+        color: face === 1 || face === 4 ? [230, 220, 208] : face % 2 ? [210, 200, 192] : [168, 152, 146],
         paint: PAINT.FACET,
       }),
-      5,
-      8,
     )
-    const crack = round(turn + 25, 2.1, 0.4)
-    bent(
+    // A ridge down the back of each blade.
+    beam(
       mesh,
-      [crack, round(turn + 25, 1.5, 1.2), round(turn + 26, 0.9, 2.05)],
-      () => 0.12,
+      round(turn, 2.96, 0.38),
+      round(turn, 1.66, tall - 0.12),
+      round(turn + 90, 1, 0),
+      [0.13, 0.05],
+      [0.08, 0.05],
       {
-        color: GOLD_FIRE,
-        glow: 0.95,
+        color: index % 4 ? [178, 164, 158] : [196, 118, 82],
+        paint: PAINT.FACET,
       },
-      5,
-      6,
     )
   }
-  for (let index = 0; index < 7; index++) {
-    const turn = index * 51
-    spike(
+  for (const turn of [150, 205, 330])
+    beam(
       mesh,
-      round(turn, 0.45, 2.3),
-      round(turn + 24, 0.75, 3.5 + random() * 0.6),
-      0.24,
-      (share) => ({
-        color: share > 0.55 ? GOLD_FIRE : FIRE,
-        glow: 0.9,
+      round(turn, 1.95, 1.1),
+      round(turn + 4, 1.36, 2.95),
+      round(turn + 90, 1, 0),
+      [0.36, 0.05],
+      [0.12, 0.04],
+      {
+        color: [214, 202, 192],
+        paint: PAINT.FACET,
+      },
+    )
+  // The glowing blocks inside.
+  for (let index = 0; index < 7; index++) {
+    const turn = index * 51.4
+    const far = index ? 0.78 : 0
+    const high = index ? 1.35 + random() * 0.6 : 2.25
+    beam(
+      mesh,
+      round(turn, far, 0.5),
+      round(turn, far, high),
+      round(turn + 90, 1, 0),
+      [0.42, 0.36],
+      [0.42, 0.36],
+      (face) => ({
+        color: face === 4 ? LIGHT_EMBER : face % 2 ? EMBER : [232, 70, 40],
+        glow: 0.7,
         paint: PAINT.FACET,
       }),
-      5,
     )
   }
-  crystal(mesh, [0, 0, 2.2], 2.6, 0.55, { color: [255, 110, 56], glow: 0.92, paint: PAINT.FACET }, [0.1, 0])
+  gem(mesh, [-0.15, -0.1, 4.35], 0.72, 0.62, 0.78, { color: [255, 116, 84], glow: 0.62, paint: PAINT.FACET }, 0.4)
+  gem(mesh, [0.95, -0.25, 4.05], 0.46, 0.34, 0.5, { color: [255, 142, 112], glow: 0.55, paint: PAINT.FACET }, 0.9)
+  gem(mesh, [-0.6, 0.2, 5.05], 0.42, 0.44, 0.34, { color: [255, 168, 140], glow: 0.6, paint: PAINT.FACET }, 0.2)
   return mesh
 }
 

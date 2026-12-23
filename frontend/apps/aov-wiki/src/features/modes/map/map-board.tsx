@@ -22,6 +22,7 @@ import {
   type MapPoint,
   type Marker,
   type PlacedCallout,
+  type Standing,
 } from "@aov/ui/lib/battle-map"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
@@ -32,6 +33,7 @@ import { isModelled } from "./relief/model/cast"
 import { paintLight } from "./relief/relief-light"
 import { PLAN, planeTransform, project, viewWith, type Matrix, type ReliefView } from "./relief/relief-view"
 import { useReliefCamera } from "./relief/use-relief-camera"
+import { useStanding } from "./use-standing"
 import { areaLabelId, calloutLabelId, markerLabelId, placeNames } from "./map-names"
 import "./map-board.css"
 
@@ -115,6 +117,7 @@ export function MapBoard({
   content,
   images,
   markers,
+  standings = NONE,
   selected,
   onPick,
   onGround,
@@ -137,6 +140,8 @@ export function MapBoard({
   content: MapContent
   images: Record<string, ModeImage>
   markers: Marker[]
+  /** The big monsters as they stand at the time shown, for the looks that can draw them. */
+  standings?: readonly Standing[]
   selected: string | null
   onPick: (ref: string) => void
   /** A press on the ground beside every place. */
@@ -183,7 +188,9 @@ export function MapBoard({
   )
 
   const figures = drawn === "model"
-  const pin = figures ? PIN_MODEL : PIN
+  // A picture of the ground has the big monsters only where they were added to it.
+  const giants = figures || (drawn === "photo" && !!content.relief?.figures?.some(({ assetId }) => assetId))
+  const pin = giants ? PIN_MODEL : PIN
 
   const settle = useRef(() => {})
   const onFrame = useCallback((matrix: Matrix, view: ReliefView, width: number, height: number) => {
@@ -258,7 +265,7 @@ export function MapBoard({
       if (!leave.signal.aborted) setDrawn("flat")
     }
     picture.addEventListener("webglcontextlost", lost)
-    void loadRelief(look, picture, code, content, leave.signal)
+    void loadRelief(look, picture, code, content, leave.signal, redraw)
       .catch(() => null)
       .then((ready) => {
         if (leave.signal.aborted) return ready?.dispose()
@@ -276,6 +283,8 @@ export function MapBoard({
       made?.dispose()
     }
   }, [look, code, content, redraw])
+
+  useStanding(stage, renderer, drawn, standings, redraw)
 
   const lightAreas = showAreas ? content.areas : NONE
   useEffect(() => {
@@ -299,6 +308,9 @@ export function MapBoard({
     back: (view) => fly(view),
   }))
 
+  /** What a marker shows: its object in the form it has at the time shown, or null for one of several at random. */
+  const faceOf = ({ object, forms = [object] }: Marker) => (forms.length === 1 ? forms[0]! : null)
+  const titleOf = (marker: Marker) => faceOf(marker)?.name ?? text("Boss ngẫu nhiên", "Random boss")
   const calledOut = new Set(callouts.map((callout) => callout.ref))
   const flat = look === "flat" || drawn === "flat"
   const above = () => fly((now) => ({ tilt: now.tilt > 80 ? 46 : 90 }))
@@ -364,10 +376,12 @@ export function MapBoard({
 
       {markers.map((marker) => {
         const { object, spot } = marker
-        const name = spot.label ? `${object.name}, ${spot.label}` : object.name
+        const face = faceOf(marker)
+        const title = titleOf(marker)
+        const name = spot.label ? `${title}, ${spot.label}` : title
         return (
           // A big monster's name is already written beside it.
-          <WikiTip key={marker.ref} title={object.name} line={spot.label} disabled={object.category === "EPIC"}>
+          <WikiTip key={marker.ref} title={title} line={spot.label} disabled={object.category === "EPIC"}>
             <button
               type="button"
               className="wiki-map-marker"
@@ -386,7 +400,7 @@ export function MapBoard({
             >
               <i className="wiki-map-marker-stem" />
               <span className="wiki-map-marker-face">
-                <ObjectIcon object={object} images={images} size={16} />
+                {face ? <ObjectIcon object={face} images={images} size={16} /> : <MapGlyph glyph="BOSS" size={16} />}
               </span>
             </button>
           </WikiTip>
@@ -402,7 +416,7 @@ export function MapBoard({
           aria-hidden="true"
           {...placed(marker.spot, pin.EPIC)}
         >
-          {marker.object.name}
+          {titleOf(marker)}
         </span>
       ))}
 

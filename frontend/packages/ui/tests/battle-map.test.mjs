@@ -21,6 +21,8 @@ import {
   resolveRef,
   roundedPath,
   spawnClock,
+  standingAt,
+  standingTimes,
   terrainOf,
   timingText,
 } from "../src/lib/battle-map.ts"
@@ -271,4 +273,55 @@ test("an objective grows from the 8th minute where the map is not read", () => {
 test("towers and the base do not grow", () => {
   assert.equal(grownAt("TURRET", null), null)
   assert.equal(grownAt("BASE", null), null)
+})
+
+const pits = {
+  ...map,
+  objects: [
+    object("caesar", { firstSpawn: { seconds: 120 }, positions: [{ x: 32.9, y: 28.1 }] }),
+    object("caesar-hac-am", { family: "caesar", firstSpawn: { seconds: 480 } }),
+    object("rong", { firstSpawn: { seconds: 120 }, positions: [{ x: 67.1, y: 71.9 }] }),
+    object("caesar-bao-chua", {
+      firstSpawn: { seconds: 900 },
+      positions: [
+        { key: "caesar", x: 32.9, y: 28.1 },
+        { key: "rong", x: 67.1, y: 71.9 },
+      ],
+    }),
+    object("king-kong", { family: "caesar-bao-chua", firstSpawn: { seconds: 900 } }),
+  ],
+}
+const shown = (seconds, chosen) =>
+  standingAt(pits, seconds, chosen).map(({ ref, forms, certain }) => [ref, forms.map(({ code }) => code), certain])
+
+test("each pit shows the monster that came last, in the form it has by then", () => {
+  assert.deepEqual(standingTimes(pits), [120, 480, 900])
+  assert.deepEqual(shown(null), [
+    ["caesar", ["caesar"], true],
+    ["rong", ["rong"], true],
+  ])
+  assert.deepEqual(shown(60), [
+    ["caesar", ["caesar"], false],
+    ["rong", ["rong"], false],
+  ])
+  assert.deepEqual(shown(480), [
+    ["caesar", ["caesar-hac-am"], true],
+    ["rong", ["rong"], true],
+  ])
+})
+
+test("monsters that come at the same time in the same pits are one random group", () => {
+  assert.deepEqual(shown(900), [
+    ["caesar-bao-chua.caesar", ["caesar-bao-chua", "king-kong"], false],
+    ["caesar-bao-chua.rong", ["caesar-bao-chua", "king-kong"], false],
+  ])
+})
+
+test("a chosen monster takes its places whatever the time is", () => {
+  const kong = pits.objects.at(-1)
+  assert.deepEqual(shown(null, kong), [
+    ["caesar-bao-chua.caesar", ["king-kong"], true],
+    ["caesar-bao-chua.rong", ["king-kong"], true],
+  ])
+  assert.deepEqual(shown(900, pits.objects[1])[0], ["caesar", ["caesar-hac-am"], true])
 })

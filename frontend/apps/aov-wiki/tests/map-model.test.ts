@@ -2,10 +2,11 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { MapContent, MapObject } from "@aov/ui/lib/battle-map"
 import { buildModel } from "../src/features/modes/map/relief/model/build-model.ts"
-import { castOf, isModelled } from "../src/features/modes/map/relief/model/cast.ts"
+import { castOf, giantOf, isModelled } from "../src/features/modes/map/relief/model/cast.ts"
 import { BUILDINGS } from "../src/features/modes/map/relief/model/buildings.ts"
 import { CREATURES } from "../src/features/modes/map/relief/model/creatures.ts"
 import { buildFields, readField } from "../src/features/modes/map/relief/model/fields.ts"
+import { heightAt, levelled } from "../src/features/modes/map/relief/relief-ground.ts"
 
 const object = (code: string, rest: Partial<MapObject> = {}): MapObject => ({
   code,
@@ -50,8 +51,10 @@ test("every figure is made of triangles over its own points", () => {
 })
 
 test("an object is cast by its code, one with an unknown code by its symbol", () => {
-  assert.equal(castOf(object("caesar"), false)[0]!.figure, "caesar")
+  assert.equal(giantOf(object("caesar"))?.figure, "caesar")
   assert.equal(castOf(object("tru-ngoai"), true)[0]!.figure, "redTower")
+  assert.equal(giantOf(object("boss-moi", { glyph: "BOSS" }))?.figure, "caesar")
+  assert.equal(giantOf(object("tru-ngoai", { glyph: "TOWER" })), null, "a tower stays through the match")
   assert.equal(castOf(object("tru-moi", { glyph: "TOWER" }), false)[0]!.figure, "blueTower")
   assert.deepEqual(castOf(object("quai-moi", { glyph: "MONSTER" }), false), [])
   assert.ok(isModelled(object("bui-co", { glyph: "BUSH" })))
@@ -102,11 +105,46 @@ test("the model puts a figure on every place and packs it for the graphics card"
       ],
     }),
   )
-  const added = ["caesar", "blueTower", "redTower"] as const
+  const added = ["blueTower", "redTower"] as const
   const figures = { ...BUILDINGS, ...CREATURES }
   const expected = added.reduce((sum, name) => sum + figures[name]().triangles.length, 0)
   assert.equal(full.things.triangles.length - bare.things.triangles.length, expected)
   assert.equal(full.things.points.byteLength % 20, 0)
   const count = full.things.points.byteLength / 20
   assert.ok(full.things.triangles.every((at) => at < count))
+  // The monsters of the pits change through the match, so they are packed apart from what stays.
+  assert.deepEqual(
+    full.giants.map(({ code, things }) => [code, things.triangles.length]),
+    [["caesar", figures.caesar().triangles.length]],
+  )
+  assert.deepEqual(bare.giants, [])
+})
+
+test("a model on the pictured ground of the game builds only what stands on it", () => {
+  const objects = [
+    object("te-dan", {
+      category: "STRUCTURE",
+      glyph: "ALTAR",
+      positions: [{ key: "xanh", side: "BLUE", x: 4, y: 96 }],
+    }),
+    object("tru-ngoai", {
+      category: "STRUCTURE",
+      glyph: "TOWER",
+      positions: [{ key: "xanh", side: "BLUE", x: 39, y: 58 }],
+    }),
+  ]
+  const terrain = [{ kind: "WALL" as const, outline: square(30, 30, 3) }]
+  const heights = { size: 2, margin: 9, values: new Float32Array([1, 1, 1, 1]) }
+  const { drawn, things } = buildModel(map({ terrain, objects }), heights)
+  assert.equal(drawn, null)
+  assert.equal(things.triangles.length, BUILDINGS.blueTower().triangles.length)
+})
+
+test("the ground under a building of our own lies flat where the picture had one", () => {
+  const size = 20
+  const heights = { size, margin: 0, values: new Float32Array(size * size).fill(3) }
+  const flat = levelled(heights, [{ x: 50, y: 50, wide: 8 }])
+  assert.equal(heightAt(flat, 50, 50), 0)
+  assert.equal(heightAt(flat, 80, 50), 3)
+  assert.equal(heightAt(heights, 50, 50), 3)
 })

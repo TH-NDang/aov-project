@@ -2,7 +2,21 @@
 // them), about as large as in the game. Sizes are in percent of the map.
 
 import { bead, crystal } from "./buildings.ts"
-import { bent, dice, newMesh, PAINT, sheet, spike, spun, stone, web, type Color, type Mesh, type Vec } from "./mesh.ts"
+import {
+  bent,
+  carve,
+  dice,
+  newMesh,
+  PAINT,
+  sheet,
+  spike,
+  spun,
+  stone,
+  web,
+  type Color,
+  type Mesh,
+  type Vec,
+} from "./mesh.ts"
 import { sculpt, type Mass } from "./sculpt.ts"
 
 /** The same mass on both sides of the body. */
@@ -27,218 +41,436 @@ function eyes(mesh: Mesh, at: Vec, size: number, color: Color = [24, 20, 30], gl
   }
 }
 
-function caesar() {
+/** The width of a plate that swells from a point and runs out into another, `top` as its share of the way. */
+const swell = (share: number, most: number, top: number) =>
+  most * (share < top ? Math.sin(((share / top) * Math.PI) / 2) : Math.cos((((share - top) / (1 - top)) * Math.PI) / 2))
+
+/** The colours that tell the forms of Caesar apart. */
+interface CaesarLook {
+  hide: Color
+  bone: Color
+  steel: Color
+  light: Color
+}
+
+/**
+ * Caesar: a huge skull rearing out of its pit with the mouth wide open. Two plates of bone start at the tip of the beak,
+ * widen over the eyes and run back into long horns; below hangs the jaw with a blade of steel along each side.
+ */
+function caesar({ hide, bone, steel, light }: CaesarLook) {
   const mesh = newMesh()
-  const hide: Color = [96, 92, 140]
-  const dark: Color = [56, 50, 88]
-  const bone: Color = [222, 212, 218]
+  const darker = (color: Color, by = 0.72): Color => [color[0] * by, color[1] * by, color[2] * by]
   sculpt(
     mesh,
     [
-      // The coils that lie in the pit, the neck and the head hanging forward from it.
-      { from: [2.3, -0.4, 0.2], to: [1.2, -1.9, 0.35], size: [0.5, 0.72], color: dark },
-      { from: [1.2, -1.9, 0.35], to: [-0.7, -1.9, 0.6], size: [0.72, 0.85], color: hide },
-      { from: [-0.7, -1.9, 0.6], to: [-0.3, -1.3, 2.0], size: [0.85, 0.66], color: hide },
-      { from: [-0.3, -1.3, 2.0], to: [0, -0.35, 3.0], size: [0.66, 0.58], color: hide },
-      { from: [0, -0.2, 3.0], to: [0, 0.75, 2.45], size: [0.78, 0.62], color: hide },
-      { from: [0, 0.75, 2.45], to: [0, 1.85, 1.35], size: [0.58, 0.2], color: hide, flat: [0.85, 1, 1] },
-      { from: [0, 0.35, 2.0], to: [0, 1.35, 1.05], size: [0.42, 0.16], color: [196, 176, 190], flat: [0.9, 1, 1] },
-      ...pair({ from: [0.45, 0.2, 2.75], to: [0.35, 0.95, 2.15], size: [0.3, 0.2], color: bone }),
+      { from: [0, -1.25, 4.55], to: [0, -0.1, 4.35], size: [0.98, 0.72], color: hide, flat: [0.95, 1, 0.9] },
+      { from: [0, -0.1, 4.3], to: [0, 1.7, 3.62], size: [0.66, 0.16], color: hide, flat: [0.9, 1, 0.9] },
+      { from: [0, -1.5, 4.0], to: [0, -1.2, 2.6], size: [0.6, 0.42], color: darker(hide, 0.6) },
+      { from: [0, -1.2, 2.6], to: [0, -0.6, 1.2], size: [0.42, 0.34], color: [92, 52, 96] },
+      { from: [0, -0.9, 0.9], to: [0, 0.35, 0.35], size: [0.5, 0.26], color: darker(steel, 0.6), flat: [1.1, 1, 0.8] },
     ],
-    { melt: 0.34, cell: 0.125 },
+    { melt: 0.3, cell: 0.13 },
   )
-  for (const side of [-1, 1]) {
-    // Long pale horns, a second shorter pair, and the bone plates of the face.
-    bent(
+  // The hide lies in long pleats from the brow over the dome.
+  for (const lean of [-0.9, -0.45, 0, 0.45, 0.9])
+    carve(
       mesh,
       [
-        [side * 0.46, -0.05, 3.3],
-        [side * 0.85, -0.55, 4.2],
-        [side * 1.0, -0.6, 5.3],
-        [side * 0.72, -0.2, 6.3],
+        [lean * 0.2, 1.55, 3.72],
+        [lean * 0.55, 0.4, 4.62],
+        [lean * 0.86, -0.7, 5.32],
+        [lean * 0.95, -1.7, 5.3],
+        [lean * 0.7, -2.35, 4.5],
       ],
-      (share) => 0.27 * (1 - share) ** 0.8,
-      { color: bone, paint: flat },
-      6,
+      [1, 0, lean * 0.8],
+      (share) => {
+        const wide = swell(share, 0.3, 0.55)
+        return [
+          [-wide, -0.14],
+          [-wide * 0.35, 0.09],
+          [wide, -0.02],
+          [wide, -0.14],
+        ]
+      },
+      (_, strip) => ({ color: strip === 0 ? darker(hide, 0.82) : hide }),
       12,
     )
-    bent(
+  carve(
+    mesh,
+    [
+      [0, -1.5, 5.2],
+      [0, -2.05, 5.75],
+      [0, -2.6, 6.5],
+    ],
+    [0, 1, 0.6],
+    (share) => {
+      const wide = 0.36 * (1 - share)
+      return [
+        [-wide, 0],
+        [0, 0.1 * (1 - share)],
+        [wide, 0],
+        [0, -0.1 * (1 - share)],
+      ]
+    },
+    { color: darker(hide, 0.7) },
+    6,
+  )
+  crystal(mesh, [0, 0.3, 4.72], 0.8, 0.25, { color: light, glow: 0.95, paint: flat }, [0, -0.5])
+  for (const side of [-1, 1]) {
+    // The plate from the beak over the eye, on into the horn: broad and flat, with one ridge along it.
+    carve(
       mesh,
       [
-        [side * 0.62, 0.1, 2.9],
-        [side * 1.2, -0.25, 3.35],
-        [side * 1.55, -0.55, 4.1],
+        [side * 0.04, 2.55, 3.25],
+        [side * 0.42, 1.4, 3.8],
+        [side * 0.92, 0.25, 4.28],
+        [side * 1.36, -0.85, 4.68],
+        [side * 1.86, -1.75, 5.05],
+        [side * 2.46, -2.5, 5.6],
+        [side * 2.92, -3.05, 6.4],
       ],
-      (share) => 0.2 * (1 - share) ** 0.8,
-      { color: [202, 190, 202], paint: flat },
-      5,
-      8,
+      [side * 0.72, 0.3, -0.62],
+      (share) => {
+        const wide = 0.02 + swell(share, 0.58, 0.36) * (1 - 0.35 * Math.max(0, share - 0.5))
+        const thick = 0.02 + swell(share, 0.24, 0.4)
+        return [
+          [-wide * 0.85, 0],
+          [-wide * 0.1, thick],
+          [wide * 0.55, thick * 0.75],
+          [wide, -thick * 0.3],
+          [0, -thick],
+        ]
+      },
+      (share, strip) => {
+        const age = share > 0.7 ? 1.06 : 1 - Math.max(0, 0.12 - share) * 1.2
+        return { color: strip === 0 ? darker(bone, 0.9 * age) : strip > 2 ? darker(bone, 0.66) : darker(bone, age) }
+      },
+      26,
     )
-    sheet(
+    // A lip of bone over the brow, and the cheek that hangs from it to a point.
+    carve(
       mesh,
       [
-        [side * 0.12, 2.05, 1.28],
-        [side * 0.42, 1.35, 2.0],
-        [side * 0.58, 0.55, 2.75],
-        [side * 0.55, -0.05, 3.45],
+        [side * 0.72, 0.85, 4.28],
+        [side * 1.12, -0.1, 4.62],
+        [side * 1.42, -0.95, 4.86],
       ],
-      (share) => 0.17 + 0.13 * Math.sin(Math.PI * share),
-      [0, 0.6, -0.8],
-      { color: bone, paint: flat },
-      { steps: 8, cup: 0.3 },
+      [side * 0.72, 0.3, -0.62],
+      (share) => {
+        const wide = swell(share, 0.14, 0.5) + 0.01
+        return [
+          [-wide, 0],
+          [0, 0.12],
+          [wide * 1.8, 0],
+        ]
+      },
+      { color: darker(bone, 1.07) },
+      7,
     )
-    spike(mesh, [side * 0.5, 0.35, 2.05], [side * 0.72, 1.1, 1.05], 0.17, { color: bone, paint: flat }, 5)
-    bead(mesh, [side * 0.52, 0.78, 2.72], [0.15, 0.24, 0.13], { color: [255, 96, 236], glow: 1 }, 1)
-    for (let tooth = 0; tooth < 3; tooth++)
+    carve(
+      mesh,
+      [
+        [side * 0.85, 0.35, 3.95],
+        [side * 1.0, -0.25, 3.3],
+        [side * 0.92, -0.62, 2.45],
+      ],
+      [0, 1, 0.2],
+      (share) => {
+        const wide = 0.62 * (1 - share) + 0.01
+        return [
+          [-wide, 0],
+          [0, 0.08],
+          [wide, 0],
+          [0, -0.08],
+        ]
+      },
+      (_, strip) => ({ color: darker(bone, strip === 1 ? 0.95 : 0.78) }),
+      7,
+    )
+    bead(mesh, [side * 0.55, 1.05, 3.3], [0.12, 0.26, 0.11], { color: light, glow: 1 }, 1)
+    // The jaw: bone from the hinge down to the chin, the blade of steel outside it and a second one under it.
+    carve(
+      mesh,
+      [
+        [side * 0.72, -1.25, 3.1],
+        [side * 0.72, -0.95, 2.0],
+        [side * 0.52, -0.2, 0.95],
+        [side * 0.08, 0.75, 0.2],
+      ],
+      [0, 0.8, 0.6],
+      (share) => {
+        const wide = 0.16 + swell(share, 0.34, 0.6)
+        return [
+          [-wide, 0],
+          [0, 0.2],
+          [wide, 0.05],
+          [wide, -0.1],
+          [-wide * 0.6, -0.2],
+        ]
+      },
+      (_, strip) => ({ color: darker(bone, strip === 0 ? 0.92 : strip === 1 ? 0.82 : 0.6) }),
+      14,
+    )
+    for (const [low, long] of [
+      [0, 1],
+      [-0.42, 0.72],
+    ] as const)
+      carve(
+        mesh,
+        [
+          [side * 0.3, 0.5, 0.62 + low * 0.5],
+          [side * 0.85, -0.2, 1.05 + low],
+          [side * (0.7 + 0.55 * long), -0.3 - 0.7 * long, 1.5 + low],
+          [side * (0.8 + 0.95 * long), -0.6 - 1.4 * long, 2.15 + low],
+        ],
+        [side * 0.4, 0.3, -0.85],
+        (share) => {
+          const wide = 0.02 + swell(share, 0.27, 0.4)
+          return [
+            [-wide, 0],
+            [0, 0.1],
+            [wide, 0],
+            [0, -0.07],
+          ]
+        },
+        (share, strip) => ({ color: darker(steel, strip === 0 ? 1.15 + share * 0.2 : strip === 1 ? 0.85 : 0.55) }),
+        12,
+      )
+    bead(mesh, [side * 0.82, -0.25, 1.35], 0.13, { color: light, glow: 0.95 }, 1)
+    for (let tooth = 0; tooth < 5; tooth++)
       spike(
         mesh,
-        [side * (0.3 - tooth * 0.06), 1.15 + tooth * 0.24, 1.6 - tooth * 0.2],
-        [side * (0.3 - tooth * 0.06), 1.2 + tooth * 0.24, 1.32 - tooth * 0.2],
-        0.055,
-        { color: bone },
+        [side * (0.5 - tooth * 0.08), 0.5 + tooth * 0.4, 3.35 - tooth * 0.03],
+        [side * (0.46 - tooth * 0.08), 0.55 + tooth * 0.4, 2.8 + tooth * 0.05],
+        0.08,
+        { color: darker(bone, 1.1) },
         4,
       )
   }
-  for (let fin = 0; fin < 5; fin++)
-    spike(
-      mesh,
-      [0, -0.35 - fin * 0.32, 3.55 - fin * 0.42],
-      [0, -0.85 - fin * 0.42, 4.15 - fin * 0.5],
-      0.2,
-      { color: dark, paint: flat },
-      4,
-    )
-  // A folded wing behind the head: dark bone with violet skin between.
-  const joint: Vec = [1.5, -1.6, 2.7]
-  bent(mesh, [[0.5, -1.6, 1.6], [1.0, -1.75, 2.4], joint], () => 0.14, { color: dark }, 6, 6)
-  const tips: Vec[] = [
-    [3.3, -1.7, 2.1],
-    [3.0, -0.7, 1.1],
-    [2.2, 0.1, 0.55],
-    [1.1, -0.6, 0.6],
-  ]
-  for (const tip of tips) bent(mesh, [joint, tip], (share) => 0.12 * (1 - share * 0.8), { color: dark }, 5, 4)
-  web(mesh, joint, tips, (share) => ({
-    color: [96 + share * 90, 44 + share * 26, 120 + share * 40],
-    glow: 0.12 + share * 0.2,
-    paint: PAINT.LEAF,
-  }))
-  bead(mesh, [-0.2, -1.05, 1.1], [0.24, 0.2, 0.24], { color: [240, 90, 255], glow: 1 })
+  bead(mesh, [0, 0.5, 0.62], [0.2, 0.16, 0.2], { color: [255, 60, 130], glow: 1 }, 1)
   return mesh
 }
 
-/** The dragon that walks on two legs, a blade in each hand. */
-function dragon() {
+const CAESAR: CaesarLook = { hide: [86, 92, 126], bone: [190, 172, 162], steel: [84, 112, 130], light: [255, 74, 220] }
+
+/** The colours that tell the forms of the dragon apart. */
+interface DragonLook {
+  skin: Color
+  limb: Color
+  plate: Color
+  blade: Color
+}
+
+/**
+ * The dragon: it stands on two legs, long and lean, a blade of fire on each arm, plates of bronze over the shoulders and
+ * a tail that ends in a blade of its own. It leans forward, away from the reader who looks on from behind.
+ */
+function dragon({ skin, limb, plate, blade }: DragonLook) {
   const mesh = newMesh()
-  const pale: Color = [220, 222, 220]
-  const grey: Color = [96, 112, 124]
-  const bronze: Color = [178, 126, 66]
+  const darker = (color: Color, by = 0.72): Color => [color[0] * by, color[1] * by, color[2] * by]
   sculpt(
     mesh,
     [
-      { from: [0, -0.1, 1.45], to: [0, 0.2, 2.35], size: [0.4, 0.55], color: pale, flat: [1.1, 0.85, 1] },
-      { from: [0, 0.3, 2.6], to: [0, 0.75, 3.05], size: [0.27, 0.2], color: grey },
-      { from: [0, 0.8, 3.1], to: [0, 1.25, 2.9], size: [0.27, 0.12], color: pale },
-      ...pair({ from: [0.32, -0.05, 1.4], to: [0.58, 0.4, 0.95], size: [0.34, 0.22], color: pale }),
-      ...pair({ from: [0.58, 0.4, 0.95], to: [0.6, 0.0, 0.35], size: [0.2, 0.12], color: grey }),
-      ...pair({ from: [0.6, 0.0, 0.3], to: [0.64, 0.45, 0.1], size: [0.14, 0.12], color: grey }),
-      ...pair({ from: [0.5, 0.25, 2.5], to: [1.15, 0.45, 2.3], size: [0.25, 0.16], color: grey }),
-      ...pair({ from: [1.15, 0.45, 2.3], to: [1.6, 0.95, 2.15], size: [0.17, 0.14], color: grey }),
-      { from: [0, -0.35, 1.35], to: [-0.35, -1.15, 0.85], size: [0.34, 0.24], color: pale },
+      { from: [0, -0.35, 1.5], to: [0, 0.35, 2.3], size: [0.36, 0.52], color: skin, flat: [1.12, 0.8, 1] },
+      { from: [0, 0.35, 2.3], to: [0, 0.8, 2.75], size: [0.5, 0.3], color: skin, flat: [1.2, 0.8, 1] },
+      { from: [0, 0.8, 2.75], to: [0, 1.45, 3.0], size: [0.2, 0.15], color: limb },
+      { from: [0, 1.5, 3.02], to: [0, 2.0, 2.8], size: [0.22, 0.09], color: skin },
+      ...pair({ from: [0.26, -0.4, 1.45], to: [0.6, 0.15, 0.95], size: [0.32, 0.22], color: skin }),
+      ...pair({ from: [0.6, 0.15, 0.95], to: [0.58, -0.35, 0.4], size: [0.17, 0.1], color: limb }),
+      ...pair({ from: [0.58, -0.35, 0.36], to: [0.62, 0.1, 0.12], size: [0.12, 0.12], color: limb }),
+      ...pair({ from: [0.5, 0.6, 2.6], to: [1.2, 0.7, 2.3], size: [0.24, 0.15], color: limb }),
+      ...pair({ from: [1.2, 0.7, 2.3], to: [1.7, 1.15, 2.2], size: [0.16, 0.15], color: limb }),
+      { from: [0, -0.4, 1.45], to: [0.12, -1.3, 0.85], size: [0.33, 0.24], color: skin },
     ],
-    { melt: 0.24, cell: 0.1 },
+    { melt: 0.22, cell: 0.09 },
   )
   bent(
     mesh,
     [
-      [-0.3, -1.0, 0.92],
-      [-0.9, -1.75, 0.5],
-      [-1.9, -1.9, 0.28],
-      [-2.8, -1.4, 0.3],
-      [-3.3, -0.7, 0.42],
+      [0.1, -1.15, 0.95],
+      [0.35, -1.95, 0.5],
+      [0.7, -2.75, 0.75],
+      [0.95, -3.5, 1.45],
+      [0.85, -4.2, 2.1],
     ],
-    (share) => 0.25 * (1 - share) + 0.05,
-    (share) => ({ color: share < 0.55 ? pale : grey }),
-    9,
-    22,
+    (share) => 0.27 * (1 - share) + 0.07,
+    (share) => ({ color: share < 0.16 ? skin : limb }),
+    10,
+    24,
   )
-  spike(mesh, [-3.25, -0.8, 0.4], [-3.35, 0.05, 0.62], 0.16, { color: bronze, paint: flat }, 4)
-  for (const side of [-1, 1]) {
-    sheet(
-      mesh,
-      [
-        [side * 1.55, 0.85, 2.15],
-        [side * 2.2, 1.2, 2.15],
-        [side * 3.0, 1.45, 2.35],
-        [side * 3.55, 1.5, 2.65],
-      ],
-      (share) => 0.3 * (1 - share) ** 0.6 * (0.6 + share),
-      [0, 0.7, -0.7],
-      (share) => ({
-        color: share < 0.25 ? grey : [232 - share * 20, 150 + share * 40, 74],
-        glow: share * 0.35,
-        paint: flat,
-      }),
-      { steps: 8, thick: 0.05 },
-    )
-    // Plates over the shoulders and the pale crown of horns.
-    sheet(
-      mesh,
-      [
-        [side * 0.3, 0.35, 2.85],
-        [side * 0.75, 0.3, 2.95],
-        [side * 1.15, 0.2, 2.6],
-      ],
-      (share) => 0.34 * Math.sin(Math.PI * (0.15 + share * 0.7)),
-      [0, 1, 0.1],
-      (_, across) => ({
-        color: across ? bronze : [238, 232, 218],
-        paint: flat,
-      }),
-      { steps: 5, cup: 0.3 },
-    )
-    bent(
-      mesh,
-      [
-        [side * 0.14, 0.7, 3.3],
-        [side * 0.5, 0.35, 3.6],
-        [side * 0.62, 0.55, 4.05],
-      ],
-      (share) => 0.09 * (1 - share) + 0.01,
-      { color: [236, 230, 216], paint: flat },
-      5,
-      7,
-    )
-    spike(mesh, [side * 0.16, 0.68, 3.25], [side * 0.55, 0.0, 3.4], 0.09, { color: bronze, paint: flat }, 4)
-    for (const toe of [-0.12, 0, 0.12])
-      spike(mesh, [side * 0.64 + toe, 0.5, 0.1], [side * 0.66 + toe * 1.6, 0.8, 0.02], 0.06, { color: [52, 60, 70] }, 4)
-  }
-  eyes(mesh, [0.14, 1.06, 3.08], 0.05, [255, 190, 90], 1)
-  sheet(
+  for (const at of [
+    [0.94, -3.45, 1.4],
+    [0.9, -3.95, 1.88],
+  ] as const)
+    bead(mesh, at, 0.17, { color: plate }, 1)
+  carve(
     mesh,
     [
-      [0, 0.86, 2.4],
-      [0, 0.72, 1.9],
-      [0, 0.4, 1.45],
+      [0.86, -4.1, 2.04],
+      [0.5, -4.8, 2.2],
+      [-0.2, -5.6, 1.95],
     ],
-    (share) => 0.3 - share * 0.14,
-    [1, 0, 0],
-    {
-      color: bronze,
-      paint: flat,
+    [0.4, 0, 0.9],
+    (share) => {
+      const wide = 0.02 + swell(share, 0.25, 0.35)
+      return [
+        [-wide, 0],
+        [0, 0.09],
+        [wide, 0],
+        [0, -0.09],
+      ]
     },
-    { steps: 4, cup: 0.25 },
+    (_, strip) => ({ color: strip % 3 ? [118, 142, 164] : [158, 182, 202] }),
+    8,
   )
+  for (const side of [-1, 1]) {
+    // The blade on the arm: a sheath of dark steel, then fire growing brighter to the tip.
+    carve(
+      mesh,
+      [
+        [side * 1.35, 0.85, 2.3],
+        [side * 1.9, 1.3, 2.3],
+        [side * 2.6, 1.6, 2.4],
+        [side * 3.3, 1.75, 2.7],
+      ],
+      [0, 0.55, -0.83],
+      (share) => {
+        const wide = 0.01 + 0.27 * Math.min(1, share / 0.2) * (1 - share) ** 0.6
+        return [
+          [-wide * 0.7, 0],
+          [0, 0.1],
+          [wide, 0],
+          [0, -0.1],
+        ]
+      },
+      (share, strip) => ({
+        color: share < 0.3 ? darker(limb, strip % 3 ? 0.7 : 1.1) : darker(blade, strip % 3 ? 0.82 : 1),
+        glow: share < 0.3 ? 0 : 0.25 + share * 0.3,
+      }),
+      14,
+    )
+    // Three plates over each shoulder, bronze outside and pale within.
+    for (const [far, high, color] of [
+      [0, 0, plate],
+      [0.3, -0.12, skin],
+      [0.55, -0.22, plate],
+    ] as const)
+      carve(
+        mesh,
+        [
+          [side * (0.22 + far * 0.6), 0.1 - far * 0.3, 2.95 + high],
+          [side * (0.75 + far * 0.55), 0.3, 3.12 + high],
+          [side * (1.15 + far * 0.4), 0.75, 2.82 + high],
+        ],
+        [side * 0.3, -0.9, 0.1],
+        (share) => {
+          const wide = 0.02 + swell(share, 0.3, 0.45)
+          return [
+            [-wide, -0.05],
+            [0, 0.1],
+            [wide, -0.03],
+            [0, -0.06],
+          ]
+        },
+        (_, strip) => ({ color: darker(color, strip === 0 ? 1.05 : strip === 1 ? 0.8 : 0.6) }),
+        8,
+      )
+    // The pale crest that sweeps back from the head.
+    carve(
+      mesh,
+      [
+        [side * 0.1, 1.75, 3.08],
+        [side * 0.32, 1.35, 3.4],
+        [side * 0.5, 0.95, 3.45],
+        [side * 0.85, 0.7, 3.7],
+      ],
+      [side * 0.8, 0.2, -0.4],
+      (share) => {
+        const wide = 0.02 + swell(share, 0.15, 0.4)
+        return [
+          [-wide, 0],
+          [0, 0.07],
+          [wide, 0],
+        ]
+      },
+      { color: [226, 224, 226] },
+      8,
+    )
+    for (const toe of [-0.14, 0, 0.14])
+      spike(
+        mesh,
+        [side * 0.62 + toe, 0.08, 0.12],
+        [side * 0.64 + toe * 1.8, 0.48, 0.02],
+        0.075,
+        { color: darker(limb, 0.75), paint: flat },
+        4,
+      )
+  }
+  // Scales down the middle of the back: a collar of bronze round a pale stone, then smaller ones.
+  carve(
+    mesh,
+    [
+      [0, 0.72, 3.12],
+      [0, 0.2, 2.92],
+      [0, -0.3, 2.42],
+    ],
+    [1, 0, 0],
+    (share) => {
+      const wide = 0.03 + swell(share, 0.32, 0.35)
+      return [
+        [-wide, -0.06],
+        [0, 0.09],
+        [wide, -0.06],
+      ]
+    },
+    (_, strip) => ({ color: darker(plate, strip ? 0.75 : 0.95) }),
+    8,
+  )
+  bead(mesh, [0, 0.4, 3.06], [0.17, 0.17, 0.11], { color: [222, 150, 112] }, 1)
+  for (const [y, z] of [
+    [-0.42, 2.12],
+    [-0.58, 1.8],
+  ] as const)
+    crystal(mesh, [0, y, z], 0.2, 0.12, { color: darker(plate, 0.7), paint: flat }, [0, 0])
+  for (let row = 0; row < 5; row++)
+    for (const side of [-1, 1])
+      carve(
+        mesh,
+        [
+          [side * 0.1, 0.05 - row * 0.17, 2.72 - row * 0.29],
+          [side * 0.36, 0.12 - row * 0.17, 2.6 - row * 0.29],
+          [side * 0.58, 0.28 - row * 0.15, 2.42 - row * 0.26],
+        ],
+        [0, -0.4, -0.9],
+        (share) => {
+          const wide = 0.02 + swell(share, 0.15, 0.4)
+          return [
+            [-wide, 0],
+            [wide, 0.07],
+            [wide, 0],
+          ]
+        },
+        (_, strip) => ({ color: darker(skin, strip ? 0.62 : 0.97) }),
+        5,
+      )
+  eyes(mesh, [0.13, 1.85, 2.98], 0.05, [255, 190, 90], 1)
   return mesh
+}
+
+const DRAGON: DragonLook = {
+  skin: [166, 170, 186],
+  limb: [66, 80, 100],
+  plate: [150, 104, 60],
+  blade: [240, 150, 70],
 }
 
 /** A giant of piled stones with a burning or frozen heart. */
 function giant(kind: "blue" | "red") {
   const mesh = newMesh()
   const random = dice(kind === "blue" ? 11 : 12)
-  const rock: Color = kind === "blue" ? [122, 148, 134] : [104, 122, 112]
+  const rock: Color = kind === "blue" ? [96, 122, 124] : [96, 108, 102]
   const heart: Color = kind === "blue" ? [74, 176, 255] : [255, 74, 48]
-  const gold: Color = [212, 160, 84]
+  const gold: Color = kind === "blue" ? [206, 160, 116] : [226, 176, 88]
   const boulder = (at: Vec, half: Vec, turn = 0, color = rock) =>
     stone(mesh, at, half, turn, { color, paint: flat }, random, { cuts: 14, deep: 0.26 })
   bead(mesh, [0, 0.12, 1.55], [0.62, 0.55, 0.68], { color: heart, glow: 0.75 }, 1)
@@ -594,45 +826,52 @@ function lizard() {
 
 function crab() {
   const mesh = newMesh()
-  const shell: Color = [44, 122, 150]
-  const edge: Color = [226, 190, 74]
-  const leg: Color = [92, 56, 128]
+  const shell: Color = [64, 142, 160]
+  const pale: Color = [150, 214, 214]
+  const gold: Color = [214, 178, 104]
+  const leg: Color = [58, 60, 84]
   sculpt(
     mesh,
     [
-      { from: [0, -0.1, 0.72], size: 0.55, color: shell, flat: [1, 1, 0.8] },
-      { from: [0, 0.4, 0.62], size: 0.28, color: leg },
-      ...pair({ from: [0.4, 0.35, 0.5], to: [0.78, 0.75, 0.42], size: [0.13, 0.11], color: leg }),
-      ...pair({ from: [0.78, 0.75, 0.42], to: [0.5, 1.08, 0.3], size: [0.17, 0.11], color: [126, 62, 150] }),
-      ...pair({ from: [0.45, 0, 0.5], to: [0.95, 0.12, 0.12], size: [0.1, 0.06], color: leg }),
-      ...pair({ from: [0.45, -0.3, 0.5], to: [0.95, -0.35, 0.12], size: [0.1, 0.06], color: leg }),
+      // Two humps of shell, one behind the other, over dark legs.
+      { from: [-0.18, -0.25, 0.85], size: 0.56, color: shell, flat: [1.05, 1, 0.78] },
+      { from: [0.32, 0.18, 0.72], size: 0.44, color: shell, flat: [1, 1, 0.8] },
+      { from: [0.1, 0.5, 0.45], size: 0.26, color: leg },
+      ...pair({ from: [0.4, 0.4, 0.5], to: [0.82, 0.85, 0.32], size: [0.15, 0.13], color: leg }),
+      ...pair({ from: [0.82, 0.85, 0.32], to: [0.5, 1.15, 0.2], size: [0.19, 0.12], color: [70, 118, 140] }),
+      ...pair({ from: [0.45, 0, 0.5], to: [0.98, 0.15, 0.1], size: [0.11, 0.06], color: leg }),
+      ...pair({ from: [0.45, -0.35, 0.5], to: [0.98, -0.45, 0.1], size: [0.11, 0.06], color: leg }),
     ],
     { melt: 0.12, cell: 0.075 },
   )
-  // Pointed plates of shell, each with a gold edge.
-  for (const [x, y, z, tx, ty, tz, wide] of [
-    [0, 0.2, 1.0, 0, -0.9, 2.1, 0.46],
-    [0.36, 0.05, 0.95, 0.9, -0.8, 1.75, 0.34],
-    [-0.36, 0.05, 0.95, -0.9, -0.8, 1.75, 0.34],
-    [0.45, 0.1, 0.75, 1.2, -0.35, 1.1, 0.28],
-    [-0.45, 0.1, 0.75, -1.2, -0.35, 1.1, 0.28],
-  ] as const)
-    sheet(
+  // Ribs of pale shell over both humps, and a horn of gold on each.
+  for (const [x, y, z, far] of [
+    [-0.18, -0.25, 0.88, 0.58],
+    [0.32, 0.18, 0.74, 0.46],
+  ] as const) {
+    for (const lean of [-0.6, 0, 0.6])
+      bent(
+        mesh,
+        [-1, -0.5, 0, 0.5, 1].map((share): Vec => [
+          x + lean * far * 0.9,
+          y + share * far * Math.cos(lean),
+          z + Math.cos((share * Math.PI) / 2) * far * 0.8 * Math.cos(lean),
+        ]),
+        (share) => 0.075 * Math.sin(Math.PI * (0.1 + share * 0.8)),
+        { color: lean ? pale : gold },
+        5,
+        10,
+      )
+    spike(
       mesh,
-      [
-        [x, y, z],
-        [(x + tx) / 2, (y + ty) / 2, (z + tz) / 2 + 0.18],
-        [tx, ty, tz],
-      ],
-      (share) => wide * Math.sin(Math.PI * (0.25 + share * 0.74)),
-      [Math.abs(tx) > 1 ? 0.2 : 1, 0.6 * Math.sign(-tx), 0],
-      (share, across) => ({
-        color: across || share > 0.85 ? edge : [38 + share * 30, 120 + share * 40, 156 + share * 30],
-        paint: flat,
-      }),
-      { steps: 7, cup: 0.32, thick: 0.05 },
+      [x - far * 0.2, y + far * 0.4, z + far * 0.6],
+      [x - far * 0.9, y + far * 0.9, z + far * 1.1],
+      0.12,
+      { color: gold, paint: flat },
+      5,
     )
-  eyes(mesh, [0.14, 0.64, 0.74], 0.055, [255, 214, 90], 1)
+  }
+  eyes(mesh, [0.14, 0.72, 0.6], 0.06, [255, 214, 90], 1)
   return mesh
 }
 
@@ -787,60 +1026,25 @@ function hatchling() {
   return mesh
 }
 
-/** The lamp-like dragonfly over a rosette of leaves that shows the jungle. */
-function spiritEye() {
+/** A ring of light with a spark in its middle, floating over a rosette of leaves. */
+function lightOverLeaves(leaves: Color, light: Color) {
   const mesh = newMesh()
-  rosette(mesh, 0.55, [52, 118, 92], 9)
-  spun(
-    mesh,
-    [0, 0, 0.1],
-    [
-      [0.05, 0],
-      [0.035, 1.0],
-    ],
-    6,
-    { color: [150, 196, 255], glow: 0.7 },
-  )
-  for (const side of [-1, 1])
-    for (const [z, high] of [
-      [1.15, 0.28],
-      [1.05, -0.05],
-    ] as const)
-      sheet(
-        mesh,
-        [
-          [0, 0, z],
-          [side * 0.35, 0, z + high * 0.6],
-          [side * 0.72, 0, z + high],
-        ],
-        (share) => 0.12 * Math.sin(Math.PI * (0.1 + share * 0.85)),
-        [0, 0.5, 1],
-        { color: [206, 230, 255], glow: 0.95 },
-      )
-  bead(mesh, [0, 0, 1.12], [0.09, 0.09, 0.2], { color: [235, 246, 255], glow: 1 }, 1)
+  rosette(mesh, 0.72, leaves, 11)
+  rosette(mesh, 0.44, [leaves[0] * 1.5, leaves[1] * 1.35, leaves[2] * 1.4], 7)
+  const [middle, wide] = [1.12, 0.42]
+  const ring = Array.from({ length: 25 }, (_, step): Vec => {
+    const turn = (step / 24) * 2 * Math.PI
+    return [Math.cos(turn) * wide, -Math.sin(turn) * wide * 0.6, middle + Math.sin(turn) * wide * 0.8]
+  })
+  bent(mesh, ring, () => 0.045, { color: light, glow: 1 }, 6, 48)
+  crystal(mesh, [0, 0, middle - 0.18], 0.36, 0.11, { color: [230, 250, 255], glow: 1, paint: flat }, [0, 0])
   return mesh
 }
 
-/** A star of ice over its leaves: it gives health. */
-function heal() {
-  const mesh = newMesh()
-  rosette(mesh, 0.62, [38, 132, 98], 10)
-  for (let arm = 0; arm < 8; arm++) {
-    const turn = (arm / 8) * 2 * Math.PI
-    const reach = arm % 2 ? 0.36 : 0.56
-    const tip: Vec = [Math.cos(turn) * reach, 0.05, 1.05 + Math.sin(turn) * reach]
-    sheet(
-      mesh,
-      [[0, 0, 1.05], [tip[0] * 0.6, 0.03, 1.05 + Math.sin(turn) * reach * 0.6], tip],
-      (share) => 0.085 * Math.sin(Math.PI * (0.12 + share * 0.86)),
-      [-Math.sin(turn), 0, Math.cos(turn)],
-      { color: [136, 244, 255], glow: 0.95, paint: flat },
-      { steps: 4, cup: 0.4 },
-    )
-  }
-  bead(mesh, [0, 0, 1.05], 0.12, { color: [226, 255, 255], glow: 1 }, 1)
-  return mesh
-}
+/** It shows the jungle around to whoever takes it. */
+const spiritEye = () => lightOverLeaves([44, 112, 92], [120, 236, 190])
+/** It gives health. */
+const heal = () => lightOverLeaves([34, 116, 112], [110, 196, 255])
 
 function rosette(mesh: Mesh, wide: number, color: Color, count: number) {
   for (let leaf = 0; leaf < count; leaf++) {
@@ -976,8 +1180,8 @@ function soldier(kind: "shield" | "gun" | "cart", side: "blue" | "red") {
 }
 
 export const CREATURES = {
-  caesar,
-  dragon,
+  caesar: () => caesar(CAESAR),
+  dragon: () => dragon(DRAGON),
   blueGiant: () => giant("blue"),
   redGiant: () => giant("red"),
   blueNest: () => nest("blue"),

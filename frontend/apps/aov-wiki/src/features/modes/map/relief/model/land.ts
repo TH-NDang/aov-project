@@ -126,7 +126,13 @@ function leaves(mesh: Mesh, at: Vec, radius: number, count: number, color: Color
 }
 
 /** Tall blades standing over a bush's outline, leaning out from its middle. */
-function buildBush(mesh: Mesh, outline: readonly MapPoint[], fields: Fields, random: Random) {
+function buildBush(
+  mesh: Mesh,
+  outline: readonly MapPoint[],
+  ground: (x: number, y: number) => number,
+  random: Random,
+  { painted = false } = {},
+) {
   const xs = outline.map((point) => point.x)
   const ys = outline.map((point) => point.y)
   const step = 0.31
@@ -137,9 +143,13 @@ function buildBush(mesh: Mesh, outline: readonly MapPoint[], fields: Fields, ran
       const py = y + (random() - 0.5) * step * 1.3
       const edge = beyond(px, py, outline)
       if (edge > 0.12) continue
-      const foot = groundHeight(readField(fields, "ground", 0, px, py))
+      const rise = ground(px, py)
+      // A bush of the pictures is a low hill already: its blades start inside it and stand over its top.
+      const foot = painted ? Math.min(rise, Math.max(0, rise) * 0.55) : rise
       const round = random() * 2 * Math.PI
-      const high = (1.25 + random() * 0.95) * Math.min(1, 0.72 - edge * 0.4) - foot * 0.6
+      const high = painted
+        ? (1.0 + random() * 0.75) * Math.min(1, 0.66 - edge * 0.5)
+        : (1.25 + random() * 0.95) * Math.min(1, 0.72 - edge * 0.4) - foot * 0.6
       const lean = 0.22 + random() * 0.5 + (reach + edge) * 0.05
       const dx = Math.cos(round) * lean
       const dy = Math.sin(round) * lean
@@ -148,8 +158,8 @@ function buildBush(mesh: Mesh, outline: readonly MapPoint[], fields: Fields, ran
     }
 }
 
-const ROOT: Color = [20, 62, 42]
-const TIP: Color = [112, 176, 72]
+const ROOT: Color = [16, 74, 44]
+const TIP: Color = [84, 168, 74]
 
 function blade(mesh: Mesh, at: Vec, dx: number, dy: number, high: number, wide: number, round: number, bright: number) {
   const start = mesh.paints.length
@@ -289,6 +299,13 @@ export function buildLand(mesh: Mesh, content: MapContent, fields: Fields) {
       }
     }
   }
-  for (const { outline } of terrainOf(content, "BUSH")) buildBush(mesh, outline, fields, random)
+  const ground = (x: number, y: number) => groundHeight(readField(fields, "ground", 0, x, y))
+  for (const { outline } of terrainOf(content, "BUSH")) buildBush(mesh, outline, ground, random)
   buildEdge(mesh, random)
+}
+
+/** The grass of the bushes over a ground that has pictures: they show it from one side only, blades from all. */
+export function buildGrass(mesh: Mesh, content: MapContent, ground: (x: number, y: number) => number) {
+  const random = dice(7)
+  for (const { outline } of terrainOf(content, "BUSH")) buildBush(mesh, outline, ground, random, { painted: true })
 }

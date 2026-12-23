@@ -371,6 +371,51 @@ export function sheet(
     }
 }
 
+/**
+ * A solid drawn along a way from a cut that changes as it goes: a horn, a plate of bone, a blade of steel. `cut` gives
+ * its corners at each share as pairs, how far to `side` and how far up from the way (up lies where the way crosses it); it runs smooth along the way and
+ * keeps a sharp edge at every corner. The look may differ from one side of the cut to the next.
+ */
+export function carve(
+  mesh: Mesh,
+  way: readonly Vec[],
+  side: Vec | ((share: number) => Vec),
+  cut: (share: number) => readonly (readonly [number, number])[],
+  look: Look | ((share: number, strip: number) => Look),
+  steps = 14,
+) {
+  const rings = Array.from({ length: steps + 1 }, (_, step) => {
+    const share = step / steps
+    const at = along(way, share)
+    const ahead = unit(sub(along(way, Math.min(1, share + 0.02)), along(way, Math.max(0, share - 0.02))))
+    const up = unit(cross(ahead, typeof side === "function" ? side(share) : side))
+    const across = cross(up, ahead)
+    return { at, corners: cut(share).map(([far, high]) => add(at, add(scale(across, far), scale(up, high)))) }
+  })
+  const corners = rings[0]!.corners.length
+  for (let strip = 0; strip < corners; strip++) {
+    const next = (strip + 1) % corners
+    const start = mesh.paints.length
+    rings.forEach(({ at, corners: ring }, step) => {
+      const [a, b] = [ring[strip]!, ring[next]!]
+      const before = rings[Math.max(0, step - 1)]!
+      const after = rings[Math.min(steps, step + 1)]!
+      const middle = (from: typeof before) => mix(from.corners[strip]!, from.corners[next]!, 0.5)
+      // Where the cut closes to a point its side has no width, so the one before it says which way it faces.
+      const edge = length(sub(b, a)) > 1e-3 ? sub(b, a) : sub(before.corners[next]!, before.corners[strip]!)
+      const face = unit(cross(sub(middle(after), middle(before)), edge))
+      const out = dot(face, sub(mix(a, b, 0.5), at)) < 0 ? scale(face, -1) : face
+      const style = typeof look === "function" ? look(step / steps, strip) : look
+      vertex(mesh, a, out, style)
+      vertex(mesh, b, out, style)
+    })
+    for (let step = 0; step < steps; step++) {
+      const a = start + step * 2
+      mesh.triangles.push(a, a + 1, a + 2, a + 1, a + 3, a + 2)
+    }
+  }
+}
+
 /** The skin of a wing: stretched between bones that all start at one joint, hanging in a little between their tips. */
 export function web(mesh: Mesh, joint: Vec, tips: readonly Vec[], look: (share: number) => Look, sag = 0.22) {
   const steps = 5

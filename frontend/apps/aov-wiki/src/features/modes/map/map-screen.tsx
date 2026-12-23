@@ -7,10 +7,14 @@ import {
   objectsIn,
   placeCallouts,
   resolveRef,
+  standingAt,
+  standingTimes,
   timelineEnd,
   type Category,
   type MapPoint,
+  type Marker,
   type Resolved,
+  type Standing,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -38,6 +42,12 @@ const LOOK_NAMES: Record<MapLook, readonly [string, string]> = {
   photo: ["Ảnh trong game", "In-game picture"],
   model: ["Mô hình 3D", "3D model"],
   flat: ["Bản vẽ", "Drawing"],
+}
+
+/** A marker of the map at the time shown: a big monster gives way to the one that has taken its place by then. */
+function standingOf(marker: Marker, standings: readonly Standing[]): readonly Marker[] {
+  if (marker.object.category !== "EPIC") return [marker]
+  return standings.filter((standing) => standing.ref === marker.ref)
 }
 
 /** Where the board looks for a chosen place, or null when it stands nowhere. */
@@ -165,8 +175,19 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   // Kept between renders, so the ticking match clock does not make the board place its names again.
   const callouts = useMemo(() => placeCallouts(content, shownMoment?.callouts ?? []), [content, shownMoment])
   const everything = useMemo(() => markers(content, ALL), [content])
+  // The big monsters as they stand at the time shown: that of the open mark, else of the match clock once it has run.
+  const time = moment?.seconds ?? (matchClock.seconds > 0 ? matchClock.seconds : null)
+  const times = useMemo(() => standingTimes(content), [content])
+  const age = time == null ? null : (times.filter((at) => at <= time).at(-1) ?? 0)
+  const monster = onBoard?.kind === "object" && onBoard.object.category === "EPIC" ? onBoard.object : null
+  const standings = useMemo(() => standingAt(content, age, monster), [content, age, monster])
+
   const structures = useMemo(() => markers(content, STRUCTURES), [content])
-  const drawn = view === "lanes" ? structures : everything
+  const drawn = useMemo(
+    () => (view === "lanes" ? structures : everything.flatMap((marker) => standingOf(marker, standings))),
+    [view, structures, everything, standings],
+  )
+
   const calledOut = new Set(callouts.map((callout) => callout.ref))
   const inArea = area && new Set(objectsIn(content, area).map((found) => found.code))
   const faint = ({ ref, object }: (typeof drawn)[number]) => {
@@ -220,6 +241,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             content={content}
             images={images}
             markers={drawn}
+            standings={standings}
+
             selected={lane ? lane.code : selected}
             onPick={(ref) => (ref === at || ref === selected ? close() : open(ref))}
             onGround={() => (onBoard ? close() : shownMoment && closeMoment())}
