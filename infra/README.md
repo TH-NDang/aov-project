@@ -322,6 +322,8 @@ Trên máy chủ, `scripts/deploy.sh` đưa stack lên một commit mới mà si
   không phải khởi động lại.
 - **Caddyfile**: áp bằng `caddy reload`. Container Caddy chỉ thay khi `proxy/Dockerfile` đổi (dừng vài giây).
 - **Keycloak**: chỉ khởi động lại khi `keycloak/` hoặc theme đổi. Khoảng một phút không đăng nhập mới được; phiên đang có được giữ.
+- **Postgres**: chỉ khởi động lại khi image của nó trong `compose.yaml` đổi, ở bước cuối. Vài giây các API trả lỗi, rồi tự nối
+  lại. Bản vá trong cùng số chính (17.x) dùng lại thư mục dữ liệu; đổi số chính thì phải chuyển dữ liệu bằng tay.
 - **`page-reader`**: thay thẳng khi `page-reader/` hoặc `compose.yaml` đổi, và được dựng ở bất kỳ lần cập nhật nào khi máy chưa có
   container của nó. Không lên được thì lần cập nhật vẫn đi tiếp, chỉ trang tin Indonesia chưa được đọc.
 - **`image-reader`**: như `page-reader`, thay thẳng khi `image-reader/` hoặc `compose.yaml` đổi. Không lên được thì trình ghi trận
