@@ -1,6 +1,6 @@
 import type { DocumentView, GameContent, SeriesContent } from "@aov/community-contracts"
 import { recordingYear } from "./recording-eras"
-import { recordingProgress, type RecordingProgress } from "./recording-progress"
+import { bansPerSide, recordingProgress, type RecordingProgress } from "./recording-progress"
 import { youtubeVideoId } from "./vod"
 
 /**
@@ -33,12 +33,13 @@ export function matchRecording(
   const result = series.result
   const expected = result ? (result.scoreA ?? 0) + (result.scoreB ?? 0) : null
   const started = !!result || (!!series.scheduledAt && Date.parse(series.scheduledAt) <= now)
+  const banLimit = bansPerSide(year, games)
   const rows = [...games]
     .sort((a, b) => a.content.number - b.content.number)
     .map((entry) => ({
       id: entry.id,
       number: entry.content.number,
-      progress: recordingProgress(entry, year, videosLost),
+      progress: recordingProgress(entry, year, videosLost, banLimit),
     }))
   const confirmed = rows.filter((row) => row.progress.state === "confirmed").length
   if (!started && !rows.length) return { state: "upcoming", expected, games: rows, confirmed, gaps: [] }

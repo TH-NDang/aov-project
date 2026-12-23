@@ -197,9 +197,13 @@ export type CrewMember = { pageId: string; role: BroadcastRole }
 export type StaffMember = { teamId: string; pageId: string; role: StaffRole; title?: string | null }
 export type TournamentLink = { label: string; url: string }
 export type TournamentStats = { tournamentId: string; teams: number; matches: number; played: number }
+/** The parts a tournament's recording is measured by. */
+export type RecordedPart = "result" | "picks" | "players" | "mvp" | "spells" | "enchantments" | "arcana" | "items"
 /**
- * How much of a tournament's games is recorded: the games there are, those a score tells of that have no record, and
- * for each part the games that have it whole. `changed` games were edited since they were published.
+ * How much of a tournament's games is recorded: the games there are and those a score tells of that have no record.
+ * Each part sums how much of it every game holds, from 0 to 1 (nine players of ten count 0.9); `due` says of how many
+ * games it is counted, since a game whose broadcast is gone is not asked for what only a video shows. `changed` games
+ * were edited since they were published.
  */
 export type TournamentRecording = {
   tournamentId: string
@@ -207,15 +211,8 @@ export type TournamentRecording = {
   missing: number
   published: number
   changed: number
-  result: number
-  picks: number
-  players: number
-  mvp: number
-  spells: number
-  enchantments: number
-  arcana: number
-  items: number
-}
+  due: Record<RecordedPart, number>
+} & Record<RecordedPart, number>
 export type TournamentContent = {
   code: string
   name: string
