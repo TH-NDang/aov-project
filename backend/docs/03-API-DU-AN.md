@@ -2247,8 +2247,8 @@ GET /api/wiki/v1/heroes/{heroId}/skin-features?region=VN
 ```
 
 Công khai. Trả `{region, skins: [{skinKey, lines: [Line], almostNone}]}` theo `skinKey`, dòng theo thứ tự game hiện. `lines` rỗng
-nghĩa là đã xem trong game và trang phục không có mục hiệu ứng; trang phục chưa ghi thì không có mục. `almostNone` là `true` thì trang hiện "Gần như không có hiệu ứng" thay cho các
-dòng. Tướng chưa xuất bản trả 404 `HERO_NOT_FOUND`; chỉ nhận `region`, tham số lạ hay mã thị
+nghĩa là đã xem trong game và trang phục không có mục hiệu ứng; trang phục chưa ghi thì không có mục. `almostNone` là `true` thì trang hiện "Gần như không có hiệu ứng" phía trên
+các dòng. Tướng chưa xuất bản trả 404 `HERO_NOT_FOUND`; chỉ nhận `region`, tham số lạ hay mã thị
 trường sai trả 400.
 
 ```http
