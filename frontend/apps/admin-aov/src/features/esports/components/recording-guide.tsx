@@ -143,9 +143,17 @@ export function RecordingGuideButton({ year }: { year: number | null }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button type="button" variant="ghost" size="xs" className="-ml-2" onClick={() => setOpen(true)}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="xs"
+        className="-ml-2"
+        aria-label="Quy ước ghi ván theo năm"
+        title="Quy ước ghi ván theo năm"
+        onClick={() => setOpen(true)}
+      >
         <BookOpen aria-hidden />
-        Quy ước theo năm
+        <span className="lsb-words">Quy ước theo năm</span>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="block max-h-[85svh] overflow-y-auto sm:max-w-4xl">

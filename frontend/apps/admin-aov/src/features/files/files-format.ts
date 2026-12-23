@@ -11,7 +11,7 @@ export const CATEGORY_LABELS: Record<SourceCategory, string> = {
   GAME_MODE_SOURCE: "Ảnh nguồn chế độ chơi",
   ESPORTS_SOURCE: "Nguồn thi đấu",
   IMPORT_DATA: "Dữ liệu nhập",
-  ARCHIVE: "Lưu trữ",
+  ARCHIVE: "Tệp gốc lưu trữ",
 }
 
 export const CATEGORY_HINTS: Record<SourceCategory, string> = {
@@ -23,18 +23,6 @@ export const CATEGORY_HINTS: Record<SourceCategory, string> = {
   ESPORTS_SOURCE: "Ảnh và dữ liệu mẫu giải đấu",
   IMPORT_DATA: "JSON, CSV, Markdown, script của công cụ nhập",
   ARCHIVE: "Tệp gốc chỉ giữ để dựng lại",
-}
-
-export const BUCKET_LABELS: Record<BucketRole, string> = {
-  MEDIA_ASSETS: "Ảnh công khai",
-  SOURCES: "Tệp nguồn riêng tư",
-  STAGING: "Tải lên đang chờ",
-}
-
-export const BUCKET_HINTS: Record<BucketRole, string> = {
-  MEDIA_ASSETS: "Ảnh Wiki hiển thị, phục vụ qua CDN",
-  SOURCES: "Ảnh đối chứng và dữ liệu nhập; chỉ Admin xem",
-  STAGING: "Tệp đã cấp URL tải lên nhưng chưa kiểm tra xong",
 }
 
 /** Group of the public bucket that holds the copies of every picture at the Wiki's widths (ADR-055). */
@@ -52,9 +40,9 @@ export const LEVEL_LABELS: Record<CapacityLevel, string> = {
   OVER: "Đã vượt mức miễn phí",
 }
 
-/** Fill and track of a meter; the track is a lighter step of the same color, so the state reads across the bar. */
+/** Fill and track of a meter. Only a limit that needs a look has a color. */
 export const LEVEL_COLORS: Record<CapacityLevel, { fill: string; track: string; ink: string }> = {
-  OK: { fill: "var(--aov-chart)", track: "var(--aov-accent-soft)", ink: "var(--aov-text-soft)" },
+  OK: { fill: "var(--muted-foreground)", track: "var(--aov-line)", ink: "var(--aov-text-soft)" },
   WARNING: { fill: "var(--aov-warning)", track: "var(--aov-warning-soft)", ink: "var(--aov-warning)" },
   CRITICAL: { fill: "var(--aov-danger)", track: "var(--aov-danger-soft)", ink: "var(--aov-danger)" },
   OVER: { fill: "var(--aov-danger)", track: "var(--aov-danger-soft)", ink: "var(--aov-danger)" },

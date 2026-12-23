@@ -1,8 +1,6 @@
 import { useMemo, useRef, useState } from "react"
 import { ArrowRight, Check, CircleAlert, ClipboardCopy, Download, FileJson, Sparkles } from "lucide-react"
 import { toast } from "sonner"
-import { useQueryClient } from "@tanstack/react-query"
-import { publishingKeys } from "@/lib/api/publishing-api"
 import { Button } from "@aov/ui/components/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@aov/ui/components/tabs"
@@ -12,7 +10,6 @@ import { NativeSelect } from "@/components/native-select"
 import { downloadFile } from "@/lib/download-file"
 import { SECTIONS, type Content } from "@/lib/hero-types"
 import { languageOptions } from "../../../users/profile-preference-picker"
-import { SHEET_TAB, SHEET_TAB_LIST } from "../../../warehouse/components/sheet/warehouse-sheet"
 import {
   applyHeroAiAnswer,
   heroAiData,
@@ -24,20 +21,10 @@ import {
   type HeroAiResult,
 } from "../../model/ai-template/hero-ai-template"
 
-/** The hero code from a hero list already loaded on the page; the workspace itself reads revisions, which have none. */
-export function useCachedHeroCode(heroId: string) {
-  const cache = useQueryClient()
-  if (!heroId) return null
-  for (const [, data] of cache.getQueriesData<unknown>({ queryKey: publishingKeys.heroes })) {
-    const pages = (data as { pages?: { items?: unknown[] }[] } | undefined)?.pages
-    const rows = pages ? pages.flatMap((page) => page.items ?? []) : ((data as { items?: unknown[] })?.items ?? [])
-    for (const row of rows) {
-      const hero = row as { id?: string; code?: string }
-      if (hero.id === heroId && hero.code) return hero.code
-    }
-  }
-  return null
-}
+/** Underlined tabs right under the header: they continue it instead of starting a second block. */
+const TAB_LIST =
+  "w-full shrink-0 justify-start gap-4 overflow-x-auto border-b px-4 group-data-[orientation=horizontal]/tabs:h-10"
+const TAB = "flex-none px-1 after:bg-primary data-[state=active]:text-foreground"
 
 const sectionLabel = (key: string) => SECTIONS.find(([section]) => section === key)?.[2] ?? key
 
@@ -61,7 +48,7 @@ export function HeroAiTemplateSheet({
   onOpenChange: (open: boolean) => void
   content: Content
   heroName: string
-  heroCode: string | null
+  heroCode?: string
   locale: string
   /** The version on screen is a draft this account may change. */
   writable: boolean
@@ -75,7 +62,7 @@ export function HeroAiTemplateSheet({
   const [checked, setChecked] = useState<{ result?: HeroAiResult; error?: string } | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const guide = useMemo(() => heroAiGuide(content, locale), [content, locale])
-  const data = useMemo(() => heroAiData(content, locale, heroCode), [content, locale, heroCode])
+  const data = useMemo(() => heroAiData(content, locale, heroCode ?? null), [content, locale, heroCode])
   const missing = guide.flatMap((group) => group.fields).filter((field) => field.filled === false).length
   const counted = guide.flatMap((group) => group.fields).filter((field) => field.filled !== undefined).length
 
@@ -115,11 +102,11 @@ export function HeroAiTemplateSheet({
           </SheetDescription>
         </SheetHeader>
         <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 gap-0">
-          <TabsList variant="line" className={SHEET_TAB_LIST}>
-            <TabsTrigger value="template" className={SHEET_TAB}>
+          <TabsList variant="line" className={TAB_LIST}>
+            <TabsTrigger value="template" className={TAB}>
               1. Lấy mẫu
             </TabsTrigger>
-            <TabsTrigger value="answer" className={SHEET_TAB}>
+            <TabsTrigger value="answer" className={TAB}>
               2. Dán kết quả
             </TabsTrigger>
           </TabsList>

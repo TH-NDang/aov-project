@@ -1511,6 +1511,16 @@ class TournamentApiIntegrationTest {
                 .andExpect(jsonPath("$.items[0].lineup[0].lane").value("JUNGLE"));
         mvc.perform(authorized(get(ADMIN + "/teams/directory")).param("q", marker).param("country", "ZZ"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(authorized(get(ADMIN + "/teams/directory")).param("ids", id(rivals).toString()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.items[0].code").value(marker + "-rivals"));
+        mvc.perform(authorized(get(ADMIN + "/teams/directory")).param("q", marker).param("missing", "LOGO"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2));
+        mvc.perform(authorized(get(ADMIN + "/teams/directory")).param("missing", "NAME"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(authorized(get(ADMIN + "/players/directory")).param("ids", id(starter).toString()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.items[0].nickname").value(marker + " Starter"));
 
         mvc.perform(authorized(get(ADMIN + "/players/directory")).param("q", marker).param("sort", "NAME"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2))

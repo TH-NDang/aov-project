@@ -58,3 +58,10 @@ không có bài liên quan; Admin không có trang bài viết.
   xoá thẻ khi sửa, `about` sai dạng là 400, bàn bài viết của Admin (Chưa gắn, đếm, đặt thẻ giữ người chọn, ẩn và hiện lại,
   quyền).
 - `packages/community-contracts/tests/post-subjects.test.ts`.
+
+## Bổ sung 22/12/2026: bài không cần thẻ
+
+Danh sách "Chưa gắn" của Admin không bao giờ hết việc: bài không nói về tướng, đội hay giải nào thì mãi nằm đó. V052 thêm
+`community.post.subjects_settled_at`, ghi khi Admin đặt thẻ của bài, kể cả đặt rỗng. `UNTAGGED` là bài đang hiện, không có
+thẻ và chưa có mốc này. `PUT /admin/posts/{id}/subjects` nhận thêm `settled` (mặc định true); false đưa bài về lại hàng chờ,
+dùng cho Hoàn tác. Người viết sửa bài không xoá mốc.

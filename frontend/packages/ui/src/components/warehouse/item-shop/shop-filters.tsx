@@ -13,7 +13,7 @@ import type { Entry } from "./shop-geometry"
  * The item groups as tabs, each with how many items it holds (of those a search leaves). The list adds a first tab
  * for every group at once; the board always shows one group.
  */
-export function ShopCategoryTabs({
+function ShopCategoryTabs({
   categories,
   locale,
   category,

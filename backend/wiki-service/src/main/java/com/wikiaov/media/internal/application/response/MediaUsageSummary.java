@@ -1,5 +1,6 @@
 package com.wikiaov.media.internal.application.response;
 
+import com.wikiaov.media.MediaUsage;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -12,6 +13,7 @@ import org.jspecify.annotations.Nullable;
  * @param historical  places drawing it only in older published revisions
  * @param stored      places keeping only its id
  * @param competition records of the community service naming it; {@code null} when that could not be checked
+ * @param place       the strongest use, for naming the image; {@code null} when no module uses it
  */
 public record MediaUsageSummary(
         MediaUsageState state,
@@ -19,6 +21,7 @@ public record MediaUsageSummary(
         long draft,
         long historical,
         long stored,
-        @Nullable Long competition
+        @Nullable Long competition,
+        @Nullable MediaUsage place
 ) {
 }

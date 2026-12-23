@@ -3,35 +3,76 @@ import { test } from "node:test"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { NAV_ICONS } from "../src/app/aov-nav-icon"
-import { activeNavItem, pageNavIcon, NAV_ITEMS, FILE_NAV } from "../src/app/nav"
+import { activeNavPage, activeNavTab, NAV_GROUPS, navFor, navPageFor, navPlaces } from "../src/app/nav"
 
-test("only the most specific navigation item is active", () => {
-  assert.equal(activeNavItem("/tournaments/formats")?.title, "Thể thức")
-  assert.equal(activeNavItem("/files")?.title, "Quản lý tệp")
-  assert.equal(activeNavItem("/hero")?.title, "Tướng")
-  assert.equal(activeNavItem("/hero/fixture-hero")?.title, "Tướng")
-  assert.equal(activeNavItem("/")?.title, "Bảng điều khiển")
-  assert.equal(activeNavItem("/unknown"), undefined)
+const pages = NAV_GROUPS.flatMap((group) => group.pages)
+const EVERYTHING = ["catalog:read", "media:write", "user:read"]
+
+test("an address marks the page it belongs to, by the most specific address above it", () => {
+  const page = (pathname: string) => activeNavPage(pathname)?.title
+  assert.equal(page("/"), "Hôm nay")
+  assert.equal(page("/patch-watch"), "Patch")
+  assert.equal(page("/hero/fixture-hero"), "Tướng")
+  assert.equal(page("/builds"), "Tướng")
+  assert.equal(page("/skins/badges"), "Tướng")
+  assert.equal(page("/spells"), "Kho trang bị")
+  assert.equal(page("/videos/live"), "Video")
+  assert.equal(page("/tournaments/formats"), "Giải đấu")
+  assert.equal(page("/pages/some-team"), "Đội và tuyển thủ")
+  assert.equal(page("/community/chat"), "Cộng đồng")
+  assert.equal(page("/system/users/someone"), "Hệ thống")
+  assert.equal(page("/storage"), "Hệ thống")
+  assert.equal(page("/account"), undefined)
+  assert.equal(page("/unknown"), undefined)
 })
 
-test("page tabs use the selected file part and specific profile directory artwork", () => {
-  assert.equal(pageNavIcon("/files"), "imageLibrary")
-  assert.equal(pageNavIcon("/files?tab=heroes&q=dolia"), "heroMedia")
-  assert.equal(pageNavIcon("/files?tab=badges"), "badges")
-  assert.equal(pageNavIcon("/files?tab=sources"), "imageLibrary")
-  assert.equal(pageNavIcon("/hero/dolia"), "heroes")
-  assert.equal(pageNavIcon("/teams"), "teams")
-  assert.equal(pageNavIcon("/players"), "players")
-  assert.equal(pageNavIcon("/organizations"), "organizations")
-  assert.equal(pageNavIcon("/circuits"), "circuits")
-  assert.equal(pageNavIcon("/coaches"), "coaches")
-  assert.equal(pageNavIcon("/broadcast"), "broadcast")
-  assert.equal(pageNavIcon("/page-requests"), "moderation")
-  assert.equal(pageNavIcon("/tournaments/example"), "tournaments")
-  assert.equal(pageNavIcon("/unknown"), "page")
+test("the part of a page follows the query that tells it from its neighbours", () => {
+  const tab = (pathname: string, search = "") => activeNavTab(activeNavPage(pathname)!, pathname, search)?.title
+  assert.equal(tab("/files"), "Ảnh")
+  assert.equal(tab("/files", "?q=dolia"), "Ảnh")
+  assert.equal(tab("/files/sources", "?q=patch"), "Tệp nguồn")
+  assert.equal(tab("/translations", "?view=ui"), "Dịch", "An address of a part that is gone opens the one that stayed")
+  assert.equal(tab("/terminology", "?tab=references"), "Thuật ngữ")
+  assert.equal(tab("/community", "?kind=report"), "Chờ trả lời")
+  assert.equal(tab("/hero/fixture-hero"), undefined, "Something opened from a part has a head of its own")
 })
 
-test("every navigation concept draws a shape of its own", () => {
+test("every address of the menu leads back to its own page and part", () => {
+  for (const page of pages) {
+    const places = page.tabs ?? [page]
+    for (const place of places) {
+      const { pathname, search } = new URL(place.to, "http://local")
+      assert.equal(activeNavPage(pathname), page, place.to)
+      if (page.tabs) assert.equal(activeNavTab(page, pathname, search), place, place.to)
+    }
+  }
+})
+
+test("a reader sees only the pages they may open, and no group left empty", () => {
+  const titles = (capabilities: string[]) =>
+    navFor(capabilities).map((group) => [group.title, group.pages.map((page) => page.title)])
+  assert.deepEqual(titles(EVERYTHING).flatMap(([, names]) => names).length, 12)
+  assert.deepEqual(titles([]), [
+    [undefined, ["Hôm nay"]],
+    ["Wiki", ["Video", "Ngôn ngữ"]],
+    ["Giải đấu", ["Giải đấu", "Đội và tuyển thủ", "Cộng đồng"]],
+  ])
+})
+
+test("a page opens at the first part its reader may open", () => {
+  const video = pages.find((page) => page.title === "Video")!
+  assert.equal(navPageFor(video, ["catalog:read"])?.to, "/videos")
+  assert.equal(navPageFor(video, [])?.to, "/videos/live")
+})
+
+test("the command menu lists every part once, with the page it is in, and the account", () => {
+  const places = navPlaces(EVERYTHING)
+  assert.equal(new Set(places.map((place) => place.to)).size, places.length)
+  assert.equal(places.find((place) => place.to === "/builds")?.page, "Tướng")
+  assert.ok(places.some((place) => place.to === "/account"))
+})
+
+test("every navigation concept draws a shape of its own, and no two pages of the menu share one", () => {
   const shapes = new Set<string>()
   for (const [name, Icon] of Object.entries(NAV_ICONS)) {
     const markup = renderToStaticMarkup(createElement(Icon, { size: 20 }))
@@ -42,9 +83,5 @@ test("every navigation concept draws a shape of its own", () => {
     assert.ok(!shapes.has(shape), `The shape of ${name} is reused for another concept`)
     shapes.add(shape)
   }
-  for (const item of [...NAV_ITEMS, ...FILE_NAV]) assert.ok(item.icon in NAV_ICONS)
-  const profile = NAV_ITEMS.find((item) => item.to === "/organizations")
-  const users = NAV_ITEMS.find((item) => item.to === "/users")
-  const moderation = NAV_ITEMS.find((item) => item.to === "/page-requests")
-  assert.equal(new Set([profile?.icon, users?.icon, moderation?.icon]).size, 3)
+  assert.equal(new Set(pages.map((page) => page.icon)).size, pages.length)
 })

@@ -42,6 +42,7 @@ const pages = {
   map: pageFile(() => import("./features/modes/map/map-page"), "MapPage"),
   mode: pageFile(() => import("./features/modes/mode-detail-page"), "ModeDetailPage"),
   videos: pageFile(() => import("./features/videos/videos-page"), "VideosPage"),
+  ranked: pageFile(() => import("./features/ranked/ranked-page"), "RankedPage"),
   battlePass: pageFile(() => import("./features/battle-pass/battle-pass-page"), "BattlePassPage"),
   settings: pageFile(() => import("./features/settings/settings-page"), "SettingsPage"),
   account: pageFile(() => import("./features/account/account-settings-page"), "AccountSettingsPage"),
@@ -53,6 +54,7 @@ const PAGES_AHEAD: readonly (readonly [string, PageFile])[] = [
   ["/hero/*", pages.hero],
   ["/skins", pages.skins],
   ["/videos", pages.videos],
+  ["/ranked", pages.ranked],
   ["/battle-pass/*", pages.battlePass],
   [`${buildPath()}/*`, pages.build],
   ["/warehouse/*", pages.warehouse],
@@ -171,6 +173,14 @@ export default function App() {
                 element={
                   <Suspense fallback={null}>
                     <OnDemandPage file={pages.videos} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/ranked"
+                element={
+                  <Suspense fallback={null}>
+                    <OnDemandPage file={pages.ranked} />
                   </Suspense>
                 }
               />

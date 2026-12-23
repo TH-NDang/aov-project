@@ -1,0 +1,283 @@
+/* A list of waiting work beside the open entry. Each side scrolls by itself on a wide screen. */
+.que-panes {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(18rem, 27rem) minmax(0, 1fr);
+  min-height: 0;
+  border-top: 1px solid var(--border);
+}
+
+.que-panes[data-look="grid"] {
+  grid-template-columns: minmax(0, 1fr) minmax(21rem, 29rem);
+}
+
+.que-note {
+  padding: 1.5rem;
+}
+
+.que-list-pane,
+.que-detail-pane {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.que-detail-pane {
+  border-left: 1px solid var(--border);
+}
+
+.que-lead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 1rem 0.5rem 1.5rem;
+  background: var(--background);
+}
+
+.que-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 4rem 1.5rem;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.que-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-block: 3.5rem 0.5rem;
+}
+
+.que-row:hover {
+  background: var(--card);
+}
+
+.que-row[data-current] {
+  background: var(--aov-raised);
+}
+
+.que-row-button {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 3.75rem;
+  padding: 0.625rem 1rem 0.625rem 1.5rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.que-row-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* The arrows carry the focus along with the open entry, which already stands out. */
+.que-row-button[aria-current]:focus-visible {
+  outline: 1px solid var(--aov-line-strong);
+}
+
+.que-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: stretch;
+  padding: 0 0.25rem 0 1.5rem;
+  cursor: pointer;
+}
+
+.que-tick + .que-row-button {
+  padding-left: 0.625rem;
+}
+
+.que-detail {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.que-back {
+  display: none;
+}
+
+.que-detail-body {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  max-width: 47rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.que-name {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.que-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+}
+
+.que-all {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+
+/* What an entry is filed under, one line for each. */
+.que-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.que-facts > dt {
+  color: var(--muted-foreground);
+}
+
+.que-facts > dd {
+  overflow-wrap: anywhere;
+}
+
+/* Some of them are changed right there, so every line is as tall as a field. */
+.que-facts[data-fields] {
+  row-gap: 0.25rem;
+}
+
+.que-facts[data-fields] > :is(dt, dd) {
+  min-height: 2.25rem;
+  padding-block: 0.5rem;
+}
+
+.que-facts[data-fields] > dd:has(> :is(select, ul)) {
+  padding-block: 0;
+}
+
+/* Entries told apart by their picture: the tick sits on it. */
+.que-panes[data-look="grid"] .que-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+  gap: 1rem 0.75rem;
+  padding: 1rem 1.5rem;
+}
+
+.que-panes[data-look="grid"] .que-row {
+  align-items: flex-start;
+  border-bottom: 0;
+  background: none;
+}
+
+.que-panes[data-look="grid"] .que-row-button {
+  display: block;
+  min-height: 0;
+  border-radius: var(--aov-radius-control);
+  padding: 0;
+}
+
+.que-panes[data-look="grid"] .que-row-button[aria-current]:focus-visible {
+  outline: none;
+}
+
+.que-panes[data-look="grid"] .que-tick {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 0.5rem;
+}
+
+/* On a picture of any brightness the empty box needs a ground of its own. */
+.que-panes[data-look="grid"] .que-tick > [data-state="unchecked"] {
+  border-color: rgb(255 255 255 / 75%);
+  background: rgb(0 0 0 / 60%);
+}
+
+@media (max-width: 899.98px) {
+  /* The page scrolls as a whole; the list and the open entry take turns in it. */
+  .que-panes,
+  .que-panes[data-look="grid"] {
+    display: block;
+    min-height: auto;
+  }
+
+  .que-list-pane,
+  .que-detail-pane {
+    overflow: visible;
+  }
+
+  .que-detail-pane {
+    display: none;
+    border-left: 0;
+  }
+
+  .que-panes[data-open] {
+    display: flex;
+    flex-direction: column;
+    border-top: 0;
+  }
+
+  .que-panes[data-open] > .que-list-pane {
+    display: none;
+  }
+
+  .que-panes[data-open] > .que-detail-pane {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+
+  .que-detail {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .que-back {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding: 0.375rem 1rem 0.375rem 0.375rem;
+    background: var(--background);
+  }
+
+  .que-detail-body {
+    padding: 1rem;
+  }
+
+  .que-lead {
+    padding-inline: 1rem;
+  }
+
+  .que-row-button {
+    padding-inline: 1rem;
+  }
+
+  .que-tick {
+    padding-left: 1rem;
+  }
+
+  .que-panes[data-look="grid"] .que-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.75rem 1rem;
+  }
+}

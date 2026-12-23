@@ -1,5 +1,5 @@
 import { changeKindLabel, changeKindRank, changeKindTone } from "@aov/ui/lib/change-kinds"
-import { Fragment, useId, useLayoutEffect, useRef, useState } from "react"
+import { Fragment, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -132,15 +132,19 @@ function useFittingChips(enabled: boolean, total: number, signature: string) {
 /**
  * What the version on screen changed in this list, grouped by kind of change, with the link to the notes closing the
  * row. A wide page shows the chips that fit one row and counts the rest in that link; a compact page scrolls the row
- * sideways under the version's own line, which holds the link to the notes.
+ * sideways under the version's own line, which holds the link to the notes. A list that marks its changed entries
+ * itself passes `children` to stand in for the chips.
  */
 export function PatchChangesRow({
   entries,
+  children,
   pending = false,
   failed = false,
   retry,
 }: {
   entries: ChangedSubject[]
+  /** What the row shows in place of the names of the changed entries, for a list that marks them in place. */
+  children?: ReactNode
   /** Holds the row's place while the changes load, so the list below does not move when they arrive. */
   pending?: boolean
   failed?: boolean
@@ -153,7 +157,12 @@ export function PatchChangesRow({
   const groups = groupedChanges(entries, locale)
   const chips = groups.flatMap((group) => group.list)
   const place = new Map(chips.map((chip, index) => [chip.id, index]))
-  const { row, fit, edge } = useFittingChips(wide, chips.length, `${locale} ${chips.map((chip) => chip.id).join()}`)
+  // A row of the list's own has no chips to fit, so its link never counts any left out.
+  const { row, fit, edge } = useFittingChips(
+    wide && !children,
+    chips.length,
+    `${locale} ${chips.map((chip) => chip.id).join()}`,
+  )
   if (!entries.length && !failed && !pending) return null
 
   const left = chips.length - fit
@@ -190,7 +199,12 @@ export function PatchChangesRow({
       </header>
       {/* A phone has no heading line, so the tally stands on its own over the chips: a tap on it explains the tags. */}
       {!wide && chips.length > 0 && <div className="wiki-changes-tally">{tally}</div>}
-      {chips.length > 0 ? (
+      {chips.length > 0 && children ? (
+        <div className="wiki-changes-row">
+          {children}
+          {notes}
+        </div>
+      ) : chips.length > 0 ? (
         <div ref={row} className="wiki-changes-row">
           {/* A wide row ends where its last whole chip ends, so the link follows the chips without a gap. */}
           <div className="wiki-changes-track" style={{ maxWidth: edge }}>

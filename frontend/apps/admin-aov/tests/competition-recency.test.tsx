@@ -4,13 +4,14 @@ import { act } from "react"
 import type { DocumentView, TeamContent } from "@aov/community-contracts"
 import { inDom, QuietResizeObserver, render, waitFor, withGlobals } from "./fixtures/dom"
 
-const [{ activityLabel, recordReason, regionsNamedBy, tournamentTiming }, { createTournamentApi, tournamentApi }] =
-  await withGlobals({ BroadcastChannel: undefined }, () =>
+const [{ activityLabel, recordReason, tournamentTiming }, { createTournamentApi, tournamentApi }] = await withGlobals(
+  { BroadcastChannel: undefined },
+  () =>
     Promise.all([
       import("../src/features/tournaments/model/record-reason"),
       import("../src/features/tournaments/api/tournament-api"),
     ]),
-  )
+)
 
 const NOW = new Date("2026-11-07T05:00:00Z")
 const ZONE = "Asia/Ho_Chi_Minh"
@@ -45,13 +46,6 @@ test("a row says why it sits where it does", () => {
   )
 })
 
-test("typing a place still reaches its tournaments", () => {
-  assert.deepEqual(regionsNamedBy(""), [])
-  assert.ok(regionsNamedBy("thai").includes("TH"), "accents do not matter")
-  assert.ok(regionsNamedBy("VN").includes("VN"), "the code works too")
-  assert.deepEqual(regionsNamedBy("không có nơi này"), [])
-})
-
 test("lists ask the server for its order and walking a whole list does not pay for it", async () => {
   const seen: URL[] = []
   const api = createTournamentApi(async (path) => {
@@ -73,16 +67,13 @@ test("lists ask the server for its order and walking a whole list does not pay f
     ["sai", "club", "event", "2", "30"],
   )
 
-  await api.searchTournaments({ q: "", status: "", tier: "A", alsoRegions: ["TH", "VN"], sort: "RECENT", page: 0 })
+  await api.list("tournaments", undefined, { level: "MAIN", sort: "RECENT" })
   const hub = seen[3].searchParams
-  assert.equal(hub.get("tier"), "A")
-  assert.equal(hub.get("alsoRegions"), "TH,VN")
-  assert.equal(hub.get("sort"), "RECENT")
-  assert.equal(hub.has("q"), false, "empty filters are left out")
-  assert.equal(hub.has("status"), false, "empty filters are left out")
-
-  await api.searchTournaments({ alsoRegions: [] })
-  assert.equal(seen[4].searchParams.has("alsoRegions"), false)
+  assert.deepEqual(
+    [hub.get("level"), hub.get("sort")],
+    ["MAIN", "RECENT"],
+    "the hub reads main events, the newest first",
+  )
 })
 
 test("the picker shows the server's rows with their reasons, leaves out what is taken and passes its context on", async () => {

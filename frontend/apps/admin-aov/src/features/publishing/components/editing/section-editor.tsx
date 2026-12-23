@@ -137,6 +137,7 @@ export function SectionEditor({
               max={String(scale.maximum)}
               step="any"
               required
+              data-edit-field={key}
               label={label}
               value={Number.isFinite(p[key]) ? p[key] / scale.factor : ""}
               onChange={(v) => onChange({ ...p, [key]: v === "" ? NaN : Number(v) * scale.factor })}
@@ -192,29 +193,31 @@ export function SectionEditor({
   } else {
     const p = data as Bindings
     editor = (
-      <div className="grid gap-4 lg:grid-cols-3">
-        {(
-          [
-            ["HEAD", "Ảnh đại diện"],
-            ["PORTRAIT", "Chân dung"],
-            ["SPLASH", "Ảnh nền"],
-          ] as const
-        ).map(([role, label]) => (
-          <div key={role} className="space-y-2">
-            <h3 className="type-label">{label}</h3>
-            <AssetPicker
-              semanticType={`HERO_${role}`}
-              value={p.bindings[role] ?? null}
-              onChange={(assetId) =>
-                onChange({
-                  ...p,
-                  bindings: { ...p.bindings, [role as MediaRole]: assetId },
-                  images: retainImageOptions(p.images, role, p.bindings[role], assetId),
-                })
-              }
-            />
-          </div>
-        ))}
+      <div className="@container">
+        <div className="grid gap-4 @min-[840px]:grid-cols-3">
+          {(
+            [
+              ["HEAD", "Ảnh đại diện"],
+              ["PORTRAIT", "Chân dung"],
+              ["SPLASH", "Ảnh nền"],
+            ] as const
+          ).map(([role, label]) => (
+            <div key={role} className="space-y-2">
+              <h3 className="type-label">{label}</h3>
+              <AssetPicker
+                semanticType={`HERO_${role}`}
+                value={p.bindings[role] ?? null}
+                onChange={(assetId) =>
+                  onChange({
+                    ...p,
+                    bindings: { ...p.bindings, [role as MediaRole]: assetId },
+                    images: retainImageOptions(p.images, role, p.bindings[role], assetId),
+                  })
+                }
+              />
+            </div>
+          ))}
+        </div>
       </div>
     )
   }

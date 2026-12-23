@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ReactNode } from "react"
-import { Check, GitBranch, ListOrdered, Trophy } from "lucide-react"
+import { Check } from "lucide-react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { cn } from "@aov/ui/lib/utils"
-import { isLeagueStage, stageProgress, type CheckState } from "./model"
+import { stageProgress, type CheckState } from "./model"
 import { Chip, type Workspace } from "./parts"
 
 /**
@@ -34,7 +34,7 @@ export function StageRail({
     if (start < row.scrollLeft || start + tab.offsetWidth > row.scrollLeft + row.clientWidth)
       row.scrollTo({ left: start - 8 })
   }, [current])
-  const item = (key: string, icon: ReactNode, name: string, mark: ReactNode, open: () => void) => (
+  const item = (key: string, name: string, mark: ReactNode, open: () => void) => (
     <button
       key={key}
       type="button"
@@ -42,12 +42,11 @@ export function StageRail({
       aria-selected={current === key}
       onClick={open}
       className={cn(
-        "type-body flex min-h-9 shrink-0 items-center gap-2 rounded-md px-3 whitespace-nowrap transition-colors",
-        compact && "min-h-10",
+        "type-body flex h-8 shrink-0 items-center gap-2 rounded px-3 whitespace-nowrap",
+        compact && "h-9",
         current === key ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
       )}
     >
-      {!compact && icon}
       {name}
       {mark}
     </button>
@@ -56,7 +55,7 @@ export function StageRail({
     <div
       ref={rail}
       className={cn(
-        "flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border bg-card p-1 [scrollbar-width:none]",
+        "flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-md border bg-card p-0.5 [scrollbar-width:none]",
         compact && "w-full",
       )}
       role="tablist"
@@ -67,25 +66,19 @@ export function StageRail({
         const waiting = left?.(stage.code)
         return item(
           stage.code,
-          isLeagueStage(stage) ? (
-            <ListOrdered className="size-4" aria-hidden />
-          ) : (
-            <GitBranch className="size-4" aria-hidden />
-          ),
           stage.name,
           waiting == null ? (
-            <Chip tone={progress.total && progress.scored === progress.total ? "ok" : "warn"}>
+            <Count done={progress.total > 0 && progress.scored === progress.total}>
               {progress.scored}/{progress.total}
-            </Chip>
+            </Count>
           ) : (
-            <Chip tone={waiting ? "warn" : "neutral"}>{waiting}</Chip>
+            <Count done={!waiting}>{waiting}</Count>
           ),
           () => onStage(stage.code),
         )
       })}
       {item(
         "final",
-        <Trophy className="size-4" aria-hidden />,
         "Chung cuộc",
         final === "ok" ? (
           <Check className="size-4 text-(--aov-success)" role="img" aria-label="Đã đủ thứ hạng" />
@@ -95,5 +88,14 @@ export function StageRail({
         () => ws.go("final"),
       )}
     </div>
+  )
+}
+
+/** How far a stage is, beside its name. */
+function Count({ done, children }: { done: boolean; children: ReactNode }) {
+  return (
+    <span className={cn("text-xs tabular-nums", done ? "text-(--aov-success)" : "text-(--aov-warning)")}>
+      {children}
+    </span>
   )
 }

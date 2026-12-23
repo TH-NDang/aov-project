@@ -1,0 +1,56 @@
+/* The page fills the content region and never scrolls itself on a wide screen; its two panes do. */
+.cmp {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.cmp > .pth > h1 {
+  margin-right: 1.5rem;
+}
+
+.cmp-search {
+  flex: 0 1 18rem;
+  margin-left: auto;
+}
+
+.cmp-strip {
+  border-bottom: 0;
+  padding: 0;
+}
+
+/* The strip lies on the page itself, so the chosen one needs a surface of its own to stand out. */
+.cmp-strip > [aria-pressed="true"] {
+  background: var(--aov-raised);
+}
+
+@media (max-width: 899.98px) {
+  .cmp {
+    flex: 1 0 auto;
+  }
+
+  .cmp > .pth > h1 {
+    margin-right: 0;
+  }
+
+  .cmp-search {
+    order: 2;
+    flex: 1 0 100%;
+    padding-block: 0.5rem;
+  }
+
+  /* The filters take a line of their own and scroll sideways to the edge of the screen. */
+  .cmp-strip {
+    order: -1;
+    width: calc(100% + 2rem);
+    max-width: none;
+    margin-inline: -1rem;
+    padding-inline: 0.75rem;
+  }
+
+  /* What is open has the screen to itself. */
+  .cmp[data-open] > .pth {
+    display: none;
+  }
+}

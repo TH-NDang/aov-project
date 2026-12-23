@@ -3,6 +3,7 @@ package com.wikiaov.gamemode.internal.web;
 import com.wikiaov.gamemode.internal.application.GameModeCommands.CreateDraft;
 import com.wikiaov.gamemode.internal.application.GameModeCommands.CreateMode;
 import com.wikiaov.gamemode.internal.application.GameModeCommands.Mutation;
+import com.wikiaov.gamemode.internal.application.GameModeCommands.Reorder;
 import com.wikiaov.gamemode.internal.application.GameModeCommands.UpdateMode;
 import com.wikiaov.gamemode.internal.application.response.GameModeViews.AdminMode;
 import com.wikiaov.gamemode.internal.application.response.GameModeViews.AdminSummary;
@@ -45,6 +46,12 @@ public class GameModeAdminController implements GameModeAdminApi {
     @ResponseStatus(HttpStatus.CREATED)
     public AdminMode create(@RequestBody CreateMode input) {
         return catalog.create(input);
+    }
+
+    @Override
+    @PutMapping(path = "/order", version = "1")
+    public List<AdminSummary> reorder(@RequestBody Reorder input) {
+        return catalog.reorder(input);
     }
 
     @Override

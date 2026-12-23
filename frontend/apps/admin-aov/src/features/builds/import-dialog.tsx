@@ -20,7 +20,7 @@ export function ImportDialog({
     <CaptureImportDialog
       open={open}
       title="Nhập lần chụp build"
-      description="Bộ ảnh đã đọc nằm trong Quản lý tệp › Tệp nguồn. Bộ chờ duyệt là bộ có ô chưa nhận ra hoặc phải suy luận."
+      description="Bộ ảnh đã đọc nằm trong Ảnh và tệp › Tệp nguồn. Bộ chờ duyệt là bộ có ô chưa nhận ra hoặc phải suy luận."
       emptyText="Chưa có bộ ảnh build nào trong Tệp nguồn."
       sets={sets}
       importedCodes={captures.map((capture) => capture.code)}

@@ -1,0 +1,126 @@
+/* One change of a hero: what it is about on the first row, the values under it. The fields of the first row read as
+   text until the pointer or the focus reaches them, so a long patch stays quiet. */
+.chl-line {
+  position: relative;
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.5rem;
+}
+
+.chl-line + .chl-line {
+  border-top: 1px solid var(--border);
+}
+
+.chl-about {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding-right: 2.25rem;
+}
+
+.chl-about > :is(select, input) {
+  border-color: transparent;
+  padding-inline: 0.5rem;
+  background: transparent;
+  box-shadow: none;
+}
+
+.chl-about > :is(select, input):hover {
+  background: var(--aov-raised);
+}
+
+.chl-about > :is(select, input):focus-visible {
+  border-color: var(--ring);
+}
+
+.chl-about > select {
+  flex: none;
+  max-width: 13rem;
+  font-weight: 600;
+}
+
+.chl-about > input {
+  flex: 1 1 8rem;
+  text-overflow: ellipsis;
+}
+
+/* The arrow of the list of names takes the room of the name; the list opens while typing. */
+.chl-about > input::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+
+.chl-remove {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.5rem;
+}
+
+.chl-art {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-inline: 0.25rem -0.25rem;
+}
+
+.chl-values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chl-values :is(textarea, input) {
+  min-height: 2.25rem;
+  padding-block: 0.4375rem;
+}
+
+.chl-arrow {
+  color: var(--muted-foreground);
+}
+
+.chl-unit {
+  position: relative;
+}
+
+.chl-unit > span {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.chl-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  padding-inline: 0.5rem;
+}
+
+.chl-notes:empty {
+  display: none;
+}
+
+@container chg (max-width: 30rem) {
+  .chl-about {
+    flex-wrap: wrap;
+  }
+
+  /* The name of the number gets a row of its own under the hero's skill. */
+  .chl-about > input,
+  .chl-about > select:nth-of-type(3) {
+    flex: 1 0 100%;
+    max-width: none;
+    margin-right: -2.25rem;
+  }
+
+  .chl-values {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chl-arrow {
+    display: none;
+  }
+}

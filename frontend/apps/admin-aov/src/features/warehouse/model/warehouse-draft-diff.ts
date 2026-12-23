@@ -135,6 +135,15 @@ export function comparableData(content: Content): Record<string, unknown> {
   }
 }
 
+/** Whether an edit only rewrites texts, so its version says a translation changed and nothing in the game did. */
+export function onlyWordsChanged(before: object, after: object) {
+  const data = (content: Content) => {
+    const { translations: _translations, states, ...rest } = content
+    return JSON.stringify({ ...rest, notes: null, states: states?.map(({ translations: _texts, ...form }) => form) })
+  }
+  return data(before as Content) === data(after as Content)
+}
+
 /** A piece of a changed text: kept as it was, removed by the draft, or added by it. */
 export interface TextPiece {
   kind: "same" | "removed" | "added"

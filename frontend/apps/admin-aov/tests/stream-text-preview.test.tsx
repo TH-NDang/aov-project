@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import * as React from "react"
 import { act } from "react"
+import { MemoryRouter } from "react-router"
 import { button, click, render, waitFor, withDom } from "./fixtures/dom"
 import { fakeBackend, json, type Handler } from "./fixtures/network"
 import { fillReferenceInput, referenceInput, referenceInputValue } from "./fixtures/reference-input"
@@ -25,29 +25,15 @@ const lists: Handler = ({ service, pathname }) => {
 const backend = fakeBackend(sessionRoutes(), lists)
 withDom({ url: "http://localhost/terminology", globals: () => ({ fetch: backend.fetch }) })
 
+const input = () => referenceInput(document)
+
 async function preview() {
   await signIn()
-  const { ReferencePreviewWorkspace } = await import("../src/features/terminology/reference-preview-workspace")
-  function Harness() {
-    const [kind, setKind] = React.useState<"GAME" | "STREAM">("STREAM")
-    const [texts, setTexts] = React.useState({ GAME: "Sát thương", STREAM: "" })
-    return (
-      <ReferencePreviewWorkspace
-        kind={kind}
-        onKindChange={setKind}
-        value={texts[kind]}
-        onChange={(text) => setTexts((current) => ({ ...current, [kind]: text }))}
-        locale="vi-VN"
-        onLocaleChange={() => {}}
-        entities={[]}
-        fallbackLocale="vi-VN"
-        autoRecognize
-      />
-    )
-  }
-  await render(<Harness />)
+  const { TextTrial } = await import("../src/features/terminology/text-trial")
+  await render(<TextTrial />, { wrap: (node) => <MemoryRouter>{node}</MemoryRouter> })
+  await click(button("Bài trên Stream"))
   await waitFor(() => !document.body.textContent?.includes("Đang tải danh sách tên"))
-  return { write: (text: string) => act(async () => fillReferenceInput(referenceInput(document), text)) }
+  return { write: (text: string) => act(async () => fillReferenceInput(input(), text)) }
 }
 
 const rows = () =>
@@ -90,18 +76,24 @@ test("a name in the wrong letter case says how to write it", async () => {
   assert.deepEqual(rows(), [])
 })
 
-test("each kind of text keeps its own, and clearing one brings back that one", async () => {
+test("each kind of text keeps its own", async () => {
   const { write } = await preview()
   await write("AOG")
-  await click(button("Xóa"))
 
-  await click(button("Văn bản game"))
-  assert.equal(referenceInputValue(referenceInput(document)), "Sát thương")
-  assert.equal(button("Khôi phục nội dung"), undefined)
+  await click(button("Mô tả game"))
+  assert.equal(referenceInputValue(input()), "")
 
-  await click(button("Văn bản Stream"))
-  await click(button("Khôi phục nội dung"))
-  assert.equal(referenceInputValue(referenceInput(document)), "AOG")
+  await click(button("Bài trên Stream"))
+  assert.equal(referenceInputValue(input()), "AOG")
+})
+
+test("an empty box offers an example, and takes the offer back once something is written", async () => {
+  await preview()
+
+  await click(button("Dùng ví dụ"))
+
+  assert.match(referenceInputValue(input()), /^AOG là giải/)
+  assert.equal(button("Dùng ví dụ"), undefined)
 })
 
 test("a list that fails says so and still tries the names that came", async () => {

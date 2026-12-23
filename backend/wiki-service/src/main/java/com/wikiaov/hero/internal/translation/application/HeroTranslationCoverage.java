@@ -1,9 +1,10 @@
 package com.wikiaov.hero.internal.translation.application;
 
+import com.wikiaov.hero.internal.authoring.persistence.PublishedHeroRepository;
+import com.wikiaov.hero.internal.authoring.persistence.PublishedHeroRepository.Published;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillSnapshotRow;
 import com.wikiaov.hero.internal.skins.persistence.entity.SkinSnapshotRow;
 import com.wikiaov.hero.internal.translation.persistence.HeroTranslationCoverageRepository;
-import com.wikiaov.hero.internal.translation.persistence.HeroTranslationCoverageRepository.Published;
 import com.wikiaov.platform.TranslationCoverage;
 import com.wikiaov.platform.TranslationCoverage.Area;
 import com.wikiaov.platform.TranslationCoverage.Entry;
@@ -15,7 +16,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,20 +27,17 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class HeroTranslationCoverage implements TranslationCoverageSource {
-    private static final Comparator<Published> NEWEST = Comparator.comparing(Published::getPublishedAt)
-            .thenComparingLong(Published::getPublicationSequence);
-
+    private final PublishedHeroRepository published;
     private final HeroTranslationCoverageRepository content;
 
-    public HeroTranslationCoverage(HeroTranslationCoverageRepository content) {
+    public HeroTranslationCoverage(PublishedHeroRepository published, HeroTranslationCoverageRepository content) {
+        this.published = published;
         this.content = content;
     }
 
     @Override
     public List<Entry> translationCoverage() {
-        var newest = content.published().stream().collect(Collectors.toMap(Published::getHeroId, revision -> revision,
-                BinaryOperator.maxBy(NEWEST)));
-        var heroes = newest.values().stream().sorted(Comparator.comparing(Published::getCode)).toList();
+        var heroes = published.newest();
 
         var entries = new ArrayList<Entry>();
         entries.addAll(profiles(heroes));

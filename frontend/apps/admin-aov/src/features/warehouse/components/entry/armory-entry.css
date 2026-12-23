@@ -1,0 +1,78 @@
+/* What stands in an item, an enchantment, an arcana or a spell. */
+.are-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.are-icon:focus-visible {
+  border-radius: var(--aov-radius-control);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* A click changes the picture, which only shows while pointing at it. */
+.are-icon-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--aov-radius-control);
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  opacity: 0;
+}
+
+.are-icon-hint > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.are-icon:is(:hover, :focus-visible) .are-icon-hint {
+  opacity: 1;
+}
+
+.are-parts {
+  display: grid;
+  gap: 2rem 2.5rem;
+}
+
+.are-column {
+  display: grid;
+  align-content: start;
+  gap: 2rem;
+  min-width: 0;
+}
+
+/* The parts a spell seldom has: beside each other while they are only a button to start them. */
+.are-extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem 0.5rem;
+}
+
+.are-extras > /* One place on the shop board: its group, column and row, then the branch it is shown for. */
+.are-position {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem 2.25rem;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.are-position + .are-position,
+.are-state + .are-state {
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+
+.are-state {
+  display: flex;
+  gap: 1rem;
+}
+
+/* What is read most stands beside what it is made of. A part being edited takes the whole width. */
+@container entry-page (min-width: 46rem) {
+  .are-parts:not([data-editing]) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}

@@ -5,7 +5,7 @@ import { Input } from "@aov/ui/components/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 
 /** The night band at the top of a profile, which the avatar overlaps. */
-export function ProfileCover({ className = "h-32 sm:h-44" }: { className?: string }) {
+export function ProfileCover({ className }: { className: string }) {
   return (
     <div
       aria-hidden="true"
@@ -23,7 +23,6 @@ export function ProfileIdentity({
   avatarUrl,
   displayName,
   hasAvatar,
-  readOnly,
   locked,
   onChooseAvatar,
   onRemoveAvatar,
@@ -32,7 +31,6 @@ export function ProfileIdentity({
   avatarUrl: string | null
   displayName: string
   hasAvatar: boolean
-  readOnly: boolean
   locked: boolean
   onChooseAvatar: (file?: File) => void
   onRemoveAvatar: () => void
@@ -57,52 +55,50 @@ export function ProfileIdentity({
             />
           )}
         </div>
-        {!readOnly && (
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                type="button"
-                size="icon"
-                variant="outline"
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              size="icon"
+              variant="outline"
+              disabled={locked}
+              aria-label="Chỉnh sửa ảnh đại diện"
+              className="absolute bottom-0 right-0 size-8 rounded-full border-2 border-card bg-background shadow-sm"
+            >
+              <Pencil className="size-3.5" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-72 max-w-[calc(100vw-2rem)] space-y-3">
+            <p className="text-sm font-medium">Ảnh đại diện</p>
+            <p className="text-xs text-muted-foreground">PNG, JPEG, WebP, tối đa 25 MB. Nên chọn ảnh vuông.</p>
+            <label
+              className={`flex cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-ring ${locked ? "pointer-events-none opacity-50" : "hover:bg-accent"}`}
+            >
+              <Camera className="size-4" />
+              Chọn ảnh mới
+              <input
+                aria-label="Tải ảnh đại diện"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
                 disabled={locked}
-                aria-label="Chỉnh sửa ảnh đại diện"
-                className="absolute bottom-0 right-0 size-8 rounded-full border-2 border-card bg-background shadow-sm"
-              >
-                <Pencil className="size-3.5" />
+                className="sr-only"
+                onChange={(event) => {
+                  onChooseAvatar(event.target.files?.[0])
+                  event.target.value = ""
+                }}
+              />
+            </label>
+            {hasAvatar && (
+              <Button type="button" variant="ghost" disabled={locked} className="w-full" onClick={onRemoveAvatar}>
+                Gỡ ảnh đại diện
               </Button>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-72 max-w-[calc(100vw-2rem)] space-y-3">
-              <p className="text-sm font-medium">Ảnh đại diện</p>
-              <p className="text-xs text-muted-foreground">PNG, JPEG, WebP, tối đa 25 MB. Nên chọn ảnh vuông.</p>
-              <label
-                className={`flex cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-ring ${locked ? "pointer-events-none opacity-50" : "hover:bg-accent"}`}
-              >
-                <Camera className="size-4" />
-                Chọn ảnh mới
-                <input
-                  aria-label="Tải ảnh đại diện"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  disabled={locked}
-                  className="sr-only"
-                  onChange={(event) => {
-                    onChooseAvatar(event.target.files?.[0])
-                    event.target.value = ""
-                  }}
-                />
-              </label>
-              {hasAvatar && (
-                <Button type="button" variant="ghost" disabled={locked} className="w-full" onClick={onRemoveAvatar}>
-                  Gỡ ảnh đại diện
-                </Button>
-              )}
-              <p className="text-xs text-muted-foreground">Bấm Lưu thay đổi để áp dụng ảnh mới.</p>
-            </PopoverContent>
-          </Popover>
-        )}
+            )}
+            <p className="text-xs text-muted-foreground">Bấm Lưu thay đổi để áp dụng ảnh mới.</p>
+          </PopoverContent>
+        </Popover>
       </div>
       <div className="min-w-0 basis-48 flex-1 pb-1 pt-2">
-        {editingName && !readOnly ? (
+        {editingName ? (
           <div className="flex items-center gap-2">
             <Input
               aria-label="Tên hiển thị"
@@ -135,19 +131,17 @@ export function ProfileIdentity({
             <h1 className="min-w-0 break-words text-2xl font-semibold tracking-tight">
               {displayName || "Tên của bạn"}
             </h1>
-            {!readOnly && (
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                disabled={locked}
-                className="size-8 shrink-0 text-muted-foreground"
-                aria-label="Chỉnh sửa tên hiển thị"
-                onClick={() => setEditingName(true)}
-              >
-                <Pencil className="size-3.5" />
-              </Button>
-            )}
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              disabled={locked}
+              className="size-8 shrink-0 text-muted-foreground"
+              aria-label="Chỉnh sửa tên hiển thị"
+              onClick={() => setEditingName(true)}
+            >
+              <Pencil className="size-3.5" />
+            </Button>
           </div>
         )}
       </div>

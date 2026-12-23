@@ -84,7 +84,6 @@ export function WarehouseDraftChanges({
   kind,
   entryId,
   name,
-  revisionNo,
   sourceRevisionId,
   content,
   locale,
@@ -94,7 +93,6 @@ export function WarehouseDraftChanges({
   kind: WarehouseKind
   entryId: string
   name: string
-  revisionNo: number
   /** The version the draft was made from; a first draft has none. */
   sourceRevisionId: string | null | undefined
   /** The draft as it reads now. */
@@ -114,11 +112,9 @@ export function WarehouseDraftChanges({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="@container w-full gap-0 sm:max-w-2xl">
         <SheetHeader className="shrink-0 border-b pr-12">
-          <SheetTitle>Thay đổi trong nháp: {name}</SheetTitle>
+          <SheetTitle>Thay đổi của {name}</SheetTitle>
           <SheetDescription>
-            {sourceRevisionId && source.data
-              ? `Bản #${revisionNo} so với bản #${source.data.revision.revisionNo}, bản dùng để tạo bản nháp này.`
-              : `Bản #${revisionNo}`}
+            {source.data ? `So với bản #${source.data.revision.revisionNo}.` : "Bản đang sửa."}
           </SheetDescription>
         </SheetHeader>
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4">

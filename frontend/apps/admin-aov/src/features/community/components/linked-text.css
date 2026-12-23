@@ -1,0 +1,9 @@
+.lkt {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.lkt > a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

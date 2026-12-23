@@ -2,372 +2,350 @@ import type { AovNavIconName } from "@/app/aov-nav-icon"
 
 export type NavBadgeKey = "patchNotes"
 
-export interface NavItem {
+/** A place a page can be opened at. */
+interface NavPlace {
   title: string
   to: string
   icon: AovNavIconName
   /** Short helper shown in the command menu. */
   description: string
-  badge?: NavBadgeKey
-  soon?: boolean
-  activePaths?: string[]
   capability?: string
 }
 
-/** The five places of Admin. Each lists its pages in short groups. */
-export type NavAreaKey = "home" | "wiki" | "game" | "competition" | "system"
+/** One part of a page, with an address of its own. */
+export type NavTab = NavPlace
+
+/** An entry of the menu. A page made of parts opens at its first one and has no work of its own beside them. */
+export interface NavPage extends NavPlace {
+  badge?: NavBadgeKey
+  /** Has a place of its own on the phone bar; the others are one tap further, under all pages. */
+  phone?: boolean
+  tabs?: NavTab[]
+  /** Other addresses that belong to the page, for the menu to mark it while they are read. */
+  paths?: string[]
+}
 
 export interface NavGroup {
-  /** A short heading; a group that is the only one of its area goes without. */
+  /** The first group goes without a heading. */
   title?: string
-  items: NavItem[]
+  pages: NavPage[]
 }
 
-export interface NavArea {
-  key: NavAreaKey
-  title: string
-  /** The name under the area's mark on the rail and the phone bar, where the full title does not fit. */
-  short?: string
-  icon: AovNavIconName
-  groups: NavGroup[]
-}
+type PartedPage = Omit<NavPage, "to" | "tabs" | "capability"> & { tabs: [NavTab, ...NavTab[]] }
 
-export const NAV_AREAS: NavArea[] = [
+const parted = (page: PartedPage): NavPage => ({ ...page, to: page.tabs[0].to })
+
+const catalog = "catalog:read"
+
+export const NAV_GROUPS: NavGroup[] = [
   {
-    key: "home",
-    title: "Tổng quan",
-    icon: "home",
-    groups: [
+    pages: [
       {
-        items: [
-          {
-            title: "Bảng điều khiển",
-            icon: "dashboard",
-            to: "/",
-            description: "Số liệu và việc cần xử lý",
-          },
-        ],
+        title: "Hôm nay",
+        icon: "dashboard",
+        to: "/",
+        description: "Việc đang chờ, làm ngay tại chỗ",
+        badge: "patchNotes",
+        phone: true,
+      },
+      {
+        title: "Patch",
+        icon: "releases",
+        to: "/game-configuration",
+        description: "Thay đổi của tướng, trang bị, lịch phát hành và thị trường",
+        capability: catalog,
+        phone: true,
+        paths: ["/patch-watch"],
       },
     ],
   },
   {
-    key: "wiki",
     title: "Wiki",
-    icon: "wiki",
-    groups: [
-      {
-        title: "Sổ nhân vật",
-        items: [
+    pages: [
+      parted({
+        title: "Tướng",
+        icon: "heroes",
+        description: "Hồ sơ, trang phục, build và meta",
+        phone: true,
+        tabs: [
           {
-            title: "Tướng",
+            title: "Danh sách",
             icon: "heroes",
             to: "/hero",
             description: "Bản nháp, xuất bản và lịch sử phiên bản của tướng",
-            capability: "catalog:read",
+            capability: catalog,
           },
           {
-            title: "Ngày ra mắt",
+            title: "Trang phục",
             icon: "skins",
-            to: "/release-dates",
-            description: "Ngày tướng và trang phục ra mắt ở Việt Nam, nguồn và duyệt",
-            capability: "catalog:read",
+            to: "/skins",
+            description: "Ngày ra mắt ở Việt Nam, bậc và tên tiếng Anh của mọi trang phục",
+            capability: catalog,
           },
           {
             title: "Build đề cử",
             icon: "builds",
             to: "/builds",
             description: "Bộ đồ game đề cử cho từng tướng, đọc từ ảnh màn Chuẩn bị",
-            capability: "catalog:read",
+            capability: catalog,
           },
           {
-            title: "Thống kê đấu hạng",
+            title: "Meta tướng",
             icon: "ranking",
             to: "/ranking",
-            description: "Tỷ lệ thắng, chọn, cấm và chỉ số mỗi trận đọc từ ảnh game",
-            capability: "catalog:read",
+            description: "Thống kê tỷ lệ thắng, chọn, cấm và chỉ số mỗi trận đọc từ ảnh game",
+            capability: catalog,
           },
         ],
-      },
-      {
+      }),
+      parted({
         title: "Kho trang bị",
-        items: [
+        icon: "items",
+        description: "Trang bị, phù hiệu, ngọc và phụ trợ",
+        tabs: [
           {
             title: "Trang bị",
             icon: "items",
             to: "/items",
             description: "Cửa hàng, công thức ghép",
-            capability: "catalog:read",
+            capability: catalog,
           },
           {
             title: "Phù hiệu",
             icon: "enchantments",
             to: "/enchantments",
             description: "Bốn hệ phù hiệu",
-            capability: "catalog:read",
+            capability: catalog,
           },
           {
             title: "Bảng ngọc",
             icon: "arcana",
             to: "/arcana",
             description: "Màu ngọc, cấp và chỉ số",
-            capability: "catalog:read",
+            capability: catalog,
           },
           {
             title: "Phụ trợ",
             icon: "spells",
             to: "/spells",
             description: "Kỹ năng phụ trợ của tướng",
-            capability: "catalog:read",
+            capability: catalog,
           },
         ],
-      },
+      }),
       {
-        title: "Lối chơi",
-        items: [
-          {
-            title: "Chế độ chơi",
-            icon: "gameModes",
-            to: "/game-modes",
-            description: "Chế độ PVP, giải trí và cẩm nang Cờ Liên Quân",
-            capability: "catalog:read",
-          },
-        ],
+        title: "Chế độ chơi",
+        icon: "gameModes",
+        to: "/game-modes",
+        description: "Chế độ PVP, giải trí và cẩm nang Cờ Liên Quân",
+        capability: catalog,
       },
-    ],
-  },
-  {
-    key: "game",
-    title: "Quản lý game",
-    short: "Game",
-    icon: "game",
-    groups: [
-      {
-        items: [
+      parted({
+        title: "Video",
+        icon: "videos",
+        description: "Video của Wiki và của kênh chính thức",
+        tabs: [
           {
-            title: "Phiên bản và thị trường",
-            icon: "releases",
-            to: "/game-configuration",
-            description: "Mùa, patch và lịch phát hành",
-            capability: "catalog:read",
-          },
-          {
-            title: "Theo dõi cập nhật",
-            icon: "patchWatch",
-            to: "/patch-watch",
-            description: "Bài cập nhật mới từ trang chính thức và máy chủ thử nghiệm",
-            badge: "patchNotes",
-            capability: "catalog:read",
-          },
-          {
-            title: "Video",
+            title: "Chờ duyệt",
             icon: "videos",
             to: "/videos",
-            description: "Video của tướng, kỹ năng, trang phục, duyệt và nhập dữ liệu thu thập",
-            capability: "catalog:read",
+            description: "Duyệt video tìm được cho tướng, kỹ năng và trang phục, nhập dữ liệu thu thập",
+            capability: catalog,
           },
           {
-            title: "Kênh chính thức",
+            title: "Đang hiện",
             icon: "channelVideos",
-            to: "/channel-videos",
-            description: "Video và Shorts của kênh Liên Quân trên Wiki: ẩn, đổi loại, gắn tướng",
-          },
-          {
-            title: "Thuật ngữ & tham chiếu",
-            to: "/terminology",
-            icon: "glossary",
-            description: "Tên gọi khác, cách hiển thị và xem trước tham chiếu",
-          },
-          {
-            title: "Bản dịch",
-            to: "/translations",
-            icon: "translations",
-            description: "Phần nội dung và giao diện còn thiếu bản dịch theo từng ngôn ngữ",
-            capability: "catalog:read",
+            to: "/videos/live",
+            description: "Video của Wiki và kênh chính thức mà người xem thấy: ẩn, đổi loại, gắn tướng",
           },
         ],
-      },
+      }),
+      parted({
+        title: "Ảnh và tệp",
+        icon: "imageLibrary",
+        description: "Ảnh của Wiki và tệp nguồn",
+        tabs: [
+          {
+            title: "Ảnh",
+            icon: "imageLibrary",
+            to: "/files",
+            description: "Mọi ảnh đang dùng, nguồn và chủ sở hữu",
+            capability: catalog,
+          },
+          {
+            title: "Tệp nguồn",
+            icon: "page",
+            to: "/files/sources",
+            description: "Bộ tệp đã thu thập và ảnh chụp từ game",
+            capability: catalog,
+          },
+        ],
+      }),
+      parted({
+        title: "Ngôn ngữ",
+        icon: "glossary",
+        description: "Bản dịch còn thiếu, thuật ngữ và tên gọi khác",
+        tabs: [
+          {
+            title: "Dịch",
+            icon: "translations",
+            to: "/translations",
+            description: "Gõ bản dịch còn thiếu của tướng, trang bị, thuật ngữ",
+          },
+          {
+            title: "Thuật ngữ",
+            icon: "glossary",
+            to: "/terminology",
+            description: "Định nghĩa và tên gọi khác của thuật ngữ, tướng, trang bị",
+          },
+        ],
+      }),
     ],
   },
   {
-    key: "competition",
     title: "Giải đấu",
-    icon: "competition",
-    groups: [
+    pages: [
       {
-        title: "Thi đấu",
-        items: [
+        title: "Giải đấu",
+        icon: "tournaments",
+        to: "/tournaments",
+        description: "Giải đấu, lịch thi đấu, kết quả và thể thức",
+        phone: true,
+      },
+      parted({
+        title: "Đội và tuyển thủ",
+        icon: "teams",
+        description: "Hồ sơ đội, tuyển thủ, huấn luyện viên, tổ chức và hệ thống giải",
+        paths: ["/pages"],
+        tabs: [
+          { title: "Đội", icon: "teams", to: "/teams", description: "Hồ sơ các đội" },
           {
-            title: "Giải đấu",
-            icon: "tournaments",
-            to: "/tournaments",
-            description: "Giải đấu, lịch thi đấu và kết quả",
+            title: "Người",
+            icon: "players",
+            to: "/players",
+            description: "Tuyển thủ, huấn luyện viên, bình luận viên, nhà sáng tạo",
           },
           {
-            title: "Thể thức",
-            icon: "formats",
-            to: "/tournaments/formats",
-            description: "Thể thức dùng chung, nhiều giải chép luật",
-          },
-          {
-            title: "Hồ sơ thi đấu",
-            icon: "competitionProfile",
+            title: "Đơn vị",
+            icon: "organizations",
             to: "/organizations",
-            description: "Tổ chức, đội tuyển và tuyển thủ",
-            activePaths: [
-              "/organizations",
-              "/circuits",
-              "/teams",
-              "/players",
-              "/coaches",
-              "/broadcast",
-              "/creators",
-              "/pages",
-            ],
+            description: "Tổ chức sở hữu đội và các hệ thống giải",
           },
         ],
-      },
-      {
-        title: "Kiểm duyệt",
-        items: [
+      }),
+      parted({
+        title: "Cộng đồng",
+        icon: "posts",
+        description: "Việc chờ trả lời, bài viết và chat trên Stream",
+        tabs: [
           {
-            title: "Liên kết cần xem",
-            icon: "page",
-            to: "/link-review",
-            description: "MVP, bình luận viên và người nhận giải còn ghi bằng chữ",
-          },
-          {
-            title: "Yêu cầu & kiểm duyệt",
+            title: "Chờ trả lời",
             icon: "moderation",
-            to: "/page-requests",
-            description: "Đại diện trang và báo cáo cộng đồng",
+            to: "/community",
+            description: "Yêu cầu nhận trang, báo cáo và góp ý",
           },
           {
             title: "Bài viết",
             icon: "posts",
-            to: "/posts",
+            to: "/community/posts",
             description: "Gắn bài Stream với tướng, đội, tuyển thủ, giải; ẩn bài",
           },
-        ],
-      },
-      {
-        title: "Trực tiếp",
-        items: [
           {
             title: "Chat trực tiếp",
-            icon: "moderation",
-            to: "/live-chats",
+            icon: "translations",
+            to: "/community/chat",
             description: "Ẩn tin và khóa chat người xem trên Stream",
           },
-          {
-            title: "Livestream",
-            icon: "streams",
-            to: "/streams",
-            description: "Kênh và trạng thái phát trực tiếp",
-            soon: true,
-          },
         ],
-      },
+      }),
     ],
   },
   {
-    key: "system",
     title: "Hệ thống",
-    icon: "system",
-    groups: [
+    pages: [
       {
-        items: [
-          {
-            title: "Quản lý tệp",
-            icon: "imageLibrary",
-            to: "/files",
-            description: "Ảnh, ảnh tướng, bậc trang phục, tệp nguồn và R2",
-            capability: "catalog:read",
-          },
-          {
-            title: "Người dùng",
-            icon: "users",
-            to: "/users",
-            description: "Quản lý hồ sơ người dùng",
-            capability: "user:read",
-          },
-        ],
+        title: "Hệ thống",
+        icon: "system",
+        to: "/system",
+        description: "Người dùng và dung lượng lưu trữ",
+        capability: catalog,
+        paths: ["/storage"],
       },
     ],
   },
 ]
 
-/** Parts of file management that used to be pages of their own, so the command menu still finds them by name. */
-export const FILE_NAV: NavItem[] = [
-  {
-    title: "Ảnh tướng",
-    to: "/files?tab=heroes",
-    icon: "heroMedia",
-    description: "Head, portrait, cover của tướng và trang phục",
-    capability: "catalog:read",
-  },
-  {
-    title: "Bậc trang phục",
-    to: "/files?tab=badges",
-    icon: "badges",
-    description: "Tên, biểu tượng theo ngôn ngữ và trang phục liên quan",
-    capability: "catalog:read",
-  },
-]
-
-export const NAV_ITEMS: NavItem[] = [
-  ...NAV_AREAS.flatMap((area) => area.groups.flatMap((group) => group.items)),
-  {
-    title: "Tài khoản",
-    icon: "profile",
-    to: "/account",
-    description: "Hồ sơ, ảnh đại diện và cài đặt",
-  },
-]
-
-function navPathMatches(path: string, pathname: string) {
-  return path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(path + "/")
+/** The account is reached from its own place at the foot of the menu. */
+const ACCOUNT_PAGE: NavPage = {
+  title: "Tài khoản",
+  icon: "profile",
+  to: "/account",
+  description: "Hồ sơ, ảnh đại diện và cài đặt",
 }
 
-export function isNavActive(item: Pick<NavItem, "to" | "activePaths">, pathname: string) {
-  return (item.activePaths ?? [item.to]).some((path) => navPathMatches(path, pathname))
+const NAV_PAGES: NavPage[] = NAV_GROUPS.flatMap((group) => group.pages)
+
+const allowed = (place: { capability?: string }, capabilities: readonly string[]) =>
+  !place.capability || capabilities.includes(place.capability)
+
+/** A page as one reader sees it: opened at the first part they may open, or none when there is no such part. */
+export function navPageFor(page: NavPage, capabilities: readonly string[]): NavPage | undefined {
+  if (!allowed(page, capabilities)) return undefined
+  if (!page.tabs) return page
+  const tabs = page.tabs.filter((tab) => allowed(tab, capabilities))
+  return tabs[0] && { ...page, to: tabs[0].to, tabs }
 }
 
-/** Only the most specific match is highlighted, so "/tournaments/formats" does not also light up "/tournaments". */
-export function activeNavItem(pathname: string, items: NavItem[] = NAV_ITEMS) {
-  let active: NavItem | undefined
+/** The menu as one reader sees it: pages they may not open are left out, and so is a group left with none. */
+export function navFor(capabilities: readonly string[]): NavGroup[] {
+  return NAV_GROUPS.flatMap((group) => {
+    const pages = group.pages.flatMap((page) => navPageFor(page, capabilities) ?? [])
+    return pages.length ? [{ ...group, pages }] : []
+  })
+}
+
+/** Every place the command menu can open, parts of pages included, named so each is found by its own words. */
+export function navPlaces(capabilities: readonly string[]): (NavPlace & { page?: string })[] {
+  return [...NAV_PAGES, ACCOUNT_PAGE]
+    .flatMap((page) => navPageFor(page, capabilities) ?? [])
+    .flatMap((page) => page.tabs?.map((tab) => ({ ...tab, page: page.title })) ?? [page])
+}
+
+const parse = (to: string) => new URL(to, "http://local")
+
+const under = (path: string, pathname: string) =>
+  path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(path + "/")
+
+/** The page of the menu an address belongs to: the one with the most specific address above it. */
+export function activeNavPage(pathname: string): NavPage | undefined {
+  let active: NavPage | undefined
   let length = -1
-  for (const item of items)
-    for (const path of item.activePaths ?? [item.to])
-      if (navPathMatches(path, pathname) && path.length > length) {
-        active = item
+  for (const page of NAV_PAGES)
+    for (const path of [page.to, ...(page.tabs?.map((tab) => tab.to) ?? []), ...(page.paths ?? [])].map(
+      (to) => parse(to).pathname,
+    ))
+      if (under(path, pathname) && path.length > length) {
+        active = page
         length = path.length
       }
   return active
 }
 
-/** The area that lists the page being read, if the navigation lists it. */
-export function activeNavArea(pathname: string): NavArea | undefined {
-  const item = activeNavItem(pathname)
-  return item && NAV_AREAS.find((area) => area.groups.some((group) => group.items.includes(item)))
-}
-
-const profilePageIcons: Record<string, AovNavIconName> = {
-  "/organizations": "organizations",
-  "/circuits": "circuits",
-  "/teams": "teams",
-  "/players": "players",
-  "/coaches": "coaches",
-  "/broadcast": "broadcast",
-  "/creators": "creators",
-}
-
-export function pageNavIcon(location: string): AovNavIconName {
-  const { pathname, searchParams } = new URL(location, "http://local")
-  if (pathname === "/files") {
-    const part = FILE_NAV.find(
-      (item) => new URL(item.to, "http://local").searchParams.get("tab") === searchParams.get("tab"),
-    )
-    if (part) return part.icon
+/**
+ * The part of a page an address shows, when the address is that of a part and not of something opened from it. Parts of
+ * one address are told apart by the query they carry; the one that carries none stands for all other queries.
+ */
+export function activeNavTab(page: NavPage, pathname: string, search: string): NavTab | undefined {
+  const params = new URLSearchParams(search)
+  let active: NavTab | undefined
+  let matched = -1
+  for (const tab of page.tabs ?? []) {
+    const { pathname: path, searchParams } = parse(tab.to)
+    if (path !== pathname || ![...searchParams].every(([key, value]) => params.get(key) === value)) continue
+    if (searchParams.size > matched) {
+      active = tab
+      matched = searchParams.size
+    }
   }
-  return profilePageIcons[pathname] ?? activeNavItem(pathname)?.icon ?? "page"
+  return active
 }

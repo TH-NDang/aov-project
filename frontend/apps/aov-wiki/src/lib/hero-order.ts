@@ -1,3 +1,4 @@
+import { tierName, type HeroTier } from "@aov/ui/lib/hero-tier"
 import { difficultyBand, difficultyLevel, type DifficultyBand } from "@aov/ui/lib/hero-difficulty"
 import { newerRelease, type Release } from "./skin-release.ts"
 
@@ -30,7 +31,8 @@ export function heroSortOf(value: string | null): HeroSort {
 
 /** A hero's place in the latest confirmed ranking of its market. */
 export interface HeroStanding {
-  tier: string | null
+  /** Worked out from the three rates, as everywhere on the site (ADR-069). */
+  tier: HeroTier | null
   winRate: number | null
   pickRate: number | null
   banRate: number | null
@@ -59,19 +61,6 @@ export interface HeroRun<Hero> {
   /** The currency of a price run's amount. */
   currency?: HeroPriceCurrency
   heroes: Hero[]
-}
-
-/** Tiers from the strongest. A tier outside this list sorts after it, in alphabetical order. */
-const TIER_ORDER = ["SS", "S+", "S", "S-", "A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D"]
-
-function tierRank(tier: string | null | undefined) {
-  if (!tier) return Number.POSITIVE_INFINITY
-  const upper = tier.trim().toUpperCase()
-  const index = TIER_ORDER.indexOf(upper)
-  if (index >= 0) return index
-  // Tiers written T0, T1… read from the strongest too.
-  const numbered = /^T(\d+)$/.exec(upper)
-  return numbered ? TIER_ORDER.length + Number(numbered[1]) : TIER_ORDER.length + 100
 }
 
 /**
@@ -195,23 +184,21 @@ export function heroRuns<Hero extends OrderedHero>(
 
   const standing = (hero: Hero) => options.standings.get(hero.id)
   if (sort === "tier") {
+    const tierOf = (hero: Hero) => standing(hero)?.tier ?? null
     const placed = alphabetical
-      .filter((hero) => standing(hero)?.tier)
+      .filter((hero) => tierOf(hero) !== null)
       .sort(
-        (a, b) =>
-          tierRank(standing(a)?.tier) - tierRank(standing(b)?.tier) ||
-          (standing(b)?.winRate ?? 0) - (standing(a)?.winRate ?? 0) ||
-          byName(a, b),
+        (a, b) => tierOf(a)! - tierOf(b)! || (standing(b)?.winRate ?? 0) - (standing(a)?.winRate ?? 0) || byName(a, b),
       )
     const runs = runsBy(
       placed,
-      (hero) => standing(hero)!.tier!.trim().toUpperCase(),
+      (hero) => tierName(tierOf(hero)!),
       (key) => key,
       "letter",
     )
     return withUnplaced(
       runs,
-      alphabetical.filter((hero) => !standing(hero)?.tier),
+      alphabetical.filter((hero) => tierOf(hero) === null),
       options.unplaced,
     )
   }

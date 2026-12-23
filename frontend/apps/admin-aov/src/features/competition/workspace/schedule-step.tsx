@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { Wrench } from "lucide-react"
-import { Button } from "@aov/ui/components/button"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { confirmDiscard } from "@/components/confirm-dialog"
 import { seriesLabel } from "@/features/esports/model/series-label"
 import { filterCounts, matchFilterOf, matchPasses, type MatchFacts, type MatchFilter } from "../model/schedule-model"
@@ -9,7 +7,7 @@ import { playedOnRecords } from "../model/swiss-sheet"
 import { MatchSheet } from "../schedule/match-sheet"
 import { ScheduleEditor, type Editing, type StageEditing } from "../schedule/schedule-editor"
 import { LinkBracket, ScheduleSetup, scheduleToolsIdle } from "../schedule/schedule-setup"
-import { NeedFilter, TeamFilter } from "../schedule/schedule-toolbar"
+import { ListBar, NeedFilter, TeamFilter } from "../schedule/schedule-toolbar"
 import { BracketMatches, LeagueMatches } from "../schedule/stage-matches"
 import { CheckMark } from "./content-check"
 import { MatchPeople } from "./match-people"
@@ -31,7 +29,6 @@ const byTime = (a: MatchFacts, b: MatchFacts) =>
  */
 export function ScheduleStep({ ws, final }: { ws: Workspace; final: CheckState }) {
   const { plan, focus } = ws
-  const compact = usePageLayout() === "compact"
   const focused = plan.matches.find(
     (match) => (focus.match && match.seriesId === focus.match) || (focus.key && match.key === focus.key),
   )
@@ -44,7 +41,8 @@ export function ScheduleStep({ ws, final }: { ws: Workspace; final: CheckState }
     return progress.scored < progress.total
   })
   const editing: Editing | undefined =
-    ws.canEdit && (focus.open === "results" || focus.open === "times")
+    // Stays open while something is written: what is typed in it is not saved yet.
+    ws.access.canWrite && (focus.open === "results" || focus.open === "times")
       ? { mode: focus.open, round: focus.round }
       : undefined
   const teamId = focus.team ?? ""
@@ -122,32 +120,8 @@ export function ScheduleStep({ ws, final }: { ws: Workspace; final: CheckState }
     matches.length > 2 &&
     !layoutBracket(matches).linked &&
     !playedOnRecords(stage, plan.matches, ws.resolved)
-  const setupButton = ws.canEdit && !bare && !scheduleToolsIdle(ws, stage) && (
-    <Button
-      type="button"
-      variant={compact ? "ghost" : "outline"}
-      size={compact ? "icon" : "icon-sm"}
-      aria-label="Công cụ lịch"
-      aria-haspopup="dialog"
-      title="Công cụ lịch: tạo lịch, nối nhánh, mở nhập kết quả"
-      onClick={() => setSetup(true)}
-    >
-      <Wrench aria-hidden />
-    </Button>
-  )
-  const props = {
-    edit,
-    tools: !compact && setupButton,
-    ws,
-    stage,
-    matches,
-    shown: shown.map((row) => row.match),
-    narrowed: filter !== "ALL" || !!teamId,
-    focus: focused?.key,
-    onOpen: (key: string) => ws.keep({ key, match: undefined, open: undefined }),
-  } as const
-
-  const stageTabs = (
+  const openSetup = ws.canEdit && !bare && !scheduleToolsIdle(ws, stage) && (() => setSetup(true))
+  const stages = (
     <StageRail
       ws={ws}
       final={final}
@@ -160,46 +134,39 @@ export function ScheduleStep({ ws, final }: { ws: Workspace; final: CheckState }
       onStage={(code) => void open(code)}
     />
   )
-  const teamFilter = (
-    <TeamFilter ws={ws} teamIds={teamIds} teamId={teamId} onTeam={(id) => ws.keep({ team: id || undefined })} />
+  const filters = matches.length > 0 && (
+    <>
+      <TeamFilter ws={ws} teamIds={teamIds} teamId={teamId} onTeam={(id) => ws.keep({ team: id || undefined })} />
+      <NeedFilter
+        filter={filter}
+        counts={filterCounts(withTeam)}
+        onFilter={(next) => void leaving().then((ok) => ok && setFilter(next))}
+      />
+    </>
   )
-  const needFilter = (
-    <NeedFilter
-      filter={filter}
-      counts={filterCounts(withTeam)}
-      scroll={compact}
-      onFilter={(next) => void leaving().then((ok) => ok && setFilter(next))}
-    />
+  // Stands over the matches with what the shape of the stage adds to its end.
+  const bar = (actions?: ReactNode) => (
+    <ListBar stages={stages} filters={filters}>
+      {actions}
+      <CheckMark ws={ws} part={`SCHEDULE:${stage.code}`} compact />
+    </ListBar>
   )
+
+  const props = {
+    bar,
+    edit,
+    openTools: openSetup || undefined,
+    ws,
+    stage,
+    matches,
+    shown: shown.map((row) => row.match),
+    narrowed: filter !== "ALL" || !!teamId,
+    focus: focused?.key,
+    onOpen: (key: string) => ws.keep({ key, match: undefined, open: undefined }),
+  } as const
 
   return (
     <div className="space-y-4">
-      {compact ? (
-        // A phone gets the stage, then one row for whose matches and the tools, then what is left: the matches start
-        // within the first screen.
-        <div className="space-y-2.5">
-          {stageTabs}
-          <div className="flex items-center justify-end gap-1 empty:hidden">
-            {matches.length > 0 && <div className="min-w-0 flex-1">{teamFilter}</div>}
-            <CheckMark ws={ws} part={`SCHEDULE:${stage.code}`} compact />
-            {setupButton}
-          </div>
-          {matches.length > 0 && needFilter}
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
-          {stageTabs}
-          {matches.length > 0 && (
-            <>
-              <div className="w-44">{teamFilter}</div>
-              {needFilter}
-            </>
-          )}
-          <span className="ml-auto">
-            <CheckMark ws={ws} part={`SCHEDULE:${stage.code}`} compact />
-          </span>
-        </div>
-      )}
       {ws.canEdit && bare && (
         <Panel title="Công cụ lịch" icon={Wrench}>
           <ScheduleSetup key={stage.code} ws={ws} stage={stage} />
@@ -208,7 +175,7 @@ export function ScheduleStep({ ws, final }: { ws: Workspace; final: CheckState }
       {ws.canEdit && setup && !bare && (
         <SideSheet
           title="Công cụ lịch"
-          about="Tạo lịch, nối nhánh và mở nhập kết quả của giai đoạn"
+          about="Tạo lịch, nối nhánh và tạo trận của giai đoạn"
           width="wide"
           meta={stage.name}
           onClose={() => setSetup(false)}

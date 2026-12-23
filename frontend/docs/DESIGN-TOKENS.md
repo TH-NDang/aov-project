@@ -189,7 +189,7 @@ chép đường vẽ của nó từ cùng bộ theo tên trên game-icons.net. M
 lục của điện thoại, bảng tìm kiếm và ô mục trên trang chủ qua `WikiIcon`. Admin (`NAV_ICONS` trong
 `apps/admin-aov/src/app/aov-nav-icon.tsx`) dùng cùng hình cho các mục trùng với Wiki, các mục riêng của Admin có hình
 riêng trong cùng bộ. Hai mục chính của Stream (`stream-shell.tsx`): Bảng tin `newspaper`, Giải đấu `trophy-cup`. Loại trang
-hồ sơ, ở danh bạ Admin: Hệ thống giải `laurels`, Tổ chức `castle`, Đội `meeple-group`,
+hồ sơ, ở Đội và tuyển thủ của Admin: Hệ thống giải `laurels`, Tổ chức `castle`, Đội `meeple-group`,
 Tuyển thủ `swordman`, Ban huấn luyện `teacher`. Hình lấy màu chữ (`currentColor`). Chân trang Wiki, chân trang Stream và
 menu tài khoản của Admin (trên điện thoại là tấm Hệ thống) ghi công Game Icons theo giấy phép; giữ các dòng đó khi còn
 dùng bộ này.
@@ -264,12 +264,11 @@ Trạng thái trống và không tìm thấy dùng linh vật kèm một câu n�
 
 ## Admin
 
-Điều hướng nằm trong `src/app/layout/nav/`, khu vực và trang khai báo ở `NAV_AREAS` trong `src/app/nav.ts`. Thanh biểu
-tượng bên trái và thanh dưới trên điện thoại theo theme qua các biến `--adm-rail-*`: ở giao diện tối là màu đêm và viền
-vàng của Wiki (`--aov-wiki-*`), như cột menu trong game; ở giao diện sáng là nền của danh sách trang bên cạnh
-(`--aov-surface`) và màu nhấn (`--aov-accent*`), dấu AOV nằm trên ô màu đêm như ở thanh trên của điện thoại. Khu vực
-của trang đang đọc có ổ biểu tượng viền vàng. Danh sách trang và tấm trượt trên điện thoại theo theme (`--sidebar*`,
-`--aov-accent*`). Kiểu dáng ở `admin-nav.css`, class có tiền tố `adm-`.
+Điều hướng nằm trong `src/app/layout/nav/`, trang và thẻ khai báo ở `NAV_GROUPS` trong `src/app/nav.ts`. Menu bên trái,
+thanh đáy và tấm trượt trên điện thoại theo theme (`--sidebar*`, `--aov-accent*`): trang đang đọc có nền nhấn nhạt và
+biểu tượng màu nhấn, không viền. Dấu AOV vẽ cho nền đêm nên mang theo ô màu đêm ở cả hai theme. Kiểu dáng của menu ở
+`side-menu.css` (class `sdm-`), của thanh đáy và tấm trượt ở `admin-nav.css` (class `adm-`), của hàng thẻ trong trang ở
+`components/page-tabs.css` (class `ptb-`).
 
 ## Trang đăng nhập
 

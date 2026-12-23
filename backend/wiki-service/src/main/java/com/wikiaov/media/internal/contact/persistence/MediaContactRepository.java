@@ -1,5 +1,6 @@
 package com.wikiaov.media.internal.contact.persistence;
 
+import com.wikiaov.media.internal.contact.domain.MediaContactStatus;
 import com.wikiaov.media.internal.contact.persistence.entity.MediaContactRequest;
 import java.util.Optional;
 import java.util.UUID;
@@ -13,4 +14,6 @@ public interface MediaContactRepository extends Repository<MediaContactRequest, 
     Optional<MediaContactRequest> findById(UUID id);
 
     Page<MediaContactRequest> findAll(Pageable pageable);
+
+    Page<MediaContactRequest> findAllByStatus(MediaContactStatus status, Pageable pageable);
 }

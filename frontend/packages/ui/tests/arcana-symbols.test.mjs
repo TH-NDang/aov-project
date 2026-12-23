@@ -8,6 +8,7 @@ import {
   arcanaSymbolOrder,
   arcanaSymbolRank,
 } from "../src/lib/arcana-symbols.ts"
+import { compactArcanaName } from "../src/lib/arcana-names.ts"
 import { itemStatDefinitionByCode } from "../src/lib/item-description.ts"
 
 const arcana = (color, ...keys) => ({ color, stats: keys.map((key) => ({ key, value: 1 })) })
@@ -92,4 +93,10 @@ test("arcana whose stats are not known rank after every group", () => {
   assert.equal(arcanaSymbolRank("GREEN", []), 4)
   assert.equal(arcanaSymbolRank(null, ["armor"]), 4)
   assert.equal(arcanaSymbolOf("GOLD", ["armor"]), null)
+})
+
+test("an arcana's name drops the color and tier its group already says", () => {
+  assert.equal(compactArcanaName("Đỏ III Công phép/Tốc đánh", "RED", 3), "Công phép / Tốc đánh")
+  assert.equal(compactArcanaName("Đỏ II Công phép", "RED", 3), "Đỏ II Công phép")
+  assert.equal(compactArcanaName("Ngọc hỗ trợ", "PURPLE", 3), "Ngọc hỗ trợ")
 })

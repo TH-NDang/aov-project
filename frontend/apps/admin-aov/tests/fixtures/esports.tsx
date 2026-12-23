@@ -126,7 +126,7 @@ window.fetch = backend.fetch
 const { verifySession } = await import("../../src/app/auth/session")
 await verifySession()
 const { ConfirmDialogHost } = await import("../../src/components/confirm-dialog")
-const { TournamentHubPage } = await import("../../src/features/esports/pages/tournament-hub-page")
+const { TournamentHubPage } = await import("../../src/features/tournaments/hub/tournament-hub-page")
 const { MatchPage } = await import("../../src/features/esports/pages/match-page")
 const { GamePage } = await import("../../src/features/esports/pages/game-page")
 const matchPage = `/tournaments/${data.TOURNAMENT_ID}/matches/${data.SERIES_ID}`

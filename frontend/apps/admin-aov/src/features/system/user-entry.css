@@ -1,0 +1,18 @@
+.use-profile {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 40rem;
+}
+
+.use-picture {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.use-uploading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}

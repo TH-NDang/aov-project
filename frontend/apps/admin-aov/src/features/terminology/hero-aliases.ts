@@ -9,17 +9,25 @@ export function normalizeHeroAliases(values: string[]): string[] {
   return [...result.values()]
 }
 
-/** Hero catalog text stays authoritative; saved translations contribute locale-specific aliases only. */
+const byLocale = (texts: EntityReference["translations"]) =>
+  new Map(texts.map((text) => [text.locale.toLowerCase(), text]))
+
+/**
+ * Hero catalog text stays authoritative; saved translations contribute locale-specific aliases only. For any other kind
+ * a saved text stands in for the catalog's in its own language and leaves the other languages alone, as on the Wiki.
+ */
 export function mergeReferenceEntry(original: EntityReference | undefined, custom: EntityReference): EntityReference {
   const merged = { ...original, ...custom, iconAssetId: original?.iconAssetId }
-  if (!original || original.kind !== "hero") return merged
+  if (!original) return merged
 
-  const saved = new Map(custom.translations.map((text) => [text.locale.toLowerCase(), text.aliases]))
+  const saved = byLocale(custom.translations)
+  if (original.kind !== "hero")
+    return { ...merged, translations: [...new Map([...byLocale(original.translations), ...saved]).values()] }
   return {
     ...merged,
     translations: original.translations.map((text) => ({
       ...text,
-      aliases: normalizeHeroAliases([...text.aliases, ...(saved.get(text.locale.toLowerCase()) ?? [])]),
+      aliases: normalizeHeroAliases([...text.aliases, ...(saved.get(text.locale.toLowerCase())?.aliases ?? [])]),
     })),
   }
 }

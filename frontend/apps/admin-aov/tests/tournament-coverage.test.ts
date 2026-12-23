@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { coverageOf, shareOf } from "../src/features/tournaments/model/recording-coverage"
+import { matrixRows, matrixYears } from "../src/features/tournaments/model/season-matrix"
 import { seasonLabel } from "../src/features/tournaments/model/season-name"
-import { overviewRows, overviewYears } from "../src/features/tournaments/model/tournament-overview"
 import { withWork, workCounts } from "../src/features/tournaments/model/tournament-work"
 import { recordingCounts, tournamentRow } from "./fixtures/tournament-list-data"
 
@@ -56,7 +56,7 @@ test("a season is labelled by what sets it apart within its year", () => {
   assert.equal(seasonLabel("Arena of Valor World Cup 2022", 2022), "")
 })
 
-test("the overview has a line for each circuit and for each tournament of none", () => {
+test("the seasons have a line for each circuit and for each tournament of none", () => {
   const entries = [
     tournamentRow("a1", "A 2026", { year: 2026 }),
     tournamentRow("alone", "Friendly Cup", { startsOn: "2024-05-01" }),
@@ -64,7 +64,7 @@ test("the overview has a line for each circuit and for each tournament of none",
     tournamentRow("undated", "Unknown Cup"),
   ]
   const circuit = { id: "a", name: "Circuit A" }
-  const rows = overviewRows(
+  const rows = matrixRows(
     entries,
     new Map([
       ["a1", circuit],
@@ -79,7 +79,7 @@ test("the overview has a line for each circuit and for each tournament of none",
       ["Unknown Cup", "VN", ["undated"]],
     ],
   )
-  assert.deepEqual(overviewYears(entries), [2026, 2025, 2024, null])
+  assert.deepEqual(matrixYears(entries), [2026, 2025, 2024, null])
 })
 
 test("tournaments are told apart by the work they still want", () => {
@@ -88,7 +88,7 @@ test("tournaments are told apart by the work they still want", () => {
     coverage: new Map([["a", coverageOf({ year: 2026 }, counts({ games: 2, changed: 1 }))]]),
     published: new Set(["a"]),
   }
-  assert.deepEqual(workCounts(entries, sources), { CHANGED: 1, MISSING: 0, CONFLICT: 0, DRAFT: 2, PUBLIC: 1 })
+  assert.deepEqual(workCounts(entries, sources), { CHANGED: 1, MISSING: 0, CONFLICT: 0, DRAFT: 2 })
   assert.deepEqual(
     withWork(entries, "DRAFT", sources).map((entry) => entry.id),
     ["b", "c"],

@@ -8,6 +8,7 @@ import com.wikiaov.media.internal.application.response.MediaUsageState;
 import com.wikiaov.media.internal.application.response.MediaUsageSummary;
 import com.wikiaov.media.internal.application.response.MediaUsageTotals;
 import com.wikiaov.media.internal.query.application.port.CompetitionMediaReferences;
+import com.wikiaov.platform.CatalogSlugs;
 import com.wikiaov.platform.PageSlice;
 import java.time.Clock;
 import java.time.Duration;
@@ -21,6 +22,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -52,18 +54,21 @@ public class MediaUsageOverview {
     }
 
     public PageSlice<MediaAssetSummary> list(@Nullable MediaSemanticType semanticType, boolean needsCredit,
-            @Nullable MediaUsageState filter, int page, int size) {
+            @Nullable MediaUsageState filter, @Nullable String name, int page, int size) {
         var index = index();
-        if (filter == null) {
+        if (filter == null && name == null) {
             var rows = queries.list(semanticType, needsCredit, page, size);
             return new PageSlice<>(rows.items().stream().map(row -> row.withUsage(index.summary(row.id()))).toList(),
                     page, size, rows.totalElements());
         }
 
+        var wanted = name == null ? null : CatalogSlugs.fold(name).orElse(null);
         var matching = queries.ids(semanticType, needsCredit).stream()
-                .filter(id -> index.summary(id).state() == filter).toList();
-        // Paged in memory: the usage state comes from every module's MediaUsageProvider, not from a column; only the
-        // page reads its summaries.
+                .filter(id -> filter == null || index.summary(id).state() == filter)
+                .filter(id -> name == null || index.named(id, wanted))
+                .toList();
+        // Paged in memory: the usage state and the names come from every module's MediaUsageProvider, not from a
+        // column; only the page reads its summaries.
         var slice = PageSlice.of(matching, page, size);
         var rows = queries.summaries(slice.items());
 
@@ -122,11 +127,22 @@ public class MediaUsageOverview {
             var strongest = named != null && named > 0
                     ? MediaUsageState.SHOWN
                     : places.values().stream().min(Comparator.naturalOrder()).orElse(MediaUsageState.NONE);
+            var place = usages.getOrDefault(asset, List.of()).stream()
+                    .min(Comparator.comparing(Index::state).thenComparing(usage -> usage.ownerName() == null))
+                    .orElse(null);
 
             return new MediaUsageSummary(strongest, counts.getOrDefault(MediaUsageState.SHOWN, 0L),
                     counts.getOrDefault(MediaUsageState.DRAFT_ONLY, 0L),
                     counts.getOrDefault(MediaUsageState.HISTORY_ONLY, 0L),
-                    counts.getOrDefault(MediaUsageState.STORED_ONLY, 0L), named);
+                    counts.getOrDefault(MediaUsageState.STORED_ONLY, 0L), named, place);
+        }
+
+        /** Whether something using the image, or the part of it that does, is called so; accents do not matter. */
+        boolean named(UUID asset, @Nullable String wanted) {
+            return wanted != null && usages.getOrDefault(asset, List.of()).stream()
+                    .flatMap(usage -> Stream.of(usage.ownerName(), usage.partName()))
+                    .flatMap(name -> CatalogSlugs.fold(name).stream())
+                    .anyMatch(name -> name.contains(wanted));
         }
 
         private static MediaUsageState state(MediaUsage usage) {

@@ -13,6 +13,7 @@ export function sectionOfPath(path: string): WikiSectionKey | undefined {
   if (under(path, "/settings")) return "settings"
   if (under(path, "/videos")) return "videos"
   if (under(path, "/battle-pass")) return "battlePass"
+  if (under(path, "/ranked")) return "ranked"
   if (under(path, "/map")) return "map"
   if (under(path, "/modes")) return "modes"
   if (under(path, "/terms")) return "terms"

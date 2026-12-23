@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@aov/ui/components/dialog"
 import { videoPlayback, videoProviderName, videoWatchUrl, type VideoSource } from "@aov/ui/lib/video-playback"
-import { cn } from "@aov/ui/lib/utils"
+import { VideoFrame } from "./video-frame"
 
 /** Watches a video without leaving the admin; the player is only created while the dialog is open. */
 export function VideoPlayerDialog({
@@ -23,22 +23,7 @@ export function VideoPlayerDialog({
           <DialogTitle className="line-clamp-2 pr-6">{title || "Xem thử video"}</DialogTitle>
           <DialogDescription className="sr-only">Trình phát video</DialogDescription>
         </DialogHeader>
-        {playback?.kind === "file" && (
-          <video src={playback.src} controls autoPlay playsInline className="aspect-video w-full rounded-lg bg-black" />
-        )}
-        {playback?.kind === "frame" && (
-          <iframe
-            src={playback.src}
-            title={title}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-            className={cn(
-              "rounded-lg border-0 bg-black",
-              playback.portrait ? "mx-auto aspect-[9/16] h-[70dvh] max-w-full" : "aspect-video w-full",
-            )}
-          />
-        )}
+        {playback && <VideoFrame playback={playback} title={title} />}
         {video && (
           <a
             href={videoWatchUrl(video)}

@@ -60,8 +60,7 @@ export function SourceFileSheet({
     }
     const accepted = await confirmAction({
       title: "Thay tệp này?",
-      description:
-        "Đường dẫn trỏ sang dữ liệu tệp mới; dữ liệu tệp cũ còn lại cho tới khi được dọn như dữ liệu tệp mồ côi.",
+      description: 'Đường dẫn trỏ sang tệp mới; tệp cũ nằm lại trong kho cho tới khi bạn dọn ở "Tệp không còn dùng".',
       details: (
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
           <dt className="type-label">Đang dùng</dt>
@@ -95,7 +94,7 @@ export function SourceFileSheet({
       title: "Bỏ tệp khỏi bộ?",
       description: used
         ? `${details.path} vẫn là ảnh dẫn chứng của ${details.usages.length} bản ghi. Bỏ khỏi bộ không xóa dữ liệu tệp, nên bản ghi vẫn xem được ảnh.`
-        : `${details.path} rời khỏi bộ. Dữ liệu tệp vẫn nằm trên R2 cho tới khi được dọn như dữ liệu tệp mồ côi.`,
+        : `${details.path} rời khỏi bộ và nằm lại trong kho cho tới khi bạn dọn ở "Tệp không còn dùng".`,
       confirmLabel: "Bỏ khỏi bộ",
     })
     if (!accepted) return

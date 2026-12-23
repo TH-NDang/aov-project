@@ -7,7 +7,7 @@ import { heroTraitInfo } from "@aov/ui/lib/hero-traits"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiImage } from "../../../components/wiki-image"
 import { heroTraitIndexQuery } from "../../../lib/hero-api"
-import { useHeroLinks, type HeroLink } from "../../../components/use-hero-links"
+import { useHeroLinks, type HeroLink } from "../../../lib/use-hero-links"
 import { alphabetical } from "../model/hero-trait-list"
 import "./hero-trait-heroes.css"
 

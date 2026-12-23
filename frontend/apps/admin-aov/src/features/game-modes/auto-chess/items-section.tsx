@@ -6,7 +6,7 @@ import { fixedCodes, named } from "../guide-codes"
 import { normalize } from "@/lib/text"
 import { type Item, type SectionProps, swapAt, duplicateAt } from "./guide-model"
 import { FormBlock, Segmented, IconUpload, RichField, Thumb } from "./guide-fields"
-import { MasterDetail, DetailHeader } from "./master-detail"
+import { MasterDetail, DetailHeader, useEntry } from "./master-detail"
 
 export function stoneColor(group: { code: string; name: string }) {
   const key = normalize(`${group.code} ${group.name}`)
@@ -19,7 +19,7 @@ export function stoneColor(group: { code: string; name: string }) {
 }
 
 export function ItemsSection({ content, saved, setContent, image, upload }: SectionProps) {
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useEntry()
   const fixed = fixedCodes(saved, content)
   const [groupsOpen, setGroupsOpen] = useState(false)
   const item = content.items[selected]
@@ -79,11 +79,11 @@ export function ItemsSection({ content, saved, setContent, image, upload }: Sect
             warn: !entry.effect,
           })),
       }))}
-      footer={
-        <div className="grid gap-2 border-t pt-2">
+      tools={
+        <div className="grid gap-2">
           <button
             type="button"
-            className="type-label flex items-center justify-between"
+            className="type-label flex min-h-9 items-center justify-between"
             aria-expanded={groupsOpen}
             onClick={() => setGroupsOpen(!groupsOpen)}
           >
@@ -185,7 +185,7 @@ export function ItemsSection({ content, saved, setContent, image, upload }: Sect
               setSelected(0)
             }}
           />
-          <FormBlock title="Thông tin">
+          <FormBlock>
             <label className="grid gap-1">
               <span className="type-label">Tên</span>
               <Input value={item.name} onChange={(event) => update(named(item, event.target.value, fixed))} />

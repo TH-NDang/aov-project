@@ -16,6 +16,7 @@ import com.wikiaov.community.platform.ApiFieldError;
 import com.wikiaov.community.platform.CommunityActor;
 import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.platform.PlatformErrorCode;
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -66,9 +67,12 @@ public class StaffPosts {
                 shelved(PostShelf.HIDDEN, pattern, one).getTotalElements());
     }
 
-    /** Sets what a post is about; a subject the writer chose and staff keep stays the writer's. */
+    /**
+     * Sets what a post is about; a subject the writer chose and staff keep stays the writer's. A post {@code settled}
+     * with none no longer waits for one.
+     */
     @PreAuthorize("hasAuthority('tournament:write') and hasAuthority('tournament:read')")
-    public FeedPost subjects(UUID id, List<String> keys) {
+    public FeedPost subjects(UUID id, List<String> keys, boolean settled) {
         var actor = CommunityActor.require();
         var named = PageChecks.subjects(keys);
         if (named == null) {
@@ -77,6 +81,7 @@ public class StaffPosts {
 
         var post = staffed(id);
         social.name(post, named, PostSubject.Origin.STAFF);
+        posts.settleSubjects(id, settled ? Instant.now() : null);
         if (post.getPageId() != null) {
             access.audit(post.getPageId(), actor, PageAuditAction.PAGE_POST_SUBJECTS_SET);
         }

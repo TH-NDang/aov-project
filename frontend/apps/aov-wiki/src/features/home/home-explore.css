@@ -5,7 +5,8 @@
 }
 /*
  * The sections as hero cards on four columns. Heroes and skins share the first row, the four armory catalogs the
- * second, updates and the glossary the third. The pictures fill each card in the way that suits them: portraits and
+ * second, updates and ranked the third, the glossary and the videos the fourth; a section without an area of its own
+ * takes the next free place after them. The pictures fill each card in the way that suits them: portraits and
  * artwork side by side, icons and faces whole on a dark ground, glossary terms as words. A dark gradient rises from the
  * foot of the card under the section's grey socket, its name in plain light text and the count beside it; a thin grey
  * inner edge stands in for a frame.
@@ -16,21 +17,12 @@
   grid-template-areas:
     "heroes heroes skins skins"
     "items enchantments arcana spells"
-    "updates updates terms terms";
+    "updates updates ranked ranked"
+    "terms terms videos videos";
   gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-/* Once game modes are published, they share the last row with the glossary. */
-.wiki-home-cards:has(> [data-section="modes"]) {
-  grid-template-areas:
-    "heroes heroes skins skins"
-    "items enchantments arcana spells"
-    "updates updates terms modes";
-}
-.wiki-home-card[data-section="modes"] {
-  grid-area: modes;
 }
 .wiki-home-card[data-section="heroes"] {
   grid-area: heroes;
@@ -53,8 +45,14 @@
 .wiki-home-card[data-section="updates"] {
   grid-area: updates;
 }
+.wiki-home-card[data-section="ranked"] {
+  grid-area: ranked;
+}
 .wiki-home-card[data-section="terms"] {
   grid-area: terms;
+}
+.wiki-home-card[data-section="videos"] {
+  grid-area: videos;
 }
 .wiki-home-card {
   position: relative;
@@ -278,17 +276,9 @@
       "items enchantments"
       "arcana spells"
       "updates updates"
-      "terms terms";
+      "ranked ranked"
+      "terms videos";
     gap: 8px;
-  }
-  .wiki-home-cards:has(> [data-section="modes"]) {
-    grid-template-areas:
-      "heroes heroes"
-      "skins skins"
-      "items enchantments"
-      "arcana spells"
-      "updates updates"
-      "terms modes";
   }
   .wiki-home-card-strip {
     min-height: 136px;

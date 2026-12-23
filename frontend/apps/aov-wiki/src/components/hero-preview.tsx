@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
+import { HeroTierMark } from "@aov/ui/components/hero-tier-mark"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { HeroGlyph } from "./hero-glyph"
 import { useWikiContext, wikiText } from "../context/wiki-context"
@@ -57,7 +58,7 @@ export function HeroPreview({
       <HoverCardContent side="right" align="start" sideOffset={10} className="wiki-hero-preview">
         <p className="wiki-hero-preview-name">
           {hero.name}
-          {standing?.tier && <span className="wiki-hero-preview-tier">{standing.tier}</span>}
+          {standing && standing.tier !== null && <HeroTierMark tier={standing.tier} />}
         </p>
         <dl className="wiki-hero-preview-facts">
           {!!roles.length && (

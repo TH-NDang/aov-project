@@ -45,7 +45,7 @@ function useTitleScrolledAway(content: RefObject<HTMLElement | null>, active: bo
 /**
  * Compact screens only: the areas sit in the bar at the bottom, so this slim bar holds the brand and search. It shows
  * the brand while the page's own title is on screen and takes the page's name once that title scrolls away, so the name
- * is never shown twice. Wide screens have no bar at all; the rail carries search and each page its own title.
+ * is never shown twice. Wide screens have no bar at all; the menu carries search and each page its own title.
  */
 export function SiteHeader({ content }: { content: RefObject<HTMLElement | null> }) {
   const { layout } = useAdminNav()

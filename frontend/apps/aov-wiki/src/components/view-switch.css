@@ -1,0 +1,44 @@
+/* A switch between a few views (view-switch.tsx): a sunken track, the view in force raised out of it. */
+.wiki-view-switch {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 2px;
+  border-radius: var(--aov-radius-control);
+  padding: 3px;
+  background: var(--aov-sunken);
+}
+.wiki-view-switch button {
+  min-height: 30px;
+  flex: 1 0 auto;
+  border-radius: 4px;
+  padding: 0 12px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
+  transition:
+    color 160ms,
+    background-color 160ms;
+}
+.wiki-view-switch button:hover {
+  color: var(--aov-text);
+}
+.wiki-view-switch button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-view-switch button[aria-pressed="true"] {
+  background: var(--aov-wiki-panel-high);
+  color: var(--aov-text);
+  font-weight: 600;
+}
+@media (max-width: 899.98px) {
+  .wiki-view-switch {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .wiki-view-switch button {
+    min-height: 36px;
+    padding: 0 8px;
+  }
+}

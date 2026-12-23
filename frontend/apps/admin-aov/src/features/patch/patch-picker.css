@@ -1,0 +1,50 @@
+.ppk-trigger {
+  min-width: 0;
+  max-width: 24rem;
+}
+
+.ppk-title {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.ppk-day {
+  flex: none;
+  min-width: 5.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ppk-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--muted-foreground);
+}
+
+.ppk-state {
+  flex: none;
+}
+
+.ppk-foot {
+  display: flex;
+  gap: 0.25rem;
+  border-top: 1px solid var(--border);
+  padding: 0.25rem;
+}
+
+@media (max-width: 899.98px) {
+  .ppk-trigger {
+    flex: 1 1 auto;
+    max-width: none;
+    justify-content: flex-start;
+  }
+
+  .ppk-trigger > svg:last-child {
+    margin-left: auto;
+  }
+
+  .ppk-item {
+    min-height: 2.75rem;
+  }
+}

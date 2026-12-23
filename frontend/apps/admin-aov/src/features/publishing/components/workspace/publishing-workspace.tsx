@@ -1,27 +1,12 @@
-import { catalogScopePatch, resolveCatalogScope, type CatalogFilter } from "@/lib/catalog-scope"
-import { useCatalogScopePreference } from "@/features/publishing/components/catalog/catalog-scope-memory"
-import { HeroTimeline } from "@/features/publishing/components/workspace/hero-timeline"
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react"
-import { Link, useBeforeUnload, useNavigate } from "react-router"
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react"
+import { useBeforeUnload, useNavigate } from "react-router"
 import { WayBackLink } from "@/components/way-back-link"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import {
-  ArrowLeft,
-  FileUp,
-  Layers,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Save,
-  Send,
-  Sparkles,
-  Trash2,
-  X,
-  ChevronDown,
-} from "lucide-react"
+import { ArrowLeft, Check, ChevronDown, ExternalLink, Layers, MoreHorizontal, Sparkles, Undo2 } from "lucide-react"
 import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import { Button } from "@aov/ui/components/button"
-import { HeroAiTemplateSheet, useCachedHeroCode } from "../ai-template/hero-ai-template-sheet"
+import { useHeroCode } from "@/features/publishing/api/use-hero-list"
+import { HeroAiTemplateSheet } from "../ai-template/hero-ai-template-sheet"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,8 +14,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@aov/ui/components/dropdown-menu"
-import { PageHeader } from "@/components/page-header"
-import { PageActionsMenu } from "@/components/page-actions-menu"
 import { backendRequest } from "@/app/auth/session"
 import { useSession } from "@/app/auth/auth-gate"
 import { errorMessage } from "@/lib/api/errors"
@@ -38,16 +21,11 @@ import { errorMessage } from "@/lib/api/errors"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { invalidateHeroCatalogs } from "@/features/publishing/api/publishing-cache"
 import { BaselineContextForm } from "@/features/publishing/components/import/baseline-context-form"
-import { DraftPencil, type NewDraft } from "@/features/warehouse/components/sheet/warehouse-sheet"
 import { HeroContent } from "@/features/publishing/components/workspace/hero-content"
 import { HeroAsset } from "@/features/publishing/components/editing/hero-asset"
-import { HeroScrollIdentity } from "@/features/publishing/components/workspace/hero-scroll-identity"
-import { HeroQuickSwitcher } from "@/features/publishing/components/catalog/hero-quick-switcher"
 import { HeroFormSwitcher, HeroFormsDialog, useHeroForms } from "@/features/publishing/components/editing/hero-forms"
 import { defaultFormOf, formsOwnerOf } from "@/features/publishing/model/hero-forms-model"
 import { HeroSharedPart } from "@/features/publishing/components/editing/hero-shared-part"
-import { selectCatalogRevisions } from "@/features/publishing/model/catalog/catalog-data"
-import { HeroCatalog } from "@/features/publishing/components/catalog/hero-catalog"
 import { HeroRevisionHistory } from "@/features/publishing/components/workspace/hero-revision-history"
 import { PublicSlugsPanel } from "@/features/public-slugs/public-slugs-panel"
 import { HeroPatchTimeline } from "@/features/publishing/components/patch-changes/hero-patch-view"
@@ -81,17 +59,9 @@ import {
 
 import { usePublicationOverview, useContentLocale } from "@/features/publishing/api/publication-overview"
 import { publicationPatchLink, publishBlockers, usesObservedStats } from "@/features/publishing/model/publish-rules"
+import { SECTIONS, type Content, type Preview, type Revision, type Section, type Skill } from "@/lib/hero-types"
 import {
-  SECTIONS,
-  type Cause,
-  type Content,
-  type HeroRow,
-  type Preview,
-  type Revision,
-  type Section,
-  type Skill,
-} from "@/lib/hero-types"
-import {
+  heroListLocation,
   heroLocationId,
   heroPageLocation,
   readHeroLocation,
@@ -102,10 +72,10 @@ import {
 import { useHeroLocation } from "@/features/publishing/components/workspace/use-hero-location"
 import { HeroNavigationGuard } from "@/features/publishing/components/workspace/hero-navigation-guard"
 import { useLocalDraft } from "@/app/drafts/use-local-draft"
-import { DraftStatusMenuItem, DraftStatusSheet, draftStatusSummary } from "@/app/drafts/draft-status"
-import { HeroDraftChanges, savedHeroSections } from "@/features/publishing/components/patch-changes/hero-draft-changes"
+import { draftKey, draftRepository } from "@/app/drafts/draft-store"
+import { HeroChangesSheet, savedHeroSections } from "@/features/publishing/components/patch-changes/hero-draft-changes"
 import { PublishButton } from "@/features/publishing/components/workspace/publish-button"
-import { HeroWorkspaceTabs } from "@/features/publishing/components/workspace/hero-workspace-tabs"
+import { EntryTabs } from "@/components/entry-tabs"
 import { captureFocus, type CaptureTarget } from "@/features/publishing/model/captures/patch-capture-model"
 import { PatchCaptureMenuItem } from "@/features/publishing/components/captures/patch-capture-panel"
 import { usePatchCaptureWorkspace } from "@/features/publishing/api/use-patch-captures"
@@ -121,48 +91,49 @@ import {
 import { toast } from "sonner"
 import { confirmAction } from "@/components/confirm-dialog"
 import { CAUSE_NAMES } from "@/lib/version-causes"
+import { DraftBar } from "@/components/draft-bar"
+import { carryHeroEdits, sendHeroDraft, type DraftReason } from "@/features/publishing/api/send-hero-draft"
+import { DraftReasonSelect } from "@/features/publishing/components/workspace/draft-reason-select"
+import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
+import { wikiEntryPath, wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 import { VersionFacts } from "@/features/publishing/components/setup/version-facts"
 import { VersionMenuItem, VersionSheet, VERSION_STATES as STATES } from "@/components/version-sheet"
-import { Input } from "@aov/ui/components/input"
 
+import { patchLabel } from "@/lib/patch-label"
 import { PublishingFrame } from "./publishing-frame"
-import { useWideBox } from "@/hooks/use-wide-box"
 
 const api = createPublishingApi(backendRequest)
-const CAUSES: Record<Cause, string> = CAUSE_NAMES
+const WIKI_URL = publicSiteUrl(import.meta.env?.VITE_WIKI_URL, 5173, window.location.origin)
+const heroForm = (heroId: string, revisionId: string) => `hero:${heroId}:${revisionId}`
 const noSkills: Skill[] = []
+/** Under the pinned header, in pixels: an editor that starts higher is partly behind it. */
+const EDITOR_TOP = 120
+const DRAFT_CAUSES = ["CONTENT_CORRECTION", "TRANSLATION", "VISUAL_UPDATE", "IMPORT_CORRECTION", "OTHER"] as const
 
+/**
+ * One hero, read as the Wiki shows it and changed in place. What is edited stays on this device until the bar at the
+ * bottom keeps it as a draft or publishes it, so nothing has to be prepared before the first change.
+ */
 export function PublishingWorkspace({
   heroId,
-  revisionId,
-  onUnsavedChange,
   translationMode = false,
-  onClose,
 }: {
   heroId: string
-  revisionId?: string
-  onUnsavedChange?: (unsafe: boolean, busy?: boolean) => void
   translationMode?: boolean
-  /** In the drawer: closes it from the header, after the drawer's own guard for unsaved work. */
-  onClose?: () => void
 }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const capabilities = useSession().actor?.capabilities ?? []
+  const actor = useSession().actor
+  const capabilities = actor?.capabilities ?? []
   const canWrite = capabilities.includes("hero:write")
   const canPublish = capabilities.includes("hero:publish")
   const { params: urlParams, update: updateLocation } = useHeroLocation()
-  const requestedRevision = revisionId ?? heroLocationId(urlParams.get("revision"))
+  const requestedRevision = heroLocationId(urlParams.get("revision"))
   const [selectedId, setSelectedId] = useState(requestedRevision)
   const [editing, setEditing] = useState(false)
-  // A draft reads like the published page. Its one pencil in the header opens the editor of the part on screen at
-  // once; this is set from the click until that editor opens. Kept per hero, so another hero is not affected.
-  const [editAskedFor, setEditAskedFor] = useState<string | null>(null)
-  const editAsked = !!heroId && editAskedFor === heroId
   const [profilePart, setProfilePart] = useState<ProfileEditorPart>("information")
-  // The skin whose own pencil opened the skin editor; the section pencil opens all of them.
-  const [skinFocus, setSkinFocus] = useState<string | null>(null)
-  const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null)
+  // What was clicked to open the editor, when it was less than the whole part: a field, or one skin.
+  const [focus, setFocus] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [reviewTarget, setReviewTarget] = useState<HeroReviewItem | null>(null)
@@ -172,37 +143,13 @@ export function PublishingWorkspace({
   const [reviewOpen, setReviewOpen] = useState(false)
   const [publishFailure, setPublishFailure] = useState("")
   const [publishing, setPublishing] = useState(false)
+  const [reasonPicked, setReason] = useState<DraftReason | null>(null)
   const [formsOpen, setFormsOpen] = useState(false)
   const [openedWithoutRevision] = useState(!requestedRevision)
-  const heroForms = useHeroForms(heroId || undefined)
-  const requestedFilter: CatalogFilter = {
-    seasonId: heroLocationId(urlParams.get("season")),
-    variantId: heroLocationId(urlParams.get("patch")),
-  }
+  const heroForms = useHeroForms(heroId)
   const editorRef = useRef<HTMLDivElement>(null)
   const sectionFormId = useId()
-  const heroHeadingRef = useRef<HTMLHeadingElement>(null)
   const overview = usePublicationOverview()
-  const preferred = useCatalogScopePreference(overview.data, requestedFilter, !heroId)
-  const filter = !heroId && overview.data ? resolveCatalogScope(overview.data, preferred) : requestedFilter
-  const setFilter = (next: CatalogFilter) =>
-    updateLocation(catalogScopePatch(!heroId && overview.data ? resolveCatalogScope(overview.data, next) : next))
-  useEffect(() => {
-    if (
-      !heroId &&
-      overview.data &&
-      (filter.variantId !== requestedFilter.variantId || filter.seasonId !== requestedFilter.seasonId)
-    )
-      updateLocation(catalogScopePatch({ seasonId: filter.seasonId, variantId: filter.variantId }))
-  }, [
-    heroId,
-    overview.data,
-    filter.variantId,
-    filter.seasonId,
-    requestedFilter.variantId,
-    requestedFilter.seasonId,
-    updateLocation,
-  ])
   const displayLocale = useContentLocale()
   const location = readHeroLocation(urlParams, translationMode, displayLocale)
   const { view, section, targetLocale, sourceLocale } = location
@@ -215,12 +162,11 @@ export function PublishingWorkspace({
   const revisions = useQuery({
     queryKey: publishingKeys.revisions(heroId),
     queryFn: () => api.revisions(heroId),
-    enabled: !!heroId,
   })
   const read = useQuery({
     queryKey: publishingKeys.preview(heroId, selectedId),
     queryFn: () => api.read(heroId, selectedId),
-    enabled: !!heroId && !!selectedId,
+    enabled: !!selectedId,
     staleTime: Infinity,
     gcTime: Infinity,
     refetchOnMount: false,
@@ -229,37 +175,34 @@ export function PublishingWorkspace({
   })
   const initialCopy: HeroWorkingCopy = { content: read.data?.content ?? emptyHeroContent, notes: {} }
   const localDraft = useLocalDraft({
-    form: `hero:${heroId}:${selectedId}`,
+    form: heroForm(heroId, selectedId),
     initialValue: initialCopy,
     baseVersion: read.data?.revision.version ?? null,
     schema: heroWorkingSchema,
-    enabled: !!heroId && !!selectedId && !!read.data && canWrite && read.data.revision.state === "DRAFT",
+    enabled: !!selectedId && !!read.data && canWrite && read.data.revision.state !== "DISCARDED",
     hasConflict: heroWorkingConflict,
     merge: mergeHeroWorkingCopy,
   })
   const preview: Preview | null = read.data ? { ...read.data, content: localDraft.value.content } : null
   const dirty = new Set(dirtyHeroSections(localDraft.value, initialCopy))
-  const noteKey = editing && section === "PROFILE" && profilePart === "lore" ? "PROFILE_LORE" : section
-  const note = localDraft.value.notes[noteKey] ?? ""
-  const setNote = (value: string) => {
-    const notes = { ...localDraft.value.notes }
-    if (value) notes[noteKey] = value
-    else delete notes[noteKey]
-    localDraft.update({ ...localDraft.value, notes })
-  }
+  const note = localDraft.value.notes.HERO ?? ""
+  const setNote = (value: string) => localDraft.update({ ...localDraft.value, notes: value ? { HERO: value } : {} })
   const revision = preview?.revision
   const statPatch = statPatchContext(
     overview.data?.variants ?? [],
     revision,
-    heroLocationId(urlParams.get("atPatch")) || filter.variantId || null,
+    heroLocationId(urlParams.get("atPatch")) || heroLocationId(urlParams.get("patch")) || null,
     preview?.content,
   )
   const statRules = useHeroStatRules()
-  const writable = canWrite && revision?.state === "DRAFT"
+  // One ruleset holds one draft: while there is one, changes go into it, also when they start from the published page.
+  const openDraft = revisions.data?.find((row) => row.state === "DRAFT" && row.rulesetId === revision?.rulesetId)
+  const onDraft = canWrite && revision?.state === "DRAFT"
+  const editable = onDraft || (canWrite && revision?.state === "PUBLISHED" && !!revisions.data && !openDraft)
   const savedChanges = useQuery({
     queryKey: publishingKeys.draftChange(heroId, revision?.id, revision?.version),
     queryFn: () => api.draftChanges(heroId, revision!.id),
-    enabled: !!writable,
+    enabled: onDraft,
     retry: false,
   })
   const savedSections = savedChanges.data ? savedHeroSections(savedChanges.data) : []
@@ -268,7 +211,7 @@ export function PublishingWorkspace({
   const focusedProfile = !translating && section === "PROFILE"
   const editorLocale = locale
   const editorDisabled =
-    !writable ||
+    !editable ||
     busy ||
     !localDraft.ready ||
     localDraft.invalid ||
@@ -324,15 +267,16 @@ export function PublishingWorkspace({
   const publicationPatch = overview.data?.variants.find(
     (variant) => variant.id === revision?.effectiveFromPatchVariantId,
   )
-  const issues = preview
+  const blockers = preview
     ? publishBlockers({
-        revision: preview.revision,
+        // A published version answers for its patch already; a change made for a later one names a published patch.
+        revision: onDraft ? preview.revision : { ...preview.revision, cause: "CONTENT_CORRECTION" },
         content: preview.content,
         patch: publicationPatch,
         patchLoading: overview.isPending,
         observedStats: usesObservedStats(preview.content, publicationPatch),
-        holdsForms: !!heroId && heroForms.data?.holder?.id === heroId,
-      }).map((blocker) => blocker.message)
+        holdsForms: heroForms.data?.holder?.id === heroId,
+      })
     : []
 
   // The address decides when it changes. A revision chosen on the page is put in the address right after; until it
@@ -356,46 +300,34 @@ export function PublishingWorkspace({
       }
     }
   }, [revisions.data, selectedId, requestedRevision, updateLocation])
+  // An editor takes the place of what was read, so it is brought to the top of the page when it opened out of sight, and
+  // what was clicked gets the caret.
+  const clicked = useEffectEvent(() =>
+    editorRef.current?.querySelector<HTMLElement>(
+      `input[data-edit-field="${focus}"], [data-edit-field="${focus}"] :is(input, textarea, [contenteditable="true"])`,
+    ),
+  )
   useEffect(() => {
-    onUnsavedChange?.(busy, busy)
-  }, [busy, onUnsavedChange])
-  // The content page brings the edited section into view; outside it the editor stands alone and is scrolled to.
-  // Both happen when editing starts, not again when the view changes during it.
-  const standsAlone = useEffectEvent(() => view !== "overview")
-  useEffect(() => {
-    if (!editing) return
-    editorRef.current?.focus({ preventScroll: true })
-    if (standsAlone()) editorRef.current?.scrollIntoView?.({ block: "start", behavior: "smooth" })
-  }, [editing])
+    const editor = editorRef.current
+    if (!editing || !editor) return
+    const field = clicked()
+    ;(field ?? editor).focus({ preventScroll: true })
+    const top = editor.getBoundingClientRect().top
+    if (top < EDITOR_TOP || top > window.innerHeight / 2)
+      (editor.closest("[data-hero-part]") ?? editor).scrollIntoView?.({ block: "start", behavior: "smooth" })
+    field?.scrollIntoView?.({ block: "nearest" })
+  }, [editing, section, profilePart, focus])
   useBeforeUnload((event) => {
     if (busy) {
       event.preventDefault()
       event.returnValue = ""
     }
   })
-  const canLeave = () => !busy
 
-  function switchHero(next: HeroRow) {
-    if (busy || next.id === heroId) return
-    // A hero that holds forms opens on its default form; its shared part is edited from there.
-    if (next.formIds?.length) return switchForm(next.formIds[0])
-    const rulesetId = revision?.rulesetId || heroLocationId(urlParams.get("ruleset"))
-    const selected =
-      selectCatalogRevisions(next.revisions, overview.data, filter, rulesetId)[0] ??
-      [...next.revisions]
-        .filter((row) => row.state !== "DISCARDED" && (!rulesetId || row.rulesetId === rulesetId))
-        .sort((a, b) => b.revisionNo - a.revisionNo)[0]
-    const params = switchHeroLocation(urlParams, next.id, selected?.id)
-    if (onUnsavedChange) void navigate({ search: `?${params}` }, { preventScrollReset: true })
-    else void navigate(heroPageLocation(next.id, params), { preventScrollReset: false })
-  }
   /** Opens another form of the same hero; each form is a hero of its own, so its newest revision opens (ADR-024). */
   function switchForm(nextId: string, replace = false) {
     if (busy || nextId === heroId) return
-    const params = switchHeroLocation(urlParams, nextId)
-    params.delete("revision")
-    if (onUnsavedChange) void navigate({ search: `?${params}` }, { preventScrollReset: true, replace })
-    else void navigate(heroPageLocation(nextId, params), { preventScrollReset: true, replace })
+    void navigate(heroPageLocation(nextId, switchHeroLocation(urlParams)), { preventScrollReset: true, replace })
   }
   // Opening the hero that holds forms lands on its default form, as the Wiki does. A link to one of its revisions, such
   // as the shared part's own page or a row of the readiness overview, still opens it.
@@ -406,9 +338,9 @@ export function PublishingWorkspace({
   }, [openedWithoutRevision, defaultForm])
   const formHolder = heroForms.data?.formKey ? heroForms.data.holder : null
   const formsOwner = formsOwnerOf(heroForms.data)
-  const formSwitcher = heroId ? (
+  const formSwitcher = (
     <HeroFormSwitcher heroId={heroId} locale={displayLocale} disabled={busy || !preview} onSelect={switchForm} />
-  ) : null
+  )
   const sharedPart = formHolder ? (
     <HeroSharedPart
       holder={formHolder}
@@ -418,29 +350,21 @@ export function PublishingWorkspace({
       disabled={busy}
     />
   ) : null
-  const quickSwitcher = heroId ? (
-    <HeroQuickSwitcher
-      heroId={heroId}
-      locale={displayLocale}
-      rulesetId={revision?.rulesetId}
-      disabled={busy || !preview}
-      onSelect={switchHero}
-      compact
-    />
-  ) : null
-
   async function run(action: () => Promise<unknown>, success: string, onFailure: (message: string) => void = setError) {
     setBusy(true)
     setError("")
     try {
       await action()
       toast.success(success)
+    } catch (failure) {
+      onFailure(errorMessage(failure))
+    }
+    // A step that failed half way may still have made a draft or saved a part of it.
+    try {
       await invalidateHeroCatalogs(queryClient)
       await queryClient.invalidateQueries({ queryKey: publishingKeys.comparisons(heroId) })
       await queryClient.invalidateQueries({ queryKey: publishingKeys.skillTexts(heroId) })
       await revisions.refetch()
-    } catch (failure) {
-      onFailure(errorMessage(failure))
     } finally {
       setBusy(false)
     }
@@ -455,8 +379,45 @@ export function PublishingWorkspace({
   function update(value: NonNullable<Content[Section]>) {
     localDraft.update({ ...localDraft.value, content: { ...localDraft.value.content, [section]: value } })
   }
+  const keyOf = (revisionId: string) =>
+    draftKey(actor?.issuer ?? "", actor?.subject ?? "", heroForm(heroId, revisionId))
+  function showRevision(revisionId: string) {
+    setSelectedId(revisionId)
+    updateLocation({ revision: revisionId, compare: null, changes: null })
+  }
+  /** Goes to the open draft before a change; edits made here before it existed go along, unless it has its own. */
+  async function enterDraft() {
+    if (!openDraft || onDraft || !read.data) return
+    if (localDraft.dirty)
+      await carryHeroEdits({
+        from: keyOf(selectedId),
+        to: keyOf(openDraft.id),
+        base: initialCopy,
+        edited: localDraft.value,
+        version: null,
+      })
+    showRevision(openDraft.id)
+  }
+  function editPart(next: Section, part: ProfileEditorPart = "information", at: string | null = null) {
+    if (busy) return
+    void enterDraft()
+    // Closing the editor reopens the content page on the section that was edited.
+    const tab = reviewTab(next)
+    updateLocation({
+      view: "overview",
+      section: next,
+      tab: tab === "overview" ? null : tab,
+      translationKey: null,
+      translationField: null,
+    })
+    setProfilePart(part)
+    setFocus(at)
+    setEditing(true)
+    setError("")
+  }
   function openTranslation(target: TranslationTarget) {
     if (busy) return
+    void enterDraft()
     updateLocation({
       view: "translations",
       section: target.section,
@@ -480,6 +441,7 @@ export function PublishingWorkspace({
   // A language's pencil opens translating into it, read beside another language the hero has.
   function translateInto(target: string) {
     if (busy) return
+    void enterDraft()
     updateLocation({
       view: "translations",
       target,
@@ -491,13 +453,10 @@ export function PublishingWorkspace({
     setEditing(false)
     setError("")
   }
-  function cancelSection() {
-    setEditing(false)
-    setError("")
-    if (!sectionDirty && !note) return
-    const notes = { ...localDraft.value.notes }
-    delete notes[noteKey]
+  /** Puts the part being edited back as the version has it; the other parts keep their edits. */
+  function undoPart() {
     localDraft.update({
+      ...localDraft.value,
       content: {
         ...localDraft.value.content,
         [section]: focusedProfile
@@ -509,32 +468,73 @@ export function PublishingWorkspace({
             )
           : structuredClone(read.data?.content[section]),
       },
-      notes,
     })
   }
-  function openManagement() {
+  function dropEdits() {
+    const { value, update: restore } = localDraft
+    setEditing(false)
     setError("")
-    switchView("history")
+    void localDraft.discard()
+    toast("Đã bỏ thay đổi", { action: { label: "Hoàn tác", onClick: () => restore(value) } })
   }
-  function openUnsavedSection(next: Section) {
-    updateLocation({ view: "overview" })
-    setSection(next)
-    setProfilePart("information")
-    setEditing(true)
-    setError("")
+  const reason: DraftReason = reasonPicked ?? {
+    cause: translating ? "TRANSLATION" : "CONTENT_CORRECTION",
+    patchVariantId: null,
+  }
+  /** Everything edited here goes into the hero's draft, which is made now if there is none. */
+  const sendEdits = (edited: Revision) =>
+    sendHeroDraft({
+      api,
+      revision: edited,
+      edited: localDraft.value,
+      sections: [...dirty],
+      reason,
+      note,
+      keyOf,
+      onRead: (next) => {
+        queryClient.setQueryData(publishingKeys.preview(heroId, next.revision.id), next)
+        if (next.revision.id !== selectedId) showRevision(next.revision.id)
+      },
+    })
+  function saveDraft() {
+    if (!revision) return
+    void run(async () => {
+      await sendEdits(revision)
+      setEditing(false)
+    }, "Đã lưu nháp.")
   }
   function publishRevision() {
     if (!revision) return
     setPublishing(true)
     void run(
       async () => {
-        const published = await api.publish(revision, note)
-        await localDraft.discard()
+        const draft = await sendEdits(revision)
+        const published = await api.publish(draft, note)
+        await draftRepository.remove(keyOf(draft.id))
         await openRevision(published)
       },
-      "Đã xuất bản phiên bản tướng.",
+      "Đã xuất bản.",
       setPublishFailure,
     ).finally(() => setPublishing(false))
+  }
+  /** Traits and tips are saved straight into a draft, so they need one before they can be edited. */
+  async function prepareDraft() {
+    if (!revision || busy) return false
+    if (openDraft && !onDraft) {
+      await enterDraft()
+      return true
+    }
+    // Skills hold the traits, so what was changed in them goes first.
+    if (onDraft && !dirty.has("SKILLS") && !dirty.has("PROFILE")) return true
+    let made = false
+    await run(
+      async () => {
+        await sendEdits(revision)
+        made = true
+      },
+      onDraft ? "Đã lưu nháp." : "Đã mở bản nháp.",
+    )
+    return made
   }
   // A hero without the account's language opens in English before Vietnamese.
   const profileTranslations = read.data?.content.PROFILE?.translations
@@ -545,35 +545,17 @@ export function PublishingWorkspace({
     const fallback = ["en-US", "vi-VN"].find((code) => profileLocales.includes(code)) ?? profileLocales[0]
     if (fallback) updateLocation({ readLocale: fallback })
   }, [profileTranslations, requestedReadLocale, location.readLocale, updateLocation])
-  // One ruleset holds one draft, so a second one can only fail: offer the one that exists instead.
-  const openDraft = revisions.data?.find((row) => row.state === "DRAFT" && row.rulesetId === revision?.rulesetId)
-  const startDraftLabel = openDraft ? `Mở bản nháp #${openDraft.revisionNo}` : "Tạo bản nháp"
-  function startDraft() {
-    if (!openDraft) return forkDraft({ cause: translating ? "TRANSLATION" : "CONTENT_CORRECTION" })
-    setSelectedId(openDraft.id)
-    updateLocation({ revision: openDraft.id, compare: null, changes: null })
-    setEditing(false)
-    setEditAskedFor(heroId)
-  }
-  function forkDraft(request: NewDraft) {
-    if (!revision) return
-    void run(async () => {
-      await openRevision(await api.fork(revision, request.cause as Cause, request.patchVariantId ?? null))
-      updateLocation({ view: request.cause === "TRANSLATION" ? "translations" : "overview" })
-      if (request.cause !== "TRANSLATION") setEditAskedFor(heroId)
-    }, "Đã tạo bản nháp từ phiên bản đang xem.")
-  }
   // A draft at a later patch with the recorded numbers written into the skills; the rest is finished by hand.
   function draftSkillText(patchVariantId: string) {
     if (!revision) return
     void run(async () => {
       await openRevision((await api.skillTextDraft(revision, patchVariantId)).revision)
       updateLocation({ view: "overview", section: "SKILLS", tab: "skills" })
-      setEditAskedFor(heroId)
+      setEditing(true)
     }, "Đã tạo bản nháp với số liệu mới.")
   }
   const canMoveBaseline =
-    !!writable &&
+    onDraft &&
     revision?.cause === "DATA_BASELINE" &&
     !revision.sourceRevisionId &&
     !revisions.data?.some((row) => row.state === "PUBLISHED" && row.rulesetId === revision.rulesetId)
@@ -588,26 +570,21 @@ export function PublishingWorkspace({
 
   // A link from the overview of all heroes lands on the part to fix, once the draft is here to open it.
   const fix = urlParams.get("fix")
-  const fixReady = !!fix && !!preview && !revisions.isPending && (!writable || localDraft.ready)
+  const fixReady = !!fix && !!preview && !revisions.isPending && (!editable || localDraft.ready)
   // The link is followed once, when it becomes ready, as the page stands at that moment.
   const followFix = useEffectEvent(() => {
     updateLocation({ fix: null })
     if (fix === "PATCH") {
-      if (canMoveBaseline) openManagement()
+      if (canMoveBaseline) switchView("history")
     } else if (SECTIONS.some(([key]) => key === fix)) {
-      if (writable) {
-        setProfilePart("information")
-        setEditing(true)
-      } else setReviewTarget({ note: "", section: fix as Section })
+      if (editable) editPart(fix as Section)
+      else setReviewTarget({ note: "", section: fix as Section })
     }
   })
   useEffect(() => {
     if (fixReady) followFix()
   }, [fixReady])
 
-  // The one action the header offers for this version; the rest stays in its menu.
-  const headerAction =
-    revision?.state === "DRAFT" && canPublish ? "publish" : revision?.state === "PUBLISHED" && canWrite ? "draft" : null
   async function discardDraft() {
     if (!revision) return
     const confirmed = await confirmAction({
@@ -625,101 +602,19 @@ export function PublishingWorkspace({
     }, "Đã hủy bản nháp.")
   }
 
-  const headerRef = useRef<HTMLElement>(null)
-  const wideHeader = useWideBox(headerRef, 672)
   const stickyRef = useRef<HTMLDivElement>(null)
   // The hero's header and tabs stay pinned, so another tab or hero opens at the top of its content, just under them.
-  useContentTop(stickyRef, heroId ? `${heroId}:${view}` : null, "after")
-  const panelRef = useRef<HTMLDivElement>(null)
-  // Where the part being opened stood on screen, so its editor opens in the same place.
-  const editPlace = useRef<number | null>(null)
-  // The pencil's click renders the parts' own pencils; before the page is painted, the one of the part on screen is
-  // pressed, so its editor opens with no second click.
-  // The parts render with the content, so a pencil pressed while it loads waits for it.
-  const previewShown = !!preview
-  useLayoutEffect(() => {
-    const panel = panelRef.current
-    if (!editAsked || !writable || view !== "overview" || !panel) return
-    const pencils = [
-      ...panel.querySelectorAll<HTMLButtonElement>(
-        'button[aria-label^="Chỉnh sửa"]:not([data-direct-edit]):not([aria-disabled="true"]):not(:disabled)',
-      ),
-    ]
-    if (!pencils.length) return
-    // The part on screen is the one that fills most of the view under the bar, not a tail left above it.
-    const barBottom = stickyRef.current?.getBoundingClientRect().bottom ?? 0
-    const part = (pencil: HTMLElement) => pencil.closest("section") ?? pencil.parentElement ?? pencil
-    const shown = (pencil: HTMLElement) => {
-      const box = part(pencil).getBoundingClientRect()
-      return Math.min(box.bottom, window.innerHeight) - Math.max(box.top, barBottom)
-    }
-    const chosen = pencils.reduce((best, pencil) => (shown(pencil) > shown(best) ? pencil : best), pencils[0]!)
-    editPlace.current = Math.max(part(chosen).getBoundingClientRect().top, barBottom)
-    setEditAskedFor(null)
-    chosen.click()
-  }, [editAsked, writable, view, previewShown])
-  useLayoutEffect(() => {
-    const top = editPlace.current
-    editPlace.current = null
-    const editor = editorRef.current
-    if (!editing || top === null || !editor) return
-    let scroller = editor.parentElement
-    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement
-    if (scroller) scroller.scrollTop += editor.getBoundingClientRect().top - top
-  }, [editing])
-  // The single pencil on a draft, as on the warehouse sheets: it opens the part on screen in its editor.
-  const editLabel = editing ? "Lưu hoặc hủy phần đang sửa trước" : "Sửa tướng"
-  const editPencil = writable && (
-    <Button
-      type="button"
-      variant="outline"
-      size="icon-sm"
-      className="bg-background"
-      disabled={busy || editing}
-      aria-label={editLabel}
-      title={editLabel}
-      onClick={() => {
-        if (view !== "overview") updateLocation({ view: "overview" })
-        setEditAskedFor(heroId)
-      }}
-    >
-      <Pencil />
-    </Button>
-  )
-  const [publishOpen, setPublishOpen] = useState(false)
-  const unsavedSections = SECTIONS.filter(([key]) => dirty.has(key)).map(([key, , label]) => ({ key, label }))
+  useContentTop(stickyRef, `${heroId}:${view}`, "after")
+  // Going back to the list keeps what it was narrowed to.
+  const listAddress = heroListLocation(urlParams)
   const chooseRevision = (next: string) => {
-    setSelectedId(next)
-    updateLocation({ revision: next, compare: null, changes: null, translationKey: null, translationField: null })
+    showRevision(next)
+    updateLocation({ translationKey: null, translationField: null })
     setEditing(false)
   }
-  const publishButton = (triggerClassName?: string) =>
-    revision && (
-      <PublishButton
-        busy={busy}
-        publishing={publishing}
-        issues={issues}
-        unsaved={unsavedSections}
-        patch={patchLink && { ...patchLink, canPublish: capabilities.includes("patch:publish") }}
-        onReloadPatch={
-          revision.effectiveFromPatchVariantId && !publicationPatch && !overview.isPending
-            ? () => void overview.refetch()
-            : undefined
-        }
-        reloadingPatch={overview.isFetching}
-        failure={publishFailure}
-        onDismissFailure={() => setPublishFailure("")}
-        onOpenSection={(key) => openUnsavedSection(key as Section)}
-        onPublish={publishRevision}
-        open={triggerClassName ? publishOpen : undefined}
-        onOpenChange={triggerClassName ? setPublishOpen : undefined}
-        triggerClassName={triggerClassName}
-        compact={!wideHeader}
-      />
-    )
   // The fields of the hero as a template for an AI assistant, and the way its answer comes back into the draft.
   const [aiTemplateOpen, setAiTemplateOpen] = useState(false)
-  const heroCode = useCachedHeroCode(heroId)
+  const heroCode = useHeroCode(heroId)
   const aiTemplateSheet = preview && revision && (
     <HeroAiTemplateSheet
       key={`${heroId}:${revision.id}`}
@@ -729,14 +624,10 @@ export function PublishingWorkspace({
       heroName={preview.content.PROFILE ? heroName : ""}
       heroCode={heroCode}
       locale={location.readLocale}
-      writable={!!writable && localDraft.ready && !localDraft.invalid && !localDraft.conflict}
+      writable={editable && localDraft.ready && !localDraft.invalid && !localDraft.conflict}
       draftAction={
-        revision.state === "PUBLISHED" && canWrite
-          ? openDraft
-            ? { label: `Mở bản nháp #${openDraft.revisionNo}`, onSelect: startDraft }
-            : canFork
-              ? { label: "Tạo bản nháp", onSelect: () => forkDraft({ cause: "CONTENT_CORRECTION" }) }
-              : undefined
+        openDraft && !onDraft && canWrite
+          ? { label: `Mở bản nháp #${openDraft.revisionNo}`, onSelect: () => void enterDraft() }
           : undefined
       }
       onApply={(content) => localDraft.update({ ...localDraft.value, content })}
@@ -756,75 +647,19 @@ export function PublishingWorkspace({
       onChoose={chooseRevision}
     />
   )
-  // On a phone publishing is a row of the ⋯ menu too; what blocks it opens beside a hidden anchor in the header.
-  const publishBlocked = issues.length > 0 || unsavedSections.length > 0
-  const publishInMenu = headerAction === "publish" && !!revision && !wideHeader
-  const menuKeepsFocus = useRef(false)
-  // The draft's state is a row of the menu too; a warning still shows as a dot on the ⋯ button.
-  const [draftStatusOpen, setDraftStatusOpen] = useState(false)
-  const draftSummary =
-    writable && revision
-      ? draftStatusSummary(localDraft, {
-          sections: dirty.size,
-          changed: new Set([...dirty, ...savedSections]).size,
-          alwaysShown: true,
-        })
-      : null
-  const draftStatusSheet = writable && revision && (
-    <DraftStatusSheet
+  const [changesOpen, setChangesOpen] = useState(false)
+  const changesSheet = revision && editable && (
+    <HeroChangesSheet
       key={revision.id}
-      open={draftStatusOpen}
-      onOpenChange={setDraftStatusOpen}
+      open={changesOpen}
+      onOpenChange={setChangesOpen}
       draft={localDraft}
       disabled={busy}
-      alwaysShown
-      discardLabel="Bỏ thay đổi chưa lưu"
-    >
-      <HeroDraftChanges
-        before={initialCopy}
-        after={localDraft.value}
-        saved={savedChanges.data}
-        savedFailed={savedChanges.isError}
-        locale={locale}
-        name={heroName}
-        revisionNo={revision.revisionNo}
-      />
-    </DraftStatusSheet>
-  )
-  // The single pencil on a published version: it opens the draft in progress or starts one of the chosen kind.
-  const draftPencil = revision && (
-    <DraftPencil
-      name="tướng"
-      rulesetId={revision.rulesetId}
-      basePatchVariantId={revision.effectiveFromPatchVariantId}
-      openDraft={openDraft ? { revisionNo: openDraft.revisionNo, onOpen: startDraft } : undefined}
-      onCreate={canFork ? forkDraft : undefined}
-      extraKinds={[
-        { cause: "VISUAL_UPDATE", title: CAUSES.VISUAL_UPDATE, note: "Đổi ảnh, giữ nguyên nội dung." },
-        { cause: "IMPORT_CORRECTION", title: CAUSES.IMPORT_CORRECTION, note: "Sửa chỗ nhập sai từ nguồn." },
-        { cause: "OTHER", title: CAUSES.OTHER, note: "Thay đổi không thuộc các loại trên." },
-      ]}
-      disabled={busy || !!dirty.size}
+      before={initialCopy}
+      after={localDraft.value}
+      saved={onDraft ? { changes: savedChanges.data, failed: savedChanges.isError } : undefined}
+      locale={locale}
     />
-  )
-  // The drawer closes like every other sheet: a quiet × at the end of the header row, past a divider.
-  const closeButton = onClose && (
-    <>
-      {/* A sheet rising from the bottom on a phone closes by a tap above it or a pull down, so it shows no X. */}
-      <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-border group-data-[side=bottom]/sheet:hidden" />
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        className="shrink-0 text-muted-foreground group-data-[side=bottom]/sheet:hidden"
-        title="Đóng trang tướng"
-        aria-label="Đóng trang tướng"
-        disabled={busy}
-        onClick={onClose}
-      >
-        <X />
-      </Button>
-    </>
   )
   const [languageOpen, setLanguageOpen] = useState(false)
   const languageRows: LanguageRow[] = languageOptions.map((option) => {
@@ -862,45 +697,11 @@ export function PublishingWorkspace({
           className="relative shrink-0 bg-background"
         >
           <MoreHorizontal className="size-4" />
-          {draftSummary?.warning && (
-            <span aria-hidden className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-(--aov-warning)" />
-          )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="w-64"
-        onCloseAutoFocus={(event) => {
-          // Focus going back to ⋯ would close the publish conditions as soon as they open.
-          if (menuKeepsFocus.current) event.preventDefault()
-          menuKeepsFocus.current = false
-        }}
-      >
-        {publishInMenu && (
-          <>
-            <DropdownMenuItem
-              disabled={busy}
-              onSelect={() => {
-                if (publishBlocked) {
-                  menuKeepsFocus.current = true
-                  setPublishOpen(true)
-                } else publishRevision()
-              }}
-            >
-              <Send />
-              <span className="flex-1">{publishing ? "Đang xuất bản…" : "Xuất bản"}</span>
-              {publishBlocked && (
-                <span className="size-1.5 rounded-full bg-(--aov-warning)" aria-label="Còn mục cần sửa" />
-              )}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-          </>
-        )}
+      <DropdownMenuContent align="end" className="w-64">
         {/* What used to sit around the name: the version, the reading language and the original screenshots. */}
         {revision && <VersionMenuItem revision={revision} disabled={busy} onOpen={() => setVersionsOpen(true)} />}
-        {draftSummary && !draftSummary.hidden && (
-          <DraftStatusMenuItem summary={draftSummary} onOpen={() => setDraftStatusOpen(true)} />
-        )}
         {preview && revision && !translating && (
           <LanguageMenuItem
             value={location.readLocale}
@@ -916,23 +717,33 @@ export function PublishingWorkspace({
             Mẫu dữ liệu cho AI
           </DropdownMenuItem>
         )}
-        {((canPublish && heroId && formsOwner) || writable) && <DropdownMenuSeparator />}
-        {canPublish && heroId && formsOwner && (
-          <DropdownMenuItem disabled={busy} onSelect={() => setFormsOpen(true)}>
-            <Layers />
-            Dạng của tướng
-          </DropdownMenuItem>
-        )}
-        {writable && (
-          <DropdownMenuItem variant="destructive" disabled={busy} onSelect={() => void discardDraft()}>
-            <Trash2 />
-            Hủy bản nháp
-          </DropdownMenuItem>
+        {canPublish && formsOwner && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem disabled={busy} onSelect={() => setFormsOpen(true)}>
+              <Layers />
+              Dạng của tướng
+            </DropdownMenuItem>
+          </>
         )}
       </DropdownMenuContent>
     </DropdownMenu>
   )
 
+  const editorActions = (
+    <>
+      {sectionDirty && (
+        <Button type="button" variant="ghost" size="sm" disabled={editorDisabled} onClick={undoPart}>
+          <Undo2 />
+          Hoàn tác phần này
+        </Button>
+      )}
+      <Button type="submit" form={sectionFormId} variant="outline" size="sm" disabled={editorDisabled}>
+        <Check />
+        Xong
+      </Button>
+    </>
+  )
   // One editor at a time. On the content page it takes the place of the section it changes; translations keep it in
   // their own view.
   const editorPanel =
@@ -940,7 +751,7 @@ export function PublishingWorkspace({
       <div
         ref={editorRef}
         tabIndex={-1}
-        className="scroll-mt-16 space-y-4 outline-none"
+        className="space-y-4 outline-none"
         role="region"
         aria-label="Chỉnh sửa nội dung"
       >
@@ -987,23 +798,7 @@ export function PublishingWorkspace({
             id={sectionFormId}
             onSubmit={(event) => {
               event.preventDefault()
-              if (!sectionDirty || editorDisabled) return
-              void run(async () => {
-                const value = sectionValue ?? emptySection(section, editorLocale)
-                const next = await api.save(revision, section, value, note)
-                const saved = await api.read(heroId, revision.id)
-                queryClient.setQueryData(publishingKeys.preview(heroId, revision.id), saved)
-                const notes = { ...localDraft.value.notes }
-                delete notes[noteKey]
-                const content = {
-                  ...preview.content,
-                  [section]: focusedProfile
-                    ? replaceProfilePart(preview.content.PROFILE, saved.content.PROFILE, profilePart, editorLocale)
-                    : saved.content[section],
-                }
-                localDraft.rebase({ content, notes }, { content: saved.content, notes: {} }, next.version)
-                if (!translating) setEditing(false)
-              }, "Đã lưu nội dung vào bản nháp.")
+              setEditing(false)
             }}
           >
             <fieldset disabled={editorDisabled} className="min-w-0 space-y-5">
@@ -1031,7 +826,7 @@ export function PublishingWorkspace({
                   sharedTitle={!!formHolder}
                   savedSkillKeys={new Set(read.data?.content.SKILLS?.skills.map((skill) => skill.skillKey) ?? [])}
                   savedSkinKeys={new Set(read.data?.content.SKINS?.skins.map((skin) => skin.skinKey) ?? [])}
-                  focusSkinKey={skinFocus}
+                  focusSkinKey={section === "SKINS" ? focus : null}
                   statRules={statRules.data}
                   referenceError={statRules.isError}
                   skills={preview.content.SKILLS}
@@ -1057,192 +852,178 @@ export function PublishingWorkspace({
       </div>
     ) : null
 
+  const warning = localDraft.conflict || localDraft.invalid || !!localDraft.error
+  const barState = warning
+    ? "Cần xem lại bản sửa"
+    : dirty.size
+      ? `${dirty.size} phần chưa lưu`
+      : savedSections.length
+        ? `Bản nháp #${revision?.revisionNo}, đổi ${savedSections.length} phần`
+        : `Bản nháp #${revision?.revisionNo}`
+  const sendingOff = busy || !localDraft.ready || localDraft.invalid || localDraft.conflict || read.isFetching
+  const draftBar =
+    preview && revision && editable && (onDraft || dirty.size > 0 || warning) ? (
+      <DraftBar
+        state={barState}
+        unsaved={dirty.size > 0}
+        warning={warning}
+        onDetails={() => setChangesOpen(true)}
+        drop={
+          dirty.size
+            ? { label: "Bỏ", onClick: dropEdits }
+            : { label: "Hủy bản nháp", onClick: () => void discardDraft() }
+        }
+        why={
+          onDraft ? (
+            <span className="truncate" title="Lý do của bản nháp">
+              {revision.cause === "GAME_PATCH" && publicationPatch
+                ? `Patch ${patchLabel(publicationPatch.patchCode)}`
+                : CAUSE_NAMES[revision.cause]}
+            </span>
+          ) : (
+            <DraftReasonSelect
+              revision={revision}
+              variants={overview.data?.variants ?? []}
+              causes={DRAFT_CAUSES}
+              value={reason}
+              onChange={setReason}
+              disabled={busy}
+            />
+          )
+        }
+        note={note}
+        onNote={setNote}
+        disabled={sendingOff}
+      >
+        <Button
+          type="button"
+          variant={canPublish ? "outline" : "default"}
+          disabled={sendingOff || !dirty.size}
+          onClick={saveDraft}
+        >
+          {busy && !publishing ? "Đang lưu…" : "Lưu nháp"}
+        </Button>
+        {canPublish && (
+          <PublishButton
+            busy={sendingOff}
+            publishing={publishing}
+            blockers={blockers}
+            onFix={(blocker) => editPart(blocker.key as Section)}
+            patch={patchLink && { ...patchLink, canPublish: capabilities.includes("patch:publish") }}
+            onReloadPatch={
+              onDraft && revision.effectiveFromPatchVariantId && !publicationPatch
+                ? () => void overview.refetch()
+                : undefined
+            }
+            reloadingPatch={overview.isFetching}
+            failure={publishFailure}
+            onDismissFailure={() => setPublishFailure("")}
+            onPublish={publishRevision}
+          />
+        )}
+      </DraftBar>
+    ) : null
+
   return (
     <PublishingFrame
-      detail={!!heroId}
-      footer={
-        writable &&
-        (editing || translating) && (
-          <fieldset
-            aria-label="Lưu thay đổi"
-            disabled={editorDisabled}
-            className="m-0 min-w-0 shrink-0 border-t bg-background pb-[env(safe-area-inset-bottom)]"
-          >
-            <div className="mx-auto grid w-full max-w-6xl gap-2 px-4 py-2 @min-[650px]:grid-cols-[minmax(0,1fr)_auto] @min-[650px]:items-center md:px-6">
-              <label className="min-w-0">
-                <span className="sr-only">Ghi chú thay đổi</span>
-                <Input
-                  form={sectionFormId}
-                  className="w-full disabled:bg-muted/40 disabled:text-muted-foreground"
-                  placeholder="Ghi chú thay đổi (tùy chọn)"
-                  value={note}
-                  disabled={!sectionDirty}
-                  onChange={(event) => setNote(event.target.value)}
-                />
-              </label>
-              <div className="flex min-w-0 items-center justify-end gap-2">
-                <span className="type-meta mr-auto truncate @min-[650px]:sr-only">
-                  {sectionDirty ? "Có thay đổi chưa lưu" : "Chưa có thay đổi"}
-                </span>
-                <Button type="button" variant="outline" onClick={cancelSection}>
-                  <X className="size-4" />
-                  <span>
-                    Hủy<span className="sr-only"> chỉnh sửa phần này</span>
-                  </span>
-                </Button>
-                <Button type="submit" form={sectionFormId} disabled={!sectionDirty}>
-                  <Save className="size-4" />
-                  {busy ? "Đang lưu…" : "Lưu phần này"}
-                </Button>
-              </div>
-            </div>
-          </fieldset>
-        )
-      }
+      footer={draftBar}
       revision={revision}
       captures={captures}
       heroContent={view === "overview" || translating ? preview?.content : undefined}
-      className={`@container min-w-0 ${heroId ? "mx-auto w-full max-w-6xl" : ""}`}
+      className="@container mx-auto w-full max-w-6xl min-w-0"
     >
-      {!onUnsavedChange && <HeroNavigationGuard unsafe={busy} busy={busy} />}
-      {heroId && view !== "overview" && (
-        <HeroScrollIdentity
-          headingRef={heroHeadingRef}
-          identityKey={`${heroId}:${selectedId}`}
-          assetId={preview?.content.MEDIA_BINDINGS?.bindings.HEAD}
-          name={heroName}
-          actions={quickSwitcher}
-        />
-      )}
-      {!heroId ? (
-        <PageHeader
-          title="Tướng"
-          search={<div ref={setSearchSlot} className="contents" />}
-          actions={
-            canWrite ? (
-              <PageActionsMenu label="Tạo và nhập tướng">
-                <DropdownMenuItem asChild>
-                  <Link to="/hero/new">
-                    <Plus />
-                    Tạo tướng
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/hero/import">
-                    <FileUp />
-                    Nhập tướng
-                  </Link>
-                </DropdownMenuItem>
-              </PageActionsMenu>
-            ) : undefined
-          }
-        />
-      ) : (
-        // The header and the tab row stay at the top together while the page scrolls, as a sheet's do.
-        <div ref={stickyRef} className="sticky top-0 z-20 -mx-1 bg-background px-1 pt-1 [overflow-anchor:none]">
-          <header
-            ref={headerRef}
-            className="relative"
-            data-revision={selectedId}
-            data-reading-locale={location.readLocale}
-            data-reading-status={languageRows.find((row) => row.code === location.readLocale)?.status}
-          >
-            {/*
-              One row at every width, as the warehouse sheets: the picture and the name with its status line, then the
-              same three controls (version, the main action, the menu, which also holds the reading language). Only the
-              name gives way.
-            */}
-            <div className="flex min-w-0 items-center gap-2">
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                {!onUnsavedChange && (
-                  <Button variant="ghost" size="icon" asChild>
-                    <WayBackLink
-                      to="/hero"
-                      aria-label="Danh sách tướng"
-                      onClick={(event) => {
-                        if (!canLeave()) event.preventDefault()
-                      }}
-                    >
-                      <ArrowLeft className="size-4" />
-                    </WayBackLink>
-                  </Button>
-                )}
-                <HeroAsset
-                  id={preview?.content.MEDIA_BINDINGS?.bindings.HEAD}
-                  alt={`Ảnh tướng ${heroName}`}
-                  className="size-8 shrink-0 rounded-full"
-                  frameAspectRatio={1}
-                />
-                <div className="min-w-0">
-                  {/* Switching hero belongs to the name, so its button follows it on the same line. */}
-                  <div className="flex min-w-0 items-center gap-1">
-                    <h1 ref={heroHeadingRef} className="truncate text-base font-semibold">
-                      {heroName}
-                    </h1>
-                    {quickSwitcher}
-                  </div>
-                  {/* The line under the name: why this version exists, then its review and draft status as small chips. */}
-                  <div className="flex min-w-0 items-center gap-1.5 overflow-hidden [&_button]:h-6 [&_button]:gap-1 [&_button]:px-1.5 [&_button]:text-xs [&_button_svg]:size-3.5">
-                    {preview && (
-                      <HeroReviewNotice
-                        skills={preview.content.SKILLS?.skills ?? []}
-                        locale={location.readLocale}
-                        disabled={busy}
-                        onReview={
-                          writable && !editorDisabled
-                            ? () => {
-                                updateLocation({ view: "overview", section: "SKILLS", tab: "skills" })
-                                setEditing(true)
-                                setReviewOpen(true)
-                              }
-                            : undefined
-                        }
-                        onNavigate={(item) => {
-                          if (!item.section) return
-                          setEditing(false)
-                          setReviewTarget(item)
-                          updateLocation({
-                            view: "overview",
-                            section: item.section,
-                            tab: reviewTab(item.section),
-                            skill: item.skillKey,
-                          })
-                        }}
-                      />
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-1.5">
-                {headerAction === "publish" &&
-                  revision &&
-                  (publishInMenu
-                    ? publishButton("pointer-events-none invisible absolute size-8 p-0")
-                    : publishButton())}
-                {headerAction === "draft" && draftPencil}
-                {editPencil}
-                {actionsMenu}
-                {languageSheet}
-                {versionSheet}
-                {draftStatusSheet}
-                {aiTemplateSheet}
-                {closeButton}
-              </div>
+      <HeroNavigationGuard unsafe={busy} busy={busy} />
+      {/* The header and the tab row stay at the top together while the page scrolls. */}
+      <div ref={stickyRef} className="sticky top-0 z-20 -mx-1 bg-background px-1 pt-1 [overflow-anchor:none]">
+        <header
+          className="border-b"
+          data-revision={selectedId}
+          data-reading-locale={location.readLocale}
+          data-reading-status={languageRows.find((row) => row.code === location.readLocale)?.status}
+        >
+          {/* One row at every width. The bar over a phone page already carries the name. */}
+          <div className="flex min-w-0 items-center gap-2">
+            <Button variant="ghost" size="icon" asChild>
+              <WayBackLink
+                to={listAddress}
+                data-way-back
+                aria-label="Danh sách tướng"
+                onClick={(event) => {
+                  if (busy) event.preventDefault()
+                }}
+              >
+                <ArrowLeft className="size-4" />
+              </WayBackLink>
+            </Button>
+            <HeroAsset
+              id={preview?.content.MEDIA_BINDINGS?.bindings.HEAD}
+              alt={`Ảnh tướng ${heroName}`}
+              className="size-8 shrink-0 rounded-full"
+              frameAspectRatio={1}
+            />
+            <h2 className="max-w-60 min-w-0 truncate text-base font-semibold max-[899.98px]:sr-only">{heroName}</h2>
+            {preview && (
+              <HeroReviewNotice
+                skills={preview.content.SKILLS?.skills ?? []}
+                locale={location.readLocale}
+                disabled={busy}
+                onReview={
+                  editable && !editorDisabled
+                    ? () => {
+                        editPart("SKILLS")
+                        setReviewOpen(true)
+                      }
+                    : undefined
+                }
+                onNavigate={(item) => {
+                  if (!item.section) return
+                  setEditing(false)
+                  setReviewTarget(item)
+                  updateLocation({
+                    view: "overview",
+                    section: item.section,
+                    tab: reviewTab(item.section),
+                    skill: item.skillKey,
+                  })
+                }}
+              />
+            )}
+            <EntryTabs
+              label="Các phần của tướng"
+              view={view === "history" ? "history" : "content"}
+              busy={busy}
+              onView={(next) => switchView(next === "history" ? "history" : "overview")}
+            />
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              {heroCode && (
+                <Button variant="ghost" size="icon-sm" asChild>
+                  <a
+                    href={wikiPageUrl(WIKI_URL, wikiEntryPath("hero", heroCode), location.readLocale)}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Xem trên Wiki"
+                    title="Xem trên Wiki"
+                  >
+                    <ExternalLink className="size-4" />
+                  </a>
+                </Button>
+              )}
+              {actionsMenu}
+              {languageSheet}
+              {versionSheet}
+              {changesSheet}
+              {aiTemplateSheet}
             </div>
-            {(formSwitcher || sharedPart) && (
-              <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-                {formSwitcher}
-                {sharedPart}
-              </div>
-            )}
-            {formsOwner && canPublish && (
-              <HeroFormsDialog hero={formsOwner} open={formsOpen} onOpenChange={setFormsOpen} />
-            )}
-          </header>
-          {/* The content is one page now, so only the content and history tabs remain. */}
-          <HeroWorkspaceTabs view={view} busy={busy} onView={switchView} sticky={false} />
-        </div>
-      )}
+          </div>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 py-2 empty:hidden">
+            {formSwitcher}
+            {sharedPart}
+          </div>
+          {formsOwner && canPublish && (
+            <HeroFormsDialog hero={formsOwner} open={formsOpen} onOpenChange={setFormsOpen} />
+          )}
+        </header>
+      </div>
       {[rulesets.error, regions.error, revisions.error, read.error].filter(Boolean).map((failure, index) => (
         <p key={index} role="alert" className="rounded-xl border border-destructive/30 p-4 text-sm text-destructive">
           {errorMessage(failure)}
@@ -1251,200 +1032,163 @@ export function PublishingWorkspace({
       {error && (
         <div role="alert" className="space-y-1 rounded-xl border border-destructive/30 p-4 text-sm text-destructive">
           <p>{error}</p>
-          {(editing || translating) && (
-            <p>Phần đang sửa vẫn được giữ lại. Nếu có xung đột, hủy chỉnh sửa nhóm này rồi tải dữ liệu mới nhất.</p>
-          )}
+          {dirty.size > 0 && <p>Phần chưa lưu vẫn được giữ trên thiết bị này.</p>}
         </div>
       )}
-      {!heroId ? (
-        <>
-          {overview.data ? (
-            <>
-              <HeroTimeline data={overview.data} rulesetId="" value={filter} onChange={setFilter} />
-            </>
-          ) : (
-            <p role={overview.error ? "alert" : "status"}>
-              {overview.error ? errorMessage(overview.error) : "Đang tải mùa và patch…"}
-            </p>
-          )}
-          {overview.data && (
-            <HeroCatalog
-              ruleset=""
-              locale={displayLocale}
-              overview={overview.data}
-              filter={filter}
-              searchSlot={searchSlot}
-            />
-          )}
-        </>
-      ) : (
-        <>
-          {(read.isFetching || revisions.isPending) && !preview && (
+      <>
+        {(read.isFetching || revisions.isPending) && !preview && (
+          <div
+            role="status"
+            className="flex min-h-48 items-center justify-center rounded-xl border bg-muted/20 text-sm text-muted-foreground"
+          >
+            Đang tải hồ sơ tướng…
+          </div>
+        )}
+        {preview && revision && (
+          <>
+            {(rulesets.data?.length ?? 0) > 1 && (
+              <p className="type-meta">
+                {rulesets.data?.find((row) => row.id === revision.rulesetId)?.code ?? "Bộ quy tắc khác"}
+              </p>
+            )}
             <div
-              role="status"
-              className="flex min-h-48 items-center justify-center rounded-xl border bg-muted/20 text-sm text-muted-foreground"
+              role="tabpanel"
+              id={`entry-${view === "history" ? "history" : "content"}`}
+              className="min-w-0 space-y-5"
             >
-              Đang tải hồ sơ tướng…
-            </div>
-          )}
-          {preview && revision && (
-            <>
-              {(rulesets.data?.length ?? 0) > 1 && (
-                <p className="type-meta">
-                  {rulesets.data?.find((row) => row.id === revision.rulesetId)?.code ?? "Bộ quy tắc khác"}
-                </p>
+              {view === "overview" && !editing && (
+                <HeroSkillTextNotice
+                  revision={revision}
+                  skills={preview.content.SKILLS?.skills ?? []}
+                  busy={busy}
+                  onDraft={canFork ? draftSkillText : undefined}
+                  openDraftNo={openDraft?.revisionNo}
+                  onOpenDraft={openDraft ? () => void enterDraft() : undefined}
+                />
               )}
-              {revision.state !== "DRAFT" && (editing || translating) && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/30 p-4 text-sm">
-                  <p>Đang xem bản chỉ đọc. Tạo bản nháp để chỉnh sửa hoặc thêm bản dịch.</p>
-                  {canWrite && (
-                    <Button variant="outline" onClick={startDraft}>
-                      {startDraftLabel}
-                    </Button>
-                  )}
-                </div>
+              {view === "overview" && (
+                <HeroContent
+                  revision={revision}
+                  sharedTitle={!!formHolder}
+                  editing={
+                    editing && editorPanel
+                      ? { section, title: editorTitle, node: editorPanel, actions: editorActions }
+                      : null
+                  }
+                  variantId={statPatch?.id}
+                  statRules={statRules.data}
+                  referenceError={statRules.isError}
+                  patchCode={statPatch?.patchCode}
+                  reviewTarget={reviewTarget}
+                  onReviewShown={() => setReviewTarget(null)}
+                  reveal={contentReveal}
+                  content={preview.content}
+                  locale={locale}
+                  editable={canWrite && (editable || !!openDraft)}
+                  busy={busy}
+                  heroId={heroId}
+                  selectedSkillKey={heroLocationId(urlParams.get("skill"))}
+                  skillLayout={urlParams.get("skillLayout") === "flat" ? "flat" : "focus"}
+                  onSkillLayoutChange={(layout) => updateLocation({ skillLayout: layout === "flat" ? "flat" : null })}
+                  onSkillChange={(skill) => updateLocation({ skill })}
+                  onTranslate={canWrite ? openTranslation : undefined}
+                  canWrite={canWrite}
+                  onPrepareDraft={prepareDraft}
+                  onEdit={(next, part, at) => {
+                    if (next === "PROFILE") {
+                      const fields =
+                        part === "lore"
+                          ? (["lore"] as const)
+                          : formHolder
+                            ? (["name", "summary"] as const)
+                            : (["name", "title", "summary"] as const)
+                      const missing = missingTranslationFields(
+                        preview.content.PROFILE?.translations ?? [],
+                        location.readLocale,
+                        fields,
+                      )[0]
+                      if (missing) return openTranslation({ ...missing, section: "PROFILE", key: "profile" })
+                    }
+                    editPart(next, part, at)
+                  }}
+                />
               )}
-              <div ref={panelRef} role="tabpanel" id={`workspace-${view}`} className="min-w-0 space-y-5">
-                {view === "overview" && !editing && (
-                  <HeroSkillTextNotice
+              {view === "history" && (
+                // Where this version sits and how the hero changed: the version on screen with what can be done to it
+                // as a whole, then the change notes patch by patch, then any two versions side by side.
+                <div className="min-w-0 space-y-6">
+                  <section className="space-y-4 rounded-xl border bg-muted/20 p-4" aria-label="Phiên bản đang mở">
+                    <h2 className="type-section-title">Phiên bản đang mở</h2>
+                    <VersionFacts
+                      version={`Bản ${revision.revisionNo}, ${STATES[revision.state]}`}
+                      cause={revision.cause}
+                      patch={
+                        publicationPatch
+                          ? [publicationPatch.patchTitle, publicationPatch.patchCode]
+                              .filter((part, index, parts) => part && parts.indexOf(part) === index)
+                              .join(", ")
+                          : "Chưa rõ patch"
+                      }
+                    />
+                    {canMoveBaseline && (
+                      <BaselineContextForm
+                        revision={revision}
+                        disabled={busy || !!dirty.size}
+                        onBusyChange={setBusy}
+                        onMove={async (next) => {
+                          await openRevision(next)
+                          await invalidateHeroCatalogs(queryClient)
+                          await queryClient.invalidateQueries({ queryKey: publishingKeys.comparisons(heroId) })
+                          await revisions.refetch()
+                          toast.success("Đã đổi patch, giữ nguyên nội dung và ảnh.")
+                        }}
+                      />
+                    )}
+                    {canRecordChanges && <PatchChangeForm key={revision.id} revision={revision} locale={locale} />}
+                  </section>
+                  <HeroPatchTimeline
+                    heroId={heroId}
                     revision={revision}
-                    skills={preview.content.SKILLS?.skills ?? []}
-                    busy={busy}
-                    onDraft={canFork ? draftSkillText : undefined}
-                    openDraftNo={openDraft?.revisionNo}
-                    onOpenDraft={openDraft ? startDraft : undefined}
-                  />
-                )}
-                {view === "overview" && (
-                  <HeroContent
-                    revision={revision}
-                    sharedTitle={!!formHolder}
-                    editing={editing && editorPanel ? { section, title: editorTitle, node: editorPanel } : null}
-                    variantId={statPatch?.id}
-                    statRules={statRules.data}
-                    referenceError={statRules.isError}
-                    patchCode={statPatch?.patchCode}
-                    reviewTarget={reviewTarget}
-                    onReviewShown={() => setReviewTarget(null)}
-                    reveal={contentReveal}
+                    revisions={revisions.data ?? []}
                     content={preview.content}
                     locale={locale}
-                    editable={!!writable && editAsked}
-                    loreEditable={!!writable}
-                    busy={busy}
-                    heroId={heroId}
-                    selectedSkillKey={heroLocationId(urlParams.get("skill"))}
-                    skillLayout={urlParams.get("skillLayout") === "flat" ? "flat" : "focus"}
-                    onSkillLayoutChange={(layout) => updateLocation({ skillLayout: layout === "flat" ? "flat" : null })}
-                    onSkillChange={(skill) => updateLocation({ skill })}
-                    onTranslate={canWrite ? openTranslation : undefined}
-                    canWrite={canWrite}
-                    issues={writable ? issues : undefined}
-                    onEdit={(next, part = "information", focus) => {
-                      if (next === "PROFILE") {
-                        const fields =
-                          part === "lore"
-                            ? (["lore"] as const)
-                            : formHolder
-                              ? (["name", "summary"] as const)
-                              : (["name", "title", "summary"] as const)
-                        const missing = missingTranslationFields(
-                          preview.content.PROFILE?.translations ?? [],
-                          location.readLocale,
-                          fields,
-                        )[0]
-                        if (missing) return openTranslation({ ...missing, section: "PROFILE", key: "profile" })
-                      }
-                      // Closing the editor reopens the content page on the section that was edited.
-                      const editedTab = reviewTab(next)
-                      if (editedTab !== location.tab)
-                        updateLocation({ tab: editedTab === "overview" ? null : editedTab })
-                      setSection(next)
-                      setProfilePart(part)
-                      setSkinFocus(next === "SKINS" ? (focus ?? null) : null)
-                      setEditing(true)
-                      setError("")
-                    }}
+                    canRecord={capabilities.includes("patch:write")}
                   />
-                )}
-                {view === "history" && (
-                  // Where this version sits and how the hero changed: the version on screen with what can be done to it
-                  // as a whole, then the change notes patch by patch, then any two versions side by side.
-                  <div className="min-w-0 space-y-6">
-                    <section className="space-y-4 rounded-xl border bg-muted/20 p-4" aria-label="Phiên bản đang mở">
-                      <h2 className="type-section-title">Phiên bản đang mở</h2>
-                      <VersionFacts
-                        version={`Bản ${revision.revisionNo}, ${STATES[revision.state]}`}
-                        cause={revision.cause}
-                        patch={
-                          publicationPatch
-                            ? [publicationPatch.patchTitle, publicationPatch.patchCode]
-                                .filter((part, index, parts) => part && parts.indexOf(part) === index)
-                                .join(", ")
-                            : "Chưa rõ patch"
-                        }
-                      />
-                      {canMoveBaseline && (
-                        <BaselineContextForm
+                  {/* Comparing is a tool for when it is needed: folded, it costs no scrolling past every picture. */}
+                  <details
+                    className="group rounded-xl border"
+                    open={comparing}
+                    onToggle={(event) => setComparing(event.currentTarget.open)}
+                  >
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4">
+                      <span className="grid gap-0.5">
+                        <span className="type-section-title">So sánh hai bản</span>
+                        <span className="type-meta">Chọn hai bản đã lưu để xem chỗ khác nhau.</span>
+                      </span>
+                      <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+                    </summary>
+                    {comparing && (
+                      <div className="border-t px-4 pb-4">
+                        <HeroRevisionHistory
+                          heroId={heroId}
                           revision={revision}
-                          disabled={busy || !!dirty.size}
-                          onBusyChange={setBusy}
-                          onMove={async (next) => {
-                            await openRevision(next)
-                            await invalidateHeroCatalogs(queryClient)
-                            await queryClient.invalidateQueries({ queryKey: publishingKeys.comparisons(heroId) })
-                            await revisions.refetch()
-                            toast.success("Đã đổi patch, giữ nguyên nội dung và ảnh.")
-                          }}
+                          revisions={revisions.data ?? []}
+                          locale={locale}
+                          content={preview.content}
+                          disabled={busy}
+                          onOpenRevision={(next) => void run(() => openRevision(next), "Đã mở phiên bản.")}
                         />
-                      )}
-                      {canRecordChanges && <PatchChangeForm key={revision.id} revision={revision} locale={locale} />}
-                    </section>
-                    <HeroPatchTimeline
-                      heroId={heroId}
-                      revision={revision}
-                      revisions={revisions.data ?? []}
-                      content={preview.content}
-                      locale={locale}
-                      canRecord={capabilities.includes("patch:write")}
-                    />
-                    {/* Comparing is a tool for when it is needed: folded, it costs no scrolling past every picture. */}
-                    <details
-                      className="group rounded-xl border"
-                      open={comparing}
-                      onToggle={(event) => setComparing(event.currentTarget.open)}
-                    >
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4">
-                        <span className="grid gap-0.5">
-                          <span className="type-section-title">So sánh hai bản</span>
-                          <span className="type-meta">Chọn hai bản đã lưu để xem chỗ khác nhau.</span>
-                        </span>
-                        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
-                      </summary>
-                      {comparing && (
-                        <div className="border-t px-4 pb-4">
-                          <HeroRevisionHistory
-                            heroId={heroId}
-                            revision={revision}
-                            revisions={revisions.data ?? []}
-                            locale={locale}
-                            content={preview.content}
-                            disabled={busy}
-                            onOpenRevision={(next) => void run(() => openRevision(next), "Đã mở phiên bản.")}
-                          />
-                        </div>
-                      )}
-                    </details>
-                    <PublicSlugsPanel kind="hero" id={heroId} />
-                  </div>
-                )}
-                {view !== "overview" && editorPanel}
-              </div>
-              {/* A sheet keeps publishing next to the page instead of below every section. */}
-            </>
-          )}
-        </>
-      )}
+                      </div>
+                    )}
+                  </details>
+                  <PublicSlugsPanel kind="hero" id={heroId} />
+                </div>
+              )}
+              {view !== "overview" && editorPanel}
+            </div>
+          </>
+        )}
+      </>
     </PublishingFrame>
   )
 }

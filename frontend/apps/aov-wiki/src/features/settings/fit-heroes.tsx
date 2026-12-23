@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { heroTraitIcons } from "@aov/ui/components/hero-trait-icons"
 import { heroTraitInfo } from "@aov/ui/lib/hero-traits"
-import { useHeroLinks, type HeroLink } from "../../components/use-hero-links"
+import { useHeroLinks, type HeroLink } from "../../lib/use-hero-links"
 import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
@@ -63,7 +63,7 @@ export function FitHeroes({ fit }: { fit: SettingFit }) {
   const traitHeroes = useTraitHeroes(fit.trait)
   const [all, setAll] = useState(false)
   const named = (fit.heroes ?? []).flatMap((code) => {
-    const link = [...links.values()].find((hero) => hero.code === code && hero.path === `/hero/${code}`)
+    const link = [...links.values()].find((hero) => hero.path === `/hero/${code}`)
     return link ? [link] : []
   })
   const info = fit.trait ? heroTraitInfo(fit.trait) : undefined

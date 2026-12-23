@@ -48,12 +48,14 @@ public final class TranslationCoverage {
      * One text field of an entry.
      *
      * @param key     the field, such as {@code name} or {@code description}
+     * @param source  the text to translate from: the Vietnamese one, else that of the first locale it is written in
      * @param written the locales with text of their own, Vietnamese included
      * @param copied  the locales whose text repeats the Vietnamese word for word while it has Vietnamese letters: a
      *                reader of that locale cannot read it either, so it still needs a translation
      */
     public record Field(
             String key,
+            String source,
             List<String> written,
             List<String> copied
     ) {
@@ -151,7 +153,8 @@ public final class TranslationCoverage {
                     }
                 }
                 if (!written.isEmpty() || !copied.isEmpty()) {
-                    fields.add(new Field(key, written, copied));
+                    String source = text(written.isEmpty() ? copied.getFirst() : written.getFirst(), key);
+                    fields.add(new Field(key, source, written, copied));
                 }
             }
             return fields;

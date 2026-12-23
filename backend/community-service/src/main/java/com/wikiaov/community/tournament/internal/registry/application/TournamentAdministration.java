@@ -19,6 +19,7 @@ import com.wikiaov.community.tournament.internal.directory.application.Directory
 import com.wikiaov.community.tournament.internal.directory.application.DirectoryViews.TournamentFacets;
 import com.wikiaov.community.tournament.internal.directory.application.DirectoryViews.TournamentPart;
 import com.wikiaov.community.tournament.internal.directory.application.PlayerFilter;
+import com.wikiaov.community.tournament.internal.directory.application.TeamFilter;
 import com.wikiaov.community.tournament.internal.directory.application.TournamentFilter;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Game;
@@ -92,8 +93,8 @@ public class TournamentAdministration {
 
     @PreAuthorize("hasAuthority('tournament:read')")
     @Transactional(readOnly = true)
-    public PageSlice<TeamEntry> teamDirectory(String q, String country, String sort, Pageable page) {
-        return directory.teams(q, country, sort, page);
+    public PageSlice<TeamEntry> teamDirectory(TeamFilter filter, Pageable page) {
+        return directory.teams(filter, page);
     }
 
     @PreAuthorize("hasAuthority('tournament:read')")

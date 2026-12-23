@@ -60,7 +60,11 @@ public class CompetitionDirectory {
     private static final Set<String> PLAYER_SORTS = Set.of("RECENT", "TOURNAMENTS", "TITLES", "NAME");
     private static final Set<String> RECORD_SORTS = Set.of("RECENT", "NAME");
     private static final Set<String> TOURNAMENT_SORTS = Set.of("RECENT", "STATUS", "NAME", "UPDATED");
+    /** What a team can be looked up by when it lacks it; empty keeps every team. */
+    private static final Set<String> TEAM_GAPS = Set.of("", "LOGO");
     private static final int LINEUP_LIMIT = 7;
+    /** Most identities a directory can be narrowed to. */
+    private static final int MAX_IDS = 100;
 
     private final DirectoryListings directory;
     private final TeamRepository teams;
@@ -81,7 +85,7 @@ public class CompetitionDirectory {
         requireEnum("status", filter.status(), CareerStatus.class);
 
         var rows = directory.players(ReferenceLabels.literalSearch(filter.q()), filter.q(), filter.country(),
-                filter.lane(), filter.status(), filter.sort(), unsorted(page));
+                filter.lane(), filter.status(), ids(filter.ids()), filter.sort(), unsorted(page));
         var people = byId(players.findAllById(rows.map(PlayerRow::id).toList()), PlayerRecord::getId);
         var latestTeams = byId(teams.findAllById(rows.map(PlayerRow::teamId).filter(Objects::nonNull).toSet()),
                 TeamRecord::getId);
@@ -99,10 +103,12 @@ public class CompetitionDirectory {
         }));
     }
 
-    public PageSlice<TeamEntry> teams(String q, String country, String sort, Pageable page) {
-        requireOneOf("sort", sort, TEAM_SORTS);
+    public PageSlice<TeamEntry> teams(TeamFilter filter, Pageable page) {
+        requireOneOf("sort", filter.sort(), TEAM_SORTS);
+        requireOneOf("missing", filter.missing(), TEAM_GAPS);
 
-        var rows = directory.teams(ReferenceLabels.literalSearch(q), q, country, sort, unsorted(page));
+        var rows = directory.teams(ReferenceLabels.literalSearch(filter.q()), filter.q(), filter.country(),
+                filter.missing(), ids(filter.ids()), filter.sort(), unsorted(page));
         var records = byId(teams.findAllById(rows.map(TeamRow::id).toList()), TeamRecord::getId);
         var latest = byId(tournaments.findAllById(rows.map(TeamRow::tournamentId).filter(Objects::nonNull).toSet()),
                 TournamentRecord::getId);
@@ -313,6 +319,15 @@ public class CompetitionDirectory {
         }
 
         return Arrays.stream(tiers.split(",")).map(TournamentTier::valueOf).sorted().toList();
+    }
+
+    /** The identities a list keeps to, as native SQL binds them; empty keeps every one. */
+    private static String ids(List<UUID> ids) {
+        if (ids.size() > MAX_IDS) {
+            throw new ApiException(PlatformErrorCode.INVALID_QUERY_PARAMETER,
+                    "At most " + MAX_IDS + " identities can be asked for.");
+        }
+        return ids.stream().map(UUID::toString).collect(Collectors.joining(","));
     }
 
     private static void requireOneOf(String name, String value, Set<String> allowed) {

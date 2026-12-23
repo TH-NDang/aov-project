@@ -128,7 +128,7 @@ export function HeroMoments({
   const confirmRemove = async (moment: HeroMoment) => {
     const accepted = await confirmAction({
       title: "Xóa dấu ấn này?",
-      description: "Wiki sẽ không còn hiện nó. Ảnh vẫn còn trong Quản lý tệp.",
+      description: "Wiki sẽ không còn hiện nó. Ảnh vẫn còn trong Ảnh và tệp.",
       confirmLabel: "Xóa",
     })
     if (accepted) {

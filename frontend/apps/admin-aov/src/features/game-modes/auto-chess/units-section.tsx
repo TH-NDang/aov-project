@@ -6,7 +6,7 @@ import type { GuideContent } from "../game-mode-api"
 import { fixedCodes, named } from "../guide-codes"
 import { type Unit, type SectionProps, COST_COLOR, swapAt, duplicateAt, renameUnit } from "./guide-model"
 import { FormBlock, Segmented, IconUpload, RichField, Thumb } from "./guide-fields"
-import { MasterDetail, DetailHeader } from "./master-detail"
+import { MasterDetail, DetailHeader, useEntry } from "./master-detail"
 
 /** Three values, one per star level, as three boxes instead of a "a/b/c" string. */
 function StarInputs({
@@ -62,7 +62,7 @@ const STATS = [
 ] as const
 
 export function UnitsSection({ content, saved, setContent, image, upload }: SectionProps) {
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useEntry()
   const fixed = fixedCodes(saved, content)
   const unit = content.units[selected]
   const update = (next: Unit) => setContent({ ...content, units: swapAt(content.units, selected, next) })
@@ -157,8 +157,8 @@ export function UnitsSection({ content, saved, setContent, image, upload }: Sect
               setSelected(0)
             }}
           />
-          <FormBlock title="Thông tin">
-            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <FormBlock>
+            <div className="grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <label className="grid gap-1">
                 <span className="type-label">Tên</span>
                 <Input value={unit.name} onChange={(event) => update(named(unit, event.target.value, fixed))} />

@@ -1,0 +1,104 @@
+/* Which patch the ranked page measures (compare-picker.tsx): a quiet framed button at the end of the title's line. */
+.wiki-compare {
+  display: inline-flex;
+  min-height: 36px;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-pill);
+  padding: 0 10px 0 14px;
+  background: var(--aov-surface);
+  color: var(--aov-text);
+  font: var(--wiki-type-meta);
+  text-align: left;
+  transition: border-color 160ms;
+}
+.wiki-compare[data-fixed] {
+  padding-right: 14px;
+}
+.wiki-compare:is(:hover, [data-state="open"]):not([data-fixed]) {
+  border-color: var(--wiki-edge);
+}
+.wiki-compare:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-compare > svg {
+  flex: none;
+  color: var(--aov-muted);
+  transition: transform 160ms ease-out;
+}
+.wiki-compare[data-state="open"] > svg {
+  transform: rotate(180deg);
+}
+.wiki-compare-name {
+  overflow: hidden;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* On a phone the choice is the title of the page: large, without a frame, its two captures under it. */
+.wiki-compare[data-titled] {
+  display: grid;
+  min-width: 0;
+  min-height: 48px;
+  align-content: center;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 0 6px;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+}
+.wiki-compare[data-titled] .wiki-compare-name {
+  font: var(--wiki-type-page);
+}
+.wiki-compare-span {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.wiki-compare-menu[data-slot="dropdown-menu-content"] {
+  width: min(320px, calc(100vw - 24px));
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 6px;
+  background: var(--aov-popover);
+  color: var(--aov-text);
+  box-shadow: var(--aov-shadow-lg);
+}
+.wiki-compare-option[data-slot="dropdown-menu-item"] {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: var(--aov-radius-control);
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.wiki-compare-option > span:first-child {
+  display: grid;
+}
+.wiki-compare-option strong {
+  font: var(--wiki-type-entry);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-compare-option small {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-compare-option[data-chosen] {
+  background: color-mix(in srgb, var(--aov-accent) 10%, transparent);
+}
+.wiki-compare-option[data-chosen] > svg {
+  color: var(--aov-accent);
+}

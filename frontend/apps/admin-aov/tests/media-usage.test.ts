@@ -1,13 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import {
-  usagePlaces,
-  usageStateOf,
-  usageSummaryExtra,
-  usageSummaryLabel,
-  type MediaUsageItem,
-  type MediaUsageSummary,
-} from "../src/features/media/model/media-usage"
+import { usagePlaces, type MediaUsageItem } from "../src/features/media/model/media-usage"
 
 const usage = (overrides: Partial<MediaUsageItem>): MediaUsageItem => ({
   ownerDomain: "HERO",
@@ -19,16 +12,6 @@ const usage = (overrides: Partial<MediaUsageItem>): MediaUsageItem => ({
   shown: true,
   ownerName: "Airi",
   partName: "Celestial Airi",
-  ...overrides,
-})
-
-const summary = (overrides: Partial<MediaUsageSummary>): MediaUsageSummary => ({
-  state: "NONE",
-  current: 0,
-  draft: 0,
-  historical: 0,
-  stored: 0,
-  competition: 0,
   ...overrides,
 })
 
@@ -53,7 +36,6 @@ test("a skin head only counts as shown where the Wiki really draws it", () => {
   const [stored] = usagePlaces([usage({ propertyRole: "SKIN_HEAD:celestial", shown: false })])
   assert.equal(stored!.state, "STORED_ONLY")
   assert.match(stored!.note!, /chỉ còn lưu mã/)
-  assert.equal(usageStateOf([stored!], 0), "STORED_ONLY")
 
   const [fallback] = usagePlaces([usage({ propertyRole: "SKIN_HEAD:celestial", shown: true })])
   assert.equal(fallback!.state, "SHOWN")
@@ -97,19 +79,16 @@ test("places link to the screen that shows them, strongest first", () => {
   )
 })
 
-test("competition records count as shown on an image's sheet and in a list row", () => {
-  assert.equal(usageStateOf([], 2), "SHOWN")
-  assert.equal(usageStateOf([], 0), "NONE")
-  assert.equal(usageSummaryLabel(summary({ state: "SHOWN", current: 1, competition: 2 })), "3 nơi")
-})
+test("a place outside the heroes is called by its own name, not by its kind", () => {
+  const [item] = usagePlaces([
+    usage({ ownerType: "ITEM", ownerId: "sword", propertyRole: "ICON", ownerName: "Kiếm", partName: null }),
+  ])
+  assert.equal(item!.title, "Kiếm")
+  assert.equal(item!.detail, "Trang bị › Icon")
 
-test("a row says the strongest use and what else it leaves out", () => {
-  assert.equal(usageSummaryLabel(summary({ state: "DRAFT_ONLY", draft: 2 })), "2 nơi trong bản nháp")
-  assert.equal(usageSummaryLabel(summary({ state: "STORED_ONLY", stored: 3 })), "Chỉ còn lưu mã ở 3 nơi")
-  assert.equal(usageSummaryLabel(summary({ state: "NONE" })), "Không còn nơi nào")
-  assert.equal(
-    usageSummaryExtra(summary({ state: "SHOWN", current: 1, draft: 2, historical: 1, stored: 1 })),
-    "+ 2 bản nháp, 1 bản cũ, 1 chỉ lưu mã",
-  )
-  assert.equal(usageSummaryExtra(summary({ state: "NONE" })), null)
+  const [unnamed] = usagePlaces([
+    usage({ ownerType: "ITEM", ownerId: "sword", propertyRole: "ICON", ownerName: null, partName: null }),
+  ])
+  assert.equal(unnamed!.title, "Trang bị")
+  assert.equal(unnamed!.detail, "Icon")
 })

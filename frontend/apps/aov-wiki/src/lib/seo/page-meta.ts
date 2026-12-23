@@ -115,6 +115,7 @@ export type SectionKey =
   | "modes"
   | "map"
   | "videos"
+  | "ranked"
   | "battlePass"
   | "settings"
 
@@ -254,6 +255,14 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
       "Highlights, hero guides and Shorts from the official Arena of Valor channels.",
     ],
   },
+  ranked: {
+    path: "/ranked",
+    name: ["Meta tướng", "Hero Meta"],
+    description: [
+      "Tướng mạnh hiện nay: tier và tỷ lệ thắng, chọn, cấm của từng tướng ở đấu hạng Liên Quân Mobile từ Tinh Anh trở lên, và tăng giảm sau mỗi bản cập nhật.",
+      "The strongest heroes right now: tier, win, pick and ban rates of every hero in Arena of Valor ranked, Elite and up, and how each patch moved them.",
+    ],
+  },
   battlePass: {
     path: "/battle-pass",
     name: ["Sổ sứ mệnh", "Battle Pass"],
@@ -377,6 +386,7 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "modes" && !tab) return sectionMeta("modes", locale)
   if (root === "videos") return sectionMeta("videos", locale)
   if (root === "battle-pass") return sectionMeta("battlePass", locale)
+  if (root === "ranked") return sectionMeta("ranked", locale)
   if (root === "settings") {
     const opened = tabBySegment(tab)
     return opened ? settingsTabMeta(opened, locale) : tab ? null : sectionMeta("settings", locale)

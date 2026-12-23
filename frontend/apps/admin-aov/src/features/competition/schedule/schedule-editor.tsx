@@ -8,7 +8,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@aov/ui/components/dropdown-menu"
-import { matchPasses, type MatchFacts } from "../model/schedule-model"
+import { cn } from "@aov/ui/lib/utils"
+import { takesScore, type MatchFacts } from "../model/schedule-model"
 import type { Workspace } from "../workspace/parts"
 import { DraftFooter, SideSheet } from "../workspace/side-sheet"
 import { QuickResults } from "./quick-results"
@@ -53,17 +54,12 @@ export function ScheduleEditor({
       title={title}
       about={mode === "results" ? "Nhập tỷ số và video của các trận" : "Đặt giờ, vòng và hai đội của các trận"}
       width="table"
-      meta={`${rows.length} trận`}
+      meta={`${mode === "results" ? rows.filter(takesScore).length : rows.length} trận`}
       onClose={onClose}
       footer={mode === "times" && <DraftFooter ws={ws} onClose={onClose} />}
     >
       {mode === "results" ? (
-        <QuickResults
-          ws={ws}
-          rows={rows}
-          waiting={rows.filter((row) => matchPasses(row, "NOT_OPEN")).length}
-          onDirtyChange={onDirtyChange}
-        />
+        <QuickResults ws={ws} rows={rows} onDirtyChange={onDirtyChange} />
       ) : (
         <QuickTimes ws={ws} stage={stage} shown={rows.map((row) => row.match)} />
       )}
@@ -81,6 +77,7 @@ export function EditButtons({
   round,
   what,
   menu,
+  more,
 }: {
   editing?: Editing
   onEdit: (next: Editing | null) => void
@@ -89,6 +86,8 @@ export function EditButtons({
   /** What they act on, for their names. */
   what?: string
   menu?: boolean
+  /** Further items of the menu. */
+  more?: ReactNode
 }) {
   const on = (mode: EditMode) => editing?.mode === mode && editing.round === round
   const pick = (mode: EditMode) => onEdit(on(mode) ? null : { mode, round })
@@ -103,8 +102,8 @@ export function EditButtons({
           <Button
             type="button"
             variant={editing && editing.round === round ? "secondary" : "ghost"}
-            size="icon-xs"
-            className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
+            size={round ? "icon-xs" : "icon"}
+            className={cn("shrink-0 text-muted-foreground hover:text-foreground", round && "size-7")}
             aria-label={`Sửa ${what ?? ""}`.trim()}
             title={`Sửa ${what ?? ""}`.trim()}
           >
@@ -118,6 +117,7 @@ export function EditButtons({
               {on(mode) ? `Đóng ${text.toLowerCase()}` : editTitle(mode, what)}
             </DropdownMenuItem>
           ))}
+          {more}
         </DropdownMenuContent>
       </DropdownMenu>
     )

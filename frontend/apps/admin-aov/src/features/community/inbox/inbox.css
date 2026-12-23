@@ -1,0 +1,80 @@
+.inb-soft {
+  color: var(--muted-foreground);
+}
+
+.inb-quote a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inb-quote {
+  display: grid;
+  gap: 0.75rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: var(--aov-radius-card);
+  padding: 1rem;
+  white-space: pre-wrap;
+}
+
+.inb-reports,
+.inb-channels {
+  display: grid;
+}
+
+.inb-reports > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  border-bottom: 1px solid var(--border);
+  padding-block: 0.625rem;
+}
+
+.inb-reports > li:last-child {
+  border-bottom: 0;
+}
+
+.inb-reports > li > svg {
+  flex: none;
+  margin-top: 0.125rem;
+  color: var(--muted-foreground);
+}
+
+.inb-reports > li > .type-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.inb-channels > li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+}
+
+.inb-channels a {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.inb-channels a:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inb-match {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--aov-success);
+}
+
+.inb-warning {
+  border-radius: var(--aov-radius-control);
+  padding: 0.625rem 0.75rem;
+  background: var(--aov-warning-soft);
+}

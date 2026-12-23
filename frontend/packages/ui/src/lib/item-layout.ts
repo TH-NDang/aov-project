@@ -1,18 +1,3 @@
-/** The two ways the item catalog reads: the game's shop board, or a list of rows grouped by tier. */
-export type ItemLayout = "shop" | "list"
-
-/** Below this width the shop board has no room for its three columns, so the items read as a list. */
-export const NARROW_ITEM_LAYOUT = "(max-width: 767px)"
-
-/**
- * How the reader asked to see the items: the address decides, otherwise the shop board where there is room for its
- * three columns and the list on a phone. A link that asks for the grid gets the list.
- */
-export function preferredItemLayout(requested: string | null, narrow: boolean): ItemLayout {
-  if (requested === "list" || requested === "grid") return "list"
-  return requested === "shop" || !narrow ? "shop" : "list"
-}
-
 type ShopPosition = { categoryCode: string; row: number | null; column: number | null; variant?: string | null }
 
 /** What the sections read from an item: its tier, its shop group and where the shop places it. */

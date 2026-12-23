@@ -24,3 +24,22 @@ export function useSearchParam(key: string, fallback = ""): [string, (value: str
   )
   return [value, setValue]
 }
+
+/** Sets several of them in one step; an empty value removes its key. */
+export function useSearchPatch() {
+  const [, setParams] = useSearchParams()
+  return useCallback(
+    (patch: Record<string, string>) =>
+      setParams(
+        (current) => {
+          const updated = new URLSearchParams(current)
+          for (const [key, value] of Object.entries(patch))
+            if (value) updated.set(key, value)
+            else updated.delete(key)
+          return updated
+        },
+        { replace: true },
+      ),
+    [setParams],
+  )
+}

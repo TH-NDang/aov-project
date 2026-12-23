@@ -1,0 +1,112 @@
+/* The parts to translate beside the work: the page never scrolls, the two columns do. */
+.trn {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.trn-search {
+  flex: none;
+  width: 16rem;
+}
+
+.trn-panes {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+}
+
+.trn-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 16rem;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  padding: 0.75rem 0.5rem;
+}
+
+.trn-areas {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.trn-area {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  border-radius: var(--aov-radius-control);
+  padding: 0.25rem 0.75rem;
+  color: var(--muted-foreground);
+  text-align: left;
+}
+
+.trn-area:hover {
+  background: var(--card);
+}
+
+.trn-area[aria-current] {
+  background: var(--aov-raised);
+  color: var(--foreground);
+}
+
+.trn-area:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.trn-count {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.trn-work {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.trn-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.trn-note {
+  padding: 1rem 1.5rem;
+}
+
+@media (max-width: 899.98px) {
+  .trn-search {
+    order: 2;
+    width: 100%;
+    padding-block: 0.5rem;
+  }
+
+  .trn-panes {
+    flex-direction: column;
+  }
+
+  .trn-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    width: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 1rem;
+  }
+
+  .trn-note {
+    padding-inline: 1rem;
+  }
+}

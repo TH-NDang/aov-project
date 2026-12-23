@@ -120,8 +120,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   lục giác xám chứa dấu mục, tên mục chữ sáng trơn cùng cỡ và độ đậm với tiêu đề các phần (`--wiki-type-section`), số mục
   thành chip bên phải. Cả thẻ là một liên kết (bấm vào bất cứ đâu trên thẻ, một điểm dừng Tab). Mục bản đang áp dụng có
   thay đổi có nhãn "Mới" ở góc trên phải như sidebar. Wide bốn cột: Tướng và
-  Trang phục mỗi thẻ hai cột ở hàng đầu, bốn phần kho mỗi thẻ một cột ở hàng hai, Cập nhật hai cột và Thuật ngữ hai cột
-  ở hàng ba; khi đã có chế độ chơi thì Thuật ngữ và Chế độ chơi mỗi thẻ một cột. Dưới 900px thẻ Tướng và Trang phục
+  Trang phục mỗi thẻ hai cột ở hàng đầu, bốn phần kho mỗi thẻ một cột ở hàng hai, Cập nhật và Meta tướng mỗi thẻ hai cột ở
+  hàng ba, Thuật ngữ và Video mỗi thẻ hai cột ở hàng bốn; các mục còn lại tự nối vào hàng cuối. Dưới 900px thẻ Tướng và Trang phục
   cùng một chiều cao (150–200px theo bề ngang, chủ dự án 29/11/2026): ảnh trang phục vốn cao không còn làm thẻ của nó cao
   gấp đôi thẻ Tướng. Mục không có ảnh (Chế độ chơi) hiện dấu
   mục lớn trong dải.
@@ -129,11 +129,11 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   phục ba ảnh trang phục từ một trang nhỏ của `GET /skins`; Trang bị bốn món cấp 3 (đồ hoàn chỉnh) từ danh mục trang bị;
   Phù hiệu biểu tượng của mọi hệ (`GET /enchantment-branches`); Bảng ngọc ba viên cấp 3, mỗi màu đỏ, tím, xanh một viên;
   Phụ trợ bốn biểu tượng; Cập nhật mặt các tướng đổi ở bản đang áp dụng, mỗi mặt có dấu loại thay đổi ở góc, và ở dòng
-  tên là các dấu kèm số tướng thay vì số mục; Thuật ngữ vài thuật ngữ thành chip chữ nghiêng. Trang chủ không có hàng
+  tên là các dấu kèm số tướng thay vì số mục; Meta tướng mặt tám tướng mạnh nhất theo tier; Thuật ngữ vài thuật ngữ thành chip chữ nghiêng. Trang chủ không có hàng
   "Theo vai trò" (chủ dự án bỏ ngày 29/11/2026); lọc theo vai trò nằm ở thư viện Tướng. Số mục đọc từ tổng của một trang một dòng ở từng
   API danh mục (`sectionCountsQuery`). Thẻ Chế độ chơi chỉ hiện khi `GET /game-modes` đã có chế độ nào. Rê chuột thì viền
-  thẻ sáng hơn, thẻ đứng yên, tên giữ màu. Compact hai cột: Tướng, Trang phục, Cập nhật, Thuật ngữ chiếm cả hàng, bốn phần
-  kho hai thẻ một hàng với dải ảnh thấp hơn.
+  thẻ sáng hơn, thẻ đứng yên, tên giữ màu. Compact hai cột: Tướng, Trang phục, Cập nhật, Meta tướng chiếm cả hàng, các
+  mục khác hai thẻ một hàng với dải ảnh thấp hơn.
 
 ## Thư viện Tướng
 
@@ -324,6 +324,37 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   các trang phục của cùng tướng; trong lưới chung nhiều tướng thì đi theo danh sách kết quả. Ảnh kế tiếp được tải trước
   để chuyển không bị nháy. Đóng bằng nút đóng hoặc Escape, focus về thẻ của trang phục xem sau cùng, không phải thẻ đã
   mở lúc đầu; hàng đang gấp tự mở nếu trang phục đó bị ẩn.
+
+## Meta tướng
+
+`/ranked` (`/vi/meta-tuong`), thư mục `src/features/ranked/`. Trang đọc các lần chụp Bảng Phân Bậc Tướng trong game, lọc từ
+Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: bản cập nhật vừa rồi làm tướng nào mạnh lên hay yếu đi.
+
+- **Đầu trang**: tên trang, ô chọn khu vực và "Tất cả" (chỉ hiện khi có từ hai khu vực có số liệu, tham số `board`), ô chọn mốc so
+  sánh ở cuối dòng (`ComparePicker`, tham số `vs`). Dưới đó là thứ hạng, ngày số liệu, ngày được so và số ngày sau bản cập
+  nhật. Compact: khu vực là một thanh chuyển, mốc so sánh là dòng lớn "Sau bản 10/12" như dòng phiên bản của trang Tướng.
+- **Mốc so sánh** (`rankingComparisons`): mỗi bản cập nhật có lần chụp ở cả hai phía là một mốc: lần chụp cuối trước ngày
+  bản ra **ở chính khu vực đó**, so với lần mới nhất trước bản kế tiếp. Mốc mặc định là bản mới nhất; cuối danh sách là "So
+  với lần trước". Chỉ có một lần chụp thì trang không có ô chọn, không có phần tăng giảm, bảng vẫn đủ.
+- **Tướng được chỉnh**: thẻ từng tướng mà bản đó đổi, loại thay đổi và ba tỷ lệ kèm mức tăng giảm. Wide tám thẻ rồi "Xem cả
+  N tướng", compact một hàng vuốt ngang.
+- **Tăng giảm mạnh nhất** (`rankingMovers`): thắng, chọn, cấm; năm tướng tăng và năm tướng giảm mỗi cột, compact ba tướng
+  và một thanh chuyển. Tỷ lệ thắng chỉ xét tướng có tỷ lệ chọn từ 1% ở cả hai lần, vì số trận quá ít thì tỷ lệ nhảy.
+- **Tất cả tướng**: bộ lọc vai trò và "Đổi ở bản này", rồi các cách xem (`view`): Tỷ lệ (tier, ba tỷ lệ, đường xu hướng),
+  Mỗi trận (năm chỉ số), Biểu đồ (`MetaMap`: tỷ lệ thắng theo chọn + cấm, trục ngang theo thang log). Cột sắp xếp nằm trong `sort`, `by=change` là xếp theo mức tăng giảm.
+- Bấm một tướng ở bất cứ đâu mở `RankedHeroPanel` (hộp thoại trên wide, tấm trượt trên compact): đường của một tỷ lệ qua mọi
+  lần chụp với các bản cập nhật kẻ dọc (bản nào đổi tướng này thì mang dấu loại thay đổi), mọi chỉ số trước và sau, các khu
+  vực khác.
+- **Tất cả khu vực** (`board=ALL`, `lib/ranking-blend.ts`): một bảng gộp từ lần chụp cuối của mỗi khu vực ở phiên bản mới
+  nhất mà ít nhất hai khu vực cùng có; khu vực chưa có số liệu của bản đó được ghi tên ở đầu trang và không tính vào. Game
+  không ghi số trận nên mỗi khu vực tính như có số trận bằng nhau: chọn và cấm là trung bình cộng, thắng và chỉ số mỗi trận
+  nặng hơn ở nơi tướng được chọn nhiều hơn, tier tính lại từ ba tỷ lệ gộp. Không có mốc so sánh và tăng giảm, vì mỗi nơi nhận
+  bản cập nhật một ngày khác nhau. Thay vào đó: "Mạnh ở mọi khu vực" (T0 hoặc T1 ở mọi nơi), "Mỗi nơi một khác" (T0 hoặc T1
+  ở một nơi, thấp hơn từ hai bậc ở nơi khác), tier của từng khu vực và khoảng thấp nhất đến cao nhất cạnh mỗi tỷ lệ, thêm
+  cách xem Khu vực (một tỷ lệ ở mọi khu vực, xếp theo mức chênh). Bấm một tướng thấy mọi chỉ số, mỗi khu vực một cột.
+- **Màu**: tăng là đỏ, giảm là xanh lá, như dấu Tăng và Giảm của ghi chú cập nhật; màu nằm ở mũi tên, con số giữ màu chữ. Tỷ
+  lệ so bằng điểm phần trăm, chỉ số mỗi trận so bằng phần trăm; dưới 0,1 điểm hoặc 0,5% là "=".
+- **Tier** là của `@aov/ui/lib/hero-tier` (ADR-069), ở mọi nơi của Wiki và Admin. Bậc mà game tự ghi không hiện ở đâu. Tier đổi so với mốc thì có mũi tên và tier cũ.
 
 ## Kho trang bị
 
@@ -662,6 +693,10 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   của dữ liệu: trên wide nằm ở chân ảnh, trên compact nằm trong Tổng quan, hai hàng. Mỗi điểm ghi icon và tên, dưới là các
   vạch nghiêng của game, không ghi số (rê chuột hiện điểm, ví dụ 3/5); Độ khó ghi thêm chữ (Rất dễ, Dễ, Trung bình, Khó,
   Rất khó) vì điểm cao không có nghĩa là tốt hơn. Mẹo chơi dài được rút gọn trên compact.
+- Đánh giá (`hero-evaluation.tsx`): thẻ số liệu đấu hạng (`HeroRankingCard`) rồi điểm mạnh, điểm yếu và cách khắc chế. Thẻ
+  gồm tier và ba tỷ lệ kèm mức tăng giảm từ trước bản cập nhật gần nhất, đường xu hướng qua các bản (`RankingTrend`, bản
+  nào đổi tướng này thì mang dấu loại thay đổi), bảng các khu vực khi có từ hai (`RankingMarketsTable`), năm chỉ số mỗi
+  trận kèm thứ hạng, và liên kết sang trang Meta tướng. Mới có một lần chụp thì không có tăng giảm và đường xu hướng.
 - Dưới màn đầu là phiên bản dữ liệu. Bản không thay đổi tướng ghi rõ điều đó ngay dưới và dẫn tới lần thay đổi gần nhất.
   Menu của phiên bản dữ liệu liệt kê các bản đã thay đổi tướng, mỗi bản ghi ngày, tên bản cập nhật và một chữ cho loại
   thay đổi (Buff đỏ, Nerf xanh lá, Tweak, Fix, Rework, New) như thẻ trong thư viện Tướng; chọn một bản thì cả trang

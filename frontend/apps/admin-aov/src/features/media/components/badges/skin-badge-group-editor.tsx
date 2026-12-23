@@ -10,7 +10,7 @@ import { errorMessage } from "@/lib/api/errors"
 import { Field } from "../../../publishing/components/editing/fields"
 import type { Request } from "@/lib/api/publishing-api"
 import { languageOptions } from "../../../users/profile-preference-picker"
-import { characterImageKeys, type SkinBadgeRecord } from "../../api/character-image-api"
+import { badgeKeys } from "../../api/skin-badges-api"
 import {
   badgeGroupKeys,
   badgeGroupKindLabels,
@@ -139,7 +139,7 @@ export function SkinBadgeGroupEditor({
         },
         group,
       )
-      await client.invalidateQueries({ queryKey: characterImageKeys.badges })
+      await client.invalidateQueries({ queryKey: badgeKeys.all })
       toast.success("Đã lưu nhóm.")
       onClose()
     } catch (failure) {
@@ -259,73 +259,6 @@ export function SkinBadgeGroupEditor({
           )}
           <Button className="w-full" disabled={!dirty || busy} onClick={save}>
             {busy && <LoaderCircle className="size-4 animate-spin" />}Lưu nhóm nhãn
-          </Button>
-        </div>
-      </SheetContent>
-    </Sheet>
-  )
-}
-
-export function SkinBadgeGroupAssignment({
-  badge,
-  locale,
-  onClose,
-  request = backendRequest,
-}: {
-  badge: SkinBadgeRecord
-  locale: string
-  onClose: () => void
-  request?: Request
-}) {
-  const wide = useIsWide()
-  const client = useQueryClient()
-  const [groupId, setGroupId] = useState(badge.groupId ?? null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState("")
-  async function save() {
-    setBusy(true)
-    setError("")
-    try {
-      await createSkinBadgeGroupsApi(request).moveBadge(badge, groupId)
-      await client.invalidateQueries({ queryKey: characterImageKeys.badges })
-      toast.success("Đã chuyển nhãn sang nhóm.")
-      onClose()
-    } catch (failure) {
-      setError(errorMessage(failure))
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open && !busy) onClose()
-      }}
-    >
-      <SheetContent
-        side={wide ? "right" : "bottom"}
-        className={wide ? "w-[min(480px,94vw)] sm:max-w-none" : "rounded-t-2xl"}
-        onEscapeKeyDown={(event) => {
-          if (busy) event.preventDefault()
-        }}
-        onPointerDownOutside={(event) => {
-          if (busy) event.preventDefault()
-        }}
-      >
-        <SheetHeader className="pr-8">
-          <SheetTitle>Chuyển nhóm nhãn</SheetTitle>
-          <SheetDescription>{badge.displayName || badge.code}</SheetDescription>
-        </SheetHeader>
-        <div className="space-y-5 px-4 pb-6">
-          <BadgeGroupSelect value={groupId} onChange={setGroupId} locale={locale} request={request} disabled={busy} />
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          <Button disabled={busy || groupId === (badge.groupId ?? null)} onClick={save}>
-            {busy && <LoaderCircle className="size-4 animate-spin" />}Lưu nhóm của nhãn
           </Button>
         </div>
       </SheetContent>
