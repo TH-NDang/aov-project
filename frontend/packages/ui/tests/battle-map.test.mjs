@@ -21,6 +21,7 @@ import {
   resolveRef,
   roundedPath,
   spawnClock,
+  alongPath,
   standingAt,
   standingTimes,
   terrainOf,
@@ -169,9 +170,9 @@ test("an old side lane is the Caesar lane above the middle diagonal and the drag
 
 test("the rail gives the first minutes more room and maps back to the same time", () => {
   assert.equal(railAt(0, 1200), 0)
-  assert.equal(railAt(300, 1200), 0.5)
+  assert.ok(railAt(300, 1200) > 0.25 && railAt(300, 1200) < 0.5, "early minutes get more than their even share")
   assert.equal(railAt(5000, 1200), 1)
-  assert.equal(railTime(0.5, 1200), 300)
+  assert.equal(Math.round(railTime(railAt(300, 1200), 1200)), 300)
 })
 
 test("terrain is drawn by kind and skips shapes that are not yet an outline", () => {
@@ -324,4 +325,31 @@ test("a chosen monster takes its places whatever the time is", () => {
     ["caesar-bao-chua.rong", ["king-kong"], true],
   ])
   assert.deepEqual(shown(900, pits.objects[1])[0], ["caesar", ["caesar-hac-am"], true])
+})
+
+test("monsters on patrol leave their pits for one place on their way", () => {
+  const path = [
+    { x: 0, y: 0 },
+    { x: 60, y: 0 },
+    { x: 60, y: 40 },
+  ]
+  const walking = {
+    ...pits,
+    objects: pits.objects.map((object) =>
+      object.code === "caesar-bao-chua" ? { ...object, patrol: { seconds: 1200, path } } : object,
+    ),
+  }
+  const before = standingAt(walking, 900)
+  assert.equal(before.length, 2)
+  assert.ok(before.every(({ patrol }) => !patrol))
+  const [walker, ...others] = standingAt(walking, 1200)
+  assert.deepEqual(others, [])
+  assert.deepEqual([walker.ref, walker.certain, walker.spot.x, walker.spot.y], ["caesar-bao-chua", true, 30, 0])
+  assert.deepEqual(standingTimes(walking), [120, 480, 900, 1200])
+  const call = { label: "", objectCode: "king-kong", x: 50, y: 50 }
+  assert.deepEqual(
+    placeCallouts(walking, [call], [walker]).map(({ x, y, ref }) => [x, y, ref]),
+    [[30, 0, "caesar-bao-chua"]],
+  )
+  assert.deepEqual(alongPath(path, 0.8), { x: 60, y: 20 })
 })

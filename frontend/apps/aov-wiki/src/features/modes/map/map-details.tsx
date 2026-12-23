@@ -264,7 +264,7 @@ function ObjectDetails({
           ))}
         </dl>
       )}
-      {[first.note, again.note].map(
+      {[first.note, again.note, family[0]?.patrol?.note].map(
         (note, index) =>
           note && (
             <p key={index} className="wiki-map-note">

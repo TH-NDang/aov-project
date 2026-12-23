@@ -46,6 +46,7 @@ public final class MapGuideContentRules {
     public static final int MAX_OBJECTS = 120;
 
     public static final int MAX_POSITIONS = 12;
+    public static final int MAX_PATROL_POINTS = 24;
 
     public static final int MAX_AREAS = 40;
 
@@ -221,7 +222,9 @@ public final class MapGuideContentRules {
             if (object.change() != null) {
                 section(checks, at + ".change", object.change());
             }
+            patrol(checks, at + ".patrol", object);
             var keys = spots(checks, at + ".positions", object.positions());
+
             if (object.code() != null) {
                 spots.putIfAbsent(object.code(), keys);
             }
@@ -245,6 +248,23 @@ public final class MapGuideContentRules {
         }
 
         return spots;
+    }
+
+    /** Forms walk the way of their family head, so only a head has one. */
+    private static void patrol(ContentChecks checks, String path, MapObject object) {
+        var patrol = object.patrol();
+        if (patrol == null) {
+            return;
+        }
+        if (object.family() != null) {
+            checks.fail(path, "NOT_ALLOWED", "Give the way to the family head; its forms share it.");
+        }
+        checks.range(path + ".seconds", patrol.seconds(), 0, MAX_SECONDS, true);
+        checks.text(path + ".note", patrol.note(), 300, false);
+        if (patrol.path().size() < 2) {
+            checks.fail(path + ".path", "REQUIRED", "A way needs at least two points.");
+        }
+        points(checks, path + ".path", patrol.path(), MAX_PATROL_POINTS);
     }
 
     /** Places of one object: a stable key for each when there are several, so references can name one of them. */

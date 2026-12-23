@@ -6,9 +6,11 @@ import {
   type MapArea,
   type MapContent,
   type MapLane,
+  type MapPoint,
   type PlacedCallout,
   type TerrainKind,
 } from "@aov/ui/lib/battle-map"
+import { arrowHeads } from "./relief/relief-light"
 import "./map-ground.css"
 
 /** No notes to ring. */
@@ -68,6 +70,7 @@ export function MapGround({
   showAreas,
   highlightArea,
   highlightLane,
+  route,
   laneMarks,
   callouts = NONE,
 }: {
@@ -77,6 +80,8 @@ export function MapGround({
   showAreas?: boolean
   highlightArea?: MapArea | null
   highlightLane?: MapLane | null
+  /** The way a monster walks up and down. */
+  route?: readonly MapPoint[] | null
   laneMarks?: boolean
   callouts?: PlacedCallout[]
 }) {
@@ -148,6 +153,14 @@ export function MapGround({
             {highlightLane?.code === lane.code && <path className="wiki-map-lane-line" d={pathOf(lane.path)} />}
           </g>
         ))}
+      {route && (
+        <g className="wiki-map-route">
+          <path d={pathOf(route)} strokeDasharray="1.9 1.7" />
+          {arrowHeads(route).map((head, index) => (
+            <path key={index} d={pathOf(head)} />
+          ))}
+        </g>
+      )}
       {callouts
         .filter((callout) => !callout.ref)
         .map((callout, index) => (

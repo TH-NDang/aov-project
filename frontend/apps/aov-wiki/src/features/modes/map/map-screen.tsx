@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router"
 import {
   CATEGORIES,
   centre,
+  familyOf,
   markers,
   objectsIn,
   placeCallouts,
@@ -30,6 +31,7 @@ import { MapReminder } from "./map-parts"
 import { MapReader, nameOf } from "./map-reader"
 import { MapTimeline, MomentText } from "./map-timeline"
 import { looksOf, type MapLook } from "./relief/load-relief"
+import { rounded } from "./relief/relief-light"
 import type { ReliefView } from "./relief/relief-view"
 import { useMatchClock } from "./use-match-clock"
 import "./map-screen.css"
@@ -47,7 +49,7 @@ const LOOK_NAMES: Record<MapLook, readonly [string, string]> = {
 /** A marker of the map at the time shown: a big monster gives way to the one that has taken its place by then. */
 function standingOf(marker: Marker, standings: readonly Standing[]): readonly Marker[] {
   if (marker.object.category !== "EPIC") return [marker]
-  return standings.filter((standing) => standing.ref === marker.ref)
+  return standings.filter((standing) => standing.ref === marker.ref && !standing.patrol)
 }
 
 /** Where the board looks for a chosen place, or null when it stands nowhere. */
@@ -172,8 +174,6 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const selected = onBoard?.kind === "object" && !onBoard.spot ? onBoard.head.code : onBoard ? at : null
   const shownMoment = view === "tempo" ? moment : null
 
-  // Kept between renders, so the ticking match clock does not make the board place its names again.
-  const callouts = useMemo(() => placeCallouts(content, shownMoment?.callouts ?? []), [content, shownMoment])
   const everything = useMemo(() => markers(content, ALL), [content])
   // The big monsters as they stand at the time shown: that of the open mark, else of the match clock once it has run.
   const time = moment?.seconds ?? (matchClock.seconds > 0 ? matchClock.seconds : null)
@@ -181,12 +181,28 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const age = time == null ? null : (times.filter((at) => at <= time).at(-1) ?? 0)
   const monster = onBoard?.kind === "object" && onBoard.object.category === "EPIC" ? onBoard.object : null
   const standings = useMemo(() => standingAt(content, age, monster), [content, age, monster])
+  // Kept between renders, so the ticking match clock does not make the board place its names again.
+  const callouts = useMemo(
+    () => placeCallouts(content, shownMoment?.callouts ?? [], standings),
+    [content, shownMoment, standings],
+  )
 
   const structures = useMemo(() => markers(content, STRUCTURES), [content])
   const drawn = useMemo(
-    () => (view === "lanes" ? structures : everything.flatMap((marker) => standingOf(marker, standings))),
+    () =>
+      view === "lanes"
+        ? structures
+        : [
+            ...everything.flatMap((marker) => standingOf(marker, standings)),
+            ...standings.filter(({ patrol }) => patrol),
+          ],
     [view, structures, everything, standings],
   )
+  // A monster shows its way while it walks it, and when it is open whatever the time.
+  const patrol =
+    (monster && familyOf(content, monster)[0]?.patrol) ?? standings.find((standing) => standing.patrol)?.patrol ?? null
+
+  const route = useMemo(() => (patrol && patrol.path.length > 1 ? rounded(patrol.path) : null), [patrol])
 
   const calledOut = new Set(callouts.map((callout) => callout.ref))
   const inArea = area && new Set(objectsIn(content, area).map((found) => found.code))
@@ -249,6 +265,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             showAreas={showAreas && view === "map"}
             highlightArea={area}
             highlightLane={lane}
+            route={view === "lanes" || area ? null : route}
             laneMarks={view === "lanes"}
             callouts={callouts}
             dimmed={new Set(drawn.filter(faint).map((marker) => marker.ref))}

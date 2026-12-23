@@ -62,7 +62,18 @@ export interface MapObject {
   sections: MapSection[]
   change?: MapSection | null
   positions: MapSpot[]
+  /** On the head of a family: from some time on these monsters leave their places and walk the map. */
+  patrol?: MapPatrol | null
 }
+/** The way a monster walks up and down from a time of the match on. */
+export interface MapPatrol {
+  seconds: number
+  /** What the game says of it, for the monster's card. */
+  note?: string | null
+  /** The way from where it comes out, in order. */
+  path: MapPoint[]
+}
+
 export interface MapArea {
   code: string
   name: string
@@ -224,14 +235,34 @@ export function markers(content: MapContent, categories: ReadonlySet<Category>):
 export interface Standing extends Marker {
   /** One monster, or every one the game picks from at random. */
   forms: MapObject[]
-  /** Whether it is there for certain: it has come by then, and nothing is left to chance. */
+  /** Whether something is there for certain: it has come by then, and the game has no other place to pick. */
   certain: boolean
+  /** The way it walks by then, instead of keeping to one place. */
+  patrol?: MapPatrol
 }
+
+/** The point a share of the way along a line, by its length. */
+export function alongPath(path: readonly MapPoint[], share: number): MapPoint {
+  const steps = path.slice(1).map((point, index) => Math.hypot(point.x - path[index]!.x, point.y - path[index]!.y))
+  let left = steps.reduce((sum, step) => sum + step, 0) * share
+  for (const [index, step] of steps.entries()) {
+    if (left <= step && step > 0) {
+      const [from, to] = [path[index]!, path[index + 1]!]
+      return { x: from.x + ((to.x - from.x) * left) / step, y: from.y + ((to.y - from.y) * left) / step }
+    }
+    left -= step
+  }
+  return path.at(-1)!
+}
+
+/** How far along its way a walking monster is drawn: out of its gate, short of the middle of the map. */
+const ON_PATROL = 0.3
 
 /**
  * The big monsters of every place at a time of the match: a pit belongs to whichever of its objects came last, in the
- * latest form it has by then. Without a time each place shows what comes to it first. A chosen monster takes its places
- * whatever the time is, so a reader looking at a form sees it stand there.
+ * latest form it has by then. Monsters on patrol by then have left their places empty and stand on their way. Without a
+ * time each place shows what comes to it first. A chosen monster takes its places whatever the time is, so a reader
+ * looking at a form sees it stand there.
  */
 export function standingAt(content: MapContent, seconds: number | null, chosen?: MapObject | null): Standing[] {
   const places = new Map<string, Marker[]>()
@@ -239,7 +270,8 @@ export function standingAt(content: MapContent, seconds: number | null, chosen?:
     const place = marker.stack ? [...places.keys()].at(-1)! : marker.ref
     places.set(place, [...(places.get(place) ?? []), marker])
   }
-  return [...places.values()].map((group) => {
+  const walking = new Set<MapObject>()
+  return [...places.values()].flatMap((group): Standing[] => {
     const comers = group.flatMap((marker) =>
       familyOf(content, marker.object).map((form) => ({ marker, form, from: form.firstSpawn?.seconds ?? 0 })),
     )
@@ -249,13 +281,15 @@ export function standingAt(content: MapContent, seconds: number | null, chosen?:
     const there = wanted ? [wanted] : comers.filter((comer) => comer.from === from)
     const { marker } = there[0]!
     const forms = there.filter((comer) => comer.marker === marker).map(({ form }) => form)
-    return {
-      ...marker,
-      stack: 0,
-      stackSize: 1,
-      forms,
-      certain: forms.length === 1 && (!!wanted || seconds == null || come.length > 0),
+    const alone = { ...marker, stack: 0, stackSize: 1, forms }
+    const { patrol } = marker.object
+    if (patrol && seconds != null && seconds >= patrol.seconds) {
+      if (walking.has(marker.object)) return []
+      walking.add(marker.object)
+      const spot = { key: null, ...alongPath(patrol.path, ON_PATROL) }
+      return [{ ...alone, ref: marker.object.code, spot, certain: true, patrol }]
     }
+    return [{ ...alone, certain: forms.length === 1 && (!!wanted || seconds == null || come.length > 0) }]
   })
 }
 
@@ -265,7 +299,8 @@ export const standingTimes = (content: MapContent) =>
     ...new Set(
       content.objects
         .filter((object) => object.category === "EPIC")
-        .flatMap((object) => object.firstSpawn?.seconds ?? []),
+        .flatMap((object) => [object.firstSpawn?.seconds, object.patrol?.seconds])
+        .filter((at) => at != null),
     ),
   ].sort((a, b) => a - b)
 
@@ -416,13 +451,21 @@ const CALLOUT_REACH = 8
 /**
  * The callouts of a mark as the board draws them. One that names an object standing where it points moves onto that
  * marker, whose reference is then `ref`, so the note and the monster are one thing to the eye; a later form points at
- * its family's place. The others, such as the way a wave takes, stay where they are with no marker.
+ * its family's place, and one on patrol by then where it walks. The others, such as the way a wave takes, stay where
+ * they are with no marker.
  */
-export function placeCallouts(content: MapContent, callouts: readonly MapCallout[]): PlacedCallout[] {
+export function placeCallouts(
+  content: MapContent,
+  callouts: readonly MapCallout[],
+  standings: readonly Standing[] = [],
+): PlacedCallout[] {
   return callouts.map((callout) => {
     const named = resolveRef(content, callout.objectCode)
     if (named?.kind !== "object") return { ...callout, ref: null }
     const { code, positions } = named.head
+    const walker = standings.find((standing) => standing.patrol && standing.object.code === code)
+    if (walker) return { ...callout, x: walker.spot.x, y: walker.spot.y, ref: walker.ref }
+
     const away = (spot: MapPoint) => Math.hypot(spot.x - callout.x, spot.y - callout.y)
     const spot = callout.spotKey
       ? positions.find((candidate) => candidate.key === callout.spotKey)
@@ -459,16 +502,19 @@ export function epicCalls(content: MapContent): EpicCall[] {
 }
 
 /**
- * Where a time sits on the timeline's rail, from 0 to 1. The rail grows as a square root, so the busy first minutes get
- * more room than the long late game.
+ * How the timeline's rail slows down with time: less than evenly, so the busy first minutes get more room than the long
+ * late game, yet far enough from a square root that the late marks keep their names apart on a phone.
  */
-export const railAt = (seconds: number, end: number) => Math.sqrt(Math.max(0, Math.min(end, seconds)) / end)
+const RAIL_BEND = 0.6
+
+/** Where a time sits on the timeline's rail, from 0 to 1. */
+export const railAt = (seconds: number, end: number) => (Math.max(0, Math.min(end, seconds)) / end) ** RAIL_BEND
 
 /** The time at a place of the rail; the inverse of `railAt`. */
-export const railTime = (at: number, end: number) => Math.max(0, Math.min(1, at)) ** 2 * end
+export const railTime = (at: number, end: number) => Math.max(0, Math.min(1, at)) ** (1 / RAIL_BEND) * end
 
 /** Where the timeline ends: a while after its last mark, so the last phase has room. */
-export const timelineEnd = (tempo: readonly TempoMoment[]) => Math.max(60, (tempo.at(-1)?.seconds ?? 0) + 300)
+export const timelineEnd = (tempo: readonly TempoMoment[]) => Math.max(60, (tempo.at(-1)?.seconds ?? 0) + 150)
 
 /**
  * The objectives a match records, as the objects of the battlefield map that stand for them. A recorded tower is any

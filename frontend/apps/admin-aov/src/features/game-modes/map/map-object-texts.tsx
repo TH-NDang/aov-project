@@ -48,7 +48,7 @@ export function ClockInput({
   )
 }
 
-function TimingFields({
+export function TimingFields({
   title,
   timing,
   onChange,

@@ -36,7 +36,7 @@ const STAGE: Record<string, (red: boolean) => Cast[]> = {
   "ech-xanh": () => [{ figure: "frog", size: 0.7, turn: -20 }],
   "than-lan-da-quang": () => [{ figure: "lizard", size: 0.62, turn: 18 }],
   "cua-ky-cuc": () => [{ figure: "crab", size: 0.62, turn: 25 }],
-  "linh-quy": () => [{ figure: "shaggy", size: 0.78, turn: -25 }],
+  "linh-quy": () => [{ figure: "plated", size: 0.78, turn: 40 }],
   "bo-anh-sang": () => [{ figure: "firefly", size: 0.62, turn: -10 }],
   "rong-tieu-lam": () => [{ figure: "hatchling", painted: true }],
   "cong-dich-chuyen": () => [{ figure: "gate", size: 1.2, turn: -45, painted: true }],

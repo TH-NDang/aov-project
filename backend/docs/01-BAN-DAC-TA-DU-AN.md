@@ -2723,6 +2723,9 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
 - Quái trong hang theo giờ trận (23/12/2026): ở mỗi vị trí, Wiki hiện quái to (`EPIC`) có giờ ra gần nhất trước thời điểm đang
   xem, ở dạng mới nhất của nó; nhiều vật thể cùng giờ ra ở cùng chỗ là một nhóm ngẫu nhiên, thay nhau hiện và mang tên
   “Boss ngẫu nhiên”.
+- Đường đi tuần (`patrol`, tùy chọn, 23/12/2026) của một quái to đứng đầu nhóm dạng: `seconds` là lúc nó và các dạng của nó
+  rời hang, `path` là 2–24 điểm từ chỗ bước ra, `note` là lời ghi trong thẻ. Từ lúc đó hai hang trống, bản đồ vẽ đường nét đứt
+  có mũi tên hai đầu và đặt con quái trên đường ấy. Dạng khác không có `patrol` riêng.
 - Nhịp điệu (`tempo`, tối đa 20 mốc): giây (tăng dần, không trùng), nhãn giai đoạn bắt đầu tại mốc (“Giữa trận”),
   tối đa 8 điểm chú thích trên bản đồ (có thể trỏ tới vật thể và một vị trí của nó qua `spotKey`) và tối đa 10 đoạn
   chữ theo thứ tự của game.

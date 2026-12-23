@@ -7,6 +7,7 @@ import com.wikiaov.gamemode.internal.domain.MapGuideContent.Area;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Callout;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Lane;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.MapObject;
+import com.wikiaov.gamemode.internal.domain.MapGuideContent.Patrol;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Point;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Relief;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.ReliefFigure;
@@ -102,7 +103,8 @@ class MapGuideContentRulesTest {
     void positionsStayOnTheMapAndTimingsNeedAValueOrAWording() {
         var outside = new MapObject("tru-ngoai", "Trụ ngoài", "STRUCTURE", "TOWER", null, null, null,
                 List.of("Công trình"), null, new Timing(null, " "), new Timing(-1, null), List.of(), null,
-                List.of(new Spot("xanh-rong", "BLUE", null, 101.0, 50.0), new Spot("do-rong", "RED", null, null, 3.0)));
+                List.of(new Spot("xanh-rong", "BLUE", null, 101.0, 50.0), new Spot("do-rong", "RED", null, null, 3.0)),
+                null);
         var content = with(map(), List.of(outside));
 
         assertThat(errors(content)).containsExactlyInAnyOrder("objects[2].firstSpawn REQUIRED",
@@ -115,7 +117,8 @@ class MapGuideContentRulesTest {
         var tower = new MapObject("tru-giua", "Trụ giữa", "STRUCTURE", "TOWER", null, null, null, List.of(), null,
                 null, null, List.of(), null,
                 List.of(new Spot(null, "BLUE", null, 3.0, 56.7), new Spot("do-giua", "PURPLE", null, 68.2, 29.5),
-                        new Spot("do-giua", "RED", null, 97.0, 43.3)));
+                        new Spot("do-giua", "RED", null, 97.0, 43.3)),
+                null);
         var content = with(map(), List.of(tower));
 
         assertThat(errors(content)).containsExactlyInAnyOrder("objects[2].positions[0].key REQUIRED",
@@ -154,7 +157,7 @@ class MapGuideContentRulesTest {
     void rejectsUnknownCategoriesGlyphsAndLaneGlyphs() {
         var base = map();
         var odd = new MapObject("ho", "Hồ", "WATER", "LAKE", null, null, null, List.of(), null, null, null,
-                List.of(), null, List.of(new Spot(null, null, null, 50.0, 50.0)));
+                List.of(), null, List.of(new Spot(null, null, null, 50.0, 50.0)), null);
         var lane = new Lane("duong-giua", "Đường giữa", "ROAD", null, List.of("Not A Code"), List.of(), List.of());
         var content = new MapGuideContent(base.name(), null, null, null, List.of(odd), null, List.of(lane), null,
                 null, null, null);
@@ -181,7 +184,7 @@ class MapGuideContentRulesTest {
         var caesar = base.objects().getFirst();
         var drawn = new MapObject(caesar.code(), caesar.name(), caesar.category(), caesar.glyph(), icon, picture,
                 null, caesar.tags(), caesar.summary(), caesar.firstSpawn(), caesar.respawn(), caesar.sections(),
-                caesar.change(), caesar.positions());
+                caesar.change(), caesar.positions(), null);
         var content = new MapGuideContent(base.name(), null, null, background, List.of(drawn), null, null, null,
                 null, null, null);
 
@@ -247,6 +250,22 @@ class MapGuideContentRulesTest {
         return Base64.getEncoder().encodeToString(new byte[points]);
     }
 
+    @Test
+    void aFamilyHeadMayWalkAWayWithTwoPointsOrMore() {
+        var way = List.of(new Point(5.0, 6.0), new Point(50.0, 50.0));
+        assertThat(errors(walking("boss", null, new Patrol(1200, "Đi tuần sông", way)))).isEmpty();
+        assertThat(errors(walking("boss", null, new Patrol(null, null, List.of(new Point(5.0, 106.0))))))
+                .containsExactlyInAnyOrder("objects[2].patrol.seconds REQUIRED", "objects[2].patrol.path REQUIRED",
+                        "objects[2].patrol.path[0].y OUT_OF_RANGE");
+        assertThat(errors(walking("boss", "caesar", new Patrol(1200, null, way))))
+                .containsExactly("objects[2].patrol NOT_ALLOWED");
+    }
+
+    private static MapGuideContent walking(String code, String family, Patrol patrol) {
+        return with(map(), List.of(new MapObject(code, code, "EPIC", null, null, null, family, List.of(), null, null,
+                null, List.of(), null, List.of(), patrol)));
+    }
+
     private static MapGuideContent with(Relief relief) {
         var base = map();
         return new MapGuideContent(base.name(), null, null, null, base.objects(), base.areas(), base.lanes(),
@@ -259,7 +278,7 @@ class MapGuideContentRulesTest {
                 new Timing(180, "3 phút"),
                 List.of(new Section("Lợi ích hạ", "- Caesar tiên phong có năng lực đẩy đường rất mạnh.")),
                 new Section("Khế ước Quang ám I", "Thêm hiệu ứng mới"),
-                List.of(new Spot(null, null, null, 32.9, 28.1)));
+                List.of(new Spot(null, null, null, 32.9, 28.1)), null);
         var darkCaesar = object("caesar-hac-am", "caesar", List.of());
         var lane = new Lane("duong-rong", "Đường Rồng", "LANE", "Đại đa số, xạ thủ sẽ đi đường này.",
                 List.of("valhein"),
@@ -309,7 +328,7 @@ class MapGuideContentRulesTest {
 
     private static MapObject object(String code, String family, List<Spot> positions) {
         return new MapObject(code, code, "EPIC", null, null, null, family, List.of(), null, null, null, List.of(),
-                null, positions);
+                null, positions, null);
     }
 
     private static List<String> errors(MapGuideContent content) {

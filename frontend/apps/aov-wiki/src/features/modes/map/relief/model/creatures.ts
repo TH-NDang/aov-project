@@ -468,7 +468,7 @@ const DRAGON: DragonLook = {
 function giant(kind: "blue" | "red") {
   const mesh = newMesh()
   const random = dice(kind === "blue" ? 11 : 12)
-  const rock: Color = kind === "blue" ? [96, 122, 124] : [96, 108, 102]
+  const rock: Color = kind === "blue" ? [126, 150, 146] : [118, 132, 120]
   const heart: Color = kind === "blue" ? [74, 176, 255] : [255, 74, 48]
   const gold: Color = kind === "blue" ? [206, 160, 116] : [226, 176, 88]
   const boulder = (at: Vec, half: Vec, turn = 0, color = rock) =>
@@ -480,9 +480,38 @@ function giant(kind: "blue" | "red") {
   eyes(mesh, [0.14, 0.86, 2.24], 0.06, heart, 1)
   for (const side of [-1, 1]) {
     boulder([side * 0.95, 0.02, 2.12], [0.56, 0.52, 0.5], side * 20)
-    boulder([side * 1.3, 0.35, 1.42], [0.36, 0.36, 0.46], side * 12)
-    bead(mesh, [side * 1.38, 0.5, 0.95], [0.27, 0.27, 0.24], { color: heart, glow: 0.7 }, 1)
-    boulder([side * 1.42, 0.62, 0.55], [0.48, 0.48, 0.46], side * 30)
+    boulder([side * 1.32, 0.35, 1.46], [0.44, 0.42, 0.52], side * 12)
+    bead(mesh, [side * 1.4, 0.5, 1.0], [0.34, 0.34, 0.26], { color: heart, glow: 0.7 }, 1)
+    // The fists: ice on the blue one, cracked black rock with fire in it on the red one.
+    if (kind === "blue") {
+      stone(
+        mesh,
+        [side * 1.46, 0.64, 0.52],
+        [0.52, 0.52, 0.5],
+        side * 30,
+        { color: [74, 142, 214], glow: 0.25, paint: flat },
+        random,
+        { cuts: 14, deep: 0.26 },
+      )
+      for (const [x, y, lean] of [
+        [0.3, 0.3, 0.5],
+        [-0.1, 0.45, 0.1],
+        [0.42, -0.1, 0.6],
+      ] as const)
+        crystal(mesh, [side * (1.46 + x), 0.64 + y, 0.5], 0.5, 0.15, { color: heart, glow: 0.45, paint: flat }, [
+          side * lean,
+          0.3,
+        ])
+    } else {
+      bead(mesh, [side * 1.46, 0.64, 0.5], [0.52, 0.52, 0.5], { color: heart, glow: 0.75 }, 1)
+      for (const [z, half] of [
+        [0.2, 0.17],
+        [0.52, 0.1],
+        [0.82, 0.13],
+      ] as const)
+        boulder([side * 1.46, 0.64, z], [0.58, 0.58, half], side * 30, [62, 62, 60])
+    }
+
     boulder([side * 0.48, 0.12, 0.42], [0.35, 0.4, 0.44])
     // Gold bands over the shoulders and round the fists.
     sheet(
@@ -501,9 +530,9 @@ function giant(kind: "blue" | "red") {
     bent(
       mesh,
       [
-        [side * 1.05, 0.95, 0.72],
-        [side * 1.45, 1.12, 0.8],
-        [side * 1.85, 0.8, 0.74],
+        [side * 0.98, 0.72, 1.12],
+        [side * 1.42, 0.98, 1.18],
+        [side * 1.88, 0.6, 1.14],
       ],
       () => 0.1,
       { color: gold, paint: flat },
@@ -875,57 +904,65 @@ function crab() {
   return mesh
 }
 
-/** The shaggy one: layers of long scales over a small body. */
-function shaggy() {
+/** The plated one: a low dark body under rows of pale plates, with a long plate swept back along each side. */
+function plated() {
   const mesh = newMesh()
-  const teal: Color = [86, 146, 144]
+  const slate: Color = [58, 78, 104]
+  const cream: Color = [236, 226, 178]
   sculpt(
     mesh,
     [
-      { from: [0, 0, 0.55], to: [0, 0.05, 1.35], size: [0.5, 0.42], color: [66, 114, 122] },
-      ...pair({ from: [0.35, 0.3, 0.7], to: [0.6, 0.7, 0.45], size: [0.18, 0.13], color: teal }),
-      ...pair({ from: [0.25, 0.15, 0.25], to: [0.28, 0.42, 0.1], size: [0.19, 0.14], color: teal }),
+      { from: [0, -0.62, 0.72], to: [0, 0.42, 0.72], size: [0.44, 0.42], color: slate },
+      { from: [0, 0.5, 0.66], to: [0, 1.02, 0.44], size: [0.27, 0.15], color: [84, 150, 144] },
+      ...pair({ from: [0.34, 0.34, 0.55], to: [0.5, 0.52, 0.12], size: [0.2, 0.15], color: [64, 112, 124] }),
+      ...pair({ from: [0.32, -0.5, 0.55], to: [0.46, -0.44, 0.12], size: [0.2, 0.15], color: [64, 112, 124] }),
     ],
     { melt: 0.14, cell: 0.085 },
   )
-  for (let row = 0; row < 5; row++) {
-    const count = 11 - row
-    for (let index = 0; index < count; index++) {
-      const turn = ((index + (row % 2) * 0.5) / count) * 2 * Math.PI
-      if (row < 3 && Math.sin(turn) > 0.86) continue
-      const far = 0.6 - Math.abs(row - 1.4) * 0.09
-      const z = 0.62 + row * 0.27
+  // Each row lies over the next one behind it, its tips lifted off the back.
+  for (let row = 4; row >= 0; row--) {
+    const y = 0.5 - row * 0.27
+    const far = 0.5 + Math.sin(((row + 1) / 6) * Math.PI) * 0.14
+    for (const lean of row % 2 ? [-1.25, -0.42, 0.42, 1.25] : [-1.5, -0.8, 0, 0.8, 1.5]) {
+      const out = (by: number, back: number): Vec => [Math.sin(lean) * by, back, 0.74 + Math.cos(lean) * by]
       sheet(
         mesh,
-        [
-          [Math.cos(turn) * far * 0.72, Math.sin(turn) * far * 0.72, z + 0.2],
-          [Math.cos(turn) * (far + 0.12), Math.sin(turn) * (far + 0.12), z - 0.08],
-          [Math.cos(turn) * (far + 0.2), Math.sin(turn) * (far + 0.2), z - 0.42],
-        ],
-        (share) => 0.25 * (1 - share * 0.75),
-        [-Math.sin(turn), Math.cos(turn), 0],
+        [out(far * 0.86, y + 0.12), out(far + 0.12, y - 0.14), out(far + 0.2, y - 0.46)],
+        (share) => 0.27 * (1 - share ** 3 * 0.8),
+        [Math.cos(lean), 0, -Math.sin(lean)],
         (share) => ({
-          color: [70 + row * 14 + share * 60, 130 + row * 12 + share * 50, 132 + row * 8 + share * 30],
+          color: [96 + share ** 2 * 130, 184 + share ** 2 * 34, 166 + share ** 2 * 6],
           paint: flat,
         }),
-        { steps: 4, cup: 0.2 },
+        { steps: 4, cup: -0.22 },
       )
     }
   }
-  for (const side of [-1, 1])
+  for (const side of [-1, 1]) {
     sheet(
       mesh,
       [
-        [side * 0.2, 0.3, 1.72],
-        [side * 0.62, 0.35, 1.75],
-        [side * 0.8, 0.45, 1.1],
+        [side * 0.36, 0.62, 0.62],
+        [side * 0.74, 0.3, 0.74],
+        [side * 0.82, -0.3, 0.8],
+        [side * 0.98, -0.86, 1.06],
       ],
-      (share) => 0.15 * Math.sin(Math.PI * (0.2 + share * 0.75)),
-      [0, 1, 0.2],
-      { color: [214, 226, 190] },
-      { cup: 0.3 },
+      (share) => 0.19 * Math.sin(Math.PI * (0.24 + share * 0.7)),
+      [side * -0.4, 0, 1],
+      (share) => ({ color: share > 0.68 ? cream : [104, 190, 170], paint: flat }),
+      { steps: 6, cup: 0.25 },
     )
-  eyes(mesh, [0.14, 0.48, 1.42], 0.05, [255, 222, 120], 1)
+    spike(mesh, [side * 0.16, 0.86, 0.6], [side * 0.44, 1.2, 0.78], 0.09, { color: cream })
+    for (const [x, y] of [
+      [0.5, 0.52],
+      [0.46, -0.44],
+    ] as const)
+      for (const step of [-0.1, 0.04, 0.18])
+        spike(mesh, [side * (x + step * 0.6), y + 0.06, 0.12], [side * (x + step), y + 0.3, 0.02], 0.055, {
+          color: cream,
+        })
+  }
+  eyes(mesh, [0.15, 0.98, 0.56], 0.045, [255, 222, 120], 1)
   return mesh
 }
 
@@ -1191,7 +1228,7 @@ export const CREATURES = {
   frog,
   lizard,
   crab,
-  shaggy,
+  plated,
   firefly,
   hatchling,
   spiritEye,

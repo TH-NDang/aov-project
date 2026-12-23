@@ -64,7 +64,8 @@ public record MapGuideContent(
      *                  their own and are shown with their family head
      * @param tags      the game's labels, such as the big monster or vision tags
      * @param change    the game's latest change note, shown under its changes switch
-     * @param positions where the object stands; empty for forms and for objects without a fixed place
+          * @param positions where the object stands; empty for forms and for objects without a fixed place
+     * @param patrol    optional way the object and its forms walk from some time on, when they leave their places
      */
     public record MapObject(
             String code,
@@ -80,7 +81,8 @@ public record MapGuideContent(
             Timing respawn,
             List<Section> sections,
             Section change,
-            List<Spot> positions
+            List<Spot> positions,
+            Patrol patrol
     ) {
 
         public MapObject {
@@ -98,6 +100,23 @@ public record MapGuideContent(
             Integer seconds,
             String note
     ) {
+    }
+
+    /**
+    * The way a monster walks up and down from a time of the match on.
+    *
+    * @param note optional line about it, shown with the times of the monster
+    * @param path the way in order, starting where the monster comes out
+    */
+    public record Patrol(
+            Integer seconds,
+            String note,
+            List<Point> path
+    ) {
+
+        public Patrol {
+            path = copy(path);
+        }
     }
 
     public record Section(

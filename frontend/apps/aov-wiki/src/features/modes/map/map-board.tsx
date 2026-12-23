@@ -124,6 +124,8 @@ export function MapBoard({
   showAreas,
   highlightArea = null,
   highlightLane = null,
+  route = null,
+
   laneMarks,
   callouts = NONE,
   dimmed,
@@ -150,6 +152,9 @@ export function MapBoard({
   showAreas: boolean
   highlightArea?: MapArea | null
   highlightLane?: MapLane | null
+  /** The way of a monster that walks the map at the time shown. */
+  route?: readonly MapPoint[] | null
+
   /** The lanes tab marks each lane's role on the reader's side. */
   laneMarks?: boolean
   /** The notes of a mark, those on a marker ringing it. */
@@ -292,10 +297,10 @@ export function MapBoard({
     const gold = getComputedStyle(stage.current).getPropertyValue("--aov-accent").trim() || "#e8c977"
     const { margin } = renderer.current
     renderer.current.light(
-      paintLight({ areas: lightAreas, area: highlightArea, lane: highlightLane, callouts }, margin, gold),
+      paintLight({ areas: lightAreas, area: highlightArea, lane: highlightLane, route, callouts }, margin, gold),
     )
     redraw()
-  }, [drawn, lightAreas, highlightArea, highlightLane, callouts, redraw])
+  }, [drawn, lightAreas, highlightArea, highlightLane, route, callouts, redraw])
 
   useImperativeHandle(ref, () => ({
     show: (place, at, zoom) =>
@@ -332,6 +337,8 @@ export function MapBoard({
             showAreas={showAreas}
             highlightArea={highlightArea}
             highlightLane={highlightLane}
+            route={route}
+
             laneMarks={laneMarks}
             callouts={callouts}
           />

@@ -115,6 +115,15 @@
   opacity: 0.45;
 }
 
+/* The way a monster walks up and down. */
+.wiki-map-route path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* A note of the match that points at the ground and not at a place. */
 .wiki-map-callout-ring {
   fill: color-mix(in srgb, var(--aov-wiki-gold) 18%, transparent);
