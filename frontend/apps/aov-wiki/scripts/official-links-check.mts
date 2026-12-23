@@ -8,10 +8,10 @@ import { readFile, rename, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import {
-  allOfficialLinks,
+  allListedLinks,
   OFFICIAL_LINKS_STATUS,
   type LinkStatus,
-  type OfficialLink,
+  type ListedLink,
   type OfficialLinksStatus,
 } from "../src/lib/official-links.ts"
 import { registeredDomain } from "../src/lib/site-address.ts"
@@ -66,12 +66,7 @@ const day = (time: number) => new Date(time).toISOString().slice(0, 10)
 const daysBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000
 
 /** A link's row after one more visit. */
-export function nextStatus(
-  link: OfficialLink,
-  known: LinkStatus | undefined,
-  visited: Visit,
-  today: string,
-): LinkStatus {
+export function nextStatus(link: ListedLink, known: LinkStatus | undefined, visited: Visit, today: string): LinkStatus {
   const openedOn = known && known.openedOn > link.openedOn ? known.openedOn : link.openedOn
   if (!("reason" in visited)) return { openedOn: visited.found === "open" ? today : openedOn }
   const since = known?.failing?.since ?? today
@@ -82,7 +77,7 @@ export function nextStatus(
 /** Opens every listed page, twice when the first try fails; nothing when no page opened, so the network is at fault. */
 export async function checkOfficialLinks(
   known: OfficialLinksStatus | undefined,
-  { fetcher = fetch, now = Date.now(), retryDelayMs = 5_000, links = allOfficialLinks() } = {},
+  { fetcher = fetch, now = Date.now(), retryDelayMs = 5_000, links = allListedLinks() } = {},
 ): Promise<OfficialLinksStatus | undefined> {
   const today = day(now)
   const rows: OfficialLinksStatus["links"] = {}
@@ -106,7 +101,7 @@ export async function checkOfficialLinks(
 
 /** One line for each listed page that is broken, for the mail to the owner; the same lines while nothing changes. */
 export const brokenLinks = (status: OfficialLinksStatus | undefined) =>
-  allOfficialLinks().flatMap((link) => {
+  allListedLinks().flatMap((link) => {
     const failing = status?.links[link.url]?.failing
     return failing?.broken ? [`${link.url} (${failing.reason}, since ${failing.since})`] : []
   })
@@ -114,7 +109,7 @@ export const brokenLinks = (status: OfficialLinksStatus | undefined) =>
 async function main() {
   const siteDir = process.env.WIKI_SITE_DIR
   if (!siteDir) {
-    const visits = allOfficialLinks().map(async ({ url }) => ({ url, reason: "", ...(await visit(url)) }))
+    const visits = allListedLinks().map(async ({ url }) => ({ url, reason: "", ...(await visit(url)) }))
     console.table(await Promise.all(visits))
     return
   }

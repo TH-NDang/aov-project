@@ -1,19 +1,19 @@
 import type { ReactNode } from "react"
-import { linkStanding, type OfficialLink, type OfficialLinksStatus } from "../../lib/official-links"
+import { linkStanding, type ListedLink, type OfficialLinksStatus } from "../../lib/official-links"
 import { BrokenNote } from "./checked-day"
 
 /**
- * One official page as a link in a new tab. A page that stopped opening is no link any more: its address may belong to
+ * One listed page as a link in a new tab. A page that stopped opening is no link any more: its address may belong to
  * someone else by now, so the note says since when instead.
  */
-export function OfficialAnchor({
+export function ListedAnchor({
   link,
   status,
   className,
   brief = false,
   children,
 }: {
-  link: OfficialLink
+  link: ListedLink
   status?: OfficialLinksStatus
   className: string
   /** Shortens the note of a broken page, for a small button. */

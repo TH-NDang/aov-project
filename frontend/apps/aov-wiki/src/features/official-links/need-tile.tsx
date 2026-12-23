@@ -4,12 +4,12 @@ import {
   linkAddress,
   NEED_NAMES,
   type MAIN_NEEDS,
-  type OfficialLink,
+  type ListedLink,
   type OfficialLinksStatus,
 } from "../../lib/official-links"
 import { CheckedDay } from "./checked-day"
 import { LinkAddress } from "./link-address"
-import { OfficialAnchor } from "./official-anchor"
+import { ListedAnchor } from "./listed-anchor"
 import "./need-tile.css"
 
 export type MainNeed = (typeof MAIN_NEEDS)[number]
@@ -31,7 +31,7 @@ export function NeedTile({
   status,
 }: {
   need: MainNeed
-  links?: readonly OfficialLink[]
+  links?: readonly ListedLink[]
   status?: OfficialLinksStatus
 }) {
   const text = useWikiText()
@@ -47,7 +47,7 @@ export function NeedTile({
         <p className="wiki-need-tile-none">{text("Chưa tìm thấy trang chính thức", "No official page found")}</p>
       )}
       {links.map((link) => (
-        <OfficialAnchor key={link.url} link={link} status={status} className="wiki-need-tile-link">
+        <ListedAnchor key={link.url} link={link} status={status} className="wiki-need-tile-link">
           {alone && <span className="wiki-need-tile-name">{text(...link.name)}</span>}
           <span className="wiki-need-tile-bar">
             {alone ? (
@@ -60,7 +60,7 @@ export function NeedTile({
             )}
             <WikiIcon name="external" size={14} />
           </span>
-        </OfficialAnchor>
+        </ListedAnchor>
       ))}
     </li>
   )

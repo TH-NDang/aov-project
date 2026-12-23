@@ -24,7 +24,7 @@ export const NEED_NAMES: Record<LinkNeed, Words> = {
   testServer: ["Máy chủ thử nghiệm", "Test server"],
 }
 
-export interface OfficialLink {
+export interface ListedLink {
   url: string
   name: Words
   /** The day an editor last opened the page (yyyy-mm-dd); the daily check of the site takes over from there. */
@@ -32,7 +32,7 @@ export interface OfficialLink {
 }
 
 const OPENED = "2026-12-23"
-const link = (url: string, vietnamese: string, english = vietnamese, openedOn = OPENED): OfficialLink => ({
+const link = (url: string, vietnamese: string, english = vietnamese, openedOn = OPENED): ListedLink => ({
   url,
   name: [vietnamese, english],
   openedOn,
@@ -49,7 +49,7 @@ const vietnamTestServer = link(
   "Vietnam's test server",
 )
 
-export const OFFICIAL_LINKS: Record<LinkMarket, Partial<Record<LinkNeed, readonly OfficialLink[]>>> = {
+export const OFFICIAL_LINKS: Record<LinkMarket, Partial<Record<LinkNeed, readonly ListedLink[]>>> = {
   VN: {
     download: stores("com.garena.game.kgvn", "vn/app/id1150288115"),
     topUp: [link("https://napthe.vn/?app=100054", "Trung tâm nạp thẻ Garena", "Garena top-up centre")],
@@ -146,13 +146,25 @@ export const OFFICIAL_LINKS: Record<LinkMarket, Partial<Record<LinkNeed, readonl
   },
 }
 
+/**
+ * Where an Android phone in Vietnam gets another market's build: QooApp, a store Garena does not run. These are the only
+ * listed pages that are not official, so they stand apart from OFFICIAL_LINKS and the page says whose store it is.
+ */
+const qooApp = (id: number) => link(`https://m-apps.qoo-app.com/app/${id}`, "QooApp")
+export const OUTSIDE_STORE: Partial<Record<LinkMarket, ListedLink>> = {
+  TH: qooApp(18590),
+  TW: qooApp(5759),
+  ID: qooApp(8876),
+}
+
 /** Needs every reader has, whose place says so when no official page of the market covers one. */
 export const MAIN_NEEDS = ["download", "topUp", "redeem", "support"] as const satisfies readonly LinkNeed[]
 
-/** Every listed page once, whatever the market or the need. */
-export function allOfficialLinks() {
-  const links = LINK_MARKETS.flatMap((market) => LINK_NEEDS.flatMap((need) => OFFICIAL_LINKS[market][need] ?? []))
-  return [...new Map(links.map((official) => [official.url, official])).values()]
+/** Every page the check opens, once each: the official ones of every market and need, then the outside store's. */
+export function allListedLinks() {
+  const official = LINK_MARKETS.flatMap((market) => LINK_NEEDS.flatMap((need) => OFFICIAL_LINKS[market][need] ?? []))
+  const links = [...official, ...Object.values(OUTSIDE_STORE)]
+  return [...new Map(links.map((listed) => [listed.url, listed])).values()]
 }
 
 const marketOf = (value: string | null | undefined) => LINK_MARKETS.find((market) => market === value?.toUpperCase())
@@ -183,7 +195,7 @@ export interface OfficialLinksStatus {
 }
 
 /** A link as the page shows it: the day it last opened, or since when it has not. */
-export function linkStanding(official: OfficialLink, status: OfficialLinksStatus | undefined) {
+export function linkStanding(official: ListedLink, status: OfficialLinksStatus | undefined) {
   const known = status?.links[official.url]
   if (known?.failing?.broken) return { broken: true, day: known.failing.since } as const
   const openedOn = known && known.openedOn > official.openedOn ? known.openedOn : official.openedOn
@@ -191,7 +203,7 @@ export function linkStanding(official: OfficialLink, status: OfficialLinksStatus
 }
 
 /** The address of a link as readers compare it: on a social network the account, elsewhere the owner's domain. */
-export function linkAddress(official: OfficialLink, need: LinkNeed) {
+export function linkAddress(official: ListedLink, need: LinkNeed) {
   const address = siteAddress(official.url)
   return need === "social" ? { before: "", own: address.path.replace(/^\/|\/$/g, ""), after: "" } : address.parts
 }

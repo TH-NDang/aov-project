@@ -1,11 +1,11 @@
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { linkStanding, type OfficialLink, type OfficialLinksStatus } from "../../lib/official-links"
+import { linkStanding, type ListedLink, type OfficialLinksStatus } from "../../lib/official-links"
 import "./checked-day.css"
 
 /** The day a link was last seen to open; for a group, the earliest of its links that still do. */
-export function CheckedDay({ links, status }: { links: readonly OfficialLink[]; status?: OfficialLinksStatus }) {
+export function CheckedDay({ links, status }: { links: readonly ListedLink[]; status?: OfficialLinksStatus }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
   const [oldest] = links

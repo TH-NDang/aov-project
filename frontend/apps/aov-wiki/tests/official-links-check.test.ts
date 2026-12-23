@@ -1,9 +1,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { brokenLinks, checkOfficialLinks, nextStatus, visit } from "../scripts/official-links-check.mts"
-import { allOfficialLinks, type OfficialLink } from "../src/lib/official-links.ts"
+import { allListedLinks, type ListedLink } from "../src/lib/official-links.ts"
 
-const link: OfficialLink = { url: "https://game.example.vn/", name: ["Trang", "Page"], openedOn: "2026-12-23" }
+const link: ListedLink = { url: "https://game.example.vn/", name: ["Trang", "Page"], openedOn: "2026-12-23" }
 
 /** A fetch that answers with this status, from this address when the page moved. */
 const answering = (status: number, url = link.url) =>
@@ -84,7 +84,7 @@ test("a run in which nothing opens changes nothing", async () => {
 })
 
 test("the report has a line for each broken page of the list and none for the others", () => {
-  const [first, second] = allOfficialLinks()
+  const [first, second] = allListedLinks()
   const status = {
     checkedAt: "2026-12-30T01:00:00Z",
     links: {

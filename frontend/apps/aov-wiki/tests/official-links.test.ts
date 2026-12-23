@@ -1,17 +1,18 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
-  allOfficialLinks,
+  allListedLinks,
   linkAddress,
   linkMarket,
   linkStanding,
   OFFICIAL_LINKS,
   LINK_MARKETS,
-  type OfficialLink,
+  OUTSIDE_STORE,
+  type ListedLink,
 } from "../src/lib/official-links.ts"
 import { registeredDomain, siteAddress } from "../src/lib/site-address.ts"
 
-const link: OfficialLink = {
+const link: ListedLink = {
   url: "https://giftcode.example.vn/",
   name: ["Nhận mã", "Redeem"],
   openedOn: "2026-12-23",
@@ -25,15 +26,25 @@ test("every market has its app stores, top-up, support, news, social accounts an
 })
 
 test("each page is listed over https, with a name in both languages", () => {
-  for (const { url, name } of allOfficialLinks()) {
+  for (const { url, name } of allListedLinks()) {
     assert.equal(new URL(url).protocol, "https:", url)
     assert.ok(name[0] && name[1], url)
   }
 })
 
 test("a page two markets share is checked once", () => {
-  const urls = allOfficialLinks().map(({ url }) => url)
+  const urls = allListedLinks().map(({ url }) => url)
   assert.equal(urls.filter((url) => url === "https://mctn.lienquan.garena.vn/").length, 1)
+})
+
+test("the outside store is listed apart from the official pages, for other markets than Vietnam, and is checked too", () => {
+  assert.deepEqual(Object.keys(OUTSIDE_STORE).sort(), ["ID", "TH", "TW"])
+  const official = JSON.stringify(OFFICIAL_LINKS)
+  const checked = allListedLinks()
+  for (const store of Object.values(OUTSIDE_STORE)) {
+    assert.ok(!official.includes(store.url), store.url)
+    assert.ok(checked.includes(store), store.url)
+  }
 })
 
 test("the registered domain leaves out subdomains and keeps a country's second level", () => {
@@ -53,7 +64,7 @@ test("an address is split around the domain, without www, the query and the last
 })
 
 test("a social account stands out by its own name, since the network's domain says nothing about it", () => {
-  const account: OfficialLink = { ...link, url: "https://www.facebook.com/AoVTW/" }
+  const account: ListedLink = { ...link, url: "https://www.facebook.com/AoVTW/" }
   assert.equal(linkAddress(account, "social").own, "AoVTW")
   assert.equal(linkAddress(account, "esports").own, "facebook.com")
 })

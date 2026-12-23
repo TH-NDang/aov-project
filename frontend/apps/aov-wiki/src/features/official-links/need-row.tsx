@@ -1,14 +1,14 @@
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiText } from "../../context/wiki-context"
-import { NEED_NAMES, type OfficialLink, type OfficialLinksStatus } from "../../lib/official-links"
+import { NEED_NAMES, type ListedLink, type OfficialLinksStatus } from "../../lib/official-links"
 import { CheckedDay } from "./checked-day"
 import { LinkAddress } from "./link-address"
 import { NEED_ICONS, type MainNeed } from "./need-tile"
-import { OfficialAnchor } from "./official-anchor"
+import { ListedAnchor } from "./listed-anchor"
 import "./need-row.css"
 
 interface NeedProps {
-  links?: readonly OfficialLink[]
+  links?: readonly ListedLink[]
   status?: OfficialLinksStatus
 }
 
@@ -24,10 +24,10 @@ export function StoreButtons({ links = [], status }: NeedProps) {
       <ul>
         {links.map((link) => (
           <li key={link.url}>
-            <OfficialAnchor link={link} status={status} className="wiki-links-store" brief>
+            <ListedAnchor link={link} status={status} className="wiki-links-store" brief>
               <WikiIcon name={NEED_ICONS.download} size={18} />
               {text(...link.name)}
-            </OfficialAnchor>
+            </ListedAnchor>
           </li>
         ))}
       </ul>
@@ -55,7 +55,7 @@ export function NeedRow({ need, links = [], status }: NeedProps & { need: MainNe
     )
   return links.map((link, index) => (
     <li key={link.url}>
-      <OfficialAnchor link={link} status={status} className="wiki-need-row">
+      <ListedAnchor link={link} status={status} className="wiki-need-row">
         {index === 0 && <WikiIcon name={NEED_ICONS[need]} size={22} />}
         <div>
           <div className="wiki-need-row-line">
@@ -66,7 +66,7 @@ export function NeedRow({ need, links = [], status }: NeedProps & { need: MainNe
           {index === 0 && <span className="wiki-need-row-name">{text(...link.name)}</span>}
           <LinkAddress link={link} need={need} />
         </div>
-      </OfficialAnchor>
+      </ListedAnchor>
     </li>
   ))
 }

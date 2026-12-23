@@ -9,6 +9,7 @@ import { CatalogHeading } from "../../layout/catalog-heading"
 import { LINK_MARKETS, linkMarket, MAIN_NEEDS, OFFICIAL_LINKS, officialLinksPath } from "../../lib/official-links"
 import { officialLinksMeta } from "../../lib/seo/page-meta"
 import { usePageHead } from "../../lib/seo/use-page-head"
+import { FromVietnam } from "./from-vietnam"
 import { LinkList } from "./link-list"
 import { NeedRow, StoreButtons } from "./need-row"
 import { NeedTile } from "./need-tile"
@@ -57,6 +58,7 @@ export function OfficialLinksPage() {
           <>
             {markets}
             <StoreButtons links={links.download} status={status} />
+            <FromVietnam market={market} status={status} />
             <ul className="wiki-links-rows">
               {MAIN_NEEDS.filter((need) => need !== "download").map((need) => (
                 <NeedRow key={need} need={need} links={links[need]} status={status} />
@@ -64,11 +66,14 @@ export function OfficialLinksPage() {
             </ul>
           </>
         ) : (
-          <ul className="wiki-links-tiles">
-            {MAIN_NEEDS.map((need) => (
-              <NeedTile key={need} need={need} links={links[need]} status={status} />
-            ))}
-          </ul>
+          <>
+            <ul className="wiki-links-tiles">
+              {MAIN_NEEDS.map((need) => (
+                <NeedTile key={need} need={need} links={links[need]} status={status} />
+              ))}
+            </ul>
+            <FromVietnam market={market} status={status} />
+          </>
         )}
         <SocialAccounts links={links.social} status={status} />
         <div className="wiki-links-reading">

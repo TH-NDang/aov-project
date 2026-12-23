@@ -15,6 +15,13 @@
 - Chỉ tìm thấy một máy chủ thử nghiệm, do Garena Việt Nam mở (`mctn.lienquan.garena.vn`). Trang thử nghiệm của Đài Loan
   dẫn người chơi tới đó, và Thái Lan đăng ghi chú thử nghiệm trong mục Patch Note. Nên khu vực nào cũng có mục Máy chủ
   thử nghiệm (chủ dự án, 23/12/2026); ở Thái Lan và Indonesia, link ghi rõ đó là máy chủ của Việt Nam.
+- **QooApp là ngoại lệ duy nhất** (chủ dự án, 23/12/2026): máy Android ở Việt Nam tải bản Thái Lan, Đài Loan, Indonesia qua
+  kho này. QooApp không phải của Garena, nên ba link nằm riêng trong `OUTSIDE_STORE`, không trộn vào `OFFICIAL_LINKS`, và
+  trang nói rõ đó là kho bên thứ ba. Mỗi số trong link đã được so với mã gói của game (`com.garena.game.kgth`, `kgtw`,
+  `kgid`). Không có bản QooApp cho iPhone.
+- Lưu ý VPN chỉ có ở Đài Loan: từ mạng Việt Nam, game dừng ở 89% khi tải, bật VPN thì vào được sảnh (thử trên điện thoại
+  ngày 23/12/2026). Vào sảnh rồi tắt được VPN là kinh nghiệm của chủ dự án. Thái Lan và Indonesia chưa thử nên trang không
+  nói gì.
 - Thêm một link: thêm dòng `link(url, tên tiếng Việt, tên tiếng Anh, ngày mở)`; ngày mặc định là ngày của cả danh sách.
 
 Những trang đã xem và không đưa vào (23/12/2026):
@@ -34,6 +41,8 @@ Những trang đã xem và không đưa vào (23/12/2026):
   biệt trang thật với trang giả. Với mạng xã hội thì tên tài khoản được viết sáng.
 - Máy tính: bốn ô việc chính, một hàng tài khoản mạng xã hội, rồi ba danh sách để đọc. Điện thoại: hai nút cửa hàng, các
   việc còn lại là một nhóm dòng bấm được, mạng xã hội là hàng nút biểu tượng.
+- Ghi chú "Tải từ Việt Nam" nằm ngay dưới các việc chính (điện thoại: ngay dưới hai nút cửa hàng), viền nét đứt và không
+  có nền để không lẫn với trang chính thức. Khu vực Việt Nam không có ghi chú này.
 - Ngày cạnh dấu ✓ là ngày gần nhất trang đó còn mở được; ô có nhiều link ghi ngày cũ nhất trong nhóm.
 
 ## Kiểm tra mỗi ngày
