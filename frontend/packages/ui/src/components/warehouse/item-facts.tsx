@@ -13,7 +13,9 @@ import {
   type ItemTextContent,
   type ItemTextStat,
 } from "@aov/ui/lib/item-description"
+import { statShifts } from "@aov/ui/lib/stat-shifts"
 import { ItemStatIcon } from "./item-stat-icons"
+import { ShiftedFigure, ShiftedName } from "./shifted"
 import { useWarehouseText } from "./warehouse-view"
 
 function StatArt({ stat, size }: { stat: Pick<ItemTextStat, "key">; size: number }) {
@@ -53,27 +55,35 @@ function UniqueTag() {
   return <PassiveTag>{t("Duy nhất", "Unique")}</PassiveTag>
 }
 
+/** The same stat in two versions of an item: a flat amount and a percentage of one stat are lines of their own. */
+const statLine = (stat: ItemTextStat) => `${stat.key ?? stat.label}${stat.percent ? "%" : ""}`
+
 /** Every stat with its icon and value, one to a row so numbers line up for comparison. */
 export function ItemStatList({
   stats,
+  before,
 }: {
   stats: ItemTextStat[]
+  /** The stats of the version compared with, whose figures then stand struck beside those that changed. */
+  before?: ItemTextStat[]
   /** @deprecated Stats are written as the game writes them, so the locale no longer changes them. */
   locale?: string
 }) {
   return (
     <dl className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-5">
-      {stats.map((stat, index) => (
+      {statShifts(stats, before, statLine).map((line, index) => (
         <div key={index} className="flex min-w-0 items-center gap-2 border-b py-1.5">
-          <StatArt stat={stat} size={22} />
+          <StatArt stat={line.stat} size={22} />
           <dt className="min-w-0 flex-1 text-sm">
             <span className="flex flex-wrap items-center gap-x-1.5">
-              {stat.label}
-              {stat.unique && <UniqueTag />}
+              <ShiftedName line={line}>{line.stat.label}</ShiftedName>
+              {line.stat.unique && <UniqueTag />}
             </span>
-            {stat.note && <span className="type-meta block">{stat.note}</span>}
+            {line.stat.note && <span className="type-meta block">{line.stat.note}</span>}
           </dt>
-          <dd className="text-sm font-semibold tabular-nums">{formatItemStatValue(stat)}</dd>
+          <dd className="text-sm font-semibold tabular-nums">
+            <ShiftedFigure line={line} format={formatItemStatValue} />
+          </dd>
         </div>
       ))}
     </dl>
