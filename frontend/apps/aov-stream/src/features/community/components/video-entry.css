@@ -1,0 +1,71 @@
+/* A video on its own in the feed: its picture at the left, its words beside it. */
+.ve {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 268px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.ve-picture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-raised);
+}
+.ve-picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ve-words {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+.ve-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 21px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.ve-title > a {
+  color: var(--hub-text);
+}
+.ve-title > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ve-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.ve-subject {
+  min-width: 0;
+}
+
+/* On a phone the picture runs across the screen, its words under it. */
+@media (max-width: 899.98px) {
+  .ve {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .ve-picture {
+    margin-inline: calc(-1 * var(--hub-gutter));
+    border-radius: 0;
+  }
+  .ve-title {
+    font-size: 16px;
+    line-height: 23px;
+  }
+}

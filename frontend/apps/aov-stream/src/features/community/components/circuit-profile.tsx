@@ -119,7 +119,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
         aside={<Holder views={views} name={content.name} />}
         actions={
           <>
-            <PageFollowButton profile={profile} />
+            <PageFollowButton id={profile.id} name={content.name} />
             {!compact && <ProfileOptions profile={profile} />}
           </>
         }

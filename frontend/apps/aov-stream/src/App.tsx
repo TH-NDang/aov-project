@@ -39,6 +39,9 @@ const pages = {
   player: pageFile(() => import("./features/tournaments/pages/player-page"), "PlayerPage"),
   person: pageFile(() => import("./features/tournaments/pages/person-page"), "PersonPage"),
   people: pageFile(() => import("./features/tournaments/pages/people-page"), "PeoplePage"),
+  video: pageFile(() => import("./features/community/pages/video-page"), "VideoPage"),
+  shorts: pageFile(() => import("./features/community/pages/shorts-page"), "ShortsPage"),
+  pages: pageFile(() => import("./features/community/pages/pages-page"), "PagesPage"),
   creators: pageFile(() => import("./features/community/pages/creators-page"), "CreatorsPage"),
   credits: pageFile(() => import("./features/tournaments/pages/credits-page"), "CreditsPage"),
 }
@@ -58,6 +61,9 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
   ["/people/:id", pages.person],
   ["/credits", pages.credits],
   ["/games/:id", pages.game],
+  ["/videos/:id", pages.video],
+  ["/shorts/:id", pages.shorts],
+  ["/pages", pages.pages],
   ["/pages/:code", pages.profile],
   ["/members/:id", pages.member],
   ["/posts/:id", pages.post],
@@ -66,8 +72,17 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
   ["/invitations", pages.invitation],
 ]
 
-/** The pages most opened from the feed and from each other: tournaments, matches and profiles. */
-const WARM = [pages.directory, pages.competition, pages.match, pages.profile, pages.team, pages.people]
+/** The pages most opened from the feed and from each other: videos, tournaments, matches and profiles. */
+const WARM = [
+  pages.video,
+  pages.shorts,
+  pages.directory,
+  pages.competition,
+  pages.match,
+  pages.profile,
+  pages.team,
+  pages.people,
+]
 
 /**
  * The skeleton of each kind of page, and the bar a phone shows over the ones that stand on their own, with the page
@@ -81,6 +96,8 @@ const SHAPES: readonly (readonly [string, PageShape, [string, string]?, string?]
   ["/players/:id", "profile", ["Tuyển thủ", "Player"], peopleListPath("PLAYER")],
   ["/people/:id", "profile", ["Nhân sự", "Staff"], peopleListPath("PERSON")],
   ["/pages/:code", "profile", ["Trang", "Page"]],
+  ["/pages", "page", ["Trang", "Pages"]],
+  ["/videos/:id", "page", ["Bảng tin", "Feed"]],
 ]
 
 export default function App() {
@@ -128,7 +145,6 @@ function PageRoutes({ location }: { location: Location }) {
       ))}
       <Route path="/games" element={<GamesRedirect />} />
       <Route path="/explore" element={<ExploreRedirect />} />
-      <Route path="/pages" element={<ExploreRedirect />} />
       <Route path="/auth/callback" element={<CommunityLoginCallback />} />
       <Route path="*" element={<StreamNotFound />} />
     </Routes>
@@ -148,7 +164,7 @@ function GamesRedirect() {
   return <Navigate to={to} replace />
 }
 
-/** The Explore page is gone: its search opens in the bar, its lists live under Tournaments and on the feed. */
+/** The Explore page is gone: its search opens in the bar, its lists live under their own places. */
 function ExploreRedirect() {
   const [params] = useSearchParams()
   const { to, search } = exploreTarget(params)

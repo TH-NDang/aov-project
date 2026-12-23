@@ -1,0 +1,77 @@
+/* What several voices talk about: rows in the side column, chips in a row where there is none. */
+.ft-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ft-topic {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-text);
+  font-size: 14px;
+  line-height: 20px;
+}
+.ft-topic > strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ft-topic > small {
+  flex: none;
+  margin-left: auto;
+  color: var(--hub-muted);
+  font-size: 12px;
+}
+.ft-list .ft-topic {
+  margin-inline: -8px;
+  padding: 6px 8px;
+  border-radius: var(--hub-radius-sm);
+}
+.ft-list .ft-topic:hover {
+  background: var(--hub-hover);
+}
+
+.ft-row {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+.ft-row > h2 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.ft-row > ul {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--hub-gutter));
+  padding: 0 var(--hub-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  list-style: none;
+}
+.ft-row .ft-topic {
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px 0 6px;
+  border-radius: 12px;
+  background: var(--hub-surface);
+  white-space: nowrap;
+}
+.ft-row .ft-topic:hover {
+  background: var(--hub-hover);
+}
+/* The side column has them where it shows (stream.css). */
+@media (min-width: 1100px) {
+  .ft-row {
+    display: none;
+  }
+}

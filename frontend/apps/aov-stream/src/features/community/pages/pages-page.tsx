@@ -1,21 +1,24 @@
-import { Link } from "react-router"
+import { Link, Navigate, useSearchParams } from "react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import type { CommunityProfile } from "@aov/community-contracts"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { SocialPlatformIcon } from "@aov/ui/components/social-platform-icon"
-import { useSignedInAction } from "../../../components/community-signin"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { followersLabel, regionKey, regionName } from "../../../components/community-ui"
 import { OfficialName } from "../../../components/official-name"
 import { ProfileMark } from "../../../components/page-mark"
 import { RegionMark } from "../../../components/region-mark"
+import { PageBar } from "../../../components/page-bar"
+import { StreamHead } from "../../../components/stream-head"
 import { StreamIcon } from "../../../components/stream-icon"
-import { Tip } from "../../../components/stream-tip"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { useFollowedIds, useFollowPage } from "../../../lib/community-queries"
-import { CREATORS_PATH } from "../../../lib/people-lists"
+import { StreamShell } from "../../../components/stream-shell"
+import { CREATORS_PATH, exploreTarget } from "../../../lib/people-lists"
 import { usePagePictures } from "../../../lib/page-pictures"
 import { PAGE_SCOPES, pageListQuery, type PageScope } from "../../../lib/search-queries"
-import "./feed-pages.css"
+import { FollowChip } from "../components/follow-chip"
+import "../components/community.css"
+import "./pages-page.css"
 
 /** Every page of one scope, read whole: they are few (organizations, circuits, a few dozen creators). */
 function useAllPages(scope: PageScope) {
@@ -24,10 +27,39 @@ function useAllPages(scope: PageScope) {
 }
 
 /**
- * The pages the feed's posts come from, to follow: who organizes and the circuits, organizations on their cover and
- * circuits as their mark. The creators have their own list, which this one points to.
+ * The pages to follow, a list of its own at `/pages`: who organizes and the circuits. An address that asks for another
+ * list, as the old directory's did, goes to that list.
  */
-export function FeedPages() {
+export function PagesPage() {
+  const { text } = useStreamLocale()
+  const compact = usePageLayout() === "compact"
+  const [params] = useSearchParams()
+  if (params.size) {
+    const { to, search } = exploreTarget(params)
+    return <Navigate to={to} state={search ? { search } : undefined} replace />
+  }
+  return (
+    <StreamShell bar={compact && <PageBar title={text("Trang", "Pages")} />}>
+      <StreamHead
+        title={text("Trang để theo dõi — AOV Stream", "Pages to follow — AOV Stream")}
+        description={text(
+          "Các tổ chức, hệ thống giải và nhà sáng tạo Liên Quân Mobile để theo dõi trên AOV Stream.",
+          "Arena of Valor organizations, tournament circuits and creators to follow on AOV Stream.",
+        )}
+      />
+      <div className="cp-container">
+        <h1 className={compact ? "sr-only" : "fp-name"}>{text("Trang để theo dõi", "Pages to follow")}</h1>
+        <PageLists />
+      </div>
+    </StreamShell>
+  )
+}
+
+/**
+ * The pages by kind, each drawn its own way: organizations on their cover, circuits as their mark. The creators have
+ * their own list, which this one points to.
+ */
+function PageLists() {
   const { text } = useStreamLocale()
   const organizations = useAllPages(PAGE_SCOPES[0]!)
   const circuits = useAllPages(PAGE_SCOPES[1]!)
@@ -71,45 +103,6 @@ export function FeedPages() {
       )}
     </div>
   )
-}
-
-/** Follow or stop following; a visitor is asked to sign in first. */
-export function FollowChip({
-  profile,
-  compact = false,
-  overPicture = false,
-}: {
-  profile: CommunityProfile
-  compact?: boolean
-  overPicture?: boolean
-}) {
-  const { text } = useStreamLocale()
-  const following = useFollowedIds()
-  const follow = useFollowPage()
-  const signedIn = useSignedInAction()
-  const name = profile.content?.name || profile.code
-  const followed = following?.has(profile.id) ?? false
-  const state = followed ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")
-  const button = (
-    <button
-      type="button"
-      className={`cp-follow-chip${followed ? "" : " cp-follow-primary"}${compact ? " cp-follow-icon" : ""}`}
-      data-over-picture={overPicture || undefined}
-      aria-pressed={followed}
-      aria-label={text(`Theo dõi ${name}`, `Follow ${name}`)}
-      disabled={follow.isPending}
-      onClick={() =>
-        signedIn(text("Đăng nhập để theo dõi trang.", "Sign in to follow pages."), () =>
-          follow.mutate({ pageId: profile.id, following: !followed }),
-        )
-      }
-    >
-      <StreamIcon name={followed ? "check" : "plus"} size={14} />
-      {!compact && <span className="cp-follow-label">{state}</span>}
-    </button>
-  )
-  // A bare sign says in words what it does when pointed at.
-  return compact ? <Tip label={state}>{button}</Tip> : button
 }
 
 function Where({ profile }: { profile: CommunityProfile }) {

@@ -31,10 +31,14 @@ export const communityKeys = {
   pagePostCount: (pageId: string, kind?: "VIDEO") =>
     (kind ? ["page-post-count", pageId, kind] : ["page-post-count", pageId]) as readonly unknown[],
   feedAll: ["community-feed"] as const,
-  feed: (following: boolean, kind: string | undefined, revision: number, about?: string) =>
-    ["community-feed", following, kind, revision, about ?? null] as const,
+  feed: (revision: number, about?: string) => ["community-feed", revision, about ?? null] as const,
   /** The newest posts about one subject (`kind:id`), as a subject's page shows them. */
   postsAbout: (about: string, size: number) => ["community-feed", "about", about, size] as const,
+  feedVideos: (form: string, about?: string) => ["feed-videos", form, about ?? null] as const,
+  feedVideo: (videoId: string) => ["feed-video", videoId] as const,
+  videosAfter: (videoId: string) => ["feed-video", videoId, "next"] as const,
+  activePages: ["feed-pages"] as const,
+  feedTopics: ["feed-topics"] as const,
   commentAll: ["post-comments"] as const,
   comments: (postId: string) => ["post-comments", postId] as const,
   communityMemberAll: ["community-member"] as const,
@@ -50,8 +54,6 @@ export const communityKeys = {
   memberLikes: (memberId: string, revision: number) => ["member-likes", memberId, revision] as const,
   postAll: ["community-post"] as const,
   post: (postId: string, revision: number) => ["community-post", postId, revision] as const,
-  competitionPage: (filter: Query, page: number, size: number) =>
-    ["published-competitions", filter, page, size] as const,
   competitionFeed: (filter: Query, size: number) => ["published-competitions", "feed", filter, size] as const,
   managedPages: (revision: number) => ["managed-pages", revision] as const,
   claims: (revision: number) => ["my-claims", revision] as const,

@@ -51,12 +51,15 @@ export const pageRoleOf = (profile: { kind: string; content?: { personRoles?: Pe
   return roles.find((role) => role !== "CREATOR") ?? roles[0] ?? null
 }
 
-/** The feed's tab of pages to follow: organizations and circuits. */
-export const FEED_PAGES_PATH = "/?tab=pages"
+/** Whether an address belongs to the feed: the pages it comes from, their posts and members, and its videos. */
+export const inFeedPlace = (path: string) => path === "/" || /^\/(pages|posts|members|videos|shorts)(\/|$)/.test(path)
+
+/** The list of pages to follow, under the feed: organizations and circuits. */
+export const FEED_PAGES_PATH = "/pages"
 
 /**
  * Where a page's kind is listed: teams, players, competition staff and creators in the place of the scene's people,
- * circuits under Tournaments and organizations on the feed's tab of pages.
+ * circuits under Tournaments and organizations on the list of pages to follow.
  */
 export function profileListPath(profile: Pick<CommunityProfile, "kind" | "content">) {
   if (profile.kind === "TEAM" || profile.kind === "PLAYER") return peopleListPath(profile.kind)
@@ -68,7 +71,7 @@ export function profileListPath(profile: Pick<CommunityProfile, "kind" | "conten
 /**
  * Where an address of the old Explore page (or of the directory before it) leads now: a search opens the bar's
  * search with its words (`search`), a kind of team, player or staff its list, creators theirs, and the rest the pages
- * to follow on the feed.
+ * to follow.
  */
 export function exploreTarget(params: URLSearchParams): { to: string; search?: string } {
   const q = params.get("q")?.trim() || ""

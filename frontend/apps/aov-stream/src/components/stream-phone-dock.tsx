@@ -4,7 +4,7 @@ import { PhoneDock, tapLitPlace } from "@aov/ui/components/phone-dock"
 import { GameIcon, type GameIconName } from "@aov/ui/components/game-icons"
 import { useUnreadCount } from "../lib/community-queries"
 import { useCommunitySession } from "../lib/stream-auth"
-import { CREATORS_PATH, inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
+import { CREATORS_PATH, inFeedPlace, inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
 import { useOwnProfile } from "../lib/profile-api"
 import { CommunitySessionButton } from "./community-session"
 import { StreamIcon } from "./stream-icon"
@@ -29,7 +29,7 @@ const PLACES: Place[] = [
     label: "Bảng tin",
     english: "Feed",
     icon: "newspaper",
-    here: (path) => path === "/" || /^\/(pages|posts|members)\//.test(path),
+    here: inFeedPlace,
   },
   {
     to: "/competitions",

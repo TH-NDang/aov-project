@@ -1,0 +1,88 @@
+/* The pages that posted lately: round pictures in a row that slides sideways, a ring around the new ones. */
+.ap {
+  min-width: 0;
+}
+.ap > ul {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  list-style: none;
+}
+.ap > ul::-webkit-scrollbar {
+  display: none;
+}
+.ap-page {
+  position: relative;
+  display: grid;
+  width: 76px;
+  justify-items: center;
+  gap: 6px;
+  color: var(--hub-text);
+}
+.ap-ring {
+  position: relative;
+  display: grid;
+  padding: 3px;
+  border: 2px solid var(--hub-border);
+  border-radius: 50%;
+}
+.ap-ring[data-fresh] {
+  border-color: var(--hub-text);
+}
+.ap-picture {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.ap-picture[data-all] {
+  background: var(--hub-raised);
+}
+/* The tick of an official channel on the ring's edge, cut out of it by the page's ground. */
+.ap-tick {
+  position: absolute;
+  right: -3px;
+  bottom: -1px;
+  display: grid;
+  border: 2px solid var(--hub-bg);
+  border-radius: 50%;
+  background: var(--hub-bg);
+}
+.ap-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  line-height: 15px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ap-page:hover .ap-name {
+  color: var(--hub-text);
+}
+
+/* Without a thumb to slide the row, the way to every page stays at its end, over the pages that pass under it. */
+@media (min-width: 900px) {
+  .ap > ul > :last-child {
+    position: sticky;
+    z-index: 1;
+    right: 0;
+    background: var(--hub-bg);
+  }
+}
+/* On a phone the row runs to the screen's edges. */
+@media (max-width: 899.98px) {
+  .ap > ul {
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: calc(var(--hub-gutter) - 8px);
+  }
+}

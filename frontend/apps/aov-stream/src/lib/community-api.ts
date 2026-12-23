@@ -1,4 +1,5 @@
 import type {
+  ActivePage,
   CommunityComment,
   CommunityMember,
   CommunityNotification,
@@ -8,6 +9,8 @@ import type {
   CommunityProfile,
   CompetitionView,
   FeedPost,
+  FeedTopic,
+  FeedVideo,
   FollowKind,
   FollowState,
   FollowedEntity,
@@ -52,6 +55,16 @@ export const communityApi = {
   livePages: (size: number) => communityRequest<PageSlice<CommunityProfile>>(list("/live", { size: String(size) })),
   posts: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/posts", query)),
   feed: (query: Query) => communityRequest<PageSlice<FeedPost>>(list("/me/feed", query)),
+  /** The videos of the feed (ADR-073): `form` and, for those about one subject, `about`. */
+  feedVideos: (query: Query) => communityRequest<PageSlice<FeedVideo>>(list("/feed/videos", query)),
+  feedVideo: (videoId: string) => communityRequest<FeedVideo>(`/feed/videos/${id(videoId)}`),
+  /** The videos to watch after one: of its show, about its hero, of its channel, then the newest. */
+  videosAfter: (videoId: string, size: number) =>
+    communityRequest<{ items: FeedVideo[] }>(list(`/feed/videos/${id(videoId)}/next`, { size: String(size) })),
+  /** The pages that posted or published a video lately. */
+  activePages: () => communityRequest<{ items: ActivePage[] }>("/feed/pages"),
+  /** The heroes several voices talk about this week. */
+  feedTopics: () => communityRequest<{ items: FeedTopic[] }>("/feed/topics"),
   pagePosts: (pageId: string, query: Query, { manage, personal }: { manage: boolean; personal: boolean }) =>
     communityRequest<PageSlice<CommunityPost>>(
       list(`${manage || personal ? "/me" : ""}/pages/${pageId}/${personal ? "feed" : "posts"}`, query),

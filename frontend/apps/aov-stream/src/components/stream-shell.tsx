@@ -18,7 +18,7 @@ import { useCommunitySession } from "../lib/stream-auth"
 import { MusicButton } from "./music-button"
 import { MUSIC_SHOWN } from "../lib/music-switch"
 import { SignInDialog } from "./community-signin"
-import { CREATORS_PATH, inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
+import { CREATORS_PATH, inFeedPlace, inPeoplePlace, lastPeopleList, PEOPLE_PLACE_NAME } from "../lib/people-lists"
 
 /** Stands for the people's place in the list below; the link opens the list the reader saw last. */
 const PEOPLE_PLACE_PATH = CREATORS_PATH
@@ -44,8 +44,7 @@ const destinations: Destination[] = [
     label: "Bảng tin",
     english: "Feed",
     icon: "newspaper",
-    // The pages the feed comes from, their posts and members belong to it.
-    active: (path) => path === "/" || /^\/(pages|posts|members)\//.test(path),
+    active: inFeedPlace,
   },
   {
     to: "/competitions",

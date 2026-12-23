@@ -1,4 +1,11 @@
-/* The pages to follow, under the feed's tabs: each kind drawn its own way. */
+/* The pages to follow: each kind drawn its own way. */
+.fp-name {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+}
 .fp {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -51,8 +58,13 @@
   background: var(--hub-surface);
   transition: border-color 140ms;
 }
+/* The link of a card is only its name; what the pointer over it changes is handed down to the rest of the card. */
 .fp-org:has(a:hover) {
+  --fp-cover-zoom: 1.04;
   border-color: var(--hub-accent-border);
+}
+:is(.fp-org, .fp-circuit):has(a:hover) {
+  --fp-name-line: underline;
 }
 .fp-org-cover {
   margin: 0 -12px;
@@ -63,12 +75,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(var(--fp-cover-zoom, 1));
   transition: transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.fp-org:has(a:hover) .fp-org-cover > img {
-  transform: scale(1.04);
-}
+/* Positioned, so it stays over the cover, whose picture is a layer of its own. */
 .fp-org-mark {
+  position: relative;
   display: grid;
   justify-self: start;
   margin-top: -30px;
@@ -100,7 +112,9 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 19px;
+  text-decoration: var(--fp-name-line, none);
   text-overflow: ellipsis;
+  text-underline-offset: 3px;
   white-space: nowrap;
 }
 /* The whole card opens the page; the follow button stands above that. */
@@ -109,11 +123,6 @@
   content: "";
   position: absolute;
   inset: 0;
-}
-.fp :is(.fp-org, .fp-circuit):has(a:hover) a {
-  color: var(--hub-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* Circuits: their mark on a soft plate, the name beside it, three across. */

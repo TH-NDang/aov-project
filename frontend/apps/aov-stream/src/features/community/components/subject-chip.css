@@ -14,12 +14,6 @@
   white-space: nowrap;
 }
 
-/* At the head of a list about the subject. */
-.ps-subject[data-large] {
-  height: 32px;
-  font-size: 13px;
-}
-
 /* A chip that opens what it names lights up under the pointer. */
 a:hover > .ps-subject,
 a:focus-visible > .ps-subject {
@@ -36,12 +30,15 @@ a:focus-visible > .ps-subject {
   display: grid;
   flex: none;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: var(--ps-subject-size, 20px);
+  height: var(--ps-subject-size, 20px);
   overflow: hidden;
   border-radius: 50%;
   background: var(--hub-surface);
   color: var(--hub-muted);
+}
+.ps-subject-mark[data-tile] {
+  border-radius: calc(var(--ps-subject-size) * 0.22);
 }
 
 .ps-subject-mark > img {

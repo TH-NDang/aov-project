@@ -24,7 +24,7 @@ import {
   useCreators,
   type Creator,
 } from "../components/creator-shelf"
-import { FollowChip } from "../components/feed-pages"
+import { FollowChip } from "../components/follow-chip"
 import { compactCount } from "../model/channel-model"
 import "../components/community.css"
 import "./creators-page.css"

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CommunityProfile, PersonRole } from "@aov/community-contracts"
-import { exploreTarget, FEED_PAGES_PATH, pageRoleOf, profileListPath } from "../src/lib/people-lists.ts"
+import { exploreTarget, FEED_PAGES_PATH, inFeedPlace, pageRoleOf, profileListPath } from "../src/lib/people-lists.ts"
 
 const at = (query: string) => exploreTarget(new URLSearchParams(query))
 const page = (kind: CommunityProfile["kind"], personRoles?: PersonRole[]) =>
@@ -33,7 +33,7 @@ test("a person's page is known by a competition role before content creation", (
   assert.equal(pageRoleOf(page("TEAM", ["COACH"])), null)
 })
 
-test("a page sits under the list of its kind: people and creators in their place, organizations on the feed", () => {
+test("a page sits under the list of its kind: people and creators in their place, organizations with the pages to follow", () => {
   assert.equal(profileListPath(page("TEAM")), "/teams")
   assert.equal(profileListPath(page("PLAYER")), "/players")
   assert.equal(profileListPath(page("PERSON", ["COACH"])), "/people")
@@ -41,4 +41,11 @@ test("a page sits under the list of its kind: people and creators in their place
   assert.equal(profileListPath(page("PERSON", ["CREATOR"])), "/creators")
   assert.equal(profileListPath(page("ORGANIZATION")), FEED_PAGES_PATH)
   assert.equal(profileListPath(page("CIRCUIT")), "/competitions")
+})
+
+test("the feed's place holds its pages, posts, members and videos, and nothing else", () => {
+  for (const path of ["/", "/pages", "/pages/garena", "/posts/1", "/members/1", "/videos/1", "/shorts/1"])
+    assert.equal(inFeedPlace(path), true, path)
+  for (const path of ["/creators", "/competitions/1", "/players", "/pagesx"])
+    assert.equal(inFeedPlace(path), false, path)
 })
