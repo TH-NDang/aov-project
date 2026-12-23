@@ -23,8 +23,8 @@
   "AOV Stream" dạng chữ thường, một dòng mô tả cắt bằng dấu ba chấm. Ứng dụng đang dùng có nền vàng nhạt và dấu tích;
   ứng dụng kia có mũi tên, sáng lên khi rê chuột. Chọn Stream mở frontend Stream trong cùng tab.
 - Giữa: ô tìm kiếm chung, cao 36px, rộng tối đa 420px, nằm giữa phần logo và phần tiện ích, hiện ở mọi bề rộng.
-- Phải: nút "Chia sẻ" tròn (`WikiShareButton`, cùng tấm chia sẻ như trên điện thoại, ADR-067), rồi một nút tài khoản
-  và cài đặt (`WikiUserMenu`, `src/components/wiki-user-menu.tsx`). Chủ dự án gộp nút thị
+- Phải: một nút tài khoản và cài đặt (`WikiUserMenu`, `src/components/wiki-user-menu.tsx`). Nút "Chia sẻ" không nằm
+  trên header (chủ dự án, 23/12/2026): nó đứng cạnh tên của thứ được chia sẻ, xem cuối mục điện thoại bên dưới. Chủ dự án gộp nút thị
   trường, ngôn ngữ với nút tài khoản ngày 29/11/2026: nút tròn có ảnh, chữ cái đầu của tên hoặc hình người khi chưa đăng
   nhập, cờ thị trường dữ liệu nhỏ ở góc dưới phải. Bảng rộng 340px, canh mép phải với nút, là một danh sách hàng theo
   kiểu thiết lập trong game (hai ảnh mẫu của chủ dự án): các nhóm có tiêu đề đậm 16px, ngăn bằng đường mảnh; mỗi hàng cao
@@ -101,10 +101,13 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   khuất (prop `centre`); các trang khác ghi tên trang, bỏ chữ "Thư viện" ở đầu. Đây là `h1` của trang, trừ trang một chế độ và trang một bản cập nhật: hai
   trang này tự có `h1` mang tên riêng, nên header chỉ ghi tên mục (`pageTitleIsHeading`). Kho trang bị ghi chung "Kho
   trang bị", bốn phần là dãy tab dính ngay dưới header.
-- Phải: tìm kiếm, mục lục và "⋯". Trang riêng chỉ có nút "Chia sẻ" (`WikiShareButton`,
-  `src/components/wiki-share-button.tsx`, ADR-067): tấm chia sẻ dùng chung của `@aov/ui` hiện thẻ xem trước đúng như
-  ứng dụng chat sẽ hiện, rồi "Chép liên kết", Facebook và "Ứng dụng khác" (khi trình duyệt có bảng chia sẻ); trên điện
-  thoại tấm mở từ đáy màn hình. Tài khoản và cài đặt ở lại "⋯" của các trang danh sách. Bấm tìm kiếm thì cả hàng thành ô nhập bo tròn (kính lúp bên trong, nút × khi đã gõ)
+- Phải: tìm kiếm, mục lục và "⋯" (tài khoản, cài đặt), ở mọi trang. Nút "Chia sẻ" (`WikiShareButton`,
+  `src/components/wiki-share-button.tsx`, ADR-067) nằm trong trang, cạnh tên của thứ được chia sẻ, cùng một chỗ trên máy
+  tính và điện thoại (chủ dự án, 23/12/2026): cuối dòng tên của trang danh sách (`CatalogHeading`, trên máy tính), cạnh
+  tên tướng trên ảnh (điện thoại chỉ có dấu, không chữ), cạnh tên chế độ, tên bản cập nhật và tên bản đồ; trang một món
+  trong kho, Build và trang xếp đội hình dùng nút trên thanh công cụ của chúng. Dấu là mũi tên viền kín như nút chia sẻ
+  của Facebook. Tấm chia sẻ dùng chung của `@aov/ui` hiện thẻ xem trước đúng như ứng dụng chat sẽ hiện, rồi "Chép liên
+  kết", Facebook và "Ứng dụng khác" (khi trình duyệt có bảng chia sẻ); trên điện thoại tấm mở từ đáy màn hình. Bấm tìm kiếm thì cả hàng thành ô nhập bo tròn (kính lúp bên trong, nút × khi đã gõ)
   và nút chữ "Hủy" ("Cancel") cao 40px ở bên phải, và bên dưới header mở một màn tìm kiếm phủ kín trang: chưa gõ thì là
   bảng gợi ý có ảnh như trên wide (năm mặt tướng một hàng, các mục thành ô vuông dấu trên tên, ba ô một hàng); gõ chữ
   thì bảng kết quả chiếm cả màn, trang phục ba ô một hàng. Màn tìm kiếm là một mục riêng trong lịch sử trình duyệt: "Hủy",
