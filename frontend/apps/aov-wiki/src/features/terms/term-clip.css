@@ -9,14 +9,18 @@
   width: 100%;
   overflow: hidden;
   border-radius: var(--aov-radius-control);
-  cursor: pointer;
+  cursor: zoom-in;
 }
 .wiki-term-clip-open:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
-/* On the line between the two pictures of a comparison it covers neither; on a single picture it keeps to the corner. */
-.wiki-term-clip-play {
+/*
+ * What pressing the picture does: play the clip, or enlarge the one that plays already. On the line between the two
+ * pictures of a comparison it covers neither; on a single picture it keeps to the corner where the clips show only
+ * ground.
+ */
+.wiki-term-clip-mark {
   position: absolute;
   inset: 0;
   display: grid;
@@ -27,9 +31,33 @@
   border-radius: 50%;
   background: rgb(10 14 20 / 78%);
   color: #fff;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    transform 150ms ease-out;
 }
-.wiki-term-clip[data-single] .wiki-term-clip-play {
-  margin: auto 8px 8px auto;
+.wiki-term-clip[data-single] .wiki-term-clip-mark {
+  margin: 8px auto auto 8px;
+}
+/* Under the pointer the picture is framed and its mark lights up. The frame lies over the clip, so nothing moves. */
+@media (hover: hover) {
+  .wiki-term-clip-open:hover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--wiki-edge-bright);
+    border-radius: inherit;
+  }
+  .wiki-term-clip-open:hover .wiki-term-clip-mark {
+    background: #fff;
+    color: rgb(10 14 20);
+    transform: scale(1.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-term-clip-mark {
+    transition: none;
+  }
 }
 /* A comparison: each caption stands under its half of the picture. */
 .wiki-term-clip > figcaption {

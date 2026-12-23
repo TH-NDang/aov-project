@@ -39,11 +39,10 @@ export function TermClipFigure({
           >
             <ClipPicture clip={clip} on={on} frameWidth={clip.sides.length === 1 ? 384 : 768} />
             <ClipPace speed={clip.speed} />
-            {!on && (
-              <span className="wiki-term-clip-play" aria-hidden="true">
-                <WikiIcon name="play" size={14} />
-              </span>
-            )}
+            {/* Never without a mark: a clip that already plays would look like there is nothing to press. */}
+            <span className="wiki-term-clip-mark" aria-hidden="true">
+              <WikiIcon name={on ? "expand" : "play"} size={14} />
+            </span>
           </button>
         </DialogTrigger>
         <figcaption>
