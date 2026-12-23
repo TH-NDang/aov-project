@@ -48,6 +48,13 @@ test("the whole is the mean of the parts the games are due", () => {
   assert.equal(shareOf(coverageOf({ year: 2026 }, counts({ games: 8, ...all, items: 0 })), "ALL"), 88)
 })
 
+test("a tournament before 2026 is not measured by its arcana, even where some are recorded", () => {
+  const all = { result: 8, picks: 8, players: 8, mvp: 8, spells: 8, enchantments: 8, items: 8 }
+  const coverage = coverageOf({ year: 2025 }, counts({ games: 8, ...all, arcana: 1 }))
+  assert.equal(coverage.shares.arcana, null)
+  assert.equal(coverage.whole, 100)
+})
+
 test("a tournament whose broadcasts never showed the arcana is not measured by them", () => {
   const all = { result: 8, picks: 8, players: 8, mvp: 8, spells: 8, enchantments: 8, items: 8 }
   const coverage = coverageOf({ year: 2026 }, counts({ games: 8, ...all, due: { arcana: 0 } }))

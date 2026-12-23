@@ -145,7 +145,8 @@ function itemsStep(participants: Participant[], duration: number | null | undefi
  * service's publication checks make a complete record, but only the picks, the winner and those checks hold a
  * publication back: what a broadcast did not show stays unknown. The video, ban/pick turns, emblems, arcana, items and
  * moments are tracked and optional, and so is the MVP, which not every tournament names. A game of a tournament played
- * before 2021 records neither spells, emblems, arcana, items nor moments: given its `year`, those steps are skipped.
+ * before 2021 records neither spells, emblems, arcana, items nor moments, and one played before 2026 no arcana: given
+ * its `year`, those steps are skipped.
  * Where `videosLost` says the tournament's broadcasts are gone, a game without a video of its own skips what only a
  * video shows and is not there; what blocks a publication still does.
  */
