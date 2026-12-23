@@ -11,12 +11,12 @@ import { Field } from "../../../publishing/components/editing/fields"
 import { languageOptions } from "../../../users/profile-preference-picker"
 import type { Request } from "@/lib/api/publishing-api"
 import {
-  characterImageKeys,
-  createCharacterImageApi,
+  badgeKeys,
+  createSkinBadgesApi,
   type BadgeKind,
   type SkinBadgeRecord,
   type SkinBadgeTranslation,
-} from "../../api/character-image-api"
+} from "../../api/skin-badges-api"
 import { BadgeGroupSelect } from "./skin-badge-group-editor"
 import { toast } from "sonner"
 import { confirmDiscard } from "@/components/confirm-dialog"
@@ -46,7 +46,7 @@ export function SkinBadgeEditor({
   const [regionCode, setRegionCode] = useState("vn")
   const regions = useQuery({
     queryKey: mediaKeys.gameRegions,
-    queryFn: () => createCharacterImageApi(request).regions(),
+    queryFn: () => createSkinBadgesApi(request).regions(),
     enabled: !badge,
     staleTime: 60000,
   })
@@ -96,8 +96,8 @@ export function SkinBadgeEditor({
         translations: translations.map((text) => ({ ...text, displayName: text.displayName.trim() })),
         ...(!badge ? { groupId } : {}),
       }
-      await createCharacterImageApi(request).saveBadge(value, badge)
-      await client.invalidateQueries({ queryKey: characterImageKeys.badges })
+      await createSkinBadgesApi(request).saveBadge(value, badge)
+      await client.invalidateQueries({ queryKey: badgeKeys.all })
       toast.success("Đã lưu nhãn.")
       onClose()
     } catch (error) {

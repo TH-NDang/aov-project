@@ -1,6 +1,6 @@
 import { tournamentApi, tournamentError } from "@/features/tournaments/api/tournament-api"
 import { LinkTakenError, runLinks, undoLinks, type LinkJob } from "@/features/tournaments/model/link-review-runner"
-import type { Written } from "./write-each"
+import type { Written } from "@/components/work-queue/write-each"
 
 export const nameError = (error: unknown) => (error instanceof LinkTakenError ? error.message : tournamentError(error))
 

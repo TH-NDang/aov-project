@@ -90,9 +90,8 @@ export interface HeroEvaluationProps {
   locale: string
   editable: boolean
   busy: boolean
-  /** Another part of the page is open in its editor. */
-  locked: boolean
-  onNeedsDraft?: () => void
+  /** These parts are saved straight into a draft: it opens the hero's, or makes one, before the first of them opens. */
+  onPrepareDraft?: () => Promise<boolean>
   /** Shows a skill in the skills section, from the skills a trait lists. */
   onOpenSkill?: (skillKey: string) => void
 }
@@ -243,42 +242,29 @@ function HeroRankingSection({ heroId }: { heroId: string }) {
   )
 }
 
-/** The pencil of a part: it asks for a draft first on a published version, and waits while another part is open. */
+/** The pencil of a part, which has the draft it is saved into ready before it opens. */
 function EditButton({
   label,
-  editable,
   busy,
-  locked,
-  onNeedsDraft,
+  onPrepareDraft,
   onEdit,
 }: {
   label: string
-  editable: boolean
   busy: boolean
-  locked: boolean
-  onNeedsDraft?: () => void
+  onPrepareDraft?: () => Promise<boolean>
   onEdit: () => void
 }) {
-  if (!editable && !onNeedsDraft) return null
-  const title = locked
-    ? `${label} · lưu hoặc hủy phần đang sửa trước`
-    : editable
-      ? label
-      : `${label} · tạo bản nháp trước`
-  const disabled = busy || locked
   return (
     <Button
       type="button"
       variant="ghost"
       size="icon"
-      aria-label={title}
-      title={title}
-      aria-disabled={disabled}
-      className="size-8 shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-      onClick={() => {
-        if (disabled) return
-        if (editable) onEdit()
-        else onNeedsDraft?.()
+      aria-label={label}
+      title={label}
+      disabled={busy}
+      className="size-8 shrink-0"
+      onClick={async () => {
+        if (!onPrepareDraft || (await onPrepareDraft())) onEdit()
       }}
     >
       <Pencil className="size-4" />
@@ -329,8 +315,7 @@ function HeroTraitsSection({
   locale,
   editable,
   busy,
-  locked,
-  onNeedsDraft,
+  onPrepareDraft,
   onOpenSkill,
 }: HeroEvaluationProps) {
   const [editing, setEditing] = useState(false)
@@ -346,14 +331,14 @@ function HeroTraitsSection({
       count={saved.length}
       editing={editing}
       actions={
-        <EditButton
-          label="Chỉnh sửa đặc điểm"
-          editable={editable && !!skills.length}
-          busy={busy}
-          locked={locked}
-          onNeedsDraft={skills.length ? onNeedsDraft : undefined}
-          onEdit={() => setEditing(true)}
-        />
+        editable && skills.length > 0 ? (
+          <EditButton
+            label="Chỉnh sửa đặc điểm"
+            busy={busy}
+            onPrepareDraft={onPrepareDraft}
+            onEdit={() => setEditing(true)}
+          />
+        ) : undefined
       }
     >
       {editing ? (
@@ -597,16 +582,7 @@ const notesOf = (content: Content, locale: string): Record<NoteField, string> =>
   return { strengths: text?.strengths ?? "", weaknesses: text?.weaknesses ?? "", counterTips: text?.counterTips ?? "" }
 }
 
-function HeroNotesSection({
-  heroId,
-  revision,
-  content,
-  locale,
-  editable,
-  busy,
-  locked,
-  onNeedsDraft,
-}: HeroEvaluationProps) {
+function HeroNotesSection({ heroId, revision, content, locale, editable, busy, onPrepareDraft }: HeroEvaluationProps) {
   const [editing, setEditing] = useState(false)
   const hasProfile = !!content.PROFILE?.translations.some((translation) => translation.locale === locale)
   const notes = notesOf(content, locale)
@@ -618,14 +594,14 @@ function HeroNotesSection({
       icon={MessageSquareText}
       editing={editing}
       actions={
-        <EditButton
-          label="Chỉnh sửa nhận định"
-          editable={editable && hasProfile}
-          busy={busy}
-          locked={locked}
-          onNeedsDraft={hasProfile ? onNeedsDraft : undefined}
-          onEdit={() => setEditing(true)}
-        />
+        editable && hasProfile ? (
+          <EditButton
+            label="Chỉnh sửa nhận định"
+            busy={busy}
+            onPrepareDraft={onPrepareDraft}
+            onEdit={() => setEditing(true)}
+          />
+        ) : undefined
       }
     >
       {editing ? (

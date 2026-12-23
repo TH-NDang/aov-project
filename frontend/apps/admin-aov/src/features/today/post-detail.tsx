@@ -10,8 +10,8 @@ import { usePublicationOverview } from "@/features/publishing/api/publication-ov
 import { patchOfGroup, type PostGroup } from "./post-groups"
 import { movePosts, recordPosts } from "./post-steps"
 import { PostTarget } from "./post-target"
-import { QueueFoot } from "./queue-foot"
-import type { QueueStep } from "./use-work-queue"
+import { QueueFoot } from "@/components/work-queue/queue-foot"
+import type { QueueStep } from "@/components/work-queue/use-work-queue"
 import "./post-detail.css"
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "numeric" }
@@ -58,7 +58,7 @@ export function PostDetail({
 
   return (
     <>
-      <div className="tdy-detail-body">
+      <div className="que-detail-body">
         <h2 className="type-page-title text-balance">{name}</h2>
         <ul className="tdy-posts">
           {group.posts.map((post) => (

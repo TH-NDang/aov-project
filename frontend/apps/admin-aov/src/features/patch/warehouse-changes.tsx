@@ -13,7 +13,7 @@ import { WarehouseChangeHistory } from "@/features/warehouse/components/history/
 import { WarehousePatchChanges } from "@/features/warehouse/components/history/warehouse-patch-changes"
 import { EntryPicker } from "./entry-picker"
 import { PATCH_DOMAINS } from "./use-patch-counts"
-import { ToolSheet } from "./tool-sheet"
+import { ToolSheet } from "@/components/tool-sheet"
 
 /** What the patch changed in one catalog, and the way to file another entry under it. */
 export function WarehouseChanges({

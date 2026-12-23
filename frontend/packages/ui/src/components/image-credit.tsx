@@ -135,7 +135,7 @@ export function ImageCredit({
         )}
         {manageHref && (
           <a className="mt-4 block border-t pt-3 text-xs underline underline-offset-4" href={manageHref}>
-            {t("Sửa nguồn trong Quản lý tệp", "Edit the source in File management")}
+            {t("Sửa nguồn trong Admin", "Edit the source in Admin")}
           </a>
         )}
       </PopoverContent>

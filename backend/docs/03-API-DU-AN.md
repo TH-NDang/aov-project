@@ -1749,7 +1749,7 @@ GET /api/wiki/v1/admin/media/assets?usage=STORED_ONLY
 GET /api/wiki/v1/admin/media/usage-totals?semanticType=HERO_SKIN_ART&needsCredit=false
 ```
 
-`withUsage=true` thêm `usage` vào từng dòng; `usage=<trạng thái>` lọc theo trạng thái và cũng thêm `usage`. Không truyền hai tham số này thì `usage` là `null` và request không phải hỏi các module khác.
+`withUsage=true` thêm `usage` vào từng dòng; `usage=<trạng thái>` lọc theo trạng thái và cũng thêm `usage`. `q` (tối đa 100 ký tự, 22/12/2026) chỉ giữ ảnh mà nơi dùng hoặc phần bên trong nó có tên chứa `q`, không phân biệt dấu và hoa thường, và cũng thêm `usage`. Không truyền ba tham số này thì `usage` là `null` và request không phải hỏi các module khác.
 
 ```json
 {
@@ -1758,9 +1758,16 @@ GET /api/wiki/v1/admin/media/usage-totals?semanticType=HERO_SKIN_ART&needsCredit
   "draft": 0,
   "historical": 0,
   "stored": 1,
-  "competition": 0
+  "competition": 0,
+  "place": {
+    "ownerDomain": "HERO", "ownerType": "HERO", "ownerId": "...", "revisionId": "...",
+    "propertyRole": "SKIN_ART:airi-ninja", "scope": "CURRENT", "shown": true,
+    "ownerName": "Airi", "partName": "Ninja Xanh Lá"
+  }
 }
 ```
+
+`place` là một nơi dùng ở mức mạnh nhất, để danh sách gọi tên được ảnh; `null` khi chưa module nào dùng ảnh. Tên của bản cũ có thể là `null`.
 
 Một nơi dùng là một vai trò của một đối tượng (`ownerType`, `ownerId`, `propertyRole`), nên cùng ảnh nền trong năm bản cũ chỉ tính một nơi và lấy mức dùng mạnh nhất của nơi đó. `state` là mức mạnh nhất của ảnh:
 
@@ -1777,6 +1784,18 @@ Một nơi dùng là một vai trò của một đối tượng (`ownerType`, `o
 `competition` lấy từ Community bằng token của người gọi. Khi Community không trả lời hoặc người gọi không có `tournament:read`, `competition` là `null`, `competitionChecked` là `false` và ảnh chỉ dùng ở giải đấu sẽ rơi vào nhóm chưa dùng. Phép tính này quét hồ sơ đội, tuyển thủ, giải, kế hoạch, trang và bài viết, không quét bản công bố trận đấu vì các bản đó chỉ sao lại ảnh của hồ sơ. Khi xóa ảnh, `requireUnused` vẫn kiểm tra đủ mọi nơi như mục 36.
 
 Kết quả tính từ các module sở hữu qua `MediaUsageProvider.findAllUsages`, không có bảng đếm riêng. Wiki giữ kết quả trong bộ nhớ `wiki.media.usage-report-lifetime` (mặc định 1 phút) vì danh sách cuộn gọi nhiều trang liên tiếp; riêng `/assets/{assetId}/usages` luôn đọc trực tiếp.
+
+### 35.2. Ghi nguồn cho nhiều ảnh (22/12/2026)
+
+```http
+GET /api/wiki/v1/admin/media/asset-counts
+GET /api/wiki/v1/admin/media/recorded-sources?semanticType=ITEM_ICON&size=5
+POST /api/wiki/v1/admin/media/credits
+```
+
+- `asset-counts` trả `{types:{ITEM_ICON:{total,needsCredit}}}`: số ảnh của từng loại và số ảnh còn thiếu nguồn theo đúng nghĩa `needsCredit` của danh sách. Loại chưa có ảnh nào thì không có mặt.
+- `recorded-sources` trả các nguồn đủ tên và chủ sở hữu đã ghi, dạng `{type,label,ownerName,images}`; nguồn vừa ghi cho loại ảnh `semanticType` đứng trước. Liên kết mỗi ảnh mỗi khác nên không trả. `size` tối đa 20.
+- `credits` cần thêm `media:write`. Body `{images:[{assetId,versionId}],source:{type,label,url,ownerName,…}}`, tối đa 200 ảnh, `ownerName` bắt buộc. Ảnh đã ghi nơi lấy mà chỉ thiếu chủ sở hữu thì giữ nguyên nơi lấy của nó và nhận thêm chủ sở hữu; ảnh khác nhận cả nguồn. Trả `{saved,changed}`: `changed` là ảnh không đụng tới vì đã đổi phiên bản hoặc không còn hoạt động.
 
 ---
 
@@ -2206,6 +2225,16 @@ dòng của một thị trường, ghi trong một transaction. Dòng chưa có 
 sửa chờ duyệt. Trả `{created, updated, unchanged, skipped}`.
 Một tướng hoặc trang phục xuất hiện hai lần trả 422 `HERO_INVALID_CONTENT`; tướng hay trang phục không có thật trả 404
 như trên và không ghi gì. Mỗi tướng có dòng được ghi có một audit `HERO_RELEASES_IMPORTED` `{region, releases}`.
+
+```http
+GET /api/wiki/v1/admin/skins
+```
+
+Quyền `catalog:read`. Mọi trang phục đã xuất bản để Admin điền hàng loạt: `{skins, badges}`. Mỗi trang phục
+`{heroId, skinKey, rarityCode?, names: [{locale, name}], headUrl?}` lấy từ bản xuất bản mới nhất của tướng, xếp theo mã
+tướng rồi thứ tự ở trang tướng; hình dáng mặc định của tướng không có mặt, như ở `/skins`. `badges` là các bậc đang dùng
+`{code, name, iconUrl?}`, tên tiếng Việt nếu có. Không phân trang, không nhận tham số; ngày ra mắt đọc từ
+`admin/hero-releases`.
 
 ### 39f. Dòng hiệu ứng của trang phục
 
@@ -3679,10 +3708,13 @@ cấp asset. Không lẫn nguồn phiên bản khác; không trả note hoặc �
   `{assetId?,versionId?,name,email,topic,message}`. Asset/version phải đi cùng nhau và thuộc nhau.
   Trả 201 `{id}`, Cache-Control no-store; không echo email/nội dung. Giới hạn name 200, email 254,
   message 4000; topic SOURCE/RIGHTS/OTHER. Vượt giới hạn gửi trả 429 MEDIA_CONTACT_RATE_LIMITED.
-- GET `/api/wiki/v1/admin/media/contact-requests?page=0&size=20`: cần thêm `media:write`, trả PageSlice,
-  tối đa 100, chỉ nhận page/size. Bao gồm thông tin riêng của người gửi để xử lý yêu cầu.
+- GET `/api/wiki/v1/admin/media/contact-requests?status=&page=0&size=20`: cần thêm `media:write`, trả PageSlice,
+  tối đa 100, chỉ nhận status/page/size. `status` là OPEN hoặc RESOLVED, bỏ trống là cả hai. Bao gồm thông tin riêng
+  của người gửi để xử lý yêu cầu.
 - POST `/api/wiki/v1/admin/media/contact-requests/{id}/resolve`: cần `media:write`, trả bản ghi RESOLVED;
   gọi lặp giữ resolvedAt cũ. Không tồn tại trả 404 MEDIA_CONTACT_NOT_FOUND; có audit, không gửi email.
+- POST `/api/wiki/v1/admin/media/contact-requests/{id}/reopen`: cùng quyền, trả bản ghi OPEN, xoá resolvedAt; dùng
+  cho Hoàn tác ở Admin. Yêu cầu đang mở thì giữ nguyên; có audit.
 
 
 ### Danh mục chủ sở hữu ảnh (01/11/2026, ADR-017)
@@ -3861,13 +3893,18 @@ DELETE `/api/wiki/v1/users/me/game-modes/{code}/auto-chess/lineups/{lineupId}?ex
 ### Admin
 
 Cần `catalog:read`; ghi cần `gamemode:write`; xuất bản, ẩn/hiện đội hình cần `gamemode:publish`.
-Mọi thao tác ghi có `expectedVersion` trừ tạo mới; audit `GAME_MODE_*`, `AUTO_CHESS_*`, `MAP_GUIDE_*`, `LINEUP_*`.
+Mọi thao tác ghi có `expectedVersion` trừ tạo mới và xếp thứ tự; audit `GAME_MODE_*`, `AUTO_CHESS_*`, `MAP_GUIDE_*`, `LINEUP_*`.
 
-- GET `/api/wiki/v1/admin/game-modes` — danh sách mọi chế độ: `id`, `code`, `name`, `group`, `order`,
+- GET `/api/wiki/v1/admin/game-modes` — danh sách mọi chế độ: `id`, `code`, `name`, `group`, `order` (chỗ đứng,
+  lưu ở chế độ chứ không ở revision từ V121),
   `guideKind`, `published` (revision xuất bản gần nhất hoặc null), `draft` (nháp mở hoặc null), `guide`
   (trạng thái cẩm nang), `map` (trạng thái bản đồ, cùng dạng `{published, draft}`).
-- POST `/api/wiki/v1/admin/game-modes` — body `{code, name, group, content?}`; tạo identity và nháp đầu; 201.
+- POST `/api/wiki/v1/admin/game-modes` — body `{code, name, group, content?}`; tạo identity và nháp đầu, đứng cuối nhóm; 201.
   409 `GAME_MODE_CODE_TAKEN` khi trùng mã.
+- PUT `/api/wiki/v1/admin/game-modes/order` (22/12/2026) — body `{ids: [...]}`, tối đa 200; xếp các chế độ theo đúng thứ
+  tự gửi lên và có hiệu lực ngay trên Wiki, không cần nháp. Chế độ không gửi giữ chỗ cũ. Cần `gamemode:publish`; 422
+  `GAME_MODE_INVALID_CONTENT` khi trùng id, 404 khi id không có. Trả danh sách như GET ở trên; audit `GAME_MODE_PLACED`.
+  `content` của revision không còn trường `order`: gửi lên bị từ chối 400.
 - GET `/api/wiki/v1/admin/game-modes/{id}` — nháp mở nếu có, không thì bản xuất bản gần nhất; kèm
   `missingFields` và ảnh đã hydrate (kể cả nháp).
 - GET `/api/wiki/v1/admin/game-modes/{id}/revisions` và `/revisions/{revisionId}` — lịch sử và một revision.
@@ -4557,7 +4594,7 @@ REFERENCE_TERM_NOT_FOUND      404
 
 ## Mức dịch nội dung (04/12/2026, ADR-048)
 
-Cho trang Admin "Bản dịch": mỗi mục người đọc mở được có những trường chữ nào, mỗi trường đã viết ở ngôn ngữ nào. Nội
+Cho thẻ Dịch của trang Admin "Ngôn ngữ": mỗi mục người đọc mở được có những trường chữ nào, mỗi trường đã viết ở ngôn ngữ nào. Nội
 dung viết tiếng Việt trước, nên một trường cần bản dịch ở ngôn ngữ X khi nó đã có chữ tiếng Việt mà X chưa có.
 
 GET `/admin/translation-coverage`
@@ -4577,7 +4614,9 @@ GET `/admin/translation-coverage`
   - Bản nháp không được đếm: bản dịch được tính khi đã xuất bản. Chế độ chơi chưa có bản dịch nên chưa có mặt.
 - `name` là tên tiếng Việt, không có thì tên tiếng Anh, không có nữa thì mã. `revisionId` là revision đã đọc, để Admin mở
   đúng trình sửa.
-- `fields`: `[{key, written, copied}]`, theo thứ tự trình sửa hiển thị. Trường không ngôn ngữ nào có chữ bị bỏ qua.
+- `fields`: `[{key, source, written, copied}]`, theo thứ tự trình sửa hiển thị. Trường không ngôn ngữ nào có chữ bị bỏ
+  qua.
+  - `source` (22/12/2026): chữ để dịch từ đó, là chữ tiếng Việt; không có thì của ngôn ngữ đứng đầu `written`.
   - Hồ sơ tướng: `name`, `title`, `summary`, `lore`, `strengths`, `weaknesses`, `counterTips`. Chiêu: `name`,
     `description`, `summary`, `variantCondition`. Trang phục: `name`, `description`, `acquisitionNote`. Mục kho: `name`,
     `summary`, `description`, `effects` (tên và mô tả các hiệu ứng, mỗi hiệu ứng một dòng). Thuật ngữ: `name`,
@@ -4593,10 +4632,11 @@ GET `/admin/translation-coverage`
   "entries": [
     {"area": "HERO_PROFILE", "ownerId": "…", "ownerCode": "airi", "partKey": null, "name": "Airi",
      "revisionId": "…", "fields": [
-       {"key": "name", "written": ["vi-VN", "en-US"], "copied": []},
-       {"key": "title", "written": ["vi-VN"], "copied": ["en-US"]}]},
+       {"key": "name", "source": "Airi", "written": ["vi-VN", "en-US"], "copied": []},
+       {"key": "title", "source": "Ninja rồng", "written": ["vi-VN"], "copied": ["en-US"]}]},
     {"area": "SPELL", "ownerId": "…", "ownerCode": "cap-cuu", "partKey": null, "name": "Cấp cứu",
-     "revisionId": "…", "fields": [{"key": "name", "written": ["vi-VN", "en-US", "zh-TW"], "copied": []}]}
+     "revisionId": "…", "fields": [
+       {"key": "name", "source": "Cấp cứu", "written": ["vi-VN", "en-US", "zh-TW"], "copied": []}]}
   ]
 }
 ```

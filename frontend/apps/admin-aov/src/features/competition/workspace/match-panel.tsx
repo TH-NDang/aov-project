@@ -88,6 +88,12 @@ export function MatchPanel({
   const ready = !!resolved?.teamAId && !!resolved?.teamBId
   const done = () => setMode("view")
   const stage = ws.plan.stages.find((row) => row.code === match.stageCode)
+  // The score is kept in the match's record, which the pair gets on the way to it; a refusal shows over the page.
+  const openAndScore = () =>
+    void ws.openMatches().then(
+      () => setMode("result"),
+      () => {},
+    )
 
   return (
     <>
@@ -111,11 +117,7 @@ export function MatchPanel({
                   onClick={() => setMode("result")}
                 />
               ) : (
-                ready && (
-                  <Button type="button" variant="outline" size="sm" onClick={() => ws.run("materialize")}>
-                    Mở nhập kết quả
-                  </Button>
-                )
+                ready && <EditFact label="Nhập tỷ số" empty="Nhập tỷ số" onClick={openAndScore} />
               ))
             }
           >
@@ -131,10 +133,8 @@ export function MatchPanel({
                   </>
                 )}
               </>
-            ) : record ? (
+            ) : record || ready ? (
               "Chưa có tỷ số"
-            ) : ready ? (
-              "Chưa mở nhập kết quả"
             ) : (
               "Chờ đội từ các trận trước"
             )}

@@ -82,9 +82,11 @@ test("the editor sends the framed part of the cover to the server and refreshes 
     if (path === "/admin/media/assets/cover") return asset("cover", 1386, 852, { x: 0.57, y: 0.35 }) as T
     throw new Error(`Unexpected request: ${path}`)
   }
-  await render(<PortraitCutEditor portraitAssetId="portrait" coverAssetId="cover" request={request} />)
+  let closed = 0
+  await render(
+    <PortraitCutEditor portraitAssetId="portrait" coverAssetId="cover" request={request} onClose={() => closed++} />,
+  )
 
-  await click(button("Cắt lại từ ảnh bìa"))
   const stage = await waitFor(() => dom.document.querySelector<HTMLElement>('[role="group"][aria-label^="Khung cắt"]'))
   const startFrame = initialFrame(cover, { x: 0.57, y: 0.35 })
   await act(async () => {
@@ -108,5 +110,5 @@ test("the editor sends the framed part of the cover to the server and refreshes 
     },
   )
   assert.equal((sent[0].body.source as { ownerName: string }).ownerName, "Garena")
-  await waitFor(() => button("Cắt lại từ ảnh bìa"), "The editor closes after the cut")
+  await waitFor(() => closed === 1, "The editor closes after the cut")
 })

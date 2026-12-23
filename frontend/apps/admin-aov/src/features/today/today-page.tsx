@@ -4,13 +4,13 @@ import { Kbd } from "@aov/ui/components/kbd"
 import { useHotkeys } from "@/app/hotkeys"
 import { LoadingState } from "@/components/query-state"
 import { useTournamentAccess } from "@/features/esports/data/use-esports-data"
+import { WikiVideos } from "@/features/videos/wiki-videos"
 import { useSearchParams } from "react-router"
 import { DatesQueue } from "./dates-queue"
 import { NamesQueue } from "./names-queue"
 import { OtherWorkList } from "./other-work"
 import { PostsQueue } from "./posts-queue"
 import { useTodayCounts, type QueueKey } from "./use-today-counts"
-import { VideosQueue } from "./videos-queue"
 import "./today-page.css"
 
 /**
@@ -57,9 +57,9 @@ export function TodayPage() {
           </p>
         )}
       </header>
-      {active === null && <LoadingState className="tdy-alone" />}
+      {active === null && <LoadingState className="que-note" />}
       {active === "posts" && <PostsQueue />}
-      {active === "videos" && <VideosQueue />}
+      {active === "videos" && <WikiVideos waiting />}
       {active === "dates" && <DatesQueue />}
       {active === "names" && <NamesQueue access={access} />}
       {active === "other" && <OtherWorkList work={other} />}

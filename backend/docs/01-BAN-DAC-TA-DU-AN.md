@@ -2295,7 +2295,7 @@ Portrait, Head và Cover được quản lý trên backend, nhóm theo tướng 
 Mỗi chủ thể/vai trò có một ảnh chính và nhiều ảnh ứng viên; giữ nguyên mọi file khác tên, gồm
 `-1`, `-2`, không tự bỏ ảnh vì bytes giống nhau. Chọn ảnh chính không làm mất ảnh cũ. Danh sách
 hiển thị cả trường hợp chưa có ảnh để biên tập viên bổ sung; nguồn và ghi chú đọc từ Media.
-Admin đặt phần này trong Quản lý tệp, tab Ảnh tướng (`/files?tab=heroes`): mỗi tướng một thẻ, trang phục mở ngay trong thẻ.
+Admin sửa các ảnh này ngay trong trang tướng; trang **Ảnh và tệp** (`/files`) giữ mọi ảnh của kho với nguồn và nơi dùng.
 
 Ảnh theo section revision của tướng, cùng quy tắc bản nháp/xuất bản hiện có. Chỉnh ảnh của snapshot
 đã xuất bản phải tạo bản nháp cập nhật hình ảnh, không sửa lịch sử. Thư viện chọn snapshot chưa hủy
@@ -2606,7 +2606,9 @@ tiết Cờ Liên quân và phần tương tác đội hình. Quyết định v�
 
 ### Danh mục chế độ
 
-- Mỗi chế độ có `code` (slug), nhóm `PVP` hoặc `ENTERTAINMENT` (giải trí), thứ tự hiển thị trong nhóm, tên,
+- Thứ tự hiển thị trong nhóm thuộc về chế độ, không thuộc revision: biên tập viên có `gamemode:publish` kéo để đổi
+  chỗ trong danh sách và Wiki đổi theo ngay (22/12/2026).
+- Mỗi chế độ có `code` (slug), nhóm `PVP` hoặc `ENTERTAINMENT` (giải trí), tên,
   mô tả ngắn, số người/đội hình (ví dụ `5v5`, `8 người`), thời lượng thường gặp tính bằng phút (từ–đến), ảnh
   chế độ (`GAME_MODE_ART`), các mục luật ngắn, tướng riêng của chế độ (liên kết tướng tùy chọn + tên + ghi chú),
   vật phẩm riêng (tên, mô tả, icon tùy chọn), nguồn quan sát và `guideKind` (`NONE` hoặc `AUTO_CHESS`).
@@ -2798,8 +2800,8 @@ trang **Thống kê đấu hạng** cho từng khu vực, cập nhật khoảng 
   (x, y, rộng, cao theo pixel của ảnh). Ảnh là tệp nguồn loại `RANKING_CAPTURE` trên R2 và không commit, như ảnh cửa
   hàng; Admin xem ảnh qua URL ký sẵn (ADR-030). Trước khi chuyển, ảnh nằm ở `resources/raw/ranking/<ngày>/`.
 - Giá trị đọc không chắc hoặc không có trên ảnh được đánh dấu **chờ duyệt** kèm lý do. Giá trị thiếu vẫn có dòng với
-  giá trị rỗng. Biên tập viên xác nhận (giữ giá trị) hoặc sửa (nhập giá trị mới, chữ đọc được giữ nguyên); có thể đánh
-  dấu chờ duyệt lại một giá trị đã duyệt.
+  giá trị rỗng. Biên tập viên xác nhận (giữ giá trị) hoặc sửa (nhập giá trị mới, chữ đọc được giữ nguyên) ngay trong bảng;
+  xóa trắng một ô đã duyệt thì giá trị đó trở về chờ duyệt và Wiki để trống.
 - Biên tập viên **xác nhận cả bản chụp** khi không còn giá trị chờ duyệt, hoặc khi chấp nhận để trống đúng số giá trị đang
   chờ (người đọc thấy "—" ở đó). Đánh dấu chờ duyệt lại một giá trị thì bản
   chụp trở về trạng thái đang duyệt. Xóa bản chụp (nhập nhầm) xóa mọi giá trị của nó.

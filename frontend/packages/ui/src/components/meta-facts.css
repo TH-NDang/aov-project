@@ -83,6 +83,7 @@
 .aov-facts[data-look="pairs"] {
   align-items: stretch;
   row-gap: 8px;
+  max-width: calc(100% + 13px);
   margin-inline-start: -13px;
   clip-path: inset(-4px -4px -4px 13px);
 }

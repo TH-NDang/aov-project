@@ -63,18 +63,6 @@ const contentFromWire = (content: Record<string, unknown>) =>
   Object.fromEntries(
     Object.entries(sectionKeys).map(([key, wire]) => [key, content[wire] ?? content[key]]),
   ) as HeroDraftChangeSet["before"]
-export interface HeroCatalogQuery {
-  role?: string
-  position?: string
-  hasWarnings?: string
-  includeUnchanged?: string
-  q?: string
-  seasonId?: string
-  patchVariantId?: string
-  rulesetId?: string
-  locale?: string
-  sort?: "code" | "edited-desc"
-}
 type Maybe = string | null | undefined
 
 /**
@@ -83,27 +71,9 @@ type Maybe = string | null | undefined
  */
 export const publishingKeys = {
   heroes: ["publishing-heroes"] as const,
-  heroCatalog: (query: HeroCatalogQuery) =>
-    [
-      "publishing-heroes",
-      "infinite",
-      {
-        q: query.q?.trim() ?? "",
-        seasonId: query.seasonId ?? "",
-        patchVariantId: query.patchVariantId ?? "",
-        rulesetId: query.rulesetId ?? "",
-        locale: query.locale ?? "vi-VN",
-        sort: query.sort ?? "code",
-        includeUnchanged: query.includeUnchanged ?? "false",
-        role: query.role ?? "",
-        position: query.position ?? "",
-        hasWarnings: query.hasWarnings ?? "",
-      },
-    ] as const,
-  /** Sits under the catalog's key, so saving or publishing a hero refreshes it with the other lists. */
+  /** Under the heroes' key, so saving or publishing a hero refreshes it with the other lists. */
   publishReadiness: ["publishing-heroes", "publish-readiness"] as const,
-  quickSwitch: (issuer: Maybe, subject: Maybe, rulesetId: string, locale: string, query: string) =>
-    ["publishing-heroes", "quick-switch", issuer, subject, rulesetId, locale, query] as const,
+  heroWarnings: ["publishing-heroes", "warnings"] as const,
   heroByCode: (code: string) => ["publishing-hero-code", code] as const,
   allRevisions: ["publishing-revisions"] as const,
   revisions: (heroId: string) => ["publishing-revisions", heroId] as const,
@@ -341,10 +311,22 @@ export function createPublishingApi(request: Request) {
   const send = <T>(path: string, method: string, value?: unknown) =>
     request<T>(path, { method, body: value === undefined ? undefined : JSON.stringify(value) })
   return {
-    heroes: (page = 0, query: HeroCatalogQuery = {}, signal?: AbortSignal) => {
+    heroes: (page = 0, { q = "" }: { q?: string } = {}, signal?: AbortSignal) => {
       const params = new URLSearchParams({ page: String(page), size: "20" })
-      for (const [key, value] of Object.entries(query)) if (value?.trim()) params.set(key, value.trim())
+      if (q.trim()) params.set("q", q.trim())
       return request<PageSlice<HeroRow>>(`/admin/heroes?${params}`, signal ? { signal } : undefined)
+    },
+    /** The heroes with a warning left from their import that nobody has checked. */
+    heroesWithWarnings: async (signal?: AbortSignal) => {
+      const found = new Set<string>()
+      for (let page = 0; ; page++) {
+        const slice = await request<PageSlice<HeroRow>>(
+          `/admin/heroes?page=${page}&size=100&hasWarnings=true`,
+          signal ? { signal } : undefined,
+        )
+        for (const { id } of slice.items) found.add(id)
+        if (!slice.items.length || (page + 1) * slice.size >= slice.totalElements) return found
+      }
     },
     publishReadiness: (signal?: AbortSignal) =>
       request<HeroPublishReadiness[]>("/admin/heroes/publish-readiness", signal ? { signal } : undefined),

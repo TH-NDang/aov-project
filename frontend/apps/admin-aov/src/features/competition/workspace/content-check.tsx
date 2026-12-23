@@ -67,7 +67,7 @@ function CheckControl({
         onClick={() => checks.mark(row)}
       >
         <ShieldQuestion aria-hidden />
-        {compact ? "Kiểm chứng" : "Đánh dấu đã kiểm chứng"}
+        <span className="lsb-words">{compact ? "Kiểm chứng" : "Đánh dấu đã kiểm chứng"}</span>
       </Button>
     )
   const checked = row.state === "checked"
@@ -88,7 +88,7 @@ function CheckControl({
           )}
         >
           <Icon aria-hidden />
-          {checked ? "Đã kiểm chứng" : compact ? "Đã đổi" : "Đã đổi sau kiểm chứng"}
+          <span className="lsb-words">{checked ? "Đã kiểm chứng" : compact ? "Đã đổi" : "Đã đổi sau kiểm chứng"}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">

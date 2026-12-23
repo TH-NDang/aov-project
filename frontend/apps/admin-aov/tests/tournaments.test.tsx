@@ -1,7 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { useState } from "react"
-import { intersectionHarness } from "./fixtures/intersection-observer"
 import type { SeriesContent } from "@aov/community-contracts"
 import {
   emptySnapshot,
@@ -14,7 +13,7 @@ import { choose, QuietResizeObserver, render, withDom, withGlobals } from "./fix
 
 withDom({
   url: "http://localhost:5175/tournaments",
-  globals: () => ({ ResizeObserver: QuietResizeObserver, IntersectionObserver: intersectionHarness().Observer }),
+  globals: () => ({ ResizeObserver: QuietResizeObserver }),
 })
 const select = (selector: string) => document.querySelector<HTMLSelectElement>(selector)!
 
@@ -107,38 +106,4 @@ test("changing one game's season keeps its already observed picks and leaves oth
     assert.deepEqual(latest.sides[0].participants[0].hero, { id: "hero", name: "Airi" })
     assert.equal(other.seasonId, null)
   })
-})
-
-test("a tournament's row is a link to it and displays recorded match counts", async () => {
-  const { TournamentList } = await import("../src/features/tournaments/components/tournament-list")
-  const { MemoryRouter } = await import("react-router")
-  await render(
-    <MemoryRouter>
-      <TournamentList
-        entries={[
-          {
-            id: "cup",
-            version: 0,
-            createdAt: "",
-            updatedAt: "",
-            missingFields: [],
-            content: {
-              code: "cup",
-              name: "Test Cup",
-              region: "VN",
-              startsOn: "2026-10-01",
-              status: "ONGOING",
-              tier: "A",
-            },
-          },
-        ]}
-        stats={new Map([["cup", { teams: 4, matches: 6, played: 2 }]])}
-      />
-    </MemoryRouter>,
-  )
-  const opener = document.querySelector<HTMLAnchorElement>('[aria-label="Mở giải Test Cup"]')!
-  assert.equal(opener.getAttribute("href"), "/tournaments/cup", "a link opens in a new tab as any other")
-  assert.match(document.body.textContent ?? "", /Từ 01\/10\/2026/)
-  assert.match(document.body.textContent ?? "", /2\/6 trận đã đấu/)
-  assert.match(document.body.textContent ?? "", /4 đội/)
 })

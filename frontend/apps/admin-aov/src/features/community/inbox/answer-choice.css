@@ -1,0 +1,51 @@
+.inb-answer {
+  display: grid;
+  gap: 1rem;
+}
+
+.inb-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.inb-reasons > legend {
+  margin-bottom: 0.5rem;
+  color: var(--muted-foreground);
+}
+
+.inb-reason {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--aov-radius-pill);
+  padding: 0 0.875rem;
+  cursor: pointer;
+}
+
+.inb-reason:hover {
+  background: var(--card);
+}
+
+.inb-reason:has(:checked) {
+  border-color: var(--primary);
+}
+
+.inb-reason:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.inb-words {
+  display: grid;
+  flex: 1 0 100%;
+  gap: 0.375rem;
+}
+
+@media (max-width: 899.98px) {
+  .inb-reason {
+    min-height: 2.75rem;
+  }
+}

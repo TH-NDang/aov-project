@@ -175,7 +175,10 @@ export function GraphCard({
           <ItemPrice amount={item.content.price} badge />
         </span>
         <span className="min-w-0 flex-1 space-y-0.5">
-          <ShopCardText text={name} />
+          {/* A long name stops before the button in the corner. */}
+          <span className={cn("shop-item-name block", showOpenButton && "pr-5")}>
+            <ShopCardText text={name} />
+          </span>
           {summary && <ShopCardText text={summary} summary />}
           <ItemStatChips stats={stats} locale={locale} limit={3} className="shop-item-stats" />
           {!!changeKinds.length && <CatalogChangeBadges kinds={changeKinds} compact />}

@@ -15,7 +15,7 @@ import {
   type MarketMode,
 } from "@/features/publishing/components/setup/market-schedule"
 import { patchName } from "./patch-names"
-import { ToolSheet } from "./tool-sheet"
+import { ToolSheet } from "@/components/tool-sheet"
 
 /** Which season and patch each market plays, with its own schedule one step away. */
 export function MarketsSheet({

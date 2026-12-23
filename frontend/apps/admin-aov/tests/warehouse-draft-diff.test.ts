@@ -1,6 +1,11 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { comparableData, languageChanges, wordDiff } from "../src/features/warehouse/model/warehouse-draft-diff"
+import {
+  comparableData,
+  languageChanges,
+  onlyWordsChanged,
+  wordDiff,
+} from "../src/features/warehouse/model/warehouse-draft-diff"
 
 test("a one-word fix in a long text shows as that word removed and the new one added", () => {
   assert.deepEqual(wordDiff("Công vậy lý +2.5; Hút máu +0.5%", "Công vật lý +2.5; Hút máu +0.5%"), [
@@ -54,4 +59,14 @@ test("the data of a draft compares stats by their shared names and leaves the te
   })
 
   assert.deepEqual(data, { stats: { "Hút máu": "0.6%" }, states: [{ key: "regular", iconAssetId: null }] })
+})
+
+test("a new name is a change of words, another unit of a stat is not", () => {
+  const bow = {
+    translations: [{ locale: "vi-VN", name: "Cung" }],
+    stats: [{ key: "attack-speed", value: 30, unit: null }],
+  }
+
+  assert.equal(onlyWordsChanged(bow, { ...bow, translations: [{ locale: "vi-VN", name: "Cung dài" }] }), true)
+  assert.equal(onlyWordsChanged(bow, { ...bow, stats: [{ key: "attack-speed", value: 30, unit: "m/s" }] }), false)
 })

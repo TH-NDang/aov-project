@@ -12,7 +12,7 @@ interface NavPlace {
   capability?: string
 }
 
-/** One part of a page, with an address of its own. Parts of one address differ in its query. */
+/** One part of a page, with an address of its own. */
 export type NavTab = NavPlace
 
 /** An entry of the menu. A page made of parts opens at its first one and has no work of its own beside them. */
@@ -65,7 +65,7 @@ export const NAV_GROUPS: NavGroup[] = [
       parted({
         title: "Tướng",
         icon: "heroes",
-        description: "Hồ sơ, build, meta và ngày ra mắt",
+        description: "Hồ sơ, trang phục, build và meta",
         phone: true,
         tabs: [
           {
@@ -73,6 +73,13 @@ export const NAV_GROUPS: NavGroup[] = [
             icon: "heroes",
             to: "/hero",
             description: "Bản nháp, xuất bản và lịch sử phiên bản của tướng",
+            capability: catalog,
+          },
+          {
+            title: "Trang phục",
+            icon: "skins",
+            to: "/skins",
+            description: "Ngày ra mắt ở Việt Nam, bậc và tên tiếng Anh của mọi trang phục",
             capability: catalog,
           },
           {
@@ -87,13 +94,6 @@ export const NAV_GROUPS: NavGroup[] = [
             icon: "ranking",
             to: "/ranking",
             description: "Thống kê tỷ lệ thắng, chọn, cấm và chỉ số mỗi trận đọc từ ảnh game",
-            capability: catalog,
-          },
-          {
-            title: "Ngày ra mắt",
-            icon: "skins",
-            to: "/release-dates",
-            description: "Ngày tướng và trang phục ra mắt ở Việt Nam, nguồn và duyệt",
             capability: catalog,
           },
         ],
@@ -146,59 +146,37 @@ export const NAV_GROUPS: NavGroup[] = [
         description: "Video của Wiki và của kênh chính thức",
         tabs: [
           {
-            title: "Video trên Wiki",
+            title: "Chờ duyệt",
             icon: "videos",
             to: "/videos",
-            description: "Video của tướng, kỹ năng, trang phục, duyệt và nhập dữ liệu thu thập",
+            description: "Duyệt video tìm được cho tướng, kỹ năng và trang phục, nhập dữ liệu thu thập",
             capability: catalog,
           },
           {
-            title: "Kênh chính thức",
+            title: "Đang hiện",
             icon: "channelVideos",
-            to: "/channel-videos",
-            description: "Video và Shorts của kênh Liên Quân trên Wiki: ẩn, đổi loại, gắn tướng",
+            to: "/videos/live",
+            description: "Video của Wiki và kênh chính thức mà người xem thấy: ẩn, đổi loại, gắn tướng",
           },
         ],
       }),
       parted({
         title: "Ảnh và tệp",
         icon: "imageLibrary",
-        description: "Ảnh, tệp nguồn và dung lượng lưu trữ",
-        paths: ["/storage"],
+        description: "Ảnh của Wiki và tệp nguồn",
         tabs: [
           {
-            title: "Ảnh công khai",
+            title: "Ảnh",
             icon: "imageLibrary",
             to: "/files",
             description: "Mọi ảnh đang dùng, nguồn và chủ sở hữu",
             capability: catalog,
           },
           {
-            title: "Ảnh tướng",
-            icon: "heroMedia",
-            to: "/files?tab=heroes",
-            description: "Head, portrait, cover của tướng và trang phục",
-            capability: catalog,
-          },
-          {
-            title: "Bậc trang phục",
-            icon: "badges",
-            to: "/files?tab=badges",
-            description: "Tên, biểu tượng theo ngôn ngữ và trang phục liên quan",
-            capability: catalog,
-          },
-          {
             title: "Tệp nguồn",
             icon: "page",
-            to: "/files?tab=sources",
+            to: "/files/sources",
             description: "Bộ tệp đã thu thập và ảnh chụp từ game",
-            capability: catalog,
-          },
-          {
-            title: "Dung lượng R2",
-            icon: "system",
-            to: "/files?tab=storage",
-            description: "Số tệp và dung lượng đang dùng",
             capability: catalog,
           },
         ],
@@ -206,31 +184,19 @@ export const NAV_GROUPS: NavGroup[] = [
       parted({
         title: "Ngôn ngữ",
         icon: "glossary",
-        description: "Thuật ngữ, tên gọi và phần còn thiếu bản dịch",
+        description: "Bản dịch còn thiếu, thuật ngữ và tên gọi khác",
         tabs: [
+          {
+            title: "Dịch",
+            icon: "translations",
+            to: "/translations",
+            description: "Gõ bản dịch còn thiếu của tướng, trang bị, thuật ngữ",
+          },
           {
             title: "Thuật ngữ",
             icon: "glossary",
             to: "/terminology",
-            description: "Tên gọi khác và cách hiển thị của thuật ngữ",
-          },
-          {
-            title: "Tham chiếu danh mục",
-            icon: "page",
-            to: "/terminology?tab=references",
-            description: "Tên gọi khác của tướng, trang bị, kỹ năng trong mô tả",
-          },
-          {
-            title: "Dịch nội dung",
-            icon: "translations",
-            to: "/translations",
-            description: "Tướng, trang bị, thuật ngữ còn thiếu bản dịch",
-          },
-          {
-            title: "Dịch giao diện",
-            icon: "translations",
-            to: "/translations?view=ui",
-            description: "Chữ trên Wiki và Stream còn thiếu bản dịch",
+            description: "Định nghĩa và tên gọi khác của thuật ngữ, tướng, trang bị",
           },
         ],
       }),
@@ -239,75 +205,55 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: "Giải đấu",
     pages: [
-      parted({
+      {
         title: "Giải đấu",
         icon: "tournaments",
+        to: "/tournaments",
         description: "Giải đấu, lịch thi đấu, kết quả và thể thức",
         phone: true,
-        tabs: [
-          {
-            title: "Các giải",
-            icon: "tournaments",
-            to: "/tournaments",
-            description: "Giải đấu, lịch thi đấu và kết quả",
-          },
-          {
-            title: "Thể thức",
-            icon: "formats",
-            to: "/tournaments/formats",
-            description: "Thể thức dùng chung, nhiều giải chép luật",
-          },
-        ],
-      }),
+      },
       parted({
         title: "Đội và tuyển thủ",
         icon: "teams",
-        description: "Hồ sơ đội, tuyển thủ, ban huấn luyện, tổ chức và hệ thống giải",
+        description: "Hồ sơ đội, tuyển thủ, huấn luyện viên, tổ chức và hệ thống giải",
         paths: ["/pages"],
         tabs: [
-          { title: "Đội tuyển", icon: "teams", to: "/teams", description: "Hồ sơ các đội" },
-          { title: "Tuyển thủ", icon: "players", to: "/players", description: "Hồ sơ tuyển thủ" },
-          { title: "Ban huấn luyện", icon: "coaches", to: "/coaches", description: "Huấn luyện viên và trợ lý" },
-          { title: "Broadcast", icon: "broadcast", to: "/broadcast", description: "Bình luận viên và người dẫn" },
-          { title: "Nhà sáng tạo", icon: "creators", to: "/creators", description: "Kênh và người làm nội dung" },
-          { title: "Tổ chức", icon: "organizations", to: "/organizations", description: "Tổ chức sở hữu đội" },
-          { title: "Hệ thống giải", icon: "circuits", to: "/circuits", description: "Các hệ thống giải qua từng mùa" },
+          { title: "Đội", icon: "teams", to: "/teams", description: "Hồ sơ các đội" },
+          {
+            title: "Người",
+            icon: "players",
+            to: "/players",
+            description: "Tuyển thủ, huấn luyện viên, bình luận viên, nhà sáng tạo",
+          },
+          {
+            title: "Đơn vị",
+            icon: "organizations",
+            to: "/organizations",
+            description: "Tổ chức sở hữu đội và các hệ thống giải",
+          },
         ],
       }),
       parted({
         title: "Cộng đồng",
         icon: "posts",
-        description: "Bài viết, yêu cầu, báo cáo, góp ý và chat",
+        description: "Việc chờ trả lời, bài viết và chat trên Stream",
         tabs: [
+          {
+            title: "Chờ trả lời",
+            icon: "moderation",
+            to: "/community",
+            description: "Yêu cầu nhận trang, báo cáo và góp ý",
+          },
           {
             title: "Bài viết",
             icon: "posts",
-            to: "/posts",
+            to: "/community/posts",
             description: "Gắn bài Stream với tướng, đội, tuyển thủ, giải; ẩn bài",
-          },
-          {
-            title: "Nhận trang",
-            icon: "moderation",
-            to: "/page-requests",
-            description: "Yêu cầu làm đại diện của một trang",
-          },
-          {
-            title: "Báo cáo",
-            icon: "moderation",
-            to: "/page-requests?view=reports",
-            description: "Nội dung bị cộng đồng báo cáo",
-          },
-          {
-            title: "Góp ý",
-            icon: "page",
-            to: "/media-contact-requests",
-            description: "Góp ý Wiki và liên hệ về hình ảnh",
-            capability: "media:write",
           },
           {
             title: "Chat trực tiếp",
             icon: "translations",
-            to: "/live-chats",
+            to: "/community/chat",
             description: "Ẩn tin và khóa chat người xem trên Stream",
           },
         ],
@@ -318,11 +264,12 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Hệ thống",
     pages: [
       {
-        title: "Người dùng",
-        icon: "users",
-        to: "/users",
-        description: "Quản lý hồ sơ người dùng",
-        capability: "user:read",
+        title: "Hệ thống",
+        icon: "system",
+        to: "/system",
+        description: "Người dùng và dung lượng lưu trữ",
+        capability: catalog,
+        paths: ["/storage"],
       },
     ],
   },

@@ -27,7 +27,7 @@ export interface WarehouseEntry<C extends WarehouseContent = WarehouseContent> {
   missingFields?: string[]
 }
 
-export type WarehouseBaselineMode = "initial" | "inherited"
+type WarehouseBaselineMode = "initial" | "inherited"
 
 export function warehouseBaselineMode(
   revision: Pick<WarehouseRevision, "cause" | "effectiveFromPatchVariantId" | "sourceRevisionId">,

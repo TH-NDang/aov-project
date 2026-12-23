@@ -94,7 +94,7 @@ test("uploads run a few at a time and keep their order", async () => {
 })
 
 test("missing fields read as Vietnamese labels", () => {
-  assert.equal(missingLabel("availability.status"), "Tình trạng mở")
+  assert.equal(missingLabel("availability.status"), "Mở khi nào")
   assert.equal(missingLabel("units[0].stats", { units: [{ name: "Violet" }] } as never), "Violet: thiếu chỉ số")
 })
 

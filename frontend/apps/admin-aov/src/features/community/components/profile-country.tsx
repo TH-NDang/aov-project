@@ -3,7 +3,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tool
 import { countryReferenceFlag } from "@aov/ui/lib/country-references"
 import { findProfileCountry } from "../model/profile-country-options"
 
-export function ProfileCountry({ country }: { country?: string | null }) {
+export function ProfileCountry({
+  country,
+  still = false,
+}: {
+  country?: string | null
+  /** Inside a link, where the flag is no stop of its own for the keyboard. */
+  still?: boolean
+}) {
   const parts = [
     ...new Set(
       (country || "")
@@ -24,7 +31,7 @@ export function ProfileCountry({ country }: { country?: string | null }) {
               <span
                 role="img"
                 aria-label={`Quốc gia / khu vực: ${label}`}
-                tabIndex={0}
+                tabIndex={still ? undefined : 0}
                 className="inline-flex h-6 min-w-7 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {flag ? (

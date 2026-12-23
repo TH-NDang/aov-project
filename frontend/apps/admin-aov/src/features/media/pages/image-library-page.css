@@ -1,0 +1,15 @@
+/* Under the thumb while images are being chosen on a phone. */
+.ilp-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  gap: 0.5rem;
+  border-top: 1px solid var(--border);
+  padding: 0.625rem 0.75rem;
+  background: var(--background);
+}
+
+.ilp-bar > button {
+  min-height: 2.75rem;
+}

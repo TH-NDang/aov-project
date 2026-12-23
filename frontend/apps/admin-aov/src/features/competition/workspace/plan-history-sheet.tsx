@@ -14,7 +14,7 @@ import { Chip, type Tone, type Workspace } from "./parts"
 
 const ACTIONS: Record<CompetitionRevision["action"], { label: string; tone: Tone }> = {
   SAVE: { label: "Lưu bản nháp", tone: "neutral" },
-  MATERIALIZE: { label: "Mở nhập kết quả", tone: "info" },
+  MATERIALIZE: { label: "Tạo trận", tone: "info" },
   PUBLISH: { label: "Công bố", tone: "ok" },
   WITHDRAW: { label: "Gỡ công khai", tone: "warn" },
 }

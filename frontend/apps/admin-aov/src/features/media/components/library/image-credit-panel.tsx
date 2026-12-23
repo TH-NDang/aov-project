@@ -96,7 +96,7 @@ export function ImageCreditPanel({
               className="ml-auto inline-flex items-center gap-1 text-primary hover:underline"
             >
               <PencilLine aria-hidden className="size-3" />
-              {gap === "none" ? "Xem trong Ảnh và tệp" : "Bổ sung trong Quản lý tệp"}
+              {gap === "none" ? "Xem trong Ảnh và tệp" : "Bổ sung trong Ảnh và tệp"}
             </Link>
           )}
         </div>

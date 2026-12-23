@@ -24,6 +24,25 @@ test("translation coverage requires all populated source fields and ignores fiel
   assert.match(translationStatusLabel(progress), /Đã dịch một phần/)
 })
 
+test("only a text in exactly that language counts, and one started part does not finish it", () => {
+  assert.deepEqual(translationStatus(fixtureContent, "vi-VN"), {
+    completed: 3,
+    total: 3,
+    profile: true,
+    skills: 1,
+    skins: 1,
+    exists: true,
+    completedFields: 7,
+    totalFields: 7,
+    missing: [],
+  })
+  assert.equal(translationStatus(fixtureContent, "en-US").completed, 0)
+  const partial = structuredClone(fixtureContent)
+  partial.SKILLS!.skills[0]!.translations.push({ locale: "en-US", name: "Sharp", description: "" })
+  const { completed, exists } = translationStatus(partial, "en-US")
+  assert.deepEqual([completed, exists], [0, true])
+})
+
 test("fallback text stays readable without counting as a translation or changing source data", () => {
   const rows = [
     { locale: "vi-VN", name: "Nội tại", description: "Mô tả nguồn" },

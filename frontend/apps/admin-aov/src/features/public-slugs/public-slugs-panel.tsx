@@ -18,13 +18,22 @@ const LANGUAGES: Record<WikiLocale, string> = { "vi-VN": "Tiếng Việt", "en-U
  * The entry's address on the Wiki in each language (ADR-039). A change takes effect at once, with no draft; the
  * earlier slug keeps leading to the entry, and choosing it again brings it back.
  */
-export function PublicSlugsPanel({ kind, id, className }: { kind: WikiSlugKind; id: string; className?: string }) {
+export function PublicSlugsPanel({
+  kind,
+  id,
+  bare,
+}: {
+  kind: WikiSlugKind
+  id: string
+  /** It stands alone in a sheet that already carries its name. */
+  bare?: boolean
+}) {
   const canChange = useSession().actor?.capabilities.includes(SLUG_PERMISSION[kind]) ?? false
   const slugs = useQuery(publicSlugsQuery(kind, id))
   return (
-    <section className={cn("space-y-3 rounded-xl border p-4", className)} aria-label="Đường dẫn trên Wiki">
+    <section className={cn("space-y-3", !bare && "rounded-xl border p-4")} aria-label="Đường dẫn trên Wiki">
       <div className="space-y-0.5">
-        <h2 className="type-section-title">Đường dẫn trên Wiki</h2>
+        {!bare && <h2 className="type-section-title">Đường dẫn trên Wiki</h2>}
         <p className="type-meta">Đổi là có hiệu lực ngay. Đường dẫn cũ vẫn dẫn về đây.</p>
       </div>
       {slugs.isPending ? (

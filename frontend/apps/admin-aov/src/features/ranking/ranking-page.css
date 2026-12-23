@@ -1,0 +1,106 @@
+/* One table under the filters: the page never scrolls, the table does. */
+.rkp {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rkp > .pth {
+  gap: 0.75rem;
+}
+
+.rkp > .pth > h1 {
+  margin-right: 0.75rem;
+}
+
+.rkp-day {
+  flex: none;
+}
+
+.rkp-search {
+  flex: 0 100 14rem;
+  min-width: 9rem;
+}
+
+.rkp-filters {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.625rem 1.5rem;
+}
+
+/* The roles give way first: they scroll in what the buttons beside them leave. */
+.rkp-filters > .rkp-roles {
+  flex: 0 1 auto;
+  min-width: 6rem;
+}
+
+.rkp-filters > .rkp-roles > [aria-pressed="true"] {
+  background: var(--aov-raised);
+}
+
+.rkp-filters > .rkp-narrow {
+  display: none;
+}
+
+.rkp-change {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.rkp-pane {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.rkp-note {
+  padding: 1rem 1.5rem;
+}
+
+@media (max-width: 899.98px) {
+  .rkp > .pth {
+    gap: 0 0.5rem;
+  }
+
+  .rkp > .pth > h1 {
+    margin-right: 0;
+  }
+
+  .rkp-day,
+  .rkp-search {
+    order: 2;
+    margin-top: 0.5rem;
+  }
+
+  .rkp-search {
+    flex: 1 1 9rem;
+  }
+
+  .rkp-filters {
+    gap: 0.5rem;
+    padding: 0.5rem 1rem 0.75rem;
+  }
+
+  .rkp-filters > .rkp-wide {
+    display: none;
+  }
+
+  .rkp-filters > .rkp-narrow {
+    display: inline-flex;
+    flex: 1 1 auto;
+    padding-inline: 0.625rem;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .rkp-note {
+    padding-inline: 1rem;
+  }
+}

@@ -51,7 +51,7 @@ export const sourceDrafts = (sources: readonly ReleaseSource[] = []): SourceDraf
   sources.map((source) => ({ kind: source.kind, url: source.url, note: source.note ?? "" }))
 
 /** A link the backend takes: http or https, with no space. */
-const isWebLink = (value: string) => /^https?:\/\/\S+$/.test(value)
+export const isWebLink = (value: string) => /^https?:\/\/\S+$/.test(value)
 
 /**
  * The sources to save, rows left empty dropped, or what is wrong with them. A link is checked here so the editor sees

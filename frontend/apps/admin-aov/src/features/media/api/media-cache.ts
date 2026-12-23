@@ -20,7 +20,6 @@ export const mediaKeys = {
   deletionReferences: (id: string) => ["media-deletion-references", id] as const,
   competitionUsage: (id: string | null) => ["media-asset-competition-usage", id] as const,
   managedUsages: (id: string | null) => ["managed-image-usages", id] as const,
-  contactRequests: ["media-contact-requests"] as const,
   gameRegions: ["game-regions"] as const,
   owners: ["media-owners"] as const,
 }

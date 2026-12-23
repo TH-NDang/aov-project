@@ -52,15 +52,20 @@ Từ 11/12/2026 bảy bước cũ gom còn bốn tab theo yêu cầu của chủ
 | Đội       | Gộp hai bước "đội tham dự" và "đội hình": mỗi đội một khối có logo, trạng thái tham dự và đội hình ở giải này vẽ ra ngay (năm vị trí chính thức có ảnh và tên tuyển thủ, rồi dự bị, người đã rời); sửa đội hình mở bảng riêng. Nút "⋯" của dòng đội có: hồ sơ đội và tuyển thủ; suất, nhóm và trạng thái; đổi thứ tự; gỡ khỏi giải. "Hồ sơ đội và tuyển thủ" mở bảng sửa bản ghi đội và bản ghi các tuyển thủ trong đội hình của giải (18/11/2026), là nơi duy nhất sửa các bản ghi này từ khi màn Registry cũ bị bỏ |
 | Thiết lập | Những thứ đặt một lần, mỗi thứ một dòng ghi giá trị đang có: tên và thời gian, đơn vị tổ chức và nguồn, tiền thưởng, địa điểm, ê-kíp phát sóng, các phần của giải, tự cập nhật từ YouTube; từng giai đoạn, suất tham dự, bốc thăm                                                                                                                                                                                                                                                                                    |
 
-Nút "Kiểm tra và công bố" ở cuối hàng tab, có ở mọi tab, kèm số việc còn lại. Nút mở một tấm bên phải gồm việc cần làm
-(mục bắt buộc trước), thay đổi chưa công bố, các ván chờ xuất bản, phần chưa kiểm chứng và nút công bố.
+Nút "Xuất bản" ở cuối hàng tab, có ở mọi tab. Nút mở một tấm bên phải gồm việc cần làm, thay đổi chưa công bố, các ván
+chờ xuất bản, phần chưa kiểm chứng và nút công bố.
+
+Từ 22/12/2026 dòng "Việc đang chờ" nằm trên mọi tab của người có quyền sửa: tối đa ba việc (chỗ hẹp hai rồi một), mỗi việc
+một câu ngắn và một nút làm ngay hoặc đưa tới đúng chỗ làm; "Cả n việc" mở tấm Xuất bản. Thứ tự: giải đã công bố thì tỷ số
+còn thiếu đứng đầu, giải chưa công bố thì mục bắt buộc đứng đầu; rồi các ván đủ dữ liệu chờ xuất bản, lỗi dữ liệu và mục
+nên bổ sung. Hết việc thì dòng này không hiện.
 
 Bấm một mục nào cũng mở một tấm bên phải (điện thoại: gần hết màn hình), trang phía sau đứng yên. Một trận bấm ở sơ đồ
 nhánh, ở vòng hay ở danh sách đều mở cùng một tấm: hai đội và tỷ số, kết quả, các ván, video, người xuất sắc, lịch; mỗi
 phần có nút sửa riêng. Trang không nhắc lại tên, ngày và số đội đã có ở đầu trang; bảng thống kê tướng chỉ còn ở Stream.
 
 Đường dẫn `?step=` nhận `schedule`, `final`, `record`, `teams`, `overview` (Thiết lập). `format` mở giai đoạn trong
-Thiết lập, `publish` mở tấm "Kiểm tra và công bố" (`check=1` mở tấm đó trên tab đang xem); số 0–5 của bố cục cũ vẫn đọc
+Thiết lập, `publish` mở tấm "Xuất bản" (`check=1` mở tấm đó trên tab đang xem); số 0–5 của bố cục cũ vẫn đọc
 được. Không có `step` thì mở Trận đấu, hoặc Thiết lập khi giải chưa có trận nào.
 
 Chống sửa nhầm: dữ liệu hiển thị ở dạng chỉ đọc; ô nhập chỉ mở sau thao tác "Sửa" hoặc "Nhập" và có Lưu/Hủy.
@@ -69,8 +74,9 @@ Trang công khai chỉ đổi khi công bố.
 
 Tỷ số của loạt trận đã liên kết nhập ngay trong tab "Trận đấu", cùng nguồn kết quả, mức xác minh và link
 video của trận (`sourceUrl` của loạt trận, xem "Dữ liệu giải lịch sử"). Quy tắc tỷ số theo BO giữ nguyên. Tỷ số
-không tự suy ra từ đội thắng các ván. Trận chưa có loạt trận thật hiển thị suất chờ ("Thắng …", "Thua …") và chỉ
-nhập được kết quả sau khi materialize.
+không tự suy ra từ đội thắng các ván. Trận chưa đủ hai đội hiển thị suất chờ ("Thắng …", "Thua …").
+Từ 22/12/2026 cặp đã đủ hai đội nhập được tỷ số ngay: lúc lưu, Admin gọi `materialize` để tạo loạt trận rồi ghi tỷ số vào
+đó. "Tạo trận" trong Công cụ lịch chỉ còn cần khi muốn ghi ván trước khi có tỷ số.
 
 Giải đang diễn ra dùng cùng màn hình: công bố sớm rồi công bố lại sau mỗi ngày đấu. Khi giải đã công bố, Admin so
 bản nháp với snapshot công khai và liệt kê "thay đổi chưa công bố" (tỷ số mới hoặc đổi, lịch đổi, trận thêm/bớt,
@@ -78,7 +84,7 @@ bản nháp với snapshot công khai và liệt kê "thay đổi chưa công b�
 vẫn chụp toàn bộ giải, không công bố riêng từng trận. Bảng xếp hạng chưa đủ trận giữ nhãn tạm tính.
 
 Từ 24/11/2026 Admin tự nhận ra các lỗi dữ liệu trong giải, mỗi lỗi kèm cách sửa hoặc đường tới đúng chỗ sửa. Từ
-11/12/2026 chúng nằm trong mục "Cần làm" của tấm "Kiểm tra và công bố". Phần này chỉ dùng dữ liệu không gian giải đã đọc và các API sẵn có. Sửa bản ghi
+11/12/2026 chúng nằm trong mục "Cần làm" của tấm "Xuất bản". Phần này chỉ dùng dữ liệu không gian giải đã đọc và các API sẵn có. Sửa bản ghi
 (đội hình, ban huấn luyện, giải) hỏi xác nhận, nêu giá trị cũ → mới, và ghi thẳng; sửa kế hoạch thì vào bản nháp và hoàn
 tác được.
 
@@ -99,8 +105,8 @@ tác được.
 | Trận ngoài thời gian của giải            | Ngày đấu (theo múi giờ của giải) trước `startsOn` hoặc sau `endsOn`                                          | Nới thời gian của giải theo lịch                                                                                                                                      |
 | Trạng thái giải lệch ngày                | `status` trái với `startsOn`/`endsOn`                                                                        | Đặt trạng thái theo ngày                                                                                                                                              |
 
-Tấm "Kiểm tra và công bố" tách mục bắt buộc (nguồn kiểm chứng, ít nhất hai đội, ít nhất một giai đoạn, tổ chức đã công bố
-nếu có liên kết) khỏi mục nên bổ sung (đội hình, lịch, giờ đấu, kết quả khớp suất, kết quả đủ, thứ hạng chung
+Tấm "Xuất bản" đánh dấu "Cần để xuất bản" cho mục bắt buộc (nguồn kiểm chứng, ít nhất hai đội, ít nhất một giai đoạn, tổ chức đã công bố
+nếu có liên kết), khác với mục nên bổ sung (đội hình, lịch, giờ đấu, kết quả khớp suất, kết quả đủ, thứ hạng chung
 cuộc). Mục nên bổ sung không chặn công bố.
 
 ### Thao tác nhanh trong không gian giải (24/11/2026)
@@ -298,7 +304,7 @@ Số hạt giống không vượt quá số đội của giai đoạn.
 cả hoặc không ghi dòng nào. Thứ tự: bỏ, sửa, thêm. Thêm một tuyển thủ mà dòng của đội đó đang ở thùng rác thì dòng cũ
 được khôi phục với nội dung mới, thay vì báo trùng.
 
-**Lịch sử kế hoạch.** Mỗi lần lưu, mở nhập kết quả, công bố hay gỡ đều đã chụp một bản (`plan_revision`). Admin đọc danh
+**Lịch sử kế hoạch.** Mỗi lần lưu, tạo trận, công bố hay gỡ đều đã chụp một bản (`plan_revision`). Admin đọc danh
 sách các bản và nội dung kế hoạch của một bản để nạp lại vào bản nháp đang sửa; không có thao tác ghi đè trực tiếp từ
 lịch sử, nên khôi phục vẫn đi qua "Lưu bản nháp" và các kiểm tra của nó.
 
@@ -617,16 +623,15 @@ sử công bố của ván, không đụng tới trường nào khác.
 
 ## Danh bạ thi đấu trong Admin (06/11/2026)
 
-Mỗi mục có cách hiển thị riêng thay vì một dòng chung, vì người dùng tra mỗi loại hồ sơ theo những thông tin khác nhau:
+Từ 22/12/2026 danh bạ gom vào một trang "Đội và tuyển thủ" có ba danh sách; chọn một dòng thì hồ sơ mở bên cạnh để đọc và sửa:
 
-| Mục            | Cách hiển thị                                       | Thông tin chính                                                                                                    |
-| -------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Đội tuyển      | Thẻ                                                 | Logo, khu vực, số giải, thắng-thua, chức vô địch, tiền thưởng, đội hình gần nhất, giải gần nhất                    |
-| Tuyển thủ      | Bảng so sánh, lọc theo vị trí, quốc gia, trạng thái | Ảnh, tên thi đấu, tên thật, tuổi, vị trí, đội gần nhất, tướng tủ, số giải, chức vô địch, giải gần nhất, trạng thái |
-| Ban huấn luyện | Dòng, lọc theo vai trò                              | Vai trò, đội và giải gần nhất, số giải đã làm việc                                                                 |
-| Broadcast      | Thẻ theo ảnh, lọc theo vai trò                      | Ảnh, vai trò, giải gần nhất, kênh mạng xã hội                                                                      |
-| Tổ chức        | Dòng                                                | Khu vực, website, số giải đã tổ chức, số năm, các hạng giải, giải gần nhất                                         |
-| Hệ thống giải  | Thẻ theo logo                                       | Số mùa, số năm, các hạng giải, mùa gần nhất                                                                        |
+| Danh sách | Gồm                                             | Dòng ghi gì              | Lọc                                                                                      |
+| --------- | ----------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------- |
+| Đội       | Đội tuyển                                       | Số giải, ngày đấu cuối   | Quốc gia, thiếu logo, thiếu mạng xã hội                                                  |
+| Người     | Tuyển thủ, rồi huấn luyện, bình luận, sáng tạo  | Vị trí và đội, hoặc vai trò | Vai trò, vị trí, trạng thái, quốc gia, thiếu trạng thái, thiếu mạng xã hội            |
+| Đơn vị    | Tổ chức, hệ thống giải                          | Số giải hoặc mùa, các năm | Loại, thiếu logo, thiếu mạng xã hội                                                     |
+
+Số trận thắng thua, chức vô địch, tiền thưởng, đội hình và giải gần nhất nằm trong hồ sơ.
 
 "Đội gần nhất" của tuyển thủ là đội ở dòng đội hình có ngày hoạt động gần nhất, không khẳng định hợp đồng hiện tại. Vị trí lấy từ hồ sơ tuyển thủ, nếu trống thì lấy từ dòng đội hình gần nhất có ghi vị trí. Đội hình của đội bỏ qua thành viên đã rời (INACTIVE) và lấy giải gần nhất có đội hình, vì giải mới nhất có thể chưa nhập.
 
@@ -743,10 +748,10 @@ giải lặp lại một giải nhiều lần. Người dùng yêu cầu bỏ c�
 
 ### Admin
 
-- Danh sách giải chỉ hiện giải chính. Dưới ngày tháng của giải có một dòng nêu số phần và tối đa bốn phần, mỗi phần là
+- Trang Giải đấu chỉ hiện giải chính. Trong kết quả tìm, dưới ngày tháng của giải có tối đa bốn phần, mỗi phần là
   một liên kết mở thẳng phần đó. Phần được từ khóa gọi tên đứng trước, rồi phần đang hoặc sắp diễn ra (có chấm màu),
-  rồi theo thứ tự thi đấu. Số còn lại hiện thành "+N phần khác" và mở giải chính.
-- Trang giải có một hàng tab ngay dưới tiêu đề: "Giải chính" và từng phần, giống hàng tab của Liquipedia. Mỗi tab mở
+  rồi theo thứ tự thi đấu. Số còn lại hiện thành "và N phần khác" và mở giải chính.
+- Đầu trang của một giải có "Giải chính" và từng phần ở cuối hàng tiêu đề (điện thoại: một hàng riêng). Mỗi link mở
   không gian bốn tab của giải đó. Nút về đầu trang của một phần mở giải chính.
 - Tên rút gọn của phần là tên phần bỏ đi tên giải chính ở đầu ("… 2026 - Wildcard" thành "Wildcard"). Khi hai tên chỉ
   giống nhau phần mở đầu cho tới một dấu ngăn cách thì bỏ phần giống nhau đó. Phần có tên riêng ("Road to APL 2020 -
@@ -1232,24 +1237,26 @@ bộ "Đề cử Pro" chụp từ game trên Wiki dùng cấp I của hai nhánh
 - **Dịch vụ:** `GameRules` đã giữ đúng luật này (cùng nhánh là cấp I và II, khác nhánh là hai cấp I), không đổi.
   Dữ liệu thật ngày 02/12/2026: 6 tuyển thủ trong 19.539 ván có phù hiệu phụ, đều là một cấp I, không ván nào sai luật.
 
-## Trang danh sách giải (11/12/2026)
+## Trang danh sách giải (11/12/2026, làm lại 22/12/2026)
 
 Chủ dự án yêu cầu ngày 11/12/2026: sửa trang danh sách giải của Admin cho dễ ghi, dễ hiểu, dễ theo dõi và dễ thao tác, như
-đã làm với phần ghi ván. Không có migration.
+đã làm với phần ghi ván. Ngày 22/12/2026 trang gộp hai cách xem và năm bộ lọc thành một trang. Không có migration.
 
-**Hai cách xem, chung ô tìm và bộ lọc.**
-
-- "Toàn cảnh" (mặc định): mỗi hệ thống giải một hàng, mỗi năm một cột, trong ô là các mùa của năm đó. Mỗi mùa ghi tên
-  ngắn ("Đông", "Hè", "Mùa 4"; tên tiếng Anh Winter, Summer, Spring đọc là Đông, Hè, Xuân) và phần trăm đã ghi, kèm thanh
-  dài theo phần trăm; viền xanh là giải đang công khai. Giải không thuộc hệ thống nào có hàng riêng. Bấm một mùa thì mở
-  giải. Nơi hẹp, các mùa của một hệ thống xếp thành hàng ngang cuộn được.
-- Hàng nút trên bảng chọn phần đang xem: tất cả, cấm chọn, tuyển thủ, phụ trợ, phù hiệu, bảng ngọc, trang bị, MVP, kết
-  quả. Đang xem một phần thì bấm một mùa mở tab "Ghi ván" của giải, lọc sẵn các ván thiếu phần đó.
-- "Danh sách" (`?view=list`): chọn nhiều giải và sửa hàng loạt. Mỗi hàng có cột phần trăm của từng phần, nút mở thẳng
-  tab "Ghi ván", và "n ván chờ xuất bản lại" khi ván đã sửa sau khi xuất bản. Trạng thái "Đã kết thúc" không ghi ra.
-- Bộ lọc "Việc còn lại" (`?work=`): có ván sửa sau khi xuất bản, thiếu ván so với tỷ số, trạng thái sai lịch, chưa
-  công khai, đang công khai.
-- Thẻ giải đang và sắp diễn ra ở đầu "Toàn cảnh" mở thẳng lịch hoặc tab "Ghi ván", và sửa được trạng thái sai lịch.
+- **Đang làm** đứng đầu: giải đang diễn ra với số trận đã có kết quả, nút "Ghi ván tiếp theo" (ván đầu tiên còn thiếu, như
+  "Ghi tiếp" của tab Ghi ván) và nút Lịch; rồi giải có trạng thái sai lịch, sửa bằng một lần bấm và có Hoàn tác; rồi giải
+  sắp diễn ra.
+- **Mọi mùa giải** trong một bảng: mỗi hệ thống giải một hàng, mỗi năm một cột, trong ô là các mùa của năm đó. Mỗi mùa ghi
+  tên ngắn ("Đông", "Hè", "Mùa 4"; tên tiếng Anh Winter, Summer, Spring đọc là Đông, Hè, Xuân) và phần trăm đã ghi: đủ từ
+  85%, dở từ 60%, dưới đó còn nhiều. Giải không thuộc hệ thống nào có hàng riêng.
+- Trỏ vào một mùa thì hiện trạng thái, nhà vô địch, phần trăm từng phần (bấm vào là mở các ván thiếu phần đó), ván chờ
+  xuất bản lại và menu của giải. Bấm thì mở giải. Điện thoại không trỏ được nên chạm mở phần đó trong tấm trượt, trong có
+  "Mở giải".
+- **Ô tìm** thay các bộ lọc: mỗi từ khớp với tên, mã, hệ thống giải, khu vực, năm, hạng, trạng thái hoặc tên một phần
+  (`?q=`). Đang tìm thì bảng đổi thành danh sách, chọn được nhiều giải để sửa hàng loạt.
+- **Ô "Đang xem"**: phần trăm của mọi phần hay của một phần (`?measure=`; lúc đó bấm một mùa mở thẳng các ván thiếu phần
+  ấy), hoặc chỉ các giải còn một loại việc (`?work=`): có ván sửa sau khi xuất bản, thiếu ván so với tỷ số, trạng thái sai
+  lịch, chưa công khai. Loại không còn giải nào thì không hiện.
+- Thể thức, Nhập dữ liệu và Thùng rác nằm trong menu ⋯.
 
 **Cách tính.** `GET /admin/tournaments/recording` đếm cho mỗi giải số ván đã ghi và số ván có đủ từng phần: cấm chọn (10
 tướng và 8 lượt cấm), tuyển thủ, phụ trợ, phù hiệu, bảng ngọc, trang bị (đủ 10 người), MVP, kết quả (đội thắng và thời
@@ -1257,7 +1264,7 @@ lượng). `missing` là số ván mà tỷ số của các trận đếm nhưng
 trung bình các phần, trừ bảng ngọc vì ít nguồn chiếu. Giải trước 2021 không tính phụ trợ, phù hiệu, bảng ngọc và trang bị.
 `changed` là ván ghi lại sau khi xuất bản hơn 2 giây. Các phần đã đủ của mỗi ván được lưu sẵn trong cột sinh ra
 `recorded_parts` (V050), nên máy chủ đếm mà không mở nội dung ván nào (khoảng 0,2 giây với 19.500 ván, trước đó khoảng
-5 giây). Admin vẫn đọc riêng và không chờ nó mới hiện danh sách.
+5 giây). Admin vẫn đọc riêng và không chờ nó mới hiện bảng.
 
 ## Theo dõi và ghi ván (10/12/2026)
 
@@ -1510,9 +1517,9 @@ khác ngôn ngữ giao diện hiện bản dịch, theo thiết lập "Tự dị
   12 giây một lần, khoảng 2 giờ); hết thì chat YouTube tạm dừng, chat của site vẫn chạy.
 - Giới hạn gõ: 200 ký tự, cách nhau 2 giây, 12 tin một phút, không lặp lại cùng tin trong 1 phút.
 - Người viết gỡ được tin của mình. Người có `tournament:publish` ẩn tin và cấm một tài khoản gõ trong một số giờ.
-- Admin có trang "Chat trực tiếp" (nhóm Trực tiếp): chọn phòng đang có người xem hoặc dán link video, xem tin của site
-  trong 12 giờ qua (mới trước), ẩn hoặc hiện lại một tin, khóa chat người viết 1 giờ, 1 ngày, 7 ngày hoặc 30 ngày, và
-  bỏ khóa.
+- Admin có phần "Chat trực tiếp" (trang Cộng đồng): các phòng đang có người xem hoặc có tin trong 12 giờ qua, mỗi phòng
+  kèm tên buổi phát; dán link YouTube để mở phòng khác. Tin của site trong 12 giờ qua (mới trước): ẩn hoặc hiện lại một
+  tin, khóa chat người viết 1 giờ, 1 ngày, 7 ngày hoặc 30 ngày, bỏ khóa. Khóa chat làm ngay và có Hoàn tác.
 
 ## Biểu cảm (28/11/2026)
 
@@ -1562,10 +1569,27 @@ nhân sự. Bài lưu những thứ đó thành **thẻ** để từ chính th�
   cho nó (bài đó ở tab của page), mới nhất trước, như bảng tin chung (lọc thêm được `kind`, `q`). Chủ sở hữu yêu cầu
   13/12/2026: bài page tự viết và bài người khác viết về họ hiện tách riêng, mỗi phần một cách trình bày. `GET /me/feed?about=` cho cùng danh sách kèm biểu cảm của người
   đọc; không đi cùng `following=true`.
-- Admin có bàn bài viết: xem bài của page và của thành viên (không có nháp), lọc Tất cả / Chưa gắn (đang hiện, chưa có
-  thẻ) / Đã ẩn, tìm theo tiêu đề, nội dung, tên người viết; đặt lại thẻ (cần quyền ghi) và ẩn hoặc hiện lại bài (cần quyền
+- Admin có bàn bài viết: xem bài của page và của thành viên (không có nháp), lọc Chưa gắn (đang hiện, chưa có thẻ) / Tất
+  cả / Đã ẩn, tìm theo tiêu đề, nội dung, tên người viết; đặt lại thẻ (cần quyền ghi) và ẩn hoặc hiện lại bài (cần quyền
   duyệt). Thẻ người viết chọn mà Admin giữ lại vẫn ghi là của người viết; thẻ Admin thêm ghi là của Admin. Đặt thẻ không
   đổi `version` của bài nên người viết vẫn lưu được; khi người viết gửi lại danh sách của mình thì danh sách đó thay tất cả.
+- Tên có trong tiêu đề và bài được chọn sẵn làm thẻ, nên một bài thường chỉ cần một lần bấm; chọn nhiều bài thì gắn theo
+  gợi ý một lượt. Bài không nói về thứ gì thì "Không gắn" (V052, `subjects_settled_at`): bài rời Chưa gắn mà không cần
+  thẻ (22/12/2026).
+
+## Cộng đồng trong Admin (22/12/2026)
+
+Mọi việc chờ trả lời của người dùng nằm trong một hộp ở trang Cộng đồng: yêu cầu nhận page, báo cáo, góp ý từ Wiki. Người
+đang bị chặn bởi câu trả lời đứng trước (nhận page, báo cáo), chờ lâu nhất ở trên; góp ý ở dưới.
+
+- **Báo cáo gom theo thứ bị báo cáo:** nhiều người báo cáo một bài hoặc một bình luận là một mục, trả lời một lần cho tất
+  cả. Báo cáo về page vẫn từng mục vì cách xử lý là sửa hồ sơ.
+- **Trả lời bằng lý do có sẵn.** Chọn một lý do là chọn luôn kết quả (Cấp quyền hoặc Từ chối, Ẩn hoặc Giữ lại). Với yêu cầu
+  nhận page, lời gửi cho người xin hiện ra để sửa trước khi gửi; lý do của báo cáo chỉ người quản trị đọc. "Khác…" để tự
+  viết. Không lý do nào được chọn sẵn.
+- **Nhận page** hiện các kênh của page và đánh dấu kênh có trong minh chứng. Page đã có đại diện thì chỉ còn Từ chối.
+- **Góp ý** gửi từ nút góp ý của Wiki được đọc thành mục và từng chỗ đề nghị sửa, kèm "Sửa mục này" mở đúng trang sửa;
+  thư tự viết giữ nguyên văn. "Trả lời" mở thư tới người gửi. "Đã xử lý" có Hoàn tác.
 
 ## Trang thành viên (28/11/2026)
 
@@ -1659,9 +1683,9 @@ kiểm chứng. Sửa bất kỳ dữ liệu nào trong phần cho token mới, 
 ngược về bản cũ thì dấu cũ có hiệu lực lại. Khi bản nháp kế hoạch có thay đổi chưa lưu, Admin vẫn đọc trạng thái theo bản
 đã lưu nhưng không cho đánh dấu. Bỏ dấu xóa mọi dấu của phần đó.
 
-**Admin.** Tấm "Kiểm tra và công bố" có mục "Kiểm chứng của bạn": số phần đã kiểm chứng trên tổng, các phần đã đổi rồi tới phần chưa
-kiểm chứng (sáu dòng đầu, "Xem cả N phần" để mở hết), mỗi dòng mở đúng tab và đội hoặc giai đoạn. Danh sách giải ghi "Kiểm
-chứng N phần" dưới tên giải có dấu, đếm phần có dấu của bất kỳ phiên bản nào.
+**Admin.** Tấm "Xuất bản" có mục "Kiểm chứng của bạn": số phần đã kiểm chứng trên tổng, các phần đã đổi rồi tới phần chưa
+kiểm chứng (sáu dòng đầu, "Xem cả N phần" để mở hết), mỗi dòng mở đúng tab và đội hoặc giai đoạn. Trang Giải đấu ghi "Kiểm
+chứng N phần" khi trỏ vào một mùa có dấu, đếm phần có dấu của bất kỳ phiên bản nào.
 
 ## Thể thức dùng chung (29/11/2026)
 
@@ -1843,7 +1867,7 @@ Giải đang đấu tự nhận cặp đấu, giờ và video từ kênh YouTube
   Cặp lấy từ `A vs B` trong tiêu đề, buổi phát thêm cặp và giờ từ mô tả (`⚡ 13:00 ▶ A vs B`, giờ Việt Nam), ngày từ
   `NGÀY dd/mm`.
 - Chỉ điền chỗ trống: đội vào ô "Chưa xác định" của trận hợp nhất (giai đoạn cả hai đội đấu, ngày trong tên trận, lượt,
-  thành tích "1-0" trong tên trận), giờ vào trận chưa có giờ. Trận đủ hai đội thì được mở nhập kết quả. Trận chưa có
+  thành tích "1-0" trong tên trận), giờ vào trận chưa có giờ. Trận đủ hai đội thì được tạo loạt trận. Trận chưa có
   video nhận buổi phát cả ngày mở tới giây của trận, rồi video riêng của trận khi kênh đăng (buổi phát sang "Video khác").
   Video do người chọn giữ nguyên.
 - Bản nháp không có gì chưa công bố thì thay đổi được công bố luôn; có thì thay đổi nằm trong bản nháp và Admin báo. Bản
@@ -2102,6 +2126,9 @@ V051 phục vụ "Bài viết gắn với tướng, đội, tuyển thủ, giả
 DELETE CASCADE, kind HERO|ITEM|ENCHANTMENT|ARCANA|SPELL|CIRCUIT|ORGANIZATION|COMPETITION|TEAM|PLAYER|PERSON,
 entity_id, origin AUTHOR|STAFF, position), unique(post_id, kind, entity_id), index (kind, entity_id) cho tìm ngược.
 
+V052 thêm `community.post.subjects_settled_at` (null): lúc Admin quyết xong thẻ của bài. Bài không có thẻ mà cột này có giá
+trị thì không còn ở "Chưa gắn".
+
 V047 phục vụ "Thư viện video kênh chính thức" (ADR-047). `community.video_channel` (id, version, channel_id unique dạng
 `UC…`, page_id FK page null khi không có, title, handle, avatar_url, locale, enabled, auto_publish, display_order,
 videos_page_token/videos_done và shorts_page_token/shorts_done là chỗ dừng của danh sách cũ, facts_checked_at, checked_at,
@@ -2166,7 +2193,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /live-chats/{platform}/{videoId}/events                                                                          | Server-Sent Events của phòng: `state` {open,youtube}, `messages` {messages,spreadMillis}, `hidden` {ids}, và ping. Sự kiện đầu là `state` rồi `messages` tin mới nhất. Tin giữ nguyên như người viết gõ, không dịch (bỏ từ 13/12/2026); trang cũ còn gửi `translate` thì bị bỏ qua. 503 `LIVE_CHAT_FULL`                                                                                                                                                                                                                        |
 | POST /me/live-chats/{platform}/{videoId}/messages                                                                    | {text}: gõ một tin, trả tin đã lưu. 400 `LIVE_CHAT_INVALID`, 403 `LIVE_CHAT_MUTED` (`until`), 409 `LIVE_CHAT_CLOSED` khi buổi phát không live, 429 `LIVE_CHAT_TOO_FAST` (`retryAfterSeconds`)                                                                                                                                                                                                                                                                                                                                   |
 | POST /me/live-chat-messages/{id}/remove                                                                              | Gỡ tin của chính mình, trả 204; tin của người khác trả 404                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| GET /admin/live-chats                                                                                                | Cần thêm tournament:publish. [{platform,videoId,viewers}]: phòng đang có người theo dõi trên tiến trình này                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| GET /admin/live-chats                                                                                                | Cần thêm tournament:publish. [{platform,videoId,title,viewers,messages,lastAt}]: phòng đang có người theo dõi trên tiến trình này hoặc có tin của site trong 12 giờ qua, đông người xem trước; `title` là tên buổi phát trên YouTube, null khi không đọc được                                                                                                                                                                                                                                                                   |
 | GET /admin/live-chats/{platform}/{videoId}/messages                                                                  | Cần thêm tournament:publish. Tin của site trong 12 giờ qua, kể cả tin đã ẩn: [{message,hiddenAt,authorMutedUntil}]                                                                                                                                                                                                                                                                                                                                                                                                              |
 | POST /admin/live-chat-messages/{id}/moderate                                                                         | Cần thêm tournament:publish. {hidden}: ẩn hoặc hiện lại tin, trả 204                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | POST /admin/live-chat-messages/{id}/mute                                                                             | Cần thêm tournament:publish. {hours,reason?}: cấm người viết tin này gõ ở mọi phòng trong `hours` giờ (0 là bỏ cấm, tối đa 8760), trả {until}                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -2186,12 +2213,12 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /admin/tournaments/stats                                                                                         | [{tournamentId,teams,matches,played}], không tải từng trận                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | GET /admin/tournaments/recording                                                                                     | [{tournamentId,games,missing,published,changed,result,picks,players,mvp,spells,enchantments,arcana,items}]: số ván có đủ từng phần (xem "Trang danh sách giải")                                                                                                                                                                                                                                                                                                                                                                 |
 | GET /admin/link-review?kind=&page=&size=, /admin/link-review/facets                                                  | Chỗ còn chữ chưa có liên kết / số đếm theo `kind` (xem "Liên kết cần xem")                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| GET /admin/teams/directory?q=&country=&sort=&page=&size=                                                             | Danh bạ đội: số giải, trận, thắng-thua, chức vô địch, tiền thưởng, giải gần nhất, `lastActiveOn` và đội hình gần nhất có trên hồ sơ. sort: RECENT, TOURNAMENTS, TITLES, PRIZE, NAME                                                                                                                                                                                                                                                                                                                                             |
-| GET /admin/players/directory?q=&country=&lane=&status=&sort=&page=&size=                                             | Danh bạ tuyển thủ: vị trí, đội và giải của dòng đội hình gần nhất, `lastActiveOn`, số giải, chức vô địch, tướng tủ. sort: RECENT, TOURNAMENTS, TITLES, NAME                                                                                                                                                                                                                                                                                                                                                                     |
+| GET /admin/teams/directory?q=&country=&missing=&ids=&sort=&page=&size=                                                             | Danh bạ đội: số giải, trận, thắng-thua, chức vô địch, tiền thưởng, giải gần nhất, `lastActiveOn` và đội hình gần nhất có trên hồ sơ. sort: RECENT, TOURNAMENTS, TITLES, PRIZE, NAME. missing=LOGO: chỉ đội chưa có logo nào. ids: tối đa 100 đội                                                                                                                                                                                                                                                                                                                                             |
+| GET /admin/players/directory?q=&country=&lane=&status=&ids=&sort=&page=&size=                                             | Danh bạ tuyển thủ: vị trí, đội và giải của dòng đội hình gần nhất, `lastActiveOn`, số giải, chức vô địch, tướng tủ. sort: RECENT, TOURNAMENTS, TITLES, NAME. ids: tối đa 100 tuyển thủ                                                                                                                                                                                                                                                                                                                                                                     |
 | GET /admin/teams/directory/facets?q=, /admin/players/directory/facets?q=&country=&lane=&status=                      | {countries} / {countries,lanes,statuses}: số hồ sơ mỗi giá trị lọc còn lại                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | GET /admin/competitions/index                                                                                        | [{id,entrants,matches,publishedAt,circuit,circuitPageId}] của mọi kế hoạch, đếm trong cơ sở dữ liệu, không tải nội dung kế hoạch                                                                                                                                                                                                                                                                                                                                                                                                |
 | GET /admin/competitions/page-stats                                                                                   | [{pageId,tournaments,firstYear,lastYear,tiers,latestTournament}] theo trang tổ chức và hệ thống giải                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| GET /admin/pages, /admin/pages/{id}                                                                                  | Bản nháp. Danh sách nhận thêm country, entityIds (tối đa 100 định danh), organizationId (như danh sách công khai, theo bản nháp) và sort: RECENT (mới sửa), NAME, ACTIVITY (nhiều mục lịch sử nhất), ACTIVE (theo "Ưu tiên gần đây", dòng có thêm `lastActiveOn`). relatedPageId đưa hồ sơ có lịch sử gắn với trang đó lên trước, dòng có `related`; chỉ dùng với ACTIVE                                                                                                                                                        |
+| GET /admin/pages, /admin/pages/{id}                                                                                  | Bản nháp. Danh sách nhận thêm country, entityIds (tối đa 100 định danh), organizationId (như danh sách công khai, theo bản nháp), missing=LINKS (chỉ hồ sơ chưa có liên kết mạng xã hội) và sort: RECENT (mới sửa), NAME, ACTIVITY (nhiều mục lịch sử nhất), ACTIVE (theo "Ưu tiên gần đây", dòng có thêm `lastActiveOn`). relatedPageId đưa hồ sơ có lịch sử gắn với trang đó lên trước, dòng có `related`; chỉ dùng với ACTIVE                                                                                                                                                        |
 | POST /admin/pages                                                                                                    | {kind,code,entityId?,content}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | PUT /admin/pages/{id}                                                                                                | {version,content}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | POST /admin/pages/{id}/publish hoặc /withdraw                                                                        | {version}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -2215,8 +2242,8 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /me/follows?page=&size=; GET /me/suggestions?page=&size=                                                         | Page đang theo dõi (theo tên) / gợi ý page để theo dõi                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId}                                                         | Bài của page: {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish,subjects?}; `asPage` phải là true. `subjects` là thẻ `kind:id` (tối đa 8); không gửi thì giữ, mảng rỗng thì xoá; thẻ mới không hiển thị hoặc sai dạng trả 422. Mọi bài trả kèm `subjects`                                                                                                                                                                                                                                                         |
 | POST /me/posts; PUT /me/posts/{id}                                                                                   | Bài của chính mình: {version?,kind?,title?,body,videoUrl?,imageUrls?,publish,subjects?}; bài không có `pageId`. Chỉ người viết sửa; `subjects` như bài của page                                                                                                                                                                                                                                                                                                                                                                 |
-| GET /admin/posts?state=&q=&page=&size=; GET /admin/posts/counts?q=                                                   | Bàn bài viết (tournament:read): bài của page đã đăng và của thành viên, không có nháp, mới nhất trước, mỗi mục {post,page}. `state` ALL (mặc định) / UNTAGGED / HIDDEN; `q` tìm tiêu đề, nội dung, tên người viết. `counts` trả {all,untagged,hidden}                                                                                                                                                                                                                                                                           |
-| PUT /admin/posts/{id}/subjects; POST /admin/posts/{id}/visibility                                                    | {subjects} đặt lại thẻ (tournament:write), không đổi `version` của bài; {hidden} ẩn hoặc hiện lại (tournament:publish), bài của page qua phần duyệt của page. Trả {post,page}; bài nháp là 404                                                                                                                                                                                                                                                                                                                                  |
+| GET /admin/posts?state=&q=&page=&size=; GET /admin/posts/counts?q=                                                   | Bàn bài viết (tournament:read): bài của page đã đăng và của thành viên, không có nháp, mới nhất trước, mỗi mục {post,page}. `state` ALL (mặc định) / UNTAGGED (đang hiện, chưa có thẻ, chưa ai xem là không cần) / HIDDEN; `q` tìm tiêu đề, nội dung, tên người viết. `counts` trả {all,untagged,hidden}                                                                                                                                                                                                                        |
+| PUT /admin/posts/{id}/subjects; POST /admin/posts/{id}/visibility                                                    | {subjects,settled?} đặt lại thẻ (tournament:write), không đổi `version` của bài; gửi rỗng là đã xem, bài không cần thẻ và rời UNTAGGED, `settled` false đưa nó về lại; {hidden} ẩn hoặc hiện lại (tournament:publish), bài của page qua phần duyệt của page. Trả {post,page}; bài nháp là 404                                                                                                                                                                                                                                   |
 | POST /me/posts/{id}/reports                                                                                          | {commentId?,reason}; báo cáo bài thành viên hoặc bình luận dưới bài, vào hàng chờ quản trị                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | GET /posts/{id}/comments; GET /me/posts/{id}/comments; POST /me/posts/{id}/comments                                  | Bình luận công khai / cùng `liked` của người xem; {body,asPage,parentId?}. Mỗi bình luận có `parentId` (null với bình luận gốc), `likes` và `liked` (luôn false ở danh sách công khai). Trả lời chỉ một tầng: `parentId` là một bình luận gốc của cùng bài; trả lời vào một câu trả lời thì gửi `parentId` của bình luận gốc. Bình luận gốc bị ẩn thì các câu trả lời của nó cũng không hiện                                                                                                                                    |
 | POST /me/comments/{id}/like                                                                                          | {liked,reaction?}; trả {liked,likes,reaction,reactions}. Mỗi người giữ một biểu cảm cho một bình luận; mỗi bình luận có `reaction` của người xem (null khi chưa thả hoặc ở danh sách công khai) và `reactions` (số theo từng biểu cảm, chỉ loại có lượt)                                                                                                                                                                                                                                                                        |
@@ -2234,7 +2261,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /me/pages/{id}/follow                                                                                           | {following}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | POST /me/pages/{id}/reports                                                                                          | {postId?,commentId?,reason}; không có postId là góp ý hồ sơ                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | POST /me/pages/{id}/moderate                                                                                         | {postId,commentId?,hidden}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| GET /admin/community-reports; POST /admin/community-reports/{id}/resolve                                             | Hàng chờ; {resolution,hide}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| GET /admin/community-reports; POST /admin/community-reports/{id}/resolve                                             | Hàng chờ, mỗi mục có tên page (`pageName`) hoặc người viết (`authorName`) của thứ bị báo cáo; {resolution,hide}                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | GET /me/notifications; POST /me/notifications/{id}/read                                                              | Hộp thông báo riêng, mỗi dòng {id,pageId,kind,parameters,message?,createdAt,read} (xem "Nội dung thông báo"); đánh dấu đọc                                                                                                                                                                                                                                                                                                                                                                                                      |
 | GET /me/notifications/unread; POST /me/notifications/read-all                                                        | {unread} số chưa đọc / đánh dấu tất cả đã đọc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | GET /competitions?teamId=&playerId=&personPageId=&organizerPageId=&detail=&page=&size=                               | Snapshot công bố với bộ lọc tham gia/tổ chức. Lọc theo một đội, tuyển thủ, nhân sự, đơn vị tổ chức hay hệ thống giải thì xếp theo ngày khởi tranh, mới nhất trước; không lọc thì theo lúc công bố. `detail=LIST` để trống `series`, `rosters`, `players`, `people` cho trang danh sách; mặc định FULL. Cache: xem "Cache đọc công khai"                                                                                                                                                                                         |

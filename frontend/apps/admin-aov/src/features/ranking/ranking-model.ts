@@ -1,54 +1,37 @@
-import type { RankingDetail, RankingHero, RankingMetric, RankingRole, RankingValue } from "./ranking-api"
-import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { rankedTier, rankedTierMove, type RankedFigures } from "@aov/ui/lib/hero-tier"
 import { formatNumber, normalize, readerLocale } from "@/lib/text"
-
-export type MetricKind = "PERCENT" | "AMOUNT"
+import type {
+  RankingDetail,
+  RankingHero,
+  RankingMetric,
+  RankingRole,
+  RankingSummary,
+  RankingValue,
+} from "./ranking-api"
 
 export interface MetricInfo {
-  metric: RankingMetric
-  /** The column title as the game prints it, so a value is easy to find on its screenshot. */
   label: string
+  /** The name over its column, as the Wiki heads it. */
   short: string
-  kind: MetricKind
-  board: "RATES" | "FIGURES"
-  /** Whether a larger number is better for the hero; drives the colour of a change. */
+  percent?: boolean
+  /** How many decimals the table shows; a box being typed in shows both the board gives. */
+  digits: 0 | 2
+  /** A larger number is better for the hero, so a change has a good and a bad side. */
   higherIsBetter?: boolean
 }
 
 export const METRICS: Record<RankingMetric, MetricInfo> = {
-  WIN_RATE: {
-    metric: "WIN_RATE",
-    label: "Tỷ lệ thắng",
-    short: "Thắng",
-    kind: "PERCENT",
-    board: "RATES",
-    higherIsBetter: true,
-  },
-  PICK_RATE: { metric: "PICK_RATE", label: "Tỷ lệ chọn", short: "Chọn", kind: "PERCENT", board: "RATES" },
-  BAN_RATE: { metric: "BAN_RATE", label: "Tỷ lệ cấm", short: "Cấm", kind: "PERCENT", board: "RATES" },
-  DAMAGE_DEALT: {
-    metric: "DAMAGE_DEALT",
-    label: "Sát thương mỗi trận",
-    short: "Sát thương",
-    kind: "AMOUNT",
-    board: "FIGURES",
-  },
-  KILLS: { metric: "KILLS", label: "Hạ", short: "Hạ", kind: "AMOUNT", board: "FIGURES" },
-  GOLD: { metric: "GOLD", label: "Vàng", short: "Vàng", kind: "AMOUNT", board: "FIGURES" },
-  DAMAGE_TAKEN: {
-    metric: "DAMAGE_TAKEN",
-    label: "Sát thương phải chịu",
-    short: "Chịu",
-    kind: "AMOUNT",
-    board: "FIGURES",
-  },
-  ASSISTS: { metric: "ASSISTS", label: "Phụ", short: "Phụ", kind: "AMOUNT", board: "FIGURES" },
+  WIN_RATE: { label: "Tỷ lệ thắng", short: "Thắng", percent: true, digits: 2, higherIsBetter: true },
+  PICK_RATE: { label: "Tỷ lệ chọn", short: "Chọn", percent: true, digits: 2 },
+  BAN_RATE: { label: "Tỷ lệ cấm", short: "Cấm", percent: true, digits: 2 },
+  DAMAGE_DEALT: { label: "Sát thương mỗi trận", short: "Sát thương", digits: 0 },
+  KILLS: { label: "Hạ gục mỗi trận", short: "Hạ gục", digits: 2 },
+  GOLD: { label: "Vàng mỗi phút", short: "Vàng/phút", digits: 0 },
+  DAMAGE_TAKEN: { label: "Sát thương phải chịu", short: "Chịu đòn", digits: 0 },
+  ASSISTS: { label: "Hỗ trợ mỗi trận", short: "Hỗ trợ", digits: 2 },
 }
-
-const METRIC_ORDER = Object.keys(METRICS) as RankingMetric[]
-export const RATE_COLUMNS: RankingMetric[] = ["WIN_RATE", "PICK_RATE", "BAN_RATE"]
-export const FIGURE_COLUMNS: RankingMetric[] = ["DAMAGE_DEALT", "KILLS", "GOLD", "DAMAGE_TAKEN", "ASSISTS"]
+export const METRIC_ORDER = Object.keys(METRICS) as RankingMetric[]
+export const RATES: readonly RankingMetric[] = ["WIN_RATE", "PICK_RATE", "BAN_RATE"]
 
 export const ROLE_LABELS: Record<RankingRole, string> = {
   TANK: "Đỡ đòn",
@@ -58,40 +41,57 @@ export const ROLE_LABELS: Record<RankingRole, string> = {
   MARKSMAN: "Xạ thủ",
   SUPPORT: "Trợ thủ",
 }
-export const ROLE_ORDER = Object.keys(ROLE_LABELS) as RankingRole[]
 
-/** A statistic in the reader's locale with two decimals, such as `49,42%` in Vietnamese. */
-export function formatValue(value: RankingValue | undefined, locale = readerLocale()): string {
-  if (!value) return "—"
-  if (value.number == null) return "—"
-  const number = formatNumber(value.number, { minimumFractionDigits: 2, maximumFractionDigits: 2 }, locale)
-  return METRICS[value.metric].kind === "PERCENT" ? `${number}%` : number
+const withUnit = (metric: RankingMetric, number: number, digits: number, locale: string | undefined) =>
+  `${formatNumber(number, { minimumFractionDigits: digits, maximumFractionDigits: digits }, locale)}${METRICS[metric].percent ? "%" : ""}`
+
+/** A number in the reader's locale, such as 49,42% in Vietnamese; a dash where there is none. */
+export const formatValue = (
+  metric: RankingMetric,
+  number: number | null | undefined,
+  { digits = METRICS[metric].digits, locale = readerLocale() }: { digits?: number; locale?: string } = {},
+) => (number == null ? "—" : withUnit(metric, number, digits, locale))
+
+/** A change with its sign: a rate in points, any other figure in its own unit. */
+export function formatChange(metric: RankingMetric, delta: number, locale = readerLocale()) {
+  const { digits } = METRICS[metric]
+  const number = formatNumber(Math.abs(delta), { minimumFractionDigits: digits, maximumFractionDigits: digits }, locale)
+  return /[1-9]/.test(number) ? `${delta > 0 ? "+" : "−"}${number}` : number
 }
+
+/** The text a number is typed over: both decimals of the board, without a separator between thousands. */
+export const editText = (number: number | null, locale = readerLocale()) =>
+  number == null
+    ? ""
+    : formatNumber(number, { useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: 2 }, locale)
+
+/** Reads `130.189,10`, `49,42%` or `49.42` back into a number; null when the text is not a number. */
+export function parseNumber(text: string): number | null {
+  const cleaned = text.replace(/[%\s]/g, "")
+  if (!cleaned) return null
+  const normalized = cleaned.includes(",") ? cleaned.replace(/\./g, "").replace(",", ".") : cleaned
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null
+  return Number(normalized)
+}
+
+type Values = Partial<Record<RankingMetric, RankingValue>>
 
 export interface RankingRow {
   hero: RankingHero
-  values: Partial<Record<RankingMetric, RankingValue>>
-  /** The same hero in the snapshot being compared against; absent when there is none or the hero is new there. */
-  previous?: Partial<Record<RankingMetric, RankingValue>>
-  comparing: boolean
+  values: Values
+  /** The same hero in the snapshot being compared with; absent when there is none or the hero is new since. */
+  previous?: Values
 }
 
-const byMetric = (hero: RankingHero) =>
-  Object.fromEntries(hero.values.map((value) => [value.metric, value])) as Partial<Record<RankingMetric, RankingValue>>
+const byMetric = (hero: RankingHero) => Object.fromEntries(hero.values.map((value) => [value.metric, value])) as Values
 
 export function rankingRows(detail: RankingDetail, compare?: RankingDetail | null): RankingRow[] {
   const before = new Map(compare?.heroes.map((hero) => [hero.heroId, byMetric(hero)]) ?? [])
-  return detail.heroes.map((hero) => ({
-    hero,
-    values: byMetric(hero),
-    previous: before.get(hero.heroId),
-    comparing: !!compare,
-  }))
+  return detail.heroes.map((hero) => ({ hero, values: byMetric(hero), previous: before.get(hero.heroId) }))
 }
 
 /** Heroes the compared snapshot had but this one does not. */
-export function droppedHeroes(detail: RankingDetail, compare?: RankingDetail | null): RankingHero[] {
-  if (!compare) return []
+export function droppedHeroes(detail: RankingDetail, compare: RankingDetail): RankingHero[] {
   const present = new Set(detail.heroes.map((hero) => hero.heroId))
   return compare.heroes.filter((hero) => !present.has(hero.heroId))
 }
@@ -103,7 +103,7 @@ export function change(row: RankingRow, metric: RankingMetric): number | null {
   return now == null || then == null ? null : Math.round((now - then) * 100) / 100
 }
 
-const ratesOf = (values: RankingRow["values"] | undefined): RankedFigures => ({
+const ratesOf = (values: Values | undefined): RankedFigures => ({
   winRate: values?.WIN_RATE?.number ?? null,
   pickRate: values?.PICK_RATE?.number ?? null,
   banRate: values?.BAN_RATE?.number ?? null,
@@ -114,120 +114,77 @@ export const tierOf = (row: RankingRow) => rankedTier(ratesOf(row.values))
 
 export const tierMove = (row: RankingRow) => rankedTierMove(ratesOf(row.previous), ratesOf(row.values))
 
-export function formatChange(metric: RankingMetric, delta: number, locale = readerLocale()): string {
-  const sign = delta > 0 ? "+" : delta < 0 ? "−" : "±"
-  const number = formatNumber(Math.abs(delta), { minimumFractionDigits: 2, maximumFractionDigits: 2 }, locale)
-  return `${sign}${number}${METRICS[metric].kind === "PERCENT" ? " điểm" : ""}`
-}
+export type SortKey = "TIER" | RankingMetric
 
-export function fold(text: string): string {
-  return normalize(text.replace(/[’‘`]/g, "'"))
-}
-
-export type SortKey = "POSITION" | "TIER" | RankingMetric
 export interface RankingView {
-  role: RankingRole | "ALL"
-  reviewOnly: boolean
+  role: string
+  /** Only heroes with a number still to be settled. */
+  openOnly: boolean
   query: string
   sort: SortKey
-  descending: boolean
-  /** Sort by how much a column moved instead of its value, while comparing. */
+  ascending: boolean
+  /** By how much a column moved instead of by its value. */
   byChange: boolean
 }
 
-export const DEFAULT_VIEW: RankingView = {
-  role: "ALL",
-  reviewOnly: false,
-  query: "",
-  sort: "POSITION",
-  descending: false,
-  byChange: false,
+export const needsReview = (row: RankingRow) => row.hero.values.some((value) => value.needsReview)
+
+const fold = (text: string) => normalize(text.replace(/[’‘`]/g, "'"))
+
+function sortValue(row: RankingRow, { sort, byChange }: RankingView): number | null {
+  if (sort !== "TIER") return byChange ? change(row, sort) : (row.values[sort]?.number ?? null)
+  const score = tierOf(row)?.score ?? null
+  if (!byChange) return score
+  const before = rankedTier(ratesOf(row.previous))?.score ?? null
+  return score === null || before === null ? null : score - before
 }
 
-/** Larger numbers and stronger tiers come first by default; the game's own order reads from the top. */
-export const defaultDescending = (key: SortKey) => key !== "POSITION"
-
-/** The heroes with values still waiting for review, each with those values in column order. */
-export function waitingValues(detail: RankingDetail): { hero: RankingHero; metrics: RankingMetric[] }[] {
-  return detail.heroes.flatMap((hero) => {
-    const waiting = new Set(hero.values.filter((value) => value.needsReview).map((value) => value.metric))
-    return waiting.size ? [{ hero, metrics: METRIC_ORDER.filter((metric) => waiting.has(metric)) }] : []
-  })
-}
-
-export const needsReview = (row: RankingRow) => Object.values(row.values).some((value) => value?.needsReview)
-
-export function viewRows(rows: RankingRow[], view: RankingView): RankingRow[] {
+export function viewRows(rows: readonly RankingRow[], view: RankingView): RankingRow[] {
   const query = fold(view.query)
-  const visible = rows.filter(
-    (row) =>
-      (view.role === "ALL" || row.hero.roleOnScreen === view.role) &&
-      (!view.reviewOnly || needsReview(row)) &&
-      (!query || fold(row.hero.nameOnScreen).includes(query) || row.hero.heroCode.includes(query)),
+  return (
+    rows
+      .filter(
+        (row) =>
+          (!view.role || row.hero.roleOnScreen === view.role) &&
+          (!view.openOnly || needsReview(row)) &&
+          (!query || fold(row.hero.nameOnScreen).includes(query) || row.hero.heroCode.includes(query)),
+      )
+      .map((row) => ({ row, by: sortValue(row, view) }))
+      // Rows without a value stay at the bottom whichever way the column is sorted.
+      .sort((a, b) => {
+        if (a.by == null || b.by == null) return a.by == null ? (b.by == null ? 0 : 1) : -1
+        return view.ascending ? a.by - b.by : b.by - a.by
+      })
+      .map(({ row }) => row)
   )
-  const position = (row: RankingRow) => row.hero.ratesPosition ?? 1000 + (row.hero.figuresPosition ?? 0)
-  const key = (row: RankingRow): number | null => {
-    if (view.sort === "POSITION") return position(row)
-    if (view.sort === "TIER") {
-      const score = tierOf(row)?.score ?? null
-      const before = rankedTier(ratesOf(row.previous))?.score ?? null
-      if (!view.byChange || !row.comparing) return score
-      return score === null || before === null ? null : score - before
-    }
-    if (view.byChange && row.comparing) return change(row, view.sort)
-    return row.values[view.sort]?.number ?? null
-  }
-  // Rows without a value stay at the bottom whichever way the column is sorted.
-  return visible
-    .map((row) => ({ row, key: key(row) }))
-    .sort((a, b) => {
-      if (a.key == null || b.key == null) return a.key == null ? (b.key == null ? 0 : 1) : -1
-      const order = a.key - b.key || position(a.row) - position(b.row)
-      return view.descending ? -order : order
-    })
-    .map((entry) => entry.row)
 }
 
-export function roleCounts(rows: RankingRow[]): Record<RankingRole | "ALL", number> {
-  const counts = Object.fromEntries([["ALL", rows.length], ...ROLE_ORDER.map((role) => [role, 0])]) as Record<
-    RankingRole | "ALL",
-    number
-  >
-  for (const row of rows) counts[row.hero.roleOnScreen]++
-  return counts
+/** The numbers of a snapshot that nobody has settled: how many are missing or unsure, and whose they are. */
+export function openNumbers(detail: RankingDetail) {
+  const heroes = detail.heroes.filter((hero) => hero.values.some((value) => value.needsReview))
+  const open = heroes.flatMap((hero) => hero.values.filter((value) => value.needsReview))
+  return { heroes, count: open.length, missing: open.filter((value) => value.number == null).length }
 }
 
-/** The text an editor corrects for a value: a plain number with a decimal dot, which parseNumber reads back. */
-export function editText(value: RankingValue): string {
-  if (value.number == null) return ""
-  return formatGameNumber(value.number, 2)
+/** Two names in full; of more, the first two and how many others. */
+export function namesOf(heroes: readonly RankingHero[]) {
+  const names = heroes.map((hero) => hero.nameOnScreen)
+  if (names.length < 3) return names.join(" và ")
+  if (names.length === 3) return `${names[0]}, ${names[1]} và ${names[2]}`
+  return `${names[0]}, ${names[1]} và ${names.length - 2} tướng khác`
 }
 
-/** Reads `130.189,10`, `49,42%` or `49.42` back into a number; null when the text is not a number. */
-export function parseNumber(text: string): number | null {
-  const cleaned = text.replace(/[%\s]/g, "")
-  if (!cleaned) return null
-  const normalized = cleaned.includes(",") ? cleaned.replace(/\./g, "").replace(",", ".") : cleaned
-  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null
-  return Number(normalized)
-}
+/** Snapshots of the same board, the only ones a snapshot can be held against. */
+export const sameBoard = (list: readonly RankingSummary[], of: RankingSummary) =>
+  list.filter((entry) => entry.id !== of.id && entry.regionCode === of.regionCode && entry.modeCode === of.modeCode)
 
-/**
- * The value an editor reviews after `current`: the next one still waiting, in the game's row order and column order,
- * wrapping to the first. Null when nothing else waits.
- */
-export function nextToReview(
-  detail: RankingDetail,
-  current: { heroId: string; metric: RankingMetric } | null,
-): { heroId: string; metric: RankingMetric } | null {
-  const ordered = detail.heroes.flatMap((hero) =>
-    [...hero.values]
-      .sort((a, b) => METRIC_ORDER.indexOf(a.metric) - METRIC_ORDER.indexOf(b.metric))
-      .map((value) => ({ heroId: hero.heroId, metric: value.metric, waiting: value.needsReview })),
+/** The one a snapshot is compared with unless another is asked for: the last before it, or else the first after. */
+export function compareWith(others: readonly RankingSummary[], of: RankingSummary, asked: string | null) {
+  const byDay = [...others].sort((a, b) => b.capturedAt.localeCompare(a.capturedAt))
+  return (
+    byDay.find((entry) => entry.id === asked) ??
+    byDay.find((entry) => entry.capturedAt < of.capturedAt) ??
+    byDay.at(-1) ??
+    null
   )
-  const at = current
-    ? ordered.findIndex((entry) => entry.heroId === current.heroId && entry.metric === current.metric)
-    : -1
-  const next = [...ordered.slice(at + 1), ...ordered.slice(0, Math.max(at, 0))].find((entry) => entry.waiting)
-  return next ? { heroId: next.heroId, metric: next.metric } : null
 }

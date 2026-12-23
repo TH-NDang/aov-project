@@ -16,10 +16,10 @@ import { draftPreview, recordedDraft, type HeroDraft } from "@/features/publishi
 import type { PatchEntry } from "./entry-picker"
 import { HeroEditor } from "./hero-editor"
 import { HeroAdd, HeroList, HeroOrder } from "./hero-list"
-import { ToolSheet } from "./tool-sheet"
+import { ToolSheet } from "@/components/tool-sheet"
 import type { HeroDrafts } from "./use-hero-drafts"
 import { usePatchHeroes } from "./use-patch-heroes"
-import { usePatchKeys } from "./use-patch-keys"
+import { useFormKeys } from "@/hooks/use-form-keys"
 import "./hero-changes.css"
 
 interface HeroChangesProps {
@@ -182,7 +182,7 @@ function HeroPanes({
 }
 
 function ReadOnlyHero({ onMove, children }: { onMove: (by: number) => void; children: React.ReactNode }) {
-  usePatchKeys({ move: onMove })
+  useFormKeys({ move: onMove })
   return <div className="phc-card">{children}</div>
 }
 

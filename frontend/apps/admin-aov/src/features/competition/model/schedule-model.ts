@@ -41,7 +41,7 @@ export const MATCH_FILTER_LABELS: Record<MatchFilter, string> = {
   NO_VIDEO: "Chưa có video",
   GAMES_MISSING: "Thiếu ván",
   SCORE_DIFFERS: "Tỷ số lệch ván",
-  NOT_OPEN: "Chờ mở nhập",
+  NOT_OPEN: "Chưa tạo trận",
   MISMATCH: "Lệch suất",
   UNPUBLISHED: "Chưa công bố",
 }
@@ -105,6 +105,9 @@ export function matchPasses(facts: MatchFacts, filter: MatchFilter): boolean {
   }
 }
 
+/** Whether a score can be entered: the match has its record, or both teams are known so that saving can make it. */
+export const takesScore = (facts: MatchFacts) => !!facts.series || matchPasses(facts, "NOT_OPEN")
+
 export const filterCounts = (facts: readonly MatchFacts[]) =>
   Object.fromEntries(
     MATCH_FILTERS.map((filter) => [filter, facts.filter((row) => matchPasses(row, filter)).length]),
@@ -114,10 +117,10 @@ export const filterCounts = (facts: readonly MatchFacts[]) =>
 
 export type QuickResult = { scoreA: string; scoreB: string; video: string }
 
-export const quickResultOf = (series: SeriesContent): QuickResult => ({
-  scoreA: series.result ? String(series.result.scoreA) : "",
-  scoreB: series.result ? String(series.result.scoreB) : "",
-  video: series.sourceUrl ?? "",
+export const quickResultOf = (series?: SeriesContent): QuickResult => ({
+  scoreA: series?.result ? String(series.result.scoreA) : "",
+  scoreB: series?.result ? String(series.result.scoreB) : "",
+  video: series?.sourceUrl ?? "",
 })
 
 /** What is wrong with one quick line; null when it can be saved, or has nothing to save. */

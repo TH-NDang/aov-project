@@ -1,0 +1,124 @@
+.img-grid {
+  --img-tile: 6.5rem;
+  --img-ratio: 1;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--img-tile), 1fr));
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem 1rem;
+}
+
+.img-grid[data-shape="tall"] {
+  --img-tile: 7rem;
+  --img-ratio: 278 / 436;
+}
+
+.img-grid[data-shape="wide"] {
+  --img-tile: 12rem;
+  --img-ratio: 16 / 9;
+}
+
+.img-tile {
+  position: relative;
+  min-width: 0;
+  scroll-margin-block: 9rem 1rem;
+}
+
+.img-open {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  height: 100%;
+  border-radius: var(--aov-radius-control);
+  padding: 0.375rem;
+}
+
+.img-open:hover {
+  background: var(--card);
+}
+
+.img-open[aria-current],
+.img-tile[data-picked] > .img-open {
+  background: var(--aov-raised);
+}
+
+.img-open:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.img-art {
+  width: 100%;
+  aspect-ratio: var(--img-ratio);
+  border-radius: var(--aov-radius-control);
+  object-fit: contain;
+}
+
+.img-grid:not([data-shape="square"]) .img-art {
+  object-fit: cover;
+}
+
+.img-caption {
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.img-gap {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-warning);
+}
+
+/* Large enough for a thumb; the box itself sits in the corner of the picture. */
+.img-tick {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.625rem 0.75rem 0.75rem 0.625rem;
+  cursor: pointer;
+}
+
+.img-tick > input {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  cursor: pointer;
+  accent-color: var(--aov-accent);
+}
+
+/* The boxes stay out of the pictures until one is pointed at or the choosing has started. */
+@media (hover: hover) {
+  .img-tick {
+    opacity: 0;
+  }
+
+  .img-tile:is(:hover, :focus-within, [data-picked]) .img-tick,
+  .img-grid:has([data-picked]) .img-tick {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .img-grid {
+    --img-tile: 5.25rem;
+
+    padding-inline: 0.5rem;
+  }
+
+  .img-grid[data-shape="tall"] {
+    --img-tile: 5.5rem;
+  }
+
+  .img-grid[data-shape="wide"] {
+    --img-tile: 9.5rem;
+  }
+}

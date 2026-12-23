@@ -28,9 +28,9 @@ const currentVersion = (asset: ManagedAsset | undefined) => asset?.versions.find
 
 function cutError(error: unknown) {
   if (isApiError(error, "MEDIA_ASSET_VERSION_CONFLICT"))
-    return "Ảnh dọc vừa thay đổi ở nơi khác. Đóng rồi mở lại để cắt."
+    return "Chân dung vừa thay đổi ở nơi khác. Đóng rồi mở lại để cắt."
   if (isApiError(error, "INVALID_MEDIA_OBJECT"))
-    return "Ảnh bìa này không cắt được trên máy chủ: chỉ cắt được PNG và JPEG."
+    return "Ảnh nền này không cắt được trên máy chủ: chỉ cắt được PNG và JPEG."
   return errorMessage(error)
 }
 
@@ -41,50 +41,42 @@ function cutError(error: unknown) {
 export function PortraitCutEditor({
   portraitAssetId,
   coverAssetId,
+  onClose,
   request = backendRequest,
 }: {
   portraitAssetId: string
   coverAssetId: string
+  onClose: () => void
   request?: Request
 }) {
-  const [open, setOpen] = useState(false)
   const api = createMediaAssetApi(request)
   const portrait = useQuery({
     queryKey: mediaKeys.assetView(portraitAssetId, "managed"),
     queryFn: () => api.managed(portraitAssetId),
-    enabled: open,
   })
   const cover = useQuery({
     queryKey: mediaKeys.assetView(coverAssetId, "managed"),
     queryFn: () => api.managed(coverAssetId),
-    enabled: open,
   })
   const coverVersion = currentVersion(cover.data)
 
-  if (!open)
-    return (
-      <Button type="button" variant="outline" className="w-full" onClick={() => setOpen(true)}>
-        <Crop className="size-4" />
-        Cắt lại từ ảnh bìa
-      </Button>
-    )
   return (
-    <section className="space-y-3 rounded-xl border p-3" aria-label="Cắt lại ảnh dọc từ ảnh bìa">
+    <section className="space-y-3" aria-label="Cắt lại chân dung từ ảnh nền">
       <div>
-        <h3 className="type-label">Cắt lại từ ảnh bìa</h3>
+        <h3 className="type-label">Cắt lại từ ảnh nền</h3>
         <p className="type-meta">
           Kéo khung vào khuôn mặt. Máy chủ cắt {PORTRAIT_SIZE.width} × {PORTRAIT_SIZE.height} và phủ lớp mờ đáy như ảnh
           của game.
         </p>
       </div>
-      {(portrait.isPending || cover.isPending) && <p className="type-meta">Đang mở ảnh bìa…</p>}
+      {(portrait.isPending || cover.isPending) && <p className="type-meta">Đang mở ảnh nền…</p>}
       {(portrait.isError || cover.isError) && (
         <p role="alert" className="text-sm text-destructive">
           {errorMessage(portrait.error ?? cover.error)}
         </p>
       )}
       {portrait.data && cover.isSuccess && !coverVersion && (
-        <p className="type-meta">Ảnh bìa chưa có phiên bản nào để cắt.</p>
+        <p className="type-meta">Ảnh nền chưa có phiên bản nào để cắt.</p>
       )}
       {portrait.data && cover.data && coverVersion && (
         <CutForm
@@ -93,7 +85,7 @@ export function PortraitCutEditor({
           cover={cover.data}
           coverVersion={coverVersion}
           request={request}
-          onClose={() => setOpen(false)}
+          onClose={onClose}
         />
       )}
     </section>
@@ -138,7 +130,7 @@ function CutForm({
       }),
     onSuccess: async () => {
       await invalidateMediaAsset(client, portrait.id)
-      toast.success("Đã cắt ảnh dọc mới. Ảnh cũ vẫn ở phần Phiên bản của tệp ảnh.")
+      toast.success("Đã cắt chân dung mới. Bản cũ vẫn ở phần Phiên bản.")
       onClose()
     },
   })
@@ -158,7 +150,7 @@ function CutForm({
           onChange={(event) => setFrame(frameAround(frameCentre(frame), Number(event.target.value), size))}
         />
       </label>
-      <div className="mx-auto grid max-w-80 grid-cols-2 gap-3" aria-label="So sánh ảnh dọc">
+      <div className="mx-auto grid max-w-80 grid-cols-2 gap-3" aria-label="So sánh chân dung">
         <figure className="min-w-0 space-y-1">
           <span className="block overflow-hidden rounded-md border" style={{ aspectRatio: "278 / 436" }}>
             {before && <img src={before.url} alt="" className="size-full object-cover" draggable={false} />}

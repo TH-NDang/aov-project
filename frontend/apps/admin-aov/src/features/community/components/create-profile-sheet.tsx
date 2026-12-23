@@ -11,8 +11,9 @@ import {
   type PersonRole,
 } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
 import { pageApi, pageError, pageKeys } from "../api/page-api"
+import { PART_PATHS } from "../model/profile-lists"
 import { Field } from "./profile-form-primitives"
 import { profileSlug } from "../model/profile-slug"
 import { ProfileImageField } from "./profile-image-field"
@@ -85,10 +86,9 @@ export function CreateProfileSheet({
         if (!open && !busy) onClose()
       }}
     >
-      <SheetContent className="overflow-y-auto sm:max-w-lg" showCloseButton={!busy}>
+      <SheetContent className="overflow-y-auto sm:max-w-lg" showCloseButton={!busy} aria-describedby={undefined}>
         <SheetHeader>
           <SheetTitle>Tạo hồ sơ {profileKindLabels[kind].toLowerCase()}</SheetTitle>
-          <SheetDescription>Lưu nháp trước, bổ sung thông tin và xuất bản khi đã sẵn sàng.</SheetDescription>
         </SheetHeader>
         <form
           className="space-y-5 px-4 py-6"
@@ -166,9 +166,6 @@ export function CreateProfileSheet({
                 onBusyChange={setUploading}
               />
             )}
-            <p className="type-meta">
-              Hồ sơ được tạo độc lập tài khoản đăng nhập. Bạn có thể bổ sung người đại diện sau.
-            </p>
           </fieldset>
           {namesakes ? (
             <div role="alert" className="space-y-3 rounded-md border border-(--aov-warning) p-3">
@@ -179,7 +176,7 @@ export function CreateProfileSheet({
               <ul className="type-body space-y-1">
                 {namesakes.map((player) => (
                   <li key={player.id}>
-                    <Link className="underline" to={`/players?q=${encodeURIComponent(player.nickname)}`}>
+                    <Link className="underline" to={`${PART_PATHS.people}?record=${player.id}`} onClick={onClose}>
                       {player.nickname}
                     </Link>{" "}
                     <span className="type-meta">

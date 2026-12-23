@@ -30,7 +30,7 @@ export function RouteError() {
   return (
     <PageFailed error={error} message={message}>
       <Button asChild>
-        <Link to="/">Về bảng điều khiển</Link>
+        <Link to="/">Về Hôm nay</Link>
       </Button>
     </PageFailed>
   )

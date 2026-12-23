@@ -1,0 +1,39 @@
+.pth {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.5rem 1.5rem 0;
+}
+
+/* Tabs stand on the line under the head; buttons alone keep off it. */
+.pth:not(:has(> .ptb)) {
+  padding-bottom: 0.5rem;
+}
+
+.pth > h1 {
+  flex: none;
+}
+
+.pth > .ptb {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+@media (max-width: 899.98px) {
+  .pth {
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    padding: 0.75rem 1rem 0;
+  }
+
+  .pth > h1 {
+    flex: 1 1 auto;
+  }
+
+  .pth > .ptb {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

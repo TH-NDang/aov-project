@@ -1,12 +1,17 @@
-import { useRef, useState, type ReactNode } from "react"
+import { createContext, use, useRef, useState, type ReactNode } from "react"
+import { useLocation } from "react-router"
 import { useContentTop } from "@aov/ui/hooks/use-content-top"
-import { Copy, PencilLine, Plus, Search, Trash2 } from "lucide-react"
+import { ArrowLeft, Copy, PencilLine, Plus, Search, Trash2 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { confirmAction } from "@/components/confirm-dialog"
 import { RowMenu } from "../entry-controls"
 import { normalize } from "@/lib/text"
 import { CodeLine } from "./guide-fields"
+import "./master-detail.css"
+
+/** Whether the guide or the map on screen can be changed; without it its entries can still be opened and read. */
+export const CanEdit = createContext(true)
 
 interface ListRow {
   key: string
@@ -17,9 +22,28 @@ interface ListRow {
   warn?: boolean
 }
 
+/** The entry a link asks to open, such as the one that keeps the draft from being published. */
+function useAskedEntry(onAsked: (entry: number) => void) {
+  const { key, state } = useLocation()
+  const asked = (state as { entry?: number } | null)?.entry
+  const [seen, setSeen] = useState(key)
+  if (seen !== key) {
+    setSeen(key)
+    if (asked !== undefined) onAsked(asked)
+  }
+  return asked
+}
+
+/** The entry of a list being edited: the first one, or the one a link asks for. */
+export function useEntry() {
+  const [selected, setSelected] = useState<number | null>(null)
+  const asked = useAskedEntry(setSelected)
+  return [selected ?? asked ?? 0, setSelected] as const
+}
+
 /**
- * The list of one kind of entry, grouped, with a search; the selected entry is edited beside it. This keeps every
- * long list to one screen instead of a page of forms.
+ * The list of one kind of entry, grouped, with a search; the selected entry is edited beside it, each scrolling on its
+ * own. Where the two do not fit side by side they take turns.
  */
 export function MasterDetail({
   title,
@@ -28,8 +52,8 @@ export function MasterDetail({
   onSelect,
   onAdd,
   addLabel,
+  tools,
   children,
-  footer,
 }: {
   title: string
   groups: { key: string; label: ReactNode; rows: ListRow[] }[]
@@ -37,75 +61,94 @@ export function MasterDetail({
   onSelect: (index: number) => void
   onAdd: () => void
   addLabel: string
+  /** Stands above the entries, such as a map to pick them on. */
+  tools?: ReactNode
   children: ReactNode
-  footer?: ReactNode
 }) {
+  const canEdit = use(CanEdit)
   const [search, setSearch] = useState("")
-  // The list stays pinned beside the entry, so another entry opens at its top, under the pinned tabs.
+  const [open, setOpen] = useState<boolean | null>(null)
+  const asked = useAskedEntry(() => setOpen(true))
+  // Another entry opens at its top.
   const detail = useRef<HTMLDivElement>(null)
   useContentTop(detail, selected)
   const needle = normalize(search.trim())
-  const total = groups.reduce((sum, group) => sum + group.rows.length, 0)
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
-      <section className="grid gap-2 rounded-lg border bg-card p-3 lg:sticky lg:top-14">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="type-section-title">
-            {title} <span className="type-meta">{total}</span>
-          </h2>
-          <Button type="button" size="sm" variant="outline" onClick={onAdd} title={addLabel}>
-            <Plus /> Thêm
+    <div className="gmd" data-open={(open ?? asked !== undefined) || undefined}>
+      <section className="gmd-list" aria-label={title}>
+        <div className="gmd-tools">
+          <label className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              className="pl-8"
+              aria-label={`Tìm trong ${title.toLowerCase()}`}
+              placeholder="Tìm…"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            disabled={!canEdit}
+            aria-label={addLabel}
+            title={addLabel}
+            onClick={() => {
+              onAdd()
+              setSearch("")
+              setOpen(true)
+            }}
+          >
+            <Plus />
           </Button>
         </div>
-        <label className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            className="pl-8"
-            placeholder="Tìm…"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </label>
-        <div className="grid max-h-[64vh] gap-3 overflow-y-auto pr-1">
-          {groups.map((group) => {
-            const rows = group.rows.filter((row) => !needle || normalize(row.title).includes(needle))
-            if (!rows.length) return null
-            return (
-              <section key={group.key} className="grid gap-0.5">
-                <h3 className="type-label flex items-center gap-1.5 px-1 py-1">
-                  {group.label} <span className="type-meta">{rows.length}</span>
-                </h3>
-                <ul className="grid gap-0.5">
-                  {rows.map((row) => (
-                    <li key={row.key}>
-                      <button
-                        type="button"
-                        aria-current={row.index === selected || undefined}
-                        onClick={() => onSelect(row.index)}
-                        className={`type-body flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-muted/60 ${
-                          row.index === selected ? "bg-muted ring-1 ring-primary/50" : ""
-                        }`}
-                      >
-                        {row.icon}
-                        <span className="grid min-w-0 flex-1">
-                          <span className="truncate">{row.title || "(chưa đặt tên)"}</span>
-                          {row.meta && <span className="type-meta truncate">{row.meta}</span>}
-                        </span>
-                        {row.warn && (
-                          <span className="size-2 shrink-0 rounded-full bg-(--aov-warning)" title="Còn thiếu dữ liệu" />
-                        )}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )
-          })}
-        </div>
-        {footer}
+        {tools && <div className="px-4 pb-2">{tools}</div>}
+        {groups.map((group) => {
+          const rows = group.rows.filter((row) => !needle || normalize(row.title).includes(needle))
+          if (!rows.length) return null
+          return (
+            <section key={group.key} className="gmd-group">
+              <h3 className="gmd-group-name type-label">
+                {group.label} <span className="type-meta">{rows.length}</span>
+              </h3>
+              <ul>
+                {rows.map((row) => (
+                  <li key={row.key}>
+                    <button
+                      type="button"
+                      aria-current={row.index === selected || undefined}
+                      onClick={() => {
+                        onSelect(row.index)
+                        setOpen(true)
+                      }}
+                      className="gmd-row type-body"
+                    >
+                      {row.icon}
+                      <span className="grid min-w-0 flex-1">
+                        <span className="truncate">{row.title || "(chưa đặt tên)"}</span>
+                        {row.meta && <span className="type-meta truncate">{row.meta}</span>}
+                      </span>
+                      {row.warn && (
+                        <span className="size-2 shrink-0 rounded-full bg-(--aov-warning)" title="Còn thiếu dữ liệu" />
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        })}
       </section>
-      <div ref={detail} className="grid min-w-0 scroll-mt-14 gap-3">
-        {children}
+      <div className="gmd-entry">
+        <Button type="button" variant="ghost" size="sm" className="gmd-back" onClick={() => setOpen(false)}>
+          <ArrowLeft /> {title}
+        </Button>
+        <fieldset disabled={!canEdit} className="min-w-0">
+          <div ref={detail} className="gmd-form">
+            {children}
+          </div>
+        </fieldset>
       </div>
     </div>
   )
@@ -132,7 +175,7 @@ export function DetailHeader({
   const [renaming, setRenaming] = useState<string | null>(null)
   const editing = renaming === code
   return (
-    <header className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3">
+    <header className="flex flex-wrap items-center gap-3">
       {icon}
       <div className="grid min-w-0 flex-1 gap-1">
         <h2 className="type-section-title truncate">{title}</h2>
@@ -158,7 +201,7 @@ export function DetailHeader({
               if (
                 await confirmAction({
                   title: deleteLabel,
-                  description: "Mục này sẽ bị xóa khỏi bản nháp. Bạn vẫn có thể bỏ nháp để lấy lại.",
+                  description: "Bản đã lưu chỉ đổi khi bạn lưu.",
                   confirmLabel: "Xóa",
                 })
               )

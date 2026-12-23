@@ -1,7 +1,7 @@
 import { SECTION_NAMES } from "../../lib/wiki-sections"
 import { ItemOverview } from "@aov/ui/components/warehouse/item-overview"
 import { ItemPrice } from "@aov/ui/components/warehouse/item-price"
-import { arcanaGroupLabel } from "@aov/ui/components/warehouse/arcana-cards"
+import { arcanaGroupLabel } from "@aov/ui/lib/arcana-names"
 import { warehouseViewGroups } from "./warehouse-view"
 import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
 import { enchantmentUseFacts } from "@aov/ui/lib/enchantment-use"

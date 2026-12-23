@@ -97,6 +97,7 @@ function Feedback({
   const original = selected ? referenceInputPlainText(selected.value) : ""
   const proposed = selected ? (values[field] ?? original) : note
   const patch = scope.patchVariantId || (!scope.seasonId && scope.options?.currentPatchVariantId)
+  // The Admin takes these lines apart again (`community/inbox/feedback-text.ts`), so both change together.
   const messagePrefix =
     [target || title, identity, revision && `Revision ${revision}`, path, patch && `Patch ${patch}`]
       .filter(Boolean)

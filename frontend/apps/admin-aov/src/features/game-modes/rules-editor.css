@@ -1,0 +1,58 @@
+/* The rules of a mode, read as the Wiki lays them out and edited where they stand. */
+.rls {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 48rem;
+}
+
+.rls-group,
+.rls-rules {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.rls-name {
+  color: var(--muted-foreground);
+}
+
+.rls-name > button {
+  border-radius: var(--aov-radius-control);
+  text-align: start;
+  cursor: text;
+}
+
+.rls-name > button:hover {
+  color: var(--foreground);
+}
+
+.rls-name > button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.rls-rule {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.rls-rule p + p {
+  margin-top: 0.25rem;
+}
+
+/* On the edge of the text above it. */
+.rls-add {
+  justify-self: start;
+  margin-inline-start: -0.625rem;
+  color: var(--muted-foreground);
+}
+
+.rls-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.rls-title {
+  font-weight: 600;
+}

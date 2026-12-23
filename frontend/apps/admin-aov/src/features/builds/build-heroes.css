@@ -1,0 +1,44 @@
+/* The heroes of a capture, one narrow row each, under the search that finds them. */
+.bhs-lead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem;
+  background: var(--background);
+}
+
+.bhs-scopes {
+  width: 100%;
+  border-bottom: 0;
+  padding: 0;
+}
+
+.bhs-scopes > [aria-pressed="true"] {
+  background: var(--aov-raised);
+}
+
+.bhs-state {
+  padding: 1.5rem;
+}
+
+.bhs-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+}
+
+.bhs-open {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--aov-warning);
+}
+
+@media (max-width: 899.98px) {
+  .bhs-lead {
+    padding: 0.5rem 1rem;
+  }
+}

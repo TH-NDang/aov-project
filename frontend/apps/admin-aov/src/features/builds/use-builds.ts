@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { fileKeys } from "../files/files-api"
 import {
   buildKeys,
   buildsApi,
@@ -8,8 +9,9 @@ import {
   type CapturePage,
   type CaptureSummary,
   type Reviewed,
-  type ReviewBuild,
 } from "./builds-api"
+import { addCapturePictures } from "./build-image"
+import { draftOf, reviewBodyOf, type BuildDraft } from "./builds-model"
 
 export function useBuildCaptures(enabled = true) {
   return useQuery({ queryKey: buildKeys.list, queryFn: ({ signal }) => buildsApi.list(signal), enabled })
@@ -62,12 +64,40 @@ function applyReviewed(
   patchSummary(client, capture)
 }
 
-export function useReviewBuild(captureId: string) {
+/** A build as it was last read or saved, so a change never starts from what the screen showed a moment ago. */
+function buildIn(client: ReturnType<typeof useQueryClient>, captureId: string, id: string) {
+  const detail = client.getQueryData<CaptureDetail>(buildKeys.detail(captureId))
+  const build = detail?.heroes.flatMap((hero) => hero.builds).find((entry) => entry.id === id)
+  if (!build) throw new Error("Không tìm thấy bộ này trong lần chụp.")
+  return build
+}
+
+/** A change of some builds, worked out from what each holds when its turn to be saved comes. */
+export interface BuildEdit {
+  ids: string[]
+  to: (draft: BuildDraft, id: string) => BuildDraft
+}
+
+/**
+ * Saves changed builds one after another, each shown as soon as the server has it. Changes made in quick succession
+ * wait for each other, so a later one builds on the earlier. Answers with what the builds held before.
+ */
+export function useSaveBuilds(captureId: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({ buildId, body }: { buildId: string; body: ReviewBuild }) =>
-      buildsApi.review(captureId, buildId, body),
-    onSuccess: (reviewed) => applyReviewed(client, captureId, reviewed),
+    scope: { id: `build-capture-${captureId}` },
+    mutationFn: async ({ ids, to }: BuildEdit) => {
+      const before = new Map<string, BuildDraft>()
+      for (const id of ids) {
+        const build = buildIn(client, captureId, id)
+        const draft = draftOf(build)
+        applyReviewed(client, captureId, await buildsApi.review(captureId, id, reviewBodyOf(build, to(draft, id))))
+        before.set(id, draft)
+      }
+      return before
+    },
+    // Someone else changed the build meanwhile, or the capture went: the page shows what the server has.
+    onError: () => client.invalidateQueries({ queryKey: buildKeys.detail(captureId) }),
   })
 }
 
@@ -78,25 +108,33 @@ export function useReviewBuild(captureId: string) {
 export function useChangeBuildImage(captureId: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async ({
-      buildId,
-      expectedVersion,
-      image,
-    }: {
-      buildId: string
-      expectedVersion: number
-      image: (() => Promise<CaptureImage>) | null
-    }) => {
+    scope: { id: `build-capture-${captureId}` },
+    mutationFn: async ({ buildId, image }: { buildId: string; image: (() => Promise<CaptureImage>) | null }) => {
       const stored = image ? await image() : null
       const reviewed = await buildsApi.changeImage(captureId, buildId, {
-        expectedVersion,
+        expectedVersion: buildIn(client, captureId, buildId).version,
         image: stored && { ...stored, layout: "PREPARE" },
       })
       return { reviewed, stored }
     },
-    // The card shows a failure under the picture; the shared toast stays quiet.
+    // The progress line of the pictures says what went wrong.
     meta: { silent: true },
-    onSuccess: ({ reviewed, stored }) => applyReviewed(client, captureId, reviewed, stored),
+    onSuccess: ({ reviewed, stored }) => {
+      applyReviewed(client, captureId, reviewed, stored)
+      // The picture may be one the build already named and nobody had stored.
+      if (stored) void client.invalidateQueries({ queryKey: fileKeys.link(stored.imageId) })
+    },
+  })
+}
+
+/** Stores the screenshots of a capture that nobody put in the source files yet; each finds its builds by its bytes. */
+export function useAddPictures(capture: CaptureDetail) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ files, onStep }: { files: File[]; onStep: (done: number) => void }) =>
+      addCapturePictures({ capture, files, onStep }),
+    meta: { silent: true },
+    onSettled: () => client.invalidateQueries({ queryKey: fileKeys.anyLink }),
   })
 }
 

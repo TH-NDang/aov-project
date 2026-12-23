@@ -86,9 +86,9 @@ Trang quản trị cho biên tập viên, style mặc định của shadcn/ui, m
 | Trang phục của tướng | `/publishing/:heroId?tab=skins` | — | Quản lý trong phiên bản của từng tướng; không còn trang danh sách riêng |
 | Portrait | `/portraits` | `Xem-portrait.html`, `Quan-ly-portrait.html` | Tab có đếm số, gợi ý ghép kèm % khớp, xem trước các bước sẽ thực hiện, Lưu & ảnh tiếp (Ctrl+Enter / Ctrl+Shift+Enter) |
 | Head & cover, Bậc trang phục | `/media/*` | `Xem-head-cover.html`, `Xem-bac-trang-phuc.html` | Lọc theo loại, lightbox chuyển ảnh bằng ← → |
-| Trang bị | `/items` | `Xem-trang-bi.html`, `Bien-tap-trang-bi.html` | Bảng, bố cục shop kéo-thả (chuột, cảm ứng, bàn phím), sửa công thức có kiểm tra vòng lặp, cây công thức, hoàn tác Ctrl+Z, lưu theo lô, chặn rời trang khi chưa lưu |
-| Phù hiệu | `/enchantments` | `Xem-phu-hieu.html` | Lưới theo cấp/cột, đánh dấu vị trí lệch web, nối dòng mô tả bị ngắt, xem dòng Excel gốc |
-| Bảng ngọc, Giải đấu, Livestream | `/arcana`, `/tournaments`, `/streams` | — | Trạng thái trống và phạm vi dự kiến |
+| Kho trang bị | `/items`, `/enchantments`, `/arcana`, `/spells` | `Xem-trang-bi.html`, `Bien-tap-trang-bi.html`, `Xem-phu-hieu.html` | Danh sách và trang của từng mục đứng cạnh nhau, sửa tại chỗ rồi lưu nháp hoặc xuất bản một lần, bảng cửa hàng kéo thả có kiểm tra vòng lặp công thức |
+| Video | `/videos`, `/videos/live` | — | Tường ảnh và video đang mở xem tại chỗ; duyệt, ẩn, đổi loại, gắn tướng cho nhiều video một lượt, có hoàn tác; gợi ý tướng theo tên trang phục |
+| Giải đấu, Livestream | `/tournaments`, `/streams` | — | Trạng thái trống và phạm vi dự kiến |
 
 Thêm: tìm kiếm toàn cục Ctrl+K (không phân biệt dấu), giao diện sáng/tối, bố cục danh sách + panel chi tiết kéo giãn được (màn hình hẹp dùng drawer), trạng thái lọc nằm trên URL.
 
