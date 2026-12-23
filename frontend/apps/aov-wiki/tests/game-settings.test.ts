@@ -62,15 +62,15 @@ test("a setting drawn inside another goes with it, unless its topic lists it", (
   assert.deepEqual(keys(settingsInside("camera")), ["camera-speed"])
   assert.deepEqual(keys(settingsInside("graphics-mode")), ["detail-quality", "frame-rate", "hd-resolution"])
   assert.deepEqual(keys(settingsInside("cast-mode")), [])
-  assert.equal(topicOf("camera-speed").key, "camera")
+  assert.equal(topicOf("camera-speed").key, "controls")
 })
 
 test("settings that work together share a topic, wherever the game keeps them", () => {
   for (const key of ["target-marker", "target-select", "skill-portraits", "target-stats"])
-    assert.equal(topicOf(key).key, "aim", key)
+    assert.equal(topicOf(key).key, "controls", key)
   assert.equal(menuTabOf("target-select").key, "controls")
   assert.equal(menuTabOf("skill-portraits").key, "interface")
-  for (const key of ["camera", "camera-angle", "camera-frame"]) assert.equal(topicOf(key).key, "camera", key)
+  for (const key of ["camera", "camera-angle", "camera-frame"]) assert.equal(topicOf(key).key, "controls", key)
   assert.deepEqual(
     [menuTabOf("camera").key, menuTabOf("camera-angle").key, menuTabOf("camera-frame").key],
     ["controls", "display", "interface"],
@@ -89,21 +89,21 @@ test("a setting with a picture to show gets a picture row, else a row of words w
 })
 
 test("a run of plain settings in a section reads as one block of short lines", () => {
-  const ping = topicNamed("talk").sections[0]
+  const ping = topicNamed("team").sections[0]
   const parts = arrangeSection(ping.entries, everyPicture, settingsInside)
   assert.deepEqual(
     parts.map((part) => part.kind),
     ["lines", "row", "row"],
   )
-  const chat = arrangeSection(topicNamed("talk").sections[1].entries, everyPicture, settingsInside)
+  const chat = arrangeSection(topicNamed("team").sections[1].entries, everyPicture, settingsInside)
   assert.deepEqual(
     chat.map((part) => (part.kind === "lines" ? keys(part.settings) : part.kind)),
-    ["panel", ["chat", "chat-ban-button", "quick-reply", "microphone", "like", "apologize", "answer-apology"], "row"],
+    ["panel", ["chat", "chat-ban-button", "quick-reply", "microphone"]],
   )
 })
 
 test("a plain setting holding settings with words of their own gets a row", () => {
-  const invites = arrangeSection(topicNamed("account").sections[1].entries, noPicture, settingsInside)
+  const invites = arrangeSection(topicNamed("friends").sections[0].entries, noPicture, settingsInside)
   assert.deepEqual(invites[0], { kind: "row", setting: settingOf("team-invites") })
 })
 
@@ -121,11 +121,11 @@ test("a piece without words of the Wiki previews the game's first line, else its
 })
 
 test("a topic's path segment leads back to it, and a setting's address to its row", () => {
-  assert.equal(topicSegment("pictureSound"), "picture-sound")
-  assert.equal(settingsPath("pictureSound"), "/settings/picture-sound")
+  assert.equal(topicSegment("onScreen"), "on-screen")
+  assert.equal(settingsPath("onScreen"), "/settings/on-screen")
   for (const topic of SETTINGS_TOPICS) assert.equal(topicBySegment(topicSegment(topic.key)), topic)
-  assert.equal(topicBySegment("controls"), undefined)
-  assert.equal(settingAddress("camera-speed"), "/settings/camera#camera-speed")
+  assert.equal(topicBySegment("aim"), undefined)
+  assert.equal(settingAddress("camera-speed"), "/settings/controls#camera-speed")
 })
 
 test("every setting sorted by need is in the catalog, under one need only", () => {

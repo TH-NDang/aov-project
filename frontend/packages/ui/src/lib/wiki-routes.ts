@@ -67,13 +67,11 @@ const PAGE_WORDS: Partial<Record<keyof typeof SECTION_WORDS, Record<string, Reco
   updates: { "test-server": words("may-chu-thu-nghiem", "test-server") },
   // The topics of the settings page, which gathers the game's Settings menu by what the player wants to change.
   settings: {
-    aim: words("nham-va-chieu", "aim-and-skills"),
-    camera: words("camera", "camera"),
-    screen: words("man-hinh-tran", "battle-screen"),
-    talk: words("ping-va-chat", "pings-and-chat"),
-    "picture-sound": words("hinh-anh-va-am-thanh", "picture-and-sound"),
-    network: words("mang", "network"),
-    account: words("tai-khoan-va-rieng-tu", "account-and-privacy"),
+    controls: words("dieu-khien", "controls"),
+    "on-screen": words("hien-thi", "on-screen"),
+    device: words("may-va-mang", "phone-and-network"),
+    team: words("dong-doi", "teammates"),
+    friends: words("ban-be-va-rieng-tu", "friends-and-privacy"),
   },
 }
 

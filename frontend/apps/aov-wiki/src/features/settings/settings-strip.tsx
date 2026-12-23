@@ -4,7 +4,7 @@ import { SETTINGS_TOPICS, settingsPath, type SettingsTopicKey } from "../../lib/
 import "./settings-strip.css"
 
 /**
- * The settings sorted by need, then the page's topics, as a bar that stays under the header while the page scrolls.
+ * The suggestions (the settings sorted by need), then the page's topics, as a bar that stays under the header while the page scrolls.
  * On phones the bar scrolls sideways.
  */
 export function SettingsStrip({ current }: { current: SettingsTopicKey | undefined }) {
@@ -15,7 +15,7 @@ export function SettingsStrip({ current }: { current: SettingsTopicKey | undefin
       <ul>
         <li>
           <Link to={href(settingsPath())} aria-current={current ? undefined : "page"}>
-            {text("Theo nhu cầu", "By need")}
+            {text("Gợi ý", "Suggestions")}
           </Link>
         </li>
         {SETTINGS_TOPICS.map((topic) => (

@@ -57,7 +57,7 @@ export function SettingsOverview({ target }: { target: string | undefined }) {
 
       <section className="wiki-settings-need" id="menu" aria-labelledby="menu-title">
         <header className="wiki-settings-need-head">
-          <h2 id="menu-title">{text("Theo menu game", "By the game's menu")}</h2>
+          <h2 id="menu-title">{text("Tìm theo menu game", "Find by the game's menu")}</h2>
           <p>{text("Mọi mục, theo tab và thứ tự trong game.", "Every setting, by the game's tabs and order.")}</p>
         </header>
         <div className="wiki-settings-menu">

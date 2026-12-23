@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react"
 import { Link } from "react-router"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { WikiIcon } from "../../components/wiki-icon"
@@ -20,6 +21,17 @@ import { SettingRow } from "./setting-row"
 import { SettingsPanelView } from "./settings-panels"
 import "./settings-topic-view.css"
 
+const sectionTitleId = (topic: SettingsTopic, index: number) => `${topic.key}-section-${index}`
+
+/** Brings a section's title under the page's bars without changing the address, which names one setting only. */
+function jumpTo(event: MouseEvent<HTMLAnchorElement>, id: string) {
+  const title = document.getElementById(id)
+  if (!title) return
+  event.preventDefault()
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  title.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" })
+}
+
 function TopicSection({
   topic,
   section,
@@ -34,7 +46,7 @@ function TopicSection({
   const text = useWikiText()
   const { link } = useWikiContext()
   const addressOf = (key: string) => link(`${settingsPath(topic.key)}#${key}`)
-  const titleId = `${topic.key}-section-${index}`
+  const titleId = sectionTitleId(topic, index)
   const level = section.name ? 4 : 3
   // A titled section whose settings all sit on one tab of the game says so once, by its title, instead of on each.
   const tabs = new Set(section.entries.map((entry) => menuTabOf(entry.key).key))
@@ -90,8 +102,9 @@ function TopicSection({
 }
 
 /**
- * One topic of the settings page: its name and line, then its sections, each one sheet whose rows are the settings
- * that go together, wherever the game's menu keeps them; then the ways to the topics beside it.
+ * One topic of the settings page: its name and line, a row of links to its sections when it has several, then its
+ * sections, each one sheet whose rows are the settings that go together, wherever the game's menu keeps them; then the
+ * ways to the topics beside it.
  */
 export function SettingsTopicView({ topic, target }: { topic: SettingsTopic; target: string | undefined }) {
   const text = useWikiText()
@@ -115,6 +128,22 @@ export function SettingsTopicView({ topic, target }: { topic: SettingsTopic; tar
           />
         )}
       </header>
+
+      {topic.sections.filter((section) => section.name).length > 1 && (
+        <nav className="wiki-settings-jumps" aria-label={text("Trong chủ đề này", "In this topic")}>
+          {topic.sections.map((section, index) => {
+            if (!section.name) return null
+            const id = sectionTitleId(topic, index)
+            const settings = section.entries.filter(isSetting).length
+            return (
+              <a key={id} href={`#${id}`} onClick={(event) => jumpTo(event, id)}>
+                {text(...section.name)}
+                {settings > 0 && <span>{settings}</span>}
+              </a>
+            )
+          })}
+        </nav>
+      )}
 
       {topic.sections.map((section, index) => (
         <TopicSection key={index} topic={topic} section={section} index={index} target={target} />

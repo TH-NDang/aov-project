@@ -633,8 +633,8 @@ export function settingsTopicMeta(topic: SettingsTopic, locale: string): PageMet
     description: clampDescription(
       pick(
         locale,
-        `Cài đặt Liên Quân Mobile cho ${heading.toLocaleLowerCase("vi")}: ${holds}.`,
-        `Arena of Valor settings for ${heading.toLowerCase()}: ${holds}.`,
+        `${heading} trong cài đặt Liên Quân Mobile: ${holds}.`,
+        `${heading} in the Arena of Valor settings: ${holds}.`,
       ),
     ),
     path,
