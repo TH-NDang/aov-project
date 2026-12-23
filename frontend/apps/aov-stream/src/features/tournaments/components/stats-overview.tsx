@@ -7,6 +7,8 @@ import { heroesHref } from "../../../lib/heroes-view"
 import { FewGames } from "./fact-few"
 import { HeroGrid } from "./hero-grid"
 import { HeroLeaders } from "./hero-leaders"
+import { HeroTierBoard } from "./hero-tier-board"
+import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 import { gamesTell, StatsHighlights } from "./stats-highlights"
 import { StatsGroup } from "./stats-group"
@@ -17,8 +19,9 @@ import "./stats-overview.css"
 
 /**
  * The statistics of the whole competition on one page, read from the top with no tabs to choose: a summary in a few
- * figures with the way to find games by their draft beside it, then the groups, each thing told standing with its kind. The heroes: those that lead and
- * those of each lane, with the way to every hero, then what they are remembered by. The games: their sides, their
+ * figures with the way to find games by their draft beside it, then the groups, each thing told standing with its kind.
+ * The heroes: those that lead, all of them in tiers and those of each lane, with the way to every hero, then what they
+ * are remembered by. The games: their sides, their
  * lengths, the series turned around. The teams stage by stage with the players named best most often, last since they
  * are the longest part. Every hero, one hero, a team and the search open in a panel over the page.
  */
@@ -41,11 +44,12 @@ export function StatsOverview({ data }: { data: StatsData }) {
             </Link>
           }
         >
-          <div className="tn-stats-heroes">
-            <HeroLeaders data={data} lines={lines} />
+          <HeroLeaders data={data} lines={lines} />
+          <HeroTierBoard data={data} />
+          <Section rank="part" title={text("Theo đường", "By lane")}>
             <HeroGrid data={data} lines={lines} />
             <FewGames games={games} />
-          </div>
+          </Section>
           <StatsHighlights data={data} kind="heroes" />
         </StatsGroup>
       )}

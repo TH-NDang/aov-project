@@ -173,6 +173,12 @@ test("by presence the games that do not show their bans do not count", () => {
   assert.deepEqual(names(sortLines([picked, feared], "presence", 100)), ["Feared", "Often"])
 })
 
+test("by tier a hero that wins comes before one seen about as often", () => {
+  const even = line("Even", 40, 20, 12)
+  const winning = line("Winning", 40, 32, 10)
+  assert.deepEqual(names(sortLines([even, winning], "tier", 100)), ["Winning", "Even"])
+})
+
 test("by win rate a hero with too few picks comes after the others", () => {
   assert.deepEqual(names(sortLines(lines, "wins", 100)), ["Winner", "Picked", "Banned", "Lucky"])
 })
