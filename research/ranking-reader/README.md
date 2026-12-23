@@ -63,16 +63,20 @@ lại khi cuộn quá tay, và dừng khi màn hình không phải bảng này.
 
 ## Khác nhau giữa các khu vực
 
-| | Việt Nam | Thái Lan | Indonesia |
-|---|---|---|---|
-| Chế độ thứ ba | Đấu hạng (Tinh Anh trở lên) | โหมดจัดอันดับ (ระดับ Commander ขึ้นไป) | Ranked (Master dan atas) |
-| Bảng đầy đủ | Bảng xếp hạng đầy đủ | อันดับทั้งหมด | Daftar lengkap |
-| Đổi bảng | Đổi bảng xếp hạng | สลับอันดับ | Ganti daftar |
-| Ngày cập nhật | 20/12/2026 | 20/12/2569 (Phật lịch) | 20/12/2026 |
-| Số | 130.189,10 | 130,189.10 | 130.189,10 |
+| | Việt Nam | Thái Lan | Đài Loan | Indonesia |
+|---|---|---|---|---|
+| Chế độ thứ ba | Đấu hạng (Tinh Anh trở lên) | โหมดจัดอันดับ (ระดับ Commander ขึ้นไป) | 排位賽（星耀以上） | Ranked (Master dan atas) |
+| Bảng đầy đủ | Bảng xếp hạng đầy đủ | อันดับทั้งหมด | 完整榜單 | Daftar lengkap |
+| Đổi bảng | Đổi bảng xếp hạng | สลับอันดับ | 切換榜單 | Ganti daftar |
+| Ngày cập nhật | 20/12/2026 | 20/12/2569 (Phật lịch) | 2026/12/21 | 20/12/2026 |
+| Số | 130.189,10 | 130,189.10 | 130,189.10 | 130.189,10 |
 
 Commander là bậc giữa Diamond và Conqueror, tức là Tinh Anh. Master của bản Indonesia cũng nằm dưới Conqueror nên coi là
-cùng bậc; game không ghi rõ. Bản Đài Loan chưa xem được (22/12/2026: game đòi cập nhật gói cài đặt).
+cùng bậc; game không ghi rõ. 星耀 của bản Đài Loan cũng được coi là Tinh Anh (bậc sau 鑽石, Diamond) theo cách ấy.
+
+Bản Đài Loan cần VPN. Từ mạng ở Việt Nam game dừng ở 89% với mã 154140716 vì máy chủ `124.108.137.226` không trả lời ở cổng
+8085 và 8080; bản cài không cũ (1.64.1.14 là bản mới nhất ngày 23/12/2026). Bật Proton VPN gói miễn phí trên điện thoại (nó
+tự chọn Singapore) thì game vào thẳng sảnh. Chụp xong thì tắt VPN.
 
 ## Độ đúng
 
@@ -82,3 +86,6 @@ sau mới là phép thử thật.
 
 Lượt ngày 22/12/2026 (bảng ngày 20/12): Việt Nam, Thái Lan và Indonesia mỗi nơi 130 tướng, không giá trị nào chờ duyệt;
 tổng tỷ lệ chọn 1003,34%, 1002,17% và 1003,54%, tỷ lệ thắng bình quân 50,01%, 50,01% và 50,05%.
+
+Lượt ngày 23/12/2026 của Đài Loan (bảng ngày 21/12, 88 ảnh): 130 tướng, không giá trị nào chờ duyệt, tổng tỷ lệ chọn
+1000,84%, tỷ lệ thắng bình quân 50,02%.
