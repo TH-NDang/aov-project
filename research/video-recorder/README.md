@@ -160,6 +160,11 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   bị lẫn với Dịch chuyển); kiểu bảng lớn chỉ đọc tên tuyển thủ (Trừng trị bị lẫn với Cấp cứu, Trói buộc với Đấu khí hay
   Thần quang).
 
+- **Bảng trong ván của AIC 2026 Wildcard** (`aic.py`: `AIC_WILDCARD_BOARD`): phù hiệu chính nhỏ nằm trên cấp tướng ở mép
+  ngoài, rồi vàng và điểm, tên trên thanh máu, chiêu cuối rồi phép bổ trợ, trang bị, ảnh tướng ở giữa (cùng chỗ với kiểu
+  bảng giữa của Đấu Trường Danh Vọng). Phù hiệu ở đây chỉ khoảng 14 điểm ảnh nên ngoài hình dạng còn so màu
+  (`emblem_hue`): chỉ so với các phù hiệu cùng màu với giữa ô, màu lưng chừng giữa hai nhánh thì bỏ trống.
+
 - **Bảng ngọc Đấu Trường Danh Vọng** (`arcana_band.py`): từ nửa sau mùa Đông 2026, khoảng 20 đến 45 giây sau khi ván
   bắt đầu, một dải ở đáy hình hiện bảng ngọc của một đội rồi của đội kia, mỗi người một cột theo đường: ảnh tướng,
   đường, tên, rồi ba hàng đỏ, tím, xanh. Khung có dải được nhận ra nhờ phần nền giống nhau ở mọi dải

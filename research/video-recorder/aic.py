@@ -665,7 +665,8 @@ class Board:
     emblem stand spell_rise and emblem_rise pixels above the row's middle; reach, spell_reach, emblem_reach: how far
     about the centre of a head, a spell and an emblem the area looked at goes; names: from and to where a row writes its
     player's name, by side, in the band name_band about the row's middle. A board whose spell_sizes or emblem_sizes is
-    empty leaves its spells or emblems unread."""
+    empty leaves its spells or emblems unread. With emblem_hue, an emblem is matched only with those of its colour, about
+    the middle of the place (emblem_reach halved)."""
     name: str
     title: str
     rows: tuple[int, ...]
@@ -682,6 +683,33 @@ class Board:
     reach: int = 22
     spell_reach: int = 22
     emblem_reach: int = 22
+    emblem_hue: bool = False
+
+
+# Telling emblems by colour as well as by shape: on small icons one shape in two colours matches alike (a green emblem
+# was taken for a yellow one). Hues are on OpenCV's circle of 180; the emblems of one colour lie within a few steps of
+# each other and those of two colours at least 15 apart.
+HUE_SATURATION, HUE_VALUE, HUE_PIXELS, HUE_GAP = 90, 110, 6, 14
+
+
+def _hue(picture, mask=None) -> float | None:
+    """The mean hue of the bright, strongly coloured pixels of a picture (where its mask is opaque); None when there are
+    too few of them."""
+    hsv = cv2.cvtColor(picture, cv2.COLOR_BGR2HSV)
+    keep = (hsv[:, :, 1] > HUE_SATURATION) & (hsv[:, :, 2] > HUE_VALUE)
+    if mask is not None:
+        keep &= mask >= 128
+    if keep.sum() < HUE_PIXELS:
+        return None
+    angle = hsv[:, :, 0][keep].astype(np.float64) * (np.pi / 90)
+    return float(np.degrees(np.arctan2(np.sin(angle).mean(), np.cos(angle).mean())) / 2) % 180
+
+
+def _same_hue(a: float | None, b: float | None) -> bool:
+    if a is None or b is None:
+        return False
+    gap = abs(a - b) % 180
+    return min(gap, 180 - gap) <= HUE_GAP
 
 
 # The AIC board: spell, main emblem, items, score and gold, name and the hero's head next to the middle.
@@ -715,7 +743,15 @@ DTDV_BIG_BOARD = Board("DTDV26-big", "Đấu Trường Danh Vọng 2026 broadcas
                        spell={"BLUE": 608, "RED": 1314}, emblem={"BLUE": 836, "RED": 1083},
                        names={"BLUE": (722, 822), "RED": (1100, 1190)}, name_band=(-9, 10),
                        head_sizes=(42, 44, 46, 48, 50), spell_sizes=(), emblem_sizes=(), reach=27)
-BOARDS = (AIC_BOARD, DTDV_BOARD, DTDV_MIDDLE_BOARD, DTDV_BIG_BOARD)
+# The AIC 2026 Wildcard board: a small main emblem over the level, score and gold, name over health, ultimate then
+# spell, the items, then the hero's head next to the middle, where the later DTDV rounds have their heads too.
+AIC_WILDCARD_BOARD = Board("AIC26-wildcard", "AIC 2026 Wildcard broadcast", rows=(891, 933, 975, 1017, 1059),
+                           head={"BLUE": 902, "RED": 1018}, spell={"BLUE": 628, "RED": 1292},
+                           emblem={"BLUE": 427, "RED": 1493}, names={"BLUE": (494, 596), "RED": (1324, 1426)},
+                           name_band=(-12, 2), head_sizes=(26, 28, 30, 32, 34), spell_sizes=(18, 20, 22, 24),
+                           emblem_sizes=(14, 16, 18, 20), spell_rise=5, emblem_rise=7, reach=20, spell_reach=14,
+                           emblem_reach=14, emblem_hue=True)
+BOARDS = (AIC_BOARD, DTDV_BOARD, DTDV_MIDDLE_BOARD, DTDV_BIG_BOARD, AIC_WILDCARD_BOARD)
 # How many frames the names are read on.
 NAME_FRAMES = 4
 # A board is taken for the one on screen only when this many of its names match the rosters.
@@ -734,6 +770,7 @@ def read_board(frames, sides: dict[str, list[str]], people: dict[str, list[dict]
     heads, names = defaultdict(Counter), defaultdict(Counter)
     spells, emblems = defaultdict(Counter), defaultdict(Counter)
     looked = used = 0
+    hues = {thing: _hue(*pictures[0]) for thing, pictures in kit.emblems.items()} if board.emblem_hue else {}
 
     def around(frame, x, y, reach=board.reach):
         return frame[y - reach:y + reach, x - reach:x + reach]
@@ -772,8 +809,12 @@ def read_board(frames, sides: dict[str, list[str]], people: dict[str, list[dict]
                          emblems)):
                     if not sizes:
                         continue
-                    ranked = observer_panel._ranked(around(frame, x, y - rise, reach), kit, kind,
-                                                    observer_panel.candidates(kit, kind, allowed), sizes, ICON_EDGE)
+                    things = observer_panel.candidates(kit, kind, allowed)
+                    if kind == "emblems" and board.emblem_hue:
+                        hue = _hue(around(frame, x, y - rise, reach // 2))
+                        things = [t for t in things if _same_hue(hues.get(t), hue)]
+                    ranked = observer_panel._ranked(around(frame, x, y - rise, reach), kit, kind, things, sizes,
+                                                    ICON_EDGE)
                     if ranked and ranked[0][0] >= ICON_SCORE and (
                             len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= ICON_MARGIN):
                         votes[(side, k)][ranked[0][3]] += 1

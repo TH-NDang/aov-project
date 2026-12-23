@@ -250,5 +250,30 @@ class BestBoardTest(unittest.TestCase):
         icons = reading(0, 8)
         self.assertIs(aic.best_board([icons, reading(0, 2)], rosters=False), icons)
 
+
+def painted(bgr):
+    picture = np.zeros((16, 16, 3), np.uint8)
+    picture[4:12, 4:12] = bgr
+    return picture
+
+
+class HueTest(unittest.TestCase):
+    def test_a_dark_picture_has_no_hue(self):
+        self.assertIsNone(aic._hue(np.full((16, 16, 3), 30, np.uint8)))
+
+    def test_a_green_emblem_is_not_matched_with_a_yellow_one(self):
+        self.assertFalse(aic._same_hue(aic._hue(painted((40, 200, 60))), aic._hue(painted((30, 200, 230)))))
+
+    def test_red_hues_on_both_ends_of_the_circle_are_one_colour(self):
+        self.assertTrue(aic._same_hue(aic._hue(painted((60, 30, 230))), aic._hue(painted((30, 60, 230)))))
+
+    def test_the_mask_keeps_the_colour_outside_it_out(self):
+        picture = painted((40, 200, 60))
+        picture[0:4] = (30, 200, 230)
+        mask = np.zeros((16, 16), np.uint8)
+        mask[4:12, 4:12] = 255
+        self.assertTrue(aic._same_hue(aic._hue(picture, mask), aic._hue(painted((40, 200, 60)))))
+
+
 if __name__ == "__main__":
     unittest.main()
