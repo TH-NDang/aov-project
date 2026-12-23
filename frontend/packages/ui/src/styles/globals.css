@@ -107,6 +107,21 @@
   color-scheme: dark;
 }
 
+/*
+ * The straight line under the chosen tab, in the colour of its words. It is a painted box and not a border: the browser
+ * extension Dark Reader, which recolours a light page, drops the style of two-pixel borders and the line with it.
+ */
+@utility tab-line {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: currentColor;
+  }
+}
+
 /* Native selects keep their behavior and open a list in the app's own style where the browser allows it. */
 @supports (appearance: base-select) {
   select:not([multiple]),
