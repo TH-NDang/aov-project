@@ -7,6 +7,7 @@ with stored ones rather than by a general text reader. Positions are taken from 
 margins move with the phone's navigation bar and the list stops anywhere while scrolling.
 """
 
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -18,11 +19,13 @@ HERE = Path(__file__).resolve().parent
 # The page was measured on a 2400x1080 phone; other heights scale by these units.
 BASE_HEIGHT = 1080
 
-# Where the list starts, below the column titles, and the figures' columns, as parts of the picture. The page fades rows
-# out as they leave by the top, so a portrait there has lost its colours.
-LIST_TOP = 0.36
-FADE_BOTTOM = 0.385
+# Where the list starts, below the column titles, and the figures' columns, as parts of the picture. Titles take one line
+# or two by language, so a first row's portrait can start above the list of another region.
+LIST_TOP = 0.354
+PORTRAITS_TOP = 0.34
 FIGURES_LEFT, FIGURES_RIGHT = 0.30, 0.905
+# Columns of both boards that the collector's floating button at the page's side leaves free.
+LINE_LEFT, LINE_RIGHT = 0.40, 0.68
 
 # From the top of a row's figures to its portrait, and the portrait's side.
 PORTRAIT_SIDE = 88
@@ -102,13 +105,17 @@ def bands(mask: np.ndarray) -> list[tuple[int, int]]:
     """Top and bottom of every line of figures that is whole; a line cut by the picture's edge is left out."""
     height, width = mask.shape
     unit = height / BASE_HEIGHT
+    left, right = int(LINE_LEFT * width), int(LINE_RIGHT * width)
     # The rightmost columns may lie under a floating button, so they do not decide where a line is.
-    lines = runs(np.where(mask[:, : int(0.68 * width)].sum(1) > 2)[0], gap=int(4 * unit))
-    return [
-        (int(line[0]), int(line[-1]) + 1)
-        for line in lines
-        if 38 * unit <= len(line) <= 62 * unit and line[-1] + 1 < height - 2
-    ]
+    lines = runs(np.where(mask[:, :right].sum(1) > 2)[0], gap=int(4 * unit))
+    found = []
+    for line in lines:
+        if len(line) > 62 * unit:
+            # The button lies left of the figures and its letters run on above or below them.
+            line = line[mask[line, left:right].sum(1) > 2]
+        if 38 * unit <= len(line) <= 62 * unit and line[-1] + 1 < height - 2:
+            found.append((int(line[0]), int(line[-1]) + 1))
+    return found
 
 
 def glyph_boxes(mask: np.ndarray, band: tuple[int, int]) -> list[list[tuple[int, int, int, int]]]:
@@ -189,6 +196,7 @@ def read_board(picture: np.ndarray, glyphs: Glyphs) -> list[Row]:
     board = board_of([numbers for _, numbers in found])
     if board is None:
         return []
+    even_marks([number for _, numbers in found for number in numbers])
 
     left = portrait_left(picture)
     centres = column_centres(board, [numbers for _, numbers in found])
@@ -197,7 +205,7 @@ def read_board(picture: np.ndarray, glyphs: Glyphs) -> list[Row]:
         row = Row(board, top, in_columns(numbers, centres, 45 * unit))
         face_top = int(round(top - PORTRAIT_ABOVE[board] * unit))
         side = int(round(PORTRAIT_SIDE * unit))
-        if face_top >= FADE_BOTTOM * height and face_top + side <= height:
+        if face_top >= PORTRAITS_TOP * height and face_top + side <= height:
             row.face = face_feature(picture[face_top : face_top + side, left : left + side])
         role_left = left + int((ROLE_AT[0] - 142) * unit)
         role_top = face_top + int(ROLE_AT[1] * unit)
@@ -223,6 +231,22 @@ def board_of(lines: list[list[Number]]) -> str | None:
     return "RATES" if sum(text.endswith("%") for text in texts) * 2 >= len(texts) else "FIGURES"
 
 
+def even_marks(numbers: list[Number]) -> None:
+    """
+    Writes every number's marks the way its picture does. A point and a comma differ by a few pixels, but a region uses
+    one for the decimals and the other for the thousands, and every number shows two decimals.
+    """
+    decimals = Counter(number.text.rstrip("%")[-3:-2] for number in numbers)
+    decimal = "," if decimals[","] > decimals["."] else "."
+    thousand = "." if decimal == "," else ","
+    for number in numbers:
+        head, mark, tail = number.text[:-3], number.text[-3:-2], number.text[-2:]
+        if number.text.endswith("%"):
+            head, mark, tail = number.text[:-4], number.text[-4:-3], number.text[-3:]
+        if mark and mark in ".,":
+            number.text = head.replace(decimal, thousand) + decimal + tail
+
+
 def column_centres(board: str, lines: list[list[Number]]) -> list[float]:
     """The middle of every column, from the lines of this picture that hold at least one number for each."""
     count = len(COLUMNS[board])
@@ -241,11 +265,17 @@ def in_columns(numbers: list[Number], centres: list[float], reach: float) -> lis
 
 
 def portrait_left(picture: np.ndarray) -> int:
-    """The portraits' left edge: the two columns one portrait apart where the list steps off the plain page most."""
+    """The portraits' left edge: two columns one portrait apart where the picture jumps, with plain page outside them."""
     height, width, _ = picture.shape
     part = picture[int(0.40 * height) : int(0.98 * height)].sum(2)
     share = (np.abs(part[:, 1:] - part[:, :-1]) > 36).mean(0)
     side = int(round(PORTRAIT_SIDE * height / BASE_HEIGHT))
-    start, stop = int(0.03 * width), int(0.12 * width)
-    both = np.minimum(share[start:stop], share[start + side : stop + side])
-    return start + int(both.argmax()) + 1
+    lefts = range(int(0.03 * width), int(0.12 * width))
+
+    def stands_out(left: int) -> float:
+        # A portrait's own width differs by a pixel from picture to picture.
+        right = left + side + int(share[left + side - 1 : left + side + 2].argmax()) - 1
+        outside = max(share[left - 6 : left - 1].max(), share[right + 2 : right + 7].max())
+        return min(share[left], share[right]) - outside
+
+    return max(lefts, key=stands_out) + 1

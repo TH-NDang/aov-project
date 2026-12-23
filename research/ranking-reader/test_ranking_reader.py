@@ -2,11 +2,13 @@
 
 import json
 import unittest
+from datetime import date
 from pathlib import Path
 
 import numpy as np
 
 import board
+import capture
 import read_run
 from board import Number
 from read_run import Faces, Picture, Reading, Roles
@@ -25,9 +27,10 @@ class BoardTest(unittest.TestCase):
         cls.faces = Faces.load()
         cls.roles = Roles.load("VN")
 
-    def rows(self, name: str):
+    def rows(self, name: str, region: str = "VN"):
         rows = board.read_board(board.load(FIXTURES / name), self.glyphs)
-        named = [(self.faces.find(row.face, self.roles.read(row.role))[0], row) for row in rows if row.face is not None]
+        roles = self.roles if region == "VN" else Roles.load(region)
+        named = [(self.faces.find(row.face, roles.read(row.role))[0], row) for row in rows if row.face is not None]
         return [(code, [number.text for number in row.numbers]) for code, row in named]
 
     def test_rates_leave_out_the_faded_row_and_the_portraits_beside_them(self):
@@ -46,6 +49,25 @@ class BoardTest(unittest.TestCase):
         self.assertEqual([code for code, _ in rows], ["preyta", "erin", "yue", "flowborn-mage", "heino"])
         self.assertEqual(rows[0][1], ["130.189,10", "4,63", "669,37", "12.387,69", "7,63"])
         self.assertEqual(rows[4][1], ["118.335,94", "2,89", "626,23", "27.878,33", "7,41"])
+
+    def test_figures_under_a_button_left_of_the_columns(self):
+        rows = dict(self.rows("figures-button.jpg"))
+        self.assertEqual(rows["astrid"], ["82.399,25", "6,15", "676,94", "14.936,94", "5,82"])
+        self.assertEqual(rows["aoi"], ["80.835,96", "6,86", "685,45", "14.455,25", "5,07"])
+
+    def test_first_row_under_titles_of_one_line(self):
+        rows = self.rows("rates-th.jpg", "TH")
+        self.assertEqual([code for code, _ in rows], ["violet", "hayate", "elsu", "florentino", "yue"])
+        self.assertEqual(rows[0][1], ["T0", "49.44%", "23.40%", "0.52%"])
+
+    def test_marks_are_written_as_the_region_writes_them(self):
+        rows = dict(self.rows("figures-th.jpg", "TH"))
+        self.assertEqual(rows["erin"], ["113,571.20", "4.74", "655.79", "14,577.58", "7.26"])
+
+    def test_bars_that_are_all_full(self):
+        rows = dict(self.rows("rates-id.jpg", "ID"))
+        self.assertEqual(list(rows), ["yan", "ming", "dyadia", "flowborn-mage"])
+        self.assertEqual(rows["flowborn-mage"], ["T4", "47,87%", "3,24%", "0,70%"])
 
     def test_page_moved_sideways_reads_the_same(self):
         picture = board.load(FIXTURES / "rates.jpg")
@@ -112,6 +134,58 @@ class ChecksTest(unittest.TestCase):
     def test_missing_heroes_and_a_wrong_order_are_reported(self):
         entries = [self.entry("a", 50, 10, 900, 1), self.entry("b", 60, 10, 950, 2)]
         self.assertEqual(len(read_run.checks(entries)), 3)
+
+
+class PeriodTest(unittest.TestCase):
+    def test_a_board_sums_up_the_seven_days_before_its_own(self):
+        self.assertEqual(read_run.period_before(date(2026, 12, 20)), "13/12/2026 đến 19/12/2026")
+
+
+class ListOnAPhone:
+    """A phone whose board is a list of numbered rows, four to a picture; `skips` are the drags that run too far."""
+
+    def __init__(self, rows: int, at: int, skips: dict[int, int] | None = None, which: str = "RATES"):
+        self.last, self.at, self.skips, self.which, self.drags = rows - 4, at, skips or {}, which, 0
+
+    def look(self):
+        def row(place: int) -> board.Row:
+            numbers = [Number(f"{place}{column}", (0, 0, 1, 1), 0.1) for column in board.COLUMNS[self.which]]
+            return board.Row(self.which, 400 + 133 * (place - self.at), numbers)
+
+        return [row(place) for place in range(self.at, self.at + 4)]
+
+    def move(self, by: int) -> None:
+        self.at = min(max(self.at + by, 0), self.last)
+
+    def forward(self) -> None:
+        self.drags += 1
+        self.move(self.skips.get(self.drags, 3))
+
+    def back(self) -> None:
+        self.move(-1)
+
+    def rewind(self) -> None:
+        self.move(-5)
+
+
+class CaptureTest(unittest.TestCase):
+    @staticmethod
+    def places(phone) -> list[int]:
+        return [phone.at for _ in capture.walk(phone, "RATES")]
+
+    def test_starts_at_the_top_and_stops_at_the_end(self):
+        self.assertEqual(self.places(ListOnAPhone(rows=15, at=7)), [0, 3, 6, 9, 11])
+
+    def test_a_drag_that_ran_too_far_is_taken_back(self):
+        self.assertEqual(self.places(ListOnAPhone(rows=20, at=0, skips={2: 6})), [0, 3, 6, 9, 12, 15, 16])
+
+    def test_rows_out_of_reach_stop_the_capture(self):
+        with self.assertRaises(SystemExit):
+            self.places(ListOnAPhone(rows=60, at=0, skips={1: 30}))
+
+    def test_another_screen_stops_the_capture(self):
+        with self.assertRaises(SystemExit):
+            self.places(ListOnAPhone(rows=15, at=0, which="FIGURES"))
 
 
 class StoredFilesTest(unittest.TestCase):

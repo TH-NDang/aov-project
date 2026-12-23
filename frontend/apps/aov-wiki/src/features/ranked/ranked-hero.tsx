@@ -22,9 +22,13 @@ export function RankedFace({ link, code, size }: { link: HeroLink | undefined; c
   )
 }
 
-/** What the compared patches did to a hero: one tag for each kind of change. */
-export function RankedKinds({ kinds }: { kinds: readonly string[] | undefined }) {
-  return kinds?.map((kind) => <ChangeTag key={kind} kind={kind} />)
+/**
+ * What the compared patches did to a hero: one tag for each kind of change. A bug fix says nothing about its strength,
+ * so it is named only when nothing else changed.
+ */
+export function RankedKinds({ kinds = [] }: { kinds?: readonly string[] }) {
+  const telling = kinds.filter((kind) => kind !== "FIX")
+  return (telling.length ? telling : kinds).map((kind) => <ChangeTag key={kind} kind={kind} />)
 }
 
 /**

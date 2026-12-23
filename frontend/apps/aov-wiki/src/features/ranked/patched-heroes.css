@@ -45,7 +45,8 @@
 }
 .wiki-ranked-patched-kinds {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 2px 8px;
 }
 .wiki-ranked-patched-rates {
   display: grid;

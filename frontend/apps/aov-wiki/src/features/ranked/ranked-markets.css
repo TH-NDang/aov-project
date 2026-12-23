@@ -104,7 +104,10 @@
     white-space: nowrap;
   }
   .wiki-ranked-markets th:first-child {
-    width: 34%;
+    width: 32%;
+  }
+  .wiki-ranked-markets th:last-child {
+    width: 12.5%;
   }
   .wiki-ranked-markets tbody th button {
     max-width: 100%;

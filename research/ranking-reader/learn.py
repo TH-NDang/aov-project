@@ -4,8 +4,10 @@ hero and the six role words of a region.
 
     python learn.py <run folder> <ranking-manifest.json>            # glyphs, portraits and roles
     python learn.py <run folder> <ranking-manifest.json> --faces    # portraits and roles only
+    python learn.py <first run of a region> <another region's manifest> --roles TH    # that region's role words
 
-The manifest is the import body with its evidence: which picture and area each value was read from.
+The manifest is the import body with its evidence: which picture and area each value was read from. A region's first run
+has none yet; its heroes are known by their portraits and have the roles they have everywhere else.
 """
 
 import argparse
@@ -17,7 +19,7 @@ import numpy as np
 from PIL import Image
 
 import board
-from read_run import FACES, ROLES, pictures_of
+from read_run import FACES, FORMS, ROLES, ZONES, Faces, pictures_of
 
 
 def evidence_by_picture(snapshot: dict) -> dict[str, list[tuple[dict, dict]]]:
@@ -66,8 +68,23 @@ def learn_faces(pictures, evidence, glyphs) -> tuple[dict[str, np.ndarray], dict
                 faces[code].append(row.face)
             if row.role is not None:
                 roles[hero["roleOnScreen"]].append(row.role)
-    middle = lambda kept: {name: np.median(np.stack(found), axis=0) for name, found in sorted(kept.items())}
     return middle(faces), middle(roles)
+
+
+def learn_roles(pictures: dict[str, Path], snapshot: dict, glyphs, stored: Faces) -> dict[str, np.ndarray]:
+    """The median picture of every role word, the role of each row taken from its hero in another region's snapshot."""
+    known = {hero["heroCode"]: hero["roleOnScreen"] for hero in snapshot["heroes"] if hero["heroCode"] not in FORMS}
+    roles = defaultdict(list)
+    for path in pictures.values():
+        for row in board.read_board(board.load(path), glyphs):
+            code = stored.find(row.face, None)[0] if row.face is not None and row.role is not None else None
+            if code in known:
+                roles[known[code]].append(row.role)
+    return middle(roles)
+
+
+def middle(kept: dict[str, list[np.ndarray]]) -> dict[str, np.ndarray]:
+    return {name: np.median(np.stack(found), axis=0) for name, found in sorted(kept.items())}
 
 
 def save_faces(faces: dict[str, np.ndarray], path=FACES) -> None:
@@ -86,10 +103,16 @@ def main() -> None:
     arguments.add_argument("run", type=Path)
     arguments.add_argument("manifest", type=Path)
     arguments.add_argument("--faces", action="store_true", help="keep the stored glyphs, learn portraits and roles")
+    arguments.add_argument("--roles", choices=sorted(ZONES), help="only the role words of this region")
     options = arguments.parse_args()
 
     snapshot = json.loads(options.manifest.read_text(encoding="utf-8"))["snapshot"]
     pictures = {picture.path.name: picture.path for picture in pictures_of(options.run)}
+    if options.roles:
+        roles = learn_roles(pictures, snapshot, board.Glyphs.load(), Faces.load())
+        np.savez_compressed(ROLES / f"{options.roles}.npz", **roles)
+        print(f"{len(roles)} role words of {options.roles}")
+        return
     evidence = evidence_by_picture(snapshot)
 
     if not options.faces:

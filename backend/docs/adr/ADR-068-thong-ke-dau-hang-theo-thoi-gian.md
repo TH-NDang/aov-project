@@ -34,6 +34,9 @@ nằm trong database.
 ### Mỗi lần chụp là một điểm của chuỗi
 
 - Không thêm bảng. Chuỗi là các lần chụp đã xác nhận của cùng thị trường và chế độ, xếp theo `captured_at`.
+- Bảng của game cộng số liệu của 7 ngày trước ngày cập nhật ghi trên trang (ô "?" của game, đọc ngày 22/12/2026), và có
+  thể chậm hơn ngày chụp vài hôm. `captured_at` vì vậy ghi theo ngày cập nhật đó. Số liệu trong 7 ngày đầu của một bản
+  còn lẫn trận của bản trước, trang nói rõ điều này.
 - Một endpoint trả cả chuỗi của một thị trường (`GET /hero-ranking-series`), một endpoint trả một tướng ở mọi thị trường
   (`GET /heroes/{heroId}/ranking/series`). Mỗi chỉ số là một mảng có đúng một chỗ cho mỗi lần chụp, `null` khi thiếu.
   130 tướng × 16 lần × 9 chỉ số là khoảng 19 nghìn số, gửi một lần rồi mọi phép so sánh chạy ngay trên máy người đọc.
