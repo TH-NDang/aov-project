@@ -65,7 +65,7 @@ Số liệu đang có:
 - Tier ở giải nói các đội ưu tiên tướng nào, không nói tướng nào dễ thắng; tướng thắng nhiều nhưng ít ai chọn vẫn ở
   tier thấp.
 - Trọng số và ngưỡng đấu hạng mới đo trên hai lần chụp của Việt Nam, cách nhau ba bản cập nhật, với 5 tướng bị giảm và 14
-  tướng được tăng. Khi có vài tuần liền nhau không có bản cập nhật, hoặc khu vực khác, thì đo lại.
+  tướng được tăng. Khi có vài tuần liền nhau không có bản cập nhật thì đo lại.
 - Một tướng nhiều đường có một tier chung cho cả giải; lọc theo đường chỉ chọn tướng, không tính lại tier.
 
 ## Kiểm chứng
@@ -81,4 +81,7 @@ Số liệu đang có:
   - Trong 100 tướng không bị đổi, 76% giữ nguyên tier và tất cả lệch không quá một tier.
   - Tỷ lệ thắng của các tướng ít người chơi nhất cho cận trên của phần ngẫu nhiên. Với cận đó, ngưỡng 0,4 báo nhầm dưới 1%
     số tướng (ngưỡng 0,1 báo nhầm tới 6%), mà 12 trong 20 tướng có đổi sức mạnh vẫn được báo.
+- Đấu hạng, cùng tuần 13/12–19/12/2026 ở Việt Nam, Thái Lan và Indonesia: cùng một bộ mốc cho 10–14 tướng T0, 9–13 T1,
+  23–24 T2, 26–41 T3, 46–55 T4, nên không cần mốc riêng cho từng khu vực. Việt Nam và Thái Lan có 53% tướng cùng tier,
+  94% lệch không quá một tier; Việt Nam và Indonesia 43% và 75%. Tier vì vậy luôn đọc theo từng khu vực.
 - `packages/ui/tests/hero-tier.test.mjs`, `apps/aov-stream/tests/hero-tiers.test.ts`.
