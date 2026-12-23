@@ -31,6 +31,9 @@ import {
 const SUN: Vec = unit([-0.62, 0.16, 0.92])
 /** The side of the shadow picture. */
 const SHADOW_SIDE = 4096
+/** How far a big monster of the model reaches up the screen from its spot, in map units, from any side. */
+const GIANT_HEAD = 6.5
+
 /** Where the river's water stands. */
 const WATER = -0.24
 
@@ -283,6 +286,7 @@ export function createModelRenderer(
   return {
     margin,
     draw: (view, behind) => paint(view, behind, margin * (pictured ? 0.55 : 0.86), standing),
+    headAt: () => GIANT_HEAD,
     stand: (figures) => {
       standing = figures
     },

@@ -185,6 +185,12 @@
     margin: 4px 0 0 6px;
   }
 }
+/* On a phone the last names run into each other, so only the mark being read keeps its own. */
+@media (max-width: 519.98px) {
+  .wiki-map-timeline-rail li button:not([aria-pressed="true"], [data-now]) span {
+    visibility: hidden;
+  }
+}
 
 /* ---------- The words of a mark ---------- */
 .wiki-map-moment header {

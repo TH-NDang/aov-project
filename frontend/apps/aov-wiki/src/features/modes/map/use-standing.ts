@@ -3,7 +3,7 @@ import type { Standing } from "@aov/ui/lib/battle-map"
 import type { ReliefRenderer, StandingFigure } from "./relief/gl-kit"
 
 /** How much of a monster shows that has yet to come, or may stand in either pit. */
-const UNSURE = 0.6
+const UNSURE = 0.75
 
 /** How long each monster of a random group shows before the next takes its turn, in milliseconds. */
 const TURN = 2600

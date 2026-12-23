@@ -1,11 +1,11 @@
-import type { Category, MapArea, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
+import type { Category, MapArea, MapObject, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
 import { placeLabels, type Box, type LabelSpec, type Point } from "./map-labels"
-import { project, type Matrix } from "./relief/relief-view"
+import { overhead, project, type Matrix } from "./relief/relief-view"
 
 /** A marker's face as a share of the board's --marker, by category (see map-board.css). */
 const FACE: Partial<Record<Category, number>> = { EPIC: 1.42, STRUCTURE: 0.92, MONSTER: 0.82, MECHANIC: 0.64 }
-/** A big monster's face in the model, where its figure is the larger sign. */
-const FACE_MODEL = { ...FACE, EPIC: 1.12 }
+/** A big monster's face where its body stands on the map too and is the larger sign. */
+const FACE_GIANTS = { ...FACE, EPIC: 1.12 }
 /** How far markers on one place fan out, in --marker (see .wiki-map-marker in map-board.css). */
 const FAN = 1.25
 
@@ -18,7 +18,27 @@ export const calloutLabelId = (index: number) => `callout:${index}`
 const MARKER_RING = 7
 const GROUND_RING = 16
 
-interface Shown {
+/** From the top of a monster to the middle of its icon, in pixels. */
+const HEAD_GAP = 17
+
+/** Where an icon floats: so many map units over the ground, or over the head of a body that tall on the screen. */
+export interface Raised {
+  up: number
+  head: number
+}
+const GROUND: Raised = { up: 0, head: 0 }
+
+/** The place of an icon on the board, in its pixels. */
+export function raisedAt({ matrix, width, height }: Shown, { x, y }: Point, { up, head }: Raised): Point {
+  if (!head) {
+    const point = project(matrix, x, y, up)
+    return { x: point.x * width, y: point.y * height }
+  }
+  const point = overhead(matrix, x, y, head)
+  return { x: point.x * width, y: point.y * height - HEAD_GAP }
+}
+
+export interface Shown {
   matrix: Matrix
   width: number
   height: number
@@ -31,27 +51,25 @@ interface Shown {
  */
 export function placeNames(
   field: HTMLElement,
-  { matrix, width, height }: Shown,
+  shown: Shown,
   {
     markers,
     areas,
     callouts,
-    pin,
-    figures,
+    raise,
+    giants,
   }: {
     markers: readonly Marker[]
     areas: readonly MapArea[]
     callouts: readonly PlacedCallout[]
-    pin: Record<Category, number>
-    /** The look with figures, whose icons are smaller. */
-    figures: boolean
+    raise: (object: MapObject, spot: Point) => Raised
+    /** The big monsters stand on the map themselves: their icons are smaller, and names keep off their bodies. */
+    giants: boolean
   },
 ): Map<string, Point> {
   const face = parseFloat(getComputedStyle(field).getPropertyValue("--marker")) || 22
-  const at = (x: number, y: number, up = 0): Point => {
-    const point = project(matrix, x, y, up)
-    return { x: point.x * width, y: point.y * height }
-  }
+  const { width, height } = shown
+  const at = (x: number, y: number, raised = GROUND) => raisedAt(shown, { x, y }, raised)
   const square = (centre: Point, size: number): Box => ({
     x: centre.x - size / 2,
     y: centre.y - size / 2,
@@ -66,10 +84,10 @@ export function placeNames(
   }
   const board = { x: 0, y: 0, width, height }
 
-  const shares: typeof FACE = figures ? FACE_MODEL : FACE
+  const shares: typeof FACE = giants ? FACE_GIANTS : FACE
   const faces = new Map<string, { centre: Point; size: number }>()
   for (const marker of markers) {
-    const { x, y } = at(marker.spot.x, marker.spot.y, pin[marker.object.category])
+    const { x, y } = at(marker.spot.x, marker.spot.y, raise(marker.object, marker.spot))
     const spread = (marker.stack - (marker.stackSize - 1) / 2) * face * FAN
     faces.set(marker.ref, {
       centre: { x: x + spread, y: y - spread },
@@ -77,12 +95,21 @@ export function placeNames(
     })
   }
   const obstacles = [...faces.values()].map(({ centre, size: side }) => square(centre, side))
+  if (giants)
+    for (const { ref, object, spot } of markers) {
+      const icon = faces.get(ref)
+      if (object.category !== "EPIC" || !icon) continue
+      const top = icon.centre.y + icon.size / 2
+      const foot = at(spot.x, spot.y)
+      obstacles.push({ x: foot.x - icon.size / 2, y: top, width: icon.size, height: Math.max(0, foot.y - top) })
+    }
   const origins = new Map<string, Point>()
 
   // The notes of a mark come first and only keep off each other and what they point at: the rest is faint then.
   const rings = callouts.map((callout, index) => {
     const on = callout.ref ? faces.get(callout.ref) : undefined
-    origins.set(calloutLabelId(index), at(callout.x, callout.y, callout.ref ? pin.EPIC : 0))
+    const ringed = markers.find(({ ref }) => ref === callout.ref)
+    origins.set(calloutLabelId(index), at(callout.x, callout.y, ringed && raise(ringed.object, callout)))
     return on
       ? { centre: on.centre, radius: on.size / 2 + MARKER_RING }
       : { centre: at(callout.x, callout.y), radius: GROUND_RING }
@@ -112,7 +139,7 @@ export function placeNames(
     const measured = size(id)
     const found = faces.get(marker.ref)
     if (!measured || !found) continue
-    origins.set(id, at(marker.spot.x, marker.spot.y, pin.EPIC))
+    origins.set(id, at(marker.spot.x, marker.spot.y, raise(marker.object, marker.spot)))
     labels.push({ kind: "marker", id, centre: found.centre, radius: found.size / 2, ...measured })
   }
   for (const area of areas) {

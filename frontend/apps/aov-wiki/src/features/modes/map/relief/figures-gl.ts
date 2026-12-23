@@ -1,6 +1,6 @@
 import type { MapReliefFigure } from "@aov/ui/lib/battle-map"
 import { buildProgram, pictureTexture, type StandingFigure } from "./gl-kit"
-import { eyeOf, type Matrix } from "./relief-view"
+import { along, eyeOf, type Matrix } from "./relief-view"
 
 const VERTEX = `#version 300 es
 uniform mat4 corners;
@@ -22,12 +22,6 @@ void main() {
 
 /** The first picture of a figure sits after those of the ground. */
 const FIRST_UNIT = 3
-
-const along = (matrix: Matrix, row: number) => {
-  const [x, y, z] = [matrix[row]!, matrix[row + 1]!, matrix[row + 2]!]
-  const size = Math.hypot(x, y, z)
-  return [x / size, y / size, z / size] as const
-}
 
 /**
  * Monsters cut out of game pictures, each standing on its foot and turned to the reader. A picture is read when its
@@ -64,6 +58,15 @@ export function createFigures(
   }
 
   return {
+    headAt(x: number, y: number) {
+      const heads = standing.map((figure) => {
+        const cutOut = figures.find(({ objectCode }) => objectCode === figure.code)
+        const picture = ready.get(figure.code)
+        const here = Math.hypot(figure.x - x, figure.y - y) < 0.5
+        return here && cutOut && picture ? cutOut.footY * cutOut.width * picture.tall : 0
+      })
+      return Math.max(0, ...heads)
+    },
     stand(next: readonly StandingFigure[]) {
       standing = next
       for (const { code } of next) {

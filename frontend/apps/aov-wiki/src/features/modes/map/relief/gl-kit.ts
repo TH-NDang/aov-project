@@ -17,6 +17,8 @@ export interface ReliefRenderer {
   light: (picture: HTMLCanvasElement | null) => void
   /** Puts the big monsters of a time of the match in their places; the next drawing shows them. */
   stand: (figures: readonly StandingFigure[]) => void
+  /** How far the big monster standing at a spot reaches up the screen from it, in map units; 0 where none is drawn. */
+  headAt: (x: number, y: number) => number
 
   /** The map from straight above as a picture of its own, for the small map. */
   plan: (view: readonly number[], side: number) => string | null

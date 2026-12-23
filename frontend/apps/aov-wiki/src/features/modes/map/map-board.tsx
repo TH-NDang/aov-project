@@ -34,7 +34,7 @@ import { paintLight } from "./relief/relief-light"
 import { PLAN, planeTransform, project, viewWith, type Matrix, type ReliefView } from "./relief/relief-view"
 import { useReliefCamera } from "./relief/use-relief-camera"
 import { useStanding } from "./use-standing"
-import { areaLabelId, calloutLabelId, markerLabelId, placeNames } from "./map-names"
+import { areaLabelId, calloutLabelId, markerLabelId, placeNames, raisedAt } from "./map-names"
 import "./map-board.css"
 
 /** A marker's icon: the uploaded one when Admin set it, otherwise the Wiki's drawing. */
@@ -77,9 +77,6 @@ const UNNAMED_AREAS = new Set([
 /** How high over the ground each kind's marker floats, in percent of the map, so what stands there stays in view. */
 const PIN: Record<Category, number> = { STRUCTURE: 6.4, EPIC: 6.6, MONSTER: 3.6, MINION: 3, MECHANIC: 2.2 }
 
-/** In the model the big monsters stand there themselves, so their icons float clear of them. */
-const PIN_MODEL: typeof PIN = { ...PIN, EPIC: 10.5 }
-
 /** The side the flat ground is drawn at before it is laid down in the picture; large, so a closer look stays sharp. */
 const PLANE = 1400
 
@@ -96,12 +93,16 @@ export interface MapBoardHandle {
   back: (view: ReliefView) => void
 }
 
-/** The numbers an element over the ground is placed by. */
-const placed = (point: MapPoint, height = 0) => ({
+/**
+ * The numbers an element over the ground is placed by. What belongs to a big monster is marked, since its icon floats
+ * over its body where the look draws one.
+ */
+const placed = (point: MapPoint, height = 0, monster = false) => ({
   "data-map-place": "",
   "data-x": point.x,
   "data-y": point.y,
   "data-h": height || undefined,
+  "data-monster": monster || undefined,
 })
 
 /**
@@ -195,7 +196,10 @@ export function MapBoard({
   const figures = drawn === "model"
   // A picture of the ground has the big monsters only where they were added to it.
   const giants = figures || (drawn === "photo" && !!content.relief?.figures?.some(({ assetId }) => assetId))
-  const pin = giants ? PIN_MODEL : PIN
+  const raise = ({ category }: MapObject, { x, y }: MapPoint) => ({
+    up: PIN[category],
+    head: (category === "EPIC" && renderer.current?.headAt(x, y)) || 0,
+  })
 
   const settle = useRef(() => {})
   const onFrame = useCallback((matrix: Matrix, view: ReliefView, width: number, height: number) => {
@@ -214,16 +218,17 @@ export function MapBoard({
     }
     if (plane.current) plane.current.style.transform = planeTransform(matrix, PLANE, width, height)
     for (const element of places.current) {
-      const x = Number(element.dataset.x)
-      const y = Number(element.dataset.y)
-      const foot = project(matrix, x, y)
-      const up = Number(element.dataset.h ?? 0)
-      const top = up ? project(matrix, x, y, up) : foot
-      const offset = element.dataset.label ? names.current.get(element.dataset.label) : undefined
-      const across = top.x * width + (offset?.x ?? 0)
-      const down = top.y * height + (offset?.y ?? 0)
+      const { x, y, h, monster, label } = element.dataset
+      const spot = { x: Number(x), y: Number(y) }
+      const raised = { up: Number(h ?? 0), head: (monster && renderer.current?.headAt(spot.x, spot.y)) || 0 }
+      const top = raisedAt(last.current, spot, raised)
+      const offset = label ? names.current.get(label) : undefined
+      const across = top.x + (offset?.x ?? 0)
+      const down = top.y + (offset?.y ?? 0)
       element.style.transform = `translate3d(${across.toFixed(1)}px, ${down.toFixed(1)}px, 0)`
-      if (up) element.style.setProperty("--stem", `${Math.max(0, (foot.y - top.y) * height).toFixed(1)}px`)
+      if (!raised.up) continue
+      const foot = project(matrix, spot.x, spot.y).y * height
+      element.style.setProperty("--stem", `${Math.max(0, foot - top.y).toFixed(1)}px`)
     }
     setTurn(Math.round(view.turn))
     window.clearTimeout(rest.current)
@@ -241,7 +246,7 @@ export function MapBoard({
     settle.current = () => {
       const field = stage.current
       if (!field || !last.current) return
-      const next = placeNames(field, last.current, { markers, areas: namedAreas, callouts, pin, figures })
+      const next = placeNames(field, last.current, { markers, areas: namedAreas, callouts, raise, giants })
       const same =
         next.size === names.current.size &&
         [...next].every(([id, at]) => {
@@ -327,6 +332,7 @@ export function MapBoard({
       data-close={camera.close || undefined}
       data-ready={drawn || flat ? "" : undefined}
       data-figures={figures || undefined}
+      data-giants={giants || undefined}
       onClick={(event) => (event.target as Element).hasAttribute("data-map-ground") && onGround()}
     >
       {flat ? (
@@ -373,7 +379,7 @@ export function MapBoard({
                 aria-pressed={selected === lane.code}
                 aria-label={lane.name}
                 onClick={() => onPick(lane.code)}
-                {...placed(point, pin.MONSTER)}
+                {...placed(point, PIN.MONSTER)}
               >
                 <LaneMark lane={lane} size={18} />
               </button>
@@ -403,7 +409,7 @@ export function MapBoard({
               aria-label={name}
               style={{ "--spread": spreadOf(marker) } as CSSProperties}
               onClick={() => onPick(marker.ref)}
-              {...placed(spot, pin[object.category])}
+              {...placed(spot, PIN[object.category], object.category === "EPIC")}
             >
               <i className="wiki-map-marker-stem" />
               <span className="wiki-map-marker-face">
@@ -421,22 +427,25 @@ export function MapBoard({
           data-label={markerLabelId(marker.ref)}
           data-dim={dimmed?.has(marker.ref) || undefined}
           aria-hidden="true"
-          {...placed(marker.spot, pin.EPIC)}
+          {...placed(marker.spot, PIN.EPIC, true)}
         >
           {titleOf(marker)}
         </span>
       ))}
 
-      {callouts.map((callout, index) => (
-        <span
-          key={index}
-          className="wiki-map-callout"
-          data-label={calloutLabelId(index)}
-          {...placed(callout, callout.ref ? pin.EPIC : 0)}
-        >
-          {callout.label}
-        </span>
-      ))}
+      {callouts.map((callout, index) => {
+        const ringed = markers.find(({ ref }) => ref === callout.ref)
+        return (
+          <span
+            key={index}
+            className="wiki-map-callout"
+            data-label={calloutLabelId(index)}
+            {...placed(callout, ringed ? PIN[ringed.object.category] : 0, ringed?.object.category === "EPIC")}
+          >
+            {callout.label}
+          </span>
+        )
+      })}
 
       {anchor && (
         <span

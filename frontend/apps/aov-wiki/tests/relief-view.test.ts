@@ -7,6 +7,7 @@ import {
   eyeOf,
   groundAt,
   homeView,
+  overhead,
   PLAN,
   project,
   viewWith,
@@ -82,4 +83,15 @@ test("the camera stands over the side the reader looks from", () => {
   near(x, 50, 0.5)
   assert.ok(y > 100, "south of the map")
   assert.ok(height > 0)
+})
+
+test("a body's head shows above its spot from any side and from overhead", () => {
+  for (const turn of [0, 70, -140])
+    for (const tilt of [35, 90]) {
+      const camera = cameraOf({ ...homeView(1.6), turn, tilt }, 1.6)
+      const [foot, head] = [project(camera, 50, 50), overhead(camera, 50, 50, 7)]
+      const lean = (head.x - foot.x) * 1.6
+      near(lean, 0, 0.012)
+      assert.ok(foot.y - head.y > 0.03, `turned ${turn}, tilted ${tilt}: ${foot.y - head.y}`)
+    }
 })

@@ -94,6 +94,19 @@ export function project(matrix: Matrix, x: number, y: number, height = 0): Scree
   return { x: (row(0) / w + 1) / 2, y: (1 - row(4) / w) / 2 }
 }
 
+/** The camera's own way right (row 0) or up (row 4) over the map, one map unit long. */
+export function along(matrix: Matrix, row: 0 | 4): readonly [number, number, number] {
+  const [x, y, z] = [matrix[row]!, matrix[row + 1]!, matrix[row + 2]!]
+  const size = Math.hypot(x, y, z)
+  return [x / size, y / size, z / size]
+}
+
+/** The point straight over a spot on the screen, as far from it as a picture of that height standing there reaches. */
+export function overhead(matrix: Matrix, x: number, y: number, tall: number): ScreenPoint {
+  const [dx, dy, dz] = along(matrix, 4)
+  return project(matrix, x + dx * tall, y + dy * tall, dz * tall)
+}
+
 /** The place of the flat ground that shows at a point of the picture, or null above the horizon. */
 export function groundAt(matrix: Matrix, at: ScreenPoint): MapPoint | null {
   const u = at.x * 2 - 1

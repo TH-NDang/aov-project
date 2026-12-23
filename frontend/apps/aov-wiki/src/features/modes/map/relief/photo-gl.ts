@@ -119,6 +119,7 @@ export function createPhotoRenderer(
       figures?.paint(view)
     },
     stand: (standing) => figures?.stand(standing),
+    headAt: (x, y) => figures?.headAt(x, y) ?? 0,
 
     light: (picture) => lit && fillTexture(gl, 2, lit, picture),
     plan: (view, side) => snapshot(canvas, side, () => paint(view, 0, relief.margin)),
