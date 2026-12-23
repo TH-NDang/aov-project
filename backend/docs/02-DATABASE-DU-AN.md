@@ -859,6 +859,7 @@ ngay, không đi theo patch.
 | id | UUID PK |
 | hero_id, skin_key | UUID, VARCHAR(64) NOT NULL — FK `(hero_id, skin_key)` → `hero.hero_skin` |
 | region_code | VARCHAR(16) NOT NULL — mã thị trường (`VN`, `TW`…), chữ in hoa (CHECK) |
+| almost_none | BOOLEAN NOT NULL mặc định false (`V122`) — Wiki hiện "Gần như không có hiệu ứng" thay cho các dòng |
 | lock_version | BIGINT NOT NULL — client thấy là `version` / `expectedVersion` |
 | created_at, updated_at | TIMESTAMPTZ |
 | updated_by_issuer, updated_by_subject | TEXT |

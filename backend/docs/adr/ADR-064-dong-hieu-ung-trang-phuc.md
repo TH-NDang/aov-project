@@ -44,6 +44,19 @@ muốn thấy rõ hai trường hợp này.
 - Wiki hiện "Không có hiệu ứng" hoặc "Chưa ghi nhận" thay cho khoảng trống. Admin cũng hiện hai trạng thái này và có ô
   chọn "Trong game không có mục hiệu ứng" trong biểu mẫu sửa.
 
+### Bổ sung 23/12/2026: trang phục gần như không có hiệu ứng
+
+Vài trang phục bậc A và trang phục thưởng hạng có mục hiệu ứng trong game, nhưng phần lớn chỉ là một dòng tạo hình.
+Chủ dự án quyết định Wiki ghi các trang phục này là "Gần như không có hiệu ứng" và không gắn video hiệu ứng.
+
+- Thêm cột `almost_none` vào `hero.hero_skin_feature_list` (`V122`). Các dòng game hiện vẫn được giữ, nên bỏ đánh dấu
+  là danh sách hiện lại như cũ. Đánh dấu do người biên tập chọn, không tính từ mã bậc, vì mã bậc là nhãn tự do.
+- Wiki hiện "Gần như không có hiệu ứng" thay cho các dòng. Admin hiện câu này cùng các dòng và có ô chọn trong biểu mẫu.
+- Lưu và nhập hàng loạt nhận `almostNone`; không gửi thì giữ như đã ghi, để một lượt chụp lại không xóa mất đánh dấu.
+  Danh sách không có dòng nào không được đánh dấu.
+- Quy ước: trang phục bậc A (kể cả A Hữu hạn) và thưởng hạng có dòng hiệu ứng thì đánh dấu. Lúc quyết định có 20 trang
+  phục như vậy.
+
 ## Hệ quả
 
 - Có thể so trang phục có hiệu ứng với trang phục có video ngay trong dữ liệu.
@@ -60,4 +73,4 @@ muốn thấy rõ hai trường hợp này.
   đúng thứ tự.
 - Admin `hero-skins-view.test.tsx`: hiện dòng kèm icon và lưu cả danh sách theo thứ tự game; ghi trang phục không có mục
   hiệu ứng.
-- Wiki `skin-feature-reading.test.ts`: phân biệt có dòng, không có mục hiệu ứng và chưa ghi.
+- Wiki `skin-feature-reading.test.ts`: phân biệt có dòng, gần như không có hiệu ứng, không có mục hiệu ứng và chưa ghi.
