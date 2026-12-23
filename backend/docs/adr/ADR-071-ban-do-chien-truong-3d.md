@@ -36,6 +36,12 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - **Ảnh phủ đi qua API của Wiki:** `GET /game-modes/{code}/map/relief-pictures/{assetId}` trả đúng tệp ảnh cùng nguồn gốc với
   trang. Chỉ ảnh nằm trong bản đồ đã xuất bản mới đọc được, nên đây không phải cổng đọc mọi tệp của Media. Module `media`
   mở hợp đồng `MediaFiles` cho việc này.
+- **Lính là mô phỏng tính từ giờ trận và các trụ đã vỡ** (`packages/ui/src/lib/map-waves.ts`), không phải đoạn phim hay dữ liệu
+  ghi sẵn. Cùng một giờ và cùng các trụ thì luôn ra cùng vị trí, nên kéo mốc giờ tới lui được. Người đọc bấm vào trụ để phá
+  hoặc dựng lại, bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Máu, sát thương và tướng không được tính.
+  Sáu loại lính và trụ vỡ cũng dựng bằng mã, vẽ một lượt cho cả đám và chỉ có bóng tròn dưới chân, để điện thoại vẽ kịp.
+- **Quái và lính hiện theo giờ khi tắt “Hiện tất cả”.** Lúc chưa chọn giờ nào thì bản đồ hiện đủ mọi thứ; khi đồng hồ chạy hoặc
+  mở một mốc thì công tắc tự tắt, trừ khi người đọc đã tự chọn. Trụ và quái rừng vì vậy là các hình rời, ẩn được từng con.
 - **Người đọc đổi kiểu bằng công tắc** khi bản đồ có cả hai. Trình duyệt không vẽ được WebGL2 thì hiện bản vẽ phẳng, với
   cùng các nút, tên và thẻ.
 
@@ -44,6 +50,9 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - Mô hình do mã vẽ nên giống về hình khối, vị trí và màu, không giống từng nét như tài nguyên gốc của game. Kiểu ảnh phủ bù
   phần đó nhưng mờ khi phóng rất gần và chỉ đẹp ở góc nhìn gần góc chụp.
 - Vẽ hình một quái mới cần sửa mã. Trước khi có hình, quái đó vẫn hiện bằng biểu tượng.
+- Mô phỏng lính cho biết nhịp ra lính, thành phần mỗi đợt và chỗ gặp nhau khi không có tướng can thiệp; trận thật có tướng dọn
+  lính nên chỗ gặp nhau xê dịch liên tục. Luật đi của lính nằm trong mã, nên bản cập nhật đổi luật thì phải sửa mã; giờ ra lính vẫn
+  lấy từ nội dung bản đồ.
 - Ảnh tách nền là ảnh phẳng: xoay bản đồ thì con quái vẫn giữ mặt đã chụp. Muốn xem quái có khối thì dùng mô hình.
 - Ảnh nền trống và lưới độ cao ghép từ khoảng 700 ảnh chụp gần trong thao trường, bằng script ngoài ứng dụng; chỗ bị che ở mọi
   ảnh thì tô theo đất xung quanh.
@@ -58,6 +67,7 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - `GameModeIntegrationTest`: không đọc được ảnh không thuộc bản đồ đã xuất bản.
 - `apps/aov-wiki/tests/relief-view.test.ts`, `relief-ground.test.ts`, `map-model.test.ts`: máy quay, địa hình, hình của mọi
   đối tượng.
+- `packages/ui/tests/map-waves.test.mjs`: giờ ra lính, thành phần từng đợt, phá và dựng trụ, chỗ gặp nhau, quái nào đã tới giờ.
 - `apps/admin-aov/tests/map-editor.test.tsx`, `map-edit-model.test.ts`: chọn tệp địa hình, tải ảnh, lưu nháp.
 - Ảnh chụp trang ở 1864px, 1366px, 1024px, 910px, 390px, 320px bằng bộ vẽ phần mềm của Chromium (23/12/2026). Chưa đo tốc độ
   trên điện thoại thật.
