@@ -85,6 +85,31 @@ export interface MapTerrain {
   kind: TerrainKind
   outline: MapPoint[]
 }
+/** One picture of the ground, taken from a fixed place above it, with the camera that took it. */
+export interface MapReliefPicture {
+  /** Missing only in a draft whose picture is still to be uploaded. */
+  assetId?: string | null
+  /**
+   * The camera as a 3 by 4 matrix, row by row: it takes (x, y, height, 1), all in percent of the map, to the place in
+   * the picture, from 0 to 1 across and down once divided by the third value.
+   */
+  camera: number[]
+}
+/**
+ * The ground of the map as a relief: how high it stands over a square grid, and the pictures that colour it. The grid
+ * reaches `margin` past every edge of the map, so the wall and the wood around it stand too.
+ */
+export interface MapRelief {
+  pictures: MapReliefPicture[]
+  margin: number
+  /** Points along one side of the grid. */
+  size: number
+  /** The heights of the lowest and highest byte, in percent of the map. */
+  low: number
+  high: number
+  /** One byte a point, row by row from the top left, in base64. */
+  heights: string
+}
 export interface MapCallout extends MapPoint {
   label: string
   objectCode?: string | null
@@ -108,6 +133,8 @@ export interface MapContent {
   sources: { label: string; url?: string | null; observedOn?: string | null }[]
   /** Only draws the ground; references name areas, never terrain. */
   terrain: MapTerrain[]
+  /** The ground in three dimensions; without it, or where it cannot be drawn, the terrain is. */
+  relief?: MapRelief | null
 }
 
 export const CATEGORIES: readonly Category[] = ["STRUCTURE", "MINION", "MONSTER", "EPIC", "MECHANIC"]

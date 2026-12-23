@@ -9,6 +9,7 @@ import {
   type MapLane,
   type MapObject,
   type MapPoint,
+  type MapRelief,
   type MapSpot,
   type MapTerrain,
   type Side,
@@ -318,7 +319,35 @@ export function missingMapLabel(path: string, content: MapContent) {
   if (area) return `${content.areas[Number(area[1])]?.name || "Khu vực"}: khung cần ít nhất 3 điểm`
   const shape = /^terrain\[(\d+)]\.outline$/.exec(path)
   if (shape) return `${terrainName(content, Number(shape[1])) || "Địa hình"}: cần ít nhất 3 điểm`
+  const picture = /^relief\.pictures\[(\d+)]\.assetId$/.exec(path)
+  if (picture) return `ảnh phủ 3D nhìn từ ${reliefSide(Number(picture[1]))}`
   return path
+}
+
+/** Whose side a picture of the relief was taken from: the first from the blue base, the second from the red. */
+export const reliefSide = (index: number) => (index ? "phía đỏ" : "phía xanh")
+
+/**
+ * The ground in three dimensions from the file our script writes for a pair of game pictures: the heights and the
+ * cameras. The pictures already uploaded stay, so new heights do not ask for them again.
+ */
+export function readReliefJson(text: string, kept?: MapRelief | null): MapRelief {
+  const value = JSON.parse(text) as Partial<MapRelief> | null
+  const { pictures, margin, size, low, high, heights } = value ?? {}
+  const whole = [margin, size, low, high].every((number) => typeof number === "number") && typeof heights === "string"
+  if (!whole || !Array.isArray(pictures) || !pictures.length || pictures.some(({ camera }) => camera?.length !== 12))
+    throw new Error("Tệp không phải địa hình 3D: thiếu độ cao hoặc góc máy ảnh.")
+  return {
+    pictures: pictures.slice(0, 2).map(({ camera }, index) => ({
+      assetId: kept?.pictures[index]?.assetId ?? null,
+      camera,
+    })),
+    margin: margin!,
+    size: size!,
+    low: low!,
+    high: high!,
+    heights: heights!,
+  }
 }
 
 const asList = (value: unknown, name: string) => {

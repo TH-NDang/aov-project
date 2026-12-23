@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { act } from "react"
 import type { MapContent } from "@aov/ui/lib/battle-map"
 import { button, click, menu, waitFor } from "./fixtures/dom"
 import { gameModesTests } from "./fixtures/game-modes-page"
@@ -97,6 +98,32 @@ test("a wall mirrored on the terrain tab is saved right after the original", asy
       ],
     },
   ])
+})
+
+test("the photographed ground is a file and a picture for each camera, saved with the map", async () => {
+  await open("intro")
+  const part = () => document.querySelector<HTMLElement>('section[aria-label="Ảnh phủ 3D"]')!
+  const pick = async (field: HTMLInputElement, file: File) => {
+    Object.defineProperty(field, "files", { configurable: true, value: [file] })
+    await act(async () => {
+      field.dispatchEvent(new window.Event("change", { bubbles: true }))
+    })
+  }
+  const heights = part().querySelector<HTMLInputElement>('input[aria-label="Tệp địa hình"]')!
+  await pick(heights, new File(["{}"], "sai.json"))
+  await waitFor(() => part().querySelector('[role="alert"]'), "A file of something else is refused")
+
+  const camera = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1]
+  const relief = { pictures: [{ camera }], margin: 4, size: 2, low: 0, high: 5, heights: "AAAAAA==" }
+  await pick(heights, new File([JSON.stringify(relief)], "dia-hinh.json"))
+  const picture = await waitFor(() => part().querySelector<HTMLInputElement>('input[accept^="image"]'))
+  assert.equal(part().querySelector('[role="alert"]'), null)
+  await pick(picture, new File(["x"], "xanh.webp", { type: "image/webp" }))
+  await waitFor(() => part().querySelector("img"), "The picture is shown")
+  await click(button("Lưu nháp"))
+  await waitFor(() => calls().some((call) => call.startsWith("PUT /5v5/map")), "The draft is sent")
+
+  assert.deepEqual(map().relief, { ...relief, pictures: [{ assetId: "new-art", camera }] })
 })
 
 test("someone who may only read opens every entry but cannot change one", async () => {

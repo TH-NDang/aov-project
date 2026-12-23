@@ -16,6 +16,7 @@ import { MapAreasSection } from "./map-areas-section"
 import { missingMapLabel, readMapJson, tidyMap } from "./map-edit-model"
 import { MapLanesSection } from "./map-lanes-section"
 import { MapObjectsSection, type MapSectionProps } from "./map-objects-section"
+import { MapReliefPart } from "./map-relief-part"
 import { StartMap } from "./map-start"
 import { MapTempoSection } from "./map-tempo-section"
 import { MapTerrainSection } from "./map-terrain-section"
@@ -130,6 +131,12 @@ function BattleMap({
               (async (file) => change({ backgroundAssetId: await section.upload(file, "GAME_MODE_ART", "background") }))
             }
             onRemove={change && (() => change({ backgroundAssetId: null }))}
+          />
+          <MapReliefPart
+            relief={content.relief}
+            image={pictureOf}
+            upload={(file, label) => section.upload(file, "GAME_MODE_ART", label)}
+            onChange={change && ((relief) => change({ relief }))}
           />
           <SourcesPart sources={content.sources} onChange={change && ((sources) => change({ sources }))} />
         </Fragment>
