@@ -26,16 +26,3 @@ export const readsWide = (description: string) =>
  */
 export const readsInParts = (description: string) =>
   description.trim() !== "" && description.replace(PART, "").trim() === ""
-
-/**
- * How the last short terms share their rows, so no term is left alone in one. `fromEnd` is 1 for the last short term.
- * In two columns a single last term takes the whole row. In three columns a last row of two is split in halves, and a
- * last row of one is avoided by setting the last four terms two to a row.
- */
-export function lastRowShare(short: number, fromEnd: number) {
-  const left = short % 3
-  return {
-    two: short % 2 === 1 && fromEnd === 1 ? "full" : undefined,
-    three: short === 1 ? "full" : (left === 1 && fromEnd <= 4) || (left === 2 && fromEnd <= 2) ? "half" : undefined,
-  } as const
-}
