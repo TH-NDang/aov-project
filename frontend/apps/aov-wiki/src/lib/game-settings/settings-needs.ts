@@ -214,7 +214,13 @@ export const SETTING_NEEDS: readonly SettingNeed[] = [
       { setting: "aim-anchor" },
       { setting: "target-select" },
       { setting: "joystick" },
-      { setting: "camera-follow-aim" },
+      {
+        setting: "camera-follow-aim",
+        why: [
+          "Chỉ thấy khác khi điểm ngắm ra ngoài màn hình, như chiêu cuối của Rouie kéo thẳng xuống.",
+          "It only shows when the aim point leaves the screen, as with Rouie's ultimate aimed straight down.",
+        ],
+      },
       {
         setting: "shop-side",
         why: [
@@ -224,7 +230,13 @@ export const SETTING_NEEDS: readonly SettingNeed[] = [
       },
       { setting: "item-panel-side" },
       { setting: "minimap-zoom-side" },
-      { setting: "minimap-colors" },
+      {
+        setting: "health-bar-colors",
+        why: [
+          "Game ghi: chỉ đổi màu thanh máu địch trong Đấu sinh tử.",
+          "The game says it only recolours enemy health bars in the deathmatch mode.",
+        ],
+      },
       { setting: "minimap-ping" },
       { setting: "brightness" },
     ],

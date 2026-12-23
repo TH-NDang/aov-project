@@ -11,8 +11,9 @@ import {
 
 /*
  * The Settings menu of the VN game, read from the owner's screenshots of 13/12/2026, tab by tab in the game's order.
- * Names, options and the "?" cards are as the game writes them; `explain` and `tip` are the Wiki's own words, written
- * only where what the setting does is certain. English names follow the game's English client where a source quotes
+ * Names, options and the "?" cards are as the game writes them (the cards left unread then were read on 23/12/2026);
+ * `explain` and `tip` are the Wiki's own words, written only where what the setting does is certain: the in-battle
+ * pictures and what they show come from the training ground on 23/12/2026, one setting changed between two shots. English names follow the game's English client where a source quotes
  * it (samurai-gamers.com/arena-of-valor, the 2017 to 2018 global client): Attack Mode, Targeting Priority, Ability
  * Cancellation, Camera Distance and the like; the others are the Wiki's translation.
  */
@@ -29,6 +30,42 @@ function toggle(
 const picture = (art: string, alt: Words, more: Partial<SettingPicture> = {}): SettingPicture => ({ art, alt, ...more })
 
 const hint = (lines: readonly Words[], title?: Words): GameHint => ({ title, lines })
+
+const general: SettingsTab = {
+  key: "general",
+  name: ["Chung", "General"],
+  blurb: ["Tài khoản, ngôn ngữ và đăng xuất", "Account, language and log out"],
+  entries: [
+    {
+      kind: "panel",
+      key: "account",
+      name: ["Tài khoản", "Account"],
+      lines: [
+        ["Tên kiện tướng của bạn, kèm nút OpenID.", "Your player name, with an OpenID button."],
+        [
+          "Nối tài khoản Garena, Facebook, Google; game ghi: liên kết tài khoản mạng xã hội để nhận thưởng thêm.",
+          "Link a Garena, Facebook or Google account; the game says linking a social account earns extra rewards.",
+        ],
+        [
+          "Cấp quyền Google Play Games, mục Xóa TK, và nút Đăng xuất ở cuối tab.",
+          "Google Play Games access, the account deletion row, and Log out at the bottom.",
+        ],
+      ],
+    },
+    {
+      kind: "panel",
+      key: "language-and-tools",
+      name: ["Ngôn ngữ và công cụ", "Language and tools"],
+      lines: [
+        ["Ngôn ngữ: đổi ngôn ngữ của game.", "Language: switches the game's language."],
+        [
+          "Hỗ trợ khác › Công cụ có nút Khôi phục; cạnh Ngôn ngữ là Gói dọn dẹp tài nguyên.",
+          "Other support › Tools has a Restore button; Resource cleanup sits beside Language.",
+        ],
+      ],
+    },
+  ],
+}
 
 const graphics: SettingsTab = {
   key: "graphics",
@@ -90,6 +127,19 @@ const graphics: SettingsTab = {
         { label: ["Tối cao", "Ultra"] },
       ],
       explain: ["Độ nét của cả màn hình trận đấu.", "How sharp the whole battle screen is drawn."],
+      compare: true,
+      pictures: [
+        picture("graphics-battle-smooth", ["Krixi tung chiêu, chất lượng Mượt", "Krixi casting at Smooth"], {
+          caption: ["Mượt", "Smooth"],
+        }),
+        picture("graphics-battle-high", ["Krixi tung chiêu, chất lượng Siêu cao", "Krixi casting at Very high"], {
+          caption: ["Siêu cao", "Very high"],
+        }),
+      ],
+      tip: [
+        "Hai ảnh cùng một chỗ, ba thanh còn lại để mức cao nhất. Máy chụp chỉ lên tới Siêu cao.",
+        "Both shots are from one spot with the other three sliders at their highest. The phone used stops at Very high.",
+      ],
     },
     {
       key: "detail-quality",
@@ -119,7 +169,24 @@ const graphics: SettingsTab = {
       under: "graphics-mode",
       kind: "scale",
       options: [{ label: ["Mượt", "Smooth"] }, { label: ["Cao", "High"] }, { label: ["Tối cao", "Ultra"] }],
-      hintUnread: true,
+      hint: hint(
+        [
+          [
+            "Điều chỉnh độ phân giải của game, chỉnh càng cao thì càng nét nhưng sẽ tiêu hao nhiều tài nguyên.",
+            "Sets the game's resolution: the higher, the sharper, and the more the device works.",
+          ],
+          ["Tiêu chuẩn: Hiển thị ngoài trận và trong trận ở mức 720.", "Standard: 720 in the lobby and in battle."],
+          [
+            "Cao: Hiển thị ngoài trận theo phân giải của màn hình thiết bị, hiển thị trong trận ở mức 1080.",
+            "High: the screen's own resolution in the lobby, 1080 in battle.",
+          ],
+          [
+            "Siêu cao: Hiển thị ngoài trận hay trong trận đều theo độ phân giải của màn hình thiết bị.",
+            "Very high: the screen's own resolution in the lobby and in battle.",
+          ],
+        ],
+        ["Hiển thị HD", "HD Display"],
+      ),
     },
   ],
 }
@@ -137,12 +204,19 @@ const controls: SettingsTab = {
       hint: hint([
         ["Kéo nút đánh thường để chọn mục tiêu chính xác", "Drag the attack button to pick the exact target"],
       ]),
+      explain: [
+        "Mở thì giữ nút đánh thường sẽ hiện vòng ngắm quanh tướng; kéo về phía ai thì đánh người đó, kéo vào nút X để hủy.",
+        "When on, holding the attack button shows an aiming ring around your hero: drag toward a target to hit it, or onto the X to cancel.",
+      ],
       tip: [
         "Hợp với tướng cần chọn đúng mục tiêu bằng đánh thường, như Veera, Ngộ Không, Butterfly.",
         "Helps heroes that need their basic attack on the right target, such as Veera, Wukong and Butterfly.",
       ],
       pictures: [
-        picture("precise-attack", ["Kéo nút đánh thường về một tướng địch", "Dragging the attack button to an enemy"]),
+        picture("precise-attack", [
+          "Ngộ Không giữ nút đánh thường: vòng ngắm quanh tướng, nút X để hủy",
+          "Wukong holding the attack button: an aiming ring around him and an X to cancel",
+        ]),
       ],
     },
     {
@@ -161,6 +235,10 @@ const controls: SettingsTab = {
       name: ["Camera", "Camera Movement"],
       kind: "scale",
       options: [{ label: ["Tắt", "Off"] }, { label: ["Giữ", "Hold"] }, { label: ["Trượt", "Slide"] }],
+      explain: [
+        "Tắt thì khung hình luôn bám theo tướng. Giữ và Trượt cho kéo khung hình sang chỗ khác bằng tay phải để nhìn quanh.",
+        "Off keeps the view on your hero. Hold and Slide let your right hand move the view elsewhere to look around.",
+      ],
     },
     {
       key: "camera-speed",
@@ -235,13 +313,30 @@ const controls: SettingsTab = {
     },
     {
       key: "target-marker",
-      name: ["Hiển thị mục tiêu chỉ định", "Target marker"],
+      name: ["Hiển thị mục tiêu chỉ định", "Target portraits"],
       kind: "choice",
+      compare: true,
       options: [
-        { label: ["Ẩn biểu tượng chỉ định", "Hide the marker"] },
-        { label: ["Hiện biểu tượng chỉ định", "Show the marker"] },
+        {
+          label: ["Ẩn biểu tượng chỉ định", "Hide the portraits"],
+          picture: picture("target-marker-hide", ["Cụm chiêu khi ẩn", "The skill buttons with the portraits hidden"]),
+        },
+        {
+          label: ["Hiện biểu tượng chỉ định", "Show the portraits"],
+          picture: picture("target-marker-show", [
+            "Ảnh tròn của tướng địch cạnh cụm chiêu",
+            "An enemy hero's round portrait by the skill buttons",
+          ]),
+        },
       ],
-      hintUnread: true,
+      hint: hint(
+        [["Ấn vào hoạt họa của tướng địch để công kích", "Tap an enemy hero's portrait to attack it"]],
+        ["Mô tả Chọn mục tiêu theo hình", "Targeting by portrait"],
+      ),
+      explain: [
+        "Hiện thì ảnh tròn của tướng địch ở gần hiện cạnh cụm chiêu, ấn vào để đánh tướng đó. Chỉ hiện với tướng địch, không với con rối. Khi Ẩn, lựa chọn Chọn theo hình địch ở Cách chọn mục tiêu bị khóa.",
+        "Show puts a round portrait of each nearby enemy hero by the skill buttons; tap one to attack that hero. Only enemy heroes get one, not dummies. While hidden, Tap the enemy portrait under Target Lock Mode is locked.",
+      ],
     },
     {
       key: "target-select",
@@ -325,9 +420,18 @@ const controls: SettingsTab = {
       under: "cast-mode",
       kind: "choice",
       options: [
-        { label: ["Định vị thủ công", "Manual"], isDefault: true },
-        { label: ["Định vị ngón tay", "Finger"], note: ["Lướt ngón tay", "Swipe"] },
+        {
+          label: ["Định vị thủ công", "Manual"],
+          isDefault: true,
+          picture: picture("aim-anchor-manual", ["Giữ chiêu, định vị thủ công", "Holding a skill, manual placement"]),
+        },
+        {
+          label: ["Định vị ngón tay", "Finger"],
+          note: ["Lướt ngón tay", "Swipe"],
+          picture: picture("aim-anchor-finger", ["Giữ chiêu, định vị ngón tay", "Holding a skill, finger placement"]),
+        },
       ],
+      compare: true,
     },
     {
       key: "minimap-ping",
@@ -360,20 +464,69 @@ const controls: SettingsTab = {
       name: ["Lệnh di chuyển", "Move stick"],
       kind: "choice",
       options: [
-        { label: ["Đi theo", "Follows"], isDefault: true },
-        { label: ["Không theo", "Stays"], note: ["Cố định", "Fixed"] },
+        {
+          label: ["Đi theo", "Follows"],
+          isDefault: true,
+          picture: picture("joystick-follow", [
+            "Cụm di chuyển dời tới chỗ ngón tay",
+            "The move stick moved to the finger",
+          ]),
+        },
+        {
+          label: ["Không theo", "Stays"],
+          note: ["Cố định", "Fixed"],
+          picture: picture("joystick-fixed", ["Cụm di chuyển nằm yên một chỗ", "The move stick stays in its place"]),
+        },
+      ],
+      compare: true,
+      explain: [
+        "Đi theo: chạm ở đâu bên trái màn hình thì cụm di chuyển dời tới đó. Không theo: cụm nằm yên một chỗ.",
+        "Follows: the move stick jumps to wherever you touch on the left. Stays: it keeps its place.",
       ],
     },
     {
       key: "camera-follow-aim",
       name: ["Góc quay theo định vị", "Camera follows aim"],
       kind: "choice",
+      compare: true,
       options: [
-        { label: ["Không đi theo", "Does not follow"], isDefault: true },
-        { label: ["Đi theo chỉ dẫn", "Follows the aim"] },
+        {
+          label: ["Không đi theo", "Does not follow"],
+          isDefault: true,
+          picture: picture("camera-follow-aim-off", [
+            "Chiêu cuối của Rouie kéo xuống, vùng ngắm ra ngoài màn hình",
+            "Rouie's ultimate aimed down, its area off the screen",
+          ]),
+        },
+        {
+          label: ["Đi theo chỉ dẫn", "Follows the aim"],
+          picture: picture("camera-follow-aim-on", [
+            "Khung hình chạy xuống theo vùng ngắm",
+            "The view moved down to the aimed area",
+          ]),
+        },
+      ],
+      explain: [
+        "Đi theo chỉ dẫn: khi điểm ngắm của chiêu ra ngoài màn hình, khung hình chạy theo để thấy trọn vùng ngắm. Ngắm trong màn hình thì không khác.",
+        "Follows the aim: when a skill's aim point leaves the screen, the view moves to show the whole aimed area. Aiming on screen looks the same.",
       ],
     },
-    toggle("auto-decline-surrender", ["Tự động từ chối đầu hàng", "Decline surrender votes"], { hintUnread: true }),
+    toggle("auto-decline-surrender", ["Tự động từ chối đầu hàng", "Decline surrender votes"], {
+      hint: hint([
+        [
+          "1. Mở tự động từ chối đầu hàng sẽ tự động từ chối kêu gọi đầu hàng từ đồng đội nhưng bản thân có thể gửi đầu hàng.",
+          "1. When on, it turns down your teammates' surrender calls for you, but you can still call one yourself.",
+        ],
+        [
+          "2. Trong thiết lập chung sẽ có nút đóng mở tự động từ chối đầu hàng.",
+          "2. The general settings have a switch for it.",
+        ],
+        [
+          "3. Sau khi đồng đội phát tín hiệu đầu hàng, bạn có thể ấn từ chối đầu hàng trong hiệp này. Tính năng này sẽ không ảnh hưởng đến công năng tự động từ chối đầu hàng vào hiệp khác.",
+          "3. When a teammate calls a surrender you can turn it down for that vote; that does not change the setting for later votes.",
+        ],
+      ]),
+    }),
     toggle("collision-hint", ["Chú ý va chạm", "Collision hint"], {
       hint: hint(
         [["Bật tính năng chú ý va chạm để hiển thị điểm rơi thực tế", "Turn it on to see where a dash really lands"]],
@@ -409,8 +562,24 @@ const interfaceTab: SettingsTab = {
       name: ["Hiển thị trang bị", "Item panel"],
       kind: "choice",
       options: [
-        { label: ["Trái", "Left"], isDefault: true },
-        { label: ["Phải", "Right"], note: ["Không hiển thị đề cử", "No suggested items"] },
+        {
+          label: ["Trái", "Left"],
+          isDefault: true,
+          picture: picture("item-panel-left", ["Ô trang bị gợi ý ở bên trái", "The suggested item on the left"]),
+        },
+        {
+          label: ["Phải", "Right"],
+          note: ["Không hiển thị đề cử", "No suggested items"],
+          picture: picture("item-panel-right", [
+            "Ô trang bị gợi ý ở góc phải trên",
+            "The suggested item at the top right",
+          ]),
+        },
+      ],
+      compare: true,
+      explain: [
+        "Phải: ô trang bị gợi ý lên góc phải trên, tỉ số và đồng hồ dời sang trái.",
+        "Right moves the suggested item to the top right corner, and the score and clock to the left.",
       ],
     },
     {
@@ -418,24 +587,52 @@ const interfaceTab: SettingsTab = {
       name: ["Phóng to vị trí bản đồ nhỏ", "Expanded Mini-Map Placement"],
       kind: "choice",
       options: [
-        { label: ["Hiện bên trái", "On the left"], isDefault: true },
-        { label: ["Hiện bên phải", "On the right"] },
+        {
+          label: ["Hiện bên trái", "On the left"],
+          isDefault: true,
+          picture: picture("minimap-zoom-left", ["Bản đồ nhỏ phóng to bên trái", "The expanded minimap on the left"]),
+        },
+        {
+          label: ["Hiện bên phải", "On the right"],
+          picture: picture("minimap-zoom-right", ["Bản đồ nhỏ phóng to bên phải", "The expanded minimap on the right"]),
+        },
       ],
+      compare: true,
     },
     {
       key: "shop-side",
       name: ["Vị trí shop", "Quick-Buy Placement"],
       kind: "choice",
-      options: [{ label: ["Trái", "Left"] }, { label: ["Phải", "Right"] }],
+      options: [
+        {
+          label: ["Trái", "Left"],
+          picture: picture("shop-left", ["Shop với các nhóm đồ bên trái", "The shop with its groups on the left"]),
+        },
+        {
+          label: ["Phải", "Right"],
+          picture: picture("shop-right", ["Shop với các nhóm đồ bên phải", "The shop with its groups on the right"]),
+        },
+      ],
+      compare: true,
+      explain: [
+        "Bên nào thì các nhóm đồ của shop (Đề cử, Công, Phép...) nằm bên đó.",
+        "The shop's item groups (Suggested, Attack, Magic...) sit on that side.",
+      ],
     },
     {
-      key: "minimap-colors",
-      name: ["Màu", "Minimap colours"],
+      key: "health-bar-colors",
+      name: ["Màu", "Health bar colours"],
       kind: "choice",
       options: [
         { label: ["Hiển thị hai phe", "Both teams"], isDefault: true },
         { label: ["Bãi quái", "Jungle camps"] },
       ],
+      hint: hint([
+        [
+          "Trong Đấu sinh tử, thanh máu của địch sẽ đổi màu theo vị trí phe địch xuất hiện",
+          "In the deathmatch mode, enemy health bars change colour by where the enemy team appears",
+        ],
+      ]),
     },
     toggle("item-descriptions", ["Ẩn/Hiện mô tả trang bị", "Item descriptions"]),
     toggle("target-stats", ["Thông số mục tiêu", "Target Info"], {
@@ -472,7 +669,23 @@ const interfaceTab: SettingsTab = {
     toggle("apologize", ["Nhận lỗi trong trận", "Apologise in battle"]),
     toggle("answer-apology", ["Đáp lỗi trong trận", "Answer an apology"]),
     toggle("quick-reply", ["Trả lời nhanh", "Quick replies"]),
-    toggle("enemy-edge", ["Vị trí tướng địch rìa màn hình", "Enemies at the screen edge"]),
+    toggle("enemy-edge", ["Vị trí tướng địch rìa màn hình", "Enemies at the screen edge"], {
+      compare: true,
+      pictures: [
+        picture(
+          "enemy-edge-on",
+          ["Bật: ảnh tướng địch ở mép trái dưới", "On: an enemy's face at the bottom left edge"],
+          {
+            caption: ["Bật", "On"],
+          },
+        ),
+        picture("enemy-edge-off", ["Tắt: không có dấu ở mép", "Off: nothing at the edge"], { caption: ["Tắt", "Off"] }),
+      ],
+      explain: [
+        "Tướng địch ở ngay ngoài màn hình hiện thành ảnh nhỏ nơi mép, phía có địch.",
+        "An enemy just off the screen shows as a small face on the edge it is behind.",
+      ],
+    }),
     toggle("fps-counter", ["FPS", "FPS counter"], {
       explain: ["Hiện số khung hình mỗi giây ở góc màn hình.", "Shows the frames per second in a corner."],
     }),
@@ -497,6 +710,7 @@ const display: SettingsTab = {
         { label: ["Gần", "Near"], picture: picture("camera-near", ["Góc camera gần", "Near camera"]) },
         { label: ["Xa", "Far"], picture: picture("camera-far", ["Góc camera xa", "Far camera"]) },
       ],
+      compare: true,
       explain: ["Xa thấy được nhiều bản đồ hơn quanh tướng.", "Far shows more of the map around your hero."],
     },
     {
@@ -510,15 +724,75 @@ const display: SettingsTab = {
         { label: ["4 - Sáng", "4 - Bright"] },
         { label: ["Sáng", "Bright"] },
       ],
-      hintUnread: true,
+      hint: hint(
+        [
+          [
+            "Tính năng này cho phép tinh chỉnh độ sáng của nền đất, rừng, các công trình (không ảnh hưởng đến độ sáng của thiết bị, cũng như mức độ sử dụng pin)",
+            "Fine-tunes the brightness of the ground, jungle and buildings (not the device's brightness, and no change in battery use)",
+          ],
+        ],
+        ["Điều chỉnh độ sáng", "Brightness"],
+      ),
+      compare: true,
+      pictures: [
+        picture("brightness-dark", ["Độ sáng mức Tối", "Brightness at Dark"], { caption: ["Tối", "Dark"] }),
+        picture("brightness-bright", ["Độ sáng mức Sáng", "Brightness at Bright"], { caption: ["Sáng", "Bright"] }),
+      ],
     },
-    toggle("outline", ["Viền", "Outlines"]),
+    toggle("outline", ["Viền", "Outlines"], {
+      explain: [
+        "Bật thì tướng có một đường viền sáng mảnh, dễ tách khỏi nền.",
+        "When on, heroes get a thin light outline that sets them apart from the ground.",
+      ],
+      compare: true,
+      pictures: [
+        picture("outline-off", ["Tướng không có viền", "Heroes without outlines"], { caption: ["Tắt", "Off"] }),
+        picture("outline-on", ["Tướng có viền", "Heroes with outlines"], { caption: ["Bật", "On"] }),
+      ],
+    }),
     toggle("chase-indicator", ["Bật/tắt chỉ báo truy kích", "Chase indicator"]),
     toggle("guardian-effect", ["Hiện hiệu ứng Vệ thần không?", "Guardian effect"]),
-    toggle("notice-effects", ["Dùng hiệu ứng thông báo", "Notice effects"], { hintUnread: true }),
-    toggle("limit-pings", ["Hạn chế ping nhanh", "Limit quick pings"], { hintUnread: true }),
+    toggle("notice-effects", ["Dùng hiệu ứng thông báo", "Notice effects"], {
+      hint: hint(
+        [
+          ["Mở thông báo chuỗi hạ đặc biệt.", "On: special kill streak notices."],
+          ["Đóng thông báo chuỗi hạ đặc biệt.", "Off: no special kill streak notices."],
+        ],
+        ["H.ứng thông báo trong trận", "Notices in battle"],
+      ),
+      explain: [
+        "Thẻ của game cho thấy: mở thì thông báo chuỗi hạ có khung lớn kèm hình tướng, đóng thì chỉ là dòng nhỏ.",
+        "The game's card shows a large banner with the hero's art when on, and a plain small line when off.",
+      ],
+    }),
+    toggle("limit-pings", ["Hạn chế ping nhanh", "Limit quick pings"], {
+      hint: hint(
+        [["Ấn nút này để tắt phát ngôn mà người chơi khác gửi", "Press this button to mute what another player sends"]],
+        ["Giới thiệu tính năng ping nhanh", "About quick pings"],
+      ),
+      explain: [
+        "Nút nằm trên bảng tỉ số, cạnh từng người chơi.",
+        "The button sits on the scoreboard, beside each player.",
+      ],
+    }),
     toggle("fog", ["Hiệu ứng sương mù", "Fog effect"]),
-    toggle("tap-to-ping", ["Ấn để gửi ping nhanh", "Tap to ping"], { hintUnread: true }),
+    toggle("tap-to-ping", ["Ấn để gửi ping nhanh", "Tap to ping"], {
+      hint: hint(
+        [
+          [
+            "Khi bật sẽ hỗ trợ hai cách gửi ping nhanh là ấn và kéo; khi tắt sẽ chỉ hỗ trợ kéo và thả để gửi ping nhanh",
+            "On: send a quick ping by tapping or by dragging. Off: only drag and release sends one.",
+          ],
+        ],
+        ["Ấn để gửi ping nhanh", "Tap to ping"],
+      ),
+      pictures: [
+        picture("ping-wheel", [
+          "Vòng ping khi giữ nút chấm than",
+          "The ping wheel while holding the exclamation button",
+        ]),
+      ],
+    }),
   ],
 }
 
@@ -529,25 +803,98 @@ const OTHER: Words = ["Khác", "Other"]
 const SUGGEST_FRIENDS: Words = ["Đề cử bạn bè", "Friend suggestions"]
 const SUGGESTED_TO: Words = ["Bạn đề cử", "Suggest me to others"]
 
+/** The "?" card each switch of the friend suggestions opens. */
+const SUGGEST_FRIENDS_HINT = hint([
+  [
+    "Mặc định mở. Bạn sẽ nhận được lời mời vào phòng đội tương tự, nếu đóng sẽ không nhận được nữa",
+    "On by default: you get invites to similar team rooms; turn it off to stop them",
+  ],
+])
+
+/** The "?" card each switch of "suggest me to others" opens. */
+const SUGGESTED_TO_HINT = hint([
+  [
+    "Mặc định mở. Khi bạn đang trong phòng đội, danh sách của người khác sẽ đề cử bạn. Đóng để không bị đề cử nữa.",
+    "On by default: while you are in a team room, other players' lists suggest you. Turn it off to stop that.",
+  ],
+])
+
 const privacy: SettingsTab = {
   key: "privacy",
   name: ["Ẩn", "Privacy"],
   blurb: ["Ai được mời, xem và tìm thấy bạn", "Who can invite, see and find you"],
   entries: [
     toggle("team-invites", ["Mở mời đội", "Allow Invitations"], { group: TEAM }),
-    toggle("invite-to-team", ["Mời nhập đội", "Invite to team"], { under: "team-invites", hintUnread: true }),
+    toggle("invite-to-team", ["Mời nhập đội", "Invite to team"], {
+      under: "team-invites",
+      hint: hint(
+        [
+          [
+            "Mở mặc định - khi bạn đang tìm đội thì nhận được lời mời tổ đội. Đóng để không nhận lời mời nữa",
+            "On by default: you get team invites while looking for a team. Turn it off to stop them.",
+          ],
+        ],
+        ["Mời nhập đội", "Invite to team"],
+      ),
+    }),
     toggle("recent-teammates", ["Đánh cùng gần đây", "Played with recently"], {
       under: "team-invites",
-      hintUnread: true,
+      hint: hint(
+        [
+          [
+            "Sau khi tắt sẽ không nhận lời mời vào đội của bạn bè",
+            "Once off, you get no team invites from these friends",
+          ],
+        ],
+        ["Đội đấu cùng gần nhất", "Recent teammates"],
+      ),
     }),
     toggle("match-requests", ["Hẹn đấu", "Match requests"]),
-    toggle("join", ["Gia nhập", "Join"], { hintUnread: true }),
+    toggle("join", ["Gia nhập", "Join"], {
+      hint: hint(
+        [
+          [
+            "Mở mặc định - có người xin gia nhập khi bạn đang tổ đội. Đóng để không nhận tin nữa",
+            "On by default: players can ask to join while you are in a team. Turn it off to stop the requests.",
+          ],
+        ],
+        ["Gia nhập", "Join"],
+      ),
+    }),
     toggle("outside-invite-popup", ["Hiện cửa sổ khi nhận lời mời ngoài phòng", "Invite pop-up outside a room"]),
     toggle("team-suggestions", ["Đề cử người để lập đội", "Teammate suggestions"]),
-    toggle("recent-heroes", ["Tướng dùng gần đây", "Display Recent Heroes"], { hintUnread: true }),
+    toggle("recent-heroes", ["Tướng dùng gần đây", "Display Recent Heroes"], {
+      hint: hint(
+        [
+          [
+            "Hiện tướng dùng gần đây để đồng đội hiểu hơn về lối chơi của bạn",
+            "Shows your recent heroes so teammates understand how you play",
+          ],
+        ],
+        ["Tướng dùng gần đây", "Recent heroes"],
+      ),
+    }),
     toggle("private-chat", ["Đóng mở chat riêng", "Private chat"]),
-    toggle("offline-invites", ["Nhận thông báo mời khi offline", "Invites while offline"], { hintUnread: true }),
-    toggle("match-history", ["Lịch sử chiến tích", "Match history"], { group: RECORDS, hintUnread: true }),
+    toggle("offline-invites", ["Nhận thông báo mời khi offline", "Invites while offline"], {
+      hint: hint([
+        [
+          "Mặc định mở, nếu bật chế độ này, bạn sẽ nhận được thông báo khi chưa đăng nhập game mà được bạn bè mời",
+          "On by default: you get a notification when a friend invites you while you are not in the game",
+        ],
+      ]),
+    }),
+    toggle("match-history", ["Lịch sử chiến tích", "Match history"], {
+      group: RECORDS,
+      hint: hint(
+        [
+          [
+            "Sau khi đóng, lịch sử đấu của người chơi sẽ không hiện lên cho người khác nhìn thấy.",
+            "Once off, others can no longer see your match history.",
+          ],
+        ],
+        ["Hiện Lịch sử đấu", "Show match history"],
+      ),
+    }),
     toggle("favourite-heroes", ["Tướng hay dùng", "Most played heroes"]),
     toggle("match-data", ["Hiện dữ liệu trận", "Match data"]),
     toggle("power-board", ["Vào sẽ hiện BXH lực chiến cá nhân", "Power ranking on entry"]),
@@ -555,22 +902,58 @@ const privacy: SettingsTab = {
     toggle("close-friends-online", ["Bạn thân online", "Close friends online"]),
     toggle("tell-friends-online", ["Gửi đến bạn bè online", "Tell friends I am online"]),
     toggle("soulmate-online", ["Nhắc bạn tri kỷ online (offline)", "Soulmate online alerts (offline)"], {
-      hintUnread: true,
+      hint: hint(
+        [
+          [
+            "Khi bạn và bạn bè đều bật tính năng này và quyền thông báo của ứng dụng này đã được mở thì:",
+            "When you and your friend both turn this on, and the app may send notifications:",
+          ],
+          [
+            "Khi bạn thân online, bạn sẽ nhận được thông báo ngoài ứng dụng",
+            "you get a notification outside the app when your close friend comes online",
+          ],
+        ],
+        ["Bạn tri kỷ online, thông báo ngoài trò chơi", "Soulmate online, notified outside the game"],
+      ),
     }),
     toggle("friends-back-online", ["Thông báo bạn bè trở lại online (offline)", "Friends back online (offline)"], {
-      hintUnread: true,
+      hint: hint(
+        [
+          [
+            "Khi bạn và bạn bè bật tính năng này và quyền thông báo của ứng dụng này được mở thì: Nếu bạn bè trở lại đăng nhập vào game, bạn sẽ nhận được thông báo ngay cả khi đang ở bên ngoài ứng dụng.",
+            "When you and your friend turn this on, and the app may send notifications: if the friend logs back into the game, you are told even while outside the app.",
+          ],
+        ],
+        ["Thông báo bạn bè trở lại online", "Friends back online"],
+      ),
     }),
-    toggle("auto-share", ["Tự chia sẻ", "Auto share"], { group: OTHER, hintUnread: true }),
-    toggle("allow-forwarding", ["Cho phép chuyển tiếp", "Allow forwarding"], { hintUnread: true }),
+    toggle("auto-share", ["Tự chia sẻ", "Auto share"], {
+      group: OTHER,
+      hint: hint([
+        [
+          "Mở sẽ tự động chia sẻ thành tựu vào Khoảnh khắc",
+          "When on, your achievements are shared to Moments automatically",
+        ],
+      ]),
+    }),
+    toggle("allow-forwarding", ["Cho phép chuyển tiếp", "Allow forwarding"], {
+      hint: hint([["Nếu đóng thì người khác không chuyển tin được", "When off, others cannot forward your messages"]]),
+    }),
     toggle("visitors", ["Hiện khách", "Show visitors"]),
     toggle("suggest-friends", ["Đề cử bạn bè", "Friend suggestions"], { group: SUGGEST_FRIENDS }),
-    toggle("suggest-school", ["Đề cử trường", "Same school"], { under: "suggest-friends", hintUnread: true }),
-    toggle("suggest-city", ["Đề cử cùng thành phố", "Same city"], { under: "suggest-friends", hintUnread: true }),
-    toggle("suggest-best", ["Đề cử tốt nhất", "Best matches"], { under: "suggest-friends", hintUnread: true }),
+    toggle("suggest-school", ["Đề cử trường", "Same school"], { under: "suggest-friends", hint: SUGGEST_FRIENDS_HINT }),
+    toggle("suggest-city", ["Đề cử cùng thành phố", "Same city"], {
+      under: "suggest-friends",
+      hint: SUGGEST_FRIENDS_HINT,
+    }),
+    toggle("suggest-best", ["Đề cử tốt nhất", "Best matches"], {
+      under: "suggest-friends",
+      hint: SUGGEST_FRIENDS_HINT,
+    }),
     toggle("suggested-to", ["Bạn đề cử", "Suggest me"], { group: SUGGESTED_TO }),
-    toggle("suggested-school", ["Đề cử trường", "Same school"], { under: "suggested-to", hintUnread: true }),
-    toggle("suggested-city", ["Đề cử cùng thành phố", "Same city"], { under: "suggested-to", hintUnread: true }),
-    toggle("suggested-best", ["Đề cử tốt nhất", "Best matches"], { under: "suggested-to", hintUnread: true }),
+    toggle("suggested-school", ["Đề cử trường", "Same school"], { under: "suggested-to", hint: SUGGESTED_TO_HINT }),
+    toggle("suggested-city", ["Đề cử cùng thành phố", "Same city"], { under: "suggested-to", hint: SUGGESTED_TO_HINT }),
+    toggle("suggested-best", ["Đề cử tốt nhất", "Best matches"], { under: "suggested-to", hint: SUGGESTED_TO_HINT }),
   ],
 }
 
@@ -618,7 +1001,18 @@ const quickChat: SettingsTab = {
           "Pick up to 6 lines from the Defend, Attack and Talk groups; Default brings back the starting set.",
         ],
       ],
-      pictures: [picture("quick-chat-wheel", ["Vòng chat lẹ trong trận", "The quick chat wheel in battle"])],
+      pictures: [
+        picture(
+          "quick-chat-wheel",
+          ["Bảng chat lẹ khi bấm nút chat", "The quick chat list after tapping the chat button"],
+          {
+            caption: ["Bấm nút chat", "Tap the chat button"],
+          },
+        ),
+        picture("quick-emote-wheel", ["Vòng biểu cảm khi kéo từ nút chat", "The emote wheel when dragging from it"], {
+          caption: ["Kéo từ nút chat", "Drag from the chat button"],
+        }),
+      ],
     },
   ],
 }
@@ -629,23 +1023,33 @@ const network: SettingsTab = {
   blurb: ["Tối ưu mạng và dùng cùng lúc WIFI với 4G", "Network boosts and Wi-Fi with 4G together"],
   entries: [
     toggle("data-saver", ["Tối ưu dữ liệu", "Data optimisation"], {
-      hint: hint([
+      hint: hint(
         [
-          "Bật tối ưu mạng sẽ giúp giảm độ trễ và tránh bị mất kết nối",
-          "Network optimisation lowers latency and helps avoid disconnects",
+          [
+            "Bật tối ưu hóa lưu lượng có thể giảm hao lượng dữ liệu trong trận đấu. Hãy bật chế độ này thường xuyên",
+            "Turning on data optimisation can lower the data a battle uses. Keep it on.",
+          ],
         ],
-      ]),
+        ["Giới thiệu tối ưu dữ liệu", "About data optimisation"],
+      ),
+      explain: [
+        "Dòng chữ nhỏ dưới tên mục này trong menu là của Tối ưu mạng; thẻ “?” mới đúng.",
+        "The small line under this name in the menu belongs to Network optimisation; the “?” card is the right one.",
+      ],
     }),
     toggle("network-boost", ["Tối ưu mạng", "Network optimisation"], {
-      hint: hint([
+      hint: hint(
         [
-          "Bật tối ưu hóa lưu lượng có thể giảm hao lượng dữ liệu trong trận đấu",
-          "Data optimisation can lower the data a battle uses",
+          [
+            "Mở chế độ tối ưu sẽ giúp giảm lag mạng, hãy bật chế độ này thường xuyên",
+            "Turning it on helps cut network lag. Keep it on.",
+          ],
         ],
-      ]),
+        ["Giới thiệu tối ưu mạng", "About network optimisation"],
+      ),
       explain: [
-        "Hai dòng giải thích của game cho Tối ưu dữ liệu và Tối ưu mạng có vẻ bị đặt ngược nhau.",
-        "The game's lines for these two settings look swapped.",
+        "Dòng chữ nhỏ dưới tên mục này trong menu là của Tối ưu dữ liệu; thẻ “?” mới đúng.",
+        "The small line under this name in the menu belongs to Data optimisation; the “?” card is the right one.",
       ],
     }),
     toggle("wifi-and-4g", ["Chế độ WIFI + 3G/4G", "Wi-Fi + 3G/4G"], {
@@ -682,6 +1086,7 @@ const networkCheck: SettingsTab = {
 }
 
 export const SETTINGS_TABS: readonly SettingsTab[] = [
+  general,
   graphics,
   controls,
   interfaceTab,

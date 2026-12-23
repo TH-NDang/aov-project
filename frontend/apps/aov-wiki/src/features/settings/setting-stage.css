@@ -57,6 +57,10 @@
   gap: 14px;
 }
 
+.wiki-setting-stage-compares > :only-child {
+  grid-column: 1 / -1;
+}
+
 @media (min-width: 900px) {
   .wiki-setting-stage[data-layout="spread"] {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);

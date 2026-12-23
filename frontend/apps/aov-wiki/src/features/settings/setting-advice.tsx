@@ -61,8 +61,9 @@ function pickedPlace(advice: SettingAdvice) {
 }
 
 /**
- * What a card shows of a setting's pictures: two option pictures of one scene to compare, else the picture of the
- * suggested option, else the setting's own last picture (the one that shows it at work).
+ * What a card shows of a setting's pictures: two pictures of one scene to compare (two options', else the setting's
+ * own two), else the picture of the suggested option, else the setting's own last picture (the one that shows it at
+ * work).
  */
 function adviceMedia(setting: Setting, advice: SettingAdvice) {
   const options = "options" in setting ? setting.options : []
@@ -71,6 +72,11 @@ function adviceMedia(setting: Setting, advice: SettingAdvice) {
       option.picture ? [{ picture: option.picture, label: option.label }] : [],
     )
     if (canCompare(pair)) return { node: <PictureCompare pair={pair as [ComparePart, ComparePart]} />, shape: "wide" }
+    const own: ComparePart[] = (setting.pictures ?? []).map((picture) => ({
+      picture,
+      label: picture.caption ?? picture.alt,
+    }))
+    if (canCompare(own)) return { node: <PictureCompare pair={own as [ComparePart, ComparePart]} />, shape: "wide" }
   }
   const place = pickedPlace(advice)
   const own = setting.pictures ?? []

@@ -2,6 +2,7 @@ import type { SettingsTabKey } from "../../lib/game-settings/settings-types"
 
 /** A line drawing for each tab of the game's Settings menu, on a 24 grid. */
 const MARKS: Record<SettingsTabKey, string> = {
+  general: "M12 3.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM4.5 20.5a7.5 7.5 0 0 1 15 0",
   graphics: "M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6ZM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z",
   controls: "M12 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM12 8.5v6.5M4.5 17.5l7.5 3 7.5-3-7.5-3-7.5 3Z",
   interface: "M4 5h16v14H4zM4 9h16M9 9v10",

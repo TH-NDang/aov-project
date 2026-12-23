@@ -33,8 +33,8 @@ export interface TabExhibits {
 
 /**
  * The entries of one tab as the page shows them: its panels, then the settings with pictures, then those with words,
- * then the plain ones in the game's order. A setting that belongs to another goes inside that one, whatever its own
- * look; a setting is shown once.
+ * then the plain ones in the game's order. A setting that belongs to another goes inside that one, unless it has
+ * pictures of its own to show: then it is a piece of its own, so its pictures are seen. A setting is shown once.
  */
 export function arrangeTab(tab: SettingsTab, shown: (picture: SettingPicture) => boolean): TabExhibits {
   const exhibits: TabExhibits = { panels: [], stages: [], ideas: [], index: [], inside: new Map() }
@@ -46,11 +46,11 @@ export function arrangeTab(tab: SettingsTab, shown: (picture: SettingPicture) =>
       continue
     }
     if (entry.group) heading = entry.group
-    if (entry.under) {
+    const look = exhibitLook(entry, shown)
+    if (entry.under && look !== "stage") {
       inside.set(entry.under, [...(inside.get(entry.under) ?? []), entry])
       continue
     }
-    const look = exhibitLook(entry, shown)
     if (look === "stage") exhibits.stages.push(entry)
     else if (look === "idea") exhibits.ideas.push(entry)
     else {

@@ -65,6 +65,7 @@ const PAGE_WORDS: Partial<Record<keyof typeof SECTION_WORDS, Record<string, Reco
   updates: { "test-server": words("may-chu-thu-nghiem", "test-server") },
   // The tabs of the game's Settings menu, in its order.
   settings: {
+    general: words("chung", "general"),
     graphics: words("do-hoa", "graphics"),
     controls: words("dieu-khien", "controls"),
     interface: words("giao-dien", "interface"),

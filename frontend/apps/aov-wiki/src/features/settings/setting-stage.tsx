@@ -16,8 +16,8 @@ const isPictured = (option: SettingOption): option is PicturedOption =>
   option.picture !== undefined && isPictureShown(option.picture)
 
 /**
- * What a stage piece shows of its pictures, and how it is laid out: a single picture of the setting sits beside the
- * words ("spread"); option pictures, comparisons or several pictures sit under the name ("gallery").
+ * What a stage piece shows of its pictures, and how it is laid out: a single picture or comparison sits beside the
+ * words ("spread"); option pictures, two comparisons or several pictures sit under the name ("gallery").
  */
 function stageMedia(setting: Setting): { media: ReactNode; layout: "spread" | "gallery"; plates: ReactNode } {
   const options = "options" in setting ? setting.options : []
@@ -28,20 +28,24 @@ function stageMedia(setting: Setting): { media: ReactNode; layout: "spread" | "g
       option.picture ? [{ picture: option.picture, label: option.label }] : [],
     )
     const ownPair: ComparePart[] = ownPictures.map((picture) => ({ picture, label: picture.caption ?? picture.alt }))
-    if (canCompare(optionPair)) {
+    const optionsCompared = canCompare(optionPair)
+    const ownCompared = canCompare(ownPair)
+    if (optionsCompared || ownCompared) {
+      // A lone comparison sits beside the words like a lone picture; two of them, or one and other pictures, go under.
+      const shownCount = (optionsCompared ? 1 : 0) + (ownCompared || ownPictures.some(isPictureShown) ? 1 : 0)
       return {
-        layout: "gallery",
+        layout: shownCount > 1 ? "gallery" : "spread",
         media: (
           <div className="wiki-setting-stage-compares">
-            <PictureCompare pair={optionPair as [ComparePart, ComparePart]} />
-            {canCompare(ownPair) ? (
+            {optionsCompared && <PictureCompare pair={optionPair as [ComparePart, ComparePart]} />}
+            {ownCompared ? (
               <PictureCompare pair={ownPair as [ComparePart, ComparePart]} />
             ) : (
               <SettingPictures pictures={ownPictures} />
             )}
           </div>
         ),
-        plates: <OptionPlates options={options} />,
+        plates: optionsCompared ? <OptionPlates options={options} /> : <SettingGlance setting={setting} />,
       }
     }
   }

@@ -33,12 +33,16 @@ test("a setting that belongs to another names one on the same tab", () => {
         )
 })
 
-test("a setting to compare has two option pictures and two of its own", () => {
+test("a setting to compare has pairs to compare: two option pictures, two of its own, or both", () => {
   for (const setting of ALL_SETTINGS.filter((each) => each.compare)) {
-    const options = "options" in setting ? setting.options.filter((option) => option.picture) : []
-    assert.equal(options.length, 2, setting.key)
-    assert.equal(setting.pictures?.length, 2, setting.key)
+    const options = "options" in setting ? setting.options.filter((option) => option.picture).length : 0
+    const own = setting.pictures?.length ?? 0
+    assert.ok([0, 2].includes(options) && [0, 2].includes(own) && options + own > 0, setting.key)
   }
+})
+
+test("every card behind the game's question marks has been read", () => {
+  assert.deepEqual(keys(ALL_SETTINGS.filter((setting) => setting.hintUnread)), [])
 })
 
 test("a tab shows each of its settings once, the ones that belong to another inside it", () => {
@@ -59,7 +63,7 @@ test("a setting with a picture to show is a stage piece, else a card when it has
   assert.equal(exhibitLook(settingOf("attack-mode"), everyPicture), "stage")
   assert.equal(exhibitLook(settingOf("attack-mode"), noPicture), "idea")
   assert.equal(exhibitLook(settingOf("target-select"), noPicture), "idea")
-  assert.equal(exhibitLook(settingOf("joystick"), everyPicture), "index")
+  assert.equal(exhibitLook(settingOf("minimap-ping"), everyPicture), "index")
   assert.deepEqual(
     picturesOf(settingOf("graphics-mode")).map((picture) => picture.art),
     ["graphics-smooth", "graphics-quality", "graphics-smooth-scene", "graphics-quality-scene"],
@@ -72,12 +76,36 @@ test("the controls tab puts pieces with pictures first, then cards, then the pla
     "precise-attack",
     "attack-mode",
     "cancel-skill",
+    "target-marker",
     "target-select",
+    "aim-anchor",
+    "joystick",
+    "camera-follow-aim",
     "collision-hint",
   ])
-  assert.deepEqual(keys(exhibits.ideas), ["aim-sensitivity", "flicker-direction", "auto-target", "chase-while-moving"])
+  assert.deepEqual(keys(exhibits.ideas), [
+    "aim-sensitivity",
+    "camera",
+    "flicker-direction",
+    "auto-target",
+    "chase-while-moving",
+    "auto-decline-surrender",
+  ])
   assert.deepEqual(keys(exhibits.inside.get("camera") ?? []), ["camera-speed"])
-  assert.deepEqual(keys(exhibits.index[0]?.settings ?? []).slice(0, 2), ["camera", "target-marker"])
+  assert.deepEqual(keys(exhibits.inside.get("cast-mode") ?? []), [])
+  assert.deepEqual(keys(exhibits.index[0]?.settings ?? []), ["cast-mode", "minimap-ping"])
+})
+
+test("a setting that belongs to another but has pictures of its own is a piece of its own", () => {
+  const exhibits = arrangeTab(tabOf("graphics"), everyPicture)
+  assert.deepEqual(keys(exhibits.stages), ["graphics-mode", "picture-quality"])
+  assert.deepEqual(keys(exhibits.inside.get("graphics-mode") ?? []), ["detail-quality", "frame-rate", "hd-resolution"])
+  assert.deepEqual(keys(arrangeTab(tabOf("graphics"), noPicture).inside.get("graphics-mode") ?? []), [
+    "picture-quality",
+    "detail-quality",
+    "frame-rate",
+    "hd-resolution",
+  ])
 })
 
 test("the plain list keeps the game's headings in order", () => {
@@ -95,7 +123,7 @@ test("a piece's link preview says what it does in the Wiki's words", () => {
 test("a piece without words of the Wiki previews the game's first line, else its options", () => {
   assert.ok(exhibitSummary(settingOf("chase-while-moving"), false).startsWith("Khi chọn mở"))
   assert.equal(exhibitSummary(settingOf("minimap-ping"), false), "Ấn gửi; Ấn lâu gửi")
-  assert.equal(exhibitSummary(settingOf("auto-share"), true), "On or off.")
+  assert.equal(exhibitSummary(settingOf("visitors"), true), "On or off.")
 })
 
 test("a tab's path segment leads back to it", () => {

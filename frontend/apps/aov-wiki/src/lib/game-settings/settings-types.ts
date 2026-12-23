@@ -3,7 +3,16 @@ export type Words = readonly [vi: string, en: string]
 
 /** The game's Settings menu, one tab per entry, in the game's order. */
 export type SettingsTabKey =
-  "graphics" | "controls" | "interface" | "display" | "privacy" | "sound" | "quickChat" | "network" | "networkCheck"
+  | "general"
+  | "graphics"
+  | "controls"
+  | "interface"
+  | "display"
+  | "privacy"
+  | "sound"
+  | "quickChat"
+  | "network"
+  | "networkCheck"
 
 /**
  * A picture of a setting or of one of its options. `art` names it in `SETTING_ART`, which holds the Media address once
@@ -55,8 +64,8 @@ interface SettingBase {
   tip?: Words
   pictures?: readonly SettingPicture[]
   /**
-   * The pictures of the first two options show the same scene, and so do the setting's own two: the page lays each
-   * pair one over the other with a line to drag between them.
+   * The pictures of the first two options show the same scene, or the setting's own two do (an on/off setting, or two
+   * steps of a slider): the page lays each such pair one over the other with a line to drag between them.
    */
   compare?: boolean
 }
