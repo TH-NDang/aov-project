@@ -4,7 +4,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { MatchSpotlight } from "../../../components/match-spotlight"
 import { PostSpotlight } from "../../../components/post-spotlight"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { competitionStatus, isElimination, matchStrip, matchUnderway } from "../../../lib/competition-model"
+import { competitionStatus, isElimination, isOver, matchStrip, matchUnderway } from "../../../lib/competition-model"
 import type { CompetitionTab } from "../../../lib/competition-tabs"
 import type { EventParts } from "../../../lib/event-families"
 import { stageName } from "../../../lib/match-labels"
@@ -180,7 +180,7 @@ export function CompetitionOverview({
   const { text, eventName } = useStreamLocale()
   const { plan } = view.content
   const parts = <EventPartsSection view={view} family={family} />
-  const finished = competitionStatus(view.content) === "FINISHED"
+  const finished = isOver(competitionStatus(view.content))
   if (!matches.length)
     return (
       <div className="tn-summary">

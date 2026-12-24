@@ -7,7 +7,7 @@ import { Stage } from "../../../components/stage"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamName } from "../../../components/team-name"
-import { competitionStatus, matchUnderway } from "../../../lib/competition-model"
+import { competitionStatus, isOver, matchUnderway } from "../../../lib/competition-model"
 import { competitionMatchHref, matchState, type CompetitionMatch } from "../../../lib/match-model"
 import { matchSides } from "../../../lib/match-schedule"
 import { matchTimeText } from "../../../lib/match-time"
@@ -77,7 +77,7 @@ export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: stri
   const team = teams[teamId]
   const name = team?.name || text("Đội chưa có thông tin", "No team information yet")
   const entries = useMemo(() => teamMatches(view, teamId), [view, teamId])
-  const finished = competitionStatus(view.content, now) === "FINISHED"
+  const finished = isOver(competitionStatus(view.content, now))
   const ends = useMemo(() => teamEnds(view, now), [view, now])
   const end = ends.get(teamId)
   const record = teamRecord(entries, teamId)

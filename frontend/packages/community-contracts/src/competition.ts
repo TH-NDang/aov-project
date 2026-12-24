@@ -16,6 +16,7 @@ import type {
 import type { PersonRole } from "./pages"
 import type { CompetitiveRegion } from "./qualification.ts"
 import { matchName, type MatchTitle, type TitleText } from "./match-titles.ts"
+import type { TierAssessment } from "./tier-points.ts"
 
 export type CompetitionSlot = {
   type: "TEAM" | "SEED" | "WINNER" | "LOSER" | "TBD"
@@ -300,6 +301,8 @@ export type CompetitionView = {
   entrantCount?: number
   content: CompetitionSnapshot
   qualification?: QualificationLinks | null
+  /** What its tier comes from; only the read of one competition carries it, once it has begun. */
+  tierAssessment?: TierAssessment | null
 }
 /** A player of a team as a competition registered them. */
 export type SceneMember = {

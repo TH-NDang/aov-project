@@ -3,7 +3,7 @@ import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { CompetitionClock } from "../../../components/competition-card"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { competitionStatus } from "../../../lib/competition-model"
+import { competitionStatus, isOver } from "../../../lib/competition-model"
 import { stageName } from "../../../lib/match-labels"
 import { dayMonth } from "../../../lib/match-time"
 import { recordBoard } from "../../../lib/record-board"
@@ -22,13 +22,13 @@ const plain = (event: MouseEvent) =>
  * How far a competition on now has come, at the end of its head: the stage being played, its round where it is played
  * on records, how many of its matches are decided, a bar for every stage and the next stage. Pressing it opens the
  * stage on the standings tab. Before the start it counts the days left; once it is over it says nothing, since the
- * champion leads the page.
+ * champion leads the page, or its badge says that it was called off.
  */
 export function PhaseMeter({ view, door }: { view: CompetitionView; door: StageDoor }) {
   const { text, languageTag } = useStreamLocale()
   const now = useNow()
   const status = competitionStatus(view.content, now)
-  if (status === "FINISHED") return null
+  if (isOver(status)) return null
   const phases = stagePhases(view, now)
   const current = phases.find(({ state }) => state === "NOW") ?? phases.find(({ state }) => state === "NEXT")
   if (status !== "ONGOING" || !current)

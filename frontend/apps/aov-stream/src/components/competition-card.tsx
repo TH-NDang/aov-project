@@ -94,6 +94,7 @@ export function CompetitionClock({ entry }: { entry: CompetitionView }) {
     const { played, total } = competitionProgress(entry)
     return total > 0 ? <>{text(`${played}/${total} trận đã đấu`, `${played}/${total} matches played`)}</> : null
   }
+  if (status === "CANCELLED") return null
   const days = daysUntil(tournament.startsOn, now, plan.timezone)
   if (days == null || days < 0) return null
   if (days === 0) return <>{text("Khởi tranh hôm nay", "Starts today")}</>

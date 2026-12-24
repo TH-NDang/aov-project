@@ -17,6 +17,7 @@ import com.wikiaov.community.tournament.internal.media.application.CompetitionMe
 import com.wikiaov.community.tournament.internal.registry.domain.TournamentMetadataRules;
 import com.wikiaov.community.tournament.internal.registry.persistence.TournamentRecord;
 import com.wikiaov.community.tournament.internal.registry.persistence.TournamentRepository;
+import com.wikiaov.community.tournament.internal.tiers.application.TierAssessments;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -30,13 +31,15 @@ public class TournamentRegistry {
     private final CompetitionMedia media;
     private final TournamentRepository repository;
     private final CrewProfiles crew;
+    private final TierAssessments tiers;
 
     public TournamentRegistry(TournamentRepository repository, RegistryArchivePolicy archives, CompetitionMedia media,
-            CrewProfiles crew) {
+            CrewProfiles crew, TierAssessments tiers) {
         this.archives = archives;
         this.media = media;
         this.repository = repository;
         this.crew = crew;
+        this.tiers = tiers;
     }
 
     public PageSlice<View<Tournament>> list(String q, RecordState state, Pageable page) {
@@ -61,7 +64,7 @@ public class TournamentRegistry {
         media.requireAvailable(content.logoDarkUrl());
         media.requireAvailable(content.coverUrl());
 
-        var row = repository.saveAndFlush(new TournamentRecord(UUID.randomUUID(), content, actor));
+        var row = repository.saveAndFlush(new TournamentRecord(UUID.randomUUID(), tiers.settled(null, content), actor));
         return TournamentViews.view(row, row.getContent());
     }
 
@@ -78,7 +81,7 @@ public class TournamentRegistry {
         validateMainEvent(id, content);
         archives.validateParents(content);
 
-        row.setContent(content, actor);
+        row.setContent(tiers.settled(id, content), actor);
         repository.flush();
 
         return TournamentViews.view(row, row.getContent());

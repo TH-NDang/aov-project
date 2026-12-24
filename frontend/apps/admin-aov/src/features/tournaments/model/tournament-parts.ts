@@ -56,13 +56,17 @@ export function partLabel(partName: string, mainName: string | undefined) {
 
 export type PartPhase = "ongoing" | "upcoming" | "finished" | "unscheduled"
 
-/** Where a part stands against today. Dates decide; the status only speaks when there are none or it says "finished". */
+/**
+ * Where a part stands against today. Dates decide; the status only speaks when there are none, or when it says the part
+ * is finished or was cancelled, which leaves nothing to wait for either.
+ */
 export function partPhase(
   part: Pick<TournamentPart, "startsOn" | "endsOn" | "status">,
   now = new Date(),
   timeZone = currentTimeZone(),
 ): PartPhase {
   const { startsOn, endsOn, status } = part
+  if (status === "CANCELLED") return "finished"
   if (!startsOn && !endsOn) {
     if (status === "ONGOING") return "ongoing"
     if (status === "UPCOMING" || status === "ANNOUNCED") return "upcoming"
