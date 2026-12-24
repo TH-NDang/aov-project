@@ -345,7 +345,7 @@
     backdrop-filter: blur(4px);
   }
 }
-/* The narrowest phones: the longest name, "Link chính thức", still fits beside its socket. */
+/* The narrowest phones: the longest name, that of the official links, still fits beside its socket. */
 @media (max-width: 379.98px) {
   .wiki-home-card-name {
     font-size: 0.875rem;
