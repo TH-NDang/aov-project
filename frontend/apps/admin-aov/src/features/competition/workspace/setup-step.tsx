@@ -81,6 +81,7 @@ export function SetupStep({
   const dated = stagesByDate(plan)
   const outOfOrder = dated.some((row, index) => row.code !== plan.stages[index]?.code)
   const crew = record?.content.broadcast?.length ?? 0
+  const tiered = record && hasTier(record.content.competitionType) ? record : undefined
   const berths = plan.berths?.length ?? 0
   const draws = plan.draws?.length ?? 0
   const prizes = plan.prizes?.length ?? 0
@@ -104,7 +105,7 @@ export function SetupStep({
           <SetupRow
             icon={Medal}
             title="Hạng giải"
-            onOpen={record && hasTier(record.content.competitionType) ? () => open("tier") : undefined}
+            onOpen={tiered && (() => open("tier"))}
             summary={tierSummary(record?.content ?? tournament, entry.tierAssessment)}
           />
           <SetupRow
@@ -328,7 +329,7 @@ export function SetupStep({
           <OnwardPanel ws={ws} />
         </SideSheet>
       )}
-      {focus.open === "tier" && record && <TierSheet ws={ws} tournament={record} onClose={close} />}
+      {focus.open === "tier" && tiered && <TierSheet ws={ws} tournament={tiered} onClose={close} />}
       {focus.open === "crew" && record && <BroadcastCrewSheet ws={ws} tournament={record} onClose={close} />}
       {focus.open === "parts" && !family.isPart && (
         <EventPartsSheet family={family} canEdit={ws.canEdit} onAdd={onAddPart} onClose={close} />
