@@ -10,6 +10,7 @@ import {
   gameChance,
   nextGame,
   pushPoints,
+  rightPoints,
   scoreColumns,
   sharePoints,
   titleRace,
@@ -184,4 +185,9 @@ test("no chance is told as nothing or as sure", () => {
   assert.equal(toldPoints(0), "<1%")
   assert.equal(toldPoints(43), "43%")
   assert.equal(toldPoints(100), ">99%")
+})
+
+test("how often a forecast was right is told only after enough matches", () => {
+  assert.equal(rightPoints({ right: 132, total: 219 }), 60)
+  assert.equal(rightPoints({ right: 3, total: 9 }), null)
 })

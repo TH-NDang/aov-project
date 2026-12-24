@@ -15,26 +15,6 @@ import { ForecastScores } from "./forecast-scores"
 import type { Match } from "./use-match"
 import "./match-forecast.css"
 
-/** How the forecast comes about, and how far to trust it. */
-function useHelp({ recent }: MatchForecastAnswer) {
-  const { text } = useStreamLocale()
-  const often = recent.total ? Math.round((recent.right / recent.total) * 100) : null
-  return [
-    text(
-      "Máy chỉ xem các ván đã đấu trước trận này: thành tích của hai đội, phong độ tháng gần đây và kinh nghiệm của tuyển thủ. Cấm chọn xong, máy tính thêm 10 tướng: thắng nhiều hay ít, đang được các đội tranh nhau hay không.",
-      "Made only from the games played before this match: the results of both teams, their form of the last month and the experience of their players. Once the draft is done, the 10 heroes count too: how much they win, and how much teams want them now.",
-    ),
-    often != null &&
-      text(
-        `Một năm qua máy chọn đúng đội thắng ${often}% trong ${recent.total} trận.`,
-        `In the last year it named the winner of ${often}% of ${recent.total} matches.`,
-      ),
-    text("Số để tham khảo, không dùng để cá cược.", "For interest only, not for betting."),
-  ]
-    .filter(Boolean)
-    .join(" ")
-}
-
 /** How often forecasts were right, beside the heading. */
 function Record({ record, recent }: MatchForecastAnswer) {
   const { text } = useStreamLocale()
@@ -54,7 +34,6 @@ function Record({ record, recent }: MatchForecastAnswer) {
 
 function Forecast({ match, answer }: { match: Match; answer: MatchForecastAnswer }) {
   const { text, languageTag } = useStreamLocale()
-  const help = useHelp(answer)
   const forecast = answer.forecast!
   const teams = matchSides(match.entry!, languageTag)
   const game = nextGame(forecast)
@@ -71,7 +50,12 @@ function Forecast({ match, answer }: { match: Match; answer: MatchForecastAnswer
       <div className="tn-heading">
         <h2 id="match-forecast">
           {text("Máy dự đoán", "Forecast")}
-          <HeadingHelp>{help}</HeadingHelp>
+          <HeadingHelp>
+            {text(
+              "Tính từ các ván đã đấu trước trận, và 10 tướng của ván sau khi cấm chọn xong. Chỉ để tham khảo, không dùng để cá cược.",
+              "Worked out from the games played before the match, and the 10 heroes of a game once its draft is done. For interest only, not for betting.",
+            )}
+          </HeadingHelp>
         </h2>
         <Record {...answer} />
       </div>
@@ -79,23 +63,26 @@ function Forecast({ match, answer }: { match: Match; answer: MatchForecastAnswer
         <div className="tn-forecast-match">
           <ChanceBar teams={teams} chance={now.chance} size="head" />
           <p className="tn-forecast-notes">
-            <ForecastCertainty chance={now.chance} levels={answer.certainties} playing={!!forecast.now} />
             {right != null && (
               <strong data-right={right || undefined}>
                 {right ? text("Đoán đúng đội thắng", "Named the winner") : text("Đoán trật", "Missed the winner")}
               </strong>
             )}
             {right != null && <span>{text("Cơ hội trước trận", "Chances before the match")}</span>}
+            <ForecastCertainty
+              chance={now.chance}
+              levels={answer.certainties}
+              record={right == null && !forecast.now}
+            />
             {right == null && moved && (
               <span>
                 {text("Trước trận", "Before the match")} {sharePoints(forecast.before.chance).join("% – ")}%
               </span>
             )}
-            {right == null && !shown && (
-              <span>{text("Máy tính lại sau cấm chọn từng ván", "Worked out again after the draft of each game")}</span>
-            )}
             {forecast.fewGames && (
               <Tip
+                side="bottom"
+                align="start"
                 label={text("Ít dữ liệu", "Little data")}
                 line={text(
                   `${few.name} mới có ${Math.min(forecast.gamesA, forecast.gamesB)} ván trước trận này, nên dễ lệch.`,

@@ -77,8 +77,8 @@ export function TitleChances({ view, matches }: { view: CompetitionView; matches
       title={text("Cơ hội vô địch", "Title chances")}
       note={text("máy dự đoán", "forecast")}
       help={text(
-        "Máy đấu thử phần còn lại của nhánh đấu hàng nghìn lần, theo sức mạnh hiện tại của từng đội, rồi đếm mỗi đội vô địch bao nhiêu lần. Số đổi sau mỗi ván. Chỉ để tham khảo, không dùng để cá cược.",
-        "The rest of the bracket is played out thousands of times with the strength each team has now, counting how often each wins. The numbers change after every game. For interest only, not for betting.",
+        "Máy đấu thử các trận còn lại hàng nghìn lần rồi đếm số lần mỗi đội vô địch. Chỉ để tham khảo, không dùng để cá cược.",
+        "The matches left are played out thousands of times, counting how often each team wins. For interest only, not for betting.",
       )}
     >
       <table className="tn-title-chances" aria-labelledby="title-chances">

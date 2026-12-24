@@ -226,7 +226,7 @@ function Expected({ entry }: { entry: CompetitionMatch }) {
     <div className="tn-peek-expected">
       <p>
         {text("Máy dự đoán", "Forecast")}
-        <ForecastCertainty chance={chance} levels={data!.certainties} playing={forecast.now != null} />
+        <ForecastCertainty chance={chance} levels={data!.certainties} />
       </p>
       <ChanceBar teams={teams} chance={chance} />
     </div>

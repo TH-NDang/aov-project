@@ -10,8 +10,8 @@ import type {
 
 export type Slot = "a" | "b"
 
-/** A competition's own record is told once it has this many matches; before that, that of the whole year. */
-const OWN_RECORD = 10
+/** A record is told once it has this many matches: fewer say little. */
+const ENOUGH_MATCHES = 10
 
 /**
  * The chance of both teams in whole points that add up to 100. Neither is ever told as sure to win: a match is open until
@@ -123,9 +123,16 @@ export function forecastRight({ before, teamAId, winnerId }: MatchForecast): boo
   return winnerId ? before.chance >= 0.5 === (winnerId === teamAId) : null
 }
 
-/** The record to tell beside a match, and whether it is that of its own competition. */
+/** How often forecasts were right, in points; none after too few matches. */
+export const rightPoints = ({ right, total }: ForecastRecord) =>
+  total >= ENOUGH_MATCHES ? Math.round((right / total) * 100) : null
+
+/**
+ * The record to tell beside a match, and whether it is that of its own competition: one with few matches yet gives way to
+ * that of the whole year.
+ */
 export function toldRecord(record: ForecastRecord, recent: ForecastRecord) {
-  const own = record.total >= OWN_RECORD
+  const own = record.total >= ENOUGH_MATCHES
   const told = own ? record : recent
   return told.total ? { ...told, own } : null
 }

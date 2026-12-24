@@ -11,8 +11,8 @@ function useFactorWords() {
     RESULTS: {
       name: text("Thành tích", "Results"),
       about: text(
-        "Mọi ván đội đã đấu, và cách đội cùng khu vực đấu quốc tế. Thắng đội mạnh được cộng nhiều, ván cũ dần mất giá trị.",
-        "Every game the team has played, and how teams of its region did abroad. Beating a strong team counts for more, and old games fade.",
+        "Mọi ván đã đấu, thắng đội mạnh được tính nhiều hơn.",
+        "Every game played so far, where beating a strong team counts for more.",
       ),
     },
     FORM: {
@@ -22,8 +22,8 @@ function useFactorWords() {
     EXPERIENCE: {
       name: text("Kinh nghiệm", "Experience"),
       about: text(
-        "Số ván các tuyển thủ đã đấu ở mọi giải, kể cả khi còn ở đội cũ.",
-        "How many tournament games the players have behind them, also in teams they left.",
+        "Số ván các tuyển thủ đã đấu, kể cả ở đội cũ.",
+        "Games the players have behind them, also in teams they left.",
       ),
     },
   } satisfies Record<FactorPush["factor"], { name: string; about: string }>
@@ -39,7 +39,7 @@ export function ForecastFactors({ teams, factors }: { teams: Teams; factors: Fac
       {factors.map(({ factor, push }) => {
         const lean = factorLean(push)
         return (
-          <Tip key={factor} label={words[factor].name} line={words[factor].about}>
+          <Tip key={factor} side="bottom" align="start" label={words[factor].name} line={words[factor].about}>
             <div tabIndex={0}>
               <dt>{words[factor].name}</dt>
               <dd data-even={!lean || undefined}>
