@@ -123,7 +123,8 @@ lên”** (`frontend/apps/aov-wiki/src/lib/usual-build.ts`, dùng cho trang tư�
 
 Thử trên 168 cách chơi của 130 tướng (24/12/2026): 160 bộ cộng ra trùng ít nhất 5 trên 6 món với một bộ có người lên thật,
 mọi chỗ cộng đúng 100%, mọi bộ đều hợp luật.
-Admin vẫn xem từng bộ theo từng khu vực.
+Admin vẫn xem từng bộ theo từng khu vực. Danh sách ở đó gọi tướng theo tên của Wiki; tên trong game của khu
+vực (`nameOnScreen`, chữ Hán ở bản Đài Loan) ghi nhỏ bên cạnh khi khác và vẫn tìm được.
 
 ## Đánh đổi
 

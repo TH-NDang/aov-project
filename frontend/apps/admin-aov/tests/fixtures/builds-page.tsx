@@ -126,6 +126,8 @@ export interface BuildsState {
   captures: CaptureDetail[]
   /** The pictures the private bucket holds, by SHA-256. */
   stored: Set<string>
+  /** Code and name of the heroes the public Wiki lists. */
+  wikiNames: [code: string, name: string][]
   /** Answers a request before the backend does. */
   refuse?: Handler
 }
@@ -140,6 +142,7 @@ const fresh = (): BuildsState => ({
     ]),
   ],
   stored: new Set(),
+  wikiNames: [],
 })
 
 const keyOf = ({ items, enchantments, arcana, spellId }: ReviewBuild) =>
@@ -176,7 +179,10 @@ export function buildsPageTests() {
     if (pathname === "/admin/enchantment-branches") return json([])
     if (/^\/admin\/(enchantments|arcana|spells)$/.test(pathname)) return page([])
     if (pathname === "/hero-kits") return json({ region: "VN", heroes: [] })
-    if (pathname === "/heroes") return json({ page: { items: [], page: 0, size: 100, totalElements: 0 } })
+    if (pathname === "/heroes") {
+      const items = state.wikiNames.map(([code, name]) => ({ id: code, code, name }))
+      return json({ page: { items, page: 0, size: 100, totalElements: items.length } })
+    }
     if (pathname === "/admin/source-files/links") {
       const asked = (body as { sha256: string[] }).sha256
       const link = (sha256: string) => ({

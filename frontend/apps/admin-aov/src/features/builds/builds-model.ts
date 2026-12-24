@@ -32,6 +32,19 @@ export const RESULT_LABELS: Record<BuildHero["result"], string> = {
   FAILED: "Chụp lỗi",
 }
 
+/** The capture with every hero named as the Wiki names it; one the Wiki does not list keeps the name on the screen. */
+export function namedLikeWiki(detail: CaptureDetail, names: ReadonlyMap<string, string> | undefined): CaptureDetail {
+  if (!names) return detail
+  const heroes = detail.heroes.map((hero) => ({ ...hero, wikiName: names.get(hero.heroCode ?? "") }))
+  return { ...detail, heroes }
+}
+
+export const heroName = (hero: BuildHero) => hero.wikiName ?? hero.nameOnScreen
+
+/** What the game calls the hero, where that is another name than the one shown. */
+export const nameInGame = (hero: BuildHero) =>
+  normalize(hero.nameOnScreen) === normalize(heroName(hero)) ? undefined : hero.nameOnScreen
+
 export interface HeroView {
   query: string
   reviewOnly: boolean
@@ -39,13 +52,13 @@ export interface HeroView {
 
 export const openBuilds = (hero: BuildHero) => hero.builds.filter((build) => build.needsReview).length
 
-/** Heroes in the order they were captured, narrowed by name or code and, if asked, to those with builds in review. */
+/** Heroes in the order they were captured, narrowed by any of its names or code and, if asked, to those with builds in review. */
 export function heroRows(detail: CaptureDetail, view: HeroView): BuildHero[] {
   const query = normalize(view.query.trim())
   return detail.heroes.filter(
     (hero) =>
       (!view.reviewOnly || openBuilds(hero) > 0) &&
-      (!query || normalize(`${hero.nameOnScreen} ${hero.heroCode ?? ""}`).includes(query)),
+      (!query || normalize(`${heroName(hero)} ${hero.nameOnScreen} ${hero.heroCode ?? ""}`).includes(query)),
   )
 }
 
