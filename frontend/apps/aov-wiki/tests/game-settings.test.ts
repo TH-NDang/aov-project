@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { arrangeSection, exhibitLook, picturesOf } from "../src/lib/game-settings/settings-arrange.ts"
+import { SETTING_ART } from "../src/lib/game-settings/settings-art.ts"
 import { ALL_SETTINGS, GAME_MENU } from "../src/lib/game-settings/settings-catalog.ts"
 import { needOfSetting, SETTING_NEEDS } from "../src/lib/game-settings/settings-needs.ts"
 import { exhibitSummary } from "../src/lib/game-settings/settings-share.ts"
@@ -27,6 +28,24 @@ const keys = (settings: readonly { key: string }[]) => settings.map((setting) =>
 test("every setting and panel has its own key", () => {
   const all = GAME_MENU.flatMap((tab) => tab.entries.map((entry) => entry.key))
   assert.equal(new Set(all).size, all.length)
+})
+
+test("every picture the page names is a picture in Media, and Media holds none the page no longer names", () => {
+  const named = new Set(
+    GAME_MENU.flatMap((tab) =>
+      tab.entries.flatMap((entry) => (isSetting(entry) ? picturesOf(entry) : (entry.pictures ?? []))),
+    ).map((picture) => picture.art),
+  )
+  assert.deepEqual(
+    [...named].filter((art) => !SETTING_ART[art]),
+    [],
+  )
+  assert.deepEqual(
+    Object.keys(SETTING_ART).filter((art) => !named.has(art)),
+    [],
+  )
+  for (const [art, address] of Object.entries(SETTING_ART))
+    assert.match(address, /^https:\/\/img\.athahub\.com\/assets\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/, art)
 })
 
 test("a setting that belongs to another names one on the same tab", () => {
