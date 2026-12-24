@@ -71,9 +71,7 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
           <CompetitionClock entry={view} />
         </span>
       ) : null}
-      <span className="tn-season-size">
-        {teams > 1 && text(`${teams} đội`, `${teams} teams`)}
-      </span>
+      <span className="tn-season-size">{teams > 1 && text(`${teams} đội`, `${teams} teams`)}</span>
       <StreamIcon name="chevronRight" size={16} />
     </Link>
   )
