@@ -11,7 +11,8 @@ import {
 /*
  * The Settings menu of the VN game, read from the owner's screenshots of 13/12/2026, tab by tab in the game's order.
  * Only settings the page has something to add to are kept (owner, 23/12/2026): sound, the chat and like switches, what
- * shows in battle that its name says, privacy, the account and the network check are left to the game's own words.
+ * shows in battle that its name says, the account and the network check are left to the game's own words; privacy
+ * keeps what is worth knowing (24/12/2026).
  * Names, options and the "?" cards are as the game writes them (the cards left unread then were read on 23/12/2026);
  * `explain` and `tip` are the Wiki's own words, written only where what the setting does is certain: the in-battle
  * pictures and what they show come from the training ground on 23/12/2026, one setting changed between two shots.
@@ -799,9 +800,199 @@ const display: SettingsTab = {
   ],
 }
 
-/** The "?" card each switch of the friend suggestions opens. */
-
-/** The "?" card each switch of "suggest me to others" opens. */
+/*
+ * Privacy keeps only what is worth knowing about who can see, invite or suggest you (owner, 24/12/2026), each with what
+ * it does in plain words; the switches whose cards or names leave it unclear are left to the game. The game puts the
+ * same "?" card on each switch of the two suggestion lists; here it is on the list's own switch.
+ */
+const privacy: SettingsTab = {
+  key: "privacy",
+  name: ["Ẩn", "Privacy"],
+  entries: [
+    toggle("team-invites", ["Mở mời đội", "Allow Invitations"], {
+      explain: [
+        "Hai mục bên trong chặn riêng từng loại lời mời vào đội: lúc bạn đang tìm đội, và từ bạn bè vừa đánh cùng.",
+        "The two switches inside block one kind of team invite each: while you look for a team, and from friends you just played with.",
+      ],
+    }),
+    toggle("invite-to-team", ["Mời nhập đội", "Invite to team"], {
+      under: "team-invites",
+      hint: hint(
+        [
+          [
+            "Mở mặc định - khi bạn đang tìm đội thì nhận được lời mời tổ đội. Đóng để không nhận lời mời nữa",
+            "On by default: you get team invites while looking for a team. Turn it off to stop them.",
+          ],
+        ],
+        ["Mời nhập đội", "Invite to team"],
+      ),
+    }),
+    toggle("recent-teammates", ["Đánh cùng gần đây", "Played with recently"], {
+      under: "team-invites",
+      hint: hint(
+        [
+          [
+            "Sau khi tắt sẽ không nhận lời mời vào đội của bạn bè",
+            "Once off, you get no team invites from these friends",
+          ],
+        ],
+        ["Đội đấu cùng gần nhất", "Recent teammates"],
+      ),
+    }),
+    toggle("join", ["Gia nhập", "Join"], {
+      hint: hint(
+        [
+          [
+            "Mở mặc định - có người xin gia nhập khi bạn đang tổ đội. Đóng để không nhận tin nữa",
+            "On by default: players can ask to join while you are in a team. Turn it off to stop the requests.",
+          ],
+        ],
+        ["Gia nhập", "Join"],
+      ),
+      explain: [
+        "Tắt thì không ai gửi được yêu cầu xin vào đội bạn đang lập.",
+        "When off, nobody can ask to join the team you are putting together.",
+      ],
+    }),
+    toggle("outside-invite-popup", ["Hiện cửa sổ khi nhận lời mời ngoài phòng", "Invite pop-up outside a room"], {
+      explain: [
+        "Tắt thì lời mời tới lúc bạn không ở trong phòng đội sẽ không bật cửa sổ lên.",
+        "When off, an invite that comes while you are not in a team room does not pop up a window.",
+      ],
+    }),
+    toggle("recent-heroes", ["Tướng dùng gần đây", "Display Recent Heroes"], {
+      hint: hint(
+        [
+          [
+            "Hiện tướng dùng gần đây để đồng đội hiểu hơn về lối chơi của bạn",
+            "Shows your recent heroes so teammates understand how you play",
+          ],
+        ],
+        ["Tướng dùng gần đây", "Recent heroes"],
+      ),
+      explain: [
+        "Bật thì đồng đội thấy những tướng bạn chơi gần đây. Tắt nếu không muốn ai biết bạn đang tập tướng nào.",
+        "When on, teammates see the heroes you played lately. Turn it off to keep the heroes you are practising to yourself.",
+      ],
+    }),
+    toggle("offline-invites", ["Nhận thông báo mời khi offline", "Invites while offline"], {
+      hint: hint([
+        [
+          "Mặc định mở, nếu bật chế độ này, bạn sẽ nhận được thông báo khi chưa đăng nhập game mà được bạn bè mời",
+          "On by default: you get a notification when a friend invites you while you are not in the game",
+        ],
+      ]),
+      explain: [
+        "Tắt thì điện thoại không báo khi bạn bè mời lúc bạn chưa vào game.",
+        "When off, your phone is not told when a friend invites you while you are out of the game.",
+      ],
+    }),
+    toggle("match-history", ["Lịch sử chiến tích", "Match history"], {
+      hint: hint(
+        [
+          [
+            "Sau khi đóng, lịch sử đấu của người chơi sẽ không hiện lên cho người khác nhìn thấy.",
+            "Once off, others can no longer see your match history.",
+          ],
+        ],
+        ["Hiện Lịch sử đấu", "Show match history"],
+      ),
+      explain: [
+        "Tắt thì người khác bấm vào hồ sơ của bạn sẽ không xem được các trận bạn đã đánh.",
+        "When off, players who open your profile cannot see the matches you have played.",
+      ],
+    }),
+    toggle("favourite-heroes", ["Tướng hay dùng", "Most played heroes"], {
+      explain: [
+        "Tắt thì hồ sơ không hiện những tướng bạn dùng nhiều nhất cho người khác xem.",
+        "When off, your profile does not show others the heroes you play most.",
+      ],
+    }),
+    toggle("soulmate-online", ["Nhắc bạn tri kỷ online (offline)", "Soulmate online alerts (offline)"], {
+      hint: hint(
+        [
+          [
+            "Khi bạn và bạn bè đều bật tính năng này và quyền thông báo của ứng dụng này đã được mở thì:",
+            "When you and your friend both turn this on, and the app may send notifications:",
+          ],
+          [
+            "Khi bạn thân online, bạn sẽ nhận được thông báo ngoài ứng dụng",
+            "you get a notification outside the app when your close friend comes online",
+          ],
+        ],
+        ["Bạn tri kỷ online, thông báo ngoài trò chơi", "Soulmate online, notified outside the game"],
+      ),
+      explain: [
+        "Chỉ chạy khi cả bạn và người kia cùng bật, và game được phép gửi thông báo. Tắt ở máy bạn là cả hai cùng không được báo.",
+        "Works only when both of you turn it on and the game may send notifications. Turn it off on your side and neither of you is told.",
+      ],
+    }),
+    toggle("friends-back-online", ["Thông báo bạn bè trở lại online (offline)", "Friends back online (offline)"], {
+      hint: hint(
+        [
+          [
+            "Khi bạn và bạn bè bật tính năng này và quyền thông báo của ứng dụng này được mở thì: Nếu bạn bè trở lại đăng nhập vào game, bạn sẽ nhận được thông báo ngay cả khi đang ở bên ngoài ứng dụng.",
+            "When you and your friend turn this on, and the app may send notifications: if the friend logs back into the game, you are told even while outside the app.",
+          ],
+        ],
+        ["Thông báo bạn bè trở lại online", "Friends back online"],
+      ),
+      explain: [
+        "Như mục trên nhưng cho mọi bạn bè: cả hai cùng bật thì được báo ngoài game khi người kia đăng nhập lại.",
+        "Like the one above, for any friend: when both turn it on, you are told outside the game when the other logs back in.",
+      ],
+    }),
+    toggle("auto-share", ["Tự chia sẻ", "Auto share"], {
+      hint: hint([
+        [
+          "Mở sẽ tự động chia sẻ thành tựu vào Khoảnh khắc",
+          "When on, your achievements are shared to Moments automatically",
+        ],
+      ]),
+      explain: [
+        "Bật thì thành tựu của bạn tự đăng lên Khoảnh khắc, không cần bấm chia sẻ.",
+        "When on, your achievements are posted to Moments by themselves, without pressing share.",
+      ],
+    }),
+    toggle("allow-forwarding", ["Cho phép chuyển tiếp", "Allow forwarding"], {
+      hint: hint([["Nếu đóng thì người khác không chuyển tin được", "When off, others cannot forward your messages"]]),
+      explain: [
+        "Tắt thì người nhận không chuyển tiếp được tin nhắn bạn gửi cho người khác.",
+        "When off, people you message cannot forward your messages to anyone else.",
+      ],
+    }),
+    toggle("suggest-friends", ["Đề cử bạn bè", "Friend suggestions"], {
+      hint: hint([
+        [
+          "Mặc định mở. Bạn sẽ nhận được lời mời vào phòng đội tương tự, nếu đóng sẽ không nhận được nữa",
+          "On by default: you get invites to similar team rooms; turn it off to stop them",
+        ],
+      ]),
+      explain: [
+        "Ngược với Bạn đề cử: đây là lời mời vào phòng đội tương tự gửi tới bạn, theo cùng trường, cùng thành phố hoặc độ hợp. Tắt ô nào thì thôi nhận theo cách đó.",
+        "The other way round from Suggest me: invites to similar team rooms sent to you, by school, city or best match. Turn one off to stop those.",
+      ],
+    }),
+    toggle("suggest-school", ["Đề cử trường", "Same school"], { under: "suggest-friends" }),
+    toggle("suggest-city", ["Đề cử cùng thành phố", "Same city"], { under: "suggest-friends" }),
+    toggle("suggest-best", ["Đề cử tốt nhất", "Best matches"], { under: "suggest-friends" }),
+    toggle("suggested-to", ["Bạn đề cử", "Suggest me"], {
+      hint: hint([
+        [
+          "Mặc định mở. Khi bạn đang trong phòng đội, danh sách của người khác sẽ đề cử bạn. Đóng để không bị đề cử nữa.",
+          "On by default: while you are in a team room, other players' lists suggest you. Turn it off to stop that.",
+        ],
+      ]),
+      explain: [
+        "Lúc bạn ngồi trong phòng đội, game gợi ý tên bạn cho người khác theo cùng trường, cùng thành phố hoặc độ hợp. Tắt ô nào thì không bị gợi ý theo cách đó.",
+        "While you sit in a team room, the game suggests you to other players by school, city or best match. Turn one off and you are no longer suggested that way.",
+      ],
+    }),
+    toggle("suggested-school", ["Đề cử trường", "Same school"], { under: "suggested-to" }),
+    toggle("suggested-city", ["Đề cử cùng thành phố", "Same city"], { under: "suggested-to" }),
+    toggle("suggested-best", ["Đề cử tốt nhất", "Best matches"], { under: "suggested-to" }),
+  ],
+}
 
 const quickChat: SettingsTab = {
   key: "quickChat",
@@ -882,7 +1073,15 @@ const network: SettingsTab = {
 }
 
 /** The tabs of the game's Settings menu, in its order. The page gathers their settings by topic (settings-topics.ts). */
-export const GAME_MENU: readonly SettingsTab[] = [graphics, controls, interfaceTab, display, quickChat, network]
+export const GAME_MENU: readonly SettingsTab[] = [
+  graphics,
+  controls,
+  interfaceTab,
+  display,
+  privacy,
+  quickChat,
+  network,
+]
 
 /** Every setting of every tab, in the game's order. */
 export const ALL_SETTINGS: readonly Setting[] = GAME_MENU.flatMap((tab) => tab.entries.filter(isSetting))

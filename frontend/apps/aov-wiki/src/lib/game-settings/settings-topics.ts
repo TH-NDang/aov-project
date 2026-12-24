@@ -6,9 +6,9 @@ import type { Setting, SettingsEntry, SettingsTab, Words } from "./settings-type
  * (owner, 23/12/2026: the game's tabs split related settings apart). Each setting still says where it is in the game.
  * Names are the words players use (owner, 23/12/2026: no made-up pairs like "aim and skills", no tab for a handful
  * of camera settings): the camera goes with the rest of the controls. Settings whose game words are enough are not
- * on the page at all (see the catalog), which leaves two groups.
+ * on the page at all (see the catalog); privacy keeps only what is worth knowing, each said plainly.
  */
-export type SettingsTopicKey = "controls" | "pictureNetwork"
+export type SettingsTopicKey = "controls" | "pictureNetwork" | "privacy"
 
 export interface SettingsTopicSection {
   /** The section's heading; a topic with one section needs none. */
@@ -111,6 +111,32 @@ export const SETTINGS_TOPICS: readonly SettingsTopic[] = [
       {
         name: ["Mạng", "Network"],
         entries: pick("data-saver", "network-boost", "wifi-and-4g"),
+      },
+    ],
+  },
+  {
+    key: "privacy",
+    name: ["Riêng tư", "Privacy"],
+    blurb: [
+      "Ai xem được hồ sơ, mời được bạn và thấy tên bạn được gợi ý",
+      "Who sees your profile, who can invite you and who gets you suggested",
+    ],
+    sections: [
+      {
+        name: ["Ai xem được hồ sơ", "Who sees your profile"],
+        entries: pick("match-history", "favourite-heroes", "recent-heroes"),
+      },
+      {
+        name: ["Lời mời", "Invites"],
+        entries: pick("team-invites", "join", "outside-invite-popup", "offline-invites"),
+      },
+      {
+        name: ["Gợi ý lập đội", "Team suggestions"],
+        entries: pick("suggested-to", "suggest-friends"),
+      },
+      {
+        name: ["Bạn bè", "Friends"],
+        entries: pick("soulmate-online", "friends-back-online", "auto-share", "allow-forwarding"),
       },
     ],
   },

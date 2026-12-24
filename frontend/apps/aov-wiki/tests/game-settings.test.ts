@@ -58,6 +58,11 @@ test("the topics show every setting and panel of the game's menu once, listed or
   assert.deepEqual([...listed, ...inside].sort(), [...every].sort())
 })
 
+test("a privacy switch is on the page only with what it does in plain words", () => {
+  const privacy = GAME_MENU.find((tab) => tab.key === "privacy")!
+  for (const entry of privacy.entries.filter(isSetting)) if (!entry.under) assert.ok(entry.explain, entry.key)
+})
+
 test("a setting drawn inside another goes with it, unless its topic lists it", () => {
   assert.deepEqual(keys(settingsInside("camera")), ["camera-speed"])
   assert.deepEqual(keys(settingsInside("graphics-mode")), ["detail-quality", "frame-rate", "hd-resolution"])

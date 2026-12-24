@@ -69,6 +69,7 @@ const PAGE_WORDS: Partial<Record<keyof typeof SECTION_WORDS, Record<string, Reco
   settings: {
     controls: words("dieu-khien", "controls"),
     "picture-network": words("hinh-anh-va-mang", "picture-and-network"),
+    privacy: words("rieng-tu", "privacy"),
   },
 }
 

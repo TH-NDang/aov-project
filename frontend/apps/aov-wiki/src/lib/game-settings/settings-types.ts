@@ -2,10 +2,10 @@
 export type Words = readonly [vi: string, en: string]
 
 /**
- * The tabs of the game's Settings menu that hold a setting the page shows, in the game's order. General, Privacy,
- * Sound and Network check are left to the game's own words (owner, 23/12/2026).
+ * The tabs of the game's Settings menu that hold a setting the page shows, in the game's order. General, Sound and
+ * Network check are left to the game's own words (owner, 23/12/2026).
  */
-export type SettingsTabKey = "graphics" | "controls" | "interface" | "display" | "quickChat" | "network"
+export type SettingsTabKey = "graphics" | "controls" | "interface" | "display" | "privacy" | "quickChat" | "network"
 
 /**
  * A picture of a setting or of one of its options. `art` names it in `SETTING_ART`, which holds the Media address once
