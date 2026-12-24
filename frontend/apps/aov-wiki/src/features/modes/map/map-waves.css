@@ -1,6 +1,6 @@
 /*
  * What the reader can make of the lanes (map-waves.tsx): the button at the end of the line of the match, and the panel it
- * opens, a card at the corner of the board or a phone's drawer. A line for each lane has its towers as hexagons and a
+ * opens, a card over that button or a phone's drawer. A line for each lane has its towers as hexagons and a
  * cross where the two sides meet.
  */
 .wiki-map-waves-open {
@@ -16,6 +16,15 @@
   color: var(--aov-text);
   white-space: nowrap;
   cursor: pointer;
+}
+.wiki-map-waves-open[data-short] {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.wiki-map-waves-open:hover {
+  background: color-mix(in srgb, var(--aov-text) 10%, var(--aov-raised));
 }
 .wiki-map-waves-open :is(img, svg) {
   color: var(--aov-text-soft);

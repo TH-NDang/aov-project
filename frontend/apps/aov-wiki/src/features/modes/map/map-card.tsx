@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode, type RefObject } from "react"
+import { useMemo, type HTMLAttributes, type ReactNode, type RefObject } from "react"
 import { Popover, PopoverAnchor, PopoverArrow, PopoverContent } from "@aov/ui/components/popover"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -26,8 +26,9 @@ export function MapCard({
   anchor,
   clear = 22,
   narrow = false,
-  docked = false,
+  docked,
   titled = false,
+  actions,
   stage,
   title,
   labelledBy,
@@ -42,10 +43,15 @@ export function MapCard({
   clear?: number
   /** For a card that must leave more of the board in view. */
   narrow?: boolean
-  /** Stands at the lower left of the stage, over the list and the blue base, for what is read from the whole map and not from one place. */
-  docked?: boolean
+  /**
+   * For what is read from the whole map and not from one place: stands at the lower left of the stage, over the list and
+   * the blue base, or at its lower right, over the button that opens it there.
+   */
+  docked?: "left" | "right"
   /** The content has a title bar and scrolls under it by itself, as the text about a place does. */
   titled?: boolean
+  /** What the card hears of the pointer on a wide screen. */
+  actions?: Pick<HTMLAttributes<HTMLElement>, "onPointerEnter" | "onPointerLeave" | "onPointerDownCapture">
   /** The stage, which answers presses itself; the card stays inside the board on it. */
   stage: HTMLElement | null
   /** The drawer's name for screen readers. */
@@ -58,11 +64,16 @@ export function MapCard({
   const compact = usePageLayout() === "compact"
   const corner = useMemo(() => {
     const getBoundingClientRect = () => {
-      const left = stage?.getBoundingClientRect().left ?? 0
-      return new DOMRect(left, (fieldOf(stage)?.getBoundingClientRect().bottom ?? 0) - EDGE, 0, 0)
+      const box = stage?.getBoundingClientRect()
+      return new DOMRect(
+        (docked === "right" ? box?.right : box?.left) ?? 0,
+        (fieldOf(stage)?.getBoundingClientRect().bottom ?? 0) - EDGE,
+        0,
+        0,
+      )
     }
     return { current: { getBoundingClientRect } }
-  }, [stage])
+  }, [stage, docked])
   const field = fieldOf(stage)
   const { put, anchor: spot, onPointerDown } = useCardPlace(open && !compact, stage)
   const sheet = useSheetSize(open && compact, onClose)
@@ -93,7 +104,7 @@ export function MapCard({
         className="wiki-map-card"
         data-narrow={narrow || undefined}
         data-titled={titled || undefined}
-        side="right"
+        side={docked === "right" && !put ? "left" : "right"}
         align={put ? "start" : docked ? "end" : "center"}
         sideOffset={put ? 0 : docked ? EDGE : clear}
         // Where the reader put it is kept inside the stage already.
@@ -101,6 +112,7 @@ export function MapCard({
         collisionBoundary={docked ? stage : field}
         style={tall ? { maxHeight: Math.min(620, field.clientHeight - 2 * EDGE) } : undefined}
         collisionPadding={12}
+        {...actions}
         onPointerDown={titled ? onPointerDown : undefined}
         updatePositionStrategy="always"
         aria-labelledby={labelledBy}

@@ -579,8 +579,12 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     của nó. Trên máy tính đó là dải thấp ở chân bàn bản đồ, và cả bản đồ thu lên phía trên dải (`below` của góc nhìn); trên điện thoại
     nó nằm ngay dưới vạch thời gian, không phải ngăn kéo, nên các mốc vẫn bấm được. Đóng bằng cách bấm lại mốc, bấm ra
     ngoài, phím Esc hoặc nút đóng (`use-dismiss.ts`).
-  - Cuối hàng đó là nút "Tình huống lính" (`map-waves.tsx`): mở thẻ ở góc dưới trái, trên điện thoại là ngăn kéo, có ba đường
-    lính với từng trụ để phá, chỗ lính gặp nhau, ai dọn lính và số lính siêu cấp. Mở thẻ này thì thẻ khác đóng lại.
+  - Vạch thời gian chiếm hết bề ngang còn lại. Trước nó là nút chạy nhỏ cùng tốc độ ("×1"), số giờ nằm ngay dưới nút, ngang hàng
+    với giờ của các mốc.
+  - Cuối hàng đó là nút "Tình huống lính" (`map-waves.tsx`), chỉ có hình con lính. Rê chuột vào là mở thẻ ngay trên nút, ở góc dưới
+    phải; rời chuột khỏi cả nút lẫn thẻ thì thẻ đóng, bấm vào nút hoặc vào thẻ thì thẻ ở lại (`use-hover-open.ts`). Trên điện thoại nút
+    có thêm chữ và bấm mới mở ngăn kéo. Thẻ có ba đường lính với từng trụ để phá, chỗ lính gặp nhau, ai dọn lính và số lính siêu cấp.
+    Giữ thẻ này lại thì thẻ khác đóng.
   - Bấm một nơi trên bản đồ mở thẻ nổi cạnh nơi đó (`map-card.tsx`), trên điện thoại là ngăn kéo từ dưới lên. Thẻ không che vạch
     thời gian, bản đồ vẫn dùng được, trang không dời chỗ. Boss đi tuần và boss ngẫu nhiên trải khắp bản đồ, nên thẻ của chúng nằm ở
     góc dưới trái và bản đồ lùi về toàn cảnh để thấy trọn đường đi cùng cả hai hang.

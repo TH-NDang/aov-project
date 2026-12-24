@@ -1,20 +1,20 @@
 /*
- * The match under the board (map-timeline.tsx): play, the time over the clock's speed, then the line itself with the
- * marks of the match where they fall on it, each wearing what comes then over its time. Gold is the time already gone,
- * the open mark and the one just reached.
+ * The match under the board (map-timeline.tsx): play and the clock's speed over its time, then the line itself with the
+ * marks of the match where they fall on it, each wearing what comes then over its time. The line takes all the width the
+ * rest can spare. Gold is the time already gone, the open mark and the one just reached.
  */
 .wiki-map-timeline {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-  gap: 12px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
   align-items: center;
   padding: 8px 12px;
   background: #10151f;
 }
 .wiki-map-timeline-play {
   display: grid;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border: 0;
   border-radius: 50%;
@@ -26,19 +26,23 @@
   background: var(--aov-accent);
   color: var(--aov-on-accent);
 }
+/* Two rows as high as those of the marks, so its time stands in line with theirs. */
 .wiki-map-timeline-clock {
   display: grid;
-  min-width: 78px;
+  grid-template-rows: 32px 1rem;
+  grid-template-columns: 40px 28px;
+  gap: 3px 2px;
+  place-items: center;
 }
 .wiki-map-timeline-clock output {
-  font: 700 1.125rem/1.25rem var(--wiki-font-reading);
+  font: 700 0.875rem/1rem var(--wiki-font-reading);
+  grid-row: 2;
   color: var(--aov-text);
   font-variant-numeric: tabular-nums;
 }
-.wiki-map-timeline-clock button {
+.wiki-map-timeline-speed {
   font: var(--wiki-type-meta);
   position: relative;
-  justify-self: start;
   padding: 0;
   border: 0;
   background: none;
@@ -46,12 +50,12 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.wiki-map-timeline-clock button::after {
+.wiki-map-timeline-speed::after {
   content: "";
   position: absolute;
-  inset: -4px -8px -10px;
+  inset: -8px -6px;
 }
-.wiki-map-timeline-clock button:hover {
+.wiki-map-timeline-speed:hover {
   color: var(--aov-text);
 }
 .wiki-map-timeline button:focus-visible {
@@ -178,14 +182,20 @@
 }
 @media (max-width: 899.98px) {
   .wiki-map-timeline {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px 12px;
     padding: 8px 12px;
+  }
+  .wiki-map-timeline-play {
+    width: 40px;
+    height: 40px;
   }
   .wiki-map-timeline-clock {
     display: flex;
     gap: 10px;
-    align-items: baseline;
+  }
+  .wiki-map-timeline-clock output {
+    font: 700 1.125rem/1.25rem var(--wiki-font-reading);
   }
   .wiki-map-timeline-rail {
     grid-row: 2;

@@ -73,7 +73,8 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   đồ. Lính đang đi vì vậy cũng bấm được: trang tìm con lính gần chỗ bấm nhất và mở thẻ của loại đó.
 - **Dưới bản đồ chỉ còn một hàng** (24/12/2026, chủ dự án muốn phần này gọn hơn). Mỗi mốc của trận mang biểu tượng của quái hoặc
   vật thể xuất hiện lúc đó thay cho tên giai đoạn. Tình huống lính (phá trụ, ai dọn lính) nằm trong thẻ mở từ nút cuối hàng, vì
-  không phải ai cũng cần và ba đường lính cần nhiều chỗ hơn một hàng. Công tắc hiện theo giờ về đầu bộ lọc, nơi chọn thứ được hiện.
+  không phải ai cũng cần và ba đường lính cần nhiều chỗ hơn một hàng. Nút chỉ có hình con lính và mở khi rê chuột, để vạch thời gian dài thêm
+  (chủ dự án yêu cầu). Công tắc hiện theo giờ về đầu bộ lọc, nơi chọn thứ được hiện.
 - **Lời của một mốc là dải thấp, có câu cần chú ý đứng đầu** (24/12/2026, chủ dự án nhận xét chữ thô, không biết nên chú ý
   điều gì và phải bấm nút X mới đóng được). Mỗi mốc có thêm `notice`, một câu tối đa 160 ký tự; mỗi đoạn trong `steps` là một dòng, bắt đầu
   bằng tên vật thể và dấu hai chấm thì có biểu tượng và mở được thẻ của vật thể đó. Hai cách khác đã dựng thử: ô chữ cố định

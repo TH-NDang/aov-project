@@ -1,5 +1,6 @@
 import { useMemo, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react"
 import { clock, momentAt, railAt, railStops, railTime, type MapContent, type TempoMoment } from "@aov/ui/lib/battle-map"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
@@ -72,6 +73,7 @@ export function MapTimeline({
   children: ReactNode
 }) {
   const text = useWikiText()
+  const compact = usePageLayout() === "compact"
   const { tempo } = content
   const { running, speed } = matchClock
   const next = CLOCK_SPEEDS[(CLOCK_SPEEDS.indexOf(speed) + 1) % CLOCK_SPEEDS.length]!
@@ -83,30 +85,34 @@ export function MapTimeline({
   const now = seconds > 0 ? momentAt(tempo, seconds) : null
   return (
     <section className="wiki-map-timeline" aria-label={text("Diễn biến trận", "The match")}>
-      <button
-        type="button"
-        className="wiki-map-timeline-play"
-        data-running={running || undefined}
-        aria-label={running ? text("Dừng", "Pause") : text("Chạy đồng hồ", "Run the clock")}
-        onClick={() => {
-          if (!running) matchClock.seek(seconds)
-          matchClock.toggle()
-        }}
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-          {running ? <path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" /> : <path d="m8 5 11 7-11 7Z" />}
-        </svg>
-      </button>
       <div className="wiki-map-timeline-clock">
+        <button
+          type="button"
+          className="wiki-map-timeline-play"
+          data-running={running || undefined}
+          aria-label={running ? text("Dừng", "Pause") : text("Chạy đồng hồ", "Run the clock")}
+          onClick={() => {
+            if (!running) matchClock.seek(seconds)
+            matchClock.toggle()
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            {running ? <path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" /> : <path d="m8 5 11 7-11 7Z" />}
+          </svg>
+        </button>
         <WikiTip title={text("Đồng hồ trận", "Match clock")} line={text("Phút và giây", "Minutes and seconds")} press>
           <output aria-label={text("Đồng hồ trận", "Match clock")} aria-live="off">
             {clock(seconds)}
           </output>
         </WikiTip>
-        <WikiTip title={text("Tốc độ chạy", "Clock speed")} line={text(...SPEED_NAMES[speed].hint)}>
-          <button type="button" onClick={() => matchClock.setSpeed(next)}>
-            <span className="sr-only">{text("Tốc độ chạy: ", "Clock speed: ")}</span>
-            {text(...SPEED_NAMES[speed].name)}
+        <WikiTip title={text(...SPEED_NAMES[speed].name)} line={text(...SPEED_NAMES[speed].hint)}>
+          <button
+            type="button"
+            className="wiki-map-timeline-speed"
+            aria-label={`${text("Tốc độ chạy", "Clock speed")}: ${text(...SPEED_NAMES[speed].name)}`}
+            onClick={() => matchClock.setSpeed(next)}
+          >
+            {compact ? text(...SPEED_NAMES[speed].name) : `×${speed}`}
           </button>
         </WikiTip>
       </div>

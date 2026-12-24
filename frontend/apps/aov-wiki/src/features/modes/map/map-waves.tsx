@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import type { CSSProperties, HTMLAttributes } from "react"
 import { heads, type MapContent, type Side } from "@aov/ui/lib/battle-map"
 import { frontOf, opened, strongest, type Clearers, type LaneTower, type WaveLane } from "@aov/ui/lib/map-waves"
 import { WikiTip } from "../../../components/wiki-tip"
@@ -13,34 +13,44 @@ import "./map-waves.css"
 const WAVES_ID = "wiki-map-waves"
 export const WAVES_NAME = "wiki-map-waves-name"
 
-/** The way to what the reader can make of the lanes, at the end of the line of the match; gold once they have. */
+/**
+ * The way to what the reader can make of the lanes, at the end of the line of the match; gold once they have. A soldier
+ * says it where a mouse opens the panel by resting on it, and on a phone its name stands beside.
+ */
 export function WavesButton({
   content,
   images,
   changed,
   open,
-  onOpen,
+  short,
+  actions,
 }: {
   content: MapContent
   images: Record<string, ModeImage>
   /** Whether the lanes are no longer as a match begins. */
   changed: boolean
   open: boolean
-  onOpen: (open: boolean) => void
+  /** Shows the soldier alone. */
+  short: boolean
+  /** What opens the panel. */
+  actions: HTMLAttributes<HTMLButtonElement>
 }) {
   const text = useWikiText()
+  const name = text("Tình huống lính", "Minion waves")
   const soldier = heads(content).find(({ category }) => category === "MINION")
   return (
     <button
       type="button"
       className="wiki-map-waves-open"
       data-changed={changed || undefined}
+      data-short={short || undefined}
+      aria-label={name}
       aria-expanded={open}
       aria-controls={open ? WAVES_ID : undefined}
-      onClick={() => onOpen(!open)}
+      {...actions}
     >
-      {soldier && <ObjectIcon object={soldier} images={images} size={20} />}
-      {text("Tình huống lính", "Minion waves")}
+      {soldier && <ObjectIcon object={soldier} images={images} size={short ? 26 : 20} />}
+      {!short && name}
     </button>
   )
 }

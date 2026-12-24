@@ -35,6 +35,7 @@ import { looksOf, type MapLook } from "./relief/load-relief"
 import type { ReliefView } from "./relief/relief-view"
 import { playedBy, useBattle } from "./use-battle"
 import { useDismiss } from "./use-dismiss"
+import { useHoverOpen } from "./use-hover-open"
 import { SAMPLE, useMarchOf } from "./use-march"
 import { useMatchClock } from "./use-match-clock"
 import { usePatrolTime } from "./use-patrol"
@@ -185,6 +186,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     update({ at: null, t: null })
     raiseBoard()
   }
+  const wavesHover = useHoverOpen({ open: wavesOpen, peek: setWavesOpen, keep: openWaves })
   const close = () => {
     update({ at: null })
     if (before.current) board.current?.back(before.current)
@@ -442,7 +444,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
                 images={images}
                 changed={towers.changed}
                 open={wavesOpen}
-                onOpen={openWaves}
+                short={!compact}
+                actions={wavesHover.button}
               />
             )}
           </MapTimeline>
@@ -455,7 +458,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         anchor={anchor}
         clear={monster ? 84 : 30}
         narrow={isRole}
-        docked={roams}
+        docked={roams ? "left" : undefined}
         titled
         stage={stage}
         title={chosen ? text(...nameOf(chosen)) : ""}
@@ -506,7 +509,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         open={wavesOpen}
         onClose={closeWaves}
         anchor={anchor}
-        docked
+        docked="right"
+        actions={wavesHover.panel}
         titled
         stage={stage}
         title={text("Tình huống lính", "Minion waves")}
