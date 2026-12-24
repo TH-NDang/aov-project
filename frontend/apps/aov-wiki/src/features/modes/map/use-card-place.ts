@@ -42,6 +42,8 @@ export function useCardPlace(open: boolean, stage: HTMLElement | null) {
     const box = element.getBoundingClientRect()
     const from = { x: event.clientX, y: event.clientY }
     let dragging = false
+    // Held from the press on, so a quick pull that leaves the card at once still moves it.
+    element.setPointerCapture(event.pointerId)
     const move = (now: globalThis.PointerEvent) => {
       if (now.pointerId !== event.pointerId) return
       const [dx, dy] = [now.clientX - from.x, now.clientY - from.y]
@@ -50,7 +52,6 @@ export function useCardPlace(open: boolean, stage: HTMLElement | null) {
       corner.current = { x: box.left - left + dx, y: box.top - top + dy }
       if (dragging) return
       dragging = true
-      element.setPointerCapture(event.pointerId)
       element.dataset.dragging = ""
       setPut(true)
     }
