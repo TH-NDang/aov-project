@@ -1,6 +1,7 @@
 /*
  * What the board shows, as a list to turn on and off (map-layers.tsx): groups with an eye, and in each a row per kind of
- * place. What shows has a filled check and its icon in full, what does not steps back; gold stays with the chosen place.
+ * place. The icon it wears on the map is what the eye goes to: in full while it shows, faded while it does not, with no
+ * more than a thin tick before it. Gold stays with the chosen place.
  * On wide screens it is a column at the left of the board and of the match under it, between a phone and a full page it
  * lies over the board, and on a phone it is a drawer with two columns. Its rows never move sideways: the room for a
  * scrollbar is always kept.
@@ -117,7 +118,6 @@
   background: var(--aov-text);
   transition: translate 160ms ease-out;
 }
-/* On it is filled like the checks under it. */
 .wiki-map-layers .wiki-map-layers-timed[aria-checked="true"] i {
   background: var(--aov-text-soft);
 }
@@ -136,7 +136,7 @@
 .wiki-map-layers [role="checkbox"] {
   font: 500 0.8125rem/1.125rem var(--wiki-font-reading);
   display: grid;
-  grid-template-columns: 16px 22px minmax(0, 1fr) auto;
+  grid-template-columns: 14px 24px minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
   width: 100%;
@@ -145,33 +145,19 @@
   border-radius: 6px;
   text-align: left;
 }
-.wiki-map-layers [role="checkbox"] > i {
-  display: grid;
-  width: 16px;
-  height: 16px;
-  place-items: center;
-  border: 1.5px solid var(--aov-muted);
-  border-radius: 50%;
-  color: transparent;
-}
-.wiki-map-layers [role="checkbox"] > i svg {
+.wiki-map-layers [role="checkbox"] > svg:first-child {
   width: 14px;
   height: 14px;
-  stroke-width: 3;
-}
-.wiki-map-layers [aria-checked="true"] > i {
-  border-color: var(--aov-text-soft);
-  background: var(--aov-text-soft);
-  color: #10151f;
+  color: var(--aov-text-soft);
 }
 .wiki-map-layers [role="checkbox"] > img {
-  width: 22px;
-  height: 22px;
   border-radius: 0;
   object-fit: contain;
 }
-.wiki-map-layers [role="checkbox"] > svg {
-  color: var(--aov-text-soft);
+.wiki-map-layers [role="checkbox"] > :nth-child(2) {
+  width: 24px;
+  height: 24px;
+  transition: opacity 160ms ease-out;
 }
 .wiki-map-layers em {
   color: var(--aov-text-soft);
@@ -184,8 +170,11 @@
 .wiki-map-layers [aria-checked="false"] :is(span, em) {
   color: var(--aov-muted);
 }
-.wiki-map-layers [aria-checked="false"] > :is(img, svg) {
-  opacity: 0.45;
+.wiki-map-layers [aria-checked="false"] > svg:first-child {
+  visibility: hidden;
+}
+.wiki-map-layers [aria-checked="false"] > :nth-child(2) {
+  opacity: 0.35;
 }
 .wiki-map-layers .wiki-map-layers-every {
   font: var(--wiki-type-category);
@@ -266,7 +255,7 @@
   }
   .wiki-map-layers ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 8px;
+    column-gap: 24px;
   }
   .wiki-map-layers h3 button {
     min-height: 40px;
@@ -301,6 +290,10 @@
   .wiki-map-layers [role="checkbox"] {
     min-height: 24px;
     padding-block: 0;
+  }
+  .wiki-map-layers [role="checkbox"] > :nth-child(2) {
+    width: 22px;
+    height: 22px;
   }
 }
 @media (min-width: 900px) and (max-height: 739.98px) {

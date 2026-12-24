@@ -12,6 +12,10 @@ import "./map-layers.css"
 const LONGEST = "monsters"
 const GROUND = "ground"
 
+const EYE =
+  "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12ZM12 9.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4"
+const SHUT_EYE = "M3 9.5c2 2.8 5 4.7 9 4.7s7-1.9 9-4.7M12 14.2v3.3M6.3 12.7 4.5 15.5M17.7 12.7l1.8 2.8"
+
 /** The panel's own id, for the button that opens it. */
 export const LAYERS_ID = "wiki-map-layers"
 
@@ -100,13 +104,7 @@ export function MapLayers({
                   aria-label={text(`Hiện ${title} trên bản đồ`, `Show ${title} on the map`)}
                   onClick={() => show(keys, !some)}
                 >
-                  <Mark
-                    d={
-                      some
-                        ? "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12ZM12 9.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4"
-                        : "M3 9.5c2 2.8 5 4.7 9 4.7s7-1.9 9-4.7M12 14.2v3.3M6.3 12.7 4.5 15.5M17.7 12.7l1.8 2.8"
-                    }
-                  />
+                  <Mark d={some ? EYE : SHUT_EYE} />
                 </button>
               </header>
               {/* It folds in place, so what is under it slides and does not jump. */}
@@ -137,7 +135,7 @@ export function MapLayers({
   )
 }
 
-/** One layer: whether it shows, its icon and name, and how many places it has or the time the first one comes. */
+/** One layer: a tick while it shows, its icon and name, and how many places it has or when the first one comes. */
 function Row({
   layer,
   images,
@@ -166,10 +164,8 @@ function Row({
       onFocus={(event) => event.target.matches(":focus-visible") && onHover(key)}
       onBlur={() => onHover(null)}
     >
-      <i>
-        <Mark d="m6.5 12.5 3.7 3.7 7.3-8" />
-      </i>
-      <SignIcon sign={layer} images={images} size={22} />
+      <Mark d="m5 12.5 4.5 4.5L19 7.5" />
+      <SignIcon sign={layer} images={images} size={24} />
       <span>{name ? text(...name) : object?.name}</span>
       {/* The soldiers walk on every lane: a number of places says nothing of them. */}
       {(key !== SOLDIERS || !count) && <em data-later={!count || undefined}>{count || clock(seconds)}</em>}
