@@ -3,7 +3,7 @@
 // last fight and when, as in a match. Speeds and times are read from tournament broadcasts and training mode, 23 and
 // 24/12/2026. No React and no DOM.
 
-import { alongPath, type MapContent, type Side } from "./battle-map.ts"
+import { alongPath, type MapContent, type MapPoint, type Side } from "./battle-map.ts"
 import {
   CANNON,
   CROSSBOW,
@@ -142,18 +142,20 @@ const nearestTo = (at: number, foes: readonly Walker[], length: number) =>
 
 /** Keeps the soldiers of a side from standing in one another, and brings those with room back to the middle. */
 function makeRoom(walkers: readonly Walker[], by: number) {
+  const far = ASIDE * by
   for (const walker of walkers) {
+    const others = walkers.filter((beside) => beside !== walker && Math.abs(walker.at - beside.at) < ROOM)
     let push = 0
-    for (const beside of walkers) {
-      if (beside === walker) continue
-      const [along, across] = [walker.at - beside.at, walker.aside - beside.aside]
-      if (Math.hypot(along, across) >= ROOM) continue
-      push += across || (walker.luck > beside.luck ? 1 : -1)
+    for (const beside of others) {
+      const across = walker.aside - beside.aside
+      const lacks = ROOM - Math.hypot(walker.at - beside.at, across)
+      if (lacks > 0) push += lacks * (Math.sign(across) || (walker.luck > beside.luck ? 1 : -1))
     }
-    const step = push ? Math.sign(push) * ASIDE * by : 0
-    walker.aside = Math.max(-BESIDE, Math.min(BESIDE, walker.aside + step))
-    if (!walker.fighting && !push)
-      walker.aside -= Math.sign(walker.aside) * Math.min(Math.abs(walker.aside), ASIDE * by)
+    if (push) walker.aside = Math.max(-BESIDE, Math.min(BESIDE, walker.aside + Math.max(-far, Math.min(far, push))))
+    else if (!walker.fighting) {
+      const home = walker.aside - Math.sign(walker.aside) * Math.min(Math.abs(walker.aside), far)
+      if (others.every((beside) => Math.hypot(walker.at - beside.at, home - beside.aside) >= ROOM)) walker.aside = home
+    }
   }
 }
 
@@ -291,28 +293,38 @@ export function marchTo(field: Battlefield, seconds: number, from?: Reckoned): R
   )
 }
 
-/** The soldiers of a march in their places on the map. */
+/** Which way a point lies from another, in degrees from the way across the map. */
+const wayTo = (from: MapPoint, to: MapPoint) => (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI
+
+/** Where a soldier stands on the map, and which way the lane leads it. */
+function placeOf(lane: WaveLane, side: Side, { at, aside }: Walker) {
+  const { path } = lane.lane
+  const share = (side === "BLUE" ? at : lane.length - at) / lane.length
+  const here = alongPath(path, share)
+  const way = wayTo(here, alongPath(path, share + (side === "BLUE" ? 0.004 : -0.004)))
+  const across = ((way + 90) * Math.PI) / 180
+  return { x: here.x + Math.cos(across) * aside, y: here.y + Math.sin(across) * aside, way }
+}
+
+/** The soldiers of a march in their places on the map; one that fights looks at its foe. */
 export const soldiersOf = (lanes: readonly WaveLane[], march: Reckoned): Soldier[] =>
   lanes.flatMap((lane) => {
-    const { path } = lane.lane
     const state = march.get(lane.lane.code)
     return SIDES.flatMap((side) =>
       (state?.[side] ?? []).flatMap((walker): Soldier[] => {
-        const { id, code, at, aside, fell, fighting, shotBy } = walker
+        const { id, code, at, fell, fighting, shotBy } = walker
         const shown = Math.min(1, Math.max(0, at) / 1.5, 1 - fell / FALLS)
         if (shown <= 0) return []
-        const share = (side === "BLUE" ? at : lane.length - at) / lane.length
-        const [here, next] = [alongPath(path, share), alongPath(path, share + (side === "BLUE" ? 0.004 : -0.004))]
-        const turn = (Math.atan2(next.y - here.y, next.x - here.x) * 180) / Math.PI
-        const across = ((turn + 90) * Math.PI) / 180
+        const { x, y, way } = placeOf(lane, side, walker)
+        const foe = walker.foe && state?.[other(side)].find((enemy) => enemy.id === walker.foe)
         return [
           {
             id,
             code,
             side,
-            x: here.x + Math.cos(across) * aside,
-            y: here.y + Math.sin(across) * aside,
-            turn: turn - 90,
+            x,
+            y,
+            turn: (foe ? wayTo({ x, y }, placeOf(lane, other(side), foe)) : way) - 90,
             shown,
             stride: at,
             fighting: fighting && fell === 0,

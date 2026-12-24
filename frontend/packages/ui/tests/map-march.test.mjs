@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { marchTo, soldiersAt, soldiersOf } from "../src/lib/map-march.ts"
-import { pressTower, steadyTime, waveLanes } from "../src/lib/map-waves.ts"
+import { MELEE, pressTower, steadyTime, waveLanes } from "../src/lib/map-waves.ts"
 import { content, lanesLost } from "./fixtures/lanes-map.mjs"
 
 const lanes = waveLanes(content)
@@ -87,6 +87,35 @@ test("no two soldiers of a side stand in one another", () => {
         if (one.id < next.id && one.side === next.side)
           assert.ok(Math.hypot(one.x - next.x, one.y - next.y) > 0.6, `${one.id} and ${next.id} at ${seconds}`)
   }
+})
+
+test("a soldier who fights looks at an enemy, not down the lane past them", () => {
+  const all = soldiersAt(field, 40)
+  const striking = all.filter(({ fighting, code }) => fighting && code === MELEE)
+  assert.ok(striking.length > 0)
+  for (const { side, x, y, turn } of striking) {
+    const off = all
+      .filter((enemy) => enemy.side !== side && Math.hypot(enemy.x - x, enemy.y - y) < 4)
+      .map((enemy) => Math.abs(((Math.atan2(enemy.y - y, enemy.x - x) * 180) / Math.PI - 90 - turn + 540) % 360) - 180)
+    assert.ok(off.some((degrees) => Math.abs(degrees) < 1))
+  }
+})
+
+test("nobody sways from side to side on the way", () => {
+  let march
+  const last = new Map()
+  let turns = 0
+  for (let seconds = 0; seconds <= 400; seconds += 0.25) {
+    march = marchTo({ ...field, lanes }, seconds, march)
+    for (const { BLUE, RED } of march.values())
+      for (const { id, aside, at } of [...BLUE, ...RED]) {
+        const before = last.get(id) ?? { aside, way: 0 }
+        const way = at > 0 ? Math.sign(Math.round((aside - before.aside) * 1000)) : 0
+        if (way && before.way && way !== before.way) turns++
+        last.set(id, { aside, way: way || before.way })
+      }
+  }
+  assert.ok(turns < last.size, `${turns} turns of ${last.size} soldiers`)
 })
 
 test("a wave that heroes clear falls within seconds, and what is left of the other walks on to the tower", () => {
