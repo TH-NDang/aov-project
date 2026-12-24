@@ -4,7 +4,7 @@ import { cn } from "@aov/ui/lib/utils"
 import { countryReferenceFlag } from "@aov/ui/lib/country-references"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { TierEmblem } from "@aov/ui/components/tier-emblem"
-import { CalendarClock, CircleHelp, Flag, Megaphone, Radio } from "lucide-react"
+import { Ban, CalendarClock, CircleHelp, Flag, Megaphone, Radio } from "lucide-react"
 import { STATUS_LABELS, TIER_LABELS, regionName } from "../model/labels"
 import { initials, type IconRef, type TeamView } from "../model/game-view"
 import type { SlotState } from "../model/timeline"
@@ -169,6 +169,7 @@ export const STATUS_ICONS = {
   UPCOMING: CalendarClock,
   ANNOUNCED: Megaphone,
   FINISHED: Flag,
+  CANCELLED: Ban,
   UNKNOWN: CircleHelp,
 } satisfies Record<NonNullable<TournamentContent["status"]>, unknown>
 
@@ -177,7 +178,7 @@ export function StatusPill({ status, onDark }: { status?: TournamentContent["sta
   const tone =
     value === "ONGOING"
       ? "text-[var(--esp-live)]"
-      : value === "FINISHED"
+      : value === "FINISHED" || value === "CANCELLED"
         ? onDark
           ? "text-white/70"
           : "text-muted-foreground"

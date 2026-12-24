@@ -1,6 +1,6 @@
 import type { CompetitionView } from "@aov/community-contracts"
 import { competitionChampion, type ChampionTeam } from "./champion-model.ts"
-import { byRecency, competitionStatus, type CompetitionStatus } from "./competition-model.ts"
+import { byRecency, competitionStatus, isOver, type CompetitionStatus } from "./competition-model.ts"
 import { aheadCompetitions, seasonRows } from "./directory-model.ts"
 
 const DAY = 86_400_000
@@ -79,7 +79,7 @@ export function championBanners(views: CompetitionView[], { most = 6, within = 5
     .map(({ banner }) => banner)
 }
 
-/** One season of a circuit in its row: who won it, or none while it is on, still ahead or not known. */
+/** One season of a circuit in its row: who won it, or none while it is on, still ahead, called off or not known. */
 export type RowSeason = { view: CompetitionView; winner: ChampionTeam | null; status: CompetitionStatus | null }
 /** A circuit over some years, with its seasons of each; `holder` is the season whose champion holds the title. */
 export type CircuitRow = { key: string; view: CompetitionView; holder: string | null; years: RowSeason[][] }
@@ -88,13 +88,13 @@ export type CircuitRow = { key: string; view: CompetitionView; holder: string | 
 const yearOf = ({ content: { tournament } }: CompetitionView) =>
   tournament.year ?? Number(tournament.startsOn?.slice(0, 4) ?? 0)
 
-/** Every season of a circuit, newest first: those over with their champion, and the one on now or next. */
+/** Every season of a circuit, newest first: those over, with their champion if one won, and the one on now or next. */
 function rowSeasons(mains: CompetitionView[], now: number) {
   const next = aheadCompetitions(mains, now)[0]
   return mains.flatMap((view): RowSeason[] => {
     const status = competitionStatus(view.content, now)
-    if (status !== "FINISHED") return view === next ? [{ view, winner: null, status }] : []
-    return [{ view, winner: competitionChampion(view)?.winner ?? null, status }]
+    if (isOver(status)) return [{ view, winner: competitionChampion(view)?.winner ?? null, status }]
+    return view === next ? [{ view, winner: null, status }] : []
   })
 }
 
@@ -114,7 +114,7 @@ export function circuitRows(views: CompetitionView[], { span = 3, now = Date.now
   const circuits = byCircuit(views)
   const rows = championBanners(views, { now }).map(({ key, view, won }) => {
     const mains = seasonRows(circuits.get(key)!).flatMap((row) => (row.part ? [] : [row.view]))
-    const seasons = rowSeasons(mains, now).filter(({ winner, status }) => winner || status !== "FINISHED")
+    const seasons = rowSeasons(mains, now).filter(({ winner, status }) => winner || !isOver(status))
     return { key, view, holder: won ? view.id : null, seasons }
   })
   const last = lastYear(
@@ -142,7 +142,7 @@ export type TeamTitles = { key: string; team: ChampionTeam; count: number }
 /** How many years a circuit stays with those still played after its latest season. */
 const RECENT = 3
 /** Ways into an event, and matches for show, are read on the page of their event. */
-const ASIDE = ["QUALIFIER", "SHOWMATCH"]
+const ASIDE = ["QUALIFIER", "SHOWMATCH", "SOLO"]
 
 /**
  * Every circuit over every year it was played, the newest year first, the circuit with the most seasons leading its

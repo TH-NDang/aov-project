@@ -72,6 +72,17 @@ class TournamentContentJsonTest {
     }
 
     @Test
+    void aContestOfSinglePlayersHasNoTier() {
+        var solo = json.readValue("{\"code\":\"c\",\"name\":\"N\",\"region\":\"VN\",\"competitionType\":\"SOLO\","
+                + "\"tier\":\"A\",\"tierPin\":{\"tier\":\"S\",\"reason\":\"R\"}}", TournamentContent.Tournament.class);
+
+        assertThat(solo.tier()).isEqualTo(TournamentContent.TournamentTier.UNKNOWN);
+        assertThat(solo.tierPin()).isNull();
+        assertThat(solo.inTier(TournamentContent.TournamentTier.D).tier())
+                .isEqualTo(TournamentContent.TournamentTier.UNKNOWN);
+    }
+
+    @Test
     void explicitFlagsAreKept() {
         var game = json.readValue("{\"includeUnscoped\":true}", TournamentContent.Game.class);
         var allocation = json.readValue("{\"primary\":true}", TournamentContent.EnchantmentAllocation.class);

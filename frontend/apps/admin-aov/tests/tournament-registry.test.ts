@@ -114,7 +114,7 @@ test("research metadata round-trips without inferring a status", () => {
   )
 })
 
-test("the tournament form writes no result, and saving keeps the one an import stored with the final table", () => {
+test("the tournament form writes no result and no tier, and saving keeps those the record holds", () => {
   const stored: TournamentContent = {
     ...event,
     result: {
@@ -124,6 +124,7 @@ test("the tournament form writes no result, and saving keeps the one an import s
       verification: "SECONDARY_CAPTURE",
     },
     placements: [{ place: "1", teamName: "Winner" }],
+    tierPin: { tier: "A", reason: "The first league of its region" },
   }
   const values = {
     ...initialRegistryValues(undefined, "tournaments"),
@@ -134,6 +135,8 @@ test("the tournament form writes no result, and saving keeps the one an import s
   assert.equal(fields.result, undefined)
   assert.deepEqual(keptTournamentFields(fields, stored), {
     ...fields,
+    tier: "A",
+    tierPin: stored.tierPin,
     result: stored.result,
     placements: stored.placements,
     localCurrency: undefined,

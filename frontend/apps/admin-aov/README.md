@@ -14,7 +14,7 @@ Menu có mười hai trang (`src/app/nav.ts`). Việc cùng loại nằm chung m
 | Video            | Chờ duyệt, Đang hiện                                                                  |
 | Ảnh và tệp       | Ảnh, Tệp nguồn                                                                        |
 | Ngôn ngữ         | Dịch, Thuật ngữ                                                                       |
-| Giải đấu         | Không có; Thể thức và Thùng rác mở từ menu ba chấm                                    |
+| Giải đấu         | Không có; Thể thức, Cách tính hạng và Thùng rác mở từ menu ba chấm                    |
 | Đội và tuyển thủ | Đội, Người, Đơn vị                                                                    |
 | Cộng đồng        | Chờ trả lời, Bài viết, Chat trực tiếp                                                 |
 | Hệ thống         | Không có                                                                              |

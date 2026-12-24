@@ -115,6 +115,11 @@ community:
     keep-free-units: 2000
     recent-days: 30
     facts-every: PT12H
+  match-forecasts:
+    # What to expect of a match is worked out from every published game (ADR-077), which are read once after startup so
+    # that no reader waits for it.
+    prepare: ${COMMUNITY_MATCH_FORECASTS_PREPARE:true}
+    initial-delay: PT30S
   tournament-updates:
     # Running tournaments take pairings, hours and match videos from the uploads of their broadcasters (ADR-049),
     # read through the YouTube Data API; nothing is read without its key. Admin can read one tournament by hand.
@@ -131,3 +136,9 @@ community:
     days-after: 3
     # A draft a person saved is left alone this long by the background runs.
     quiet-after-edit: PT20M
+  tournament-tiers:
+    # The tier of a published tournament is worked out from what is known of it (ADR-078). Each run first asks whether
+    # anything it comes from changed since the last one, which costs next to nothing.
+    enabled: ${COMMUNITY_TOURNAMENT_TIERS_ENABLED:true}
+    initial-delay: PT1M
+    refresh-every: PT5M

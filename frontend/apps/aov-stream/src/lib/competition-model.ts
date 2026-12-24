@@ -85,14 +85,6 @@ export const TIER_NAMES: CodeNames = {
   C: ["Hạng C", "C-Tier"],
   D: ["Hạng D", "D-Tier"],
 }
-/** What each tier stands for on the site (ADR-076): how far the event is from the international stage. */
-export const TIER_MEANINGS: CodeNames = {
-  S: ["Giải quốc tế", "International event"],
-  A: ["Giải hàng đầu khu vực, có suất dự giải quốc tế", "Top regional league with places at international events"],
-  B: ["Giải hạng hai, giải nữ hoặc vòng loại quốc tế", "Second league, women's event or international qualifier"],
-  C: ["Vòng loại, vòng thăng hạng của giải khu vực", "Qualifier or relegation of a regional league"],
-  D: ["Vòng loại mở, giao hữu hoặc biểu diễn", "Open qualifier, friendly or show match"],
-}
 export const VENUE_MODE_NAMES: CodeNames = {
   ONLINE: ["Trực tuyến", "Online"],
   OFFLINE: ["Tại sân khấu", "Offline"],
@@ -103,6 +95,7 @@ export const COMPETITION_TYPE_NAMES: CodeNames = {
   CUP: ["Cúp", "Cup"],
   QUALIFIER: ["Vòng loại", "Qualifier"],
   SHOWMATCH: ["Giao hữu", "Showmatch"],
+  SOLO: ["Solo 1v1", "1v1"],
 }
 
 /** The name of a coded value through `text`, or undefined for a code the table does not know. */
@@ -111,7 +104,7 @@ export function codeName(names: CodeNames, code: string | null | undefined, text
   return pair && text(pair[0], pair[1])
 }
 
-export type CompetitionStatus = "ONGOING" | "UPCOMING" | "ANNOUNCED" | "FINISHED"
+export type CompetitionStatus = "ONGOING" | "UPCOMING" | "ANNOUNCED" | "FINISHED" | "CANCELLED"
 
 /** The status the published dates give against today on the calendar where the competition is played. */
 function datedStatus(
@@ -142,6 +135,9 @@ export function competitionStatus(
   const before = edited === "UPCOMING" || edited === "ANNOUNCED"
   return before && (dated === "ONGOING" || dated === "FINISHED") ? dated : (edited as CompetitionStatus)
 }
+
+/** Whether nothing more is played in a competition: it is finished, or it was called off. */
+export const isOver = (status: CompetitionStatus | null) => status === "FINISHED" || status === "CANCELLED"
 
 /** Newest first; competitions without dates go last. */
 export function byRecency(a: CompetitionView, b: CompetitionView) {

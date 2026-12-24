@@ -1,6 +1,7 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from "@tanstack/react-query"
 import type {
   Catalog,
+  CompetitionForecasts,
   CompetitionLineups,
   CompetitionScene,
   CompetitionStatistics,
@@ -8,6 +9,7 @@ import type {
   CompetitionParticipant,
   FormerLogo,
   HeroBuilds,
+  MatchForecastAnswer,
   PageSlice,
   PlayerStatistics,
   PublishedGame,
@@ -44,6 +46,8 @@ export const tournamentKeys = {
   game: (id: string) => ["community", "game", id] as const,
   statistics: (id: string) => ["competition-statistics", id] as const,
   lineups: (id: string) => ["competition-lineups", id] as const,
+  forecasts: (id: string) => ["competition-forecasts", id] as const,
+  matchForecast: (id: string, matchKey: string, games: string) => ["match-forecast", id, matchKey, games] as const,
   heroBuilds: (id: string, heroId: string) => ["competition-hero-builds", id, heroId] as const,
   playerStatistics: (id: string) => ["player-statistics", id] as const,
   itemShops: ["community", "item-shops"] as const,
@@ -220,6 +224,32 @@ export const lineupsQuery = (id: string) =>
     queryFn: ({ signal }) =>
       read<CompetitionLineups>(`/competitions/${encodeURIComponent(id)}/lineups`, signal).then(lineupsPlayerNames),
     staleTime: 5 * 60_000,
+    retry: 1,
+  })
+
+/** Who is likelier to win each match of a competition. */
+export const forecastsQuery = (id: string) =>
+  queryOptions({
+    queryKey: tournamentKeys.forecasts(id),
+    queryFn: ({ signal }) => read<CompetitionForecasts>(`/competitions/${encodeURIComponent(id)}/forecasts`, signal),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  })
+
+/**
+ * What to expect of a match. `games` names its games as they were last published: a match being played is asked about
+ * again when a draft or a result comes in, and shows what was known until the answer is there.
+ */
+export const matchForecastQuery = (id: string, matchKey: string, games: string) =>
+  queryOptions({
+    queryKey: tournamentKeys.matchForecast(id, matchKey, games),
+    queryFn: ({ signal }) =>
+      read<MatchForecastAnswer>(
+        `/competitions/${encodeURIComponent(id)}/matches/${encodeURIComponent(matchKey)}/forecast`,
+        signal,
+      ),
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
     retry: 1,
   })
 
