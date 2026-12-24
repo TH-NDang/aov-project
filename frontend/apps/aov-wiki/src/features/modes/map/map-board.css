@@ -22,6 +22,9 @@
 .wiki-map-board[data-close] {
   touch-action: none;
 }
+.wiki-map-board[data-drag="move"] {
+  cursor: move;
+}
 .wiki-map-board[data-dragging] {
   cursor: grabbing;
 }
@@ -149,75 +152,24 @@
   pointer-events: none;
 }
 
-/* ---------- The view: closer, further, from above, back to the start ---------- */
-.wiki-map-tools {
+/* Says how the wheel zooms, when a reader turned it over the map and the page scrolled instead. */
+.wiki-map-wheel {
+  font: var(--wiki-type-category);
   position: absolute;
-  z-index: 5;
-  top: 12px;
-  right: 12px;
-}
-.wiki-map-controls {
-  display: grid;
-  gap: 2px;
-  padding: 3px;
+  z-index: 6;
+  bottom: 20px;
+  left: 50%;
+  margin: 0;
+  padding: 8px 14px;
   border-radius: 8px;
-  background: rgb(13 17 24 / 0.78);
-}
-.wiki-map-controls button {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--aov-text-soft);
-  cursor: pointer;
-}
-.wiki-map-controls button:hover:not(:disabled) {
-  background: var(--aov-raised);
+  background: rgb(13 17 24 / 0.86);
   color: var(--aov-text);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 200ms ease-out;
 }
-.wiki-map-controls button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.wiki-map-controls button:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: -2px;
-}
-/* On a phone nothing covers the map: the buttons are a row under it, and two fingers do what the zoom buttons do. */
-@media (max-width: 899.98px) {
-  .wiki-map-tools {
-    position: static;
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px 0;
-    background: #10151f;
-  }
-  .wiki-map-controls {
-    display: flex;
-    margin-left: auto;
-    padding: 0;
-    background: none;
-  }
-  .wiki-map-controls button {
-    width: 40px;
-    height: 40px;
-  }
-  .wiki-map-controls [data-zoom] {
-    display: none;
-  }
-}
-.wiki-map-compass {
-  display: grid;
-}
-.wiki-map-compass-near {
-  fill: var(--aov-text-soft);
-}
-.wiki-map-compass-far {
-  fill: var(--aov-muted);
-  opacity: 0.7;
+.wiki-map-wheel[data-shown] {
+  opacity: 1;
 }

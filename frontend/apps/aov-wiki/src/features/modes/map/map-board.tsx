@@ -23,7 +23,6 @@ import {
 import type { SettledGround } from "@aov/ui/lib/map-grounds"
 import type { PatrolWay } from "@aov/ui/lib/map-patrol"
 import type { LitWay, Role } from "@aov/ui/lib/map-roles"
-import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import { MapGround } from "./map-ground"
 import { MapMarker, PIN } from "./map-marker"
@@ -33,6 +32,7 @@ import { loadRelief, type MapLook } from "./relief/load-relief"
 import { isModelled } from "./relief/model/cast"
 import { paintLight } from "./relief/relief-light"
 import { cameraOf, planeTransform, project, viewWith, type Matrix, type ReliefView } from "./relief/relief-view"
+import { MapControls } from "./map-controls"
 import { useReliefCamera } from "./relief/use-relief-camera"
 import type { March } from "./use-battle"
 import { useBeam } from "./use-beam"
@@ -401,13 +401,13 @@ export function MapBoard({
     const place = bush && bushAt(bushes, last.current, at)
     return place ? { code: bush.object.code, place } : null
   }
-  const above = () => fly((now) => ({ tilt: now.tilt > 80 ? 46 : 90 }))
 
   const board = (
     <div
       className="wiki-map-board"
       ref={stage}
       data-close={camera.close || undefined}
+      data-drag={camera.drag}
       data-ready={drawn || flat ? "" : undefined}
       data-figures={figures || undefined}
       onClick={(event) => {
@@ -527,74 +527,17 @@ export function MapBoard({
       )}
 
       {children}
+      <p className="wiki-map-wheel" data-shown={camera.asked || undefined} aria-hidden="true">
+        {text("Giữ Ctrl và cuộn để phóng to", "Hold Ctrl and scroll to zoom")}
+      </p>
     </div>
   )
   return (
     <>
       {board}
-      <div className="wiki-map-tools">
+      <MapControls camera={camera} turn={turn}>
         {tools}
-        <div className="wiki-map-controls" role="group" aria-label={text("Góc nhìn", "View")}>
-          <WikiTip title={text("Phóng to", "Zoom in")}>
-            <button
-              type="button"
-              data-zoom=""
-              aria-label={text("Phóng to", "Zoom in")}
-              onClick={() => fly((now) => ({ zoom: now.zoom * 1.5 }))}
-            >
-              <Mark d="M12 5v14M5 12h14" />
-            </button>
-          </WikiTip>
-          <WikiTip title={text("Thu nhỏ", "Zoom out")}>
-            <button
-              type="button"
-              data-zoom=""
-              aria-label={text("Thu nhỏ", "Zoom out")}
-              onClick={() => fly((now) => ({ zoom: now.zoom / 1.5 }))}
-            >
-              <Mark d="M5 12h14" />
-            </button>
-          </WikiTip>
-          <WikiTip title={text("Nhìn từ trên", "From above")}>
-            <button type="button" aria-label={text("Nhìn từ trên", "From above")} onClick={above}>
-              <Mark d="M12 3 20 7.5v9L12 21l-8-4.5v-9ZM4 7.5l8 4.5 8-4.5M12 12v9" />
-            </button>
-          </WikiTip>
-          <WikiTip title={text("Về góc ban đầu", "Reset the view")}>
-            <button
-              type="button"
-              aria-label={text("Về góc ban đầu", "Reset the view")}
-              disabled={!camera.moved}
-              onClick={camera.home}
-            >
-              <span className="wiki-map-compass" style={{ rotate: `${turn}deg` }}>
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                  <path className="wiki-map-compass-near" d="M12 3.5 15.4 12H8.6Z" />
-                  <path className="wiki-map-compass-far" d="M12 20.5 8.6 12h6.8Z" />
-                </svg>
-              </span>
-            </button>
-          </WikiTip>
-        </div>
-      </div>
+      </MapControls>
     </>
-  )
-}
-
-function Mark({ d }: { d: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={d} />
-    </svg>
   )
 }

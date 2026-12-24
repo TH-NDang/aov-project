@@ -1,13 +1,24 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import type { MapPoint } from "@aov/ui/lib/battle-map"
-import { between, cameraOf, clampView, groundAt, homeView, viewWith, type Matrix, type ReliefView } from "./relief-view"
+import { CLOSE, dragOf, toolAfter, type DragTool } from "./camera-drag"
+import {
+  between,
+  cameraOf,
+  clampView,
+  groundAt,
+  homeView,
+  viewWith,
+  ZOOM,
+  type Matrix,
+  type ReliefView,
+} from "./relief-view"
 
 /** How long the camera takes to a new view, in milliseconds. */
 const FLIGHT = 650
 /** A press that moves less than this is a click, not a drag, in pixels. */
 const STILL = 6
-/** Closer than this a drag moves the map; at the whole map it turns it. */
-const CLOSE = 1.15
+/** How long the word on zooming with the wheel stays, in milliseconds. */
+const WORD = 1800
 
 export interface ReliefCamera {
   /** Moves to a view, in a flight unless the reader asked for less motion. */
@@ -17,8 +28,17 @@ export interface ReliefCamera {
   looks: () => ReliefView | null
   /** Whether the view is no longer the one the map opened with. */
   moved: boolean
-  /** Whether the map is close enough that a drag moves it. */
+  /** Whether the map is close enough that there is more of it to move to. */
   close: boolean
+  /** Whether it can come no closer, or go no further. */
+  nearest: boolean
+  furthest: boolean
+  /** What a drag does now. */
+  drag: DragTool
+  /** Chooses what a drag does once the map is closer. */
+  pick: (tool: DragTool) => void
+  /** Whether the reader has just turned the wheel over the map without the key that zooms. */
+  asked: boolean
   /** Draws once more, after something else than the camera changed. */
   redraw: () => void
 }
@@ -27,8 +47,8 @@ const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").m
 
 /**
  * The reader's camera over the relief map. It draws only when something changed: `onFrame` gets the matrix and the size
- * of the stage in pixels. One finger or the mouse turns the whole map and moves a closer one, two fingers do both and
- * zoom, and the wheel zooms only with Ctrl held, so it always scrolls the page. On a phone a finger that goes up or
+ * of the stage in pixels. One finger or the mouse turns the whole map; a closer one it turns or moves, as the reader has
+ * chosen. Two fingers do both and zoom, and the wheel zooms only with Ctrl held, so it always scrolls the page. On a phone a finger that goes up or
  * down over the whole map scrolls the page too.
  */
 export function useReliefCamera(
@@ -40,7 +60,15 @@ export function useReliefCamera(
   const flight = useRef<{ from: ReliefView; to: ReliefView; start: number } | null>(null)
   const frame = useRef(0)
   const listener = useRef(onFrame)
-  const [state, setState] = useState({ moved: false, close: false })
+  const tool = useRef<{ tool: DragTool; picked: boolean }>({ tool: "move", picked: false })
+  const [state, setState] = useState<Pick<ReliefCamera, "moved" | "close" | "nearest" | "furthest" | "drag">>({
+    moved: false,
+    close: false,
+    nearest: false,
+    furthest: true,
+    drag: "turn",
+  })
+  const [asked, setAsked] = useState(false)
   useEffect(() => {
     listener.current = onFrame
   })
@@ -63,8 +91,16 @@ export function useReliefCamera(
       listener.current(cameraOf(shown, width / height), shown, width, height)
       const home = homeView(width / height)
       const moved = Math.abs(shown.zoom - 1) > 0.02 || Math.abs(shown.turn) > 1 || Math.abs(shown.tilt - home.tilt) > 1
-      const close = shown.zoom > CLOSE
-      setState((was) => (was.moved === moved && was.close === close ? was : { moved, close }))
+      const next = {
+        moved,
+        close: shown.zoom > CLOSE,
+        nearest: shown.zoom > ZOOM.max - 0.01,
+        furthest: shown.zoom < ZOOM.min + 0.01,
+        drag: dragOf({ zoom: shown.zoom, tool: tool.current.tool, other: false }),
+      }
+      setState((was) =>
+        (Object.keys(next) as (keyof typeof next)[]).every((key) => was[key] === next[key]) ? was : next,
+      )
       if (flight.current) redraw()
     }
     frame.current = requestAnimationFrame(draw)
@@ -84,6 +120,13 @@ export function useReliefCamera(
     [redraw],
   )
   const home = useCallback(() => fly(homeView(aspect())), [fly])
+  const pick = useCallback(
+    (chosen: DragTool) => {
+      tool.current = { tool: chosen, picked: true }
+      redraw()
+    },
+    [redraw],
+  )
   const looks = useCallback(() => flight.current?.to ?? view.current ?? null, [])
 
   useEffect(() => {
@@ -182,9 +225,12 @@ export function useReliefCamera(
         view.current = grabbed && next.zoom > CLOSE ? viewWith(next, grabbed, middle(), aspect()) : next
       } else {
         fingers.set(event.pointerId, at)
-        const turning = now.zoom <= CLOSE || event.buttons === 2 || event.shiftKey
-        if (turning) {
-          const tilt = event.pointerType === "touch" && now.zoom <= CLOSE ? now.tilt : now.tilt + dy * 0.22
+        const touch = event.pointerType === "touch"
+        const other = event.buttons === 2 || event.shiftKey
+        if (dragOf({ zoom: now.zoom, tool: tool.current.tool, other }) === "turn") {
+          tool.current.tool = toolAfter({ ...tool.current, zoom: now.zoom, touch })
+          // A finger going up or down over the whole map scrolls the page, so it does not tilt the map as well.
+          const tilt = touch && now.zoom <= CLOSE ? now.tilt : now.tilt + dy * 0.22
           view.current = clampView({ ...now, turn: now.turn - dx * 0.35, tilt })
         } else if (grabbed) view.current = viewWith(now, grabbed, at, aspect())
       }
@@ -201,8 +247,19 @@ export function useReliefCamera(
       if (dragged) event.stopPropagation()
       dragged = false
     }
+    let told = false
+    let word = 0
     const wheel = (event: WheelEvent) => {
-      if (!event.ctrlKey && !event.metaKey) return
+      if (!event.ctrlKey && !event.metaKey) {
+        // Over the whole map the page is what most readers mean to scroll, so it is said once there.
+        if (told && (view.current?.zoom ?? 1) <= CLOSE) return
+        told = true
+        setAsked(true)
+        window.clearTimeout(word)
+        word = window.setTimeout(() => setAsked(false), WORD)
+        return
+      }
+      setAsked(false)
       event.preventDefault()
       const now = view.current
       if (!now) return
@@ -230,6 +287,7 @@ export function useReliefCamera(
     element.addEventListener("dblclick", twice)
     element.addEventListener("contextmenu", menu)
     return () => {
+      window.clearTimeout(word)
       element.removeEventListener("pointerdown", down)
       element.removeEventListener("pointermove", move)
       element.removeEventListener("pointerup", up)
@@ -241,5 +299,5 @@ export function useReliefCamera(
     }
   }, [stage, redraw, fly])
 
-  return { fly, home, looks, redraw, ...state }
+  return { fly, home, looks, redraw, pick, asked, ...state }
 }
