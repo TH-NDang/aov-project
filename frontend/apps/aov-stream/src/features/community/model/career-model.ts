@@ -88,16 +88,19 @@ function placeIn(groups: AchievementGroup[], id: string | null | undefined, even
 /**
  * The teams of a career, the latest first, each with the competitions played for it. The record of the page comes
  * together with the competitions published here: they add the seasons the record lacks, the days, the places and the
- * logos. `links` finds the competition a step opens, and `groups` are the achievements of the page.
+ * logos. `links` finds the competition a step opens, `groups` are the achievements of the page, and `teamsByPage` tells
+ * the team behind each team page the record links.
  */
 export function careerStints({
   history,
+  teamsByPage = {},
   seasons = [],
   links,
   groups = [],
   player,
 }: {
   history: ProfileHistory[]
+  teamsByPage?: Record<string, string>
   seasons?: PlayerSeason[]
   links: CompetitionLinks
   groups?: AchievementGroup[]
@@ -109,6 +112,11 @@ export function careerStints({
     const known = teams.get(fold(name)) ?? { name }
     teams.set(fold(name), Object.assign(known, more))
     return known
+  }
+  const registeredBy = ({ relatedPageId }: ProfileHistory): Partial<CareerTeam> => {
+    if (!relatedPageId) return {}
+    const teamId = teamsByPage[relatedPageId]
+    return teamId ? { pageId: relatedPageId, teamId } : { pageId: relatedPageId }
   }
   const steps = history.map((item, index): Step => {
     const { event, team, role } = partyOf(item, player)
@@ -128,7 +136,7 @@ export function careerStints({
       role,
       place: placeIn(groups, id, event, endsOn),
       sourceUrl: item.sourceUrl,
-      team: team ? teamNamed(team, item.relatedPageId ? { pageId: item.relatedPageId } : {}) : null,
+      team: team ? teamNamed(team, registeredBy(item)) : null,
       ...spanOf(startsOn, endsOn, year),
     }
   })
@@ -218,6 +226,15 @@ export function teamReference(names: readonly ReferenceName[], team: CareerTeam)
     teams.find((item) => fold(item.name) === asked) ??
     teams.find((item) => item.aliases?.some((alias) => fold(alias) === asked))
   )
+}
+
+/**
+ * Where a career's team opens. A team opens where the site has it, which is not its page while nobody published that
+ * one; a team the site shows nowhere opens nothing.
+ */
+export function teamPath(team: CareerTeam, known: ReferenceName | undefined): string | null {
+  if (known) return known.path
+  return team.pageId && !team.teamId ? `/pages/${team.pageId}` : null
 }
 
 /** How many first, second and third places a run holds, in that order, qualifiers aside. */

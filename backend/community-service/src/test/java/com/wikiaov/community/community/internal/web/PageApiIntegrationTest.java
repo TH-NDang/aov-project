@@ -145,6 +145,27 @@ class PageApiIntegrationTest {
     }
 
     @Test
+    void aPublishedPageNamesTheTeamsOfItsHistoryAlsoWhileTheirPagesAreDrafts() throws Exception {
+        var team = send(post(ROOT + "/admin/pages"), "editor", true,
+                Map.of("kind", "TEAM", "code", "draft-team-" + UUID.randomUUID(), "content",
+                        Map.of("name", "Draft team")));
+        String teamPage = team.path("id").asText();
+        var player = send(post(ROOT + "/admin/pages"), "editor", true,
+                Map.of("kind", "PLAYER", "code", "career-" + UUID.randomUUID(), "content",
+                        Map.of("name", "Career player", "sources",
+                                List.of(Map.of("label", "Source", "url", "https://example.com")), "history",
+                                List.of(Map.of("title", "Spring Finals", "role", "Draft team", "relatedPageId",
+                                        teamPage), Map.of("title", "Retired")))));
+        String id = player.path("id").asText();
+        send(post(ROOT + "/admin/pages/" + id + "/publish"), "editor", true, Map.of("version", 0));
+
+        mvc.perform(get(ROOT + "/pages/" + teamPage)).andExpect(status().isNotFound());
+        mvc.perform(get(ROOT + "/pages/" + id))
+                .andExpect(jsonPath("$.historyTeams.length()").value(1))
+                .andExpect(jsonPath("$.historyTeams['" + teamPage + "']").value(team.path("entityId").asText()));
+    }
+
+    @Test
     void rosterEntriesKeepTheirLaneAndStandingBesideTheirWording() throws Exception {
         var content = new HashMap<String, Object>();
         content.put("name", "Coded team");
