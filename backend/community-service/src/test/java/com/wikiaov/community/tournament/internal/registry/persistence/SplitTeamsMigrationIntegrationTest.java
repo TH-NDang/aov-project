@@ -24,10 +24,11 @@ class SplitTeamsMigrationIntegrationTest {
     private static final UUID TALON_BRACKET = UUID.fromString("94216321-ddf1-430c-9d6f-57dffed7db0e");
     private static final UUID TALON_ROSTER = UUID.fromString("5abeb3ee-f96a-4288-87e1-21be5b55135e");
     private static final UUID PHANTOM = UUID.randomUUID();
+    private static final UUID RIVAL = UUID.randomUUID();
     private static final UUID CUP = UUID.randomUUID();
     private static final UUID GROUP_MATCH = UUID.randomUUID();
     private static final UUID FINAL_MATCH = UUID.randomUUID();
-    private static final UUID FINAL_GAME = UUID.randomUUID();
+    private static final UUID OTHER_MATCH = UUID.randomUUID();
     private static final UUID ON_BOTH = UUID.randomUUID();
     private static final UUID ON_ONE = UUID.randomUUID();
     private static final PostgreSQLContainer DATABASE = PostgresTestConfiguration.create();
@@ -41,11 +42,13 @@ class SplitTeamsMigrationIntegrationTest {
         team(TALON_BRACKET, "talon-esports-th", "Talon Esports", "TLN", "\"dtln\",\"th dtac talon esports\"");
         team(TALON_ROSTER, "th-talon-esports", "th talon esports", null, "");
         team(PHANTOM, "saigon-phantom", "Saigon Phantom", "SGP", "");
-        record("tournament", CUP, "{\"code\":\"cup\",\"name\":\"Cup\",\"placements\":[{\"place\":\"1\",\"teamId\":\""
-                + TALON_BRACKET + "\"}],\"staff\":[{\"role\":\"COACH\",\"teamId\":\"" + TALON_ROSTER + "\"}]}");
+        team(RIVAL, "rival", "Rival", "RVL", "");
+        record("tournament", CUP, cup());
         record("series", GROUP_MATCH, match(TALON, PHANTOM));
         record("series", FINAL_MATCH, match(PHANTOM, TALON_BRACKET));
-        game();
+        record("series", OTHER_MATCH, match(PHANTOM, RIVAL));
+        game(FINAL_MATCH, PHANTOM, TALON_BRACKET);
+        game(OTHER_MATCH, PHANTOM, RIVAL);
         player(ON_BOTH);
         player(ON_ONE);
         line(TALON, ON_BOTH);
@@ -79,15 +82,16 @@ class SplitTeamsMigrationIntegrationTest {
 
     @Test
     void thePublishedCopiesNameTheKeptTeamOnceAndAsItIsNow() throws SQLException {
-        for (var copy : new String[] {
+        for (var copies : new String[] {
                 "SELECT published_snapshot FROM tournament.game",
                 "SELECT snapshot FROM tournament.game_publication",
                 "SELECT published_snapshot FROM tournament.competition_plan",
                 "SELECT content FROM tournament.plan_revision"}) {
-            assertThat(value("SELECT strpos(CAST(copy.* AS text),'" + TALON_BRACKET + "')+strpos(CAST(copy.* AS text),'"
-                    + TALON_ROSTER + "') FROM (" + copy + ") copy")).as(copy).isEqualTo("0");
-            assertThat(value("SELECT copy.document->'teams'->'" + TALON + "'->>'code' FROM (" + copy
-                    + ") copy(document)")).as(copy).isEqualTo("talon-esports");
+            var from = "SELECT count(*) FROM (" + copies + ") copy(document) WHERE ";
+            assertThat(value(from + "CAST(document AS text) ~ '" + TALON_BRACKET + "|" + TALON_ROSTER + "'"))
+                    .as(copies).isEqualTo("0");
+            assertThat(value(from + "document->'teams'->'" + TALON + "'->>'code'='talon-esports'"))
+                    .as(copies).isEqualTo("1");
         }
         assertThat(value("SELECT CAST(content->'entrants' AS text) FROM tournament.competition_plan"))
                 .isEqualTo("[{\"teamId\": \"" + TALON + "\"}, {\"teamId\": \"" + PHANTOM + "\"}]");
@@ -96,12 +100,23 @@ class SplitTeamsMigrationIntegrationTest {
     }
 
     @Test
+    void aGameTheTeamDidNotPlayKeepsItsOwnTeams() throws SQLException {
+        var copy = " FROM tournament.game WHERE series_id='" + OTHER_MATCH + "'";
+        assertThat(value("SELECT published_snapshot->'tournament'->'staff'->0->>'teamId'" + copy))
+                .isEqualTo(id(TALON));
+        assertThat(value("SELECT published_snapshot->'tournament'->'placements'->0->>'teamId'" + copy))
+                .isEqualTo(id(TALON));
+        assertThat(value("SELECT count(*) FROM (SELECT jsonb_object_keys(published_snapshot->'teams')" + copy
+                + ") team")).isEqualTo("2");
+    }
+
+    @Test
     void theOtherNamesBecomeAliasesAndTheEmptiedPagesGoToTheTrash() throws SQLException {
         assertThat(value("SELECT CAST(content->'aliases' AS text) FROM tournament.team WHERE id='" + TALON + "'"))
                 .isEqualTo("[\"talon\", \"tln\", \"dtln\", \"th dtac talon esports\", \"th talon esports\"]");
         assertThat(value("SELECT count(*) FROM tournament.team WHERE deleted_at IS NOT NULL AND id IN ('"
                 + TALON_BRACKET + "','" + TALON_ROSTER + "')")).isEqualTo("2");
-        assertThat(value("SELECT count(*) FROM tournament.team WHERE deleted_at IS NULL")).isEqualTo("2");
+        assertThat(value("SELECT count(*) FROM tournament.team WHERE deleted_at IS NULL")).isEqualTo("3");
     }
 
     @Test
@@ -112,6 +127,11 @@ class SplitTeamsMigrationIntegrationTest {
 
     private static String id(UUID id) {
         return id.toString();
+    }
+
+    private static String cup() {
+        return "{\"code\":\"cup\",\"name\":\"Cup\",\"placements\":[{\"place\":\"1\",\"teamId\":\"" + TALON_BRACKET
+                + "\"}],\"staff\":[{\"role\":\"COACH\",\"teamId\":\"" + TALON_ROSTER + "\"}]}";
     }
 
     private static String match(UUID a, UUID b) {
@@ -135,18 +155,18 @@ class SplitTeamsMigrationIntegrationTest {
                 + "VALUES ('" + id + "',0,'" + id + "','x','" + content + "',now(),now(),'import')");
     }
 
-    private static void game() throws SQLException {
-        String content = "{\"seriesId\":\"" + FINAL_MATCH
-                + "\",\"number\":1,\"sides\":[{\"side\":\"BLUE\",\"teamId\":\""
-                + PHANTOM + "\"},{\"side\":\"RED\",\"teamId\":\"" + TALON_BRACKET + "\"}]}";
-        String snapshot = "{\"content\":" + content + ",\"series\":" + match(PHANTOM, TALON_BRACKET) + ",\"teams\":{\""
-                + PHANTOM + "\":" + teamContent("saigon-phantom", "Saigon Phantom", "SGP", "") + ",\"" + TALON_BRACKET
-                + "\":" + teamContent("talon-esports-th", "Talon Esports", "TLN", "") + "}}";
+    private static void game(UUID match, UUID blue, UUID red) throws SQLException {
+        var game = UUID.randomUUID();
+        String content = "{\"seriesId\":\"" + match + "\",\"number\":1,\"sides\":[{\"side\":\"BLUE\",\"teamId\":\""
+                + blue + "\"},{\"side\":\"RED\",\"teamId\":\"" + red + "\"}]}";
+        String snapshot = "{\"content\":" + content + ",\"series\":" + match(blue, red) + ",\"tournament\":" + cup()
+                + ",\"teams\":{\"" + blue + "\":" + teamContent("blue", "Blue", "BLU", "") + ",\"" + red + "\":"
+                + teamContent("red", "Red", "RED", "") + "}}";
         execute("INSERT INTO tournament.game (id,version,series_id,game_number,content,published_snapshot,published_at,"
-                + "created_at,updated_at,edited_by) VALUES ('" + FINAL_GAME + "',0,'" + FINAL_MATCH + "',1,'" + content
-                + "','" + snapshot + "',now(),now(),now(),'import')");
+                + "created_at,updated_at,edited_by) VALUES ('" + game + "',0,'" + match + "',1,'" + content + "','"
+                + snapshot + "',now(),now(),now(),'import')");
         execute("INSERT INTO tournament.game_publication (id,game_id,published_at,actor,action,snapshot) VALUES "
-                + "(gen_random_uuid(),'" + FINAL_GAME + "',now(),'import','PUBLISH','" + snapshot + "')");
+                + "(gen_random_uuid(),'" + game + "',now(),'import','PUBLISH','" + snapshot + "')");
     }
 
     private static void player(UUID id) throws SQLException {

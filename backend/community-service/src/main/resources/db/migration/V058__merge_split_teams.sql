@@ -75,9 +75,10 @@ BEGIN
             UNION SELECT id FROM tournament.tournament WHERE strpos(CAST(content AS text), CAST(duplicate AS text)) > 0
             UNION SELECT id FROM tournament.competition_plan
                    WHERE strpos(CAST(content AS text), CAST(duplicate AS text)) > 0) event;
+    -- The copy of a game also holds its tournament, whose staff and places may name a team that did not play the game.
     SELECT array_agg(game.id) INTO games
       FROM tournament.game game LEFT JOIN tournament.series match ON match.id = game.series_id
-     WHERE duplicate IN (match.team_a_id, match.team_b_id)
+     WHERE match.tournament_id = ANY (events)
         OR game.content @> jsonb_build_object('sides', jsonb_build_array(jsonb_build_object('teamId', duplicate)));
 
     -- A player on both rosters of one event keeps the line of the kept team.
@@ -110,12 +111,16 @@ BEGIN
        SET content = tournament.with_team_merged(content, duplicate, kept, target.content),
            published_snapshot = tournament.with_team_merged(published_snapshot, duplicate, kept, target.content),
            version = version + 1, updated_at = now()
-     WHERE id = ANY (games);
+     WHERE id = ANY (games)
+       AND (strpos(CAST(content AS text), CAST(duplicate AS text)) > 0
+            OR strpos(CAST(published_snapshot AS text), CAST(duplicate AS text)) > 0);
     GET DIAGNOSTICS touched = ROW_COUNT;
     moved := moved || jsonb_build_object('games', touched);
     UPDATE tournament.game_publication
        SET snapshot = tournament.with_team_merged(snapshot, duplicate, kept, target.content)
-     WHERE game_id = ANY (games);
+     WHERE game_id = ANY (games) AND strpos(CAST(snapshot AS text), CAST(duplicate AS text)) > 0;
+    GET DIAGNOSTICS touched = ROW_COUNT;
+    moved := moved || jsonb_build_object('gamePublications', touched);
 
     UPDATE tournament.tournament
        SET content = tournament.with_team_merged(content, duplicate, kept, target.content),
