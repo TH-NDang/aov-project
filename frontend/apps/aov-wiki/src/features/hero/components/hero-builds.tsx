@@ -20,7 +20,9 @@ import { wikiReferencesQuery } from "../../../lib/wiki-references"
 import { warehouseCatalogQuery } from "../../../lib/warehouse-api"
 import { useBranchTone } from "../../../lib/use-branch-tone"
 import { PatchName } from "../../../components/hero-patch-name"
-import { heroBuildsQuery, type BuildSource, type PublicBuild } from "../../../lib/hero-api"
+import type { BuildSource, PublicBuild } from "../../../lib/hero-api"
+import { useHeroBuilds } from "../../../lib/use-hero-builds"
+import { MarketSwitch } from "../../../components/market-switch"
 import { buildHref, buildQueryOf } from "../../../lib/build-address"
 import { marketName } from "@aov/ui/lib/locale-text"
 import { BUILD_PART_NAMES, buildsHaveArcana, chosenTogether, enchantmentBranches } from "@aov/ui/lib/hero-builds"
@@ -258,7 +260,8 @@ function BuildSourceBlock({
 }: {
   heroCode: string
   source: BuildSource
-  regionCode: string
+  /** The market the builds were read in; left out when the switch above already says it. */
+  regionCode?: string
   entities: Entities
   index: EntityIndex
   tones: Tones
@@ -267,10 +270,9 @@ function BuildSourceBlock({
   const { locale, options } = useWikiContext()
   const text = useWikiText()
   const labels = useBuildLabels()
-  const market = [marketName(regionCode, "vi-VN"), marketName(regionCode, "en-US")]
   const patch = options?.patches.find((item) => item.code === source.patchCode)
-  // A phone starts from the first build, the one the game lists first; the rest open on request.
-  const limit = usePageLayout() === "compact" ? 1 : source.builds.length
+  // A phone starts from the first build, the one the game lists first, a wide page from three; the rest open on request.
+  const limit = usePageLayout() === "compact" ? 1 : 3
   const [expanded, setExpanded] = useState(false)
   const shown = expanded ? source.builds : source.builds.slice(0, limit)
   const withArcana = buildsHaveArcana(source.builds)
@@ -283,7 +285,11 @@ function BuildSourceBlock({
         <MetaFacts
           facts={[
             { key: "source", icon: <WikiIcon name="badge" size={14} />, value: source.sourceLabel },
-            { key: "server", icon: <WikiIcon name="globe" size={14} />, value: text(market[0], market[1]) },
+            regionCode && {
+              key: "server",
+              icon: <WikiIcon name="globe" size={14} />,
+              value: marketName(regionCode, locale),
+            },
             {
               key: "captured",
               icon: <WikiIcon name="season" size={14} />,
@@ -349,8 +355,8 @@ function BuildSourceBlock({
  */
 export function HeroBuilds({ heroCode }: { heroCode: string }) {
   const scope = useWikiContext()
-  const { locale, region } = scope
-  const builds = useQuery(heroBuildsQuery(heroCode, region))
+  const { locale } = scope
+  const { reading, sources, markets, market, setMarket } = useHeroBuilds(heroCode)
   const references = useQuery(wikiReferencesQuery(scope))
   const enchantments = useQuery(warehouseCatalogQuery("enchantments", scope))
   const arcana = useQuery(warehouseCatalogQuery("arcana", scope))
@@ -380,23 +386,23 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
     )
     return { stats: (id) => found.get(id)?.stats ?? undefined, tier: (id) => found.get(id)?.tier }
   }, [arcana.data])
-  const sources = (builds.data?.sources ?? []).filter((source) => source.builds.length > 0)
   if (!sources.length) return null
 
   return (
-    <section className="wiki-builds" aria-labelledby="wiki-hero-builds">
-      <header className="wiki-hero-section-head">
+    <section className="wiki-builds" aria-labelledby="wiki-hero-builds" aria-busy={reading.isPlaceholderData}>
+      <header className="wiki-hero-section-head" data-choices={markets.length > 1 || undefined}>
         <h2 id="wiki-hero-builds" tabIndex={-1}>
           {wikiText(locale, "Build đề cử", "Recommended builds")}
           <small>{sources.reduce((total, source) => total + source.builds.length, 0)}</small>
         </h2>
+        <MarketSwitch markets={markets} market={market} onChange={setMarket} />
       </header>
       {sources.map((source) => (
         <BuildSourceBlock
           key={source.captureId}
-          heroCode={builds.data!.heroCode}
+          heroCode={reading.data!.heroCode}
           source={source}
-          regionCode={builds.data!.regionCode}
+          regionCode={markets.length > 1 ? undefined : reading.data!.regionCode}
           entities={entities}
           index={index}
           tones={tones}

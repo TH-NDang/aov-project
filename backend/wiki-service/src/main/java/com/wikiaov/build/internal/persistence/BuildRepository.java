@@ -4,6 +4,7 @@ import com.wikiaov.build.internal.persistence.entity.BuildRow;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -16,6 +17,13 @@ public interface BuildRepository extends JpaRepository<BuildRow, UUID> {
     List<BuildRow> findByCaptureIdAndHeroIdAndNeedsReviewFalseOrderByListPositionAsc(UUID captureId, UUID heroId);
 
     long countByCaptureIdAndNeedsReviewTrue(UUID captureId);
+
+    /** Those of the captures that hold a reviewed build of the hero. */
+    @Query("""
+            select distinct b.captureId from BuildRow b
+            where b.captureId in :captureIds and b.heroId = :heroId and b.needsReview = false
+            """)
+    Set<UUID> capturesWithBuilds(Collection<UUID> captureIds, UUID heroId);
 
     @Query("select b.captureId as captureId, count(b) as total, "
             + "sum(case when b.needsReview = true then 1 else 0 end) as needsReview "

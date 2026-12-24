@@ -92,6 +92,10 @@ API công khai `GET /builds?hero=<mã>&region=VN` chỉ đọc lần chụp **đ
 trùng nội dung được gộp, kèm số mục pro dùng bộ đó. Trang tướng có phần “Build đề cử” ghi rõ nguồn, ngày chụp, máy chủ
 và bản cập nhật. Tên người chơi không hiện.
 
+Từ 24/12/2026 mỗi thị trường có lần chụp riêng (VN, TH, ID, TW). API trả thêm `markets`, là các thị trường đang có bộ của
+tướng đó; trang tướng và trang Build có nút chuyển khu vực, mở sẵn thị trường của người đọc, hoặc thị trường đầu tiên có
+bộ khi thị trường ấy chưa có. Các bộ không trộn giữa khu vực vì mỗi máy chủ có người chơi và nhịp cập nhật riêng.
+
 ## Đánh đổi
 
 - Dữ liệu là ảnh tĩnh của game tại một thời điểm; build pro thay đổi liên tục nên cần chụp lại sau mỗi bản cân bằng.

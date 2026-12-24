@@ -39,6 +39,15 @@
   border-bottom: 1px solid transparent;
   background: var(--wiki-section-rule);
 }
+/* A heading with a row of choices: on a phone the choices take a line of their own under it. */
+@media (max-width: 899.98px) {
+  .wiki-hero-section-head[data-choices] {
+    flex-wrap: wrap;
+  }
+  .wiki-hero-section-head[data-choices] > :last-child {
+    flex: 1 0 100%;
+  }
+}
 .wiki-handbook .wiki-hero-section-head h2 {
   display: flex;
   flex-wrap: wrap;

@@ -1,8 +1,9 @@
-import { useQuery } from "@tanstack/react-query"
 import { enchantmentBranches } from "@aov/ui/lib/hero-builds"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
-import { heroBuildsQuery, type PublicBuild } from "../../../lib/hero-api"
+import type { PublicBuild } from "../../../lib/hero-api"
+import { useHeroBuilds } from "../../../lib/use-hero-builds"
+import { MarketSwitch } from "../../../components/market-switch"
 import { buildQueryOf, type BuildQuery } from "../../../lib/build-address"
 import { warehouseName, type WarehouseEntry, type WarehouseKind } from "../../../lib/warehouse-types"
 import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
@@ -89,10 +90,8 @@ export function BuildPicks({
   catalog: BuildCatalog
   onApply: (query: BuildQuery) => void
 }) {
-  const { region } = useWikiContext()
   const text = useWikiText()
-  const reading = useQuery(heroBuildsQuery(heroCode, region))
-  const sources = (reading.data?.sources ?? []).filter((source) => source.builds.length > 0)
+  const { reading, sources, markets, market, setMarket } = useHeroBuilds(heroCode)
 
   if (reading.isPending)
     return (
@@ -103,19 +102,22 @@ export function BuildPicks({
     )
   if (!sources.length) return null
   return (
-    <ol className="wiki-build-picks" aria-label={text("Build đề cử", "Recommended builds")}>
-      {sources.flatMap((source) =>
-        source.builds.map((build, at) => (
-          <PickCard
-            key={`${source.captureId}:${build.contentKey}`}
-            build={build}
-            label={source.builds.length > 1 ? `${source.sourceLabel} #${at + 1}` : source.sourceLabel}
-            current={sameBuild(buildQueryOf(build), current)}
-            catalog={catalog}
-            onApply={onApply}
-          />
-        )),
-      )}
-    </ol>
+    <div className="wiki-build-picks-block" aria-busy={reading.isPlaceholderData}>
+      <MarketSwitch markets={markets} market={market} onChange={setMarket} />
+      <ol className="wiki-build-picks" aria-label={text("Build đề cử", "Recommended builds")}>
+        {sources.flatMap((source) =>
+          source.builds.map((build, at) => (
+            <PickCard
+              key={`${source.captureId}:${build.contentKey}`}
+              build={build}
+              label={source.builds.length > 1 ? `${source.sourceLabel} #${at + 1}` : source.sourceLabel}
+              current={sameBuild(buildQueryOf(build), current)}
+              catalog={catalog}
+              onApply={onApply}
+            />
+          )),
+        )}
+      </ol>
+    </div>
   )
 }

@@ -2,6 +2,16 @@
  * The hero's recommended builds as cards in a row: a card per build, the six items large, enchantments and talent
  * small under them. The build on the board lights its card. Phones slide them sideways, a card and a part of the next.
  */
+.wiki-build-picks-block {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 10px;
+}
+.wiki-build-picks-block > .wiki-build-picks {
+  justify-self: stretch;
+}
 .wiki-build-picks {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
@@ -10,8 +20,10 @@
   padding: 0;
   list-style: none;
 }
+/* Holds its own hidden text in place, which would otherwise widen the page past a phone's edge. */
 .wiki-build-pick {
   --wiki-warehouse-art-size: 34px;
+  position: relative;
   display: grid;
   gap: 8px;
   width: 100%;
@@ -85,6 +97,9 @@
 }
 
 @media (max-width: 899.98px) {
+  .wiki-build-picks-block {
+    justify-items: stretch;
+  }
   .wiki-build-picks {
     grid-auto-columns: min(82%, 300px);
     grid-auto-flow: column;

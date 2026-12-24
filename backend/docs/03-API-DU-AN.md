@@ -4074,7 +4074,7 @@ các bộ không chờ duyệt, gộp theo `contentKey` theo thứ tự xuất h
 
 ```json
 {
-  "heroId": "…", "heroCode": "toro", "regionCode": "VN",
+  "heroId": "…", "heroCode": "toro", "regionCode": "VN", "markets": ["ID", "TH", "TW", "VN"],
   "sources": [{
     "captureId": "…", "sourceKind": "PRO", "sourceLabel": "Đề cử Pro",
     "capturedAt": "2026-11-11T05:02:43Z", "sourceTimeZone": "Asia/Ho_Chi_Minh", "patchCode": "…",
@@ -4091,7 +4091,8 @@ các bộ không chờ duyệt, gộp theo `contentKey` theo thứ tự xuất h
 }
 ```
 
-`positions` là các thứ tự trong danh sách game có cùng bộ. `arcanaPageUse` đếm bộ và tướng dùng trang ngọc này trong
+`markets` là mọi thị trường mà lần chụp mới nhất có bộ của tướng này, kể cả thị trường đang hỏi, để người đọc chuyển
+qua lại. `positions` là các thứ tự trong danh sách game có cùng bộ. `arcanaPageUse` đếm bộ và tướng dùng trang ngọc này trong
 mọi lần chụp đã xác nhận. Bộ không có ngọc trả `arcanaPageId: null`, `arcana: []`, `arcanaPageUse: null`. Không trả tên người chơi, chiến lực, tỷ lệ
 thắng, ghi chú hay ảnh dẫn chứng.
 Tướng không có lần chụp xác nhận nào trả `sources: []`. Tên và icon lấy từ `reference-catalog` theo UUID.
