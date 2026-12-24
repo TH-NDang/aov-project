@@ -1,4 +1,4 @@
-import { Fragment, useMemo, type ReactNode } from "react"
+import { useMemo, type ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { ArcanaPagePeek } from "@aov/ui/components/arcana-page-card"
@@ -15,6 +15,7 @@ import {
   type EntityKind,
   type EntityReference,
 } from "@aov/ui/lib/entity-rich-text"
+import { PRIMARY_SLOTS } from "@aov/ui/lib/enchantment-set"
 import { BUILD_PART_NAMES } from "@aov/ui/lib/hero-builds"
 import { marketName } from "@aov/ui/lib/locale-text"
 import { WikiIcon } from "../../../components/wiki-icon"
@@ -23,7 +24,7 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { buildHref, buildQueryOf } from "../../../lib/build-address"
 import { useBranchTone } from "../../../lib/use-branch-tone"
 import { useUsualBuilds } from "../../../lib/use-hero-builds"
-import type { HeroWay, StoneMix, UsualBuild, UsualColor, UsualPiece } from "../../../lib/usual-build"
+import type { Choice, HeroWay, StoneMix, UsualBuild, UsualColor, UsualPiece } from "../../../lib/usual-build"
 import { warehouseCatalogQuery } from "../../../lib/warehouse-api"
 import { warehouseStatLabel } from "../../../lib/warehouse-types"
 import { wikiReferencesQuery } from "../../../lib/wiki-references"
@@ -89,64 +90,109 @@ function Share({ players, of }: { players: number; of: number }) {
   )
 }
 
-interface RowPart {
-  name: string
-  kind: "item" | "enchantment" | "spell"
-  pieces: readonly UsualPiece[]
-}
-
 /**
- * Six places in a row: the six items, or the five enchantments and the talent. The usual pieces stand on one line, and
- * under a rule each has what other players take in its place right below it.
+ * The usual items or enchantments on one line, and under a rule what other players take in the place of each, right
+ * below it. The two side enchantments stand apart from the three of the main branch by an empty column.
  */
 function UsualRow({
-  parts,
+  name,
+  kind,
+  pieces,
   of,
   facts,
   heading: Heading,
 }: {
-  parts: readonly RowPart[]
+  name: string
+  kind: "item" | "enchantment"
+  pieces: readonly UsualPiece[]
   of: number
   facts: PieceFacts
   heading: "h3" | "h4"
 }) {
   const text = useWikiText()
   const instead = text("Thay bằng", "Replaced by")
-  const starts = parts.map((_, at) => parts.slice(0, at).reduce((sum, part) => sum + part.pieces.length, 1))
+  const main = kind === "enchantment" ? PRIMARY_SLOTS.length : pieces.length
   return (
     <div className="wiki-usual-row">
-      {parts.map(({ name, kind, pieces }, part) => (
-        <Fragment key={kind}>
-          <Heading className="wiki-usual-name" style={{ gridColumn: `${starts[part]} / span ${pieces.length}` }}>
-            {name}
-          </Heading>
-          <ol className="wiki-usual-places" style={{ gridColumn: `${starts[part]} / span ${pieces.length}` }}>
-            {pieces.map((piece) => (
-              <li key={piece.id}>
-                <span className="wiki-usual-first">
-                  <Piece kind={kind} id={piece.id} facts={facts} />
-                  <Share players={piece.players} of={of} />
-                </span>
-                {piece.instead.length > 0 && (
-                  <ul aria-label={instead}>
-                    {piece.instead.map((other) => (
-                      <li key={other.id}>
-                        <Piece kind={kind} id={other.id} facts={facts} small />
-                        <Share players={other.players} of={of} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ol>
-        </Fragment>
-      ))}
-      {parts.some((part) => part.pieces.some((piece) => piece.instead.length > 0)) && (
+      <Heading className="wiki-usual-name">{name}</Heading>
+      <ol className="wiki-usual-places">
+        {pieces.map((piece, at) => (
+          <li key={piece.id} style={{ gridColumn: at < main ? at + 1 : at + 2 }}>
+            <span className="wiki-usual-first">
+              <Piece kind={kind} id={piece.id} facts={facts} />
+              <Share players={piece.players} of={of} />
+            </span>
+            {piece.instead.length > 0 && <Others kind={kind} choices={piece.instead} of={of} facts={facts} />}
+          </li>
+        ))}
+      </ol>
+      {pieces.some((piece) => piece.instead.length > 0) && (
         <p className="wiki-usual-instead" aria-hidden="true">
           {instead}
         </p>
       )}
+    </div>
+  )
+}
+
+/** What other players take in the place of one piece, the most common first. */
+function Others({
+  kind,
+  choices,
+  of,
+  facts,
+}: {
+  kind: EntityKind
+  choices: readonly Choice[]
+  of: number
+  facts: PieceFacts
+}) {
+  const text = useWikiText()
+  return (
+    <ul className="wiki-usual-others" aria-label={text("Thay bằng", "Replaced by")}>
+      {choices.map((other) => (
+        <li key={other.id}>
+          <Piece kind={kind} id={other.id} facts={facts} small />
+          <Share players={other.players} of={of} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The usual talent on a line of its own, so that it does not read as one of the enchantments. */
+function UsualTalent({
+  spell,
+  of,
+  facts,
+  heading: Heading,
+}: {
+  spell: UsualPiece
+  of: number
+  facts: PieceFacts
+  heading: "h3" | "h4"
+}) {
+  const { locale } = useWikiContext()
+  const text = useWikiText()
+  const entity = facts.entities.get(`spell:${spell.id}`)
+  return (
+    <div className="wiki-usual-lines">
+      <div className="wiki-usual-head">
+        <Heading className="wiki-usual-name">{text(...BUILD_PART_NAMES.spell)}</Heading>
+        {spell.instead.length > 0 && (
+          <span className="wiki-usual-beside" aria-hidden="true">
+            {text("Thay bằng", "Replaced by")}
+          </span>
+        )}
+      </div>
+      <div className="wiki-usual-line">
+        <div className="wiki-usual-talent">
+          <Piece kind="spell" id={spell.id} facts={facts} />
+          <span className="wiki-usual-gives">{entity && referenceTranslation(entity, locale)?.name}</span>
+          <Share players={spell.players} of={of} />
+        </div>
+        {spell.instead.length > 0 && <Others kind="spell" choices={spell.instead} of={of} facts={facts} />}
+      </div>
     </div>
   )
 }
@@ -202,8 +248,8 @@ function UsualArcana({
   const instead = text("Thay bằng", "Replaced by")
   const varies = colors.some((usual) => usual.instead.length > 0)
   return (
-    <div className="wiki-usual-arcana">
-      <div className="wiki-usual-arcana-head">
+    <div className="wiki-usual-lines wiki-usual-arcana">
+      <div className="wiki-usual-head">
         <Heading className="wiki-usual-name">{text(...BUILD_PART_NAMES.arcana)}</Heading>
         {note}
         <UsualRing stones={colors.flatMap((entry) => entry.stones)} facts={facts} />
@@ -215,7 +261,11 @@ function UsualArcana({
       </div>
       <ol>
         {colors.map((usual) => (
-          <li key={usual.color} aria-label={COLOR_NAMES[usual.color] && text(...COLOR_NAMES[usual.color]!)}>
+          <li
+            key={usual.color}
+            className="wiki-usual-line"
+            aria-label={COLOR_NAMES[usual.color] && text(...COLOR_NAMES[usual.color]!)}
+          >
             <StoneSet mix={usual} of={of} facts={facts} />
             {usual.instead.length > 0 && (
               <div className="wiki-usual-mixes" role="group" aria-label={instead}>
@@ -299,18 +349,16 @@ function UsualParts({
 }) {
   const text = useWikiText()
   const same = { of: build.players, facts, heading }
-  const set: RowPart = {
-    name: text(...BUILD_PART_NAMES.enchantments),
-    kind: "enchantment",
-    pieces: build.enchantments,
-  }
-  const talent: RowPart[] = build.spell
-    ? [{ name: text(...BUILD_PART_NAMES.spell), kind: "spell", pieces: [build.spell] }]
-    : []
   return (
     <>
-      <UsualRow parts={[{ name: text("Trang bị", "Items"), kind: "item", pieces: build.items }]} {...same} />
-      <UsualRow parts={[set, ...talent]} {...same} />
+      <UsualRow name={text("Trang bị", "Items")} kind="item" pieces={build.items} {...same} />
+      <UsualRow
+        name={text(...BUILD_PART_NAMES.enchantments)}
+        kind="enchantment"
+        pieces={build.enchantments}
+        {...same}
+      />
+      {build.spell && <UsualTalent spell={build.spell} {...same} />}
       {arcana && build.arcana.length > 0 && <UsualArcana colors={build.arcana} {...same} />}
     </>
   )

@@ -116,8 +116,10 @@ lên”** (`frontend/apps/aov-wiki/src/lib/usual-build.ts`, dùng cho trang tư�
   một dù lệch một hai viên, hiện tỷ lệ chia phổ biến nhất (ví dụ ×6 và ×4). Mỗi viên ghi kèm chỉ số, vì nhiều viên cùng màu có
   hình giống nhau. Phụ trợ là cái nhiều người mang nhất.
 - Mọi phần chỉ ghi **chỗ khác**, không chép lại cả bộ và không ghi riêng từng khu vực. Mỗi cách chơi một thẻ, trong thẻ
-  không lồng thêm ô: sáu món một hàng, năm viên phù hiệu và phụ trợ một hàng thẳng cột với sáu món; dưới một vạch là “Thay
-  bằng”, món thay nhỏ hơn và nằm thẳng dưới món nó thay. Ngọc mỗi màu một dòng, bên phải là các cách lắp khác.
+  không lồng thêm ô: sáu món một hàng, phù hiệu một hàng thẳng cột với sáu món, ba viên chính cách hai viên phụ một cột
+  trống; dưới một vạch là “Thay bằng”, món thay nhỏ hơn và nằm thẳng dưới món nó thay. Phụ trợ là một phần riêng, không
+  đứng chung hàng với phù hiệu vì dễ hiểu lầm là cùng một bộ. Phụ trợ một dòng, ngọc mỗi màu một dòng, bên phải là cái
+  người khác dùng.
 
 Thử trên 168 cách chơi của 130 tướng (24/12/2026): 160 bộ cộng ra trùng ít nhất 5 trên 6 món với một bộ có người lên thật,
 mọi chỗ cộng đúng 100%, mọi bộ đều hợp luật.
