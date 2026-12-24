@@ -113,4 +113,5 @@ test("the set-up line tells a tier from points, a pinned one and an expected one
   assert.equal(tierSummary(pinned, assessment), "Hạng A, ghim: Giải đầu tiên")
   assert.equal(tierSummary(content), "Hạng C dự kiến")
   assert.equal(tierSummary({ ...content, tier: undefined }), "Chưa xếp hạng")
+  assert.equal(tierSummary({ ...content, tier: "UNKNOWN", competitionType: "SOLO" }), "Solo 1v1, không xếp hạng")
 })

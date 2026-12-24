@@ -123,9 +123,14 @@ test("a new part starts two tiers below its main event, and matches for show at 
   assert.equal(withSource(part, source, NOW).values.tier, "B")
   assert.equal(withSource(part, { ...source, competitionType: "QUALIFIER", tier: "D" }, NOW).values.tier, "D")
   assert.equal(changeField(part, "competitionType", "SHOWMATCH", NOW).values.tier, "D")
-  assert.equal(changeField(part, "competitionType", "SOLO", NOW).values.tier, "D")
   const chosen = changeField(part, "tier", "C", NOW)
   assert.equal(changeField(chosen, "competitionType", "SHOWMATCH", NOW).values.tier, "C")
+})
+
+test("a contest of single players is created without a tier, which another kind gets back", () => {
+  const part = changeField(newForm(partDefaults("main", { ...source, tier: "S" }), NOW), "competitionType", "SOLO", NOW)
+  assert.equal("tier" in createContent(part.values), false)
+  assert.equal(createContent(changeField(part, "competitionType", "CUP", NOW).values).tier, "B")
 })
 
 test("a part is not created while its name still ends where its own name belongs", () => {

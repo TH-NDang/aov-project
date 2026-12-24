@@ -79,7 +79,7 @@ public final class TierScoring {
     ) {
     }
 
-    /** One that has not begun or has no teams yet gets no score. */
+    /** One that has not begun, has no teams yet or is a contest of single players gets no score. */
     public static Result of(List<RatedEvent> events, RecordedGames games,
             Map<LocalDate, Map<String, BigDecimal>> unitsPerUsd, LocalDate today) {
         var scoring = new TierScoring(events, games, unitsPerUsd, today);
@@ -152,7 +152,7 @@ public final class TierScoring {
 
     private EventRole role(RatedEvent event, int abroad) {
         if (event.show()) {
-            return event.solo() ? EventRole.SOLO : EventRole.SHOW;
+            return EventRole.SHOW;
         }
         if (event.international()) {
             return EventRole.INTERNATIONAL;

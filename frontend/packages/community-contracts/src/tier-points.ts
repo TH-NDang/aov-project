@@ -13,7 +13,6 @@ export type EventRole =
   | "QUALIFIER"
   | "PART"
   | "SHOW"
-  | "SOLO"
 /** `points` of at most `most`; null while nothing is known of it, and then the other criteria weigh more. */
 export type TierPart = { criterion: TierCriterion; points?: number | null; most: number }
 /** What the points were read from; `abroad` counts the teams at an international event within a year. */
@@ -35,6 +34,8 @@ export type TierFacts = {
   matches: number
   played: number
 }
+/** Whether tournaments of this kind stand in a tier. A contest of single players does not: tiers go to events of teams. */
+export const hasTier = (type: string | null | undefined) => type !== "SOLO"
 export type TierScore = { tier: TournamentTier; points: number; parts: TierPart[]; facts: TierFacts }
 /** The points of a tournament now; `previousTier` is the tier they gave before `changedAt`, absent while it never moved. */
 export type TierAssessment = { score: TierScore; previousTier?: TournamentTier | null; changedAt: string }
@@ -99,7 +100,6 @@ const ROLES: Record<EventRole, readonly [string, string]> = {
   QUALIFIER: ["Vòng loại", "Qualifier"],
   PART: ["Giải phụ", "Side event"],
   SHOW: ["Giao hữu, biểu diễn: luôn hạng D", "Friendly or show match: always D-Tier"],
-  SOLO: ["Solo 1v1: luôn hạng D", "1v1 contest: always D-Tier"],
 }
 const RULES: Record<DraftRule, readonly [string, string]> = {
   GLOBAL: ["Cấm chọn toàn cục", "Global ban/pick"],

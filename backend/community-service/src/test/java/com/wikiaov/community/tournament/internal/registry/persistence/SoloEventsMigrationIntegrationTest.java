@@ -38,25 +38,27 @@ class SoloEventsMigrationIntegrationTest {
     }
 
     @Test
-    void aContestOfSinglePlayersTakesItsKind() throws SQLException {
-        assertThat(draft("solo")).isEqualTo("SOLO:1");
-        assertThat(copy("solo")).isEqualTo("SOLO:kept");
-        assertThat(draft("solo-draft")).isEqualTo("SOLO:1");
+    void aContestOfSinglePlayersTakesItsKindAndHasNoTier() throws SQLException {
+        assertThat(draft("solo")).isEqualTo("SOLO:UNKNOWN:f:1");
+        assertThat(copy("solo")).isEqualTo("SOLO:UNKNOWN:f:kept");
+        assertThat(draft("solo-draft")).isEqualTo("SOLO:UNKNOWN:f:1");
     }
 
     @Test
     void aPartForTeamsStays() throws SQLException {
-        assertThat(draft("wildcard")).isEqualTo("QUALIFIER:0");
-        assertThat(copy("wildcard")).isEqualTo("QUALIFIER:kept");
+        assertThat(draft("wildcard")).isEqualTo("QUALIFIER:C:t:0");
+        assertThat(copy("wildcard")).isEqualTo("QUALIFIER:C:t:kept");
     }
 
     private static String draft(String code) throws SQLException {
-        return value("SELECT concat_ws(':', content->>'competitionType', version) FROM tournament.tournament "
-                + "WHERE code='" + code + "'");
+        return value("SELECT concat_ws(':', content->>'competitionType', content->>'tier', "
+                + "jsonb_exists(content, 'tierPin'), version) FROM tournament.tournament WHERE code='" + code + "'");
     }
 
     private static String copy(String code) throws SQLException {
         return value("SELECT concat_ws(':', plan.published_snapshot#>>'{tournament,competitionType}', "
+                + "plan.published_snapshot#>>'{tournament,tier}', "
+                + "jsonb_exists(plan.published_snapshot->'tournament', 'tierPin'), "
                 + "plan.published_snapshot->>'teams') FROM tournament.competition_plan plan "
                 + "JOIN tournament.tournament event ON event.id = plan.id WHERE event.code='" + code + "'");
     }
@@ -65,14 +67,18 @@ class SoloEventsMigrationIntegrationTest {
         var id = UUID.randomUUID();
         execute("INSERT INTO tournament.tournament (id,version,code,name,content,created_at,updated_at,edited_by) "
                 + "VALUES ('" + id + "',0,'" + code + "','" + name + "','{\"code\":\"" + code + "\",\"name\":\"" + name
-                + "\",\"competitionType\":\"" + type + "\"}',now(),now(),'import')");
+                + "\"," + kind(type) + "}',now(),now(),'import')");
         return id;
     }
 
     private static void published(UUID id, String type) throws SQLException {
         execute("INSERT INTO tournament.competition_plan (id,version,content,published_snapshot,published_at,"
-                + "updated_at,edited_by) VALUES ('" + id + "',0,'{}','{\"tournament\":{\"competitionType\":\"" + type
-                + "\"},\"teams\":\"kept\"}',now(),now(),'import')");
+                + "updated_at,edited_by) VALUES ('" + id + "',0,'{}','{\"tournament\":{" + kind(type)
+                + "},\"teams\":\"kept\"}',now(),now(),'import')");
+    }
+
+    private static String kind(String type) {
+        return "\"competitionType\":\"" + type + "\",\"tier\":\"C\",\"tierPin\":{\"tier\":\"C\",\"reason\":\"r\"}";
     }
 
     private static Flyway flyway(String target) {

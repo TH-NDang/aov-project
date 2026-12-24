@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from "react"
 import type { CompetitionStage, DocumentView, TournamentContent } from "@aov/community-contracts"
+import { hasTier } from "@aov/community-contracts/tier-points"
 import {
   Building2,
   CalendarDays,
@@ -103,7 +104,7 @@ export function SetupStep({
           <SetupRow
             icon={Medal}
             title="Hạng giải"
-            onOpen={record ? () => open("tier") : undefined}
+            onOpen={record && hasTier(record.content.competitionType) ? () => open("tier") : undefined}
             summary={tierSummary(record?.content ?? tournament, entry.tierAssessment)}
           />
           <SetupRow

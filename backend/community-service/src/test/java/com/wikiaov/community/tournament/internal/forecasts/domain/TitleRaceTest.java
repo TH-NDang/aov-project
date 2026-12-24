@@ -137,8 +137,8 @@ class TitleRaceTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = CompetitionType.class, names = {"QUALIFIER", "SHOWMATCH"})
-    void nobodyWinsTheTitleOfAQualifierOrAShow(CompetitionType other) {
+    @EnumSource(value = CompetitionType.class, names = {"QUALIFIER", "SHOWMATCH", "SOLO"})
+    void nobodyWinsATeamTitleElsewhere(CompetitionType other) {
         bracket();
         type = other;
 

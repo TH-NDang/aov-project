@@ -1958,6 +1958,8 @@ Hạng của một giải đã công bố là kết quả của điểm, chấm 
   UNKNOWN thì bị từ chối. Người đọc thấy ghim sau khi giải được công bố lại.
 - **`CANCELLED`** là trạng thái của giải bị hủy, trước hay giữa chừng. Kết quả đã đấu được giữ, trang không nêu nhà vô địch, thứ
   tự danh sách coi như giải đã xong. Điểm nhân với số trận đã đấu trên số trận dự kiến.
+- **Giải solo 1v1** (loại giải `SOLO`) không có hạng: máy chủ luôn trả `tier` là `UNKNOWN`, bỏ `tierPin` và không chấm điểm. V061
+  đặt loại này cho các giải 1v1 đã nhập. Máy dự đoán (ADR-077) cũng không học từ chúng.
 - **Video tính là còn** khi link trỏ tới YouTube, Facebook, Twitch hoặc TikTok; trang Liquipedia ở `sourceUrl` không phải video.
   Trận có video cả trận thì mọi ván của nó tính là còn, không có thì đếm ván có video riêng.
 - **`tierAssessment`** ở `GET /competitions/{id}` và `/admin/competitions/{id}`: `score {tier, points, parts [{criterion, points?,

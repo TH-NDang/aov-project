@@ -6,6 +6,7 @@ import {
   cancelledReading,
   criterionName,
   criterionReading,
+  hasTier,
   TIER_FLOORS,
   type TierScore,
 } from "@aov/community-contracts/tier-points"
@@ -33,7 +34,11 @@ const vietnamese = (text: string) => text
 const pointsText = ({ points }: TierScore) => `${formatNumber(points)} trên 100 điểm`
 
 /** How the tier of a tournament stands, in the line that opens its sheet. */
-export function tierSummary({ tier = "UNKNOWN", tierPin }: TournamentContent, assessment?: TierAssessment | null) {
+export function tierSummary(
+  { tier = "UNKNOWN", tierPin, competitionType }: TournamentContent,
+  assessment?: TierAssessment | null,
+) {
+  if (!hasTier(competitionType)) return "Solo 1v1, không xếp hạng"
   if (tierPin) return `${TIER_LABELS[tierPin.tier]}, ghim: ${tierPin.reason}`
   if (assessment) return `${TIER_LABELS[tier]}, ${pointsText(assessment.score)}`
   return tier === "UNKNOWN" ? TIER_LABELS.UNKNOWN : `${TIER_LABELS[tier]} dự kiến`

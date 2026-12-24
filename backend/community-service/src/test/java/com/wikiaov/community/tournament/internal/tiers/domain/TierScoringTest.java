@@ -143,14 +143,11 @@ class TierScoringTest {
     }
 
     @Test
-    void aContestOfSinglePlayersIsAlwaysInTheLastTier() {
+    void aContestOfSinglePlayersGetsNoScore() {
         var worlds = worlds();
         var solo = league(VIETNAM).ofType(CompetitionType.SOLO).partOf(worlds);
 
-        var score = scores(worlds, solo).get(solo.id);
-
-        assertThat(score.facts().role()).isEqualTo(EventRole.SOLO);
-        assertThat(score.tier()).isEqualTo(TournamentTier.D);
+        assertThat(scores(worlds, solo)).containsKey(worlds.id).doesNotContainKey(solo.id);
     }
 
     @Test
