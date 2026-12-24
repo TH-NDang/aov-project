@@ -13,9 +13,8 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionStatus } from "../../../lib/competition-model"
 import { aheadCompetitions, circuitGroups } from "../../../lib/directory-model"
-import { championBanners } from "../../../lib/season-map"
 import { competitionCardsQuery, competitionSchedulesQuery } from "../../../lib/tournament-api"
-import { ChampionRafters } from "../components/champion-rafters"
+import { CircuitBoard } from "../components/circuit-board"
 import { CircuitSection } from "../components/circuit-section"
 import { ScheduleBar, useDirectoryFilters, useDirectorySchedule } from "../components/directory-filters"
 import { RegionChips } from "../../../components/region-chips"
@@ -195,14 +194,13 @@ export function CompetitionDirectory() {
 
 /**
  * What leads the directory: the events on now, the other matches in one line, the events that start next, then the
- * main circuits with their champions and the way to every season.
+ * main circuits with the champions of their seasons and the way to every one.
  */
 function DirectoryLead({ items }: { items: CompetitionView[] }) {
   const { text } = useStreamLocale()
   const ahead = useMemo(() => aheadCompetitions(items), [items])
   const on = useMemo(() => ahead.filter((entry) => competitionStatus(entry.content) === "ONGOING"), [ahead])
   const coming = ahead.filter((entry) => !on.includes(entry))
-  const banners = useMemo(() => championBanners(items), [items])
   return (
     <>
       {on.length > 0 && (
@@ -228,7 +226,7 @@ function DirectoryLead({ items }: { items: CompetitionView[] }) {
           </div>
         </section>
       )}
-      <ChampionRafters banners={banners} all="/competitions?tab=seasons" />
+      <CircuitBoard items={items} all="/competitions?tab=seasons" />
     </>
   )
 }

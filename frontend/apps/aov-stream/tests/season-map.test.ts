@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionView } from "@aov/community-contracts"
-import { championBanners, seasonLanes, shareOfYear, topTier } from "../src/lib/season-map.ts"
+import { championBanners, circuitRows, seasonLanes, shareOfYear, topTier } from "../src/lib/season-map.ts"
 import { partName, seasonOfYear } from "../src/lib/season-name.ts"
 import { competition } from "./fixtures/competition.ts"
 
@@ -166,6 +166,77 @@ test("a circuit with no champion yet hangs a banner for the season it plays", ()
   const [banner] = championBanners([first], { now: NOW })
 
   assert.deepEqual([banner!.view.id, banner!.won, banner!.titles], ["first", false, 0])
+})
+
+test("a circuit's line has each year's champions, oldest first, and an empty place for the season on now", () => {
+  const on = competition([], {
+    id: "on",
+    tournament: { name: "on", status: "ONGOING", year: 2026, startsOn: "2026-11-20", endsOn: "2026-12-27" },
+    plan: { circuit: "Cup" },
+  })
+  const wildcard = competition([], {
+    id: "wildcard",
+    tournament: { name: "wildcard", status: "FINISHED", year: 2026, startsOn: "2026-11-10", parentTournamentId: "on" },
+    plan: { circuit: "Cup" },
+  })
+  const { years, rows } = circuitRows(
+    [
+      on,
+      wildcard,
+      season("winter", "2025-08-29", "2025-11-07", "a", { year: 2025 }),
+      season("spring", "2025-02-28", "2025-05-10", "b", { year: 2025 }),
+      season("old", "2023-08-29", "2023-11-07", "a", { year: 2023 }),
+    ],
+    { now: NOW },
+  )
+
+  assert.deepEqual(years, [2024, 2025, 2026])
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0]!.holder, "winter")
+  assert.deepEqual(
+    rows[0]!.years.map((list) => list.map(({ view, winner }) => [view.id, winner?.id ?? null])),
+    [
+      [],
+      [
+        ["spring", "b"],
+        ["winter", "a"],
+      ],
+      [["on", null]],
+    ],
+  )
+})
+
+test("a season still to come has its place while only its wildcard is on, and no circuits leave no lines", () => {
+  const wildcard = competition([], {
+    id: "wildcard",
+    tournament: { name: "wildcard", status: "ONGOING", year: 2026, startsOn: "2026-11-20", parentTournamentId: "main" },
+    plan: { circuit: "Cup" },
+  })
+  const main = competition([], {
+    id: "main",
+    tournament: { name: "main", status: "UPCOMING", year: 2026, startsOn: "2026-12-03" },
+    plan: { circuit: "Cup" },
+  })
+  const { rows } = circuitRows([main, wildcard], { now: NOW })
+
+  assert.deepEqual([rows[0]!.holder, rows[0]!.years.at(-1)!.map(({ view }) => view.id)], [null, ["main"]])
+  assert.deepEqual(circuitRows([], { now: NOW }).rows, [])
+})
+
+test("a season of next year opens no column of its own yet", () => {
+  const spring = competition([], {
+    id: "spring",
+    tournament: { name: "spring", status: "UPCOMING", year: 2027, startsOn: "2027-02-27" },
+    plan: { circuit: "Cup" },
+  })
+  const { years, rows } = circuitRows([season("winter", "2026-08-29", "2026-11-07"), spring], { now: NOW })
+
+  assert.deepEqual(years, [2024, 2025, 2026])
+  assert.deepEqual(
+    rows[0]!.years.map((list) => list.length),
+    [0, 0, 1],
+  )
+  assert.deepEqual(circuitRows([spring], { now: NOW }).rows, [])
 })
 
 test("on a page of one year a season loses the year and the marks around it", () => {
