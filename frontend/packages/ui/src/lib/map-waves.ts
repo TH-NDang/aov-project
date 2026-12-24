@@ -39,9 +39,6 @@ const MUSTER = 2
 const GAP = 1.7
 const REACH = 0.9
 
-/** How far before a base the soldiers that break into it are held, in percent of the map. */
-const BEFORE_BASE = 7
-
 /** How far off a lane its towers may stand, in percent of the map. */
 const BESIDE = 5
 
@@ -202,11 +199,15 @@ export function walked(from: number, to: number) {
   }, 0)
 }
 
-/** Where the two sides meet in a lane, in percent of the map from its blue end, and which side holds the other down. */
+/**
+ * Where the two sides meet in a lane, in percent of the map from its blue end, and which side holds the other down: the
+ * strongest soldiers push up to where the last tower stood (seen in training mode, 23/12/2026).
+ */
 export function frontOf(lane: WaveLane, fallen: ReadonlySet<string>): { at: number; ahead: Side | null } {
   const [blue, red] = [opened(lane, "RED", fallen), opened(lane, "BLUE", fallen)]
-  if (blue === red) return { at: lane.length / 2, ahead: null }
-  return blue ? { at: lane.length - BEFORE_BASE, ahead: "BLUE" } : { at: BEFORE_BASE, ahead: "RED" }
+  const last = blue ? lane.towers.RED.at(-1) : lane.towers.BLUE.at(-1)
+  if (blue === red || !last) return { at: lane.length / 2, ahead: null }
+  return { at: last.at, ahead: blue ? "BLUE" : "RED" }
 }
 
 export interface Soldier {
@@ -286,7 +287,7 @@ export function soldiersAt(
 /** Where the soldiers of a lane meet, as a point of the map. */
 export interface Meeting extends MapPoint {
   lane: WaveLane
-  /** The side that holds the other down before its base, or null when neither does. */
+  /** The side that holds the other down at its last tower, or null when neither does. */
   ahead: Side | null
 }
 

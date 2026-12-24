@@ -156,11 +156,11 @@ test("two even sides meet half way down the lane", () => {
   assert.deepEqual([first.x, first.y], [4, 4])
 })
 
-test("a side with super minions holds the other before its base, unless both have them", () => {
+test("a side with super minions holds the other where its last tower stood, unless both have them", () => {
   const lost = lanesLost(lanes, "RED", 3)
   const { at, ahead } = frontOf(mid, lost)
   assert.equal(ahead, "BLUE")
-  assert.ok(at > mid.length * 0.85)
+  assert.equal(at, mid.towers.RED.at(-1).at)
   assert.equal(frontOf(mid, new Set([...lost, ...lanesLost(lanes, "BLUE", 3)])).ahead, null)
 })
 
