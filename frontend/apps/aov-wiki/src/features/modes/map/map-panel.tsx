@@ -14,6 +14,7 @@ export function PanelButton({
   name,
   word,
   tip,
+  beta,
   on,
   open,
   actions,
@@ -25,6 +26,8 @@ export function PanelButton({
   word: string | null
   /** Says the name to a pointer that rests on it, where resting opens nothing. */
   tip?: boolean
+  /** Marks what is still being tried out. */
+  beta?: boolean
   on: boolean
   open: boolean
   /** What opens the panel. */
@@ -37,13 +40,18 @@ export function PanelButton({
         className="wiki-map-panel-open"
         data-on={on || undefined}
         data-bare={word == null || undefined}
-        aria-label={name}
+        aria-label={beta ? `${name} (Beta)` : name}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         {...actions}
       >
         {icon}
-        {word}
+        {(word || beta) && (
+          <span>
+            {word}
+            {beta && <small>Beta</small>}
+          </span>
+        )}
       </button>
     </WikiTip>
   )
@@ -53,6 +61,7 @@ export function PanelButton({
 export function MapPanel({
   id,
   title,
+  beta,
   changed,
   onReset,
   onClose,
@@ -60,6 +69,8 @@ export function MapPanel({
 }: {
   id: string
   title: string
+  /** For what is still being tried out: what a reader should not take for certain. */
+  beta?: string
   /** Whether there is something to take back. */
   changed?: boolean
   /** For a panel whose content the reader changes. */
@@ -72,7 +83,16 @@ export function MapPanel({
   return (
     <section className="wiki-map-panel" id={id} aria-labelledby={panelTitle(id)}>
       <header data-grip>
-        <h2 id={panelTitle(id)}>{title}</h2>
+        <div>
+          <h2 id={panelTitle(id)}>{title}</h2>
+          {beta && (
+            <WikiTip title={text("Tính năng thử nghiệm", "Experimental feature")} line={beta} press>
+              <button type="button" className="wiki-map-panel-beta">
+                Beta
+              </button>
+            </WikiTip>
+          )}
+        </div>
         {onReset && (
           <button type="button" className="wiki-map-panel-reset" disabled={!changed} onClick={onReset}>
             {text("Làm lại", "Reset")}

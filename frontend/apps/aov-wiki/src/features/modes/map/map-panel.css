@@ -21,6 +21,8 @@
   height: 20px;
 }
 .wiki-map-panel-open[data-bare] {
+  flex-direction: column;
+  gap: 0;
   justify-content: center;
   width: 44px;
   height: 44px;
@@ -29,6 +31,16 @@
 .wiki-map-panel-open[data-bare] :is(img, svg) {
   width: 26px;
   height: 26px;
+}
+.wiki-map-panel-open > span {
+  display: grid;
+  line-height: 16px;
+}
+.wiki-map-panel-open small {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+  color: var(--aov-muted);
 }
 .wiki-map-panel-open:hover {
   background: color-mix(in srgb, var(--aov-text) 10%, var(--aov-raised));
@@ -77,9 +89,14 @@
   touch-action: var(--map-details-touch, auto);
   user-select: none;
 }
+.wiki-map-panel > header > div {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+}
 .wiki-map-panel > header h2 {
   font: var(--wiki-type-entry);
-  flex: 1;
   margin: 0;
 }
 .wiki-map-panel > header button {
@@ -96,6 +113,15 @@
 .wiki-map-panel > header button:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 1px;
+}
+/* Dashed like all that is not certain on this page. */
+.wiki-map-panel > header .wiki-map-panel-beta {
+  min-height: 24px;
+  padding: 0 7px;
+  border: 1px dashed var(--aov-line-strong);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--aov-text-soft);
 }
 .wiki-map-panel-reset {
   font: var(--wiki-type-category);

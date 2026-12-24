@@ -42,6 +42,7 @@ export function WavesButton({
       icon={soldier && <ObjectIcon object={soldier} images={images} size={short ? 26 : 20} />}
       name={text("Tình huống lính", "Minion waves")}
       word={short ? null : text("Lính", "Waves")}
+      beta
       on={changed}
       open={open}
       actions={actions}
@@ -78,6 +79,10 @@ export function MapWaves({
     <MapPanel
       id={WAVES_ID}
       title={text("Tình huống lính", "Minion waves")}
+      beta={text(
+        "Cách lính đi và giao nhau còn sai sót so với trong trận.",
+        "How the minions walk and fight still differs from a real match.",
+      )}
       changed={changed}
       onReset={reset}
       onClose={onClose}
