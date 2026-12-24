@@ -105,7 +105,7 @@ const kindOf = ({ code }: Walker) => KINDS[code] ?? PLAIN
 
 /** Brings a lane forward by a moment too short for anybody to walk past an enemy. */
 function advance(state: LaneState, lane: WaveLane, field: Battlefield, by: number) {
-  const pace = (walked(state.time, state.time + by) * lane.length) / 2
+  const pace = walked(lane, state.time, state.time + by)
   const clearer = field.clearers.get(lane.lane.code)
   const front = { BLUE: state.BLUE.find(lives)?.at ?? 0, RED: state.RED.find(lives)?.at ?? 0 }
   const hurt: (() => void)[] = []
@@ -159,7 +159,7 @@ function muster(state: LaneState, lane: WaveLane, field: Battlefield, starts: re
             id: `${lane.lane.code}.${side}.${start}.${index}`,
             code,
             index,
-            at: (walked(start + MUSTER, state.time) * lane.length) / 2 - index * GAP,
+            at: walked(lane, start + MUSTER, state.time) - index * GAP,
             left: (KINDS[code] ?? PLAIN).bears,
             fell: 0,
             fighting: false,

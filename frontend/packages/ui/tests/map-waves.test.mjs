@@ -157,7 +157,25 @@ test("the stretch where soldiers can meet grows with every tower that falls", ()
 })
 
 test("a wave walks as far in two parts as in one, across the times it gets faster", () => {
-  assert.ok(Math.abs(walked(200, 500) - walked(200, 300) - walked(300, 500)) < 1e-9)
+  assert.ok(Math.abs(walked(mid, 200, 500) - walked(mid, 200, 300) - walked(mid, 300, 500)) < 1e-9)
+})
+
+test("the soldiers of the middle lane take less time to its middle than those of a side lane, above all from minute 12", () => {
+  const half = (lane, seconds) => lane.length / 2 / walked(lane, seconds, seconds + 1)
+  assert.ok(half(mid, 600) < half(top, 600))
+  assert.ok(half(top, 780) - half(mid, 780) > half(top, 600) - half(mid, 600))
+})
+
+test("before the last tower of a long lane a wave meets the enemy's next one, unless its soldiers are fast", () => {
+  const long = {
+    ...top,
+    middle: true,
+    towers: { ...top.towers, RED: [{ ...top.towers.RED[0], at: top.length * 0.92 }] },
+  }
+  const front = (lane, seconds) => frontOf(lane, standing, new Map([["top", "BLUE"]]), seconds)
+  assert.ok(front(long, 600).short && front(long, 600).at < long.length * 0.9)
+  assert.ok(!front(long, 780).short && front(long, 780).at === long.length * 0.92)
+  assert.ok(front({ ...long, middle: false }, 780).short)
 })
 
 test("a thing stands from its first second until it leaves for good, and an eye once its side has lost the front tower of the middle", () => {

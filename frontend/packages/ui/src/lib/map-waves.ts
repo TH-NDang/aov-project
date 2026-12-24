@@ -22,16 +22,19 @@ export const SUPER = "linh-sieu-cap"
 export const GRAND = "linh-sieu-cap-cuong-hoa"
 
 /**
- * How long a wave takes from its base to the middle of its lane, from each time of the match on, in seconds. It is the
- * same for every lane, so the soldiers of the longer side lanes walk faster (read from the minimap of two AIC 2026
- * games, 24/12/2026; the game's own text also names minute 4, when nothing changed).
+ * How long a wave takes from its base to the middle of a side lane and of the middle lane, from each time of the match
+ * on, in seconds. Both sides walk alike, and those of the middle lane get ahead from minute 12 (fitted to every wave of
+ * four matches in training mode, 24/12/2026; two AIC 2026 games lie within it).
  */
-const HALF_WAY: readonly (readonly [from: number, seconds: number])[] = [
-  [0, 21.4],
-  [480, 19.5],
-  [720, 18.2],
-  [900, 16.8],
+const HALF_WAY: readonly (readonly [from: number, side: number, middle: number])[] = [
+  [0, 21.9, 21.2],
+  [480, 19.9, 19.3],
+  [720, 19.1, 17.1],
+  [900, 17.5, 16.2],
 ]
+
+/** Since which time of the match soldiers walk as fast as they do at another. */
+export const paceSince = (seconds: number) => HALF_WAY.filter(([from]) => from <= seconds).at(-1)?.[0] ?? 0
 
 /** How long after its time a wave steps onto the lane, in seconds. */
 export const MUSTER = 2
@@ -227,11 +230,12 @@ const FIGHTS = 26
 export const steadyTime = (content: Pick<MapContent, "objects">, seconds: number) =>
   (departures(content, seconds, 1)[0] ?? 0) + FIGHTS
 
-/** How far a wave walks between two times of the match, as a share of half its lane. */
-export function walked(from: number, to: number) {
-  return HALF_WAY.reduce((sum, [start, seconds], index) => {
+/** How far a wave walks down a lane between two times of the match, in percent of the map. */
+export function walked({ length, middle }: Pick<WaveLane, "length" | "middle">, from: number, to: number) {
+  return HALF_WAY.reduce((sum, [start, side, mid], index) => {
     const end = HALF_WAY[index + 1]?.[0] ?? Infinity
-    return sum + Math.max(0, Math.min(to, end) - Math.max(from, start)) / seconds
+    const time = Math.max(0, Math.min(to, end) - Math.max(from, start))
+    return sum + (time / (middle ? mid : side)) * (length / 2)
   }, 0)
 }
 
@@ -242,14 +246,28 @@ export function walked(from: number, to: number) {
 export type Clearers = ReadonlyMap<string, Side>
 const NOBODY: Clearers = new Map()
 
+/** How long after a wave the next one sets out, in seconds, once towers fall. */
+const BETWEEN = 30
+
+/**
+ * How far a wave comes before the enemy's next one meets it, in percent of the map from its own base. The faster the
+ * soldiers of a lane, the nearer to the enemy's base that is.
+ */
+export function untilNext(lane: Pick<WaveLane, "length" | "middle">, seconds: number) {
+  const pace = walked(lane, seconds, seconds + 1)
+  return Math.min(lane.length, (lane.length + pace * BETWEEN) / 2)
+}
+
 /** Where the soldiers of a lane meet. */
 export interface Front {
   /** In percent of the map from the blue end of the lane. */
   at: number
   /** The side that holds the other down, or null when neither does. */
   ahead: Side | null
-  /** The tower they meet at, or null in the middle of the lane and at a base. */
+  /** The tower they come up to, or null in the middle of the lane and at a base. */
   tower: LaneTower | null
+  /** Whether the enemy's next wave stops them on the way to it. */
+  short?: boolean
 }
 
 /**
@@ -262,13 +280,22 @@ export function farthest(lane: WaveLane, side: Side, fallen: ReadonlySet<string>
 }
 
 /**
- * Where the two sides meet in a lane. A wave whose enemies are cleared walks on until something stops it, so the next
- * ones meet there: the more towers have fallen, the further that is. Where nobody clears, even waves meet in the middle
- * and the strongest soldiers push up to where the last tower stood (seen in training mode, 23/12/2026).
+ * Where the two sides meet in a lane at a time of the match. A wave whose enemies are cleared walks on until a tower
+ * stops it or, before that, the enemy's next wave, so the more towers have fallen, the further that is: with only the inner one
+ * left, the fast soldiers of the middle lane meet right at it from minute 12 on, those of a side lane before it. Where
+ * nobody clears, even waves meet in the middle and the strongest soldiers push up to where the last tower stood (seen in
+ * training mode, 23/12/2026).
  */
-export function frontOf(lane: WaveLane, fallen: ReadonlySet<string>, clearers = NOBODY): Front {
+export function frontOf(lane: WaveLane, fallen: ReadonlySet<string>, clearers = NOBODY, seconds = 0): Front {
   const clearer = clearers.get(lane.lane.code)
-  if (clearer) return farthest(lane, clearer, fallen)
+  if (clearer) {
+    const goal = farthest(lane, clearer, fallen)
+    if (!goal.tower) return goal
+    const met = untilNext(lane, seconds)
+    const place = clearer === "BLUE" ? met : lane.length - met
+    const short = clearer === "BLUE" ? place < goal.at : place > goal.at
+    return short ? { ...goal, at: place, short } : goal
+  }
   const [blue, red] = [opened(lane, "RED", fallen), opened(lane, "BLUE", fallen)]
   const last = blue ? lane.towers.RED.at(-1) : lane.towers.BLUE.at(-1)
   if (blue === red || !last) return { at: lane.length / 2, ahead: null, tower: null }
@@ -283,16 +310,22 @@ export interface Meeting extends MapPoint, Omit<Front, "at"> {
 }
 
 /** The meeting place of every lane once the waves have settled. */
-export const meetings = (lanes: readonly WaveLane[], fallen: ReadonlySet<string>, clearers = NOBODY): Meeting[] =>
+export const meetings = (
+  lanes: readonly WaveLane[],
+  fallen: ReadonlySet<string>,
+  clearers = NOBODY,
+  seconds = 0,
+): Meeting[] =>
   lanes.map((lane) => {
-    const { at, ...front } = frontOf(lane, fallen, clearers)
+    const { at, ...front } = frontOf(lane, fallen, clearers, seconds)
     const covered = guards([lane], fallen).some(({ covers: [from, to] }) => at >= from && at <= to)
     return { lane, covered, ...front, ...alongPath(lane.lane.path, at / lane.length) }
   })
 
 /** The stretch of a lane on which its soldiers can meet, whoever clears them: a line between the two farthest places. */
-export function contested(lane: WaveLane, fallen: ReadonlySet<string>): MapPoint[] {
-  const [from, to] = [farthest(lane, "RED", fallen).at, farthest(lane, "BLUE", fallen).at]
+export function contested(lane: WaveLane, fallen: ReadonlySet<string>, seconds = 0): MapPoint[] {
+  const cleared = (side: Side) => frontOf(lane, fallen, new Map([[lane.lane.code, side]]), seconds).at
+  const [from, to] = [cleared("RED"), cleared("BLUE")]
   const steps = Math.max(1, Math.round((to - from) / 2))
   return Array.from({ length: steps + 1 }, (_, step) =>
     alongPath(lane.lane.path, (from + ((to - from) * step) / steps) / lane.length),
