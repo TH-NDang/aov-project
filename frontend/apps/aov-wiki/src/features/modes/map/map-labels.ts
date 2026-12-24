@@ -32,6 +32,9 @@ const OFF_BOARD = 16
 /** How much a name on the ground may cost by what it covers before it stays away: a touch at a corner. */
 const GRAZE = 160
 
+/** How much better another place must be before a name leaves the one it has in a view that stands still. */
+const SETTLED = 900
+
 const NOWHERE: ReadonlyMap<string, Point> = new Map()
 
 /** Space between a marker and its name. */
@@ -45,7 +48,7 @@ interface Candidate {
 
 /**
  * The top left corner of each name, by id. Names are placed in the given order, each over the markers and the names
- * before it. A name that had a corner in this very view stays there while nothing else has come to it. `notes` are
+ * before it. A name that had a corner in this very view stays there unless something else has come to it. `notes` are
  * words that already lie on the board.
  */
 export function placeLabels(
@@ -62,7 +65,7 @@ export function placeLabels(
     let bestCost = Infinity
     let covers = 0
     const was = before.get(label.id)
-    const stays = was ? [{ box: { ...was, width: label.width, height: label.height }, cost: -1 }] : []
+    const stays = was ? [{ box: { ...was, width: label.width, height: label.height }, cost: -SETTLED }] : []
     for (const { box, cost } of [...stays, ...candidates(label)]) {
       if (cost >= bestCost) break
       const over =
