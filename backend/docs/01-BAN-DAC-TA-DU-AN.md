@@ -2731,7 +2731,8 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   có mũi tên hai đầu và đặt con quái trên đường ấy. Dạng khác không có `patrol` riêng.
 - Hiện theo giờ (23/12/2026): công tắc “Hiện tất cả” cạnh đồng hồ trận. Tắt thì vật thể có `firstSpawn.seconds` chỉ hiện từ giờ đó,
   quái to theo quy tắc hang ở trên, lính theo mô phỏng, còn công trình và bụi cỏ luôn hiện. Mắt tinh linh (`glyph` `EYE`) của một phe
-  hiện khi trụ ngoài đường giữa của phe đó đã vỡ. Vật thể đang mở hoặc được mốc giờ nhắc tới thì luôn hiện.
+  hiện khi trụ ngoài đường giữa của phe đó đã vỡ. Vật thể đang mở hoặc được mốc giờ nhắc tới thì luôn hiện. Bật thì không hang nào
+  trống và quái có `patrol` cũng đứng trên đường đi tuần ở mọi giờ, mang tên “Boss đi tuần”; đường đó vẽ mờ khi chưa tới `seconds`.
 - Mô phỏng lính (mục “Lính”, 23/12/2026): lính của hai phe đi dọc `path` của mỗi đường. Giờ ra đợt đầu và nhịp ra lấy từ
   `linh-can-chien` và `no-cong-thanh`; trụ của một đường là các vật thể `glyph` `TOWER` đứng cạnh `path` của nó. Phá một trụ là phá luôn
   các trụ đứng trước nó. Phe có một đường mất hết trụ thì mỗi đợt của phe kia ở đường đó có 1 `linh-sieu-cap` thay chỗ nỏ hoặc pháo

@@ -42,6 +42,8 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   Sáu loại lính và trụ vỡ cũng dựng bằng mã, vẽ một lượt cho cả đám và chỉ có bóng tròn dưới chân, để điện thoại vẽ kịp.
 - **Quái và lính hiện theo giờ khi tắt “Hiện tất cả”.** Lúc chưa chọn giờ nào thì bản đồ hiện đủ mọi thứ; khi đồng hồ chạy hoặc
   mở một mốc thì công tắc tự tắt, trừ khi người đọc đã tự chọn. Trụ và quái rừng vì vậy là các hình rời, ẩn được từng con.
+  “Hiện đủ” gồm cả boss đi tuần trên sông cạnh quái trong hai hang (24/12/2026, chủ dự án yêu cầu); đường đi của nó vẽ mờ khi
+  chưa tới giờ.
 - **Người đọc đổi kiểu bằng công tắc** khi bản đồ có cả hai. Trình duyệt không vẽ được WebGL2 thì hiện bản vẽ phẳng, với
   cùng các nút, tên và thẻ.
 
