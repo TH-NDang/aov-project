@@ -194,6 +194,8 @@ export const communityApi = {
     communityRequest<FollowState>(`${personal ? "/me" : ""}/follows/${kind}/${id(entityId)}`),
   followEntity: (kind: FollowKind, entityId: string, following: boolean) =>
     communityRequest<FollowState>(`/me/follows/${kind}/${id(entityId)}`, { body: { following } }),
+  /** Everything the reader follows without a page. */
+  allEntityFollows: () => communityGetAll<FollowedEntity>("/me/follows/entities"),
   /** What the reader follows without a page, the latest first. */
   entityFollows: (page: number) =>
     communityRequest<PageSlice<FollowedEntity>>(list("/me/follows/entities", { page: String(page), size: "30" })),

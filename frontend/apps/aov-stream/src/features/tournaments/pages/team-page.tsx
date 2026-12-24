@@ -28,7 +28,7 @@ import { eventFamilies } from "../../../lib/event-families"
 import { competitionLineup } from "../../../lib/lineup-model"
 import { nameTag } from "../../../lib/name-tag"
 import { isTitleSeason, teamProfile, type TeamProfile } from "../../../lib/participant-model"
-import { peopleListPath } from "../../../lib/people-lists"
+import { TEAMS_PATH } from "../../../lib/people-lists"
 import { competitionQuery, teamCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES, LANES } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
@@ -37,7 +37,7 @@ import { FormMarks } from "../components/form-marks"
 import { MatchGlances } from "../components/match-glances"
 import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
-import "../../../components/participant-list.css"
+import "../../../components/participant-card.css"
 import { teamForm } from "../../../lib/standings-model"
 
 /** Seasons shown before the rest unfold. */
@@ -58,9 +58,7 @@ export function TeamPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? teamProfile(competitions.data, id) : null
   return (
-    <StreamShell
-      bar={<PageBar title={text("Đội tuyển", "Team")} name={profile?.team.name} up={peopleListPath("TEAM")} />}
-    >
+    <StreamShell bar={<PageBar title={text("Đội tuyển", "Team")} name={profile?.team.name} up={TEAMS_PATH} />}>
       <MatchGlances>
         <StreamHead
           title={

@@ -33,6 +33,8 @@
   line-height: 21px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+  /* Titles in capitals stack two accents, which would peek in from the line that is cut off. */
+  clip-path: inset(0 0 2px);
 }
 .ve-title > a {
   color: var(--hub-text);

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react"
-import { RegionMark } from "../../../components/region-mark"
-import { useStreamLocale } from "../../../components/stream-locale"
-import { competitionRegionName } from "../../../lib/competition-filters"
+import { RegionMark } from "./region-mark"
+import { useStreamLocale } from "./stream-locale"
+import { competitionRegionName } from "../lib/competition-filters"
 
 /** The regions of a list as chips with their flags. The row scrolls sideways and keeps the chosen region in view. */
 export function RegionChips({

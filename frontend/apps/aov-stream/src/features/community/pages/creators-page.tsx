@@ -1,49 +1,32 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
-import { personRoleLabels, type YouTubeVideo } from "@aov/community-contracts"
-import { MetaFacts } from "@aov/ui/components/meta-facts"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { foldSearchText } from "@aov/ui/lib/search-text"
-import { personRoleEnglish, regionKey, regionName, roughAgo } from "../../../components/community-ui"
+import { regionKey } from "../../../components/community-ui"
 import { PeopleKinds } from "../../../components/people-kinds"
-import { RegionMark } from "../../../components/region-mark"
 import { StreamHead } from "../../../components/stream-head"
-import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { CREATORS_PATH } from "../../../lib/people-lists"
 import { PAGE_SCOPES, pageListQuery } from "../../../lib/search-queries"
-import { VideoCorner, VideoPicture } from "../components/channel-video-card"
-import {
-  CreatorShelf,
-  creatorName as nameOf,
-  newestVideos,
-  useChannelPlayer,
-  useCreators,
-  type Creator,
-} from "../components/creator-shelf"
-import { FollowChip } from "../components/follow-chip"
-import { compactCount } from "../model/channel-model"
+import { RegionChips } from "../../../components/region-chips"
+import { CreatorCard } from "../components/creator-card"
+import { useCreators, type Creator } from "../components/use-creators"
+import { creatorName, creatorsByNewest } from "../model/creator-model"
 import "../components/community.css"
 import "./creators-page.css"
 
 /** How long the list waits for every channel before it is ordered with the ones that answered. */
 const WAIT_MS = 6000
-/** Videos on the shelf of new ones, and at most this many of one channel. */
-const SHELF = 12
-const SHELF_PER_CHANNEL = 2
 
 /**
- * The creators' YouTube channels, the fourth list of the scene's people. Every channel is read from YouTube through
- * the service, so the list shows each one's picture, subscribers and newest video, ordered by subscribers once they
- * have answered. Above it a shelf gathers the newest videos of all of them. A video plays in the channel's panel;
- * a card's name opens the creator's page. Region and name live in the URL.
+ * The creators' YouTube channels, each once with its newest video, the one that put a video out last first. Every
+ * channel is read from YouTube through the service; one with no video to show stands after them by name. Region and
+ * name live in the URL.
  */
 export function CreatorsPage() {
   const { text, languageTag } = useStreamLocale()
-  const compact = usePageLayout() === "compact"
   const [params, setParams] = useSearchParams()
   const region = params.get("region") || ""
   const name = params.get("name") || ""
@@ -53,7 +36,7 @@ export function CreatorsPage() {
     if (hasNextPage && !isFetching && !isFetchNextPageError) void fetchNextPage({ cancelRefetch: false })
   }, [hasNextPage, isFetching, isFetchNextPageError, fetchNextPage])
   const pageItems = useMemo(() => pages.data?.pages.flatMap((page) => page.items) ?? [], [pages.data])
-  const { listed, creators, answered } = useCreators(pageItems)
+  const { creators, answered } = useCreators(pageItems)
   const [waited, setWaited] = useState(false)
   useEffect(() => {
     const timer = window.setTimeout(() => setWaited(true), WAIT_MS)
@@ -62,29 +45,17 @@ export function CreatorsPage() {
   const complete = !!pages.data && !hasNextPage
   const ready = complete && (answered || waited)
 
-  const regions = useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const { page } of listed) {
-      const key = regionKey(page.content?.country)
-      if (key) counts.set(key, (counts.get(key) || 0) + 1)
-    }
-    return [...counts].sort((a, b) => b[1] - a[1])
-  }, [listed])
+  const regions = useMemo(() => busiestRegions(pageItems.map((page) => regionKey(page.content?.country))), [pageItems])
   const needle = foldSearchText(name.trim())
-  const shown = creators
-    .filter(
+  const { shown, quiet } = creatorsByNewest(
+    creators.filter(
       ({ page, channel }) =>
         (!region || regionKey(page.content?.country) === region) &&
-        (!needle || [nameOf(page), channel?.title].some((value) => value && foldSearchText(value).includes(needle))),
-    )
-    .sort(
-      (a, b) =>
-        (b.channel?.subscriberCount ?? -1) - (a.channel?.subscriberCount ?? -1) ||
-        nameOf(a.page).localeCompare(nameOf(b.page), languageTag),
-    )
-  const fresh = newestVideos(shown, SHELF, SHELF_PER_CHANNEL)
-
-  const { play, player } = useChannelPlayer()
+        (!needle ||
+          [creatorName(page), channel?.title].some((value) => value && foldSearchText(value).includes(needle))),
+    ),
+    languageTag,
+  )
   const set = (key: string, value: string) =>
     setParams(
       (current) => {
@@ -108,28 +79,19 @@ export function CreatorsPage() {
       <StreamHead
         title={text("Nhà sáng tạo — AOV Stream", "Creators — AOV Stream")}
         description={text(
-          "Các kênh YouTube Liên Quân Mobile: video mới và số người đăng ký của từng kênh.",
-          "Arena of Valor YouTube channels: each channel's newest videos and subscribers.",
+          "Các kênh YouTube Liên Quân Mobile và video mới nhất của từng kênh.",
+          "Arena of Valor YouTube channels and the newest video of each.",
         )}
       />
       <div className="cp-container nc-page">
         <header className="pp-head">
-          <PeopleKinds path={CREATORS_PATH} total={pages.data?.pages[0]?.totalElements} />
-          {complete && regions.length > 1 && (
-            <div className="hub-pills pp-chips" role="group" aria-label={text("Khu vực", "Region")}>
-              <button type="button" aria-pressed={!region} onClick={() => set("region", "")}>
-                {text("Mọi khu vực", "All regions")}
-                {compact && <small>{listed.length.toLocaleString(languageTag)}</small>}
-              </button>
-              {regions.map(([key, count]) => (
-                <button key={key} type="button" aria-pressed={region === key} onClick={() => set("region", key)}>
-                  <RegionMark code={key} size={16} />
-                  {regionName(key, languageTag)}
-                  <small>{count.toLocaleString(languageTag)}</small>
-                </button>
-              ))}
-            </div>
-          )}
+          <PeopleKinds path={CREATORS_PATH} />
+          <RegionChips
+            regions={regions}
+            value={region || "all"}
+            onChange={(value) => set("region", value === "all" ? "" : value)}
+            className="pp-chips"
+          />
         </header>
         {pages.isLoadingError ? (
           <div className="hub-state" role="alert">
@@ -139,15 +101,12 @@ export function CreatorsPage() {
             </button>
           </div>
         ) : !ready ? (
-          <div className="nc-ghost" role="status" aria-label={text("Đang đọc các kênh", "Reading the channels")}>
-            <div className="nc-shelf">
-              {Array.from({ length: 3 }, (_, at) => (
-                <span key={at} className="hub-skeleton nc-ghost-video" />
-              ))}
-            </div>
-            <div className="hub-skeleton-rows" />
+          <div className="nc-cards" role="status" aria-label={text("Đang đọc các kênh", "Reading the channels")}>
+            {Array.from({ length: 6 }, (_, at) => (
+              <span key={at} className="hub-skeleton nc-ghost" />
+            ))}
           </div>
-        ) : !shown.length ? (
+        ) : !shown.length && !quiet.length ? (
           <div className="hub-state">
             <h2>{text("Không có kênh nào khớp bộ lọc", "No channel matches the filters")}</h2>
             <button type="button" className="cp-button" onClick={() => setParams({}, { replace: true })}>
@@ -156,115 +115,44 @@ export function CreatorsPage() {
           </div>
         ) : (
           <>
-            {fresh.length > 0 && (
-              <section aria-labelledby="nc-fresh">
-                <h2 id="nc-fresh" className="nc-title">
-                  {text("Video mới", "New videos")}
-                </h2>
-                <CreatorShelf videos={fresh} onPlay={play} />
-              </section>
-            )}
-            <section aria-labelledby="nc-channels">
-              <h2 id="nc-channels" className="nc-title">
-                {text("Các kênh", "Channels")} <small>{shown.length.toLocaleString(languageTag)}</small>
-                <span className="nc-order">{text("nhiều người đăng ký trước", "most subscribers first")}</span>
-              </h2>
+            {shown.length > 0 && (
               <ul className="nc-cards">
-                {shown.map((creator) => (
-                  <CreatorCard key={creator.page.id} creator={creator} onPlay={play} />
+                {shown.map(({ creator, video }) => (
+                  <CreatorCard key={creator.page.id} creator={creator} video={video} />
                 ))}
               </ul>
-            </section>
+            )}
+            {quiet.length > 0 && <Quiet creators={quiet} />}
           </>
         )}
       </div>
-      {player}
     </StreamShell>
   )
 }
 
-/** A channel: its picture, name and subscribers, then its newest video, which plays in the channel's panel. */
-function CreatorCard({
-  creator,
-  onPlay,
-}: {
-  creator: Creator
-  onPlay: (creator: Creator, video: YouTubeVideo | null) => void
-}) {
-  const { text, languageTag } = useStreamLocale()
-  const { page, channel } = creator
-  const name = nameOf(page)
-  const roles = (page.content?.personRoles || []).filter((role) => role !== "CREATOR")
-  const newest = channel?.videos.find((video) => video.broadcast !== "UPCOMING")
-  const country = page.content?.country
+/** The channels with no video to show, which only lead to their pages. */
+function Quiet({ creators }: { creators: Creator[] }) {
+  const { text } = useStreamLocale()
   return (
-    <li className="nc-card" data-live={newest?.broadcast === "LIVE" || undefined}>
-      <div className="nc-who">
-        <StreamImage src={channel?.avatarUrl ?? page.content?.avatarUrl} name={name} className="nc-avatar" />
-        <span className="nc-name">
-          <Link to={`/pages/${page.code}`}>
-            {country && <RegionMark code={regionKey(country)} size={14} />}
-            <span>{name}</span>
-          </Link>
-          <MetaFacts
-            oneLine
-            facts={[
-              channel?.subscriberCount != null && {
-                key: "subscribers",
-                icon: <StreamIcon name="users" size={13} />,
-                value: text(
-                  `${compactCount(channel.subscriberCount, languageTag)} người đăng ký`,
-                  `${compactCount(channel.subscriberCount, languageTag)} subscribers`,
-                ),
-              },
-              roles.length > 0 && {
-                key: "roles",
-                value: roles.map((role) => text(personRoleLabels[role], personRoleEnglish[role])).join(", "),
-              },
-            ]}
-          />
-        </span>
-        <FollowChip profile={page} compact />
-      </div>
-      {newest ? (
-        <button
-          type="button"
-          className="nc-latest"
-          aria-label={text(`Phát video mới nhất: ${newest.title}`, `Play the newest video: ${newest.title}`)}
-          onClick={() => onPlay(creator, newest)}
-        >
-          <span className="nc-latest-picture">
-            <VideoPicture videoId={newest.id} sharp={false} />
-            <VideoCorner video={newest} />
-          </span>
-          <span className="nc-latest-text">
-            <span className="nc-latest-title">{newest.title}</span>
-            <MetaFacts
-              oneLine
-              facts={[
-                {
-                  key: "when",
-                  icon: <StreamIcon name="clock" size={13} />,
-                  value: roughAgo(newest.publishedAt, Date.now(), languageTag),
-                },
-                newest.viewCount != null && {
-                  key: "views",
-                  icon: <StreamIcon name="eye" size={13} />,
-                  value: compactCount(newest.viewCount, languageTag),
-                },
-              ]}
-            />
-          </span>
-        </button>
-      ) : (
-        creator.link &&
-        !channel && (
-          <a className="nc-out" href={creator.link.url} target="_blank" rel="noreferrer">
-            {text("Xem kênh trên YouTube", "See the channel on YouTube")}
-            <StreamIcon name="external" size={14} />
-          </a>
-        )
-      )}
-    </li>
+    <section className="nc-quiet" aria-labelledby="nc-quiet">
+      <h2 id="nc-quiet">{text("Chưa có video", "No videos yet")}</h2>
+      <ul>
+        {creators.map(({ page, channel }) => (
+          <li key={page.id}>
+            <Link to={`/pages/${page.code}`}>
+              <StreamImage src={channel?.avatarUrl ?? page.content?.avatarUrl} name={creatorName(page)} />
+              {creatorName(page)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
+}
+
+/** The regions of a list, the one with the most channels first. */
+function busiestRegions(keys: readonly string[]) {
+  const counts = new Map<string, number>()
+  for (const key of keys) if (key) counts.set(key, (counts.get(key) ?? 0) + 1)
+  return [...counts].sort((a, b) => b[1] - a[1]).map(([key]) => key)
 }

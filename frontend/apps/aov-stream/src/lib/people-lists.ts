@@ -1,30 +1,23 @@
-import type { CommunityProfile, CompetitionParticipant, PersonRole } from "@aov/community-contracts"
+import type { CommunityProfile, PersonRole } from "@aov/community-contracts"
 
-type Kind = CompetitionParticipant["kind"]
+/** Who plays competitions now: the teams with their players and staff, in one list. */
+export const TEAMS_PATH = "/teams"
 
-/** The three lists of who takes part in competitions, each at an address of its own. */
-export const PEOPLE_LISTS: readonly { kind: Kind; path: string; name: readonly [string, string] }[] = [
-  { kind: "TEAM", path: "/teams", name: ["Đội tuyển", "Teams"] },
-  { kind: "PLAYER", path: "/players", name: ["Tuyển thủ", "Players"] },
-  { kind: "PERSON", path: "/people", name: ["Nhân sự", "Staff"] },
-]
-export const peopleListPath = (kind: Kind) => PEOPLE_LISTS.find((list) => list.kind === kind)!.path
-
-/** The creators' YouTube channels, the fourth list of the scene's people. */
+/** The creators' YouTube channels. */
 export const CREATORS_PATH = "/creators"
 
-/** The scene's people as one main place: the creators first, then the three lists of competitions. */
+/** The scene's people as one main place: who plays, and who makes videos of the game. */
 export const PEOPLE_PLACE: readonly { path: string; name: readonly [string, string] }[] = [
+  { path: TEAMS_PATH, name: ["Đội và tuyển thủ", "Teams and players"] },
   { path: CREATORS_PATH, name: ["Nhà sáng tạo", "Creators"] },
-  ...PEOPLE_LISTS,
 ]
 export const PEOPLE_PLACE_NAME = ["Cộng đồng", "Community"] as const
-/** Whether an address is one of the place's lists or a page of their teams, players and staff. */
+/** Whether an address is one of the place's lists or the page of a team, a player or a member of staff. */
 export const inPeoplePlace = (path: string) => /^\/(teams|players|people|creators)(\/|$)/.test(path)
 
 const LAST_LIST = "aov-stream:people-list"
 
-/** The list of the place the reader opened last, so the main place opens where they left it; creators at first. */
+/** The list of the place the reader opened last, so the main place opens where they left it; the teams at first. */
 export function lastPeopleList() {
   try {
     const kept = localStorage.getItem(LAST_LIST)
@@ -62,28 +55,37 @@ export const FEED_PAGES_PATH = "/pages"
  * circuits under Tournaments and organizations on the list of pages to follow.
  */
 export function profileListPath(profile: Pick<CommunityProfile, "kind" | "content">) {
-  if (profile.kind === "TEAM" || profile.kind === "PLAYER") return peopleListPath(profile.kind)
-  if (profile.kind === "PERSON") return pageRoleOf(profile) === "CREATOR" ? CREATORS_PATH : peopleListPath("PERSON")
+  if (profile.kind === "PERSON" && pageRoleOf(profile) === "CREATOR") return CREATORS_PATH
+  if (profile.kind === "TEAM" || profile.kind === "PLAYER" || profile.kind === "PERSON") return TEAMS_PATH
   if (profile.kind === "CIRCUIT") return "/competitions"
   return FEED_PAGES_PATH
 }
 
+/** Where an old address leads now, and the words the bar's search opens with there. */
+export type OldAddress = { to: string; search?: string }
+
+/**
+ * The lists of players and of staff are gone, since each stands with their team: an address of one opens the teams of
+ * its region, and a name it looked for is searched for in the bar, which finds the players of old teams too.
+ */
+export function oldPeopleTarget(params: URLSearchParams): OldAddress {
+  const region = params.get("region")
+  const search = (params.get("q") || params.get("name") || "").trim()
+  return { to: region ? `${TEAMS_PATH}?region=${encodeURIComponent(region)}` : TEAMS_PATH, ...(search && { search }) }
+}
+
 /**
  * Where an address of the old Explore page (or of the directory before it) leads now: a search opens the bar's
- * search with its words (`search`), a kind of team, player or staff its list, creators theirs, and the rest the pages
- * to follow.
+ * search with its words, a kind of team, player or staff the teams, creators theirs, and the rest the pages to follow.
  */
-export function exploreTarget(params: URLSearchParams): { to: string; search?: string } {
+export function exploreTarget(params: URLSearchParams): OldAddress {
+  const kind = params.get("kind")
   const q = params.get("q")?.trim() || ""
-  const creators = params.get("kind") === "PERSON" && params.get("personRole") === "CREATOR"
-  const people = creators ? { path: CREATORS_PATH } : PEOPLE_LISTS.find((list) => list.kind === params.get("kind"))
-  if (people) {
-    const kept = new URLSearchParams()
+  if (kind === "PERSON" && params.get("personRole") === "CREATOR") {
     const name = q || params.get("name")
-    if (name) kept.set("name", name)
-    if (params.get("region")) kept.set("region", params.get("region")!)
-    return { to: kept.size ? `${people.path}?${kept}` : people.path }
+    return { to: name ? `${CREATORS_PATH}?${new URLSearchParams({ name })}` : CREATORS_PATH }
   }
+  if (kind === "TEAM" || kind === "PLAYER" || kind === "PERSON") return oldPeopleTarget(params)
   if (q) return { to: "/", search: q }
   return { to: FEED_PAGES_PATH }
 }

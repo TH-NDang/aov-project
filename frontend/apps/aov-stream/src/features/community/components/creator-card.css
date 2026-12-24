@@ -1,0 +1,80 @@
+/* A channel as its newest video: the picture over its words, the channel's own picture beside them. */
+.cc {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: start;
+  gap: 10px 12px;
+}
+.cc-picture {
+  position: relative;
+  display: block;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-raised);
+}
+.cc-picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cc-avatar {
+  --stream-image-size: 36px;
+  --stream-image-radius: 999px;
+}
+.cc-words {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.cc-words h2 {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  /* Titles in capitals stack two accents, which would peek in from the line that is cut off. */
+  clip-path: inset(0 0 2px);
+}
+.cc-words a:hover {
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cc-name {
+  justify-self: start;
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* As in the feed, the picture of a single column runs across the screen. */
+@media (max-width: 599.98px) {
+  .cc-picture {
+    margin-inline: calc(-1 * var(--hub-gutter));
+    border-radius: 0;
+  }
+}
+@media (max-width: 899.98px) {
+  .cc-words h2 {
+    font-size: 15px;
+    line-height: 21px;
+  }
+  /* The name is pressed with a finger. */
+  .cc-name {
+    padding-block: 4px;
+  }
+}

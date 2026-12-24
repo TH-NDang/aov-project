@@ -20,11 +20,9 @@ import { PlayerMark } from "../../../components/player-mark"
 import { Stage } from "../../../components/stage"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { bracketRoundName } from "../../../lib/bracket-model"
 import { teamStaff, type StaffEntry } from "../../../lib/crew-model"
-import { stageName } from "../../../lib/match-labels"
+import { teamEndWords } from "../../../lib/end-words"
 import type { CompetitionMatch } from "../../../lib/match-model"
-import { matchRound } from "../../../lib/match-schedule"
 import type { TeamEnd } from "../../../lib/podium"
 import { statsHref } from "../../../lib/statistics-routes"
 import { teamRecord } from "../../../lib/standings-model"
@@ -210,19 +208,9 @@ export function SquadPlace({
       </span>
     )
   if (!end) return null
-  const stage = stageName(end.stage.name)
-  const round = end.round ? bracketRoundName(end.round, languageTag) : end.out && matchRound(end.out, languageTag)
   return (
     <span className="tn-squad-place" data-end={end.ends}>
-      {end.ends === "through"
-        ? text("Đi tiếp", "Through")
-        : round
-          ? text(`Dừng ở ${round}`, `Out in ${round}`)
-          : end.rank != null
-            ? text(`Hạng ${end.rank} ở ${stage}`, `Place ${end.rank} in ${stage}`)
-            : finished
-              ? text(`Dừng ở ${stage}`, `Out in ${stage}`)
-              : text("Bị loại", "Out")}
+      {teamEndWords(end, finished, text, languageTag)}
     </span>
   )
 }

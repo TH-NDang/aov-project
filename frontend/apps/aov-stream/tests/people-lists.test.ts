@@ -1,17 +1,31 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CommunityProfile, PersonRole } from "@aov/community-contracts"
-import { exploreTarget, FEED_PAGES_PATH, inFeedPlace, pageRoleOf, profileListPath } from "../src/lib/people-lists.ts"
+import {
+  exploreTarget,
+  FEED_PAGES_PATH,
+  inFeedPlace,
+  oldPeopleTarget,
+  pageRoleOf,
+  profileListPath,
+} from "../src/lib/people-lists.ts"
 
 const at = (query: string) => exploreTarget(new URLSearchParams(query))
 const page = (kind: CommunityProfile["kind"], personRoles?: PersonRole[]) =>
   ({ kind, content: { name: "x", personRoles } }) as Pick<CommunityProfile, "kind" | "content">
 
-test("an old Explore kind of team, player or staff opens its list, keeping the name and the region", () => {
+test("an old Explore kind of team, player or staff opens the teams of its region and searches for the name", () => {
   assert.deepEqual(at("kind=TEAM"), { to: "/teams" })
-  assert.deepEqual(at("kind=PLAYER&region=VN"), { to: "/players?region=VN" })
-  assert.deepEqual(at("kind=PERSON&q=lai"), { to: "/people?name=lai" })
-  assert.deepEqual(at("kind=PLAYER&name=ANNE&region=TH"), { to: "/players?name=ANNE&region=TH" })
+  assert.deepEqual(at("kind=PLAYER&region=VN"), { to: "/teams?region=VN" })
+  assert.deepEqual(at("kind=PERSON&q=lai"), { to: "/teams", search: "lai" })
+  assert.deepEqual(at("kind=PLAYER&name=ANNE&region=TH"), { to: "/teams?region=TH", search: "ANNE" })
+})
+
+test("the old lists of players and staff open the teams, keeping the region and what was looked for", () => {
+  const old = (query: string) => oldPeopleTarget(new URLSearchParams(query))
+  assert.deepEqual(old(""), { to: "/teams" })
+  assert.deepEqual(old("region=VN&role=COACH"), { to: "/teams?region=VN" })
+  assert.deepEqual(old("name=%20nunu%20"), { to: "/teams", search: "nunu" })
 })
 
 test("an old Explore search opens the bar's search with its words, and anything else the pages to follow", () => {
@@ -35,9 +49,9 @@ test("a person's page is known by a competition role before content creation", (
 
 test("a page sits under the list of its kind: people and creators in their place, organizations with the pages to follow", () => {
   assert.equal(profileListPath(page("TEAM")), "/teams")
-  assert.equal(profileListPath(page("PLAYER")), "/players")
-  assert.equal(profileListPath(page("PERSON", ["COACH"])), "/people")
-  assert.equal(profileListPath(page("PERSON", ["CREATOR", "CASTER"])), "/people")
+  assert.equal(profileListPath(page("PLAYER")), "/teams")
+  assert.equal(profileListPath(page("PERSON", ["COACH"])), "/teams")
+  assert.equal(profileListPath(page("PERSON", ["CREATOR", "CASTER"])), "/teams")
   assert.equal(profileListPath(page("PERSON", ["CREATOR"])), "/creators")
   assert.equal(profileListPath(page("ORGANIZATION")), FEED_PAGES_PATH)
   assert.equal(profileListPath(page("CIRCUIT")), "/competitions")

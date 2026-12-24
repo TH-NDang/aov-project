@@ -18,7 +18,7 @@ import { competitionCardsQuery, competitionSchedulesQuery } from "../../../lib/t
 import { ChampionRafters } from "../components/champion-rafters"
 import { CircuitSection } from "../components/circuit-section"
 import { ScheduleBar, useDirectoryFilters, useDirectorySchedule } from "../components/directory-filters"
-import { RegionChips } from "../components/region-chips"
+import { RegionChips } from "../../../components/region-chips"
 import { ComingEvent, EventStage } from "../components/event-stage"
 import { DirectorySkeleton } from "../components/directory-skeleton"
 import { DayStrip } from "../components/day-strip"

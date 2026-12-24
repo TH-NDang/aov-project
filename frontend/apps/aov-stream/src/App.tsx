@@ -9,7 +9,7 @@ import { Travel } from "./components/travel"
 import { MusicDeck } from "./components/music-deck"
 import { MUSIC_SHOWN } from "./lib/music-switch"
 import { useTrail } from "./lib/use-way-up"
-import { exploreTarget, peopleListPath } from "./lib/people-lists"
+import { exploreTarget, oldPeopleTarget, TEAMS_PATH, type OldAddress } from "./lib/people-lists"
 import { VideoFrame } from "./components/video-frame"
 import { OnDemandPage, pageFile, usePagesAhead, type PageFile } from "./components/page-files"
 import { PageSkeleton, type PageShape } from "./components/page-skeleton"
@@ -38,7 +38,7 @@ const pages = {
   team: pageFile(() => import("./features/tournaments/pages/team-page"), "TeamPage"),
   player: pageFile(() => import("./features/tournaments/pages/player-page"), "PlayerPage"),
   person: pageFile(() => import("./features/tournaments/pages/person-page"), "PersonPage"),
-  people: pageFile(() => import("./features/tournaments/pages/people-page"), "PeoplePage"),
+  teams: pageFile(() => import("./features/tournaments/pages/teams-page"), "TeamsPage"),
   video: pageFile(() => import("./features/community/pages/video-page"), "VideoPage"),
   shorts: pageFile(() => import("./features/community/pages/shorts-page"), "ShortsPage"),
   pages: pageFile(() => import("./features/community/pages/pages-page"), "PagesPage"),
@@ -52,9 +52,7 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
   ["/competitions/:id", pages.competition],
   ["/competitions/:id/matches/:matchKey", pages.match],
   ["/matches/:seriesId", pages.match],
-  ["/teams", pages.people],
-  ["/players", pages.people],
-  ["/people", pages.people],
+  ["/teams", pages.teams],
   ["/creators", pages.creators],
   ["/teams/:id", pages.team],
   ["/players/:id", pages.player],
@@ -81,7 +79,7 @@ const WARM = [
   pages.match,
   pages.profile,
   pages.team,
-  pages.people,
+  pages.teams,
 ]
 
 /**
@@ -92,9 +90,9 @@ const SHAPES: readonly (readonly [string, PageShape, [string, string]?, string?]
   ["/competitions/:id", "competition"],
   ["/competitions/:id/matches/:matchKey", "match"],
   ["/matches/:seriesId", "match"],
-  ["/teams/:id", "profile", ["Đội tuyển", "Team"], peopleListPath("TEAM")],
-  ["/players/:id", "profile", ["Tuyển thủ", "Player"], peopleListPath("PLAYER")],
-  ["/people/:id", "profile", ["Nhân sự", "Staff"], peopleListPath("PERSON")],
+  ["/teams/:id", "profile", ["Đội tuyển", "Team"], TEAMS_PATH],
+  ["/players/:id", "profile", ["Tuyển thủ", "Player"], TEAMS_PATH],
+  ["/people/:id", "profile", ["Nhân sự", "Staff"], TEAMS_PATH],
   ["/pages/:code", "profile", ["Trang", "Page"]],
   ["/pages", "page", ["Trang", "Pages"]],
   ["/videos/:id", "page", ["Bảng tin", "Feed"]],
@@ -144,7 +142,9 @@ function PageRoutes({ location }: { location: Location }) {
         <Route key={path} path={path} element={<OnDemandPage file={file} />} />
       ))}
       <Route path="/games" element={<GamesRedirect />} />
-      <Route path="/explore" element={<ExploreRedirect />} />
+      <Route path="/explore" element={<OldAddressRedirect target={exploreTarget} />} />
+      <Route path="/players" element={<OldAddressRedirect target={oldPeopleTarget} />} />
+      <Route path="/people" element={<OldAddressRedirect target={oldPeopleTarget} />} />
       <Route path="/auth/callback" element={<CommunityLoginCallback />} />
       <Route path="*" element={<StreamNotFound />} />
     </Routes>
@@ -164,9 +164,9 @@ function GamesRedirect() {
   return <Navigate to={to} replace />
 }
 
-/** The Explore page is gone: its search opens in the bar, its lists live under their own places. */
-function ExploreRedirect() {
+/** Lists that are gone: what an address of one looked for opens in the bar's search, over the list that took its place. */
+function OldAddressRedirect({ target }: { target: (params: URLSearchParams) => OldAddress }) {
   const [params] = useSearchParams()
-  const { to, search } = exploreTarget(params)
+  const { to, search } = target(params)
   return <Navigate to={to} state={search ? { search } : undefined} replace />
 }

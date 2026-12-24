@@ -68,6 +68,7 @@ export const communityKeys = {
   entityFollow: (kind: string, entityId: string, revision: number) =>
     ["entity-follow", kind, entityId, revision] as const,
   entityFollows: (revision: number) => ["entity-follow", "mine", revision] as const,
+  allEntityFollows: (revision: number) => ["entity-follow", "all", revision] as const,
   follows: (revision: number) => ["my-follows", revision] as const,
   suggestionAll: ["page-suggestions"] as const,
   suggestions: (revision: number, size: number) => ["page-suggestions", revision, size] as const,
