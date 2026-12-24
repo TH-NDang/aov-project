@@ -1461,6 +1461,24 @@ cặp nào cùng ngồi trong một ván.
 Trả `{player, moved:{rosterLines,repeatedRosterLines,tournaments,series,games,plans,planRevisions}}`. Khôi phục hồ sơ bị gộp không trả
 lại các liên kết đã chuyển.
 
+## Đội bị tách làm nhiều trang (24/12/2026)
+
+Trang giải của Liquipedia gọi một đội bằng nhiều tên: tên thường ở nhánh đấu, tên kèm nhà tài trợ ("dtac Talon Esports")
+hoặc kèm mã quốc gia ("tpe mop") ở đội hình. Lần nhập ngày 05/11 tạo một đội mới cho mỗi cách viết không khớp tên gọi
+khác nào, nên trận của một đội nằm ở trang này, đội hình ở trang kia và số lần vô địch bị đếm thiếu.
+
+- Hàm `tournament.merge_team(duplicate, kept)` (V058) dồn trang trùng về trang giữ lại: trận, ván, dòng đội hình, thứ
+  hạng, giải thưởng, ban huấn luyện, kế hoạch giải và lịch sử của nó, lượt theo dõi, chủ đề bài đăng. Khác với gộp
+  tuyển thủ, bản đã công bố và lịch sử công bố của ván cũng đổi, vì hai id là một đội và mọi đội đều có ván đã công bố.
+- Tên, tên ngắn và tên gọi khác của trang trùng thành tên gọi khác của trang giữ lại. Trang trùng vào thùng rác.
+- Hai đội từng gặp nhau trong một trận là hai đội: hàm báo lỗi và không đổi gì. Thiếu một trong hai đội thì hàm trả
+  null.
+- Bảng xếp hạng trong bản công bố của giải được tính lại khi công bố giải lần sau, nên sau khi gộp phải công bố lại
+  những giải có trang trùng.
+- V058 gộp sáu đội người dùng đã duyệt: Talon Esports, MAD Team, Most Outstanding Player, Buriram United Esports, Dewa
+  United và Overclock Esports (AWC 2021, RPL 2021 Winter, AIC 2021).
+- Script nhập phải tra đội theo tên gọi khác trước khi tạo đội mới.
+
 ## Kênh phát sóng của giải (26/11/2026, mở rộng 15/12/2026)
 
 `organizerPageId` của một giải trỏ tới hồ sơ ORGANIZATION của kênh YouTube đã phát sóng giải, không phải công ty phát
