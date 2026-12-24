@@ -66,7 +66,10 @@ Những trang đã xem và không đưa vào (23 và 24/12/2026):
   file (máy dev, trước lượt đầu tiên) thì trang dùng ngày ghi trong danh sách.
 - Link bị coi là hỏng ngay khi: tên miền mất, chứng chỉ sai hoặc hết hạn, trả 404/410, hoặc dẫn sang tên miền không phải
   của Garena. Máy chủ không trả lời hoặc trả 5xx thì sau ba ngày liền mới coi là hỏng.
-- Máy chủ từ chối chương trình (403, 429…) không nói gì về trang, nên ngày cũ được giữ nguyên.
+- Máy chủ từ chối chương trình (403, 429…) không nói gì về trang, nên ngày cũ được giữ nguyên. Trong 57 link của
+  lượt 24/12/2026 đã qua hai lần kiểm tra thì chỉ có Instagram làm vậy: ngày của các tài khoản Instagram là ngày có người
+  mở bằng trình duyệt, sửa trong danh sách.
+- Ngày ở đầu mục Mạng xã hội là lượt kiểm tra mới nhất; tài khoản không mở được trong lượt đó ghi ngày riêng trên ô.
 - Link hỏng không còn bấm được, vì tên miền có thể đã thuộc về người khác; trang ghi "Không mở được từ …". Chủ dự án nhận
   email khi danh sách link hỏng thay đổi và khi tất cả mở lại được (`infra/README.md`, Cảnh báo qua email).
 - Không link nào mở được trong một lượt thì lỗi ở mạng của máy chủ: không ghi gì, lượt sau thử lại.

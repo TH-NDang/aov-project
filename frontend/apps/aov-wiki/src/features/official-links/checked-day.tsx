@@ -1,11 +1,20 @@
-import { formatCalendarDate } from "@aov/ui/lib/time-zone"
+import { dayMonth, formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { linkStanding, type ListedLink, type OfficialLinksStatus } from "../../lib/official-links"
 import "./checked-day.css"
 
 /** The day a link was last seen to open; for a group, the earliest of its links that still do. */
-export function CheckedDay({ links, status }: { links: readonly ListedLink[]; status?: OfficialLinksStatus }) {
+export function CheckedDay({
+  links,
+  status,
+  brief = false,
+}: {
+  links: readonly ListedLink[]
+  status?: OfficialLinksStatus
+  /** Leaves out the year, for a small button. */
+  brief?: boolean
+}) {
   const { locale } = useWikiContext()
   const text = useWikiText()
   const [oldest] = links
@@ -18,7 +27,7 @@ export function CheckedDay({ links, status }: { links: readonly ListedLink[]; st
     <span className="wiki-link-day">
       <WikiIcon name="check" size={14} />
       <span className="sr-only">{text("Kiểm tra ngày", "Checked on")}</span>
-      {formatCalendarDate(oldest, undefined, locale)}
+      {brief ? dayMonth(oldest, locale) : formatCalendarDate(oldest, undefined, locale)}
     </span>
   )
 }
