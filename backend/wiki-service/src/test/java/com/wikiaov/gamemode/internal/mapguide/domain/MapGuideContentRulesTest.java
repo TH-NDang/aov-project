@@ -187,7 +187,8 @@ class MapGuideContentRulesTest {
         var base = map();
         var caesar = base.objects().getFirst();
         var drawn = new MapObject(caesar.code(), caesar.name(), caesar.category(), caesar.glyph(), icon, picture,
-                redPicture, null, caesar.tags(), caesar.summary(), caesar.firstSpawn(), caesar.respawn(), caesar.leaves(),
+                redPicture, null, caesar.tags(), caesar.summary(), caesar.firstSpawn(), caesar.respawn(),
+                caesar.leaves(),
                 caesar.sections(),
                 caesar.change(), caesar.positions(), null);
         var content = new MapGuideContent(base.name(), null, null, background, List.of(drawn), null, null, null,
@@ -284,8 +285,9 @@ class MapGuideContentRulesTest {
     }
 
     private static MapGuideContent walking(String code, String family, Patrol patrol) {
-        return with(map(), List.of(new MapObject(code, code, "EPIC", null, null, null, null, family, List.of(), null, null,
-                null, null, List.of(), null, List.of(), patrol)));
+        return with(map(),
+                List.of(new MapObject(code, code, "EPIC", null, null, null, null, family, List.of(), null, null,
+                        null, null, List.of(), null, List.of(), patrol)));
     }
 
     private static MapGuideContent with(Relief relief) {
@@ -349,7 +351,8 @@ class MapGuideContentRulesTest {
     }
 
     private static MapObject object(String code, String family, List<Spot> positions) {
-        return new MapObject(code, code, "EPIC", null, null, null, null, family, List.of(), null, null, null, null, List.of(),
+        return new MapObject(code, code, "EPIC", null, null, null, null, family, List.of(), null, null, null, null,
+                List.of(),
                 null, positions, null);
     }
 
