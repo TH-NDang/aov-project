@@ -143,21 +143,19 @@
   .wiki-map-details[data-aside] > .wiki-map-details-main > .wiki-map-details-head {
     grid-row: 1;
   }
-  .wiki-map-details[data-aside="picture"] > .wiki-map-details-aside {
-    grid-area: 2 / 2;
-  }
   .wiki-map-details[data-aside] > .wiki-map-details-main > .wiki-map-details-tabs {
     grid-row: 2;
   }
-  .wiki-map-details[data-aside="picture"]:has(.wiki-map-details-tabs) > .wiki-map-details-aside {
-    grid-area: 3 / 2;
+  /* The first row under the name, and under the tabs where there are some. */
+  .wiki-map-details[data-aside]:has(.wiki-map-details-tabs) {
+    --aside-row: 3;
   }
-  .wiki-map-details[data-aside="texts"]:has(.wiki-map-details-tabs) > .wiki-map-details-aside {
-    grid-area: 3 / 1 / 4 / -1;
+  .wiki-map-details[data-aside="picture"] > .wiki-map-details-aside {
+    grid-area: var(--aside-row, 2) / 2;
   }
-  /* An area or a lane has no picture: the map has a row of its own under the name. */
+  /* An area or a lane has no picture: the map has a row of its own. */
   .wiki-map-details[data-aside="texts"] > .wiki-map-details-aside {
-    grid-area: 2 / 1 / 3 / -1;
+    grid-area: var(--aside-row, 2) / 1 / auto / -1;
   }
 }
 

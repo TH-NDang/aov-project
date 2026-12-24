@@ -50,8 +50,8 @@ export function MapReader({
   ground?: ReactNode
 }) {
   const text = useWikiText()
-  const spots = chosen ? spotsOf(chosen) : []
   const role = chosen?.kind === "lane" && roles.find(({ lane }) => lane === chosen.lane)
+  const spots = role ? role.spots.map(({ place }) => place) : chosen ? spotsOf(chosen) : []
   const somewhere = !!chosen && (spots.length > 0 || chosen.kind !== "object")
   return (
     <Dialog open={!!chosen} onOpenChange={(open) => !open && onClose()} historyEntry={false}>
