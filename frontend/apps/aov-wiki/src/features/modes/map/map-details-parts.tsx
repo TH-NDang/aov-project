@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react"
 import type { MapContent, MapObject } from "@aov/ui/lib/battle-map"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
-import { ruleBlocks, type ModeImage } from "../auto-chess-model"
+import type { ModeImage } from "../auto-chess-model"
 import { ObjectIcon } from "./map-marker"
 
 export type Images = Record<string, ModeImage>
@@ -78,20 +78,6 @@ export function CloseButton({ onClose }: { onClose: () => void }) {
   )
 }
 
-export function Blocks({ body }: { body: string | null | undefined }) {
-  return ruleBlocks(body).map((block, index) =>
-    block.kind === "text" ? (
-      <p key={index}>{block.text}</p>
-    ) : (
-      <ul key={index}>
-        {block.items.map((item, itemIndex) => (
-          <li key={itemIndex}>{item}</li>
-        ))}
-      </ul>
-    ),
-  )
-}
-
 /** Places as chips with their icon. */
 export function PlaceChips({ objects, images, onPick }: { objects: MapObject[]; images: Images; onPick: Pick }) {
   return (
@@ -130,14 +116,17 @@ export interface Fact {
   side?: string
 }
 
-/** The facts of a place as a row of names and values. */
+/** A value longer than this takes a row to itself. */
+const TILE = 14
+
+/** The facts of a place, a tile each. */
 export function Facts({ facts }: { facts: readonly Fact[] }) {
   const shown = facts.filter((fact) => fact.value)
   if (!shown.length) return null
   return (
     <dl className="wiki-map-facts">
       {shown.map((fact) => (
-        <div key={fact.key} data-side={fact.side}>
+        <div key={fact.key} data-side={fact.side} data-wide={fact.value!.length > TILE || undefined}>
           <dt>{fact.name}</dt>
           <dd>{fact.value}</dd>
         </div>

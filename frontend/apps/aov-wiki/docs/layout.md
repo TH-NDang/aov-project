@@ -567,16 +567,20 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
   ngay trên bản đồ, dưới bản đồ không có danh sách nào (24/12/2026). Từ trên xuống:
   - Bảng bật tắt nằm bên trái bàn bản đồ: từng nhóm có nút mắt, từng mục có số vị trí. Dưới 1200px bảng mở đè lên bản đồ, trên
     điện thoại là ngăn kéo. Bật tắt không làm gì trên trang xê dịch.
-  - Bàn bản đồ (`map-board.tsx`) rộng hết trang: kéo để xoay hoặc dời, lăn chuột kèm Ctrl hoặc chụm hai ngón để tới gần, nút nhìn
-    từ trên xuống và về toàn cảnh ở góc. Công tắc "Mô hình 3D" / "Ảnh trong game" nằm cuối hàng tên trang, trên điện thoại
+  - Bàn bản đồ (`map-board.tsx`) rộng hết trang: kéo để xoay, khi đã phóng to thì kéo để xoay hoặc di chuyển theo công cụ đang sáng,
+    lăn chuột kèm Ctrl hoặc chụm hai ngón để tới gần. Các nút nằm ở góc trên phải, trên điện thoại là một hàng dưới bản đồ
+    (`map-controls.tsx`). Công tắc "Mô hình 3D" / "Ảnh trong game" nằm cuối hàng tên trang, trên điện thoại
     nằm trong bàn bản đồ. Trong mô hình, đối tượng đã có hình 3D thì biểu tượng của nó chỉ hiện khi trỏ vào hoặc chọn. Biểu tượng
     của từng nơi là `map-marker.tsx`; boss đi tuần là `map-walker.tsx`, đi theo giờ do `use-patrol.ts` tính.
   - Diễn biến trận (`map-timeline.tsx`) là một vạch thời gian dưới bàn bản đồ; mốc đang mở ghi lời ngay trên bản đồ.
   - Bấm một nơi trên bản đồ mở thẻ nổi cạnh nơi đó (`map-card.tsx`), trên điện thoại là ngăn kéo từ dưới lên. Thẻ không che vạch
     thời gian, bản đồ vẫn dùng được, trang không dời chỗ. Boss đi tuần và boss ngẫu nhiên trải khắp bản đồ, nên thẻ của chúng nằm ở
     góc dưới trái và bản đồ lùi về toàn cảnh để thấy trọn đường đi cùng cả hai hang.
+  - Kéo thẻ bằng thanh tiêu đề để dời nó đi (`use-card-place.ts`); trên điện thoại kéo thanh đó để ngăn kéo thấp, cao nửa màn hình hoặc gần
+    hết màn hình (`use-sheet-size.ts`).
+  - Trong thẻ: các ô số liệu, ảnh, rồi nội dung chia thành ý ngắn, phần dài phía sau gập lại (`map-sections.tsx`).
   - Lính đang đi cũng bấm được, thẻ mở đúng loại lính đó.
-  - Ảnh minh họa giữ nguyên khung 16:9, không có chữ nằm trên ảnh; nguồn ảnh là nút ⓘ cạnh nút chép liên kết.
+  - Ảnh minh họa nằm trong khung 2:1, không có chữ nằm trên ảnh; nguồn ảnh là nút ⓘ cạnh nút chép liên kết.
   - Nơi đang chọn nằm ở `?at=` (mã vật thể, khu vực, đường, hoặc `mã.key`), mốc đang mở ở `?t=` (giây). Liên kết cũ có
     `?tab=` và `?lane=` được đổi sang hai tham số này.
   - Vàng chỉ dành cho nơi đang chọn. Chú thích của mốc khoanh chính ký hiệu nó nói tới (`placeCallouts`), tên các nơi tránh nhau

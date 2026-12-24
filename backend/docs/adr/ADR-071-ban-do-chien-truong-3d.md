@@ -84,6 +84,16 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   khi cuộn, ảnh và nội dung ở dưới. Chỉ phần nội dung cuộn, nên thanh cuộn bắt đầu dưới thanh tiêu đề và hàng tab; nhóm có hơn ba dạng
   (lính) thì hàng tab cuộn cùng chữ để còn chỗ đọc. Ngăn kéo trên điện thoại cũng vậy. Hàng tab (các vai, các dạng của quái) nằm ngay dưới
   thanh đó, trên ảnh.
+- **Thẻ kéo được, chữ chia thành ý ngắn** (24/12/2026, chủ dự án nhận xét nhiều chữ và thẻ che phần dưới). Trên máy tính kéo
+  thẻ bằng thanh tiêu đề, nó nằm yên chỗ đã đặt cho tới khi đóng. Trên điện thoại kéo thanh đó để ngăn kéo thấp chỉ còn tên và
+  số liệu, cao nửa màn hình, hoặc gần hết màn hình; kéo xuống nữa thì đóng. Giờ ra, làm mới và rời đi đứng đầu thành từng ô, dòng dài tách theo
+  câu, con số in sáng, phần đầu hiện ba ý rồi “Xem thêm”, các phần dài phía sau gập lại (`map-prose.ts`). Lời của game giữ nguyên.
+- **Người đọc chọn kéo để xoay hay để di chuyển** (24/12/2026, chủ dự án thấy phóng to rồi thì không xoay được). Ở toàn cảnh kéo
+  luôn là xoay. Đã phóng to thì theo công cụ đang sáng, và ai vừa xoay toàn cảnh bằng chuột thì kéo tiếp vẫn là xoay; chuột phải hoặc Shift làm
+  việc còn lại (`relief/camera-drag.ts`). Nút nhìn từ trên đã bỏ: kéo lên xuống khi xoay cũng tới góc đó. Lăn chuột không kèm Ctrl thì trang cuộn và
+  bản đồ nhắc cách phóng to.
+- **Cổng dịch chuyển và Linh vũ thú là hai vật thể** (24/12/2026, chủ dự án yêu cầu), mỗi thứ một mục, một thẻ và một hình. Cổng mở từ
+  phút 1 tới phút 8, Linh vũ thú không ra thêm từ phút 4 (`leaves`). Vòng đá của cổng thuộc nền đất nên vẫn còn sau phút 8, như trong game.
 - **Người đọc đổi kiểu bằng công tắc** khi bản đồ có cả hai. Trình duyệt không vẽ được WebGL2 thì hiện bản vẽ phẳng, với
   cùng các nút, tên và thẻ.
 

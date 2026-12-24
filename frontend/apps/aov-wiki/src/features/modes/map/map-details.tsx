@@ -27,14 +27,12 @@ import { libraryHeroes } from "../../../lib/hero-forms"
 import { eitherPlace } from "./map-layer-model"
 import { ObjectIcon } from "./map-marker"
 import {
-  Blocks,
   Body,
   CloseButton,
   CopyLink,
   DETAILS_NAME,
   Facts,
   Head,
-  Notes,
   PlaceChips,
   Tabs,
   timeParts,
@@ -44,12 +42,13 @@ import {
   type TextProps,
 } from "./map-details-parts"
 import { LaneRow } from "./map-parts"
+import { Sections } from "./map-sections"
 import { PatrolDetails } from "./map-patrol"
 import "./map-details.css"
 
 /**
- * Everything about a place, for the card over the board: its name first, under it the tabs to its other forms, then the
- * game's picture with nothing over it, a row of facts and the game's texts.
+ * Everything about a place, for the card over the board: its name first, under it the tabs to its other forms, then its
+ * facts, the game's picture with nothing over it and the game's texts.
  */
 export function MapDetails({
   content,
@@ -130,8 +129,9 @@ function ObjectDetails({
       side: spot?.side ?? undefined,
     },
     { key: "spot", name: text("Vị trí", "Place"), value: random ? pits : spot?.label },
-    { key: "tags", name: text("Loại", "Kind"), value: tags.join(", ") },
   ]
+  /** The game's wording around those times, a line each. */
+  const notes = [first.note, again.note, away.note, family[0]?.patrol?.note]
   const sections = [...object.sections, ...(object.change ? [object.change] : [])]
   /** Several rows of forms would leave a card little room for its text, so they scroll with it. */
   const many = family.length > 3
@@ -171,29 +171,21 @@ function ObjectDetails({
           </span>
         }
         name={object.name}
-        line={object.summary}
+        line={object.summary ?? (tags.join(", ") || null)}
         tools={tools}
         credit={picture && <WikiImageCredit sources={picture.credits} />}
       />
       {!many && forms}
       <Body>
         {many && forms}
+        <Facts facts={facts} />
         {picture && (
           <figure className="wiki-map-picture">
             <WikiImage src={picture.url} alt="" frameWidth={480} />
           </figure>
         )}
-
-        <Facts facts={facts} />
-        <Notes notes={[first.note, again.note, away.note, family[0]?.patrol?.note]} />
         {action}
-
-        {sections.map((section, index) => (
-          <section key={index} className="wiki-map-section">
-            <h3>{section.title}</h3>
-            <Blocks body={section.body} />
-          </section>
-        ))}
+        <Sections sections={[{ title: null, body: notes.filter(Boolean).join("\n") }, ...sections]} />
       </Body>
     </>
   )
@@ -247,9 +239,7 @@ function LaneDetails({ content, lane, onPick, tools, action }: TextProps & { lan
       </Tabs>
       <Body>
         {action}
-        <div className="wiki-map-section">
-          <Blocks body={lane.body} />
-        </div>
+        <Sections sections={[{ title: null, body: lane.body }]} />
         {lane.heroCodes.length > 0 && (
           <section className="wiki-map-section">
             <h3>{text("Tướng gợi ý", "Suggested heroes")}</h3>

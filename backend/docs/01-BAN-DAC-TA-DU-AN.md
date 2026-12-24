@@ -2726,7 +2726,8 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   “Boss ngẫu nhiên”. Nhóm ngẫu nhiên có từ hai hang thì chỉ ra ở một trong số đó: khi hiện tất cả, mỗi hang mang thêm nhãn giờ ra viền
   nét đứt và nhóm này thay phiên con đang ở hang (24/12/2026); thẻ ghi các hang nối bằng “hoặc”.
 - Giờ tự rời đi (`leaves`, tùy chọn, 23/12/2026) của một đối tượng: cùng dạng với `firstSpawn` và `respawn`. Tới giờ đó mà
-  chưa ai hạ thì chỗ đứng của nó để trống cho tới khi con kế tiếp ra; thẻ ghi thêm dòng "Tự rời đi".
+  chưa ai hạ thì chỗ đứng của nó để trống cho tới khi con kế tiếp ra; thẻ ghi thêm dòng "Tự rời đi". Vật thể không phải quái to
+  (Cổng dịch chuyển, Linh vũ thú, Bọ ánh sáng; 24/12/2026) biến mất khỏi bản đồ từ giờ đó khi bản đồ hiện theo giờ.
 - Đường đi tuần (`patrol`, tùy chọn, 23/12/2026) của một quái to đứng đầu nhóm dạng: `seconds` là lúc nó và các dạng của nó
   rời hang, `path` là 2–24 điểm từ chỗ bước ra, `note` là lời ghi trong thẻ. Điểm có `leap` là chỗ nó nhảy tới qua cổng
   thay vì đi bộ (24/12/2026); điểm đầu không có `leap`, và phải còn ít nhất một đoạn đi bộ. Từ lúc đó hai hang trống, bản đồ vẽ đoạn

@@ -10,6 +10,7 @@
   min-width: 0;
   min-height: 0;
   color: var(--aov-text-soft);
+  touch-action: var(--map-details-touch-all, auto);
 }
 .wiki-map-details-body {
   display: grid;
@@ -39,12 +40,12 @@
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
-/* The whole picture the game shows, in the frame it was taken in. */
+/* The picture of the game, a little lower than it was taken so the text begins sooner. */
 .wiki-map-picture {
   overflow: hidden;
   margin: 0;
   border-radius: 8px;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 2 / 1;
   background: var(--aov-raised);
 }
 .wiki-map-picture img {
@@ -58,9 +59,13 @@
   flex: none;
   gap: 10px;
   align-items: center;
-  padding: 8px var(--gutter);
+  padding: var(--map-details-head-top, 8px) var(--gutter) 8px;
   border-bottom: 1px solid var(--aov-line);
   background: var(--aov-raised);
+  /* The card around it says whether it is dragged by this bar. */
+  cursor: var(--map-details-grip, auto);
+  touch-action: var(--map-details-touch, auto);
+  user-select: none;
 }
 .wiki-map-details-head > div {
   flex: 1;
@@ -118,25 +123,27 @@
   color: var(--aov-text);
 }
 
-/* ---------- Facts ---------- */
+/* ---------- Facts: what most readers open a card for, so each has a tile and its value is large ---------- */
 .wiki-map-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 0;
-  /* A line between two facts, never before the first of a row: that one is cut away past the left edge. */
-  margin: 0 0 0 -17px;
-  clip-path: inset(0 0 0 17px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+  margin: 0;
 }
 .wiki-map-facts div {
-  padding: 0 16px;
-  border-left: 1px solid var(--aov-line-strong);
+  padding: 6px 10px 7px;
+  border-radius: 8px;
+  background: var(--aov-raised);
+}
+.wiki-map-facts [data-wide] {
+  grid-column: 1 / -1;
 }
 .wiki-map-facts dt {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
 .wiki-map-facts dd {
-  font: var(--wiki-type-entry);
+  font: 600 1rem/1.25rem var(--wiki-font-reading);
   margin: 0;
   color: var(--aov-text);
 }
@@ -219,21 +226,6 @@
   font: var(--wiki-type-entry);
   margin: 0 0 4px;
   color: var(--aov-text);
-}
-.wiki-map-section p,
-.wiki-map-section > ul:not(.wiki-map-chips) {
-  font: var(--wiki-type-body);
-  margin: 0 0 6px;
-}
-.wiki-map-section > ul:not(.wiki-map-chips) {
-  padding-left: 18px;
-  list-style: disc;
-}
-.wiki-map-section li::marker {
-  color: var(--aov-muted);
-}
-.wiki-map-section > :last-child {
-  margin-bottom: 0;
 }
 .wiki-map-chips {
   display: flex;

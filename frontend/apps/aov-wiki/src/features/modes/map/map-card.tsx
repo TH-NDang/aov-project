@@ -2,6 +2,8 @@ import { useMemo, type ReactNode, type RefObject } from "react"
 import { Popover, PopoverAnchor, PopoverArrow, PopoverContent } from "@aov/ui/components/popover"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { useCardPlace } from "./use-card-place"
+import { useSheetSize } from "./use-sheet-size"
 import "./map-card.css"
 
 /** The board on the stage. */
@@ -15,7 +17,8 @@ export const DOCK = EDGE + 360
 /**
  * What the reader chose on the board, floating over it: on a wide screen a card beside the place with its point
  * towards it, on a phone a drawer from below. The map stays in view and in use under both, so the next place can be
- * pressed without closing the first, and nothing on the page moves.
+ * pressed without closing the first, and nothing on the page moves. By its title bar the card can be dragged to where
+ * it covers nothing the reader looks at, and the drawer pulled lower or higher.
  */
 export function MapCard({
   open,
@@ -60,12 +63,18 @@ export function MapCard({
     }
     return { current: { getBoundingClientRect } }
   }, [stage])
+  const field = fieldOf(stage)
+  const { put, anchor: spot, onPointerDown } = useCardPlace(open && !compact, stage)
+  const sheet = useSheetSize(open && compact, onClose)
   if (compact)
     return (
       <PublicDrawer open={open} onOpenChange={(next) => !next && onClose()} modal={false} historyEntry={false}>
         <PublicDrawerContent
           className="wiki-map-drawer"
           data-titled={titled || undefined}
+          data-size={sheet.size}
+          style={sheet.style}
+          onPointerDownCapture={titled ? sheet.onPointerDownCapture : undefined}
           aria-label={title}
           aria-describedby={undefined}
           onOpenAutoFocus={(event) => event.preventDefault()}
@@ -76,19 +85,23 @@ export function MapCard({
         </PublicDrawerContent>
       </PublicDrawer>
     )
-  const field = fieldOf(stage)
+  const tall = (docked || put) && field
   return (
     <Popover open={open} onOpenChange={(next) => !next && onClose()}>
-      <PopoverAnchor virtualRef={docked ? corner : (anchor as RefObject<HTMLElement>)} />
+      <PopoverAnchor virtualRef={put ? spot : docked ? corner : (anchor as RefObject<HTMLElement>)} />
       <PopoverContent
         className="wiki-map-card"
         data-narrow={narrow || undefined}
+        data-titled={titled || undefined}
         side="right"
-        align={docked ? "end" : "center"}
-        sideOffset={docked ? EDGE : clear}
+        align={put ? "start" : docked ? "end" : "center"}
+        sideOffset={put ? 0 : docked ? EDGE : clear}
+        // Where the reader put it is kept inside the stage already.
+        avoidCollisions={!put}
         collisionBoundary={docked ? stage : field}
-        style={docked && field ? { maxHeight: field.clientHeight - 2 * EDGE } : undefined}
+        style={tall ? { maxHeight: Math.min(620, field.clientHeight - 2 * EDGE) } : undefined}
         collisionPadding={12}
+        onPointerDown={titled ? onPointerDown : undefined}
         updatePositionStrategy="always"
         aria-labelledby={labelledBy}
         onOpenAutoFocus={(event) => event.preventDefault()}
@@ -102,7 +115,7 @@ export function MapCard({
         <div className="wiki-map-card-body" key={subject}>
           {children}
         </div>
-        {!docked && <PopoverArrow className="wiki-map-card-arrow" width={14} height={8} />}
+        {!docked && !put && <PopoverArrow className="wiki-map-card-arrow" width={14} height={8} />}
       </PopoverContent>
     </Popover>
   )
