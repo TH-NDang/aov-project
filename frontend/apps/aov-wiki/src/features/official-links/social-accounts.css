@@ -11,9 +11,10 @@
   color: var(--aov-text);
   font: var(--wiki-type-section);
 }
+/* Three to a row, two where the sidebar leaves too little room for the longest account name. */
 .wiki-social-accounts ul {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(288px, 1fr));
   gap: 12px;
   margin-top: 10px;
 }

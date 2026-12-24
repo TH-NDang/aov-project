@@ -55,7 +55,7 @@ Những trang đã xem và không đưa vào (23 và 24/12/2026):
 - Tên miền gốc được viết sáng, phần còn lại mờ (`site-address.ts`), như thanh địa chỉ của trình duyệt, vì đó là chỗ phân
   biệt trang thật với trang giả. Với mạng xã hội thì tên tài khoản được viết sáng.
 - Máy tính: bốn ô việc chính xếp hai cột, mỗi trang là một thanh ghi tên và đủ tên miền, không bao giờ cắt bớt tên miền; hai
-  cửa hàng ứng dụng đứng cạnh nhau khi ô đủ rộng. Dưới đó là tài khoản mạng xã hội ba cột, rồi ba danh sách để đọc. Điện
+  cửa hàng ứng dụng đứng cạnh nhau khi ô đủ rộng. Dưới đó là tài khoản mạng xã hội ba cột (hai cột khi cửa sổ hẹp), rồi ba danh sách để đọc. Điện
   thoại: header ghi tên trang, dòng nhắc kèm nút chia sẻ, hai nút cửa hàng, các việc còn lại là một nhóm dòng bấm được, mạng
   xã hội là hàng nút biểu tượng.
 - Ghi chú "Tải từ Việt Nam" nằm ngay dưới các việc chính (điện thoại: ngay dưới hai nút cửa hàng), viền nét đứt và không
