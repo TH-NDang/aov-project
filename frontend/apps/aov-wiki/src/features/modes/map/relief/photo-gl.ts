@@ -16,6 +16,7 @@ import { createFigures } from "./figures-gl"
 import { bushPlace } from "./model/cast"
 import type { SoldierFigure } from "./model/soldiers"
 import { heightAt, type Ground, type Heights } from "./relief-ground"
+import { createSight, SIGHT_FRAGMENT } from "./sight-gl"
 
 const VERTEX = `#version 300 es
 in vec3 point;
@@ -51,10 +52,12 @@ uniform float margin;
 uniform float fade;
 out vec4 color;
 ${CLEARING_FRAGMENT}
+${SIGHT_FRAGMENT}
 void main() {
   vec3 a = texture(firstPicture, inFirst.xy / inFirst.z).rgb;
   vec3 b = texture(secondPicture, inSecond.xy / inSecond.z).rgb;
   vec3 ground = cleared(mix(a, b, max(missed, behind)), firstPicture, secondPicture, behind);
+  ground = inSight(ground, place.xy);
   vec4 light = texture(lit, (place.xy + margin) / (100. + 2. * margin));
   light *= 1. - smoothstep(.14, .38, place.z);
   ground = ground * (1. - light.a) + light.rgb;
@@ -106,6 +109,8 @@ export function createPhotoRenderer(
   const behindAt = uniform("behind")
   gl.uniform1f(uniform("fade"), relief.margin * 0.55)
   const clear = createClearing(gl, program, field, content, heights, { picture: pictures[0]!, camera: first.camera })
+  const sight = createSight(gl)
+  const readSight = sight.readerOf(program)
   const bushes = bushPlace(content)
   let gone = 0
   gl.enable(gl.DEPTH_TEST)
@@ -116,11 +121,12 @@ export function createPhotoRenderer(
     content,
     relief.figures ?? [],
     (x, y) => heightAt(heights, x, y),
+    sight,
     readFigure,
     changed,
   )
 
-  const crowd = createCrowd(gl, content, soldiers, (x, y) => heightAt(heights, x, y))
+  const crowd = createCrowd(gl, content, soldiers, (x, y) => heightAt(heights, x, y), sight)
 
   const beam = createBeam(gl)
 
@@ -134,6 +140,7 @@ export function createPhotoRenderer(
       gl.uniformMatrix4fv(viewAt, true, view as number[])
       gl.uniform1f(behindAt, behind)
       clear(gone)
+      readSight()
       gl.drawElements(gl.TRIANGLES, ground.triangles.length, gl.UNSIGNED_INT, 0)
       beam?.paint(view)
       crowd?.paint(view)
@@ -148,6 +155,7 @@ export function createPhotoRenderer(
     },
     lay: (ways) => beam?.lay(ways),
     flow: (grown, time) => beam?.flow(grown, time),
+    see: sight.see,
     march: (walkers, seconds) => crowd?.march(walkers, seconds),
     headAt: (x, y) => figures?.headAt(x, y) ?? 0,
     light: (picture) => lit && fillTexture(gl, 2, lit, picture),

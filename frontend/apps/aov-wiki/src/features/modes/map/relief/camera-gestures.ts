@@ -95,6 +95,8 @@ export function watchHands(element: HTMLElement, camera: CameraHold): () => void
 
   const down = (event: PointerEvent) => {
     if (event.button > 2 || !onMap(event)) return
+    // What is dragged by itself leaves the map where it is.
+    if ((event.target as Element).closest("[data-holds]")) return
     byTouch = event.pointerType === "touch"
     if (!fingers.size) travelled = 0
     dragged = false

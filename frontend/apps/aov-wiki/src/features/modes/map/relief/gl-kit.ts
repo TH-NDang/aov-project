@@ -36,6 +36,8 @@ export interface ReliefRenderer {
   lay: (ways: readonly LitWay[]) => void
   /** How much of that light is there, from 0 to 1, and a clock in seconds for its flow. */
   flow: (grown: number, time: number) => void
+  /** What a side sees from here on, or null for as before, and how far the dark over the rest has come, from 0 to 1. */
+  see: (light: Uint8Array<ArrayBuffer> | null, dark: number) => void
   /** Puts the soldiers of a time of the match on the lanes. */
   march: (soldiers: readonly Soldier[], seconds: number) => void
   /** How far the big monster standing at a spot reaches up the screen from it, in map units; 0 where none is drawn. */

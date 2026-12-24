@@ -62,6 +62,12 @@
 .wiki-map-plane > * {
   pointer-events: none;
 }
+/* What a side does not see of the flat drawing; the relief darkens by itself. */
+.wiki-map-dark {
+  position: absolute;
+  width: 120%;
+  height: 120%;
+}
 
 /*
  * Names over the ground: a big monster's or an area's, and a note of the match's. Each is placed by

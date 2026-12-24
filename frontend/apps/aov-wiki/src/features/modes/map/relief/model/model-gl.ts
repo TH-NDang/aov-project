@@ -14,6 +14,7 @@ import {
 import { createBeam } from "../beam-gl"
 import { createClearing } from "../clearing-gl"
 import { createCrowd } from "../crowd-gl"
+import { createSight } from "../sight-gl"
 import { heightAt, type Ground, type Heights } from "../relief-ground"
 import { eyeOf, type Matrix } from "../relief-view"
 import { groundHeight, MARGIN, readField } from "./fields"
@@ -159,7 +160,10 @@ export function createModelRenderer(
     const round = turn == null ? 0 : ((turn - (looks.get(code) ?? 0)) * Math.PI) / 180
     return [Math.cos(round), Math.sin(round)]
   }
-  const crowd = createCrowd(gl, content, soldiers, highAt)
+  const sight = createSight(gl)
+  const lightLand = sight.readerOf(landProgram)
+  const lightThings = sight.readerOf(thingProgram)
+  const crowd = createCrowd(gl, content, soldiers, highAt, sight)
 
   const field = (unitAt: number, size: number, values: Float32Array) => {
     gl.activeTexture(gl.TEXTURE0 + unitAt)
@@ -342,6 +346,7 @@ export function createModelRenderer(
     gl.uniformMatrix4fv(at(thingProgram, "view"), true, view as number[])
     gl.uniform3fv(at(thingProgram, "eye"), eyeOf(view))
     gl.uniform1f(at(thingProgram, "fade"), fade)
+    lightThings()
     gl.uniform3f(at(thingProgram, "foot"), 0, 0, 0)
     gl.uniform2f(at(thingProgram, "pose"), 1, 0)
     gl.bindVertexArray(fixed.lit)
@@ -357,6 +362,7 @@ export function createModelRenderer(
     gl.uniform1f(at(landProgram, "fade"), fade)
     gl.uniform1f(at(landProgram, "behind"), behind)
     gl.uniform1i(at(landProgram, "water"), 0)
+    lightLand()
     clear?.(1 - grown())
     gl.bindVertexArray(landArray)
     gl.drawElements(gl.TRIANGLES, land.triangles.length, gl.UNSIGNED_INT, 0)
@@ -387,6 +393,7 @@ export function createModelRenderer(
     },
     lay: (ways) => beam?.lay(ways),
     flow: (grown, time) => beam?.flow(grown, time),
+    see: sight.see,
     march: (walkers, seconds) => crowd?.march(walkers, seconds),
     light: (picture) => lit && fillTexture(gl, 2, lit, picture),
     dispose: () => release(gl),

@@ -1,112 +1,8 @@
 /*
- * What the reader can make of the lanes (map-waves.tsx): the button at the end of the line of the match, and the panel it
- * opens, a card over that button or a phone's drawer. A line for each lane has its towers as hexagons and a
- * cross where the two sides meet.
+ * What the reader can make of the lanes (map-waves.tsx), in its panel: a line for each lane has its towers as hexagons
+ * and a cross where the two sides meet.
  */
-.wiki-map-waves-open {
-  font: var(--wiki-type-category);
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 14px 0 12px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--aov-raised);
-  color: var(--aov-text);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.wiki-map-waves-open[data-short] {
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-}
-.wiki-map-waves-open:hover {
-  background: color-mix(in srgb, var(--aov-text) 10%, var(--aov-raised));
-}
-.wiki-map-waves-open :is(img, svg) {
-  color: var(--aov-text-soft);
-}
-.wiki-map-waves-open:is([aria-expanded="true"], [data-changed]) {
-  background: var(--aov-accent-soft);
-  color: var(--aov-accent);
-}
-.wiki-map-waves-open:is([aria-expanded="true"], [data-changed]) svg {
-  color: inherit;
-}
 .wiki-map-waves {
-  --blue: var(--aov-wiki-info);
-  --red: var(--aov-wiki-danger);
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  color: var(--aov-text);
-}
-.wiki-map-waves > div {
-  display: grid;
-  gap: 12px;
-  overflow-y: auto;
-  padding: 12px 14px var(--map-details-end, 12px);
-}
-/* The card around it is dragged by this bar and says how (map-card.css). */
-.wiki-map-waves header {
-  display: flex;
-  flex: none;
-  gap: 4px;
-  align-items: center;
-  padding: var(--map-details-head-top, 6px) 8px 6px 14px;
-  border-bottom: 1px solid var(--aov-line);
-  background: var(--aov-raised);
-  cursor: var(--map-details-grip, auto);
-  touch-action: var(--map-details-touch, auto);
-  user-select: none;
-}
-.wiki-map-waves h2 {
-  font: var(--wiki-type-entry);
-  flex: 1;
-  margin: 0;
-}
-.wiki-map-waves button {
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-}
-.wiki-map-waves-open:focus-visible,
-.wiki-map-waves button:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: 1px;
-}
-.wiki-map-waves .wiki-map-waves-reset {
-  font: var(--wiki-type-category);
-  min-height: 32px;
-  padding: 0 10px;
-  border-radius: 6px;
-  background: none;
-  color: var(--aov-text-soft);
-}
-/* It keeps its room, so nothing beside it moves with the first tower. */
-.wiki-map-waves .wiki-map-waves-reset:disabled {
-  visibility: hidden;
-}
-.wiki-map-waves .wiki-map-waves-close {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  place-items: center;
-  border-radius: 6px;
-  background: none;
-  color: var(--aov-muted);
-}
-.wiki-map-waves header button:hover {
-  background: rgb(255 255 255 / 0.06);
-  color: var(--aov-text);
-}
-
-/* ---------- The lanes ---------- */
-.wiki-map-waves ol {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) 24px;
   gap: 6px 10px;
@@ -162,8 +58,14 @@
   width: 28px;
   height: 28px;
   padding: 0;
+  border: 0;
   place-items: center;
   background: none;
+  cursor: pointer;
+}
+.wiki-map-waves-line > button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
 }
 .wiki-map-waves-line > button::before {
   content: "";
@@ -201,7 +103,7 @@
 }
 
 /* ---------- What comes of it, with room for both sides ---------- */
-.wiki-map-waves p {
+.wiki-map-waves-outcome {
   font: var(--wiki-type-category);
   min-height: 2lh;
   margin: 0;

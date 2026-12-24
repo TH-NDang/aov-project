@@ -5,6 +5,7 @@ import { refOf, type MapContent } from "@aov/ui/lib/battle-map"
 import type { Soldier } from "@aov/ui/lib/map-march"
 import { buildProgram } from "./gl-kit"
 import { eyeOf, type Matrix } from "./relief-view"
+import { SIGHT_FRAGMENT, type Sight } from "./sight-gl"
 import { RUIN, type SoldierFigure } from "./model/soldiers"
 
 /** How many pixels a unit of a soldier has at least, and how much larger than life that may make one. */
@@ -64,6 +65,7 @@ flat in int kind;
 uniform vec3 eye;
 out vec4 color;
 const vec3 SUN = vec3(-.553, .143, .821);
+${SIGHT_FRAGMENT}
 void main() {
   vec3 toEye = normalize(eye - place);
   vec3 n = normalize(faces);
@@ -77,7 +79,7 @@ void main() {
   vec3 seen = paint * (sky * .92 + vec3(.26, .25, .24) * front + vec3(1., .94, .82) * max(0., dot(n, SUN)) * .55);
   seen += pow(max(0., dot(n, normalize(SUN + toEye))), 26.) * .22;
   seen += pow(1. - max(0., dot(n, toEye)), 3.) * paint * .3;
-  color = vec4(mix(seen, min(vec3(1.), paint * 1.15 + .08), look.a), 1.);
+  color = vec4(inSight(mix(seen, min(vec3(1.), paint * 1.15 + .08), look.a), place.xy), 1.);
 }`
 
 // A soft disc in the colour of the side under each of them: it holds them to the ground and tells whose they are.
@@ -134,6 +136,7 @@ export function createCrowd(
   content: Pick<MapContent, "objects">,
   figures: readonly SoldierFigure[],
   heightAt: (x: number, y: number) => number,
+  sight: Sight,
 ): Crowd | null {
   const program = buildProgram(gl, VERTEX, FRAGMENT)
   const disc = buildProgram(gl, DISC_VERTEX, DISC_FRAGMENT)
@@ -201,6 +204,7 @@ export function createCrowd(
     const dense = Math.min(window.devicePixelRatio || 1, 2)
     return (Math.hypot(view[0]!, view[1]!, view[2]!) * gl.drawingBufferWidth) / 2 / dense
   }
+  const readSight = sight.readerOf(program)
 
   return {
     march(soldiers, seconds) {
@@ -231,6 +235,7 @@ export function createCrowd(
       gl.useProgram(program)
       gl.uniformMatrix4fv(viewAt, true, view as number[])
       gl.uniform3fv(eyeAt, eyeOf(view))
+      readSight()
       const across = acrossOf(view)
       for (const [key, { bodies, corners, count }] of there) {
         // What is left of a tower keeps its size.

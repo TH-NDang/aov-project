@@ -23,6 +23,7 @@ import {
 import type { SettledGround } from "@aov/ui/lib/map-grounds"
 import type { PatrolWay } from "@aov/ui/lib/map-patrol"
 import type { LitWay, Role } from "@aov/ui/lib/map-roles"
+import { CELLS, PAST, type Statue, type Watch } from "@aov/ui/lib/map-sight"
 import { useWikiText } from "../../../context/wiki-context"
 import { MapGround } from "./map-ground"
 import { MapMarker, PIN } from "./map-marker"
@@ -31,7 +32,15 @@ import type { ReliefRenderer } from "./relief/gl-kit"
 import { loadRelief, type MapLook } from "./relief/load-relief"
 import { isModelled } from "./relief/model/cast"
 import { paintLight } from "./relief/relief-light"
-import { cameraOf, planeTransform, project, viewWith, type Matrix, type ReliefView } from "./relief/relief-view"
+import {
+  cameraOf,
+  groundAt,
+  planeTransform,
+  project,
+  viewWith,
+  type Matrix,
+  type ReliefView,
+} from "./relief/relief-view"
 import { MapControls } from "./map-controls"
 import { useReliefCamera } from "./relief/use-relief-camera"
 import type { March } from "./use-battle"
@@ -39,11 +48,13 @@ import { useBeam } from "./use-beam"
 import { bushAt, useBushes } from "./use-bushes"
 import { soldierAt, useMarch } from "./use-march"
 import { usePatrol, type PatrolTime } from "./use-patrol"
+import { useSight } from "./use-sight"
 import { useStanding } from "./use-standing"
 import { useThinned } from "./use-thinned"
 import { isNamedBy, PATROL_BOSS, RANDOM_BOSS } from "./map-layer-model"
 import { calloutLabelId, groundLabelId, markerLabelId, placed, placeNames, raisedAt } from "./map-names"
 import { MapRoles } from "./map-roles"
+import { MapStatues, type HeroesByCode } from "./map-statues"
 import { MapWord } from "./map-word"
 import "./map-board.css"
 
@@ -114,6 +125,10 @@ export function MapBoard({
   callouts = NONE,
   dimmed,
   glow = null,
+  watch = null,
+  statues = NONE,
+  heroes,
+  onStatue,
   anchor,
   tools,
   children,
@@ -166,6 +181,12 @@ export function MapBoard({
   dimmed?: ReadonlySet<string>
   /** What a list entry under the pointer names, every place of which is lit. */
   glow?: string | null
+  /** The side whose sight the board shows, with the rest of the map in the dark. */
+  watch?: Watch | null
+  /** The heroes the reader has put on the map, and what takes one that was moved, or taken off without a place. */
+  statues?: readonly Statue[]
+  heroes: HeroesByCode
+  onStatue: (statue: Statue, to: MapPoint | null) => void
   /** The place the reader's card points at, and what takes the element standing there. */
   anchor?: { point: MapPoint; height: number; ref: Ref<HTMLSpanElement> } | null
   /** Stands at the start of the row of view buttons, which phones have under the board. */
@@ -343,7 +364,8 @@ export function MapBoard({
   const isBush = ({ object }: Marker) => object.glyph === "BUSH"
   const areLit = markers.some((marker) => isBush(marker) && (isNamedBy(marker, glow) || isNamedBy(marker, selected)))
   const litBushes = areLit ? bushes : NONE
-  const soldiers = useMarch(stage, renderer, drawn, march, redraw)
+  const sight = useSight(stage, renderer, drawn ?? look === "flat", watch, redraw)
+  const soldiers = useMarch(stage, renderer, drawn, march, sight.put, redraw)
   useBeam(stage, renderer, drawn, ways, redraw)
 
   useEffect(() => {
@@ -449,6 +471,7 @@ export function MapBoard({
             grounds={grounds}
             callouts={callouts}
           />
+          {watch && <canvas className="wiki-map-dark" width={CELLS} height={CELLS} style={{ inset: `-${PAST}%` }} />}
         </div>
       ) : (
         // A canvas keeps the drawing it was first used for, so each look and each start after a loss gets a new one.
@@ -487,6 +510,28 @@ export function MapBoard({
       )}
 
       <MapRoles roles={roles} open={highlightLane} picked={picked} glow={glow} dim={faintRoles} onPick={onRole} />
+
+      <MapStatues
+        statues={statues}
+        heroes={heroes}
+        footOf={({ x, y }) => {
+          if (!last.current) return null
+          const { matrix, width, height } = last.current
+          const at = project(matrix, x, y)
+          return { x: at.x * width, y: at.y * height }
+        }}
+        groundAt={({ x, y }) => {
+          if (!last.current) return null
+          const { matrix, width, height } = last.current
+          return groundAt(matrix, { x: x / width, y: y / height })
+        }}
+        onCarry={(carried) => {
+          sight.carry(carried)
+          replace()
+        }}
+        onMove={onStatue}
+        onRemove={(statue) => onStatue(statue, null)}
+      />
 
       {worn.map(({ ref, name, kind, side, spots }) => (
         <button

@@ -62,6 +62,12 @@
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
+/* What opens a panel over the board. */
+.wiki-map-timeline-panels {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 6px;
+}
 
 /* The line is drawn by the rail, so the input over it is only its thumb and its keys. */
 .wiki-map-timeline-rail {

@@ -2,6 +2,7 @@
 // sharp from close by as from above. Colours are those of the game's battlefield.
 
 import { CLEARING_FRAGMENT, CLEARING_VERTEX } from "../clearing-gl"
+import { SIGHT_FRAGMENT } from "../sight-gl"
 
 /** Random numbers and soft noise shared by both painters. */
 const NOISE = `
@@ -76,6 +77,7 @@ uniform vec3 bases[2];
 out vec4 color;
 ${NOISE}
 ${SUN}
+${SIGHT_FRAGMENT}
 // The slab of a paved road a point lies on: how far it is from the slab's edge, and the slab's own number.
 vec2 slab(vec2 p, float pixel) {
   ivec2 cell = ivec2(floor(p));
@@ -126,7 +128,7 @@ void main() {
     float foam = 1. - smoothstep(.0, .22 + pixel, abs(bank + .12));
     paint = mix(paint, vec3(.46, .74, .70), foam * .42);
     float light = lightAt(inShadow);
-    paint *= mix(.62, 1., light);
+    paint = inSight(paint * mix(.62, 1., light), p);
     vec4 over = texture(lit, at);
     paint = paint * (1. - over.a) + over.rgb;
     color = vec4(paint, 1.) * mix(.72, .95, deep);
@@ -235,7 +237,7 @@ void main() {
   float light = lightAt(inShadow);
   float under = mix(.70, 1., smoothstep(-.4, 1.3, g.w));
   paint *= mix(vec3(.50, .56, .74), vec3(1.10, 1.07, .98), light) * under;
-  paint += shine * mix(vec3(0.), paint, .5) * .8;
+  paint = inSight(paint + shine * mix(vec3(0.), paint, .5) * .8, p);
   vec4 over = texture(lit, at);
   paint = paint * (1. - over.a) + over.rgb;
   float past = max(max(-p.x, p.x - 100.), max(-p.y, p.y - 100.));
@@ -284,11 +286,12 @@ uniform float fade;
 out vec4 color;
 ${CLEARING_FRAGMENT}
 ${SUN}
+${SIGHT_FRAGMENT}
 void main() {
   vec3 a = texture(firstPicture, inFirst.xy / inFirst.z).rgb;
   vec3 b = texture(secondPicture, inSecond.xy / inSecond.z).rgb;
   vec3 ground = cleared(mix(a, b, max(missed, behind)), firstPicture, secondPicture, behind);
-  ground *= mix(vec3(.46, .52, .66), vec3(1.), lightAt(inShadow));
+  ground = inSight(ground * mix(vec3(.46, .52, .66), vec3(1.), lightAt(inShadow)), place.xy);
   vec4 light = texture(lit, (place.xy + margin) / (100. + 2. * margin));
   light *= 1. - smoothstep(.14, .38, place.z);
   ground = ground * (1. - light.a) + light.rgb;
@@ -339,6 +342,7 @@ uniform sampler2D firstPicture;
 out vec4 color;
 ${NOISE}
 ${SUN}
+${SIGHT_FRAGMENT}
 void main() {
   vec3 n = normalize(faces);
   vec3 toEye = normalize(eye - place);
@@ -358,7 +362,8 @@ void main() {
   vec3 pictured = texture(firstPicture, onPicture.xy / onPicture.z).rgb;
   if (kind == 4) {
     // Lit already by the game: only what lies in the shadow of a tower or a monster gets darker.
-    color = vec4(pictured * paint * 2. * mix(vec3(.46, .52, .66), vec3(1.), light) * shown, shown);
+    vec3 seen = inSight(pictured * paint * 2. * mix(vec3(.46, .52, .66), vec3(1.), light), place.xy);
+    color = vec4(seen * shown, shown);
     return;
   }
 
@@ -395,7 +400,7 @@ void main() {
   // What stands close to the ground gets less of the sky.
   seen *= mix(.70, 1., smoothstep(-.1, .9, place.z + glow));
   seen *= mix(vec3(1.), vec3(.62, .68, .86), smoothstep(1.5, 6., past));
-  color = vec4(seen * shown, shown);
+  color = vec4(inSight(seen, place.xy) * shown, shown);
 }`
 
 export const SHADOW_VERTEX = `#version 300 es

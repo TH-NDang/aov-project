@@ -6,12 +6,11 @@ import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
 import { MapChoice } from "./map-choice"
 import { ObjectIcon } from "./map-marker"
+import { MapPanel, PanelButton } from "./map-panel"
 import type { Battle } from "./use-battle"
 import "./map-waves.css"
 
-/** The panel's own id, for the button that opens it, and that of its name, for the card around it. */
-const WAVES_ID = "wiki-map-waves"
-export const WAVES_NAME = "wiki-map-waves-name"
+export const WAVES_ID = "wiki-map-waves"
 
 /**
  * The way to what the reader can make of the lanes, at the end of the line of the match; gold once they have. A soldier
@@ -36,22 +35,17 @@ export function WavesButton({
   actions: HTMLAttributes<HTMLButtonElement>
 }) {
   const text = useWikiText()
-  const name = text("Tình huống lính", "Minion waves")
   const soldier = heads(content).find(({ category }) => category === "MINION")
   return (
-    <button
-      type="button"
-      className="wiki-map-waves-open"
-      data-changed={changed || undefined}
-      data-short={short || undefined}
-      aria-label={name}
-      aria-expanded={open}
-      aria-controls={open ? WAVES_ID : undefined}
-      {...actions}
-    >
-      {soldier && <ObjectIcon object={soldier} images={images} size={short ? 26 : 20} />}
-      {!short && name}
-    </button>
+    <PanelButton
+      id={WAVES_ID}
+      icon={soldier && <ObjectIcon object={soldier} images={images} size={short ? 26 : 20} />}
+      name={text("Tình huống lính", "Minion waves")}
+      word={short ? null : text("Lính", "Waves")}
+      on={changed}
+      open={open}
+      actions={actions}
+    />
   )
 }
 
@@ -73,34 +67,25 @@ export function MapWaves({
   const { lanes, fallen, clearers, changed, press, clear, reset } = battle
   const codes = lanes.map(({ lane }) => lane.code)
   return (
-    <section className="wiki-map-waves" id={WAVES_ID} aria-labelledby={WAVES_NAME}>
-      <header data-grip>
-        <h2 id={WAVES_NAME}>{text("Tình huống lính", "Minion waves")}</h2>
-        <button type="button" className="wiki-map-waves-reset" disabled={!changed} onClick={reset}>
-          {text("Làm lại", "Reset")}
-        </button>
-        {onClose && (
-          <button type="button" className="wiki-map-waves-close" aria-label={text("Đóng", "Close")} onClick={onClose}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </button>
-        )}
-      </header>
-      <div>
-        <ol>
-          {lanes.map((lane) => (
-            <li key={lane.lane.code}>
-              <LaneLine lane={lane} fallen={fallen} clearers={clearers} onPress={press} />
-            </li>
-          ))}
-        </ol>
-        <ClearerSwitch value={clearers.get(codes[0]!) ?? null} onChange={(side) => clear(codes, side)} />
-        <p>
-          <Outcome battle={battle} seconds={seconds} />
-        </p>
-      </div>
-    </section>
+    <MapPanel
+      id={WAVES_ID}
+      title={text("Tình huống lính", "Minion waves")}
+      changed={changed}
+      onReset={reset}
+      onClose={onClose}
+    >
+      <ol className="wiki-map-waves">
+        {lanes.map((lane) => (
+          <li key={lane.lane.code}>
+            <LaneLine lane={lane} fallen={fallen} clearers={clearers} onPress={press} />
+          </li>
+        ))}
+      </ol>
+      <ClearerSwitch value={clearers.get(codes[0]!) ?? null} onChange={(side) => clear(codes, side)} />
+      <p className="wiki-map-waves-outcome">
+        <Outcome battle={battle} seconds={seconds} />
+      </p>
+    </MapPanel>
   )
 }
 

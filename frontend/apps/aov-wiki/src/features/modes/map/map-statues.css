@@ -1,0 +1,85 @@
+/*
+ * The heroes a reader has put on the board (map-statues.tsx): a picture with a rounded head standing on a foot in the
+ * colour of its side. Each starts at the board's top left corner and is moved to its place like the markers.
+ */
+.wiki-map-statue {
+  --edge: var(--blue);
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  display: block;
+  width: calc(var(--marker) * 1.5);
+  height: calc(var(--marker) * 2.3);
+  padding: 0;
+  border: 0;
+  background: none;
+  translate: -50% calc(-100% + var(--marker) * 0.32);
+  cursor: grab;
+  touch-action: none;
+}
+.wiki-map-statue[data-statue="RED"] {
+  --edge: var(--red);
+}
+/* The foot lies on the ground, so it is seen from the side. */
+.wiki-map-statue > i {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--marker) * 1.36);
+  height: calc(var(--marker) * 0.64);
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--edge) 34%, rgb(8 12 18 / 0.8));
+  translate: -50% 0;
+}
+.wiki-map-statue > span {
+  font: 700 1rem/1 var(--wiki-font-reading);
+  position: absolute;
+  inset: 0 0 calc(var(--marker) * 0.32);
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  border: 2px solid var(--edge);
+  border-radius: 50% 50% 5px 5px / 38% 38% 5px 5px;
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  transition: transform 160ms ease-out;
+}
+.wiki-map-statue img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-map-statue[data-carried] {
+  z-index: 6;
+  cursor: grabbing;
+}
+.wiki-map-statue[data-carried] > span {
+  transform: translateY(-6px);
+}
+/* The side whose sight is shown does not see this one. */
+.wiki-map-statue[data-unseen] > span {
+  opacity: 0.5;
+  filter: grayscale(0.8);
+}
+.wiki-map-statue[data-unseen] > :is(i, span) {
+  border-style: dashed;
+}
+.wiki-map-statue:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-map-statue > span {
+    transition: none;
+  }
+}
+/* A finger needs more to hold than a pointer. */
+@media (max-width: 899.98px) {
+  .wiki-map-statue::after {
+    content: "";
+    position: absolute;
+    inset: -4px -8px;
+  }
+}

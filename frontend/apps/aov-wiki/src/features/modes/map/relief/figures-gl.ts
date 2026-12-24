@@ -2,6 +2,7 @@ import { refOf, type MapContent, type MapReliefFigure } from "@aov/ui/lib/battle
 import { buildProgram, pictureTexture, type StandingFigure, type WalkingFigure } from "./gl-kit"
 import { giantOf } from "./model/cast"
 import { along, eyeOf, type Matrix } from "./relief-view"
+import { SIGHT_FRAGMENT, type Sight } from "./sight-gl"
 
 const VERTEX = `#version 300 es
 uniform mat4 corners;
@@ -16,9 +17,12 @@ precision highp float;
 in vec2 at;
 uniform sampler2D picture;
 uniform float shown;
+uniform vec2 stands;
 out vec4 color;
+${SIGHT_FRAGMENT}
 void main() {
   color = texture(picture, at) * shown;
+  if (color.a > 0.) color.rgb = inSight(color.rgb / color.a, stands) * color.a;
 }`
 
 /** The pictures of the figures take turns in the unit after those of the ground. */
@@ -58,6 +62,7 @@ export function createFigures(
   content: Pick<MapContent, "objects">,
   figures: readonly MapReliefFigure[],
   heightAt: (x: number, y: number) => number,
+  sight: Sight,
   read: (assetId: string) => Promise<ImageBitmap>,
   changed: () => void,
 ) {
@@ -68,6 +73,8 @@ export function createFigures(
   const cornersAt = gl.getUniformLocation(program, "corners")
   const pictureAt = gl.getUniformLocation(program, "picture")
   const shownAt = gl.getUniformLocation(program, "shown")
+  const standsAt = gl.getUniformLocation(program, "stands")
+  const readSight = sight.readerOf(program)
   /** By picture: the towers of a side share one. */
   const ready = new Map<string, { texture: WebGLTexture; tall: number } | null>()
   const pictureOf = ({ assetId }: MapReliefFigure) => (assetId && ready.get(assetId)) || null
@@ -123,6 +130,7 @@ export function createFigures(
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
       gl.activeTexture(gl.TEXTURE0 + UNIT)
       gl.uniform1i(pictureAt, UNIT)
+      readSight()
       for (const { figure, x, y, shown, turn } of drawn) {
         const picture = pictureOf(figure)
         if (!picture || shown <= 0) continue
@@ -146,6 +154,7 @@ export function createFigures(
         gl.uniformMatrix4fv(cornersAt, false, corners)
         gl.bindTexture(gl.TEXTURE_2D, picture.texture)
         gl.uniform1f(shownAt, shown)
+        gl.uniform2f(standsAt, x, y)
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       }
       gl.disable(gl.BLEND)

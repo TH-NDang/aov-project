@@ -2759,6 +2759,11 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   Vai có đường lính đứng ở điểm trên `path` gần `positions` đầu tiên nhất. Vai `JUNGLE` và `SUPPORT` đứng ở từng điểm của
   `positions`, `path` của chúng không dùng tới vì đường được tìm vòng qua `WALL` và trụ. Có từ hai điểm thì đó là các chỗ người chơi
   chọn: viền nét đứt, thẻ có hàng “Chọn 1 chỗ” ghi phía Caesar hay phía Rồng, và chỗ chưa chọn vẫn hiện bằng nét đứt.
+- Tầm nhìn (24/12/2026, ADR-078): người đọc chọn phe để xem phe đó thấy gì. Tướng thấy trong bán kính 12,2 đơn vị, lính 12, trụ còn
+  đứng 9,1, nhà chính 32; vách đá không chắn. Phần không thấy thì tối, lính địch ở đó ẩn đi. Bụi cỏ (`terrain` loại `BUSH`) không có
+  ai của phe đang xem bên trong thì tướng địch trong bụi không bị thấy. Mỗi phe đặt được tối đa 5 tướng ở chỗ bất kỳ, kèm một ghi chú tối đa
+  280 ký tự. Thế đứng nằm trong địa chỉ trang: `sight` là phe đang xem (`blue` hoặc `red`), `blue` và `red` là các tướng dạng `mã*x*y`
+  nối bằng `*` với tọa độ tính bằng phần mười đơn vị, `note` là ghi chú. Mắt tinh linh chưa được tính.
 - Nhịp điệu (`tempo`, tối đa 20 mốc): giây (tăng dần, không trùng), nhãn giai đoạn (`phase`, còn trong dữ liệu cũ, không hiện ở đâu),
   một câu cần chú ý (`notice`, tối đa 160 ký tự, không bắt buộc), tối đa 8 điểm chú thích trên bản đồ (có thể trỏ tới
   vật thể và một vị trí của nó qua `spotKey`) và tối đa 10 đoạn chữ. Đoạn bắt đầu bằng tên một vật thể và dấu hai chấm

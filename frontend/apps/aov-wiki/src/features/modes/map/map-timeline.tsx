@@ -155,7 +155,7 @@ export function MapTimeline({
           })}
         </ol>
       </div>
-      {children}
+      <div className="wiki-map-timeline-panels">{children}</div>
     </section>
   )
 }

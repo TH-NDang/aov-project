@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link, useSearchParams } from "react-router"
 import {
   centre,
@@ -29,12 +29,15 @@ import { LAYERS_ID, LayersButton, MapLayers } from "./map-layers"
 import { MapReminder } from "./map-parts"
 import { RoleChoice } from "./map-roles"
 import { MapMoment } from "./map-moment"
+import { panelTitle } from "./map-panel"
+import { MapSight, SIGHT_ID, SightButton, useHeroesByCode } from "./map-sight"
 import { MapTimeline } from "./map-timeline"
-import { MapWaves, WAVES_NAME, WavesButton } from "./map-waves"
+import { MapWaves, WAVES_ID, WavesButton } from "./map-waves"
 import { looksOf, type MapLook } from "./relief/load-relief"
 import type { ReliefView } from "./relief/relief-view"
 import { playedBy, useBattle } from "./use-battle"
 import { useDismiss } from "./use-dismiss"
+import { useFormation } from "./use-formation"
 import { useHoverOpen } from "./use-hover-open"
 import { SAMPLE, useMarchOf } from "./use-march"
 import { useMatchClock } from "./use-match-clock"
@@ -57,6 +60,9 @@ const BODY_ROOM = 28
 
 /** What answers a press by itself while the words of a mark lie over the board; one anywhere else closes them. */
 const KEEPS_WORDS = ".wiki-map-stage-board, .wiki-map-timeline, .wiki-map-looks"
+
+/** What is drawn over the ground, which would take the place of the light and the dark of what a side sees. */
+const DRAWN_OVER = [LANES, AREAS]
 
 /** No role stands over the board. */
 const NO_ROLES: never[] = []
@@ -86,11 +92,13 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const { content, images } = map
   const groups = useMemo(() => layerGroups(content), [content])
   const grounds = useMemo(() => groundsOf(content), [content])
-  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set(params.has("sight") ? DRAWN_OVER : []))
   // Beside the board the list is open from the start; where it would lie over the board it waits to be asked for.
   const beside = useMediaQuery("(min-width: 1200px)")
   const [layersOpen, setLayersOpen] = useState<boolean | null>(null)
-  const [wavesOpen, setWavesOpen] = useState(false)
+  /** The panel over the board: what the reader makes of the lanes, or what a side sees, open for a link that says so. */
+  const [panel, setPanel] = useState<"waves" | "sight" | null>(() => (params.has("sight") ? "sight" : null))
+  const wavesOpen = panel === "waves"
   const layers = layersOpen ?? beside
   const soldiers = !hidden.has(SOLDIERS)
   // Until the reader says otherwise, everything shows while no time of the match is, and only what has come after that.
@@ -133,10 +141,13 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     update({ tab: null, lane: null, ...(oldLane && !at ? { at: oldLane } : {}) })
   }, [oldLane, oldTab, at, update])
 
+  const sight = useFormation(content, params, towers.fallen, update)
+  const heroes = useHeroesByCode(panel === "sight" || sight.formation.statues.length > 0)
+
   // Once the reader has changed the lanes they watch those, so the marks of the match only pass by under the board.
   const playing = soldiers && towers.changed
   const matchClock = useMatchClock(content.tempo, end, (reached) => {
-    if ((playing || wavesOpen) && !chosen) return
+    if ((playing || panel || sight.watch) && !chosen) return
     update({ t: String(reached.seconds) })
     // The mark opens by itself; while a place is being read instead, a note on the board says so.
     setReminder(chosen ? reached : null)
@@ -159,7 +170,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const open = (ref: string, thing: MapPoint | null = null) => {
     if (!chosen) opener.current = document.activeElement as HTMLElement | null
     setMet(thing)
-    setWavesOpen(false)
+    setPanel(null)
     if (!beside) setLayersOpen(false)
     update({ at: ref })
     raiseBoard()
@@ -173,20 +184,34 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const openLayers = (next: boolean) => {
     setLayersOpen(next)
     if (!next || !compact) return
-    setWavesOpen(false)
+    setPanel(null)
     if (chosen || moment) update({ at: null, t: null })
     raiseBoard()
   }
-  /** The lanes are read alone: what else is open over the board makes room for them. */
-  const openWaves = (next: boolean) => {
-    setWavesOpen(next)
-    if (!next) return
-    if (!beside) setLayersOpen(false)
+  /** Takes the roles and the areas off the map for the sight of a side, and brings them back after it. */
+  const quieten = (quiet: boolean) =>
+    setHidden((now) => new Set([...now].filter((key) => !DRAWN_OVER.includes(key)).concat(quiet ? DRAWN_OVER : [])))
+  /** A panel is read alone: what else is open over the board makes room for it. */
+  const openPanel = (next: typeof panel) => {
+    if (!next) return setPanel(null)
     if (chosen) close()
-    update({ at: null, t: null })
+    const looks = next === "sight" && !sight.watch
+    const show = () => {
+      setPanel(next)
+      if (!beside) setLayersOpen(false)
+      if (looks) quieten(true)
+      update({ at: null, t: null, ...(looks ? { sight: "blue" } : {}) })
+    }
+    // The address changes in a transition; the panel opens in the same one, so it never stands there with no side.
+    if (looks) startTransition(show)
+    else show()
     raiseBoard()
   }
-  const wavesHover = useHoverOpen({ open: wavesOpen, peek: setWavesOpen, keep: openWaves })
+  const wavesHover = useHoverOpen({
+    open: wavesOpen,
+    peek: (shown) => setPanel((now) => (shown ? (now ?? "waves") : now === "waves" ? null : now)),
+    keep: (kept) => openPanel(kept ? "waves" : null),
+  })
   const close = () => {
     update({ at: null })
     if (before.current) board.current?.back(before.current)
@@ -309,14 +334,14 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     [grounds, hidden],
   )
   const stretches = useMemo(() => meets.map((each) => contested(each, towers.fallen)), [meets, towers.fallen])
-  const closeWaves = () => setWavesOpen(false)
+  const closePanel = () => setPanel(null)
   /** Reads a mark of the match, or puts its words away. */
   const openMark = (next: TempoMoment | null) => {
     if (playing && !chosen && next) return matchClock.seek(next.seconds)
     // A running clock follows the reader's own match, so reading another mark leaves it alone.
     if (next && !running) matchClock.seek(next.seconds)
     if (chosen) close()
-    setWavesOpen(false)
+    setPanel(null)
     if (compact) setLayersOpen(false)
     update({ at: null, t: next ? String(next.seconds) : null })
   }
@@ -387,13 +412,13 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             onThing={open}
             onGround={() => {
               if (chosen) close()
-              else if (wavesOpen) closeWaves()
+              else if (wavesOpen) closePanel()
               else if (shownMoment) closeMoment()
             }}
             highlightArea={area}
             highlightLane={lane}
             ways={role.ways}
-            route={view === "lanes" || area ? null : route}
+            route={view === "lanes" || area || (sight.watch && !opened) ? null : route}
             faintRoute={!opened?.patrol && !walker?.certain}
             patrolTime={patrolTime}
             roles={hidden.has(LANES) && !lane ? NO_ROLES : role.roles}
@@ -406,6 +431,10 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             callouts={callouts}
             dimmed={new Set(drawn.filter(faint).map((marker) => marker.ref))}
             glow={view === "map" ? glow : null}
+            watch={sight.watch}
+            statues={sight.formation.statues}
+            heroes={heroes}
+            onStatue={sight.move}
             anchor={place && { point: cardAt ?? place, height: 4, ref: anchor }}
             tools={compact && lookSwitch}
           >
@@ -443,11 +472,17 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
                 content={content}
                 images={images}
                 changed={towers.changed}
-                open={wavesOpen}
                 short={!compact}
+                open={wavesOpen}
                 actions={wavesHover.button}
               />
             )}
+            <SightButton
+              on={!!sight.watch}
+              short={!compact}
+              open={panel === "sight"}
+              onOpen={(next) => openPanel(next ? "sight" : null)}
+            />
           </MapTimeline>
         )}
         {compact && wordsOfMark}
@@ -506,18 +541,36 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         </MapCard>
       )}
       <MapCard
-        open={wavesOpen}
-        onClose={closeWaves}
+        open={!!panel}
+        onClose={closePanel}
         anchor={anchor}
-        docked="right"
-        actions={wavesHover.panel}
+        // Heroes are dragged over the whole board, so their panel lies over the list instead.
+        docked={wavesOpen ? "right" : "left"}
+        actions={wavesOpen ? wavesHover.panel : undefined}
         titled
         stage={stage}
-        title={text("Tình huống lính", "Minion waves")}
-        labelledBy={WAVES_NAME}
-        subject="waves"
+        title={wavesOpen ? text("Tình huống lính", "Minion waves") : text("Tầm nhìn", "Vision")}
+        labelledBy={panelTitle(wavesOpen ? WAVES_ID : SIGHT_ID)}
+        subject={wavesOpen ? "waves" : "sight"}
       >
-        <MapWaves battle={battle} seconds={march.seconds ?? seconds} onClose={compact ? undefined : closeWaves} />
+        {wavesOpen ? (
+          <MapWaves battle={battle} seconds={march.seconds ?? seconds} onClose={compact ? undefined : closePanel} />
+        ) : (
+          <MapSight
+            formation={sight.formation}
+            heroes={heroes}
+            watch={sight.watch}
+            onSide={(side) => {
+              if (!side !== !sight.watch) quieten(!!side)
+              sight.look(side)
+            }}
+            onHero={sight.join}
+            onRemove={(statue) => sight.move(statue, null)}
+            onNote={sight.note}
+            onReset={sight.clear}
+            onClose={compact ? undefined : closePanel}
+          />
+        )}
       </MapCard>
     </div>
   )

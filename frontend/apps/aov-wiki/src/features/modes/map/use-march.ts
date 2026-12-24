@@ -69,13 +69,14 @@ function between(from: readonly Soldier[], to: readonly Soldier[], share: number
 /**
  * Walks the soldiers over the relief with the running clock, which takes them on from where they are whatever the reader
  * breaks. While the clock rests, a change takes them over to where they would be. They rest while nobody can see them.
- * Returns those last drawn.
+ * `put` stands them on the board. Returns those last drawn.
  */
 export function useMarch(
   stage: RefObject<HTMLElement | null>,
   renderer: RefObject<ReliefRenderer | null>,
   ready: unknown,
   { content, lanes, fallen, clearers, seconds, live }: March,
+  put: (soldiers: readonly Soldier[], seconds: number) => void,
   redraw: () => void,
 ): RefObject<readonly Soldier[]> {
   /** The lanes as last reckoned with the running clock, and the soldiers as last drawn. */
@@ -97,7 +98,7 @@ export function useMarch(
         reckoned.current = marchTo(field, time, reckoned.current)
         drawn.current = soldiersOf(lanes, reckoned.current)
       } else drawn.current = moves ? between(from, goal, eased(Math.min(1, (now - start) / SHIFT))) : goal
-      renderer.current?.march(drawn.current, time ?? 0)
+      put(drawn.current, time ?? 0)
       redraw()
     }
     show(start)
@@ -116,6 +117,6 @@ export function useMarch(
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [stage, renderer, ready, content, lanes, fallen, clearers, seconds, live, redraw])
+  }, [stage, renderer, ready, content, lanes, fallen, clearers, seconds, live, put, redraw])
   return drawn
 }
