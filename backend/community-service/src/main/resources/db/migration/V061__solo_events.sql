@@ -1,4 +1,4 @@
--- The contests of single players beside an event (AIC, APL, ĐTDV) get the kind the site now has for them, so they are
+-- The contests of single players beside an event (AIC, APL, AOG) get the kind the site now has for them, so they are
 -- not taken for one of its qualifiers. None of them was published on 24/12/2026.
 CREATE TEMP TABLE solo_event ON COMMIT DROP AS
 SELECT id
