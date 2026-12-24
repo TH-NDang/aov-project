@@ -22,6 +22,15 @@ export function seasonOfYear(name: string, year: number) {
     .replace(/\s{2,}/g, " ")
 }
 
+/**
+ * A season in a table of its circuit and its year: what is left of its name without either, nor a sponsor ahead of
+ * them. The Vietnamese word for a season goes too when the season has a name rather than a number.
+ */
+export function seasonInYear(name: string, circuit: string, year: number) {
+  const at = circuit ? name.toLowerCase().indexOf(circuit.toLowerCase()) : -1
+  return seasonOfYear(at < 0 ? name : name.slice(at + circuit.length), year).replace(/^Mùa (?!\d)/, "")
+}
+
 /** A competition's name in short, such as "AIC 2026": its circuit's short name and the season. */
 export const shortCompetitionName = ({ content: { tournament, circuit } }: CompetitionView) =>
   circuitShortName(tournament.name, circuit)

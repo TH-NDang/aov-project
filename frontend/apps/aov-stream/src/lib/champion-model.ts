@@ -1,7 +1,8 @@
 import type { CompetitionView, TeamContent, TournamentPlacement } from "@aov/community-contracts"
 import { finalMatchKey, matchHonour, type MatchHonour } from "@aov/community-contracts/match-honours"
+import { tournamentPodium } from "@aov/ui/lib/tournament-podium"
 import { bracketResult } from "./bracket-model.ts"
-import { champion, competitionStatus, matchWinner } from "./competition-model.ts"
+import { competitionStatus, matchWinner } from "./competition-model.ts"
 import { competitionMatches, type CompetitionMatch } from "./match-model.ts"
 
 export type ChampionTeam = Pick<TeamContent, "name" | "shortName" | "logoUrl" | "logoDarkUrl"> & { id: string | null }
@@ -17,6 +18,10 @@ function teamById(view: CompetitionView, id: string | null | undefined): Champio
   const team = id ? view.content.teams[id] : undefined
   return team ? { ...team, id: id! } : null
 }
+
+/** The team of a recorded line: by its id, which outlives a change of name, or else by the name on the line. */
+const recordedTeam = (view: CompetitionView, { teamId, name }: { teamId?: string | null; name: string }) =>
+  teamById(view, teamId) ?? (name ? namedTeam(view, name) : null)
 
 const finals = new WeakMap<CompetitionView["content"], string | null>()
 
@@ -52,12 +57,13 @@ function decidingMatch(view: CompetitionView): CompetitionMatch | null {
  * that ends the bracket of a finished event. A qualifier names no champion that way, since it may send on several.
  */
 export function competitionChampion(view: CompetitionView): Champion | null {
-  const { tournament, teams } = view.content
-  const recorded = champion(tournament, teams)
-  if (recorded)
+  const { tournament } = view.content
+  const recorded = tournamentPodium(tournament)
+  const first = recorded && recordedTeam(view, recorded.winner)
+  if (first)
     return {
-      winner: namedTeam(view, recorded.winner.name),
-      runnerUp: recorded.runnerUp ? namedTeam(view, recorded.runnerUp.name) : null,
+      winner: first,
+      runnerUp: recorded.runnerUp && recordedTeam(view, recorded.runnerUp),
       score: recorded.score,
     }
   if (competitionStatus(view.content) !== "FINISHED" || tournament.competitionType === "QUALIFIER") return null
@@ -81,8 +87,7 @@ export type FinalRow = TournamentPlacement & { team: ChampionTeam }
 /** The lines of the final table with the team of each; lines that name nobody are left out. */
 export function finalTable(view: CompetitionView): FinalRow[] {
   return (view.content.tournament.placements ?? []).flatMap((line) => {
-    const name = line.teamName?.trim()
-    const team = teamById(view, line.teamId) ?? (name ? namedTeam(view, name) : null)
+    const team = recordedTeam(view, { teamId: line.teamId, name: line.teamName?.trim() })
     return team ? [{ ...line, team }] : []
   })
 }
