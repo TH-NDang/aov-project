@@ -70,7 +70,7 @@ public interface CompetitionPlanningApi {
     PageSlice<CompetitionPlanning.Summary> summaries(@Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size,
             UUID organizerPageId, UUID circuitPageId, @Parameter(hidden = true) HttpServletRequest request);
 
-    @Operation(operationId = "competitionPlanningApi_published", summary = "Read a published competition", description = "`qualification.sources` names, by id, the competitions whose places the berths and entrants' sources name; `qualification.onward` lists the published competitions that take teams from this one's places, the earliest first. Lists of competitions carry no `qualification`.")
+    @Operation(operationId = "competitionPlanningApi_published", summary = "Read a published competition", description = "`qualification.sources` names, by id, the competitions whose places the berths and entrants' sources name; `qualification.onward` lists the published competitions that take teams from this one's places, the earliest first. `tierAssessment` says what the tier comes from. Lists of competitions carry neither.")
     View published(UUID id, @Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(operationId = "competitionPlanningApi_read", summary = "Read a competition plan draft", description = "`qualification.onward` also lists drafts that take teams from this competition's places.")

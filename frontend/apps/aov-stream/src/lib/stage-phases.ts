@@ -1,7 +1,7 @@
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
 import { dayKeyInZone, isCalendarDate } from "@aov/ui/lib/time-zone"
 import { playedOrder } from "@aov/community-contracts/match-honours"
-import { competitionStatus } from "./competition-model.ts"
+import { competitionStatus, isOver } from "./competition-model.ts"
 import { playDay } from "./match-days.ts"
 import { competitionMatches, matchState, planZone, type CompetitionMatch } from "./match-model.ts"
 
@@ -30,7 +30,7 @@ export function stagePhases(view: CompetitionView, now = Date.now()): StagePhase
   const { plan } = view.content
   const zone = planZone(plan)
   const entries = competitionMatches([view])
-  const over = competitionStatus(view.content, now) === "FINISHED"
+  const over = isOver(competitionStatus(view.content, now))
   return playedOrder(plan.stages, plan.matches).flatMap((stage): StagePhase[] => {
     const own = entries.filter((entry) => entry.match.stageCode === stage.code)
     if (!own.length) return []

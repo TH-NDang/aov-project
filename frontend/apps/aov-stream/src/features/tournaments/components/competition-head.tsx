@@ -1,5 +1,4 @@
 import type { ReactNode, RefObject } from "react"
-import { TierEmblem } from "@aov/ui/components/tier-emblem"
 import type { CompetitionView } from "@aov/community-contracts"
 import { prizeLedger } from "@aov/community-contracts/prize-money"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
@@ -11,7 +10,7 @@ import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionRegionName } from "../../../lib/competition-filters"
-import { codeName, competitionStatus, TIER_NAMES } from "../../../lib/competition-model"
+import { competitionStatus } from "../../../lib/competition-model"
 import { prizeMoney } from "../../../lib/prize-model"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { PhaseMeter, type StageDoor } from "./phase-meter"
@@ -19,6 +18,7 @@ import { RegionCircuit } from "./region-circuit"
 import { Tip } from "../../../components/stream-tip"
 import { WayBack, type Place } from "../../../components/place-trail"
 import { SeasonSwitch } from "./season-switch"
+import { TierReason } from "./tier-reason"
 import "./competition-head.css"
 
 /**
@@ -50,7 +50,6 @@ export function CompetitionHead({
   const { tournament, plan, circuit } = view.content
   const cover = tournament.coverUrl || circuit?.coverUrl
   const status = competitionStatus(view.content)
-  const tier = codeName(TIER_NAMES, tournament.tier, text)
   // A phone has room for the short name, such as "AIC 2026", with the whole one under it, and Follow beside it.
   const short = eventName(shortCompetitionName(view))
   const brief = compact && short !== tournament.name
@@ -138,14 +137,7 @@ export function CompetitionHead({
                   </span>
                 </Tip>
               )}
-              {tier && (
-                <Tip label={text("Cấp của giải đấu", "Tournament tier")}>
-                  <span>
-                    <TierEmblem tier={tournament.tier} size={20} label={tier} />
-                    <span aria-hidden="true">{tier}</span>
-                  </span>
-                </Tip>
-              )}
+              <TierReason view={view} />
               {plan.prizePool ? (
                 <span>
                   <StreamIcon name="trophy" size={15} />

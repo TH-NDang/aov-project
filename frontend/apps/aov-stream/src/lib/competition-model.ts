@@ -103,7 +103,7 @@ export function codeName(names: CodeNames, code: string | null | undefined, text
   return pair && text(pair[0], pair[1])
 }
 
-export type CompetitionStatus = "ONGOING" | "UPCOMING" | "ANNOUNCED" | "FINISHED"
+export type CompetitionStatus = "ONGOING" | "UPCOMING" | "ANNOUNCED" | "FINISHED" | "CANCELLED"
 
 /** The status the published dates give against today on the calendar where the competition is played. */
 function datedStatus(
@@ -134,6 +134,9 @@ export function competitionStatus(
   const before = edited === "UPCOMING" || edited === "ANNOUNCED"
   return before && (dated === "ONGOING" || dated === "FINISHED") ? dated : (edited as CompetitionStatus)
 }
+
+/** Whether nothing more is played in a competition: it is finished, or it was called off. */
+export const isOver = (status: CompetitionStatus | null) => status === "FINISHED" || status === "CANCELLED"
 
 /** Newest first; competitions without dates go last. */
 export function byRecency(a: CompetitionView, b: CompetitionView) {

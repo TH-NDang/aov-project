@@ -62,6 +62,7 @@ export const STATUS_LABELS: Record<NonNullable<TournamentContent["status"]>, str
   UPCOMING: "Sắp diễn ra",
   ANNOUNCED: "Đã công bố",
   FINISHED: "Đã kết thúc",
+  CANCELLED: "Đã hủy",
   UNKNOWN: "Chưa rõ",
 }
 

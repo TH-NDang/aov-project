@@ -1,0 +1,122 @@
+/*
+ * The chance of two teams against each other: each team's logo, name and number at its own end, and under them one bar
+ * they share, the part of the likelier team in the accent.
+ */
+.tn-chance {
+  --stream-image-size: 22px;
+  --stream-image-radius: 6px;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 20px;
+}
+.tn-chance-team {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.tn-chance-team[data-side="b"] {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.tn-chance-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-chance-team > strong {
+  flex: none;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tn-chance-team[data-ahead] {
+  color: var(--hub-text);
+}
+.tn-chance-team[data-ahead] > strong {
+  font-weight: 700;
+}
+.tn-chance[data-size="head"] {
+  --stream-image-size: 40px;
+  --stream-image-radius: var(--aov-radius-control);
+  gap: 14px 24px;
+}
+.tn-chance[data-size="head"] .tn-chance-team {
+  gap: 12px;
+}
+.tn-chance[data-size="head"] .tn-chance-name {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.tn-chance[data-size="head"] .tn-chance-team > strong {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 40px;
+  letter-spacing: -0.02em;
+}
+/* ---------- The bar both share ---------- */
+.tn-chance-bar {
+  --thick: 6px;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: var(--thick);
+  gap: 2px;
+}
+.tn-chance > .tn-chance-bar {
+  grid-column: 1 / -1;
+}
+.tn-chance[data-size="head"] > .tn-chance-bar {
+  --thick: 10px;
+}
+.tn-chance-bar > i {
+  flex: 1 1 0;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--hub-muted) 45%, var(--hub-sunken));
+}
+.tn-chance-bar > i[data-side="a"] {
+  flex: 0 0 calc(var(--share) - 1px);
+  border-start-start-radius: 4px;
+  border-end-start-radius: 4px;
+}
+.tn-chance-bar > i[data-side="b"] {
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+.tn-chance-bar[data-ahead="a"] > i[data-side="a"],
+.tn-chance-bar[data-ahead="b"] > i[data-side="b"] {
+  background: var(--hub-accent);
+}
+/* Where the bar stood before the draft: a tick standing out of it, with room around it for the pointer. */
+.tn-chance-bar > b {
+  position: absolute;
+  inset-block: -7px;
+  left: var(--mark);
+  width: 14px;
+  background: linear-gradient(var(--hub-text), var(--hub-text)) center / 2px calc(100% - 6px) no-repeat;
+  translate: -50% 0;
+}
+@media (max-width: 899.98px) {
+  .tn-chance[data-size="head"] {
+    --stream-image-size: 32px;
+    gap: 12px;
+  }
+  .tn-chance[data-size="head"] .tn-chance-team {
+    gap: 10px;
+  }
+  .tn-chance[data-size="head"] .tn-chance-name {
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .tn-chance[data-size="head"] .tn-chance-team > strong {
+    font-size: 26px;
+    line-height: 32px;
+  }
+}

@@ -104,7 +104,7 @@ export function CreateTournamentFields({ form, onChange }: Props) {
       <TextField {...field} name="endsOn" label="Ngày kết thúc" type="date" min={values.startsOn || undefined} />
       <ChoiceField {...field} name="region" label="Thị trường" options={REGIONS} required />
       <ChoiceField {...field} name="status" label="Trạng thái giải" options={TOURNAMENT_STATUSES} />
-      <ChoiceField {...field} name="tier" label="Phân hạng" options={TOURNAMENT_TIERS} />
+      <ChoiceField {...field} name="tier" label="Hạng dự kiến" options={TOURNAMENT_TIERS} />
       <ChoiceField {...field} name="competitionType" label="Loại giải" options={COMPETITION_TYPES} />
       <label className="col-span-full">
         <span>Thuộc giải chính</span>

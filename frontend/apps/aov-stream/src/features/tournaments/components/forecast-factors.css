@@ -1,0 +1,38 @@
+/* What a chance rests on: one short column for each factor, with the team it speaks for. */
+.tn-factors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+}
+.tn-factors > div {
+  border-radius: 4px;
+  cursor: help;
+}
+.tn-factors > div:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 4px;
+}
+.tn-factors dt {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-factors dd {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-factors dd[data-even] {
+  color: var(--hub-text-soft);
+  font-weight: 500;
+}
+@media (max-width: 899.98px) {
+  .tn-factors {
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+}

@@ -592,7 +592,9 @@ rời khỏi ghi chú. Snapshot công bố đổi theo dòng của nó, `version
 Giải đã kết thúc được nhập từ nguồn ngoài (Liquipedia, kho phân tích YouTube) nên mô hình nhận thêm những gì
 chúng ghi nhận, không suy diễn số liệu:
 
-- Hạng giải thêm `D` (Liquipedia tier 5); loại giải thêm `SHOWMATCH` và `OTHER`. Tier 1–4 tương ứng S, A, B, C.
+- Hạng giải thêm `D`; loại giải thêm `SHOWMATCH` và `OTHER`. Hạng S, A, B, C, D theo tiêu chí của trang (ADR-076), không
+  chép tier của Liquipedia: hạng của nguồn chỉ là giá trị lúc nhập, V057 đã xếp lại. Từ khi giải bắt đầu, hạng tự tính theo
+  điểm (xem "Hạng giải tự tính").
 - Giải có `placements` (hạng dạng chữ vì có thể đồng hạng "5-8", đội, tiền thưởng USD và nội tệ, trận cuối),
   `awards` (giải cá nhân, người nhận, đội), `links` (nhãn, URL) và `localCurrency`. Tên trong các dòng này vẫn đọc
   được khi chưa có bản ghi liên kết. Từ 19/11/2026, `teamId`/`playerId` của các dòng này không còn là tham chiếu mềm:
@@ -652,7 +654,7 @@ Xếp theo nhóm, trong nhóm theo khoảng cách tới hôm nay:
 | 2. Còn lại có ngày | Đã kết thúc, hoặc bắt đầu sau hơn 30 ngày  | Gần hôm nay trước, tính cả hai phía |
 | 3. Không có ngày   | Không có ngày và không có năm              | Theo tên                            |
 
-Giải ở xa trong tương lai nằm xen giữa các giải đã qua cách hôm nay chừng ấy ngày, nên không chen lên đầu mà cũng không bị đẩy xuống cuối. Ngày quyết định, trạng thái chỉ dùng khi: giải ghi FINISHED thì không còn là đang diễn ra dù ngày chưa hết; giải không có ngày thì ONGOING vào nhóm 0, UPCOMING hoặc ANNOUNCED vào nhóm 1; giải ONGOING chỉ có ngày bắt đầu vẫn ở nhóm 0. Giải chỉ có năm thuộc nhóm 2, tính từ đầu đến cuối năm đó.
+Giải ở xa trong tương lai nằm xen giữa các giải đã qua cách hôm nay chừng ấy ngày, nên không chen lên đầu mà cũng không bị đẩy xuống cuối. Ngày quyết định, trạng thái chỉ dùng khi: giải ghi FINISHED hoặc CANCELLED thì không còn là đang diễn ra dù ngày chưa hết; giải không có ngày thì ONGOING vào nhóm 0, UPCOMING hoặc ANNOUNCED vào nhóm 1; giải ONGOING chỉ có ngày bắt đầu vẫn ở nhóm 0. Giải chỉ có năm thuộc nhóm 2, tính từ đầu đến cuối năm đó.
 
 Các mùa của một tổ chức hoặc hệ thống giải (`/admin/competitions`) dùng cùng thứ tự này.
 
@@ -1460,6 +1462,24 @@ cặp nào cùng ngồi trong một ván.
 Trả `{player, moved:{rosterLines,repeatedRosterLines,tournaments,series,games,plans,planRevisions}}`. Khôi phục hồ sơ bị gộp không trả
 lại các liên kết đã chuyển.
 
+## Đội bị tách làm nhiều trang (24/12/2026)
+
+Trang giải của Liquipedia gọi một đội bằng nhiều tên: tên thường ở nhánh đấu, tên kèm nhà tài trợ ("dtac Talon Esports")
+hoặc kèm mã quốc gia ("tpe mop") ở đội hình. Lần nhập ngày 05/11 tạo một đội mới cho mỗi cách viết không khớp tên gọi
+khác nào, nên trận của một đội nằm ở trang này, đội hình ở trang kia và số lần vô địch bị đếm thiếu.
+
+- Hàm `tournament.merge_team(duplicate, kept)` (V058) dồn trang trùng về trang giữ lại: trận, ván, dòng đội hình, thứ
+  hạng, giải thưởng, ban huấn luyện, kế hoạch giải và lịch sử của nó, lượt theo dõi, chủ đề bài đăng. Khác với gộp
+  tuyển thủ, bản đã công bố và lịch sử công bố của ván cũng đổi, vì hai id là một đội và mọi đội đều có ván đã công bố.
+- Tên, tên ngắn và tên gọi khác của trang trùng thành tên gọi khác của trang giữ lại. Trang trùng vào thùng rác.
+- Hai đội từng gặp nhau trong một trận là hai đội: hàm báo lỗi và không đổi gì. Thiếu một trong hai đội thì hàm trả
+  null.
+- Bảng xếp hạng trong bản công bố của giải được tính lại khi công bố giải lần sau, nên sau khi gộp phải công bố lại
+  những giải có trang trùng.
+- V058 gộp sáu đội người dùng đã duyệt: Talon Esports, MAD Team, Most Outstanding Player, Buriram United Esports, Dewa
+  United và Overclock Esports (AWC 2021, RPL 2021 Winter, AIC 2021).
+- Script nhập phải tra đội theo tên gọi khác trước khi tạo đội mới.
+
 ## Kênh phát sóng của giải (26/11/2026, mở rộng 15/12/2026)
 
 `organizerPageId` của một giải trỏ tới hồ sơ ORGANIZATION của kênh YouTube đã phát sóng giải, không phải công ty phát
@@ -1711,7 +1731,7 @@ Một giải chia thành các phần theo bước của không gian giải:
 
 | Phần                      | Gồm                                                                                                                                                                                                       | Đánh dấu ở                             |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `INFO`                    | Tên, khu vực, năm, ngày, nguồn, ghi chú, logo, hạng, thể loại, hình thức, tiền tệ, giải chính, tổ sản xuất; trong kế hoạch: hệ thống giải, đơn vị tổ chức, múi giờ, giải thưởng, nguồn, ghi chú, địa điểm | Tổng quan, thẻ "Thông tin giải"        |
+| `INFO`                    | Tên, khu vực, năm, ngày, nguồn, ghi chú, logo, hạng ghim, thể loại, hình thức, tiền tệ, giải chính, tổ sản xuất; trong kế hoạch: hệ thống giải, đơn vị tổ chức, múi giờ, giải thưởng, nguồn, ghi chú, địa điểm | Tổng quan, thẻ "Thông tin giải"        |
 | `TEAM:<id đội>`           | Dòng tham dự (hạt giống, trạng thái, ghi chú), mọi dòng đội hình của đội ở giải, nhân sự của đội                                                                                                          | Đội & đội hình, dòng của đội           |
 | `FORMAT`                  | Các giai đoạn và hạt giống playoff                                                                                                                                                                        | Thể thức                               |
 | `SCHEDULE:<mã giai đoạn>` | Các trận của giai đoạn trong kế hoạch, kèm trận thật đã nối: đội, BO, giờ, nguồn, ghi chú, tỷ số, MVP                                                                                                     | Lịch & kết quả, theo giai đoạn đang mở |
@@ -1923,6 +1943,28 @@ Giải đang đấu tự nhận cặp đấu, giờ và video từ kênh YouTube
   video nhắc giải, tên giải trong tiêu đề (thêm, bỏ), công tắc "Tự đọc" và nút "Đọc ngay". "Đọc ngay" cần lưu bản nháp
   trước.
 
+## Hạng giải tự tính (24/12/2026, ADR-078)
+
+Hạng của một giải đã công bố là kết quả của điểm, chấm từ khi giải bắt đầu và có từ hai đội. Sáu mục cộng lại 100: `ROLE` 30,
+`FIELD` 20, `PRIZE` 20, `DRAFT` 10, `VIDEO` 10, `YEAR` 10. S từ 85, A từ 58, B từ 38, C từ 20. Cách tính từng mục ở ADR-078.
+
+- **Tính lại**: `TierWorker` xem mỗi 5 phút (`community.tournament-tiers`), chỉ chấm khi có giải, ván được công bố hoặc gỡ, hoặc
+  sang ngày mới. Kết quả ở `tournament.tier_assessment`: hạng, điểm và số liệu đã đọc, hạng trước đó và lúc đổi. Hạng mới ghi vào
+  `tier` của bản nháp lẫn bản đã công bố, không tăng `version` và `updatedAt`. Thẻ giải của `/competitions/cards` đọc lại theo
+  `applied_at`.
+- **Lưu giải**: máy chủ thay `tier` gửi lên bằng hạng ghim hoặc hạng đã chấm. Giải chưa có điểm giữ `tier` gửi lên: đó là hạng
+  dự kiến.
+- **`tierPin`** `{tier: S|A|B|C|D, reason}`: hạng ghim cho trường hợp đặc biệt. Thiếu lý do, lý do dài quá 300 ký tự hoặc hạng
+  UNKNOWN thì bị từ chối. Người đọc thấy ghim sau khi giải được công bố lại.
+- **`CANCELLED`** là trạng thái của giải bị hủy, trước hay giữa chừng. Kết quả đã đấu được giữ, trang không nêu nhà vô địch, thứ
+  tự danh sách coi như giải đã xong. Điểm nhân với số trận đã đấu trên số trận dự kiến.
+- **Video tính là còn** khi link trỏ tới YouTube, Facebook, Twitch hoặc TikTok; trang Liquipedia ở `sourceUrl` không phải video.
+  Trận có video cả trận thì mọi ván của nó tính là còn, không có thì đếm ván có video riêng.
+- **`tierAssessment`** ở `GET /competitions/{id}` và `/admin/competitions/{id}`: `score {tier, points, parts [{criterion, points?,
+  most}], facts}`. `points` rỗng là mục chưa rõ, không tính. Danh sách và thẻ giải không mang trường này.
+- **Admin**: tab Thiết lập có dòng "Hạng giải" mở bảng điểm và chỗ ghim. Form sửa giải không còn ô phân hạng; form tạo giải chọn
+  hạng dự kiến. **Stream**: bấm vào hạng ở đầu trang giải để xem giải được điểm nhờ đâu, mất điểm vì đâu.
+
 ## Khu vực đội và suất dự giải quốc tế (06/12/2026, ADR-051)
 
 Giải quốc tế (AIC, APL, AWC) lấy đội theo thứ hạng của các mùa giải nội địa trước đó. Chủ dự án chọn (06/12/2026) ghi cả
@@ -2045,6 +2087,30 @@ Người dùng yêu cầu ghi lại ngày 19/12/2026 để sau này không hiể
   Phải xem tên tuyển thủ trong video. `winner` là bên (xanh hay đỏ), không phải đội: nếu sửa bằng cách đổi đội của hai bên thì đổi cả
   `winner`.
 - **Sửa ván và ghi điểm sai trong cùng một lần lưu**, rồi công bố lại ván đó.
+
+## Máy dự đoán trận (24/12/2026, ADR-077)
+
+- Máy tính cơ hội thắng từ các ván đã công bố trước trận đó: thành tích của đội và khu vực, phong độ khoảng 30 ngày, kinh nghiệm
+  của đội hình chính, và sau cấm chọn thêm sức mạnh và tier của từng tướng ở giải. Không lưu vào database; tính lại khi có giải
+  hoặc ván được công bố và giữ trong bộ nhớ.
+- Kinh nghiệm đếm số ván của các tuyển thủ `ACTIVE` trong danh sách đăng ký của giải, kể cả ở đội cũ; giải không có danh sách thì
+  lấy đội hình của ván gần nhất. Vì vậy danh sách đăng ký và tên tuyển thủ trong ván điền đủ thì dự đoán tốt hơn.
+- `GET /competitions/{id}/forecasts` trả mọi trận đoán được của giải. `chance` là cơ hội của đội A trước trận; `now` là cơ hội
+  lúc này khi trận đã có ván hoặc ván đang chờ đã đủ mười tướng, và chưa có đội thắng.
+- `GET /competitions/{id}/matches/{matchKey}/forecast` thêm cơ hội từng tỷ số (`before`, `now`) và từng ván: `chance` trước cấm
+  chọn, `drafted` sau cấm chọn, `heroesA`/`heroesB` là phần mỗi tướng thêm cho đội mình. Ván cuối danh sách chưa có `winnerId`
+  là ván đang chờ. `factors` cho biết từng yếu tố (`RESULTS`, `FORM`, `EXPERIENCE`) đổi cơ hội thắng trận của đội A bao nhiêu,
+  số âm là nghiêng về đội B.
+- `titles` của `/forecasts` là cơ hội vô địch (`title`) và cơ hội vào chung kết (`finalist`) của các đội còn lại, đội nhiều cơ hội
+  nhất đứng đầu. Có khi mọi chỗ trống của nhánh đấu đã nối với một trận trước đó (`WINNER`, `LOSER`); rỗng khi còn vòng bảng, còn
+  chỗ `TBD`, ở vòng loại, và khi giải đã xong hay đã hủy. Muốn có mục này sớm thì nối nhánh đấu trong Admin ngay khi biết các đội.
+- `certainties` là ba mức chắc của máy (`EVEN` dưới 55%, `SLIGHT` tới 70%, `CLEAR` từ 70%), mỗi mức có `from` là cơ hội thấp nhất
+  của đội được đoán thắng, và số trận đoán đúng ở mức đó trong 365 ngày qua.
+- `record` là số trận đoán đúng ở giải này, `recent` là trong 365 ngày qua. Trận chẵn ván, đội chưa đấu ván nào, chỗ chưa có đội
+  và showmatch không có dự đoán.
+- Sau khi khởi động 30 giây máy chủ tính sẵn một lần (`COMMUNITY_MATCH_FORECASTS_PREPARE=false` để tắt) nên người đầu tiên
+  không phải chờ.
+- Dự đoán sau cấm chọn chỉ kịp lúc khi người ghi ván điền đủ mười tướng trước khi ván xong.
 
 ## Cơ sở dữ liệu
 
@@ -2330,7 +2396,9 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /competitions/participants?kind=&q=&country=&page=&size=                                                         | Đội (`kind=TEAM`), tuyển thủ (`PLAYER`) hoặc nhân sự (`PERSON`) của các giải đã công bố: [{id,kind,name,shortName,country,imageUrl,imageDarkUrl,competitions,competitionId,competitionName,team,roles}]                                                                                                                                                                                                                                                                                                                         |
 | GET /competitions/cards                                                                                              | Mọi giải đã công bố trong một câu trả lời: {items:[{id,version,publishedAt,entrantCount,content}]}. Giải đang, sắp hoặc mới xong trong 45 ngày giữ lịch và bảng; giải cũ hơn chỉ còn tên, ngày, hệ thống giải và thứ cho biết nhà vô địch (ADR-074)                                                                                                                                                                                                                                                                             |
 | GET /competitions/scene                                                                                              | Các đội thi đấu trong 365 ngày qua: {since,teams:[{id,name,shortName,country,region,logoUrl,logoDarkUrl,competitionId,place,rosterOf,players,staff}],voices:[{id,name,roles,competitionId}],resting,firstYear} (ADR-074)                                                                                                                                                                                                                                                                                                        |
-| GET /competitions/{id}                                                                                               | Snapshot giải, cộng `qualification` {sources,onward} (xem "Khu vực đội và suất dự giải quốc tế")                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| GET /competitions/{id}                                                                                               | Snapshot giải, cộng `qualification` {sources,onward} (xem "Khu vực đội và suất dự giải quốc tế") và `tierAssessment` {score,previousTier?,changedAt} (xem "Hạng giải tự tính")                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| GET /competitions/{id}/forecasts                                                                                     | Cơ hội thắng của các trận trong giải do máy tính: {record,recent,certainties,matches:[{key,teamAId,teamBId,chance,now,fewGames}],titles:[{teamId,title,finalist}]} (xem "Máy dự đoán trận")                                                                                                                                                                                                                                                                                                                                     |
+| GET /competitions/{id}/matches/{matchKey}/forecast                                                                   | Dự đoán một trận: {record,recent,certainties,forecast:{key,teamAId,teamBId,gamesA,gamesB,fewGames,before,factors,now,games,winnerId}}; không đoán được thì không có `forecast`                                                                                                                                                                                                                                                                                                                                                         |
 | GET /competitions/{id}/statistics                                                                                    | {games,decided,blueWins,withBans,averageSeconds?,longest?,shortest?,heroes:[{id?,code?,name,iconUrl?,picks,wins,bans,bluePicks}],mvps:[{playerId,games}]} đếm trên ván đã công bố (xem "Thống kê tướng của giải")                                                                                                                                                                                                                                                                                                               |
 | GET /competitions/{id}/lineups                                                                                       | {heroes:[{id?,code?,name,iconUrl?}],players:[{id,name?}],games:[{id,seriesId,number,winner?,seconds?,mvp?,blue?,red?}]}: cấm chọn của mọi ván đã công bố (xem "Đội hình của mọi ván")                                                                                                                                                                                                                                                                                                                                           |
 | GET /competitions/{id}/heroes/{heroId}/builds                                                                        | {spells,enchantments,items,builds:[{gameId,spell?,enchantment?,items,protective?,sold?}]} (xem "Bộ trang bị của một tướng trong giải")                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -2425,4 +2493,5 @@ có thể chọn schema này làm mặc định ở lần khởi động tiếp 
 `/catalog`, `/tournaments`, `/series`, `/games` và `/games/{id}` trả `Cache-Control: max-age=60, must-revalidate, public` và `ETag` tính từ nội dung trả về; gửi lại
 `If-None-Match` khi nội dung không đổi nhận 304 không thân. Các câu trả lời này giống nhau cho mọi người đọc, đăng nhập
 hay không. Câu trả lời lỗi giữ `no-store` của handler. `/references` và `/competitions/{id}/statistics` giữ chính sách
-riêng (`max-age=300`). Hệ quả: sau khi công bố, trang đang mở có thể thấy bản cũ tối đa 60 giây.
+riêng (`max-age=300`), `/competitions/{id}/forecasts` cũng vậy; `/competitions/{id}/matches/{matchKey}/forecast` luôn hỏi lại
+máy chủ (`no-cache`) và nhận 304 khi chưa có gì mới. Hệ quả: sau khi công bố, trang đang mở có thể thấy bản cũ tối đa 60 giây.

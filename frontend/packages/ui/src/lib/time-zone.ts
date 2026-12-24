@@ -151,6 +151,19 @@ export function formatCalendarDate(
   return formatWithDateChoice(formatter(locale, { ...usable, timeZone: "UTC" }), date, usable)
 }
 
+/**
+ * A day and a month without the year. Vietnamese data puts a dash between them in this form alone; they read with a
+ * slash like every other date.
+ */
+const slashed = (day: string, locale: string) =>
+  locale.startsWith("vi") ? day.replace(/^(\d{1,2})-(\d{1,2})$/, "$1/$2") : day
+
+export const dayMonth = (day: string, locale = "vi-VN") =>
+  slashed(formatCalendarDate(day, { day: "2-digit", month: "2-digit" }, locale), locale)
+
+export const dayMonthInZone = (at: number, timeZone: string, locale = "vi-VN") =>
+  slashed(formatInZone(at, timeZone, { day: "2-digit", month: "2-digit" }, locale), locale)
+
 /** The calendar day of a moment in a zone, as yyyy-mm-dd. Use it to group or compare by day. */
 export function dayKeyInZone(value: TimeValue | null | undefined, timeZone: string) {
   const date = toInstant(value)

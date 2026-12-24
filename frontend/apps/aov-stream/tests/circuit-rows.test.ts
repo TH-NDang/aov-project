@@ -247,6 +247,24 @@ test("qualifiers stay on the page of their event, and a season whose champion is
   assert.deepEqual(titles, [])
 })
 
+test("a season called off keeps its year in the table of every year, without a champion, and leaves the board", () => {
+  const seasons = [...yearly("Cup", { 2025: "a" }), ...yearly("Cup", { 2026: "b" }, { status: "CANCELLED" })]
+
+  assert.deepEqual(
+    circuitHistory(seasons, { now: NOW }).groups[0]!.rows[0]!.years.map(([one]) => [one!.status, one!.winner?.id]),
+    [
+      ["CANCELLED", undefined],
+      ["FINISHED", "a"],
+    ],
+  )
+  assert.deepEqual(
+    circuitRows(seasons, { now: NOW })
+      .rows[0]!.years.flat()
+      .map(({ view }) => view.id),
+    ["Cup 2025"],
+  )
+})
+
 test("titles count by team over every circuit, those with two or more, the most first", () => {
   const { titles } = circuitHistory(
     [...yearly("Cup", { 2026: "a", 2025: "b", 2024: "a", 2023: "b" }), ...yearly("Other", { 2026: "c", 2025: "a" })],
