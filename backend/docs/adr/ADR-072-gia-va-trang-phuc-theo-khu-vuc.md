@@ -12,7 +12,7 @@ Billow và Dolia ở Việt Nam là 28888 vàng hoặc 599 quân huy, ở Đài 
 
 `hero.hero_shop_price` và `hero.hero_skin_acquisition` đã khóa theo `region_code` từ đầu, nhưng chỉ có dữ liệu Việt Nam,
 Admin khóa cứng thị trường Việt Nam, và không nơi nào nói được "thị trường này chưa từng có": `NOT_OPEN` là hiện không
-bán, còn thiếu dòng là chưa ai kiểm tra. Hai trang phục chưa có ở Việt Nam vì vậy đứng trong Wiki như trang phục Việt Nam.
+bán, còn thiếu dòng là chưa ai kiểm tra. Trang phục chưa có ở Việt Nam vì vậy đứng trong Wiki như trang phục Việt Nam.
 
 Đã cân nhắc cho người đọc đổi cả Wiki sang khu vực khác. Khi đó mọi mục khác (patch, trang bị, số liệu) cũng phải có dữ
 liệu của khu vực đó, và phần lớn trang sẽ trống. Chủ dự án chọn giữ Wiki theo Việt Nam và chỉ thêm giá nơi khác.
@@ -30,8 +30,11 @@ liệu của khu vực đó, và phần lớn trang sẽ trống. Chủ dự án
   trong danh sách nào là chưa ai kiểm tra, và Wiki không nói gì về nó.
 - **Nhãn trên Wiki:** "Chưa có ở Việt Nam" khi thị trường đang đọc là `NOT_RELEASED`. "Chỉ có ở Việt Nam" chỉ khi cả ba thị
   trường còn lại đều đã xác nhận là chưa có, vì thiếu dữ liệu không phải là bằng chứng.
-- **Nguồn dữ liệu:** Đài Loan từ bài chính thức `moba.garena.tw` (V125: 47 tướng). Thái Lan và Indonesia không có bài công
-  bố giá, nên đọc từ cửa hàng trong game.
+- **Nguồn dữ liệu (V125):** Đài Loan từ bài chính thức `moba.garena.tw` (47 tướng). Thái Lan (115 tướng) và Indonesia (117
+  tướng) không có bài công bố giá, nên đọc từ cửa hàng trong game ngày 24/12/2026, lấy giá gốc khi thẻ đang giảm giá. Tướng
+  tài khoản đã có thì cửa hàng ẩn giá, nên các mốc đó để trống.
+- **Việt Nam được đối chiếu lại cùng ngày:** tài khoản đã có mọi tướng nên cửa hàng ẩn giá, nhưng vẫn xếp theo giá. Hai cách
+  xếp (vàng, quân huy) khớp với mọi giá đang lưu và xác định thêm giá của 8 tướng nằm giữa các tướng cùng giá.
 
 ## Đánh đổi
 
