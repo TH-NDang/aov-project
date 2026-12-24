@@ -101,6 +101,19 @@ export function PatrolMark({ size = 20 }: { size?: number }) {
   )
 }
 
+/** The ways of a map and its areas, as they are drawn on the ground. */
+export function GroundMark({ of, size = 20 }: { of: "lanes" | "areas"; size?: number }) {
+  return (
+    <Drawing size={size}>
+      {of === "lanes" ? (
+        <path d="M4 20V8a4 4 0 0 1 4-4h12M20 4v12a4 4 0 0 1-4 4H4M4 20 20 4" />
+      ) : (
+        <path d="M4 5.5 9.5 4l5.5 2 5-1.5v14L15 20l-5.5-2L4 19.5ZM4 13l5.5-2.5 5 3L20 11" />
+      )}
+    </Drawing>
+  )
+}
+
 /** A map lane wears the mark of the hero lane it stands for, so a lane reads the same on the map and on a hero. */
 export function LaneMark({ lane, size = 20 }: { lane: Pick<MapLane, "glyph" | "positions" | "path">; size?: number }) {
   return <HeroLaneIcon lane={heroLaneOf(lane)} size={size} />

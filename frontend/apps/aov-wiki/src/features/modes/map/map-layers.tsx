@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import { MapGlyph, PatrolMark } from "@aov/ui/components/battle-map-glyph"
+import { GroundMark, MapGlyph, PatrolMark } from "@aov/ui/components/battle-map-glyph"
 import { clock } from "@aov/ui/lib/battle-map"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useMediaQuery } from "../../../lib/use-media-query"
@@ -17,7 +17,8 @@ export const LAYERS_ID = "wiki-map-layers"
 
 /**
  * What the board shows, as a list to turn on and off: every kind of place in its group, with the icon it wears on the
- * map and how many of it stand there now. A group is shown or hidden whole by its eye, and folds away by its name.
+ * map and how many of it stand there now. A group is shown or hidden whole by its eye, and folds away by its name. The
+ * button for all of them stays under the list, so nothing slides past it.
  */
 export function MapLayers({
   groups,
@@ -56,55 +57,62 @@ export function MapLayers({
 
   return (
     <div className="wiki-map-layers">
-      {groups.map(({ key, name, layers }) => {
-        const keys = layers.map((layer) => layer.key)
-        const some = keys.some((each) => !hidden.has(each))
-        const shut = folded.get(key) ?? (key === LONGEST && (low || compact))
-        const title = text(...name)
-        return (
-          <section key={key} aria-label={title}>
-            <header>
-              <h3>
-                <button type="button" aria-expanded={!shut} onClick={() => setFolded(new Map(folded).set(key, !shut))}>
-                  {title}
-                  <Mark d="m6 9 6 6 6-6" />
+      <div className="wiki-map-layers-list">
+        {groups.map(({ key, name, layers }) => {
+          const keys = layers.map((layer) => layer.key)
+          const some = keys.some((each) => !hidden.has(each))
+          const shut = folded.get(key) ?? (key === LONGEST && (low || compact))
+          const title = text(...name)
+          return (
+            <section key={key} aria-label={title}>
+              <header>
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={!shut}
+                    onClick={() => setFolded(new Map(folded).set(key, !shut))}
+                  >
+                    {title}
+                    <Mark d="m6 9 6 6 6-6" />
+                  </button>
+                </h3>
+                <button
+                  type="button"
+                  className="wiki-map-layers-eye"
+                  aria-pressed={some}
+                  aria-label={text(`Hiện ${title} trên bản đồ`, `Show ${title} on the map`)}
+                  onClick={() => show(keys, !some)}
+                >
+                  <Mark
+                    d={
+                      some
+                        ? "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12ZM12 9.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4"
+                        : "M3 9.5c2 2.8 5 4.7 9 4.7s7-1.9 9-4.7M12 14.2v3.3M6.3 12.7 4.5 15.5M17.7 12.7l1.8 2.8"
+                    }
+                  />
                 </button>
-              </h3>
-              <button
-                type="button"
-                className="wiki-map-layers-eye"
-                aria-pressed={some}
-                aria-label={text(`Hiện ${title} trên bản đồ`, `Show ${title} on the map`)}
-                onClick={() => show(keys, !some)}
-              >
-                <Mark
-                  d={
-                    some
-                      ? "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12ZM12 9.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4"
-                      : "M3 9.5c2 2.8 5 4.7 9 4.7s7-1.9 9-4.7M12 14.2v3.3M6.3 12.7 4.5 15.5M17.7 12.7l1.8 2.8"
-                  }
-                />
-              </button>
-            </header>
-            {!shut && (
-              <ul>
-                {layers.map((layer) => (
-                  <li key={layer.key}>
-                    <Row
-                      layer={layer}
-                      images={images}
-                      count={counts.get(layer.key) ?? 0}
-                      on={!hidden.has(layer.key)}
-                      onToggle={() => show([layer.key], hidden.has(layer.key))}
-                      onHover={onHover}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        )
-      })}
+              </header>
+              {/* It folds in place, so what is under it slides and does not jump. */}
+              <div className="wiki-map-layers-fold" data-shut={shut || undefined} inert={shut}>
+                <ul>
+                  {layers.map((layer) => (
+                    <li key={layer.key}>
+                      <Row
+                        layer={layer}
+                        images={images}
+                        count={counts.get(layer.key) ?? 0}
+                        on={!hidden.has(layer.key)}
+                        onToggle={() => show([layer.key], hidden.has(layer.key))}
+                        onHover={onHover}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          )
+        })}
+      </div>
       <button type="button" className="wiki-map-layers-every" onClick={() => show(every, none)}>
         {none ? text("Chọn hết", "Select all") : text("Bỏ chọn hết", "Clear all")}
       </button>
@@ -147,10 +155,12 @@ function Row({
         <PatrolMark size={22} />
       ) : mark === "random" ? (
         <MapGlyph glyph="BOSS" size={22} />
+      ) : mark ? (
+        <GroundMark of={mark} size={22} />
       ) : (
-        <ObjectIcon object={object} images={images} size={22} />
+        object && <ObjectIcon object={object} images={images} size={22} />
       )}
-      <span>{name ? text(...name) : object.name}</span>
+      <span>{name ? text(...name) : object?.name}</span>
       {/* The soldiers walk on every lane: a number of places says nothing of them. */}
       {(key !== SOLDIERS || !count) && <em data-later={!count || undefined}>{count || clock(seconds)}</em>}
     </button>

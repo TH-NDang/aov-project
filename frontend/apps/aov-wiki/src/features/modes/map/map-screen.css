@@ -25,18 +25,20 @@
 }
 
 /*
- * The board with the list of what it shows at its side, and the match under both. The first screen shows all of it: the
- * header, the page's name and the line of the match under the board take 216px.
+ * The board with the match under it, and the list of what it shows at the side of both. The first screen shows all of
+ * it: the header, the page's name, the line of the match and the soldiers' row under the board take 270px. Nothing the
+ * reader turns on or off changes a height here, so the board never jumps.
  */
 .wiki-map-stage {
   --stage-top: calc(var(--wiki-header-height, 64px) + 12px);
   scroll-margin-top: var(--stage-top);
-  --board-height: max(420px, min(64vw, 820px, calc(100dvh - 216px)));
+  --board-height: max(420px, min(64vw, 820px, calc(100dvh - 270px)));
   --layers-width: 240px;
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  overflow: hidden;
+  /* Clipped and not hidden, so that nothing can scroll it sideways. */
+  overflow: clip;
   border-radius: 12px;
 }
 /* Weighs nothing, so that the list beside the board (map-layers.css) can say its own column. */
@@ -46,18 +48,10 @@
 }
 .wiki-map-stage > .wiki-map-stage-board {
   position: relative;
-  grid-column: 2;
 }
-/* The soldiers take a row of their own under it, and the stage keeps its height. */
-@media (min-width: 900px) {
-  .wiki-map-stage[data-waves] {
-    --waves-height: 54px;
-    --board-height: max(420px, min(64vw, 820px, calc(100dvh - 216px)) - var(--waves-height));
-  }
-}
-@media (min-width: 900px) and (max-width: 1279.98px) {
-  .wiki-map-stage[data-waves] {
-    --waves-height: 74px;
+@media (min-width: 1200px) {
+  :where(.wiki-map-stage) > * {
+    grid-column: 2;
   }
 }
 

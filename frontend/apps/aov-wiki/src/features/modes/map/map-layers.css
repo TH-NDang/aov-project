@@ -1,14 +1,37 @@
 /*
  * What the board shows, as a list to turn on and off (map-layers.tsx): groups with an eye, and in each a row per kind of
  * place. What shows has a filled check and its icon in full, what does not steps back; gold stays with the chosen place.
- * On wide screens it is a column at the board's left as high as the board, between a phone and a full page it lies over
- * the board, and on a phone it is a drawer with two columns.
+ * On wide screens it is a column at the left of the board and of the match under it, between a phone and a full page it
+ * lies over the board, and on a phone it is a drawer with two columns. Its rows never move sideways: the room for a
+ * scrollbar is always kept.
  */
 .wiki-map-layers {
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  color: var(--aov-text);
+}
+.wiki-map-layers-list {
+  display: grid;
   gap: 4px;
   align-content: start;
-  color: var(--aov-text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--aov-line-strong) transparent;
+}
+.wiki-map-layers-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 200ms ease-out;
+}
+.wiki-map-layers-fold[data-shut] {
+  grid-template-rows: 0fr;
+}
+.wiki-map-layers-fold > ul {
+  overflow: hidden;
+  min-height: 0;
 }
 .wiki-map-layers section {
   display: grid;
@@ -126,13 +149,10 @@
 .wiki-map-layers [aria-checked="false"] > :is(img, svg) {
   opacity: 0.45;
 }
-/* Always in reach: it stays at the foot of the list, over what scrolls past. */
 .wiki-map-layers .wiki-map-layers-every {
   font: var(--wiki-type-category);
-  position: sticky;
-  bottom: 0;
   min-height: 34px;
-  margin-top: 4px;
+  margin: 6px 8px 0 0;
   border-radius: 6px;
   background: var(--aov-raised);
   color: var(--aov-text-soft);
@@ -175,15 +195,14 @@
 
 /* ---------- Where it stands ---------- */
 .wiki-map-layers-side {
+  grid-row: 1 / span 3;
   grid-column: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  /* It is as high as what stands beside it and never makes that higher. */
+  contain: size;
   width: var(--layers-width);
-  height: var(--board-height);
-  padding: 8px;
+  padding: 8px 0 8px 8px;
   border-right: 1px solid var(--aov-line);
   background: #10151f;
-  scrollbar-width: thin;
 }
 /* Not enough width for both side by side: the list lies over the board until it is closed or a place is opened. */
 @media (min-width: 900px) and (max-width: 1199.98px) {
@@ -192,6 +211,7 @@
     z-index: 6;
     top: 0;
     left: 0;
+    height: var(--board-height);
     box-shadow: 12px 0 32px rgb(0 0 0 / 0.45);
   }
   .wiki-map-layers-open[data-tab] {
@@ -200,7 +220,11 @@
 }
 @media (max-width: 899.98px) {
   .wiki-map-layers {
+    height: auto;
+  }
+  .wiki-map-layers-list {
     gap: 6px;
+    overflow: visible;
   }
   .wiki-map-layers ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -219,8 +243,8 @@
     padding-inline: 0;
   }
   .wiki-map-layers .wiki-map-layers-every {
-    position: static;
     min-height: 44px;
+    margin-right: 0;
   }
 }
 @media (max-width: 359.98px) {
@@ -228,7 +252,20 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* A low window gets lower rows before the list has to scroll. */
+@media (min-width: 900px) and (max-height: 899.98px) {
+  .wiki-map-layers h3 button,
+  .wiki-map-layers .wiki-map-layers-eye {
+    height: 28px;
+    min-height: 28px;
+  }
+  .wiki-map-layers [role="checkbox"] {
+    min-height: 25px;
+    padding-block: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .wiki-map-layers-fold,
   .wiki-map-layers h3 svg {
     transition: none;
   }

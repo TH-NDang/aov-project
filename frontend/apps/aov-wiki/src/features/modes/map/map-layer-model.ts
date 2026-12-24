@@ -8,6 +8,7 @@ import {
   type MapObject,
   type Marker,
 } from "@aov/ui/lib/battle-map"
+import type { Ground } from "@aov/ui/lib/map-grounds"
 
 type Named = readonly [vi: string, en: string]
 
@@ -19,15 +20,19 @@ export const PATROL_BOSS: Named = ["Boss đi tuần", "Boss on patrol"]
 export const SOLDIERS = "soldiers"
 const TOWERS = "towers"
 
+/** The ways and the areas, drawn on the ground itself. */
+export const LANES = "lanes"
+export const AREAS = "areas"
+
 /** One thing the reader shows or hides on the board. */
 export interface Layer {
   key: string
   /** Null for the name the game gives the object. */
   name: Named | null
   /** The object whose icon it wears. */
-  object: MapObject
+  object: MapObject | null
   /** The icon of the thing itself where no single object stands for it. */
-  mark: "random" | "patrol" | null
+  mark: "random" | "patrol" | "lanes" | "areas" | null
   /** When it first comes, for the time before; 0 for what is always there. */
   seconds: number
 }
@@ -52,7 +57,7 @@ export function layerOf({ object, ...marker }: Pick<Marker, "object"> & { patrol
 
 const startOf = (object: MapObject) => object.firstSpawn?.seconds ?? 0
 
-/** Everything the reader can show or hide, in the order the match brings it. */
+/** Everything the reader can show or hide: the ground first, then what stands on it in the order the match brings it. */
 export function layerGroups(content: MapContent): LayerGroup[] {
   const all = heads(content)
   const of = (category: MapObject["category"]) =>
@@ -86,7 +91,20 @@ export function layerGroups(content: MapContent): LayerGroup[] {
     base && { ...plain(base), key: "bases" },
   ].filter((layer) => !!layer)
 
+  const drawn = (key: string, name: Named, mark: Layer["mark"]): Layer => ({
+    key,
+    name,
+    object: null,
+    mark,
+    seconds: 0,
+  })
+  const ground = [
+    content.lanes.some(({ path }) => path.length > 1) && drawn(LANES, ["Đường", "Lanes"], "lanes"),
+    content.areas.length > 0 && drawn(AREAS, ["Khu vực", "Areas"], "areas"),
+  ].filter((layer) => !!layer)
+
   return [
+    { key: "ground", name: ["Địa hình", "Ground"] as const, layers: ground },
     { key: "epics", name: CATEGORY_NAMES.EPIC, layers: epics },
     { key: "field", name: ["Lính và công trình", "Minions and structures"] as const, layers: field },
     { key: "monsters", name: CATEGORY_NAMES.MONSTER, layers: of("MONSTER").map(plain) },
@@ -98,9 +116,16 @@ export const isNamedBy = (marker: Marker, name: string | null) =>
   name != null &&
   (marker.ref === name || layerOf(marker) === name || (!("patrol" in marker) && marker.object.code === name))
 
-/** How many markers each layer has among some; an altar goes with its base and is not counted beside it. */
-export function countLayers(markers: readonly Marker[]): Map<string, number> {
-  const counts = new Map<string, number>()
+/**
+ * How many places each layer has among some markers and grounds; an altar goes with its base and is not counted beside
+ * it.
+ */
+export function countLayers(markers: readonly Marker[], grounds: readonly Ground[] = []): Map<string, number> {
+  const ways = grounds.filter(({ kind }) => kind === "lane").length
+  const counts = new Map([
+    [LANES, ways],
+    [AREAS, grounds.length - ways],
+  ])
   for (const marker of markers) {
     const key = marker.object.glyph === "ALTAR" ? null : layerOf(marker)
     if (key) counts.set(key, (counts.get(key) ?? 0) + 1)

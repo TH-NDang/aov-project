@@ -1,0 +1,47 @@
+/* A setting of the lanes with a few answers (map-choice.tsx), under the board and in the card of a lane. */
+.wiki-map-choice {
+  font: var(--wiki-type-category);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--aov-text);
+}
+.wiki-map-choice > span {
+  white-space: nowrap;
+}
+.wiki-map-choice > div {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--aov-raised);
+}
+.wiki-map-choice button {
+  min-width: 32px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--aov-text-soft);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wiki-map-choice button:hover {
+  color: var(--aov-text);
+}
+.wiki-map-choice button[aria-pressed="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+}
+.wiki-map-choice button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}
+@media (max-width: 899.98px) {
+  .wiki-map-choice button {
+    min-width: 44px;
+    min-height: 38px;
+  }
+}

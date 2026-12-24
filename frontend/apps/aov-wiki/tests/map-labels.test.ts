@@ -56,3 +56,39 @@ test("a note of the match opens beside what it points at, and moves up or down t
   assert.ok(wave!.x >= 56 + 12)
   assert.ok(!overlaps(dragon!, wave!))
 })
+
+const river: LabelSpec = {
+  kind: "ground",
+  id: "river",
+  centres: [
+    { x: 100, y: 100 },
+    { x: 300, y: 100 },
+  ],
+  width: 60,
+  height: 20,
+}
+
+test("the name of a ground moves on to its next place when a marker stands on the first", () => {
+  const corner = placeLabels(board, [marker(100, 100)], [river]).get("river")
+  assert.deepEqual(corner, { x: 270, y: 90 })
+})
+
+test("the name of a ground stays away when markers stand on all of its places", () => {
+  assert.ok(!placeLabels(board, [marker(100, 100), marker(300, 100)], [river]).has("river"))
+})
+
+test("a name keeps its corner in the same view when what pushed it there is gone", () => {
+  const label = monster("giant", 250, 250)
+  const own = marker(250, 250, 38)
+  const pushed = placeLabels(board, [own, marker(250, 290)], [label])
+  assert.deepEqual(placeLabels(board, [own], [label], pushed).get("giant"), pushed.get("giant"))
+})
+
+test("a name leaves its corner when a marker comes to it", () => {
+  const label = monster("giant", 250, 250)
+  const own = marker(250, 250, 38)
+  const under = placeLabels(board, [own], [label])
+  const visitor = marker(250, 285)
+  const placed = placeLabels(board, [own, visitor], [label], under)
+  assert.ok(!overlaps(boxOf(placed.get("giant"), label), visitor))
+})

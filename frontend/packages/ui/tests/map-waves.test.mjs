@@ -3,7 +3,9 @@ import { test } from "node:test"
 import { standingAt } from "../src/lib/battle-map.ts"
 import { comeBy, hasCome } from "../src/lib/map-presence.ts"
 import {
+  contested,
   departures,
+  farthest,
   frontOf,
   isLaneTower,
   lanesLost,
@@ -158,7 +160,7 @@ test("the outer tower alone brings nothing stronger", () => {
 })
 
 test("two even sides meet half way down the lane", () => {
-  assert.deepEqual(frontOf(mid, standing), { at: mid.length / 2, ahead: null })
+  assert.deepEqual(frontOf(mid, standing), { at: mid.length / 2, ahead: null, tower: null })
   const [first] = meetings(lanes, standing)
   assert.deepEqual([first.x, first.y], [4, 4])
 })
@@ -169,6 +171,45 @@ test("a side with super minions holds the other where its last tower stood, unle
   assert.equal(ahead, "BLUE")
   assert.equal(at, mid.towers.RED.at(-1).at)
   assert.equal(frontOf(mid, new Set([...lost, ...lanesLost(lanes, "BLUE", 3)])).ahead, null)
+})
+
+test("soldiers whose enemies are cleared walk on to the first tower that still stands", () => {
+  const blue = new Map([["top", "BLUE"]])
+  assert.equal(frontOf(top, standing, blue).tower.ref, "outer.red-top")
+  const fallen = pressTower(lanes, standing, "outer.red-top")
+  assert.equal(frontOf(top, fallen, blue).tower.ref, "inner.red-top")
+  assert.ok(frontOf(top, fallen, blue).at > frontOf(top, standing, blue).at)
+})
+
+test("with no tower left they come to the gate of the base", () => {
+  const { at, tower } = frontOf(top, lanesLost(lanes, "RED", 1), new Map([["top", "BLUE"]]))
+  assert.equal(tower, null)
+  assert.ok(at > top.towers.RED.at(-1).at && at < top.length)
+})
+
+test("a side that clears super minions pushes back although it has lost every tower of the lane", () => {
+  const { at, ahead } = frontOf(top, lanesLost(lanes, "RED", 1), new Map([["top", "RED"]]))
+  assert.equal(ahead, "RED")
+  assert.equal(at, top.towers.BLUE[0].at)
+})
+
+test("a clearer in one lane changes nothing in the others", () => {
+  assert.deepEqual(frontOf(mid, standing, new Map([["top", "BLUE"]])), frontOf(mid, standing))
+})
+
+test("cleared soldiers fall within seconds and those behind the clearer live on", () => {
+  const clearers = new Map([["mid", "BLUE"]])
+  const there = (side) =>
+    soldiersAt(content, [mid], 65, standing, clearers).filter((one) => one.side === side && one.fighting).length
+  assert.equal(there("RED"), 0)
+  assert.ok(there("BLUE") > 0)
+})
+
+test("the stretch where soldiers can meet grows with every tower that falls", () => {
+  const long = (fallen) => farthest(top, "BLUE", fallen).at - farthest(top, "RED", fallen).at
+  assert.ok(long(pressTower(lanes, standing, "outer.red-top")) > long(standing))
+  const line = contested(mid, standing)
+  assert.ok(Math.abs(line[0].x - 40) < 1 && Math.abs(line.at(-1).x - 60) < 1)
 })
 
 test("soldiers walk from their base to the front and stop there", () => {

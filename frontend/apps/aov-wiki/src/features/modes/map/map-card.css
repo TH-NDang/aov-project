@@ -15,11 +15,14 @@
   box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
 }
 .wiki-map-card-body {
+  --card-gutter: 12px;
+}
+.wiki-map-card > .wiki-map-card-body {
   overflow-y: auto;
   overscroll-behavior: contain;
   flex: 1;
   min-width: 0;
-  padding: 12px;
+  padding: var(--card-gutter);
   border-radius: inherit;
   scrollbar-width: thin;
 }

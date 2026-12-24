@@ -18,7 +18,7 @@ const SAMPLE = 65
 /** The soldiers of the shown time, if any are to be seen: by the running clock when it is the one the board follows. */
 export function useMarchOf(
   content: MapContent,
-  { lanes, fallen }: Battle,
+  { lanes, fallen, clearers }: Battle,
   time: number | null,
   everything: boolean,
   clock: MatchClock | null,
@@ -29,20 +29,23 @@ export function useMarchOf(
   const live = useMemo(() => (shown && now && speed ? { now, speed } : null), [shown, now, speed])
   // While the clock runs its seconds say nothing here, so its ticks start nothing again.
   const seconds = live || !shown ? null : (time ?? (everything ? SAMPLE : null))
-  return useMemo(() => ({ content, lanes, fallen, seconds, live }), [content, lanes, fallen, seconds, live])
+  return useMemo(
+    () => ({ content, lanes, fallen, clearers, seconds, live }),
+    [content, lanes, fallen, clearers, seconds, live],
+  )
 }
 
 const eased = (share: number) => 1 - (1 - share) ** 3
 
 /**
- * Walks the soldiers over the relief: with the running clock, and to their new meeting places when a tower falls. They
+ * Walks the soldiers over the relief: with the running clock, and to their new meeting places when the lanes change. They
  * rest while nobody can see them.
  */
 export function useMarch(
   stage: RefObject<HTMLElement | null>,
   renderer: RefObject<ReliefRenderer | null>,
   ready: unknown,
-  { content, lanes, fallen, seconds, live }: March,
+  { content, lanes, fallen, clearers, seconds, live }: March,
   redraw: () => void,
 ) {
   /** The meeting places as last drawn, by lane. */
@@ -50,7 +53,7 @@ export function useMarch(
   useEffect(() => {
     if (!ready || !renderer.current) return
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const goal = new Map(lanes.map((lane) => [lane.lane.code, frontOf(lane, fallen).at]))
+    const goal = new Map(lanes.map((lane) => [lane.lane.code, frontOf(lane, fallen, clearers).at]))
     const from = new Map([...goal].map(([code, at]) => [code, fronts.current.get(code) ?? at]))
     const moves = !still && [...goal].some(([code, at]) => from.get(code) !== at)
     const start = performance.now()
@@ -59,7 +62,10 @@ export function useMarch(
       fronts.current = new Map([...goal].map(([code, at]) => [code, from.get(code)! + (at - from.get(code)!) * share]))
       const time = live ? live.now() : seconds
       const at = time == null ? null : live && live.speed >= BLUR ? steadyTime(content, time) : time
-      renderer.current?.march(at == null ? [] : soldiersAt(content, lanes, at, fallen, fronts.current), at ?? 0)
+      renderer.current?.march(
+        at == null ? [] : soldiersAt(content, lanes, at, fallen, clearers, fronts.current),
+        at ?? 0,
+      )
       redraw()
     }
     show(start)
@@ -78,5 +84,5 @@ export function useMarch(
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [stage, renderer, ready, content, lanes, fallen, seconds, live, redraw])
+  }, [stage, renderer, ready, content, lanes, fallen, clearers, seconds, live, redraw])
 }

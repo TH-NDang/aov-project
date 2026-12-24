@@ -14,16 +14,14 @@ import {
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
 import { comeBy, hasCome } from "@aov/ui/lib/map-presence"
-import { meetings } from "@aov/ui/lib/map-waves"
+import type { Ground } from "@aov/ui/lib/map-grounds"
+import { meetings, opened, type Meeting, type WaveLane } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
 import { countLayers, layerOf } from "./map-layer-model"
 import type { Battle } from "./use-battle"
 
 const ALL = new Set<Category>(CATEGORIES)
 const NOTHING: ReadonlySet<string> = new Set()
-
-/** From how many places on, the big monsters aside, their icons would hide the figures they name. */
-const CROWD = 24
 
 /** What the board speaks of: every place, the lanes with their roles, or a mark of the match. */
 export type SceneView = "map" | "lanes" | "tempo"
@@ -37,10 +35,24 @@ function standingOf(marker: Marker, standings: readonly Standing[]): readonly Ma
 /** The last of some times that has passed, so a ticking clock changes nothing between two of them. */
 const lastOf = (times: readonly number[], seconds: number) => times.filter((at) => at <= seconds).at(-1) ?? 0
 
+/** What the note at a meeting place says: who comes that far, and to which tower or base. */
+function wordsOf({ lane, ahead, tower }: Meeting, fallen: ReadonlySet<string>): readonly [vi: string, en: string] {
+  if (!ahead) return ["Lính gặp nhau", "Minions meet"]
+  const [vi, en, theirs, their] =
+    ahead === "BLUE" ? (["Lính xanh", "Blue", "đỏ", "red"] as const) : (["Lính đỏ", "Red", "xanh", "blue"] as const)
+  if (!tower) return [`${vi} tới nhà ${theirs}`, `${en} reaches the ${their} base`]
+  const name = tower.object.name.toLowerCase()
+  if (!fallen.has(tower.ref)) return [`${vi} tới ${name} ${theirs}`, `${en} reaches the ${their} ${name}`]
+  return opened(lane, ahead === "BLUE" ? "RED" : "BLUE", fallen)
+    ? [`${vi} siêu cấp ép tới đây`, `${en} super minions push to here`]
+    : [`${vi} ép tới đây`, `${en} pushes to here`]
+}
+
 /** What stands on the board at the time shown, and the notes over it. */
 export function useScene({
   content,
-  battle: { lanes, fallen },
+  battle: { lanes, fallen, clearers },
+  grounds,
   view,
   time,
   everything,
@@ -52,6 +64,8 @@ export function useScene({
 }: {
   content: MapContent
   battle: Battle
+  /** Every lane and area of the map as ground. */
+  grounds: readonly Ground[]
   view: SceneView
   /** The time of the match the board shows, or null for none in particular. */
   time: number | null
@@ -65,8 +79,8 @@ export function useScene({
   chosen: MapObject | null
   /** The reader has opened a monster on its way, so it walks whatever the time is. */
   patrols: boolean
-  /** Notes where the soldiers of the two sides meet. */
-  meets: boolean
+  /** The lanes that get a note where the soldiers of the two sides meet. */
+  meets: readonly WaveLane[]
 }) {
   const text = useWikiText()
   const places = useMemo(() => markers(content, ALL), [content])
@@ -97,18 +111,13 @@ export function useScene({
 
   const callouts = useMemo((): PlacedCallout[] => {
     if (view === "tempo") return placeCallouts(content, moment?.callouts ?? [], coming)
-    if (!meets) return []
-    return meetings(lanes, fallen).map(({ x, y, ahead }) => ({
+    return meetings(meets, fallen, clearers).map((meeting) => ({
       ref: null,
-      x,
-      y,
-      label: ahead
-        ? ahead === "BLUE"
-          ? text("Lính xanh ép tới đây", "Blue pushes to here")
-          : text("Lính đỏ ép tới đây", "Red pushes to here")
-        : text("Lính gặp nhau", "Minions meet"),
+      x: meeting.x,
+      y: meeting.y,
+      label: text(...wordsOf(meeting, fallen)),
     }))
-  }, [view, content, moment, coming, meets, lanes, fallen, text])
+  }, [view, content, moment, coming, meets, fallen, clearers, text])
 
   /** Whether the reader has turned a marker off. What is open or what a note speaks of stays. */
   const isOff = useMemo(() => {
@@ -157,17 +166,11 @@ export function useScene({
   )
   const counts = useMemo(() => {
     const each = new Map([...there, ...all].map((marker) => [marker.ref, marker]))
-    return countLayers([...each.values()].filter(({ ref }) => !fallen.has(ref)))
-  }, [there, all, fallen])
+    return countLayers(
+      [...each.values()].filter(({ ref }) => !fallen.has(ref)),
+      grounds,
+    )
+  }, [there, all, fallen, grounds])
 
-  /** By what is turned on and not by the time, so the icons do not come and go while the match runs. */
-  const crowded = useMemo(() => {
-    const on = places.filter((place) => {
-      const layer = layerOf(place)
-      return layer && place.object.category !== "EPIC" && !hidden.has(layer)
-    })
-    return on.length > CROWD
-  }, [places, hidden])
-
-  return { standings, callouts, absent, ruins, drawn, counts, crowded }
+  return { standings, callouts, absent, ruins, drawn, counts }
 }

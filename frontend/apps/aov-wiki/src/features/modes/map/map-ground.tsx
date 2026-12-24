@@ -10,6 +10,7 @@ import {
   type PlacedCallout,
   type TerrainKind,
 } from "@aov/ui/lib/battle-map"
+import type { Ground } from "@aov/ui/lib/map-grounds"
 import { arrowHeads } from "./relief/relief-light"
 import "./map-ground.css"
 
@@ -72,6 +73,7 @@ export function MapGround({
   route,
   faintRoute,
   laneMarks,
+  grounds = NONE,
   callouts = NONE,
 }: {
   content: MapContent
@@ -83,6 +85,8 @@ export function MapGround({
   /** Draws that way quietly, for a monster that is not on it at the time shown. */
   faintRoute?: boolean
   laneMarks?: boolean
+  /** The lanes and areas drawn with their edges. */
+  grounds?: readonly Ground[]
   callouts?: PlacedCallout[]
 }) {
   const background = content.backgroundAssetId ? images[content.backgroundAssetId] : undefined
@@ -152,6 +156,15 @@ export function MapGround({
             {highlightLane?.code === lane.code && <path className="wiki-map-lane-line" d={pathOf(lane.path)} />}
           </g>
         ))}
+      {grounds.map(({ ref, kind, side, outline }) => (
+        <path
+          key={ref}
+          className="wiki-map-ground-edge"
+          data-kind={kind}
+          data-side={side ?? undefined}
+          d={pathOf(outline, true)}
+        />
+      ))}
       {route && (
         <g className="wiki-map-route" data-faint={faintRoute || undefined}>
           <path d={pathOf(route)} strokeDasharray="1.9 1.7" />

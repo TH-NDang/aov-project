@@ -110,6 +110,27 @@
   opacity: 0.45;
 }
 
+/* A lane or an area with its edge, in the colours the relief wears too (relief-light.ts). */
+.wiki-map-ground-edge {
+  --edge: #fff;
+  fill: color-mix(in srgb, var(--edge) 7%, transparent);
+  stroke: var(--edge);
+  stroke-width: 0.35;
+  stroke-linejoin: round;
+}
+.wiki-map-ground-edge[data-kind="lane"] {
+  --edge: #f3e6c4;
+}
+.wiki-map-ground-edge[data-kind="river"] {
+  --edge: #7fe0ee;
+}
+.wiki-map-ground-edge[data-side="BLUE"] {
+  --edge: var(--blue);
+}
+.wiki-map-ground-edge[data-side="RED"] {
+  --edge: var(--red);
+}
+
 /* The way a monster walks up and down. */
 .wiki-map-route path {
   fill: none;

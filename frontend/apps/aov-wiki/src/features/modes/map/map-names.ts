@@ -1,4 +1,5 @@
 import type { Category, MapObject, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
+import type { Ground } from "@aov/ui/lib/map-grounds"
 import { placeLabels, type Box, type LabelSpec, type Point } from "./map-labels"
 import { overhead, project, type Matrix } from "./relief/relief-view"
 
@@ -12,10 +13,14 @@ const FAN = 1.25
 /** The element id of a big monster's name and of a callout, read back from `data-label`. */
 export const markerLabelId = (ref: string) => `marker:${ref}`
 export const calloutLabelId = (index: number) => `callout:${index}`
+export const groundLabelId = (ref: string) => `ground:${ref}`
 
 /** The room a note leaves round what it points at, in pixels. */
 const MARKER_RING = 7
 const GROUND_RING = 16
+
+/** How far around a figure without its icon a press still means it, in pixels (.wiki-map-marker::after is wider). */
+const TARGET = 3
 
 /** From the top of a monster to the middle of its icon, in pixels. */
 const HEAD_GAP = 17
@@ -55,16 +60,25 @@ export function placeNames(
     markers,
     dimmed,
     callouts,
+    grounds,
     raise,
     figures,
+    bare,
+    before,
   }: {
     markers: readonly Marker[]
     /** Those of the markers drawn faint, which a note may cover. */
     dimmed?: ReadonlySet<string>
     callouts: readonly PlacedCallout[]
+    /** The lanes and areas that wear their name. */
+    grounds: readonly Ground[]
     raise: (object: MapObject, spot: Point) => Raised
     /** The big monsters stand on the map themselves: their icons are smaller, and names keep off their bodies. */
     figures: boolean
+    /** The markers whose icon waits for the pointer: names keep off the figure under it too. */
+    bare: ReadonlySet<string>
+    /** What this returned last when the view has not changed since, so names that still fit do not move. */
+    before?: ReadonlyMap<string, Point>
   },
 ): Map<string, Point> {
   const face = parseFloat(getComputedStyle(field).getPropertyValue("--marker")) || 22
@@ -106,10 +120,12 @@ export function placeNames(
   if (figures)
     for (const { ref, object, spot } of markers) {
       const icon = faces.get(ref)
-      if (object.category !== "EPIC" || !icon) continue
+      if (!icon || (object.category !== "EPIC" && !bare.has(ref))) continue
       const top = icon.centre.y + icon.size / 2
       const foot = at(spot.x, spot.y)
-      obstacles.push({ x: foot.x - icon.size / 2, y: top, width: icon.size, height: Math.max(0, foot.y - top) })
+      const more = bare.has(ref) ? TARGET : 0
+      const wide = icon.size + 2 * more
+      obstacles.push({ x: foot.x - wide / 2, y: top, width: wide, height: Math.max(0, foot.y + more - top) })
     }
   const origins = new Map<string, Point>()
 
@@ -156,7 +172,19 @@ export function placeNames(
     labels.push({ kind: "marker", id, centre: found.centre, radius: found.size / 2, ...measured })
   }
 
-  const corners = new Map([...noted, ...placeLabels(board, obstacles, labels)])
+  for (const { ref, spots } of grounds) {
+    const id = groundLabelId(ref)
+    const measured = size(id)
+    if (!measured || !spots[0]) continue
+    origins.set(id, at(spots[0].x, spots[0].y))
+    labels.push({ kind: "ground", id, centres: spots.map(({ x, y }) => at(x, y)), ...measured })
+  }
+
+  const stood = labels.flatMap(({ id }) => {
+    const [origin, offset] = [origins.get(id), before?.get(id)]
+    return origin && offset ? [[id, { x: origin.x + offset.x, y: origin.y + offset.y }] as const] : []
+  })
+  const corners = new Map([...noted, ...placeLabels(board, obstacles, labels, new Map(stood))])
   return new Map(
     [...corners].map(([id, corner]) => {
       const origin = origins.get(id) ?? { x: 0, y: 0 }

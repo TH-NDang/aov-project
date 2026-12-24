@@ -184,18 +184,49 @@
   background: radial-gradient(circle at 50% 35%, var(--aov-wiki-panel-high), var(--aov-wiki-bar));
 }
 /*
- * Names over the ground: a big monster's and a note of the match's. Each is
- * placed by map-names.ts for the view the map rests in, where it covers no marker and no other name, and stays with its
- * place while the map moves; until the first time it is not shown.
+ * Names over the ground: a big monster's, a lane's or an area's, and a note of the match's. Each is placed by
+ * map-names.ts for the view the map rests in, where it covers no marker and no other name, and stays with its place
+ * while the map moves; one that has no place is not shown.
  */
-:is(.wiki-map-marker-name, .wiki-map-callout) {
+:is(.wiki-map-marker-name, .wiki-map-ground-name, .wiki-map-callout) {
   position: absolute;
   top: 0;
   left: 0;
   width: max-content;
 }
-.wiki-map-board:not([data-named]) :is(.wiki-map-marker-name, .wiki-map-callout) {
-  opacity: 0;
+:is(.wiki-map-marker-name, .wiki-map-ground-name, .wiki-map-callout):not([data-placed]) {
+  visibility: hidden;
+}
+/* Quieter than the name of a monster: it is written on the ground, in the colour of its edge. */
+.wiki-map-ground-name {
+  --edge: var(--aov-text-soft);
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  z-index: 1;
+  padding: 1px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: rgb(11 15 18 / 0.5);
+  color: color-mix(in srgb, var(--edge) 72%, #fff);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wiki-map-ground-name[data-kind="lane"] {
+  --edge: #f3e6c4;
+}
+.wiki-map-ground-name[data-kind="river"] {
+  --edge: #7fe0ee;
+}
+.wiki-map-ground-name[data-side="BLUE"] {
+  --edge: var(--blue);
+}
+.wiki-map-ground-name[data-side="RED"] {
+  --edge: var(--red);
+}
+.wiki-map-ground-name:hover {
+  background: rgb(11 15 18 / 0.86);
+}
+.wiki-map-ground-name:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
 }
 .wiki-map-marker-name {
   font: 600 0.75rem/1rem var(--wiki-font-reading);
@@ -277,7 +308,7 @@
   display: none;
 }
 .wiki-map-board[data-figures] .wiki-map-marker::after {
-  bottom: calc(-7px - var(--stem, 0px));
+  bottom: min(-7px, calc(50% - 7px - var(--stem, 0px)));
 }
 .wiki-map-marker[data-bare]:is(:hover, :focus-visible, [aria-pressed="true"], [data-glow]) > *,
 .wiki-map-board[data-figures] .wiki-map-marker[data-dim]:is(:hover, :focus-visible) {

@@ -45,7 +45,9 @@ export function MapCard({
           aria-describedby={undefined}
           onOpenAutoFocus={(event) => event.preventDefault()}
         >
-          <div key={subject}>{children}</div>
+          <div className="wiki-map-card-body" key={subject}>
+            {children}
+          </div>
         </PublicDrawerContent>
       </PublicDrawer>
     )

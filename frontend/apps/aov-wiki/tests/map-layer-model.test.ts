@@ -1,7 +1,16 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { markers, standingAt, type Category, type MapContent, type MapObject } from "@aov/ui/lib/battle-map"
-import { countLayers, isNamedBy, layerGroups, layerOf, SOLDIERS } from "../src/features/modes/map/map-layer-model.ts"
+import type { Ground } from "@aov/ui/lib/map-grounds"
+import {
+  AREAS,
+  countLayers,
+  isNamedBy,
+  LANES,
+  layerGroups,
+  layerOf,
+  SOLDIERS,
+} from "../src/features/modes/map/map-layer-model.ts"
 
 const object = (code: string, category: Category, over: Partial<MapObject> = {}): MapObject => ({
   code,
@@ -92,4 +101,25 @@ test("a tower is lit by the name of its layer and by its own", () => {
   assert.ok(isNamedBy(outer, "towers"))
   assert.ok(isNamedBy(outer, "outer"))
   assert.ok(!isNamedBy(outer, "inner"))
+})
+
+test("the lanes and the areas come first in the list, a lane without a way does not count as one", () => {
+  const way = [
+    { x: 5, y: 90 },
+    { x: 5, y: 5 },
+  ]
+  const drawn = { ...content, lanes: [{ code: "top", path: way }], areas: [{ code: "river" }] } as unknown as MapContent
+  const roles = { ...content, lanes: [{ code: "jungle", path: [] }] } as unknown as MapContent
+  assert.deepEqual(
+    layerGroups(drawn)[0]!.layers.map(({ key }) => key),
+    [LANES, AREAS],
+  )
+  assert.ok(!layerGroups(roles).some(({ key }) => key === "ground"))
+})
+
+test("lanes and areas are counted apart", () => {
+  const grounds = [{ kind: "lane" }, { kind: "river" }, { kind: "land" }] as Ground[]
+  const counts = countLayers([], grounds)
+  assert.equal(counts.get(LANES), 1)
+  assert.equal(counts.get(AREAS), 2)
 })

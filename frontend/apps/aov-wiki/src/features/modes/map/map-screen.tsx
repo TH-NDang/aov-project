@@ -12,7 +12,8 @@ import {
   type Standing,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
-import { isLaneTower } from "@aov/ui/lib/map-waves"
+import { areaGround, laneGrounds } from "@aov/ui/lib/map-grounds"
+import { contested, isLaneTower } from "@aov/ui/lib/map-waves"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiShareButton } from "../../../components/wiki-share-button"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
@@ -23,12 +24,12 @@ import { MapCard } from "./map-card"
 import { MapCodex } from "./map-codex"
 import { MapDetails } from "./map-details"
 import { DETAILS_NAME } from "./map-details-parts"
-import { layerGroups, SOLDIERS } from "./map-layer-model"
+import { AREAS, LANES, layerGroups, SOLDIERS } from "./map-layer-model"
 import { LAYERS_ID, LayersButton, MapLayers } from "./map-layers"
 import { MapReminder } from "./map-parts"
 import { MapReader, nameOf } from "./map-reader"
 import { MapTimeline, MomentText } from "./map-timeline"
-import { MapWaves } from "./map-waves"
+import { ClearerSwitch, MapWaves } from "./map-waves"
 import { looksOf, type MapLook } from "./relief/load-relief"
 import { rounded } from "./relief/relief-light"
 import type { ReliefView } from "./relief/relief-view"
@@ -68,6 +69,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const [params, setParams] = useSearchParams()
   const { content, images } = map
   const groups = useMemo(() => layerGroups(content), [content])
+  const grounds = useMemo(() => [...content.areas.map(areaGround), ...laneGrounds(content)], [content])
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
   // Beside the board the list is open from the start; where it would lie over the board it waits to be asked for.
   const beside = useMediaQuery("(min-width: 1200px)")
@@ -116,8 +118,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     update({ tab: null, lane: null, ...(oldLane && !at ? { at: oldLane } : {}) })
   }, [oldLane, oldTab, at, update])
 
-  // With towers down the reader watches the lanes, so the marks of the match only pass by on the line under the board.
-  const playing = soldiers && towers.fallen.size > 0
+  // Once the reader has changed the lanes they watch those, so the marks of the match only pass by under the board.
+  const playing = soldiers && towers.changed
   const matchClock = useMatchClock(content.tempo, end, (reached) => {
     if (playing && !chosen) return
     update({ t: String(reached.seconds) })
@@ -183,10 +185,19 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const carried = running && !!moment && momentAt(content.tempo, seconds) === moment
   const time = moment && !carried ? moment.seconds : seconds > 0 || running ? seconds : null
   const showsAll = everything ?? time == null
-  const battle = playedBy(towers, matchClock, time != null)
-  const { standings, callouts, absent, ruins, drawn, counts, crowded } = useScene({
+  const battle = playedBy(towers, matchClock, time != null, () => {
+    if (!soldiers) setHidden(new Set([...hidden].filter((key) => key !== SOLDIERS)))
+  })
+  // The lanes whose fights are noted: every one, or the one that is open.
+  const watched = lane?.code ?? (view === "map" && !onBoard ? null : "")
+  const meets = useMemo(
+    () => (playing ? towers.lanes.filter((each) => watched == null || each.lane.code === watched) : []),
+    [playing, watched, towers.lanes],
+  )
+  const { standings, callouts, absent, ruins, drawn, counts } = useScene({
     content,
     battle: towers,
+    grounds,
     view,
     time,
     everything: showsAll,
@@ -194,7 +205,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     moment: shownMoment,
     chosen: opened && !opened.patrol ? opened.object : null,
     patrols: !!opened?.patrol,
-    meets: playing && view === "map" && !onBoard,
+    meets,
   })
   const stands = onBoard && placeOf(onBoard, standings)
   const place = stands?.point
@@ -232,8 +243,14 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
 
   const tower = onBoard && at && isLaneTower(towers.lanes, at) ? at : null
   const fell = !!tower && towers.fallen.has(tower)
+  const shownGrounds = useMemo(
+    () => grounds.filter(({ kind }) => !hidden.has(kind === "lane" ? LANES : AREAS)),
+    [grounds, hidden],
+  )
+  const stretches = useMemo(() => meets.map((each) => contested(each, towers.fallen)), [meets, towers.fallen])
+  const walked = lane && towers.lanes.find((each) => each.lane === lane)
   const words = shownMoment && <MomentText moment={shownMoment} onClose={compact ? undefined : closeMoment} />
-  const waves = soldiers && (
+  const waves = (
     <MapWaves
       lines={compact}
       content={content}
@@ -263,7 +280,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         <WikiShareButton worded />
         {!compact && lookSwitch}
       </header>
-      <div className="wiki-map-stage" ref={setStage} data-waves={soldiers || undefined}>
+      <div className="wiki-map-stage" ref={setStage}>
         {!compact && layers && (
           <aside className="wiki-map-layers-side" id={LAYERS_ID} aria-label={text("Bộ lọc", "Filter")}>
             {list}
@@ -289,10 +306,11 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             route={view === "lanes" || area ? null : route}
             faintRoute={!its && !walks}
             laneMarks={view === "lanes"}
+            grounds={shownGrounds}
+            stretches={stretches}
             callouts={callouts}
             dimmed={new Set(drawn.filter(faint).map((marker) => marker.ref))}
             glow={view === "map" ? glow : null}
-            quiet={crowded && view === "map" && !area}
             anchor={place && { point: place, height: 4, ref: anchor }}
             onPlan={setPlan}
             tools={compact && lookSwitch}
@@ -348,17 +366,24 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             onPick={(ref) => ref !== at && open(ref)}
             onClose={compact ? undefined : close}
             action={
-              tower && (
-                <button
-                  type="button"
-                  className="wiki-map-break"
-                  onClick={() => {
-                    close()
-                    battle.press(tower)
-                  }}
-                >
-                  {fell ? text("Dựng lại trụ", "Raise the tower") : text("Phá trụ này", "Break this tower")}
-                </button>
+              walked ? (
+                <ClearerSwitch
+                  value={towers.clearers.get(walked.lane.code) ?? null}
+                  onChange={(side) => battle.clear([walked.lane.code], side)}
+                />
+              ) : (
+                tower && (
+                  <button
+                    type="button"
+                    className="wiki-map-break"
+                    onClick={() => {
+                      close()
+                      battle.press(tower)
+                    }}
+                  >
+                    {fell ? text("Dựng lại trụ", "Raise the tower") : text("Phá trụ này", "Break this tower")}
+                  </button>
+                )
               )
             }
           />

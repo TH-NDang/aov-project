@@ -1,7 +1,8 @@
 /**
  * Where the names on the battlefield board go (map-board.tsx). A big monster's name sits under its marker, a note of the
- * match beside what it points at; each name takes the place that covers the fewest markers and names already placed, so
- * no name hides another one or a marker. Everything here is in pixels of the board's ground, from its top left corner.
+ * match beside what it points at, a lane's or an area's on its ground; each name takes the place that covers the fewest
+ * markers and names already placed, so no name hides another one or a marker. Everything here is in pixels of the
+ * board's ground, from its top left corner.
  */
 
 export interface Point {
@@ -19,12 +20,19 @@ export type LabelSpec = { id: string; width: number; height: number } & (
   | { kind: "marker"; centre: Point; radius: number }
   /** `leftward` when the note would run off the board on the right, so it opens to the left first. */
   | { kind: "callout"; centre: Point; radius: number; leftward: boolean }
+  /** The name of a stretch of ground, on one of several places of it; it stays away where all of them are taken. */
+  | { kind: "ground"; centres: readonly Point[] }
 )
 
 /** What one square pixel of a name costs over a marker, over another name and off the board. */
 const OVER_MARKER = 3
 const OVER_NAME = 8
 const OFF_BOARD = 10
+
+/** How much a name on the ground may cost by what it covers before it stays away: a touch at a corner. */
+const GRAZE = 160
+
+const NOWHERE: ReadonlyMap<string, Point> = new Map()
 
 /** Space between a marker and its name. */
 const GAP = 3
@@ -37,27 +45,35 @@ interface Candidate {
 
 /**
  * The top left corner of each name, by id. Names are placed in the given order, each over the markers and the names
- * before it.
+ * before it. A name that had a corner in this very view stays there while nothing else has come to it.
  */
-export function placeLabels(board: Box, markers: readonly Box[], labels: readonly LabelSpec[]): Map<string, Point> {
+export function placeLabels(
+  board: Box,
+  markers: readonly Box[],
+  labels: readonly LabelSpec[],
+  before: ReadonlyMap<string, Point> = NOWHERE,
+): Map<string, Point> {
   const placed: Box[] = []
   const corners = new Map<string, Point>()
   for (const label of labels) {
     let best: Box | null = null
     let bestCost = Infinity
-    for (const { box, cost } of candidates(label)) {
+    let covers = 0
+    const was = before.get(label.id)
+    const stays = was ? [{ box: { ...was, width: label.width, height: label.height }, cost: -1 }] : []
+    for (const { box, cost } of [...stays, ...candidates(label)]) {
       if (cost >= bestCost) break
-      const total =
-        cost +
+      const over =
         OVER_MARKER * covered(box, markers) +
         OVER_NAME * covered(box, placed) +
         OFF_BOARD * (box.width * box.height - overlap(box, board))
-      if (total < bestCost) {
+      if (cost + over < bestCost) {
         best = box
-        bestCost = total
+        bestCost = cost + over
+        covers = over
       }
     }
-    if (!best) continue
+    if (!best || (label.kind === "ground" && covers > GRAZE)) continue
     placed.push(best)
     corners.set(label.id, { x: best.x, y: best.y })
   }
@@ -66,6 +82,11 @@ export function placeLabels(board: Box, markers: readonly Box[], labels: readonl
 
 /** The places a name may take, cheapest first, so the search stops once a place costs more than the best found. */
 function candidates(label: LabelSpec): Candidate[] {
+  if (label.kind === "ground")
+    return label.centres.map(({ x, y }, index) => ({
+      box: { x: x - label.width / 2, y: y - label.height / 2, width: label.width, height: label.height },
+      cost: index,
+    }))
   return label.kind === "marker" ? besideMarker(label) : besideRing(label)
 }
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { LaneMark } from "@aov/ui/components/battle-map-glyph"
+import { GroundMark, LaneMark } from "@aov/ui/components/battle-map-glyph"
 import {
   CATEGORY_NAMES,
   familyOf,
@@ -51,8 +51,8 @@ export const pictureOf = (chosen: Resolved, images: Images) =>
     : undefined
 
 /**
- * Everything about a place, for the card over the board and for the reader opened from the list: the game's picture
- * with nothing over it, the name under it, a row of facts, the forms of its family and the game's texts.
+ * Everything about a place, for the card over the board and for the reader opened from the list: its name first, the
+ * game's picture with nothing over it, a row of facts, the forms of its family and the game's texts.
  */
 export function MapDetails({
   content,
@@ -101,7 +101,7 @@ export function MapDetails({
         {chosen.kind === "area" ? (
           <AreaDetails {...shared} area={chosen.area} />
         ) : chosen.kind === "lane" ? (
-          <LaneDetails {...shared} lane={chosen.lane} />
+          <LaneDetails {...shared} lane={chosen.lane} action={action} />
         ) : chosen.patrol ? (
           <PatrolDetails {...shared} object={chosen.head} patrol={chosen.patrol} />
         ) : (
@@ -155,11 +155,6 @@ function ObjectDetails({
 
   return (
     <>
-      {picture && (
-        <figure className="wiki-map-picture">
-          <WikiImage src={picture.url} alt="" frameWidth={480} />
-        </figure>
-      )}
       <Head
         mark={
           <span className="wiki-map-details-icon">
@@ -171,6 +166,11 @@ function ObjectDetails({
         tools={tools}
         credit={picture && <WikiImageCredit sources={picture.credits} />}
       />
+      {picture && (
+        <figure className="wiki-map-picture">
+          <WikiImage src={picture.url} alt="" frameWidth={480} />
+        </figure>
+      )}
 
       <Facts facts={facts} />
       <Notes notes={[first.note, again.note, away.note, family[0]?.patrol?.note]} />
@@ -222,7 +222,15 @@ function AreaDetails({ content, images, area, onPick, tools }: TextProps & { are
   const found = objectsIn(content, area)
   return (
     <>
-      <Head name={area.name} tools={tools} />
+      <Head
+        mark={
+          <span className="wiki-map-details-icon">
+            <GroundMark of="areas" size={24} />
+          </span>
+        }
+        name={area.name}
+        tools={tools}
+      />
       {area.summary && <p className="wiki-map-note">{area.summary}</p>}
       {found.length > 0 && (
         <section className="wiki-map-section">
@@ -234,7 +242,7 @@ function AreaDetails({ content, images, area, onPick, tools }: TextProps & { are
   )
 }
 
-function LaneDetails({ content, lane, onPick, tools }: TextProps & { lane: MapLane }) {
+function LaneDetails({ content, lane, onPick, tools, action }: TextProps & { lane: MapLane; action: ReactNode }) {
   const text = useWikiText()
   const scope = useWikiContext()
   const heroes = useQuery({ ...heroCatalogQuery(scope), enabled: lane.heroCodes.length > 0 })
@@ -250,6 +258,7 @@ function LaneDetails({ content, lane, onPick, tools }: TextProps & { lane: MapLa
         name={lane.name}
         tools={tools}
       />
+      {action}
       <div className="wiki-map-section">
         <Blocks body={lane.body} />
       </div>

@@ -21,7 +21,9 @@ import {
   type Marker,
   type PlacedCallout,
   type Standing,
+  terrainOf,
 } from "@aov/ui/lib/battle-map"
+import { areaGround, laneOutline, type Ground } from "@aov/ui/lib/map-grounds"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import { MapGround } from "./map-ground"
@@ -36,7 +38,7 @@ import { useMarch } from "./use-march"
 import { useStanding } from "./use-standing"
 import { useThinned } from "./use-thinned"
 import { isNamedBy, PATROL_BOSS, RANDOM_BOSS } from "./map-layer-model"
-import { calloutLabelId, markerLabelId, placeNames, raisedAt } from "./map-names"
+import { calloutLabelId, groundLabelId, markerLabelId, placeNames, raisedAt } from "./map-names"
 import "./map-board.css"
 
 /** A marker's icon: the uploaded one when Admin set it, otherwise the Wiki's drawing. */
@@ -61,6 +63,8 @@ export function ObjectIcon({
 const spreadOf = (marker: Marker) => marker.stack - (marker.stackSize - 1) / 2
 
 const NONE: never[] = []
+const CENTRE = { x: 50, y: 50 }
+const LANE = { name: "", kind: "lane", side: null, spots: NONE } as const
 
 /** How high over the ground each kind's marker floats, in percent of the map, so what stands there stays in view. */
 const PIN: Record<Category, number> = { STRUCTURE: 6.4, EPIC: 6.6, MONSTER: 3.6, MINION: 3, MECHANIC: 2.2 }
@@ -118,10 +122,11 @@ export function MapBoard({
   route = null,
   faintRoute = false,
   laneMarks,
+  grounds = NONE,
+  stretches = NONE,
   callouts = NONE,
   dimmed,
   glow = null,
-  quiet = false,
   anchor,
   onPlan,
   tools,
@@ -152,14 +157,16 @@ export function MapBoard({
   faintRoute?: boolean
   /** The lanes tab marks each lane's role on the reader's side. */
   laneMarks?: boolean
+  /** The lanes and areas drawn on the ground, each with its name. */
+  grounds?: readonly Ground[]
+  /** The stretches of the lanes on which soldiers can meet. */
+  stretches?: readonly (readonly MapPoint[])[]
   /** The notes of a mark, those on a marker ringing it. */
   callouts?: PlacedCallout[]
   /** Markers drawn faint, such as those outside a chosen area. */
   dimmed?: ReadonlySet<string>
   /** What a list entry under the pointer names, every place of which is lit. */
   glow?: string | null
-  /** So much stands here that a look with figures lets those speak and shows their icons only on pointing. */
-  quiet?: boolean
   /** The place the reader's card points at, and what takes the element standing there. */
   anchor?: { point: MapPoint; height: number; ref: Ref<HTMLSpanElement> } | null
   /** Hears the ground from straight above as a picture, once this look is drawn. */
@@ -177,6 +184,8 @@ export function MapBoard({
   const places = useRef<HTMLElement[]>([])
   const names = useRef<ReadonlyMap<string, MapPoint>>(new Map())
   const last = useRef<{ matrix: Matrix; view: ReliefView; width: number; height: number } | null>(null)
+  /** The view the names were last placed for. */
+  const namedIn = useRef("")
   const rest = useRef(0)
   const [drawn, setDrawn] = useState<MapLook | null>(null)
   const [turn, setTurn] = useState(0)
@@ -189,6 +198,12 @@ export function MapBoard({
     up: PIN[category],
     head: (category === "EPIC" && renderer.current?.headAt(x, y)) || 0,
   })
+
+  /** Whether the figure says it all, so its icon waits for the pointer: always so where the look draws one. */
+  const isBare = ({ object }: Marker) =>
+    figures && object.category !== "EPIC" && (object.category === "MINION" || isModelled(object))
+  /** The grounds that wear their name: while one is open, its card has it. */
+  const worn = highlightArea || highlightLane ? NONE : grounds
 
   const settle = useRef(() => {})
   const onFrame = useCallback((matrix: Matrix, view: ReliefView, width: number, height: number) => {
@@ -212,6 +227,7 @@ export function MapBoard({
       const raised = { up: Number(h ?? 0), head: (monster && renderer.current?.headAt(spot.x, spot.y)) || 0 }
       const top = raisedAt(last.current, spot, raised)
       const offset = label ? names.current.get(label) : undefined
+      if (label) element.toggleAttribute("data-placed", !!offset)
       const across = top.x + (offset?.x ?? 0)
       const down = top.y + (offset?.y ?? 0)
       element.style.transform = `translate3d(${across.toFixed(1)}px, ${down.toFixed(1)}px, 0)`
@@ -235,7 +251,13 @@ export function MapBoard({
     settle.current = () => {
       const field = stage.current
       if (!field || !last.current) return
-      const next = placeNames(field, last.current, { markers, dimmed, callouts, raise, figures })
+      const bare = new Set(markers.filter(isBare).map(({ ref }) => ref))
+      const { matrix, width, height } = last.current
+      const seen = [...matrix, width, height].join()
+      const before = seen === namedIn.current ? names.current : undefined
+      namedIn.current = seen
+      const shown = { markers, dimmed, callouts, grounds: worn, raise, figures, bare, before }
+      const next = placeNames(field, last.current, shown)
       const same =
         next.size === names.current.size &&
         [...next].every(([id, at]) => {
@@ -244,7 +266,6 @@ export function MapBoard({
         })
       if (same) return
       names.current = next
-      field.dataset.named = ""
       redraw()
     }
   })
@@ -289,13 +310,22 @@ export function MapBoard({
 
   useEffect(() => {
     if (!drawn || !renderer.current || !stage.current) return
-    const gold = getComputedStyle(stage.current).getPropertyValue("--aov-accent").trim() || "#e8c977"
-    const { margin } = renderer.current
-    renderer.current.light(
-      paintLight({ area: highlightArea, lane: highlightLane, route, faintRoute, callouts }, margin, gold),
-    )
+    const style = getComputedStyle(stage.current)
+    const color = (token: string, or: string) => style.getPropertyValue(token).trim() || or
+    const colors = {
+      gold: color("--aov-accent", "#e8c977"),
+      blue: color("--aov-wiki-info", "#6fb1ff"),
+      red: color("--aov-wiki-danger", "#ff7a6b"),
+    }
+    const way = highlightLane && highlightLane.path.length > 1 ? highlightLane.path : null
+    const chosen = highlightArea
+      ? areaGround(highlightArea)
+      : highlightLane && way && { ...LANE, ref: highlightLane.code, outline: laneOutline(content, highlightLane) }
+    const walls = terrainOf(content, "WALL").map(({ outline }) => outline)
+    const light = { grounds, walls, chosen, way, stretches, route, faintRoute, callouts }
+    renderer.current.light(paintLight(light, renderer.current.margin, colors))
     redraw()
-  }, [drawn, highlightArea, highlightLane, route, faintRoute, callouts, redraw])
+  }, [drawn, content, grounds, stretches, highlightArea, highlightLane, route, faintRoute, callouts, redraw])
 
   useImperativeHandle(ref, () => ({
     show: (place, at, zoom) =>
@@ -311,12 +341,6 @@ export function MapBoard({
   /** What a marker shows: its object in the form it has at the time shown, or null for one of several at random. */
   const faceOf = ({ object, forms = [object] }: Marker) => (forms.length === 1 ? forms[0]! : null)
   const titleOf = (marker: Marker) => faceOf(marker)?.name ?? text(...("patrol" in marker ? PATROL_BOSS : RANDOM_BOSS))
-  /** Whether the figure says it all, so its icon waits for the pointer: always so for the soldiers and the small print. */
-  const isBare = ({ object }: Marker) => {
-    if (!figures || object.category === "EPIC") return false
-    if (object.category === "MINION") return true
-    return isModelled(object) && (quiet || object.category === "MECHANIC")
-  }
   const calledOut = new Set(callouts.map((callout) => callout.ref))
   const flat = look === "flat" || drawn === "flat"
   const above = () => fly((now) => ({ tilt: now.tilt > 80 ? 46 : 90 }))
@@ -340,6 +364,7 @@ export function MapBoard({
             route={route}
             faintRoute={faintRoute}
             laneMarks={laneMarks}
+            grounds={grounds}
             callouts={callouts}
           />
         </div>
@@ -405,6 +430,21 @@ export function MapBoard({
           </WikiTip>
         )
       })}
+
+      {worn.map(({ ref, name, kind, side, spots }) => (
+        <button
+          key={ref}
+          type="button"
+          className="wiki-map-ground-name"
+          data-label={groundLabelId(ref)}
+          data-kind={kind}
+          data-side={side ?? undefined}
+          onClick={() => onPick(ref)}
+          {...placed(spots[0] ?? CENTRE)}
+        >
+          {name}
+        </button>
+      ))}
 
       {named.map((marker) => (
         <span

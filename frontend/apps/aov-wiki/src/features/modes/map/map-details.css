@@ -1,7 +1,7 @@
 /*
- * The text about a place (map-details.tsx), in the card over the board and in the reader opened from the list: the
- * game's picture whole and with nothing on it, the name under it with its icon, a row of facts, the forms of its
- * family, then the game's texts. In the reader the small map stands beside the texts.
+ * The text about a place (map-details.tsx), in the card over the board and in the reader opened from the list: the name
+ * with its icon at the top, the game's picture whole and with nothing on it, a row of facts, the forms of its family,
+ * then the game's texts. In the reader the small map stands beside the texts.
  */
 .wiki-map-details {
   color: var(--aov-text-soft);
@@ -35,6 +35,28 @@
   display: flex;
   gap: 10px;
   align-items: center;
+}
+/* In a card the name is its title bar: it reaches the edges and stays while the text scrolls (gutter: map-card.css). */
+.wiki-map-card-body .wiki-map-details-head {
+  --out: calc(-1 * var(--card-gutter));
+  position: sticky;
+  z-index: 2;
+  top: var(--out);
+  margin: var(--out) var(--out) 0;
+  padding: 8px var(--card-gutter);
+  border-bottom: 1px solid var(--aov-line);
+  background: var(--aov-raised);
+}
+.wiki-map-card-body .wiki-map-details-tools {
+  align-self: center;
+}
+.wiki-map-card-body .wiki-map-details-tools button:hover {
+  background: color-mix(in srgb, var(--aov-text) 10%, transparent);
+}
+.wiki-map-card-body .wiki-map-details-icon {
+  width: 32px;
+  height: 32px;
+  background: none;
 }
 .wiki-map-details-head > div {
   flex: 1;
@@ -111,12 +133,15 @@
   .wiki-map-details[data-aside] > .wiki-map-details-main > :not(.wiki-map-picture) {
     grid-column: 1 / -1;
   }
-  .wiki-map-details[data-aside="picture"] > .wiki-map-details-aside {
-    grid-area: 1 / 2;
+  .wiki-map-details[data-aside] > .wiki-map-details-main > .wiki-map-details-head {
+    grid-row: 1;
   }
-  /* An area or a lane has no picture: the map leads a row of its own. */
+  .wiki-map-details[data-aside="picture"] > .wiki-map-details-aside {
+    grid-area: 2 / 2;
+  }
+  /* An area or a lane has no picture: the map has a row of its own under the name. */
   .wiki-map-details[data-aside="texts"] > .wiki-map-details-aside {
-    grid-column: 1 / -1;
+    grid-area: 2 / 1 / 3 / -1;
   }
 }
 

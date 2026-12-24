@@ -1,9 +1,17 @@
-import { alongPath, type MapArea, type MapLane, type MapPoint, type PlacedCallout } from "@aov/ui/lib/battle-map"
+import { alongPath, type MapPoint, type PlacedCallout, type Side } from "@aov/ui/lib/battle-map"
+import type { Ground } from "@aov/ui/lib/map-grounds"
 
 /** What the board points at on the ground itself. */
 export interface GroundLight {
-  area: MapArea | null
-  lane: MapLane | null
+  /** The lanes and areas drawn with their edges, those further up last. */
+  grounds: readonly Ground[]
+  /** The walls, which stand out of every ground. */
+  walls: readonly (readonly MapPoint[])[]
+  /** The lane or area the reader has opened, and the way along it when it is a lane. */
+  chosen: Ground | null
+  way: readonly MapPoint[] | null
+  /** The stretches of the lanes on which soldiers can meet. */
+  stretches: readonly (readonly MapPoint[])[]
   /** The way a monster walks up and down, as `rounded` gives it. */
   route: readonly MapPoint[] | null
   /** Draws that way quietly, for a monster that is not on it at the time shown. */
@@ -42,19 +50,33 @@ export const arrowHeads = (route: readonly MapPoint[]): MapPoint[][] =>
   })
 
 /** The side of the picture the light is painted on; it covers the map and the margin around it. */
-const SIDE = 1024
+const SIDE = 2048
 
 const FAINT = 0.4
 
+/** What the board's own colours mean on the ground. */
+export interface LightColors {
+  gold: string
+  blue: string
+  red: string
+}
+const SAND = "#f3e6c4"
+const WATER = "#7fe0ee"
+const STONE = "#ffffff"
+
+const colorOf = ({ kind, side }: { kind: Ground["kind"]; side: Side | null }, { blue, red }: LightColors) =>
+  kind === "lane" ? SAND : kind === "river" ? WATER : side === "BLUE" ? blue : side === "RED" ? red : STONE
+
 /**
- * Paints what the board points at as a picture laid over the relief, so a lane or the edge of an area follows the
- * ground up and down: the chosen area filled, the chosen lane as a bright road, a monster's way as a dashed line with an
- * arrow at each end.
+ * Paints what the board says about the ground as a picture laid over the relief, so every line follows it up and down:
+ * the lanes and areas with an edge each on its own side, so two that touch both show, and a fine line around the walls
+ * between which one walks; the chosen one filled in gold; a monster's way as a dashed line with an arrow at each end.
  */
-export function paintLight(light: GroundLight, margin: number, gold: string): HTMLCanvasElement | null {
-  const { area, lane, route } = light
+export function paintLight(light: GroundLight, margin: number, colors: LightColors): HTMLCanvasElement | null {
+  const { grounds, chosen, way, route, stretches } = light
+  const { gold } = colors
   const rings = light.callouts.filter((callout) => !callout.ref)
-  if (!area && !lane && !route && !rings.length) return null
+  if (!grounds.length && !chosen && !route && !rings.length) return null
   const canvas = document.createElement("canvas")
   canvas.width = canvas.height = SIDE
   const paint = canvas.getContext("2d")
@@ -70,25 +92,69 @@ export function paintLight(light: GroundLight, margin: number, gold: string): HT
     if (closed) paint.closePath()
   }
 
-  paint.strokeStyle = gold
-  paint.fillStyle = gold
-  if (area) {
-    trace(area.outline, true)
-    paint.globalAlpha = 0.26
+  /** A ground with its edge drawn inside of it: a line, and a glow that fades towards the middle. */
+  const region = (ground: Ground, color: string, fill: number, glow: number, line: number) => {
+    paint.save()
+    trace(ground.outline, true)
+    paint.clip()
+    paint.fillStyle = paint.strokeStyle = color
+    paint.globalAlpha = fill
     paint.fill()
-    paint.globalAlpha = 1
-    paint.lineWidth = 0.55
+    for (const wide of [4.4, 3, 1.8]) {
+      paint.globalAlpha = glow
+      paint.lineWidth = wide
+      paint.stroke()
+    }
+    paint.globalAlpha = line
+    paint.lineWidth = 0.7
+    paint.stroke()
+    paint.restore()
+  }
+  /** Leaves the walls as they are. */
+  const clearWalls = () => {
+    paint.save()
+    paint.globalCompositeOperation = "destination-out"
+    for (const wall of light.walls) {
+      trace(wall, true)
+      paint.fill()
+    }
+    paint.restore()
+  }
+  const quiet = chosen ? 0.45 : 1
+  for (const ground of grounds)
+    if (ground.ref !== chosen?.ref) region(ground, colorOf(ground, colors), 0.05 * quiet, 0.07 * quiet, 0.75 * quiet)
+  const lands = grounds.filter(({ kind }) => kind !== "lane")
+  if (lands.length) {
+    paint.save()
+    paint.beginPath()
+    for (const { outline } of lands)
+      outline.forEach((point, index) => (index ? paint.lineTo(point.x, point.y) : paint.moveTo(point.x, point.y)))
+    paint.clip("nonzero")
+    paint.strokeStyle = STONE
+    paint.globalAlpha = 0.5 * quiet
+    paint.lineWidth = 0.44
+    for (const wall of light.walls) {
+      trace(wall, true)
+      paint.stroke()
+    }
+    paint.restore()
+  }
+  if (chosen) region(chosen, gold, 0.2, 0.1, 1)
+  clearWalls()
+
+  paint.strokeStyle = STONE
+  paint.globalAlpha = 0.42
+  paint.lineWidth = 1.2
+  for (const stretch of stretches) {
+    trace(stretch, false)
     paint.stroke()
   }
-  if (lane && lane.path.length > 1) {
-    trace(lane.path, false)
-    paint.globalAlpha = 0.42
-    paint.lineWidth = 4.4
-    paint.stroke()
-    paint.globalAlpha = 1
+  paint.globalAlpha = 1
+  if (way) {
     paint.strokeStyle = "#fff3cf"
     paint.lineWidth = 0.6
     paint.setLineDash([1.4, 1.6])
+    trace(way, false)
     paint.stroke()
     paint.setLineDash([])
   }
@@ -111,6 +177,7 @@ export function paintLight(light: GroundLight, margin: number, gold: string): HT
     }
   paint.globalAlpha = 1
   paint.strokeStyle = gold
+  paint.fillStyle = gold
   paint.lineWidth = 0.5
   for (const ring of rings) {
     paint.beginPath()
