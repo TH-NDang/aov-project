@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { Side } from "@aov/ui/lib/battle-map"
 import { lightOf, seersOf, shareLit, sidesOf, type Statue, type View, type Watch } from "@aov/ui/lib/map-sight"
@@ -81,7 +81,7 @@ export function MapSight({
   team: Side
   onTeam: (side: Side) => void
   onView: (view: View | null) => void
-  /** Plants an eye for a side where its roles play. */
+  /** Plants an eye for a side where its roles play, for a reader who has no pointer to say where. */
   onPlant: (side: Side) => void
   /** Gives the eye at an index of the formation a hero, or takes it off. */
   onHero: (index: number, hero: string) => void
@@ -93,6 +93,8 @@ export function MapSight({
 }) {
   const text = useWikiText()
   const { view, statues, note } = formation
+  // A press on a free place lights up the words that say to press the map, until an eye has come or gone.
+  const [asked, setAsked] = useState({ times: 0, among: null as Formation["statues"] | null })
   const full = teamOf(formation, team).length >= MOST
   const nameOf = (side: Side) => text(...SHORT_NAMES[side])
   const plant = text(
@@ -125,7 +127,9 @@ export function MapSight({
         value={view}
         onChange={onView}
       />
-      <p className="wiki-map-sight-said">{hint}</p>
+      <p className="wiki-map-sight-said" key={asked.times} data-asked={asked.among === statues ? "" : undefined}>
+        {hint}
+      </p>
       {SIDES.map((side) => (
         <Team
           key={side}
@@ -134,6 +138,10 @@ export function MapSight({
           heroes={heroes}
           chosen={side === team}
           onChoose={() => onTeam(side)}
+          onAsk={() => {
+            onTeam(side)
+            setAsked({ times: asked.times + 1, among: statues })
+          }}
           onPlant={() => onPlant(side)}
           onHero={onHero}
           onRemove={onRemove}
@@ -185,7 +193,8 @@ function Seen({ watch }: { watch: Watch }) {
 
 /**
  * A side by its name, which picks it as the one a press on the map plants for, and its five places: those with an eye
- * wear its hero, or open the heroes to give it one, and have a cross to take it off; the first free one plants an eye.
+ * wear its hero, or open the heroes to give it one, and have a cross to take it off. The first free one asks for a place
+ * on the map; only a key plants there and then, as it cannot point at one.
  */
 function Team({
   side,
@@ -193,6 +202,7 @@ function Team({
   heroes,
   chosen,
   onChoose,
+  onAsk,
   onPlant,
   onHero,
   onRemove,
@@ -203,6 +213,7 @@ function Team({
   heroes: HeroesByCode
   chosen: boolean
   onChoose: () => void
+  onAsk: () => void
   onPlant: () => void
   onHero: (index: number, hero: string) => void
   onRemove: (index: number) => void
@@ -263,7 +274,7 @@ function Team({
               disabled={free > 0}
               aria-hidden={free > 0 || undefined}
               aria-label={text(`Cắm mắt ${name.toLowerCase()}`, `Plant an eye for ${name}`)}
-              onClick={onPlant}
+              onClick={(event) => (event.detail ? onAsk() : onPlant())}
             >
               {!free && <WikiIcon name="plus" size={16} />}
             </button>

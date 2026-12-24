@@ -62,9 +62,16 @@ export function writeFormation({ view, statues, note }: Formation): Written {
 
 export const teamOf = ({ statues }: Formation, side: Side) => statues.filter((statue) => statue.side === side)
 
-/** The formation with one eye more for a side, unless it has all of its own; the board then shows somebody's sight. */
+/** How near two eyes of a side are when the second is the same press again, in percent of the map. */
+const SAME = 1.5
+
+/**
+ * The formation with one eye more for a side, unless it has all of its own or one right there; the board then shows
+ * somebody's sight.
+ */
 export function planted(formation: Formation, side: Side, { x, y }: MapPoint): Formation {
-  if (teamOf(formation, side).length >= MOST) return formation
+  const own = teamOf(formation, side)
+  if (own.length >= MOST || own.some((eye) => Math.hypot(eye.x - x, eye.y - y) < SAME)) return formation
   const eye = { hero: null, side, x: within(x), y: within(y) }
   return { ...formation, view: formation.view ?? side, statues: [...formation.statues, eye] }
 }

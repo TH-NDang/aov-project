@@ -460,9 +460,10 @@ export function MapBoard({
     const { matrix, width, height } = last.current
     return groundAt(matrix, { x: x / width, y: y / height })
   }
-  const plantAt = ({ target, clientX, clientY }: MouseEvent<HTMLElement>) => {
+  const plantAt = ({ target, detail, clientX, clientY }: MouseEvent<HTMLElement>) => {
     const box = stage.current?.getBoundingClientRect()
-    if (!box || !(target as Element).hasAttribute("data-map-ground")) return
+    // The second press of a double click means the eye of the first.
+    if (!box || detail > 1 || !(target as Element).hasAttribute("data-map-ground")) return
     const place = placeAt({ x: clientX - box.left, y: clientY - box.top })
     if (place && Math.min(place.x, place.y, 100 - place.x, 100 - place.y) >= 0) onPlant?.(place)
   }
@@ -490,7 +491,7 @@ export function MapBoard({
       data-planting={onPlant ? "" : undefined}
       onClick={(event) => {
         if (onPlant) {
-          // Two quick presses plant twice and do not bring the map closer.
+          // So a double click does not bring the map closer.
           event.preventDefault()
           return plantAt(event)
         }

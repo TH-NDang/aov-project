@@ -99,6 +99,20 @@
   margin: 0;
   color: var(--aov-text-soft);
 }
+.wiki-map-sight-said[data-asked] {
+  color: var(--aov-text);
+  animation: wiki-map-sight-asked 1.2s ease-out;
+}
+@keyframes wiki-map-sight-asked {
+  from {
+    color: var(--aov-accent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-map-sight-said[data-asked] {
+    animation: none;
+  }
+}
 .wiki-map-sight-seen {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);

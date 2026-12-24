@@ -73,6 +73,13 @@ test("a side has no more eyes than a team, and the other still has its own", () 
   assert.equal(planted(team, "RED", places[0]!).statues.length, MOST + 1)
 })
 
+test("a press again on the same place plants no second eye, though the other side may have one there", () => {
+  const one = planted(EMPTY, "BLUE", { x: 40, y: 40 })
+  assert.equal(planted(one, "BLUE", { x: 40.5, y: 40.8 }), one)
+  assert.equal(planted(one, "BLUE", { x: 43, y: 40 }).statues.length, 2)
+  assert.equal(planted(one, "RED", { x: 40, y: 40 }).statues.length, 2)
+})
+
 test("an eye without a place of its own goes to the first one still open", () => {
   const one = planted(EMPTY, "BLUE", places[0]!)
   assert.deepEqual(openPlace(one, "BLUE", places), places[1])
