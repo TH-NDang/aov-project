@@ -37,7 +37,7 @@ public record RatedEvent(
         List<Resolved> resolved,
         Map<UUID, Series> series
 ) {
-    private static final int LEAST_REGIONS = 3;
+    static final int LEAST_REGIONS = 3;
     private static final int LEAST_TEAMS = 2;
 
     public RatedEvent {
@@ -78,8 +78,15 @@ public record RatedEvent(
         return status == TournamentStatus.CANCELLED;
     }
 
-    /** An event is judged once it has teams and has begun: before that, most of what counts is not known yet. */
+    /**
+     * An event is judged once it has teams and has begun: before that, most of what counts is not known yet. A contest of
+     * single players never is, as every criterion reads the teams.
+     */
     boolean judged(LocalDate today) {
+        if (solo()) {
+            return false;
+        }
+
         boolean begun = switch (status) {
             case ONGOING, FINISHED, CANCELLED -> true;
             default -> startsOn != null && !startsOn.isAfter(today) || !played().isEmpty();
@@ -117,14 +124,23 @@ public record RatedEvent(
         return type == CompetitionType.SHOWMATCH || type == CompetitionType.OTHER;
     }
 
+    boolean solo() {
+        return type == CompetitionType.SOLO;
+    }
+
+    /** Whether it picks teams for another event, as a wildcard or a promotion round does. */
+    boolean qualifies() {
+        return type == CompetitionType.QUALIFIER;
+    }
+
     /** Whether it is a part of another event or picks teams for one. */
     boolean leadsOn() {
-        return parentId != null || type == CompetitionType.QUALIFIER;
+        return parentId != null || qualifies();
     }
 
     /** A main event with teams of three regions or more, none of them more than half of the field, rounded up. */
     boolean international() {
-        if (leadsOn() || show()) {
+        if (leadsOn() || show() || solo()) {
             return false;
         }
 

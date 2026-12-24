@@ -239,7 +239,8 @@ public final class TournamentContent {
      * shows its circuit's cover, or none. {@code videosLost} says the broadcasts are no longer online, hidden or
      * deleted by the channel that streamed them: what only a video shows of a game without a video of its own stays
      * unknown and is not asked for. Only {@code true} is kept. {@code tier} is worked out by the service once the
-     * tournament is published and has begun (ADR-078); {@code tierPin} holds the tier an editor set against that.
+     * tournament is published and has begun (ADR-078); {@code tierPin} holds the tier an editor set against that. A
+     * contest of single players has neither.
      */
     public record Tournament(
             String code,
@@ -271,6 +272,10 @@ public final class TournamentContent {
         public Tournament {
             tier = tier == null ? TournamentTier.UNKNOWN : tier;
             competitionType = competitionType == null ? CompetitionType.UNKNOWN : competitionType;
+            if (competitionType == CompetitionType.SOLO) {
+                tier = TournamentTier.UNKNOWN;
+                tierPin = null;
+            }
             venueMode = venueMode == null ? VenueMode.UNKNOWN : venueMode;
             status = status == null ? TournamentStatus.UNKNOWN : status;
             placements = placements == null ? List.of() : List.copyOf(placements);
@@ -475,6 +480,8 @@ public final class TournamentContent {
         CUP,
         QUALIFIER,
         SHOWMATCH,
+        /** One player against one, beside the event of the teams: it has no tier, as tiers are given to events of teams. */
+        SOLO,
         OTHER,
         UNKNOWN
     }

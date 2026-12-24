@@ -51,9 +51,12 @@ public record ForecastCompetition(
         }
     }
 
-    /** Show matches are played for fun: nothing is learnt from them, and nobody asks who wins them. */
+    /**
+     * Show matches are played for fun: nothing is learnt from them, and nobody asks who wins them. A contest of single
+     * players says nothing of the strength of their teams.
+     */
     boolean serious() {
-        return type != CompetitionType.SHOWMATCH;
+        return type != CompetitionType.SHOWMATCH && type != CompetitionType.SOLO;
     }
 
     /**

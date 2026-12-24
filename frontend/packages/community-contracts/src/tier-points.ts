@@ -5,7 +5,14 @@ import type { TitleText } from "./match-titles.ts"
 /** What a tournament's points come from (ADR-078). Together the criteria give 100. */
 export type TierCriterion = "ROLE" | "FIELD" | "PRIZE" | "DRAFT" | "VIDEO" | "YEAR"
 export type EventRole =
-  "INTERNATIONAL" | "TOP_LEAGUE" | "SECOND_LEAGUE" | "INTERNATIONAL_QUALIFIER" | "QUALIFIER" | "SHOW"
+  | "INTERNATIONAL"
+  | "TOP_LEAGUE"
+  | "SECOND_LEAGUE"
+  | "INTERNATIONAL_QUALIFIER"
+  | "INTERNATIONAL_PART"
+  | "QUALIFIER"
+  | "PART"
+  | "SHOW"
 /** `points` of at most `most`; null while nothing is known of it, and then the other criteria weigh more. */
 export type TierPart = { criterion: TierCriterion; points?: number | null; most: number }
 /** What the points were read from; `abroad` counts the teams at an international event within a year. */
@@ -27,9 +34,45 @@ export type TierFacts = {
   matches: number
   played: number
 }
+/** Whether tournaments of this kind stand in a tier. A contest of single players does not: tiers go to events of teams. */
+export const hasTier = (type: string | null | undefined) => type !== "SOLO"
 export type TierScore = { tier: TournamentTier; points: number; parts: TierPart[]; facts: TierFacts }
 /** The points of a tournament now; `previousTier` is the tier they gave before `changedAt`, absent while it never moved. */
 export type TierAssessment = { score: TierScore; previousTier?: TournamentTier | null; changedAt: string }
+
+/** How tournaments were put in tiers: as the import had them, by their way to the international stage, by points. */
+export type TierMethod = "SOURCE" | "ROUTE" | "POINTS"
+/**
+ * The numbers the points come from. `measure` is how the parts are read, `usual` what the international events of the
+ * last `measure.yearsToday` years have, and `events` are those events.
+ */
+export type TierRules = {
+  criteria: Record<TierCriterion, number>
+  roles: Record<EventRole, number>
+  floors: Record<Exclude<TournamentTier, "UNKNOWN">, number>
+  measure: {
+    yearsToday: number
+    leastRegions: number
+    monthsAround: number
+    takingPart: number
+    winShare: number
+    leastAbroad: number
+    leastPrize: number
+    draftRule: number
+  }
+  usual: { prizeUsd?: number | null; draftRule: DraftRule; bans: number }
+  events: string[]
+}
+/**
+ * A rule tournaments were put in tiers by since `appliedAt`, absent for the one of the import; `moved` tournaments
+ * changed their tier with it. Only points have `rules`, absent until the service first counted.
+ */
+export type TierRule = {
+  method: TierMethod
+  appliedAt?: string | null
+  moved?: number | null
+  rules?: TierRules | null
+}
 
 /** The least points of each tier, the highest first, as the service counts them (`TierScoring`). */
 export const TIER_FLOORS = [
@@ -53,7 +96,9 @@ const ROLES: Record<EventRole, readonly [string, string]> = {
   TOP_LEAGUE: ["Giải khu vực có đội ra quốc tế", "Regional league with teams abroad"],
   SECOND_LEAGUE: ["Giải có ít đội ra quốc tế", "Event with few teams abroad"],
   INTERNATIONAL_QUALIFIER: ["Vòng loại giải quốc tế", "Qualifier of an international event"],
+  INTERNATIONAL_PART: ["Giải phụ của giải quốc tế", "Side event of an international event"],
   QUALIFIER: ["Vòng loại", "Qualifier"],
+  PART: ["Giải phụ", "Side event"],
   SHOW: ["Giao hữu, biểu diễn: luôn hạng D", "Friendly or show match: always D-Tier"],
 }
 const RULES: Record<DraftRule, readonly [string, string]> = {

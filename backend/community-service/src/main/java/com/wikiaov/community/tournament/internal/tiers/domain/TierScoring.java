@@ -9,6 +9,7 @@ import com.wikiaov.community.tournament.internal.tiers.domain.TierScore.Part;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -27,10 +28,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class TierScoring {
     /** The least points of each tier. */
-    private static final double LEAST_S = 85;
-    private static final double LEAST_A = 58;
-    private static final double LEAST_B = 38;
-    private static final double LEAST_C = 20;
+    private static final int LEAST_S = 85;
+    private static final int LEAST_A = 58;
+    private static final int LEAST_B = 38;
+    private static final int LEAST_C = 20;
 
     /** How far back the international events of today reach, in years. */
     private static final int YEARS_TODAY = 3;
@@ -50,6 +51,7 @@ public final class TierScoring {
     private final @Nullable Double usualPrize;
     private final DraftRule usualRule;
     private final int usualBans;
+    private final List<UUID> recent;
 
     private TierScoring(List<RatedEvent> events, RecordedGames games,
             Map<LocalDate, Map<String, BigDecimal>> unitsPerUsd, LocalDate today) {
@@ -64,17 +66,41 @@ public final class TierScoring {
         this.usualRule = Objects.requireNonNullElse(rule(recent), DraftRule.GLOBAL);
         this.usualBans = Objects.requireNonNullElse(
                 games.usualBans(recent.stream().map(RatedEvent::id).toList()), USUAL_BANS);
+        this.recent = recent.stream()
+                .sorted(Comparator.comparing(RatedEvent::firstDay, Comparator.reverseOrder())
+                        .thenComparing(RatedEvent::id))
+                .map(RatedEvent::id).toList();
     }
 
-    /** The scores by tournament; one that has not begun or has no teams yet is left out. */
-    public static Map<UUID, TierScore> of(List<RatedEvent> events, RecordedGames games,
+    /** The scores by tournament, and the rules they were worked out by. */
+    public record Result(
+            Map<UUID, TierScore> scores,
+            TierRules rules
+    ) {
+    }
+
+    /** One that has not begun, has no teams yet or is a contest of single players gets no score. */
+    public static Result of(List<RatedEvent> events, RecordedGames games,
             Map<LocalDate, Map<String, BigDecimal>> unitsPerUsd, LocalDate today) {
         var scoring = new TierScoring(events, games, unitsPerUsd, today);
         var scores = new LinkedHashMap<UUID, TierScore>();
         events.stream().filter(event -> event.judged(today))
                 .forEach(event -> scores.put(event.id(), scoring.score(event)));
 
-        return scores;
+        return new Result(scores, scoring.rules());
+    }
+
+    private TierRules rules() {
+        return new TierRules(
+                Arrays.stream(TierCriterion.values())
+                        .collect(Collectors.toMap(Function.identity(), TierCriterion::most)),
+                Arrays.stream(EventRole.values()).collect(Collectors.toMap(Function.identity(), EventRole::points)),
+                Map.of(TournamentTier.S, LEAST_S, TournamentTier.A, LEAST_A, TournamentTier.B, LEAST_B,
+                        TournamentTier.C, LEAST_C, TournamentTier.D, 0),
+                new TierRules.Measure(YEARS_TODAY, RatedEvent.LEAST_REGIONS, InternationalStage.MONTHS,
+                        InternationalStage.TAKING_PART, InternationalStage.FULL_SHARE, LEAST_ABROAD, LEAST_PRIZE,
+                        RULE_SHARE),
+                new TierRules.Usual(usualPrize == null ? null : Math.round(usualPrize), usualRule, usualBans), recent);
     }
 
     private TierScore score(RatedEvent event) {
@@ -105,7 +131,7 @@ public final class TierScoring {
             points = rounded(matches == 0 ? 0 : points * played / matches);
         }
 
-        return new TierScore(role == EventRole.SHOW ? TournamentTier.D : tier(points), points, parts,
+        return new TierScore(event.show() ? TournamentTier.D : tier(points), points, parts,
                 new Facts(role, levels.size(), abroad, whole(prize),
                         usualPrize == null ? null : Math.round(usualPrize), rule, bans, watched.games(),
                         watched.withVideo(), season, event.cancelled(), matches, played));
@@ -136,7 +162,10 @@ public final class TierScoring {
             boolean toInternational = parent != null
                     ? parent.international()
                     : stage.ownsCircuit(event.circuitPageId());
-            return toInternational ? EventRole.INTERNATIONAL_QUALIFIER : EventRole.QUALIFIER;
+            if (event.qualifies()) {
+                return toInternational ? EventRole.INTERNATIONAL_QUALIFIER : EventRole.QUALIFIER;
+            }
+            return toInternational ? EventRole.INTERNATIONAL_PART : EventRole.PART;
         }
         return abroad >= LEAST_ABROAD ? EventRole.TOP_LEAGUE : EventRole.SECOND_LEAGUE;
     }

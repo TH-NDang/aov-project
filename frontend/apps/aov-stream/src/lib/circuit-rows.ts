@@ -142,7 +142,7 @@ export type TeamTitles = { key: string; team: ChampionTeam; count: number }
 /** How many years a circuit stays with those still played after its latest season. */
 const RECENT = 3
 /** Ways into an event, and matches for show, are read on the page of their event. */
-const ASIDE = ["QUALIFIER", "SHOWMATCH"]
+const ASIDE = ["QUALIFIER", "SHOWMATCH", "SOLO"]
 
 /**
  * Every circuit over every year it was played, the newest year first, the circuit with the most seasons leading its

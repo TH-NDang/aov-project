@@ -23,6 +23,8 @@ import java.util.UUID;
 import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class ForecastWalkTest {
     private static final Instant START = Instant.parse("2026-01-01T10:00:00Z");
@@ -211,9 +213,10 @@ class ForecastWalkTest {
         assertThat(only(qualifier.forecasts()).gamesA()).isEqualTo(1);
     }
 
-    @Test
-    void showMatchesAreLeftOut() {
-        var show = new Schedule(CompetitionType.SHOWMATCH);
+    @ParameterizedTest
+    @EnumSource(value = CompetitionType.class, names = {"SHOWMATCH", "SOLO"})
+    void whatSaysNothingOfTheTeamsIsLeftOut(CompetitionType type) {
+        var show = new Schedule(type);
         show.match("first", SAIGON, HANOI).endsWith(3, 0);
         show.match("second", SAIGON, HANOI);
 

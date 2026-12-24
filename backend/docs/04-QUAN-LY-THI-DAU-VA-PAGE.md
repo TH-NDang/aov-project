@@ -592,8 +592,8 @@ rời khỏi ghi chú. Snapshot công bố đổi theo dòng của nó, `version
 Giải đã kết thúc được nhập từ nguồn ngoài (Liquipedia, kho phân tích YouTube) nên mô hình nhận thêm những gì
 chúng ghi nhận, không suy diễn số liệu:
 
-- Hạng giải thêm `D`; loại giải thêm `SHOWMATCH` và `OTHER`. Hạng S, A, B, C, D theo tiêu chí của trang (ADR-076), không
-  chép tier của Liquipedia: hạng của nguồn chỉ là giá trị lúc nhập, V057 đã xếp lại. Từ khi giải bắt đầu, hạng tự tính theo
+- Hạng giải thêm `D`; loại giải thêm `SHOWMATCH` và `OTHER`, từ 24/12/2026 thêm `SOLO` (solo 1v1). Hạng S, A, B, C, D theo tiêu
+  chí của trang (ADR-076), không chép tier của Liquipedia: hạng của nguồn chỉ là giá trị lúc nhập, V057 đã xếp lại. Từ khi giải bắt đầu, hạng tự tính theo
   điểm (xem "Hạng giải tự tính").
 - Giải có `placements` (hạng dạng chữ vì có thể đồng hạng "5-8", đội, tiền thưởng USD và nội tệ, trận cuối),
   `awards` (giải cá nhân, người nhận, đội), `links` (nhãn, URL) và `localCurrency`. Tên trong các dòng này vẫn đọc
@@ -1958,11 +1958,17 @@ Hạng của một giải đã công bố là kết quả của điểm, chấm 
   UNKNOWN thì bị từ chối. Người đọc thấy ghim sau khi giải được công bố lại.
 - **`CANCELLED`** là trạng thái của giải bị hủy, trước hay giữa chừng. Kết quả đã đấu được giữ, trang không nêu nhà vô địch, thứ
   tự danh sách coi như giải đã xong. Điểm nhân với số trận đã đấu trên số trận dự kiến.
+- **Giải solo 1v1** (loại giải `SOLO`) không có hạng: máy chủ luôn trả `tier` là `UNKNOWN`, bỏ `tierPin` và không chấm điểm. V061
+  đặt loại này cho các giải 1v1 đã nhập. Máy dự đoán (ADR-077) cũng không học từ chúng.
 - **Video tính là còn** khi link trỏ tới YouTube, Facebook, Twitch hoặc TikTok; trang Liquipedia ở `sourceUrl` không phải video.
   Trận có video cả trận thì mọi ván của nó tính là còn, không có thì đếm ván có video riêng.
 - **`tierAssessment`** ở `GET /competitions/{id}` và `/admin/competitions/{id}`: `score {tier, points, parts [{criterion, points?,
   most}], facts}`. `points` rỗng là mục chưa rõ, không tính. Danh sách và thẻ giải không mang trường này.
-- **Admin**: tab Thiết lập có dòng "Hạng giải" mở bảng điểm và chỗ ghim. Form sửa giải không còn ô phân hạng; form tạo giải chọn
+- **Sổ luật** (ADR-080): `tournament.tier_rule` (V060) giữ mọi cách tính đã dùng: `SOURCE`, `ROUTE`, `POINTS`. Sau mỗi lần chấm,
+  con số hay mốc so sánh khác dòng cuối thì thêm dòng mới kèm số giải đổi hạng. Admin đọc ở trang "Cách tính hạng giải"
+  (`/tournaments/tiers`).
+- **Admin**: tab Thiết lập có dòng "Hạng giải" mở bảng điểm, số liệu còn thiếu (video, tiền thưởng, luật cấm chọn) kèm nút tới
+  chỗ ghi, và chỗ ghim. Form sửa giải không còn ô phân hạng; form tạo giải chọn
   hạng dự kiến. **Stream**: bấm vào hạng ở đầu trang giải để xem giải được điểm nhờ đâu, mất điểm vì đâu.
 
 ## Khu vực đội và suất dự giải quốc tế (06/12/2026, ADR-051)
@@ -2327,6 +2333,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /admin/live-chat-messages/{id}/mute                                                                             | Cần thêm tournament:publish. {hours,reason?}: cấm người viết tin này gõ ở mọi phòng trong `hours` giờ (0 là bỏ cấm, tối đa 8760), trả {until}                                                                                                                                                                                                                                                                                                                                                                                   |
 | GET /admin/tournaments?q=&alsoRegions=&status=&tier=&region=&year=&sort=&level=&teamId=&playerId=&state=&page=&size= | `level` ALL (mặc định) hoặc MAIN: chỉ giải chính, tìm cả theo tên các phần, xếp theo thành viên gần hôm nay nhất. Mặc định sort RECENT; còn STATUS, NAME, UPDATED. `alsoRegions` là các khu vực mà từ khóa gọi tên, để gõ tên nơi vẫn ra giải. teamId/playerId đưa giải họ tham gia lên trước, dòng có `context` PARTICIPANT. state khác ACTIVE thì theo updatedAt                                                                                                                                                              |
 | GET /admin/tournaments/facets?q=&alsoRegions=&status=&tier=&region=&year=&level=                                     | {total,statuses,tiers,regions,years}: số giải mỗi giá trị lọc còn lại theo từ khóa và các bộ lọc khác; `level=MAIN` đếm theo giải chính                                                                                                                                                                                                                                                                                                                                                                                         |
+| GET /admin/tournament-tiers/rules                                                                                    | Mọi luật tính hạng đã dùng, luật đang dùng trước: [{method,appliedAt?,moved?,rules?}]; `method` SOURCE, ROUTE, POINTS, chỉ POINTS có `rules` {criteria,roles,floors,measure,usual,events} (xem "Hạng giải tự tính")                                                                                                                                                                                                                                                                                                             |
 | GET /admin/tournaments/{id}/game-patches                                                                             | Mùa và patch của từng ván: tự ghi (`GAME`), theo dòng phiên bản của giai đoạn (`STAGE`) hoặc không có (`NONE`)                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | GET /admin/tournaments/parts?parentId=                                                                               | Các phần chưa xóa của một giải chính, hoặc mọi phần khi bỏ `parentId`: [{id,parentId,name,logoUrl,logoDarkUrl,competitionType,status,tier,region,startsOn,endsOn}]                                                                                                                                                                                                                                                                                                                                                              |
 | GET /admin/teams?q=&sort=&tournamentId=&state=&page=&size=                                                           | sort RECENT (mặc định), NAME, UPDATED. Dòng có thêm `lastActiveOn`, `context` TOURNAMENT khi thuộc giải; hai trường này không có khi không áp dụng                                                                                                                                                                                                                                                                                                                                                                              |

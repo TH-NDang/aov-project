@@ -120,6 +120,19 @@ class TierScoringTest {
     }
 
     @Test
+    void aPartThatPicksNoTeamsIsNoQualifier() {
+        var worlds = worlds();
+        var home = league(VIETNAM);
+        var women = league(LOCAL).partOf(worlds);
+        var second = league(LOCAL).partOf(home);
+
+        var scores = scores(worlds, home, women, second);
+
+        assertThat(scores.get(women.id).facts().role()).isEqualTo(EventRole.INTERNATIONAL_PART);
+        assertThat(scores.get(second.id).facts().role()).isEqualTo(EventRole.PART);
+    }
+
+    @Test
     void aShowMatchIsAlwaysInTheLastTier() {
         var show = league(VIETNAM).ofType(CompetitionType.SHOWMATCH);
 
@@ -130,6 +143,14 @@ class TierScoringTest {
     }
 
     @Test
+    void aContestOfSinglePlayersGetsNoScore() {
+        var worlds = worlds();
+        var solo = league(VIETNAM).ofType(CompetitionType.SOLO).partOf(worlds);
+
+        assertThat(scores(worlds, solo)).containsKey(worlds.id).doesNotContainKey(solo.id);
+    }
+
+    @Test
     void theMeasureMovesWithTheEventsOfToday() {
         var league = league(VIETNAM).prize("250,000 USD");
         var before = points(scores(worlds(), league).get(league.id), TierCriterion.PRIZE);
@@ -137,6 +158,19 @@ class TierScoringTest {
         var after = points(scores(worlds().prize("2,000,000 USD"), league).get(league.id), TierCriterion.PRIZE);
 
         assertThat(after).isLessThan(before);
+    }
+
+    @Test
+    void theRulesSayWhatEventsAreHeldAgainst() {
+        var worlds = worlds();
+        var first = result(worlds, worlds().in(2018), league(VIETNAM)).rules();
+
+        assertThat(first.usual()).isEqualTo(new TierRules.Usual(500_000L, DraftRule.GLOBAL, 4));
+        assertThat(first.events()).containsExactly(worlds.id);
+        assertThat(first.criteria().values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(100);
+
+        assertThat(result(worlds()).rules().samePointsAs(first)).isTrue();
+        assertThat(result(worlds().prize("2,000,000 USD")).rules().samePointsAs(first)).isFalse();
     }
 
     @Test
@@ -161,6 +195,10 @@ class TierScoringTest {
     }
 
     private Map<UUID, TierScore> scores(Event... events) {
+        return result(events).scores();
+    }
+
+    private TierScoring.Result result(Event... events) {
         return TierScoring.of(Arrays.stream(events).map(Event::rated).toList(), new RecordedGames(gameVideos, bans),
                 Map.of(LocalDate.of(2026, 2, 1), Map.of("VND", BigDecimal.valueOf(25_000))), TODAY);
     }

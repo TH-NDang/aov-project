@@ -130,6 +130,22 @@ class TournamentTiersIntegrationTest {
         assertThat(tournament().path("tier").asString()).isEqualTo("B");
     }
 
+    @Test
+    void editorsReadEveryRuleTiersWereWorkedOutBy() throws Exception {
+        league.publish();
+        tiers.run();
+
+        var rules = api.send(editor(get(ADMIN + "/tournament-tiers/rules")), null, 200);
+
+        assertThat(rules.get(0).path("method").asString()).isEqualTo("POINTS");
+        assertThat(rules.get(0).path("rules").path("floors").path("S").asInt()).isEqualTo(85);
+        assertThat(rules.get(0).path("rules").path("usual").path("draftRule").asString()).isEqualTo("GLOBAL");
+        assertThat(rules.get(rules.size() - 2).path("method").asString()).isEqualTo("ROUTE");
+        assertThat(rules.get(rules.size() - 1).path("method").asString()).isEqualTo("SOURCE");
+        assertThat(rules.get(rules.size() - 1).path("appliedAt").isNull()).isTrue();
+        api.send(ApiCalls.as(get(ADMIN + "/tournament-tiers/rules"), "reader"), null, 403);
+    }
+
     private void change(Consumer<ObjectNode> edit) throws Exception {
         var open = read();
         edit.accept((ObjectNode) open.path("content"));

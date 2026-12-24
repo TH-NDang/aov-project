@@ -10,10 +10,10 @@ import org.jspecify.annotations.Nullable;
 /** The international events among those judged, and how every team did at them. */
 final class InternationalStage {
     /** How far from an event an international one may be to speak for its teams, in months. */
-    private static final int MONTHS = 12;
+    static final int MONTHS = 12;
     /** What taking part is worth; the rest comes from the matches won, and half of them won is all of it. */
-    private static final double TAKING_PART = 0.4;
-    private static final double FULL_SHARE = 0.5;
+    static final double TAKING_PART = 0.4;
+    static final double FULL_SHARE = 0.5;
 
     private final List<Visit> visits;
 

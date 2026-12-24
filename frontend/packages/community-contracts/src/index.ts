@@ -154,7 +154,7 @@ export type RosterMembershipContent = {
   captain?: boolean | null
 }
 export type TournamentTier = "S" | "A" | "B" | "C" | "D" | "UNKNOWN"
-export type CompetitionType = "LEAGUE" | "CUP" | "QUALIFIER" | "SHOWMATCH" | "OTHER" | "UNKNOWN"
+export type CompetitionType = "LEAGUE" | "CUP" | "QUALIFIER" | "SHOWMATCH" | "SOLO" | "OTHER" | "UNKNOWN"
 export type VenueMode = "ONLINE" | "OFFLINE" | "HYBRID" | "UNKNOWN"
 /** `CANCELLED` is an event called off, before its start or on its way: its results stay, and nobody won it. */
 export type TournamentStatus = "UPCOMING" | "ONGOING" | "FINISHED" | "CANCELLED" | "ANNOUNCED" | "UNKNOWN"

@@ -1,4 +1,5 @@
 import type { TournamentContent } from "@aov/community-contracts"
+import { hasTier } from "@aov/community-contracts/tier-points"
 import type { CopyPart } from "@/features/competition/model/copy-setup"
 import { registryContent, registryFormIssue } from "./registry-form-model"
 import { nextSeasonName, tournamentSlug, yearInName } from "./season-name"
@@ -84,7 +85,11 @@ export function withSource(form: CreateForm, source: TournamentContent, now = ne
 }
 
 export const createContent = (values: CreateValues) =>
-  registryContent("tournaments", values, [...CREATE_KEYS]) as TournamentContent
+  registryContent(
+    "tournaments",
+    values,
+    CREATE_KEYS.filter((key) => key !== "tier" || hasTier(values.competitionType)),
+  ) as TournamentContent
 
 /** What keeps a new tournament from being created, in words; a part's name still ends where its own name belongs. */
 export const createIssue = (values: CreateValues) =>
