@@ -1,9 +1,4 @@
-/* The parts around the board (map-parts.tsx): the kinds' headings, the lanes and the reminder that a mark has come. */
-.wiki-map-part-title {
-  font: var(--wiki-type-section);
-  margin: 0 0 12px;
-  color: var(--aov-text);
-}
+/* The parts around the board (map-parts.tsx): the lanes and the reminder that a mark has come. */
 
 /* ---------- Lanes ---------- */
 .wiki-map-lanes {

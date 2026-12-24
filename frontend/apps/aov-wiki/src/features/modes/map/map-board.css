@@ -27,6 +27,10 @@
 .wiki-map-board[data-dragging] {
   cursor: grabbing;
 }
+/* A soldier under the pointer opens like any other thing on the map. */
+.wiki-map-board[data-over]:not([data-dragging]) {
+  cursor: pointer;
+}
 @media (min-width: 900px) {
   .wiki-map-board {
     --marker: 26px;

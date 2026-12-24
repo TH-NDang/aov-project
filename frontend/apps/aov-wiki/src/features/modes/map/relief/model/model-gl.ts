@@ -7,7 +7,6 @@ import {
   openCanvas,
   pictureTexture,
   release,
-  snapshot,
   type ReliefRenderer,
   type StandingFigure,
 } from "../gl-kit"
@@ -273,8 +272,9 @@ export function createModelRenderer(
     gl.disable(gl.BLEND)
   }
 
-  const paint = (view: Matrix, behind: number, fade: number, monsters: readonly StandingFigure[]) => {
-    const there = [...settled.map(upright), ...monsters]
+  const fade = margin * (pictured ? 0.55 : 0.86)
+  const paint = (view: Matrix, behind: number) => {
+    const there = [...settled.map(upright), ...standing]
     castShadows(there)
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
@@ -307,7 +307,7 @@ export function createModelRenderer(
   }
   return {
     margin,
-    draw: (view, behind) => paint(view, behind, margin * (pictured ? 0.55 : 0.86), standing),
+    draw: paint,
     headAt: () => GIANT_HEAD,
     stand: (monsters) => {
       standing = monsters
@@ -320,7 +320,6 @@ export function createModelRenderer(
     flow: (grown, time) => beam?.flow(grown, time),
     march: (walkers, seconds) => crowd?.march(walkers, seconds),
     light: (picture) => lit && fillTexture(gl, 2, lit, picture),
-    plan: (view, size) => snapshot(canvas, size, () => paint(view, 0, margin, [])),
     dispose: () => release(gl),
   }
 }

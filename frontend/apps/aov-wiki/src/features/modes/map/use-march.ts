@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react"
-import type { MapContent } from "@aov/ui/lib/battle-map"
+import type { MapContent, MapPoint } from "@aov/ui/lib/battle-map"
 import { marchTo, soldiersOf, type Reckoned, type Soldier } from "@aov/ui/lib/map-march"
 import { steadyTime } from "@aov/ui/lib/map-waves"
 import type { ReliefRenderer } from "./relief/gl-kit"
+import { nearest, type Shown } from "./relief/relief-view"
 import type { Battle, March } from "./use-battle"
 import type { MatchClock } from "./use-match-clock"
 
@@ -15,6 +16,19 @@ const BLUR = 60
 
 /** A time with soldiers on every lane, for a map that shows everything at once and no time in particular. */
 const SAMPLE = 70
+
+/** How far from its middle a soldier still takes a press, in pixels, and how high that middle is over the ground. */
+const REACH = 18
+const MIDDLE = 1
+
+/** The soldier under a point of the board, across and down it, or undefined where none stands close enough. */
+export const soldierAt = (soldiers: readonly Soldier[], shown: Shown, at: MapPoint) =>
+  nearest(
+    soldiers.filter((soldier) => soldier.shown > 0.5),
+    shown,
+    at,
+    { up: MIDDLE, reach: REACH },
+  )
 
 /** The soldiers of the shown time, if any are to be seen: by the running clock when it is the one the board follows. */
 export function useMarchOf(
@@ -55,6 +69,7 @@ function between(from: readonly Soldier[], to: readonly Soldier[], share: number
 /**
  * Walks the soldiers over the relief with the running clock, which takes them on from where they are whatever the reader
  * breaks. While the clock rests, a change takes them over to where they would be. They rest while nobody can see them.
+ * Returns those last drawn.
  */
 export function useMarch(
   stage: RefObject<HTMLElement | null>,
@@ -62,7 +77,7 @@ export function useMarch(
   ready: unknown,
   { content, lanes, fallen, clearers, seconds, live }: March,
   redraw: () => void,
-) {
+): RefObject<readonly Soldier[]> {
   /** The lanes as last reckoned with the running clock, and the soldiers as last drawn. */
   const reckoned = useRef<Reckoned>(undefined)
   const drawn = useRef<readonly Soldier[]>([])
@@ -102,4 +117,5 @@ export function useMarch(
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
   }, [stage, renderer, ready, content, lanes, fallen, clearers, seconds, live, redraw])
+  return drawn
 }

@@ -7,6 +7,7 @@ import {
   type MapContent,
   type MapObject,
   type Marker,
+  type Resolved,
 } from "@aov/ui/lib/battle-map"
 
 type Named = readonly [vi: string, en: string]
@@ -14,6 +15,13 @@ type Named = readonly [vi: string, en: string]
 /** What the board calls monsters of which the game picks one, in a pit and on their way. */
 export const RANDOM_BOSS: Named = ["Boss ngẫu nhiên", "Random boss"]
 export const PATROL_BOSS: Named = ["Boss đi tuần", "Boss on patrol"]
+
+/** The name of what a reference leads to. */
+export const nameOf = (chosen: Resolved): Named => {
+  if (chosen.kind === "object" && chosen.patrol) return PATROL_BOSS
+  const { name } = chosen.kind === "object" ? chosen.object : chosen.kind === "area" ? chosen.area : chosen.lane
+  return [name, name]
+}
 
 /** The soldiers of every lane as one thing to show or hide. */
 export const SOLDIERS = "soldiers"

@@ -1,7 +1,7 @@
 import type { Category, MapObject, MapPoint, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
 import type { Ground } from "@aov/ui/lib/map-grounds"
 import { placeLabels, type Box, type LabelSpec, type Point } from "./map-labels"
-import { overhead, project, type Matrix } from "./relief/relief-view"
+import { overhead, project, type Shown } from "./relief/relief-view"
 
 /** A marker's face as a share of the board's --marker, by category (see map-board.css). */
 const FACE: Partial<Record<Category, number>> = { EPIC: 1.42, STRUCTURE: 0.92, MONSTER: 0.82, MECHANIC: 0.64 }
@@ -66,12 +66,6 @@ export function raisedAt({ matrix, width, height }: Shown, { x, y }: Point, { up
   }
   const point = overhead(matrix, x, y, head)
   return { x: point.x * width, y: point.y * height - HEAD_GAP }
-}
-
-export interface Shown {
-  matrix: Matrix
-  width: number
-  height: number
 }
 
 /**

@@ -7,7 +7,6 @@ import {
   openCanvas,
   pictureTexture,
   release,
-  snapshot,
   type ReliefRenderer,
 } from "./gl-kit"
 import { createBeam } from "./beam-gl"
@@ -15,7 +14,6 @@ import { createCrowd } from "./crowd-gl"
 import { createFigures } from "./figures-gl"
 import type { SoldierFigure } from "./model/soldiers"
 import { heightAt, type Ground, type Heights } from "./relief-ground"
-import type { Matrix } from "./relief-view"
 
 const VERTEX = `#version 300 es
 in vec3 point;
@@ -102,7 +100,7 @@ export function createPhotoRenderer(
   gl.uniformMatrix4x3fv(uniform("second"), false, columns(second.camera))
   const viewAt = uniform("view")
   const behindAt = uniform("behind")
-  const fadeAt = uniform("fade")
+  gl.uniform1f(uniform("fade"), relief.margin * 0.55)
   gl.enable(gl.DEPTH_TEST)
   gl.clearColor(0, 0, 0, 0)
 
@@ -119,20 +117,16 @@ export function createPhotoRenderer(
 
   const beam = createBeam(gl)
 
-  const paint = (view: Matrix, behind: number, fade: number) => {
-    gl.useProgram(program)
-    gl.bindVertexArray(field)
-    gl.viewport(0, 0, canvas.width, canvas.height)
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-    gl.uniformMatrix4fv(viewAt, true, view as number[])
-    gl.uniform1f(behindAt, behind)
-    gl.uniform1f(fadeAt, fade)
-    gl.drawElements(gl.TRIANGLES, ground.triangles.length, gl.UNSIGNED_INT, 0)
-  }
   return {
     margin: relief.margin,
     draw: (view, behind) => {
-      paint(view, behind, relief.margin * 0.55)
+      gl.useProgram(program)
+      gl.bindVertexArray(field)
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+      gl.uniformMatrix4fv(viewAt, true, view as number[])
+      gl.uniform1f(behindAt, behind)
+      gl.drawElements(gl.TRIANGLES, ground.triangles.length, gl.UNSIGNED_INT, 0)
       beam?.paint(view)
       crowd?.paint(view)
       figures?.paint(view)
@@ -147,7 +141,6 @@ export function createPhotoRenderer(
     march: (walkers, seconds) => crowd?.march(walkers, seconds),
     headAt: (x, y) => figures?.headAt(x, y) ?? 0,
     light: (picture) => lit && fillTexture(gl, 2, lit, picture),
-    plan: (view, side) => snapshot(canvas, side, () => paint(view, 0, relief.margin)),
     dispose: () => release(gl),
   }
 }

@@ -5,7 +5,6 @@ import { GroundMark, LaneMark } from "@aov/ui/components/battle-map-glyph"
 import {
   CATEGORY_NAMES,
   familyOf,
-  heads,
   objectsIn,
   PATROL,
   refOf,
@@ -45,15 +44,9 @@ import { LaneRow } from "./map-parts"
 import { PatrolDetails } from "./map-patrol"
 import "./map-details.css"
 
-/** The game's picture of what a reference leads to; areas, lanes and a monster on its way have none. */
-export const pictureOf = (chosen: Resolved, images: Images) =>
-  chosen.kind === "object" && !chosen.patrol && chosen.object.pictureAssetId
-    ? images[chosen.object.pictureAssetId]
-    : undefined
-
 /**
- * Everything about a place, for the card over the board and for the reader opened from the list: its name first, under it
- * the tabs to its other forms, then the game's picture with nothing over it, a row of facts and the game's texts.
+ * Everything about a place, for the card over the board: its name first, under it the tabs to its other forms, then the
+ * game's picture with nothing over it, a row of facts and the game's texts.
  */
 export function MapDetails({
   content,
@@ -61,9 +54,7 @@ export function MapDetails({
   chosen,
   onPick,
   onClose,
-  aside,
   action,
-  others = false,
 }: {
   content: MapContent
   images: Images
@@ -71,12 +62,8 @@ export function MapDetails({
   onPick: Pick
   /** Set where the frame around the text has no way of its own to close it. */
   onClose?: () => void
-  /** Stands beside the texts on wide screens and beside the picture on phones, such as the small map. */
-  aside?: ReactNode
   /** What can be done with the place on the board, under its facts. */
   action?: ReactNode
-  /** Ends with the other places of the same kind. */
-  others?: boolean
 }) {
   const reference =
     chosen.kind === "object"
@@ -92,23 +79,16 @@ export function MapDetails({
   )
   const shared = { content, images, onPick, tools }
   return (
-    <article
-      className="wiki-map-details"
-      data-aside={aside ? (pictureOf(chosen, images) ? "picture" : "texts") : undefined}
-      aria-labelledby={DETAILS_NAME}
-    >
-      {aside && <div className="wiki-map-details-aside">{aside}</div>}
-      <div className="wiki-map-details-main">
-        {chosen.kind === "area" ? (
-          <AreaDetails {...shared} area={chosen.area} />
-        ) : chosen.kind === "lane" ? (
-          <LaneDetails {...shared} lane={chosen.lane} action={action} />
-        ) : chosen.patrol ? (
-          <PatrolDetails {...shared} object={chosen.head} patrol={chosen.patrol} />
-        ) : (
-          <ObjectDetails {...shared} object={chosen.object} spot={chosen.spot} action={action} others={others} />
-        )}
-      </div>
+    <article className="wiki-map-details" aria-labelledby={DETAILS_NAME}>
+      {chosen.kind === "area" ? (
+        <AreaDetails {...shared} area={chosen.area} />
+      ) : chosen.kind === "lane" ? (
+        <LaneDetails {...shared} lane={chosen.lane} action={action} />
+      ) : chosen.patrol ? (
+        <PatrolDetails {...shared} object={chosen.head} patrol={chosen.patrol} />
+      ) : (
+        <ObjectDetails {...shared} object={chosen.object} spot={chosen.spot} action={action} />
+      )}
     </article>
   )
 }
@@ -121,12 +101,10 @@ function ObjectDetails({
   onPick,
   tools,
   action,
-  others: showOthers,
 }: TextProps & {
   object: MapObject
   spot: MapSpot | null
   action: ReactNode
-  others: boolean
 }) {
   const text = useWikiText()
   const picture = object.pictureAssetId ? images[object.pictureAssetId] : undefined
@@ -136,9 +114,6 @@ function ObjectDetails({
   const kind = text(...CATEGORY_NAMES[object.category])
   const tags = object.tags.filter((tag) => tag !== kind)
   const family = familyOf(content, object)
-  const others = heads(content).filter(
-    (other) => other.category === object.category && other.code !== object.code && other.code !== object.family,
-  )
   const facts: Fact[] = [
     { key: "first", name: text("Xuất hiện", "Spawns"), value: first.fact },
     { key: "again", name: text("Làm mới", "Respawns"), value: again.fact },
@@ -209,13 +184,6 @@ function ObjectDetails({
           <Blocks body={section.body} />
         </section>
       ))}
-
-      {showOthers && others.length > 0 && (
-        <section className="wiki-map-others">
-          <h3>{text(`${kind} khác`, `Other ${kind.toLowerCase()}`)}</h3>
-          <PlaceChips objects={others} images={images} onPick={onPick} />
-        </section>
-      )}
     </>
   )
 }

@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type MouseEvent,
   type ReactNode,
   type Ref,
 } from "react"
@@ -31,11 +32,11 @@ import type { ReliefRenderer } from "./relief/gl-kit"
 import { loadRelief, type MapLook } from "./relief/load-relief"
 import { isModelled } from "./relief/model/cast"
 import { paintLight } from "./relief/relief-light"
-import { PLAN, planeTransform, project, viewWith, type Matrix, type ReliefView } from "./relief/relief-view"
+import { planeTransform, project, viewWith, type Matrix, type ReliefView } from "./relief/relief-view"
 import { useReliefCamera } from "./relief/use-relief-camera"
 import type { March } from "./use-battle"
 import { useBeam } from "./use-beam"
-import { useMarch } from "./use-march"
+import { soldierAt, useMarch } from "./use-march"
 import { useStanding } from "./use-standing"
 import { useThinned } from "./use-thinned"
 import { isNamedBy, PATROL_BOSS, RANDOM_BOSS } from "./map-layer-model"
@@ -73,9 +74,6 @@ const PIN: Record<Category, number> = { STRUCTURE: 6.4, EPIC: 6.6, MONSTER: 3.6,
 /** The side the flat ground is drawn at before it is laid down in the picture; large, so a closer look stays sharp. */
 const PLANE = 1400
 
-/** The side of the picture for the small map, in pixels. */
-const PLAN_SIDE = 560
-
 /** How long the view must rest before the names look for new places, in milliseconds. */
 const REST = 140
 
@@ -109,6 +107,7 @@ export function MapBoard({
   march,
   selected,
   onPick,
+  onSoldier,
   onGround,
   highlightArea = null,
   highlightLane = null,
@@ -126,7 +125,6 @@ export function MapBoard({
   dimmed,
   glow = null,
   anchor,
-  onPlan,
   tools,
   children,
 }: {
@@ -145,6 +143,8 @@ export function MapBoard({
   march: March
   selected: string | null
   onPick: (ref: string) => void
+  /** A press on a soldier, with where it stood. */
+  onSoldier: (code: string, place: MapPoint) => void
   /** A press on the ground beside every place. */
   onGround: () => void
   highlightArea?: MapArea | null
@@ -176,8 +176,6 @@ export function MapBoard({
   glow?: string | null
   /** The place the reader's card points at, and what takes the element standing there. */
   anchor?: { point: MapPoint; height: number; ref: Ref<HTMLSpanElement> } | null
-  /** Hears the ground from straight above as a picture, once this look is drawn. */
-  onPlan?: (picture: string | null) => void
   /** Stands at the start of the row of view buttons, which phones have under the board. */
   tools?: ReactNode
   /** Overlays such as the timeline's reminder. */
@@ -249,10 +247,6 @@ export function MapBoard({
   }, [])
   const camera = useReliefCamera(stage, onFrame)
   const { redraw, fly } = camera
-  const planned = useRef(onPlan)
-  useEffect(() => {
-    planned.current = onPlan
-  })
 
   // The names look for places where they cover nothing once the view rests, and keep them while it moves.
   useEffect(() => {
@@ -301,7 +295,6 @@ export function MapBoard({
         made = ready
         renderer.current = ready
         setDrawn(ready ? look : "flat")
-        planned.current?.(ready?.plan(PLAN, PLAN_SIDE) ?? null)
         redraw()
       })
     return () => {
@@ -315,7 +308,7 @@ export function MapBoard({
 
   useStanding(stage, renderer, drawn, standings, redraw)
   useThinned(renderer, drawn, absent, ruins, redraw)
-  useMarch(stage, renderer, drawn, march, redraw)
+  const soldiers = useMarch(stage, renderer, drawn, march, redraw)
   useBeam(stage, renderer, drawn, ways, redraw)
 
   useEffect(() => {
@@ -359,6 +352,13 @@ export function MapBoard({
   const titleOf = (marker: Marker) => faceOf(marker)?.name ?? text(...("patrol" in marker ? PATROL_BOSS : RANDOM_BOSS))
   const calledOut = new Set(callouts.map((callout) => callout.ref))
   const flat = look === "flat" || drawn === "flat"
+  /** The soldier under the pointer: they are drawn with the ground and have no button of their own. */
+  const under = ({ target, clientX, clientY }: MouseEvent<HTMLElement>) => {
+    const field = stage.current
+    if (!field || !last.current || !(target as Element).hasAttribute("data-map-ground")) return null
+    const box = field.getBoundingClientRect()
+    return soldierAt(soldiers.current, last.current, { x: clientX - box.left, y: clientY - box.top })
+  }
   const above = () => fly((now) => ({ tilt: now.tilt > 80 ? 46 : 90 }))
 
   const board = (
@@ -368,7 +368,15 @@ export function MapBoard({
       data-close={camera.close || undefined}
       data-ready={drawn || flat ? "" : undefined}
       data-figures={figures || undefined}
-      onClick={(event) => (event.target as Element).hasAttribute("data-map-ground") && onGround()}
+      onClick={(event) => {
+        const soldier = under(event)
+        if (soldier) onSoldier(soldier.code, { x: soldier.x, y: soldier.y })
+        else if ((event.target as Element).hasAttribute("data-map-ground")) onGround()
+      }}
+      onPointerMove={(event) =>
+        event.pointerType === "mouse" &&
+        event.currentTarget.toggleAttribute("data-over", !event.buttons && !!under(event))
+      }
     >
       {flat ? (
         <div className="wiki-map-plane" ref={plane} style={{ width: PLANE, height: PLANE }} data-map-ground="">

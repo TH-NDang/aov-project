@@ -1,16 +1,13 @@
 /*
- * The text about a place (map-details.tsx), in the card over the board and in the reader opened from the list: the name
- * with its icon at the top, the game's picture whole and with nothing on it, a row of facts, the forms of its family,
- * then the game's texts. In the reader the small map stands beside the texts.
+ * The text about a place (map-details.tsx), in the card over the board: the name with its icon at the top, the forms of
+ * its family, the game's picture whole and with nothing on it, a row of facts, then the game's texts.
  */
 .wiki-map-details {
-  color: var(--aov-text-soft);
-}
-.wiki-map-details-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
+  color: var(--aov-text-soft);
 }
 .wiki-map-details button:focus-visible,
 .wiki-map-details a:focus-visible {
@@ -112,52 +109,6 @@
   background: var(--aov-raised);
   color: var(--aov-text);
 }
-@media (min-width: 900px) {
-  .wiki-map-details[data-aside] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 260px;
-    gap: 24px;
-    align-items: start;
-  }
-  .wiki-map-details-aside {
-    position: sticky;
-    top: 0;
-    order: 2;
-    /* The dialog's own close button stands in this corner. */
-    padding-top: 28px;
-  }
-}
-@media (max-width: 899.98px) {
-  /* What stands aside goes beside the picture at the same height, so both are in view when the drawer opens. */
-  .wiki-map-details[data-aside] {
-    display: grid;
-    grid-template-columns: minmax(0, 16fr) minmax(0, 9fr);
-    gap: 12px 8px;
-  }
-  .wiki-map-details[data-aside] > .wiki-map-details-main {
-    display: contents;
-  }
-  .wiki-map-details[data-aside] > .wiki-map-details-main > :not(.wiki-map-picture) {
-    grid-column: 1 / -1;
-  }
-  .wiki-map-details[data-aside] > .wiki-map-details-main > .wiki-map-details-head {
-    grid-row: 1;
-  }
-  .wiki-map-details[data-aside] > .wiki-map-details-main > .wiki-map-details-tabs {
-    grid-row: 2;
-  }
-  /* The first row under the name, and under the tabs where there are some. */
-  .wiki-map-details[data-aside]:has(.wiki-map-details-tabs) {
-    --aside-row: 3;
-  }
-  .wiki-map-details[data-aside="picture"] > .wiki-map-details-aside {
-    grid-area: var(--aside-row, 2) / 2;
-  }
-  /* An area or a lane has no picture: the map has a row of its own. */
-  .wiki-map-details[data-aside="texts"] > .wiki-map-details-aside {
-    grid-area: var(--aside-row, 2) / 1 / auto / -1;
-  }
-}
 
 /* ---------- Facts ---------- */
 .wiki-map-facts {
@@ -256,8 +207,7 @@
 }
 
 /* ---------- Texts ---------- */
-.wiki-map-section h3,
-.wiki-map-others h3 {
+.wiki-map-section h3 {
   font: var(--wiki-type-entry);
   margin: 0 0 4px;
   color: var(--aov-text);
@@ -276,10 +226,6 @@
 }
 .wiki-map-section > :last-child {
   margin-bottom: 0;
-}
-.wiki-map-others {
-  padding-top: 14px;
-  border-top: 1px solid var(--aov-line);
 }
 .wiki-map-chips {
   display: flex;

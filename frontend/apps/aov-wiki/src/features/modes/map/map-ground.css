@@ -1,6 +1,6 @@
 /*
- * The battlefield drawn flat (map-ground.tsx): dark and quiet, so the places over it read first. It is the small map,
- * and the board's ground where the browser cannot draw the relief.
+ * The battlefield drawn flat (map-ground.tsx): dark and quiet, so the places over it read first. It is the board's
+ * ground where the browser cannot draw the relief.
  */
 .wiki-map-ground {
   --blue: var(--aov-wiki-info);

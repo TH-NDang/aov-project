@@ -64,8 +64,8 @@ function Terrain({ content }: { content: MapContent }) {
 }
 
 /**
- * The battlefield drawn flat, seen from above with the blue base at the bottom left: the small map, and the ground of
- * the board where the browser cannot draw it in three dimensions.
+ * The battlefield drawn flat, seen from above with the blue base at the bottom left: the ground of the board where the
+ * browser cannot draw it in three dimensions.
  */
 export function MapGround({
   content,

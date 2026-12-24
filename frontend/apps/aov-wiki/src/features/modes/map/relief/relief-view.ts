@@ -98,6 +98,30 @@ export function project(matrix: Matrix, x: number, y: number, height = 0): Scree
   return { x: (row(0) / w + 1) / 2, y: (1 - row(4) / w) / 2 }
 }
 
+/** A picture of the map: the matrix it is drawn with and its size in pixels. */
+export interface Shown {
+  matrix: Matrix
+  width: number
+  height: number
+}
+
+/** The one of some things on the map that is seen nearest to a point of the picture, no further than `reach` pixels. */
+export function nearest<Thing extends MapPoint>(
+  things: readonly Thing[],
+  { matrix, width, height }: Shown,
+  at: ScreenPoint,
+  { up, reach }: { up: number; reach: number },
+): Thing | undefined {
+  const awayFrom = ({ x, y }: Thing) => {
+    const seen = project(matrix, x, y, up)
+    return Math.hypot(seen.x * width - at.x, seen.y * height - at.y)
+  }
+  return things
+    .map((thing) => ({ thing, away: awayFrom(thing) }))
+    .filter(({ away }) => away <= reach)
+    .sort((a, b) => a.away - b.away)[0]?.thing
+}
+
 /** The camera's own way right (row 0) or up (row 4) over the map, one map unit long. */
 export function along(matrix: Matrix, row: 0 | 4): readonly [number, number, number] {
   const [x, y, z] = [matrix[row]!, matrix[row + 1]!, matrix[row + 2]!]
@@ -235,9 +259,6 @@ export function homeView(aspect: number): ReliefView {
   const tilt = Math.min(66, Math.max(43, 43 + (1.75 - aspect) * 30))
   return { turn: 0, tilt, zoom: 1, x: 50, y: 50, aside: 0 }
 }
-
-/** The matrix that looks straight down without perspective, the map filling the picture: for the small map. */
-export const PLAN: Matrix = [0.02, 0, 0, -1, 0, -0.02, 0, 1, 0, 0, -0.02, 0, 0, 0, 0, 1]
 
 /**
  * The CSS transform that lays a square element of `side` pixels, drawn as the whole map from above, on the ground of a

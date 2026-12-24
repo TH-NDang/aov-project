@@ -8,7 +8,7 @@ import {
   groundAt,
   homeView,
   overhead,
-  PLAN,
+  nearest,
   project,
   viewWith,
   type ReliefView,
@@ -46,9 +46,6 @@ test("a point of the picture leads back to the place it shows", () => {
   const place = groundAt(camera, project(camera, 36, 25))!
   near(place.x, 36)
   near(place.y, 25)
-  const plan = project(PLAN, 25, 75)
-  near(plan.x, 0.25)
-  near(plan.y, 0.75)
 })
 
 test("zooming at the pointer keeps the place under it", () => {
@@ -111,4 +108,18 @@ test("a view moved aside keeps its size and shows every place that much further 
 test("a view moves aside only so far that the map stays in the picture", () => {
   const view: ReliefView = { turn: 0, tilt: 50, zoom: 1, x: 50, y: 50, aside: -2 }
   assert.ok(clampView(view).aside > -0.2)
+})
+
+test("a press takes the nearest thing within reach and nothing beside all of them", () => {
+  const [width, height] = [1000, 700]
+  const matrix = cameraOf(homeView(width / height), width / height)
+  const [first, second] = [
+    { x: 50, y: 50 },
+    { x: 53, y: 50 },
+  ]
+  const over = project(matrix, second!.x, second!.y, 1)
+  const at = { x: over.x * width - 3, y: over.y * height + 4 }
+  const things = [first!, second!]
+  assert.equal(nearest(things, { matrix, width, height }, at, { up: 1, reach: 18 }), second)
+  assert.equal(nearest(things, { matrix, width, height }, { ...at, y: at.y + 60 }, { up: 1, reach: 18 }), undefined)
 })

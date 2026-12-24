@@ -33,8 +33,6 @@ export interface ReliefRenderer {
   march: (soldiers: readonly Soldier[], seconds: number) => void
   /** How far the big monster standing at a spot reaches up the screen from it, in map units; 0 where none is drawn. */
   headAt: (x: number, y: number) => number
-  /** The map from straight above as a picture of its own, for the small map. */
-  plan: (view: readonly number[], side: number) => string | null
   dispose: () => void
 }
 
@@ -115,17 +113,6 @@ export function fillTexture(
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
   } else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
   gl.generateMipmap(gl.TEXTURE_2D)
-}
-
-/** Draws once at a size of its own and reads the picture before the browser clears the canvas. */
-export function snapshot(canvas: HTMLCanvasElement, side: number, paint: () => void) {
-  const { width, height } = canvas
-  canvas.width = canvas.height = side
-  paint()
-  const picture = canvas.toDataURL("image/webp", 0.85)
-  canvas.width = width
-  canvas.height = height
-  return picture.length > 100 ? picture : null
 }
 
 export const release = (gl: WebGL2RenderingContext) => gl.getExtension("WEBGL_lose_context")?.loseContext()
