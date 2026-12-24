@@ -12,8 +12,8 @@ import { CircuitName } from "./circuit-name"
 import "./circuit-board.css"
 
 /**
- * The main circuits, a line each, over the last three years: the champion of every season under its year, oldest first,
- * so the line ends with who holds the title. A season that is on or next has a place of its own, still empty.
+ * The main circuits, a line each, over the last three years, the newest first: the champion of every season under its
+ * year. A season that is on or next has a place of its own, still empty.
  */
 export function CircuitBoard({ items, all }: { items: CompetitionView[]; all: string }) {
   const { text } = useStreamLocale()

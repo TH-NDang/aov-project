@@ -44,19 +44,19 @@
   width: 190px;
   padding: 0;
 }
-.tn-board thead th:last-child {
+.tn-board thead th:nth-child(2) {
   color: var(--hub-text);
 }
 .tn-board tbody tr {
   border-top: 1px solid var(--hub-border);
 }
-.tn-board :is(tbody td, thead th):last-child {
+.tn-board :is(td, thead th):nth-child(2) {
   background: color-mix(in srgb, var(--hub-surface) 70%, transparent);
 }
-.tn-board thead th:last-child {
+.tn-board thead th:nth-child(2) {
   border-radius: var(--hub-radius) var(--hub-radius) 0 0;
 }
-.tn-board tbody tr:last-child td:last-child {
+.tn-board tbody tr:last-child td:nth-child(2) {
   border-radius: 0 0 var(--hub-radius) var(--hub-radius);
 }
 .tn-board tbody th {
@@ -182,8 +182,8 @@
     grid-column: 1 / -1;
     padding: 10px 0 0;
   }
-  .tn-board tbody tr td:last-child,
-  .tn-board thead th:last-child {
+  .tn-board tbody tr td:nth-child(2),
+  .tn-board thead th:nth-child(2) {
     border-radius: 0;
     background: none;
   }

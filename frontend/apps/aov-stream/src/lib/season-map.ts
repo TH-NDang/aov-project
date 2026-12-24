@@ -219,8 +219,9 @@ const yearOf = ({ content: { tournament } }: CompetitionView) =>
   tournament.year ?? Number(tournament.startsOn?.slice(0, 4) ?? 0)
 
 /**
- * The main circuits over the last `span` years, in the order of their banners: of each year its seasons oldest first,
- * those that are over with their champion and the one on now or next without, so the two are never told in one place.
+ * The main circuits over the last `span` years, the newest year first, in the order of their banners: of each year its
+ * seasons newest first, those that are over with their champion and the one on now or next without, so the two are
+ * never told in one place.
  */
 export function circuitRows(views: CompetitionView[], { span = 3, now = Date.now() } = {}) {
   const circuits = byCircuit(views)
@@ -232,12 +233,12 @@ export function circuitRows(views: CompetitionView[], { span = 3, now = Date.now
       const winner = status === "FINISHED" ? (competitionChampion(season)?.winner ?? null) : null
       return winner || season === next ? [{ view: season, winner, status }] : []
     })
-    return { key, view, holder: won ? view.id : null, seasons: seasons.reverse() }
+    return { key, view, holder: won ? view.id : null, seasons }
   })
   const played = rows.flatMap(({ seasons }) => seasons.map(({ view }) => yearOf(view)))
   // A season of next year opens no column before its year does: the page tells of it over the board.
   const last = Math.min(new Date(now).getFullYear(), Math.max(0, ...played))
-  const years = Array.from({ length: span }, (_, at) => last - span + 1 + at)
+  const years = Array.from({ length: span }, (_, at) => last - at)
   return {
     years,
     rows: rows

@@ -168,7 +168,7 @@ test("a circuit with no champion yet hangs a banner for the season it plays", ()
   assert.deepEqual([banner!.view.id, banner!.won, banner!.titles], ["first", false, 0])
 })
 
-test("a circuit's line has each year's champions, oldest first, and an empty place for the season on now", () => {
+test("a circuit's line has each year's champions, the newest first, and an empty place for the season on now", () => {
   const on = competition([], {
     id: "on",
     tournament: { name: "on", status: "ONGOING", year: 2026, startsOn: "2026-11-20", endsOn: "2026-12-27" },
@@ -190,18 +190,18 @@ test("a circuit's line has each year's champions, oldest first, and an empty pla
     { now: NOW },
   )
 
-  assert.deepEqual(years, [2024, 2025, 2026])
+  assert.deepEqual(years, [2026, 2025, 2024])
   assert.equal(rows.length, 1)
   assert.equal(rows[0]!.holder, "winter")
   assert.deepEqual(
     rows[0]!.years.map((list) => list.map(({ view, winner }) => [view.id, winner?.id ?? null])),
     [
-      [],
-      [
-        ["spring", "b"],
-        ["winter", "a"],
-      ],
       [["on", null]],
+      [
+        ["winter", "a"],
+        ["spring", "b"],
+      ],
+      [],
     ],
   )
 })
@@ -219,7 +219,7 @@ test("a season still to come has its place while only its wildcard is on, and no
   })
   const { rows } = circuitRows([main, wildcard], { now: NOW })
 
-  assert.deepEqual([rows[0]!.holder, rows[0]!.years.at(-1)!.map(({ view }) => view.id)], [null, ["main"]])
+  assert.deepEqual([rows[0]!.holder, rows[0]!.years[0]!.map(({ view }) => view.id)], [null, ["main"]])
   assert.deepEqual(circuitRows([], { now: NOW }).rows, [])
 })
 
@@ -231,10 +231,10 @@ test("a season of next year opens no column of its own yet", () => {
   })
   const { years, rows } = circuitRows([season("winter", "2026-08-29", "2026-11-07"), spring], { now: NOW })
 
-  assert.deepEqual(years, [2024, 2025, 2026])
+  assert.deepEqual(years, [2026, 2025, 2024])
   assert.deepEqual(
     rows[0]!.years.map((list) => list.length),
-    [0, 0, 1],
+    [1, 0, 0],
   )
   assert.deepEqual(circuitRows([spring], { now: NOW }).rows, [])
 })
