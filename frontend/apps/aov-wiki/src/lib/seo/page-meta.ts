@@ -3,6 +3,14 @@ import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../hero-classi
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { BUILD_TAB, buildPath } from "../build-address.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
+import {
+  SET_SEGMENT,
+  settingsPath,
+  settingsSetPath,
+  topicBySegment,
+  topicEntries,
+  type SettingsTopic,
+} from "../game-settings/settings-topics.ts"
 import { isWikiLocale, wikiPrefix } from "@aov/ui/lib/wiki-routes"
 import { officialLinksPath } from "../official-links.ts"
 import { entryCard, entryCardPath, SHARE_CARD, type EntryCardSource } from "../share-cards.ts"
@@ -116,6 +124,7 @@ export type SectionKey =
   | "videos"
   | "ranked"
   | "battlePass"
+  | "settings"
 
 const pick = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
@@ -269,6 +278,14 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
       "Every Arena of Valor battle pass: its skins, cinematics and trailers from the official channels.",
     ],
   },
+  settings: {
+    path: "/settings",
+    name: ["Cài đặt game", "Game settings"],
+    description: [
+      "Cài đặt Liên Quân Mobile nên chỉnh gì: mục ai cũng nên đổi, mục hợp vài tướng, mục theo máy và mạng; mỗi mục làm gì, kèm ảnh trong game.",
+      "What to set in Arena of Valor: settings worth changing for everyone, for some heroes, or for your phone and network; what each one does, with pictures from the game.",
+    ],
+  },
 }
 
 /** Game text carries display markup such as <color=#fff>; worked examples only make sense as tables on the page. */
@@ -395,6 +412,11 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "videos") return sectionMeta("videos", locale)
   if (root === "battle-pass") return sectionMeta("battlePass", locale)
   if (root === "ranked") return sectionMeta("ranked", locale)
+  if (root === "settings") {
+    if (tab === SET_SEGMENT) return settingsSetMeta(locale)
+    const opened = topicBySegment(tab)
+    return opened ? settingsTopicMeta(opened, locale) : tab ? null : sectionMeta("settings", locale)
+  }
   if (root === "warehouse" && tab === BUILD_TAB) return entry ? null : sectionMeta("builds", locale)
   if (root === "warehouse" && !entry) {
     const section = WAREHOUSE_TABS.find((candidate) => candidate === tab) ?? "items"
@@ -606,9 +628,52 @@ export function mapMeta(map: MapMetaSource, locale: string): PageMeta {
   }
 }
 
-/** The page of the patches on the game's test server, under the patch notes (ADR-052). */
+/** One topic of the settings page: its name, and the settings and panels it gathers. */
+export function settingsTopicMeta(topic: SettingsTopic, locale: string): PageMeta {
+  const heading = pick(locale, ...topic.name)
+  const path = settingsPath(topic.key)
+  const holds = topicEntries(topic)
+    .map((entry) => pick(locale, ...entry.name))
+    .join(", ")
+  return {
+    title: titled(pick(locale, `${heading} — Cài đặt ${GAME.full[0]}`, `${heading} — ${GAME.full[1]} settings`)),
+    heading,
+    description: clampDescription(
+      pick(
+        locale,
+        `${heading} trong cài đặt Liên Quân Mobile: ${holds}.`,
+        `${heading} in the Arena of Valor settings: ${holds}.`,
+      ),
+    ),
+    path,
+    locale,
+    image: defaultImage(locale),
+    breadcrumbs: crumbs(locale, sectionCrumb("settings", locale), { name: heading, path }),
+  }
+}
+
+/** The reader's own set of settings (ADR-075), which a shared link opens with the set it carries. */
+export function settingsSetMeta(locale: string): PageMeta {
+  const heading = pick(locale, "Bộ cài đặt", "My setup")
+  const path = settingsSetPath
+  return {
+    title: titled(pick(locale, `${heading} — Cài đặt ${GAME.full[0]}`, `${heading} — ${GAME.full[1]} settings`)),
+    heading,
+    description: pick(
+      locale,
+      "Chọn cài đặt Liên Quân Mobile của bạn rồi gửi cả bộ bằng một link hoặc mã; dán mã của người khác để xem.",
+      "Pick your Arena of Valor settings and send them all in one link or code; paste someone's code to see theirs.",
+    ),
+    path,
+    locale,
+    image: defaultImage(locale),
+    breadcrumbs: crumbs(locale, sectionCrumb("settings", locale), { name: heading, path }),
+  }
+}
+
 export const TEST_SERVER_PAGE = "test-server"
 
+/** The page of the patches on the game's test server, under the patch notes (ADR-052). */
 export function testServerMeta(locale: string): PageMeta {
   const heading = pick(locale, "Máy chủ thử nghiệm", "Test server")
   const path = `/updates/${TEST_SERVER_PAGE}`

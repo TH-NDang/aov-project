@@ -46,6 +46,7 @@ const OWNED_DIRECTORIES = [
   "terms",
   "updates",
   "modes",
+  "settings",
   "official-links",
   "contact",
 ]
