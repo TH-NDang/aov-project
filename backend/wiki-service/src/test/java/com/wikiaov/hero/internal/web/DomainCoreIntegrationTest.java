@@ -1719,7 +1719,7 @@ class DomainCoreIntegrationTest {
         assertThat(names(read(ROOT + "/hero-skins-revisions/" + sections.get("skins")).path("content")
                 .path("skins").get(0))).containsExactly("skinKey", "displayOrder", "artAssetId", "rarityCode",
                         "headAssetId", "portraitAssetId", "images", "name", "description", "acquisitionNote",
-                        "actualLocale", "fallbackApplied");
+                        "translatedFrom", "actualLocale", "fallbackApplied");
         assertThat(names(read(ROOT + "/hero-media-binding-revisions/" + sections.get("mediaBindings"))
                 .path("content"))).containsExactly("bindings", "images");
 
