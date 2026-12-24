@@ -43,7 +43,8 @@ function MapView({ code }: { code: string }) {
   )
 
   if (map.isPending) return <MapSkeleton />
-  if (map.isError)
+  // A refresh that fails behind the open map keeps the map, with everything the reader has set on it.
+  if (map.isLoadingError)
     return (
       <div className="wiki-map-page">
         <div className="wiki-map-notice wiki-mascot-state" role={missing ? "status" : "alert"}>
