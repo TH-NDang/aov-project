@@ -1,5 +1,6 @@
 import { alongPath, type MapPoint, type PlacedCallout, type Side } from "@aov/ui/lib/battle-map"
 import type { SettledGround } from "@aov/ui/lib/map-grounds"
+import type { PatrolWay } from "@aov/ui/lib/map-patrol"
 import { TERRITORY_CELLS } from "@aov/ui/lib/map-territory"
 
 /** What the board points at on the ground itself. */
@@ -11,27 +12,11 @@ export interface GroundLight {
   role: string | null
   /** The stretches of the lanes on which soldiers can meet. */
   stretches: readonly (readonly MapPoint[])[]
-  /** The way a monster walks up and down, as `rounded` gives it. */
-  route: readonly MapPoint[] | null
+  /** The way a monster walks up and down, with the gates it leaps through. */
+  route: PatrolWay | null
   /** Draws that way quietly, for a monster that is not on it at the time shown. */
   faintRoute: boolean
   callouts: readonly PlacedCallout[]
-}
-
-/** A way without its corners: a curve through the same points, as a denser line. */
-export function rounded(route: readonly MapPoint[], steps = 8): MapPoint[] {
-  const at = (index: number) => route[Math.max(0, Math.min(route.length - 1, index))]!
-  const curve = (key: "x" | "y", index: number, t: number) => {
-    const [a, b, c, d] = [at(index - 1)[key], at(index)[key], at(index + 1)[key], at(index + 2)[key]]
-    return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)))
-  }
-  const points = route.slice(1).flatMap((_, index) =>
-    Array.from({ length: steps }, (_, step) => ({
-      x: curve("x", index, step / steps),
-      y: curve("y", index, step / steps),
-    })),
-  )
-  return [...points, at(route.length - 1)]
 }
 
 /** Adds a closed curve past the points of a ring to the path. */
@@ -44,9 +29,9 @@ function curve(paint: CanvasRenderingContext2D, ring: readonly MapPoint[]) {
   paint.closePath()
 }
 
-/** An arrow at each end of a way that is walked in both directions, as the three points of its head. */
-export const arrowHeads = (route: readonly MapPoint[]): MapPoint[][] =>
-  [route, [...route].reverse()].map((way) => {
+/** An arrow at each end of a way, where the monster turns round, as the three points of its head. */
+export const arrowHeads = ({ stretches }: PatrolWay): MapPoint[][] =>
+  [stretches.at(-1)!, [...stretches[0]!].reverse()].map((way) => {
     const tip = way.at(-1)!
     const back = alongPath(way, 0.96)
     const [dx, dy] = [tip.x - back.x, tip.y - back.y]
@@ -57,6 +42,12 @@ export const arrowHeads = (route: readonly MapPoint[]): MapPoint[][] =>
     })
     return [barb(1), tip, barb(-1)]
   })
+
+/** The gates of a way, with how wide each shines: that it comes out of at first is the largest. */
+export const gatesOf = ({ rift, leaps }: PatrolWay): (MapPoint & { wide: number })[] => [
+  ...(rift ? [{ ...rift, wide: 3.4 }] : []),
+  ...leaps.slice(rift ? 1 : 0).flatMap(({ from, to }) => [from, to].map((at) => ({ ...at, wide: 2.1 }))),
+]
 
 /** The side of the picture the light is painted on; it covers the map and the margin around it. */
 const SIDE = 2048
@@ -84,14 +75,15 @@ export interface LightColors {
 const SAND = "#f3e6c4"
 const WATER = "#7fe0ee"
 const STONE = "#ffffff"
+/** The light a monster leaps in, and its gates. */
+const GATE = "#c79bff"
 
 const colorOf = ({ kind, side }: { kind: SettledGround["kind"]; side: Side | null }, { blue, red }: LightColors) =>
   kind === "lane" ? SAND : kind === "river" ? WATER : side === "BLUE" ? blue : side === "RED" ? red : STONE
 
 /**
  * Paints what the board says about the ground as a picture laid over the relief, so every line follows it up and down:
- * the lanes and areas each in its colour up to the border it shares with the next; the chosen one in gold; a monster's way as a dashed line with
- * an arrow at each end.
+ * the lanes and areas each in its colour up to the border it shares with the next; the chosen one in gold; a monster's way as a dashed line with an arrow at each end, dotted in the colour of its gates where it leaps.
  */
 export function paintLight(light: GroundLight, margin: number, colors: LightColors): HTMLCanvasElement | null {
   const { grounds, chosen, role, route, stretches } = light
@@ -156,7 +148,27 @@ export function paintLight(light: GroundLight, margin: number, colors: LightColo
     paint.stroke()
   }
   paint.globalAlpha = light.faintRoute ? FAINT : 1
-  if (route)
+  if (route) {
+    paint.strokeStyle = GATE
+    paint.lineWidth = 0.95
+    paint.setLineDash([0.01, 2])
+    for (const { from, to } of route.leaps) {
+      trace([from, to], false)
+      paint.stroke()
+    }
+    paint.setLineDash([])
+    for (const { x, y, wide } of gatesOf(route)) {
+      const glow = paint.createRadialGradient(x, y, 0, x, y, wide)
+      glow.addColorStop(0, "rgb(236 220 255 / 0.95)")
+      glow.addColorStop(0.45, "rgb(168 108 255 / 0.6)")
+      glow.addColorStop(1, "rgb(120 60 230 / 0)")
+      paint.fillStyle = glow
+      paint.fillRect(x - wide, y - wide, wide * 2, wide * 2)
+      paint.beginPath()
+      paint.arc(x, y, wide * 0.66, 0, 2 * Math.PI)
+      paint.lineWidth = 0.36
+      paint.stroke()
+    }
     for (const [color, wide] of [
       ["rgb(6 12 24 / 0.55)", 1.5],
       ["#fff", 0.75],
@@ -164,14 +176,17 @@ export function paintLight(light: GroundLight, margin: number, colors: LightColo
       paint.strokeStyle = color
       paint.lineWidth = wide
       paint.setLineDash([1.9, 1.7])
-      trace(route, false)
-      paint.stroke()
+      for (const stretch of route.stretches) {
+        trace(stretch, false)
+        paint.stroke()
+      }
       paint.setLineDash([])
       for (const head of arrowHeads(route)) {
         trace(head, false)
         paint.stroke()
       }
     }
+  }
   paint.globalAlpha = 1
   paint.strokeStyle = gold
   paint.fillStyle = gold

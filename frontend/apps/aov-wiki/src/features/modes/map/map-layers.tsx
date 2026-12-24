@@ -5,7 +5,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
-import { ObjectIcon } from "./map-board"
+import { ObjectIcon } from "./map-marker"
 import { SOLDIERS, type Layer, type LayerGroup } from "./map-layer-model"
 import "./map-layers.css"
 

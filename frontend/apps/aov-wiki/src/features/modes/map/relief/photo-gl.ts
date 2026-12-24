@@ -132,6 +132,7 @@ export function createPhotoRenderer(
       figures?.paint(view)
     },
     stand: (standing) => figures?.stand(standing),
+    walk: (walking) => figures?.walk(walking),
     thin: (left, ruins) => {
       figures?.thin(left)
       crowd?.fell(left, ruins)

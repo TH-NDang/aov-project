@@ -9,6 +9,7 @@ import {
   release,
   type ReliefRenderer,
   type StandingFigure,
+  type WalkingFigure,
 } from "../gl-kit"
 import { createBeam } from "../beam-gl"
 import { createCrowd } from "../crowd-gl"
@@ -16,6 +17,7 @@ import { heightAt, type Ground, type Heights } from "../relief-ground"
 import { eyeOf, type Matrix } from "../relief-view"
 import { groundHeight, MARGIN, readField } from "./fields"
 import type { Model, Settled } from "./build-model"
+import { giantOf } from "./cast"
 import { unit, type Vec } from "./mesh"
 import type { SoldierFigure } from "./soldiers"
 import type { Things } from "./things"
@@ -43,6 +45,7 @@ const TOWER = 7
 /** A figure of the model in its place, named by its key. */
 interface Upright extends StandingFigure {
   sunk?: number
+  turn?: number
 }
 
 /** Where the river's water stands. */
@@ -145,6 +148,12 @@ export function createModelRenderer(
     pictured ? heightAt(pictured.heights, x, y) : drawn ? groundHeight(readField(drawn.fields, "ground", 0, x, y)) : 0
   /** Where a figure stands; a tower that falls goes down into the ground. */
   const footOf = ({ x, y, sunk = 0 }: Upright): Vec => [x, y, Math.max(-0.25, highAt(x, y)) - sunk]
+  /** How each big monster looks in its pit: one on its way turns on from there. */
+  const looks = new Map(content.objects.map((object) => [object.code, giantOf(object)?.turn ?? 0]))
+  const poseOf = ({ code, turn }: Upright): [number, number] => {
+    const round = turn == null ? 0 : ((turn - (looks.get(code) ?? 0)) * Math.PI) / 180
+    return [Math.cos(round), Math.sin(round)]
+  }
   const crowd = createCrowd(gl, content, soldiers, highAt)
 
   const field = (unitAt: number, size: number, values: Float32Array) => {
@@ -164,54 +173,84 @@ export function createModelRenderer(
   }
   const lit = pictureTexture(gl, 2, null)
 
-  // The shadows are drawn again only when a tower or a monster comes or goes.
+  // The shadows of what stands are drawn again only when a tower or a monster comes or goes. One on its way throws its
+  // own into a copy of them, which costs nothing beside drawing them all.
   const fromSun = sunMatrix()
   const side = Math.min(SHADOW_SIDE, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number)
   gl.activeTexture(gl.TEXTURE3)
-  const shadows = gl.createTexture()
-  gl.bindTexture(gl.TEXTURE_2D, shadows)
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, side, side)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-  const frame = gl.createFramebuffer()
-  gl.bindFramebuffer(gl.FRAMEBUFFER, frame)
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadows, 0)
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  const shadowPicture = () => {
+    const picture = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, picture)
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, side, side)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    const frame = gl.createFramebuffer()
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame)
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, picture, 0)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    return { picture, frame }
+  }
+  const still = shadowPicture()
+  /** Made for the first monster that walks. */
+  let moving: typeof still | null = null
   gl.enable(gl.DEPTH_TEST)
   gl.useProgram(shadowProgram)
   gl.uniformMatrix4fv(gl.getUniformLocation(shadowProgram, "fromSun"), true, fromSun as number[])
   const shadowFoot = gl.getUniformLocation(shadowProgram, "foot")
+  const shadowPose = gl.getUniformLocation(shadowProgram, "pose")
   let standing: readonly StandingFigure[] = []
+  let walking: WalkingFigure | null = null
   let left: ReadonlyMap<string, number> = new Map()
   let cast: string | null = null
   const upright = ({ key, x, y, ref, tower }: Settled): Upright => {
     const shown = left.get(ref) ?? 1
     return tower ? { code: key, x, y, shown: Math.ceil(shown), sunk: (1 - shown) * TOWER } : { code: key, x, y, shown }
   }
-  const castShadows = (there: readonly Upright[]) => {
-    const throwing = there.filter(({ shown, sunk = 0 }) => shown > 0.3 && sunk < TOWER / 2)
-    const now = throwing.map(({ code, x, y }) => `${code} ${x} ${y}`).join()
-    if (now === cast) return
-    cast = now
+  const throws = ({ shown, sunk = 0 }: Upright) => shown > 0.3 && sunk < TOWER / 2
+  /** Draws into a picture of shadows with what `draw` sends. */
+  const intoShadows = (frame: WebGLFramebuffer, draw: () => void) => {
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame)
     gl.viewport(0, 0, side, side)
-    gl.clear(gl.DEPTH_BUFFER_BIT)
     gl.useProgram(shadowProgram)
     gl.enable(gl.POLYGON_OFFSET_FILL)
     gl.polygonOffset(1.5, 3)
-    gl.uniform3f(shadowFoot, 0, 0, 0)
-    gl.bindVertexArray(fixed.dark)
-    gl.drawElements(gl.TRIANGLES, fixed.count, gl.UNSIGNED_INT, 0)
-    for (const figure of throwing) {
-      const monster = uploaded.get(figure.code)
-      if (!monster) continue
-      gl.uniform3fv(shadowFoot, footOf({ ...figure, sunk: 0 }))
-      gl.bindVertexArray(monster.dark)
-      gl.drawElements(gl.TRIANGLES, monster.count, gl.UNSIGNED_INT, 0)
-    }
+    draw()
     gl.disable(gl.POLYGON_OFFSET_FILL)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  }
+  const throwShadow = (figure: Upright) => {
+    const monster = uploaded.get(figure.code)
+    if (!monster) return
+    gl.uniform3fv(shadowFoot, footOf({ ...figure, sunk: 0 }))
+    gl.uniform2fv(shadowPose, poseOf(figure))
+    gl.bindVertexArray(monster.dark)
+    gl.drawElements(gl.TRIANGLES, monster.count, gl.UNSIGNED_INT, 0)
+  }
+  const castShadows = (there: readonly Upright[]) => {
+    const throwing = there.filter(throws)
+    const now = throwing.map(({ code, x, y }) => `${code} ${x} ${y}`).join()
+    if (now !== cast) {
+      cast = now
+      intoShadows(still.frame, () => {
+        gl.clear(gl.DEPTH_BUFFER_BIT)
+        gl.uniform3f(shadowFoot, 0, 0, 0)
+        gl.uniform2f(shadowPose, 1, 0)
+        gl.bindVertexArray(fixed.dark)
+        gl.drawElements(gl.TRIANGLES, fixed.count, gl.UNSIGNED_INT, 0)
+        throwing.forEach(throwShadow)
+      })
+    }
+    const walker = walking && throws(walking) ? walking : null
+    gl.activeTexture(gl.TEXTURE3)
+    if (walker) {
+      moving ??= shadowPicture()
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, still.frame)
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, moving.frame)
+      gl.blitFramebuffer(0, 0, side, side, 0, 0, side, side, gl.DEPTH_BUFFER_BIT, gl.NEAREST)
+      intoShadows(moving.frame, () => throwShadow(walker))
+    }
+    gl.bindTexture(gl.TEXTURE_2D, walker ? moving!.picture : still.picture)
   }
 
   const uniforms = new Map<string, WebGLUniformLocation | null>()
@@ -253,6 +292,7 @@ export function createModelRenderer(
     const monster = uploaded.get(figure.code)
     if (!monster) return
     gl.uniform3fv(at(thingProgram, "foot"), footOf(figure))
+    gl.uniform2fv(at(thingProgram, "pose"), poseOf(figure))
     gl.bindVertexArray(monster.lit)
     gl.drawElements(gl.TRIANGLES, monster.count, gl.UNSIGNED_INT, 0)
   }
@@ -274,8 +314,9 @@ export function createModelRenderer(
 
   const fade = margin * (pictured ? 0.55 : 0.86)
   const paint = (view: Matrix, behind: number) => {
-    const there = [...settled.map(upright), ...standing]
-    castShadows(there)
+    const stood = [...settled.map(upright), ...standing]
+    castShadows(stood)
+    const there = walking ? [...stood, walking] : stood
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     // What stands on the ground first: the ground behind it then costs nothing.
@@ -284,6 +325,7 @@ export function createModelRenderer(
     gl.uniform3fv(at(thingProgram, "eye"), eyeOf(view))
     gl.uniform1f(at(thingProgram, "fade"), fade)
     gl.uniform3f(at(thingProgram, "foot"), 0, 0, 0)
+    gl.uniform2f(at(thingProgram, "pose"), 1, 0)
     gl.bindVertexArray(fixed.lit)
     gl.drawElements(gl.TRIANGLES, fixed.count, gl.UNSIGNED_INT, 0)
     for (const figure of there) if (figure.shown >= 1) drawFigure(figure)
@@ -311,6 +353,9 @@ export function createModelRenderer(
     headAt: () => GIANT_HEAD,
     stand: (monsters) => {
       standing = monsters
+    },
+    walk: (monster) => {
+      walking = monster
     },
     thin: (next, ruins) => {
       left = next

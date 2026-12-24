@@ -1,7 +1,7 @@
 import { PatrolMark } from "@aov/ui/components/battle-map-glyph"
 import { clock, patrolForms, timingText, type MapObject, type MapPatrol } from "@aov/ui/lib/battle-map"
 import { useWikiText } from "../../../context/wiki-context"
-import { ObjectIcon } from "./map-board"
+import { ObjectIcon } from "./map-marker"
 import { Facts, Head, Notes, Tabs, timeParts, type TextProps } from "./map-details-parts"
 import { PATROL_BOSS } from "./map-layer-model"
 

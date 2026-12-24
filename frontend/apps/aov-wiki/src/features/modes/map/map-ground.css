@@ -160,6 +160,17 @@
 .wiki-map-route[data-faint] {
   opacity: 0.4;
 }
+/* It does not walk from gate to gate: it leaps. */
+.wiki-map-route .wiki-map-leap {
+  stroke: #c79bff;
+  stroke-width: 0.7;
+  stroke-dasharray: 0.01 1.7;
+}
+.wiki-map-gate {
+  fill: rgb(168 108 255 / 0.5);
+  stroke: #c79bff;
+  stroke-width: 0.36;
+}
 
 /* A note of the match that points at the ground and not at a place. */
 .wiki-map-callout-ring {

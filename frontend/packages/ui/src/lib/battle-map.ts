@@ -73,7 +73,11 @@ export interface MapPatrol {
   /** What the game says of it, for the monster's card. */
   note?: string | null
   /** The way from where it comes out, in order. */
-  path: MapPoint[]
+  path: PatrolStep[]
+}
+export interface PatrolStep extends MapPoint {
+  /** It leaps here from the step before, through a gate, and does not walk. */
+  leap?: boolean | null
 }
 
 export interface MapArea {
@@ -201,6 +205,13 @@ export function familyOf(content: MapContent, object: MapObject) {
   return [head, ...content.objects.filter((candidate) => candidate.family === headCode)]
 }
 
+/** Whether the game picks one of a family's monsters for one of its places, so none of either is certain. */
+export function isRandom(content: MapContent, head: MapObject): boolean {
+  const start = head.firstSpawn?.seconds
+  const together = familyOf(content, head).filter((form) => form.firstSpawn?.seconds === start)
+  return head.category === "EPIC" && head.positions.length > 1 && together.length > 1
+}
+
 /** One drawn marker: a place of a head object. */
 export interface Marker {
   ref: string
@@ -211,6 +222,8 @@ export interface Marker {
   stackSize: number
   /** What stands there at the time the board shows, when that time is told: see `standingAt`. */
   forms?: MapObject[]
+  /** When it first comes, for a sign shown while something else still holds its place. */
+  later?: number
 }
 
 /** How close two places must be to count as one, in percent of the map. */
@@ -259,8 +272,8 @@ export function alongPath(path: readonly MapPoint[], share: number): MapPoint {
   return path.at(-1)!
 }
 
-/** How far along its way a walking monster is drawn: past the middle of the map and the pits, where nothing else stands. */
-const ON_PATROL = 0.88
+/** How far along its way a walking monster is drawn at rest: past the middle of the map and the pits, near its end. */
+const ON_PATROL = 0.95
 
 /** Where a monster stands on its way. */
 export const walkSpot = ({ path }: MapPatrol): MapSpot => ({ key: null, ...alongPath(path, ON_PATROL) })
@@ -352,10 +365,26 @@ export function standingAt(
     const forms = there.filter((comer) => comer.marker === marker).map(({ form }) => form)
     const left = seconds != null && !!marker.object.patrol && seconds >= marker.object.patrol.seconds
     if (!everything && (left || (!wanted && forms.every(gone)))) return []
-    const certain = forms.length === 1 && (!!wanted || seconds == null || come.length > 0)
+    const certain =
+      forms.length === 1 && !isRandom(content, marker.object) && (!!wanted || seconds == null || come.length > 0)
     return [{ ...marker, stack: 0, stackSize: 1, forms, certain }]
   })
   return [...standing, ...walkers.values()]
+}
+
+/**
+ * The random groups that have yet to come to places something else still holds, once for every place the game may pick, so
+ * a map that shows everything at once can say so there.
+ */
+export function laterAt(content: MapContent, standings: readonly Standing[], seconds: number | null): Standing[] {
+  const held = new Set(standings.map(({ ref }) => ref))
+  return markers(content, new Set<Category>(["EPIC"])).flatMap((marker): Standing[] => {
+    const { object } = marker
+    const later = object.firstSpawn?.seconds
+    if (later == null || later <= (seconds ?? 0) || held.has(marker.ref) || !isRandom(content, object)) return []
+    const forms = familyOf(content, object).filter((form) => form.firstSpawn?.seconds === later)
+    return [{ ...marker, stack: 0, stackSize: 1, forms, certain: false, later }]
+  })
 }
 
 /** The times at which what stands in the places of the big monsters changes, in order. */

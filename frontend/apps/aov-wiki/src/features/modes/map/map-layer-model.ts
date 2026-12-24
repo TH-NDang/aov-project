@@ -10,11 +10,18 @@ import {
   type Resolved,
 } from "@aov/ui/lib/battle-map"
 
-type Named = readonly [vi: string, en: string]
+export type Named = readonly [vi: string, en: string]
 
 /** What the board calls monsters of which the game picks one, in a pit and on their way. */
 export const RANDOM_BOSS: Named = ["Boss ngẫu nhiên", "Random boss"]
 export const PATROL_BOSS: Named = ["Boss đi tuần", "Boss on patrol"]
+
+/** The places a random monster may come to as one phrase, joined by `or`: "Caesar pit or Dragon pit". */
+export const eitherPlace = ({ positions }: MapObject, or: string) =>
+  positions
+    .flatMap(({ label }) => label ?? [])
+    .map((label, index) => (index ? label.charAt(0).toLowerCase() + label.slice(1) : label))
+    .join(` ${or} `)
 
 /** The name of what a reference leads to. */
 export const nameOf = (chosen: Resolved): Named => {

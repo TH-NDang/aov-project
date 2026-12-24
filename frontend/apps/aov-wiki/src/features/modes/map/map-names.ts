@@ -1,14 +1,17 @@
-import type { Category, MapObject, MapPoint, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
+import type { Category, MapPoint, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
 import type { Ground } from "@aov/ui/lib/map-grounds"
 import { placeLabels, type Box, type LabelSpec, type Point } from "./map-labels"
 import { overhead, project, type Shown } from "./relief/relief-view"
 
-/** A marker's face as a share of the board's --marker, by category (see map-board.css). */
+/** A marker's face as a share of the board's --marker, by category (see map-marker.css). */
 const FACE: Partial<Record<Category, number>> = { EPIC: 1.42, STRUCTURE: 0.92, MONSTER: 0.82, MECHANIC: 0.64 }
 /** A big monster's face where its body stands on the map too and is the larger sign. */
 const FACE_GIANTS = { ...FACE, EPIC: 1.12 }
-/** How far markers on one place fan out, in --marker (see .wiki-map-marker in map-board.css). */
+/** How far markers on one place fan out, in --marker (see .wiki-map-marker in map-marker.css). */
 const FAN = 1.25
+
+/** The sign of a monster that comes later, in pixels: at the foot of the icon of what holds its pit (map-marker.css). */
+const LATER = { width: 66, height: 24 }
 
 /** The element id of a big monster's name and of a callout, read back from `data-label`. */
 export const markerLabelId = (ref: string) => `marker:${ref}`
@@ -98,7 +101,7 @@ export function placeNames(
     roles: readonly Point[]
     /** The areas that wear their name. */
     grounds: readonly Ground[]
-    raise: (object: MapObject, spot: Point) => Raised
+    raise: (marker: Marker, spot: Point) => Raised
     /** The big monsters stand on the map themselves: their icons are smaller, and names keep off their bodies. */
     figures: boolean
     /** The markers whose icon waits for the pointer: names keep off the figure under it too. */
@@ -134,8 +137,13 @@ export function placeNames(
 
   const shares: typeof FACE = figures ? FACE_GIANTS : FACE
   const faces = new Map<string, { centre: Point; size: number }>()
+  const signs: Box[] = []
   for (const marker of markers) {
-    const { x, y } = at(marker.spot.x, marker.spot.y, raise(marker.object, marker.spot))
+    const { x, y } = at(marker.spot.x, marker.spot.y, raise(marker, marker.spot))
+    if (marker.later != null) {
+      signs.push({ x: x + face * 0.5, y, ...LATER })
+      continue
+    }
     const spread = (marker.stack - (marker.stackSize - 1) / 2) * face * FAN
     faces.set(marker.ref, {
       centre: { x: x + spread, y: y - spread },
@@ -146,7 +154,12 @@ export function placeNames(
     const [top, foot, side] = [at(x, y, ROLE), at(x, y), face * ROLE_FACE]
     return [square(top, side + 4), { x: foot.x - 7, y: top.y, width: 14, height: Math.max(0, foot.y - top.y) }]
   })
-  const obstacles = [...[...faces.values()].map(({ centre, size: side }) => square(centre, side)), ...plates, ...tools]
+  const obstacles = [
+    ...[...faces.values()].map(({ centre, size: side }) => square(centre, side)),
+    ...signs,
+    ...plates,
+    ...tools,
+  ]
   if (figures)
     for (const { ref, object, spot } of markers) {
       const icon = faces.get(ref)
@@ -163,7 +176,7 @@ export function placeNames(
   const rings = callouts.map((callout, index) => {
     const on = callout.ref ? faces.get(callout.ref) : undefined
     const ringed = markers.find(({ ref }) => ref === callout.ref)
-    origins.set(calloutLabelId(index), at(callout.x, callout.y, ringed && raise(ringed.object, callout)))
+    origins.set(calloutLabelId(index), at(callout.x, callout.y, ringed && raise(ringed, callout)))
     return on
       ? { centre: on.centre, radius: on.size / 2 + MARKER_RING }
       : { centre: at(callout.x, callout.y), radius: GROUND_RING }
@@ -203,7 +216,7 @@ export function placeNames(
     const measured = size(id)
     const found = faces.get(marker.ref)
     if (!measured || !found) continue
-    origins.set(id, at(marker.spot.x, marker.spot.y, raise(marker.object, marker.spot)))
+    origins.set(id, at(marker.spot.x, marker.spot.y, raise(marker, marker.spot)))
     labels.push({ kind: "marker", id, centre: found.centre, radius: found.size / 2, ...measured })
   }
 

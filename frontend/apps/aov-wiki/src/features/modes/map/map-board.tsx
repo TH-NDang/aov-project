@@ -3,40 +3,41 @@ import {
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type MouseEvent,
   type ReactNode,
   type Ref,
 } from "react"
 import type { ModeImage } from "../auto-chess-model"
-import { MapGlyph, PatrolMark } from "@aov/ui/components/battle-map-glyph"
 import {
-  type Category,
   type MapArea,
   type MapContent,
   type MapLane,
-  type MapObject,
   type MapPoint,
   type Marker,
   type PlacedCallout,
   type Standing,
 } from "@aov/ui/lib/battle-map"
 import type { SettledGround } from "@aov/ui/lib/map-grounds"
+import type { PatrolWay } from "@aov/ui/lib/map-patrol"
 import type { LitWay, Role } from "@aov/ui/lib/map-roles"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import { MapGround } from "./map-ground"
+import { MapMarker, PIN } from "./map-marker"
+import { MapWalker } from "./map-walker"
 import type { ReliefRenderer } from "./relief/gl-kit"
 import { loadRelief, type MapLook } from "./relief/load-relief"
 import { isModelled } from "./relief/model/cast"
 import { paintLight } from "./relief/relief-light"
-import { planeTransform, project, viewWith, type Matrix, type ReliefView } from "./relief/relief-view"
+import { cameraOf, planeTransform, project, viewWith, type Matrix, type ReliefView } from "./relief/relief-view"
 import { useReliefCamera } from "./relief/use-relief-camera"
 import type { March } from "./use-battle"
 import { useBeam } from "./use-beam"
 import { soldierAt, useMarch } from "./use-march"
+import { usePatrol, type PatrolTime } from "./use-patrol"
 import { useStanding } from "./use-standing"
 import { useThinned } from "./use-thinned"
 import { isNamedBy, PATROL_BOSS, RANDOM_BOSS } from "./map-layer-model"
@@ -44,35 +45,14 @@ import { calloutLabelId, groundLabelId, markerLabelId, placed, placeNames, raise
 import { MapRoles } from "./map-roles"
 import "./map-board.css"
 
-/** A marker's icon: the uploaded one when Admin set it, otherwise the Wiki's drawing. */
-export function ObjectIcon({
-  object,
-  images,
-  size,
-}: {
-  object: MapObject
-  images: Record<string, ModeImage>
-  size: number
-}) {
-  const icon = object.iconAssetId ? images[object.iconAssetId] : undefined
-  return icon ? (
-    <img className="wiki-map-icon-picture" src={icon.url} alt="" width={size} height={size} loading="lazy" />
-  ) : (
-    <MapGlyph glyph={object.glyph} size={size} />
-  )
-}
-
-/** How far along the fan a marker sits when several share a place, 0 for one alone. */
-const spreadOf = (marker: Marker) => marker.stack - (marker.stackSize - 1) / 2
-
 const NONE: never[] = []
 const CENTRE = { x: 50, y: 50 }
 
-/** How high over the ground each kind's marker floats, in percent of the map, so what stands there stays in view. */
-const PIN: Record<Category, number> = { STRUCTURE: 6.4, EPIC: 6.6, MONSTER: 3.6, MINION: 3, MECHANIC: 2.2 }
-
 /** The side the flat ground is drawn at before it is laid down in the picture; large, so a closer look stays sharp. */
 const PLANE = 1400
+
+/** How close to the upper edge the signs of a walking monster come, in pixels: it starts in the far corner. */
+const TOP = 40
 
 /** How long the view must rest before the names look for new places, in milliseconds. */
 const REST = 140
@@ -82,8 +62,11 @@ export interface MapBoardHandle {
   show: (place: MapPoint, at: MapPoint, zoom: number) => void
   /** Moves the map aside until so many pixels are free to the right of a place. */
   makeRoom: (place: MapPoint, pixels: number) => void
+  /** Shows the whole map, moved aside until a place stands clear of what covers the page as far as `left`. */
+  whole: (place: MapPoint, left: number) => void
   /** Whether a place lies in the part of the map on the board. */
   sees: (place: MapPoint) => boolean
+  /** How the reader looks at the map, or will once a flight has landed. */
   view: () => ReliefView | null
   back: (view: ReliefView) => void
 }
@@ -114,6 +97,7 @@ export function MapBoard({
   ways = NONE,
   route = null,
   faintRoute = false,
+  patrolTime = null,
   roles = NONE,
   picked = 0,
   onRole,
@@ -152,9 +136,11 @@ export function MapBoard({
   /** The ways of the open role from its base. */
   ways?: readonly LitWay[]
   /** The way of a monster that walks the map. */
-  route?: readonly MapPoint[] | null
+  route?: PatrolWay | null
   /** Draws that way quietly, for a monster that is not on it at the time shown. */
   faintRoute?: boolean
+  /** When on its way that monster is seen. */
+  patrolTime?: PatrolTime
   /** The roles shown over the places they play. */
   roles?: readonly Role[]
   /** Which of its places the open role has taken. */
@@ -191,15 +177,21 @@ export function MapBoard({
   const last = useRef<{ matrix: Matrix; view: ReliefView; width: number; height: number } | null>(null)
   /** The view the names were last placed for. */
   const namedIn = useRef("")
+  /** The view everything over the ground has its place in; empty once something but the view has changed. */
+  const placedIn = useRef("")
   const rest = useRef(0)
   const [drawn, setDrawn] = useState<MapLook | null>(null)
   const [turn, setTurn] = useState(0)
 
-  const named = markers.filter((marker) => marker.object.category === "EPIC" && marker.stack === 0)
+  const walker = markers.find((marker) => "patrol" in marker)
+  const settled = useMemo(() => standings.filter(({ patrol }) => !patrol), [standings])
+  const named = markers.filter(
+    (marker) => marker.object.category === "EPIC" && marker.stack === 0 && marker !== walker && marker.later == null,
+  )
 
   // Over a picture of the ground stand only the figures that were added to it.
   const figures = drawn === "model" || (drawn === "photo" && !!content.relief?.figures?.some(({ assetId }) => assetId))
-  const raise = ({ category }: MapObject, { x, y }: MapPoint) => ({
+  const raise = ({ object: { category } }: Marker, { x, y }: MapPoint) => ({
     up: PIN[category],
     head: (category === "EPIC" && renderer.current?.headAt(x, y)) || 0,
   })
@@ -226,8 +218,13 @@ export function MapBoard({
       renderer.current.draw(matrix, Math.min(1, Math.max(0, (away - 60) / 60)))
     }
     if (plane.current) plane.current.style.transform = planeTransform(matrix, PLANE, width, height)
+    // While only something on the map moves, all the rest keeps its place.
+    const seen = [...matrix, width, height].join()
+    const moved = seen !== placedIn.current
+    placedIn.current = seen
     for (const element of places.current) {
-      const { x, y, h, head, monster, label } = element.dataset
+      const { x, y, h, head, monster, label, walks, lift } = element.dataset
+      if (!moved && walks == null) continue
       const spot = { x: Number(x), y: Number(y) }
       const body = monster ? renderer.current?.headAt(spot.x, spot.y) : Number(head ?? 0)
       const raised = { up: Number(h ?? 0), head: body || 0 }
@@ -235,18 +232,24 @@ export function MapBoard({
       const offset = label ? names.current.get(label) : undefined
       if (label) element.toggleAttribute("data-placed", !!offset)
       const across = top.x + (offset?.x ?? 0)
-      const down = top.y + (offset?.y ?? 0)
+      const down = lift ? Math.max(TOP, top.y - Number(lift)) : top.y + (offset?.y ?? 0)
       element.style.transform = `translate3d(${across.toFixed(1)}px, ${down.toFixed(1)}px, 0)`
       if (!raised.up && !raised.head) continue
       const foot = project(matrix, spot.x, spot.y).y * height
       element.style.setProperty("--stem", `${Math.max(0, foot - top.y).toFixed(1)}px`)
     }
+    if (!moved) return
     setTurn(Math.round(view.turn))
     window.clearTimeout(rest.current)
     rest.current = window.setTimeout(() => settle.current(), REST)
   }, [])
   const camera = useReliefCamera(stage, onFrame)
   const { redraw, fly } = camera
+  /** The same once something but the view has changed, so all of it is placed anew. */
+  const replace = useCallback(() => {
+    placedIn.current = ""
+    redraw()
+  }, [redraw])
 
   // The names look for places where they cover nothing once the view rests, and keep them while it moves.
   useEffect(() => {
@@ -259,7 +262,19 @@ export function MapBoard({
       const before = seen === namedIn.current ? names.current : undefined
       namedIn.current = seen
       const stood = roles.flatMap(({ spots }) => spots.map(({ place }) => place))
-      const shown = { markers, dimmed, callouts, stretches, roles: stood, grounds: worn, raise, figures, bare, before }
+      const resting = markers.filter((marker) => marker !== walker)
+      const shown = {
+        markers: resting,
+        dimmed,
+        callouts,
+        stretches,
+        roles: stood,
+        grounds: worn,
+        raise,
+        figures,
+        bare,
+        before,
+      }
       const next = placeNames(field, last.current, shown)
       const same =
         next.size === names.current.size &&
@@ -269,12 +284,12 @@ export function MapBoard({
         })
       if (same) return
       names.current = next
-      redraw()
+      replace()
     }
   })
   useLayoutEffect(() => {
     places.current = [...(stage.current?.querySelectorAll<HTMLElement>("[data-map-place]") ?? [])]
-    redraw()
+    replace()
   })
   useEffect(() => () => window.clearTimeout(rest.current), [])
 
@@ -288,14 +303,14 @@ export function MapBoard({
       if (!leave.signal.aborted) setDrawn("flat")
     }
     picture.addEventListener("webglcontextlost", lost)
-    void loadRelief(look, picture, code, content, leave.signal, redraw)
+    void loadRelief(look, picture, code, content, leave.signal, replace)
       .catch(() => null)
       .then((ready) => {
         if (leave.signal.aborted) return ready?.dispose()
         made = ready
         renderer.current = ready
         setDrawn(ready ? look : "flat")
-        redraw()
+        replace()
       })
     return () => {
       leave.abort()
@@ -304,10 +319,11 @@ export function MapBoard({
       setDrawn(null)
       made?.dispose()
     }
-  }, [look, code, content, redraw])
+  }, [look, code, content, replace])
 
-  useStanding(stage, renderer, drawn, standings, redraw)
-  useThinned(renderer, drawn, absent, ruins, redraw)
+  useStanding(stage, renderer, drawn, settled, replace)
+  usePatrol(stage, renderer, drawn, standings, patrolTime, redraw)
+  useThinned(renderer, drawn, absent, ruins, replace)
   const soldiers = useMarch(stage, renderer, drawn, march, redraw)
   useBeam(stage, renderer, drawn, ways, redraw)
 
@@ -338,12 +354,19 @@ export function MapBoard({
       const over = project(last.current.matrix, x, y).x + pixels / last.current.width - 1
       if (over > 0) fly((now) => ({ aside: now.aside - over }))
     },
+    whole: ({ x, y }, left) =>
+      fly((now) => {
+        const { width = 1, height = 1 } = last.current ?? {}
+        const all = { ...now, zoom: 1, x: 50, y: 50, aside: 0 }
+        const free = (left - (stage.current?.getBoundingClientRect().left ?? 0)) / width
+        return { ...all, aside: Math.max(0, free - project(cameraOf(all, width / height), x, y).x) }
+      }),
     sees: ({ x, y }) => {
       if (!last.current) return true
       const at = project(last.current.matrix, x, y)
       return Math.min(at.x, 1 - at.x, at.y, 1 - at.y) > 0.03
     },
-    view: () => last.current?.view ?? null,
+    view: camera.looks,
     back: (view) => fly(view),
   }))
 
@@ -397,45 +420,30 @@ export function MapBoard({
         <canvas key={look} ref={canvas} className="wiki-map-relief" data-map-ground="" aria-hidden="true" />
       )}
 
-      {markers.map((marker) => {
-        const { object, spot } = marker
-        const face = faceOf(marker)
-        const title = titleOf(marker)
-        const name = spot.label ? `${title}, ${spot.label}` : title
-        return (
-          // A big monster's name is already written beside it.
-          <WikiTip key={marker.ref} title={title} line={spot.label} disabled={object.category === "EPIC"}>
-            <button
-              type="button"
-              className="wiki-map-marker"
-              data-category={object.category}
-              data-side={spot.side ?? undefined}
-              data-dim={dimmed?.has(marker.ref) || undefined}
-              data-glow={isNamedBy(marker, glow) || undefined}
-              data-bare={isBare(marker) || undefined}
-              data-called={calledOut.has(marker.ref) || undefined}
-              data-ref={marker.ref}
-              data-fallen={(object.category === "STRUCTURE" && absent.has(marker.ref)) || undefined}
-              aria-pressed={isNamedBy(marker, selected)}
-              aria-label={name}
-              style={{ "--spread": spreadOf(marker) } as CSSProperties}
-              onClick={() => onPick(marker.ref)}
-              {...placed(spot, PIN[object.category], object.category === "EPIC")}
-            >
-              <i className="wiki-map-marker-stem" />
-              <span className="wiki-map-marker-face">
-                {face ? (
-                  <ObjectIcon object={face} images={images} size={16} />
-                ) : "patrol" in marker ? (
-                  <PatrolMark size={16} />
-                ) : (
-                  <MapGlyph glyph="BOSS" size={16} />
-                )}
-              </span>
-            </button>
-          </WikiTip>
-        )
-      })}
+      {markers.map((marker) => (
+        <MapMarker
+          key={marker.ref}
+          marker={marker}
+          face={faceOf(marker)}
+          title={titleOf(marker)}
+          images={images}
+          dim={dimmed?.has(marker.ref)}
+          lit={isNamedBy(marker, glow)}
+          bare={isBare(marker)}
+          called={calledOut.has(marker.ref)}
+          fallen={marker.object.category === "STRUCTURE" && absent.has(marker.ref)}
+          chosen={isNamedBy(marker, selected)}
+          onPick={onPick}
+        />
+      ))}
+      {walker && (
+        <MapWalker
+          marker={walker}
+          name={titleOf(walker)}
+          note={callouts.find(({ ref }) => ref === walker.ref)?.label}
+          dim={dimmed?.has(walker.ref)}
+        />
+      )}
 
       <MapRoles roles={roles} open={highlightLane} picked={picked} glow={glow} dim={faintRoles} onPick={onRole} />
 
@@ -468,6 +476,7 @@ export function MapBoard({
       ))}
 
       {callouts.map((callout, index) => {
+        if (callout.ref && callout.ref === walker?.ref) return null
         const ringed = markers.find(({ ref }) => ref === callout.ref)
         return (
           <span

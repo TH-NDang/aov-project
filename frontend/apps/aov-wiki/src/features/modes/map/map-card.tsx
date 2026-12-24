@@ -1,8 +1,16 @@
-import type { ReactNode, RefObject } from "react"
+import { useMemo, type ReactNode, type RefObject } from "react"
 import { Popover, PopoverAnchor, PopoverArrow, PopoverContent } from "@aov/ui/components/popover"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import "./map-card.css"
+
+/** The board on the stage. */
+const fieldOf = (stage: HTMLElement | null) => stage?.querySelector(".wiki-map-stage-board") ?? null
+
+/** How far a docked card keeps from the edges of the stage, and how wide it is at most (map-card.css), in pixels. */
+const EDGE = 12
+/** How much of the stage a docked card takes from its left. */
+export const DOCK = EDGE + 360
 
 /**
  * What the reader chose on the board, floating over it: on a wide screen a card beside the place with its point
@@ -15,6 +23,7 @@ export function MapCard({
   anchor,
   clear = 22,
   narrow = false,
+  docked = false,
   stage,
   title,
   labelledBy,
@@ -29,6 +38,8 @@ export function MapCard({
   clear?: number
   /** For a card that must leave more of the board in view. */
   narrow?: boolean
+  /** Stands at the lower left of the stage, over the list and the blue base, for what is read from the whole map and not from one place. */
+  docked?: boolean
   /** The stage, which answers presses itself; the card stays inside the board on it. */
   stage: HTMLElement | null
   /** The drawer's name for screen readers. */
@@ -39,6 +50,13 @@ export function MapCard({
   children: ReactNode
 }) {
   const compact = usePageLayout() === "compact"
+  const corner = useMemo(() => {
+    const getBoundingClientRect = () => {
+      const left = stage?.getBoundingClientRect().left ?? 0
+      return new DOMRect(left, (fieldOf(stage)?.getBoundingClientRect().bottom ?? 0) - EDGE, 0, 0)
+    }
+    return { current: { getBoundingClientRect } }
+  }, [stage])
   if (compact)
     return (
       <PublicDrawer open={open} onOpenChange={(next) => !next && onClose()} modal={false} historyEntry={false}>
@@ -54,16 +72,18 @@ export function MapCard({
         </PublicDrawerContent>
       </PublicDrawer>
     )
+  const field = fieldOf(stage)
   return (
     <Popover open={open} onOpenChange={(next) => !next && onClose()}>
-      <PopoverAnchor virtualRef={anchor as RefObject<HTMLElement>} />
+      <PopoverAnchor virtualRef={docked ? corner : (anchor as RefObject<HTMLElement>)} />
       <PopoverContent
         className="wiki-map-card"
         data-narrow={narrow || undefined}
         side="right"
-        align="center"
-        sideOffset={clear}
-        collisionBoundary={stage?.querySelector(".wiki-map-stage-board")}
+        align={docked ? "end" : "center"}
+        sideOffset={docked ? EDGE : clear}
+        collisionBoundary={docked ? stage : field}
+        style={docked && field ? { maxHeight: field.clientHeight - 2 * EDGE } : undefined}
         collisionPadding={12}
         updatePositionStrategy="always"
         aria-labelledby={labelledBy}
@@ -78,7 +98,7 @@ export function MapCard({
         <div className="wiki-map-card-body" key={subject}>
           {children}
         </div>
-        <PopoverArrow className="wiki-map-card-arrow" width={14} height={8} />
+        {!docked && <PopoverArrow className="wiki-map-card-arrow" width={14} height={8} />}
       </PopoverContent>
     </Popover>
   )

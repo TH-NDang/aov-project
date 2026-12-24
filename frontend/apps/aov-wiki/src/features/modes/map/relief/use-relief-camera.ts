@@ -13,6 +13,8 @@ export interface ReliefCamera {
   /** Moves to a view, in a flight unless the reader asked for less motion. */
   fly: (change: Partial<ReliefView> | ((now: ReliefView) => Partial<ReliefView>)) => void
   home: () => void
+  /** The view, or the one a flight is on its way to; null before the first drawing. */
+  looks: () => ReliefView | null
   /** Whether the view is no longer the one the map opened with. */
   moved: boolean
   /** Whether the map is close enough that a drag moves it. */
@@ -82,6 +84,7 @@ export function useReliefCamera(
     [redraw],
   )
   const home = useCallback(() => fly(homeView(aspect())), [fly])
+  const looks = useCallback(() => flight.current?.to ?? view.current ?? null, [])
 
   useEffect(() => {
     const element = stage.current
@@ -238,5 +241,5 @@ export function useReliefCamera(
     }
   }, [stage, redraw, fly])
 
-  return { fly, home, redraw, ...state }
+  return { fly, home, looks, redraw, ...state }
 }

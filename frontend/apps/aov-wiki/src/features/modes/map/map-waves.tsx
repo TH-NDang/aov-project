@@ -14,7 +14,7 @@ import {
 import { useWikiText } from "../../../context/wiki-context"
 import { WikiTip } from "../../../components/wiki-tip"
 import type { ModeImage } from "../auto-chess-model"
-import { ObjectIcon } from "./map-board"
+import { ObjectIcon } from "./map-marker"
 import { MapChoice } from "./map-choice"
 import type { Battle } from "./use-battle"
 import "./map-waves.css"

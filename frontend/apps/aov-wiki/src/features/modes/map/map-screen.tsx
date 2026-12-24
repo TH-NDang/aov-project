@@ -2,17 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link, useSearchParams } from "react-router"
 import {
   centre,
+  isRandom,
   momentAt,
   objectsIn,
   resolveRef,
   timelineEnd,
   type MapPoint,
   type Resolved,
-  walkSpot,
   type Standing,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
 import { groundsOf } from "@aov/ui/lib/map-grounds"
+import { wayOf } from "@aov/ui/lib/map-patrol"
 import { contested, isLaneTower } from "@aov/ui/lib/map-waves"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiShareButton } from "../../../components/wiki-share-button"
@@ -20,7 +21,7 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { PublicMap } from "../mode-api"
 import { useMediaQuery } from "../../../lib/use-media-query"
 import { MapBoard, type MapBoardHandle } from "./map-board"
-import { MapCard } from "./map-card"
+import { DOCK, MapCard } from "./map-card"
 import { MapDetails } from "./map-details"
 import { DETAILS_NAME } from "./map-details-parts"
 import { AREAS, LANES, layerGroups, nameOf, SOLDIERS } from "./map-layer-model"
@@ -30,11 +31,11 @@ import { RoleChoice } from "./map-roles"
 import { MapTimeline, MomentText } from "./map-timeline"
 import { ClearerSwitch, MapWaves } from "./map-waves"
 import { looksOf, type MapLook } from "./relief/load-relief"
-import { rounded } from "./relief/relief-light"
 import type { ReliefView } from "./relief/relief-view"
 import { playedBy, useBattle } from "./use-battle"
 import { useMarchOf } from "./use-march"
 import { useMatchClock } from "./use-match-clock"
+import { usePatrolTime } from "./use-patrol"
 import { useRoles } from "./use-roles"
 import { useScene, type SceneView } from "./use-scene"
 import "./map-screen.css"
@@ -48,6 +49,10 @@ const LOOK_NAMES: Record<MapLook, readonly [string, string]> = {
 
 /** What the card of a role takes beside its place, in pixels: the gap, its point, itself and the edge of the board. */
 const CARD_ROOM = 30 + 8 + 320 + 14
+/** What the words of a mark take from the left of the board, in pixels (map-screen.css). */
+const WORDS_ROOM = 12 + 320 + 24
+/** What a docked card leaves free before the first place it speaks of: the body of a big monster there. */
+const BODY_ROOM = 28
 
 /** No role stands over the board. */
 const NO_ROLES: never[] = []
@@ -58,7 +63,7 @@ function placeOf(
   standings: readonly Standing[],
 ): { point: MapPoint | null; ref?: string } {
   if (chosen.kind === "area") return { point: centre(chosen.area.outline) }
-  if (chosen.patrol) return { point: walkSpot(chosen.patrol) }
+  if (chosen.patrol) return { point: chosen.patrol.path[0] ?? null }
   if (chosen.spot) return { point: chosen.spot }
   const own = standings.filter(({ object }) => object === chosen.head)
   const stands = own.find(({ patrol }) => !patrol) ?? own[0]
@@ -210,9 +215,19 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   })
   const stands = chosen && chosen.kind !== "lane" ? placeOf(chosen, standings) : null
   const soldier = opened?.object.category === "MINION" ? met : null
-  const place = lane ? role.place : (soldier ?? stands?.point)
+  const monster = opened?.object.category === "EPIC"
+  // One that walks the map or may come to either of several pits is read from all of it, not from one place.
+  const roams = !!opened && monster && (!!opened.patrol || isRandom(content, opened.head))
+  const pits = roams && !opened.patrol ? opened.head.positions : []
+  const first = pits.reduce<MapPoint | null>((left, spot) => (left && left.x < spot.x ? left : spot), null)
+  const place = lane ? role.place : (soldier ?? first ?? stands?.point)
   // A later form has no place of its own: the board points at its family's.
-  const marked = opened && !opened.spot && !opened.patrol ? (stands?.ref ?? opened.head.code) : chosen ? at : null
+  const marked =
+    opened && !opened.patrol && (roams || !opened.spot)
+      ? (!roams && stands?.ref) || opened.head.code
+      : chosen
+        ? at
+        : null
   const selected = soldier ? null : marked
   const placeX = place?.x
   const placeY = place?.y
@@ -220,6 +235,11 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const { beside: cardAt, isChoice } = role
   useEffect(() => {
     if (placeX == null || placeY == null) return
+    if (roams) {
+      before.current ??= board.current?.view() ?? null
+      const covered = compact ? 0 : (stage?.getBoundingClientRect().left ?? 0) + DOCK + BODY_ROOM
+      return board.current?.whole({ x: placeX, y: placeY }, covered)
+    }
     // A role is read from its base to its place, so the map stays as it is unless that place is out of sight.
     if (isRole && board.current?.sees({ x: placeX, y: placeY })) {
       if (compact || !isChoice || !cardAt) return
@@ -230,19 +250,28 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     // Left of the middle on a wide screen, where the card opens to the right; high on a phone, above the drawer.
     const spot = compact ? { x: 0.5, y: 0.42 } : { x: placeX > 70 ? 0.6 : 0.4, y: 0.52 }
     board.current?.show({ x: placeX, y: placeY }, spot, isRole ? 1 : compact ? 1.9 : 1.6)
-  }, [placeX, placeY, isRole, isChoice, cardAt, compact])
+  }, [placeX, placeY, isRole, roams, isChoice, cardAt, compact, stage])
 
   const clock = running && (!moment || carried) ? matchClock : null
   const march = useMarchOf(content, towers, time, showsAll, clock, soldiers)
 
-  // A monster shows its way while it walks on the board, and when it is open whatever the time.
-  const monster = opened?.object.category === "EPIC"
-  const its = monster ? opened.head.patrol : null
+  // A monster shows its way while it walks on the board, brightly when it is there by the time shown or open.
   const walker = standings.find((standing) => standing.patrol)
-  const patrol = its ?? walker?.patrol ?? null
+  const patrol = opened?.patrol ?? walker?.patrol ?? null
   const walks = time != null && walker?.certain
 
-  const route = useMemo(() => (patrol && patrol.path.length > 1 ? rounded(patrol.path) : null), [patrol])
+  const route = useMemo(() => patrol && wayOf(patrol), [patrol])
+  // The words of a mark that speaks of that monster would cover the gate it leaps through.
+  const gate =
+    !compact && shownMoment && callouts.some(({ ref }) => ref === walker?.ref) ? route?.leaps.at(-1)?.from : null
+  const field = stage?.querySelector(".wiki-map-stage-board")
+  useEffect(() => {
+    const [shown, was] = [board.current, board.current?.view()]
+    if (!gate || !was) return
+    shown!.whole(gate, (field?.getBoundingClientRect().left ?? 0) + WORDS_ROOM)
+    return () => shown!.back(was)
+  }, [gate, field])
+  const patrolTime = usePatrolTime(walks ? patrol : null, moment ? null : time, clock)
 
   const calledOut = new Set(callouts.map((callout) => callout.ref))
   const inArea = area && new Set(objectsIn(content, area).map((found) => found.code))
@@ -317,7 +346,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             highlightLane={lane}
             ways={role.ways}
             route={view === "lanes" || area ? null : route}
-            faintRoute={!its && !walks}
+            faintRoute={!opened?.patrol && !walker?.certain}
+            patrolTime={patrolTime}
             roles={hidden.has(LANES) && !lane ? NO_ROLES : role.roles}
             picked={role.picked}
             onRole={openRole}
@@ -370,6 +400,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         anchor={anchor}
         clear={monster ? 84 : 30}
         narrow={isRole}
+        docked={roams}
         stage={stage}
         title={chosen ? text(...nameOf(chosen)) : ""}
         labelledBy={DETAILS_NAME}

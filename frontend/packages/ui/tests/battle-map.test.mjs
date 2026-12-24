@@ -11,6 +11,7 @@ import {
   grownAt,
   heroLaneOf,
   inside,
+  laterAt,
   markers,
   momentAt,
   objectiveIcons,
@@ -319,13 +320,27 @@ test("monsters that come at the same time in the same pits are one random group"
   ])
 })
 
-test("a chosen monster takes its places whatever the time is", () => {
+test("a chosen monster takes its places whatever the time is, a random one both without being certain", () => {
   const kong = pits.objects.at(-1)
   assert.deepEqual(shown(null, kong), [
-    ["caesar-bao-chua.caesar", ["king-kong"], true],
-    ["caesar-bao-chua.rong", ["king-kong"], true],
+    ["caesar-bao-chua.caesar", ["king-kong"], false],
+    ["caesar-bao-chua.rong", ["king-kong"], false],
   ])
   assert.deepEqual(shown(900, pits.objects[1])[0], ["caesar", ["caesar-hac-am"], true])
+})
+
+test("a random group yet to come is told at each pit it may come to, until it holds them", () => {
+  const later = (seconds, chosen) => laterAt(pits, standingAt(pits, seconds, chosen, { everything: true }), seconds)
+  assert.deepEqual(
+    later(null).map((marker) => [marker.ref, marker.later, marker.forms.length, marker.certain]),
+    [
+      ["caesar-bao-chua.caesar", 900, 2, false],
+      ["caesar-bao-chua.rong", 900, 2, false],
+    ],
+  )
+  assert.equal(later(480).length, 2)
+  assert.deepEqual(later(900), [])
+  assert.deepEqual(later(null, pits.objects.at(-1)), [], "a reader has it open, so it stands in both")
 })
 
 test("a pit is empty from the time its monster goes away by itself until the next one comes", () => {
@@ -360,12 +375,12 @@ test("monsters on patrol leave their pits for one place on their way", () => {
   assert.ok(before.every(({ patrol }) => !patrol))
   const [walker, ...others] = standingAt(walking, 1200)
   assert.deepEqual(others, [])
-  assert.deepEqual([walker.ref, walker.certain, walker.spot.x, walker.spot.y], ["caesar-bao-chua.patrol", true, 60, 28])
+  assert.deepEqual([walker.ref, walker.certain, walker.spot.x, walker.spot.y], ["caesar-bao-chua.patrol", true, 60, 35])
   assert.deepEqual(standingTimes(walking), [120, 480, 900, 1200])
   const call = { label: "", objectCode: "king-kong", x: 50, y: 50 }
   assert.deepEqual(
     placeCallouts(walking, [call], [walker]).map(({ x, y, ref }) => [x, y, ref]),
-    [[60, 28, "caesar-bao-chua.patrol"]],
+    [[60, 35, "caesar-bao-chua.patrol"]],
   )
   assert.deepEqual(alongPath(path, 0.8), { x: 60, y: 20 })
 })

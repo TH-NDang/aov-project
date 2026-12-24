@@ -301,17 +301,20 @@ uniform mat4 view;
 uniform mat4 fromSun;
 uniform vec3 sun;
 uniform vec3 foot;
+// The cosine and sine a figure is turned by.
+uniform vec2 pose;
 out vec3 place;
 out vec4 inShadow;
 out vec3 faces;
 out vec4 look;
 flat out int kind;
 void main() {
-  place = point + foot;
+  mat2 round = mat2(pose.x, pose.y, -pose.y, pose.x);
+  place = vec3(round * point.xy, point.z) + foot;
   gl_Position = view * vec4(place, 1.);
-  faces = normal.xyz;
+  faces = vec3(round * normal.xy, normal.z);
   // Read the shadow a little off the surface on its sunny side, so it does not lie on itself.
-  vec3 out_ = normalize(normal.xyz + 1e-4);
+  vec3 out_ = normalize(faces + 1e-4);
     inShadow = fromSun * vec4(place + (dot(out_, sun) < 0. ? -out_ : out_) * .09, 1.);
   look = paint;
   kind = int(normal.w * 127. + .5);
@@ -395,7 +398,11 @@ export const SHADOW_VERTEX = `#version 300 es
 in vec3 point;
 uniform mat4 fromSun;
 uniform vec3 foot;
-void main() { gl_Position = fromSun * vec4(point + foot, 1.); }`
+uniform vec2 pose;
+void main() {
+  mat2 round = mat2(pose.x, pose.y, -pose.y, pose.x);
+  gl_Position = fromSun * vec4(vec3(round * point.xy, point.z) + foot, 1.);
+}`
 
 export const SHADOW_FRAGMENT = `#version 300 es
 precision mediump float;

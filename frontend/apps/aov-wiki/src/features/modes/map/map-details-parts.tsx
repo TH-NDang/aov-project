@@ -3,7 +3,7 @@ import type { MapContent, MapObject } from "@aov/ui/lib/battle-map"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import { ruleBlocks, type ModeImage } from "../auto-chess-model"
-import { ObjectIcon } from "./map-board"
+import { ObjectIcon } from "./map-marker"
 
 export type Images = Record<string, ModeImage>
 export type Pick = (ref: string) => void

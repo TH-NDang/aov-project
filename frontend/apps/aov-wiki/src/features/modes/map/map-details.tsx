@@ -5,6 +5,7 @@ import { GroundMark, LaneMark } from "@aov/ui/components/battle-map-glyph"
 import {
   CATEGORY_NAMES,
   familyOf,
+  isRandom,
   objectsIn,
   PATROL,
   refOf,
@@ -23,7 +24,8 @@ import { WikiImageCredit } from "../../../components/wiki-image-credit"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
 import { libraryHeroes } from "../../../lib/hero-forms"
-import { ObjectIcon } from "./map-board"
+import { eitherPlace } from "./map-layer-model"
+import { ObjectIcon } from "./map-marker"
 import {
   Blocks,
   CloseButton,
@@ -114,6 +116,8 @@ function ObjectDetails({
   const kind = text(...CATEGORY_NAMES[object.category])
   const tags = object.tags.filter((tag) => tag !== kind)
   const family = familyOf(content, object)
+  const random = isRandom(content, family[0]!)
+  const pits = eitherPlace(family[0]!, text("hoặc", "or"))
   const facts: Fact[] = [
     { key: "first", name: text("Xuất hiện", "Spawns"), value: first.fact },
     { key: "again", name: text("Làm mới", "Respawns"), value: again.fact },
@@ -124,7 +128,7 @@ function ObjectDetails({
       value: spot?.side && text(...SIDE_NAMES[spot.side]),
       side: spot?.side ?? undefined,
     },
-    { key: "spot", name: text("Vị trí", "Place"), value: spot?.label },
+    { key: "spot", name: text("Vị trí", "Place"), value: random ? pits : spot?.label },
     { key: "tags", name: text("Loại", "Kind"), value: tags.join(", ") },
   ]
   const sections = [...object.sections, ...(object.change ? [object.change] : [])]

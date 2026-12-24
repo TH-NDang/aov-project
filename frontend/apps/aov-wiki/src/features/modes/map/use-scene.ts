@@ -1,6 +1,8 @@
 import { useMemo } from "react"
 import {
   CATEGORIES,
+  isRandom,
+  laterAt,
   markers,
   placeCallouts,
   standingAt,
@@ -16,7 +18,7 @@ import {
 import { comeBy, hasCome } from "@aov/ui/lib/map-presence"
 import { meetings, opened, type Meeting, type WaveLane } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
-import { countLayers, layerOf } from "./map-layer-model"
+import { countLayers, layerOf, type Named } from "./map-layer-model"
 import type { Battle } from "./use-battle"
 
 const ALL = new Set<Category>(CATEGORIES)
@@ -33,6 +35,10 @@ function standingOf(marker: Marker, standings: readonly Standing[]): readonly Ma
 
 /** The last of some times that has passed, so a ticking clock changes nothing between two of them. */
 const lastOf = (times: readonly number[], seconds: number) => times.filter((at) => at <= seconds).at(-1) ?? 0
+
+/** What a note says at each place a random monster may come to. */
+const EITHER: Named = ["Có thể ra ở đây", "It may spawn here"]
+const OR: Named = ["Hoặc ở đây", "Or here"]
 
 /** What the note at a meeting place says: who comes that far, and to which tower or base. */
 function wordsOf({ lane, ahead, tower }: Meeting, fallen: ReadonlySet<string>): readonly [vi: string, en: string] {
@@ -107,27 +113,43 @@ export function useScene({
 
   const callouts = useMemo((): PlacedCallout[] => {
     if (view === "tempo") return placeCallouts(content, moment?.callouts ?? [], coming)
+    if (monster) {
+      const its = coming.filter(({ forms, patrol }) => !patrol && forms.includes(monster))
+      its.sort((a, b) => a.spot.x - b.spot.x)
+      if (its.length < 2 || !isRandom(content, its[0]!.object)) return []
+      return its.map(({ ref, spot }, index) => ({
+        ref,
+        x: spot.x,
+        y: spot.y,
+        label: text(...(index ? OR : EITHER)),
+      }))
+    }
     return meetings(meets, fallen, clearers).map((meeting) => ({
       ref: null,
       x: meeting.x,
       y: meeting.y,
       label: text(...wordsOf(meeting, fallen)),
     }))
-  }, [view, content, moment, coming, meets, fallen, clearers, text])
+  }, [view, content, moment, coming, monster, meets, fallen, clearers, text])
 
   /** Whether the reader has turned a marker off. What is open or what a note speaks of stays. */
   const isOff = useMemo(() => {
     const kept = new Set(callouts.map(({ ref }) => ref))
     return (marker: Marker) => {
       const layer = layerOf(marker)
-      const forms = "forms" in marker ? marker.forms : undefined
-      const its = !!chosen && (forms ?? [marker.object]).includes(chosen)
-      const open = "patrol" in marker ? patrols || (by != null && its) : its
-      return !!layer && hidden.has(layer) && !open && !kept.has(marker.ref)
+      const off = !!layer && hidden.has(layer) && !kept.has(marker.ref)
+      const its = !!chosen && (marker.forms ?? [marker.object]).includes(chosen)
+      const patrol = "patrol" in marker ? (marker as Standing).patrol : null
+      if (!patrol) return off && !its
+      // One the reader looks at in its pits is not on its way as well before it sets out.
+      if (its && !patrols && (age ?? 0) < patrol.seconds) return true
+      return off && !patrols && !(by != null && its)
     }
-  }, [callouts, hidden, chosen, patrols, by])
+  }, [callouts, hidden, chosen, patrols, by, age])
 
-  const standings = useMemo(() => coming.filter((standing) => !isOff(standing)), [coming, isOff])
+  /** The random monsters that come later to a pit something else holds, while everything shows at once. */
+  const later = useMemo(() => (by == null ? laterAt(content, coming, age) : []), [content, coming, age, by])
+  const standings = useMemo(() => [...coming, ...later].filter((standing) => !isOff(standing)), [coming, later, isOff])
 
   /** What has yet to come, but not what a note speaks of, even when it is about to come. */
   const waiting = useMemo(() => {
@@ -157,8 +179,11 @@ export function useScene({
     return [...now.flatMap((marker) => standingOf(marker, coming)), ...coming.filter(({ patrol }) => patrol)]
   }, [places, waiting, coming])
   const drawn = useMemo(
-    () => there.filter((marker) => !isOff(marker) && (view !== "lanes" || marker.object.category === "STRUCTURE")),
-    [there, isOff, view],
+    () =>
+      [...there, ...later].filter(
+        (marker) => !isOff(marker) && (view !== "lanes" || marker.object.category === "STRUCTURE"),
+      ),
+    [there, later, isOff, view],
   )
   const counts = useMemo(() => {
     const each = new Map([...there, ...all].map((marker) => [marker.ref, marker]))

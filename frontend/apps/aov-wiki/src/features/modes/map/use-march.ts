@@ -12,7 +12,7 @@ const SHIFT = 1400
 /** Between two pictures of the walking soldiers, in milliseconds: they are small, so half the screen's rate will do. */
 const BEAT = 1000 / 31
 /** From this speed of the clock on a wave would only flash by, so each stands where it fights. */
-const BLUR = 60
+export const BLUR = 60
 
 /** A time with soldiers on every lane, for a map that shows everything at once and no time in particular. */
 const SAMPLE = 70

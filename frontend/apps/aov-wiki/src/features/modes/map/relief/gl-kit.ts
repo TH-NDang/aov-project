@@ -11,6 +11,11 @@ export interface StandingFigure {
   shown: number
 }
 
+/** One on its way over the map, and which way it looks, in degrees from facing the reader. */
+export interface WalkingFigure extends StandingFigure {
+  turn: number
+}
+
 export interface ReliefRenderer {
   /** How far the ground runs past the map, in percent of it; what is laid over it covers that too. */
   margin: number
@@ -20,6 +25,8 @@ export interface ReliefRenderer {
   light: (picture: HTMLCanvasElement | null) => void
   /** Puts the big monsters of a time of the match in their places; the next drawing shows them. */
   stand: (figures: readonly StandingFigure[]) => void
+  /** Puts the big monster that walks the map where it is by now, or takes it off. */
+  walk: (figure: WalkingFigure | null) => void
   /**
    * How much of each building and jungle monster is left, from 0 to 1, by its place; what is not named stands. The
    * towers among `ruins` leave rubble.

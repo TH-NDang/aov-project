@@ -1,5 +1,5 @@
 import { refOf, type MapContent, type MapReliefFigure } from "@aov/ui/lib/battle-map"
-import { buildProgram, pictureTexture, type StandingFigure } from "./gl-kit"
+import { buildProgram, pictureTexture, type StandingFigure, type WalkingFigure } from "./gl-kit"
 import { giantOf } from "./model/cast"
 import { along, eyeOf, type Matrix } from "./relief-view"
 
@@ -30,6 +30,8 @@ interface Placed {
   x: number
   y: number
   shown: number
+  /** Which way one on its way looks, in degrees from facing the reader. */
+  turn?: number
   /** The place of the map it belongs to, for what stays in one. */
   ref?: string
 }
@@ -82,10 +84,16 @@ export function createFigures(
   let still = settled(content, figures)
   for (const { figure } of still) void load(figure)
   let standing: Placed[] = []
+  let walking: Placed[] = []
+  const asPlaced = ({ code, ...at }: StandingFigure): Placed[] => {
+    const figure = figures.find(({ objectCode }) => objectCode === code)
+    if (figure) void load(figure)
+    return figure ? [{ figure, ...at }] : []
+  }
 
   return {
     headAt(x: number, y: number) {
-      const heads = [...still, ...standing].map(({ figure, ...at }) => {
+      const heads = [...still, ...standing, ...walking].map(({ figure, ...at }) => {
         const picture = pictureOf(figure)
         const here = Math.hypot(at.x - x, at.y - y) < 0.5
         return here && picture ? figure.footY * figure.width * picture.tall : 0
@@ -93,11 +101,10 @@ export function createFigures(
       return Math.max(0, ...heads)
     },
     stand(next: readonly StandingFigure[]) {
-      standing = next.flatMap(({ code, ...at }) => {
-        const figure = figures.find(({ objectCode }) => objectCode === code)
-        return figure ? [{ figure, ...at }] : []
-      })
-      for (const { figure } of standing) void load(figure)
+      standing = next.flatMap(asPlaced)
+    },
+    walk(next: WalkingFigure | null) {
+      walking = next ? asPlaced(next) : []
     },
     /** How much of the towers and the monsters of the jungle is left, by their places. */
     thin(left: ReadonlyMap<string, number>) {
@@ -108,7 +115,7 @@ export function createFigures(
       const right = along(view, 0)
       const up = along(view, 4)
       const far = ({ x, y }: Placed) => Math.hypot(x - eye[0], y - eye[1])
-      const drawn = [...still, ...standing].sort((a, b) => far(b) - far(a))
+      const drawn = [...still, ...standing, ...walking].sort((a, b) => far(b) - far(a))
       gl.useProgram(program)
       gl.bindVertexArray(nothing)
       gl.depthMask(false)
@@ -116,10 +123,13 @@ export function createFigures(
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
       gl.activeTexture(gl.TEXTURE0 + UNIT)
       gl.uniform1i(pictureAt, UNIT)
-      for (const { figure, x, y, shown } of drawn) {
+      for (const { figure, x, y, shown, turn } of drawn) {
         const picture = pictureOf(figure)
         if (!picture || shown <= 0) continue
         const { width, footX, footY } = figure
+        // The pictures look to the left, so one that walks to the right of the screen is drawn the other way round.
+        const ahead = turn == null ? 0 : ((turn + 90) * Math.PI) / 180
+        const mirrored = turn != null && Math.cos(ahead) * right[0] + Math.sin(ahead) * right[1] > 0 ? -1 : 1
         const foot = [x, y, heightAt(x, y)] as const
         const seen = (row: number, [px, py, pz]: readonly number[]) =>
           view[row]! * px! + view[row + 1]! * py! + view[row + 2]! * pz! + view[row + 3]!
@@ -127,7 +137,7 @@ export function createFigures(
         const front = foot.map((at, axis) => at + (eye[axis]! - at) * nearer)
         const depth = seen(8, front) / seen(12, front)
         const corners = [0, 1, 2, 3].flatMap((corner) => {
-          const across = ((corner & 1) - footX) * width
+          const across = ((corner & 1) - footX) * width * mirrored
           const above = (footY - (corner >> 1)) * width * picture.tall
           const point = foot.map((at, axis) => at + right[axis]! * across + up[axis]! * above)
           const w = seen(12, point)

@@ -7,13 +7,13 @@ import {
   type MapArea,
   type MapContent,
   type MapLane,
-  type MapPoint,
   type PlacedCallout,
   type TerrainKind,
 } from "@aov/ui/lib/battle-map"
 import type { SettledGround } from "@aov/ui/lib/map-grounds"
+import type { PatrolWay } from "@aov/ui/lib/map-patrol"
 import type { LitWay } from "@aov/ui/lib/map-roles"
-import { arrowHeads } from "./relief/relief-light"
+import { arrowHeads, gatesOf } from "./relief/relief-light"
 import "./map-ground.css"
 
 /** No notes to ring. */
@@ -85,7 +85,7 @@ export function MapGround({
   /** The ways of the open role from its base. */
   ways?: readonly LitWay[]
   /** The way a monster walks up and down. */
-  route?: readonly MapPoint[] | null
+  route?: PatrolWay | null
   /** Draws that way quietly, for a monster that is not on it at the time shown. */
   faintRoute?: boolean
   /** The lanes and areas drawn with their edges. */
@@ -175,7 +175,15 @@ export function MapGround({
       ))}
       {route && (
         <g className="wiki-map-route" data-faint={faintRoute || undefined}>
-          <path d={pathOf(route)} strokeDasharray="1.9 1.7" />
+          {route.leaps.map(({ from, to }, index) => (
+            <path key={index} className="wiki-map-leap" d={pathOf([from, to])} />
+          ))}
+          {gatesOf(route).map(({ x, y, wide }, index) => (
+            <circle key={index} className="wiki-map-gate" cx={x} cy={y} r={wide * 0.66} />
+          ))}
+          {route.stretches.map((stretch, index) => (
+            <path key={index} d={pathOf(stretch)} strokeDasharray="1.9 1.7" />
+          ))}
           {arrowHeads(route).map((head, index) => (
             <path key={index} d={pathOf(head)} />
           ))}

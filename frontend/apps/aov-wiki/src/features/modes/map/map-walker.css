@@ -1,0 +1,74 @@
+/*
+ * What goes with a monster on patrol (map-walker.tsx). Everything here starts at the board's top left corner and is
+ * moved to its place by a transform, like the markers of map-board.css; use-patrol.ts says where that is.
+ */
+.wiki-map-walker-gate,
+.wiki-map-walker-spark,
+.wiki-map-walker-name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+/* The size is on the light inside: it would move the place of the element itself. */
+:is(.wiki-map-walker-gate, .wiki-map-walker-spark)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  scale: var(--grown, 1);
+}
+/* A gate lies on the ground, so it is seen from the side. */
+.wiki-map-walker-gate {
+  z-index: 1;
+  width: calc(var(--marker) * 2.6);
+  height: calc(var(--marker) * 1.6);
+  opacity: 0;
+  translate: -50% -50%;
+}
+.wiki-map-walker-gate::before {
+  background: radial-gradient(closest-side, #fff 6%, #c79bff 34%, rgb(140 78 255 / 0.55) 62%, transparent);
+}
+.wiki-map-walker-spark {
+  z-index: 3;
+  width: calc(var(--marker) * 1.7);
+  height: calc(var(--marker) * 1.7);
+  opacity: 0;
+  translate: -50% -50%;
+}
+.wiki-map-walker-spark::before {
+  background: radial-gradient(
+    closest-side,
+    rgb(243 232 255 / 0.95),
+    rgb(178 120 255 / 0.7) 30%,
+    rgb(122 62 245 / 0.28) 62%,
+    transparent
+  );
+}
+.wiki-map-walker-name {
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  z-index: 3;
+  width: max-content;
+  padding: 1px 6px;
+  border-radius: 4px;
+  /* It comes past other names, so it covers them. */
+  background: rgb(11 15 18 / 0.82);
+  color: var(--aov-text);
+  translate: -50% calc(-100% - var(--marker) * 0.7);
+}
+.wiki-map-walker-name[data-dim] {
+  opacity: 0.18;
+}
+.wiki-map-walker-name[data-note] {
+  z-index: 4;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--wiki-edge-bright) 70%, transparent);
+  border-radius: var(--aov-radius-control);
+  background: color-mix(in srgb, var(--aov-wiki-bar) 88%, transparent);
+}
+/* On a phone the icon says it, as it does for the other big monsters. */
+@media (max-width: 899.98px) {
+  .wiki-map-walker-name:not([data-note]) {
+    display: none;
+  }
+}
