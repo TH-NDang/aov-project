@@ -84,6 +84,15 @@ export function PublicDrawer({
     () => props.onOpenChange?.(false),
     compact && historyEntry && !(nested && hosted),
   )
+  // The library lets presses through to the page beside a drawer that is not modal only when its own trigger opened it.
+  const through = props.open === true && props.modal === false
+  useEffect(() => {
+    if (!through) return
+    const frame = requestAnimationFrame(() => {
+      document.body.style.pointerEvents = "auto"
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [through])
   if (nested && hosted)
     return (
       <SheetPageRootProvider open={props.open} defaultOpen={props.defaultOpen} onOpenChange={props.onOpenChange}>
