@@ -25,6 +25,14 @@ test("every market has its app stores, top-up, support, news, social accounts an
       assert.ok(OFFICIAL_LINKS[market][need]?.length, `${market} ${need}`)
 })
 
+test("a market lists an address once under each need", () => {
+  for (const market of LINK_MARKETS)
+    for (const [need, links] of Object.entries(OFFICIAL_LINKS[market])) {
+      const urls = links.map(({ url }) => url.toLowerCase().replace(/\/$/, ""))
+      assert.equal(new Set(urls).size, urls.length, `${market} ${need}`)
+    }
+})
+
 test("each page is listed over https, with a name in both languages", () => {
   for (const { url, name } of allListedLinks()) {
     assert.equal(new URL(url).protocol, "https:", url)
