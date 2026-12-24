@@ -11,6 +11,7 @@ import com.wikiaov.gamemode.internal.domain.MapGuideContent.Relief;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.ReliefFigure;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Section;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Spot;
+import com.wikiaov.gamemode.internal.domain.MapGuideContent.Step;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.TempoMoment;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Terrain;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Timing;
@@ -265,7 +266,25 @@ public final class MapGuideContentRules {
         if (patrol.path().size() < 2) {
             checks.fail(path + ".path", "REQUIRED", "A way needs at least two points.");
         }
-        points(checks, path + ".path", patrol.path(), MAX_PATROL_POINTS);
+        steps(checks, path + ".path", patrol.path());
+    }
+
+    /** The way of a patrol: walked from point to point, or leapt where a point says so, but walked somewhere. */
+    private static void steps(ContentChecks checks, String path, List<Step> steps) {
+        points(checks, path, steps.stream().map(step -> step == null ? null : new Point(step.x(), step.y())).toList(),
+                MAX_PATROL_POINTS);
+        boolean walks = false;
+        for (int i = 0; i < steps.size(); i++) {
+            var step = steps.get(i);
+            boolean leaps = step != null && Boolean.TRUE.equals(step.leap());
+            if (i == 0 && leaps) {
+                checks.fail(path + "[0].leap", "NOT_ALLOWED", "The way starts here, so nothing leaps to it.");
+            }
+            walks |= i > 0 && !leaps;
+        }
+        if (steps.size() > 1 && !walks) {
+            checks.fail(path, "REQUIRED", "The monster must walk between two points at least.");
+        }
     }
 
     /** Places of one object: a stable key for each when there are several, so references can name one of them. */

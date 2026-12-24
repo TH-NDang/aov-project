@@ -14,6 +14,7 @@ import com.wikiaov.gamemode.internal.domain.MapGuideContent.ReliefFigure;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.ReliefPicture;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Section;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Spot;
+import com.wikiaov.gamemode.internal.domain.MapGuideContent.Step;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.TempoMoment;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Terrain;
 import com.wikiaov.gamemode.internal.domain.MapGuideContent.Timing;
@@ -260,13 +261,25 @@ class MapGuideContentRulesTest {
 
     @Test
     void aFamilyHeadMayWalkAWayWithTwoPointsOrMore() {
-        var way = List.of(new Point(5.0, 6.0), new Point(50.0, 50.0));
+        var way = List.of(new Step(5.0, 6.0, null), new Step(50.0, 50.0, null));
         assertThat(errors(walking("boss", null, new Patrol(1200, "Đi tuần sông", way)))).isEmpty();
-        assertThat(errors(walking("boss", null, new Patrol(null, null, List.of(new Point(5.0, 106.0))))))
+        assertThat(errors(walking("boss", null, new Patrol(null, null, List.of(new Step(5.0, 106.0, null))))))
                 .containsExactlyInAnyOrder("objects[2].patrol.seconds REQUIRED", "objects[2].patrol.path REQUIRED",
                         "objects[2].patrol.path[0].y OUT_OF_RANGE");
         assertThat(errors(walking("boss", "caesar", new Patrol(1200, null, way))))
                 .containsExactly("objects[2].patrol NOT_ALLOWED");
+    }
+
+    @Test
+    void aPatrolMayLeapButNotToItsStartAndNotAllTheWay() {
+        var rift = new Step(5.0, 5.0, null);
+        var gate = new Step(17.0, 18.0, true);
+        var end = new Step(38.0, 41.0, null);
+        assertThat(errors(walking("boss", null, new Patrol(1200, null, List.of(rift, gate, end))))).isEmpty();
+        assertThat(errors(walking("boss", null, new Patrol(1200, null, List.of(gate, end)))))
+                .containsExactly("objects[2].patrol.path[0].leap NOT_ALLOWED");
+        assertThat(errors(walking("boss", null, new Patrol(1200, null, List.of(rift, gate)))))
+                .containsExactly("objects[2].patrol.path REQUIRED");
     }
 
     private static MapGuideContent walking(String code, String family, Patrol patrol) {

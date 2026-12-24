@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { Route, Trash2 } from "lucide-react"
-import type { MapContent, MapObject, MapPatrol } from "@aov/ui/lib/battle-map"
+import type { MapContent, MapObject, MapPatrol, PatrolStep } from "@aov/ui/lib/battle-map"
 import { Button } from "@aov/ui/components/button"
+import { Checkbox } from "@aov/ui/components/checkbox"
 import { MapCanvas } from "./map-canvas"
 import { TimingFields } from "./map-object-texts"
 
@@ -31,6 +32,8 @@ export function ObjectPatrol({
         <Route /> Thêm đường đi tuần
       </Button>
     )
+  /** Nothing leaps to the start, whatever point it was before. */
+  const started = ([first, ...rest]: PatrolStep[]) => (first ? [{ x: first.x, y: first.y }, ...rest] : [])
   const update = (changes: Partial<MapPatrol>) => onChange({ ...object, patrol: { ...patrol, ...changes } })
   const { path } = patrol
   return (
@@ -49,7 +52,9 @@ export function ObjectPatrol({
           points={path.map((row, index) => ({ ...row, id: String(index), mark: String(index + 1) }))}
           selected={point == null ? null : String(point)}
           onSelect={(id) => setPoint(Number(id))}
-          onMove={(id, next) => update({ path: path.map((row, index) => (index === Number(id) ? next : row)) })}
+          onMove={(id, next) =>
+            update({ path: path.map((row, index) => (index === Number(id) ? { ...row, x: next.x, y: next.y } : row)) })
+          }
           onAdd={(next) => {
             update({ path: [...path, next] })
             setPoint(path.length)
@@ -59,6 +64,21 @@ export function ObjectPatrol({
           <p className={`type-body ${path.length < 2 ? "text-(--aov-warning)" : ""}`}>
             {path.length < 2 ? "Chạm vào bản đồ để vẽ, cần ít nhất 2 điểm." : `${path.length} điểm trên đường đi`}
           </p>
+          {!!point && path[point] && (
+            <label className="type-body flex items-center gap-2">
+              <Checkbox
+                checked={!!path[point].leap}
+                onCheckedChange={(leap) =>
+                  update({
+                    path: path.map((row, index) =>
+                      index === point ? { x: row.x, y: row.y, ...(leap && { leap: true }) } : row,
+                    ),
+                  })
+                }
+              />
+              Nhảy tới điểm {point + 1} qua cổng, không đi bộ
+            </label>
+          )}
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
@@ -66,7 +86,7 @@ export function ObjectPatrol({
               variant="outline"
               disabled={point == null}
               onClick={() => {
-                update({ path: path.filter((_, index) => index !== point) })
+                update({ path: started(path.filter((_, index) => index !== point)) })
                 setPoint(null)
               }}
             >

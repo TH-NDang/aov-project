@@ -113,12 +113,24 @@ public record MapGuideContent(
     public record Patrol(
             Integer seconds,
             String note,
-            List<Point> path
+            List<Step> path
     ) {
 
         public Patrol {
             path = copy(path);
         }
+    }
+
+    /**
+     * A point of a patrol's way.
+     *
+     * @param leap true when the monster comes here from the point before through a gate, without walking
+     */
+    public record Step(
+            Double x,
+            Double y,
+            Boolean leap
+    ) {
     }
 
     public record Section(
