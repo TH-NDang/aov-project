@@ -54,6 +54,8 @@ export interface MapObject {
   glyph?: Glyph | null
   iconAssetId?: string | null
   pictureAssetId?: string | null
+  /** The picture of the red side's, for what looks different on each side; the other one is then the blue side's. */
+  redPictureAssetId?: string | null
   family?: string | null
   tags: string[]
   summary?: string | null
@@ -67,6 +69,16 @@ export interface MapObject {
   /** On the head of a family: from some time on these monsters leave their places and walk the map. */
   patrol?: MapPatrol | null
 }
+/** The pictures of an object to show for a side: its own, or both where the side is not known or not given one. */
+export function picturesOf(
+  object: Pick<MapObject, "pictureAssetId" | "redPictureAssetId">,
+  side?: Side | null,
+): string[] {
+  const { pictureAssetId: blue, redPictureAssetId: red } = object
+  const its = side === "RED" ? [red ?? blue] : side === "BLUE" ? [blue ?? red] : [blue, red]
+  return its.filter((id) => id != null)
+}
+
 /** The way a monster walks up and down from a time of the match on. */
 export interface MapPatrol {
   seconds: number

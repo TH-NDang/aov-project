@@ -102,7 +102,7 @@ class MapGuideContentRulesTest {
 
     @Test
     void positionsStayOnTheMapAndTimingsNeedAValueOrAWording() {
-        var outside = new MapObject("tru-ngoai", "Trụ ngoài", "STRUCTURE", "TOWER", null, null, null,
+        var outside = new MapObject("tru-ngoai", "Trụ ngoài", "STRUCTURE", "TOWER", null, null, null, null,
                 List.of("Công trình"), null, new Timing(null, " "), new Timing(-1, null), new Timing(-1, null),
                 List.of(), null,
                 List.of(new Spot("xanh-rong", "BLUE", null, 101.0, 50.0), new Spot("do-rong", "RED", null, null, 3.0)),
@@ -117,7 +117,7 @@ class MapGuideContentRulesTest {
 
     @Test
     void everyPlaceOfAnObjectInSeveralPlacesHasItsOwnKeyAndAKnownSide() {
-        var tower = new MapObject("tru-giua", "Trụ giữa", "STRUCTURE", "TOWER", null, null, null, List.of(), null,
+        var tower = new MapObject("tru-giua", "Trụ giữa", "STRUCTURE", "TOWER", null, null, null, null, List.of(), null,
                 null, null, null, List.of(), null,
                 List.of(new Spot(null, "BLUE", null, 3.0, 56.7), new Spot("do-giua", "PURPLE", null, 68.2, 29.5),
                         new Spot("do-giua", "RED", null, 97.0, 43.3)),
@@ -159,7 +159,7 @@ class MapGuideContentRulesTest {
     @Test
     void rejectsUnknownCategoriesGlyphsAndLaneGlyphs() {
         var base = map();
-        var odd = new MapObject("ho", "Hồ", "WATER", "LAKE", null, null, null, List.of(), null, null, null,
+        var odd = new MapObject("ho", "Hồ", "WATER", "LAKE", null, null, null, null, List.of(), null, null, null,
                 null, List.of(), null, List.of(new Spot(null, null, null, 50.0, 50.0)), null);
         var lane = new Lane("duong-giua", "Đường giữa", "ROAD", null, List.of("Not A Code"), List.of(), List.of());
         var content = new MapGuideContent(base.name(), null, null, null, List.of(odd), null, List.of(lane), null,
@@ -183,16 +183,17 @@ class MapGuideContentRulesTest {
         var background = UUID.randomUUID();
         var icon = UUID.randomUUID();
         var picture = UUID.randomUUID();
+        var redPicture = UUID.randomUUID();
         var base = map();
         var caesar = base.objects().getFirst();
         var drawn = new MapObject(caesar.code(), caesar.name(), caesar.category(), caesar.glyph(), icon, picture,
-                null, caesar.tags(), caesar.summary(), caesar.firstSpawn(), caesar.respawn(), caesar.leaves(),
+                redPicture, null, caesar.tags(), caesar.summary(), caesar.firstSpawn(), caesar.respawn(), caesar.leaves(),
                 caesar.sections(),
                 caesar.change(), caesar.positions(), null);
         var content = new MapGuideContent(base.name(), null, null, background, List.of(drawn), null, null, null,
                 null, null, null);
 
-        assertThat(MapGuideContentRules.assets(content)).containsExactly(background, icon, picture);
+        assertThat(MapGuideContentRules.assets(content)).containsExactly(background, icon, picture, redPicture);
         assertThat(MapGuideContentRules.icons(content)).containsExactly(icon);
     }
 
@@ -283,7 +284,7 @@ class MapGuideContentRulesTest {
     }
 
     private static MapGuideContent walking(String code, String family, Patrol patrol) {
-        return with(map(), List.of(new MapObject(code, code, "EPIC", null, null, null, family, List.of(), null, null,
+        return with(map(), List.of(new MapObject(code, code, "EPIC", null, null, null, null, family, List.of(), null, null,
                 null, null, List.of(), null, List.of(), patrol)));
     }
 
@@ -294,7 +295,7 @@ class MapGuideContentRulesTest {
     }
 
     private static MapGuideContent map() {
-        var caesar = new MapObject("caesar", "Caesar", "EPIC", "CAESAR", null, null, null,
+        var caesar = new MapObject("caesar", "Caesar", "EPIC", "CAESAR", null, null, null, null,
                 List.of("Quái to", "Đẩy đường"), "Gọi Caesar tiên phong", new Timing(120, "Phút thứ 2"),
                 new Timing(180, "3 phút"), new Timing(840, "Phút thứ 14"),
                 List.of(new Section("Lợi ích hạ", "- Caesar tiên phong có năng lực đẩy đường rất mạnh.")),
@@ -348,7 +349,7 @@ class MapGuideContentRulesTest {
     }
 
     private static MapObject object(String code, String family, List<Spot> positions) {
-        return new MapObject(code, code, "EPIC", null, null, null, family, List.of(), null, null, null, null, List.of(),
+        return new MapObject(code, code, "EPIC", null, null, null, null, family, List.of(), null, null, null, null, List.of(),
                 null, positions, null);
     }
 

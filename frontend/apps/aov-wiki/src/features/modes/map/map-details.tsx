@@ -8,6 +8,7 @@ import {
   isRandom,
   objectsIn,
   PATROL,
+  picturesOf,
   refOf,
   SIDE_NAMES,
   spawnClock,
@@ -109,7 +110,7 @@ function ObjectDetails({
   action: ReactNode
 }) {
   const text = useWikiText()
-  const picture = object.pictureAssetId ? images[object.pictureAssetId] : undefined
+  const pictures = picturesOf(object, spot?.side).flatMap((id) => images[id] ?? [])
   const first = timeParts(timingText(object.firstSpawn))
   const again = timeParts(timingText(object.respawn))
   const away = timeParts(timingText(object.leaves))
@@ -173,15 +174,17 @@ function ObjectDetails({
         name={object.name}
         line={object.summary ?? (tags.join(", ") || null)}
         tools={tools}
-        credit={picture && <WikiImageCredit sources={picture.credits} />}
+        credit={pictures[0] && <WikiImageCredit sources={pictures.flatMap(({ credits }) => credits)} />}
       />
       {!many && forms}
       <Body>
         {many && forms}
         <Facts facts={facts} />
-        {picture && (
-          <figure className="wiki-map-picture">
-            <WikiImage src={picture.url} alt="" frameWidth={480} />
+        {pictures.length > 0 && (
+          <figure className="wiki-map-picture" data-sides={pictures.length > 1 || undefined}>
+            {pictures.map(({ url }) => (
+              <WikiImage key={url} src={url} alt="" frameWidth={480} />
+            ))}
           </figure>
         )}
         {action}

@@ -145,6 +145,15 @@ export function MapObjectsSection({ content, saved, setContent, image, upload }:
                 }
                 onClear={() => update({ ...object, pictureAssetId: null })}
               />
+              <PictureField
+                title="Ảnh của phe đỏ"
+                hint="Khi hai phe khác nhau. Ảnh minh họa khi đó là của phe xanh."
+                src={image(object.redPictureAssetId)}
+                onFile={async (file) =>
+                  update({ ...object, redPictureAssetId: await upload(file, "GAME_MODE_ART", object.code) })
+                }
+                onClear={() => update({ ...object, redPictureAssetId: null })}
+              />
             </div>
             <div className="grid gap-1">
               <span className="type-label">Ký hiệu khi chưa có biểu tượng</span>

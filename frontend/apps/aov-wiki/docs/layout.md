@@ -580,7 +580,8 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     hết màn hình (`use-sheet-size.ts`).
   - Trong thẻ: các ô số liệu, ảnh, rồi nội dung chia thành ý ngắn, phần dài phía sau gập lại (`map-sections.tsx`).
   - Lính đang đi cũng bấm được, thẻ mở đúng loại lính đó.
-  - Ảnh minh họa nằm trong khung 2:1, không có chữ nằm trên ảnh; nguồn ảnh là nút ⓘ cạnh nút chép liên kết.
+  - Ảnh minh họa giữ nguyên khung 16:9, không có chữ nằm trên ảnh; trụ và nhà của phe nào hiện ảnh phe đó, vật thể không rõ phe hiện
+    hai ảnh cạnh nhau; nguồn ảnh là nút ⓘ cạnh nút chép liên kết.
   - Nơi đang chọn nằm ở `?at=` (mã vật thể, khu vực, đường, hoặc `mã.key`), mốc đang mở ở `?t=` (giây). Liên kết cũ có
     `?tab=` và `?lane=` được đổi sang hai tham số này.
   - Vàng chỉ dành cho nơi đang chọn. Chú thích của mốc khoanh chính ký hiệu nó nói tới (`placeCallouts`), tên các nơi tránh nhau

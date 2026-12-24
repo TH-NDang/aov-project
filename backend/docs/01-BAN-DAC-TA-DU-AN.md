@@ -2690,7 +2690,8 @@ thể hiện gì, tệp gốc trong bộ thu thập, màn hình Bách khoa đã 
 Phạm vi theo yêu cầu ngày 27/11/2026: chép màn “Bách khoa chiến trường” trong game (tab Bản đồ, Đường, Nhịp điệu)
 thành dữ liệu để Wiki vẽ bản đồ tương tác. Wiki tự vẽ bản đồ sơ đồ và ký hiệu cho từng vật thể; Admin có thể gắn ảnh
 nền (`backgroundAssetId`), icon thay ký hiệu (`iconAssetId`, asset `MAP_ICON` hoặc `OTHER`) và ảnh nơi đặt vật thể
-(`pictureAssetId`, asset `GAME_MODE_ART` hoặc `OTHER`). Mỗi chế độ có tối đa một bản đồ, theo luồng
+(`pictureAssetId`, asset `GAME_MODE_ART` hoặc `OTHER`). Hai phe khác hình thì ảnh của phe đỏ nằm ở `redPictureAssetId` (tùy chọn,
+24/12/2026), cùng loại asset, và `pictureAssetId` là ảnh của phe xanh. Mỗi chế độ có tối đa một bản đồ, theo luồng
 nháp/xuất bản như cẩm nang (revision riêng, không phụ thuộc `guideKind`).
 
 Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời điểm, gồm:

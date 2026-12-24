@@ -60,6 +60,8 @@ public record MapGuideContent(
      * @param glyph     the drawn symbol of the object, see the content rules
      * @param iconAssetId    optional uploaded icon shown instead of the drawn symbol
      * @param pictureAssetId optional picture of the place, shown in the object's details
+     * @param redPictureAssetId optional picture of the red side's, for what looks different on each side; the other
+     *                  picture is then the blue side's
      * @param family    code of the object this one is a form of (the dark Caesar of Caesar); forms have no marker of
      *                  their own and are shown with their family head
      * @param tags      the game's labels, such as the big monster or vision tags
@@ -75,6 +77,7 @@ public record MapGuideContent(
             String glyph,
             UUID iconAssetId,
             UUID pictureAssetId,
+            UUID redPictureAssetId,
             String family,
             List<String> tags,
             String summary,

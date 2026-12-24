@@ -154,11 +154,12 @@ public final class MapGuideContentRules {
         return ids;
     }
 
-    /** Pictures of the places of objects. */
+    /** Pictures of the places of objects, those of either side. */
     public static Set<UUID> pictures(MapGuideContent content) {
         var ids = new LinkedHashSet<UUID>();
-        content.objects().stream().filter(o -> o != null && o.pictureAssetId() != null)
-                .forEach(o -> ids.add(o.pictureAssetId()));
+        content.objects().stream().filter(Objects::nonNull)
+                .flatMap(o -> Stream.of(o.pictureAssetId(), o.redPictureAssetId()).filter(Objects::nonNull))
+                .forEach(ids::add);
         return ids;
     }
 

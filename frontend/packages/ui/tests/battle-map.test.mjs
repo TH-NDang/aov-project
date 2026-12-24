@@ -17,6 +17,7 @@ import {
   objectiveIcons,
   objectsIn,
   patrolForms,
+  picturesOf,
   placeCallouts,
   railAt,
   railTime,
@@ -475,4 +476,17 @@ test("the forms that go on patrol are the latest a family has by then", () => {
   assert.ok(forms("caesar-bao-chua").length > 1)
   assert.deepEqual(forms("king-kong"), forms("caesar-bao-chua"))
   assert.deepEqual(forms("caesar"), [])
+})
+
+test("a tower shows the picture of its own side, a soldier of either side shows both", () => {
+  const object = { pictureAssetId: "blue", redPictureAssetId: "red" }
+  assert.deepEqual(picturesOf(object, "RED"), ["red"])
+  assert.deepEqual(picturesOf(object, "BLUE"), ["blue"])
+  assert.deepEqual(picturesOf(object), ["blue", "red"])
+})
+
+test("an object with one picture shows it for either side", () => {
+  assert.deepEqual(picturesOf({ pictureAssetId: "one" }, "RED"), ["one"])
+  assert.deepEqual(picturesOf({ pictureAssetId: "one" }), ["one"])
+  assert.deepEqual(picturesOf({}, "BLUE"), [])
 })

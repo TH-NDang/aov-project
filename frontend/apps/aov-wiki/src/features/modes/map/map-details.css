@@ -40,13 +40,18 @@
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
-/* The picture of the game, a little lower than it was taken so the text begins sooner. */
+/* The whole picture of the game, or the blue side's and the red side's next to each other. */
 .wiki-map-picture {
   overflow: hidden;
   margin: 0;
   border-radius: 8px;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 16 / 9;
   background: var(--aov-raised);
+}
+.wiki-map-picture[data-sides] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
 }
 .wiki-map-picture img {
   display: block;

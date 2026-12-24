@@ -210,6 +210,9 @@ public class MapGuides {
                 if (object.pictureAssetId() != null) {
                     use(usages, object.pictureAssetId(), revision, "MAP_OBJECT_PICTURE", scope, object.name());
                 }
+                if (object.redPictureAssetId() != null) {
+                    use(usages, object.redPictureAssetId(), revision, "MAP_OBJECT_PICTURE", scope, object.name());
+                }
             }
         }
 
