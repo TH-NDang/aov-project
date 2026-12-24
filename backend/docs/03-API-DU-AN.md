@@ -581,10 +581,16 @@ Response có cấu trúc:
 Entry = {
   heroId, heroCode, heroName, heroHead?, skinKey, name, actualLocale?, rarityCode?,
   badge?: {code, name, actualLocale, icon?, group?}, portrait?, head?, art?,
-  acquisition?: {method: VOUCHER|EVENT|NOT_OPEN|OTHER, voucherPrice?},
-  release?: {releasedOn, datePrecision: DAY|MONTH|YEAR, sourceUrl?}
+  acquisition?: {method: VOUCHER|EVENT|NOT_OPEN|OTHER|NOT_RELEASED, voucherPrice?},
+  release?: {releasedOn, datePrecision: DAY|MONTH|YEAR, sourceUrl?},
+  markets?: {released: [region], notReleased: [region]}
 }
 ```
+
+`markets` ([ADR-072](adr/ADR-072-gia-va-trang-phuc-theo-khu-vuc.md)) là các thị trường đã có và chưa từng có trang phục,
+suy ra từ mốc cửa hàng đã duyệt mới nhất của từng thị trường và ngày ra mắt ở đó. Thị trường không nằm trong danh sách
+nào là chưa ai kiểm tra; không có thị trường nào được ghi thì không có trường này. Danh mục luôn gồm cả trang phục mà
+`region` chưa có, để Wiki gắn nhãn và lọc.
 
 `badge.group` là mã nhóm của nhãn (`SkinBadgeGroup.code`), null khi nhãn chưa vào nhóm. `groups` liệt kê các nhóm có nhãn
 đang dùng trong toàn bộ danh mục của context (không cắt theo trang hay bộ lọc), tên chọn locale như tên nhãn, thiếu tên
@@ -3126,10 +3132,15 @@ DELETE /api/wiki/v1/admin/heroes/{heroId}/shop/skins/{skinKey}/{capturedOn}?regi
 {
   "region": "VN",
   "at": "2026-09-20",
-  "price": { "availability": "ON_SALE", "goldPrice": 13888, "voucherPrice": 359, "capturedOn": "2026-09-16", "needsReview": false, "note": null },
-  "skins": [{ "skinKey": "airi-kiemono", "method": "VOUCHER", "voucherPrice": 799, "eventName": null, "capturedOn": "2026-09-16", "needsReview": false, "note": null }]
+  "price": { "availability": "ON_SALE", "goldPrice": 13888, "voucherPrice": 359, "capturedOn": "2026-09-16", "needsReview": false, "note": null, "sourceUrl": null },
+  "otherMarkets": [{ "region": "TW", "price": { "availability": "ON_SALE", "goldPrice": 13888, "voucherPrice": 390, "capturedOn": "2024-03-04", "sourceUrl": "https://moba.garena.tw/news/show/4584" } }],
+  "skins": [{ "skinKey": "airi-kiemono", "method": "VOUCHER", "voucherPrice": 799, "eventName": null, "capturedOn": "2026-09-16", "needsReview": false, "note": null, "sourceUrl": null }]
 }
 ```
+
+`otherMarkets` ([ADR-072](adr/ADR-072-gia-va-trang-phuc-theo-khu-vuc.md)) là giá của tướng ở các thị trường khác cùng ngày
+đó, mỗi nơi lấy mốc đã duyệt gần nhất của chính nó. Thị trường chưa có giá không có dòng; giá nơi khác không bao giờ thay cho
+`price` đang thiếu. `NOT_RELEASED` nghĩa là thị trường chưa từng có tướng hoặc trang phục đó.
 
 `GET /hero-prices?region=VN` công khai (10/12/2026): giá hôm nay của mọi tướng trong thị trường, cùng mốc mà bản đọc
 một tướng trả, để thư viện tướng hiện giá trong khung xem nhanh và xếp theo giá vàng hay quân huy. Trả `{region, at,
@@ -3152,7 +3163,7 @@ của chính tướng; tướng nhiều dạng theo id của dạng; `image` có
 xuất bản, chỉ ảnh `STATE` không có `untilPatchVariantId` và dùng được, theo thứ tự trong thư viện; vẻ ngoài còn một trạng
 thái bị bỏ. Không phân trang, không nhận tham số; tham số lạ trả 400.
 
-`price` là `null` khi chưa có thông tin. PUT giá nhận `availability` (bắt buộc), `goldPrice`, `voucherPrice`, `capturedOn` (mặc định hôm nay), `needsReview`, `note`. PUT trang phục nhận `method` (bắt buộc), `voucherPrice` (chỉ giữ khi `VOUCHER`), `eventName` (chỉ giữ khi `EVENT`), `capturedOn`, `needsReview`, `note`. Giá trị lạ trả 422, tướng hoặc trang phục không tồn tại trả 404.
+`price` là `null` khi chưa có thông tin. PUT giá nhận `availability` (bắt buộc), `goldPrice`, `voucherPrice` (bỏ cả hai khi `NOT_RELEASED`), `capturedOn` (mặc định hôm nay), `needsReview`, `note`, `sourceUrl`. PUT trang phục nhận `method` (bắt buộc), `voucherPrice` (chỉ giữ khi `VOUCHER`), `eventName` (chỉ giữ khi `EVENT`), `capturedOn`, `needsReview`, `note`, `sourceUrl`. `sourceUrl` phải là địa chỉ `http(s)`, sai trả 400. Giá trị lạ trả 422, tướng hoặc trang phục không tồn tại trả 404.
 
 ### Không gian ảnh và bản dịch bậc trang phục
 

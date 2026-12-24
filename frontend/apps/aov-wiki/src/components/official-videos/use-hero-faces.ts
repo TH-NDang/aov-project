@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useWikiContext } from "../../context/wiki-context"
 import { heroCatalogQuery } from "../../lib/hero-api"
 import { libraryHeroes } from "../../lib/hero-forms"
-import { resizedImageUrl } from "../../lib/sized-image"
+import { resizedImageUrl } from "@aov/ui/lib/sized-image"
 
 /** A hero a video names, as its card and the Shorts player draw it. */
 export interface HeroFace {

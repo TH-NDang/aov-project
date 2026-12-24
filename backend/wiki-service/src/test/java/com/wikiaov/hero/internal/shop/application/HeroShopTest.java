@@ -49,6 +49,7 @@ class HeroShopTest {
     HeroShopTest() {
         when(actors.require()).thenReturn(EDITOR);
         when(heroes.lockById(HERO)).thenReturn(Optional.of(new HeroIdentity()));
+        when(heroes.existsById(HERO)).thenReturn(true);
         when(prices.findById(any())).thenReturn(Optional.empty());
         when(prices.save(any())).thenAnswer(call -> call.getArgument(0));
     }
@@ -89,8 +90,39 @@ class HeroShopTest {
     }
 
     @Test
+    void aHeroShowsWhatOtherMarketsAskWithoutLendingTheirPrice() {
+        var unreviewed = price(HERO, "ID", DAY, 9999);
+        unreviewed.setNeedsReview(true);
+        var taiwan = price(HERO, "TW", DAY.minusDays(3), 20888);
+        taiwan.setNote("Launch price.");
+        taiwan.setSourceUrl("https://moba.garena.tw/news/show/1");
+        when(prices.findByHeroIdOrderByRegionCodeAscCapturedOnDesc(HERO)).thenReturn(List.of(unreviewed,
+                price(HERO, "TH", DAY.plusDays(1), 1), price(HERO, "TH", DAY.minusDays(1), 18888), taiwan));
+
+        var read = shop.published(HERO, "VN", null);
+
+        assertThat(read.price()).isNull();
+        assertThat(read.otherMarkets()).extracting(entry -> entry.region(), entry -> entry.price().goldPrice())
+                .containsExactly(tuple("TH", 18888), tuple("TW", 20888));
+        assertThat(read.otherMarkets().getLast().price().sourceUrl()).isEqualTo("https://moba.garena.tw/news/show/1");
+        assertThat(read.otherMarkets().getLast().price().note()).isNull();
+        assertThat(shop.published(HERO, "TW", null).price().goldPrice()).isEqualTo(20888);
+    }
+
+    @Test
+    void aMarketWithoutTheHeroKeepsNoPrice() {
+        var saved = shop.savePrice(HERO, "ID",
+                new SavePrice("NOT_RELEASED", 18888, 539, DAY, false, null, "https://example.com/heroes"));
+
+        assertThat(saved.availability()).isEqualTo(HeroAvailability.NOT_RELEASED);
+        assertThat(saved.goldPrice()).isNull();
+        assertThat(saved.voucherPrice()).isNull();
+        assertThat(saved.sourceUrl()).isEqualTo("https://example.com/heroes");
+    }
+
+    @Test
     void savingAPriceStepIsAudited() {
-        shop.savePrice(HERO, "VN", new SavePrice("ON_SALE", 18888, null, DAY, false, null));
+        shop.savePrice(HERO, "VN", new SavePrice("ON_SALE", 18888, null, DAY, false, null, null));
 
         assertThat(audited).singleElement().satisfies(entry -> {
             assertThat(entry.action()).isEqualTo("HERO_SHOP_PRICE_SAVED");
@@ -101,7 +133,7 @@ class HeroShopTest {
 
     @Test
     void savingAPriceStepLocksTheHeroBeforeReadingTheStep() {
-        shop.savePrice(HERO, "VN", new SavePrice("ON_SALE", 18888, null, DAY, false, null));
+        shop.savePrice(HERO, "VN", new SavePrice("ON_SALE", 18888, null, DAY, false, null, null));
 
         var order = inOrder(heroes, prices);
         order.verify(heroes).lockById(HERO);
@@ -118,7 +150,11 @@ class HeroShopTest {
     }
 
     private static HeroShopPriceRow price(UUID hero, LocalDate on, int gold) {
-        var row = new HeroShopPriceRow(hero, "VN", on);
+        return price(hero, "VN", on, gold);
+    }
+
+    private static HeroShopPriceRow price(UUID hero, String region, LocalDate on, int gold) {
+        var row = new HeroShopPriceRow(hero, region, on);
         row.setAvailability(HeroAvailability.ON_SALE);
         row.setGoldPrice(gold);
         return row;

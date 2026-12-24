@@ -48,7 +48,7 @@ mức yêu cầu riêng); làm sẵn các bản lúc tải lên và lưu trên R
   chúng. Worker kiểm tra lại sau khi ghi; version bị xóa giữa chừng thì nó tự xóa các bản vừa ghi.
 - **Theo dõi**: `GET /admin/storage/sized-copies` (tiến độ), nhóm `SIZED_COPIES` trong `GET /admin/storage/summary`;
   Admin hiện cả hai ở Hệ thống > Dung lượng.
-- **Wiki**: `VITE_IMAGE_RESIZE=copies` lấy bản thu nhỏ (`lib/sized-image.ts`, cùng danh sách bề rộng). Mặc định của
+- **Wiki**: `VITE_IMAGE_RESIZE=copies` lấy bản thu nhỏ (`@aov/ui/lib/sized-image`, cùng danh sách bề rộng). Mặc định của
   `images.yml` là `copies` từ khi mọi ảnh cũ đã có bản thu nhỏ; `cloudflare` chỉ còn để quay lại cách cũ nếu cần. Bản thu nhỏ chưa
   có thì `WikiImage` thử ảnh gốc một lần như trước.
 - **Backup**: `media-backup` bỏ qua bản thu nhỏ (`/assets/*/*/**`); sau khi khôi phục R2, xóa `copy_widths` để worker
@@ -64,4 +64,4 @@ mức yêu cầu riêng); làm sẵn các bản lúc tải lên và lưu trên R
 - Mỗi version tốn CPU một lần (vài trăm ms tới vài giây với ảnh lớn), bộ nhớ tối đa một ảnh giải mã (ảnh 40 triệu điểm
   ảnh khoảng 160 MB), trong giới hạn 1,5 GB của wiki-service.
 - Bản thu nhỏ là WebP chất lượng cố định; Cloudflare từng gửi AVIF cho trình duyệt hỗ trợ, nhẹ hơn một chút.
-- Stream và Admin vẫn tải ảnh gốc; có thể dùng cùng các bản này sau.
+- Admin vẫn tải ảnh gốc. Stream dùng các bản này cho logo và biểu tượng từ ADR-074 (`StoredPicture`).

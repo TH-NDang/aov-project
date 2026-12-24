@@ -1481,6 +1481,35 @@ class TournamentApiIntegrationTest {
                 .andExpect(jsonPath(row + ".due.result").value(1.0));
     }
 
+    @Test
+    void recordingAsksForTheArcanaOnlyOnceAGameHoldsArcanaABroadcastShowed() throws Exception {
+        var hidden = fixture();
+        var shown = fixture();
+        create("games", withFirstArcana(hidden.game(), ObservationStatus.NOT_SHOWN));
+        create("games", withFirstArcana(shown.game(), ObservationStatus.PARTIAL));
+        var row = "$[?(@.tournamentId == '%s')]";
+
+        mvc.perform(authorized(get(ADMIN + "/tournaments/recording"))).andExpect(status().isOk())
+                .andExpect(jsonPath(row.formatted(hidden.tournamentId()) + ".arcana").value(0.1))
+                .andExpect(jsonPath(row.formatted(hidden.tournamentId()) + ".due.arcana").value(0.0))
+                .andExpect(jsonPath(row.formatted(shown.tournamentId()) + ".arcana").value(0.1))
+                .andExpect(jsonPath(row.formatted(shown.tournamentId()) + ".due.arcana").value(1.0));
+    }
+
+    /** The game with the arcana of its first seat observed as `status`. */
+    private static Game withFirstArcana(Game base, ObservationStatus status) {
+        var blue = base.sides().get(0);
+        var first = blue.participants().get(0);
+        var participants = new ArrayList<>(blue.participants());
+        participants.set(0, new Participant(first.playerId(), first.lane(), first.hero(), first.spell(),
+                new Loadout<>(status, List.of(), null, null), first.enchantments(), first.equipmentSnapshots(),
+                first.equipmentEvents(), first.note(), first.spellObservedAtSeconds(), first.build(), first.stats()));
+        var sides = List.of(new GameSide(blue.side(), blue.teamId(), blue.bans(), participants), base.sides().get(1));
+        return new Game(base.seriesId(), base.number(), base.region(), base.locale(), base.seasonId(),
+                base.patchVariantId(), base.startedAt(), base.durationSeconds(), base.winner(), base.sourceUrl(),
+                base.sourceTimestampSeconds(), base.note(), sides, base.includeUnscoped());
+    }
+
     /** The seats with the player of the first `count` taken away. */
     private static List<Participant> withoutPlayers(List<Participant> seats, int count) {
         var out = new ArrayList<Participant>();

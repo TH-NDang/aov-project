@@ -45,14 +45,14 @@ export function CompetitionHead({
   /** The row of the main event and its parts, for one that has parts. */
   parts?: ReactNode
 }) {
-  const { text, languageTag } = useStreamLocale()
+  const { text, languageTag, eventName } = useStreamLocale()
   const compact = usePageLayout() === "compact"
   const { tournament, plan, circuit } = view.content
   const cover = tournament.coverUrl || circuit?.coverUrl
   const status = competitionStatus(view.content)
   const tier = codeName(TIER_NAMES, tournament.tier, text)
   // A phone has room for the short name, such as "AIC 2026", with the whole one under it, and Follow beside it.
-  const short = shortCompetitionName(view)
+  const short = eventName(shortCompetitionName(view))
   const brief = compact && short !== tournament.name
   // Without a pool written out, the prize lines tell it, the scores of matches counted by the matches of the plan. A sum
   // that is not settled yet, or leaves out an award paid to each player, says so.
@@ -92,16 +92,18 @@ export function CompetitionHead({
                       path: `/pages/${circuit.code}`,
                       shortName: circuit.shortName ?? undefined,
                     }}
-                    label={circuit.shortName || circuit.name}
+                    label={eventName(circuit.shortName || circuit.name)}
                     small
                   />
                 ) : (
-                  <b>{circuit.shortName || circuit.name}</b>
+                  <b>{eventName(circuit.shortName || circuit.name)}</b>
                 )}
               </p>
             )}
             <div className="tn-head-name">
-              <h1>{brief ? short : tournament.name}</h1>
+              <Tip label={tournament.name} cut>
+                <h1>{brief ? short : eventName(tournament.name)}</h1>
+              </Tip>
               {compact ? (
                 actions && <div className="tn-head-actions">{actions}</div>
               ) : (

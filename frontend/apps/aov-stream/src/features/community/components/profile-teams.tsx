@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
+import { StoredPicture } from "../../../components/stored-picture"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
@@ -36,7 +37,7 @@ export function ProfileTeams({ pageId, fallback }: { pageId: string; fallback?: 
       {query.data.map((team, index) => (
         <li key={`${team.teamPageId}:${index}`}>
           <Link to={`/pages/${team.teamCode}`}>
-            {team.teamAvatarUrl && <img src={team.teamAvatarUrl} alt="" />}
+            {team.teamAvatarUrl && <StoredPicture src={team.teamAvatarUrl} alt="" />}
             {team.teamName}
           </Link>
           <span>

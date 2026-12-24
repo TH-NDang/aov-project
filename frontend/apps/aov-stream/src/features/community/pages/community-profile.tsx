@@ -67,7 +67,7 @@ import { StreamHead } from "../../../components/stream-head"
 import { PageSkeleton } from "../../../components/page-skeleton"
 import "../components/community.css"
 import "../components/community-profile.css"
-import { FEED_PAGES_PATH, pageRoleOf, profileListPath } from "../../../lib/people-lists"
+import { CHANNELS_PATH, pageRoleOf, profileListPath } from "../../../lib/people-lists"
 import { ProfileChannel, useProfileChannel, withChannelPictures } from "../components/profile-channel"
 import { compactCount } from "../model/channel-model"
 
@@ -96,7 +96,7 @@ export function CommunityProfilePage() {
           <div className="hub-state">
             <h1>{text("Chưa mở được hồ sơ", "Profile could not be opened")}</h1>
             <p role="alert">{profile.error.message}</p>
-            <Link className="cp-button" to={FEED_PAGES_PATH}>
+            <Link className="cp-button" to={CHANNELS_PATH}>
               {text("Xem các trang", "See the pages")}
             </Link>
           </div>

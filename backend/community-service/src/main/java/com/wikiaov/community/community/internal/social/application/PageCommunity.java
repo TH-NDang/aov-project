@@ -29,6 +29,7 @@ import com.wikiaov.community.platform.CommunityActor;
 import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.platform.PlatformErrorCode;
 import com.wikiaov.community.tournament.CompetitionAssets;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -46,6 +47,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class PageCommunity {
+    /** How long a post of an official page stays above every other post of the feed. */
+    static final Duration OFFICIAL_FIRST = Duration.ofDays(1);
     private final PageAccess access;
     private final CommunityPostRepository posts;
     private final CommunityCommentRepository comments;
@@ -98,8 +101,10 @@ public class PageCommunity {
     }
 
     /**
-     * The public feed across published pages; anonymous readers never see their own likes. {@code about} keeps what
-     * others wrote about one subject: the posts that name it, except those of the page speaking for it.
+     * The public feed across published pages and members; anonymous readers never see their own likes. A post an official
+     * page wrote within {@link #OFFICIAL_FIRST} stands first, the rest newest first; a search keeps to the newest first.
+     * {@code about} keeps what others wrote about one subject: the posts that name it, except those of the page speaking
+     * for it.
      */
     @Transactional(readOnly = true)
     public PageSlice<FeedPost> latest(String kind, String query, @Nullable String about, int page, int size) {
@@ -108,15 +113,21 @@ public class PageCommunity {
         var subject = PageChecks.about(about);
 
         var paging = PageProfiles.paging(page, size);
-        var rows = subject == null
-                ? posts.published(null, filter, pattern, paging)
-                : posts.about(subject.kind(), subject.id(), subjects.page(subject), filter, pattern, paging);
+        Page<CommunityPost> rows;
+        if (subject != null) {
+            rows = posts.about(subject.kind(), subject.id(), subjects.page(subject), filter, pattern, paging);
+        } else if (pattern != null) {
+            rows = posts.published(null, filter, pattern, paging);
+        } else {
+            rows = posts.feed(null, filter, officialSince(), paging);
+        }
         return feedView(rows, null);
     }
 
     /**
-     * The feed as the account reads it, with its own reactions. {@code about} keeps the posts about one subject, as in
-     * {@link #latest}; it does not go with {@code following}.
+     * The feed as the account reads it, with its own reactions: as in {@link #latest}, and what the account follows
+     * stands above the rest of its day. {@code about} keeps the posts about one subject; it does not go with
+     * {@code following}, which keeps the posts of followed pages and members.
      */
     @Transactional(readOnly = true)
     public PageSlice<FeedPost> timeline(boolean following, String kind, @Nullable String about, int page, int size) {
@@ -130,10 +141,19 @@ public class PageCommunity {
         }
 
         var paging = PageProfiles.paging(page, size);
-        var rows = subject == null
-                ? posts.published(following ? actor.key() : null, filter, null, paging)
-                : posts.about(subject.kind(), subject.id(), subjects.page(subject), filter, null, paging);
+        Page<CommunityPost> rows;
+        if (subject != null) {
+            rows = posts.about(subject.kind(), subject.id(), subjects.page(subject), filter, null, paging);
+        } else if (following) {
+            rows = posts.published(actor.key(), filter, null, paging);
+        } else {
+            rows = posts.feed(actor.key(), filter, officialSince(), paging);
+        }
         return feedView(rows, actor);
+    }
+
+    private static Instant officialSince() {
+        return Instant.now().minus(OFFICIAL_FIRST);
     }
 
     /** One published post with its page, if any; {@code personal} reads it as the account, with its reaction. */

@@ -1,0 +1,53 @@
+/* A price in a line of text: each currency its picture, then the amount in figures of one width. */
+.wiki-hero-price-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-hero-price-amount > svg {
+  flex: none;
+}
+/* The words before the figures, naming the market. */
+.wiki-hero-price-title {
+  color: var(--aov-muted);
+}
+/* The hero's price in every market, on the tag's card: a line each, the reader's own first and lit. */
+.wiki-market-prices {
+  display: grid;
+  min-width: 228px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0 12px;
+  margin-top: 4px;
+}
+.wiki-market-price {
+  display: grid;
+  min-height: 28px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+.wiki-market-price + .wiki-market-price {
+  border-top: 1px solid var(--aov-wiki-line);
+}
+.wiki-market-price[data-own] {
+  color: var(--aov-wiki-text);
+  font-weight: 600;
+}
+.wiki-market-price-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.wiki-market-price > .wiki-hero-price-amount {
+  justify-self: end;
+}
+/* A word where the amounts would stand takes the room of both. */
+.wiki-market-price > .wiki-hero-price-word {
+  grid-column: 2 / -1;
+  justify-self: end;
+}
+.wiki-market-price:not([data-own]) > .wiki-hero-price-word {
+  color: var(--aov-muted);
+}

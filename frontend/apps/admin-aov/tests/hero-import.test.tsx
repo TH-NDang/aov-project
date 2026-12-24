@@ -294,3 +294,67 @@ test("folder import uploads only mapped hero, skill and skin images after confir
     restoreGlobals()
   }
 })
+
+test("columns are matched to their fields even when the list of fields arrives after the file", async () => {
+  const dom = createWindow("http://localhost/publishing")
+  let restoreGlobals = () => {}
+  restoreGlobals = installWindow(dom.window)
+  const { HeroImport } = await import("../src/features/publishing/components/import/hero-import")
+  const { createRoot } = await import("react-dom/client")
+  const root = createRoot(dom.window.document.getElementById("root")!)
+  const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
+  let answerFields = () => {}
+  const fieldsReady = new Promise<void>((resolve) => {
+    answerFields = resolve
+  })
+  const request: Request = async <T,>(path: string) => {
+    if (path.endsWith("/relation-fields")) return { skills: [], skins: [] } as T
+    assert.ok(path.endsWith("/fields"), `Nothing else is asked before the check: ${path}`)
+    await fieldsReady
+    return [
+      { key: "name", type: "text" },
+      { key: "title", type: "text" },
+    ] as T
+  }
+  const check = () =>
+    [...dom.window.document.querySelectorAll("button")].find((button) => button.textContent?.includes("Kiểm tra 1"))
+  try {
+    await act(async () =>
+      root.render(
+        <QueryClientProvider client={cache}>
+          <HeroImport
+            context={{
+              contextId: "release",
+              regionId: "region",
+              regionCode: "VN",
+              seasonId: "season",
+              seasonName: "S1",
+              rulesetId: "ruleset",
+              patchVariantId: "variant",
+              patchCode: "patch-two",
+              rulesetOrdinal: 2,
+              effectiveAt: null,
+            }}
+            locale="vi-VN"
+            onBusyChange={() => {}}
+            request={request}
+          />
+        </QueryClientProvider>,
+      ),
+    )
+    const file = dom.window.document.querySelector<HTMLInputElement>('input[accept=".json,.csv"]')!
+    Object.defineProperty(file, "files", {
+      value: [{ name: "heroes.json", size: 40, text: async () => JSON.stringify([{ code: "airi", name: "Airi" }]) }],
+    })
+    await act(async () => file.dispatchEvent(new dom.window.Event("change", { bubbles: true })))
+    await waitFor(() => check())
+    assert.equal(check()!.disabled, true, "nothing can be checked before the fields are known")
+    await act(async () => answerFields())
+    await waitFor(() => check()?.disabled === false)
+  } finally {
+    await act(async () => root.unmount())
+    cache.clear()
+    dom.window.close()
+    restoreGlobals()
+  }
+})

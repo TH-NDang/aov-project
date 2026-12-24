@@ -19,13 +19,13 @@ public interface FollowApi {
     ) {
     }
 
-    @Operation(operationId = "followApi_state", summary = "How many accounts follow a competition, team, player or person", description = "Public. `kind` is `competitions`, `teams`, `players` or `people`; the id is the competition, the team or player of the registry, or the person's page. `following` is null. A target that is not on show answers `PAGE_NOT_FOUND`.")
+    @Operation(operationId = "followApi_state", summary = "How many accounts follow a competition, team, player, person or hero", description = "Public. `kind` is `competitions`, `teams`, `players`, `people` or `heroes`; the id is the competition, the team or player of the registry, the person's page, or the hero of the Wiki. `following` is null. A target that is not on show answers `PAGE_NOT_FOUND`.")
     FollowState state(String kind, UUID id);
 
-    @Operation(operationId = "followApi_myState", summary = "Whether the reader follows a competition, team, player or person", description = "As the public answer, with `following` for the reader.")
+    @Operation(operationId = "followApi_myState", summary = "Whether the reader follows a competition, team, player, person or hero", description = "As the public answer, with `following` for the reader.")
     FollowState myState(String kind, UUID id);
 
-    @Operation(operationId = "followApi_follow", summary = "Follow a competition, team, player or person, or stop", description = "Repeats change nothing. A follow of a team, player or person becomes a follow of the page standing for it once that page is published.")
+    @Operation(operationId = "followApi_follow", summary = "Follow a competition, team, player, person or hero, or stop", description = "Repeats change nothing. A follow of a team, player or person becomes a follow of the page standing for it once that page is published.")
     FollowState follow(String kind, UUID id, FollowTarget body);
 
     @Operation(operationId = "followApi_mine", summary = "What the reader follows without a page", description = "The latest first, each with its kind, name and picture; one no longer on show has no name. Pages the reader follows are listed by `GET /me/follows`.")

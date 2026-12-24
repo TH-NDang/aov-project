@@ -1,7 +1,8 @@
 import type { CompetitionView } from "@aov/community-contracts"
-import { competitionChampion } from "./champion-model.ts"
-import { byRecency, competitionStatus } from "./competition-model.ts"
+import { competitionChampion, type ChampionTeam } from "./champion-model.ts"
+import { byRecency, competitionStatus, type CompetitionStatus } from "./competition-model.ts"
 import { aheadCompetitions, seasonRows } from "./directory-model.ts"
+import { everyWording } from "./event-words.ts"
 import { partName } from "./season-name.ts"
 
 const DAY = 86_400_000
@@ -104,7 +105,9 @@ function packed(bars: Unplaced[]): Pick<SeasonLane, "bars" | "lines" | "tall"> {
   // Names of parts start under their season, or further left where the rest of its line is too short for them.
   const named = lined.map(({ before, ...bar }, at) => {
     const partsTo = (lined.slice(at + 1).find((next) => next.line === bar.line)?.left ?? 1 + APART) - APART
-    const need = bar.parts.reduce((sum, part) => sum + part.name.length * PART.letter + PART.gap, 0)
+    // Room for the name in whichever language takes more of it.
+    const longest = (name: string) => Math.max(...everyWording(name).map((words) => words.length))
+    const need = bar.parts.reduce((sum, part) => sum + longest(part.name) * PART.letter + PART.gap, 0)
     const partsFrom = Math.max(before + APART, Math.min(bar.left, partsTo - need))
     return { ...bar, partsFrom, partsTo, rows: Math.ceil(need / (partsTo - partsFrom) - 0.001) }
   })
@@ -158,34 +161,29 @@ export function seasonLanes(views: CompetitionView[], year: number): SeasonLane[
 
 export type ChampionBanner = {
   key: string
-  /**
-   * The season the banner shows: the one on now, else the one its holder won, else for a circuit with no holder yet
-   * the one it plays next.
-   */
+  /** The season the banner shows: the one its holder won, else for a circuit with no holder yet the one it plays. */
   view: CompetitionView
-  /** Whether that season has a champion: false while it is on, or while the circuit's first season is still ahead. */
+  /** Whether that season has a champion: false for a circuit whose first season is on or still ahead. */
   won: boolean
   /** How many seasons of the circuit in the list the holder has won, this one included; 0 when `won` is false. */
   titles: number
   /** The season of the circuit that is on now or next. */
   next: CompetitionView | null
-  /** The season the reigning champion won, theirs until the one on now ends; null for a circuit with no holder. */
-  held: CompetitionView | null
 }
 
 /**
- * The circuits as banners hung over the directory, the highest tier first. Of each the season on now, which waits for
- * its own champion rather than showing the last one; else its latest champion; else, where it has none from the last
- * `within` days, the season it plays next, with no holder yet. A circuit with none of them hangs none.
+ * The circuits as banners hung over the directory, the highest tier first. Of each its latest champion, who holds the
+ * title until the season on now ends; where it has none from the last `within` days, the season it plays, with no
+ * holder yet. A circuit with neither hangs none.
  */
 export function championBanners(views: CompetitionView[], { most = 6, within = 550, now = Date.now() } = {}) {
   const banners: ChampionBanner[] = []
   for (const [key, list] of byCircuit(views)) {
     if (!key) continue
-    const next = aheadCompetitions(list, now)[0] ?? null
     const mains = seasonRows(list).filter((row) => !row.part)
-    // Only a main season takes the banner: a wildcard or qualifier played before it leaves the holder up.
+    // The main season stands before a part of it that is on too.
     const on = mains.find((row) => competitionStatus(row.view.content, now) === "ONGOING")?.view
+    const next = on ?? aheadCompetitions(list, now)[0] ?? null
     const seasons = mains
       .filter((row) => competitionStatus(row.view.content, now) === "FINISHED")
       .map(({ view }) => ({ view, winner: competitionChampion(view)?.winner }))
@@ -193,12 +191,8 @@ export function championBanners(views: CompetitionView[], { most = 6, within = 5
     const [latest] = seasons
     const ended = latest && (latest.view.content.tournament.endsOn ?? latest.view.content.tournament.startsOn)
     const held = latest && !(ended && now - Date.parse(`${ended}T00:00:00Z`) > within * DAY) ? latest : null
-    if (on) {
-      banners.push({ key, view: on, won: false, titles: 0, next: on, held: held?.view ?? null })
-      continue
-    }
     if (!held) {
-      if (next) banners.push({ key, view: next, won: false, titles: 0, next, held: null })
+      if (next) banners.push({ key, view: next, won: false, titles: 0, next })
       continue
     }
     const same = (winner: typeof held.winner) =>
@@ -209,7 +203,6 @@ export function championBanners(views: CompetitionView[], { most = 6, within = 5
       won: true,
       titles: seasons.filter((season) => same(season.winner)).length,
       next,
-      held: held.view,
     })
   }
   return banners
@@ -217,4 +210,45 @@ export function championBanners(views: CompetitionView[], { most = 6, within = 5
     .sort((a, b) => a.rank - b.rank || a.at - b.at)
     .slice(0, most)
     .map(({ banner }) => banner)
+}
+
+/** One season of a circuit in its row: who won it, or none while it is on or still ahead. */
+export type RowSeason = { view: CompetitionView; winner: ChampionTeam | null; status: CompetitionStatus | null }
+/** A circuit over some years, with its seasons of each; `holder` is the season whose champion holds the title. */
+export type CircuitRow = { key: string; view: CompetitionView; holder: string | null; years: RowSeason[][] }
+
+/** The year a season belongs to: the one it is named for, else the one it starts in. */
+const yearOf = ({ content: { tournament } }: CompetitionView) =>
+  tournament.year ?? Number(tournament.startsOn?.slice(0, 4) ?? 0)
+
+/**
+ * The main circuits over the last `span` years, the newest year first, in the order of their banners: of each year its
+ * seasons newest first, those that are over with their champion and the one on now or next without, so the two are
+ * never told in one place.
+ */
+export function circuitRows(views: CompetitionView[], { span = 3, now = Date.now() } = {}) {
+  const circuits = byCircuit(views)
+  const rows = championBanners(views, { now }).map(({ key, view, won }) => {
+    const mains = seasonRows(circuits.get(key)!).flatMap((row) => (row.part ? [] : [row.view]))
+    const next = aheadCompetitions(mains, now)[0]
+    const seasons = mains.flatMap((season): RowSeason[] => {
+      const status = competitionStatus(season.content, now)
+      const winner = status === "FINISHED" ? (competitionChampion(season)?.winner ?? null) : null
+      return winner || season === next ? [{ view: season, winner, status }] : []
+    })
+    return { key, view, holder: won ? view.id : null, seasons }
+  })
+  const played = rows.flatMap(({ seasons }) => seasons.map(({ view }) => yearOf(view)))
+  // A season of next year opens no column before its year does: the page tells of it over the board.
+  const last = Math.min(new Date(now).getFullYear(), Math.max(0, ...played))
+  const years = Array.from({ length: span }, (_, at) => last - at)
+  return {
+    years,
+    rows: rows
+      .map(({ seasons, ...row }): CircuitRow => ({
+        ...row,
+        years: years.map((year) => seasons.filter(({ view }) => yearOf(view) === year)),
+      }))
+      .filter((row) => row.years.some((seasons) => seasons.length)),
+  }
 }

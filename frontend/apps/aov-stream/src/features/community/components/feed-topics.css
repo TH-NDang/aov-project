@@ -1,0 +1,39 @@
+/* What several voices talk about, as chips: they wrap, or swipe in one line that runs off the screen (`data-row`). */
+.ft-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ft-topics[data-row] {
+  flex-wrap: nowrap;
+  margin-inline: calc(-1 * var(--hub-gutter));
+  padding-inline: var(--hub-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.ft-topic {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 6px;
+  border-radius: 12px;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.ft-topics[data-row] .ft-topic {
+  height: 44px;
+}
+.ft-topic > strong {
+  font-weight: 600;
+}
+.ft-topic:hover {
+  background: var(--hub-hover);
+}

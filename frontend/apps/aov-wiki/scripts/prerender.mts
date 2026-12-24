@@ -11,7 +11,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { renderRobots } from "../src/lib/seo/head-tags.ts"
 import { parseSiteUrl } from "../src/lib/seo/site-url.ts"
-import { imageResizeMode, type ImageResize } from "../src/lib/sized-image.ts"
+import { imageResizeMode } from "@aov/ui/lib/sized-image"
 import {
   buildStaticPages,
   renderSitemap,
@@ -246,7 +246,7 @@ export interface PrerenderOptions {
   apiBase: string
   retryDelayMs?: number
   /** How the build asks for resized pictures, so the pages preload those copies. */
-  imageResize?: ImageResize
+  imageResize?: string
 }
 
 export async function prerender({ distDir, siteUrl, apiBase, retryDelayMs, imageResize }: PrerenderOptions) {
@@ -267,7 +267,10 @@ export async function prerender({ distDir, siteUrl, apiBase, retryDelayMs, image
     {},
     false,
   )
-  const pages = buildStaticPages(catalogs, { imageResize, lookup: wikiSlugLookup(slugs.entries) })
+  const pages = buildStaticPages(catalogs, {
+    imageResize: imageResizeMode(imageResize),
+    lookup: wikiSlugLookup(slugs.entries),
+  })
   const files = pages.map((page) => ({
     file: staticFile(distDir, page),
     html: renderStaticPage(template, page, siteUrl),
@@ -301,7 +304,7 @@ async function main() {
     distDir: path.join(appRoot, "dist"),
     siteUrl,
     apiBase,
-    imageResize: imageResizeMode(env.VITE_IMAGE_RESIZE),
+    imageResize: env.VITE_IMAGE_RESIZE,
   })
 
   for (const repeated of repeatedMeta(pages)) console.warn(`Repeated ${repeated}`)

@@ -2,8 +2,8 @@ import type { SeriesContent, TournamentContent } from "@aov/community-contracts"
 
 /**
  * What the record of a game keeps depends on the year its tournament was played. Before 2021 only the teams, the
- * result, the draft, who played each hero and the MVP are recorded; items, emblems, arcana, spells and moments count
- * from 2021, tier-2 items from 2026. The guide also says how far the video reader gets in each period; that part is
+ * result, the draft, who played each hero and the MVP are recorded; items, emblems, spells and moments count from 2021;
+ * the arcana and tier-2 items from 2026, since no broadcast before showed the arcana (the owner, 2026-12-23). The guide also says how far the video reader gets in each period; that part is
  * written by hand, so it carries the day it was last checked.
  */
 export type EraId = "before-2021" | "2021-2025" | "from-2026"
@@ -47,16 +47,10 @@ export const RECORDING_ERAS: readonly RecordingEra[] = [
     label: "2021–2025",
     from: 2021,
     to: 2025,
-    summary: "Ghi đủ các mục; trang bị chỉ món cấp 3.",
-    adds: [
-      "Trang bị cấp 3 theo thời gian mua",
-      "Phù hiệu",
-      "Bảng ngọc, khi nguồn có",
-      "Phụ trợ",
-      "Diễn biến: giao tranh và mục tiêu",
-    ],
-    skips: ["trang bị cấp 1 và cấp 2"],
-    skippedSteps: [],
+    summary: "Ghi các mục trừ bảng ngọc; trang bị chỉ món cấp 3.",
+    adds: ["Trang bị cấp 3 theo thời gian mua", "Phù hiệu", "Phụ trợ", "Diễn biến: giao tranh và mục tiêu"],
+    skips: ["trang bị cấp 1 và cấp 2", "bảng ngọc"],
+    skippedSteps: ["arcana"],
   },
   {
     id: "from-2026",
@@ -64,7 +58,7 @@ export const RECORDING_ERAS: readonly RecordingEra[] = [
     from: 2026,
     to: null,
     summary: "Ghi đủ các mục; trang bị gồm món cấp 2 và cấp 3.",
-    adds: ["Trang bị cấp 2 cùng cấp 3"],
+    adds: ["Trang bị cấp 2 cùng cấp 3", "Bảng ngọc, ở giải mà phát sóng có hiện"],
     skips: ["trang bị cấp 1"],
     skippedSteps: [],
   },
@@ -162,8 +156,8 @@ export const READER_STATUS: readonly ReaderRow[] = [
     part: "Bảng ngọc",
     cells: {
       "before-2021": { state: "none" },
-      "2021-2025": { state: "todo", note: "Phát sóng không hiện; chỉ ghi tay khi có nguồn khác" },
-      "from-2026": { state: "todo", note: "Phát sóng không hiện; chỉ ghi tay khi có nguồn khác" },
+      "2021-2025": { state: "none" },
+      "from-2026": { state: "partial", note: "AIC 2026 và ĐTDV Mùa Đông 2026; phát sóng khác không hiện" },
     },
   },
   {

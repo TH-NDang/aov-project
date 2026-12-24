@@ -12,16 +12,25 @@ export type HeroSort = (typeof HERO_SORTS)[number]
 /** The two currencies a hero is bought with, which are also two orders of the library. */
 export type HeroPriceCurrency = "gold" | "voucher"
 
-/** What a hero costs in the market being read today. */
+/** The states of a hero a market does not sell: a word stands where its price would. */
+export const UNSOLD_STATES = ["NOT_OPEN", "COMING_SOON", "NOT_RELEASED"] as const
+export type UnsoldState = (typeof UNSOLD_STATES)[number]
+
+/** What a hero costs in one market today. */
 export interface HeroPrice {
-  availability: "ON_SALE" | "NOT_OPEN" | "COMING_SOON" | "UNKNOWN"
+  availability: "ON_SALE" | UnsoldState | "UNKNOWN"
   goldPrice: number | null
   voucherPrice: number | null
 }
 
+/** The state of a hero the market does not sell, or null for one it sells and one nothing is known of. */
+export function unsoldState(price: HeroPrice | null | undefined): UnsoldState | null {
+  return UNSOLD_STATES.find((state) => state === price?.availability) ?? null
+}
+
 /** The amount of one currency a hero is bought with, or null when the shop does not sell it for that currency. */
-export function heroPriceIn(price: HeroPrice | undefined, currency: HeroPriceCurrency) {
-  if (!price || price.availability === "NOT_OPEN" || price.availability === "COMING_SOON") return null
+export function heroPriceIn(price: HeroPrice | null | undefined, currency: HeroPriceCurrency) {
+  if (!price || unsoldState(price)) return null
   return (currency === "gold" ? price.goldPrice : price.voucherPrice) ?? null
 }
 
@@ -101,11 +110,7 @@ function runsBy<Hero extends OrderedHero>(
 }
 
 /** The words of the runs that close a list ordered by price: heroes not sold yet, and heroes with no known price. */
-export interface HeroPriceWords {
-  NOT_OPEN: string
-  COMING_SOON: string
-  unpriced: string
-}
+export type HeroPriceWords = Record<UnsoldState | "unpriced", string>
 
 /**
  * The library in runs for one order. Heroes the order cannot place (no rating, no ranking) close the list in a run of
@@ -250,12 +255,12 @@ function priceRuns<Hero extends OrderedHero>(
     else runs.push({ key: `price-${value}`, label: formatAmount(value), labelKind: "price", currency, heroes: [hero] })
   }
   const rest = alphabetical.filter((hero) => amount(hero) === null)
-  for (const state of ["NOT_OPEN", "COMING_SOON"] as const) {
-    const waiting = rest.filter((hero) => price(hero)?.availability === state)
+  for (const state of UNSOLD_STATES) {
+    const waiting = rest.filter((hero) => unsoldState(price(hero)) === state)
     if (waiting.length)
       runs.push({ key: state, label: options.priceWords?.[state] ?? state, labelKind: "word", heroes: waiting })
   }
-  const unpriced = rest.filter((hero) => !["NOT_OPEN", "COMING_SOON"].includes(price(hero)?.availability ?? ""))
+  const unpriced = rest.filter((hero) => !unsoldState(price(hero)))
   return withUnplaced(runs, unpriced, options.priceWords?.unpriced ?? options.unplaced)
 }
 

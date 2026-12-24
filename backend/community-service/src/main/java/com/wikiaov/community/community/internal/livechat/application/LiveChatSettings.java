@@ -21,6 +21,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *            messages of each source a viewer gets on arrival
  * @param maxListeners
  *            viewers following rooms at once, in all rooms
+ * @param maxListenersPerAddress
+ *            viewers following rooms at once from one network address; an internet cafe or a mobile network puts many
+ *            people behind one
  * @param maxRelays
  *            broadcasts whose YouTube chat is read at once
  * @param heartbeat
@@ -42,6 +45,7 @@ public record LiveChatSettings(
         Duration youtubeInterval,
         int recent,
         int maxListeners,
+        int maxListenersPerAddress,
         int maxRelays,
         Duration heartbeat,
         Duration streamTimeout,
@@ -54,8 +58,8 @@ public record LiveChatSettings(
         if (youtubeApiUrl == null || youtubeApiUrl.isBlank()) {
             throw new IllegalArgumentException("The live chat needs the URL of the YouTube Data API.");
         }
-        if (youtubeDailyUnits < 0 || recent < 1 || recent > 200 || maxListeners < 1 || maxRelays < 0
-                || perMinute < 1) {
+        if (youtubeDailyUnits < 0 || recent < 1 || recent > 200 || maxListeners < 1
+                || maxListenersPerAddress < 1 || maxRelays < 0 || perMinute < 1) {
             throw new IllegalArgumentException("Live chat limits must be positive and fit their ranges.");
         }
         for (var duration : new Duration[] {youtubeInterval, heartbeat, streamTimeout, minGap, repeatWindow}) {
@@ -74,6 +78,7 @@ public record LiveChatSettings(
     public String toString() {
         return "LiveChatSettings[youtube=" + youtube() + ", youtubeApiUrl=" + youtubeApiUrl + ", youtubeDailyUnits="
                 + youtubeDailyUnits + ", youtubeInterval=" + youtubeInterval + ", recent=" + recent
-                + ", maxListeners=" + maxListeners + ", maxRelays=" + maxRelays + "]";
+                + ", maxListeners=" + maxListeners + ", maxListenersPerAddress=" + maxListenersPerAddress
+                + ", maxRelays=" + maxRelays + "]";
     }
 }

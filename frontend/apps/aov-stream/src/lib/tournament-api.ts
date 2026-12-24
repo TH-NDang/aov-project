@@ -2,6 +2,7 @@ import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 import type {
   Catalog,
   CompetitionLineups,
+  CompetitionScene,
   CompetitionStatistics,
   CompetitionView,
   CompetitionParticipant,
@@ -19,6 +20,7 @@ import {
   gamesPlayerNames,
   lineupsPlayerNames,
   participantsPlayerNames,
+  scenePlayerNames,
 } from "./player-names"
 import { ApiError } from "./api-client"
 import { itemShops } from "./usual-build"
@@ -26,7 +28,9 @@ import { communityGetAll, communityRequest } from "./stream-api"
 
 /** Every query key of tournaments; reads and invalidation both use these. */
 export const tournamentKeys = {
-  catalog: ["competition-catalog"] as const,
+  cards: ["competition-cards"] as const,
+  schedules: ["competition-schedules"] as const,
+  scene: ["competition-scene"] as const,
   competition: (id: string) => ["competition", id] as const,
   teamCompetitions: (id: string) => ["team-competitions", id] as const,
   teamFormerLogos: (id: string) => ["team-former-logos", id] as const,
@@ -51,14 +55,36 @@ const readPages = <T>(path: string, signal: AbortSignal, cache?: RequestCache) =
   communityGetAll<T>(path, { signal, cache })
 
 /**
- * Every competition as the lists show it. Series, rosters, players and people are left out of it, which is two thirds
- * of the data; the page of a competition reads them with the competition.
+ * Every published competition in one short answer, for lists and searches: a competition that is on, to come or over
+ * for less than a month and a half comes with its schedule and tables; an older one only with what tells its champion.
  */
-export const competitionCatalogQuery = queryOptions({
-  queryKey: tournamentKeys.catalog,
+export const competitionCardsQuery = queryOptions({
+  queryKey: tournamentKeys.cards,
+  queryFn: ({ signal }) =>
+    read<{ items: CompetitionView[] }>("/competitions/cards", signal).then((answer) =>
+      competitionsPlayerNames(answer.items),
+    ),
+  staleTime: 60_000,
+  retry: 1,
+})
+
+/**
+ * Every published competition with all of its matches, however old. Only the schedule of every tournament reads it: it
+ * is ten times the size of the cards.
+ */
+export const competitionSchedulesQuery = queryOptions({
+  queryKey: tournamentKeys.schedules,
   queryFn: ({ signal }) =>
     readPages<CompetitionView>("/competitions?detail=LIST", signal).then(competitionsPlayerNames),
   staleTime: 60_000,
+  retry: 1,
+})
+
+/** Who plays now: the teams of the last year with their people, and the voices of the broadcasts. */
+export const competitionSceneQuery = queryOptions({
+  queryKey: tournamentKeys.scene,
+  queryFn: ({ signal }) => read<CompetitionScene>("/competitions/scene", signal).then(scenePlayerNames),
+  staleTime: 5 * 60_000,
   retry: 1,
 })
 

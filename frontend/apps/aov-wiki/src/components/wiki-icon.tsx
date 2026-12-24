@@ -76,6 +76,13 @@ const PATHS = {
       <path d="m16 16 4 4" />
     </>
   ),
+  /** A magnifier with a plus: opens a picture large. */
+  enlarge: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5M10.5 7.75v5.5M7.75 10.5h5.5" />
+    </>
+  ),
   expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   back: <path d="M20 12H4m6-6-6 6 6 6" />,

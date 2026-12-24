@@ -1,4 +1,4 @@
-import { resizedImageUrl } from "../../../lib/sized-image"
+import { resizedImageUrl } from "@aov/ui/lib/sized-image"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link, useLocation } from "react-router"
@@ -7,10 +7,12 @@ import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, useWikiText, wikiText } from "../../../context/wiki-context"
 import { heroSkinsQuery, type SkinEntry } from "../../../lib/skin-api"
 import { groupSkins, skinPlace } from "../../../lib/skin-groups"
+import { marketMark } from "../../../lib/skin-markets"
 import { previewSource, SkinArtwork, SkinPreview, SkinTierLabel, skinId } from "../../../components/skin-preview"
 import type { HeroDetail } from "../../../lib/hero-api"
 import { currentScope } from "../../../lib/hero-forms"
 import { SkinAcquisitionLabel, useSkinAcquisition } from "../../../components/hero-shop"
+import { SkinMarketMark } from "../../../components/skin-markets"
 import { SkinPassReward, useSkinPassReward } from "../../../components/skin-pass-level"
 import { SKIN_RANK_LETTERS, SkinRankPlate } from "@aov/ui/components/skin-tier-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -41,6 +43,7 @@ function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: num
   const text = useWikiText()
   const acquisition = useSkinAcquisition(skin.heroId, skin.skinKey)
   const reward = useSkinPassReward(skin)
+  const market = marketMark(skin.markets, useWikiContext().region)
   const place = skinPlace(skin)
   const guess = place.guessed && place.rank ? SKIN_RANK_LETTERS[place.rank] : null
   return (
@@ -51,7 +54,7 @@ function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: num
           {position}/{total}
         </span>
       )}
-      {(skin.badge || reward || acquisition) && (
+      {(skin.badge || reward || acquisition || market) && (
         <p className="wiki-hero-skin-facts">
           {skin.badge && (
             <SkinTierLabel className="wiki-hero-skin-tier" badge={skin.badge}>
@@ -79,6 +82,7 @@ function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: num
               <SkinAcquisitionLabel acquisition={acquisition} />
             </span>
           )}
+          <SkinMarketMark skin={skin} />
         </p>
       )}
     </div>

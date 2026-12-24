@@ -1,0 +1,131 @@
+/*
+ * A team that plays now. The five starters stand in columns lane by lane on a strip a step darker than the card, so
+ * the same lane is found at the same place on every card. A phone sets them in two rows of three, the coach last.
+ */
+.st-card {
+  --stream-image-size: 44px;
+  --stream-image-radius: var(--aov-radius-control);
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.st-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+.st-head > div {
+  min-width: 0;
+  flex: 1;
+}
+.st-head h3 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-standing {
+  margin: 0;
+  overflow: hidden;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-standing[data-next] {
+  color: var(--hub-accent-strong);
+}
+.st-lanes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 10px 8px;
+  border-radius: var(--aov-radius-control);
+  background: var(--hub-raised);
+  list-style: none;
+}
+.st-lanes > li {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.st-lanes svg {
+  width: 14px;
+  height: 14px;
+  color: var(--hub-muted);
+}
+.st-lanes small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.st-lanes .st-names {
+  display: grid;
+  max-width: 100%;
+  justify-items: inherit;
+}
+.st-lanes .st-names > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-names a:hover {
+  color: var(--hub-accent-strong);
+}
+.st-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.st-foot p {
+  margin: 0;
+}
+.st-foot p:last-child:not(:first-child) {
+  text-align: right;
+}
+.st-foot a {
+  color: var(--hub-text-soft);
+  font-weight: 600;
+}
+@media (max-width: 899.98px) {
+  .st-card {
+    gap: 10px;
+    padding: 12px;
+  }
+  .st-lanes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 10px;
+    padding: 6px 10px;
+  }
+  .st-lanes > li {
+    display: flex;
+    min-height: 32px;
+    align-items: center;
+    gap: 6px;
+  }
+  .st-lanes svg {
+    flex: none;
+  }
+  .st-lanes .st-names {
+    justify-items: start;
+  }
+}

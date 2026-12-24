@@ -25,3 +25,17 @@
 .follow-plus:disabled {
   opacity: 0.6;
 }
+.follow-plus[data-quiet] {
+  width: 40px;
+  margin: -4px;
+  padding: 4px;
+  background-color: var(--hub-raised);
+  color: var(--hub-text-soft);
+}
+.follow-plus[data-quiet]:hover:not(:disabled) {
+  color: var(--hub-text);
+}
+.follow-plus[data-quiet][aria-pressed="true"] {
+  background-color: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
+}

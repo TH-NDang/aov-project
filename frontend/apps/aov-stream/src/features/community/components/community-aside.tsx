@@ -1,5 +1,4 @@
 import { Link } from "react-router"
-import { profileKindLabels } from "@aov/community-contracts"
 import owlMark from "../../../assets/stream-owl.svg"
 import { OfficialName } from "../../../components/official-name"
 import { ProfileMark } from "../../../components/page-mark"
@@ -7,25 +6,19 @@ import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { signIn, useCommunitySession } from "../../../lib/stream-auth"
-import { useFollowedPages, useFollowPage, useSuggestions } from "../../../lib/community-queries"
-import { ProfileFacts, profileKindEnglish } from "../../../components/community-ui"
-import { FEED_PAGES_PATH } from "../../../lib/people-lists"
+import { useFollowPage, useSuggestions } from "../../../lib/community-queries"
+import { ProfileFacts } from "../../../components/community-ui"
+import { CHANNELS_PATH } from "../../../lib/people-lists"
 import { Tip } from "../../../components/stream-tip"
 
 /**
- * The right column of the feed. Visitors get the invitation to sign in; signed-in readers get the pages they follow
- * and pages to follow next. The account and the notifications live in the top bar.
+ * Beside the feed: visitors get the invitation to sign in, signed-in readers pages to follow next. The pages they
+ * follow already are the round pictures over the feed (active-pages.tsx).
  */
 export function CommunityAside() {
   const session = useCommunitySession()
   const signedIn = session.status === "authenticated"
-  return (
-    <>
-      {!signedIn && <GuestCard />}
-      {signedIn && <FollowingCard />}
-      {signedIn && <FollowSuggestions />}
-    </>
-  )
+  return signedIn ? <FollowSuggestions /> : <GuestCard />
 }
 
 function GuestCard() {
@@ -52,45 +45,6 @@ function GuestCard() {
   )
 }
 
-/** Quick access to the pages the viewer follows, as rows like the competitions above them. */
-function FollowingCard() {
-  const { text } = useStreamLocale()
-  const pages = useFollowedPages()
-  const items = pages.data?.items || []
-  if (!items.length) return null
-  return (
-    <section className="hub-card" aria-labelledby="side-following">
-      <div className="hub-card-heading">
-        <h2 id="side-following" className="hub-card-title">
-          {text("Đang theo dõi", "Following")}
-        </h2>
-        <Link to="/account?tab=follows" className="hub-card-more">
-          {text("Xem tất cả", "See all")}
-        </Link>
-      </div>
-      <ul className="tn-mini-list cp-page-rows">
-        {items.slice(0, 6).map((profile) => (
-          <li key={profile.id}>
-            <Link to={`/pages/${profile.code}`}>
-              <ProfileMark profile={profile} size={40} />
-              <span>
-                <strong>{profile.content?.name || profile.code}</strong>
-                <small>
-                  {profile.live ? (
-                    <span className="tn-live">{text("Trực tiếp", "Live")}</span>
-                  ) : (
-                    text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind])
-                  )}
-                </small>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
 function FollowSuggestions() {
   const { text } = useStreamLocale()
   const pages = useSuggestions(5)
@@ -101,7 +55,7 @@ function FollowSuggestions() {
         <h2 id="side-suggestions" className="hub-card-title">
           {text("Gợi ý theo dõi", "Who to follow")}
         </h2>
-        <Link to={FEED_PAGES_PATH} className="hub-card-more">
+        <Link to={CHANNELS_PATH} className="hub-card-more">
           {text("Xem tất cả", "See all")}
         </Link>
       </div>

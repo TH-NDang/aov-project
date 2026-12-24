@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react"
 import { hueOf } from "./community-ui"
+import { StoredPicture } from "./stored-picture"
 import "./stage.css"
 
 export type StageLight = { src?: string | null; darkSrc?: string | null; at: "left" | "right" | "center" }
@@ -51,7 +52,7 @@ export function Stage({
       <span className="tn-stage-lights" aria-hidden="true">
         {picture && <img className="tn-stage-picture" src={picture} alt="" decoding="async" />}
         {lit.map(({ url, at, theme }) => (
-          <img
+          <StoredPicture
             key={`${at}:${url}`}
             className={`tn-stage-light ${theme}`}
             data-at={at}

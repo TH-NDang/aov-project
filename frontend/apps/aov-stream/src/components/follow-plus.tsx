@@ -11,11 +11,14 @@ export function FollowPlus({
   name,
   following,
   busy = false,
+  quiet = false,
   onToggle,
 }: {
   name: string
   following: boolean
   busy?: boolean
+  /** A plain round mark for a list, where the filled one on every row would outweigh the names. */
+  quiet?: boolean
   onToggle: (next: boolean) => void
 }) {
   const { text } = useStreamLocale()
@@ -24,6 +27,7 @@ export function FollowPlus({
       <button
         type="button"
         className="follow-plus"
+        data-quiet={quiet || undefined}
         aria-pressed={following}
         aria-label={
           following

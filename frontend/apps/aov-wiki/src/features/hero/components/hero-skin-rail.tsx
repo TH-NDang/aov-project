@@ -7,7 +7,7 @@ import { useWikiText } from "../../../context/wiki-context"
 import type { SkinEntry, SkinGroup } from "../../../lib/skin-api"
 import { skinPlace, skinShelves, type SkinShelf } from "../../../lib/skin-groups"
 import { previewSource, SkinArtwork, skinId } from "../../../components/skin-preview"
-import { preloadPicture } from "../../../lib/sized-image"
+import { preloadPicture } from "@aov/ui/lib/sized-image"
 import { useDragScroll } from "../../../lib/use-drag-scroll"
 import "./hero-skin-rail.css"
 

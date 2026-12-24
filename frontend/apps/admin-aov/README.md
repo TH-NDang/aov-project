@@ -363,6 +363,19 @@ xác (biết ngày, chỉ biết tháng, chỉ biết năm), ngày, nguồn và 
 bản nháp; Wiki xếp thư viện Trang phục theo tháng và đưa trang phục mới nhất lên ảnh bìa từ dữ liệu này. Nhập hàng loạt dùng
 `POST /api/wiki/v1/admin/hero-releases/import?region=VN`.
 
+### Giá và cách nhận theo khu vực
+
+Khung **Giá tướng** ở tab Tổng quan và khung **Cách nhận và giá** của từng trang phục mở bằng một hàng khu vực: VN, TH, TW,
+ID (ADR-072). Dấu tích là đã có dữ liệu, dấu × là khu vực đó chưa ra mắt, không có dấu là chưa ghi; rê chuột thấy giá hoặc
+cách nhận. Mỗi khu vực giữ giá, mốc ngày và link nguồn của riêng nó. Khu vực đã chọn giữ nguyên khi sang tướng khác, để
+nhập một loạt tướng của cùng một nơi. Đổi khu vực thì form giá đóng lại, còn phần đang sửa của trang phục được giữ theo
+từng khu vực.
+
+- **Chưa ra mắt** là khu vực đó chưa từng có tướng hay trang phục. Chỉ chọn khi đã kiểm tra; chưa kiểm tra thì để trống.
+- Trang phục có ở một khu vực mà chưa rõ cách nhận thì chọn **Có, chưa rõ cách nhận**.
+- **Nguồn** nhận link bài chính thức. Không điền giá của khu vực này cho khu vực khác.
+- Ảnh cửa hàng để đối chiếu hiện chỉ có của Việt Nam.
+
 ### Ảnh cửa hàng
 
 Giá tướng và cách nhận trang phục đọc từ ảnh chụp cửa hàng trong game cũng đối chiếu trong khung **Ảnh gốc**, ở nhóm

@@ -51,7 +51,7 @@ function Place({ line }: { line: PodiumPlace }) {
     <li>
       <RankBadge place={line.place} size={30} />
       <EntityPicture kind="TEAM" id={line.team.id}>
-        <StreamImage src={line.team.logoUrl} darkSrc={line.team.logoDarkUrl} logo name={line.team.name} />
+        <StreamImage src={line.team.logoUrl} darkSrc={line.team.logoDarkUrl} logo name={line.team.name} drawn={84} />
       </EntityPicture>
       <span>
         <Tip label={line.team.name} cut>
@@ -89,7 +89,7 @@ export function Podium({ view, matches }: { view: CompetitionView; matches: Comp
       <div className="tn-podium-champion">
         <span className="tn-podium-crest">
           <EntityPicture kind="TEAM" id={winner.id}>
-            <StreamImage src={winner.logoUrl} darkSrc={winner.logoDarkUrl} logo name={winner.name} />
+            <StreamImage src={winner.logoUrl} darkSrc={winner.logoDarkUrl} logo name={winner.name} drawn={132} />
           </EntityPicture>
         </span>
         <div>

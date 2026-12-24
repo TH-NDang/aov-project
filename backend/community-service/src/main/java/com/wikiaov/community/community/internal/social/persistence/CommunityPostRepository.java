@@ -69,6 +69,65 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
             Pageable pageable);
 
     /**
+     * The feed: the posts {@link #published} shows, a post an official page wrote since {@code fresh} first, then newest
+     * first, where what {@code reader} follows counts as a day newer than it is, so it stands above the rest of its day.
+     * An official page is one that a channel of the video library stands for; {@code reader} is null for a visitor.
+     * What a reader follows are pages, members, and the subjects a post names; their own posts count too.
+     */
+    @Query("""
+            select p from CommunityPost p left join PageRecord g on g.id = p.pageId
+            where p.status = PUBLISHED and (p.pageId is null or (g.publishedContent is not null and g.kind <> CIRCUIT))
+              and (:kind is null or p.kind = :kind)
+            order by
+              case when p.createdAt > :fresh and p.asPage = true
+                and exists (select 1 from VideoChannelRecord c where c.pageId = p.pageId) then 0 else 1 end,
+              case when :reader is not null and (p.actor = :reader
+                or exists (select 1 from PageFollow f where f.pageId = p.pageId and f.actor = :reader)
+                or exists (select 1 from MemberFollow mf, CommunityMember m
+                  where p.pageId is null and m.actor = p.actor and mf.memberId = m.id and mf.actor = :reader)
+                or exists (select 1 from EntityFollow ef, PostSubjectRecord s where s.postId = p.id
+                  and ef.entityId = s.entityId and cast(ef.kind as string) = cast(s.kind as string) and ef.actor = :reader))
+                then p.createdAt + 1 day else p.createdAt end desc,
+              p.id
+            """)
+    Page<CommunityPost> feed(@Nullable String reader, @Nullable String kind, Instant fresh, Pageable pageable);
+
+    /** The published pages that wrote a post, with when they last did, the latest first; circuits write none. */
+    @Query("""
+            select p.pageId as pageId, max(p.createdAt) as latestAt
+            from CommunityPost p join PageRecord g on g.id = p.pageId
+            where p.status = PUBLISHED and p.asPage = true and g.publishedContent is not null and g.kind <> CIRCUIT
+            group by p.pageId order by max(p.createdAt) desc, p.pageId
+            """)
+    List<PageLatest> latestOfPages(Pageable pageable);
+
+    /** Each time a post readers see named a subject of {@code kind} since {@code since}, with who wrote it. */
+    @Query("""
+            select s.entityId as entityId, p.pageId as pageId, p.actor as actor
+            from PostSubjectRecord s join CommunityPost p on p.id = s.postId left join PageRecord g on g.id = p.pageId
+            where s.kind = :kind and p.status = PUBLISHED and p.createdAt >= :since
+              and (p.pageId is null or (g.publishedContent is not null and g.kind <> CIRCUIT))
+            """)
+    List<SubjectNamed> subjectsNamedSince(PostSubject.Kind kind, Instant since);
+
+    /** When a page last wrote a post. */
+    interface PageLatest {
+        UUID getPageId();
+
+        Instant getLatestAt();
+    }
+
+    /** One post naming one subject; {@code pageId} is null when a member wrote it. */
+    interface SubjectNamed {
+        UUID getEntityId();
+
+        @Nullable
+        UUID getPageId();
+
+        String getActor();
+    }
+
+    /**
      * Published posts others wrote about one subject, newest first, seen as {@link #published} shows them: those that
      * name it, except the posts of {@code pageId}, the page standing for it (null when none does), which its own tab
      * lists.

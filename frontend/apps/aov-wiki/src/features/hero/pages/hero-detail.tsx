@@ -1,4 +1,4 @@
-import { resizedImageUrl } from "../../../lib/sized-image"
+import { resizedImageUrl } from "@aov/ui/lib/sized-image"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { useEffect, useState, type CSSProperties } from "react"
 import { Link, Navigate, useLocation, useParams } from "react-router"

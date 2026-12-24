@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, useQuery } from "@tanstack/react-query"
+import { infiniteQueryOptions } from "@tanstack/react-query"
 import { profileKindLabels, type CommunityProfile, type PersonRole, type ProfileKind } from "@aov/community-contracts"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { StreamIcon } from "./stream-icon"
@@ -120,14 +120,6 @@ export function competitionStatusLabels() {
   ) as Record<CompetitionStatus, string>
 }
 
-export function competitionsQuery(filter: Record<string, string>, page: number, size = 12) {
-  return {
-    queryKey: communityKeys.competitionPage(filter, page, size),
-    queryFn: () => communityApi.competitions({ ...filter, page: String(page), size: String(size) }),
-    staleTime: 60_000,
-  }
-}
-
 /** Published competitions for a list that keeps loading as the reader scrolls. */
 export function competitionsFeedQuery(filter: Record<string, string>, size = 12) {
   return infiniteQueryOptions({
@@ -138,9 +130,6 @@ export function competitionsFeedQuery(filter: Record<string, string>, size = 12)
     staleTime: 60_000,
   })
 }
-
-/** The first published competitions, shared by the home banner, the home list and the side rail. */
-export const useFeaturedCompetitions = () => useQuery(competitionsQuery({}, 0))
 
 export function followersLabel(count: number) {
   const value = count.toLocaleString(streamLanguageTag())

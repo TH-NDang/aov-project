@@ -22,13 +22,13 @@ import { TitleShelf } from "../../../components/title-shelf"
 import { entityPageQuery } from "../../../lib/community-queries"
 import { eventFamilies } from "../../../lib/event-families"
 import { isTitleSeason, playerProfile, playerStints, type PlayerProfile } from "../../../lib/participant-model"
-import { peopleListPath } from "../../../lib/people-lists"
+import { TEAMS_PATH } from "../../../lib/people-lists"
 import { playerCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
 import { PlayerNumbers } from "../../../components/player-numbers"
-import "../../../components/participant-list.css"
+import "../../../components/participant-card.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { TeamName } from "../../../components/team-name"
 
@@ -50,11 +50,7 @@ export function PlayerPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? playerProfile(competitions.data, id) : null
   return (
-    <StreamShell
-      bar={
-        <PageBar title={text("Tuyển thủ", "Player")} name={profile?.player.nickname} up={peopleListPath("PLAYER")} />
-      }
-    >
+    <StreamShell bar={<PageBar title={text("Tuyển thủ", "Player")} name={profile?.player.nickname} up={TEAMS_PATH} />}>
       <StreamHead
         title={
           profile
@@ -124,7 +120,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
       <PageHead
         tint={player.nickname}
         lights={now ? [{ src: now.team.logoUrl, darkSrc: now.team.logoDarkUrl, at: "left" }] : []}
-        up={{ to: "/players", name: text("Tuyển thủ", "Players") }}
+        up={{ to: TEAMS_PATH, name: text("Đội và tuyển thủ", "Teams and players") }}
         mark={
           <Jersey
             name={player.nickname}

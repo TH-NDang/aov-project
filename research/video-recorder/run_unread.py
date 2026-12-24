@@ -508,12 +508,16 @@ def read_panel(dk: DraftKit, source: dash.DashSource, game: dict, found: dict) -
     with_icons = year is not None and year >= BUILDS_FROM_YEAR
     spells = spells_of(game) if with_icons else None
     frames = source.keyframes(observer_panel.play_seconds(found, PANEL_FRAMES), 1920, 1080)
-    if year is not None and year >= aic.FROM_YEAR:
-        frames = list(frames)
-        board = aic.read_board(frames, sides, people, dk.panel, dk.text, with_icons, spells)
-        if board is not None:
-            return board
-    return observer_panel.read(frames, sides, people, dk.panel, dk.text, with_icons, spells)
+    if year is None or year < aic.FROM_YEAR:
+        return observer_panel.read(frames, sides, people, dk.panel, dk.text, with_icons, spells)
+    frames = list(frames)
+    best = aic.best_board([aic.read_board(frames, sides, people, dk.panel, dk.text, with_icons, spells, board)
+                       for board in aic.BOARDS], bool(people.get("BLUE") and people.get("RED")))
+    if best is not None and len(best["players"]) == 10:
+        return best
+    # A board seen on a few frames but read badly must not hide the observer panel of the same game.
+    panel = observer_panel.read(frames, sides, people, dk.panel, dk.text, with_icons, spells)
+    return best if best is not None and aic.filled(best) > aic.filled(panel) else panel
 
 
 def reads_panel(game: dict) -> bool:

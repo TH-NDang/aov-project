@@ -1,6 +1,7 @@
 package com.wikiaov.community.community.internal.livechat.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -17,6 +18,7 @@ import com.wikiaov.community.community.internal.livechat.application.port.YouTub
 import com.wikiaov.community.community.internal.livechat.domain.ChatMessage;
 import com.wikiaov.community.community.internal.livechat.domain.ChatRoomKey;
 import com.wikiaov.community.community.internal.livechat.domain.ChatSource;
+import com.wikiaov.community.platform.ApiException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -32,6 +34,7 @@ import org.junit.jupiter.api.Test;
 
 class ChatHubTest {
     static final ChatRoomKey ROOM = new ChatRoomKey("youtube", "zrmBrMzQbJ0");
+    static final String ADDRESS = "203.0.113.7";
     static final Instant START = Instant.parse("2026-12-04T10:00:00Z");
     final MovingClock clock = new MovingClock();
     final ChatStore store = mock(ChatStore.class);
@@ -39,7 +42,7 @@ class ChatHubTest {
     final FakeYouTube youtube = new FakeYouTube();
 
     ChatHub hub(int units) {
-        var settings = new LiveChatSettings("key", "https://api", units, Duration.ofSeconds(12), 60, 100, 3,
+        var settings = new LiveChatSettings("key", "https://api", units, Duration.ofSeconds(12), 60, 100, 2, 3,
                 Duration.ofSeconds(20), Duration.ofMinutes(30), Duration.ofSeconds(2), 12, Duration.ofMinutes(1));
         return new ChatHub(settings, store, rooms, youtube, new ChatQuota(units, clock), Runnable::run, clock);
     }
@@ -50,7 +53,7 @@ class ChatHubTest {
         when(store.newest(ROOM, 60)).thenReturn(List.of(first));
         var viewer = new Viewer();
 
-        hub(100).subscribe(new ChatRooms.Room(ROOM, true, null), viewer);
+        hub(100).subscribe(new ChatRooms.Room(ROOM, true, null), ADDRESS, viewer);
 
         assertThat(viewer.events).containsExactly(new State(true, YouTubeState.OFF),
                 new Messages(List.of(first), 0));
@@ -60,7 +63,7 @@ class ChatHubTest {
     void aMessageWrittenThroughAnotherProcessArrivesOnceOnTheNextBeat() {
         var hub = hub(100);
         var viewer = new Viewer();
-        hub.subscribe(new ChatRooms.Room(ROOM, true, null), viewer);
+        hub.subscribe(new ChatRooms.Room(ROOM, true, null), ADDRESS, viewer);
         var written = site("Đánh hay quá");
         when(store.since(eq(ROOM), any())).thenReturn(List.of(new ChatStore.Stored(written, false)));
 
@@ -78,8 +81,8 @@ class ChatHubTest {
         var one = new Viewer();
         var two = new Viewer();
         var state = new ChatRooms.Room(ROOM, true, "chat");
-        hub.subscribe(state, one);
-        hub.subscribe(state, two);
+        hub.subscribe(state, ADDRESS, one);
+        hub.subscribe(state, ADDRESS, two);
         var earlier = youtube("Trước khi vào");
         var later = youtube("Vừa xong");
         youtube.pages
@@ -101,7 +104,7 @@ class ChatHubTest {
     void aSpentQuotaPausesTheYouTubeChatWhileTheSiteChatGoesOn() {
         var hub = hub(0);
         var viewer = new Viewer();
-        hub.subscribe(new ChatRooms.Room(ROOM, true, "chat"), viewer);
+        hub.subscribe(new ChatRooms.Room(ROOM, true, "chat"), ADDRESS, viewer);
 
         hub.tick();
 
@@ -116,7 +119,7 @@ class ChatHubTest {
         var hub = hub(100);
         var viewer = new Viewer();
         var state = new ChatRooms.Room(ROOM, true, null);
-        hub.subscribe(state, viewer);
+        hub.subscribe(state, ADDRESS, viewer);
 
         hub.hidden(ROOM, message.id());
 
@@ -127,7 +130,7 @@ class ChatHubTest {
     @Test
     void aRoomNobodyFollowsIsLetGoAfterAWhile() {
         var hub = hub(100);
-        var subscription = hub.subscribe(new ChatRooms.Room(ROOM, true, null), new Viewer());
+        var subscription = hub.subscribe(new ChatRooms.Room(ROOM, true, null), ADDRESS, new Viewer());
 
         subscription.close();
         hub.tick();
@@ -140,10 +143,44 @@ class ChatHubTest {
     }
 
     @Test
+    void oneAddressCannotTakeThePlacesOfTheOthers() {
+        var hub = hub(100);
+        var state = new ChatRooms.Room(ROOM, true, null);
+        var first = hub.subscribe(state, ADDRESS, new Viewer());
+        hub.subscribe(state, ADDRESS, new Viewer());
+
+        assertThatThrownBy(() -> hub.subscribe(state, ADDRESS, new Viewer()))
+                .isInstanceOfSatisfying(ApiException.class,
+                        full -> assertThat(full.getErrorCode()).isEqualTo(LiveChatErrorCode.LIVE_CHAT_FULL));
+        hub.subscribe(state, "203.0.113.8", new Viewer());
+
+        first.close();
+        first.close();
+        hub.subscribe(state, ADDRESS, new Viewer());
+        assertThat(hub.followed()).containsEntry(ROOM, 3);
+        assertThatThrownBy(() -> hub.subscribe(state, ADDRESS, new Viewer())).isInstanceOf(ApiException.class);
+    }
+
+    @Test
+    void aRoomThatCannotBeOpenedTakesNoPlace() {
+        var hub = hub(100);
+        var state = new ChatRooms.Room(ROOM, true, null);
+        when(store.newest(ROOM, 60)).thenThrow(new IllegalStateException("The database is away."))
+                .thenThrow(new IllegalStateException("The database is away.")).thenReturn(List.of());
+
+        assertThatThrownBy(() -> hub.subscribe(state, ADDRESS, new Viewer())).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> hub.subscribe(state, ADDRESS, new Viewer())).isInstanceOf(IllegalStateException.class);
+        hub.subscribe(state, ADDRESS, new Viewer());
+        hub.subscribe(state, ADDRESS, new Viewer());
+
+        assertThat(hub.followed()).containsEntry(ROOM, 2);
+    }
+
+    @Test
     void aBroadcastThatEndsClosesTheRoomOnTheNextCheck() {
         var hub = hub(100);
         var viewer = new Viewer();
-        hub.subscribe(new ChatRooms.Room(ROOM, true, null), viewer);
+        hub.subscribe(new ChatRooms.Room(ROOM, true, null), ADDRESS, viewer);
         when(rooms.room(ROOM)).thenReturn(new ChatRooms.Room(ROOM, false, null));
 
         clock.move(ChatHub.RECHECK);

@@ -3,6 +3,7 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { nameTag } from "../lib/name-tag"
 import { circuitShortName } from "../lib/season-name"
 import { useCompetitionCircuit } from "../lib/use-competition-circuit"
+import { useStreamLocale } from "./stream-locale"
 import { TwoLengthName } from "./two-length-name"
 
 type Look = {
@@ -37,12 +38,14 @@ export function CircuitCompetitionName({
   bare,
   write,
 }: { name: string; circuit: { name: string; shortName?: string | null } | null | undefined } & Look) {
-  const short = circuitShortName(name, circuit)
+  const { eventName } = useStreamLocale()
+  const words = eventName(name)
+  const short = eventName(circuitShortName(name, circuit))
   return (
     <TwoLengthName
-      name={name}
+      name={words}
       short={short}
-      tag={bare || short === name ? null : nameTag(name, circuit?.shortName)}
+      tag={bare || short === words || !circuit?.shortName ? null : nameTag(words, eventName(circuit.shortName))}
       whole={whole}
       write={write}
     />

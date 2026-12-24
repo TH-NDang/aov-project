@@ -1,0 +1,64 @@
+/* The teams that have not played for a year: one line with a field, and what it finds under it. */
+.tp-old {
+  display: grid;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hub-border);
+}
+.tp-old > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.tp-old h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.tp-old header p {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tp-old-field {
+  display: flex;
+  width: 300px;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 14px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-surface);
+  color: var(--hub-muted);
+}
+.tp-old-field:focus-within {
+  border-color: var(--hub-accent-border);
+}
+.tp-old-field input {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--hub-text);
+  font-size: 14px;
+}
+@media (max-width: 899.98px) {
+  .tp-old > header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .tp-old-field {
+    width: auto;
+    height: 44px;
+  }
+  /* A field below 16px makes a phone zoom the page in. */
+  .tp-old-field input {
+    font-size: 16px;
+  }
+}
