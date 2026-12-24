@@ -1,0 +1,67 @@
+/*
+ * The reader's own set (settings-set-view.tsx): the paste field on one line with its button, notices as soft panels,
+ * then the set being read or picked.
+ */
+.wiki-set-view {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+.wiki-set-paste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wiki-set-paste-field {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.wiki-set-paste-field > svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: var(--aov-muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.wiki-set-paste-field > input {
+  padding-left: 40px;
+}
+.wiki-set-paste-wrong {
+  font: var(--wiki-type-meta);
+  width: 100%;
+  margin: 0;
+  color: var(--aov-wiki-danger);
+}
+.wiki-set-notice {
+  font: var(--wiki-type-body);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0;
+  border-radius: var(--aov-radius-card);
+  padding: 10px 14px;
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
+}
+.wiki-set-notice button {
+  font: var(--wiki-type-category);
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--aov-accent-strong);
+  cursor: pointer;
+}
+.wiki-set-notice button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-set-view {
+    gap: 18px;
+  }
+}

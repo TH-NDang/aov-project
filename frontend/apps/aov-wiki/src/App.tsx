@@ -44,6 +44,7 @@ const pages = {
   videos: pageFile(() => import("./features/videos/videos-page"), "VideosPage"),
   ranked: pageFile(() => import("./features/ranked/ranked-page"), "RankedPage"),
   battlePass: pageFile(() => import("./features/battle-pass/battle-pass-page"), "BattlePassPage"),
+  settings: pageFile(() => import("./features/settings/settings-page"), "SettingsPage"),
   officialLinks: pageFile(() => import("./features/official-links/official-links-page"), "OfficialLinksPage"),
   account: pageFile(() => import("./features/account/account-settings-page"), "AccountSettingsPage"),
 }
@@ -62,6 +63,7 @@ const PAGES_AHEAD: readonly (readonly [string, PageFile])[] = [
   ["/modes", pages.modes],
   ["/modes/*", pages.mode],
   ["/map/*", pages.map],
+  ["/settings/*", pages.settings],
   ["/updates", pages.updates],
   ["/updates/test-server", pages.testServer],
   ["/updates/:patchCode", pages.patch],
@@ -213,6 +215,17 @@ export default function App() {
                 }
               />
               <Route path="/warehouse/:tab/:entryCode?" element={<WarehouseRoute />} />
+              {["/settings", "/settings/:tab"].map((path) => (
+                <Route
+                  key={path}
+                  path={path}
+                  element={
+                    <Suspense fallback={null}>
+                      <OnDemandPage file={pages.settings} />
+                    </Suspense>
+                  }
+                />
+              ))}
               {["/terms", "/terms/:termId"].map((path) => (
                 <Route
                   key={path}

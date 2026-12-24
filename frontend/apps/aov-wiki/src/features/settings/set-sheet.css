@@ -1,0 +1,116 @@
+/*
+ * A set as its receiver sees it (set-sheet.tsx): the head with its facts and the ways to send it, the settings with
+ * the values picked in full white, then the ways back.
+ */
+.wiki-set-sheet {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.wiki-set-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.wiki-set-sheet-title {
+  display: grid;
+  gap: 8px;
+}
+.wiki-set-sheet-title h2 {
+  font: var(--wiki-type-page);
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-set-sheet-send {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wiki-set-copy,
+.wiki-set-share,
+.wiki-set-way {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--aov-line-strong);
+  border-radius: var(--aov-radius-control);
+  padding: 0 14px;
+  background: transparent;
+  color: var(--aov-text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease-out;
+}
+.wiki-set-copy:hover,
+.wiki-set-way:hover {
+  background: var(--aov-raised);
+}
+/* Sending is the main thing to do here. */
+.wiki-set-share {
+  border-color: transparent;
+  background: var(--aov-accent);
+  color: var(--aov-on-accent);
+}
+.wiki-set-share:hover:not(:disabled) {
+  background: var(--aov-accent-strong);
+}
+.wiki-set-share:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.wiki-set-copy:focus-visible,
+.wiki-set-share:focus-visible,
+.wiki-set-way:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}
+.wiki-set-sheet-note {
+  font: var(--wiki-type-body);
+  margin: 0;
+  border-radius: var(--aov-radius-card);
+  padding: 10px 14px;
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
+}
+.wiki-set-value {
+  font: var(--wiki-type-category);
+  display: grid;
+  justify-items: end;
+  color: var(--aov-text);
+  text-align: right;
+}
+.wiki-set-value small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-set-sheet-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-set-sheet-head {
+    align-items: start;
+  }
+  .wiki-set-sheet-send {
+    width: 100%;
+  }
+  .wiki-set-copy,
+  .wiki-set-share,
+  .wiki-set-way {
+    min-height: 44px;
+  }
+  .wiki-set-share {
+    flex: 1;
+    justify-content: center;
+  }
+  .wiki-set-value {
+    justify-items: start;
+    text-align: left;
+  }
+}

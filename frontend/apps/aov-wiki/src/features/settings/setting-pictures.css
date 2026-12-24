@@ -1,0 +1,112 @@
+/*
+ * The pictures of a setting: the game's screens in a dark well with the game's words under them, and the options
+ * that have a picture as museum pieces, each picture with a small label plate under it, never on it. On phones the option pictures line up
+ * in a row to swipe through.
+ */
+.wiki-setting-art {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--aov-radius-media);
+  background: var(--aov-wiki-panel-deep);
+}
+.wiki-setting-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.wiki-setting-art-missing {
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
+  display: grid;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  border: 1px dashed color-mix(in srgb, var(--wiki-edge) 40%, transparent);
+  border-radius: inherit;
+  padding: 8px;
+  color: var(--aov-muted);
+  text-align: center;
+}
+.wiki-setting-art[data-shape="tall"] .wiki-setting-art-missing {
+  aspect-ratio: 379 / 404;
+}
+.wiki-setting-pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
+.wiki-setting-pictures figure {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+}
+.wiki-setting-pictures figcaption {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  text-align: center;
+}
+
+.wiki-picture-plates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-picture-plates[data-shape="tall"] {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 220px));
+}
+.wiki-picture-plates li {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.wiki-picture-plate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  border-radius: var(--aov-radius-media);
+  padding: 7px 12px;
+  background: var(--aov-wiki-panel-high);
+  box-shadow: inset 0 0 0 1px var(--aov-wiki-line);
+}
+.wiki-picture-plates li[data-default] .wiki-picture-plate {
+  box-shadow: inset 0 0 0 1px var(--aov-text-soft);
+}
+.wiki-picture-plate strong {
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+}
+.wiki-picture-plate-note {
+  font: var(--wiki-type-meta);
+  flex-basis: 100%;
+  color: var(--aov-muted);
+}
+.wiki-picture-plates p {
+  font: 400 0.875rem/1.375rem var(--wiki-font-reading);
+  margin: 0 4px;
+  color: var(--aov-text-soft);
+}
+
+@media (max-width: 899.98px) {
+  .wiki-picture-plates,
+  .wiki-picture-plates[data-shape="tall"] {
+    display: flex;
+    gap: 10px;
+    margin: 0 -8px;
+    overflow-x: auto;
+    padding: 0 8px 4px;
+    scroll-padding-inline: 8px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .wiki-picture-plates li {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+  .wiki-picture-plates[data-shape="tall"] li {
+    flex-basis: 58%;
+  }
+}
