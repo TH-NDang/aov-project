@@ -7,8 +7,8 @@ import type { PublicBuild } from "./hero-api"
 /**
  * What the top players of every market usually build on a hero, added up from the recommended builds of all markets
  * (ADR-026): the six items most of them hold, the usual enchantments, arcana and talent, and for each piece only what
- * others take in its place. Every player counts once in the place of a piece, so what is told there never adds up to
- * more than all of them.
+ * others take in its place. Every player counts once in the place of a piece and nothing they take is left out, so what
+ * is told there adds up to all of them.
  * A hero played in more than one way (jungle, support, lane) is added up for each way on its own, so a jungle item
  * never lands beside a support item.
  */
@@ -42,7 +42,7 @@ export interface UsualPiece extends Choice {
   instead: Choice[]
 }
 
-/** Enchantments that only go in together: another main branch, with its three or all five, or another pair of side ones. */
+/** Enchantments that only go in together: another main branch, with its three or all five, or two other side ones. */
 export interface UsualSet {
   /** The place of the first of them among the five. */
   from: number
@@ -62,12 +62,6 @@ export interface UsualColor extends StoneMix {
   instead: StoneMix[]
 }
 
-/** One colour of the arcana as the whole hero plays it: told once, or for each way where the ways fill it unlike. */
-export interface ColorLine {
-  color: string
-  fills: (UsualColor & { way: HeroWay | null; of: number })[]
-}
-
 export interface UsualBuild {
   way: HeroWay
   /** Players whose builds were added up; every `players` below is out of this. */
@@ -84,26 +78,6 @@ export interface UsualBuild {
   /** The usual build in the shape of a recommended one, to open on the Build page. */
   build: PublicBuild
 }
-
-/** How many other choices are kept beside the usual one. */
-const INSTEAD = 2
-/**
- * Whether a choice beside the usual one is told. That of a single player among many says nothing yet, but it does among
- * four or fewer, and so does one as common as the usual one, which is then only the first of equals.
- */
-const isChoice = (players: number, of: number, usual: number) =>
-  players >= usual || players / of >= (players >= 2 ? 0.15 : 0.25)
-/**
- * How many of the players are not among those told for a place, each with something of their own there; none where that
- * is a single one among many.
- */
-export function scattered(of: number, told: readonly { players: number }[]) {
-  const rest = told.reduce((left, { players }) => left - players, of)
-  return rest > 0 && isChoice(rest, of, Infinity) ? rest : 0
-}
-
-/** A colour filled by more kinds than this is one player's tinkering, not a way to tell others. */
-const PAIR = 2
 
 /** The colours of an arcana page in the game's order. */
 const COLORS = ["RED", "PURPLE", "GREEN"]
@@ -128,10 +102,9 @@ function tally<T>(entries: readonly T[], keysOf: (entry: T) => Iterable<string>,
     .sort((a, b) => b.players - a.players || (all.get(b.id) ?? 0) - (all.get(a.id) ?? 0))
 }
 
-/** The first of a tally with the others worth telling in its place. */
-function usualOf([first, ...others]: readonly Choice[], of: number): UsualPiece | null {
-  if (!first) return null
-  return { ...first, instead: others.filter(({ players }) => isChoice(players, of, first.players)).slice(0, INSTEAD) }
+/** The first of a tally, with all the others in its place. */
+function usualOf([first, ...instead]: readonly Choice[]): UsualPiece | null {
+  return first ? { ...first, instead } : null
 }
 
 function wayOf(build: PublicBuild, { groupOf }: PieceCatalog): HeroWay {
@@ -148,8 +121,8 @@ function meanSlots(entries: readonly { id: string; slot: number }[]) {
 
 /**
  * The six usual items in buying order, with what is held in their place. Each player's build is laid beside the usual
- * one: their other items fill the places of the usual ones they are without, one for one. What most players change
- * alike is paired first, a pair of boots with the other pair of boots.
+ * one: their other items, a second copy of a usual one too, fill the places of the usual ones they are without, one for
+ * one. What most players change alike is paired first, a pair of boots with the other pair of boots.
  */
 function usualItems(played: readonly Played[], everyone: readonly Played[], { groupOf }: PieceCatalog): UsualPiece[] {
   const slotOf = meanSlots(
@@ -170,11 +143,13 @@ function usualItems(played: readonly Played[], everyone: readonly Played[], { gr
   const six = [...kept, ...free].slice(0, BUILD_ITEM_SLOTS).sort((a, b) => slotOf(a.id) - slotOf(b.id))
 
   const open = played.map(({ build }) => {
-    const held = new Set(build.items.map((item) => item.itemId))
-    return {
-      without: new Set(six.flatMap(({ id }) => (held.has(id) ? [] : [id]))),
-      others: new Set([...held].filter((id) => !six.some((item) => item.id === id))),
+    const others = build.items.map((item) => item.itemId)
+    const without = new Set<string>()
+    for (const { id } of six) {
+      if (others.includes(id)) others.splice(others.indexOf(id), 1)
+      else without.add(id)
     }
+    return { without, others }
   })
   // One of a group goes in the place of its group; any other item in a place that is free to change.
   const groupKept = (id: string) => six.some((item) => onePerBuild(groupOf(id)) && groupOf(item.id) === groupOf(id))
@@ -184,7 +159,7 @@ function usualItems(played: readonly Played[], everyone: readonly Played[], { gr
   for (;;) {
     const pairs = six.flatMap((item) =>
       chosen.flatMap((other) => {
-        const players = open.filter(({ without, others }) => without.has(item.id) && others.has(other.id)).length
+        const players = open.filter(({ without, others }) => without.has(item.id) && others.includes(other.id)).length
         return players ? [{ item: item.id, other: other.id, players }] : []
       }),
     )
@@ -197,14 +172,12 @@ function usualItems(played: readonly Played[], everyone: readonly Played[], { gr
     if (!next) break
     places.get(next.item)!.push({ id: next.other, players: next.players })
     for (const { without, others } of open) {
-      if (!without.has(next.item) || !others.has(next.other)) continue
+      if (!without.has(next.item) || !others.includes(next.other)) continue
       without.delete(next.item)
-      others.delete(next.other)
+      others.splice(others.indexOf(next.other), 1)
     }
   }
-  return six.map((item) =>
-    usualOf([item, ...places.get(item.id)!.sort((a, b) => b.players - a.players)], played.length)!,
-  )
+  return six.map((item) => usualOf([item, ...places.get(item.id)!.sort((a, b) => b.players - a.players)])!)
 }
 
 /** The enchantment in a slot of a build. */
@@ -214,8 +187,8 @@ const inSlot = (build: PublicBuild, slot: number) =>
 /**
  * The usual enchantment set: the main branch most players take with its usual three, then the two side ones usual with
  * that branch, so the set is one the game allows. A piece names in its place only what the game lets stand there beside
- * the rest: another of its branch and tier, or a side one that others pair with the same second. Players of another main
- * branch, or with two other side ones, are told as a set.
+ * the rest: another of its branch and tier, or a side one that others pair with the same second. Three of another main
+ * branch, or two other side ones, are told as the set they are.
  */
 function usualEnchantments(
   played: readonly Played[],
@@ -223,62 +196,64 @@ function usualEnchantments(
   { branchOf }: PieceCatalog,
 ): { pieces: UsualPiece[]; sets: UsualSet[] } {
   const branchIn = ({ build }: Played) => branchOf(inSlot(build, 1) ?? "") ?? ""
-  const [main, ...branches] = tally(played, (entry) => [branchIn(entry)], everyone)
+  const [main] = tally(played, (entry) => [branchIn(entry)], everyone)
   if (!main) return { pieces: [], sets: [] }
-  /** The usual three of a branch, each slot on its own: any three of a branch go together. */
-  const threeOf = (branch: string) =>
-    PRIMARY_SLOTS.flatMap((slot) => {
-      const inBranch = (list: readonly Played[]) => list.filter((entry) => branchIn(entry) === branch)
-      const ids = ({ build }: Played) => [inSlot(build, slot)].filter((id) => id !== undefined)
-      return usualOf(tally(inBranch(played), ids, inBranch(everyone)), played.length) ?? []
-    })
-  const three = threeOf(main.id)
-
+  const inMain = (list: readonly Played[]) => list.filter((entry) => branchIn(entry) === main.id)
+  const threeOf = ({ build }: Played) =>
+    PRIMARY_SLOTS.map((slot) => inSlot(build, slot)).filter((id) => id !== undefined)
   const sideOf = ({ build }: Played) => enchantmentBranches(build.enchantments).side.map((entry) => entry.enchantmentId)
-  const sides = tally(played, sideOf)
-  const shared = (pair: Choice) =>
-    pair.id.split(",").reduce((sum, id) => sum + sides.find((choice) => choice.id === id)!.players, 0)
-  // Of the pairs that were played with that branch, the one whose two are chosen most.
-  const pairOf = (entry: Played) => [sideOf(entry).join()].filter(Boolean)
-  const [pair] = tally(
-    played.filter((entry) => branchIn(entry) === main.id),
-    pairOf,
-    everyone,
-  ).sort((a, b) => shared(b) - shared(a))
-  const usual = pair?.id.split(",") ?? []
-  /**
-   * Another main branch brings its own side ones where the usual cannot stay beside it or its own cannot come alone, as
-   * where two branches trade places. A player of it who keeps one of the usual is counted there, which leaves its three.
-   */
-  const sets = branches
-    .filter(({ players }) => isChoice(players, played.length, main.players))
-    .slice(0, INSTEAD)
-    .map(({ id, players }): UsualSet => {
-      const inBranch = played.filter((entry) => branchIn(entry) === id)
-      const [own] = tally(inBranch, pairOf, everyone)
-      const pair = own?.id.split(",") ?? []
-      const clash = usual.some((side) => branchOf(side) === id) || pair.some((side) => branchOf(side) === main.id)
-      const whole = clash && !inBranch.some((entry) => sideOf(entry).some((side) => usual.includes(side)))
-      return { from: 0, ids: [...threeOf(id).map((piece) => piece.id), ...(whole ? pair : [])], players }
-    })
-  const told = sets.flatMap(({ ids }) => (ids.length > PRIMARY_SLOTS.length ? [branchOf(ids[0]!)] : []))
-  // One of the usual main branch cannot stand beside it.
-  const others = played
-    .filter((entry) => !told.includes(branchIn(entry)))
-    .map(sideOf)
-    .filter((ids) => ids.every((id) => usual.includes(id) || branchOf(id) !== main.id))
-  const two = usual.flatMap((id) => {
-    const beside = others.filter((ids) => !ids.includes(id) && ids.some((other) => usual.includes(other)))
-    const swaps = tally(beside, (ids) => ids.filter((other) => !usual.includes(other)))
-    return usualOf([sides.find((choice) => choice.id === id)!, ...swaps], played.length) ?? []
+
+  const three = PRIMARY_SLOTS.flatMap((slot) => {
+    const ids = ({ build }: Played) => [inSlot(build, slot)].filter((id) => id !== undefined)
+    return usualOf(tally(inMain(played), ids, inMain(everyone))) ?? []
   })
-  const apart = others.filter((ids) => ids.length > 0 && !ids.some((id) => usual.includes(id)))
-  const [least] = two.map((piece) => piece.players).sort((a, b) => a - b)
-  const pairs = tally(apart, (ids) => [ids.join()])
-    .filter(({ players }) => isChoice(players, played.length, least ?? 0))
-    .slice(0, INSTEAD)
-    .map(({ id, players }): UsualSet => ({ from: three.length, ids: id.split(","), players }))
-  return { pieces: [...three, ...two], sets: [...sets, ...pairs] }
+
+  // Of the pairs that were played with that branch, the one whose two are chosen most.
+  const chosen = new Map(tally(played, sideOf).map(({ id, players }) => [id, players]))
+  const shared = (pair: Choice) => pair.id.split(",").reduce((sum, id) => sum + chosen.get(id)!, 0)
+  const [pair] = tally(inMain(played), (entry) => [sideOf(entry).join()].filter(Boolean), everyone).sort(
+    (a, b) => shared(b) - shared(a),
+  )
+  const usual = pair?.id.split(",") ?? []
+
+  // Where another main branch cannot stand beside the usual two, or its own two beside the usual three, as when two
+  // branches trade places, the five are told as one.
+  const whole = (entry: Played) =>
+    branchIn(entry) !== main.id &&
+    (sideOf(entry).some((id) => branchOf(id) === main.id) || usual.some((id) => branchOf(id) === branchIn(entry)))
+  const apart = played.filter((entry) => !whole(entry))
+  const two = usual.flatMap((id) => {
+    const players = apart.filter((entry) => sideOf(entry).includes(id)).length
+    const beside = apart
+      .map(sideOf)
+      .filter((ids) => !ids.includes(id) && ids.some((other) => usual.includes(other)))
+      .map((ids) => ids.filter((other) => !usual.includes(other)))
+    return usualOf([{ id, players }, ...tally(beside, (ids) => ids)]) ?? []
+  })
+
+  // Two side ones are the same pair whichever stands first.
+  const setsOf = (from: number, list: readonly string[][]) => {
+    const known = new Map(list.map((ids) => [[...ids].sort().join(), ids]))
+    return tally(list, (ids) => (ids.length ? [[...ids].sort().join()] : [])).map(({ id, players }): UsualSet => ({
+      from,
+      ids: known.get(id)!,
+      players,
+    }))
+  }
+  return {
+    pieces: [...three, ...two],
+    sets: [
+      ...setsOf(0, apart.filter((entry) => branchIn(entry) !== main.id).map(threeOf)),
+      ...setsOf(
+        three.length,
+        apart.map(sideOf).filter((ids) => !ids.some((id) => usual.includes(id))),
+      ),
+      ...setsOf(
+        0,
+        played.filter(whole).map((entry) => [...threeOf(entry), ...sideOf(entry)]),
+      ),
+    ],
+  }
 }
 
 const kindsOf = (stones: StoneMix["stones"]) =>
@@ -310,17 +285,11 @@ function usualArcana(played: readonly Played[], everyone: readonly Played[], { c
         const [split] = tally(same, (stones) => [JSON.stringify(stones)])
         return { stones: JSON.parse(split!.id), players }
       })
-      const [first, ...others] = mixes.sort(
-        // Of equal ones never a mix of many kinds before a plain one.
-        (a, b) => b.players - a.players || Number(a.stones.length > PAIR) - Number(b.stones.length > PAIR),
+      const [first, ...instead] = mixes.sort(
+        // Of equal ones the plainer first: a mix of many kinds is one player's own.
+        (a, b) => b.players - a.players || a.stones.length - b.stones.length,
       )
-      return {
-        ...first!,
-        color,
-        instead: others
-          .filter((mix) => mix.stones.length <= PAIR && isChoice(mix.players, played.length, first!.players))
-          .slice(0, INSTEAD),
-      }
+      return { ...first!, color, instead }
     })
 }
 
@@ -333,10 +302,7 @@ function usualBuild(
   const items = usualItems(played, everyone, catalog)
   const { pieces: enchantments, sets: enchantmentSets } = usualEnchantments(played, everyone, catalog)
   const arcana = usualArcana(played, everyone, catalog)
-  const spell = usualOf(
-    tally(played, ({ build }) => (build.spellId ? [build.spellId] : []), everyone),
-    played.length,
-  )
+  const spell = usualOf(tally(played, ({ build }) => (build.spellId ? [build.spellId] : []), everyone))
 
   const codes = new Map<string, string | null>()
   for (const { build } of played) {
@@ -397,22 +363,17 @@ export function usualBuilds(markets: readonly MarketBuilds[], catalog: PieceCata
 }
 
 /**
- * The arcana of all ways together, colour by colour. Ways mostly share their stones, so a colour they fill alike is told
- * once for everyone, and only the others for each way.
+ * The arcana of everyone where all ways to play the hero usually fill every colour alike, so it is told once; nothing
+ * where a way differs, or there is only one.
  */
-export function usualColors(markets: readonly MarketBuilds[], catalog: PieceCatalog): ColorLine[] {
+export function sharedArcana(markets: readonly MarketBuilds[], catalog: PieceCatalog): UsualColor[] | null {
   const { ways, everyone } = waysPlayed(markets, catalog)
-  const own = ways.map(([way, played]) => ({
-    way,
-    of: played.length,
-    colors: usualArcana(played, everyone, catalog),
-  }))
-  return usualArcana(everyone, everyone, catalog).map((all) => {
-    const fills = own.flatMap(({ way, of, colors }) => {
-      const fill = colors.find((entry) => entry.color === all.color)
-      return fill ? [{ ...fill, way, of }] : []
-    })
-    const alike = new Set(fills.map((fill) => kindsOf(fill.stones))).size === 1
-    return { color: all.color, fills: alike ? [{ ...all, way: null, of: everyone.length }] : fills }
-  })
+  const pages = new Set(
+    ways.map(([, played]) =>
+      usualArcana(played, everyone, catalog)
+        .map(({ stones }) => kindsOf(stones))
+        .join(";"),
+    ),
+  )
+  return ways.length > 1 && pages.size === 1 ? usualArcana(everyone, everyone, catalog) : null
 }

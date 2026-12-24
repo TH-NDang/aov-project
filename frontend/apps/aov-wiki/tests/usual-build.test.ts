@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { scattered, usualBuilds, usualColors, type MarketBuilds, type PieceCatalog } from "../src/lib/usual-build.ts"
+import { sharedArcana, usualBuilds, type MarketBuilds, type PieceCatalog } from "../src/lib/usual-build.ts"
 import type { PublicBuild } from "../src/lib/hero-api.ts"
 
 const GROUPS: Record<string, string> = {
@@ -145,7 +145,6 @@ test("each colour of the arcana tells how its ten places are filled, pairs whole
         build(SIX, { arcana: "red-life*4,red-crit*6,green-speed*10" }),
         build(SIX, { arcana: "red-crit*6,red-life*4,green-armour*10" }),
         build(SIX, { arcana: "red-crit*7,red-life*3,green-speed*10" }),
-        // Two players with the same mix of three kinds: not a pair to tell.
         build(SIX, { arcana: "red-crit*5,red-life*4,red-armour*1,green-speed*10", places: [4, 5] }),
       ),
     ],
@@ -165,9 +164,22 @@ test("each colour of the arcana tells how its ten places are filled, pairs whole
           ],
           players: 3,
         },
+        {
+          stones: [
+            { id: "red-crit", quantity: 5 },
+            { id: "red-life", quantity: 4 },
+            { id: "red-armour", quantity: 1 },
+          ],
+          players: 2,
+        },
       ],
     },
-    { color: "green", stones: [{ id: "green-speed", quantity: 10 }], players: 7, instead: [] },
+    {
+      color: "green",
+      stones: [{ id: "green-speed", quantity: 10 }],
+      players: 7,
+      instead: [{ stones: [{ id: "green-armour", quantity: 10 }], players: 1 }],
+    },
   ])
   assert.deepEqual(
     usual!.build.arcana.map((entry) => [entry.code, entry.quantity]),
@@ -227,18 +239,23 @@ test("another main branch or another side pair is told as a set of only what dif
         "VN",
         build(SIX, { places: [1, 2, 3, 4] }),
         build(SIX, { set: "red1,red2,red3,blue1,blue2", places: [5, 6] }),
-        build(SIX, { set: "gold1,gold2,gold3,red1,green1", places: [7, 8] }),
+        build(SIX, { set: "gold1,gold2,gold3,red1,green1", places: [7] }),
+        build(SIX, { set: "gold1,gold2,gold3,green1,red1", places: [8] }),
         build(SIX, { set: "gold1,gold2,gold3,green1,blue1" }),
       ),
     ],
     catalog,
   )
 
-  assert.deepEqual(swaps(usual!.enchantments), ["gold1", "gold2", "gold3", "blue1", "blue2"])
-  assert.deepEqual(usual!.enchantmentSets, [
-    { from: 0, ids: ["red1", "red2", "red3"], players: 2 },
-    { from: 3, ids: ["red1", "green1"], players: 2 },
-  ])
+  assert.deepEqual(swaps(usual!.enchantments), ["gold1", "gold2", "gold3", "blue1", "blue2 < green1 1"])
+  // The same two side ones are one pair, whichever stands first.
+  assert.deepEqual(
+    usual!.enchantmentSets.map(({ from, ids, players }) => [from, ids.toSorted().join(), players]),
+    [
+      [0, "red1,red2,red3", 2],
+      [3, "green1,red1", 2],
+    ],
+  )
 })
 
 test("each player counts once in the place of an item, however many items they change", () => {
@@ -257,11 +274,23 @@ test("each player counts once in the place of an item, however many items they c
   // Three hold the cape and two of them the helm as well: never both under the bow.
   assert.deepEqual(swaps(usual!.items), ["sword", "boots", "bow < cape 3", "axe", "spear", "shield < helm 2"])
   for (const item of usual!.items) {
-    assert.ok(item.instead.reduce((sum, other) => sum + other.players, item.players) <= usual!.players)
+    assert.equal(
+      item.instead.reduce((sum, other) => sum + other.players, item.players),
+      usual!.players,
+    )
   }
 })
 
-test("among three players a single one's choice is told, and of equals the one other ways take comes first", () => {
+test("a second copy of a usual item is told in the place it fills", () => {
+  const [usual] = usualBuilds(
+    [market("VN", build(SIX, { places: [1, 2] }), build("sword boots bow axe axe shield"))],
+    catalog,
+  )
+
+  assert.deepEqual(swaps(usual!.items), ["sword", "boots", "bow", "axe", "spear < axe 1", "shield"])
+})
+
+test("of equal choices the one more players of the hero take in other ways comes first", () => {
   const support = "aid boots sword bow axe spear"
   const [, usual] = usualBuilds(
     [
@@ -282,57 +311,23 @@ test("among three players a single one's choice is told, and of equals the one o
   assert.deepEqual(swaps(usual!.enchantments.slice(2, 3)), ["gold3 < gold3b 1"])
 })
 
-test("players who each do something else are told together, but not one among many", () => {
-  const told = (...players: number[]) => players.map((count) => ({ players: count }))
-  assert.equal(scattered(9, told(6, 2)), 0)
-  assert.equal(scattered(9, told(5, 2)), 2)
-  assert.equal(scattered(3, told(2)), 1)
-  assert.equal(scattered(3, told(2, 1)), 0)
-})
-
-test("the most common talent is the usual one, and one a single player takes is left out", () => {
-  const [usual] = usualBuilds(
-    [
-      market(
-        "VN",
-        build(SIX, { places: [1, 2, 3] }),
-        build(SIX, { spell: "sprint", places: [4, 5] }),
-        build(SIX, { spell: "heal", places: [6] }),
-      ),
-    ],
-    catalog,
-  )
-
-  assert.deepEqual(swaps([usual!.spell!]), ["flicker < sprint 2"])
-  assert.equal(usual!.build.spellCode, "flicker")
-})
-
-test("a colour every way fills alike is told once, another for each way", () => {
-  const jungle = { spell: "trung-tri" }
-  const markets = [
+test("arcana every way fills alike is told once for everyone, and not where a way differs", () => {
+  const ways = (jungle: string) => [
     market(
       "VN",
       build(SIX, { arcana: "red-crit*10,green-speed*10", places: [1, 2, 3] }),
-      build(SIX, { ...jungle, arcana: "red-crit*10,green-armour*10", places: [4, 5] }),
+      build(SIX, { spell: "trung-tri", arcana: `red-crit*10,${jungle}*10`, places: [4, 5] }),
     ),
   ]
-  const lines = usualColors(markets, catalog)
 
   assert.deepEqual(
-    lines.map(({ color, fills }) => [
-      color,
-      fills.map(({ way, of, players, stones }) => [way, players, of, stones[0]!.id]),
-    ]),
+    sharedArcana(ways("green-speed"), catalog)?.map(({ color, players }) => [color, players]),
     [
-      ["red", [[null, 5, 5, "red-crit"]]],
-      [
-        "green",
-        [
-          ["LANE", 3, 3, "green-speed"],
-          ["JUNGLE", 2, 2, "green-armour"],
-        ],
-      ],
+      ["red", 5],
+      ["green", 5],
     ],
   )
-  assert.deepEqual(usualColors([], catalog), [])
+  assert.equal(sharedArcana(ways("green-armour"), catalog), null)
+  assert.equal(sharedArcana([market("VN", build(SIX, { places: [1, 2] }))], catalog), null)
+  assert.equal(sharedArcana([], catalog), null)
 })

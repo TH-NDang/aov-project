@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from "react"
+import { useMemo, type ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { ArcanaPagePeek } from "@aov/ui/components/arcana-page-card"
@@ -15,6 +15,7 @@ import {
   type EntityKind,
   type EntityReference,
 } from "@aov/ui/lib/entity-rich-text"
+import { PRIMARY_SLOTS } from "@aov/ui/lib/enchantment-set"
 import { BUILD_PART_NAMES } from "@aov/ui/lib/hero-builds"
 import { marketName } from "@aov/ui/lib/locale-text"
 import { WikiIcon } from "../../../components/wiki-icon"
@@ -23,15 +24,7 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { buildHref, buildQueryOf } from "../../../lib/build-address"
 import { useBranchTone } from "../../../lib/use-branch-tone"
 import { useUsualBuilds } from "../../../lib/use-hero-builds"
-import {
-  scattered,
-  type ColorLine,
-  type HeroWay,
-  type StoneMix,
-  type UsualBuild,
-  type UsualPiece,
-  type UsualSet,
-} from "../../../lib/usual-build"
+import type { HeroWay, StoneMix, UsualBuild, UsualColor, UsualPiece, UsualSet } from "../../../lib/usual-build"
 import { warehouseCatalogQuery } from "../../../lib/warehouse-api"
 import { warehouseStatLabel } from "../../../lib/warehouse-types"
 import { wikiReferencesQuery } from "../../../lib/wiki-references"
@@ -97,32 +90,11 @@ function Share({ players, of }: { players: number; of: number }) {
   )
 }
 
-/** The players left in a place, each with something of their own, so its shares add up. */
-function Scattered({ players, of }: { players: number; of: number }) {
-  const text = useWikiText()
-  return (
-    <span className="wiki-usual-scattered">
-      {text("Khác", "Other")}
-      <Share players={players} of={of} />
-    </span>
-  )
-}
-
-/** The line between what is usual and what others take in place of one of its pieces. */
-function InsteadLine() {
-  const text = useWikiText()
-  return (
-    <p className="wiki-usual-instead" aria-hidden="true">
-      {text("Hay thay bằng", "Often replaced by")}
-    </p>
-  )
-}
-
 /**
- * One part of the usual build: its pieces on one line, and under a line of its own only what other players take in
- * place of one of them, each right below the piece it stands in for. Pieces that only go in together share a frame.
+ * One part of the usual build. Its pieces stand on one line, and under each a well holds what other players take in its
+ * place. A well is as wide as what it replaces: one as wide as several places holds pieces that only go in together.
  */
-function UsualShelf({
+function UsualPart({
   name,
   kind,
   pieces,
@@ -131,7 +103,7 @@ function UsualShelf({
   facts,
   numbered,
   named,
-  heading: Heading = "h3",
+  heading: Heading,
 }: {
   name: string
   kind: "item" | "enchantment" | "spell"
@@ -143,28 +115,21 @@ function UsualShelf({
   numbered?: boolean
   /** Writes the name of each usual piece under it. */
   named?: boolean
-  /** The level of its name: one lower under the name of a way. */
-  heading?: "h3" | "h4"
+  heading: "h3" | "h4"
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  const places = pieces.map((piece, at) => {
-    const wholes = sets.filter(({ from, ids }) => at >= from && at < from + ids.length)
-    return { piece, rest: scattered(of, [piece, ...piece.instead, ...wholes]) }
-  })
+  const singles = pieces.some((piece) => piece.instead.length > 0)
+  // The two side enchantments stand apart from the three of the main branch, with an empty column between.
+  const columnOf = (at: number) => (kind === "enchantment" && at >= PRIMARY_SLOTS.length ? at + 2 : at + 1)
   return (
-    <div
-      className="wiki-usual-shelf"
-      data-part={kind}
-      data-sets={sets.length > 0 || undefined}
-      style={{ gridTemplateColumns: `repeat(${pieces.length}, minmax(0, 1fr))` }}
-    >
+    <div className="wiki-usual-part" data-part={kind} data-singles={singles || undefined}>
       <Heading className="wiki-usual-name-of">{name}</Heading>
-      <ol className="wiki-usual-pieces">
-        {places.map(({ piece, rest }, at) => {
+      <ol className="wiki-usual-places">
+        {pieces.map((piece, at) => {
           const entity = named && facts.entities.get(`${kind}:${piece.id}`)
           return (
-            <li key={piece.id}>
+            <li key={piece.id} style={{ gridColumn: columnOf(at) }}>
               <span className="wiki-usual-first">
                 <Piece kind={kind} id={piece.id} facts={facts} />
                 {numbered && (
@@ -175,19 +140,14 @@ function UsualShelf({
                 {entity && <span className="wiki-usual-name">{referenceTranslation(entity, locale)?.name}</span>}
                 <Share players={piece.players} of={of} />
               </span>
-              {piece.instead.length + rest > 0 && (
-                <ul aria-label={text("Hay thay bằng", "Often replaced by")}>
+              {piece.instead.length > 0 && (
+                <ul className="wiki-usual-well" aria-label={text("Thay bằng", "Replaced by")}>
                   {piece.instead.map((other) => (
                     <li key={other.id}>
                       <Piece kind={kind} id={other.id} facts={facts} small />
                       <Share players={other.players} of={of} />
                     </li>
                   ))}
-                  {rest > 0 && (
-                    <li>
-                      <Scattered players={rest} of={of} />
-                    </li>
-                  )}
                 </ul>
               )}
             </li>
@@ -195,18 +155,31 @@ function UsualShelf({
         })}
       </ol>
       {sets.length > 0 && (
-        <ul className="wiki-usual-sets" aria-label={text("Hay thay cả bộ bằng", "Often replaced as a set by")}>
-          {sets.map((set) => (
-            <li key={set.ids.join()} style={{ gridColumn: `${set.from + 1} / span ${set.ids.length}` }}>
-              {set.ids.map((id) => (
-                <Piece key={id} kind={kind} id={id} facts={facts} small />
-              ))}
-              <Share players={set.players} of={of} />
-            </li>
-          ))}
+        <ul className="wiki-usual-sets" aria-label={text("Thay cả bộ bằng", "Replaced as a set by")}>
+          {sets.map(({ from, ids, players }) => {
+            const first = columnOf(from)
+            return (
+              <li
+                key={ids.join()}
+                className="wiki-usual-well"
+                style={{ gridColumn: `${first} / ${columnOf(from + ids.length - 1) + 1}` }}
+              >
+                {ids.map((id, at) => (
+                  <span key={id} style={{ gridColumn: columnOf(from + at) - first + 1 }}>
+                    <Piece kind={kind} id={id} facts={facts} small />
+                  </span>
+                ))}
+                <Share players={players} of={of} />
+              </li>
+            )
+          })}
         </ul>
       )}
-      {(sets.length > 0 || places.some(({ piece, rest }) => piece.instead.length + rest > 0)) && <InsteadLine />}
+      {(singles || sets.length > 0) && (
+        <p className="wiki-usual-instead" aria-hidden="true">
+          {text("Thay bằng", "Replaced by")}
+        </p>
+      )}
     </div>
   )
 }
@@ -243,73 +216,53 @@ function StoneSet({ mix, of, facts, small }: { mix: StoneMix; of: number; facts:
   )
 }
 
-/**
- * The usual arcana, a line for each colour: how its ten places are filled, and how others fill them instead. A colour
- * the ways to play the hero fill unlike has a line for each way.
- */
+/** The usual arcana, a place for each colour: how its ten sockets are filled, and in the well how others fill them. */
 function UsualArcana({
   colors,
-  usual,
+  of,
   facts,
+  heading: Heading,
+  note,
 }: {
-  colors: readonly ColorLine[]
-  usual: readonly UsualBuild[]
+  colors: readonly UsualColor[]
+  of: number
   facts: PieceFacts
+  heading: "h3" | "h4"
+  /** Whose arcana it is, where one page stands for every way to play. */
+  note?: ReactNode
 }) {
   const text = useWikiText()
-  const instead = text("Hay thay bằng", "Often replaced by")
-  const lines = colors.map(({ color, fills }) => ({
-    color,
-    fills: fills.map((fill) => ({ ...fill, rest: scattered(fill.of, [fill, ...fill.instead]) })),
-  }))
-  const varied = lines.some(({ fills }) => fills.some((fill) => fill.instead.length + fill.rest > 0))
-  const split = colors.some(({ fills }) => fills.length > 1)
-  const everyWay = usual.length === 2 ? (["Cả hai", "Both"] as const) : (["Tất cả", "All"] as const)
   return (
-    <div className="wiki-usual-arcana" data-varied={varied || undefined} data-split={split || undefined}>
-      <header>
-        <h3 className="wiki-usual-name-of">{text(...BUILD_PART_NAMES.arcana)}</h3>
-        {(split ? usual : usual.slice(0, 1)).map(({ way, arcana }) => (
-          <span key={way} className="wiki-usual-page">
-            <UsualRing stones={arcana.flatMap((entry) => entry.stones)} facts={facts} />
-            {split && text(...WAYS[way])}
-          </span>
-        ))}
-      </header>
-      {varied && (
-        <p className="wiki-usual-arcana-instead" aria-hidden="true">
-          {instead}
-        </p>
-      )}
-      <ol>
-        {lines.map(({ color, fills }) => (
-          <li key={color}>
-            <span className="wiki-usual-color">{COLOR_NAMES[color] && text(...COLOR_NAMES[color]!)}</span>
-            {fills.map((fill) => (
-              <Fragment key={fill.way ?? "all"}>
-                {split && (
-                  <span className="wiki-usual-fill-way">{text(...(fill.way ? WAYS[fill.way] : everyWay))}</span>
-                )}
-                <StoneSet mix={fill} of={fill.of} facts={facts} />
-                {fill.instead.length + fill.rest > 0 && (
-                  <div className="wiki-usual-others" role="group" aria-label={instead}>
-                    {fill.instead.map((mix) => (
-                      <StoneSet
-                        key={mix.stones.map((stone) => stone.id).join()}
-                        mix={mix}
-                        of={fill.of}
-                        facts={facts}
-                        small
-                      />
-                    ))}
-                    {fill.rest > 0 && <Scattered players={fill.rest} of={fill.of} />}
-                  </div>
-                )}
-              </Fragment>
-            ))}
-          </li>
-        ))}
-      </ol>
+    <div className="wiki-usual-arcana">
+      {" "}
+      <div className="wiki-usual-part" data-part="arcana">
+        <div className="wiki-usual-name-of">
+          <Heading>{text(...BUILD_PART_NAMES.arcana)}</Heading>
+          {note}
+          <UsualRing stones={colors.flatMap((entry) => entry.stones)} facts={facts} />
+        </div>
+        <ol className="wiki-usual-places">
+          {colors.map((usual) => (
+            <li key={usual.color} aria-label={COLOR_NAMES[usual.color] && text(...COLOR_NAMES[usual.color]!)}>
+              <div className="wiki-usual-first">
+                <StoneSet mix={usual} of={of} facts={facts} />
+              </div>
+              {usual.instead.length > 0 && (
+                <div className="wiki-usual-well" role="group" aria-label={text("Thay bằng", "Replaced by")}>
+                  {usual.instead.map((mix) => (
+                    <StoneSet key={mix.stones.map((stone) => stone.id).join()} mix={mix} of={of} facts={facts} small />
+                  ))}
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+        {colors.some((usual) => usual.instead.length > 0) && (
+          <p className="wiki-usual-instead" aria-hidden="true">
+            {text("Thay bằng", "Replaced by")}
+          </p>
+        )}
+      </div>
     </div>
   )
 }
@@ -365,42 +318,36 @@ function Flag({ code }: { code: string }) {
   )
 }
 
-/** The items, enchantments and talent of one way to play the hero. */
-function UsualGear({ build, facts, heading }: { build: UsualBuild; facts: PieceFacts; heading?: "h3" | "h4" }) {
+/** Everything of one way to play the hero; its arcana is left out where one page stands for every way. */
+function UsualParts({
+  build,
+  facts,
+  heading,
+  arcana,
+}: {
+  build: UsualBuild
+  facts: PieceFacts
+  heading: "h3" | "h4"
+  arcana: boolean
+}) {
   const text = useWikiText()
+  const same = { of: build.players, facts, heading }
   return (
     <>
-      <UsualShelf
-        name={text("Trang bị", "Items")}
-        kind="item"
-        pieces={build.items}
-        of={build.players}
-        facts={facts}
-        heading={heading}
-        numbered
-      />
-      <div className="wiki-usual-parts">
-        <UsualShelf
+      <UsualPart name={text("Trang bị", "Items")} kind="item" pieces={build.items} numbered {...same} />
+      <div className="wiki-usual-pair">
+        <UsualPart
           name={text(...BUILD_PART_NAMES.enchantments)}
           kind="enchantment"
           pieces={build.enchantments}
           sets={build.enchantmentSets}
-          of={build.players}
-          facts={facts}
-          heading={heading}
+          {...same}
         />
         {build.spell && (
-          <UsualShelf
-            name={text(...BUILD_PART_NAMES.spell)}
-            kind="spell"
-            pieces={[build.spell]}
-            of={build.players}
-            facts={facts}
-            heading={heading}
-            named
-          />
+          <UsualPart name={text(...BUILD_PART_NAMES.spell)} kind="spell" pieces={[build.spell]} named {...same} />
         )}
       </div>
+      {arcana && build.arcana.length > 0 && <UsualArcana colors={build.arcana} {...same} />}
     </>
   )
 }
@@ -426,7 +373,7 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
   const scope = useWikiContext()
   const { locale } = scope
   const text = useWikiText()
-  const { usual, colors, readings } = useUsualBuilds(heroCode)
+  const { usual, shared, readings } = useUsualBuilds(heroCode)
   const references = useQuery(wikiReferencesQuery(scope))
   const enchantments = useQuery(warehouseCatalogQuery("enchantments", scope))
   const arcana = useQuery(warehouseCatalogQuery("arcana", scope))
@@ -498,23 +445,39 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
         />
         {usual.length === 1 && <OpenInBuild heroCode={heroCode} build={first} />}
       </div>
-      {usual.length === 1 ? (
-        <UsualGear build={first} facts={facts} />
-      ) : (
-        <div className="wiki-usual-ways">
-          {usual.map((build) => (
-            <section key={build.way} className="wiki-usual-way" aria-labelledby={`wiki-usual-${build.way}`}>
+      <div className="wiki-usual-ways" data-split={usual.length > 1 || undefined} data-shared={shared ? "" : undefined}>
+        {usual.length === 1 ? (
+          <div className="wiki-usual-panel">
+            <UsualParts build={first} facts={facts} heading="h3" arcana />
+          </div>
+        ) : (
+          usual.map((build) => (
+            <section key={build.way} className="wiki-usual-panel" aria-labelledby={`wiki-usual-${build.way}`}>
               <header>
                 <h3 id={`wiki-usual-${build.way}`}>{text(...WAYS[build.way])}</h3>
                 <span>{text(`${build.players} người`, `${build.players} players`)}</span>
                 <OpenInBuild heroCode={heroCode} build={build} />
               </header>
-              <UsualGear build={build} facts={facts} heading="h4" />
+              <UsualParts build={build} facts={facts} heading="h4" arcana={!shared} />
             </section>
-          ))}
-        </div>
-      )}
-      {colors.length > 0 && <UsualArcana colors={colors} usual={usual} facts={facts} />}
+          ))
+        )}
+        {shared && (
+          <div className="wiki-usual-panel">
+            <UsualArcana
+              colors={shared}
+              of={players}
+              facts={facts}
+              heading="h3"
+              note={
+                <span className="wiki-usual-note">
+                  {usual.length === 2 ? text("Cả hai cách chơi", "Both ways") : text("Mọi cách chơi", "Every way")}
+                </span>
+              }
+            />
+          </div>
+        )}
+      </div>
     </section>
   )
 }

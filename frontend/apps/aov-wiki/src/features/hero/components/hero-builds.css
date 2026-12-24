@@ -75,71 +75,101 @@
 }
 
 /*
- * One part of the build: its name, its pieces on one line, the line that names what follows, what goes in the place of a
- * piece right under it, and what goes in the place of several at once. Parts side by side share these five rows, so
- * their lines run on from one to the next.
+ * One panel for each way to play the hero, side by side where there is room, and one under them for arcana they share.
+ * Inside a panel a line parts items, enchantments with the talent, and arcana. The panel is the light ground of what is
+ * usual; dark wells sunk in it hold what others take instead, each right under the places it stands in for.
  */
-.wiki-usual-shelf {
-  display: grid;
-  align-content: start;
-  grid-template-rows: repeat(5, auto);
-  border-radius: 12px;
-  padding: 10px 8px 14px;
-  background: color-mix(in srgb, var(--aov-text) 5%, transparent);
-}
-/* The ways to play the hero stand side by side, each as wide as a phone and laid out like one; under each other there. */
 .wiki-usual-ways {
   display: grid;
-  gap: 18px;
+  gap: 16px;
 }
-.wiki-usual-way {
+.wiki-usual-panel {
   display: grid;
   align-content: start;
   min-width: 0;
-  gap: 10px;
+  row-gap: 0;
+  border-radius: 14px;
+  padding: 0 14px;
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
 }
-.wiki-usual-way > header {
+.wiki-usual-panel > * + * {
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-usual-panel > header {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 8px 0;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-.wiki-usual-way > header > h3 {
+.wiki-usual-panel > header > h3 {
   margin: 0;
-  font: 600 0.9375rem/1.25rem var(--wiki-font-reading);
+  font: 600 1rem/1.5rem var(--wiki-font-reading);
   color: var(--aov-text);
 }
-.wiki-usual-way > header > .wiki-usual-open {
+.wiki-usual-panel > header > .wiki-usual-open {
   margin-left: auto;
 }
-.wiki-usual-shelf[data-part="item"] {
-  --usual-size: clamp(44px, 9cqi, 60px);
+
+/* The rows of a part: its name, its pieces, the word over the wells, the wells of one place, those of several. */
+.wiki-usual-part {
+  display: grid;
+  grid-template-rows: repeat(4, auto) 1fr;
+  column-gap: 6px;
+  min-width: 0;
+  padding: 12px 0 14px;
 }
-.wiki-usual-name-of,
-.wiki-usual-color {
+.wiki-usual-part[data-part="item"] {
+  --usual-size: clamp(44px, 9cqi, 60px);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.wiki-usual-part[data-part="enchantment"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 4px repeat(2, minmax(0, 1fr));
+}
+.wiki-usual-part[data-part="arcana"] {
+  --usual-size: 40px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.wiki-usual-name-of {
+  display: flex;
+  grid-area: 1 / 1 / 2 / -1;
+  align-items: center;
+  gap: 8px;
   margin: 0;
+  padding-bottom: 12px;
+  font: 600 0.875rem/1.25rem var(--wiki-font-reading);
+  color: var(--aov-text);
+}
+.wiki-usual-name-of > :is(h3, h4) {
+  margin: 0;
+  font: inherit;
+}
+.wiki-usual-note {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-.wiki-usual-shelf > .wiki-usual-name-of {
-  grid-area: 1 / 1 / 2 / -1;
-  padding: 0 6px 10px;
+.wiki-usual-ring {
+  --aov-arcana-ring-size: 36px;
+  margin-left: auto;
 }
-.wiki-usual-pieces {
+.wiki-usual-places,
+.wiki-usual-sets {
   display: grid;
-  grid-area: 2 / 1 / -1 / -1;
   grid-template-columns: subgrid;
-  grid-template-rows: subgrid;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.wiki-usual-pieces > li {
+.wiki-usual-places {
+  grid-area: 2 / 1 / 5 / -1;
+  grid-template-rows: subgrid;
+}
+.wiki-usual-places > li {
   display: grid;
   grid-row: 1 / -1;
   grid-template-rows: subgrid;
-  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 .wiki-usual-first {
@@ -147,9 +177,10 @@
   display: grid;
   align-content: start;
   justify-items: center;
+  justify-self: center;
   gap: 4px;
 }
-.wiki-usual-first > .wiki-usual-share {
+.wiki-usual-first .wiki-usual-share {
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--aov-text);
@@ -174,207 +205,93 @@
   text-align: center;
 }
 .wiki-usual-instead {
-  display: flex;
   grid-area: 3 / 1 / 4 / -1;
-  align-items: center;
-  gap: 8px;
-  margin: 10px 6px;
+  margin: 12px 0 4px;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
-  white-space: nowrap;
 }
-.wiki-usual-instead::before,
-.wiki-usual-instead::after {
-  flex: 1;
-  border-top: 1px dashed var(--aov-line-strong);
-  content: "";
+.wiki-usual-well {
+  align-self: start;
+  margin: 0;
+  border-radius: 10px;
+  padding: 8px 4px;
+  background: var(--aov-bg);
+  list-style: none;
 }
-.wiki-usual-pieces ul {
-  display: flex;
+.wiki-usual-places .wiki-usual-well {
   grid-row: 3;
+}
+ul.wiki-usual-well {
+  display: flex;
   flex-wrap: wrap;
   align-content: start;
   justify-content: center;
-  gap: 6px 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 8px 10px;
 }
-.wiki-usual-pieces ul > li {
+ul.wiki-usual-well > li {
   display: grid;
   justify-items: center;
   gap: 2px;
 }
-/* The word stands where a picture would, so the shares stay on one line. */
-.wiki-usual-scattered {
-  display: grid;
-  grid-template-rows: var(--usual-small, 34px) auto;
-  align-items: center;
-  justify-items: center;
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-/* Pieces that only go in together stand in one frame, each still under the place it takes. */
 .wiki-usual-sets {
-  display: grid;
   grid-area: 5 / 1 / 6 / -1;
-  grid-template-columns: subgrid;
-  gap: 6px 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-auto-flow: row dense;
+  align-content: start;
+  gap: 6px;
 }
-.wiki-usual-shelf[data-sets] .wiki-usual-pieces ul {
-  margin-bottom: 8px;
+.wiki-usual-part[data-singles] > .wiki-usual-sets {
+  margin-top: 6px;
 }
-.wiki-usual-sets > li {
+.wiki-usual-sets > .wiki-usual-well {
   display: grid;
   grid-template-columns: subgrid;
-  align-content: start;
   justify-items: center;
-  gap: 2px 0;
-  border: 1px solid var(--aov-line-strong);
-  border-radius: 12px;
-  padding: 5px 0 4px;
+  gap: 2px 6px;
+  padding-inline: 0;
 }
-.wiki-usual-sets > li > .wiki-usual-share {
+.wiki-usual-sets > .wiki-usual-well > .wiki-usual-share {
   grid-column: 1 / -1;
 }
 
-/* Enchantments and the talent beside them. */
-.wiki-usual-parts {
-  --usual-size: 38px;
+/* Enchantments and the talent share one row, and the lines of it. */
+.wiki-usual-pair {
+  --usual-size: 40px;
   --usual-small: 30px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 104px;
+  grid-template-columns: minmax(0, 1fr) 92px;
   grid-template-rows: repeat(4, auto) 1fr;
-  gap: 0 10px;
+  column-gap: 24px;
 }
-.wiki-usual-parts > .wiki-usual-shelf {
+.wiki-usual-pair > .wiki-usual-part {
   grid-row: span 5;
   grid-template-rows: subgrid;
 }
-/* The two side enchantments stand apart from the three of the main branch, as in the game. */
-.wiki-usual-shelf[data-part="enchantment"] .wiki-usual-pieces > li:nth-child(4) {
+.wiki-usual-pair > [data-part="spell"] {
   position: relative;
 }
-.wiki-usual-shelf[data-part="enchantment"] .wiki-usual-pieces > li:nth-child(4)::before {
+.wiki-usual-pair > [data-part="spell"]::before {
   position: absolute;
-  top: 0;
-  left: 0;
-  height: var(--usual-size);
-  border-left: 1px solid var(--aov-line-strong);
+  inset: 0 auto 0 -12px;
+  border-left: 1px solid var(--aov-line);
   content: "";
 }
-/* Its others stand beside both the single enchantments and the sets. */
-.wiki-usual-shelf[data-part="spell"] .wiki-usual-pieces ul {
+/* The talent has no sets: its well goes on beside those of the enchantments. */
+.wiki-usual-pair > [data-part="spell"] > .wiki-usual-places {
+  grid-row-end: 6;
+}
+.wiki-usual-pair > [data-part="spell"] .wiki-usual-well {
   grid-row: 3 / span 2;
 }
-/* The talent's card is as wide as the words of the line, which leaves no room for the line itself. */
-.wiki-usual-shelf[data-part="spell"] .wiki-usual-instead {
-  justify-content: center;
-  margin-inline: -4px;
-}
-.wiki-usual-shelf[data-part="spell"] .wiki-usual-instead::before,
-.wiki-usual-shelf[data-part="spell"] .wiki-usual-instead::after {
-  content: none;
-}
 
-/*
- * The arcana: a line for each colour, with how its ten places are usually filled and, beside it, how else. Each stone is
- * told by its stats, since stones of one colour often look the same.
- */
-.wiki-usual-arcana {
-  --usual-size: 36px;
-  --usual-small: 30px;
-  --usual-stone: var(--usual-size);
-  /* Keeps the share of the usual stones away from the ones beside it. */
-  --usual-apart: 16px;
-  /* The column of the usual stones; the others stand in the next. */
-  --usual-stones: 2;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 14px;
-  border-radius: 12px;
-  padding: 10px 14px 6px;
-  background: color-mix(in srgb, var(--aov-text) 5%, transparent);
-}
-.wiki-usual-arcana[data-varied] {
-  grid-template-columns: auto repeat(2, minmax(0, 1fr));
-}
-/* With lines for each way, the ways' names take a column of their own. */
-.wiki-usual-arcana[data-split] {
-  --usual-stones: 3;
-  grid-template-columns: auto auto minmax(0, 1fr);
-}
-.wiki-usual-arcana[data-split][data-varied] {
-  grid-template-columns: auto auto repeat(2, minmax(0, 1fr));
-}
-.wiki-usual-arcana > header {
-  display: flex;
-  grid-column: 1 / span var(--usual-stones);
-  align-items: center;
-  gap: 10px;
-}
-.wiki-usual-ring {
-  --aov-arcana-ring-size: 36px;
-}
-.wiki-usual-page {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-  white-space: nowrap;
-}
-.wiki-usual-arcana-instead {
-  align-self: center;
-  margin: 0;
-  padding-left: var(--usual-apart);
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-usual-arcana > ol {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  margin: 6px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-usual-arcana > ol > li {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-  border-top: 1px solid var(--aov-line);
-  padding: 8px 0;
-}
-/* The colour's name stands before all its lines, the way's before its own. */
-.wiki-usual-arcana .wiki-usual-color {
-  grid-column: 1;
-  grid-row: 1 / span 8;
-}
-.wiki-usual-fill-way {
-  grid-column: 2;
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-usual-arcana > ol > li > .wiki-usual-mix {
-  grid-column: var(--usual-stones);
-}
-.wiki-usual-arcana > ol > li > .wiki-usual-mix ~ .wiki-usual-fill-way ~ * {
-  margin-top: 8px;
-}
+/* Arcana: each stone is told by its stats, since stones of one colour often look the same. */
 .wiki-usual-mix {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
+  justify-items: center;
+  gap: 4px;
 }
 .wiki-usual-mix ul {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -398,106 +315,112 @@
   font: var(--wiki-type-meta);
   color: var(--aov-text);
 }
-.wiki-usual-arcana > ol > li > .wiki-usual-mix > .wiki-usual-share {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--aov-text);
-}
-.wiki-usual-others {
-  --usual-stone: var(--usual-small);
+.wiki-usual-part[data-part="arcana"] .wiki-usual-well {
+  --usual-small: 30px;
   display: grid;
-  gap: 8px;
-  padding-left: var(--usual-apart);
+  align-content: start;
+  padding: 0 8px;
 }
-.wiki-usual-others > * + * {
-  border-top: 1px dashed var(--aov-line-strong);
-  padding-top: 8px;
-}
-.wiki-usual-others > .wiki-usual-scattered {
-  grid-template-rows: auto;
+.wiki-usual-well > .wiki-usual-mix {
   grid-template-columns: minmax(0, 1fr) auto;
-  justify-items: start;
+  align-items: center;
+  justify-items: stretch;
+  padding: 8px 0;
 }
-.wiki-usual-others .wiki-usual-gives {
+.wiki-usual-well > .wiki-usual-mix + .wiki-usual-mix {
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-usual-well .wiki-usual-gives {
   color: var(--aov-text-soft);
 }
 
-@container usual-build (min-width: 640px) {
-  .wiki-usual-ways {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto auto auto;
-    row-gap: 10px;
-  }
-  .wiki-usual-way {
-    grid-row: span 3;
-    grid-template-rows: subgrid;
-  }
+/* Three colours beside each other need room for words: a narrow part gives each a line, its well to the right. */
+.wiki-usual-arcana {
+  container: usual-arcana / inline-size;
 }
-
-/* Half the section is as narrow as a phone. */
-.wiki-usual-way .wiki-usual-shelf[data-part="item"] {
-  --usual-size: 44px;
-  --usual-small: 30px;
-  padding-inline: 2px;
-}
-.wiki-usual-way .wiki-usual-pieces ul {
-  display: grid;
-  justify-items: center;
-}
-.wiki-usual-way .wiki-usual-shelf[data-part="enchantment"] {
-  padding-inline: 4px;
-}
-
-@container usual-build (max-width: 560px) {
-  .wiki-usual-shelf[data-part="item"] {
-    --usual-small: 30px;
-    padding-inline: 2px;
-  }
-  .wiki-usual-pieces ul {
-    display: grid;
-    justify-items: center;
-  }
-  .wiki-usual-shelf[data-part="enchantment"] {
-    padding-inline: 4px;
-  }
-  /* Two fillings side by side leave a narrow column for each: the share goes under its stones, in line with their words. */
-  .wiki-usual-arcana {
-    --usual-size: 32px;
-    --usual-apart: 0px;
-    --usual-small: 28px;
+@container usual-arcana (max-width: 480px) {
+  .wiki-usual-part[data-part="arcana"] {
+    --usual-size: 36px;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    grid-template-rows: auto;
     column-gap: 10px;
-    padding-inline: 10px;
   }
-  /* The pages of two ways need the whole line, and each way's name goes over its stones. */
-  .wiki-usual-arcana[data-split] {
-    --usual-stones: 2;
-    grid-template-columns: auto minmax(0, 1fr);
+  .wiki-usual-part[data-part="arcana"] > .wiki-usual-name-of {
+    padding-bottom: 4px;
   }
-  .wiki-usual-arcana[data-split][data-varied] {
-    grid-template-columns: auto repeat(2, minmax(0, 1fr));
-  }
-  .wiki-usual-arcana[data-split] > header {
-    grid-column: 1 / -1;
-  }
-  .wiki-usual-arcana[data-split] > .wiki-usual-arcana-instead {
-    grid-column: 3;
-    margin-top: 6px;
-  }
-  .wiki-usual-fill-way {
-    grid-column: 2 / -1;
-    margin-bottom: 4px;
-  }
-  .wiki-usual-arcana > ol > li > .wiki-usual-mix ~ .wiki-usual-fill-way ~ * {
+  .wiki-usual-part[data-part="arcana"] > .wiki-usual-instead {
+    grid-area: 2 / 2;
     margin-top: 0;
   }
-  .wiki-usual-arcana > ol > li > .wiki-usual-mix ~ .wiki-usual-fill-way {
-    margin-top: 12px;
+  .wiki-usual-part[data-part="arcana"] > .wiki-usual-places {
+    grid-area: 3 / 1 / 4 / -1;
+    grid-template-rows: none;
+    gap: 12px 10px;
   }
-  .wiki-usual-arcana[data-varied] .wiki-usual-mix {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
+  .wiki-usual-part[data-part="arcana"] > .wiki-usual-places > li {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
   }
-  .wiki-usual-arcana[data-varied] .wiki-usual-mix > .wiki-usual-share {
-    margin-left: calc(var(--usual-stone) + 8px);
+  .wiki-usual-part[data-part="arcana"] .wiki-usual-first {
+    justify-self: stretch;
+  }
+  .wiki-usual-first > .wiki-usual-mix {
+    justify-items: stretch;
+  }
+  .wiki-usual-first > .wiki-usual-mix > .wiki-usual-share {
+    margin-left: calc(var(--usual-size) + 8px);
+  }
+  .wiki-usual-part[data-part="arcana"] .wiki-usual-well {
+    grid-area: auto / 2;
+  }
+}
+
+@container usual-build (min-width: 640px) {
+  .wiki-usual-ways[data-split] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Both ways share their rows, so the same part stands at the same height in each. */
+  .wiki-usual-ways > section {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+  .wiki-usual-ways[data-shared] > section {
+    grid-row: span 3;
+  }
+  .wiki-usual-ways > div {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A way is half the section, or a phone wide. */
+.wiki-usual-ways[data-split] > section > .wiki-usual-part[data-part="item"] {
+  --usual-size: 44px;
+}
+.wiki-usual-ways[data-split] .wiki-usual-pair {
+  --usual-size: 36px;
+  --usual-small: 28px;
+  grid-template-columns: minmax(0, 1fr) 72px;
+  column-gap: 20px;
+}
+.wiki-usual-ways[data-split] .wiki-usual-pair > [data-part="spell"]::before {
+  left: -10px;
+}
+.wiki-usual-ways[data-split] .wiki-usual-part[data-part="enchantment"] {
+  column-gap: 4px;
+}
+@container usual-build (max-width: 480px) {
+  .wiki-usual-part[data-part="item"] {
+    --usual-size: 44px;
+    --usual-small: 30px;
+  }
+  .wiki-usual-pair {
+    --usual-size: 38px;
+    grid-template-columns: minmax(0, 1fr) 76px;
+    column-gap: 20px;
+  }
+  .wiki-usual-pair > [data-part="spell"]::before {
+    left: -10px;
   }
 }
