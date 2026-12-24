@@ -51,19 +51,21 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - **Dấu chỗ giao lấy từ lính đang đi** (24/12/2026, chủ dự án thấy chỗ giao bị lệch). Trước đó dấu và nhãn tính bằng một công thức
   riêng, đặt ở trụ mà bên đẩy tới được, trong khi lính trên bản đồ giao ở giữa đường rồi bên thắng mới đi vào trụ. Nay
   `map-fights.ts` cho lính của từng đường đi thử 66 giây kể từ đợt gần nhất rồi đọc lại chỗ hai phe đánh nhau, nên dấu không thể lệch
-  với hình. Một đường có thể có hai chỗ giao. Nhãn nói bên đẩy giao trong trụ, giao trước trụ, chỉ vào tầm trụ sau khi thắng ở giữa
+  với hình. Một đường có thể có hai chỗ giao. Nhãn nói bên đẩy giao trong trụ (chỗ giao nằm trong vòng trụ bắn), giao trước trụ, chỉ vào tầm trụ sau khi thắng ở giữa
   đường, hay đã tới nhà. Mỗi nhà chỉ có một nhãn dù cả ba đường cùng tới.
 - **Mỗi đường một tốc độ lính** (24/12/2026). Chủ dự án nhớ rằng có bên lính đi nhanh hơn, nên khi chỉ còn trụ trong thì bên đó giao
   trong trụ, bên chậm giao ngoài trụ. Đo từng đợt lính trên bản đồ nhỏ của năm trận thao trường: hai phe đi như nhau (trung bình
   lệch dưới 0,2 giây), nhưng lính đường giữa tới giữa đường sớm hơn đường biên 0,6 tới 0,7 giây và từ phút 12 sớm hơn 2 giây. Trước đó
-  cả ba đường dùng chung số trung bình của hai ván AIC 2026. Với tốc độ mới, khi chỉ còn trụ trong thì từ phút 12 đường giữa giao
-  trong trụ, còn hai đường biên giao trước trụ cho tới phút 15. Chỗ giao này là số tính từ tốc độ và nhịp ra lính, chưa quay được trận
-  nào chỉ có tướng đẩy đường tới trụ trong.
+  cả ba đường dùng chung số trung bình của hai ván AIC 2026. Ngày 25/12/2026 đo lại trên ba trận khác, thêm mười hai đợt từ phút 15,
+  tốc độ vẫn khớp. Ba trận đó có một tướng đẩy đường tới lúc chỉ còn trụ trong. Lính xanh sống sót đi tới trụ trước thì đợt đỏ sau
+  gặp chúng ngay trong vòng trụ, ở đường biên thấy từ phút 9. Tướng dọn chậm (mỗi đợt 10 tới 25 giây) thì hai bên giằng co trước vòng,
+  cách trụ 14 tới 34 đơn vị ở đường biên và 17 tới 23 ở đường giữa. Mô phỏng giữ trường hợp dọn nhanh (khoảng 6 giây một đợt): đường
+  giữa giao trong vòng trụ trong, đường biên giao ở mép vòng quanh phút 8 tới 9 rồi vào hẳn bên trong.
 - **Vùng trụ bắn được vẽ thành vòng tròn** (24/12/2026, chủ dự án thấy không rõ lính đã vào tầm trụ chưa). Vẽ mọi trụ còn đứng
   và hai nhà chính, vì tướng có thể băng trụ phía sau mà không qua trụ ngoài (chủ dự án yêu cầu; lúc đầu chỉ vẽ trụ đứng đầu mỗi
-  đường). Lính thì vẫn chỉ bị trụ đứng đầu bắn, mất hết trụ thì tới nhà chính. Bán kính trụ là 7,7 đơn vị, đo từ vòng game vẽ
-  quanh trụ, trong video thao trường (bốn hình cho 7,67 tới 7,80). Nhà chính là 9,3: chưa quay được vòng của nó, nên lấy theo tỉ lệ
-  trụ và nhà chính của Vương Giả Vinh Diệu, nơi bán kính trụ quy đổi ra trùng số đo ở đây. Con lính gần nhất trong vòng bị bắn, có tia nối từ
+  đường). Lính thì vẫn chỉ bị trụ đứng đầu bắn, mất hết trụ thì tới nhà chính. Bán kính trụ là 7,9 đơn vị và nhà chính 9,5,
+  đo từ vòng game vẽ trên đất khi tướng đứng trong tầm (25/12/2026, 27 ảnh thao trường, khớp qua máy quay đã dựng của bản đồ). Trụ
+  ngoài, trụ giữa và trụ trong bằng nhau (7,8 tới 7,9). Tỉ lệ nhà chính trên trụ trùng với Vương Giả Vinh Diệu. Con lính gần nhất trong vòng bị bắn, có tia nối từ
   trụ như trong game. Hai đợt lính cân nhau gặp ở giữa đường, ngoài tầm của mọi trụ.
 - **Đường và khu vực là hình vẽ trên mặt đất** (24/12/2026, chủ dự án yêu cầu), có tên và bấm vào được. Bề rộng của đường không nhập
   tay mà đo từ tuyến đi ra hai bên tới vách đá hay rừng gần nhất (`packages/ui/src/lib/map-grounds.ts`), nên sửa địa hình là đường

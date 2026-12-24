@@ -9,13 +9,14 @@ Chủ dự án muốn (24/12/2026) bản đồ cho thấy phần sáng, phần t
 vùng đó sáng ra sao, để ghi lại cách các đội giữ tầm nhìn trong giải.
 
 Game không công bố bán kính tầm nhìn. Bán kính ở đây đo trên ảnh thao trường ngày 23/12/2026: so ảnh sáng với ảnh tối của
-cùng một góc máy rồi lấy điểm giữa của mép sáng. Đơn vị là phần trăm cạnh bản đồ.
+cùng một góc máy rồi lấy điểm giữa của mép sáng. Đơn vị là phần trăm cạnh bản đồ. Ảnh đó chụp ở bản game Việt Nam; thao trường của
+bản Indonesia không vẽ vùng tối nên không đo được ở đó (thử ngày 25/12/2026).
 
 | Thứ nhìn được | Bán kính | Ghi chú |
 |---|---|---|
 | Tướng | 12,2 | đo trên một tướng (Nakroth) |
 | Lính | 12 | cận chiến và đánh xa; lính siêu cấp cường hóa đo được 11,3 đến 11,5 |
-| Trụ | 9,1 | |
+| Trụ | 9,1 | bốn trụ ngoài và trụ giữa đo riêng cho 8,8 đến 9,4; trụ trong nằm trong vòng của nhà chính nên không tách ra được |
 | Nhà chính | 32 | một vòng tròn lớn phủ cả nhà |
 
 ## Quyết định
