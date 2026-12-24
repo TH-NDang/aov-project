@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
   allListedLinks,
+  lastOpened,
   linkAddress,
   linkMarket,
   linkStanding,
@@ -87,6 +88,14 @@ test("a link shows the later of the listed day and the day the check saw it open
   assert.deepEqual(linkStanding(link, undefined), { broken: false, day: "2026-12-23" })
   assert.deepEqual(linkStanding(link, statusOf({ openedOn: "2026-12-30" })), { broken: false, day: "2026-12-30" })
   assert.deepEqual(linkStanding(link, statusOf({ openedOn: "2026-12-01" })), { broken: false, day: "2026-12-23" })
+})
+
+test("a group's day is the latest its links opened on, and a link left behind is not among them", () => {
+  const behind = { ...link, url: "https://social.example.vn/" }
+  assert.deepEqual(lastOpened([link, behind], statusOf({ openedOn: "2026-12-30" })), [link])
+  assert.deepEqual(lastOpened([link, behind], undefined), [link, behind])
+  const failing = { since: "2026-12-31", reason: "HTTP 404", broken: true }
+  assert.deepEqual(lastOpened([link, behind], statusOf({ openedOn: "2026-12-30", failing })), [behind])
 })
 
 test("a link is shown as broken only once the check is certain of it", () => {

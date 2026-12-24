@@ -231,6 +231,16 @@ export function linkStanding(official: ListedLink, status: OfficialLinksStatus |
   return { broken: false, day: openedOn } as const
 }
 
+/** The links of a group that opened on the latest day any of them did: that day is the group's, the others say their own. */
+export function lastOpened(links: readonly ListedLink[], status: OfficialLinksStatus | undefined) {
+  const opening = links.filter((link) => !linkStanding(link, status).broken)
+  const latest = opening
+    .map((link) => linkStanding(link, status).day)
+    .sort()
+    .at(-1)
+  return opening.filter((link) => linkStanding(link, status).day === latest)
+}
+
 /** The address of a link as readers compare it: on a social network the account, elsewhere the owner's domain. */
 export function linkAddress(official: ListedLink, need: LinkNeed) {
   const address = siteAddress(official.url)
