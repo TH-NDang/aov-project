@@ -1,0 +1,58 @@
+/* The leaders of three figures, one card each, the leader large and the next two under it. */
+.tn-pleaders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-pleaders > li {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-pleaders h4 {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-pleaders-first {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+.tn-pleaders-first > b {
+  color: var(--hub-text);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 32px;
+}
+.tn-pleaders-rest {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--hub-border);
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  list-style-position: inside;
+}
+.tn-pleaders-rest > li::marker {
+  color: var(--hub-muted);
+}
+.tn-pleaders-rest > li > span:last-child {
+  float: right;
+}

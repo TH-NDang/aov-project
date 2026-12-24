@@ -1,0 +1,97 @@
+/* Players or teams in numbers: hairlines between the lines, the head in view under the bars of the page. */
+.tn-ptable {
+  width: 100%;
+  border-spacing: 0;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+.tn-ptable thead th {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  height: 42px;
+  padding: 0 0 0 12px;
+  background: var(--hub-bg);
+  box-shadow: inset 0 -1px var(--hub-border);
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+.tn-ptable thead th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.tn-ptable thead abbr {
+  text-decoration: none;
+}
+/* The column the list is ordered by is underlined, as the word that ordered it is. */
+.tn-ptable thead [aria-sort="descending"] {
+  box-shadow: inset 0 -2px var(--hub-accent);
+  color: var(--hub-text);
+}
+.tn-ptable tbody > tr > * {
+  height: 56px;
+  padding: 0 0 0 12px;
+  border-bottom: 1px solid var(--hub-border);
+  text-align: right;
+  white-space: nowrap;
+}
+.tn-ptable tbody th {
+  width: 22%;
+  max-width: 0;
+  padding-left: 0;
+  font-weight: 400;
+  text-align: left;
+}
+/* Whole names of teams take more room than nicknames. */
+.tn-ptable[data-names="long"] tbody th {
+  width: 32%;
+}
+.tn-ptable td[data-by] {
+  font-weight: 700;
+}
+.tn-ptable-count {
+  display: inline-flex;
+  min-width: 40px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: flex-end;
+  font-weight: 600;
+}
+.tn-ptable-count:hover {
+  color: var(--hub-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 899.98px) {
+  .tn-ptable thead th {
+    position: static;
+    height: 36px;
+  }
+  .tn-ptable {
+    font-size: 14px;
+  }
+  .tn-ptable tbody th {
+    width: 44%;
+  }
+}
+/* What the list is ordered by and narrowed to, then what the order counts. */
+.tn-ptable-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.tn-ptable-bar > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0 4px;
+  color: var(--hub-muted);
+  font-size: 14px;
+  line-height: 20px;
+}

@@ -1,0 +1,15 @@
+/* What a player leads and lags the lane in, under the figures of the comparison. */
+.tn-player-standouts {
+  display: grid;
+  gap: 4px;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.tn-player-standouts > p {
+  margin: 0;
+}
+.tn-player-standouts b {
+  color: var(--hub-text);
+  font-weight: 600;
+}

@@ -29,6 +29,7 @@ import { PlayerHeroKit } from "./player-hero-kit"
 import { LaneFoes, SeasonGames } from "./season-games"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
+import { PlayerField } from "./stats-player-field"
 import { PlayerFigures } from "./stats-player-figures"
 import "./stats-player.css"
 
@@ -138,19 +139,22 @@ function OpenLinks({ links }: { links: { to: string; label: string }[] }) {
 
 /**
  * One player in the games counted, in a panel over the statistics like a hero's or a team's: their team's light behind
- * their name and their figures, then the heroes they played with their games won and lost and their MVPs, their season by
- * stage and the teams they met. Each row opens its games underneath, one row at a time; a hero's also tells the heroes
+ * their name and their figures, how they stand among the players of their lane, then the heroes they played with their
+ * games won and lost and their MVPs, their season by stage and the teams they met. Each row opens its games underneath, one row at a time; a hero's also tells the heroes
  * met in the lane. The games themselves open from the head.
  */
 export function StatsPlayer({
   data,
   season,
   row: first = null,
+  versus = null,
 }: {
   data: StatsData
   season: PlayerSeason
   /** The row that opens with the page, where a link asked for it. */
   row?: string | null
+  /** The player of their lane they are set against, where the reader picked one. */
+  versus?: string | null
 }) {
   const { text, languageTag } = useStreamLocale()
   const { view, period, feed } = data
@@ -213,6 +217,7 @@ export function StatsPlayer({
         <PlayerFigures data={data} season={season} games={played} />
         <PlayerForm games={played} />
       </Stage>
+      <PlayerField data={data} playerId={line.playerId} versus={versus} />
       <Section title={text("Tướng đã chơi", "Heroes played")} rank="part">
         <ol className="tn-player-rows">
           {heroes.map((part) => {

@@ -129,6 +129,7 @@ test("what is open over the statistics, and what stays behind it", () => {
   assert.equal(statsPanel(at("tab=stats")), null)
   assert.equal(statsPanel(at("tab=stats&view=heroes")), "heroes")
   assert.equal(statsPanel(at("tab=stats&view=mvps")), "mvps")
+  assert.equal(statsPanel(at("tab=stats&view=clubs")), "clubs")
   assert.equal(statsPanel(at("tab=stats&view=teams")), null)
   assert.equal(statsPanel(at("tab=stats&hero=rouie&list=bans")), "hero")
   assert.equal(statsPanel(at("tab=stats&view=teams&club=t1")), "team")
@@ -156,4 +157,18 @@ test("a player's page can open with one of its rows, which leaves with the page"
   assert.deepEqual([placeOf(href).player, placeOf(href).row], ["ann", "hero-star"])
   assert.equal(placeOf("/competitions/c?tab=stats&row=hero-star").row, null)
   assert.equal(statsBehind("c", new URL(href, "http://x").searchParams), "/competitions/c?tab=stats")
+})
+
+test("the page of a player or a team names who they are set against, and leaves with it", () => {
+  assert.equal(statsHref("c", { player: "p1", versus: "p2" }), "/competitions/c?tab=stats&profile=p1&beside=p2")
+  assert.equal(
+    statsHref("c", { part: "teams", team: "t1", versus: "t2" }),
+    "/competitions/c?tab=stats&view=teams&club=t1&beside=t2",
+  )
+  assert.equal(statsHref("c", { part: "players", versus: "p2" }), "/competitions/c?tab=stats&view=players")
+  assert.equal(statsPlace(new URLSearchParams("tab=stats&profile=p1&beside=p2")).versus, "p2")
+  assert.equal(
+    statsBehind("c", new URLSearchParams("tab=stats&profile=p1&beside=p2&in=GROUP")),
+    "/competitions/c?tab=stats&in=GROUP",
+  )
 })

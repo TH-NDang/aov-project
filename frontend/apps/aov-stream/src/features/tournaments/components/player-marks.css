@@ -1,0 +1,64 @@
+/* The small parts lists of players are made of: a team's logo on a plate, a name over a line, heroes with their games. */
+.tn-mark-logo {
+  --stream-image-size: calc(var(--logo, 28px) - 8px);
+  display: grid;
+  width: var(--logo, 28px);
+  height: var(--logo, 28px);
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--hub-raised);
+}
+.tn-mark-name {
+  display: grid;
+  min-width: 0;
+}
+.tn-mark-name > a {
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-mark-name[data-large] > a {
+  font-size: 16px;
+  line-height: 22px;
+}
+.tn-mark-name > a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-mark-name > small {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-mark-faces {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+}
+.tn-mark-face {
+  --portrait: var(--face, 40px);
+  --portrait-radius: 8px;
+  position: relative;
+  display: grid;
+  border-radius: 8px;
+}
+.tn-mark-face > b {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--hub-bg);
+  color: var(--hub-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

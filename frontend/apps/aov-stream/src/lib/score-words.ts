@@ -1,4 +1,14 @@
-import { damageShareOf, kdaRatio, killShare, perGame, type Dealt, type EndTally, type Scored } from "./end-stats.ts"
+import {
+  damageShareOf,
+  kdaRatio,
+  killShare,
+  perGame,
+  perMinute,
+  type Dealt,
+  type EndTally,
+  type Paced,
+  type Scored,
+} from "./end-stats.ts"
 import { gamesText } from "./feed-words.ts"
 
 type Say = (vi: string, en: string) => string
@@ -124,6 +134,26 @@ export function damageTold(
         ? text(`Trung bình gây ${value} sát thương mỗi ván`, `${value} damage dealt in an average game`)
         : text(`Trung bình nhận ${value} sát thương mỗi ván`, `${value} damage taken in an average game`),
     line: `${total.toLocaleString(languageTag)} ${text("sát thương", "damage")} ÷ ${readText(read, numbers.games, text, languageTag)}`,
+  }
+}
+
+/** The damage a player dealt or took per minute, which a long game does not raise. */
+export function paceTold(numbers: Paced, way: "dealt" | "taken", text: Say, languageTag: string): Told | null {
+  const [total, seconds] =
+    way === "dealt" ? [numbers.dealtTimed, numbers.dealtSeconds] : [numbers.takenTimed, numbers.takenSeconds]
+  const each = perMinute(total, seconds)
+  if (each == null) return null
+  const value = Math.round(each).toLocaleString(languageTag)
+  const minutes = Math.round(seconds / 60).toLocaleString(languageTag)
+  return {
+    label:
+      way === "dealt"
+        ? text(`Trung bình gây ${value} sát thương mỗi phút`, `${value} damage dealt in an average minute`)
+        : text(`Trung bình nhận ${value} sát thương mỗi phút`, `${value} damage taken in an average minute`),
+    line: text(
+      `${total.toLocaleString(languageTag)} sát thương ÷ ${minutes} phút thi đấu`,
+      `${total.toLocaleString(languageTag)} damage ÷ ${minutes} minutes played`,
+    ),
   }
 }
 

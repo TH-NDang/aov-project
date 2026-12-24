@@ -7,6 +7,7 @@ import { heroFate, heroList, heroWing } from "../../../lib/hero-page-model"
 import { playerLines as numberLines } from "../../../lib/end-stats"
 import { playsLane, readHeroesView } from "../../../lib/heroes-view"
 import { foundTitle, LANE_WORDS, namesOf } from "../../../lib/question-words"
+import { LANE_PLAYERS } from "../../../lib/standing"
 import { statsHref, statsPanel, statsPlace } from "../../../lib/statistics-routes"
 import { teamRecords, type TeamRecord } from "../../../lib/team-draft-model"
 import { MvpBoard } from "./club-mvps"
@@ -18,6 +19,7 @@ import { heroTitle, StatsHero, useHeroSteps } from "./stats-hero"
 import type { PanelPage } from "./stats-panel"
 import { StatsPlayerNumbers } from "./stats-player-numbers"
 import { StatsTeam, useTeamSteps } from "./stats-team"
+import { StatsTeamNumbers } from "./stats-team-numbers"
 import { StatsPlayer } from "./stats-player"
 import { StatsTiers } from "./stats-tiers"
 import { playerLines, playerSeason } from "../../../lib/player-lines"
@@ -30,8 +32,8 @@ function teamRecord({ feed, whole }: StatsData, teamId: string): TeamRecord | un
 }
 
 /**
- * What the panel over the statistics shows for the address in view: every hero, the heroes in tiers, a hero, every player, a team, the search,
- * the games a link names, every player named MVP, or nothing.
+ * What the panel over the statistics shows for the address in view: every hero, the heroes in tiers, a hero, every
+ * player, a team, every team, the search, the games a link names, every player named MVP, or nothing.
  */
 export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPage | null {
   const { text, languageTag } = useStreamLocale()
@@ -108,11 +110,26 @@ export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPag
     }
   if (panel === "players") {
     const count = numberLines(data.feed.games).length
+    // Narrowed to a lane, the title says the lane and how many players it holds.
+    const lane = LANES.find((item) => item === params.get("lane"))
+    const inLane = lane ? playerLines(data.feed).filter((line) => line.lane === lane).length : 0
     return {
       key: "players",
-      title: text(`Cả ${count} tuyển thủ`, `All ${count} players`),
+      title:
+        lane && inLane
+          ? `${inLane} ${text(...LANE_PLAYERS[lane])}`
+          : text(`Cả ${count} tuyển thủ`, `All ${count} players`),
       titled: true,
       body: <StatsPlayerNumbers data={data} params={params} />,
+    }
+  }
+  if (panel === "clubs") {
+    const count = teamRecords(data.feed).length
+    return {
+      key: "clubs",
+      title: text(`Cả ${count} đội`, `All ${count} teams`),
+      titled: true,
+      body: <StatsTeamNumbers data={data} params={params} />,
     }
   }
   if (panel === "games")
@@ -151,7 +168,7 @@ export function usePanelPage(data: StatsData, params: URLSearchParams): PanelPag
         title: data.view.content.players[place.player]?.nickname ?? text("Tuyển thủ", "Player"),
         before: step(at - 1),
         after: step(at + 1),
-        body: <StatsPlayer data={data} season={season} row={place.row} />,
+        body: <StatsPlayer data={data} season={season} row={place.row} versus={place.versus} />,
       }
     }
   }

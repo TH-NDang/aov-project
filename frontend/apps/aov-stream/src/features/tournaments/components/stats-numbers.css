@@ -1,0 +1,7 @@
+/* The panel of every player or every team in numbers: its controls, then its table. */
+.tn-numbers-part {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}

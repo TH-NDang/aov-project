@@ -1,0 +1,118 @@
+/*
+ * The first players of each lane: five columns on one plain plate, the first player of each large with the chart of
+ * their places, or the heroes they played most where nobody is scored. Where the plate is too narrow for the charts, as
+ * on a phone, it slides sideways.
+ */
+.tn-lanes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(236px, 1fr));
+  padding: 20px 4px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.tn-lanes-lane {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 14px;
+  padding-inline: 14px;
+  scroll-snap-align: start;
+}
+.tn-lanes-lane + .tn-lanes-lane {
+  border-left: 1px solid var(--hub-border);
+}
+.tn-lanes-lane > h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-lanes-lane > h4 svg {
+  color: var(--hub-muted);
+}
+.tn-lanes-lead {
+  --logo: 48px;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: var(--logo) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.tn-lanes-rank {
+  display: grid;
+  justify-items: end;
+}
+.tn-lanes-rank > b {
+  color: var(--hub-text);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-lanes-rank > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-lanes-chart {
+  display: grid;
+  justify-items: center;
+}
+.tn-lanes-record {
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-lanes-lane > ol {
+  --logo: 26px;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 0 0;
+  border-top: 1px dashed var(--hub-border);
+  list-style: none;
+}
+.tn-lanes-lane li {
+  display: grid;
+  min-height: 36px;
+  grid-template-columns: var(--logo) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-lanes-lane li > a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-lanes-lane li > a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-lanes-lane li > b {
+  color: var(--hub-text-soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 899.98px) {
+  .tn-lanes {
+    margin-inline: -16px;
+    padding: 16px 2px;
+    border-radius: 0;
+    scrollbar-width: none;
+  }
+}

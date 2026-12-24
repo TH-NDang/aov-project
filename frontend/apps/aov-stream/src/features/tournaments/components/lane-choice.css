@@ -1,0 +1,20 @@
+/* The lane a list is narrowed to on a phone: a button that names it and opens the menu of the lanes. */
+.tn-lane-choice {
+  display: inline-flex;
+  min-height: 40px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--hub-text) 7%, transparent);
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.tn-lane-choice > svg:last-child {
+  color: var(--hub-muted);
+  transform: rotate(90deg);
+}
