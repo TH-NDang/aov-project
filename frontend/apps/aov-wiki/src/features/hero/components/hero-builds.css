@@ -224,8 +224,8 @@
   padding: 0;
   list-style: none;
 }
-.wiki-usual-pieces:has(ul) ~ .wiki-usual-sets {
-  margin-top: 8px;
+.wiki-usual-shelf[data-sets] .wiki-usual-pieces ul {
+  margin-bottom: 8px;
 }
 .wiki-usual-sets > li {
   display: grid;

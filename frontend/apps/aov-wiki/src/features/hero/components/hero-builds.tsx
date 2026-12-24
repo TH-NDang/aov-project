@@ -156,6 +156,7 @@ function UsualShelf({
     <div
       className="wiki-usual-shelf"
       data-part={kind}
+      data-sets={sets.length > 0 || undefined}
       style={{ gridTemplateColumns: `repeat(${pieces.length}, minmax(0, 1fr))` }}
     >
       <Heading className="wiki-usual-name-of">{name}</Heading>
