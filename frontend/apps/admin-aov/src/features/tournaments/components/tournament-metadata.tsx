@@ -16,6 +16,7 @@ export const COMPETITION_TYPES = {
   CUP: "Cúp",
   QUALIFIER: "Vòng loại",
   SHOWMATCH: "Giao hữu / biểu diễn",
+  SOLO: "Solo 1v1",
   OTHER: "Khác",
 }
 export const CAREER_STATUSES = {

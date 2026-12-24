@@ -33,14 +33,16 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class TierUpdates {
     private final PublishedEvents events;
     private final TierAssessmentRepository assessments;
+    private final TierRuleBook rules;
     private final DailyRates rates;
     private final TransactionTemplate transactions;
     private volatile @Nullable String assessed;
 
-    public TierUpdates(PublishedEvents events, TierAssessmentRepository assessments, DailyRates rates,
-            PlatformTransactionManager transactions) {
+    public TierUpdates(PublishedEvents events, TierAssessmentRepository assessments, TierRuleBook rules,
+            DailyRates rates, PlatformTransactionManager transactions) {
         this.events = events;
         this.assessments = assessments;
+        this.rules = rules;
         this.rates = rates;
         this.transactions = new TransactionTemplate(transactions);
     }
@@ -50,22 +52,26 @@ public class TierUpdates {
         var today = LocalDate.now(ZoneOffset.UTC);
         // Taken before the reading: what is published in between is read again, never missed.
         var state = today + "|" + transactions.execute(status -> events.revision());
-        var scores = state.equals(assessed) ? null : scores(today);
+        var result = state.equals(assessed) ? null : result(today);
 
         int moved = Objects.requireNonNull(transactions.execute(status -> {
             var now = Instant.now();
-            if (scores != null) {
-                store(scores, now);
+            if (result != null) {
+                store(result.scores(), now);
             }
             // Also without new points: a save that was under way while the tiers were written is put right here.
             assessments.writeTiers();
-            return assessments.publishTiers(now);
+            int published = assessments.publishTiers(now);
+            if (result != null) {
+                rules.keep(result.rules(), published, now);
+            }
+            return published;
         }));
         assessed = state;
         return moved;
     }
 
-    private Map<UUID, TierScore> scores(LocalDate today) {
+    private TierScoring.Result result(LocalDate today) {
         return Objects.requireNonNull(transactions.execute(status -> {
             var published = events.all();
             var games = new RecordedGames(gameVideos(published), events.bans());

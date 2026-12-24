@@ -87,6 +87,31 @@ test("a player's awards and place come from the team that registered them", () =
   assert.equal(profile.lane, "MID")
 })
 
+test("a season says the name the tournament knew the player by, else the profile's nickname", () => {
+  const renamed = registered(season("new", 2026), "a")
+  renamed.content.rosters = [{ ...renamed.content.rosters[0]!, shownName: "JDust" }]
+
+  const seasons = playerProfile([registered(season("old", 2025), "a"), renamed], "p")!.seasons
+
+  assert.deepEqual(
+    seasons.map(({ view, name }) => [view.id, name]),
+    [
+      ["new", "JDust"],
+      ["old", "Tester"],
+    ],
+  )
+})
+
+test("a player goes by the name of their newest tournament", () => {
+  const renamed = registered(season("new", 2026), "a")
+  renamed.content.rosters = [{ ...renamed.content.rosters[0]!, shownName: "JDust" }]
+  const older = registered(season("old", 2024), "a")
+  older.content.rosters = [{ ...older.content.rosters[0]!, shownName: "KrataiA" }]
+
+  assert.equal(playerProfile([older, renamed], "p")!.player.nickname, "JDust")
+  assert.equal(playerProfile([registered(season("plain", 2026), "a"), older], "p")!.player.nickname, "Tester")
+})
+
 test("seasons in a row with one team are one stint", () => {
   const views = [
     registered(season("s1", 2023), "b"),

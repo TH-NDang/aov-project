@@ -6,6 +6,7 @@ export * from "./pages"
 export * from "./channels"
 export * from "./feed"
 export * from "./competition"
+export * from "./forecasts"
 export * from "./qualification"
 export * from "./match-titles"
 export * from "./stage-legs"
@@ -151,9 +152,14 @@ export type RosterMembershipContent = {
   note?: string | null
   /** The team's captain in this tournament; absent means no. */
   captain?: boolean | null
+  /**
+   * The name the player went by in this tournament where it is not their nickname: the tournament and its games show
+   * it, the player's own page keeps the nickname.
+   */
+  shownName?: string | null
 }
 export type TournamentTier = "S" | "A" | "B" | "C" | "D" | "UNKNOWN"
-export type CompetitionType = "LEAGUE" | "CUP" | "QUALIFIER" | "SHOWMATCH" | "OTHER" | "UNKNOWN"
+export type CompetitionType = "LEAGUE" | "CUP" | "QUALIFIER" | "SHOWMATCH" | "SOLO" | "OTHER" | "UNKNOWN"
 export type VenueMode = "ONLINE" | "OFFLINE" | "HYBRID" | "UNKNOWN"
 /** `CANCELLED` is an event called off, before its start or on its way: its results stay, and nobody won it. */
 export type TournamentStatus = "UPCOMING" | "ONGOING" | "FINISHED" | "CANCELLED" | "ANNOUNCED" | "UNKNOWN"
@@ -720,4 +726,6 @@ export type PublishedGame = {
    * the games of its match list it; other lists and the statistics wait for the last pick.
    */
   drafting?: boolean
+  /** The names players went by in the tournament, by player id, where those are not their nicknames. */
+  shownNames?: Record<string, string>
 }

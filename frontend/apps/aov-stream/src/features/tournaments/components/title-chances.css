@@ -1,0 +1,115 @@
+/*
+ * The race for a title: a line for each team, its logo and name over one bar of both its chances, that of playing the
+ * final in a pale accent behind that of winning it, and the two numbers at the end in the colours of their parts.
+ */
+.tn-title-chances {
+  --chance-title: var(--hub-accent);
+  --chance-final: color-mix(in srgb, var(--hub-accent) 38%, var(--hub-sunken));
+  --stream-image-size: 32px;
+  --stream-image-radius: 8px;
+  width: 100%;
+  overflow: hidden;
+  border-collapse: separate;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  border-spacing: 0;
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+.tn-title-chances th,
+.tn-title-chances td {
+  padding: 9px 0;
+  font-weight: 400;
+  text-align: start;
+  vertical-align: middle;
+}
+.tn-title-chances th:first-child {
+  padding-inline-start: 16px;
+}
+.tn-title-chances tr > :last-child {
+  padding-inline-end: 16px;
+}
+.tn-title-chances tbody tr:first-child > * {
+  padding-top: 4px;
+}
+.tn-title-chances tbody tr:last-child > * {
+  padding-bottom: 14px;
+}
+.tn-title-chances thead th {
+  padding-block: 12px 4px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tn-title-chances [data-col] {
+  width: 1%;
+  padding-inline-start: 14px;
+  text-align: end;
+  white-space: nowrap;
+}
+/* The key to the bar stands in the heads: a dot in the colour of the part each number tells. */
+.tn-title-chances thead [data-col]::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: 2px;
+  background: var(--chance-title);
+}
+.tn-title-chances thead [data-col="final"]::before {
+  background: var(--chance-final);
+}
+.tn-title-chances-team {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-title-chances-team > :first-child {
+  grid-row: span 2;
+}
+.tn-title-chances-bar {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--hub-sunken);
+}
+.tn-title-chances-bar > i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--title);
+  min-width: 2px;
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+  background: var(--chance-title);
+}
+.tn-title-chances-bar > i[data-part="final"] {
+  width: var(--final);
+  background: var(--chance-final);
+}
+.tn-title-chances td[data-col="final"] {
+  color: var(--hub-text-soft);
+  font-size: 14px;
+}
+.tn-title-chances td[data-col="final"] > svg {
+  display: inline-block;
+  vertical-align: -3px;
+}
+.tn-title-chances td[data-col="title"] {
+  font-size: 17px;
+  font-weight: 700;
+}
+.tn-title-chances tfoot > tr > * {
+  padding-block: 10px 12px;
+  border-top: 1px solid var(--hub-border);
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 400;
+}

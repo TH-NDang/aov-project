@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
  * Fixed statements that move every editorial reference of one player to another when two profiles of one person are
  * merged (spec 04, merging players). An id is unique, so replacing its text inside a jsonb document can only touch
  * fields that name that player. Plan revisions are rewritten too, since they name the same person; published
- * snapshots never change.
+ * snapshots never change, they name the kept profile once they are published again.
  */
 @Repository
 public class PlayerReferenceRewrites {
@@ -21,16 +21,6 @@ public class PlayerReferenceRewrites {
                                  jsonb_build_object('id',CAST(:target AS text)))
         """;
 
-    private static final String PUBLISHED = """
-        SELECT (SELECT COUNT(*) FROM tournament.game_publication
-                 WHERE jsonb_exists(snapshot->'players',CAST(:source AS text)))
-             + (SELECT COUNT(*) FROM tournament.game
-                 WHERE published_snapshot IS NOT NULL
-                   AND jsonb_exists(published_snapshot->'players',CAST(:source AS text)))
-             + (SELECT COUNT(*) FROM tournament.competition_plan
-                 WHERE strpos(CAST(published_snapshot AS text),CAST(:source AS text))>0)
-        """;
-
     /** The target is already on that roster, so the source line would say the same thing twice. */
     private static final String TRASH_REPEATED_ROSTER_LINES = """
         UPDATE tournament.roster_membership line
@@ -41,9 +31,18 @@ public class PlayerReferenceRewrites {
                          AND other.tournament_id=line.tournament_id AND other.team_id=line.team_id)
         """;
 
+    /**
+     * A moved line keeps the name the merged profile had in that tournament as its shown name, unless it names one
+     * already or the two nicknames are one name (spec 04, players with the same name).
+     */
     private static final String MOVE_ROSTER_LINES = """
         UPDATE tournament.roster_membership line
-           SET player_id=:target,content=jsonb_set(content,'{playerId}',to_jsonb(CAST(:target AS text))),
+           SET player_id=:target,
+               content=CASE WHEN line.content->>'shownName' IS NULL
+                             AND tournament.name_key(:sourceName)<>tournament.name_key(:targetName)
+                            THEN jsonb_set(jsonb_set(line.content,'{playerId}',to_jsonb(CAST(:target AS text))),
+                                           '{shownName}',to_jsonb(CAST(:sourceName AS text)))
+                            ELSE jsonb_set(line.content,'{playerId}',to_jsonb(CAST(:target AS text))) END,
                updated_at=now(),edited_by=:actor,version=version+1
          WHERE line.player_id=:source
            AND NOT EXISTS(SELECT 1 FROM tournament.roster_membership other
@@ -87,17 +86,14 @@ public class PlayerReferenceRewrites {
                 .setParameter("target", target).getSingleResult()).longValue();
     }
 
-    /** Published games and their history that name the source; they never change. */
-    public long publishedReferences(UUID source) {
-        return ((Number) entities.createNativeQuery(PUBLISHED).setParameter("source", source).getSingleResult())
-                .longValue();
-    }
-
-    public Moved move(UUID source, UUID target, String actor) {
+    /** {@code sourceName} and {@code targetName} are the nicknames of the two profiles. */
+    public Moved move(UUID source, UUID target, String sourceName, String targetName, String actor) {
         entities.flush();
 
         int repeated = update(TRASH_REPEATED_ROSTER_LINES, source, target, actor);
-        int roster = update(MOVE_ROSTER_LINES, source, target, actor);
+        int roster = entities.createNativeQuery(MOVE_ROSTER_LINES).setParameter("source", source)
+                .setParameter("target", target).setParameter("sourceName", sourceName)
+                .setParameter("targetName", targetName).setParameter("actor", actor).executeUpdate();
         int tournaments = update(REWRITE_DOCUMENTS.formatted("tournament"), source, target, actor);
         int series = update(REWRITE_DOCUMENTS.formatted("series"), source, target, actor);
         int games = update(REWRITE_DOCUMENTS.formatted("game"), source, target, actor);

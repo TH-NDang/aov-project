@@ -9,6 +9,7 @@ import type {
 } from "@aov/community-contracts"
 import {
   competitionPlayerNames,
+  competitionsProfileNames,
   gamePlayerNames,
   lineupsPlayerNames,
   participantsPlayerNames,
@@ -32,6 +33,40 @@ test("a competition names its players in capitals and keeps the rest of the reco
   assert.equal(shown.content.players.p1!.nickname, "LAI BANG")
   assert.equal(shown.content.players.p1!.code, "lai-bang")
   assert.equal(view.content.players.p1!.nickname, "Lai Bâng")
+})
+
+test("a competition names a player by the name its roster line gives them", () => {
+  const view = withPlayers()
+  view.content.players = { p1: { code: "krataia", nickname: "KrataiA", fullName: null } }
+  view.content.rosters = [{ tournamentId: view.id, teamId: "a", playerId: "p1", shownName: "JDust" }]
+
+  assert.equal(competitionPlayerNames(view).content.players.p1!.nickname, "JDUST")
+})
+
+test("the competitions of a player's own page keep the profile's nickname and give the tournament's on the roster", () => {
+  const view = withPlayers()
+  view.content.players = { p1: { code: "krataia", nickname: "KrataiA", fullName: null } }
+  view.content.rosters = [{ tournamentId: view.id, teamId: "a", playerId: "p1", shownName: "JDust" }]
+
+  const [shown] = competitionsProfileNames([view])
+
+  assert.equal(shown!.content.players.p1!.nickname, "KRATAIA")
+  assert.equal(shown!.content.rosters[0]!.shownName, "JDUST")
+})
+
+test("a game names a player by the name its tournament gave them", () => {
+  const game = {
+    id: "g1",
+    players: { p1: { code: "krataia", nickname: "KrataiA" }, p2: { code: "nightza", nickname: "Nightza" } },
+    shownNames: { p1: "JDust" },
+    teams: {},
+    tournament: withPlayers().content.tournament,
+  } as unknown as PublishedGame
+
+  const shown = gamePlayerNames(game)
+
+  assert.equal(shown.players.p1!.nickname, "JDUST")
+  assert.equal(shown.players.p2!.nickname, "NIGHTZA")
 })
 
 test("an award names its player in capitals and its team as written", () => {

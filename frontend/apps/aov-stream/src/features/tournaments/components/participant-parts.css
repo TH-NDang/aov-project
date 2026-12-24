@@ -143,6 +143,17 @@
   font-weight: 600;
   line-height: 16px;
 }
+/* The name a tournament knew the player by, beside its line on the player's own page. */
+.pt-shown-name {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  line-height: 16px;
+}
 @media (max-width: 899.98px) {
   .pt-page {
     gap: 24px;

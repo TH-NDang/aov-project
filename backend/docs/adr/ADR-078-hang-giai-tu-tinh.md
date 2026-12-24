@@ -6,7 +6,7 @@
 ## Bối cảnh
 
 ADR-076 xếp hạng theo đường tới giải quốc tế, nên mọi mùa của một hệ thống giải gần như cùng hạng. ĐTDV Mùa Xuân 2017 (thưởng
-11.500 USD, được chọn lại tướng, 48 trong 64 ván còn video) đứng ngang ĐTDV Mùa Đông 2026 (thưởng 256.000 USD, đủ video). Chủ
+11.500 USD, được chọn lại tướng, chưa có video ván nào) đứng ngang ĐTDV Mùa Đông 2026 (thưởng 256.000 USD, đủ video). Chủ
 dự án yêu cầu ngày 24/12/2026: tính cả giải bị hủy, giải thiếu video, luật cấm chọn, năm đấu, và **hạng phải động**, vì
 tiền thưởng, trình độ và các tình huống đặc biệt sẽ còn đổi.
 
@@ -16,14 +16,18 @@ tiền thưởng, trình độ và các tình huống đặc biệt sẽ còn đ
 
    | Mục | Điểm | Cách tính |
    |---|---:|---|
-   | Vai trò | 30 | Giải quốc tế 30; giải khu vực có từ hai đội dự giải quốc tế 16; giải khác 10; vòng loại giải quốc tế 10; vòng loại khác 5 |
+   | Vai trò | 30 | Giải quốc tế 30; giải khu vực có từ hai đội dự giải quốc tế 16; giải khác 10; vòng loại, wildcard của giải quốc tế 10; giải phụ của giải quốc tế 10; vòng loại, giải phụ khác 5 |
    | Các đội | 20 | Trung bình sức từng đội: đã dự giải quốc tế trong vòng một năm trước hoặc sau được 0,4, phần còn lại theo tỷ lệ thắng ở đó, thắng từ nửa số trận là trọn điểm |
    | Tiền thưởng | 20 | So với mức giữa của giải quốc tế ba năm gần nhất, thang log: bằng mức đó 20 điểm, bằng 1% thì 0 |
    | Luật cấm chọn | 10 | 6 điểm cho phần giai đoạn đấu theo luật mà giải quốc tế nay dùng, 4 điểm theo số lượt cấm so với nay |
    | Video xem lại | 10 | Phần ván đã đấu còn video của trận hoặc của ván |
    | Năm đấu | 10 | Năm nay 10, mỗi năm lùi lại bớt 1 |
 
-2. **S từ 85, A từ 58, B từ 38, C từ 20, còn lại D.** Giao hữu, biểu diễn, tập huấn luôn là D.
+   Giải phụ là phần có giải chính mà không chọn đội cho nó, như giải nữ Queens Showdown của APL 2026. Phần nào cũng chấm theo số
+   liệu của chính nó, không theo hạng giải chính.
+
+2. **S từ 85, A từ 58, B từ 38, C từ 20, còn lại D.** Giao hữu, biểu diễn, tập huấn luôn là D. Giải solo 1v1 (loại
+   giải `SOLO`) không xếp hạng và không có điểm, vì mọi mục đều chấm theo đội (chủ dự án chọn ngày 24/12/2026).
 3. **Mốc so sánh lấy từ dữ liệu**, không ghi cứng tên giải, số tiền hay luật: giải quốc tế là giải chính có đội của từ ba khu
    vực, không khu vực nào quá nửa; mức thưởng, luật và số lượt cấm "hiện nay" là của các giải quốc tế ba năm gần nhất. Tiền
    thưởng tăng, luật đổi, một khu vực mạnh lên thì mốc đổi theo và mọi giải được tính lại.
@@ -38,7 +42,8 @@ tiền thưởng, trình độ và các tình huống đặc biệt sẽ còn đ
    công bố mà không tăng `version`, nên người đang sửa giải vẫn lưu được, và lúc lưu máy chủ giữ hạng đã tính.
 8. **Giải chưa bắt đầu** giữ hạng dự kiến mà người biên tập chọn, theo gợi ý ở mục 5 của ADR-076.
 9. **Người đọc xem được vì sao.** `GET /competitions/{id}` có `tierAssessment` {score {tier, points, parts, facts}, previousTier,
-   changedAt}. Stream mở bảng điểm khi bấm vào hạng ở đầu trang giải; Admin có dòng "Hạng giải" ở tab Thiết lập.
+   changedAt}. Bấm vào hạng ở đầu trang giải, Stream nói giải được điểm nhờ đâu và mất điểm vì đâu; điểm từng mục nằm ở dòng
+   "Hạng giải" trong tab Thiết lập của Admin.
 10. **Dấu "đã kiểm chứng" không theo hạng nữa** vì hạng tự đổi. Dấu cũ của phần thông tin vẫn có hiệu lực dù lúc đó giải ở hạng
     nào; ghim hạng thì phần đó thành "Đã đổi".
 
@@ -56,13 +61,13 @@ hai bậc ở mục 2 của ADR đó được thay bằng điểm.
 - Mọi giải mất 1 điểm năm vào ngày 1/1, nên giải sát ngưỡng có thể xuống hạng dù không có gì mới. Giải muốn giữ hạng vì ý nghĩa
   lịch sử thì ghim.
 - Thiếu video là chuyện của kho lưu trữ, không phải chất lượng lúc đấu; chủ dự án chọn tính vì không xem lại được.
-- Bổ sung dữ liệu cũ (tiền thưởng, luật, link video) làm hạng đổi. Đó là chủ ý, và là lý do bảng điểm luôn hiện số liệu đã đọc.
+- Bổ sung dữ liệu cũ (tiền thưởng, luật, link video) làm hạng đổi. Đó là chủ ý, và là lý do phần giải thích luôn hiện số liệu đã đọc.
 - Các con số ở bảng trên và ở mục 2 là lựa chọn, nằm một chỗ trong `TierScoring`, `EventRole`, `TierCriterion`; phía giao diện chỉ
-  chép ngưỡng hạng để vẽ thang (`TIER_FLOORS`).
+  chép ngưỡng hạng để nói hạng kế tiếp từ bao nhiêu điểm (`TIER_FLOORS`).
 
 ## Kiểm chứng
 
 - `TierScoringTest`, `PrizeMoneyTest`, `TournamentTiersIntegrationTest`; `packages/community-contracts/tests/tier-points.test.ts`;
   Admin `competition-tier-sheet.test.tsx`, `competition-content-checks.test.ts`.
-- Chạy thử trên 189 giải đọc từ API công khai ngày 24/12/2026: S 15, A 49, B 42, C 36, D 47; 81 giải đổi hạng so với ADR-076.
-  62 giải trong số đó, gồm mọi giải quốc tế, được nạp vào PostgreSQL và chấm lại bằng mã máy chủ: khớp điểm, 0,6 giây.
+- Lần tính đầu trên máy chủ ngày 24/12/2026, 189 giải: S 14, A 49, B 33, C 45, D 48; 90 giải đổi hạng so với ADR-076.
+  Bảng chạy thử trước đó đếm dư video nên cao hơn ở 13 giải; đếm lại từ API công khai thì khớp số của máy chủ.

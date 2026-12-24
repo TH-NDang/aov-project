@@ -33,6 +33,7 @@ import com.wikiaov.community.tournament.internal.registry.persistence.PlayerRepo
 import com.wikiaov.community.tournament.internal.registry.persistence.SeriesRepository;
 import com.wikiaov.community.tournament.internal.registry.persistence.TeamRepository;
 import com.wikiaov.community.tournament.internal.registry.persistence.TournamentRepository;
+import com.wikiaov.community.tournament.internal.roster.persistence.RosterRepository;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -56,9 +57,11 @@ public class GameRecords {
     private final SeriesRepository series;
     private final TournamentRepository tournaments;
     private final PublicationRepository publications;
+    private final RosterRepository rosters;
 
     public GameRecords(GameRepository games, TeamRepository teams, PlayerRepository players, SeriesRepository series,
-            TournamentRepository tournaments, PublicationRepository publications, RegistryArchivePolicy archives) {
+            TournamentRepository tournaments, PublicationRepository publications, RosterRepository rosters,
+            RegistryArchivePolicy archives) {
         this.archives = archives;
         this.games = games;
         this.teams = teams;
@@ -66,6 +69,7 @@ public class GameRecords {
         this.series = series;
         this.tournaments = tournaments;
         this.publications = publications;
+        this.rosters = rosters;
     }
 
     public PageSlice<View<Game>> list(UUID seriesId, UUID tournamentId, RecordState state, Pageable page) {
@@ -167,11 +171,33 @@ public class GameRecords {
                 content.sides(), content.includeUnscoped(), content.timeline(), content.draft(), content.mvpPlayerId(),
                 content.otherVideos(), content.sourceCorrections());
         var snapshot = new PublishedGame(id, Instant.now(), frozen, Map.copyOf(teamCopies), Map.copyOf(playerCopies),
-                usedCatalog(content, catalog), match.getContent(), tournament.getContent(), resolved, !open.isEmpty());
+                usedCatalog(content, catalog), match.getContent(), tournament.getContent(), resolved, !open.isEmpty(),
+                shownNames(match.getContent().tournamentId(), content));
         row.publish(snapshot, actor);
         publications.save(new PublicationRecord(UUID.randomUUID(), id, snapshot, actor));
         games.flush();
         return view(row);
+    }
+
+    /** The names the game's players went by in the tournament, from the roster line of the team they sat for. */
+    private Map<UUID, String> shownNames(UUID tournamentId, Game content) {
+        var seated = new HashSet<String>();
+        for (var side : content.sides()) {
+            for (var participant : side.participants()) {
+                if (side.teamId() != null && participant.playerId() != null) {
+                    seated.add(side.teamId() + "/" + participant.playerId());
+                }
+            }
+        }
+
+        var shown = new LinkedHashMap<UUID, String>();
+        for (var row : rosters.search(tournamentId, null, null, "ACTIVE", Pageable.unpaged())) {
+            var line = row.getContent();
+            if (line.shownName() != null && seated.contains(line.teamId() + "/" + line.playerId())) {
+                shown.put(line.playerId(), line.shownName());
+            }
+        }
+        return shown;
     }
 
     public View<Game> withdraw(UUID id, Long version, String actor) {

@@ -292,6 +292,13 @@ const routes: RouteObject[] = [
             }),
           },
           {
+            path: "tournaments/tiers",
+            handle: title("Cách tính hạng giải"),
+            lazy: async () => ({
+              Component: (await import("@/features/tournaments/tiers/tier-rules-page")).TierRulesPage,
+            }),
+          },
+          {
             path: "tournaments/trash",
             handle: title("Thùng rác giải đấu"),
             lazy: async () => ({

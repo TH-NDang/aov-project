@@ -19,8 +19,8 @@ const SHORT_STATUSES = [
 ] as const
 
 /**
- * One player of the roster: lane, standing and the captain's crown are one click each, the source and dates wait behind
- * a button.
+ * One player of the roster: lane, standing and the captain's crown are one click each, the name the tournament knew
+ * them by, the source and dates wait behind a button.
  */
 export function RosterBoardRow({
   line,
@@ -61,6 +61,7 @@ export function RosterBoardRow({
           <span className="type-meta block">
             {line.removed ? "Sẽ bỏ khỏi đội hình" : !line.stored ? "Mới thêm" : ROSTER_STATUSES[status]}
             {captain && !line.removed && " (đội trưởng)"}
+            {!line.removed && content.shownName && ` · thi đấu với tên ${content.shownName}`}
           </span>
         </span>
         {!line.removed && (
@@ -146,14 +147,14 @@ export function RosterBoardRow({
                   size="icon"
                   disabled={disabled}
                   className={cn(hasSource && "text-(--aov-success)")}
-                  aria-label={`Nguồn, thời gian và ghi chú của ${name}`}
+                  aria-label={`Tên ở giải, nguồn, thời gian và ghi chú của ${name}`}
                   title={RESULT_VERIFICATIONS[content.verification ?? "UNVERIFIED"]}
                 >
                   <Info aria-hidden />
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="end" className="w-80">
-                <LineDetails content={content} onChange={onChange} />
+                <LineDetails name={name} content={content} onChange={onChange} />
               </PopoverContent>
             </Popover>
             <Button
@@ -175,14 +176,26 @@ export function RosterBoardRow({
 }
 
 function LineDetails({
+  name,
   content,
   onChange,
 }: {
+  /** The nickname of the player's profile, which the tournament shows while it has no name of its own. */
+  name: string
   content: RosterMembershipContent
   onChange: (patch: Partial<RosterMembershipContent>) => void
 }) {
   return (
     <div className="grid gap-3">
+      <label className="grid gap-1.5">
+        <span className="type-label">Tên ở giải</span>
+        <Input
+          placeholder={name}
+          maxLength={100}
+          value={content.shownName ?? ""}
+          onChange={(event) => onChange({ shownName: event.target.value || null })}
+        />
+      </label>
       <label className="grid gap-1.5">
         <span className="type-label">Nguồn kiểm chứng</span>
         <Input

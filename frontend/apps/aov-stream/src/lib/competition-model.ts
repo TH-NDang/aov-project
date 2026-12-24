@@ -95,6 +95,7 @@ export const COMPETITION_TYPE_NAMES: CodeNames = {
   CUP: ["Cúp", "Cup"],
   QUALIFIER: ["Vòng loại", "Qualifier"],
   SHOWMATCH: ["Giao hữu", "Showmatch"],
+  SOLO: ["Solo 1v1", "1v1"],
 }
 
 /** The name of a coded value through `text`, or undefined for a code the table does not know. */

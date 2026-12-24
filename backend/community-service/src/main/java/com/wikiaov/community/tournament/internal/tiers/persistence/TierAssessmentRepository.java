@@ -8,7 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface TierAssessmentRepository extends JpaRepository<TierAssessmentRecord, UUID> {
     /**
-     * Writes the tiers worked out into the tournaments that stand in another one, except where an editor pinned a tier.
+     * Writes the tiers worked out into the tournaments that stand in another one, except where an editor pinned a tier
+     * or has just made the tournament a contest of single players, which has none.
      * The version and the day of change stay, as no person changed anything: an editor with the tournament open can still
      * save, and the save keeps the tier written here. Native: changes one field of the jsonb content.
      */
@@ -18,6 +19,7 @@ public interface TierAssessmentRepository extends JpaRepository<TierAssessmentRe
            SET content = jsonb_set(t.content, '{tier}', to_jsonb(CAST(a.tier AS text)))
           FROM tournament.tier_assessment a
          WHERE a.tournament_id = t.id AND t.content #> '{tierPin,tier}' IS NULL
+           AND t.content ->> 'competitionType' IS DISTINCT FROM 'SOLO'
            AND t.content ->> 'tier' IS DISTINCT FROM a.tier
         """, nativeQuery = true)
     int writeTiers();

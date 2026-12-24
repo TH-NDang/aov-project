@@ -1,0 +1,74 @@
+/*
+ * The forecast of a match on one card: the chance of the match beside its scores, then the game it is in beside those
+ * already won; either of the two alone takes the whole width.
+ */
+.tn-forecast {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-forecast > * {
+  padding: 18px 24px;
+}
+.tn-forecast > * + * {
+  border-top: 1px solid var(--hub-border);
+}
+.tn-forecast-match {
+  display: grid;
+  min-width: 0;
+  align-content: center;
+  gap: 12px;
+}
+.tn-forecast-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-forecast-notes > strong {
+  color: var(--hub-text-soft);
+  font-weight: 600;
+}
+.tn-forecast-notes > strong[data-right] {
+  color: var(--result-won);
+}
+.tn-forecast-notes > em {
+  padding: 0 8px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-sunken);
+  color: var(--hub-text-soft);
+  cursor: help;
+  font-size: 12px;
+  font-style: normal;
+}
+.tn-forecast-record {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+@media (min-width: 900px) {
+  .tn-forecast {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tn-forecast > :nth-child(2) {
+    border-top: 0;
+  }
+  .tn-forecast > :nth-child(even) {
+    border-inline-start: 1px solid var(--hub-border);
+  }
+  .tn-forecast > :nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 899.98px) {
+  .tn-forecast > * {
+    padding: 14px 12px;
+  }
+}

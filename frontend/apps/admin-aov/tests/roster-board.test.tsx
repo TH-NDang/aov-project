@@ -69,6 +69,19 @@ test("a save writes only what changed", () => {
   )
 })
 
+test("the name a tournament knew a player by is saved with their line, and a blank one is no change", () => {
+  const [stored] = rosterLines([line("krataia")])
+
+  const named = rosterBatchOf([{ ...stored!, content: { ...stored!.content, shownName: "JDust" } }])
+  const blank = rosterBatchOf([{ ...stored!, content: { ...stored!.content, shownName: " " } }])
+
+  assert.deepEqual(
+    named.update.map((row) => row.content.shownName),
+    ["JDust"],
+  )
+  assert.equal(blank.update.length, 0)
+})
+
 test("a team has one captain: choosing another takes the crown, choosing the same one again takes it off", () => {
   const lines = rosterLines([line("one", { captain: true }), line("two", { lane: "MID" })])
 

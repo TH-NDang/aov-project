@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 import type { DocumentView, TournamentContent } from "@aov/community-contracts"
-import { LayoutTemplate, Plus, Trash2, Upload } from "lucide-react"
+import { LayoutTemplate, Medal, Plus, Trash2, Upload } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { DropdownMenuItem } from "@aov/ui/components/dropdown-menu"
 import { PageActionsMenu } from "@/components/page-actions-menu"
@@ -91,9 +91,12 @@ function Hub({ access }: { access: Access }) {
           placeholder="Tên, năm, khu vực…"
           shortcut
         />
-        <PageActionsMenu label="Thể thức, nhập dữ liệu, thùng rác">
+        <PageActionsMenu label="Thể thức, cách tính hạng, nhập dữ liệu, thùng rác">
           <DropdownMenuItem onSelect={() => navigate("/tournaments/formats")}>
             <LayoutTemplate /> Thể thức
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => navigate("/tournaments/tiers")}>
+            <Medal /> Cách tính hạng
           </DropdownMenuItem>
           {canWrite && (
             <DropdownMenuItem onSelect={() => setDialog({ type: "import" })}>
