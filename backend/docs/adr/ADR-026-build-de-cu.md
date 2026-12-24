@@ -89,12 +89,23 @@ Xem trong Admin cần `catalog:read`; nhập, sửa, xóa cần `hero:write`; x�
 ### Wiki
 
 API công khai `GET /builds?hero=<mã>&region=VN` chỉ đọc lần chụp **đã xác nhận** mới nhất có tướng đó cho mỗi tab. Các bộ
-trùng nội dung được gộp, kèm số mục pro dùng bộ đó. Trang tướng có phần “Build đề cử” ghi rõ nguồn, ngày chụp, máy chủ
-và bản cập nhật. Tên người chơi không hiện.
+trùng nội dung được gộp, kèm số mục pro dùng bộ đó. Trang tướng có phần “Build thường lên” ghi số người chơi, khu vực và
+ngày ghi. Tên người chơi không hiện.
 
 Từ 24/12/2026 mỗi thị trường có lần chụp riêng (VN, TH, ID, TW). API trả thêm `markets`, là các thị trường đang có bộ của
-tướng đó; trang tướng và trang Build có nút chuyển khu vực, mở sẵn thị trường của người đọc, hoặc thị trường đầu tiên có
-bộ khi thị trường ấy chưa có. Các bộ không trộn giữa khu vực vì mỗi máy chủ có người chơi và nhịp cập nhật riêng.
+tướng đó. Theo yêu cầu cùng ngày của chủ dự án, Wiki không liệt kê từng bộ nữa mà cộng mọi khu vực thành **“Build thường
+lên”** (`frontend/apps/aov-wiki/src/lib/usual-build.ts`, dùng cho trang tướng và trang Build):
+
+- Tách theo cách chơi trước khi cộng: đi rừng (có Trừng trị), trợ thủ (có đồ trợ thủ), đi đường. Cách chỉ có một người
+  chơi thì bỏ qua khi đã có cách khác phổ biến hơn.
+- Sáu món nhiều người lên nhất, xếp theo thứ tự mua trung bình; nhóm chỉ được giữ một món (giày, rừng, trợ thủ) chỉ lấy
+  món đứng đầu nhóm. Món khác từ 15% người dùng trở lên (ít nhất 2 người) xếp dưới món mà người dùng nó hay bỏ nhất.
+- Bảng ngọc là bảng gần các bảng khác nhất, vì nhiều bảng chỉ lệch một hai viên. Nhánh phụ hiện đầu là nhánh đi cùng
+  nhánh chính phổ biến nhất, để bộ mở sang trang Build đúng luật.
+- “Mỗi nơi chuộng” nêu món hoặc phụ trợ một khu vực chọn nhiều hơn các nơi khác từ 60 điểm phần trăm.
+
+Thử trên 168 cách chơi của 130 tướng (24/12/2026): 162 bộ cộng ra trùng ít nhất 5 trên 6 món với một bộ có người lên thật.
+Admin vẫn xem từng bộ theo từng khu vực.
 
 ## Đánh đổi
 

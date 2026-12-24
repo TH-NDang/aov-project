@@ -1,9 +1,10 @@
-/* Recommended builds on the hero page (ADR-026): each build is a row on the page, rows parted by a thin rule. */
-.wiki-builds {
+/* What top players usually build on a hero (ADR-026), added up over every market: shares, not builds. */
+.wiki-usual {
   display: grid;
   min-width: 0;
   gap: 14px;
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
+  container: usual-build / inline-size;
 }
 #wiki-hero-builds {
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
@@ -11,94 +12,40 @@
 #wiki-hero-builds:focus {
   outline: none;
 }
-.wiki-builds-source {
-  display: grid;
-  min-width: 0;
-  gap: 6px;
-  container: hero-builds / inline-size;
-}
-.wiki-builds-origin {
-  margin: 0;
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-build-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-build-columns {
-  display: none;
-}
-.wiki-build {
-  display: grid;
-  gap: 10px;
-  padding: 14px 0;
-}
-.wiki-build + .wiki-build {
-  border-top: 1px solid var(--aov-line);
-}
-.wiki-build-name {
+.wiki-usual-origin {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-}
-.wiki-build-name h3 {
-  margin: 0;
-  font: var(--wiki-type-entry);
-  color: var(--aov-text);
-}
-.wiki-build-name span {
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-/* The way to the armory's Build page, at the end of the build's name line. */
-.wiki-build-open {
+.wiki-usual-flags {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-inline-start: auto;
-  font: var(--wiki-type-meta);
+}
+.wiki-usual-flag {
+  width: 20px;
+  height: 14px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+.wiki-usual-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
   color: var(--aov-text);
   text-decoration: none;
 }
-.wiki-build-open:hover {
+.wiki-usual-open:hover {
   text-decoration: underline;
 }
-@media (max-width: 899.98px) {
-  /* A target of 40px on the line of the build's name, which keeps its height: the box reaches over the line. */
-  .wiki-build-open {
-    min-height: 40px;
-    margin-block: -12px;
-  }
-}
-.wiki-build dl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  margin: 0;
-}
-.wiki-build dl > div {
-  display: grid;
-  min-width: 0;
-  align-content: start;
-  gap: 6px;
-}
-.wiki-build dt {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-build dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font: var(--wiki-type-body);
-  color: var(--aov-text);
-}
-.wiki-build-trigger {
+
+/* A piece and its socket; the size comes from where it stands. */
+.wiki-usual-piece {
   display: inline-flex;
   padding: 0;
   border: 0;
@@ -106,34 +53,68 @@
   background: none;
   cursor: pointer;
 }
-/* A stone of an arcana page is round, and so is the ring that marks it. */
-.wiki-build-trigger[data-round] {
+.wiki-usual-piece[data-round] {
   border-radius: 50%;
 }
-.wiki-build-trigger:focus-visible {
+.wiki-usual-piece:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
-.wiki-build-piece {
+.wiki-usual-icon {
+  width: var(--usual-size, 38px);
+  height: var(--usual-size, 38px);
+}
+[data-small] > .wiki-usual-icon {
+  width: var(--usual-small, 34px);
+  height: var(--usual-small, 34px);
+}
+.wiki-usual-share {
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+  color: var(--aov-muted);
+}
+
+/* Six columns in buying order: the usual items on one line, what goes in their place under them. */
+.wiki-usual-shelf {
+  --usual-size: clamp(44px, 9cqi, 60px);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  border-radius: 12px;
+  padding: 16px 8px 14px;
+  background: color-mix(in srgb, var(--aov-text) 5%, transparent);
+}
+.wiki-usual-items {
+  display: grid;
+  grid-area: 1 / 1 / -1 / -1;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-usual-items > li {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  min-width: 0;
+}
+.wiki-usual-first {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
 }
-/* The size of a piece's socket (GearFrame), which draws its rim and shape; its rim lights up under the pointer. */
-.wiki-build-icon {
-  width: 44px;
-  height: 44px;
+.wiki-usual-first > .wiki-usual-share {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--aov-text);
 }
-.wiki-build-piece[data-round] .wiki-build-icon {
-  width: 38px;
-  height: 38px;
-}
-/* The place of an item in the buying order, cut into the corner of its icon. */
-.wiki-build-order {
+.wiki-usual-order {
   position: absolute;
-  top: -4px;
-  left: -4px;
+  top: -6px;
+  left: -6px;
   min-width: 18px;
   height: 18px;
   padding: 0 4px;
@@ -144,109 +125,143 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
-/* The ring and the pieces line up on their middles; the counts hang below. */
-.wiki-build [data-part="arcana"] > dd {
-  align-items: flex-start;
-}
-/* An arcana's count sits small under its icon, so a page reads as a row of pieces. */
-.wiki-build-piece[data-counted] {
-  flex-direction: column;
-  gap: 1px;
-}
-.wiki-build-count {
-  font: 500 0.75rem/0.875rem var(--wiki-font-reading);
-  color: var(--aov-muted);
-  font-variant-numeric: tabular-nums;
-}
-/* Parts the main branch of the enchantments from the two side slots. */
-.wiki-build-split {
-  width: 1px;
-  height: 28px;
-  margin: 0 4px;
-  background: var(--aov-line-strong);
-}
-.wiki-build-missing {
+/* The line between the two, named on it. */
+.wiki-usual-instead {
+  display: flex;
+  grid-area: 2 / 1 / 3 / -1;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 8px 10px;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-/* The page's level ring leads its arcana, a touch larger than their sockets as in the game. */
-.wiki-build-ring {
-  --aov-arcana-ring-size: 42px;
-  margin-right: 4px;
+.wiki-usual-instead::before,
+.wiki-usual-instead::after {
+  flex: 1;
+  border-top: 1px dashed var(--aov-line-strong);
+  content: "";
+}
+.wiki-usual-items ul {
+  display: flex;
+  grid-row: 3;
+  flex-wrap: wrap;
+  align-content: start;
+  justify-content: center;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-usual-items ul > li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
 }
 
-/* With room, the builds line up as rows under one line of column names, so two builds compare at a glance. */
-@container hero-builds (min-width: 840px) {
-  .wiki-build-list {
-    display: grid;
-    grid-template-columns: 124px max-content max-content minmax(0, 1fr);
-    column-gap: 24px;
-    margin-top: 6px;
-  }
-  .wiki-build-columns,
-  .wiki-build {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-  }
-  .wiki-build-columns {
-    font: var(--wiki-type-meta);
-    padding-bottom: 8px;
-    color: var(--aov-muted);
-  }
-  .wiki-build {
-    align-items: center;
-    gap: 8px 24px;
-    border-top: 1px solid var(--aov-line);
-    padding: 12px 0;
-  }
-  .wiki-build-name {
-    display: grid;
-    gap: 0;
-  }
-  .wiki-build dl {
-    display: grid;
-    grid-column: 2 / -1;
-    grid-template-columns: subgrid;
-    align-items: center;
-    gap: 8px 24px;
-  }
-  .wiki-build [data-part="items"] {
-    grid-area: 1 / 1;
-  }
-  .wiki-build [data-part="enchantments"] {
-    grid-area: 1 / 2;
-  }
-  .wiki-build [data-part="spell"] {
-    grid-area: 1 / 3;
-  }
-  .wiki-build [data-part="spell"] > dd {
-    flex-wrap: nowrap;
-    white-space: nowrap;
-  }
-  /* The column names above stand in for these; they stay for assistive technology. */
-  .wiki-build dl > div:not([data-part="arcana"]) > dt {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  /* Arcana pages vary in length, so they take a line of their own under the build. */
-  .wiki-build [data-part="arcana"] {
-    display: flex;
-    grid-area: 2 / 1 / auto / -1;
-    align-items: center;
-    gap: 12px;
-  }
+.wiki-usual-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 0;
 }
-@container hero-builds (max-width: 340px) {
-  .wiki-build-icon {
-    width: 40px;
-    height: 40px;
+.wiki-usual-parts > div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.wiki-usual-parts dt,
+.wiki-usual-markets h3 {
+  margin: 0;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-usual-parts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 10px;
+  margin: 0;
+  font: var(--wiki-type-body);
+  color: var(--aov-text);
+}
+.wiki-usual-branch {
+  display: grid;
+  gap: 8px;
+}
+.wiki-usual-branch + .wiki-usual-branch {
+  border-left: 1px solid var(--aov-line-strong);
+  padding-left: 12px;
+}
+.wiki-usual-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* The second choice stands back a little. */
+.wiki-usual-group + .wiki-usual-group {
+  --usual-size: 30px;
+}
+.wiki-usual-ring {
+  --aov-arcana-ring-size: 42px;
+}
+.wiki-usual-stone {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+}
+.wiki-usual-count {
+  font: 500 0.75rem/0.875rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+  color: var(--aov-muted);
+}
+.wiki-usual-parts > [data-part="spell"] dd {
+  display: grid;
+}
+.wiki-usual-spell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.wiki-usual-spell > span:last-child {
+  display: grid;
+}
+.wiki-usual-spell + .wiki-usual-spell {
+  --usual-size: 30px;
+}
+
+.wiki-usual-markets {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--aov-line);
+  padding-top: 12px;
+}
+.wiki-usual-markets ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-usual-markets li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wiki-usual-market {
+  margin-right: 4px;
+  font: var(--wiki-type-body);
+  color: var(--aov-text);
+}
+
+@container usual-build (max-width: 480px) {
+  .wiki-usual-shelf {
+    --usual-small: 30px;
+    padding-inline: 2px;
   }
-  .wiki-build dd {
-    gap: 5px;
+  .wiki-usual-items ul {
+    display: grid;
+    justify-items: center;
   }
 }

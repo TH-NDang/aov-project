@@ -1,30 +1,41 @@
-import { useState } from "react"
-import { useQuery } from "@tanstack/react-query"
+import { useMemo } from "react"
+import { useQueries, useQuery } from "@tanstack/react-query"
 import { useWikiContext } from "../context/wiki-context"
 import { heroBuildsQuery } from "./hero-api"
 import { marketRank } from "./market-order"
+import { usualBuilds } from "./usual-build"
+import { warehouseCatalogQuery } from "./warehouse-api"
 
 /**
- * The recommended builds of a hero in one market (ADR-026): the reader's own to start with, or the first other market
- * that has some when theirs has none. `markets` are the ones to switch between, the reader's own first.
+ * What the top players of every market usually build on a hero (ADR-026), one build for each way the hero is played.
+ * `readings` are the markets it was added up from, the reader's own first.
  */
-export function useHeroBuilds(heroCode: string) {
-  const { region } = useWikiContext()
-  const [chosen, setMarket] = useState<string | null>(null)
-  const own = useQuery(heroBuildsQuery(heroCode, region))
-  const markets = [...(own.data?.markets ?? [])].sort((a, b) => marketRank(a, region) - marketRank(b, region))
-  const market = chosen && markets.includes(chosen) ? chosen : (markets[0] ?? region)
-  const reading = useQuery({
-    ...heroBuildsQuery(heroCode, market),
-    enabled: !own.isPending,
-    // The builds of the market before stay in place until those of the new one arrive, but never another hero's.
-    placeholderData: (before) => (before?.heroCode === heroCode ? before : undefined),
-  })
-  return {
-    reading,
-    sources: (reading.data?.sources ?? []).filter((source) => source.builds.length > 0),
-    markets,
-    market,
-    setMarket,
-  }
+export function useUsualBuilds(heroCode: string) {
+  const scope = useWikiContext()
+  const items = useQuery(warehouseCatalogQuery("items", scope))
+  const own = useQuery(heroBuildsQuery(heroCode, scope.region))
+  const markets = [...(own.data?.markets ?? [])].sort(
+    (a, b) => marketRank(a, scope.region) - marketRank(b, scope.region),
+  )
+  const readings = useQueries({ queries: markets.map((market) => heroBuildsQuery(heroCode, market)) }).map(
+    (reading) => ({ pending: reading.isPending, data: reading.data }),
+  )
+  // Added up once every market has answered or failed, so the numbers do not move while reading.
+  const pending = own.isPending || items.isPending || readings.some((reading) => reading.pending)
+  const filled = readings.flatMap(({ data }) => (data?.sources.some((source) => source.builds.length) ? [data] : []))
+  const usual = useMemo(() => {
+    if (pending) return []
+    const groups = new Map(
+      (items.data ?? []).flatMap((entry) => (entry.kind === "items" ? [[entry.id, entry.content.categoryCode]] : [])),
+    )
+    return usualBuilds(
+      filled.map((reading) => ({
+        regionCode: reading.regionCode,
+        builds: reading.sources.flatMap((source) => source.builds),
+      })),
+      (id) => groups.get(id),
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `filled` is a new list each time; `pending` tells when it is whole.
+  }, [pending, items.data, heroCode])
+  return { pending, usual, readings: filled }
 }

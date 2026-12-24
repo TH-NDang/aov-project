@@ -2,8 +2,8 @@ import { enchantmentBranches } from "@aov/ui/lib/hero-builds"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { PublicBuild } from "../../../lib/hero-api"
-import { useHeroBuilds } from "../../../lib/use-hero-builds"
-import { MarketSwitch } from "../../../components/market-switch"
+import { useUsualBuilds } from "../../../lib/use-hero-builds"
+import type { HeroWay } from "../../../lib/usual-build"
 import { buildQueryOf, type BuildQuery } from "../../../lib/build-address"
 import { warehouseName, type WarehouseEntry, type WarehouseKind } from "../../../lib/warehouse-types"
 import { EmptyArtwork, WarehouseArtwork } from "../warehouse-artwork"
@@ -11,11 +11,17 @@ import { sameBuild } from "./build-model"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-picks.css"
 
+const WAYS: Record<HeroWay, readonly [string, string]> = {
+  JUNGLE: ["Thường lên khi đi rừng", "Usual in the jungle"],
+  SUPPORT: ["Thường lên khi trợ thủ", "Usual as support"],
+  LANE: ["Thường lên khi đi đường", "Usual in lane"],
+}
+
 function Art({ entry, kind }: { entry: WarehouseEntry | undefined; kind: WarehouseKind }) {
   return entry ? <WarehouseArtwork entry={entry} kind={kind} /> : <EmptyArtwork kind={kind} />
 }
 
-/** One recommended build as a card that puts it on the board: its six items, then its enchantments and talent. */
+/** One usual build as a card that puts it on the board: its six items, then its enchantments and talent. */
 function PickCard({
   build,
   label,
@@ -76,8 +82,9 @@ function PickCard({
 }
 
 /**
- * The builds the game recommends for the hero, as the hero page lists them (ADR-026), each ready to put on the board.
- * The one on the board is marked, so a reader sees which build they changed. A hero without any takes no room.
+ * What top players usually build on the hero, as the hero page shows it (ADR-026), one card for each way to play it,
+ * ready to put on the board. The one on the board is marked, so a reader sees which build they changed. A hero without
+ * any takes no room.
  */
 export function BuildPicks({
   heroCode,
@@ -91,33 +98,28 @@ export function BuildPicks({
   onApply: (query: BuildQuery) => void
 }) {
   const text = useWikiText()
-  const { reading, sources, markets, market, setMarket } = useHeroBuilds(heroCode)
+  const { pending, usual } = useUsualBuilds(heroCode)
 
-  if (reading.isPending)
+  if (pending)
     return (
       <div className="wiki-build-picks" aria-busy="true">
         <span className="wiki-build-pick-loading" />
         <span className="wiki-build-pick-loading" />
       </div>
     )
-  if (!sources.length) return null
+  if (!usual.length) return null
   return (
-    <div className="wiki-build-picks-block" aria-busy={reading.isPlaceholderData}>
-      <MarketSwitch markets={markets} market={market} onChange={setMarket} />
-      <ol className="wiki-build-picks" aria-label={text("Build đề cử", "Recommended builds")}>
-        {sources.flatMap((source) =>
-          source.builds.map((build, at) => (
-            <PickCard
-              key={`${source.captureId}:${build.contentKey}`}
-              build={build}
-              label={source.builds.length > 1 ? `${source.sourceLabel} #${at + 1}` : source.sourceLabel}
-              current={sameBuild(buildQueryOf(build), current)}
-              catalog={catalog}
-              onApply={onApply}
-            />
-          )),
-        )}
-      </ol>
-    </div>
+    <ol className="wiki-build-picks" aria-label={text("Build thường lên", "Usual builds")}>
+      {usual.map(({ way, build }) => (
+        <PickCard
+          key={way}
+          build={build}
+          label={usual.length > 1 ? text(...WAYS[way]) : text("Build thường lên", "Usual build")}
+          current={sameBuild(buildQueryOf(build), current)}
+          catalog={catalog}
+          onApply={onApply}
+        />
+      ))}
+    </ol>
   )
 }

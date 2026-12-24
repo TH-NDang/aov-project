@@ -4091,8 +4091,8 @@ các bộ không chờ duyệt, gộp theo `contentKey` theo thứ tự xuất h
 }
 ```
 
-`markets` là mọi thị trường mà lần chụp mới nhất có bộ của tướng này, kể cả thị trường đang hỏi, để người đọc chuyển
-qua lại. `positions` là các thứ tự trong danh sách game có cùng bộ. `arcanaPageUse` đếm bộ và tướng dùng trang ngọc này trong
+`markets` là mọi thị trường mà lần chụp mới nhất có bộ của tướng này, kể cả thị trường đang hỏi, để Wiki đọc đủ
+các nơi rồi cộng lại. `positions` là các thứ tự trong danh sách game có cùng bộ. `arcanaPageUse` đếm bộ và tướng dùng trang ngọc này trong
 mọi lần chụp đã xác nhận. Bộ không có ngọc trả `arcanaPageId: null`, `arcana: []`, `arcanaPageUse: null`. Không trả tên người chơi, chiến lực, tỷ lệ
 thắng, ghi chú hay ảnh dẫn chứng.
 Tướng không có lần chụp xác nhận nào trả `sources: []`. Tên và icon lấy từ `reference-catalog` theo UUID.

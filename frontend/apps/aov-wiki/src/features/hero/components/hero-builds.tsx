@@ -1,414 +1,360 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { EntityReferencePopover } from "@aov/ui/components/entity-reference-popover"
-import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
-import { gearKindOf } from "@aov/ui/components/gear-frame"
-import { LocalTime } from "@aov/ui/components/local-time"
 import { ArcanaPagePeek } from "@aov/ui/components/arcana-page-card"
+import { EntityReferencePopover } from "@aov/ui/components/entity-reference-popover"
+import { gearKindOf } from "@aov/ui/components/gear-frame"
+import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
+import { LocalTime } from "@aov/ui/components/local-time"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { arcanaPageLevel, arcanaPageTotals, type ArcanaStatsOf } from "@aov/ui/lib/arcana-totals"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { countryReferenceFlag } from "@aov/ui/lib/country-references"
 import {
   createEntityIndex,
   referenceTranslation,
   type EntityKind,
   type EntityReference,
 } from "@aov/ui/lib/entity-rich-text"
-import { WikiIcon } from "../../../components/wiki-icon"
-import { useWikiContext, wikiText, useWikiText } from "../../../context/wiki-context"
-import { wikiReferencesQuery } from "../../../lib/wiki-references"
-import { warehouseCatalogQuery } from "../../../lib/warehouse-api"
-import { useBranchTone } from "../../../lib/use-branch-tone"
-import { PatchName } from "../../../components/hero-patch-name"
-import type { BuildSource, PublicBuild } from "../../../lib/hero-api"
-import { useHeroBuilds } from "../../../lib/use-hero-builds"
-import { MarketSwitch } from "../../../components/market-switch"
-import { buildHref, buildQueryOf } from "../../../lib/build-address"
+import { BUILD_PART_NAMES } from "@aov/ui/lib/hero-builds"
 import { marketName } from "@aov/ui/lib/locale-text"
-import { BUILD_PART_NAMES, buildsHaveArcana, chosenTogether, enchantmentBranches } from "@aov/ui/lib/hero-builds"
+import { ViewSwitch } from "../../../components/view-switch"
+import { WikiIcon } from "../../../components/wiki-icon"
+import { useWikiContext, useWikiText } from "../../../context/wiki-context"
+import { buildHref, buildQueryOf } from "../../../lib/build-address"
+import { useBranchTone } from "../../../lib/use-branch-tone"
+import { useUsualBuilds } from "../../../lib/use-hero-builds"
+import type { Choice, EnchantmentGroup, HeroWay, UsualBuild } from "../../../lib/usual-build"
+import { warehouseCatalogQuery } from "../../../lib/warehouse-api"
+import { wikiReferencesQuery } from "../../../lib/wiki-references"
 import "./hero-builds.css"
-import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const CAPTURE_DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }
 
-type Entities = Map<string, EntityReference>
-/** The branch colour of each enchantment, by identifier, which rims its icon as in the game. */
-type Tones = Map<string, string>
-type EntityIndex = ReturnType<typeof createEntityIndex>
-/** What the armory knows of each arcana, by identifier: its stats for the page totals and its tier for the level. */
-type ArcanaFacts = { stats: ArcanaStatsOf; tier: (id: string) => number | null | undefined }
-
-/**
- * The ring before a build's arcana, as in the game: the page's level in it, and on hover the card every app shows for
- * an arcana page, whose stones open the same card as a mention in Wiki text, with the way to their page.
- */
-function BuildArcanaRing({
-  build,
-  facts,
-  entities,
-  index,
-  locale,
-}: {
-  build: PublicBuild
-  facts: ArcanaFacts
-  entities: Entities
-  index: EntityIndex
-  locale: string
-}) {
-  const page = build.arcana.map((entry) => ({ id: entry.arcanaId, count: entry.quantity }))
-  return (
-    <ArcanaPagePeek
-      level={arcanaPageLevel(page, facts.tier)}
-      totals={arcanaPageTotals(page, facts.stats)}
-      pieces={build.arcana.map((entry) => {
-        const entity = entities.get(`arcana:${entry.arcanaId}`)
-        return {
-          key: entry.arcanaId,
-          name: entity ? (referenceTranslation(entity, locale)?.name ?? "") : "",
-          entity,
-          count: entry.quantity,
-          stats: facts.stats(entry.arcanaId),
-        }
-      })}
-      peek={(piece, face) =>
-        piece.entity ? (
-          <EntityReferencePopover entity={piece.entity} locale={locale} context="wiki" index={index} label={piece.name}>
-            <button
-              type="button"
-              className="wiki-build-trigger"
-              data-round
-              aria-label={`${piece.name} ×${piece.count}`}
-            >
-              {face}
-            </button>
-          </EntityReferencePopover>
-        ) : null
-      }
-      locale={locale}
-      className="wiki-build-ring"
-    />
-  )
+const WAYS: Record<HeroWay, readonly [string, string]> = {
+  JUNGLE: ["Đi rừng", "Jungle"],
+  SUPPORT: ["Trợ thủ", "Support"],
+  LANE: ["Đi đường", "Lane"],
 }
 
-/** One item, enchantment, arcana or spell in its socket: its icon opens the same card as a mention in Wiki text. */
-function Piece({
-  kind,
-  id,
-  entities,
-  index,
-  tones,
-  round,
-  count,
-  children,
-}: {
-  kind: EntityKind
-  id: string
-  entities: Entities
-  index: EntityIndex
-  tones: Tones
-  round?: boolean
-  /** How many of it the build holds, written small under its icon, as arcana pages count their pieces. */
-  count?: number
-  children?: ReactNode
-}) {
+/** What draws the pieces of a build: their names and icons, and what the armory knows of them. */
+interface PieceFacts {
+  entities: Map<string, EntityReference>
+  index: ReturnType<typeof createEntityIndex>
+  /** The branch colour of each enchantment, by identifier, which rims its icon as in the game. */
+  tones: Map<string, string>
+  arcana: { stats: ArcanaStatsOf; tier: (id: string) => number | null | undefined }
+}
+
+/** One item, enchantment, arcana or talent in its socket: its icon opens the same card as a mention in Wiki text. */
+function Piece({ kind, id, facts, small }: { kind: EntityKind; id: string; facts: PieceFacts; small?: boolean }) {
   const { locale } = useWikiContext()
-  const entity = entities.get(`${kind}:${id}`)
-  const name = entity ? (referenceTranslation(entity, locale)?.name ?? "") : ""
+  const entity = facts.entities.get(`${kind}:${id}`)
   const icon = (
-    <span className="wiki-build-piece" data-round={round || undefined} data-counted={count != null || undefined}>
-      <GearReferenceIcon
-        kind={gearKindOf(kind) ?? "item"}
-        entity={entity}
-        tone={tones.get(id)}
-        className="wiki-build-icon"
-      />
-      {count != null && <span className="wiki-build-count">×{count}</span>}
-      {children}
-    </span>
+    <GearReferenceIcon
+      kind={gearKindOf(kind) ?? "item"}
+      entity={entity}
+      tone={facts.tones.get(id)}
+      className="wiki-usual-icon"
+    />
   )
-  if (!entity) return icon
+  if (!entity) return <span data-small={small || undefined}>{icon}</span>
+  const name = referenceTranslation(entity, locale)?.name ?? ""
   return (
-    <EntityReferencePopover entity={entity} locale={locale} context="wiki" index={index} label={name}>
-      <button type="button" className="wiki-build-trigger" aria-label={name}>
+    <EntityReferencePopover entity={entity} locale={locale} context="wiki" index={facts.index} label={name}>
+      <button
+        type="button"
+        className="wiki-usual-piece"
+        data-round={kind !== "item" || undefined}
+        data-small={small || undefined}
+        aria-label={name}
+      >
         {icon}
       </button>
     </EntityReferencePopover>
   )
 }
 
-/** What a build is made of, named once: above the first build when they line up in columns, on each build otherwise. */
-function useBuildLabels() {
-  const { locale } = useWikiContext()
-  return {
-    items: wikiText(locale, ...BUILD_PART_NAMES.items),
-    enchantments: wikiText(locale, ...BUILD_PART_NAMES.enchantments),
-    arcana: wikiText(locale, ...BUILD_PART_NAMES.arcana),
-    spell: wikiText(locale, ...BUILD_PART_NAMES.spell),
-  }
+/** How many of the players chose it, as a share; the count itself is told on hover and to screen readers. */
+function Share({ players, of }: { players: number; of: number }) {
+  const text = useWikiText()
+  const words = text(`${players} trong ${of} người chơi`, `${players} of ${of} players`)
+  return (
+    <span className="wiki-usual-share" title={words}>
+      <span aria-hidden="true">{Math.round((players / of) * 100)}%</span>
+      <span className="sr-only">{words}</span>
+    </span>
+  )
 }
 
-function BuildRow({
-  heroCode,
-  build,
-  number,
-  withArcana,
-  entities,
-  index,
-  tones,
-  arcanaFacts,
-}: {
-  heroCode: string
-  build: PublicBuild
-  /** The build's place in the list; a list of one names none. */
-  number?: number
-  /** Whether the list has a column for arcana at all. */
-  withArcana: boolean
-  entities: Entities
-  index: EntityIndex
-  tones: Tones
-  arcanaFacts: ArcanaFacts
-}) {
-  const { locale, href } = useWikiContext()
+/** The six usual items in buying order, each over what is held in its place. */
+function UsualItems({ usual, facts }: { usual: UsualBuild; facts: PieceFacts }) {
   const text = useWikiText()
-  const labels = useBuildLabels()
-  const spell = build.spellId ? entities.get(`spell:${build.spellId}`) : undefined
-  const enchantments = enchantmentBranches(build.enchantments)
-  const piece = (kind: EntityKind, id: string, round?: boolean, extra?: ReactNode, count?: number) => (
-    <Piece
-      key={`${kind}:${id}`}
-      kind={kind}
-      id={id}
-      entities={entities}
-      index={index}
-      tones={tones}
-      round={round}
-      count={count}
-    >
-      {extra}
-    </Piece>
-  )
+  const swaps = usual.items.some((item) => item.instead.length > 0)
   return (
-    <li className="wiki-build">
-      <div className="wiki-build-name">
-        {number != null && <h3>{text(`Bộ ${number}`, `Build ${number}`)}</h3>}
-        {build.positions.length > 1 && <span>{text(...chosenTogether(build.positions.length))}</span>}
-        {/* The armory's Build page takes the build as it is, to change an item or two. */}
-        <Link className="wiki-build-open" to={href(buildHref(heroCode, buildQueryOf(build)))}>
-          <WikiIcon name="carry" size={14} />
-          {text("Mở trong Build", "Open in Build")}
-        </Link>
-      </div>
-      <dl>
-        <div data-part="items">
-          <dt>{labels.items}</dt>
-          <dd>
-            {build.items.map((item) =>
-              piece("item", item.itemId, false, <span className="wiki-build-order">{item.slot}</span>),
+    <div className="wiki-usual-shelf">
+      <ol className="wiki-usual-items">
+        {usual.items.map((item, at) => (
+          <li key={item.id}>
+            <span className="wiki-usual-first">
+              <Piece kind="item" id={item.id} facts={facts} />
+              <span className="wiki-usual-order" aria-hidden="true">
+                {at + 1}
+              </span>
+              <Share players={item.players} of={usual.players} />
+            </span>
+            {item.instead.length > 0 && (
+              <ul aria-label={text("Hay thay bằng", "Often replaced by")}>
+                {item.instead.map((other) => (
+                  <li key={other.id}>
+                    <Piece kind="item" id={other.id} facts={facts} small />
+                    <Share players={other.players} of={usual.players} />
+                  </li>
+                ))}
+              </ul>
             )}
-          </dd>
-        </div>
-        <div data-part="enchantments">
-          <dt>{labels.enchantments}</dt>
-          <dd>
-            {enchantments.main.map((entry) => piece("enchantment", entry.enchantmentId, true))}
-            <span className="wiki-build-split" aria-hidden="true" />
-            {enchantments.side.map((entry) => piece("enchantment", entry.enchantmentId, true))}
-          </dd>
-        </div>
-        {withArcana && (
-          <div data-part="arcana">
-            <dt>{labels.arcana}</dt>
-            <dd>
-              {build.arcana.length ? (
-                <>
-                  <BuildArcanaRing
-                    build={build}
-                    facts={arcanaFacts}
-                    entities={entities}
-                    index={index}
-                    locale={locale}
-                  />
-                  {build.arcana.map((entry) => piece("arcana", entry.arcanaId, true, undefined, entry.quantity))}
-                </>
-              ) : (
-                <span className="wiki-build-missing">{text("Chưa có bảng ngọc", "No arcana page yet")}</span>
-              )}
-            </dd>
-          </div>
-        )}
-        <div data-part="spell">
-          <dt>{labels.spell}</dt>
-          <dd>
-            {build.spellId && piece("spell", build.spellId, true)}
-            {spell && <span>{referenceTranslation(spell, locale)?.name}</span>}
-          </dd>
-        </div>
-      </dl>
-    </li>
-  )
-}
-
-/** The builds of one tab of the game's recommendations, with where and when they were read. */
-function BuildSourceBlock({
-  heroCode,
-  source,
-  regionCode,
-  entities,
-  index,
-  tones,
-  arcanaFacts,
-}: {
-  heroCode: string
-  source: BuildSource
-  /** The market the builds were read in; left out when the switch above already says it. */
-  regionCode?: string
-  entities: Entities
-  index: EntityIndex
-  tones: Tones
-  arcanaFacts: ArcanaFacts
-}) {
-  const { locale, options } = useWikiContext()
-  const text = useWikiText()
-  const labels = useBuildLabels()
-  const patch = options?.patches.find((item) => item.code === source.patchCode)
-  // A phone starts from the first build, the one the game lists first, a wide page from three; the rest open on request.
-  const limit = usePageLayout() === "compact" ? 1 : 3
-  const [expanded, setExpanded] = useState(false)
-  const shown = expanded ? source.builds : source.builds.slice(0, limit)
-  const withArcana = buildsHaveArcana(source.builds)
-  const hidden = source.builds.length - limit
-
-  return (
-    <div className="wiki-builds-source">
-      <p className="wiki-builds-origin">
-        {/* Where and when, in as few words as tell it; the missing arcana is said where it would stand. */}
-        <MetaFacts
-          facts={[
-            { key: "source", icon: <WikiIcon name="badge" size={14} />, value: source.sourceLabel },
-            regionCode && {
-              key: "server",
-              icon: <WikiIcon name="globe" size={14} />,
-              value: marketName(regionCode, locale),
-            },
-            {
-              key: "captured",
-              icon: <WikiIcon name="season" size={14} />,
-              label: text("Chụp ngày", "Captured"),
-              value: (
-                <LocalTime
-                  value={source.capturedAt}
-                  sourceTimeZone={source.sourceTimeZone}
-                  format={CAPTURE_DAY}
-                  locale={locale}
-                />
-              ),
-            },
-            source.patchCode && {
-              key: "patch",
-              icon: <WikiIcon name="patch" size={14} />,
-              label: text("Bản", "Version"),
-              value: patch ? <PatchName patch={patch} /> : source.patchCode,
-            },
-          ]}
-        />
-      </p>
-      <ol className="wiki-build-list" data-arcana={withArcana || undefined}>
-        {/* The column names when the builds line up as rows; each build still names its own parts for assistive technology. */}
-        <li className="wiki-build-columns" aria-hidden="true">
-          <span />
-          <span>{labels.items}</span>
-          <span>{labels.enchantments}</span>
-          <span>{labels.spell}</span>
-        </li>
-        {shown.map((build, position) => (
-          <BuildRow
-            key={build.contentKey}
-            heroCode={heroCode}
-            build={build}
-            number={source.builds.length > 1 ? position + 1 : undefined}
-            withArcana={withArcana}
-            entities={entities}
-            index={index}
-            tones={tones}
-            arcanaFacts={arcanaFacts}
-          />
+          </li>
         ))}
       </ol>
-      {hidden > 0 && (
-        <button
-          type="button"
-          className="wiki-hero-more"
-          aria-expanded={expanded}
-          onClick={() => setExpanded(!expanded)}
-        >
-          <WikiIcon name="chevron" size={16} />
-          {expanded ? text("Thu gọn", "Show less") : text(`Xem thêm ${hidden} bộ`, `Show ${hidden} more`)}
-        </button>
+      {swaps && (
+        <p className="wiki-usual-instead" aria-hidden="true">
+          {text("Hay thay bằng", "Often replaced by")}
+        </p>
       )}
     </div>
   )
 }
 
+function EnchantmentChoice({ group, of, facts }: { group: EnchantmentGroup; of: number; facts: PieceFacts }) {
+  return (
+    <span className="wiki-usual-group">
+      {group.ids.map((id) => (
+        <Piece key={id} kind="enchantment" id={id} facts={facts} />
+      ))}
+      <Share players={group.players} of={of} />
+    </span>
+  )
+}
+
+function UsualArcana({ usual, facts }: { usual: UsualBuild; facts: PieceFacts }) {
+  const { locale } = useWikiContext()
+  const page = usual.arcana.map((entry) => ({ id: entry.id, count: entry.quantity }))
+  return (
+    <>
+      <ArcanaPagePeek
+        level={arcanaPageLevel(page, facts.arcana.tier)}
+        totals={arcanaPageTotals(page, facts.arcana.stats)}
+        pieces={usual.arcana.map((entry) => {
+          const entity = facts.entities.get(`arcana:${entry.id}`)
+          return {
+            key: entry.id,
+            name: entity ? (referenceTranslation(entity, locale)?.name ?? "") : "",
+            entity,
+            count: entry.quantity,
+            stats: facts.arcana.stats(entry.id),
+          }
+        })}
+        peek={(piece, face) =>
+          piece.entity ? (
+            <EntityReferencePopover
+              entity={piece.entity}
+              locale={locale}
+              context="wiki"
+              index={facts.index}
+              label={piece.name}
+            >
+              <button
+                type="button"
+                className="wiki-usual-piece"
+                data-round
+                aria-label={`${piece.name} ×${piece.count}`}
+              >
+                {face}
+              </button>
+            </EntityReferencePopover>
+          ) : null
+        }
+        locale={locale}
+        className="wiki-usual-ring"
+      />
+      {usual.arcana.map((entry) => (
+        <span key={entry.id} className="wiki-usual-stone">
+          <Piece kind="arcana" id={entry.id} facts={facts} />
+          <span className="wiki-usual-count">×{entry.quantity}</span>
+        </span>
+      ))}
+    </>
+  )
+}
+
+function UsualSpells({ spells, of, facts }: { spells: readonly Choice[]; of: number; facts: PieceFacts }) {
+  const { locale } = useWikiContext()
+  return spells.map((spell) => {
+    const entity = facts.entities.get(`spell:${spell.id}`)
+    return (
+      <span key={spell.id} className="wiki-usual-spell">
+        <Piece kind="spell" id={spell.id} facts={facts} />
+        <span>
+          <span>{entity && referenceTranslation(entity, locale)?.name}</span>
+          <Share players={spell.players} of={of} />
+        </span>
+      </span>
+    )
+  })
+}
+
+function Flag({ code }: { code: string }) {
+  const { locale } = useWikiContext()
+  const flag = countryReferenceFlag(code)
+  const name = marketName(code, locale)
+  return flag ? <img className="wiki-usual-flag" src={flag} alt={name} title={name} /> : <span>{name}</span>
+}
+
+function Part({ name, part, children }: { name: string; part: string; children: ReactNode }) {
+  return (
+    <div data-part={part}>
+      <dt>{name}</dt>
+      <dd>{children}</dd>
+    </div>
+  )
+}
+
 /**
- * The builds the game recommends for this hero, as last captured and confirmed (ADR-026). The section stays away when
- * nothing has been captured for the hero, so most pages are unchanged until captures cover them.
+ * What the top players of every market usually build on the hero (ADR-026), added up instead of listed build by build:
+ * the six usual items and what goes in their place, then the talent, enchantments and arcana, and what one market does
+ * unlike the others. The section stays away while no market has a build of the hero.
  */
 export function HeroBuilds({ heroCode }: { heroCode: string }) {
   const scope = useWikiContext()
-  const { locale } = scope
-  const { reading, sources, markets, market, setMarket } = useHeroBuilds(heroCode)
+  const { locale, href } = scope
+  const text = useWikiText()
+  const { usual, readings } = useUsualBuilds(heroCode)
   const references = useQuery(wikiReferencesQuery(scope))
   const enchantments = useQuery(warehouseCatalogQuery("enchantments", scope))
   const arcana = useQuery(warehouseCatalogQuery("arcana", scope))
   const branchTone = useBranchTone()
-  const settings = references.data
-  const entities = useMemo(
-    () => new Map((settings?.entities ?? []).map((entity) => [`${entity.kind}:${entity.id}`, entity])),
-    [settings],
-  )
-  const index = useMemo(
-    () => createEntityIndex(settings?.entities ?? [], locale, settings?.fallbackLocale ?? "vi-VN"),
-    [settings, locale],
-  )
-  const tones = useMemo(
-    () =>
-      new Map(
+  const [chosen, setWay] = useState<HeroWay | null>(null)
+
+  const facts = useMemo<PieceFacts>(() => {
+    const entities = references.data?.entities ?? []
+    const stones = new Map(
+      (arcana.data ?? []).flatMap((entry) => (entry.kind === "arcana" ? [[entry.id, entry.content] as const] : [])),
+    )
+    return {
+      entities: new Map(entities.map((entity) => [`${entity.kind}:${entity.id}`, entity])),
+      index: createEntityIndex(entities, locale, references.data?.fallbackLocale ?? "vi-VN"),
+      tones: new Map(
         (enchantments.data ?? []).flatMap((entry) => {
           const tone = entry.kind === "enchantments" ? branchTone(entry.content.branchCode) : undefined
           return tone ? [[entry.id, tone] as const] : []
         }),
       ),
-    [enchantments.data, branchTone],
-  )
-  const arcanaFacts = useMemo<ArcanaFacts>(() => {
-    const found = new Map(
-      (arcana.data ?? []).flatMap((entry) => (entry.kind === "arcana" ? [[entry.id, entry.content] as const] : [])),
-    )
-    return { stats: (id) => found.get(id)?.stats ?? undefined, tier: (id) => found.get(id)?.tier }
-  }, [arcana.data])
-  if (!sources.length) return null
+      arcana: { stats: (id) => stones.get(id)?.stats ?? undefined, tier: (id) => stones.get(id)?.tier },
+    }
+  }, [references.data, enchantments.data, arcana.data, branchTone, locale])
 
+  const shown = usual.find((entry) => entry.way === chosen) ?? usual[0]
+  if (!shown) return null
+  const newest = readings
+    .flatMap((reading) => reading.sources)
+    .reduce((best, source) => (source.capturedAt > best.capturedAt ? source : best))
   return (
-    <section className="wiki-builds" aria-labelledby="wiki-hero-builds" aria-busy={reading.isPlaceholderData}>
-      <header className="wiki-hero-section-head" data-choices={markets.length > 1 || undefined}>
+    <section className="wiki-usual" aria-labelledby="wiki-hero-builds">
+      <header className="wiki-hero-section-head" data-choices={usual.length > 1 || undefined}>
         <h2 id="wiki-hero-builds" tabIndex={-1}>
-          {wikiText(locale, "Build đề cử", "Recommended builds")}
-          <small>{sources.reduce((total, source) => total + source.builds.length, 0)}</small>
+          {text("Build thường lên", "Usual build")}
         </h2>
-        <MarketSwitch markets={markets} market={market} onChange={setMarket} />
+        {usual.length > 1 && (
+          <ViewSwitch
+            label={text("Cách chơi", "Way to play")}
+            options={usual.map(({ way }) => ({ value: way, label: text(...WAYS[way]) }))}
+            value={shown.way}
+            onChange={setWay}
+          />
+        )}
       </header>
-      {sources.map((source) => (
-        <BuildSourceBlock
-          key={source.captureId}
-          heroCode={reading.data!.heroCode}
-          source={source}
-          regionCode={markets.length > 1 ? undefined : reading.data!.regionCode}
-          entities={entities}
-          index={index}
-          tones={tones}
-          arcanaFacts={arcanaFacts}
+      <div className="wiki-usual-origin">
+        <MetaFacts
+          facts={[
+            {
+              key: "players",
+              icon: <WikiIcon name="badge" size={14} />,
+              value: text(`${shown.players} người chơi hàng đầu`, `${shown.players} top players`),
+            },
+            {
+              key: "markets",
+              value: (
+                <span className="wiki-usual-flags">
+                  {readings.map((reading) => (
+                    <Flag key={reading.regionCode} code={reading.regionCode} />
+                  ))}
+                </span>
+              ),
+            },
+            {
+              key: "captured",
+              icon: <WikiIcon name="season" size={14} />,
+              label: text("Ghi ngày", "Recorded"),
+              value: (
+                <LocalTime
+                  value={newest.capturedAt}
+                  sourceTimeZone={newest.sourceTimeZone}
+                  format={CAPTURE_DAY}
+                  locale={locale}
+                />
+              ),
+            },
+          ]}
         />
-      ))}
+        {/* The armory's Build page takes the usual build as it is, to change an item or two. */}
+        <Link className="wiki-usual-open" to={href(buildHref(heroCode, buildQueryOf(shown.build)))}>
+          <WikiIcon name="carry" size={14} />
+          {text("Mở trong Build", "Open in Build")}
+        </Link>
+      </div>
+      <UsualItems usual={shown} facts={facts} />
+      <dl className="wiki-usual-parts">
+        <Part name={text(...BUILD_PART_NAMES.enchantments)} part="enchantments">
+          <span className="wiki-usual-branch">
+            {shown.main.map((group) => (
+              <EnchantmentChoice key={group.ids.join()} group={group} of={shown.players} facts={facts} />
+            ))}
+          </span>
+          <span className="wiki-usual-branch">
+            {shown.side.map((group) => (
+              <EnchantmentChoice key={group.ids.join()} group={group} of={shown.players} facts={facts} />
+            ))}
+          </span>
+        </Part>
+        {shown.arcana.length > 0 && (
+          <Part name={text(...BUILD_PART_NAMES.arcana)} part="arcana">
+            <UsualArcana usual={shown} facts={facts} />
+          </Part>
+        )}
+        {shown.spells.length > 0 && (
+          <Part name={text(...BUILD_PART_NAMES.spell)} part="spell">
+            <UsualSpells spells={shown.spells} of={shown.players} facts={facts} />
+          </Part>
+        )}
+      </dl>
+      {shown.markets.length > 0 && (
+        <div className="wiki-usual-markets">
+          <h3>{text("Mỗi nơi chuộng", "What each market prefers")}</h3>
+          <ul>
+            {shown.markets.map((market) => (
+              <li key={market.regionCode}>
+                <Flag code={market.regionCode} />
+                <span className="wiki-usual-market">{marketName(market.regionCode, locale)}</span>
+                {market.items.map((item) => (
+                  <Piece key={item.id} kind="item" id={item.id} facts={facts} small />
+                ))}
+                {market.spells.map((spell) => (
+                  <Piece key={spell.id} kind="spell" id={spell.id} facts={facts} small />
+                ))}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   )
 }
