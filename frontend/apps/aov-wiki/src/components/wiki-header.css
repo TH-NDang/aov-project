@@ -62,12 +62,16 @@
   background: color-mix(in srgb, var(--aov-wiki-bar) 72%, transparent);
 }
 
+/* A place that needs a smaller flag, such as a card's caption, sets its width; the height follows. One over a picture asks for
+   an edge, or the white half of a flag is lost on a light one. */
 .wiki-preference-flag {
   display: block;
-  width: 20px;
-  height: 14px;
+  width: var(--wiki-flag-width, 20px);
+  height: auto;
+  aspect-ratio: 10 / 7;
   flex-shrink: 0;
   border-radius: 2px;
+  box-shadow: var(--wiki-flag-edge, none);
   object-fit: cover;
 }
 /* The two languages as one control in the phone's settings: a sunken track, the current one raised on it. */

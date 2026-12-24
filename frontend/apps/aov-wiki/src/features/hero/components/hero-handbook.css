@@ -198,7 +198,7 @@
   font: 700 2.5rem/2.75rem var(--wiki-font-display);
   letter-spacing: -0.02em;
 }
-.wiki-hero-stage-info .wiki-hero-role-extras > span {
+.wiki-hero-stage-info .wiki-hero-role-extras > :is(span, button) {
   background: color-mix(in srgb, var(--aov-surface) 88%, transparent);
   color: var(--aov-text);
 }

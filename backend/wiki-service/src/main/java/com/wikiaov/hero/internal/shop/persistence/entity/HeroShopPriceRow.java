@@ -17,6 +17,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 /** What the shop asked for a hero from {@code capturedOn} until the next row. */
 @Entity
@@ -41,6 +42,8 @@ public class HeroShopPriceRow extends AssignedIdentifierEntity<HeroShopPriceRow.
     private Integer voucherPrice;
     private boolean needsReview;
     private String note;
+    /** The page the step was read from, when it has one; a step read in the game itself has none. */
+    private @Nullable String sourceUrl;
     private Instant updatedAt;
 
     public HeroShopPriceRow(UUID heroId, String regionCode, LocalDate capturedOn) {

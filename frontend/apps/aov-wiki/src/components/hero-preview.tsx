@@ -8,8 +8,9 @@ import { useWikiContext, wikiText } from "../context/wiki-context"
 import type { HeroListItem } from "../lib/hero-api"
 import { HERO_DIFFICULTIES, HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../lib/hero-classifications"
 import { DIFFICULTY_WORDS, difficultyBand, difficultyLevel } from "@aov/ui/lib/hero-difficulty"
-import { heroPriceIn, type HeroPrice, type HeroStanding } from "../lib/hero-order"
+import { heroPriceIn, unsoldState, type HeroPrice, type HeroStanding } from "../lib/hero-order"
 import type { Release } from "../lib/skin-release"
+import { unsoldWords } from "./price-words"
 import { releaseDateName } from "./release-names"
 import "./hero-preview.css"
 
@@ -136,15 +137,12 @@ export function HeroPreview({
 function PreviewPrice({ price, locale }: { price?: HeroPrice; locale: string }) {
   if (!price) return null
   const label = <dt>{wikiText(locale, "Giá", "Price")}</dt>
-  if (price.availability === "NOT_OPEN" || price.availability === "COMING_SOON")
+  const unsold = unsoldState(price)
+  if (unsold)
     return (
       <div>
         {label}
-        <dd className="wiki-hero-preview-price-state">
-          {price.availability === "NOT_OPEN"
-            ? wikiText(locale, "Chưa mở bán", "Not on sale")
-            : wikiText(locale, "Sắp ra mắt", "Coming soon")}
-        </dd>
+        <dd className="wiki-hero-preview-price-state">{unsoldWords((vi, en) => wikiText(locale, vi, en))[unsold]}</dd>
       </div>
     )
   const amounts = (["gold", "voucher"] as const)

@@ -190,7 +190,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   `GET /hero-prices`, giá hôm nay của thị trường). Tướng chưa có dữ liệu xếp cuối, trong ô "Chưa có".
 - Xếp theo giá (`sort=gold`, `sort=voucher`): rẻ trước, mỗi mức giá mở bằng một ô mục lục có hình đồng vàng hay thẻ quân
   huy của game (`GameCurrencyIcon`) trên số tiền; cùng mức thì xếp theo tiền còn lại rồi theo tên. Sau đó là ô "Chưa mở
-  bán", "Sắp ra mắt" và cuối cùng "Chưa có giá". Trong lúc xếp theo giá, dòng vai trò của thẻ tướng thành dòng giá
+  bán", "Sắp ra mắt", "Chưa ra mắt" và cuối cùng "Chưa có giá". Trong lúc xếp theo giá, dòng vai trò của thẻ tướng thành dòng giá
   (tiền đang xếp đứng trước), vì điện thoại không có khung xem nhanh; thẻ hẹp chỉ còn tên và giá, hai số tự xuống dòng
   khi thẻ quá hẹp. Tên xếp và nhóm theo tên đang hiển thị, không theo mã: bỏ dấu, Đ tính như D, so sánh theo ngôn ngữ đang
   chọn, nên Triệu Vân nằm ở T.
@@ -268,7 +268,11 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - Ảnh gốc của tướng được lưu dưới trang phục “Mặc định” không xuất hiện trong danh mục này. Backend loại trước khi tính số kết quả, bộ lọc và phân trang; các ảnh đó vẫn dùng trong trang Tướng.
 - Trang không có ô tìm riêng: một trang phục tìm bằng ô tìm chung trên header, chọn kết quả thì trang này mở với tướng
   của nó và mở luôn trình xem trang phục đó (trạng thái `openSkin` trong lịch sử).
-- Wide: tướng, bậc, cách sở hữu và sắp xếp nằm trên một thanh công cụ dính dưới header, chỉ có nền khi nội dung cuộn
+- Khu vực (ADR-072): trang phục thị trường đang đọc chưa từng có vẫn nằm trong thư viện. Thẻ ghi "Chưa có ở VN" dưới tên và
+  mang cờ các nơi đã có ở góc trên phải; trang tướng ghi cờ và "Chưa có ở Việt Nam" dưới tên trang phục; trình xem có hai
+  dòng "Có ở" và "Chưa có ở" với cờ và tên. "Chỉ có ở Việt Nam" chỉ hiện khi mọi nơi khác đã xác nhận là chưa có
+  (`src/lib/skin-markets.ts`). Nơi chưa ai kiểm tra không được nhắc tới. Bộ lọc Khu vực chỉ hiện khi có trang phục mang nhãn.
+- Wide: tướng, bậc, cách sở hữu, khu vực và sắp xếp nằm trên một thanh công cụ dính dưới header, chỉ có nền khi nội dung cuộn
   dưới nó; lựa chọn dài được rút gọn, nên không có gì xuống dòng. Nút Tướng mang icon mũ của mục Tướng ở thanh
   bên (`hero`), nút Bậc mang icon cấp hiệu của mục "Bậc trang phục" trong Admin (`skinTier`, Game Icons `rank-3`), để cùng
   một nghĩa chỉ có một hình. Bộ lọc đang chọn hiện ảnh và tên với viền
@@ -276,7 +280,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   khác theo tên (`orderTierOptions` trong `skin-groups.ts`).
 - Compact: thanh lọc chung ghim dưới header (`WikiFilterBar`) với bốn ô Tướng, Bậc, Sở hữu, Xếp theo và ô ✕ khi đang
   lọc. Ô Tướng mở danh sách chọn tướng; Bậc, Sở hữu, Xếp theo mở bảng trượt của riêng nhóm đó, chọn là áp dụng và
-  đóng. Ô có lựa chọn tô màu nhấn và hiện hình, tên của lựa chọn. Kiểu xếp có mục thì dải chữ cái hoặc dải bậc nằm
+  đóng. Khu vực là nhóm thứ hai trong bảng Sở hữu, vì hàng không đủ chỗ cho ô thứ năm. Ô có lựa chọn tô màu nhấn và hiện hình, tên của lựa chọn. Kiểu xếp có mục thì dải chữ cái hoặc dải bậc nằm
   ngay dưới, ghim cùng thanh. Khi thanh ghim, header thay "Trang phục" bằng "Tất cả trang phục" hay "Kết quả" kèm số.
 - Danh sách chọn tướng của bộ lọc (`HeroFilter` trong `skin-filters.tsx`, dùng chung `HeroQuickSwitch`) liệt kê mọi
   tướng, kể cả tướng chưa có trang phục (số 0 nhạt ở chân ảnh). Hàng "Xếp theo: Tên A–Z / Nhiều trang phục" ở đầu danh
@@ -296,7 +300,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   đang tải là một ô yên tĩnh có tên; trang phục không có ảnh hiện mặt tướng mờ (hoặc chữ cái đầu); thiếu portrait thì
   hiện một phần ảnh ngang thay vì phóng to ảnh head. Trang phục không có nhãn hoặc thiếu icon không được tự gán bậc minh
   họa. Skeleton dùng cùng lưới hoặc hàng, thanh công cụ và đầu trang như trang đã tải.
-- Lọc tướng, bậc, cách sở hữu và cách xếp lưu trong query `hero`, `tier`, `obtain` và `sort`; địa chỉ cũ có `rarity`,
+- Lọc tướng, bậc, cách sở hữu, khu vực và cách xếp lưu trong query `hero`, `tier`, `obtain`, `market` (`not-here`,
+  `only-here`) và `sort`; địa chỉ cũ có `rarity`,
   `heroSort`, `skinSort` được đổi sang cách mới, địa chỉ cũ có `q` mở ô tìm chung với từ khóa đó. TanStack Query giữ cache mới 60 giây và hủy request không còn dùng.
 - Trên danh sách có hàng **Mới ra mắt** (`skin-releases.tsx`, `recentSkins`): trang phục của các tháng gần nhất có
   trang phục mới, mới trước, ít nhất 6 và nhiều nhất 16; mỗi trang phục là ảnh với chip tháng ("11/2026") ở chân ảnh,
@@ -657,7 +662,7 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Màn đầu trên wide cao khoảng 430px: ảnh tướng rõ gần hết bề ngang, chỉ mờ vào nền ở mép trái và mép dưới; chữ dài không
   đặt trên ảnh. Ở chân ảnh bên trái là liên kết về danh sách (giữ bộ lọc), ảnh nhỏ của tướng (cũng là nút đổi tướng nhanh),
   tên tướng với danh hiệu nhỏ ngay dưới, nút chuyển dạng khi tướng có nhiều dạng, một dòng vai trò và vị trí (dấu và chữ,
-  không khung, các nhóm ngăn bằng đường mảnh) và giá trên cùng dòng, rồi bốn điểm đánh giá trên một hàng không có nền. Trên ảnh, ở góc dưới
+  không khung, các nhóm ngăn bằng đường mảnh) và giá, rồi bốn điểm đánh giá trên một hàng không có nền. Trên ảnh, ở góc dưới
   bên phải, là thẻ **Tâm điểm tướng** (chủ dự án chọn, 06/12/2026): ảnh của video Tâm điểm tướng mới nhất có dấu phát,
   bấm là phát ngay tại trang; dưới ảnh là tên và dòng `N video` đưa xuống phần Video. Khi khung ảnh hẹp (600–960px) thẻ
   lên góc trên bên phải, để không đè tên tướng; trên compact thẻ nhỏ (136px) đứng bên phải ngay trên tên,
@@ -665,6 +670,10 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   (ADR-047, 22/12/2026); không còn video Tâm điểm nào thì không có thẻ. Ảnh dọc
   `PORTRAIT` đứng ở mép phải cột trang thay vì bị kéo giãn. Trên compact ảnh nằm trên cùng dưới header trong suốt, cao
   khoảng 60% màn hình (380–520px) để thấy rõ tướng, tên và các chip ở chân ảnh, nút nguồn ảnh lên góc trên.
+- Giá (`HeroPriceTag` trong `src/components/hero-shop.tsx`, ADR-072) là giá ở thị trường đang đọc. Khi có giá của thị trường
+  khác thì chip ghi cờ và "Giá ở Việt Nam", có mũi tên; rê chuột, bấm hoặc chạm mở thẻ "Giá theo khu vực" gồm bốn dòng cờ,
+  tên, vàng, quân huy, thị trường đang đọc đứng đầu và sáng hơn. Nơi chưa có giá ghi "Chưa có giá", không lấy giá nơi khác.
+  Chưa có giá nơi nào khác thì chip chỉ là hai con số như trước.
 - Hiển thị ảnh nền `SPLASH` độ phân giải cao; chỉ dùng `PORTRAIT` dự phòng nếu thiếu hoặc lỗi ảnh nền. Không có nút chuyển loại ảnh và không phóng `HEAD` thành ảnh lớn. Nếu cả hai ảnh lớn đều không dùng được, giao diện hiển thị trạng thái thiếu ảnh.
 - Ảnh nhỏ cạnh tên dùng `HEAD` (64px trên wide, 48px trên compact). Thiếu hoặc lỗi ảnh thì dùng chân dung dự phòng, sau
   đó là chữ cái đầu của tên. Tên dài được xuống dòng, không đẩy nút ra ngoài màn hình.

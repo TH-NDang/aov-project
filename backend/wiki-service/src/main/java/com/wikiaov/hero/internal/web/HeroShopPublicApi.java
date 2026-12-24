@@ -12,7 +12,7 @@ import java.util.UUID;
 
 @Tag(name = "hero")
 public interface HeroShopPublicApi {
-    @Operation(operationId = "heroShopPublicApi_read", summary = "Read a hero's shop facts", description = "The hero's price and how each skin is obtained in a market on a given day, today by default. Entries still waiting for review are left out.", responses = {
+    @Operation(operationId = "heroShopPublicApi_read", summary = "Read a hero's shop facts", description = "The hero's price and how each skin is obtained in a market on a given day, today by default. otherMarkets gives the hero's price elsewhere on that day; it never stands in for a missing price here. Entries still waiting for review are left out.", responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     HeroShopView read(@Parameter(description = "Hero identifier.") UUID heroId,

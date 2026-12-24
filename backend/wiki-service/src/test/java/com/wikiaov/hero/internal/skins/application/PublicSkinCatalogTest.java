@@ -22,6 +22,7 @@ import com.wikiaov.hero.internal.history.domain.HeroHistoryDatePrecision;
 import com.wikiaov.hero.internal.release.application.HeroReleaseView;
 import com.wikiaov.hero.internal.release.application.HeroReleases;
 import com.wikiaov.hero.internal.shop.application.HeroShop;
+import com.wikiaov.hero.internal.shop.application.SkinMarkets;
 import com.wikiaov.hero.internal.shop.domain.SkinAcquisitionMethod;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.BadgeText;
@@ -62,8 +63,9 @@ class PublicSkinCatalogTest {
     private final HeroPatchHistory history = mock(HeroPatchHistory.class);
     private final HeroShop shop = mock(HeroShop.class);
     private final HeroReleases releases = mock(HeroReleases.class);
+    private final SkinMarkets markets = mock(SkinMarkets.class);
     private final PublicSkinCatalog catalog = new PublicSkinCatalog(repository, media, Clock.fixed(now, ZoneOffset.UTC),
-            forms, new HeroReadMoments(contexts, history), shop, releases);
+            forms, new HeroReadMoments(contexts, history), shop, releases, markets);
 
     @BeforeEach
     void resolveContext() {
@@ -357,7 +359,7 @@ class PublicSkinCatalogTest {
                         new HeroSearchIndexView.Picture(asset(later.getPortraitId()).currentVersion().url(), null)));
         assertThat(result.groups()).extracting(PublicSkinCatalogView.Group::code)
                 .containsExactly("rank-a", "theme-thuong-hang");
-        verifyNoInteractions(shop, releases);
+        verifyNoInteractions(shop, releases, markets);
     }
 
     private Candidate candidate(String code, UUID skinsId, UUID variantId, long sequence) {
@@ -393,7 +395,7 @@ class PublicSkinCatalogTest {
     }
 
     private static HeroShopView.SkinAcquisition step(String skinKey, SkinAcquisitionMethod method, Integer price) {
-        return new HeroShopView.SkinAcquisition(skinKey, method, price, null, null, null, null);
+        return new HeroShopView.SkinAcquisition(skinKey, method, price, null, null, null, null, null);
     }
 
     private Head head(UUID bindingsId, UUID id) {
