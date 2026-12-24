@@ -136,8 +136,7 @@ export function useScene({
   const isOff = useMemo(() => {
     const kept = new Set(callouts.map(({ ref }) => ref))
     return (marker: Marker) => {
-      const layer = layerOf(marker)
-      const off = !!layer && hidden.has(layer) && !kept.has(marker.ref)
+      const off = hidden.has(layerOf(marker)) && !kept.has(marker.ref)
       const its = !!chosen && (marker.forms ?? [marker.object]).includes(chosen)
       const patrol = "patrol" in marker ? (marker as Standing).patrol : null
       if (!patrol) return off && !its

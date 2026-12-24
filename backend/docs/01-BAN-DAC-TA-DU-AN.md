@@ -2736,10 +2736,10 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   quái to theo quy tắc hang ở trên, lính theo mô phỏng, còn công trình và bụi cỏ luôn hiện. Mắt tinh linh (`glyph` `EYE`) của một phe
   hiện khi trụ ngoài đường giữa của phe đó đã vỡ. Vật thể đang mở hoặc được mốc giờ nhắc tới thì luôn hiện. Bật thì không hang nào
   trống và quái có `patrol` cũng đứng trên đường đi tuần ở mọi giờ, mang tên “Boss đi tuần”; đường đó vẽ mờ khi chưa tới `seconds`.
-- Bộ lọc bật tắt (24/12/2026): Wiki xếp những gì hiện trên bản đồ thành bốn nhóm: “Địa hình” (đường; khu vực), “Quái to” (mỗi quái một mục theo giờ ra, kèm
-  “Boss ngẫu nhiên” và “Boss đi tuần”), “Lính và công trình” (lính; cả ba tầng trụ; nhà chính cùng tế đàn), “Quái rừng”. Mỗi mục có
+- Bộ lọc bật tắt (24/12/2026): Wiki xếp những gì hiện trên bản đồ thành bốn nhóm: “Địa hình” (đường; khu vực; bụi cỏ), “Quái to” (mỗi quái một mục theo giờ ra, kèm
+  “Boss ngẫu nhiên” và “Boss đi tuần”), “Lính và công trình” (lính; cả ba tầng trụ; nhà chính cùng tế đàn; gói máu; mắt tinh linh), “Quái rừng”. Mỗi mục có
   số vị trí đang hiện, hoặc giờ ra khi chưa tới. Tắt một mục thì biểu tượng, hình 3D và đường đi tuần của nó cùng biến mất; vật thể
-  đang mở hoặc được mốc giờ nhắc tới vẫn hiện. Cơ chế (`MECHANIC`) luôn nằm trên bản đồ và không có mục riêng. Dưới
+  đang mở hoặc được mốc giờ nhắc tới vẫn hiện. Vật thể cơ chế (`MECHANIC`) mỗi loại một mục, không có nhóm riêng. Dưới
   bản đồ không có danh sách: mọi vật thể, kể cả lính đang đi, đọc bằng cách bấm vào nó trên bản đồ. Lúc hiện đủ mọi thứ, tắt con quái đang chiếm một hang thì hang đó hiện con kế tiếp.
 - Mô phỏng lính (23/12/2026): lính của hai phe đi dọc `path` của mỗi đường. Giờ ra đợt đầu và nhịp ra lấy từ
   `linh-can-chien` và `no-cong-thanh`; trụ của một đường là các vật thể `glyph` `TOWER` đứng cạnh `path` của nó. Phá một trụ là phá luôn

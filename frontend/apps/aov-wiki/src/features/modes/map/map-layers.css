@@ -253,7 +253,7 @@
   }
 }
 /* A low window gets lower rows before the list has to scroll. */
-@media (min-width: 900px) and (max-height: 899.98px) {
+@media (min-width: 900px) and (max-height: 1019.98px) {
   .wiki-map-layers h3 button,
   .wiki-map-layers .wiki-map-layers-eye {
     height: 28px;

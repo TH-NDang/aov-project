@@ -57,12 +57,8 @@ export interface LayerGroup {
   layers: Layer[]
 }
 
-/**
- * The layer a marker belongs to, or null for one that is always there: the small mechanics are part of the ground. All
- * towers are one layer, and the altar beside a base goes with the base.
- */
-export function layerOf({ object, ...marker }: Pick<Marker, "object"> & { patrol?: unknown }): string | null {
-  if (object.category === "MECHANIC") return null
+/** The layer a marker belongs to: all towers are one, and the altar beside a base goes with the base. */
+export function layerOf({ object, ...marker }: Pick<Marker, "object"> & { patrol?: unknown }): string {
   if (object.category === "MINION") return SOLDIERS
   if (object.glyph === "TOWER") return TOWERS
   if (object.category === "STRUCTURE") return "bases"
@@ -95,6 +91,9 @@ export function layerGroups(content: MapContent): LayerGroup[] {
       return [inPit, { key, name: PATROL_BOSS, object, mark: "patrol", seconds: patrol.seconds }]
     })
 
+  /** Too few for a group of their own: the bushes go with the ground, heal packs and eyes with what stands on it. */
+  const mechanics = of("MECHANIC")
+  const isBush = ({ glyph }: MapObject) => glyph === "BUSH"
   const soldier = of("MINION")[0]
   const structures = of("STRUCTURE")
   const tower = structures.filter(({ glyph }) => glyph === "TOWER").at(-1)
@@ -103,6 +102,7 @@ export function layerGroups(content: MapContent): LayerGroup[] {
     soldier && { ...plain(soldier), key: SOLDIERS, name: CATEGORY_NAMES.MINION },
     tower && { ...plain(tower), key: TOWERS, name: ["Trụ", "Towers"] as const },
     base && { ...plain(base), key: "bases" },
+    ...mechanics.filter((object) => !isBush(object)).map(plain),
   ].filter((layer) => !!layer)
 
   const drawn = (key: string, name: Named, mark: Layer["mark"]): Layer => ({
@@ -115,6 +115,7 @@ export function layerGroups(content: MapContent): LayerGroup[] {
   const ground = [
     content.lanes.length > 0 && drawn(LANES, ["Đường", "Lanes"], "lanes"),
     content.areas.length > 0 && drawn(AREAS, ["Khu vực", "Areas"], "areas"),
+    ...mechanics.filter(isBush).map(plain),
   ].filter((layer) => !!layer)
 
   return [
@@ -140,8 +141,9 @@ export function countLayers(
     [AREAS, areas.length],
   ])
   for (const marker of markers) {
-    const key = marker.object.glyph === "ALTAR" ? null : layerOf(marker)
-    if (key) counts.set(key, (counts.get(key) ?? 0) + 1)
+    if (marker.object.glyph === "ALTAR") continue
+    const key = layerOf(marker)
+    counts.set(key, (counts.get(key) ?? 0) + 1)
   }
   return counts
 }

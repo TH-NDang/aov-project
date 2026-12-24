@@ -39,7 +39,8 @@ const content = {
     object("boss", "EPIC", { positions: [{ key: "pit", x: 30, y: 30 }], patrol, ...at(900) }),
     object("kong", "EPIC", { family: "boss", positions: [], ...at(900) }),
     object("dragon", "EPIC", { positions: [{ x: 70, y: 70 }], ...at(120) }),
-    object("heal", "MECHANIC", { positions: [{ x: 80, y: 10 }] }),
+    object("heal", "MECHANIC", { glyph: "HEAL", positions: [{ x: 80, y: 10 }] }),
+    object("bush", "MECHANIC", { glyph: "BUSH", positions: [{ x: 40, y: 40 }] }),
   ],
   areas: [],
   lanes: [],
@@ -49,7 +50,7 @@ const every = markers(content, new Set<Category>(["STRUCTURE", "MINION", "MONSTE
 const giants = standingAt(content, 1200)
 
 test("the big monsters are listed as the match brings them, the one on patrol last", () => {
-  const [epics] = layerGroups(content)
+  const epics = layerGroups(content).find(({ key }) => key === "epics")
   assert.deepEqual(
     epics!.layers.map(({ key, mark, seconds }) => [key, mark, seconds]),
     [
@@ -64,7 +65,7 @@ test("soldiers, all towers and the bases are one layer each", () => {
   const field = layerGroups(content).find(({ key }) => key === "field")
   assert.deepEqual(
     field!.layers.map(({ key }) => key),
-    [SOLDIERS, "towers", "bases"],
+    [SOLDIERS, "towers", "bases", "heal"],
   )
 })
 
@@ -72,12 +73,16 @@ test("a map without monsters of the jungle has no group for them", () => {
   const without = { ...content, objects: content.objects.filter(({ category }) => category !== "MONSTER") }
   assert.deepEqual(
     layerGroups(without).map(({ key }) => key),
-    ["epics", "field"],
+    ["ground", "epics", "field"],
   )
 })
 
-test("the small mechanics belong to no layer, so nothing turns them off", () => {
-  assert.equal(layerOf(every.find((marker) => marker.object.code === "heal")!), null)
+test("each small mechanic is a layer of its own, so the heal packs can be turned off", () => {
+  const groups = layerGroups(content)
+  const keys = (group: string) => groups.find(({ key }) => key === group)!.layers.map(({ key }) => key)
+  assert.ok(keys("field").includes("heal"))
+  assert.deepEqual(keys("ground"), ["bush"])
+  assert.equal(layerOf(every.find((marker) => marker.object.code === "heal")!), "heal")
 })
 
 test("towers are counted together, and an altar is not counted as a base", () => {
@@ -111,7 +116,7 @@ const drawn = {
 test("the lanes and the areas come first in the list", () => {
   assert.deepEqual(
     layerGroups(drawn)[0]!.layers.map(({ key }) => key),
-    [LANES, AREAS],
+    [LANES, AREAS, "bush"],
   )
 })
 

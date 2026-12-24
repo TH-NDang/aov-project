@@ -9,8 +9,9 @@ import { ObjectIcon } from "./map-marker"
 import { SOLDIERS, type Layer, type LayerGroup } from "./map-layer-model"
 import "./map-layers.css"
 
-/** The group that waits closed where the list would be taller than the board. */
+/** The groups that wait closed where the list would be taller than the board: the longest, then the ground as well. */
 const LONGEST = "monsters"
+const GROUND = "ground"
 
 /** The panel's own id, for the button that opens it. */
 export const LAYERS_ID = "wiki-map-layers"
@@ -40,7 +41,8 @@ export function MapLayers({
 }) {
   const text = useWikiText()
   const compact = usePageLayout() === "compact"
-  const low = useMediaQuery("(max-height: 899.98px)")
+  const short = useMediaQuery("(max-height: 899.98px), (max-width: 1199.98px)")
+  const shortest = useMediaQuery("(min-width: 900px) and (max-width: 1199.98px) and (max-height: 799.98px)")
   /** The groups the reader has folded or opened by hand. */
   const [folded, setFolded] = useState<ReadonlyMap<string, boolean>>(new Map())
   const every = groups.flatMap(({ layers }) => layers.map(({ key }) => key))
@@ -61,7 +63,7 @@ export function MapLayers({
         {groups.map(({ key, name, layers }) => {
           const keys = layers.map((layer) => layer.key)
           const some = keys.some((each) => !hidden.has(each))
-          const shut = folded.get(key) ?? (key === LONGEST && (low || compact))
+          const shut = folded.get(key) ?? ((key === LONGEST && (short || compact)) || (key === GROUND && shortest))
           const title = text(...name)
           return (
             <section key={key} aria-label={title}>
