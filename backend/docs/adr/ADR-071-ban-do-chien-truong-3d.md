@@ -49,7 +49,7 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   lính mới có nên năm vai mở ra không giống nhau. Lính của bên đẩy đi tiếp và gặp đợt sau của địch, xa nhất là tới trụ địch còn đứng
   hoặc tới nhà, nên mất thêm trụ là chỗ gặp nhau lùi thêm. Đoạn đường hai phe có thể gặp nhau được tô sáng.
 - **Mỗi đường một tốc độ lính** (24/12/2026). Chủ dự án nhớ rằng có bên lính đi nhanh hơn, nên khi chỉ còn trụ trong thì bên đó giao
-  trong trụ, bên chậm giao ngoài trụ. Đo từng đợt lính trên bản đồ nhỏ của bốn trận thao trường: hai phe đi như nhau (trung bình
+  trong trụ, bên chậm giao ngoài trụ. Đo từng đợt lính trên bản đồ nhỏ của năm trận thao trường: hai phe đi như nhau (trung bình
   lệch dưới 0,2 giây), nhưng lính đường giữa tới giữa đường sớm hơn đường biên 0,6 tới 0,7 giây và từ phút 12 sớm hơn 2 giây. Trước đó
   cả ba đường dùng chung số trung bình của hai ván AIC 2026. Với tốc độ mới, khi chỉ còn trụ trong thì từ phút 12 đường giữa giao
   trong trụ, còn hai đường biên giao trước trụ cho tới phút 15. Chỗ giao này là số tính từ tốc độ và nhịp ra lính, chưa quay được trận
