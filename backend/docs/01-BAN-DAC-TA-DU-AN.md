@@ -2768,8 +2768,8 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   Vai có đường lính đứng ở điểm trên `path` gần `positions` đầu tiên nhất. Vai `JUNGLE` và `SUPPORT` đứng ở từng điểm của
   `positions`, `path` của chúng không dùng tới vì đường được tìm vòng qua `WALL` và trụ. Có từ hai điểm thì đó là các chỗ người chơi
   chọn: viền nét đứt, thẻ có hàng “Chọn 1 chỗ” ghi phía Caesar hay phía Rồng, và chỗ chưa chọn vẫn hiện bằng nét đứt.
-- Tầm nhìn (24/12/2026, ADR-079): người đọc xem phe xanh, phe đỏ hoặc cả hai thấy gì. Tướng thấy trong bán kính 12,2 đơn vị, lính 12, trụ
-  còn đứng 9,1, nhà chính 32; vách đá không chắn. Phần không thấy thì tối, lính địch ở đó ẩn đi. Bụi cỏ (`terrain` loại `BUSH`) không có
+- Tầm nhìn (24/12/2026, ADR-079): người đọc xem phe xanh, phe đỏ hoặc cả hai thấy gì. Tướng thấy trong bán kính 12 đơn vị, lính 11,8, trụ
+  còn đứng 9, nhà chính 33,7 (đo 25/12/2026); vách đá không chắn. Phần không thấy thì tối, lính địch ở đó ẩn đi. Bụi cỏ (`terrain` loại `BUSH`) không có
   ai của phe đang xem bên trong thì người địch trong bụi không bị thấy. Mỗi phe cắm được tối đa 5 mắt ở chỗ bất kỳ ngoài vách đá (bấm vào vách
   thì mắt sang chỗ trống gần nhất), mắt nhìn xa bằng một tướng và gán tướng sau cũng được; kèm một ghi chú tối đa 280 ký tự. Thế đứng
   nằm trong địa chỉ trang: `sight` là phe đang xem (`blue`, `red` hoặc `both`), `blue` và `red` là các mắt dạng `mã tướng*x*y` nối bằng `*`
