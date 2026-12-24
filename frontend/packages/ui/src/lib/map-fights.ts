@@ -27,8 +27,7 @@ export interface LaneFight {
   shot: boolean
 }
 
-/** How near two sides are when they fight, and how far apart two fights are that a reader tells from each other. */
-const CONTACT = 4.2
+/** How far apart two fights are that a reader tells from each other, in percent of the map. */
 const APART = 8
 /** How long a lane is watched, in seconds, for two waves from any time of the match on, and how often. */
 const WATCHED = 66
@@ -71,8 +70,8 @@ export function fightsAt(field: Battlefield, seconds: number): LaneFight[] {
     let march = marchTo(alone, start)
     for (let time = start; time <= start + WATCHED; time += LOOK) {
       march = marchTo(alone, time, march)
-      const { BLUE: blue, RED: red, shot: hit } = foremost(march, lane)
-      if (blue != null && red != null && red - blue < CONTACT) seen.push((blue + red) / 2)
+      const { BLUE: blue, RED: red, fight, shot: hit } = foremost(march, lane)
+      if (fight && blue != null && red != null) seen.push((blue + red) / 2)
       const first = ahead === "RED" ? red : blue
       if (ahead && first != null) reached.push(first)
       if (ahead && hit[ahead]) shot = true
