@@ -593,7 +593,8 @@ Giải đã kết thúc được nhập từ nguồn ngoài (Liquipedia, kho ph�
 chúng ghi nhận, không suy diễn số liệu:
 
 - Hạng giải thêm `D`; loại giải thêm `SHOWMATCH` và `OTHER`. Hạng S, A, B, C, D theo tiêu chí của trang (ADR-076), không
-  chép tier của Liquipedia: hạng của nguồn chỉ là giá trị lúc nhập, V057 và V059 đã xếp lại.
+  chép tier của Liquipedia: hạng của nguồn chỉ là giá trị lúc nhập, V057 đã xếp lại. Từ khi giải bắt đầu, hạng tự tính theo
+  điểm (xem "Hạng giải tự tính").
 - Giải có `placements` (hạng dạng chữ vì có thể đồng hạng "5-8", đội, tiền thưởng USD và nội tệ, trận cuối),
   `awards` (giải cá nhân, người nhận, đội), `links` (nhãn, URL) và `localCurrency`. Tên trong các dòng này vẫn đọc
   được khi chưa có bản ghi liên kết. Từ 19/11/2026, `teamId`/`playerId` của các dòng này không còn là tham chiếu mềm:
@@ -653,7 +654,7 @@ Xếp theo nhóm, trong nhóm theo khoảng cách tới hôm nay:
 | 2. Còn lại có ngày | Đã kết thúc, hoặc bắt đầu sau hơn 30 ngày  | Gần hôm nay trước, tính cả hai phía |
 | 3. Không có ngày   | Không có ngày và không có năm              | Theo tên                            |
 
-Giải ở xa trong tương lai nằm xen giữa các giải đã qua cách hôm nay chừng ấy ngày, nên không chen lên đầu mà cũng không bị đẩy xuống cuối. Ngày quyết định, trạng thái chỉ dùng khi: giải ghi FINISHED thì không còn là đang diễn ra dù ngày chưa hết; giải không có ngày thì ONGOING vào nhóm 0, UPCOMING hoặc ANNOUNCED vào nhóm 1; giải ONGOING chỉ có ngày bắt đầu vẫn ở nhóm 0. Giải chỉ có năm thuộc nhóm 2, tính từ đầu đến cuối năm đó.
+Giải ở xa trong tương lai nằm xen giữa các giải đã qua cách hôm nay chừng ấy ngày, nên không chen lên đầu mà cũng không bị đẩy xuống cuối. Ngày quyết định, trạng thái chỉ dùng khi: giải ghi FINISHED hoặc CANCELLED thì không còn là đang diễn ra dù ngày chưa hết; giải không có ngày thì ONGOING vào nhóm 0, UPCOMING hoặc ANNOUNCED vào nhóm 1; giải ONGOING chỉ có ngày bắt đầu vẫn ở nhóm 0. Giải chỉ có năm thuộc nhóm 2, tính từ đầu đến cuối năm đó.
 
 Các mùa của một tổ chức hoặc hệ thống giải (`/admin/competitions`) dùng cùng thứ tự này.
 
@@ -1730,7 +1731,7 @@ Một giải chia thành các phần theo bước của không gian giải:
 
 | Phần                      | Gồm                                                                                                                                                                                                       | Đánh dấu ở                             |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `INFO`                    | Tên, khu vực, năm, ngày, nguồn, ghi chú, logo, hạng, thể loại, hình thức, tiền tệ, giải chính, tổ sản xuất; trong kế hoạch: hệ thống giải, đơn vị tổ chức, múi giờ, giải thưởng, nguồn, ghi chú, địa điểm | Tổng quan, thẻ "Thông tin giải"        |
+| `INFO`                    | Tên, khu vực, năm, ngày, nguồn, ghi chú, logo, hạng ghim, thể loại, hình thức, tiền tệ, giải chính, tổ sản xuất; trong kế hoạch: hệ thống giải, đơn vị tổ chức, múi giờ, giải thưởng, nguồn, ghi chú, địa điểm | Tổng quan, thẻ "Thông tin giải"        |
 | `TEAM:<id đội>`           | Dòng tham dự (hạt giống, trạng thái, ghi chú), mọi dòng đội hình của đội ở giải, nhân sự của đội                                                                                                          | Đội & đội hình, dòng của đội           |
 | `FORMAT`                  | Các giai đoạn và hạt giống playoff                                                                                                                                                                        | Thể thức                               |
 | `SCHEDULE:<mã giai đoạn>` | Các trận của giai đoạn trong kế hoạch, kèm trận thật đã nối: đội, BO, giờ, nguồn, ghi chú, tỷ số, MVP                                                                                                     | Lịch & kết quả, theo giai đoạn đang mở |
@@ -1941,6 +1942,28 @@ Giải đang đấu tự nhận cặp đấu, giờ và video từ kênh YouTube
   (mở trận trong tab Trận đấu), cặp chưa xếp được (tên lạ kèm video, chờ tỷ số, không còn trận trống), kênh đã đọc và số
   video nhắc giải, tên giải trong tiêu đề (thêm, bỏ), công tắc "Tự đọc" và nút "Đọc ngay". "Đọc ngay" cần lưu bản nháp
   trước.
+
+## Hạng giải tự tính (24/12/2026, ADR-078)
+
+Hạng của một giải đã công bố là kết quả của điểm, chấm từ khi giải bắt đầu và có từ hai đội. Sáu mục cộng lại 100: `ROLE` 30,
+`FIELD` 20, `PRIZE` 20, `DRAFT` 10, `VIDEO` 10, `YEAR` 10. S từ 85, A từ 58, B từ 38, C từ 20. Cách tính từng mục ở ADR-078.
+
+- **Tính lại**: `TierWorker` xem mỗi 5 phút (`community.tournament-tiers`), chỉ chấm khi có giải, ván được công bố hoặc gỡ, hoặc
+  sang ngày mới. Kết quả ở `tournament.tier_assessment`: hạng, điểm và số liệu đã đọc, hạng trước đó và lúc đổi. Hạng mới ghi vào
+  `tier` của bản nháp lẫn bản đã công bố, không tăng `version` và `updatedAt`. Thẻ giải của `/competitions/cards` đọc lại theo
+  `applied_at`.
+- **Lưu giải**: máy chủ thay `tier` gửi lên bằng hạng ghim hoặc hạng đã chấm. Giải chưa có điểm giữ `tier` gửi lên: đó là hạng
+  dự kiến.
+- **`tierPin`** `{tier: S|A|B|C|D, reason}`: hạng ghim cho trường hợp đặc biệt. Thiếu lý do, lý do dài quá 300 ký tự hoặc hạng
+  UNKNOWN thì bị từ chối. Người đọc thấy ghim sau khi giải được công bố lại.
+- **`CANCELLED`** là trạng thái của giải bị hủy, trước hay giữa chừng. Kết quả đã đấu được giữ, trang không nêu nhà vô địch, thứ
+  tự danh sách coi như giải đã xong. Điểm nhân với số trận đã đấu trên số trận dự kiến.
+- **Video tính là còn** khi link trỏ tới YouTube, Facebook, Twitch hoặc TikTok; trang Liquipedia ở `sourceUrl` không phải video.
+  Trận có video cả trận thì mọi ván của nó tính là còn, không có thì đếm ván có video riêng.
+- **`tierAssessment`** ở `GET /competitions/{id}` và `/admin/competitions/{id}`: `score {tier, points, parts [{criterion, points?,
+  most}], facts}`. `points` rỗng là mục chưa rõ, không tính. Danh sách và thẻ giải không mang trường này.
+- **Admin**: tab Tổng quan có dòng "Hạng giải" mở bảng điểm và chỗ ghim. Form sửa giải không còn ô phân hạng; form tạo giải chọn
+  hạng dự kiến. **Stream**: bấm vào hạng ở đầu trang giải để xem điểm từng mục.
 
 ## Khu vực đội và suất dự giải quốc tế (06/12/2026, ADR-051)
 
@@ -2349,7 +2372,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /competitions/participants?kind=&q=&country=&page=&size=                                                         | Đội (`kind=TEAM`), tuyển thủ (`PLAYER`) hoặc nhân sự (`PERSON`) của các giải đã công bố: [{id,kind,name,shortName,country,imageUrl,imageDarkUrl,competitions,competitionId,competitionName,team,roles}]                                                                                                                                                                                                                                                                                                                         |
 | GET /competitions/cards                                                                                              | Mọi giải đã công bố trong một câu trả lời: {items:[{id,version,publishedAt,entrantCount,content}]}. Giải đang, sắp hoặc mới xong trong 45 ngày giữ lịch và bảng; giải cũ hơn chỉ còn tên, ngày, hệ thống giải và thứ cho biết nhà vô địch (ADR-074)                                                                                                                                                                                                                                                                             |
 | GET /competitions/scene                                                                                              | Các đội thi đấu trong 365 ngày qua: {since,teams:[{id,name,shortName,country,region,logoUrl,logoDarkUrl,competitionId,place,rosterOf,players,staff}],voices:[{id,name,roles,competitionId}],resting,firstYear} (ADR-074)                                                                                                                                                                                                                                                                                                        |
-| GET /competitions/{id}                                                                                               | Snapshot giải, cộng `qualification` {sources,onward} (xem "Khu vực đội và suất dự giải quốc tế")                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| GET /competitions/{id}                                                                                               | Snapshot giải, cộng `qualification` {sources,onward} (xem "Khu vực đội và suất dự giải quốc tế") và `tierAssessment` {score,previousTier?,changedAt} (xem "Hạng giải tự tính")                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | GET /competitions/{id}/statistics                                                                                    | {games,decided,blueWins,withBans,averageSeconds?,longest?,shortest?,heroes:[{id?,code?,name,iconUrl?,picks,wins,bans,bluePicks}],mvps:[{playerId,games}]} đếm trên ván đã công bố (xem "Thống kê tướng của giải")                                                                                                                                                                                                                                                                                                               |
 | GET /competitions/{id}/lineups                                                                                       | {heroes:[{id?,code?,name,iconUrl?}],players:[{id,name?}],games:[{id,seriesId,number,winner?,seconds?,mvp?,blue?,red?}]}: cấm chọn của mọi ván đã công bố (xem "Đội hình của mọi ván")                                                                                                                                                                                                                                                                                                                                           |
 | GET /competitions/{id}/heroes/{heroId}/builds                                                                        | {spells,enchantments,items,builds:[{gameId,spell?,enchantment?,items,protective?,sold?}]} (xem "Bộ trang bị của một tướng trong giải")                                                                                                                                                                                                                                                                                                                                                                                          |

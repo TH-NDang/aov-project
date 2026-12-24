@@ -17,6 +17,7 @@ export * from "./live-chat"
 export * from "./broadcast-follow"
 export * from "./post-subjects"
 export * from "./source-corrections"
+export * from "./tier-points"
 export type Selection = { id?: string | null; name?: string | null }
 /** `PARTIAL`: the source showed part of a loadout, so entries may be incomplete or lack an exact name. */
 export type ObservationStatus = "UNKNOWN" | "NOT_SHOWN" | "PARTIAL" | "KNOWN"
@@ -154,7 +155,10 @@ export type RosterMembershipContent = {
 export type TournamentTier = "S" | "A" | "B" | "C" | "D" | "UNKNOWN"
 export type CompetitionType = "LEAGUE" | "CUP" | "QUALIFIER" | "SHOWMATCH" | "OTHER" | "UNKNOWN"
 export type VenueMode = "ONLINE" | "OFFLINE" | "HYBRID" | "UNKNOWN"
-export type TournamentStatus = "UPCOMING" | "ONGOING" | "FINISHED" | "ANNOUNCED" | "UNKNOWN"
+/** `CANCELLED` is an event called off, before its start or on its way: its results stay, and nobody won it. */
+export type TournamentStatus = "UPCOMING" | "ONGOING" | "FINISHED" | "CANCELLED" | "ANNOUNCED" | "UNKNOWN"
+/** A tier an editor holds against the points, with the reason readers are told (ADR-078). */
+export type TierPin = { tier: Exclude<TournamentTier, "UNKNOWN">; reason: string }
 export type ResultVerification =
   "PRIMARY" | "SECONDARY_CORROBORATED" | "SECONDARY_CAPTURE" | "SECONDARY_PRESS_ONLY" | "UNVERIFIED"
 export type TournamentResult = {
@@ -228,7 +232,9 @@ export type TournamentContent = {
   logoDarkUrl?: string | null
   /** The wide picture at the top of its page, such as the event's key art; without it the circuit's cover stands in. */
   coverUrl?: string | null
+  /** Worked out from the points of the event once it has begun (`CompetitionView.tierAssessment`), unless pinned. */
   tier?: TournamentTier
+  tierPin?: TierPin | null
   competitionType?: CompetitionType
   venueMode?: VenueMode
   status?: TournamentStatus
