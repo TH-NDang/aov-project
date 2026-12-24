@@ -19,6 +19,7 @@ import { BUILD_PART_NAMES } from "@aov/ui/lib/hero-builds"
 import { marketName } from "@aov/ui/lib/locale-text"
 import { ViewSwitch } from "../../../components/view-switch"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { buildHref, buildQueryOf } from "../../../lib/build-address"
 import { useBranchTone } from "../../../lib/use-branch-tone"
@@ -79,10 +80,12 @@ function Share({ players, of }: { players: number; of: number }) {
   const text = useWikiText()
   const words = text(`${players} trong ${of} người chơi`, `${players} of ${of} players`)
   return (
-    <span className="wiki-usual-share" title={words}>
-      <span aria-hidden="true">{Math.round((players / of) * 100)}%</span>
-      <span className="sr-only">{words}</span>
-    </span>
+    <WikiTip title={words}>
+      <span className="wiki-usual-share">
+        <span aria-hidden="true">{Math.round((players / of) * 100)}%</span>
+        <span className="sr-only">{words}</span>
+      </span>
+    </WikiTip>
   )
 }
 
@@ -202,11 +205,18 @@ function UsualSpells({ spells, of, facts }: { spells: readonly Choice[]; of: num
   })
 }
 
-function Flag({ code }: { code: string }) {
+/** The flag of a market; it names the market itself unless its name stands beside it (`named`). */
+function Flag({ code, named }: { code: string; named?: boolean }) {
   const { locale } = useWikiContext()
   const flag = countryReferenceFlag(code)
   const name = marketName(code, locale)
-  return flag ? <img className="wiki-usual-flag" src={flag} alt={name} title={name} /> : <span>{name}</span>
+  if (!flag) return named ? null : <span>{name}</span>
+  if (named) return <img className="wiki-usual-flag" src={flag} alt="" />
+  return (
+    <WikiTip title={name}>
+      <img className="wiki-usual-flag" src={flag} alt={name} />
+    </WikiTip>
+  )
 }
 
 function Part({ name, part, children }: { name: string; part: string; children: ReactNode }) {
@@ -342,7 +352,7 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
           <ul>
             {shown.markets.map((market) => (
               <li key={market.regionCode}>
-                <Flag code={market.regionCode} />
+                <Flag code={market.regionCode} named />
                 <span className="wiki-usual-market">{marketName(market.regionCode, locale)}</span>
                 {market.items.map((item) => (
                   <Piece key={item.id} kind="item" id={item.id} facts={facts} small />
