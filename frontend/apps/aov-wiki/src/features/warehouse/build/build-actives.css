@@ -77,3 +77,9 @@
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   }
 }
+/* As wide a margin as the board above it. */
+@container wiki-build (min-width: 560px) {
+  .wiki-build-actives[data-folded] {
+    padding-inline: 16px;
+  }
+}

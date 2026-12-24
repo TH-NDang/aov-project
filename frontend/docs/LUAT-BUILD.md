@@ -44,7 +44,10 @@ và `stats` của mục ngọc trong danh mục giải đấu (`arcanaPageOf` �
 - Khi build đã có giày ở ô khác, bộ chọn không đưa ra đôi giày nào nữa, và tab nhóm giày cũng ẩn. Chọn lại chính ô đang giữ giày thì đổi được giày.
 - Trong phần ghi trận, thứ được tính là món đang giữ lúc mua: món đã bán không tính, món ghép từ món cũ thì món cũ không tính. Muốn đổi giày thì đánh dấu bán đôi cũ trước.
 
-Hàm chính: `itemFits`, `itemChoices`, `fitBuildSlots`.
+- Hai nhóm mua dần từng cấp trong trận (`boughtInSteps`): giày và đồ đi rừng. Lộ trình lên đồ mặc định chỉ ghi món ghép
+  của hai nhóm này.
+
+Hàm chính: `itemFits`, `itemChoices`, `fitBuildSlots`, `boughtInSteps`.
 
 Bằng chứng cho luật một món: 154 bộ "Đề cử" của game (lấy ngày 10/12/2026) có giày ở 151 bộ, đồ đi rừng ở 28 bộ, đồ phụ trợ ở 40 bộ, và không bộ nào có hai món cùng một trong ba nhóm này.
 
@@ -54,7 +57,29 @@ Bằng chứng cho luật một món: 154 bộ "Đề cử" của game (lấy ng
 - Hai ô phụ lấy từ nhánh khác nhánh chính. Ô phụ đầu là cấp I. Ô phụ thứ hai là cấp II **cùng nhánh** với ô đầu, hoặc cấp I của **nhánh khác**.
 - Ô phụ thứ hai chỉ mở khi ô đầu đã có phù hiệu.
 
-Hàm chính: `secondaryOffer` (ô phụ đưa ra nhánh nào, cấp nào), `pairsWith` (hai ô phụ có đi với nhau không), `slotChoices`.
+- Chỗ hiện hết các nhánh phụ cùng lúc (trang Build của Wiki) thì bấm một phù hiệu là nó tự vào đúng ô
+  (`placeSecondary`): bấm cấp II thì kéo theo cấp I của nhánh đó, bấm cấp I của nhánh thứ ba thì thay ô cấp I đã chọn
+  trước.
+
+Hàm chính: `secondaryOffer` (ô phụ đưa ra nhánh nào, cấp nào), `pairsWith` (hai ô phụ có đi với nhau không), `slotChoices`,
+`placeSecondary`.
+
+## Lộ trình lên đồ: `build-path.ts` của Wiki
+
+Trang Build của Wiki xếp các món thành một dải theo thứ tự mua, dưới mỗi bước là số vàng còn phải trả.
+
+- **Thứ tự mua là thứ tự ô đồ**: kéo một món trong lộ trình là đổi ô của nó. Không lưu thứ tự ở chỗ thứ hai.
+- **Mặc định** chỉ giày và đồ đi rừng có món ghép đứng trước; các món khác mua nguyên món. Người đọc thêm, bớt món ghép
+  của bất kỳ món nào.
+- Bước mua món lớn trừ giá những món ghép đã có trong túi, kể cả món ghép của món ghép, nên tổng các bước luôn bằng tổng
+  giá sáu món.
+- Món ghép không đứng sau món dùng nó.
+- Đường dẫn chỉ ghi `path=` khi khác mặc định: mỗi ô một nhóm món ghép mua ngay trước món của ô đó, cách nhau bằng dấu
+  phẩy, trong nhóm cách nhau bằng dấu chấm; `-` là không món ghép nào. Món ghép không món nào dùng tới thì bị bỏ khi đọc.
+- Đổi hoặc bỏ một món thì phần còn lại của lộ trình giữ nguyên (`carryBuildPath`).
+- Ảnh xem trước của link build không vẽ lộ trình, nên địa chỉ ảnh không mang `path=`.
+
+Đổi cách tính thì sửa `build-path.ts` và `tests/build-path.test.ts`.
 
 ## Chỉ số tướng sau khi lắp: `loadout-stats.ts` của Wiki
 
@@ -112,8 +137,8 @@ hiện lại. Đổi ngưỡng hay thêm luật thì sửa `build-fit.ts` và `p
 
 | Nơi | Ngọc | Trang bị | Phù hiệu | Cảnh báo |
 |---|---|---|---|---|
-| Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-bench.tsx`, `build-model.ts` | `EnchantmentSetBuilder` (dùng chung) | `build-fit.tsx` |
-| Admin, Build đề cử | `build-arcana-page.tsx` | `build-pieces.tsx` | `EnchantmentSetBuilder` (dùng chung) | `build-set.tsx`, `use-build-fit.ts` |
+| Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-path-strip.tsx`, `build-bench.tsx`, `build-model.ts` | `build-enchantments.tsx` | `build-fit.tsx` |
+| Admin, Build đề cử | `build-arcana-page.tsx` | `build-pieces.tsx` | `EnchantmentSetBuilder` | `build-set.tsx`, `use-build-fit.ts` |
 | Admin, phần ghi trận | `arcana-editor.tsx`, `model/loadout.ts` | `item-picker.tsx`, `build-path.tsx`, `model/build.ts` | `enchantment-editor.tsx` | `pages/tools/seat-fit.tsx` |
 | Stream, xem build | `lib/build-view.ts` | `lib/build-view.ts` | | |
 

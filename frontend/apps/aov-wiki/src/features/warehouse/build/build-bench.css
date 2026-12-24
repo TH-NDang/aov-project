@@ -27,12 +27,6 @@
   background: color-mix(in srgb, var(--aov-surface) 55%, transparent);
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
 }
-/* The arcana and enchantment editors bring their own frames. */
-.wiki-build-panel:is([data-part="arcana"], [data-part="enchantments"]) {
-  border: 0;
-  padding: 0;
-  background: none;
-}
 /* The stats stay beside the shop as it scrolls, and scroll by themselves when a small screen cannot hold them. */
 .wiki-build-bench-stats {
   position: sticky;
@@ -53,6 +47,7 @@
 @media (max-width: 899.98px) {
   /* The header tucks away as the page moves down to the editor. */
   .wiki-build-panel {
+    --wiki-build-panel-edge: 12px;
     padding: 14px 12px;
     scroll-margin-top: 12px;
   }
@@ -62,6 +57,7 @@
   }
   /* The overview is a page to read, not a tool: it takes the full width. */
   .wiki-build-panel[data-part="overview"] {
+    --wiki-build-panel-edge: 0px;
     border: 0;
     padding: 4px 0 0;
     background: none;

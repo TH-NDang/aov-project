@@ -1,12 +1,27 @@
 import { ARCANA_PAGE_COLORS, fitArcanaPage, type ArcanaColorOf, type ArcanaPiece } from "@aov/ui/lib/arcana-page"
 import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
 import type { ArcanaStatsOf } from "@aov/ui/lib/arcana-totals"
+import type { PublishedWarehouseRecord } from "../../../lib/warehouse-types"
+import type { WarehouseArcana } from "../use-item-catalog"
 
 /** What the page needs to know of an arcana. */
 export type PageArcana = {
   code: string
   color: string
   stats: { key: string; value: number; unit: string | null }[]
+}
+
+/** The arcana a page is built from: the top tier alone, as lower tiers only stand in until a player owns it. */
+export function pageArcanaOf(entries: PublishedWarehouseRecord[]) {
+  const records = entries.filter((entry): entry is WarehouseArcana => entry.kind === "arcana")
+  const tier = Math.max(0, ...records.map((entry) => entry.content.tier))
+  const pool = records.filter((entry) => entry.content.tier === tier)
+  const arcana: PageArcana[] = pool.map((entry) => ({
+    code: entry.code,
+    color: entry.content.color,
+    stats: entry.content.stats,
+  }))
+  return { tier, pool, arcana }
 }
 
 /** The color of each arcana of the pool by its code, as the shared page rules ask for it. */

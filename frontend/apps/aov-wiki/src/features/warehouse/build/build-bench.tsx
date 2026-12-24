@@ -12,6 +12,8 @@ import { BuildFit } from "./build-fit"
 import { BuildItems } from "./build-items"
 import { nextSlot, placeItem, setIdsOf, type BuildPart } from "./build-model"
 import { BuildOverview } from "./build-overview"
+import { carryBuildPath } from "./build-path"
+import { BuildPathStrip } from "./build-path-strip"
 import { BuildSpell } from "./build-spell"
 import { BuildStats, type BuildStatsReading } from "./build-stats"
 import { BuildStatsBar } from "./build-stats-bar"
@@ -86,18 +88,24 @@ export function BuildBench({
     openPart("items")
   }
 
+  /** The items with one slot changed, and the reader's own buying path brought along. */
+  const changed = (next: (string | null)[]) => ({
+    items: writeBuildItems(next),
+    path: carryBuildPath(query.path, items, next, catalog.pathItem),
+  })
+
   function put(code: string) {
     const placed = placeItem(items, code, slot)
     setTried(null)
     setSlot(nextSlot(placed.items, slot))
-    onChange({ items: writeBuildItems(placed.items) })
+    onChange(changed(placed.items))
   }
 
   /** Empties a slot and leaves the shop open on it, so its next item is one press away. */
   function remove(at: number) {
     setTried(null)
     setSlot(at)
-    onChange({ items: writeBuildItems(items.map((code, other) => (other === at ? null : code))), part: null })
+    onChange({ ...changed(items.map((code, other) => (other === at ? null : code))), part: null })
   }
 
   return (
@@ -113,7 +121,7 @@ export function BuildBench({
           onRemove={remove}
           catalog={catalog}
         />
-        <BuildActives items={items} catalog={catalog} folded={!wide} />
+        <BuildActives items={items} catalog={catalog} folded={!wide || part !== "overview"} />
         <BuildFit hero={hero} query={query} items={items} catalog={catalog} />
         <section
           ref={panel}
@@ -123,20 +131,19 @@ export function BuildBench({
           aria-label={text(...PART_NAMES[part])}
         >
           {part === "items" ? (
-            <BuildItems items={items} slot={slot} catalog={catalog} onPut={put} onTry={setTried} />
+            <>
+              <BuildPathStrip
+                items={items}
+                value={query.path}
+                catalog={catalog}
+                onChange={({ items: next, path }) => onChange({ items: writeBuildItems(next), path })}
+              />
+              <BuildItems items={items} slot={slot} catalog={catalog} onPut={put} onTry={setTried} />
+            </>
           ) : part === "enchantments" ? (
-            <BuildEnchantments
-              entries={catalog.enchantmentEntries}
-              groups={catalog.branches}
-              value={query.set}
-              onChange={(set) => onChange({ set })}
-            />
+            <BuildEnchantments catalog={catalog} value={query.set} onChange={(set) => onChange({ set })} />
           ) : part === "arcana" ? (
-            <BuildArcana
-              entries={catalog.arcanaEntries}
-              value={query.slots}
-              onChange={(slots) => onChange({ slots })}
-            />
+            <BuildArcana catalog={catalog} value={query.slots} onChange={(slots) => onChange({ slots })} />
           ) : part === "spell" ? (
             <BuildSpell value={query.spell} catalog={catalog} onChange={(spell) => onChange({ spell })} />
           ) : (

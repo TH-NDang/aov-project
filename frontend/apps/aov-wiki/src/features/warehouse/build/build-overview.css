@@ -1,42 +1,44 @@
 /*
- * The whole build to read: a part per section on its own rule, the items two to a row where there is room, the primary
- * branch's three enchantments one under the other with the two secondary ones side by side below, the arcana page and
- * the talent side by side. The page's `wiki-build` container gives the width.
+ * The whole build in one look: the buying path on top, the items two to a row, then the enchantments beside the arcana
+ * page and the talent. The page's `wiki-build` container gives the width.
  */
 .wiki-build-overview {
-  --wiki-warehouse-art-size: 44px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
 }
 .wiki-build-overview-part {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 12px;
   min-width: 0;
+  border-top: 1px solid var(--aov-line);
+  padding-top: 14px;
+}
+/* With no item there is no path above the first part, whose rule would double the frame's edge. */
+.wiki-build-overview > .wiki-build-overview-part:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 .wiki-build-overview-part > header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  border-bottom: 1px solid var(--aov-line);
-  padding-bottom: 8px;
+  min-height: 32px;
 }
-.wiki-build-overview-part h2 {
+.wiki-build-overview-part h3 {
   margin: 0;
   font: var(--wiki-type-entry);
   color: var(--aov-text);
 }
-.wiki-build-overview-part > header > small {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
 .wiki-build-overview-part > header > button {
   height: 32px;
-  margin-inline-start: auto;
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-pill);
   padding: 0 14px;
-  background: var(--aov-surface);
+  background: none;
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
   cursor: pointer;
@@ -48,56 +50,73 @@
 .wiki-build-overview-gold {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font: var(--wiki-type-category);
+  gap: 5px;
+  font: var(--wiki-type-entry);
   color: var(--aov-accent);
   font-variant-numeric: tabular-nums;
 }
+.wiki-build-overview-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 1px dashed var(--aov-line-strong);
+  border-radius: var(--aov-radius-control);
+  background: none;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-category);
+  cursor: pointer;
+}
+.wiki-build-overview-add:hover {
+  color: var(--aov-text);
+}
 .wiki-build-overview-list {
+  --wiki-warehouse-art-size: 40px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px 28px;
+  gap: 14px 28px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.wiki-build-overview-pair .wiki-build-overview-list,
-.wiki-build-overview-side[data-side="primary"] .wiki-build-overview-list {
-  grid-template-columns: minmax(0, 1fr);
-}
-.wiki-build-overview-side {
+/* The picture stands beside both lines; only it and the name open the card. */
+.wiki-build-overview-list > li {
+  position: relative;
   display: grid;
-  gap: 10px;
+  align-content: start;
+  gap: 2px;
+  min-height: 40px;
+  padding-inline-start: 52px;
 }
-/* Dashed, so the two branches read as halves of one part; a plain rule starts a new part. */
-.wiki-build-overview-side + .wiki-build-overview-side {
-  margin-top: 12px;
-  border-top: 1px dashed var(--aov-line-strong);
-  padding-top: 20px;
+.wiki-build-overview-piece {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--aov-text);
+  text-align: start;
 }
-.wiki-build-overview-side > h3 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 8px;
-  margin: 0;
+button.wiki-build-overview-piece {
+  cursor: pointer;
+}
+.wiki-build-overview-piece > :first-child {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.wiki-build-overview-piece > strong {
   font: var(--wiki-type-category);
-  color: var(--aov-text-soft);
 }
-.wiki-build-overview-side > h3 > span {
+button.wiki-build-overview-piece:hover > strong {
+  color: var(--aov-accent);
+}
+.wiki-build-overview-piece small {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-.wiki-build-overview-list > li {
-  display: flex;
-  gap: 12px;
-}
-.wiki-build-overview-list > li > div {
+.wiki-build-overview-list > li > div:last-child {
   display: grid;
-  flex: 1;
-  align-content: start;
   gap: 4px;
-  min-width: 0;
   font: var(--wiki-type-meta);
   color: var(--aov-text-soft);
 }
@@ -108,30 +127,28 @@
   font-weight: 600;
   color: var(--aov-text);
 }
-.wiki-build-overview-name {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
+/* The two secondary enchantments after a dashed rule, as on the board. */
+.wiki-build-overview-list[data-side="secondary"] {
+  border-top: 1px dashed var(--aov-line-strong);
+  padding-top: 14px;
 }
-.wiki-build-overview-name > strong {
-  font: var(--wiki-type-category);
-  color: var(--aov-text);
-}
-.wiki-build-overview-name > small {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-build-overview-name > span {
-  color: var(--aov-accent);
-  font-variant-numeric: tabular-nums;
-}
-.wiki-build-overview-pair {
+.wiki-build-overview-pair,
+.wiki-build-overview-pair > div {
   display: grid;
+  align-content: start;
   gap: 22px 28px;
+  min-width: 0;
 }
-@container wiki-build (min-width: 640px) {
-  .wiki-build-overview-list,
+/* The arcana page is a card of its own size elsewhere; here it takes the column. */
+.wiki-build-overview-part[data-part="arcana"] {
+  --aov-arcana-card-width: 100%;
+}
+@container wiki-build (min-width: 560px) {
+  .wiki-build-overview-part[data-part="items"] > .wiki-build-overview-list,
   .wiki-build-overview-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wiki-build-overview[data-full] .wiki-build-overview-part[data-part="items"] > .wiki-build-overview-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

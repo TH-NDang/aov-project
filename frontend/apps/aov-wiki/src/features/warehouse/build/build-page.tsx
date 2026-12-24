@@ -62,8 +62,8 @@ export default function BuildPage() {
     const build = readSharedBuild(query, entries, owner, locale)
     return isEmptyBuild(build.query) ? null : sharedBuildMeta(build, locale, wikiPrefix(locale))
     // The query is read anew on every render, so its parts stand for it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the four parts of the query are its whole value
-  }, [catalog, hero, heroCode, locale, query.items, query.set, query.slots, query.spell])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the parts of the query are its whole value
+  }, [catalog, hero, heroCode, locale, query.items, query.path, query.set, query.slots, query.spell])
   usePageHead(
     shared ??
       (hero
