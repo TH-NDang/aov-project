@@ -4,24 +4,12 @@ import { foldSearchText } from "@aov/ui/lib/search-text"
 import { competitionNames } from "./season-name.ts"
 
 /** What competitions can be narrowed by; "all" (or an empty search) leaves a filter off. */
-export type DirectoryFilter = { region: string; year: string; search: string }
-export type FilterKey = Exclude<keyof DirectoryFilter, "search">
+export type DirectoryFilter = { region: string; search: string }
 
-/** The value a competition has for one filter, or null. */
-function valueOf({ content: { tournament } }: CompetitionView, key: FilterKey) {
-  if (key === "region") return tournament.region || null
-  return tournament.year != null ? String(tournament.year) : null
-}
-
-const FILTER_KEYS: FilterKey[] = ["region", "year"]
-
-/** Whether a competition passes every filter but `except`, which lets a list count the options of that filter. */
-export function passesFilter(view: CompetitionView, filter: DirectoryFilter, except?: FilterKey) {
-  for (const key of FILTER_KEYS) {
-    if (key === except || filter[key] === "all") continue
-    if (valueOf(view, key) !== filter[key]) return false
-  }
-  const needle = foldSearchText(filter.search.trim())
+/** Whether a competition passes the region and the search. */
+export function passesFilter(view: CompetitionView, { region, search }: DirectoryFilter) {
+  if (region !== "all" && (view.content.tournament.region || null) !== region) return false
+  const needle = foldSearchText(search.trim())
   if (!needle) return true
   const { plan, circuit, organizer } = view.content
   return foldSearchText(
@@ -32,22 +20,20 @@ export function passesFilter(view: CompetitionView, filter: DirectoryFilter, exc
 }
 
 /**
- * The options of one filter with how many competitions each would show, given the other filters. Options keep the
- * order `order` gives; the option in use stays even when nothing matches it, so the select never loses its value.
+ * The regions with how many competitions the search finds in each. They keep the order `order` gives; the region in use
+ * stays even when nothing matches it, so the choice never loses its value.
  */
-export function filterOptions(
+export function regionOptions(
   items: CompetitionView[],
-  filter: DirectoryFilter,
-  key: FilterKey,
+  { region, search }: DirectoryFilter,
   order: (a: [string, number], b: [string, number]) => number,
 ) {
   const counts = new Map<string, number>()
   for (const view of items) {
-    if (!passesFilter(view, filter, key)) continue
-    const value = valueOf(view, key)
-    if (value) counts.set(value, (counts.get(value) ?? 0) + 1)
+    const code = view.content.tournament.region
+    if (code && passesFilter(view, { region: "all", search })) counts.set(code, (counts.get(code) ?? 0) + 1)
   }
-  if (filter[key] !== "all" && !counts.has(filter[key])) counts.set(filter[key], 0)
+  if (region !== "all" && !counts.has(region)) counts.set(region, 0)
   return [...counts].sort(order)
 }
 

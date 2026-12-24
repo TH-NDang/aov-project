@@ -1,12 +1,5 @@
-import type {
-  CompetitionStage,
-  CompetitionView,
-  PlannedMatch,
-  TeamContent,
-  TournamentContent,
-} from "@aov/community-contracts"
+import type { CompetitionStage, CompetitionView, PlannedMatch } from "@aov/community-contracts"
 import { currentTimeZone, dayKeyInZone, isValidTimeZone } from "@aov/ui/lib/time-zone"
-import { tournamentPodium, type PodiumTeam } from "@aov/ui/lib/tournament-podium"
 import { matchRound } from "./match-labels.ts"
 import { matchState, type CompetitionMatch } from "./match-model.ts"
 
@@ -140,19 +133,6 @@ export function competitionStatus(
   if (!edited || edited === "UNKNOWN") return dated
   const before = edited === "UPCOMING" || edited === "ANNOUNCED"
   return before && (dated === "ONGOING" || dated === "FINISHED") ? dated : (edited as CompetitionStatus)
-}
-
-/** The champion of a finished competition, from its final table or the result an editor typed by hand. */
-export function champion(tournament: TournamentContent, teams: Record<string, TeamContent>) {
-  const podium = tournamentPodium(tournament)
-  if (!podium) return null
-  const find = (side: PodiumTeam) =>
-    (side.teamId ? teams[side.teamId] : undefined) ??
-    Object.values(teams).find((team) => team.name === side.name || team.shortName === side.name) ?? {
-      code: "",
-      name: side.name,
-    }
-  return { winner: find(podium.winner), runnerUp: podium.runnerUp && find(podium.runnerUp), score: podium.score }
 }
 
 /** Newest first; competitions without dates go last. */

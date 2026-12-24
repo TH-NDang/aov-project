@@ -4,7 +4,7 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { filterOptions, passesFilter, type DirectoryFilter } from "../../../lib/competition-filters"
+import { regionOptions, passesFilter, type DirectoryFilter } from "../../../lib/competition-filters"
 import { competitionMatches } from "../../../lib/match-model"
 import { knownScheduleDay, matchSearchKey, scheduleDay, scheduleParts } from "../../../lib/match-schedule"
 import { useNow } from "../../../lib/use-now"
@@ -19,17 +19,12 @@ export function useDirectoryFilters(items: CompetitionView[]) {
   const [params, setParams] = useSearchParams()
   const asked = params.get("tab")
   const tab = asked === "schedule" || asked === "seasons" ? asked : "competitions"
-  const region = params.get("region") || "all"
+  const region = (tab === "schedule" && params.get("region")) || "all"
   const search = params.get("q") || ""
   const searching = !!search.trim()
-  // The page of every season maps one year, the newest unless another is chosen; a search reaches over all of them.
-  const newest = Math.max(0, ...items.map(({ content }) => content.tournament.year ?? 0))
-  const mapped = tab === "seasons" && !searching && newest > 0
-  const year = tab === "seasons" ? params.get("year") || (mapped ? String(newest) : "all") : "all"
-  const filter: DirectoryFilter = { region, year, search }
-  // Each list holds what the other filters leave; the busiest region comes first.
-  const regions = filterOptions(items, filter, "region", (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  const years = filterOptions(items, filter, "year", (a, b) => Number(b[0]) - Number(a[0]))
+  const filter: DirectoryFilter = { region, search }
+  // The busiest region comes first.
+  const regions = regionOptions(items, filter, (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   const update = (key: string, value: string) =>
     setParams(
       (current) => {
@@ -45,14 +40,12 @@ export function useDirectoryFilters(items: CompetitionView[]) {
     tab,
     filter,
     region,
-    year,
     search,
     searching,
     regions: regions.map(([code]) => code),
-    years: years.map(([value]) => value),
     update,
     visible: items.filter((view) => passesFilter(view, filter)),
-    listKey: [region, year, search].join("|"),
+    listKey: [region, search].join("|"),
     clearFilters: () => setParams(tab === "competitions" ? {} : { tab }),
   }
 }

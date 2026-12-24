@@ -7,8 +7,16 @@ import { StreamCircuitMark } from "../../../components/stream-circuit-mark"
 import { Tip } from "../../../components/stream-tip"
 import { ThemedLogo } from "../../../components/themed-logo"
 
-/** A circuit by its mark, its short name and its region; the name opens its page. */
-export function CircuitName({ view, className }: { view: CompetitionView; className: string }) {
+/** A circuit by its mark, its short name and its region, none for one that has no region of its own. */
+export function CircuitName({
+  view,
+  className,
+  region = view.content.tournament.region,
+}: {
+  view: CompetitionView
+  className: string
+  region?: string | null
+}) {
   const { circuit, plan, tournament } = view.content
   const name = circuit?.name || plan.circuit || tournament.name
   const mark = circuitMarkOf(circuit?.code)
@@ -26,7 +34,7 @@ export function CircuitName({ view, className }: { view: CompetitionView; classN
       <Tip label={name} cut>
         {circuit?.published ? <Link to={`/pages/${circuit.code}`}>{short}</Link> : <b>{short}</b>}
       </Tip>
-      <RegionMark code={tournament.region} size={16} />
+      {region && <RegionMark code={region} size={16} />}
     </span>
   )
 }

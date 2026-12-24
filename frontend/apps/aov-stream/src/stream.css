@@ -248,9 +248,7 @@ button:disabled {
  */
 @media (max-width: 899.98px) {
   :where(.hub-shell)
-    :focus-visible:not(
-      :where(.hub-topbar *, .wy-bar *, .tn-scorebar *, .cp-tabs *, .tn-sticky-tabs *, .tn-seasons-tools *)
-    ) {
+    :focus-visible:not(:where(.hub-topbar *, .wy-bar *, .tn-scorebar *, .cp-tabs *, .tn-sticky-tabs *)) {
     scroll-margin-block: calc(var(--hub-stack, 0px) + 8px) 8px;
   }
 }
@@ -563,16 +561,6 @@ button:disabled {
   }
   /* The tabs of an event, an icon over each name, and their line (competition-page.css). */
   .hub-shell:has(.tn-sticky-tabs) {
-    --hub-stack: calc(var(--hub-pinned) + 57px);
-  }
-  /*
-   * The years and the regions of the page of every season pin under the bar too: rows of 40px chips, 8px apart and
-   * inside, and the line under them (competition-directory-page.css).
-   */
-  .hub-shell:has(.tn-seasons-tools) {
-    --hub-stack: calc(var(--hub-pinned) + 105px);
-  }
-  .hub-shell:has(.tn-seasons-tools > :only-child) {
     --hub-stack: calc(var(--hub-pinned) + 57px);
   }
   /* A match whose head has gone under the top of the screen has the bar of its score there (match-head.css). */

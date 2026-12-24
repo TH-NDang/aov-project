@@ -1,14 +1,11 @@
 import { useMemo } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
-import { CompetitionClock } from "../../../components/competition-card"
-import { Crest } from "../../../components/crest"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { Tip } from "../../../components/stream-tip"
-import { circuitRows, type RowSeason } from "../../../lib/season-map"
-import { seasonName, seasonOfYear } from "../../../lib/season-name"
+import { circuitRows } from "../../../lib/circuit-rows"
 import { CircuitName } from "./circuit-name"
+import { CircuitSeason } from "./circuit-season"
 import "./circuit-board.css"
 
 /**
@@ -53,7 +50,7 @@ export function CircuitBoard({ items, all }: { items: CompetitionView[]; all: st
                   <td key={years[at]}>
                     <ol>
                       {seasons.map((season) => (
-                        <Season
+                        <CircuitSeason
                           key={season.view.id}
                           season={season}
                           year={years[at]!}
@@ -69,50 +66,5 @@ export function CircuitBoard({ items, all }: { items: CompetitionView[]; all: st
         </table>
       </div>
     </section>
-  )
-}
-
-function Season({
-  season: { view, winner, status },
-  year,
-  holder,
-}: {
-  season: RowSeason
-  year: number
-  holder: boolean
-}) {
-  const { text, eventName } = useStreamLocale()
-  const { circuit, plan, tournament } = view.content
-  const name = eventName(seasonOfYear(seasonName(tournament.name, circuit?.name || plan.circuit), year)).replace(
-    /^Mùa (?!\d)/,
-    "",
-  )
-  if (!winner)
-    return (
-      <li className="tn-board-season" data-open="">
-        <Link to={`/competitions/${view.id}`}>
-          <span className="tn-board-slot" data-on={status === "ONGOING" || undefined} aria-hidden="true" />
-          <span className="tn-board-words">
-            <strong>{status === "ONGOING" ? text("Đang diễn ra", "On now") : text("Sắp diễn ra", "Next")}</strong>
-            {status === "ONGOING" ? name && <small>{name}</small> : <CompetitionClock entry={view} />}
-          </span>
-        </Link>
-      </li>
-    )
-  return (
-    <li className="tn-board-season" data-holder={holder || undefined}>
-      <Tip
-        label={holder ? text(`${winner.name}, đương kim vô địch`, `${winner.name}, the holder`) : winner.name}
-        line={tournament.name}
-      >
-        <Link to={`/competitions/${view.id}`}>
-          <Crest team={winner} />
-          <span className="tn-board-words">
-            <strong>{winner.shortName || winner.name}</strong>
-            {name && <small>{name}</small>}
-          </span>
-        </Link>
-      </Tip>
-    </li>
   )
 }

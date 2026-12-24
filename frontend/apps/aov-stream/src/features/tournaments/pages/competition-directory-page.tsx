@@ -15,15 +15,13 @@ import { competitionStatus } from "../../../lib/competition-model"
 import { aheadCompetitions, circuitGroups } from "../../../lib/directory-model"
 import { competitionCardsQuery, competitionSchedulesQuery } from "../../../lib/tournament-api"
 import { CircuitBoard } from "../components/circuit-board"
+import { CircuitHistory } from "../components/circuit-history"
 import { CircuitSection } from "../components/circuit-section"
 import { ScheduleBar, useDirectoryFilters, useDirectorySchedule } from "../components/directory-filters"
-import { RegionChips } from "../../../components/region-chips"
 import { ComingEvent, EventStage } from "../components/event-stage"
 import { DirectorySkeleton } from "../components/directory-skeleton"
 import { DayStrip } from "../components/day-strip"
 import { ScoreRibbon } from "../../../components/score-ribbon"
-import { SeasonMap } from "../components/season-map"
-import { YearPills } from "../components/year-pills"
 import { ScheduleEmpty, ScheduleList, ScheduleNote } from "../components/schedule-list"
 import { StreamHead } from "../../../components/stream-head"
 import "./competition-directory-page.css"
@@ -42,11 +40,11 @@ export function CompetitionDirectory() {
   const whole = filters.tab === "schedule"
   const years = useQuery({ ...competitionSchedulesQuery, enabled: whole })
   const schedule = useDirectorySchedule(years.data ?? query.data, filters)
-  // Every season of every circuit, a page of its own under the directory, which shows the main circuits only.
+  // Every circuit over all its years, a page of its own under the directory, which shows the main ones of late.
   const seasons = filters.tab === "seasons"
   const tournaments = useTournamentsPlace()
   const compact = usePageLayout() === "compact"
-  const own = whole ? text("Lịch & kết quả", "Schedule & results") : seasons ? text("Các mùa giải", "Seasons") : null
+  const own = whole ? text("Lịch & kết quả", "Schedule & results") : seasons ? text("Hệ thống giải", "Circuits") : null
   return (
     <StreamShell
       bar={compact && own && <PageBar title={own} up="/competitions" tucks />}
@@ -66,7 +64,7 @@ export function CompetitionDirectory() {
           whole
             ? text("Lịch thi đấu — AOV Stream", "Schedule — AOV Stream")
             : seasons
-              ? text("Các mùa giải — AOV Stream", "Seasons — AOV Stream")
+              ? text("Hệ thống giải — AOV Stream", "Circuits — AOV Stream")
               : text("Giải đấu — AOV Stream", "Tournaments — AOV Stream")
         }
         description={
@@ -84,16 +82,7 @@ export function CompetitionDirectory() {
       <div className="tn-directory cp-container">
         {own && !compact ? (
           <PlaceTitle up={tournaments} name={own}>
-            {whole ? (
-              <ScheduleBar filters={filters} schedule={schedule} />
-            ) : (
-              <YearPills
-                years={filters.years}
-                value={filters.year}
-                all={filters.searching}
-                onChange={(year) => update("year", year)}
-              />
-            )}
+            {whole && <ScheduleBar filters={filters} schedule={schedule} />}
           </PlaceTitle>
         ) : (
           <h1 className="sr-only">{own ?? text("Giải đấu", "Tournaments")}</h1>
@@ -125,23 +114,6 @@ export function CompetitionDirectory() {
               </p>
             )}
             {!own && !filters.searching && <DirectoryLead items={items} />}
-            {seasons && (filters.years.length > 1 || filters.regions.length > 1 || filters.region !== "all") && (
-              <div className="tn-seasons-tools" data-under-bar="">
-                {compact && (
-                  <YearPills
-                    years={filters.years}
-                    value={filters.year}
-                    all={filters.searching}
-                    onChange={(year) => update("year", year)}
-                  />
-                )}
-                <RegionChips
-                  regions={filters.regions}
-                  value={filters.region}
-                  onChange={(value) => update("region", value)}
-                />
-              </div>
-            )}
             {whole && compact && <ScheduleBar filters={filters} schedule={schedule} />}
             {filters.search.trim() && (
               <Link className="tn-search-all" to="/" state={{ search: filters.search.trim() }}>
@@ -174,14 +146,19 @@ export function CompetitionDirectory() {
                   }
                 />
               </div>
+            ) : filters.searching ? (
+              <Found
+                visible={filters.visible}
+                published={items.length}
+                listKey={filters.listKey}
+                onClear={clearFilters}
+              />
             ) : (
-              (seasons || filters.searching) && (
-                <Seasons
-                  visible={filters.visible}
-                  year={filters.searching || !seasons ? null : Number(filters.year)}
-                  published={items.length}
-                  listKey={filters.listKey}
-                  onClear={clearFilters}
+              seasons && (
+                <CircuitHistory
+                  items={items}
+                  team={filters.params.get("team") ?? ""}
+                  onTeam={(team) => update("team", team)}
                 />
               )
             )}
@@ -232,19 +209,16 @@ function DirectoryLead({ items }: { items: CompetitionView[] }) {
 }
 
 /**
- * The seasons of a year as a map, or what a search finds in every year, listed by circuit. `published` counts every
- * competition, to tell an empty catalog from a search that finds nothing.
+ * What a search finds in every year, listed by circuit. `published` counts every competition, to tell an empty catalog
+ * from a search that finds nothing.
  */
-function Seasons({
+function Found({
   visible,
-  year,
   published,
   listKey,
   onClear,
 }: {
   visible: CompetitionView[]
-  /** The year of the map; null for lists. */
-  year: number | null
   published: number
   listKey: string
   onClear: () => void
@@ -262,7 +236,7 @@ function Seasons({
         </h2>
         <p>
           {published
-            ? text("Thử khu vực, năm hoặc từ khóa khác.", "Try another region, year or search.")
+            ? text("Thử từ khóa khác.", "Try another search.")
             : text("Các mùa giải và lịch thi đấu sẽ xuất hiện tại đây.", "Seasons and schedules will appear here.")}
         </p>
         {published > 0 ? (
@@ -276,7 +250,6 @@ function Seasons({
         )}
       </div>
     )
-  if (year) return <SeasonMap views={visible} year={year} />
   return (
     <div className="tn-circuits">
       {rows.map((group) => (

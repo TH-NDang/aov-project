@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionView } from "@aov/community-contracts"
-import { championBanners, circuitRows, seasonLanes, shareOfYear, topTier } from "../src/lib/season-map.ts"
-import { partName, seasonOfYear } from "../src/lib/season-name.ts"
+import { championBanners, circuitHistory, circuitRows } from "../src/lib/circuit-rows.ts"
+import { partName, seasonInYear, seasonOfYear } from "../src/lib/season-name.ts"
 import { competition } from "./fixtures/competition.ts"
 
 const NOW = Date.parse("2026-11-25T00:00:00Z")
@@ -14,91 +14,6 @@ const season = (id: string, startsOn: string, endsOn: string, winner = "a", extr
     tournament: { name: id, status: "FINISHED", year: 2026, startsOn, endsOn, ...extra },
     plan: { circuit: "Cup", ...plan },
   })
-const lanes = (views: CompetitionView[]) => seasonLanes(views, 2026)
-const shown = (views: CompetitionView[]) =>
-  lanes(views)[0]!.bars.map(({ view, line, parts }) => [view.id, line, parts.map((part) => part.view.id)])
-
-test("a day is the share of the year that has passed, and a day outside it is cut at its edge", () => {
-  assert.equal(shareOfYear("2026-01-01", 2026), 0)
-  assert.equal(shareOfYear("2025-06-01", 2026), 0)
-  assert.equal(shareOfYear("2027-02-01", 2026), 1)
-  assert.equal(shareOfYear("2026-07-02", 2026).toFixed(2), "0.50")
-})
-
-test("seasons apart share a line and seasons whose labels would meet stand under each other", () => {
-  assert.deepEqual(
-    shown([
-      season("winter", "2026-08-29", "2026-11-07"),
-      season("spring", "2026-02-28", "2026-05-10"),
-      season("show", "2026-03-20", "2026-03-21"),
-    ]),
-    [
-      ["spring", 0, []],
-      ["show", 1, []],
-      ["winter", 0, []],
-    ],
-  )
-})
-
-test("the parts of a season stand with it, the earliest first", () => {
-  assert.deepEqual(
-    shown([
-      season("main", "2026-06-18", "2026-07-19"),
-      season("queens", "2026-07-01", "2026-07-19", "b", { parentTournamentId: "main" }),
-      season("wildcard", "2026-05-21", "2026-05-24", "b", { parentTournamentId: "main" }),
-    ]),
-    [["main", 0, ["wildcard", "queens"]]],
-  )
-})
-
-test("a season that starts at the end of the year has its label before it", () => {
-  const [bar] = lanes([season("late", "2026-12-20", "2026-12-22")])[0]!.bars
-
-  assert.ok(bar!.left < bar!.from)
-  assert.equal(bar!.right, 1)
-})
-
-test("a lane grows by a row for the names of the parts that do not fit one", () => {
-  const parts = Array.from({ length: 12 }, (_, at) =>
-    season(`Vòng loại khu vực ${at}`, "2026-01-02", "2026-01-03", "b", { parentTournamentId: "main" }),
-  )
-
-  assert.equal(lanes([season("main", "2026-06-18", "2026-07-19"), ...parts])[0]!.tall, 2)
-  assert.equal(lanes([season("main", "2026-06-18", "2026-07-19")])[0]!.tall, 0)
-})
-
-test("a season without days is listed aside and takes no place in the year", () => {
-  const [lane] = lanes([
-    competition([], { id: "soon", tournament: { year: 2026, status: "ANNOUNCED" }, plan: { circuit: "Cup" } }),
-  ])
-
-  assert.deepEqual(
-    lane!.undated.map((view) => view.id),
-    ["soon"],
-  )
-  assert.equal(lane!.bars.length, 0)
-})
-
-test("lanes come by the tier of their circuit and competitions outside any close the list", () => {
-  const views = [
-    season("lone", "2026-02-01", "2026-02-03", "a", {}, { circuit: "" }),
-    season("small", "2026-03-01", "2026-03-03", "a", { tier: "B" }, { circuit: "Small" }),
-    season("world", "2026-01-01", "2026-01-03", "a", { tier: "S" }, { circuit: "World" }),
-  ]
-
-  assert.deepEqual(
-    lanes(views).map((lane) => lane.key),
-    ["World", "Small", "other"],
-  )
-})
-
-test("a circuit has the tier of its main event, not of the part of it that ended last", () => {
-  const main = season("main", "2026-06-18", "2026-07-12", "a", { tier: "A" })
-  const queens = season("queens", "2026-07-01", "2026-07-19", "b", { tier: "B", parentTournamentId: "main" })
-  assert.equal(topTier([queens, main]), "A")
-  assert.equal(topTier([season("untiered", "2026-06-18", "2026-07-12")]), undefined)
-})
-
 test("a banner hangs for the latest champion of a circuit, with the titles it has won there", () => {
   const banners = championBanners(
     [
@@ -239,6 +154,114 @@ test("a season of next year opens no column of its own yet", () => {
   assert.deepEqual(circuitRows([spring], { now: NOW }).rows, [])
 })
 
+/** Seasons of a circuit, one a year, each won by the team given for it. */
+const yearly = (circuit: string, winners: Record<number, string>, extra: object = {}) =>
+  Object.entries(winners).map(([year, winner]) =>
+    season(
+      `${circuit} ${year}`,
+      `${year}-08-29`,
+      `${year}-10-07`,
+      winner,
+      { year: Number(year), tier: "A", region: "VN", ...extra },
+      { circuit },
+    ),
+  )
+const kinds = (views: CompetitionView[], now = NOW) =>
+  circuitHistory(views, { now }).groups.map(({ kind, rows }) => [kind, rows.map(({ key }) => key)])
+
+test("the table of every year reaches from this year to the first one played", () => {
+  const { years, groups } = circuitHistory(yearly("Cup", { 2026: "a", 2025: "b", 2021: "a" }), { now: NOW })
+
+  assert.deepEqual(years, [2026, 2025, 2024, 2023, 2022, 2021])
+  assert.deepEqual(
+    groups[0]!.rows[0]!.years.map((list) => list.map(({ winner }) => winner!.id)),
+    [["a"], ["b"], [], [], [], ["a"]],
+  )
+  assert.deepEqual(circuitHistory([], { now: NOW }), { years: [], groups: [], titles: [] })
+})
+
+test("circuits find their group by where and how often they are played, the longest played first", () => {
+  assert.deepEqual(
+    kinds([
+      ...yearly("Short", { 2026: "a", 2025: "a" }),
+      ...yearly("Long", { 2026: "a", 2025: "a", 2024: "a" }),
+      ...yearly("Series B", { 2026: "a", 2025: "a" }, { tier: "B" }),
+      ...yearly("Once", { 2026: "a" }),
+      ...yearly("World", { 2026: "a" }),
+      ...yearly("World", { 2025: "a" }, { region: "TH" }),
+    ]),
+    [
+      ["international", ["World"]],
+      ["regional", ["Long", "Short"]],
+      ["other", ["Series B", "Once"]],
+    ],
+  )
+})
+
+test("a circuit without a season in three years joins the earlier ones, until it is played again", () => {
+  const cup = yearly("Cup", { 2026: "a", 2025: "a" })
+  const old = yearly("Old", { 2023: "b", 2022: "b" })
+
+  assert.deepEqual(kinds([...cup, ...old]), [
+    ["regional", ["Cup"]],
+    ["past", ["Old"]],
+  ])
+  assert.deepEqual(kinds([...cup, ...old, ...yearly("Old", { 2026: "a" })]), [["regional", ["Old", "Cup"]]])
+})
+
+test("the next year opens its column when it comes, not before", () => {
+  const cup = [
+    ...yearly("Cup", { 2026: "a" }),
+    competition([], {
+      id: "spring",
+      tournament: { name: "spring", status: "UPCOMING", year: 2027, startsOn: "2027-02-27", tier: "A" },
+      plan: { circuit: "Cup" },
+    }),
+  ]
+
+  assert.deepEqual(circuitHistory(cup, { now: NOW }).years, [2026])
+  assert.deepEqual(circuitHistory(cup, { now: Date.parse("2027-01-02T00:00:00Z") }).years, [2027, 2026])
+})
+
+test("qualifiers stay on the page of their event, and a season whose champion is not known keeps its place", () => {
+  const { groups, titles } = circuitHistory(
+    [
+      ...yearly("Cup", { 2026: "a" }),
+      season("way in", "2026-05-01", "2026-05-02", "b", { competitionType: "QUALIFIER" }),
+      competition([], {
+        id: "unknown",
+        tournament: { name: "unknown", status: "FINISHED", year: 2026, startsOn: "2026-01-08", endsOn: "2026-01-08" },
+        plan: { circuit: "Cup" },
+      }),
+    ],
+    { now: NOW },
+  )
+
+  assert.deepEqual(
+    groups[0]!.rows[0]!.years[0]!.map(({ view, winner }) => [view.id, winner?.id ?? null]),
+    [
+      ["Cup 2026", "a"],
+      ["unknown", null],
+    ],
+  )
+  assert.deepEqual(titles, [])
+})
+
+test("titles count by team over every circuit, those with two or more, the most first", () => {
+  const { titles } = circuitHistory(
+    [...yearly("Cup", { 2026: "a", 2025: "b", 2024: "a", 2023: "b" }), ...yearly("Other", { 2026: "c", 2025: "a" })],
+    { now: NOW },
+  )
+
+  assert.deepEqual(
+    titles.map(({ key, count }) => [key, count]),
+    [
+      ["a", 3],
+      ["b", 2],
+    ],
+  )
+})
+
 test("on a page of one year a season loses the year and the marks around it", () => {
   assert.equal(seasonOfYear("Mùa Xuân 2026", 2026), "Mùa Xuân")
   assert.equal(seasonOfYear("2026 - Wildcard", 2026), "Wildcard")
@@ -249,4 +272,12 @@ test("on a page of one year a season loses the year and the marks around it", ()
 test("a part is named without the season it belongs to", () => {
   assert.equal(partName("APL 2026 - Wildcard", "APL 2026", "APL", 2026), "Wildcard")
   assert.equal(partName("APL Queens 2026", "APL 2026", "APL", 2026), "Queens")
+})
+
+test("in a table a season is what its name adds to the circuit and the year", () => {
+  assert.equal(seasonInYear("Đấu Trường Danh Vọng Mùa Xuân 2022", "Đấu Trường Danh Vọng", 2022), "Xuân")
+  assert.equal(seasonInYear("BOOYAH! Arena of Glory Series B Winter 2022", "Arena of Glory Series B", 2022), "Winter")
+  assert.equal(seasonInYear("RoV Pro League Mùa 4", "RoV Pro League", 2019), "Mùa 4")
+  assert.equal(seasonInYear("AIC 2026", "AIC", 2026), "")
+  assert.equal(seasonInYear("Showdown 2026", "", 2026), "Showdown")
 })
