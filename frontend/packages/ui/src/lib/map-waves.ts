@@ -160,11 +160,18 @@ export function pressTower(lanes: readonly WaveLane[], fallen: ReadonlySet<strin
 export const guardOf = ({ towers, bases }: WaveLane, side: Side, fallen: ReadonlySet<string>): LaneTower | null =>
   towers[side].find(({ ref }) => !fallen.has(ref)) ?? bases[side]
 
-/** Those of every lane and both sides, each once: a base can guard more than one lane. */
-export function guards(lanes: readonly WaveLane[], fallen: ReadonlySet<string>): LaneTower[] {
-  const all = lanes.flatMap((lane) => SIDES.flatMap((side) => guardOf(lane, side, fallen) ?? []))
-  return [...new Map(all.map((guard) => [guard.ref, guard])).values()]
-}
+/** Each once: a base stands at the end of more than one lane. */
+const once = (all: readonly LaneTower[]) => [...new Map(all.map((tower) => [tower.ref, tower])).values()]
+
+/** Those of every lane and both sides. */
+export const guards = (lanes: readonly WaveLane[], fallen: ReadonlySet<string>): LaneTower[] =>
+  once(lanes.flatMap((lane) => SIDES.flatMap((side) => guardOf(lane, side, fallen) ?? [])))
+
+/** Every tower and base that still stands. A hero can come round the front tower, so those behind it matter as well. */
+export const shooters = (lanes: readonly WaveLane[], fallen: ReadonlySet<string>): LaneTower[] =>
+  once(
+    lanes.flatMap(({ towers, bases }) => [towers.BLUE, towers.RED, bases.BLUE ?? [], bases.RED ?? []].flat()),
+  ).filter(({ ref }) => !fallen.has(ref))
 
 /** Whether every tower of a side has fallen in a lane, which gives the other side its strongest soldiers there. */
 export const opened = ({ towers }: WaveLane, side: Side, fallen: ReadonlySet<string>) =>

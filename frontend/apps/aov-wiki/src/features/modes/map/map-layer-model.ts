@@ -176,7 +176,7 @@ export const isNamedBy = (marker: Marker, name: string | null) =>
 
 /**
  * How many places each layer has among some markers of a map; an altar goes with its base and is not counted beside it.
- * The bushes are those of the ground, as only a few wear a sign, and `guns` is how many towers and bases guard a lane.
+ * The bushes are those of the ground, as only a few wear a sign, and `guns` is how many towers and bases still stand.
  */
 export function countLayers(
   content: Pick<MapContent, "lanes" | "areas" | "terrain">,

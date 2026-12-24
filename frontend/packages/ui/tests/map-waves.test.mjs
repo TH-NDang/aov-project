@@ -9,6 +9,7 @@ import {
   guardOf,
   guards,
   pressTower,
+  shooters,
   strongest,
   towerOf,
   walked,
@@ -98,6 +99,13 @@ test("the front tower that stands guards a lane, then those behind it, then the 
     guards(lanes, lost).flatMap(({ side, ref }) => (side === "RED" ? [ref] : [])),
     ["base.red"],
   )
+})
+
+test("every tower and base that stands shoots, each told once", () => {
+  const all = shooters(lanes, standing)
+  assert.equal(new Set(all.map(({ ref }) => ref)).size, all.length)
+  assert.equal(all.length, lanes.flatMap(({ towers }) => [...towers.BLUE, ...towers.RED]).length + 2)
+  assert.equal(shooters(lanes, pressTower(lanes, standing, "outer.red-mid")).length, all.length - 1)
 })
 
 test("the stretch where soldiers can meet grows with every tower that falls", () => {

@@ -21,7 +21,7 @@ import {
 import { settled, type Draw } from "@aov/ui/lib/map-draw"
 import type { LaneFight } from "@aov/ui/lib/map-fights"
 import { comeBy, hasCome } from "@aov/ui/lib/map-presence"
-import { guards } from "@aov/ui/lib/map-waves"
+import { guards, shooters } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
 import { countLayers, layerOf, type Named } from "./map-layer-model"
 import type { Battle } from "./use-battle"
@@ -246,7 +246,7 @@ export function useScene({
       ),
     [there, later, isOff, view],
   )
-  const guns = useMemo(() => guards(lanes, fallen), [lanes, fallen])
+  const guns = useMemo(() => shooters(lanes, fallen), [lanes, fallen])
   const counts = useMemo(() => {
     const each = new Map([...there, ...all].map((marker) => [marker.ref, marker]))
     return countLayers(
