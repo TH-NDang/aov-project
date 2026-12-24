@@ -22,14 +22,14 @@ const GRAND = "linh-sieu-cap-cuong-hoa"
 
 /**
  * How long a wave takes from its base to the middle of its lane, from each time of the match on, in seconds. It is the
- * same for every lane, so the soldiers of the longer side lanes walk faster (seen in training mode, 23/12/2026).
+ * same for every lane, so the soldiers of the longer side lanes walk faster (measured in training mode, 23/12/2026; the
+ * game's own text also names minute 4, when nothing changed).
  */
 const HALF_WAY: readonly (readonly [from: number, seconds: number])[] = [
   [0, 20.3],
-  [240, 19],
-  [480, 18],
-  [720, 17],
-  [900, 16],
+  [480, 18.3],
+  [720, 16.8],
+  [900, 15.7],
 ]
 
 /** How long after its time a wave steps onto the lane, in seconds. */
