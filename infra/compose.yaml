@@ -14,7 +14,7 @@ x-logging: &logging
 # Object storage is Cloudflare R2 (ADR-021, ADR-030). Its values default to empty instead of stopping Compose, so that
 # preflight can list every one that is missing at once.
 x-storage-tool: &storage-tool
-  image: rclone/rclone:1.71
+  image: rclone/rclone:1.76
   entrypoint: ["/bin/sh", "/scripts/media.sh"]
   environment:
     RCLONE_CONFIG_STORE_TYPE: s3
@@ -137,7 +137,7 @@ services:
         condition: service_healthy
 
   redis:
-    image: redis:8.2-alpine
+    image: redis:8.12-alpine
     restart: unless-stopped
     # A cache that can be lost (ADR-012): no persistence, bounded memory, reachable only on this network.
     command:
@@ -172,7 +172,7 @@ services:
 
   # Run by scheduled.sh backup after the nightly dump: copies new dumps to the offsite bucket, never deleting one.
   db-offsite:
-    image: rclone/rclone:1.71
+    image: rclone/rclone:1.76
     profiles: [ops]
     entrypoint: ["/bin/sh", "/scripts/offsite.sh"]
     environment:
