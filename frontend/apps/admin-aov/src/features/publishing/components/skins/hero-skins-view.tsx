@@ -298,6 +298,9 @@ export function HeroSkinsView({
               {!selected.portraitAssetId && selected.headAssetId && ", Wiki đang dùng ảnh head cũ thay chỗ này"}
             </p>
           )}
+          {selectedText?.translatedFrom && (
+            <p className="type-meta break-words">Tên tự dịch từ {selectedText.translatedFrom}, có thể sai</p>
+          )}
           {selectedText?.description && (
             <p className="type-meta line-clamp-3 break-words" title={selectedText.description}>
               <AdminEntityText text={selectedText.description} />
