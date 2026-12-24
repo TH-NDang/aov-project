@@ -20,9 +20,9 @@ public interface FeedApi {
     int MAX_PAGE = 1_000;
     int MAX_NEXT = 30;
 
-    @Operation(operationId = "feedApi_videos", summary = "Videos of the feed", description = "Public. Videos of the official channels (ADR-047) and of the creators' channels (ADR-034), newest first; two long videos of one channel stand at least a day apart. `form` is `VIDEO` or `SHORT`. `about` (`hero:id`) keeps every video whose title names the hero; a subject of another kind has no videos. After a start of the service the creators' videos join within a minute.")
+    @Operation(operationId = "feedApi_videos", summary = "Videos of the feed", description = "Public. Videos of the official channels (ADR-047) and of the creators' channels (ADR-034), newest first; two long videos of one channel stand at least a day apart. `form` is `VIDEO` or `SHORT`. `about` (`hero:id`) keeps every video whose title names the hero; a subject of another kind has no videos. `official` keeps one side: `true` the official channels, `false` the creators. After a start of the service the creators' videos join within a minute.")
     ResponseEntity<PageSlice<FeedVideo>> videos(VideoForm form,
-            @Parameter(description = "`kind:id`, as `GET /posts` takes it.") String about,
+            @Parameter(description = "`kind:id`, as `GET /posts` takes it.") String about, Boolean official,
             @Min(0) @Max(MAX_PAGE) int page, @Min(1) @Max(MAX_VIDEOS) int size);
 
     @Operation(operationId = "feedApi_video", summary = "One video of the feed", description = "Public. A video by its YouTube id: any published video of the library, or one of the creators' newest; `LIBRARY_VIDEO_NOT_FOUND` otherwise.")

@@ -1,16 +1,22 @@
 import type { ActivePage, FeedPost, FeedVideo } from "@aov/community-contracts"
 
-/** Posts between two parts made of videos, so what people write leads. */
+/** Posts between two videos of the official channels, so what people write leads. */
 const POSTS_BETWEEN = 4
-/** Creators whose newest video the part about them holds, one each; fewer than two make no part. */
-const CREATORS = 4
-const CREATORS_AT_LEAST = 2
+/** Creators whose newest video the feed names, one each. */
+const CREATORS = 5
 const DAY = 86_400_000
 
-/** A part of the feed made of videos: one on its own, the row of Shorts, or the creators' newest. */
-export type VideoPart =
-  { kind: "video"; video: FeedVideo } | { kind: "shorts" } | { kind: "creators"; videos: FeedVideo[] }
-export type FeedPart = { kind: "post"; item: FeedPost } | VideoPart
+export type FeedEntry = { kind: "post"; item: FeedPost } | { kind: "video"; video: FeedVideo }
+/** What stands in the list only where there is no column beside it: a row with a name of its own. */
+export type FeedRow = "topics" | "shorts" | "creators"
+export type FeedPart = FeedEntry | { kind: "row"; row: FeedRow }
+
+/** How many entries stand over each row. The places never change, so neither many posts nor none move a row. */
+export const FEED_ROWS: readonly (readonly [over: number, row: FeedRow])[] = [
+  [1, "topics"],
+  [3, "shorts"],
+  [7, "creators"],
+]
 
 /** The first item of each key, in the order they came. */
 function distinct<T>(items: readonly T[], keyOf: (item: T) => string) {
@@ -23,39 +29,36 @@ function distinct<T>(items: readonly T[], keyOf: (item: T) => string) {
 }
 
 /**
- * The parts made of videos in the order the feed shows them: the newest official video, the Shorts, the creators'
- * newest side by side, then every other video on its own. What leads is picked from the first page alone, so a later
- * page never moves what the reader has seen. The feed about one subject has no part for creators: `creators` is false.
+ * The entries of the feed: posts, with a video after every fourth; once the posts end (`ended`), the videos left over.
  */
-export function videoParts(
-  pages: readonly (readonly FeedVideo[])[],
-  { shorts, creators }: { shorts: boolean; creators: boolean },
-): VideoPart[] {
-  const first = pages[0] ?? []
-  const lead = (creators ? first.find((video) => video.channel.official) : undefined) ?? first[0]
-  const others = first.filter((video) => video !== lead && !video.channel.official)
-  const newest = creators ? distinct(others, (video) => video.channel.id).slice(0, CREATORS) : []
-  const group = newest.length >= CREATORS_AT_LEAST ? newest : []
-  const used = new Set([lead, ...group].map((video) => video?.id))
-  const rest = distinct(pages.flat(), (video) => video.id).filter((video) => !used.has(video.id))
-  return [
-    ...(lead ? [{ kind: "video" as const, video: lead }] : []),
-    ...(shorts ? [{ kind: "shorts" as const }] : []),
-    ...(group.length ? [{ kind: "creators" as const, videos: group }] : []),
-    ...rest.map((video) => ({ kind: "video" as const, video })),
-  ]
+export function feedEntries(
+  posts: readonly FeedPost[],
+  ended: boolean,
+  videos: readonly (readonly FeedVideo[])[],
+): FeedEntry[] {
+  const left = distinct(videos.flat(), ({ id }) => id).map((video) => ({ kind: "video" as const, video }))
+  const entries: FeedEntry[] = []
+  distinct(posts, ({ post }) => post.id).forEach((item, at) => {
+    entries.push({ kind: "post", item })
+    if ((at + 1) % POSTS_BETWEEN === 0 && left.length) entries.push(left.shift()!)
+  })
+  return ended ? [...entries, ...left] : entries
 }
 
-/** The feed: posts, with a part made of videos after every few; once the posts end (`ended`), the parts left over. */
-export function feedParts(posts: readonly FeedPost[], ended: boolean, videos: readonly VideoPart[]): FeedPart[] {
+/** The entries with each row at its place; a row whose place the feed never reaches ends it. */
+export function withRows(entries: readonly FeedEntry[], rows = FEED_ROWS): FeedPart[] {
   const parts: FeedPart[] = []
   let next = 0
-  distinct(posts, ({ post }) => post.id).forEach((item, at) => {
-    parts.push({ kind: "post", item })
-    if ((at + 1) % POSTS_BETWEEN === 0 && next < videos.length) parts.push(videos[next++]!)
+  entries.forEach((entry, at) => {
+    parts.push(entry)
+    for (; next < rows.length && rows[next]![0] === at + 1; next++) parts.push({ kind: "row", row: rows[next]![1] })
   })
-  return ended ? [...parts, ...videos.slice(next)] : parts
+  return [...parts, ...rows.slice(next).map(([, row]) => ({ kind: "row" as const, row }))]
 }
+
+/** The newest video of each creator, those who put one out last first. */
+export const creatorsNewest = (videos: readonly FeedVideo[]) =>
+  distinct(videos, (video) => video.channel.id).slice(0, CREATORS)
 
 /** Whether a page posted or published within the last day, which rings it. */
 export const isNew = (latestAt: string, now = Date.now()) => now - Date.parse(latestAt) < DAY

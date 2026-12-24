@@ -12,24 +12,35 @@ import "./shorts-row.css"
 
 /** Shorts drawn side by side: what a wide column holds, and what a phone's row swipes through. */
 const WIDE = 5
+const FEW = 3
 const PHONE = 12
 
 /**
  * The newest Shorts side by side; each opens the list that swipes, from it on. `about` keeps that list to the Shorts
- * about one subject. `shorts` is undefined while they are read, which holds their place.
+ * about one subject; `few` fits them in a narrow column. `shorts` is undefined while they are read, which holds their
+ * place.
  */
-export function ShortsRow({ shorts, about }: { shorts: readonly FeedVideo[] | undefined; about?: string }) {
+export function ShortsRow({
+  shorts,
+  about,
+  few = false,
+}: {
+  shorts: readonly FeedVideo[] | undefined
+  about?: string
+  few?: boolean
+}) {
   const compact = usePageLayout() === "compact"
-  const shown = shorts?.slice(0, compact ? PHONE : WIDE)
+  const across = few ? FEW : WIDE
+  const shown = shorts?.slice(0, compact ? PHONE : across)
   return (
-    <ul className="sr">
+    <ul className="sr" data-few={few || undefined}>
       {shown
         ? shown.map((video) => (
             <li key={video.id}>
               <ShortTile video={video} about={about} />
             </li>
           ))
-        : Array.from({ length: WIDE }, (_, at) => (
+        : Array.from({ length: across }, (_, at) => (
             <li key={at} aria-hidden="true">
               <span className="hub-skeleton sr-picture" />
             </li>

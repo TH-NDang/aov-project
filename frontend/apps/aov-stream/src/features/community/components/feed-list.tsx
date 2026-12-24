@@ -8,17 +8,14 @@ import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { useFollowedIds } from "../../../lib/community-queries"
 import { activePagesQuery, feedVideosQuery } from "../../../lib/feed-queries"
-import { CREATORS_PATH } from "../../../lib/people-lists"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { useNow } from "../../../lib/use-now"
-import { feedParts, isNew, videoParts, type FeedPart } from "../model/feed-order"
+import { feedEntries, isNew, withRows, type FeedPart as Part, type FeedRow as FeedRowName } from "../model/feed-order"
 import { PostCard } from "./community-post"
-import { FeedPart as Part } from "./feed-part"
-import { FeedTopicRow } from "./feed-topics"
+import { FeedCreators, FeedShorts } from "./feed-rows"
+import { FeedTopics } from "./feed-topics"
 import { usePostDetail } from "./post-detail"
-import { ShortsRow } from "./shorts-row"
 import { VideoEntry } from "./video-entry"
-import { VideoLine } from "./video-line"
 import "./feed-list.css"
 
 /** The posts of the feed as the reader sees them, or those about one subject. */
@@ -39,9 +36,9 @@ function useFeedPosts(about: string | undefined) {
 }
 
 /**
- * The feed in one column, without tabs: posts lead, the official pages' first, and after every few of them comes a
- * part made of videos (`feedParts`). Once the posts end the videos go on. With `about` it holds what is said and shown
- * of one subject.
+ * The feed's list, without tabs: posts, the official pages' first, and a video of the official channels after every
+ * fourth, which go on once the posts end. What stands beside it on a wide screen (`FeedLane`) has fixed places in it
+ * elsewhere (`withRows`). With `about` it holds what is said and shown of one subject, by anyone.
  */
 export function FeedList({ about }: { about?: string }) {
   const { text } = useStreamLocale()
@@ -49,11 +46,9 @@ export function FeedList({ about }: { about?: string }) {
   const now = useNow()
   const detail = usePostDetail()
   const posts = useFeedPosts(about)
-  const videos = useInfiniteQuery(feedVideosQuery("VIDEO", about))
-  const shorts = useInfiniteQuery(feedVideosQuery("SHORT", about))
+  const videos = useInfiniteQuery(feedVideosQuery("VIDEO", about ? { about } : { official: true }))
   const pages = useQuery(activePagesQuery).data?.items
   const items = posts.data?.pages.flatMap((page) => page.items) ?? []
-  const newest = shorts.data?.pages[0]?.items
 
   // Posts alone still make a feed, so only their failure stops it; videos that cannot be read are left out.
   if (posts.isPending || videos.isPending) return <FeedLoading />
@@ -67,38 +62,13 @@ export function FeedList({ about }: { about?: string }) {
         </button>
       </div>
     )
-  const parts = feedParts(
-    items,
-    !posts.hasNextPage,
-    videoParts(videos.data?.pages.map((page) => page.items) ?? [], {
-      shorts: shorts.isPending || !!newest?.length,
-      creators: !about,
-    }),
-  )
-  if (!parts.length) return <NothingYet about={!!about} />
+  const entries = feedEntries(items, !posts.hasNextPage, videos.data?.pages.map((page) => page.items) ?? [])
+  if (!entries.length && about) return <NothingYet about />
 
   const official = new Set(pages?.filter((page) => page.official).map(({ id }) => id))
-  const draw = (part: FeedPart) => {
+  const draw = (part: Part) => {
     if (part.kind === "video") return <VideoEntry video={part.video} besides={about} />
-    if (part.kind === "shorts")
-      return (
-        <Part name="Shorts">
-          <ShortsRow shorts={newest} about={about} />
-        </Part>
-      )
-    if (part.kind === "creators")
-      return (
-        <Part
-          name={text("Nhà sáng tạo vừa đăng", "New from creators")}
-          more={{ to: CREATORS_PATH, label: text("Xem thêm", "See more") }}
-        >
-          <div className="fl-creators">
-            {part.videos.map((video) => (
-              <VideoLine key={video.id} video={video} />
-            ))}
-          </div>
-        </Part>
-      )
+    if (part.kind === "row") return <FeedRow row={part.row} about={about} />
     const { post, page } = part.item
     return (
       <PostCard
@@ -116,11 +86,8 @@ export function FeedList({ about }: { about?: string }) {
   return (
     <>
       <div className="ps-list" data-feed="">
-        {parts.map((part, at) => (
-          <Fragment key={keyOf(part)}>
-            {draw(part)}
-            {at === 0 && !about && <FeedTopicRow />}
-          </Fragment>
+        {withRows(entries, about ? SUBJECT_ROWS : undefined).map((part) => (
+          <Fragment key={keyOf(part)}>{draw(part)}</Fragment>
         ))}
       </div>
       {opened && (
@@ -143,8 +110,21 @@ export function FeedList({ about }: { about?: string }) {
   )
 }
 
-const keyOf = (part: FeedPart) =>
-  part.kind === "post" ? `post:${part.item.post.id}` : part.kind === "video" ? `video:${part.video.id}` : part.kind
+/** The feed about one subject has its Shorts in the list on every screen; the column beside it is not about it. */
+const SUBJECT_ROWS = [[1, "shorts"]] as const
+
+/** A row of the list; those of the whole feed are drawn only where there is no column beside it (feed-rows.css). */
+function FeedRow({ row, about }: { row: FeedRowName; about?: string }) {
+  if (about) return <FeedShorts about={about} />
+  return (
+    <div className="fr-row">
+      {row === "topics" ? <FeedTopics row /> : row === "shorts" ? <FeedShorts /> : <FeedCreators />}
+    </div>
+  )
+}
+
+const keyOf = (part: Part) =>
+  part.kind === "post" ? `post:${part.item.post.id}` : part.kind === "video" ? `video:${part.video.id}` : part.row
 
 function FeedLoading() {
   const { text } = useStreamLocale()

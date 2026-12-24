@@ -135,7 +135,7 @@ function About({ video }: { video: FeedVideo }) {
 function Same({ subject }: { subject: string }) {
   const { text, languageTag } = useStreamLocale()
   const [entity] = useSubjectReferences([subject])
-  const shorts = useInfiniteQuery(feedVideosQuery("SHORT", subject)).data?.pages[0]?.items
+  const shorts = useInfiniteQuery(feedVideosQuery("SHORT", { about: subject })).data?.pages[0]?.items
   if (!entity || !shorts?.length) return null
   const name = subjectName(entity, languageTag)
   return (

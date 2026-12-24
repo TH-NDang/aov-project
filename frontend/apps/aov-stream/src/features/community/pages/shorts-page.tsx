@@ -39,7 +39,7 @@ export function ShortsPage() {
   // The reel starts at the Short that was opened; the ones it comes to are in the list already.
   const [first] = useState(id)
   const opened = useQuery(feedVideoQuery(first))
-  const list = useInfiniteQuery(feedVideosQuery("SHORT", about))
+  const list = useInfiniteQuery(feedVideosQuery("SHORT", { about }))
   useWholeScreen(compact)
   // The sound of the page is the Short's.
   useEffect(() => {

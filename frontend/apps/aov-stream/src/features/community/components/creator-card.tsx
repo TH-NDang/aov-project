@@ -35,9 +35,9 @@ export function CreatorCard({ creator, video }: { creator: Creator; video: YouTu
         <StreamImage src={channel?.avatarUrl ?? page.content?.avatarUrl} name={name} />
       </Link>
       <div className="cc-words">
-        <h2>
+        <h3>
           <Link to={to}>{video.title}</Link>
-        </h2>
+        </h3>
         <Link className="cc-name" to={`/pages/${page.code}`}>
           {name}
         </Link>

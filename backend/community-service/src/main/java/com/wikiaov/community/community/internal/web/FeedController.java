@@ -34,10 +34,10 @@ class FeedController implements FeedApi {
     @Override
     @GetMapping(path = ApiPaths.ROOT + "/feed/videos", version = "1")
     public ResponseEntity<PageSlice<FeedVideo>> videos(@RequestParam(required = false) VideoForm form,
-            @RequestParam(required = false) String about, @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "24") int size) {
-        QueryParameters.requireOnly(request, Set.of("form", "about", "page", "size"));
-        return kept(feed.videos(form == VideoForm.LIVE ? null : form, about, page, size));
+            @RequestParam(required = false) String about, @RequestParam(required = false) Boolean official,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "24") int size) {
+        QueryParameters.requireOnly(request, Set.of("form", "about", "official", "page", "size"));
+        return kept(feed.videos(form == VideoForm.LIVE ? null : form, about, official, page, size));
     }
 
     @Override

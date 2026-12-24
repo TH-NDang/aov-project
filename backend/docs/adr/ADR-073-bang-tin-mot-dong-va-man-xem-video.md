@@ -15,9 +15,12 @@ video trong bảy ngày) mà Stream không dùng, và kênh của các nhà sán
 
 ## Quyết định
 
-1. **Một danh sách, không tab.** Bài viết dẫn đầu, cứ bốn bài chen một phần video; hết bài thì video nối tiếp. Phần dẫn đầu
-   của video chỉ chọn từ trang đầu, nên tải thêm không làm dời những gì người đọc đã thấy (`feed-order.ts`). Tỷ số, giải
-   nổi bật và cột "Đang theo dõi" bị bỏ khỏi bảng tin.
+1. **Hai làn cố định, không tab.** Làn chính là bài viết, sau mỗi bốn bài có một video của kênh chính thức; hết bài thì
+   video nối tiếp, nên ngày chưa có bài làn này vẫn đầy. Làn bên có Shorts, video của nhà sáng tạo và tướng đang được nói
+   tới. Bài đăng nhiều hay ít cũng không đẩy phần nào của làn bên xuống. Màn hẹp chỉ có một cột nên các hàng của làn bên
+   đứng ở chỗ cố định trong danh sách: sau mục 1, 3 và 7 (`FEED_ROWS` trong `feed-order.ts`). Bản đầu xếp mọi thứ vào một
+   danh sách; chủ dự án xem ảnh rồi nói không rõ cấu trúc và sợ bài nhiều đẩy video xuống. `GET /feed/videos?official=`
+   tách hai nguồn. Tỷ số, giải nổi bật và cột "Đang theo dõi" bị bỏ khỏi bảng tin.
 2. **Thứ tự theo người viết.** Bài page chính thức đứng đầu trong 24 giờ. Thứ người đọc theo dõi (page, thành viên, thẻ của
    bài) và bài của chính họ được tính mới hơn một ngày. Không có điểm tương tác: ít bài thì điểm đó chỉ là nhiễu, và thứ tự
    phải giải thích được bằng một câu.

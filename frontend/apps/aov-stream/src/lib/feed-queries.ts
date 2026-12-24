@@ -15,15 +15,27 @@ function kept<T extends { items: FeedVideo[] }>(client: QueryClient, answer: T) 
   return answer
 }
 
-/** The videos of the feed of one form, newest first; `about` (`kind:id`) keeps those about one subject. */
-export const feedVideosQuery = (form: FeedVideoForm, about?: string) =>
+/**
+ * The videos of the feed of one form, newest first; `about` (`kind:id`) keeps those about one subject, `official` those
+ * of the official channels or, when false, of the creators.
+ */
+export const feedVideosQuery = (
+  form: FeedVideoForm,
+  { about, official }: { about?: string; official?: boolean } = {},
+) =>
   infiniteQueryOptions({
-    queryKey: communityKeys.feedVideos(form, about),
+    queryKey: communityKeys.feedVideos(form, about, official),
     initialPageParam: 0,
     queryFn: async ({ pageParam, client }) =>
       kept(
         client,
-        await communityApi.feedVideos({ form, ...(about ? { about } : {}), page: String(pageParam), size: "24" }),
+        await communityApi.feedVideos({
+          form,
+          ...(about ? { about } : {}),
+          ...(official === undefined ? {} : { official: String(official) }),
+          page: String(pageParam),
+          size: "24",
+        }),
       ),
     getNextPageParam: nextPageOf,
     staleTime: FRESH,

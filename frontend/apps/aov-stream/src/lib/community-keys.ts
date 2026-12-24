@@ -34,7 +34,8 @@ export const communityKeys = {
   feed: (revision: number, about?: string) => ["community-feed", revision, about ?? null] as const,
   /** The newest posts about one subject (`kind:id`), as a subject's page shows them. */
   postsAbout: (about: string, size: number) => ["community-feed", "about", about, size] as const,
-  feedVideos: (form: string, about?: string) => ["feed-videos", form, about ?? null] as const,
+  feedVideos: (form: string, about?: string, official?: boolean) =>
+    ["feed-videos", form, about ?? null, official ?? null] as const,
   feedVideo: (videoId: string) => ["feed-video", videoId] as const,
   videosAfter: (videoId: string) => ["feed-video", videoId, "next"] as const,
   activePages: ["feed-pages"] as const,

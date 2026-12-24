@@ -8,7 +8,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { signIn, useCommunitySession } from "../../../lib/stream-auth"
 import { useFollowPage, useSuggestions } from "../../../lib/community-queries"
 import { ProfileFacts } from "../../../components/community-ui"
-import { FEED_PAGES_PATH } from "../../../lib/people-lists"
+import { CHANNELS_PATH } from "../../../lib/people-lists"
 import { Tip } from "../../../components/stream-tip"
 
 /**
@@ -55,7 +55,7 @@ function FollowSuggestions() {
         <h2 id="side-suggestions" className="hub-card-title">
           {text("Gợi ý theo dõi", "Who to follow")}
         </h2>
-        <Link to={FEED_PAGES_PATH} className="hub-card-more">
+        <Link to={CHANNELS_PATH} className="hub-card-more">
           {text("Xem tất cả", "See all")}
         </Link>
       </div>

@@ -1,4 +1,4 @@
-/* Shorts side by side: five across a column, or a row the thumb swipes on a phone, the next one cut at the edge. */
+/* Shorts side by side: five across a column, three where it is narrow, or a row the thumb swipes on a phone, the next one cut at the edge. */
 .sr {
   display: grid;
   margin: 0;
@@ -6,6 +6,9 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
   list-style: none;
+}
+.sr[data-few] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .sr-tile {
   display: grid;

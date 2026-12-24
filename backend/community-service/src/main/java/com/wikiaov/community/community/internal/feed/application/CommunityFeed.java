@@ -73,12 +73,16 @@ public class CommunityFeed {
 
     /**
      * Videos newest first. Without {@code about} a channel's long videos stand a day apart; with it, every video whose
-     * title names the hero is kept. Titles are read for heroes only, so no other subject has videos.
+     * title names the hero is kept. Titles are read for heroes only, so no other subject has videos. {@code official}
+     * keeps the official channels alone, or the creators alone when false.
      */
     @Transactional(readOnly = true)
-    public PageSlice<FeedVideo> videos(@Nullable VideoForm form, @Nullable String about, int page, int size) {
+    public PageSlice<FeedVideo> videos(@Nullable VideoForm form, @Nullable String about, @Nullable Boolean official,
+            int page, int size) {
         var subject = PageChecks.about(about);
-        var found = subject == null ? newest(form) : about(subject, form);
+        var merged = VideoOrder.merged(Boolean.FALSE.equals(official) ? List.of() : fromLibrary(form, subject),
+                Boolean.TRUE.equals(official) ? List.of() : fromCreators(form, subject));
+        var found = subject != null || form == VideoForm.SHORT ? merged : VideoOrder.spaced(merged);
 
         int from = Math.min(found.size(), Math.multiplyExact(page, size));
         return new PageSlice<>(found.subList(from, Math.min(found.size(), from + size)), page, size, found.size());
@@ -98,7 +102,9 @@ public class CommunityFeed {
 
         var candidates = VideoOrder.merged(official(VideoForm.VIDEO), uploads(VideoForm.VIDEO));
         for (var key : watched.subjects()) {
-            candidates = VideoOrder.merged(candidates, about(PostSubject.parse(key), VideoForm.VIDEO));
+            var subject = PostSubject.parse(key);
+            candidates = VideoOrder.merged(candidates, VideoOrder.merged(fromLibrary(VideoForm.VIDEO, subject),
+                    fromCreators(VideoForm.VIDEO, subject)));
         }
 
         return new FeedVideos(VideoOrder.next(watched, candidates, clock.instant(), size));
@@ -178,21 +184,24 @@ public class CommunityFeed {
         return new PostSubject(PostSubject.Kind.HERO, id).key();
     }
 
-    private List<FeedVideo> newest(@Nullable VideoForm form) {
-        var merged = VideoOrder.merged(official(form), uploads(form));
-        return form == VideoForm.SHORT ? merged : VideoOrder.spaced(merged);
-    }
-
-    private List<FeedVideo> about(PostSubject subject, @Nullable VideoForm form) {
+    /** The official channels' newest videos, or every one that names the subject. */
+    private List<FeedVideo> fromLibrary(@Nullable VideoForm form, @Nullable PostSubject subject) {
+        if (subject == null) {
+            return official(form);
+        }
         if (subject.kind() != PostSubject.Kind.HERO) {
             return List.of();
         }
         var pages = officialPages();
-        var tagged = library.shown(new PublicFilter(form, null, subject.id(), null, null, null), 0, VideoLibrary.NEWEST)
+        return library.shown(new PublicFilter(form, null, subject.id(), null, null, null), 0, VideoLibrary.NEWEST)
                 .items()
                 .stream().map(video -> view(video, pages)).toList();
-        var named = uploads(form).stream().filter(video -> video.subjects().contains(subject.key())).toList();
-        return VideoOrder.merged(tagged, named);
+    }
+
+    /** The creators' uploads, or those that name the subject. */
+    private List<FeedVideo> fromCreators(@Nullable VideoForm form, @Nullable PostSubject subject) {
+        return uploads(form).stream().filter(video -> subject == null || video.subjects().contains(subject.key()))
+                .toList();
     }
 
     /** The creators' uploads; null keeps both forms. */

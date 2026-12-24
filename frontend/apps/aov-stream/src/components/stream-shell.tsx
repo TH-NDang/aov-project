@@ -75,6 +75,7 @@ const destinations: Destination[] = [
 export function StreamShell({
   children,
   aside,
+  asideWide = false,
   lead,
   search: listSearch,
   bar,
@@ -83,6 +84,8 @@ export function StreamShell({
 }: {
   children: ReactNode
   aside?: ReactNode
+  /** Gives the column the room of a list of videos rather than of shortcuts. */
+  asideWide?: boolean
   lead?: ReactNode
   search?: PageSearch
   bar?: ReactNode
@@ -226,7 +229,10 @@ export function StreamShell({
         )}
         <main id="main" className="hub-body" tabIndex={-1}>
           {lead}
-          <div className={aside ? "hub-content hub-content-split" : "hub-content"}>
+          <div
+            className={aside ? "hub-content hub-content-split" : "hub-content"}
+            data-aside={asideWide ? "wide" : undefined}
+          >
             <div className="hub-main">{children}</div>
             {aside && (
               <aside className="hub-aside" aria-label={text("Gợi ý và tài khoản", "Suggestions and account")}>

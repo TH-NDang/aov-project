@@ -33,7 +33,7 @@
   font-size: 12px;
   line-height: 16px;
 }
-.cc-words h2 {
+.cc-words h3 {
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
@@ -69,7 +69,7 @@
   }
 }
 @media (max-width: 899.98px) {
-  .cc-words h2 {
+  .cc-words h3 {
     font-size: 15px;
     line-height: 21px;
   }

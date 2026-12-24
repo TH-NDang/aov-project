@@ -1,15 +1,4 @@
-/* Parts of the feed made of videos: the creators' newest two by two, one under another on a phone. */
-.fl-creators {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 20px;
-}
+/* Places held while the feed is read. */
 .fl-ghost {
   height: 168px;
-}
-
-@media (max-width: 899.98px) {
-  .fl-creators {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

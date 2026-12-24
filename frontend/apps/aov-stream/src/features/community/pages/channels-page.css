@@ -1,8 +1,19 @@
-/* The creators' channels, each a card with its newest video (creator-card.css). */
+/* The channels: the official ones (official-channels.css), then each creator as a card (creator-card.css). */
 .cp-container.nc-page {
-  gap: 20px;
+  gap: 28px;
 }
-.nc-page ul {
+.nc-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.nc-part > h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+:is(ul.nc-cards, .nc-quiet > ul) {
   margin: 0;
   padding: 0;
   list-style: none;

@@ -7,7 +7,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useFollowedIds } from "../../../lib/community-queries"
 import { activePagesQuery } from "../../../lib/feed-queries"
-import { FEED_PAGES_PATH } from "../../../lib/people-lists"
+import { CHANNELS_PATH } from "../../../lib/people-lists"
 import { useNow } from "../../../lib/use-now"
 import { followedFirst, isNew } from "../model/feed-order"
 import "./active-pages.css"
@@ -45,13 +45,13 @@ export function ActivePages() {
             ))}
         {pages.data && (
           <li>
-            <Link className="ap-page" to={FEED_PAGES_PATH}>
+            <Link className="ap-page" to={CHANNELS_PATH}>
               <span className="ap-ring">
                 <span className="ap-picture" data-all="">
                   <StreamIcon name="chevronRight" size={20} />
                 </span>
               </span>
-              <span className="ap-name">{text("Tất cả trang", "All pages")}</span>
+              <span className="ap-name">{text("Tất cả kênh", "All channels")}</span>
             </Link>
           </li>
         )}

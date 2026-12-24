@@ -5,27 +5,27 @@ import { PageBar } from "../../../components/page-bar"
 import { StreamHead } from "../../../components/stream-head"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShell } from "../../../components/stream-shell"
-import { exploreTarget, FEED_PAGES_PATH } from "../../../lib/people-lists"
+import { exploreTarget, CHANNELS_PATH } from "../../../lib/people-lists"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { AboutHead } from "../components/about-head"
 import { ActivePages } from "../components/active-pages"
 import { CommunityAside } from "../components/community-aside"
 import { LiveRow } from "../components/community-live"
 import { FeedList } from "../components/feed-list"
-import { FeedTopicList } from "../components/feed-topics"
+import { FeedLane } from "../components/feed-rows"
 import { PostComposer } from "../components/post-composer"
 import "../components/community.css"
 import "./community-home.css"
 
 /** Where the tabs the feed once had lead now: most of what they held is in the one feed. */
 const OLD_TABS: Record<string, string> = {
-  pages: FEED_PAGES_PATH,
+  pages: CHANNELS_PATH,
   results: "/competitions?tab=schedule&scope=results",
 }
 
 /**
- * The feed: one column without tabs. The pages that posted lately stand over it as round pictures, then what everyone
- * wrote and published. With `?about=` (`kind:id`) it holds one subject, with the way back to all of it.
+ * The feed, without tabs: the channels that posted lately as round pictures, under them what people and the official
+ * pages publish, and beside that a column for Shorts and creators. With `?about=` (`kind:id`) it holds one subject, with the way back to all of it.
  */
 export function CommunityHome() {
   const { text } = useStreamLocale()
@@ -45,9 +45,10 @@ export function CommunityHome() {
     <StreamShell
       lead={!about && <h1 className="sr-only">{text("Bảng tin cộng đồng", "Community feed")}</h1>}
       bar={about && compact && <PageBar title={text("Bảng tin", "Feed")} />}
+      asideWide
       aside={
         <>
-          <FeedTopicList />
+          <FeedLane />
           <CommunityAside />
         </>
       }

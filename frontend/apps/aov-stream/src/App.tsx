@@ -9,7 +9,7 @@ import { Travel } from "./components/travel"
 import { MusicDeck } from "./components/music-deck"
 import { MUSIC_SHOWN } from "./lib/music-switch"
 import { useTrail } from "./lib/use-way-up"
-import { exploreTarget, oldPeopleTarget, TEAMS_PATH, type OldAddress } from "./lib/people-lists"
+import { exploreTarget, oldCreatorsTarget, oldPeopleTarget, TEAMS_PATH, type OldAddress } from "./lib/people-lists"
 import { VideoFrame } from "./components/video-frame"
 import { OnDemandPage, pageFile, usePagesAhead, type PageFile } from "./components/page-files"
 import { PageSkeleton, type PageShape } from "./components/page-skeleton"
@@ -41,8 +41,7 @@ const pages = {
   teams: pageFile(() => import("./features/tournaments/pages/teams-page"), "TeamsPage"),
   video: pageFile(() => import("./features/community/pages/video-page"), "VideoPage"),
   shorts: pageFile(() => import("./features/community/pages/shorts-page"), "ShortsPage"),
-  pages: pageFile(() => import("./features/community/pages/pages-page"), "PagesPage"),
-  creators: pageFile(() => import("./features/community/pages/creators-page"), "CreatorsPage"),
+  channels: pageFile(() => import("./features/community/pages/channels-page"), "ChannelsPage"),
   credits: pageFile(() => import("./features/tournaments/pages/credits-page"), "CreditsPage"),
 }
 
@@ -52,8 +51,8 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
   ["/competitions/:id", pages.competition],
   ["/competitions/:id/matches/:matchKey", pages.match],
   ["/matches/:seriesId", pages.match],
+  ["/channels", pages.channels],
   ["/teams", pages.teams],
-  ["/creators", pages.creators],
   ["/teams/:id", pages.team],
   ["/players/:id", pages.player],
   ["/people/:id", pages.person],
@@ -61,7 +60,6 @@ const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
   ["/games/:id", pages.game],
   ["/videos/:id", pages.video],
   ["/shorts/:id", pages.shorts],
-  ["/pages", pages.pages],
   ["/pages/:code", pages.profile],
   ["/members/:id", pages.member],
   ["/posts/:id", pages.post],
@@ -143,6 +141,8 @@ function PageRoutes({ location }: { location: Location }) {
       ))}
       <Route path="/games" element={<GamesRedirect />} />
       <Route path="/explore" element={<OldAddressRedirect target={exploreTarget} />} />
+      <Route path="/creators" element={<OldAddressRedirect target={oldCreatorsTarget} />} />
+      <Route path="/pages" element={<OldAddressRedirect target={exploreTarget} />} />
       <Route path="/players" element={<OldAddressRedirect target={oldPeopleTarget} />} />
       <Route path="/people" element={<OldAddressRedirect target={oldPeopleTarget} />} />
       <Route path="/auth/callback" element={<CommunityLoginCallback />} />

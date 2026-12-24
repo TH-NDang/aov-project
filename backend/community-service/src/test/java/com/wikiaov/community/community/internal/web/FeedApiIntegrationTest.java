@@ -129,6 +129,11 @@ class FeedApiIntegrationTest {
         assertThat(about.path("items").get(0).path("subjects").get(0).asString()).isEqualTo("hero:" + TORO);
         assertThat(about.path("items").get(0).path("channel").path("pageId").asString()).isEqualTo(page);
 
+        var official = api.send(get(ROOT + "/feed/videos").param("form", "VIDEO").param("official", "true"), null, 200);
+        var creators = api.send(get(ROOT + "/feed/videos").param("official", "false"), null, 200);
+        assertThat(ids(official)).contains(newest, dayBefore).doesNotContain(sameDay, vertical);
+        assertThat(ids(creators)).doesNotContain(newest, dayBefore, sameDay, vertical);
+
         var second = api.send(get(ROOT + "/feed/videos").param("about", "hero:" + TORO).param("page", "1")
                 .param("size", "2"), null, 200);
         assertThat(ids(second)).containsExactly(sameDay);
