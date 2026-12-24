@@ -1,5 +1,10 @@
-/* The circuits as a board of champions: a line per circuit, a column per year, a crest per season. */
+/*
+ * The circuits as a board of champions: a line per circuit, a column per year, a crest per season. The board is one
+ * panel with the years as its head; space alone parts the circuits.
+ */
 .tn-board {
+  --panel: var(--hub-surface);
+  --panel-head: var(--hub-raised);
   display: grid;
   min-width: 0;
   gap: 10px;
@@ -26,13 +31,19 @@
   font-weight: 600;
   white-space: nowrap;
 }
+.tn-board-years {
+  overflow: hidden;
+  border-radius: var(--hub-radius);
+  background: var(--panel);
+}
 .tn-board table {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
 }
 .tn-board thead th {
-  padding: 8px 16px;
+  padding: 9px 16px;
+  background: var(--panel-head);
   color: var(--hub-muted);
   font-size: 14px;
   font-weight: 600;
@@ -47,20 +58,12 @@
 .tn-board thead th:nth-child(2) {
   color: var(--hub-text);
 }
-.tn-board tbody tr {
-  border-top: 1px solid var(--hub-border);
-}
-.tn-board :is(td, thead th):nth-child(2) {
-  background: color-mix(in srgb, var(--hub-surface) 70%, transparent);
-}
-.tn-board thead th:nth-child(2) {
-  border-radius: var(--hub-radius) var(--hub-radius) 0 0;
-}
-.tn-board tbody tr:last-child td:nth-child(2) {
-  border-radius: 0 0 var(--hub-radius) var(--hub-radius);
+/* The latest year is a shade lighter all the way down. */
+.tn-board td:nth-child(2) {
+  background: color-mix(in srgb, var(--panel-head) 55%, var(--panel));
 }
 .tn-board tbody th {
-  padding: 0;
+  padding: 0 0 0 16px;
   text-align: start;
 }
 .tn-board td {
@@ -109,6 +112,7 @@
   }
   .tn-board-years {
     margin-inline: calc(-1 * var(--hub-gutter));
+    border-radius: 0;
     /* Room for the last year to stand clear of the fading edge. */
     padding-right: 24px;
     overflow-x: auto;
@@ -142,16 +146,12 @@
     left: 0;
     z-index: 1;
     padding-left: var(--hub-gutter);
-    background: var(--hub-bg);
   }
-  .tn-board tbody tr {
-    border-top: 0;
-  }
-  .tn-board tbody :is(th, td) {
-    border-top: 1px solid var(--hub-border);
+  .tn-board tbody > tr > th:first-child {
+    background: var(--panel);
   }
   .tn-board td {
-    padding: 9px 0 9px 12px;
+    padding: 10px 0 10px 12px;
   }
   /* The flag goes under the name, which leaves the years more of the line. */
   .tn-board-name {

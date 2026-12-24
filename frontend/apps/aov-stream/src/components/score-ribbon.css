@@ -1,13 +1,36 @@
-/* The board of scores: one flat line between two rules, parted by hairlines, that scrolls sideways. */
+/* The board of scores: a panel per day, side by side, in one line that scrolls sideways. */
 .tn-ribbon {
   display: grid;
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-  border-block: 1px solid var(--hub-border);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.tn-ribbon-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tn-ribbon-head > h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+.tn-ribbon-head > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .tn-ribbon-row {
   display: flex;
+  gap: 12px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -19,51 +42,36 @@
 }
 .tn-ribbon-day {
   position: relative;
-  display: flex;
+  overflow: clip;
   flex: none;
-  padding-top: 32px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-raised);
 }
-.tn-ribbon-day + .tn-ribbon-day {
-  border-left: 1px solid var(--hub-border);
-}
-/* The day stays at the left edge while its matches pass under it. */
+/* The day heads its panel and stays at the left edge while its matches pass under it. */
 .tn-ribbon-day > h3 {
-  position: absolute;
-  top: 10px;
-  right: 16px;
-  left: 16px;
+  position: sticky;
+  left: 0;
+  width: fit-content;
   margin: 0;
+  padding: 7px 16px;
   color: var(--hub-text);
   font-size: 13px;
   font-weight: 700;
   line-height: 18px;
   white-space: nowrap;
 }
-.tn-ribbon-day:first-child > h3 {
-  left: 0;
+.tn-ribbon-day > div {
+  display: flex;
+  height: calc(100% - 32px);
+  background: var(--hub-surface);
 }
 .tn-score {
   display: grid;
   width: 178px;
-  flex: none;
   align-content: start;
   gap: 5px;
-  padding: 0 16px 12px;
+  padding: 10px 16px 12px;
   color: var(--hub-text);
-}
-.tn-ribbon-day:first-child > .tn-score:nth-child(2) {
-  padding-left: 0;
-}
-.tn-score + .tn-score {
-  position: relative;
-}
-.tn-score + .tn-score::before {
-  content: "";
-  position: absolute;
-  top: 2px;
-  bottom: 14px;
-  left: 0;
-  border-left: 1px solid var(--hub-border);
 }
 .tn-score-head {
   display: flex;
@@ -131,37 +139,28 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.tn-ribbon-all {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding-left: 20px;
-  border-left: 1px solid var(--hub-border);
-  color: var(--hub-text);
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.tn-ribbon-all:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 @media (max-width: 899.98px) {
   .tn-ribbon {
-    grid-template-columns: minmax(0, 1fr);
-    border-bottom: 0;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .tn-ribbon-head > h2 {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .tn-ribbon-head > a {
+    font-size: 13px;
   }
   .tn-ribbon-row {
+    gap: 8px;
     margin-inline: calc(-1 * var(--hub-gutter));
-    padding-left: var(--hub-gutter);
+    padding-inline: var(--hub-gutter);
   }
   .tn-score {
     width: 162px;
   }
-  .tn-ribbon-all {
-    justify-content: space-between;
-    padding: 10px 0;
-    border-left: 0;
-    border-block: 1px solid var(--hub-border);
+  .tn-ribbon-day > h3,
+  .tn-score {
+    padding-inline: 14px;
   }
 }
