@@ -47,6 +47,11 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   trong thẻ “Tình huống lính”: không ai dọn, phe xanh dọn hay phe đỏ dọn. Thẻ của vai không có lựa chọn này, vì chỉ vai có đường lính
   mới có nên năm vai mở ra không giống nhau. Lính còn lại của bên dọn đi tiếp và gặp đợt sau của địch, xa nhất là tới trụ địch
   còn đứng hoặc tới nhà, nên mất thêm trụ là chỗ gặp nhau lùi thêm. Đoạn đường hai phe có thể gặp nhau được tô sáng.
+- **Vùng trụ bắn được vẽ thành vòng tròn** (24/12/2026, chủ dự án thấy không rõ lính đã vào tầm trụ chưa). Mỗi đường chỉ vẽ trụ đứng đầu
+  còn sống của mỗi phe, vì lính phải qua nó trước; mất hết trụ thì tới nhà chính. Bán kính trụ là 7,7 đơn vị, đo từ vòng game vẽ
+  quanh trụ, trong video thao trường (bốn hình cho 7,67 tới 7,80). Nhà chính là 9,3: chưa quay được vòng của nó, nên lấy theo tỉ lệ
+  trụ và nhà chính của Vương Giả Vinh Diệu, nơi bán kính trụ quy đổi ra trùng số đo ở đây. Con lính gần nhất trong vòng bị bắn, có tia nối từ
+  trụ như trong game. Hai đợt lính cân nhau gặp ở giữa đường, ngoài tầm của mọi trụ.
 - **Đường và khu vực là hình vẽ trên mặt đất** (24/12/2026, chủ dự án yêu cầu), có tên và bấm vào được. Bề rộng của đường không nhập
   tay mà đo từ tuyến đi ra hai bên tới vách đá hay rừng gần nhất (`packages/ui/src/lib/map-grounds.ts`), nên sửa địa hình là đường
   đổi theo. Hình được tô vào ảnh ánh sáng của mặt đất nên uốn theo đồi và nằm dưới chân quái, trụ, không tô lên vách đá.

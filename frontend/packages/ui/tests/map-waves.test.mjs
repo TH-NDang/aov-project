@@ -7,10 +7,12 @@ import {
   departures,
   farthest,
   frontOf,
-  isLaneTower,
+  guardOf,
+  guards,
   meetings,
   pressTower,
   strongest,
+  towerOf,
   walked,
   waveLanes,
   waveOf,
@@ -33,9 +35,9 @@ test("a lane knows its towers from the front one back to the base", () => {
 })
 
 test("only a tower that guards a lane can be broken", () => {
-  assert.ok(isLaneTower(lanes, "outer.blue-mid"))
-  assert.ok(!isLaneTower(lanes, "outer"))
-  assert.ok(!isLaneTower(lanes, "caesar"))
+  assert.equal(towerOf(lanes, "outer.blue-mid").side, "BLUE")
+  assert.equal(towerOf(lanes, "outer"), null)
+  assert.equal(towerOf(lanes, "base.red"), null)
 })
 
 test("breaking a tower breaks those before it, and raising it raises those behind it", () => {
@@ -102,16 +104,45 @@ test("soldiers whose enemies are cleared walk on to the first tower that still s
   assert.ok(frontOf(top, fallen, blue).at > frontOf(top, standing, blue).at)
 })
 
-test("with no tower left they come to the gate of the base", () => {
+test("with no tower left they come to the base at the end of the lane", () => {
   const { at, tower } = frontOf(top, lanesLost(lanes, "RED", 1), new Map([["top", "BLUE"]]))
   assert.equal(tower, null)
-  assert.ok(at > top.towers.RED.at(-1).at && at < top.length)
+  assert.equal(at, top.length)
 })
 
 test("a side that clears super minions pushes back although it has lost every tower of the lane", () => {
   const { at, ahead } = frontOf(top, lanesLost(lanes, "RED", 1), new Map([["top", "RED"]]))
   assert.equal(ahead, "RED")
   assert.equal(at, top.towers.BLUE[0].at)
+})
+
+test("a tower covers the stretch of its lane within its reach, round a corner too", () => {
+  const [tower] = mid.towers.RED
+  const [from, to] = tower.covers
+  assert.ok(Math.abs(tower.at - from - tower.reach) < 0.2 && Math.abs(to - tower.at - tower.reach) < 0.2)
+  const near = { ...content.objects[1], positions: [{ key: "corner", side: "BLUE", x: 6, y: 6 }] }
+  const [bent] = waveLanes({ ...content, objects: [near] })[0].towers.BLUE
+  assert.ok(bent.covers[1] - bent.covers[0] > 2 * 7)
+})
+
+test("the front tower that stands guards a lane, then those behind it, then the base for every lane at once", () => {
+  assert.equal(guardOf(mid, "RED", standing).ref, "outer.red-mid")
+  assert.equal(guardOf(mid, "RED", pressTower(lanes, standing, "outer.red-mid")).ref, "inner.red-mid")
+  assert.equal(guards(lanes, standing).length, 6)
+  const lost = lanesLost(lanes, "RED", 3)
+  assert.deepEqual(
+    guards(lanes, lost).flatMap(({ side, ref }) => (side === "RED" ? [ref] : [])),
+    ["base.red"],
+  )
+})
+
+test("even waves meet out of reach of every tower, and a wave that walks on comes into it", () => {
+  assert.ok(meetings(lanes, standing).every(({ covered }) => !covered))
+  const cleared = meetings(lanes, standing, new Map([["mid", "BLUE"]]))
+  assert.deepEqual(
+    cleared.map(({ covered }) => covered),
+    [false, true, false],
+  )
 })
 
 test("a clearer in one lane changes nothing in the others", () => {

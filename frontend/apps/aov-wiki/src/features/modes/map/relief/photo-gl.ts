@@ -145,6 +145,7 @@ export function createPhotoRenderer(
       beam?.paint(view)
       crowd?.paint(view)
       figures?.paint(view)
+      crowd?.shoot(view)
     },
     stand: (standing) => figures?.stand(standing),
     walk: (walking) => figures?.walk(walking),

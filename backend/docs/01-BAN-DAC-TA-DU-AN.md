@@ -2750,6 +2750,9 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   đi với tốc độ đo trên hai ván AIC 2026 (tới giữa đường sau 21,4 giây; từ phút 8 là 19,5; từ phút 12 là 18,2; từ phút 15 là 16,8),
   dừng khi gặp địch trong tầm và gục khi hết máu mô phỏng. Hai đợt cân nhau gặp ở giữa đường; đường chỉ một phe có lính siêu cấp
   thì gặp nhau ở chỗ trụ trong đã vỡ.
+- Vùng trụ bắn (24/12/2026): trụ bắn trong bán kính 7,7 đơn vị, nhà chính 9,3 (số của nhà chính là quy đổi, chưa đo). Trụ đầu tiên còn đứng của mỗi
+  phe trên mỗi đường, hoặc nhà chính khi mất hết trụ, bắn con lính địch gần nhất trong vòng. Vòng đó hiện trên bản đồ và tắt được
+  ở mục “Vùng trụ bắn”. Không còn trụ nào thì lính đi tới tận nhà chính.
 - Dọn lính (24/12/2026): người đọc chọn cho cả ba đường là không ai, phe xanh hay phe đỏ dọn lính. Lính còn
   lại của phe dọn đi tiếp và gặp đợt sau của phe kia trên đường, xa nhất là ở trụ địch còn đứng; hết trụ thì ở nhà địch.
 - Hình của đường và khu vực (24/12/2026): Wiki vẽ khu vực theo `outline`, hai hình cạnh nhau chung một viền cong; còn đường theo `path` với bề rộng đo tới `terrain` loại

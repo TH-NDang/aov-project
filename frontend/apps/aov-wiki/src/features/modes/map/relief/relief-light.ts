@@ -1,6 +1,7 @@
 import { alongPath, type MapPoint, type PlacedCallout, type Side } from "@aov/ui/lib/battle-map"
 import type { SettledGround } from "@aov/ui/lib/map-grounds"
 import type { PatrolWay } from "@aov/ui/lib/map-patrol"
+import type { LaneTower } from "@aov/ui/lib/map-waves"
 import { TERRITORY_CELLS } from "@aov/ui/lib/map-territory"
 
 /** What the board points at on the ground itself. */
@@ -19,6 +20,9 @@ export interface GroundLight {
   /** Draws that way quietly, for a monster that is not on it at the time shown. */
   faintRoute: boolean
   callouts: readonly PlacedCallout[]
+  /** The towers and bases whose reach is drawn, and the one the reader has opened. */
+  guns: readonly LaneTower[]
+  opened: LaneTower | null
 }
 
 /** Adds a closed curve past the points of a ring to the path. */
@@ -68,6 +72,12 @@ const CHOSEN: GroundLook = { fill: 0.16, glow: 0.34, line: 1, wide: 0.8 }
 /** What is left of the others while the reader has one open. */
 const QUIET = 0.45
 
+/**
+ * How the reach of a tower is drawn: its colour at its edge and at its middle, much stronger than that of an area so the
+ * two are not taken for one another, then the line around it.
+ */
+const FIRE = { edge: 0.42, middle: 0.1, line: 0.95, wide: 0.5 }
+
 /** The light round a bush, from its soft edge to its middle: how wide and how strong. */
 const GLEAM = [
   [3.4, 0.16],
@@ -92,13 +102,16 @@ const colorOf = ({ kind, side }: { kind: SettledGround["kind"]; side: Side | nul
 
 /**
  * Paints what the board says about the ground as a picture laid over the relief, so every line follows it up and down:
- * the lanes and areas each in its colour up to the border it shares with the next; the chosen one in gold; a monster's way as a dashed line with an arrow at each end, dotted in the colour of its gates where it leaps.
+ * the lanes and areas each in its colour up to the border it shares with the next; the chosen one in gold; how far the
+ * towers shoot; a monster's way as a dashed line with an arrow at each end, dotted in the colour of its gates where it
+ * leaps.
  */
 export function paintLight(light: GroundLight, margin: number, colors: LightColors): HTMLCanvasElement | null {
-  const { grounds, chosen, role, route, stretches } = light
+  const { grounds, chosen, role, route, stretches, guns, opened } = light
   const { gold } = colors
   const rings = light.callouts.filter((callout) => !callout.ref)
-  if (!grounds.length && !chosen && !route && !rings.length && !light.bushes.length) return null
+  const reaches = opened ? [opened] : guns
+  if (!grounds.length && !chosen && !route && !rings.length && !light.bushes.length && !reaches.length) return null
   const canvas = document.createElement("canvas")
   canvas.width = canvas.height = SIDE
   const paint = canvas.getContext("2d")
@@ -148,6 +161,25 @@ export function paintLight(light: GroundLight, margin: number, colors: LightColo
     region(ground, colorOf(ground, colors), PLAIN, quiet)
   }
   if (chosen) region(chosen, gold, CHOSEN, 1)
+
+  // How far each tower shoots: a circle of its side, clear in the middle where its soldiers fight.
+  for (const { x, y, reach, side } of reaches) {
+    const color = side === "BLUE" ? colors.blue : colors.red
+    const share = (part: number) => `color-mix(in srgb, ${color} ${part * 100}%, transparent)`
+    paint.beginPath()
+    paint.arc(x, y, reach - FIRE.wide / 2, 0, 2 * Math.PI)
+    const spread = paint.createRadialGradient(x, y, reach * 0.55, x, y, reach)
+    spread.addColorStop(0, share(FIRE.middle))
+    spread.addColorStop(1, share(FIRE.edge))
+    paint.globalAlpha = chosen || role ? QUIET : 1
+    paint.fillStyle = spread
+    paint.fill()
+    paint.globalAlpha *= FIRE.line
+    paint.strokeStyle = `color-mix(in srgb, ${color} 60%, #fff)`
+    paint.lineWidth = FIRE.wide
+    paint.stroke()
+  }
+  paint.globalAlpha = 1
 
   paint.strokeStyle = STONE
   paint.globalAlpha = 0.42

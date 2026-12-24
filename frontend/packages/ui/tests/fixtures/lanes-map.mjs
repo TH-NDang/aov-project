@@ -34,6 +34,14 @@ export const content = {
       ["red-mid", "RED", 60, 40],
       ["red-low", "RED", 95, 70],
     ]),
+    object("base", {
+      category: "STRUCTURE",
+      glyph: "BASE",
+      positions: [
+        { key: "blue", side: "BLUE", x: 10, y: 90 },
+        { key: "red", side: "RED", x: 90, y: 10 },
+      ],
+    }),
     object("linh-can-chien", { firstSpawn: { seconds: 10 }, respawn: { seconds: 33 } }),
     object("linh-danh-xa", { family: "linh-can-chien" }),
     object("no-cong-thanh", { family: "linh-can-chien", firstSpawn: { seconds: 240 }, respawn: { seconds: 30 } }),

@@ -64,11 +64,11 @@ test("the big monsters are listed as the match brings them, the one on patrol la
   )
 })
 
-test("soldiers, all towers and the bases are one layer each", () => {
+test("soldiers, all towers, the bases and how far the towers shoot are one layer each", () => {
   const field = layerGroups(content).find(({ key }) => key === "field")
   assert.deepEqual(
     field!.layers.map(({ key }) => key),
-    [SOLDIERS, "towers", "bases", "heal"],
+    [SOLDIERS, "towers", "bases", "reach", "heal"],
   )
 })
 

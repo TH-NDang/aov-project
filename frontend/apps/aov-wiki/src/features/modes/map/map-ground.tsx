@@ -14,6 +14,7 @@ import {
 import type { SettledGround } from "@aov/ui/lib/map-grounds"
 import type { PatrolWay } from "@aov/ui/lib/map-patrol"
 import type { LitWay } from "@aov/ui/lib/map-roles"
+import type { LaneTower } from "@aov/ui/lib/map-waves"
 import { arrowHeads, gatesOf } from "./relief/relief-light"
 import "./map-ground.css"
 
@@ -81,6 +82,7 @@ export function MapGround({
   bushes = NONE,
   litBushes = NONE,
   grounds = NONE,
+  guns = NONE,
   callouts = NONE,
 }: {
   content: MapContent
@@ -98,6 +100,8 @@ export function MapGround({
   litBushes?: readonly Outline[]
   /** The lanes and areas drawn with their edges. */
   grounds?: readonly SettledGround[]
+  /** The towers and bases whose reach is drawn. */
+  guns?: readonly LaneTower[]
   callouts?: PlacedCallout[]
 }) {
   const background = content.backgroundAssetId ? images[content.backgroundAssetId] : undefined
@@ -171,6 +175,9 @@ export function MapGround({
           data-side={side ?? undefined}
           d={rings.map((ring) => pathOf(ring, true)).join("")}
         />
+      ))}
+      {guns.map(({ ref, side, x, y, reach }) => (
+        <circle key={ref} className="wiki-map-reach" data-side={side} cx={x} cy={y} r={reach} />
       ))}
       {ways.map(({ way, other }, index) => (
         <path

@@ -56,6 +56,8 @@ const TOWERS = "towers"
 /** The ways and the areas, drawn on the ground itself. */
 export const LANES = "lanes"
 export const AREAS = "areas"
+/** How far the towers shoot. */
+export const REACH = "reach"
 
 /** One thing the reader shows or hides on the board. */
 export interface Layer {
@@ -65,7 +67,7 @@ export interface Layer {
   /** The object whose icon it wears. */
   object: MapObject | null
   /** The icon of the thing itself where no single object stands for it. */
-  mark: "random" | "patrol" | "lanes" | "areas" | null
+  mark: "random" | "patrol" | "lanes" | "areas" | "reach" | null
   /** When it first comes, for the time before; 0 for what is always there. */
   seconds: number
 }
@@ -102,6 +104,14 @@ export function layerGroups(content: MapContent): LayerGroup[] {
     seconds: startOf(object),
   })
 
+  const drawn = (key: string, name: Named, mark: Layer["mark"]): Layer => ({
+    key,
+    name,
+    object: null,
+    mark,
+    seconds: 0,
+  })
+
   const epics = of("EPIC")
     .sort((a, b) => startOf(a) - startOf(b))
     .flatMap((object): Layer[] => {
@@ -124,16 +134,10 @@ export function layerGroups(content: MapContent): LayerGroup[] {
     soldier && { ...plain(soldier), key: SOLDIERS, name: CATEGORY_NAMES.MINION },
     tower && { ...plain(tower), key: TOWERS, name: ["Trụ", "Towers"] as const },
     base && { ...plain(base), key: "bases" },
+    tower && drawn(REACH, ["Vùng trụ bắn", "Tower range"], "reach"),
     ...mechanics.filter((object) => !isBush(object)).map(plain),
   ].filter((layer) => !!layer)
 
-  const drawn = (key: string, name: Named, mark: Layer["mark"]): Layer => ({
-    key,
-    name,
-    object: null,
-    mark,
-    seconds: 0,
-  })
   const ground = [
     content.lanes.length > 0 && drawn(LANES, ["Đường", "Lanes"], "lanes"),
     content.areas.length > 0 && drawn(AREAS, ["Khu vực", "Areas"], "areas"),
@@ -174,15 +178,17 @@ export const isNamedBy = (marker: Marker, name: string | null) =>
 
 /**
  * How many places each layer has among some markers of a map; an altar goes with its base and is not counted beside it.
- * The bushes are those of the ground, as only a few wear a sign.
+ * The bushes are those of the ground, as only a few wear a sign, and `guns` is how many towers and bases guard a lane.
  */
 export function countLayers(
   content: Pick<MapContent, "lanes" | "areas" | "terrain">,
   markers: readonly Marker[],
+  guns: number,
 ): Map<string, number> {
   const counts = new Map([
     [LANES, content.lanes.length],
     [AREAS, content.areas.length],
+    [REACH, guns],
   ])
   const bushes = terrainOf(content, "BUSH").length
   for (const marker of markers) {

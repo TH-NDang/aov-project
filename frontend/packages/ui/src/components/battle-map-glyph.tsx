@@ -101,15 +101,17 @@ export function PatrolMark({ size = 20 }: { size?: number }) {
   )
 }
 
-/** The ways of a map and its areas, as they are drawn on the ground. */
-export function GroundMark({ of, size = 20 }: { of: "lanes" | "areas"; size?: number }) {
+const GROUND_MARKS = {
+  lanes: "M4 20V8a4 4 0 0 1 4-4h12M20 4v12a4 4 0 0 1-4 4H4M4 20 20 4",
+  areas: "M4 5.5 9.5 4l5.5 2 5-1.5v14L15 20l-5.5-2L4 19.5ZM4 13l5.5-2.5 5 3L20 11",
+  reach: "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17M12 8.5l3 1.8v3.4l-3 1.8-3-1.8v-3.4Z",
+}
+
+/** The ways of a map, its areas and how far its towers shoot, as they are drawn on the ground. */
+export function GroundMark({ of, size = 20 }: { of: keyof typeof GROUND_MARKS; size?: number }) {
   return (
     <Drawing size={size}>
-      {of === "lanes" ? (
-        <path d="M4 20V8a4 4 0 0 1 4-4h12M20 4v12a4 4 0 0 1-4 4H4M4 20 20 4" />
-      ) : (
-        <path d="M4 5.5 9.5 4l5.5 2 5-1.5v14L15 20l-5.5-2L4 19.5ZM4 13l5.5-2.5 5 3L20 11" />
-      )}
+      <path d={GROUND_MARKS[of]} />
     </Drawing>
   )
 }

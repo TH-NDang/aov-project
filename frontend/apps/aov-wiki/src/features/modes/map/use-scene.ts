@@ -16,7 +16,7 @@ import {
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
 import { comeBy, hasCome } from "@aov/ui/lib/map-presence"
-import { meetings, opened, type Meeting, type WaveLane } from "@aov/ui/lib/map-waves"
+import { guards, meetings, opened, type Meeting, type WaveLane } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
 import { countLayers, layerOf, type Named } from "./map-layer-model"
 import type { Battle } from "./use-battle"
@@ -40,14 +40,19 @@ const lastOf = (times: readonly number[], seconds: number) => times.filter((at) 
 const EITHER: Named = ["Có thể ra ở đây", "It may spawn here"]
 const OR: Named = ["Hoặc ở đây", "Or here"]
 
-/** What the note at a meeting place says: who comes that far, and to which tower or base. */
-function wordsOf({ lane, ahead, tower }: Meeting, fallen: ReadonlySet<string>): readonly [vi: string, en: string] {
-  if (!ahead) return ["Lính gặp nhau", "Minions meet"]
+/** What the note at a meeting place says: who comes that far, to which tower or base, and whether that shoots there. */
+function wordsOf(
+  { lane, ahead, tower, covered }: Meeting,
+  fallen: ReadonlySet<string>,
+): readonly [vi: string, en: string] {
+  if (!ahead)
+    return covered
+      ? ["Gặp nhau trong tầm trụ", "They meet in tower range"]
+      : ["Gặp nhau ngoài tầm trụ", "They meet out of tower range"]
   const [vi, en, theirs, their] =
     ahead === "BLUE" ? (["xanh", "Blue", "đỏ", "red"] as const) : (["đỏ", "Red", "xanh", "blue"] as const)
   if (!tower) return [`Lính ${vi} tới nhà ${theirs}`, `${en} reaches the ${their} base`]
-  const name = tower.object.name.toLowerCase()
-  if (!fallen.has(tower.ref)) return [`Lính ${vi} tới ${name}`, `${en} reaches the ${name}`]
+  if (!fallen.has(tower.ref)) return [`Lính ${vi} vào tầm trụ`, `${en} comes in tower range`]
   return opened(lane, ahead === "BLUE" ? "RED" : "BLUE", fallen)
     ? [`Siêu cấp ${vi} ép tới đây`, `${en} super minions push to here`]
     : [`Lính ${vi} ép tới đây`, `${en} pushes to here`]
@@ -126,7 +131,9 @@ export function useScene({
       }))
     }
     return meetings(meets, fallen, clearers).map((meeting) => ({
-      ref: null,
+      // A tower that stands has its reach drawn round it; elsewhere a ring marks the place.
+      ref: meeting.tower && !fallen.has(meeting.tower.ref) ? meeting.tower.ref : null,
+      plain: !!meeting.tower && !fallen.has(meeting.tower.ref),
       x: meeting.x,
       y: meeting.y,
       label: text(...wordsOf(meeting, fallen)),
@@ -185,13 +192,15 @@ export function useScene({
       ),
     [there, later, isOff, view],
   )
+  const guns = useMemo(() => guards(lanes, fallen), [lanes, fallen])
   const counts = useMemo(() => {
     const each = new Map([...there, ...all].map((marker) => [marker.ref, marker]))
     return countLayers(
       content,
       [...each.values()].filter(({ ref }) => !fallen.has(ref)),
+      guns.length,
     )
-  }, [content, there, all, fallen])
+  }, [content, there, all, fallen, guns])
 
-  return { standings, callouts, absent, ruins, drawn, counts }
+  return { standings, callouts, absent, ruins, drawn, counts, guns }
 }

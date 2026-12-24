@@ -154,6 +154,17 @@
   --edge: var(--red);
 }
 
+/* How far a tower or a base shoots. */
+.wiki-map-reach {
+  --edge: var(--blue);
+  fill: color-mix(in srgb, var(--edge) 10%, transparent);
+  stroke: var(--edge);
+  stroke-width: 0.35;
+}
+.wiki-map-reach[data-side="RED"] {
+  --edge: var(--red);
+}
+
 /* The way a monster walks up and down. */
 .wiki-map-route path {
   fill: none;

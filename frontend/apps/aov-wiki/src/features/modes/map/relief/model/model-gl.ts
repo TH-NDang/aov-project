@@ -376,6 +376,7 @@ export function createModelRenderer(
     beam?.paint(view)
     crowd?.paint(view)
     for (const figure of there) if (figure.shown > 0 && figure.shown < 1) drawFaint(figure)
+    crowd?.shoot(view)
   }
   return {
     margin,

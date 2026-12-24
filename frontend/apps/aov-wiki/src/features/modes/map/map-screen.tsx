@@ -14,7 +14,7 @@ import {
 } from "@aov/ui/lib/battle-map"
 import { groundsOf } from "@aov/ui/lib/map-grounds"
 import { wayOf } from "@aov/ui/lib/map-patrol"
-import { contested, isLaneTower } from "@aov/ui/lib/map-waves"
+import { contested, towerOf } from "@aov/ui/lib/map-waves"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiShareButton } from "../../../components/wiki-share-button"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
@@ -24,7 +24,7 @@ import { MapBoard, type MapBoardHandle } from "./map-board"
 import { DOCK, MapCard } from "./map-card"
 import { MapDetails } from "./map-details"
 import { DETAILS_NAME } from "./map-details-parts"
-import { AREAS, LANES, layerGroups, nameOf, SOLDIERS } from "./map-layer-model"
+import { AREAS, LANES, layerGroups, nameOf, REACH, SOLDIERS } from "./map-layer-model"
 import { LAYERS_ID, LayersButton, MapLayers } from "./map-layers"
 import { MapReminder } from "./map-parts"
 import { RoleChoice } from "./map-roles"
@@ -62,10 +62,10 @@ const BODY_ROOM = 28
 const KEEPS_WORDS = ".wiki-map-stage-board, .wiki-map-timeline, .wiki-map-looks"
 
 /** What is drawn over the ground, which would take the place of the light and the dark of what a side sees. */
-const DRAWN_OVER = [LANES, AREAS]
+const DRAWN_OVER = [LANES, AREAS, REACH]
 
-/** No role stands over the board. */
-const NO_ROLES: never[] = []
+/** No role stands over the board, and no tower shows its reach. */
+const NONE: never[] = []
 
 /** Where the board looks for a chosen area or thing, and the marker there when it is a monster out of its pit. */
 function placeOf(
@@ -244,7 +244,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     () => (playing ? towers.lanes.filter((each) => watched == null || each.lane.code === watched) : []),
     [playing, watched, towers.lanes],
   )
-  const { standings, callouts, absent, ruins, drawn, counts } = useScene({
+  const { standings, callouts, absent, ruins, drawn, counts, guns } = useScene({
     content,
     battle: towers,
     view,
@@ -327,8 +327,9 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     return !!inArea && !inArea.has(object.code)
   }
 
-  const tower = chosen && at && isLaneTower(towers.lanes, at) ? at : null
+  const tower = chosen && at && towerOf(towers.lanes, at) ? at : null
   const fell = !!tower && towers.fallen.has(tower)
+  const gun = useMemo(() => (tower && !fell ? towerOf(towers.lanes, tower) : null), [tower, fell, towers.lanes])
   const shownGrounds = useMemo(
     () => grounds.filter(({ kind }) => !hidden.has(kind === "lane" ? LANES : AREAS)),
     [grounds, hidden],
@@ -422,13 +423,15 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             route={view === "lanes" || area || (sight.watch && !opened) ? null : route}
             faintRoute={!opened?.patrol && !walker?.certain}
             patrolTime={patrolTime}
-            roles={hidden.has(LANES) && !lane ? NO_ROLES : role.roles}
+            roles={hidden.has(LANES) && !lane ? NONE : role.roles}
             picked={role.picked}
             onRole={openRole}
             faintRoles={view === "tempo" || !!area}
             grounds={shownGrounds}
             chosenGround={area && (grounds.find(({ ref }) => ref === area.code) ?? null)}
             stretches={stretches}
+            guns={hidden.has(REACH) ? NONE : guns}
+            opened={gun}
             callouts={callouts}
             dimmed={new Set(drawn.filter(faint).map((marker) => marker.ref))}
             glow={view === "map" ? glow : null}

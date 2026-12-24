@@ -564,6 +564,8 @@ export const crossed = <Mark extends { seconds: number }>(marks: readonly Mark[]
 /** A callout as the board draws it, with the marker it stands on. */
 export interface PlacedCallout extends MapCallout {
   ref: string | null
+  /** What stands there says it all, so nothing rings it. */
+  plain?: boolean
 }
 
 /** How far from a place its callout may stand and still be about that place, in percent of the map. */

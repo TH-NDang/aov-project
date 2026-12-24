@@ -2,9 +2,8 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { inside } from "../src/lib/battle-map.ts"
 import { halfOf, litWays, rolesOf } from "../src/lib/map-roles.ts"
-import { content, object } from "./fixtures/lanes-map.mjs"
+import { content } from "./fixtures/lanes-map.mjs"
 
-const base = object("base", { glyph: "BASE", positions: [{ key: "blue", side: "BLUE", x: 10, y: 90 }] })
 const roaming = (code, glyph, ...places) => ({
   code,
   glyph,
@@ -21,7 +20,7 @@ const wall = [
   { x: 0, y: 74 },
 ]
 const map = (...lanes) => ({
-  objects: [...content.objects, base],
+  objects: content.objects,
   terrain: [{ kind: "WALL", outline: wall }],
   lanes,
 })

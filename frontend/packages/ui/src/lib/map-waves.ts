@@ -39,22 +39,32 @@ export const MUSTER = 2
 /** How far off a lane its towers may stand, in percent of the map. */
 const BESIDE = 5
 
-export interface LaneTower {
+/**
+ * How far a tower and a base shoot, in percent of the map: a tower by the ring the game draws round it (measured in
+ * training mode, 24/12/2026), a base by how much further than a tower it shoots in Honor of Kings, where the towers come
+ * out the same. Its ring in this game has not been seen.
+ */
+const SHOOTS = { TOWER: 7.7, BASE: 9.3 }
+
+/** A tower or a base at a lane. */
+export interface LaneTower extends MapPoint {
   ref: string
   object: MapObject
   side: Side
-  x: number
-  y: number
   /** How far along the lane it stands, in percent of the map from the blue end. */
   at: number
+  /** How far it shoots, and the stretch of the lane that covers, along it like `at`. */
+  reach: number
+  covers: readonly [from: number, to: number]
 }
 
-/** A lane a wave walks, with its towers from the front one back to the base. */
+/** A lane a wave walks, with its towers from the front one back to the base, and the base itself where there is one. */
 export interface WaveLane {
   lane: MapLane
   length: number
   middle: boolean
   towers: Record<Side, LaneTower[]>
+  bases: Record<Side, LaneTower | null>
 }
 
 const SIDES: readonly Side[] = ["BLUE", "RED"]
@@ -80,17 +90,36 @@ export function nearest(path: readonly MapPoint[], place: MapPoint) {
   return best
 }
 
+/** The stretch of a line within reach of a place, round a point `at` along it. */
+function covered(path: readonly MapPoint[], length: number, place: MapPoint, at: number, reach: number) {
+  const sees = (along: number) => {
+    const { x, y } = alongPath(path, along / length)
+    return Math.hypot(x - place.x, y - place.y) <= reach
+  }
+  const [step, ends] = [0.1, [at, at] as [number, number]]
+  while (ends[0] > 0 && sees(ends[0] - step)) ends[0] -= step
+  while (ends[1] < length && sees(ends[1] + step)) ends[1] += step
+  return ends
+}
+
 /** The lanes that soldiers walk, from the blue base to the red one. */
 export function waveLanes(content: Pick<MapContent, "lanes" | "objects">): WaveLane[] {
-  const towers = content.objects
-    .filter(({ glyph }) => glyph === "TOWER")
-    .flatMap((object) => object.positions.map((spot) => ({ object, ...spot })))
+  const placed = (kind: keyof typeof SHOOTS) =>
+    content.objects
+      .filter(({ glyph }) => glyph === kind)
+      .flatMap((object) => object.positions.map((spot) => ({ object, reach: SHOOTS[kind], ...spot })))
+  const [towers, bases] = [placed("TOWER"), placed("BASE")]
   return content.lanes.filter(isWalked).map((lane) => {
     const length = lengthOf(lane.path)
-    const beside = towers.flatMap(({ object, x, y, side, key }): LaneTower[] => {
-      const { off, at } = nearest(lane.path, { x, y })
-      return side && off < BESIDE ? [{ ref: refOf(object.code, key), object, side, x, y, at }] : []
-    })
+    const standing = (all: typeof towers, near: number) =>
+      all.flatMap(({ object, x, y, side, key, reach }): LaneTower[] => {
+        const { off, at } = nearest(lane.path, { x, y })
+        if (!side || off >= near) return []
+        const covers = covered(lane.path, length, { x, y }, at, reach)
+        return [{ ref: refOf(object.code, key), object, side, x, y, at, reach, covers }]
+      })
+    const beside = standing(towers, BESIDE)
+    const ends = standing(bases, SHOOTS.BASE)
     return {
       lane,
       length,
@@ -99,13 +128,17 @@ export function waveLanes(content: Pick<MapContent, "lanes" | "objects">): WaveL
         BLUE: beside.filter(({ side }) => side === "BLUE").sort((a, b) => b.at - a.at),
         RED: beside.filter(({ side }) => side === "RED").sort((a, b) => a.at - b.at),
       },
+      bases: {
+        BLUE: ends.find(({ side }) => side === "BLUE") ?? null,
+        RED: ends.find(({ side }) => side === "RED") ?? null,
+      },
     }
   })
 }
 
-/** Whether a reference names a tower of a lane, which can fall. */
-export const isLaneTower = (lanes: readonly WaveLane[], ref: string) =>
-  lanes.some(({ towers }) => SIDES.some((side) => towers[side].some((tower) => tower.ref === ref)))
+/** The tower of a lane that a reference names, which can fall, or null for anything else. */
+export const towerOf = (lanes: readonly WaveLane[], ref: string): LaneTower | null =>
+  lanes.flatMap(({ towers }) => [...towers.BLUE, ...towers.RED]).find((tower) => tower.ref === ref) ?? null
 
 /**
  * The fallen towers once a reader has pressed one: a standing tower falls with every tower before it, since the game
@@ -121,6 +154,16 @@ export function pressTower(lanes: readonly WaveLane[], fallen: ReadonlySet<strin
       else for (const tower of towers[side].slice(0, at + 1)) next.add(tower.ref)
     }
   return next
+}
+
+/** What of a side the enemy's soldiers come to first in a lane: its front tower that still stands, else its base. */
+export const guardOf = ({ towers, bases }: WaveLane, side: Side, fallen: ReadonlySet<string>): LaneTower | null =>
+  towers[side].find(({ ref }) => !fallen.has(ref)) ?? bases[side]
+
+/** Those of every lane and both sides, each once: a base can guard more than one lane. */
+export function guards(lanes: readonly WaveLane[], fallen: ReadonlySet<string>): LaneTower[] {
+  const all = lanes.flatMap((lane) => SIDES.flatMap((side) => guardOf(lane, side, fallen) ?? []))
+  return [...new Map(all.map((guard) => [guard.ref, guard])).values()]
 }
 
 /** Whether every tower of a side has fallen in a lane, which gives the other side its strongest soldiers there. */
@@ -199,9 +242,6 @@ export function walked(from: number, to: number) {
 export type Clearers = ReadonlyMap<string, Side>
 const NOBODY: Clearers = new Map()
 
-/** How far before the end of its lane a base stops soldiers, in percent of the map (seen in training mode). */
-const GATE = 12
-
 /** Where the soldiers of a lane meet. */
 export interface Front {
   /** In percent of the map from the blue end of the lane. */
@@ -214,11 +254,11 @@ export interface Front {
 
 /**
  * How far the soldiers of a side get when nothing meets them on the way: to the first tower that still stands, and to
- * the enemy's base once none does.
+ * the enemy's base at the end of the lane once none does.
  */
 export function farthest(lane: WaveLane, side: Side, fallen: ReadonlySet<string>): Front {
   const tower = lane.towers[other(side)].find(({ ref }) => !fallen.has(ref)) ?? null
-  return { at: tower?.at ?? (side === "BLUE" ? lane.length - GATE : GATE), ahead: side, tower }
+  return { at: tower?.at ?? (side === "BLUE" ? lane.length : 0), ahead: side, tower }
 }
 
 /**
@@ -238,13 +278,16 @@ export function frontOf(lane: WaveLane, fallen: ReadonlySet<string>, clearers = 
 /** Where the soldiers of a lane meet, as a point of the map. */
 export interface Meeting extends MapPoint, Omit<Front, "at"> {
   lane: WaveLane
+  /** Whether a tower or a base shoots there. */
+  covered: boolean
 }
 
 /** The meeting place of every lane once the waves have settled. */
 export const meetings = (lanes: readonly WaveLane[], fallen: ReadonlySet<string>, clearers = NOBODY): Meeting[] =>
   lanes.map((lane) => {
     const { at, ...front } = frontOf(lane, fallen, clearers)
-    return { lane, ...front, ...alongPath(lane.lane.path, at / lane.length) }
+    const covered = guards([lane], fallen).some(({ covers: [from, to] }) => at >= from && at <= to)
+    return { lane, covered, ...front, ...alongPath(lane.lane.path, at / lane.length) }
   })
 
 /** The stretch of a lane on which its soldiers can meet, whoever clears them: a line between the two farthest places. */

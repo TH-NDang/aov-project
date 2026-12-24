@@ -586,6 +586,9 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     phải; rời chuột khỏi cả nút lẫn thẻ thì thẻ đóng, bấm vào nút hoặc vào thẻ thì thẻ ở lại (`use-hover-open.ts`). Trên điện thoại nút
     có thêm chữ và bấm mới mở ngăn kéo. Thẻ có ba đường lính với từng trụ để phá, chỗ lính gặp nhau, ai dọn lính và số lính siêu cấp.
     Giữ thẻ này lại thì thẻ khác đóng.
+  - "Vùng trụ bắn" là một mục của bảng bật tắt, mặc định bật: vòng tròn màu phe quanh trụ đầu tiên còn đứng của mỗi đường
+    (`guards` trong `map-waves.ts`, vẽ ở `relief-light.ts`), đậm hơn hẳn màu khu vực để không lẫn. Mở thẻ một trụ thì chỉ còn vòng của
+    trụ đó. Lính trong vòng bị bắn bằng một tia sáng (`shots-gl.ts`).
   - Cạnh nút đó là nút "Tầm nhìn" (`map-sight.tsx`): xem Xanh, Đỏ, Cả hai hoặc Tắt. Xem một phe thì phần bản đồ phe đó không thấy tối đi, lính địch
     ở đó biến mất, ghim địch ở đó tối và viền nét đứt; xem cả hai thì chỗ chỉ một phe thấy ngả màu phe đó. Khi bảng mở, bấm lên bản đồ là cắm một
     mắt cho phe đang chọn (tên phe đầu mỗi hàng), tối đa năm mắt mỗi phe; ghim nhọn chỉ xuống đất (`map-statues.tsx`), kéo để đổi chỗ, bấm để gán

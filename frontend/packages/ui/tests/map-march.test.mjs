@@ -90,6 +90,18 @@ test("a tower shoots the soldiers who come to it, one at a time", () => {
   assert.ok(there(48) >= there(52) && there(48) > there(56))
 })
 
+test("a tower shoots who has come within its reach, and nobody where even waves fight", () => {
+  const seconds = Array.from({ length: 90 }, (_, second) => 560 + second)
+  const shot = (on) => seconds.flatMap((at) => soldiersAt(on, at).filter(({ shotBy }) => shotBy))
+  assert.deepEqual(shot(field), [])
+  const under = shot({ ...field, clearers: blueClears })
+  assert.ok(under.length > 0)
+  for (const { side, x, y, shotBy } of under) {
+    assert.deepEqual([side, shotBy.ref], ["BLUE", "outer.red-mid"])
+    assert.ok(Math.hypot(x - shotBy.x, y - shotBy.y) < shotBy.reach + 0.6)
+  }
+})
+
 test("a march goes on from an earlier moment as if it had been reckoned at once", () => {
   const whole = soldiersAt({ ...field, lanes }, 300)
   const parts = soldiersOf(lanes, marchTo({ ...field, lanes }, 300, marchTo({ ...field, lanes }, 290)))

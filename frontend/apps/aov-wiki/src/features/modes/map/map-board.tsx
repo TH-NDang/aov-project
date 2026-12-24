@@ -24,6 +24,7 @@ import type { SettledGround } from "@aov/ui/lib/map-grounds"
 import type { PatrolWay } from "@aov/ui/lib/map-patrol"
 import type { LitWay, Role } from "@aov/ui/lib/map-roles"
 import { CELLS, PAST, type Statue, type Watch } from "@aov/ui/lib/map-sight"
+import type { LaneTower } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
 import { MapGround } from "./map-ground"
 import { MapMarker, PIN } from "./map-marker"
@@ -123,6 +124,8 @@ export function MapBoard({
   grounds = NONE,
   chosenGround = null,
   stretches = NONE,
+  guns = NONE,
+  opened = null,
   callouts = NONE,
   dimmed,
   glow = null,
@@ -180,6 +183,9 @@ export function MapBoard({
   chosenGround?: SettledGround | null
   /** The stretches of the lanes on which soldiers can meet. */
   stretches?: readonly (readonly MapPoint[])[]
+  /** The towers and bases whose reach is drawn, and one the reader has opened, which then shows its own alone. */
+  guns?: readonly LaneTower[]
+  opened?: LaneTower | null
   /** The notes of a mark, those on a marker ringing it. */
   callouts?: PlacedCallout[]
   /** Markers drawn faint, such as those outside a chosen area. */
@@ -385,10 +391,23 @@ export function MapBoard({
       red: color("--aov-wiki-danger", "#ff7a6b"),
     }
     const role = highlightLane?.code ?? null
-    const light = { grounds, chosen: chosenGround, role, bushes: litBushes, stretches, route, faintRoute, callouts }
-    renderer.current.light(paintLight(light, renderer.current.margin, colors))
+    const ground = { grounds, chosen: chosenGround, role, bushes: litBushes, stretches, guns, opened }
+    renderer.current.light(paintLight({ ...ground, route, faintRoute, callouts }, renderer.current.margin, colors))
     redraw()
-  }, [drawn, grounds, chosenGround, litBushes, stretches, highlightLane, route, faintRoute, callouts, redraw])
+  }, [
+    drawn,
+    grounds,
+    chosenGround,
+    litBushes,
+    stretches,
+    guns,
+    opened,
+    highlightLane,
+    route,
+    faintRoute,
+    callouts,
+    redraw,
+  ])
 
   useImperativeHandle(ref, () => ({
     show: (place, at, zoom) =>
@@ -427,7 +446,7 @@ export function MapBoard({
   /** What a marker shows: its object in the form it has at the time shown, or null for one of several at random. */
   const faceOf = ({ object, forms = [object] }: Marker) => (forms.length === 1 ? forms[0]! : null)
   const titleOf = (marker: Marker) => faceOf(marker)?.name ?? text(...("patrol" in marker ? PATROL_BOSS : RANDOM_BOSS))
-  const calledOut = new Set(callouts.map((callout) => callout.ref))
+  const calledOut = new Set(callouts.flatMap(({ ref, plain }) => (plain ? [] : ref)))
   const flat = look === "flat" || drawn === "flat"
   /** The place of the map under a point of the board, in pixels. */
   const placeAt = ({ x, y }: MapPoint) => {
@@ -494,6 +513,7 @@ export function MapBoard({
             bushes={bushes}
             litBushes={litBushes}
             grounds={grounds}
+            guns={opened ? [opened] : guns}
             callouts={callouts}
           />
           {watch && <canvas className="wiki-map-dark" width={CELLS} height={CELLS} style={{ inset: `-${PAST}%` }} />}
@@ -518,7 +538,8 @@ export function MapBoard({
           images={images}
           dim={dimmed?.has(marker.ref)}
           lit={isNamedBy(marker, glow)}
-          bare={isBare(marker)}
+          // What a note speaks of wears its icon, so the note has something to stand beside.
+          bare={isBare(marker) && !calledOut.has(marker.ref)}
           called={calledOut.has(marker.ref)}
           fallen={marker.object.category === "STRUCTURE" && absent.has(marker.ref)}
           chosen={isNamedBy(marker, selected)}
