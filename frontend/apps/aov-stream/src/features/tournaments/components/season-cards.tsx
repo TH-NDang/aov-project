@@ -32,7 +32,7 @@ export function SeasonCards({ lanes, year }: { lanes: SeasonLane[]; year: number
 }
 
 function CircuitCard({ lane, year }: { lane: SeasonLane; year: number }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { views, other, bars, undated } = lane
   const { circuit, plan, tournament } = views[0]!.content
   const name = other ? text("Các giải khác", "Other tournaments") : circuit?.name || plan.circuit || tournament.name
@@ -46,7 +46,7 @@ function CircuitCard({ lane, year }: { lane: SeasonLane; year: number }) {
       <div className="tn-sc-head">
         {!other && <CompetitionLogo name={name} url={drawn?.logoUrl} darkUrl={drawn?.logoDarkUrl} circuit={circuit} />}
         <div>
-          <h2>{name}</h2>
+          <h2>{eventName(name)}</h2>
           {!other && (
             <p>
               {tier && <TierEmblem tier={top} size={16} label={tier} />}
@@ -55,7 +55,7 @@ function CircuitCard({ lane, year }: { lane: SeasonLane; year: number }) {
               ) : (
                 regions.map((code) => <RegionMark key={code} code={code} size={14} />)
               )}
-              {circuit?.shortName && <span>{circuit.shortName}</span>}
+              {circuit?.shortName && <span>{eventName(circuit.shortName)}</span>}
             </p>
           )}
         </div>
@@ -88,7 +88,7 @@ function SeasonLine({
   within: string | null
   year: number
 }) {
-  const { text, languageTag } = useStreamLocale()
+  const { text, languageTag, eventName } = useStreamLocale()
   const { tournament } = view.content
   const status = competitionStatus(view.content)
   const won = status === "FINISHED" ? competitionChampion(view) : null
@@ -112,7 +112,9 @@ function SeasonLine({
           )}
           <span className="tn-sc-text">
             <strong>
-              {seasonOfYear(season, year) || (view.content.circuit?.shortName ? shortCompetitionName(view) : season)}
+              {eventName(
+                seasonOfYear(season, year) || (view.content.circuit?.shortName ? shortCompetitionName(view) : season),
+              )}
             </strong>
             <MetaFacts
               oneLine
@@ -138,7 +140,7 @@ function SeasonLine({
           {parts.map((part) => (
             <li key={part.view.id}>
               <Tip label={part.view.content.tournament.name} cut>
-                <Link to={`/competitions/${part.view.id}`}>{part.name}</Link>
+                <Link to={`/competitions/${part.view.id}`}>{eventName(part.name)}</Link>
               </Tip>
             </li>
           ))}

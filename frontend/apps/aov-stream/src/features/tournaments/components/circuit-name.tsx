@@ -2,6 +2,7 @@ import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { RegionMark } from "../../../components/region-mark"
+import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamCircuitMark } from "../../../components/stream-circuit-mark"
 import { Tip } from "../../../components/stream-tip"
 import { ThemedLogo } from "../../../components/themed-logo"
@@ -11,7 +12,8 @@ export function CircuitName({ view, className }: { view: CompetitionView; classN
   const { circuit, plan, tournament } = view.content
   const name = circuit?.name || plan.circuit || tournament.name
   const mark = circuitMarkOf(circuit?.code)
-  const short = circuit?.shortName || name
+  const { eventName } = useStreamLocale()
+  const short = eventName(circuit?.shortName || name)
   return (
     <span className={className}>
       <i aria-hidden="true">

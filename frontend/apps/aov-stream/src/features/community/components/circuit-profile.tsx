@@ -141,7 +141,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
 
 /** The team that holds the circuit now, at the other end of its stage. */
 function Holder({ views, name }: { views: CompetitionView[]; name: string }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const banner = championBanners(views)[0]
   const held = banner?.won && banner.view
   const won = held && competitionChampion(held)
@@ -154,7 +154,7 @@ function Holder({ views, name }: { views: CompetitionView[]; name: string }) {
         <strong>
           <TeamName team={won.winner} />
         </strong>
-        <span>{seasonName(held.content.tournament.name, name)}</span>
+        <span>{eventName(seasonName(held.content.tournament.name, name))}</span>
       </span>
     </Link>
   )

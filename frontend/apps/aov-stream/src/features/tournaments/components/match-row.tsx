@@ -110,7 +110,7 @@ export function MatchRow({
   /** Lets a long round, such as a lower bracket final, take a second line rather than be cut, where rows have room. */
   longRound?: boolean
 }) {
-  const { text, languageTag } = useStreamLocale()
+  const { text, languageTag, eventName } = useStreamLocale()
   const { match, competition: view } = entry
   const { plan, tournament } = view.content
   const [a, b] = matchSides(entry, languageTag)
@@ -124,7 +124,7 @@ export function MatchRow({
       <Tip key="competition" label={tournament.name}>
         <span className="tn-fixture-event">
           <CompetitionArt content={view.content} />
-          <span>{shortCompetitionName(view)}</span>
+          <span>{eventName(shortCompetitionName(view))}</span>
         </span>
       </Tip>
     ),

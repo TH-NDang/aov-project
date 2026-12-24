@@ -23,7 +23,7 @@ const PREVIEW = { wide: 6, compact: 4 }
 
 /** One season on a line: what it was, who won it and against whom; a season not over yet says where it stands. */
 function Season({ row, within }: { row: SeasonRow; within: string | null }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const worded = useTeamWord()
   const { view, part } = row
   const { tournament, plan } = view.content
@@ -42,7 +42,7 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
       <span className="tn-season-name">
         <Tip label={tournament.name} cut>
           <strong>
-            {seasonName(tournament.name, within)}
+            {eventName(seasonName(tournament.name, within))}
             {tier && <TierEmblem tier={tournament.tier} size={18} label={tier} />}
           </strong>
         </Tip>

@@ -92,7 +92,7 @@ export function MatchCard({
   brief?: boolean
   dayNamed?: boolean
 }) {
-  const { languageTag } = useStreamLocale()
+  const { languageTag, eventName } = useStreamLocale()
   const now = useNow()
   const line = usePageLayout() === "compact"
   const sides = matchSides(entry, languageTag)
@@ -128,7 +128,7 @@ export function MatchCard({
             <CompetitionArt content={competition.content} />
             <span>
               <Tip label={tournament.name} cut>
-                <span className="tn-match-competition">{shortCompetitionName(competition)}</span>
+                <span className="tn-match-competition">{eventName(shortCompetitionName(competition))}</span>
               </Tip>
               <RoundLabel entry={entry} label={round} />
             </span>

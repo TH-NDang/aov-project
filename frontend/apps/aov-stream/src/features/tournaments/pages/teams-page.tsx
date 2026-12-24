@@ -91,7 +91,7 @@ function Regions({
   whole: boolean
   onChoose: (region: string) => void
 }) {
-  const { text, languageTag } = useStreamLocale()
+  const { text, languageTag, eventName } = useStreamLocale()
   const { followed, follow } = useTeamFollows()
   if (!regions.length)
     return (
@@ -111,8 +111,8 @@ function Regions({
           {event && (
             <small>
               {text(
-                `${inEvent} đội dự ${shortCompetitionName(event)}`,
-                `${inEvent} ${inEvent === 1 ? "team" : "teams"} in ${shortCompetitionName(event)}`,
+                `${inEvent} đội dự ${eventName(shortCompetitionName(event))}`,
+                `${inEvent} ${inEvent === 1 ? "team" : "teams"} in ${eventName(shortCompetitionName(event))}`,
               )}
             </small>
           )}

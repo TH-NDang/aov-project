@@ -177,7 +177,7 @@ export function CompetitionOverview({
   /** The main event and its parts, which the main event's overview lists. */
   family: EventParts | null
 }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { plan } = view.content
   const parts = <EventPartsSection view={view} family={family} />
   const finished = competitionStatus(view.content) === "FINISHED"
@@ -196,7 +196,7 @@ export function CompetitionOverview({
         {plan.entrants.length > 0 && <TeamWall view={view} open={() => openTab("teams")} />}
         {parts}
         <QualificationSection view={view} />
-        <PostSpotlight about={`competition:${view.id}`} name={view.content.tournament.name} />
+        <PostSpotlight about={`competition:${view.id}`} name={eventName(view.content.tournament.name)} />
         <CompetitionDossier view={view} />
       </div>
     )
@@ -212,7 +212,7 @@ export function CompetitionOverview({
         <OnNow view={view} matches={matches} open={openTab} parts={parts} />
       )}
       <QualificationSection view={view} />
-      <PostSpotlight about={`competition:${view.id}`} name={view.content.tournament.name} />
+      <PostSpotlight about={`competition:${view.id}`} name={eventName(view.content.tournament.name)} />
       {statistics && <TopHeroes view={view} statistics={statistics} open={() => openTab("stats")} />}
       {finished && <CompetitionAwards view={view} preview={3} wide />}
       {finished && <CompetitionDossier view={view} />}

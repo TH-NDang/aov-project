@@ -71,7 +71,7 @@ function NextMatch({ entry, live, teamId }: { entry: CompetitionMatch; live: boo
  * its page.
  */
 export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: string }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const now = useNow()
   const { teams, rosters, players, plan } = view.content
   const team = teams[teamId]
@@ -106,7 +106,7 @@ export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: stri
               // A finished competition says where a team ended, not that it once went on.
               end={finished && end?.ends === "through" ? undefined : end}
               finished={finished}
-              of={view.content.tournament.name}
+              of={eventName(view.content.tournament.name)}
             />
             {finished && <TeamOnward view={view} teamId={teamId} place={place} />}
           </div>

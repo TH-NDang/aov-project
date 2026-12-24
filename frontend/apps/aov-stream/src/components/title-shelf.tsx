@@ -83,7 +83,7 @@ export function TitleShelf({
 }
 
 function Piece({ title, size, team }: { title: Title; size: Size; team: boolean }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const {
     name,
     short,
@@ -107,7 +107,11 @@ function Piece({ title, size, team }: { title: Title; size: Size; team: boolean 
   const alone = size === "one"
   // Many trophies stand close together, with room for the short names only.
   const close = size === "many"
-  const shown = close ? short : <TwoLengthName name={name} short={short} tag={tag} />
+  const shown = close ? (
+    eventName(short)
+  ) : (
+    <TwoLengthName name={eventName(name)} short={eventName(short)} tag={tag && eventName(tag)} />
+  )
   return (
     <li className="ts-title">
       <span className="ts-piece">

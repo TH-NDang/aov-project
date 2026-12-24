@@ -94,7 +94,7 @@ function Day({ group }: { group: ScheduleGroup }) {
 
 /** A match: its state (the hour it started, under a day that already says it is on), its event, sides and round. */
 function Score({ entry, live }: { entry: CompetitionMatch; live: boolean }) {
-  const { languageTag } = useStreamLocale()
+  const { languageTag, eventName } = useStreamLocale()
   const now = useNow()
   const { competition, match } = entry
   const { tournament } = competition.content
@@ -109,7 +109,7 @@ function Score({ entry, live }: { entry: CompetitionMatch; live: boolean }) {
         <Tip label={tournament.name} cut>
           <span className="tn-score-event">
             <CompetitionArt content={competition.content} />
-            <span className="sr-only">{shortCompetitionName(competition)}</span>
+            <span className="sr-only">{eventName(shortCompetitionName(competition))}</span>
           </span>
         </Tip>
       </span>

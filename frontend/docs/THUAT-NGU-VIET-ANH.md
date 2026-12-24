@@ -13,7 +13,10 @@ giao diện lẫn nội dung; khi thêm chuỗi mới hãy tra bảng này trư�
 - **Mô tả dài** dịch từ nội dung tiếng Việt của dự án, giữ nguyên con số, cơ chế và thẻ định dạng (`<color=…>`, `<muted>`).
 - **Phụ trợ** theo cùng khuôn với bản tiếng Việt ([QUY-UOC-VIET.md](QUY-UOC-VIET.md), mục 5): mỗi tác dụng một dòng, rồi
   `Stores a charge every 45 seconds, up to 2 charges.` nếu có dự trữ, cuối cùng là `Cooldown: 90 seconds.`
-- **Không dịch**: bài viết và bình luận của người dùng, tên đội, tên tuyển thủ, tên giải.
+- **Không dịch**: bài viết và bình luận của người dùng, tên đội, tên tuyển thủ.
+- **Tên giải** trên Stream chỉ đổi những chữ có sẵn ở cả hai ngôn ngữ (`src/lib/event-words.ts`): mùa trong năm (Đông 2026,
+  Winter 2026), hạng mục (Thăng hạng, Promotion) và hệ thống giải có hai tên thật (Đấu Trường Danh Vọng, Arena of Glory).
+  AIC, APL, RPL, GCS giữ nguyên. Tên đã công bố nằm trong tooltip; tìm kiếm nhận cả hai cách gọi.
 - Nguồn đối chiếu là các trang tra cứu ghi lại bản tiếng Anh của game, chưa phải tài liệu của nhà phát hành:
   [danh sách trang bị](https://samurai-gamers.com/arena-of-valor/aov-items-list/),
   [danh sách ngọc](https://samurai-gamers.com/arena-of-valor/arcana-list/),

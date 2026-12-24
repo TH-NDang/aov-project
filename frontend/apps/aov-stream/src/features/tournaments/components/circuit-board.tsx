@@ -13,7 +13,8 @@ import "./circuit-board.css"
 
 /**
  * The main circuits, a line each, over the last three years, the newest first: the champion of every season under its
- * year. A season that is on or next has a place of its own, still empty.
+ * year. A season that is on or next has a place of its own, still empty. On a phone the years slide past the names of the
+ * circuits, a year at a time.
  */
 export function CircuitBoard({ items, all }: { items: CompetitionView[]; all: string }) {
   const { text } = useStreamLocale()
@@ -28,43 +29,45 @@ export function CircuitBoard({ items, all }: { items: CompetitionView[]; all: st
           <StreamIcon name="chevronRight" size={14} />
         </Link>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">
-              <span className="sr-only">{text("Hệ thống giải", "Circuit")}</span>
-            </th>
-            {years.map((year) => (
-              <th key={year} scope="col">
-                {year}
+      <div className="tn-board-years" role="region" aria-labelledby="circuits-board" tabIndex={0}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">
+                <span className="sr-only">{text("Hệ thống giải", "Circuit")}</span>
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.key}>
-              <th scope="row">
-                <CircuitName view={row.view} className="tn-board-name" />
-              </th>
-              {row.years.map((seasons, at) => (
-                <td key={years[at]}>
-                  <ol>
-                    {seasons.map((season) => (
-                      <Season
-                        key={season.view.id}
-                        season={season}
-                        year={years[at]!}
-                        holder={season.view.id === row.holder}
-                      />
-                    ))}
-                  </ol>
-                </td>
+              {years.map((year) => (
+                <th key={year} scope="col">
+                  {year}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key}>
+                <th scope="row">
+                  <CircuitName view={row.view} className="tn-board-name" />
+                </th>
+                {row.years.map((seasons, at) => (
+                  <td key={years[at]}>
+                    <ol>
+                      {seasons.map((season) => (
+                        <Season
+                          key={season.view.id}
+                          season={season}
+                          year={years[at]!}
+                          holder={season.view.id === row.holder}
+                        />
+                      ))}
+                    </ol>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }
@@ -78,9 +81,12 @@ function Season({
   year: number
   holder: boolean
 }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const { circuit, plan, tournament } = view.content
-  const name = seasonOfYear(seasonName(tournament.name, circuit?.name || plan.circuit), year).replace(/^Mùa /, "")
+  const name = eventName(seasonOfYear(seasonName(tournament.name, circuit?.name || plan.circuit), year)).replace(
+    /^Mùa (?!\d)/,
+    "",
+  )
   if (!winner)
     return (
       <li className="tn-board-season" data-open="">
@@ -95,7 +101,10 @@ function Season({
     )
   return (
     <li className="tn-board-season" data-holder={holder || undefined}>
-      <Tip label={holder ? text(`${winner.name}, đương kim vô địch`, `${winner.name}, the holder`) : winner.name}>
+      <Tip
+        label={holder ? text(`${winner.name}, đương kim vô địch`, `${winner.name}, the holder`) : winner.name}
+        line={tournament.name}
+      >
         <Link to={`/competitions/${view.id}`}>
           <Crest team={winner} />
           <span className="tn-board-words">

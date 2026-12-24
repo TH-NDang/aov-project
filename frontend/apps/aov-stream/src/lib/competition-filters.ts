@@ -1,7 +1,7 @@
 import type { CompetitionView } from "@aov/community-contracts"
 import { isEnglishLocale, marketName } from "@aov/ui/lib/locale-text"
 import { foldSearchText } from "@aov/ui/lib/search-text"
-import { shortCompetitionName } from "./season-name.ts"
+import { competitionNames } from "./season-name.ts"
 
 /** What competitions can be narrowed by; "all" (or an empty search) leaves a filter off. */
 export type DirectoryFilter = { region: string; year: string; search: string }
@@ -23,17 +23,9 @@ export function passesFilter(view: CompetitionView, filter: DirectoryFilter, exc
   }
   const needle = foldSearchText(filter.search.trim())
   if (!needle) return true
-  const { tournament, plan, circuit, organizer } = view.content
+  const { plan, circuit, organizer } = view.content
   return foldSearchText(
-    [
-      tournament.name,
-      shortCompetitionName(view),
-      plan.circuit,
-      plan.organizer,
-      circuit?.name,
-      circuit?.shortName,
-      organizer?.name,
-    ]
+    [...competitionNames(view), plan.circuit, plan.organizer, circuit?.name, circuit?.shortName, organizer?.name]
       .filter(Boolean)
       .join(" "),
   ).includes(needle)

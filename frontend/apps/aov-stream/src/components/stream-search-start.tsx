@@ -47,7 +47,7 @@ export function StreamSearchStart({
   /** Types a past search into the field again. */
   onSearch: (words: string) => void
 }) {
-  const { text } = useStreamLocale()
+  const { text, eventName } = useStreamLocale()
   const [recent, setRecent] = useState(readRecentSearches)
   const catalog = useQuery(competitionCardsQuery)
   const teams = useInfiniteQuery(participantsQuery("TEAM", "", CRESTS))
@@ -57,7 +57,7 @@ export function StreamSearchStart({
   const tiles = competitions.map((entry) => ({
     id: entry.id,
     to: `/competitions/${entry.id}`,
-    label: shortCompetitionName(entry),
+    label: eventName(shortCompetitionName(entry)),
   }))
   const crests = teamItems.map((item) => ({
     id: item.id,
