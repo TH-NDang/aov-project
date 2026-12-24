@@ -593,7 +593,7 @@ Giải đã kết thúc được nhập từ nguồn ngoài (Liquipedia, kho ph�
 chúng ghi nhận, không suy diễn số liệu:
 
 - Hạng giải thêm `D`; loại giải thêm `SHOWMATCH` và `OTHER`. Hạng S, A, B, C, D theo tiêu chí của trang (ADR-076), không
-  chép tier của Liquipedia: hạng của nguồn chỉ là giá trị lúc nhập, V057 đã xếp lại.
+  chép tier của Liquipedia: hạng của nguồn chỉ là giá trị lúc nhập, V057 và V059 đã xếp lại.
 - Giải có `placements` (hạng dạng chữ vì có thể đồng hạng "5-8", đội, tiền thưởng USD và nội tệ, trận cuối),
   `awards` (giải cá nhân, người nhận, đội), `links` (nhãn, URL) và `localCurrency`. Tên trong các dòng này vẫn đọc
   được khi chưa có bản ghi liên kết. Từ 19/11/2026, `teamId`/`playerId` của các dòng này không còn là tham chiếu mềm:

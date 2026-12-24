@@ -88,8 +88,11 @@ export const TIER_NAMES: CodeNames = {
 /** What each tier stands for on the site (ADR-076): how far the event is from the international stage. */
 export const TIER_MEANINGS: CodeNames = {
   S: ["Giải quốc tế", "International event"],
-  A: ["Giải hàng đầu khu vực, có suất dự giải quốc tế", "Top regional league with places at international events"],
-  B: ["Giải hạng hai, giải nữ hoặc vòng loại quốc tế", "Second league, women's event or international qualifier"],
+  A: ["Giải hàng đầu khu vực hoặc giải quốc tế nhỏ", "Top regional league or smaller international event"],
+  B: [
+    "Giải khu vực nhỏ, giải hạng hai, giải nữ hoặc vòng loại quốc tế",
+    "Smaller regional league, second league, women's event or international qualifier",
+  ],
   C: ["Vòng loại, vòng thăng hạng của giải khu vực", "Qualifier or relegation of a regional league"],
   D: ["Vòng loại mở, giao hữu hoặc biểu diễn", "Open qualifier, friendly or show match"],
 }
