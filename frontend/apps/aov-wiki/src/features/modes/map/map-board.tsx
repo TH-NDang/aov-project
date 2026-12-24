@@ -263,7 +263,7 @@ export function MapBoard({
       const seen = [...matrix, width, height].join()
       const before = seen === namedIn.current ? names.current : undefined
       namedIn.current = seen
-      const stood = roles.flatMap(({ spots }) => spots.map(({ place }) => place))
+      const stood = roles.flatMap(({ spots }) => spots.map(({ place }) => ({ ...place, choice: spots.length > 1 })))
       const resting = markers.filter((marker) => marker !== walker)
       const shown = {
         markers: resting,

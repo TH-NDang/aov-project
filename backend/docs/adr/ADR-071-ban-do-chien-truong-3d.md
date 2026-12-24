@@ -54,7 +54,7 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - **Năm vai là biểu tượng nổi trên chỗ đứng của mình** (24/12/2026, chủ dự án yêu cầu, theo màn chia vai trong game). Bấm vào thì
   thẻ mở ra và một dải sáng vàng chạy từ nhà chính tới chỗ đó. Dải sáng vẽ trong cùng khung WebGL nên trụ và vách đá che được nó.
 - **Đi rừng và Trợ thủ có nhiều chỗ để người chơi chọn** (24/12/2026, chủ dự án yêu cầu cho thấy đó là lựa chọn, không cố định).
-  Mỗi chỗ một biểu tượng viền nét đứt. Khi mở, chỗ đang chọn có dải sáng, các chỗ còn lại giữ nét đứt vàng cùng đường nét đứt, và
+  Mỗi chỗ một biểu tượng viền nét đứt, đứng thấp ngay trên bụi cỏ của chỗ đó. Khi mở, chỗ đang chọn có dải sáng, các chỗ còn lại giữ nét đứt vàng cùng đường nét đứt, và
   thẻ có hàng “Chọn 1 chỗ”. Đường tới từng chỗ do mã tìm quanh vách đá và trụ (`packages/ui/src/lib/map-roles.ts`), nên Admin chỉ
   đặt biểu tượng, dời biểu tượng là đường đổi theo. Bản đồ dịch sang một bên khi cần để thẻ không che chỗ nào.
 - **Quái và lính hiện theo giờ khi tắt “Hiện tất cả”.** Lúc chưa chọn giờ nào thì bản đồ hiện đủ mọi thứ; khi đồng hồ chạy hoặc

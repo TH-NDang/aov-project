@@ -44,6 +44,9 @@ const GROUND: Raised = { up: 0, head: 0 }
  * too, and its side as a share of --marker (see map-roles.css).
  */
 const ROLE: Raised = { up: 0, head: 4.5 }
+/** The same for a role whose player picks a place: low over the very bush, so it reads as standing there. */
+const PICKED: Raised = { up: 0, head: 1.1 }
+const raisedRole = (choice: boolean) => (choice ? PICKED : ROLE)
 const ROLE_FACE = 1.2
 
 /**
@@ -59,7 +62,10 @@ export const placed = (point: Point, height = 0, monster = false) => ({
 })
 
 /** The same for the plate of a role. */
-export const placedRole = (point: Point) => ({ ...placed(point), "data-head": ROLE.head })
+export const placedRole = (point: Point, choice: boolean) => ({
+  ...placed(point),
+  "data-head": raisedRole(choice).head,
+})
 
 /** The place of an icon on the board, in its pixels. */
 export function raisedAt({ matrix, width, height }: Shown, { x, y }: Point, { up, head }: Raised): Point {
@@ -98,7 +104,7 @@ export function placeNames(
     /** Where soldiers walk to a fight: a note beside it leaves them in sight. */
     stretches: readonly (readonly MapPoint[])[]
     /** The places of the roles, each under its plate. */
-    roles: readonly Point[]
+    roles: readonly (Point & { choice: boolean })[]
     /** The areas that wear their name. */
     grounds: readonly Ground[]
     raise: (marker: Marker, spot: Point) => Raised
@@ -150,8 +156,8 @@ export function placeNames(
       size: face * (shares[marker.object.category] ?? 1),
     })
   }
-  const plates = roles.flatMap(({ x, y }): Box[] => {
-    const [top, foot, side] = [at(x, y, ROLE), at(x, y), face * ROLE_FACE]
+  const plates = roles.flatMap(({ x, y, choice }): Box[] => {
+    const [top, foot, side] = [at(x, y, raisedRole(choice)), at(x, y), face * ROLE_FACE]
     return [square(top, side + 4), { x: foot.x - 7, y: top.y, width: 14, height: Math.max(0, foot.y - top.y) }]
   })
   const obstacles = [

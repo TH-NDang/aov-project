@@ -54,7 +54,7 @@ export function MapRoles({
             data-glow={glow === lane.code || undefined}
             data-dim={dim || undefined}
             onClick={() => onPick?.(lane.code, index)}
-            {...placedRole(spot.place)}
+            {...placedRole(spot.place, choice)}
           >
             <i className="wiki-map-role-beam" />
             <span className="wiki-map-role-plate">
