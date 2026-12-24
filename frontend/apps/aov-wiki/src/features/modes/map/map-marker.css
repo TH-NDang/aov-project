@@ -301,3 +301,7 @@
 .wiki-map-marker[data-later]:is([aria-pressed="true"], [data-glow]) .wiki-map-marker-face {
   border-color: var(--aov-accent);
 }
+/* While eyes are planted a press goes through to the ground (map-board.tsx). */
+.wiki-map-board[data-planting] .wiki-map-marker {
+  pointer-events: none;
+}

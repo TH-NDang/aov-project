@@ -1,10 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
-  joined,
   MOST,
   moved,
+  named,
   NOTE,
+  openPlace,
+  planted,
   readFormation,
   without,
   writeFormation,
@@ -13,7 +15,7 @@ import {
 } from "../src/features/modes/map/map-formation.ts"
 
 const NOTHING: Written = { sight: null, blue: null, red: null, note: null }
-const EMPTY: Formation = { side: null, statues: [], note: "" }
+const EMPTY: Formation = { view: null, statues: [], note: "" }
 const places = [
   { x: 10, y: 20 },
   { x: 30, y: 40 },
@@ -21,16 +23,17 @@ const places = [
 
 test("a formation comes back from the address as it was written", () => {
   const formation: Formation = {
-    side: "RED",
+    view: "RED",
     statues: [
       { hero: "dieu-thuyen", side: "BLUE", x: 12.3, y: 4 },
       { hero: "max", side: "BLUE", x: 0, y: 100 },
-      { hero: "max", side: "RED", x: 50.5, y: 60 },
+      { hero: null, side: "RED", x: 50.5, y: 60 },
     ],
     note: "Giữ bụi sông trước phút 4",
   }
   const written = writeFormation(formation)
   assert.equal(written.blue, "dieu-thuyen*123*40*max*0*1000")
+  assert.equal(written.red, "-*505*600")
   assert.deepEqual(readFormation(written), formation)
 })
 
@@ -46,36 +49,48 @@ test("what somebody has bent in the address is left out", () => {
     red: "",
     note: "x".repeat(900),
   })
-  assert.equal(read.side, null)
+  assert.equal(read.view, null)
   assert.deepEqual(read.statues, [{ hero: "moren", side: "BLUE", x: 100, y: 0 }])
   assert.equal(read.note.length, NOTE)
 })
 
-test("a hero joins at the first free place and shows the sight of its side", () => {
-  const one = joined(EMPTY, "RED", "max", { places })
-  assert.deepEqual(one, { side: "RED", statues: [{ hero: "max", side: "RED", x: 10, y: 20 }], note: "" })
-  const two = joined({ ...one, side: "BLUE" }, "RED", "helen", { places })
-  assert.deepEqual(two.statues[1], { hero: "helen", side: "RED", x: 30, y: 40 })
-  assert.equal(two.side, "BLUE")
+test("the sight of both sides is asked for by its own word", () => {
+  const both: Formation = { ...EMPTY, view: "BOTH" }
+  assert.equal(writeFormation(both).sight, "both")
+  assert.equal(readFormation(writeFormation(both)).view, "BOTH")
 })
 
-test("a hero in place of another stands where that one stood", () => {
-  const one = joined(EMPTY, "BLUE", "max", { places })
-  const other = joined(moved(one, one.statues[0]!, { x: 70, y: 71 }), "BLUE", "helen", { instead: "max", places })
-  assert.deepEqual(other.statues, [{ hero: "helen", side: "BLUE", x: 70, y: 71 }])
+test("an eye is planted without a hero and shows the sight of its side", () => {
+  const one = planted(EMPTY, "RED", { x: 10, y: 120 })
+  assert.deepEqual(one, { view: "RED", statues: [{ hero: null, side: "RED", x: 10, y: 100 }], note: "" })
+  assert.equal(planted({ ...one, view: "BLUE" }, "RED", places[1]!).view, "BLUE")
 })
 
-test("a side has a hero once and no more heroes than a team", () => {
+test("a side has no more eyes than a team, and the other still has its own", () => {
   let team = EMPTY
-  for (const hero of ["a", "a", "b", "c", "d", "e", "f"]) team = joined(team, "BLUE", hero, { places })
+  for (let eye = 0; eye < MOST + 2; eye++) team = planted(team, "BLUE", { x: eye * 5, y: 5 })
   assert.equal(team.statues.length, MOST)
-  assert.deepEqual(new Set(team.statues.map(({ hero }) => hero)).size, MOST)
-  assert.equal(joined(team, "RED", "a", { places }).statues.length, MOST + 1)
+  assert.equal(planted(team, "RED", places[0]!).statues.length, MOST + 1)
 })
 
-test("a hero is moved no further than the edge of the map, and leaves alone", () => {
-  const both = joined(joined(EMPTY, "BLUE", "max", { places }), "RED", "max", { places })
+test("an eye without a place of its own goes to the first one still open", () => {
+  const one = planted(EMPTY, "BLUE", places[0]!)
+  assert.deepEqual(openPlace(one, "BLUE", places), places[1])
+  assert.deepEqual(openPlace(one, "RED", places), places[0])
+})
+
+test("a hero its side has already changes places with the one an eye had", () => {
+  let team = planted(planted(planted(EMPTY, "BLUE", places[0]!), "BLUE", places[1]!), "RED", places[0]!)
+  team = named(named(named(team, 0, "max"), 1, "helen"), 2, "max")
+  assert.deepEqual(
+    named(team, 1, "max").statues.map(({ hero }) => hero),
+    ["helen", "max", "max"],
+  )
+})
+
+test("an eye is moved no further than the edge of the map, and leaves alone", () => {
+  const both = planted(planted(EMPTY, "BLUE", places[0]!), "RED", places[1]!)
   const [blue, red] = both.statues
-  assert.deepEqual(moved(both, blue!, { x: -4, y: 130 }).statues, [{ ...blue, x: 0, y: 100 }, red])
-  assert.deepEqual(without(both, blue!).statues, [red])
+  assert.deepEqual(moved(both, 0, { x: -4, y: 130 }).statues, [{ ...blue, x: 0, y: 100 }, red])
+  assert.deepEqual(without(both, 0).statues, [red])
 })

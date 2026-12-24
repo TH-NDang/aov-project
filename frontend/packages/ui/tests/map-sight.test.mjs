@@ -1,6 +1,18 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { blindBushes, CELLS, isSeen, lightOf, mirrored, posts, REACH, seersOf, shareLit } from "../src/lib/map-sight.ts"
+import {
+  blindBushes,
+  CELLS,
+  freeGround,
+  isSeen,
+  lightOf,
+  mirrored,
+  posts,
+  REACH,
+  seersOf,
+  shareLit,
+  sidesOf,
+} from "../src/lib/map-sight.ts"
 
 const spot = (key, side, x, y) => ({ key, side, label: null, x, y })
 const bush = [
@@ -17,7 +29,7 @@ const content = {
   ],
   terrain: [{ kind: "BUSH", outline: bush }],
 }
-const watch = (extra = {}) => ({ content, side: "BLUE", fallen: new Set(), statues: [], ...extra })
+const watch = (extra = {}) => ({ content, view: "BLUE", fallen: new Set(), statues: [], ...extra })
 const soldier = (side, x, y, shown = 1) => ({
   id: "a",
   code: "s",
@@ -31,20 +43,20 @@ const soldier = (side, x, y, shown = 1) => ({
 })
 
 test("the buildings of a side see, but not those of the other or a fallen tower", () => {
-  assert.deepEqual(posts(watch()), [
+  assert.deepEqual(posts(watch(), "BLUE"), [
     { x: 8, y: 92, reach: REACH.base },
     { x: 50, y: 90, reach: REACH.tower },
   ])
-  assert.deepEqual(posts(watch({ fallen: new Set(["tower.one"]) })), [{ x: 8, y: 92, reach: REACH.base }])
+  assert.deepEqual(posts(watch({ fallen: new Set(["tower.one"]) }), "BLUE"), [{ x: 8, y: 92, reach: REACH.base }])
 })
 
-test("heroes and soldiers see for their own side only, and a soldier that has gone sees nothing", () => {
+test("eyes and soldiers see for their own side only, and a soldier that has gone sees nothing", () => {
   const statues = [
-    { hero: "a", side: "BLUE", x: 20, y: 20 },
+    { hero: null, side: "BLUE", x: 20, y: 20 },
     { hero: "b", side: "RED", x: 60, y: 60 },
   ]
   const soldiers = [soldier("BLUE", 30, 70), soldier("RED", 70, 30), soldier("BLUE", 31, 70, 0.2)]
-  assert.deepEqual(seersOf(watch({ statues }), soldiers).slice(2), [
+  assert.deepEqual(seersOf(watch({ statues }), "BLUE", soldiers).slice(2), [
     { x: 20, y: 20, reach: REACH.hero },
     { x: 30, y: 70, reach: REACH.soldier },
   ])
@@ -61,7 +73,7 @@ test("who stands in a bush is seen only once the side has somebody in it", () =>
   const within = { hero: "a", side: "BLUE", x: 41, y: 41 }
   const sees = (statues) => {
     const asked = watch({ statues })
-    return isSeen(seersOf(asked, []), blindBushes(asked, []), { x: 43, y: 43 })
+    return isSeen(seersOf(asked, "BLUE", []), blindBushes(asked, "BLUE", []), { x: 43, y: 43 })
   }
   assert.equal(sees([beside]), false)
   assert.equal(sees([within]), true)
@@ -86,4 +98,22 @@ test("the lit share of the map counts only the map itself", () => {
 
 test("a place has its like across the river", () => {
   assert.deepEqual(mirrored({ x: 8, y: 92, hero: "a" }), { x: 92, y: 8, hero: "a" })
+})
+
+test("the sight of both sides is that of each", () => {
+  assert.deepEqual(sidesOf("BOTH"), ["BLUE", "RED"])
+  assert.deepEqual(sidesOf("RED"), ["RED"])
+})
+
+test("who would stand in a wall stands beside it, and anybody else where asked", () => {
+  const outline = [
+    { x: 40, y: 10 },
+    { x: 44, y: 10 },
+    { x: 44, y: 60 },
+    { x: 40, y: 60 },
+  ]
+  const free = freeGround({ terrain: [{ kind: "WALL", outline }] })
+  assert.deepEqual(free({ x: 39, y: 30 }), { x: 39, y: 30 })
+  const beside = free({ x: 41, y: 30 })
+  assert.ok(beside.x < 40 && beside.x > 38.5 && Math.abs(beside.y - 30) < 1, JSON.stringify(beside))
 })

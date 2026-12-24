@@ -82,7 +82,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [070](adr/ADR-070-clip-minh-hoa-thuat-ngu.md) | Clip quay trong game trên thẻ thuật ngữ: Media nhận MP4 cho riêng loại `TERM_CLIP`, bảng `terminology.term_clip` (V123) gắn video, ảnh đứng thay, tốc độ và chú thích theo ngôn ngữ; Wiki chạy clip khi trỏ vào thẻ hoặc khi clip ở giữa màn hình điện thoại, ghi rõ clip tua nhanh hay phát chậm |
 | [071](adr/ADR-071-ban-do-chien-truong-3d.md) | Bản đồ chiến trường 3D trên Wiki: tự vẽ bằng WebGL2, mô hình dựng bằng mã từ dữ liệu bản đồ, ảnh trong game phủ lên lưới độ cao (`relief` trong nội dung bản đồ, đăng từ Admin), ảnh phủ đọc qua API của Wiki |
 | [072](adr/ADR-072-gia-va-trang-phuc-theo-khu-vuc.md) | Giá tướng và trang phục theo khu vực: Wiki vẫn đọc theo Việt Nam, trang tướng kèm giá nơi khác và không bao giờ lấy giá nơi này cho nơi kia; trạng thái `NOT_RELEASED` và link nguồn (V124), giá Thái Lan, Đài Loan và Indonesia đọc trong cửa hàng của game (V125); danh mục trang phục trả các thị trường đã có và chưa có, thị trường chưa kiểm tra không nằm ở danh sách nào |
-| [078](adr/ADR-078-tam-nhin-tren-ban-do.md) | Tầm nhìn trên bản đồ 5v5: bán kính đo từ ảnh thao trường, luật bụi cỏ, đặt tướng hai phe và giữ cả thế đứng trong địa chỉ trang |
+| [079](adr/ADR-079-tam-nhin-tren-ban-do.md) | Tầm nhìn trên bản đồ 5v5: bán kính đo từ ảnh thao trường, luật bụi cỏ, cắm mắt hai phe và giữ cả thế đứng trong địa chỉ trang |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.

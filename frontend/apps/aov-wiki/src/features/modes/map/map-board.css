@@ -33,6 +33,13 @@
 .wiki-map-board[data-drag="move"][data-dragging] {
   cursor: grabbing;
 }
+/* Every press plants an eye: whatever lies on the map lets it through to the ground. */
+.wiki-map-board[data-planting]:not([data-dragging]) {
+  cursor: crosshair;
+}
+.wiki-map-board[data-planting] .wiki-map-ground-name {
+  pointer-events: none;
+}
 /* A soldier or a bush under the pointer opens like any other thing on the map. */
 .wiki-map-board[data-over]:not([data-dragging]) {
   cursor: pointer;

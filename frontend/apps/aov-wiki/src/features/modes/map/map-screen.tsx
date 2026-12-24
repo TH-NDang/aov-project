@@ -410,6 +410,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             selected={lane ? lane.code : selected}
             onPick={(ref) => (ref === at || ref === selected ? close() : open(ref))}
             onThing={open}
+            onPlant={panel === "sight" ? (place) => sight.plant(sight.team, place) : undefined}
             onGround={() => {
               if (chosen) close()
               else if (wavesOpen) closePanel()
@@ -434,7 +435,9 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             watch={sight.watch}
             statues={sight.formation.statues}
             heroes={heroes}
+            free={sight.free}
             onStatue={sight.move}
+            onHero={sight.name}
             anchor={place && { point: cardAt ?? place, height: 4, ref: anchor }}
             tools={compact && lookSwitch}
           >
@@ -544,7 +547,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         open={!!panel}
         onClose={closePanel}
         anchor={anchor}
-        // Heroes are dragged over the whole board, so their panel lies over the list instead.
+        // Eyes are planted all over the board, so their panel lies over the list instead.
         docked={wavesOpen ? "right" : "left"}
         actions={wavesOpen ? wavesHover.panel : undefined}
         titled
@@ -560,12 +563,15 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             formation={sight.formation}
             heroes={heroes}
             watch={sight.watch}
-            onSide={(side) => {
-              if (!side !== !sight.watch) quieten(!!side)
-              sight.look(side)
+            team={sight.team}
+            onTeam={sight.setTeam}
+            onView={(next) => {
+              if (!next !== !sight.watch) quieten(!!next)
+              sight.look(next)
             }}
-            onHero={sight.join}
-            onRemove={(statue) => sight.move(statue, null)}
+            onPlant={sight.plant}
+            onHero={sight.name}
+            onRemove={(index) => sight.move(index, null)}
             onNote={sight.note}
             onReset={sight.clear}
             onClose={compact ? undefined : closePanel}

@@ -109,6 +109,7 @@ export function MapBoard({
   onPick,
   onThing,
   onGround,
+  onPlant,
   highlightArea = null,
   highlightLane = null,
   ways = NONE,
@@ -128,7 +129,9 @@ export function MapBoard({
   watch = null,
   statues = NONE,
   heroes,
+  free,
   onStatue,
+  onHero,
   anchor,
   tools,
   children,
@@ -152,6 +155,8 @@ export function MapBoard({
   onThing: (code: string, place: MapPoint) => void
   /** A press on the ground beside every place. */
   onGround: () => void
+  /** While the reader plants eyes every press on the map is a place for one, whatever stands there. */
+  onPlant?: (place: MapPoint) => void
   highlightArea?: MapArea | null
   highlightLane?: MapLane | null
   /** The ways of the open role from its base. */
@@ -183,10 +188,12 @@ export function MapBoard({
   glow?: string | null
   /** The side whose sight the board shows, with the rest of the map in the dark. */
   watch?: Watch | null
-  /** The heroes the reader has put on the map, and what takes one that was moved, or taken off without a place. */
+  /** The eyes the reader has planted, what takes one that was moved, or taken off without a place, and its hero. */
   statues?: readonly Statue[]
   heroes: HeroesByCode
-  onStatue: (statue: Statue, to: MapPoint | null) => void
+  free: (place: MapPoint) => MapPoint
+  onStatue: (index: number, to: MapPoint | null) => void
+  onHero: (index: number, hero: string) => void
   /** The place the reader's card points at, and what takes the element standing there. */
   anchor?: { point: MapPoint; height: number; ref: Ref<HTMLSpanElement> } | null
   /** Stands at the start of the row of view buttons, which phones have under the board. */
@@ -422,10 +429,22 @@ export function MapBoard({
   const titleOf = (marker: Marker) => faceOf(marker)?.name ?? text(...("patrol" in marker ? PATROL_BOSS : RANDOM_BOSS))
   const calledOut = new Set(callouts.map((callout) => callout.ref))
   const flat = look === "flat" || drawn === "flat"
+  /** The place of the map under a point of the board, in pixels. */
+  const placeAt = ({ x, y }: MapPoint) => {
+    if (!last.current) return null
+    const { matrix, width, height } = last.current
+    return groundAt(matrix, { x: x / width, y: y / height })
+  }
+  const plantAt = ({ target, clientX, clientY }: MouseEvent<HTMLElement>) => {
+    const box = stage.current?.getBoundingClientRect()
+    if (!box || !(target as Element).hasAttribute("data-map-ground")) return
+    const place = placeAt({ x: clientX - box.left, y: clientY - box.top })
+    if (place && Math.min(place.x, place.y, 100 - place.x, 100 - place.y) >= 0) onPlant?.(place)
+  }
   /** The soldier or bush under the pointer: they are drawn with the ground and have no button of their own. */
   const under = ({ target, clientX, clientY }: MouseEvent<HTMLElement>) => {
     const field = stage.current
-    if (!field || !last.current || !(target as Element).hasAttribute("data-map-ground")) return null
+    if (!field || !last.current || onPlant || !(target as Element).hasAttribute("data-map-ground")) return null
     const box = field.getBoundingClientRect()
     const at = { x: clientX - box.left, y: clientY - box.top }
     const soldier = soldierAt(soldiers.current, last.current, at)
@@ -443,7 +462,13 @@ export function MapBoard({
       data-drag={camera.drag}
       data-ready={drawn || flat ? "" : undefined}
       data-figures={figures || undefined}
+      data-planting={onPlant ? "" : undefined}
       onClick={(event) => {
+        if (onPlant) {
+          // Two quick presses plant twice and do not bring the map closer.
+          event.preventDefault()
+          return plantAt(event)
+        }
         const thing = under(event)
         if (thing) {
           // So the camera does not take it for half of a double click (camera-gestures.ts).
@@ -520,17 +545,14 @@ export function MapBoard({
           const at = project(matrix, x, y)
           return { x: at.x * width, y: at.y * height }
         }}
-        groundAt={({ x, y }) => {
-          if (!last.current) return null
-          const { matrix, width, height } = last.current
-          return groundAt(matrix, { x: x / width, y: y / height })
-        }}
+        groundAt={placeAt}
+        free={free}
         onCarry={(carried) => {
           sight.carry(carried)
           replace()
         }}
         onMove={onStatue}
-        onRemove={(statue) => onStatue(statue, null)}
+        onHero={onHero}
       />
 
       {worn.map(({ ref, name, kind, side, spots }) => (

@@ -586,8 +586,10 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     phải; rời chuột khỏi cả nút lẫn thẻ thì thẻ đóng, bấm vào nút hoặc vào thẻ thì thẻ ở lại (`use-hover-open.ts`). Trên điện thoại nút
     có thêm chữ và bấm mới mở ngăn kéo. Thẻ có ba đường lính với từng trụ để phá, chỗ lính gặp nhau, ai dọn lính và số lính siêu cấp.
     Giữ thẻ này lại thì thẻ khác đóng.
-  - Cạnh nút đó là nút "Tầm nhìn" (`map-sight.tsx`): chọn phe thì phần bản đồ phe đó không thấy tối đi, lính địch ở đó biến mất, tướng
-    địch ở đó mờ và viền nét đứt. Mỗi phe đặt được tối đa năm tướng (`map-statues.tsx`), kéo thả trên bản đồ, kèm một ghi chú. Tất cả nằm trong
+  - Cạnh nút đó là nút "Tầm nhìn" (`map-sight.tsx`): xem Xanh, Đỏ, Cả hai hoặc Tắt. Xem một phe thì phần bản đồ phe đó không thấy tối đi, lính địch
+    ở đó biến mất, ghim địch ở đó tối và viền nét đứt; xem cả hai thì chỗ chỉ một phe thấy ngả màu phe đó. Khi bảng mở, bấm lên bản đồ là cắm một
+    mắt cho phe đang chọn (tên phe đầu mỗi hàng), tối đa năm mắt mỗi phe; ghim nhọn chỉ xuống đất (`map-statues.tsx`), kéo để đổi chỗ, bấm để gán
+    tướng, không đứng trong vách đá. Tất cả nằm trong
     địa chỉ (`?sight=`, `?blue=`, `?red=`, `?note=`), nên chép liên kết là gửi được cả thế đứng. Đường và khu vực tự ẩn lúc này để
     vùng sáng tối dễ đọc. Bán kính và luật bụi cỏ nằm ở `packages/ui/src/lib/map-sight.ts`.
   - Bấm một nơi trên bản đồ mở thẻ nổi cạnh nơi đó (`map-card.tsx`), trên điện thoại là ngăn kéo từ dưới lên. Thẻ không che thanh

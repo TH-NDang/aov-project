@@ -12,21 +12,25 @@ const EDGE = 2.8
 /** How much of the light a bush keeps while nobody of the side stands in it: the ground shows, who hides there does not. */
 const HIDDEN = 0.45
 
-/** A hero the reader has put on the map. */
+/** An eye the reader has planted on the map: a hero who watches a place, or nobody in particular yet. */
 export interface Statue extends MapPoint {
-  hero: string
+  hero: string | null
   side: Side
 }
+
+/** Whose sight is asked for: that of one side, or of both at once. */
+export type View = Side | "BOTH"
+export const sidesOf = (view: View): readonly Side[] => (view === "BOTH" ? ["BLUE", "RED"] : [view])
 
 /** Something that sees, and how far. */
 export interface Seer extends MapPoint {
   reach: number
 }
 
-/** The side whose sight is asked for and what it has on the map. */
+/** Whose sight is asked for and what there is on the map. */
 export interface Watch {
   content: Pick<MapContent, "objects" | "terrain">
-  side: Side
+  view: View
   /** The places whose building has fallen. */
   fallen: ReadonlySet<string>
   statues: readonly Statue[]
@@ -38,7 +42,7 @@ export const PAST = 10
 const CELL = (100 + 2 * PAST) / CELLS
 
 /** The buildings of a side that see: a fallen tower does not. */
-export function posts({ content, side, fallen }: Omit<Watch, "statues">): Seer[] {
+export function posts({ content, fallen }: Pick<Watch, "content" | "fallen">, side: Side): Seer[] {
   return content.objects.flatMap(({ code, glyph, positions }) => {
     const reach = glyph === "BASE" ? REACH.base : glyph === "TOWER" ? REACH.tower : 0
     if (!reach) return []
@@ -51,11 +55,11 @@ export function posts({ content, side, fallen }: Omit<Watch, "statues">): Seer[]
 const isThere = ({ shown }: Soldier) => shown > 0.5
 
 /** Everyone of a side who sees, with the soldiers on their way. */
-export const seersOf = (watch: Watch, soldiers: readonly Soldier[]): Seer[] => [
-  ...posts(watch),
-  ...watch.statues.filter(({ side }) => side === watch.side).map(({ x, y }) => ({ x, y, reach: REACH.hero })),
+export const seersOf = (watch: Watch, side: Side, soldiers: readonly Soldier[]): Seer[] => [
+  ...posts(watch, side),
+  ...watch.statues.filter((statue) => statue.side === side).map(({ x, y }) => ({ x, y, reach: REACH.hero })),
   ...soldiers
-    .filter((soldier) => soldier.side === watch.side && isThere(soldier))
+    .filter((soldier) => soldier.side === side && isThere(soldier))
     .map(({ x, y }) => ({ x, y, reach: REACH.soldier })),
 ]
 
@@ -66,7 +70,7 @@ function lightAt(reach: number, away: number) {
 }
 
 /** The bushes with nobody of the side in them, whose inside it cannot see. */
-export function blindBushes({ content, side, statues }: Watch, soldiers: readonly Soldier[]) {
+export function blindBushes({ content, statues }: Watch, side: Side, soldiers: readonly Soldier[]) {
   const own = [...statues, ...soldiers.filter(isThere)].filter((one) => one.side === side)
   return terrainOf(content, "BUSH")
     .map(({ outline }) => outline)
@@ -134,3 +138,40 @@ export function shareLit(light: Uint8Array): number {
 
 /** The same place on the other side of the river: the two halves of the map lie across it from each other. */
 export const mirrored = <Place extends MapPoint>(place: Place): Place => ({ ...place, x: place.y, y: place.x })
+
+/** How far out free ground is looked for, in what steps and in how many directions. */
+const SEARCH = { far: 12, step: 0.4, ways: 32 }
+/** How far from a wall somebody stands. */
+const ROOM = 0.5
+
+/**
+ * Finds where somebody can stand: the place itself, or the nearest ground to it that no wall takes. It is asked with
+ * every step of a finger, so the walls are kept with their frames.
+ */
+export function freeGround(content: Pick<MapContent, "terrain">): (place: MapPoint) => MapPoint {
+  const walls = terrainOf(content, "WALL").map(({ outline }) => {
+    const [across, down] = [outline.map(({ x }) => x), outline.map(({ y }) => y)]
+    const frame = [Math.min(...across), Math.max(...across), Math.min(...down), Math.max(...down)] as const
+    return { outline, frame }
+  })
+  const isWall = (at: MapPoint) =>
+    walls.some(
+      ({ outline, frame: [left, right, top, bottom] }) =>
+        at.x >= left && at.x <= right && at.y >= top && at.y <= bottom && inside(at, outline),
+    )
+  return (place) => {
+    const { x, y } = place
+    if (!isWall(place)) return place
+    for (let far = SEARCH.step; far <= SEARCH.far; far += SEARCH.step)
+      for (let way = 0; way < SEARCH.ways; way++) {
+        const [across, down] = [
+          Math.cos((way * 2 * Math.PI) / SEARCH.ways),
+          Math.sin((way * 2 * Math.PI) / SEARCH.ways),
+        ]
+        const at = (off: number) => ({ x: x + across * off, y: y + down * off })
+        const spot = at(far + ROOM)
+        if (Math.min(spot.x, spot.y, 100 - spot.x, 100 - spot.y) >= 0 && !isWall(at(far)) && !isWall(spot)) return spot
+      }
+    return place
+  }
+}
