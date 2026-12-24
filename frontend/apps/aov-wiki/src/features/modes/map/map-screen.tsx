@@ -70,9 +70,10 @@ const DRAWN_OVER = [LANES, AREAS, REACH]
 const PANELS = {
   // By the button that opens it.
   waves: { id: WAVES_ID, name: ["Tình huống lính", "Minion waves"], docked: "right" },
-  // Eyes are planted, and the hands tried, all over the board, so these lie over the list instead.
+  // Eyes are planted all over the board, so this lies over the list instead.
   sight: { id: SIGHT_ID, name: ["Tầm nhìn", "Vision"], docked: "left" },
-  help: { id: HELP_ID, name: ["Thao tác nhanh", "Shortcuts"], docked: "left" },
+  // Small enough to point at its button.
+  help: { id: HELP_ID, name: ["Thao tác nhanh", "Shortcuts"], docked: undefined },
 } as const
 
 /** No role stands over the board, and no tower shows its reach. */
@@ -178,6 +179,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
 
   const board = useRef<MapBoardHandle>(null)
   const anchor = useRef<HTMLSpanElement>(null)
+  const helpButton = useRef<HTMLButtonElement>(null)
   const [stage, setStage] = useState<HTMLElement | null>(null)
   const opener = useRef<HTMLElement | null>(null)
   // How the reader looked at the map before a place brought it closer.
@@ -467,7 +469,11 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             tools={
               <>
                 {compact && lookSwitch}
-                <HelpButton open={panel === "help"} onOpen={(next) => openPanel(next ? "help" : null)} />
+                <HelpButton
+                  ref={helpButton}
+                  open={panel === "help"}
+                  onOpen={(next) => openPanel(next ? "help" : null)}
+                />
               </>
             }
           >
@@ -576,8 +582,10 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
       <MapCard
         open={!!panel}
         onClose={closePanel}
-        anchor={anchor}
+        anchor={panel === "help" ? helpButton : anchor}
         docked={panel ? PANELS[panel].docked : "left"}
+        clear={10}
+        narrow={panel === "help"}
         actions={wavesOpen ? wavesHover.panel : undefined}
         titled
         stage={stage}

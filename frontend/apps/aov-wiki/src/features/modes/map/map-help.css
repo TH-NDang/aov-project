@@ -27,23 +27,15 @@
 }
 .wiki-map-help {
   display: grid;
-  gap: 10px;
-}
-.wiki-map-help h3 {
-  font: var(--wiki-type-category);
-  margin: 0 0 2px;
-  color: var(--aov-text);
-}
-.wiki-map-help dl {
-  display: grid;
+  gap: 4px;
   margin: 0;
 }
-.wiki-map-help dl > div {
+.wiki-map-help > div {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: 8px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 10px;
   align-items: center;
-  min-height: 30px;
+  min-height: 32px;
 }
 .wiki-map-help :is(dt, dd) {
   font: var(--wiki-type-meta);
@@ -69,7 +61,6 @@
 .wiki-map-help kbd {
   font: 600 0.75rem/1.125rem var(--wiki-font-reading);
   display: inline-block;
-  min-width: 28px;
   padding: 1px 6px;
   border: 1px solid var(--aov-line-strong);
   border-radius: 5px;
@@ -84,7 +75,7 @@
     right: 12px;
     background: rgb(13 17 24 / 0.78);
   }
-  .wiki-map-help dl > div {
-    min-height: 34px;
+  .wiki-map-help > div {
+    min-height: 40px;
   }
 }
