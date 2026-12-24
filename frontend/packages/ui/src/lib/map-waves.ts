@@ -123,12 +123,6 @@ export function pressTower(lanes: readonly WaveLane[], fallen: ReadonlySet<strin
   return next
 }
 
-/** The fallen towers when a side has lost every tower of so many lanes, the middle lane last. */
-export function lanesLost(lanes: readonly WaveLane[], side: Side, count: number): Set<string> {
-  const order = [...lanes].sort((a, b) => Number(a.middle) - Number(b.middle))
-  return new Set(order.slice(0, count).flatMap(({ towers }) => towers[side].map(({ ref }) => ref)))
-}
-
 /** Whether every tower of a side has fallen in a lane, which gives the other side its strongest soldiers there. */
 export const opened = ({ towers }: WaveLane, side: Side, fallen: ReadonlySet<string>) =>
   towers[side].length > 0 && towers[side].every(({ ref }) => fallen.has(ref))

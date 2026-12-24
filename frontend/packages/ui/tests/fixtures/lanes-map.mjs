@@ -76,3 +76,9 @@ export const content = {
     },
   ],
 }
+
+/** The fallen towers when a side has lost every tower of so many lanes, the middle lane last. */
+export function lanesLost(lanes, side, count) {
+  const order = [...lanes].sort((a, b) => Number(a.middle) - Number(b.middle))
+  return new Set(order.slice(0, count).flatMap(({ towers }) => towers[side].map(({ ref }) => ref)))
+}

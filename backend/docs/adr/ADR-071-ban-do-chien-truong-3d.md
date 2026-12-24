@@ -40,7 +40,7 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   `map-march.ts`), không phải đoạn phim hay dữ liệu ghi sẵn. Mỗi con lính tự đi, dừng khi gặp địch trong tầm, chịu đòn rồi
   gục, nên chỗ giao nhau là kết quả chứ không đặt sẵn. Tốc độ và nhịp giao lấy theo bản đồ nhỏ của hai ván AIC 2026
   (24/12/2026, chủ dự án yêu cầu xem các giải). Cùng một giờ và cùng các trụ thì luôn ra cùng vị trí, nên kéo mốc giờ tới lui được. Người đọc phá hoặc dựng
-  lại trụ ngay trong thẻ của nó, hoặc chọn số đường đã mất hết trụ; bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Máu, sát thương và tướng không được tính.
+  lại trụ ngay trong thẻ của nó hoặc trong bảng “Tình huống lính”; bản đồ chỉ ra chỗ hai bên gặp nhau và số lính siêu cấp mỗi đợt. Máu, sát thương và tướng không được tính.
   Sáu loại lính và trụ vỡ cũng dựng bằng mã, vẽ một lượt cho cả đám và chỉ có bóng tròn dưới chân, để điện thoại vẽ kịp.
 - **Chỗ lính gặp nhau đổi theo bên dọn lính** (24/12/2026, chủ dự án yêu cầu). Người đọc chọn cho cả ba đường, hoặc cho từng đường
   trong thẻ của nó: không ai dọn, phe xanh dọn hay phe đỏ dọn. Lính còn lại của bên dọn đi tiếp và gặp đợt sau của địch, xa

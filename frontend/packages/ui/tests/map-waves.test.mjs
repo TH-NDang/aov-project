@@ -8,7 +8,6 @@ import {
   farthest,
   frontOf,
   isLaneTower,
-  lanesLost,
   meetings,
   pressTower,
   strongest,
@@ -16,7 +15,7 @@ import {
   waveLanes,
   waveOf,
 } from "../src/lib/map-waves.ts"
-import { content, object } from "./fixtures/lanes-map.mjs"
+import { content, lanesLost, object } from "./fixtures/lanes-map.mjs"
 
 const lanes = waveLanes(content)
 const [top, mid] = lanes

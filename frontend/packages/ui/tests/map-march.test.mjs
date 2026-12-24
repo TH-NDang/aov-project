@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { marchTo, soldiersAt, soldiersOf } from "../src/lib/map-march.ts"
-import { lanesLost, pressTower, steadyTime, waveLanes } from "../src/lib/map-waves.ts"
-import { content } from "./fixtures/lanes-map.mjs"
+import { pressTower, steadyTime, waveLanes } from "../src/lib/map-waves.ts"
+import { content, lanesLost } from "./fixtures/lanes-map.mjs"
 
 const lanes = waveLanes(content)
 const [top, mid, low] = lanes
