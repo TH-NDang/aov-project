@@ -48,7 +48,7 @@ export function useBattle(content: MapContent) {
 
 export type Battle = ReturnType<typeof useBattle>
 
-/** The start of the waves with a cannon, and a moment when the first of them fight, for a map that does not move. */
+/** The start of the waves with a cannon, and a moment when the first of them fight. */
 const CANNONS = 480
 const CANNONS_MEET = 506
 
@@ -57,23 +57,24 @@ const CANNONS_MEET = 506
  * clock, so what comes of it is seen at once. `onChange` hears of every change.
  */
 export function playedBy(battle: Battle, clock: MatchClock, timed: boolean, onChange: () => void): Battle {
-  const start = () => {
+  const start = (from: number) => {
     if (timed) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return clock.seek(CANNONS_MEET)
-    clock.seek(CANNONS)
-    clock.setSpeed(10)
+    clock.seek(from)
+    clock.setSpeed(5)
     clock.toggle()
   }
   return {
     ...battle,
     press: (ref) => {
       onChange()
-      if (!battle.fallen.has(ref)) start()
+      if (!battle.fallen.has(ref)) start(CANNONS)
       battle.press(ref)
     },
     clear: (codes, side) => {
       onChange()
-      if (side) start()
+      // A side that has pushed for a while is seen at the towers at once.
+      if (side) start(CANNONS_MEET)
       battle.clear(codes, side)
     },
   }

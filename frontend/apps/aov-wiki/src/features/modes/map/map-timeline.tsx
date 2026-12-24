@@ -11,11 +11,11 @@ import "./map-timeline.css"
 
 /**
  * What each speed of the clock is for, named by its use with what one second of the reader's time covers, since a bare
- * "x10" says nothing to someone who has not met the clock before.
+ * "x5" says nothing to someone who has not met the clock before.
  */
 const SPEED_NAMES: Record<ClockSpeed, { name: readonly [string, string]; hint: readonly [string, string] }> = {
   1: { name: ["Giờ thật", "Real time"], hint: ["Chạy cùng trận", "With your match"] },
-  10: { name: ["Nhanh ×10", "Fast ×10"], hint: ["1 giây = 10 giây", "1 s = 10 s"] },
+  5: { name: ["Nhanh ×5", "Fast ×5"], hint: ["1 giây = 5 giây", "1 s = 5 s"] },
   60: { name: ["Tua ×60", "Skim ×60"], hint: ["1 giây = 1 phút", "1 s = 1 min"] },
 }
 

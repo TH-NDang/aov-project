@@ -1,10 +1,18 @@
 import type { CSSProperties, HTMLAttributes } from "react"
 import { heads, type MapContent, type Side } from "@aov/ui/lib/battle-map"
-import { frontOf, opened, strongest, type Clearers, type LaneTower, type WaveLane } from "@aov/ui/lib/map-waves"
+import {
+  frontOf,
+  GRAND,
+  opened,
+  strongest,
+  SUPER,
+  type Clearers,
+  type LaneTower,
+  type WaveLane,
+} from "@aov/ui/lib/map-waves"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
-import { MapChoice } from "./map-choice"
 import { ObjectIcon } from "./map-marker"
 import { MapPanel, PanelButton } from "./map-panel"
 import type { Battle } from "./use-battle"
@@ -50,14 +58,18 @@ export function WavesButton({
 }
 
 /**
- * What the reader can make of the lanes: a line for each with its towers to break, where the soldiers then meet, which
- * side clears the waves, and how many of the strongest soldiers come of it.
+ * What the reader can make of the lanes: for each its towers to break, and at either end the side that pushes there. A
+ * lane is set by itself, so the towers of both sides can be seen shooting at once; the first row sets them all.
  */
 export function MapWaves({
+  content,
+  images,
   battle,
   seconds,
   onClose,
 }: {
+  content: MapContent
+  images: Record<string, ModeImage>
   battle: Battle
   seconds: number
   /** Without it the panel has no button to close, as in a drawer. */
@@ -66,6 +78,8 @@ export function MapWaves({
   const text = useWikiText()
   const { lanes, fallen, clearers, changed, press, clear, reset } = battle
   const codes = lanes.map(({ lane }) => lane.code)
+  const pushes = (side: Side) => codes.every((code) => clearers.get(code) === side)
+  const push = (of: readonly string[], side: Side, on: boolean) => clear(of, on ? side : null)
   return (
     <MapPanel
       id={WAVES_ID}
@@ -75,54 +89,105 @@ export function MapWaves({
       onClose={onClose}
     >
       <ol className="wiki-map-waves">
-        {lanes.map((lane) => (
-          <li key={lane.lane.code}>
-            <LaneLine lane={lane} fallen={fallen} clearers={clearers} onPress={press} />
-          </li>
-        ))}
+        <li>
+          <span>{text("Cả ba đường", "All lanes")}</span>
+          {SIDES.map((side) => (
+            <PushButton key={side} side={side} on={pushes(side)} worded onChange={(on) => push(codes, side, on)} />
+          ))}
+        </li>
+        {lanes.map((lane) => {
+          const { code, name } = lane.lane
+          const [blue, red] = SIDES.map((side) => (
+            <PushButton
+              key={side}
+              side={side}
+              lane={name}
+              on={clearers.get(code) === side}
+              strong={opened(lane, side === "BLUE" ? "RED" : "BLUE", fallen)}
+              onChange={(on) => push([code], side, on)}
+            />
+          ))
+          return (
+            <li key={code}>
+              <span>{name}</span>
+              {blue}
+              <LaneLine lane={lane} fallen={fallen} clearers={clearers} seconds={seconds} onPress={press} />
+              {red}
+            </li>
+          )
+        })}
       </ol>
-      <ClearerSwitch value={clearers.get(codes[0]!) ?? null} onChange={(side) => clear(codes, side)} />
       <p className="wiki-map-waves-outcome">
-        <Outcome battle={battle} seconds={seconds} />
+        <Outcome content={content} images={images} battle={battle} seconds={seconds} />
       </p>
     </MapPanel>
   )
 }
 
-/** Which side's heroes clear the enemy's soldiers, on every lane. */
-function ClearerSwitch({ value, onChange }: { value: Side | null; onChange: (side: Side | null) => void }) {
+const SIDES: readonly Side[] = ["BLUE", "RED"]
+
+/** Lets the heroes of a side clear the enemy's soldiers, so its own walk on into the enemy's towers; or no longer. */
+function PushButton({
+  side,
+  lane,
+  on,
+  worded,
+  strong,
+  onChange,
+}: {
+  side: Side
+  /** The lane it is for; without one it is for all. */
+  lane?: string
+  on: boolean
+  worded?: boolean
+  /** Whether each wave of the side has a strong soldier more here. */
+  strong?: boolean
+  onChange: (on: boolean) => void
+}) {
   const text = useWikiText()
+  const blue = side === "BLUE"
+  const name = blue ? text("Xanh đẩy", "Blue pushes") : text("Đỏ đẩy", "Red pushes")
   return (
-    <MapChoice<Side | null>
-      name={text("Ai dọn lính", "Who clears waves")}
-      options={[
-        { value: null, label: text("Không ai", "Nobody") },
-        { value: "BLUE", label: text("Xanh", "Blue") },
-        { value: "RED", label: text("Đỏ", "Red") },
-      ]}
-      value={value}
-      onChange={onChange}
-    />
+    <WikiTip
+      title={name}
+      line={strong && text("Mỗi đợt có thêm 1 lính siêu cấp", "Each wave has 1 super minion more")}
+      disabled={worded}
+    >
+      <button
+        type="button"
+        className="wiki-map-push"
+        data-side={side}
+        data-worded={worded || undefined}
+        aria-pressed={on}
+        aria-label={lane && `${name}, ${lane}`}
+        onClick={() => onChange(!on)}
+      >
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d={blue ? "m3.5 4 4 4-4 4M8.5 4l4 4-4 4" : "m12.5 4-4 4 4 4M7.5 4l-4 4 4 4"} />
+        </svg>
+        {worded && name}
+        {strong && <b>+1</b>}
+      </button>
+    </WikiTip>
   )
 }
 
-/**
- * A lane from the blue base to the red one: a button for each tower, a mark where the soldiers meet, and at its end the
- * strong soldier that a side with no enemy tower left there gets in each wave.
- */
+/** A lane from the blue base to the red one: a button for each tower and a mark where the soldiers meet. */
 function LaneLine({
   lane,
   fallen,
   clearers,
+  seconds,
   onPress,
 }: {
   lane: WaveLane
   fallen: ReadonlySet<string>
   clearers: Clearers
+  seconds: number
   onPress: (ref: string) => void
 }) {
   const text = useWikiText()
-  const { at, ahead } = frontOf(lane, fallen, clearers)
+  const { at, ahead } = frontOf(lane, fallen, clearers, seconds)
   const share = (along: number) => ({ "--along": along / lane.length }) as CSSProperties
   const tower = ({ ref, object, side, at: stands }: LaneTower) => {
     const broken = fallen.has(ref)
@@ -148,38 +213,53 @@ function LaneLine({
     )
   }
   return (
-    <>
-      <span>{lane.lane.name}</span>
-      <div className="wiki-map-waves-line">
-        {[...lane.towers.BLUE].reverse().map(tower)}
-        {lane.towers.RED.map(tower)}
-        <i data-ahead={ahead ?? undefined} style={share(at)} />
-      </div>
-      <em>
-        {opened(lane, "RED", fallen) && <strong data-side="BLUE">+1</strong>}
-        {opened(lane, "BLUE", fallen) && <strong data-side="RED">+1</strong>}
-      </em>
-    </>
+    <div className="wiki-map-waves-line">
+      {[...lane.towers.BLUE].reverse().map(tower)}
+      {lane.towers.RED.map(tower)}
+      <i data-ahead={ahead ?? undefined} style={share(at)} />
+    </div>
   )
 }
 
-/** What the fallen towers bring: how many of the strongest soldiers each side gets. */
-function Outcome({ battle: { lanes, fallen }, seconds }: { battle: Battle; seconds: number }) {
+/** What the fallen towers bring: how many of each strong soldier a side gets in a wave. */
+function Outcome({
+  content,
+  images,
+  battle: { lanes, fallen },
+  seconds,
+}: {
+  content: MapContent
+  images: Record<string, ModeImage>
+  battle: Battle
+  seconds: number
+}) {
   const text = useWikiText()
-  const won = (["BLUE", "RED"] as const)
-    .map((side) => ({ side, ...strongest(lanes, side, seconds, fallen) }))
-    .filter(({ common, enhanced }) => common + enhanced > 0)
-  if (!fallen.size) return text("Bấm vào trụ để phá", "Press a tower to break it")
-  if (!won.length) return text("Chưa có lính siêu cấp", "No super minions yet")
-  return won.map(({ side, common, enhanced }) => (
-    <span key={side}>
-      <strong>{side === "BLUE" ? text("Đợt xanh có", "A blue wave has") : text("Đợt đỏ có", "A red wave has")}</strong>{" "}
-      {[
-        common && text(`${common} siêu cấp`, `${common} super`),
-        enhanced && text(`${enhanced} cường hóa`, `${enhanced} enhanced`),
-      ]
-        .filter(Boolean)
-        .join(", ")}
-    </span>
-  ))
+  if (!fallen.size)
+    return text("Bấm trụ để phá, ở đây hoặc trên bản đồ", "Press a tower to break it, here or on the map")
+  const kinds = [
+    { code: SUPER, of: "common" },
+    { code: GRAND, of: "enhanced" },
+  ] as const
+  const won = SIDES.flatMap((side) => {
+    const counts = strongest(lanes, side, seconds, fallen)
+    return kinds.flatMap(({ code, of }) => {
+      const object = content.objects.find((each) => each.code === code)
+      return object && counts[of] ? [{ side, object, count: counts[of] }] : []
+    })
+  })
+  if (!won.length)
+    return text("Phá hết trụ một đường để có lính siêu cấp", "Break every tower of a lane to get super minions")
+  return (
+    <>
+      {text("Thêm mỗi đợt", "More in each wave")}
+      {won.map(({ side, object, count }) => (
+        <WikiTip key={side + object.code} title={object.name}>
+          <strong data-side={side}>
+            <ObjectIcon object={object} images={images} size={20} />
+            {count}
+          </strong>
+        </WikiTip>
+      ))}
+    </>
+  )
 }

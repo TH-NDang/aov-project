@@ -1,7 +1,7 @@
 import { useId } from "react"
 import "./map-choice.css"
 
-/** One of a few settings of the lanes: a name and a button for each, the chosen one in gold. */
+/** One of a few settings of the map: a name and a button for each, the chosen one in gold. */
 export function MapChoice<Value>({
   name,
   options,

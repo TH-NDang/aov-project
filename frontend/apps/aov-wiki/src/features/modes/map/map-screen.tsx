@@ -15,7 +15,7 @@ import {
 import { drawFrom, outcomes } from "@aov/ui/lib/map-draw"
 import { groundsOf } from "@aov/ui/lib/map-grounds"
 import { wayOf } from "@aov/ui/lib/map-patrol"
-import { contested, towerOf } from "@aov/ui/lib/map-waves"
+import { contested, paceSince, towerOf } from "@aov/ui/lib/map-waves"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiShareButton } from "../../../components/wiki-share-button"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
@@ -355,8 +355,14 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     () => grounds.filter(({ kind }) => !hidden.has(kind === "lane" ? LANES : AREAS)),
     [grounds, hidden],
   )
-  const stretches = useMemo(() => meets.map((each) => contested(each, towers.fallen)), [meets, towers.fallen])
+  const pace = paceSince(time ?? SAMPLE)
+  const stretches = useMemo(
+    () => meets.map((each) => contested(each, towers.fallen, pace)),
+    [meets, towers.fallen, pace],
+  )
   const closePanel = () => setPanel(null)
+  /** With the lanes open a tower breaks where it is pressed; everything else opens its card. */
+  const press = (ref: string) => (wavesOpen && towerOf(towers.lanes, ref) ? battle.press(ref) : open(ref))
   /** Reads a mark of the match, or puts its words away. */
   const openMark = (next: TempoMoment | null) => {
     if (playing && !chosen && next) return matchClock.seek(next.seconds)
@@ -433,8 +439,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             ruins={ruins}
             march={march}
             selected={lane ? lane.code : selected}
-            onPick={(ref) => (ref === at || ref === selected ? close() : open(ref))}
-            onThing={open}
+            onPick={(ref) => (ref === at || ref === selected ? close() : press(ref))}
+            onThing={press}
             onPlant={panel === "sight" ? (place) => sight.plant(sight.team, place) : undefined}
             onGround={() => {
               if (chosen) close()
@@ -596,7 +602,13 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         {panel === "help" ? (
           <MapHelp onClose={compact ? undefined : closePanel} />
         ) : wavesOpen ? (
-          <MapWaves battle={battle} seconds={march.seconds ?? seconds} onClose={compact ? undefined : closePanel} />
+          <MapWaves
+            content={content}
+            images={images}
+            battle={battle}
+            seconds={march.seconds ?? seconds}
+            onClose={compact ? undefined : closePanel}
+          />
         ) : (
           <MapSight
             formation={sight.formation}

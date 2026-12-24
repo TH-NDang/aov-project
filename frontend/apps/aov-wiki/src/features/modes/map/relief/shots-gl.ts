@@ -1,47 +1,58 @@
-// What the towers and the bases shoot: a thin line of light from the head of each to the soldier it has picked, as the
-// game draws it, with a bolt running down.
+// What the towers and the bases shoot: a line of light from the head of each to the soldier it has picked, as the game
+// draws it, with a bolt running down and a flash where it strikes. Its width is one of the page and not of the map, so
+// it is seen on the whole map too.
 
 import { buildProgram } from "./gl-kit"
 import type { Matrix } from "./relief-view"
 
-/** How wide a line is on the page, its glow included, in pixels. */
-const WIDE = 9
+/** How far the light of a line reaches to either side of it and past its ends, in pixels of the page. */
+const GLOW = 15
 
 const VERTEX = `#version 300 es
 in vec3 from;
 in vec3 to;
 in vec3 tint;
 uniform mat4 view;
-/** The size of the drawing and the width of a line, in its own pixels. */
+/** The size of the drawing and how far the light reaches, in its own pixels. */
 uniform vec2 screen;
-uniform float wide;
-/** How far along the line, and how far beside it from -1 to 1. */
+uniform float glow;
+/** Along the line from its start and beside it, both by how far the light reaches; and how long the line is so. */
 out vec2 at;
+flat out float reach;
 flat out vec3 light;
 void main() {
-  at = vec2(gl_VertexID >> 1, (gl_VertexID & 1) * 2 - 1);
   vec4 start = view * vec4(from, 1.);
   vec4 end = view * vec4(to, 1.);
-  vec2 way = (end.xy / end.w - start.xy / start.w) * screen;
-  vec2 beside = vec2(-way.y, way.x) / max(1., length(way));
-  gl_Position = mix(start, end, at.x);
-  gl_Position.xy += beside * at.y * wide / screen * gl_Position.w;
+  vec2 way = (end.xy / end.w - start.xy / start.w) * screen * .5;
+  float size = max(1., length(way));
+  vec2 along = way / size;
+  bool last = (gl_VertexID >> 1) == 1;
+  float side = float((gl_VertexID & 1) * 2 - 1);
+  reach = size / glow;
+  at = vec2(last ? reach + 1. : -1., side);
+  gl_Position = last ? end : start;
+  vec2 off = along * (last ? glow : -glow) + vec2(-along.y, along.x) * side * glow;
+  gl_Position.xy += off / screen * 2. * gl_Position.w;
   light = tint;
 }`
 
 const FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 at;
+flat in float reach;
 flat in vec3 light;
 uniform float time;
 out vec4 color;
+float spot(vec2 from, float size) { return exp(-dot(from, from) / (size * size)); }
 void main() {
-  float core = exp(-pow(at.y / .16, 2.));
-  float glow = exp(-pow(at.y / .5, 2.)) * .4;
-  float gone = at.x - fract(time * 1.6);
-  float bolt = exp(-pow(gone / .08, 2.)) * exp(-pow(at.y / .45, 2.));
-  float covers = min(1., core * .8 + glow + bolt);
-  color = vec4(mix(light, vec3(1.), min(1., core * .45 + bolt)) * covers, covers);
+  float beside = length(vec2(at.x - clamp(at.x, 0., reach), at.y));
+  float core = exp(-pow(beside / .1, 2.));
+  float shine = exp(-pow(beside / .38, 2.)) * .5;
+  float bolt = spot(vec2((at.x - fract(time * 1.6) * reach) * .5, at.y), .26);
+  // Where it leaves the tower and where it strikes, which beats.
+  float ends = spot(at, .3) * .8 + spot(at - vec2(reach, 0.), .34 + .1 * sin(time * 20.));
+  float covers = min(1., core + shine + bolt + ends);
+  color = vec4(mix(light, vec3(1.), min(1., core * .35 + bolt * .8 + ends * .45)) * covers, covers);
 }`
 
 /** A line from the head of a tower to who it shoots, both in map units with their height, in a colour. */
@@ -67,7 +78,7 @@ export function createShots(gl: WebGL2RenderingContext): Shots | null {
     gl.vertexAttribDivisor(at, 1)
   }
   gl.bindVertexArray(null)
-  const [viewAt, screenAt, wideAt, timeAt] = ["view", "screen", "wide", "time"].map((name) =>
+  const [viewAt, screenAt, glowAt, timeAt] = ["view", "screen", "glow", "time"].map((name) =>
     gl.getUniformLocation(program, name),
   )
   let [count, time] = [0, 0]
@@ -85,7 +96,7 @@ export function createShots(gl: WebGL2RenderingContext): Shots | null {
       gl.useProgram(program)
       gl.uniformMatrix4fv(viewAt!, true, view as number[])
       gl.uniform2f(screenAt!, gl.drawingBufferWidth, gl.drawingBufferHeight)
-      gl.uniform1f(wideAt!, WIDE * Math.min(window.devicePixelRatio || 1, 2))
+      gl.uniform1f(glowAt!, GLOW * Math.min(window.devicePixelRatio || 1, 2))
       gl.uniform1f(timeAt!, time)
       gl.bindVertexArray(array)
       gl.enable(gl.BLEND)

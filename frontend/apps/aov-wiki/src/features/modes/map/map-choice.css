@@ -1,4 +1,4 @@
-/* A setting of the lanes with a few answers (map-choice.tsx), under the board and in the card of a lane. */
+/* A setting of the map with a few answers (map-choice.tsx): the way of a role and what a side sees. */
 .wiki-map-choice {
   font: var(--wiki-type-category);
   display: flex;

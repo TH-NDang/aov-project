@@ -19,10 +19,11 @@ import {
 } from "@aov/ui/lib/battle-map"
 import { settled, type Draw } from "@aov/ui/lib/map-draw"
 import { comeBy, hasCome } from "@aov/ui/lib/map-presence"
-import { guards, meetings, opened, type Meeting, type WaveLane } from "@aov/ui/lib/map-waves"
+import { guards, meetings, opened, paceSince, type Meeting, type WaveLane } from "@aov/ui/lib/map-waves"
 import { useWikiText } from "../../../context/wiki-context"
 import { countLayers, layerOf, type Named } from "./map-layer-model"
 import type { Battle } from "./use-battle"
+import { SAMPLE } from "./use-march"
 
 const ALL = new Set<Category>(CATEGORIES)
 const NOTHING: ReadonlySet<string> = new Set()
@@ -45,7 +46,7 @@ const OR: Named = ["Hoặc ở đây", "Or here"]
 
 /** What the note at a meeting place says: who comes that far, to which tower or base, and whether that shoots there. */
 function wordsOf(
-  { lane, ahead, tower, covered }: Meeting,
+  { lane, ahead, tower, covered, short }: Meeting,
   fallen: ReadonlySet<string>,
 ): readonly [vi: string, en: string] {
   if (!ahead)
@@ -55,7 +56,10 @@ function wordsOf(
   const [vi, en, theirs, their] =
     ahead === "BLUE" ? (["xanh", "Blue", "đỏ", "red"] as const) : (["đỏ", "Red", "xanh", "blue"] as const)
   if (!tower) return [`Lính ${vi} tới nhà ${theirs}`, `${en} reaches the ${their} base`]
-  if (!fallen.has(tower.ref)) return [`Lính ${vi} vào tầm trụ`, `${en} comes in tower range`]
+  if (!fallen.has(tower.ref))
+    return short
+      ? [`Lính ${vi} giao trước trụ`, `${en} fights before the tower`]
+      : [`Lính ${vi} giao trong trụ`, `${en} fights under the tower`]
   return opened(lane, ahead === "BLUE" ? "RED" : "BLUE", fallen)
     ? [`Siêu cấp ${vi} ép tới đây`, `${en} super minions push to here`]
     : [`Lính ${vi} ép tới đây`, `${en} pushes to here`]
@@ -121,6 +125,7 @@ export function useScene({
   const age = time == null ? null : lastOf(ages, time)
   /** The time at which a thing must be there to be shown, or null when all of them are. */
   const by = everything ? null : lastOf(turns, time ?? 0)
+  const pace = paceSince(time ?? SAMPLE)
   const monster = chosen?.category === "EPIC" ? chosen : null
   // At a time of the match the pick has been made; who reads the card of one of its kinds sees that one come.
   const pick = useMemo(() => {
@@ -167,15 +172,13 @@ export function useScene({
         label: text(...(index ? OR : EITHER)),
       }))
     }
-    return meetings(meets, fallen, clearers).map((meeting) => ({
-      // A tower that stands has its reach drawn round it; elsewhere a ring marks the place.
-      ref: meeting.tower && !fallen.has(meeting.tower.ref) ? meeting.tower.ref : null,
-      plain: !!meeting.tower && !fallen.has(meeting.tower.ref),
-      x: meeting.x,
-      y: meeting.y,
-      label: text(...wordsOf(meeting, fallen)),
-    }))
-  }, [view, content, moment, coming, monster, pick, meets, fallen, clearers, text])
+    return meetings(meets, fallen, clearers, pace).map((meeting) => {
+      const { tower, short, x, y } = meeting
+      // A tower they come up to has its reach drawn round it; elsewhere a ring marks the place.
+      const ref = tower && !short && !fallen.has(tower.ref) ? tower.ref : null
+      return { ref, plain: !!ref, x, y, label: text(...wordsOf(meeting, fallen)) }
+    })
+  }, [view, content, moment, coming, monster, pick, meets, fallen, clearers, pace, text])
 
   /** Whether the reader has turned a marker off. What is open or what a note speaks of stays. */
   const isOff = useMemo(() => {
