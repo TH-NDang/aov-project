@@ -10,6 +10,8 @@ export interface GroundLight {
   /** The area the reader has opened, and the code of the role: its lane stays clear beside the light of its way. */
   chosen: SettledGround | null
   role: string | null
+  /** The outlines of the bushes to light. */
+  bushes: readonly (readonly MapPoint[])[]
   /** The stretches of the lanes on which soldiers can meet. */
   stretches: readonly (readonly MapPoint[])[]
   /** The way a monster walks up and down, with the gates it leaps through. */
@@ -66,6 +68,13 @@ const CHOSEN: GroundLook = { fill: 0.16, glow: 0.34, line: 1, wide: 0.8 }
 /** What is left of the others while the reader has one open. */
 const QUIET = 0.45
 
+/** The light round a bush, from its soft edge to its middle: how wide and how strong. */
+const GLEAM = [
+  [3.4, 0.16],
+  [2.6, 0.22],
+  [1.7, 0.8],
+] as const
+
 /** What the board's own colours mean on the ground. */
 export interface LightColors {
   gold: string
@@ -89,7 +98,7 @@ export function paintLight(light: GroundLight, margin: number, colors: LightColo
   const { grounds, chosen, role, route, stretches } = light
   const { gold } = colors
   const rings = light.callouts.filter((callout) => !callout.ref)
-  if (!grounds.length && !chosen && !route && !rings.length) return null
+  if (!grounds.length && !chosen && !route && !rings.length && !light.bushes.length) return null
   const canvas = document.createElement("canvas")
   canvas.width = canvas.height = SIDE
   const paint = canvas.getContext("2d")
@@ -190,6 +199,16 @@ export function paintLight(light: GroundLight, margin: number, colors: LightColo
   paint.globalAlpha = 1
   paint.strokeStyle = gold
   paint.fillStyle = gold
+  // Wide enough to come out from under the blades all round.
+  for (const bush of light.bushes) {
+    trace(bush, true)
+    for (const [wide, share] of GLEAM) {
+      paint.lineWidth = wide
+      paint.globalAlpha = share
+      paint.stroke()
+    }
+  }
+  paint.globalAlpha = 1
   paint.lineWidth = 0.5
   for (const ring of rings) {
     paint.beginPath()

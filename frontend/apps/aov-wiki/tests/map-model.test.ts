@@ -126,6 +126,16 @@ test("the model puts a figure on every place and packs it for the graphics card"
   assert.deepEqual(bare.figures, [])
 })
 
+test("the blades of the bushes are packed apart, so they can leave the map", () => {
+  const terrain = [{ kind: "BUSH" as const, outline: square(30, 30, 2) }]
+  for (const heights of [null, { size: 2, margin: 9, values: new Float32Array(4) }]) {
+    const [without, model] = [buildModel(map(), heights), buildModel(map({ terrain }), heights)]
+    assert.equal(model.things.triangles.length, without.things.triangles.length)
+    assert.equal(without.grass.triangles.length, 0)
+    assert.ok(model.grass.triangles.length > 0)
+  }
+})
+
 test("the towers of a side share one figure", () => {
   const { figures, settled } = buildModel(
     map({

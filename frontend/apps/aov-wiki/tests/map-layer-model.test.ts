@@ -125,3 +125,10 @@ test("lanes and areas are counted apart, the roles that roam among the lanes", (
   assert.equal(counts.get(LANES), 2)
   assert.equal(counts.get(AREAS), 1)
 })
+
+test("the bushes are counted on the ground, as only a few of them wear a sign", () => {
+  const outline = [0, 1, 2].map((corner) => ({ x: corner, y: corner % 2 }))
+  const terrain = ["BUSH", "WALL", "BUSH", "BUSH"].map((kind) => ({ kind, outline }))
+  assert.equal(countLayers({ ...content, terrain } as unknown as MapContent, every).get("bush"), 3)
+  assert.equal(countLayers(content, every).get("bush"), 1)
+})

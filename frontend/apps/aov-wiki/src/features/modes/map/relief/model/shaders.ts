@@ -1,6 +1,8 @@
 // How the model is painted: every grain of the ground is worked out for the pixel it falls on, so the map stays as
 // sharp from close by as from above. Colours are those of the game's battlefield.
 
+import { CLEARING_FRAGMENT, CLEARING_VERTEX } from "../clearing-gl"
+
 /** Random numbers and soft noise shared by both painters. */
 const NOISE = `
 float hash(ivec2 p) {
@@ -255,12 +257,13 @@ out vec3 inSecond;
 out vec4 inShadow;
 out vec3 place;
 out float missed;
+${CLEARING_VERTEX}
 void main() {
-  gl_Position = view * vec4(point, 1.);
+  place = cleared(point, first, second);
+  gl_Position = view * vec4(place, 1.);
   inFirst = first * vec4(point, 1.);
   inSecond = second * vec4(point, 1.);
-  inShadow = fromSun * vec4(point, 1.);
-  place = point;
+  inShadow = fromSun * vec4(place, 1.);
   missed = hidden;
 }`
 
@@ -279,11 +282,12 @@ uniform float behind;
 uniform float margin;
 uniform float fade;
 out vec4 color;
+${CLEARING_FRAGMENT}
 ${SUN}
 void main() {
   vec3 a = texture(firstPicture, inFirst.xy / inFirst.z).rgb;
   vec3 b = texture(secondPicture, inSecond.xy / inSecond.z).rgb;
-  vec3 ground = mix(a, b, max(missed, behind));
+  vec3 ground = cleared(mix(a, b, max(missed, behind)), firstPicture, secondPicture, behind);
   ground *= mix(vec3(.46, .52, .66), vec3(1.), lightAt(inShadow));
   vec4 light = texture(lit, (place.xy + margin) / (100. + 2. * margin));
   light *= 1. - smoothstep(.14, .38, place.z);

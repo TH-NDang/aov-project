@@ -7,6 +7,7 @@ import {
   type MapArea,
   type MapContent,
   type MapLane,
+  type MapPoint,
   type PlacedCallout,
   type TerrainKind,
 } from "@aov/ui/lib/battle-map"
@@ -15,6 +16,8 @@ import type { PatrolWay } from "@aov/ui/lib/map-patrol"
 import type { LitWay } from "@aov/ui/lib/map-roles"
 import { arrowHeads, gatesOf } from "./relief/relief-light"
 import "./map-ground.css"
+
+type Outline = readonly MapPoint[]
 
 /** No notes to ring. */
 const NONE: never[] = []
@@ -26,8 +29,8 @@ const ROUNDING: Record<TerrainKind, number> = { JUNGLE: 2.5, RIVER: 3, BUSH: 1.5
  * The traced ground of the map: the jungle floor with a faint grass grain, the river, bushes, and walls raised off the
  * floor by a cast shadow and a lit top edge.
  */
-function Terrain({ content }: { content: MapContent }) {
-  const paths = (kind: TerrainKind) =>
+function Terrain({ content, bushes, lit }: { content: MapContent; bushes: readonly Outline[]; lit: boolean }) {
+  const paths = (kind: Exclude<TerrainKind, "BUSH">) =>
     terrainOf(content, kind).map((shape) => roundedPath(shape.outline, ROUNDING[kind]))
   const walls = paths("WALL")
   return (
@@ -41,8 +44,8 @@ function Terrain({ content }: { content: MapContent }) {
       {paths("RIVER").map((d, index) => (
         <path key={index} className="wiki-map-river" d={d} />
       ))}
-      {paths("BUSH").map((d, index) => (
-        <path key={index} className="wiki-map-bush" d={d} />
+      {bushes.map((bush, index) => (
+        <path key={index} className="wiki-map-bush" data-lit={lit || undefined} d={roundedPath(bush, ROUNDING.BUSH)} />
       ))}
       <g className="wiki-map-wall-shadow" transform="translate(0.45 0.75)">
         {walls.map((d, index) => (
@@ -75,6 +78,8 @@ export function MapGround({
   ways = NONE,
   route,
   faintRoute,
+  bushes = NONE,
+  litBushes = NONE,
   grounds = NONE,
   callouts = NONE,
 }: {
@@ -88,6 +93,9 @@ export function MapGround({
   route?: PatrolWay | null
   /** Draws that way quietly, for a monster that is not on it at the time shown. */
   faintRoute?: boolean
+  /** The outlines of the bushes on the board, and of those the reader points at. */
+  bushes?: readonly Outline[]
+  litBushes?: readonly Outline[]
   /** The lanes and areas drawn with their edges. */
   grounds?: readonly SettledGround[]
   callouts?: PlacedCallout[]
@@ -132,7 +140,7 @@ export function MapGround({
       ) : (
         <rect className="wiki-map-earth" width="100" height="100" />
       )}
-      {terrain && <Terrain content={content} />}
+      {terrain && <Terrain content={content} bushes={bushes} lit={litBushes.length > 0} />}
       <rect width="100" height="100" fill="url(#wiki-map-blue)" />
       <rect width="100" height="100" fill="url(#wiki-map-red)" />
       {areas.map((area) => (

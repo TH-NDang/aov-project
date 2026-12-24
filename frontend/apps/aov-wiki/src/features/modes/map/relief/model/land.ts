@@ -1,7 +1,7 @@
 // The land of the model: stones where the map has walls, grass where it has bushes, and the wood and the wall round it.
 
 import { terrainOf, type MapContent, type MapPoint } from "@aov/ui/lib/battle-map"
-import { baseFloors, beyond, groundHeight, readField, type Fields } from "./fields.ts"
+import { baseFloors, beyond, readField, type Fields } from "./fields.ts"
 import { dice, PAINT, sheet, spun, stone, vertex, type Color, type Mesh, type Vec } from "./mesh.ts"
 
 const STONE: Color = [148, 152, 150]
@@ -131,7 +131,7 @@ function buildBush(
   outline: readonly MapPoint[],
   ground: (x: number, y: number) => number,
   random: Random,
-  { painted = false } = {},
+  { painted }: { painted: boolean },
 ) {
   const xs = outline.map((point) => point.x)
   const ys = outline.map((point) => point.y)
@@ -313,13 +313,19 @@ export function buildLand(mesh: Mesh, content: MapContent, fields: Fields) {
       }
     }
   }
-  const ground = (x: number, y: number) => groundHeight(readField(fields, "ground", 0, x, y))
-  for (const { outline } of terrainOf(content, "BUSH")) buildBush(mesh, outline, ground, random)
   buildEdge(mesh, random)
 }
 
-/** The grass of the bushes over a ground that has pictures: they show it from one side only, blades from all. */
-export function buildGrass(mesh: Mesh, content: MapContent, ground: (x: number, y: number) => number) {
+/**
+ * The grass of the bushes, apart from the land as the reader can turn it off. Over a ground that has pictures it is
+ * `painted` in their colours: they show a bush from one side only, blades from all.
+ */
+export function buildGrass(
+  mesh: Mesh,
+  content: MapContent,
+  ground: (x: number, y: number) => number,
+  { painted }: { painted: boolean },
+) {
   const random = dice(7)
-  for (const { outline } of terrainOf(content, "BUSH")) buildBush(mesh, outline, ground, random, { painted: true })
+  for (const { outline } of terrainOf(content, "BUSH")) buildBush(mesh, outline, ground, random, { painted })
 }

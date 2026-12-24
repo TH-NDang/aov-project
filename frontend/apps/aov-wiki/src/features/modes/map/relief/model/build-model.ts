@@ -16,6 +16,8 @@ export interface Model {
   drawn: { fields: Fields; land: { points: Float32Array; triangles: Uint32Array } } | null
   /** What stays in its place through the match. */
   things: Things
+  /** The blades of the bushes. */
+  grass: Things
   /** What comes and goes, each round its own foot. The big monsters of the pits are named by the object they show. */
   figures: { key: string; things: Things }[]
   /** Where the buildings and the monsters of the jungle stand: which figure, and the place of the map it belongs to. */
@@ -59,10 +61,11 @@ function buildGround(fields: Fields): { points: Float32Array; triangles: Uint32A
 export function buildModel(content: MapContent, heights?: Heights | null): Model {
   const fields = heights ? null : buildFields(content)
   const mesh = newMesh()
+  const grass = newMesh()
   const high = (x: number, y: number) =>
     heights ? heightAt(heights, x, y) : groundHeight(readField(fields!, "ground", 0, x, y))
   if (fields) buildLand(mesh, content, fields)
-  else buildGrass(mesh, content, high)
+  buildGrass(grass, content, high, { painted: !!heights })
   const made = new Map<Figure, Mesh>()
   const meshOf = (figure: Figure) => {
     let found = made.get(figure)
@@ -99,6 +102,7 @@ export function buildModel(content: MapContent, heights?: Heights | null): Model
   return {
     drawn: fields && { fields, land: buildGround(fields) },
     things: pack(mesh),
+    grass: pack(grass),
     figures: [...figures].map(([key, things]) => ({ key, things })),
     settled,
   }

@@ -10,8 +10,10 @@ import {
   type ReliefRenderer,
 } from "./gl-kit"
 import { createBeam } from "./beam-gl"
+import { CLEARING_FRAGMENT, CLEARING_VERTEX, createClearing } from "./clearing-gl"
 import { createCrowd } from "./crowd-gl"
 import { createFigures } from "./figures-gl"
+import { bushPlace } from "./model/cast"
 import type { SoldierFigure } from "./model/soldiers"
 import { heightAt, type Ground, type Heights } from "./relief-ground"
 
@@ -25,11 +27,12 @@ out vec3 inFirst;
 out vec3 inSecond;
 out vec3 place;
 out float missed;
+${CLEARING_VERTEX}
 void main() {
-  gl_Position = view * vec4(point, 1.);
+  place = cleared(point, first, second);
+  gl_Position = view * vec4(place, 1.);
   inFirst = first * vec4(point, 1.);
   inSecond = second * vec4(point, 1.);
-  place = point;
   missed = hidden;
 }`
 
@@ -47,10 +50,11 @@ uniform float behind;
 uniform float margin;
 uniform float fade;
 out vec4 color;
+${CLEARING_FRAGMENT}
 void main() {
   vec3 a = texture(firstPicture, inFirst.xy / inFirst.z).rgb;
   vec3 b = texture(secondPicture, inSecond.xy / inSecond.z).rgb;
-  vec3 ground = mix(a, b, max(missed, behind));
+  vec3 ground = cleared(mix(a, b, max(missed, behind)), firstPicture, secondPicture, behind);
   vec4 light = texture(lit, (place.xy + margin) / (100. + 2. * margin));
   light *= 1. - smoothstep(.14, .38, place.z);
   ground = ground * (1. - light.a) + light.rgb;
@@ -65,11 +69,11 @@ void main() {
  */
 export function createPhotoRenderer(
   canvas: HTMLCanvasElement,
-  content: Pick<MapContent, "objects">,
+  content: Pick<MapContent, "objects" | "terrain" | "lanes">,
   relief: MapRelief,
   heights: Heights,
   ground: Ground,
-  pictures: readonly TexImageSource[],
+  pictures: readonly ImageBitmap[],
   soldiers: readonly SoldierFigure[],
   readFigure: (assetId: string) => Promise<ImageBitmap>,
   changed: () => void,
@@ -101,6 +105,9 @@ export function createPhotoRenderer(
   const viewAt = uniform("view")
   const behindAt = uniform("behind")
   gl.uniform1f(uniform("fade"), relief.margin * 0.55)
+  const clear = createClearing(gl, program, field, content, heights, { picture: pictures[0]!, camera: first.camera })
+  const bushes = bushPlace(content)
+  let gone = 0
   gl.enable(gl.DEPTH_TEST)
   gl.clearColor(0, 0, 0, 0)
 
@@ -126,6 +133,7 @@ export function createPhotoRenderer(
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
       gl.uniformMatrix4fv(viewAt, true, view as number[])
       gl.uniform1f(behindAt, behind)
+      clear(gone)
       gl.drawElements(gl.TRIANGLES, ground.triangles.length, gl.UNSIGNED_INT, 0)
       beam?.paint(view)
       crowd?.paint(view)
@@ -134,6 +142,7 @@ export function createPhotoRenderer(
     stand: (standing) => figures?.stand(standing),
     walk: (walking) => figures?.walk(walking),
     thin: (left, ruins) => {
+      gone = 1 - (left.get(bushes ?? "") ?? 1)
       figures?.thin(left)
       crowd?.fell(left, ruins)
     },

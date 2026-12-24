@@ -4,6 +4,7 @@ import {
   heads,
   PATROL,
   refOf,
+  terrainOf,
   type MapContent,
   type MapObject,
   type Marker,
@@ -131,19 +132,23 @@ export const isNamedBy = (marker: Marker, name: string | null) =>
   name != null &&
   (marker.ref === name || layerOf(marker) === name || (!("patrol" in marker) && marker.object.code === name))
 
-/** How many places each layer has among some markers of a map; an altar goes with its base and is not counted beside it. */
+/**
+ * How many places each layer has among some markers of a map; an altar goes with its base and is not counted beside it.
+ * The bushes are those of the ground, as only a few wear a sign.
+ */
 export function countLayers(
-  { lanes, areas }: Pick<MapContent, "lanes" | "areas">,
+  content: Pick<MapContent, "lanes" | "areas" | "terrain">,
   markers: readonly Marker[],
 ): Map<string, number> {
   const counts = new Map([
-    [LANES, lanes.length],
-    [AREAS, areas.length],
+    [LANES, content.lanes.length],
+    [AREAS, content.areas.length],
   ])
+  const bushes = terrainOf(content, "BUSH").length
   for (const marker of markers) {
     if (marker.object.glyph === "ALTAR") continue
     const key = layerOf(marker)
-    counts.set(key, (counts.get(key) ?? 0) + 1)
+    counts.set(key, marker.object.glyph === "BUSH" && bushes ? bushes : (counts.get(key) ?? 0) + 1)
   }
   return counts
 }

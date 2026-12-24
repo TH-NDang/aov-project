@@ -12,12 +12,13 @@ import {
   type WalkingFigure,
 } from "../gl-kit"
 import { createBeam } from "../beam-gl"
+import { createClearing } from "../clearing-gl"
 import { createCrowd } from "../crowd-gl"
 import { heightAt, type Ground, type Heights } from "../relief-ground"
 import { eyeOf, type Matrix } from "../relief-view"
 import { groundHeight, MARGIN, readField } from "./fields"
 import type { Model, Settled } from "./build-model"
-import { giantOf } from "./cast"
+import { bushPlace, giantOf } from "./cast"
 import { unit, type Vec } from "./mesh"
 import type { SoldierFigure } from "./soldiers"
 import type { Things } from "./things"
@@ -41,6 +42,9 @@ const GIANT_HEAD = 6.5
 
 /** How far down a tower goes when it falls, in map units: its whole height. */
 const TOWER = 7
+
+/** How far down the blades of the bushes go when they are turned off: the tallest over the highest ground. */
+const GRASS = 4
 
 /** A figure of the model in its place, named by its key. */
 interface Upright extends StandingFigure {
@@ -73,7 +77,7 @@ export interface Pictured {
   relief: MapRelief
   heights: Heights
   ground: Ground
-  pictures: readonly TexImageSource[]
+  pictures: readonly ImageBitmap[]
 }
 
 /**
@@ -83,7 +87,7 @@ export interface Pictured {
 export function createModelRenderer(
   canvas: HTMLCanvasElement,
   content: MapContent,
-  { drawn, things, figures, settled }: Model,
+  { drawn, things, grass, figures, settled }: Model,
   soldiers: readonly SoldierFigure[],
   pictured?: Pictured | null,
 ): ReliefRenderer | null {
@@ -143,6 +147,7 @@ export function createModelRenderer(
     return { lit, dark, count: triangles.length }
   }
   const fixed = upload(things)
+  const blades = upload(grass)
   const uploaded = new Map(figures.map((figure) => [figure.key, upload(figure.things)]))
   const highAt = (x: number, y: number) =>
     pictured ? heightAt(pictured.heights, x, y) : drawn ? groundHeight(readField(drawn.fields, "ground", 0, x, y)) : 0
@@ -202,6 +207,9 @@ export function createModelRenderer(
   let standing: readonly StandingFigure[] = []
   let walking: WalkingFigure | null = null
   let left: ReadonlyMap<string, number> = new Map()
+  const bushes = bushPlace(content)
+  /** How much of the bushes stands. */
+  const grown = () => left.get(bushes ?? "") ?? 1
   let cast: string | null = null
   const upright = ({ key, x, y, ref, tower }: Settled): Upright => {
     const shown = left.get(ref) ?? 1
@@ -229,15 +237,18 @@ export function createModelRenderer(
   }
   const castShadows = (there: readonly Upright[]) => {
     const throwing = there.filter(throws)
-    const now = throwing.map(({ code, x, y }) => `${code} ${x} ${y}`).join()
+    const mown = grown() < 0.5
+    const now = [mown, ...throwing.map(({ code, x, y }) => `${code} ${x} ${y}`)].join()
     if (now !== cast) {
       cast = now
       intoShadows(still.frame, () => {
         gl.clear(gl.DEPTH_BUFFER_BIT)
         gl.uniform3f(shadowFoot, 0, 0, 0)
         gl.uniform2f(shadowPose, 1, 0)
-        gl.bindVertexArray(fixed.dark)
-        gl.drawElements(gl.TRIANGLES, fixed.count, gl.UNSIGNED_INT, 0)
+        for (const { dark, count } of mown ? [fixed] : [fixed, blades]) {
+          gl.bindVertexArray(dark)
+          gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0)
+        }
         throwing.forEach(throwShadow)
       })
     }
@@ -286,6 +297,13 @@ export function createModelRenderer(
   gl.clearColor(0, 0, 0, 0)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
+  const clear =
+    pictured &&
+    createClearing(gl, landProgram, landArray, content, pictured.heights, {
+      picture: pictured.pictures[0]!,
+      camera: pictured.relief.pictures[0]!.camera,
+    })
+
   const beam = createBeam(gl)
 
   const drawFigure = (figure: Upright) => {
@@ -328,12 +346,18 @@ export function createModelRenderer(
     gl.uniform2f(at(thingProgram, "pose"), 1, 0)
     gl.bindVertexArray(fixed.lit)
     gl.drawElements(gl.TRIANGLES, fixed.count, gl.UNSIGNED_INT, 0)
+    if (grown() > 0) {
+      gl.uniform3f(at(thingProgram, "foot"), 0, 0, (grown() - 1) * GRASS)
+      gl.bindVertexArray(blades.lit)
+      gl.drawElements(gl.TRIANGLES, blades.count, gl.UNSIGNED_INT, 0)
+    }
     for (const figure of there) if (figure.shown >= 1) drawFigure(figure)
     gl.useProgram(landProgram)
     gl.uniformMatrix4fv(at(landProgram, "view"), true, view as number[])
     gl.uniform1f(at(landProgram, "fade"), fade)
     gl.uniform1f(at(landProgram, "behind"), behind)
     gl.uniform1i(at(landProgram, "water"), 0)
+    clear?.(1 - grown())
     gl.bindVertexArray(landArray)
     gl.drawElements(gl.TRIANGLES, land.triangles.length, gl.UNSIGNED_INT, 0)
     if (!pictured) {

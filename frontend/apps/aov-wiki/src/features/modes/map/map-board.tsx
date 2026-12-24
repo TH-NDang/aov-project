@@ -36,6 +36,7 @@ import { cameraOf, planeTransform, project, viewWith, type Matrix, type ReliefVi
 import { useReliefCamera } from "./relief/use-relief-camera"
 import type { March } from "./use-battle"
 import { useBeam } from "./use-beam"
+import { bushAt, useBushes } from "./use-bushes"
 import { soldierAt, useMarch } from "./use-march"
 import { usePatrol, type PatrolTime } from "./use-patrol"
 import { useStanding } from "./use-standing"
@@ -90,7 +91,7 @@ export function MapBoard({
   march,
   selected,
   onPick,
-  onSoldier,
+  onThing,
   onGround,
   highlightArea = null,
   highlightLane = null,
@@ -127,8 +128,8 @@ export function MapBoard({
   march: March
   selected: string | null
   onPick: (ref: string) => void
-  /** A press on a soldier, with where it stood. */
-  onSoldier: (code: string, place: MapPoint) => void
+  /** A press on a soldier or a bush, with where it stood. */
+  onThing: (code: string, place: MapPoint) => void
   /** A press on the ground beside every place. */
   onGround: () => void
   highlightArea?: MapArea | null
@@ -333,6 +334,10 @@ export function MapBoard({
   useStanding(stage, renderer, drawn, settled, replace)
   usePatrol(stage, renderer, drawn, standings, patrolTime, redraw)
   useThinned(renderer, drawn, absent, ruins, replace)
+  const bushes = useBushes(content, absent)
+  const isBush = ({ object }: Marker) => object.glyph === "BUSH"
+  const areLit = markers.some((marker) => isBush(marker) && (isNamedBy(marker, glow) || isNamedBy(marker, selected)))
+  const litBushes = areLit ? bushes : NONE
   const soldiers = useMarch(stage, renderer, drawn, march, redraw)
   useBeam(stage, renderer, drawn, ways, redraw)
 
@@ -346,10 +351,10 @@ export function MapBoard({
       red: color("--aov-wiki-danger", "#ff7a6b"),
     }
     const role = highlightLane?.code ?? null
-    const light = { grounds, chosen: chosenGround, role, stretches, route, faintRoute, callouts }
+    const light = { grounds, chosen: chosenGround, role, bushes: litBushes, stretches, route, faintRoute, callouts }
     renderer.current.light(paintLight(light, renderer.current.margin, colors))
     redraw()
-  }, [drawn, grounds, chosenGround, stretches, highlightLane, route, faintRoute, callouts, redraw])
+  }, [drawn, grounds, chosenGround, litBushes, stretches, highlightLane, route, faintRoute, callouts, redraw])
 
   useImperativeHandle(ref, () => ({
     show: (place, at, zoom) =>
@@ -384,12 +389,17 @@ export function MapBoard({
   const titleOf = (marker: Marker) => faceOf(marker)?.name ?? text(...("patrol" in marker ? PATROL_BOSS : RANDOM_BOSS))
   const calledOut = new Set(callouts.map((callout) => callout.ref))
   const flat = look === "flat" || drawn === "flat"
-  /** The soldier under the pointer: they are drawn with the ground and have no button of their own. */
+  /** The soldier or bush under the pointer: they are drawn with the ground and have no button of their own. */
   const under = ({ target, clientX, clientY }: MouseEvent<HTMLElement>) => {
     const field = stage.current
     if (!field || !last.current || !(target as Element).hasAttribute("data-map-ground")) return null
     const box = field.getBoundingClientRect()
-    return soldierAt(soldiers.current, last.current, { x: clientX - box.left, y: clientY - box.top })
+    const at = { x: clientX - box.left, y: clientY - box.top }
+    const soldier = soldierAt(soldiers.current, last.current, at)
+    if (soldier) return { code: soldier.code, place: { x: soldier.x, y: soldier.y } }
+    const bush = markers.find(isBush)
+    const place = bush && bushAt(bushes, last.current, at)
+    return place ? { code: bush.object.code, place } : null
   }
   const above = () => fly((now) => ({ tilt: now.tilt > 80 ? 46 : 90 }))
 
@@ -401,8 +411,8 @@ export function MapBoard({
       data-ready={drawn || flat ? "" : undefined}
       data-figures={figures || undefined}
       onClick={(event) => {
-        const soldier = under(event)
-        if (soldier) onSoldier(soldier.code, { x: soldier.x, y: soldier.y })
+        const thing = under(event)
+        if (thing) onThing(thing.code, thing.place)
         else if ((event.target as Element).hasAttribute("data-map-ground")) onGround()
       }}
       onPointerMove={(event) =>
@@ -420,6 +430,8 @@ export function MapBoard({
             ways={ways}
             route={route}
             faintRoute={faintRoute}
+            bushes={bushes}
+            litBushes={litBushes}
             grounds={grounds}
             callouts={callouts}
           />

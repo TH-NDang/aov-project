@@ -1,7 +1,7 @@
 // Which figure stands for which object of the map. Kept apart from the figures themselves, so the page can ask whether
 // an object has one without loading them.
 
-import type { MapObject } from "@aov/ui/lib/battle-map"
+import { refOf, type MapContent, type MapObject } from "@aov/ui/lib/battle-map"
 import type { BUILDINGS } from "./buildings.ts"
 import type { CREATURES } from "./creatures.ts"
 
@@ -88,6 +88,15 @@ const BY_GLYPH: Record<string, (red: boolean) => Cast[]> = {
 
 export function castOf(object: Pick<MapObject, "code" | "glyph">, red: boolean): Cast[] {
   return STAGE[object.code]?.(red) ?? (object.glyph && BY_GLYPH[object.glyph]?.(red)) ?? []
+}
+
+/**
+ * The place that stands for every bush of the map: the reader turns them off as one, so how much is left of it is how
+ * much is left of them all.
+ */
+export function bushPlace({ objects }: Pick<MapContent, "objects">): string | null {
+  const bush = objects.find(({ glyph }) => glyph === "BUSH")
+  return bush?.positions[0] ? refOf(bush.code, bush.positions[0].key) : null
 }
 
 /** Whether the model shows the object itself, so the board needs no icon to say what stands there. */

@@ -94,7 +94,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const [reminder, setReminder] = useState<TempoMoment | null>(null)
   // What a list points at, lit on the board.
   const [glow, setGlow] = useState<string | null>(null)
-  // Where the soldier stood whose kind is open: they walk, so the map has no place for them.
+  // Where the soldier or the bush stood whose kind is open: the map has no place of its own for one of them.
   const [met, setMet] = useState<MapPoint | null>(null)
   const looks = useMemo(() => looksOf(content), [content])
   const [look, setLook] = useState<MapLook>(looks[0]!)
@@ -151,9 +151,9 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
 
   /** A drawer covers the lower half of a phone, so the board moves up under the header. */
   const raiseBoard = () => compact && stage?.scrollIntoView({ block: "start", behavior: "smooth" })
-  const open = (ref: string, soldier: MapPoint | null = null) => {
+  const open = (ref: string, thing: MapPoint | null = null) => {
     if (!chosen) opener.current = document.activeElement as HTMLElement | null
-    setMet(soldier)
+    setMet(thing)
     if (!beside) setLayersOpen(false)
     update({ at: ref })
     raiseBoard()
@@ -220,7 +220,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const roams = !!opened && monster && (!!opened.patrol || isRandom(content, opened.head))
   const pits = roams && !opened.patrol ? opened.head.positions : []
   const first = pits.reduce<MapPoint | null>((left, spot) => (left && left.x < spot.x ? left : spot), null)
-  const place = lane ? role.place : (soldier ?? first ?? stands?.point)
+  const bush = opened?.object.glyph === "BUSH" ? met : null
+  const place = lane ? role.place : (soldier ?? bush ?? first ?? stands?.point)
   // A later form has no place of its own: the board points at its family's.
   const marked =
     opened && !opened.patrol && (roams || !opened.spot)
@@ -340,7 +341,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             march={march}
             selected={lane ? lane.code : selected}
             onPick={(ref) => (ref === at || ref === selected ? close() : open(ref))}
-            onSoldier={open}
+            onThing={open}
             onGround={() => (chosen ? close() : shownMoment && closeMoment())}
             highlightArea={area}
             highlightLane={lane}

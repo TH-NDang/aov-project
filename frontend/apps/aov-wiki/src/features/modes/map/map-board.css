@@ -25,7 +25,7 @@
 .wiki-map-board[data-dragging] {
   cursor: grabbing;
 }
-/* A soldier under the pointer opens like any other thing on the map. */
+/* A soldier or a bush under the pointer opens like any other thing on the map. */
 .wiki-map-board[data-over]:not([data-dragging]) {
   cursor: pointer;
 }

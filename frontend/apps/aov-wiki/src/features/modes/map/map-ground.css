@@ -51,6 +51,11 @@
   stroke-width: 0.2;
   stroke-dasharray: 0.5 0.35;
 }
+.wiki-map-bush[data-lit] {
+  stroke: var(--aov-accent);
+  stroke-width: 0.6;
+  stroke-dasharray: none;
+}
 .wiki-map-wall-shadow {
   fill: rgb(0 0 0 / 0.42);
   filter: url(#wiki-map-soften);
