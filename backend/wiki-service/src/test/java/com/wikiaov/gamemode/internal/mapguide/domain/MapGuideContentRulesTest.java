@@ -144,10 +144,10 @@ class MapGuideContentRulesTest {
     @Test
     void theTimelineIsAscendingAndCalloutsReferToKnownPlaces() {
         var base = map();
-        var tempo = List.of(new TempoMoment(120, null, List.of(), List.of("Caesar")),
-                new TempoMoment(0, "Đầu trận", List.of(new Callout("Lạ", "khong-co", null, 10.0, 10.0),
+        var tempo = List.of(new TempoMoment(120, null, null, List.of(), List.of("Caesar")),
+                new TempoMoment(0, "Đầu trận", null, List.of(new Callout("Lạ", "khong-co", null, 10.0, 10.0),
                         new Callout("Hang", "caesar", "do", 32.9, 28.1)), List.of()),
-                new TempoMoment(120, null, List.of(), List.of()));
+                new TempoMoment(120, null, null, List.of(), List.of()));
         var content = new MapGuideContent(base.name(), null, null, null, base.objects(), null, base.lanes(), tempo,
                 null, null, null);
 
@@ -308,10 +308,10 @@ class MapGuideContentRulesTest {
                 List.of("valhein"),
                 List.of(new Point(60.0, 97.0)), List.of(new Point(12.0, 96.5), new Point(97.0, 97.0)));
         var tempo = List.of(
-                new TempoMoment(0, "Đầu trận",
+                new TempoMoment(0, "Đầu trận", "Giữ trụ ngoài tới phút 4.",
                         List.of(new Callout("Bạn sẽ xuất hiện ở đây", null, null, 3.5, 96.5)),
                         List.of("Tế đàn: Nơi tướng xuất hiện và hồi sinh")),
-                new TempoMoment(120, null, List.of(new Callout("Caesar xuất hiện", "caesar", null, 32.9, 28.1)),
+                new TempoMoment(120, null, null, List.of(new Callout("Caesar xuất hiện", "caesar", null, 32.9, 28.1)),
                         List.of("Xuất hiện lần đầu: Phút thứ 2")));
         var wall = new Terrain("WALL", List.of(new Point(20.0, 20.0), new Point(24.0, 20.0), new Point(22.0, 26.0)));
         return new MapGuideContent("Bách khoa chiến trường", null, null, null, List.of(caesar, darkCaesar),

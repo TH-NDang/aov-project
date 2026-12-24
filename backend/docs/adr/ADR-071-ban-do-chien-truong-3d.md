@@ -74,8 +74,13 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
 - **Dưới bản đồ chỉ còn một hàng** (24/12/2026, chủ dự án muốn phần này gọn hơn). Mỗi mốc của trận mang biểu tượng của quái hoặc
   vật thể xuất hiện lúc đó thay cho tên giai đoạn. Tình huống lính (phá trụ, ai dọn lính) nằm trong thẻ mở từ nút cuối hàng, vì
   không phải ai cũng cần và ba đường lính cần nhiều chỗ hơn một hàng. Công tắc hiện theo giờ về đầu bộ lọc, nơi chọn thứ được hiện.
+- **Lời của một mốc là dải thấp, có câu cần chú ý đứng đầu** (24/12/2026, chủ dự án nhận xét chữ thô, không biết nên chú ý
+  điều gì và phải bấm nút X mới đóng được). Mỗi mốc có thêm `notice`, một câu tối đa 160 ký tự; mỗi đoạn trong `steps` là một dòng, bắt đầu
+  bằng tên vật thể và dấu hai chấm thì có biểu tượng và mở được thẻ của vật thể đó. Hai cách khác đã dựng thử: ô chữ cố định
+  dưới vạch thời gian làm bản đồ luôn thấp đi một phần ba, thẻ nhỏ chỉ vào mốc thì che đúng chỗ đang nói tới. Các mốc trên vạch cách
+  đều nhau vì khoảng cách theo giờ làm mốc đầu trận chen nhau, nhất là trên điện thoại.
 - **Boss phút 15 hiện ở cả hai hang** (24/12/2026, chủ dự án yêu cầu). Khi hiện tất cả, biểu tượng của hang Caesar và hang Rồng
-  đều mang nhãn viền nét đứt “15:00”, và boss thay phiên con quái của hang ở cả hai chỗ. Thẻ ghi “Hang Caesar hoặc hang Rồng”, mỗi hang
+  đều mang nhãn viền nét đứt “15:00” có mũi tên chỉ xuống vòng nét đứt ở chỗ boss đứng, và boss thay phiên con quái của hang ở cả hai chỗ. Thẻ ghi “Hang Caesar hoặc hang Rồng”, mỗi hang
   có một dòng “Có thể ra ở đây” hoặc “Hoặc ở đây”. Nét đứt mang cùng nghĩa với chỗ đứng của Đi rừng và Trợ thủ: chưa chắc.
 - **Boss đi tuần đi thật trên bản đồ** (24/12/2026, chủ dự án mô tả đường đi). Nó hiện ra ở cổng đường Caesar, nhảy tới bãi chim
   phía Caesar, đi bộ theo sông, nhảy qua đường giữa, đi tới bãi chim phía Rồng rồi quay lại. Đoạn nhảy là một điểm có `leap` trong

@@ -386,6 +386,7 @@ public final class MapGuideContentRules {
                 previous = moment.seconds();
             }
             checks.text(at + ".phase", moment.phase(), 40, false);
+            checks.text(at + ".notice", moment.notice(), 160, false);
             checks.size(at + ".callouts", moment.callouts(), 8);
             for (int c = 0; c < moment.callouts().size(); c++) {
                 var callout = moment.callouts().get(c);

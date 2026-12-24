@@ -100,7 +100,19 @@ export function MapTempoSection({
               </Button>
             </div>
           </FormBlock>
-          <FormBlock title="Ghi chú" hint="Mỗi ô là một mục đánh số như trong game; xuống dòng giữ nguyên.">
+          <FormBlock
+            title="Ghi chú"
+            hint="Mỗi ô là một dòng. Bắt đầu bằng tên đối tượng và dấu hai chấm, như “Rồng: …”, thì dòng có biểu tượng và mở được thẻ của nó."
+          >
+            <label className="grid gap-1">
+              <span className="type-label">Điều cần chú ý</span>
+              <Input
+                value={moment.notice ?? ""}
+                maxLength={160}
+                placeholder="Một câu ngắn, đứng đầu và nổi hơn các ghi chú"
+                onChange={(event) => update({ ...moment, notice: event.target.value || null })}
+              />
+            </label>
             {moment.steps.map((step, index) => (
               <div key={index} className="flex items-start gap-2">
                 <span className="type-label mt-2 grid size-6 shrink-0 place-items-center rounded-full bg-muted">

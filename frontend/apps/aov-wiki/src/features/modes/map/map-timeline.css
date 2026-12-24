@@ -63,8 +63,8 @@
 .wiki-map-timeline-rail {
   position: relative;
   height: 50px;
-  /* The last mark is wider than the time after it. */
-  margin-right: 14px;
+  /* Half of the first mark's time stands before the line. */
+  margin-left: 14px;
 }
 .wiki-map-timeline-rail::before {
   content: "";
@@ -147,10 +147,6 @@
   touch-action: pan-y;
   translate: -50% 0;
 }
-/* The first mark stands at the very start, so its words run on from there. */
-.wiki-map-timeline-rail li:first-child button {
-  translate: -6px 0;
-}
 .wiki-map-timeline-rail li span {
   display: flex;
   gap: 3px;
@@ -194,7 +190,7 @@
   .wiki-map-timeline-rail {
     grid-row: 2;
     grid-column: 1 / -1;
-    margin: 0 14px 0 6px;
+    margin: 0 0 0 16px;
   }
 }
 /* On a phone the marks of the first minutes stand close together. */
@@ -209,55 +205,4 @@
     width: 18px;
     height: 18px;
   }
-}
-
-/* ---------- The words of a mark ---------- */
-.wiki-map-moment header {
-  display: flex;
-  gap: 8px;
-  align-items: start;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-.wiki-map-moment h2 {
-  font: var(--wiki-type-entry);
-  margin: 0;
-  color: var(--aov-text);
-}
-.wiki-map-moment h2 strong {
-  margin-right: 4px;
-  color: var(--aov-accent);
-  font-variant-numeric: tabular-nums;
-}
-.wiki-map-moment header button {
-  display: grid;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  margin: -6px -6px 0 0;
-  place-items: center;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--aov-muted);
-  cursor: pointer;
-}
-.wiki-map-moment header button:hover {
-  background: var(--aov-raised);
-  color: var(--aov-text);
-}
-.wiki-map-moment ol {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-map-moment p {
-  font: var(--wiki-type-body);
-  margin: 0;
-  color: var(--aov-text-soft);
-}
-.wiki-map-moment li > p:first-child {
-  color: var(--aov-text);
 }

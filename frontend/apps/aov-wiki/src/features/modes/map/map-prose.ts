@@ -1,4 +1,5 @@
 // The game's texts about a place, cut into pieces that can be read at a glance. No React and no DOM.
+import type { MapObject } from "@aov/ui/lib/battle-map"
 
 /** One thing a text says, with the name the game gives it when it has one. */
 export interface Point {
@@ -28,7 +29,7 @@ export function pointsOf(body: string | null | undefined): Point[] {
 
 /** A number of the game with its sign, its range and the unit after it. */
 const NUMBER =
-  /(?:(?:(?:phút|giây)(?: thứ)?|cấp|minute|level)\s)?[+−-]?\d+(?:[.,:]\d+)*(?:\s?[-–]\s?\d+(?:[.,]\d+)*)?(?:\s?%|\s(?:giây|phút|vàng|lần|đợt|máu|năng lượng|seconds?|minutes?|gold|times|waves?|health|mana)(?!\p{L}))?/giu
+  /(?:(?:(?:phút|giây)(?: thứ)?|cấp|minute|level)\s)?[+−-]?\d+(?:[.,:]\d+)*(?:\s?[-–]\s?\d+(?:[.,]\d+)*)?(?:\s?%|\s(?:giây|phút|vàng|lần|đợt|máu|năng lượng|đường|seconds?|minutes?|gold|times|waves?|health|mana)(?!\p{L}))?/giu
 
 /** A text in runs, those that carry a number apart, so the eye finds them first. */
 export function runsOf(text: string): { text: string; strong: boolean }[] {
@@ -51,3 +52,35 @@ const SHORT = 110
 /** Whether a part waits folded under its title: any but the first one, unless it is short. */
 export const isFolded = (points: readonly Point[], index: number) =>
   index > 0 && points.reduce((sum, { label, text }) => sum + (label?.length ?? 0) + text.length, 0) > SHORT
+
+/** A line of what the match brings at a time, with the thing on the map it speaks of when it names one. */
+export interface MomentLine {
+  object: MapObject | null
+  /** It speaks of the monster while it walks the map, and not of the one in its pit. */
+  patrol: boolean
+  name: string | null
+  said: string
+}
+
+/**
+ * The texts of a mark of the match, a line each. One that begins with a name and a colon wears that name, and is of the
+ * object that bears it; `patrolNames` are those of the monster that walks the map.
+ */
+export function linesOf(
+  objects: readonly MapObject[],
+  steps: readonly string[],
+  patrolNames: readonly string[] = [],
+): MomentLine[] {
+  const plain = (name: string) => name.toLocaleLowerCase()
+  const named = new Map(objects.map((object) => [plain(object.name), object]))
+  const walks = new Set(patrolNames.map(plain))
+  const walker = objects.find(({ patrol }) => patrol)
+  return steps.flatMap((step) => {
+    const [first, ...rest] = pointsOf(step)
+    if (!first) return []
+    const name = plain(first.label ?? "")
+    const patrol = !!walker && walks.has(name)
+    const said = [first.text, ...rest.map(({ label, text }) => (label ? `${label}: ${text}` : text))].join(" ")
+    return [{ object: (patrol ? walker : named.get(name)) ?? null, patrol, name: first.label, said }]
+  })
+}

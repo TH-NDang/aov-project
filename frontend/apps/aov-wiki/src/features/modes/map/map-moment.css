@@ -1,0 +1,193 @@
+/*
+ * The words of a mark of the match (map-moment.tsx): its time and name, the one thing to watch for beside them, and a
+ * line for each thing it speaks of, with the names in one column so they read as a list. Over the foot of the board on
+ * a wide screen, no higher than its lines; on a phone it follows the line of the match as part of the page.
+ */
+.wiki-map-moment {
+  container-type: inline-size;
+  border-top: 1px solid var(--aov-line);
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+}
+.wiki-map-stage-board .wiki-map-moment {
+  position: absolute;
+  z-index: 6;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: 60%;
+  border-top-color: var(--aov-line-strong);
+  border-radius: 12px 12px 0 0;
+  scrollbar-width: thin;
+  cursor: auto;
+  user-select: text;
+}
+.wiki-map-moment header {
+  display: grid;
+  grid-template-areas: "name steps" "notice notice";
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  align-items: center;
+  padding: 4px 8px 8px 16px;
+  background: var(--aov-raised);
+}
+.wiki-map-moment h2 {
+  font: var(--wiki-type-entry);
+  grid-area: name;
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-map-moment h2 strong {
+  margin-right: 4px;
+  color: var(--aov-accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-map-moment header p {
+  font: var(--wiki-type-entry);
+  display: flex;
+  grid-area: notice;
+  gap: 8px;
+  align-items: start;
+  margin: 0;
+  padding-right: 8px;
+  color: var(--aov-text);
+}
+.wiki-map-moment header p svg {
+  flex: none;
+  margin-top: 2px;
+}
+.wiki-map-moment nav {
+  display: flex;
+  grid-area: steps;
+}
+.wiki-map-moment nav button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-map-moment nav button:hover {
+  background: color-mix(in srgb, var(--aov-text) 10%, transparent);
+  color: var(--aov-text);
+}
+.wiki-map-moment nav button:disabled {
+  background: none;
+  color: var(--aov-line-strong);
+  cursor: default;
+}
+.wiki-map-moment ul {
+  display: grid;
+  margin: 0;
+  padding: 4px 8px 6px;
+  list-style: none;
+}
+.wiki-map-moment li + li {
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-map-moment li > * {
+  font: var(--wiki-type-body);
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 16px;
+  gap: 0 10px;
+  align-items: center;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--aov-text-soft);
+  text-align: left;
+}
+.wiki-map-moment li > button {
+  cursor: pointer;
+}
+.wiki-map-moment li > button:hover {
+  background: var(--aov-raised);
+}
+.wiki-map-moment li i {
+  display: grid;
+  grid-row: 1 / 3;
+  align-self: start;
+  place-items: center;
+}
+/* What the map has no icon for. */
+.wiki-map-moment li i:empty::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--aov-muted);
+}
+.wiki-map-moment li strong {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-map-moment li span {
+  grid-row: 2;
+  grid-column: 2;
+}
+.wiki-map-moment li b {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-map-moment li button > svg {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  color: var(--aov-muted);
+}
+.wiki-map-moment button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+/* Room for the name and what is said of it on one line. */
+@container (min-width: 500px) {
+  .wiki-map-moment li > * {
+    font: 400 0.875rem/1.25rem var(--wiki-font-reading);
+    grid-template-columns: 28px 124px minmax(0, 1fr) 16px;
+    min-height: 32px;
+    padding-block: 3px;
+  }
+  .wiki-map-moment li i,
+  .wiki-map-moment li button > svg {
+    grid-row: 1;
+    align-self: center;
+  }
+  .wiki-map-moment li i:empty::before {
+    margin-top: 0;
+  }
+  .wiki-map-moment li span {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .wiki-map-moment li button > svg {
+    grid-column: 4;
+  }
+}
+/* What stands without a name takes the room of one. */
+.wiki-map-moment li span[data-alone] {
+  grid-row: 1;
+  grid-column: 2 / -2;
+}
+/* The one thing to watch for goes on the line of the name. */
+@container (min-width: 640px) {
+  .wiki-map-moment header {
+    grid-template-areas: "name notice steps";
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 44px;
+    padding-block: 4px;
+  }
+  .wiki-map-moment header p {
+    font: var(--wiki-type-category);
+    padding-left: 12px;
+    border-left: 1px solid var(--aov-line-strong);
+  }
+}

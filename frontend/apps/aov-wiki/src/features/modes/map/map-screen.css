@@ -55,7 +55,7 @@
   }
 }
 
-/* ---------- How the board is drawn, at the end of the page's name; and the words of an open mark ---------- */
+/* ---------- How the board is drawn, at the end of the page's name ---------- */
 .wiki-map-looks {
   display: flex;
   gap: 2px;
@@ -85,23 +85,6 @@
 .wiki-map-looks button:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
-}
-.wiki-map-words {
-  position: absolute;
-  z-index: 5;
-  bottom: 12px;
-  left: 12px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  width: 320px;
-  max-height: calc(100% - 80px);
-  padding: 14px;
-  border: 1px solid var(--aov-line-strong);
-  border-radius: 12px;
-  background: var(--aov-surface);
-  scrollbar-width: thin;
-  cursor: auto;
-  user-select: text;
 }
 @media (max-width: 899.98px) {
   .wiki-map-stage {

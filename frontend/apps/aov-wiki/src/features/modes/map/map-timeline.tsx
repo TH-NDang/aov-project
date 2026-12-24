@@ -1,5 +1,5 @@
-import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react"
-import { clock, momentAt, railAt, railTime, type MapContent, type TempoMoment } from "@aov/ui/lib/battle-map"
+import { useMemo, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react"
+import { clock, momentAt, railAt, railStops, railTime, type MapContent, type TempoMoment } from "@aov/ui/lib/battle-map"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
@@ -51,26 +51,33 @@ export function MapTimeline({
   content,
   images,
   end,
+  seconds,
   open,
   onOpen,
+  onSeek,
   matchClock,
   children,
 }: {
   content: MapContent
   images: Record<string, ModeImage>
   end: number
+  /** The time the board shows: that of an open mark, or of the clock. */
+  seconds: number
   /** The mark whose places the board points at. */
   open: TempoMoment | null
   onOpen: (moment: TempoMoment | null) => void
+  /** Hears a time the reader picks on the line. */
+  onSeek: (seconds: number) => void
   matchClock: MatchClock
   children: ReactNode
 }) {
   const text = useWikiText()
   const { tempo } = content
-  const { seconds, running, speed } = matchClock
+  const { running, speed } = matchClock
   const next = CLOCK_SPEEDS[(CLOCK_SPEEDS.indexOf(speed) + 1) % CLOCK_SPEEDS.length]!
-  const at = railAt(seconds, end)
-  const seek = (share: number) => matchClock.seek(Math.round(railTime(share, end)))
+  const stops = useMemo(() => railStops(tempo, end), [tempo, end])
+  const at = railAt(seconds, stops)
+  const seek = (share: number) => onSeek(Math.round(railTime(share, stops)))
   const drag = useDragOnMarks(seek)
   // Before the clock has run, no mark has come yet.
   const now = seconds > 0 ? momentAt(tempo, seconds) : null
@@ -81,7 +88,10 @@ export function MapTimeline({
         className="wiki-map-timeline-play"
         data-running={running || undefined}
         aria-label={running ? text("Dừng", "Pause") : text("Chạy đồng hồ", "Run the clock")}
-        onClick={matchClock.toggle}
+        onClick={() => {
+          if (!running) matchClock.seek(seconds)
+          matchClock.toggle()
+        }}
       >
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
           {running ? <path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" /> : <path d="m8 5 11 7-11 7Z" />}
@@ -115,18 +125,14 @@ export function MapTimeline({
             const signs = signsOf(content, moment)
             const labels = moment.callouts.map(({ label }) => label).join(", ")
             return (
-              <li key={moment.seconds} style={{ "--mark": railAt(moment.seconds, end) } as CSSProperties}>
+              <li key={moment.seconds} style={{ "--mark": railAt(moment.seconds, stops) } as CSSProperties}>
                 <WikiTip title={moment.phase || labels} line={moment.phase ? labels : undefined}>
                   <button
                     type="button"
                     aria-pressed={isOpen}
                     aria-label={`${clock(moment.seconds)}, ${moment.phase || labels}`}
                     data-now={now?.seconds === moment.seconds || undefined}
-                    onClick={() => {
-                      // A running clock follows the reader's own match, so reading another mark leaves it alone.
-                      if (!isOpen && !running) matchClock.seek(moment.seconds)
-                      onOpen(isOpen ? null : moment)
-                    }}
+                    onClick={() => onOpen(isOpen ? null : moment)}
                   >
                     <span data-empty={!signs.length || undefined}>
                       {signs.map((sign) => (
@@ -143,40 +149,5 @@ export function MapTimeline({
       </div>
       {children}
     </section>
-  )
-}
-
-/** The game's words for a mark of the match. */
-export function MomentText({ moment, onClose }: { moment: TempoMoment; onClose?: () => void }) {
-  const text = useWikiText()
-  const labels = moment.callouts.map((callout) => callout.label)
-  return (
-    <article className="wiki-map-moment" aria-labelledby="wiki-map-moment-title">
-      <header>
-        <h2 id="wiki-map-moment-title">
-          <strong>{clock(moment.seconds)}</strong> {moment.phase ?? labels.join(", ")}
-        </h2>
-        {onClose && (
-          <button type="button" aria-label={text("Đóng", "Close")} onClick={onClose}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </button>
-        )}
-      </header>
-      {moment.steps.length > 0 ? (
-        <ol>
-          {moment.steps.map((step, index) => (
-            <li key={index}>
-              {step.split("\n").map((line, lineIndex) => (
-                <p key={lineIndex}>{line.replace(/^- /, "")}</p>
-              ))}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p>{text("Không có ghi chú.", "No notes.")}</p>
-      )}
-    </article>
   )
 }

@@ -64,6 +64,10 @@ export interface MapBoardHandle {
   show: (place: MapPoint, at: MapPoint, zoom: number) => void
   /** Moves the map aside until so many pixels are free to the right of a place. */
   makeRoom: (place: MapPoint, pixels: number) => void
+  /** Shows the whole map clear above what covers so many pixels of the board's foot. */
+  above: (pixels: number) => void
+  /** Gives the board its foot again, and the closer look it had unless the reader has taken another since. */
+  settle: (was: ReliefView) => void
   /** Shows the whole map, moved aside until a place stands clear of what covers the page as far as `left`. */
   whole: (place: MapPoint, left: number) => void
   /** Whether a place lies in the part of the map on the board. */
@@ -369,6 +373,12 @@ export function MapBoard({
       const over = project(last.current.matrix, x, y).x + pixels / last.current.width - 1
       if (over > 0) fly((now) => ({ aside: now.aside - over }))
     },
+    above: (pixels) => {
+      const below = pixels / (stage.current?.clientHeight || Infinity)
+      fly((now) => ({ ...now, zoom: 1, x: 50, y: 50, aside: 0, below }))
+    },
+    settle: ({ zoom, x, y, aside }) =>
+      fly((now) => ({ ...(now.zoom === 1 ? { ...now, zoom, x, y, aside } : now), below: 0 })),
     whole: ({ x, y }, left) =>
       fly((now) => {
         const { width = 1, height = 1 } = last.current ?? {}

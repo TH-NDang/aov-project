@@ -574,7 +574,11 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     nằm trong bàn bản đồ. Trong mô hình, đối tượng đã có hình 3D thì biểu tượng của nó chỉ hiện khi trỏ vào hoặc chọn. Biểu tượng
     của từng nơi là `map-marker.tsx`; boss đi tuần là `map-walker.tsx`, đi theo giờ do `use-patrol.ts` tính.
   - Dưới bàn bản đồ chỉ có một hàng: diễn biến trận (`map-timeline.tsx`), một vạch thời gian mà mỗi mốc mang biểu tượng của thứ
-    xuất hiện lúc đó. Mốc đang mở ghi lời ngay trên bản đồ; kéo từ một mốc cũng tua được giờ như kéo trên vạch.
+    xuất hiện lúc đó, các mốc cách đều nhau (`railStops`); kéo từ một mốc cũng tua được giờ như kéo trên vạch.
+  - Lời của mốc đang mở (`map-moment.tsx`): giờ và tên mốc, một câu cần chú ý, rồi mỗi đối tượng một dòng, bấm vào dòng là mở thẻ
+    của nó. Trên máy tính đó là dải thấp ở chân bàn bản đồ, và cả bản đồ thu lên phía trên dải (`below` của góc nhìn); trên điện thoại
+    nó nằm ngay dưới vạch thời gian, không phải ngăn kéo, nên các mốc vẫn bấm được. Đóng bằng cách bấm lại mốc, bấm ra
+    ngoài, phím Esc hoặc nút đóng (`use-dismiss.ts`).
   - Cuối hàng đó là nút "Tình huống lính" (`map-waves.tsx`): mở thẻ ở góc dưới trái, trên điện thoại là ngăn kéo, có ba đường
     lính với từng trụ để phá, chỗ lính gặp nhau, ai dọn lính và số lính siêu cấp. Mở thẻ này thì thẻ khác đóng lại.
   - Bấm một nơi trên bản đồ mở thẻ nổi cạnh nơi đó (`map-card.tsx`), trên điện thoại là ngăn kéo từ dưới lên. Thẻ không che vạch
@@ -582,6 +586,7 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     góc dưới trái và bản đồ lùi về toàn cảnh để thấy trọn đường đi cùng cả hai hang.
   - Kéo thẻ bằng thanh tiêu đề để dời nó đi (`use-card-place.ts`); trên điện thoại kéo thanh đó để ngăn kéo thấp, cao nửa màn hình hoặc gần
     hết màn hình (`use-sheet-size.ts`).
+  - Giờ trong thẻ viết như đồng hồ trận ("15:00"); ba tab cạnh nhau rộng theo tên và chung một hàng giờ.
   - Trong thẻ: các ô số liệu, ảnh, rồi nội dung chia thành ý ngắn, phần dài phía sau gập lại (`map-sections.tsx`).
   - Lính đang đi cũng bấm được, thẻ mở đúng loại lính đó.
   - Ảnh minh họa giữ nguyên khung 16:9, không có chữ nằm trên ảnh; trụ và nhà của phe nào hiện ảnh phe đó, vật thể không rõ phe hiện

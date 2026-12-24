@@ -165,7 +165,10 @@ export interface MapCallout extends MapPoint {
 export interface TempoMoment {
   seconds: number
   phase?: string | null
+  /** What a player should watch for from this time on, in one sentence. */
+  notice?: string | null
   callouts: MapCallout[]
+  /** What the game says of this time; one that begins with an object's name and a colon speaks of that object. */
   steps: string[]
 }
 export interface MapContent {
@@ -622,17 +625,41 @@ export function epicCalls(content: MapContent): EpicCall[] {
   })
 }
 
+/** A time of the match and its place on the timeline's rail, from 0 to 1. */
+export interface RailStop {
+  seconds: number
+  at: number
+}
+
+/** What the rail keeps free after its last mark, in steps from one mark to the next. */
+const RAIL_TAIL = 0.5
+
 /**
- * How the timeline's rail slows down with time: less than evenly, so the busy first minutes get more room than the long
- * late game, yet far enough from a square root that the late marks keep their names apart on a phone.
+ * What the timeline's rail is measured by: its marks an even step apart, so each has the same room for what it wears and
+ * for a finger, then the end of the line.
  */
-const RAIL_BEND = 0.6
+export function railStops(tempo: readonly TempoMoment[], end: number): RailStop[] {
+  const times = [...new Set([0, ...tempo.map(({ seconds }) => seconds)])].sort((a, b) => a - b)
+  const steps = times.length - 1 + RAIL_TAIL
+  return [...times.map((seconds, index) => ({ seconds, at: index / steps })), { seconds: end, at: 1 }]
+}
+
+/** Reads one measure of the rail off the other, evenly between the two stops around it. */
+function railBetween(stops: readonly RailStop[], value: number, from: keyof RailStop, to: keyof RailStop) {
+  const next = Math.max(
+    1,
+    stops.findIndex((stop) => value <= stop[from]),
+  )
+  const [a, b] = value >= stops.at(-1)![from] ? [stops.at(-2)!, stops.at(-1)!] : [stops[next - 1]!, stops[next]!]
+  const share = Math.min(1, Math.max(0, (value - a[from]) / (b[from] - a[from])))
+  return a[to] + (b[to] - a[to]) * share
+}
 
 /** Where a time sits on the timeline's rail, from 0 to 1. */
-export const railAt = (seconds: number, end: number) => (Math.max(0, Math.min(end, seconds)) / end) ** RAIL_BEND
+export const railAt = (seconds: number, stops: readonly RailStop[]) => railBetween(stops, seconds, "seconds", "at")
 
 /** The time at a place of the rail; the inverse of `railAt`. */
-export const railTime = (at: number, end: number) => Math.max(0, Math.min(1, at)) ** (1 / RAIL_BEND) * end
+export const railTime = (at: number, stops: readonly RailStop[]) => railBetween(stops, at, "at", "seconds")
 
 /** Where the timeline ends: a while after its last mark, so the last phase has room. */
 export const timelineEnd = (tempo: readonly TempoMoment[]) => Math.max(60, (tempo.at(-1)?.seconds ?? 0) + 150)

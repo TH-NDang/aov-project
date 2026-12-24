@@ -132,8 +132,10 @@ export function placeNames(
     return element && element.offsetWidth > 0 ? { width: element.offsetWidth, height: element.offsetHeight } : null
   }
   const board = { x: 0, y: 0, width, height }
-  // The buttons of the view and the way to the layers lie over corners of the board.
-  const buttons = field.parentElement?.querySelectorAll(":scope > :is(.wiki-map-tools, .wiki-map-layers-open)")
+  // The buttons of the view and the way to the layers lie over corners of the board, the words of a mark over its foot.
+  const buttons = field.parentElement?.querySelectorAll(
+    ":scope > :is(.wiki-map-tools, .wiki-map-layers-open, .wiki-map-moment)",
+  )
   const tools = [...(buttons ?? [])].map((element): Box => {
     const [on, own] = [field.getBoundingClientRect(), element.getBoundingClientRect()]
     return { x: own.x - on.x, y: own.y - on.y, width: own.width, height: own.height }

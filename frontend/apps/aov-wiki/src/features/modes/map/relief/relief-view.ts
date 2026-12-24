@@ -16,6 +16,8 @@ export interface ReliefView {
   y: number
   /** How far the picture is moved to the right, as a share of its width, to make room for a card beside a place. */
   aside: number
+  /** The share of the picture that something covers at its foot: the whole map stands clear above it. */
+  below: number
 }
 
 /** A 4 by 4 matrix, row by row. */
@@ -34,6 +36,8 @@ export const TILT = { min: 30, max: 90 } as const
 export const ZOOM = { min: 1, max: 5 } as const
 /** The most the picture moves aside for a card, as a share of its width. */
 const ASIDE = 0.12
+/** The most of the picture that is kept free at its foot. */
+const BELOW = 0.5
 
 /** Room kept free around the whole map, as a share of the picture: names and pins stand up over its far edge. */
 const EDGE = { side: 0.02, top: 0.07, bottom: 0.03 } as const
@@ -181,15 +185,15 @@ function shifted(matrix: number[], across: number, down: number) {
 
 const MIDDLE = { x: 50, y: 50 }
 
-/** How far the camera stands to have the whole map in the picture. */
-export function fitDistance(turn: number, tilt: number, aspect: number) {
+/** How far the camera stands to have the whole map in the picture, over what covers its foot. */
+export function fitDistance(turn: number, tilt: number, aspect: number, below = 0) {
   let near = 60
   let far = 1200
   for (let step = 0; step < 22; step++) {
     const middle = (near + far) / 2
     const box = extent(matrixAt(turn, tilt, middle, MIDDLE, aspect))
-    const fits =
-      box.right - box.left <= 1 - 2 * EDGE.side && box.bottom - box.top <= 1 - EDGE.top - EDGE.bottom && box.left > -9
+    const high = 1 - EDGE.top - EDGE.bottom - below
+    const fits = box.right - box.left <= 1 - 2 * EDGE.side && box.bottom - box.top <= high && box.left > -9
     if (fits) far = middle
     else near = middle
   }
@@ -198,7 +202,7 @@ export function fitDistance(turn: number, tilt: number, aspect: number) {
 
 /** The matrix of a view in a picture `aspect` times as wide as it is high. */
 export function cameraOf(view: ReliefView, aspect: number): Matrix {
-  const whole = fitDistance(view.turn, view.tilt, aspect)
+  const whole = fitDistance(view.turn, view.tilt, aspect, view.below)
   // From the whole map to a closer look the aim slides from the middle to the place asked for.
   const near = Math.min(1, Math.max(0, (view.zoom - 1) / 0.35))
   const aim = { x: 50 + (view.x - 50) * near, y: 50 + (view.y - 50) * near }
@@ -206,7 +210,7 @@ export function cameraOf(view: ReliefView, aspect: number): Matrix {
   if (near >= 1) return matrix
   const box = extent(matrixAt(view.turn, view.tilt, whole, MIDDLE, aspect))
   const across = 0.5 - (box.left + box.right) / 2
-  const down = (1 + EDGE.top - EDGE.bottom) / 2 - (box.top + box.bottom) / 2
+  const down = (1 + EDGE.top - EDGE.bottom - view.below) / 2 - (box.top + box.bottom) / 2
   return shifted(matrix, across * (1 - near), down * (1 - near))
 }
 
@@ -221,6 +225,7 @@ export function clampView(view: ReliefView): ReliefView {
     x: within(view.x, half * 0.6, 100 - half * 0.6),
     y: within(view.y, half * 0.6, 100 - half * 0.6),
     aside: within(view.aside, -ASIDE, ASIDE),
+    below: within(view.below, 0, BELOW),
   }
 }
 
@@ -248,6 +253,7 @@ export function between(from: ReliefView, to: ReliefView, share: number): Relief
     x: mix(from.x, to.x),
     y: mix(from.y, to.y),
     aside: mix(from.aside, to.aside),
+    below: mix(from.below, to.below),
   }
 }
 
@@ -257,7 +263,7 @@ export function between(from: ReliefView, to: ReliefView, share: number): Relief
  */
 export function homeView(aspect: number): ReliefView {
   const tilt = Math.min(66, Math.max(43, 43 + (1.75 - aspect) * 30))
-  return { turn: 0, tilt, zoom: 1, x: 50, y: 50, aside: 0 }
+  return { turn: 0, tilt, zoom: 1, x: 50, y: 50, aside: 0, below: 0 }
 }
 
 /**

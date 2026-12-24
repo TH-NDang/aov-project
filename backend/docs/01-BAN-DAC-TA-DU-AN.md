@@ -2760,8 +2760,9 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   `positions`, `path` của chúng không dùng tới vì đường được tìm vòng qua `WALL` và trụ. Có từ hai điểm thì đó là các chỗ người chơi
   chọn: viền nét đứt, thẻ có hàng “Chọn 1 chỗ” ghi phía Caesar hay phía Rồng, và chỗ chưa chọn vẫn hiện bằng nét đứt.
 - Nhịp điệu (`tempo`, tối đa 20 mốc): giây (tăng dần, không trùng), nhãn giai đoạn bắt đầu tại mốc (“Giữa trận”),
-  tối đa 8 điểm chú thích trên bản đồ (có thể trỏ tới vật thể và một vị trí của nó qua `spotKey`) và tối đa 10 đoạn
-  chữ theo thứ tự của game.
+  một câu cần chú ý (`notice`, tối đa 160 ký tự, không bắt buộc), tối đa 8 điểm chú thích trên bản đồ (có thể trỏ tới
+  vật thể và một vị trí của nó qua `spotKey`) và tối đa 10 đoạn chữ. Đoạn bắt đầu bằng tên một vật thể và dấu hai chấm
+  (“Rồng: …”) nói về vật thể đó; Wiki hiện biểu tượng và mở thẻ của nó.
 
 Tham chiếu ổn định: nội dung khác (ghi chú giải đấu, bài viết) trỏ tới một chỗ trên bản đồ bằng mã vật thể, khu vực
 hoặc đường (`rong`, `hang-rong`, `duong-giua`), hoặc `mã.key` cho một vị trí (`tru-ngoai.xanh-giua`). Quái có `patrol` còn

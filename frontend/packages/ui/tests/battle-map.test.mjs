@@ -20,6 +20,7 @@ import {
   picturesOf,
   placeCallouts,
   railAt,
+  railStops,
   railTime,
   resolveRef,
   roundedPath,
@@ -171,11 +172,27 @@ test("an old side lane is the Caesar lane above the middle diagonal and the drag
   assert.equal(heroLaneOf({ glyph: null, positions: [], path: [{ x: 90, y: 95 }] }), "DRAGON")
 })
 
-test("the rail gives the first minutes more room and maps back to the same time", () => {
-  assert.equal(railAt(0, 1200), 0)
-  assert.ok(railAt(300, 1200) > 0.25 && railAt(300, 1200) < 0.5, "early minutes get more than their even share")
-  assert.equal(railAt(5000, 1200), 1)
-  assert.equal(Math.round(railTime(railAt(300, 1200), 1200)), 300)
+const rail = railStops(
+  [0, 120, 240, 900].map((seconds) => ({ seconds, callouts: [], steps: [] })),
+  1050,
+)
+
+test("the marks of the rail stand an even step apart however far apart their times are", () => {
+  const [first, second, third, last] = [0, 120, 240, 900].map((seconds) => railAt(seconds, rail))
+  assert.equal(first, 0)
+  assert.ok(Math.abs(second - (third - second)) < 1e-9)
+  assert.ok(Math.abs(last - third - second) < 1e-9)
+})
+
+test("a time between two marks sits between them and maps back to the same time", () => {
+  assert.ok(railAt(570, rail) > railAt(240, rail) && railAt(570, rail) < railAt(900, rail))
+  for (const seconds of [0, 60, 240, 570, 1000])
+    assert.equal(Math.round(railTime(railAt(seconds, rail), rail)), seconds)
+})
+
+test("a time past the end stays at the end of the rail", () => {
+  assert.equal(railAt(5000, rail), 1)
+  assert.equal(railTime(1, rail), 1050)
 })
 
 test("terrain is drawn by kind and skips shapes that are not yet an outline", () => {

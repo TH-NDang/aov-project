@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { isFolded, pointsOf, runsOf } from "../src/features/modes/map/map-prose.ts"
+import type { MapObject } from "@aov/ui/lib/battle-map"
+import { isFolded, linesOf, pointsOf, runsOf } from "../src/features/modes/map/map-prose.ts"
 
 const strong = (text: string) =>
   runsOf(text)
@@ -55,4 +56,29 @@ test("the first part is open, a long one after it waits folded and a short one d
   assert.equal(isFolded(long, 0), false)
   assert.equal(isFolded(long, 1), true)
   assert.equal(isFolded(pointsOf("Hạ giúp toàn đội nhận vàng."), 1), false)
+})
+
+const dragon = { code: "rong", name: "Rồng" } as MapObject
+const tyrant = {
+  code: "caesar-bao-chua",
+  name: "Caesar bạo chúa",
+  patrol: { seconds: 1200, path: [] },
+} as unknown as MapObject
+
+test("a line of a mark is of the object whose name it begins with", () => {
+  const [first, second] = linesOf([dragon, tyrant], ["Rồng: Cho bùa 90 giây.", "Cổng tím: Nó chui vào đây."])
+  assert.deepEqual(first, { object: dragon, patrol: false, name: "Rồng", said: "Cho bùa 90 giây." })
+  assert.deepEqual(second, { object: null, patrol: false, name: "Cổng tím", said: "Nó chui vào đây." })
+})
+
+test("a line that names the walking boss is of the monster that walks the map", () => {
+  const [line] = linesOf([dragon, tyrant], ["Boss đi tuần: Đi dọc sông."], ["Boss đi tuần", "Boss on patrol"])
+  assert.equal(line?.object, tyrant)
+  assert.equal(line?.patrol, true)
+})
+
+test("the game's own text of several lines stays one line of the mark", () => {
+  const [line, ...others] = linesOf([dragon], ["Xuất hiện lần đầu: Phút thứ 2.\nHạ Rồng được nhận bùa."])
+  assert.equal(others.length, 0)
+  assert.equal(line?.said, "Phút thứ 2. Hạ Rồng được nhận bùa.")
 })

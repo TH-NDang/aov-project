@@ -28,11 +28,13 @@ import { AREAS, LANES, layerGroups, nameOf, SOLDIERS } from "./map-layer-model"
 import { LAYERS_ID, LayersButton, MapLayers } from "./map-layers"
 import { MapReminder } from "./map-parts"
 import { RoleChoice } from "./map-roles"
-import { MapTimeline, MomentText } from "./map-timeline"
+import { MapMoment } from "./map-moment"
+import { MapTimeline } from "./map-timeline"
 import { MapWaves, WAVES_NAME, WavesButton } from "./map-waves"
 import { looksOf, type MapLook } from "./relief/load-relief"
 import type { ReliefView } from "./relief/relief-view"
 import { playedBy, useBattle } from "./use-battle"
+import { useDismiss } from "./use-dismiss"
 import { SAMPLE, useMarchOf } from "./use-march"
 import { useMatchClock } from "./use-match-clock"
 import { usePatrolTime } from "./use-patrol"
@@ -49,10 +51,11 @@ const LOOK_NAMES: Record<MapLook, readonly [string, string]> = {
 
 /** What the card of a role takes beside its place, in pixels: the gap, its point, itself and the edge of the board. */
 const CARD_ROOM = 30 + 8 + 320 + 14
-/** What the words of a mark take from the left of the board, in pixels (map-screen.css). */
-const WORDS_ROOM = 12 + 320 + 24
 /** What a docked card leaves free before the first place it speaks of: the body of a big monster there. */
 const BODY_ROOM = 28
+
+/** What answers a press by itself while the words of a mark lie over the board; one anywhere else closes them. */
+const KEEPS_WORDS = ".wiki-map-stage-board, .wiki-map-timeline, .wiki-map-looks"
 
 /** No role stands over the board. */
 const NO_ROLES: never[] = []
@@ -201,7 +204,8 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   // The time the board shows: that of the open mark, else of the match clock once it has run. A running clock carries on
   // from the mark it has opened by itself.
   const { running, seconds } = matchClock
-  const carried = running && !!moment && momentAt(content.tempo, seconds) === moment
+  const past = running || seconds > (moment?.seconds ?? 0)
+  const carried = past && !!moment && momentAt(content.tempo, seconds) === moment
   const time = moment && !carried ? moment.seconds : seconds > 0 || running ? seconds : null
   const showsAll = everything ?? time == null
   const battle = playedBy(towers, matchClock, time != null, () => {
@@ -274,16 +278,18 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const walks = time != null && walker?.certain
 
   const route = useMemo(() => patrol && wayOf(patrol), [patrol])
-  // The words of a mark that speaks of that monster would cover the gate it leaps through.
-  const gate =
-    !compact && shownMoment && callouts.some(({ ref }) => ref === walker?.ref) ? route?.leaps.at(-1)?.from : null
-  const field = stage?.querySelector(".wiki-map-stage-board")
+  // The words of a mark lie over the foot of a wide board, so the whole map steps up to stand clear above them.
+  const covers = !compact && !!shownMoment
+  const words = useRef<HTMLElement>(null)
   useEffect(() => {
     const [shown, was] = [board.current, board.current?.view()]
-    if (!gate || !was) return
-    shown!.whole(gate, (field?.getBoundingClientRect().left ?? 0) + WORDS_ROOM)
-    return () => shown!.back(was)
-  }, [gate, field])
+    if (!covers || !was) return
+    return () => shown!.settle(was)
+  }, [covers])
+  useEffect(() => {
+    if (covers) board.current?.above(words.current?.offsetHeight ?? 0)
+  }, [covers, shownMoment])
+  useDismiss(covers, KEEPS_WORDS, closeMoment)
   const patrolTime = usePatrolTime(walks ? patrol : null, moment ? null : time, clock)
 
   const calledOut = new Set(callouts.map((callout) => callout.ref))
@@ -301,8 +307,28 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     [grounds, hidden],
   )
   const stretches = useMemo(() => meets.map((each) => contested(each, towers.fallen)), [meets, towers.fallen])
-  const words = shownMoment && <MomentText moment={shownMoment} onClose={compact ? undefined : closeMoment} />
   const closeWaves = () => setWavesOpen(false)
+  /** Reads a mark of the match, or puts its words away. */
+  const openMark = (next: TempoMoment | null) => {
+    if (playing && !chosen && next) return matchClock.seek(next.seconds)
+    // A running clock follows the reader's own match, so reading another mark leaves it alone.
+    if (next && !running) matchClock.seek(next.seconds)
+    if (chosen) close()
+    setWavesOpen(false)
+    if (compact) setLayersOpen(false)
+    update({ at: null, t: next ? String(next.seconds) : null })
+  }
+  const wordsOfMark = shownMoment && (
+    <MapMoment
+      ref={words}
+      content={content}
+      images={images}
+      moment={shownMoment}
+      onStep={openMark}
+      onPick={open}
+      onClose={compact ? undefined : closeMoment}
+    />
+  )
   const list = (
     <MapLayers
       groups={groups}
@@ -357,7 +383,11 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             selected={lane ? lane.code : selected}
             onPick={(ref) => (ref === at || ref === selected ? close() : open(ref))}
             onThing={open}
-            onGround={() => (chosen ? close() : shownMoment && closeMoment())}
+            onGround={() => {
+              if (chosen) close()
+              else if (wavesOpen) closeWaves()
+              else if (shownMoment) closeMoment()
+            }}
             highlightArea={area}
             highlightLane={lane}
             ways={role.ways}
@@ -377,7 +407,6 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             anchor={place && { point: cardAt ?? place, height: 4, ref: anchor }}
             tools={compact && lookSwitch}
           >
-            {words && !compact && <div className="wiki-map-words">{words}</div>}
             {reminder && chosen && (
               <MapReminder
                 moment={reminder}
@@ -391,19 +420,19 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             )}
           </MapBoard>
           <LayersButton open={layers} onOpen={openLayers} />
+          {!compact && wordsOfMark}
         </div>
         {(content.tempo.length > 0 || towers.lanes.length > 0) && (
           <MapTimeline
             content={content}
             images={images}
             end={end}
+            seconds={moment && !carried ? moment.seconds : seconds}
             open={moment}
-            onOpen={(next) => {
-              if (playing && !chosen && next) return matchClock.seek(next.seconds)
-              if (chosen) close()
-              setWavesOpen(false)
-              if (compact) setLayersOpen(false)
-              update({ at: null, t: next ? String(next.seconds) : null })
+            onOpen={openMark}
+            onSeek={(at) => {
+              matchClock.seek(at)
+              if (moment) update({ t: null })
             }}
             matchClock={matchClock}
           >
@@ -418,6 +447,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             )}
           </MapTimeline>
         )}
+        {compact && wordsOfMark}
       </div>
       <MapCard
         open={!!chosen && (!!place || compact)}
@@ -485,19 +515,6 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
       >
         <MapWaves battle={battle} seconds={march.seconds ?? seconds} onClose={compact ? undefined : closeWaves} />
       </MapCard>
-      {compact && (
-        <MapCard
-          open={!!words}
-          onClose={closeMoment}
-          anchor={anchor}
-          stage={stage}
-          title={text("Diễn biến trận", "The match")}
-          labelledBy="wiki-map-moment-title"
-          subject={String(shownMoment?.seconds)}
-        >
-          {words}
-        </MapCard>
-      )}
     </div>
   )
 }

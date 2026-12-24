@@ -106,7 +106,7 @@ export function useReliefCamera(
     },
     [redraw],
   )
-  const home = useCallback(() => fly(homeView(aspect())), [fly])
+  const home = useCallback(() => fly(({ below }) => ({ ...homeView(aspect()), below })), [fly])
   const pick = useCallback(
     (chosen: DragTool) => {
       tool.current = chosen

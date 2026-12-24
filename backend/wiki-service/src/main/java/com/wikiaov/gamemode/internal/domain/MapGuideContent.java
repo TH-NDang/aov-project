@@ -214,12 +214,15 @@ public record MapGuideContent(
      * A mark on the match timeline of the tempo tab.
      *
      * @param phase    the timeline label that starts at this mark, such as mid game; null when the mark opens none
+     * @param notice   what a player should watch for from this time on, in one sentence; null when nothing stands out
      * @param callouts labelled points on the map at this time
-     * @param steps    the game's numbered texts for this time, in order
+     * @param steps    the texts for this time, in order; one that begins with an object's name and a colon speaks of
+     *                 that object
      */
     public record TempoMoment(
             Integer seconds,
             String phase,
+            String notice,
             List<Callout> callouts,
             List<String> steps
     ) {
