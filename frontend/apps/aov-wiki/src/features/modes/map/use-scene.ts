@@ -39,13 +39,13 @@ const lastOf = (times: readonly number[], seconds: number) => times.filter((at) 
 function wordsOf({ lane, ahead, tower }: Meeting, fallen: ReadonlySet<string>): readonly [vi: string, en: string] {
   if (!ahead) return ["Lính gặp nhau", "Minions meet"]
   const [vi, en, theirs, their] =
-    ahead === "BLUE" ? (["Lính xanh", "Blue", "đỏ", "red"] as const) : (["Lính đỏ", "Red", "xanh", "blue"] as const)
-  if (!tower) return [`${vi} tới nhà ${theirs}`, `${en} reaches the ${their} base`]
+    ahead === "BLUE" ? (["xanh", "Blue", "đỏ", "red"] as const) : (["đỏ", "Red", "xanh", "blue"] as const)
+  if (!tower) return [`Lính ${vi} tới nhà ${theirs}`, `${en} reaches the ${their} base`]
   const name = tower.object.name.toLowerCase()
-  if (!fallen.has(tower.ref)) return [`${vi} tới ${name} ${theirs}`, `${en} reaches the ${their} ${name}`]
+  if (!fallen.has(tower.ref)) return [`Lính ${vi} tới ${name}`, `${en} reaches the ${name}`]
   return opened(lane, ahead === "BLUE" ? "RED" : "BLUE", fallen)
-    ? [`${vi} siêu cấp ép tới đây`, `${en} super minions push to here`]
-    : [`${vi} ép tới đây`, `${en} pushes to here`]
+    ? [`Siêu cấp ${vi} ép tới đây`, `${en} super minions push to here`]
+    : [`Lính ${vi} ép tới đây`, `${en} pushes to here`]
 }
 
 /** What stands on the board at the time shown, and the notes over it. */

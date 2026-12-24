@@ -92,3 +92,11 @@ test("a name leaves its corner when a marker comes to it", () => {
   const placed = placeLabels(board, [own, visitor], [label], under)
   assert.ok(!overlaps(boxOf(placed.get("giant"), label), visitor))
 })
+
+test("a name would rather touch a marker than lie under a note", () => {
+  const label = monster("giant", 250, 250)
+  const own = marker(250, 250, 38)
+  const note: Box = { x: 150, y: 270, width: 200, height: 24 }
+  const placed = placeLabels(board, [own, marker(250, 212, 10)], [label], new Map(), [note])
+  assert.ok(!overlaps(boxOf(placed.get("giant"), label), note))
+})

@@ -26,8 +26,8 @@ export type LabelSpec = { id: string; width: number; height: number } & (
 
 /** What one square pixel of a name costs over a marker, over another name and off the board. */
 const OVER_MARKER = 3
-const OVER_NAME = 8
-const OFF_BOARD = 10
+const OVER_NAME = 14
+const OFF_BOARD = 16
 
 /** How much a name on the ground may cost by what it covers before it stays away: a touch at a corner. */
 const GRAZE = 160
@@ -45,15 +45,17 @@ interface Candidate {
 
 /**
  * The top left corner of each name, by id. Names are placed in the given order, each over the markers and the names
- * before it. A name that had a corner in this very view stays there while nothing else has come to it.
+ * before it. A name that had a corner in this very view stays there while nothing else has come to it. `notes` are
+ * words that already lie on the board.
  */
 export function placeLabels(
   board: Box,
   markers: readonly Box[],
   labels: readonly LabelSpec[],
   before: ReadonlyMap<string, Point> = NOWHERE,
+  notes: readonly Box[] = [],
 ): Map<string, Point> {
-  const placed: Box[] = []
+  const placed = [...notes]
   const corners = new Map<string, Point>()
   for (const label of labels) {
     let best: Box | null = null

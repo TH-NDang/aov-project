@@ -256,7 +256,7 @@ export function MapBoard({
       const seen = [...matrix, width, height].join()
       const before = seen === namedIn.current ? names.current : undefined
       namedIn.current = seen
-      const shown = { markers, dimmed, callouts, grounds: worn, raise, figures, bare, before }
+      const shown = { markers, dimmed, callouts, stretches, grounds: worn, raise, figures, bare, before }
       const next = placeNames(field, last.current, shown)
       const same =
         next.size === names.current.size &&

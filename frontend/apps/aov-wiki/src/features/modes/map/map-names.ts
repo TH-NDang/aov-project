@@ -1,4 +1,4 @@
-import type { Category, MapObject, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
+import type { Category, MapObject, MapPoint, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
 import type { Ground } from "@aov/ui/lib/map-grounds"
 import { placeLabels, type Box, type LabelSpec, type Point } from "./map-labels"
 import { overhead, project, type Matrix } from "./relief/relief-view"
@@ -21,6 +21,10 @@ const GROUND_RING = 16
 
 /** How far around a figure without its icon a press still means it, in pixels (.wiki-map-marker::after is wider). */
 const TARGET = 3
+
+/** How far behind a fight its soldiers still come up, and half their height, in map units. */
+const TROOP = 9
+const SHOULDER: Raised = { up: 1.5, head: 0 }
 
 /** From the top of a monster to the middle of its icon, in pixels. */
 const HEAD_GAP = 17
@@ -60,6 +64,7 @@ export function placeNames(
     markers,
     dimmed,
     callouts,
+    stretches,
     grounds,
     raise,
     figures,
@@ -70,6 +75,8 @@ export function placeNames(
     /** Those of the markers drawn faint, which a note may cover. */
     dimmed?: ReadonlySet<string>
     callouts: readonly PlacedCallout[]
+    /** Where soldiers walk to a fight: a note beside it leaves them in sight. */
+    stretches: readonly (readonly MapPoint[])[]
     /** The lanes and areas that wear their name. */
     grounds: readonly Ground[]
     raise: (object: MapObject, spot: Point) => Raised
@@ -156,11 +163,16 @@ export function placeNames(
   })
   const kept = [...faces].flatMap(([ref, { centre, size: side }]) => (dimmed?.has(ref) ? [] : [square(centre, side)]))
   const around = rings.map(({ centre, radius }) => square(centre, radius * 2))
-  const noted = placeLabels(board, [...around, ...kept, ...tools], notes)
-  for (const note of notes) {
-    const corner = noted.get(note.id)
-    if (corner) obstacles.push({ ...corner, width: note.width, height: note.height })
-  }
+  const fights = callouts.filter(({ ref }) => !ref)
+  const troops = stretches
+    .flat()
+    .filter(({ x, y }) => fights.some((fight) => Math.hypot(fight.x - x, fight.y - y) < TROOP))
+    .map(({ x, y }) => square(at(x, y, SHOULDER), GROUND_RING))
+  const noted = placeLabels(board, [...around, ...kept, ...tools, ...troops], notes)
+  const written = notes.flatMap(({ id, width, height }) => {
+    const corner = noted.get(id)
+    return corner ? [{ ...corner, width, height }] : []
+  })
 
   const labels: LabelSpec[] = []
   for (const marker of markers) {
@@ -184,7 +196,7 @@ export function placeNames(
     const [origin, offset] = [origins.get(id), before?.get(id)]
     return origin && offset ? [[id, { x: origin.x + offset.x, y: origin.y + offset.y }] as const] : []
   })
-  const corners = new Map([...noted, ...placeLabels(board, obstacles, labels, new Map(stood))])
+  const corners = new Map([...noted, ...placeLabels(board, obstacles, labels, new Map(stood), written)])
   return new Map(
     [...corners].map(([id, corner]) => {
       const origin = origins.get(id) ?? { x: 0, y: 0 }
