@@ -69,15 +69,19 @@
   }
   .wiki-map-controls {
     display: flex;
+    flex: 0 1 124px;
     margin-left: auto;
   }
   .wiki-map-controls-part {
     display: flex;
+    flex: 1;
     padding: 0;
     background: none;
   }
+  /* The narrowest phones have no room for three full buttons beside the looks: they give a little each. */
   .wiki-map-controls button {
-    width: 40px;
+    flex: 1;
+    width: auto;
     height: 40px;
   }
   .wiki-map-controls [data-zoom] {
