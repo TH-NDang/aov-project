@@ -1,48 +1,53 @@
-/* A tile of the wide links page: its bars stand on the foot of the row, whatever stands over them. */
+/* A tile of the wide links page: its mark, name and day on one line, a bar under them for each page. */
 .wiki-need-tile {
-  display: flex;
+  container: need-tile / inline-size;
   min-width: 0;
-  flex-direction: column;
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
-  padding: 16px;
+  padding: 14px;
   background: var(--aov-surface);
 }
 .wiki-need-tile-head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   color: var(--aov-text-soft);
 }
 .wiki-need-tile h2 {
-  margin-block: 12px auto;
+  margin-right: auto;
   color: var(--aov-text);
   font: var(--wiki-type-section);
 }
 .wiki-need-tile-none {
-  padding-top: 10px;
+  padding-top: 18px;
   color: var(--aov-muted);
   font: var(--wiki-type-meta);
+}
+.wiki-need-tile-links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 10px;
+}
+@container need-tile (min-width: 424px) {
+  .wiki-need-tile-links[data-stores] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .wiki-need-tile-link {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 6px;
-  padding-top: 10px;
   text-decoration: none;
-}
-.wiki-need-tile-name {
-  color: var(--aov-text-soft);
-  font: var(--wiki-type-meta);
 }
 .wiki-need-tile-bar {
   display: flex;
-  min-height: 36px;
+  min-height: 40px;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   border-radius: var(--aov-radius-control);
-  padding: 0 10px 0 12px;
+  padding: 0 12px;
   background: var(--aov-sunken);
   color: var(--aov-muted);
   transition: background-color 160ms;
@@ -50,19 +55,13 @@
 .wiki-need-tile-bar > svg {
   flex: none;
 }
-.wiki-need-tile-bar > b {
-  overflow: hidden;
-  color: var(--aov-text);
-  font: var(--wiki-type-meta);
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wiki-need-tile-bar > small {
-  flex: none;
-  margin-left: auto;
+/* The host is what tells a real page from a copy, so it stays whole and the name takes a second line. */
+.wiki-need-tile-name {
+  min-width: 0;
+  margin-right: auto;
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
+  text-wrap: balance;
 }
 a.wiki-need-tile-link:hover .wiki-need-tile-bar {
   background: var(--aov-raised);

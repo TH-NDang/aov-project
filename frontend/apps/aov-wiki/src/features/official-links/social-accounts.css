@@ -1,4 +1,4 @@
-/* The game's accounts: open cells in the columns of the tiles above, told apart by the marks of their networks. */
+/* The game's accounts: open cells in the columns of the lists below, told apart by the marks of their networks. */
 .wiki-social-accounts {
   margin-top: 32px;
 }
@@ -11,9 +11,10 @@
   color: var(--aov-text);
   font: var(--wiki-type-section);
 }
+/* Three to a row, two where the sidebar leaves too little room for the longest account name. */
 .wiki-social-accounts ul {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(288px, 1fr));
   gap: 12px;
   margin-top: 10px;
 }
@@ -48,18 +49,13 @@
   outline: 2px solid var(--wiki-edge-bright);
 }
 
-@media (min-width: 900px) and (max-width: 1199.98px) {
-  .wiki-social-accounts ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 /* Compact: one button per account, the mark over its name; a button is as tall as the tallest of its row. */
 @media (max-width: 899.98px) {
   .wiki-social-accounts {
     margin-top: 24px;
   }
   .wiki-social-accounts ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
   }
   .wiki-social-account {

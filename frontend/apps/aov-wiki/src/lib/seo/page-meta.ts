@@ -12,7 +12,6 @@ import {
   type SettingsTopic,
 } from "../game-settings/settings-topics.ts"
 import { isWikiLocale, wikiPrefix } from "@aov/ui/lib/wiki-routes"
-import { officialLinksPath } from "../official-links.ts"
 import { entryCard, entryCardPath, SHARE_CARD, type EntryCardSource } from "../share-cards.ts"
 
 export const SITE_NAME = "AOV WiKi"
@@ -125,6 +124,7 @@ export type SectionKey =
   | "ranked"
   | "battlePass"
   | "settings"
+  | "officialLinks"
 
 const pick = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
@@ -262,6 +262,14 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
       "Highlights, hero guides and Shorts from the official Arena of Valor channels.",
     ],
   },
+  officialLinks: {
+    path: "/official-links",
+    name: ["Link chính thức", "Official links"],
+    description: [
+      "Trang chính thức của Liên Quân Mobile ở Việt Nam, Thái Lan, Đài Loan và Indonesia: tải game, nạp quân huy, nhập giftcode, hỗ trợ, tin tức và giải đấu.",
+      "The official pages of Arena of Valor in Vietnam, Thailand, Taiwan and Indonesia: downloads, top-up, gift codes, support, news and esports.",
+    ],
+  },
   ranked: {
     path: "/ranked",
     name: ["Meta tướng", "Hero Meta"],
@@ -361,24 +369,6 @@ export function contactMeta(locale: string): PageMeta {
   }
 }
 
-export function officialLinksMeta(locale: string): PageMeta {
-  const heading = pick(locale, "Link chính thức", "Official links")
-  const path = officialLinksPath()
-  return {
-    title: titled(pick(locale, `${heading} của Liên Quân Mobile`, `Arena of Valor ${heading.toLowerCase()}`)),
-    heading,
-    description: pick(
-      locale,
-      "Trang chính thức của Liên Quân Mobile ở Việt Nam, Thái Lan, Đài Loan và Indonesia: tải game, nạp quân huy, nhập giftcode, hỗ trợ, tin tức và giải đấu.",
-      "The official pages of Arena of Valor in Vietnam, Thailand, Taiwan and Indonesia: downloads, top-up, gift codes, support, news and esports.",
-    ),
-    path,
-    locale,
-    image: defaultImage(locale),
-    breadcrumbs: crumbs(locale, { name: heading, path }),
-  }
-}
-
 /** A page that does not exist must not compete in search results with the section it falls back to. */
 export function notFoundMeta(locale: string, path: string, section?: SectionKey): PageMeta {
   const heading = section
@@ -412,6 +402,7 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "videos") return sectionMeta("videos", locale)
   if (root === "battle-pass") return sectionMeta("battlePass", locale)
   if (root === "ranked") return sectionMeta("ranked", locale)
+  if (root === "official-links") return sectionMeta("officialLinks", locale)
   if (root === "settings") {
     if (tab === SET_SEGMENT) return settingsSetMeta(locale)
     const opened = topicBySegment(tab)
