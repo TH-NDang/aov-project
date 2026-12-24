@@ -589,11 +589,12 @@ Tinh Anh trở lên (ADR-068), và trả lời một câu hỏi trước hết: 
     xúc xắc ở đầu dải rút lại, không bao giờ trùng lần trước. Mốc 20:00 giữ nguyên con đó. Khi hiện tất cả cùng lúc thì vẫn cho thấy mọi khả năng.
   - Thanh thời gian chiếm hết bề ngang còn lại. Trước nó là nút chạy nhỏ cùng tốc độ ("×1"), số giờ nằm ngay dưới nút, ngang hàng
     với giờ của các mốc.
-  - Cuối hàng đó là nút "Tình huống lính" (`map-waves.tsx`), chỉ có hình con lính. Rê chuột vào là mở thẻ ngay trên nút, ở góc dưới
+  - Cuối hàng đó là nút "Tình huống lính" (`map-waves.tsx`), chỉ có hình con lính và chữ "Beta" bên dưới. Rê chuột vào là mở thẻ ngay trên nút, ở góc dưới
     phải; rời chuột khỏi cả nút lẫn thẻ thì thẻ đóng, bấm vào nút hoặc vào thẻ thì thẻ ở lại (`use-hover-open.ts`). Trên điện thoại nút
     có thêm chữ và bấm mới mở ngăn kéo. Thẻ có ba đường lính với từng trụ để phá và dấu chéo ở
     mỗi chỗ lính giao nhau; đường màu xanh tới chỗ lính xanh tới được, phần còn lại màu đỏ. Dấu này và nhãn trên bản đồ đều đọc từ
-    lính đang mô phỏng (`use-fights.ts`). Hai đầu mỗi đường là nút cho phe đó đẩy (bấm lại là thôi), hàng đầu đặt cả ba đường một lượt. Dòng cuối là gợi ý
+    lính đang mô phỏng (`use-fights.ts`). Cạnh tên thẻ có nhãn "Beta" viền nét đứt: rê hoặc bấm vào thì hiện lời báo đây
+    là tính năng thử nghiệm, còn sai sót (chủ dự án yêu cầu 24/12/2026). Hai đầu mỗi đường là nút cho phe đó đẩy (bấm lại là thôi), hàng đầu đặt cả ba đường một lượt. Dòng cuối là gợi ý
     hoặc số lính siêu cấp mỗi đợt; dòng này luôn giữ chỗ nên thẻ không đổi chiều cao. Chữ trong thẻ cỡ 13px. Khi thẻ mở, bấm một trụ
     trên bản đồ là phá hoặc dựng lại trụ đó, không mở thẻ của trụ. Giữ thẻ này lại thì thẻ khác đóng.
   - "Vùng trụ bắn" là một mục của bảng bật tắt, mặc định bật: vòng tròn màu phe quanh trụ đầu tiên còn đứng của mỗi đường

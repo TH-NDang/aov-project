@@ -31,6 +31,9 @@ cùng một góc máy rồi lấy điểm giữa của mép sáng. Đơn vị l�
   không ai thấy thì tối. Lính và ghim của hai phe đều hiện.
 - **Bấm lên bản đồ là cắm một mắt, chưa cần chọn tướng.** Mắt nhìn xa bằng một tướng; gán tướng sau bằng cách bấm vào ghim. Hai tướng
   trùng nhau trong một phe thì đổi chỗ cho nhau. Khi bảng Tầm nhìn đang mở, mọi cú bấm trên bản đồ đều là cắm mắt.
+  Mỗi mắt chỉ có từ một cú bấm vào đúng chỗ của nó: nút "+" trong bảng chỉ chọn phe rồi chờ bấm bản đồ, và bấm đúp vẫn là một mắt.
+  Trước đó nút "+" tự cắm mắt ở chỗ đứng của một vai và bấm đúp trên mô hình 3D cho hai mắt; chủ dự án báo cắm một mắt mà thấy hai
+  (24/12/2026). Chỉ phím Enter còn cắm như vậy, vì người dùng bàn phím không trỏ được vào bản đồ.
 - **Ghim không đứng trong vách đá.** Bấm hay kéo vào vách thì ghim sang chỗ trống gần nhất, vì trong game không ai đứng ở đó được.
 - **Mỗi phe cắm tối đa năm mắt, kèm một ghi chú 280 chữ. Tất cả nằm trong địa chỉ trang** (`?sight=`, `?blue=`, `?red=`, `?note=`).
   Chép liên kết là gửi được cả thế đứng; không cần tài khoản, không thêm bảng dữ liệu, không ai phải duyệt nội dung.
