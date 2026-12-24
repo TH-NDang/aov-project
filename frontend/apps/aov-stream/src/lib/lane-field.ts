@@ -1,6 +1,6 @@
 import type { Lane } from "@aov/community-contracts"
 import { enoughGames, killShare, perGame, perMinute, playerLines, type EndTally } from "./end-stats.ts"
-import type { GameFeed } from "./game-feed.ts"
+import { feedScope, type FeedPeriod, type GameFeed } from "./game-feed.ts"
 import { LEVELS, middleOf, placesOf, type Place } from "./peer-places.ts"
 import { playerLines as laneLines } from "./player-lines.ts"
 import { LANES } from "./tournament-model.ts"
@@ -86,6 +86,13 @@ export function laneFields({ games }: Pick<GameFeed, "games">): LaneField[] {
       .sort((x, y) => y.score.value - x.score.value || y.tally.games - x.tally.games)
     return [{ lane, members, middle: { ...record((axis) => middleOf(values(axis))), score: middleOf(scores) } }]
   })
+}
+
+/** The stages of a competition of several whose players are scored in every lane, each counted alone. */
+export function scoredStages(feed: GameFeed): FeedPeriod[] {
+  const stages = feed.periods.filter(({ patch }) => !patch)
+  if (stages.length < 2) return []
+  return stages.filter(({ key }) => laneFields(feedScope(feed, key).feed).length === LANES.length)
 }
 
 const record = <Value>(of: (axis: PlayerAxis) => Value) =>

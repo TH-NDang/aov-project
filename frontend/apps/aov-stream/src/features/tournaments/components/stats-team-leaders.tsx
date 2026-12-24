@@ -25,7 +25,7 @@ export function TeamLeaders({ data, records }: { data: StatsData; records: TeamR
   const titles: Partial<Record<Figure, string>> = {
     lead: text("Hơn vàng mỗi ván", "Gold ahead per game"),
     kills: text("Hạ gục mỗi ván", "Kills per game"),
-    monsters: text("Rồng và Tà thần giành được", "Dragons and Dark Slayers taken"),
+    towers: text("Phá trụ mỗi ván", "Towers per game"),
   }
   const cards = Object.entries(titles).flatMap(([key, title]) => {
     const figure = key as Figure

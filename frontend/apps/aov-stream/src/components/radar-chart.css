@@ -63,3 +63,36 @@
 .radar-axis:hover > text {
   fill: var(--hub-text);
 }
+.radar-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  list-style: none;
+}
+.radar-key > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.radar-key > li::before {
+  width: 18px;
+  border-top: 2px solid var(--hub-text);
+  content: "";
+}
+.radar-key > li[data-kind="other"]::before {
+  border-top: 2px dashed var(--hub-accent);
+}
+.radar-key > li[data-kind="middle"] {
+  color: var(--hub-muted);
+  font-weight: 500;
+}
+.radar-key > li[data-kind="middle"]::before {
+  border-top: 2px dotted var(--hub-muted);
+}

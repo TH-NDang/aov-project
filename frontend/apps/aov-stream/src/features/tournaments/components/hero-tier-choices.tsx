@@ -3,46 +3,12 @@ import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { gamesText, laneName, periodName } from "../../../lib/feed-words"
+import { laneName } from "../../../lib/feed-words"
 import type { FeedPeriod } from "../../../lib/game-feed"
 import { ChoiceMenu } from "./choice-menu"
 import { ChoiceTrack } from "./choice-track"
+import { PartMenu } from "./part-menu"
 import "./hero-tier-choices.css"
-
-/** The part of the competition whose tiers are shown: all of it, or one of its parts. */
-function PartMenu({
-  periods,
-  value,
-  choose,
-}: {
-  periods: FeedPeriod[]
-  value: string | null
-  choose: (key: string | null) => void
-}) {
-  const { text, languageTag } = useStreamLocale()
-  const whole = text("Cả giải", "Whole event")
-  const chosen = periods.find(({ key }) => key === value)
-  return (
-    <ChoiceMenu
-      title={text("Tính trong", "Counted over")}
-      value={value}
-      choices={[
-        { key: null as string | null, name: whole },
-        ...periods.map((period) => ({
-          key: period.key as string | null,
-          name: periodName(period, text, languageTag),
-          note: gamesText(period.games, text, languageTag),
-        })),
-      ]}
-      onChoose={choose}
-    >
-      <button type="button" className="tn-tier-part">
-        {chosen ? periodName(chosen, text, languageTag) : whole}
-        <StreamIcon name="chevronDown" size={14} />
-      </button>
-    </ChoiceMenu>
-  )
-}
 
 /** The lane whose heroes are shown: marks side by side, or a menu on a phone. */
 function LanePick({
@@ -89,7 +55,7 @@ function LanePick({
       ]}
       onChoose={choose}
     >
-      <button type="button" className="tn-tier-part">
+      <button type="button" className="tn-part-menu">
         {value && <HeroLaneIcon lane={value} size={15} />}
         {value ? laneName(value, text) : all}
         <StreamIcon name="chevronDown" size={14} />

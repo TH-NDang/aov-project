@@ -4,10 +4,12 @@ import { EntityPageLink, EntityPicture } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamName } from "../../../components/team-name"
+import { matchWinner } from "../../../lib/competition-model"
 import { matchesBefore, meetingsBefore, sideBefore, type SideBefore } from "../../../lib/match-before"
 import { competitionMatches, competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
 import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
 import type { FormMark } from "../../../lib/standings-model"
+import { BeforeFigures } from "./before-figures"
 import "./teams-before.css"
 
 type Slot = "a" | "b"
@@ -110,8 +112,8 @@ function Latest({ marks, team, slot }: { marks: FormMark[]; team: MatchSide; slo
 }
 
 /**
- * How the two teams came into the match, facing each other as their lineups do: their records, their meetings and
- * their latest matches, all from what was played before it.
+ * How the two teams came into the match, facing each other as their lineups do: their records, their meetings, how they
+ * stand among the teams of the competition and their latest matches, all from what was played before it.
  */
 export function TeamsBefore({ entry }: { entry: CompetitionMatch }) {
   const { text, languageTag } = useStreamLocale()
@@ -194,6 +196,7 @@ export function TeamsBefore({ entry }: { entry: CompetitionMatch }) {
             </p>
           </div>
         )}
+        {both && <BeforeFigures entry={entry} teams={[a, b]} awaited={matchWinner(entry) == null} />}
         <p className="tn-before-caption">
           <span>{text("Trận gần nhất", "Latest matches")}</span>
         </p>

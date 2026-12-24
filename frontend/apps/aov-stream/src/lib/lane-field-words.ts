@@ -24,7 +24,7 @@ const AXIS_WORDS: Record<PlayerAxis, { name: Words; unit: Words; strong: Words; 
     weak: ["gây ít sát thương", "low damage"],
   },
   involved: {
-    name: ["Tham gia", "Taking part"],
+    name: ["Tham gia", "Involved"],
     unit: ["hạ gục của đội", "of the team's kills"],
     strong: ["góp mặt ở nhiều pha hạ gục", "in on most of the team's kills"],
     weak: ["ít góp mặt ở các pha hạ gục", "in on few of the team's kills"],
@@ -36,7 +36,7 @@ const AXIS_WORDS: Record<PlayerAxis, { name: Words; unit: Words; strong: Words; 
     weak: ["chết nhiều", "many deaths"],
   },
   taken: {
-    name: ["Chịu đòn", "Damage taken"],
+    name: ["Chịu đòn", "Taken"],
     unit: ["mỗi phút", "a minute"],
     strong: ["chịu đòn nhiều", "takes much damage"],
     weak: ["chịu đòn ít", "takes little damage"],

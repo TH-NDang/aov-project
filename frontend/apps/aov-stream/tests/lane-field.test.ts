@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import type { PlayerStats } from "@aov/community-contracts"
-import { laneFields, laneScores, standingOf, standoutAxes } from "../src/lib/lane-field.ts"
+import type { CompetitionStage, PlayerStats } from "@aov/community-contracts"
+import { laneFields, laneScores, scoredStages, standingOf, standoutAxes } from "../src/lib/lane-field.ts"
 import { feedOf, five, type TestGame } from "./fixtures/lineups.ts"
 
 const seats = (team: number) => [1, 2, 3, 4, 5].map((lane) => `t${team}l${lane}`)
@@ -92,4 +92,25 @@ test("a player stands out in the axes of the first fifth of their lane", () => {
     weak: ["deaths"],
   })
   assert.deepEqual(standoutAxes(standingOf(fields, "t4l2")!.member), { strong: [], weak: [] })
+})
+
+test("a stage is looked at alone where its players are scored in every lane", () => {
+  const all = { kills: 2, deaths: 1, assists: 3, damageDealt: 1000, damageTaken: 1000 }
+  const games = season().map((game) => ({
+    ...game,
+    blue: { ...game.blue, stats: five("a").map(() => all) },
+    red: { ...game.red, stats: five("b").map(() => all) },
+  }))
+  const feed = feedOf(games)
+  const stage = (code: string) => ({ key: code, stage: { code } as CompetitionStage, patch: null, games: 9 })
+  const parts = (played: string[], stages: string[]) =>
+    scoredStages({
+      ...feed,
+      games: played.flatMap((code) => feed.games.map((game) => ({ ...game, stage: code }))),
+      periods: stages.map(stage),
+    }).map(({ key }) => key)
+  assert.deepEqual(parts(["SWISS", "PLAYOFFS"], ["SWISS", "PLAYOFFS"]), ["SWISS", "PLAYOFFS"])
+  assert.deepEqual(parts(["SWISS"], ["SWISS", "PLAYOFFS"]), ["SWISS"])
+  // The only stage is the whole competition.
+  assert.deepEqual(parts(["SWISS"], ["SWISS"]), [])
 })

@@ -3,17 +3,25 @@ import { useNavigate } from "react-router"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { clubOrder } from "../../../lib/club-model"
-import { placeText } from "../../../lib/lane-field-words"
 import { betterPlace } from "../../../lib/peer-places"
 import { namesOf } from "../../../lib/question-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { teamRecords } from "../../../lib/team-draft-model"
-import { figureHead, figureName, figureUnit, teamFigure, teamPlaceText, teamTold } from "../../../lib/team-figure-words"
+import {
+  figureHead,
+  figureName,
+  figureUnit,
+  teamFigure,
+  teamPlaceShort,
+  teamPlaceText,
+  teamTold,
+} from "../../../lib/team-figure-words"
 import {
   isCharted,
+  isNeutral,
   TEAM_AXES,
-  TEAM_FIGURES,
   teamField,
+  teamShape,
   teamValue,
   type TeamFigure,
   type TeamMember,
@@ -22,8 +30,8 @@ import { PeerTable, type PeerRow } from "./peer-table"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 
-/** How far out a team stands on each axis of the chart. */
-const shapeOf = ({ places }: TeamMember) => TEAM_AXES.map((axis) => places[axis]?.level ?? null)
+/** The lines of the table: the figures of the chart, then the kills made and given away. */
+const ROWS: TeamFigure[] = ["won", "blue", "red", "lead", "towers", "dragons", "slayers", "kills", "given", "length"]
 
 /**
  * A team set against the others of the competition in the figures read as games ended: its place in each, beside the
@@ -47,16 +55,16 @@ export function ClubField({ data, teamId, versus }: { data: StatsData; teamId: s
     return {
       value: teamFigure(figure, teamValue(of.sums, figure), languageTag),
       told: told(of, figure),
-      place: place && placeText(place, text),
+      place: place && teamPlaceShort(figure, place, text),
     }
   }
-  const rows = TEAM_FIGURES.map((figure): PeerRow => ({
+  const rows = ROWS.map((figure): PeerRow => ({
     key: figure,
     name: figureHead(figure, text),
     unit: figureUnit(figure, text),
     own: cell(member, figure),
     other: peer ? cell(peer, figure) : { value: teamFigure(figure, field.middle[figure], languageTag) },
-    better: betterPlace(member.places[figure], peer?.places[figure] ?? null),
+    better: isNeutral(figure) ? null : betterPlace(member.places[figure], peer?.places[figure] ?? null),
   }))
   return (
     <Section
@@ -69,18 +77,19 @@ export function ClubField({ data, teamId, versus }: { data: StatsData; teamId: s
           return {
             key: axis,
             name: figureName(axis, text),
-            told: place && { label: teamPlaceText(place, text), line: told(member, axis)?.label ?? "" },
+            told: place && { label: teamPlaceText(axis, place, text), line: told(member, axis)?.label ?? "" },
+            quiet: isNeutral(axis),
           }
         })}
-        shape={shapeOf(member)}
-        other={peer && shapeOf(peer)}
+        shape={teamShape(member)}
+        other={peer && teamShape(peer)}
         chart={text(`Biểu đồ của ${names.team(teamId)} so với ${set}`, `Chart of ${names.team(teamId)} against ${set}`)}
         name={names.team(teamId)}
         rows={rows}
         pick={{
           title: text("So với", "Compare with"),
           value: peer?.teamId ?? null,
-          name: peer ? names.team(peer.teamId) : text("Mức giữa", "The middle"),
+          name: peer ? names.team(peer.teamId) : text("Mức giữa", "Middle"),
           choices: [
             { key: null, name: text("Mức giữa các đội", "The middle of the teams"), mark: null },
             ...others.map((item) => {

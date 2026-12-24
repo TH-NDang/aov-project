@@ -22,13 +22,25 @@ const BELOW = 22
 /** Where a name stands against the end of its axis: over the upper ones, under the lower ones, clear of the rim. */
 function namePlace(angle: number) {
   const [x, y] = [Math.cos(angle), Math.sin(angle)]
-  if (Math.abs(x) < 0.01) return { dx: 0, dy: -9, anchor: "middle" } as const
+  if (Math.abs(x) < 0.01) return { dx: 0, dy: y < 0 ? -9 : 18, anchor: "middle" } as const
+  if (Math.abs(y) < 0.01) return { dx: x > 0 ? 8 : -8, dy: 4, anchor: x > 0 ? "start" : "end" } as const
   if (y < 0) return { dx: x > 0 ? -4 : 4, dy: -11, anchor: x > 0 ? "start" : "end" } as const
   return { dx: x > 0 ? 6 : -6, dy: 18, anchor: "middle" } as const
 }
 
+/** Which line of the chart is whose: the shape in view, the one over it, and the ring of the middle. */
+export function RadarKey({ own, other, middle }: { own: string; other: string; middle: string }) {
+  return (
+    <ul className="radar-key">
+      <li data-kind="own">{own}</li>
+      <li data-kind="other">{other}</li>
+      <li data-kind="middle">{middle}</li>
+    </ul>
+  )
+}
+
 /**
- * Five or so figures of one player or team as a shape: each axis runs from the last of those compared, near the middle,
+ * Five to eight figures of one player or team as a shape: each axis runs from the last of those compared, near the middle,
  * to the first of them, at the rim, so the shape tells at a glance where they lead and where they lag. The dashed ring
  * is the middle of the field. `other` is a second shape over it. Pointing at an axis tells its figure.
  */
@@ -65,7 +77,7 @@ export function RadarChart({
     <svg
       className="radar"
       width={width}
-      height={Math.ceil(cy + radius * Math.cos(Math.PI / axes.length) + BELOW)}
+      height={Math.ceil(cy + radius * Math.max(...angles.map(Math.sin)) + BELOW)}
       role="img"
       aria-label={label}
     >

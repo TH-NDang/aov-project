@@ -86,7 +86,7 @@ export function PlayerField({
   const { field, member } = standing
   const nameOf = (id: string) => view.content.players[id]?.nickname || text("Chưa rõ tên", "Name not known")
   const peer = field.members.find((item) => item.playerId === versus && versus !== playerId) ?? null
-  const middle = text("Mức giữa", "The middle")
+  const middle = text("Mức giữa", "Middle")
   // Who the chart sets the player against.
   const set = peer ? nameOf(peer.playerId) : text("mức giữa của đường", "the middle of the lane")
   const score = (of: LaneMember) => ({

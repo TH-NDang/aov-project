@@ -1,17 +1,28 @@
+import { useMemo, useState } from "react"
 import type { Lane } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { RadarChart } from "../../../components/radar-chart"
 import { Explained } from "../../../components/score-per-game"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { gamesText, laneName } from "../../../lib/feed-words"
-import { isScored, laneFields, PLAYER_AXES, shapeOf, type LaneField, type LaneMember } from "../../../lib/lane-field"
+import {
+  isScored,
+  laneFields,
+  PLAYER_AXES,
+  scoredStages,
+  shapeOf,
+  type LaneField,
+  type LaneMember,
+} from "../../../lib/lane-field"
 import { axisName, axisPlaceTold, scoreFigure, scoreRule, scoreTold } from "../../../lib/lane-field-words"
-import { laneLeaders, type PlayerLine } from "../../../lib/player-lines"
+import { laneLeaders, playerLines, type PlayerLine } from "../../../lib/player-lines"
 import { LANES } from "../../../lib/tournament-model"
+import { PartMenu } from "./part-menu"
 import { Faces, PlayerLink, PlayerName, TeamLogo } from "./player-marks"
 import { Section } from "./section"
-import type { StatsData } from "./stats-data"
+import { statsOf, type StatsData } from "./stats-data"
 import "./stats-player-lanes.css"
 
 /** Players each lane shows, the first one large. */
@@ -134,15 +145,29 @@ function LaneColumn({ data, leaders: { lane, field, players } }: { data: StatsDa
   )
 }
 
-/** The first players of each lane side by side, five columns on one plate, which a phone slides sideways. */
-export function PlayerLanes({ data, lanes }: { data: StatsData; lanes: LaneLeaders[] }) {
+/**
+ * The first players of each lane side by side, five columns on one plate, which a phone slides sideways. Where they are
+ * scored, the stages of the competition can be looked at alone, as broadcasts name the best line-up of each.
+ */
+export function PlayerLanes({ data: all, lanes: allLanes }: { data: StatsData; lanes: LaneLeaders[] }) {
   const { text } = useStreamLocale()
-  const scored = lanes.some(({ field }) => field)
+  const compact = usePageLayout() === "compact"
+  const [part, setPart] = useState<string | null>(null)
+  const scored = allLanes.some(({ field }) => field)
+  const stages = useMemo(() => (scored ? scoredStages(all.whole) : []), [scored, all.whole])
+  const { data, lanes } = useMemo(() => {
+    if (!stages.some(({ key }) => key === part)) return { data: all, lanes: allLanes }
+    const data = statsOf(all.whole, part)
+    return { data, lanes: leadersByLane(data, playerLines(data.feed), true) }
+  }, [all, allLanes, stages, part])
+  const order = scored ? text("theo điểm", "by score") : text("theo số ván MVP", "by MVP games")
   return (
     <Section
       title={text("Nổi bật từng vị trí", "Best by lane")}
-      note={scored ? text("theo điểm", "by score") : text("theo số ván MVP", "by MVP games")}
+      // On a phone the menu takes its room; every score is named as one below.
+      note={compact && stages.length > 0 ? undefined : order}
       help={scored ? scoreRule(text) : undefined}
+      control={stages.length > 0 && <PartMenu periods={stages} value={data.period?.key ?? null} choose={setPart} />}
       rank="part"
     >
       <div className="tn-lanes">
