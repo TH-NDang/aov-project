@@ -1452,6 +1452,9 @@ cặp nào cùng ngồi trong một ván.
   [{id,code,nickname,country}], tối đa 5 hồ sơ.
 - Người trùng tên thật thì gửi lại với `?allowSameName=true`. Hồ sơ không có quốc gia không bị kiểm tra.
 - Sửa hồ sơ không kiểm tra; hồ sơ do page cộng đồng tạo cũng không, vì page đã chọn hồ sơ của mình.
+- Trang cá nhân đã công bố trả thêm `historyTeams`: đội đứng sau từng trang đội mà bước sự nghiệp nối tới. Phần lớn trang
+  đội chưa công bố nên `/pages/{id}` của chúng trả 404; Stream mở đội theo địa chỉ trong danh sách tên công khai
+  (`/teams/{id}`), và để chữ thường khi không có đội đó ở giải nào.
 - Script nhập phải tra hồ sơ có sẵn theo tên và quốc gia trước, và coi 409 là "đã có", không thêm hậu tố để tạo mới.
 
 ### Gộp hai hồ sơ của một người
@@ -1515,6 +1518,20 @@ khác nào, nên trận của một đội nằm ở trang này, đội hình �
   những giải có trang trùng.
 - V058 gộp sáu đội người dùng đã duyệt: Talon Esports, MAD Team, Most Outstanding Player, Buriram United Esports, Dewa
   United và Overclock Esports (AWC 2021, RPL 2021 Winter, AIC 2021).
+- Bước sự nghiệp trên trang của tuyển thủ và ban huấn luyện (`community.page`, bản nháp và `history` đã công bố) cũng
+  trỏ tới trang đội. V058 bỏ sót chỗ này, nên các bước đó vẫn dẫn tới trang đã trống. Từ V062, `merge_team` chuyển cả
+  bước sự nghiệp bằng `community.hand_over_careers`, và V062 sửa các bước V058 để lại. Trang giữ lại còn nhận tên ngắn,
+  quốc gia, khu vực và logo mà nó chưa có.
+- Một trang có thể giữ phần của hai đội khác nhau (cùng tên viết tắt, khác quốc gia). Gộp cả trang là sai: hàm
+  `tournament.hand_over_events(events, source, target)` chỉ chuyển phần của những giải được nêu, và cũng báo lỗi nếu hai
+  đội gặp nhau ở các giải đó.
+- V062 gộp thêm 40 đội (44 trang trùng) và sửa năm chỗ gán nhầm, người dùng duyệt ngày 24/12/2026: trang "Yugen Dynasty
+  Esports" là đội Winters; Wolves Esports và WOLF ESPORTS (Việt Nam) có trang riêng, tách khỏi Z9 Gaming (Nhật Bản) và
+  Yuwan Gaming (Trung Quốc); đội hình của EVOS Esports TH ở Road to AWC 2021 rời trang EVOS Indonesia; TT Gaming của AWC
+  2019 là đội Trung Quốc.
+- V062 ghi tên gọi khác và logo cũ của hai đội vừa tạo thành chữ `"[]"` thay vì danh sách rỗng, nên mọi trang có hai đội
+  này trả lỗi 500; V063 sửa cả các bản chụp. Trong `jsonb_build_object`, danh sách rỗng là `jsonb_build_array()`, và test
+  của migration tạo hồ sơ phải đọc lại hồ sơ bằng `TournamentContent`.
 - Script nhập phải tra đội theo tên gọi khác trước khi tạo đội mới.
 
 ## Kênh phát sóng của giải (26/11/2026, mở rộng 15/12/2026)

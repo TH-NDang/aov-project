@@ -107,6 +107,8 @@ export type CommunityProfile = {
   lastActiveOn?: string | null
   /** Tied by its history to the page a picker was opened from. */
   related?: boolean
+  /** The team behind each team page its history relates to, by that page's id; only on a page read alone. */
+  historyTeams?: Record<string, string>
   /** Present while the page is broadcasting. */
   live?: PageLive | null
 }

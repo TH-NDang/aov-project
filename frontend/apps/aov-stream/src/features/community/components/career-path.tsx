@@ -13,7 +13,14 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { TeamName } from "../../../components/team-name"
 import { referenceNamesQuery, referencePreviewQuery } from "../../../lib/reference-api"
-import { medalsOf, teamReference, type CareerStep, type CareerStint, type CareerTeam } from "../model/career-model"
+import {
+  medalsOf,
+  teamPath,
+  teamReference,
+  type CareerStep,
+  type CareerStint,
+  type CareerTeam,
+} from "../model/career-model"
 import { MedalCounts } from "./honour-tally"
 import { SourceLink } from "./source-link"
 import "./career-path.css"
@@ -28,13 +35,12 @@ export function useCareerTeam(team: CareerTeam | null) {
   const preview = useQuery({ ...referencePreviewQuery("TEAM", known?.id ?? ""), enabled: !!known && !team?.content })
   if (!team) return null
   const { logoUrl, logoDarkUrl, shortName } = team.content ?? preview.data ?? {}
-  const path = team.pageId ? `/pages/${team.pageId}` : known?.path
   return {
     name: team.content?.name ?? team.name,
     shortName: shortName ?? known?.shortName,
     logoUrl,
     logoDarkUrl,
-    to: path ?? (team.teamId ? `/teams/${team.teamId}` : null),
+    to: teamPath(team, known),
   }
 }
 
