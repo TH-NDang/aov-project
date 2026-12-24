@@ -1,13 +1,14 @@
 import type { TournamentContent } from "@aov/community-contracts"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 
+/** The site's own tiers with what each stands for (ADR-076), never the tier a source page gives. */
 export const TOURNAMENT_TIERS = {
   UNKNOWN: "Chưa xác định",
-  S: "Hạng S",
-  A: "Hạng A",
-  B: "Hạng B",
-  C: "Hạng C",
-  D: "Hạng D",
+  S: "Hạng S: giải quốc tế",
+  A: "Hạng A: giải đầu khu vực",
+  B: "Hạng B: hạng hai, vòng loại quốc tế",
+  C: "Hạng C: vòng loại giải hạng A",
+  D: "Hạng D: vòng loại khác, giao hữu",
 }
 export const COMPETITION_TYPES = {
   UNKNOWN: "Chưa xác định",

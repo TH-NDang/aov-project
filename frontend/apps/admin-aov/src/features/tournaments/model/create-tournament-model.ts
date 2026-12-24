@@ -36,6 +36,7 @@ function derived(values: CreateValues, typed: ReadonlySet<CreateKey>, now: Date)
     next.year = values.startsOn.slice(0, 4) || yearInName(values.name) || String(now.getFullYear())
   if (!typed.has("status"))
     next.status = statusFromDates({ startsOn: values.startsOn || undefined, endsOn: values.endsOn || undefined }, now)
+  if (!typed.has("tier") && values.competitionType === "SHOWMATCH") next.tier = "D"
   return next
 }
 
@@ -62,13 +63,15 @@ export function changeField(form: CreateForm, key: CreateKey, value: string, now
 
 /**
  * The form with another tournament as its model: the next season's name and what stays the same from season to season,
- * except where the editor already wrote something. Dates, the main event and the sources belong to the old season.
+ * except where the editor already wrote something. Dates, the main event and the sources belong to the old season, and a
+ * tier belongs to the kind of its model: a qualifier modelled on a league keeps its own.
  */
 export function withSource(form: CreateForm, source: TournamentContent, now = new Date()): CreateForm {
+  const sameKind = !form.typed.has("competitionType") || form.values.competitionType === source.competitionType
   const taken: Partial<CreateValues> = {
     name: nextSeasonName(source.name, source.year),
     region: source.region,
-    tier: source.tier ?? "",
+    tier: (sameKind && source.tier) || "",
     competitionType: source.competitionType ?? "",
     venueMode: source.venueMode ?? "",
     logoUrl: source.logoUrl ?? "",
