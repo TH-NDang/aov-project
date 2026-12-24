@@ -595,7 +595,11 @@ locale
 name
 description
 acquisition_note
+translated_from VARCHAR(120) NULL
 ```
+
+`translated_from` (V126) chỉ có khi trang phục chưa từng ra ở thị trường nào dùng ngôn ngữ này nên tên do Wiki tự dịch: nó giữ
+tên trong game đã dùng để dịch (ví dụ `陰影之手` cho "Bàn tay bóng tối"). Null nghĩa là tên của chính game.
 
 Giá/cách sở hữu có cấu trúc nằm ở `hero.hero_shop_price` và `hero.hero_skin_acquisition` bên dưới; không nhét mọi thứ vào `acquisition_note` lâu dài.
 

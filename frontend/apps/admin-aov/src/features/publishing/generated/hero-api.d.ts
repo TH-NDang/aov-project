@@ -1136,6 +1136,7 @@ export interface components {
       name: string
       description?: string | null
       acquisitionNote?: string | null
+      translatedFrom?: string | null
     }
     HeroSkin: {
       skinKey: string

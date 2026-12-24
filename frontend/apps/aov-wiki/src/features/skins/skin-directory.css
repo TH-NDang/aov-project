@@ -370,6 +370,12 @@
   /* Lines filled from the start, so a name that fits in two lines is not cut by evening them out. */
   text-wrap: pretty;
 }
+/* The mark of a name the Wiki translated, at the head of the name's first line. */
+.wiki-skin-card-translated {
+  display: inline;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
 /* The lines of a card's tip card, one under the other: the pass level that gave the skin, its estimated rank. */
 .wiki-skin-card-tip-line {
   display: block;

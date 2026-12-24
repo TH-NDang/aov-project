@@ -220,7 +220,7 @@ public class PublicSkinCatalog {
                         : badgeTexts.getOrDefault(skin.getRarityCode(), List.of()), locale,
                         BadgeText::getLocale);
                 result.add(new Localized(hero, heroName, skin, text == null ? skin.getSkinKey() : text.getName(),
-                        text == null ? null : text.getLocale(), badge));
+                        text == null ? null : text.getTranslatedFrom(), text == null ? null : text.getLocale(), badge));
             }
         }
         return result;
@@ -276,7 +276,7 @@ public class PublicSkinCatalog {
         var inMarkets = markets.today(heroIds);
         return rows.stream().map(row -> new Entry(row.hero().getHeroId(), row.hero().getHeroCode(), row.heroName(),
                 usable(assets, heads.get(row.hero().getBindingsId())), row.skin().getSkinKey(), row.skinName(),
-                row.actualLocale(), row.skin().getRarityCode(), badge(row.badge(), assets),
+                row.translatedFrom(), row.actualLocale(), row.skin().getRarityCode(), badge(row.badge(), assets),
                 usable(assets, row.skin().getPortraitId()), usable(assets, row.skin().getHeadId()),
                 usable(assets, row.skin().getArtId()), row.hero().getVariantId() == null,
                 acquisition(acquisitions.getOrDefault(row.hero().getHeroId(), Map.of())
@@ -349,6 +349,7 @@ public class PublicSkinCatalog {
             String heroName,
             Skin skin,
             String skinName,
+            @Nullable String translatedFrom,
             String actualLocale,
             BadgeText badge
     ) {

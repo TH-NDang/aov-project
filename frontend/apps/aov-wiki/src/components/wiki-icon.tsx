@@ -94,6 +94,10 @@ const PATHS = {
   play: <path d="m8 5 11 7-11 7Z" />,
   external: <path d="M14 4h6v6m0-6-9 9m7 1v6H4V6h6" />,
   arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
+  /** One script beside another: a name put into the reader's language. */
+  translated: (
+    <path d="M3 5.5h10M8 3v2.5m2.8 0C9.9 9.7 7.2 12.6 4 14m1.4-5.6C6.6 11 8.8 13 11.4 14M12 20.5l4.5-10 4.5 10M13.4 17.5h6.2" />
+  ),
   /** An arrow coming down into a tray. */
   download: <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 15v5h16v-5" />,
   /** A wrapped box: a code that gives something in the game. */

@@ -158,7 +158,7 @@ public class HeroSectionPages {
         var value = text.value();
         return new SkinContent(skin.skinKey(), skin.displayOrder(), skin.artAssetId(), skin.rarityCode(),
                 skin.headAssetId(), skin.portraitAssetId(), skin.images(), value.name(), value.description(),
-                value.acquisitionNote(), text.actualLocale(), text.fallbackApplied());
+                value.acquisitionNote(), value.translatedFrom(), text.actualLocale(), text.fallbackApplied());
     }
 
     private static <T> Picked<T> pick(List<T> translations, Function<T, String> localeOf, String requested) {
@@ -289,6 +289,7 @@ public class HeroSectionPages {
             String name,
             @Nullable String description,
             @Nullable String acquisitionNote,
+            @Nullable String translatedFrom,
             String actualLocale,
             boolean fallbackApplied
     ) {

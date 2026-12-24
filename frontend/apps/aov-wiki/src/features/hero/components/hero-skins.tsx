@@ -13,6 +13,7 @@ import type { HeroDetail } from "../../../lib/hero-api"
 import { currentScope } from "../../../lib/hero-forms"
 import { SkinAcquisitionLabel, useSkinAcquisition } from "../../../components/hero-shop"
 import { SkinMarketMark } from "../../../components/skin-markets"
+import { SkinNameMark } from "../../../components/skin-name-mark"
 import { SkinPassReward, useSkinPassReward } from "../../../components/skin-pass-level"
 import { SKIN_RANK_LETTERS, SkinRankPlate } from "@aov/ui/components/skin-tier-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -48,7 +49,10 @@ function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: num
   const guess = place.guessed && place.rank ? SKIN_RANK_LETTERS[place.rank] : null
   return (
     <div className="wiki-hero-skin-caption">
-      <strong aria-live="polite">{skin.name}</strong>
+      <span className="wiki-hero-skin-name">
+        <strong aria-live="polite">{skin.name}</strong>
+        <SkinNameMark skin={skin} />
+      </span>
       {total > 1 && (
         <span className="wiki-hero-skin-count">
           {position}/{total}

@@ -322,6 +322,24 @@ class PublicSkinCatalogTest {
     }
 
     @Test
+    void tellsWhichNameTheWikiTranslatedItselfAndFromWhat() {
+        var hero = candidate("sinestrea", UUID.randomUUID(), null, 1);
+        UUID skinsId = hero.getSkinsId();
+        when(repository.candidates(context.rulesetId(), now)).thenReturn(List.of(hero));
+        when(repository.skins(List.of(skinsId))).thenReturn(List.of(
+                skin(skinsId, "sinestrea-hand-of-shadow-1", 1, null), skin(skinsId, "sinestrea-ninja-1", 2, null)));
+        when(repository.skinTexts(List.of(skinsId))).thenReturn(List.of(
+                new TextValue(skinsId, "sinestrea-hand-of-shadow-1", "vi-VN", "Bàn tay bóng tối", "陰影之手"),
+                text(skinsId, "sinestrea-ninja-1", "vi-VN", "Ninja")));
+        when(media.findAll(anySet())).thenReturn(Map.of());
+
+        var result = catalog.read("VN", "vi-VN", "", null, null, 0, 24);
+
+        assertThat(result.page().items()).extracting(PublicSkinCatalogView.Entry::translatedFrom)
+                .containsExactly("陰影之手", null);
+    }
+
+    @Test
     void searchIndexListsEverySkinSlimByHeroWithItsFirstUsablePicture() {
         var hero = candidate("airi", UUID.randomUUID(), null, 1);
         when(repository.candidates(context.rulesetId(), now)).thenReturn(List.of(hero));
@@ -383,7 +401,7 @@ class PublicSkinCatalogTest {
     }
 
     private SkinText text(UUID id, String key, String locale, String name) {
-        return new TextValue(id, key, locale, name);
+        return new TextValue(id, key, locale, name, null);
     }
 
     private BadgeText badge(String code, String locale, String name) {
@@ -441,7 +459,8 @@ class PublicSkinCatalogTest {
             UUID getSkinsId,
             String getSkinKey,
             String getLocale,
-            String getName
+            String getName,
+            String getTranslatedFrom
     ) implements SkinText {
     }
 

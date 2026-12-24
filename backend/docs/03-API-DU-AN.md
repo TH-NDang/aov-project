@@ -579,7 +579,7 @@ Response có cấu trúc:
 }
 
 Entry = {
-  heroId, heroCode, heroName, heroHead?, skinKey, name, actualLocale?, rarityCode?,
+  heroId, heroCode, heroName, heroHead?, skinKey, name, translatedFrom?, actualLocale?, rarityCode?,
   badge?: {code, name, actualLocale, icon?, group?}, portrait?, head?, art?,
   acquisition?: {method: VOUCHER|EVENT|NOT_OPEN|OTHER|NOT_RELEASED, voucherPrice?},
   release?: {releasedOn, datePrecision: DAY|MONTH|YEAR, sourceUrl?},
@@ -591,6 +591,9 @@ Entry = {
 suy ra từ mốc cửa hàng đã duyệt mới nhất của từng thị trường và ngày ra mắt ở đó. Thị trường không nằm trong danh sách
 nào là chưa ai kiểm tra; không có thị trường nào được ghi thì không có trường này. Danh mục luôn gồm cả trang phục mà
 `region` chưa có, để Wiki gắn nhãn và lọc.
+
+`translatedFrom` là tên trong game mà Wiki đã tự dịch thành `name`, vì trang phục chưa có tên chính thức ở ngôn ngữ đó;
+tên của chính game thì không có trường này. Wiki đặt biểu tượng dịch cạnh tên và ghi chú tên có thể sai, kèm tên gốc.
 
 `badge.group` là mã nhóm của nhãn (`SkinBadgeGroup.code`), null khi nhãn chưa vào nhóm. `groups` liệt kê các nhóm có nhãn
 đang dùng trong toàn bộ danh mục của context (không cắt theo trang hay bộ lọc), tên chọn locale như tên nhãn, thiếu tên
@@ -1311,7 +1314,8 @@ Media icon tham chiếu `MediaAsset.id`.
 PUT /api/wiki/v1/admin/heroes/{heroId}/drafts/{draftId}/skins
 ```
 
-Stable `skinKey`, translation, art asset reference và metadata.
+Stable `skinKey`, translation, art asset reference và metadata. Mỗi bản dịch có thể kèm `translatedFrom` (tối đa 120 ký tự):
+tên gốc trong game khi `name` là do Wiki tự dịch; để trống được lưu thành null.
 
 ---
 
