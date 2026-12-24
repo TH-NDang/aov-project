@@ -144,14 +144,6 @@ export default function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/contact" element={<ContactPage />} />
-            <Route
-              path="/official-links/:market?"
-              element={
-                <Suspense fallback={<WikiHeader />}>
-                  <OnDemandPage file={pages.officialLinks} />
-                </Suspense>
-              }
-            />
             <Route path="/auth/callback" element={<WikiLoginCallback />} />
             <Route
               path="/account"
@@ -183,6 +175,14 @@ export default function App() {
                 element={
                   <Suspense fallback={null}>
                     <OnDemandPage file={pages.videos} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/official-links/:market?"
+                element={
+                  <Suspense fallback={null}>
+                    <OnDemandPage file={pages.officialLinks} />
                   </Suspense>
                 }
               />

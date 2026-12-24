@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type ReactNode } from "react"
+import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react"
 import { Link } from "react-router"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@aov/ui/components/tooltip"
 import { WikiIcon, type WikiIconName } from "./wiki-icon"
@@ -24,6 +24,38 @@ function useIconsOnly() {
     () => window.matchMedia(ICONS_ONLY_QUERY).matches,
     () => false,
   )
+}
+
+/** Room left past the current tile once it is brought into view, more than the edge that fades takes. */
+const CURRENT_MARGIN = 56
+
+/**
+ * Scrolls the sidebar, never the page, to the current section when a page opens with its tile out of sight: a short
+ * window has no room for every group. The names can take more lines once the typeface arrives, so it looks again then.
+ */
+function useCurrentInView(active: WikiSectionKey | undefined, sidebar: boolean) {
+  const nav = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const box = sidebar && nav.current?.parentElement
+    if (!box) return
+    let left = false
+    const bring = () => {
+      const tile = !left && nav.current?.querySelector('[aria-current="page"]')
+      if (!tile) return
+      const frame = box.getBoundingClientRect()
+      const place = tile.getBoundingClientRect()
+      const below = place.bottom + CURRENT_MARGIN - frame.bottom
+      const above = frame.top - (place.top - CURRENT_MARGIN)
+      if (below > 0) box.scrollTop += below
+      else if (above > 0) box.scrollTop -= above
+    }
+    bring()
+    void document.fonts.ready.then(bring)
+    return () => {
+      left = true
+    }
+  }, [active, sidebar])
+  return nav
 }
 
 /** What a tooltip says: the section's name, and under it what the season changed or how many versions it holds. */
@@ -63,6 +95,7 @@ export function LibraryNavigation({
   const sidebar = layout === "sidebar"
   const iconsOnly = useIconsOnly() && sidebar
   const { season, patchCount, marks } = useSeasonMarks()
+  const nav = useCurrentInView(active, sidebar)
 
   const entry = (key: string, to: string, icon: WikiIconName, name: string, current = false) => {
     const mark = marks[key as WikiSectionKey]
@@ -143,6 +176,7 @@ export function LibraryNavigation({
   return (
     <TooltipProvider delayDuration={150}>
       <nav
+        ref={nav}
         className="wiki-library-navigation"
         data-layout={layout}
         aria-label={sidebar ? t("Các mục của Wiki", "Wiki sections") : t("Mục lục", "Contents")}

@@ -12,7 +12,6 @@ import {
   heroRoleLabels,
   homeMeta,
   modeMeta,
-  officialLinksMeta,
   patchMeta,
   plainText,
   sectionMeta,
@@ -426,17 +425,7 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     listed: true,
   })
 
-  const officialLinks = officialLinksMeta(locale)
-  pages.push({
-    path: officialLinks.path,
-    meta: officialLinks,
-    body: page(
-      officialLinks.heading,
-      paragraph(officialLinks.description) + LINK_MARKETS.map(marketLinks).join(""),
-      officialLinks.path,
-    ),
-    listed: true,
-  })
+  pages.push(sectionPage("officialLinks", LINK_MARKETS.map(marketLinks).join("")))
 
   pages.push(
     sectionPage(

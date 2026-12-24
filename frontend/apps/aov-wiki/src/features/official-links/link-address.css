@@ -8,6 +8,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Beside a name it keeps its width: a cut host could pass for another. */
+.wiki-link-address[data-whole] {
+  flex: none;
+}
 .wiki-link-address b {
   color: var(--aov-text);
   font-weight: 600;

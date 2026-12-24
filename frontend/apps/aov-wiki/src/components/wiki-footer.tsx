@@ -33,12 +33,6 @@ export function WikiFooter() {
               <FeedbackDialog variant="link" />
             </li>
             <li>
-              <Link to={href("/official-links")}>
-                <WikiIcon name="globe" size={18} />
-                {text("Link chính thức", "Official links")}
-              </Link>
-            </li>
-            <li>
               <Link to={href("/contact")}>
                 <WikiIcon name="imagePlus" size={18} />
                 {text("Liên hệ & nguồn ảnh", "Contact & image sources")}
