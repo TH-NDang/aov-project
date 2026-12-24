@@ -1,0 +1,132 @@
+/*
+ * The roles over the board (map-roles.tsx): a square plate that floats over the place of its role, a beam down to a ring
+ * on the ground and a glow that rises from it. Blue like everything of the reader's side; the open one is gold and larger, like the light that leads to it.
+ * The plate's size is also in map-names.ts.
+ */
+.wiki-map-role {
+  --tone: var(--blue);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: calc(var(--marker) * 1.2);
+  height: calc(var(--marker) * 1.2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  translate: -50% -50%;
+  transition: opacity 200ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.wiki-map-role::before {
+  content: "";
+  position: absolute;
+  bottom: 50%;
+  left: 8%;
+  width: 84%;
+  height: 210%;
+  background: linear-gradient(to top, var(--tone), transparent);
+  opacity: 0.7;
+  clip-path: polygon(0 100%, 18% 0, 82% 0, 100% 100%);
+  pointer-events: none;
+}
+/* A slightly larger invisible target: the icons of the monsters beside a plate need theirs too. */
+.wiki-map-role::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+}
+.wiki-map-role-plate {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--tone) 38%, #0b1222);
+  box-shadow:
+    0 0 0 1px var(--tone),
+    0 0 14px 1px color-mix(in srgb, var(--tone) 75%, transparent);
+  transition: scale 160ms ease-out;
+}
+/* The mark brings a frame of its own: it is the plate's edge. */
+.wiki-map-role-plate svg {
+  width: 104%;
+  height: 104%;
+}
+.wiki-map-role-beam {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 56%;
+  height: var(--stem, 0);
+  background:
+    linear-gradient(#fff, #fff) center / 1.5px 100% no-repeat,
+    linear-gradient(90deg, transparent, var(--tone), transparent);
+  opacity: 0.7;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.wiki-map-role-beam::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 15px;
+  height: 8px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 55%, transparent);
+  translate: -50% 0;
+}
+.wiki-map-role:hover .wiki-map-role-plate {
+  scale: 1.12;
+}
+.wiki-map-role:is([aria-pressed="true"], [data-glow]) {
+  --tone: #ffb52e;
+  z-index: 3;
+}
+.wiki-map-role:is([aria-pressed="true"], [data-glow]) .wiki-map-role-plate {
+  scale: 1.35;
+  background: radial-gradient(circle, #ffcf5c, #e07a12);
+  box-shadow:
+    0 0 0 1px #ffd97a,
+    0 0 22px 5px color-mix(in srgb, var(--tone) 70%, transparent);
+}
+/*
+ * A place its player may pick or not: a dashed frame and ring instead of the glow of a fixed one. While its role is
+ * open, the place the light does not lead to keeps the dashes, in gold.
+ */
+.wiki-map-role[data-choice]:not([aria-pressed="true"]) .wiki-map-role-plate {
+  outline: 1.5px dashed #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 1px var(--tone);
+}
+.wiki-map-role[data-choice]:not([aria-pressed="true"]) .wiki-map-role-beam::after {
+  border-style: dashed;
+}
+.wiki-map-role[data-other] {
+  --tone: #ffb52e;
+}
+.wiki-map-role[data-choice][data-other]:not([aria-pressed="true"]) .wiki-map-role-plate {
+  outline-color: #ffd97a;
+}
+/* A square on its corner behind the open plate: its points show past the four sides, as in the game. */
+.wiki-map-role:is([aria-pressed="true"], [data-glow]) .wiki-map-role-plate::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  z-index: -1;
+  border: 1.5px solid #ffd97a;
+  rotate: 45deg;
+}
+.wiki-map-role[data-dim]:not(:hover, :focus-visible, [data-glow]) {
+  opacity: 0.2;
+}
+.wiki-map-role:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 6px;
+}

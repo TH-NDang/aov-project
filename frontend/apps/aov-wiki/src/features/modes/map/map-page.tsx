@@ -70,10 +70,7 @@ function MapSkeleton() {
       <div className="wiki-map-skeleton-title" />
       <div className="wiki-map-skeleton-filter" />
       <div className="wiki-map-stage">
-        <div className="wiki-map-stage-board">
-          <div className="wiki-map-skeleton-board" />
-        </div>
-        <div className="wiki-map-skeleton-side" />
+        <div className="wiki-map-stage-board wiki-map-skeleton-board" />
       </div>
     </div>
   )
