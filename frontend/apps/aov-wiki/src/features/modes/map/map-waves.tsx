@@ -23,8 +23,8 @@ interface WavesProps {
 
 /**
  * The soldiers of the shown time under the board: ready situations, who walks in a wave and what comes of the towers that
- * have fallen. Wide screens keep it to one row, since the towers are pressed on the board and the meeting places stand
- * there; phones add every lane as a line with towers large enough for a fingertip.
+ * have fallen. Wide screens keep it to one row, since a tower is broken from its card on the board; phones can open every
+ * lane as a line with towers large enough for a fingertip.
  */
 export function MapWaves({ lines, ...props }: WavesProps & { lines: boolean }) {
   const text = useWikiText()
@@ -50,7 +50,17 @@ export function MapWaves({ lines, ...props }: WavesProps & { lines: boolean }) {
       <p>
         <Outcome {...props} />
       </p>
-      {lines && <LaneLines {...props} />}
+      {lines && (
+        <details>
+          <summary>
+            {text("Phá từng trụ", "Tower by tower")}
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <LaneLines {...props} />
+        </details>
+      )}
     </section>
   )
 }
@@ -192,7 +202,7 @@ function Outcome({ battle: { lanes, fallen }, seconds }: Pick<WavesProps, "battl
   const won = (["BLUE", "RED"] as const)
     .map((side) => ({ side, ...strongest(lanes, side, seconds, fallen) }))
     .filter(({ common, enhanced }) => common + enhanced > 0)
-  if (!won.length) return text("Bấm vào trụ để phá", "Press a tower to break it")
+  if (!won.length) return text("Chưa có lính siêu cấp", "No super minions yet")
   return won.map(({ side, common, enhanced }) => (
     <span key={side}>
       <strong>{side === "BLUE" ? text("Đợt xanh có", "A blue wave has") : text("Đợt đỏ có", "A red wave has")}</strong>{" "}

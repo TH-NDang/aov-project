@@ -15,6 +15,7 @@ import {
   momentAt,
   objectiveIcons,
   objectsIn,
+  patrolForms,
   placeCallouts,
   railAt,
   railTime,
@@ -359,12 +360,12 @@ test("monsters on patrol leave their pits for one place on their way", () => {
   assert.ok(before.every(({ patrol }) => !patrol))
   const [walker, ...others] = standingAt(walking, 1200)
   assert.deepEqual(others, [])
-  assert.deepEqual([walker.ref, walker.certain, walker.spot.x, walker.spot.y], ["caesar-bao-chua", true, 60, 28])
+  assert.deepEqual([walker.ref, walker.certain, walker.spot.x, walker.spot.y], ["caesar-bao-chua.patrol", true, 60, 28])
   assert.deepEqual(standingTimes(walking), [120, 480, 900, 1200])
   const call = { label: "", objectCode: "king-kong", x: 50, y: 50 }
   assert.deepEqual(
     placeCallouts(walking, [call], [walker]).map(({ x, y, ref }) => [x, y, ref]),
-    [[60, 28, "caesar-bao-chua"]],
+    [[60, 28, "caesar-bao-chua.patrol"]],
   )
   assert.deepEqual(alongPath(path, 0.8), { x: 60, y: 20 })
 })
@@ -382,7 +383,7 @@ test("a map that shows everything has the monster on patrol beside the ones in t
     }),
   }
   const all = (seconds, chosen) =>
-    standingAt(walking, seconds, chosen, true).map(({ ref, forms, certain }) => [
+    standingAt(walking, seconds, chosen, { everything: true }).map(({ ref, forms, certain }) => [
       ref,
       forms.map(({ code }) => code),
       certain,
@@ -391,14 +392,14 @@ test("a map that shows everything has the monster on patrol beside the ones in t
   assert.deepEqual(all(null), [
     ["caesar", ["caesar"], true],
     ["rong", ["rong"], true],
-    ["caesar-bao-chua", trio, true],
+    ["caesar-bao-chua.patrol", trio, true],
   ])
-  assert.deepEqual(all(480)[2], ["caesar-bao-chua", trio, false], "it has yet to set out")
+  assert.deepEqual(all(480)[2], ["caesar-bao-chua.patrol", trio, false], "it has yet to set out")
   assert.deepEqual(
     all(1200).map(([ref]) => ref),
-    ["caesar-bao-chua.caesar", "caesar-bao-chua.rong", "caesar-bao-chua"],
+    ["caesar-bao-chua.caesar", "caesar-bao-chua.rong", "caesar-bao-chua.patrol"],
   )
-  assert.deepEqual(all(null, walking.objects.at(-1))[2], ["caesar-bao-chua", ["king-kong"], true])
+  assert.deepEqual(all(null, walking.objects.at(-1))[2], ["caesar-bao-chua.patrol", ["king-kong"], true])
 })
 
 test("a note about a monster in its pit stays there while the same one is shown on patrol ahead of its time", () => {
@@ -420,6 +421,43 @@ test("a note about a monster in its pit stays there while the same one is shown 
     ),
   }
   const call = { label: "", objectCode: "caesar-bao-chua", x: 32, y: 28 }
-  const [note] = placeCallouts(walking, [call], standingAt(walking, 900, null, true))
+  const [note] = placeCallouts(walking, [call], standingAt(walking, 900, null, { everything: true }))
   assert.equal(note.ref, "caesar-bao-chua.caesar")
+})
+
+test("a monster left out of the pits makes room for the next one that comes there", () => {
+  const refs = (without) =>
+    standingAt(pits, null, null, { everything: true, without: new Set(without) }).map(({ ref }) => ref)
+  assert.deepEqual(refs(["caesar"]), ["caesar-bao-chua.caesar", "rong"])
+  assert.deepEqual(refs(["caesar", "caesar-bao-chua"]), ["rong"])
+})
+
+test("a reference names a monster on its way only when it goes on patrol", () => {
+  const patrol = {
+    seconds: 1200,
+    path: [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+    ],
+  }
+  const walking = {
+    ...pits,
+    objects: pits.objects.map((object) => (object.code === "caesar-bao-chua" ? { ...object, patrol } : object)),
+  }
+  assert.equal(resolveRef(walking, "caesar-bao-chua.patrol").patrol, patrol)
+  assert.equal(resolveRef(walking, "caesar-bao-chua.caesar").patrol, null)
+  assert.equal(resolveRef(walking, "caesar.patrol"), null)
+})
+
+test("the forms that go on patrol are the latest a family has by then", () => {
+  const patrol = { seconds: 1200, path: [] }
+  const objects = pits.objects.map((object) => (object.code === "caesar-bao-chua" ? { ...object, patrol } : object))
+  const forms = (code) =>
+    patrolForms(
+      { ...pits, objects },
+      objects.find((object) => object.code === code),
+    ).map(({ code }) => code)
+  assert.ok(forms("caesar-bao-chua").length > 1)
+  assert.deepEqual(forms("king-kong"), forms("caesar-bao-chua"))
+  assert.deepEqual(forms("caesar"), [])
 })

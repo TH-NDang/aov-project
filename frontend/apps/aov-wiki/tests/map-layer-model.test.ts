@@ -1,0 +1,95 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { markers, standingAt, type Category, type MapContent, type MapObject } from "@aov/ui/lib/battle-map"
+import { countLayers, isNamedBy, layerGroups, layerOf, SOLDIERS } from "../src/features/modes/map/map-layer-model.ts"
+
+const object = (code: string, category: Category, over: Partial<MapObject> = {}): MapObject => ({
+  code,
+  name: code,
+  category,
+  tags: [],
+  sections: [],
+  positions: [{ x: 10, y: 10 }],
+  ...over,
+})
+const at = (seconds: number) => ({ firstSpawn: { seconds } })
+const patrol = {
+  seconds: 1200,
+  path: [
+    { x: 0, y: 0 },
+    { x: 100, y: 0 },
+  ],
+}
+const content = {
+  objects: [
+    object("altar", "STRUCTURE", { glyph: "ALTAR", positions: [{ x: 4, y: 96 }] }),
+    object("base", "STRUCTURE", { glyph: "BASE", positions: [{ x: 9, y: 91 }] }),
+    object("inner", "STRUCTURE", { glyph: "TOWER", positions: [{ x: 20, y: 80 }] }),
+    object("outer", "STRUCTURE", { glyph: "TOWER", positions: [{ x: 40, y: 60 }] }),
+    object("melee", "MINION", { positions: [{ x: 50, y: 50 }], ...at(10) }),
+    object("monkey", "MONSTER", { positions: [{ x: 60, y: 20 }], ...at(30) }),
+    object("boss", "EPIC", { positions: [{ key: "pit", x: 30, y: 30 }], patrol, ...at(900) }),
+    object("kong", "EPIC", { family: "boss", positions: [], ...at(900) }),
+    object("dragon", "EPIC", { positions: [{ x: 70, y: 70 }], ...at(120) }),
+    object("heal", "MECHANIC", { positions: [{ x: 80, y: 10 }] }),
+  ],
+  areas: [],
+  lanes: [],
+  tempo: [],
+} as unknown as MapContent
+const every = markers(content, new Set<Category>(["STRUCTURE", "MINION", "MONSTER", "MECHANIC"]))
+const giants = standingAt(content, 1200)
+
+test("the big monsters are listed as the match brings them, the one on patrol last", () => {
+  const [epics] = layerGroups(content)
+  assert.deepEqual(
+    epics!.layers.map(({ key, mark, seconds }) => [key, mark, seconds]),
+    [
+      ["dragon", null, 120],
+      ["boss", "random", 900],
+      ["boss.patrol", "patrol", 1200],
+    ],
+  )
+})
+
+test("soldiers, all towers and the bases are one layer each", () => {
+  const field = layerGroups(content).find(({ key }) => key === "field")
+  assert.deepEqual(
+    field!.layers.map(({ key }) => key),
+    [SOLDIERS, "towers", "bases"],
+  )
+})
+
+test("a map without monsters of the jungle has no group for them", () => {
+  const without = { ...content, objects: content.objects.filter(({ category }) => category !== "MONSTER") }
+  assert.deepEqual(
+    layerGroups(without).map(({ key }) => key),
+    ["epics", "field"],
+  )
+})
+
+test("the small mechanics belong to no layer, so nothing turns them off", () => {
+  assert.equal(layerOf(every.find((marker) => marker.object.code === "heal")!), null)
+})
+
+test("towers are counted together, and an altar is not counted as a base", () => {
+  const counts = countLayers(every)
+  assert.equal(counts.get("towers"), 2)
+  assert.equal(counts.get("bases"), 1)
+})
+
+test("a boss on patrol answers to its own name and not to that of its pit", () => {
+  const walker = giants.find((standing) => standing.patrol)!
+  assert.ok(isNamedBy(walker, "boss.patrol"))
+  assert.ok(!isNamedBy(walker, "boss"))
+  const [inPit] = standingAt(content, 900)
+  assert.ok(isNamedBy(inPit!, "boss"))
+  assert.ok(!isNamedBy(inPit!, "boss.patrol"))
+})
+
+test("a tower is lit by the name of its layer and by its own", () => {
+  const outer = every.find((marker) => marker.object.code === "outer")!
+  assert.ok(isNamedBy(outer, "towers"))
+  assert.ok(isNamedBy(outer, "outer"))
+  assert.ok(!isNamedBy(outer, "inner"))
+})

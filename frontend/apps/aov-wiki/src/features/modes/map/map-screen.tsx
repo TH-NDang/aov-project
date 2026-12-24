@@ -2,25 +2,29 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link, useSearchParams } from "react-router"
 import {
   centre,
-  familyOf,
   momentAt,
   objectsIn,
   resolveRef,
   timelineEnd,
   type MapPoint,
   type Resolved,
+  walkSpot,
   type Standing,
   type TempoMoment,
 } from "@aov/ui/lib/battle-map"
+import { isLaneTower } from "@aov/ui/lib/map-waves"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiShareButton } from "../../../components/wiki-share-button"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { PublicMap } from "../mode-api"
+import { useMediaQuery } from "../../../lib/use-media-query"
 import { MapBoard, type MapBoardHandle } from "./map-board"
 import { MapCard } from "./map-card"
 import { MapCodex } from "./map-codex"
-import { DETAILS_NAME, MapDetails } from "./map-details"
-import { MapFilter, type Shown } from "./map-filter"
+import { MapDetails } from "./map-details"
+import { DETAILS_NAME } from "./map-details-parts"
+import { layerGroups, SOLDIERS } from "./map-layer-model"
+import { LAYERS_ID, LayersButton, MapLayers } from "./map-layers"
 import { MapReminder } from "./map-parts"
 import { MapReader, nameOf } from "./map-reader"
 import { MapTimeline, MomentText } from "./map-timeline"
@@ -28,10 +32,10 @@ import { MapWaves } from "./map-waves"
 import { looksOf, type MapLook } from "./relief/load-relief"
 import { rounded } from "./relief/relief-light"
 import type { ReliefView } from "./relief/relief-view"
-import { useBattle } from "./use-battle"
-import { SAMPLE, useMarchOf } from "./use-march"
+import { playedBy, useBattle } from "./use-battle"
+import { useMarchOf } from "./use-march"
 import { useMatchClock } from "./use-match-clock"
-import { useScene } from "./use-scene"
+import { useScene, type SceneView } from "./use-scene"
 import "./map-screen.css"
 
 /** The names of the looks the board can take. */
@@ -41,18 +45,21 @@ const LOOK_NAMES: Record<MapLook, readonly [string, string]> = {
   flat: ["Bản vẽ", "Drawing"],
 }
 
-/** Where the board looks for a chosen place, a monster on patrol on its way, or null when it stands nowhere. */
-function pointOf(chosen: Resolved, standings: readonly Standing[]): MapPoint | null {
-  if (chosen.kind === "area") return centre(chosen.area.outline)
-  if (chosen.kind === "lane") return chosen.lane.positions[0] ?? chosen.lane.path[0] ?? null
-  const walker = standings.find(({ patrol, object }) => patrol && object === chosen.head)
-  return chosen.spot ?? walker?.spot ?? chosen.head.positions[0] ?? null
+/** Where the board looks for a chosen place, and the marker there when it is a monster out of its pit. */
+function placeOf(chosen: Resolved, standings: readonly Standing[]): { point: MapPoint | null; ref?: string } {
+  if (chosen.kind === "area") return { point: centre(chosen.area.outline) }
+  if (chosen.kind === "lane") return { point: chosen.lane.positions[0] ?? chosen.lane.path[0] ?? null }
+  if (chosen.patrol) return { point: walkSpot(chosen.patrol) }
+  if (chosen.spot) return { point: chosen.spot }
+  const own = standings.filter(({ object }) => object === chosen.head)
+  const stands = own.find(({ patrol }) => !patrol) ?? own[0]
+  return { point: stands?.spot ?? chosen.head.positions[0] ?? null, ref: stands?.ref }
 }
 
 /**
- * The whole map on one page with one scroll: what the board shows, the board over the whole width with the match as a
- * line under it, then every kind of place. A place pressed on the board opens over the board, beside it; an entry of
- * the list opens over the list with a small map, so in both cases the page stays where the reader is.
+ * The whole map on one page with one scroll: the board with the list of what it shows at its side, the match as a line
+ * under both, then every kind of place. A place pressed on the board opens over the board, beside it; an entry of the
+ * codex opens over the codex with a small map, so in both cases the page stays where the reader is.
  */
 export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const { href } = useWikiContext()
@@ -60,13 +67,18 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const compact = usePageLayout() === "compact"
   const [params, setParams] = useSearchParams()
   const { content, images } = map
-  const [showAreas, setShowAreas] = useState(false)
-  const [kind, setKind] = useState<Shown>("ALL")
+  const groups = useMemo(() => layerGroups(content), [content])
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
+  // Beside the board the list is open from the start; where it would lie over the board it waits to be asked for.
+  const beside = useMediaQuery("(min-width: 1200px)")
+  const [layersOpen, setLayersOpen] = useState<boolean | null>(null)
+  const layers = layersOpen ?? beside
+  const soldiers = !hidden.has(SOLDIERS)
   // Until the reader says otherwise, everything shows while no time of the match is, and only what has come after that.
   const [everything, setEverything] = useState<boolean | null>(null)
-  const battle = useBattle(content)
+  const towers = useBattle(content)
   const [reminder, setReminder] = useState<TempoMoment | null>(null)
-  // The object the codex points at, lit on the board.
+  // What a list points at, lit on the board.
   const [glow, setGlow] = useState<string | null>(null)
   // Whether the open place was chosen in the list, so its text opens there and not over the board.
   const [reading, setReading] = useState(false)
@@ -104,9 +116,10 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     update({ tab: null, lane: null, ...(oldLane && !at ? { at: oldLane } : {}) })
   }, [oldLane, oldTab, at, update])
 
+  // With towers down the reader watches the lanes, so the marks of the match only pass by on the line under the board.
+  const playing = soldiers && towers.fallen.size > 0
   const matchClock = useMatchClock(content.tempo, end, (reached) => {
-    // The soldiers stay in view while they walk; the line under the board says which mark they pass.
-    if (kind === "MINION" && !chosen) return
+    if (playing && !chosen) return
     update({ t: String(reached.seconds) })
     // The mark opens by itself; while a place is being read instead, a note on the board says so.
     setReminder(chosen ? reached : null)
@@ -124,13 +137,20 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   // How the reader looked at the map before a place brought it closer.
   const before = useRef<ReliefView | null>(null)
 
+  /** A drawer covers the lower half of a phone, so the board moves up under the header. */
+  const raiseBoard = () => compact && stage?.scrollIntoView({ block: "start", behavior: "smooth" })
   const open = (ref: string) => {
     if (!chosen) opener.current = document.activeElement as HTMLElement | null
     setReading(false)
+    if (!beside) setLayersOpen(false)
     update({ at: ref })
-    if (!compact || !stage) return
-    // The drawer covers the lower half of a phone, so the board moves up under the header.
-    stage.scrollIntoView({ block: "start", behavior: "smooth" })
+    raiseBoard()
+  }
+  const openLayers = (next: boolean) => {
+    setLayersOpen(next)
+    if (!next || !compact) return
+    if (onBoard || moment) update({ at: null, t: null })
+    raiseBoard()
   }
   const close = () => {
     setReading(false)
@@ -150,20 +170,11 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   }
   const closeMoment = () => update({ t: null })
 
-  /** A place lights itself, a lane its road and an open mark the places it speaks of; otherwise the kinds decide. */
+  /** A place lights itself, a lane its road and an open mark the places it speaks of. */
   const lane = onBoard?.kind === "lane" ? onBoard.lane : null
-  const soldier = onBoard?.kind === "object" && onBoard.object.category === "MINION"
-  const view =
-    lane || (!onBoard && !moment && kind === "LANES")
-      ? "lanes"
-      : !onBoard && moment
-        ? "tempo"
-        : kind === "MINION" && (!onBoard || soldier)
-          ? "waves"
-          : "map"
+  const view: SceneView = lane ? "lanes" : !onBoard && moment ? "tempo" : "map"
   const area = onBoard?.kind === "area" ? onBoard.area : null
-  // A later form has no place of its own: the board points at its family's.
-  const selected = onBoard?.kind === "object" && !onBoard.spot ? onBoard.head.code : onBoard ? at : null
+  const opened = onBoard?.kind === "object" ? onBoard : null
   const shownMoment = view === "tempo" ? moment : null
 
   // The time the board shows: that of the open mark, else of the match clock once it has run. A running clock carries on
@@ -172,16 +183,23 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const carried = running && !!moment && momentAt(content.tempo, seconds) === moment
   const time = moment && !carried ? moment.seconds : seconds > 0 || running ? seconds : null
   const showsAll = everything ?? time == null
-  const { standings, callouts, absent, drawn } = useScene({
+  const battle = playedBy(towers, matchClock, time != null)
+  const { standings, callouts, absent, ruins, drawn, counts, crowded } = useScene({
     content,
-    battle,
+    battle: towers,
     view,
     time,
     everything: showsAll,
+    hidden,
     moment: shownMoment,
-    chosen: onBoard?.kind === "object" ? onBoard.object : null,
+    chosen: opened && !opened.patrol ? opened.object : null,
+    patrols: !!opened?.patrol,
+    meets: playing && view === "map" && !onBoard,
   })
-  const place = onBoard ? pointOf(onBoard, standings) : null
+  const stands = onBoard && placeOf(onBoard, standings)
+  const place = stands?.point
+  // A later form has no place of its own: the board points at its family's.
+  const selected = opened && !opened.spot && !opened.patrol ? (stands?.ref ?? opened.head.code) : onBoard ? at : null
   const placeX = place?.x
   const placeY = place?.y
   useEffect(() => {
@@ -192,13 +210,14 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
     board.current?.show({ x: placeX, y: placeY }, spot, compact ? 1.9 : 1.6)
   }, [placeX, placeY, compact])
 
-  const march = useMarchOf(content, battle, time, showsAll, running && (!moment || carried) ? matchClock : null)
+  const clock = running && (!moment || carried) ? matchClock : null
+  const march = useMarchOf(content, towers, time, showsAll, clock, soldiers)
 
   // A monster shows its way while it walks on the board, and when it is open whatever the time.
-  const monster = onBoard?.kind === "object" && onBoard.object.category === "EPIC" ? onBoard.object : null
-  const opened = monster && familyOf(content, monster)[0]?.patrol
+  const monster = opened?.object.category === "EPIC"
+  const its = monster ? opened.head.patrol : null
   const walker = standings.find((standing) => standing.patrol)
-  const patrol = opened ?? walker?.patrol ?? null
+  const patrol = its ?? walker?.patrol ?? null
   const walks = time != null && walker?.certain
 
   const route = useMemo(() => (patrol && patrol.path.length > 1 ? rounded(patrol.path) : null), [patrol])
@@ -207,36 +226,14 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const inArea = area && new Set(objectsIn(content, area).map((found) => found.code))
   const faint = ({ ref, object }: (typeof drawn)[number]) => {
     if (view === "lanes") return true
-    if (view === "waves") return false
     if (view === "tempo") return !calledOut.has(ref)
-    if (inArea) return !inArea.has(object.code)
-    return kind !== "ALL" && object.category !== kind && selected !== ref && selected !== object.code
+    return !!inArea && !inArea.has(object.code)
   }
 
-  /** Brings the board back to its places, when a lane, an area or a mark has lit it another way. */
-  const showPlaces = () => {
-    if (onBoard || moment) update({ at: null, t: null })
-    before.current = null
-  }
-
-  // The soldiers walk as soon as they are looked at, unless the reader has a time of their own on the clock.
-  const [walking, setWalking] = useState(false)
-  const showKind = (next: Shown) => {
-    setKind(next)
-    showPlaces()
-    if (next === "MINION" && !running && !seconds) {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return matchClock.seek(SAMPLE)
-      matchClock.setSpeed(10)
-      matchClock.toggle()
-      setWalking(true)
-    } else if (walking) {
-      if (running) matchClock.toggle()
-      setWalking(false)
-    }
-  }
-
+  const tower = onBoard && at && isLaneTower(towers.lanes, at) ? at : null
+  const fell = !!tower && towers.fallen.has(tower)
   const words = shownMoment && <MomentText moment={shownMoment} onClose={compact ? undefined : closeMoment} />
-  const waves = view === "waves" && (
+  const waves = soldiers && (
     <MapWaves
       lines={compact}
       content={content}
@@ -245,6 +242,9 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
       seconds={march.seconds ?? seconds}
       onPick={open}
     />
+  )
+  const list = (
+    <MapLayers groups={groups} hidden={hidden} onHidden={setHidden} counts={counts} images={images} onHover={setGlow} />
   )
   const lookSwitch = looks.length > 1 && (
     <div className="wiki-map-looks" role="group" aria-label={text("Kiểu bản đồ", "Map style")}>
@@ -263,15 +263,12 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         <WikiShareButton worded />
         {!compact && lookSwitch}
       </header>
-      <MapFilter
-        content={content}
-        images={images}
-        shown={lane ? "LANES" : area || view === "tempo" ? null : kind}
-        onShow={showKind}
-        areas={showAreas}
-        onAreas={setShowAreas}
-      />
-      <div className="wiki-map-stage" ref={setStage} data-waves={view === "waves" || undefined}>
+      <div className="wiki-map-stage" ref={setStage} data-waves={soldiers || undefined}>
+        {!compact && layers && (
+          <aside className="wiki-map-layers-side" id={LAYERS_ID} aria-label={text("Bộ lọc", "Filter")}>
+            {list}
+          </aside>
+        )}
         <div className="wiki-map-stage-board">
           <MapBoard
             ref={board}
@@ -282,23 +279,20 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             markers={drawn}
             standings={standings}
             absent={absent}
+            ruins={ruins}
             march={march}
             selected={lane ? lane.code : selected}
-            onPick={(ref) => {
-              if (view === "waves") return battle.press(ref)
-              return ref === at || ref === selected ? close() : open(ref)
-            }}
+            onPick={(ref) => (ref === at || ref === selected ? close() : open(ref))}
             onGround={() => (onBoard ? close() : shownMoment && closeMoment())}
-            showAreas={showAreas && view === "map"}
             highlightArea={area}
             highlightLane={lane}
             route={view === "lanes" || area ? null : route}
-            faintRoute={!opened && !walks}
+            faintRoute={!its && !walks}
             laneMarks={view === "lanes"}
             callouts={callouts}
             dimmed={new Set(drawn.filter(faint).map((marker) => marker.ref))}
             glow={view === "map" ? glow : null}
-            quiet={kind === "ALL" && view === "map" && !area}
+            quiet={crowded && view === "map" && !area}
             anchor={place && { point: place, height: 4, ref: anchor }}
             onPlan={setPlan}
             tools={compact && lookSwitch}
@@ -316,6 +310,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
               />
             )}
           </MapBoard>
+          <LayersButton open={layers} onOpen={openLayers} />
         </div>
         {content.tempo.length > 0 && (
           <MapTimeline
@@ -323,8 +318,9 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             end={end}
             open={moment}
             onOpen={(next) => {
-              if (view === "waves" && next) return matchClock.seek(next.seconds)
+              if (playing && !onBoard && next) return matchClock.seek(next.seconds)
               if (onBoard) close()
+              if (compact) setLayersOpen(false)
               update({ at: null, t: next ? String(next.seconds) : null })
             }}
             matchClock={matchClock}
@@ -338,9 +334,9 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         open={!!onBoard && (!!place || compact)}
         onClose={close}
         anchor={anchor}
-        clear={onBoard?.kind === "object" && onBoard.object.category === "EPIC" ? 84 : 30}
+        clear={monster ? 84 : 30}
         stage={stage}
-        title={onBoard ? nameOf(onBoard) : ""}
+        title={onBoard ? text(...nameOf(onBoard)) : ""}
         labelledBy={DETAILS_NAME}
         subject={at ?? ""}
       >
@@ -351,9 +347,35 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             chosen={onBoard}
             onPick={(ref) => ref !== at && open(ref)}
             onClose={compact ? undefined : close}
+            action={
+              tower && (
+                <button
+                  type="button"
+                  className="wiki-map-break"
+                  onClick={() => {
+                    close()
+                    battle.press(tower)
+                  }}
+                >
+                  {fell ? text("Dựng lại trụ", "Raise the tower") : text("Phá trụ này", "Break this tower")}
+                </button>
+              )
+            }
           />
         )}
       </MapCard>
+      {compact && (
+        <MapCard
+          open={layers}
+          onClose={() => setLayersOpen(false)}
+          anchor={anchor}
+          stage={stage}
+          title={text("Bộ lọc", "Filter")}
+          subject="layers"
+        >
+          {list}
+        </MapCard>
+      )}
       {compact && (
         <MapCard
           open={!!words}
@@ -381,7 +403,7 @@ export function MapScreen({ code, map }: { code: string; map: PublicMap }) {
         images={images}
         onPick={openFromList}
         onHover={setGlow}
-        chosen={chosen?.kind === "object" ? chosen.object.code : chosen?.kind === "lane" ? chosen.lane.code : null}
+        chosen={chosen?.kind === "object" && !chosen.patrol ? chosen.object.code : at}
       />
     </div>
   )

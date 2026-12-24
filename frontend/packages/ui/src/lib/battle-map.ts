@@ -262,7 +262,24 @@ export function alongPath(path: readonly MapPoint[], share: number): MapPoint {
 /** How far along its way a walking monster is drawn: past the middle of the map and the pits, where nothing else stands. */
 const ON_PATROL = 0.88
 
-/** The monsters of a marker's family on their way, in the forms they have when they set out. */
+/** Where a monster stands on its way. */
+export const walkSpot = ({ path }: MapPatrol): MapSpot => ({ key: null, ...alongPath(path, ON_PATROL) })
+
+/** The key of a reference to a monster on its way, next to the keys of its places: `code.patrol`. */
+export const PATROL = "patrol"
+
+/** The forms a family has when it sets out, of which the game picks one; none when it never does. */
+export function patrolForms(content: MapContent, object: MapObject): MapObject[] {
+  const family = familyOf(content, object)
+  const start = family[0]!.patrol?.seconds
+  if (start == null) return []
+  const from = (form: MapObject) => form.firstSpawn?.seconds ?? 0
+  const out = family.filter((form) => from(form) <= start)
+  const last = Math.max(...out.map(from))
+  return out.filter((form) => from(form) === last)
+}
+
+/** The monsters of a marker's family on their way. */
 function walkerOf(
   content: MapContent,
   marker: Marker,
@@ -270,18 +287,14 @@ function walkerOf(
   seconds: number | null,
   chosen?: MapObject | null,
 ) {
-  const from = (form: MapObject) => form.firstSpawn?.seconds ?? 0
-  const family = familyOf(content, marker.object)
-  const out = family.filter((form) => from(form) <= patrol.seconds)
-  const last = Math.max(...out.map(from))
-  const wanted = family.find((form) => form.code === chosen?.code)
+  const wanted = familyOf(content, marker.object).find((form) => form.code === chosen?.code)
   return {
     ...marker,
     stack: 0,
     stackSize: 1,
-    forms: wanted ? [wanted] : out.filter((form) => from(form) === last),
-    ref: marker.object.code,
-    spot: { key: null, ...alongPath(patrol.path, ON_PATROL) },
+    forms: wanted ? [wanted] : patrolForms(content, marker.object),
+    ref: refOf(marker.object.code, PATROL),
+    spot: walkSpot(patrol),
     certain: seconds == null || seconds >= patrol.seconds,
     patrol,
   }
@@ -291,14 +304,24 @@ function walkerOf(
  * The big monsters of every place at a time of the match: a pit belongs to whichever of its objects came last, in the
  * latest form it has by then, and is empty once that form has gone away or set out on patrol; it then stands once, on
  * its way. Without a time each place shows what comes to it first. A chosen monster takes its places whatever the time
- * is, so a reader looking at a form sees it stand there. With `everything` no place is empty, and the monsters that go
- * on patrol walk at any time.
+ * is, so a reader looking at a form sees it stand there.
  */
 export function standingAt(
   content: MapContent,
   seconds: number | null,
   chosen?: MapObject | null,
-  everything = false,
+  {
+    everything = false,
+    patrols = everything,
+    without,
+  }: {
+    /** Leaves no place empty, whatever has gone away by then. */
+    everything?: boolean
+    /** Has the monsters that go on patrol walk at any time. */
+    patrols?: boolean
+    /** Family heads left out of the places, which then show what else comes to them. */
+    without?: ReadonlySet<string>
+  } = {},
 ): Standing[] {
   const epics = markers(content, new Set<Category>(["EPIC"]))
   const places = new Map<string, Marker[]>()
@@ -310,13 +333,16 @@ export function standingAt(
   for (const marker of epics) {
     const { patrol } = marker.object
     if (!patrol || walkers.has(marker.object)) continue
-    if (everything || (seconds != null && seconds >= patrol.seconds))
+    if (patrols || (seconds != null && seconds >= patrol.seconds))
       walkers.set(marker.object, walkerOf(content, marker, patrol, seconds, chosen))
   }
   const standing = [...places.values()].flatMap((group): Standing[] => {
-    const comers = group.flatMap((marker) =>
-      familyOf(content, marker.object).map((form) => ({ marker, form, from: form.firstSpawn?.seconds ?? 0 })),
-    )
+    const comers = group
+      .filter(({ object }) => !without?.has(object.code))
+      .flatMap((marker) =>
+        familyOf(content, marker.object).map((form) => ({ marker, form, from: form.firstSpawn?.seconds ?? 0 })),
+      )
+    if (!comers.length) return []
     const wanted = comers.find(({ form }) => form.code === chosen?.code)
     const come = comers.filter(({ from }) => seconds != null && from <= seconds)
     const from = come.length ? Math.max(...come.map((comer) => comer.from)) : Math.min(...comers.map((c) => c.from))
@@ -324,7 +350,8 @@ export function standingAt(
     const { marker } = there[0]!
     const gone = (form: MapObject) => seconds != null && form.leaves?.seconds != null && form.leaves.seconds <= seconds
     const forms = there.filter((comer) => comer.marker === marker).map(({ form }) => form)
-    if (!everything && (walkers.has(marker.object) || (!wanted && forms.every(gone)))) return []
+    const left = seconds != null && !!marker.object.patrol && seconds >= marker.object.patrol.seconds
+    if (!everything && (left || (!wanted && forms.every(gone)))) return []
     const certain = forms.length === 1 && (!!wanted || seconds == null || come.length > 0)
     return [{ ...marker, stack: 0, stackSize: 1, forms, certain }]
   })
@@ -342,11 +369,21 @@ export const standingTimes = (content: MapContent) =>
     ),
   ].sort((a, b) => a - b)
 
-/** A reference other content uses for a place: an object, area or lane code, or `code.key` for one place of it. */
+/**
+ * A reference other content uses for a place: an object, area or lane code, or `code.key` for one place of it. A monster
+ * on its way is `code.patrol`.
+ */
 export const refOf = (code: string, key?: string | null) => (key ? `${code}.${key}` : code)
 
 export type Resolved =
-  | { kind: "object"; object: MapObject; head: MapObject; spot: MapSpot | null }
+  | {
+      kind: "object"
+      object: MapObject
+      head: MapObject
+      spot: MapSpot | null
+      /** Set when the reference names the monster on its way and not in its place. */
+      patrol?: MapPatrol | null
+    }
   | { kind: "area"; area: MapArea }
   | { kind: "lane"; lane: MapLane }
 
@@ -358,8 +395,9 @@ export function resolveRef(content: MapContent, ref: string | null | undefined):
   if (object) {
     const head = familyOf(content, object)[0]!
     const spot = key ? (head.positions.find((candidate) => candidate.key === key) ?? null) : null
-    if (key && !spot) return null
-    return { kind: "object", object, head, spot }
+    const patrol = key === PATROL && !spot ? (head.patrol ?? null) : null
+    if (key && !spot && !patrol) return null
+    return { kind: "object", object, head, spot, patrol }
   }
   if (key) return null
   const area = content.areas.find((candidate) => candidate.code === code)

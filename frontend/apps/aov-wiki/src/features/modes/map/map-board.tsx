@@ -3,7 +3,6 @@ import {
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -11,9 +10,8 @@ import {
   type Ref,
 } from "react"
 import type { ModeImage } from "../auto-chess-model"
-import { LaneMark, MapGlyph } from "@aov/ui/components/battle-map-glyph"
+import { LaneMark, MapGlyph, PatrolMark } from "@aov/ui/components/battle-map-glyph"
 import {
-  centre,
   type Category,
   type MapArea,
   type MapContent,
@@ -37,7 +35,8 @@ import type { March } from "./use-battle"
 import { useMarch } from "./use-march"
 import { useStanding } from "./use-standing"
 import { useThinned } from "./use-thinned"
-import { areaLabelId, calloutLabelId, markerLabelId, placeNames, raisedAt } from "./map-names"
+import { isNamedBy, PATROL_BOSS, RANDOM_BOSS } from "./map-layer-model"
+import { calloutLabelId, markerLabelId, placeNames, raisedAt } from "./map-names"
 import "./map-board.css"
 
 /** A marker's icon: the uploaded one when Admin set it, otherwise the Wiki's drawing. */
@@ -61,21 +60,7 @@ export function ObjectIcon({
 /** How far along the fan a marker sits when several share a place, 0 for one alone. */
 const spreadOf = (marker: Marker) => marker.stack - (marker.stackSize - 1) / 2
 
-/** No areas or lanes to keep names off. */
 const NONE: never[] = []
-
-/**
- * Areas whose names the board leaves out: the caves lie under Caesar and the Dragon and the jungles round the giants,
- * whose own names already say where they are. Only the bases and the river keep a name (owner, 29/11/2026).
- */
-const UNNAMED_AREAS = new Set([
-  "hang-caesar",
-  "hang-rong",
-  "rung-xanh-caesar",
-  "rung-xanh-rong",
-  "rung-do-caesar",
-  "rung-do-rong",
-])
 
 /** How high over the ground each kind's marker floats, in percent of the map, so what stands there stays in view. */
 const PIN: Record<Category, number> = { STRUCTURE: 6.4, EPIC: 6.6, MONSTER: 3.6, MINION: 3, MECHANIC: 2.2 }
@@ -123,11 +108,11 @@ export function MapBoard({
   markers,
   standings = NONE,
   absent,
+  ruins,
   march,
   selected,
   onPick,
   onGround,
-  showAreas,
   highlightArea = null,
   highlightLane = null,
   route = null,
@@ -135,7 +120,7 @@ export function MapBoard({
   laneMarks,
   callouts = NONE,
   dimmed,
-  glow,
+  glow = null,
   quiet = false,
   anchor,
   onPlan,
@@ -150,15 +135,15 @@ export function MapBoard({
   markers: Marker[]
   /** The big monsters as they stand at the time shown, for the looks that can draw them. */
   standings?: readonly Standing[]
-  /** The towers that have fallen and the monsters that are still to come, by their places. */
+  /** The places whose figure is off the board: fallen, still to come or turned off by the reader. */
   absent: ReadonlySet<string>
+  /** The fallen towers that leave a ruin. */
+  ruins: ReadonlySet<string>
   march: March
   selected: string | null
   onPick: (ref: string) => void
   /** A press on the ground beside every place. */
   onGround: () => void
-  /** Draws every area's outline and name, as buttons. */
-  showAreas: boolean
   highlightArea?: MapArea | null
   highlightLane?: MapLane | null
   /** The way of a monster that walks the map. */
@@ -171,9 +156,9 @@ export function MapBoard({
   callouts?: PlacedCallout[]
   /** Markers drawn faint, such as those outside a chosen area. */
   dimmed?: ReadonlySet<string>
-  /** An object whose every place is lit, such as the one a list entry under the pointer names. */
+  /** What a list entry under the pointer names, every place of which is lit. */
   glow?: string | null
-  /** Nothing is singled out, so a look with figures lets those speak and shows their icons only on pointing. */
+  /** So much stands here that a look with figures lets those speak and shows their icons only on pointing. */
   quiet?: boolean
   /** The place the reader's card points at, and what takes the element standing there. */
   anchor?: { point: MapPoint; height: number; ref: Ref<HTMLSpanElement> } | null
@@ -197,10 +182,6 @@ export function MapBoard({
   const [turn, setTurn] = useState(0)
 
   const named = markers.filter((marker) => marker.object.category === "EPIC" && marker.stack === 0)
-  const namedAreas = useMemo(
-    () => (showAreas ? content.areas.filter((area) => !UNNAMED_AREAS.has(area.code)) : NONE),
-    [showAreas, content.areas],
-  )
 
   // Over a picture of the ground stand only the figures that were added to it.
   const figures = drawn === "model" || (drawn === "photo" && !!content.relief?.figures?.some(({ assetId }) => assetId))
@@ -254,7 +235,7 @@ export function MapBoard({
     settle.current = () => {
       const field = stage.current
       if (!field || !last.current) return
-      const next = placeNames(field, last.current, { markers, areas: namedAreas, callouts, raise, figures })
+      const next = placeNames(field, last.current, { markers, dimmed, callouts, raise, figures })
       const same =
         next.size === names.current.size &&
         [...next].every(([id, at]) => {
@@ -303,23 +284,18 @@ export function MapBoard({
   }, [look, code, content, redraw])
 
   useStanding(stage, renderer, drawn, standings, redraw)
-  useThinned(renderer, drawn, absent, redraw)
+  useThinned(renderer, drawn, absent, ruins, redraw)
   useMarch(stage, renderer, drawn, march, redraw)
 
-  const lightAreas = showAreas ? content.areas : NONE
   useEffect(() => {
     if (!drawn || !renderer.current || !stage.current) return
     const gold = getComputedStyle(stage.current).getPropertyValue("--aov-accent").trim() || "#e8c977"
     const { margin } = renderer.current
     renderer.current.light(
-      paintLight(
-        { areas: lightAreas, area: highlightArea, lane: highlightLane, route, faintRoute, callouts },
-        margin,
-        gold,
-      ),
+      paintLight({ area: highlightArea, lane: highlightLane, route, faintRoute, callouts }, margin, gold),
     )
     redraw()
-  }, [drawn, lightAreas, highlightArea, highlightLane, route, faintRoute, callouts, redraw])
+  }, [drawn, highlightArea, highlightLane, route, faintRoute, callouts, redraw])
 
   useImperativeHandle(ref, () => ({
     show: (place, at, zoom) =>
@@ -334,9 +310,13 @@ export function MapBoard({
 
   /** What a marker shows: its object in the form it has at the time shown, or null for one of several at random. */
   const faceOf = ({ object, forms = [object] }: Marker) => (forms.length === 1 ? forms[0]! : null)
-  const titleOf = (marker: Marker) =>
-    faceOf(marker)?.name ??
-    ("patrol" in marker ? text("Boss đi tuần", "Boss on patrol") : text("Boss ngẫu nhiên", "Random boss"))
+  const titleOf = (marker: Marker) => faceOf(marker)?.name ?? text(...("patrol" in marker ? PATROL_BOSS : RANDOM_BOSS))
+  /** Whether the figure says it all, so its icon waits for the pointer: always so for the soldiers and the small print. */
+  const isBare = ({ object }: Marker) => {
+    if (!figures || object.category === "EPIC") return false
+    if (object.category === "MINION") return true
+    return isModelled(object) && (quiet || object.category === "MECHANIC")
+  }
   const calledOut = new Set(callouts.map((callout) => callout.ref))
   const flat = look === "flat" || drawn === "flat"
   const above = () => fly((now) => ({ tilt: now.tilt > 80 ? 46 : 90 }))
@@ -355,7 +335,6 @@ export function MapBoard({
           <MapGround
             content={content}
             images={images}
-            showAreas={showAreas}
             highlightArea={highlightArea}
             highlightLane={highlightLane}
             route={route}
@@ -368,21 +347,6 @@ export function MapBoard({
         // A canvas keeps the kind of drawing it was first used for, so each look gets a new one.
         <canvas key={look} ref={canvas} className="wiki-map-relief" data-map-ground="" aria-hidden="true" />
       )}
-
-      {namedAreas.map((area) => (
-        <button
-          type="button"
-          key={area.code}
-          className="wiki-map-area-name"
-          data-label={areaLabelId(area.code)}
-          data-side={area.side ?? undefined}
-          aria-pressed={selected === area.code}
-          onClick={() => onPick(area.code)}
-          {...placed(centre(area.outline))}
-        >
-          {area.name}
-        </button>
-      ))}
 
       {laneMarks &&
         content.lanes.flatMap((lane) =>
@@ -416,12 +380,12 @@ export function MapBoard({
               data-category={object.category}
               data-side={spot.side ?? undefined}
               data-dim={dimmed?.has(marker.ref) || undefined}
-              data-glow={glow === object.code || undefined}
-              data-bare={(figures && quiet && object.category !== "EPIC" && isModelled(object)) || undefined}
+              data-glow={isNamedBy(marker, glow) || undefined}
+              data-bare={isBare(marker) || undefined}
               data-called={calledOut.has(marker.ref) || undefined}
               data-ref={marker.ref}
               data-fallen={(object.category === "STRUCTURE" && absent.has(marker.ref)) || undefined}
-              aria-pressed={selected === marker.ref || selected === object.code}
+              aria-pressed={isNamedBy(marker, selected)}
               aria-label={name}
               style={{ "--spread": spreadOf(marker) } as CSSProperties}
               onClick={() => onPick(marker.ref)}
@@ -429,7 +393,13 @@ export function MapBoard({
             >
               <i className="wiki-map-marker-stem" />
               <span className="wiki-map-marker-face">
-                {face ? <ObjectIcon object={face} images={images} size={16} /> : <MapGlyph glyph="BOSS" size={16} />}
+                {face ? (
+                  <ObjectIcon object={face} images={images} size={16} />
+                ) : "patrol" in marker ? (
+                  <PatrolMark size={16} />
+                ) : (
+                  <MapGlyph glyph="BOSS" size={16} />
+                )}
               </span>
             </button>
           </WikiTip>

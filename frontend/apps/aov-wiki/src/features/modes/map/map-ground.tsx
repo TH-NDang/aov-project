@@ -67,7 +67,6 @@ function Terrain({ content }: { content: MapContent }) {
 export function MapGround({
   content,
   images,
-  showAreas,
   highlightArea,
   highlightLane,
   route,
@@ -77,8 +76,6 @@ export function MapGround({
 }: {
   content: MapContent
   images: Record<string, ModeImage>
-  /** Draws every area's outline. */
-  showAreas?: boolean
   highlightArea?: MapArea | null
   highlightLane?: MapLane | null
   /** The way a monster walks up and down. */
@@ -90,9 +87,9 @@ export function MapGround({
 }) {
   const background = content.backgroundAssetId ? images[content.backgroundAssetId] : undefined
   const lanesLit = laneMarks || !!highlightLane
-  // Traced terrain draws the river and the jungle itself, so areas only show when asked for or chosen.
+  // Traced terrain draws the river and the jungle itself, so an area only shows when it is chosen.
   const terrain = !background && (content.terrain ?? []).length > 0
-  const areas = terrain ? content.areas.filter((area) => showAreas || highlightArea?.code === area.code) : content.areas
+  const areas = terrain ? content.areas.filter((area) => highlightArea?.code === area.code) : content.areas
   return (
     <svg
       className="wiki-map-ground"
@@ -138,7 +135,6 @@ export function MapGround({
           className="wiki-map-area"
           data-kind={area.code === "song" ? "river" : area.side ? "side" : "neutral"}
           data-side={area.side ?? undefined}
-          data-outlined={showAreas || undefined}
           data-lit={highlightArea?.code === area.code || undefined}
           d={pathOf(area.outline, true)}
         />

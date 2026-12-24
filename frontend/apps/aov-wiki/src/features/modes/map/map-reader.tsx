@@ -1,19 +1,26 @@
 import type { ReactNode } from "react"
 import { Dialog, DialogContent, DialogTitle } from "@aov/ui/components/public-overlay"
-import type { MapContent, MapPoint, Resolved } from "@aov/ui/lib/battle-map"
+import { walkSpot, type MapContent, type MapPoint, type Resolved } from "@aov/ui/lib/battle-map"
 import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
 import { MapDetails, pictureOf } from "./map-details"
+import { PATROL_BOSS } from "./map-layer-model"
 import { MiniMap } from "./map-mini"
 import "./map-reader.css"
 
 /** The name of what a reference leads to. */
-export const nameOf = (chosen: Resolved) =>
-  chosen.kind === "object" ? chosen.object.name : chosen.kind === "area" ? chosen.area.name : chosen.lane.name
+export const nameOf = (chosen: Resolved): readonly [vi: string, en: string] => {
+  if (chosen.kind === "object" && chosen.patrol) return PATROL_BOSS
+  const { name } = chosen.kind === "object" ? chosen.object : chosen.kind === "area" ? chosen.area : chosen.lane
+  return [name, name]
+}
 
 /** Where a thing stands on the map: the one spot that was chosen, or every place it has. */
-export const spotsOf = (chosen: Resolved): readonly (MapPoint & { side?: string | null })[] =>
-  chosen.kind === "object" ? (chosen.spot ? [chosen.spot] : chosen.head.positions) : []
+export const spotsOf = (chosen: Resolved): readonly (MapPoint & { side?: string | null })[] => {
+  if (chosen.kind !== "object") return []
+  if (chosen.patrol) return [walkSpot(chosen.patrol)]
+  return chosen.spot ? [chosen.spot] : chosen.head.positions
+}
 
 /**
  * The text of an entry of the list, over the page the reader is on: a dialog on wide screens and a drawer on phones,
@@ -46,7 +53,7 @@ export function MapReader({
       <DialogContent className="wiki-map-reader" aria-describedby={undefined}>
         {chosen && (
           <>
-            <DialogTitle className="sr-only">{nameOf(chosen)}</DialogTitle>
+            <DialogTitle className="sr-only">{text(...nameOf(chosen))}</DialogTitle>
             <MapDetails
               content={content}
               images={images}

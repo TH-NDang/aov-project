@@ -13,21 +13,22 @@ const BEAT = 1000 / 31
 const BLUR = 60
 
 /** A time with soldiers on every lane, for a map that shows everything at once and no time in particular. */
-export const SAMPLE = 65
+const SAMPLE = 65
 
-/** The soldiers of the shown time: by the running clock when it is the one the board follows. */
+/** The soldiers of the shown time, if any are to be seen: by the running clock when it is the one the board follows. */
 export function useMarchOf(
   content: MapContent,
   { lanes, fallen }: Battle,
   time: number | null,
   everything: boolean,
   clock: MatchClock | null,
+  shown: boolean,
 ): March {
   const now = clock?.now
   const speed = clock?.speed
-  const live = useMemo(() => (now && speed ? { now, speed } : null), [now, speed])
+  const live = useMemo(() => (shown && now && speed ? { now, speed } : null), [shown, now, speed])
   // While the clock runs its seconds say nothing here, so its ticks start nothing again.
-  const seconds = live ? null : (time ?? (everything ? SAMPLE : null))
+  const seconds = live || !shown ? null : (time ?? (everything ? SAMPLE : null))
   return useMemo(() => ({ content, lanes, fallen, seconds, live }), [content, lanes, fallen, seconds, live])
 }
 

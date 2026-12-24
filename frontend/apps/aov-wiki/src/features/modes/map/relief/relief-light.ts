@@ -2,7 +2,6 @@ import { alongPath, type MapArea, type MapLane, type MapPoint, type PlacedCallou
 
 /** What the board points at on the ground itself. */
 export interface GroundLight {
-  areas: readonly MapArea[]
   area: MapArea | null
   lane: MapLane | null
   /** The way a monster walks up and down, as `rounded` gives it. */
@@ -49,13 +48,13 @@ const FAINT = 0.4
 
 /**
  * Paints what the board points at as a picture laid over the relief, so a lane or the edge of an area follows the
- * ground up and down: areas as thin outlines, the chosen one filled, the chosen lane as a bright road, a monster's way as
- * a dashed line with an arrow at each end.
+ * ground up and down: the chosen area filled, the chosen lane as a bright road, a monster's way as a dashed line with an
+ * arrow at each end.
  */
 export function paintLight(light: GroundLight, margin: number, gold: string): HTMLCanvasElement | null {
-  const { areas, area, lane, route } = light
+  const { area, lane, route } = light
   const rings = light.callouts.filter((callout) => !callout.ref)
-  if (!areas.length && !area && !lane && !route && !rings.length) return null
+  if (!area && !lane && !route && !rings.length) return null
   const canvas = document.createElement("canvas")
   canvas.width = canvas.height = SIDE
   const paint = canvas.getContext("2d")
@@ -71,14 +70,6 @@ export function paintLight(light: GroundLight, margin: number, gold: string): HT
     if (closed) paint.closePath()
   }
 
-  paint.strokeStyle = "rgb(255 255 255 / 0.5)"
-  paint.lineWidth = 0.35
-  paint.setLineDash([1.4, 1])
-  for (const each of areas) {
-    trace(each.outline, true)
-    paint.stroke()
-  }
-  paint.setLineDash([])
   paint.strokeStyle = gold
   paint.fillStyle = gold
   if (area) {

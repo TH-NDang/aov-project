@@ -5,10 +5,14 @@ import { useWikiText } from "../../../context/wiki-context"
 import type { ModeImage } from "../auto-chess-model"
 import { ObjectIcon } from "./map-board"
 import { KINDS } from "./map-kinds"
+import { PATROL_BOSS } from "./map-layer-model"
 import { LaneRow, PartTitle } from "./map-parts"
 import {
   CATEGORY_NAMES,
   familyOf,
+  PATROL,
+  patrolForms,
+  refOf,
   spawnClock,
   timingText,
   type Category,
@@ -20,9 +24,9 @@ import "./map-codex.css"
 interface EntryProps {
   images: Record<string, ModeImage>
   onPick: (ref: string) => void
-  /** The object under the pointer, so the board can light its places; null when the pointer leaves. */
-  onHover: (code: string | null) => void
-  /** The object being read, marked in its kind. */
+  /** What is under the pointer, so the board can light its places; null when the pointer leaves. */
+  onHover: (ref: string | null) => void
+  /** What is being read, marked in its kind. */
   chosen: string | null
 }
 
@@ -71,6 +75,8 @@ export function MapCodex({ content, ...entry }: EntryProps & { content: MapConte
 /** A button for one object that names it to the board while the pointer or the focus is on it. */
 function Entry({
   object,
+  target = object.code,
+  lights = object.family ?? object.code,
   className,
   onPick,
   onHover,
@@ -79,6 +85,9 @@ function Entry({
   children,
 }: Omit<EntryProps, "images"> & {
   object: MapObject
+  /** What it opens and what the board lights, where that is not the object itself. */
+  target?: string
+  lights?: string
   className: string
   /** What the entry itself does not say, on a card while the pointer rests on it. */
   tip?: { title: string; line?: string | null }
@@ -90,12 +99,12 @@ function Entry({
         type="button"
         className={className}
         aria-label={tip ? object.name : undefined}
-        aria-current={chosen === object.code || undefined}
-        onClick={() => onPick(object.code)}
-        onPointerEnter={(event) => event.pointerType === "mouse" && onHover(object.family ?? object.code)}
+        aria-current={chosen === target || undefined}
+        onClick={() => onPick(target)}
+        onPointerEnter={(event) => event.pointerType === "mouse" && onHover(lights)}
         onPointerLeave={() => onHover(null)}
         // Only for the keyboard: a press with the mouse leaves the focus here, and the board would stay lit.
-        onFocus={(event) => event.target.matches(":focus-visible") && onHover(object.family ?? object.code)}
+        onFocus={(event) => event.target.matches(":focus-visible") && onHover(lights)}
         onBlur={() => onHover(null)}
       >
         {children}
@@ -135,32 +144,35 @@ function Art({ object, images, width }: { object: MapObject; images: Record<stri
 }
 
 /** The words of a picture card, under the picture: the name with the time it first comes. */
-function Caption({ object, line }: { object: MapObject; line?: string | null }) {
-  const first = spawnClock(object.firstSpawn)
+function Caption({ name, first, line }: { name: string; first: string | null; line?: string | null }) {
   return (
     <span className="wiki-map-codex-caption">
-      <strong>{object.name}</strong>
+      <strong>{name}</strong>
       {first && <em>{first}</em>}
       {line && <small>{line}</small>}
     </span>
   )
 }
 
-const bySpawn = (a: MapObject, b: MapObject) =>
-  (a.firstSpawn?.seconds ?? Number.POSITIVE_INFINITY) - (b.firstSpawn?.seconds ?? Number.POSITIVE_INFINITY)
-
-/** Big monsters as picture cards in the order they come, each with the forms it grows into. */
+/** Big monsters as picture cards in the order they come, each with the forms it grows into, and the one on patrol. */
 function EpicCards({ content, objects, ...entry }: EntryProps & { content: MapContent; objects: MapObject[] }) {
-  const cards = objects.filter((object) => !object.family).sort(bySpawn)
+  const cards = objects
+    .filter((object) => !object.family)
+    .flatMap((head) => [
+      { head, patrol: false, at: head.firstSpawn?.seconds ?? Number.POSITIVE_INFINITY },
+      ...(head.patrol ? [{ head, patrol: true, at: head.patrol.seconds }] : []),
+    ])
+    .sort((a, b) => a.at - b.at)
   return (
     <ul className="wiki-map-codex-epics">
-      {cards.map((head) => {
+      {cards.map(({ head, patrol }) => {
+        if (patrol) return <PatrolCard key={PATROL} head={head} forms={patrolForms(content, head)} {...entry} />
         const forms = familyOf(content, head).slice(1)
         return (
           <li key={head.code}>
             <Entry object={head} className="wiki-map-codex-epic" {...entry}>
               <Art object={head} images={entry.images} width={320} />
-              <Caption object={head} line={head.summary} />
+              <Caption name={head.name} first={spawnClock(head.firstSpawn)} line={head.summary} />
             </Entry>
             {forms.length > 0 && (
               <ul className="wiki-map-codex-forms">
@@ -179,6 +191,29 @@ function EpicCards({ content, objects, ...entry }: EntryProps & { content: MapCo
         )
       })}
     </ul>
+  )
+}
+
+/** The monster that walks the map: the pictures of those it is picked from, side by side in one frame. */
+function PatrolCard({ head, forms, ...entry }: EntryProps & { head: MapObject; forms: MapObject[] }) {
+  const text = useWikiText()
+  const target = refOf(head.code, PATROL)
+  return (
+    <li>
+      <Entry object={head} target={target} lights={target} className="wiki-map-codex-epic" {...entry}>
+        <span className="wiki-map-codex-art" data-several="">
+          {forms.map(({ code, pictureAssetId }) => {
+            const picture = pictureAssetId ? entry.images[pictureAssetId] : undefined
+            return picture && <WikiImage key={code} src={picture.url} alt="" frameWidth={320} />
+          })}
+        </span>
+        <Caption
+          name={text(...PATROL_BOSS)}
+          first={spawnClock(head.patrol)}
+          line={text(`Một trong ${forms.length} boss, ngẫu nhiên`, `One of ${forms.length} bosses, at random`)}
+        />
+      </Entry>
+    </li>
   )
 }
 
@@ -263,7 +298,7 @@ function Tiles({ objects, ...entry }: EntryProps & { objects: MapObject[] }) {
         <li key={object.code}>
           <Entry object={object} className="wiki-map-codex-tile" {...entry}>
             <Art object={object} images={entry.images} width={200} />
-            <Caption object={object} />
+            <Caption name={object.name} first={spawnClock(object.firstSpawn)} />
           </Entry>
         </li>
       ))}

@@ -5,6 +5,7 @@ import { comeBy, hasCome } from "../src/lib/map-presence.ts"
 import {
   departures,
   frontOf,
+  isLaneTower,
   lanesLost,
   meetings,
   pressTower,
@@ -106,6 +107,12 @@ test("a lane knows its towers from the front one back to the base", () => {
     mid.towers.RED.map(({ ref }) => ref),
     ["outer.red-mid", "inner.red-mid"],
   )
+})
+
+test("only a tower that guards a lane can be broken", () => {
+  assert.ok(isLaneTower(lanes, "outer.blue-mid"))
+  assert.ok(!isLaneTower(lanes, "outer"))
+  assert.ok(!isLaneTower(lanes, "caesar"))
 })
 
 test("breaking a tower breaks those before it, and raising it raises those behind it", () => {

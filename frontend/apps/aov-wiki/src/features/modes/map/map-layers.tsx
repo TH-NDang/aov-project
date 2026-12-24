@@ -1,0 +1,206 @@
+import { useState, type ReactNode } from "react"
+import { MapGlyph, PatrolMark } from "@aov/ui/components/battle-map-glyph"
+import { clock } from "@aov/ui/lib/battle-map"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { useMediaQuery } from "../../../lib/use-media-query"
+import { useWikiText } from "../../../context/wiki-context"
+import type { ModeImage } from "../auto-chess-model"
+import { ObjectIcon } from "./map-board"
+import { SOLDIERS, type Layer, type LayerGroup } from "./map-layer-model"
+import "./map-layers.css"
+
+/** The group that waits closed where the list would be taller than the board. */
+const LONGEST = "monsters"
+
+/** The panel's own id, for the button that opens it. */
+export const LAYERS_ID = "wiki-map-layers"
+
+/**
+ * What the board shows, as a list to turn on and off: every kind of place in its group, with the icon it wears on the
+ * map and how many of it stand there now. A group is shown or hidden whole by its eye, and folds away by its name.
+ */
+export function MapLayers({
+  groups,
+  hidden,
+  onHidden,
+  counts,
+  images,
+  onHover,
+}: {
+  groups: readonly LayerGroup[]
+  /** The layers turned off, by key. */
+  hidden: ReadonlySet<string>
+  onHidden: (hidden: ReadonlySet<string>) => void
+  /** How many places of each layer the board has at the time it shows; those turned off count too. */
+  counts: ReadonlyMap<string, number>
+  images: Record<string, ModeImage>
+  /** The layer under the pointer, so the board can light its places; null when the pointer leaves. */
+  onHover: (key: string | null) => void
+}) {
+  const text = useWikiText()
+  const compact = usePageLayout() === "compact"
+  const low = useMediaQuery("(max-height: 899.98px)")
+  /** The groups the reader has folded or opened by hand. */
+  const [folded, setFolded] = useState<ReadonlyMap<string, boolean>>(new Map())
+  const every = groups.flatMap(({ layers }) => layers.map(({ key }) => key))
+  const none = every.every((key) => hidden.has(key))
+
+  const show = (keys: readonly string[], on: boolean) => {
+    const next = new Set(hidden)
+    for (const key of keys) {
+      if (on) next.delete(key)
+      else next.add(key)
+    }
+    onHidden(next)
+  }
+
+  return (
+    <div className="wiki-map-layers">
+      {groups.map(({ key, name, layers }) => {
+        const keys = layers.map((layer) => layer.key)
+        const some = keys.some((each) => !hidden.has(each))
+        const shut = folded.get(key) ?? (key === LONGEST && (low || compact))
+        const title = text(...name)
+        return (
+          <section key={key} aria-label={title}>
+            <header>
+              <h3>
+                <button type="button" aria-expanded={!shut} onClick={() => setFolded(new Map(folded).set(key, !shut))}>
+                  {title}
+                  <Mark d="m6 9 6 6 6-6" />
+                </button>
+              </h3>
+              <button
+                type="button"
+                className="wiki-map-layers-eye"
+                aria-pressed={some}
+                aria-label={text(`Hiện ${title} trên bản đồ`, `Show ${title} on the map`)}
+                onClick={() => show(keys, !some)}
+              >
+                <Mark
+                  d={
+                    some
+                      ? "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12ZM12 9.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4"
+                      : "M3 9.5c2 2.8 5 4.7 9 4.7s7-1.9 9-4.7M12 14.2v3.3M6.3 12.7 4.5 15.5M17.7 12.7l1.8 2.8"
+                  }
+                />
+              </button>
+            </header>
+            {!shut && (
+              <ul>
+                {layers.map((layer) => (
+                  <li key={layer.key}>
+                    <Row
+                      layer={layer}
+                      images={images}
+                      count={counts.get(layer.key) ?? 0}
+                      on={!hidden.has(layer.key)}
+                      onToggle={() => show([layer.key], hidden.has(layer.key))}
+                      onHover={onHover}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )
+      })}
+      <button type="button" className="wiki-map-layers-every" onClick={() => show(every, none)}>
+        {none ? text("Chọn hết", "Select all") : text("Bỏ chọn hết", "Clear all")}
+      </button>
+    </div>
+  )
+}
+
+/** One layer: whether it shows, its icon and name, and how many places it has or the time the first one comes. */
+function Row({
+  layer: { key, name, object, mark, seconds },
+  images,
+  count,
+  on,
+  onToggle,
+  onHover,
+}: {
+  layer: Layer
+  images: Record<string, ModeImage>
+  count: number
+  on: boolean
+  onToggle: () => void
+  onHover: (key: string | null) => void
+}) {
+  const text = useWikiText()
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={on}
+      onClick={onToggle}
+      onPointerEnter={(event) => event.pointerType === "mouse" && onHover(key)}
+      onPointerLeave={() => onHover(null)}
+      onFocus={(event) => event.target.matches(":focus-visible") && onHover(key)}
+      onBlur={() => onHover(null)}
+    >
+      <i>
+        <Mark d="m6.5 12.5 3.7 3.7 7.3-8" />
+      </i>
+      {mark === "patrol" ? (
+        <PatrolMark size={22} />
+      ) : mark === "random" ? (
+        <MapGlyph glyph="BOSS" size={22} />
+      ) : (
+        <ObjectIcon object={object} images={images} size={22} />
+      )}
+      <span>{name ? text(...name) : object.name}</span>
+      {/* The soldiers walk on every lane: a number of places says nothing of them. */}
+      {(key !== SOLDIERS || !count) && <em data-later={!count || undefined}>{count || clock(seconds)}</em>}
+    </button>
+  )
+}
+
+/**
+ * The way to the list, at the corner of the board: a button with a name, or on wide screens a tab at the edge of the
+ * open list.
+ */
+export function LayersButton({ open, onOpen }: { open: boolean; onOpen: (open: boolean) => void }) {
+  const text = useWikiText()
+  const wide = usePageLayout() === "wide"
+  const tab = open && wide
+  return (
+    <button
+      type="button"
+      className="wiki-map-layers-open"
+      data-tab={tab || undefined}
+      aria-expanded={open}
+      aria-controls={tab ? LAYERS_ID : undefined}
+      aria-label={tab ? text("Đóng bộ lọc", "Close the filter") : undefined}
+      onClick={() => onOpen(!open)}
+    >
+      {tab ? (
+        <Mark d="m14 6-6 6 6 6" />
+      ) : (
+        <>
+          <Mark d="M12 4 21 8.5 12 13 3 8.5ZM4.5 12.5 12 16.3l7.5-3.8M4.5 16.2 12 20l7.5-3.8" />
+          {text("Bộ lọc", "Filter")}
+        </>
+      )}
+    </button>
+  )
+}
+
+function Mark({ d }: { d: string }): ReactNode {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
+  )
+}

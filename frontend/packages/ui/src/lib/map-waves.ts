@@ -108,6 +108,10 @@ export function waveLanes(content: Pick<MapContent, "lanes" | "objects">): WaveL
     })
 }
 
+/** Whether a reference names a tower of a lane, which can fall. */
+export const isLaneTower = (lanes: readonly WaveLane[], ref: string) =>
+  lanes.some(({ towers }) => SIDES.some((side) => towers[side].some((tower) => tower.ref === ref)))
+
 /**
  * The fallen towers once a reader has pressed one: a standing tower falls with every tower before it, since the game
  * lets nobody past those, and a fallen one stands again with every tower behind it.

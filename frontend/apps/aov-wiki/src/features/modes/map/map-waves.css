@@ -55,6 +55,26 @@
 }
 
 /* ---------- The lanes ---------- */
+.wiki-map-waves summary {
+  font: var(--wiki-type-category);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  color: var(--aov-text);
+  list-style: none;
+  cursor: pointer;
+}
+.wiki-map-waves summary::-webkit-details-marker {
+  display: none;
+}
+.wiki-map-waves summary svg {
+  color: var(--aov-text-soft);
+  transition: rotate 160ms ease-out;
+}
+.wiki-map-waves details[open] summary svg {
+  rotate: 180deg;
+}
 .wiki-map-waves ol {
   display: grid;
   gap: 10px;

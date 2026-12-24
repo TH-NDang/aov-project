@@ -1,0 +1,234 @@
+/*
+ * What the board shows, as a list to turn on and off (map-layers.tsx): groups with an eye, and in each a row per kind of
+ * place. What shows has a filled check and its icon in full, what does not steps back; gold stays with the chosen place.
+ * On wide screens it is a column at the board's left as high as the board, between a phone and a full page it lies over
+ * the board, and on a phone it is a drawer with two columns.
+ */
+.wiki-map-layers {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  color: var(--aov-text);
+}
+.wiki-map-layers section {
+  display: grid;
+}
+.wiki-map-layers button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.wiki-map-layers button:focus-visible,
+.wiki-map-layers-open:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-map-layers header {
+  position: relative;
+}
+.wiki-map-layers h3 {
+  margin: 0;
+}
+.wiki-map-layers h3 button {
+  font: 600 0.875rem/1.25rem var(--wiki-font-reading);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 6px;
+  border-radius: 6px;
+  text-align: left;
+}
+.wiki-map-layers :is(h3 svg, .wiki-map-layers-eye) {
+  color: var(--aov-text-soft);
+}
+.wiki-map-layers h3 svg {
+  transition: rotate 160ms ease-out;
+}
+.wiki-map-layers h3 button[aria-expanded="false"] svg {
+  rotate: -90deg;
+}
+.wiki-map-layers .wiki-map-layers-eye {
+  position: absolute;
+  top: 0;
+  right: 28px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border-radius: 6px;
+}
+.wiki-map-layers .wiki-map-layers-eye[aria-pressed="false"] {
+  color: var(--aov-muted);
+}
+.wiki-map-layers ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- One kind of place ---------- */
+.wiki-map-layers [role="checkbox"] {
+  font: 500 0.8125rem/1.125rem var(--wiki-font-reading);
+  display: grid;
+  grid-template-columns: 16px 22px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 28px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 6px;
+  text-align: left;
+}
+.wiki-map-layers [role="checkbox"] > i {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  border: 1.5px solid var(--aov-muted);
+  border-radius: 50%;
+  color: transparent;
+}
+.wiki-map-layers [role="checkbox"] > i svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.wiki-map-layers [aria-checked="true"] > i {
+  border-color: var(--aov-text-soft);
+  background: var(--aov-text-soft);
+  color: #10151f;
+}
+.wiki-map-layers [role="checkbox"] > img {
+  width: 22px;
+  height: 22px;
+  border-radius: 0;
+  object-fit: contain;
+}
+.wiki-map-layers [role="checkbox"] > svg {
+  color: var(--aov-text-soft);
+}
+.wiki-map-layers em {
+  color: var(--aov-text-soft);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-map-layers em[data-later] {
+  color: var(--aov-muted);
+}
+.wiki-map-layers [aria-checked="false"] :is(span, em) {
+  color: var(--aov-muted);
+}
+.wiki-map-layers [aria-checked="false"] > :is(img, svg) {
+  opacity: 0.45;
+}
+/* Always in reach: it stays at the foot of the list, over what scrolls past. */
+.wiki-map-layers .wiki-map-layers-every {
+  font: var(--wiki-type-category);
+  position: sticky;
+  bottom: 0;
+  min-height: 34px;
+  margin-top: 4px;
+  border-radius: 6px;
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
+}
+@media (hover: hover) {
+  .wiki-map-layers :is(h3 button, .wiki-map-layers-eye, [role="checkbox"]):hover {
+    background: var(--aov-raised);
+  }
+  .wiki-map-layers .wiki-map-layers-every:hover {
+    color: var(--aov-text);
+  }
+}
+
+/* ---------- The way to it, at the board's top left corner ---------- */
+.wiki-map-layers-open {
+  font: var(--wiki-type-category);
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(13 17 24 / 0.78);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-map-layers-open:hover {
+  background: var(--aov-raised);
+}
+.wiki-map-layers-open[data-tab] {
+  left: 0;
+  padding: 0 4px;
+  border-radius: 0 8px 8px 0;
+}
+
+/* ---------- Where it stands ---------- */
+.wiki-map-layers-side {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  width: var(--layers-width);
+  height: var(--board-height);
+  padding: 8px;
+  border-right: 1px solid var(--aov-line);
+  background: #10151f;
+  scrollbar-width: thin;
+}
+/* Not enough width for both side by side: the list lies over the board until it is closed or a place is opened. */
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .wiki-map-layers-side {
+    position: absolute;
+    z-index: 6;
+    top: 0;
+    left: 0;
+    box-shadow: 12px 0 32px rgb(0 0 0 / 0.45);
+  }
+  .wiki-map-layers-open[data-tab] {
+    left: var(--layers-width);
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-map-layers {
+    gap: 6px;
+  }
+  .wiki-map-layers ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+  .wiki-map-layers h3 button {
+    min-height: 40px;
+    padding-inline: 0;
+  }
+  .wiki-map-layers .wiki-map-layers-eye {
+    width: 44px;
+    height: 40px;
+  }
+  .wiki-map-layers [role="checkbox"] {
+    min-height: 44px;
+    padding-inline: 0;
+  }
+  .wiki-map-layers .wiki-map-layers-every {
+    position: static;
+    min-height: 44px;
+  }
+}
+@media (max-width: 359.98px) {
+  .wiki-map-layers ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-map-layers h3 svg {
+    transition: none;
+  }
+}

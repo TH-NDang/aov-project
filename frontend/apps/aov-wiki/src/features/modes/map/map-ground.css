@@ -70,7 +70,7 @@
   stop-color: var(--rock-dark);
 }
 
-/* Areas are only outlined when the reader shows them and lit when one is chosen; a map without terrain draws its river. */
+/* An area is only lit when it is chosen; a map without terrain draws its river. */
 .wiki-map-area {
   fill: none;
   stroke: none;
@@ -80,11 +80,6 @@
 }
 .wiki-map-ground:not([data-terrain]) .wiki-map-area[data-kind="river"] {
   fill: color-mix(in srgb, var(--water) 55%, transparent);
-}
-.wiki-map-area[data-outlined] {
-  stroke: color-mix(in srgb, var(--wiki-edge) 45%, transparent);
-  stroke-width: 0.35;
-  stroke-dasharray: 1.2 0.9;
 }
 .wiki-map-area[data-lit] {
   fill: color-mix(in srgb, var(--aov-wiki-gold) 22%, transparent);

@@ -29,3 +29,32 @@ export function useBattle(content: MapContent) {
 }
 
 export type Battle = ReturnType<typeof useBattle>
+
+/** The start of the waves with a cannon, and a moment when the first of them fight, for a map that does not move. */
+const CANNONS = 480
+const CANNONS_MEET = 504
+
+/**
+ * The towers with the match running around them: the first one to fall while the board shows no time of the match starts
+ * the clock, so what changes on the lanes is seen at once.
+ */
+export function playedBy(battle: Battle, clock: MatchClock, timed: boolean): Battle {
+  const start = () => {
+    if (timed) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return clock.seek(CANNONS_MEET)
+    clock.seek(CANNONS)
+    clock.setSpeed(10)
+    clock.toggle()
+  }
+  return {
+    ...battle,
+    press: (ref) => {
+      if (!battle.fallen.has(ref)) start()
+      battle.press(ref)
+    },
+    open: (count) => {
+      if (count) start()
+      battle.open(count)
+    },
+  }
+}

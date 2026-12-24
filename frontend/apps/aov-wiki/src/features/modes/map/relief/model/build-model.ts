@@ -18,7 +18,7 @@ export interface Model {
   things: Things
   /** What comes and goes, each round its own foot. The big monsters of the pits are named by the object they show. */
   figures: { key: string; things: Things }[]
-  /** Where the towers and the monsters of the jungle stand: which figure, and the place of the map it belongs to. */
+  /** Where the buildings and the monsters of the jungle stand: which figure, and the place of the map it belongs to. */
   settled: Settled[]
 }
 
@@ -27,7 +27,7 @@ export interface Settled {
   ref: string
   x: number
   y: number
-  /** A tower goes down into the ground, a monster fades. */
+  /** A tower goes down into the ground, all else fades. */
   tower: boolean
 }
 
@@ -81,11 +81,6 @@ export function buildModel(content: MapContent, heights?: Heights | null): Model
         return shown === true ? [] : [{ shown, turn: down ? laneFrom(x, y) : turn, size }]
       })
       if (!pieces.length) continue
-      if (object.glyph === "BASE") {
-        for (const { shown, turn, size } of pieces)
-          place(mesh, meshOf(shown), [x, y, Math.max(-0.25, high(x, y))], turn, size)
-        continue
-      }
       const key = pieces.map(({ shown, turn, size }) => `${shown} ${turn} ${size}`).join()
       if (!figures.has(key)) {
         const figure = newMesh()

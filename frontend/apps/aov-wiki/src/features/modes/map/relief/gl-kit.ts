@@ -19,8 +19,11 @@ export interface ReliefRenderer {
   light: (picture: HTMLCanvasElement | null) => void
   /** Puts the big monsters of a time of the match in their places; the next drawing shows them. */
   stand: (figures: readonly StandingFigure[]) => void
-  /** How much of each tower and jungle monster is left, from 0 to 1, by its place; what is not named stands. */
-  thin: (left: ReadonlyMap<string, number>) => void
+  /**
+   * How much of each building and jungle monster is left, from 0 to 1, by its place; what is not named stands. The
+   * towers among `ruins` leave rubble.
+   */
+  thin: (left: ReadonlyMap<string, number>, ruins: ReadonlySet<string>) => void
   /** Puts the soldiers of a time of the match on the lanes. */
   march: (soldiers: readonly Soldier[], seconds: number) => void
   /** How far the big monster standing at a spot reaches up the screen from it, in map units; 0 where none is drawn. */

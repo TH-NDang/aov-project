@@ -1,0 +1,109 @@
+import {
+  CATEGORY_NAMES,
+  familyOf,
+  heads,
+  PATROL,
+  refOf,
+  type MapContent,
+  type MapObject,
+  type Marker,
+} from "@aov/ui/lib/battle-map"
+
+type Named = readonly [vi: string, en: string]
+
+/** What the board calls monsters of which the game picks one, in a pit and on their way. */
+export const RANDOM_BOSS: Named = ["Boss ngẫu nhiên", "Random boss"]
+export const PATROL_BOSS: Named = ["Boss đi tuần", "Boss on patrol"]
+
+/** The soldiers of every lane as one thing to show or hide. */
+export const SOLDIERS = "soldiers"
+const TOWERS = "towers"
+
+/** One thing the reader shows or hides on the board. */
+export interface Layer {
+  key: string
+  /** Null for the name the game gives the object. */
+  name: Named | null
+  /** The object whose icon it wears. */
+  object: MapObject
+  /** The icon of the thing itself where no single object stands for it. */
+  mark: "random" | "patrol" | null
+  /** When it first comes, for the time before; 0 for what is always there. */
+  seconds: number
+}
+
+export interface LayerGroup {
+  key: string
+  name: Named
+  layers: Layer[]
+}
+
+/**
+ * The layer a marker belongs to, or null for one that is always there: the small mechanics are part of the ground. All
+ * towers are one layer, and the altar beside a base goes with the base.
+ */
+export function layerOf({ object, ...marker }: Pick<Marker, "object"> & { patrol?: unknown }): string | null {
+  if (object.category === "MECHANIC") return null
+  if (object.category === "MINION") return SOLDIERS
+  if (object.glyph === "TOWER") return TOWERS
+  if (object.category === "STRUCTURE") return "bases"
+  return refOf(object.code, marker.patrol ? PATROL : null)
+}
+
+const startOf = (object: MapObject) => object.firstSpawn?.seconds ?? 0
+
+/** Everything the reader can show or hide, in the order the match brings it. */
+export function layerGroups(content: MapContent): LayerGroup[] {
+  const all = heads(content)
+  const of = (category: MapObject["category"]) =>
+    all.filter((object) => object.category === category && object.positions.length > 0)
+  const plain = (object: MapObject): Layer => ({
+    key: object.code,
+    name: null,
+    object,
+    mark: null,
+    seconds: startOf(object),
+  })
+
+  const epics = of("EPIC")
+    .sort((a, b) => startOf(a) - startOf(b))
+    .flatMap((object): Layer[] => {
+      const random = familyOf(content, object).filter((form) => startOf(form) === startOf(object)).length > 1
+      const inPit: Layer = random ? { ...plain(object), name: RANDOM_BOSS, mark: "random" } : plain(object)
+      const { patrol } = object
+      if (!patrol) return [inPit]
+      const key = refOf(object.code, PATROL)
+      return [inPit, { key, name: PATROL_BOSS, object, mark: "patrol", seconds: patrol.seconds }]
+    })
+
+  const soldier = of("MINION")[0]
+  const structures = of("STRUCTURE")
+  const tower = structures.filter(({ glyph }) => glyph === "TOWER").at(-1)
+  const base = structures.find(({ glyph }) => glyph === "BASE")
+  const field = [
+    soldier && { ...plain(soldier), key: SOLDIERS, name: CATEGORY_NAMES.MINION },
+    tower && { ...plain(tower), key: TOWERS, name: ["Trụ", "Towers"] as const },
+    base && { ...plain(base), key: "bases" },
+  ].filter((layer) => !!layer)
+
+  return [
+    { key: "epics", name: CATEGORY_NAMES.EPIC, layers: epics },
+    { key: "field", name: ["Lính và công trình", "Minions and structures"] as const, layers: field },
+    { key: "monsters", name: CATEGORY_NAMES.MONSTER, layers: of("MONSTER").map(plain) },
+  ].filter(({ layers }) => layers.length > 0)
+}
+
+/** Whether a name stands for a marker: that of its place, of its layer or of its object, which is not out on patrol. */
+export const isNamedBy = (marker: Marker, name: string | null) =>
+  name != null &&
+  (marker.ref === name || layerOf(marker) === name || (!("patrol" in marker) && marker.object.code === name))
+
+/** How many markers each layer has among some; an altar goes with its base and is not counted beside it. */
+export function countLayers(markers: readonly Marker[]): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const marker of markers) {
+    const key = marker.object.glyph === "ALTAR" ? null : layerOf(marker)
+    if (key) counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return counts
+}

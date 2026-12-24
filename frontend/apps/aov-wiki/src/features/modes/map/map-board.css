@@ -142,6 +142,10 @@
 .wiki-map-marker[data-category="STRUCTURE"] .wiki-map-marker-face > * {
   color: var(--aov-wiki-bar);
 }
+/* A heal beside a tower would take the presses meant for it. */
+.wiki-map-marker[data-category="MECHANIC"]:not([aria-pressed="true"]) {
+  z-index: 1;
+}
 .wiki-map-marker[data-category="MECHANIC"] .wiki-map-marker-face {
   width: calc(var(--marker) * 0.64);
   height: calc(var(--marker) * 0.64);
@@ -180,17 +184,17 @@
   background: radial-gradient(circle at 50% 35%, var(--aov-wiki-panel-high), var(--aov-wiki-bar));
 }
 /*
- * Names over the ground: a big monster's, a note of the match's, and an area's when the reader shows areas. Each is
+ * Names over the ground: a big monster's and a note of the match's. Each is
  * placed by map-names.ts for the view the map rests in, where it covers no marker and no other name, and stays with its
  * place while the map moves; until the first time it is not shown.
  */
-:is(.wiki-map-marker-name, .wiki-map-area-name, .wiki-map-callout) {
+:is(.wiki-map-marker-name, .wiki-map-callout) {
   position: absolute;
   top: 0;
   left: 0;
   width: max-content;
 }
-.wiki-map-board:not([data-named]) :is(.wiki-map-marker-name, .wiki-map-area-name, .wiki-map-callout) {
+.wiki-map-board:not([data-named]) :is(.wiki-map-marker-name, .wiki-map-callout) {
   opacity: 0;
 }
 .wiki-map-marker-name {
@@ -253,8 +257,8 @@
   opacity: 0.55;
 }
 /*
- * In the model the figures say what stands where, so an icon waits until the reader points at its figure or narrows the
- * map to a kind. The target reaches from the icon's place down to the figure's feet.
+ * In the model the figures say what stands where, so with much on the map an icon waits until the reader points at its
+ * figure. The target reaches from the icon's place down to the figure's feet.
  */
 .wiki-map-marker[data-bare] :is(.wiki-map-marker-face, .wiki-map-marker-stem),
 .wiki-map-board[data-figures] .wiki-map-marker[data-dim] {
@@ -280,8 +284,7 @@
   opacity: 1;
 }
 .wiki-map-marker:focus-visible,
-.wiki-map-lane-mark:focus-visible,
-.wiki-map-area-name:focus-visible {
+.wiki-map-lane-mark:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 4px;
 }
@@ -314,31 +317,6 @@
 .wiki-map-lane-mark[aria-pressed="true"] {
   background: var(--aov-accent);
   scale: 1.2;
-}
-
-/* ---------- Area names ---------- */
-.wiki-map-area-name {
-  font: 600 0.75rem/1rem var(--wiki-font-reading);
-  z-index: 3;
-  max-width: 28%;
-  padding: 1px 6px;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--aov-wiki-bar) 75%, transparent);
-  color: var(--aov-wiki-text-soft);
-  text-align: center;
-  cursor: pointer;
-}
-.wiki-map-area-name[data-side="BLUE"] {
-  color: color-mix(in srgb, var(--blue) 70%, var(--aov-wiki-text));
-}
-.wiki-map-area-name[data-side="RED"] {
-  color: color-mix(in srgb, var(--red) 70%, var(--aov-wiki-text));
-}
-.wiki-map-area-name[aria-pressed="true"] {
-  border-color: var(--wiki-edge-bright);
-  background: var(--aov-wiki-gold);
-  color: var(--aov-wiki-bar);
 }
 
 /* ---------- Timeline callouts ---------- */

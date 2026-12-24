@@ -1,0 +1,188 @@
+import { useState, type ReactNode } from "react"
+import type { MapContent, MapObject } from "@aov/ui/lib/battle-map"
+import { WikiTip } from "../../../components/wiki-tip"
+import { useWikiText } from "../../../context/wiki-context"
+import { ruleBlocks, type ModeImage } from "../auto-chess-model"
+import { ObjectIcon } from "./map-board"
+
+export type Images = Record<string, ModeImage>
+export type Pick = (ref: string) => void
+
+/** The id of the name at the head of a text, for the card or the dialog around it. */
+export const DETAILS_NAME = "wiki-map-details-name"
+
+/** What the head of every text needs. */
+export interface TextProps {
+  content: MapContent
+  images: Images
+  onPick: Pick
+  tools: ReactNode
+}
+
+/** The name of a place with what can be done with the text at its end. */
+export function Head({
+  mark,
+  name,
+  line,
+  tools,
+  credit,
+}: {
+  mark?: ReactNode
+  name: string
+  line?: string | null
+  tools: ReactNode
+  /** Where the picture comes from; beside the name, so nothing lies on the picture. */
+  credit?: ReactNode
+}) {
+  return (
+    <header className="wiki-map-details-head">
+      {mark}
+      <div>
+        <h2 id={DETAILS_NAME}>{name}</h2>
+        {line && <p>{line}</p>}
+      </div>
+      <span className="wiki-map-details-tools">
+        {credit}
+        {tools}
+      </span>
+    </header>
+  )
+}
+
+export function CloseButton({ onClose }: { onClose: () => void }) {
+  const text = useWikiText()
+  return (
+    <button type="button" aria-label={text("Đóng", "Close")} onClick={onClose}>
+      <svg
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+      >
+        <path d="m6 6 12 12M18 6 6 18" />
+      </svg>
+    </button>
+  )
+}
+
+export function Blocks({ body }: { body: string | null | undefined }) {
+  return ruleBlocks(body).map((block, index) =>
+    block.kind === "text" ? (
+      <p key={index}>{block.text}</p>
+    ) : (
+      <ul key={index}>
+        {block.items.map((item, itemIndex) => (
+          <li key={itemIndex}>{item}</li>
+        ))}
+      </ul>
+    ),
+  )
+}
+
+/** Places as chips with their icon. */
+export function PlaceChips({ objects, images, onPick }: { objects: MapObject[]; images: Images; onPick: Pick }) {
+  return (
+    <ul className="wiki-map-chips">
+      {objects.map((object) => (
+        <li key={object.code}>
+          <button type="button" onClick={() => onPick(object.code)}>
+            <ObjectIcon object={object} images={images} size={20} />
+            {object.name}
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The longest wording that still reads as a value in the row of facts. */
+const FACT_LENGTH = 34
+
+/**
+ * The game's wording of a time as a value for the row of facts and the condition it adds, which reads as a line of its
+ * own: "3 minutes · Random in either cave" splits at the dot, a whole sentence is all condition.
+ */
+export function timeParts(value: string | null) {
+  if (!value) return { fact: null, note: null }
+  const [first, ...rest] = value.split(" · ")
+  if (first!.length > FACT_LENGTH) return { fact: null, note: value }
+  return { fact: first!, note: rest.join(", ") || null }
+}
+
+/** One fact of a place, left out while it has no value. */
+export interface Fact {
+  key: string
+  name: string
+  value: string | null | undefined
+  side?: string
+}
+
+/** The facts of a place as a row of names and values. */
+export function Facts({ facts }: { facts: readonly Fact[] }) {
+  const shown = facts.filter((fact) => fact.value)
+  if (!shown.length) return null
+  return (
+    <dl className="wiki-map-facts">
+      {shown.map((fact) => (
+        <div key={fact.key} data-side={fact.side}>
+          <dt>{fact.name}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/** The game's wording around a thing's times, a line each. */
+export const Notes = ({ notes }: { notes: readonly (string | null | undefined)[] }) =>
+  notes.map(
+    (note, index) =>
+      note && (
+        <p key={index} className="wiki-map-note">
+          {note}
+        </p>
+      ),
+  )
+
+/** Copies the address of this place, for notes and messages that point at it. */
+export function CopyLink({ reference }: { reference: string }) {
+  const text = useWikiText()
+  const [copied, setCopied] = useState<string | null>(null)
+  const done = copied === reference
+  const label = done ? text("Đã chép", "Copied") : text("Chép liên kết", "Copy link")
+  const copy = async () => {
+    const url = new URL(window.location.href)
+    url.searchParams.set("at", reference)
+    try {
+      await navigator.clipboard.writeText(url.toString())
+      setCopied(reference)
+      window.setTimeout(() => setCopied(null), 1800)
+    } catch {
+      setCopied(null)
+    }
+  }
+  return (
+    <WikiTip title={label}>
+      <button type="button" aria-label={label} onClick={() => void copy()}>
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          {done ? (
+            <path d="m5 12 5 5 9-10" />
+          ) : (
+            <path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1" />
+          )}
+        </svg>
+      </button>
+    </WikiTip>
+  )
+}

@@ -308,9 +308,9 @@ export function createModelRenderer(
     stand: (monsters) => {
       standing = monsters
     },
-    thin: (next) => {
+    thin: (next, ruins) => {
       left = next
-      crowd?.fell(next)
+      crowd?.fell(next, ruins)
     },
     march: (walkers, seconds) => crowd?.march(walkers, seconds),
     light: (picture) => lit && fillTexture(gl, 2, lit, picture),

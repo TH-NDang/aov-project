@@ -26,11 +26,11 @@ export function MapCard({
   anchor: RefObject<HTMLElement | null>
   /** How far beside that point the card stands, in pixels, so it leaves what it speaks of in view. */
   clear?: number
-  /** The stage, which answers presses itself; the card stays inside its first part, the board. */
+  /** The stage, which answers presses itself; the card stays inside the board on it. */
   stage: HTMLElement | null
   /** The drawer's name for screen readers. */
   title: string
-  labelledBy: string
+  labelledBy?: string
   /** What the text is about; a new one starts at its top. */
   subject: string
   children: ReactNode
@@ -57,7 +57,7 @@ export function MapCard({
         side="right"
         align="center"
         sideOffset={clear}
-        collisionBoundary={stage?.firstElementChild}
+        collisionBoundary={stage?.querySelector(".wiki-map-stage-board")}
         collisionPadding={12}
         updatePositionStrategy="always"
         aria-labelledby={labelledBy}

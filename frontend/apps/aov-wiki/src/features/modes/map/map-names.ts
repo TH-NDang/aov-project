@@ -1,4 +1,4 @@
-import type { Category, MapArea, MapObject, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
+import type { Category, MapObject, Marker, PlacedCallout } from "@aov/ui/lib/battle-map"
 import { placeLabels, type Box, type LabelSpec, type Point } from "./map-labels"
 import { overhead, project, type Matrix } from "./relief/relief-view"
 
@@ -9,9 +9,8 @@ const FACE_GIANTS = { ...FACE, EPIC: 1.12 }
 /** How far markers on one place fan out, in --marker (see .wiki-map-marker in map-board.css). */
 const FAN = 1.25
 
-/** The element id of a big monster's name, of an area's name and of a callout, read back from `data-label`. */
+/** The element id of a big monster's name and of a callout, read back from `data-label`. */
 export const markerLabelId = (ref: string) => `marker:${ref}`
-export const areaLabelId = (code: string) => `area:${code}`
 export const calloutLabelId = (index: number) => `callout:${index}`
 
 /** The room a note leaves round what it points at, in pixels. */
@@ -54,13 +53,14 @@ export function placeNames(
   shown: Shown,
   {
     markers,
-    areas,
+    dimmed,
     callouts,
     raise,
     figures,
   }: {
     markers: readonly Marker[]
-    areas: readonly MapArea[]
+    /** Those of the markers drawn faint, which a note may cover. */
+    dimmed?: ReadonlySet<string>
     callouts: readonly PlacedCallout[]
     raise: (object: MapObject, spot: Point) => Raised
     /** The big monsters stand on the map themselves: their icons are smaller, and names keep off their bodies. */
@@ -83,8 +83,9 @@ export function placeNames(
     return element && element.offsetWidth > 0 ? { width: element.offsetWidth, height: element.offsetHeight } : null
   }
   const board = { x: 0, y: 0, width, height }
-  // The buttons of the view lie over a corner of the board on wide screens and under it on a phone.
-  const tools = [...(field.parentElement?.querySelectorAll(":scope > .wiki-map-tools") ?? [])].map((element): Box => {
+  // The buttons of the view and the way to the layers lie over corners of the board.
+  const buttons = field.parentElement?.querySelectorAll(":scope > :is(.wiki-map-tools, .wiki-map-layers-open)")
+  const tools = [...(buttons ?? [])].map((element): Box => {
     const [on, own] = [field.getBoundingClientRect(), element.getBoundingClientRect()]
     return { x: own.x - on.x, y: own.y - on.y, width: own.width, height: own.height }
   })
@@ -112,7 +113,7 @@ export function placeNames(
     }
   const origins = new Map<string, Point>()
 
-  // The notes of a mark come first and only keep off each other and what they point at: the rest is faint then.
+  // The notes come first and keep off each other, what they point at and every marker that is not faint.
   const rings = callouts.map((callout, index) => {
     const on = callout.ref ? faces.get(callout.ref) : undefined
     const ringed = markers.find(({ ref }) => ref === callout.ref)
@@ -137,12 +138,9 @@ export function placeNames(
         ]
       : []
   })
-  const noted = placeLabels(
-    board,
-    rings.map(({ centre, radius }) => square(centre, radius * 2)).concat(tools),
-    notes,
-    1,
-  )
+  const kept = [...faces].flatMap(([ref, { centre, size: side }]) => (dimmed?.has(ref) ? [] : [square(centre, side)]))
+  const around = rings.map(({ centre, radius }) => square(centre, radius * 2))
+  const noted = placeLabels(board, [...around, ...kept, ...tools], notes)
   for (const note of notes) {
     const corner = noted.get(note.id)
     if (corner) obstacles.push({ ...corner, width: note.width, height: note.height })
@@ -157,16 +155,8 @@ export function placeNames(
     origins.set(id, at(marker.spot.x, marker.spot.y, raise(marker.object, marker.spot)))
     labels.push({ kind: "marker", id, centre: found.centre, radius: found.size / 2, ...measured })
   }
-  for (const area of areas) {
-    const id = areaLabelId(area.code)
-    const measured = size(id)
-    if (!measured || !area.outline.length) continue
-    const middle = area.outline.reduce((sum, point) => ({ x: sum.x + point.x, y: sum.y + point.y }), { x: 0, y: 0 })
-    origins.set(id, at(middle.x / area.outline.length, middle.y / area.outline.length))
-    labels.push({ kind: "area", id, outline: area.outline.map((point) => at(point.x, point.y)), ...measured })
-  }
 
-  const corners = new Map([...noted, ...placeLabels(board, obstacles, labels, Math.max(4, width / 80))])
+  const corners = new Map([...noted, ...placeLabels(board, obstacles, labels)])
   return new Map(
     [...corners].map(([id, corner]) => {
       const origin = origins.get(id) ?? { x: 0, y: 0 }

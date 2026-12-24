@@ -109,8 +109,8 @@ const BLOWS = 7
 export interface Crowd {
   /** The soldiers of the next drawing, at a time of the match. */
   march: (soldiers: readonly Soldier[], seconds: number) => void
-  /** How much is left of each tower, by its place; what is not named stands. */
-  fell: (towers: ReadonlyMap<string, number>) => void
+  /** How much is left of each tower, by its place, and which of them leave a ruin; what is not named stands. */
+  fell: (towers: ReadonlyMap<string, number>, ruins: ReadonlySet<string>) => void
   paint: (view: Matrix) => void
 }
 
@@ -193,12 +193,12 @@ export function createCrowd(
       }
       for (const [key, values] of lines) set(key, values)
     },
-    fell(left) {
+    fell(left, ruins) {
       for (const color of ["blue", "red"])
         set(
           `${RUIN}.${color}`,
           towers.flatMap(({ ref, side, x, y }) => {
-            const gone = 1 - (left.get(ref) ?? 1)
+            const gone = ruins.has(ref) ? 1 - (left.get(ref) ?? 1) : 0
             return colorOf(side) === color && gone > 0 ? [x, y, heightAt(x, y) - (1 - gone), 0, 1, 1, 0, 0] : []
           }),
         )
