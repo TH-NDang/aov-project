@@ -63,7 +63,7 @@
   background: color-mix(in srgb, var(--panel-head) 55%, var(--panel));
 }
 .tn-board tbody th {
-  padding: 0 0 0 16px;
+  padding: 0 12px 0 16px;
   text-align: start;
 }
 .tn-board td {
@@ -108,7 +108,7 @@
   }
   /* The names of the circuits stand still while the years slide past them; the edge of the next year shows. */
   .tn-board {
-    --names: 100px;
+    --names: 104px;
   }
   .tn-board-years {
     margin-inline: calc(-1 * var(--hub-gutter));
@@ -148,6 +148,8 @@
     padding-left: var(--hub-gutter);
   }
   .tn-board tbody > tr > th:first-child {
+    padding-block: 10px;
+    padding-right: 4px;
     background: var(--panel);
   }
   .tn-board td {
