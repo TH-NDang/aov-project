@@ -2754,8 +2754,8 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   từ phút 8 là 19,9; từ phút 12 là 19,1; từ phút 15 là 17,5. Của đường giữa là 21,2; 19,3; 17,1 và 16,2. Lính dừng khi gặp địch trong tầm và gục khi hết máu mô phỏng. Hai đợt cân nhau gặp ở giữa đường; đường chỉ một phe có lính siêu cấp
   thì gặp nhau ở chỗ trụ trong đã vỡ.
 - Vùng trụ bắn (24/12/2026): trụ bắn trong bán kính 7,7 đơn vị, nhà chính 9,3 (số của nhà chính là quy đổi, chưa đo). Trụ đầu tiên còn đứng của mỗi
-  phe trên mỗi đường, hoặc nhà chính khi mất hết trụ, bắn con lính địch gần nhất trong vòng. Vòng đó hiện trên bản đồ và tắt được
-  ở mục “Vùng trụ bắn”. Không còn trụ nào thì lính đi tới tận nhà chính.
+  phe trên mỗi đường, hoặc nhà chính khi mất hết trụ, bắn con lính địch gần nhất trong vòng. Bản đồ
+  vẽ vòng của mọi trụ còn đứng và hai nhà chính, tắt được ở mục “Vùng trụ bắn”. Không còn trụ nào thì lính đi tới tận nhà chính.
 - Đẩy đường (24/12/2026): người đọc chọn cho từng đường, hoặc cả ba đường một lượt, là phe xanh đẩy, phe đỏ đẩy hay không phe nào.
   Tướng của phe đẩy dọn lính địch, nên lính của phe đó đi tiếp tới trụ địch còn đứng, hết trụ thì tới nhà địch. Còn trụ ngoài thì hai
   đợt lính vẫn giao ở giữa đường, bên thắng rồi mới vào tầm trụ. Mất trụ ngoài thì một đường có thể có hai chỗ giao: gần trụ kế tiếp và

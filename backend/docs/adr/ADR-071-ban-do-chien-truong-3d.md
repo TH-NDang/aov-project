@@ -59,8 +59,9 @@ không gửi header CORS, nên WebGL không đọc được ảnh lấy thẳng 
   cả ba đường dùng chung số trung bình của hai ván AIC 2026. Với tốc độ mới, khi chỉ còn trụ trong thì từ phút 12 đường giữa giao
   trong trụ, còn hai đường biên giao trước trụ cho tới phút 15. Chỗ giao này là số tính từ tốc độ và nhịp ra lính, chưa quay được trận
   nào chỉ có tướng đẩy đường tới trụ trong.
-- **Vùng trụ bắn được vẽ thành vòng tròn** (24/12/2026, chủ dự án thấy không rõ lính đã vào tầm trụ chưa). Mỗi đường chỉ vẽ trụ đứng đầu
-  còn sống của mỗi phe, vì lính phải qua nó trước; mất hết trụ thì tới nhà chính. Bán kính trụ là 7,7 đơn vị, đo từ vòng game vẽ
+- **Vùng trụ bắn được vẽ thành vòng tròn** (24/12/2026, chủ dự án thấy không rõ lính đã vào tầm trụ chưa). Vẽ mọi trụ còn đứng
+  và hai nhà chính, vì tướng có thể băng trụ phía sau mà không qua trụ ngoài (chủ dự án yêu cầu; lúc đầu chỉ vẽ trụ đứng đầu mỗi
+  đường). Lính thì vẫn chỉ bị trụ đứng đầu bắn, mất hết trụ thì tới nhà chính. Bán kính trụ là 7,7 đơn vị, đo từ vòng game vẽ
   quanh trụ, trong video thao trường (bốn hình cho 7,67 tới 7,80). Nhà chính là 9,3: chưa quay được vòng của nó, nên lấy theo tỉ lệ
   trụ và nhà chính của Vương Giả Vinh Diệu, nơi bán kính trụ quy đổi ra trùng số đo ở đây. Con lính gần nhất trong vòng bị bắn, có tia nối từ
   trụ như trong game. Hai đợt lính cân nhau gặp ở giữa đường, ngoài tầm của mọi trụ.
