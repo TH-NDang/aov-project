@@ -22,7 +22,7 @@ export interface LaneFight {
   comes: LanePlace
   /** The tower or the base they come up to. */
   guard: LaneTower | null
-  /** Whether waves fight right at it, and whether it shoots at any who push. */
+  /** Whether waves fight within its range, and whether it shoots at any who push. */
   under: boolean
   shot: boolean
 }
@@ -30,8 +30,6 @@ export interface LaneFight {
 /** How near two sides are when they fight, and how far apart two fights are that a reader tells from each other. */
 const CONTACT = 4.2
 const APART = 8
-/** How near a tower a fight is when those who push can hit it from there: the reach of a cannon. */
-const UNDER = 4
 /** How long a lane is watched, in seconds, for two waves from any time of the match on, and how often. */
 const WATCHED = 66
 const LOOK = 0.5
@@ -86,7 +84,7 @@ export function fightsAt(field: Battlefield, seconds: number): LaneFight[] {
     )
     const meets = outside.length ? outside : places
     const comes = [...reached].sort(deeper)[0] ?? lane.length / 2
-    const under = !!guard && meets.length > 0 && Math.abs(guard.at - meets[0]!) <= UNDER
+    const under = !!guard && meets.length > 0 && meets[0]! >= guard.covers[0] && meets[0]! <= guard.covers[1]
     return { lane, ahead, meets: meets.map(place), comes: place(comes), guard, under, shot }
   })
 }

@@ -24,7 +24,7 @@ export const GRAND = "linh-sieu-cap-cuong-hoa"
 /**
  * How long a wave takes from its base to the middle of a side lane and of the middle lane, from each time of the match
  * on, in seconds. Both sides walk alike, and those of the middle lane get ahead from minute 12 (fitted to the waves of
- * five matches in training mode, 24/12/2026; two AIC 2026 games lie within it).
+ * five matches in training mode, 24/12/2026; three more matches and two AIC 2026 games agree).
  */
 const HALF_WAY: readonly (readonly [from: number, side: number, middle: number])[] = [
   [0, 21.9, 21.2],
@@ -40,11 +40,10 @@ export const MUSTER = 2
 const BESIDE = 5
 
 /**
- * How far a tower and a base shoot, in percent of the map: a tower by the ring the game draws round it (measured in
- * training mode, 24/12/2026), a base by how much further than a tower it shoots in Honor of Kings, where the towers come
- * out the same. Its ring in this game has not been seen.
+ * How far a tower and a base shoot, in percent of the map, by the ring the game draws round them (measured on pictures
+ * from training mode, 25/12/2026). The outer, the middle and the inner towers all shoot as far.
  */
-const SHOOTS = { TOWER: 7.7, BASE: 9.3 }
+const SHOOTS = { TOWER: 7.9, BASE: 9.5 }
 
 /** A tower or a base at a lane. */
 export interface LaneTower extends MapPoint {

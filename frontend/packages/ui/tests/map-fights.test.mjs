@@ -41,6 +41,18 @@ test("the deepest fight moves on once the outer tower is down", () => {
   assert.ok(deepest(outerDown) > deepest(new Set()) + 0.2 * mid.length)
 })
 
+test("waves that fight inside the ring of the tower are under it, those before the ring are not", () => {
+  const [side] = lanes
+  const innerLeft = pressTower(lanes, new Set(), side.towers.RED[0].ref)
+  const pushed = { ...field, lanes: [side], fallen: innerLeft, clearers: new Map([[side.lane.code, "BLUE"]]) }
+  const [early] = fightsAt(pushed, 300)
+  assert.ok(early.meets[0].at < early.guard.covers[0])
+  assert.equal(early.under, false)
+  const [late] = fightsAt(pushed, 960)
+  assert.ok(late.meets[0].at > late.guard.covers[0])
+  assert.equal(late.under, true)
+})
+
 test("the strongest soldiers push up to where the last tower stood, unless both sides have them", () => {
   const lost = lanesLost(lanes, "RED", 3)
   const [{ ahead, meets, guard }] = fightsAt({ ...field, lanes, fallen: lost }, 600)
