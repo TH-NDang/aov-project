@@ -47,9 +47,11 @@
   font-weight: 400;
   text-align: left;
 }
-/* Whole names of teams take more room than nicknames. */
-.tn-ptable[data-names="long"] tbody th {
-  width: 32%;
+/* Whole names of teams take more room than nicknames; a phone shows their short names. */
+@media (min-width: 900px) {
+  .tn-ptable[data-names="long"] tbody th {
+    width: 32%;
+  }
 }
 .tn-ptable td[data-by] {
   font-weight: 700;
@@ -74,6 +76,13 @@
   }
   .tn-ptable {
     font-size: 14px;
+  }
+  .tn-ptable tbody > tr > *,
+  .tn-ptable thead th {
+    padding-left: 8px;
+  }
+  .tn-ptable tr > th:first-child {
+    padding-left: 0;
   }
   .tn-ptable tbody th {
     width: 44%;

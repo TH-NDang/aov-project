@@ -1,3 +1,5 @@
+import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
+import type { Lane } from "@aov/community-contracts"
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { EntityPageLink } from "../../../components/go-link"
@@ -5,6 +7,7 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamName } from "../../../components/team-name"
 import type { PlayerLine } from "../../../lib/end-stats"
+import { laneName } from "../../../lib/feed-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import type { StatsData } from "./stats-data"
 import "./who.css"
@@ -19,7 +22,7 @@ function Who({
   data: StatsData
   teamId: string | null
   name: ReactNode
-  under?: string | null
+  under?: ReactNode
 }) {
   const team = teamId ? data.view.content.teams[teamId] : undefined
   return (
@@ -37,18 +40,36 @@ function Who({
   )
 }
 
-/** A player, whose name leads to their own page, over the team they played for last; `note` stands after the team. */
-export function PlayerWho({ data, line, note }: { data: StatsData; line: PlayerLine; note?: string | null }) {
+/**
+ * A player, whose name leads to their own page, over the team they played for last and the lane they play, where one is
+ * given: in words, or as its mark on a phone, whose column is too narrow for both.
+ */
+export function PlayerWho({ data, line, lane }: { data: StatsData; line: PlayerLine; lane?: Lane | null }) {
   const { text } = useStreamLocale()
   const nickname = data.view.content.players[line.playerId]?.nickname
   const team = line.teamId ? data.view.content.teams[line.teamId] : undefined
   const name = nickname ?? text("Chưa rõ tên", "Name not known")
+  const club = team?.shortName || team?.name
   return (
     <Who
       data={data}
       teamId={line.teamId}
       name={nickname ? <EntityPageLink kind="PLAYER" id={line.playerId} name={name} /> : name}
-      under={[team?.shortName || team?.name, note].filter(Boolean).join(", ")}
+      under={
+        <>
+          {lane ? (
+            <span className="tn-who-words">{[club, laneName(lane, text)].filter(Boolean).join(", ")}</span>
+          ) : (
+            club
+          )}
+          {lane && (
+            <span className="tn-who-marks">
+              {club}
+              <HeroLaneIcon lane={lane} size={14} label={laneName(lane, text)} />
+            </span>
+          )}
+        </>
+      }
     />
   )
 }

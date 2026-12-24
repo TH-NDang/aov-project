@@ -28,3 +28,23 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.tn-who-marks {
+  display: none;
+}
+@media (max-width: 899.98px) {
+  .tn-who {
+    --stream-image-size: 28px;
+    gap: 6px;
+  }
+  .tn-who strong {
+    font-size: 14px;
+  }
+  .tn-who-words {
+    display: none;
+  }
+  .tn-who-marks {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+}

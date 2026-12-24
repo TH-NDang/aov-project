@@ -9,7 +9,7 @@ import { DamagePerMinute, Explained, Kda, KdaWord, ScorePerGame, useFigures } fr
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
 import { damageShareOf, enoughGames, killShare, playerLines, type PlayerLine } from "../../../lib/end-stats"
-import { gamesText, laneName } from "../../../lib/feed-words"
+import { gamesText } from "../../../lib/feed-words"
 import { laneFields, laneScores, type LaneMember } from "../../../lib/lane-field"
 import { scoreFigure, scoreRule, scoreTold } from "../../../lib/lane-field-words"
 import { playerLines as laneLines } from "../../../lib/player-lines"
@@ -152,7 +152,7 @@ function Row({
   }
   return (
     <NumberRow
-      who={<PlayerWho data={data} line={line} note={lane && !narrowed ? laneName(lane, text) : null} />}
+      who={<PlayerWho data={data} line={line} lane={narrowed ? null : lane} />}
       columns={columns}
       cell={(key) => cells[key as Column]}
     />
